@@ -1,13 +1,14 @@
 import {useEffect, useState} from "react";
+declare var FB: any;
 
 
-function loginWithFacebook(e) {
+function loginWithFacebook(e: React.MouseEvent<HTMLButtonElement>) {
     e.preventDefault();
-    FB.login(response => {
+    FB.login((response: any) => {
         if (response.authResponse) {
             console.log('Welcome!  Fetching your information.... ');
-            FB.api('/me', function (response) {
-                console.log('Good to see you, ' + response.name + '.');
+            FB.api('/me', function (resp: any) {
+                console.log('Good to see you, ' + resp.name + '.');
             });
         } else {
             console.log('User cancelled login or did not fully authorize.');
@@ -29,7 +30,7 @@ enum LoggedInStatus {
 function useFacebookLoggedIn() {
     const [fbLoggedIn, setFbLoggedIn] = useState<LoggedInStatus>(LoggedInStatus.LOADING)
     useEffect(() => {
-        FB.getLoginStatus(function (response) {
+        FB.getLoginStatus(function (response: any) {
             console.log(response)
             if (response.status == "connected") {
                 setFbLoggedIn(LoggedInStatus.LOGGED_IN)
@@ -41,20 +42,12 @@ function useFacebookLoggedIn() {
     return [fbLoggedIn]
 }
 
-
-function FacebookLogin() {
-
-
-    if (fbLoggedIn === LoggedInStatus.NOT_LOGGED_IN)
-        return
-    if (fbLoggedIn === LoggedInStatus.LOGGED_IN)
-        return <button type="button" disabled
-                       className="text-white bg-gray-400  focus:outline-none focus:ring-4 focus:ring-gray-300 font-medium rounded-full text-sm px-5 py-2.5 mr-2 mb-2 dark:bg-gray-800 dark:hover:bg-gray-700 dark:focus:ring-gray-700 dark:border-gray-700">
-            Connected with Facebook
-        </button>
+interface CardProps{
+    header: string
+    children: React.ReactNode|React.ReactNode[]
 }
 
-function Card(props) {
+function Card(props: CardProps) {
     return <div
         className="relative block p-6 bg-white border border-gray-200 rounded-lg shadow dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-700">
         <h5 className="mb-2 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
@@ -90,5 +83,6 @@ export function ConnectToAdsCard() {
             Facebook syncing
         </Card>
     }
+    return <></>
 
-        }
+}
