@@ -9,21 +9,29 @@ import {
 import "./index.css";
 import App from './pages/App.tsx'
 import Login from "./pages/Login";
+import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
+import {SessionProvider} from "./context/SessionContext.tsx";
 
 const router = createBrowserRouter([
     {
         path: "/",
-        element: <App />,
+        element: <App/>,
     },
     {
         path: "/login",
-        element: <Login />,
+        element: <Login/>,
     }
 ]);
 
+const queryClient = new QueryClient()
+
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
-  <React.StrictMode>
-      <RouterProvider router={router} />
-  </React.StrictMode>,
+    <React.StrictMode>
+        <SessionProvider>
+        <QueryClientProvider client={queryClient}>
+            <RouterProvider router={router}/>
+        </QueryClientProvider>
+        </SessionProvider>
+    </React.StrictMode>,
 )
