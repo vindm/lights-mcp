@@ -3,21 +3,23 @@ import { Menu, Transition } from '@headlessui/react'
 import { ChevronDownIcon } from '@heroicons/react/20/solid'
 import {getModelFields} from "../api/dataModels.tsx";
 import {useQuery} from "@tanstack/react-query";
+import {CalendarIcon} from "@heroicons/react/24/outline";
 
 function classNames(...classes) {
     return classes.filter(Boolean).join(' ')
 }
 
 
-export default function ReportDropdown(props) {
+export default function DefaultDropdown(props) {
 
 
-    const selectedProperty= props.options?.find(it=>it.value == props.value)?.label
+    const selectedProperty= props.options?.find(it=>it.value == props.value)
     return (
         <Menu as="div" className={classNames(" inline-block text-left relative", props.className)}>
             <div>
                 <Menu.Button className="inline-flex w-full justify-center gap-x-1.5 rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50">
-                    <span className="text-gray-500">{props.label}</span> {selectedProperty}
+                    {selectedProperty?.imgSrc && <img className="h-5 w-5 text-gray-500" aria-hidden="true" src={selectedProperty?.imgSrc}/>}
+                    {props.label && <span className="text-gray-500">{props.label}</span>}{selectedProperty?.label}
                     <ChevronDownIcon className="-mr-1 h-5 w-5 text-gray-400" aria-hidden="true" />
                 </Menu.Button>
             </div>
@@ -40,9 +42,10 @@ export default function ReportDropdown(props) {
                                     onClick={()=>props.onChange(it.value)}
                                     className={classNames(
                                         active ? 'bg-gray-100 text-gray-900' : 'text-gray-700',
-                                        'block px-4 py-2 text-sm'
+                                        'block px-4 py-2 text-sm inline-flex w-full gap-x-1.5 '
                                     )}
                                 >
+                                    {it.imgSrc && <img className="h-5 w-5 text-gray-500" aria-hidden="true" src={it.imgSrc}/>}
                                     {it.label}
                                 </a>
                             )}

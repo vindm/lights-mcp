@@ -10,17 +10,16 @@ function classNames(...classes) {
 }
 
 const periods = [
-    { name: "7 days", value: "7d" },
-    { name: "14 days", value: "14d" },
-    { name: "30 days", value: "30d" }
+    { name: "Last 7 days", value: [{name: "dateStart", sql: "$TABLE >= DATE_TRUNC('day', CURRENT_DATE()) - INTERVAL '7 days'" }]},
+    { name: "Last 14 days", value: [{name: "dateStart", sql: "$TABLE >= DATE_TRUNC('day', CURRENT_DATE()) - INTERVAL '14 days'" }]},
+    { name: "Last 30 days", value: [{name: "dateStart", sql: "$TABLE >= DATE_TRUNC('day', CURRENT_DATE()) - INTERVAL '30 days'" }]}
 ]
 
 export default function PeriodDropdown(props) {
-
-
-    const selectedProperty= periods?.find(it=>it.value == props.value)?.name
+    console.log("PERIOD", props)
+    const selectedProperty= periods.find(it=>it.name == props.value?.name)?.name
     return (
-        <Menu as="div" className={classNames("inline-block text-left", props.className)}>
+        <Menu as="div" className={classNames("inline-block text-left relative", props.className)}>
             <div>
                 <Menu.Button className="inline-flex w-full justify-center gap-x-1.5 rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50">
                     <CalendarIcon className="h-5 w-5 text-gray-500" aria-hidden="true" />
@@ -44,7 +43,7 @@ export default function PeriodDropdown(props) {
                             {({ active }) => (
                                 <a
                                     href="#"
-                                    onClick={()=>props.onChange(it.value)}
+                                    onClick={()=>props.onChange(it)}
                                     className={classNames(
                                         active ? 'bg-gray-100 text-gray-900' : 'text-gray-700',
                                         'block px-4 py-2 text-sm'
