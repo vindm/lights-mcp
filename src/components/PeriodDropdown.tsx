@@ -10,13 +10,13 @@ function classNames(...classes) {
 }
 
 const periods = [
-    { name: "Last 7 days", value: [{name: "dateStart", sql: "$TABLE >= DATE_TRUNC('day', CURRENT_DATE()) - INTERVAL '7 days'" }]},
-    { name: "Last 14 days", value: [{name: "dateStart", sql: "$TABLE >= DATE_TRUNC('day', CURRENT_DATE()) - INTERVAL '14 days'" }]},
-    { name: "Last 30 days", value: [{name: "dateStart", sql: "$TABLE >= DATE_TRUNC('day', CURRENT_DATE()) - INTERVAL '30 days'" }]}
+    { name: "Last 7 days", value: [{name: "dateStart", sql: "$FIELD >= DATE_TRUNC('day', CURRENT_DATE()) - INTERVAL '7 days'" }]},
+    { name: "Last 14 days", value: [{name: "dateStart", sql: "$FIELD >= DATE_TRUNC('day', CURRENT_DATE()) - INTERVAL '14 days'" }]},
+    { name: "Last 30 days", value: [{name: "dateStart", sql: "$FIELD >= DATE_TRUNC('day', CURRENT_DATE()) - INTERVAL '30 days'" }]}
 ]
 
 export default function PeriodDropdown(props) {
-    console.log("PERIOD", props)
+
     const selectedProperty= periods.find(it=>it.name == props.value?.name)?.name
     return (
         <Menu as="div" className={classNames("inline-block text-left relative", props.className)}>
