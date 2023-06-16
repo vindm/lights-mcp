@@ -3,11 +3,11 @@ import { Dialog, Transition } from '@headlessui/react'
 import { XMarkIcon } from '@heroicons/react/24/outline'
 
 export default function Sidebar(props) {
-    const [open, setOpen] = useState(true)
 
+    console.log("PROPS", props)
     return (
         <Transition.Root show={props.open} as={Fragment}>
-            <Dialog as="div" className="relative z-10" onClose={props.setOpen}>
+            <Dialog as="div" className="relative z-10" onClose={props.handleClose}>
                 <div className="fixed inset-0" />
 
                 <div className="fixed inset-0 overflow-hidden">
@@ -33,7 +33,7 @@ export default function Sidebar(props) {
                                                     <button
                                                         type="button"
                                                         className="rounded-md bg-white text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                                                        onClick={() => props.setOpen(false)}
+                                                        onClick={props.handleClose}
                                                     >
                                                         <span className="sr-only">Close panel</span>
                                                         <XMarkIcon className="h-6 w-6" aria-hidden="true" />

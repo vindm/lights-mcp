@@ -1,7 +1,7 @@
 import { Fragment } from 'react'
 import { Menu, Transition } from '@headlessui/react'
 import { ChevronDownIcon } from '@heroicons/react/20/solid'
-import {getModelFields} from "../api/dataModels.tsx";
+import {getModelFields} from "../api/datamodel.tsx";
 import {useQuery} from "@tanstack/react-query";
 import {CalendarIcon} from "@heroicons/react/24/outline";
 

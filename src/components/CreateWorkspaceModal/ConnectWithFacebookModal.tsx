@@ -5,7 +5,7 @@ import {ExclamationCircleIcon} from "@heroicons/react/20/solid";
 import {Controller, useForm} from "react-hook-form";
 import {useQuery} from "@tanstack/react-query";
 
-declare var FB;
+declare let FB: any;
 
 const fetchAdAccounts = () => new Promise((resolve, reject) => (
     FB.api("/me/adaccounts?fields=account_id,account_status,age,amount_spent,business,business_name,name",

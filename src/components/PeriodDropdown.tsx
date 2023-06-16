@@ -1,23 +1,16 @@
-import { Fragment } from 'react'
-import { Menu, Transition } from '@headlessui/react'
-import { ChevronDownIcon } from '@heroicons/react/20/solid'
-import {getModelFields} from "../api/dataModels.tsx";
-import {useQuery} from "@tanstack/react-query";
+import {Fragment} from 'react'
+import {Menu, Transition} from '@headlessui/react'
+import {ChevronDownIcon} from '@heroicons/react/20/solid'
 import {CalendarIcon} from "@heroicons/react/24/outline";
+import {DatePeriodsValues} from "../constants/DatePeriodsValues.tsx";
 
 function classNames(...classes) {
     return classes.filter(Boolean).join(' ')
 }
 
-const periods = [
-    { name: "Last 7 days", value: [{name: "dateStart", sql: "$FIELD >= DATE_TRUNC('day', CURRENT_DATE()) - INTERVAL '7 days'" }]},
-    { name: "Last 14 days", value: [{name: "dateStart", sql: "$FIELD >= DATE_TRUNC('day', CURRENT_DATE()) - INTERVAL '14 days'" }]},
-    { name: "Last 30 days", value: [{name: "dateStart", sql: "$FIELD >= DATE_TRUNC('day', CURRENT_DATE()) - INTERVAL '30 days'" }]}
-]
-
 export default function PeriodDropdown(props) {
 
-    const selectedProperty= periods.find(it=>it.name == props.value?.name)?.name
+    const selectedProperty= DatePeriodsValues.find(it=>it.key == props.value?.period)?.name
     return (
         <Menu as="div" className={classNames("inline-block text-left relative", props.className)}>
             <div>
@@ -39,11 +32,11 @@ export default function PeriodDropdown(props) {
             >
                 <Menu.Items className="absolute left-0 z-10 mt-2 w-56 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
                     <div className="py-1">
-                        {periods.map(it=><Menu.Item>
+                        {DatePeriodsValues.map(it=><Menu.Item>
                             {({ active }) => (
                                 <a
                                     href="#"
-                                    onClick={()=>props.onChange(it)}
+                                    onClick={()=>props.onChange(it.key)}
                                     className={classNames(
                                         active ? 'bg-gray-100 text-gray-900' : 'text-gray-700',
                                         'block px-4 py-2 text-sm'

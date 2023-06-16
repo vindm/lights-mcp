@@ -4,7 +4,9 @@ import {UsersIcon, PlusIcon, ArrowRightOnRectangleIcon} from "@heroicons/react/2
 import CreateWorkspaceModal from "./CreateWorkspaceModal/CreateWorkspaceModal.tsx";
 import {useQuery} from "@tanstack/react-query";
 import {getWorkspaces} from "../api/workspace.tsx";
-import {useWorkspace} from "../context/SessionContext.tsx";
+
+import {useWorkspace} from "../context/session/hooks/useWorkspace.tsx";
+import {useCognitoLogout} from "../context/session/hooks/useCognitoLogout.tsx";
 
 function classNames(...classes) {
     return classes.filter(Boolean).join(' ')
@@ -16,6 +18,9 @@ export default function WorkspaceDropdown(props) {
         queryKey: ["getWorkspaces"],
         queryFn: getWorkspaces
     })
+    const logout = useCognitoLogout()
+
+
 
     const [workspace, setWorkspace] = useWorkspace()
     return (
@@ -76,11 +81,10 @@ export default function WorkspaceDropdown(props) {
                             </Menu.Item>
                         </div>
                         <div className="py-1">
-                            <form method="POST" action="#">
                                 <Menu.Item>
                                     {({active}) => (
                                         <button
-                                            type="submit"
+                                            onClick={logout}
                                             className={classNames(
                                                 active ? 'bg-gray-100 text-gray-900' : 'text-gray-700',
                                                 'group flex items-center px-4 py-2 text-sm'
@@ -88,13 +92,10 @@ export default function WorkspaceDropdown(props) {
                                         >
                                             <ArrowRightOnRectangleIcon
                                                 className="mr-3 h-5 w-5 text-gray-400 group-hover:text-gray-500"/>
-
-
                                             Sign out
                                         </button>
                                     )}
                                 </Menu.Item>
-                            </form>
                         </div>
                     </Menu.Items>
                 </Transition>

@@ -7,31 +7,43 @@ import {
     RouterProvider,
 } from "react-router-dom";
 import "./index.css";
-import App from './pages/App.tsx'
-import Login from "./pages/Login";
+import HomePage from './pages/application/HomePage.tsx'
+import Login from "./pages/authentication/Login.tsx";
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
-import {SessionProvider} from "./context/SessionContext.tsx";
+
+import Application from "./pages/application/Application.tsx";
+import Signup from "./pages/authentication/Signup.tsx";
+import Splash from "./pages/Splash.tsx";
+import {SessionProvider} from "./context/session/SessionContext.tsx";
+import ConfirmUser from "./pages/authentication/ConfirmUser.tsx";
+import Authentication from "./pages/authentication/Authentication.tsx";
+import ReportPage from "./pages/application/ReportPage.tsx";
 
 const router = createBrowserRouter([
     {
-        path: "/",
-        element: <App/>,
+        element: <Application/>, children: [
+            {path: "/home", element: <HomePage/>},
+            {path: "/report/:uuid", element: <ReportPage/>}
+        ]
     },
     {
-        path: "/login",
-        element: <Login/>,
-    }
+        element: <Authentication/>, children: [
+            {path: "/login", element: <Login/>},
+            {path: "/signup", element: <Signup/>},
+            {path: "/confirm", element: <ConfirmUser/>}
+        ]
+    },
+    {path: "/", element: <Splash/>},
+
 ]);
 
 const queryClient = new QueryClient()
 
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
-    <React.StrictMode>
         <SessionProvider>
-        <QueryClientProvider client={queryClient}>
-            <RouterProvider router={router}/>
-        </QueryClientProvider>
+            <QueryClientProvider client={queryClient}>
+                <RouterProvider router={router}/>
+            </QueryClientProvider>
         </SessionProvider>
-    </React.StrictMode>,
 )
