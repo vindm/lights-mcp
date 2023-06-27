@@ -5,6 +5,7 @@ import {useForm} from "react-hook-form";
 import {useCreateAccount} from "../../context/session/hooks/useCreateAccount.tsx";
 import {NavLink, useNavigate} from "react-router-dom";
 import useAuthenticateUser from "../../context/session/hooks/useAuthenticateUser.tsx";
+import {ArrowLeftIcon} from "@heroicons/react/20/solid";
 
 function Login() {
 
@@ -79,9 +80,9 @@ function Login() {
                     </div>
 
                     <div className="text-sm leading-6">
-                        <a href="#" className="font-semibold text-indigo-600 hover:text-indigo-500">
+                        <NavLink to="/forgot-password" className="font-semibold text-indigo-600 hover:text-indigo-500">
                             Forgot password?
-                        </a>
+                        </NavLink>
                     </div>
                 </div>
 

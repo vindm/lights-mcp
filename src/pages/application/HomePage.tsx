@@ -76,7 +76,6 @@ function HomePage() {
         queryFn: () => getModelQueryResult(queryParam)
     })
 
-    const [sidebarData, setSidebarData] = useState(null)
 
 
     if(!workspace) return <div>Please select an ad account</div>
@@ -86,44 +85,6 @@ function HomePage() {
         <div>
             <h1 className="w-full mb-4 bg-transparent text-2xl font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl">Home</h1>
             <p className="text-gray-700">Here you can get a high level overview of all your ad accounts. Create an report to dig more in the details.</p>
-            <div className="mt-4 flex items-start">
-                <DefaultDropdown options={platformOptions} value={platform} onChange={setPlatform}/>
-                <PeriodDropdown value={period} onChange={setPeriod} className="ml-2"/>
-                <DefaultDropdown label="Break down by" options={dimensionOptions || []} value={breakdown}
-                                 onChange={setBreakdown} className="ml-2"/>
-            </div>
-            <div className="border-2 border-gray-200 mt-4 rounded-md">
-                <div className=" p-3 flex items-start p-2m border-b-2 border-gray-200 bg-gray-50">
-                    <MeasurementTags options={measurementOptions} className="ml-2" value={measurements}
-                                     onChange={setMeasurements}/>
-                </div>
-                <div className="bg-white">
-
-                    <ParentSize>
-                        {(parent) => (
-                            <BarChart data={queryResult && queryResult.slice(0, 10)}
-                                      includeThumbnail={includeThumbnail}
-                                      breakdown={breakdown}
-                                      measurements={measurements}
-                                      width={parent.width}
-                                      height={450}
-                                      parentTop={parent.top}
-                                      parentLeft={parent.left}
-                                      openData={setSidebarData}
-
-
-                            />
-                        )}
-                    </ParentSize>
-                    {query?.query && <Tooltip text={query.query}><a href="#" className="text-indigo-600 mt-5">See sql
-                        query</a></Tooltip>}
-
-                </div>
-
-
-
-            </div>
-
         </div>
     )
 }

@@ -2,7 +2,6 @@ import {useCallback, useState} from 'react'
 import '../application/Application.css'
 import AuthenticationLayout from "../../components/AuthenticationLayout.tsx";
 import {useForm} from "react-hook-form";
-import {useCreateAccount} from "../../context/session/hooks/useCreateAccount.tsx";
 import {useNavigate} from "react-router-dom";
 import useCognitoConfirmUser from "../../context/session/hooks/useCognitoConfirmUser.tsx";
 

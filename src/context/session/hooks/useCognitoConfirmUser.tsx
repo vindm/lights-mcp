@@ -1,11 +1,9 @@
-import {AuthenticationDetails, CognitoUser, CognitoUserSession, CookieStorage} from "amazon-cognito-identity-js";
+import {CognitoUser, CognitoUserSession, CookieStorage} from "amazon-cognito-identity-js";
 import cognitoUserPool from "../cognitoUserPool.tsx";
 import {useCallback} from "react";
 import {useSessionUser} from "./useSessionUser.tsx";
-import useAuthenticateUser, {cognitoAuthenticateUser} from "./useAuthenticateUser.tsx";
+import useAuthenticateUser  from "./useAuthenticateUser.tsx";
 import awsCognitoConfig from "../../../config/awsCognitoConfig.tsx";
-import {useSetCognitoSession} from "./useSetCognitoSession.tsx";
-import {useSetCognitoUser} from "./useSetCognitoUser.tsx";
 
 interface ConfirmUserRequest {
     username: string;

@@ -3,33 +3,60 @@ import {AxisBottom, AxisLeft, AxisRight} from "@visx/axis";
 import {Group} from "@visx/group";
 import {Text} from "@visx/text";
 import AdvancedBarGroup from "./AdvancedBarGroup.tsx";
-import {createContext, useContext, useState} from "react";
+import React, {createContext, useContext, useState} from "react";
+import {useQuery} from "@tanstack/react-query";
+import {objectHash} from "../utils/objectHash.tsx";
+import {getModelFields, getModelQueryResult} from "../api/datamodel.tsx";
+import MeasurementTags from "./MeasurementTags.tsx";
+import {abbrNum} from "../utils/abbrNum.tsx";
+import {ArrowPathIcon, ArrowTrendingUpIcon, ChartBarIcon} from "@heroicons/react/20/solid";
+import {ChartLayout} from "./ChartLayout.tsx";
 
 const BarChartContext = createContext({
     data: [],
     breakdown: "",
     xBandwidth: 0,
     includeThumbnail: false,
-    openData: (data) => {console.log(data)}
+    openData: (data) => {
+        console.log(data)
+    }
 });
 
 export default function BarChart(props) {
-    const {data} = props;
+    const model = props.model
+    const modelData = model.modelData
 
-    if (!data) {
-        return <svg width={props.width} height={props.height}></svg>
-    }
+
+    const {data: queryResult} = useQuery({
+        queryKey: ["getQueryResult", objectHash(modelData)],
+        queryFn: () => getModelQueryResult(model.compileForViz("BAR"))
+    })
+
+    const {data: modelFields, isLoading} = useQuery({
+        queryKey: ["getModelFields", model.getModelName()],
+        queryFn: () => getModelFields(model.getModelName())
+    });
+
+    const data = queryResult && queryResult.slice(0, 8);
+
+
+    const measurementOptions = (modelFields?.filter(it => it.fieldType === "MEASUREMENT" && it.visible) || []).map(it => ({
+        label: it.name,
+        value: it.propertyName,
+        type: it.aggregationType
+    })) || []
+
     const margin = {top: 40, bottom: props.includeThumbnail ? 90 : 40, left: 60, right: 60};
     const xMax = props.width - margin.left - margin.right;
     const yMax = props.height - margin.top - margin.bottom;
 
     const xScale = scaleBand<string>({
-        domain: data.map(d => d[props.breakdown]),
+        domain: (data || []).map(d => d[props.breakdown]),
         padding: 0.2,
         range: [0, xMax]
     });
 
-    const keys = props.measurements.map(it => it.value);
+    const keys = modelData.vizAttributes.BAR
     const x1Scale = scaleBand<string>({
         domain: keys,
         padding: 0.1,
@@ -38,7 +65,7 @@ export default function BarChart(props) {
 
     const yScale = keys.map(k => ({
         [k]: scaleLinear<number>({
-            domain: [0, Math.max(...data.map(d => d[k]))],
+            domain: [0, Math.max(...(data || []).map(d => d[k]))],
             range: [yMax, 0]
         })
     })).reduce((acc, cur) => ({...acc, ...cur}), {});
@@ -48,61 +75,118 @@ export default function BarChart(props) {
         range: ["rgb(93,91,219)", "#5bd7db", "#db9b5b", "#d9db5b", "#db5bd9"]
     });
 
-    const firstMeasurementName = keys.length >= 0 && props.measurements[0].label;
-    const secondMeasurementName = keys.length == 2 && props.measurements[1].label
+    const firstMeasurementName = keys.length >= 0 && (modelFields || []).find(it => it.propertyName == modelData.vizAttributes.BAR[0])?.name
+    const secondMeasurementName = keys.length == 2 && (modelFields || []).find(it => it.propertyName == modelData.vizAttributes.BAR[1])?.name
 
     const contextValue = {
         data: data,
-        breakdown: props.breakdown,
+        breakdown: modelData.breakdown,
         xBandwidth: xScale.bandwidth(),
         includeThumbnail: props.includeThumbnail,
         openData: props.openData
     }
 
-    return <BarChartContext.Provider value={contextValue}>
-        <svg width={props.width} height={props.height}>
-            {[1, 2].indexOf(keys.length) != -1 &&
-                <AxisLeft scale={yScale[keys[0]]} top={margin.top} left={margin.left} label={firstMeasurementName}/>}
-            {keys.length == 2 && <AxisRight scale={yScale[keys[1]]} top={margin.top} left={margin.left + xMax}
-                                            label={secondMeasurementName}/>}
-            <AxisBottom scale={xScale} top={yMax + margin.top} left={margin.left} tickComponent={XTick}/>
-            <Group top={margin.top} left={margin.left}>
-                <AdvancedBarGroup
-                    data={data}
-                    keys={keys}
-                    height={yMax}
-                    x0={d => d[props.breakdown]}
-                    x0Scale={xScale}
-                    x1Scale={x1Scale}
-                    yScale={yScale}
-                    color={colorScale}
-                >
-                    {(barGroups) =>
-                        barGroups.map((barGroup) => (
-                            <Group key={`bar-group-${barGroup.index}-${barGroup.x0}`} left={barGroup.x0}>
-                                {barGroup.bars.map((bar) => (
-                                    <rect
-                                        key={`bar-group-bar-${barGroup.index}-${bar.index}-${bar.value}-${bar.key}`}
-                                        x={bar.x}
-                                        y={bar.y}
-                                        width={bar.width}
-                                        height={bar.height}
-                                        fill={bar.color}
-                                        rx={4}
-                                        onClick={(events) => {
-                                            if (!events) return;
-                                            alert(JSON.stringify(bar));
-                                        }}
-                                    />
-                                ))}
-                            </Group>
-                        ))
+    function getLabel({key, value}) {
+        const format = props.modelFields.filter(it => it.propertyName === key)[0].renderFormat;
+        if (value == null) {
+            return "None"
+        }
+        if (format == "USD") {
+            return "$" + abbrNum(value);
+        } else {
+            return abbrNum(value);
+        }
+    }
+
+
+    return <ChartLayout
+        currentChart="BAR"
+        setCurrentChart={model.setChartType.bind(model)}
+        chartOptions={
+            <MeasurementTags options={measurementOptions} className="flex-1" value={modelData.vizAttributes?.BAR}
+                             disabled={props.disabled}
+                             colorScale={colorScale}
+                             onChange={model.setVizAttributes.bind(model, "BAR")}/>
+        }
+    >
+        <>
+            {!data && <div className="flex items-center justify-center" style={{height: `${props.height}px`}}>
+                <ArrowPathIcon className="h-10 w-10 animate-spin text-gray-300"/>
+
+
+            </div>}
+            {data && <BarChartContext.Provider value={contextValue}>
+                <svg width={props.width} height={props.height}>
+                    {[1, 2].indexOf(keys.length) != -1 &&
+                        <>
+                            <AxisLeft scale={yScale[keys[0]]} top={margin.top} left={margin.left}/>
+                            <Text x={margin.left} y={margin.top - 15} textAnchor="middle" verticalAnchor="end"
+                                  className="text-gray-500 text-xs">{firstMeasurementName}</Text>
+                        </>
                     }
-                </AdvancedBarGroup>
-            </Group>
-        </svg>
-    </BarChartContext.Provider>
+                    {keys.length == 2 && <>
+                        <AxisRight scale={yScale[keys[1]]} top={margin.top} left={margin.left + xMax}
+                        />
+                        <Text x={margin.left + xMax} y={margin.top - 15} textAnchor="middle" verticalAnchor="end"
+                              className="text-gray-500 text-xs">{secondMeasurementName}</Text>
+                    </>}
+                    <AxisBottom scale={xScale} top={yMax + margin.top} left={margin.left} tickComponent={XTick}/>
+                    <Group top={margin.top} left={margin.left}>
+                        <AdvancedBarGroup
+                            data={data}
+                            keys={keys}
+                            height={yMax}
+                            x0={d => d[props.breakdown]}
+                            x0Scale={xScale}
+                            x1Scale={x1Scale}
+                            yScale={yScale}
+                            color={colorScale}
+                        >
+                            {(barGroups) =>
+                                barGroups.map((barGroup) => (
+                                    <Group key={`bar-group-${barGroup.index}-${barGroup.x0}`} left={barGroup.x0}>
+                                        {barGroup.bars.map((bar) => (
+                                            <>
+                                                <rect
+                                                    key={`bar-group-bar-${barGroup.index}-${bar.index}-${bar.value}-${bar.key}`}
+                                                    x={bar.x}
+                                                    y={bar.y}
+                                                    width={bar.width}
+                                                    height={bar.height}
+                                                    fill={bar.color}
+                                                    onClick={(events) => {
+                                                        if (!events) return;
+                                                        alert(JSON.stringify(bar));
+                                                    }}
+                                                />
+                                                <Text
+                                                    x={bar.x + bar.width / 2}
+                                                    y={bar.y}
+                                                    fill="black"
+                                                    fontSize={12}
+                                                    dy={"-.5em"}
+                                                    width={bar.width}
+                                                    textAnchor="middle"
+                                                >
+                                                    {getLabel(bar)}
+                                                </Text>
+                                            </>
+
+                                        ))}
+                                    </Group>
+                                ))
+                            }
+                        </AdvancedBarGroup>
+                    </Group>
+                </svg>
+            </BarChartContext.Provider>}
+            {/*query?.query && <Tooltip text={query.query}><a href="#" className="text-indigo-600 mt-5">See sql
+                query</a></Tooltip>*/}
+        </>
+    </ChartLayout>
+
 }
+
 
 const XTick = (props) => {
     const context = useContext(BarChartContext);
@@ -114,10 +198,12 @@ const XTick = (props) => {
     const truncatedText = (props.formattedValue || "").length > 15 ? props.formattedValue.substring(0, 15) + "..." : props.formattedValue;
     if (context.includeThumbnail) {
         return <g onClick={() => context.openData(item)}>
-            <rect className="imageBorder" fill="#FFF" stroke="rgb(93,91,219)" stroke-width="2"  width="52" x={props.x - 26} y={props.y-1}
-                  height="52" rx="6" ry="6" className={hoverState? "opacity-100" : "opacity-30"} ></rect>
-            <image width={44} height={44} x={props.x - 22} y={props.y+3} href={item["thumbnailDataUrl"]}
-                   className="cursor-pointer" onClick={()=>context.openData(item)} onMouseEnter={()=>setHoverState(true)} onMouseLeave={()=>setHoverState(false)}/>
+            <rect className="imageBorder" fill="#FFF" stroke="rgb(93,91,219)" stroke-width="2" width="52"
+                  x={props.x - 26} y={props.y - 1}
+                  height="52" rx="6" ry="6" className={hoverState ? "opacity-100" : "opacity-30"}></rect>
+            <image width={44} height={44} x={props.x - 22} y={props.y + 3} href={item["thumbnailDataUrl"]}
+                   className="cursor-pointer" onClick={() => context.openData(item)}
+                   onMouseEnter={() => setHoverState(true)} onMouseLeave={() => setHoverState(false)}/>
             <text {...props} y={props.y + 60} width={context.xBandwidth}>{truncatedText}</text>
         </g>
     } else {

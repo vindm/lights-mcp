@@ -18,6 +18,8 @@ import {SessionProvider} from "./context/session/SessionContext.tsx";
 import ConfirmUser from "./pages/authentication/ConfirmUser.tsx";
 import Authentication from "./pages/authentication/Authentication.tsx";
 import ReportPage from "./pages/application/ReportPage.tsx";
+import ForgotPassword from "./pages/authentication/ForgotPassword.tsx";
+import PublicReportPage from "./pages/application/PublicReportPage.tsx";
 
 const router = createBrowserRouter([
     {
@@ -30,10 +32,12 @@ const router = createBrowserRouter([
         element: <Authentication/>, children: [
             {path: "/login", element: <Login/>},
             {path: "/signup", element: <Signup/>},
+            {path: "/forgot-password", element: <ForgotPassword/>},
             {path: "/confirm", element: <ConfirmUser/>}
         ]
     },
     {path: "/", element: <Splash/>},
+    {path: "/:key", element: <PublicReportPage/>},
 
 ]);
 

@@ -11,41 +11,67 @@ enum ChartType {
 }
 
 enum Platform {
-    FACEBOOK = "FACEBOOK",
-    INSTAGRAM = "INSTAGRAM",
+    META = "META",
     TIKTOK = "TIKTOK"
 }
 
 interface AdBreakdownModelValue {
-    chartType: string,
+    selectedChartType: ChartType,
     platform: Platform,
     period: any,
     breakdown: string,
-    measurements: any[]
+    sort: {field: string, direction: string}[],
+    measurements: any,
+    vizAttributes: {
+        [key: string]: string[]
+    }
 }
 
 
 const shouldIncludeThumbnail = (breakdown: string)=>["adName", "adsetName", "campaignName", "title", "creative"].includes(breakdown)
 
 
+/*
+ this.modelData = {
+            chartType: initValue.chartType || "BAR",
+            platform: initValue.platform || "FACEBOOK",
+            period: initValue.period || DatePeriod.LAST_14_DAYS,
+            breakdown: initValue.breakdown || "adName",
+            filter: initValue.filter || [],
+            sort: initValue.sort || {field: "spend", direction: "DESC"},
+            vizAttributes: {
+                BAR: ["spend", "clicks"],
+                LINE: ["spend"],
+                TABLE: ["spend", "clicks"]
+            }
 
-class AdBreakdownModel{
+        }
+ */
+
+export class AdBreakdownModel{
     modelData: AdBreakdownModelValue
     constructor(initValue: AdBreakdownModelValue) {
         this.modelData = {
-            chartType: initValue.chartType || "BAR",
-            platform: initValue.platform || "FACEBOOK",
+            platform: initValue.platform || "META",
             period: initValue.period || DatePeriod.LAST_14_DAYS,
             breakdown: initValue.breakdown || "adName",
             measurements: initValue.measurements || [
                 {label: "Spend", value: "spend", type: "sum"},
                 {label: "Clicks", value: "clicks", type: "sum"}
-            ]
+            ],
+            sort: initValue.sort || [{field: "spend", direction: "DESC"}],
+            selectedChartType: initValue.selectedChartType || "BAR",
+            vizAttributes: {
+                BAR: initValue.vizAttributes?.BAR || ["spend", "clicks"],
+                LINE: initValue.vizAttributes?.LINE || ["spend"],
+                TABLE: initValue.vizAttributes?.TABLE || ["spend", "socialSpend", "clicks", "views", "reach" ],
+            }
         }
     }
 
     setChartType(chartType: ChartType) {
-        this.modelData = {...this.modelData, chartType}
+        console.log("setChartType", chartType)
+        this.modelData = {...this.modelData, selectedChartType: chartType}
     }
     setPlatform(platform: Platform) {
         this.modelData = {...this.modelData, platform}
@@ -58,6 +84,11 @@ class AdBreakdownModel{
         console.log(breakdown)
         this.modelData = {...this.modelData, breakdown}
     }
+
+    setSorting(sort: {field: string, direction: string}[]) {
+        this.modelData = {...this.modelData, sort}
+
+    }
     setMeasurements(measurements: any[]) {
         this.modelData = {...this.modelData, measurements}
     }
@@ -66,16 +97,43 @@ class AdBreakdownModel{
         return "facebookAdsModel"
     }
 
+    setVizAttributes(viz: string, attributes: string[]) {
+        this.modelData = {...this.modelData, vizAttributes: {...this.modelData.vizAttributes, [viz]: attributes}}
+    }
+
     includeThumbnail() {
         return shouldIncludeThumbnail(this.modelData.breakdown)
     }
+
+
+    compileForViz(viz) {
+        const modelData = this.modelData
+        const period = getDatePeriodsValue(modelData.period)
+        if(!Array.isArray(modelData.sort)){
+            modelData.sort = [modelData.sort];
+        }
+        return {
+            modelName: this.getModelName(), fields: [
+                this.includeThumbnail() && {name: "thumbnailDataUrl", type: "ANY_VALUE"},
+                {name: modelData.breakdown, type: "DIMENSION"},
+                ...period.map(it => ({name: it.name, type: "FILTER", sql: it.sql})),
+                ...modelData.vizAttributes[viz].map(it => ({name: it })),
+                viz=="LINE" && {name: "dateStart", type: "DIMENSION"},
+                ...modelData.sort.map(it => ({name: it.field, type: "SORT", direction: it.direction})),
+                {name: "spend", type: "FILTER", sql: "$FIELD > 0"} //don't include non-spending ads, this should be filtered away in the model,
+            ].filter(Boolean),
+
+        }
+    }
+
+
     compileModel() {
         const modelData = this.modelData
         const period = getDatePeriodsValue(modelData.period)
         return {
                 modelName: this.getModelName(), fields: [
-                    {name: modelData.breakdown, type: "DIMENSION"},
                     this.includeThumbnail() && {name: "thumbnailDataUrl", type: "ANY_VALUE"},
+                    {name: modelData.breakdown, type: "DIMENSION"},
                     ...period.map(it => ({name: it.name, type: "FILTER", sql: it.sql})),
                     ...modelData.measurements.map(it => ({name: it.value, type: it.type.toUpperCase()})),
                     {name: "spend", type: "FILTER", sql: "$FIELD > 0"}, //don't include non-spending ads, this should be filtered away in the model
@@ -102,6 +160,6 @@ export function useAdBreakdownModel(modelData: AdBreakdownModelValue, updateFunc
         });
         returnObject.modelData = model.modelData
         return returnObject
-    }, [modelData, updateFunction])
+    }, [modelData])
     return model;
 }

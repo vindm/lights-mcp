@@ -10,7 +10,7 @@ export default function SelectWorkspaceScreen(props){
         queryKey: ["getWorkspaces"],
         queryFn: getWorkspaces
     })
-    const [workspace, setWorkspace] = useWorkspace()
+    const setWorkspace = useWorkspace()[1]
 
     return  <AuthenticationLayout header="Select your workspace">
         {isLoading && <div>Loading workspaces...</div>}

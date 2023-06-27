@@ -1,18 +1,17 @@
 import httpClient from "./backendHttpClient.tsx";
 
 export function createReportApi(data: any): Promise<any> {
-    return httpClient.post("/report", data).then(report=>({...report, id: report.id.value}))
+    return httpClient.post("/report", data).then(
+        res => ({...res, parentId: data.parentId})
+    )
 }
 
 export function getReportsApi(workspaceId: number): Promise<any> {
-    return httpClient.get("/report?workspaceId=" + workspaceId).then(reports=>{
-        return reports.map(report=>({...report, id: report.id.value}))
-    })
+    return httpClient.get("/report?workspaceId=" + workspaceId)
 }
 
 export function getReportApi(reportId: string): Promise<any> {
     return httpClient.get(`/report/${reportId}`)
-        .then(report=>({...report, id: report.id.value}))
 }
 
 export function updateReportInfoApi(reportId: string, data: any): Promise<any> {

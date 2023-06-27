@@ -1,9 +1,7 @@
-import facebookLogo from "../assets/facebook.png";
-import instagramLogo from "../assets/instagram.png";
+import metaLogo from "../assets/meta.svg";
 import tiktokLogo from "../assets/tiktok.svg";
 
 export const platformOptions = [
-    {label: "Facebook", imgSrc: facebookLogo, value: "FACEBOOK"},
-    {label: "Instagram", imgSrc: instagramLogo, value: "INSTAGRAM"},
+    {label: "Meta", imgSrc: metaLogo, value: "META"},
     {label: "Tiktok", imgSrc: tiktokLogo, value: "TIKTOK"}
 ]

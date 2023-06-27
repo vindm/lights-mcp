@@ -41,7 +41,7 @@ export const SessionContext = React.createContext<SessionContextType | null>({
 const SessionProvider: React.FC<{ children: ReactNode | ReactNode[] }> = ({children}) => {
     const [loading, setLoading] = React.useState<boolean>(false);
     const [user, setUser] = React.useState<any | null>(null);
-    const [workspace, setWorkspace] = React.useState<any | null>(null);
+    const [workspace, setWorkspace] = React.useState<any | null>(localStorage.getItem("workspace") || null);
     const [cognitoSession, setCognitoSession] = React.useState<any | null>(null);
     const [cognitoUser, setCognitoUser] = React.useState<any | null>(cognitoUserPool.getCurrentUser());
 

@@ -6,6 +6,10 @@ const useWorkspace = () => {
     if (context === null) {
         throw new Error('useWorkspace must be used within a SessionProvider');
     }
-    return [context.workspace, context.setWorkspace];
+    function setWorkspace (workspace) {
+        context.setWorkspace(workspace);
+        localStorage.setItem("workspace", workspace);
+    }
+    return [context.workspace, setWorkspace];
 }
 export {useWorkspace};

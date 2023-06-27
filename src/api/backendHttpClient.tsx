@@ -1,5 +1,5 @@
 import axios, {AxiosInstance, AxiosResponse} from "axios";
-import backendConfig from "../config/backendConfig.tsx";
+import backendConfig from "../config/environmentConfig.tsx";
 import {CognitoUser} from "amazon-cognito-identity-js";
 
 interface Headers {
@@ -7,8 +7,7 @@ interface Headers {
 }
 
 function baseClient(axiosInstance: AxiosInstance, method: "get" | "post" | "put" | "delete", path: string, data: any): Promise<any> {
-    console.log(axiosInstance, axiosInstance.defaults.headers.common)
-    return axiosInstance[method](`${backendConfig.baseUrl}${path}`, data).then((response: AxiosResponse<any>) => {
+    return axiosInstance[method](`${backendConfig.backendBaseUrl}${path}`, data).then((response: AxiosResponse<any>) => {
         return response.data;
     })
 }
