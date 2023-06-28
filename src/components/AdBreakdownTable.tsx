@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-table";
 import {useQuery} from "@tanstack/react-query";
 import {objectHash} from "../utils/objectHash.tsx";
-import {getModelQueryResult} from "../api/datamodel.tsx";
+import {getModelQueryResult, useGetQueryResult} from "../api/datamodel.tsx";
 import React, {useMemo} from "react";
 import {NumericFormat} from "react-number-format";
 import {classNames} from "../utils/classNames.tsx";
@@ -19,12 +19,7 @@ const columnHelper = createColumnHelper<any>()
 export function AdBreakdownTable(props) {
     const model = props.model;
     const modelData = model.modelData
-    const {data: queryResult} = useQuery({
-        queryKey: ["adBreakdownTable", objectHash(modelData)],
-        queryFn: () => getModelQueryResult(model.compileForViz("TABLE"))
-    })
-
-    const [sorting, setSorting] = React.useState<SortingState>([])
+    const {data: queryResult} = useGetQueryResult(model, "TABLE")
 
     const queryResultMemo = useMemo(() => queryResult || [], [queryResult])
 
@@ -34,7 +29,6 @@ export function AdBreakdownTable(props) {
         .map(it => it.name)
         .map(k => (props.modelFields || []).find(it => (k == it.propertyName)))
         .filter(Boolean)
-    console.log(dataFields);
     const columns = dataFields.map(it => {
         return columnHelper.accessor(it.propertyName, {
             header: info => {
@@ -77,8 +71,7 @@ export function AdBreakdownTable(props) {
 
 
     return (
-        <div className="flow-root">
-            <div className="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
+            <div className="-mx-4 -my-2 overflow-x-auto overflow-y-hidden sm:-mx-6 lg:-mx-8">
                 <div className="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
                     <table className="min-w-full divide-y divide-gray-300">
                         <thead>
@@ -127,7 +120,6 @@ export function AdBreakdownTable(props) {
                     </table>
                 </div>
             </div>
-        </div>
 
     )
 

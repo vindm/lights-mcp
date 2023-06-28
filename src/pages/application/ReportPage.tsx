@@ -1,4 +1,4 @@
-import React, {Fragment, useEffect, useState} from "react";
+import React, {Fragment, useCallback, useEffect, useState} from "react";
 import ContentEditable, {ContentEditableEvent} from "react-contenteditable";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useParams} from "react-router-dom";
@@ -9,13 +9,18 @@ import {platformOptions} from "../../constants/PlatformOptions.tsx";
 import PeriodDropdown from "../../components/PeriodDropdown.tsx";
 import {ParentSize} from "@visx/responsive";
 import BarChart from "../../components/BarChart.tsx";
-import {getModelFields} from "../../api/datamodel.tsx";
+import {useGetModelFields} from "../../api/datamodel.tsx";
 import AdBreakdownSidebar from "../../components/AdBreakdownSidebar.tsx";
 import {
-    getContentItemApi, publishReport, unpublishReport,
+    publishReport,
+    unpublishReport,
     updateContentItemDataApi,
     updateContentItemDescriptionApi,
-    updateContentItemNameApi
+    updateContentItemNameApi,
+    useGetContentItem, usePublishReportMutation, useUnpublishReportMutation,
+    useUpdateContentItemDataMutation,
+    useUpdateContentItemDescriptionMutation,
+    useUpdateContentItemNameMutation
 } from "../../api/contentItem.tsx";
 import {AdBreakdownTable} from "../../components/AdBreakdownTable.tsx";
 import {Menu, Transition} from "@headlessui/react";
@@ -26,69 +31,25 @@ import LineChart from "../../components/LineChart.tsx";
 
 export default function ReportPage() {
     const params = useParams();
-    const queryClient = useQueryClient();
-    const workspace = useWorkspace()[0];
     const h1 = React.useRef<React.ReactNode>(null);
 
-    const {data: report, isLoading} = useQuery({
-        queryKey: ["contentItem", params.uuid],
-        queryFn: () => getContentItemApi(params.uuid)
-    });
+    const {data: report, isLoading} = useGetContentItem(params.uuid!)
+    const updateReportInfo = useUpdateContentItemNameMutation(params.uuid)
+    const updateDescription = useUpdateContentItemDescriptionMutation(params.uuid)
+    const updateData = useUpdateContentItemDataMutation(params.uuid)
 
     useEffect(() => {
         console.log(h1.current, document.activeElement);
         if (report?.id && document.activeElement != h1.current && report?.name == "") {
-            console.log("focus")
             h1.current?.focus()
         }
 
-
     }, [report?.id])
 
-    const updateReportInfo = useMutation({
-        mutationFn: (data) => {
-            if (params.uuid == null) return Promise.reject("No report uuid");
-            console.log("mutate")
-            return updateContentItemNameApi(params.uuid, data)
-        },
-        onMutate: (data) => {
-            queryClient.setQueryData(['report', params.uuid], (old) => {
-                return {...old, ...data}
-            })
-        },
-        onSuccess: (data) => {
-            //queryClient.invalidateQueries({queryKey: ['report', params.uuid]})
-            queryClient.invalidateQueries({queryKey: ['reports', workspace?.id]})
-        }
-    })
 
-    const nameOnChange = (e: ContentEditableEvent) => {
+    const nameOnChange = useCallback((e: ContentEditableEvent) => {
         updateReportInfo.mutateAsync({name: e.target.value})
-    }
-
-    const updateDescription = useMutation({
-        mutationFn: (description: string) => {
-            if (params.uuid == null) return Promise.reject("No report uuid");
-            return updateContentItemDescriptionApi(params.uuid, description)
-        },
-        onMutate: (description) => {
-            queryClient.setQueryData(['contentItem', params.uuid], (old) => {
-                return {...old, description}
-            })
-        }
-    })
-
-    const updateData = useMutation({
-        mutationFn: (data) => {
-            if (params.uuid == null) return Promise.reject("No report uuid");
-            return updateContentItemDataApi(params.uuid, data)
-        },
-        onMutate: (data) => {
-            queryClient.setQueryData(['contentItem', params.uuid], (old) => {
-                return {...old, data}
-            })
-        }
-    })
+    }, [updateReportInfo])
 
 
     if (isLoading) {
@@ -130,26 +91,9 @@ export default function ReportPage() {
 function ShareReportButton(props) {
     const report = props.report;
     const queryClient = useQueryClient();
-    const publish = useMutation({
-        mutationFn: () => {
-            return publishReport(report.id)
-        },
-        onSuccess: (v) => {
-            queryClient.setQueryData(['contentItem', report.id], (old: any) => {
-                return v
-            })
-        }
-    })
-    const unpublish = useMutation({
-        mutationFn: () => {
-            return unpublishReport(report.id)
-        },
-        onSuccess: (v) => {
-            queryClient.setQueryData(['contentItem', report.id], (old: any) => {
-                return v
-            })
-        }
-    })
+
+    const publishReport = usePublishReportMutation(report.id)
+    const unpublishReport = useUnpublishReportMutation(report.id)
 
     return <Menu as="div" className={classNames("inline-block text-left relative", props.className)}>
         <div>
@@ -177,10 +121,10 @@ function ShareReportButton(props) {
                     <h4>Publish to web</h4>
                     <span className="text-sm mt-2">Generate a link to easily share the report with colleagues for effortless access.</span>
                     <button
-                        onClick={() => publish.mutate()}
+                        onClick={() => publishReport.mutate()}
                         className="mt-2 w-full rounded bg-indigo-600 px-2 py-1 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
                     >
-                        {publish.isLoading ? "Publishing..." : "Publish"}
+                        {publishReport.isLoading ? "Publishing..." : "Publish"}
                     </button>
                 </div>}
                 {report.published && <div className="p-3">
@@ -188,7 +132,7 @@ function ShareReportButton(props) {
                         <span className="flex-1 text-sm text-indigo-600"> This report is live <SparklesIcon
                             className="inline-block h-5 w-5 -mt-2"/> </span>
                         <button
-                            onClick={() => publish.mutate()}
+                            onClick={() => publishReport.mutate()}
                             className="border-gray-800 rounded text-gray-800 px-2 py-1 text-xs font-semibold shadow-sm hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
                         >Copy link
                         </button>
@@ -200,10 +144,10 @@ function ShareReportButton(props) {
                     />
 
                     <button
-                        onClick={() => unpublish.mutate()}
+                        onClick={() => unpublishReport.mutate()}
                         className="mt-5 shadow-sm ring-1 ring-inset ring-gray-300 rounded text-gray-800 px-2 py-1 text-xs font-semibold shadow-sm hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
                     >
-                        {unpublish.isLoading ? "Unpublishing..." : "Unpublish"}
+                        {unpublishReport.isLoading ? "Unpublishing..." : "Unpublish"}
                     </button>
                 </div>}
             </Menu.Items>
@@ -216,16 +160,12 @@ function ShareReportButton(props) {
 function AdBreakdown(props) {
     const model = useAdBreakdownModel(props.block, props.updateFunction)
     const modelData = model.modelData
-    const {data: modelFields, isLoading} = useQuery({
-        queryKey: ["getModelFields", model.getModelName()],
-        queryFn: () => getModelFields(model.getModelName())
-    });
+    const {data: modelFields, isLoading} = useGetModelFields(model.getModelName())
 
     const dimensionOptions = (modelFields?.filter(it => it.fieldType === "DIMENSION" && it.visible) || []).map(it => ({
         label: it.name,
         value: it.propertyName
     }))
-
 
 
     const [modalData, setModalData] = useState<any | null>(null)
@@ -245,17 +185,17 @@ function AdBreakdown(props) {
         <ParentSize>
             {(parent) => (
                 <>
-                {selectedChartType == "BAR" && <BarChart
-                    model={model}
-                    modelFields={modelFields || []}
-                    includeThumbnail={model.includeThumbnail()}
-                    breakdown={modelData.breakdown}
-                    width={parent.width}
-                    height={450}
-                    parentTop={parent.top}
-                    parentLeft={parent.left}
-                    openData={setModalData}
-                />}
+                    {selectedChartType == "BAR" && <BarChart
+                        model={model}
+                        modelFields={modelFields || []}
+                        includeThumbnail={model.includeThumbnail()}
+                        breakdown={modelData.breakdown}
+                        width={parent.width}
+                        height={450}
+                        parentTop={parent.top}
+                        parentLeft={parent.left}
+                        openData={setModalData}
+                    />}
                     {selectedChartType == "LINE" && <LineChart
                         model={model}
                         modelFields={modelFields || []}
@@ -269,7 +209,7 @@ function AdBreakdown(props) {
                 </>
             )}
         </ParentSize>
-        <div className="border-2 border-gray-200 mt-4 rounded-md overflow-x-auto">
+        <div className="border-2 border-gray-200 mt-4 rounded-md">
             <AdBreakdownTable model={model} modelFields={modelFields || []}/>
         </div>
 

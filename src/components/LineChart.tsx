@@ -9,7 +9,7 @@ import {Text} from "@visx/text";
 import React, {createContext, useContext, useMemo, useState} from "react";
 import {useQuery} from "@tanstack/react-query";
 import {objectHash} from "../utils/objectHash.tsx";
-import {getModelFields, getModelQueryResult} from "../api/datamodel.tsx";
+import {getModelFields, getModelQueryResult, useGetModelFields, useGetQueryResult} from "../api/datamodel.tsx";
 import {abbrNum} from "../utils/abbrNum.tsx";
 import {ArrowPathIcon} from "@heroicons/react/20/solid";
 import {ChartLayout} from "./ChartLayout.tsx";
@@ -33,15 +33,9 @@ export default function LineChart(props) {
     const modelData = model.modelData
 
 
-    const {data: queryResult} = useQuery({
-        queryKey: ["getQueryResult", objectHash(modelData)],
-        queryFn: () => getModelQueryResult(model.compileForViz("LINE"))
-    })
+    const {data: queryResult} = useGetQueryResult(model)
 
-    const {data: modelFields, isLoading} = useQuery({
-        queryKey: ["getModelFields", model.getModelName()],
-        queryFn: () => getModelFields(model.getModelName())
-    });
+    const {data: modelFields, isLoading} = useGetModelFields(model.getModelName())
 
     // extract data for the three first keys
     const allKeys = [...new Set((queryResult || []).map(d => d[modelData.breakdown]))]

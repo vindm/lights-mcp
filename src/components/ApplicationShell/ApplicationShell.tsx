@@ -9,24 +9,12 @@ import {useWorkspace} from "../../context/session/hooks/useWorkspace.tsx";
 import {useLocation, useNavigate} from "react-router-dom";
 import MenuItem from "./MenuItem.tsx";
 import ReportMenuItems from "./ReportMenuItems.tsx";
-import {getContentItemsApi} from "../../api/contentItem.tsx";
+import {getContentItemsApi, useGetContentItems} from "../../api/contentItem.tsx";
 
 
 export default function ApplicationShell(props) {
     const {pathname} = useLocation()
     const [sidebarOpen, setSidebarOpen] = useState(false)
-    const workspace = useWorkspace()[0]
-    const {data: contentItems = [], isLoading} = useQuery({
-        queryKey: ["contentItems", workspace?.id],
-        queryFn: () => {
-            if (workspace?.id == null) return
-            return getContentItemsApi(workspace?.id)
-        }
-    });
-
-
-    const queryClient = useQueryClient()
-
 
     return (
         <>
@@ -103,7 +91,7 @@ export default function ApplicationShell(props) {
                                                             className="flex-0 font-bold text-gray-400 hover:text-indigo-600">+
                                                         </button>
                                                     </div>
-                                                    {contentItems && <ReportMenuItems reports={contentItems}/>}
+                                                    {<ReportMenuItems />}
                                                 </li>
                                                 <li className="mt-auto">
                                                     <WorkspaceDropdown/>
@@ -142,7 +130,7 @@ export default function ApplicationShell(props) {
                                                   current={pathname == "/settings"}
                                         />
                                     </ul>
-                                    {contentItems && <ReportMenuItems reports={contentItems}/>}
+                                    {<ReportMenuItems/>}
                                 </li>
                                 <li className="mt-auto">
                                     <WorkspaceDropdown/>

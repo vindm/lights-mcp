@@ -4,12 +4,10 @@ import {Group} from "@visx/group";
 import {Text} from "@visx/text";
 import AdvancedBarGroup from "./AdvancedBarGroup.tsx";
 import React, {createContext, useContext, useState} from "react";
-import {useQuery} from "@tanstack/react-query";
-import {objectHash} from "../utils/objectHash.tsx";
-import {getModelFields, getModelQueryResult} from "../api/datamodel.tsx";
+import {useGetModelFields, useGetQueryResult} from "../api/datamodel.tsx";
 import MeasurementTags from "./MeasurementTags.tsx";
 import {abbrNum} from "../utils/abbrNum.tsx";
-import {ArrowPathIcon, ArrowTrendingUpIcon, ChartBarIcon} from "@heroicons/react/20/solid";
+import {ArrowPathIcon } from "@heroicons/react/20/solid";
 import {ChartLayout} from "./ChartLayout.tsx";
 
 const BarChartContext = createContext({
@@ -27,15 +25,8 @@ export default function BarChart(props) {
     const modelData = model.modelData
 
 
-    const {data: queryResult} = useQuery({
-        queryKey: ["getQueryResult", objectHash(modelData)],
-        queryFn: () => getModelQueryResult(model.compileForViz("BAR"))
-    })
-
-    const {data: modelFields, isLoading} = useQuery({
-        queryKey: ["getModelFields", model.getModelName()],
-        queryFn: () => getModelFields(model.getModelName())
-    });
+    const {data: queryResult} = useGetQueryResult(model)
+    const {data: modelFields } = useGetModelFields(model.getModelName())
 
     const data = queryResult && queryResult.slice(0, 8);
 

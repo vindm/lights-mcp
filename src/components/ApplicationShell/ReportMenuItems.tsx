@@ -22,7 +22,7 @@ import {
     UncontrolledTreeEnvironment
 } from "react-complex-tree";
 import {classNames} from "../../utils/classNames.tsx";
-import {createContentItemApi, updateContentItemChildrenApi} from "../../api/contentItem.tsx";
+import {createContentItemApi, updateContentItemChildrenApi, useGetContentItems} from "../../api/contentItem.tsx";
 import {IconDropdown} from "./IconDropdown.tsx";
 import {ContentItemUpdateModal} from "../ContentItemUpdateModal.tsx";
 import data from "@emoji-mart/data";
@@ -66,7 +66,7 @@ function getHref(report) {
 }
 
 
-export default function ReportMenuItems(props: { reports: any[] }) {
+export default function ReportMenuItems() {
 
     const workspace = useWorkspace()[0];
     const navigate = useNavigate()
@@ -80,6 +80,9 @@ export default function ReportMenuItems(props: { reports: any[] }) {
             return updateContentItemChildrenApi(contentChild.index, contentChild.children)
         },
     })
+
+    const {data: contentItems = [], isLoading} = useGetContentItems(workspace?.id)
+
 
     function toTreeItem(item: any): any {
         const val = {
@@ -103,7 +106,7 @@ export default function ReportMenuItems(props: { reports: any[] }) {
     }
 
     const dataProvider = useMemo(() => {
-        const data = props.reports.map(it => {
+        const data = contentItems.map(it => {
             return toTreeItem(it)
         }).reduce((result, current) => {
             return {...result, [current.index]: current}
@@ -124,7 +127,7 @@ export default function ReportMenuItems(props: { reports: any[] }) {
         }
         dataProvider.onDidChangeTreeData(listener)
         return dataProvider;
-    }, [props.reports]);
+    }, [contentItems]);
 
     const createContentItem = useMutation({
         mutationFn: (data: {isFolder: boolean, parentId: string}) => createContentItemApi({...data, workspaceId: workspace?.id}),
@@ -136,7 +139,7 @@ export default function ReportMenuItems(props: { reports: any[] }) {
         }
     })
 
-    const rootId = props.reports.filter(it => it.isRoot).map(it => it.id)[0]
+    const rootId = contentItems.filter(it => it.isRoot).map(it => it.id)[0]
 
     const createOptions = [{
         label: "New report",
@@ -148,7 +151,7 @@ export default function ReportMenuItems(props: { reports: any[] }) {
 
 
 
-    if (!props.reports || !props.reports.length) {
+    if (!contentItems ) {
         return <div/>;
     }
 

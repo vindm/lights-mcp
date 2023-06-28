@@ -15,7 +15,7 @@ enum Platform {
     TIKTOK = "TIKTOK"
 }
 
-interface AdBreakdownModelValue {
+export interface AdBreakdownModelValue {
     selectedChartType: ChartType,
     platform: Platform,
     period: any,
