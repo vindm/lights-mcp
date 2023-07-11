@@ -1,25 +1,23 @@
-import {Menu, Transition} from "@headlessui/react";
-import {Fragment, useCallback} from "react";
-import {FaceSmileIcon} from "@heroicons/react/24/outline";
-import data from '@emoji-mart/data'
-import Picker from '@emoji-mart/react'
-import {init} from 'emoji-mart'
-import {Controller, useForm} from "react-hook-form";
+import {useCallback} from "react";
+import { useForm} from "react-hook-form";
 import {useMutation} from "@tanstack/react-query";
 import {updateContentItemNameApi} from "../api/contentItem.tsx";
-import {ExclamationCircleIcon} from "@heroicons/react/20/solid";
-import {classNames} from "../utils/classNames.tsx";
 import {Modal} from "./Modal.tsx";
 
 
-
-export function ContentItemDeleteModal(props) {
+interface ContentItemDeleteModalProps {
+    item: {
+        index: number;
+        name: string;
+        icon: any;
+    };
+    onClose: () => void;
+    onSubmit: (item: any) => void;
+}
+export function ContentItemDeleteModal(props: ContentItemDeleteModalProps) {
 
     const {
-        register,
-        control,
         handleSubmit,
-        reset,
         formState: {errors, isSubmitting, isSubmitted,}
     } = useForm({
         defaultValues: {id: props.item.index, name: props.item.name, icon: JSON.stringify(props.item.icon)}
@@ -35,7 +33,7 @@ export function ContentItemDeleteModal(props) {
         }
     })
 
-    const formHandler = useCallback((form) => {
+    const formHandler = useCallback((form: any) => {
         return updateName.mutate(form)
     }, [])
 
@@ -69,3 +67,4 @@ export function ContentItemDeleteModal(props) {
         </Modal>
     )
 }
+

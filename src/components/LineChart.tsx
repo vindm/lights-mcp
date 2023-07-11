@@ -141,23 +141,10 @@ export default function LineChart(props) {
                 tooltipTop: yScale((closest.data[measurement])),
                 tooltipData: closest.data,
             });
-        } else {
-            console.log("not closest");
         }
 
-        //const coords = {x: point.x, y: point.y};
-
-
-        /*
-        showTooltip({
-            tooltipLeft: coords.x,
-            tooltipTop: coords.y,
-            tooltipData: {...nearestDatum, key: datum.key, thumbnail: datum.thumbnailDataUrl, color: colorScale(datum.key)},
-        });
-         */
     };
 
-    console.log("TOOLTIP DATA", tooltipData);
 
     return <ChartLayout
         currentChart="LINE"
@@ -185,7 +172,7 @@ export default function LineChart(props) {
                     <Text x={margin.left} y={margin.top - 15} textAnchor="middle" verticalAnchor="end"
                           className="text-gray-500 text-xs">{firstMeasurementName}</Text>
                     <AxisBottom scale={xScale} top={yMax + margin.top} left={margin.left}
-                                tickFormat={(v: number, i: number) => {
+                                tickFormat={(v: number) => {
                                     return timeFormat('%b %d')(new Date(v))
                                 }}/>
                     <Group top={margin.top} left={margin.left}>

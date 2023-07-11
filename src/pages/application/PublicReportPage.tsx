@@ -1,22 +1,16 @@
-import React, {useState} from "react";
-import {useQuery} from "@tanstack/react-query";
+import {useState} from "react";
 import {useParams} from "react-router-dom";
 import DefaultDropdown from "../../components/DefaultDropdown.tsx";
-import {useAdBreakdownModel} from "../../models/adBreakdownModel.tsx";
+import {AdBreakdownModelValue, useAdBreakdownModel} from "../../types/AdBreakdownModel.tsx";
 import {platformOptions} from "../../constants/PlatformOptions.tsx";
 import PeriodDropdown from "../../components/PeriodDropdown.tsx";
 import {ParentSize} from "@visx/responsive";
 import AdBreakdownChart from "../../components/BarChart.tsx";
-import {getModelFields, useGetModelFields} from "../../api/datamodel.tsx";
+import {useGetModelFields} from "../../api/datamodel.tsx";
 import AdBreakdownSidebar from "../../components/AdBreakdownSidebar.tsx";
-import {
-    getContentItemByPublicKeyApi, useGetContentItemByPublicKey
-} from "../../api/contentItem.tsx";
+import {useGetContentItemByPublicKey} from "../../api/contentItem.tsx";
 import {AdBreakdownTable} from "../../components/AdBreakdownTable.tsx";
-import {
-    ArrowPathIcon,
-} from "@heroicons/react/20/solid";
-import {AxiosError} from "axios";
+import {ArrowPathIcon,} from "@heroicons/react/20/solid";
 
 export default function PublicReportPage() {
     const params = useParams();
@@ -53,11 +47,14 @@ export default function PublicReportPage() {
 }
 
 
-function AdBreakdown(props) {
+interface AdBreakdownProps {
+  block: any;
+  updateFunction?: (model: AdBreakdownModelValue)=>void;
+}
+function AdBreakdown(props: AdBreakdownProps) {
     const model = useAdBreakdownModel(props.block, props.updateFunction)
     const modelData = model.modelData
-    const {data: modelFields, isLoading, isError} = useGetModelFields(model.getModelName())
-
+    const {data: modelFields, } = useGetModelFields(model.getModelName())
     const dimensionOptions = getVisibleDimensionOptions(modelFields)
     const [modalData, setModalData] = useState<any | null>(null)
 
@@ -81,15 +78,9 @@ function AdBreakdown(props) {
                         model={model}
                         modelFields={modelFields || []}
                         includeThumbnail={model.includeThumbnail()}
-                        breakdown={modelData.breakdown}
-                        measurements={modelData.measurements}
                         width={parent.width}
                         height={450}
-                        parentTop={parent.top}
-                        parentLeft={parent.left}
                         openData={setModalData}
-
-
                     />
                 )}
             </ParentSize>

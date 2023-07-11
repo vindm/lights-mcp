@@ -9,9 +9,20 @@ import {useEffect, useState} from "react";
 
 declare const FB: any;
 
-const fbGetLoginStatus = () => {
+type FacebookData = {
+    authResponse: {
+        accessToken: string;
+        userID: string;
+        expiresIn: number;
+        signedRequest: string;
+        graphDomain: string;
+        data_access_expiration_time: number;
+    };
+    status: "connected"| "not_authorized" | "unknown";
+};
+
+const fbGetLoginStatus = (): Promise<FacebookData> => {
     return new Promise((res, rej) => FB.getLoginStatus((resp: any) => {
-        console.log(resp)
         if (resp.status === "connected") {
             res(resp)
         } else {
@@ -30,7 +41,9 @@ const fbLogin = () => {
         }
     }))
 }
-export default function ReconnectAdAccountsScreen(props) {
+
+
+export default function ReconnectAdAccountsScreen() {
     const [workspace, setWorkspace] = useWorkspace()
 
     // first try to login with facebook
@@ -41,23 +54,11 @@ export default function ReconnectAdAccountsScreen(props) {
         if (fbAccount?.expiredSession) {
             // TODO: check if you are admin of the account.
             fbGetLoginStatus().then((resp) => {
-                /*
-                {
-    "authResponse": {
-        "accessToken": "EAACqZCxIfCg0BAF3VZCf6UyrRmZB0vG7mDbjZBPeEjZAG5ZCnJ1rX2sDYGhaYlLGDoGEBQdJXklRHG7gZB4YOoBEeeZCoZAoVSYizSdLcUZA6SKWJx8Cy8cWQKTDM9hSFzgFsJQgbUq3ZBM3anbeUkH10LpWi4iEtNtQfFNX0bdWNHZA8fSfSzDYaPvp",
-        "userID": "10159108634866436",
-        "expiresIn": 4966797,
-        "signedRequest": "8qGNnaY05l-xottnL2C2pyjtb-XtMtHQwkpiRYYab9E.eyJ1c2VyX2lkIjoiMTAxNTkxMDg2MzQ4NjY0MzYiLCJjb2RlIjoiQVFBTlFrcVQxcUJOVUtJSmZHOUhPOXM1ajljTC02T1N4U0dkUTFJMEYwQllzRHl2VzhiVXBhX0pJaGd6ZnNjSXFhbXBHZ2EwUWVOSEp4ZGFkanlaaWxuVVppaENoNWJMOVl0djJkU3VuQ3RsaW5ZZTFhclBaVjdoWFc5T25sdm1FVnhBNnRtMHQzY3FKUy1QM05zZUJaRDA4Rm9HdlBNWEFDbjZFS3BpbHgxTXVlMmJ6RmtuclpwdUpIMDh1OTB3a1dzTzhHTUhnZlhEb01lU2lia2drMHBERnFIR2puRlVuVmZOem9hU19lUng2WUg4ZjNtN21uX2VnWGE0cm5NazRnZUZGZG5paFBLNExVUnlBdGJ2TVhUMGxWOUEzM0xyYmZSOHRDaFM0Y1RQZUxvTnpvWjlWX3U5YV9sa2sxUGFYMzAiLCJvYXV0aF90b2tlbiI6IkVBQUNxWkN4SWZDZzBCQUYzVlpDZjZVeXJSbVpCMHZHN21EYmpaQlBlRWpaQUc1WkNuSjFyWDJzRFlHaGFZbExHRG9HRUJRZEpYa2xSSEc3Z1pCNFlPb0JFZWVaQ29aQW9WU1lpelNkTGNVWkE2U0tXSng4Q3k4Y1dRS1RETTloU0Z6Z0ZzSlFnYlVxM1pCTTNhbmJlVWtIMTBMcFdpNGlFdE50UWZGTlgwYmRXTkhaQThmU2ZTekRZYVB2cCIsImFsZ29yaXRobSI6IkhNQUMtU0hBMjU2IiwiaXNzdWVkX2F0IjoxNjg2NzMxODQ2fQ",
-        "graphDomain": "facebook",
-        "data_access_expiration_time": 1694290697
-    },
-    "status": "connected"
-}
-                 */
+
                 // update ad account with new access token
                 return reauthenticateAdAccount({
-                    workspaceId: workspace.id,
-                    type: "FACEBOOK",
+                    workspaceId: workspace!.id!,
+                    type: "META",
                     accessToken: resp.authResponse.accessToken
                 })
                     .then((workspace) => {
@@ -73,7 +74,7 @@ export default function ReconnectAdAccountsScreen(props) {
 
 
     const reauthenticate = useMutation({
-        mutationFn: async (type) => {
+        mutationFn: async (type: string) => {
             const response: any = await fbLogin()
             await reauthenticateAdAccount({workspaceId: workspace.id, type, accessToken: response.authResponse.accessToken})
         },

@@ -3,13 +3,9 @@ import {Dialog, Transition} from '@headlessui/react'
 import {Bars3Icon, Cog8ToothIcon, HomeIcon, PlusIcon, XMarkIcon,} from '@heroicons/react/24/outline'
 import Genie from "../../assets/genie.png"
 import WorkspaceDropdown from "../WorkspaceDropdown.tsx";
-import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
-import {createReportApi} from "../../api/report.tsx";
-import {useWorkspace} from "../../context/session/hooks/useWorkspace.tsx";
-import {useLocation, useNavigate} from "react-router-dom";
+import {useLocation} from "react-router-dom";
 import MenuItem from "./MenuItem.tsx";
 import ReportMenuItems from "./ReportMenuItems.tsx";
-import {getContentItemsApi, useGetContentItems} from "../../api/contentItem.tsx";
 
 
 export default function ApplicationShell(props) {
@@ -63,14 +59,14 @@ export default function ApplicationShell(props) {
                                         </div>
                                     </Transition.Child>
                                     {/* Sidebar component, swap this element with another sidebar if you like */}
-                                    <div className="flex grow flex-col gap-y-5 overflow-y-auto bg-white px-6 pb-4">
+                                    <div className="flex grow flex-col gap-y-5 overflow-y-auto bg-gray-100 px-6 pb-4">
                                         <div className="flex h-16 shrink-0 items-center">
                                             <img
                                                 className="h-8 w-auto"
                                                 src={Genie}
                                                 alt="Superads"
                                             />
-                                            <span className="ml-2 text-indigo-600">Superads.ai</span>
+                                            <span className="ml-2 text-indigo-600"></span>
                                         </div>
                                         <nav className="flex flex-1 flex-col">
                                             <ul role="list" className="flex flex-1 flex-col gap-y-7">
@@ -109,14 +105,14 @@ export default function ApplicationShell(props) {
                 <div className="hidden lg:fixed lg:inset-y-0 lg:z-10 lg:flex lg:w-72 lg:flex-col">
                     {/* Sidebar component, swap this element with another sidebar if you like */}
                     <div
-                        className="flex grow flex-col gap-y-5 overflow-y-auto border-r border-gray-200 bg-white px-2 pb-4">
+                        className="flex grow flex-col gap-y-5 overflow-y-auto border-r border-gray-200 bg-gray-100 px-2 pb-4">
                         <div className="flex h-16 shrink-0 items-center">
                             <img
                                 className="h-8 w-auto"
                                 src={Genie}
                                 alt="Your Company"
                             />
-                            <span className="ml-2 text-indigo-600">Superads</span>
+                            <span className="ml-2 text-indigo-600"></span>
 
                         </div>
                         <nav className="flex flex-1 flex-col">
@@ -164,7 +160,7 @@ export default function ApplicationShell(props) {
                         </div>
                     </div>
 
-                    <main className="py-10">
+                    <main className="py-10 bg-white">
                         <div className="px-4 sm:px-6 lg:px-8">{props.children}</div>
                     </main>
                 </div>

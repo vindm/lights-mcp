@@ -22,10 +22,10 @@ function createBackendHttpClient() {
     }
 
     return {
-        get: (path: string) => baseClient(axiosInstance, "get", path, {}),
-        post: (path: string, data: any) => baseClient(axiosInstance, "post", path, data),
-        put: (path: string, data: any) => baseClient(axiosInstance, "put", path, data),
-        delete: (path: string) => baseClient(axiosInstance, "delete", path, {}),
+        get<V=any>(path: string): Promise<V>{ return baseClient(axiosInstance, "get", path, {})},
+        post<V=any>(path: string, data: any): Promise<V>{ return baseClient(axiosInstance, "post", path, data)},
+        put<V=any>(path: string, data: any): Promise<V>{return baseClient(axiosInstance, "put", path, data)},
+        delete<V=any>(path: string): Promise<V>{ return baseClient(axiosInstance, "delete", path, {})},
         addAuthentificationHeaders: (cognitoUser: CognitoUser) => {
             if (backendConfig.isProduction) {
                 const session = cognitoUser.getSignInUserSession()

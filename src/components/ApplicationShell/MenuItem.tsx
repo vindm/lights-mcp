@@ -1,9 +1,7 @@
-import {NavLink, useLocation} from "react-router-dom";
-import {ComponentType, HTMLFactory, ReactComponentElement, ReactElement, ReactNode} from "react";
+import {NavLink} from "react-router-dom";
+import {ComponentType, ReactNode} from "react";
+import {classNames} from "../../utils/classNames.tsx";
 
-function classNames(...classes) {
-    return classes.filter(Boolean).join(' ')
-}
 
 export function UiMenuItem(props: { component: ComponentType<any>, current: boolean , children: ReactNode|ReactNode[]}) {
     const {component: Component = 'div', current, children, ...rest} = props

@@ -1,7 +1,7 @@
 import httpClient from "./backendHttpClient.tsx";
 import {useQuery} from "@tanstack/react-query";
 import {objectHash} from "../utils/objectHash.tsx";
-import {AdBreakdownModel, AdBreakdownModelValue} from "../models/adBreakdownModel.tsx";
+import {AdBreakdownModel, AdBreakdownModelValue, ChartType} from "../types/AdBreakdownModel.tsx";
 
 export function getModelFieldsQueryKey(modelName: string){
     return ["getModelFields", modelName];
@@ -16,7 +16,7 @@ export function useGetModelFields(modelName: string) {
 export function getQueryResultKey(modelData: AdBreakdownModelValue, selectedChart: string){
     return ["getQueryResult", objectHash(modelData),selectedChart]
 }
-export function useGetQueryResult(model: AdBreakdownModel, selectedChart?: string){
+export function useGetQueryResult(model: AdBreakdownModel, selectedChart: ChartType){
     if(!selectedChart) selectedChart = model.modelData.selectedChartType;
     return useQuery({
         queryKey: getQueryResultKey(model.modelData, selectedChart),

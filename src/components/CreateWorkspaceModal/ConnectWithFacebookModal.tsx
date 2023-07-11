@@ -1,36 +1,56 @@
 import {Dialog, Transition} from "@headlessui/react";
 import {Fragment} from "react";
-import {UsersIcon, XMarkIcon} from "@heroicons/react/24/outline";
-import {ExclamationCircleIcon} from "@heroicons/react/20/solid";
-import {Controller, useForm} from "react-hook-form";
+import {XMarkIcon} from "@heroicons/react/24/outline";
+import {Control, Controller, ControllerFieldState, ControllerRenderProps, FieldValues} from "react-hook-form";
 import {useQuery} from "@tanstack/react-query";
 
 declare let FB: any;
 
-const fetchAdAccounts = () => new Promise((resolve, reject) => (
-    FB.api("/me/adaccounts?fields=account_id,account_status,age,amount_spent,business,business_name,name",
-        (response:any) => {
-            console.log(response)
-            if (response.error) {
-                reject(response.error)
-            }
-            resolve(response.data.map(data => ({
-                accountId: data.account_id,
-                accountStatus: data.account_status,
-                age: data.age,
-                amountSpent: data.amount_spent,
-                business: data.business,
-                businessName: data.business_name,
-                name: data.name,
-                type: "FACEBOOK"
-            })))
-        }))
-)
+export interface FacebookAdAccount {
+    accountId: string,
+    accountStatus: string,
+    age: number,
+    amountSpent: number,
+    business: string,
+    businessName: string,
+    name: string,
+    type: string,
+}
+
+function fetchAdAccounts(): Promise<{ data: FacebookAdAccount[] }> {
+    return new Promise((resolve, reject) => (
+        FB.api("/me/adaccounts?fields=account_id,account_status,age,amount_spent,business,business_name,name",
+            (response: any) => {
+                console.log(response)
+                if (response.error) {
+                    reject(response.error)
+                }
+                resolve(response.data.map((data: any) => ({
+                    accountId: data.account_id,
+                    accountStatus: data.account_status,
+                    age: data.age,
+                    amountSpent: data.amount_spent,
+                    business: data.business,
+                    businessName: data.business_name,
+                    name: data.name,
+                    type: "FACEBOOK"
+                })))
+            }))
+    )
+}
 
 
-export function ConnectWithFacebookModal(props) {
+interface ConnectWithFacebookModalProps {
+    show: boolean,
+    setOpen: (open: boolean) => void,
+    control: Control,
+    accessToken: string
 
-    const {isLoading, data} = useQuery({
+}
+
+export function ConnectWithFacebookModal(props: ConnectWithFacebookModalProps) {
+
+    const {isLoading, isSuccess, data} = useQuery({
         queryKey: ["fetchFacebookPages"],
         queryFn: fetchAdAccounts
     })
@@ -81,14 +101,15 @@ export function ConnectWithFacebookModal(props) {
                                         Connect with Facebook
                                     </Dialog.Title>
                                     <div className="">
-                                        <Controller
+                                        {isLoading && <div>Loading...</div>}
+                                        {isSuccess && <Controller
                                             render={({
                                                          field,
                                                          fieldState,
                                                      }) => (
-                                                <AdAccountsTable adAccounts={data}
+                                                <AdAccountsTable adAccounts={data.data}
                                                                  setOpen={props.setOpen}
-                                                                 accessToken={props.accessToken }
+                                                                 accessToken={props.accessToken}
                                                                  field={field}
                                                                  fieldState={fieldState}
                                                 />
@@ -96,7 +117,7 @@ export function ConnectWithFacebookModal(props) {
                                             name="adAccounts"
                                             control={props.control}
                                             rules={{validate: (value) => value?.length > 0 || "Please select at least one ad account"}}
-                                        />
+                                        />}
                                     </div>
                                 </div>
                             </div>
@@ -108,8 +129,8 @@ export function ConnectWithFacebookModal(props) {
     </Transition.Root>
 }
 
-function insertOrReplaceItem(list: any[], newItem: any, idMapper): newList {
-    let newList = [...list];
+function insertOrReplaceItem<V>(list: V[], newItem: V, idMapper: (v: V) => any): V[] {
+    const newList = [...list];
     const index = newList.findIndex(item => idMapper(item) === idMapper(newItem));
 
     if (index === -1) {
@@ -122,17 +143,23 @@ function insertOrReplaceItem(list: any[], newItem: any, idMapper): newList {
     return newList;
 }
 
-function classNames(...classes) {
-    return classes.filter(Boolean).join(' ')
+
+interface AdAccountsTableProps {
+    adAccounts: FacebookAdAccount[],
+    field: ControllerRenderProps<FieldValues, any>,
+    fieldState: ControllerFieldState,
+    accessToken: string,
+    setOpen: (open: boolean) => void
 }
-
-
-function AdAccountsTable(props) {
-    const {onChange, onBlur, value, name, ref} = props.field;
-    const {invalid, isTouched, isDirty, error} = props.fieldState;
-    const onChangeHandler = (adAccount) => {
+function AdAccountsTable(props: AdAccountsTableProps) {
+    const {onChange, value /*, onBlur, name, ref*/} = props.field;
+    //const {invalid, isTouched, isDirty, error} = props.fieldState;
+    const onChangeHandler = (adAccount: FacebookAdAccount) => {
         return () => {
-            onChange(insertOrReplaceItem(value || [], {...adAccount, accessToken: props.accessToken}, (item) => item.type))
+            onChange(insertOrReplaceItem(value || [], {
+                ...adAccount,
+                accessToken: props.accessToken
+            }, (item: FacebookAdAccount) => item.type))
             props.setOpen(false)
         }
     }
@@ -153,7 +180,7 @@ function AdAccountsTable(props) {
             </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
-            {(props.adAccounts || []).map((adAccount) => (
+            {(props.adAccounts || []).map((adAccount: FacebookAdAccount) => (
                 <tr key={adAccount.accountId}>
                     <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-0">
                         {adAccount.name}

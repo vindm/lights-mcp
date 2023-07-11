@@ -1,0 +1,23 @@
+export type AdsAccount = {
+    id: string;
+    createdAt: number;
+    updatedAt: number;
+    deletedAt: number | null;
+    type: string;
+    adsAccountId: string;
+    adsAccountName: string;
+    airbyteSourceId: string;
+    workspaceId: string;
+    accessToken: string;
+    expiredSession: boolean;
+};
+
+export type Workspace = {
+    id: string;
+    createdAt: number;
+    updatedAt: number;
+    deletedAt: number | null;
+    name: string;
+    airbyteWorkspaceId: string;
+    adsAccount: AdsAccount[];
+};

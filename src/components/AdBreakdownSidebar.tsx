@@ -1,13 +1,10 @@
-import React, {ReactNode, useState} from "react";
+import {ReactNode, useState} from "react";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {objectHash} from "../utils/objectHash.tsx";
-import {getFacebookAdCreativeAsset, getModelQueryResult} from "../api/datamodel.tsx";
-import {findFirstNonNull} from "../findFirstNonNull.tsx";
+import {getFacebookAdCreativeAsset} from "../api/datamodel.tsx";
 import Sidebar from "./Sidebar.tsx";
 import {getWorkflowStatusApi, startWorkflowApi} from "../api/workflow.tsx";
 import {useWorkspace} from "../context/session/hooks/useWorkspace.tsx";
-
-declare const FB: any;
 
 interface AdBreakdownSidbarProps {
     data: any;
@@ -33,50 +30,67 @@ export default function AdBreakdownSidebar(props: AdBreakdownSidbarProps): React
 
 
 
+
+
+
+
+
+
+    return <Sidebar open={!!data} handleClose={()=>props.setData(null)} title={data && data[breakdown]}>
+        <RenderAssets assets={assets}/>
+    </Sidebar>
+
+}
+
+interface RenderAssetsProps {
+    assets: any[];
+}
+function RenderAssets(props: RenderAssetsProps){
+    const assets = props.assets;
+    const [assetIndex, setAssetIndex] = useState(0)
+    const queryClient = useQueryClient()
+    const workspace = useWorkspace()[0]
     const {data: workflowStatus} = useQuery({
         queryKey: ["workflowStatus", assets && assets[0].creativeId],
         queryFn: () => {
             if(!assets||assets.length == 0) return Promise.resolve(null)
-          return getWorkflowStatusApi("meta-ad-creative-"+assets[0]?.creativeId)
+            return getWorkflowStatusApi("meta-ad-creative-"+assets[0]?.creativeId)
         }
     })
 
 
-    const queryClient = useQueryClient()
     const startWorkflow = useMutation({
         mutationFn: (creativeId) => {
             if (creativeId == null) return Promise.reject("No report id");
             return startWorkflowApi({metaCreativeId: creativeId, workspaceId: workspace.id, workflowId: `meta-ad-creative-${creativeId}`})
         },
-        onSuccess: (data) => {
+        onSuccess: (data: any) => {
             //queryClient.invalidateQueries({queryKey: ['report', params.uuid]})
+            console.log(data);
             queryClient.invalidateQueries({queryKey: [workflowStatus, assets[0]?.creativeId]})
         }
     })
 
-
-    return <Sidebar open={!!data} handleClose={()=>props.setData(null)} title={data && data[breakdown]}>
-        <RenderAssets assets={assets}/>
-        <b>Workflow status:</b> {workflowStatus?.status}
-        {workflowStatus?.status == "NOT_STARTED" && <button className="inline-flex justify-center gap-x-1.5 rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50" onClick={()=>startWorkflow.mutateAsync(sidebarImgVideoQuery?.creativeId)}>Start workflow</button>}
-    </Sidebar>
-
-}
-
-function RenderAssets(props){
-    const assets = props.assets;
-    const [assetIndex, setAssetIndex] = useState(0)
     if(assets == null) {
         return <></>
     }
     return <div className="w-full">
-        <SelectMenu name="asset" options={assets.map((a, i)=>{return {label: a.title, value: i}})} onChange={(v)=>setAssetIndex(parseInt(v))}/>
+        <SelectMenu name="asset" defaultValue="0" options={assets.map((a, i)=>{return {label: a.title, value: i.toString()}})} onChange={(v)=>setAssetIndex(parseInt(v))}/>
         <RenderAsset asset={assets[assetIndex]}/>
+        <b>Workflow status:</b> {workflowStatus?.status}
+        {workflowStatus?.status == "NOT_STARTED" && <button className="inline-flex justify-center gap-x-1.5 rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50" onClick={()=>startWorkflow.mutateAsync(assets[assetIndex]?.creativeId)}>Start workflow</button>}
     </div>
 
+}
+
+interface SelectMenuProps{
+    name: string,
+    defaultValue: string,
+    onChange(v: string): void,
+    options: {label: string, value: string}[]
 
 }
-function SelectMenu(props){
+function SelectMenu(props: SelectMenuProps){
     return <div>
         <select
             id={props.name}
@@ -92,12 +106,19 @@ function SelectMenu(props){
     </div>
 }
 
-function RenderAsset(props){
+interface RenderAssetProps {
+    asset: {
+        type: "video"|"image",
+        embedHtml?: string,
+        source?: string
+    }
+}
+function RenderAsset(props: RenderAssetProps){
     const asset = props.asset;
     if(asset == null) {
         return <></>
     }
-    if(asset.type == "video"){
+    if(asset.type == "video" && asset.embedHtml){
         return <div dangerouslySetInnerHTML={{__html: asset.embedHtml}} className="w-full video-wrapper"/>
     }
     if(asset.type == "image"){

@@ -1,25 +1,31 @@
 import httpClient from "./backendHttpClient.tsx";
-import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
+import {useMutation, useQuery, useQueryClient, UseQueryResult} from "@tanstack/react-query";
 import {AxiosError} from "axios";
+import {ContentItem} from "../types/ContentItem.tsx";
 
-export function createContentItemApi(data: any): Promise<any> {
+interface ContentItemWithParentId extends ContentItem {
+    parentId: string
+}
+
+export function createContentItemApi(data: any): Promise<ContentItemWithParentId> {
     return httpClient.post("/content-item", data).then(
         res => ({...res, parentId: data.parentId})
     )
 }
 
 
-export function getContentItemQueryKey(id: string) {
+export function getContentItemQueryKey(id: string): string[] {
     return ["getContentItem", id]
 }
-export function useGetContentItem(id: string) {
+
+export function useGetContentItem(id: string): UseQueryResult<ContentItem> {
     return useQuery({
         queryKey: getContentItemQueryKey(id),
         queryFn: () => httpClient.get(`/content-item/${id}`)
     })
 }
 
-export function useGetContentItems(workspaceId: number) {
+export function useGetContentItems(workspaceId: string): UseQueryResult<ContentItem[]> {
     return useQuery({
         queryKey: ["contentItems", workspaceId],
         queryFn: () => {
@@ -29,10 +35,10 @@ export function useGetContentItems(workspaceId: number) {
     });
 }
 
-export function useGetContentItemByPublicKey(key: string|undefined) {
+export function useGetContentItemByPublicKey(key: string | undefined): UseQueryResult<ContentItem> {
     return useQuery({
         queryKey: ["contentItemByKey", key],
-        queryFn: () => httpClient.get(`/content-item/public-key/${key}`),
+        queryFn: () => httpClient.get<ContentItem>(`/content-item/public-key/${key}`),
         retry: (failureCount: number, error: AxiosError) => {
             if (error.response?.status === 404) return false
             return failureCount < 3
@@ -40,29 +46,32 @@ export function useGetContentItemByPublicKey(key: string|undefined) {
     });
 }
 
-export function updateContentItemChildrenApi(contentItemId: string, children: string[]): Promise<any> {
-    return httpClient.post(`/content-item/${contentItemId}/children`, {children})
+export function updateContentItemChildrenApi(contentItemId: number, children: string[]){
+    return httpClient.post<ContentItem>(`/content-item/${contentItemId}/children`, {children})
 }
 
 
 export function updateContentItemNameApi(contentItemId: string, req: { name: string, icon: any }): Promise<any> {
     // TODO: remove this
-    return httpClient.post(`/content-item/${contentItemId}/name`, req)
+    return httpClient.post<ContentItem>(`/content-item/${contentItemId}/name`, req)
 }
 
 export function useUpdateContentItemNameMutation(id: string | undefined) {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: (data: { name: string }) => {
+        mutationFn: (data: { name: string }): Promise<ContentItem> => {
             if (id == null) return Promise.reject("No report uuid");
             return httpClient.post(`/content-item/${id}/name`, data)
         },
-        onMutate: (data) => {
-            queryClient.setQueryData(getContentItemQueryKey(id!), (old) => {
-                return {...old, ...data}
+        onMutate: (data: { name: string }) => {
+            queryClient.setQueryData<ContentItem>(getContentItemQueryKey(id!), (input) => {
+                if (input) {
+                    return {...input, ...data}
+                }
             })
         },
-        onSuccess: (data) => {
+        onSuccess: (data: ContentItem) => {
+            console.log(data);
             //queryClient.invalidateQueries({queryKey: ['report', params.uuid]})
             //queryClient.invalidateQueries({queryKey: ['reports', workspace?.id]})
             // TODO: invalidate sidebar query
@@ -76,26 +85,30 @@ export function useUpdateContentItemDescriptionMutation(id: string | undefined) 
     return useMutation({
         mutationFn: (description: string) => {
             if (id == null) return Promise.reject("No report uuid");
-            return httpClient.post(`/content-item/${id}/description`, {description: description})
+            return httpClient.post<ContentItem>(`/content-item/${id}/description`, {description: description})
         },
         onMutate: (description) => {
-            queryClient.setQueryData(getContentItemQueryKey(id!), (old) => {
-                return {...old, description}
+            queryClient.setQueryData<ContentItem>(getContentItemQueryKey(id!), (old) => {
+                if(old) {
+                    return {...old, description}
+                }
             })
         }
     })
 }
 
-export function useUpdateContentItemDataMutation(id: string|undefined){
+export function useUpdateContentItemDataMutation(id: string | undefined) {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: (data) => {
+        mutationFn: (data: any) => {
             if (id == null) return Promise.reject("No report uuid");
             return httpClient.post(`/content-item/${id}/data`, {data: JSON.stringify(data)})
         },
         onMutate: (data) => {
-            queryClient.setQueryData(getContentItemQueryKey(id), (old) => {
-                return {...old, data}
+            queryClient.setQueryData<ContentItem>(getContentItemQueryKey(id!), (old) => {
+                if(old) {
+                    return {...old, data}
+                }
             })
         }
     })
@@ -108,7 +121,7 @@ export function usePublishReportMutation(id: string | undefined) {
             return httpClient.post(`/content-item/${id}/publish`, {})
         },
         onSuccess: (v) => {
-            queryClient.setQueryData(getContentItemQueryKey(id!), (old: any) => {
+            queryClient.setQueryData(getContentItemQueryKey(id!), () => {
                 return v
             })
         }
@@ -122,13 +135,12 @@ export function useUnpublishReportMutation(id: string | undefined) {
             return httpClient.post(`/content-item/${id}/unpublish`, {})
         },
         onSuccess: (v) => {
-            queryClient.setQueryData(getContentItemQueryKey(id!), (old: any) => {
+            queryClient.setQueryData(getContentItemQueryKey(id!), () => {
                 return v
             })
         }
     })
 }
-
 
 
 export function deleteContentItemApi(contentItemId: string): Promise<any> {

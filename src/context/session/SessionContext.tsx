@@ -3,11 +3,12 @@ import cognitoUserPool from "./cognitoUserPool.tsx";
 import {cbWrapper} from "../../utils/cbWrapper.tsx";
 import backendHttpClient from "../../api/backendHttpClient.tsx";
 import {CognitoUserAttribute, CognitoUserSession} from "amazon-cognito-identity-js";
+import {Workspace} from "../../types/Workspace.tsx";
 
 interface SessionContextType {
     user: any | null;
-    workspace: any | null;
-    setWorkspace: (workspace: any) => void;
+    workspace: Workspace | null;
+    setWorkspace: (workspace: Workspace) => void;
     setUser: (user: any) => void;
     setCognitoUser: (user: any) => void;
     setCognitoSession: (session: any) => void;

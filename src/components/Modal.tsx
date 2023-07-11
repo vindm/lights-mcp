@@ -8,7 +8,7 @@ export interface ModalProps {
     children: ReactNode | ReactNode[]
 }
 
-export function Modal(props: ModalProps): ReactNode {
+export function Modal(props: ModalProps): JSX.Element {
     return <Transition.Root show={props.show} as={Fragment}>
         <Dialog as="div" className="relative z-20" onClose={props.onClose}>
             <Transition.Child

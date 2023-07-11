@@ -1,4 +1,4 @@
-import MenuItem, {UiIcon, UiMenuItem} from "./MenuItem.tsx";
+import {UiIcon} from "./MenuItem.tsx";
 import './rct.css'
 import _ from "lodash";
 import {init} from 'emoji-mart'
@@ -8,16 +8,14 @@ import {
     PencilSquareIcon, PlusIcon,
     TrashIcon
 } from "@heroicons/react/24/outline";
-import {useMutation, useQueryClient} from "@tanstack/react-query";
+import {useMutation} from "@tanstack/react-query";
 import {useWorkspace} from "../../context/session/hooks/useWorkspace.tsx";
-import {NavLink, useLocation, useNavigate} from "react-router-dom";
+import {NavLink, useNavigate} from "react-router-dom";
 import {ComponentType, useMemo, useState} from "react";
 import {EllipsisVerticalIcon} from "@heroicons/react/20/solid";
 import {
     Disposable,
-    ExplicitDataSource,
-    StaticTreeDataProvider,
-    Tree, TreeItem,
+    Tree,
     TreeItemIndex,
     UncontrolledTreeEnvironment
 } from "react-complex-tree";
@@ -28,13 +26,20 @@ import {ContentItemUpdateModal} from "../ContentItemUpdateModal.tsx";
 import data from "@emoji-mart/data";
 import {EventEmitter} from "react-complex-tree/lib/esnext/EventEmitter";
 import {ContentItemDeleteModal} from "../ContentItemDeleteModal.tsx";
-import {createReportApi} from "../../api/report.tsx";
+import {ContentItem} from "../../types/ContentItem.tsx";
 init({data})
 
 
-
-function getIcon(contentItem) {
+type GetIconContentItem = {
+    icon?: {
+        [key: string]: any
+    },
+    isFolder?: boolean
+}
+function getIcon(contentItem: GetIconContentItem) {
     if (contentItem.icon) {
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // @ts-ignore
         return <em-emoji {...contentItem.icon} />
     }
     if (contentItem.isFolder) {
@@ -45,24 +50,20 @@ function getIcon(contentItem) {
 }
 
 
-function getName(report) {
-    if (report.name) {
-        return report.name;
+interface ContentItemTreeItem{
+    index: string,
+    canMove: boolean,
+    canRename: boolean,
+    isFolder: boolean,
+    isRoot: boolean,
+    children: TreeItemIndex[],
+    data: {
+        icon: any,
+        name: string,
     }
-    if (report.type == "FOLDER") {
-        return "Untitled folder";
-    } else {
-        return "Untitled";
+    actions: {
+        [prop: string]: (...args: any[])=>any
     }
-}
-
-function getHref(report) {
-    if (report.type == "FOLDER") {
-        return undefined
-    } else {
-        return "/report/" + report.id
-    }
-
 }
 
 
@@ -70,30 +71,31 @@ export default function ReportMenuItems() {
 
     const workspace = useWorkspace()[0];
     const navigate = useNavigate()
-    const queryClient = useQueryClient()
     const [openRenameModal, setOpenRenameModal] = useState<null|any>(null);
     const [openDeleteModal, setOpenDeleteModal] = useState<null|any>(null);
 
     const updateChildren = useMutation({
         mutationKey: ['updateContentChildChildren'],
-        mutationFn: (contentChild) => {
+        mutationFn: (contentChild: any) => {
             return updateContentItemChildrenApi(contentChild.index, contentChild.children)
         },
     })
 
-    const {data: contentItems = [], isLoading} = useGetContentItems(workspace?.id)
+    const {data: contentItems = [], isLoading } = useGetContentItems(workspace!.id!)
 
 
-    function toTreeItem(item: any): any {
+    function toTreeItem(item: ContentItem): ContentItemTreeItem {
         const val = {
             index: item.id,
             canMove: true,
             canRename: true,
-            icon: item.icon,
             isFolder: item.isFolder,
             isRoot: item.isRoot,
             children: item.children,
-            name: item.name || "Untitled",
+            data: {
+                icon: item.icon,
+                name: item.name || "Untitled",
+            }
         }
         return {
             ...val,
@@ -114,7 +116,6 @@ export default function ReportMenuItems() {
 
         const dataProvider = new TreeDataProvider(
             data,
-            (item, data) => ({...item, data}),
             (item, data)=>({...item, ...data})
         )
         const listener = async (changedItemIds: (string | number)[]) => {
@@ -143,16 +144,18 @@ export default function ReportMenuItems() {
 
     const createOptions = [{
         label: "New report",
+        key: "nr",
         onClick: () => createContentItem.mutate({isFolder: false, parentId: rootId})
     }, {
         label: "New folder",
+        key: "nf",
         onClick: () => createContentItem.mutate({isFolder: true, parentId: rootId})
     }]
 
 
 
-    if (!contentItems ) {
-        return <div/>;
+    if (isLoading ) {
+        return <div>Loading...</div>;
     }
 
     return (
@@ -160,7 +163,7 @@ export default function ReportMenuItems() {
             {openRenameModal && <ContentItemUpdateModal
                 item={openRenameModal}
                 onClose={()=>setOpenRenameModal(null)}
-                onSubmit={(item, data)=>{
+                onSubmit={(item: ContentItemTreeItem, data: any)=>{
                     dataProvider.onSetProps(item, data)
                 }}
             />}
@@ -184,7 +187,7 @@ export default function ReportMenuItems() {
             <UncontrolledTreeEnvironment
                 key={workspace?.id}
                 dataProvider={dataProvider}
-                getItemTitle={item => item.name}
+                getItemTitle={item => item.data.name}
                 viewState={{}}
                 canDragAndDrop={true}
                 canDropOnFolder={true}
@@ -197,7 +200,11 @@ export default function ReportMenuItems() {
     );
 }
 
-function getType(props): ComponentType<any> {
+type GetTypeProps = {
+  isRenaming: boolean;
+  isFolder: boolean;
+}
+function getType(props: GetTypeProps): ComponentType<any>| 'div' {
     if (props.isRenaming) {
         return 'div'
     }
@@ -207,7 +214,16 @@ function getType(props): ComponentType<any> {
     return 'div'
 }
 
-function RenderContentItem({item, depth, children, title, context, arrow}) {
+type RenderContentItemProps = {
+    item: any;
+    depth: number;
+    children: any;
+    title: any;
+    context: any;
+    arrow: any;
+};
+function RenderContentItem(props: RenderContentItemProps) {
+    const {item, depth, children, title, context, arrow} = props;
     const InteractiveComponent = getType({isRenaming: context.isRenaming, isFolder: item.isFolder})
     const icon = getIcon(item)
     const to = item.isFolder ? undefined : `/report/${item.index}`
@@ -293,30 +309,27 @@ function RenderContentItem({item, depth, children, title, context, arrow}) {
 
 }
 
-class TreeDataProvider<T = any> implements TreeDataProvider {
-    private data: ExplicitDataSource;
+class TreeDataProvider implements TreeDataProvider {
+    private data: { items: Record<TreeItemIndex, ContentItemTreeItem> }
 
     private onDidChangeTreeDataEmitter = new EventEmitter<TreeItemIndex[]>();
 
-    private setItemName?: (item: TreeItem<T>, newName: string) => TreeItem<T>;
-    private setItemProps?: (item: TreeItem<T>, props: any) => TreeItem<T>;
+    private setItemProps?: (item: ContentItemTreeItem, props: any) => ContentItemTreeItem;
 
     constructor(
-        items: Record<TreeItemIndex, TreeItem<T>>,
-        setItemName?: (item: TreeItem<T>, newName: string) => TreeItem<T>,
-        setItemProps?: (item: TreeItem<T>, props: any) => TreeItem<T>
+        items: Record<TreeItemIndex, ContentItemTreeItem>,
+        setItemProps?: (item: ContentItemTreeItem, props: any) => ContentItemTreeItem
         // private implicitItemOrdering?: (itemA: TreeItem<T>, itemB: TreeItem<T>) => number,
     ) {
         this.data = { items };
-        this.setItemName = setItemName;
         this.setItemProps = setItemProps;
     }
 
-    public async getTreeItem(itemId: TreeItemIndex): Promise<TreeItem> {
+    public async getTreeItem(itemId: TreeItemIndex): Promise<ContentItemTreeItem> {
         return this.data.items[itemId];
     }
 
-    public getRoot(): TreeItem{
+    public getRoot(): ContentItemTreeItem{
         return Object.keys(this.data.items)
             .map(k=>this.data.items[k])
             .find(it=>it.isRoot)!
@@ -327,7 +340,7 @@ class TreeDataProvider<T = any> implements TreeDataProvider {
         newChildren: TreeItemIndex[]
     ): Promise<void> {
         this.data.items[itemId].children = newChildren;
-        this.onDidChangeTreeDataEmitter.emit([itemId]);
+        await this.onDidChangeTreeDataEmitter.emit([itemId]);
     }
 
     public onDidChangeTreeData(
@@ -339,24 +352,17 @@ class TreeDataProvider<T = any> implements TreeDataProvider {
         return { dispose: () => this.onDidChangeTreeDataEmitter.off(handlerId) };
     }
 
-    public async onRenameItem(item: TreeItem<any>, name: string): Promise<void> {
-        if (this.setItemName) {
-            this.data.items[item.index] = this.setItemName(item, name);
-            // this.onDidChangeTreeDataEmitter.emit(item.index);
-        }
-    }
-
-    public async onSetProps(item: TreeItem<any>, props: any): Promise<void> {
+    public async onSetProps(item: ContentItemTreeItem, props: any): Promise<void> {
         if (this.setItemProps) {
             this.data.items[item.index] = this.setItemProps(item, props);
             console.log("UPDATE", this.data.items)
-            this.onDidChangeTreeDataEmitter.emit([item.index]);
+            await this.onDidChangeTreeDataEmitter.emit([item.index]);
         }
     }
 
-    public async onAddItem(parentItemId: TreeItemIndex, newItem: TreeItem<any>): Promise<void> {
+    public async onAddItem(parentItemId: TreeItemIndex, newItem: ContentItemTreeItem): Promise<void> {
         this.data.items[newItem.index] = newItem;
         this.data.items[parentItemId].children.push(newItem.index);
-        this.onDidChangeTreeDataEmitter.emit([parentItemId]);
+        await this.onDidChangeTreeDataEmitter.emit([parentItemId]);
     }
 }

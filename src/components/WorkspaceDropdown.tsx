@@ -2,22 +2,17 @@ import {Fragment, useState} from 'react'
 import {Menu, Transition} from '@headlessui/react'
 import {UsersIcon, PlusIcon, ArrowRightOnRectangleIcon} from "@heroicons/react/24/outline";
 import CreateWorkspaceModal from "./CreateWorkspaceModal/CreateWorkspaceModal.tsx";
-import {useQuery} from "@tanstack/react-query";
-import {getWorkspaces} from "../api/workspace.tsx";
+import {useGetWorkspaces} from "../api/workspace.tsx";
 
 import {useWorkspace} from "../context/session/hooks/useWorkspace.tsx";
 import {useCognitoLogout} from "../context/session/hooks/useCognitoLogout.tsx";
+import {classNames} from "../utils/classNames.tsx";
 
-function classNames(...classes) {
-    return classes.filter(Boolean).join(' ')
-}
 
-export default function WorkspaceDropdown(props) {
+
+export default function WorkspaceDropdown() {
     const [createWorkspaceModalOpen, setCreateWorkspaceModalOpen] = useState(false)
-    const {data, isLoading} = useQuery({
-        queryKey: ["getWorkspaces"],
-        queryFn: getWorkspaces
-    })
+    const {data } = useGetWorkspaces();
     const logout = useCognitoLogout()
 
 
@@ -25,7 +20,7 @@ export default function WorkspaceDropdown(props) {
     return (
         <>
             <CreateWorkspaceModal show={createWorkspaceModalOpen} setOpen={setCreateWorkspaceModalOpen}
-                                  onSubmit={(data) => console.log(data)}/>
+                                  onSubmit={(data: any) => console.log(data)}/>
             <Menu as="div" className="relative inline-block text-left w-full">
                 <Menu.Button
                     className="flex items-center w-full group -mx-2 gap-x-3 rounded-md p-2 text-sm font-semibold leading-6 text-gray-700 hover:bg-gray-50 hover:text-indigo-600">

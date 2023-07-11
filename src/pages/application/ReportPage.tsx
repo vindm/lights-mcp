@@ -4,7 +4,7 @@ import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useParams} from "react-router-dom";
 import {useWorkspace} from "../../context/session/hooks/useWorkspace.tsx";
 import DefaultDropdown from "../../components/DefaultDropdown.tsx";
-import {useAdBreakdownModel} from "../../models/adBreakdownModel.tsx";
+import {useAdBreakdownModel} from "../../types/AdBreakdownModel.tsx";
 import {platformOptions} from "../../constants/PlatformOptions.tsx";
 import PeriodDropdown from "../../components/PeriodDropdown.tsx";
 import {ParentSize} from "@visx/responsive";
