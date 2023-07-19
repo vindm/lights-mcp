@@ -132,7 +132,7 @@ export class AdBreakdownModel {
                 viz == "LINE" && {name: "dateStart", type: "DIMENSION"},
                 ...modelData.sort.map(it => ({name: it.field, type: "SORT", direction: it.direction})),
                 {name: "spend", type: "FILTER", sql: "$FIELD > 0"} //don't include non-spending ads, this should be filtered away in the model,
-            ] as FieldQuery[]
+            ].filter(Boolean) as FieldQuery[]
 
         }
     }

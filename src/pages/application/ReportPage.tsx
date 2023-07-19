@@ -1,10 +1,9 @@
 import React, {Fragment, useCallback, useEffect, useState} from "react";
 import ContentEditable, {ContentEditableEvent} from "react-contenteditable";
-import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
+import {useQueryClient} from "@tanstack/react-query";
 import {useParams} from "react-router-dom";
-import {useWorkspace} from "../../context/session/hooks/useWorkspace.tsx";
 import DefaultDropdown from "../../components/DefaultDropdown.tsx";
-import {useAdBreakdownModel} from "../../types/AdBreakdownModel.tsx";
+import {AdBreakdownModelValue, useAdBreakdownModel} from "../../types/AdBreakdownModel.tsx";
 import {platformOptions} from "../../constants/PlatformOptions.tsx";
 import PeriodDropdown from "../../components/PeriodDropdown.tsx";
 import {ParentSize} from "@visx/responsive";
@@ -12,12 +11,9 @@ import BarChart from "../../components/BarChart.tsx";
 import {useGetModelFields} from "../../api/datamodel.tsx";
 import AdBreakdownSidebar from "../../components/AdBreakdownSidebar.tsx";
 import {
-    publishReport,
-    unpublishReport,
-    updateContentItemDataApi,
-    updateContentItemDescriptionApi,
-    updateContentItemNameApi,
-    useGetContentItem, usePublishReportMutation, useUnpublishReportMutation,
+    useGetContentItem,
+    usePublishReportMutation,
+    useUnpublishReportMutation,
     useUpdateContentItemDataMutation,
     useUpdateContentItemDescriptionMutation,
     useUpdateContentItemNameMutation
@@ -28,10 +24,11 @@ import {SparklesIcon, UserPlusIcon} from "@heroicons/react/20/solid";
 import {classNames} from "../../utils/classNames.tsx";
 import environmentConfig from "../../config/environmentConfig.tsx";
 import LineChart from "../../components/LineChart.tsx";
+import {ContentItem} from "../../types/ContentItem.tsx";
 
 export default function ReportPage() {
     const params = useParams();
-    const h1 = React.useRef<React.ReactNode>(null);
+    const h1 = React.useRef<HTMLInputElement>(null);
 
     const {data: report, isLoading} = useGetContentItem(params.uuid!)
     const updateReportInfo = useUpdateContentItemNameMutation(params.uuid)
@@ -69,7 +66,7 @@ export default function ReportPage() {
             <input
                 className="w-full mb-4 bg-transparent text-2xl font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none"
                 ref={h1}
-                placeholder={report?.name == "" && "Untitled"}
+                placeholder={report?.name == "" ? "Untitled": undefined}
                 onChange={nameOnChange}
                 defaultValue={report?.name}
             />
@@ -88,9 +85,12 @@ export default function ReportPage() {
     )
 }
 
-function ShareReportButton(props) {
+interface ShareReportButtonProps {
+    report: ContentItem;
+    className?: string;
+}
+function ShareReportButton(props: ShareReportButtonProps) {
     const report = props.report;
-    const queryClient = useQueryClient();
 
     const publishReport = usePublishReportMutation(report.id)
     const unpublishReport = useUnpublishReportMutation(report.id)
@@ -157,10 +157,14 @@ function ShareReportButton(props) {
 
 }
 
-function AdBreakdown(props) {
+interface AdBreakdownProps {
+    block: AdBreakdownModelValue;
+    updateFunction: (data: any) => void;
+}
+function AdBreakdown(props: AdBreakdownProps) {
     const model = useAdBreakdownModel(props.block, props.updateFunction)
     const modelData = model.modelData
-    const {data: modelFields, isLoading} = useGetModelFields(model.getModelName())
+    const {data: modelFields } = useGetModelFields(model.getModelName())
 
     const dimensionOptions = (modelFields?.filter(it => it.fieldType === "DIMENSION" && it.visible) || []).map(it => ({
         label: it.name,
@@ -189,11 +193,8 @@ function AdBreakdown(props) {
                         model={model}
                         modelFields={modelFields || []}
                         includeThumbnail={model.includeThumbnail()}
-                        breakdown={modelData.breakdown}
                         width={parent.width}
                         height={450}
-                        parentTop={parent.top}
-                        parentLeft={parent.left}
                         openData={setModalData}
                     />}
                     {selectedChartType == "LINE" && <LineChart
@@ -202,8 +203,6 @@ function AdBreakdown(props) {
                         breakdown={modelData.breakdown}
                         width={parent.width}
                         height={450}
-                        parentTop={parent.top}
-                        parentLeft={parent.left}
                         openData={setModalData}
                     />}
                 </>

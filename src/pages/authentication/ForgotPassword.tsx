@@ -2,35 +2,34 @@ import {useCallback, useState} from 'react'
 import '../application/Application.css'
 import AuthenticationLayout from "../../components/AuthenticationLayout.tsx";
 import {FieldValues, useForm} from "react-hook-form";
-import {useCreateAccount} from "../../context/session/hooks/useCreateAccount.tsx";
 import {NavLink, useNavigate} from "react-router-dom";
 import useAuthenticateUser from "../../context/session/hooks/useAuthenticateUser.tsx";
 import {ArrowLeftIcon} from "@heroicons/react/20/solid";
 import {
-    ConfirmPasswordRequest, useCognitoConfirmPassword,
+    useCognitoConfirmPassword,
     useCognitoForgotPassword
 } from "../../context/session/hooks/useCognitoForgotPassword.tsx";
-import ConfirmUser from "./ConfirmUser.tsx";
+import Button from "../../components/Button.tsx";
+import {AlertComponent} from "../../components/AlertComponent.tsx";
 
 export default function ForgotPassword() {
     const [screen, setScreen] = useState(0)
-    const [email, setEmail] = useState<string|undefined>()
+    const [email, setEmail] = useState<string | undefined>()
     const navigate = useNavigate()
 
-    const onSubmitForgotPassword = useCallback((email) => {
+    const onSubmitForgotPassword = useCallback((email: string) => {
         setEmail(email)
         setScreen(1)
     }, [])
 
-    const onSubmitConfirmPassword = useCallback((data: {email: string, password: string})=>{
+    const onSubmitConfirmPassword = useCallback(() => {
         navigate("/home")
     }, [])
 
     return (
         <AuthenticationLayout header="Forgot password">
             {(screen === 0) && <ForgotPasswordForm onSubmit={onSubmitForgotPassword}/>}
-            {(screen === 1) && <ConfirmPasswordForm email={email} onSubmit={onSubmitConfirmPassword}/>}
-
+            {(screen === 1) && <ConfirmPasswordForm email={email!} onSubmit={onSubmitConfirmPassword}/>}
 
 
         </AuthenticationLayout>
@@ -38,19 +37,25 @@ export default function ForgotPassword() {
     )
 }
 
-function ForgotPasswordForm(props) {
+interface ForgotPasswordFormProps {
+   onSubmit: (email: string) => void;
+}
+function ForgotPasswordForm(props: ForgotPasswordFormProps) {
     const {
         register,
-        control,
         handleSubmit,
-        reset,
-        formState: {errors, isSubmitting, isSubmitted,}
+        setError,
+        formState: {errors, isSubmitting}
     } = useForm();
 
     const forgotPassword = useCognitoForgotPassword()
     const onSubmit = useCallback(async (data: FieldValues) => {
-        await forgotPassword(data.email);
-        props.onSubmit(data.email);
+        try {
+            await forgotPassword(data.email);
+            props.onSubmit(data.email);
+        }catch(e: any){
+            setError("apiError", {message: e.message})
+        }
     }, [])
 
     return <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
@@ -71,35 +76,39 @@ function ForgotPasswordForm(props) {
                 />
             </div>
         </div>
-
+        {errors.apiError && <AlertComponent>{errors?.apiError?.message?.toString()}</AlertComponent>}
         <div>
-            <button
-                type="submit"
-                className="flex w-full justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-            >
-                Forgot password
-            </button>
+            <Button size="md" color="primary" type="submit" isLoading={isSubmitting} wFull >
+                {isSubmitting? "Submitting...": "Forgot password"}
+            </Button>
         </div>
     </form>
 
 
 }
 
-function ConfirmPasswordForm(props) {
+interface ConfirmPasswordFormProps {
+    email: string;
+    onSubmit: () => void;
+}
+function ConfirmPasswordForm(props: ConfirmPasswordFormProps) {
     const {
         register,
-        control,
         handleSubmit,
-        reset,
-        formState: {errors, isSubmitting, isSubmitted,}
+        setError,
+        formState: {errors, isSubmitting}
     } = useForm();
 
     const confirmPassword = useCognitoConfirmPassword()
     const authenticateUser = useAuthenticateUser()
     const onSubmit = useCallback(async (data: FieldValues) => {
-        await confirmPassword({username: props.email, code: data.code, newPassword: data.password})
-        await authenticateUser({username: props.email, password: data.password})
-        props.onSubmit();
+        try {
+            await confirmPassword({username: props.email, code: data.code, newPassword: data.password})
+            await authenticateUser({username: props.email, password: data.password})
+            props.onSubmit();
+        }catch(e: any){
+            setError("apiError", {message: e.message})
+        }
     }, [props.email])
 
     return <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
@@ -131,14 +140,12 @@ function ConfirmPasswordForm(props) {
                 />
             </div>
         </div>
+        {errors.apiError && <AlertComponent>{errors?.apiError?.message?.toString()}</AlertComponent>}
 
         <div>
-            <button
-                type="submit"
-                className="flex w-full justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-            >
-                Forgot password
-            </button>
+            <Button size="md" color="primary" type="submit" isLoading={isSubmitting} wFull >
+                {isSubmitting? "Resetting...": "Reset password"}
+            </Button>
         </div>
     </form>
 

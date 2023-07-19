@@ -3,7 +3,7 @@ import {ComponentType, ReactNode} from "react";
 import {classNames} from "../../utils/classNames.tsx";
 
 
-export function UiMenuItem(props: { component: ComponentType<any>, current: boolean , children: ReactNode|ReactNode[]}) {
+export function UiMenuItem(props: { component: ComponentType<any>, current: boolean , children: ReactNode|ReactNode[], [props: string]: any}) {
     const {component: Component = 'div', current, children, ...rest} = props
     return <Component
         {...rest}
@@ -31,7 +31,7 @@ export function UiIcon(props: { icon: ComponentType<any>, current: boolean }) {
     />
 }
 
-export default function MenuItem(props: { name: string, href: string, icon: any, current: boolean, innerRef: any }) {
+export default function MenuItem(props: { name: string, href: string, icon: any, current: boolean, innerRef?: React.Ref<any> }) {
     const {name, href, icon, current, innerRef, ...rest} = props
     return <li key={props.name} {...rest} ref={innerRef}>
         <UiMenuItem current={props.current} component={NavLink} to={props.href}>

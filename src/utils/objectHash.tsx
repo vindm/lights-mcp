@@ -1,6 +1,6 @@
-export function objectHash(obj) {
+export function objectHash(obj: any): number {
     if (obj == null) return 0
-    let str = JSON.stringify(obj);
+    const str = JSON.stringify(obj);
     let hash = 5381;
     for (let i = 0; i < str.length; i++) {
         hash = (hash * 33) ^ str.charCodeAt(i);

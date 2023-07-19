@@ -139,7 +139,7 @@ export default function BarChart(props: BarChartProps) {
                             data={data}
                             keys={keys}
                             height={yMax}
-                            x0={d => d[props.breakdown]}
+                            x0={d => d[modelData.breakdown]}
                             x0Scale={xScale}
                             x1Scale={x1Scale}
                             yScale={yScale}
@@ -169,7 +169,7 @@ export default function BarChart(props: BarChartProps) {
                                                 width={bar.width}
                                                 textAnchor="middle"
                                             >
-                                                {getLabel(bar)}
+                                                {getLabelForBar(bar)}
                                             </Text>
                                         </>
 

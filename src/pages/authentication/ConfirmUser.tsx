@@ -1,35 +1,37 @@
-import {useCallback, useState} from 'react'
+import {useCallback} from 'react'
 import '../application/Application.css'
 import AuthenticationLayout from "../../components/AuthenticationLayout.tsx";
-import {useForm} from "react-hook-form";
+import {FieldValues, useForm} from "react-hook-form";
 import {useNavigate} from "react-router-dom";
 import useCognitoConfirmUser from "../../context/session/hooks/useCognitoConfirmUser.tsx";
+import {AlertComponent} from "../../components/AlertComponent.tsx";
+import Button from "../../components/Button.tsx";
 
 export default function ConfirmUser() {
 
     const {
         register,
-        control,
         handleSubmit,
-        reset,
-        formState: {errors, isSubmitting, isSubmitted,}
+        setError,
+        formState: {errors, isSubmitting}
     } = useForm();
-
-
 
 
     const confirmUser = useCognitoConfirmUser()
     const navigate = useNavigate()
-    const onSubmit = useCallback(async (data) => {
-        const result = await confirmUser(data.code);
-        navigate('/home')
-
-    },[confirmUser])
+    const onSubmit = useCallback(async (data: FieldValues ) => {
+        try {
+            await confirmUser(data.code);
+            navigate('/home')
+        }catch(e:any){
+            setError("apiError", e)
+        }
+    }, [confirmUser])
 
     return (
         <AuthenticationLayout header="Confirm your email">
             <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
-
+                You just received an code on email.
                 <div>
                     <label htmlFor="name" className="block text-sm font-medium leading-6 text-gray-900">
                         Code
@@ -44,13 +46,13 @@ export default function ConfirmUser() {
                     </div>
                     {errors.code && <div className="text-sm mt-1">Required</div>}
                 </div>
+                {errors.apiError && <AlertComponent>{errors?.apiError?.message?.toString()}</AlertComponent>}
                 <div>
-                    <button
-                        type="submit"
-                        className="flex w-full justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-                    >
-                        Continue
-                    </button>
+                    <div>
+                        <Button size="md" color="primary" type="submit" isLoading={isSubmitting} wFull>
+                            {isSubmitting ? "Submitting..." : "Submit"}
+                        </Button>
+                    </div>
                 </div>
             </form>
         </AuthenticationLayout>
@@ -58,7 +60,3 @@ export default function ConfirmUser() {
     )
 }
 
-const SignupForm = (props) => {
-
-
-}

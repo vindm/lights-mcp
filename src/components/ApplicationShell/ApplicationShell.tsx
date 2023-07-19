@@ -1,6 +1,6 @@
 import {Fragment, useState} from 'react'
 import {Dialog, Transition} from '@headlessui/react'
-import {Bars3Icon, Cog8ToothIcon, HomeIcon, PlusIcon, XMarkIcon,} from '@heroicons/react/24/outline'
+import {Bars3Icon, Cog8ToothIcon, HomeIcon, XMarkIcon} from '@heroicons/react/24/outline'
 import Genie from "../../assets/genie.png"
 import WorkspaceDropdown from "../WorkspaceDropdown.tsx";
 import {useLocation} from "react-router-dom";
@@ -8,7 +8,10 @@ import MenuItem from "./MenuItem.tsx";
 import ReportMenuItems from "./ReportMenuItems.tsx";
 
 
-export default function ApplicationShell(props) {
+interface ApplicationShellProps {
+  children: React.ReactNode;
+}
+export default function ApplicationShell(props: ApplicationShellProps) {
     const {pathname} = useLocation()
     const [sidebarOpen, setSidebarOpen] = useState(false)
 

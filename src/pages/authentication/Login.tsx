@@ -1,27 +1,33 @@
-import {useCallback, useState} from 'react'
+import {useCallback} from 'react'
 import '../application/Application.css'
 import AuthenticationLayout from "../../components/AuthenticationLayout.tsx";
 import {useForm} from "react-hook-form";
-import {useCreateAccount} from "../../context/session/hooks/useCreateAccount.tsx";
 import {NavLink, useNavigate} from "react-router-dom";
 import useAuthenticateUser from "../../context/session/hooks/useAuthenticateUser.tsx";
-import {ArrowLeftIcon} from "@heroicons/react/20/solid";
+import Button from "../../components/Button.tsx";
+import {AlertComponent} from "../../components/AlertComponent.tsx";
 
 function Login() {
 
     const {
         register,
-        control,
         handleSubmit,
-        reset,
-        formState: {errors, isSubmitting, isSubmitted,}
+        formState,
+        setError,
+        formState: {errors, isSubmitting, isSubmitted }
     } = useForm();
+
+    console.log(formState)
 
     const authenticateUser = useAuthenticateUser()
     const navigate = useNavigate()
     const onSubmit = useCallback(async (data) => {
-        const result = await authenticateUser({username:data.email, password: data.password});
-        navigate('/home')
+        try {
+             await authenticateUser({username: data.email, password: data.password});
+            navigate('/home')
+        }catch (e: any){
+            setError("apiError", {message: e.message})
+        }
 
     },[])
 
@@ -85,14 +91,12 @@ function Login() {
                         </NavLink>
                     </div>
                 </div>
+                {errors.apiError && <AlertComponent>{errors?.apiError?.message?.toString()}</AlertComponent>}
 
                 <div>
-                    <button
-                        type="submit"
-                        className="flex w-full justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-                    >
-                        Sign in
-                    </button>
+                    <Button size="md" color="primary" type="submit" isLoading={isSubmitting} wFull >
+                        {isSubmitting? "Signing in...": "Sign in"}
+                    </Button>
                 </div>
             </form>
 
@@ -138,5 +142,7 @@ function Login() {
 
     )
 }
+
+
 
 export default Login

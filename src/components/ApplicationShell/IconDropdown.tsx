@@ -1,11 +1,11 @@
 import {PlusIcon} from "@heroicons/react/24/outline";
 import {Menu, Transition} from "@headlessui/react";
 import {classNames} from "../../utils/classNames.tsx";
-import {ComponentClass, ComponentType, Fragment} from "react";
+import {ComponentType, Fragment} from "react";
 
 interface IconDropdownProps{
-    icon: ComponentType,
-    items: {key: string, icon?: ComponentType, label: string, onClick: any}[],
+    icon: ComponentType<any>,
+    items: {key: string, icon?: ComponentType<any>, label: string, onClick: any}[],
     className?: string
 
 }
@@ -15,14 +15,6 @@ export function IconDropdown(props: IconDropdownProps) {
     const className = props.className || "";
 
 
-    function onClickWrapper(onClick){
-        return (e, close)=>{
-            e.preventDefault();
-            e.stopPropagation();
-            close();
-            onClick();
-        }
-    }
 
     return (
         <Menu as="div" className={classNames("relative text-left", className)}>
@@ -45,10 +37,11 @@ export function IconDropdown(props: IconDropdownProps) {
             >
                 <Menu.Items
                     className="absolute right-0 z-10 mt-2 w-56 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none"
+                    onClick={e=>{e.stopPropagation();e.preventDefault()}}
                 >
                     <div className="py-1">
                         {items.map((item) => (
-                            <Menu.Item key={item.key} onClick={e=>{e.stopPropagation();e.preventDefault()}}>
+                            <Menu.Item key={item.key} >
                                 {({active }) => (
                                     <div
                                         onClick={item.onClick}

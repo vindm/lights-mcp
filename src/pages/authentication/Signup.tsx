@@ -1,18 +1,21 @@
-import {useCallback, useState} from 'react'
+import {useCallback} from 'react'
 import '../application/Application.css'
 import AuthenticationLayout from "../../components/AuthenticationLayout.tsx";
-import {useForm} from "react-hook-form";
+import {FieldValues, useForm} from "react-hook-form";
 import {useCreateAccount} from "../../context/session/hooks/useCreateAccount.tsx";
 import {NavLink, useNavigate} from "react-router-dom";
+import {AlertComponent} from "../../components/AlertComponent.tsx";
+import Button from "../../components/Button.tsx";
+import {AxiosError} from "axios";
+import CreateAccountRequest from "../../context/session/types/CreateAccountRequest.tsx";
 
 export default function Signup() {
 
     const {
         register,
-        control,
         handleSubmit,
-        reset,
-        formState: {errors, isSubmitting, isSubmitted,}
+        setError,
+        formState: {errors, isSubmitting }
     } = useForm();
 
     const bottomText = <>Already a member?{' '}
@@ -23,15 +26,19 @@ export default function Signup() {
 
     const createAccount = useCreateAccount()
     const navigate = useNavigate()
-    const onSubmit = useCallback(async (data) => {
-        const result = await createAccount(data);
-        if(result?.userConfirmed){
-            navigate('/home')
-        }else{
-            navigate('/confirm')
+    const onSubmit = useCallback(async (data: FieldValues) => {
+        try {
+            const result = await createAccount(data as CreateAccountRequest);
+            if (result?.userConfirmed) {
+                navigate('/home')
+            } else {
+                navigate('/confirm')
+            }
+        } catch (e: any) {
+            setError("apiError", {message: e.message})
         }
 
-    },[])
+    }, [])
 
     return (
         <AuthenticationLayout bottomText={bottomText} header="Create a Superads.ai account">
@@ -44,7 +51,10 @@ export default function Signup() {
                     <div className="mt-2">
                         <input
                             id="name"
-                            {...register("name", {required: true, pattern: /^[^\s]+(\s[^\s]+){1,}$/})} // register() is a function from the useForm hook
+                            {...register("name", {
+                                required: true,
+                                pattern: /^[^\s]+(\s[^\s]+){1,}$/
+                            })} // register() is a function from the useForm hook
                             type="text"
                             autoComplete="name"
                             className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
@@ -60,7 +70,10 @@ export default function Signup() {
                         <input
                             id="email"
                             type="email"
-                            {...register("email", {required: true, pattern: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/})} // register() is a function from the useForm hook
+                            {...register("email", {
+                                required: true,
+                                pattern: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
+                            })} // register() is a function from the useForm hook
                             autoComplete="email"
                             className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
                         />
@@ -76,20 +89,21 @@ export default function Signup() {
                         <input
                             id="password"
                             type="password"
-                            {...register("password", {required: true, minLength: 8 })} // register() is a function from the useForm hook
+                            {...register("password", {
+                                required: true,
+                                minLength: 8
+                            })} // register() is a function from the useForm hook
                             className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
                         />
                     </div>
                     {errors.password?.type == "required" && <div className="text-sm mt-1">Password is required</div>}
                     {errors.password?.type == "minLength" && <div className="text-sm mt-1">Min length is 8</div>}
                 </div>
+                {errors.apiError && <AlertComponent>{errors?.apiError?.message?.toString()}</AlertComponent>}
                 <div>
-                    <button
-                        type="submit"
-                        className="flex w-full justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-                    >
-                        Create account
-                    </button>
+                    <Button size="md" color="primary" type="submit" isLoading={isSubmitting} wFull>
+                        {isSubmitting ? "Creating..." : "Create account"}
+                    </Button>
                 </div>
             </form>
 
@@ -134,9 +148,4 @@ export default function Signup() {
         </AuthenticationLayout>
 
     )
-}
-
-const SignupForm = (props) => {
-
-
 }

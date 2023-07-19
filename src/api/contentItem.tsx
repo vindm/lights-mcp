@@ -144,5 +144,5 @@ export function useUnpublishReportMutation(id: string | undefined) {
 
 
 export function deleteContentItemApi(contentItemId: string): Promise<any> {
-    return httpClient.delete(`/content-item/${contentItemId}`)
+    return httpClient.del(`/content-item/${contentItemId}`)
 }
