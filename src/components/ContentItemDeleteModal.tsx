@@ -26,15 +26,15 @@ export function ContentItemDeleteModal(props: ContentItemDeleteModalProps) {
     const updateName = useMutation({
         mutationFn: (form: any) => updateContentItemNameApi(form.id, form),
         onSuccess: (content) => {
-
             props.onClose()
-            props.onSubmit(props.item)
-            //update content
+            props.onSubmit(content)
         }
     })
 
     const formHandler = useCallback((form: any) => {
-        return updateName.mutate(form)
+         updateName.mutateAsync(form).then(v=>{
+             console.log("V", v);
+         })
     }, [])
 
 

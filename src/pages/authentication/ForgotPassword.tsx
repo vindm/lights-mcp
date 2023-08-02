@@ -54,7 +54,7 @@ function ForgotPasswordForm(props: ForgotPasswordFormProps) {
             await forgotPassword(data.email);
             props.onSubmit(data.email);
         }catch(e: any){
-            setError("apiError", {message: e.message})
+            setError("root.apiError", {message: e.message})
         }
     }, [])
 
@@ -76,7 +76,7 @@ function ForgotPasswordForm(props: ForgotPasswordFormProps) {
                 />
             </div>
         </div>
-        {errors.apiError && <AlertComponent>{errors?.apiError?.message?.toString()}</AlertComponent>}
+        {errors.root?.apiError && <AlertComponent>{errors?.root?.apiError?.message?.toString()}</AlertComponent>}
         <div>
             <Button size="md" color="primary" type="submit" isLoading={isSubmitting} wFull >
                 {isSubmitting? "Submitting...": "Forgot password"}
@@ -107,7 +107,7 @@ function ConfirmPasswordForm(props: ConfirmPasswordFormProps) {
             await authenticateUser({username: props.email, password: data.password})
             props.onSubmit();
         }catch(e: any){
-            setError("apiError", {message: e.message})
+            setError("root.apiError", {message: e.message})
         }
     }, [props.email])
 
@@ -140,7 +140,7 @@ function ConfirmPasswordForm(props: ConfirmPasswordFormProps) {
                 />
             </div>
         </div>
-        {errors.apiError && <AlertComponent>{errors?.apiError?.message?.toString()}</AlertComponent>}
+        {errors.root?.apiError && <AlertComponent>{errors?.root?.apiError?.message?.toString()}</AlertComponent>}
 
         <div>
             <Button size="md" color="primary" type="submit" isLoading={isSubmitting} wFull >

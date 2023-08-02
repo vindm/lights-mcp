@@ -1,44 +1,22 @@
-import {Fragment, useCallback, useEffect} from 'react'
+import {Fragment, useCallback, useEffect, useRef} from 'react'
 import {Dialog, Transition} from '@headlessui/react'
 import {UsersIcon, XMarkIcon} from '@heroicons/react/24/outline'
-import {ExclamationCircleIcon} from "@heroicons/react/20/solid";
-import {Controller, useForm} from "react-hook-form";
-import {useMutation, useQueryClient} from "@tanstack/react-query";
-import {createWorkspace} from "../../api/workspace.tsx";
-
-import {useWorkspace} from "../../context/session/hooks/useWorkspace.tsx";
-import {AdAccountListController} from "./AdAccountListController.tsx";
+import {CreateWorkspaceForm} from "../CreateWorkspaceForm.tsx";
 
 const cleanFormState = {name: "", adAccounts: []}
-export default function CreateWorkspaceModal(props) {
+interface CreateWorkspaceModalProps {
+    show: boolean;
+    setOpen: (value: boolean) => void;
+}
+export default function CreateWorkspaceModal(props: CreateWorkspaceModalProps) {
 
-    const {
-        register,
-        control,
-        handleSubmit,
-        reset,
-        formState: {errors, isSubmitting, isSubmitted,}
-    } = useForm();
-
-
-    const [workspace, setWorkspace] = useWorkspace()
-    const queryClient = useQueryClient()
-    const createWorkspaceMutation = useMutation({
-        mutationFn: createWorkspace,
-        onSuccess: (workspace) => {
-            props.setOpen(false)
-            queryClient.invalidateQueries({ queryKey: ['getWorkspaces'] })
-            setWorkspace(workspace)
-        }
-    })
-
-    const formHandler = useCallback((form) => {
-        return createWorkspaceMutation.mutateAsync(form)
-    }, [createWorkspaceMutation])
+    const form = useRef<{reset: any}>()
 
 
     useEffect(() => {
-        reset(cleanFormState)
+        if(form.current) {
+            form.current.reset(cleanFormState)
+        }
     }, [props.show])
 
     return (
@@ -80,77 +58,11 @@ export default function CreateWorkspaceModal(props) {
                                         <XMarkIcon className="h-6 w-6" aria-hidden="true"/>
                                     </button>
                                 </div>
-                                <form onSubmit={handleSubmit(formHandler)}>
-                                    <div className="sm:flex sm:items-start">
-                                        <div
-                                            className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center bg-green-100 rounded-full sm:mx-0 sm:h-10 sm:w-10">
-                                            <UsersIcon className="h-6 w-6 text-green-600" aria-hidden="true"/>
-                                        </div>
-                                        <div className="mt-3 text-center sm:ml-4 w-full sm:mt-0 sm:text-left">
-                                            <Dialog.Title as="h3"
-                                                          className="text-base font-semibold leading-6 text-gray-900">
-                                                Create workspace
-                                            </Dialog.Title>
-                                            <div className="">
-                                                <label htmlFor="name"
-                                                       className="block mt-3 text-sm font-medium leading-6 text-gray-900">
-                                                    Name:
-                                                </label>
-                                                <div className="relative mt-2 rounded-md shadow-sm">
-                                                    <input
-                                                        type="text"
-                                                        id="name"
-                                                        className={classNames("w-full rounded-md border-0 py-1.5 pr-10 ring-1 sm:leading-6", errors.name ? "text-red-900 ring-inset ring-red-300 placeholder:text-red-300 focus:ring-2 focus:ring-inset focus:ring-red-500 sm:text-sm" : "ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm")}
-                                                        placeholder="E.g. Coca Cola"
-                                                        aria-invalid="true"
-                                                        aria-describedby="email-error"
-                                                        {...register("name", {required: true})}
-                                                    />
-                                                    {errors.name && <div
-                                                        className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
-                                                        <ExclamationCircleIcon className="h-5 w-5 text-red-500"
-                                                                               aria-hidden="true"/>
-                                                    </div>}
-                                                </div>
-                                                {errors.name &&
-                                                    <p className="mt-2 text-sm text-red-600" id="email-error">
-                                                        Please type in a workspace name
-                                                    </p>}
-
-                                                <label htmlFor="adAccounts"
-                                                       className="block mt-3 text-sm font-medium leading-6 text-gray-900">
-                                                    Connect your ad accounts:
-                                                </label>
-                                                <div className="relative mt-2 rounded-md shadow-sm">
-                                                    <Controller
-                                                        name="adAccounts"
-                                                        control={control}
-                                                        render={({field}) => (
-                                                            <AdAccountListController
-                                                                className={classNames("w-full rounded-md border-0 py-1.5 ring-1 sm:leading-6", errors.adAccounts ? "text-red-900 ring-inset ring-red-300 placeholder:text-red-300 focus:ring-2 focus:ring-inset focus:ring-red-500 sm:text-sm" : "ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm")}
-                                                                control={control}
-                                                                {...field}
-                                                            />)}
-                                                    />
-
-                                                </div>
-                                                {errors.adAccounts &&
-                                                    <p className="mt-2 text-sm text-red-600" id="email-error">
-                                                        Please connect with an ad account
-                                                    </p>}
-
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div className="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse">
-                                        <button
-                                            type="submit"
-                                            className="inline-flex w-full justify-center rounded-md bg-green-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-green-800 sm:ml-3 sm:w-auto"
-                                        >
-                                            Create
-                                        </button>
-                                    </div>
-                                </form>
+                                <Dialog.Title as="h3"
+                                              className="text-base font-semibold leading-6 text-gray-900">
+                                    Create workspace
+                                </Dialog.Title>
+                                <CreateWorkspaceForm onSuccess={()=>props.setOpen(false)}/>
                             </Dialog.Panel>
                         </Transition.Child>
                     </div>
@@ -161,9 +73,6 @@ export default function CreateWorkspaceModal(props) {
 }
 
 
-function classNames(...classes) {
-    return classes.filter(Boolean).join(' ')
-}
 
 
 

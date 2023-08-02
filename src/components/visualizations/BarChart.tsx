@@ -4,14 +4,15 @@ import {Group} from "@visx/group";
 import {Text} from "@visx/text";
 import AdvancedBarGroup from "./AdvancedBarGroup.tsx";
 import {createContext, useContext, useState} from "react";
-import {useGetModelFields, useGetQueryResult} from "../api/datamodel.tsx";
-import MeasurementTags from "./MeasurementTags.tsx";
-import {abbrNum} from "../utils/abbrNum.tsx";
+import {useGetModelFields, useGetQueryResult} from "../../api/datamodel.tsx";
+import MeasurementTags from "../MeasurementTags.tsx";
+import {abbrNum} from "../../utils/abbrNum.tsx";
 import {ArrowPathIcon} from "@heroicons/react/20/solid";
 import {ChartLayout} from "./ChartLayout.tsx";
-import {ContentItem} from "../types/ContentItem.tsx";
-import {ChartType} from "../types/AdBreakdownModel.tsx";
-import {classNames} from "../utils/classNames.tsx";
+import {ChartType} from "../../types/AdBreakdownModel.tsx";
+import {classNames} from "../../utils/classNames.tsx";
+
+const RADIUS = 5
 
 const BarChartContext = createContext({
     data: [], breakdown: "", xBandwidth: 0, includeThumbnail: false, openData: (data: any) => {
@@ -24,8 +25,7 @@ type BarChartProps = {
     model: any;
     width: number;
     height: number;
-    includeThumbnail?: boolean;
-    openData?: (item: ContentItem) => void;
+    openData?: (item: any) => void;
     modelFields: any[]
     disabled?: boolean;
 };
@@ -36,8 +36,8 @@ export default function BarChart(props: BarChartProps) {
 
     const {data: queryResult} = useGetQueryResult(model, ChartType.BAR)
     const {data: modelFields} = useGetModelFields(model.getModelName())
-
-    const data = queryResult && queryResult.slice(0, 8);
+    const slicedResult = queryResult && queryResult.slice(0, 8)
+    const data = model.postProcessing? model.postProcessing(slicedResult) : slicedResult
 
 
     const measurementOptions = (modelFields?.filter(it => it.fieldType === "MEASUREMENT" && it.visible) || [])
@@ -53,9 +53,10 @@ export default function BarChart(props: BarChartProps) {
         domain: (data || []).map(d => d[modelData.breakdown]), padding: 0.2, range: [0, xMax]
     });
 
-    const keys: string[] = modelData.vizAttributes.BAR
+    const keys: string[] = modelData.vizMeasurements.BAR
+    const space = Math.max((xScale.bandwidth()-40*keys.length)/2, 0)
     const x1Scale = scaleBand<string>({
-        domain: keys, padding: 0.1, range: [0, xScale.bandwidth()]
+        domain: keys, padding: 0.2, range: [space, xScale.bandwidth()-space]
     })
 
     const yScale = keys.map(k => ({
@@ -68,10 +69,10 @@ export default function BarChart(props: BarChartProps) {
         domain: keys, range: ["rgb(93,91,219)", "#5bd7db", "#db9b5b", "#d9db5b", "#db5bd9"]
     });
 
-    const firstMeasurementName = keys.length >= 0 && (modelFields || []).find(it => it.propertyName == modelData.vizAttributes.BAR[0])?.name
-    const secondMeasurementName = keys.length == 2 && (modelFields || []).find(it => it.propertyName == modelData.vizAttributes.BAR[1])?.name
+    const firstMeasurementName = keys.length >= 0 ? (modelFields || []).find(it => it.propertyName == modelData.vizMeasurements.BAR[0])?.name:""
+    const secondMeasurementName = keys.length == 2 ? (modelFields || []).find(it => it.propertyName == modelData.vizMeasurements.BAR[1])?.name: ""
 
-    const axisTickFormat = (propertyName, value) => {
+    const axisTickFormat = (propertyName: string, value: any) => {
         const renderFormat = (modelFields || []).find(it => it.propertyName == propertyName)?.renderFormat
         if (renderFormat == "USD") {
             return "$" + abbrNum(value);
@@ -84,7 +85,7 @@ export default function BarChart(props: BarChartProps) {
         data: data,
         breakdown: modelData.breakdown,
         xBandwidth: xScale.bandwidth(),
-        includeThumbnail: props.includeThumbnail,
+        includeThumbnail: model.includeThumbnail(),
         openData: props.openData
     }
 
@@ -104,13 +105,13 @@ export default function BarChart(props: BarChartProps) {
 
 
     return <ChartLayout
-        currentChart="BAR"
+        currentChart={ChartType.BAR}
         setCurrentChart={model.setChartType.bind(model)}
         chartOptions={<MeasurementTags options={measurementOptions} className="flex-1"
-                                       value={modelData.vizAttributes?.BAR}
+                                       value={modelData.vizMeasurements?.BAR}
                                        disabled={props.disabled}
                                        colorScale={colorScale}
-                                       onChange={model.setVizAttributes.bind(model, "BAR")}/>}
+                                       onChange={model.setVizMeasurements.bind(model, "BAR")}/>}
     >
         <>
             {!data && <div className="flex items-center justify-center" style={{height: `${props.height}px`}}>
@@ -122,13 +123,13 @@ export default function BarChart(props: BarChartProps) {
                 <svg width={props.width} height={props.height}>
                     {[1, 2].indexOf(keys.length) != -1 && <>
                         <AxisLeft scale={yScale[keys[0]]} top={margin.top} left={margin.left}
-                                  tickFormat={(v) => axisTickFormat(modelData.vizAttributes.BAR[0], v)}/>
+                                  tickFormat={(v) => axisTickFormat(modelData.vizMeasurements.BAR[0], v)}/>
                         <Text x={margin.left} y={margin.top - 15} textAnchor="middle" verticalAnchor="end"
                               className="text-gray-500 text-xs">{firstMeasurementName}</Text>
                     </>}
                     {keys.length == 2 && <>
                         <AxisRight scale={yScale[keys[1]]} top={margin.top} left={margin.left + xMax}
-                                   tickFormat={(v) => axisTickFormat(modelData.vizAttributes.BAR[1], v)}
+                                   tickFormat={(v) => axisTickFormat(modelData.vizMeasurements.BAR[1], v)}
                         />
                         <Text x={margin.left + xMax} y={margin.top - 15} textAnchor="middle" verticalAnchor="end"
                               className="text-gray-500 text-xs">{secondMeasurementName}</Text>
@@ -148,10 +149,15 @@ export default function BarChart(props: BarChartProps) {
                             {(barGroups) => barGroups.map((barGroup) => (
                                 <Group key={`bar-group-${barGroup.index}-${barGroup.x0}`} left={barGroup.x0}>
                                     {barGroup.bars.map((bar) => (<>
-                                            <rect
+                                            {drawPath(bar.x, bar.y, bar.width, bar.height, 5, bar.color)}
+
+                                            
+
+                                            {/*<rect
                                                 key={`bar-group-bar-${barGroup.index}-${bar.index}-${bar.value}-${bar.key}`}
                                                 x={bar.x}
                                                 y={bar.y}
+                                                rx="10"
                                                 width={bar.width}
                                                 height={bar.height}
                                                 fill={bar.color}
@@ -159,7 +165,7 @@ export default function BarChart(props: BarChartProps) {
                                                     if (!events) return;
                                                     alert(JSON.stringify(bar));
                                                 }}
-                                            />
+                                            />*/}
                                             <Text
                                                 x={bar.x + bar.width / 2}
                                                 y={bar.y}
@@ -184,6 +190,18 @@ export default function BarChart(props: BarChartProps) {
         </>
     </ChartLayout>
 
+}
+
+function drawPath(x, y, width, height, radius, fill){
+    const d = `M${x} ${y+radius} 
+           A${radius} ${radius} 0 0 1 ${x+radius} ${y} 
+           H${x+width-radius} 
+           A${radius} ${radius} 0 0 1 ${x+width} ${y+radius} 
+           V${y+height} 
+           H${x} 
+           V${y+radius}`
+
+    return <path d={d} fill={fill} />
 }
 
 

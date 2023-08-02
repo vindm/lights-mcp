@@ -4,23 +4,33 @@ import {FaceSmileIcon} from "@heroicons/react/24/outline";
 import data from '@emoji-mart/data'
 import Picker from '@emoji-mart/react'
 import {init} from 'emoji-mart'
-import {Controller, useForm} from "react-hook-form";
-import {useMutation} from "@tanstack/react-query";
-import {updateContentItemNameApi} from "../api/contentItem.tsx";
+import {Controller, FieldValues, useForm} from "react-hook-form";
+import {
+    useUpdateContentItemNameAndIconMutation,
+} from "../api/contentItem.tsx";
 import {ExclamationCircleIcon} from "@heroicons/react/20/solid";
 import {classNames} from "../utils/classNames.tsx";
 import {Modal} from "./Modal.tsx";
+import Button from "./Button.tsx";
+import {ContentItemTreeItem} from "../types/ContentItemTreeItem.tsx";
 
 init({data})
 
-function EmojiPickerController({field}) {
-    const value = field.value && JSON.parse(field.value)
+interface EmojiPickerControllerProps {
+  field: {
+    value?: string;
+    onChange: (value: string) => void;
+  };
+}
+function EmojiPickerController(props: EmojiPickerControllerProps) {
+    const {field} = props;
+    const value = field.value
     const emojiValue = field.value && <em-emoji {...value} class="text-xl"/>
 
     return <Menu as="div" className="relative inline-block text-left">
         {({close}) => {
-            const onChange = v => {
-                field.onChange(JSON.stringify(v));
+            const onChange = (v:any) => {
+                field.onChange(v);
                 close();
             }
             return <>
@@ -53,30 +63,32 @@ function EmojiPickerController({field}) {
 
 }
 
-export function ContentItemUpdateModal(props) {
+type ContentItemUpdateModalProps = {
+    item: ContentItemTreeItem,
+    onClose: () => void;
+    onSubmit: (item: any, content: any) => void;
+}
+export function ContentItemUpdateModal(props: ContentItemUpdateModalProps) {
 
     const {
         register,
         control,
         handleSubmit,
-        reset,
-        formState: {errors, isSubmitting, isSubmitted,}
+        formState: {errors, isSubmitting}
     } = useForm({
-        defaultValues: {id: props.item.index, name: props.item.name, icon: JSON.stringify(props.item.icon)}
+        defaultValues: {id: props.item.index, name: props.item.data.name, icon: props.item.data.icon}
     });
 
-    const updateName = useMutation({
-        mutationFn: (form: any) => updateContentItemNameApi(form.id, form),
-        onSuccess: (content) => {
+    const updateName = useUpdateContentItemNameAndIconMutation(props.item.index)
 
-            props.onClose()
-            props.onSubmit(props.item, {name: content.name, icon: content.icon})
-            //update content
-        }
-    })
 
-    const formHandler = useCallback((form) => {
-        return updateName.mutate(form)
+    const formHandler = useCallback((form: FieldValues) => {
+       return Promise.all([
+           updateName.mutateAsync({name: form.name, icon: JSON.stringify(form.icon)}),
+       ]).then(it=>{
+           props.onClose()
+           props.onSubmit(props.item, {name: form.name, icon: form.icon})
+       })
     }, [])
 
 
@@ -126,12 +138,7 @@ export function ContentItemUpdateModal(props) {
                     </div>
                 </div>
                 <div className="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse">
-                    <button
-                        type="submit"
-                        className="inline-flex w-full justify-center rounded-md bg-green-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-green-800 sm:ml-3 sm:w-auto"
-                    >
-                        Save
-                    </button>
+                    <Button size={"md"} color="primary" wFull isLoading={isSubmitting}>{isSubmitting? "Saving...":"Save"}</Button>
                 </div>
             </form>
         </Modal>

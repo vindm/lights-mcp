@@ -1,35 +1,41 @@
 import {Fragment, useState} from 'react'
 import {Menu, Transition} from '@headlessui/react'
-import {UsersIcon, PlusIcon, ArrowRightOnRectangleIcon} from "@heroicons/react/24/outline";
+import {ArrowRightOnRectangleIcon, PlusIcon, UsersIcon} from "@heroicons/react/24/outline";
 import CreateWorkspaceModal from "./CreateWorkspaceModal/CreateWorkspaceModal.tsx";
 import {useGetWorkspaces} from "../api/workspace.tsx";
 
 import {useWorkspace} from "../context/session/hooks/useWorkspace.tsx";
 import {useCognitoLogout} from "../context/session/hooks/useCognitoLogout.tsx";
 import {classNames} from "../utils/classNames.tsx";
+import {ChevronDownIcon} from "@heroicons/react/20/solid";
+import AvatarInitials from "./AvatarInitials.tsx";
 
 
-
-export default function WorkspaceDropdown() {
+type WorkspaceDropdownProps = {
+    disableOptions?: boolean
+}
+export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
     const [createWorkspaceModalOpen, setCreateWorkspaceModalOpen] = useState(false)
-    const {data } = useGetWorkspaces();
+    const {data} = useGetWorkspaces();
     const logout = useCognitoLogout()
 
 
     const [workspace, setWorkspace] = useWorkspace()
     return (
         <>
-            <CreateWorkspaceModal show={createWorkspaceModalOpen} setOpen={setCreateWorkspaceModalOpen}
-                                  onSubmit={(data: any) => console.log(data)}/>
+            <CreateWorkspaceModal show={createWorkspaceModalOpen}
+                                  setOpen={setCreateWorkspaceModalOpen}
+            />
             <Menu as="div" className="relative inline-block text-left w-full">
                 <Menu.Button
-                    className="flex items-center w-full group -mx-2 gap-x-3 rounded-md p-2 text-sm font-semibold leading-6 text-gray-700 hover:bg-gray-50 hover:text-indigo-600">
+                    className="mb-2 flex items-center w-full group gap-x-1 rounded-md p-1 text-sm font-bold leading-6 text-gray-700">
 
-                    <UsersIcon
-                        className="h-4 w-4 shrink-0 text-gray-400 group-hover:text-indigo-600"
-                        aria-hidden="true"
-                    />
+                    <AvatarInitials name={workspace?.name} className="bg-gray-400 mr-1"/>
+                    <span className="flex-1 text-left">
                     {workspace?.name || "Select Workspace"}
+                    </span>
+                    <ChevronDownIcon className="w-4 h-4"/>
+
                 </Menu.Button>
 
                 <Transition
@@ -42,7 +48,7 @@ export default function WorkspaceDropdown() {
                     leaveTo="transform opacity-0 scale-95"
                 >
                     <Menu.Items
-                        className="absolute -top-2 transform -translate-y-full divide-y divide-gray-100  left-0 z-10 mt-2 w-56 origin-bottom-left rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
+                        className="absolute top-5 transform divide-y divide-gray-100  left-0 z-10 mt-2 w-56 origin-bottom-left rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
                         <div className="py-1">
                             {(data || []).map(it => <Menu.Item>
                                 {({active}) => (
@@ -58,7 +64,7 @@ export default function WorkspaceDropdown() {
                                     </a>
                                 )}
                             </Menu.Item>)}
-                            <Menu.Item>
+                            {!props.disableOptions && <Menu.Item>
                                 {({active}) => (
                                     <a
                                         onClick={() => setCreateWorkspaceModalOpen(true)}
@@ -71,9 +77,9 @@ export default function WorkspaceDropdown() {
                                         Create workspace
                                     </a>
                                 )}
-                            </Menu.Item>
+                            </Menu.Item>}
                         </div>
-                        <div className="py-1">
+                        {!props.disableOptions &&<div className="py-1">
                             <Menu.Item>
                                 {({active}) => (
                                     <button
@@ -89,7 +95,7 @@ export default function WorkspaceDropdown() {
                                     </button>
                                 )}
                             </Menu.Item>
-                        </div>
+                        </div>}
                     </Menu.Items>
                 </Transition>
             </Menu>

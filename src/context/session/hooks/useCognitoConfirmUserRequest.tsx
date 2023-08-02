@@ -1,4 +1,4 @@
-import {CognitoUser, CognitoUserSession, CookieStorage} from "amazon-cognito-identity-js";
+import {CognitoUser,  CookieStorage} from "amazon-cognito-identity-js";
 import {useSessionUser} from "./useSessionUser.tsx";
 import {useCallback} from "react";
 import cognitoUserPool from "../cognitoUserPool.tsx";

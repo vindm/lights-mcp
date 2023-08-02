@@ -4,14 +4,13 @@ import { XMarkIcon } from '@heroicons/react/24/outline'
 
 export default function Sidebar(props) {
 
-    console.log("PROPS", props)
     return (
         <Transition.Root show={props.open} as={Fragment}>
             <Dialog as="div" className="relative z-10" onClose={props.handleClose}>
                 <div className="fixed inset-0" />
 
                 <div className="fixed inset-0 overflow-hidden">
-                    <div className="absolute inset-0 overflow-hidden">
+                    <div className="absolute inset-0 overflow-hidden bg-gray-500 bg-opacity-50">
                         <div className="pointer-events-none fixed inset-y-0 right-0 flex max-w-full pl-10">
                             <Transition.Child
                                 as={Fragment}
@@ -22,7 +21,7 @@ export default function Sidebar(props) {
                                 leaveFrom="translate-x-0"
                                 leaveTo="translate-x-full"
                             >
-                                <Dialog.Panel className="pointer-events-auto w-screen max-w-md">
+                                <Dialog.Panel className="pointer-events-auto w-screen max-w-4xl">
                                     <div className="flex h-full flex-col overflow-y-scroll bg-white py-6 shadow-xl">
                                         <div className="px-4 sm:px-6">
                                             <div className="flex items-start justify-between">

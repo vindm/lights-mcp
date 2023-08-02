@@ -1,13 +1,12 @@
 import React, {Fragment, useCallback, useEffect, useState} from "react";
 import ContentEditable, {ContentEditableEvent} from "react-contenteditable";
-import {useQueryClient} from "@tanstack/react-query";
 import {useParams} from "react-router-dom";
 import DefaultDropdown from "../../components/DefaultDropdown.tsx";
-import {AdBreakdownModelValue, useAdBreakdownModel} from "../../types/AdBreakdownModel.tsx";
+import {useAdBreakdownModel} from "../../types/AdBreakdownModel.tsx";
 import {platformOptions} from "../../constants/PlatformOptions.tsx";
 import PeriodDropdown from "../../components/PeriodDropdown.tsx";
 import {ParentSize} from "@visx/responsive";
-import BarChart from "../../components/BarChart.tsx";
+import BarChart from "../../components/visualizations/BarChart.tsx";
 import {useGetModelFields} from "../../api/datamodel.tsx";
 import AdBreakdownSidebar from "../../components/AdBreakdownSidebar.tsx";
 import {
@@ -18,13 +17,14 @@ import {
     useUpdateContentItemDescriptionMutation,
     useUpdateContentItemNameMutation
 } from "../../api/contentItem.tsx";
-import {AdBreakdownTable} from "../../components/AdBreakdownTable.tsx";
+import {AdBreakdownTable} from "../../components/visualizations/AdBreakdownTable.tsx";
 import {Menu, Transition} from "@headlessui/react";
 import {SparklesIcon, UserPlusIcon} from "@heroicons/react/20/solid";
 import {classNames} from "../../utils/classNames.tsx";
 import environmentConfig from "../../config/environmentConfig.tsx";
-import LineChart from "../../components/LineChart.tsx";
+import LineChart from "../../components/visualizations/LineChart.tsx";
 import {ContentItem} from "../../types/ContentItem.tsx";
+import Button from "../../components/Button.tsx";
 
 export default function ReportPage() {
     const params = useParams();
@@ -36,7 +36,6 @@ export default function ReportPage() {
     const updateData = useUpdateContentItemDataMutation(params.uuid)
 
     useEffect(() => {
-        console.log(h1.current, document.activeElement);
         if (report?.id && document.activeElement != h1.current && report?.name == "") {
             h1.current?.focus()
         }
@@ -60,13 +59,13 @@ export default function ReportPage() {
         <div key={params.uuid}>
             <div className="flex items-center">
                 <div className="flex-1"></div>
-                <ShareReportButton report={report}/>
+                {report && <ShareReportButton report={report}/>}
 
             </div>
             <input
                 className="w-full mb-4 bg-transparent text-2xl font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none"
                 ref={h1}
-                placeholder={report?.name == "" ? "Untitled": undefined}
+                placeholder={report?.name == "" ? "Untitled" : undefined}
                 onChange={nameOnChange}
                 defaultValue={report?.name}
             />
@@ -74,7 +73,7 @@ export default function ReportPage() {
                 html={report?.description || ""}
                 placeholder={"Type something..."}
                 onChange={(e) => updateDescription.mutateAsync(e.target.value)}
-                className="p-2 outline-none"
+                className="p-2 outline-none text-sm"
             />
 
             <AdBreakdown block={data}
@@ -89,6 +88,7 @@ interface ShareReportButtonProps {
     report: ContentItem;
     className?: string;
 }
+
 function ShareReportButton(props: ShareReportButtonProps) {
     const report = props.report;
 
@@ -120,12 +120,16 @@ function ShareReportButton(props: ShareReportButtonProps) {
                 {!report.published && <div className="p-3">
                     <h4>Publish to web</h4>
                     <span className="text-sm mt-2">Generate a link to easily share the report with colleagues for effortless access.</span>
-                    <button
+                    <Button
                         onClick={() => publishReport.mutate()}
-                        className="mt-2 w-full rounded bg-indigo-600 px-2 py-1 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                        wFull
+                        size="md"
+                        color="primary"
+                        className="mt-2"
+                        isLoading={publishReport.isLoading}
                     >
                         {publishReport.isLoading ? "Publishing..." : "Publish"}
-                    </button>
+                    </Button>
                 </div>}
                 {report.published && <div className="p-3">
                     <div className="flex items-center">
@@ -143,12 +147,15 @@ function ShareReportButton(props: ShareReportButtonProps) {
                         className="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
                     />
 
-                    <button
+                    <Button
                         onClick={() => unpublishReport.mutate()}
-                        className="mt-5 shadow-sm ring-1 ring-inset ring-gray-300 rounded text-gray-800 px-2 py-1 text-xs font-semibold shadow-sm hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                        className="mt-2"
+                        size="md"
+                        color="default"
+                        isLoading={unpublishReport.isLoading}
                     >
                         {unpublishReport.isLoading ? "Unpublishing..." : "Unpublish"}
-                    </button>
+                    </Button>
                 </div>}
             </Menu.Items>
 
@@ -158,13 +165,14 @@ function ShareReportButton(props: ShareReportButtonProps) {
 }
 
 interface AdBreakdownProps {
-    block: AdBreakdownModelValue;
+    block: any;
     updateFunction: (data: any) => void;
 }
+
 function AdBreakdown(props: AdBreakdownProps) {
     const model = useAdBreakdownModel(props.block, props.updateFunction)
-    const modelData = model.modelData
-    const {data: modelFields } = useGetModelFields(model.getModelName())
+    const modelValue = model.modelData
+    const {data: modelFields} = useGetModelFields(model.getModelName())
 
     const dimensionOptions = (modelFields?.filter(it => it.fieldType === "DIMENSION" && it.visible) || []).map(it => ({
         label: it.name,
@@ -173,17 +181,17 @@ function AdBreakdown(props: AdBreakdownProps) {
 
 
     const [modalData, setModalData] = useState<any | null>(null)
-    const selectedChartType = modelData.selectedChartType || "BAR"
+    const selectedChartType = modelValue.selectedChartType || "BAR"
 
     return <div>
-        {modalData && <AdBreakdownSidebar breakdown={modelData.breakdown}
+        {modalData && <AdBreakdownSidebar modelValue={modelValue}
                                           data={modalData}
-                                          setData={setModalData}
+                                          closeModal={()=>setModalData(null)}
         />}
         <div className="mt-4 flex items-start">
-            <DefaultDropdown options={platformOptions} value={modelData.platform} onChange={model.setPlatform}/>
-            <PeriodDropdown value={{period: modelData.period}} onChange={model.setPeriod} className="ml-2"/>
-            <DefaultDropdown label="Break down by" options={dimensionOptions || []} value={modelData.breakdown}
+            <DefaultDropdown options={platformOptions} value={modelValue.platform} onChange={model.setPlatform}/>
+            <PeriodDropdown value={{period: modelValue.period}} onChange={model.setPeriod} className="ml-2"/>
+            <DefaultDropdown label="Break down by" options={dimensionOptions || []} value={modelValue.breakdown}
                              onChange={model.setBreakdown} className="ml-2"/>
         </div>
         <ParentSize>
@@ -192,15 +200,12 @@ function AdBreakdown(props: AdBreakdownProps) {
                     {selectedChartType == "BAR" && <BarChart
                         model={model}
                         modelFields={modelFields || []}
-                        includeThumbnail={model.includeThumbnail()}
                         width={parent.width}
                         height={450}
                         openData={setModalData}
                     />}
                     {selectedChartType == "LINE" && <LineChart
                         model={model}
-                        modelFields={modelFields || []}
-                        breakdown={modelData.breakdown}
                         width={parent.width}
                         height={450}
                         openData={setModalData}
@@ -208,10 +213,9 @@ function AdBreakdown(props: AdBreakdownProps) {
                 </>
             )}
         </ParentSize>
-        <div className="border-2 border-gray-200 mt-4 rounded-md">
-            <AdBreakdownTable model={model} modelFields={modelFields || []}/>
+        <div className="border border-gray-200 mt-4 rounded-md">
+            <AdBreakdownTable model={model} modelFields={modelFields || []} openData={setModalData}/>
         </div>
 
     </div>
 }
-

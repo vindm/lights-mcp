@@ -4,6 +4,7 @@ import {cbWrapper} from "../../utils/cbWrapper.tsx";
 import backendHttpClient from "../../api/backendHttpClient.tsx";
 import {CognitoUserAttribute, CognitoUserSession} from "amazon-cognito-identity-js";
 import {Workspace} from "../../types/Workspace.tsx";
+import {getWorkspaceFromLocalStorage} from "../../api/workspace.tsx";
 
 interface SessionContextType {
     user: any | null;
@@ -38,28 +39,18 @@ export const SessionContext = React.createContext<SessionContextType | null>({
 
 });
 
-function getWorkspaceFromLocalStorage() {
-    const item = localStorage.getItem("workspace")
-    try {
-        if (item) {
-            return JSON.parse(item)
-        }
-    } catch (e) {
-        return null
-    }
-    return null;
-}
+
 
 const SessionProvider: React.FC<{ children: ReactNode | ReactNode[] }> = ({children}) => {
-    const [loading, setLoading] = React.useState<boolean>(false);
     const [user, setUser] = React.useState<any | null>(null);
-    const [workspace, setWorkspace] = React.useState<any | null>(getWorkspaceFromLocalStorage())
+    const [workspace, setWorkspace] = React.useState<any | null>(null)
     const [cognitoSession, setCognitoSession] = React.useState<any | null>(null);
     const [cognitoUser, setCognitoUser] = React.useState<any | null>(cognitoUserPool.getCurrentUser());
 
 
     useEffect(() => {
         (async function () {
+            // set authentication header
             const cognitoUser = cognitoUserPool.getCurrentUser();
             if (cognitoUser) {
                 const s = await cbWrapper<CognitoUserSession>(cognitoUser.getSession.bind(cognitoUser))
@@ -72,7 +63,9 @@ const SessionProvider: React.FC<{ children: ReactNode | ReactNode[] }> = ({child
                     cognitoUser.signOut()
                 }
             }
-            setLoading(true)
+
+            // get workspace
+            setWorkspace(await getWorkspaceFromLocalStorage())
         })()
     }, [])
 

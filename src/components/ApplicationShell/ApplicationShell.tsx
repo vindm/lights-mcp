@@ -75,16 +75,15 @@ export default function ApplicationShell(props: ApplicationShellProps) {
                                             <ul role="list" className="flex flex-1 flex-col gap-y-7">
                                                 <li>
                                                     <ul role="list" className="-mx-2 space-y-1">
+                                                        <WorkspaceDropdown/>
                                                         <MenuItem name="Home" href="/home" icon={HomeIcon}
                                                                   current={pathname == "/home"}
                                                         />
-                                                        <MenuItem name="Settings & members" href="/settings" icon={Cog8ToothIcon}
-                                                                  current={pathname == "/settings"}
-                                                        />
+                                                        <MenuItem name="Settings & members" href={`/settings/members?from=${pathname}`} icon={Cog8ToothIcon}/>
                                                     </ul>
                                                     <div className="flex">
                                                         <div
-                                                            className="flex-1 text-xs font-semibold leading-6 text-gray-400 -mx-2 mt-2">Reports
+                                                            className="flex-1 text-xs font-semibold leading-6 text-gray-700 -mx-2 mt-2">Reports
                                                         </div>
                                                         <button
                                                             className="flex-0 font-bold text-gray-400 hover:text-indigo-600">+
@@ -93,7 +92,6 @@ export default function ApplicationShell(props: ApplicationShellProps) {
                                                     {<ReportMenuItems />}
                                                 </li>
                                                 <li className="mt-auto">
-                                                    <WorkspaceDropdown/>
                                                 </li>
                                             </ul>
                                         </nav>
@@ -122,17 +120,12 @@ export default function ApplicationShell(props: ApplicationShellProps) {
                             <ul role="list" className="flex flex-1 flex-col gap-y-7">
                                 <li>
                                     <ul role="list" className="space-y-1">
-                                        <MenuItem name="Home" href="/home" icon={HomeIcon}
-                                                  current={pathname == "/home"}
-                                        />
-                                        <MenuItem name="Settings & members" href="/settings" icon={Cog8ToothIcon}
-                                                  current={pathname == "/settings"}
+                                        <WorkspaceDropdown/>
+                                        <MenuItem name="Home" href="/home" icon={HomeIcon}/>
+                                        <MenuItem name="Settings & members" href={`/settings/members?from=${pathname}`} icon={Cog8ToothIcon}
                                         />
                                     </ul>
                                     {<ReportMenuItems/>}
-                                </li>
-                                <li className="mt-auto">
-                                    <WorkspaceDropdown/>
                                 </li>
                             </ul>
                         </nav>

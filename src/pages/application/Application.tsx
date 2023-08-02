@@ -7,9 +7,6 @@ import {useEffect, useState} from "react";
 import SelectWorkspaceScreen from "../../components/ApplicationScreen/SelectWorkspaceScreen.tsx";
 import ReconnectAdAccountsScreen from "../../components/ApplicationScreen/ReconnectAdAccountsScreen.tsx";
 
-declare const FB: any;
-
-
 export default function Application() {
     const cognitoUser = useCognitoUser()
     const cognitoSession = useCognitoSession()
@@ -18,7 +15,6 @@ export default function Application() {
     const [workspace] = useWorkspace()
 
     useEffect(() => {
-        console.log(fbAccount)
         if (fbAccount?.expiredSession) {
             // TODO: check if you are admin of the account.
 
@@ -59,6 +55,6 @@ export default function Application() {
 
 function useGetFacebookAccount() {
     const workspace = useWorkspace()[0]
-    const facebookAdAccount = workspace?.adsAccount?.find((adAccount) => adAccount.type === "FACEBOOK")
+    const facebookAdAccount = workspace?.adsAccount?.find((adAccount) => adAccount.type === "META")
     return facebookAdAccount
 }

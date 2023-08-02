@@ -9,7 +9,7 @@ const useWorkspace = (): [Workspace|null, (workspace: Workspace)=>void] => {
     }
     function setWorkspace (workspace: Workspace): void {
         context!.setWorkspace(workspace);
-        localStorage.setItem("workspace", JSON.stringify(workspace));
+        localStorage.setItem("workspaceId", workspace.id);
     }
     return [context.workspace, setWorkspace];
 }

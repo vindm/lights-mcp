@@ -14,19 +14,19 @@ function Login() {
         handleSubmit,
         formState,
         setError,
-        formState: {errors, isSubmitting, isSubmitted }
+        formState: {errors, isSubmitting}
     } = useForm();
 
     console.log(formState)
 
     const authenticateUser = useAuthenticateUser()
     const navigate = useNavigate()
-    const onSubmit = useCallback(async (data) => {
+    const onSubmit = useCallback(async (data: any) => {
         try {
              await authenticateUser({username: data.email, password: data.password});
             navigate('/home')
         }catch (e: any){
-            setError("apiError", {message: e.message})
+            setError("root.apiError", {message: e.message})
         }
 
     },[])
@@ -91,7 +91,7 @@ function Login() {
                         </NavLink>
                     </div>
                 </div>
-                {errors.apiError && <AlertComponent>{errors?.apiError?.message?.toString()}</AlertComponent>}
+                {errors.root?.apiError && <AlertComponent>{errors?.root?.apiError?.message?.toString()}</AlertComponent>}
 
                 <div>
                     <Button size="md" color="primary" type="submit" isLoading={isSubmitting} wFull >

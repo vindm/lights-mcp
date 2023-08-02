@@ -24,7 +24,7 @@ export default function ConfirmUser() {
             await confirmUser(data.code);
             navigate('/home')
         }catch(e:any){
-            setError("apiError", e)
+            setError("root.apiError", e)
         }
     }, [confirmUser])
 
@@ -46,7 +46,7 @@ export default function ConfirmUser() {
                     </div>
                     {errors.code && <div className="text-sm mt-1">Required</div>}
                 </div>
-                {errors.apiError && <AlertComponent>{errors?.apiError?.message?.toString()}</AlertComponent>}
+                {errors.root?.apiError && <AlertComponent>{errors?.root?.apiError?.message?.toString()}</AlertComponent>}
                 <div>
                     <div>
                         <Button size="md" color="primary" type="submit" isLoading={isSubmitting} wFull>

@@ -1,24 +1,24 @@
 import {createColumnHelper, flexRender, getCoreRowModel, getSortedRowModel, useReactTable} from "@tanstack/react-table";
-import {objectHash} from "../utils/objectHash.tsx";
-import {useGetQueryResult} from "../api/datamodel.tsx";
+import {objectHash} from "../../utils/objectHash.tsx";
+import {useGetQueryResult} from "../../api/datamodel.tsx";
 import {useMemo} from "react";
 import {NumericFormat} from "react-number-format";
-import {classNames} from "../utils/classNames.tsx";
+import {classNames} from "../../utils/classNames.tsx";
 import {ArrowSmallDownIcon, ArrowSmallUpIcon} from "@heroicons/react/20/solid";
-import {AdBreakdownModel, ChartType} from "../types/AdBreakdownModel.tsx";
+import {ChartType} from "../../types/AdBreakdownModel.tsx";
 
 const columnHelper = createColumnHelper<any>()
 
 interface AdBreakdownTableProps {
-    model: AdBreakdownModel,
+    model: any,
     modelFields?: any[],
-
+    openData?: (item: any) => void;
 }
 
 export function AdBreakdownTable(props: AdBreakdownTableProps) {
     const model = props.model;
     const modelData = model.modelData
-    const {data: queryResult} = useGetQueryResult(model, "TABLE")
+    const {data: queryResult} = useGetQueryResult(model, ChartType.TABLE)
 
     const queryResultMemo = useMemo(() => queryResult || [], [queryResult])
 
@@ -26,6 +26,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     const dataFields = model.compileForViz(ChartType.TABLE).fields
         .filter(it => !["FILTER", "SORT"].includes(it.type))
         .map(it => it.name)
+        .filter(it=>it!="countAdId")
         .map(k => (props.modelFields || []).find(it => (k == it.propertyName)))
         .filter(Boolean)
     const columns = dataFields.map(it => {
@@ -38,7 +39,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
             },
             cell: info => {
                 if (it.renderFormat == "IMAGE") {
-                    return <img src={info.getValue()} className="w-10 h-10"/>
+                    return <img src={info.getValue()} className="w-12 h-12 inline-block max-w-none"/>
                 }
                 if (it.renderFormat == "USD") {
                     return <span>$<NumericFormat displayType="text" value={info.getValue()}
@@ -82,7 +83,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                         <tr key={headerGroup.id}>
                             {headerGroup.headers.map(header => (
                                 <th key={header.id}
-                                    className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900">
+                                    className="py-2 px-2 text-left text-sm font-semibold text-gray-900">
                                     {header.isPlaceholder
                                         ? null
                                         : <div
@@ -111,9 +112,15 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                     <tbody className="divide-y divide-gray-200 bg-white">
                     {table.getRowModel().rows.map(row => (
                         <tr key={row.id}>
-                            {row.getVisibleCells().map(cell => (
-                                <td key={cell.id} className="whitespace-nowrap px-3 py-5 text-sm text-gray-500">
-                                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                            {row.getVisibleCells().map((cell, i) => (
+                                <td key={cell.id} className={classNames( "whitespace-nowrap p-0 text-sm text-gray-600")}>
+                                    {(i == 1 && modelData.breakdown !== "adId")
+                                        ? <div className="cursor-pointer hover:bg-gray-50 px-2 py-1" onClick={()=>props.openData(row.original)}>
+                                            <div>{flexRender(cell.column.columnDef.cell, cell.getContext())}</div>
+                                            <div className="text-gray-400">{row.original.countAdId} ad</div>
+                                        </div>
+                                        : <div className="px-2 py-1">{flexRender(cell.column.columnDef.cell, cell.getContext())}</div>
+                                    }
                                 </td>
                             ))}
                         </tr>

@@ -6,7 +6,6 @@ import {useCreateAccount} from "../../context/session/hooks/useCreateAccount.tsx
 import {NavLink, useNavigate} from "react-router-dom";
 import {AlertComponent} from "../../components/AlertComponent.tsx";
 import Button from "../../components/Button.tsx";
-import {AxiosError} from "axios";
 import CreateAccountRequest from "../../context/session/types/CreateAccountRequest.tsx";
 
 export default function Signup() {
@@ -35,7 +34,7 @@ export default function Signup() {
                 navigate('/confirm')
             }
         } catch (e: any) {
-            setError("apiError", {message: e.message})
+            setError("root.apiError", {message: e.message})
         }
 
     }, [])
@@ -99,7 +98,7 @@ export default function Signup() {
                     {errors.password?.type == "required" && <div className="text-sm mt-1">Password is required</div>}
                     {errors.password?.type == "minLength" && <div className="text-sm mt-1">Min length is 8</div>}
                 </div>
-                {errors.apiError && <AlertComponent>{errors?.apiError?.message?.toString()}</AlertComponent>}
+                {errors?.root?.apiError && <AlertComponent>{errors?.root?.apiError?.message?.toString()}</AlertComponent>}
                 <div>
                     <Button size="md" color="primary" type="submit" isLoading={isSubmitting} wFull>
                         {isSubmitting ? "Creating..." : "Create account"}

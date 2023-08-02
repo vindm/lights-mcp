@@ -5,21 +5,20 @@ import {AdBreakdownModelValue, useAdBreakdownModel} from "../../types/AdBreakdow
 import {platformOptions} from "../../constants/PlatformOptions.tsx";
 import PeriodDropdown from "../../components/PeriodDropdown.tsx";
 import {ParentSize} from "@visx/responsive";
-import AdBreakdownChart from "../../components/BarChart.tsx";
+import AdBreakdownChart from "../../components/visualizations/BarChart.tsx";
 import {useGetModelFields} from "../../api/datamodel.tsx";
 import AdBreakdownSidebar from "../../components/AdBreakdownSidebar.tsx";
 import {useGetContentItemByPublicKey} from "../../api/contentItem.tsx";
-import {AdBreakdownTable} from "../../components/AdBreakdownTable.tsx";
+import {AdBreakdownTable} from "../../components/visualizations/AdBreakdownTable.tsx";
 import {ArrowPathIcon,} from "@heroicons/react/20/solid";
+import Loader from "../../components/Loader.tsx";
 
 export default function PublicReportPage() {
     const params = useParams();
     const {data: report, isLoading, isError, error} = useGetContentItemByPublicKey(params.uuid)
 
     if (isLoading) {
-        return <div className="mx-auto max-w-7xl sm:px-6 lg:px-8 mt-10">
-            <ArrowPathIcon className={"animate-spin h-5 w-5 text-gray-500 mx-auto"}/>
-        </div>
+        return <Loader/>
     }
 
     if (isError || error) {

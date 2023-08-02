@@ -4,28 +4,52 @@ import metaIcon from "../../assets/meta.svg";
 import tiktokIcon from "../../assets/tiktok.svg";
 import {ConnectWithFacebookModal} from "./ConnectWithFacebookModal.tsx";
 import {classNames} from "../../utils/classNames.tsx";
-declare const FB;
+declare const FB: any;
 
-type Platform = "FACEBOOK" | "TIKTOK"
-type AdModals = Map<Platform, boolean>
-type AdAccessToken= Map<Platform, string>
+type Platform = "META" | "TIKTOK"
+interface AdModals {
+   "META"?: boolean,
+    "TIKTOK"?: boolean
+}
+interface AdAccessToken{
+    "META"?: string,
+    "TIKTOK"?: string
+}
 
-export function AdAccountListController(props) {
+type AdAccountListControllerProps = {
+    className?: string;
+    control: any;
+    value?: Array<any>;
+};
 
-    console.log(props)
-    const [adModals, setAdModals] = useState<AdModals>(new Map())
-    const setAdModal = (key: Platform, value: boolean) => setAdModals(prev => prev.set(key, value))
-    const [accessTokens, setAccessTokens] = useState<AdAccessToken>(new Map())
-    const setAccessToken = (key: Platform, value: string) => setAccessTokens(prev => prev.set(key, value))
+type FacebookData = {
+    authResponse: {
+        accessToken: string;
+        userID: string;
+        expiresIn: number;
+        signedRequest: string;
+        graphDomain: string;
+        data_access_expiration_time: number;
+    };
+    status: "connected" | "not_authorized" | "unknown";
+};
+
+export function AdAccountListController(props: AdAccountListControllerProps) {
+
+    const [adModals, setAdModals] = useState<AdModals>({})
+
+    console.log(adModals);
+    const setAdModal = (key: Platform, value: boolean) => setAdModals(prev => ({...prev, [key]: value}))
+    const [accessTokens, setAccessTokens] = useState<AdAccessToken>({})
+    const setAccessToken = (key: Platform, value: string) => setAccessTokens(prev =>({...prev, [key]: value}))
 
 
     const fbLogin = useCallback((e) => {
         e.preventDefault()
-        FB.login(function (response) {
-            console.log(response)
+        FB.login(function (response: FacebookData) {
             if (response.status === 'connected') {
-                setAdModal("FACEBOOK", true)
-                setAccessToken("FACEBOOK", response.authResponse.accessToken)
+                setAdModal("META", true)
+                setAccessToken("META", response.authResponse.accessToken)
                 console.log('Logged in.');
             } else {
                 console.log('Not logged in.');
@@ -34,17 +58,16 @@ export function AdAccountListController(props) {
     }, [])
 
     const adAccounts = [
-        {name: 'Meta', key: "FACEBOOK", icon: metaIcon, onClick: fbLogin},
+        {name: 'Meta', key: "META", icon: metaIcon, onClick: fbLogin},
         {name: 'Tiktok', key: "TIKTOK", icon: tiktokIcon, onClick: () => setAdModal("TIKTOK", true)},
     ]
 
     return (
         <>
-            {adModals.get("FACEBOOK") &&
+            {adModals["META"] &&
                 <ConnectWithFacebookModal show={true}
-                                          setOpen={(state: boolean) => setAdModal("FACEBOOK", state)}
-                                          accessToken={accessTokens.get("FACEBOOK")}
-                                          setAccessToken={(token: string) => setAccessToken("FACEBOOK", token)}
+                                          setOpen={(state: boolean) => setAdModal("META", state)}
+                                          accessToken={accessTokens["META"]}
                                           control={props.control}
                 />}
             <div className={classNames("flex flex-1 flex-col", props.className)} aria-label="Sidebar">
@@ -57,14 +80,14 @@ export function AdAccountListController(props) {
                                 type="button"
                                 onClick={item.onClick}
                                 className={classNames(
-                                    item.current ? 'bg-gray-50 text-indigo-600' : 'text-gray-700 hover:text-indigo-600 hover:bg-gray-50',
+                                    'text-gray-700 hover:text-indigo-600 hover:bg-gray-50',
                                     'group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold'
                                 )}
                             >
                                 <img
                                     src={item.icon}
                                     className={classNames(
-                                        item.current ? 'text-indigo-600' : 'text-gray-400 group-hover:text-indigo-600',
+                                         'text-gray-400 group-hover:text-indigo-600',
                                         'h-6 w-6 shrink-0'
                                     )}
                                     aria-hidden="true"

@@ -6,6 +6,7 @@ import tiktokIcon from "../../assets/tiktok.svg";
 import {useMutation} from "@tanstack/react-query";
 import {reauthenticateAdAccount} from "../../api/workspace.tsx";
 import {useEffect, useState} from "react";
+import {Workspace} from "../../types/Workspace.tsx";
 
 declare const FB: any;
 
@@ -18,7 +19,7 @@ type FacebookData = {
         graphDomain: string;
         data_access_expiration_time: number;
     };
-    status: "connected"| "not_authorized" | "unknown";
+    status: "connected" | "not_authorized" | "unknown";
 };
 
 const fbGetLoginStatus = (): Promise<FacebookData> => {
@@ -76,9 +77,13 @@ export default function ReconnectAdAccountsScreen() {
     const reauthenticate = useMutation({
         mutationFn: async (type: string) => {
             const response: any = await fbLogin()
-            await reauthenticateAdAccount({workspaceId: workspace.id, type, accessToken: response.authResponse.accessToken})
+            return await reauthenticateAdAccount({
+                workspaceId: workspace!.id,
+                type,
+                accessToken: response.authResponse.accessToken
+            })
         },
-        onSuccess: (workspace) => {
+        onSuccess: (workspace: Workspace) => {
             setWorkspace(workspace)
         }
     })
@@ -86,7 +91,7 @@ export default function ReconnectAdAccountsScreen() {
         {name: 'Meta', key: "FACEBOOK", icon: metaIcon,},
         {name: 'Tiktok', key: "TIKTOK", icon: tiktokIcon},
     ]
-    if(!automaticReconnectFbCompleted) {
+    if (!automaticReconnectFbCompleted) {
         return <AuthenticationLayout
             header="Reconnect with your ad accounts"
             description="Your ad account have an expired session, and we need to reconnect"
@@ -95,6 +100,9 @@ export default function ReconnectAdAccountsScreen() {
         </AuthenticationLayout>
 
     }
+    if (!workspace) {
+        return <div>Something went wrong, no workspace selected that should not happen</div>
+    }
     return <AuthenticationLayout
         header="Reconnect with your ad accounts"
         description="Your ad account have an expired session, and we need to reconnect"
@@ -102,19 +110,19 @@ export default function ReconnectAdAccountsScreen() {
         <ul role="list" className="ml-1 w-full">
             {workspace.adsAccount.map((item) => {
                 const adAccountProperty = adAccounts.find(it => it.key == item.type)!
-                return <li key={item.name}
+                return <li key={item.id}
                            className={classNames("w-full")}>
                     <div
-                        onClick={item.onClick}
+                        onClick={()=>reauthenticate.mutate(item.type)}
                         className={classNames(
-                            item.current ? 'bg-gray-50 text-indigo-600' : 'text-gray-700 ',
+                             'text-gray-700 ',
                             'w-full group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold'
                         )}
                     >
                         <img
                             src={adAccountProperty.icon}
                             className={classNames(
-                                item.current ? 'text-indigo-600' : 'text-gray-400 group-hover:text-indigo-600',
+                                'text-gray-400 group-hover:text-indigo-600',
                                 'h-6 w-6 shrink-0'
                             )}
                             aria-hidden="true"
@@ -140,6 +148,6 @@ export default function ReconnectAdAccountsScreen() {
 
 function useGetFacebookAccount() {
     const workspace = useWorkspace()[0]
-    const facebookAdAccount = workspace?.adsAccount?.find((adAccount) => adAccount.type === "FACEBOOK")
+    const facebookAdAccount = workspace?.adsAccount?.find((adAccount) => adAccount.type === "META")
     return facebookAdAccount
 }

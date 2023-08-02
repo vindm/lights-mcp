@@ -33,7 +33,7 @@ function fetchAdAccounts(): Promise<{ data: FacebookAdAccount[] }> {
                     business: data.business,
                     businessName: data.business_name,
                     name: data.name,
-                    type: "FACEBOOK"
+                    type: "META"
                 })))
             }))
     )
@@ -44,7 +44,7 @@ interface ConnectWithFacebookModalProps {
     show: boolean,
     setOpen: (open: boolean) => void,
     control: Control,
-    accessToken: string
+    accessToken?: string,
 
 }
 
@@ -107,7 +107,7 @@ export function ConnectWithFacebookModal(props: ConnectWithFacebookModalProps) {
                                                          field,
                                                          fieldState,
                                                      }) => (
-                                                <AdAccountsTable adAccounts={data.data}
+                                                <AdAccountsTable adAccounts={data}
                                                                  setOpen={props.setOpen}
                                                                  accessToken={props.accessToken}
                                                                  field={field}
@@ -148,7 +148,7 @@ interface AdAccountsTableProps {
     adAccounts: FacebookAdAccount[],
     field: ControllerRenderProps<FieldValues, any>,
     fieldState: ControllerFieldState,
-    accessToken: string,
+    accessToken?: string,
     setOpen: (open: boolean) => void
 }
 function AdAccountsTable(props: AdAccountsTableProps) {

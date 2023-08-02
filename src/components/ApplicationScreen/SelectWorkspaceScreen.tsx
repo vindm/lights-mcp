@@ -3,11 +3,15 @@ import {classNames} from "../../utils/classNames.tsx";
 import {useWorkspace} from "../../context/session/hooks/useWorkspace.tsx";
 import {useGetWorkspaces} from "../../api/workspace.tsx";
 import {Workspace} from "../../types/Workspace.tsx";
+import CreateWorkspaceScreen from "./CreateWorkspaceScreen.tsx";
 
 
 export default function SelectWorkspaceScreen(){
-    const {data, isLoading} = useGetWorkspaces()
+    const {data, isLoading, isSuccess} = useGetWorkspaces()
     const [workspace, setWorkspace] = useWorkspace()
+    if(isSuccess && data?.length === 0){
+        return <CreateWorkspaceScreen/>
+    }
 
     return  <AuthenticationLayout header="Select your workspace">
         {isLoading && <div>Loading workspaces...</div>}

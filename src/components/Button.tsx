@@ -1,10 +1,10 @@
 import {classNames} from "../utils/classNames.tsx";
-import {ReactNode} from "react";
+import {ComponentProps, ReactNode} from "react";
 
 type ButtonSize = "xs" | "sm" | "md" | "lg" | "xl"
-type ButtonColor = "primary" | "secondary"
+type ButtonColor = "primary" | "default"
 
-interface ButtonProps {
+interface ButtonProps extends ComponentProps<'button'> {
     size: ButtonSize,
     children?: ReactNode | ReactNode[],
     color: ButtonColor,
@@ -12,7 +12,7 @@ interface ButtonProps {
     wFull?: boolean,
     className?: string,
     flex?: boolean,
-    isLoading?: boolean
+    isLoading?: boolean,
 }
 
 function getButtonSizeClasses(size: ButtonSize) {
@@ -37,7 +37,7 @@ function getButtonColor(color: ButtonColor) {
     if (color == "primary") {
         return "bg-indigo-600 hover:bg-indigo-500 focus-visible:outline-indigo-600 text-white"
     }
-    if (color == "secondary") {
+    if (color == "default") {
         return "bg-white text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50"
     }
 }
@@ -65,22 +65,32 @@ function getLoader() {
 
 
 export default function Button(props: ButtonProps) {
+    const {isLoading,
+        type,
+        size,
+        color,
+        wFull,
+        className,
+        children,
+        ...rest
+    } = props;
     const baseClasses = "font-semibold font-semibold shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 "
-    const loadingComponent = props.isLoading && getLoader(props)
+    const loadingComponent = isLoading && getLoader()
 
     return <button
-        type={props.type}
+        type={type}
         className={classNames(
             baseClasses,
-            getButtonSizeClasses(props.size),
-            getButtonColor(props.color),
+            getButtonSizeClasses(size),
+            getButtonColor(color),
             shouldBeFlex(props),
-            props.wFull && "w-full",
-            props.className
+            wFull && "w-full",
+            className
         )}
+        {...rest}
     >
         {loadingComponent}
-        {props.isLoading ? <div className="flex-1 -ml-4">{props.children}</div>: props.children}
+        {isLoading ? <div className="flex-1 -ml-4">{children}</div> : children}
     </button>
 
 

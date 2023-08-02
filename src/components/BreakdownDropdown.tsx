@@ -3,13 +3,15 @@ import { Menu, Transition } from '@headlessui/react'
 import { ChevronDownIcon } from '@heroicons/react/20/solid'
 import {getModelFields} from "../api/datamodel.tsx";
 import {useQuery} from "@tanstack/react-query";
-
-function classNames(...classes) {
-    return classes.filter(Boolean).join(' ')
-}
+import {classNames} from "../utils/classNames.tsx";
 
 
-export default function BreakdownDropdown(props) {
+type BreakdownDropdownProps = {
+    value: string;
+    onChange: (propertyName: string) => void;
+    className?: string;
+};
+export default function BreakdownDropdown(props: BreakdownDropdownProps) {
 
     const {data, isLoading} = useQuery({
         queryKey: ["getModelFields"],

@@ -1,13 +1,23 @@
 import httpClient from "./backendHttpClient.tsx";
 import {Workspace} from "../types/Workspace.tsx";
-import {useQuery} from "@tanstack/react-query";
+import {useMutation, useQuery} from "@tanstack/react-query";
+import {WorkspaceMember} from "../types/WorkspaceMember.tsx";
+import {useWorkspace} from "../context/session/hooks/useWorkspace.tsx";
 
 export function createWorkspace(data: any): Promise<any> {
     return httpClient.post("/workspace", data)
 }
 
-export function getWorkspaces(): Promise<any> {
-    return httpClient.get<Workspace[]>("/workspace")
+export function getWorkspaceFromLocalStorage() {
+    const id = localStorage.getItem("workspaceId")
+    try {
+        if (id) {
+            return httpClient.get<Workspace>("/workspace/"+id)
+        }
+    } catch (e) {
+        return null
+    }
+    return null;
 }
 
 export function useGetWorkspaces() {
@@ -23,6 +33,29 @@ interface ReconnectAdAccountRequest {
     accessToken: string
 
 }
-export function reauthenticateAdAccount(req: ReconnectAdAccountRequest): Promise<any>{
-    return httpClient.post("/workspace/ad-account/reauthenticate", req)
+export function reauthenticateAdAccount(req: ReconnectAdAccountRequest): Promise<Workspace>{
+    return httpClient.post<Workspace>("/workspace/ad-account/reauthenticate", req)
+}
+
+export function useGetMembers() {
+    const workspaceId = useWorkspace()[0]?.id
+    return useQuery({
+        queryKey: ["getMembers", workspaceId],
+        queryFn:  ()=>httpClient.get<WorkspaceMember[]>(`/workspace/${workspaceId}/members`)
+    })
+}
+
+
+interface InviteMemberRequest{
+    email: string,
+    role: string
+}
+export function useInviteMember(onSuccess?: ()=>void){
+    const workspace = useWorkspace()[0]
+    return useMutation({
+        mutationFn: (req: InviteMemberRequest) => httpClient.post<void>(`/workspace/${workspace?.id}/invite`, req),
+        onSuccess: () => {
+            if(onSuccess) onSuccess();
+        }
+    })
 }

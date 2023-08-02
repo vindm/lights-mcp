@@ -2,6 +2,7 @@ import httpClient from "./backendHttpClient.tsx";
 import {useMutation, useQuery, useQueryClient, UseQueryResult} from "@tanstack/react-query";
 import {AxiosError} from "axios";
 import {ContentItem} from "../types/ContentItem.tsx";
+import {useWorkspace} from "../context/session/hooks/useWorkspace.tsx";
 
 interface ContentItemWithParentId extends ContentItem {
     parentId: string
@@ -58,6 +59,7 @@ export function updateContentItemNameApi(contentItemId: string, req: { name: str
 
 export function useUpdateContentItemNameMutation(id: string | undefined) {
     const queryClient = useQueryClient();
+    const workspaceId = useWorkspace()[0]?.id
     return useMutation({
         mutationFn: (data: { name: string }): Promise<ContentItem> => {
             if (id == null) return Promise.reject("No report uuid");
@@ -71,13 +73,65 @@ export function useUpdateContentItemNameMutation(id: string | undefined) {
             })
         },
         onSuccess: (data: ContentItem) => {
-            console.log(data);
-            //queryClient.invalidateQueries({queryKey: ['report', params.uuid]})
-            //queryClient.invalidateQueries({queryKey: ['reports', workspace?.id]})
-            // TODO: invalidate sidebar query
+            queryClient.setQueryData<ContentItem[]>(["contentItems", workspaceId], (input)=>{
+                if(input){
+                    return input.map(it=>(it.id === data.id)? data : it)
+                }
+            })
         }
     })
 }
+
+export function useUpdateContentItemNameAndIconMutation(id: string | undefined) {
+    const queryClient = useQueryClient();
+    const workspaceId = useWorkspace()[0]?.id
+    return useMutation({
+        mutationFn: (data: { name: string , icon: string}): Promise<ContentItem> => {
+            if (id == null) return Promise.reject("No report uuid");
+            return httpClient.post(`/content-item/${id}/name_icon`, data)
+        },
+        onMutate: (data: { name: string }) => {
+            queryClient.setQueryData<ContentItem>(getContentItemQueryKey(id!), (input) => {
+                if (input) {
+                    return {...input, ...data}
+                }
+            })
+        },
+        onSuccess: (data: ContentItem) => {
+            queryClient.setQueryData<ContentItem[]>(["contentItems", workspaceId], (input)=>{
+                if(input){
+                    return input.map(it=>(it.id === data.id)? data : it)
+                }
+            })
+        }
+    })
+}
+
+export function useUpdateContentItemIconMutation(id: string | undefined) {
+    const queryClient = useQueryClient();
+    const workspaceId = useWorkspace()[0]?.id
+    return useMutation({
+        mutationFn: (data: { icon: string }): Promise<ContentItem> => {
+            if (id == null) return Promise.reject("No report uuid");
+            return httpClient.post(`/content-item/${id}/icon`, data)
+        },
+        onMutate: (data: { icon: string }) => {
+            queryClient.setQueryData<ContentItem>(getContentItemQueryKey(id!), (input) => {
+                if (input) {
+                    return {...input, ...data}
+                }
+            })
+        },
+        onSuccess: (data: ContentItem) => {
+            queryClient.setQueryData<ContentItem[]>(["contentItems", workspaceId], (input)=>{
+                if(input){
+                    return input.map(it=>(it.id === data.id)? data : it)
+                }
+            })
+        }
+    })
+}
+
 
 export function useUpdateContentItemDescriptionMutation(id: string | undefined) {
     const queryClient = useQueryClient();
