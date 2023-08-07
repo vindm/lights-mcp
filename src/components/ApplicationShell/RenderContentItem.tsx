@@ -14,9 +14,13 @@ export function getIcon(contentItem: ContentItemTreeItem) {
         return <em-emoji {...contentItem.data.icon} />
     }
     if (contentItem.isFolder) {
-        return <UiIcon icon={FolderIcon} current={false}/>
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // @ts-ignore
+        return <em-emoji id="card_index_dividers"/>
     } else {
-        return <UiIcon icon={DocumentChartBarIcon} current={false}/>
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // @ts-ignore
+        return <em-emoji id="bar_chart"/>
     }
 }
 
@@ -117,7 +121,7 @@ export function RenderContentItem(props: RenderContentItemProps) {
                     )}
                 >
                     {icon}
-                    <div className="pl-1 flex-1 text-gray-700">{title}</div>
+                    <div className="pl-1 flex-1 text-gray-600 text-sm font-semibold">{title}</div>
                     <IconDropdown
                         icon={EllipsisVerticalIcon}
                         items={dropdown}

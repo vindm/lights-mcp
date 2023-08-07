@@ -17,8 +17,8 @@ function HomePage() {
     return (
         <div>
             <h1 className="w-full mb-4 bg-transparent text-2xl font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl">Home</h1>
-            <p className="text-sm text-gray-700">Here you can get a high level overview of all your ad accounts. Create an report to dig more in the details.</p>
-            <div className="mt-4 flex items-start">
+            <p className="text-sm text-gray-500">Here you can get a high level overview of all your ad accounts. Create an report to dig more in the details.</p>
+            <div className="mt-10 flex items-start">
                 <PeriodDropdown value={{period: modelValue.period}} onChange={model.setPeriod} className=""/>
             </div>
             <ParentSize>

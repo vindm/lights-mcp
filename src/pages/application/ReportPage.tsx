@@ -56,12 +56,8 @@ export default function ReportPage() {
     const data = (!report?.data || Array.isArray(report?.data)) ? {} : report?.data
 
     return (
-        <div key={params.uuid}>
-            <div className="flex items-center">
-                <div className="flex-1"></div>
-                {report && <ShareReportButton report={report}/>}
-
-            </div>
+        <div key={params.uuid} className="relative">
+            {report && <ShareReportButton report={report} className="right-0 top-0 absolute"/>}
             <input
                 className="w-full mb-4 bg-transparent text-2xl font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none"
                 ref={h1}
@@ -73,7 +69,7 @@ export default function ReportPage() {
                 html={report?.description || ""}
                 placeholder={"Type something..."}
                 onChange={(e) => updateDescription.mutateAsync(e.target.value)}
-                className="p-2 outline-none text-sm"
+                className="outline-none text-sm text-gray-500"
             />
 
             <AdBreakdown block={data}
@@ -95,7 +91,7 @@ function ShareReportButton(props: ShareReportButtonProps) {
     const publishReport = usePublishReportMutation(report.id)
     const unpublishReport = useUnpublishReportMutation(report.id)
 
-    return <Menu as="div" className={classNames("inline-block text-left relative", props.className)}>
+    return <Menu as="div" className={classNames("inline-block text-left", props.className)}>
         <div>
             <Menu.Button
                 className="rounded bg-white px-2 py-1 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50"
@@ -169,15 +165,23 @@ interface AdBreakdownProps {
     updateFunction: (data: any) => void;
 }
 
+const breakdownOptions = [
+    {label: "Ad name", value: "adName"},
+    {label: "Adset name", value: "adsetName"},
+    {label: "Campaign name", value: "campaignName"},
+    {label: "Video", value: "videoName"},
+    {label: "Image", value: "imageName"},
+    {label: "Copy", value: "copy"},
+    {label: "Headline", value: "title"},
+    {label: "Landing page", value: "landingPage"},
+    {label: "Ad placement", value: "adPlacement"},
+
+]
+
 function AdBreakdown(props: AdBreakdownProps) {
     const model = useAdBreakdownModel(props.block, props.updateFunction)
     const modelValue = model.modelData
     const {data: modelFields} = useGetModelFields(model.getModelName())
-
-    const dimensionOptions = (modelFields?.filter(it => it.fieldType === "DIMENSION" && it.visible) || []).map(it => ({
-        label: it.name,
-        value: it.propertyName
-    }))
 
 
     const [modalData, setModalData] = useState<any | null>(null)
@@ -188,10 +192,10 @@ function AdBreakdown(props: AdBreakdownProps) {
                                           data={modalData}
                                           closeModal={()=>setModalData(null)}
         />}
-        <div className="mt-4 flex items-start">
+        <div className="mt-10 flex items-start">
             <DefaultDropdown options={platformOptions} value={modelValue.platform} onChange={model.setPlatform}/>
             <PeriodDropdown value={{period: modelValue.period}} onChange={model.setPeriod} className="ml-2"/>
-            <DefaultDropdown label="Break down by" options={dimensionOptions || []} value={modelValue.breakdown}
+            <DefaultDropdown label="Break down by" options={breakdownOptions || []} value={modelValue.breakdown}
                              onChange={model.setBreakdown} className="ml-2"/>
         </div>
         <ParentSize>

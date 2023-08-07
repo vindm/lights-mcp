@@ -3,7 +3,7 @@ import {AxisBottom, AxisLeft, AxisRight} from "@visx/axis";
 import {Group} from "@visx/group";
 import {Text} from "@visx/text";
 import AdvancedBarGroup from "./AdvancedBarGroup.tsx";
-import {createContext, useContext, useState} from "react";
+import {createContext, useContext, useState, useEffect} from "react";
 import {useGetModelFields, useGetQueryResult} from "../../api/datamodel.tsx";
 import MeasurementTags from "../MeasurementTags.tsx";
 import {abbrNum} from "../../utils/abbrNum.tsx";
@@ -11,6 +11,7 @@ import {ArrowPathIcon} from "@heroicons/react/20/solid";
 import {ChartLayout} from "./ChartLayout.tsx";
 import {ChartType} from "../../types/AdBreakdownModel.tsx";
 import {classNames} from "../../utils/classNames.tsx";
+import { useSpring, animated } from "react-spring";
 
 const RADIUS = 5
 
@@ -20,6 +21,30 @@ const BarChartContext = createContext({
     }
 });
 
+const AnimatedBar = animated(function Bar(props: DrawPathProps){
+    const {x, y, width, height, radius, fill} = props;
+    const d = `M${x} ${y+radius} 
+           A${radius} ${radius} 0 0 1 ${x+radius} ${y} 
+           H${x+width-radius} 
+           A${radius} ${radius} 0 0 1 ${x+width} ${y+radius} 
+           V${y+height} 
+           H${x} 
+           V${y+radius}`
+
+    return <path d={d} fill={fill} />
+})
+
+function SelfAnimatedBar(props: DrawPathProps){
+    const [init, setInit] = useState(false);
+    useEffect(()=>{
+        setInit(true)
+    }, [])
+    const { scale } = useSpring({
+        from: { scale: 0 },
+        to: { scale: init?1:0}
+    });
+    return <AnimatedBar {...props} y={scale.to(v=>props.y*v +(1-v)*props.yMax)}  height={scale.to(v=>v*props.height)}  />
+}
 
 type BarChartProps = {
     model: any;
@@ -29,12 +54,13 @@ type BarChartProps = {
     modelFields: any[]
     disabled?: boolean;
 };
+
 export default function BarChart(props: BarChartProps) {
     const model = props.model
     const modelData = model.modelData
 
 
-    const {data: queryResult} = useGetQueryResult(model, ChartType.BAR)
+    const {data: queryResult, isSuccess} = useGetQueryResult(model, ChartType.BAR)
     const {data: modelFields} = useGetModelFields(model.getModelName())
     const slicedResult = queryResult && queryResult.slice(0, 8)
     const data = model.postProcessing? model.postProcessing(slicedResult) : slicedResult
@@ -61,7 +87,7 @@ export default function BarChart(props: BarChartProps) {
 
     const yScale = keys.map(k => ({
         [k]: scaleLinear<number>({
-            domain: [0, Math.max(...(data || []).map(d => d[k]))], range: [yMax, 0]
+            domain: [0, Math.max(...(data || []).map(d => d[k]), 1)], range: [yMax, 0]
         })
     })).reduce((acc: any, cur: any) => ({...acc, ...cur}), {});
 
@@ -103,6 +129,11 @@ export default function BarChart(props: BarChartProps) {
         }
     }
 
+    const { scale } = useSpring({
+        from: { scale: 0 },
+        to: { scale: isSuccess?1:0}
+    });
+
 
     return <ChartLayout
         currentChart={ChartType.BAR}
@@ -123,18 +154,31 @@ export default function BarChart(props: BarChartProps) {
                 <svg width={props.width} height={props.height}>
                     {[1, 2].indexOf(keys.length) != -1 && <>
                         <AxisLeft scale={yScale[keys[0]]} top={margin.top} left={margin.left}
+                                  stroke="#ccc"
+                                  tickLineProps={{stroke: "#ccc"}}
+                                  labelProps={{fill: "#ccc"}}
+                                  tickLabelProps={{fill: "#6F6F6F", fontFamily: 'Inter, sans-serif'}}
                                   tickFormat={(v) => axisTickFormat(modelData.vizMeasurements.BAR[0], v)}/>
                         <Text x={margin.left} y={margin.top - 15} textAnchor="middle" verticalAnchor="end"
-                              className="text-gray-500 text-xs">{firstMeasurementName}</Text>
+                              className="text-xs">{firstMeasurementName}</Text>
                     </>}
                     {keys.length == 2 && <>
                         <AxisRight scale={yScale[keys[1]]} top={margin.top} left={margin.left + xMax}
+                                   stroke="#ccc"
+                                   tickLineProps={{stroke: "#ccc"}}
+                                   labelProps={{fill: "#ccc"}}
+                                   tickLabelProps={{fill: "#6F6F6F", fontFamily: 'Inter, sans-serif'}}
                                    tickFormat={(v) => axisTickFormat(modelData.vizMeasurements.BAR[1], v)}
                         />
                         <Text x={margin.left + xMax} y={margin.top - 15} textAnchor="middle" verticalAnchor="end"
-                              className="text-gray-500 text-xs">{secondMeasurementName}</Text>
+                              className="text-xs">{secondMeasurementName}</Text>
                     </>}
-                    <AxisBottom scale={xScale} top={yMax + margin.top} left={margin.left} tickComponent={XTick}/>
+                    <AxisBottom scale={xScale}
+                                stroke="#ccc"
+                                tickLineProps={{stroke: "#ccc"}}
+                                labelProps={{fill: "#ccc"}}
+                                tickLabelProps={{fontFamily: 'Inter, sans-serif'}}
+                                top={yMax + margin.top} left={margin.left} tickComponent={XTick}/>
                     <Group top={margin.top} left={margin.left}>
                         <AdvancedBarGroup
                             data={data}
@@ -149,27 +193,11 @@ export default function BarChart(props: BarChartProps) {
                             {(barGroups) => barGroups.map((barGroup) => (
                                 <Group key={`bar-group-${barGroup.index}-${barGroup.x0}`} left={barGroup.x0}>
                                     {barGroup.bars.map((bar) => (<>
-                                            {drawPath(bar.x, bar.y, bar.width, bar.height, 5, bar.color)}
-
-                                            
-
-                                            {/*<rect
-                                                key={`bar-group-bar-${barGroup.index}-${bar.index}-${bar.value}-${bar.key}`}
-                                                x={bar.x}
-                                                y={bar.y}
-                                                rx="10"
-                                                width={bar.width}
-                                                height={bar.height}
-                                                fill={bar.color}
-                                                onClick={(events) => {
-                                                    if (!events) return;
-                                                    alert(JSON.stringify(bar));
-                                                }}
-                                            />*/}
+                                            <SelfAnimatedBar x={bar.x} y={bar.y} width={bar.width} height={bar.height} yMax={yMax} radius={5} fill={bar.color}/>
                                             <Text
                                                 x={bar.x + bar.width / 2}
                                                 y={bar.y}
-                                                fill="black"
+                                                fill="#6F6F6F"
                                                 fontSize={12}
                                                 dy={"-.5em"}
                                                 width={bar.width}
@@ -192,17 +220,16 @@ export default function BarChart(props: BarChartProps) {
 
 }
 
-function drawPath(x, y, width, height, radius, fill){
-    const d = `M${x} ${y+radius} 
-           A${radius} ${radius} 0 0 1 ${x+radius} ${y} 
-           H${x+width-radius} 
-           A${radius} ${radius} 0 0 1 ${x+width} ${y+radius} 
-           V${y+height} 
-           H${x} 
-           V${y+radius}`
-
-    return <path d={d} fill={fill} />
+interface DrawPathProps {
+    yMax: number,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    radius: number,
+    fill: string
 }
+
 
 
 interface XTickProps {
