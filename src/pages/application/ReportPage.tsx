@@ -4,7 +4,6 @@ import {useParams} from "react-router-dom";
 import DefaultDropdown from "../../components/DefaultDropdown.tsx";
 import {useAdBreakdownModel} from "../../types/AdBreakdownModel.tsx";
 import {platformOptions} from "../../constants/PlatformOptions.tsx";
-import PeriodDropdown from "../../components/PeriodDropdown.tsx";
 import {ParentSize} from "@visx/responsive";
 import BarChart from "../../components/visualizations/BarChart.tsx";
 import {useGetModelFields} from "../../api/datamodel.tsx";
@@ -25,12 +24,14 @@ import environmentConfig from "../../config/environmentConfig.tsx";
 import LineChart from "../../components/visualizations/LineChart.tsx";
 import {ContentItem} from "../../types/ContentItem.tsx";
 import Button from "../../components/Button.tsx";
+import AdBreakdownFilterButton from "../../components/AdBreakdownFilterButton.tsx";
+import DateRangeDropdown from "../../components/DateRangeDropdown.tsx";
 
 export default function ReportPage() {
     const params = useParams();
     const h1 = React.useRef<HTMLInputElement>(null);
 
-    const {data: report, isLoading} = useGetContentItem(params.uuid!)
+    const {data: report, isLoading, isError, error} = useGetContentItem(params.uuid!)
     const updateReportInfo = useUpdateContentItemNameMutation(params.uuid)
     const updateDescription = useUpdateContentItemDescriptionMutation(params.uuid)
     const updateData = useUpdateContentItemDataMutation(params.uuid)
@@ -52,14 +53,27 @@ export default function ReportPage() {
         return <div>Loading...</div>
     }
 
+    if (isError || error) {
+        return <div className="mx-auto max-w-7xl sm:px-6 lg:px-8 mt-10">
+            <h1 className="text-2xl font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none">Report
+                not found</h1>
+        </div>
+    }
+
+
+
 
     const data = (!report?.data || Array.isArray(report?.data)) ? {} : report?.data
 
     return (
         <div key={params.uuid} className="relative">
             {report && <ShareReportButton report={report} className="right-0 top-0 absolute"/>}
+
+            <span className="text-[2rem] mr-2">
+                {report.icon? <em-emoji {...report.icon} />: <em-emoji id="bar_chart"/>}
+            </span>
             <input
-                className="w-full mb-4 bg-transparent text-2xl font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none"
+                className="mb-4 bg-transparent text-2xl font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none"
                 ref={h1}
                 placeholder={report?.name == "" ? "Untitled" : undefined}
                 onChange={nameOnChange}
@@ -173,8 +187,7 @@ const breakdownOptions = [
     {label: "Image", value: "imageName"},
     {label: "Copy", value: "copy"},
     {label: "Headline", value: "title"},
-    {label: "Landing page", value: "landingPage"},
-    {label: "Ad placement", value: "adPlacement"},
+    {label: "Landing page", value: "linkUrl"},
 
 ]
 
@@ -189,14 +202,16 @@ function AdBreakdown(props: AdBreakdownProps) {
 
     return <div>
         {modalData && <AdBreakdownSidebar modelValue={modelValue}
+                                          modelName={model.getModelName()}
                                           data={modalData}
                                           closeModal={()=>setModalData(null)}
         />}
-        <div className="mt-10 flex items-start">
+        <div className="mt-10 flex items-start gap-2">
             <DefaultDropdown options={platformOptions} value={modelValue.platform} onChange={model.setPlatform}/>
-            <PeriodDropdown value={{period: modelValue.period}} onChange={model.setPeriod} className="ml-2"/>
+            <DateRangeDropdown value={modelValue.period} onChange={model.setPeriod} className=""/>
             <DefaultDropdown label="Break down by" options={breakdownOptions || []} value={modelValue.breakdown}
-                             onChange={model.setBreakdown} className="ml-2"/>
+                             onChange={model.setBreakdown} className=""/>
+            <AdBreakdownFilterButton value={modelValue.filters} onChange={model.setFilters}/>
         </div>
         <ParentSize>
             {(parent) => (

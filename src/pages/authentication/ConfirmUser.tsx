@@ -22,7 +22,7 @@ export default function ConfirmUser() {
     const onSubmit = useCallback(async (data: FieldValues ) => {
         try {
             await confirmUser(data.code);
-            navigate('/home')
+            navigate('/')
         }catch(e:any){
             setError("root.apiError", e)
         }

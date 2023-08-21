@@ -29,16 +29,12 @@ export default function Application() {
     if (!cognitoUser) {
         return <Navigate to="/login"/>
     }
-    if (!cognitoSession) {
-        return <div>Loading...</div>
+    if (!cognitoSession || reconnectFb === undefined) {
+        return <div/>
     }
 
     if (!workspace) {
         return <SelectWorkspaceScreen/>
-    }
-
-    if (reconnectFb === undefined) {
-        return <div>Loading...</div>
     }
 
     if (reconnectFb) {

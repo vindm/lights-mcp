@@ -1,13 +1,16 @@
 import {FieldQuery} from "../types/FieldQuery.tsx";
-import {DatePeriod, getDatePeriodsValue} from "../constants/DatePeriodsValues.tsx";
 import {useEffect, useMemo, useState} from "react";
 import {AdBreakdownModel, AdBreakdownModelValue, ChartType, Platform} from "../types/AdBreakdownModel.tsx";
 
 
+function createInterval(days){
+    const t = today(getLocalTimeZone())
+    return {start: t.subtract({days}), end: t}
+}
 function init(initValue: any): AdBreakdownModelValue {
     return {
         platform: initValue.platform || Platform.ALL,
-        period: initValue.period || DatePeriod.LAST_30_DAYS,
+        period: createInterval(14),
         breakdown: initValue.breakdown || "publisherPlatform",
         measurements: initValue.measurements || [
             {label: "Spend", value: "spend", type: "sum"},
@@ -85,8 +88,8 @@ function createAdBreakdownObj(modelData: AdBreakdownModelValue, setValue: (v: Ad
         },
 
 
-        compileForViz(viz: ChartType): { modelName: string, fields: FieldQuery[] } {
-            const period = getDatePeriodsValue(modelData.period)
+        compileForViz(viz: ChartType): { modelName: string, fields: FieldQuery[], filters: any } {
+            //const period = getDatePeriodsValue(modelData.period)
             if (!Array.isArray(modelData.sort)) {
                 modelData.sort = [modelData.sort];
             }
@@ -96,14 +99,24 @@ function createAdBreakdownObj(modelData: AdBreakdownModelValue, setValue: (v: Ad
                 fields: [
                     {name: modelData.breakdown, type: "DIMENSION"},
                     ...modelData.vizAttributes[viz].map(it => ({name: it, type: "DIMENSION"})),
-                    ...period.map(it => ({name: it.name, type: "FILTER", sql: it.sql})),
+                    //...period.map(it => ({name: it.name, type: "FILTER", sql: it.sql})),
                     ...modelData.vizMeasurements[viz].map(it => ({name: it})),
                     viz == "LINE" && {name: "dateStart", type: "DIMENSION"},
                     ...modelData.filters.map((it: any) => ({name: it.field, type: "FILTER", sql: it.sql})),
                     ...modelData.sort.map(it => ({name: it.field, type: "SORT", direction: it.direction})),
                     {name: "publisherPlatform", type: "FILTER", sql: "$FIELD != 'unknown'"}, //don't include non-spending ads, this should be filtered away in the model,
                     {name: "spend", type: "FILTER", sql: "$FIELD > 0"} //don't include non-spending ads, this should be filtered away in the model,
-                ].filter(Boolean) as FieldQuery[]
+                ].filter(Boolean) as FieldQuery[],
+                filters: [
+                    ...modelData.filters,
+                    modelData.period?.start && {
+                        operator: "AND", conditions: [{
+                            fieldName: "dateStart",
+                            operator: "BETWEEN",
+                            value: `${modelData.period.start.toString()},${modelData.period.end.toString()}`
+                        }]
+                    }
+                ].filter(Boolean)
 
             }
         },
@@ -121,6 +134,7 @@ function createAdBreakdownObj(modelData: AdBreakdownModelValue, setValue: (v: Ad
 import FacebookImg from "./../assets/facebook.png"
 import InstagramImg from "./../assets/instagram.png"
 import MessengerImg from "./../assets/messenger.jpeg"
+import {getLocalTimeZone, today} from "@internationalized/date";
 function getThumbnailForPlatform(publisherPlatform: string){
     if(publisherPlatform == "facebook"){
         return FacebookImg

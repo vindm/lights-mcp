@@ -7,12 +7,13 @@ import {getWorkflowStatusApi, startWorkflowApi} from "../api/workflow.tsx";
 import {useWorkspace} from "../context/session/hooks/useWorkspace.tsx";
 import {ChartBarIcon, PhotoIcon} from "@heroicons/react/20/solid";
 import Tabs from "./Tabs.tsx";
-import {AdBreakdownModelValue, useAdBreakdownModel} from "../types/AdBreakdownModel.tsx";
+import {AdBreakdownModelValue} from "../types/AdBreakdownModel.tsx";
 import BarChart from "./visualizations/BarChart.tsx";
 import {ParentSize} from "@visx/responsive";
 import {AdBreakdownTable} from "./visualizations/AdBreakdownTable.tsx";
 import deepcopy from "deepcopy";
 import LineChart from "./visualizations/LineChart.tsx";
+import {useAdDetailedBreakdownModel} from "../hooks/useAdDetailedBreakdownModel.tsx";
 
 const tabsItems = [
     {name: 'Ad Breakdown', key: "breakdown", icon: ChartBarIcon,},
@@ -22,6 +23,7 @@ const tabsItems = [
 interface AdBreakdownSidbarProps {
     data: any;
     closeModal: () => void
+    modelName: string,
     modelValue: AdBreakdownModelValue;
     breakdown: string;
 
@@ -32,20 +34,28 @@ export default function AdBreakdownSidebar(props: AdBreakdownSidbarProps): React
     const breakdown = props.modelValue.breakdown;
     const workspace = useWorkspace()[0]
 
+
     const input = useMemo(() => {
         return deepcopy({
             ...props.modelValue,
+            modelName: props.modelName,
             breakdown: "adId",
-            filters: [{field: breakdown, sql: `$FIELD = '${data[breakdown]}'`}],
+            filters: [{
+                operator: "AND", conditions: [{
+                    fieldName: breakdown,
+                    operator: "EQUALS",
+                    value: data[breakdown]
+                }]
+            }],
             vizAttributes: {
                 "TABLE": ['adName', 'adsetName', 'campaignName']
             }
         })
     }, [data])
 
-    const model = useAdBreakdownModel(input, () => {})
+    const model = useAdDetailedBreakdownModel(props.modelName, input, () => {
+    })
     console.log(model)
-
 
 
     const [currentTab, setCurrentTab] = useState(tabsItems[0].key)
@@ -89,7 +99,8 @@ function RenderBreakdown(props) {
                         model={model}
                         width={parent.width}
                         height={450}
-                        openData={()=>{}}
+                        openData={() => {
+                        }}
                     />}
                 </div>
             )}

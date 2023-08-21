@@ -1,7 +1,7 @@
 import {Fragment, useState} from 'react'
 import {Dialog, Transition} from '@headlessui/react'
 import {Bars3Icon, Cog8ToothIcon, HomeIcon, XMarkIcon} from '@heroicons/react/24/outline'
-import Genie from "../../assets/genie.png"
+import Superads from "../../assets/superads.png"
 import WorkspaceDropdown from "../WorkspaceDropdown.tsx";
 import {useLocation} from "react-router-dom";
 import MenuItem from "./MenuItem.tsx";
@@ -66,7 +66,7 @@ export default function ApplicationShell(props: ApplicationShellProps) {
                                         <div className="flex h-16 shrink-0 items-center">
                                             <img
                                                 className="h-8 w-auto"
-                                                src={Genie}
+                                                src={Superads}
                                                 alt="Superads"
                                             />
                                             <span className="ml-2 text-indigo-600"></span>
@@ -76,8 +76,8 @@ export default function ApplicationShell(props: ApplicationShellProps) {
                                                 <li>
                                                     <ul role="list" className="-mx-2 space-y-1">
                                                         <WorkspaceDropdown/>
-                                                        <MenuItem name="Home" href="/home" icon={HomeIcon}
-                                                                  current={pathname == "/home"}
+                                                        <MenuItem name="Home" href="/" icon={HomeIcon}
+                                                                  current={pathname == "/"}
                                                         />
                                                         <MenuItem name="Settings & members" href={`/settings/members?from=${pathname}`} icon={Cog8ToothIcon}/>
                                                     </ul>
@@ -107,21 +107,19 @@ export default function ApplicationShell(props: ApplicationShellProps) {
                     {/* Sidebar component, swap this element with another sidebar if you like */}
                     <div
                         className="flex grow flex-col gap-y-5 overflow-y-auto border-r border-gray-200 bg-gray-100 px-2 pb-4">
-                        <div className="flex h-16 shrink-0 items-center">
+                        <div className="flex h-16 shrink-0 items-center justify-center">
                             <img
-                                className="h-8 w-auto"
-                                src={Genie}
+                                className="h-10 w-auto"
+                                src={Superads}
                                 alt="Your Company"
                             />
-                            <span className="ml-2 text-indigo-600"></span>
-
                         </div>
                         <nav className="flex flex-1 flex-col">
                             <ul role="list" className="flex flex-1 flex-col gap-y-7">
                                 <li>
                                     <ul role="list" className="space-y-1">
                                         <WorkspaceDropdown/>
-                                        <MenuItem name="Home" href="/home" icon={HomeIcon}/>
+                                        <MenuItem name="Home" href="/" icon={HomeIcon}/>
                                         <MenuItem name="Settings & members" href={`/settings/members?from=${pathname}`} icon={Cog8ToothIcon}
                                         />
                                     </ul>

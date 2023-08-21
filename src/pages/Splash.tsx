@@ -1,5 +1,5 @@
 import screenshot from "./../assets/screenshot.png"
-import genie from "./../assets/genie.png"
+import logo from "./../assets/superads.png"
 export default function Splash() {
     return (
         <div className="relative isolate overflow-hidden bg-gray-900">
@@ -43,7 +43,7 @@ export default function Splash() {
                 <div className="mx-auto max-w-2xl flex-shrink-0 lg:mx-0 lg:max-w-xl lg:pt-8">
                     <img
                         className="h-11"
-                        src={genie}
+                        src={logo}
                         alt="Your Company"
                     />
                     <div className="mt-24 sm:mt-32 lg:mt-16">

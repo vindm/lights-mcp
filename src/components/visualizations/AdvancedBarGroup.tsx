@@ -113,7 +113,9 @@ export default function AdvancedBarGroup<
         }),
     }));
 
-    if (children) return <>{children(barGroups)}</>;
+    if (children){
+        return <>{children(barGroups)}</>;
+    }
 
     return (
         <Group className={cx('visx-bar-group', className)} top={top} left={left}>

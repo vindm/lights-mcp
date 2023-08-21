@@ -3,24 +3,34 @@ import {Menu, Transition} from '@headlessui/react'
 import {ChevronDownIcon} from '@heroicons/react/20/solid'
 import {CalendarIcon} from "@heroicons/react/24/outline";
 import {DatePeriodsValues} from "../constants/DatePeriodsValues.tsx";
+import {classNames} from "../utils/classNames.tsx";
+import Button from "./Button.tsx";
 
-function classNames(...classes) {
-    return classes.filter(Boolean).join(' ')
-}
 
-export default function PeriodDropdown(props) {
+type PeriodDropdownProps = {
+    value?: {
+        period: string;
+    };
+    className?: string;
+    disabled?: boolean;
+    onChange: (key: string) => void;
+};
+export default function PeriodDropdown(props: PeriodDropdownProps) {
 
     const selectedProperty= DatePeriodsValues.find(it=>it.key == props.value?.period)?.name
     return (
         <Menu as="div" className={classNames("inline-block text-left relative", props.className)}>
             <div>
-                <Menu.Button
+                <Button
+                    color="default"
+                    component={Menu.Button}
+                    className="inline-flex w-full justify-center gap-x-1.5 "
                     disabled={props.disabled}
-                    className="inline-flex w-full justify-center gap-x-1.5 rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50">
+                    >
                     <CalendarIcon className="h-5 w-5 text-gray-500" aria-hidden="true" />
                      {selectedProperty}
                     <ChevronDownIcon className="-mr-1 h-5 w-5 text-gray-400" aria-hidden="true" />
-                </Menu.Button>
+                </Button>
             </div>
 
             <Transition
@@ -34,7 +44,7 @@ export default function PeriodDropdown(props) {
             >
                 <Menu.Items className="absolute left-0 z-10 mt-2 w-56 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
                     <div className="py-1">
-                        {DatePeriodsValues.map(it=><Menu.Item>
+                        {DatePeriodsValues.map(it=><Menu.Item key={it.key}>
                             {({ active }) => (
                                 <a
                                     href="#"

@@ -29,7 +29,7 @@ export default function Signup() {
         try {
             const result = await createAccount(data as CreateAccountRequest);
             if (result?.userConfirmed) {
-                navigate('/home')
+                navigate('/')
             } else {
                 navigate('/confirm')
             }

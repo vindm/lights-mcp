@@ -12,6 +12,6 @@ export default function Authentication() {
         return <div>Loading...</div>
     }
     return (
-        <Navigate to="/home"/>
+        <Navigate to="/"/>
     )
 }

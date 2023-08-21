@@ -1,13 +1,14 @@
 import {classNames} from "../utils/classNames.tsx";
-import {ComponentProps, ReactNode} from "react";
+import {ComponentProps, ComponentType, ReactNode} from "react";
 
 type ButtonSize = "xs" | "sm" | "md" | "lg" | "xl"
 type ButtonColor = "primary" | "default"
 
-interface ButtonProps extends ComponentProps<'button'> {
-    size: ButtonSize,
+export interface ButtonProps extends ComponentProps<'button'> {
+    size?: ButtonSize,
+    component?: ComponentType<any>
     children?: ReactNode | ReactNode[],
-    color: ButtonColor,
+    color?: ButtonColor,
     type?: "button" | "submit",
     wFull?: boolean,
     className?: string,
@@ -76,13 +77,14 @@ export default function Button(props: ButtonProps) {
     } = props;
     const baseClasses = "font-semibold font-semibold shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 "
     const loadingComponent = isLoading && getLoader()
+    const Component = props.component || "button"
 
-    return <button
+    return <Component
         type={type}
         className={classNames(
             baseClasses,
-            getButtonSizeClasses(size),
-            getButtonColor(color),
+            getButtonSizeClasses(size||"sm"),
+            getButtonColor(color||"primary"),
             shouldBeFlex(props),
             wFull && "w-full",
             className
@@ -91,7 +93,7 @@ export default function Button(props: ButtonProps) {
     >
         {loadingComponent}
         {isLoading ? <div className="flex-1 -ml-4">{children}</div> : children}
-    </button>
+    </Component>
 
 
 }

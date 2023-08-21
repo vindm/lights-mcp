@@ -5,6 +5,7 @@ import BarChart from "../../components/visualizations/BarChart.tsx";
 import LineChart from "../../components/visualizations/LineChart.tsx";
 import {useGetModelFields} from "../../api/datamodel.tsx";
 import {useAdPlatformBreakdownModel} from "../../hooks/useAdPlatformBreakdownModel.tsx";
+import DateRangeDropdown from "../../components/DateRangeDropdown.tsx";
 
 
 function HomePage() {
@@ -17,9 +18,11 @@ function HomePage() {
     return (
         <div>
             <h1 className="w-full mb-4 bg-transparent text-2xl font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl">Home</h1>
-            <p className="text-sm text-gray-500">Here you can get a high level overview of all your ad accounts. Create an report to dig more in the details.</p>
+            <p className="text-sm text-gray-500">
+                Welcome to Superads, simple and powerful ad analytics that helps everyone make better decisions. Get started by creating a report!
+            </p>
             <div className="mt-10 flex items-start">
-                <PeriodDropdown value={{period: modelValue.period}} onChange={model.setPeriod} className=""/>
+                <DateRangeDropdown onChange={model.setPeriod} value={modelValue.period}/>
             </div>
             <ParentSize>
                 {(parent) => (

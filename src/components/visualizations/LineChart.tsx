@@ -7,7 +7,7 @@ import {Group} from "@visx/group";
 import {Text} from "@visx/text";
 import {createContext, useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {objectHash} from "../../utils/objectHash.tsx";
-import {useGetModelFields, useGetQueryResult} from "../../api/datamodel.tsx";
+import {getMeasurementOptions, useGetModelFields, useGetQueryResult} from "../../api/datamodel.tsx";
 import {abbrNum} from "../../utils/abbrNum.tsx";
 import {ArrowPathIcon} from "@heroicons/react/20/solid";
 import {ChartLayout} from "./ChartLayout.tsx";
@@ -69,31 +69,35 @@ export default function LineChart(props: LineChartProps) {
 
 
     const {data: queryResult, isLoading} = useGetQueryResult(model, ChartType.LINE)
-
     const {data: modelFields} = useGetModelFields(model.getModelName())
+    const measurementOptions = getMeasurementOptions(modelFields)
 
     // extract data for the three first keys
-    const allKeys = [...new Set((queryResult || []).map(d => d[modelData.breakdown]))] as string[]
-    const keys = allKeys.slice(0, 8)
-    const slicedResult = (queryResult || []).filter(d => keys.includes(d[modelData.breakdown]))
-    const data = model.postProcessing ? model.postProcessing(slicedResult) : slicedResult
+    const [[keys, breakdown, data], setData] = useState<[string[], string, any[]]>([[],modelData.breakdown, []])
+    const [measurement, setMeasurement] = useState(modelData.vizMeasurements.LINE[0])
 
-    const measurement = modelData.vizMeasurements.LINE[0]
+    useEffect(()=>{
+        if(queryResult){
+            const allKeys = [...new Set((queryResult || []).map(d => d[modelData.breakdown]))] as string[]
+            const k = allKeys.slice(0,8);
+            const slicedResult = (queryResult || []).filter(d => k.includes(d[modelData.breakdown]))
+            setData([k, modelData.breakdown, model.postProcessing ? model.postProcessing(slicedResult) : slicedResult])
+            setMeasurement(modelData.vizMeasurements.LINE[0])
+        }
+    }, [queryResult])
+
+
+
     const series = keys.map(k => {
-        const value = data.filter(d => d[modelData.breakdown] === k)[0]
-        const d = data.filter(d => d[modelData.breakdown] === k)
+        const value = data.filter(d => d[breakdown] === k)[0]
+        const d = data.filter(d => d[breakdown] === k)
             .map(d => ({x: d.dateStart, y: d[measurement]}))
         d.sort((a, b) => a.x - b.x)
         return {key: k, thumbnailDataUrl: value.thumbnailDataUrl, data: d}
     })
 
 
-    const measurementOptions = (modelFields?.filter(it => it.fieldType === "MEASUREMENT" && it.visible) || []).map(it => ({
-        label: it.name,
-        value: it.propertyName,
-    })) || []
-
-    const margin = {top: 40, bottom: model.includeThumbnail() ? 50 : 40, left: 60, right: 60};
+    const margin = {top: 40, bottom: model.includeThumbnail() ? 40 : 40, left: 60, right: 60};
     const xMax = props.width - margin.left - margin.right;
     const yMax = props.height - margin.top - margin.bottom;
 
@@ -117,8 +121,8 @@ export default function LineChart(props: LineChartProps) {
 
     const contextValue = {
         data: data,
-        breakdown: modelData.breakdown,
-        includeThumbnail: props.includeThumbnail,
+        breakdown: breakdown,
+        includeThumbnail: model.includeThumbnail(),
         openData: props.openData
     }
 
@@ -189,21 +193,21 @@ export default function LineChart(props: LineChartProps) {
         setCurrentChart={model.setChartType.bind(model)}
         chartOptions={
             <div className="flex-1">
-                <DefaultDropdown options={measurementOptions} value={modelData.vizMeasurements?.LINE[0]}
+                {measurementOptions && <DefaultDropdown options={measurementOptions} value={modelData.vizMeasurements?.LINE[0]}
                                  onChange={(v) => {
                                      model.setVizMeasurements("LINE", [v])
-                                 }}/>
+                                 }}/>}
             </div>
         }
 
     >
-        <>
-            {!queryResult && <div className="flex items-center justify-center" style={{height: `${props.height}px`}}>
-                <ArrowPathIcon className="h-10 w-10 animate-spin text-gray-300"/>
-
-
+        <div className="relative" style={{minHeight:`${props.height}px`}}>
+            {isLoading && <div className="bg-white bg-opacity-40 absolute left-0 right-0 top-0 bottom-0">
+                <div className="absolute h-10 w-10 m-auto left-0 right-0" style={{height: `${props.height}px`, marginTop: `${props.height/3}px`}}>
+                    <ArrowPathIcon className="h-10 w-10 animate-spin text-gray-300"/>
+                </div>
             </div>}
-            {queryResult && <BarChartContext.Provider value={contextValue}>
+            {data && <BarChartContext.Provider value={contextValue}>
 
                 <svg ref={containerRef} width={props.width} height={props.height}>
                     <AxisLeft
@@ -255,20 +259,7 @@ export default function LineChart(props: LineChartProps) {
                                 strokeWidth={3}
                             />
                         })}
-                        {/*voronoiLayout
-                            .polygons()
-                            .map((polygon, i) => (
-                                <VoronoiPolygon
-                                    key={`polygon-${i}`}
-                                    polygon={polygon}
 
-                                    fill="gray"
-                                    stroke="black"
-                                    strokeWidth={1}
-                                    strokeOpacity={0.2}
-                                    fillOpacity={tooltipData === polygon.data ? 0.5 : 0}
-                                />
-                            ))*/}
                     </Group>
                     <Bar
                         x={0}
@@ -288,28 +279,32 @@ export default function LineChart(props: LineChartProps) {
                             left={margin.left + tooltipLeft!}
                             top={margin.top + tooltipTop!}
                         >
-                            <img src={tooltipData!.thumbnailDataUrl} className="w-16 h-16 object-cover"/>
+                            {model.includeThumbnail() && <img src={tooltipData!.thumbnailDataUrl} className="w-16 h-16 object-cover"/>}
                             <b>{tooltipData![modelData.breakdown]}</b><br/>
                             Date: {timeFormat('%b %d')(new Date(tooltipData!.dateStart))}<br/>
                             {firstMeasurementName}: {getLabel({key: measurement, value: tooltipData![measurement]})}
                         </TooltipInPortal>
                     )}
                 </svg>
-                <div className="flex gap-1 p-2 justify-center">
+                <div className="flex gap-3 p-2 justify-center">
                     {keys.map(k => {
-                        const firstValue = data.find(d => d[modelData.breakdown] === k)
-                        return <div
+                        const firstValue = data.find(d => d[breakdown] === k)
+                        return <div><div
                             className="border-2 border-solid relative rounded-md hover:opacity-60 cursor-pointer"
+                            style={{width: 72, height: 72}}
                             onClick={() => props.openData(firstValue)}
                             style={{borderColor: colorScale(k)}}>
-                            <img src={firstValue?.thumbnailDataUrl} className="h-10 w-10 m-1 rounded-md"/>
+                            {model.includeThumbnail() && <img style={{width: 64, height: 64}} src={firstValue?.thumbnailDataUrl} className="m-1 rounded-md"/>}
+                        </div>
+                            {firstValue && model.includeThumbnail() && <div style={{width: 72, height: 72}} className="text-xs py-2 truncate">{firstValue[modelData.breakdown]}</div>}
+                            {firstValue && !model.includeThumbnail() && <div className="text-xs p-1">{firstValue[modelData.breakdown]}</div>}
                         </div>
                     })}
                 </div>
             </BarChartContext.Provider>}
             {/*query?.query && <Tooltip text={query.query}><a href="#" className="text-indigo-600 mt-5">See sql
                 query</a></Tooltip>*/}
-        </>
+        </div>
     </ChartLayout>
 }
 
@@ -376,7 +371,7 @@ function LinePath<Datum>({
                 strokeLinecap="round"
                 fill="none"
             />
-            {canStart && <animated.path
+            {lineLength && <animated.path
                 ref={innerRef}
                 key={dataPath+":drawing"}
                 className={classNames('visx-linepath', className)}

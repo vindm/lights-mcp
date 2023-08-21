@@ -6,7 +6,7 @@ import {useWorkspace} from "../../context/session/hooks/useWorkspace.tsx";
 import {useNavigate} from "react-router-dom";
 import {useCallback, useEffect, useMemo, useState} from "react";
 import {Disposable, Tree, TreeItemIndex, UncontrolledTreeEnvironment} from "react-complex-tree";
-import {createContentItemApi, updateContentItemChildrenApi, useGetContentItems} from "../../api/contentItem.tsx";
+import {updateContentItemChildrenApi, useCreateContentItem, useGetContentItems} from "../../api/contentItem.tsx";
 import {IconDropdown} from "./IconDropdown.tsx";
 import {ContentItemUpdateModal} from "../ContentItemUpdateModal.tsx";
 import data from "@emoji-mart/data";
@@ -14,8 +14,8 @@ import {EventEmitter} from "react-complex-tree/lib/esnext/EventEmitter";
 import {ContentItemDeleteModal} from "../ContentItemDeleteModal.tsx";
 import {ContentItem} from "../../types/ContentItem.tsx";
 import {RenderContentItem} from "./RenderContentItem.tsx";
-import {objectHash} from "../../utils/objectHash.tsx";
 import {ContentItemTreeItem} from "../../types/ContentItemTreeItem.tsx";
+import {useToTreeItem} from "../../hooks/useToTreeItem.tsx";
 
 init({data})
 
@@ -35,31 +35,20 @@ export default function ReportMenuItems() {
     })
 
     const {data: contentItems = [], isLoading, isSuccess} = useGetContentItems(workspace!.id!)
-
-
-    function toTreeItem(item: ContentItem): ContentItemTreeItem {
-        const val = {
-            index: item.id,
-            canMove: true,
-            canRename: true,
-            isFolder: item.isFolder,
-            isRoot: item.isRoot,
-            children: item.children,
-            data: {
-                icon: item.icon,
-                name: item.name || "Untitled",
+    const createContentItem = useCreateContentItem(
+        (data) => {
+            if (!data.isFolder) {
+                navigate("/report/" + data.id)
             }
         }
-        return {
-            ...val,
-            hash: objectHash(val),
-            actions: {
-                addItem: (isFolder: boolean) => createContentItem.mutate({isFolder, parentId: val.index}),
-                openRenameModal: () => setOpenRenameModal(val),
-                openDeleteModal: () => setOpenDeleteModal(val)
-            }
-        }
-    }
+    );
+
+    const toTreeItem = useToTreeItem({
+        createContentItem,
+        setOpenDeleteModal,
+        setOpenRenameModal
+    })
+
 
     const mapToTree = useCallback((contentItems: ContentItem[]): Record<TreeItemIndex, ContentItemTreeItem> => {
         return contentItems.map(it => {
@@ -98,43 +87,31 @@ export default function ReportMenuItems() {
         const changedIds = Object.keys(prevTree).map(k => {
             const prevItem = prevTree[k]!
             const currentItem = newTree[k]!
-            if(prevItem?.hash !== currentItem?.hash){
+            if (prevItem?.hash !== currentItem?.hash && currentItem!= null) {
                 return k
-            }else{
+            } else {
                 return null
             }
         }).filter(Boolean) as TreeItemIndex[]
         dataProvider?.manuallyUpdateItems(changedIds, newTree)
     }, [contentItems])
 
-    const createContentItem = useMutation({
-        mutationFn: (data: { isFolder: boolean, parentId: string }) => createContentItemApi({
-            ...data,
-            workspaceId: workspace?.id
-        }),
-        onSuccess: (item) => {
-            dataProvider!.onAddItem(item.parentId, toTreeItem(item))
-            if (!item.isFolder) {
-                navigate("/report/" + item.id)
-            }
-        }
-    })
 
     const rootId = contentItems.filter(it => it.isRoot).map(it => it.id)[0]
 
     const createOptions = [{
         label: "New report",
         key: "nr",
-        onClick: () => createContentItem.mutate({isFolder: false, parentId: rootId})
+        onClick: () => createContentItem.mutateAsync({isFolder: false, parentId: rootId})
     }, {
         label: "New folder",
         key: "nf",
-        onClick: () => createContentItem.mutate({isFolder: true, parentId: rootId})
+        onClick: () => createContentItem.mutateAsync({isFolder: true, parentId: rootId})
     }]
 
 
     if (isLoading) {
-        return <div>Loading...</div>;
+        return <div></div>;
     }
 
     return (
@@ -142,17 +119,10 @@ export default function ReportMenuItems() {
             {openRenameModal && <ContentItemUpdateModal
                 item={openRenameModal}
                 onClose={() => setOpenRenameModal(null)}
-                onSubmit={(item: ContentItemTreeItem, data: any) => {
-                    dataProvider!.onSetProps(item, data)
-                }}
             />}
             {openDeleteModal && <ContentItemDeleteModal
                 item={openDeleteModal}
                 onClose={() => setOpenDeleteModal(null)}
-                onSubmit={(item) => {
-                    const root = dataProvider!.getRoot()
-                    dataProvider!.onChangeItemChildren(root.index, (root.children || []).filter(it => item.index != it))
-                }}
             />}
             <div className="flex p-1">
                 <div
@@ -239,7 +209,7 @@ class TreeDataProvider implements TreeDataProvider {
         await this.onDidChangeTreeDataEmitter.emit([parentItemId]);
     }
 
-    public async manuallyUpdateItems(ids: TreeItemIndex[], newTree: Record<TreeItemIndex, ContentItemTreeItem> ){
+    public async manuallyUpdateItems(ids: TreeItemIndex[], newTree: Record<TreeItemIndex, ContentItemTreeItem>) {
         this.data.items = newTree
         await this.onDidChangeTreeDataEmitter.emit(ids)
     }

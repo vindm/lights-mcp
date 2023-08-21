@@ -3,27 +3,13 @@ import {useQuery, UseQueryResult} from "@tanstack/react-query";
 import {objectHash} from "../utils/objectHash.tsx";
 import {AdBreakdownModel, AdBreakdownModelValue, ChartType} from "../types/AdBreakdownModel.tsx";
 
-export function getModelFieldsQueryKey(modelName: string){
+export function getModelFieldsQueryKey(modelName: string) {
     return ["getModelFields", modelName];
 }
-
-/*
-{
-  "propertyName": "adId",
-  "name": "Ad id",
-  "fieldType": "DIMENSION",
-  "dataType": "String",
-  "aggregationType": "null",
-  "sql": "Ad id.AD_ID",
-  "visible": false,
-  "renderFormat": "STRING"
-}
- */
-
-interface ModelFields{
+interface ModelFields {
     propertyName: string,
     name: string,
-    fieldType: "DIMENSION"|"MEASUREMENT",
+    fieldType: "DIMENSION" | "MEASUREMENT",
     aggregationType?: "SUM",
     sql: string,
     visible: boolean,
@@ -37,21 +23,33 @@ export function useGetModelFields(modelName: string): UseQueryResult<ModelFields
     });
 }
 
-export function getQueryResultKey(modelData: AdBreakdownModelValue, selectedChart: string){
-    return ["getQueryResult", objectHash(modelData),selectedChart]
+interface MeasurementOption {
+    label: string,
+    value: string
 }
 
-interface QueryResultItem{
+export function getMeasurementOptions(modelFields?: ModelFields[]): MeasurementOption[]|undefined {
+    const measurementFilter = (it: ModelFields) => ["MEASUREMENT", "CALCULATED"].includes(it.fieldType) && it.visible
+    return modelFields?.filter(measurementFilter)
+        .map(it => ({
+            label: it.name, value: it.propertyName
+        }))
+}
+
+export function getQueryResultKey(modelData: AdBreakdownModelValue, selectedChart: string) {
+    return ["getQueryResult", objectHash(modelData), selectedChart]
+}
+
+interface QueryResultItem {
     [prop: string]: any
 }
 
 
-
-export function useGetQueryResult(model: AdBreakdownModel, selectedChart: ChartType): UseQueryResult<QueryResultItem[]>{
-    if(!selectedChart) selectedChart = model.modelData.selectedChartType;
+export function useGetQueryResult(model: AdBreakdownModel, selectedChart: ChartType): UseQueryResult<QueryResultItem[]> {
+    if (!selectedChart) selectedChart = model.modelData.selectedChartType;
     return useQuery({
         queryKey: getQueryResultKey(model.modelData, selectedChart),
-        queryFn: () => httpClient.post(`/data/query-result`,model.compileForViz(selectedChart))
+        queryFn: () => httpClient.post(`/data/query-result`, model.compileForViz(selectedChart))
     })
 }
 

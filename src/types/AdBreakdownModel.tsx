@@ -5,6 +5,7 @@
 import {DatePeriod, getDatePeriodsValue} from "../constants/DatePeriodsValues.tsx";
 import {useEffect, useMemo, useState} from "react";
 import {FieldQuery} from "./FieldQuery.tsx";
+import {CalendarDate, getLocalTimeZone, today} from "@internationalized/date";
 
 export enum ChartType {
     BAR = "BAR",
@@ -56,11 +57,23 @@ export interface AdBreakdownModel {
 const shouldIncludeThumbnail = (breakdown: string) => ["adId", "adName", "adsetName", "campaignName", "videoName", "imageName"].includes(breakdown)
 
 
+function createDate(obj: any){
+    return new CalendarDate(obj.year, obj.month, obj.day)
+}
 
+function createPeriod(period: any){
+    return {start: createDate(period.start), end: createDate(period.end)}
+
+}
+
+function createInterval(days){
+    const t = today(getLocalTimeZone())
+    return {start: t.subtract({days}), end: t}
+}
 function init(initValue: any): AdBreakdownModelValue {
     return {
         platform: Platform.META,
-        period: initValue.period || DatePeriod.LAST_14_DAYS,
+        period: initValue.period?.start ? createPeriod(initValue.period): createInterval(14),
         breakdown: initValue.breakdown || "adName",
         measurements: initValue.measurements || [
             {label: "Spend", value: "spend", type: "sum"},
@@ -94,13 +107,11 @@ function createAdBreakdownObj(modelData: AdBreakdownModelValue, setValue: (v: Ad
             setValue({...modelData, platform})
         },
 
-        setPeriod(period: any, periodStart?: Date, periodEnd?: Date) {
-            console.log(periodStart, periodEnd, "not implemented")
+        setPeriod(period: any) {
             setValue({...modelData, period})
         },
 
         setBreakdown(breakdown: string) {
-            console.log(breakdown)
             setValue({...modelData, breakdown})
         },
 
@@ -119,7 +130,6 @@ function createAdBreakdownObj(modelData: AdBreakdownModelValue, setValue: (v: Ad
 
         getModelName() {
             // expand this over time, based on parameters
-            console.log(modelData, "<-modelData")
             if(modelData.breakdown == "adName" || modelData.breakdown == "campaignName" || modelData.breakdown == "adsetName"){
                 return "facebookAdsModel"
             }
@@ -131,6 +141,12 @@ function createAdBreakdownObj(modelData: AdBreakdownModelValue, setValue: (v: Ad
             }
             if(modelData.breakdown == "title"){
                 return "facebookAdTitleModel"
+            }
+            if(modelData.breakdown == "copy"){
+                return "facebookAdCopyModel"
+            }
+            if(modelData.breakdown == "linkUrl"){
+                return "facebookAdLinkModel"
             }
             return ""
         },
@@ -151,8 +167,8 @@ function createAdBreakdownObj(modelData: AdBreakdownModelValue, setValue: (v: Ad
         },
 
 
-        compileForViz(viz: ChartType): { modelName: string, fields: FieldQuery[] } {
-            const period = getDatePeriodsValue(modelData.period)
+        compileForViz(viz: ChartType): { modelName: string, fields: FieldQuery[], filters: any[] } {
+            //const period = getDatePeriodsValue(modelData.period)
             if (!Array.isArray(modelData.sort)) {
                 modelData.sort = [modelData.sort];
             }
@@ -163,14 +179,24 @@ function createAdBreakdownObj(modelData: AdBreakdownModelValue, setValue: (v: Ad
                     this.includeThumbnail() && {name: "thumbnailDataUrl", type: "ANY_VALUE"},
                     {name: modelData.breakdown, type: "DIMENSION"},
                     ...modelData.vizAttributes[viz].map(it => ({name: it, type: "DIMENSION"})),
-                    ...period.map(it => ({name: it.name, type: "FILTER", sql: it.sql})),
+                    //...period.map(it => ({name: it.name, type: "FILTER", sql: it.sql})),
                     ...modelData.vizMeasurements[viz].map(it => ({name: it})),
                     viz == "LINE" && {name: "dateStart", type: "DIMENSION"},
                     viz == "TABLE" && {name: "countAdId"},
-                    ...modelData.filters.map((it: any) => ({name: it.field, type: "FILTER", sql: it.sql})),
+                    //...modelData.filters.map((it: any) => ({name: it.field, type: "FILTER", sql: it.sql})),
                     ...modelData.sort.map(it => ({name: it.field, type: "SORT", direction: it.direction})),
                     {name: "spend", type: "FILTER", sql: "$FIELD > 0"} //don't include non-spending ads, this should be filtered away in the model,
-                ].filter(Boolean) as FieldQuery[]
+                ].filter(Boolean) as FieldQuery[],
+                filters: [
+                    ...modelData.filters,
+                    modelData.period?.start && {
+                        operator: "AND", conditions: [{
+                            fieldName: "dateStart",
+                            operator: "BETWEEN",
+                            value: `${modelData.period.start.toString()},${modelData.period.end.toString()}`
+                        }]
+                    }
+                ].filter(Boolean)
 
             }
         },

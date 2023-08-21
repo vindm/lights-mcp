@@ -23,7 +23,7 @@ export default function ForgotPassword() {
     }, [])
 
     const onSubmitConfirmPassword = useCallback(() => {
-        navigate("/home")
+        navigate("/")
     }, [])
 
     return (

@@ -5,7 +5,7 @@ import WorkspaceDropdown from "./WorkspaceDropdown.tsx";
 import {NavLink, useLocation, useSearchParams} from "react-router-dom";
 import MenuItem from "./ApplicationShell/MenuItem.tsx";
 import ReportMenuItems from "./ApplicationShell/ReportMenuItems.tsx";
-import {AdjustmentsHorizontalIcon, ArrowLeftIcon, SignalIcon, UserCircleIcon} from "@heroicons/react/20/solid";
+import {ArrowLeftIcon, SignalIcon, UserCircleIcon} from "@heroicons/react/20/solid";
 import {useCognitoUser} from "../context/session/hooks/useCognitoUser.tsx";
 import {useSessionUser} from "../context/session/hooks/useSessionUser.tsx";
 
@@ -18,9 +18,10 @@ export default function SettingsShell(props: SettingsShellProps) {
     const {pathname} = useLocation()
     const [sidebarOpen, setSidebarOpen] = useState(false)
     let [searchParams, setSearchParams] = useSearchParams();
-    const from = searchParams.get("from") || "/home"
+    const from = searchParams.get("from") || "/"
     const user = useCognitoUser()
     const session = useSessionUser()
+    console.log("FROM", from)
 
 
     return (
@@ -73,15 +74,15 @@ export default function SettingsShell(props: SettingsShellProps) {
                                     <div className="flex grow flex-col gap-y-5 overflow-y-auto bg-gray-100 px-6 pb-4">
                                         <NavLink className="flex h-16 shrink-0 items-center" to={from}>
                                             <ArrowLeftIcon className="w-4 h-4 text-indigo-600"/>
-                                            <span className="ml-2 text-indigo-600">Back</span>
+                                            <span className="ml-2">Back</span>
                                         </NavLink>
                                         <nav className="flex flex-1 flex-col">
                                             <ul role="list" className="flex flex-1 flex-col gap-y-7">
                                                 <li>
                                                     <ul role="list" className="-mx-2 space-y-1">
                                                         <WorkspaceDropdown/>
-                                                        <MenuItem name="Home" href="/home" icon={HomeIcon}
-                                                                  current={pathname == "/home"}
+                                                        <MenuItem name="Home" href="/" icon={HomeIcon}
+                                                                  current={pathname == "/"}
                                                         />
                                                         <MenuItem name="Settings & members" href="/settings"
                                                                   icon={Cog8ToothIcon}
@@ -115,8 +116,8 @@ export default function SettingsShell(props: SettingsShellProps) {
                     <div
                         className="flex grow flex-col gap-y-5 overflow-y-auto border-r border-gray-200 bg-gray-100 px-2 pb-4">
                         <NavLink className="flex h-16 shrink-0 items-center" to={from}>
-                            <ArrowLeftIcon className="w-4 h-4 text-indigo-600"/>
-                            <span className="ml-2 text-indigo-600">Back</span>
+                            <ArrowLeftIcon className="w-4 h-4 text-gray-600"/>
+                            <span className="ml-1 text-gray-600 text-sm">Back</span>
                         </NavLink>
                         <nav className="flex flex-1 flex-col">
                             <ul role="list" className="flex flex-1 flex-col gap-y-7">

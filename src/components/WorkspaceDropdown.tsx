@@ -50,7 +50,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
                     <Menu.Items
                         className="absolute top-5 transform divide-y divide-gray-100  left-0 z-10 mt-2 w-56 origin-bottom-left rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
                         <div className="py-1">
-                            {(data || []).map(it => <Menu.Item>
+                            {(data || []).map(it => <Menu.Item key={it.id}>
                                 {({active}) => (
                                     <a
                                         onClick={() => setWorkspace(it)}

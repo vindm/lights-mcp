@@ -39,17 +39,17 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
             },
             cell: info => {
                 if (it.renderFormat == "IMAGE") {
-                    return <img src={info.getValue()} className="w-12 h-12 inline-block max-w-none"/>
+                    return <img src={info.getValue()} className="w-12 h-12 inline-block max-w-none rounded-md"/>
                 }
                 if (it.renderFormat == "USD") {
-                    return <span>$<NumericFormat displayType="text" value={info.getValue()}
+                    return <span>$<NumericFormat displayType="text" value={Math.round(info.getValue())}
                                                  thousandsGroupStyle="thousand" thousandSeparator=","/></span>
                 }
                 if (it.renderFormat == "NUMBER") {
-                    return <NumericFormat displayType="text" value={info.getValue()} thousandsGroupStyle="thousand"
+                    return <NumericFormat displayType="text" value={Math.round(info.getValue())} thousandsGroupStyle="thousand"
                                           thousandSeparator=","/>
                 }
-                return info.getValue()
+                return info.getValue()||"- None -"
             },
         })
     })
@@ -72,6 +72,8 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
             }
         }
     })
+
+    const first = (model.includeThumbnail() ? 1 : 0)
 
 
     return (
@@ -114,7 +116,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                         <tr key={row.id}>
                             {row.getVisibleCells().map((cell, i) => (
                                 <td key={cell.id} className={classNames( "whitespace-nowrap p-0 text-sm text-gray-600")}>
-                                    {(i == 1 && modelData.breakdown !== "adId")
+                                    {(i == first && modelData.breakdown !== "adId")
                                         ? <div className="cursor-pointer hover:bg-gray-50 px-2 py-1" onClick={()=>props.openData(row.original)}>
                                             <div>{flexRender(cell.column.columnDef.cell, cell.getContext())}</div>
                                             <div className="text-gray-400">{row.original.countAdId} ad</div>

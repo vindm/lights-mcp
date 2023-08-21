@@ -10,7 +10,6 @@ import {useGetModelFields} from "../../api/datamodel.tsx";
 import AdBreakdownSidebar from "../../components/AdBreakdownSidebar.tsx";
 import {useGetContentItemByPublicKey} from "../../api/contentItem.tsx";
 import {AdBreakdownTable} from "../../components/visualizations/AdBreakdownTable.tsx";
-import {ArrowPathIcon,} from "@heroicons/react/20/solid";
 import Loader from "../../components/Loader.tsx";
 
 export default function PublicReportPage() {

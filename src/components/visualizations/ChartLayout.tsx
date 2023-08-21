@@ -21,12 +21,11 @@ export interface ChartLayoutProps {
 export function ChartLayout(props: ChartLayoutProps) {
     function getClassNamesForChart(type: "BAR" | "LINE") {
         return classNames(
-            type === props.currentChart ? "bg-white text-indigo-600" : "bg-gray-100",
-            "relative -ml-px inline-flex items-center px-3 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50"
+            type === props.currentChart ? "bg-white text-primary-4" : "bg-gray-100",
+            "relative -ml-px inline-flex items-center px-3 py-2 text-sm font-semibold ring-1 ring-inset ring-gray-300 hover:bg-gray-50"
         )
     }
 
-    console.log(props);
 
     return <div className="border border-gray-200 mt-4 rounded-md">
         <div className=" p-3 flex items-start p-2m border-b-2 border-gray-200 bg-gray-50">

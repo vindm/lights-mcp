@@ -4,7 +4,7 @@ import {AxiosError} from "axios";
 import {ContentItem} from "../types/ContentItem.tsx";
 import {useWorkspace} from "../context/session/hooks/useWorkspace.tsx";
 
-interface ContentItemWithParentId extends ContentItem {
+export interface ContentItemWithParentId extends ContentItem {
     parentId: string
 }
 
@@ -22,7 +22,11 @@ export function getContentItemQueryKey(id: string): string[] {
 export function useGetContentItem(id: string): UseQueryResult<ContentItem> {
     return useQuery({
         queryKey: getContentItemQueryKey(id),
-        queryFn: () => httpClient.get(`/content-item/${id}`)
+        queryFn: () => httpClient.get(`/content-item/${id}`),
+        retry: (failureCount: number, error: AxiosError) => {
+            if (error.response?.status === 404) return false
+            return failureCount < 3
+        }
     })
 }
 
@@ -32,7 +36,8 @@ export function useGetContentItems(workspaceId: string): UseQueryResult<ContentI
         queryFn: () => {
             if (workspaceId == null) return Promise.reject("No workspace selected")
             return httpClient.get("/content-item?workspaceId=" + workspaceId)
-        }
+        },
+
     });
 }
 
@@ -47,7 +52,7 @@ export function useGetContentItemByPublicKey(key: string | undefined): UseQueryR
     });
 }
 
-export function updateContentItemChildrenApi(contentItemId: number, children: string[]){
+export function updateContentItemChildrenApi(contentItemId: number, children: string[]) {
     return httpClient.post<ContentItem>(`/content-item/${contentItemId}/children`, {children})
 }
 
@@ -73,9 +78,9 @@ export function useUpdateContentItemNameMutation(id: string | undefined) {
             })
         },
         onSuccess: (data: ContentItem) => {
-            queryClient.setQueryData<ContentItem[]>(["contentItems", workspaceId], (input)=>{
-                if(input){
-                    return input.map(it=>(it.id === data.id)? data : it)
+            queryClient.setQueryData<ContentItem[]>(["contentItems", workspaceId], (input) => {
+                if (input) {
+                    return input.map(it => (it.id === data.id) ? data : it)
                 }
             })
         }
@@ -86,7 +91,7 @@ export function useUpdateContentItemNameAndIconMutation(id: string | undefined) 
     const queryClient = useQueryClient();
     const workspaceId = useWorkspace()[0]?.id
     return useMutation({
-        mutationFn: (data: { name: string , icon: string}): Promise<ContentItem> => {
+        mutationFn: (data: { name: string, icon: string }): Promise<ContentItem> => {
             if (id == null) return Promise.reject("No report uuid");
             return httpClient.post(`/content-item/${id}/name_icon`, data)
         },
@@ -98,14 +103,40 @@ export function useUpdateContentItemNameAndIconMutation(id: string | undefined) 
             })
         },
         onSuccess: (data: ContentItem) => {
-            queryClient.setQueryData<ContentItem[]>(["contentItems", workspaceId], (input)=>{
-                if(input){
-                    return input.map(it=>(it.id === data.id)? data : it)
+            queryClient.setQueryData<ContentItem[]>(["contentItems", workspaceId], (input) => {
+                if (input) {
+                    return input.map(it => (it.id === data.id) ? data : it)
                 }
             })
         }
     })
 }
+
+export function useCreateContentItem(onSuccess?: (data: ContentItemWithParentId)=>void) {
+    const workspaceId = useWorkspace()[0]?.id
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (data: { isFolder: boolean, parentId: string }) => createContentItemApi({
+            ...data,
+            workspaceId
+        }),
+        onSuccess: (data) => {
+            if(onSuccess) onSuccess(data);
+            queryClient.setQueryData<ContentItem[]>(["contentItems", workspaceId], (input) => {
+                if (input) {
+                    return [...input.map(it=>{
+                        if(data.parentId == it.id){
+                            return {...it, children: [...it.children, data.id]}
+                        }else{
+                            return it;
+                        }
+                    }), data]
+                }
+            })
+        }
+    })
+}
+
 
 export function useUpdateContentItemIconMutation(id: string | undefined) {
     const queryClient = useQueryClient();
@@ -123,9 +154,9 @@ export function useUpdateContentItemIconMutation(id: string | undefined) {
             })
         },
         onSuccess: (data: ContentItem) => {
-            queryClient.setQueryData<ContentItem[]>(["contentItems", workspaceId], (input)=>{
-                if(input){
-                    return input.map(it=>(it.id === data.id)? data : it)
+            queryClient.setQueryData<ContentItem[]>(["contentItems", workspaceId], (input) => {
+                if (input) {
+                    return input.map(it => (it.id === data.id) ? data : it)
                 }
             })
         }
@@ -143,7 +174,7 @@ export function useUpdateContentItemDescriptionMutation(id: string | undefined) 
         },
         onMutate: (description) => {
             queryClient.setQueryData<ContentItem>(getContentItemQueryKey(id!), (old) => {
-                if(old) {
+                if (old) {
                     return {...old, description}
                 }
             })
@@ -160,7 +191,7 @@ export function useUpdateContentItemDataMutation(id: string | undefined) {
         },
         onMutate: (data) => {
             queryClient.setQueryData<ContentItem>(getContentItemQueryKey(id!), (old) => {
-                if(old) {
+                if (old) {
                     return {...old, data}
                 }
             })
@@ -196,6 +227,33 @@ export function useUnpublishReportMutation(id: string | undefined) {
     })
 }
 
+export function useDeleteContentItemMutation(){
+    const queryClient = useQueryClient();
+    const workspaceId = useWorkspace()[0]?.id
+    return useMutation({
+        mutationFn: (id: string) => {
+            return httpClient.del<void>(`/content-item/${id}`).then(()=>id)
+        },
+        onSuccess: (id) => {
+            queryClient.setQueryData<ContentItem[]>(["contentItems", workspaceId], (input) => {
+                if (input) {
+                    return input.map(it=>{
+                        if(it.id == id){
+                            return null
+                        }
+                        if(it.children.includes(id)){
+                            return {...it, children: it.children.filter(c=>c!=id)}
+                        }else{
+                            return it;
+                        }
+                    }).filter(Boolean) as ContentItem[]
+                }
+            })
+
+        }
+    })
+
+}
 
 export function deleteContentItemApi(contentItemId: string): Promise<any> {
     return httpClient.del(`/content-item/${contentItemId}`)

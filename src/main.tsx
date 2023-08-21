@@ -28,7 +28,7 @@ import WorkspaceDataSourceSettingsPage from "./pages/settings/WorkspaceDataSourc
 const router = createBrowserRouter([
     {
         element: <Application/>, children: [
-            {path: "/home", element: <HomePage/>},
+            {path: "/", element: <HomePage/>},
             {path: "/report/:uuid", element: <ReportPage/>}
         ]
     },
@@ -49,7 +49,7 @@ const router = createBrowserRouter([
             {path: "/confirm", element: <ConfirmUser/>}
         ]
     },
-    {path: "/", element: <Splash/>},
+    //{path: "/", element: <Splash/>},
     {path: "/:key", element: <PublicReportPage/>},
 
 ]);

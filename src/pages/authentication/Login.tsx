@@ -24,7 +24,7 @@ function Login() {
     const onSubmit = useCallback(async (data: any) => {
         try {
              await authenticateUser({username: data.email, password: data.password});
-            navigate('/home')
+            navigate('/')
         }catch (e: any){
             setError("root.apiError", {message: e.message})
         }
