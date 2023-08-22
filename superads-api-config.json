@@ -1,0 +1,14 @@
+{
+    "version": 3,
+    "routes": [
+      {
+        "src": "/api",
+        "dest": "https://ads-api.superside.com/api"
+      },
+
+      {
+        "src": "/(.*)",
+        "dest": "/"
+      }
+    ]
+  }
