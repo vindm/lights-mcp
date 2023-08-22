@@ -36,7 +36,7 @@
     "d3-interpolate-path": "^2.3.0",
     "d3-time-format": "^4.1.0",
     "data-fns": "^1.1.0",
-    "deepcopy": "^2.1.0",
+    "deep-clone": "^4.0.0",
     "emoji-mart": "^5.5.2",
     "flowbite": "^1.6.5",
     "flowbite-react": "^0.4.4",

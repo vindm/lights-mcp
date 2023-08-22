@@ -11,7 +11,7 @@ import {AdBreakdownModelValue} from "../types/AdBreakdownModel.tsx";
 import BarChart from "./visualizations/BarChart.tsx";
 import {ParentSize} from "@visx/responsive";
 import {AdBreakdownTable} from "./visualizations/AdBreakdownTable.tsx";
-import deepcopy from "deepcopy";
+import deepcopy from "deep-clone";
 import LineChart from "./visualizations/LineChart.tsx";
 import {useAdDetailedBreakdownModel} from "../hooks/useAdDetailedBreakdownModel.tsx";
 
