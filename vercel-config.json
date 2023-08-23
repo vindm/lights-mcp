@@ -6,6 +6,14 @@
         "dest": "https://ads-api.superside.com/api"
       },
       {
+        "src": "/api/(.*)",
+        "dest": "https://ads-api.superside.com/api/$1"
+      },
+      {
+        "src": "/apitest",
+        "dest": "https://internal.superside.com/api/actuator/health"
+      },
+      {
         "src": "/(.*)",
         "dest": "/"
       }
