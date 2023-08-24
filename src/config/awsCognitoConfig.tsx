@@ -1,6 +1,6 @@
 export default {
-    region: 'us-east-1',
-    UserPoolId: 'us-east-1_KrQQsr82L',
-    ClientId: '4l4g35utn0mcpnoh20d0n69l24',
+    region:  import.meta.env.AWS_REGION||'us-east-1',
+    UserPoolId:  import.meta.env.COGNITO_USER_POOL_ID||'us-east-1_KrQQsr82L',
+    ClientId:  import.meta.env.COGNIT_CLIENT_ID||'4l4g35utn0mcpnoh20d0n69l24',
     cookieStorageConfig: {}
 }
