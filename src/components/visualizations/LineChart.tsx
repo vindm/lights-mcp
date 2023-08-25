@@ -20,6 +20,7 @@ import {LinePathProps} from "@visx/shape/lib/shapes/LinePath";
 import {classNames} from "../../utils/classNames.tsx";
 import debounce from 'lodash/debounce';
 import {animated, useSpring} from "react-spring";
+import {generateAnalogousColors} from "../../utils/generateAnalogousColors.tsx";
 
 const BarChartContext = createContext({
     data: [],
@@ -112,8 +113,7 @@ export default function LineChart(props: LineChartProps) {
     })
 
     const colorScale = scaleOrdinal<string, string>({
-        domain: keys,
-        range: ["rgb(93,91,219)", "#5bd7db", "#db9b5b", "#d9db5b", "#db5bd9"]
+        domain: keys, range: generateAnalogousColors("#3535aa", 20)
     });
 
 

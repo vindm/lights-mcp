@@ -59,8 +59,8 @@ function ForgotPasswordForm(props: ForgotPasswordFormProps) {
     }, [])
 
     return <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
-        <NavLink to="/login" className="flex items-center text-indigo-600 text-sm"><ArrowLeftIcon
-            className="h-4 w-4 text-indigo-600" aria-hidden="true"/> Back to login</NavLink>
+        <NavLink to="/login" className="flex items-center text-primary-4 text-sm"><ArrowLeftIcon
+            className="h-4 w-4 text-primary-4 hover:text-primary-5" aria-hidden="true"/> Back to login</NavLink>
         <div>
             <label htmlFor="email" className="block text-sm font-medium leading-6 text-gray-900">
                 Email address

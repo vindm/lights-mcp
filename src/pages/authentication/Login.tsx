@@ -32,14 +32,14 @@ function Login() {
     },[])
 
     const bottomText = <>Not a member?{' '}
-        <NavLink to="/signup" className="font-semibold leading-6 text-indigo-600 hover:text-indigo-500">
+        <NavLink to="/signup" className="font-semibold leading-6 text-primary-4 hover:text-primary-5">
             Start a free account here
         </NavLink></>
 
 
 
     return (
-        <AuthenticationLayout bottomText={bottomText} header="Login to Superads.ai">
+        <AuthenticationLayout bottomText={bottomText} header="Login to Superside Ads (v.0.1-alpha)">
             <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
                 <div>
                     <label htmlFor="email" className="block text-sm font-medium leading-6 text-gray-900">
@@ -78,7 +78,7 @@ function Login() {
                             id="remember-me"
                             name="remember-me"
                             type="checkbox"
-                            className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
+                            className="h-4 w-4 rounded border-gray-300 text-primary-4 focus:ring-primary-5"
                         />
                         <label htmlFor="remember-me" className="ml-3 block text-sm leading-6 text-gray-900">
                             Remember me
@@ -86,7 +86,7 @@ function Login() {
                     </div>
 
                     <div className="text-sm leading-6">
-                        <NavLink to="/forgot-password" className="font-semibold text-indigo-600 hover:text-indigo-500">
+                        <NavLink to="/forgot-password" className="font-semibold text-primary-4 hover:text-primary-5">
                             Forgot password?
                         </NavLink>
                     </div>

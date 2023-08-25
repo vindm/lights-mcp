@@ -36,7 +36,7 @@ function getButtonSizeClasses(size: ButtonSize) {
 
 function getButtonColor(color: ButtonColor) {
     if (color == "primary") {
-        return "bg-indigo-600 hover:bg-indigo-500 focus-visible:outline-indigo-600 text-white"
+        return "bg-primary-4 hover:bg-primary-5 focus-visible:outline-primary-5 text-white"
     }
     if (color == "default") {
         return "bg-white text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50"

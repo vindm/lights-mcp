@@ -18,7 +18,7 @@ export default function Signup() {
     } = useForm();
 
     const bottomText = <>Already a member?{' '}
-        <NavLink to="/login" className="font-semibold leading-6 text-indigo-600 hover:text-indigo-500">
+        <NavLink to="/login" className="font-semibold leading-6 text-primary-4 hover:text-primary-5">
             Sign in here
         </NavLink></>
 
@@ -40,7 +40,7 @@ export default function Signup() {
     }, [])
 
     return (
-        <AuthenticationLayout bottomText={bottomText} header="Create a Superads.ai account">
+        <AuthenticationLayout bottomText={bottomText} header="Create a Superside Ads account">
             <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
 
                 <div>

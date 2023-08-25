@@ -57,11 +57,11 @@ export function generateAnalogousColors(primaryHex: string, n: number) {
     const analogousColors = [];
     const {h, s, l} = primaryHSL;
 
-    const angle = 47; // You can adjust this value for a different spread of colors
+    const angle = 57; // You can adjust this value for a different spread of colors
 
 
     for (let i = 0; i < n; i++) {
-        const hAnalogous = (h - angle * i) % 360;
+        const hAnalogous = (h - angle * i+360) % 360;
         const sAnalogous = Math.max(s + 0, 0);
 
         // Adjust the lightness by a fixed amount, ensuring it stays within [0, 100]
