@@ -39,7 +39,7 @@ function Login() {
 
 
     return (
-        <AuthenticationLayout bottomText={bottomText} header="Login to Superside Ads (v.0.1-alpha)">
+        <AuthenticationLayout bottomText={bottomText} header="Login to Superside Ads v0.1">
             <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
                 <div>
                     <label htmlFor="email" className="block text-sm font-medium leading-6 text-gray-900">
