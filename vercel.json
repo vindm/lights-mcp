@@ -1,13 +1,19 @@
 {
-    "version": 2,
-    "routes": [
-      {
-        "src": "/api",
-        "dest": "https://ads-api.superside.com/api"
-      },
-      {
-        "src": "/api/(.*)",
-        "dest": "https://ads-api.superside.com/api/$1"
-      }
-    ]
-  }
+  "version": 2,
+  "rewrites": [
+    {
+      "source": "^/(?!api/).*",
+      "destination": "/"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api",
+      "dest": "https://ads-api.superside.com/api"
+    },
+    {
+      "src": "/api/(.*)",
+      "dest": "https://ads-api.superside.com/api/$1"
+    }
+  ]
+}
