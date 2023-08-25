@@ -4,16 +4,14 @@
     {
       "source": "^/(?!api/).*",
       "destination": "/"
-    }
-  ],
-  "routes": [
-    {
-      "src": "/api",
-      "dest": "https://ads-api.superside.com/api"
     },
     {
-      "src": "/api/(.*)",
-      "dest": "https://ads-api.superside.com/api/$1"
+      "source": "/api",
+      "destination": "https://ads-api.superside.com/api"
+    },
+    {
+      "source": "/api/(.*)",
+      "destination": "https://ads-api.superside.com/api/$1"
     }
   ]
 }
