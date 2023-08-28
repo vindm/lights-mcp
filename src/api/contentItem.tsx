@@ -116,7 +116,7 @@ export function useCreateContentItem(onSuccess?: (data: ContentItemWithParentId)
     const workspaceId = useWorkspace()[0]?.id
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: (data: { isFolder: boolean, parentId: string }) => createContentItemApi({
+        mutationFn: (data: { isRoot?: boolean, isFolder: boolean, parentId?: string }) => createContentItemApi({
             ...data,
             workspaceId
         }),

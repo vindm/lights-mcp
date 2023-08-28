@@ -98,6 +98,11 @@ export default function ReportMenuItems() {
 
 
     const rootId = contentItems.filter(it => it.isRoot).map(it => it.id)[0]
+    useEffect(()=>{
+        if(isSuccess && !rootId){
+            createContentItem.mutateAsync({isRoot: true, isFolder: true })
+        }
+    }, [isSuccess, rootId])
 
     const createOptions = [{
         label: "New report",
@@ -110,7 +115,7 @@ export default function ReportMenuItems() {
     }]
 
 
-    if (isLoading) {
+    if (isLoading || rootId == null) {
         return <div></div>;
     }
 

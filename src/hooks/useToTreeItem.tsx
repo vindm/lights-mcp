@@ -6,7 +6,7 @@ import {objectHash} from "../utils/objectHash.tsx";
 import {useCallback} from "react";
 
 interface UseToTreeItemProps{
-    createContentItem:  UseMutationResult<ContentItemWithParentId, unknown, {isFolder: boolean, parentId: string}>
+    createContentItem:  UseMutationResult<ContentItemWithParentId, unknown, {isRoot?: boolean, isFolder: boolean, parentId?: string}>
     setOpenRenameModal: (v:ContentItemTreeItem)=>void
     setOpenDeleteModal: (v:ContentItemTreeItem)=>void
 }

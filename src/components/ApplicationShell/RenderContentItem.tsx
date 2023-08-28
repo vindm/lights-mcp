@@ -1,6 +1,5 @@
 import {ComponentType} from "react";
 import {NavLink} from "react-router-dom";
-import {UiIcon} from "./MenuItem.tsx";
 import {DocumentChartBarIcon, FolderIcon, PencilSquareIcon, TrashIcon} from "@heroicons/react/24/outline";
 import {classNames} from "../../utils/classNames.tsx";
 import {IconDropdown} from "./IconDropdown.tsx";
