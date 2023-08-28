@@ -31,9 +31,6 @@ function createBackendHttpClient() {
         }, del<V = any>(path: string): Promise<V> {
             return baseClient(axiosInstance, "delete", path, {});
         }, addAuthentificationHeaders: (cognitoUser: CognitoUser) => {
-            console.log(cognitoUser.getSignInUserSession())
-            console.log(cognitoUser.getSignInUserSession()?.getAccessToken())
-            debugger;
             if (backendConfig.isProduction) {
                 const session = cognitoUser.getSignInUserSession()
                 addDefaultHeaders({
