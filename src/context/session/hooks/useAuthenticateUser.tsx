@@ -22,7 +22,8 @@ export default function useAuthenticateUser(): (req: AuthenticateUserRequest) =>
     return useCallback((req: AuthenticateUserRequest) =>
             cognitoAuthenticateUser(req)
                 .then((result: CognitoUserSession | undefined) => {
-                    const cognitoUser = cognitoUserPool.getCurrentUser()
+                    const cognitoUser = cognitoUserPool.getCurrentUser()!
+                    cognitoUser.setSignInUserSession(result!)
                     backendHttpClient.addAuthentificationHeaders(cognitoUser)
                     setCognitoSession(result)
                     setCognitoUser(cognitoUser)
@@ -48,7 +49,6 @@ export function cognitoAuthenticateUser(req: AuthenticateUserRequest): Promise<C
     return new Promise((resolve, reject) => {
         cognitoUser.authenticateUser(authenticationDetails, {
             onSuccess: (result) => {
-                console.log(result)
                 resolve(result)
             },
             onFailure: (err) => {
