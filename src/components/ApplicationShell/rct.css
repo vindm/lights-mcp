@@ -87,7 +87,6 @@
     color: var(--rct-color-nonfocustree-item-selected-text);
 }
 .rct-tree-root.rct-tree-root-focus .rct-tree-item-title-container-selected {
-    background-color: var(--rct-color-focustree-item-selected-bg);
     color: var(--rct-color-focustree-item-selected-text);
 }
 .rct-tree-root.rct-tree-root-focus .rct-tree-item-title-container-focused {
@@ -241,7 +240,6 @@
 }
 
 .rct-tree-item-button:hover {
-    background-color: var(--rct-color-focustree-item-hover-bg);
     color: var(--rct-color-focustree-item-hover-text);
 }
 
@@ -251,7 +249,6 @@
 }
 
 .rct-tree-item-title-container-selected .rct-tree-item-button {
-    background-color: var(--rct-color-focustree-item-selected-bg);
     color: var(--rct-color-focustree-item-selected-text);
 }
 
@@ -282,7 +279,6 @@
 
 .rct-tree-item-title-container {
     border: none;
-    background-color: unset !important;
 }
 
 .rct-tree-item-arrow {
@@ -298,7 +294,6 @@
 }
 
 .rct-tree-item-arrow.rct-tree-item-arrow-isFolder:hover {
-    background-color: var(--rct-color-focustree-item-hover-bg);
     color: var(--rct-color-focustree-item-hover-text);
 }
 

@@ -10,6 +10,7 @@ export interface ContentItemTreeItem {
     data: {
         icon: any,
         name: string,
+        current: boolean
     },
     hash: number,
     actions: {

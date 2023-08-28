@@ -4,6 +4,7 @@ import {ContentItem} from "../types/ContentItem.tsx";
 import {ContentItemTreeItem} from "../types/ContentItemTreeItem.tsx";
 import {objectHash} from "../utils/objectHash.tsx";
 import {useCallback} from "react";
+import {useLocation} from "react-router-dom";
 
 interface UseToTreeItemProps{
     createContentItem:  UseMutationResult<ContentItemWithParentId, unknown, {isRoot?: boolean, isFolder: boolean, parentId?: string}>
@@ -11,6 +12,7 @@ interface UseToTreeItemProps{
     setOpenDeleteModal: (v:ContentItemTreeItem)=>void
 }
 export function useToTreeItem(props: UseToTreeItemProps){
+    const {pathname} = useLocation()
     return useCallback(function (item: ContentItem): ContentItemTreeItem {
         const val = {
             index: item.id,
@@ -22,6 +24,7 @@ export function useToTreeItem(props: UseToTreeItemProps){
             data: {
                 icon: item.icon,
                 name: item.name || "Untitled",
+                current: `/report/${item.id}` == pathname
             }
         }
         const ret =  {
@@ -35,5 +38,5 @@ export function useToTreeItem(props: UseToTreeItemProps){
         } as ContentItemTreeItem
 
         return ret;
-    }, [props])
+    }, [props, pathname])
 }

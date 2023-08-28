@@ -1,5 +1,5 @@
 import {ComponentType} from "react";
-import {NavLink} from "react-router-dom";
+import {NavLink, useLocation} from "react-router-dom";
 import {DocumentChartBarIcon, FolderIcon, PencilSquareIcon, TrashIcon} from "@heroicons/react/24/outline";
 import {classNames} from "../../utils/classNames.tsx";
 import {IconDropdown} from "./IconDropdown.tsx";
@@ -52,6 +52,7 @@ export function RenderContentItem(props: RenderContentItemProps) {
     const InteractiveComponent = getType({isRenaming: context.isRenaming, isFolder: item.isFolder})
     const icon = getIcon(item)
     const to = item.isFolder ? undefined : `/report/${item.index}`
+    const current =  item.data.current
     const dropdown = [
         item.isFolder && {
             key: 'create report', icon: DocumentChartBarIcon, label: "New report", onClick: () => {
@@ -101,7 +102,9 @@ export function RenderContentItem(props: RenderContentItemProps) {
                     context.isDraggingOver &&
                     'rct-tree-item-title-container-dragging-over',
                     context.isSearchMatching &&
-                    'rct-tree-item-title-container-search-match'
+                    'rct-tree-item-title-container-search-match',
+                    current ?"bg-neutral-3": "hover:bg-neutral-2",
+
                 )}
             >
                 {arrow}

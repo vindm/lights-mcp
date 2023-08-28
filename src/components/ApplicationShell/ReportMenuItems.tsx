@@ -3,7 +3,7 @@ import {init} from 'emoji-mart'
 import {PlusIcon} from "@heroicons/react/24/outline";
 import {useMutation} from "@tanstack/react-query";
 import {useWorkspace} from "../../context/session/hooks/useWorkspace.tsx";
-import {useNavigate} from "react-router-dom";
+import {useLocation, useNavigate} from "react-router-dom";
 import {useCallback, useEffect, useMemo, useState} from "react";
 import {Disposable, Tree, TreeItemIndex, UncontrolledTreeEnvironment} from "react-complex-tree";
 import {updateContentItemChildrenApi, useCreateContentItem, useGetContentItems} from "../../api/contentItem.tsx";
@@ -16,6 +16,7 @@ import {ContentItem} from "../../types/ContentItem.tsx";
 import {RenderContentItem} from "./RenderContentItem.tsx";
 import {ContentItemTreeItem} from "../../types/ContentItemTreeItem.tsx";
 import {useToTreeItem} from "../../hooks/useToTreeItem.tsx";
+import {debug} from "vite-plugin-mkcert/dist/lib/logger";
 
 init({data})
 
@@ -56,7 +57,7 @@ export default function ReportMenuItems() {
         }).reduce((result, current) => {
             return {...result, [current.index]: current}
         }, {})
-    }, [])
+    }, [toTreeItem])
 
     const dataProvider = useMemo(() => {
         if (!isSuccess) {
@@ -78,6 +79,8 @@ export default function ReportMenuItems() {
         return dataProvider;
     }, [isSuccess]);
 
+
+
     useEffect(() => {
         const prevTree = dataProvider?.getTree()
         const newTree = mapToTree(contentItems)
@@ -96,6 +99,18 @@ export default function ReportMenuItems() {
         dataProvider?.manuallyUpdateItems(changedIds, newTree)
     }, [contentItems])
 
+    const [prevPathname, setPrevPathname] = useState<string>("")
+    const {pathname} = useLocation()
+    useEffect(()=>{
+        const prevId = prevPathname.startsWith("/report/")? prevPathname.split("/report/")[1] : null
+        const currentId =  pathname.startsWith("/report/")? pathname.split("/report/")[1] : null
+        if(prevId!=currentId) {
+            const changedIds = [prevId, currentId].filter(Boolean) as string[]
+            const newTree = mapToTree(contentItems)
+            dataProvider?.manuallyUpdateItems(changedIds, newTree)
+            setPrevPathname(pathname)
+        }
+    }, [pathname, contentItems])
 
     const rootId = contentItems.filter(it => it.isRoot).map(it => it.id)[0]
     useEffect(()=>{
@@ -215,7 +230,7 @@ class TreeDataProvider implements TreeDataProvider {
     }
 
     public async manuallyUpdateItems(ids: TreeItemIndex[], newTree: Record<TreeItemIndex, ContentItemTreeItem>) {
-        this.data.items = newTree
+        Object.assign(this.data.items ,newTree)
         await this.onDidChangeTreeDataEmitter.emit(ids)
     }
 }
