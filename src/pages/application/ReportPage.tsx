@@ -26,6 +26,7 @@ import {ContentItem} from "../../types/ContentItem.tsx";
 import Button from "../../components/Button.tsx";
 import AdBreakdownFilterButton from "../../components/AdBreakdownFilterButton.tsx";
 import DateRangeDropdown from "../../components/DateRangeDropdown.tsx";
+import Loader from "../../components/Loader.tsx";
 
 export default function ReportPage() {
     const params = useParams();
@@ -50,7 +51,7 @@ export default function ReportPage() {
 
 
     if (isLoading) {
-        return <div>Loading...</div>
+        return <div className="h-screen mt-10"><Loader/></div>
     }
 
     if (isError || error) {

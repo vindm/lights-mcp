@@ -3,21 +3,20 @@ import {AxisBottom, AxisLeft, AxisRight, TickRendererProps} from "@visx/axis";
 import {Group} from "@visx/group";
 import {Text} from "@visx/text";
 import AdvancedBarGroup from "./AdvancedBarGroup.tsx";
-import {createContext, useContext, useEffect, useMemo, useState} from "react";
+import React, {createContext, useContext, useEffect, useMemo, useState} from "react";
 import {
     getMeasurementOptions,
-    useGetMeasurementOptions,
     useGetModelFields,
     useGetQueryResult
 } from "../../api/datamodel.tsx";
 import MeasurementTags from "../MeasurementTags.tsx";
 import {abbrNum} from "../../utils/abbrNum.tsx";
-import {ArrowPathIcon} from "@heroicons/react/20/solid";
 import {ChartLayout} from "./ChartLayout.tsx";
 import {AdBreakdownModel, ChartType} from "../../types/AdBreakdownModel.tsx";
 import {classNames} from "../../utils/classNames.tsx";
-import {animated, useSpring} from "react-spring";
+import {motion, AnimatePresence, stagger} from "framer-motion"
 import {generateAnalogousColors} from "../../utils/generateAnalogousColors.tsx";
+import Loader from "../Loader.tsx";
 
 const RADIUS = 5
 
@@ -27,7 +26,7 @@ const BarChartContext = createContext({
     }
 });
 
-const AnimatedBar = animated(function Bar(props: DrawPathProps) {
+function drawBar(props: DrawPathProps){
     const {x, y, width, height, radius, fill} = props;
     const d = `M${x} ${y + radius} 
            A${radius} ${radius} 0 0 1 ${x + radius} ${y} 
@@ -36,33 +35,30 @@ const AnimatedBar = animated(function Bar(props: DrawPathProps) {
            V${y + height} 
            H${x} 
            V${y + radius}`
-
-    return <path d={d} fill={fill}/>
-})
-
-function SelfAnimatedBar(props: DrawPathProps) {
-    const [init, setInit] = useState(false);
-    useEffect(() => {
-        setInit(true)
-    }, [])
-    //const [isPresent, safeToRemove] = usePresence()
-    const {scale} = useSpring({
-        from: {scale: 0},
-        to: {scale: init /*&& isPresent*/ ? 1 : 0}
-    });
-    const {x} = useSpring({
-        to: {x: props.x}
-    });
-    /*
-    useEffect(() => {
-        !isPresent && setTimeout(safeToRemove, 1000)
-    }, [isPresent])
-     */
-    return <AnimatedBar {...props}
-                        x={x}
-                        y={scale.to(v => props.y * v + (1 - v) * props.yMax)}
-                        height={scale.to(v => v * props.height)}/>
+    return d;
 }
+
+function MotionBar(props: DrawPathProps){
+    const initialDraw = drawBar({...props, height: 0, y: props.yMax})
+    console.log("MB", props.index)
+    return <motion.path initial={{d: initialDraw, opacity: 1}}
+                        animate={{d: drawBar(props), opacity: 1}} fill={props.fill}
+                        exit={{d: initialDraw, opacity: 0}}
+                        layout
+                        transition={{
+                            layout: {
+                                type: "spring",
+                                bounce: 0.8,
+                                duration: 0.6,
+                            },
+                            delay: props.index * 0.012
+                        }}
+    />
+}
+
+
+
+
 
 type BarChartProps = {
     model: AdBreakdownModel;
@@ -173,11 +169,11 @@ export default function BarChart(props: BarChartProps) {
         <div className="relative" style={{minHeight:`${props.height}px`}}>
             {isLoading && <div className="bg-white bg-opacity-40 absolute left-0 right-0 top-0 bottom-0">
                 <div className="absolute h-10 w-10 m-auto left-0 right-0" style={{height: `${props.height}px`, marginTop: `${props.height/3}px`}}>
-                <ArrowPathIcon className="h-10 w-10 animate-spin text-gray-300"/>
+                    <Loader/>
                 </div>
             </div>}
             {data && <BarChartContext.Provider value={contextValue}>
-                <svg width={props.width} height={props.height}>
+                <svg width={props.width} height={props.height} viewBox={`0 0 ${props.width} ${props.height}`}>
                     {[1, 2].indexOf(keys.length) != -1 && <>
                         <AxisLeft scale={yScale[keys[0]]} top={margin.top} left={margin.left}
                                   stroke="#ccc"
@@ -216,14 +212,18 @@ export default function BarChart(props: BarChartProps) {
                             yScale={yScale}
                             color={colorScale}
                         >
-                            {(barGroups) => barGroups.map((barGroup) => (
+                            {(barGroups) => barGroups.map((barGroup, barGroupIndex) => (
                                 <Group key={`bar-group-${barGroup.index}-${barGroup.x0}-${loadedBreakdown}`} left={barGroup.x0}>
-                                        {barGroup.bars.map((bar) => (
-                                                <SelfAnimatedBar x={bar.x} y={bar.y} width={bar.width}
-                                                                 key={`bar-group-${barGroup.index}-${barGroup.x0}-${bar.key}-a`}
+                                    <AnimatePresence>
+                                        {barGroup.bars.map((bar, barIndex) => {
+                                                const index = barGroupIndex*keys.length + barIndex
+                                                return <MotionBar x={bar.x} y={bar.y} width={bar.width}
+                                                                  index={index}
+                                                                 key={`bar-group-${barGroupIndex}-${barIndex}`}
                                                                  height={bar.height} yMax={yMax} radius={5}
                                                                  fill={bar.color}/>
-                                        ))}
+                                        })}
+                                    </AnimatePresence>
                                         {barGroup.bars.map((bar) => (
                                             <Text
                                                 key={`bar-group-${barGroup.index}-${barGroup.x0}-${bar.key}-b`}
@@ -251,6 +251,7 @@ export default function BarChart(props: BarChartProps) {
 }
 
 interface DrawPathProps {
+    index: number,
     yMax: number,
     x: number,
     y: number,

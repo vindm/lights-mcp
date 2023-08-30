@@ -230,7 +230,7 @@ class TreeDataProvider implements TreeDataProvider {
     }
 
     public async manuallyUpdateItems(ids: TreeItemIndex[], newTree: Record<TreeItemIndex, ContentItemTreeItem>) {
-        Object.assign(this.data.items ,newTree)
+        this.data.items = newTree
         await this.onDidChangeTreeDataEmitter.emit(ids)
     }
 }

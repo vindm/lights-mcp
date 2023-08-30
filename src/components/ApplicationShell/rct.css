@@ -240,7 +240,7 @@
 }
 
 .rct-tree-item-button:hover {
-    color: var(--rct-color-focustree-item-hover-text);
+    #color: var(--rct-color-focustree-item-hover-text);
 }
 
 .rct-tree-item-button:active {
