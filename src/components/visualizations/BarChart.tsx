@@ -40,7 +40,6 @@ function drawBar(props: DrawPathProps){
 
 function MotionBar(props: DrawPathProps){
     const initialDraw = drawBar({...props, height: 0, y: props.yMax})
-    console.log("MB", props.index)
     return <motion.path initial={{d: initialDraw, opacity: 1}}
                         animate={{d: drawBar(props), opacity: 1}} fill={props.fill}
                         exit={{d: initialDraw, opacity: 0}}
@@ -48,9 +47,8 @@ function MotionBar(props: DrawPathProps){
                         transition={{
                             layout: {
                                 type: "spring",
-                                bounce: 0.8,
-                                duration: 0.6,
                             },
+                            duration: 0.4,
                             delay: props.index * 0.012
                         }}
     />
@@ -167,11 +165,25 @@ export default function BarChart(props: BarChartProps) {
                                        onChange={model.setVizMeasurements.bind(model, "BAR")}/>}
     >
         <div className="relative" style={{minHeight:`${props.height}px`}}>
-            {isLoading && <div className="bg-white bg-opacity-40 absolute left-0 right-0 top-0 bottom-0">
-                <div className="absolute h-10 w-10 m-auto left-0 right-0" style={{height: `${props.height}px`, marginTop: `${props.height/3}px`}}>
+            <AnimatePresence>
+            {isLoading && <motion.div
+                className="bg-white bg-opacity-60 opacity-0 absolute left-0 right-0 top-0 bottom-0"
+                transition={{
+                    layout: {
+                        type: "spring",
+                    },
+                    duration: 0.5,
+                }}
+                initial={{opacity: 0}}
+                animate={{opacity: 1}}
+                exit={{opacity: 0}}
+            >
+                <div className="absolute h-10 w-32 m-auto left-0 right-0" style={{height: `${props.height}px`, marginTop: `${props.height/3}px`}}>
                     <Loader/>
+                    <div className="text-sm text-center mt-2 ">Fetching insights...</div>
                 </div>
-            </div>}
+            </motion.div>}
+            </AnimatePresence>
             {data && <BarChartContext.Provider value={contextValue}>
                 <svg width={props.width} height={props.height} viewBox={`0 0 ${props.width} ${props.height}`}>
                     {[1, 2].indexOf(keys.length) != -1 && <>
