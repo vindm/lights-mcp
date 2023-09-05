@@ -14,7 +14,7 @@ import {abbrNum} from "../../utils/abbrNum.tsx";
 import {ChartLayout} from "./ChartLayout.tsx";
 import {AdBreakdownModel, ChartType} from "../../types/AdBreakdownModel.tsx";
 import {classNames} from "../../utils/classNames.tsx";
-import {motion, AnimatePresence, stagger} from "framer-motion"
+import {motion, AnimatePresence } from "framer-motion"
 import {generateAnalogousColors} from "../../utils/generateAnalogousColors.tsx";
 import Loader from "../Loader.tsx";
 
@@ -59,6 +59,7 @@ function MotionBar(props: DrawPathProps){
 
 
 type BarChartProps = {
+    workflowId: string,
     model: AdBreakdownModel;
     width: number;
     height: number;
@@ -72,7 +73,7 @@ export default function BarChart(props: BarChartProps) {
     const modelData = model.modelData
 
 
-    const {data: queryResult, isLoading,isSuccess} = useGetQueryResult(model, ChartType.BAR)
+    const {data: queryResult, isLoading,isSuccess} = useGetQueryResult(props.workflowId, model, ChartType.BAR)
     const {data: modelFields} = useGetModelFields(model.getModelName())
     const measurementOptions = getMeasurementOptions(modelFields)
 
@@ -88,8 +89,6 @@ export default function BarChart(props: BarChartProps) {
             setLoadedBreakdown(modelData.breakdown)
         }
     }, [queryResult])
-
-
 
     const margin = {top: 40, bottom: model.includeThumbnail() ? 120 : 40, left: 45, right: 45};
     const xMax = props.width - margin.left - margin.right;
@@ -113,10 +112,6 @@ export default function BarChart(props: BarChartProps) {
     const colorScale = scaleOrdinal<string, string>({
         domain: keys, range: generateAnalogousColors("#3535aa", 20)
     });
-
-
-
-
 
     const firstMeasurementName = keys.length >= 0 ? (modelFields || []).find(it => it.propertyName == modelData.vizMeasurements.BAR[0])?.name : ""
     const secondMeasurementName = keys.length == 2 ? (modelFields || []).find(it => it.propertyName == modelData.vizMeasurements.BAR[1])?.name : ""

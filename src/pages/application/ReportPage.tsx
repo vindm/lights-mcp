@@ -27,6 +27,7 @@ import Button from "../../components/Button.tsx";
 import AdBreakdownFilterButton from "../../components/AdBreakdownFilterButton.tsx";
 import DateRangeDropdown from "../../components/DateRangeDropdown.tsx";
 import Loader from "../../components/Loader.tsx";
+import {useWorkspace} from "../../context/session/hooks/useWorkspace.tsx";
 
 export default function ReportPage() {
     const params = useParams();
@@ -88,6 +89,7 @@ export default function ReportPage() {
             />
 
             <AdBreakdown block={data}
+                         id={report.id}
                          updateFunction={updateData.mutateAsync}/>
 
 
@@ -176,6 +178,7 @@ function ShareReportButton(props: ShareReportButtonProps) {
 }
 
 interface AdBreakdownProps {
+    id: string;
     block: any;
     updateFunction: (data: any) => void;
 }
@@ -193,7 +196,8 @@ const breakdownOptions = [
 ]
 
 function AdBreakdown(props: AdBreakdownProps) {
-    const model = useAdBreakdownModel(props.block, props.updateFunction)
+    const workspaceId = useWorkspace()[0]!.id
+    const model = useAdBreakdownModel({...props.block, workflowId: props.id}, props.updateFunction)
     const modelValue = model.modelData
     const {data: modelFields} = useGetModelFields(model.getModelName())
 
@@ -218,6 +222,7 @@ function AdBreakdown(props: AdBreakdownProps) {
             {(parent) => (
                 <>
                     {selectedChartType == "BAR" && <BarChart
+                        workflowId={props.id}
                         model={model}
                         modelFields={modelFields || []}
                         width={parent.width}

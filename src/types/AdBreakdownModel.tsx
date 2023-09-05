@@ -167,7 +167,7 @@ function createAdBreakdownObj(modelData: AdBreakdownModelValue, setValue: (v: Ad
         },
 
 
-        compileForViz(viz: ChartType): { modelName: string, fields: FieldQuery[], filters: any[] } {
+        compileForViz(viz: ChartType): { modelName: string, fields: FieldQuery[], filters: any[] , dateRange: any} {
             //const period = getDatePeriodsValue(modelData.period)
             if (!Array.isArray(modelData.sort)) {
                 modelData.sort = [modelData.sort];
@@ -196,7 +196,12 @@ function createAdBreakdownObj(modelData: AdBreakdownModelValue, setValue: (v: Ad
                             value: `${modelData.period.start.toString()},${modelData.period.end.toString()}`
                         }]
                     }
-                ].filter(Boolean)
+                ].filter(Boolean),
+                dateRange: {
+                    start: modelData.period.start.toDate(),
+                    end: modelData.period.start.toDate()
+                },
+
 
             }
         },

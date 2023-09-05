@@ -2,6 +2,7 @@ import httpClient from "./backendHttpClient.tsx";
 import {useQuery, UseQueryResult} from "@tanstack/react-query";
 import {objectHash} from "../utils/objectHash.tsx";
 import {AdBreakdownModel, AdBreakdownModelValue, ChartType} from "../types/AdBreakdownModel.tsx";
+import {useWorkspace} from "../context/session/hooks/useWorkspace.tsx";
 
 export function getModelFieldsQueryKey(modelName: string) {
     return ["getModelFields", modelName];
@@ -45,11 +46,14 @@ interface QueryResultItem {
 }
 
 
-export function useGetQueryResult(model: AdBreakdownModel, selectedChart: ChartType): UseQueryResult<QueryResultItem[]> {
+export function useGetQueryResult(workflowId: string, model: AdBreakdownModel, selectedChart: ChartType): UseQueryResult<QueryResultItem[]> {
     if (!selectedChart) selectedChart = model.modelData.selectedChartType;
+    const workspace = useWorkspace()[0]!
     return useQuery({
         queryKey: getQueryResultKey(model.modelData, selectedChart),
-        queryFn: () => httpClient.post(`/data/query-result`, model.compileForViz(selectedChart))
+        queryFn: () => httpClient.post(`/data/query-result`, {
+            ...model.compileForViz(selectedChart), workflowId, workspaceId: workspace.id
+        })
     })
 }
 

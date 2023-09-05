@@ -36,7 +36,7 @@ export default function MeasurementTags(props: MeasurementTagsProps) {
             <Button
                 color="default"
                 className="inline-flex cursor-default justify-center items-center gap-x-1.5">
-                <div className="w-4 h-4 inline-block" style={{backgroundColor: props.colorScale(it)}}></div>
+                <div className="w-4 h-4 inline-block rounded-sm" style={{backgroundColor: props.colorScale(it)}}></div>
                 {props.options.find(v => v.value == it)?.label}
                 {!props.disabled && <XMarkIcon className="-mr-1 h-5 w-5 text-gray-400 cursor-pointer" aria-hidden="true"
                                                onClick={() => removeValue(it)}/>}

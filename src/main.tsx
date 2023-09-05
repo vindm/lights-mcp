@@ -12,7 +12,6 @@ import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 
 import Application from "./pages/application/Application.tsx";
 import Signup from "./pages/authentication/Signup.tsx";
-import Splash from "./pages/Splash.tsx";
 import {SessionProvider} from "./context/session/SessionContext.tsx";
 import ConfirmUser from "./pages/authentication/ConfirmUser.tsx";
 import Authentication from "./pages/authentication/Authentication.tsx";

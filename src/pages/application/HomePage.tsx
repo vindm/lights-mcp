@@ -1,17 +1,18 @@
 import './Home.css'
-import PeriodDropdown from "../../components/PeriodDropdown.tsx";
 import {ParentSize} from "@visx/responsive";
 import BarChart from "../../components/visualizations/BarChart.tsx";
 import LineChart from "../../components/visualizations/LineChart.tsx";
 import {useGetModelFields} from "../../api/datamodel.tsx";
 import {useAdPlatformBreakdownModel} from "../../hooks/useAdPlatformBreakdownModel.tsx";
 import DateRangeDropdown from "../../components/DateRangeDropdown.tsx";
+import {useWorkspace} from "../../context/session/hooks/useWorkspace.tsx";
 
 
 function HomePage() {
     const model = useAdPlatformBreakdownModel({})
     const modelValue = model.modelData
     const {data: modelFields} = useGetModelFields(model.getModelName())
+    const workspace = useWorkspace()[0]!
 
     //const [modalData, setModalData] = useState<any | null>(null)
     const selectedChartType = modelValue.selectedChartType || "BAR"
@@ -28,6 +29,7 @@ function HomePage() {
                 {(parent) => (
                     <>
                         {selectedChartType == "BAR" && <BarChart
+                            workflowId={workspace.id + "-home"}
                             model={model}
                             modelFields={modelFields || []}
                             width={parent.width}
