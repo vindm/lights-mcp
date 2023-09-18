@@ -1,13 +1,7 @@
 import React, {Fragment, useCallback, useEffect, useState} from "react";
+import {CopyToClipboard} from 'react-copy-to-clipboard';
 import ContentEditable, {ContentEditableEvent} from "react-contenteditable";
 import {useParams} from "react-router-dom";
-import DefaultDropdown from "../../components/DefaultDropdown.tsx";
-import {useAdBreakdownModel} from "../../types/AdBreakdownModel.tsx";
-import {platformOptions} from "../../constants/PlatformOptions.tsx";
-import {ParentSize} from "@visx/responsive";
-import BarChart from "../../components/visualizations/BarChart.tsx";
-import {useGetModelFields} from "../../api/datamodel.tsx";
-import AdBreakdownSidebar from "../../components/AdBreakdownSidebar.tsx";
 import {
     useGetContentItem,
     usePublishReportMutation,
@@ -16,18 +10,15 @@ import {
     useUpdateContentItemDescriptionMutation,
     useUpdateContentItemNameMutation
 } from "../../api/contentItem.tsx";
-import {AdBreakdownTable} from "../../components/visualizations/AdBreakdownTable.tsx";
 import {Menu, Transition} from "@headlessui/react";
 import {SparklesIcon, UserPlusIcon} from "@heroicons/react/20/solid";
 import {classNames} from "../../utils/classNames.tsx";
 import environmentConfig from "../../config/environmentConfig.tsx";
-import LineChart from "../../components/visualizations/LineChart.tsx";
 import {ContentItem} from "../../types/ContentItem.tsx";
 import Button from "../../components/Button.tsx";
-import AdBreakdownFilterButton from "../../components/AdBreakdownFilterButton.tsx";
-import DateRangeDropdown from "../../components/DateRangeDropdown.tsx";
 import Loader from "../../components/Loader.tsx";
-import {useWorkspace} from "../../context/session/hooks/useWorkspace.tsx";
+import {ReportContent} from "./ReportContent.tsx";
+import {VideoPlayerModal} from "../../components/VideoPlayerModal.tsx";
 
 export default function ReportPage() {
     const params = useParams();
@@ -71,6 +62,7 @@ export default function ReportPage() {
         <div key={params.uuid} className="relative">
             {report && <ShareReportButton report={report} className="right-0 top-0 absolute"/>}
 
+
             <span className="text-[2rem] mr-2">
                 {report.icon? <em-emoji {...report.icon} />: <em-emoji id="bar_chart"/>}
             </span>
@@ -88,8 +80,9 @@ export default function ReportPage() {
                 className="outline-none text-sm text-gray-500"
             />
 
-            <AdBreakdown block={data}
+            <ReportContent block={data}
                          id={report.id}
+                         workspaceId={report.workspaceId}
                          updateFunction={updateData.mutateAsync}/>
 
 
@@ -107,6 +100,17 @@ function ShareReportButton(props: ShareReportButtonProps) {
 
     const publishReport = usePublishReportMutation(report.id)
     const unpublishReport = useUnpublishReportMutation(report.id)
+
+    const url = environmentConfig.domain + "/" + report.publicKey
+    const [copied, setCopied] = useState(false)
+
+    useEffect(()=>{
+        if(copied){
+            // set it back to default state after a while
+            setTimeout(()=>{setCopied(false)}, 1000)
+        }
+
+    }, [copied])
 
     return <Menu as="div" className={classNames("inline-block text-left", props.className)}>
         <div>
@@ -148,15 +152,17 @@ function ShareReportButton(props: ShareReportButtonProps) {
                     <div className="flex items-center">
                         <span className="flex-1 text-sm text-indigo-600"> This report is live <SparklesIcon
                             className="inline-block h-5 w-5 -mt-2"/> </span>
+                        <CopyToClipboard text={url} onCopy={() => setCopied(true)}>
                         <button
                             onClick={() => publishReport.mutate()}
                             className="border-gray-800 rounded text-gray-800 px-2 py-1 text-xs font-semibold shadow-sm hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-                        >Copy link
+                        >{copied?"Copied!":"Copy link"}
                         </button>
+                        </CopyToClipboard>
                     </div>
                     <input
                         type="text"
-                        value={environmentConfig.domain + "/" + report.publicKey}
+                        value={url}
                         className="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
                     />
 
@@ -177,70 +183,3 @@ function ShareReportButton(props: ShareReportButtonProps) {
 
 }
 
-interface AdBreakdownProps {
-    id: string;
-    block: any;
-    updateFunction: (data: any) => void;
-}
-
-const breakdownOptions = [
-    {label: "Ad name", value: "adName"},
-    {label: "Adset name", value: "adsetName"},
-    {label: "Campaign name", value: "campaignName"},
-    {label: "Video", value: "videoName"},
-    {label: "Image", value: "imageName"},
-    {label: "Copy", value: "copy"},
-    {label: "Headline", value: "title"},
-    {label: "Landing page", value: "linkUrl"},
-
-]
-
-function AdBreakdown(props: AdBreakdownProps) {
-    const workspaceId = useWorkspace()[0]!.id
-    const model = useAdBreakdownModel({...props.block, workflowId: props.id}, props.updateFunction)
-    const modelValue = model.modelData
-    const {data: modelFields} = useGetModelFields(model.getModelName())
-
-
-    const [modalData, setModalData] = useState<any | null>(null)
-    const selectedChartType = modelValue.selectedChartType || "BAR"
-
-    return <div>
-        {modalData && <AdBreakdownSidebar modelValue={modelValue}
-                                          modelName={model.getModelName()}
-                                          data={modalData}
-                                          closeModal={()=>setModalData(null)}
-        />}
-        <div className="mt-10 flex items-start gap-2">
-            <DefaultDropdown options={platformOptions} value={modelValue.platform} onChange={model.setPlatform}/>
-            <DateRangeDropdown value={modelValue.period} onChange={model.setPeriod} className=""/>
-            <DefaultDropdown label="Break down by" options={breakdownOptions || []} value={modelValue.breakdown}
-                             onChange={model.setBreakdown} className=""/>
-            <AdBreakdownFilterButton value={modelValue.filters} onChange={model.setFilters}/>
-        </div>
-        <ParentSize>
-            {(parent) => (
-                <>
-                    {selectedChartType == "BAR" && <BarChart
-                        workflowId={props.id}
-                        model={model}
-                        modelFields={modelFields || []}
-                        width={parent.width}
-                        height={450}
-                        openData={setModalData}
-                    />}
-                    {selectedChartType == "LINE" && <LineChart
-                        model={model}
-                        width={parent.width}
-                        height={450}
-                        openData={setModalData}
-                    />}
-                </>
-            )}
-        </ParentSize>
-        <div className="border border-gray-200 mt-4 rounded-md">
-            <AdBreakdownTable model={model} modelFields={modelFields || []} openData={setModalData}/>
-        </div>
-
-    </div>
-}

@@ -24,7 +24,8 @@ export default function useAuthenticateUser(): (req: AuthenticateUserRequest) =>
                 .then((result: CognitoUserSession | undefined) => {
                     const cognitoUser = cognitoUserPool.getCurrentUser()!
                     cognitoUser.setSignInUserSession(result!)
-                    backendHttpClient.addAuthentificationHeaders(cognitoUser)
+                    console.log("here", cognitoUser)
+                    //backendHttpClient.addAuthentificationHeaders(cognitoUser)
                     setCognitoSession(result)
                     setCognitoUser(cognitoUser)
 

@@ -2,9 +2,15 @@ import React, {ReactNode, useEffect} from "react";
 import cognitoUserPool from "./cognitoUserPool.tsx";
 import {cbWrapper} from "../../utils/cbWrapper.tsx";
 import backendHttpClient from "../../api/backendHttpClient.tsx";
-import {CognitoUserAttribute, CognitoUserSession} from "amazon-cognito-identity-js";
+import {
+    CognitoUser,
+    CognitoUserAttribute,
+    CognitoUserSession,
+    ICognitoUserData,
+    ICognitoUserSessionData
+} from "amazon-cognito-identity-js";
 import {Workspace} from "../../types/Workspace.tsx";
-import {getWorkspaceFromLocalStorage} from "../../api/workspace.tsx";
+import {getWorkspaceFromLocalStorage, useSetWorkspaceFromLocalStorageEffect} from "../../api/workspace.tsx";
 
 interface SessionContextType {
     user: any | null;
@@ -13,8 +19,8 @@ interface SessionContextType {
     setUser: (user: any) => void;
     setCognitoUser: (user: any) => void;
     setCognitoSession: (session: any) => void;
-    cognitoSession: any | null;
-    cognitoUser: any | null;
+    cognitoSession: CognitoUserSession | null;
+    cognitoUser: CognitoUser | null;
 
 
 }
@@ -48,6 +54,7 @@ const SessionProvider: React.FC<{ children: ReactNode | ReactNode[] }> = ({child
     const [cognitoUser, setCognitoUser] = React.useState<any | null>(cognitoUserPool.getCurrentUser());
 
 
+
     useEffect(() => {
         (async function () {
             // set authentication header
@@ -55,7 +62,6 @@ const SessionProvider: React.FC<{ children: ReactNode | ReactNode[] }> = ({child
             if (cognitoUser) {
                 const s = await cbWrapper<CognitoUserSession>(cognitoUser.getSession.bind(cognitoUser))
                 if (s?.isValid()) {
-                    backendHttpClient.addAuthentificationHeaders(cognitoUser)
                     setCognitoSession(s)
                     const attributes = cbWrapper<CognitoUserAttribute[]>(cognitoUser.getUserAttributes.bind(cognitoUser))
                     console.log(s, attributes)
@@ -65,9 +71,10 @@ const SessionProvider: React.FC<{ children: ReactNode | ReactNode[] }> = ({child
             }
 
             // get workspace
-            setWorkspace(await getWorkspaceFromLocalStorage())
         })()
     }, [])
+
+    useSetWorkspaceFromLocalStorageEffect();
 
     return (
         <SessionContext.Provider value={{

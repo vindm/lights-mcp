@@ -3,13 +3,14 @@ import {AxisBottom, AxisLeft, AxisRight, TickRendererProps} from "@visx/axis";
 import {Group} from "@visx/group";
 import {Text} from "@visx/text";
 import AdvancedBarGroup from "./AdvancedBarGroup.tsx";
-import React, {createContext, useContext, useEffect, useMemo, useState} from "react";
+import React, {createContext, useContext, useEffect, useMemo, useRef, useState} from "react";
 import {
-    getMeasurementOptions,
+    AdBreakdownResult,
+    getMeasurementOptions, getQueryResultKey,
     useGetModelFields,
-    useGetQueryResult
+    useGetQueryResult, useQueryResultPusher
 } from "../../api/datamodel.tsx";
-import MeasurementTags from "../MeasurementTags.tsx";
+import MetricsTags from "../MetricsTags.tsx";
 import {abbrNum} from "../../utils/abbrNum.tsx";
 import {ChartLayout} from "./ChartLayout.tsx";
 import {AdBreakdownModel, ChartType} from "../../types/AdBreakdownModel.tsx";
@@ -27,7 +28,8 @@ const BarChartContext = createContext({
 });
 
 function drawBar(props: DrawPathProps){
-    const {x, y, width, height, radius, fill} = props;
+    const {x, y, width, height,  fill} = props;
+    const radius = Math.min(props.radius,height)
     const d = `M${x} ${y + radius} 
            A${radius} ${radius} 0 0 1 ${x + radius} ${y} 
            H${x + width - radius} 
@@ -59,7 +61,7 @@ function MotionBar(props: DrawPathProps){
 
 
 type BarChartProps = {
-    workflowId: string,
+    workspaceId: string,
     model: AdBreakdownModel;
     width: number;
     height: number;
@@ -73,7 +75,9 @@ export default function BarChart(props: BarChartProps) {
     const modelData = model.modelData
 
 
-    const {data: queryResult, isLoading,isSuccess} = useGetQueryResult(props.workflowId, model, ChartType.BAR)
+    const {data: result, isLoading,isSuccess} = useGetQueryResult(model, ChartType.BAR)
+    useQueryResultPusher(result?.workflowId, getQueryResultKey(model.modelData, ChartType.BAR))
+    const queryResult = result?.result
     const {data: modelFields} = useGetModelFields(model.getModelName())
     const measurementOptions = getMeasurementOptions(modelFields)
 
@@ -90,15 +94,26 @@ export default function BarChart(props: BarChartProps) {
         }
     }, [queryResult])
 
-    const margin = {top: 40, bottom: model.includeThumbnail() ? 120 : 40, left: 45, right: 45};
-    const xMax = props.width - margin.left - margin.right;
+    const firstMeasurementName = keys.length <= 2 ? (modelFields || []).find(it => it.propertyName == modelData.vizMeasurements.BAR[0])?.name : ""
+    const secondMeasurementName = keys.length == 2 ? (modelFields || []).find(it => it.propertyName == modelData.vizMeasurements.BAR[1])?.name : ""
+
+    const margin = {top: 40, bottom: model.includeThumbnail() ? 120 : 40, left: firstMeasurementName?45:0, right: secondMeasurementName?45: 0};
+    console.log("MARGIN", margin)
+    function calculateDynamicWidth(){
+        const itemSize = (data||[]).length
+        const metrics = (keys||[]).length
+        return Math.max((metrics*36+20) * itemSize, props.width)
+    }
+    const dynamicWidth = calculateDynamicWidth()
+
+    const xMax = dynamicWidth - margin.left - margin.right;
     const yMax = props.height - margin.top - margin.bottom;
 
     const xScale = scaleBand<string>({
-        domain: (data || []).map(d => d[loadedBreakdown]), padding: 0.1, range: [0, xMax]
+        domain: (data || []).map(d => d[loadedBreakdown]), padding: 0.2, range: [0, xMax]
     });
 
-    const space = Math.max((xScale.bandwidth() - 80 * keys.length) / 2, 0)
+    const space = Math.max((xScale.bandwidth() - 80 * keys.length) / 2, 0   )
     const x1Scale = scaleBand<string>({
         domain: keys, padding: 0.2, range: [space, xScale.bandwidth() - space]
     })
@@ -113,8 +128,6 @@ export default function BarChart(props: BarChartProps) {
         domain: keys, range: generateAnalogousColors("#3535aa", 20)
     });
 
-    const firstMeasurementName = keys.length >= 0 ? (modelFields || []).find(it => it.propertyName == modelData.vizMeasurements.BAR[0])?.name : ""
-    const secondMeasurementName = keys.length == 2 ? (modelFields || []).find(it => it.propertyName == modelData.vizMeasurements.BAR[1])?.name : ""
 
     const axisTickFormat = (propertyName: string, value: any) => {
         const renderFormat = (modelFields || []).find(it => it.propertyName == propertyName)?.renderFormat
@@ -153,34 +166,16 @@ export default function BarChart(props: BarChartProps) {
     return <ChartLayout
         currentChart={ChartType.BAR}
         setCurrentChart={model.setChartType.bind(model)}
-        chartOptions={measurementOptions && <MeasurementTags options={measurementOptions} className="flex-1"
-                                       value={modelData.vizMeasurements?.BAR}
-                                       disabled={props.disabled}
-                                       colorScale={colorScale}
-                                       onChange={model.setVizMeasurements.bind(model, "BAR")}/>}
+        chartOptions={measurementOptions && <MetricsTags options={measurementOptions} className="flex-1"
+                                                         value={modelData.vizMeasurements?.BAR}
+                                                         disabled={props.disabled}
+                                                         colorScale={colorScale}
+                                                         onChange={model.setVizMeasurements.bind(model, "BAR")}/>}
     >
-        <div className="relative" style={{minHeight:`${props.height}px`}}>
-            <AnimatePresence>
-            {isLoading && <motion.div
-                className="bg-white bg-opacity-60 opacity-0 absolute left-0 right-0 top-0 bottom-0"
-                transition={{
-                    layout: {
-                        type: "spring",
-                    },
-                    duration: 0.5,
-                }}
-                initial={{opacity: 0}}
-                animate={{opacity: 1}}
-                exit={{opacity: 0}}
-            >
-                <div className="absolute h-10 w-32 m-auto left-0 right-0" style={{height: `${props.height}px`, marginTop: `${props.height/3}px`}}>
-                    <Loader/>
-                    <div className="text-sm text-center mt-2 ">Fetching insights...</div>
-                </div>
-            </motion.div>}
-            </AnimatePresence>
+        <div className="relative" style={{height:`${props.height}px`, width: `${props.width}px`, overflowX: 'scroll', overflowY: 'hidden'}}>
+            <LoadingScreen height={props.height} queryResult={result}/>
             {data && <BarChartContext.Provider value={contextValue}>
-                <svg width={props.width} height={props.height} viewBox={`0 0 ${props.width} ${props.height}`}>
+                <svg width={dynamicWidth} height={props.height} viewBox={`0 0 ${dynamicWidth} ${props.height}`}>
                     {[1, 2].indexOf(keys.length) != -1 && <>
                         <AxisLeft scale={yScale[keys[0]]} top={margin.top} left={margin.left}
                                   stroke="#ccc"
@@ -220,7 +215,7 @@ export default function BarChart(props: BarChartProps) {
                             color={colorScale}
                         >
                             {(barGroups) => barGroups.map((barGroup, barGroupIndex) => (
-                                <Group key={`bar-group-${barGroup.index}-${barGroup.x0}-${loadedBreakdown}`} left={barGroup.x0}>
+                                <Group key={`bar-group-${barGroup.index}-${loadedBreakdown}`} left={barGroup.x0}>
                                     <AnimatePresence>
                                         {barGroup.bars.map((bar, barIndex) => {
                                                 const index = barGroupIndex*keys.length + barIndex
@@ -284,7 +279,7 @@ const XTick = (props: TickRendererProps) => {
                   rx="6" ry="6"
                   className={classNames("imageBorder", hoverState ? "opacity-100" : "opacity-30")}
             />
-            <image width={64} height={64} x={props.x - 32} y={props.y + 3} href={item["thumbnailDataUrl"]}
+            <image width={64} height={64} x={props.x - 32} y={props.y + 3} href={item["thumbnailUrl"]}
                    clip-path="inset(0% round 4px)"
                    className="cursor-pointer" onClick={() => context.openData(item)}
                    onMouseEnter={() => setHoverState(true)} onMouseLeave={() => setHoverState(false)}/>
@@ -299,4 +294,60 @@ const XTick = (props: TickRendererProps) => {
 
 function roundToDecimal(num) {
     return Math.round((num + Number.EPSILON) * 100) / 100
+}
+
+type LoadingScreenProps = {
+    show: boolean,
+    height: number,
+    queryResult: AdBreakdownResult|undefined
+}
+function LoadingScreen(props: LoadingScreenProps) {
+    const {queryResult} = props
+    const {adsMetaCompleted, adsMetaPercentage, status } = queryResult ||{}
+    const statusText = parseToNaturalLanguage(status||"")
+    const statusPercentage = (adsMetaPercentage == undefined || adsMetaPercentage == 1 )? "" : `${Math.round((adsMetaPercentage||0)*100)} %`
+
+    return <AnimatePresence>
+        {!adsMetaCompleted && <motion.div
+            className="bg-white bg-opacity-60 opacity-0 absolute left-0 right-0 top-0 bottom-0"
+            transition={{
+                layout: {
+                    type: "spring",
+                },
+                duration: 0.5,
+            }}
+            initial={{opacity: 0}}
+            animate={{opacity: 1}}
+            exit={{opacity: 0}}
+        >
+            <div className="absolute h-10 w-full m-auto left-0 right-0"
+                 style={{height: `${props.height}px`, marginTop: `${props.height / 3}px`}}>
+                <Loader/>
+                <div className="text-sm text-center mt-2 ">{statusText} </div>
+                <div className="text-xs text-center">{statusPercentage}</div>
+            </div>
+        </motion.div>}
+    </AnimatePresence>
+}
+
+function parseToNaturalLanguage(s: string) {
+    // Split by underscore
+    const words = s.split('_');
+
+    // Convert to title case
+    const titleCased = words.map((word: string, index: number) => {
+        if(index ==0) {
+            return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+        }
+        return word.toLowerCase()
+    }).join(' ');
+
+    // Check for certain keywords to add ellipsis or other punctuation
+    if (titleCased.includes("Fetching")) {
+        return titleCased + "...";
+    } else if (titleCased.includes("Completed")) {
+        return titleCased;
+    } else {
+        return titleCased;
+    }
 }

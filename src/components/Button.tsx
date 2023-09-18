@@ -1,13 +1,14 @@
 import {classNames} from "../utils/classNames.tsx";
-import {ComponentProps, ComponentType, ReactNode} from "react";
+import {Button as AriaButton, ButtonProps as AriaButtonProps} from "react-aria-components"
+import {ComponentProps, ComponentType, ForwardedRef, ReactNode,} from "react";
 
 type ButtonSize = "xs" | "sm" | "md" | "lg" | "xl"
 type ButtonColor = "primary" | "default"
 
-export interface ButtonProps extends ComponentProps<'button'> {
+export interface ButtonProps extends AriaButtonProps {
     size?: ButtonSize,
+    isDisabled?: boolean,
     component?: ComponentType<any>
-    children?: ReactNode | ReactNode[],
     color?: ButtonColor,
     type?: "button" | "submit",
     wFull?: boolean,
@@ -34,12 +35,16 @@ function getButtonSizeClasses(size: ButtonSize) {
     }
 }
 
-function getButtonColor(color: ButtonColor) {
+function getButtonColor(color: ButtonColor, disabled: boolean) {
     if (color == "primary") {
         return "bg-primary-4 hover:bg-primary-5 focus-visible:outline-primary-5 text-white"
     }
     if (color == "default") {
-        return "bg-white text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50"
+        if (disabled) {
+            return "bg-gray-100 text-gray-900 ring-1 ring-inset ring-gray-300"
+        } else {
+            return "bg-white text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50"
+        }
     }
 }
 
@@ -65,8 +70,10 @@ function getLoader() {
 }
 
 
-export default function Button(props: ButtonProps) {
-    const {isLoading,
+export default function Button(props: ButtonProps, ref: ForwardedRef<HTMLButtonElement>) {
+    const {
+        isLoading,
+        isDisabled,
         type,
         size,
         color,
@@ -76,23 +83,36 @@ export default function Button(props: ButtonProps) {
         ...rest
     } = props;
     const baseClasses = "font-semibold font-semibold shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 "
-    const loadingComponent = isLoading && getLoader()
-    const Component = props.component || "button"
+    const loadingComponent = getLoader()
+    const Component = props.component || AriaButton
+
+    const renderedChildren = (typeof (children) == "function") ? (
+            isLoading ? function (renderProps: any) {
+                return <>{loadingComponent}
+                    <div className="flex-1 -ml-4">{children(renderProps)}</div>
+                </>
+            } : children
+        ) :
+        (isLoading)
+            ? <>{loadingComponent}
+                <div className="flex-1 -ml-4">{children}</div>
+            </>
+            : children
 
     return <Component
         type={type}
         className={classNames(
             baseClasses,
-            getButtonSizeClasses(size||"sm"),
-            getButtonColor(color||"primary"),
+            getButtonSizeClasses(size || "sm"),
+            getButtonColor(color || "primary", isDisabled === true),
             shouldBeFlex(props),
             wFull && "w-full",
+            isDisabled ? "cursor-default" : "cursor-pointer",
             className
         )}
         {...rest}
     >
-        {loadingComponent}
-        {isLoading ? <div className="flex-1 -ml-4">{children}</div> : children}
+        {renderedChildren}
     </Component>
 
 

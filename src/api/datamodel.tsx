@@ -1,8 +1,9 @@
-import httpClient from "./backendHttpClient.tsx";
-import {useQuery, UseQueryResult} from "@tanstack/react-query";
+import httpClient  from "./backendHttpClient.tsx";
+import {useQuery, useQueryClient, UseQueryResult} from "@tanstack/react-query";
 import {objectHash} from "../utils/objectHash.tsx";
 import {AdBreakdownModel, AdBreakdownModelValue, ChartType} from "../types/AdBreakdownModel.tsx";
-import {useWorkspace} from "../context/session/hooks/useWorkspace.tsx";
+import pusher from "../services/pusher.tsx";
+import {useEffect} from "react";
 
 export function getModelFieldsQueryKey(modelName: string) {
     return ["getModelFields", modelName];
@@ -45,17 +46,49 @@ interface QueryResultItem {
     [prop: string]: any
 }
 
+export interface AdBreakdownResult {
+    workflowId: string,
+    percentage: number,
+    status: string,
+    completed: boolean,
+    adsMetaCompleted: boolean,
+    adsMetaPercentage: number,
+    result: QueryResultItem[]
+}
 
-export function useGetQueryResult(workflowId: string, model: AdBreakdownModel, selectedChart: ChartType): UseQueryResult<QueryResultItem[]> {
+
+export function useGetQueryResult(model: AdBreakdownModel, selectedChart: ChartType): UseQueryResult<AdBreakdownResult> {
     if (!selectedChart) selectedChart = model.modelData.selectedChartType;
-    const workspace = useWorkspace()[0]!
     return useQuery({
         queryKey: getQueryResultKey(model.modelData, selectedChart),
-        queryFn: () => httpClient.post(`/data/query-result`, {
-            ...model.compileForViz(selectedChart), workflowId, workspaceId: workspace.id
-        })
+        queryFn: () => httpClient.post(`/data/stats`, {
+            ...model.compileForViz(selectedChart), workspaceId: model.modelData.workspaceId
+        }),
     })
 }
+
+export function useQueryResultPusher(workflowId?: string, queryKey?: any[]){
+    const queryClient = useQueryClient();
+    return useEffect(()=>{
+        if(workflowId){
+            const channel = pusher.subscribe(workflowId)
+            const unsubscribe = ()=>{
+                channel.unbind("status.update");
+                pusher.unsubscribe(workflowId)
+            }
+            channel.bind("status.update", (data:AdBreakdownResult)=>{
+                queryClient.setQueryData(queryKey!, ()=>data)
+                if(data.adsMetaCompleted){
+                    unsubscribe()
+                    queryClient.invalidateQueries({queryKey})
+                }
+            })
+
+            return unsubscribe
+        }
+    }, [workflowId])
+}
+
 
 
 export function getFacebookAdCreativeAsset(data: { workspaceId: string, query: any }): Promise<any> {

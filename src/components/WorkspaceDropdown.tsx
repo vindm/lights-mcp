@@ -30,7 +30,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
                 <Menu.Button
                     className="mb-2 flex items-center w-full group gap-x-1 rounded-md p-1 text-sm font-bold leading-6 text-gray-700">
 
-                    <AvatarInitials name={workspace?.name} className="bg-gray-400 mr-1"/>
+                    {workspace.logo ? <img src={workspace.logo} className="mr-1 h-5 w-5" />: <AvatarInitials name={workspace?.name} className="bg-gray-400 mr-1"/>}
                     <span className="flex-1 text-left">
                     {workspace?.name || "Select Workspace"}
                     </span>
@@ -56,10 +56,10 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
                                         onClick={() => setWorkspace(it)}
                                         className={classNames(
                                             active ? 'bg-gray-100 text-gray-900' : 'text-gray-700',
-                                            'group flex items-center px-4 py-2 text-sm'
+                                            'group flex items-center px-4 py-2 text-sm cursor-pointer'
                                         )}
                                     >
-                                        <UsersIcon className="mr-3 h-5 w-5 text-gray-400 group-hover:text-gray-500"/>
+                                        {it.logo ? <img src={it.logo} className="mr-1 h-5 w-5" />: <AvatarInitials name={it?.name} className="bg-gray-400 mr-1"/>}
                                         {it.name}
                                     </a>
                                 )}

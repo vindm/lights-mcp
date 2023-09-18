@@ -2,7 +2,6 @@
     This file translates a graphical representation of the ad breakdown into a BI query.
  */
 
-import {DatePeriod, getDatePeriodsValue} from "../constants/DatePeriodsValues.tsx";
 import {useEffect, useMemo, useState} from "react";
 import {FieldQuery} from "./FieldQuery.tsx";
 import {CalendarDate, getLocalTimeZone, today} from "@internationalized/date";
@@ -21,6 +20,7 @@ export enum Platform {
 
 
 export interface AdBreakdownModelValue {
+    workspaceId: string
     selectedChartType: ChartType,
     platform: Platform,
     period: any,
@@ -72,6 +72,7 @@ function createInterval(days){
 }
 function init(initValue: any): AdBreakdownModelValue {
     return {
+        workspaceId: initValue.workspaceId,
         platform: Platform.META,
         period: initValue.period?.start ? createPeriod(initValue.period): createInterval(14),
         breakdown: initValue.breakdown || "adName",
@@ -85,7 +86,7 @@ function init(initValue: any): AdBreakdownModelValue {
         vizMeasurements: {
             BAR: initValue.vizMeasurements?.BAR || ["spend", "clicks"],
             LINE: initValue.vizMeasurements?.LINE || ["spend"],
-            TABLE: initValue.vizMeasurements?.TABLE || ["spend", "socialSpend", "clicks", "views", "reach"],
+            TABLE: initValue.vizMeasurements?.TABLE || ["spend", "clicks", "views", "reach"],
         },
         vizAttributes: {
             BAR: initValue.vizAttributes?.BAR || [],
@@ -176,7 +177,7 @@ function createAdBreakdownObj(modelData: AdBreakdownModelValue, setValue: (v: Ad
             return {
                 modelName: this.getModelName(),
                 fields: [
-                    this.includeThumbnail() && {name: "thumbnailDataUrl", type: "ANY_VALUE"},
+                    this.includeThumbnail() && {name: "thumbnailUrl", type: "ANY_VALUE"},
                     {name: modelData.breakdown, type: "DIMENSION"},
                     ...modelData.vizAttributes[viz].map(it => ({name: it, type: "DIMENSION"})),
                     //...period.map(it => ({name: it.name, type: "FILTER", sql: it.sql})),

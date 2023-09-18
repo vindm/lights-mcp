@@ -8,7 +8,7 @@ import {ExclamationCircleIcon} from "@heroicons/react/20/solid";
 import {AdAccountListController} from "./CreateWorkspaceModal/AdAccountListController.tsx";
 import Button from "./Button.tsx";
 
-const cleanFormState = {name: "", adAccounts: []}
+const cleanFormState = {name: "", adAccounts: [], website: ""}
 
 interface CreateWorkspaceFormProps{
     onSuccess: ()=>void
@@ -27,8 +27,6 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
             reset(cleanFormState)
         }
     }));
-
-
 
     const setWorkspace = useWorkspace()[1]
     const queryClient = useQueryClient()
@@ -75,6 +73,31 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
                             Please type in a workspace name
                         </p>}
 
+                    <label htmlFor="name"
+                           className="block mt-3 text-sm font-medium leading-6 text-gray-900">
+                        Website:
+                    </label>
+                    <div className="relative mt-2 rounded-md shadow-sm">
+                        <input
+                            type="text"
+                            id="website"
+                            className={classNames("w-full rounded-md border-0 py-1.5 pr-10 ring-1 sm:leading-6", errors.name ? "text-red-900 ring-inset ring-red-300 placeholder:text-red-300 focus:ring-2 focus:ring-inset focus:ring-red-500 sm:text-sm" : "ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm")}
+                            placeholder="E.g. www.coca-cola.com"
+                            aria-invalid="true"
+                            aria-describedby="email-error"
+                            {...register("website", {required: true})}
+                        />
+                        {errors.website && <div
+                            className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
+                            <ExclamationCircleIcon className="h-5 w-5 text-red-500"
+                                                   aria-hidden="true"/>
+                        </div>}
+                    </div>
+                    {errors.website &&
+                        <p className="mt-2 text-sm text-red-600" id="email-error">
+                            Please type in a website
+                        </p>}
+
                     <label htmlFor="adAccounts"
                            className="block mt-3 text-sm font-medium leading-6 text-gray-900">
                         Connect your ad accounts:
@@ -101,7 +124,7 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
             </div>
         </div>
         <div className="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse">
-            <Button size="sm" color="primary" isLoading={isSubmitting}>
+            <Button type="submit" size="sm" color="primary" isLoading={isSubmitting}>
                 {isSubmitting ? "Creating..." : "Create"}
             </Button>
         </div>

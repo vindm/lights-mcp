@@ -12,9 +12,7 @@ import {
     useButton,
     useCalendarCell,
     useCalendarGrid,
-    useDateField,
     useDateRangePicker,
-    useDateSegment,
     useDialog,
     useFocusRing,
     useLocale,
@@ -22,11 +20,12 @@ import {
     useRangeCalendar
 } from "react-aria";
 import {
+    CalendarDate,
     createCalendar,
     getDayOfWeek,
     getLocalTimeZone,
     getWeeksInMonth,
-    isSameDay,
+    isSameDay, startOfMonth, startOfWeek,
     today
 } from "@internationalized/date";
 
@@ -54,11 +53,18 @@ export default function DateRangeDropdown(props: PeriodDropdownProps) {
 
     const buttonRef = useRef()
 
-    function createIntervalOnChange(days){
-        const t = today(getLocalTimeZone())
+    function createIntervalOnChange(subtractDays: number, t: CalendarDate){
+
         state.close()
-        return props.onChange({start: t.subtract({days}), end: t})
+        return props.onChange({start: t.subtract({days: subtractDays}), end: t})
     }
+
+    const now = today(getLocalTimeZone())
+    const lastWeek = startOfWeek(now, 'en-US')
+    const lastMonth = startOfMonth(now).subtract({days: 1})
+
+
+
 
 
     return (
@@ -67,13 +73,13 @@ export default function DateRangeDropdown(props: PeriodDropdownProps) {
                 <Button
                     color="default"
                     className="inline-flex w-full justify-center gap-x-1.5 text-sm"
-                    disabled={props.disabled}
+                    isDisabled={props.disabled}
                     onClick={()=>state.open()}
                 >
-                    <FieldButton ref={buttonRef} {...buttonProps}>
+                    <div ref={buttonRef} {...buttonProps}>
                         <CalendarIcon
                             className="w-4 h-4 text-gray-700 group-focus-within:text-violet-700"/>
-                    </FieldButton>
+                    </div>
                     <span className="flex gap-x-0"
                     >
                     <DateField {...startFieldProps} />
@@ -83,15 +89,16 @@ export default function DateRangeDropdown(props: PeriodDropdownProps) {
                 </Button>
             </div>
 
-            {state.isOpen && (
+            {state.isOpen && !props.disabled && (
                 <Popover triggerRef={ref} state={state} placement="bottom start">
                     <Dialog {...dialogProps}>
                         <div className="flex">
                             <div className="flex flex-col pr-6 gap-2 justify-center">
-                                <Button color="default" onClick={()=>createIntervalOnChange(7)}>Last 7 days</Button>
-                                <Button color="default" onClick={()=>createIntervalOnChange(14)}>Last 14 days</Button>
-                                <Button color="default" onClick={()=>createIntervalOnChange(30)}>Last 30 days</Button>
-
+                                <Button color="default" onClick={()=>createIntervalOnChange(7, now)}>Last 7 days</Button>
+                                <Button color="default" onClick={()=>createIntervalOnChange(14, now)}>Last 14 weeks</Button>
+                                <Button color="default" onClick={()=>createIntervalOnChange(30, now)}>Last 30 days</Button>
+                                <Button color="default" onClick={()=>createIntervalOnChange(7, lastWeek)}>Previous week</Button>
+                                <Button color="default" onClick={()=>createIntervalOnChange(30, lastMonth)}>Previous month</Button>
                             </div>
                             <RangeCalendar {...calendarProps} />
                         </div>

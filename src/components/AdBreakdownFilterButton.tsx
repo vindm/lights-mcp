@@ -1,23 +1,12 @@
 import {Menu, Transition} from "@headlessui/react";
 import {classNames} from "../utils/classNames.tsx";
 import {Fragment, useCallback} from "react";
-import {FunnelIcon, PlusIcon, TrashIcon, XMarkIcon} from "@heroicons/react/24/outline";
+import {FunnelIcon, TrashIcon, XMarkIcon} from "@heroicons/react/24/outline";
 import DefaultDropdown from "./DefaultDropdown.tsx";
 import Button from "./Button.tsx";
 import {Controller, useFieldArray, useForm} from "react-hook-form";
-import {index} from "d3-array";
 
-function generateRandomString(length) {
-    const charset = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-    let randomString = '';
 
-    for (let i = 0; i < length; i++) {
-        const randomIndex = Math.floor(Math.random() * charset.length);
-        randomString += charset[randomIndex];
-    }
-
-    return randomString;
-}
 
 const FIELDNAME_OPTIONS = [
     {label: "Ad name", value: "adName"},
@@ -110,22 +99,31 @@ export default function AdBreakdownFilterButton(props) {
     return (
         <Menu as="div" className={classNames(" inline-block text-left relative", props.className)}>
             <div>
-                <Button
+                {appliedFilters == 0 && !props.disabled && <Button
                     color="default"
                     component={Menu.Button}
-                    disabled={!!props.disabled}
+                    isDisabled={!!props.disabled}
+                    className="inline-flex w-full justify-center items-center gap-x-1.5"
+                    >
+                     <FunnelIcon className="-mr-1 h-5 w-5 text-gray-400" aria-hidden="true"/>
+                    <span>Add filter</span>
+                    </Button>}
+
+                {appliedFilters > 0 && <Button
+                    color="default"
+                    component={Menu.Button}
+                    isDisabled={!!props.disabled}
                     className="inline-flex w-full justify-center items-center gap-x-1.5"
                 ><>
-                    {appliedFilters == 0 && <><FunnelIcon className="-mr-1 h-5 w-5 text-gray-400" aria-hidden="true"/> Add filter</>}
                     {appliedFilters == 1 && <><FunnelIcon className="-mr-1 h-4 w-4 text-gray-400" /> {appliedFilters} filter applied</>}
                     {appliedFilters > 1 && <><FunnelIcon className="-mr-1 h-4 w-4 text-gray-400" /> {appliedFilters} filters applied</>}
-                    {appliedFilters > 0 && <XMarkIcon className="-mr-1 h-5 w-5 text-gray-400 cursor-pointer" aria-hidden="true"
-                                                      onClick={removeValues}/>}
+                    <XMarkIcon className="-mr-1 h-5 w-5 text-gray-400 cursor-pointer" aria-hidden="true"
+                                                      onClick={removeValues}/>
                 </>
-                </Button>
+                </Button>}
             </div>
 
-            <Transition
+            {!props.disabled && <Transition
                 as={Fragment}
                 enter="transition ease-out duration-100"
                 enterFrom="transform opacity-0 scale-95"
@@ -187,7 +185,7 @@ export default function AdBreakdownFilterButton(props) {
                     </div>
                     </form>
                 </Menu.Items>
-            </Transition>
+            </Transition>}
         </Menu>
     )
 }

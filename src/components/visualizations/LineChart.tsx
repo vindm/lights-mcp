@@ -79,9 +79,9 @@ export default function LineChart(props: LineChartProps) {
 
     useEffect(()=>{
         if(queryResult){
-            const allKeys = [...new Set((queryResult || []).map(d => d[modelData.breakdown]))] as string[]
+            const allKeys = [...new Set((queryResult.result || []).map(d => d[modelData.breakdown]))] as string[]
             const k = allKeys.slice(0,8);
-            const slicedResult = (queryResult || []).filter(d => k.includes(d[modelData.breakdown]))
+            const slicedResult = (queryResult.result || []).filter(d => k.includes(d[modelData.breakdown]))
             setData([k, modelData.breakdown, model.postProcessing ? model.postProcessing(slicedResult) : slicedResult])
             setMeasurement(modelData.vizMeasurements.LINE[0])
         }
@@ -94,7 +94,7 @@ export default function LineChart(props: LineChartProps) {
         const d = data.filter(d => d[breakdown] === k)
             .map(d => ({x: d.dateStart, y: d[measurement]}))
         d.sort((a, b) => a.x - b.x)
-        return {key: k, thumbnailDataUrl: value.thumbnailDataUrl, data: d}
+        return {key: k, thumbnailUrl: value.thumbnailUrl, data: d}
     })
 
 
@@ -279,7 +279,7 @@ export default function LineChart(props: LineChartProps) {
                             left={margin.left + tooltipLeft!}
                             top={margin.top + tooltipTop!}
                         >
-                            {model.includeThumbnail() && <img src={tooltipData!.thumbnailDataUrl} className="w-16 h-16 object-cover"/>}
+                            {model.includeThumbnail() && <img src={tooltipData!.thumbnailUrl} className="w-16 h-16 object-cover"/>}
                             <b>{tooltipData![modelData.breakdown]}</b><br/>
                             Date: {timeFormat('%b %d')(new Date(tooltipData!.dateStart))}<br/>
                             {firstMeasurementName}: {getLabel({key: measurement, value: tooltipData![measurement]})}
@@ -294,7 +294,7 @@ export default function LineChart(props: LineChartProps) {
                             style={{width: 72, height: 72}}
                             onClick={() => props.openData(firstValue)}
                             style={{borderColor: colorScale(k)}}>
-                            {model.includeThumbnail() && <img style={{width: 64, height: 64}} src={firstValue?.thumbnailDataUrl} className="m-1 rounded-md"/>}
+                            {model.includeThumbnail() && <img style={{width: 64, height: 64}} src={firstValue?.thumbnailUrl} className="m-1 rounded-md"/>}
                         </div>
                             {firstValue && model.includeThumbnail() && <div style={{width: 72, height: 72}} className="text-xs py-2 truncate">{firstValue[modelData.breakdown]}</div>}
                             {firstValue && !model.includeThumbnail() && <div className="text-xs p-1">{firstValue[modelData.breakdown]}</div>}

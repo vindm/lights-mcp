@@ -43,11 +43,14 @@
     "framer-motion": "^10.15.1",
     "localforage": "^1.10.0",
     "match-sorter": "^6.3.1",
+    "pusher-js": "^8.3.0",
     "react": "^18.2.0",
     "react-aria": "^3.27.0",
+    "react-aria-components": "^1.0.0-beta.0",
     "react-beautiful-dnd": "^13.1.1",
     "react-complex-tree": "^2.2.0",
     "react-contenteditable": "^3.3.7",
+    "react-copy-to-clipboard": "^5.1.0",
     "react-dom": "^18.2.0",
     "react-hook-form": "^7.43.9",
     "react-number-format": "^5.2.2",
@@ -56,7 +59,8 @@
     "react-spring": "^9.7.2",
     "react-stately": "^3.25.0",
     "reactjs-social-login": "^2.6.2",
-    "sort-by": "^0.0.2"
+    "sort-by": "^0.0.2",
+    "video.js": "^8.5.2"
   },
   "devDependencies": {
     "@types/react": "^18.0.28",

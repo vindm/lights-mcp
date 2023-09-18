@@ -25,7 +25,7 @@ export default function PeriodDropdown(props: PeriodDropdownProps) {
                     color="default"
                     component={Menu.Button}
                     className="inline-flex w-full justify-center gap-x-1.5 "
-                    disabled={props.disabled}
+                    isDisabled={props.disabled}
                     >
                     <CalendarIcon className="h-5 w-5 text-gray-500" aria-hidden="true" />
                      {selectedProperty}

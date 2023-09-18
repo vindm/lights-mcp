@@ -23,7 +23,7 @@ export default function DefaultDropdown(props: DefaultDropdownProps) {
                 <Button
                     component={Menu.Button}
                     className="inline-flex w-full justify-between items-center gap-x-1.5"
-                    disabled={!!props.disabled}
+                    isDisabled={!!props.disabled}
                     color="default"
                     {...props.buttonProps}
                 ><>
@@ -31,12 +31,12 @@ export default function DefaultDropdown(props: DefaultDropdownProps) {
                         <img className="h-5 w-5 text-gray-500" aria-hidden="true" src={selectedProperty?.imgSrc}/>}
                     {props.label && <span className="text-gray-500">{props.label}</span>}
                     <span className={classNames("truncate", !selectedProperty && "opacity-0")}>{selectedProperty?.label || "No value"}</span>
-                    <ChevronDownIcon className="-mr-1 h-4 w-4 text-gray-400" aria-hidden="true"/>
+                    {!props.disabled && <ChevronDownIcon className="-mr-1 h-4 w-4 text-gray-400" aria-hidden="true"/>}
                 </>
                 </Button>
             </div>
 
-            <Transition
+            {!props.disabled && <Transition
                 as={Fragment}
                 enter="transition ease-out duration-100"
                 enterFrom="transform opacity-0 scale-95"
@@ -46,7 +46,7 @@ export default function DefaultDropdown(props: DefaultDropdownProps) {
                 leaveTo="transform opacity-0 scale-95"
             >
                 <Menu.Items
-                    className="absolute left-0 z-10 mt-2 w-72 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
+                    className="absolute left-0 z-10 mt-2 w-72 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black border-1 border-black ring-opacity-5 focus:outline-none">
                     <div className="py-1">
                         {props.options.map(it => <Menu.Item key={it.value}>
                             {({active}) => (
@@ -67,7 +67,7 @@ export default function DefaultDropdown(props: DefaultDropdownProps) {
 
                     </div>
                 </Menu.Items>
-            </Transition>
+            </Transition>}
         </Menu>
     )
 }

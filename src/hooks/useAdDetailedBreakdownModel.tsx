@@ -62,7 +62,7 @@ function createAdBreakdownObj(modelName: string, modelData: AdBreakdownModelValu
         },
 
 
-        compileForViz(viz: ChartType): { modelName: string, fields: FieldQuery[], filters: any } {
+        compileForViz(viz: ChartType): { modelName: string, fields: FieldQuery[], filters: any,dateRange: any } {
             //const period = getDatePeriodsValue(modelData.period)
             if (!Array.isArray(modelData.sort)) {
                 modelData.sort = [modelData.sort];
@@ -71,7 +71,7 @@ function createAdBreakdownObj(modelName: string, modelData: AdBreakdownModelValu
             return {
                 modelName: this.getModelName(),
                 fields: [
-                    this.includeThumbnail() && {name: "thumbnailDataUrl", type: "ANY_VALUE"},
+                    this.includeThumbnail() && {name: "thumbnailUrl", type: "ANY_VALUE"},
                     {name: modelData.breakdown, type: "DIMENSION"},
                     ...modelData.vizAttributes[viz].map(it => ({name: it, type: "DIMENSION"})),
                     //...period.map(it => ({name: it.name, type: "FILTER", sql: it.sql})),
@@ -80,7 +80,6 @@ function createAdBreakdownObj(modelName: string, modelData: AdBreakdownModelValu
                     viz == "TABLE" && {name: "countAdId"},
                     //...modelData.filters.map((it: any) => ({name: it.field, type: "FILTER", sql: it.sql})),
                     ...modelData.sort.map(it => ({name: it.field, type: "SORT", direction: it.direction})),
-                    {name: "spend", type: "FILTER", sql: "$FIELD > 0"} //don't include non-spending ads, this should be filtered away in the model,
                 ].filter(Boolean) as FieldQuery[],
                 filters: [
                     ...modelData.filters,
@@ -91,7 +90,12 @@ function createAdBreakdownObj(modelName: string, modelData: AdBreakdownModelValu
                             value: `${modelData.period.start.toString()},${modelData.period.end.toString()}`
                         }]
                     }
-                ].filter(Boolean)
+                ].filter(Boolean),
+                dateRange: {
+                    start: modelData.period.start.toDate(),
+                    end: modelData.period.start.toDate()
+                }
+
 
             }
         },
@@ -111,6 +115,7 @@ function createPeriod(period: any) {
 
 function init(initValue: any): AdBreakdownModelValue {
     return {
+        workspaceId: initValue.workspaceId,
         platform: Platform.META,
         period: initValue.period?.start ? createPeriod(initValue.period) : DatePeriod.LAST_14_DAYS,
         breakdown: initValue.breakdown || "adName",

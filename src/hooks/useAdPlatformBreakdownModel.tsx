@@ -123,7 +123,7 @@ function createAdBreakdownObj(modelData: AdBreakdownModelValue, setValue: (v: Ad
         postProcessing(result: any[]): any[] {
             if(result && modelData.breakdown == "publisherPlatform"){
                 return result.map(it=>{
-                    return {...it, thumbnailDataUrl: getThumbnailForPlatform(it.publisherPlatform)}
+                    return {...it, thumbnailUrl: getThumbnailForPlatform(it.publisherPlatform)}
                 })
             }
             return result;

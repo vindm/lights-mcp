@@ -7,12 +7,12 @@ export enum DatePeriod {
 }
 export const DatePeriodsValues = [
     {
-        name: "Last 7 days",
+        name: "Last week",
         key: DatePeriod.LAST_7_DAYS,
         value: [{name: "dateStart", sql: "$FIELD >= DATE_TRUNC('day', CURRENT_DATE()) - INTERVAL '7 days'"}]
     },
     {
-        name: "Last 14 days",
+        name: "Last 2 weeks",
         key: DatePeriod.LAST_14_DAYS,
         value: [{name: "dateStart", sql: "$FIELD >= DATE_TRUNC('day', CURRENT_DATE()) - INTERVAL '14 days'"}]
     },

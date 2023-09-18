@@ -1,6 +1,7 @@
 import axios, {AxiosInstance, AxiosResponse} from "axios";
 import backendConfig from "../config/environmentConfig.tsx";
-import {CognitoUser} from "amazon-cognito-identity-js";
+import {cbWrapper} from "../utils/cbWrapper.tsx";
+import cognitoUserPool from "../context/session/cognitoUserPool.tsx";
 
 interface Headers {
     [key: string]: string
@@ -15,11 +16,40 @@ function baseClient(axiosInstance: AxiosInstance, method: "get" | "post" | "put"
 function createBackendHttpClient() {
     const axiosInstance = axios.create({})
 
-    function addDefaultHeaders(h: Headers) {
-        Object.keys(h).forEach((key: string) => {
-            axiosInstance.defaults.headers.common[key] = h[key]
-        })
+    async function sessionConfig(config){
+        const user = cognitoUserPool.getCurrentUser();
+        if(!user){
+            //location.reload()
+            console.log("cognitoUserPool empty", config)
+            console.log(cognitoUserPool.getCurrentUser())
+            return config;
+        }
+
+        let session = await cbWrapper(user!.getSession.bind(user))
+        const expireDate = session!.getAccessToken().payload.exp
+        const currentTime = Date.now()/1000;
+        if(session){
+            if(currentTime + 60 > expireDate) {
+                const oldRefreshToken = session.getRefreshToken()
+                session = await cbWrapper(user!.refreshSession.bind(user, oldRefreshToken))
+            }
+
+            if (backendConfig.isProduction) {
+                if(session){
+                    config.headers['cognito-access-token'] = session.getAccessToken().getJwtToken()
+                    config.headers['cognito-id-token'] = session.getIdToken().getJwtToken()
+                    return config
+                }
+            } else {
+                config.headers['cognito-sub'] = user.getUsername()
+                return config;
+            }
+        }
+        debugger
+        return config
     }
+
+    const sessionInterceptorId = axiosInstance.interceptors.request.use(sessionConfig)
 
     return {
         get<V = any>(path: string): Promise<V> {
@@ -30,19 +60,8 @@ function createBackendHttpClient() {
             return baseClient(axiosInstance, "put", path, data);
         }, del<V = any>(path: string): Promise<V> {
             return baseClient(axiosInstance, "delete", path, {});
-        }, addAuthentificationHeaders: (cognitoUser: CognitoUser) => {
-            if (backendConfig.isProduction) {
-                const session = cognitoUser.getSignInUserSession()
-                addDefaultHeaders({
-                    'cognito-access-token': session?.getAccessToken().getJwtToken() || "",
-                    'cognito-id-token': session?.getIdToken().getJwtToken() || "",
-                })
-            } else {
-                addDefaultHeaders({
-                    'cognito-sub': cognitoUser?.getUsername() || "",
-                })
-            }
-
+        },logout(){
+            axiosInstance.interceptors.request.eject(sessionInterceptorId);
         }
 
     }

@@ -1,4 +1,4 @@
-import {useState} from "react";
+import React, {useState} from "react";
 import {useParams} from "react-router-dom";
 import DefaultDropdown from "../../components/DefaultDropdown.tsx";
 import {AdBreakdownModelValue, useAdBreakdownModel} from "../../types/AdBreakdownModel.tsx";
@@ -11,10 +11,11 @@ import AdBreakdownSidebar from "../../components/AdBreakdownSidebar.tsx";
 import {useGetContentItemByPublicKey} from "../../api/contentItem.tsx";
 import {AdBreakdownTable} from "../../components/visualizations/AdBreakdownTable.tsx";
 import Loader from "../../components/Loader.tsx";
+import {ReportContent} from "./ReportContent.tsx";
 
 export default function PublicReportPage() {
     const params = useParams();
-    const {data: report, isLoading, isError, error} = useGetContentItemByPublicKey(params.uuid)
+    const {data: report, isLoading, isError, error} = useGetContentItemByPublicKey(params.key)
 
     if (isLoading) {
         return <Loader/>
@@ -31,68 +32,22 @@ export default function PublicReportPage() {
 
     return (
         <div key={params.uuid} className="mx-auto max-w-7xl sm:px-6 lg:px-8 pt-5">
+             <span className="text-[2rem] mr-2">
+                {report.icon? <em-emoji {...report.icon} />: <em-emoji id="bar_chart"/>}
+            </span>
             <h1
-                className="w-full mb-4 bg-transparent text-2xl font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none"
+                className="inline-block mb-4 bg-transparent text-2xl font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none"
             >{report?.name}</h1>
             <div
                 dangerouslySetInnerHTML={{__html: report?.description || ""}}
-                className="p-2 outline-none"
+                className="outline-none text-sm text-gray-500"
             />
 
-            <AdBreakdown block={data}/>
+            <ReportContent block={data}
+                           id={report.id}
+                           workspaceId={report?.workspaceId}
+                           disabled={true}
+            />
         </div>
     )
-}
-
-
-interface AdBreakdownProps {
-  block: any;
-  updateFunction?: (model: AdBreakdownModelValue)=>void;
-}
-function AdBreakdown(props: AdBreakdownProps) {
-    const model = useAdBreakdownModel(props.block, props.updateFunction)
-    const modelData = model.modelData
-    const {data: modelFields, } = useGetModelFields(model.getModelName())
-    const dimensionOptions = getVisibleDimensionOptions(modelFields)
-    const [modalData, setModalData] = useState<any | null>(null)
-
-    return <div>
-        {modalData && <AdBreakdownSidebar breakdown={modelData.breakdown}
-                                          data={modalData}
-                                          setData={setModalData}
-        />}
-        <div className="mt-4 flex items-start">
-            <DefaultDropdown disabled options={platformOptions} value={modelData.platform}
-                             onChange={model.setPlatform}/>
-            <PeriodDropdown disabled value={{period: modelData.period}} onChange={model.setPeriod} className="ml-2"/>
-            <DefaultDropdown disabled label="Break down by" options={dimensionOptions || []} value={modelData.breakdown}
-                             onChange={model.setBreakdown} className="ml-2"/>
-        </div>
-        <div className="border-2 border-gray-200 mt-4 rounded-md">
-            <ParentSize>
-                {(parent) => (
-                    <AdBreakdownChart
-                        disabled
-                        model={model}
-                        modelFields={modelFields || []}
-                        includeThumbnail={model.includeThumbnail()}
-                        width={parent.width}
-                        height={450}
-                        openData={setModalData}
-                    />
-                )}
-            </ParentSize>
-        </div>
-        <div className="border-2 border-gray-200 mt-4 rounded-md">
-            <AdBreakdownTable model={model} modelFields={modelFields || []}/>
-        </div>
-
-    </div>
-}
-
-function getVisibleDimensionOptions(fields: any[]) {
-    return (fields || []).filter(it => it.fieldType === "DIMENSION" && it.visible).map(it => ({
-        label: it.name,
-        value: it.propertyName
-    }))
 }
