@@ -44,7 +44,7 @@ export function useGetMembers() {
     const workspaceId = useWorkspace()[0]?.id
     return useQuery({
         queryKey: ["getMembers", workspaceId],
-        queryFn: () => httpClient.get<WorkspaceMember[]>(`/workspace/${workspaceId}/members`)
+        queryFn: () => httpClient.get<WorkspaceMember[]>(`/workspace/${workspaceId}/member`)
     })
 }
 
@@ -57,7 +57,7 @@ interface InviteMemberRequest {
 export function useInviteMember(onSuccess?: () => void) {
     const workspace = useWorkspace()[0]
     return useMutation({
-        mutationFn: (req: InviteMemberRequest) => httpClient.post<void>(`/workspace/${workspace?.id}/invite`, req),
+        mutationFn: (req: InviteMemberRequest) => httpClient.post<void>(`/workspace/${workspace?.id}/member`, req),
         onSuccess: () => {
             if (onSuccess) onSuccess();
         }
