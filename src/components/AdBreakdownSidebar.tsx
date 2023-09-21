@@ -1,12 +1,8 @@
+'use client'
 import React, {ReactNode, useCallback, useMemo, useState} from "react";
-import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
-import {objectHash} from "../utils/objectHash.tsx";
-import {getFacebookAdCreativeAsset, useGetModelFields} from "../api/datamodel.tsx";
+import {useGetModelFields} from "../api/datamodel.tsx";
 import Sidebar from "./Sidebar.tsx";
-import {getWorkflowStatusApi, startWorkflowApi} from "../api/workflow.tsx";
-import {useWorkspace} from "../context/session/hooks/useWorkspace.tsx";
 import {ChartBarIcon, PhotoIcon} from "@heroicons/react/20/solid";
-import Tabs from "./Tabs.tsx";
 import {AdBreakdownModelValue} from "../types/AdBreakdownModel.tsx";
 import BarChart from "./visualizations/BarChart.tsx";
 import {ParentSize} from "@visx/responsive";

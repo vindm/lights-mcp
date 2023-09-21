@@ -1,6 +1,7 @@
+'use client'
 import {Fragment, useState} from 'react'
 import {Menu, Transition} from '@headlessui/react'
-import {ArrowRightOnRectangleIcon, PlusIcon, UsersIcon} from "@heroicons/react/24/outline";
+import {ArrowRightOnRectangleIcon, PlusIcon} from "@heroicons/react/24/outline";
 import CreateWorkspaceModal from "./CreateWorkspaceModal/CreateWorkspaceModal.tsx";
 import {useGetWorkspaces} from "../api/workspace.tsx";
 

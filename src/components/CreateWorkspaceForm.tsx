@@ -1,3 +1,4 @@
+'use client'
 import {Controller, FieldValues, useForm} from "react-hook-form";
 import {useWorkspace} from "../context/session/hooks/useWorkspace.tsx";
 import {useMutation, useQueryClient} from "@tanstack/react-query";

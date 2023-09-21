@@ -1,4 +1,4 @@
 export default {
-    appKey: import.meta.env.VITE_PUSHER_APP_KEY || 'd536fb6ce309647bd276',
-    cluster: import.meta.env.VITE_PUSHER_CLUSTER || 'us2',
+    appKey: process.env.PUSHER_APP_KEY || 'd536fb6ce309647bd276',
+    cluster: process.env.PUSHER_CLUSTER || 'us2',
 }

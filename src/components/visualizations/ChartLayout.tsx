@@ -1,7 +1,7 @@
+'use client'
 import React from "react";
 import {classNames} from "../../utils/classNames.tsx";
 import {ArrowTrendingUpIcon, ChartBarIcon} from "@heroicons/react/20/solid";
-import {ParentSize} from "@visx/responsive";
 import {ChartType} from "../../types/AdBreakdownModel.tsx";
 
 export type ParentSizeState = {

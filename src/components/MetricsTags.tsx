@@ -1,9 +1,8 @@
-import {CheckIcon} from "@heroicons/react/20/solid";
+'use client'
 import {PlusIcon, XMarkIcon} from "@heroicons/react/24/outline";
 import {classNames} from "../utils/classNames.tsx";
 import Button from "./Button.tsx";
-import {Button as AriaButton} from "react-aria-components"
-import {Item, Menu, MenuTrigger, Popover, Tag, TagGroup, TagList} from "react-aria-components";
+import {Button as AriaButton, Tag, TagGroup, TagList} from "react-aria-components"
 import {MultiSelectMenuButton} from "./MultiSelectMenuButton.tsx";
 
 interface Option{

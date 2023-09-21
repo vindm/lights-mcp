@@ -1,6 +1,8 @@
-import {NavLink, useLocation} from "react-router-dom";
+'use client'
+import Link from "next/link";
+import {usePathname} from "next/navigation";
 import {ComponentType, ReactNode} from "react";
-import {classNames} from "../../utils/classNames.tsx";
+import {classNames} from "../../utils/classNames";
 
 
 export function UiMenuItem(props: { component: ComponentType<any>, current: boolean , children: ReactNode|ReactNode[], [props: string]: any}) {
@@ -33,9 +35,9 @@ export function UiIcon(props: { icon: ComponentType<any>, current: boolean }) {
 
 export default function MenuItem(props: { name: string, href: string, icon?: any, current?: boolean, innerRef?: React.Ref<any> }) {
     const {name, href, icon, current, innerRef, ...rest} = props
-    const {pathname} = useLocation()
+    const pathname = usePathname()
     return <li key={props.name} {...rest} ref={innerRef}>
-        <UiMenuItem current={props.current||pathname==href} component={NavLink} to={props.href}>
+        <UiMenuItem current={props.current || pathname == href} component={Link} href={props.href}>
             {props.icon && <UiIcon icon={props.icon} current={props.current||pathname==href}/>}
             {props.name}
         </UiMenuItem>

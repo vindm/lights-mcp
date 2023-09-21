@@ -1,16 +1,9 @@
 import React, {ReactNode, useEffect} from "react";
-import cognitoUserPool from "./cognitoUserPool.tsx";
-import {cbWrapper} from "../../utils/cbWrapper.tsx";
-import backendHttpClient from "../../api/backendHttpClient.tsx";
-import {
-    CognitoUser,
-    CognitoUserAttribute,
-    CognitoUserSession,
-    ICognitoUserData,
-    ICognitoUserSessionData
-} from "amazon-cognito-identity-js";
-import {Workspace} from "../../types/Workspace.tsx";
-import {getWorkspaceFromLocalStorage, useSetWorkspaceFromLocalStorageEffect} from "../../api/workspace.tsx";
+import cognitoUserPool from "./cognitoUserPool";
+import {cbWrapper} from "../../utils/cbWrapper";
+import {CognitoUser, CognitoUserSession,} from "amazon-cognito-identity-js";
+import {getWorkspaceFromLocalStorage} from "../../api/workspace";
+import {Workspace} from "#/src/types/Workspace";
 
 interface SessionContextType {
     user: any | null;
@@ -63,18 +56,18 @@ const SessionProvider: React.FC<{ children: ReactNode | ReactNode[] }> = ({child
                 const s = await cbWrapper<CognitoUserSession>(cognitoUser.getSession.bind(cognitoUser))
                 if (s?.isValid()) {
                     setCognitoSession(s)
-                    const attributes = cbWrapper<CognitoUserAttribute[]>(cognitoUser.getUserAttributes.bind(cognitoUser))
-                    console.log(s, attributes)
+                    //const attributes = cbWrapper<CognitoUserAttribute[]>(cognitoUser.getUserAttributes.bind(cognitoUser))
+                    const workspace = await getWorkspaceFromLocalStorage()
+                    if (workspace) {
+                        setWorkspace(workspace)
+                    }
                 } else {
                     cognitoUser.signOut()
                 }
             }
-
-            // get workspace
         })()
     }, [])
 
-    useSetWorkspaceFromLocalStorageEffect();
 
     return (
         <SessionContext.Provider value={{

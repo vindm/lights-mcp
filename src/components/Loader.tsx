@@ -1,3 +1,4 @@
+'use client'
 export default function Loader() {
     return <div className="mx-auto max-w-7xl sm:px-6 lg:px-8 text-center">
         <svg aria-hidden="true" role="status" className="inline w-4 h-4 mr-3 text-white animate-spin"

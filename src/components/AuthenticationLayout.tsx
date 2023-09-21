@@ -1,3 +1,4 @@
+'use client'
 import logo from "../assets/superads.png"
 /*
   This example requires some changes to your config:
@@ -20,7 +21,7 @@ export default function AuthenticationLayout(props) {
                 <div className="sm:mx-auto sm:w-full sm:max-w-md">
                     <img
                         className="mx-auto h-16 w-auto"
-                        src={logo}
+                        src={logo.src}
                         alt="Your Company"
                     />
                     <h2 className="mt-6 text-center text-2xl font-bold leading-9 tracking-tight text-gray-900">

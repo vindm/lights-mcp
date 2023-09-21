@@ -1,3 +1,4 @@
+'use client'
 import AuthenticationLayout from "../AuthenticationLayout.tsx";
 import {CreateWorkspaceForm} from "../CreateWorkspaceForm.tsx";
 

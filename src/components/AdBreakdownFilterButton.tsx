@@ -1,3 +1,4 @@
+'use client'
 import {Menu, Transition} from "@headlessui/react";
 import {classNames} from "../utils/classNames.tsx";
 import {Fragment, useCallback} from "react";
@@ -5,7 +6,6 @@ import {FunnelIcon, TrashIcon, XMarkIcon} from "@heroicons/react/24/outline";
 import DefaultDropdown from "./DefaultDropdown.tsx";
 import Button from "./Button.tsx";
 import {Controller, useFieldArray, useForm} from "react-hook-form";
-
 
 
 const FIELDNAME_OPTIONS = [

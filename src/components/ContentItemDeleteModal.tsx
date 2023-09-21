@@ -1,5 +1,6 @@
+'use client'
 import {useCallback} from "react";
-import { useForm} from "react-hook-form";
+import {useForm} from "react-hook-form";
 import {useDeleteContentItemMutation} from "../api/contentItem.tsx";
 import {Modal} from "./Modal.tsx";
 import Button from "./Button.tsx";

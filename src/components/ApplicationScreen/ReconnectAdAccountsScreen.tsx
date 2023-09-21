@@ -1,3 +1,4 @@
+'use client'
 import AuthenticationLayout from "../AuthenticationLayout.tsx";
 import {classNames} from "../../utils/classNames.tsx";
 import {useWorkspace} from "../../context/session/hooks/useWorkspace.tsx";
@@ -88,8 +89,8 @@ export default function ReconnectAdAccountsScreen() {
         }
     })
     const adAccounts = [
-        {name: 'Meta', key: "FACEBOOK", icon: metaIcon,},
-        {name: 'Tiktok', key: "TIKTOK", icon: tiktokIcon},
+        {name: 'Meta', key: "FACEBOOK", icon: metaIcon.src,},
+        {name: 'Tiktok', key: "TIKTOK", icon: tiktokIcon.src},
     ]
     if (!automaticReconnectFbCompleted) {
         return <AuthenticationLayout

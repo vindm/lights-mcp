@@ -1,25 +1,24 @@
-import httpClient, from "./backendHttpClient.tsx";
-import {Workspace} from "../types/Workspace.tsx";
-import {useMutation, useQuery} from "@tanstack/react-query";
-import {WorkspaceMember} from "../types/WorkspaceMember.tsx";
-import {useWorkspace} from "../context/session/hooks/useWorkspace.tsx";
-import {useEffect} from "react";
+import httpClient from "./backendHttpClient";
+import {Workspace} from "../types/Workspace";
+import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
+import {WorkspaceMember} from "../types/WorkspaceMember";
+import {useWorkspace} from "../context/session/hooks/useWorkspace";
 
 export function createWorkspace(data: any): Promise<any> {
     return httpClient.post("/workspace", data)
 }
 
-export function useSetWorkspaceFromLocalStorageEffect() {
-    const setWorkspace = useWorkspace()[1]
-    return useEffect(() => {
-        const id = localStorage.getItem("workspaceId")
-        try {
-            if (id) {
-                httpClient.get<Workspace>("/workspace/" + id).then(setWorkspace)
-            }
-        } catch (e) {
+export function getWorkspaceFromLocalStorage() {
+    const id = localStorage.getItem("workspaceId")
+    try {
+        if (id) {
+            return httpClient.get<Workspace>("/workspace/" + id)
+        } else {
+            return Promise.resolve()
         }
-    }, [])
+    } catch (e) {
+        return Promise.resolve()
+    }
 }
 
 export function useGetWorkspaces() {
@@ -56,10 +55,13 @@ interface InviteMemberRequest {
 
 export function useInviteMember(onSuccess?: () => void) {
     const workspace = useWorkspace()[0]
+    const queryClient = useQueryClient()
     return useMutation({
-        mutationFn: (req: InviteMemberRequest) => httpClient.post<void>(`/workspace/${workspace?.id}/member`, req),
+        mutationFn: (req: InviteMemberRequest) => httpClient.post<void>(`/workspace/${workspace?.id}/invite`, req),
         onSuccess: () => {
             if (onSuccess) onSuccess();
+            queryClient.invalidateQueries({queryKey: ["getMembers", workspace!.id]})
+
         }
     })
 }

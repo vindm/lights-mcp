@@ -1,3 +1,4 @@
+'use client'
 import React, {forwardRef, Fragment, useRef} from 'react'
 import {Menu, Transition} from '@headlessui/react'
 import {ChevronLeftIcon, ChevronRightIcon} from '@heroicons/react/20/solid'
@@ -25,7 +26,9 @@ import {
     getDayOfWeek,
     getLocalTimeZone,
     getWeeksInMonth,
-    isSameDay, startOfMonth, startOfWeek,
+    isSameDay,
+    startOfMonth,
+    startOfWeek,
     today
 } from "@internationalized/date";
 

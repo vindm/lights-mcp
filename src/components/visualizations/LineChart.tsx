@@ -1,3 +1,4 @@
+'use client'
 import {scaleLinear, scaleOrdinal} from "@visx/scale";
 import {useTooltip, useTooltipInPortal} from '@visx/tooltip';
 import {localPoint} from '@visx/event';

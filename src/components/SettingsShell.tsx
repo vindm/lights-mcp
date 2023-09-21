@@ -1,13 +1,13 @@
+'use client'
 import {Fragment, useState} from 'react'
 import {Dialog, Transition} from '@headlessui/react'
 import {Bars3Icon, Cog8ToothIcon, HomeIcon, UsersIcon, XMarkIcon} from '@heroicons/react/24/outline'
-import WorkspaceDropdown from "./WorkspaceDropdown.tsx";
-import {NavLink, useLocation, useSearchParams} from "react-router-dom";
-import MenuItem from "./ApplicationShell/MenuItem.tsx";
-import ReportMenuItems from "./ApplicationShell/ReportMenuItems.tsx";
+import WorkspaceDropdown from "./WorkspaceDropdown";
+import MenuItem from "./ApplicationShell/MenuItem";
+import ReportMenuItems from "./ApplicationShell/ReportMenuItems";
 import {ArrowLeftIcon, SignalIcon, UserCircleIcon} from "@heroicons/react/20/solid";
-import {useCognitoUser} from "../context/session/hooks/useCognitoUser.tsx";
-import {useSessionUser} from "../context/session/hooks/useSessionUser.tsx";
+import {usePathname, useSearchParams} from 'next/navigation';
+import Link from 'next/link';
 
 
 interface SettingsShellProps {
@@ -15,13 +15,10 @@ interface SettingsShellProps {
 }
 
 export default function SettingsShell(props: SettingsShellProps) {
-    const {pathname} = useLocation()
+    const pathname = usePathname()
+    const searchParams = useSearchParams();
     const [sidebarOpen, setSidebarOpen] = useState(false)
-    let [searchParams, setSearchParams] = useSearchParams();
     const from = searchParams.get("from") || "/"
-    const user = useCognitoUser()
-    const session = useSessionUser()
-    console.log("FROM", from)
 
 
     return (
@@ -72,10 +69,10 @@ export default function SettingsShell(props: SettingsShellProps) {
                                     </Transition.Child>
                                     {/* Sidebar component, swap this element with another sidebar if you like */}
                                     <div className="flex grow flex-col gap-y-5 overflow-y-auto bg-gray-100 px-6 pb-4">
-                                        <NavLink className="flex h-16 shrink-0 items-center" to={from}>
+                                        <Link className="flex h-16 shrink-0 items-center" href={from}>
                                             <ArrowLeftIcon className="w-4 h-4 text-indigo-600"/>
                                             <span className="ml-2">Back</span>
-                                        </NavLink>
+                                        </Link>
                                         <nav className="flex flex-1 flex-col">
                                             <ul role="list" className="flex flex-1 flex-col gap-y-7">
                                                 <li>
@@ -115,10 +112,10 @@ export default function SettingsShell(props: SettingsShellProps) {
                     {/* Sidebar component, swap this element with another sidebar if you like */}
                     <div
                         className="flex grow flex-col gap-y-5 overflow-y-auto border-r border-gray-200 bg-gray-100 px-2 pb-4">
-                        <NavLink className="flex h-16 shrink-0 items-center" to={from}>
+                        <Link className="flex h-16 shrink-0 items-center" href={from}>
                             <ArrowLeftIcon className="w-4 h-4 text-gray-600"/>
                             <span className="ml-1 text-gray-600 text-sm">Back</span>
-                        </NavLink>
+                        </Link>
                         <nav className="flex flex-1 flex-col">
                             <ul role="list" className="flex flex-1 flex-col gap-y-7">
                                 <li>

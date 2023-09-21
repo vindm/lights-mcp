@@ -1,10 +1,10 @@
 import {UseMutationResult} from "@tanstack/react-query";
-import {ContentItemWithParentId} from "../api/contentItem.tsx";
-import {ContentItem} from "../types/ContentItem.tsx";
-import {ContentItemTreeItem} from "../types/ContentItemTreeItem.tsx";
-import {objectHash} from "../utils/objectHash.tsx";
+import {ContentItemWithParentId} from "../api/contentItem";
+import {ContentItem} from "../types/ContentItem";
+import {ContentItemTreeItem} from "../types/ContentItemTreeItem";
+import {objectHash} from "../utils/objectHash";
 import {useCallback} from "react";
-import {useLocation} from "react-router-dom";
+import {usePathname} from "next/navigation";
 
 interface UseToTreeItemProps{
     createContentItem:  UseMutationResult<ContentItemWithParentId, unknown, {isRoot?: boolean, isFolder: boolean, parentId?: string}>
@@ -12,7 +12,7 @@ interface UseToTreeItemProps{
     setOpenDeleteModal: (v:ContentItemTreeItem)=>void
 }
 export function useToTreeItem(props: UseToTreeItemProps){
-    const {pathname} = useLocation()
+    const pathname = usePathname()
     return useCallback(function (item: ContentItem): ContentItemTreeItem {
         const val = {
             index: item.id,

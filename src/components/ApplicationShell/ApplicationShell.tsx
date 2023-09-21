@@ -1,18 +1,19 @@
+'use client'
 import {Fragment, useState} from 'react'
 import {Dialog, Transition} from '@headlessui/react'
 import {Bars3Icon, Cog8ToothIcon, HomeIcon, XMarkIcon} from '@heroicons/react/24/outline'
 import Superads from "../../assets/superads.png"
-import WorkspaceDropdown from "../WorkspaceDropdown.tsx";
-import {useLocation} from "react-router-dom";
-import MenuItem from "./MenuItem.tsx";
-import ReportMenuItems from "./ReportMenuItems.tsx";
+import WorkspaceDropdown from "../WorkspaceDropdown";
+import MenuItem from "./MenuItem";
+import ReportMenuItems from "./ReportMenuItems";
+import {usePathname} from 'next/navigation'
 
 
 interface ApplicationShellProps {
   children: React.ReactNode;
 }
 export default function ApplicationShell(props: ApplicationShellProps) {
-    const {pathname} = useLocation()
+    const pathname = usePathname()
     const [sidebarOpen, setSidebarOpen] = useState(false)
 
     return (
@@ -66,7 +67,7 @@ export default function ApplicationShell(props: ApplicationShellProps) {
                                         <div className="flex h-16 shrink-0 items-center">
                                             <img
                                                 className="h-8 w-auto"
-                                                src={Superads}
+                                                src={Superads.src}
                                                 alt="Superads"
                                             />
                                             <span className="ml-2 text-indigo-600"></span>
@@ -110,7 +111,7 @@ export default function ApplicationShell(props: ApplicationShellProps) {
                         <div className="flex h-16 shrink-0 items-center justify-center">
                             <img
                                 className="h-10 w-auto"
-                                src={Superads}
+                                src={Superads.src}
                                 alt="Your Company"
                             />
                         </div>

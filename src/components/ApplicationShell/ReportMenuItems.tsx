@@ -1,22 +1,21 @@
-import './rct.css'
+'use client'
 import {init} from 'emoji-mart'
 import {PlusIcon} from "@heroicons/react/24/outline";
 import {useMutation} from "@tanstack/react-query";
-import {useWorkspace} from "../../context/session/hooks/useWorkspace.tsx";
-import {useLocation, useNavigate} from "react-router-dom";
+import {useWorkspace} from "../../context/session/hooks/useWorkspace";
 import {useCallback, useEffect, useMemo, useState} from "react";
 import {Disposable, Tree, TreeItemIndex, UncontrolledTreeEnvironment} from "react-complex-tree";
-import {updateContentItemChildrenApi, useCreateContentItem, useGetContentItems} from "../../api/contentItem.tsx";
-import {IconDropdown} from "./IconDropdown.tsx";
-import {ContentItemUpdateModal} from "../ContentItemUpdateModal.tsx";
+import {updateContentItemChildrenApi, useCreateContentItem, useGetContentItems} from "../../api/contentItem";
+import {IconDropdown} from "./IconDropdown";
+import {ContentItemUpdateModal} from "../ContentItemUpdateModal";
 import data from "@emoji-mart/data";
 import {EventEmitter} from "react-complex-tree/lib/esnext/EventEmitter";
-import {ContentItemDeleteModal} from "../ContentItemDeleteModal.tsx";
-import {ContentItem} from "../../types/ContentItem.tsx";
-import {RenderContentItem} from "./RenderContentItem.tsx";
-import {ContentItemTreeItem} from "../../types/ContentItemTreeItem.tsx";
-import {useToTreeItem} from "../../hooks/useToTreeItem.tsx";
-import {debug} from "vite-plugin-mkcert/dist/lib/logger";
+import {ContentItemDeleteModal} from "../ContentItemDeleteModal";
+import {ContentItem} from "../../types/ContentItem";
+import {RenderContentItem} from "./RenderContentItem";
+import {ContentItemTreeItem} from "../../types/ContentItemTreeItem";
+import {useToTreeItem} from "../../hooks/useToTreeItem";
+import {usePathname, useRouter} from 'next/navigation';
 
 init({data})
 
@@ -24,7 +23,7 @@ init({data})
 export default function ReportMenuItems() {
 
     const workspace = useWorkspace()[0];
-    const navigate = useNavigate()
+    const navigate = useRouter()
     const [openRenameModal, setOpenRenameModal] = useState<null | any>(null);
     const [openDeleteModal, setOpenDeleteModal] = useState<null | any>(null);
 
@@ -39,7 +38,7 @@ export default function ReportMenuItems() {
     const createContentItem = useCreateContentItem(
         (data) => {
             if (!data.isFolder) {
-                navigate("/report/" + data.id)
+                navigate.push("/report/" + data.id)
             }
         }
     );
@@ -100,7 +99,7 @@ export default function ReportMenuItems() {
     }, [contentItems])
 
     const [prevPathname, setPrevPathname] = useState<string>("")
-    const {pathname} = useLocation()
+    const pathname = usePathname()
     useEffect(()=>{
         const prevId = prevPathname.startsWith("/report/")? prevPathname.split("/report/")[1] : null
         const currentId =  pathname.startsWith("/report/")? pathname.split("/report/")[1] : null

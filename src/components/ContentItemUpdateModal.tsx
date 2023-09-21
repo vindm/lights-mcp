@@ -1,3 +1,4 @@
+'use client'
 import {Menu, Transition} from "@headlessui/react";
 import {Fragment, useCallback} from "react";
 import {FaceSmileIcon} from "@heroicons/react/24/outline";
@@ -5,9 +6,7 @@ import data from '@emoji-mart/data'
 import Picker from '@emoji-mart/react'
 import {init} from 'emoji-mart'
 import {Controller, FieldValues, useForm} from "react-hook-form";
-import {
-    useUpdateContentItemNameAndIconMutation,
-} from "../api/contentItem.tsx";
+import {useUpdateContentItemNameAndIconMutation,} from "../api/contentItem.tsx";
 import {ExclamationCircleIcon} from "@heroicons/react/20/solid";
 import {classNames} from "../utils/classNames.tsx";
 import {Modal} from "./Modal.tsx";

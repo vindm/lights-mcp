@@ -1,3 +1,4 @@
+'use client'
 import {PlusIcon} from "@heroicons/react/24/outline";
 import {Menu, Transition} from "@headlessui/react";
 import {classNames} from "../../utils/classNames.tsx";

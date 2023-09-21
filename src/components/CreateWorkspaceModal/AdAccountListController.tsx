@@ -1,9 +1,11 @@
+'use client'
 import {useCallback, useState} from "react";
 import fbLoginConfig from "../../config/fbLoginConfig.tsx";
 import metaIcon from "../../assets/meta.svg";
 import tiktokIcon from "../../assets/tiktok.svg";
 import {ConnectWithFacebookModal} from "./ConnectWithFacebookModal.tsx";
 import {classNames} from "../../utils/classNames.tsx";
+
 declare const FB: any;
 
 type Platform = "META" | "TIKTOK"
@@ -58,8 +60,8 @@ export function AdAccountListController(props: AdAccountListControllerProps) {
     }, [])
 
     const adAccounts = [
-        {name: 'Meta', key: "META", icon: metaIcon, onClick: fbLogin},
-        {name: 'Tiktok', key: "TIKTOK", icon: tiktokIcon, onClick: () => setAdModal("TIKTOK", true)},
+        {name: 'Meta', key: "META", icon: metaIcon.src, onClick: fbLogin},
+        {name: 'Tiktok', key: "TIKTOK", icon: tiktokIcon.src, onClick: () => setAdModal("TIKTOK", true)},
     ]
 
     return (

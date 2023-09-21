@@ -1,4 +1,5 @@
-import {Item, MenuTrigger, Popover, Menu} from 'react-aria-components'
+'use client'
+import {Item, Menu, MenuTrigger, Popover} from 'react-aria-components'
 import {CheckIcon, ChevronDownIcon} from '@heroicons/react/20/solid'
 import {classNames} from "../utils/classNames";
 import Button, {ButtonProps} from "./Button.tsx";

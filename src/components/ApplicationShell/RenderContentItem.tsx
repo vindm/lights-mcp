@@ -1,10 +1,11 @@
+'use client'
 import {ComponentType} from "react";
-import {NavLink, useLocation} from "react-router-dom";
 import {DocumentChartBarIcon, FolderIcon, PencilSquareIcon, TrashIcon} from "@heroicons/react/24/outline";
-import {classNames} from "../../utils/classNames.tsx";
-import {IconDropdown} from "./IconDropdown.tsx";
+import {classNames} from "../../utils/classNames";
+import {IconDropdown} from "./IconDropdown";
 import {EllipsisVerticalIcon} from "@heroicons/react/20/solid";
-import {ContentItemTreeItem} from "../../types/ContentItemTreeItem.tsx";
+import {ContentItemTreeItem} from "../../types/ContentItemTreeItem";
+import Link from "next/link";
 
 export function getIcon(contentItem: ContentItemTreeItem) {
     if (contentItem.data.icon) {
@@ -33,7 +34,7 @@ function getType(props: GetTypeProps): ComponentType<any> | 'div' {
         return 'div'
     }
     if (!props.isFolder) {
-        return NavLink
+        return Link
     }
     return 'div'
 }
@@ -110,7 +111,7 @@ export function RenderContentItem(props: RenderContentItemProps) {
                 {arrow}
                 <InteractiveComponent
                     type={InteractiveComponent}
-                    to={to}
+                    href={to}
                     {...(context.interactiveElementProps as any)}
                     className={classNames(
                         'rct-tree-item-button flex',

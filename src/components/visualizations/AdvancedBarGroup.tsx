@@ -1,17 +1,18 @@
+'use client'
 import React from 'react';
 import cx from 'classnames';
 import {Group} from '@visx/group';
 import {ScaleInput} from '@visx/scale';
 import {Bar} from '@visx/shape';
 import {
-    PositionScale,
-    DatumObject,
-    AnyScaleBand,
-    AddSVGProps,
-    BaseBarGroupProps,
-    BarGroup as BarGroupType,
-    GroupKey,
     Accessor,
+    AddSVGProps,
+    AnyScaleBand,
+    BarGroup as BarGroupType,
+    BaseBarGroupProps,
+    DatumObject,
+    GroupKey,
+    PositionScale,
 } from '@visx/shape/lib/types';
 import getBandwidth from '@visx/shape/lib/util/getBandwidth';
 

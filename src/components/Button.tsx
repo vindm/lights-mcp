@@ -1,6 +1,7 @@
+'use client'
 import {classNames} from "../utils/classNames.tsx";
 import {Button as AriaButton, ButtonProps as AriaButtonProps} from "react-aria-components"
-import {ComponentProps, ComponentType, ForwardedRef, ReactNode,} from "react";
+import {ComponentType, ForwardedRef,} from "react";
 
 type ButtonSize = "xs" | "sm" | "md" | "lg" | "xl"
 type ButtonColor = "primary" | "default"

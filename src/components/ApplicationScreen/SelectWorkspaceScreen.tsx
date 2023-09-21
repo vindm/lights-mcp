@@ -1,3 +1,4 @@
+'use client'
 import AuthenticationLayout from "../AuthenticationLayout.tsx";
 import {classNames} from "../../utils/classNames.tsx";
 import {useWorkspace} from "../../context/session/hooks/useWorkspace.tsx";
@@ -17,7 +18,7 @@ export default function SelectWorkspaceScreen(){
         {isLoading && <div>Loading workspaces...</div>}
         <ul role="list" className="ml-1 w-full">
             {(data||[]).map((item: Workspace) => {
-                return <li key={item.name}
+                return <li key={"workspace-" + item.id}
                            className={classNames("w-full border-t last:border-b ")}>
                     <button
                         type="button"

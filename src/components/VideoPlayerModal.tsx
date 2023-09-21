@@ -1,10 +1,10 @@
-import {useForm} from "react-hook-form";
-import {useDeleteContentItemMutation} from "../api/contentItem.tsx";
-import React, {useCallback, useEffect, useRef, useState} from "react";
+'use client'
+import React, {useEffect, useRef, useState} from "react";
 import {Modal} from "./Modal.tsx";
 import {useQuery} from "@tanstack/react-query";
 import httpClient from "../api/backendHttpClient.tsx";
 import VideoJS from "./VideoJS.tsx";
+
 declare const videojs: any;
 
 export function VideoPlayerModal(props) {

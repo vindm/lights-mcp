@@ -1,3 +1,4 @@
+'use client'
 import {NoSymbolIcon} from "@heroicons/react/20/solid";
 
 interface AlertComponentProps {

@@ -1,13 +1,16 @@
 /** @type {import('tailwindcss').Config} */
-export default {
+const colors = require('tailwindcss/colors')
+
+module.exports = {
   content: [
-    "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
-    'node_modules/flowbite-react/**/*.{js,jsx,ts,tsx}'
   ],
   theme: {
     colors: {
       transparent: 'transparent',
+        black: colors.black,
+        white: colors.white,
+        gray: colors.gray,
       primary: {
         1: '#ececfa',
         2: '#d3d3f1',
@@ -60,6 +63,6 @@ export default {
     },
     extend: {},
   },
-  plugins: [ require('flowbite/plugin'),  require('@tailwindcss/forms')],
+    plugins: [require('@tailwindcss/forms')],
 }
 

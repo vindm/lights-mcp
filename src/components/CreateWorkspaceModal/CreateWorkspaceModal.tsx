@@ -1,6 +1,7 @@
-import {Fragment, useCallback, useEffect, useRef} from 'react'
+'use client'
+import {Fragment, useEffect, useRef} from 'react'
 import {Dialog, Transition} from '@headlessui/react'
-import {UsersIcon, XMarkIcon} from '@heroicons/react/24/outline'
+import {XMarkIcon} from '@heroicons/react/24/outline'
 import {CreateWorkspaceForm} from "../CreateWorkspaceForm.tsx";
 
 const cleanFormState = {name: "", adAccounts: []}
