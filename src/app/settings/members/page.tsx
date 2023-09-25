@@ -30,6 +30,9 @@ export default function Page() {
                     <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                         Access level
                     </th>
+                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                        Status
+                    </th>
                     <th scope="col" className="relative py-3.5 pl-3 pr-4 sm:pr-0">
                         <span className="sr-only">Edit</span>
                     </th>
@@ -42,15 +45,19 @@ export default function Page() {
                             {it.firstName && <div>{it.firstName} {it.lastName}</div>}
                             <div>{it.email}</div>
                         </td>
-                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{it.role}</td>
-                        <td className="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-0">
-                            {it.accepted && <a href="#" className="text-indigo-600 hover:text-indigo-900">
+                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{toHumanCase(it.role)}</td>
+                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{it.accepted ? "Accepted" : "Not accepted"}</td>
+                        <td className="flex gap-1 relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-0">
+                            {it.accepted && <Button color="default" className="text-indigo-600 hover:text-indigo-900">
                                 Edit
-                            </a>}
+                            </Button>}
 
-                            {!it.accepted && <a href="#" className="text-indigo-600 hover:text-indigo-900">
+                            {!it.accepted && <Button color="default" className="text-indigo-600 hover:text-indigo-900">
                                 Resend invite
-                            </a>}
+                            </Button>}
+                            {<Button color="default" className="text-indigo-600 hover:text-indigo-900">
+                                Delete
+                            </Button>}
                         </td>
                     </tr>
                 })}
@@ -60,6 +67,14 @@ export default function Page() {
         </div>
 
     </div>
+}
+
+function toHumanCase(word: string) {
+
+    const firstLetter = word.charAt(0)
+    const firstLetterCap = firstLetter.toUpperCase()
+    const remainingLetters = word.slice(1)
+    return firstLetterCap + remainingLetters.toLowerCase()
 }
 
 function AddMemberModal(props){
