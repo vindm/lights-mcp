@@ -23,6 +23,7 @@ function Page(props) {
             <AuthenticationLayout>
                 Fetching invite...
             </AuthenticationLayout>
+        )
     }
 
     return (
