@@ -1,9 +1,9 @@
 'use client'
 import {PlusIcon, XMarkIcon} from "@heroicons/react/24/outline";
-import {classNames} from "../utils/classNames.tsx";
-import Button from "./Button.tsx";
+import {classNames} from "../utils/classNames";
+import Button from "./Button";
 import {Button as AriaButton, Tag, TagGroup, TagList} from "react-aria-components"
-import {MultiSelectMenuButton} from "./MultiSelectMenuButton.tsx";
+import {MultiSelectMenuButton} from "./MultiSelectMenuButton";
 
 interface Option{
     value: string; label: string

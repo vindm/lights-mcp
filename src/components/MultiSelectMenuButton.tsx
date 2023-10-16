@@ -1,8 +1,8 @@
 'use client'
 import {Item, Menu, MenuTrigger, Popover} from "react-aria-components";
-import Button from "./Button.tsx";
+import Button from "./Button";
 import {CheckIcon} from "@heroicons/react/20/solid";
-import {classNames} from "../utils/classNames.tsx";
+import {classNames} from "../utils/classNames";
 
 type MetricAddButtonProps = {
     disabled?: boolean;

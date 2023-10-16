@@ -1,4 +1,4 @@
-import httpClient from "./backendHttpClient.tsx";
+import httpClient from "./backendHttpClient";
 
 export function getWorkflowStatusApi(id: string): Promise<any> {
     return httpClient.get(`/workflow/status/${id}`)

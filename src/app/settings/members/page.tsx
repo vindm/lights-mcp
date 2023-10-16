@@ -1,16 +1,22 @@
 "use client"
 import Button from "../../../components/Button";
-import {useGetMembers, useInviteMember} from "../../../api/workspace";
+import {useGetMembers} from "#/src/api/workspace";
 import Loader from "../../../components/Loader";
 import {Modal} from "../../../components/Modal";
 import {useForm} from "react-hook-form";
 import {classNames} from "../../../utils/classNames";
 import {ExclamationCircleIcon} from "@heroicons/react/20/solid";
-import {useCallback, useState} from "react";
+import {useCallback, useEffect, useState} from "react";
+import {useInviteMember} from "#/src/api/invite";
+import {Auth} from "aws-amplify";
 
 export default function Page() {
     const {data, isLoading, isSuccess} = useGetMembers()
     const [addModal, setAddModal] = useState(false)
+    const [userInfo, setUserInfo] = useState<any>()
+    useEffect(() => {
+        Auth.currentUserInfo().then(value => setUserInfo(value))
+    }, [])
     return <div>
         {addModal && <AddMemberModal onClose={()=>setAddModal(false)}/>}
         <h1 className="w-full mb-4 bg-transparent text-2xl font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl">
@@ -48,14 +54,12 @@ export default function Page() {
                         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{toHumanCase(it.role)}</td>
                         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{it.accepted ? "Accepted" : "Not accepted"}</td>
                         <td className="flex gap-1 relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-0">
-                            {it.accepted && <Button color="default" className="text-indigo-600 hover:text-indigo-900">
-                                Edit
-                            </Button>}
-
-                            {!it.accepted && <Button color="default" className="text-indigo-600 hover:text-indigo-900">
+                            {!it.accepted && it.userId != userInfo?.attributes?.sub &&
+                                <Button color="default" className="text-indigo-600 hover:text-indigo-900">
                                 Resend invite
                             </Button>}
-                            {<Button color="default" className="text-indigo-600 hover:text-indigo-900">
+                            {it.userId != userInfo?.attributes?.sub &&
+                                <Button color="default" className="text-indigo-600 hover:text-indigo-900">
                                 Delete
                             </Button>}
                         </td>

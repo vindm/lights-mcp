@@ -2,22 +2,23 @@ import {scaleBand, scaleLinear, scaleOrdinal} from "@visx/scale";
 import {AxisBottom, AxisLeft, AxisRight, TickRendererProps} from "@visx/axis";
 import {Group} from "@visx/group";
 import {Text} from "@visx/text";
-import AdvancedBarGroup from "./AdvancedBarGroup.tsx";
-import React, {createContext, useContext, useEffect, useMemo, useRef, useState} from "react";
+import AdvancedBarGroup from "./AdvancedBarGroup";
+import React, {createContext, useContext, useEffect, useMemo, useState} from "react";
 import {
-    AdBreakdownResult,
-    getMeasurementOptions, getQueryResultKey,
+    getMeasurementOptions,
+    getQueryResultKey,
     useGetModelFields,
-    useGetQueryResult, useQueryResultPusher
-} from "../../api/datamodel.tsx";
-import MetricsTags from "../MetricsTags.tsx";
-import {abbrNum} from "../../utils/abbrNum.tsx";
-import {ChartLayout} from "./ChartLayout.tsx";
-import {AdBreakdownModel, ChartType} from "../../types/AdBreakdownModel.tsx";
-import {classNames} from "../../utils/classNames.tsx";
-import {motion, AnimatePresence } from "framer-motion"
-import {generateAnalogousColors} from "../../utils/generateAnalogousColors.tsx";
-import Loader from "../Loader.tsx";
+    useGetQueryResult,
+    useQueryResultPusher
+} from "#/src/api/datamodel";
+import MetricsTags from "../MetricsTags";
+import {abbrNum} from "../../utils/abbrNum";
+import {ChartLayout} from "./ChartLayout";
+import {AdBreakdownModel, ChartType} from "../../hooks/AdBreakdownModel";
+import {classNames} from "../../utils/classNames";
+import {AnimatePresence, motion} from "framer-motion"
+import {generateAnalogousColors} from "../../utils/generateAnalogousColors";
+import {LoadingScreen} from "#/src/components/visualizations/LoadingScreen";
 
 const RADIUS = 5
 
@@ -296,58 +297,3 @@ function roundToDecimal(num) {
     return Math.round((num + Number.EPSILON) * 100) / 100
 }
 
-type LoadingScreenProps = {
-    show: boolean,
-    height: number,
-    queryResult: AdBreakdownResult|undefined
-}
-function LoadingScreen(props: LoadingScreenProps) {
-    const {queryResult} = props
-    const {adsMetaCompleted, adsMetaPercentage, status } = queryResult ||{}
-    const statusText = parseToNaturalLanguage(status||"")
-    const statusPercentage = (adsMetaPercentage == undefined || adsMetaPercentage == 1 )? "" : `${Math.round((adsMetaPercentage||0)*100)} %`
-
-    return <AnimatePresence>
-        {!adsMetaCompleted && <motion.div
-            className="bg-white bg-opacity-60 opacity-0 absolute left-0 right-0 top-0 bottom-0"
-            transition={{
-                layout: {
-                    type: "spring",
-                },
-                duration: 0.5,
-            }}
-            initial={{opacity: 0}}
-            animate={{opacity: 1}}
-            exit={{opacity: 0}}
-        >
-            <div className="absolute h-10 w-full m-auto left-0 right-0"
-                 style={{height: `${props.height}px`, marginTop: `${props.height / 3}px`}}>
-                <Loader/>
-                <div className="text-sm text-center mt-2 ">{statusText} </div>
-                <div className="text-xs text-center">{statusPercentage}</div>
-            </div>
-        </motion.div>}
-    </AnimatePresence>
-}
-
-function parseToNaturalLanguage(s: string) {
-    // Split by underscore
-    const words = s.split('_');
-
-    // Convert to title case
-    const titleCased = words.map((word: string, index: number) => {
-        if(index ==0) {
-            return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
-        }
-        return word.toLowerCase()
-    }).join(' ');
-
-    // Check for certain keywords to add ellipsis or other punctuation
-    if (titleCased.includes("Fetching")) {
-        return titleCased + "...";
-    } else if (titleCased.includes("Completed")) {
-        return titleCased;
-    } else {
-        return titleCased;
-    }
-}

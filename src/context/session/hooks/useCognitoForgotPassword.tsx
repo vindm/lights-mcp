@@ -1,7 +1,7 @@
 import {CognitoUser, CookieStorage} from "amazon-cognito-identity-js";
-import cognitoUserPool from "../cognitoUserPool.tsx";
+import cognitoUserPool from "../cognitoUserPool";
 import {useCallback} from "react";
-import awsCognitoConfig from "../../../config/awsCognitoConfig.tsx";
+import awsCognitoConfig from "../../../config/awsCognitoConfig";
 
 
 export function useCognitoForgotPassword(): (username: string) => Promise<any> {

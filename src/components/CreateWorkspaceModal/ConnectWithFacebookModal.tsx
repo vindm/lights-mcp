@@ -4,6 +4,7 @@ import {Fragment} from "react";
 import {XMarkIcon} from "@heroicons/react/24/outline";
 import {Control, Controller, ControllerFieldState, ControllerRenderProps, FieldValues} from "react-hook-form";
 import {useQuery} from "@tanstack/react-query";
+import Button from "#/src/components/Button";
 
 declare let FB: any;
 
@@ -188,13 +189,13 @@ function AdAccountsTable(props: AdAccountsTableProps) {
                     </td>
                     <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{adAccount.accountId}</td>
                     <td className="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-0">
-                        <button
+                        <Button
                             type="button"
-                            className="rounded bg-indigo-500 px-2 py-1 text-xs font-semibold text-white shadow-sm hover:bg-indigo-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+                            color="default"
                             onClick={onChangeHandler(adAccount)}
                         >
                             Select
-                        </button>
+                        </Button>
                     </td>
                 </tr>
             ))}

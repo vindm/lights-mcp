@@ -21,6 +21,7 @@ export function getWorkspaceFromLocalStorage() {
     }
 }
 
+
 export function useGetWorkspaces() {
     return useQuery({
         queryKey: ["getWorkspaces"],
@@ -47,21 +48,30 @@ export function useGetMembers() {
     })
 }
 
-
-interface InviteMemberRequest {
-    email: string,
-    role: string
+function getAdAccountsQueryKey(workspaceId: string) {
+    return ["getAdAccounts", workspaceId]
 }
 
-export function useInviteMember(onSuccess?: () => void) {
-    const workspace = useWorkspace()[0]
+export function useGetAdAccounts() {
+    const workspaceId = useWorkspace()[0]?.id
+    return useQuery({
+        queryKey: getAdAccountsQueryKey(workspaceId!),
+        queryFn: () => httpClient.get<any[]>(`/workspace/${workspaceId}/ad-account`)
+    })
+}
+
+
+export function useSyncAdAccounts() {
+    const workspaceId = useWorkspace()[0]?.id
     const queryClient = useQueryClient()
     return useMutation({
-        mutationFn: (req: InviteMemberRequest) => httpClient.post<void>(`/workspace/${workspace?.id}/invite`, req),
+        mutationFn: (form: { adAccounts: Array<any> }): Promise<Array<any>> => {
+            return httpClient.post(`/workspace/${workspaceId}/ad-account`, form)
+        },
         onSuccess: () => {
-            if (onSuccess) onSuccess();
-            queryClient.invalidateQueries({queryKey: ["getMembers", workspace!.id]})
-
+            queryClient.invalidateQueries({queryKey: getAdAccountsQueryKey(workspaceId!)})
         }
     })
 }
+
+

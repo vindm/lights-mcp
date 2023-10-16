@@ -1,8 +1,8 @@
-import httpClient  from "./backendHttpClient.tsx";
+import httpClient from "./backendHttpClient";
 import {useQuery, useQueryClient, UseQueryResult} from "@tanstack/react-query";
-import {objectHash} from "../utils/objectHash.tsx";
-import {AdBreakdownModel, AdBreakdownModelValue, ChartType} from "../types/AdBreakdownModel.tsx";
-import pusher from "../services/pusher.tsx";
+import {objectHash} from "../utils/objectHash";
+import {AdBreakdownModel, AdBreakdownModelValue, ChartType} from "../hooks/AdBreakdownModel";
+import pusher from "../context/pusher";
 import {useEffect} from "react";
 
 export function getModelFieldsQueryKey(modelName: string) {
@@ -51,8 +51,6 @@ export interface AdBreakdownResult {
     percentage: number,
     status: string,
     completed: boolean,
-    adsMetaCompleted: boolean,
-    adsMetaPercentage: number,
     result: QueryResultItem[]
 }
 
@@ -78,7 +76,7 @@ export function useQueryResultPusher(workflowId?: string, queryKey?: any[]){
             }
             channel.bind("status.update", (data:AdBreakdownResult)=>{
                 queryClient.setQueryData(queryKey!, ()=>data)
-                if(data.adsMetaCompleted){
+                if (data.completed) {
                     unsubscribe()
                     queryClient.invalidateQueries({queryKey})
                 }

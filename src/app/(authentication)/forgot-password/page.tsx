@@ -1,3 +1,4 @@
+"use client"
 import {useCallback, useState} from 'react'
 import AuthenticationLayout from "../../../components/AuthenticationLayout";
 import {FieldValues, useForm} from "react-hook-form";

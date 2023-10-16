@@ -1,15 +1,8 @@
-import {
-    AuthenticationDetails,
-    CognitoUser,
-    CognitoUserSession,
-    CookieStorage
-} from "amazon-cognito-identity-js";
-import cognitoUserPool from "../cognitoUserPool.tsx";
+import {AuthenticationDetails, CognitoUser, CognitoUserSession} from "amazon-cognito-identity-js";
+import cognitoUserPool from "../cognitoUserPool";
 import {useCallback} from "react";
-import awsCognitoConfig from "../../../config/awsCognitoConfig.tsx";
-import {useSetCognitoSession} from "./useSetCognitoSession.tsx";
-import {useSetCognitoUser} from "./useSetCognitoUser.tsx";
-import backendHttpClient from "../../../api/backendHttpClient.tsx";
+import {useSetCognitoSession} from "./useSetCognitoSession";
+import {useSetCognitoUser} from "./useSetCognitoUser";
 
 interface AuthenticateUserRequest {
     username: string;
@@ -41,7 +34,6 @@ export function cognitoAuthenticateUser(req: AuthenticateUserRequest): Promise<C
     const cognitoUser = new CognitoUser({
         Username: username,
         Pool: cognitoUserPool,
-        Storage: new CookieStorage(awsCognitoConfig.cookieStorageConfig)
     });
     const authenticationDetails = new AuthenticationDetails({
         Username: username,

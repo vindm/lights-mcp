@@ -1,16 +1,16 @@
 'use client'
 import React, {ReactNode, useCallback, useMemo, useState} from "react";
-import {useGetModelFields} from "../api/datamodel.tsx";
-import Sidebar from "./Sidebar.tsx";
+import {useGetModelFields} from "#/src/api/datamodel";
+import Sidebar from "./Sidebar";
 import {ChartBarIcon, PhotoIcon} from "@heroicons/react/20/solid";
-import {AdBreakdownModelValue} from "../types/AdBreakdownModel.tsx";
-import BarChart from "./visualizations/BarChart.tsx";
+import {AdBreakdownModelValue} from "../hooks/AdBreakdownModel";
+import BarChart from "./visualizations/BarChart";
 import {ParentSize} from "@visx/responsive";
-import {AdBreakdownTable} from "./visualizations/AdBreakdownTable.tsx";
+import {AdBreakdownTable} from "./visualizations/AdBreakdownTable";
 import deepClone from "deep-clone";
-import LineChart from "./visualizations/LineChart.tsx";
-import {useAdDetailedBreakdownModel} from "../hooks/useAdDetailedBreakdownModel.tsx";
-import {VideoPlayerModal} from "./VideoPlayerModal.tsx";
+import LineChart from "./visualizations/LineChart";
+import {useAdDetailedBreakdownModel} from "../hooks/useAdDetailedBreakdownModel";
+import {VideoPlayerModal} from "./VideoPlayerModal";
 
 const tabsItems = [
     {name: 'Ad Breakdown', key: "breakdown", icon: ChartBarIcon,},

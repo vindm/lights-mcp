@@ -1,7 +1,6 @@
 import axios, {AxiosInstance, AxiosResponse} from "axios";
-import backendConfig from "../config/environmentConfig.tsx";
-import {cbWrapper} from "../utils/cbWrapper.tsx";
-import cognitoUserPool from "../context/session/cognitoUserPool.tsx";
+import backendConfig from "../config/environmentConfig";
+import {Auth} from "aws-amplify";
 
 interface Headers {
     [key: string]: string
@@ -17,36 +16,24 @@ function createBackendHttpClient() {
     const axiosInstance = axios.create({})
 
     async function sessionConfig(config){
-        const user = cognitoUserPool.getCurrentUser();
-        if(!user){
-            //location.reload()
-            console.log("cognitoUserPool empty", config)
-            console.log(cognitoUserPool.getCurrentUser())
-            return config;
-        }
-
-        let session = await cbWrapper(user!.getSession.bind(user))
-        const expireDate = session!.getAccessToken().payload.exp
-        const currentTime = Date.now()/1000;
-        if(session){
-            if(currentTime + 60 > expireDate) {
-                const oldRefreshToken = session.getRefreshToken()
-                session = await cbWrapper(user!.refreshSession.bind(user, oldRefreshToken))
-            }
-
-            if (backendConfig.isProduction) {
-                if(session){
-                    config.headers['cognito-access-token'] = session.getAccessToken().getJwtToken()
-                    config.headers['cognito-id-token'] = session.getIdToken().getJwtToken()
-                    return config
+        try {
+            const session = await Auth.currentSession()
+            if (session) {
+                if (backendConfig.isProduction) {
+                    if (session) {
+                        config.headers['cognito-access-token'] = session.getAccessToken().getJwtToken()
+                        config.headers['cognito-id-token'] = session.getIdToken().getJwtToken()
+                        return config
+                    }
+                } else {
+                    const user = await Auth.currentUserInfo()
+                    config.headers['cognito-sub'] = user.attributes.sub
+                    return config;
                 }
-            } else {
-                config.headers['cognito-sub'] = user.getUsername()
-                return config;
             }
+        } catch (e) {
+            return config
         }
-        debugger
-        return config
     }
 
     const sessionInterceptorId = axiosInstance.interceptors.request.use(sessionConfig)

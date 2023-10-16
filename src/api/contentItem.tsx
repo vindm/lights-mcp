@@ -1,8 +1,8 @@
-import httpClient from "./backendHttpClient.tsx";
+import httpClient from "./backendHttpClient";
 import {useMutation, useQuery, useQueryClient, UseQueryResult} from "@tanstack/react-query";
 import {AxiosError} from "axios";
-import {ContentItem} from "../types/ContentItem.tsx";
-import {useWorkspace} from "../context/session/hooks/useWorkspace.tsx";
+import {ContentItem} from "../types/ContentItem";
+import {useWorkspace} from "../context/session/hooks/useWorkspace";
 
 export interface ContentItemWithParentId extends ContentItem {
     parentId: string

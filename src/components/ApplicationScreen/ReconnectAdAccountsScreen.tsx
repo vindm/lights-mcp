@@ -1,13 +1,13 @@
 'use client'
-import AuthenticationLayout from "../AuthenticationLayout.tsx";
-import {classNames} from "../../utils/classNames.tsx";
-import {useWorkspace} from "../../context/session/hooks/useWorkspace.tsx";
+import AuthenticationLayout from "../AuthenticationLayout";
+import {classNames} from "../../utils/classNames";
+import {useWorkspace} from "../../context/session/hooks/useWorkspace";
 import metaIcon from "../../assets/meta.svg";
 import tiktokIcon from "../../assets/tiktok.svg";
 import {useMutation} from "@tanstack/react-query";
-import {reauthenticateAdAccount} from "../../api/workspace.tsx";
+import {reauthenticateAdAccount} from "#/src/api/workspace";
 import {useEffect, useState} from "react";
-import {Workspace} from "../../types/Workspace.tsx";
+import {Workspace} from "../../types/Workspace";
 
 declare const FB: any;
 

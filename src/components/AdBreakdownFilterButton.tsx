@@ -1,10 +1,10 @@
 'use client'
 import {Menu, Transition} from "@headlessui/react";
-import {classNames} from "../utils/classNames.tsx";
+import {classNames} from "../utils/classNames";
 import {Fragment, useCallback} from "react";
 import {FunnelIcon, TrashIcon, XMarkIcon} from "@heroicons/react/24/outline";
-import DefaultDropdown from "./DefaultDropdown.tsx";
-import Button from "./Button.tsx";
+import DefaultDropdown from "./DefaultDropdown";
+import Button from "./Button";
 import {Controller, useFieldArray, useForm} from "react-hook-form";
 
 

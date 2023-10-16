@@ -1,5 +1,5 @@
 import {CognitoUserPool, CookieStorage} from "amazon-cognito-identity-js";
-import awsCognitoConfig from "../../config/awsCognitoConfig.tsx";
+import awsCognitoConfig from "../../config/awsCognitoConfig";
 
 export default new CognitoUserPool({
     UserPoolId: awsCognitoConfig.UserPoolId,

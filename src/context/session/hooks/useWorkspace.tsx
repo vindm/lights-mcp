@@ -1,6 +1,6 @@
 import React from "react";
-import {SessionContext} from "../SessionContext.tsx";
-import {Workspace} from "../../../types/Workspace.tsx";
+import {SessionContext} from "../SessionContext";
+import {Workspace} from "../../../types/Workspace";
 
 const useWorkspace = (): [Workspace|null, (workspace: Workspace)=>void] => {
     const context = React.useContext(SessionContext);

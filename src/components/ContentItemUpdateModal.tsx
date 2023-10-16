@@ -6,12 +6,12 @@ import data from '@emoji-mart/data'
 import Picker from '@emoji-mart/react'
 import {init} from 'emoji-mart'
 import {Controller, FieldValues, useForm} from "react-hook-form";
-import {useUpdateContentItemNameAndIconMutation,} from "../api/contentItem.tsx";
+import {useUpdateContentItemNameAndIconMutation,} from "#/src/api/contentItem";
 import {ExclamationCircleIcon} from "@heroicons/react/20/solid";
-import {classNames} from "../utils/classNames.tsx";
-import {Modal} from "./Modal.tsx";
-import Button from "./Button.tsx";
-import {ContentItemTreeItem} from "../types/ContentItemTreeItem.tsx";
+import {classNames} from "../utils/classNames";
+import {Modal} from "./Modal";
+import Button from "./Button";
+import {ContentItemTreeItem} from "../types/ContentItemTreeItem";
 
 init({data})
 
@@ -86,7 +86,9 @@ export function ContentItemUpdateModal(props: ContentItemUpdateModalProps) {
            updateName.mutateAsync({name: form.name, icon: JSON.stringify(form.icon)}),
        ]).then(it=>{
            props.onClose()
-           props.onSubmit(props.item, {name: form.name, icon: form.icon})
+           if (props.onSubmit) {
+               props.onSubmit(props.item, {name: form.name, icon: form.icon})
+           }
        })
     }, [])
 
@@ -137,7 +139,8 @@ export function ContentItemUpdateModal(props: ContentItemUpdateModalProps) {
                     </div>
                 </div>
                 <div className="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse">
-                    <Button size={"md"} color="primary" wFull isLoading={isSubmitting}>{isSubmitting? "Saving...":"Save"}</Button>
+                    <Button size={"md"} color="primary" type="submit" wFull
+                            isLoading={isSubmitting}>{isSubmitting ? "Saving..." : "Save"}</Button>
                 </div>
             </form>
         </Modal>

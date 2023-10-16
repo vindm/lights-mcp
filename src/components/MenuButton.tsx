@@ -2,7 +2,7 @@
 import {Item, Menu, MenuTrigger, Popover} from 'react-aria-components'
 import {CheckIcon, ChevronDownIcon} from '@heroicons/react/20/solid'
 import {classNames} from "../utils/classNames";
-import Button, {ButtonProps} from "./Button.tsx";
+import Button, {ButtonProps} from "./Button";
 
 
 interface DefaultDropdownProps {

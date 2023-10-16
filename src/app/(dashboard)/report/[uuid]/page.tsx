@@ -9,7 +9,7 @@ import {
     useUpdateContentItemDataMutation,
     useUpdateContentItemDescriptionMutation,
     useUpdateContentItemNameMutation
-} from "../../../../api/contentItem";
+} from "#/src/api/contentItem";
 import {Menu, Transition} from "@headlessui/react";
 import {SparklesIcon, UserPlusIcon} from "@heroicons/react/20/solid";
 import {classNames} from "../../../../utils/classNames";
@@ -36,11 +36,9 @@ export default function Page(props) {
 
     }, [report?.id])
 
-
     const nameOnChange = useCallback((e: ContentEditableEvent) => {
         updateReportInfo.mutateAsync({name: e.target.value})
     }, [updateReportInfo])
-
 
     if (isLoading) {
         return <div className="h-screen mt-10"><Loader/></div>
@@ -52,9 +50,6 @@ export default function Page(props) {
                 not found</h1>
         </div>
     }
-
-
-
 
     const data = (!report?.data || Array.isArray(report?.data)) ? {} : report?.data
 
@@ -150,12 +145,12 @@ function ShareReportButton(props: ShareReportButtonProps) {
                 </div>}
                 {report.published && <div className="p-3">
                     <div className="flex items-center">
-                        <span className="flex-1 text-sm text-indigo-600"> This report is live <SparklesIcon
-                            className="inline-block h-5 w-5 -mt-2"/> </span>
+                        <span className="flex-1 text-sm "> This report is live <SparklesIcon
+                            className="inline-block h-5 w-5 -mt-2 text-primary-5"/> </span>
                         <CopyToClipboard text={url} onCopy={() => setCopied(true)}>
                         <button
                             onClick={() => publishReport.mutate()}
-                            className="border-gray-800 rounded text-gray-800 px-2 py-1 text-xs font-semibold shadow-sm hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                            className="border-gray-800 text-primary-5 rounded text-gray-800 px-2 py-1 text-xs font-semibold shadow-sm hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
                         >{copied?"Copied!":"Copy link"}
                         </button>
                         </CopyToClipboard>

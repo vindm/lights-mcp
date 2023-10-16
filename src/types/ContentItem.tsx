@@ -1,4 +1,4 @@
-import {AdBreakdownModelValue} from "./AdBreakdownModel.tsx";
+import {AdBreakdownModelValue} from "../hooks/AdBreakdownModel";
 
 export interface ContentItem {
     id: string;

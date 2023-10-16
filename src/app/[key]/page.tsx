@@ -1,6 +1,6 @@
 'use client'
 import React from "react";
-import {useGetContentItemByPublicKey} from "../../api/contentItem";
+import {useGetContentItemByPublicKey} from "#/src/api/contentItem";
 import Loader from "../../components/Loader";
 import {ReportContent} from "../../components/ReportContent";
 

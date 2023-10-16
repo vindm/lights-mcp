@@ -1,6 +1,6 @@
 'use client'
-import AuthenticationLayout from "../AuthenticationLayout.tsx";
-import {CreateWorkspaceForm} from "../CreateWorkspaceForm.tsx";
+import AuthenticationLayout from "../AuthenticationLayout";
+import {CreateWorkspaceForm} from "../CreateWorkspaceForm";
 
 
 export default function CreateWorkspaceScreen(){

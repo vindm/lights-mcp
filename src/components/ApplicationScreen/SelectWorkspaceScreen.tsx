@@ -1,10 +1,10 @@
 'use client'
-import AuthenticationLayout from "../AuthenticationLayout.tsx";
-import {classNames} from "../../utils/classNames.tsx";
-import {useWorkspace} from "../../context/session/hooks/useWorkspace.tsx";
-import {useGetWorkspaces} from "../../api/workspace.tsx";
-import {Workspace} from "../../types/Workspace.tsx";
-import CreateWorkspaceScreen from "./CreateWorkspaceScreen.tsx";
+import AuthenticationLayout from "../AuthenticationLayout";
+import {classNames} from "../../utils/classNames";
+import {useWorkspace} from "../../context/session/hooks/useWorkspace";
+import {useGetWorkspaces} from "#/src/api/workspace";
+import {Workspace} from "../../types/Workspace";
+import CreateWorkspaceScreen from "./CreateWorkspaceScreen";
 
 
 export default function SelectWorkspaceScreen(){

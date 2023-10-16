@@ -2,7 +2,7 @@ import React, {ReactNode, useEffect} from "react";
 import cognitoUserPool from "./cognitoUserPool";
 import {cbWrapper} from "../../utils/cbWrapper";
 import {CognitoUser, CognitoUserSession,} from "amazon-cognito-identity-js";
-import {getWorkspaceFromLocalStorage} from "../../api/workspace";
+import {getWorkspaceFromLocalStorage} from "#/src/api/workspace";
 import {Workspace} from "#/src/types/Workspace";
 
 interface SessionContextType {
@@ -39,13 +39,14 @@ export const SessionContext = React.createContext<SessionContextType | null>({
 });
 
 
-
-const SessionProvider: React.FC<{ children: ReactNode | ReactNode[] }> = ({children}) => {
+const SessionProvider: React.FC<{
+    children: ReactNode | ReactNode[]
+}> = (props) => {
+    const {children} = props;
     const [user, setUser] = React.useState<any | null>(null);
     const [workspace, setWorkspace] = React.useState<any | null>(null)
     const [cognitoSession, setCognitoSession] = React.useState<any | null>(null);
     const [cognitoUser, setCognitoUser] = React.useState<any | null>(cognitoUserPool.getCurrentUser());
-
 
 
     useEffect(() => {

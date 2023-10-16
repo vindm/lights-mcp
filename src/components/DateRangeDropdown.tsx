@@ -3,8 +3,8 @@ import React, {forwardRef, Fragment, useRef} from 'react'
 import {Menu, Transition} from '@headlessui/react'
 import {ChevronLeftIcon, ChevronRightIcon} from '@heroicons/react/20/solid'
 import {CalendarIcon} from "@heroicons/react/24/outline";
-import {classNames} from "../utils/classNames.tsx";
-import Button from "./Button.tsx";
+import {classNames} from "../utils/classNames";
+import Button from "./Button";
 import {useDateFieldState, useDateRangePickerState, useRangeCalendarState} from "react-stately";
 import {
     DismissButton,

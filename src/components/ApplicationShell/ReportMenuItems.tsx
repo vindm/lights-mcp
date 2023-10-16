@@ -5,7 +5,7 @@ import {useMutation} from "@tanstack/react-query";
 import {useWorkspace} from "../../context/session/hooks/useWorkspace";
 import {useCallback, useEffect, useMemo, useState} from "react";
 import {Disposable, Tree, TreeItemIndex, UncontrolledTreeEnvironment} from "react-complex-tree";
-import {updateContentItemChildrenApi, useCreateContentItem, useGetContentItems} from "../../api/contentItem";
+import {updateContentItemChildrenApi, useCreateContentItem, useGetContentItems} from "#/src/api/contentItem";
 import {IconDropdown} from "./IconDropdown";
 import {ContentItemUpdateModal} from "../ContentItemUpdateModal";
 import data from "@emoji-mart/data";

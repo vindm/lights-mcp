@@ -1,5 +1,5 @@
 'use client'
-import {useGetModelFields} from "../../api/datamodel";
+import {useGetModelFields} from "#/src/api/datamodel";
 import {useAdPlatformBreakdownModel} from "../../hooks/useAdPlatformBreakdownModel";
 import {useWorkspace} from "../../context/session/hooks/useWorkspace";
 

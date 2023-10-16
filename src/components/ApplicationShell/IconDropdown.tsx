@@ -1,7 +1,7 @@
 'use client'
 import {PlusIcon} from "@heroicons/react/24/outline";
 import {Menu, Transition} from "@headlessui/react";
-import {classNames} from "../../utils/classNames.tsx";
+import {classNames} from "../../utils/classNames";
 import {ComponentType, Fragment} from "react";
 
 interface IconDropdownProps{

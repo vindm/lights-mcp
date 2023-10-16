@@ -1,5 +1,5 @@
 'use client'
-import {classNames} from "../utils/classNames.tsx";
+import {classNames} from "../utils/classNames";
 import {Button as AriaButton, ButtonProps as AriaButtonProps} from "react-aria-components"
 import {ComponentType, ForwardedRef,} from "react";
 

@@ -4,6 +4,7 @@ export interface WorkspaceMember{
     email: string
     memberId?: string
     inviteId?: string
+    userId: string
     role: string
     accepted: boolean
 

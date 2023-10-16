@@ -2,9 +2,9 @@
 import {Fragment} from 'react'
 import {Menu, Transition} from '@headlessui/react'
 import {ChevronDownIcon} from '@heroicons/react/20/solid'
-import {getModelFields} from "../api/datamodel.tsx";
+import {getModelFields} from "#/src/api/datamodel";
 import {useQuery} from "@tanstack/react-query";
-import {classNames} from "../utils/classNames.tsx";
+import {classNames} from "../utils/classNames";
 
 
 type BreakdownDropdownProps = {

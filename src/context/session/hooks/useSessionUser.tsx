@@ -1,5 +1,5 @@
 import React from "react";
-import {SessionContext} from "../SessionContext.tsx";
+import {SessionContext} from "../SessionContext";
 
 const useSessionUser = () => {
     const context = React.useContext(SessionContext);

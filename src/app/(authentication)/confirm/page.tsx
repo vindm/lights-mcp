@@ -1,12 +1,15 @@
+"use client"
 import {useCallback} from 'react'
 import AuthenticationLayout from "../../../components/AuthenticationLayout";
 import {FieldValues, useForm} from "react-hook-form";
-import {useRouter} from "next/navigation";
+import {useRouter, useSearchParams} from "next/navigation";
 import useCognitoConfirmUser from "../../../context/session/hooks/useCognitoConfirmUser";
 import {AlertComponent} from "../../../components/AlertComponent";
 import Button from "../../../components/Button";
 
 export default function Page() {
+    const searchParams = useSearchParams()
+    const nextUrl = searchParams.get('next')
 
     const {
         register,
@@ -21,8 +24,12 @@ export default function Page() {
     const onSubmit = useCallback(async (data: FieldValues ) => {
         try {
             await confirmUser(data.code);
+            if (nextUrl) {
+                return navigate.replace(nextUrl)
+            }
             navigate.replace('/')
         }catch(e:any){
+            console.log(e);
             setError("root.apiError", e)
         }
     }, [confirmUser])

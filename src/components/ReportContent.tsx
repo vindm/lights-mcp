@@ -1,16 +1,16 @@
 'use client'
-import {useAdBreakdownModel} from "../types/AdBreakdownModel.tsx";
-import {useGetModelFields} from "../api/datamodel.tsx";
+import {useAdBreakdownModel} from "../hooks/AdBreakdownModel";
+import {useGetModelFields} from "#/src/api/datamodel";
 import {useState} from "react";
-import AdBreakdownSidebar from "./AdBreakdownSidebar.tsx";
-import {platformOptions} from "../constants/PlatformOptions.tsx";
-import DateRangeDropdown from "./DateRangeDropdown.tsx";
-import AdBreakdownFilterButton from "./AdBreakdownFilterButton.tsx";
+import AdBreakdownSidebar from "./AdBreakdownSidebar";
+import {platformOptions} from "../constants/PlatformOptions";
+import DateRangeDropdown from "./DateRangeDropdown";
+import AdBreakdownFilterButton from "./AdBreakdownFilterButton";
 import {ParentSize} from "@visx/responsive";
-import BarChart from "./visualizations/BarChart.tsx";
-import LineChart from "./visualizations/LineChart.tsx";
-import {AdBreakdownTable} from "./visualizations/AdBreakdownTable.tsx";
-import MenuButton from "./MenuButton.tsx";
+import BarChart from "./visualizations/BarChart";
+import LineChart from "./visualizations/LineChart";
+import {AdBreakdownTable} from "./visualizations/AdBreakdownTable";
+import MenuButton from "./MenuButton";
 
 interface ReportContent {
     id: string;

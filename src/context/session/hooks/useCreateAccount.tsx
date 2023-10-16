@@ -1,9 +1,9 @@
-import CreateAccountRequest from "../types/CreateAccountRequest.tsx";
-import cognitoUserPool from "../cognitoUserPool.tsx";
-import {CognitoUserAttribute, ISignUpResult} from "amazon-cognito-identity-js";
+import CreateAccountRequest from "../types/CreateAccountRequest";
+import {ISignUpResult} from "amazon-cognito-identity-js";
 import {useCallback} from "react";
-import {useSessionUser} from "./useSessionUser.tsx";
-import backendHttpClient from "../../../api/backendHttpClient.tsx";
+import {useSessionUser} from "./useSessionUser";
+import backendHttpClient from "#/src/api/backendHttpClient";
+import {Auth} from "aws-amplify";
 
 export function useCreateAccount(): (data: CreateAccountRequest) => Promise<ISignUpResult | undefined> {
     const setUser = useSessionUser()[1]
@@ -29,34 +29,15 @@ export function useCreateAccount(): (data: CreateAccountRequest) => Promise<ISig
 function createAccount(data: CreateAccountRequest): Promise<ISignUpResult | undefined> {
     const [firstName, ...lastNameParts] = data.name.split(" ");
     const lastName = lastNameParts.join(" ");
-
-    const userAttributes = [
-        new CognitoUserAttribute({Name: "email", Value: data.email}),
-        new CognitoUserAttribute({Name: "given_name", Value: firstName}),
-        new CognitoUserAttribute({Name: "family_name", Value: lastName})
-
-    ]
-
-    return cognitoUserPoolSignup(
-        data.email,
-        data.password,
-        userAttributes,
-        []
-    )
-}
-
-
-function cognitoUserPoolSignup(username: string, password: string, userAttributes: CognitoUserAttribute[], validationData: CognitoUserAttribute[]): Promise<ISignUpResult | undefined> {
-    console.log(validationData)
-
-    return new Promise((resolve, reject) => {
-        cognitoUserPool.signUp(username, password, userAttributes, [], (err, result) => {
-            if (err) {
-                reject(err)
-            } else {
-                resolve(result)
-            }
-        })
+    return Auth.signUp({
+        username: data.email,
+        password: data.password,
+        attributes: {
+            email: data.email, // optional
+            given_name: firstName, // optional - E.164 number convention
+            family_name: lastName
+        },
     })
 }
+
 

@@ -1,10 +1,10 @@
 'use client'
 import {useCallback, useState} from "react";
-import fbLoginConfig from "../../config/fbLoginConfig.tsx";
+import fbLoginConfig from "../../config/fbLoginConfig";
 import metaIcon from "../../assets/meta.svg";
 import tiktokIcon from "../../assets/tiktok.svg";
-import {ConnectWithFacebookModal} from "./ConnectWithFacebookModal.tsx";
-import {classNames} from "../../utils/classNames.tsx";
+import {ConnectWithFacebookModal} from "./ConnectWithFacebookModal";
+import {classNames} from "../../utils/classNames";
 
 declare const FB: any;
 
@@ -40,7 +40,7 @@ export function AdAccountListController(props: AdAccountListControllerProps) {
 
     const [adModals, setAdModals] = useState<AdModals>({})
 
-    console.log(adModals);
+
     const setAdModal = (key: Platform, value: boolean) => setAdModals(prev => ({...prev, [key]: value}))
     const [accessTokens, setAccessTokens] = useState<AdAccessToken>({})
     const setAccessToken = (key: Platform, value: string) => setAccessTokens(prev =>({...prev, [key]: value}))
@@ -61,7 +61,13 @@ export function AdAccountListController(props: AdAccountListControllerProps) {
 
     const adAccounts = [
         {name: 'Meta', key: "META", icon: metaIcon.src, onClick: fbLogin},
-        {name: 'Tiktok', key: "TIKTOK", icon: tiktokIcon.src, onClick: () => setAdModal("TIKTOK", true)},
+        {
+            name: 'Tiktok (coming soon)',
+            key: "TIKTOK",
+            icon: tiktokIcon.src,
+            onClick: () => setAdModal("TIKTOK", true),
+            disabled: true
+        },
     ]
 
     return (
@@ -73,16 +79,16 @@ export function AdAccountListController(props: AdAccountListControllerProps) {
                                           control={props.control}
                 />}
             <div className={classNames("flex flex-1 flex-col", props.className)} aria-label="Sidebar">
-                <ul role="list" className="ml-1 w-full">
+                <ul role="list" className="ml-1 mr-1">
                     {adAccounts.map((item) => {
                         const connected = (props.value || []).findIndex(it => it.type == item.key) != -1;
                         return <li key={item.name}
-                                   className={classNames("w-full", connected && "bg-gray-200")}>
+                                   className={classNames("w-full", connected && "bg-gray-200", item.disabled && "cursor-default opacity-50")}>
                             <button
                                 type="button"
                                 onClick={item.onClick}
                                 className={classNames(
-                                    'text-gray-700 hover:text-indigo-600 hover:bg-gray-50',
+                                    'w-full text-gray-700 hover:text-indigo-600 hover:bg-gray-50',
                                     'group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold'
                                 )}
                             >

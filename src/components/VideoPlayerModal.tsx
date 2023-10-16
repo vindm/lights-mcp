@@ -1,9 +1,9 @@
 'use client'
 import React, {useEffect, useRef, useState} from "react";
-import {Modal} from "./Modal.tsx";
+import {Modal} from "./Modal";
 import {useQuery} from "@tanstack/react-query";
-import httpClient from "../api/backendHttpClient.tsx";
-import VideoJS from "./VideoJS.tsx";
+import httpClient from "#/src/api/backendHttpClient";
+import VideoJS from "./VideoJS";
 
 declare const videojs: any;
 

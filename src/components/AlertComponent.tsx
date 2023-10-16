@@ -5,13 +5,13 @@ interface AlertComponentProps {
   children: React.ReactNode|React.ReactNode[]|string;
 }
 export function AlertComponent(props: AlertComponentProps) {
-    return <div className="rounded-md bg-red-50 p-4">
+    return <div className="rounded-md bg-callout-2 p-4">
         <div className="flex">
             <div className="flex-shrink-0">
-                <NoSymbolIcon className="h-5 w-5 text-red-400"/>
+                <NoSymbolIcon className="h-5 w-5 text-callout-6"/>
             </div>
             <div className="ml-3">
-                <p className="text-sm font-medium text-green-800">{props.children}</p>
+                <p className="text-sm font-medium text-gray-800">{props.children}</p>
             </div>
         </div>
     </div>

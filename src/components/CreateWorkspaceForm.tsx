@@ -1,13 +1,13 @@
 'use client'
 import {Controller, FieldValues, useForm} from "react-hook-form";
-import {useWorkspace} from "../context/session/hooks/useWorkspace.tsx";
+import {useWorkspace} from "../context/session/hooks/useWorkspace";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
-import {createWorkspace} from "../api/workspace.tsx";
+import {createWorkspace} from "#/src/api/workspace";
 import {forwardRef, useCallback, useImperativeHandle} from "react";
-import {classNames} from "../utils/classNames.tsx";
+import {classNames} from "../utils/classNames";
 import {ExclamationCircleIcon} from "@heroicons/react/20/solid";
-import {AdAccountListController} from "./CreateWorkspaceModal/AdAccountListController.tsx";
-import Button from "./Button.tsx";
+import {AdAccountListController} from "./CreateWorkspaceModal/AdAccountListController";
+import Button from "./Button";
 
 const cleanFormState = {name: "", adAccounts: [], website: ""}
 
@@ -36,7 +36,9 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
         onSuccess: (workspace) => {
             queryClient.invalidateQueries({queryKey: ['getWorkspaces']})
             setWorkspace(workspace)
-            props.onSuccess()
+            if (props.onSuccess) {
+                props.onSuccess()
+            }
         }
     })
 

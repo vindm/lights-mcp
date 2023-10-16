@@ -7,21 +7,27 @@ import {timeFormat} from 'd3-time-format';
 import {Group} from "@visx/group";
 import {Text} from "@visx/text";
 import {createContext, useCallback, useEffect, useMemo, useRef, useState} from "react";
-import {objectHash} from "../../utils/objectHash.tsx";
-import {getMeasurementOptions, useGetModelFields, useGetQueryResult} from "../../api/datamodel.tsx";
-import {abbrNum} from "../../utils/abbrNum.tsx";
-import {ArrowPathIcon} from "@heroicons/react/20/solid";
-import {ChartLayout} from "./ChartLayout.tsx";
+import {objectHash} from "../../utils/objectHash";
+import {
+    getMeasurementOptions,
+    getQueryResultKey,
+    useGetModelFields,
+    useGetQueryResult,
+    useQueryResultPusher
+} from "#/src/api/datamodel";
+import {abbrNum} from "../../utils/abbrNum";
+import {ChartLayout} from "./ChartLayout";
 import {Bar, Circle, line} from "@visx/shape";
-import DefaultDropdown from "../DefaultDropdown.tsx";
+import DefaultDropdown from "../DefaultDropdown";
 import {voronoi} from "@visx/voronoi";
-import {AdBreakdownModel, ChartType} from "../../types/AdBreakdownModel.tsx";
+import {AdBreakdownModel, ChartType} from "../../hooks/AdBreakdownModel";
 import {AddSVGProps} from "@visx/shape/lib/types";
 import {LinePathProps} from "@visx/shape/lib/shapes/LinePath";
-import {classNames} from "../../utils/classNames.tsx";
+import {classNames} from "../../utils/classNames";
 import debounce from 'lodash/debounce';
 import {animated, useSpring} from "react-spring";
-import {generateAnalogousColors} from "../../utils/generateAnalogousColors.tsx";
+import {generateAnalogousColors} from "../../utils/generateAnalogousColors";
+import {LoadingScreen} from "#/src/components/visualizations/LoadingScreen";
 
 const BarChartContext = createContext({
     data: [],
@@ -71,6 +77,7 @@ export default function LineChart(props: LineChartProps) {
 
 
     const {data: queryResult, isLoading} = useGetQueryResult(model, ChartType.LINE)
+    useQueryResultPusher(queryResult?.workflowId, getQueryResultKey(model.modelData, ChartType.LINE))
     const {data: modelFields} = useGetModelFields(model.getModelName())
     const measurementOptions = getMeasurementOptions(modelFields)
 
@@ -203,11 +210,7 @@ export default function LineChart(props: LineChartProps) {
 
     >
         <div className="relative" style={{minHeight:`${props.height}px`}}>
-            {isLoading && <div className="bg-white bg-opacity-40 absolute left-0 right-0 top-0 bottom-0">
-                <div className="absolute h-10 w-10 m-auto left-0 right-0" style={{height: `${props.height}px`, marginTop: `${props.height/3}px`}}>
-                    <ArrowPathIcon className="h-10 w-10 animate-spin text-gray-300"/>
-                </div>
-            </div>}
+            <LoadingScreen height={props.height} queryResult={queryResult}/>
             {data && <BarChartContext.Provider value={contextValue}>
 
                 <svg ref={containerRef} width={props.width} height={props.height}>

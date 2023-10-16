@@ -1,7 +1,6 @@
-import {FieldQuery} from "../types/FieldQuery.tsx";
-import {DatePeriod} from "../constants/DatePeriodsValues.tsx";
+import {FieldQuery} from "../types/FieldQuery";
 import {useEffect, useMemo, useState} from "react";
-import {AdBreakdownModel, AdBreakdownModelValue, ChartType, Platform} from "../types/AdBreakdownModel.tsx";
+import {AdBreakdownModel, AdBreakdownModelValue, ChartType, Platform} from "./AdBreakdownModel";
 import {CalendarDate} from "@internationalized/date";
 
 const shouldIncludeThumbnail = (breakdown: string) => ["adId", "adName", "adsetName", "campaignName", "videoName", "imageName"].includes(breakdown)
@@ -82,18 +81,11 @@ function createAdBreakdownObj(modelName: string, modelData: AdBreakdownModelValu
                     ...modelData.sort.map(it => ({name: it.field, type: "SORT", direction: it.direction})),
                 ].filter(Boolean) as FieldQuery[],
                 filters: [
-                    ...modelData.filters,
-                    modelData.period?.start && {
-                        operator: "AND", conditions: [{
-                            fieldName: "dateStart",
-                            operator: "BETWEEN",
-                            value: `${modelData.period.start.toString()},${modelData.period.end.toString()}`
-                        }]
-                    }
+                    ...modelData.filters
                 ].filter(Boolean),
                 dateRange: {
                     start: modelData.period.start.toDate(),
-                    end: modelData.period.start.toDate()
+                    end: modelData.period.end.toDate()
                 }
 
 

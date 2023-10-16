@@ -3,7 +3,7 @@
  */
 
 import {useEffect, useMemo, useState} from "react";
-import {FieldQuery} from "./FieldQuery.tsx";
+import {FieldQuery} from "../types/FieldQuery";
 import {CalendarDate, getLocalTimeZone, today} from "@internationalized/date";
 
 export enum ChartType {
@@ -188,19 +188,10 @@ function createAdBreakdownObj(modelData: AdBreakdownModelValue, setValue: (v: Ad
                     ...modelData.sort.map(it => ({name: it.field, type: "SORT", direction: it.direction})),
                     {name: "spend", type: "FILTER", sql: "$FIELD > 0"} //don't include non-spending ads, this should be filtered away in the model,
                 ].filter(Boolean) as FieldQuery[],
-                filters: [
-                    ...modelData.filters,
-                    modelData.period?.start && {
-                        operator: "AND", conditions: [{
-                            fieldName: "dateStart",
-                            operator: "BETWEEN",
-                            value: `${modelData.period.start.toString()},${modelData.period.end.toString()}`
-                        }]
-                    }
-                ].filter(Boolean),
+                filters: modelData.filters,
                 dateRange: {
                     start: modelData.period.start.toDate(),
-                    end: modelData.period.start.toDate()
+                    end: modelData.period.end.toDate()
                 },
 
 

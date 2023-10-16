@@ -1,5 +1,5 @@
 import {UseMutationResult} from "@tanstack/react-query";
-import {ContentItemWithParentId} from "../api/contentItem";
+import {ContentItemWithParentId} from "#/src/api/contentItem";
 import {ContentItem} from "../types/ContentItem";
 import {ContentItemTreeItem} from "../types/ContentItemTreeItem";
 import {objectHash} from "../utils/objectHash";

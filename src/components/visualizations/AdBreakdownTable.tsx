@@ -1,14 +1,14 @@
 'use client'
 import {createColumnHelper, flexRender, getCoreRowModel, getSortedRowModel, useReactTable} from "@tanstack/react-table";
-import {objectHash} from "../../utils/objectHash.tsx";
-import {getMeasurementOptions, useGetQueryResult} from "../../api/datamodel.tsx";
+import {objectHash} from "../../utils/objectHash";
+import {getMeasurementOptions, useGetQueryResult} from "#/src/api/datamodel";
 import {useMemo} from "react";
 import {NumericFormat} from "react-number-format";
-import {classNames} from "../../utils/classNames.tsx";
+import {classNames} from "../../utils/classNames";
 import {ArrowSmallDownIcon, ArrowSmallUpIcon,} from "@heroicons/react/20/solid";
-import {AdBreakdownModel, ChartType} from "../../types/AdBreakdownModel.tsx";
+import {AdBreakdownModel, ChartType} from "../../hooks/AdBreakdownModel";
 import {PencilIcon} from "@heroicons/react/24/outline";
-import {MultiSelectMenuButton} from "../MultiSelectMenuButton.tsx";
+import {MultiSelectMenuButton} from "../MultiSelectMenuButton";
 
 const columnHelper = createColumnHelper<any>()
 

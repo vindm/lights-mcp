@@ -1,9 +1,9 @@
 'use client'
 import {useCallback} from "react";
 import {useForm} from "react-hook-form";
-import {useDeleteContentItemMutation} from "../api/contentItem.tsx";
-import {Modal} from "./Modal.tsx";
-import Button from "./Button.tsx";
+import {useDeleteContentItemMutation} from "#/src/api/contentItem";
+import {Modal} from "./Modal";
+import Button from "./Button";
 
 
 interface ContentItemDeleteModalProps {

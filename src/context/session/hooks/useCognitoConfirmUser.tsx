@@ -1,42 +1,22 @@
-import {CognitoUser, CognitoUserSession, CookieStorage} from "amazon-cognito-identity-js";
-import cognitoUserPool from "../cognitoUserPool.tsx";
+import {CognitoUserSession} from "amazon-cognito-identity-js";
 import {useCallback} from "react";
-import {useSessionUser} from "./useSessionUser.tsx";
-import useAuthenticateUser  from "./useAuthenticateUser.tsx";
-import awsCognitoConfig from "../../../config/awsCognitoConfig.tsx";
-
-interface ConfirmUserRequest {
-    username: string;
-    code: string;
-}
+import {useSessionUser} from "./useSessionUser";
+import {Auth} from "aws-amplify";
+import {useSetCognitoUser} from "#/src/context/session/hooks/useSetCognitoUser";
+import {useSetCognitoSession} from "#/src/context/session/hooks/useSetCognitoSession";
 
 export default function useCognitoConfirmUser(): (code: string) => Promise<CognitoUserSession|undefined > {
     const user = useSessionUser()[0];
-    const cognitoAuthenticateUser = useAuthenticateUser()
+    const setCognitoUser = useSetCognitoUser()
+    const setSession = useSetCognitoSession()
     return useCallback(
         (code: string) =>
-            cognitoConfirmUser({username: user.username, code})
-                .then(()=>cognitoAuthenticateUser({username: user.username, password: user.password}))
+            Auth.confirmSignUp(user.username, code)
+                .then(async () => {
+                    setCognitoUser(await Auth.signIn({username: user.username, password: user.password}));
+                    const session = await Auth.currentSession()
+                    setSession(session)
+                    return session
+                })
         , [user])
-}
-
-export function cognitoConfirmUser(req: ConfirmUserRequest): Promise<any> {
-
-    const {username, code} = req
-
-    const cognitoUser = new CognitoUser({
-        Username: username,
-        Pool: cognitoUserPool,
-        Storage: new CookieStorage(awsCognitoConfig.cookieStorageConfig)
-    });
-    return new Promise((resolve, reject) => {
-        cognitoUser.confirmRegistration(code, true, function (err, result) {
-            if (err) {
-                reject(err)
-            } else {
-                resolve(result)
-            }
-        });
-    })
-
 }

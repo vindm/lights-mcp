@@ -1,8 +1,8 @@
-import {CognitoUser,  CookieStorage} from "amazon-cognito-identity-js";
-import {useSessionUser} from "./useSessionUser.tsx";
+import {CognitoUser, CookieStorage} from "amazon-cognito-identity-js";
+import {useSessionUser} from "./useSessionUser";
 import {useCallback} from "react";
-import cognitoUserPool from "../cognitoUserPool.tsx";
-import awsCognitoConfig from "../../../config/awsCognitoConfig.tsx";
+import cognitoUserPool from "../cognitoUserPool";
+import awsCognitoConfig from "../../../config/awsCognitoConfig";
 
 export default function useCognitoConfirmUserResend(): () => Promise<any > {
     const user = useSessionUser()[0];

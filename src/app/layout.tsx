@@ -4,12 +4,15 @@ import 'video.js/dist/video-js.css';
 import '../styles/rct.css'
 import Script from "next/script";
 import Providers from "#/src/app/providers";
+//import { Amplify } from 'aws-amplify';
+//Amplify.configure({ ...amplifyConfig, ssr: true })
 
 export const metadata: Metadata = {
     title: 'Superads',
     description: 'Simple and powerful ad analytics that helps everyone make better decisions.',
 }
-export default function RootLayout({children}: { children: React.ReactNode }) {
+export default async function RootLayout({children}: { children: React.ReactNode }) {
+    //const session = await getServerSession(authOptions);
     return (
         <html lang="en">
         <body>

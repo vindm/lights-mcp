@@ -2,14 +2,14 @@
 import {Fragment, useState} from 'react'
 import {Menu, Transition} from '@headlessui/react'
 import {ArrowRightOnRectangleIcon, PlusIcon} from "@heroicons/react/24/outline";
-import CreateWorkspaceModal from "./CreateWorkspaceModal/CreateWorkspaceModal.tsx";
-import {useGetWorkspaces} from "../api/workspace.tsx";
+import CreateWorkspaceModal from "./CreateWorkspaceModal/CreateWorkspaceModal";
+import {useGetWorkspaces} from "#/src/api/workspace";
 
-import {useWorkspace} from "../context/session/hooks/useWorkspace.tsx";
-import {useCognitoLogout} from "../context/session/hooks/useCognitoLogout.tsx";
-import {classNames} from "../utils/classNames.tsx";
+import {useWorkspace} from "../context/session/hooks/useWorkspace";
+import {useCognitoLogout} from "../context/session/hooks/useCognitoLogout";
+import {classNames} from "../utils/classNames";
 import {ChevronDownIcon} from "@heroicons/react/20/solid";
-import AvatarInitials from "./AvatarInitials.tsx";
+import AvatarInitials from "./AvatarInitials";
 
 
 type WorkspaceDropdownProps = {
@@ -31,7 +31,8 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
                 <Menu.Button
                     className="mb-2 flex items-center w-full group gap-x-1 rounded-md p-1 text-sm font-bold leading-6 text-gray-700">
 
-                    {workspace.logo ? <img src={workspace.logo} className="mr-1 h-5 w-5" />: <AvatarInitials name={workspace?.name} className="bg-gray-400 mr-1"/>}
+                    {workspace?.logo ? <img src={workspace.logo} className="mr-1 h-5 w-5"/> :
+                        <AvatarInitials name={workspace?.name} className="bg-gray-400 mr-1"/>}
                     <span className="flex-1 text-left">
                     {workspace?.name || "Select Workspace"}
                     </span>

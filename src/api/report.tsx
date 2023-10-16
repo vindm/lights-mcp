@@ -1,4 +1,4 @@
-import httpClient from "./backendHttpClient.tsx";
+import httpClient from "./backendHttpClient";
 
 export function createReportApi(data: any): Promise<any> {
     return httpClient.post("/report", data).then(

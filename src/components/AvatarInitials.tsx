@@ -1,5 +1,5 @@
 'use client'
-import {classNames} from "../utils/classNames.tsx";
+import {classNames} from "../utils/classNames";
 
 
 interface AvatarInitialsProps {
