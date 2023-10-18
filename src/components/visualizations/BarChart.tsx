@@ -76,7 +76,7 @@ export default function BarChart(props: BarChartProps) {
     const modelData = model.modelData
 
 
-    const {data: result, isLoading,isSuccess} = useGetQueryResult(model, ChartType.BAR)
+    const {data: result,} = useGetQueryResult(model, ChartType.BAR)
     useQueryResultPusher(result?.workflowId, getQueryResultKey(model.modelData, ChartType.BAR))
     const queryResult = result?.result
     const {data: modelFields} = useGetModelFields(model.getModelName())

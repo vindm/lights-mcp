@@ -3,6 +3,8 @@ import {Workspace} from "../types/Workspace";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {WorkspaceMember} from "../types/WorkspaceMember";
 import {useWorkspace} from "../context/session/hooks/useWorkspace";
+import pusher from "#/src/context/pusher";
+import {useEffect} from "react";
 
 export function createWorkspace(data: any): Promise<any> {
     return httpClient.post("/workspace", data)
@@ -52,6 +54,7 @@ function getAdAccountsQueryKey(workspaceId: string) {
     return ["getAdAccounts", workspaceId]
 }
 
+
 export function useGetAdAccounts() {
     const workspaceId = useWorkspace()[0]?.id
     return useQuery({
@@ -61,12 +64,56 @@ export function useGetAdAccounts() {
 }
 
 
+function getAdAccountsWithImportStatusQueryKey(workspaceId: string) {
+    return
+}
+
+export function useGetAdAccountsImportStatus() {
+    const workspaceId = useWorkspace()[0]?.id
+    const queryKey = ["getAdAccountsWithImportStatus", workspaceId]
+    const query = useQuery({
+        queryKey,
+        queryFn: () => httpClient.get<any[]>(`/workspace/${workspaceId}/ad-account/import-status`)
+    })
+    useListenForAdAccountImportStatus(queryKey, query.data)
+    return query
+}
+
+export function useListenForAdAccountImportStatus(queryKey: any[], adAccounts?: any[]) {
+    const queryClient = useQueryClient();
+    return useEffect(() => {
+        const channels = (adAccounts || []).map(it => it.importResult.workflowId)
+            .map(workflowId => {
+                const channel = pusher.subscribe(workflowId)
+                const unsubscribe = () => {
+                    channel.unbind("status.update");
+                    pusher.unsubscribe(workflowId)
+                }
+                channel.bind("status.update", (importResult: any) => {
+                    queryClient.setQueryData(queryKey, (oldAdAccounts: any[] | undefined) => oldAdAccounts?.map(it => {
+                        if (it.importResult.workflowId == workflowId) {
+                            return {...it, importResult}
+                        }
+                        return it
+                    }))
+
+                })
+
+                return unsubscribe
+            })
+
+        return () => channels.forEach(unsubscribe => unsubscribe())
+
+    }, [adAccounts])
+}
+
+
 export function useSyncAdAccounts() {
     const workspaceId = useWorkspace()[0]?.id
     const queryClient = useQueryClient()
     return useMutation({
         mutationFn: (form: { adAccounts: Array<any> }): Promise<Array<any>> => {
-            return httpClient.post(`/workspace/${workspaceId}/ad-account`, form)
+            return httpClient.post(`/workspace/${workspaceId}/ad-account/sync`, form)
         },
         onSuccess: () => {
             queryClient.invalidateQueries({queryKey: getAdAccountsQueryKey(workspaceId!)})

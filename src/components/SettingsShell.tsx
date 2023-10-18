@@ -156,12 +156,7 @@ export default function SettingsShell(props: SettingsShellProps) {
 
                         <div className="flex flex-1 gap-x-4 self-stretch lg:gap-x-6">
                             <div className="relative flex flex-1">
-                                <HomeIcon
-                                    className="pointer-events-none absolute inset-y-0 left-0 h-full w-5"
-                                    aria-hidden="true"
-                                />
-                                <div className="block w-full py-0 pl-8 pr-0 sm:text-sm align-middle m-auto">HomePage
-                                </div>
+
                             </div>
                         </div>
                     </div>
