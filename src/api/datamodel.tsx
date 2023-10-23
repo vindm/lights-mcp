@@ -57,12 +57,14 @@ export interface AdBreakdownResult {
 
 export function useGetQueryResult(model: AdBreakdownModel, selectedChart: ChartType): UseQueryResult<AdBreakdownResult> {
     if (!selectedChart) selectedChart = model.modelData.selectedChartType;
-    return useQuery({
+    const query = useQuery({
         queryKey: getQueryResultKey(model.modelData, selectedChart),
         queryFn: () => httpClient.post(`/data/stats`, {
             ...model.compileForViz(selectedChart), workspaceId: model.modelData.workspaceId
         }),
     })
+    useQueryResultPusher(query.data?.workflowId, getQueryResultKey(model.modelData, selectedChart))
+    return query
 }
 
 export function useQueryResultPusher(workflowId?: string, queryKey?: any[]){
@@ -71,10 +73,10 @@ export function useQueryResultPusher(workflowId?: string, queryKey?: any[]){
         if(workflowId){
             const channel = pusher.subscribe(workflowId)
             const unsubscribe = ()=>{
-                channel.unbind("status.update");
+                channel.unbind("job.status");
                 pusher.unsubscribe(workflowId)
             }
-            channel.bind("status.update", (data:AdBreakdownResult)=>{
+            channel.bind("job.status", (data: AdBreakdownResult) => {
                 queryClient.setQueryData(queryKey!, ()=>data)
                 if (data.completed) {
                     unsubscribe()

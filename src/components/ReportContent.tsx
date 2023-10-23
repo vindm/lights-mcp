@@ -11,6 +11,7 @@ import BarChart from "./visualizations/BarChart";
 import LineChart from "./visualizations/LineChart";
 import {AdBreakdownTable} from "./visualizations/AdBreakdownTable";
 import MenuButton from "./MenuButton";
+import {useWorkspace} from "#/src/context/session/hooks/useWorkspace";
 
 interface ReportContent {
     id: string;
@@ -41,6 +42,12 @@ export function ReportContent(props: ReportContent) {
     const modelValue = model.modelData
     const {data: modelFields} = useGetModelFields(model.getModelName())
 
+    const [workspace] = useWorkspace()
+    const accountOptions = workspace?.adsAccount.map(a => {
+        const platform = platformOptions.find(v => v.value == a.type)
+        return {value: a.id, label: `${a.adsAccountName}`, imgSrc: platform!.imgSrc}
+    }) || []
+
 
     const [modalData, setModalData] = useState<any | null>(null)
     const selectedChartType = modelValue.selectedChartType || "BAR"
@@ -52,7 +59,8 @@ export function ReportContent(props: ReportContent) {
                                           closeModal={() => setModalData(null)}
         />}
         <div className="mt-10 flex items-start gap-2">
-            <MenuButton disabled={props.disabled} options={platformOptions} value={modelValue.platform} onChange={model.setPlatform}/>
+            <MenuButton disabled={props.disabled} options={accountOptions} value={modelValue.adsAccountId}
+                        onChange={model.setAdsAccountId}/>
             <DateRangeDropdown disabled={props.disabled} value={modelValue.period} onChange={model.setPeriod} className=""/>
             <MenuButton disabled={props.disabled} label="Break down by" options={breakdownOptions || []} value={modelValue.breakdown}
                              onChange={model.setBreakdown} className=""/>

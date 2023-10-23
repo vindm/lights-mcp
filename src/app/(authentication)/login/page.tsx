@@ -16,14 +16,22 @@ function Page() {
 
 
     const bottomText = <>Not a member?{' '}
-        <Link href="/signup" className="font-semibold leading-6 text-primary-4 hover:text-primary-5">
+        <Link href="/signup" className="font-semibold leading-6 text-primary-light-4 hover:text-primary-light-5">
             Start a free account here
         </Link></>
 
 
+    const header = <span className="flex justify-center items-center gap-1">
+        <span>Log in to <span className="text-primary-light-4">Superads</span></span>
+        <div
+            className="bg-white text-sm px-2 py-1 inline-block border text-primary-light-6 border-primary-light-6 rounded-xl bg-primary-light-2">beta</div>
+        </span>
+
 
     return (
-        <AuthenticationLayout bottomText={bottomText} header="Page to Superside Ads v0.1">
+        <AuthenticationLayout bottomText={bottomText}
+                              header={header}
+        >
             <LoginForm onSuccess={onSuccess}/>
         </AuthenticationLayout>
 

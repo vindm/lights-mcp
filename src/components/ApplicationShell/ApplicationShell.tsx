@@ -66,7 +66,7 @@ export default function ApplicationShell(props: ApplicationShellProps) {
                                     <div className="flex grow flex-col gap-y-5 overflow-y-auto bg-gray-100 px-6 pb-4">
                                         <div className="flex h-16 shrink-0 items-center">
                                             <img
-                                                className="h-8 w-auto"
+                                                className="h-16 w-auto m-auto"
                                                 src={Superads.src}
                                                 alt="Superads"
                                             />
@@ -110,7 +110,7 @@ export default function ApplicationShell(props: ApplicationShellProps) {
                         className="flex grow flex-col gap-y-5 overflow-y-auto border-r border-gray-200 bg-gray-100 px-2 pb-4">
                         <div className="flex h-16 shrink-0 items-center justify-center">
                             <img
-                                className="h-10 w-auto"
+                                className="h-16 w-auto"
                                 src={Superads.src}
                                 alt="Your Company"
                             />

@@ -6,6 +6,7 @@ import {platformOptions} from "#/src/constants/PlatformOptions";
 import {AlertComponent} from "#/src/components/AlertComponent";
 import {RocketLaunchIcon} from "@heroicons/react/20/solid";
 import {useGetAdAccountsImportStatus} from "#/src/api/workspace";
+import Loader from "#/src/components/Loader";
 
 
 function Page() {
@@ -30,16 +31,20 @@ function Page() {
             </div>
             <h3 className="mt-4 mb-4 text-sm">Connected accounts:</h3>
             <div>
+                {workAdAccountImportQuery.isLoading && <div>
+                    <Loader/>
+                </div>}
                 {workAdAccountImportQuery.data?.map(adAccount => {
                     const platform = platformOptions.find(it => it.value == adAccount.type)
+                    const percentage = Math.ceil(adAccount.importResult.percentage * 100)
                     return <div className="flex border-t border-b border-neutral-3 p-2 gap-2 items-center">
                         <div className="flex-1 text-sm flex gap-1 items-center">
                             <img className="w-6 h-6" src={platform!.imgSrc}/>
                             {adAccount.adsAccountName} ({adAccount.adsAccountId})
                         </div>
                         <div className="w-60 flex gap-2">
-                            <div className="text-sm">Imported {adAccount.importResult.percentage * 100} %</div>
-                            <Progressbar className="flex-1" percentage={adAccount.importResult.percentage * 100}/>
+                            <div className="text-sm">Imported {percentage} %</div>
+                            <Progressbar className="flex-1" percentage={percentage}/>
                         </div>
                     </div>
                 })}

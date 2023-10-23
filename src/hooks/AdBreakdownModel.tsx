@@ -22,7 +22,7 @@ export enum Platform {
 export interface AdBreakdownModelValue {
     workspaceId: string
     selectedChartType: ChartType,
-    platform: Platform,
+    adsAccountId: string,
     period: any,
     breakdown: string,
     sort: { field: string, direction: string }[],
@@ -39,7 +39,8 @@ export interface AdBreakdownModelValue {
 export interface AdBreakdownModel {
     modelData: AdBreakdownModelValue;
     setChartType(chartType: ChartType): void;
-    setPlatform(platform: Platform): void;
+
+    setAdsAccountId(accountId: string): void;
     setPeriod(period: any, periodStart?: Date, periodEnd?: Date): void;
     setBreakdown(breakdown: string): void;
     setSorting(sort: { field: string; direction: string }[]): void;
@@ -73,7 +74,7 @@ function createInterval(days){
 function init(initValue: any): AdBreakdownModelValue {
     return {
         workspaceId: initValue.workspaceId,
-        platform: Platform.META,
+        adsAccountId: initValue.adsAccountId,
         period: initValue.period?.start ? createPeriod(initValue.period): createInterval(14),
         breakdown: initValue.breakdown || "adName",
         measurements: initValue.measurements || [
@@ -104,8 +105,8 @@ function createAdBreakdownObj(modelData: AdBreakdownModelValue, setValue: (v: Ad
             setValue({...modelData, selectedChartType: chartType})
         },
 
-        setPlatform(platform: Platform) {
-            setValue({...modelData, platform})
+        setAdsAccountId(adsAccountId: string) {
+            setValue({...modelData, adsAccountId})
         },
 
         setPeriod(period: any) {
@@ -168,14 +169,14 @@ function createAdBreakdownObj(modelData: AdBreakdownModelValue, setValue: (v: Ad
         },
 
 
-        compileForViz(viz: ChartType): { modelName: string, fields: FieldQuery[], filters: any[] , dateRange: any} {
+        compileForViz(viz: ChartType): { adsAccountId: string, fields: FieldQuery[], filters: any[], dateRange: any } {
             //const period = getDatePeriodsValue(modelData.period)
             if (!Array.isArray(modelData.sort)) {
                 modelData.sort = [modelData.sort];
             }
 
             return {
-                modelName: this.getModelName(),
+                adsAccountId: this.modelData.adsAccountId,
                 fields: [
                     this.includeThumbnail() && {name: "thumbnailUrl", type: "ANY_VALUE"},
                     {name: modelData.breakdown, type: "DIMENSION"},
@@ -193,8 +194,6 @@ function createAdBreakdownObj(modelData: AdBreakdownModelValue, setValue: (v: Ad
                     start: modelData.period.start.toDate(),
                     end: modelData.period.end.toDate()
                 },
-
-
             }
         },
 

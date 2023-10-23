@@ -1,5 +1,5 @@
 'use client'
-import {scaleLinear, scaleOrdinal} from "@visx/scale";
+import {scaleLinear, scaleOrdinal, scaleTime} from "@visx/scale";
 import {useTooltip, useTooltipInPortal} from '@visx/tooltip';
 import {localPoint} from '@visx/event';
 import {AxisBottom, AxisLeft} from "@visx/axis";
@@ -8,13 +8,7 @@ import {Group} from "@visx/group";
 import {Text} from "@visx/text";
 import {createContext, useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {objectHash} from "../../utils/objectHash";
-import {
-    getMeasurementOptions,
-    getQueryResultKey,
-    useGetModelFields,
-    useGetQueryResult,
-    useQueryResultPusher
-} from "#/src/api/datamodel";
+import {getMeasurementOptions, useGetModelFields, useGetQueryResult} from "#/src/api/datamodel";
 import {abbrNum} from "../../utils/abbrNum";
 import {ChartLayout} from "./ChartLayout";
 import {Bar, Circle, line} from "@visx/shape";
@@ -77,7 +71,6 @@ export default function LineChart(props: LineChartProps) {
 
 
     const {data: queryResult, isLoading} = useGetQueryResult(model, ChartType.LINE)
-    useQueryResultPusher(queryResult?.workflowId, getQueryResultKey(model.modelData, ChartType.LINE))
     const {data: modelFields} = useGetModelFields(model.getModelName())
     const measurementOptions = getMeasurementOptions(modelFields)
 
@@ -110,7 +103,10 @@ export default function LineChart(props: LineChartProps) {
     const xMax = props.width - margin.left - margin.right;
     const yMax = props.height - margin.top - margin.bottom;
 
-    const xScale = scaleLinear<number>({
+    const xDomain = Array.from(new Set((data || []).map(d => d.dateStart)))
+        .sort((a, b) => a - b);
+
+    const xScale = scaleTime<number>({
         domain: [Math.min(...(data || []).map(d => d.dateStart)), Math.max(...(data || []).map(d => d.dateStart))],
         range: [0, xMax]
     });
@@ -222,9 +218,12 @@ export default function LineChart(props: LineChartProps) {
                         scale={yScale} top={margin.top} left={margin.left}/>
                     <Text x={margin.left} y={margin.top - 15} textAnchor="middle" verticalAnchor="end"
                           className="text-gray-500 text-xs">{firstMeasurementName}</Text>
-                    <AxisBottom scale={xScale} top={yMax + margin.top} left={margin.left}
+                    <AxisBottom scale={xScale}
+                                top={yMax + margin.top}
+                                left={margin.left}
                                 stroke="#ccc"
                                 tickLineProps={{stroke: "#ccc"}}
+                                tickValues={xDomain}
                                 labelProps={{fill: "#ccc"}}
                                 tickLabelProps={{fill: "#6F6F6F", fontFamily: 'Inter, sans-serif'}}
                                 tickFormat={(v: any) => {

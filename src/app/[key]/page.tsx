@@ -22,9 +22,6 @@ export default function PublicReportPage(props) {
 
     return (
         <div key={props.params.uuid} className="mx-auto max-w-7xl sm:px-6 lg:px-8 pt-5">
-             <span className="text-[2rem] mr-2">
-                {report.icon? <em-emoji {...report.icon} />: <em-emoji id="bar_chart"/>}
-            </span>
             <h1
                 className="inline-block mb-4 bg-transparent text-2xl font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none"
             >{report?.name}</h1>

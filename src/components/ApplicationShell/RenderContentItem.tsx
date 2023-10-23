@@ -6,21 +6,19 @@ import {IconDropdown} from "./IconDropdown";
 import {EllipsisVerticalIcon} from "@heroicons/react/20/solid";
 import {ContentItemTreeItem} from "../../types/ContentItemTreeItem";
 import Link from "next/link";
+import chartIcon from "#/src/assets/chart.png"
+import folderIcon from "#/src/assets/folder.png"
 
 export function getIcon(contentItem: ContentItemTreeItem) {
-    if (contentItem.data.icon) {
-        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-        // @ts-ignore
-        return <em-emoji {...contentItem.data.icon} />
-    }
+
     if (contentItem.isFolder) {
         // eslint-disable-next-line @typescript-eslint/ban-ts-comment
         // @ts-ignore
-        return <em-emoji id="card_index_dividers"/>
+        return <img src={folderIcon.src} className="w-5 h-5"/>
     } else {
         // eslint-disable-next-line @typescript-eslint/ban-ts-comment
         // @ts-ignore
-        return <em-emoji id="bar_chart"/>
+        return <img src={chartIcon.src} className="w-5 h-5"/>
     }
 }
 

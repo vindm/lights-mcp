@@ -44,7 +44,7 @@ function createAdBreakdownObj(modelData: AdBreakdownModelValue, setValue: (v: Ad
             setValue({...modelData, selectedChartType: chartType})
         },
 
-        setPlatform(platform: Platform) {
+        setAdsAccountId(platform: Platform) {
             setValue({...modelData, platform})
         },
 

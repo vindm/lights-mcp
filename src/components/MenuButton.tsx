@@ -6,7 +6,7 @@ import Button, {ButtonProps} from "./Button";
 
 
 interface DefaultDropdownProps {
-    options: { value: string; imgSrc?: string; label: string; disabled: boolean }[];
+    options: { value: string; imgSrc?: string; label: string; disabled?: boolean }[];
     buttonProps?: ButtonProps,
     value: string;
     className?: string;

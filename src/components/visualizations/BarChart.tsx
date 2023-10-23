@@ -4,13 +4,7 @@ import {Group} from "@visx/group";
 import {Text} from "@visx/text";
 import AdvancedBarGroup from "./AdvancedBarGroup";
 import React, {createContext, useContext, useEffect, useMemo, useState} from "react";
-import {
-    getMeasurementOptions,
-    getQueryResultKey,
-    useGetModelFields,
-    useGetQueryResult,
-    useQueryResultPusher
-} from "#/src/api/datamodel";
+import {getMeasurementOptions, useGetModelFields, useGetQueryResult} from "#/src/api/datamodel";
 import MetricsTags from "../MetricsTags";
 import {abbrNum} from "../../utils/abbrNum";
 import {ChartLayout} from "./ChartLayout";
@@ -75,9 +69,7 @@ export default function BarChart(props: BarChartProps) {
     const model = props.model
     const modelData = model.modelData
 
-
     const {data: result,} = useGetQueryResult(model, ChartType.BAR)
-    useQueryResultPusher(result?.workflowId, getQueryResultKey(model.modelData, ChartType.BAR))
     const queryResult = result?.result
     const {data: modelFields} = useGetModelFields(model.getModelName())
     const measurementOptions = getMeasurementOptions(modelFields)

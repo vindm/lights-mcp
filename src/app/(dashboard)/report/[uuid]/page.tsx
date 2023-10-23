@@ -58,16 +58,15 @@ export default function Page(props) {
             {report && <ShareReportButton report={report} className="right-0 top-0 absolute"/>}
 
 
-            <span className="text-[2rem] mr-2">
-                {report.icon? <em-emoji {...report.icon} />: <em-emoji id="bar_chart"/>}
-            </span>
+            <div className="flex items-center gap-2">
             <input
-                className="mb-4 bg-transparent text-2xl font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none"
+                className="bg-transparent mb-4 text-2xl font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none"
                 ref={h1}
                 placeholder={report?.name == "" ? "Untitled" : undefined}
                 onChange={nameOnChange}
                 defaultValue={report?.name}
             />
+            </div>
             <ContentEditable
                 html={report?.description || ""}
                 placeholder={"Type something..."}

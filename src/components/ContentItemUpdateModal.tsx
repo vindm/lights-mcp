@@ -5,7 +5,7 @@ import {FaceSmileIcon} from "@heroicons/react/24/outline";
 import data from '@emoji-mart/data'
 import Picker from '@emoji-mart/react'
 import {init} from 'emoji-mart'
-import {Controller, FieldValues, useForm} from "react-hook-form";
+import {FieldValues, useForm} from "react-hook-form";
 import {useUpdateContentItemNameAndIconMutation,} from "#/src/api/contentItem";
 import {ExclamationCircleIcon} from "@heroicons/react/20/solid";
 import {classNames} from "../utils/classNames";
@@ -98,22 +98,9 @@ export function ContentItemUpdateModal(props: ContentItemUpdateModalProps) {
             <form onSubmit={handleSubmit(formHandler)}>
                 <div className="sm:flex sm:items-start w-full">
                     <div className="w-full">
-                        <input type="hidden" {...register("id")}/>
-                        <label htmlFor="icon"
-                               className="block mt-3 text-sm font-medium leading-6 text-gray-900">
-                            Icon:
-                        </label>
-                        <div className="">
-                            <Controller name="icon"
-                                        control={control}
-                                        render={props => <EmojiPickerController {...props}/>}
-                            />
-                        </div>
-
-
                         <label htmlFor="name"
                                className="block mt-3 text-sm font-medium leading-6 text-gray-900">
-                            Name:
+                            Change name to:
                         </label>
                         <div className="relative mt-2 rounded-md shadow-sm">
                             <input

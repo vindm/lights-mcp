@@ -86,10 +86,10 @@ export function useListenForAdAccountImportStatus(queryKey: any[], adAccounts?: 
             .map(workflowId => {
                 const channel = pusher.subscribe(workflowId)
                 const unsubscribe = () => {
-                    channel.unbind("status.update");
+                    channel.unbind("job.status");
                     pusher.unsubscribe(workflowId)
                 }
-                channel.bind("status.update", (importResult: any) => {
+                channel.bind("job.status", (importResult: any) => {
                     queryClient.setQueryData(queryKey, (oldAdAccounts: any[] | undefined) => oldAdAccounts?.map(it => {
                         if (it.importResult.workflowId == workflowId) {
                             return {...it, importResult}
