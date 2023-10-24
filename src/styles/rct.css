@@ -74,7 +74,7 @@
 }
 
 .rct-tree-item-arrow-path {
-    fill: var(--rct-color-arrow);
+    fill: white;
 }
 
 .rct-tree-items-container {
@@ -83,7 +83,6 @@
 }
 
 .rct-tree-root:not(.rct-tree-root-focus) .rct-tree-item-title-container-selected {
-    background-color: var(--rct-color-nonfocustree-item-selected-bg);
     color: var(--rct-color-nonfocustree-item-selected-text);
 }
 .rct-tree-root.rct-tree-root-focus .rct-tree-item-title-container-selected {
@@ -108,7 +107,6 @@
 }
 
 .rct-tree-item-search-highlight {
-    background-color: var(--rct-color-search-highlight-bg);
 }
 
 .rct-tree-drag-between-line {
@@ -243,7 +241,6 @@
 }
 
 .rct-tree-item-button:active {
-    background-color: var(--rct-color-focustree-item-active-bg);
     color: var(--rct-color-focustree-item-active-text);
 }
 

@@ -12,12 +12,12 @@ import {
 } from "#/src/api/contentItem";
 import {Menu, Transition} from "@headlessui/react";
 import {SparklesIcon, UserPlusIcon} from "@heroicons/react/20/solid";
-import {classNames} from "../../../../utils/classNames";
+import {classNames} from "#/src/utils/classNames";
 import environmentConfig from "../../../../config/environmentConfig";
-import {ContentItem} from "../../../../types/ContentItem";
+import {ContentItem} from "#/src/types/ContentItem";
 import Button from "../../../../components/Button";
 import Loader from "../../../../components/Loader";
-import {ReportContent} from "../../../../components/ReportContent";
+import {ReportContent} from "#/src/components/ReportContent";
 
 export default function Page(props) {
     const h1 = React.useRef<HTMLInputElement>(null);
@@ -55,17 +55,17 @@ export default function Page(props) {
 
     return (
         <div key={uuid} className="relative">
-            {report && <ShareReportButton report={report} className="right-0 top-0 absolute"/>}
 
 
             <div className="flex items-center gap-2">
             <input
-                className="bg-transparent mb-4 text-2xl font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none"
+                className="flex-1 bg-transparent mb-4 text-2xl font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none"
                 ref={h1}
                 placeholder={report?.name == "" ? "Untitled" : undefined}
                 onChange={nameOnChange}
                 defaultValue={report?.name}
             />
+                {report && <ShareReportButton report={report} className="right-0 top-0 absolute"/>}
             </div>
             <ContentEditable
                 html={report?.description || ""}

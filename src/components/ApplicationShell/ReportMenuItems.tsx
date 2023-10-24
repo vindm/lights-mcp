@@ -145,7 +145,7 @@ export default function ReportMenuItems() {
             />}
             <div className="flex p-1">
                 <div
-                    className="flex-1 text-sm font-semibold leading-6 text-gray-500 mt-2">Reports
+                    className="flex-1 text-sm font-semibold leading-6 text-gray-400 mt-2">Reports
                 </div>
                 <IconDropdown icon={PlusIcon}
                               items={createOptions}

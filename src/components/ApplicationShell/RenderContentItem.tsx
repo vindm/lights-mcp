@@ -102,7 +102,7 @@ export function RenderContentItem(props: RenderContentItemProps) {
                     'rct-tree-item-title-container-dragging-over',
                     context.isSearchMatching &&
                     'rct-tree-item-title-container-search-match',
-                    current ?"bg-neutral-3": "hover:bg-neutral-2",
+                    current ? "bg-primary-5" : "hover:bg-primary-6",
 
                 )}
             >
@@ -122,7 +122,7 @@ export function RenderContentItem(props: RenderContentItemProps) {
                     )}
                 >
                     {icon}
-                    <div className="pl-1 flex-1 text-gray-600 text-sm font-semibold">{title}</div>
+                    <div className="pl-1 flex-1 text-gray-100 text-sm font-semibold">{title}</div>
                     <IconDropdown
                         icon={EllipsisVerticalIcon}
                         items={dropdown}

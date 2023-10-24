@@ -29,7 +29,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
             />
             <Menu as="div" className="relative inline-block text-left w-full">
                 <Menu.Button
-                    className="mb-2 flex items-center w-full group gap-x-1 rounded-md p-1 text-sm font-bold leading-6 text-gray-700">
+                    className="mb-2 flex items-center w-full group gap-x-1 rounded-md p-1 text-sm font-bold leading-6 text-gray-100">
 
                     {workspace?.logo ? <img src={workspace.logo} className="mr-1 h-5 w-5"/> :
                         <AvatarInitials name={workspace?.name} className="bg-gray-400 mr-1"/>}

@@ -18,10 +18,10 @@ interface ModelFields {
     renderFormat: string
 }
 
-export function useGetModelFields(modelName: string): UseQueryResult<ModelFields[]> {
+export function useGetModelFields(accountId: string): UseQueryResult<ModelFields[]> {
     return useQuery({
-        queryKey: getModelFieldsQueryKey(modelName),
-        queryFn: () => httpClient.get(`/data/fields/${modelName}`)
+        queryKey: getModelFieldsQueryKey(accountId),
+        queryFn: () => httpClient.get(`/data/fields?accountId=${accountId}`)
     });
 }
 

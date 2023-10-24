@@ -18,6 +18,13 @@ function Page(props) {
         }
     }
 
+    const header = <span className="flex justify-center items-center gap-1">
+        <span>Accept <span className="text-primary-light-4">Superads</span></span>
+        <div
+            className="text-sm px-2 py-1 inline-block border text-primary-light-6 border-primary-light-6 rounded-xl bg-primary-light-2">beta</div>
+        invite and join {data?.workspace.name}
+        </span>
+
     if (isLoading) {
         return (
             <AuthenticationLayout>
@@ -27,7 +34,7 @@ function Page(props) {
     }
 
     return (
-        <AuthenticationLayout header={`Log in to join ${data.workspace.name}`}>
+        <AuthenticationLayout header={header}>
             <LoginForm onSuccess={onSuccess} nextUrl={nextUrl}/>
         </AuthenticationLayout>
 

@@ -25,11 +25,11 @@ const breakdownOptions = [
     {label: "Ad name", value: "adName"},
     {label: "Adset name", value: "adsetName"},
     {label: "Campaign name", value: "campaignName"},
-    {label: "Video", value: "videoName"},
-    {label: "Image", value: "imageName"},
-    {label: "Copy", value: "copy"},
+    {label: "Video", value: "videoAsset"},
+    {label: "Image", value: "imageAsset"},
+    {label: "Copy", value: "body"},
     {label: "Headline", value: "title"},
-    {label: "Landing page", value: "linkUrl"},
+    {label: "Landing page", value: "landingPage"},
 
 ]
 
@@ -40,7 +40,7 @@ export function ReportContent(props: ReportContent) {
     const updateFunction = props.updateFunction || NOOP
     const model = useAdBreakdownModel({...props.block, workspaceId: props.workspaceId}, updateFunction)
     const modelValue = model.modelData
-    const {data: modelFields} = useGetModelFields(model.getModelName())
+    const {data: modelFields} = useGetModelFields(modelValue.adsAccountId)
 
     const [workspace] = useWorkspace()
     const accountOptions = workspace?.adsAccount.map(a => {

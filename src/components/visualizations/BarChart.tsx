@@ -71,7 +71,7 @@ export default function BarChart(props: BarChartProps) {
 
     const {data: result,} = useGetQueryResult(model, ChartType.BAR)
     const queryResult = result?.result
-    const {data: modelFields} = useGetModelFields(model.getModelName())
+    const {data: modelFields} = useGetModelFields(modelData.adsAccountId)
     const measurementOptions = getMeasurementOptions(modelFields)
 
     const slicedResult = queryResult && queryResult.slice(0, 8)

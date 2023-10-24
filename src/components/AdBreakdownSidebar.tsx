@@ -63,7 +63,7 @@ function RenderBreakdown(props) {
     const model = props.model
     const modelData = props.model.modelData
     const selectedChartType = modelData.selectedChartType || "BAR"
-    const {data: modelFields} = useGetModelFields(model.getModelName())
+    const {data: modelFields} = useGetModelFields(modelData.adsAccountId)
     const [selectedAdId, setSelectedAdId] = useState()
     const openData = useCallback(item=>setSelectedAdId(item.adId), [])
 

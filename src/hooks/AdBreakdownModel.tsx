@@ -55,7 +55,7 @@ export interface AdBreakdownModel {
 }
 
 
-const shouldIncludeThumbnail = (breakdown: string) => ["adId", "adName", "adsetName", "campaignName", "videoName", "imageName"].includes(breakdown)
+const shouldIncludeThumbnail = (breakdown: string) => ["adId", "adName", "adsetName", "campaignName", "videoAsset", "imageAsset"].includes(breakdown)
 
 
 function createDate(obj: any){
@@ -128,29 +128,6 @@ function createAdBreakdownObj(modelData: AdBreakdownModelValue, setValue: (v: Ad
 
         setMeasurements(measurements: any[]) {
             setValue({...modelData, measurements})
-        },
-
-        getModelName() {
-            // expand this over time, based on parameters
-            if(modelData.breakdown == "adName" || modelData.breakdown == "campaignName" || modelData.breakdown == "adsetName"){
-                return "facebookAdsModel"
-            }
-            if(modelData.breakdown == "videoName"){
-                return "facebookAdVideoModel"
-            }
-            if(modelData.breakdown == "imageName"){
-                return "facebookAdImageModel"
-            }
-            if(modelData.breakdown == "title"){
-                return "facebookAdTitleModel"
-            }
-            if(modelData.breakdown == "copy"){
-                return "facebookAdCopyModel"
-            }
-            if(modelData.breakdown == "linkUrl"){
-                return "facebookAdLinkModel"
-            }
-            return ""
         },
 
         setVizMeasurements(viz: string, attributes: string[]) {

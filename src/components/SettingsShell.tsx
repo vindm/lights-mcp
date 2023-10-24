@@ -68,9 +68,10 @@ export default function SettingsShell(props: SettingsShellProps) {
                                         </div>
                                     </Transition.Child>
                                     {/* Sidebar component, swap this element with another sidebar if you like */}
-                                    <div className="flex grow flex-col gap-y-5 overflow-y-auto bg-gray-100 px-6 pb-4">
+                                    <div
+                                        className="text-white flex grow flex-col gap-y-5 overflow-y-auto bg-gradient-to-r from-primary-7 from-30% to-primary-8 px-6 pb-4">
                                         <Link className="flex h-16 shrink-0 items-center" href={from}>
-                                            <ArrowLeftIcon className="w-4 h-4 text-indigo-600"/>
+                                            <ArrowLeftIcon className="w-4 h-4 text-white"/>
                                             <span className="ml-2">Back</span>
                                         </Link>
                                         <nav className="flex flex-1 flex-col">
@@ -111,10 +112,10 @@ export default function SettingsShell(props: SettingsShellProps) {
                 <div className="hidden lg:fixed lg:inset-y-0 lg:z-10 lg:flex lg:w-72 lg:flex-col">
                     {/* Sidebar component, swap this element with another sidebar if you like */}
                     <div
-                        className="flex grow flex-col gap-y-5 overflow-y-auto border-r border-gray-200 bg-gray-100 px-2 pb-4">
+                        className="text-white flex grow flex-col gap-y-5 overflow-y-auto border-r bg-gradient-to-r from-primary-7 from-30% to-primary-8 px-2 pb-4">
                         <Link className="flex h-16 shrink-0 items-center" href={from}>
-                            <ArrowLeftIcon className="w-4 h-4 text-gray-600"/>
-                            <span className="ml-1 text-gray-600 text-sm">Back</span>
+                            <ArrowLeftIcon className="w-4 h-4"/>
+                            <span className="ml-1 text-sm">Back</span>
                         </Link>
                         <nav className="flex flex-1 flex-col">
                             <ul role="list" className="flex flex-1 flex-col gap-y-7">
@@ -122,12 +123,12 @@ export default function SettingsShell(props: SettingsShellProps) {
                                     <ul role="list" className="space-y-1">
 
                                         <div
-                                            className="flex-1 text-xs font-semibold leading-6 text-gray-700 mt-2">Profile
+                                            className="flex-1 text-xs font-semibold leading-6 text-gray-400 mt-2">Profile
                                         </div>
                                         <MenuItem icon={UserCircleIcon} name="My profile" href="/settings/profile"/>
                                         <div>
                                             <div
-                                                className="flex-1 text-xs font-semibold leading-6 text-gray-700 mt-4">Workspace
+                                                className="flex-1 text-xs font-semibold leading-6 text-gray-400 mt-4">Workspace
                                             </div>
                                         </div>
                                         <WorkspaceDropdown disableOptions={true}/>

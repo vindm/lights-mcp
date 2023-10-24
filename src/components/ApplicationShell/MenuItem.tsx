@@ -11,8 +11,8 @@ export function UiMenuItem(props: { component: ComponentType<any>, current: bool
         {...rest}
         className={classNames(
             current
-                ? 'text-gray-600 bg-gray-200'
-                : 'text-gray-600 hover:bg-gray-200',
+                ? 'text-gray-100 bg-primary-5'
+                : 'text-gray-100 hover:bg-primary-6',
             'group flex items-center gap-x-1 rounded-md p-1 text-sm leading-6 font-semibold cursor-pointer'
         )}
     >
@@ -26,7 +26,7 @@ export function UiIcon(props: { icon: ComponentType<any>, current: boolean }) {
     return <Icon
         {...rest}
         className={classNames(
-            props.current ? 'text-gray-600' : 'text-gray-600 group-hover:text-font-bold',
+            props.current ? 'text-gray-100' : 'text-gray-100 group-hover:text-font-bold',
             'h-4 w-4 shrink-0'
         )}
         aria-hidden="true"

@@ -63,7 +63,8 @@ export default function ApplicationShell(props: ApplicationShellProps) {
                                         </div>
                                     </Transition.Child>
                                     {/* Sidebar component, swap this element with another sidebar if you like */}
-                                    <div className="flex grow flex-col gap-y-5 overflow-y-auto bg-gray-100 px-6 pb-4">
+                                    <div
+                                        className="flex grow flex-col gap-y-5 overflow-y-auto bg-gradient-to-r from-primary-7 from-30% to-primary-8 px-6 pb-4">
                                         <div className="flex h-16 shrink-0 items-center">
                                             <img
                                                 className="h-16 w-auto m-auto"
@@ -84,7 +85,7 @@ export default function ApplicationShell(props: ApplicationShellProps) {
                                                     </ul>
                                                     <div className="flex">
                                                         <div
-                                                            className="flex-1 text-xs font-semibold leading-6 text-gray-700 -mx-2 mt-2">Reports
+                                                            className="flex-1 text-xs font-semibold leading-6 text-gray-200 -mx-2 mt-2">Reports
                                                         </div>
                                                         <button
                                                             className="flex-0 font-bold text-gray-400 hover:text-indigo-600">+
@@ -107,7 +108,7 @@ export default function ApplicationShell(props: ApplicationShellProps) {
                 <div className="hidden lg:fixed lg:inset-y-0 lg:z-10 lg:flex lg:w-72 lg:flex-col">
                     {/* Sidebar component, swap this element with another sidebar if you like */}
                     <div
-                        className="flex grow flex-col gap-y-5 overflow-y-auto border-r border-gray-200 bg-gray-100 px-2 pb-4">
+                        className="flex grow flex-col gap-y-5 overflow-y-auto border-r bg-gradient-to-r from-primary-7 from-30% to-primary-8 px-2 pb-4 shadow-2xl">
                         <div className="flex h-16 shrink-0 items-center justify-center">
                             <img
                                 className="h-16 w-auto"

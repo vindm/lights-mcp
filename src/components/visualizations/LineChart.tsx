@@ -71,7 +71,7 @@ export default function LineChart(props: LineChartProps) {
 
 
     const {data: queryResult, isLoading} = useGetQueryResult(model, ChartType.LINE)
-    const {data: modelFields} = useGetModelFields(model.getModelName())
+    const {data: modelFields} = useGetModelFields(modelData.adsAccountId)
     const measurementOptions = getMeasurementOptions(modelFields)
 
     // extract data for the three first keys

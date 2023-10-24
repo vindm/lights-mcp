@@ -24,7 +24,7 @@ function Page() {
     const header = <span className="flex justify-center items-center gap-1">
         <span>Log in to <span className="text-primary-light-4">Superads</span></span>
         <div
-            className="bg-white text-sm px-2 py-1 inline-block border text-primary-light-6 border-primary-light-6 rounded-xl bg-primary-light-2">beta</div>
+            className="text-sm px-2 py-1 inline-block border text-primary-light-6 border-primary-light-6 rounded-xl bg-primary-light-2">beta</div>
         </span>
 
 
