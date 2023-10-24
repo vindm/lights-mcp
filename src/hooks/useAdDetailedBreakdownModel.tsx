@@ -1,11 +1,11 @@
 import {FieldQuery} from "../types/FieldQuery";
 import {useEffect, useMemo, useState} from "react";
-import {AdBreakdownModel, AdBreakdownModelValue, ChartType, Platform} from "./AdBreakdownModel";
+import {AdBreakdownModel, AdBreakdownModelValue, ChartType, createInterval} from "./AdBreakdownModel";
 import {CalendarDate} from "@internationalized/date";
 
 const shouldIncludeThumbnail = (breakdown: string) => ["adId", "adName", "adsetName", "campaignName", "videoName", "imageName"].includes(breakdown)
 
-function createAdBreakdownObj(modelName: string, modelData: AdBreakdownModelValue, setValue: (v: AdBreakdownModelValue) => void): AdBreakdownModel {
+function createAdBreakdownObj(modelData: AdBreakdownModelValue, setValue: (v: AdBreakdownModelValue) => void): AdBreakdownModel {
 
     return {
         modelData: modelData,
@@ -13,17 +13,15 @@ function createAdBreakdownObj(modelName: string, modelData: AdBreakdownModelValu
             setValue({...modelData, selectedChartType: chartType})
         },
 
-        setAdsAccountId(platform: Platform) {
-            setValue({...modelData, platform})
+        setAdsAccountId(adsAccountId: string) {
+            setValue({...modelData, adsAccountId})
         },
 
         setPeriod(period: any, periodStart?: Date, periodEnd?: Date) {
-            console.log(periodStart, periodEnd, "not implemented")
             setValue({...modelData, period})
         },
 
         setBreakdown(breakdown: string) {
-            console.log(breakdown)
             setValue({...modelData, breakdown})
         },
 
@@ -38,11 +36,6 @@ function createAdBreakdownObj(modelName: string, modelData: AdBreakdownModelValu
 
         setMeasurements(measurements: any[]) {
             setValue({...modelData, measurements})
-        },
-
-        getModelName() {
-            // expand this over time, based on parameters
-            return modelName
         },
 
         setVizMeasurements(viz: string, attributes: string[]) {
@@ -61,14 +54,14 @@ function createAdBreakdownObj(modelName: string, modelData: AdBreakdownModelValu
         },
 
 
-        compileForViz(viz: ChartType): { modelName: string, fields: FieldQuery[], filters: any,dateRange: any } {
+        compileForViz(viz: ChartType): { adsAccountId: string, fields: FieldQuery[], filters: any, dateRange: any } {
             //const period = getDatePeriodsValue(modelData.period)
             if (!Array.isArray(modelData.sort)) {
                 modelData.sort = [modelData.sort];
             }
 
             return {
-                modelName: this.getModelName(),
+                adsAccountId: modelData.adsAccountId,
                 fields: [
                     this.includeThumbnail() && {name: "thumbnailUrl", type: "ANY_VALUE"},
                     {name: modelData.breakdown, type: "DIMENSION"},
@@ -108,8 +101,8 @@ function createPeriod(period: any) {
 function init(initValue: any): AdBreakdownModelValue {
     return {
         workspaceId: initValue.workspaceId,
-        platform: Platform.META,
-        period: initValue.period?.start ? createPeriod(initValue.period) : DatePeriod.LAST_14_DAYS,
+        adsAccountId: initValue.adsAccountId,
+        period: initValue.period?.start ? createPeriod(initValue.period) : createInterval(14),
         breakdown: initValue.breakdown || "adName",
         measurements: initValue.measurements || [
             {label: "Spend", value: "spend", type: "sum"},
@@ -131,13 +124,12 @@ function init(initValue: any): AdBreakdownModelValue {
     }
 }
 
-export function useAdDetailedBreakdownModel(modelName: string, modelData: any, updateFunction: any): AdBreakdownModel {
+export function useAdDetailedBreakdownModel(modelData: any, updateFunction: any): AdBreakdownModel {
     // need to rewrite this better, but works as a POC
     const [model, setModel] = useState<AdBreakdownModelValue>(init(modelData))
 
     useEffect(() => {
         updateFunction(model)
     }, [model])
-
-    return useMemo(() => createAdBreakdownObj(modelName, model, setModel), [model])
+    return useMemo(() => createAdBreakdownObj(model, setModel), [model])
 }

@@ -34,7 +34,6 @@ export default function AdBreakdownSidebar(props: AdBreakdownSidbarProps): React
     const input = useMemo(() => {
         return deepClone({
             ...props.modelValue,
-            modelName: props.modelName,
             breakdown: "adId",
             filters: [{
                 operator: "AND", conditions: [{
@@ -49,7 +48,7 @@ export default function AdBreakdownSidebar(props: AdBreakdownSidbarProps): React
         })
     }, [data])
 
-    const model = useAdDetailedBreakdownModel(props.modelName, input, () => {
+    const model = useAdDetailedBreakdownModel(input, () => {
     })
 
 

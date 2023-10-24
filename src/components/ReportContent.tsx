@@ -54,7 +54,6 @@ export function ReportContent(props: ReportContent) {
 
     return <div>
         {modalData && <AdBreakdownSidebar modelValue={modelValue}
-                                          modelName={model.getModelName()}
                                           data={modalData}
                                           closeModal={() => setModalData(null)}
         />}

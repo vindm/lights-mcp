@@ -39,18 +39,17 @@ export interface AdBreakdownModelValue {
 export interface AdBreakdownModel {
     modelData: AdBreakdownModelValue;
     setChartType(chartType: ChartType): void;
-
     setAdsAccountId(accountId: string): void;
     setPeriod(period: any, periodStart?: Date, periodEnd?: Date): void;
     setBreakdown(breakdown: string): void;
     setSorting(sort: { field: string; direction: string }[]): void;
     setFilters(filters: any[]): void;
     setMeasurements(measurements: any[]): void;
-    getModelName(): string;
     setVizMeasurements(viz: string, attributes: string[]): void;
     setVizAttributes(viz: string, attributes: string[]): void;
     includeThumbnail(): boolean;
-    compileForViz(viz: ChartType): { modelName: string; fields: FieldQuery[] };
+
+    compileForViz(viz: ChartType): any;
     postProcessing?(result: any[]): any[]
 }
 
@@ -62,12 +61,12 @@ function createDate(obj: any){
     return new CalendarDate(obj.year, obj.month, obj.day)
 }
 
-function createPeriod(period: any){
+export function createPeriod(period: any) {
     return {start: createDate(period.start), end: createDate(period.end)}
 
 }
 
-function createInterval(days){
+export function createInterval(days) {
     const t = today(getLocalTimeZone())
     return {start: t.subtract({days}), end: t}
 }
