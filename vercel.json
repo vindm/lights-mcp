@@ -8,10 +8,6 @@
     {
       "source": "/api/(.*)",
       "destination": "https://ads-api.superside.com/api/$1"
-    },
-    {
-      "source": "/(.*)",
-      "destination": "/"
     }
   ]
 }
