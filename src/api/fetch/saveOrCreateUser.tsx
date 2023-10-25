@@ -44,8 +44,12 @@ async function backendFetch(relativeUrl: string, options: RequestInit) {
     return resp.json()
 }
 
-export async function saveOrCreateUser(props) {
-    let resp = await backendFetch(`user/me?id=${props.id}`, {method: "GET"})
+type SaveOrCreateUserProps = {
+    id: string;
+}
+
+export async function saveOrCreateUser(props: SaveOrCreateUserProps) {
+    const resp = await backendFetch(`user/me?id=${props.id}`, {method: "GET"})
     if (!resp.user) {
         return await backendFetch(`user/me`, {method: "POST", body: JSON.stringify(props)})
     } else {

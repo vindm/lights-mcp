@@ -1,7 +1,7 @@
 'use client'
 import {useEffect, useState} from "react";
 
-declare var FB: any;
+declare const FB: any;
 
 
 function loginWithFacebook(e: React.MouseEvent<HTMLButtonElement>) {
