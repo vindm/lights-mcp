@@ -7,7 +7,12 @@ import VideoJS from "./VideoJS";
 
 declare const videojs: any;
 
-export function VideoPlayerModal(props) {
+type VideoPlayerModalProps = {
+    adId: string,
+    onClose: () => void
+}
+
+export function VideoPlayerModal(props: VideoPlayerModalProps) {
 
     const mediaQuery =  useQuery({
         queryKey: ["metaMedia", props.adId],
@@ -46,10 +51,20 @@ export function VideoPlayerModal(props) {
     )
 }
 
-function RenderMedia(props){
+interface RenderMediaProps {
+    asset: {
+        type: string;
+        source: string;
+        embedHtml?: string;
+    };
+    imageWidth: number;
+    imageHeight: number;
+}
+
+function RenderMedia(props: RenderMediaProps) {
     const asset = props.asset;
-    if(asset.type == "VIDEO"){
-        const playerRef = useRef(null);
+    const playerRef = useRef(null);
+    if (asset.type == "VIDEO") {
 
         const videoJsOptions = {
             autoplay: true,

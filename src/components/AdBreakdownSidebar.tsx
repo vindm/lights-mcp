@@ -26,6 +26,7 @@ interface AdBreakdownSidbarProps {
 
 }
 
+
 export default function AdBreakdownSidebar(props: AdBreakdownSidbarProps): ReactNode {
     const data = props.data;
     const breakdown = props.modelValue.breakdown;
@@ -48,8 +49,7 @@ export default function AdBreakdownSidebar(props: AdBreakdownSidbarProps): React
         })
     }, [data])
 
-    const model = useAdDetailedBreakdownModel(input, () => {
-    })
+    const model = useAdDetailedBreakdownModel(input, () => undefined)
 
 
     return <Sidebar open={!!data} handleClose={props.closeModal} title={data && data[breakdown]}>

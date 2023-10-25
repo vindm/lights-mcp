@@ -1,4 +1,4 @@
-import axios, {AxiosInstance, AxiosResponse} from "axios";
+import axios, {AxiosInstance, AxiosResponse, InternalAxiosRequestConfig} from "axios";
 import backendConfig from "../config/environmentConfig";
 import {Auth} from "aws-amplify";
 
@@ -12,10 +12,16 @@ function baseClient(axiosInstance: AxiosInstance, method: "get" | "post" | "put"
     })
 }
 
+interface SessionConfigConfig {
+    headers: {
+        [key: string]: string;
+    };
+}
+
 function createBackendHttpClient() {
     const axiosInstance = axios.create({})
 
-    async function sessionConfig(config){
+    async function sessionConfig(config: InternalAxiosRequestConfig<any>): Promise<InternalAxiosRequestConfig<any>> {
         try {
             const session = await Auth.currentSession()
             if (session) {
@@ -34,6 +40,7 @@ function createBackendHttpClient() {
         } catch (e) {
             return config
         }
+        return config
     }
 
     const sessionInterceptorId = axiosInstance.interceptors.request.use(sessionConfig)

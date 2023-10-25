@@ -1,5 +1,5 @@
 'use client'
-import React, {forwardRef, Fragment, useRef} from 'react'
+import React, {ButtonHTMLAttributes, forwardRef, Fragment, ReactNode, RefObject, useRef} from 'react'
 import {Menu, Transition} from '@headlessui/react'
 import {ChevronLeftIcon, ChevronRightIcon} from '@heroicons/react/20/solid'
 import {CalendarIcon} from "@heroicons/react/24/outline";
@@ -119,33 +119,22 @@ export default function DateRangeDropdown(props: PeriodDropdownProps) {
                 leaveTo="transform opacity-0 scale-95"
             >
 
-                {/*
-                <Menu.Items className="absolute left-0 z-10 mt-2 w-56 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
-                    <div className="py-1">
-                        {DatePeriodsValues.map(it=><Menu.Item key={it.key}>
-                            {({ active }) => (
-                                <a
-                                    href="#"
-                                    onClick={()=>props.onChange(it.key)}
-                                    className={classNames(
-                                        active ? 'bg-gray-100 text-gray-900' : 'text-gray-700',
-                                        'block px-4 py-2 text-sm'
-                                    )}
-                                >
-                                    {it.name}
-                                </a>
-                            )}
-                        </Menu.Item>)}
 
-                    </div>
-                </Menu.Items>
-                */}
             </Transition>
         </Menu>
     )
 }
 
-const FieldButton = forwardRef(function FieldButton(props, ref) {
+interface FieldButtonProps {
+    buttonProps: ButtonHTMLAttributes<HTMLButtonElement>;
+    isPressed: boolean;
+    children: ReactNode;
+    props?: {
+        isPressed: boolean;
+    };
+}
+
+const FieldButton = forwardRef(function FieldButton(props: FieldButtonProps, ref) {
     const {buttonProps, isPressed} = useButton(props, ref);
     return (
         <button
@@ -208,7 +197,12 @@ function DateSegment({segment, state}) {
      */
 }
 
-export function CalendarButton(props) {
+type CalendarButtonProps = {
+    isDisabled?: boolean;
+    children: ReactNode;
+};
+
+export function CalendarButton(props: CalendarButtonProps) {
     const ref = useRef();
     const {buttonProps} = useButton(props, ref);
     const {focusProps, isFocusVisible} = useFocusRing();
@@ -228,8 +222,8 @@ export function CalendarButton(props) {
 }
 
 export function RangeCalendar(props) {
-    let {locale} = useLocale();
-    let state = useRangeCalendarState({
+    const {locale} = useLocale();
+    const state = useRangeCalendarState({
         ...props,
         locale,
         createCalendar
@@ -297,8 +291,8 @@ export function CalendarGrid({state, ...props}) {
 }
 
 export function CalendarCell({state, date}) {
-    let ref = useRef();
-    let {
+    const ref = useRef();
+    const {
         cellProps,
         buttonProps,
         isSelected,
@@ -310,10 +304,10 @@ export function CalendarCell({state, date}) {
 
     // The start and end date of the selected range will have
     // an emphasized appearance.
-    let isSelectionStart = state.highlightedRange
+    const isSelectionStart = state.highlightedRange
         ? isSameDay(date, state.highlightedRange.start)
         : isSelected;
-    let isSelectionEnd = state.highlightedRange
+    const isSelectionEnd = state.highlightedRange
         ? isSameDay(date, state.highlightedRange.end)
         : isSelected;
 
@@ -321,17 +315,17 @@ export function CalendarCell({state, date}) {
     // the first day of each week, and the start date of the selection.
     // We add rounded corners on the right for the last day of the month,
     // the last day of each week, and the end date of the selection.
-    let {locale} = useLocale();
-    let dayOfWeek = getDayOfWeek(date, locale);
-    let isRoundedLeft =
+    const {locale} = useLocale();
+    const dayOfWeek = getDayOfWeek(date, locale);
+    const isRoundedLeft =
         isSelected && (isSelectionStart || dayOfWeek === 0 || date.day === 1);
-    let isRoundedRight =
+    const isRoundedRight =
         isSelected &&
         (isSelectionEnd ||
             dayOfWeek === 6 ||
             date.day === date.calendar.getDaysInMonth(date));
 
-    let {focusProps, isFocusVisible} = useFocusRing();
+    const {focusProps, isFocusVisible} = useFocusRing();
 
     return (
         <td
@@ -382,7 +376,13 @@ export function CalendarCell({state, date}) {
     );
 }
 
-export function Popover(props) {
+interface PopoverProps {
+    state: any;
+    triggerRef: RefObject<Element>;
+    children: React.ReactNode;
+}
+
+export function Popover(props: PopoverProps) {
     const ref = useRef(null);
     const {state, children} = props;
 
@@ -412,8 +412,8 @@ export function Popover(props) {
 }
 
 export function Dialog({title, children, ...props}) {
-    let ref = useRef();
-    let {dialogProps} = useDialog(props, ref);
+    const ref = useRef();
+    const {dialogProps} = useDialog(props, ref);
 
     return (
         <div {...dialogProps} ref={ref}>

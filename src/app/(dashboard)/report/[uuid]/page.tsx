@@ -19,7 +19,12 @@ import Button from "../../../../components/Button";
 import Loader from "../../../../components/Loader";
 import {ReportContent} from "#/src/components/ReportContent";
 
-export default function Page(props) {
+type PageProps = {
+    params: {
+        uuid: string
+    }
+}
+export default function Page(props: PageProps) {
     const h1 = React.useRef<HTMLInputElement>(null);
 
     const uuid = props.params.uuid

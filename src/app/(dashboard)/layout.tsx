@@ -8,7 +8,11 @@ import SelectWorkspaceScreen from "../../components/ApplicationScreen/SelectWork
 import ReconnectAdAccountsScreen from "../../components/ApplicationScreen/ReconnectAdAccountsScreen";
 import Navigate from "../../components/Navigate";
 
-export default function Layout(props) {
+interface LayoutProps {
+    children: React.ReactNode;
+}
+
+export default function Layout(props: LayoutProps) {
     const cognitoUser = useCognitoUser()
     const cognitoSession = useCognitoSession()
     const fbAccount = useGetFacebookAccount()

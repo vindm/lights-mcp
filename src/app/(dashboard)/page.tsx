@@ -1,6 +1,4 @@
 'use client'
-import {useAdPlatformBreakdownModel} from "../../hooks/useAdPlatformBreakdownModel";
-import {useWorkspace} from "../../context/session/hooks/useWorkspace";
 import {classNames} from "#/src/utils/classNames";
 import {platformOptions} from "#/src/constants/PlatformOptions";
 import {AlertComponent} from "#/src/components/AlertComponent";
@@ -10,9 +8,6 @@ import Loader from "#/src/components/Loader";
 
 
 function Page() {
-    const model = useAdPlatformBreakdownModel({})
-    const modelValue = model.modelData
-    const workspace = useWorkspace()[0]!
     const workAdAccountImportQuery = useGetAdAccountsImportStatus()
 
     //const [modalData, setModalData] = useState<any | null>(null)
@@ -55,7 +50,12 @@ function Page() {
     )
 }
 
-function Progressbar(props) {
+interface ProgressbarProps {
+    percentage: number;
+    className?: string;
+}
+
+function Progressbar(props: ProgressbarProps) {
     const percentage = props.percentage
     return <div className={classNames("bg-gray-200 rounded-full dark:bg-gray-200", props.className)}>
         <div
