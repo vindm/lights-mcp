@@ -1,6 +1,5 @@
 import amplifyConfig from "#/src/config/amplifyConfig";
 import {Amplify, withSSRContext} from "aws-amplify";
-import backendConfig from "#/src/config/environmentConfig";
 
 //export const runtime = 'edge'; // 'nodejs' is the default
 //export const preferredRegion = 'iad1'; // only execute this function on iad1
@@ -28,12 +27,12 @@ async function handler(request: Request): Promise<Response> {
     const SSR = withSSRContext({req: modifiedRequest})
     try {
         const session = await SSR.Auth.currentSession()
-        if (backendConfig.isProduction) {
-            headers.set('cognito-access-token', session.getAccessToken().getJwtToken())
-            headers.set('cognito-id-token', session.getIdToken().getJwtToken())
-        } else {
+        if (APIURL.includes("localhost") || APIURL.includes('127.0.0.1')) {
             const user = await SSR.Auth.currentUserInfo()
             headers.set('cognito-sub', user.attributes.sub)
+        } else {
+            headers.set('cognito-access-token', session.getAccessToken().getJwtToken())
+            headers.set('cognito-id-token', session.getIdToken().getJwtToken())
         }
     } catch (e) {
         if (e !== "No current user") {
@@ -41,8 +40,6 @@ async function handler(request: Request): Promise<Response> {
         }
     }
 
-    // Remove the 'Cookie' header
-    headers.delete('cookie');
 
     // Create a new request object with the updated URL and original request properties
     const isGetHead = ["GET", "HEAD"].includes(request.method)
@@ -51,9 +48,15 @@ async function handler(request: Request): Promise<Response> {
         headers: headers,
         body: isGetHead ? undefined : await request.text(),
     })
+    console.log(newRequest)
 
     // Forward the request and return the response
-    return fetch(newRequest);
+    const response = await fetch(newRequest);
+    if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    return response;
+
 }
 
 export const GET = handler
