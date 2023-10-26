@@ -42,7 +42,7 @@ async function handler(request: Request): Promise<Response> {
     }
 
     // Remove the 'Cookie' header
-    headers.delete('Cookie');
+    headers.delete('cookie');
 
     // Create a new request object with the updated URL and original request properties
     const isGetHead = ["GET", "HEAD"].includes(request.method)
