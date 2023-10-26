@@ -1,13 +1,11 @@
-import axios, {AxiosInstance, AxiosResponse, InternalAxiosRequestConfig} from "axios";
-import backendConfig from "../config/environmentConfig";
-import {Auth} from "aws-amplify";
+import axios, {AxiosInstance, AxiosResponse} from "axios";
 
 interface Headers {
     [key: string]: string
 }
 
 function baseClient(axiosInstance: AxiosInstance, method: "get" | "post" | "put" | "delete", path: string, data: any): Promise<any> {
-    return axiosInstance[method](`${backendConfig.backendBaseUrl}${path}`, data).then((response: AxiosResponse<any>) => {
+    return axiosInstance[method](`/api${path}`, data).then((response: AxiosResponse<any>) => {
         return response.data;
     })
 }
@@ -21,29 +19,6 @@ interface SessionConfigConfig {
 function createBackendHttpClient() {
     const axiosInstance = axios.create({})
 
-    async function sessionConfig(config: InternalAxiosRequestConfig<any>): Promise<InternalAxiosRequestConfig<any>> {
-        try {
-            const session = await Auth.currentSession()
-            if (session) {
-                if (backendConfig.isProduction) {
-                    if (session) {
-                        config.headers['cognito-access-token'] = session.getAccessToken().getJwtToken()
-                        config.headers['cognito-id-token'] = session.getIdToken().getJwtToken()
-                        return config
-                    }
-                } else {
-                    const user = await Auth.currentUserInfo()
-                    config.headers['cognito-sub'] = user.attributes.sub
-                    return config;
-                }
-            }
-        } catch (e) {
-            return config
-        }
-        return config
-    }
-
-    const sessionInterceptorId = axiosInstance.interceptors.request.use(sessionConfig)
 
     return {
         get<V = any>(path: string): Promise<V> {
@@ -55,7 +30,7 @@ function createBackendHttpClient() {
         }, del<V = any>(path: string): Promise<V> {
             return baseClient(axiosInstance, "delete", path, {});
         },logout(){
-            axiosInstance.interceptors.request.eject(sessionInterceptorId);
+            //axiosInstance.interceptors.request.eject(sessionInterceptorId);
         }
 
     }
