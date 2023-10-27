@@ -10,8 +10,6 @@ const APIURL = process.env.BACKEND_BASE_URL || ""
 Amplify.configure({...amplifyConfig, ssr: true})
 
 async function handler(request: Request): Promise<Response> {
-    console.log(amplifyConfig)
-    console.log(request.url)
 
     // Extract the URL from the request
     const url = new URL(request.url);
@@ -50,7 +48,6 @@ async function handler(request: Request): Promise<Response> {
         headers: headers,
         body: isGetHead ? undefined : await request.text(),
     })
-    console.log(newRequest)
 
     // Forward the request and return the response
     return fetch(newRequest);
