@@ -11,7 +11,7 @@ Amplify.configure({...amplifyConfig, ssr: true})
 
 async function handler(request: Request): Promise<Response> {
     console.log(amplifyConfig)
-    console.log(amplifyConfig)
+    console.log(request.url)
 
     // Extract the URL from the request
     const url = new URL(request.url);
