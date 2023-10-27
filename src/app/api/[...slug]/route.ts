@@ -21,7 +21,8 @@ async function handler(request: Request): Promise<Response> {
 
     // Create a new Headers object from the original request headers
     const headers = new Headers();
-
+    headers.set('Content-Type', 'application/json')
+    headers.set('Accept', 'application/json')
 
     // hack to get SSR to work
     const modifiedRequest = {...request, headers: {...request.headers, cookie: request.headers.get("cookie")}}
