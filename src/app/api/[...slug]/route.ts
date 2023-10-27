@@ -52,11 +52,7 @@ async function handler(request: Request): Promise<Response> {
     console.log(newRequest)
 
     // Forward the request and return the response
-    const response = await fetch(newRequest);
-    if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-    }
-    return response;
+    return fetch(newRequest);
 
 }
 
