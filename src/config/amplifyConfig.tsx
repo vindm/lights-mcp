@@ -1,4 +1,4 @@
-function transformToCookieDomain(origin: string) {
+function transformToCookieDomain(origin: string): string {
     const url = new URL(origin);
     return url.hostname;
 }
@@ -19,7 +19,7 @@ export default {
 
     cookieStorage: {
         // - Cookie domain (only required if cookieStorage is provided)
-        domain: transformToCookieDomain(process.env.NEXT_PUBLIC_DOMAIN),
+        domain: transformToCookieDomain(process.env.NEXT_PUBLIC_DOMAIN || ""),
         // (optional) - Cookie path
         path: '/',
         // (optional) - Cookie expiration in days
@@ -28,7 +28,7 @@ export default {
         sameSite: 'strict',
         // (optional) - Cookie secure flag
         // Either true or false, indicating if the cookie transmission requires a secure protocol (https).
-        secure: false
+        secure: true
     },
 
     oauth: {
