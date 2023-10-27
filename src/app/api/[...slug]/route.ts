@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic'; // no caching
 
 const APIURL = process.env.BACKEND_BASE_URL || ""
 
-Amplify.configure({...amplifyConfig, ssr: true})
+Amplify.configure({Auth: amplifyConfig, ssr: true})
 
 async function handler(request: Request): Promise<Response> {
 
