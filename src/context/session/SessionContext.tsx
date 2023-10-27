@@ -1,9 +1,10 @@
+"use client"
 import React, {ReactNode, useEffect} from "react";
-import cognitoUserPool from "./cognitoUserPool";
 import {cbWrapper} from "../../utils/cbWrapper";
 import {CognitoUser, CognitoUserSession,} from "amazon-cognito-identity-js";
 import {getWorkspaceFromLocalStorage} from "#/src/api/workspace";
 import {Workspace} from "#/src/types/Workspace";
+import {Auth} from "aws-amplify";
 
 interface SessionContextType {
     user: any | null;
@@ -45,14 +46,15 @@ const SessionProvider: React.FC<{
     const {children} = props;
     const [user, setUser] = React.useState<any | null>(null);
     const [workspace, setWorkspace] = React.useState<any | null>(null)
-    const [cognitoSession, setCognitoSession] = React.useState<any | null>(null);
-    const [cognitoUser, setCognitoUser] = React.useState<any | null>(cognitoUserPool.getCurrentUser());
+    const [cognitoSession, setCognitoSession] = React.useState<any | null | undefined>(undefined);
+    const [cognitoUser, setCognitoUser] = React.useState<any | null | undefined>(undefined);
 
 
     useEffect(() => {
         (async function () {
             // set authentication header
-            const cognitoUser = cognitoUserPool.getCurrentUser();
+            const cognitoUser = await Auth.currentUserPoolUser()
+            setCognitoUser(cognitoUser)
             if (cognitoUser) {
                 const s = await cbWrapper<CognitoUserSession>(cognitoUser.getSession.bind(cognitoUser))
                 if (s?.isValid()) {

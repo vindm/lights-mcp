@@ -31,10 +31,10 @@ export default function Layout(props: LayoutProps) {
     }, [fbAccount])
 
 
-    if (!cognitoUser) {
+    if (cognitoUser === null) {
         return <Navigate to="/login"/>
     }
-    if (!cognitoSession || reconnectFb === undefined) {
+    if (cognitoSession === undefined || reconnectFb === undefined) {
         return <div/>
     }
 
