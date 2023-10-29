@@ -17,7 +17,7 @@ import styles from "../styles/space.module.css"
 */
 export default function AuthenticationLayout(props) {
     return (
-        <div className={`w-full h-full overflow-hidden absolute ${styles['space-wrap']}`}>
+        <div className={`w-full min-h-full overflow-hidden absolute ${styles['space-wrap']}`}>
             <div className="z-10 relative flex min-h-full flex-1 flex-col justify-center py-12 sm:px-6 lg:px-8">
                 <div className="sm:mx-auto sm:w-full sm:max-w-md">
                     <img
