@@ -32,8 +32,6 @@ export function LoginForm(props: LoginFormProps) {
             })
             setCognitoUser(user);
             setSession(await Auth.currentSession())
-
-            //await authenticateUser({username: data.email, password: data.password});
         } catch (e: any) {
             setError("root.apiError", {message: e.message})
         }

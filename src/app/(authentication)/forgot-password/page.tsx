@@ -6,7 +6,7 @@ import Link from "next/link"
 import {useRouter} from "next/navigation"
 import {ArrowLeftIcon} from "@heroicons/react/20/solid";
 import Button from "../../../components/Button";
-import {AlertComponent} from "../../../components/AlertComponent";
+import {AlertComponent} from "#/src/components/AlertComponent";
 import {Auth} from "aws-amplify";
 import {useSetCognitoUser} from "#/src/context/session/hooks/useSetCognitoUser";
 import {useSetCognitoSession} from "#/src/context/session/hooks/useSetCognitoSession";

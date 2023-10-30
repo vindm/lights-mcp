@@ -1,6 +1,5 @@
 "use client"
 import React, {ReactNode, useEffect} from "react";
-import {cbWrapper} from "../../utils/cbWrapper";
 import {CognitoUser, CognitoUserSession,} from "amazon-cognito-identity-js";
 import {getWorkspaceFromLocalStorage} from "#/src/api/workspace";
 import {Workspace} from "#/src/types/Workspace";
@@ -54,17 +53,17 @@ const SessionProvider: React.FC<{
         (async function () {
             // set authentication header
             const cognitoUser = await Auth.currentUserPoolUser().catch(() => null)
+            const s = await Auth.currentSession().catch((v) => console.log(v))
             setCognitoUser(cognitoUser)
-            if (cognitoUser) {
-                const s = await cbWrapper<CognitoUserSession>(cognitoUser.getSession.bind(cognitoUser))
-                if (s?.isValid()) {
-                    setCognitoSession(s)
-                    //const attributes = cbWrapper<CognitoUserAttribute[]>(cognitoUser.getUserAttributes.bind(cognitoUser))
-                    const workspace = await getWorkspaceFromLocalStorage()
-                    if (workspace) {
-                        setWorkspace(workspace)
-                    }
+            if (s?.isValid()) {
+                setCognitoSession(s)
+                //const attributes = cbWrapper<CognitoUserAttribute[]>(cognitoUser.getUserAttributes.bind(cognitoUser))
+                const workspace = await getWorkspaceFromLocalStorage()
+                if (workspace) {
+                    setWorkspace(workspace)
                 }
+            } else {
+                Auth.signOut()
             }
 
         })()
