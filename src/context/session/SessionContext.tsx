@@ -53,7 +53,7 @@ const SessionProvider: React.FC<{
     useEffect(() => {
         (async function () {
             // set authentication header
-            const cognitoUser = await Auth.currentUserPoolUser()
+            const cognitoUser = await Auth.currentUserPoolUser().catch(() => null)
             setCognitoUser(cognitoUser)
             if (cognitoUser) {
                 const s = await cbWrapper<CognitoUserSession>(cognitoUser.getSession.bind(cognitoUser))
@@ -68,6 +68,7 @@ const SessionProvider: React.FC<{
                     cognitoUser.signOut()
                 }
             }
+
         })()
     }, [])
 

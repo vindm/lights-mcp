@@ -6,12 +6,9 @@ import Link from "next/link"
 import {useRouter} from "next/navigation"
 import useAuthenticateUser from "../../../context/session/hooks/useAuthenticateUser";
 import {ArrowLeftIcon} from "@heroicons/react/20/solid";
-import {
-    useCognitoConfirmPassword,
-    useCognitoForgotPassword
-} from "../../../context/session/hooks/useCognitoForgotPassword";
 import Button from "../../../components/Button";
 import {AlertComponent} from "../../../components/AlertComponent";
+import {Auth} from "aws-amplify";
 
 export default function Page() {
     const [screen, setScreen] = useState(0)
@@ -39,8 +36,9 @@ export default function Page() {
 }
 
 interface ForgotPasswordFormProps {
-   onSubmit: (email: string) => void;
+    onSubmit: (email: string) => void;
 }
+
 function ForgotPasswordForm(props: ForgotPasswordFormProps) {
     const {
         register,
@@ -49,12 +47,11 @@ function ForgotPasswordForm(props: ForgotPasswordFormProps) {
         formState: {errors, isSubmitting}
     } = useForm();
 
-    const forgotPassword = useCognitoForgotPassword()
     const onSubmit = useCallback(async (data: FieldValues) => {
         try {
-            await forgotPassword(data.email);
+            await Auth.forgotPassword(data.email)
             props.onSubmit(data.email);
-        }catch(e: any){
+        } catch (e: any) {
             setError("root.apiError", {message: e.message})
         }
     }, [])
@@ -79,8 +76,8 @@ function ForgotPasswordForm(props: ForgotPasswordFormProps) {
         </div>
         {errors.root?.apiError && <AlertComponent>{errors?.root?.apiError?.message?.toString()}</AlertComponent>}
         <div>
-            <Button size="md" color="primary" type="submit" isLoading={isSubmitting} wFull >
-                {isSubmitting? "Submitting...": "Forgot password"}
+            <Button size="md" color="primary" type="submit" isLoading={isSubmitting} wFull>
+                {isSubmitting ? "Submitting..." : "Forgot password"}
             </Button>
         </div>
     </form>
@@ -92,6 +89,7 @@ interface ConfirmPasswordFormProps {
     email: string;
     onSubmit: () => void;
 }
+
 function ConfirmPasswordForm(props: ConfirmPasswordFormProps) {
     const {
         register,
@@ -100,14 +98,13 @@ function ConfirmPasswordForm(props: ConfirmPasswordFormProps) {
         formState: {errors, isSubmitting}
     } = useForm();
 
-    const confirmPassword = useCognitoConfirmPassword()
     const authenticateUser = useAuthenticateUser()
     const onSubmit = useCallback(async (data: FieldValues) => {
         try {
-            await confirmPassword({username: props.email, code: data.code, newPassword: data.password})
+            await Auth.forgotPasswordSubmit(props.email, data.code, data.password)
             await authenticateUser({username: props.email, password: data.password})
             props.onSubmit();
-        }catch(e: any){
+        } catch (e: any) {
             setError("root.apiError", {message: e.message})
         }
     }, [props.email])
@@ -144,8 +141,8 @@ function ConfirmPasswordForm(props: ConfirmPasswordFormProps) {
         {errors.root?.apiError && <AlertComponent>{errors?.root?.apiError?.message?.toString()}</AlertComponent>}
 
         <div>
-            <Button size="md" color="primary" type="submit" isLoading={isSubmitting} wFull >
-                {isSubmitting? "Resetting...": "Reset password"}
+            <Button size="md" color="primary" type="submit" isLoading={isSubmitting} wFull>
+                {isSubmitting ? "Resetting..." : "Reset password"}
             </Button>
         </div>
     </form>
