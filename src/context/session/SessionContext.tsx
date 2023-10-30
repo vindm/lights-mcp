@@ -64,8 +64,6 @@ const SessionProvider: React.FC<{
                     if (workspace) {
                         setWorkspace(workspace)
                     }
-                } else {
-                    cognitoUser.signOut()
                 }
             }
 

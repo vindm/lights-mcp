@@ -4,11 +4,12 @@ import AuthenticationLayout from "../../../components/AuthenticationLayout";
 import {FieldValues, useForm} from "react-hook-form";
 import Link from "next/link"
 import {useRouter} from "next/navigation"
-import useAuthenticateUser from "../../../context/session/hooks/useAuthenticateUser";
 import {ArrowLeftIcon} from "@heroicons/react/20/solid";
 import Button from "../../../components/Button";
 import {AlertComponent} from "../../../components/AlertComponent";
 import {Auth} from "aws-amplify";
+import {useSetCognitoUser} from "#/src/context/session/hooks/useSetCognitoUser";
+import {useSetCognitoSession} from "#/src/context/session/hooks/useSetCognitoSession";
 
 export default function Page() {
     const [screen, setScreen] = useState(0)
@@ -97,12 +98,16 @@ function ConfirmPasswordForm(props: ConfirmPasswordFormProps) {
         setError,
         formState: {errors, isSubmitting}
     } = useForm();
+    const setCognitoUser = useSetCognitoUser()
+    const setSession = useSetCognitoSession()
 
-    const authenticateUser = useAuthenticateUser()
     const onSubmit = useCallback(async (data: FieldValues) => {
         try {
             await Auth.forgotPasswordSubmit(props.email, data.code, data.password)
-            await authenticateUser({username: props.email, password: data.password})
+            const user = await Auth.signIn(props.email, data.password)
+            setCognitoUser(user);
+            setSession(await Auth.currentSession())
+
             props.onSubmit();
         } catch (e: any) {
             setError("root.apiError", {message: e.message})
@@ -113,8 +118,10 @@ function ConfirmPasswordForm(props: ConfirmPasswordFormProps) {
         <Link href="/login" className="flex items-center text-indigo-600 text-sm"><ArrowLeftIcon
             className="h-4 w-4 text-indigo-600" aria-hidden="true"/> Back to login</Link>
         <div>
+            <div className="text-sm text-gray-900 mb-2"> Email: {props.email}</div>
             <label htmlFor="code" className="block text-sm font-medium leading-6 text-gray-900">
-                Code
+                Code (<a className="text-primary-4 text-sm" onClick={() => Auth.forgotPassword(props.email)}>Request new
+                code</a>)
             </label>
             <div className="mt-2">
                 <input
