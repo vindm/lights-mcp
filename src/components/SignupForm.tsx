@@ -10,7 +10,7 @@ import {Auth} from "aws-amplify";
 
 interface SignupFormProps {
     nextUrl?: string
-
+    defaultValues?: { email: string }
     onSuccess(result: ISignUpResult | undefined): void
 }
 
@@ -21,7 +21,9 @@ export function SignupForm(props: SignupFormProps) {
         handleSubmit,
         setError,
         formState: {errors, isSubmitting}
-    } = useForm();
+    } = useForm({
+        defaultValues: props.defaultValues
+    });
     const onSubmit = useCallback(async (data: FieldValues) => {
         try {
             const result = await createAccount(data as CreateAccountRequest);
@@ -57,25 +59,6 @@ export function SignupForm(props: SignupFormProps) {
             </div>
         </div>
         <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
-
-            <div>
-                <label htmlFor="name" className="block text-sm font-medium leading-6 text-gray-900">
-                    Name
-                </label>
-                <div className="mt-2">
-                    <input
-                        id="name"
-                        {...register("name", {
-                            required: true,
-                            pattern: /^[^\s]+(\s[^\s]+){1,}$/
-                        })} // register() is a function from the useForm hook
-                        type="text"
-                        autoComplete="name"
-                        className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
-                    />
-                </div>
-                {errors.name && <div className="text-sm mt-1">Require first and last name</div>}
-            </div>
             <div>
                 <label htmlFor="email" className="block text-sm font-medium leading-6 text-gray-900">
                     Email
@@ -94,6 +77,24 @@ export function SignupForm(props: SignupFormProps) {
                 </div>
                 {errors.email?.type == "required" && <div className="text-sm mt-1">Email is required</div>}
                 {errors.email?.type == "pattern" && <div className="text-sm mt-1">Not an email</div>}
+            </div>
+            <div>
+                <label htmlFor="name" className="block text-sm font-medium leading-6 text-gray-900">
+                    Name
+                </label>
+                <div className="mt-2">
+                    <input
+                        id="name"
+                        {...register("name", {
+                            required: true,
+                            pattern: /^[^\s]+(\s[^\s]+){1,}$/
+                        })} // register() is a function from the useForm hook
+                        type="text"
+                        autoComplete="name"
+                        className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
+                    />
+                </div>
+                {errors.name && <div className="text-sm mt-1">Require first and last name</div>}
             </div>
             <div>
                 <label htmlFor="password" className="block text-sm font-medium leading-6 text-gray-900">

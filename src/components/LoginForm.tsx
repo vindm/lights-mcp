@@ -8,22 +8,25 @@ import {useForm} from "react-hook-form";
 import {useCallback} from "react";
 import {Auth} from "aws-amplify";
 import Link from "next/link";
+import {useRouter} from "next/navigation";
 
 interface LoginFormProps {
     nextUrl?: string
-
+    defaultValues?: { email: string }
     onSuccess(cognitoUser: CognitoUser): void
 }
 
 export function LoginForm(props: LoginFormProps) {
     const setCognitoUser = useSetCognitoUser()
     const setSession = useSetCognitoSession()
+    const navigate = useRouter()
     const {
         register,
         handleSubmit,
         setError,
         formState: {errors, isSubmitting}
-    } = useForm();
+    } = useForm({defaultValues: props.defaultValues}
+    );
     const onSubmit = useCallback(async (data: any) => {
         try {
             const user = await Auth.signIn({
@@ -33,7 +36,12 @@ export function LoginForm(props: LoginFormProps) {
             setCognitoUser(user);
             setSession(await Auth.currentSession())
         } catch (e: any) {
-            setError("root.apiError", {message: e.message})
+            if (e.code == "UserNotConfirmedException") {
+                // redirect to confirm
+                navigate.push(`/confirm?next=${encodeURIComponent(props.nextUrl) || "/"}&email=${encodeURIComponent(data.email)}&resend=1`)
+            } else {
+                setError("root.apiError", {message: e.message})
+            }
         }
 
     }, [])

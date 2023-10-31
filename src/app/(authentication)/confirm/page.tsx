@@ -1,15 +1,23 @@
 "use client"
-import {useCallback} from 'react'
+import {useCallback, useEffect} from 'react'
 import AuthenticationLayout from "../../../components/AuthenticationLayout";
 import {FieldValues, useForm} from "react-hook-form";
 import {useRouter, useSearchParams} from "next/navigation";
-import useCognitoConfirmUser from "../../../context/session/hooks/useCognitoConfirmUser";
+import useCognitoConfirmUser, {useCognitoResendConfirm} from "../../../context/session/hooks/useCognitoConfirmUser";
 import {AlertComponent} from "../../../components/AlertComponent";
 import Button from "../../../components/Button";
 
 export default function Page() {
     const searchParams = useSearchParams()
     const nextUrl = searchParams.get('next')
+    const email = searchParams.get('email')
+    const resend = searchParams.get('resend')
+
+    const confirmUser = useCognitoConfirmUser()
+    const [canResend, resendConfirm] = useCognitoResendConfirm(email)
+    const navigate = useRouter()
+
+
 
     const {
         register,
@@ -19,8 +27,6 @@ export default function Page() {
     } = useForm();
 
 
-    const confirmUser = useCognitoConfirmUser()
-    const navigate = useRouter()
     const onSubmit = useCallback(async (data: FieldValues ) => {
         try {
             await confirmUser(data.code);
@@ -34,14 +40,20 @@ export default function Page() {
         }
     }, [confirmUser])
 
+    useEffect(() => {
+        if (resend) {
+            resendConfirm()
+        }
+
+    }, []);
+
     return (
         <AuthenticationLayout header="Confirm your email">
             <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
                 You just received an code on email.
+                {canResend && <>(<a onClick={resendConfirm} className="text-primary-4 cursor-pointer">Resend
+                    code</a>)</>}
                 <div>
-                    <label htmlFor="name" className="block text-sm font-medium leading-6 text-gray-900">
-                        Code
-                    </label>
                     <div className="mt-2">
                         <input
                             id="code"

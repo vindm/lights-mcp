@@ -18,11 +18,14 @@ function Page(props) {
         }
     }
 
-    const header = <span className="flex justify-center items-center gap-1">
-        <span>Accept <span className="text-primary-light-4">Superads</span></span>
+    const header = <span className="text-center">
+        <span className="ml-2 mr-2 inline-flex grow-0 items-center gap-1">
+        <span className="text-primary-light-4">Superads</span>
         <div
             className="text-sm px-2 py-1 inline-block border text-primary-light-6 border-primary-light-6 rounded-xl bg-primary-light-2">beta</div>
-        invite and join {data?.workspace.name}
+        </span>
+        <br/>
+        Join workspace {data?.workspace.name}
         </span>
 
     if (isLoading) {
@@ -35,7 +38,7 @@ function Page(props) {
 
     return (
         <AuthenticationLayout header={header}>
-            <LoginForm onSuccess={onSuccess} nextUrl={nextUrl}/>
+            <LoginForm onSuccess={onSuccess} defaultValues={{email: data!.email}} nextUrl={nextUrl}/>
         </AuthenticationLayout>
 
     )

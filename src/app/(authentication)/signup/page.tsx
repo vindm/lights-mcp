@@ -18,7 +18,7 @@ export default function Page() {
         if (result?.userConfirmed) {
             navigate.replace('/')
         } else {
-            navigate.replace('/confirm')
+            navigate.replace(`/confirm?email=${encodeURIComponent(result!.user.getUsername())}`)
         }
     }
 

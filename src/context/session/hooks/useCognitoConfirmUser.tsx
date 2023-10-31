@@ -1,5 +1,5 @@
 import {CognitoUserSession} from "amazon-cognito-identity-js";
-import {useCallback} from "react";
+import {useCallback, useState} from "react";
 import {useSessionUser} from "./useSessionUser";
 import {Auth} from "aws-amplify";
 import {useSetCognitoUser} from "#/src/context/session/hooks/useSetCognitoUser";
@@ -20,3 +20,17 @@ export default function useCognitoConfirmUser(): (code: string) => Promise<Cogni
                 })
         , [user])
 }
+
+export function useCognitoResendConfirm(email: string): [boolean, () => Promise<void>] {
+    const [canSend, setCanSend] = useState(true)
+    return [canSend, useCallback(
+        () => Auth.resendSignUp(email).then(() => {
+            setCanSend(false)
+            setTimeout(() => {
+                setCanSend(true)
+            }, 10000)
+        })
+        , [])
+    ]
+}
+
