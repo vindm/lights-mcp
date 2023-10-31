@@ -33,14 +33,10 @@ const breakdownOptions = [
 
 ]
 
-// eslint-disable-next-line @typescript-eslint/no-empty-function
-const NOOP = ()=>{}
+const NOOP = () => null
 
 export function ReportContent(props: ReportContent) {
     const updateFunction = props.updateFunction || NOOP
-    const model = useAdBreakdownModel({...props.block, workspaceId: props.workspaceId}, updateFunction)
-    const modelValue = model.modelData
-    const {data: modelFields} = useGetModelFields(modelValue.adsAccountId)
 
     const [workspace] = useWorkspace()
     const accountOptions = workspace?.adsAccount.map(a => {
@@ -48,9 +44,14 @@ export function ReportContent(props: ReportContent) {
         return {value: a.id, label: `${a.adsAccountName}`, imgSrc: platform!.imgSrc}
     }) || []
 
+    const model = useAdBreakdownModel(props.block, updateFunction)
+    const modelValue = model.modelData
+    const {data: modelFields} = useGetModelFields(modelValue.adsAccountId)
+
 
     const [modalData, setModalData] = useState<any | null>(null)
     const selectedChartType = modelValue.selectedChartType || "BAR"
+    const isCompleted = modelValue.adsAccountId && modelValue.breakdown
 
     return <div>
         {modalData && <AdBreakdownSidebar modelValue={modelValue}
@@ -68,15 +69,14 @@ export function ReportContent(props: ReportContent) {
         <ParentSize>
             {(parent) => (
                 <>
-                    {selectedChartType == "BAR" && <BarChart
-                        workflowId={props.id}
+                    {isCompleted && selectedChartType == "BAR" && <BarChart
                         model={model}
                         modelFields={modelFields || []}
                         width={parent.width}
                         height={450}
                         openData={setModalData}
                     />}
-                    {selectedChartType == "LINE" && <LineChart
+                    {isCompleted && selectedChartType == "LINE" && <LineChart
                         model={model}
                         width={parent.width}
                         height={450}
@@ -86,8 +86,8 @@ export function ReportContent(props: ReportContent) {
             )}
         </ParentSize>
         <div className="border border-gray-200 mt-4 rounded-md">
-            <AdBreakdownTable
-                model={model} modelFields={modelFields || []} openData={setModalData}/>
+            {isCompleted && <AdBreakdownTable
+                model={model} modelFields={modelFields || []} openData={setModalData}/>}
         </div>
 
     </div>

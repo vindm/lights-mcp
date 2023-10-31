@@ -60,8 +60,6 @@ export default function Page(props: PageProps) {
 
     return (
         <div key={uuid} className="relative">
-
-
             <div className="flex items-center gap-2">
             <input
                 className="flex-1 bg-transparent mb-4 text-2xl font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none"

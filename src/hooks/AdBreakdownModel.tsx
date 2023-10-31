@@ -5,6 +5,8 @@
 import {useEffect, useMemo, useState} from "react";
 import {FieldQuery} from "../types/FieldQuery";
 import {CalendarDate, getLocalTimeZone, today} from "@internationalized/date";
+import {useWorkspace} from "#/src/context/session/hooks/useWorkspace";
+import {Workspace} from "../types/Workspace";
 
 export enum ChartType {
     BAR = "BAR",
@@ -21,8 +23,8 @@ export enum Platform {
 
 export interface AdBreakdownModelValue {
     workspaceId: string
+    adsAccountId?: string,
     selectedChartType: ChartType,
-    adsAccountId: string,
     period: any,
     breakdown: string,
     sort: { field: string, direction: string }[],
@@ -70,10 +72,11 @@ export function createInterval(days) {
     const t = today(getLocalTimeZone())
     return {start: t.subtract({days}), end: t}
 }
-function init(initValue: any): AdBreakdownModelValue {
+
+function init(initValue: any, workspace: Workspace): AdBreakdownModelValue {
     return {
-        workspaceId: initValue.workspaceId,
-        adsAccountId: initValue.adsAccountId,
+        workspaceId: workspace.id,
+        adsAccountId: initValue.adsAccountId || workspace.adsAccount.length > 0 ? workspace.adsAccount[0].id : null,
         period: initValue.period?.start ? createPeriod(initValue.period): createInterval(14),
         breakdown: initValue.breakdown || "adName",
         measurements: initValue.measurements || [
@@ -144,7 +147,6 @@ function createAdBreakdownObj(modelData: AdBreakdownModelValue, setValue: (v: Ad
             return shouldIncludeThumbnail(modelData.breakdown)
         },
 
-
         compileForViz(viz: ChartType): { adsAccountId: string, fields: FieldQuery[], filters: any[], dateRange: any } {
             //const period = getDatePeriodsValue(modelData.period)
             if (!Array.isArray(modelData.sort)) {
@@ -179,7 +181,8 @@ function createAdBreakdownObj(modelData: AdBreakdownModelValue, setValue: (v: Ad
 
 export function useAdBreakdownModel(modelData: any, updateFunction: any): AdBreakdownModel {
     // need to rewrite this better, but works as a POC
-    const [model, setModel] = useState<AdBreakdownModelValue>(init(modelData))
+    const workspace = useWorkspace()[0]
+    const [model, setModel] = useState<AdBreakdownModelValue>(init(modelData, workspace))
 
     useEffect(() => {
         updateFunction(model)
