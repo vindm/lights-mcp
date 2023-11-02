@@ -33,13 +33,13 @@ export function useGetWorkspaces() {
 
 interface ReconnectAdAccountRequest {
     workspaceId: string,
-    type: string,
+    accountId: string,
     accessToken: string
 
 }
 
 export function reauthenticateAdAccount(req: ReconnectAdAccountRequest): Promise<Workspace> {
-    return httpClient.post<Workspace>("/workspace/ad-account/reauthenticate", req)
+    return httpClient.post<Workspace>(`/workspace/${req.workspaceId}/ad-account/reauthenticate`, req)
 }
 
 export function useGetMembers() {
