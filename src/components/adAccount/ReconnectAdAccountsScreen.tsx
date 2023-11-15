@@ -2,8 +2,7 @@
 import AuthenticationLayout from '../auth/AuthenticationLayout';
 import { classNames } from '../../utils/classNames';
 import { useWorkspace } from '../../context/session/hooks/useWorkspace';
-import metaIcon from '../../assets/meta.svg';
-import tiktokIcon from '../../assets/tiktok.svg';
+import { platformOptions } from "#/src/constants/PlatformOptions";
 import { useMutation } from '@tanstack/react-query';
 import { reauthenticateAdAccount } from '#/src/api/workspace';
 import { useEffect, useState } from 'react';
@@ -51,48 +50,45 @@ export default function ReconnectAdAccountsScreen() {
   const [workspace, setWorkspace] = useWorkspace();
 
   // first try to login with facebook
-  const fbAccount = useGetFacebookAccount();
+  const metaAccounts = useGetMetaAccounts()
   const [automaticReconnectFbCompleted, setAutomaticReconnectFbCompleted] =
     useState<boolean>(false);
   useEffect(() => {
-    if (fbAccount?.expiredSession) {
+    metaAccounts.filter(it => it.expiredSession).map(it => {
       // TODO: check if you are admin of the account.
-      fbGetLoginStatus()
-        .then((resp) => {
-          // update ad account with new access token
-          return reauthenticateAdAccount({
-            workspaceId: workspace!.id!,
-            type: 'META',
-            accessToken: resp.authResponse.accessToken
-          }).then((workspace) => {
-            setWorkspace(workspace);
-          });
+      fbGetLoginStatus().then((resp) => {
+
+        // update ad account with new access token
+        return reauthenticateAdAccount({
+          workspaceId: workspace!.id!,
+          accountId: it.id,
+          accessToken: resp.authResponse.accessToken
         })
-        .catch((err) => {
-          console.error(err);
-          // navigate to login
-          setAutomaticReconnectFbCompleted(true);
-        });
-    }
-  }, [fbAccount]);
+          .then((workspace) => {
+            setWorkspace(workspace)
+          });
+      }).catch((err) => {
+        console.error(err)
+        // navigate to login
+        setAutomaticReconnectFbCompleted(true)
+      })
+    })
+  }, [metaAccounts, workspace, setWorkspace])
 
   const reauthenticate = useMutation({
-    mutationFn: async (type: string) => {
-      const response: any = await fbLogin();
+    mutationFn: async (accountId: string) => {
+      const response: any = await fbLogin()
       return await reauthenticateAdAccount({
         workspaceId: workspace!.id,
-        type,
+        accountId,
         accessToken: response.authResponse.accessToken
-      });
+      })
     },
     onSuccess: (workspace: Workspace) => {
-      setWorkspace(workspace);
+      setWorkspace(workspace)
     }
-  });
-  const adAccounts = [
-    { name: 'Meta', key: 'FACEBOOK', icon: metaIcon.src },
-    { name: 'Tiktok', key: 'TIKTOK', icon: tiktokIcon.src }
-  ];
+  })
+
   if (!automaticReconnectFbCompleted) {
     return (
       <AuthenticationLayout
@@ -113,7 +109,7 @@ export default function ReconnectAdAccountsScreen() {
     >
       <ul role='list' className='ml-1 w-full'>
         {workspace.adsAccount.map((item) => {
-          const adAccountProperty = adAccounts.find((it) => it.key == item.type)!;
+          const adAccountProperty = platformOptions.find(it => it.value == item.type)!
           return (
             <li key={item.id} className={classNames('w-full')}>
               <div
@@ -124,20 +120,19 @@ export default function ReconnectAdAccountsScreen() {
                 )}
               >
                 <img
-                  src={adAccountProperty.icon}
+                  src={adAccountProperty.imgSrc}
                   className={classNames(
                     'text-gray-400 group-hover:text-indigo-600',
                     'h-6 w-6 shrink-0'
                   )}
                   aria-hidden='true'
                 />
-                {adAccountProperty.name}
-                {item.expiredSession && <span className='text-red-600'>(Expired session)</span>}
+                {item.adsAccountName} ({item.adsAccountId})
                 {item.expiredSession ? (
                   <button
                     className='hover:text-indigo-600 hover:bg-gray-50 ml-auto w-9 min-w-max whitespace-nowrap rounded-full bg-white px-2.5 py-0.5 text-center text-xs font-medium leading-5 text-gray-600 ring-1 ring-inset ring-gray-200'
                     aria-hidden='true'
-                    onClick={() => reauthenticate.mutate(item.type)}
+                    onClick={() => reauthenticate.mutate(item.id)}
                   >
                     Re-authenticate
                   </button>
@@ -151,8 +146,7 @@ export default function ReconnectAdAccountsScreen() {
   );
 }
 
-function useGetFacebookAccount() {
-  const workspace = useWorkspace()[0];
-  const facebookAdAccount = workspace?.adsAccount?.find((adAccount) => adAccount.type === 'META');
-  return facebookAdAccount;
+function useGetMetaAccounts() {
+  const workspace = useWorkspace()[0]
+  return workspace?.adsAccount?.filter((adAccount) => adAccount.type === "META") || []
 }
