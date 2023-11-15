@@ -2,11 +2,11 @@
     This file translates a graphical representation of the ad breakdown into a BI query.
  */
 
-import {useEffect, useMemo, useState} from "react";
-import {FieldQuery} from "../types/FieldQuery";
-import {CalendarDate, getLocalTimeZone, today} from "@internationalized/date";
-import {useWorkspace} from "#/src/context/session/hooks/useWorkspace";
-import {Workspace} from "../types/Workspace";
+import { useEffect, useMemo, useState } from "react";
+import { FieldQuery } from "../types/FieldQuery";
+import { CalendarDate, getLocalTimeZone, today } from "@internationalized/date";
+import { useWorkspace } from "#/src/context/session/hooks/useWorkspace";
+import { Workspace } from "../types/Workspace";
 
 export enum ChartType {
     BAR = "BAR",
@@ -75,7 +75,7 @@ export function createInterval(days) {
 
 function init(initValue: any, workspace: Workspace): AdBreakdownModelValue {
     return {
-        workspaceId: workspace.id,
+      workspaceId: workspace?.id,
         adsAccountId: initValue.adsAccountId || workspace.adsAccount.length > 0 ? workspace.adsAccount[0].id : null,
         period: initValue.period?.start ? createPeriod(initValue.period): createInterval(14),
         breakdown: initValue.breakdown || "adName",
