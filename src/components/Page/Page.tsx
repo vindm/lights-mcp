@@ -1,0 +1,83 @@
+'use client';
+import React, { useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { Bars3Icon, Cog8ToothIcon, HomeIcon } from '@heroicons/react/24/outline';
+import WorkspaceDropdown from '../workspace/WorkspaceDropdown';
+import ReportMenu from '../ReportMenu/ReportMenu';
+import { MobileSidebar } from './MobileSidebar';
+import { DesktopSidebar } from './DesktopSidebar';
+import MenuItem from './MenuItem';
+
+interface ApplicationShellProps {
+  children: React.ReactNode;
+  from?: string;
+  desktopSidebar?: React.ReactNode;
+  mobileSidebar?: React.ReactNode;
+}
+
+export const DesktopNavigation = () => {
+  const pathname = usePathname();
+
+  return (
+    <>
+      <nav className='flex flex-1 flex-col'>
+        <ul role='list' className='space-y-1 flex flex-col gap-2'>
+          <MenuItem name='Home' href='/' icon={HomeIcon} />
+          <MenuItem
+            name='Settings & members'
+            href={`/settings/members?from=${pathname}`}
+            icon={Cog8ToothIcon}
+          />
+        </ul>
+        {<ReportMenu />}
+      </nav>
+      <WorkspaceDropdown align={'top-left'} />
+    </>
+  );
+};
+
+export default function Page(props: ApplicationShellProps) {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const {
+    children,
+    from,
+    desktopSidebar = <DesktopNavigation />,
+    mobileSidebar = desktopSidebar
+  } = props;
+
+  return (
+    <>
+      <div>
+        <MobileSidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen}>
+          {mobileSidebar}
+        </MobileSidebar>
+
+        <div className='hidden lg:fixed lg:inset-y-0 lg:z-10 lg:flex lg:w-80 lg:flex-col'>
+          <DesktopSidebar from={from}>{desktopSidebar}</DesktopSidebar>
+        </div>
+
+        <div className='lg:pl-80'>
+          <div className='sticky top-0 z-10 flex h-16 shrink-0 items-center gap-x-4 border-b border-gray-200 bg-white px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8 lg:hidden'>
+            <button
+              type='button'
+              className='-m-2.5 p-2.5 text-gray-700 lg:hidden'
+              onClick={() => setSidebarOpen(true)}
+            >
+              <span className='sr-only'>Open sidebar</span>
+              <Bars3Icon className='h-6 w-6' aria-hidden='true' />
+            </button>
+
+            {/* Separator */}
+            <div className='h-6 w-px bg-gray-200 lg:hidden' aria-hidden='true' />
+
+            <div className='flex flex-1 gap-x-4 self-stretch lg:gap-x-6'>
+              <div className='relative flex flex-1'></div>
+            </div>
+          </div>
+
+          <main className='p-10 bg-white sm:px-6 lg:px-8'>{children}</main>
+        </div>
+      </div>
+    </>
+  );
+}

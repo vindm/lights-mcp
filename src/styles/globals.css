@@ -4,22 +4,25 @@
 @layer base {
     h1 {
         @apply text-2xl;
+        @apply text-black;
     }
     h2 {
         @apply text-xl;
+        @apply text-black;
     }
     h3 {
         @apply text-lg;
+        @apply text-black;
     }
 
+}
+
+body {
+    font-feature-settings: 'pnum' on, 'lnum' on;
 }
 
 .video-wrapper iframe {
     width: 100%;
-}
-
-body {
-    background-color: rgb(229, 231, 235, 0.2)
 }
 
 [contenteditable=true]:empty:before {
