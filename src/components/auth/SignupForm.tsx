@@ -1,12 +1,14 @@
-import { useCreateAccount } from '#/src/context/session/hooks/useCreateAccount';
+import {useCreateAccount} from '#/src/context/session/hooks/useCreateAccount';
 import CreateAccountRequest from '#/src/context/session/types/CreateAccountRequest';
 import Button from '#/src/components/Button';
 import facebook from '#/src/assets/facebook.png';
-import { Alert } from '#/src/components/Alert';
-import { ISignUpResult } from 'amazon-cognito-identity-js';
-import { FieldValues, useForm } from 'react-hook-form';
-import { useCallback } from 'react';
-import { Auth } from 'aws-amplify';
+import {Alert} from '#/src/components/Alert';
+import {ISignUpResult} from 'amazon-cognito-identity-js';
+import {FieldValues, useForm} from 'react-hook-form';
+import {useCallback} from 'react';
+import {Auth} from 'aws-amplify';
+import {useTemporaryCredentials} from "#/src/context/session/hooks/useTemporaryCredentials";
+import {useRouter} from "next/navigation";
 
 interface SignupFormProps {
   nextUrl?: string;
@@ -24,10 +26,17 @@ export function SignupForm(props: SignupFormProps) {
   } = useForm({
     defaultValues: props.defaultValues
   });
+    const setTemporaryCredentials = useTemporaryCredentials()[1]
+    const navigate = useRouter();
   const onSubmit = useCallback(async (data: FieldValues) => {
     try {
       const result = await createAccount(data as CreateAccountRequest);
-      props.onSuccess(result);
+        if (!result?.userConfirmed) {
+            setTemporaryCredentials({email: data.email!, password: data.password!})
+            navigate.replace(`/confirm`);
+        } else {
+            props.onSuccess(result);
+        }
     } catch (e: any) {
       console.error(e);
       setError('root.apiError', { message: e.message });

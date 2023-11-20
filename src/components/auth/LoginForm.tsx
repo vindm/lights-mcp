@@ -1,14 +1,15 @@
-import { useSetCognitoUser } from '#/src/context/session/hooks/useSetCognitoUser';
-import { useSetCognitoSession } from '#/src/context/session/hooks/useSetCognitoSession';
+import {useSetCognitoUser} from '#/src/context/session/hooks/useSetCognitoUser';
+import {useSetCognitoSession} from '#/src/context/session/hooks/useSetCognitoSession';
 import Button from '#/src/components/Button';
 import facebook from '#/src/assets/facebook.png';
-import { Alert } from '#/src/components/Alert';
-import { CognitoUser } from 'amazon-cognito-identity-js';
-import { useForm } from 'react-hook-form';
-import { useCallback } from 'react';
-import { Auth } from 'aws-amplify';
+import {Alert} from '#/src/components/Alert';
+import {CognitoUser} from 'amazon-cognito-identity-js';
+import {useForm} from 'react-hook-form';
+import {useCallback} from 'react';
+import {Auth} from 'aws-amplify';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import {useRouter} from 'next/navigation';
+import {useTemporaryCredentials} from "#/src/context/session/hooks/useTemporaryCredentials";
 
 interface LoginFormProps {
   nextUrl?: string;
@@ -26,6 +27,7 @@ export function LoginForm(props: LoginFormProps) {
     setError,
     formState: { errors, isSubmitting }
   } = useForm({ defaultValues: props.defaultValues });
+    const setTemporaryCredentials = useTemporaryCredentials()[1]
   const onSubmit = useCallback(async (data: any) => {
     try {
       const user = await Auth.signIn({
@@ -37,10 +39,9 @@ export function LoginForm(props: LoginFormProps) {
     } catch (e: any) {
       if (e.code == 'UserNotConfirmedException') {
         // redirect to confirm
+          setTemporaryCredentials({email: data.email, password: data.password})
         navigate.push(
-          `/confirm?next=${encodeURIComponent(props.nextUrl) || '/'}&email=${encodeURIComponent(
-            data.email
-          )}&resend=1`
+            `/confirm?next=${encodeURIComponent(props.nextUrl) || '/'}&resend=1`
         );
       } else {
         setError('root.apiError', { message: e.message });

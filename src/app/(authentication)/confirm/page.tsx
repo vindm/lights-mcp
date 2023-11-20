@@ -1,13 +1,13 @@
 'use client';
-import { useCallback, useEffect } from 'react';
+import React, {useCallback, useEffect} from 'react';
 import AuthenticationLayout from '../../../components/auth/AuthenticationLayout';
-import { FieldValues, useForm } from 'react-hook-form';
-import { useRouter, useSearchParams } from 'next/navigation';
-import useCognitoConfirmUser, {
-  useCognitoResendConfirm
-} from '../../../context/session/hooks/useCognitoConfirmUser';
-import { Alert } from '../../../components/Alert';
+import {FieldValues, useForm} from 'react-hook-form';
+import {useRouter, useSearchParams} from 'next/navigation';
+import useCognitoConfirmUser, {useCognitoResendConfirm} from '../../../context/session/hooks/useCognitoConfirmUser';
+import {Alert} from '../../../components/Alert';
 import Button from '../../../components/Button';
+import {useTemporaryCredentials} from "#/src/context/session/hooks/useTemporaryCredentials";
+import Navigate from '#/src/components/Navigate';
 
 export default function Page() {
   const searchParams = useSearchParams();
@@ -15,6 +15,7 @@ export default function Page() {
   const email = searchParams.get('email');
   const resend = searchParams.get('resend');
 
+    const temporaryCredentials = useTemporaryCredentials()[0];
   const confirmUser = useCognitoConfirmUser();
   const [canResend, resendConfirm] = useCognitoResendConfirm(email);
   const navigate = useRouter();
@@ -47,6 +48,12 @@ export default function Page() {
       resendConfirm();
     }
   }, []);
+
+    if (!temporaryCredentials) {
+        // no credentials, as the session was reloaded
+        return <Navigate to={`/login?next=${nextUrl}`}/>
+    }
+
 
   return (
     <AuthenticationLayout header='Confirm your email'>

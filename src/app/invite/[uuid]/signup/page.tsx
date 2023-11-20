@@ -1,9 +1,9 @@
 'use client';
-import { ISignUpResult } from 'amazon-cognito-identity-js';
+import {ISignUpResult} from 'amazon-cognito-identity-js';
 import AuthenticationLayout from '../../../../components/auth/AuthenticationLayout';
-import { useRouter } from 'next/navigation';
-import { SignupForm } from '#/src/components/auth/SignupForm';
-import { useGetInvite } from '#/src/api/invite';
+import {useRouter} from 'next/navigation';
+import {SignupForm} from '#/src/components/auth/SignupForm';
+import {useGetInvite} from '#/src/api/invite';
 
 export default function Page(props) {
   const uuid = props.params.uuid;
@@ -28,12 +28,6 @@ export default function Page(props) {
   function onSuccess(result: ISignUpResult | undefined) {
     if (result?.userConfirmed) {
       navigate.replace(nextUrl);
-    } else {
-      navigate.replace(
-        `/confirm?next=${encodeURIComponent(nextUrl)}&email=${encodeURIComponent(
-          result!.user.getUsername()
-        )}`
-      );
     }
   }
 

@@ -5,6 +5,10 @@ import {getWorkspaceFromLocalStorage} from "#/src/api/workspace";
 import {Workspace} from "#/src/types/Workspace";
 import {Auth} from "aws-amplify";
 
+export interface Credentials {
+    email: string
+    password: string
+}
 interface SessionContextType {
     user: any | null;
     workspace: Workspace | null;
@@ -12,6 +16,8 @@ interface SessionContextType {
     setUser: (user: any) => void;
     setCognitoUser: (user: any) => void;
     setCognitoSession: (session: any) => void;
+    setTemporaryCredentials: (v: Credentials | null) => void,
+    temporaryCredentials: Credentials | null
     cognitoSession: CognitoUserSession | null;
     cognitoUser: CognitoUser | null;
 
@@ -21,12 +27,14 @@ interface SessionContextType {
 export const SessionContext = React.createContext<SessionContextType | null>({
     user: null,
     workspace: null,
+    temporaryCredentials: null,
     setWorkspace: (workspace) => {
         console.log(workspace)
     },
     setUser: (user) => {
         console.log(user)
     },
+    setTemporaryCredentials: (v) => null,
     cognitoUser: null,
     setCognitoUser: (user) => {
         console.log(user)
@@ -47,6 +55,7 @@ const SessionProvider: React.FC<{
     const [workspace, setWorkspace] = React.useState<any | null>(null)
     const [cognitoSession, setCognitoSession] = React.useState<any | null | undefined>(undefined);
     const [cognitoUser, setCognitoUser] = React.useState<any | null | undefined>(undefined);
+    const [temporaryCredentials, setTemporaryCredentials] = React.useState<{ email: string, password: string } | null>(null);
 
 
     useEffect(() => {
@@ -76,6 +85,8 @@ const SessionProvider: React.FC<{
             workspace,
             setWorkspace,
             setUser,
+            temporaryCredentials,
+            setTemporaryCredentials,
             cognitoSession: cognitoSession,
             cognitoUser,
             setCognitoSession,

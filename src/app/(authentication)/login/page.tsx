@@ -1,15 +1,17 @@
 'use client';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import {useRouter, useSearchParams} from 'next/navigation';
 import AuthenticationLayout from '../../../components/auth/AuthenticationLayout';
-import { CognitoUser } from 'amazon-cognito-identity-js';
-import { LoginForm } from '#/src/components/auth/LoginForm';
+import {CognitoUser} from 'amazon-cognito-identity-js';
+import {LoginForm} from '#/src/components/auth/LoginForm';
 
 function Page() {
+    const searchParams = useSearchParams();
+    const nextUrl = searchParams.get('next');
   const navigate = useRouter();
   const onSuccess = (user: CognitoUser) => {
     if (user) {
-      navigate.replace('/');
+        navigate.replace(nextUrl || '/');
     }
   };
 
