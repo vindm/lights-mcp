@@ -34,8 +34,6 @@ export default function MetricsTags(props: MeasurementTagsProps) {
     .map((v) => props.options.find((it) => (typeof it === 'string' ? it === v : it.value == v))!)
     .filter(Boolean);
 
-  console.log('VALUE', props.value, props.options, valueAsArray);
-
   return (
     <TagGroup
       onRemove={onRemove}
