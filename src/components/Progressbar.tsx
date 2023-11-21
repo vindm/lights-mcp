@@ -12,7 +12,7 @@ export function Progressbar(props: ProgressbarProps) {
     <div className={classNames('bg-neutral-2 rounded-full h-3', props.className)}>
       {percentage > 0 ? (
         <div
-          className='h-full bg-primary-5 text-xs font-medium text-primary-1 text-center p-0.5 leading-none rounded-l-full'
+          className='h-full bg-gray-900 text-xs font-medium text-center p-0.5 leading-none rounded-full'
           style={{ width: `${percentage}%`, minWidth: '8px' }}
         />
       ) : null}
