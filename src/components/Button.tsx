@@ -4,7 +4,7 @@ import { Button as AriaButton, ButtonProps as AriaButtonProps } from 'react-aria
 import classNames from 'classnames';
 
 type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
-type ButtonColor = 'primary' | 'secondary' | 'tertiary' | 'default';
+type ButtonColor = 'primary' | 'secondary' | 'tertiary' | 'neutral' | 'default';
 
 export interface ButtonProps extends AriaButtonProps {
   size?: ButtonSize;
@@ -15,6 +15,7 @@ export interface ButtonProps extends AriaButtonProps {
   component?: ComponentType<any>;
   color?: ButtonColor;
   type?: 'button' | 'submit';
+  plain?: boolean;
   wFull?: boolean;
   className?: string;
   flex?: boolean;
@@ -39,7 +40,11 @@ function getButtonSizeClasses(size: ButtonSize) {
   }
 }
 
-function getButtonColor(color: ButtonColor, disabled: boolean, active: boolean) {
+function getButtonColor(color: ButtonColor, disabled: boolean, active: boolean, plain: boolean) {
+  if (plain) {
+    return 'text-black';
+  }
+
   if (color === 'primary') {
     return classNames(
       'text-white',
@@ -62,6 +67,10 @@ function getButtonColor(color: ButtonColor, disabled: boolean, active: boolean) 
     return classNames(
       active ? 'bg-black text-white' : 'bg-neutral-1 text-black hover:bg-neutral-2'
     );
+  }
+
+  if (color === 'neutral') {
+    return classNames('text-black', active ? 'bg-black/10' : 'hover:bg-black/5');
   }
 
   if (color == 'default') {
@@ -112,6 +121,7 @@ export default function Button(props: ButtonProps, ref: ForwardedRef<HTMLButtonE
     isDisabled,
     isStatic,
     isActive,
+    plain,
     type,
     size,
     color,
@@ -121,7 +131,8 @@ export default function Button(props: ButtonProps, ref: ForwardedRef<HTMLButtonE
     ...rest
   } = props;
   const baseClasses =
-    'font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ';
+    'font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
+
   const loadingComponent = getLoader();
   const Component = props.component || AriaButton;
 
@@ -154,7 +165,7 @@ export default function Button(props: ButtonProps, ref: ForwardedRef<HTMLButtonE
       className={classNames(
         baseClasses,
         getButtonSizeClasses(size || 'sm'),
-        getButtonColor(color || 'primary', isDisabled === true, isActive === true),
+        getButtonColor(color || 'primary', isDisabled === true, isActive === true, plain),
         shouldBeFlex(props),
         wFull && 'w-full',
         isDisabled || isStatic ? 'cursor-default' : 'cursor-pointer',
