@@ -7,7 +7,7 @@ export const DesktopSidebar: React.FC<{ from?: string; children: React.ReactNode
   const { from, children } = props;
 
   return (
-    <div className='flex grow flex-col gap-y-5 overflow-y-auto bg-neutral-1 p-10 mr-4'>
+    <div className='flex grow flex-col gap-y-5 overflow-y-auto bg-neutral-1 px-6 py-10 mr-4'>
       {from ? (
         <Link className='flex shrink-0 items-center' href={from}>
           <ArrowLeftIcon className='w-4 h-4' />
