@@ -20,7 +20,7 @@ import { classNames } from '../../utils/classNames';
 import debounce from 'lodash/debounce';
 import { animated, useSpring } from 'react-spring';
 import { LoadingScreen } from '#/src/components/visualizations/LoadingScreen';
-import { COLORS } from '#/src/components/visualizations/utils';
+import { COLORS, formatBreakdownLabel } from '#/src/components/visualizations/utils';
 import MenuFilter from '#/src/components/Filters/MenuFilter';
 import { Thumbnail } from '#/src/components/visualizations/Thumbnail';
 
@@ -349,7 +349,9 @@ export default function LineChart(props: LineChartProps) {
                       </div>
                     )}
                     {firstValue && !model.includeThumbnail() && (
-                      <div className='text-xs p-1'>{firstValue[modelData.breakdown]}</div>
+                      <div className='text-xs p-1'>
+                        {formatBreakdownLabel(modelData.breakdown, firstValue[modelData.breakdown])}
+                      </div>
                     )}
                   </div>
                 );

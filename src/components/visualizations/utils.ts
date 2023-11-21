@@ -10,3 +10,6 @@ export const COLORS = [
   '#766AF0',
   '#FF7900'
 ];
+
+export const formatBreakdownLabel = (breakdown: string, label: string) =>
+  breakdown === 'landingPage' ? label.replace(/^(https?:\/\/)?(www.?)?/, '') : label;

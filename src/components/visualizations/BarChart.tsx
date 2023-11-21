@@ -13,7 +13,7 @@ import { ChartLayout } from './ChartLayout';
 import { AdBreakdownModel, ChartType } from '../../hooks/AdBreakdownModel';
 import { classNames } from '../../utils/classNames';
 import { LoadingScreen } from '#/src/components/visualizations/LoadingScreen';
-import { COLORS } from '#/src/components/visualizations/utils';
+import { COLORS, formatBreakdownLabel } from '#/src/components/visualizations/utils';
 import { MotionBar } from '#/src/components/visualizations/MotionBar';
 
 const BarChartContext = createContext({
@@ -75,7 +75,7 @@ export default function BarChart(props: BarChartProps) {
     left: firstMeasurementName ? 45 : 0,
     right: secondMeasurementName ? 45 : 0
   };
-  console.log('MARGIN', margin);
+
   function calculateDynamicWidth() {
     const itemSize = (data || []).length;
     const metrics = (keys || []).length;
@@ -117,6 +117,7 @@ export default function BarChart(props: BarChartProps) {
     const renderFormat = (modelFields || []).find(
       (it) => it.propertyName == propertyName
     )?.renderFormat;
+
     if (renderFormat == 'USD') {
       return '$' + abbrNum(value);
     } else {
@@ -150,8 +151,6 @@ export default function BarChart(props: BarChartProps) {
       return abbrNum(roundToDecimal(value));
     }
   }
-
-  console.log('bar value', measurementOptions, modelData.vizMeasurements?.BAR);
 
   return (
     <ChartLayout
@@ -311,10 +310,12 @@ const XTick = (props: TickRendererProps) => {
     () => context.data.find((it) => it[context.breakdown] === props.formattedValue),
     [context.data, context.breakdown, props.formattedValue]
   );
+
+  // @todo move to formatting logic
+  const formatedText = formatBreakdownLabel(context.breakdown, props.formattedValue || '');
+
   const truncatedText =
-    (props.formattedValue || '').length > 15
-      ? props.formattedValue.substring(0, 15) + '...'
-      : props.formattedValue;
+    formatedText.length > 15 ? formatedText.substring(0, 15) + '...' : formatedText;
 
   if (item && context.includeThumbnail) {
     return (
