@@ -2,6 +2,7 @@
 import React from 'react';
 import { Separator } from 'react-aria-components';
 import classNames from 'classnames';
+import Button from './Button';
 import { Dropdown, DropdownProps, DropdownMenuSeparator } from './Dropdown';
 
 export type DropdownButtonsMenuProps = Omit<DropdownProps, 'children'> & {
@@ -22,22 +23,20 @@ export default function DropdownButtonsMenu(props: DropdownButtonsMenuProps) {
 
   return (
     <Dropdown {...rest}>
-      {/*<Menu onAction={(item) => console.log(item)}>*/}
-      {items.map((item) =>
+      {items.map((item, index) =>
         item === DropdownMenuSeparator ? (
-          <Separator className='bg-gray-300 h-[1px] mx-2 my-1' />
+          <Separator key={index} className='bg-gray-300 h-[1px] mx-2 my-1' />
         ) : (
-          <button
+          <Button
+            key={item.key || index}
+            color={'neutral'}
+            isActive={item.current}
+            className={'w-full block px-2 py-2 text-sm flex gap-x-3 rounded'}
             onClick={item.onClick}
-            className={classNames(
-              'text-black',
-              item.current ? 'bg-black/10' : 'hover:bg-black/5',
-              'w-full block px-2 py-2 text-sm flex gap-3 rounded'
-            )}
           >
             {typeof item.icon === 'function' ? <item.icon className='h-4 w-4' /> : item.icon}
             {item.label}
-          </button>
+          </Button>
         )
       )}
     </Dropdown>
