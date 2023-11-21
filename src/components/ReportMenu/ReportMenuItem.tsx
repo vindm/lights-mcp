@@ -1,5 +1,5 @@
 'use client';
-import { ComponentType } from 'react';
+import React, { ComponentType } from 'react';
 import {
   DocumentChartBarIcon,
   FolderIcon,
@@ -18,6 +18,11 @@ import {
 import { ContentItemTreeItem } from '../../types/ContentItemTreeItem';
 import Link from 'next/link';
 import chartIcon from '#/src/assets/icoons/chart-line.svg';
+import { DropdownButton, DropdownMenuSeparator } from '#/src/components/Dropdown';
+import { PlusIcon } from '@heroicons/react/24/solid';
+import { Dropdown } from '#/src/components/Dropdown';
+import { Separator } from 'react-aria-components';
+import Button from '#/src/components/Button';
 
 export function getIcon(contentItem: ContentItemTreeItem) {
   if (contentItem.isFolder) {
@@ -112,7 +117,7 @@ export function ReportMenuItem(props: RenderContentItemProps) {
     >
       <div
         {...(context.itemContainerWithoutChildrenProps as any)}
-        style={{ paddingLeft: `${depth * 10}px` }}
+        style={{ marginLeft: `${depth * 12}px` }}
         className={classNames(
           'rct-tree-item-title-container',
           item.isFolder && 'rct-tree-item-title-container-isFolder',
@@ -121,7 +126,7 @@ export function ReportMenuItem(props: RenderContentItemProps) {
           context.isFocused && 'rct-tree-item-title-container-focused',
           context.isDraggingOver && 'rct-tree-item-title-container-dragging-over',
           context.isSearchMatching && 'rct-tree-item-title-container-search-match',
-          'px-2 py-0.5',
+          'pl-2 pr-0 py-0.5',
           current ? 'bg-black/10' : 'hover:bg-black/5'
         )}
       >
@@ -134,10 +139,7 @@ export function ReportMenuItem(props: RenderContentItemProps) {
         ) : (
           ''
         )}
-        <InteractiveComponent
-          type={InteractiveComponent}
-          href={to}
-          {...(context.interactiveElementProps as any)}
+        <div
           className={classNames(
             'rct-tree-item-button flex',
             item.isFolder && 'rct-tree-item-button-isFolder',
@@ -149,17 +151,44 @@ export function ReportMenuItem(props: RenderContentItemProps) {
           )}
         >
           {item.isFolder ? null : <img src={chartIcon.src} className='w-3' />}
-          <div
+          <InteractiveComponent
+            href={to}
+            {...(context.interactiveElementProps as any)}
             className={classNames(
               item.isFolder ? '' : 'pl-3',
               context.isExpanded ? 'font-semibold' : 'font-medium',
               'flex-1 text-black text-sm'
             )}
           >
+            <div className={'absolute inset-0'} />
             {title}
-          </div>
-          <IconDropdown icon={EllipsisHorizontalIcon} items={dropdown} />
-        </InteractiveComponent>
+          </InteractiveComponent>
+          <Dropdown
+            width={'56'}
+            Button={(buttonProps) => (
+              <DropdownButton
+                size={'md'}
+                plain
+                {...buttonProps}
+                className={classNames(buttonProps.className, 'relative z-10 text-gray-500')}
+              >
+                <EllipsisHorizontalIcon className={'h-4 w-4 flex-0'} />
+              </DropdownButton>
+            )}
+          >
+            {dropdown.map((item, index) => (
+              <Button
+                key={item.key || index}
+                color={'neutral'}
+                isActive={item.current}
+                className={'font-normal w-full block px-2 py-2 text-sm flex gap-3 rounded'}
+                onClick={item.onClick}
+              >
+                {item.label}
+              </Button>
+            ))}
+          </Dropdown>
+        </div>
       </div>
       {children}
     </li>

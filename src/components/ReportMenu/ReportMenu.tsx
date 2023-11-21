@@ -116,6 +116,7 @@ export default function ReportMenu() {
   }, [pathname, contentItems]);
 
   const rootId = contentItems.filter((it) => it.isRoot).map((it) => it.id)[0];
+
   useEffect(() => {
     if (isSuccess && !rootId) {
       createContentItem.mutateAsync({ isRoot: true, isFolder: true });
