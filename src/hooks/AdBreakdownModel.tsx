@@ -2,11 +2,11 @@
     This file translates a graphical representation of the ad breakdown into a BI query.
  */
 
-import { useEffect, useMemo, useState } from "react";
-import { FieldQuery } from "../types/FieldQuery";
-import { CalendarDate, getLocalTimeZone, today } from "@internationalized/date";
-import { useWorkspace } from "#/src/context/session/hooks/useWorkspace";
-import { Workspace } from "../types/Workspace";
+import {useEffect, useMemo, useState} from "react";
+import {FieldQuery} from "../types/FieldQuery";
+import {CalendarDate, getLocalTimeZone, today} from "@internationalized/date";
+import {useWorkspace} from "#/src/context/session/hooks/useWorkspace";
+import {Workspace} from "../types/Workspace";
 
 export enum ChartType {
     BAR = "BAR",
@@ -159,18 +159,16 @@ function createAdBreakdownObj(modelData: AdBreakdownModelValue, setValue: (v: Ad
                     this.includeThumbnail() && {name: "thumbnailUrl", type: "ANY_VALUE"},
                     {name: modelData.breakdown, type: "DIMENSION"},
                     ...modelData.vizAttributes[viz].map(it => ({name: it, type: "DIMENSION"})),
-                    //...period.map(it => ({name: it.name, type: "FILTER", sql: it.sql})),
                     ...modelData.vizMeasurements[viz].map(it => ({name: it})),
                     viz == "LINE" && {name: "dateStart", type: "DIMENSION"},
                     viz == "TABLE" && {name: "countAdId"},
-                    //...modelData.filters.map((it: any) => ({name: it.field, type: "FILTER", sql: it.sql})),
                     ...modelData.sort.map(it => ({name: it.field, type: "SORT", direction: it.direction})),
                     {name: "spend", type: "FILTER", sql: "$FIELD > 0"} //don't include non-spending ads, this should be filtered away in the model,
                 ].filter(Boolean) as FieldQuery[],
                 filters: modelData.filters,
                 dateRange: {
-                    start: modelData.period.start.toDate(),
-                    end: modelData.period.end.toDate()
+                    start: modelData.period.start.toString(),
+                    end: modelData.period.end.toString()
                 },
             }
         },
