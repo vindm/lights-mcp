@@ -2,6 +2,7 @@ import React from 'react';
 import classNames from 'classnames';
 import { ArrowTrendingUpIcon, ChartBarIcon, TableCellsIcon } from '@heroicons/react/20/solid';
 import { ChartType } from '#/src/hooks/AdBreakdownModel';
+import Button from '#/src/components/Button';
 
 const VIEWS = [
   ChartType.BAR,
@@ -33,18 +34,21 @@ export const ReportViewSwitcher = (props) => {
         const { Icon, title } = VIEWS_DECL[view];
 
         return (
-          <button
+          <Button
             title={title}
+            plain
             className={classNames(
-              'relative -ml-px inline-flex items-center px-3 py-2 text-sm font-semibold ring-1 ring-inset ring-gray-300',
+              'relative -ml-px inline-flex items-center px-3 py-2 text-sm font-semibold rounded-none',
               i === 0 ? 'rounded-l-md' : '',
               i === VIEWS.length - 1 ? 'rounded-r-md' : '',
-              view === value ? 'bg-black text-white' : 'bg-white hover:bg-gray-50'
+              view === value
+                ? 'bg-black text-white'
+                : 'bg-white hover:bg-gray-50 border border-black'
             )}
             onClick={() => onChange(view)}
           >
             <Icon className='h-4 w-4' />
-          </button>
+          </Button>
         );
       })}
     </span>
