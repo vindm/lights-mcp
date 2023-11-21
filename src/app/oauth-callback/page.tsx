@@ -22,7 +22,6 @@ export default function Page() {
                 setUser(resp.json())
             })
         }
-
     }, [customState]);
 
     if (user) {
