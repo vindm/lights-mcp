@@ -1,5 +1,5 @@
 'use client';
-import React, { useMemo, useState } from 'react';
+import React, { useLayoutEffect, useMemo } from 'react';
 import classNames from 'classnames';
 import {
   createColumnHelper,
@@ -9,14 +9,15 @@ import {
   useReactTable
 } from '@tanstack/react-table';
 import { NumericFormat } from 'react-number-format';
-import { PencilIcon, PhotoIcon } from '@heroicons/react/24/outline';
+import { PencilIcon } from '@heroicons/react/24/outline';
 import { ArrowSmallDownIcon, ArrowSmallUpIcon } from '@heroicons/react/20/solid';
 import { getMeasurementOptions, useGetQueryResult } from '#/src/api/datamodel';
+import { pluralize } from '#/src/utils/pluralize';
 import { Dropdown, DropdownMenu } from '#/src/components/Dropdown';
 import { objectHash } from '../../utils/objectHash';
 import { AdBreakdownModel, ChartType } from '../../hooks/AdBreakdownModel';
-import MetricsTags from '#/src/components/MetricsTags';
-import { Thumbnail } from '#/src/components/visualizations/Thumbnail';
+import { Thumbnail } from './Thumbnail';
+import { getCellSize, getFieldDefaultColumnSize, getHeaderSize } from './utils';
 
 const columnHelper = createColumnHelper<any>();
 
@@ -25,24 +26,13 @@ interface AdBreakdownTableProps {
   modelFields?: any[];
   workspaceId: string;
   openData: (item: any) => void;
+  width: number;
 }
 
 const MeasurementMenu = (props) => {
-  // return (
-  //   <MetricsTags
-  //     options={props.options}
-  //     className='flex-1'
-  //     value={props.modelData.vizMeasurements?.TABLE}
-  //     disabled={props.disabled}
-  //     // colorScale={colorScale}
-  //     onChange={props.model.setVizMeasurements.bind(props.model, 'TABLE')}
-  //   />
-  // );
-
   return (
     <Dropdown
       color={'secondary'}
-      buttonProps={{ flex: true }}
       label={
         <>
           <PencilIcon className='h-4 w-4 mr-1' />
@@ -68,8 +58,9 @@ const MeasurementMenu = (props) => {
 export function AdBreakdownTable(props: AdBreakdownTableProps) {
   const model = props.model;
   const modelData = model.modelData;
-  const { data: queryResult, isLoading } = useGetQueryResult(model, ChartType.TABLE);
   const measurementOptions = getMeasurementOptions(props.modelFields);
+
+  const { data: queryResult, isLoading } = useGetQueryResult(model, ChartType.TABLE);
 
   const queryResultMemo = useMemo(() => queryResult?.result || [], [queryResult]);
 
@@ -81,8 +72,9 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     .map((k) => (props.modelFields || []).find((it) => k == it.propertyName))
     .filter(Boolean);
 
-  const columns = dataFields.map((it) => {
+  const columns = dataFields.map((it, i) => {
     return columnHelper.accessor(it.propertyName, {
+      size: getFieldDefaultColumnSize(i, it, dataFields, props.width),
       header: () => {
         if (it.propertyName == 'thumbnailUrl') {
           return '';
@@ -97,15 +89,24 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
         }
         if (it.renderFormat == 'USD') {
           return (
-            <span>
-              $
-              <NumericFormat
-                displayType='text'
-                value={Math.round(info.getValue())}
-                thousandsGroupStyle='thousand'
-                thousandSeparator=','
-              />
-            </span>
+            <NumericFormat
+              displayType='text'
+              prefix={'$'}
+              value={Math.round(info.getValue())}
+              thousandsGroupStyle='thousand'
+              thousandSeparator=','
+            />
+          );
+        }
+        if (it.renderFormat == 'PERCENTAGE') {
+          return (
+            <NumericFormat
+              displayType='text'
+              value={Math.round(info.getValue())}
+              suffix={'%'}
+              thousandsGroupStyle='thousand'
+              thousandSeparator=','
+            />
           );
         }
         if (it.renderFormat == 'NUMBER') {
@@ -118,6 +119,10 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
             />
           );
         }
+        if (it.renderFormat == 'URL') {
+          return info.getValue().replace(/^(https?:\/\/)?(www.?)?/, '');
+        }
+
         return info.getValue() || '- None -';
       }
     });
@@ -127,9 +132,16 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     () => sort1.map((it) => ({ id: it.field, desc: it.direction == 'DESC' })),
     [objectHash(sort1)]
   );
+
   const table = useReactTable({
     data: queryResultMemo,
     columns,
+    defaultColumn: {
+      minSize: 0,
+      size: Number.MAX_SAFE_INTEGER,
+      maxSize: Number.MAX_SAFE_INTEGER
+    },
+    columnResizeMode: 'onChange',
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     state: {
@@ -148,36 +160,64 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   });
 
   return (
-    <div className='-mx-4 -my-2 overflow-x-auto overflow-y-hidden sm:-mx-6 lg:-mx-8'>
+    <div className='-mx-4 -my-2 sm:-mx-6 lg:-mx-8'>
       <div className='inline-block w-full py-2 align-middle sm:px-6 lg:px-8'>
         <div className='flex justify-end py-2 gap-1'>
           {measurementOptions && (
             <MeasurementMenu options={measurementOptions} model={model} modelData={modelData} />
           )}
         </div>
-        <div className='w-full overflow-x-auto overflow-y-hidden border border-gray-200 rounded-md'>
-          <table className='min-w-full divide-y divide-gray-300 bg-gray-50'>
+        <div className='flex shrink border overflow-y-hidden rounded-md'>
+          <table className='border-spacing-0 min-w-full'>
             <thead>
               {table.getHeaderGroups().map((headerGroup) => (
-                <tr key={headerGroup.id}>
-                  {headerGroup.headers.map((header) => (
+                <tr key={headerGroup.id} className={'flex'}>
+                  {headerGroup.headers.map((header, i) => (
                     <th
+                      style={{
+                        width: getHeaderSize(i, headerGroup, header, props.width)
+                      }}
                       key={header.id}
-                      className='py-2 px-2 text-left text-sm font-semibold text-gray-900'
+                      className={classNames(
+                        'text-gray-600 hover:bg-gray-50',
+                        'text-left truncate p-0 text-xs font-semibold',
+                        i === 0 ? 'sticky left-0 z-10 bg-white' : 'relative'
+                      )}
                     >
                       {header.isPlaceholder ? null : (
                         <div
                           className={classNames(
                             header.column.getCanSort() && 'cursor-pointer select-none',
-                            'flex items-center'
+                            'group flex shrink h-10 px-3 items-center border-b',
+                            i === headerGroup.headers.length - 1 ? '' : 'border-r'
                           )}
-                          onClick={header.column.getToggleSortingHandler()}
                         >
-                          {flexRender(header.column.columnDef.header, header.getContext())}
-                          {{
-                            asc: <ArrowSmallUpIcon className='w-5 h-5 ml-1 inline-block' />,
-                            desc: <ArrowSmallDownIcon className='w-5 h-5 ml-1 inline-block' />
-                          }[header.column.getIsSorted() as string] ?? null}
+                          <div
+                            className={classNames('flex items-center w-full truncate gap-1')}
+                            onClick={header.column.getToggleSortingHandler()}
+                          >
+                            <div className={classNames('shrink truncate')}>
+                              {flexRender(header.column.columnDef.header, header.getContext())}
+                            </div>
+                            <div className={classNames('shrink-0')}>
+                              {{
+                                asc: <ArrowSmallUpIcon className='w-5 h-5 inline-block' />,
+                                desc: <ArrowSmallDownIcon className='w-5 h-5 inline-block' />
+                              }[header.column.getIsSorted() as string] ?? null}
+                            </div>
+                          </div>
+                          {i === headerGroup.headers.length - 1 ? null : (
+                            <div
+                              className={classNames(
+                                'absolute right-0 top-0 h-full w-1  cursor-col-resize select-none touch-none bg-primary-5',
+                                header.column.getIsResizing()
+                                  ? 'opacity-100 '
+                                  : 'opacity-0 group-hover:opacity-80'
+                              )}
+                              onMouseDown={header.getResizeHandler()}
+                              onTouchStart={header.getResizeHandler()}
+                            />
+                          )}
                         </div>
                       )}
                     </th>
@@ -185,34 +225,52 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                 </tr>
               ))}
             </thead>
-            <tbody className='divide-y divide-gray-200 bg-white'>
-              {table.getRowModel().rows.map((row) => (
-                <tr key={row.id}>
+            <tbody className=' bg-white'>
+              {table.getRowModel().rows.map((row, i) => (
+                <tr
+                  key={row.id}
+                  className={classNames(
+                    'flex',
+                    i === table.getRowModel().rows.length - 1 ? '' : 'border-b'
+                  )}
+                >
                   {row.getVisibleCells().map((cell, i) => (
                     <td
                       key={cell.id}
-                      className={classNames('whitespace-nowrap p-0 text-sm text-gray-600')}
+                      className={classNames(
+                        i === 0 ? 'sticky left-0 z-10 bg-white' : '',
+                        'truncate p-0 text-sm text-gray-900 '
+                      )}
+                      style={{
+                        width: getCellSize(i, row, cell, props.width)
+                      }}
                     >
                       {i == 0 ? (
                         <div
-                          className='cursor-pointer hover:bg-gray-50 p-2 flex content-center'
+                          className='shrink cursor-pointer hover:bg-gray-50 px-3 py-2 flex content-center border-r'
                           onClick={() => props.openData(row.original)}
                         >
-                          <Thumbnail
-                            className={'w-12 h-12 mr-2'}
-                            src={row.original.thumbnailUrl}
-                            width={48}
-                            height={48}
-                          />
-                          <div className='flex-1 flex flex-col justify-center'>
-                            <div>{flexRender(cell.column.columnDef.cell, cell.getContext())}</div>
+                          {row.original.thumbnailUrl ? (
+                            <Thumbnail
+                              className={'w-12 h-12 mr-2'}
+                              src={row.original.thumbnailUrl}
+                              width={48}
+                              height={48}
+                            />
+                          ) : null}
+                          <div className='truncate flex-1 flex flex-col justify-center'>
+                            <span className={'truncate font-medium'}>
+                              {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                            </span>
                             {modelData.breakdown !== 'adId' && (
-                              <div className='text-gray-400'>{row.original.countAdId} ad</div>
+                              <span className='text-gray-500'>
+                                {row.original.countAdId} {pluralize(row.original.countAdId, 'ad')}
+                              </span>
                             )}
                           </div>
                         </div>
                       ) : (
-                        <div className='px-2 py-1'>
+                        <div className={classNames('px-3 py-1 flex shrink h-full items-center')}>
                           {flexRender(cell.column.columnDef.cell, cell.getContext())}
                         </div>
                       )}

@@ -61,15 +61,20 @@ export function ReportContent(props: ReportContent) {
             {isCompleted && selectedChartType === ChartType.LINE && (
               <LineChart model={model} width={parent.width} height={450} openData={setModalData} />
             )}
+
+            <div className='mt-6'>
+              {isCompleted && (
+                <AdBreakdownTable
+                  width={parent.width}
+                  model={model}
+                  modelFields={modelFields || []}
+                  openData={setModalData}
+                />
+              )}
+            </div>
           </>
         )}
       </ParentSize>
-
-      <div className='mt-6'>
-        {isCompleted && (
-          <AdBreakdownTable model={model} modelFields={modelFields || []} openData={setModalData} />
-        )}
-      </div>
     </div>
   );
 }
