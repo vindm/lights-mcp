@@ -101,4 +101,4 @@ export const COL_SIZES = {
 } as Record<string, number>;
 
 export const formatBreakdownLabel = (breakdown: string, label: string) =>
-  breakdown === 'landingPage' ? label.replace(/^(https?:\/\/)?(www.?)?/, '') : label;
+  breakdown === 'landingPage' ? (label || '').replace(/^(https?:\/\/)?(www.?)?/, '') : label;
