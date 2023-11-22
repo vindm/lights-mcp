@@ -36,6 +36,9 @@ type BarChartProps = {
   disabled?: boolean;
 };
 
+const lineColor = 'rgb(239, 236, 227)';
+const labelColor = 'rgb(75, 85, 99)';
+
 export default function BarChart(props: BarChartProps) {
   const model = props.model;
   const modelData = model.modelData;
@@ -190,9 +193,9 @@ export default function BarChart(props: BarChartProps) {
                     scale={yScale[keys[0]]}
                     top={margin.top}
                     left={margin.left}
-                    stroke='#ccc'
-                    tickLineProps={{ stroke: '#ccc' }}
-                    labelProps={{ fill: '#ccc' }}
+                    stroke={lineColor}
+                    tickLineProps={{ stroke: lineColor }}
+                    labelProps={{ fill: labelColor }}
                     tickLabelProps={{ fill: '#6F6F6F', fontFamily: 'Inter, sans-serif' }}
                     tickFormat={(v) => axisTickFormat(modelData.vizMeasurements.BAR[0], v)}
                   />
@@ -213,9 +216,9 @@ export default function BarChart(props: BarChartProps) {
                     scale={yScale[keys[1]]}
                     top={margin.top}
                     left={margin.left + xMax}
-                    stroke='#ccc'
-                    tickLineProps={{ stroke: '#ccc' }}
-                    labelProps={{ fill: '#ccc' }}
+                    stroke={lineColor}
+                    tickLineProps={{ stroke: lineColor }}
+                    labelProps={{ fill: labelColor }}
                     tickLabelProps={{ fill: '#6F6F6F', fontFamily: 'Inter, sans-serif' }}
                     tickFormat={(v) => axisTickFormat(modelData.vizMeasurements.BAR[1], v)}
                   />
@@ -232,9 +235,9 @@ export default function BarChart(props: BarChartProps) {
               )}
               <AxisBottom
                 scale={xScale}
-                stroke='#ccc'
-                tickLineProps={{ stroke: '#ccc' }}
-                labelProps={{ fill: '#ccc' }}
+                stroke={lineColor}
+                tickLineProps={{ stroke: lineColor }}
+                labelProps={{ fill: labelColor }}
                 tickLabelProps={{ fontFamily: 'Inter, sans-serif' }}
                 top={yMax + margin.top}
                 left={margin.left}
@@ -280,7 +283,7 @@ export default function BarChart(props: BarChartProps) {
                             key={`bar-group-${barGroup.index}-${barGroup.x0}-${bar.key}-b`}
                             x={bar.x + bar.width / 2}
                             y={bar.y}
-                            fill='#6F6F6F'
+                            fill={labelColor}
                             fontSize={12}
                             dy={'-.5em'}
                             width={bar.width}

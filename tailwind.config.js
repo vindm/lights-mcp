@@ -16,7 +16,7 @@ module.exports = {
       white: colors.white,
       gray: {
         ...colors.gray,
-        50: '#FAFAFA',
+        50: 'rgb(252, 252, 252)',
         550: '#646464',
         750: '#333333',
         770: '#323232'

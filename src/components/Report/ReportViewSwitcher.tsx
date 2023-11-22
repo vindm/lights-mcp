@@ -38,7 +38,7 @@ export const ReportViewSwitcher = (props) => {
             title={title}
             plain
             className={classNames(
-              'relative -ml-px inline-flex items-center px-3 py-2 text-sm font-semibold rounded-none  focus-visible:outline-offset-0',
+              'relative -ml-px inline-flex items-center px-3 py-1.5 text-sm font-semibold rounded-none  focus-visible:outline-offset-0',
               i === 0 ? 'rounded-l-md' : '',
               i === VIEWS.length - 1 ? 'rounded-r-md' : '',
               view === value

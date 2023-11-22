@@ -65,7 +65,9 @@ function getButtonColor(color: ButtonColor, disabled: boolean, active: boolean, 
 
   if (color === 'tertiary') {
     return classNames(
-      active ? 'bg-black text-white' : 'bg-neutral-1 text-black hover:bg-neutral-2'
+      active
+        ? 'bg-black text-white'
+        : 'bg-neutral-1 border border-black/10 text-black hover:bg-neutral-2'
     );
   }
 
