@@ -65,10 +65,10 @@ export function ReportContent(props: ReportContent) {
             <div className='mt-6'>
               {isCompleted && (
                 <AdBreakdownTable
-                  width={parent.width}
                   model={model}
                   modelFields={modelFields || []}
                   openData={setModalData}
+                  width={parent.width}
                 />
               )}
             </div>

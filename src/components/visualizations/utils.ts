@@ -11,17 +11,16 @@ export const COLORS = [
   '#FF7900'
 ];
 
-export const getFieldDefaultColumnSize = (i, field, fields, parentWidth) =>
-  i === 0
+export const getFieldDefaultColumnSize = (i, field, fields, parentWidth) => {
+  return i === 0
     ? Math.max(
-        COL_SIZES[field.propertyName],
+        COL_SIZES[field.propertyName] || 350,
         parentWidth - 2 - fields.slice(1).reduce((acc, f) => acc + COL_SIZES[f.propertyName], 0)
       )
     : COL_SIZES[field.propertyName] || Number.MAX_SAFE_INTEGER;
-
+};
 export const getHeaderSize = (i, headerGroup, header, parentWidth) => {
-  const baseSize =
-    header.getSize() === Number.MAX_SAFE_INTEGER ? (i === 0 ? 350 : 150) : header.getSize();
+  const baseSize = header.getSize() === Number.MAX_SAFE_INTEGER ? 150 : header.getSize();
 
   if (i === headerGroup.headers.length - 1) {
     return Math.max(
@@ -38,12 +37,7 @@ export const getHeaderSize = (i, headerGroup, header, parentWidth) => {
 };
 
 export const getCellSize = (i, row, cell, parentWidth) => {
-  const baseSize =
-    cell.column.getSize() === Number.MAX_SAFE_INTEGER
-      ? i === 0
-        ? 350
-        : 150
-      : cell.column.getSize();
+  const baseSize = cell.column.getSize() === Number.MAX_SAFE_INTEGER ? 150 : cell.column.getSize();
 
   if (i === row.getVisibleCells().length - 1) {
     return Math.max(
@@ -61,14 +55,13 @@ export const getCellSize = (i, row, cell, parentWidth) => {
 };
 
 export const COL_SIZES = {
-  adName: 350,
+  adName: 200,
   adsetName: 350,
   landingPage: 350,
-  campaignName: 350,
+  campaignName: 200,
   videoAsset: 350,
   body: 350,
   title: 350,
-
   clicks: 84,
   comments: 92,
   cpc: 54,

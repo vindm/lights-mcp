@@ -72,8 +72,8 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     .map((k) => (props.modelFields || []).find((it) => k == it.propertyName))
     .filter(Boolean);
 
-  const columns = dataFields.map((it, i) => {
-    return columnHelper.accessor(it.propertyName, {
+  const columns = dataFields.map((it, i) =>
+    columnHelper.accessor(it.propertyName, {
       size: getFieldDefaultColumnSize(i, it, dataFields, props.width),
       header: () => {
         if (it.propertyName == 'thumbnailUrl') {
@@ -125,8 +125,8 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
 
         return info.getValue() || '- None -';
       }
-    });
-  });
+    })
+  );
   const sort1 = Array.isArray(modelData.sort) ? modelData.sort : [modelData.sort];
   const sortMemo = useMemo(
     () => sort1.map((it) => ({ id: it.field, desc: it.direction == 'DESC' })),
@@ -180,8 +180,8 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                       key={header.id}
                       className={classNames(
                         'text-gray-600 hover:bg-gray-50',
-                        'text-left truncate p-0 text-xs font-semibold',
-                        i === 0 ? 'sticky left-0 z-10 bg-white' : 'relative'
+                        'sticky top-0  bg-white text-left truncate p-0 text-xs font-semibold',
+                        i === 0 ? 'left-0 z-20' : 'z-10'
                       )}
                     >
                       {header.isPlaceholder ? null : (
@@ -225,7 +225,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                 </tr>
               ))}
             </thead>
-            <tbody className=' bg-white'>
+            <tbody className='bg-white'>
               {table.getRowModel().rows.map((row, i) => (
                 <tr
                   key={row.id}
@@ -281,9 +281,9 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
               {isLoading && (
                 <>
                   {[1, 2, 3].map((i) => (
-                    <tr className='animate-pulse'>
+                    <tr className='flex'>
                       {columns.map((header, index) => (
-                        <td className='px-2 py-2'>
+                        <td className='px-2 py-2 animate-pulse' style={{ width: header.size }}>
                           <div className='h-10 bg-secondary-1 rounded-md w-full'></div>
                         </td>
                       ))}
