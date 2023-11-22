@@ -131,7 +131,7 @@ export default function Button(props: ButtonProps, ref: ForwardedRef<HTMLButtonE
     ...rest
   } = props;
   const baseClasses =
-    'font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
+    'font-semibold focus-visible:outline focus-visible:outline-primary-5 focus-visible:outline-2 focus-visible:outline-offset-2';
 
   const loadingComponent = getLoader();
   const Component = props.component || AriaButton;
