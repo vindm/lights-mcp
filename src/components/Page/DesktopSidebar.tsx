@@ -16,7 +16,7 @@ export const DesktopSidebar: React.FC<{ from?: string; children: React.ReactNode
       ) : (
         <div className='flex h-6 shrink-0 items-center'>
           <a href={'/'}>
-            <img className='h-6 w-auto' src={Logo.src} alt='Your Company' />
+            <img className='h-8 w-auto' src={Logo.src} alt='Your Company' />
           </a>
         </div>
       )}
