@@ -372,15 +372,15 @@ export function SVGThumbnail(
     >
       <rect
         fill='#FFF'
-        stroke='#333'
-        strokeWidth='1'
-        x={x - 1}
-        y={y - 1}
-        width={size + 2}
-        height={size + 2}
+        stroke='#76C5E7'
+        strokeWidth='3'
+        x={x - 2}
+        y={y - 2}
+        width={size + 4}
+        height={size + 4}
         rx='4'
         ry='4'
-        className={classNames('imageBorder', hoverState ? 'opacity-100' : 'opacity-30')}
+        className={classNames('imageBorder', hoverState ? 'opacity-100' : 'opacity-70')}
       />
       {failed ? (
         <svg

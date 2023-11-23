@@ -2,13 +2,13 @@ export const COLORS = [
   '#766AF0',
   '#FB523D',
   '#FB73BB',
-  '#78DDE4',
   '#89CE75',
-  '#367323',
   '#FED700',
-  '#76C5E7',
+  '#FF7900',
   '#FF9494',
-  '#FF7900'
+  '#367323',
+  '#78DDE4',
+  '#76C5E7'
 ];
 
 export const getFieldDefaultColumnSize = (i, field, fields, parentWidth) => {

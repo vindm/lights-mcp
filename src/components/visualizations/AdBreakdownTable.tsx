@@ -9,7 +9,6 @@ import {
   useReactTable
 } from '@tanstack/react-table';
 import { NumericFormat } from 'react-number-format';
-import { PencilIcon } from '@heroicons/react/24/outline';
 import { ArrowSmallDownIcon, ArrowSmallUpIcon, PlusIcon } from '@heroicons/react/20/solid';
 import { getMeasurementOptions, useGetQueryResult } from '#/src/api/datamodel';
 import { pluralize } from '#/src/utils/pluralize';
@@ -23,9 +22,14 @@ import { Checkbox as BasicCheckbox, CheckboxProps } from 'react-aria-components'
 const Checkbox: React.FC<CheckboxProps> = (props) => (
   <BasicCheckbox {...props}>
     {({ isSelected }) => (
-      <div className='w-5 h-5 border border-neutral-2 rounded flex justify-center items-center'>
+      <div
+        className={classNames(
+          'w-5 h-5 border rounded flex justify-center items-center text-white cursor-pointer',
+          isSelected ? 'bg-accent-8 border-accent-8' : 'border-neutral-2'
+        )}
+      >
         {isSelected ? (
-          <svg className='fill-current w-3 h-3' viewBox='0 0 20 20'>
+          <svg className='fill-white w-3 h-3' viewBox='0 0 20 20'>
             <path d='M0 11l2-2 5 5L18 3l2 2L7 18z' />
           </svg>
         ) : null}
@@ -261,77 +265,74 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                     : 'border-b border-neutral-2'
                 )}
               >
-                {row.getVisibleCells().map((cell, cellIndex) => {
-                  console.log(cell.getValue());
-                  return (
-                    <td
-                      key={cell.id}
-                      className={classNames(
-                        cellIndex === 0 ? 'sticky left-0 z-10 bg-white' : '',
-                        rowIndex === table.getRowModel().rows.length - 1
-                          ? cellIndex === 0
-                            ? 'rounded-bl'
-                            : cellIndex === row.getVisibleCells().length - 1
-                            ? 'rounded-br'
-                            : ''
-                          : '',
-                        'truncate p-0 text-sm text-gray-900 '
-                      )}
-                      style={{
-                        width: getCellSize(cellIndex, row, cell, props.width)
-                      }}
-                    >
-                      {cell.getValue() === 'LOADING' ? (
-                        <div className={classNames('px-2 py-2 animate-pulse')}>
-                          <div className='h-10 bg-secondary-1 rounded-md w-full'></div>
-                        </div>
-                      ) : cellIndex == 0 ? (
-                        <div
-                          className='flex shrink cursor-pointer hover:bg-gray-50 px-3 py-2 content-center border-r border-neutral-2 items-center'
-                          onClick={() => props.openData(row.original)}
-                        >
-                          <Checkbox
-                            className={'mr-3'}
-                            isSelected={itemsSelected.includes(row.original[modelData.breakdown])}
-                            onChange={(isSelected) =>
-                              onItemsSelectionChanged(
-                                isSelected
-                                  ? [...itemsSelected, row.original[modelData.breakdown]]
-                                  : itemsSelected.filter(
-                                      (it) => it !== row.original[modelData.breakdown]
-                                    )
-                              )
-                            }
+                {row.getVisibleCells().map((cell, cellIndex) => (
+                  <td
+                    key={cell.id}
+                    className={classNames(
+                      cellIndex === 0 ? 'sticky left-0 z-10 bg-white' : '',
+                      rowIndex === table.getRowModel().rows.length - 1
+                        ? cellIndex === 0
+                          ? 'rounded-bl'
+                          : cellIndex === row.getVisibleCells().length - 1
+                          ? 'rounded-br'
+                          : ''
+                        : '',
+                      'truncate p-0 text-sm text-gray-900 '
+                    )}
+                    style={{
+                      width: getCellSize(cellIndex, row, cell, props.width)
+                    }}
+                  >
+                    {cell.getValue() === 'LOADING' ? (
+                      <div className={classNames('px-2 py-2 animate-pulse')}>
+                        <div className='h-10 bg-secondary-1 rounded-md w-full'></div>
+                      </div>
+                    ) : cellIndex == 0 ? (
+                      <div
+                        className='flex shrink cursor-pointer hover:bg-gray-50 px-3 py-2 content-center border-r border-neutral-2 items-center'
+                        onClick={() => props.openData(row.original)}
+                      >
+                        <Checkbox
+                          className={'mr-3'}
+                          isSelected={itemsSelected.includes(row.original[modelData.breakdown])}
+                          onChange={(isSelected) =>
+                            onItemsSelectionChanged(
+                              isSelected
+                                ? [...itemsSelected, row.original[modelData.breakdown]]
+                                : itemsSelected.filter(
+                                    (it) => it !== row.original[modelData.breakdown]
+                                  )
+                            )
+                          }
+                        />
+                        {row.original.thumbnailUrl ? (
+                          <Thumbnail
+                            className={'w-12 h-12 mr-2'}
+                            src={row.original.thumbnailUrl}
+                            width={48}
+                            height={48}
                           />
-                          {row.original.thumbnailUrl ? (
-                            <Thumbnail
-                              className={'w-12 h-12 mr-2'}
-                              src={row.original.thumbnailUrl}
-                              width={48}
-                              height={48}
-                            />
-                          ) : null}
-                          <div className='truncate flex-1 flex flex-col justify-center'>
-                            <span className={'truncate font-medium'}>
-                              {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                            </span>
-                            {modelData.breakdown !== 'adId' && row.original.countAdId && (
-                              <span className='text-gray-500'>
-                                {row.original.countAdId} {pluralize(row.original.countAdId, 'ad')}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      ) : (
-                        <div className={classNames('px-3 py-1 flex shrink h-full items-center')}>
-                          <span className={'truncate text-gray-600'}>
+                        ) : null}
+                        <div className='truncate flex-1 flex flex-col justify-center'>
+                          <span className={'truncate font-medium'}>
                             {flexRender(cell.column.columnDef.cell, cell.getContext())}
                           </span>
+                          {modelData.breakdown !== 'adId' && row.original.countAdId && (
+                            <span className='text-gray-500'>
+                              {row.original.countAdId} {pluralize(row.original.countAdId, 'ad')}
+                            </span>
+                          )}
                         </div>
-                      )}
-                    </td>
-                  );
-                })}
+                      </div>
+                    ) : (
+                      <div className={classNames('px-3 py-1 flex shrink h-full items-center')}>
+                        <span className={'truncate text-gray-600'}>
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        </span>
+                      </div>
+                    )}
+                  </td>
+                ))}
               </tr>
             ))}
           </tbody>
