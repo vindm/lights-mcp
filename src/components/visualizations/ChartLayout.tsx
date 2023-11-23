@@ -10,7 +10,7 @@ export interface ChartLayoutProps {
 export function ChartLayout(props: ChartLayoutProps) {
   return (
     <div className='border border-neutral-2 rounded mt-6 '>
-      <div className='flex items-start p-2 gap-6 border-b border-neutral-2 bg-gray-50 rounder-t'>
+      <div className='flex items-start p-2 gap-6 border-b border-neutral-2 bg-gray-50 rounded-t'>
         {props.chartOptions || <span className='flex-1' />}
         <ReportViewSwitcher
           value={props.selectedChartType}
