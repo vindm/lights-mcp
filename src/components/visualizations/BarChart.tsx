@@ -34,13 +34,14 @@ type BarChartProps = {
   openData?: (item: any) => void;
   modelFields: any[];
   disabled?: boolean;
+  itemsSelected: string[];
 };
 
 const lineColor = 'rgb(239, 236, 227)';
 const labelColor = 'rgb(75, 85, 99)';
 
 export default function BarChart(props: BarChartProps) {
-  const model = props.model;
+  const { model, itemsSelected } = props;
   const modelData = model.modelData;
 
   const { data: result } = useGetQueryResult(model, ChartType.BAR);
@@ -48,20 +49,23 @@ export default function BarChart(props: BarChartProps) {
   const { data: modelFields } = useGetModelFields(modelData.adsAccountId);
   const measurementOptions = getMeasurementOptions(modelFields);
 
-  const slicedResult = queryResult && queryResult.slice(0, 8);
   const [data, setData] = useState<any[] | undefined>([]);
   const [keys, setKeys] = useState<string[]>([]);
   const [loadedBreakdown, setLoadedBreakdown] = useState<string>(modelData.breakdown);
 
   useEffect(() => {
     if (queryResult) {
+      const slicedResult = queryResult.filter((it) =>
+        itemsSelected.includes(it[modelData.breakdown])
+      );
+
       setData(
         model.postProcessing && slicedResult ? model.postProcessing(slicedResult) : slicedResult
       );
       setKeys(modelData.vizMeasurements.BAR);
       setLoadedBreakdown(modelData.breakdown);
     }
-  }, [queryResult]);
+  }, [queryResult, itemsSelected]);
 
   const firstMeasurementName =
     keys.length <= 2
@@ -74,7 +78,7 @@ export default function BarChart(props: BarChartProps) {
 
   const margin = {
     top: 40,
-    bottom: model.includeThumbnail() ? 100 : 50,
+    bottom: model.includeThumbnail() ? 110 : 50,
     left: firstMeasurementName ? 45 : 0,
     right: secondMeasurementName ? 45 : 0
   };
@@ -173,7 +177,7 @@ export default function BarChart(props: BarChartProps) {
       }
     >
       <div
-        className='relative overflow-x-scroll overflow-y-hidden'
+        className='relative overflow-x-auto overflow-y-hidden'
         style={{
           height: `${props.height}px`,
           width: `${props.width}px`

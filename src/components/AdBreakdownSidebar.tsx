@@ -11,6 +11,7 @@ import deepClone from 'deep-clone';
 import LineChart from './visualizations/LineChart';
 import { useAdDetailedBreakdownModel } from '../hooks/useAdDetailedBreakdownModel';
 import { VideoPlayerModal } from './VideoPlayerModal';
+import { useVisualizationData } from '#/src/components/Report/useVisualizationData';
 
 const tabsItems = [
   { name: 'Ad Breakdown', key: 'breakdown', icon: ChartBarIcon },
@@ -68,6 +69,13 @@ function RenderBreakdown(props) {
   const [selectedAdId, setSelectedAdId] = useState();
   const openData = useCallback((item) => setSelectedAdId(item.adId), []);
 
+  const {
+    data: tableData,
+    isLoading,
+    visualizedItems,
+    setVisualizedItems
+  } = useVisualizationData({ model });
+
   return (
     <div>
       {selectedAdId && (
@@ -81,6 +89,7 @@ function RenderBreakdown(props) {
                 openData={openData}
                 model={model}
                 modelFields={modelFields || []}
+                itemsSelected={visualizedItems}
                 width={parent.width}
                 height={450}
               />
@@ -90,6 +99,10 @@ function RenderBreakdown(props) {
             )}
             <div className='mt-4'>
               <AdBreakdownTable
+                data={tableData}
+                loading={isLoading}
+                itemsSelected={visualizedItems}
+                onItemsSelectionChanged={setVisualizedItems}
                 model={model}
                 modelFields={modelFields || []}
                 openData={openData}

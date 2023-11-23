@@ -7,8 +7,8 @@ import AdBreakdownSidebar from '../AdBreakdownSidebar';
 import BarChart from '../visualizations/BarChart';
 import LineChart from '../visualizations/LineChart';
 import { AdBreakdownTable } from '../visualizations/AdBreakdownTable';
-import { ReportViewSwitcher } from '#/src/components/Report/ReportViewSwitcher';
 import { ReportFilters } from '#/src/components/Report/ReportFilters';
+import { useVisualizationData } from '#/src/components/Report/useVisualizationData';
 
 interface ReportContent {
   id: string;
@@ -31,6 +31,13 @@ export function ReportContent(props: ReportContent) {
   const selectedChartType = modelValue.selectedChartType || 'BAR';
   const isCompleted = modelValue.adsAccountId && modelValue.breakdown;
 
+  const {
+    data: tableData,
+    isLoading,
+    visualizedItems,
+    setVisualizedItems
+  } = useVisualizationData({ model });
+
   return (
     <div>
       {modalData && (
@@ -43,7 +50,6 @@ export function ReportContent(props: ReportContent) {
 
       <div className='mt-10 flex items-start p-2m gap-6'>
         <ReportFilters modelValue={modelValue} model={model} disabled={props.disabled} />
-        {/*<ReportViewSwitcher value={selectedChartType} onChange={model.setChartType.bind(model)} />*/}
       </div>
 
       <ParentSize>
@@ -53,6 +59,7 @@ export function ReportContent(props: ReportContent) {
               <BarChart
                 model={model}
                 modelFields={modelFields || []}
+                itemsSelected={visualizedItems}
                 width={parent.width}
                 height={450}
                 openData={setModalData}
@@ -65,6 +72,10 @@ export function ReportContent(props: ReportContent) {
             <div className='mt-6'>
               {isCompleted && (
                 <AdBreakdownTable
+                  data={tableData}
+                  loading={isLoading}
+                  itemsSelected={visualizedItems}
+                  onItemsSelectionChanged={setVisualizedItems}
                   model={model}
                   modelFields={modelFields || []}
                   openData={setModalData}
