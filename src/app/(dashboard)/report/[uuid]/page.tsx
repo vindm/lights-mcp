@@ -132,14 +132,13 @@ function ShareReportButton(props: ShareReportButtonProps) {
       }
     >
       {!report.published && (
-        <div className='p-3'>
+        <div className='p-3 flex flex-col justify-start items-start'>
           <h4>Publish to web</h4>
-          <span className='text-sm mt-2'>
+          <span className='text-sm my-2'>
             Generate a link to easily share the report with colleagues for effortless access.
           </span>
           <Button
             onClick={() => publishReport.mutate()}
-            wFull
             size='md'
             color='primary'
             className='mt-2'
