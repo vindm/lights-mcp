@@ -1,0 +1,21 @@
+import { classNames } from '#/src/utils/classNames';
+
+interface ProgressbarProps {
+  percentage: number;
+  className?: string;
+}
+
+export function Progressbar(props: ProgressbarProps) {
+  const percentage = props.percentage;
+
+  return (
+    <div className={classNames('bg-neutral-2 rounded-full h-3', props.className)}>
+      {percentage > 0 ? (
+        <div
+          className='h-full bg-gray-900 text-xs font-medium text-center p-0.5 leading-none rounded-full'
+          style={{ width: `${percentage}%`, minWidth: '8px' }}
+        />
+      ) : null}
+    </div>
+  );
+}

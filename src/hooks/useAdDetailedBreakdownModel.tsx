@@ -77,8 +77,8 @@ function createAdBreakdownObj(modelData: AdBreakdownModelValue, setValue: (v: Ad
                     ...modelData.filters
                 ].filter(Boolean),
                 dateRange: {
-                    start: modelData.period.start.toDate(),
-                    end: modelData.period.end.toDate()
+                    start: modelData.period.start.toString(),
+                    end: modelData.period.end.toString()
                 }
 
 

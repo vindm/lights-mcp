@@ -1,15 +1,13 @@
-'use client'
-import {Hub} from "aws-amplify"
+"use client"
 import {useEffect, useState} from "react";
-import {useSaveOrCreateUser} from "#/src/api/user/useSaveOrCreateUser";
 import Navigate from "#/src/components/Navigate";
+import {Hub} from "aws-amplify";
 
-export default function Page(props) {
-    const [error, setError] = useState()
-    const [customState, setCustomState] = useState<any>()
+export default function Page() {
+    const [user, setUser] = useState<any>()
+    const [customState, setCustomState] = useState<{ nextUrl?: string }>()
     useEffect(() => {
         const unsubscribe = Hub.listen("auth", ({payload: {event, data}}) => {
-            console.log("e", event, data)
             switch (event) {
                 case "customOAuthState":
                     setCustomState(JSON.parse(data));
@@ -17,16 +15,19 @@ export default function Page(props) {
         });
         return unsubscribe;
     }, []);
-    const saveOrCreateUser = useSaveOrCreateUser();
 
-    if (saveOrCreateUser.isSuccess) {
-        console.log("CS", customState)
+    useEffect(() => {
         if (customState) {
-            return <Navigate to={customState.nextUrl || "/"}/>
+            fetch("/api/user/me").then(resp => {
+                setUser(resp.json())
+            })
         }
-        return <Navigate to={"/"}/>
+    }, [customState]);
+
+    if (user) {
+        return <Navigate to={customState?.nextUrl || "/"}/>
     }
-    //await saveOrCreateUser(user)
-    return <div>Redirecting...</div>
+    return <div>
+    </div>
 
 }

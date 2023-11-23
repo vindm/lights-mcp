@@ -1,22 +1,33 @@
 /** @type {import('tailwindcss').Config} */
-const colors = require('tailwindcss/colors')
+const defaultTheme = require('tailwindcss/defaultTheme');
+const colors = require('tailwindcss/colors');
 
 module.exports = {
-  content: [
-    "./src/**/*.{js,ts,jsx,tsx}",
-  ],
+  content: ['./src/**/*.{js,ts,jsx,tsx}'],
   theme: {
+    fontFamily: {
+      sans: ['Raleway', ...defaultTheme.fontFamily.sans],
+      serif: [...defaultTheme.fontFamily.serif],
+      mono: [...defaultTheme.fontFamily.mono]
+    },
     colors: {
       transparent: 'transparent',
-        black: colors.black,
-        white: colors.white,
-        gray: colors.gray,
+      black: colors.black,
+      white: colors.white,
+      gray: {
+        ...colors.gray,
+        50: 'rgb(252, 252, 252)',
+        550: '#646464',
+        750: '#333333',
+        770: '#323232'
+      },
+
       primary: {
         1: '#ececfa',
         2: '#d3d3f1',
         3: '#bbbbec',
         4: '#4f4fc8',
-        5: '#3535aa',
+        5: '#766AF0',
         6: '#282880',
         7: '#1b1b55',
         8: '#161644'
@@ -41,29 +52,41 @@ module.exports = {
       },
 
       neutral: {
-        1: '#fafafa',
-        2: '#f2f2f3',
-        3: '#eaebec',
-        4: '#c2c4c8',
-        5: '#919498',
-        6: '#6b6e73',
-        7: '#484a4d'
+        1: '#FCF9EF',
+        2: '#EFECE3',
+        3: '#E3E0D7',
+        4: '#D7D5CC',
+        5: '#CCCAC2'
       },
 
       callout: {
-        1: '#fff8dd',
-        2: '#ffeea9',
-        3: '#ffe269',
+        1: '#FFFCF1',
+        2: '#E9DDB2',
+        3: '#CBC19B',
         4: '#ffc71f',
         5: '#d6ae25',
-        6:'#99882e',
+        6: '#99882e',
         7: '#594f1b'
+      },
+
+      accent: {
+        1: '#766AF0',
+        2: '#FB523D',
+        3: '#FB73BB',
+        4: '#78DDE4',
+        5: '#89CE75',
+        6: '#367323',
+        7: '#FED700',
+        8: '#76C5E7',
+        9: '#FF9494',
+        10: '#FF7900'
       }
-
-
     },
-    extend: {},
+    extend: {}
   },
-    plugins: [require('@tailwindcss/forms')],
-}
-
+  plugins: [
+    require('@tailwindcss/forms'),
+    require('tailwindcss-react-aria-components'),
+    require('tailwindcss-animate')
+  ]
+};
