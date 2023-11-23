@@ -1,17 +1,13 @@
 import React, { Fragment } from 'react';
-import { usePathname } from 'next/navigation';
 import { Dialog, Transition } from '@headlessui/react';
-import { Cog8ToothIcon, HomeIcon, XMarkIcon } from '@heroicons/react/24/outline';
-import Superads from '#/src/assets/superads.png';
-import WorkspaceDropdown from '#/src/components/workspace/WorkspaceDropdown';
-import MenuItem from '#/src/components/Page/MenuItem';
-import ReportMenu from '#/src/components/ReportMenu/ReportMenu';
+import { XMarkIcon } from '@heroicons/react/24/outline';
+import Logo from '../../assets/logo.svg';
 
 export const MobileSidebar: React.FC<{
   sidebarOpen: boolean;
   setSidebarOpen: (open: boolean) => void;
+  children: React.ReactNode;
 }> = (props) => {
-  const pathname = usePathname();
   const { sidebarOpen, setSidebarOpen } = props;
 
   return (
@@ -62,36 +58,14 @@ export const MobileSidebar: React.FC<{
               </Transition.Child>
 
               {/* Sidebar component, swap this element with another sidebar if you like */}
-              <div className='flex grow flex-col gap-y-5 overflow-y-auto bg-gradient-to-r from-primary-7 from-30% to-primary-8 px-6 pb-4'>
-                <div className='flex h-16 shrink-0 items-center'>
-                  <img className='h-16 w-auto m-auto' src={Superads.src} alt='Superads' />
-                  <span className='ml-2 text-indigo-600'></span>
+              <div className='flex grow flex-col gap-y-6 overflow-y-auto bg-neutral-1 pb-4'>
+                <div className='flex h-6 shrink-0 items-center mx-6 mt-10'>
+                  <a href={'/'}>
+                    <img className='h-8 w-auto' src={Logo.src} alt='Your Company' />
+                  </a>
                 </div>
-                <nav className='flex flex-1 flex-col'>
-                  <ul role='list' className='flex flex-1 flex-col gap-y-7'>
-                    <li>
-                      <ul role='list' className='-mx-2 space-y-1'>
-                        <WorkspaceDropdown />
-                        <MenuItem name='Home' href='/' icon={HomeIcon} current={pathname == '/'} />
-                        <MenuItem
-                          name='Settings & members'
-                          href={`/settings/members?from=${pathname}`}
-                          icon={Cog8ToothIcon}
-                        />
-                      </ul>
-                      <div className='flex'>
-                        <div className='flex-1 text-xs font-semibold leading-6 text-gray-200 -mx-2 mt-2'>
-                          Reports
-                        </div>
-                        <button className='flex-0 font-bold text-gray-400 hover:text-indigo-600'>
-                          +
-                        </button>
-                      </div>
-                      {<ReportMenu />}
-                    </li>
-                    <li className='mt-auto'></li>
-                  </ul>
-                </nav>
+
+                {props.children}
               </div>
             </Dialog.Panel>
           </Transition.Child>

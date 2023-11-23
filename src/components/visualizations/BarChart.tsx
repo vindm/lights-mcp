@@ -2,19 +2,19 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from '
 import { AnimatePresence } from 'framer-motion';
 import { scaleBand, scaleLinear, scaleOrdinal } from '@visx/scale';
 import { AxisBottom, AxisLeft, AxisRight } from '@visx/axis';
+import type { TickRendererProps } from '@visx/axis';
 import { Group } from '@visx/group';
 import { Text } from '@visx/text';
-import type { TickRendererProps } from '@visx/axis';
-import AdvancedBarGroup from './AdvancedBarGroup';
 import { getMeasurementOptions, useGetModelFields, useGetQueryResult } from '#/src/api/datamodel';
 import MetricsTags from '../MetricsTags';
 import { abbrNum } from '../../utils/abbrNum';
 import { ChartLayout } from './ChartLayout';
 import { AdBreakdownModel, ChartType } from '../../hooks/AdBreakdownModel';
 import { classNames } from '../../utils/classNames';
-import { LoadingScreen } from '#/src/components/visualizations/LoadingScreen';
-import { COLORS, formatBreakdownLabel } from '#/src/components/visualizations/utils';
-import { MotionBar } from '#/src/components/visualizations/MotionBar';
+import AdvancedBarGroup from './AdvancedBarGroup';
+import { LoadingScreen } from './LoadingScreen';
+import { COLORS, formatBreakdownLabel } from './utils';
+import { MotionBar } from './MotionBar';
 
 const BarChartContext = createContext({
   data: [],
@@ -74,7 +74,7 @@ export default function BarChart(props: BarChartProps) {
 
   const margin = {
     top: 40,
-    bottom: model.includeThumbnail() ? 90 : 40,
+    bottom: model.includeThumbnail() ? 100 : 50,
     left: firstMeasurementName ? 45 : 0,
     right: secondMeasurementName ? 45 : 0
   };

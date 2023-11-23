@@ -145,17 +145,14 @@ export default function ReportMenu() {
   }
 
   return (
-    <div className={'flex flex-grow-1 flex-col'}>
+    <div className={'flex flex-grow-1 flex-shrink-1 h-full flex-col'}>
       {openRenameModal && (
         <ContentItemUpdateModal item={openRenameModal} onClose={() => setOpenRenameModal(null)} />
       )}
       {openDeleteModal && (
         <ContentItemDeleteModal item={openDeleteModal} onClose={() => setOpenDeleteModal(null)} />
       )}
-      <div className={'py-4'}>
-        <hr />
-      </div>
-      <div className='flex pb-4'>
+      <div className='flex pb-4 px-6'>
         <DropdownButtonsMenu
           width={'56'}
           Button={(buttonProps) => (
@@ -167,20 +164,22 @@ export default function ReportMenu() {
           items={createOptions}
         />
       </div>
-      {dataProvider && (
-        <UncontrolledTreeEnvironment
-          key={workspace?.id}
-          dataProvider={dataProvider}
-          getItemTitle={(item) => item.data.name}
-          viewState={{}}
-          canDragAndDrop={true}
-          canDropOnFolder={true}
-          canReorderItems={true}
-          renderItem={ReportMenuItem}
-        >
-          <Tree treeId='tree-1' rootItem={rootId} treeLabel='Tree Example' />
-        </UncontrolledTreeEnvironment>
-      )}
+      <div className={'overflow-y-auto px-6'}>
+        {dataProvider && (
+          <UncontrolledTreeEnvironment
+            key={workspace?.id}
+            dataProvider={dataProvider}
+            getItemTitle={(item) => item.data.name}
+            viewState={{}}
+            canDragAndDrop={true}
+            canDropOnFolder={true}
+            canReorderItems={true}
+            renderItem={ReportMenuItem}
+          >
+            <Tree treeId='tree-1' rootItem={rootId} treeLabel='Tree Example' />
+          </UncontrolledTreeEnvironment>
+        )}
+      </div>
     </div>
   );
 }

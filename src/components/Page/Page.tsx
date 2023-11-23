@@ -19,9 +19,9 @@ export const DesktopNavigation = () => {
   const pathname = usePathname();
 
   return (
-    <>
-      <nav className='flex flex-1 flex-col'>
-        <ul role='list' className='space-y-1 flex flex-col gap-2'>
+    <div className={'flex flex-1 flex-col overflow-hidden'}>
+      <nav className='flex flex-1 flex-col overflow-hidden'>
+        <ul role='list' className='space-y-1 flex flex-col gap-2 mx-6'>
           <MenuItem name='Home' href='/' icon={HomeIcon} />
           <MenuItem
             name='Settings & members'
@@ -29,10 +29,17 @@ export const DesktopNavigation = () => {
             icon={Cog8ToothIcon}
           />
         </ul>
-        {<ReportMenu />}
+        <hr className={'mx-6 mt-6'} />
+        <div className={'overflow-hidden flex flex-col'}>
+          <div className={'mt-6 overflow-hidden'}>
+            <ReportMenu />
+          </div>
+        </div>
       </nav>
-      <WorkspaceDropdown align={'top-left'} />
-    </>
+      <div className={'mx-6 my-6'}>
+        <WorkspaceDropdown align={'top-left'} />
+      </div>
+    </div>
   );
 };
 
