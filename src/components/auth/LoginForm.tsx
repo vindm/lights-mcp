@@ -1,7 +1,6 @@
 import {useSetCognitoUser} from '#/src/context/session/hooks/useSetCognitoUser';
 import {useSetCognitoSession} from '#/src/context/session/hooks/useSetCognitoSession';
 import Button from '#/src/components/Button';
-import facebook from '#/src/assets/fb.svg';
 import {Alert} from '#/src/components/Alert';
 import {CognitoUser} from 'amazon-cognito-identity-js';
 import {useForm} from 'react-hook-form';
@@ -126,7 +125,7 @@ export function LoginForm(props: LoginFormProps) {
                         });
                     }}
                 >
-                    <FbLoginIcon src={facebook.src} className='w-4 h-4'/>
+                    <FbLoginIcon className='w-4 h-4'/>
                     <span className='text-sm font-semibold leading-6 text-white'>
             Continue with Facebook
           </span>
