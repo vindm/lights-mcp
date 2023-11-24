@@ -9,15 +9,15 @@ export default function Page() {
     const searchParams = useSearchParams();
     const nextUrl = searchParams.get('next');
   const bottomText = (
-    <>
-      Already a member?{' '}
+      <div className="text-center mt-6">
+          <b>Already a member?{' '}</b>
       <Link
         href='/login'
-        className='font-semibold leading-6 text-primary-light-4 hover:text-primary-light-5'
+        className='font-semibold leading-6 text-primary-4 hover:text-primary-5'
       >
         Sign in here
       </Link>
-    </>
+      </div>
   );
 
   const navigate = useRouter();
@@ -28,20 +28,11 @@ export default function Page() {
     }
   }
 
-  const header = (
-    <span className='flex justify-center items-center gap-1'>
-      <span>
-        Sign up to <span className='text-primary-light-4'>Superads</span>
-      </span>
-      <div className='text-sm px-2 py-1 inline-block border text-primary-light-6 border-primary-light-6 rounded-xl bg-primary-light-2'>
-        beta
-      </div>
-    </span>
-  );
 
   return (
-    <AuthenticationLayout bottomText={bottomText} header={header}>
+      <AuthenticationLayout header="Sign up">
       <SignupForm onSuccess={onSuccess} />
+          {bottomText}
     </AuthenticationLayout>
   );
 }

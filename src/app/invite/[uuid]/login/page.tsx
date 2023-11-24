@@ -1,9 +1,9 @@
 'use client';
-import { useRouter } from 'next/navigation';
+import {useRouter} from 'next/navigation';
 import AuthenticationLayout from '../../../../components/auth/AuthenticationLayout';
-import { CognitoUser } from 'amazon-cognito-identity-js';
-import { LoginForm } from '#/src/components/auth/LoginForm';
-import { useGetInvite } from '#/src/api/invite';
+import {CognitoUser} from 'amazon-cognito-identity-js';
+import {LoginForm} from '#/src/components/auth/LoginForm';
+import {useGetInvite} from '#/src/api/invite';
 
 function Page(props) {
   const uuid = props.params.uuid;
@@ -18,16 +18,9 @@ function Page(props) {
   };
 
   const header = (
-    <span className='text-center'>
-      <span className='ml-2 mr-2 inline-flex grow-0 items-center gap-1'>
-        <span className='text-primary-light-4'>Superads</span>
-        <div className='text-sm px-2 py-1 inline-block border text-primary-light-6 border-primary-light-6 rounded-xl bg-primary-light-2'>
-          beta
-        </div>
-      </span>
-      <br />
+      <>
       Join workspace {data?.workspace.name}
-    </span>
+      </>
   );
 
   if (isLoading) {

@@ -74,7 +74,7 @@ export default function Page() {
               id='code'
               {...register('code', { required: true })} // register() is a function from the useForm hook
               type='text'
-              className='block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6'
+              className='block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-0 bg-neutral-3 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6'
             />
           </div>
           {errors.code && <div className='text-sm mt-1'>Required</div>}
@@ -82,7 +82,7 @@ export default function Page() {
         {errors.root?.apiError && <Alert>{errors?.root?.apiError?.message?.toString()}</Alert>}
         <div>
           <div>
-            <Button size='md' color='primary' type='submit' isLoading={isSubmitting} wFull>
+            <Button size='lg' color='primary' type='submit' isLoading={isSubmitting} wFull>
               {isSubmitting ? 'Submitting...' : 'Submit'}
             </Button>
           </div>

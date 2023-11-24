@@ -1,10 +1,11 @@
 'use client';
 
 import AuthenticationLayout from '#/src/components/auth/AuthenticationLayout';
-import { useEffect } from 'react';
-import { useAcceptInvite, useGetInvite } from '#/src/api/invite';
-import { useRouter } from 'next/navigation';
-import { useCognitoUser } from '#/src/context/session/hooks/useCognitoUser';
+import React, {useEffect} from 'react';
+import {useAcceptInvite, useGetInvite} from '#/src/api/invite';
+import {useRouter} from 'next/navigation';
+import {useCognitoUser} from '#/src/context/session/hooks/useCognitoUser';
+import Loader from "#/src/components/Loader";
 
 export default function Page(props) {
   const uuid = props.params.uuid;
@@ -31,5 +32,9 @@ export default function Page(props) {
     }
   }, [isSuccess, data, cognitoUser]);
 
-  return <AuthenticationLayout>Fetching invite...</AuthenticationLayout>;
+  return <AuthenticationLayout>
+    <div className="flex items-center justify-center h-48">
+      <Loader/>
+    </div>
+  </AuthenticationLayout>;
 }

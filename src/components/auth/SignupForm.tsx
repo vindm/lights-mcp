@@ -5,10 +5,11 @@ import facebook from '#/src/assets/facebook.png';
 import {Alert} from '#/src/components/Alert';
 import {ISignUpResult} from 'amazon-cognito-identity-js';
 import {FieldValues, useForm} from 'react-hook-form';
-import {useCallback} from 'react';
+import React, {useCallback} from 'react';
 import {Auth} from 'aws-amplify';
 import {useTemporaryCredentials} from "#/src/context/session/hooks/useTemporaryCredentials";
 import {useRouter} from "next/navigation";
+import FbLoginIcon from "#/src/components/FbLoginIcon";
 
 interface SignupFormProps {
   nextUrl?: string;
@@ -45,38 +46,12 @@ export function SignupForm(props: SignupFormProps) {
 
   return (
     <div>
-      <div className=''>
-        <Button
-          color='default'
-          wFull
-          className='flex justify-center'
-          onClick={() => {
-            Auth.federatedSignIn({
-              provider: 'Facebook',
-              customState: JSON.stringify({ nextUrl: props.nextUrl })
-            });
-          }}
-        >
-          <img src={facebook.src} className='w-4 h-4' />
-          <span className='text-sm font-semibold leading-6 text-gray-800'>
-            Sign up with Facebook
-          </span>
-        </Button>
-      </div>
-      <div className='relative mt-5 mb-5'>
-        <div className='absolute inset-0 flex items-center' aria-hidden='true'>
-          <div className='w-full border-t border-gray-200' />
-        </div>
-        <div className='relative flex justify-center text-sm font-medium leading-6'>
-          <span className='bg-white px-6 text-gray-900'>Or continue with</span>
-        </div>
-      </div>
-      <form className='space-y-6' onSubmit={handleSubmit(onSubmit)}>
+      <form className='space-y-2' onSubmit={handleSubmit(onSubmit)}>
         <div>
           <label htmlFor='email' className='block text-sm font-medium leading-6 text-gray-900'>
             Email
           </label>
-          <div className='mt-2'>
+          <div className='mt-1'>
             <input
               id='email'
               type='email'
@@ -85,7 +60,7 @@ export function SignupForm(props: SignupFormProps) {
                 pattern: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
               })} // register() is a function from the useForm hook
               autoComplete='email'
-              className='block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6'
+              className='block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-0 bg-neutral-3 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6'
             />
           </div>
           {errors.email?.type == 'required' && (
@@ -97,7 +72,7 @@ export function SignupForm(props: SignupFormProps) {
           <label htmlFor='name' className='block text-sm font-medium leading-6 text-gray-900'>
             Name
           </label>
-          <div className='mt-2'>
+          <div className='mt-1'>
             <input
               id='name'
               {...register('name', {
@@ -106,7 +81,7 @@ export function SignupForm(props: SignupFormProps) {
               })} // register() is a function from the useForm hook
               type='text'
               autoComplete='name'
-              className='block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6'
+              className='block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-0 bg-neutral-3 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6'
             />
           </div>
           {errors.name && <div className='text-sm mt-1'>Require first and last name</div>}
@@ -115,7 +90,7 @@ export function SignupForm(props: SignupFormProps) {
           <label htmlFor='password' className='block text-sm font-medium leading-6 text-gray-900'>
             Password
           </label>
-          <div className='mt-2'>
+          <div className='mt-1'>
             <input
               id='password'
               type='password'
@@ -123,7 +98,7 @@ export function SignupForm(props: SignupFormProps) {
                 required: true,
                 minLength: 8
               })} // register() is a function from the useForm hook
-              className='block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6'
+              className='block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-0 bg-neutral-3 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6'
             />
           </div>
           {errors.password?.type == 'required' && (
@@ -133,13 +108,39 @@ export function SignupForm(props: SignupFormProps) {
             <div className='text-sm mt-1'>Min length is 8</div>
           )}
         </div>
-        {errors?.root?.apiError && <Alert>{errors?.root?.apiError?.message?.toString()}</Alert>}
+        {errors?.root?.apiError ? <Alert>{errors?.root?.apiError?.message?.toString()}</Alert> :
+            <div className="h-1 w-1"></div>}
         <div>
-          <Button size='md' color='primary' type='submit' isLoading={isSubmitting} wFull>
+          <Button size='lg' color='primary' type='submit' isLoading={isSubmitting} wFull>
             {isSubmitting ? 'Creating...' : 'Create account'}
           </Button>
         </div>
       </form>
+      <div className='relative mt-6 mb-6'>
+        <div className='absolute inset-0 flex items-center' aria-hidden='true'>
+          <div className='w-full border-t border-gray-200'/>
+        </div>
+        <div className="opacity-0">-</div>
+      </div>
+      <div className=''>
+        <Button
+            className="bg-[#1877F2] flex justify-center"
+            size="lg"
+            gap={2}
+            wFull
+            onClick={() => {
+              Auth.federatedSignIn({
+                provider: 'Facebook',
+                customState: JSON.stringify({nextUrl: props.nextUrl})
+              });
+            }}
+        >
+          <FbLoginIcon src={facebook.src} className='w-4 h-4'/>
+          <span className='text-sm font-semibold leading-6 text-white'>
+            Continue with Facebook
+          </span>
+        </Button>
+      </div>
     </div>
   );
 }
