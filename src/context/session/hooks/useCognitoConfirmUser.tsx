@@ -5,6 +5,7 @@ import {Auth} from "aws-amplify";
 import {useSetCognitoUser} from "#/src/context/session/hooks/useSetCognitoUser";
 import {useSetCognitoSession} from "#/src/context/session/hooks/useSetCognitoSession";
 import {useTemporaryCredentials} from "#/src/context/session/hooks/useTemporaryCredentials";
+import backendHttpClient from "#/src/api/backendHttpClient";
 
 export default function useCognitoConfirmUser(email: string): (code: string) => Promise<CognitoUserSession | undefined> {
     const user = useSessionUser()[0];
@@ -16,6 +17,7 @@ export default function useCognitoConfirmUser(email: string): (code: string) => 
             Auth.confirmSignUp(email, code)
                 .then(async () => {
                     setCognitoUser(await Auth.signIn({username: temporaryCredentials.email, password: temporaryCredentials.password}));
+                    await backendHttpClient.get("/user/me")
                     const session = await Auth.currentSession()
                     setSession(session)
                     return session

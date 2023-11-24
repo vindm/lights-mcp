@@ -12,12 +12,11 @@ import Navigate from '#/src/components/Navigate';
 export default function Page() {
   const searchParams = useSearchParams();
   const nextUrl = searchParams.get('next');
-  const email = searchParams.get('email');
   const resend = searchParams.get('resend');
 
-    const temporaryCredentials = useTemporaryCredentials()[0];
-  const confirmUser = useCognitoConfirmUser();
-  const [canResend, resendConfirm] = useCognitoResendConfirm(email);
+  const temporaryCredentials = useTemporaryCredentials()[0];
+  const confirmUser = useCognitoConfirmUser(temporaryCredentials?.email);
+  const [canResend, resendConfirm] = useCognitoResendConfirm(temporaryCredentials?.email);
   const navigate = useRouter();
 
   const {

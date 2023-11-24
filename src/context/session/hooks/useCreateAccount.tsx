@@ -2,7 +2,6 @@ import CreateAccountRequest from "../types/CreateAccountRequest";
 import {ISignUpResult} from "amazon-cognito-identity-js";
 import {useCallback} from "react";
 import {useSessionUser} from "./useSessionUser";
-import backendHttpClient from "#/src/api/backendHttpClient";
 import {Auth} from "aws-amplify";
 
 export function useCreateAccount(): (data: CreateAccountRequest) => Promise<ISignUpResult | undefined> {
@@ -14,11 +13,7 @@ export function useCreateAccount(): (data: CreateAccountRequest) => Promise<ISig
 
         if(result) {
             /* TODO Replace this with Cognito Lambda*/
-            const [firstName, ...lastNameParts] = data.name.split(" ");
-            const lastName = lastNameParts.join(" ");
-            await backendHttpClient.post("/user/me", {...data, firstName, lastName, id: result.userSub})
             setUser({...result.user, password: data.password})
-            console.log(result)
             return result;
         }
         throw Error("Result was empty - should not happen")
