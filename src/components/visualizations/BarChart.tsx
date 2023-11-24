@@ -27,7 +27,6 @@ const BarChartContext = createContext({
 });
 
 type BarChartProps = {
-  workspaceId: string;
   model: AdBreakdownModel;
   width: number;
   height: number;

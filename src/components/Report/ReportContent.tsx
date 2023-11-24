@@ -6,7 +6,7 @@ import { ChartType, useAdBreakdownModel } from '../../hooks/AdBreakdownModel';
 import AdBreakdownSidebar from '../AdBreakdownSidebar';
 import BarChart from '../visualizations/BarChart';
 import LineChart from '../visualizations/LineChart';
-import { AdBreakdownTable } from '../visualizations/AdBreakdownTable';
+import { AdBreakdownTable } from '../visualizations/AdBreakdownTable/AdBreakdownTable';
 import { ReportFilters } from '#/src/components/Report/ReportFilters';
 import { useVisualizationData } from '#/src/components/Report/useVisualizationData';
 

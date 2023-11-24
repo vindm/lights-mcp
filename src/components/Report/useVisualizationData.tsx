@@ -2,8 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { useGetQueryResult } from '#/src/api/datamodel';
 import { AdBreakdownModel, ChartType } from '#/src/hooks/AdBreakdownModel';
 
-export const useVisualizationData = (props: { model: AdBreakdownModel }) => {
-  const { model } = props;
+export const useVisualizationData = (props: {
+  model: AdBreakdownModel;
+  defaultSelectedCount?: number;
+}) => {
+  const { model, defaultSelectedCount = 8 } = props;
 
   const [visualizedItems, setVisualizedItems] = useState<string[]>([]);
   const { data, isLoading } = useGetQueryResult(model, ChartType.TABLE);
@@ -16,7 +19,7 @@ export const useVisualizationData = (props: { model: AdBreakdownModel }) => {
     if (responseItems && responseItems.join('') !== lastResponseItems.current) {
       lastResponseItems.current = responseItems.join('');
 
-      const items = responseItems.slice(0, 8);
+      const items = responseItems.slice(0, defaultSelectedCount);
 
       setVisualizedItems(items);
     }

@@ -6,7 +6,7 @@ import { ChartBarIcon, PhotoIcon } from '@heroicons/react/20/solid';
 import { AdBreakdownModelValue } from '../hooks/AdBreakdownModel';
 import BarChart from './visualizations/BarChart';
 import { ParentSize } from '@visx/responsive';
-import { AdBreakdownTable } from './visualizations/AdBreakdownTable';
+import { AdBreakdownTable } from './visualizations/AdBreakdownTable/AdBreakdownTable';
 import deepClone from 'deep-clone';
 import LineChart from './visualizations/LineChart';
 import { useAdDetailedBreakdownModel } from '../hooks/useAdDetailedBreakdownModel';
@@ -21,12 +21,10 @@ const tabsItems = [
 interface AdBreakdownSidbarProps {
   data: any;
   closeModal: () => void;
-  modelName: string;
   modelValue: AdBreakdownModelValue;
-  breakdown: string;
 }
 
-export default function AdBreakdownSidebar(props: AdBreakdownSidbarProps): ReactNode {
+export default function AdBreakdownSidebar(props: AdBreakdownSidbarProps) {
   const data = props.data;
   const breakdown = props.modelValue.breakdown;
 

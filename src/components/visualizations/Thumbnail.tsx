@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { PhotoIcon } from '@heroicons/react/24/outline';
 import { classNames } from '#/src/utils/classNames';
 
-export const Thumbnail = (props: HTMLImageElement) => {
+export const Thumbnail = (props: Partial<HTMLImageElement>) => {
   const { className, ...rest } = props;
 
   const [failed, setFailed] = useState(false);

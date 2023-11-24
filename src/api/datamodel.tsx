@@ -8,7 +8,7 @@ import { useEffect } from 'react';
 export function getModelFieldsQueryKey(modelName: string) {
   return ['getModelFields', modelName];
 }
-interface ModelFields {
+export interface ModelFields {
   propertyName: string;
   name: string;
   fieldType: 'DIMENSION' | 'MEASUREMENT';
@@ -29,7 +29,7 @@ export function useGetModelFields(accountId?: string): UseQueryResult<ModelField
   });
 }
 
-interface MeasurementOption {
+export interface MeasurementOption {
   label: string;
   value: string;
 }
@@ -39,9 +39,12 @@ export function getMeasurementOptions(
 ): MeasurementOption[] | undefined {
   const measurementFilter = (it: ModelFields) =>
     ['MEASUREMENT', 'CALCULATED'].includes(it.fieldType) && it.visible;
+
   return modelFields?.filter(measurementFilter).map((it) => ({
     label: it.name,
-    value: it.propertyName
+    value: it.propertyName,
+    group: it.groupName,
+    description: it.description
   }));
 }
 
