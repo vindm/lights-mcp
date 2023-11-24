@@ -1,12 +1,12 @@
 'use client';
-import { Controller, FieldValues, useForm } from 'react-hook-form';
-import { useWorkspace } from '../../context/session/hooks/useWorkspace';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { createWorkspace } from '#/src/api/workspace';
-import { forwardRef, useCallback, useImperativeHandle } from 'react';
-import { classNames } from '../../utils/classNames';
-import { ExclamationCircleIcon } from '@heroicons/react/20/solid';
-import { AdAccountListController } from './CreateWorkspaceModal/AdAccountListController';
+import {Controller, FieldValues, useForm} from 'react-hook-form';
+import {useWorkspace} from '../../context/session/hooks/useWorkspace';
+import {useMutation, useQueryClient} from '@tanstack/react-query';
+import {createWorkspace} from '#/src/api/workspace';
+import {forwardRef, useCallback, useImperativeHandle} from 'react';
+import {classNames} from '../../utils/classNames';
+import {ExclamationCircleIcon} from '@heroicons/react/20/solid';
+import {AdAccountListController} from './CreateWorkspaceModal/AdAccountListController';
 import Button from '../Button';
 
 const cleanFormState = { name: '', adAccounts: [], website: '' };
@@ -52,7 +52,7 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
   return (
     <form onSubmit={handleSubmit(formHandler)}>
       <div className='sm:flex sm:items-start'>
-        <div className='mt-3 text-center sm:ml-4 w-full sm:mt-0 sm:text-left'>
+        <div className='mt-3 text-center w-full sm:mt-0 sm:text-left'>
           <div className=''>
             <label
               htmlFor='name'
@@ -65,10 +65,10 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
                 type='text'
                 id='name'
                 className={classNames(
-                  'w-full rounded-md border-0 py-1.5 pr-10 ring-1 sm:leading-6',
+                    'block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-0 bg-neutral-3 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6'
                   errors.name
-                    ? 'text-red-900 ring-inset ring-red-300 placeholder:text-red-300 focus:ring-2 focus:ring-inset focus:ring-red-500 sm:text-sm'
-                    : 'ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm'
+                  ? 'text-red-900 ring-inset ring-red-300 placeholder:text-red-300 focus:ring-2 focus:ring-inset focus:ring-red-500'
+                  : 'ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600'
                 )}
                 placeholder='E.g. Coca Cola'
                 aria-invalid='true'
@@ -98,11 +98,11 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
                 type='text'
                 id='website'
                 className={classNames(
-                  'w-full rounded-md border-0 py-1.5 pr-10 ring-1 sm:leading-6',
-                  errors.name
-                    ? 'text-red-900 ring-inset ring-red-300 placeholder:text-red-300 focus:ring-2 focus:ring-inset focus:ring-red-500 sm:text-sm'
-                    : 'ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm'
-                )}
+                    'block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-0 bg-neutral-3 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6'
+                  errors.website
+                  ? 'text-red-900 ring-inset ring-red-300 placeholder:text-red-300 focus:ring-2 focus:ring-inset focus:ring-red-500'
+                  : 'ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600'
+                  )}
                 placeholder='E.g. www.coca-cola.com'
                 aria-invalid='true'
                 aria-describedby='email-error'
@@ -133,7 +133,7 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
                 render={({ field }) => (
                   <AdAccountListController
                     className={classNames(
-                      'w-full rounded-md border-0 py-1.5 ring-1 sm:leading-6',
+                        'w-full rounded-md border-0 py-1.5 ring-1 sm:leading-6 bg-white',
                       errors.adAccounts
                         ? 'text-red-900 ring-inset ring-red-300 placeholder:text-red-300 focus:ring-2 focus:ring-inset focus:ring-red-500 sm:text-sm'
                         : 'ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm'
@@ -153,7 +153,7 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
         </div>
       </div>
       <div className='mt-5 sm:mt-4 sm:flex sm:flex-row-reverse'>
-        <Button type='submit' size='sm' color='primary' isLoading={isSubmitting}>
+        <Button type='submit' size='lg' wFull color='primary' isLoading={isSubmitting}>
           {isSubmitting ? 'Creating...' : 'Create'}
         </Button>
       </div>
