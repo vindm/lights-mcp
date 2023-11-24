@@ -11,6 +11,8 @@ export function getModelFieldsQueryKey(modelName: string) {
 export interface ModelFields {
   propertyName: string;
   name: string;
+  groupName?: string;
+  description?: string;
   fieldType: 'DIMENSION' | 'MEASUREMENT';
   aggregationType?: 'SUM';
   sql: string;
@@ -49,7 +51,15 @@ export function getMeasurementOptions(
 }
 
 export function getQueryResultKey(modelData: AdBreakdownModelValue, selectedChart: string) {
-  return ['getQueryResult', objectHash(modelData), selectedChart];
+  return [
+    'getQueryResult',
+    objectHash({
+      ...modelData,
+      vizAttributes: modelData.vizAttributes[selectedChart],
+      vizMeasurements: modelData.vizMeasurements[selectedChart]
+    }),
+    selectedChart
+  ];
 }
 
 interface QueryResultItem {
