@@ -24,7 +24,6 @@ export const MeasurementMenu: React.FC<{
         selectionMode={'multiple'}
         selectedKeys={model.modelData.vizMeasurements.TABLE}
         onSelectionChange={(v) => {
-          // @ts-ignore
           props.model.setVizMeasurements('TABLE', Array.of(...v));
         }}
         items={props.options.map((option) => ({
