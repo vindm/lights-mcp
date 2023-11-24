@@ -45,69 +45,81 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
 
   const { data: queryResult, loading: isLoading, itemsSelected, onItemsSelectionChanged } = props;
 
-  const dataFields = model
-    .compileForViz(ChartType.TABLE)
-    .fields.filter((it: FieldQuery) => !['FILTER', 'SORT'].includes(it.type))
-    .map((it: FieldQuery) => it.name)
-    .filter((it: FieldQuery['name']) => it != 'countAdId' && it != 'thumbnailUrl')
-    .map((k: FieldQuery['name']) => (modelFields || []).find((it) => k == it.propertyName))
-    .filter(Boolean);
-
-  const columns = dataFields.map((it: ModelFields, i: number) =>
-    columnHelper.accessor(it.propertyName, {
-      size: getFieldDefaultColumnSize(i, it, dataFields, props.width),
-      header: () => {
-        if (it.propertyName == 'thumbnailUrl') {
-          return '';
-        }
-        return it.name;
-      },
-      cell: (info) => {
-        if (it.renderFormat == 'IMAGE') {
-          return (
-            <img src={info.getValue()} className='w-12 h-12 inline-block max-w-none rounded-md' />
-          );
-        }
-        if (it.renderFormat == 'USD') {
-          return (
-            <NumericFormat
-              displayType='text'
-              prefix={'$'}
-              value={Math.round(info.getValue())}
-              thousandsGroupStyle='thousand'
-              thousandSeparator=','
-            />
-          );
-        }
-        if (it.renderFormat == 'PERCENTAGE') {
-          return (
-            <NumericFormat
-              displayType='text'
-              value={Math.round(info.getValue())}
-              suffix={'%'}
-              thousandsGroupStyle='thousand'
-              thousandSeparator=','
-            />
-          );
-        }
-        if (it.renderFormat == 'NUMBER') {
-          return (
-            <NumericFormat
-              displayType='text'
-              value={Math.round(info.getValue())}
-              thousandsGroupStyle='thousand'
-              thousandSeparator=','
-            />
-          );
-        }
-        if (it.renderFormat == 'URL') {
-          return info.getValue().replace(/^(https?:\/\/)?(www.?)?/, '');
-        }
-
-        return info.getValue() || '- None -';
-      }
-    })
+  const dataFields = useMemo(
+    () =>
+      model
+        .compileForViz(ChartType.TABLE)
+        .fields.filter((it: FieldQuery) => !['FILTER', 'SORT'].includes(it.type))
+        .map((it: FieldQuery) => it.name)
+        .filter((it: FieldQuery['name']) => it != 'countAdId' && it != 'thumbnailUrl')
+        .map((k: FieldQuery['name']) => (modelFields || []).find((it) => k == it.propertyName))
+        .filter(Boolean),
+    [model, modelFields]
   );
+
+  const columns = useMemo(
+    () =>
+      dataFields.map((it: ModelFields, i: number) =>
+        columnHelper.accessor(it.propertyName, {
+          size: getFieldDefaultColumnSize(i, it, dataFields, props.width),
+          header: () => {
+            if (it.propertyName == 'thumbnailUrl') {
+              return '';
+            }
+            return it.name;
+          },
+          cell: (info) => {
+            if (it.renderFormat == 'IMAGE') {
+              return (
+                <img
+                  src={info.getValue()}
+                  className='w-12 h-12 inline-block max-w-none rounded-md'
+                />
+              );
+            }
+            if (it.renderFormat == 'USD') {
+              return (
+                <NumericFormat
+                  displayType='text'
+                  prefix={'$'}
+                  value={Math.round(info.getValue())}
+                  thousandsGroupStyle='thousand'
+                  thousandSeparator=','
+                />
+              );
+            }
+            if (it.renderFormat == 'PERCENTAGE') {
+              return (
+                <NumericFormat
+                  displayType='text'
+                  value={Math.round(info.getValue())}
+                  suffix={'%'}
+                  thousandsGroupStyle='thousand'
+                  thousandSeparator=','
+                />
+              );
+            }
+            if (it.renderFormat == 'NUMBER') {
+              return (
+                <NumericFormat
+                  displayType='text'
+                  value={Math.round(info.getValue())}
+                  thousandsGroupStyle='thousand'
+                  thousandSeparator=','
+                />
+              );
+            }
+            if (it.renderFormat == 'URL') {
+              return info.getValue().replace(/^(https?:\/\/)?(www.?)?/, '');
+            }
+
+            return info.getValue() || '- None -';
+          }
+        })
+      ),
+    [dataFields, props.width]
+  );
+
   const sort1 = Array.isArray(modelData.sort) ? modelData.sort : [modelData.sort];
   const sortMemo = useMemo(
     () => sort1.map((it) => ({ id: it.field, desc: it.direction == 'DESC' })),
@@ -117,16 +129,16 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   const queryResultMemo = useMemo(() => queryResult?.result || [], [queryResult]);
 
   const placeholderData = useMemo(() => {
-    const placeholderCells = columns.reduce(
-      (acc: Record<string, string>, col: { accessorKey: string }) => ({
+    const placeholderCells = dataFields.reduce(
+      (acc: Record<string, string>, field: ModelFields) => ({
         ...acc,
-        [col.accessorKey]: CELL_PLACEHOLDER
+        [field.propertyName]: CELL_PLACEHOLDER
       }),
       {}
     );
 
     return [placeholderCells, placeholderCells, placeholderCells].filter(Boolean);
-  }, [columns]);
+  }, [dataFields]);
 
   const table = useReactTable({
     data: isLoading ? placeholderData : queryResultMemo,

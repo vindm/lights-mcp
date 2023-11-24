@@ -370,16 +370,17 @@ export function SVGThumbnail(
       onClick={onClick}
     >
       <rect
-        fill='#FFF'
-        stroke='#76C5E7'
-        strokeWidth='3'
         x={x - 2}
         y={y - 2}
         width={size + 4}
         height={size + 4}
         rx='4'
         ry='4'
-        className={classNames('imageBorder', hoverState ? 'opacity-100' : 'opacity-70')}
+        strokeWidth='3'
+        className={classNames(
+          'imageBorder stroke-primary-5 fill-white',
+          hoverState ? 'opacity-100' : 'opacity-70'
+        )}
       />
       {failed ? (
         <svg
