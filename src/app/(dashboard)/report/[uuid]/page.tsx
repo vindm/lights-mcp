@@ -70,7 +70,7 @@ export default function Page(props: PageProps) {
     <div key={uuid} className='relative'>
       <div className='flex items-center gap-2'>
         <input
-          className='flex-1 bg-transparent mb-4 text-2xl font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none'
+          className='flex-1 bg-transparent mb-4 text-2xl border-0 p-0 font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none focus:ring-0'
           ref={h1}
           placeholder={report?.name == '' ? 'Untitled' : undefined}
           onChange={nameOnChange}
