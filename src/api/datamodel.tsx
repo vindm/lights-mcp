@@ -34,6 +34,8 @@ export function useGetModelFields(accountId?: string): UseQueryResult<ModelField
 export interface MeasurementOption {
   label: string;
   value: string;
+  group?: string;
+  description?: string;
 }
 
 export function getMeasurementOptions(

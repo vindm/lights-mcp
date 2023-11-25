@@ -14,12 +14,15 @@ import { pluralize } from '#/src/utils/pluralize';
 import { FieldQuery } from '#/src/types/FieldQuery';
 import { objectHash } from '#/src/utils/objectHash';
 import { AdBreakdownModel, ChartType } from '#/src/hooks/AdBreakdownModel';
-import { getCellSize, getFieldDefaultColumnSize, getHeaderSize } from '../utils';
+import { Tooltip } from '#/src/components/Tooltip';
+import { formatURLLabel, getCellSize, getFieldDefaultColumnSize, getHeaderSize } from '../utils';
 import { Thumbnail } from '../Thumbnail';
 import { MeasurementMenu } from './MeasurementMenu';
 import { ColSorter } from './ColSorter';
 import { ColResizer } from './ColResizer';
 import { RowCheckbox } from './RowCheckbox';
+import { getMetricCardDataFromField, MetricCard, MetricCardProps } from '../../metrics/MetricCard';
+import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
 
 const columnHelper = createColumnHelper<any>();
 
@@ -27,7 +30,7 @@ interface AdBreakdownTableProps {
   data?: AdBreakdownResult;
   loading: boolean;
   model: AdBreakdownModel;
-  modelFields?: any[];
+  modelFields?: ModelFields[];
   openData: (item: any) => void;
   width: number;
   itemsSelected: string[];
@@ -61,7 +64,8 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     () =>
       dataFields.map((it: ModelFields, i: number) =>
         columnHelper.accessor(it.propertyName, {
-          size: getFieldDefaultColumnSize(i, it, dataFields, props.width),
+          size: getFieldDefaultColumnSize(i, dataFields, props.width),
+          meta: { tip: getMetricCardDataFromField(it) },
           header: () => {
             if (it.propertyName == 'thumbnailUrl') {
               return '';
@@ -110,7 +114,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
               );
             }
             if (it.renderFormat == 'URL') {
-              return info.getValue().replace(/^(https?:\/\/)?(www.?)?/, '');
+              return formatURLLabel(info.getValue());
             }
 
             return info.getValue() || '- None -';
@@ -172,9 +176,18 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   return (
     <div className='inline-block w-full align-middle border border-neutral-2 rounded'>
       <div className='flex p-2 gap-1 border-b border-neutral-2 bg-gray-50 rounded-t'>
-        {measurementOptions && <MeasurementMenu options={measurementOptions} model={model} />}
+        {measurementOptions && (
+          <MetricsDropdown
+            selectionMode={'multiple'}
+            options={measurementOptions}
+            selectedKeys={model.modelData.vizMeasurements.TABLE}
+            onSelectionChange={(keys: Selection) => {
+              model.setVizMeasurements('TABLE', Array.of(...keys));
+            }}
+          />
+        )}
       </div>
-      <div className='flex shrink overflow-y-hidden'>
+      <div className='flex shrink overflow-x-scroll'>
         <table className='border-spacing-0 min-w-full'>
           <thead>
             {headerGroups.map((headerGroup) => (
@@ -182,18 +195,20 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                 {headerGroup.headers.map((header, i) => {
                   const isFirstHeader = i === 0;
                   const isLastHeader = i === headerGroup.headers.length - 1;
+                  const tip = header.column.columnDef.meta?.tip as MetricCardProps;
 
                   return (
-                    <th
-                      key={header.id}
-                      style={{ width: getHeaderSize(i, headerGroup, header, props.width) }}
-                      className={classNames(
-                        'text-gray-600 hover:bg-gray-50',
-                        'sticky top-0  bg-white text-left truncate p-0 text-xs font-semibold',
-                        isFirstHeader ? 'left-0 z-20' : 'z-10'
-                      )}
-                    >
-                      {header.isPlaceholder ? null : (
+                    <>
+                      <th
+                        key={header.id}
+                        data-tooltip-id={`th-tooltip-${header.id}`}
+                        style={{ width: getHeaderSize(i, headerGroup.headers, props.width) }}
+                        className={classNames(
+                          'text-gray-600 hover:bg-gray-50',
+                          'bg-white text-left p-0 text-xs font-semibold',
+                          isFirstHeader ? 'sticky left-0 z-20' : 'relative'
+                        )}
+                      >
                         <div
                           className={classNames(
                             header.column.getCanSort() && 'cursor-pointer select-none',
@@ -217,8 +232,14 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                             />
                           )}
                         </div>
-                      )}
-                    </th>
+                      </th>
+
+                      {tip ? (
+                        <Tooltip id={`th-tooltip-${header.id}`} place={'top'}>
+                          <MetricCard {...tip} />
+                        </Tooltip>
+                      ) : null}
+                    </>
                   );
                 })}
               </tr>
@@ -249,7 +270,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                     return (
                       <td
                         key={cell.id}
-                        style={{ width: getCellSize(cellIndex, row, cell, props.width) }}
+                        style={{ width: getCellSize(cellIndex, visibleCells, props.width) }}
                         className={classNames(
                           'truncate p-0 text-sm text-gray-900 ',
                           isFirstCell ? 'sticky left-0 z-10 bg-white' : '',

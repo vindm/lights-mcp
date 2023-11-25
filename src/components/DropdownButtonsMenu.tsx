@@ -3,7 +3,7 @@ import React from 'react';
 import { Separator } from 'react-aria-components';
 import classNames from 'classnames';
 import Button from './Button';
-import { Dropdown, DropdownProps, DropdownMenuSeparator } from './Dropdown';
+import { Dropdown, DropdownProps, DropdownMenuSeparatorPlaceholder } from './Dropdown';
 
 export type DropdownButtonsMenuProps = Omit<DropdownProps, 'children'> & {
   items: (
@@ -14,7 +14,7 @@ export type DropdownButtonsMenuProps = Omit<DropdownProps, 'children'> & {
         icon?: React.ReactNode | React.FC<{ className?: string }>;
         onClick?: () => void;
       }
-    | typeof DropdownMenuSeparator
+    | typeof DropdownMenuSeparatorPlaceholder
   )[];
 };
 
@@ -24,7 +24,7 @@ export default function DropdownButtonsMenu(props: DropdownButtonsMenuProps) {
   return (
     <Dropdown {...rest}>
       {items.map((item, index) =>
-        item === DropdownMenuSeparator ? (
+        item === DropdownMenuSeparatorPlaceholder ? (
           <Separator key={index} className='bg-gray-300 h-[1px] mx-2 my-1' />
         ) : (
           <Button

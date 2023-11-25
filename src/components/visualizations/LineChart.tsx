@@ -21,7 +21,7 @@ import debounce from 'lodash/debounce';
 import { animated, useSpring } from 'react-spring';
 import { LoadingScreen } from '#/src/components/visualizations/LoadingScreen';
 import { COLORS, formatBreakdownLabel } from '#/src/components/visualizations/utils';
-import MenuFilter from '#/src/components/Filters/MenuFilter';
+import MenuFilter from '#/src/components/filters/MenuFilter';
 import { Thumbnail } from '#/src/components/visualizations/Thumbnail';
 
 const BarChartContext = createContext({

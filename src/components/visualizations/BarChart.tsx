@@ -6,7 +6,7 @@ import type { TickRendererProps } from '@visx/axis';
 import { Group } from '@visx/group';
 import { Text } from '@visx/text';
 import { getMeasurementOptions, useGetModelFields, useGetQueryResult } from '#/src/api/datamodel';
-import MetricsTags from '../MetricsTags';
+import MetricsTags from '../metrics/MetricsTags';
 import { abbrNum } from '../../utils/abbrNum';
 import { ChartLayout } from './ChartLayout';
 import { AdBreakdownModel, ChartType } from '../../hooks/AdBreakdownModel';
@@ -330,7 +330,7 @@ const XTick = (props: TickRendererProps) => {
         size={48}
         title={truncatedText}
         href={item['thumbnailUrl']}
-        clip-path='inset(0% round 4px)'
+        clip-path='inset(0% round 2px)'
         xBandwidth={context.xBandwidth}
         onClick={() => context.openData(item)}
       />
@@ -360,7 +360,7 @@ export function SVGThumbnail(
   const [hoverState, setHoverState] = useState(false);
 
   const x = props.x - size / 2;
-  const y = props.y - 8;
+  const y = props.y - 6;
 
   return (
     <g
@@ -376,7 +376,7 @@ export function SVGThumbnail(
         height={size + 4}
         rx='4'
         ry='4'
-        strokeWidth='3'
+        strokeWidth='2'
         className={classNames(
           'imageBorder stroke-primary-5 fill-white',
           hoverState ? 'opacity-100' : 'opacity-70'

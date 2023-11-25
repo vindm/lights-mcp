@@ -5,7 +5,7 @@ import { PlusIcon } from '@heroicons/react/20/solid';
 import { FunnelIcon, TrashIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import Button from './Button';
 import { Dropdown } from './Dropdown';
-import MenuFilter from '#/src/components/Filters/MenuFilter';
+import MenuFilter from '#/src/components/filters/MenuFilter';
 
 const FIELDNAME_OPTIONS = [
   { label: 'Ad name', value: 'adName' },

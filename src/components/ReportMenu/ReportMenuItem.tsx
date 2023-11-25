@@ -18,7 +18,7 @@ import {
 import { ContentItemTreeItem } from '../../types/ContentItemTreeItem';
 import Link from 'next/link';
 import chartIcon from '#/src/assets/icoons/chart-line.svg';
-import { DropdownButton, DropdownMenuSeparator } from '#/src/components/Dropdown';
+import { DropdownButton, DropdownMenuSeparatorPlaceholder } from '#/src/components/Dropdown';
 import { PlusIcon } from '@heroicons/react/24/solid';
 import { Dropdown } from '#/src/components/Dropdown';
 import { Separator } from 'react-aria-components';
