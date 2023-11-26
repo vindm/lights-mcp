@@ -8,16 +8,27 @@ export const useVisualizationData = (props: {
 }) => {
   const { model, defaultSelectedCount = 8 } = props;
 
-  const [visualizedItems, setVisualizedItems] = useState<string[]>([]);
+  const [visualizedItems, setVisualizedItems] = useState<
+    {
+      title: string;
+      countAdId: number;
+    }[]
+  >([]);
   const { data, isLoading } = useGetQueryResult(model, ChartType.TABLE);
 
   const lastResponseItems = useRef<string>('');
 
   useEffect(() => {
-    const responseItems = data?.result.map((it) => it[model.modelData.breakdown]);
+    const responseItems = data?.result.map((it) => ({
+      title: it[model.modelData.breakdown],
+      countAdId: it.countAdId
+    }));
 
-    if (responseItems && responseItems.join('') !== lastResponseItems.current) {
-      lastResponseItems.current = responseItems.join('');
+    if (
+      responseItems &&
+      responseItems.map((it) => it.title).join('') !== lastResponseItems.current
+    ) {
+      lastResponseItems.current = responseItems.map((it) => it.title).join('');
 
       const items = responseItems.slice(0, defaultSelectedCount);
 

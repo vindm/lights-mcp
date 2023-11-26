@@ -37,7 +37,7 @@ interface AdBreakdownTableProps {
   openData: (item: any) => void;
   width: number;
   itemsSelected: string[];
-  onItemsSelectionChanged: (items: string[]) => void;
+  onItemsSelectionChanged: (items: { title: string; countAdId: number }[]) => void;
 }
 
 const CELL_PLACEHOLDER = 'LOADING';
@@ -252,12 +252,20 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
             {rowModel.rows.map((row, rowIndex) => {
               const rowsLength = rowModel.rows.length;
               const isLastRow = rowIndex === rowsLength - 1;
-              const isRowSelected = itemsSelected.includes(row.original[modelData.breakdown]);
+              const isRowSelected = itemsSelected.some(
+                (it) => it.title === row.original[modelData.breakdown]
+              );
               const handleRowSelection = (isSelected: boolean) =>
                 onItemsSelectionChanged(
                   isSelected
-                    ? [...itemsSelected, row.original[modelData.breakdown]]
-                    : itemsSelected.filter((it) => it !== row.original[modelData.breakdown])
+                    ? [
+                        ...itemsSelected,
+                        {
+                          title: row.original[modelData.breakdown],
+                          countAdId: row.original.countAdId
+                        }
+                      ]
+                    : itemsSelected.filter((it) => it.title !== row.original[modelData.breakdown])
                 );
               const visibleCells = row.getVisibleCells();
 

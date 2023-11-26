@@ -41,7 +41,10 @@ type BarChartProps = {
   openData?: (item: any) => void;
   modelFields: ModelFields[];
   disabled?: boolean;
-  itemsSelected: string[];
+  itemsSelected: {
+    title: string;
+    countAdId?: number;
+  }[];
 };
 
 const lineColor = 'rgb(239, 236, 227)';
@@ -62,9 +65,15 @@ export default function BarChart(props: BarChartProps) {
 
   useEffect(() => {
     if (queryResult) {
-      const slicedResult = queryResult.filter((it) =>
-        itemsSelected.includes(it[modelData.breakdown])
-      );
+      const slicedResult = queryResult
+        .filter((it) =>
+          itemsSelected.some((selected) => selected.title === it[modelData.breakdown])
+        )
+        .map((it) => ({
+          ...it,
+          countAdId: itemsSelected.find((selected) => selected.title === it[modelData.breakdown])
+            .countAdId
+        }));
 
       setData(
         model.postProcessing && slicedResult ? model.postProcessing(slicedResult) : slicedResult
@@ -165,13 +174,13 @@ export default function BarChart(props: BarChartProps) {
 
   const handlePointerMove = useCallback(
     (event: React.PointerEvent<SVGGElement>, tooltipData: BarGroupTooltipData) => {
-      const containerX = 'clientX' in event ? event.clientX : 0;
-      const containerY = 'clientY' in event ? event.clientY : 0;
+      const tooltipLeft = 'clientX' in event ? event.clientX : 0;
+      const tooltipTop = 'clientY' in event ? event.clientY : 0;
 
       showTooltip({
         tooltipData,
-        tooltipLeft: containerX,
-        tooltipTop: containerY
+        tooltipLeft,
+        tooltipTop
       });
     },
     [showTooltip]
@@ -282,7 +291,9 @@ export default function BarChart(props: BarChartProps) {
                       const onMouseMove = (e: React.PointerEvent<SVGGElement>) => {
                         handlePointerMove(e, {
                           barGroup,
-                          title: data[barGroupIndex][loadedBreakdown]
+                          title: data[barGroupIndex][loadedBreakdown],
+                          thumbnailUrl: data[barGroupIndex].thumbnailUrl,
+                          adsCount: data[barGroupIndex].countAdId
                         });
                       };
 

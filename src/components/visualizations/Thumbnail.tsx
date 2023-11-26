@@ -23,7 +23,7 @@ export const Thumbnail = (props: Partial<HTMLImageElement>) => {
           <img
             alt={'Ad image'}
             {...rest}
-            className='max-w-none rounded-md'
+            className='max-w-none rounded-md object-cover'
             onLoad={() => {
               setLoading(false);
             }}

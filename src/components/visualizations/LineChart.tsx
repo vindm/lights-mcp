@@ -1,4 +1,8 @@
 'use client';
+import React, { createContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { animated, useSpring } from 'react-spring';
+import debounce from 'lodash/debounce';
+import classNames from 'classnames';
 import { scaleLinear, scaleOrdinal, scaleTime } from '@visx/scale';
 import { useTooltip, useTooltipInPortal } from '@visx/tooltip';
 import { localPoint } from '@visx/event';
@@ -6,23 +10,20 @@ import { AxisBottom, AxisLeft } from '@visx/axis';
 import { timeFormat } from 'd3-time-format';
 import { Group } from '@visx/group';
 import { Text } from '@visx/text';
-import React, { createContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { objectHash } from '../../utils/objectHash';
-import { getMeasurementOptions, useGetModelFields, useGetQueryResult } from '#/src/api/datamodel';
-import { abbrNum } from '../../utils/abbrNum';
-import { ChartLayout } from './ChartLayout';
 import { Bar, Circle, line } from '@visx/shape';
 import { voronoi } from '@visx/voronoi';
-import { AdBreakdownModel, ChartType } from '../../hooks/AdBreakdownModel';
 import { AddSVGProps } from '@visx/shape/lib/types';
 import { LinePathProps } from '@visx/shape/lib/shapes/LinePath';
-import { classNames } from '../../utils/classNames';
-import debounce from 'lodash/debounce';
-import { animated, useSpring } from 'react-spring';
-import { LoadingScreen } from '#/src/components/visualizations/LoadingScreen';
-import { COLORS, formatBreakdownLabel } from '#/src/components/visualizations/utils';
+import { getMeasurementOptions, useGetModelFields, useGetQueryResult } from '#/src/api/datamodel';
+import { objectHash } from '#/src/utils/objectHash';
+import { abbrNum } from '#/src/utils/abbrNum';
+import { AdBreakdownModel, ChartType } from '#/src/hooks/AdBreakdownModel';
 import MenuFilter from '#/src/components/filters/MenuFilter';
-import { Thumbnail } from '#/src/components/visualizations/Thumbnail';
+import { COLORS, formatBreakdownLabel } from './utils';
+import { ChartLayout } from './ChartLayout';
+import { LoadingScreen } from './LoadingScreen';
+import { Thumbnail } from './Thumbnail';
+import { ChartTooltip } from './ChartTooltip';
 
 const BarChartContext = createContext({
   data: [],
@@ -38,6 +39,10 @@ type LineChartProps = {
   model: AdBreakdownModel;
   width: number;
   height: number;
+  itemsSelected: {
+    title: string;
+    countAdId?: number;
+  }[];
   openData?: (data: any) => void;
 };
 
@@ -66,7 +71,7 @@ interface UseTypedTooltipReturn {
 }
 
 export default function LineChart(props: LineChartProps) {
-  const model = props.model;
+  const { model, itemsSelected } = props;
   const modelData = model.modelData;
 
   const { data: queryResult, isLoading } = useGetQueryResult(model, ChartType.LINE);
@@ -86,10 +91,16 @@ export default function LineChart(props: LineChartProps) {
       const allKeys = [
         ...new Set((queryResult.result || []).map((d) => d[modelData.breakdown]))
       ] as string[];
-      const k = allKeys.slice(0, 8);
-      const slicedResult = (queryResult.result || []).filter((d) =>
-        k.includes(d[modelData.breakdown])
-      );
+      const k = allKeys.filter((it) => itemsSelected.some((selected) => selected.title === it));
+
+      const slicedResult = (queryResult.result || [])
+        .filter((d) => k.includes(d[modelData.breakdown]))
+        .map((d) => ({
+          ...d,
+          countAdId: itemsSelected.find((selected) => selected.title === d[modelData.breakdown])
+            .countAdId
+        }));
+
       setData([
         k,
         modelData.breakdown,
@@ -97,7 +108,7 @@ export default function LineChart(props: LineChartProps) {
       ]);
       setMeasurement(modelData.vizMeasurements.LINE[0]);
     }
-  }, [queryResult]);
+  }, [queryResult, itemsSelected]);
 
   const series = keys.map((k) => {
     const value = data.filter((d) => d[breakdown] === k)[0];
@@ -160,7 +171,7 @@ export default function LineChart(props: LineChartProps) {
 
   // If you don't want to use a Portal, simply replace `TooltipInPortal` below with
   // `Tooltip` or `TooltipWithBounds` and remove `containerRef`
-  const { containerRef, TooltipInPortal } = useTooltipInPortal({
+  const { containerRef, TooltipInPortal, containerBounds } = useTooltipInPortal({
     // use TooltipWithBounds
     detectBounds: true,
     // when tooltip containers are scrolled, this will correctly update the Tooltip position
@@ -178,31 +189,31 @@ export default function LineChart(props: LineChartProps) {
     [props.width, props.height, xScale, yScale]
   );
 
-  const handleMouseOver = (event: any) => {
-    console.log(event.target, event.target.ownerSVGElement);
-    const point = localPoint(event.target.ownerSVGElement, event);
+  const handleMouseOver = (event: React.PointerEvent<SVGGElement>) => {
+    const point = localPoint(event.target['ownerSVGElement'] as Element, event);
     const neighborRadius = 50;
-    if (point) {
-      const closest = voronoiLayout.find(
-        point.x - margin.left,
-        point.y - margin.top,
-        neighborRadius
-      );
-      if (closest) {
-        console.log('CLOSEST', point, closest);
-        showTooltip({
-          tooltipLeft: xScale(closest.data.dateStart),
-          tooltipTop: yScale(closest.data[measurement]),
-          tooltipData: closest.data
-        });
-      }
+
+    if (!point) {
+      return;
+    }
+
+    const closest = voronoiLayout.find(point.x - margin.left, point.y - margin.top, neighborRadius);
+
+    console.log(closest);
+
+    if (closest) {
+      showTooltip({
+        tooltipLeft: (xScale(closest.data.dateStart) || 0) + containerBounds.left + margin.left,
+        tooltipTop: (yScale(closest.data[measurement]) || 0) + containerBounds.top + margin.top,
+        tooltipData: closest.data
+      });
     }
   };
 
   return (
     <ChartLayout
       model={model}
-      selectedChartType={'LINE'}
+      selectedChartType={ChartType.LINE}
       chartOptions={
         <div className='flex-1'>
           {measurementOptions && (
@@ -301,34 +312,15 @@ export default function LineChart(props: LineChartProps) {
                 height={props.height}
                 fill='transparent'
                 rx={14}
-                onMouseMove={handleMouseOver}
-                onMouseLeave={() => hideTooltip()}
+                onPointerMove={handleMouseOver}
+                onPointerLeave={hideTooltip}
               />
-
-              {tooltipOpen && (
-                <TooltipInPortal
-                  // set this to random so it correctly updates with parent bounds
-                  key={Math.random()}
-                  left={margin.left + tooltipLeft!}
-                  top={margin.top + tooltipTop!}
-                >
-                  {model.includeThumbnail() && (
-                    <img src={tooltipData!.thumbnailUrl} className='w-16 h-16 object-cover' />
-                  )}
-                  <b>{tooltipData![modelData.breakdown]}</b>
-                  <br />
-                  Date: {timeFormat('%b %d')(new Date(tooltipData!.dateStart))}
-                  <br />
-                  {firstMeasurementName}:{' '}
-                  {getLabel({ key: measurement, value: tooltipData![measurement] })}
-                </TooltipInPortal>
-              )}
             </svg>
             <div className='flex gap-3 p-2 justify-center'>
               {keys.map((k) => {
                 const firstValue = data.find((d) => d[breakdown] === k);
                 return (
-                  <div>
+                  <div key={k}>
                     <div
                       className='border-2 border-solid relative rounded-md hover:opacity-60 cursor-pointer'
                       onClick={() => props.openData(firstValue)}
@@ -338,7 +330,7 @@ export default function LineChart(props: LineChartProps) {
                         <Thumbnail
                           width={48}
                           height={48}
-                          className='m-1 rounded-md w-12 h-12'
+                          className='m-px rounded-md w-12 h-12'
                           src={firstValue?.thumbnailUrl}
                         />
                       )}
@@ -359,8 +351,24 @@ export default function LineChart(props: LineChartProps) {
             </div>
           </BarChartContext.Provider>
         )}
-        {/*query?.query && <Tooltip text={query.query}><a href="#" className="text-indigo-600 mt-5">See sql
-                query</a></Tooltip>*/}
+        <ChartTooltip
+          isOpen={tooltipOpen}
+          position={{ x: tooltipLeft || 0, y: tooltipTop || 0 }}
+          title={tooltipData?.[modelData.breakdown]}
+          adsCount={tooltipData?.countAdId}
+          thumbnailUrl={model.includeThumbnail() && tooltipData?.thumbnailUrl}
+        >
+          <div className={'flex items-center gap-x-1'}>
+            <div className={'grow'}>Date</div>
+            <div>{timeFormat('%b %d')(new Date(tooltipData?.dateStart))}</div>
+          </div>
+          <div className={'flex items-center gap-x-1'}>
+            <div className={'grow'}>{firstMeasurementName}</div>
+            <div>
+              {tooltipData && getLabel({ key: measurement, value: tooltipData?.[measurement] })}
+            </div>
+          </div>
+        </ChartTooltip>
       </div>
     </ChartLayout>
   );

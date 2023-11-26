@@ -66,7 +66,13 @@ export function ReportContent(props: ReportContent) {
               />
             )}
             {isCompleted && selectedChartType === ChartType.LINE && (
-              <LineChart model={model} width={parent.width} height={450} openData={setModalData} />
+              <LineChart
+                itemsSelected={visualizedItems}
+                model={model}
+                width={parent.width}
+                height={450}
+                openData={setModalData}
+              />
             )}
 
             <div className='mt-6'>
