@@ -19,9 +19,7 @@ export const BarGroupTooltip: React.FC<{
     <ChartTooltip
       noArrow
       isOpen={isOpen}
-      variant={'light'}
       position={position}
-      place={'right'}
       title={tooltipData?.title}
       adsCount={tooltipData?.adsCount}
       thumbnailUrl={tooltipData?.thumbnailUrl}
@@ -41,7 +39,6 @@ export const BarGroupTooltip: React.FC<{
             </div>
           );
         })}
-        <div className={'flex'}></div>
       </div>
     </ChartTooltip>
   );
