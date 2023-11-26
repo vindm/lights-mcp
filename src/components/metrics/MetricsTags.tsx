@@ -47,28 +47,26 @@ export default function MetricsTags(props: MeasurementTagsProps) {
     >
       <TagList className='contents' items={valueAsArray}>
         {(item) => (
-          <React.Fragment key={item.value}>
-            <Button
-              size={'xs'}
-              color='tertiary'
-              id={item.value}
-              isStatic
-              className={`metric-tag-tooltip-${item.value} cursor-default [&>div]:flex [&>div]:items-center [&>div]:gap-2`}
-              component={(props) => <Tag {...props} />}
-            >
-              {props.colorScale ? (
-                <div
-                  data-tooltip-id={`metric-tag-tooltip-${item.value}`}
-                  className='w-4 h-4 mr-1 inline-block rounded-full'
-                  style={{ backgroundColor: props.colorScale(item.value) }}
-                />
-              ) : null}
-              {item.label}
-              <AriaButton slot='remove' className='text-gray-500 hover:text-black'>
-                <XMarkIcon className='h-4 w-4' />
-              </AriaButton>
-            </Button>
-          </React.Fragment>
+          <Button
+            key={item.value}
+            size={'xs'}
+            color='tertiary'
+            id={item.value}
+            isStatic
+            className={`metric-tag-tooltip-${item.value} cursor-default [&>div]:flex [&>div]:items-center [&>div]:gap-2`}
+            component={Tag}
+          >
+            {props.colorScale ? (
+              <div
+                className='w-4 h-4 mr-1 inline-block rounded-full'
+                style={{ backgroundColor: props.colorScale(item.value) }}
+              />
+            ) : null}
+            {item.label}
+            <AriaButton slot='remove' className='text-gray-500 hover:text-black'>
+              <XMarkIcon className='h-4 w-4' />
+            </AriaButton>
+          </Button>
         )}
       </TagList>
 

@@ -4,7 +4,7 @@ import { useGetModelFields } from '#/src/api/datamodel';
 import Sidebar from './Sidebar';
 import { ChartBarIcon, PhotoIcon } from '@heroicons/react/20/solid';
 import { AdBreakdownModelValue } from '../hooks/AdBreakdownModel';
-import BarChart from './visualizations/BarChart';
+import BarChart from './visualizations/BarChart/BarChart';
 import { ParentSize } from '@visx/responsive';
 import { AdBreakdownTable } from './visualizations/AdBreakdownTable/AdBreakdownTable';
 import deepClone from 'deep-clone';

@@ -65,7 +65,7 @@ export const DropdownMenuSection: React.FC<{
   return (
     <Section>
       {header ? (
-        <Header className={'my-1 mx-2 text-sm text-gray-500 border border-transparent'}>
+        <Header className={'my-1 mx-2 text-xs text-gray-500 border border-transparent'}>
           {header}
         </Header>
       ) : null}
@@ -108,9 +108,9 @@ export const DropdownMenuItem: React.FC<{
         <div className={'flex grow justify-between gap-6 items-center'}>
           <div className={'flex grow items-center gap-2 pr-6'}>
             {!selectionMode ? null : isSelected ? (
-              <CheckIcon className='h-5 w-5 text-gray-500' />
+              <CheckIcon className='h-4 w-4 text-gray-400' />
             ) : (
-              <div className='h-5 w-5 inline-block'></div>
+              <div className='h-4 w-4 inline-block'></div>
             )}
             {item.label}
           </div>

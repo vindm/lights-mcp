@@ -336,15 +336,15 @@ export default function LineChart(props: LineChartProps) {
                     >
                       {model.includeThumbnail() && (
                         <Thumbnail
-                          width={64}
-                          height={64}
-                          className='m-1 rounded-md w-16 h-16'
+                          width={48}
+                          height={48}
+                          className='m-1 rounded-md w-12 h-12'
                           src={firstValue?.thumbnailUrl}
                         />
                       )}
                     </div>
                     {firstValue && model.includeThumbnail() && (
-                      <div style={{ width: 72, height: 72 }} className='text-xs py-2 truncate'>
+                      <div style={{ width: 56, height: 56 }} className='text-xs py-2 truncate'>
                         {firstValue[modelData.breakdown]}
                       </div>
                     )}

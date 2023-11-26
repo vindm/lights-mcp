@@ -15,14 +15,17 @@ import { FieldQuery } from '#/src/types/FieldQuery';
 import { objectHash } from '#/src/utils/objectHash';
 import { AdBreakdownModel, ChartType } from '#/src/hooks/AdBreakdownModel';
 import { Tooltip } from '#/src/components/Tooltip';
+import {
+  getMetricCardDataFromField,
+  MetricCard,
+  MetricCardProps
+} from '#/src/components/metrics/MetricCard';
+import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
 import { formatURLLabel, getCellSize, getFieldDefaultColumnSize, getHeaderSize } from '../utils';
 import { Thumbnail } from '../Thumbnail';
-import { MeasurementMenu } from './MeasurementMenu';
 import { ColSorter } from './ColSorter';
 import { ColResizer } from './ColResizer';
 import { RowCheckbox } from './RowCheckbox';
-import { getMetricCardDataFromField, MetricCard, MetricCardProps } from '../../metrics/MetricCard';
-import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
 
 const columnHelper = createColumnHelper<any>();
 
@@ -148,7 +151,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     data: isLoading ? placeholderData : queryResultMemo,
     columns,
     defaultColumn: {
-      minSize: 0,
+      minSize: 50,
       size: Number.MAX_SAFE_INTEGER,
       maxSize: Number.MAX_SAFE_INTEGER
     },

@@ -1,20 +1,28 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { scaleBand, scaleLinear, scaleOrdinal } from '@visx/scale';
-import { AxisBottom, AxisLeft, AxisRight } from '@visx/axis';
 import type { TickRendererProps } from '@visx/axis';
+import { AxisBottom, AxisLeft, AxisRight } from '@visx/axis';
+import { useTooltip, useTooltipInPortal } from '@visx/tooltip';
 import { Group } from '@visx/group';
 import { Text } from '@visx/text';
-import { getMeasurementOptions, useGetModelFields, useGetQueryResult } from '#/src/api/datamodel';
-import MetricsTags from '../metrics/MetricsTags';
-import { abbrNum } from '../../utils/abbrNum';
-import { ChartLayout } from './ChartLayout';
-import { AdBreakdownModel, ChartType } from '../../hooks/AdBreakdownModel';
-import { classNames } from '../../utils/classNames';
-import AdvancedBarGroup from './AdvancedBarGroup';
-import { LoadingScreen } from './LoadingScreen';
-import { COLORS, formatBreakdownLabel } from './utils';
-import { MotionBar } from './MotionBar';
+import {
+  getMeasurementOptions,
+  useGetModelFields,
+  useGetQueryResult,
+  ModelFields
+} from '#/src/api/datamodel';
+import { abbrNum } from '#/src/utils/abbrNum';
+import { AdBreakdownModel, ChartType } from '#/src/hooks/AdBreakdownModel';
+import MetricsTags from '#/src/components/metrics/MetricsTags';
+import { COLORS, formatBreakdownLabel } from '../utils';
+import { MotionBar } from '../MotionBar';
+import { ChartLayout } from '../ChartLayout';
+import AdvancedBarGroup from '../AdvancedBarGroup';
+import { LoadingScreen } from '../LoadingScreen';
+import { BarGroupTooltip, BarGroupTooltipData } from './BarGroupTooltip';
+import { SVGThumbnail } from './SVGThumbnail';
+import { getLabelForBar } from './getLabelForBar';
 
 const BarChartContext = createContext({
   data: [],
@@ -31,7 +39,7 @@ type BarChartProps = {
   width: number;
   height: number;
   openData?: (item: any) => void;
-  modelFields: any[];
+  modelFields: ModelFields[];
   disabled?: boolean;
   itemsSelected: string[];
 };
@@ -139,29 +147,40 @@ export default function BarChart(props: BarChartProps) {
     openData: props.openData
   };
 
-  function getLabelForBar(bar: any) {
-    const { key, value } = bar;
-    const format = props.modelFields.filter((it) => it.propertyName === key)[0]?.renderFormat;
+  const { containerRef } = useTooltipInPortal({
+    scroll: true,
+    detectBounds: true
+  });
 
-    if (value == null) {
-      return 'None';
-    }
+  const {
+    showTooltip,
+    hideTooltip,
+    tooltipOpen,
+    tooltipData,
+    tooltipLeft = 0,
+    tooltipTop = 0
+  } = useTooltip<BarGroupTooltipData>({
+    tooltipOpen: false
+  });
 
-    if (format == 'PERCENTAGE') {
-      return abbrNum(roundToDecimal(value * 100)) + '%';
-    }
+  const handlePointerMove = useCallback(
+    (event: React.PointerEvent<SVGGElement>, tooltipData: BarGroupTooltipData) => {
+      const containerX = 'clientX' in event ? event.clientX : 0;
+      const containerY = 'clientY' in event ? event.clientY : 0;
 
-    if (format == 'USD') {
-      return '$' + abbrNum(roundToDecimal(value));
-    } else {
-      return abbrNum(roundToDecimal(value));
-    }
-  }
+      showTooltip({
+        tooltipData,
+        tooltipLeft: containerX,
+        tooltipTop: containerY
+      });
+    },
+    [showTooltip]
+  );
 
   return (
     <ChartLayout
       model={model}
-      selectedChartType={'BAR'}
+      selectedChartType={ChartType.BAR}
       chartOptions={
         measurementOptions && (
           <MetricsTags
@@ -186,6 +205,7 @@ export default function BarChart(props: BarChartProps) {
         {data && (
           <BarChartContext.Provider value={contextValue}>
             <svg
+              ref={containerRef}
               width={dynamicWidth}
               height={props.height}
               viewBox={`0 0 ${dynamicWidth} ${props.height}`}
@@ -258,53 +278,70 @@ export default function BarChart(props: BarChartProps) {
                   color={colorScale}
                 >
                   {(barGroups) =>
-                    barGroups.map((barGroup, barGroupIndex) => (
-                      <Group
-                        key={`bar-group-${barGroup.index}-${loadedBreakdown}`}
-                        left={barGroup.x0}
-                      >
-                        <AnimatePresence>
-                          {barGroup.bars.map((bar, barIndex) => {
-                            const index = barGroupIndex * keys.length + barIndex;
-                            return (
-                              <MotionBar
-                                x={bar.x}
-                                y={bar.y}
-                                width={bar.width}
-                                index={index}
-                                key={`bar-group-${barGroupIndex}-${barIndex}`}
-                                height={bar.height}
-                                yMax={yMax}
-                                radius={16}
-                                fill={bar.color}
-                              />
-                            );
-                          })}
-                        </AnimatePresence>
-                        {barGroup.bars.map((bar) => (
-                          <Text
-                            key={`bar-group-${barGroup.index}-${barGroup.x0}-${bar.key}-b`}
-                            x={bar.x + bar.width / 2}
-                            y={bar.y}
-                            fill={labelColor}
-                            fontSize={12}
-                            dy={'-.5em'}
-                            width={bar.width}
-                            textAnchor='middle'
-                          >
-                            {getLabelForBar(bar)}
-                          </Text>
-                        ))}
-                      </Group>
-                    ))
+                    barGroups.map((barGroup, barGroupIndex) => {
+                      const onMouseMove = (e: React.PointerEvent<SVGGElement>) => {
+                        handlePointerMove(e, {
+                          barGroup,
+                          title: data[barGroupIndex][loadedBreakdown]
+                        });
+                      };
+
+                      return (
+                        <Group
+                          key={`bar-group-${barGroup.index}-${loadedBreakdown}`}
+                          left={barGroup.x0}
+                          onPointerMove={onMouseMove}
+                          onPointerLeave={hideTooltip}
+                          fill={'white'}
+                          pointerEvents={'bounding-box'}
+                        >
+                          <AnimatePresence>
+                            {barGroup.bars.map((bar, barIndex) => {
+                              const index = barGroupIndex * keys.length + barIndex;
+                              return (
+                                <MotionBar
+                                  x={bar.x}
+                                  y={bar.y}
+                                  width={bar.width}
+                                  index={index}
+                                  key={`bar-group-${barGroupIndex}-${barIndex}`}
+                                  height={bar.height}
+                                  yMax={yMax}
+                                  radius={16}
+                                  fill={bar.color}
+                                />
+                              );
+                            })}
+                          </AnimatePresence>
+                          {barGroup.bars.map((bar) => (
+                            <Text
+                              key={`bar-group-${barGroup.index}-${barGroup.x0}-${bar.key}-b`}
+                              x={bar.x + bar.width / 2}
+                              y={bar.y}
+                              className={'fill-gray-600 stroke-white stroke-2 text-xs'}
+                              paintOrder={'stroke'}
+                              dy={'-.5em'}
+                              width={bar.width}
+                              textAnchor='middle'
+                            >
+                              {getLabelForBar(bar, modelFields)}
+                            </Text>
+                          ))}
+                        </Group>
+                      );
+                    })
                   }
                 </AdvancedBarGroup>
               </Group>
             </svg>
+            <BarGroupTooltip
+              isOpen={tooltipOpen}
+              tooltipData={tooltipData}
+              position={{ x: tooltipLeft, y: tooltipTop }}
+              modelFields={modelFields}
+            />
           </BarChartContext.Provider>
         )}
-        {/*query?.query && <Tooltip text={query.query}><a href="#" className="text-indigo-600 mt-5">See sql
-                query</a></Tooltip>*/}
       </div>
     </ChartLayout>
   );
@@ -326,11 +363,12 @@ const XTick = (props: TickRendererProps) => {
   if (item && context.includeThumbnail) {
     return (
       <SVGThumbnail
-        {...props}
+        x={props.x}
+        y={props.y}
         size={48}
         title={truncatedText}
         href={item['thumbnailUrl']}
-        clip-path='inset(0% round 2px)'
+        clipPath='inset(0% round 2px)'
         xBandwidth={context.xBandwidth}
         onClick={() => context.openData(item)}
       />
@@ -345,83 +383,3 @@ const XTick = (props: TickRendererProps) => {
     );
   }
 };
-
-export function SVGThumbnail(
-  props: React.SVGProps<SVGImageElement> & {
-    x: number;
-    y: number;
-    size: number;
-    xBandwidth: number;
-    title?: string;
-  }
-) {
-  const { size, xBandwidth, title, onClick, ...rest } = props;
-  const [failed, setFailed] = useState(false);
-  const [hoverState, setHoverState] = useState(false);
-
-  const x = props.x - size / 2;
-  const y = props.y - 6;
-
-  return (
-    <g
-      className={'cursor-pointer text-gray-500'}
-      onMouseEnter={() => setHoverState(true)}
-      onMouseLeave={() => setHoverState(false)}
-      onClick={onClick}
-    >
-      <rect
-        x={x - 2}
-        y={y - 2}
-        width={size + 4}
-        height={size + 4}
-        rx='4'
-        ry='4'
-        strokeWidth='2'
-        className={classNames(
-          'imageBorder stroke-primary-5 fill-white',
-          hoverState ? 'opacity-100' : 'opacity-70'
-        )}
-      />
-      {failed ? (
-        <svg
-          x={x - 2.25 + size / 2 - 19.5 / 2}
-          y={y - 2.25 - 2 + size / 2 - 15 / 2}
-          stroke='currentColor'
-          fill='none'
-        >
-          <path
-            stroke-linecap='round'
-            stroke-linejoin='round'
-            d='M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z'
-          />
-        </svg>
-      ) : (
-        <image
-          {...rest}
-          x={x}
-          y={y}
-          width={size}
-          height={size}
-          onError={() => {
-            setFailed(true);
-          }}
-        />
-      )}
-      {title ? (
-        <text
-          textAnchor={'middle'}
-          className='text-xs'
-          x={props.x}
-          y={y + 48 + 20}
-          width={xBandwidth}
-        >
-          {title}
-        </text>
-      ) : null}
-    </g>
-  );
-}
-
-function roundToDecimal(num) {
-  return Math.round((num + Number.EPSILON) * 100) / 100;
-}
