@@ -1,9 +1,8 @@
 'use client';
 import React from 'react';
 import { Separator } from 'react-aria-components';
-import classNames from 'classnames';
-import Button from './Button';
-import { Dropdown, DropdownProps, DropdownMenuSeparatorPlaceholder } from './Dropdown';
+import Button from '../Button';
+import { Dropdown, DropdownProps, DropdownMenuSeparatorPlaceholder } from './';
 
 export type DropdownButtonsMenuProps = Omit<DropdownProps, 'children'> & {
   items: (
@@ -23,8 +22,8 @@ export default function DropdownButtonsMenu(props: DropdownButtonsMenuProps) {
 
   return (
     <Dropdown {...rest}>
-      {items.map((item, index) =>
-        item === DropdownMenuSeparatorPlaceholder ? (
+      {items.map((item, index) => {
+        return item === DropdownMenuSeparatorPlaceholder ? (
           <Separator key={index} className='bg-gray-300 h-[1px] mx-2 my-1' />
         ) : (
           <Button
@@ -37,8 +36,8 @@ export default function DropdownButtonsMenu(props: DropdownButtonsMenuProps) {
             {typeof item.icon === 'function' ? <item.icon className='h-4 w-4' /> : item.icon}
             {item.label}
           </Button>
-        )
-      )}
+        );
+      })}
     </Dropdown>
   );
 }

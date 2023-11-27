@@ -7,7 +7,7 @@ import { useWorkspace } from '../../context/session/hooks/useWorkspace';
 import { useCognitoLogout } from '../../context/session/hooks/useCognitoLogout';
 import DropdownButtonsMenu, {
   DropdownButtonsMenuProps
-} from '#/src/components/DropdownButtonsMenu';
+} from '#/src/components/Dropdown/DropdownButtonsMenu';
 import { DropdownMenuSeparatorPlaceholder } from '#/src/components/Dropdown';
 import AvatarInitials from '../AvatarInitials';
 

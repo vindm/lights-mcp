@@ -1,23 +1,26 @@
 'use client';
-import {init} from 'emoji-mart';
-import {PlusIcon} from '@heroicons/react/24/solid';
-import {useMutation} from '@tanstack/react-query';
-import {useWorkspace} from '../../context/session/hooks/useWorkspace';
-import React, {useCallback, useEffect, useMemo, useState} from 'react';
-import {Disposable, Tree, TreeItemIndex, UncontrolledTreeEnvironment} from 'react-complex-tree';
-import {updateContentItemChildrenApi, useCreateContentItem, useGetContentItems} from '#/src/api/contentItem';
-import {ContentItemUpdateModal} from './ContentItemUpdateModal';
+import { init } from 'emoji-mart';
+import { PlusIcon } from '@heroicons/react/24/solid';
+import { useMutation } from '@tanstack/react-query';
+import { useWorkspace } from '../../context/session/hooks/useWorkspace';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Disposable, Tree, TreeItemIndex, UncontrolledTreeEnvironment } from 'react-complex-tree';
+import {
+  updateContentItemChildrenApi,
+  useCreateContentItem,
+  useGetContentItems
+} from '#/src/api/contentItem';
+import { ContentItemUpdateModal } from './ContentItemUpdateModal';
 import data from '@emoji-mart/data';
-import {EventEmitter} from 'react-complex-tree/lib/esnext/EventEmitter';
-import {ContentItemDeleteModal} from './ContentItemDeleteModal';
-import {ContentItem} from '../../types/ContentItem';
-import {ReportMenuItem} from './ReportMenuItem';
-import {ContentItemTreeItem} from '../../types/ContentItemTreeItem';
-import {useToTreeItem} from '../../hooks/useToTreeItem';
-import {usePathname, useRouter} from 'next/navigation';
+import { EventEmitter } from 'react-complex-tree/lib/esnext/EventEmitter';
+import { ContentItemDeleteModal } from './ContentItemDeleteModal';
+import { ContentItem } from '../../types/ContentItem';
+import { ReportMenuItem } from './ReportMenuItem';
+import { ContentItemTreeItem } from '../../types/ContentItemTreeItem';
+import { useToTreeItem } from '../../hooks/useToTreeItem';
+import { usePathname, useRouter } from 'next/navigation';
 import Loader from '#/src/components/Loader';
-import DropdownButtonsMenu from '#/src/components/DropdownButtonsMenu';
-import {DropdownButton} from '#/src/components/Dropdown';
+import { DropdownButton, DropdownButtonsMenu } from '#/src/components/Dropdown';
 
 init({ data });
 
@@ -151,9 +154,9 @@ export default function ReportMenu() {
       <div className='flex pb-4 px-6'>
         <DropdownButtonsMenu
           width={'56'}
-          buttonProps={{color: 'primary', size: 'md'}}
+          buttonProps={{ color: 'primary', size: 'md' }}
           Button={(buttonProps) => (
-              <DropdownButton {...buttonProps}>
+            <DropdownButton {...buttonProps}>
               <PlusIcon className={'h-4 w-4 mr-1 flex-0 text-gray-50'} />
               New report
             </DropdownButton>

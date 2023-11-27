@@ -4,13 +4,10 @@ import {
   DocumentChartBarIcon,
   FolderIcon,
   PencilSquareIcon,
-  TrashIcon,
-  ChartBarSquareIcon
+  TrashIcon
 } from '@heroicons/react/24/outline';
 import { classNames } from '../../utils/classNames';
-import { IconDropdown } from '../IconDropdown';
 import {
-  EllipsisVerticalIcon,
   ChevronDownIcon,
   ChevronRightIcon,
   EllipsisHorizontalIcon
@@ -18,11 +15,9 @@ import {
 import { ContentItemTreeItem } from '../../types/ContentItemTreeItem';
 import Link from 'next/link';
 import chartIcon from '#/src/assets/icoons/chart-line.svg';
-import { DropdownButton, DropdownMenuSeparatorPlaceholder } from '#/src/components/Dropdown';
-import { PlusIcon } from '@heroicons/react/24/solid';
-import { Dropdown } from '#/src/components/Dropdown';
-import { Separator } from 'react-aria-components';
-import Button from '#/src/components/Button';
+import { DropdownMenuSeparatorPlaceholder } from '#/src/components/Dropdown';
+
+import DropdownButtonsMenu from '#/src/components/Dropdown/DropdownButtonsMenu';
 
 export function getIcon(contentItem: ContentItemTreeItem) {
   if (contentItem.isFolder) {
@@ -63,13 +58,12 @@ type RenderContentItemProps = {
 export function ReportMenuItem(props: RenderContentItemProps) {
   const { item, depth, children, title, context, arrow } = props;
   const InteractiveComponent = getType({ isRenaming: context.isRenaming, isFolder: item.isFolder });
-  const icon = getIcon(item, context);
   const to = item.isFolder ? undefined : `/report/${item.index}`;
   const current = item.data.current;
   const dropdown = [
     item.isFolder && {
       key: 'create report',
-      icon: DocumentChartBarIcon,
+      icon: (props) => <DocumentChartBarIcon {...props} />,
       label: 'New report',
       onClick: () => {
         item.actions.addItem(false);
@@ -77,15 +71,16 @@ export function ReportMenuItem(props: RenderContentItemProps) {
     },
     item.isFolder && {
       key: 'create folder',
-      icon: FolderIcon,
+      icon: (props) => <FolderIcon {...props} />,
       label: 'New folder',
       onClick: () => {
         item.actions.addItem(true);
       }
     },
+    item.isFolder && DropdownMenuSeparatorPlaceholder,
     {
       key: 'rename',
-      icon: PencilSquareIcon,
+      icon: (props) => <PencilSquareIcon {...props} />,
       label: 'Rename',
       onClick: () => {
         item.actions.openRenameModal();
@@ -93,7 +88,7 @@ export function ReportMenuItem(props: RenderContentItemProps) {
     },
     {
       key: 'delete',
-      icon: TrashIcon,
+      icon: (props) => <TrashIcon {...props} />,
       label: 'Delete',
       onClick: () => {
         item.actions.openDeleteModal();
@@ -163,31 +158,16 @@ export function ReportMenuItem(props: RenderContentItemProps) {
             <div className={'absolute inset-0'} />
             {title}
           </InteractiveComponent>
-          <Dropdown
-            width={'56'}
-            Button={(buttonProps) => (
-              <DropdownButton
-                size={'md'}
-                plain
-                {...buttonProps}
-                className={classNames(buttonProps.className, 'relative z-10 text-gray-500')}
-              >
-                <EllipsisHorizontalIcon className={'h-4 w-4 flex-0'} />
-              </DropdownButton>
-            )}
-          >
-            {dropdown.map((item, index) => (
-              <Button
-                key={item.key || index}
-                color={'neutral'}
-                isActive={item.current}
-                className={'font-normal w-full block px-2 py-2 text-sm flex gap-3 rounded'}
-                onClick={item.onClick}
-              >
-                {item.label}
-              </Button>
-            ))}
-          </Dropdown>
+          <DropdownButtonsMenu
+            buttonProps={{
+              plain: true,
+              size: 'md',
+              width: '56',
+              className: 'relative z-10 text-gray-500'
+            }}
+            label={<EllipsisHorizontalIcon className={'h-4 w-4 flex-0'} />}
+            items={dropdown}
+          />
         </div>
       </div>
       {children}
