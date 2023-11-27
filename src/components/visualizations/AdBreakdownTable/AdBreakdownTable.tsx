@@ -36,7 +36,10 @@ interface AdBreakdownTableProps {
   modelFields?: ModelFields[];
   openData: (item: any) => void;
   width: number;
-  itemsSelected: string[];
+  itemsSelected: {
+    title: string;
+    countAdId?: number;
+  }[];
   onItemsSelectionChanged: (items: { title: string; countAdId: number }[]) => void;
 }
 
