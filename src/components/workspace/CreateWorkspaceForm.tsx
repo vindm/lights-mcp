@@ -1,12 +1,12 @@
 'use client';
-import {Controller, FieldValues, useForm} from 'react-hook-form';
-import {useWorkspace} from '../../context/session/hooks/useWorkspace';
-import {useMutation, useQueryClient} from '@tanstack/react-query';
-import {createWorkspace} from '#/src/api/workspace';
-import {forwardRef, useCallback, useImperativeHandle} from 'react';
-import {classNames} from '../../utils/classNames';
-import {ExclamationCircleIcon} from '@heroicons/react/20/solid';
-import {AdAccountListController} from './CreateWorkspaceModal/AdAccountListController';
+import { Controller, FieldValues, useForm } from 'react-hook-form';
+import { useWorkspace } from '../../context/session/hooks/useWorkspace';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { createWorkspace } from '#/src/api/workspace';
+import { forwardRef, useCallback, useImperativeHandle } from 'react';
+import { classNames } from '../../utils/classNames';
+import { ExclamationCircleIcon } from '@heroicons/react/20/solid';
+import { AdAccountListController } from './CreateWorkspaceModal/AdAccountListController';
 import Button from '../Button';
 
 const cleanFormState = { name: '', adAccounts: [], website: '' };
@@ -65,7 +65,7 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
                 type='text'
                 id='name'
                 className={classNames(
-                    'block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-0 bg-neutral-3 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6'
+                  'block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-0 bg-neutral-3 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6',
                   errors.name
                   ? 'text-red-900 ring-inset ring-red-300 placeholder:text-red-300 focus:ring-2 focus:ring-inset focus:ring-red-500'
                   : 'ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600'
@@ -98,7 +98,7 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
                 type='text'
                 id='website'
                 className={classNames(
-                    'block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-0 bg-neutral-3 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6'
+                  'block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-0 bg-neutral-3 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6',
                   errors.website
                   ? 'text-red-900 ring-inset ring-red-300 placeholder:text-red-300 focus:ring-2 focus:ring-inset focus:ring-red-500'
                   : 'ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600'
