@@ -1,31 +1,25 @@
 'use client';
-import React, { ReactNode, useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { useGetModelFields } from '#/src/api/datamodel';
 import Sidebar from './Sidebar';
 import { ChartBarIcon, PhotoIcon } from '@heroicons/react/20/solid';
-import { AdBreakdownModelValue } from '../hooks/AdBreakdownModel';
-import BarChart from './visualizations/BarChart';
+import { AdBreakdownModel, AdBreakdownModelValue, ChartType } from '../hooks/AdBreakdownModel';
+import BarChart from './visualizations/BarChart/BarChart';
 import { ParentSize } from '@visx/responsive';
-import { AdBreakdownTable } from './visualizations/AdBreakdownTable';
+import { AdBreakdownTable } from './visualizations/AdBreakdownTable/AdBreakdownTable';
 import deepClone from 'deep-clone';
 import LineChart from './visualizations/LineChart';
 import { useAdDetailedBreakdownModel } from '../hooks/useAdDetailedBreakdownModel';
 import { VideoPlayerModal } from './VideoPlayerModal';
-
-const tabsItems = [
-  { name: 'Ad Breakdown', key: 'breakdown', icon: ChartBarIcon },
-  { name: 'Assets', key: 'assets', icon: PhotoIcon }
-];
+import { useVisualizationData } from '#/src/components/Report/useVisualizationData';
 
 interface AdBreakdownSidbarProps {
   data: any;
   closeModal: () => void;
-  modelName: string;
   modelValue: AdBreakdownModelValue;
-  breakdown: string;
 }
 
-export default function AdBreakdownSidebar(props: AdBreakdownSidbarProps): ReactNode {
+export default function AdBreakdownSidebar(props: AdBreakdownSidbarProps) {
   const data = props.data;
   const breakdown = props.modelValue.breakdown;
 
@@ -60,13 +54,20 @@ export default function AdBreakdownSidebar(props: AdBreakdownSidbarProps): React
   );
 }
 
-function RenderBreakdown(props) {
-  const model = props.model;
-  const modelData = props.model.modelData;
-  const selectedChartType = modelData.selectedChartType || 'BAR';
+function RenderBreakdown(props: { model: AdBreakdownModel }) {
+  const { model } = props;
+  const modelData = model.modelData;
+  const selectedChartType = modelData.selectedChartType || ChartType.BAR;
   const { data: modelFields } = useGetModelFields(modelData.adsAccountId);
   const [selectedAdId, setSelectedAdId] = useState();
   const openData = useCallback((item) => setSelectedAdId(item.adId), []);
+
+  const {
+    data: tableData,
+    isLoading,
+    visualizedItems,
+    setVisualizedItems
+  } = useVisualizationData({ model });
 
   return (
     <div>
@@ -81,15 +82,26 @@ function RenderBreakdown(props) {
                 openData={openData}
                 model={model}
                 modelFields={modelFields || []}
+                itemsSelected={visualizedItems}
                 width={parent.width}
                 height={450}
               />
             )}
             {selectedChartType == 'LINE' && (
-              <LineChart model={model} width={parent.width} height={450} openData={openData} />
+              <LineChart
+                itemsSelected={visualizedItems}
+                model={model}
+                width={parent.width}
+                height={450}
+                openData={openData}
+              />
             )}
             <div className='mt-4'>
               <AdBreakdownTable
+                data={tableData}
+                loading={isLoading}
+                itemsSelected={visualizedItems}
+                onItemsSelectionChanged={setVisualizedItems}
                 model={model}
                 modelFields={modelFields || []}
                 openData={openData}

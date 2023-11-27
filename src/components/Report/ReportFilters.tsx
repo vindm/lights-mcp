@@ -1,8 +1,8 @@
 import React from 'react';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { platformOptions } from '#/src/constants/PlatformOptions';
-import MenuFilter from '#/src/components/Filters/MenuFilter';
-import DateRangeFilter from '#/src/components/Filters/DateRangeFilter';
+import MenuFilter from '#/src/components/filters/MenuFilter';
+import DateRangeFilter from '#/src/components/filters/DateRangeFilter';
 import AdBreakdownFilterButton from '#/src/components/AdBreakdownFilterButton';
 
 const breakdownOptions = [
