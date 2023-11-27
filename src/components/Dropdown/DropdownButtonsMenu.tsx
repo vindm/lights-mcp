@@ -17,7 +17,7 @@ export type DropdownButtonsMenuProps = Omit<DropdownProps, 'children'> & {
   )[];
 };
 
-export default function DropdownButtonsMenu(props: DropdownButtonsMenuProps) {
+export function DropdownButtonsMenu(props: DropdownButtonsMenuProps) {
   const { items, className, ...rest } = props;
 
   return (
@@ -41,3 +41,5 @@ export default function DropdownButtonsMenu(props: DropdownButtonsMenuProps) {
     </Dropdown>
   );
 }
+
+export default DropdownButtonsMenu;
