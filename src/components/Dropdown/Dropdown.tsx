@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import classNames from 'classnames';
-import { DialogTrigger, Popover } from 'react-aria-components';
+import { MenuTrigger, Popover } from 'react-aria-components';
 import type { PopoverProps } from 'react-aria-components';
 import { DropdownButton, DropdownButtonProps } from './DropdownButton';
 
@@ -49,7 +49,7 @@ export const Dropdown = (props: DropdownProps) => {
   }, [open]);
 
   return (
-    <DialogTrigger isOpen={isOpen && !disabled} onOpenChange={handleOpenChange}>
+    <MenuTrigger isOpen={isOpen && !disabled} onOpenChange={handleOpenChange}>
       {typeof Button === 'function' ? (
         <Button
           size={size}
@@ -75,7 +75,7 @@ export const Dropdown = (props: DropdownProps) => {
       >
         {children}
       </Popover>
-    </DialogTrigger>
+    </MenuTrigger>
   );
 };
 

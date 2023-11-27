@@ -36,7 +36,7 @@ export const DesktopNavigation = () => {
           </div>
         </div>
       </nav>
-      <div className={'mx-6 my-6'}>
+      <div className={'m-6'}>
         <WorkspaceDropdown align={'top-left'} />
       </div>
     </div>

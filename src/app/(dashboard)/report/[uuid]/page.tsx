@@ -70,7 +70,7 @@ export default function Page(props: PageProps) {
     <div key={uuid} className='relative'>
       <div className='flex items-center gap-2'>
         <input
-          className='flex-1 bg-transparent mb-4 text-2xl font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none'
+          className='flex-1 bg-transparent mb-4 text-2xl border-0 p-0 font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none focus:ring-0'
           ref={h1}
           placeholder={report?.name == '' ? 'Untitled' : undefined}
           onChange={nameOnChange}
@@ -132,14 +132,13 @@ function ShareReportButton(props: ShareReportButtonProps) {
       }
     >
       {!report.published && (
-        <div className='p-3'>
+        <div className='p-3 flex flex-col justify-start items-start'>
           <h4>Publish to web</h4>
-          <span className='text-sm mt-2'>
+          <span className='text-sm my-2'>
             Generate a link to easily share the report with colleagues for effortless access.
           </span>
           <Button
             onClick={() => publishReport.mutate()}
-            wFull
             size='md'
             color='primary'
             className='mt-2'

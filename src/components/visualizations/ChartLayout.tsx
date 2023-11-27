@@ -1,10 +1,13 @@
 'use client';
 import React from 'react';
 import { ReportViewSwitcher } from '#/src/components/Report/ReportViewSwitcher';
+import { AdBreakdownModel, ChartType } from '#/src/hooks/AdBreakdownModel';
 
 export interface ChartLayoutProps {
   children: React.ReactNode;
+  model: AdBreakdownModel;
   chartOptions?: React.ReactNode | React.ReactNode[];
+  selectedChartType: ChartType;
 }
 
 export function ChartLayout(props: ChartLayoutProps) {

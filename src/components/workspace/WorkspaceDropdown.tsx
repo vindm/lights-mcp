@@ -8,7 +8,7 @@ import { useCognitoLogout } from '../../context/session/hooks/useCognitoLogout';
 import DropdownButtonsMenu, {
   DropdownButtonsMenuProps
 } from '#/src/components/DropdownButtonsMenu';
-import { DropdownMenuSeparator } from '#/src/components/Dropdown';
+import { DropdownMenuSeparatorPlaceholder } from '#/src/components/Dropdown';
 import AvatarInitials from '../AvatarInitials';
 
 type WorkspaceDropdownProps = Omit<DropdownButtonsMenuProps, 'items' | 'button'> & {
@@ -35,7 +35,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
           ),
           onClick: () => setWorkspace(it)
         })) || []),
-        DropdownMenuSeparator,
+        DropdownMenuSeparatorPlaceholder,
         disableOptions
           ? null
           : {

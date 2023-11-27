@@ -1,53 +1,52 @@
-export const COLORS = [
-  '#766AF0',
-  '#FB523D',
-  '#FB73BB',
-  '#78DDE4',
-  '#89CE75',
-  '#367323',
-  '#FED700',
-  '#76C5E7',
-  '#FF9494',
-  '#FF7900'
-];
+import { ModelFields } from '#/src/api/datamodel';
 
-export const getFieldDefaultColumnSize = (i, field, fields, parentWidth) => {
-  return i === 0
+export const getFieldDefaultColumnSize = (
+  index: number,
+  fields: ModelFields[],
+  parentWidth: number
+) => {
+  return index === 0
     ? Math.max(
-        COL_SIZES[field.propertyName] || 350,
+        COL_SIZES[fields[index].propertyName] || 350,
         parentWidth - 2 - fields.slice(1).reduce((acc, f) => acc + COL_SIZES[f.propertyName], 0)
       )
-    : COL_SIZES[field.propertyName] || Number.MAX_SAFE_INTEGER;
+    : COL_SIZES[fields[index].propertyName] || Number.MAX_SAFE_INTEGER;
 };
-export const getHeaderSize = (i, headerGroup, header, parentWidth) => {
+
+export const getHeaderSize = (
+  index: number,
+  headers: { getSize: () => number }[],
+  parentWidth: number
+) => {
+  const header = headers[index];
   const baseSize = header.getSize() === Number.MAX_SAFE_INTEGER ? 150 : header.getSize();
 
-  if (i === headerGroup.headers.length - 1) {
+  if (index === headers.length - 1) {
     return Math.max(
       baseSize,
       parentWidth -
         2 -
-        headerGroup.headers
-          .slice(0, headerGroup.headers.length - 1)
-          .reduce((sum, h) => sum + h.getSize(), 0)
+        headers.slice(0, headers.length - 1).reduce((sum, h) => sum + h.getSize(), 0)
     );
   }
 
   return baseSize;
 };
 
-export const getCellSize = (i, row, cell, parentWidth) => {
+export const getCellSize = (
+  index: number,
+  cells: { column: { getSize: () => number } }[],
+  parentWidth: number
+) => {
+  const cell = cells[index];
   const baseSize = cell.column.getSize() === Number.MAX_SAFE_INTEGER ? 150 : cell.column.getSize();
 
-  if (i === row.getVisibleCells().length - 1) {
+  if (index === cells.length - 1) {
     return Math.max(
       baseSize,
       parentWidth -
         2 -
-        row
-          .getVisibleCells()
-          .slice(0, row.getVisibleCells().length - 1)
-          .reduce((sum, h) => sum + h.column.getSize(), 0)
+        cells.slice(0, cells.length - 1).reduce((sum, c) => sum + c.column.getSize(), 0)
     );
   }
 
@@ -93,5 +92,21 @@ export const COL_SIZES = {
   videoViews: 97
 } as Record<string, number>;
 
+export const COLORS = [
+  '#766AF0',
+  '#FB523D',
+  '#FB73BB',
+  '#89CE75',
+  '#FED700',
+  '#FF7900',
+  '#FF9494',
+  '#367323',
+  '#78DDE4',
+  '#76C5E7'
+];
+
 export const formatBreakdownLabel = (breakdown: string, label: string) =>
-  breakdown === 'landingPage' ? (label || '').replace(/^(https?:\/\/)?(www.?)?/, '') : label;
+  breakdown === 'landingPage' ? formatURLLabel(label) : label;
+
+export const formatURLLabel = (label: string) =>
+  (label || '').replace(/^(https?:\/\/)?(www.?)?/, '');

@@ -103,7 +103,7 @@ function getLoader() {
     <svg
       aria-hidden='true'
       role='status'
-      className='inline w-4 h-4 mr-3 text-white animate-spin'
+      className='inline w-4 h-4 text-white animate-spin'
       viewBox='0 0 100 101'
       fill='none'
       xmlns='http://www.w3.org/2000/svg'
@@ -136,7 +136,7 @@ export default function Button(props: ButtonProps, ref: ForwardedRef<HTMLButtonE
     ...rest
   } = props;
   const baseClasses =
-    'font-semibold focus-visible:outline focus-visible:outline-primary-5 focus-visible:outline-2 focus-visible:outline-offset-2';
+    'font-semibold focus-visible:outline focus-visible:outline-primary-5 focus-visible:outline-2 focus-visible:outline-offset-2 whitespace-nowrap';
 
   const loadingComponent = getLoader();
   const Component = props.component || AriaButton;
@@ -146,20 +146,20 @@ export default function Button(props: ButtonProps, ref: ForwardedRef<HTMLButtonE
       isLoading ? (
         function (renderProps: any) {
           return (
-            <>
+            <div className={'flex'}>
               {loadingComponent}
-              <div className='flex-1 -ml-4'>{children(renderProps)}</div>
-            </>
+              <div className='flex-1 ml-1'>{children(renderProps)}</div>
+            </div>
           );
         }
       ) : (
         children
       )
     ) : isLoading ? (
-      <>
+      <div className={'flex'}>
         {loadingComponent}
-        <div className='flex-1 -ml-4'>{children}</div>
-      </>
+        <div className='flex-1 ml-1'>{children}</div>
+      </div>
     ) : (
       children
     );
