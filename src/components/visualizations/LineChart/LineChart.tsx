@@ -24,6 +24,7 @@ import { LoadingScreen } from '../LoadingScreen';
 import { Thumbnail } from '../Thumbnail';
 import { ChartTooltip } from '../ChartTooltip';
 import MenuFilter from './MenuFilter';
+import prepareDataForVisualization from "#/src/utils/prepareDataForVisualization";
 
 const BarChartContext = createContext({
   data: [],
@@ -104,7 +105,7 @@ export default function LineChart(props: LineChartProps) {
       setData([
         k,
         modelData.breakdown,
-        model.postProcessing ? model.postProcessing(slicedResult) : slicedResult
+        prepareDataForVisualization(slicedResult),
       ]);
       setMeasurement(modelData.vizMeasurements.LINE[0]);
     }
