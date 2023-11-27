@@ -133,7 +133,7 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
                 render={({ field }) => (
                   <AdAccountListController
                     className={classNames(
-                        'w-full rounded-md border-0 py-1.5 ring-1 sm:leading-6 bg-white',
+                      'w-full rounded-md border-0 py-1.5 ring-1 sm:leading-6 bg-neutral-3',
                       errors.adAccounts
                         ? 'text-red-900 ring-inset ring-red-300 placeholder:text-red-300 focus:ring-2 focus:ring-inset focus:ring-red-500 sm:text-sm'
                         : 'ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm'
