@@ -21,7 +21,7 @@ export default function Sidebar(props) {
                 leaveFrom='translate-x-0'
                 leaveTo='translate-x-full'
               >
-                <Dialog.Panel className='pointer-events-auto w-screen max-w-4xl'>
+                <Dialog.Panel className='pointer-events-auto w-full max-w-[70vw]'>
                   <div className='flex h-full flex-col overflow-y-scroll bg-white py-6 shadow-xl'>
                     <div className='px-4 sm:px-6'>
                       <div className='flex items-start justify-between'>

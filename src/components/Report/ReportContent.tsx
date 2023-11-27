@@ -5,7 +5,7 @@ import { useGetModelFields } from '#/src/api/datamodel';
 import { ChartType, useAdBreakdownModel } from '../../hooks/AdBreakdownModel';
 import AdBreakdownSidebar from '../AdBreakdownSidebar';
 import BarChart from '../visualizations/BarChart/BarChart';
-import LineChart from '../visualizations/LineChart';
+import LineChart from '../visualizations/LineChart/LineChart';
 import { AdBreakdownTable } from '../visualizations/AdBreakdownTable/AdBreakdownTable';
 import { ReportFilters } from '#/src/components/Report/ReportFilters';
 import { useVisualizationData } from '#/src/components/Report/useVisualizationData';

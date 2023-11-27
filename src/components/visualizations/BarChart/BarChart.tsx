@@ -22,7 +22,7 @@ import AdvancedBarGroup from '../AdvancedBarGroup';
 import { LoadingScreen } from '../LoadingScreen';
 import { BarGroupTooltip, BarGroupTooltipData } from './BarGroupTooltip';
 import { SVGThumbnail } from './SVGThumbnail';
-import { getLabelForBar } from './getLabelForBar';
+import { getLabelForBar } from './utils';
 
 const BarChartContext = createContext({
   data: [],

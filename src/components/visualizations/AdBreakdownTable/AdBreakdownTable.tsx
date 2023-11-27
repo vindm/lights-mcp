@@ -8,7 +8,6 @@ import {
   getSortedRowModel,
   useReactTable
 } from '@tanstack/react-table';
-import { NumericFormat } from 'react-number-format';
 import { AdBreakdownResult, getMeasurementOptions, ModelFields } from '#/src/api/datamodel';
 import { pluralize } from '#/src/utils/pluralize';
 import { FieldQuery } from '#/src/types/FieldQuery';
@@ -21,7 +20,8 @@ import {
   MetricCardProps
 } from '#/src/components/metrics/MetricCard';
 import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
-import { formatURLLabel, getCellSize, getFieldDefaultColumnSize, getHeaderSize } from '../utils';
+import { formatValue } from '#/src/components/visualizations/utils';
+import { getCellSize, getFieldDefaultColumnSize, getHeaderSize } from './utils';
 import { Thumbnail } from '../Thumbnail';
 import { ColSorter } from './ColSorter';
 import { ColResizer } from './ColResizer';
@@ -79,51 +79,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
             return it.name;
           },
           cell: (info) => {
-            if (it.renderFormat == 'IMAGE') {
-              return (
-                <img
-                  src={info.getValue()}
-                  className='w-12 h-12 inline-block max-w-none rounded-md'
-                />
-              );
-            }
-            if (it.renderFormat == 'USD') {
-              return (
-                <NumericFormat
-                  displayType='text'
-                  prefix={'$'}
-                  value={Math.round(info.getValue())}
-                  thousandsGroupStyle='thousand'
-                  thousandSeparator=','
-                />
-              );
-            }
-            if (it.renderFormat == 'PERCENTAGE') {
-              return (
-                <NumericFormat
-                  displayType='text'
-                  value={Math.round(info.getValue())}
-                  suffix={'%'}
-                  thousandsGroupStyle='thousand'
-                  thousandSeparator=','
-                />
-              );
-            }
-            if (it.renderFormat == 'NUMBER') {
-              return (
-                <NumericFormat
-                  displayType='text'
-                  value={Math.round(info.getValue())}
-                  thousandsGroupStyle='thousand'
-                  thousandSeparator=','
-                />
-              );
-            }
-            if (it.renderFormat == 'URL') {
-              return formatURLLabel(info.getValue());
-            }
-
-            return info.getValue() || '- None -';
+            return formatValue(info.getValue(), it.renderFormat);
           }
         })
       ),
