@@ -1,10 +1,10 @@
-import {FieldQuery} from "../types/FieldQuery";
+import { FieldQuery } from "../types/FieldQuery";
 import FacebookImg from "./../assets/facebook.png"
 import InstagramImg from "./../assets/instagram.png"
 import MessengerImg from "./../assets/messenger.jpeg"
-import {useEffect, useMemo, useState} from "react";
-import {AdBreakdownModel, AdBreakdownModelValue, ChartType, Platform} from "./AdBreakdownModel";
-import {getLocalTimeZone, today} from "@internationalized/date";
+import { useEffect, useMemo, useState } from "react";
+import { AdBreakdownModel, AdBreakdownModelValue, ChartType, Platform } from "./AdBreakdownModel";
+import { getLocalTimeZone, today } from "@internationalized/date";
 
 
 function createInterval(days){
@@ -125,12 +125,8 @@ function createAdBreakdownObj(modelData: AdBreakdownModelValue, setValue: (v: Ad
             }
         },
         postProcessing(result: any[]): any[] {
-            if(result && modelData.breakdown == "publisherPlatform"){
-                return result.map(it=>{
-                    return {...it, thumbnailUrl: getThumbnailForPlatform(it.publisherPlatform)}
-                })
-            }
-            return result;
+
+          return result;
         }
     }
 
