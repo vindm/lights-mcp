@@ -26,6 +26,7 @@ import { Thumbnail } from '../Thumbnail';
 import { ColSorter } from './ColSorter';
 import { ColResizer } from './ColResizer';
 import { RowCheckbox } from './RowCheckbox';
+import { useScrollSync } from '#/src/hooks/useScrollSync';
 
 const columnHelper = createColumnHelper<any>();
 
@@ -135,6 +136,11 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   const headerGroups = table.getHeaderGroups();
   const rowModel = table.getRowModel();
 
+  const { firstRef, handleScrollFirst, secondRef, handleScrollSecond } = useScrollSync<
+    HTMLTableSectionElement,
+    HTMLTableSectionElement
+  >();
+
   return (
     <div className='inline-block w-full align-middle border border-neutral-2 rounded'>
       <div className='flex p-2 gap-1 border-b border-neutral-2 bg-gray-50 rounded-t'>
@@ -149,11 +155,15 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
           />
         )}
       </div>
-      <div className='flex shrink overflow-x-scroll'>
-        <table className='border-spacing-0 min-w-full'>
-          <thead>
+      <div className='relative'>
+        <table className='block relative w-full border-spacing-0'>
+          <thead
+            onScroll={handleScrollFirst}
+            ref={firstRef}
+            className={'block sticky top-0 w-full z-20 overflow-x-auto no-scrollbar'}
+          >
             {headerGroups.map((headerGroup) => (
-              <tr key={headerGroup.id} className={'flex'}>
+              <tr key={headerGroup.id} className={'flex w-fit '}>
                 {headerGroup.headers.map((header, i) => {
                   const isFirstHeader = i === 0;
                   const isLastHeader = i === headerGroup.headers.length - 1;
@@ -207,7 +217,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
               </tr>
             ))}
           </thead>
-          <tbody>
+          <tbody onScroll={handleScrollSecond} ref={secondRef} className={'block overflow-x-auto'}>
             {rowModel.rows.map((row, rowIndex) => {
               const rowsLength = rowModel.rows.length;
               const isLastRow = rowIndex === rowsLength - 1;
@@ -231,7 +241,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
               return (
                 <tr
                   key={row.id}
-                  className={classNames('flex', isLastRow ? '' : 'border-b border-neutral-2')}
+                  className={classNames('flex w-fit', isLastRow ? '' : 'border-b border-neutral-2')}
                 >
                   {visibleCells.map((cell, cellIndex) => {
                     const isFirstCell = cellIndex === 0;
