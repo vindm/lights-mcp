@@ -1,13 +1,13 @@
 'use client';
 import AuthenticationLayout from '../auth/AuthenticationLayout';
-import {useWorkspace} from '../../context/session/hooks/useWorkspace';
-import {useGetWorkspaces} from '#/src/api/workspace';
+import { useWorkspace } from '../../context/session/hooks/useWorkspace';
+import { useGetWorkspaces } from '#/src/api/workspace';
 import CreateWorkspaceScreen from './CreateWorkspaceScreen';
-import React, {useEffect, useMemo} from 'react';
+import React, { useEffect, useMemo } from 'react';
 import Loader from '#/src/components/Loader';
 import AvatarInitials from "#/src/components/AvatarInitials";
 import Button from '../Button';
-import {ListBox, ListBoxItem} from "react-aria-components";
+import { ListBox, ListBoxItem } from "react-aria-components";
 
 export default function SelectWorkspaceScreen() {
     const {data, isLoading, isSuccess} = useGetWorkspaces();
@@ -52,7 +52,6 @@ export default function SelectWorkspaceScreen() {
 
     function onSelectChange(selection: Set<string>) {
         if (selection.size > 0) {
-            console.log(selection, selection.values())
             const item = data!.find(it => selection.values().next().value == it.id)
             if (item)
                 setWorkspace(item)
@@ -63,7 +62,7 @@ export default function SelectWorkspaceScreen() {
     return (
         <AuthenticationLayout header='Select your workspace'>
             <ListBox role='list'
-                     className='ml-1 w-full flex gap-1 flex-col bg-white rounded shadow-lg ring-1 ring-black ring-opacity-5 entering:animate-in entering:fade-in entering:zoom-in-95 exiting:animate-out exiting:fade-out exiting:zoom-out-95 fill-mode-forwards'
+                     className='ml-1 w-full flex gap-1 flex-col bg-neutral-3 rounded shadow-lg ring-1 ring-black ring-opacity-5 entering:animate-in entering:fade-in entering:zoom-in-95 exiting:animate-out exiting:fade-out exiting:zoom-out-95 fill-mode-forwards'
                      selectionMode="single"
                      onSelectionChange={onSelectChange}
 
