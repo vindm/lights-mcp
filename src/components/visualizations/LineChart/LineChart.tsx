@@ -18,12 +18,12 @@ import { getMeasurementOptions, useGetModelFields, useGetQueryResult } from '#/s
 import { objectHash } from '#/src/utils/objectHash';
 import { abbrNum } from '#/src/utils/abbrNum';
 import { AdBreakdownModel, ChartType } from '#/src/hooks/AdBreakdownModel';
-import MenuFilter from '#/src/components/filters/MenuFilter';
-import { COLORS, formatBreakdownLabel } from './utils';
-import { ChartLayout } from './ChartLayout';
-import { LoadingScreen } from './LoadingScreen';
-import { Thumbnail } from './Thumbnail';
-import { ChartTooltip } from './ChartTooltip';
+import { COLORS, formatBreakdownLabel, formatValue } from '../utils';
+import { ChartLayout } from '../ChartLayout';
+import { LoadingScreen } from '../LoadingScreen';
+import { Thumbnail } from '../Thumbnail';
+import { ChartTooltip } from '../ChartTooltip';
+import MenuFilter from './MenuFilter';
 
 const BarChartContext = createContext({
   data: [],
@@ -156,6 +156,7 @@ export default function LineChart(props: LineChartProps) {
   function getLabel(item: { key: string; value?: any }) {
     const { key, value } = item;
     const format = (modelFields || []).filter((it) => it.propertyName === key)[0].renderFormat;
+
     if (value == null) {
       return 'None';
     }
@@ -198,8 +199,6 @@ export default function LineChart(props: LineChartProps) {
     }
 
     const closest = voronoiLayout.find(point.x - margin.left, point.y - margin.top, neighborRadius);
-
-    console.log(closest);
 
     if (closest) {
       showTooltip({

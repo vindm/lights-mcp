@@ -1,3 +1,4 @@
+import React from 'react';
 import { ModelFields } from '#/src/api/datamodel';
 
 export const getFieldDefaultColumnSize = (
@@ -91,22 +92,3 @@ export const COL_SIZES = {
   videoP95Watched: 141,
   videoViews: 97
 } as Record<string, number>;
-
-export const COLORS = [
-  '#766AF0',
-  '#FB523D',
-  '#FB73BB',
-  '#89CE75',
-  '#FED700',
-  '#FF7900',
-  '#FF9494',
-  '#367323',
-  '#78DDE4',
-  '#76C5E7'
-];
-
-export const formatBreakdownLabel = (breakdown: string, label: string) =>
-  breakdown === 'landingPage' ? formatURLLabel(label) : label;
-
-export const formatURLLabel = (label: string) =>
-  (label || '').replace(/^(https?:\/\/)?(www.?)?/, '');

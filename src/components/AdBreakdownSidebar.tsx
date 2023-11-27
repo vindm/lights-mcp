@@ -8,7 +8,7 @@ import BarChart from './visualizations/BarChart/BarChart';
 import { ParentSize } from '@visx/responsive';
 import { AdBreakdownTable } from './visualizations/AdBreakdownTable/AdBreakdownTable';
 import deepClone from 'deep-clone';
-import LineChart from './visualizations/LineChart';
+import LineChart from './visualizations/LineChart/LineChart';
 import { useAdDetailedBreakdownModel } from '../hooks/useAdDetailedBreakdownModel';
 import { VideoPlayerModal } from './VideoPlayerModal';
 import { useVisualizationData } from '#/src/components/Report/useVisualizationData';
