@@ -34,10 +34,6 @@ body {
     font-feature-settings: 'pnum' on, 'lnum' on;
 }
 
-.video-wrapper iframe {
-    width: 100%;
-}
-
 [contenteditable=true]:empty:before {
     content: attr(placeholder);
     color: #999;

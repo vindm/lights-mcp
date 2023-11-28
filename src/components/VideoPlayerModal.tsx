@@ -4,8 +4,10 @@ import {Modal} from "./Modal";
 import {useQuery} from "@tanstack/react-query";
 import httpClient from "#/src/api/backendHttpClient";
 import VideoJS from "./VideoJS";
+import {ParentSize} from "@visx/responsive";
 
 declare const videojs: any;
+
 
 type VideoPlayerModalProps = {
     adId: string,
@@ -69,7 +71,27 @@ function RenderMedia(props: RenderMediaProps) {
 
         if (asset.embedHtml) {
             // bet that the embeded video is ready
-            return <div dangerouslySetInnerHTML={{__html: asset.embedHtml}} className="w-full video-wrapper"/>
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(asset.embedHtml, 'text/html');
+            const iframe = doc.querySelector('iframe');
+            if (iframe) {
+                const iframeWidth = iframe.getAttribute('width')!;
+                const iframeHeight = iframe.getAttribute('height')!;
+                return <ParentSize>
+                    {parent => {
+                        const width = parent.width
+                        const height = (parent.width * parseInt(iframeHeight)) / parseInt(iframeWidth)
+                        return <iframe allow={iframe.getAttribute('allow') || undefined}
+                                       src={iframe.getAttribute('src') || undefined}
+                                       allowFullScreen={true}
+                                       height={height}
+                                       width={width}
+                        />
+                    }}
+                </ParentSize>
+            } else {
+                return <div>Could not parse iframe</div>
+            }
         }
 
         return <div>Video not longer available</div>
