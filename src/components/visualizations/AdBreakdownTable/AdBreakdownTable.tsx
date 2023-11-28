@@ -210,7 +210,11 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                       </th>
 
                       {tip ? (
-                        <Tooltip id={`th-tooltip-${header.id}`} place={'top'}>
+                        <Tooltip
+                          id={`th-tooltip-${header.id}`}
+                          place={'top'}
+                          positionStrategy={'fixed'}
+                        >
                           <MetricCard {...tip} />
                         </Tooltip>
                       ) : null}
