@@ -14,18 +14,22 @@ export type DropdownMenuItem = {
   label: React.ReactNode;
   tooltip?: React.ReactNode;
 };
-export type DropdownMenuItems = (
-  | DropdownMenuItem
-  | (() => React.ReactNode)
-  | typeof DropdownMenuSeparatorPlaceholder
-)[];
+export type DropdownMenuItems = (DropdownMenuItem | typeof DropdownMenuSeparatorPlaceholder)[];
+export type DropdownMenuGroup = {
+  items: DropdownMenuItems;
+  header?: React.ReactNode;
+};
+
 export type DropdownMenuSelectionMode = 'single' | 'multiple';
 
 export type DropdownMenuProps = {
   items?: DropdownMenuItems;
+  groups?: DropdownMenuGroup[];
   selectionMode?: DropdownMenuSelectionMode;
   selectedKeys?: DropdownMenuKey[] | Set<DropdownMenuKey>;
   disabledKeys?: DropdownMenuKey[] | Set<DropdownMenuKey>;
+  hiddenKeys?: DropdownMenuKey[] | Set<DropdownMenuKey>;
+  autoFocus?: boolean;
   onAction?: (key: DropdownMenuKey) => void;
   onSelectionChange?: (keys: Selection) => void;
   children?: React.ReactNode;
@@ -33,10 +37,13 @@ export type DropdownMenuProps = {
 
 export const DropdownMenu: React.FC<DropdownMenuProps> = (props) => {
   const {
-    items,
+    items = [],
+    groups = [{ items, header: null }],
     selectionMode,
     selectedKeys,
     disabledKeys,
+    hiddenKeys = [],
+    autoFocus,
     onAction,
     onSelectionChange,
     children
@@ -44,38 +51,55 @@ export const DropdownMenu: React.FC<DropdownMenuProps> = (props) => {
 
   return (
     <Menu
+      autoFocus={autoFocus}
       selectionMode={selectionMode}
       selectedKeys={selectedKeys}
       disabledKeys={disabledKeys}
       onAction={onAction}
       onSelectionChange={onSelectionChange}
     >
-      {children || <DropdownMenuSection items={items} selectionMode={selectionMode} />}
+      {children ||
+        groups.map((group, i) => (
+          <DropdownMenuSection
+            key={i}
+            items={group.items}
+            header={group.header}
+            hiddenKeys={hiddenKeys}
+            selectionMode={selectionMode}
+          />
+        ))}
     </Menu>
   );
 };
 
 export const DropdownMenuSection: React.FC<{
   items: DropdownMenuItems;
+  hidden?: boolean;
+  hiddenKeys?: DropdownMenuKey[] | Set<DropdownMenuKey>;
   header?: React.ReactNode;
   selectionMode?: DropdownMenuSelectionMode;
 }> = (props) => {
-  const { header, items, selectionMode } = props;
+  const { header, items, hiddenKeys = [], selectionMode } = props;
+  const isHidden = items.every(
+    (item) => item !== DropdownMenuSeparatorPlaceholder && Array.from(hiddenKeys).includes(item.id)
+  );
 
   return (
-    <Section>
+    <Section className={isHidden ? 'hidden' : 'm-1'}>
       {header ? (
         <Header className={'my-1 mx-2 text-xs text-gray-500 border border-transparent'}>
           {header}
         </Header>
       ) : null}
       {items.map((item) =>
-        typeof item === 'function' ? (
-          item()
-        ) : item === DropdownMenuSeparatorPlaceholder ? (
+        item === DropdownMenuSeparatorPlaceholder ? (
           <DropdownMenuSeparator />
         ) : (
-          <DropdownMenuItem item={item} selectionMode={selectionMode} />
+          <DropdownMenuItem
+            item={item}
+            hidden={Array.from(hiddenKeys).includes(item.id)}
+            selectionMode={selectionMode}
+          />
         )
       )}
     </Section>
@@ -84,9 +108,10 @@ export const DropdownMenuSection: React.FC<{
 
 export const DropdownMenuItem: React.FC<{
   item: DropdownMenuItem;
+  hidden?: boolean;
   selectionMode?: DropdownMenuSelectionMode;
 }> = (props) => {
-  const { item, selectionMode } = props;
+  const { item, hidden, selectionMode } = props;
 
   return (
     <MenuItem
@@ -96,6 +121,7 @@ export const DropdownMenuItem: React.FC<{
           'group flex items-center rounded box-border outline-none relative',
           'text-sm px-2 py-1 m-0.5 gap-2',
           { 'opacity-50': isDisabled },
+          { hidden: hidden },
           { 'font-medium': isSelected },
           { 'hover:bg-black/5': !isSelected || selectionMode === 'multiple' },
           (isSelected && selectionMode === 'single') || isDisabled
