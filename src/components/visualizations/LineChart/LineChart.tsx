@@ -29,8 +29,9 @@ import { ChartLayout } from '../ChartLayout';
 import { LoadingScreen } from '../LoadingScreen';
 import { Thumbnail } from '../Thumbnail';
 import { ChartTooltip } from '../ChartTooltip';
-import MenuFilter from './MenuFilter';
 import prepareDataForVisualization from '#/src/utils/prepareDataForVisualization';
+import { DropdownLabel } from '#/src/components/Dropdown';
+import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
 
 const BarChartContext = createContext({
   data: [],
@@ -219,10 +220,21 @@ export default function LineChart(props: LineChartProps) {
       chartOptions={
         <div className='flex-1'>
           {measurementOptions && (
-            <MenuFilter
+            <MetricsDropdown
+              withChevron
+              selectionMode={'single'}
+              selectedKeys={[modelData.vizMeasurements?.LINE[0]]}
               options={measurementOptions}
-              value={modelData.vizMeasurements?.LINE[0]}
-              onChange={(v) => {
+              label={
+                <DropdownLabel
+                  label={
+                    measurementOptions?.find(
+                      (it) => it.value === modelData.vizMeasurements?.LINE[0]
+                    )?.label
+                  }
+                />
+              }
+              onAction={(v) => {
                 model.setVizMeasurements('LINE', [v]);
               }}
             />

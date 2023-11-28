@@ -28,7 +28,7 @@ export function ReportContent(props: ReportContent) {
   const { data: modelFields } = useGetModelFields(modelValue.adsAccountId);
 
   const [modalData, setModalData] = useState<any | null>(null);
-  const selectedChartType = modelValue.selectedChartType || 'BAR';
+  const selectedChartType = modelValue.selectedChartType || ChartType.BAR;
   const isCompleted = modelValue.adsAccountId && modelValue.breakdown;
 
   const {
@@ -51,7 +51,7 @@ export function ReportContent(props: ReportContent) {
       )}
 
       <div className='mt-10 flex items-start p-2m gap-6'>
-        <ReportFilters modelValue={modelValue} model={model} disabled={props.disabled} />
+        <ReportFilters model={model} disabled={props.disabled} />
       </div>
 
       <ParentSize>

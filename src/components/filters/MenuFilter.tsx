@@ -1,7 +1,12 @@
 'use client';
 import React from 'react';
-import classNames from 'classnames';
-import { Dropdown, DropdownMenu, DropdownProps, DropdownMenuKey } from '#/src/components/Dropdown';
+import {
+  Dropdown,
+  DropdownMenu,
+  DropdownProps,
+  DropdownMenuKey,
+  DropdownLabel
+} from '#/src/components/Dropdown';
 
 export interface MenuFilterProps
   extends Pick<DropdownProps, 'color' | 'size' | 'buttonProps' | 'disabled' | 'wFull'> {
@@ -27,15 +32,11 @@ export default function MenuFilter(props: MenuFilterProps) {
       color={'tertiary'}
       {...rest}
       label={
-        <>
-          {selectedProperty?.imgSrc && (
-            <img className='h-4 w-4 mr-1' aria-hidden='true' src={selectedProperty?.imgSrc} />
-          )}
-          {label && <span className='text-gray-500'>{label}</span>}
-          <span className={classNames('truncate', !selectedProperty && 'opacity-0')}>
-            {selectedProperty?.label || 'No value'}
-          </span>
-        </>
+        <DropdownLabel
+          prefix={label}
+          imgSrc={selectedProperty?.imgSrc}
+          label={selectedProperty?.label}
+        />
       }
     >
       <DropdownMenu
