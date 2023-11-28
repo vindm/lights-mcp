@@ -61,38 +61,54 @@ interface RenderMediaProps {
 
 function RenderMedia(props: RenderMediaProps) {
     const asset = props.asset;
-    const playerRef = useRef(null);
     if (asset.type == "VIDEO") {
+        if (asset.source) {
+            // if source is downloaded, render that
+            return <RenderVideoPlayer {...props}/>
+        }
 
-        const videoJsOptions = {
-            autoplay: true,
-            controls: true,
-            responsive: true,
-            fluid: true,
-            sources: [{
-                src: asset.source,
-                type: 'video/mp4'
-            }]
-        };
+        if (asset.embedHtml) {
+            // bet that the embeded video is ready
+            return <div dangerouslySetInnerHTML={{__html: asset.embedHtml}} className="w-full video-wrapper"/>
+        }
 
-        const handlePlayerReady = (player) => {
-            playerRef.current = player;
-
-            // You can handle player events here, for example:
-            player.on('waiting', () => {
-                videojs.log('player is waiting');
-            });
-
-            player.on('dispose', () => {
-                videojs.log('player will dispose');
-            });
-        };
-
-        return <VideoJS options={videoJsOptions} onReady={handlePlayerReady} />
-        //return <div dangerouslySetInnerHTML={{__html: asset.embedHtml}} className="w-full video-wrapper"/>
+        return <div>Video not longer available</div>
     }else{
         return <img src={asset.source} width={props.imageWidth} height={props.imageHeight}/>
     }
+}
+
+function RenderVideoPlayer(props: RenderMediaProps) {
+    const asset = props.asset;
+    const playerRef = useRef(null);
+
+    const videoJsOptions = {
+        autoplay: true,
+        controls: true,
+        responsive: true,
+        fluid: true,
+        sources: [{
+            src: asset.source,
+            type: 'video/mp4'
+        }]
+    };
+
+    const handlePlayerReady = (player: any) => {
+        playerRef.current = player;
+
+        // You can handle player events here, for example:
+        player.on('waiting', () => {
+            videojs.log('player is waiting');
+        });
+
+        player.on('dispose', () => {
+            videojs.log('player will dispose');
+        });
+    };
+
+    return <VideoJS options={videoJsOptions} onReady={handlePlayerReady}/>
+
+
 }
 
 interface SelectMenuProps {
