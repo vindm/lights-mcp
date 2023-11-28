@@ -1,8 +1,8 @@
 import React, { useRef } from 'react';
 
 export function useScrollSync<T1 extends HTMLElement, T2 extends HTMLElement>() {
-  const firstRef = useRef<T1>();
-  const secondRef = useRef<T2>();
+  const firstRef = useRef<T1>(null);
+  const secondRef = useRef<T2>(null);
 
   const handleScrollFirst = (e: React.UIEvent<T1>) => {
     if (secondRef.current) {
