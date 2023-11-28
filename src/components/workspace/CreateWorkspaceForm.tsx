@@ -106,7 +106,7 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
                 placeholder='E.g. www.coca-cola.com'
                 aria-invalid='true'
                 aria-describedby='email-error'
-                {...register('website', { required: true })}
+                {...register('website', {required: false})}
               />
               {errors.website && (
                 <div className='pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3'>

@@ -1,4 +1,4 @@
-import {Workspace} from "#/src/types/Workspace";
+import { Workspace } from "#/src/types/Workspace";
 
 export interface WorkspaceInvite {
     id: string
@@ -10,4 +10,5 @@ export interface WorkspaceInvite {
     workspace: Workspace,
     role: "ADMIN" | "COLLABORATOR"
     acceptedAt?: Date | null; // or string
+  acceptedUser: string | null
 }

@@ -43,7 +43,7 @@ export function LoginForm(props: LoginFormProps) {
       if (e.code == 'UserNotConfirmedException') {
         // redirect to confirm
         setTemporaryCredentials({ email: data.email, password: data.password });
-        navigate.push(`/confirm?next=${encodeURIComponent(props.nextUrl) || '/'}&resend=1`);
+        navigate.push(`/confirm?next=${encodeURIComponent(props.nextUrl || '/')}&resend=1`);
       } else {
         setError('root.apiError', { message: e.message });
       }

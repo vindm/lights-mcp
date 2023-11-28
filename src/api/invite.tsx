@@ -1,8 +1,8 @@
-import {useWorkspace} from "#/src/context/session/hooks/useWorkspace";
+import { useWorkspace } from "#/src/context/session/hooks/useWorkspace";
 import httpClient from "#/src/api/backendHttpClient";
-import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
-import {WorkspaceInvite} from "#/src/types/workspaceInvite";
-import {Workspace} from "#/src/types/Workspace";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { WorkspaceInvite } from "#/src/types/workspaceInvite";
+import { Workspace } from "#/src/types/Workspace";
 
 export interface InviteMemberRequest {
     email: string,
@@ -33,17 +33,30 @@ export function useGetInvite(uuid: string) {
     })
 }
 
+
+export enum AcceptInviteResponseStatus {
+  ACCEPTED = "ACCEPTED",
+  ALREADY_ACCEPTED = "ALREADY_ACCEPTED",
+  INVITE_NOT_FOUND = "INVITE_NOT_FOUND",
+  ACCEPTED_BY_ANOTHER_USER = "ACCEPTED_BY_ANOTHER_USER"
+}
+
+export interface AcceptInviteResponse {
+  status: AcceptInviteResponseStatus,
+  workspace: Workspace
+}
+
 export function useAcceptInvite() {
     const setWorkspace = useWorkspace()[1]
 
     return useMutation({
-        mutationFn: (uuid: string) => httpClient.post<Workspace>(
+      mutationFn: (uuid: string) => httpClient.post<AcceptInviteResponse>(
             `/invite/${uuid}/accept`, {}
         ),
-        onSuccess: (w) => {
+      onSuccess: (r) => {
             // TODO: Log into this account
-            console.log(w)
-            setWorkspace(w)
+        setWorkspace(r.workspace)
+        return r
         }
     })
 }

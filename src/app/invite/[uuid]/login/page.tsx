@@ -1,9 +1,11 @@
 'use client';
-import {useRouter} from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import AuthenticationLayout from '../../../../components/auth/AuthenticationLayout';
-import {CognitoUser} from 'amazon-cognito-identity-js';
-import {LoginForm} from '#/src/components/auth/LoginForm';
-import {useGetInvite} from '#/src/api/invite';
+import { CognitoUser } from 'amazon-cognito-identity-js';
+import { LoginForm } from '#/src/components/auth/LoginForm';
+import { useGetInvite } from '#/src/api/invite';
+import Loader from "#/src/components/Loader";
+import React from "react";
 
 function Page(props) {
   const uuid = props.params.uuid;
@@ -24,7 +26,11 @@ function Page(props) {
   );
 
   if (isLoading) {
-    return <AuthenticationLayout>Fetching invite...</AuthenticationLayout>;
+    return <AuthenticationLayout>
+      <div className='flex items-center justify-center h-48'>
+        <Loader/>
+      </div>
+    </AuthenticationLayout>;
   }
 
   return (

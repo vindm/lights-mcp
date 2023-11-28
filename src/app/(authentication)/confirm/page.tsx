@@ -1,12 +1,12 @@
 'use client';
-import React, {useCallback, useEffect} from 'react';
+import React, { useCallback, useEffect } from 'react';
 import AuthenticationLayout from '../../../components/auth/AuthenticationLayout';
-import {FieldValues, useForm} from 'react-hook-form';
-import {useRouter, useSearchParams} from 'next/navigation';
-import useCognitoConfirmUser, {useCognitoResendConfirm} from '../../../context/session/hooks/useCognitoConfirmUser';
-import {Alert} from '../../../components/Alert';
+import { FieldValues, useForm } from 'react-hook-form';
+import { useRouter, useSearchParams } from 'next/navigation';
+import useCognitoConfirmUser, { useCognitoResendConfirm } from '../../../context/session/hooks/useCognitoConfirmUser';
+import { Alert } from '../../../components/Alert';
 import Button from '../../../components/Button';
-import {useTemporaryCredentials} from "#/src/context/session/hooks/useTemporaryCredentials";
+import { useTemporaryCredentials } from "#/src/context/session/hooks/useTemporaryCredentials";
 import Navigate from '#/src/components/Navigate';
 
 export default function Page() {
@@ -57,7 +57,7 @@ export default function Page() {
   return (
     <AuthenticationLayout header='Confirm your email'>
       <form className='space-y-6' onSubmit={handleSubmit(onSubmit)}>
-        You just received an code on email.
+        You just received a code on email.
         {canResend && (
           <>
             (
