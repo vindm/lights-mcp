@@ -9,14 +9,15 @@ declare const videojs: any;
 
 type VideoPlayerModalProps = {
     adId: string,
+    accountId: string,
     onClose: () => void
 }
 
 export function VideoPlayerModal(props: VideoPlayerModalProps) {
 
     const mediaQuery =  useQuery({
-        queryKey: ["metaMedia", props.adId],
-        queryFn: () => httpClient.get(`/data/meta-assets?adId=${props.adId}`)
+        queryKey: ["metaMedia", props.adId, props.accountId],
+        queryFn: () => httpClient.get(`/data/meta-assets?adId=${props.adId}&accountId=${props.accountId}`)
     });
 
     const [assetId, setAssetId] = useState<string>()
@@ -27,8 +28,6 @@ export function VideoPlayerModal(props: VideoPlayerModalProps) {
     }, [ mediaQuery.isSuccess])
 
     const asset = assetId?mediaQuery.data.find(v=>v.id==assetId):null
-    console.log(assetId, asset)
-
 
     return (
         <Modal show={true} onClose={props.onClose}>
@@ -38,7 +37,6 @@ export function VideoPlayerModal(props: VideoPlayerModalProps) {
                 <SelectMenu name="asset" defaultValue="0" options={(mediaQuery.data).map((a) => {
                     return {label: a.title, value: a.id}
                 })} onChange={(v) => {
-                    console.log("V",v, mediaQuery.data);
                     setAssetId(v)
                 }}/>
 
