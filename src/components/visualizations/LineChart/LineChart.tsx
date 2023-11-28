@@ -14,7 +14,13 @@ import { Bar, Circle, line } from '@visx/shape';
 import { voronoi } from '@visx/voronoi';
 import { AddSVGProps } from '@visx/shape/lib/types';
 import { LinePathProps } from '@visx/shape/lib/shapes/LinePath';
-import { getMeasurementOptions, useGetModelFields, useGetQueryResult } from '#/src/api/datamodel';
+import {
+  getMeasurementOptions,
+  MeasurementOption,
+  ModelFields,
+  useGetModelFields,
+  useGetQueryResult
+} from '#/src/api/datamodel';
 import { objectHash } from '#/src/utils/objectHash';
 import { abbrNum } from '#/src/utils/abbrNum';
 import { AdBreakdownModel, ChartType } from '#/src/hooks/AdBreakdownModel';
@@ -24,7 +30,7 @@ import { LoadingScreen } from '../LoadingScreen';
 import { Thumbnail } from '../Thumbnail';
 import { ChartTooltip } from '../ChartTooltip';
 import MenuFilter from './MenuFilter';
-import prepareDataForVisualization from "#/src/utils/prepareDataForVisualization";
+import prepareDataForVisualization from '#/src/utils/prepareDataForVisualization';
 
 const BarChartContext = createContext({
   data: [],
@@ -38,6 +44,8 @@ const BarChartContext = createContext({
 
 type LineChartProps = {
   model: AdBreakdownModel;
+  modelFields: ModelFields[];
+  measurementOptions?: MeasurementOption[];
   width: number;
   height: number;
   itemsSelected: {
@@ -72,12 +80,10 @@ interface UseTypedTooltipReturn {
 }
 
 export default function LineChart(props: LineChartProps) {
-  const { model, itemsSelected } = props;
+  const { model, itemsSelected, modelFields, measurementOptions } = props;
   const modelData = model.modelData;
 
   const { data: queryResult, isLoading } = useGetQueryResult(model, ChartType.LINE);
-  const { data: modelFields } = useGetModelFields(modelData.adsAccountId);
-  const measurementOptions = getMeasurementOptions(modelFields);
 
   // extract data for the three first keys
   const [[keys, breakdown, data], setData] = useState<[string[], string, any[]]>([
@@ -102,11 +108,7 @@ export default function LineChart(props: LineChartProps) {
             .countAdId
         }));
 
-      setData([
-        k,
-        modelData.breakdown,
-        prepareDataForVisualization(slicedResult),
-      ]);
+      setData([k, modelData.breakdown, prepareDataForVisualization(slicedResult)]);
       setMeasurement(modelData.vizMeasurements.LINE[0]);
     }
   }, [queryResult, itemsSelected]);

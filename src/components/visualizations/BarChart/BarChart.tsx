@@ -6,7 +6,13 @@ import { AxisBottom, AxisLeft, AxisRight } from '@visx/axis';
 import { useTooltip, useTooltipInPortal } from '@visx/tooltip';
 import { Group } from '@visx/group';
 import { Text } from '@visx/text';
-import { getMeasurementOptions, ModelFields, useGetModelFields, useGetQueryResult } from '#/src/api/datamodel';
+import {
+  getMeasurementOptions,
+  MeasurementOption,
+  ModelFields,
+  useGetModelFields,
+  useGetQueryResult
+} from '#/src/api/datamodel';
 import { abbrNum } from '#/src/utils/abbrNum';
 import { AdBreakdownModel, ChartType } from '#/src/hooks/AdBreakdownModel';
 import MetricsTags from '#/src/components/metrics/MetricsTags';
@@ -17,7 +23,7 @@ import AdvancedBarGroup from '../AdvancedBarGroup';
 import { LoadingScreen } from '../LoadingScreen';
 import { BarGroupTooltip, BarGroupTooltipData } from './BarGroupTooltip';
 import { SVGThumbnail } from './SVGThumbnail';
-import prepareDataForVisualization from "#/src/utils/prepareDataForVisualization";
+import prepareDataForVisualization from '#/src/utils/prepareDataForVisualization';
 import { getLabelForBar } from './utils';
 
 const BarChartContext = createContext({
@@ -36,6 +42,7 @@ type BarChartProps = {
   height: number;
   openData?: (item: any) => void;
   modelFields: ModelFields[];
+  measurementOptions?: MeasurementOption[];
   disabled?: boolean;
   itemsSelected: {
     title: string;
@@ -47,13 +54,11 @@ const lineColor = 'rgb(239, 236, 227)';
 const labelColor = 'rgb(75, 85, 99)';
 
 export default function BarChart(props: BarChartProps) {
-  const { model, itemsSelected } = props;
+  const { model, itemsSelected, modelFields, measurementOptions } = props;
   const modelData = model.modelData;
 
   const { data: result } = useGetQueryResult(model, ChartType.BAR);
   const queryResult = result?.result;
-  const { data: modelFields } = useGetModelFields(modelData.adsAccountId);
-  const measurementOptions = getMeasurementOptions(modelFields);
 
   const [data, setData] = useState<any[] | undefined>([]);
   const [keys, setKeys] = useState<string[]>([]);
@@ -71,9 +76,7 @@ export default function BarChart(props: BarChartProps) {
             .countAdId
         }));
 
-      setData(
-        slicedResult ? prepareDataForVisualization(slicedResult) : []
-      );
+      setData(slicedResult ? prepareDataForVisualization(slicedResult) : []);
       setKeys(modelData.vizMeasurements.BAR);
       setLoadedBreakdown(modelData.breakdown);
     }

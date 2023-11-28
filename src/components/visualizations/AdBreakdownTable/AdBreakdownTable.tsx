@@ -8,7 +8,12 @@ import {
   getSortedRowModel,
   useReactTable
 } from '@tanstack/react-table';
-import { AdBreakdownResult, getMeasurementOptions, ModelFields } from '#/src/api/datamodel';
+import {
+  AdBreakdownResult,
+  getMeasurementOptions,
+  MeasurementOption,
+  ModelFields
+} from '#/src/api/datamodel';
 import { pluralize } from '#/src/utils/pluralize';
 import { FieldQuery } from '#/src/types/FieldQuery';
 import { objectHash } from '#/src/utils/objectHash';
@@ -35,6 +40,7 @@ interface AdBreakdownTableProps {
   loading: boolean;
   model: AdBreakdownModel;
   modelFields?: ModelFields[];
+  measurementOptions?: MeasurementOption[];
   openData: (item: any) => void;
   width: number;
   itemsSelected: {
@@ -47,11 +53,8 @@ interface AdBreakdownTableProps {
 const CELL_PLACEHOLDER = 'LOADING';
 
 export function AdBreakdownTable(props: AdBreakdownTableProps) {
-  const model = props.model;
+  const { model, modelFields, measurementOptions } = props;
   const modelData = model.modelData;
-  const modelFields = props.modelFields;
-
-  const measurementOptions = getMeasurementOptions(modelFields);
 
   const { data: queryResult, loading: isLoading, itemsSelected, onItemsSelectionChanged } = props;
 
