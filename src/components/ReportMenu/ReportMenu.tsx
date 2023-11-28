@@ -20,7 +20,7 @@ import { ContentItemTreeItem } from '../../types/ContentItemTreeItem';
 import { useToTreeItem } from '../../hooks/useToTreeItem';
 import { usePathname, useRouter } from 'next/navigation';
 import Loader from '#/src/components/Loader';
-import { DropdownButton, DropdownButtonsMenu } from '#/src/components/Dropdown';
+import { DropdownButtonsMenu } from '#/src/components/Dropdown';
 
 init({ data });
 
@@ -153,14 +153,14 @@ export default function ReportMenu() {
       )}
       <div className='flex pb-4 px-6'>
         <DropdownButtonsMenu
+          color={'primary'}
           width={'56'}
-          buttonProps={{ color: 'primary', size: 'md' }}
-          Button={(buttonProps) => (
-            <DropdownButton {...buttonProps}>
+          label={
+            <>
               <PlusIcon className={'h-4 w-4 mr-1 flex-0 text-gray-50'} />
               New report
-            </DropdownButton>
-          )}
+            </>
+          }
           items={createOptions}
         />
       </div>

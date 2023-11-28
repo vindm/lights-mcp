@@ -5,6 +5,7 @@ import classNames from 'classnames';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 
 export type TextInputProps = Omit<InputProps, 'size'> & {
+  className?: string;
   size?: 'small' | 'medium' | 'large';
   color?: 'neutral';
   withClose?: boolean;
@@ -28,14 +29,15 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
 
       <Input
         ref={mergeRefs([ref, localRef])}
+        {...rest}
         className={classNames(
+          rest.className,
           'rounded w-full appearance-none focus:outline-none focus:border-primary-5 focus:shadow-outline transition ease-in-out duration-150',
           { 'leading-4 py-1.5 px-2 text-sm': size === 'small' },
           { 'pr-6': withClose && size === 'small' },
           { 'pl-7': Icon && size === 'small' },
           { 'bg-gray-50 border border-gray-200 text-gray-700': color === 'neutral' }
         )}
-        {...rest}
       />
 
       {withClose && rest.value ? (

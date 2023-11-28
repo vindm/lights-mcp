@@ -82,7 +82,7 @@ export default function Page(props: ApplicationShellProps) {
             </div>
           </div>
 
-          <main className='p-10 bg-white sm:px-6 lg:px-8'>{children}</main>
+          <main className='bg-white p-6 lg:p-10'>{children}</main>
         </div>
       </div>
     </>

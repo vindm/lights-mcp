@@ -56,7 +56,8 @@ module.exports = {
         2: '#EFECE3',
         3: '#E3E0D7',
         4: '#D7D5CC',
-        5: '#CCCAC2'
+        5: '#CCCAC2',
+        6: '#D9D9D9'
       },
 
       callout: {
