@@ -17,9 +17,9 @@ export default function useCognitoConfirmUser(email: string): (code: string) => 
             Auth.confirmSignUp(email, code)
                 .then(async () => {
                     setCognitoUser(await Auth.signIn({username: temporaryCredentials.email, password: temporaryCredentials.password}));
-                    await backendHttpClient.get("/user/me")
                     const session = await Auth.currentSession()
                     setSession(session)
+                    await backendHttpClient.get("/user/me")
                     return session
                 })
         , [user])

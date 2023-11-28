@@ -10,6 +10,7 @@ import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {useTemporaryCredentials} from "#/src/context/session/hooks/useTemporaryCredentials";
 import FbLoginIcon from "#/src/components/FbLoginIcon";
+import backendHttpClient from "#/src/api/backendHttpClient";
 
 interface LoginFormProps {
     nextUrl?: string;
@@ -37,6 +38,7 @@ export function LoginForm(props: LoginFormProps) {
             });
             setCognitoUser(user);
             setSession(await Auth.currentSession());
+            await backendHttpClient.get("/user/me")
         } catch (e: any) {
             if (e.code == 'UserNotConfirmedException') {
                 // redirect to confirm
