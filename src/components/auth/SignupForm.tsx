@@ -1,15 +1,15 @@
-import {useCreateAccount} from '#/src/context/session/hooks/useCreateAccount';
+import { useCreateAccount } from '#/src/context/session/hooks/useCreateAccount';
 import CreateAccountRequest from '#/src/context/session/types/CreateAccountRequest';
 import Button from '#/src/components/Button';
 import facebook from '#/src/assets/facebook.png';
-import {Alert} from '#/src/components/Alert';
-import {ISignUpResult} from 'amazon-cognito-identity-js';
-import {FieldValues, useForm} from 'react-hook-form';
-import React, {useCallback} from 'react';
-import {Auth} from 'aws-amplify';
-import {useTemporaryCredentials} from "#/src/context/session/hooks/useTemporaryCredentials";
-import {useRouter} from "next/navigation";
-import FbLoginIcon from "#/src/components/FbLoginIcon";
+import { Alert } from '#/src/components/Alert';
+import { ISignUpResult } from 'amazon-cognito-identity-js';
+import { FieldValues, useForm } from 'react-hook-form';
+import React, { useCallback } from 'react';
+import { Auth } from 'aws-amplify';
+import { useTemporaryCredentials } from '#/src/context/session/hooks/useTemporaryCredentials';
+import { useRouter } from 'next/navigation';
+import FbLoginIcon from '#/src/components/FbLoginIcon';
 
 interface SignupFormProps {
   nextUrl?: string;
@@ -27,17 +27,17 @@ export function SignupForm(props: SignupFormProps) {
   } = useForm({
     defaultValues: props.defaultValues
   });
-    const setTemporaryCredentials = useTemporaryCredentials()[1]
-    const navigate = useRouter();
+  const setTemporaryCredentials = useTemporaryCredentials()[1];
+  const navigate = useRouter();
   const onSubmit = useCallback(async (data: FieldValues) => {
     try {
       const result = await createAccount(data as CreateAccountRequest);
-        if (!result?.userConfirmed) {
-            setTemporaryCredentials({email: data.email!, password: data.password!})
-          navigate.replace(`/confirm?next=${props.nextUrl}`);
-        } else {
-            props.onSuccess(result);
-        }
+      if (!result?.userConfirmed) {
+        setTemporaryCredentials({ email: data.email!, password: data.password! });
+        navigate.replace(`/confirm?nextUrl=${props.nextUrl}`);
+      } else {
+        props.onSuccess(result);
+      }
     } catch (e: any) {
       console.error(e);
       setError('root.apiError', { message: e.message });
@@ -108,8 +108,11 @@ export function SignupForm(props: SignupFormProps) {
             <div className='text-sm mt-1'>Min length is 8</div>
           )}
         </div>
-        {errors?.root?.apiError ? <Alert>{errors?.root?.apiError?.message?.toString()}</Alert> :
-            <div className="h-1 w-1"></div>}
+        {errors?.root?.apiError ? (
+          <Alert>{errors?.root?.apiError?.message?.toString()}</Alert>
+        ) : (
+          <div className='h-1 w-1'></div>
+        )}
         <div>
           <Button size='lg' color='primary' type='submit' isLoading={isSubmitting} wFull>
             {isSubmitting ? 'Creating...' : 'Create account'}
@@ -118,27 +121,25 @@ export function SignupForm(props: SignupFormProps) {
       </form>
       <div className='relative mt-6 mb-6'>
         <div className='absolute inset-0 flex items-center' aria-hidden='true'>
-          <div className='w-full border-t border-gray-200'/>
+          <div className='w-full border-t border-gray-200' />
         </div>
-        <div className="opacity-0">-</div>
+        <div className='opacity-0'>-</div>
       </div>
       <div className=''>
         <Button
-            className="bg-[#1877F2] flex justify-center"
-            size="lg"
-            gap={2}
-            wFull
-            onClick={() => {
-              Auth.federatedSignIn({
-                provider: 'Facebook',
-                customState: JSON.stringify({nextUrl: props.nextUrl})
-              });
-            }}
+          className='bg-[#1877F2] flex justify-center'
+          size='lg'
+          gap={2}
+          wFull
+          onClick={() => {
+            Auth.federatedSignIn({
+              provider: 'Facebook',
+              customState: JSON.stringify({ nextUrl: props.nextUrl })
+            });
+          }}
         >
-          <FbLoginIcon src={facebook.src} className='w-4 h-4'/>
-          <span className='text-sm font-semibold leading-6 text-white'>
-            Continue with Facebook
-          </span>
+          <FbLoginIcon src={facebook.src} className='w-4 h-4' />
+          <span className='text-sm font-semibold leading-6 text-white'>Continue with Facebook</span>
         </Button>
       </div>
     </div>
