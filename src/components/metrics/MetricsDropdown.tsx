@@ -1,24 +1,29 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { PlusIcon } from '@heroicons/react/20/solid';
 import {
   Dropdown,
   DropdownProps,
   DropdownMenu,
+  DropdownMenuProps,
+  DropdownMenuGroup,
   DropdownMenuItems,
   DropdownMenuKey,
-  DropdownMenuProps,
-  DropdownMenuSection
+  DropdownMenuSearchEmptyResult,
+  DropdownMenuSearchField,
+  DropdownMenuSeparatorPlaceholder
 } from '#/src/components/Dropdown';
 import { getMetricCardDataFromField, MetricCard } from '#/src/components/metrics/MetricCard';
 
+type MetricsDropdownOption = {
+  value: DropdownMenuKey;
+  label: string;
+  disabled?: boolean;
+  description?: string;
+  group?: string;
+};
+
 export type MetricsDropdownProps = Omit<DropdownProps, 'children'> & {
-  options: {
-    value: DropdownMenuKey;
-    label: string;
-    disabled?: boolean;
-    description?: string;
-    group?: string;
-  }[];
+  options: MetricsDropdownOption[];
   selectedKeys?: DropdownMenuProps['selectedKeys'];
   selectionMode?: DropdownMenuProps['selectionMode'];
   onAction?: DropdownMenuProps['onAction'];
@@ -40,9 +45,19 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
     ...rest
   } = props;
 
+  const [open, setOpen] = useState(false);
+  const [filter, setFilter] = useState('');
+
   const disabledKeys = useMemo(
     () => options.filter((it) => it.disabled).map((it) => it.value) as DropdownMenuKey[],
     [options]
+  );
+  const hiddenKeys = useMemo(
+    () =>
+      options
+        .filter((it) => !it.label.match(new RegExp(filter, 'i')))
+        .map((it) => it.value) as DropdownMenuKey[],
+    [options, filter]
   );
 
   const items = useMemo(
@@ -64,19 +79,28 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
     [options]
   );
 
-  const groups: Record<string, { items: DropdownMenuItems }> = items.reduce(
+  const grouped = items.reduce(
     (groups, { group, ...item }) => ({
       ...groups,
-      [group || '']: { items: [...(groups[group]?.items || []), item] }
+      [group || '']: { items: [...((group && groups[group]?.items) || []), item] }
     }),
-    {}
+    {} as Record<string, { items: DropdownMenuItems }>
   );
+
+  const groups: DropdownMenuGroup[] = Object.keys(grouped).map((header) => ({
+    header,
+    items: grouped[header].items
+  }));
 
   return (
     <Dropdown
       size={'xs'}
       color={'tertiary'}
       buttonProps={{ flex: true }}
+      onOpenChange={(isOpen) => {
+        setFilter('');
+        setOpen(isOpen);
+      }}
       label={
         <>
           Add metric
@@ -85,23 +109,31 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
       }
       {...rest}
     >
-      <DropdownMenu
-        selectedKeys={selectedKeys}
-        disabledKeys={disabledKeys}
-        selectionMode={selectionMode}
-        onAction={onAction}
-        onSelectionChange={onSelectionChange}
-        {...menuProps}
-      >
-        {Object.keys(groups).map((header) => (
-          <DropdownMenuSection
-            key={header}
-            header={header}
-            items={groups[header].items}
-            selectionMode={selectionMode}
-          />
-        ))}
-      </DropdownMenu>
+      <DropdownMenuSearchField
+        autoFocus={open}
+        value={filter}
+        onChange={(e) => setFilter(e.target.value)}
+      />
+      {groups.every((group) =>
+        group.items.every(
+          (item) =>
+            item !== DropdownMenuSeparatorPlaceholder && Array.from(hiddenKeys).includes(item.id)
+        )
+      ) ? (
+        <DropdownMenuSearchEmptyResult />
+      ) : (
+        <DropdownMenu
+          autoFocus={false}
+          selectedKeys={selectedKeys}
+          disabledKeys={disabledKeys}
+          hiddenKeys={hiddenKeys}
+          selectionMode={selectionMode}
+          onAction={onAction}
+          onSelectionChange={onSelectionChange}
+          groups={groups}
+          {...menuProps}
+        />
+      )}
     </Dropdown>
   );
 };

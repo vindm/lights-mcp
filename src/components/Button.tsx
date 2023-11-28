@@ -1,6 +1,6 @@
 'use client';
-import {ComponentType, ForwardedRef} from 'react';
-import {Button as AriaButton, ButtonProps as AriaButtonProps} from 'react-aria-components';
+import { ComponentType, ForwardedRef } from 'react';
+import { Button as AriaButton, ButtonProps as AriaButtonProps } from 'react-aria-components';
 import classNames from 'classnames';
 
 type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
@@ -66,9 +66,8 @@ function getButtonColor(color: ButtonColor, disabled: boolean, active: boolean, 
 
   if (color === 'tertiary') {
     return classNames(
-      active
-        ? 'bg-black text-white'
-        : 'bg-neutral-1 border border-black/10 text-black hover:bg-neutral-2'
+      'border border-black/10',
+      active ? 'bg-black text-white' : 'bg-neutral-1 text-black hover:bg-neutral-2'
     );
   }
 
@@ -83,8 +82,6 @@ function getButtonColor(color: ButtonColor, disabled: boolean, active: boolean, 
       return 'bg-white text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50';
     }
   }
-
-
 }
 
 function shouldBeFlex(props: ButtonProps) {
@@ -170,7 +167,7 @@ export default function Button(props: ButtonProps, ref: ForwardedRef<HTMLButtonE
       className={classNames(
         baseClasses,
         getButtonSizeClasses(size || 'sm'),
-          color && getButtonColor(color, isDisabled === true, isActive === true, plain),
+        color && getButtonColor(color, isDisabled === true, isActive === true, plain),
         shouldBeFlex(props),
         wFull && 'w-full',
         isDisabled || isStatic ? 'cursor-default' : 'cursor-pointer',
