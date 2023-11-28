@@ -13,6 +13,7 @@ export interface ButtonProps extends AriaButtonProps {
   isLoading?: boolean;
   isDisabled?: boolean;
   component?: ComponentType<any>;
+  justify?: 'start' | 'center' | 'end';
   gap?: number;
   color?: ButtonColor;
   type?: 'button' | 'submit';
@@ -128,12 +129,13 @@ export default function Button(props: ButtonProps, ref: ForwardedRef<HTMLButtonE
     size,
     color,
     wFull,
+    justify,
     className,
     children,
     ...rest
   } = props;
   const baseClasses =
-    'font-semibold focus-visible:outline focus-visible:outline-primary-5 focus-visible:outline-2 focus-visible:outline-offset-2 whitespace-nowrap';
+    'items-center font-semibold focus-visible:outline focus-visible:outline-primary-5 focus-visible:outline-2 focus-visible:outline-offset-2 whitespace-nowrap';
 
   const loadingComponent = getLoader();
   const Component = props.component || AriaButton;
@@ -143,20 +145,20 @@ export default function Button(props: ButtonProps, ref: ForwardedRef<HTMLButtonE
       isLoading ? (
         function (renderProps: any) {
           return (
-            <div className={'flex'}>
-              {loadingComponent}
-              <div className='flex-1 ml-1'>{children(renderProps)}</div>
-            </div>
+            <>
+              <div className={'mr-2 flex justify-center items-center'}>{loadingComponent}</div>
+              {children(renderProps)}
+            </>
           );
         }
       ) : (
         children
       )
     ) : isLoading ? (
-      <div className={'flex'}>
-        {loadingComponent}
-        <div className='flex-1 ml-1'>{children}</div>
-      </div>
+      <>
+        <div className={'mr-2 flex justify-center items-center'}>{loadingComponent}</div>
+        {children}
+      </>
     ) : (
       children
     );
@@ -166,6 +168,9 @@ export default function Button(props: ButtonProps, ref: ForwardedRef<HTMLButtonE
       type={type}
       className={classNames(
         baseClasses,
+        { 'justify-start': justify === 'start' },
+        { 'justify-center': justify === 'center' },
+        { 'justify-end': justify === 'end' },
         getButtonSizeClasses(size || 'sm'),
         color && getButtonColor(color, isDisabled === true, isActive === true, plain),
         shouldBeFlex(props),

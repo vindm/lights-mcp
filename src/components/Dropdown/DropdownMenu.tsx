@@ -51,6 +51,7 @@ export const DropdownMenu: React.FC<DropdownMenuProps> = (props) => {
 
   return (
     <Menu
+      className={'max-h-[50vh]'}
       autoFocus={autoFocus}
       selectionMode={selectionMode}
       selectedKeys={selectedKeys}

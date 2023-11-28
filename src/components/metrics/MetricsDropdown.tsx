@@ -87,10 +87,12 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
     {} as Record<string, { items: DropdownMenuItems }>
   );
 
-  const groups: DropdownMenuGroup[] = Object.keys(grouped).map((header) => ({
-    header,
-    items: grouped[header].items
-  }));
+  const groups: DropdownMenuGroup[] = Object.keys(grouped)
+    // .sort((a, b) => (!a ? -1 : 1))
+    .map((header) => ({
+      header,
+      items: grouped[header].items
+    }));
 
   return (
     <Dropdown
