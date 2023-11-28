@@ -12,7 +12,7 @@ import Button from '../Button';
 const cleanFormState = { name: '', adAccounts: [], website: '' };
 
 interface CreateWorkspaceFormProps {
-  onSuccess: () => void;
+  onSuccess?: () => void;
 }
 export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, ref) => {
   const {

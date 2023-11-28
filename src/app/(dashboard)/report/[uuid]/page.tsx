@@ -15,6 +15,7 @@ import environmentConfig from '#/src/config/environmentConfig';
 import { ContentItem } from '#/src/types/ContentItem';
 import { ReportContent } from '#/src/components/Report/ReportContent';
 import Dropdown from '#/src/components/Dropdown/Dropdown';
+import { TextInput } from '#/src/components/TextInput/TextInput';
 import Button from '#/src/components/Button';
 import Loader from '#/src/components/Loader';
 
@@ -76,13 +77,13 @@ export default function Page(props: PageProps) {
           onChange={nameOnChange}
           defaultValue={report?.name}
         />
-        {report && <ShareReportButton report={report} className='right-0 top-0 absolute' />}
+        {report && <ShareReportButton report={report} className='right-0 top-0 absolute w-md' />}
       </div>
       <ContentEditable
         html={report?.description || ''}
         placeholder={'Type something...'}
         onChange={(e) => updateDescription.mutateAsync(e.target.value)}
-        className='outline-none text-sm text-gray-500'
+        className='outline-none text-sm text-gray-500 max-w-[75%]'
       />
 
       <ReportContent
@@ -122,7 +123,8 @@ function ShareReportButton(props: ShareReportButtonProps) {
     <Dropdown
       size={'md'}
       color={'secondary'}
-      width={'80'}
+      width={'[400px]'}
+      className={'w-[400px]'}
       placement={'bottom right'}
       label={
         <>
@@ -133,7 +135,7 @@ function ShareReportButton(props: ShareReportButtonProps) {
     >
       {!report.published && (
         <div className='p-3 flex flex-col justify-start items-start'>
-          <h4>Publish to web</h4>
+          <h4 className={'font-semibold'}>Publish to web</h4>
           <span className='text-sm my-2'>
             Generate a link to easily share the report with colleagues for effortless access.
           </span>
@@ -150,30 +152,23 @@ function ShareReportButton(props: ShareReportButtonProps) {
       )}
       {report.published && (
         <div className='p-3'>
-          <div className='flex items-center'>
-            <span className='flex-1 text-sm '>
-              {' '}
-              This report is live{' '}
-              <SparklesIcon className='inline-block h-5 w-5 -mt-2 text-primary-5' />{' '}
+          <div className='flex items-center justify-between gap-x-6'>
+            <span className='flex text-sm font-semibold gap-x-2 items-center'>
+              This report is live
+              <SparklesIcon className='inline-block h-5 w-5 -mt-2 text-primary-5' />
             </span>
             <CopyToClipboard text={url} onCopy={() => setCopied(true)}>
-              <button
-                onClick={() => publishReport.mutate()}
-                className='border-gray-800 text-primary-5 rounded text-gray-800 px-2 py-1 text-xs font-semibold shadow-sm hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600'
-              >
+              <Button color={'primary'} onClick={() => publishReport.mutate()}>
                 {copied ? 'Copied!' : 'Copy link'}
-              </button>
+              </Button>
             </CopyToClipboard>
           </div>
-          <input
-            type='text'
-            value={url}
-            className='mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6'
-          />
+
+          <TextInput className={'mt-3'} color={'neutral'} value={url} size={'small'} />
 
           <Button
+            className={'mt-3'}
             onClick={() => unpublishReport.mutate()}
-            className='mt-2'
             size='md'
             color='default'
             isLoading={unpublishReport.isLoading}

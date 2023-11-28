@@ -70,7 +70,8 @@ export const Dropdown = (props: DropdownProps) => {
         className={classNames(
           className,
           width && `w-${width}`,
-          'p-1 overflow-y-auto bg-white rounded shadow-lg ring-1 ring-black ring-opacity-5 entering:animate-in entering:fade-in entering:zoom-in-95 exiting:animate-out exiting:fade-out exiting:zoom-out-95 fill-mode-forwards'
+          'overflow-y-auto bg-white rounded shadow-lg ring-1 ring-black ring-opacity-5',
+          'entering:animate-in entering:fade-in entering:zoom-in-95 exiting:animate-out exiting:fade-out exiting:zoom-out-95 fill-mode-forwards'
         )}
       >
         {children}

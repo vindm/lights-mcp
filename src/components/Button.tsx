@@ -1,6 +1,6 @@
 'use client';
-import {ComponentType, ForwardedRef} from 'react';
-import {Button as AriaButton, ButtonProps as AriaButtonProps} from 'react-aria-components';
+import { ComponentType, ForwardedRef } from 'react';
+import { Button as AriaButton, ButtonProps as AriaButtonProps } from 'react-aria-components';
 import classNames from 'classnames';
 
 type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
@@ -13,6 +13,7 @@ export interface ButtonProps extends AriaButtonProps {
   isLoading?: boolean;
   isDisabled?: boolean;
   component?: ComponentType<any>;
+  justify?: 'start' | 'center' | 'end';
   gap?: number;
   color?: ButtonColor;
   type?: 'button' | 'submit';
@@ -66,9 +67,8 @@ function getButtonColor(color: ButtonColor, disabled: boolean, active: boolean, 
 
   if (color === 'tertiary') {
     return classNames(
-      active
-        ? 'bg-black text-white'
-        : 'bg-neutral-1 border border-black/10 text-black hover:bg-neutral-2'
+      'border border-black/10',
+      active ? 'bg-black text-white' : 'bg-neutral-1 text-black hover:bg-neutral-2'
     );
   }
 
@@ -83,8 +83,6 @@ function getButtonColor(color: ButtonColor, disabled: boolean, active: boolean, 
       return 'bg-white text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50';
     }
   }
-
-
 }
 
 function shouldBeFlex(props: ButtonProps) {
@@ -131,12 +129,13 @@ export default function Button(props: ButtonProps, ref: ForwardedRef<HTMLButtonE
     size,
     color,
     wFull,
+    justify,
     className,
     children,
     ...rest
   } = props;
   const baseClasses =
-    'font-semibold focus-visible:outline focus-visible:outline-primary-5 focus-visible:outline-2 focus-visible:outline-offset-2 whitespace-nowrap';
+    'items-center font-semibold focus-visible:outline focus-visible:outline-primary-5 focus-visible:outline-2 focus-visible:outline-offset-2 whitespace-nowrap';
 
   const loadingComponent = getLoader();
   const Component = props.component || AriaButton;
@@ -146,20 +145,20 @@ export default function Button(props: ButtonProps, ref: ForwardedRef<HTMLButtonE
       isLoading ? (
         function (renderProps: any) {
           return (
-            <div className={'flex'}>
-              {loadingComponent}
-              <div className='flex-1 ml-1'>{children(renderProps)}</div>
-            </div>
+            <>
+              <div className={'mr-2 flex justify-center items-center'}>{loadingComponent}</div>
+              {children(renderProps)}
+            </>
           );
         }
       ) : (
         children
       )
     ) : isLoading ? (
-      <div className={'flex'}>
-        {loadingComponent}
-        <div className='flex-1 ml-1'>{children}</div>
-      </div>
+      <>
+        <div className={'mr-2 flex justify-center items-center'}>{loadingComponent}</div>
+        {children}
+      </>
     ) : (
       children
     );
@@ -169,8 +168,11 @@ export default function Button(props: ButtonProps, ref: ForwardedRef<HTMLButtonE
       type={type}
       className={classNames(
         baseClasses,
+        { 'justify-start': justify === 'start' },
+        { 'justify-center': justify === 'center' },
+        { 'justify-end': justify === 'end' },
         getButtonSizeClasses(size || 'sm'),
-          color && getButtonColor(color, isDisabled === true, isActive === true, plain),
+        color && getButtonColor(color, isDisabled === true, isActive === true, plain),
         shouldBeFlex(props),
         wFull && 'w-full',
         isDisabled || isStatic ? 'cursor-default' : 'cursor-pointer',

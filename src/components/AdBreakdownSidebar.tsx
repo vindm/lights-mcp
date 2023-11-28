@@ -1,17 +1,16 @@
 'use client';
-import React, { useCallback, useMemo, useState } from 'react';
-import { useGetModelFields } from '#/src/api/datamodel';
+import React, {useCallback, useMemo, useState} from 'react';
+import {useGetModelFields} from '#/src/api/datamodel';
 import Sidebar from './Sidebar';
-import { ChartBarIcon, PhotoIcon } from '@heroicons/react/20/solid';
-import { AdBreakdownModel, AdBreakdownModelValue, ChartType } from '../hooks/AdBreakdownModel';
+import {AdBreakdownModel, AdBreakdownModelValue, ChartType} from '../hooks/AdBreakdownModel';
 import BarChart from './visualizations/BarChart/BarChart';
-import { ParentSize } from '@visx/responsive';
-import { AdBreakdownTable } from './visualizations/AdBreakdownTable/AdBreakdownTable';
+import {ParentSize} from '@visx/responsive';
+import {AdBreakdownTable} from './visualizations/AdBreakdownTable/AdBreakdownTable';
 import deepClone from 'deep-clone';
-import LineChart from './visualizations/LineChart';
-import { useAdDetailedBreakdownModel } from '../hooks/useAdDetailedBreakdownModel';
-import { VideoPlayerModal } from './VideoPlayerModal';
-import { useVisualizationData } from '#/src/components/Report/useVisualizationData';
+import LineChart from './visualizations/LineChart/LineChart';
+import {useAdDetailedBreakdownModel} from '../hooks/useAdDetailedBreakdownModel';
+import {VideoPlayerModal} from './VideoPlayerModal';
+import {useVisualizationData} from '#/src/components/Report/useVisualizationData';
 
 interface AdBreakdownSidbarProps {
   data: any;
@@ -71,8 +70,9 @@ function RenderBreakdown(props: { model: AdBreakdownModel }) {
 
   return (
     <div>
-      {selectedAdId && (
-        <VideoPlayerModal adId={selectedAdId} onClose={() => setSelectedAdId(undefined)} />
+      {selectedAdId && modelData.adsAccountId && (
+          <VideoPlayerModal adId={selectedAdId} accountId={modelData.adsAccountId}
+                            onClose={() => setSelectedAdId(undefined)}/>
       )}
       <ParentSize>
         {(parent) => (

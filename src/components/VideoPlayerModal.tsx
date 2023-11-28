@@ -4,19 +4,22 @@ import {Modal} from "./Modal";
 import {useQuery} from "@tanstack/react-query";
 import httpClient from "#/src/api/backendHttpClient";
 import VideoJS from "./VideoJS";
+import {ParentSize} from "@visx/responsive";
 
 declare const videojs: any;
 
+
 type VideoPlayerModalProps = {
     adId: string,
+    accountId: string,
     onClose: () => void
 }
 
 export function VideoPlayerModal(props: VideoPlayerModalProps) {
 
     const mediaQuery =  useQuery({
-        queryKey: ["metaMedia", props.adId],
-        queryFn: () => httpClient.get(`/data/meta-assets?adId=${props.adId}`)
+        queryKey: ["metaMedia", props.adId, props.accountId],
+        queryFn: () => httpClient.get(`/data/meta-assets?adId=${props.adId}&accountId=${props.accountId}`)
     });
 
     const [assetId, setAssetId] = useState<string>()
@@ -27,8 +30,6 @@ export function VideoPlayerModal(props: VideoPlayerModalProps) {
     }, [ mediaQuery.isSuccess])
 
     const asset = assetId?mediaQuery.data.find(v=>v.id==assetId):null
-    console.log(assetId, asset)
-
 
     return (
         <Modal show={true} onClose={props.onClose}>
@@ -38,7 +39,6 @@ export function VideoPlayerModal(props: VideoPlayerModalProps) {
                 <SelectMenu name="asset" defaultValue="0" options={(mediaQuery.data).map((a) => {
                     return {label: a.title, value: a.id}
                 })} onChange={(v) => {
-                    console.log("V",v, mediaQuery.data);
                     setAssetId(v)
                 }}/>
 
@@ -56,45 +56,81 @@ interface RenderMediaProps {
         type: string;
         source: string;
         embedHtml?: string;
+        width: number
+        height: number
     };
-    imageWidth: number;
-    imageHeight: number;
 }
 
 function RenderMedia(props: RenderMediaProps) {
     const asset = props.asset;
-    const playerRef = useRef(null);
     if (asset.type == "VIDEO") {
+        if (asset.source) {
+            // if source is downloaded, render that
+            return <RenderVideoPlayer {...props}/>
+        }
 
-        const videoJsOptions = {
-            autoplay: true,
-            controls: true,
-            responsive: true,
-            fluid: true,
-            sources: [{
-                src: asset.source,
-                type: 'video/mp4'
-            }]
-        };
+        if (asset.embedHtml) {
+            // bet that the embeded video is ready
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(asset.embedHtml, 'text/html');
+            const iframe = doc.querySelector('iframe');
+            if (iframe) {
+                const iframeWidth = iframe.getAttribute('width')!;
+                const iframeHeight = iframe.getAttribute('height')!;
+                return <ParentSize>
+                    {parent => {
+                        const width = parent.width
+                        const height = (parent.width * parseInt(iframeHeight)) / parseInt(iframeWidth)
+                        return <iframe allow={iframe.getAttribute('allow') || undefined}
+                                       src={iframe.getAttribute('src') || undefined}
+                                       allowFullScreen={true}
+                                       height={height}
+                                       width={width}
+                        />
+                    }}
+                </ParentSize>
+            } else {
+                return <div>Could not parse iframe</div>
+            }
+        }
 
-        const handlePlayerReady = (player) => {
-            playerRef.current = player;
-
-            // You can handle player events here, for example:
-            player.on('waiting', () => {
-                videojs.log('player is waiting');
-            });
-
-            player.on('dispose', () => {
-                videojs.log('player will dispose');
-            });
-        };
-
-        return <VideoJS options={videoJsOptions} onReady={handlePlayerReady} />
-        //return <div dangerouslySetInnerHTML={{__html: asset.embedHtml}} className="w-full video-wrapper"/>
+        return <div>Video not longer available</div>
     }else{
-        return <img src={asset.source} width={props.imageWidth} height={props.imageHeight}/>
+        return <img src={asset.source} width={asset.width} height={asset.height}/>
     }
+}
+
+function RenderVideoPlayer(props: RenderMediaProps) {
+    const asset = props.asset;
+    const playerRef = useRef(null);
+
+    const videoJsOptions = {
+        autoplay: true,
+        controls: true,
+        responsive: true,
+        fluid: true,
+        sources: [{
+            src: asset.source,
+            type: 'video/mp4'
+        }]
+    };
+
+    const handlePlayerReady = (player: any) => {
+        playerRef.current = player;
+
+        // You can handle player events here, for example:
+        player.on('waiting', () => {
+            videojs.log('player is waiting');
+        });
+
+        player.on('dispose', () => {
+            videojs.log('player will dispose');
+        });
+    };
+
+    return <VideoJS options={videoJsOptions} onReady={handlePlayerReady}/>
+
+
 }
 
 interface SelectMenuProps {

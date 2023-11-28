@@ -8,7 +8,6 @@ import {
   getSortedRowModel,
   useReactTable
 } from '@tanstack/react-table';
-import { NumericFormat } from 'react-number-format';
 import { AdBreakdownResult, getMeasurementOptions, ModelFields } from '#/src/api/datamodel';
 import { pluralize } from '#/src/utils/pluralize';
 import { FieldQuery } from '#/src/types/FieldQuery';
@@ -21,11 +20,13 @@ import {
   MetricCardProps
 } from '#/src/components/metrics/MetricCard';
 import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
-import { formatURLLabel, getCellSize, getFieldDefaultColumnSize, getHeaderSize } from '../utils';
+import { formatValue } from '#/src/components/visualizations/utils';
+import { getCellSize, getFieldDefaultColumnSize, getHeaderSize } from './utils';
 import { Thumbnail } from '../Thumbnail';
 import { ColSorter } from './ColSorter';
 import { ColResizer } from './ColResizer';
 import { RowCheckbox } from './RowCheckbox';
+import { useScrollSync } from '#/src/hooks/useScrollSync';
 
 const columnHelper = createColumnHelper<any>();
 
@@ -79,51 +80,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
             return it.name;
           },
           cell: (info) => {
-            if (it.renderFormat == 'IMAGE') {
-              return (
-                <img
-                  src={info.getValue()}
-                  className='w-12 h-12 inline-block max-w-none rounded-md'
-                />
-              );
-            }
-            if (it.renderFormat == 'USD') {
-              return (
-                <NumericFormat
-                  displayType='text'
-                  prefix={'$'}
-                  value={Math.round(info.getValue())}
-                  thousandsGroupStyle='thousand'
-                  thousandSeparator=','
-                />
-              );
-            }
-            if (it.renderFormat == 'PERCENTAGE') {
-              return (
-                <NumericFormat
-                  displayType='text'
-                  value={Math.round(info.getValue())}
-                  suffix={'%'}
-                  thousandsGroupStyle='thousand'
-                  thousandSeparator=','
-                />
-              );
-            }
-            if (it.renderFormat == 'NUMBER') {
-              return (
-                <NumericFormat
-                  displayType='text'
-                  value={Math.round(info.getValue())}
-                  thousandsGroupStyle='thousand'
-                  thousandSeparator=','
-                />
-              );
-            }
-            if (it.renderFormat == 'URL') {
-              return formatURLLabel(info.getValue());
-            }
-
-            return info.getValue() || '- None -';
+            return formatValue(info.getValue(), it.renderFormat);
           }
         })
       ),
@@ -179,6 +136,11 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   const headerGroups = table.getHeaderGroups();
   const rowModel = table.getRowModel();
 
+  const { firstRef, handleScrollFirst, secondRef, handleScrollSecond } = useScrollSync<
+    HTMLTableSectionElement,
+    HTMLTableSectionElement
+  >();
+
   return (
     <div className='inline-block w-full align-middle border border-neutral-2 rounded'>
       <div className='flex p-2 gap-1 border-b border-neutral-2 bg-gray-50 rounded-t'>
@@ -193,11 +155,15 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
           />
         )}
       </div>
-      <div className='flex shrink overflow-x-scroll'>
-        <table className='border-spacing-0 min-w-full'>
-          <thead>
+      <div className='relative'>
+        <table className='block relative w-full border-spacing-0'>
+          <thead
+            onScroll={handleScrollFirst}
+            ref={firstRef}
+            className={'block sticky top-0 w-full z-20 overflow-x-auto no-scrollbar'}
+          >
             {headerGroups.map((headerGroup) => (
-              <tr key={headerGroup.id} className={'flex'}>
+              <tr key={headerGroup.id} className={'flex w-fit '}>
                 {headerGroup.headers.map((header, i) => {
                   const isFirstHeader = i === 0;
                   const isLastHeader = i === headerGroup.headers.length - 1;
@@ -251,7 +217,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
               </tr>
             ))}
           </thead>
-          <tbody>
+          <tbody onScroll={handleScrollSecond} ref={secondRef} className={'block overflow-x-auto'}>
             {rowModel.rows.map((row, rowIndex) => {
               const rowsLength = rowModel.rows.length;
               const isLastRow = rowIndex === rowsLength - 1;
@@ -275,7 +241,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
               return (
                 <tr
                   key={row.id}
-                  className={classNames('flex', isLastRow ? '' : 'border-b border-neutral-2')}
+                  className={classNames('flex w-fit', isLastRow ? '' : 'border-b border-neutral-2')}
                 >
                   {visibleCells.map((cell, cellIndex) => {
                     const isFirstCell = cellIndex === 0;

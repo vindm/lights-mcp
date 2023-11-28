@@ -6,12 +6,7 @@ import { AxisBottom, AxisLeft, AxisRight } from '@visx/axis';
 import { useTooltip, useTooltipInPortal } from '@visx/tooltip';
 import { Group } from '@visx/group';
 import { Text } from '@visx/text';
-import {
-  getMeasurementOptions,
-  useGetModelFields,
-  useGetQueryResult,
-  ModelFields
-} from '#/src/api/datamodel';
+import { getMeasurementOptions, ModelFields, useGetModelFields, useGetQueryResult } from '#/src/api/datamodel';
 import { abbrNum } from '#/src/utils/abbrNum';
 import { AdBreakdownModel, ChartType } from '#/src/hooks/AdBreakdownModel';
 import MetricsTags from '#/src/components/metrics/MetricsTags';
@@ -22,7 +17,8 @@ import AdvancedBarGroup from '../AdvancedBarGroup';
 import { LoadingScreen } from '../LoadingScreen';
 import { BarGroupTooltip, BarGroupTooltipData } from './BarGroupTooltip';
 import { SVGThumbnail } from './SVGThumbnail';
-import { getLabelForBar } from './getLabelForBar';
+import prepareDataForVisualization from "#/src/utils/prepareDataForVisualization";
+import { getLabelForBar } from './utils';
 
 const BarChartContext = createContext({
   data: [],
@@ -76,7 +72,7 @@ export default function BarChart(props: BarChartProps) {
         }));
 
       setData(
-        model.postProcessing && slicedResult ? model.postProcessing(slicedResult) : slicedResult
+        slicedResult ? prepareDataForVisualization(slicedResult) : []
       );
       setKeys(modelData.vizMeasurements.BAR);
       setLoadedBreakdown(modelData.breakdown);

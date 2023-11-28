@@ -1,25 +1,64 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { PlusIcon } from '@heroicons/react/20/solid';
 import {
   Dropdown,
+  DropdownProps,
   DropdownMenu,
-  DropdownMenuItems,
   DropdownMenuProps,
-  DropdownMenuSection
+  DropdownMenuGroup,
+  DropdownMenuItems,
+  DropdownMenuKey,
+  DropdownMenuSearchEmptyResult,
+  DropdownMenuSearchField,
+  DropdownMenuSeparatorPlaceholder
 } from '#/src/components/Dropdown';
 import { getMetricCardDataFromField, MetricCard } from '#/src/components/metrics/MetricCard';
 
-export const MetricsDropdown: React.FC<
-  DropdownMenuProps & {
-    options: {
-      value: string;
-      label: string;
-      description?: string;
-      group?: string;
-    }[];
-  }
-> = (props) => {
-  const { options, selectionMode = 'multiple', selectedKeys, onSelectionChange } = props;
+type MetricsDropdownOption = {
+  value: DropdownMenuKey;
+  label: string;
+  disabled?: boolean;
+  description?: string;
+  group?: string;
+};
+
+export type MetricsDropdownProps = Omit<DropdownProps, 'children'> & {
+  options: MetricsDropdownOption[];
+  selectedKeys?: DropdownMenuProps['selectedKeys'];
+  selectionMode?: DropdownMenuProps['selectionMode'];
+  onAction?: DropdownMenuProps['onAction'];
+  onSelectionChange?: DropdownMenuProps['onSelectionChange'];
+  menuProps?: Omit<
+    DropdownMenuProps,
+    'selectedKeys' | 'selectionMode' | 'onAction' | 'onSelectionChange'
+  >;
+};
+
+export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
+  const {
+    options,
+    menuProps,
+    selectedKeys,
+    selectionMode = 'multiple',
+    onAction,
+    onSelectionChange,
+    ...rest
+  } = props;
+
+  const [open, setOpen] = useState(false);
+  const [filter, setFilter] = useState('');
+
+  const disabledKeys = useMemo(
+    () => options.filter((it) => it.disabled).map((it) => it.value) as DropdownMenuKey[],
+    [options]
+  );
+  const hiddenKeys = useMemo(
+    () =>
+      options
+        .filter((it) => !it.label.match(new RegExp(filter, 'i')))
+        .map((it) => it.value) as DropdownMenuKey[],
+    [options, filter]
+  );
 
   const items = useMemo(
     () =>
@@ -40,20 +79,29 @@ export const MetricsDropdown: React.FC<
     [options]
   );
 
-  const groups: Record<string, { items: DropdownMenuItems }> = items.reduce(
+  const grouped = items.reduce(
     (groups, { group, ...item }) => ({
       ...groups,
-      [group || '']: { items: [...(groups[group]?.items || []), item] }
+      [group || '']: { items: [...((group && groups[group]?.items) || []), item] }
     }),
-    {}
+    {} as Record<string, { items: DropdownMenuItems }>
   );
+
+  const groups: DropdownMenuGroup[] = Object.keys(grouped)
+    // .sort((a, b) => (!a ? -1 : 1))
+    .map((header) => ({
+      header,
+      items: grouped[header].items
+    }));
 
   return (
     <Dropdown
       size={'xs'}
       color={'tertiary'}
-      buttonProps={{
-        flex: true
+      buttonProps={{ flex: true }}
+      onOpenChange={(isOpen) => {
+        setFilter('');
+        setOpen(isOpen);
       }}
       label={
         <>
@@ -61,21 +109,33 @@ export const MetricsDropdown: React.FC<
           <PlusIcon className='h-4 w-4 text-gray-500' />
         </>
       }
+      {...rest}
     >
-      <DropdownMenu
-        selectionMode={selectionMode}
-        selectedKeys={selectedKeys}
-        onSelectionChange={onSelectionChange}
-      >
-        {Object.keys(groups).map((header) => (
-          <DropdownMenuSection
-            key={header}
-            header={header}
-            items={groups[header].items}
-            selectionMode={selectionMode}
-          />
-        ))}
-      </DropdownMenu>
+      <DropdownMenuSearchField
+        autoFocus={open}
+        value={filter}
+        onChange={(e) => setFilter(e.target.value)}
+      />
+      {groups.every((group) =>
+        group.items.every(
+          (item) =>
+            item !== DropdownMenuSeparatorPlaceholder && Array.from(hiddenKeys).includes(item.id)
+        )
+      ) ? (
+        <DropdownMenuSearchEmptyResult />
+      ) : (
+        <DropdownMenu
+          autoFocus={false}
+          selectedKeys={selectedKeys}
+          disabledKeys={disabledKeys}
+          hiddenKeys={hiddenKeys}
+          selectionMode={selectionMode}
+          onAction={onAction}
+          onSelectionChange={onSelectionChange}
+          groups={groups}
+          {...menuProps}
+        />
+      )}
     </Dropdown>
   );
 };

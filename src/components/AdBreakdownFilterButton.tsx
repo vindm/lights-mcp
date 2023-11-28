@@ -142,12 +142,10 @@ export default function AdBreakdownFilterButton(props) {
                     control={control}
                     render={({ field }) => (
                       <MenuFilter
-                        wFull
                         size={'xs'}
                         color={'default'}
                         options={FIELDNAME_OPTIONS}
                         {...field}
-                        className='w-full'
                       />
                     )}
                   />
@@ -159,7 +157,6 @@ export default function AdBreakdownFilterButton(props) {
                     rules={{ required: true }}
                     render={({ field }) => (
                       <MenuFilter
-                        wFull
                         size={'xs'}
                         color={'default'}
                         options={STRING_OPERATORS}
