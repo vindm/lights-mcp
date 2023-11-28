@@ -179,7 +179,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                         data-tooltip-id={`th-tooltip-${header.id}`}
                         style={{ width: getHeaderSize(i, headerGroup.headers, props.width) }}
                         className={classNames(
-                          'text-gray-600 hover:bg-gray-50',
+                          'text-gray-500 hover:bg-gray-50',
                           'bg-white text-left p-0 text-xs font-semibold',
                           isFirstHeader ? 'sticky left-0 z-20' : 'relative'
                         )}
@@ -195,9 +195,33 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                             className={classNames('flex items-center w-full truncate gap-1')}
                             onClick={header.column.getToggleSortingHandler()}
                           >
-                            <div className={classNames('shrink truncate')}>
-                              {flexRender(header.column.columnDef.header, header.getContext())}
-                            </div>
+                            {isFirstHeader ? (
+                              <div className={'flex gap-x-3 items-center'}>
+                                <RowCheckbox
+                                  isSelected={itemsSelected.length > 0}
+                                  onChange={(isSelected) => {
+                                    onItemsSelectionChanged(
+                                      isSelected
+                                        ? table
+                                            .getSortedRowModel()
+                                            .rows.slice(0, 8)
+                                            .map((it) => it.original)
+                                            .map((it) => ({
+                                              title: it[model.modelData.breakdown],
+                                              countAdId: it.countAdId
+                                            }))
+                                        : []
+                                    );
+                                  }}
+                                />
+                                {itemsSelected.length} {pluralize(itemsSelected.length, 'group')}{' '}
+                                selected
+                              </div>
+                            ) : (
+                              <div className={classNames('shrink truncate')}>
+                                {flexRender(header.column.columnDef.header, header.getContext())}
+                              </div>
+                            )}
                             <ColSorter sortDir={header.column.getIsSorted()} />
                           </div>
                           {isLastHeader ? null : (

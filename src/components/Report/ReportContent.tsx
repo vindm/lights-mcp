@@ -31,14 +31,14 @@ export function ReportContent(props: ReportContent) {
   const selectedChartType = modelValue.selectedChartType || ChartType.BAR;
   const isCompleted = modelValue.adsAccountId && modelValue.breakdown;
 
+  const measurementOptions = getMeasurementOptions(modelFields);
+
   const {
     data: tableData,
     isLoading,
     visualizedItems,
     setVisualizedItems
   } = useVisualizationData({ model });
-
-  const measurementOptions = getMeasurementOptions(modelFields);
 
   return (
     <div>
