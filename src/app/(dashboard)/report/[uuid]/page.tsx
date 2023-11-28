@@ -124,6 +124,7 @@ function ShareReportButton(props: ShareReportButtonProps) {
       size={'md'}
       color={'secondary'}
       width={'[400px]'}
+      className={'w-[400px]'}
       placement={'bottom right'}
       label={
         <>
