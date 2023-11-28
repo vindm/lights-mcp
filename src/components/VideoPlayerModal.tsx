@@ -54,9 +54,9 @@ interface RenderMediaProps {
         type: string;
         source: string;
         embedHtml?: string;
+        width: number
+        height: number
     };
-    imageWidth: number;
-    imageHeight: number;
 }
 
 function RenderMedia(props: RenderMediaProps) {
@@ -74,7 +74,7 @@ function RenderMedia(props: RenderMediaProps) {
 
         return <div>Video not longer available</div>
     }else{
-        return <img src={asset.source} width={props.imageWidth} height={props.imageHeight}/>
+        return <img src={asset.source} width={asset.width} height={asset.height}/>
     }
 }
 
