@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import classNames from 'classnames';
+import { SVGLoader } from '#/src/components/Loader';
 
 export function SVGThumbnail(
   props: Partial<React.SVGProps<SVGImageElement>> & {
@@ -12,6 +13,7 @@ export function SVGThumbnail(
 ) {
   const { size, xBandwidth, title, onClick, ...rest } = props;
   const [failed, setFailed] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [hoverState, setHoverState] = useState(false);
 
   const x = props.x - size / 2;
@@ -57,11 +59,17 @@ export function SVGThumbnail(
           y={y}
           width={size}
           height={size}
+          onLoad={() => {
+            setLoading(false);
+          }}
           onError={() => {
             setFailed(true);
           }}
         />
       )}
+      {loading ? (
+        <SVGLoader x={x + size / 2 - 16 / 2} y={y + size / 2 - 16 / 2} width={16} height={16} />
+      ) : null}
       {title ? (
         <text
           textAnchor={'middle'}
