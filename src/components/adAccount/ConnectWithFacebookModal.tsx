@@ -21,7 +21,7 @@ export interface FacebookAdAccount {
 
 function fetchAdAccounts(): Promise<{ data: FacebookAdAccount[] }> {
     return new Promise((resolve, reject) => (
-        FB.api("/me/adaccounts?fields=account_id,account_status,age,amount_spent,business,business_name,name",
+        FB.api("/me/adaccounts?fields=account_id,account_status,age,amount_spent,name",
             (response: any) => {
                 console.log(response)
                 if (response.error) {

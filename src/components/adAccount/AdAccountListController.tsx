@@ -1,10 +1,10 @@
 'use client';
-import { useCallback, useState } from 'react';
+import {useCallback, useState} from 'react';
 import fbLoginConfig from '../../config/fbLoginConfig';
 import metaIcon from '../../assets/meta.svg';
 import tiktokIcon from '../../assets/tiktok.svg';
-import { ConnectWithFacebookModal } from './ConnectWithFacebookModal';
-import { classNames } from '../../utils/classNames';
+import {ConnectWithFacebookModal} from './ConnectWithFacebookModal';
+import {classNames} from '../../utils/classNames';
 
 declare const FB: any;
 
@@ -47,6 +47,7 @@ export function AdAccountListController(props: AdAccountListControllerProps) {
 
   const fbLogin = useCallback((e) => {
     e.preventDefault();
+    console.log(fbLoginConfig)
     FB.login(function (response: FacebookData) {
       if (response.status === 'connected') {
         setAdModal('META', true);
@@ -55,7 +56,7 @@ export function AdAccountListController(props: AdAccountListControllerProps) {
       } else {
         console.log('Not logged in.');
       }
-    }, fbLoginConfig);
+    }, {scope: 'ads_read'}/*fbLoginConfig*/);
   }, []);
 
   const adAccounts = [
