@@ -4,6 +4,11 @@ import { platformOptions } from '#/src/constants/PlatformOptions';
 import MenuFilter from '#/src/components/filters/MenuFilter';
 import DateRangeFilter from '#/src/components/filters/DateRangeFilter';
 import AdBreakdownFilterButton from '#/src/components/AdBreakdownFilterButton';
+import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
+import { MeasurementOption, ModelFields } from '#/src/api/datamodel';
+import classNames from 'classnames';
+import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
+import { DropdownLabel } from '#/src/components/Dropdown';
 
 const breakdownOptions = [
   { label: 'Ad name', value: 'adName' },
@@ -16,8 +21,13 @@ const breakdownOptions = [
   { label: 'Landing page', value: 'landingPage' }
 ];
 
-export const ReportFilters = (props) => {
-  const { model, modelValue, disabled } = props;
+export const ReportFilters: React.FC<{
+  model: AdBreakdownModel;
+  measurementOptions?: MeasurementOption[];
+  disabled?: boolean;
+}> = (props) => {
+  const { model, disabled } = props;
+  const modelValue = model.modelData;
 
   const [workspace] = useWorkspace();
   const accountOptions =

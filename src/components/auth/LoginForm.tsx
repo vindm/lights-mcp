@@ -2,6 +2,7 @@ import { useSetCognitoUser } from '#/src/context/session/hooks/useSetCognitoUser
 import { useSetCognitoSession } from '#/src/context/session/hooks/useSetCognitoSession';
 import Button from '#/src/components/Button';
 import { Alert } from '#/src/components/Alert';
+import { TextInput } from '#/src/components/TextInput/TextInput';
 import { CognitoUser } from 'amazon-cognito-identity-js';
 import { useForm } from 'react-hook-form';
 import React, { useCallback } from 'react';
@@ -10,7 +11,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTemporaryCredentials } from '#/src/context/session/hooks/useTemporaryCredentials';
 import FbLoginIcon from '#/src/components/FbLoginIcon';
-import backendHttpClient from "#/src/api/backendHttpClient";
+import backendHttpClient from '#/src/api/backendHttpClient';
 
 interface LoginFormProps {
   nextUrl?: string;
@@ -38,7 +39,7 @@ export function LoginForm(props: LoginFormProps) {
       });
       setCognitoUser(user);
       setSession(await Auth.currentSession());
-      await backendHttpClient.get("/user/me")
+      await backendHttpClient.get('/user/me');
     } catch (e: any) {
       if (e.code == 'UserNotConfirmedException') {
         // redirect to confirm
@@ -57,14 +58,14 @@ export function LoginForm(props: LoginFormProps) {
             Email address
           </label>
           <div className='mt-2'>
-            <input
+            <TextInput
               id='email'
+              color={'neutral'}
               {...register('email', { required: true })} // register() is a function from the useForm hook
               type='email'
               autoComplete='email'
               placeholder={'Enter email'}
               required
-              className='block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-0 bg-neutral-3 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6'
             />
           </div>
         </div>
@@ -74,7 +75,8 @@ export function LoginForm(props: LoginFormProps) {
             Password
           </label>
           <div className='mt-2'>
-            <input
+            <TextInput
+              color={'neutral'}
               id='password'
               type='password'
               placeholder={'Enter password'}
@@ -82,7 +84,6 @@ export function LoginForm(props: LoginFormProps) {
                 required: true,
                 minLength: 8
               })} // register() is a function from the useForm hook
-              className='block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-0 bg-neutral-3 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6'
             />
           </div>
         </div>

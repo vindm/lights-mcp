@@ -1,7 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import { ParentSize } from '@visx/responsive';
-import { useGetModelFields } from '#/src/api/datamodel';
+import { getMeasurementOptions, useGetModelFields } from '#/src/api/datamodel';
 import { ChartType, useAdBreakdownModel } from '../../hooks/AdBreakdownModel';
 import AdBreakdownSidebar from '../AdBreakdownSidebar';
 import BarChart from '../visualizations/BarChart/BarChart';
@@ -28,8 +28,10 @@ export function ReportContent(props: ReportContent) {
   const { data: modelFields } = useGetModelFields(modelValue.adsAccountId);
 
   const [modalData, setModalData] = useState<any | null>(null);
-  const selectedChartType = modelValue.selectedChartType || 'BAR';
+  const selectedChartType = modelValue.selectedChartType || ChartType.BAR;
   const isCompleted = modelValue.adsAccountId && modelValue.breakdown;
+
+  const measurementOptions = getMeasurementOptions(modelFields);
 
   const {
     data: tableData,
@@ -49,7 +51,7 @@ export function ReportContent(props: ReportContent) {
       )}
 
       <div className='mt-10 flex items-start p-2m gap-6'>
-        <ReportFilters modelValue={modelValue} model={model} disabled={props.disabled} />
+        <ReportFilters model={model} disabled={props.disabled} />
       </div>
 
       <ParentSize>
@@ -60,6 +62,7 @@ export function ReportContent(props: ReportContent) {
                 model={model}
                 modelFields={modelFields || []}
                 itemsSelected={visualizedItems}
+                measurementOptions={measurementOptions}
                 width={parent.width}
                 height={450}
                 openData={setModalData}
@@ -67,8 +70,10 @@ export function ReportContent(props: ReportContent) {
             )}
             {isCompleted && selectedChartType === ChartType.LINE && (
               <LineChart
-                itemsSelected={visualizedItems}
                 model={model}
+                modelFields={modelFields || []}
+                measurementOptions={measurementOptions}
+                itemsSelected={visualizedItems}
                 width={parent.width}
                 height={450}
                 openData={setModalData}
@@ -80,12 +85,13 @@ export function ReportContent(props: ReportContent) {
                 <AdBreakdownTable
                   data={tableData}
                   loading={isLoading}
-                  itemsSelected={visualizedItems}
-                  onItemsSelectionChanged={setVisualizedItems}
                   model={model}
                   modelFields={modelFields || []}
-                  openData={setModalData}
+                  measurementOptions={measurementOptions}
+                  itemsSelected={visualizedItems}
+                  onItemsSelectionChanged={setVisualizedItems}
                   width={parent.width}
+                  openData={setModalData}
                 />
               )}
             </div>
