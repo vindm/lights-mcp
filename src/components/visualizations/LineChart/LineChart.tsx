@@ -1,37 +1,32 @@
 'use client';
-import React, { createContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { animated, useSpring } from 'react-spring';
+import React, {createContext, useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {curveCatmullRom} from "@visx/curve"
+import {animated, useSpring} from 'react-spring';
 import debounce from 'lodash/debounce';
 import classNames from 'classnames';
-import { scaleLinear, scaleOrdinal, scaleTime } from '@visx/scale';
-import { useTooltip, useTooltipInPortal } from '@visx/tooltip';
-import { localPoint } from '@visx/event';
-import { AxisBottom, AxisLeft } from '@visx/axis';
-import { timeFormat } from 'd3-time-format';
-import { Group } from '@visx/group';
-import { Text } from '@visx/text';
-import { Bar, Circle, line } from '@visx/shape';
-import { voronoi } from '@visx/voronoi';
-import { AddSVGProps } from '@visx/shape/lib/types';
-import { LinePathProps } from '@visx/shape/lib/shapes/LinePath';
-import {
-  getMeasurementOptions,
-  MeasurementOption,
-  ModelFields,
-  useGetModelFields,
-  useGetQueryResult
-} from '#/src/api/datamodel';
-import { objectHash } from '#/src/utils/objectHash';
-import { abbrNum } from '#/src/utils/abbrNum';
-import { AdBreakdownModel, ChartType } from '#/src/hooks/AdBreakdownModel';
-import { COLORS, formatBreakdownLabel, formatValue } from '../utils';
-import { ChartLayout } from '../ChartLayout';
-import { LoadingScreen } from '../LoadingScreen';
-import { Thumbnail } from '../Thumbnail';
-import { ChartTooltip } from '../ChartTooltip';
+import {scaleLinear, scaleOrdinal, scaleTime} from '@visx/scale';
+import {useTooltip, useTooltipInPortal} from '@visx/tooltip';
+import {localPoint} from '@visx/event';
+import {AxisBottom, AxisLeft} from '@visx/axis';
+import {timeFormat} from 'd3-time-format';
+import {Group} from '@visx/group';
+import {Text} from '@visx/text';
+import {Bar, Circle, line} from '@visx/shape';
+import {voronoi} from '@visx/voronoi';
+import {AddSVGProps} from '@visx/shape/lib/types';
+import {LinePathProps} from '@visx/shape/lib/shapes/LinePath';
+import {MeasurementOption, ModelFields, useGetQueryResult} from '#/src/api/datamodel';
+import {objectHash} from '#/src/utils/objectHash';
+import {abbrNum} from '#/src/utils/abbrNum';
+import {AdBreakdownModel, ChartType} from '#/src/hooks/AdBreakdownModel';
+import {COLORS, formatBreakdownLabel} from '../utils';
+import {ChartLayout} from '../ChartLayout';
+import {LoadingScreen} from '../LoadingScreen';
+import {Thumbnail} from '../Thumbnail';
+import {ChartTooltip} from '../ChartTooltip';
 import prepareDataForVisualization from '#/src/utils/prepareDataForVisualization';
-import { DropdownLabel } from '#/src/components/Dropdown';
-import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
+import {DropdownLabel} from '#/src/components/Dropdown';
+import {MetricsDropdown} from '#/src/components/metrics/MetricsDropdown';
 
 const BarChartContext = createContext({
   data: [],
@@ -282,6 +277,7 @@ export default function LineChart(props: LineChartProps) {
                 {series.map((s: any, i: number) => (
                   <LinePath
                     key={s.key + ':' + i}
+                    curve={curveCatmullRom}
                     stroke={colorScale(s.key)}
                     strokeWidth={2}
                     data={s.data}
