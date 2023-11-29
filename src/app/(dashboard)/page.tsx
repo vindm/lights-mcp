@@ -8,6 +8,7 @@ import { Alert } from '#/src/components/Alert';
 import { Progressbar } from '#/src/components/Progressbar';
 import Button from '#/src/components/Button';
 import Loader from '#/src/components/Loader';
+import { PageHeader } from '#/src/components/Page/PageHeader';
 
 function Page() {
   const { data, isLoading, isSuccess } = useGetAdAccounts();
@@ -22,15 +23,12 @@ function Page() {
 
   return (
     <div className={'h-screen'}>
-      <div className={'flex items-center gap-x-6 mb-4'}>
-        <h1 className='w-full bg-transparent text-2xl font-bold leading-none tracking-tight text-black md:text-3xl lg:text-4xl'>
-          Home
-        </h1>
-      </div>
-      <p className='text-sm text-gray-500 max-w-[75%]'>
-        Welcome to Superads, simple and powerful ad analytics that helps everyone make better
-        decisions.
-      </p>
+      <PageHeader
+        title={'Home'}
+        subtitle={
+          'Welcome to Superads, simple and powerful ad analytics that helps everyone make better decisions.'
+        }
+      />
       {/*<p className='text-sm text-gray-750 mt-6'>Get started by creating a report!</p>*/}
       {isLoading ? (
         <div className={'h-screen flex justify-center'}>
@@ -47,7 +45,7 @@ function Page() {
 
 const ConnectAccount = () => {
   return (
-    <div className={'mt-6'}>
+    <div>
       <span className='block mb-3 text-gray-750 font-medium'>Connected Ad Accounts</span>
       <div
         className={
@@ -69,7 +67,7 @@ const ConnectedAccounts = () => {
 
   return (
     <div>
-      <div className='my-6'>
+      <div className='mb-6'>
         <Alert symbol={RocketLaunchIcon}>
           It can take up to 48 hours for the initial import of Facebook & Instagram data, but once
           they are loaded in you will be able to perform queries in less than a second powered by
