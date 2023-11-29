@@ -1,10 +1,10 @@
 'use client';
 import { useCallback, useState } from 'react';
-import fbLoginConfig from '../../../config/fbLoginConfig';
-import metaIcon from '../../../assets/meta.svg';
-import tiktokIcon from '../../../assets/tiktok.svg';
+import fbLoginConfig from '../../config/fbLoginConfig';
+import metaIcon from '../../assets/meta.svg';
+import tiktokIcon from '../../assets/tiktok.svg';
 import { ConnectWithFacebookModal } from './ConnectWithFacebookModal';
-import { classNames } from '../../../utils/classNames';
+import { classNames } from '../../utils/classNames';
 
 declare const FB: any;
 

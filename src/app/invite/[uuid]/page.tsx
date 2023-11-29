@@ -60,9 +60,9 @@ export default function Page(props) {
     const status = acceptInvite.error.response.data.status
     return <AuthenticationLayout>
       {status == "ACCEPTED_BY_ANOTHER_USER" &&
-          <Alert symbol={ExclamationCircleIcon}>
-            The invite was already accepted by someone else
-          </Alert>}
+        <Alert symbol={ExclamationCircleIcon}>
+          The invite was already accepted by someone else
+        </Alert>}
     </AuthenticationLayout>;
   }
 

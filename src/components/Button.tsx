@@ -19,6 +19,7 @@ export interface ButtonProps extends AriaButtonProps {
   type?: 'button' | 'submit';
   plain?: boolean;
   wFull?: boolean;
+  clickArea?: boolean;
   className?: string;
   flex?: boolean;
   onClick?: () => void;
@@ -51,7 +52,8 @@ function getButtonColor(color: ButtonColor, disabled: boolean, active: boolean, 
     return classNames(
       'text-white',
       active ? 'bg-black/80 border border-black/80' : 'bg-black border border-black',
-      'hover:bg-black/80 hover:border hover:border-black',
+      { 'opacity-50': disabled },
+      { 'hover:bg-black/80 hover:border hover:border-black': !disabled },
       'focus-visible:outline-primary-5'
     );
   }
@@ -60,7 +62,8 @@ function getButtonColor(color: ButtonColor, disabled: boolean, active: boolean, 
     return classNames(
       'text-black',
       active ? 'bg-black/5 border border-black' : 'bg-white border border-black',
-      'hover:bg-black/5 hover:border hover:border-black',
+      { 'opacity-50': disabled },
+      { 'hover:bg-black/5 hover:border hover:border-black': !disabled },
       'focus-visible:outline-primary-5'
     );
   }
@@ -68,7 +71,9 @@ function getButtonColor(color: ButtonColor, disabled: boolean, active: boolean, 
   if (color === 'tertiary') {
     return classNames(
       'border border-black/10',
-      active ? 'bg-black text-white' : 'bg-neutral-1 text-black hover:bg-neutral-2'
+      active ? 'bg-black text-white' : 'bg-neutral-1 text-black',
+      { 'opacity-50': disabled },
+      { 'hover:bg-neutral-2': !disabled }
     );
   }
 
@@ -130,6 +135,7 @@ export default function Button(props: ButtonProps, ref: ForwardedRef<HTMLButtonE
     color,
     wFull,
     justify,
+    clickArea,
     className,
     children,
     ...rest
@@ -176,6 +182,7 @@ export default function Button(props: ButtonProps, ref: ForwardedRef<HTMLButtonE
         shouldBeFlex(props),
         wFull && 'w-full',
         isDisabled || isStatic ? 'cursor-default' : 'cursor-pointer',
+        { 'after:absolute after:inset-0': clickArea },
         className
       )}
       {...rest}

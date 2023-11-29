@@ -1,16 +1,16 @@
 'use client';
-import React, {useCallback, useMemo, useState} from 'react';
-import {useGetModelFields} from '#/src/api/datamodel';
+import React, { useCallback, useMemo, useState } from 'react';
+import { getMeasurementOptions, useGetModelFields } from '#/src/api/datamodel';
 import Sidebar from './Sidebar';
-import {AdBreakdownModel, AdBreakdownModelValue, ChartType} from '../hooks/AdBreakdownModel';
+import { AdBreakdownModel, AdBreakdownModelValue, ChartType } from '../hooks/AdBreakdownModel';
 import BarChart from './visualizations/BarChart/BarChart';
-import {ParentSize} from '@visx/responsive';
-import {AdBreakdownTable} from './visualizations/AdBreakdownTable/AdBreakdownTable';
+import { ParentSize } from '@visx/responsive';
+import { AdBreakdownTable } from './visualizations/AdBreakdownTable/AdBreakdownTable';
 import deepClone from 'deep-clone';
 import LineChart from './visualizations/LineChart/LineChart';
-import {useAdDetailedBreakdownModel} from '../hooks/useAdDetailedBreakdownModel';
-import {VideoPlayerModal} from './VideoPlayerModal';
-import {useVisualizationData} from '#/src/components/Report/useVisualizationData';
+import { useAdDetailedBreakdownModel } from '../hooks/useAdDetailedBreakdownModel';
+import { VideoPlayerModal } from './VideoPlayerModal';
+import { useVisualizationData } from '#/src/components/Report/useVisualizationData';
 
 interface AdBreakdownSidbarProps {
   data: any;
@@ -61,6 +61,8 @@ function RenderBreakdown(props: { model: AdBreakdownModel }) {
   const [selectedAdId, setSelectedAdId] = useState();
   const openData = useCallback((item) => setSelectedAdId(item.adId), []);
 
+  const measurementOptions = getMeasurementOptions(modelFields);
+
   const {
     data: tableData,
     isLoading,
@@ -71,26 +73,32 @@ function RenderBreakdown(props: { model: AdBreakdownModel }) {
   return (
     <div>
       {selectedAdId && modelData.adsAccountId && (
-          <VideoPlayerModal adId={selectedAdId} accountId={modelData.adsAccountId}
-                            onClose={() => setSelectedAdId(undefined)}/>
+        <VideoPlayerModal
+          adId={selectedAdId}
+          accountId={modelData.adsAccountId}
+          onClose={() => setSelectedAdId(undefined)}
+        />
       )}
       <ParentSize>
         {(parent) => (
           <div>
-            {selectedChartType == 'BAR' && (
+            {selectedChartType === ChartType.BAR && (
               <BarChart
-                openData={openData}
                 model={model}
                 modelFields={modelFields || []}
                 itemsSelected={visualizedItems}
+                measurementOptions={measurementOptions}
                 width={parent.width}
                 height={450}
+                openData={openData}
               />
             )}
-            {selectedChartType == 'LINE' && (
+            {selectedChartType === ChartType.LINE && (
               <LineChart
-                itemsSelected={visualizedItems}
                 model={model}
+                modelFields={modelFields || []}
+                itemsSelected={visualizedItems}
+                measurementOptions={measurementOptions}
                 width={parent.width}
                 height={450}
                 openData={openData}
@@ -104,6 +112,7 @@ function RenderBreakdown(props: { model: AdBreakdownModel }) {
                 onItemsSelectionChanged={setVisualizedItems}
                 model={model}
                 modelFields={modelFields || []}
+                measurementOptions={measurementOptions}
                 openData={openData}
                 width={parent.width}
               />

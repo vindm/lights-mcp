@@ -8,7 +8,7 @@ export const RowCheckbox: React.FC<CheckboxProps> = (props) => (
       <div
         className={classNames(
           'w-5 h-5 border rounded flex justify-center items-center text-white cursor-pointer',
-          isSelected ? 'bg-primary-5 border-primary-5' : 'border-neutral-2'
+          isSelected ? 'bg-primary-5 border-primary-5' : 'border-primary-5'
         )}
       >
         {isSelected ? (

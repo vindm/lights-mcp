@@ -80,4 +80,16 @@ export const Dropdown = (props: DropdownProps) => {
   );
 };
 
+export const DropdownLabel = (props) => {
+  const { imgSrc, prefix, label } = props;
+
+  return (
+    <>
+      {imgSrc && <img className='h-4 w-4 mr-1' aria-hidden='true' src={imgSrc} />}
+      {prefix && <span className='text-gray-500'>{prefix}</span>}
+      <span className={classNames('truncate', !label && 'opacity-0')}>{label || 'No value'}</span>
+    </>
+  );
+};
+
 export default Dropdown;
