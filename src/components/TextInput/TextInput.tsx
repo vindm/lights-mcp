@@ -8,12 +8,13 @@ export type TextInputProps = Omit<InputProps, 'size'> & {
   className?: string;
   size?: 'small' | 'medium' | 'large';
   color?: 'neutral';
+  invalid?: boolean;
   withClose?: boolean;
   icon?: React.FC<{ className?: string }>;
 };
 
 export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((props, ref) => {
-  const { size, color, width, withClose, icon: Icon, ...rest } = props;
+  const { size, color, width, withClose, icon: Icon, invalid, ...rest } = props;
 
   const localRef = React.useRef<HTMLInputElement>();
 
@@ -32,11 +33,15 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
         {...rest}
         className={classNames(
           rest.className,
-          'rounded w-full appearance-none focus:outline-none focus:border-primary-5 focus:shadow-outline transition ease-in-out duration-150',
+          'rounded w-full appearance-none focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-5 transition ease-in-out duration-150',
           { 'leading-4 py-1.5 px-2 text-sm': size === 'small' },
+          { 'leading-4 py-2 px-2 text-md sm:text-sm sm:leading-6': size === 'medium' },
           { 'pr-6': withClose && size === 'small' },
           { 'pl-7': Icon && size === 'small' },
-          { 'bg-gray-50 border border-gray-200 text-gray-700': color === 'neutral' }
+          {
+            'bg-neutral-3 border border-neutral-3 text-gray-750 placeholder:text-gray-500':
+              color === 'neutral'
+          }
         )}
       />
 

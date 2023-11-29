@@ -81,7 +81,9 @@ module.exports = {
         8: '#76C5E7',
         9: '#FF9494',
         10: '#FF7900'
-      }
+      },
+
+      red: colors.red
     },
     extend: {}
   },

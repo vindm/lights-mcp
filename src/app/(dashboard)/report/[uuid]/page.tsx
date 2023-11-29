@@ -69,21 +69,21 @@ export default function Page(props: PageProps) {
 
   return (
     <div key={uuid} className='relative'>
-      <div className='flex items-center gap-2'>
+      <div className='flex items-center gap-x-6 mb-4 '>
         <input
-          className='flex-1 bg-transparent mb-4 text-2xl border-0 p-0 font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none focus:ring-0'
+          className='flex-1 bg-transparent text-2xl border-0 p-0 font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none focus:ring-0'
           ref={h1}
           placeholder={report?.name == '' ? 'Untitled' : undefined}
           onChange={nameOnChange}
           defaultValue={report?.name}
         />
-        {report && <ShareReportButton report={report} className='right-0 top-0 absolute w-md' />}
+        {report && <ShareReportButton report={report} />}
       </div>
       <ContentEditable
         html={report?.description || ''}
         placeholder={'Type something...'}
         onChange={(e) => updateDescription.mutateAsync(e.target.value)}
-        className='outline-none text-sm text-gray-500 max-w-[75%]'
+        className='outline-none [&>span]:!font-sans [&>span]:!text-sm [&>span]:!text-gray-500 max-w-[75%]'
       />
 
       <ReportContent

@@ -8,6 +8,7 @@ import Loader from '#/src/components/Loader';
 import AvatarInitials from '#/src/components/AvatarInitials';
 import Button from '../Button';
 import { ListBox, ListBoxItem, Separator } from 'react-aria-components';
+import classNames from 'classnames';
 
 export default function SelectWorkspaceScreen() {
   const { data, isLoading, isSuccess } = useGetWorkspaces();
@@ -26,7 +27,7 @@ export default function SelectWorkspaceScreen() {
           id: it.id,
           label: it.name,
           icon: it.logo ? (
-            <img src={it.logo} className='h-5 w-5' />
+            <img src={it.logo} className='h-5 w-5 rounded-full' />
           ) : (
             <AvatarInitials name={it?.name} className='bg-gray-400' />
           ),
@@ -61,24 +62,24 @@ export default function SelectWorkspaceScreen() {
     <AuthenticationLayout header='Select your workspace'>
       <ListBox
         role='list'
-        className='w-full flex pb-10 gap-2 flex-col rounded entering:animate-in entering:fade-in entering:zoom-in-95 exiting:animate-out exiting:fade-out exiting:zoom-out-95 fill-mode-forwards'
+        className={classNames(
+          'w-full flex flex-col max-h-[250px] overflow-y-auto',
+          'rounded-lg bg-neutral-3 p-2 mb-10 gap-1',
+          'entering:animate-in entering:fade-in entering:zoom-in-95 exiting:animate-out exiting:fade-out exiting:zoom-out-95 fill-mode-forwards'
+        )}
         selectionMode='single'
         onSelectionChange={onSelectChange}
       >
         {menuItems.map((item, index) => (
-          <>
-            <Button
-              component={ListBoxItem}
-              id={item.id}
-              key={item.id}
-              className={
-                'bg-neutral-3 hover:bg-neutral-5 w-full block px-2 py-2 text-sm flex gap-x-3 rounded'
-              }
-            >
-              {typeof item.icon === 'function' ? <item.icon className='h-4 w-4' /> : item.icon}
-              {item.label}
-            </Button>
-          </>
+          <Button
+            component={ListBoxItem}
+            id={item.id}
+            key={item.id}
+            className={'hover:bg-neutral-5 w-full block px-2 py-2 text-sm flex gap-x-3 rounded'}
+          >
+            {typeof item.icon === 'function' ? <item.icon className='h-4 w-4' /> : item.icon}
+            {item.label}
+          </Button>
         ))}
       </ListBox>
     </AuthenticationLayout>
