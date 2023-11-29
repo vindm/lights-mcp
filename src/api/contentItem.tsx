@@ -3,6 +3,7 @@ import {useMutation, useQuery, useQueryClient, UseQueryResult} from "@tanstack/r
 import {AxiosError} from "axios";
 import {ContentItem} from "../types/ContentItem";
 import {useWorkspace} from "../context/session/hooks/useWorkspace";
+import {defaultAxiosRetry} from "#/src/utils/defaultAxiosRetry";
 
 export interface ContentItemWithParentId extends ContentItem {
     parentId: string
@@ -23,10 +24,7 @@ export function useGetContentItem(id: string): UseQueryResult<ContentItem> {
     return useQuery({
         queryKey: getContentItemQueryKey(id),
         queryFn: () => httpClient.get(`/content-item/${id}`),
-        retry: (failureCount: number, error: AxiosError) => {
-            if (error.response?.status === 404) return false
-            return failureCount < 3
-        }
+        retry: defaultAxiosRetry
     })
 }
 

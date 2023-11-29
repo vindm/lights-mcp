@@ -1,47 +1,42 @@
 'use client';
 
 import AuthenticationLayout from '#/src/components/auth/AuthenticationLayout';
-import React, { useCallback, useEffect, useState } from 'react';
-import { useAcceptInvite, useGetInvite } from '#/src/api/invite';
-import { useRouter } from 'next/navigation';
+import React, {useCallback, useEffect, useState} from 'react';
+import {useAcceptInvite, useGetInvite} from '#/src/api/invite';
+import {useRouter} from 'next/navigation';
 import Loader from "#/src/components/Loader";
-import { Auth } from "aws-amplify";
-import { Alert } from "#/src/components/Alert";
-import { ExclamationCircleIcon } from "@heroicons/react/20/solid";
+import {Auth} from "aws-amplify";
+import {Alert} from "#/src/components/Alert";
+import {ExclamationCircleIcon} from "@heroicons/react/20/solid";
 
 export default function Page(props) {
   const uuid = props.params.uuid;
 
-  const {data, isSuccess} = useGetInvite(uuid);
+  const {data, isSuccess, isError, error: fetchingError} = useGetInvite(uuid);
   const [error, setError] = useState<string>()
   const router = useRouter();
   const acceptInvite = useAcceptInvite();
   const successFunction = useCallback(async () => {
     if (isSuccess) {
       // check if user is logged in
-      try {
-        const user = await Auth.currentUserInfo()
-        if (data?.acceptedUser) {
-          if (data?.acceptedUser == user.attributes.sub) {
-            // invite already accepted and matching current user
-            router.push('/');
-          } else {
-            // not matching! give error response
-            setError("ACCEPTED_BY_OTHER_USER")
-          }
-        } else {
-          // user not accepted
-          acceptInvite.mutateAsync(uuid).then(() => {
-            router.push('/');
-          });
-        }
-      } catch (e) {
+      const user = await Auth.currentUserInfo()
+      if (!user) {
         // user not logged in,
         if (data.existingUser) {
           router.replace(`/invite/${uuid}/login`);
         } else {
           router.replace(`/invite/${uuid}/signup`);
         }
+      } else if (data?.acceptedUser) {
+        if (data?.acceptedUser == user.attributes.sub) {
+          // invite already accepted and matching current user
+          router.push('/');
+        }
+      } else {
+        // user not accepted
+        acceptInvite.mutateAsync(uuid).then(() => {
+          router.push('/');
+        });
       }
     }
 
@@ -49,12 +44,25 @@ export default function Page(props) {
   useEffect(() => {
     successFunction()
   }, [isSuccess]);
-  if (error) {
+
+  if (fetchingError?.response?.status == 404) {
+    // GET INVITE ERROR
     return <AuthenticationLayout>
-      {error == "ACCEPTED_BY_OTHER_USER" &&
-        <Alert symbol={ExclamationCircleIcon}>
-          The invite is already accepted by someone else
-        </Alert>}
+      <Alert symbol={ExclamationCircleIcon}>
+        Invite not found
+      </Alert>
+    </AuthenticationLayout>;
+
+  }
+
+  if (acceptInvite.error) {
+    // ACCEPTED INVITE ERROR
+    const status = acceptInvite.error.response.data.status
+    return <AuthenticationLayout>
+      {status == "ACCEPTED_BY_ANOTHER_USER" &&
+          <Alert symbol={ExclamationCircleIcon}>
+            The invite was already accepted by someone else
+          </Alert>}
     </AuthenticationLayout>;
   }
 

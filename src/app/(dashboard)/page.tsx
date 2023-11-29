@@ -1,10 +1,10 @@
 'use client';
-import { platformOptions } from '#/src/constants/PlatformOptions';
-import { Alert } from '#/src/components/Alert';
-import { RocketLaunchIcon } from '@heroicons/react/20/solid';
-import { useGetAdAccountsImportStatus } from '#/src/api/workspace';
+import {platformOptions} from '#/src/constants/PlatformOptions';
+import {Alert} from '#/src/components/Alert';
+import {RocketLaunchIcon} from '@heroicons/react/20/solid';
+import {useGetAdAccountsImportStatus} from '#/src/api/workspace';
 import Loader from '#/src/components/Loader';
-import { Progressbar } from '#/src/components/Progressbar';
+import {Progressbar} from '#/src/components/Progressbar';
 
 function Page() {
   const workAdAccountImportQuery = useGetAdAccountsImportStatus();
@@ -21,8 +21,9 @@ function Page() {
       </p>
       <div className='mt-6 mb-6'>
         <Alert symbol={RocketLaunchIcon}>
-          After the import of ads is completed, you’ll be able to build reports instant without
-          loading, as it will be powered by Superads’ data platform.
+            It can take up to 48 hours for the initial import of Facebook & Instagram data,
+            but once they are loaded in you will be able to perform queries in less than a second powered by our data
+            platform
         </Alert>
       </div>
 

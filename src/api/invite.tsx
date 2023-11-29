@@ -1,8 +1,9 @@
-import { useWorkspace } from "#/src/context/session/hooks/useWorkspace";
+import {useWorkspace} from "#/src/context/session/hooks/useWorkspace";
 import httpClient from "#/src/api/backendHttpClient";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { WorkspaceInvite } from "#/src/types/workspaceInvite";
-import { Workspace } from "#/src/types/Workspace";
+import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
+import {WorkspaceInvite} from "#/src/types/workspaceInvite";
+import {Workspace} from "#/src/types/Workspace";
+import {defaultAxiosRetry} from "#/src/utils/defaultAxiosRetry";
 
 export interface InviteMemberRequest {
     email: string,
@@ -29,7 +30,8 @@ export function useGetInvite(uuid: string) {
         queryFn: () => httpClient.get<WorkspaceInvite>(
             `/invite/${uuid}`,
         ),
-        queryKey: ["invite", uuid]
+        queryKey: ["invite", uuid],
+        retry: defaultAxiosRetry
     })
 }
 
