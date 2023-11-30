@@ -1,14 +1,14 @@
 'use client';
-import { Controller, FieldValues, useForm } from 'react-hook-form';
-import { useWorkspace } from '../../context/session/hooks/useWorkspace';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { createWorkspace } from '#/src/api/workspace';
-import { forwardRef, useCallback, useImperativeHandle } from 'react';
-import { classNames } from '../../utils/classNames';
-import { ExclamationCircleIcon } from '@heroicons/react/20/solid';
-import { AdAccountListController } from '../adAccount/AdAccountListController';
+import {Controller, FieldValues, useForm} from 'react-hook-form';
+import {useWorkspace} from '../../context/session/hooks/useWorkspace';
+import {useMutation, useQueryClient} from '@tanstack/react-query';
+import {createWorkspace} from '#/src/api/workspace';
+import {forwardRef, useCallback, useImperativeHandle} from 'react';
+import {classNames} from '../../utils/classNames';
+import {ExclamationCircleIcon} from '@heroicons/react/20/solid';
+import {AdAccountListController} from '../adAccount/AdAccountListController';
 import Button from '../Button';
-import { TextInput } from '../TextInput/TextInput';
+import {TextInput} from '../TextInput/TextInput';
 
 const cleanFormState = { name: '', adAccounts: [], website: '' };
 
@@ -153,6 +153,7 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
           type='submit'
           size='lg'
           wFull
+          flex={true}
           justify={'center'}
           color='primary'
           isLoading={isSubmitting}

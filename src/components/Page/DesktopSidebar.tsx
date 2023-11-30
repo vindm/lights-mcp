@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { ArrowLeftIcon } from '@heroicons/react/20/solid';
+import {ArrowLeftIcon} from '@heroicons/react/20/solid';
 import Logo from '../../assets/logo.svg';
 
 export const DesktopSidebar: React.FC<{ from?: string; children: React.ReactNode }> = (props) => {
@@ -10,7 +10,7 @@ export const DesktopSidebar: React.FC<{ from?: string; children: React.ReactNode
     <div className='flex grow flex-col overflow-y-auto bg-neutral-1 mr-4 gap-y-6'>
       <div className={'mx-6 mt-10'}>
         {from ? (
-          <Link className='flex shrink-0 items-center' href={from}>
+            <Link className='flex shrink-0 items-center hover:bg-black/5' href={from}>
             <ArrowLeftIcon className='w-4 h-4' />
             <span className='ml-1 text-sm'>Back</span>
           </Link>

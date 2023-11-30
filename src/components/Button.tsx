@@ -1,10 +1,10 @@
 'use client';
-import { ComponentType, ForwardedRef } from 'react';
-import { Button as AriaButton, ButtonProps as AriaButtonProps } from 'react-aria-components';
+import {ComponentType, ForwardedRef} from 'react';
+import {Button as AriaButton, ButtonProps as AriaButtonProps} from 'react-aria-components';
 import classNames from 'classnames';
 
 type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
-type ButtonColor = 'primary' | 'secondary' | 'tertiary' | 'neutral' | 'default';
+type ButtonColor = 'primary' | 'secondary' | 'tertiary' | 'callout' | 'neutral' | 'default';
 
 export interface ButtonProps extends AriaButtonProps {
   size?: ButtonSize;
@@ -65,6 +65,16 @@ function getButtonColor(color: ButtonColor, disabled: boolean, active: boolean, 
       { 'opacity-50': disabled },
       { 'hover:bg-black/5 hover:border hover:border-black': !disabled },
       'focus-visible:outline-primary-5'
+    );
+  }
+
+  if (color === 'callout') {
+    return classNames(
+        'text-black',
+        active ? 'bg-black/5 border border-black' : 'white border border-black',
+        {'opacity-50': disabled},
+        {'hover:bg-black/5 hover:border hover:border-black': !disabled},
+        'focus-visible:outline-primary-5 bg-callout-2 hover:bg-callout-3'
     );
   }
 
