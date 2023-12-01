@@ -7,11 +7,12 @@ export function SVGThumbnail(
     x: number;
     y: number;
     size: number;
+    color: string;
     xBandwidth: number;
     title?: string;
   }
 ) {
-  const { size, xBandwidth, title, onClick, ...rest } = props;
+  const { size, color, xBandwidth, title, onClick, ...rest } = props;
   const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [hoverState, setHoverState] = useState(false);
@@ -19,26 +20,16 @@ export function SVGThumbnail(
   const x = props.x - size / 2;
   const y = props.y - 6;
 
+  console.log(color);
+
   return (
     <g
-      className={'cursor-pointer text-gray-500'}
+      className={classNames('cursor-pointer text-gray-500', { 'opacity-80': hoverState })}
       onMouseEnter={() => setHoverState(true)}
       onMouseLeave={() => setHoverState(false)}
+      pointerEvents={'bounding-box'}
       onClick={onClick}
     >
-      <rect
-        x={x - 2}
-        y={y - 2}
-        width={size + 4}
-        height={size + 4}
-        rx='4'
-        ry='4'
-        strokeWidth='2'
-        className={classNames(
-          'imageBorder stroke-primary-5 fill-white',
-          hoverState ? 'opacity-100' : 'opacity-70'
-        )}
-      />
       {failed ? (
         <svg
           x={x - 2.25 + size / 2 - 19.5 / 2}
@@ -67,6 +58,18 @@ export function SVGThumbnail(
           }}
         />
       )}
+      <rect
+        x={x - 2}
+        y={y - 2}
+        width={size + 4}
+        height={size + 4}
+        rx='4'
+        ry='4'
+        className={classNames(
+          `imageBorder stroke-2 stroke-${color}`,
+          loading ? 'fill-white' : 'fill-transparent'
+        )}
+      />
       {loading ? (
         <SVGLoader x={x + size / 2 - 16 / 2} y={y + size / 2 - 16 / 2} width={16} height={16} />
       ) : null}

@@ -1,6 +1,8 @@
 import React from 'react';
 import { ModelFields } from '#/src/api/datamodel';
 
+const checkboxSize = 30;
+
 export const getFieldDefaultColumnSize = (
   index: number,
   fields: ModelFields[],
@@ -8,8 +10,10 @@ export const getFieldDefaultColumnSize = (
 ) => {
   return index === 0
     ? Math.max(
-        COL_SIZES[fields[index].propertyName] || 350,
-        parentWidth - 2 - fields.slice(1).reduce((acc, f) => acc + COL_SIZES[f.propertyName], 0)
+        (COL_SIZES[fields[index].propertyName] || 350) + checkboxSize,
+        parentWidth -
+          2 -
+          fields.slice(1).reduce((acc, f) => acc + COL_SIZES[f.propertyName] + checkboxSize, 0)
       )
     : COL_SIZES[fields[index].propertyName] || Number.MAX_SAFE_INTEGER;
 };
@@ -20,7 +24,8 @@ export const getHeaderSize = (
   parentWidth: number
 ) => {
   const header = headers[index];
-  const baseSize = header.getSize() === Number.MAX_SAFE_INTEGER ? 150 : header.getSize();
+  const baseSize =
+    (header.getSize() === Number.MAX_SAFE_INTEGER ? 150 : header.getSize()) + checkboxSize;
 
   if (index === headers.length - 1) {
     return Math.max(
@@ -40,7 +45,9 @@ export const getCellSize = (
   parentWidth: number
 ) => {
   const cell = cells[index];
-  const baseSize = cell.column.getSize() === Number.MAX_SAFE_INTEGER ? 150 : cell.column.getSize();
+  const baseSize =
+    (cell.column.getSize() === Number.MAX_SAFE_INTEGER ? 150 : cell.column.getSize()) +
+    checkboxSize;
 
   if (index === cells.length - 1) {
     return Math.max(

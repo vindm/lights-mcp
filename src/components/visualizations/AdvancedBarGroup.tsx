@@ -1,39 +1,39 @@
-'use client'
+'use client';
 import React from 'react';
 import cx from 'classnames';
-import {Group} from '@visx/group';
-import {ScaleInput} from '@visx/scale';
-import {Bar} from '@visx/shape';
+import { Group } from '@visx/group';
+import { ScaleInput } from '@visx/scale';
+import { Bar } from '@visx/shape';
 import {
-    Accessor,
-    AddSVGProps,
-    AnyScaleBand,
-    BarGroup as BarGroupType,
-    BaseBarGroupProps,
-    DatumObject,
-    GroupKey,
-    PositionScale,
+  Accessor,
+  AddSVGProps,
+  AnyScaleBand,
+  BarGroup as BarGroupType,
+  BaseBarGroupProps,
+  DatumObject,
+  GroupKey,
+  PositionScale
 } from '@visx/shape/lib/types';
 import getBandwidth from '@visx/shape/lib/util/getBandwidth';
 
 export type BarGroupProps<
-    Datum extends DatumObject,
-    Key extends GroupKey = GroupKey,
-    X0Scale extends AnyScaleBand = AnyScaleBand,
-    X1Scale extends AnyScaleBand = AnyScaleBand,
+  Datum extends DatumObject,
+  Key extends GroupKey = GroupKey,
+  X0Scale extends AnyScaleBand = AnyScaleBand,
+  X1Scale extends AnyScaleBand = AnyScaleBand
 > = BaseBarGroupProps<Datum, Key> & {
-    /** Returns the value mapped to the x0 (group position) of a bar */
-    x0: Accessor<Datum, ScaleInput<X0Scale>>;
-    /** @visx/scale or d3-scale that takes an x0 value (position of group) and maps it to an x0 axis position of the group. */
-    x0Scale: X0Scale;
-    /** @visx/scale or d3-scale that takes a group key and maps it to an x axis position (within a group). */
-    x1Scale: X1Scale;
-    /** @visx/scale or d3-scale that takes an y value (Datum[key]) and maps it to a y axis position. */
-    yScale: {[key:string]:PositionScale};
-    /** Total height of the y-axis. */
-    height: number;
-    /** Override render function which is passed the computed BarGroups. */
-    children?: (barGroups: BarGroupType<Key>[]) => React.ReactNode;
+  /** Returns the value mapped to the x0 (group position) of a bar */
+  x0: Accessor<Datum, ScaleInput<X0Scale>>;
+  /** @visx/scale or d3-scale that takes an x0 value (position of group) and maps it to an x0 axis position of the group. */
+  x0Scale: X0Scale;
+  /** @visx/scale or d3-scale that takes a group key and maps it to an x axis position (within a group). */
+  x1Scale: X1Scale;
+  /** @visx/scale or d3-scale that takes an y value (Datum[key]) and maps it to a y axis position. */
+  yScale: { [key: string]: PositionScale };
+  /** Total height of the y-axis. */
+  height: number;
+  /** Override render function which is passed the computed BarGroups. */
+  children?: (barGroups: BarGroupType<Key>[]) => React.ReactNode;
 };
 
 /**
@@ -75,66 +75,65 @@ export type BarGroupProps<
  * Example: [https://airbnb.io/visx/bargroup](https://airbnb.io/visx/bargroup)
  */
 export default function AdvancedBarGroup<
-    Datum extends DatumObject,
-    Key extends GroupKey = GroupKey,
-    X0Scale extends AnyScaleBand = AnyScaleBand,
-    X1Scale extends AnyScaleBand = AnyScaleBand,
+  Datum extends DatumObject,
+  Key extends GroupKey = GroupKey,
+  X0Scale extends AnyScaleBand = AnyScaleBand,
+  X1Scale extends AnyScaleBand = AnyScaleBand
 >({
-      data,
-      className,
-      top,
-      left,
-      x0,
-      x0Scale,
-      x1Scale,
-      yScale,
-      color,
-      keys,
-      height,
-      children,
-      ...restProps
-  }: AddSVGProps<BarGroupProps<Datum, Key, X0Scale, X1Scale>, SVGRectElement>) {
-    const barWidth = getBandwidth(x1Scale);
+  data,
+  className,
+  top,
+  left,
+  x0,
+  x0Scale,
+  x1Scale,
+  yScale,
+  color,
+  keys,
+  height,
+  children,
+  ...restProps
+}: AddSVGProps<BarGroupProps<Datum, Key, X0Scale, X1Scale>, SVGRectElement>) {
+  const barWidth = getBandwidth(x1Scale);
 
-    const barGroups: BarGroupType<Key>[] = data.map((group, i) => ({
-        index: i,
-        x0: x0Scale(x0(group))!,
-        bars: keys.map((key, j) => {
-            const value = group[key]||0;
-            return {
-                index: j,
-                key,
-                value,
-                width: barWidth,
-                x: x1Scale(key) || 0,
-                y: yScale[key](value) || 0,
-                color: color(key, j),
-                height: height - (yScale[key](value) || 0),
-            };
-        }),
-    }));
+  const barGroups: BarGroupType<Key>[] = data.map((group, i) => ({
+    index: i,
+    x0: x0Scale(x0(group))!,
+    bars: keys.map((key, j) => {
+      const value = group[key] || 0;
+      return {
+        index: j,
+        key,
+        value,
+        width: barWidth,
+        x: x1Scale(key) || 0,
+        y: yScale[key](value) || 0,
+        color: color(key, j),
+        height: height - (yScale[key](value) || 0)
+      };
+    })
+  }));
 
-    if (children){
-        return <>{children(barGroups)}</>;
-    }
+  if (children) {
+    return <>{children(barGroups)}</>;
+  }
 
-    return (
-        <Group className={cx('visx-bar-group', className)} top={top} left={left}>
-            {barGroups.map((barGroup) => (
-                <Group key={`bar-group-${barGroup.index}-${barGroup.x0}`} left={barGroup.x0}>
-                    {barGroup.bars.map((bar) => (
-                        <Bar
-                            key={`bar-group-bar-${barGroup.index}-${bar.index}-${bar.value}-${bar.key}`}
-                            x={bar.x}
-                            y={bar.y}
-                            width={bar.width}
-                            height={bar.height}
-                            fill={bar.color}
-                            {...restProps}
-                        />
-                    ))}
-                </Group>
-            ))}
+  return (
+    <Group className={cx('visx-bar-group', className)} top={top} left={left}>
+      {barGroups.map((barGroup) => (
+        <Group key={`bar-group-${barGroup.index}-${barGroup.x0}`} left={barGroup.x0}>
+          {barGroup.bars.map((bar) => (
+            <Bar
+              key={`bar-group-bar-${barGroup.index}-${bar.index}-${bar.value}-${bar.key}`}
+              className={`fill-${bar.color}`}
+              x={bar.x}
+              y={bar.y}
+              width={bar.width}
+              height={bar.height}
+            />
+          ))}
         </Group>
-    );
+      ))}
+    </Group>
+  );
 }

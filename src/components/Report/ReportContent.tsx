@@ -2,17 +2,22 @@
 import React, { useState } from 'react';
 import { ParentSize } from '@visx/responsive';
 import { getMeasurementOptions, useGetModelFields } from '#/src/api/datamodel';
-import { ChartType, useAdBreakdownModel } from '../../hooks/AdBreakdownModel';
+import {
+  AdBreakdownModelValue,
+  ChartType,
+  useAdBreakdownModel
+} from '../../hooks/AdBreakdownModel';
 import AdBreakdownSidebar from '../AdBreakdownSidebar';
 import BarChart from '../visualizations/BarChart/BarChart';
 import LineChart from '../visualizations/LineChart/LineChart';
 import { AdBreakdownTable } from '../visualizations/AdBreakdownTable/AdBreakdownTable';
 import { ReportFilters } from '#/src/components/Report/ReportFilters';
 import { useVisualizationData } from '#/src/components/Report/useVisualizationData';
+import { useVisualizationMeasurements } from '#/src/components/Report/useVisualizationMeasurements';
 
 interface ReportContent {
   id: string;
-  block: any;
+  block: AdBreakdownModelValue;
   updateFunction?: (data: any) => void;
   workspaceId: string;
   disabled?: boolean;
@@ -37,8 +42,17 @@ export function ReportContent(props: ReportContent) {
     data: tableData,
     isLoading,
     visualizedItems,
-    setVisualizedItems
-  } = useVisualizationData({ model });
+    visualizedItemsLimit,
+    visualizedItemsColorScale,
+    handleVisualizedItemsChanged
+  } = useVisualizationData({ model, selectedChartType, defaultSelectedCount: 8 });
+
+  const {
+    visualizedMeasurements,
+    visualizedMeasurementsLimit,
+    visualizedMeasurementsColorScale,
+    handleVisualizedMetricsChanged
+  } = useVisualizationMeasurements({ model, selectedChartType });
 
   return (
     <div>
@@ -61,8 +75,9 @@ export function ReportContent(props: ReportContent) {
               <BarChart
                 model={model}
                 modelFields={modelFields || []}
-                itemsSelected={visualizedItems}
                 measurementOptions={measurementOptions}
+                visualizedItems={visualizedItems}
+                visualizedItemsColorScale={visualizedItemsColorScale}
                 width={parent.width}
                 height={450}
                 openData={setModalData}
@@ -73,7 +88,8 @@ export function ReportContent(props: ReportContent) {
                 model={model}
                 modelFields={modelFields || []}
                 measurementOptions={measurementOptions}
-                itemsSelected={visualizedItems}
+                visualizedItems={visualizedItems}
+                visualizedItemsColorScale={visualizedItemsColorScale}
                 width={parent.width}
                 height={450}
                 openData={setModalData}
@@ -87,11 +103,17 @@ export function ReportContent(props: ReportContent) {
                   loading={isLoading}
                   model={model}
                   modelFields={modelFields || []}
-                  measurementOptions={measurementOptions}
-                  itemsSelected={visualizedItems}
-                  onItemsSelectionChanged={setVisualizedItems}
                   width={parent.width}
                   openData={setModalData}
+                  visualizedItems={visualizedItems}
+                  visualizedItemsLimit={visualizedItemsLimit}
+                  visualizedItemsColorScale={visualizedItemsColorScale}
+                  onVisualizedItemsChanged={handleVisualizedItemsChanged}
+                  measurementOptions={measurementOptions || []}
+                  visualizedMeasurements={visualizedMeasurements}
+                  visualizedMeasurementsLimit={visualizedMeasurementsLimit}
+                  visualizedMeasurementsColorScale={visualizedMeasurementsColorScale}
+                  onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
                 />
               )}
             </div>

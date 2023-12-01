@@ -20,25 +20,28 @@ type MeasurementTagsProps = {
   value?: Array<string>;
   onChange: (value: Array<string>) => void;
   className?: string;
-  colorScale: (value: string) => string;
   options: Array<Option>;
+  colorScale?: (key: string) => string;
+  limit?: number;
   disabled?: boolean;
 };
 
 export default function MetricsTags(props: MeasurementTagsProps) {
+  const { colorScale, limit = Infinity } = props;
+
   const onChange = (v: any) => {
     props.onChange(Array.of(...v));
   };
 
   const valueAsSet = new Set<DropdownMenuKey>(props.value || []);
+  const valueAsArray = (props.value || [])
+    .map((v) => props.options.find((it) => (typeof it === 'string' ? it === v : it.value == v))!)
+    .filter(Boolean);
+
   const onRemove = (keys: Set<string | number>) => {
     keys.forEach((key) => valueAsSet.delete(key as string));
     onChange([...valueAsSet]);
   };
-
-  const valueAsArray = (props.value || [])
-    .map((v) => props.options.find((it) => (typeof it === 'string' ? it === v : it.value == v))!)
-    .filter(Boolean);
 
   return (
     <TagGroup
@@ -52,14 +55,14 @@ export default function MetricsTags(props: MeasurementTagsProps) {
             size={'xs'}
             color='tertiary'
             id={item.value}
+            data-tooltip-id={`metric-tag-tooltip-${item.value}`}
             isStatic
-            className={`metric-tag-tooltip-${item.value} cursor-default [&>div]:flex [&>div]:items-center [&>div]:gap-2`}
+            className={'cursor-default [&>div]:flex [&>div]:items-center [&>div]:gap-2'}
             component={Tag}
           >
-            {props.colorScale ? (
+            {colorScale ? (
               <div
-                className='w-4 h-4 mr-1 inline-block rounded-full'
-                style={{ backgroundColor: props.colorScale(item.value) }}
+                className={`w-4 h-4 mr-1 inline-block rounded-full bg-${colorScale(item.value)}`}
               />
             ) : null}
             {item.label}
@@ -81,7 +84,7 @@ export default function MetricsTags(props: MeasurementTagsProps) {
         return (
           <Tooltip
             key={item.value}
-            anchorSelect={`.metric-tag-tooltip-${item.value}`}
+            id={`metric-tag-tooltip-${item.value}`}
             place={'bottom'}
             positionStrategy={'fixed'}
           >
@@ -91,11 +94,21 @@ export default function MetricsTags(props: MeasurementTagsProps) {
       })}
 
       {!props.disabled && (
-        <MetricsDropdown
-          selectedKeys={valueAsSet}
-          onSelectionChange={onChange}
-          options={props.options}
-        />
+        <>
+          <MetricsDropdown
+            buttonProps={{
+              'data-tooltip-id': 'metrics-menu',
+              'data-tooltip-content': `Bar chart limited to ${limit} metrics`
+            }}
+            disabled={valueAsArray.length >= limit}
+            selectedKeys={valueAsSet}
+            onSelectionChange={onChange}
+            options={props.options}
+          />
+          {valueAsArray.length >= limit ? (
+            <Tooltip id={'metrics-menu'} place={'bottom'} positionStrategy={'fixed'} />
+          ) : null}
+        </>
       )}
     </TagGroup>
   );

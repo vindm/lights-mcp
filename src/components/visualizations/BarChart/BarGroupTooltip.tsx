@@ -35,7 +35,7 @@ export const BarGroupTooltip: React.FC<{
               <div className={'grow'}>
                 {modelFields?.find((it) => it.propertyName === bar.key)?.name as React.ReactNode}
               </div>
-              <div>{getLabelForBar(bar, modelFields)}</div>
+              <div className={'ml-3'}>{getLabelForBar(bar, modelFields)}</div>
             </div>
           );
         })}

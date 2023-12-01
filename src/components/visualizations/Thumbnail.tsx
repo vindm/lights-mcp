@@ -11,7 +11,10 @@ export const Thumbnail = (props: Partial<HTMLImageElement>) => {
 
   return (
     <div
-      className={classNames('relative inline-block flex items-center justify-center', className)}
+      className={classNames(
+        'relative rounded inline-block flex items-center justify-center',
+        className
+      )}
     >
       {failed ? (
         <PhotoIcon width={24} height={24} stroke='#333' strokeWidth={1} />
@@ -23,7 +26,7 @@ export const Thumbnail = (props: Partial<HTMLImageElement>) => {
           <img
             alt={'Ad image'}
             {...rest}
-            className='max-w-none rounded-md object-cover'
+            className='max-w-none rounded object-cover'
             onLoad={() => {
               setLoading(false);
             }}

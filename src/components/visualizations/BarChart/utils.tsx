@@ -1,5 +1,8 @@
 import { ModelFields } from '#/src/api/datamodel';
 import { abbrNum } from '#/src/utils/abbrNum';
+import { COLORS } from '../utils';
+
+export const BAR_METRICS_LIMIT = COLORS.length;
 
 export function getLabelForBar(bar: any, modelFields?: ModelFields[]) {
   const { key, value } = bar;

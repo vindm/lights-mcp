@@ -8,16 +8,12 @@ import {
   getSortedRowModel,
   useReactTable
 } from '@tanstack/react-table';
-import {
-  AdBreakdownResult,
-  getMeasurementOptions,
-  MeasurementOption,
-  ModelFields
-} from '#/src/api/datamodel';
+import { AdBreakdownResult, MeasurementOption, ModelFields } from '#/src/api/datamodel';
 import { pluralize } from '#/src/utils/pluralize';
 import { FieldQuery } from '#/src/types/FieldQuery';
 import { objectHash } from '#/src/utils/objectHash';
 import { AdBreakdownModel, ChartType } from '#/src/hooks/AdBreakdownModel';
+import { useScrollSync } from '#/src/hooks/useScrollSync';
 import { Tooltip } from '#/src/components/Tooltip';
 import {
   getMetricCardDataFromField,
@@ -25,13 +21,13 @@ import {
   MetricCardProps
 } from '#/src/components/metrics/MetricCard';
 import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
-import { formatValue } from '#/src/components/visualizations/utils';
+import { formatValue } from '../utils';
+import { ItemVisualized, MeasurementVisualized } from '../types';
 import { getCellSize, getFieldDefaultColumnSize, getHeaderSize } from './utils';
 import { Thumbnail } from '../Thumbnail';
 import { ColSorter } from './ColSorter';
 import { ColResizer } from './ColResizer';
-import { RowCheckbox } from './RowCheckbox';
-import { useScrollSync } from '#/src/hooks/useScrollSync';
+import { Checkbox, CheckboxProps } from './Checkbox';
 
 const columnHelper = createColumnHelper<any>();
 
@@ -40,23 +36,39 @@ interface AdBreakdownTableProps {
   loading: boolean;
   model: AdBreakdownModel;
   modelFields?: ModelFields[];
-  measurementOptions?: MeasurementOption[];
+  measurementOptions: MeasurementOption[];
   openData: (item: any) => void;
   width: number;
-  itemsSelected: {
-    title: string;
-    countAdId?: number;
-  }[];
-  onItemsSelectionChanged: (items: { title: string; countAdId: number }[]) => void;
+  visualizedItems: ItemVisualized[];
+  visualizedItemsLimit: number;
+  visualizedItemsColorScale: (key: string) => string;
+  onVisualizedItemsChanged: (items: any[]) => void;
+  visualizedMeasurements: MeasurementVisualized[];
+  visualizedMeasurementsLimit: number;
+  visualizedMeasurementsColorScale: (key: string) => string;
+  onVisualizedMeasurementsChanged: (items: MeasurementVisualized[]) => void;
 }
 
 const CELL_PLACEHOLDER = 'LOADING';
 
 export function AdBreakdownTable(props: AdBreakdownTableProps) {
-  const { model, modelFields, measurementOptions } = props;
-  const modelData = model.modelData;
+  const {
+    model,
+    modelFields,
+    measurementOptions,
+    data: queryResult,
+    loading: isLoading,
+    visualizedItems,
+    visualizedItemsLimit,
+    visualizedItemsColorScale,
+    onVisualizedItemsChanged,
+    visualizedMeasurements,
+    visualizedMeasurementsLimit,
+    visualizedMeasurementsColorScale,
+    onVisualizedMeasurementsChanged
+  } = props;
 
-  const { data: queryResult, loading: isLoading, itemsSelected, onItemsSelectionChanged } = props;
+  const modelData = model.modelData;
 
   const dataFields = useMemo(
     () =>
@@ -75,7 +87,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
       dataFields.map((it: ModelFields, i: number) =>
         columnHelper.accessor(it.propertyName, {
           size: getFieldDefaultColumnSize(i, dataFields, props.width),
-          meta: { tip: getMetricCardDataFromField(it) },
+          meta: { label: it.name, tip: getMetricCardDataFromField(it) },
           header: () => {
             if (it.propertyName == 'thumbnailUrl') {
               return '';
@@ -144,6 +156,25 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     HTMLTableSectionElement
   >();
 
+  const handleItemSelection = (items: any[]) => {
+    const rows = table.getSortedRowModel().rows;
+
+    onVisualizedItemsChanged(
+      [...items].sort((a, b) => {
+        return rows.findIndex((row) => row.original[modelData.breakdown] === a.title) >
+          rows.findIndex((row) => row.original[modelData.breakdown] === b.title)
+          ? 1
+          : -1;
+      })
+    );
+  };
+
+  const handleAllItemsSelection = (isSelected: boolean) => {
+    onVisualizedItemsChanged(
+      isSelected ? table.getSortedRowModel().rows.map((it) => it.original) : []
+    );
+  };
+
   return (
     <div className='inline-block w-full align-middle border border-neutral-2 rounded'>
       <div className='flex p-2 gap-1 border-b border-neutral-2 bg-gray-50 rounded-t'>
@@ -152,8 +183,8 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
             selectionMode={'multiple'}
             options={measurementOptions}
             selectedKeys={model.modelData.vizMeasurements.TABLE}
-            onSelectionChange={(keys: Selection) => {
-              model.setVizMeasurements('TABLE', Array.of(...keys));
+            onSelectionChange={(keys) => {
+              model.setVizMeasurements(ChartType.TABLE, Array.of(...keys));
             }}
           />
         )}
@@ -170,79 +201,71 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                 {headerGroup.headers.map((header, i) => {
                   const isFirstHeader = i === 0;
                   const isLastHeader = i === headerGroup.headers.length - 1;
-                  const tip = header.column.columnDef.meta?.tip as MetricCardProps;
 
                   return (
-                    <>
-                      <th
-                        key={header.id}
-                        data-tooltip-id={`th-tooltip-${header.id}`}
-                        style={{ width: getHeaderSize(i, headerGroup.headers, props.width) }}
+                    <th
+                      key={header.id}
+                      style={{ width: getHeaderSize(i, headerGroup.headers, props.width) }}
+                      className={classNames(
+                        'text-gray-500 hover:bg-gray-50',
+                        'bg-white text-left p-0 text-xs font-semibold',
+                        isFirstHeader ? 'sticky left-0 z-20' : 'relative'
+                      )}
+                    >
+                      <div
                         className={classNames(
-                          'text-gray-500 hover:bg-gray-50',
-                          'bg-white text-left p-0 text-xs font-semibold',
-                          isFirstHeader ? 'sticky left-0 z-20' : 'relative'
+                          header.column.getCanSort() && 'cursor-pointer select-none',
+                          'group flex shrink h-10 px-3 items-center border-b border-neutral-2',
+                          isLastHeader ? '' : 'border-r border-neutral-2'
                         )}
                       >
                         <div
-                          className={classNames(
-                            header.column.getCanSort() && 'cursor-pointer select-none',
-                            'group flex shrink h-10 px-3 items-center border-b border-neutral-2',
-                            isLastHeader ? '' : 'border-r border-neutral-2'
-                          )}
+                          className={'flex items-center w-full truncate gap-1 h-full'}
+                          onClick={header.column.getToggleSortingHandler()}
                         >
-                          <div
-                            className={classNames('flex items-center w-full truncate gap-1')}
-                            onClick={header.column.getToggleSortingHandler()}
-                          >
-                            {isFirstHeader ? (
-                              <div className={'flex gap-x-3 items-center'}>
-                                <RowCheckbox
-                                  isSelected={itemsSelected.length > 0}
-                                  onChange={(isSelected) => {
-                                    onItemsSelectionChanged(
-                                      isSelected
-                                        ? table
-                                            .getSortedRowModel()
-                                            .rows.slice(0, 8)
-                                            .map((it) => it.original)
-                                            .map((it) => ({
-                                              title: it[model.modelData.breakdown],
-                                              countAdId: it.countAdId
-                                            }))
-                                        : []
-                                    );
-                                  }}
-                                />
-                                {itemsSelected.length} {pluralize(itemsSelected.length, 'group')}{' '}
-                                selected
-                              </div>
-                            ) : (
-                              <div className={classNames('shrink truncate')}>
-                                {flexRender(header.column.columnDef.header, header.getContext())}
-                              </div>
-                            )}
-                            <ColSorter sortDir={header.column.getIsSorted()} />
-                          </div>
-                          {isLastHeader ? null : (
-                            <ColResizer
-                              isResizing={header.column.getIsResizing()}
-                              onResize={header.getResizeHandler()}
+                          {isFirstHeader ? (
+                            <AllItemsSelectionCheckbox
+                              label={header.column.columnDef.meta?.label}
+                              visualizedItems={visualizedItems}
+                              onChange={handleAllItemsSelection}
                             />
+                          ) : (
+                            <div
+                              className={'flex grow shrink truncate items-center gap-x-2 h-full'}
+                            >
+                              <MeasurementSelectionCheckbox
+                                itemId={header.id}
+                                limit={visualizedMeasurementsLimit}
+                                visualizedMeasurements={visualizedMeasurements}
+                                color={visualizedMeasurementsColorScale(header.id)}
+                                onChange={(isSelected) => {
+                                  onVisualizedMeasurementsChanged(
+                                    isSelected
+                                      ? [...visualizedMeasurements, header.id]
+                                      : visualizedMeasurements.filter((it) => it !== header.id)
+                                  );
+                                }}
+                              />
+                              <div
+                                className={'flex flex-1 h-full items-center truncate'}
+                                data-tooltip-id={`th-tooltip-${header.id}`}
+                              >
+                                <span className={'truncate'}>
+                                  {flexRender(header.column.columnDef.header, header.getContext())}
+                                </span>
+                              </div>
+                            </div>
                           )}
+                          <ColSorter sortDir={header.column.getIsSorted()} />
                         </div>
-                      </th>
-
-                      {tip ? (
-                        <Tooltip
-                          id={`th-tooltip-${header.id}`}
-                          place={'top'}
-                          positionStrategy={'fixed'}
-                        >
-                          <MetricCard {...tip} />
-                        </Tooltip>
-                      ) : null}
-                    </>
+                        {isLastHeader ? null : (
+                          <ColResizer
+                            isResizing={header.column.getIsResizing()}
+                            onResize={header.getResizeHandler()}
+                          />
+                        )}
+                      </div>
+                    </th>
                   );
                 })}
               </tr>
@@ -252,21 +275,6 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
             {rowModel.rows.map((row, rowIndex) => {
               const rowsLength = rowModel.rows.length;
               const isLastRow = rowIndex === rowsLength - 1;
-              const isRowSelected = itemsSelected.some(
-                (it) => it.title === row.original[modelData.breakdown]
-              );
-              const handleRowSelection = (isSelected: boolean) =>
-                onItemsSelectionChanged(
-                  isSelected
-                    ? [
-                        ...itemsSelected,
-                        {
-                          title: row.original[modelData.breakdown],
-                          countAdId: row.original.countAdId
-                        }
-                      ]
-                    : itemsSelected.filter((it) => it.title !== row.original[modelData.breakdown])
-                );
               const visibleCells = row.getVisibleCells();
 
               return (
@@ -295,7 +303,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                         )}
                       >
                         {cell.getValue() === CELL_PLACEHOLDER ? (
-                          <div className={classNames('px-2 py-2 animate-pulse')}>
+                          <div className={'px-2 py-2 animate-pulse'}>
                             <div className='h-10 bg-secondary-1 rounded-md w-full'></div>
                           </div>
                         ) : isFirstCell ? (
@@ -303,10 +311,14 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                             className='flex shrink cursor-pointer hover:bg-gray-50 px-3 py-2 content-center border-r border-neutral-2 items-center'
                             onClick={() => props.openData(row.original)}
                           >
-                            <RowCheckbox
+                            <ItemSelectionCheckbox
                               className={'mr-3'}
-                              isSelected={isRowSelected}
-                              onChange={handleRowSelection}
+                              item={row.original}
+                              limit={visualizedItemsLimit}
+                              color={visualizedItemsColorScale(row.original[modelData.breakdown])}
+                              breakdown={modelData.breakdown}
+                              visualizedItems={visualizedItems}
+                              onvisualizedItemsChanged={handleItemSelection}
                             />
                             {row.original.thumbnailUrl ? (
                               <Thumbnail
@@ -328,7 +340,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                             </div>
                           </div>
                         ) : (
-                          <div className={classNames('px-3 py-1 flex shrink h-full items-center')}>
+                          <div className={'px-3 py-1 flex shrink h-full items-center'}>
                             <span className={'truncate text-gray-600'}>
                               {flexRender(cell.column.columnDef.cell, cell.getContext())}
                             </span>
@@ -342,7 +354,131 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
             })}
           </tbody>
         </table>
+
+        {headerGroups.map((headerGroup) =>
+          headerGroup.headers.map((header) => {
+            const tip = header.column.columnDef.meta?.tip as MetricCardProps;
+
+            return tip ? (
+              <Tooltip
+                key={header.id}
+                id={`th-tooltip-${header.id}`}
+                place={'top'}
+                positionStrategy={'fixed'}
+              >
+                <MetricCard {...tip} />
+              </Tooltip>
+            ) : null;
+          })
+        )}
       </div>
     </div>
   );
 }
+
+const AllItemsSelectionCheckbox: React.FC<
+  CheckboxProps & {
+    label: string;
+    visualizedItems: ItemVisualized[];
+    onChange: (isSelected: boolean) => void;
+  }
+> = (props) => {
+  const { label, visualizedItems, onChange, ...rest } = props;
+
+  return (
+    <div className={'flex gap-x-2 items-center'}>
+      <Checkbox
+        color={'black'}
+        isSelected={visualizedItems.length > 0}
+        onChange={onChange}
+        {...rest}
+      />
+      {visualizedItems.length} {pluralize(visualizedItems.length, label.toLowerCase() || 'group')}{' '}
+      selected
+    </div>
+  );
+};
+
+const ItemSelectionCheckbox: React.FC<
+  CheckboxProps & {
+    item: any;
+    limit: number;
+    color: string;
+    breakdown: string;
+    visualizedItems: ItemVisualized[];
+    onvisualizedItemsChanged: (items: ItemVisualized[]) => void;
+  }
+> = (props) => {
+  const { visualizedItems, onvisualizedItemsChanged, item, color, breakdown, limit, ...rest } =
+    props;
+  const isSelected = visualizedItems.some((it) => it.title === item[breakdown]);
+  const isDisabled = !isSelected && visualizedItems.length >= limit;
+  const tooltipId = `item-selection-checkbox-${item[breakdown]}`;
+
+  const handleChange = (isSelected: boolean) => {
+    onvisualizedItemsChanged(
+      isSelected
+        ? [
+            ...visualizedItems,
+            {
+              title: item[breakdown],
+              countAdId: item.countAdId
+            }
+          ]
+        : visualizedItems.filter((it) => it.title !== item[breakdown])
+    );
+  };
+
+  return (
+    <>
+      <Checkbox
+        data-tooltip-id={tooltipId}
+        {...rest}
+        color={color}
+        isSelected={isSelected}
+        isDisabled={isDisabled}
+        onChange={handleChange}
+      />
+      {isDisabled ? (
+        <Tooltip place={'left'} positionStrategy={'fixed'} id={tooltipId}>
+          {/*{isSelected ? 'Uncheck to remove from visualizations' : 'Check to add to visualizations'}*/}
+          Only {limit} items can be selected
+        </Tooltip>
+      ) : null}
+    </>
+  );
+};
+
+const MeasurementSelectionCheckbox: React.FC<
+  CheckboxProps & {
+    visualizedMeasurements: MeasurementVisualized[];
+    itemId: string;
+    limit: number;
+  }
+> = (props) => {
+  const { visualizedMeasurements, itemId, limit, ...rest } = props;
+  const selectionIndex = visualizedMeasurements.indexOf(itemId);
+  const isSelected = selectionIndex >= 0;
+  const isDisabled = !isSelected && visualizedMeasurements.length >= limit;
+
+  const measurementColor = isSelected ? rest.color : 'primary-5';
+  const tooltipId = `item-selection-checkbox-${itemId}`;
+
+  return (
+    <>
+      <Checkbox
+        data-tooltip-id={tooltipId}
+        {...rest}
+        color={measurementColor}
+        isSelected={isSelected}
+        isDisabled={isDisabled}
+      />
+      {isDisabled ? (
+        <Tooltip place={'top'} positionStrategy={'fixed'} id={tooltipId}>
+          {/*{isSelected ? 'Uncheck to remove from visualizations' : 'Check to add to visualizations'}*/}
+          Only {limit} metrics can be selected
+        </Tooltip>
+      ) : null}
+    </>
+  );
+};
