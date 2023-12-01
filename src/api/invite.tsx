@@ -1,10 +1,10 @@
-import {useWorkspace} from '#/src/context/session/hooks/useWorkspace';
+import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import httpClient from '#/src/api/backendHttpClient';
-import {defaultAxiosRetry} from '#/src/utils/defaultAxiosRetry';
-import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
-import {WorkspaceInvite} from '#/src/types/workspaceInvite';
-import {Workspace} from '#/src/types/Workspace';
-import {WorkspaceMember} from "#/src/types/WorkspaceMember";
+import { defaultAxiosRetry } from '#/src/utils/defaultAxiosRetry';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { WorkspaceInvite } from '#/src/types/workspaceInvite';
+import { Workspace } from '#/src/types/Workspace';
+import { WorkspaceMember } from "#/src/types/WorkspaceMember";
 
 export interface InviteMemberRequest {
   email: string;
@@ -16,10 +16,10 @@ export function useInviteMember(onSuccess?: (m: WorkspaceInvite) => void) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (req: InviteMemberRequest) =>
-      httpClient.post<WorkspaceInvite>(`/invite`, { ...req, workspaceId: workspace?.id }),
+      httpClient.post<WorkspaceInvite>(`/invite`, {...req, workspaceId: workspace?.id}),
     onSuccess: (m) => {
       if (onSuccess) onSuccess(m);
-      queryClient.invalidateQueries({ queryKey: ['getMembers', workspace!.id] });
+      queryClient.invalidateQueries({queryKey: ['getMembers', workspace!.id]});
     }
   });
 }
@@ -49,7 +49,6 @@ export function useDeleteInvitationOrMember(workspaceMember: WorkspaceMember) {
 }
 
 
-
 export function useGetInvite(uuid: string) {
   return useQuery({
     queryFn: () => httpClient.get<WorkspaceInvite>(`/invite/${uuid}`),
@@ -75,10 +74,12 @@ export function useAcceptInvite() {
 
   return useMutation({
     mutationFn: (uuid: string) =>
-      httpClient.post<AcceptInviteResponse>(`/invite/${uuid}/accept`, {}),
+      httpClient.post<AcceptInviteResponse>(`/invite/${uuid}/accept`, {})
+        .then(r => {
+          setWorkspace(r.workspace)
+          return r;
+        }),
     onSuccess: (r) => {
-      // TODO: Log into this account
-      setWorkspace(r.workspace);
       return r;
     }
   });

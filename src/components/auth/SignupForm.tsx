@@ -34,7 +34,7 @@ export function SignupForm(props: SignupFormProps) {
       const result = await createAccount(data as CreateAccountRequest);
       if (!result?.userConfirmed) {
         setTemporaryCredentials({ email: data.email!, password: data.password! });
-        navigate.replace(`/confirm?nextUrl=${props.nextUrl}`);
+        navigate.replace(`/confirm?next=${props.nextUrl}`);
       } else {
         props.onSuccess(result);
       }
@@ -114,7 +114,7 @@ export function SignupForm(props: SignupFormProps) {
           <div className='h-1 w-1'></div>
         )}
         <div>
-          <Button size='lg' color='primary' type='submit' isLoading={isSubmitting} wFull>
+          <Button size='lg' color='primary' type='submit' isLoading={isSubmitting} wFull justify="center" flex={true}>
             {isSubmitting ? 'Creating...' : 'Create account'}
           </Button>
         </div>
