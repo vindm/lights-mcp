@@ -78,6 +78,8 @@ export function ReportContent(props: ReportContent) {
                 measurementOptions={measurementOptions}
                 visualizedItems={visualizedItems}
                 visualizedItemsColorScale={visualizedItemsColorScale}
+                visualizedMeasurementsColorScale={visualizedMeasurementsColorScale}
+                onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
                 width={parent.width}
                 height={450}
                 openData={setModalData}
@@ -90,6 +92,7 @@ export function ReportContent(props: ReportContent) {
                 measurementOptions={measurementOptions}
                 visualizedItems={visualizedItems}
                 visualizedItemsColorScale={visualizedItemsColorScale}
+                onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
                 width={parent.width}
                 height={450}
                 openData={setModalData}

@@ -34,7 +34,22 @@ export const useVisualizationMeasurements = (props: {
 
   const handleVisualizedMetricsChanged = useCallback(
     (metrics: string[]) => {
-      model.setVizMeasurements(selectedChartType, metrics);
+      const extraForTables = metrics.filter(
+        (metric: string) => !model.modelData.vizMeasurements[ChartType.TABLE].includes(metric)
+      );
+
+      const vizMeasurements: Record<string, string[]> = {
+        [selectedChartType]: metrics
+      };
+
+      if (extraForTables.length) {
+        vizMeasurements[ChartType.TABLE] = [
+          ...model.modelData.vizMeasurements[ChartType.TABLE],
+          ...extraForTables
+        ];
+      }
+
+      model.setMultipleVizMeasurements(vizMeasurements);
     },
     [selectedChartType]
   );

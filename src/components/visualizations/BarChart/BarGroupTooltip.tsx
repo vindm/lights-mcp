@@ -1,19 +1,21 @@
 import React from 'react';
+import classNames from 'classnames';
 import { ModelFields } from '#/src/api/datamodel';
-import { ChartTooltip, ChartTooltipProps } from '#/src/components/visualizations/ChartTooltip';
+import { ChartTooltip, ChartTooltipProps } from '../ChartTooltip';
 import { getLabelForBar } from './utils';
 
 export interface BarGroupTooltipData extends Omit<ChartTooltipProps, 'children'> {
-  barGroup: { bars: { color: string; key: string }[] };
+  barGroup: { bars: { key: string }[] };
 }
 
 export const BarGroupTooltip: React.FC<{
   isOpen: boolean;
+  colorScale: (key: string) => string;
   position: { x: number; y: number };
   modelFields?: ModelFields[];
   tooltipData?: BarGroupTooltipData;
 }> = (props) => {
-  const { isOpen, position, tooltipData, modelFields } = props;
+  const { isOpen, position, tooltipData, modelFields, colorScale } = props;
 
   return (
     <ChartTooltip
@@ -29,8 +31,10 @@ export const BarGroupTooltip: React.FC<{
           return (
             <div key={bar.key} className={'flex items-center gap-x-1'}>
               <div
-                className='w-4 h-4 mr-1 inline-block rounded-full'
-                style={{ backgroundColor: bar.color }}
+                className={classNames(
+                  'w-4 h-4 mr-1 inline-block rounded-full',
+                  `bg-${colorScale(bar.key)}`
+                )}
               />
               <div className={'grow'}>
                 {modelFields?.find((it) => it.propertyName === bar.key)?.name as React.ReactNode}
