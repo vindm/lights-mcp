@@ -44,7 +44,8 @@ export function ReportContent(props: ReportContent) {
     visualizedItems,
     visualizedItemsLimit,
     visualizedItemsColorScale,
-    handleVisualizedItemsChanged
+    handleVisualizedItemsChanged,
+    handleAllVisualizedItemsChanged
   } = useVisualizationData({ model, selectedChartType, defaultSelectedCount: 8 });
 
   const {
@@ -112,6 +113,7 @@ export function ReportContent(props: ReportContent) {
                   visualizedItemsLimit={visualizedItemsLimit}
                   visualizedItemsColorScale={visualizedItemsColorScale}
                   onVisualizedItemsChanged={handleVisualizedItemsChanged}
+                  onAllVisualizedItemsChanged={handleAllVisualizedItemsChanged}
                   measurementOptions={measurementOptions || []}
                   visualizedMeasurements={visualizedMeasurements}
                   visualizedMeasurementsLimit={visualizedMeasurementsLimit}

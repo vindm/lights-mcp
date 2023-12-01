@@ -35,6 +35,7 @@ export const ReportViewSwitcher = (props) => {
 
         return (
           <Button
+            key={view}
             title={title}
             plain
             className={classNames(

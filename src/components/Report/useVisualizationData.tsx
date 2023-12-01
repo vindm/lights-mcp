@@ -34,6 +34,13 @@ export const useVisualizationData = (props: {
 
   const handleVisualizedItemsChanged = useCallback(
     (items: ItemVisualized[]) => {
+      setVisualizedItems(items);
+    },
+    [defaultSelectedCount]
+  );
+
+  const handleAllVisualizedItemsChanged = useCallback(
+    (items: ItemVisualized[]) => {
       setVisualizedItems(items.slice(0, defaultSelectedCount));
     },
     [defaultSelectedCount]
@@ -64,6 +71,7 @@ export const useVisualizationData = (props: {
     visualizedItemsLimit,
     visualizedItemsColorScale,
     setVisualizedItems,
-    handleVisualizedItemsChanged
+    handleVisualizedItemsChanged,
+    handleAllVisualizedItemsChanged
   };
 };
