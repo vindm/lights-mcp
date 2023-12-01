@@ -70,7 +70,8 @@ function RenderBreakdown(props: { model: AdBreakdownModel }) {
     visualizedItems,
     visualizedItemsLimit,
     visualizedItemsColorScale,
-    handleVisualizedItemsChanged
+    handleVisualizedItemsChanged,
+    handleAllVisualizedItemsChanged
   } = useVisualizationData({ model, selectedChartType, defaultSelectedCount: 8 });
 
   const {
@@ -131,6 +132,7 @@ function RenderBreakdown(props: { model: AdBreakdownModel }) {
                 visualizedItemsLimit={visualizedItemsLimit}
                 visualizedItemsColorScale={visualizedItemsColorScale}
                 onVisualizedItemsChanged={handleVisualizedItemsChanged}
+                onAllVisualizedItemsChanged={handleAllVisualizedItemsChanged}
                 measurementOptions={measurementOptions || []}
                 visualizedMeasurements={visualizedMeasurements}
                 visualizedMeasurementsLimit={visualizedMeasurementsLimit}

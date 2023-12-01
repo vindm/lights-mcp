@@ -43,6 +43,7 @@ interface AdBreakdownTableProps {
   visualizedItemsLimit: number;
   visualizedItemsColorScale: (key: string) => string;
   onVisualizedItemsChanged: (items: any[]) => void;
+  onAllVisualizedItemsChanged: (items: any[]) => void;
   visualizedMeasurements: MeasurementVisualized[];
   visualizedMeasurementsLimit: number;
   visualizedMeasurementsColorScale: (key: string) => string;
@@ -62,6 +63,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     visualizedItemsLimit,
     visualizedItemsColorScale,
     onVisualizedItemsChanged,
+    onAllVisualizedItemsChanged,
     visualizedMeasurements,
     visualizedMeasurementsLimit,
     visualizedMeasurementsColorScale,
@@ -170,8 +172,16 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   };
 
   const handleAllItemsSelection = (isSelected: boolean) => {
-    onVisualizedItemsChanged(
-      isSelected ? table.getSortedRowModel().rows.map((it) => it.original) : []
+    console.log(table.getSortedRowModel().rows.map((it) => it.original));
+    onAllVisualizedItemsChanged(
+      isSelected
+        ? table
+            .getSortedRowModel()
+            .rows.map((it) => ({
+              title: it.original[model.modelData.breakdown],
+              countAdId: it.original.countAdId
+            }))
+        : []
     );
   };
 
@@ -318,7 +328,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                               color={visualizedItemsColorScale(row.original[modelData.breakdown])}
                               breakdown={modelData.breakdown}
                               visualizedItems={visualizedItems}
-                              onvisualizedItemsChanged={handleItemSelection}
+                              onVisualizedItemsChanged={handleItemSelection}
                             />
                             {row.original.thumbnailUrl ? (
                               <Thumbnail
@@ -406,17 +416,17 @@ const ItemSelectionCheckbox: React.FC<
     color: string;
     breakdown: string;
     visualizedItems: ItemVisualized[];
-    onvisualizedItemsChanged: (items: ItemVisualized[]) => void;
+    onVisualizedItemsChanged: (items: ItemVisualized[]) => void;
   }
 > = (props) => {
-  const { visualizedItems, onvisualizedItemsChanged, item, color, breakdown, limit, ...rest } =
+  const { visualizedItems, onVisualizedItemsChanged, item, color, breakdown, limit, ...rest } =
     props;
   const isSelected = visualizedItems.some((it) => it.title === item[breakdown]);
   const isDisabled = !isSelected && visualizedItems.length >= limit;
   const tooltipId = `item-selection-checkbox-${item[breakdown]}`;
 
   const handleChange = (isSelected: boolean) => {
-    onvisualizedItemsChanged(
+    onVisualizedItemsChanged(
       isSelected
         ? [
             ...visualizedItems,
