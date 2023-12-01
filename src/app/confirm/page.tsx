@@ -1,12 +1,12 @@
 'use client';
-import React, { useCallback, useEffect } from 'react';
-import AuthenticationLayout from '../../../components/auth/AuthenticationLayout';
-import { FieldValues, useForm } from 'react-hook-form';
-import { useRouter, useSearchParams } from 'next/navigation';
-import useCognitoConfirmUser, { useCognitoResendConfirm } from '../../../context/session/hooks/useCognitoConfirmUser';
-import { Alert } from '../../../components/Alert';
-import Button from '../../../components/Button';
-import { useTemporaryCredentials } from "#/src/context/session/hooks/useTemporaryCredentials";
+import React, {useCallback, useEffect} from 'react';
+import AuthenticationLayout from '../../components/auth/AuthenticationLayout';
+import {FieldValues, useForm} from 'react-hook-form';
+import {useRouter, useSearchParams} from 'next/navigation';
+import useCognitoConfirmUser, {useCognitoResendConfirm} from '../../context/session/hooks/useCognitoConfirmUser';
+import {Alert} from '../../components/Alert';
+import Button from '../../components/Button';
+import {useTemporaryCredentials} from "#/src/context/session/hooks/useTemporaryCredentials";
 import Navigate from '#/src/components/Navigate';
 
 export default function Page() {
@@ -35,8 +35,11 @@ export default function Page() {
         }
         navigate.replace('/');
       } catch (e: any) {
-        console.log(e);
-        setError('root.apiError', e);
+        if (e.name == "CodeMismatchException") {
+          setError('root.apiError', {...e, message: e.message});
+        } else {
+          setError('root.apiError', e);
+        }
       }
     },
     [confirmUser]
@@ -52,6 +55,7 @@ export default function Page() {
         // no credentials, as the session was reloaded
         return <Navigate to={`/login?next=${nextUrl}`}/>
     }
+
 
 
   return (
@@ -78,7 +82,8 @@ export default function Page() {
           </div>
           {errors.code && <div className='text-sm mt-1'>Required</div>}
         </div>
-        {errors.root?.apiError && <Alert>{errors?.root?.apiError?.message?.toString()}</Alert>}
+        {errors.root?.cognitoError && <Alert>{errors?.root?.cognitoError?.message}</Alert>}
+        {errors.root?.apiError && <Alert>{errors?.root?.apiError?.message}</Alert>}
         <div>
           <div>
             <Button size='lg' color='primary' type='submit' flex={true} justify={"center"} isLoading={isSubmitting}

@@ -23,21 +23,21 @@ export default function Page(props) {
       if (!user) {
         // user not logged in,
         if (data.existingUser) {
-          router.replace(`/invite/${uuid}/login`);
+            return router.replace(`/invite/${uuid}/login`);
         } else {
-          router.replace(`/invite/${uuid}/signup`);
+            return router.replace(`/invite/${uuid}/signup`);
         }
-      } else if (data?.acceptedUser) {
-        if (data?.acceptedUser == user.attributes.sub) {
+      }
+        if (data?.acceptedUser) {
+            if (data?.acceptedUser == user.attributes.sub) {
           // invite already accepted and matching current user
-          router.push('/');
+                return router.push('/');
         }
-      } else {
+        }
         // user not accepted
         acceptInvite.mutateAsync(uuid).then(() => {
-          router.push('/');
+            router.push('/');
         });
-      }
     }
 
   }, [isSuccess])
