@@ -57,7 +57,7 @@ export default function Page() {
   return (
     <AuthenticationLayout header='Confirm your email'>
       <form className='space-y-6' onSubmit={handleSubmit(onSubmit)}>
-        You just received a code on email.
+        You just received a code on email. If it isn't in your inbox, check your spam folders.
         {canResend && (
           <>
             (
@@ -81,7 +81,8 @@ export default function Page() {
         {errors.root?.apiError && <Alert>{errors?.root?.apiError?.message?.toString()}</Alert>}
         <div>
           <div>
-            <Button size='lg' color='primary' type='submit' isLoading={isSubmitting} wFull>
+            <Button size='lg' color='primary' type='submit' flex={true} justify={"center"} isLoading={isSubmitting}
+                    wFull>
               {isSubmitting ? 'Submitting...' : 'Submit'}
             </Button>
           </div>
