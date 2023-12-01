@@ -7,6 +7,9 @@ import { FieldQuery } from '../types/FieldQuery';
 import { CalendarDate, getLocalTimeZone, today } from '@internationalized/date';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { Workspace } from '../types/Workspace';
+import { METRICS_LIMIT } from '#/src/components/visualizations/utils';
+import { BAR_METRICS_LIMIT } from '#/src/components/visualizations/BarChart/utils';
+import { LINE_METRICS_LIMIT } from '#/src/components/visualizations/LineChart/uitls';
 
 export enum ChartType {
   BAR = 'BAR',
@@ -47,6 +50,7 @@ export interface AdBreakdownModel {
   setFilters(filters: any[]): void;
   setMeasurements(measurements: any[]): void;
   setVizMeasurements(viz: string, attributes: string[]): void;
+  setMultipleVizMeasurements(vizMeasurements: Record<string, string[]>): void;
   setVizAttributes(viz: string, attributes: string[]): void;
   includeThumbnail(): boolean;
 
@@ -70,26 +74,35 @@ export function createInterval(days) {
   return { start: t.subtract({ days }), end: t };
 }
 
-function init(initValue: any, workspace: Workspace): AdBreakdownModelValue {
+function init(
+  initValue: Partial<AdBreakdownModelValue>,
+  workspace: Workspace
+): AdBreakdownModelValue {
+  const barVizMeasurements = initValue.vizMeasurements?.BAR?.slice(0, BAR_METRICS_LIMIT);
+  const lineVizMeasurements = initValue.vizMeasurements?.LINE?.slice(0, LINE_METRICS_LIMIT);
+  const tableVizMeasurements = initValue.vizMeasurements?.TABLE;
+
   return {
     workspaceId: workspace?.id,
     adsAccountId:
       initValue.adsAccountId || workspace.adsAccount.length > 0
         ? workspace?.adsAccount[0].id
-        : null,
+        : undefined,
     period: initValue.period?.start ? createPeriod(initValue.period) : createInterval(14),
     breakdown: initValue.breakdown || 'adName',
-    measurements: initValue.measurements || [
+    measurements: [
       { label: 'Spend', value: 'spend', type: 'sum' },
       { label: 'Clicks', value: 'clicks', type: 'sum' }
     ],
     filters: initValue.filters || [],
     sort: initValue.sort || [{ field: 'spend', direction: 'DESC' }],
-    selectedChartType: initValue.selectedChartType || 'BAR',
+    selectedChartType: initValue.selectedChartType || ChartType.BAR,
     vizMeasurements: {
-      BAR: initValue.vizMeasurements?.BAR || ['spend', 'clicks'],
-      LINE: initValue.vizMeasurements?.LINE || ['spend'],
-      TABLE: initValue.vizMeasurements?.TABLE || ['spend', 'clicks', 'views', 'reach']
+      BAR: barVizMeasurements?.length ? barVizMeasurements : ['spend', 'clicks'],
+      LINE: lineVizMeasurements?.length ? lineVizMeasurements : ['spend'],
+      TABLE: tableVizMeasurements?.length
+        ? tableVizMeasurements
+        : ['spend', 'clicks', 'views', 'reach']
     },
     vizAttributes: {
       BAR: initValue.vizAttributes?.BAR || [],
@@ -137,6 +150,13 @@ function createAdBreakdownObj(
       setValue({
         ...modelData,
         vizMeasurements: { ...modelData.vizMeasurements, [viz]: attributes }
+      });
+    },
+
+    setMultipleVizMeasurements(vizMeasurements) {
+      setValue({
+        ...modelData,
+        vizMeasurements: { ...modelData.vizMeasurements, ...vizMeasurements }
       });
     },
 

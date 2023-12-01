@@ -71,22 +71,26 @@ module.exports = {
       },
 
       accent: {
-        1: '#766AF0',
-        2: '#FB523D',
-        3: '#FB73BB',
-        4: '#78DDE4',
-        5: '#89CE75',
-        6: '#367323',
-        7: '#FED700',
-        8: '#76C5E7',
-        9: '#FF9494',
-        10: '#FF7900'
+        1: '#FB523D',
+        2: '#FB73BB',
+        3: '#78DDE4',
+        4: '#89CE75',
+        5: '#FED700',
+        6: '#FF9494',
+        7: '#FF7900',
+        8: '#367323',
+        9: '#76C5E7'
       },
 
       red: colors.red
     },
     extend: {}
   },
+  safelist: [
+    {
+      pattern: /(bg|border|text|stroke|fill)-(accent|primary)-([0-9]|10)/
+    }
+  ],
   plugins: [
     require('@tailwindcss/forms'),
     require('tailwindcss-react-aria-components'),

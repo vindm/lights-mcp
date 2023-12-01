@@ -1,6 +1,8 @@
 import { ModelFields } from '#/src/api/datamodel';
 import { abbrNum } from '#/src/utils/abbrNum';
 
+export const BAR_METRICS_LIMIT = 8;
+
 export function getLabelForBar(bar: any, modelFields?: ModelFields[]) {
   const { key, value } = bar;
   const format = modelFields?.filter((it) => it.propertyName === key)[0]?.renderFormat;

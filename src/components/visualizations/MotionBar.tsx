@@ -9,11 +9,11 @@ interface DrawPathProps {
   width: number;
   height: number;
   radius: number;
-  fill: string;
+  color: string;
 }
 
 function drawBar(props: DrawPathProps) {
-  const { x, y, width, height, fill } = props;
+  const { x, y, width, height } = props;
   const radius = Math.min(Math.min(props.radius, height), width / 3);
 
   return `M${x} ${y + radius}
@@ -31,7 +31,7 @@ export function MotionBar(props: DrawPathProps) {
     <motion.path
       initial={{ d: initialDraw, opacity: 1 }}
       animate={{ d: drawBar(props), opacity: 1 }}
-      fill={props.fill}
+      className={`fill-${props.color}`}
       exit={{ d: initialDraw, opacity: 0 }}
       layout
       transition={{

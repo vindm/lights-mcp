@@ -1,25 +1,46 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { scaleOrdinal } from '@visx/scale';
 import { useGetQueryResult } from '#/src/api/datamodel';
 import { AdBreakdownModel, ChartType } from '#/src/hooks/AdBreakdownModel';
+import { ItemVisualized } from '#/src/components/visualizations/types';
 
 export const useVisualizationData = (props: {
   model: AdBreakdownModel;
+  selectedChartType: ChartType;
   defaultSelectedCount?: number;
 }) => {
-  const { model, defaultSelectedCount = 8 } = props;
+  const { model, selectedChartType, defaultSelectedCount = 8 } = props;
 
-  const [visualizedItems, setVisualizedItems] = useState<
-    {
-      title: string;
-      countAdId: number;
-    }[]
-  >([]);
+  const [visualizedItems, setVisualizedItems] = useState<ItemVisualized[]>([]);
   const { data, isLoading } = useGetQueryResult(model, ChartType.TABLE);
 
   const lastResponseItems = useRef<string>('');
 
+  const visualizedItemsLimit = Infinity;
+
+  const visualizedItemsColorScale = useMemo(
+    () =>
+      scaleOrdinal<string, string>({
+        domain: visualizedItems.map((item) => item.title),
+        range:
+          selectedChartType === ChartType.BAR
+            ? ['primary-5']
+            : Array(8)
+                .fill('')
+                .map((_, i) => `accent-${i + 1}`)
+      }),
+    [visualizedItems, selectedChartType]
+  );
+
+  const handleVisualizedItemsChanged = useCallback(
+    (items: ItemVisualized[]) => {
+      setVisualizedItems(items.slice(0, defaultSelectedCount));
+    },
+    [defaultSelectedCount]
+  );
+
   useEffect(() => {
-    const responseItems = data?.result.map((it) => ({
+    const responseItems = data?.result.map((it, i) => ({
       title: it[model.modelData.breakdown],
       countAdId: it.countAdId
     }));
@@ -34,12 +55,15 @@ export const useVisualizationData = (props: {
 
       setVisualizedItems(items);
     }
-  }, [data, model.modelData.breakdown]);
+  }, [data, model.modelData.breakdown, defaultSelectedCount]);
 
   return {
     data,
     isLoading,
     visualizedItems,
-    setVisualizedItems
+    visualizedItemsLimit,
+    visualizedItemsColorScale,
+    setVisualizedItems,
+    handleVisualizedItemsChanged
   };
 };

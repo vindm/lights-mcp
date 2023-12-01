@@ -8,12 +8,14 @@ export const Tooltip: React.FC<TooltipProps> = ({ variant = 'dark', className, .
   <BaseTooltip
     delayShow={300}
     className={classNames(
-      'rounded text-md !p-3 !font-normal !z-30',
+      'rounded !p-3 !z-50 !text-sm !font-normal',
       {
         '!bg-white !shadow-2xl !text-black !opacity-100': variant === 'light'
       },
       className
     )}
     {...props}
-  />
+  >
+    {props.children}
+  </BaseTooltip>
 );

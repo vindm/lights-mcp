@@ -11,6 +11,7 @@ import LineChart from './visualizations/LineChart/LineChart';
 import { useAdDetailedBreakdownModel } from '../hooks/useAdDetailedBreakdownModel';
 import { VideoPlayerModal } from './VideoPlayerModal';
 import { useVisualizationData } from '#/src/components/Report/useVisualizationData';
+import { useVisualizationMeasurements } from '#/src/components/Report/useVisualizationMeasurements';
 
 interface AdBreakdownSidbarProps {
   data: any;
@@ -67,8 +68,17 @@ function RenderBreakdown(props: { model: AdBreakdownModel }) {
     data: tableData,
     isLoading,
     visualizedItems,
-    setVisualizedItems
-  } = useVisualizationData({ model });
+    visualizedItemsLimit,
+    visualizedItemsColorScale,
+    handleVisualizedItemsChanged
+  } = useVisualizationData({ model, selectedChartType, defaultSelectedCount: 8 });
+
+  const {
+    visualizedMeasurements,
+    visualizedMeasurementsLimit,
+    visualizedMeasurementsColorScale,
+    handleVisualizedMetricsChanged
+  } = useVisualizationMeasurements({ model, selectedChartType });
 
   return (
     <div>
@@ -86,8 +96,11 @@ function RenderBreakdown(props: { model: AdBreakdownModel }) {
               <BarChart
                 model={model}
                 modelFields={modelFields || []}
-                itemsSelected={visualizedItems}
                 measurementOptions={measurementOptions}
+                visualizedItems={visualizedItems}
+                visualizedItemsColorScale={visualizedItemsColorScale}
+                visualizedMeasurementsColorScale={visualizedMeasurementsColorScale}
+                onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
                 width={parent.width}
                 height={450}
                 openData={openData}
@@ -97,8 +110,10 @@ function RenderBreakdown(props: { model: AdBreakdownModel }) {
               <LineChart
                 model={model}
                 modelFields={modelFields || []}
-                itemsSelected={visualizedItems}
                 measurementOptions={measurementOptions}
+                visualizedItems={visualizedItems}
+                visualizedItemsColorScale={visualizedItemsColorScale}
+                onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
                 width={parent.width}
                 height={450}
                 openData={openData}
@@ -108,13 +123,19 @@ function RenderBreakdown(props: { model: AdBreakdownModel }) {
               <AdBreakdownTable
                 data={tableData}
                 loading={isLoading}
-                itemsSelected={visualizedItems}
-                onItemsSelectionChanged={setVisualizedItems}
                 model={model}
                 modelFields={modelFields || []}
-                measurementOptions={measurementOptions}
-                openData={openData}
                 width={parent.width}
+                openData={openData}
+                visualizedItems={visualizedItems}
+                visualizedItemsLimit={visualizedItemsLimit}
+                visualizedItemsColorScale={visualizedItemsColorScale}
+                onVisualizedItemsChanged={handleVisualizedItemsChanged}
+                measurementOptions={measurementOptions || []}
+                visualizedMeasurements={visualizedMeasurements}
+                visualizedMeasurementsLimit={visualizedMeasurementsLimit}
+                visualizedMeasurementsColorScale={visualizedMeasurementsColorScale}
+                onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
               />
             </div>
           </div>

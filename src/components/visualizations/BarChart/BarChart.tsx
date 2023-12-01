@@ -1,40 +1,25 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
-import { scaleBand, scaleLinear, scaleOrdinal } from '@visx/scale';
-import type { TickRendererProps } from '@visx/axis';
+import { scaleBand, scaleLinear } from '@visx/scale';
 import { AxisBottom, AxisLeft, AxisRight } from '@visx/axis';
 import { useTooltip, useTooltipInPortal } from '@visx/tooltip';
 import { Group } from '@visx/group';
 import { Text } from '@visx/text';
-import {
-  getMeasurementOptions,
-  MeasurementOption,
-  ModelFields,
-  useGetModelFields,
-  useGetQueryResult
-} from '#/src/api/datamodel';
+import { MeasurementOption, ModelFields, useGetQueryResult } from '#/src/api/datamodel';
 import { abbrNum } from '#/src/utils/abbrNum';
+import prepareDataForVisualization from '#/src/utils/prepareDataForVisualization';
 import { AdBreakdownModel, ChartType } from '#/src/hooks/AdBreakdownModel';
 import MetricsTags from '#/src/components/metrics/MetricsTags';
-import { COLORS, formatBreakdownLabel } from '../utils';
+import { ItemVisualized, MeasurementVisualized } from '../types';
+import { labelColor, lineColor } from '../utils';
 import { MotionBar } from '../MotionBar';
 import { ChartLayout } from '../ChartLayout';
 import AdvancedBarGroup from '../AdvancedBarGroup';
 import { LoadingScreen } from '../LoadingScreen';
+import { BAR_METRICS_LIMIT, getLabelForBar } from './utils';
+import { BarChartContext } from './BarChartContext';
 import { BarGroupTooltip, BarGroupTooltipData } from './BarGroupTooltip';
-import { SVGThumbnail } from './SVGThumbnail';
-import prepareDataForVisualization from '#/src/utils/prepareDataForVisualization';
-import { getLabelForBar } from './utils';
-
-const BarChartContext = createContext({
-  data: [],
-  breakdown: '',
-  xBandwidth: 0,
-  includeThumbnail: false,
-  openData: (data: any) => {
-    console.log(data);
-  }
-});
+import { XTick } from './XTick';
 
 type BarChartProps = {
   model: AdBreakdownModel;
@@ -42,19 +27,24 @@ type BarChartProps = {
   height: number;
   openData?: (item: any) => void;
   modelFields: ModelFields[];
-  measurementOptions?: MeasurementOption[];
   disabled?: boolean;
-  itemsSelected: {
-    title: string;
-    countAdId?: number;
-  }[];
+  measurementOptions?: MeasurementOption[];
+  visualizedItems: ItemVisualized[];
+  visualizedItemsColorScale: (key: string) => string;
+  visualizedMeasurementsColorScale: (key: string) => string;
+  onVisualizedMeasurementsChanged: (items: MeasurementVisualized[]) => void;
 };
 
-const lineColor = 'rgb(239, 236, 227)';
-const labelColor = 'rgb(75, 85, 99)';
-
 export default function BarChart(props: BarChartProps) {
-  const { model, itemsSelected, modelFields, measurementOptions } = props;
+  const {
+    model,
+    visualizedItems,
+    visualizedItemsColorScale,
+    modelFields,
+    measurementOptions,
+    visualizedMeasurementsColorScale,
+    onVisualizedMeasurementsChanged
+  } = props;
   const modelData = model.modelData;
 
   const { data: result } = useGetQueryResult(model, ChartType.BAR);
@@ -66,21 +56,16 @@ export default function BarChart(props: BarChartProps) {
 
   useEffect(() => {
     if (queryResult) {
-      const slicedResult = queryResult
-        .filter((it) =>
-          itemsSelected.some((selected) => selected.title === it[modelData.breakdown])
-        )
-        .map((it) => ({
-          ...it,
-          countAdId: itemsSelected.find((selected) => selected.title === it[modelData.breakdown])
-            .countAdId
-        }));
+      const slicedResult = visualizedItems.map((selected) => ({
+        ...selected,
+        ...queryResult.find((fetched) => fetched[modelData.breakdown] === selected.title)
+      }));
 
       setData(slicedResult ? prepareDataForVisualization(slicedResult) : []);
       setKeys(modelData.vizMeasurements.BAR);
       setLoadedBreakdown(modelData.breakdown);
     }
-  }, [queryResult, itemsSelected]);
+  }, [queryResult, visualizedItems]);
 
   const firstMeasurementName =
     keys.length <= 2
@@ -130,11 +115,6 @@ export default function BarChart(props: BarChartProps) {
     }))
     .reduce((acc: any, cur: any) => ({ ...acc, ...cur }), {});
 
-  const colorScale = scaleOrdinal<string, string>({
-    domain: keys,
-    range: COLORS
-  });
-
   const axisTickFormat = (propertyName: string, value: any) => {
     const renderFormat = (modelFields || []).find(
       (it) => it.propertyName == propertyName
@@ -151,6 +131,7 @@ export default function BarChart(props: BarChartProps) {
     data: data,
     breakdown: modelData.breakdown,
     xBandwidth: xScale.bandwidth(),
+    xColorScale: visualizedItemsColorScale,
     includeThumbnail: model.includeThumbnail(),
     openData: props.openData
   };
@@ -192,12 +173,13 @@ export default function BarChart(props: BarChartProps) {
       chartOptions={
         measurementOptions && (
           <MetricsTags
-            options={measurementOptions}
             className='flex-1'
             value={modelData.vizMeasurements?.BAR}
+            options={measurementOptions}
             disabled={props.disabled}
-            colorScale={colorScale}
-            onChange={model.setVizMeasurements.bind(model, 'BAR')}
+            limit={BAR_METRICS_LIMIT}
+            colorScale={visualizedMeasurementsColorScale}
+            onChange={onVisualizedMeasurementsChanged}
           />
         )
       }
@@ -226,7 +208,6 @@ export default function BarChart(props: BarChartProps) {
                     left={margin.left}
                     stroke={lineColor}
                     tickLineProps={{ stroke: lineColor }}
-                    labelProps={{ fill: labelColor }}
                     tickLabelProps={{ fill: '#6F6F6F', fontFamily: 'Inter, sans-serif' }}
                     tickFormat={(v) => axisTickFormat(modelData.vizMeasurements.BAR[0], v)}
                   />
@@ -235,7 +216,7 @@ export default function BarChart(props: BarChartProps) {
                     y={margin.top - 15}
                     textAnchor='middle'
                     verticalAnchor='end'
-                    className='text-xs'
+                    className='text-gray-500 text-[10px] font-medium'
                   >
                     {firstMeasurementName}
                   </Text>
@@ -258,7 +239,7 @@ export default function BarChart(props: BarChartProps) {
                     y={margin.top - 15}
                     textAnchor='middle'
                     verticalAnchor='end'
-                    className='text-xs'
+                    className='text-gray-500 text-[10px] font-medium'
                   >
                     {secondMeasurementName}
                   </Text>
@@ -272,7 +253,7 @@ export default function BarChart(props: BarChartProps) {
                 tickLabelProps={{ fontFamily: 'Inter, sans-serif' }}
                 top={yMax + margin.top}
                 left={margin.left}
-                tickComponent={(props: TickRendererProps) => <XTick {...props} />}
+                tickComponent={(props) => <XTick {...props} />}
               />
               <Group top={margin.top} left={margin.left}>
                 <AdvancedBarGroup
@@ -283,7 +264,7 @@ export default function BarChart(props: BarChartProps) {
                   x0Scale={xScale}
                   x1Scale={x1Scale}
                   yScale={yScale}
-                  color={colorScale}
+                  color={visualizedMeasurementsColorScale}
                 >
                   {(barGroups) =>
                     barGroups.map((barGroup, barGroupIndex) => {
@@ -308,17 +289,18 @@ export default function BarChart(props: BarChartProps) {
                           <AnimatePresence>
                             {barGroup.bars.map((bar, barIndex) => {
                               const index = barGroupIndex * keys.length + barIndex;
+
                               return (
                                 <MotionBar
+                                  key={`bar-group-${barGroupIndex}-${barIndex}`}
                                   x={bar.x}
                                   y={bar.y}
-                                  width={bar.width}
-                                  index={index}
-                                  key={`bar-group-${barGroupIndex}-${barIndex}`}
-                                  height={bar.height}
                                   yMax={yMax}
+                                  index={index}
+                                  color={bar.color}
+                                  width={bar.width}
+                                  height={bar.height}
                                   radius={16}
-                                  fill={bar.color}
                                 />
                               );
                             })}
@@ -345,6 +327,7 @@ export default function BarChart(props: BarChartProps) {
               </Group>
             </svg>
             <BarGroupTooltip
+              colorScale={visualizedMeasurementsColorScale}
               isOpen={tooltipOpen}
               tooltipData={tooltipData}
               position={{ x: tooltipLeft, y: tooltipTop }}
@@ -356,40 +339,3 @@ export default function BarChart(props: BarChartProps) {
     </ChartLayout>
   );
 }
-
-const XTick = (props: TickRendererProps) => {
-  const context = useContext(BarChartContext);
-  const item = useMemo(
-    () => context.data.find((it) => it[context.breakdown] === props.formattedValue),
-    [context.data, context.breakdown, props.formattedValue]
-  );
-
-  // @todo move to formatting logic
-  const formatedText = formatBreakdownLabel(context.breakdown, props.formattedValue || '');
-
-  const truncatedText =
-    formatedText.length > 15 ? formatedText.substring(0, 15) + '...' : formatedText;
-
-  if (item && context.includeThumbnail) {
-    return (
-      <SVGThumbnail
-        x={props.x}
-        y={props.y}
-        size={48}
-        title={truncatedText}
-        href={item['thumbnailUrl']}
-        clipPath='inset(0% round 2px)'
-        xBandwidth={context.xBandwidth}
-        onClick={() => context.openData(item)}
-      />
-    );
-  } else {
-    return (
-      <g>
-        <text {...props} y={props.y} width={context.xBandwidth}>
-          {truncatedText}
-        </text>
-      </g>
-    );
-  }
-};

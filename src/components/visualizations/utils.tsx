@@ -1,18 +1,8 @@
 import React from 'react';
 import { NumericFormat } from 'react-number-format';
 
-export const COLORS = [
-  '#766AF0',
-  '#FB523D',
-  '#FB73BB',
-  '#89CE75',
-  '#FED700',
-  '#FF7900',
-  '#FF9494',
-  '#367323',
-  '#78DDE4',
-  '#76C5E7'
-];
+export const lineColor = 'rgb(239, 236, 227)';
+export const labelColor = 'rgb(75, 85, 99)';
 
 export const formatBreakdownLabel = (breakdown: string, label: string) =>
   breakdown === 'landingPage' ? formatURLLabel(label) : label;

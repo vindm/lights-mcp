@@ -43,9 +43,9 @@ export default function SelectWorkspaceScreen() {
 
   if (isLoading || data?.length === 1) {
     return (
-      <AuthenticationLayout header='Select your workspace'>
+      <AuthenticationLayout>
         <div className='flex items-center justify-center h-48'>
-          <Loader />
+          <Loader size={'large'} />
         </div>
       </AuthenticationLayout>
     );
