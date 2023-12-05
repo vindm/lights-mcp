@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Button, Input, InputProps } from 'react-aria-components';
 import { mergeRefs } from 'react-merge-refs';
 import classNames from 'classnames';
@@ -7,16 +7,34 @@ import { XMarkIcon } from '@heroicons/react/24/outline';
 export type TextInputProps = Omit<InputProps, 'size'> & {
   className?: string;
   size?: 'small' | 'medium' | 'large';
-  color?: 'neutral';
+  color?: 'default' | 'neutral';
   invalid?: boolean;
   withClose?: boolean;
+  autoFocusDelay?: number;
   icon?: React.FC<{ className?: string }>;
 };
 
 export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((props, ref) => {
-  const { size, color, width, withClose, icon: Icon, invalid, ...rest } = props;
+  const {
+    size = 'medium',
+    color = 'default',
+    width,
+    withClose,
+    icon: Icon,
+    invalid,
+    autoFocusDelay,
+    ...rest
+  } = props;
 
   const localRef = React.useRef<HTMLInputElement>();
+
+  useEffect(() => {
+    if (autoFocusDelay) {
+      setTimeout(() => {
+        localRef.current?.focus();
+      }, autoFocusDelay);
+    }
+  }, [localRef.current, autoFocusDelay]);
 
   return (
     <div className={classNames('relative', `w-[${width}]`)}>
@@ -35,12 +53,16 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
           rest.className,
           'rounded w-full appearance-none focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-5 transition ease-in-out duration-150',
           { 'leading-4 py-1.5 px-2 text-sm': size === 'small' },
-          { 'leading-4 py-2 px-2 text-md sm:text-sm sm:leading-6': size === 'medium' },
+          { 'leading-4 py-2 px-3 text-md sm:text-sm sm:leading-6': size === 'medium' },
           { 'pr-6': withClose && size === 'small' },
           { 'pl-7': Icon && size === 'small' },
           {
             'bg-neutral-3 border border-neutral-3 text-gray-750 placeholder:text-gray-500':
               color === 'neutral'
+          },
+          {
+            'border border-neutral-3 hover:border-neutral-4 text-gray-750 placeholder:text-gray-500':
+              color === 'default'
           }
         )}
       />

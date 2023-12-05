@@ -1,10 +1,13 @@
 'use client';
-import {ComponentType, ForwardedRef} from 'react';
-import {Button as AriaButton, ButtonProps as AriaButtonProps} from 'react-aria-components';
+import React, { ComponentType, ForwardedRef, useId } from 'react';
 import classNames from 'classnames';
+import { Button as AriaButton, ButtonProps as AriaButtonProps } from 'react-aria-components';
+import { Tooltip, TooltipProps } from '#/src/components/Tooltip';
 
 type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 type ButtonColor = 'primary' | 'secondary' | 'tertiary' | 'callout' | 'neutral' | 'default';
+
+type ButtonTooltipProps = TooltipProps & { id?: string; content: React.ReactNode };
 
 export interface ButtonProps extends AriaButtonProps {
   size?: ButtonSize;
@@ -13,37 +16,52 @@ export interface ButtonProps extends AriaButtonProps {
   isLoading?: boolean;
   isDisabled?: boolean;
   component?: ComponentType<any>;
-  justify?: 'start' | 'center' | 'end';
+  justify?: 'start' | 'center' | 'end' | 'between';
   gap?: number;
   color?: ButtonColor;
   type?: 'button' | 'submit';
+  side?: 'left' | 'middle' | 'right';
   plain?: boolean;
+  noBorder?: boolean;
   wFull?: boolean;
   clickArea?: boolean;
   className?: string;
   flex?: boolean;
+  tip?: string | ButtonTooltipProps;
   onClick?: () => void;
 }
 
 function getButtonSizeClasses(size: ButtonSize) {
   if (size == 'xs') {
-    return 'rounded px-2.5 py-1.5 text-xs';
+    return 'px-2.5 py-1.5 text-xs';
   }
   if (size == 'sm') {
-    return 'rounded px-2.5 py-1.5 text-xs';
+    return 'px-2.5 py-1.5 text-xs';
   }
   if (size == 'md') {
-    return 'rounded-md bg-indigo-600 px-3 py-2 text-xs';
+    return 'px-3 py-2 text-xs';
   }
   if (size == 'lg') {
-    return 'rounded-md bg-indigo-600 px-3 py-2 text-sm';
+    return 'px-3 py-2 text-sm';
   }
   if (size == 'xl') {
-    return 'rounded-md bg-indigo-600 px-3.5 py-2.5 text-sm';
+    return 'px-3.5 py-2.5 text-sm';
   }
 }
 
-function getButtonColor(color: ButtonColor, disabled: boolean, active: boolean, plain: boolean) {
+function getButtonColor({
+  color,
+  disabled,
+  active,
+  plain,
+  noBorder
+}: {
+  color: ButtonColor;
+  disabled: boolean;
+  active: boolean;
+  plain: boolean;
+  noBorder: boolean;
+}) {
   if (plain) {
     return 'text-black';
   }
@@ -51,9 +69,10 @@ function getButtonColor(color: ButtonColor, disabled: boolean, active: boolean, 
   if (color === 'primary') {
     return classNames(
       'text-white',
-      active ? 'bg-black/80 border border-black/80' : 'bg-black border border-black',
+      { border: !noBorder },
+      active ? 'bg-black/80 border-black/80' : 'bg-black border-black',
       { 'opacity-50': disabled },
-      { 'hover:bg-black/80 hover:border hover:border-black': !disabled },
+      { 'hover:bg-black/80 hover:border-black': !disabled },
       'focus-visible:outline-primary-5'
     );
   }
@@ -61,26 +80,29 @@ function getButtonColor(color: ButtonColor, disabled: boolean, active: boolean, 
   if (color === 'secondary') {
     return classNames(
       'text-black',
-      active ? 'bg-black/5 border border-black' : 'bg-white border border-black',
+      { 'border hover:border': !noBorder },
+      active ? 'bg-black/5 border-black' : 'bg-white border-black',
       { 'opacity-50': disabled },
-      { 'hover:bg-black/5 hover:border hover:border-black': !disabled },
+      { 'hover:bg-black/5 hover:border-black': !disabled },
       'focus-visible:outline-primary-5'
     );
   }
 
   if (color === 'callout') {
     return classNames(
-        'text-black',
-        active ? 'bg-black/5 border border-black' : 'white border border-black',
-        {'opacity-50': disabled},
-        {'hover:bg-black/5 hover:border hover:border-black': !disabled},
-        'focus-visible:outline-primary-5 bg-callout-2 hover:bg-callout-3'
+      'text-black',
+      { 'border hover:border': !noBorder },
+      active ? 'bg-black/5 border-black' : 'bg-white border-black',
+      { 'opacity-50': disabled },
+      { 'hover:bg-black/5 hover:border-black': !disabled },
+      'focus-visible:outline-primary-5 bg-callout-2 hover:bg-callout-3'
     );
   }
 
   if (color === 'tertiary') {
     return classNames(
-      'border border-black/10',
+      { border: !noBorder },
+      'border-black/10',
       active ? 'bg-black text-white' : 'bg-neutral-1 text-black',
       { 'opacity-50': disabled },
       { 'hover:bg-neutral-2': !disabled }
@@ -88,7 +110,13 @@ function getButtonColor(color: ButtonColor, disabled: boolean, active: boolean, 
   }
 
   if (color === 'neutral') {
-    return classNames('text-black', active ? 'bg-black/10' : 'hover:bg-black/5');
+    return classNames(
+      'text-black',
+      { border: !noBorder },
+      active
+        ? 'border-bg-black/10 bg-black/10'
+        : 'border-transparent hover:bg-black/5 hover:border-black/5'
+    );
   }
 
   if (color == 'default') {
@@ -133,71 +161,112 @@ function getLoader() {
   );
 }
 
-export default function Button(props: ButtonProps, ref: ForwardedRef<HTMLButtonElement>) {
-  const {
-    isLoading,
-    isDisabled,
-    isStatic,
-    isActive,
-    plain,
-    type,
-    size,
-    color,
-    wFull,
-    justify,
-    clickArea,
-    className,
-    children,
-    ...rest
-  } = props;
-  const baseClasses =
-    'items-center font-semibold focus-visible:outline focus-visible:outline-primary-5 focus-visible:outline-2 focus-visible:outline-offset-2 whitespace-nowrap';
+export const Button = React.forwardRef(
+  (props: ButtonProps, ref: ForwardedRef<HTMLButtonElement>) => {
+    const {
+      isLoading,
+      isDisabled,
+      isStatic,
+      isActive,
+      plain,
+      type,
+      size,
+      weight,
+      side,
+      color,
+      wFull,
+      noBorder,
+      justify,
+      clickArea,
+      className,
+      tip,
+      children,
+      ...rest
+    } = props;
+    const baseClasses =
+      'items-center font-semibold focus-visible:outline focus-visible:outline-primary-5 focus-visible:outline-2 focus-visible:outline-offset-2 whitespace-nowrap';
 
-  const loadingComponent = getLoader();
-  const Component = props.component || AriaButton;
+    const loadingComponent = getLoader();
+    const Component = props.component || AriaButton;
 
-  const renderedChildren =
-    typeof children == 'function' ? (
-      isLoading ? (
-        function (renderProps: any) {
-          return (
-            <>
-              <div className={'mr-2 flex justify-center items-center'}>{loadingComponent}</div>
-              {children(renderProps)}
-            </>
-          );
-        }
+    const renderedChildren =
+      typeof children == 'function' ? (
+        isLoading ? (
+          function (renderProps: any) {
+            return (
+              <>
+                <div className={'mr-2 flex justify-center items-center'}>{loadingComponent}</div>
+                {children(renderProps)}
+              </>
+            );
+          }
+        ) : (
+          children
+        )
+      ) : isLoading ? (
+        <>
+          <div className={'mr-2 flex justify-center items-center'}>{loadingComponent}</div>
+          {children}
+        </>
       ) : (
         children
-      )
-    ) : isLoading ? (
-      <>
-        <div className={'mr-2 flex justify-center items-center'}>{loadingComponent}</div>
-        {children}
-      </>
-    ) : (
-      children
-    );
+      );
 
-  return (
-    <Component
-      type={type}
-      className={classNames(
-        baseClasses,
-        { 'justify-start': justify === 'start' },
-        { 'justify-center': justify === 'center' },
-        { 'justify-end': justify === 'end' },
-        getButtonSizeClasses(size || 'sm'),
-        color && getButtonColor(color, isDisabled === true, isActive === true, plain),
-        shouldBeFlex(props),
-        wFull && 'w-full',
-        isDisabled || isStatic ? 'cursor-default' : 'cursor-pointer',
-        { 'after:absolute after:inset-0': clickArea },
-        className
-      )}
-      {...rest}
-    >
-      {renderedChildren}
-    </Component>
-  );
-}
+    const tooltipId = useId();
+    const finalTip = tip
+      ? {
+          id: tooltipId,
+          ...(typeof tip === 'string'
+            ? {
+                content: tip
+              }
+            : tip)
+        }
+      : null;
+
+    return (
+      <>
+        <Component
+          ref={ref}
+          type={type}
+          data-tooltip-id={finalTip?.id}
+          className={classNames(
+            baseClasses,
+            {
+              'justify-start': justify === 'start',
+              'justify-center': justify === 'center',
+              'justify-end': justify === 'end',
+              'justify-between': justify === 'between'
+            },
+            {
+              rounded: !side,
+              'rounded-l': side === 'left',
+              'rounded-r': side === 'right'
+            },
+            getButtonSizeClasses(size || 'sm', weight),
+            color &&
+              getButtonColor({
+                color,
+                disabled: isDisabled === true,
+                active: isActive === true,
+                plain: plain === true,
+                noBorder: noBorder === true
+              }),
+            shouldBeFlex(props),
+            wFull && 'w-full',
+            isDisabled || isStatic ? 'cursor-default' : 'cursor-pointer',
+            { 'after:absolute after:inset-0': clickArea },
+            className
+          )}
+          {...rest}
+        >
+          {renderedChildren}
+        </Component>
+
+        {finalTip ? <Tooltip {...finalTip}>{finalTip.content}</Tooltip> : null}
+      </>
+    );
+  }
+);
+
+export default Button;

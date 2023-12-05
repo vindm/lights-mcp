@@ -1,13 +1,13 @@
 'use client';
-import React, { useCallback } from 'react';
-import { RocketLaunchIcon, QueueListIcon } from '@heroicons/react/20/solid';
+import React from 'react';
+import { QueueListIcon, RocketLaunchIcon } from '@heroicons/react/20/solid';
 import Link from 'next/link';
 import { platformOptions } from '#/src/constants/PlatformOptions';
 import { useGetAdAccounts, useGetAdAccountsImportStatus } from '#/src/api/workspace';
 import { Alert } from '#/src/components/Alert';
 import { Progressbar } from '#/src/components/Progressbar';
-import Button from '#/src/components/Button';
-import Loader from '#/src/components/Loader';
+import { Button } from '#/src/components/Button';
+import { Loader } from '#/src/components/Loader';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 
 function Page() {
@@ -29,7 +29,6 @@ function Page() {
           'Welcome to Superads, simple and powerful ad analytics that helps everyone make better decisions.'
         }
       />
-      {/*<p className='text-sm text-gray-750 mt-6'>Get started by creating a report!</p>*/}
       {isLoading ? (
         <div className={'h-screen flex justify-center'}>
           <Loader />
@@ -45,8 +44,8 @@ function Page() {
 
 const ConnectAccount = () => {
   return (
-    <div>
-      <span className='block mb-3 text-gray-750 font-medium'>Connected Ad Accounts</span>
+    <div className={'flex flex-col max-w-2xl gap-y-6'}>
+      <span className='block text-gray-700 font-semibold'>Connected Ad Accounts</span>
       <div
         className={
           'flex flex-col border border-neutral-2 p-4 rounded p-6 justify-center items-center'
@@ -66,44 +65,52 @@ const ConnectedAccounts = () => {
   const workAdAccountImportQuery = useGetAdAccountsImportStatus();
 
   return (
-    <div>
-      <div className='mb-6'>
-        <Alert symbol={RocketLaunchIcon}>
-          It can take up to 48 hours for the initial import of Facebook & Instagram data, but once
-          they are loaded in you will be able to perform queries in less than a second powered by
-          our data platform
-        </Alert>
-      </div>
-      <span className='block mb-3 text-gray-750 font-medium'>Connected Ad Accounts</span>
-      <div>
-        {workAdAccountImportQuery.isLoading && (
-          <div>
-            <Loader />
-          </div>
-        )}
-        {workAdAccountImportQuery.data?.map((adAccount) => {
-          const platform = platformOptions.find((it) => it.value == adAccount.type);
-          const percentage = Math.ceil(adAccount.importResult.percentage * 100);
+    <div className={'flex flex-col max-w-3xl gap-y-8'}>
+      <Alert symbol={RocketLaunchIcon}>
+        It can take up to 48 hours for the initial import of Facebook & Instagram data, but once
+        they are loaded in you will be able to perform queries in less than a second powered by our
+        data platform
+      </Alert>
 
-          return (
-            <div
-              key={adAccount.id}
-              className='flex rounded border border-neutral-2 py-4 px-4 gap-2 items-center'
-            >
-              <div className='flex-1 flex gap-4 items-center'>
-                <img className='w-6 h-6' src={platform!.imgSrc} />
-                <div className={'flex flex-1 items-center gap-2'}>
-                  <span className={'text-sm font-medium'}>{adAccount.adsAccountName}</span>
-                  <span className={'text-xs text-gray-500'}>{adAccount.adsAccountId}</span>
+      <div className={'flex flex-col gap-y-4'}>
+        <div className={'mt-3 flex justify-between'}>
+          <span className='block text-gray-700 font-semibold'>Connected Ad Accounts</span>
+          <Button component={Link} href={'/settings/datasources'} color={'secondary'}>
+            Manage your Ad Accounts
+          </Button>
+        </div>
+        <div>
+          {workAdAccountImportQuery.isLoading && (
+            <div>
+              <Loader />
+            </div>
+          )}
+          {workAdAccountImportQuery.data?.map((adAccount) => {
+            const platform = platformOptions.find((it) => it.value == adAccount.type);
+            const percentage = Math.ceil(adAccount.importResult.percentage * 100);
+
+            return (
+              <div
+                key={adAccount.id}
+                className={'flex flex-col rounded border border-neutral-2 p-4'}
+              >
+                <div className='flex gap-2 items-center'>
+                  <div className='flex-1 flex gap-4 items-center'>
+                    <img className='w-6 h-6' src={platform!.imgSrc} />
+                    <div className={'flex flex-col flex-1'}>
+                      <span className={'text-sm font-medium'}>{adAccount.adsAccountName}</span>
+                      <span className={'text-xs text-gray-500'}>{adAccount.adsAccountId}</span>
+                    </div>
+                  </div>
+                  <div className='w-72 flex gap-3 items-center'>
+                    <div className='text-sm text-gray-550'>Imported {percentage}%</div>
+                    <Progressbar className='flex-1' percentage={percentage} />
+                  </div>
                 </div>
               </div>
-              <div className='w-72 flex gap-3 items-center'>
-                <div className='text-sm text-gray-550'>Imported {percentage}%</div>
-                <Progressbar className='flex-1' percentage={percentage} />
-              </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
     </div>
   );
