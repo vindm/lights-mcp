@@ -61,7 +61,7 @@ export default function Page() {
   return (
     <AuthenticationLayout header='Confirm your email'>
       <form className='space-y-6' onSubmit={handleSubmit(onSubmit)}>
-        You just received a code on email. If it isn't in your inbox, check your spam folders.
+        You just received a code on email. If it isn't in your inbox, check your spam folder.
         {canResend && (
           <>
             (

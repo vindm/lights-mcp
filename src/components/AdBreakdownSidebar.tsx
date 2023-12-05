@@ -1,17 +1,17 @@
 'use client';
-import React, { useCallback, useMemo, useState } from 'react';
-import { getMeasurementOptions, useGetModelFields } from '#/src/api/datamodel';
+import React, {useCallback, useMemo, useState} from 'react';
+import {getMeasurementOptions, useGetModelFields} from '#/src/api/datamodel';
 import Sidebar from './Sidebar';
-import { AdBreakdownModel, AdBreakdownModelValue, ChartType } from '../hooks/AdBreakdownModel';
+import {AdBreakdownModel, AdBreakdownModelValue, ChartType} from '../hooks/AdBreakdownModel';
 import BarChart from './visualizations/BarChart/BarChart';
-import { ParentSize } from '@visx/responsive';
-import { AdBreakdownTable } from './visualizations/AdBreakdownTable/AdBreakdownTable';
+import {ParentSize} from '@visx/responsive';
+import {AdBreakdownTable} from './visualizations/AdBreakdownTable/AdBreakdownTable';
 import deepClone from 'deep-clone';
 import LineChart from './visualizations/LineChart/LineChart';
-import { useAdDetailedBreakdownModel } from '../hooks/useAdDetailedBreakdownModel';
-import { VideoPlayerModal } from './VideoPlayerModal';
-import { useVisualizationData } from '#/src/components/Report/useVisualizationData';
-import { useVisualizationMeasurements } from '#/src/components/Report/useVisualizationMeasurements';
+import {useAdDetailedBreakdownModel} from '../hooks/useAdDetailedBreakdownModel';
+import {VideoPlayerModal} from './VideoPlayerModal';
+import {useVisualizationData} from '#/src/components/Report/useVisualizationData';
+import {useVisualizationMeasurements} from '#/src/components/Report/useVisualizationMeasurements';
 
 interface AdBreakdownSidbarProps {
   data: any;
@@ -40,7 +40,7 @@ export default function AdBreakdownSidebar(props: AdBreakdownSidbarProps) {
         }
       ],
       vizAttributes: {
-        TABLE: ['adName', 'adsetName', 'campaignName']
+        TABLE: ['adName', 'adsetName', 'campaignName', 'facebookPageName']
       }
     });
   }, [data]);

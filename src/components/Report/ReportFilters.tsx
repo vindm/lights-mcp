@@ -1,14 +1,11 @@
 import React from 'react';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { platformOptions } from '#/src/constants/PlatformOptions';
+import {useWorkspace} from '#/src/context/session/hooks/useWorkspace';
+import {platformOptions} from '#/src/constants/PlatformOptions';
 import MenuFilter from '#/src/components/filters/MenuFilter';
 import DateRangeFilter from '#/src/components/filters/DateRangeFilter';
-import AdBreakdownFilterButton from '#/src/components/AdBreakdownFilterButton';
-import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
-import { MeasurementOption, ModelFields } from '#/src/api/datamodel';
-import classNames from 'classnames';
-import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
-import { DropdownLabel } from '#/src/components/Dropdown';
+import AdBreakdownFilterButton from '#/src/components/filters/AdBreakdownFilterButton';
+import {AdBreakdownModel} from '#/src/hooks/AdBreakdownModel';
+import {MeasurementOption} from '#/src/api/datamodel';
 
 const breakdownOptions = [
   { label: 'Ad name', value: 'adName' },
@@ -61,6 +58,7 @@ export const ReportFilters: React.FC<{
         onChange={model.setBreakdown}
       />
       <AdBreakdownFilterButton
+          modelValue={modelValue}
         size={'xs'}
         value={modelValue.filters}
         disabled={disabled}

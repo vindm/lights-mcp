@@ -1,10 +1,9 @@
 'use client'
 import React, {useEffect, useRef, useState} from "react";
 import {Modal} from "./Modal";
-import {useQuery} from "@tanstack/react-query";
-import httpClient from "#/src/api/backendHttpClient";
 import VideoJS from "./VideoJS";
 import {ParentSize} from "@visx/responsive";
+import {useFindMetaAssets} from "#/src/api/datamodel";
 
 declare const videojs: any;
 
@@ -17,10 +16,7 @@ type VideoPlayerModalProps = {
 
 export function VideoPlayerModal(props: VideoPlayerModalProps) {
 
-    const mediaQuery =  useQuery({
-        queryKey: ["metaMedia", props.adId, props.accountId],
-        queryFn: () => httpClient.get(`/data/meta-assets?adId=${props.adId}&accountId=${props.accountId}`)
-    });
+    const mediaQuery = useFindMetaAssets(props)
 
     const [assetId, setAssetId] = useState<string>()
     useEffect(()=>{
@@ -33,7 +29,7 @@ export function VideoPlayerModal(props: VideoPlayerModalProps) {
 
     return (
         <Modal show={true} onClose={props.onClose}>
-            {mediaQuery.isLoading && "Loading videos..."}
+            {mediaQuery.isLoading && "Loading ad..."}
 
             {mediaQuery.isSuccess && <>
                 <SelectMenu name="asset" defaultValue="0" options={(mediaQuery.data).map((a) => {
