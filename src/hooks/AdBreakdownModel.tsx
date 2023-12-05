@@ -7,7 +7,6 @@ import { FieldQuery } from '../types/FieldQuery';
 import { CalendarDate, getLocalTimeZone, today } from '@internationalized/date';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { Workspace } from '../types/Workspace';
-import { METRICS_LIMIT } from '#/src/components/visualizations/utils';
 import { BAR_METRICS_LIMIT } from '#/src/components/visualizations/BarChart/utils';
 import { LINE_METRICS_LIMIT } from '#/src/components/visualizations/LineChart/uitls';
 

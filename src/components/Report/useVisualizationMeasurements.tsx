@@ -51,7 +51,7 @@ export const useVisualizationMeasurements = (props: {
 
       model.setMultipleVizMeasurements(vizMeasurements);
     },
-    [selectedChartType]
+    [selectedChartType, model]
   );
 
   return {

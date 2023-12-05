@@ -5,10 +5,7 @@ import MenuFilter from '#/src/components/filters/MenuFilter';
 import DateRangeFilter from '#/src/components/filters/DateRangeFilter';
 import AdBreakdownFilterButton from '#/src/components/AdBreakdownFilterButton';
 import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
-import { MeasurementOption, ModelFields } from '#/src/api/datamodel';
-import classNames from 'classnames';
-import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
-import { DropdownLabel } from '#/src/components/Dropdown';
+import { MeasurementOption } from '#/src/api/datamodel';
 
 const breakdownOptions = [
   { label: 'Ad name', value: 'adName' },
