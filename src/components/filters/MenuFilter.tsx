@@ -10,7 +10,7 @@ import {
 
 export interface MenuFilterProps
   extends Pick<DropdownProps, 'color' | 'size' | 'buttonProps' | 'disabled' | 'wFull'> {
-  options: { value: string; imgSrc?: string; label: string; disabled?: boolean }[];
+  options: { value: string; imgSrc?: string; label: React.ReactNode; disabled?: boolean }[];
   value?: DropdownMenuKey;
   className?: string;
   label?: string;

@@ -1,5 +1,4 @@
 import React from 'react';
-import { ModelFields } from '#/src/api/datamodel';
 
 export interface MetricCardProps {
   name: string;

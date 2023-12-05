@@ -34,6 +34,7 @@ export const DropdownButton: React.FC<DropdownButtonProps> = (props) => {
       isActive={Boolean(isOpen)}
       isDisabled={Boolean(isDisabled)}
       className={classNames(className, 'px')}
+      justify={'between'}
       {...rest}
     >
       {children}
@@ -47,11 +48,12 @@ export const DropdownButton: React.FC<DropdownButtonProps> = (props) => {
   );
 };
 const getChevronStyle = (props) => {
-  const { size, color, isOpen } = props;
+  const { size = 'md', color, isOpen } = props;
 
   // @fixme
   return classNames(
-    { xs: 'h-4 w-4', md: 'h-4 w-4' }[size],
+    'ml-1 shrink-0',
+    { xs: 'h-4 w-4', md: 'h-4 w-4', sm: 'h-4 w-4' }[size],
     { tertiary: isOpen ? 'text-white' : 'text-gray-500' }[color] ||
       (isOpen ? 'text-black' : 'text-gray-500')
   );

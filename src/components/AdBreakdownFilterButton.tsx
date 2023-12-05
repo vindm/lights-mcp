@@ -1,11 +1,13 @@
 'use client';
 import { useCallback } from 'react';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
-import { PlusIcon } from '@heroicons/react/20/solid';
-import { FunnelIcon, TrashIcon, XMarkIcon } from '@heroicons/react/24/outline';
-import Button from './Button';
+import { PlusIcon, XMarkIcon } from '@heroicons/react/20/solid';
+import { FunnelIcon, TrashIcon } from '@heroicons/react/24/outline';
+import { Button } from './Button';
 import { Dropdown } from './Dropdown';
+import { TextInput } from './TextInput';
 import MenuFilter from '#/src/components/filters/MenuFilter';
+import { pluralize } from '#/src/utils/pluralize';
 
 const FIELDNAME_OPTIONS = [
   { label: 'Ad name', value: 'adName' },
@@ -86,8 +88,6 @@ export default function AdBreakdownFilterButton(props) {
   );
 
   const removeValues = useCallback((e) => {
-    e.preventDefault();
-    e.stopPropagation();
     reset(defaultValue);
     props.onChange([{ ...defaultValue }]);
   }, []);
@@ -100,6 +100,7 @@ export default function AdBreakdownFilterButton(props) {
       size={'sm'}
       color={'tertiary'}
       width={'[32rem]'}
+      withChevron={appliedFilters > 0}
       label={
         appliedFilters == 0 ? (
           <>
@@ -108,87 +109,84 @@ export default function AdBreakdownFilterButton(props) {
           </>
         ) : (
           <>
-            {appliedFilters == 1 && (
-              <>
-                <FunnelIcon className='-mr-1 h-4 w-4 text-gray-400' /> {appliedFilters} filter
-                applied
-              </>
-            )}
-            {appliedFilters > 1 && (
-              <>
-                <FunnelIcon className='-mr-1 h-4 w-4 text-gray-400' /> {appliedFilters} filters
-                applied
-              </>
-            )}
-            <XMarkIcon
-              className='-mr-1 h-5 w-5 text-gray-400 cursor-pointer'
-              aria-hidden='true'
-              onClick={removeValues}
-            />
+            <FunnelIcon className='shrink-0 mr-1 h-4 w-4 text-gray-400' /> {appliedFilters}{' '}
+            <span>{pluralize(appliedFilters, 'filter')} applied</span>
+            {/*<XMarkIcon*/}
+            {/*  className='ml-1 h-4 w-4 text-gray-500 hover:text-black cursor-pointer absolute z-10 right-0'*/}
+            {/*  aria-hidden='true'*/}
+            {/*  onClick={(e) => {*/}
+            {/*    e.preventDefault();*/}
+            {/*    e.stopPropagation();*/}
+            {/*    removeValues(e);*/}
+            {/*  }}*/}
+            {/*/>*/}
           </>
         )
       }
     >
-      <form onSubmit={save}>
-        <table className='my-2 table-auto w-full'>
-          <tbody>
-            {getValues('conditions').map((it, index) => (
-              <tr key={it.key}>
-                <td className='text-xs p-2'>{firstColumn(index)}</td>
-                <td>
-                  <Controller
-                    name={`conditions.${index}.fieldName`}
-                    rules={{ required: true }}
-                    control={control}
-                    render={({ field }) => (
-                      <MenuFilter
-                        size={'xs'}
-                        color={'default'}
-                        options={FIELDNAME_OPTIONS}
-                        {...field}
-                      />
-                    )}
-                  />
-                </td>
-                <td>
-                  <Controller
-                    name={`conditions.${index}.operator`}
-                    control={control}
-                    rules={{ required: true }}
-                    render={({ field }) => (
-                      <MenuFilter
-                        size={'xs'}
-                        color={'default'}
-                        options={STRING_OPERATORS}
-                        {...field}
-                      />
-                    )}
-                  />
-                </td>
-                <td>
-                  <input
-                    type='text'
-                    {...register(`conditions.${index}.value`)}
-                    className='block text-xs border-0 bg-transparent py-1 px-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 '
-                  />
-                </td>
-                <td>
-                  <TrashIcon
-                    className='w-4 h-4 mx-1 cursor-pointer'
-                    onClick={() => removeCondition(index)}
-                  />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <form className={'p-2'} onSubmit={save}>
+        {getValues('conditions').length ? (
+          <table className='mb-4 table-auto w-full'>
+            <tbody>
+              {getValues('conditions').map((it, index) => (
+                <tr key={it.key}>
+                  <td className='text-xs p-2'>{firstColumn(index)}</td>
+                  <td>
+                    <Controller
+                      name={`conditions.${index}.fieldName`}
+                      rules={{ required: true }}
+                      control={control}
+                      render={({ field }) => (
+                        <MenuFilter
+                          size={'xs'}
+                          color={'default'}
+                          options={FIELDNAME_OPTIONS}
+                          {...field}
+                        />
+                      )}
+                    />
+                  </td>
+                  <td>
+                    <Controller
+                      name={`conditions.${index}.operator`}
+                      control={control}
+                      rules={{ required: true }}
+                      render={({ field }) => (
+                        <MenuFilter
+                          size={'xs'}
+                          color={'default'}
+                          options={STRING_OPERATORS}
+                          {...field}
+                        />
+                      )}
+                    />
+                  </td>
+                  <td>
+                    <TextInput
+                      type='text'
+                      size={'small'}
+                      {...register(`conditions.${index}.value`)}
+                      className='block text-xs border-0 bg-transparent py-1 px-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 '
+                    />
+                  </td>
+                  <td>
+                    <TrashIcon
+                      className='w-4 h-4 mx-1 cursor-pointer'
+                      onClick={() => removeCondition(index)}
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : null}
 
-        <Button className={'mx-2'} size='sm' color='secondary' onClick={addCondition}>
+        <Button size='sm' weight={'inline'} color='secondary' onClick={addCondition}>
           Add condition
           <PlusIcon className='h-4 w-4 text-gray-500' />
         </Button>
 
-        <div className='flex justify-end items-center gap-3 content-baseline m-2 mt-4'>
+        <div className='flex justify-end items-center gap-3 content-baseline mt-4'>
           <div className='text-sm text-red-500'>{!isValid && 'Some fields are not filled out'}</div>
           <Button color='primary' type='submit' isLoading={isSubmitting}>
             Save

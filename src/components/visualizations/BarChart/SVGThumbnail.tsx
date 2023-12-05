@@ -20,8 +20,6 @@ export function SVGThumbnail(
   const x = props.x - size / 2;
   const y = props.y - 6;
 
-  console.log(color);
-
   return (
     <g
       className={classNames('cursor-pointer text-gray-500', { 'opacity-80': hoverState })}
