@@ -2,11 +2,12 @@
 import {useCallback, useMemo} from 'react';
 import {Controller, useFieldArray, useForm} from 'react-hook-form';
 import {PlusIcon} from '@heroicons/react/20/solid';
-import {FunnelIcon, TrashIcon, XMarkIcon} from '@heroicons/react/24/outline';
+import {FunnelIcon, TrashIcon} from '@heroicons/react/24/outline';
 import Button from '../Button';
 import {Dropdown} from '../Dropdown';
 import MenuFilter from '#/src/components/filters/MenuFilter';
 import {useFindPromotedPages} from "#/src/api/datamodel";
+import {pluralize} from "#/src/utils/pluralize";
 
 const FIELDNAME_OPTIONS = [
     {label: 'Ad name', value: 'adName'},
@@ -78,6 +79,7 @@ export default function AdBreakdownFilterButton(props) {
             size={'sm'}
             color={'tertiary'}
             width={'[32rem]'}
+            withChevron={appliedFilters > 0}
             label={
                 appliedFilters == 0 ? (
                     <>
@@ -86,50 +88,45 @@ export default function AdBreakdownFilterButton(props) {
                     </>
                 ) : (
                     <>
-                        {appliedFilters == 1 && (
-                            <>
-                                <FunnelIcon className='-mr-1 h-4 w-4 text-gray-400'/> {appliedFilters} filter
-                                applied
-                            </>
-                        )}
-                        {appliedFilters > 1 && (
-                            <>
-                                <FunnelIcon className='-mr-1 h-4 w-4 text-gray-400'/> {appliedFilters} filters
-                                applied
-                            </>
-                        )}
-                        <XMarkIcon
-                            className='-mr-1 h-5 w-5 text-gray-400 cursor-pointer'
-                            aria-hidden='true'
-                            onClick={removeValues}
-                        />
+                        <FunnelIcon className='shrink-0 mr-1 h-4 w-4 text-gray-400'/> {appliedFilters}{' '}
+                        <span>{pluralize(appliedFilters, 'filter')} applied</span>
+                        {/*<XMarkIcon*/}
+                        {/*  className='ml-1 h-4 w-4 text-gray-500 hover:text-black cursor-pointer absolute z-10 right-0'*/}
+                        {/*  aria-hidden='true'*/}
+                        {/*  onClick={(e) => {*/}
+                        {/*    e.preventDefault();*/}
+                        {/*    e.stopPropagation();*/}
+                        {/*    removeValues(e);*/}
+                        {/*  }}*/}
+                        {/*/>*/}
                     </>
                 )
             }
         >
-            <form onSubmit={save}>
-                <table className='my-2 table-auto w-full'>
-                    <tbody>
-                    {getValues('conditions').map((it: any, index: number) => (
-                        <RenderConditionRow value={it}
-                                            index={index}
-                                            control={control}
-                                            getValues={getValues}
-                                            modelValue={props.modelValue}
-                                            removeCondition={removeCondition}
-                                            register={register}
-                        />
-                    ))}
+            <form className="p-2" onSubmit={save}>
+                {getValues('conditions').length ? (
+                    <table className='mb-4 table-auto w-full'>
+                        <tbody>
+                        {getValues('conditions').map((it: any, index: number) => (
+                            <RenderConditionRow value={it}
+                                                index={index}
+                                                control={control}
+                                                getValues={getValues}
+                                                modelValue={props.modelValue}
+                                                removeCondition={removeCondition}
+                                                register={register}
+                            />
+                        ))}
 
-                    </tbody>
-                </table>
+                        </tbody>
+                    </table>) : null}
 
-                <Button className={'mx-2'} size='sm' color='secondary' onClick={addCondition}>
+                <Button size='sm' weight={'inline'} color='secondary' onClick={addCondition}>
                     Add condition
                     <PlusIcon className='h-4 w-4 text-gray-500'/>
                 </Button>
 
-                <div className='flex justify-end items-center gap-3 content-baseline m-2 mt-4'>
+                <div className='flex justify-end items-center gap-3 content-baseline mt-4'>
                     <div className='text-sm text-red-500'>{!isValid && 'Some fields are not filled out'}</div>
                     <Button color='primary' type='submit' isLoading={isSubmitting}>
                         Save
@@ -171,7 +168,7 @@ function RenderConditionRow(props) {
                     name='operator'
                     control={control}
                     render={({field}) => (
-                        <MenuFilter color={'default'} size={'xs'} options={options} {...field} />
+                        <MenuFilter className="min-w-max" color={'default'} size={'xs'} options={options} {...field} />
                     )}
                 />
             );
@@ -191,6 +188,7 @@ function RenderConditionRow(props) {
                     control={control}
                     render={({field}) => (
                         <MenuFilter
+                            wFull
                             size={'xs'}
                             color={'default'}
                             options={FIELDNAME_OPTIONS}
@@ -206,6 +204,7 @@ function RenderConditionRow(props) {
                     rules={{required: true}}
                     render={({field}) => (
                         <MenuFilter
+                            wFull
                             size={'xs'}
                             color={'default'}
                             options={operatorOptions}
@@ -269,6 +268,7 @@ function RenderSelectFacebookPages(props) {
         rules={{required: true}}
         render={({field}) => (
             <MenuFilter
+                wFull
                 size={'xs'}
                 color={'default'}
                 options={options}
