@@ -21,6 +21,7 @@ import { useToTreeItem } from '../../hooks/useToTreeItem';
 import { usePathname, useRouter } from 'next/navigation';
 import Loader from '#/src/components/Loader';
 import { DropdownButtonsMenu } from '#/src/components/Dropdown';
+import { Skeleton } from '#/src/components/Skeleton/Skeleton';
 
 init({ data });
 
@@ -137,8 +138,13 @@ export default function ReportMenu() {
 
   if (isLoading || rootId == null) {
     return (
-      <div>
-        <Loader />
+      <div className='px-6'>
+        <Skeleton className={'h-9 w-32 mb-6'} />
+        <div className={'flex flex-col gap-y-2'}>
+          <Skeleton />
+          <Skeleton />
+          <Skeleton />
+        </div>
       </div>
     );
   }

@@ -11,10 +11,11 @@ export type CheckboxProps = BasicCheckboxProps & {
 export const Checkbox: React.FC<CheckboxProps> = ({ color = 'primary-5', ...props }) => {
   return (
     <BasicCheckbox {...props}>
-      {({ isSelected }) => (
+      {({ isSelected, isDisabled }) => (
         <div
           className={classNames(
             isSelected ? `bg-${color} border-${color}` : '',
+            isDisabled && 'pointer-events-none',
             'w-5 h-5 border rounded flex justify-center items-center text-white cursor-pointer transition'
           )}
         >

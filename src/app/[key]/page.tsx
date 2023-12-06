@@ -5,12 +5,9 @@ import Loader from '../../components/Loader';
 import { ReportContent } from '../../components/Report/ReportContent';
 
 export default function PublicReportPage(props) {
-  const {
-    data: report,
-    isLoading,
-    isError,
-    error
-  } = useGetContentItemByPublicKey(props.params.key);
+  const { data, isLoading, isError, error } = useGetContentItemByPublicKey(props.params.key);
+
+  const { item: report, adAccount } = data || {};
 
   if (isLoading) {
     return <Loader />;
@@ -26,7 +23,7 @@ export default function PublicReportPage(props) {
     );
   }
 
-  const data = !report?.data || Array.isArray(report?.data) ? {} : report?.data;
+  const reportData = !report?.data || Array.isArray(report?.data) ? {} : report?.data;
 
   return (
     <div key={props.params.uuid} className='mx-auto max-w-7xl sm:px-6 lg:px-8 pt-5'>
@@ -39,9 +36,10 @@ export default function PublicReportPage(props) {
       />
 
       <ReportContent
-        block={data}
-        id={report.id}
+        id={report?.id}
+        block={reportData}
         workspaceId={report?.workspaceId}
+        adAccounts={[adAccount]}
         disabled={true}
       />
     </div>
