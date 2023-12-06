@@ -104,6 +104,10 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     [dataFields, props.width]
   );
 
+  dataFields.map((it: ModelFields, i: number) => {
+    console.log(it.name, getFieldDefaultColumnSize(i, dataFields, props.width));
+  });
+
   const sort1 = Array.isArray(modelData.sort) ? modelData.sort : [modelData.sort];
   const sortMemo = useMemo(
     () => sort1.map((it) => ({ id: it.field, desc: it.direction == 'DESC' })),
@@ -172,23 +176,20 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   };
 
   const handleAllItemsSelection = (isSelected: boolean) => {
-    console.log(table.getSortedRowModel().rows.map((it) => it.original));
     onAllVisualizedItemsChanged(
       isSelected
-        ? table
-            .getSortedRowModel()
-            .rows.map((it) => ({
-              title: it.original[model.modelData.breakdown],
-              countAdId: it.original.countAdId
-            }))
+        ? table.getSortedRowModel().rows.map((it) => ({
+            title: it.original[model.modelData.breakdown],
+            countAdId: it.original.countAdId
+          }))
         : []
     );
   };
 
   return (
     <div className='inline-block w-full align-middle border border-neutral-2 rounded'>
-      <div className='flex p-2 gap-1 border-b border-neutral-2 bg-gray-50 rounded-t'>
-        {measurementOptions && (
+      {measurementOptions && !props.disabled && (
+        <div className='flex p-2 gap-1 border-b border-neutral-2 bg-gray-50 rounded-t'>
           <MetricsDropdown
             selectionMode={'multiple'}
             options={measurementOptions}
@@ -197,8 +198,8 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
               model.setVizMeasurements(ChartType.TABLE, Array.of(...keys));
             }}
           />
-        )}
-      </div>
+        </div>
+      )}
       <div className='relative'>
         <table className='block relative w-full border-spacing-0'>
           <thead
@@ -218,7 +219,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                       style={{ width: getHeaderSize(i, headerGroup.headers, props.width) }}
                       className={classNames(
                         'text-gray-500 hover:bg-gray-50',
-                        'bg-white text-left p-0 text-xs font-semibold',
+                        'bg-gray-50 text-left p-0 text-xs font-semibold',
                         isFirstHeader ? 'sticky left-0 z-20' : 'relative'
                       )}
                     >
@@ -235,6 +236,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                         >
                           {isFirstHeader ? (
                             <AllItemsSelectionCheckbox
+                              isDisabled={props.disabled}
                               label={header.column.columnDef.meta?.label}
                               visualizedItems={visualizedItems}
                               onChange={handleAllItemsSelection}
@@ -245,6 +247,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                             >
                               <MeasurementSelectionCheckbox
                                 itemId={header.id}
+                                isDisabled={props.disabled}
                                 limit={visualizedMeasurementsLimit}
                                 visualizedMeasurements={visualizedMeasurements}
                                 color={visualizedMeasurementsColorScale(header.id)}
@@ -324,6 +327,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                             <ItemSelectionCheckbox
                               className={'mr-3'}
                               item={row.original}
+                              isDisabled={props.disabled}
                               limit={visualizedItemsLimit}
                               color={visualizedItemsColorScale(row.original[modelData.breakdown])}
                               breakdown={modelData.breakdown}
@@ -397,12 +401,14 @@ const AllItemsSelectionCheckbox: React.FC<
 
   return (
     <div className={'flex gap-x-2 items-center'}>
-      <Checkbox
-        color={'black'}
-        isSelected={visualizedItems.length > 0}
-        onChange={onChange}
-        {...rest}
-      />
+      {props.isDisabled ? null : (
+        <Checkbox
+          color={'black'}
+          isSelected={visualizedItems.length > 0}
+          onChange={onChange}
+          {...rest}
+        />
+      )}
       {visualizedItems.length} {pluralize(visualizedItems.length, label.toLowerCase() || 'group')}{' '}
       selected
     </div>
@@ -422,7 +428,7 @@ const ItemSelectionCheckbox: React.FC<
   const { visualizedItems, onVisualizedItemsChanged, item, color, breakdown, limit, ...rest } =
     props;
   const isSelected = visualizedItems.some((it) => it.title === item[breakdown]);
-  const isDisabled = !isSelected && visualizedItems.length >= limit;
+  const isDisabled = props.isDisabled || (!isSelected && visualizedItems.length >= limit);
   const tooltipId = `item-selection-checkbox-${item[breakdown]}`;
 
   const handleChange = (isSelected: boolean) => {
@@ -449,7 +455,7 @@ const ItemSelectionCheckbox: React.FC<
         isDisabled={isDisabled}
         onChange={handleChange}
       />
-      {isDisabled ? (
+      {isDisabled && !props.isDisabled ? (
         <Tooltip place={'left'} positionStrategy={'fixed'} id={tooltipId}>
           {/*{isSelected ? 'Uncheck to remove from visualizations' : 'Check to add to visualizations'}*/}
           Only {limit} items can be selected
@@ -469,7 +475,7 @@ const MeasurementSelectionCheckbox: React.FC<
   const { visualizedMeasurements, itemId, limit, ...rest } = props;
   const selectionIndex = visualizedMeasurements.indexOf(itemId);
   const isSelected = selectionIndex >= 0;
-  const isDisabled = !isSelected && visualizedMeasurements.length >= limit;
+  const isDisabled = props.isDisabled || (!isSelected && visualizedMeasurements.length >= limit);
 
   const measurementColor = isSelected ? rest.color : 'primary-5';
   const tooltipId = `item-selection-checkbox-${itemId}`;
@@ -483,7 +489,7 @@ const MeasurementSelectionCheckbox: React.FC<
         isSelected={isSelected}
         isDisabled={isDisabled}
       />
-      {isDisabled ? (
+      {isDisabled && !props.isDisabled ? (
         <Tooltip place={'top'} positionStrategy={'fixed'} id={tooltipId}>
           {/*{isSelected ? 'Uncheck to remove from visualizations' : 'Check to add to visualizations'}*/}
           Only {limit} metrics can be selected

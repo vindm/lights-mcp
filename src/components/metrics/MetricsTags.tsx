@@ -27,7 +27,7 @@ type MeasurementTagsProps = {
 };
 
 export default function MetricsTags(props: MeasurementTagsProps) {
-  const { colorScale, limit = Infinity } = props;
+  const { disabled, colorScale, limit = Infinity } = props;
 
   const onChange = (v: any) => {
     props.onChange(Array.of(...v));
@@ -66,9 +66,11 @@ export default function MetricsTags(props: MeasurementTagsProps) {
               />
             ) : null}
             {item.label}
-            <AriaButton slot='remove' className='text-gray-500 hover:text-black'>
-              <XMarkIcon className='h-4 w-4' />
-            </AriaButton>
+            {disabled ? null : (
+              <AriaButton slot='remove' className='text-gray-500 hover:text-black'>
+                <XMarkIcon className='h-4 w-4' />
+              </AriaButton>
+            )}
           </Button>
         )}
       </TagList>

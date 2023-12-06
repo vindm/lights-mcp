@@ -47,13 +47,13 @@ export const ReportFilters: React.FC<{
         size={'xs'}
         value={modelValue.adsAccountId}
         options={accountOptions}
-        disabled={disabled}
+        buttonProps={{ isStatic: Boolean(disabled) }}
         onChange={model.setAdsAccountId}
       />
       <DateRangeFilter
         size={'xs'}
         value={modelValue.period}
-        disabled={disabled}
+        buttonProps={{ isStatic: Boolean(disabled) }}
         onChange={model.setPeriod}
       />
       <MenuFilter
@@ -61,7 +61,7 @@ export const ReportFilters: React.FC<{
         label='Break down by'
         value={modelValue.breakdown}
         options={breakdownOptions || []}
-        disabled={disabled}
+        buttonProps={{ isStatic: Boolean(disabled) }}
         onChange={model.setBreakdown}
       />
       {disabled ? null : (

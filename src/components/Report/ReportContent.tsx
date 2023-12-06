@@ -62,6 +62,7 @@ export function ReportContent(props: ReportContent) {
       {modalData && (
         <AdBreakdownSidebar
           modelValue={modelValue}
+          disabled={props.disabled}
           data={modalData}
           closeModal={() => setModalData(null)}
         />
@@ -85,6 +86,7 @@ export function ReportContent(props: ReportContent) {
                 onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
                 width={parent.width}
                 height={450}
+                disabled={props.disabled}
                 openData={setModalData}
               />
             )}
@@ -98,6 +100,7 @@ export function ReportContent(props: ReportContent) {
                 onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
                 width={parent.width}
                 height={450}
+                disabled={props.disabled}
                 openData={setModalData}
               />
             )}
@@ -106,6 +109,7 @@ export function ReportContent(props: ReportContent) {
               {isCompleted && (
                 <AdBreakdownTable
                   data={tableData}
+                  disabled={props.disabled}
                   loading={isLoading}
                   model={model}
                   modelFields={modelFields || []}

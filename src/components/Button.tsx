@@ -261,6 +261,7 @@ export const Button = React.forwardRef(
             { 'after:absolute after:inset-0': clickArea },
             className
           )}
+          isDisabled={isDisabled || isStatic}
           {...rest}
         >
           {renderedChildren}
