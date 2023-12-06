@@ -18,7 +18,7 @@ export interface MenuFilterProps
 }
 
 export default function MenuFilter(props: MenuFilterProps) {
-  const { label, value, options, onChange, ...rest } = props;
+  const { label, value, options, disabled, onChange, ...rest } = props;
 
   const selectedProperty = options?.find((it) => it.value === value);
   const selectedKeys = [value] as DropdownMenuKey[];

@@ -13,7 +13,9 @@ export const getFieldDefaultColumnSize = (
         (COL_SIZES[fields[index].propertyName] || 350) + checkboxSize,
         parentWidth -
           2 -
-          fields.slice(1).reduce((acc, f) => acc + COL_SIZES[f.propertyName] + checkboxSize, 0)
+          fields
+            .slice(1)
+            .reduce((acc, f) => acc + (COL_SIZES[f.propertyName] || 350) + checkboxSize, 0)
       )
     : COL_SIZES[fields[index].propertyName] || Number.MAX_SAFE_INTEGER;
 };

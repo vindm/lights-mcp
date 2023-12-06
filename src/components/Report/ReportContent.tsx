@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { ParentSize } from '@visx/responsive';
 import { getMeasurementOptions, useGetModelFields } from '#/src/api/datamodel';
+import { AdsAccount } from '#/src/types/Workspace';
 import {
   AdBreakdownModelValue,
   ChartType,
@@ -20,6 +21,7 @@ interface ReportContent {
   block: AdBreakdownModelValue;
   updateFunction?: (data: any) => void;
   workspaceId: string;
+  adAccounts?: AdsAccount[];
   disabled?: boolean;
 }
 
@@ -60,13 +62,14 @@ export function ReportContent(props: ReportContent) {
       {modalData && (
         <AdBreakdownSidebar
           modelValue={modelValue}
+          disabled={props.disabled}
           data={modalData}
           closeModal={() => setModalData(null)}
         />
       )}
 
       <div className='mt-10 flex items-start p-2m gap-6'>
-        <ReportFilters model={model} disabled={props.disabled} />
+        <ReportFilters adAccounts={props.adAccounts} model={model} disabled={props.disabled} />
       </div>
 
       <ParentSize>
@@ -83,6 +86,7 @@ export function ReportContent(props: ReportContent) {
                 onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
                 width={parent.width}
                 height={450}
+                disabled={props.disabled}
                 openData={setModalData}
               />
             )}
@@ -96,6 +100,7 @@ export function ReportContent(props: ReportContent) {
                 onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
                 width={parent.width}
                 height={450}
+                disabled={props.disabled}
                 openData={setModalData}
               />
             )}
@@ -104,6 +109,7 @@ export function ReportContent(props: ReportContent) {
               {isCompleted && (
                 <AdBreakdownTable
                   data={tableData}
+                  disabled={props.disabled}
                   loading={isLoading}
                   model={model}
                   modelFields={modelFields || []}

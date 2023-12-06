@@ -103,7 +103,7 @@ function getButtonColor({
     return classNames(
       { border: !noBorder },
       'border-black/10',
-      active ? 'bg-black text-white' : 'bg-neutral-1 text-black',
+      active && !disabled ? 'bg-black text-white' : 'bg-neutral-1 text-black',
       { 'opacity-50': disabled },
       { 'hover:bg-neutral-2': !disabled }
     );
@@ -183,8 +183,7 @@ export const Button = React.forwardRef(
       children,
       ...rest
     } = props;
-    const baseClasses =
-      'items-center font-semibold focus-visible:outline focus-visible:outline-primary-5 focus-visible:outline-2 focus-visible:outline-offset-2 whitespace-nowrap';
+    const baseClasses = 'items-center font-semibold whitespace-nowrap';
 
     const loadingComponent = getLoader();
     const Component = props.component || AriaButton;
@@ -233,6 +232,10 @@ export const Button = React.forwardRef(
           className={classNames(
             baseClasses,
             {
+              'focus-visible:outline focus-visible:outline-primary-5 focus-visible:outline-2 focus-visible:outline-offset-2':
+                !isDisabled
+            },
+            {
               'justify-start': justify === 'start',
               'justify-center': justify === 'center',
               'justify-end': justify === 'end',
@@ -258,6 +261,7 @@ export const Button = React.forwardRef(
             { 'after:absolute after:inset-0': clickArea },
             className
           )}
+          isDisabled={isDisabled || isStatic}
           {...rest}
         >
           {renderedChildren}

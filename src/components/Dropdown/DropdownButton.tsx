@@ -20,6 +20,7 @@ export const DropdownButton: React.FC<DropdownButtonProps> = (props) => {
     withChevron,
     className,
     isOpen,
+    isStatic,
     isDisabled,
     children,
     ...rest
@@ -32,13 +33,14 @@ export const DropdownButton: React.FC<DropdownButtonProps> = (props) => {
       size={size}
       color={color}
       isActive={Boolean(isOpen)}
+      isStatic={Boolean(isStatic)}
       isDisabled={Boolean(isDisabled)}
       className={classNames(className, 'px')}
       justify={'between'}
       {...rest}
     >
       {children}
-      {!isDisabled && withChevron && (
+      {!isDisabled && !isStatic && withChevron && (
         <ChevronIconComponent
           className={getChevronStyle({ size, color, isOpen })}
           aria-hidden='true'

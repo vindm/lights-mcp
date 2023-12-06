@@ -46,6 +46,7 @@ export default function DateRangeFilter(props: DateRangeFilterProps) {
       color={'tertiary'}
       open={state.isOpen}
       disabled={props.disabled}
+      buttonProps={props.buttonProps}
       label={
         <>
           <CalendarIcon

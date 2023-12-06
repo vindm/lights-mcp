@@ -212,6 +212,7 @@ export default function LineChart(props: LineChartProps) {
           {measurementOptions && (
             <MetricsDropdown
               withChevron
+              buttonProps={{ isStatic: props.disabled }}
               selectionMode={'single'}
               selectedKeys={[modelData.vizMeasurements?.LINE[0]]}
               options={measurementOptions}
