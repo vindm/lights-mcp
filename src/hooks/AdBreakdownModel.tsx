@@ -82,11 +82,10 @@ function init(
   const tableVizMeasurements = initValue.vizMeasurements?.TABLE;
 
   return {
-    workspaceId: workspace?.id,
+    workspaceId: initValue.workspaceId || workspace?.id,
     adsAccountId:
-      initValue.adsAccountId || workspace.adsAccount.length > 0
-        ? workspace?.adsAccount[0].id
-        : undefined,
+      initValue.adsAccountId ||
+      (workspace.adsAccount.length > 0 ? workspace?.adsAccount[0].id : undefined),
     period: initValue.period?.start ? createPeriod(initValue.period) : createInterval(14),
     breakdown: initValue.breakdown || 'adName',
     measurements: [

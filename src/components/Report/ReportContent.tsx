@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { ParentSize } from '@visx/responsive';
 import { getMeasurementOptions, useGetModelFields } from '#/src/api/datamodel';
+import { AdsAccount } from '#/src/types/Workspace';
 import {
   AdBreakdownModelValue,
   ChartType,
@@ -20,6 +21,7 @@ interface ReportContent {
   block: AdBreakdownModelValue;
   updateFunction?: (data: any) => void;
   workspaceId: string;
+  adAccounts?: AdsAccount[];
   disabled?: boolean;
 }
 
@@ -66,7 +68,7 @@ export function ReportContent(props: ReportContent) {
       )}
 
       <div className='mt-10 flex items-start p-2m gap-6'>
-        <ReportFilters model={model} disabled={props.disabled} />
+        <ReportFilters adAccounts={props.adAccounts} model={model} disabled={props.disabled} />
       </div>
 
       <ParentSize>
