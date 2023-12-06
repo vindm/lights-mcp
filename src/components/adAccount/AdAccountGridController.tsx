@@ -1,16 +1,15 @@
 'use client';
-import {useCallback, useState} from 'react';
-import metaIcon from '../../assets/meta.svg';
-import tiktokIcon from '../../assets/tiktok.svg';
-import {ConnectWithFacebookModal} from './ConnectWithFacebookModal';
-import {classNames} from '../../utils/classNames';
+import { useMemo, useState } from 'react';
+import { ConnectWithFacebookModal } from './ConnectWithFacebookModal';
+import { classNames } from '../../utils/classNames';
 import Button from '#/src/components/Button';
-import {CheckCircleIcon} from '@heroicons/react/24/outline';
-import {useGetAdAccountsImportStatus} from '#/src/api/workspace';
+import { CheckCircleIcon } from '@heroicons/react/24/outline';
+import { useGetAdAccountsImportStatus } from '#/src/api/workspace';
+import { platformOptions } from '#/src/constants/PlatformOptions';
 
 declare const FB: any;
 
-type Platform = 'META' | 'TIKTOK';
+type Platform = 'META' | 'TIKTOK' | 'LINKEDIN' | 'YOUTUBE';
 interface AdModals {
   META?: boolean;
   TIKTOK?: boolean;
@@ -48,29 +47,34 @@ export function AdAccountGridController(props: AdAccountListControllerProps) {
   const setAccessToken = (key: Platform, value: string) =>
     setAccessTokens((prev) => ({ ...prev, [key]: value }));
 
-  const fbLogin = useCallback((e) => {
-    e.preventDefault();
-    FB.login(function (response: FacebookData) {
-      if (response.status === 'connected') {
-        setAdModal('META', true);
-        setAccessToken('META', response.authResponse.accessToken);
-        console.log('Logged in.');
-      } else {
-        console.log('Not logged in.');
-      }
-    }, {scope: 'ads_read'}/*fbLoginConfig*/);
-  }, []);
-
-  const adAccounts = [
-    { name: 'Meta', key: 'META', icon: metaIcon.src, onClick: fbLogin },
-    {
-      name: 'Tiktok',
-      key: 'TIKTOK',
-      icon: tiktokIcon.src,
-      onClick: () => setAdModal('TIKTOK', true),
-      disabled: true
-    }
-  ];
+  const adAccounts = useMemo(
+    () =>
+      platformOptions.map((item) => ({
+        name: item.label,
+        key: item.value,
+        icon: item.imgSrc,
+        disabled: item.disabled,
+        onClick:
+          item.value === 'META'
+            ? (e) => {
+                e.preventDefault();
+                FB.login(
+                  function (response: FacebookData) {
+                    if (response.status === 'connected') {
+                      setAdModal(item.value, true);
+                      setAccessToken(item.value, response.authResponse.accessToken);
+                      console.log('Logged in.');
+                    } else {
+                      console.log('Not logged in.');
+                    }
+                  },
+                  { scope: 'ads_read' } /*fbLoginConfig*/
+                );
+              }
+            : null
+      })),
+    []
+  );
 
   return (
     <>
