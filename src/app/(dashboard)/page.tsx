@@ -1,14 +1,14 @@
 'use client';
 import React from 'react';
-import { QueueListIcon, RocketLaunchIcon } from '@heroicons/react/20/solid';
+import {QueueListIcon, RocketLaunchIcon} from '@heroicons/react/20/solid';
 import Link from 'next/link';
-import { platformOptions } from '#/src/constants/PlatformOptions';
-import { useGetAdAccounts, useGetAdAccountsImportStatus } from '#/src/api/workspace';
-import { Alert } from '#/src/components/Alert';
-import { Progressbar } from '#/src/components/Progressbar';
-import { Button } from '#/src/components/Button';
-import { Loader } from '#/src/components/Loader';
-import { PageHeader } from '#/src/components/Page/PageHeader';
+import {platformOptions} from '#/src/constants/PlatformOptions';
+import {useGetAdAccounts, useGetAdAccountsImportStatus} from '#/src/api/workspace';
+import {Alert} from '#/src/components/Alert';
+import {Progressbar} from '#/src/components/Progressbar';
+import {Button} from '#/src/components/Button';
+import {Loader} from '#/src/components/Loader';
+import {PageHeader} from '#/src/components/Page/PageHeader';
 
 function Page() {
   const { data, isLoading, isSuccess } = useGetAdAccounts();
@@ -89,7 +89,8 @@ const ConnectedAccounts = () => {
             const platform = platformOptions.find((it) => it.value == adAccount.type);
             const percentage = Math.ceil(adAccount.importResult.percentage * 100);
 
-            return (
+
+              return (
               <div
                 key={adAccount.id}
                 className={'flex flex-col rounded border border-neutral-2 p-4'}
