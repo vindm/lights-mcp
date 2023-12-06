@@ -79,8 +79,8 @@ export default function BarChart(props: BarChartProps) {
   const margin = {
     top: 40,
     bottom: model.includeThumbnail() ? 110 : 50,
-    left: firstMeasurementName ? 45 : 0,
-    right: secondMeasurementName ? 45 : 0
+    left: firstMeasurementName ? 60 : 0,
+    right: secondMeasurementName ? 60 : 0
   };
 
   function calculateDynamicWidth() {
