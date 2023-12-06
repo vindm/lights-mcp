@@ -34,6 +34,7 @@ export default function AdBreakdownFilterButton(props) {
     control,
     register,
     reset,
+    watch,
     getValues,
     handleSubmit,
     formState: { isValid, isSubmitting }
@@ -104,15 +105,15 @@ export default function AdBreakdownFilterButton(props) {
       }
     >
       <form className='p-2' onSubmit={save}>
-        {getValues('conditions').length ? (
+        {watch('conditions').length ? (
           <table className='mb-4 table-auto w-full'>
             <tbody>
-              {getValues('conditions').map((it: any, index: number) => (
+            {watch('conditions').map((it: any, index: number) => (
                 <RenderConditionRow
                   value={it}
                   index={index}
                   control={control}
-                  getValues={getValues}
+                  watch={watch}
                   modelValue={props.modelValue}
                   removeCondition={removeCondition}
                   register={register}
@@ -142,7 +143,7 @@ function RenderConditionRow(props) {
   const value = props.value;
   const index = props.index;
   const control = props.control;
-  const getValues = props.getValues;
+  const watch = props.watch;
   const removeCondition = props.removeCondition;
   const register = props.register;
 
@@ -179,7 +180,7 @@ function RenderConditionRow(props) {
         />
       );
     } else {
-      return getValues('operator').toLowerCase();
+      return watch('operator').toLowerCase();
     }
   }
 
