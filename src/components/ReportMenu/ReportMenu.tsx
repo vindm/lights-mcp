@@ -139,8 +139,8 @@ export default function ReportMenu() {
   if (isLoading || rootId == null) {
     return (
       <div className='px-6'>
-        <Skeleton className={'h-9 w-32 mb-7'} />
-        <div className={'flex flex-col gap-y-3'}>
+        <Skeleton className={'h-9 w-32 mb-6'} />
+        <div className={'flex flex-col gap-y-2'}>
           <Skeleton />
           <Skeleton />
           <Skeleton />
