@@ -4,6 +4,7 @@ import {AxiosError} from "axios";
 import {ContentItem} from "../types/ContentItem";
 import {useWorkspace} from "../context/session/hooks/useWorkspace";
 import {defaultAxiosRetry} from "#/src/utils/defaultAxiosRetry";
+import {AdsAccount} from "#/src/types/Workspace";
 
 export interface ContentItemWithParentId extends ContentItem {
     parentId: string
@@ -39,7 +40,12 @@ export function useGetContentItems(workspaceId: string): UseQueryResult<ContentI
     });
 }
 
-export function useGetContentItemByPublicKey(key: string | undefined): UseQueryResult<ContentItem> {
+interface ContentItemWithAdAccount {
+    item: ContentItem,
+    adAccount: AdsAccount
+}
+
+export function useGetContentItemByPublicKey(key: string | undefined): UseQueryResult<ContentItemWithAdAccount> {
     return useQuery({
         queryKey: ["contentItemByKey", key],
         queryFn: () => httpClient.get<ContentItem>(`/content-item/public-key/${key}`),
@@ -49,6 +55,7 @@ export function useGetContentItemByPublicKey(key: string | undefined): UseQueryR
         }
     });
 }
+
 
 export function updateContentItemChildrenApi(contentItemId: number, children: string[]) {
     return httpClient.post<ContentItem>(`/content-item/${contentItemId}/children`, {children})
