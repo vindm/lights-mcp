@@ -39,7 +39,7 @@ export function useDeleteInvitationOrMember(workspaceMember: WorkspaceMember) {
       if (workspaceMember.inviteId) {
         return httpClient.del<void>(`/invite/${workspaceMember.inviteId}`)
       } else {
-        return httpClient.del<void>(`/workspace/${workspace.id}/member/${workspaceMember.inviteId}`)
+        return httpClient.del<void>(`/workspace/${workspace.id}/member/${workspaceMember.memberId}`)
       }
     },
     onSuccess: () => {
