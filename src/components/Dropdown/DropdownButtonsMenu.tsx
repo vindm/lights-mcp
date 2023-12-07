@@ -1,8 +1,9 @@
 'use client';
 import React from 'react';
-import { Separator } from 'react-aria-components';
+import {Separator} from 'react-aria-components';
 import Button from '../Button';
-import { Dropdown, DropdownProps, DropdownMenuSeparatorPlaceholder } from './';
+import {Dropdown, DropdownMenuSeparatorPlaceholder, DropdownProps} from './';
+import classNames from "classnames";
 
 export type DropdownButtonsMenuProps = Omit<DropdownProps, 'children'> & {
   items: (
@@ -10,6 +11,7 @@ export type DropdownButtonsMenuProps = Omit<DropdownProps, 'children'> & {
         key?: string;
         current?: boolean;
         label?: string;
+      disabled?: boolean;
         icon?: React.ReactNode | React.FC<{ className?: string }>;
         onClick?: () => void;
       }
@@ -31,7 +33,8 @@ export function DropdownButtonsMenu(props: DropdownButtonsMenuProps) {
               key={item.key || index}
               color={'neutral'}
               isActive={item.current}
-              className={'w-full flex items-center px-2 py-2 text-sm flex gap-x-3 rounded'}
+              isDisabled={item.disabled}
+              className={classNames('w-full flex items-center px-2 py-2 text-sm flex gap-x-3 rounded', item.disabled && "text-gray-300")}
               onClick={item.onClick}
             >
               {typeof item.icon === 'function' ? (

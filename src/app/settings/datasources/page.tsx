@@ -1,16 +1,15 @@
 'use client';
-import React, { useCallback } from 'react';
-import { useGetAdAccounts, useSyncAdAccounts } from '#/src/api/workspace';
+import React, {useCallback} from 'react';
+import {useGetAdAccounts, useSyncAdAccounts} from '#/src/api/workspace';
 import Loader from '#/src/components/Loader';
-import { DataSourceForm } from '#/src/components/workspace/DataSourceForm';
-import { PageHeader } from '#/src/components/Page/PageHeader';
+import {DataSourceForm} from '#/src/components/workspace/DataSourceForm';
+import {PageHeader} from '#/src/components/Page/PageHeader';
 
 export default function Page() {
   const { data, isLoading, isSuccess } = useGetAdAccounts();
   const syncAdAccount = useSyncAdAccounts();
 
   const formHandler = useCallback((form: any) => {
-    console.log('FORm:', form);
     return syncAdAccount.mutateAsync(form);
   }, []);
 

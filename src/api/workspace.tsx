@@ -1,6 +1,6 @@
 import {useEffect} from "react";
 import httpClient from "./backendHttpClient";
-import {Workspace} from "../types/Workspace";
+import {AdsAccount, Workspace} from "../types/Workspace";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {WorkspaceMember} from "../types/WorkspaceMember";
 import {useWorkspace} from "../context/session/hooks/useWorkspace";
@@ -120,5 +120,19 @@ export function useSyncAdAccounts() {
         }
     })
 }
+
+export function useTriggerAdAccountsJob() {
+    const workspaceId = useWorkspace()[0]?.id
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn: (adAccount: AdsAccount): Promise<Array<any>> => {
+            return httpClient.post(`/workspace/${workspaceId}/ad-account/${adAccount.id}/trigger-job`, {})
+        },
+        onSuccess: () => {
+        }
+    })
+}
+
+
 
 
