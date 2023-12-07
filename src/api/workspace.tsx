@@ -128,8 +128,6 @@ export function useTriggerAdAccountsJob() {
         mutationFn: (adAccount: AdsAccount): Promise<Array<any>> => {
             return httpClient.post(`/workspace/${workspaceId}/ad-account/${adAccount.id}/trigger-job`, {})
         },
-        onSuccess: () => {
-        }
     })
 }
 
