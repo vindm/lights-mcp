@@ -1,11 +1,12 @@
 'use client';
-import { useMemo, useState } from 'react';
-import { ConnectWithFacebookModal } from './ConnectWithFacebookModal';
-import { classNames } from '../../utils/classNames';
+import {useMemo, useState} from 'react';
+import {ConnectWithFacebookModal} from './ConnectWithFacebookModal';
+import {classNames} from '../../utils/classNames';
 import Button from '#/src/components/Button';
-import { CheckCircleIcon } from '@heroicons/react/24/outline';
-import { useGetAdAccountsImportStatus } from '#/src/api/workspace';
-import { platformOptions } from '#/src/constants/PlatformOptions';
+import {CheckCircleIcon} from '@heroicons/react/24/outline';
+import {useGetAdAccountsImportStatus} from '#/src/api/workspace';
+import {platformOptions} from '#/src/constants/PlatformOptions';
+import fbLoginConfig from "#/src/config/fbLoginConfig";
 
 declare const FB: any;
 
@@ -68,7 +69,7 @@ export function AdAccountGridController(props: AdAccountListControllerProps) {
                       console.log('Not logged in.');
                     }
                   },
-                  { scope: 'ads_read' } /*fbLoginConfig*/
+                    {scope: fbLoginConfig.scope} /*fbLoginConfig*/
                 );
               }
             : null

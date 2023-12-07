@@ -1,12 +1,12 @@
 'use client';
 import AuthenticationLayout from '../auth/AuthenticationLayout';
-import { classNames } from '../../utils/classNames';
-import { useWorkspace } from '../../context/session/hooks/useWorkspace';
-import { platformOptions } from "#/src/constants/PlatformOptions";
-import { useMutation } from '@tanstack/react-query';
-import { reauthenticateAdAccount } from '#/src/api/workspace';
-import { useEffect, useState } from 'react';
-import { Workspace } from '../../types/Workspace';
+import {classNames} from '../../utils/classNames';
+import {useWorkspace} from '../../context/session/hooks/useWorkspace';
+import {platformOptions} from "#/src/constants/PlatformOptions";
+import {useMutation} from '@tanstack/react-query';
+import {reauthenticateAdAccount} from '#/src/api/workspace';
+import {Workspace} from '../../types/Workspace';
+import fbLoginConfig from "#/src/config/fbLoginConfig";
 
 declare const FB: any;
 
@@ -42,38 +42,12 @@ const fbLogin = () => {
       } else {
         rej(resp);
       }
-    })
+    }, {scope: fbLoginConfig.scope})
   );
 };
 
 export default function ReconnectAdAccountsScreen() {
   const [workspace, setWorkspace] = useWorkspace();
-
-  // first try to login with facebook
-  const metaAccounts = useGetMetaAccounts()
-  const [automaticReconnectFbCompleted, setAutomaticReconnectFbCompleted] =
-    useState<boolean>(false);
-  useEffect(() => {
-    metaAccounts.filter(it => it.expiredSession).map(it => {
-      // TODO: check if you are admin of the account.
-      fbGetLoginStatus().then((resp) => {
-
-        // update ad account with new access token
-        return reauthenticateAdAccount({
-          workspaceId: workspace!.id!,
-          accountId: it.id,
-          accessToken: resp.authResponse.accessToken
-        })
-          .then((workspace) => {
-            setWorkspace(workspace)
-          });
-      }).catch((err) => {
-        console.error(err)
-        // navigate to login
-        setAutomaticReconnectFbCompleted(true)
-      })
-    })
-  }, [metaAccounts, workspace, setWorkspace])
 
   const reauthenticate = useMutation({
     mutationFn: async (accountId: string) => {
@@ -89,16 +63,7 @@ export default function ReconnectAdAccountsScreen() {
     }
   })
 
-  if (!automaticReconnectFbCompleted) {
-    return (
-      <AuthenticationLayout
-        header='Reconnect with your ad accounts'
-        description='Your ad account have an expired session, and we need to reconnect'
-      >
-        Automatic reauthenticating...
-      </AuthenticationLayout>
-    );
-  }
+
   if (!workspace) {
     return <div>Something went wrong, no workspace selected that should not happen</div>;
   }
