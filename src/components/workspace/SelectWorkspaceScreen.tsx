@@ -7,16 +7,20 @@ import React, { useEffect, useMemo } from 'react';
 import Loader from '#/src/components/Loader';
 import AvatarInitials from '#/src/components/AvatarInitials';
 import Button from '../Button';
-import { ListBox, ListBoxItem, Separator } from 'react-aria-components';
+import { ListBox, ListBoxItem } from 'react-aria-components';
 import classNames from 'classnames';
+import { useAnalytics } from "#/src/app/analytics";
 
 export default function SelectWorkspaceScreen() {
   const { data, isLoading, isSuccess } = useGetWorkspaces();
   const [workspace, setWorkspace] = useWorkspace();
+  const analytics = useAnalytics();
 
   useEffect(() => {
     if (data?.length === 1 && !workspace) {
-      setWorkspace(data[0]);
+      const workspace = data[0]
+      setWorkspace(workspace);
+      analytics.group(workspace.id, {name: workspace.name});
     }
   }, [workspace, data]);
 
@@ -31,7 +35,10 @@ export default function SelectWorkspaceScreen() {
           ) : (
             <AvatarInitials name={it?.name} className='bg-gray-400' />
           ),
-          onClick: () => setWorkspace(it)
+          onClick: () => {
+            setWorkspace(it)
+            analytics.group(it.id, {name: it.name});
+          }
         })) || [])
       ].filter(Boolean),
     [data]

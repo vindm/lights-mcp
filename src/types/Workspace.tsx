@@ -18,6 +18,7 @@ export type Workspace = {
     updatedAt: number;
     deletedAt: number | null;
     logo: string | null;
+  website: string | null,
     name: string;
     airbyteWorkspaceId: string;
     adsAccount: AdsAccount[];

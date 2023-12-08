@@ -1,14 +1,16 @@
 'use client';
-import {Controller, FieldValues, useForm} from 'react-hook-form';
-import {useWorkspace} from '../../context/session/hooks/useWorkspace';
-import {useMutation, useQueryClient} from '@tanstack/react-query';
-import {createWorkspace} from '#/src/api/workspace';
-import {forwardRef, useCallback, useImperativeHandle} from 'react';
-import {classNames} from '../../utils/classNames';
-import {ExclamationCircleIcon} from '@heroicons/react/20/solid';
-import {AdAccountListController} from '../adAccount/AdAccountListController';
+import { Controller, FieldValues, useForm } from 'react-hook-form';
+import { useWorkspace } from '../../context/session/hooks/useWorkspace';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { createWorkspace } from '#/src/api/workspace';
+import { forwardRef, useCallback, useImperativeHandle } from 'react';
+import { classNames } from '../../utils/classNames';
+import { ExclamationCircleIcon } from '@heroicons/react/20/solid';
+import { AdAccountListController } from '../adAccount/AdAccountListController';
 import Button from '../Button';
-import {TextInput} from '../TextInput/TextInput';
+import { TextInput } from '../TextInput/TextInput';
+import { useAnalytics } from "#/src/app/analytics";
+import { Workspace } from '#/src/types/Workspace';
 
 const cleanFormState = { name: '', adAccounts: [], website: '' };
 
@@ -32,11 +34,13 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
 
   const setWorkspace = useWorkspace()[1];
   const queryClient = useQueryClient();
+  const analytics = useAnalytics()
   const createWorkspaceMutation = useMutation({
     mutationFn: createWorkspace,
-    onSuccess: (workspace) => {
+    onSuccess: (workspace: Workspace) => {
       queryClient.invalidateQueries({ queryKey: ['getWorkspaces'] });
       setWorkspace(workspace);
+      analytics.group(workspace.id, {name: workspace.name, website: workspace.websiteyy});
       if (props.onSuccess) {
         props.onSuccess();
       }
