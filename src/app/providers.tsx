@@ -13,7 +13,7 @@ export default function Providers({children}) {
   const [queryClient] = useState(() => new QueryClient())
 
   return (
-    <AnalyticsProvider writeKey={process.env.NEXT_PUBLIC_SEGMENT_WRITE_KEY || "NONE"}>
+    <AnalyticsProvider writeKey={process.env.NEXT_PUBLIC_SEGMENT_WRITE_KEY}>
       <SessionProvider>
         <QueryClientProvider client={queryClient}>
           {children}

@@ -11,12 +11,15 @@ Amplify.configure({Auth: amplifyConfig, ssr: true})
 const AnalyticsContext = React.createContext<AnalyticsBrowser>(undefined!);
 
 type Props = {
-  writeKey: string;
+  writeKey: string | undefined;
   children: React.ReactNode;
 };
 export const AnalyticsProvider = ({children, writeKey}: Props) => {
   const analytics = React.useMemo(
-    () => AnalyticsBrowser.load({writeKey}),
+    () => {
+      return AnalyticsBrowser.load({writeKey})
+    },
+
     [writeKey]
   );
 
