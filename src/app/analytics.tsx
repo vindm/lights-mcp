@@ -19,7 +19,6 @@ export const AnalyticsProvider = ({children, writeKey}: Props) => {
     () => {
       return AnalyticsBrowser.load({writeKey})
     },
-
     [writeKey]
   );
 
