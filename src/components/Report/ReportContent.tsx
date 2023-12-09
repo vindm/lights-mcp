@@ -13,8 +13,9 @@ import BarChart from '../visualizations/BarChart/BarChart';
 import LineChart from '../visualizations/LineChart/LineChart';
 import { AdBreakdownTable } from '../visualizations/AdBreakdownTable/AdBreakdownTable';
 import { ReportFilters } from '#/src/components/Report/ReportFilters';
-import { useVisualizationData } from '#/src/components/Report/useVisualizationData';
-import { useVisualizationMeasurements } from '#/src/components/Report/useVisualizationMeasurements';
+import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData';
+import { useVisualizationMeasurements } from '#/src/components/visualizations/useVisualizationMeasurements';
+import GalleryChart from '#/src/components/visualizations/GalleryChart/GalleryChart';
 
 interface ReportContent {
   id: string;
@@ -79,6 +80,7 @@ export function ReportContent(props: ReportContent) {
               <BarChart
                 model={model}
                 modelFields={modelFields || []}
+                isModelUpdating={isLoading}
                 measurementOptions={measurementOptions}
                 visualizedItems={visualizedItems}
                 visualizedItemsColorScale={visualizedItemsColorScale}
@@ -94,6 +96,7 @@ export function ReportContent(props: ReportContent) {
               <LineChart
                 model={model}
                 modelFields={modelFields || []}
+                isModelUpdating={isLoading}
                 measurementOptions={measurementOptions}
                 visualizedItems={visualizedItems}
                 visualizedItemsColorScale={visualizedItemsColorScale}
@@ -104,8 +107,24 @@ export function ReportContent(props: ReportContent) {
                 openData={setModalData}
               />
             )}
+            {isCompleted && selectedChartType === ChartType.GALLERY && (
+              <GalleryChart
+                model={model}
+                modelFields={modelFields || []}
+                isModelUpdating={isLoading}
+                measurementOptions={measurementOptions}
+                visualizedItems={visualizedItems}
+                visualizedItemsColorScale={visualizedItemsColorScale}
+                visualizedMeasurementsColorScale={visualizedMeasurementsColorScale}
+                onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
+                width={parent.width}
+                height={450}
+                disabled={props.disabled}
+                openData={setModalData}
+              />
+            )}
 
-            <div className='mt-6'>
+            <div className='mt-6 -mr-10'>
               {isCompleted && (
                 <AdBreakdownTable
                   data={tableData}

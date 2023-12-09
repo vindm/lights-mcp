@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { PhotoIcon } from '@heroicons/react/24/outline';
 import { classNames } from '#/src/utils/classNames';
 import Loader from '#/src/components/Loader';
+import { Skeleton } from '#/src/components/Skeleton/Skeleton';
 
 export const Thumbnail = (props: Partial<HTMLImageElement>) => {
   const { className, ...rest } = props;
@@ -12,7 +13,7 @@ export const Thumbnail = (props: Partial<HTMLImageElement>) => {
   return (
     <div
       className={classNames(
-        'relative rounded inline-block flex items-center justify-center',
+        'aspect-square relative inline-block flex items-center justify-center overflow-hidden',
         className
       )}
     >
@@ -21,12 +22,13 @@ export const Thumbnail = (props: Partial<HTMLImageElement>) => {
       ) : (
         <>
           {loading ? (
-            <Loader className={'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'} />
+            // <Loader className={'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'} />
+            <Skeleton className={'absolute top-0 left-0 h-full w-full'} />
           ) : null}
           <img
             alt={'Ad image'}
             {...rest}
-            className='max-w-none rounded object-cover'
+            className='max-w-none w-full object-cover'
             onLoad={() => {
               setLoading(false);
             }}

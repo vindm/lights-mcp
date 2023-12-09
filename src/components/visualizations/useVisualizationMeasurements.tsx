@@ -1,8 +1,16 @@
-import { AdBreakdownModel, ChartType } from '#/src/hooks/AdBreakdownModel';
+import { useCallback, useMemo } from 'react';
 import { scaleOrdinal } from '@visx/scale';
+import { AdBreakdownModel, ChartType } from '#/src/hooks/AdBreakdownModel';
 import { LINE_METRICS_LIMIT } from '#/src/components/visualizations/LineChart/uitls';
 import { BAR_METRICS_LIMIT } from '#/src/components/visualizations/BarChart/utils';
-import { useCallback, useMemo } from 'react';
+import { GALLERY_METRICS_LIMIT } from '#/src/components/visualizations/GalleryChart/utils';
+
+const LimitByChartType: Record<ChartType, number> = {
+  [ChartType.LINE]: LINE_METRICS_LIMIT,
+  [ChartType.BAR]: BAR_METRICS_LIMIT,
+  [ChartType.GALLERY]: GALLERY_METRICS_LIMIT,
+  [ChartType.TABLE]: Infinity
+};
 
 export const useVisualizationMeasurements = (props: {
   model: AdBreakdownModel;
@@ -10,13 +18,8 @@ export const useVisualizationMeasurements = (props: {
 }) => {
   const { model, selectedChartType } = props;
 
-  const visualizedMeasurementsLimit =
-    selectedChartType === ChartType.LINE ? LINE_METRICS_LIMIT : BAR_METRICS_LIMIT;
-
-  const visualizedMeasurements =
-    selectedChartType === ChartType.LINE
-      ? model.modelData.vizMeasurements?.LINE
-      : model.modelData.vizMeasurements?.BAR;
+  const visualizedMeasurements = model.modelData.vizMeasurements?.[selectedChartType] || [];
+  const visualizedMeasurementsLimit = LimitByChartType[selectedChartType] || Infinity;
 
   const visualizedMeasurementsColorScale = useMemo(
     () =>

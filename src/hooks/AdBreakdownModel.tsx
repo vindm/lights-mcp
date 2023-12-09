@@ -9,11 +9,13 @@ import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { Workspace } from '../types/Workspace';
 import { BAR_METRICS_LIMIT } from '#/src/components/visualizations/BarChart/utils';
 import { LINE_METRICS_LIMIT } from '#/src/components/visualizations/LineChart/uitls';
+import { GALLERY_METRICS_LIMIT } from '#/src/components/visualizations/GalleryChart/utils';
 
 export enum ChartType {
   BAR = 'BAR',
   LINE = 'LINE',
-  TABLE = 'TABLE'
+  TABLE = 'TABLE',
+  GALLERY = 'GALLERY'
 }
 
 export enum Platform {
@@ -79,6 +81,10 @@ function init(
 ): AdBreakdownModelValue {
   const barVizMeasurements = initValue.vizMeasurements?.BAR?.slice(0, BAR_METRICS_LIMIT);
   const lineVizMeasurements = initValue.vizMeasurements?.LINE?.slice(0, LINE_METRICS_LIMIT);
+  const galleryVizMeasurements = initValue.vizMeasurements?.GALLERY?.slice(
+    0,
+    GALLERY_METRICS_LIMIT
+  );
   const tableVizMeasurements = initValue.vizMeasurements?.TABLE;
 
   return {
@@ -98,6 +104,7 @@ function init(
     vizMeasurements: {
       BAR: barVizMeasurements?.length ? barVizMeasurements : ['spend', 'clicks'],
       LINE: lineVizMeasurements?.length ? lineVizMeasurements : ['spend'],
+      GALLERY: galleryVizMeasurements?.length ? galleryVizMeasurements : ['spend', 'clicks'],
       TABLE: tableVizMeasurements?.length
         ? tableVizMeasurements
         : ['spend', 'clicks', 'views', 'reach']
@@ -105,7 +112,8 @@ function init(
     vizAttributes: {
       BAR: initValue.vizAttributes?.BAR || [],
       LINE: initValue.vizAttributes?.LINE || [],
-      TABLE: initValue.vizAttributes?.TABLE || []
+      TABLE: initValue.vizAttributes?.TABLE || [],
+      GALLERY: initValue.vizAttributes?.GALLERY || []
     }
   };
 }
@@ -185,7 +193,7 @@ function createAdBreakdownObj(
           ...modelData.vizAttributes[viz].map((it) => ({ name: it, type: 'DIMENSION' })),
           ...modelData.vizMeasurements[viz].map((it) => ({ name: it })),
           viz == 'LINE' && { name: 'dateStart', type: 'DIMENSION' },
-          viz == 'TABLE' && { name: 'countAdId' },
+          { name: 'countAdId' },
           ...modelData.sort.map((it) => ({
             name: it.field,
             type: 'SORT',

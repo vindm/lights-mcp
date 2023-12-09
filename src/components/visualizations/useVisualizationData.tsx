@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { scaleOrdinal } from '@visx/scale';
-import { useGetQueryResult } from '#/src/api/datamodel';
+import { AdBreakdownResult, useGetQueryResult } from '#/src/api/datamodel';
 import { AdBreakdownModel, ChartType } from '#/src/hooks/AdBreakdownModel';
 import { ItemVisualized } from '#/src/components/visualizations/types';
 
@@ -12,16 +12,36 @@ export const useVisualizationData = (props: {
   const { model, selectedChartType, defaultSelectedCount = 8 } = props;
 
   const [visualizedItems, setVisualizedItems] = useState<ItemVisualized[]>([]);
-  const { data, isLoading } = useGetQueryResult(model, ChartType.TABLE);
 
   const lastResponseItems = useRef<string>('');
+  const selectData = useCallback(
+    (data: AdBreakdownResult) => {
+      const responseItems: ItemVisualized[] =
+        data.result.map((it) => ({
+          breakDown: it[model.modelData.breakdown]
+        })) || [];
+
+      if (responseItems.map((it) => it.breakDown).join('') !== lastResponseItems.current) {
+        lastResponseItems.current = responseItems.map((it) => it.breakDown).join('');
+
+        const items = responseItems.slice(0, defaultSelectedCount);
+
+        setVisualizedItems(items);
+      }
+
+      return data;
+    },
+    [model.modelData.breakdown, defaultSelectedCount]
+  );
+
+  const { data, isLoading: isDataLoading } = useGetQueryResult(model, ChartType.TABLE, selectData);
 
   const visualizedItemsLimit = Infinity;
 
   const visualizedItemsColorScale = useMemo(
     () =>
       scaleOrdinal<string, string>({
-        domain: visualizedItems.map((item) => item.title),
+        domain: visualizedItems.map((item) => item.breakDown),
         range:
           selectedChartType === ChartType.BAR
             ? ['primary-5']
@@ -46,27 +66,9 @@ export const useVisualizationData = (props: {
     [defaultSelectedCount]
   );
 
-  useEffect(() => {
-    const responseItems = data?.result.map((it, i) => ({
-      title: it[model.modelData.breakdown],
-      countAdId: it.countAdId
-    }));
-
-    if (
-      responseItems &&
-      responseItems.map((it) => it.title).join('') !== lastResponseItems.current
-    ) {
-      lastResponseItems.current = responseItems.map((it) => it.title).join('');
-
-      const items = responseItems.slice(0, defaultSelectedCount);
-
-      setVisualizedItems(items);
-    }
-  }, [data, model.modelData.breakdown, defaultSelectedCount]);
-
   return {
     data,
-    isLoading,
+    isLoading: isDataLoading,
     visualizedItems,
     visualizedItemsLimit,
     visualizedItemsColorScale,
