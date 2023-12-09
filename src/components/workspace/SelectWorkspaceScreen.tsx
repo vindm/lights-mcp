@@ -1,5 +1,5 @@
 'use client';
-import AuthenticationLayout from '../auth/AuthenticationLayout';
+import AuthenticationLayout, { AuthLoading } from '../auth/AuthenticationLayout';
 import { useWorkspace } from '../../context/session/hooks/useWorkspace';
 import { useGetWorkspaces } from '#/src/api/workspace';
 import CreateWorkspaceScreen from './CreateWorkspaceScreen';
@@ -9,7 +9,7 @@ import AvatarInitials from '#/src/components/AvatarInitials';
 import Button from '../Button';
 import { ListBox, ListBoxItem } from 'react-aria-components';
 import classNames from 'classnames';
-import { useAnalytics } from "#/src/app/analytics";
+import { useAnalytics } from '#/src/app/analytics';
 
 export default function SelectWorkspaceScreen() {
   const { data, isLoading, isSuccess } = useGetWorkspaces();
@@ -18,9 +18,9 @@ export default function SelectWorkspaceScreen() {
 
   useEffect(() => {
     if (data?.length === 1 && !workspace) {
-      const workspace = data[0]
+      const workspace = data[0];
       setWorkspace(workspace);
-      analytics.group(workspace.id, {name: workspace.name});
+      analytics.group(workspace.id, { name: workspace.name });
     }
   }, [workspace, data]);
 
@@ -36,8 +36,8 @@ export default function SelectWorkspaceScreen() {
             <AvatarInitials name={it?.name} className='bg-gray-400' />
           ),
           onClick: () => {
-            setWorkspace(it)
-            analytics.group(it.id, {name: it.name});
+            setWorkspace(it);
+            analytics.group(it.id, { name: it.name });
           }
         })) || [])
       ].filter(Boolean),
@@ -49,13 +49,7 @@ export default function SelectWorkspaceScreen() {
   }
 
   if (isLoading || data?.length === 1) {
-    return (
-      <AuthenticationLayout>
-        <div className='flex items-center justify-center h-48'>
-          <Loader size={'large'} />
-        </div>
-      </AuthenticationLayout>
-    );
+    return <AuthLoading />;
   }
 
   function onSelectChange(selection: Set<string>) {

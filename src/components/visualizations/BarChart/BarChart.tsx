@@ -150,8 +150,8 @@ export default function BarChart(props: BarChartProps) {
           />
         ) : (
           <div className={'flex flex-1 gap-x-2'}>
-            <Skeleton className={'w-24'} />
-            <Skeleton className={'w-24'} />
+            <Skeleton className={'w-24 h-8'} />
+            <Skeleton className={'w-24 h-8'} />
           </div>
         )
       }

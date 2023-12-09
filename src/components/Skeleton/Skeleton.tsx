@@ -2,17 +2,25 @@ import React from 'react';
 import classNames from 'classnames';
 
 export const Skeleton: React.FC<{
+  active?: boolean;
   className?: string;
   wFull?: boolean;
   hFull?: boolean;
+  children?: React.ReactNode;
 }> = (props) => {
-  return (
+  const { active = true, wFull, hFull, className, children } = props;
+
+  return active ? (
     <div
       className={classNames(
-        'h-8 rounded bg-black/10 animate-pulse',
-        { 'w-full': props.wFull, 'h-full': props.hFull },
-        props.className
+        'inline-flex rounded bg-black/10 animate-pulse [&>*]:opacity-0',
+        { 'w-full': wFull, 'h-full': hFull },
+        className
       )}
-    />
+    >
+      {children}
+    </div>
+  ) : (
+    children || null
   );
 };

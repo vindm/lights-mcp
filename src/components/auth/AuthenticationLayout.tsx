@@ -16,6 +16,8 @@ import Logo from '../../assets/logo.svg';
 */
 
 import backImg from './Abstraction.png';
+import Loader from '#/src/components/Loader';
+import React from 'react';
 
 export default function AuthenticationLayout(props) {
   return (
@@ -40,6 +42,14 @@ export default function AuthenticationLayout(props) {
     </div>
   );
 }
+
+export const AuthLoading = () => (
+  <AuthenticationLayout>
+    <div className='flex items-center justify-center h-48'>
+      <Loader size={'large'} />
+    </div>
+  </AuthenticationLayout>
+);
 
 function BetaLabel() {
   return (

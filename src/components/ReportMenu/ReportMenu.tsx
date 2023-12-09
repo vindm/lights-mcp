@@ -140,9 +140,9 @@ export default function ReportMenu() {
       <div className='px-6'>
         <Skeleton className={'h-9 w-32 mb-6'} />
         <div className={'flex flex-col gap-y-2'}>
-          <Skeleton wFull />
-          <Skeleton wFull />
-          <Skeleton wFull />
+          <Skeleton wFull className={'h-8'} />
+          <Skeleton wFull className={'h-8'} />
+          <Skeleton wFull className={'h-8'} />
         </div>
       </div>
     );
