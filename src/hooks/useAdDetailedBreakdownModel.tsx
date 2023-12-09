@@ -7,9 +7,17 @@ import {
   createInterval
 } from './AdBreakdownModel';
 import { CalendarDate } from '@internationalized/date';
+import { Breakdown } from '#/src/types/Breakdown';
 
-const shouldIncludeThumbnail = (breakdown: string) =>
-  ['adId', 'adName', 'adsetName', 'campaignName', 'videoName', 'imageName'].includes(breakdown);
+const shouldIncludeThumbnail = (breakdown: Breakdown) =>
+  [
+    Breakdown.AD_ID,
+    Breakdown.AD_NAME,
+    Breakdown.ADSET_NAME,
+    Breakdown.CAMPAIGN_NAME,
+    Breakdown.VIDEO_ASSET,
+    Breakdown.IMAGE_ASSET
+  ].includes(breakdown);
 
 function createAdBreakdownObj(
   modelData: AdBreakdownModelValue,
@@ -107,7 +115,7 @@ function init(initValue: any): AdBreakdownModelValue {
     workspaceId: initValue.workspaceId,
     adsAccountId: initValue.adsAccountId,
     period: initValue.period?.start ? createPeriod(initValue.period) : createInterval(14),
-    breakdown: initValue.breakdown || 'adName',
+    breakdown: initValue.breakdown || Breakdown.AD_NAME,
     measurements: initValue.measurements || [
       { label: 'Spend', value: 'spend', type: 'sum' },
       { label: 'Clicks', value: 'clicks', type: 'sum' }

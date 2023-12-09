@@ -13,6 +13,7 @@ import { VideoPlayerModal } from './VideoPlayerModal';
 import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import { useVisualizationMeasurements } from '#/src/components/visualizations/useVisualizationMeasurements';
 import GalleryChart from '#/src/components/visualizations/GalleryChart/GalleryChart';
+import { Breakdown } from '#/src/types/Breakdown';
 
 interface AdBreakdownSidbarProps {
   data: any;
@@ -28,7 +29,7 @@ export default function AdBreakdownSidebar(props: AdBreakdownSidbarProps) {
   const input = useMemo(() => {
     return deepClone({
       ...props.modelValue,
-      breakdown: 'adId',
+      breakdown: Breakdown.AD_ID,
       filters: [
         {
           operator: 'AND',

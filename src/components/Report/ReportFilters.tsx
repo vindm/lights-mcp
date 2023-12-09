@@ -1,22 +1,55 @@
 import React, { useMemo } from 'react';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { platformOptions } from '#/src/constants/PlatformOptions';
-import MenuFilter from '#/src/components/filters/MenuFilter';
+import MenuFilter, { MenuFilterOption } from '#/src/components/filters/MenuFilter';
 import DateRangeFilter from '#/src/components/filters/DateRangeFilter';
 import AdBreakdownFilterButton from '#/src/components/filters/AdBreakdownFilterButton';
 import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
 import { MeasurementOption } from '#/src/api/datamodel';
 import { AdsAccount } from '#/src/types/Workspace';
+import { Breakdown } from '#/src/types/Breakdown';
 
-const breakdownOptions = [
-  { label: 'Ad name', value: 'adName' },
-  { label: 'Adset name', value: 'adsetName' },
-  { label: 'Campaign name', value: 'campaignName' },
-  { label: 'Video', value: 'videoAsset' },
-  { label: 'Image', value: 'imageAsset' },
-  { label: 'Copy', value: 'body' },
-  { label: 'Headline', value: 'title' },
-  { label: 'Landing page', value: 'landingPage' }
+const breakdownOptions: MenuFilterOption[] = [
+  {
+    label: 'Ad name',
+    value: Breakdown.AD_NAME,
+    tooltip: 'Group together ads with identical names or post IDs.'
+  },
+  {
+    label: 'Adset name',
+    value: Breakdown.ADSET_NAME,
+    tooltip: 'Group together ads with identical Adset names.'
+  },
+  {
+    label: 'Campaign name',
+    value: Breakdown.CAMPAIGN_NAME,
+    tooltip: 'Group together ads with identical Campaign names.'
+  },
+  {
+    label: 'Video',
+    value: Breakdown.VIDEO_ASSET,
+    tooltip: 'Group together results from ads with current identical videos.'
+  },
+  {
+    label: 'Image',
+    value: Breakdown.IMAGE_ASSET,
+    tooltip: 'Group together results from ads with current identical images.'
+  },
+  {
+    label: 'Copy',
+    value: Breakdown.COPY,
+    tooltip: 'Group together results from ads with current identical copy.'
+  },
+  {
+    label: 'Headline',
+    value: Breakdown.HEADLINE,
+    tooltip: 'Group together results from ads with current identical headlines.'
+  },
+  {
+    label: 'Landing page',
+    value: Breakdown.LANDING_PAGE,
+    tooltip: 'Group together results from ads that lead to current identical landing pages.'
+  }
 ];
 
 export const ReportFilters: React.FC<{

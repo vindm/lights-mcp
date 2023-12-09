@@ -9,8 +9,9 @@ import {
   useReactTable
 } from '@tanstack/react-table';
 import { AdBreakdownResult, MeasurementOption, ModelFields } from '#/src/api/datamodel';
-import { pluralize } from '#/src/utils/pluralize';
 import { FieldQuery } from '#/src/types/FieldQuery';
+import { Breakdown } from '#/src/types/Breakdown';
+import { pluralize } from '#/src/utils/pluralize';
 import { objectHash } from '#/src/utils/objectHash';
 import { AdBreakdownModel, ChartType } from '#/src/hooks/AdBreakdownModel';
 import { useScrollSync } from '#/src/hooks/useScrollSync';
@@ -374,11 +375,13 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                               <span className={'truncate font-medium'}>
                                 {flexRender(cell.column.columnDef.cell, cell.getContext())}
                               </span>
-                              {modelData.breakdown !== 'adId' && row.original.countAdId && (
-                                <span className='text-gray-500'>
-                                  {row.original.countAdId} {pluralize(row.original.countAdId, 'ad')}
-                                </span>
-                              )}
+                              {modelData.breakdown !== Breakdown.AD_ID &&
+                                row.original.countAdId && (
+                                  <span className='text-gray-500'>
+                                    {row.original.countAdId}{' '}
+                                    {pluralize(row.original.countAdId, 'ad')}
+                                  </span>
+                                )}
                             </div>
                           </div>
                         ) : (
