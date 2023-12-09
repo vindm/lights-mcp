@@ -65,16 +65,13 @@ export function SVGThumbnail(
         ry='4'
         className={classNames(
           `imageBorder stroke-2 stroke-${color}`,
-          loading ? 'fill-white' : 'fill-transparent'
+          loading ? 'fill-black/10 animate-pulse' : 'fill-transparent'
         )}
       />
-      {loading ? (
-        <SVGLoader x={x + size / 2 - 16 / 2} y={y + size / 2 - 16 / 2} width={16} height={16} />
-      ) : null}
       {title ? (
         <text
           textAnchor={'middle'}
-          className='text-xs'
+          className='text-xs font-medium font-sans'
           x={props.x}
           y={y + 48 + 20}
           width={xBandwidth}

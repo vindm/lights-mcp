@@ -1,12 +1,18 @@
 import React from 'react';
 import classNames from 'classnames';
-import { ArrowTrendingUpIcon, ChartBarIcon, TableCellsIcon } from '@heroicons/react/20/solid';
+import {
+  ArrowTrendingUpIcon,
+  ChartBarIcon,
+  TableCellsIcon,
+  Squares2X2Icon
+} from '@heroicons/react/20/solid';
 import { ChartType } from '#/src/hooks/AdBreakdownModel';
 import Button from '#/src/components/Button';
 
 const VIEWS = [
   ChartType.BAR,
   ChartType.LINE
+  // ChartType.GALLERY
   // ChartType.TABLE
 ];
 
@@ -22,6 +28,10 @@ const VIEWS_DECL = {
   [ChartType.TABLE]: {
     title: 'Table',
     Icon: TableCellsIcon
+  },
+  [ChartType.GALLERY]: {
+    title: 'Gallery',
+    Icon: Squares2X2Icon
   }
 };
 
