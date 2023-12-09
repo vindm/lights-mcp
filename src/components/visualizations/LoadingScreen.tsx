@@ -33,7 +33,7 @@ export function LoadingScreen(props: LoadingScreenProps) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
         >
-          <div className='absolute top-1/3 left-1/2 -translate-x-1/2'>
+          <div className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'>
             <Loader size={'large'} />
             {/*<div className='text-sm text-center mt-2 '>{statusText} </div>*/}
             {/*<div className='text-xs text-center'>{statusPercentage}</div>*/}

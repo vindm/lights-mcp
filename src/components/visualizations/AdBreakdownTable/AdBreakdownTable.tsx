@@ -1,5 +1,5 @@
 'use client';
-import React, { useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import classNames from 'classnames';
 import {
   createColumnHelper,
@@ -74,17 +74,21 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
 
   const modelData = model.modelData;
 
-  const dataFields = useMemo(
-    () =>
-      model
-        .compileForViz(ChartType.TABLE)
-        .fields.filter((it: FieldQuery) => !['FILTER', 'SORT'].includes(it.type))
-        .map((it: FieldQuery) => it.name)
-        .filter((it: FieldQuery['name']) => it != 'countAdId' && it != 'thumbnailUrl')
-        .map((k: FieldQuery['name']) => (modelFields || []).find((it) => k == it.propertyName))
-        .filter(Boolean),
-    [model, modelFields]
-  );
+  const dataFields = useMemo(() => {
+    const dataFields = model
+      .compileForViz(ChartType.TABLE)
+      .fields.filter((it: FieldQuery) => !['FILTER', 'SORT'].includes(it.type))
+      .map((it: FieldQuery) => it.name)
+      .filter((it: FieldQuery['name']) => it != 'countAdId' && it != 'thumbnailUrl')
+      .map((k: FieldQuery['name']) => (modelFields || []).find((it) => k == it.propertyName))
+      .filter(Boolean);
+
+    return dataFields?.length
+      ? dataFields
+      : new Array(10).fill('').map((item, i) => ({
+          propertyName: `placeholder_${i}`
+        }));
+  }, [model, modelFields]);
 
   const columns = useMemo(
     () =>
@@ -123,7 +127,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
       {}
     );
 
-    return [placeholderCells, placeholderCells, placeholderCells].filter(Boolean);
+    return [placeholderCells, placeholderCells, placeholderCells];
   }, [dataFields]);
 
   const table = useReactTable({
@@ -199,15 +203,16 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
           <div
             className='flex gap-1 bg-gray-50 border border-b-0 border-l-0 border-neutral-2 rounded-t'
             style={{
-              width: headerGroups.reduce(
-                (acc, headerGroup) =>
-                  acc +
-                  headerGroup.headers.reduce(
-                    (acc, header, i) => acc + getHeaderSize(i, headerGroup.headers, props.width),
-                    0
-                  ),
-                0
-              )
+              width:
+                headerGroups.reduce(
+                  (acc, headerGroup) =>
+                    acc +
+                    headerGroup.headers.reduce(
+                      (acc, header, i) => acc + getHeaderSize(i, headerGroup.headers, props.width),
+                      0
+                    ),
+                  0
+                ) || '100%'
             }}
           >
             <div className={'sticky left-0 z-20 p-2 border-l rounded-t'}>
@@ -430,7 +435,7 @@ const AllItemsSelectionCheckbox: React.FC<
 > = (props) => {
   const { label, visualizedItems, onChange, ...rest } = props;
 
-  return (
+  return label ? (
     <div className={'flex gap-x-2 items-center'}>
       {props.isDisabled ? null : (
         <Checkbox
@@ -443,7 +448,7 @@ const AllItemsSelectionCheckbox: React.FC<
       {visualizedItems.length} {pluralize(visualizedItems.length, label.toLowerCase() || 'group')}{' '}
       selected
     </div>
-  );
+  ) : null;
 };
 
 const ItemSelectionCheckbox: React.FC<

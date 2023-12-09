@@ -23,7 +23,7 @@ export const Thumbnail = (props: Partial<HTMLImageElement>) => {
         <>
           {loading ? (
             // <Loader className={'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'} />
-            <Skeleton className={'absolute top-0 left-0 h-full w-full'} />
+            <Skeleton wFull hFull className={'absolute top-0 left-0'} />
           ) : null}
           <img
             alt={'Ad image'}

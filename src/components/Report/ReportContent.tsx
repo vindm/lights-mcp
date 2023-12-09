@@ -74,81 +74,83 @@ export function ReportContent(props: ReportContent) {
       </div>
 
       <ParentSize>
-        {(parent) => (
-          <>
-            {isCompleted && selectedChartType === ChartType.BAR && (
-              <BarChart
-                model={model}
-                modelFields={modelFields || []}
-                isModelUpdating={isLoading}
-                measurementOptions={measurementOptions}
-                visualizedItems={visualizedItems}
-                visualizedItemsColorScale={visualizedItemsColorScale}
-                visualizedMeasurementsColorScale={visualizedMeasurementsColorScale}
-                onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
-                width={parent.width}
-                height={450}
-                disabled={props.disabled}
-                openData={setModalData}
-              />
-            )}
-            {isCompleted && selectedChartType === ChartType.LINE && (
-              <LineChart
-                model={model}
-                modelFields={modelFields || []}
-                isModelUpdating={isLoading}
-                measurementOptions={measurementOptions}
-                visualizedItems={visualizedItems}
-                visualizedItemsColorScale={visualizedItemsColorScale}
-                onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
-                width={parent.width}
-                height={450}
-                disabled={props.disabled}
-                openData={setModalData}
-              />
-            )}
-            {isCompleted && selectedChartType === ChartType.GALLERY && (
-              <GalleryChart
-                model={model}
-                modelFields={modelFields || []}
-                isModelUpdating={isLoading}
-                measurementOptions={measurementOptions}
-                visualizedItems={visualizedItems}
-                visualizedItemsColorScale={visualizedItemsColorScale}
-                visualizedMeasurementsColorScale={visualizedMeasurementsColorScale}
-                onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
-                width={parent.width}
-                height={450}
-                disabled={props.disabled}
-                openData={setModalData}
-              />
-            )}
-
-            <div className='mt-6 -mr-10'>
-              {isCompleted && (
-                <AdBreakdownTable
-                  data={tableData}
-                  disabled={props.disabled}
-                  loading={isLoading}
+        {(parent) =>
+          !parent.width ? null : (
+            <>
+              {isCompleted && selectedChartType === ChartType.BAR && (
+                <BarChart
                   model={model}
                   modelFields={modelFields || []}
-                  width={parent.width}
-                  openData={setModalData}
+                  isModelUpdating={isLoading}
+                  measurementOptions={measurementOptions}
                   visualizedItems={visualizedItems}
-                  visualizedItemsLimit={visualizedItemsLimit}
                   visualizedItemsColorScale={visualizedItemsColorScale}
-                  onVisualizedItemsChanged={handleVisualizedItemsChanged}
-                  onAllVisualizedItemsChanged={handleAllVisualizedItemsChanged}
-                  measurementOptions={measurementOptions || []}
-                  visualizedMeasurements={visualizedMeasurements}
-                  visualizedMeasurementsLimit={visualizedMeasurementsLimit}
                   visualizedMeasurementsColorScale={visualizedMeasurementsColorScale}
                   onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
+                  width={parent.width}
+                  height={450}
+                  disabled={props.disabled}
+                  openData={setModalData}
                 />
               )}
-            </div>
-          </>
-        )}
+              {isCompleted && selectedChartType === ChartType.LINE && (
+                <LineChart
+                  model={model}
+                  modelFields={modelFields || []}
+                  isModelUpdating={isLoading}
+                  measurementOptions={measurementOptions}
+                  visualizedItems={visualizedItems}
+                  visualizedItemsColorScale={visualizedItemsColorScale}
+                  onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
+                  width={parent.width}
+                  height={450}
+                  disabled={props.disabled}
+                  openData={setModalData}
+                />
+              )}
+              {isCompleted && selectedChartType === ChartType.GALLERY && (
+                <GalleryChart
+                  model={model}
+                  modelFields={modelFields || []}
+                  isModelUpdating={isLoading}
+                  measurementOptions={measurementOptions}
+                  visualizedItems={visualizedItems}
+                  visualizedItemsColorScale={visualizedItemsColorScale}
+                  visualizedMeasurementsColorScale={visualizedMeasurementsColorScale}
+                  onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
+                  width={parent.width}
+                  height={450}
+                  disabled={props.disabled}
+                  openData={setModalData}
+                />
+              )}
+
+              <div className='mt-6 -mr-10'>
+                {isCompleted && (
+                  <AdBreakdownTable
+                    data={tableData}
+                    disabled={props.disabled}
+                    loading={isLoading}
+                    model={model}
+                    modelFields={modelFields || []}
+                    width={parent.width}
+                    openData={setModalData}
+                    visualizedItems={visualizedItems}
+                    visualizedItemsLimit={visualizedItemsLimit}
+                    visualizedItemsColorScale={visualizedItemsColorScale}
+                    onVisualizedItemsChanged={handleVisualizedItemsChanged}
+                    onAllVisualizedItemsChanged={handleAllVisualizedItemsChanged}
+                    measurementOptions={measurementOptions || []}
+                    visualizedMeasurements={visualizedMeasurements}
+                    visualizedMeasurementsLimit={visualizedMeasurementsLimit}
+                    visualizedMeasurementsColorScale={visualizedMeasurementsColorScale}
+                    onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
+                  />
+                )}
+              </div>
+            </>
+          )
+        }
       </ParentSize>
     </div>
   );

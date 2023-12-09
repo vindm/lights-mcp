@@ -20,6 +20,7 @@ import AdvancedBarGroup from './AdvancedBarGroup';
 import { BarChartContext } from './BarChartContext';
 import { BarGroupTooltip } from './BarGroupTooltip';
 import { XTick } from './XTick';
+import { Skeleton } from '#/src/components/Skeleton/Skeleton';
 
 type BarChartProps = {
   model: AdBreakdownModel;
@@ -137,7 +138,7 @@ export default function BarChart(props: BarChartProps) {
       model={model}
       selectedChartType={ChartType.BAR}
       chartOptions={
-        measurementOptions && (
+        measurementOptions ? (
           <MetricsTags
             className='flex-1'
             value={modelData.vizMeasurements?.BAR}
@@ -147,6 +148,11 @@ export default function BarChart(props: BarChartProps) {
             colorScale={visualizedMeasurementsColorScale}
             onChange={onVisualizedMeasurementsChanged}
           />
+        ) : (
+          <div className={'flex flex-1 gap-x-2'}>
+            <Skeleton className={'w-24'} />
+            <Skeleton className={'w-24'} />
+          </div>
         )
       }
     >
