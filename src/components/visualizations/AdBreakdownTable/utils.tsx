@@ -15,9 +15,11 @@ export const getFieldDefaultColumnSize = (
           2 -
           fields
             .slice(1)
-            .reduce((acc, f) => acc + (COL_SIZES[f.propertyName] || 350) + checkboxSize, 0)
+            .reduce((acc, f) => acc + (COL_SIZES[f.propertyName] || 150) + checkboxSize, 0)
       )
-    : COL_SIZES[fields[index].propertyName] || Number.MAX_SAFE_INTEGER;
+    : COL_SIZES[fields[index].propertyName]
+    ? COL_SIZES[fields[index].propertyName] + checkboxSize
+    : Number.MAX_SAFE_INTEGER;
 };
 
 export const getHeaderSize = (
@@ -27,7 +29,7 @@ export const getHeaderSize = (
 ) => {
   const header = headers[index];
   const baseSize =
-    (header.getSize() === Number.MAX_SAFE_INTEGER ? 150 : header.getSize()) + checkboxSize;
+    header.getSize() === Number.MAX_SAFE_INTEGER ? 150 + checkboxSize : header.getSize();
 
   if (index === headers.length - 1) {
     return Math.max(
@@ -48,8 +50,7 @@ export const getCellSize = (
 ) => {
   const cell = cells[index];
   const baseSize =
-    (cell.column.getSize() === Number.MAX_SAFE_INTEGER ? 150 : cell.column.getSize()) +
-    checkboxSize;
+    cell.column.getSize() === Number.MAX_SAFE_INTEGER ? 150 + checkboxSize : cell.column.getSize();
 
   if (index === cells.length - 1) {
     return Math.max(

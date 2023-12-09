@@ -85,7 +85,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
 
     return dataFields?.length
       ? dataFields
-      : new Array(10).fill('').map((item, i) => ({
+      : new Array(5).fill('').map((item, i) => ({
           propertyName: `placeholder_${i}`
         }));
   }, [model, modelFields]);
