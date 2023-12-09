@@ -15,7 +15,7 @@ export const DropdownMenuSearchField: React.FC<TextInputProps> = (props) => {
         withClose
         placeholder={'Search...'}
         size={'small'}
-        color={'neutral'}
+        color={'default'}
         icon={MagnifyingGlassIcon}
         {...rest}
       />
