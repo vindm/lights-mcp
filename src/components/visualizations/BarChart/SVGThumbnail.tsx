@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import classNames from 'classnames';
-import { SVGLoader } from '#/src/components/Loader';
 
 export function SVGThumbnail(
   props: Partial<React.SVGProps<SVGImageElement>> & {
@@ -28,6 +27,18 @@ export function SVGThumbnail(
       pointerEvents={'bounding-box'}
       onClick={onClick}
     >
+      <rect
+        x={x - 2}
+        y={y - 2}
+        width={size + 4}
+        height={size + 4}
+        rx='4'
+        ry='4'
+        className={classNames(
+          `imageBorder stroke-2 stroke-${color}`,
+          loading ? 'fill-black/10 animate-pulse' : 'fill-transparent'
+        )}
+      />
       {failed ? (
         <svg
           x={x - 2.25 + size / 2 - 19.5 / 2}
@@ -56,25 +67,10 @@ export function SVGThumbnail(
           }}
         />
       )}
-      <rect
-        x={x - 2}
-        y={y - 2}
-        width={size + 4}
-        height={size + 4}
-        rx='4'
-        ry='4'
-        className={classNames(
-          `imageBorder stroke-2 stroke-${color}`,
-          loading ? 'fill-white' : 'fill-transparent'
-        )}
-      />
-      {loading ? (
-        <SVGLoader x={x + size / 2 - 16 / 2} y={y + size / 2 - 16 / 2} width={16} height={16} />
-      ) : null}
       {title ? (
         <text
           textAnchor={'middle'}
-          className='text-xs'
+          className='text-xs font-medium font-sans'
           x={props.x}
           y={y + 48 + 20}
           width={xBandwidth}

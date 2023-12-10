@@ -17,7 +17,7 @@ export const XTick = (props: TickRendererProps) => {
   const truncatedText =
     formatedText.length > 15 ? formatedText.substring(0, 15) + '...' : formatedText;
 
-  if (item && context.includeThumbnail) {
+  if (item && context.includeThumbnail && item['thumbnailUrl']) {
     return (
       <SVGThumbnail
         x={props.x}
@@ -34,7 +34,13 @@ export const XTick = (props: TickRendererProps) => {
   } else {
     return (
       <g>
-        <text {...props} y={props.y} width={context.xBandwidth}>
+        <text
+          textAnchor={'middle'}
+          className='text-xs font-sans font-medium'
+          x={props.x}
+          y={props.y}
+          width={context.xBandwidth}
+        >
           {truncatedText}
         </text>
       </g>

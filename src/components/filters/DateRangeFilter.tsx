@@ -18,6 +18,7 @@ import Button, { ButtonProps } from '../Button';
 
 type DateRangeFilterProps = {
   size: ButtonProps['size'];
+  buttonProps?: ButtonProps;
   value?: {
     period: string;
   };

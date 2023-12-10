@@ -51,7 +51,7 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
         {...rest}
         className={classNames(
           rest.className,
-          'rounded w-full appearance-none focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-5 transition ease-in-out duration-150',
+          'rounded w-full appearance-none focus:outline-none focus:ring-1 focus:ring-inset focus:ring-primary-5 transition ease-in-out duration-150',
           { 'leading-4 py-1.5 px-2 text-sm': size === 'small' },
           { 'leading-4 py-2 px-3 text-md sm:text-sm sm:leading-6': size === 'medium' },
           { 'pr-6': withClose && size === 'small' },

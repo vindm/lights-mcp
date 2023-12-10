@@ -5,15 +5,18 @@
 import { useEffect, useMemo, useState } from 'react';
 import { FieldQuery } from '../types/FieldQuery';
 import { CalendarDate, getLocalTimeZone, today } from '@internationalized/date';
+import { Breakdown } from '#/src/types/Breakdown';
+import { Workspace } from '#/src/types/Workspace';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { Workspace } from '../types/Workspace';
 import { BAR_METRICS_LIMIT } from '#/src/components/visualizations/BarChart/utils';
 import { LINE_METRICS_LIMIT } from '#/src/components/visualizations/LineChart/uitls';
+import { GALLERY_METRICS_LIMIT } from '#/src/components/visualizations/GalleryChart/utils';
 
 export enum ChartType {
   BAR = 'BAR',
   LINE = 'LINE',
-  TABLE = 'TABLE'
+  TABLE = 'TABLE',
+  GALLERY = 'GALLERY'
 }
 
 export enum Platform {
@@ -27,7 +30,7 @@ export interface AdBreakdownModelValue {
   adsAccountId?: string;
   selectedChartType: ChartType;
   period: any;
-  breakdown: string;
+  breakdown: Breakdown;
   sort: { field: string; direction: string }[];
   filters: any;
   measurements: any;
@@ -57,8 +60,15 @@ export interface AdBreakdownModel {
   postProcessing?(result: any[]): any[];
 }
 
-const shouldIncludeThumbnail = (breakdown: string) =>
-  ['adId', 'adName', 'adsetName', 'campaignName', 'videoAsset', 'imageAsset'].includes(breakdown);
+const shouldIncludeThumbnail = (breakdown: Breakdown) =>
+  [
+    Breakdown.AD_ID,
+    Breakdown.AD_NAME,
+    Breakdown.ADSET_NAME,
+    Breakdown.CAMPAIGN_NAME,
+    Breakdown.VIDEO_ASSET,
+    Breakdown.IMAGE_ASSET
+  ].includes(breakdown);
 
 function createDate(obj: any) {
   return new CalendarDate(obj.year, obj.month, obj.day);
@@ -79,6 +89,10 @@ function init(
 ): AdBreakdownModelValue {
   const barVizMeasurements = initValue.vizMeasurements?.BAR?.slice(0, BAR_METRICS_LIMIT);
   const lineVizMeasurements = initValue.vizMeasurements?.LINE?.slice(0, LINE_METRICS_LIMIT);
+  const galleryVizMeasurements = initValue.vizMeasurements?.GALLERY?.slice(
+    0,
+    GALLERY_METRICS_LIMIT
+  );
   const tableVizMeasurements = initValue.vizMeasurements?.TABLE;
 
   return {
@@ -87,7 +101,7 @@ function init(
       initValue.adsAccountId ||
       (workspace.adsAccount.length > 0 ? workspace?.adsAccount[0].id : undefined),
     period: initValue.period?.start ? createPeriod(initValue.period) : createInterval(14),
-    breakdown: initValue.breakdown || 'adName',
+    breakdown: initValue.breakdown || Breakdown.AD_NAME,
     measurements: [
       { label: 'Spend', value: 'spend', type: 'sum' },
       { label: 'Clicks', value: 'clicks', type: 'sum' }
@@ -98,6 +112,7 @@ function init(
     vizMeasurements: {
       BAR: barVizMeasurements?.length ? barVizMeasurements : ['spend', 'clicks'],
       LINE: lineVizMeasurements?.length ? lineVizMeasurements : ['spend'],
+      GALLERY: galleryVizMeasurements?.length ? galleryVizMeasurements : ['spend', 'clicks'],
       TABLE: tableVizMeasurements?.length
         ? tableVizMeasurements
         : ['spend', 'clicks', 'views', 'reach']
@@ -105,7 +120,8 @@ function init(
     vizAttributes: {
       BAR: initValue.vizAttributes?.BAR || [],
       LINE: initValue.vizAttributes?.LINE || [],
-      TABLE: initValue.vizAttributes?.TABLE || []
+      TABLE: initValue.vizAttributes?.TABLE || [],
+      GALLERY: initValue.vizAttributes?.GALLERY || []
     }
   };
 }
@@ -185,7 +201,7 @@ function createAdBreakdownObj(
           ...modelData.vizAttributes[viz].map((it) => ({ name: it, type: 'DIMENSION' })),
           ...modelData.vizMeasurements[viz].map((it) => ({ name: it })),
           viz == 'LINE' && { name: 'dateStart', type: 'DIMENSION' },
-          viz == 'TABLE' && { name: 'countAdId' },
+          { name: 'countAdId' },
           ...modelData.sort.map((it) => ({
             name: it.field,
             type: 'SORT',

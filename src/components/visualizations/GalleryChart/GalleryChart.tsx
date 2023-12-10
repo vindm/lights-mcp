@@ -1,0 +1,128 @@
+import React from 'react';
+import { PhotoIcon } from '@heroicons/react/24/outline';
+import { MeasurementOption, ModelFields } from '#/src/api/datamodel';
+import { AdBreakdownModel, ChartType } from '#/src/hooks/AdBreakdownModel';
+import MetricsTags from '#/src/components/metrics/MetricsTags';
+import { ItemVisualized, MeasurementVisualized } from '../types';
+import { ChartLayout } from '../ChartLayout';
+import { MetricsList } from '../MetricsList';
+import { Thumbnail } from '../Thumbnail';
+import { GALLERY_METRICS_LIMIT } from './utils';
+import { LoadingScreen } from '#/src/components/visualizations/LoadingScreen';
+import classNames from 'classnames';
+import { truncateText } from '#/src/utils/truncateText';
+import { useVisualizationQueryResult } from '#/src/components/visualizations/useVisualizationQueryResult';
+
+type GalleryChartProps = {
+  model: AdBreakdownModel;
+  isModelUpdating?: boolean;
+  width: number;
+  height: number;
+  openData?: (item: any) => void;
+  modelFields: ModelFields[];
+  disabled?: boolean;
+  measurementOptions?: MeasurementOption[];
+  visualizedItems: ItemVisualized[];
+  visualizedItemsColorScale: (key: string) => string;
+  visualizedMeasurementsColorScale: (key: string) => string;
+  onVisualizedMeasurementsChanged: (items: MeasurementVisualized[]) => void;
+};
+
+export default function GalleryChart(props: GalleryChartProps) {
+  const {
+    model,
+    isModelUpdating,
+    visualizedItems,
+    modelFields,
+    measurementOptions,
+    visualizedMeasurementsColorScale,
+    onVisualizedMeasurementsChanged
+  } = props;
+
+  const { result, isLoading, data, keys, loadedBreakdown, includeThumbnail } =
+    useVisualizationQueryResult({
+      type: ChartType.GALLERY,
+      model,
+      isModelUpdating,
+      visualizedItems
+    });
+
+  const modelData = model.modelData;
+
+  return (
+    <ChartLayout
+      model={model}
+      selectedChartType={ChartType.GALLERY}
+      chartOptions={
+        measurementOptions && (
+          <MetricsTags
+            className='flex-1'
+            value={modelData.vizMeasurements?.GALLERY}
+            options={measurementOptions}
+            disabled={props.disabled}
+            limit={GALLERY_METRICS_LIMIT}
+            colorScale={visualizedMeasurementsColorScale}
+            onChange={onVisualizedMeasurementsChanged}
+          />
+        )
+      }
+    >
+      <div className={'relative'}>
+        <LoadingScreen
+          height={props.height}
+          queryResult={result}
+          isLoading={isLoading}
+          isInitialLoading={isLoading && !data?.length}
+        />
+        {data ? (
+          <div
+            className={classNames('grid gap-4 py-4')}
+            style={{
+              minHeight: props.height,
+              gridTemplateColumns: `repeat(${Math.floor(props.width / 250)}, minmax(0, 1fr))`
+            }}
+          >
+            {data.map((item) => {
+              return (
+                <div key={item[loadedBreakdown]} className={'rounded border border-neutral-2'}>
+                  {item.thumbnailUrl && includeThumbnail ? (
+                    <div className={'relative'}>
+                      <Thumbnail src={item.thumbnailUrl} className={'rounded-t w-full h-full'} />
+                      <div
+                        className={
+                          'absolute bottom-3 left-3 flex items-center p-2 gap-x-2 bg-black/50 rounded'
+                        }
+                      >
+                        <PhotoIcon className={'w-6 h-6 text-white'} />
+                        <span className={'text-sm text-white'}>Image</span>
+                      </div>
+                    </div>
+                  ) : (
+                    <div
+                      className={
+                        'bg-gray-50 flex flex-1 aspect-square items-center justify-center p-4'
+                      }
+                    >
+                      <span className={'font-medium text-sm text-gray-900 text-center break-all'}>
+                        {truncateText(item[loadedBreakdown] || 'None', 144)}
+                      </span>
+                    </div>
+                  )}
+                  <div className={'flex flex-col py-3 px-4 gap-y-2 text-sm'}>
+                    {model.includeThumbnail() ? (
+                      <h3 className={'truncate text-sm font-semibold'}>{item[loadedBreakdown]}</h3>
+                    ) : null}
+                    <MetricsList
+                      items={keys.map((key) => ({ key, value: item[key] }))}
+                      modelFields={modelFields}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : null}
+      </div>
+    </ChartLayout>
+  );
+}

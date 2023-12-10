@@ -1,11 +1,12 @@
 import React from 'react';
 import { NumericFormat } from 'react-number-format';
+import { Breakdown } from '#/src/types/Breakdown';
 
 export const lineColor = 'rgb(239, 236, 227)';
 export const labelColor = 'rgb(75, 85, 99)';
 
 export const formatBreakdownLabel = (breakdown: string, label: string) =>
-  breakdown === 'landingPage' ? formatURLLabel(label) : label;
+  breakdown === Breakdown.LANDING_PAGE ? formatURLLabel(label) : label;
 
 export const formatURLLabel = (label: string) =>
   (label || '').replace(/^(https?:\/\/)?(www.?)?/, '');

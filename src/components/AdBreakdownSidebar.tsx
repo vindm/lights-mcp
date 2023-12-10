@@ -10,11 +10,14 @@ import deepClone from 'deep-clone';
 import LineChart from './visualizations/LineChart/LineChart';
 import { useAdDetailedBreakdownModel } from '../hooks/useAdDetailedBreakdownModel';
 import { VideoPlayerModal } from './VideoPlayerModal';
-import { useVisualizationData } from '#/src/components/Report/useVisualizationData';
-import { useVisualizationMeasurements } from '#/src/components/Report/useVisualizationMeasurements';
+import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData';
+import { useVisualizationMeasurements } from '#/src/components/visualizations/useVisualizationMeasurements';
+import GalleryChart from '#/src/components/visualizations/GalleryChart/GalleryChart';
+import { Breakdown } from '#/src/types/Breakdown';
 
 interface AdBreakdownSidbarProps {
   data: any;
+  disabled?: boolean;
   closeModal: () => void;
   modelValue: AdBreakdownModelValue;
 }
@@ -26,7 +29,7 @@ export default function AdBreakdownSidebar(props: AdBreakdownSidbarProps) {
   const input = useMemo(() => {
     return deepClone({
       ...props.modelValue,
-      breakdown: 'adId',
+      breakdown: Breakdown.AD_ID,
       filters: [
         {
           operator: 'AND',
@@ -54,8 +57,8 @@ export default function AdBreakdownSidebar(props: AdBreakdownSidbarProps) {
   );
 }
 
-function RenderBreakdown(props: { model: AdBreakdownModel }) {
-  const { model } = props;
+function RenderBreakdown(props: { model: AdBreakdownModel; disabled?: boolean }) {
+  const { model, disabled } = props;
   const modelData = model.modelData;
   const selectedChartType = modelData.selectedChartType || ChartType.BAR;
   const { data: modelFields } = useGetModelFields(modelData.adsAccountId);
@@ -104,7 +107,7 @@ function RenderBreakdown(props: { model: AdBreakdownModel }) {
                 onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
                 width={parent.width}
                 height={450}
-                disabled={props.disabled}
+                disabled={disabled}
                 openData={openData}
               />
             )}
@@ -118,18 +121,34 @@ function RenderBreakdown(props: { model: AdBreakdownModel }) {
                 onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
                 width={parent.width}
                 height={450}
-                disabled={props.disabled}
+                disabled={disabled}
                 openData={openData}
               />
             )}
-            <div className='mt-4'>
+            {selectedChartType === ChartType.GALLERY && (
+              <GalleryChart
+                model={model}
+                modelFields={modelFields || []}
+                measurementOptions={measurementOptions}
+                visualizedItems={visualizedItems}
+                visualizedItemsColorScale={visualizedItemsColorScale}
+                visualizedMeasurementsColorScale={visualizedMeasurementsColorScale}
+                onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
+                width={parent.width}
+                height={450}
+                disabled={disabled}
+                openData={openData}
+              />
+            )}
+
+            <div className='mt-6 -mr-10'>
               <AdBreakdownTable
                 data={tableData}
-                disabled={props.disabled}
                 loading={isLoading}
                 model={model}
                 modelFields={modelFields || []}
                 width={parent.width}
+                disabled={disabled}
                 openData={openData}
                 visualizedItems={visualizedItems}
                 visualizedItemsLimit={visualizedItemsLimit}

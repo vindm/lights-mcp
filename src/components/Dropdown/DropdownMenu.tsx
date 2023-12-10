@@ -92,11 +92,12 @@ export const DropdownMenuSection: React.FC<{
           {header}
         </Header>
       ) : null}
-      {items.map((item) =>
+      {items.map((item, i) =>
         item === DropdownMenuSeparatorPlaceholder ? (
-          <DropdownMenuSeparator />
+          <DropdownMenuSeparator key={i} />
         ) : (
           <DropdownMenuItem
+            key={item.id}
             item={item}
             hidden={Array.from(hiddenKeys).includes(item.id)}
             selectionMode={selectionMode}

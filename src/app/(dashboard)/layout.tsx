@@ -3,10 +3,14 @@ import { useCognitoSession } from '../../context/session/hooks/useCognitoSession
 import { useCognitoUser } from '../../context/session/hooks/useCognitoUser';
 import Page from '../../components/Page/Page';
 import { useWorkspace } from '../../context/session/hooks/useWorkspace';
-import { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import SelectWorkspaceScreen from '../../components/workspace/SelectWorkspaceScreen';
 import ReconnectAdAccountsScreen from '../../components/adAccount/ReconnectAdAccountsScreen';
 import Navigate from '../../components/Navigate';
+import { useGetWorkspaces } from '#/src/api/workspace';
+import { SessionContext } from '#/src/context/session/SessionContext';
+import AuthenticationLayout from '#/src/components/auth/AuthenticationLayout';
+import Loader from '#/src/components/Loader';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -18,6 +22,8 @@ export default function Layout(props: LayoutProps) {
   const fbAccount = useGetFacebookAccount();
   const [reconnectFb, setReconnectFb] = useState<boolean | undefined>(undefined);
   const [workspace] = useWorkspace();
+
+  const session = useContext(SessionContext);
 
   useEffect(() => {
     if (fbAccount?.expiredSession) {
@@ -32,8 +38,19 @@ export default function Layout(props: LayoutProps) {
   if (cognitoUser === null) {
     return <Navigate to='/login' />;
   }
+
   if (cognitoSession === undefined || reconnectFb === undefined) {
     return <div />;
+  }
+
+  if (session?.loading) {
+    return (
+      <AuthenticationLayout>
+        <div className='flex items-center justify-center h-48'>
+          <Loader size={'large'} />
+        </div>
+      </AuthenticationLayout>
+    );
   }
 
   if (!workspace) {

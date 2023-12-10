@@ -8,9 +8,17 @@ import {
   DropdownLabel
 } from '#/src/components/Dropdown';
 
+export type MenuFilterOption = {
+  value: string;
+  imgSrc?: string;
+  label: React.ReactNode;
+  disabled?: boolean;
+  tooltip?: string;
+};
+
 export interface MenuFilterProps
   extends Pick<DropdownProps, 'color' | 'size' | 'buttonProps' | 'disabled' | 'wFull'> {
-  options: { value: string; imgSrc?: string; label: React.ReactNode; disabled?: boolean }[];
+  options: MenuFilterOption[];
   value?: DropdownMenuKey;
   className?: string;
   label?: string;
@@ -46,6 +54,7 @@ export default function MenuFilter(props: MenuFilterProps) {
         onAction={onChange}
         items={options.map((option) => ({
           id: option.value,
+          tooltip: option.tooltip,
           label: (
             <>
               {option.imgSrc && (

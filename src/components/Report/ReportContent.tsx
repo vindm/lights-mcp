@@ -13,14 +13,13 @@ import BarChart from '../visualizations/BarChart/BarChart';
 import LineChart from '../visualizations/LineChart/LineChart';
 import { AdBreakdownTable } from '../visualizations/AdBreakdownTable/AdBreakdownTable';
 import { ReportFilters } from '#/src/components/Report/ReportFilters';
-import { useVisualizationData } from '#/src/components/Report/useVisualizationData';
-import { useVisualizationMeasurements } from '#/src/components/Report/useVisualizationMeasurements';
+import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData';
+import { useVisualizationMeasurements } from '#/src/components/visualizations/useVisualizationMeasurements';
+import GalleryChart from '#/src/components/visualizations/GalleryChart/GalleryChart';
 
 interface ReportContent {
-  id: string;
   block: AdBreakdownModelValue;
   updateFunction?: (data: any) => void;
-  workspaceId: string;
   adAccounts?: AdsAccount[];
   disabled?: boolean;
 }
@@ -28,15 +27,14 @@ interface ReportContent {
 const NOOP = () => null;
 
 export function ReportContent(props: ReportContent) {
-  const updateFunction = props.updateFunction || NOOP;
+  const { block, disabled, adAccounts, updateFunction = NOOP } = props;
 
-  const model = useAdBreakdownModel(props.block, updateFunction);
+  const model = useAdBreakdownModel(block, updateFunction);
   const modelValue = model.modelData;
   const { data: modelFields } = useGetModelFields(modelValue.adsAccountId);
 
   const [modalData, setModalData] = useState<any | null>(null);
   const selectedChartType = modelValue.selectedChartType || ChartType.BAR;
-  const isCompleted = modelValue.adsAccountId && modelValue.breakdown;
 
   const measurementOptions = getMeasurementOptions(modelFields);
 
@@ -62,54 +60,72 @@ export function ReportContent(props: ReportContent) {
       {modalData && (
         <AdBreakdownSidebar
           modelValue={modelValue}
-          disabled={props.disabled}
+          disabled={disabled}
           data={modalData}
           closeModal={() => setModalData(null)}
         />
       )}
 
       <div className='mt-10 flex items-start p-2m gap-6'>
-        <ReportFilters adAccounts={props.adAccounts} model={model} disabled={props.disabled} />
+        <ReportFilters adAccounts={adAccounts} model={model} disabled={disabled} />
       </div>
 
       <ParentSize>
-        {(parent) => (
-          <>
-            {isCompleted && selectedChartType === ChartType.BAR && (
-              <BarChart
-                model={model}
-                modelFields={modelFields || []}
-                measurementOptions={measurementOptions}
-                visualizedItems={visualizedItems}
-                visualizedItemsColorScale={visualizedItemsColorScale}
-                visualizedMeasurementsColorScale={visualizedMeasurementsColorScale}
-                onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
-                width={parent.width}
-                height={450}
-                disabled={props.disabled}
-                openData={setModalData}
-              />
-            )}
-            {isCompleted && selectedChartType === ChartType.LINE && (
-              <LineChart
-                model={model}
-                modelFields={modelFields || []}
-                measurementOptions={measurementOptions}
-                visualizedItems={visualizedItems}
-                visualizedItemsColorScale={visualizedItemsColorScale}
-                onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
-                width={parent.width}
-                height={450}
-                disabled={props.disabled}
-                openData={setModalData}
-              />
-            )}
+        {(parent) =>
+          !parent.width ? null : (
+            <>
+              {selectedChartType === ChartType.BAR && (
+                <BarChart
+                  model={model}
+                  modelFields={modelFields || []}
+                  isModelUpdating={isLoading}
+                  measurementOptions={measurementOptions}
+                  visualizedItems={visualizedItems}
+                  visualizedItemsColorScale={visualizedItemsColorScale}
+                  visualizedMeasurementsColorScale={visualizedMeasurementsColorScale}
+                  onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
+                  width={parent.width}
+                  height={450}
+                  disabled={disabled}
+                  openData={setModalData}
+                />
+              )}
+              {selectedChartType === ChartType.LINE && (
+                <LineChart
+                  model={model}
+                  modelFields={modelFields || []}
+                  isModelUpdating={isLoading}
+                  measurementOptions={measurementOptions}
+                  visualizedItems={visualizedItems}
+                  visualizedItemsColorScale={visualizedItemsColorScale}
+                  onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
+                  width={parent.width}
+                  height={450}
+                  disabled={disabled}
+                  openData={setModalData}
+                />
+              )}
+              {selectedChartType === ChartType.GALLERY && (
+                <GalleryChart
+                  model={model}
+                  modelFields={modelFields || []}
+                  isModelUpdating={isLoading}
+                  measurementOptions={measurementOptions}
+                  visualizedItems={visualizedItems}
+                  visualizedItemsColorScale={visualizedItemsColorScale}
+                  visualizedMeasurementsColorScale={visualizedMeasurementsColorScale}
+                  onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
+                  width={parent.width}
+                  height={450}
+                  disabled={disabled}
+                  openData={setModalData}
+                />
+              )}
 
-            <div className='mt-6'>
-              {isCompleted && (
+              <div className='mt-6 -mr-10'>
                 <AdBreakdownTable
                   data={tableData}
-                  disabled={props.disabled}
+                  disabled={disabled}
                   loading={isLoading}
                   model={model}
                   modelFields={modelFields || []}
@@ -126,10 +142,10 @@ export function ReportContent(props: ReportContent) {
                   visualizedMeasurementsColorScale={visualizedMeasurementsColorScale}
                   onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
                 />
-              )}
-            </div>
-          </>
-        )}
+              </div>
+            </>
+          )
+        }
       </ParentSize>
     </div>
   );
