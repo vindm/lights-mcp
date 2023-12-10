@@ -39,9 +39,8 @@ export default function ReportMenu() {
   const createContentItem = useCreateContentItem((data) => {
     if (!data.isFolder) {
       navigate.push('/report/' + data.id);
-      analytics.track("report.create")
     } else {
-      analytics.track("folder.create")
+      analytics.track("contentItem.create", data)
     }
   });
 
