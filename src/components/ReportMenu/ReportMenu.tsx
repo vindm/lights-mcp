@@ -5,11 +5,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useWorkspace } from '../../context/session/hooks/useWorkspace';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Disposable, Tree, TreeItemIndex, UncontrolledTreeEnvironment } from 'react-complex-tree';
-import {
-  updateContentItemChildrenApi,
-  useCreateContentItem,
-  useGetContentItems
-} from '#/src/api/contentItem';
+import { updateContentItemChildrenApi, useCreateContentItem, useGetContentItems } from '#/src/api/contentItem';
 import { ContentItemUpdateModal } from './ContentItemUpdateModal';
 import data from '@emoji-mart/data';
 import { EventEmitter } from 'react-complex-tree/lib/esnext/EventEmitter';
@@ -19,15 +15,16 @@ import { ReportMenuItem } from './ReportMenuItem';
 import { ContentItemTreeItem } from '../../types/ContentItemTreeItem';
 import { useToTreeItem } from '../../hooks/useToTreeItem';
 import { usePathname, useRouter } from 'next/navigation';
-import Loader from '#/src/components/Loader';
 import { DropdownButtonsMenu } from '#/src/components/Dropdown';
 import { Skeleton } from '#/src/components/Skeleton/Skeleton';
+import { useAnalytics } from "#/src/app/analytics";
 
 init({ data });
 
 export default function ReportMenu() {
   const workspace = useWorkspace()[0];
   const navigate = useRouter();
+  const analytics = useAnalytics();
   const [openRenameModal, setOpenRenameModal] = useState<null | any>(null);
   const [openDeleteModal, setOpenDeleteModal] = useState<null | any>(null);
 
@@ -42,6 +39,9 @@ export default function ReportMenu() {
   const createContentItem = useCreateContentItem((data) => {
     if (!data.isFolder) {
       navigate.push('/report/' + data.id);
+      analytics.track("report.create")
+    } else {
+      analytics.track("folder.create")
     }
   });
 
