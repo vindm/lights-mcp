@@ -55,57 +55,50 @@ export default function Page(props: ApplicationShellProps) {
   } = props;
 
   const { width, isResizing, handleHandlerMouseDown } = useResizableElement({
-    minWidth: 220,
+    minWidth: 180,
     defaultWidth: 320,
     maxWidth: 550,
     direction: 'right'
   });
 
   return (
-    <>
-      <div>
-        <MobileSidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen}>
-          {mobileSidebar}
-        </MobileSidebar>
+    <div>
+      <MobileSidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen}>
+        {mobileSidebar}
+      </MobileSidebar>
 
-        <div className='hidden lg:flex fixed inset-y-0 z-10 flex-col' style={{ width }}>
-          <DesktopSidebar from={from}>{desktopSidebar}</DesktopSidebar>
-          <div
-            className={classNames(
-              'absolute top-0 right-0 bottom-0 w-1 cursor-col-resize select-none touch-none hover:bg-primary-5 transition',
-              isResizing ? 'bg-primary-5' : 'bg-transparent'
-            )}
-            onMouseDown={handleHandlerMouseDown}
-          />
-        </div>
-
-        <div>
-          <div className='lg:hidden sticky top-0 z-10 flex h-16 shrink-0 items-center gap-x-4 border-b border-gray-200 bg-white px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8'>
-            <button
-              type='button'
-              className='-m-2.5 p-2.5 text-gray-700 lg:hidden'
-              onClick={() => setSidebarOpen(true)}
-            >
-              <span className='sr-only'>Open sidebar</span>
-              <Bars3Icon className='h-6 w-6' aria-hidden='true' />
-            </button>
-
-            {/* Separator */}
-            <div className='h-6 w-px bg-gray-200 lg:hidden' aria-hidden='true' />
-
-            <div className='flex flex-1 gap-x-4 self-stretch lg:gap-x-6'>
-              <div className='relative flex flex-1'></div>
-            </div>
-          </div>
-
-          <div className={'flex flex-1 w-full'}>
-            <div className={'hidden lg:block shrink-0'} style={{ width: width }} />
-            <main className='flex flex-1 overflow-hidden bg-white p-6 lg:p-10 [&>*]:w-full'>
-              {children}
-            </main>
-          </div>
-        </div>
+      <div className='hidden lg:fixed lg:inset-y-0 lg:z-10 lg:flex lg:flex-col' style={{ width }}>
+        <DesktopSidebar from={from}>{desktopSidebar}</DesktopSidebar>
+        <div
+          className={classNames(
+            'absolute top-0 right-0 bottom-0 w-1 cursor-col-resize select-none touch-none hover:bg-primary-5 transition',
+            isResizing ? 'bg-primary-5' : 'bg-transparent'
+          )}
+          onMouseDown={handleHandlerMouseDown}
+        />
       </div>
-    </>
+
+      <div className='max-lg:!pl-0' style={{ paddingLeft: width }}>
+        <div className='sticky top-0 z-10 flex h-16 shrink-0 items-center gap-x-4 border-b border-gray-200 bg-white px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8 lg:hidden'>
+          <button
+            type='button'
+            className='-m-2.5 p-2.5 text-gray-700 lg:hidden'
+            onClick={() => setSidebarOpen(true)}
+          >
+            <span className='sr-only'>Open sidebar</span>
+            <Bars3Icon className='h-6 w-6' aria-hidden='true' />
+          </button>
+
+          {/* Separator */}
+          <div className='h-6 w-px bg-gray-200 lg:hidden' aria-hidden='true' />
+
+          <div className='flex flex-1 gap-x-4 self-stretch lg:gap-x-6'>
+            <div className='relative flex flex-1'></div>
+          </div>
+        </div>
+
+        <main className='bg-white p-6 lg:p-10'>{children}</main>
+      </div>
+    </div>
   );
 }

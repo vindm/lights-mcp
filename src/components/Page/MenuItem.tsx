@@ -18,7 +18,7 @@ export function UiMenuItem(props: {
       className={classNames(
         'text-black px-3 py-1',
         current ? 'bg-black/10' : 'hover:bg-black/5',
-        'group flex items-center gap-x-3 rounded-md text-sm leading-6 font-medium cursor-pointer'
+        'group flex items-center gap-x-3 rounded-md text-sm leading-6 font-medium cursor-pointer truncate'
       )}
     >
       {children}
@@ -56,7 +56,7 @@ export default function MenuItem(props: {
     <li key={name} {...rest} ref={innerRef} style={{ margin: 0 }}>
       <UiMenuItem current={current} component={Link} href={href}>
         {icon && <UiIcon icon={icon} current={current} />}
-        {name}
+        <span className={'truncate'}>{name}</span>
       </UiMenuItem>
     </li>
   );

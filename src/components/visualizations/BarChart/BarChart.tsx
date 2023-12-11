@@ -178,8 +178,7 @@ export default function BarChart(props: BarChartProps) {
       <div
         className='relative overflow-x-auto overflow-y-hidden'
         style={{
-          height: `${props.height}px`,
-          width: `${props.width}px`
+          height: `${props.height}px`
         }}
       >
         <LoadingScreen height={props.height} isLoading={isLoading && loadedData?.length > 0} />

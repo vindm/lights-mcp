@@ -121,7 +121,7 @@ export function ReportMenuItem(props: RenderContentItemProps) {
           context.isFocused && 'rct-tree-item-title-container-focused',
           context.isDraggingOver && 'rct-tree-item-title-container-dragging-over',
           context.isSearchMatching && 'rct-tree-item-title-container-search-match',
-          'pl-2 pr-0 py-0.5',
+          'pl-2 pr-0 py-0.5 truncate',
           current ? 'bg-black/10' : 'hover:bg-black/5'
         )}
       >
@@ -142,7 +142,8 @@ export function ReportMenuItem(props: RenderContentItemProps) {
             context.isExpanded && 'rct-tree-item-button-expanded',
             context.isFocused && 'rct-tree-item-button-focused',
             context.isDraggingOver && 'rct-tree-item-button-dragging-over',
-            context.isSearchMatching && 'rct-tree-item-button-search-match'
+            context.isSearchMatching && 'rct-tree-item-button-search-match',
+            'truncate'
           )}
         >
           {item.isFolder ? null : <img src={chartIcon.src} className='shrink-0 w-3' />}
