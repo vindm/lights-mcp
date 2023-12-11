@@ -127,9 +127,9 @@ export function ReportMenuItem(props: RenderContentItemProps) {
       >
         {item.isFolder ? (
           context.isExpanded ? (
-            <ChevronDownIcon className={'mx-1 h-4 w-4'} />
+            <ChevronDownIcon className={'shrink-0  mx-1 h-4 w-4'} />
           ) : (
-            <ChevronRightIcon className={'mx-1 h-4 w-4'} />
+            <ChevronRightIcon className={'shrink-0  mx-1 h-4 w-4'} />
           )
         ) : (
           ''
@@ -145,14 +145,14 @@ export function ReportMenuItem(props: RenderContentItemProps) {
             context.isSearchMatching && 'rct-tree-item-button-search-match'
           )}
         >
-          {item.isFolder ? null : <img src={chartIcon.src} className='w-3' />}
+          {item.isFolder ? null : <img src={chartIcon.src} className='shrink-0 w-3' />}
           <InteractiveComponent
             href={to}
             {...(context.interactiveElementProps as any)}
             className={classNames(
               item.isFolder ? '' : 'pl-3',
               context.isExpanded ? 'font-semibold' : 'font-medium',
-              'flex-1 text-black text-sm'
+              'truncate flex-1 text-black text-sm'
             )}
           >
             <div className={'absolute inset-0'} />

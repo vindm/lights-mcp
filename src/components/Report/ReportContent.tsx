@@ -57,15 +57,6 @@ export function ReportContent(props: ReportContent) {
 
   return (
     <div>
-      {modalData && (
-        <AdBreakdownSidebar
-          modelValue={modelValue}
-          disabled={disabled}
-          data={modalData}
-          closeModal={() => setModalData(null)}
-        />
-      )}
-
       <div className='mt-10 flex items-start p-2m gap-6'>
         <ReportFilters adAccounts={adAccounts} model={model} disabled={disabled} />
       </div>
@@ -74,6 +65,15 @@ export function ReportContent(props: ReportContent) {
         {(parent) =>
           !parent.width ? null : (
             <>
+              {modalData && (
+                <AdBreakdownSidebar
+                  modelValue={modelValue}
+                  disabled={disabled}
+                  data={modalData}
+                  maxWidth={parent.width + 96}
+                  closeModal={() => setModalData(null)}
+                />
+              )}
               {selectedChartType === ChartType.BAR && (
                 <BarChart
                   model={model}

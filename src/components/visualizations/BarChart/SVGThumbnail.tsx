@@ -21,11 +21,14 @@ export function SVGThumbnail(
 
   return (
     <g
-      className={classNames('cursor-pointer text-gray-500', { 'opacity-80': hoverState })}
+      className={classNames('cursor-pointer text-gray-500 truncate max-w-full', {
+        'opacity-80': hoverState
+      })}
       onMouseEnter={() => setHoverState(true)}
       onMouseLeave={() => setHoverState(false)}
       pointerEvents={'bounding-box'}
       onClick={onClick}
+      width={xBandwidth}
     >
       <rect
         x={x - 2}
@@ -70,7 +73,7 @@ export function SVGThumbnail(
       {title ? (
         <text
           textAnchor={'middle'}
-          className='text-xs font-medium font-sans'
+          className='text-xs font-medium font-sans truncate'
           x={props.x}
           y={y + 48 + 20}
           width={xBandwidth}

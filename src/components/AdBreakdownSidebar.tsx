@@ -1,25 +1,26 @@
 'use client';
 import React, { useCallback, useMemo, useState } from 'react';
-import { getMeasurementOptions, useGetModelFields } from '#/src/api/datamodel';
-import Sidebar from './Sidebar';
-import { AdBreakdownModel, AdBreakdownModelValue, ChartType } from '../hooks/AdBreakdownModel';
-import BarChart from './visualizations/BarChart/BarChart';
-import { ParentSize } from '@visx/responsive';
-import { AdBreakdownTable } from './visualizations/AdBreakdownTable/AdBreakdownTable';
 import deepClone from 'deep-clone';
-import LineChart from './visualizations/LineChart/LineChart';
+import { getMeasurementOptions, useGetModelFields } from '#/src/api/datamodel';
+import { Breakdown } from '#/src/types/Breakdown';
+import { AdBreakdownModel, AdBreakdownModelValue, ChartType } from '../hooks/AdBreakdownModel';
 import { useAdDetailedBreakdownModel } from '../hooks/useAdDetailedBreakdownModel';
-import { VideoPlayerModal } from './VideoPlayerModal';
+import { ParentSize } from '@visx/responsive';
+import { AdBreakdownTable } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTable';
+import Sidebar from '#/src/components/Sidebar';
+import { VideoPlayerModal } from '#/src/components/VideoPlayerModal';
 import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import { useVisualizationMeasurements } from '#/src/components/visualizations/useVisualizationMeasurements';
+import LineChart from '#/src/components/visualizations/LineChart/LineChart';
+import BarChart from '#/src/components/visualizations/BarChart/BarChart';
 import GalleryChart from '#/src/components/visualizations/GalleryChart/GalleryChart';
-import { Breakdown } from '#/src/types/Breakdown';
 
 interface AdBreakdownSidbarProps {
   data: any;
   disabled?: boolean;
   closeModal: () => void;
   modelValue: AdBreakdownModelValue;
+  maxWidth: number;
 }
 
 export default function AdBreakdownSidebar(props: AdBreakdownSidbarProps) {
@@ -51,7 +52,12 @@ export default function AdBreakdownSidebar(props: AdBreakdownSidbarProps) {
   const model = useAdDetailedBreakdownModel(input, () => undefined);
 
   return (
-    <Sidebar open={!!data} handleClose={props.closeModal} title={data && data[breakdown]}>
+    <Sidebar
+      open={!!data}
+      handleClose={props.closeModal}
+      title={data && data[breakdown]}
+      maxWidth={props.maxWidth}
+    >
       <RenderBreakdown model={model} disabled={props.disabled} />
     </Sidebar>
   );

@@ -1,7 +1,9 @@
 'use client';
 import React, { useState } from 'react';
 import { usePathname } from 'next/navigation';
+import classNames from 'classnames';
 import { Bars3Icon, Cog8ToothIcon, HomeIcon } from '@heroicons/react/24/outline';
+import { useResizableElement } from '#/src/hooks/useResizableElement';
 import WorkspaceDropdown from '../workspace/WorkspaceDropdown';
 import ReportMenu from '../ReportMenu/ReportMenu';
 import { MobileSidebar } from './MobileSidebar';
@@ -52,6 +54,13 @@ export default function Page(props: ApplicationShellProps) {
     mobileSidebar = desktopSidebar
   } = props;
 
+  const { width, isResizing, handleHandlerMouseDown } = useResizableElement({
+    minWidth: 220,
+    defaultWidth: 320,
+    maxWidth: 550,
+    direction: 'right'
+  });
+
   return (
     <>
       <div>
@@ -59,12 +68,19 @@ export default function Page(props: ApplicationShellProps) {
           {mobileSidebar}
         </MobileSidebar>
 
-        <div className='hidden lg:fixed lg:inset-y-0 lg:z-10 lg:flex lg:w-80 lg:flex-col'>
+        <div className='hidden lg:flex fixed inset-y-0 z-10 flex-col' style={{ width }}>
           <DesktopSidebar from={from}>{desktopSidebar}</DesktopSidebar>
+          <div
+            className={classNames(
+              'absolute top-0 right-0 bottom-0 w-1 cursor-col-resize select-none touch-none hover:bg-primary-5 transition',
+              isResizing ? 'bg-primary-5' : 'bg-transparent'
+            )}
+            onMouseDown={handleHandlerMouseDown}
+          />
         </div>
 
-        <div className='lg:pl-80'>
-          <div className='sticky top-0 z-10 flex h-16 shrink-0 items-center gap-x-4 border-b border-gray-200 bg-white px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8 lg:hidden'>
+        <div>
+          <div className='lg:hidden sticky top-0 z-10 flex h-16 shrink-0 items-center gap-x-4 border-b border-gray-200 bg-white px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8'>
             <button
               type='button'
               className='-m-2.5 p-2.5 text-gray-700 lg:hidden'
@@ -82,7 +98,12 @@ export default function Page(props: ApplicationShellProps) {
             </div>
           </div>
 
-          <main className='bg-white p-6 lg:p-10'>{children}</main>
+          <div className={'flex flex-1 w-full'}>
+            <div className={'hidden lg:block shrink-0'} style={{ width: width }} />
+            <main className='flex flex-1 overflow-hidden bg-white p-6 lg:p-10 [&>*]:w-full'>
+              {children}
+            </main>
+          </div>
         </div>
       </div>
     </>

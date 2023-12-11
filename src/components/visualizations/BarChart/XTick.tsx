@@ -36,7 +36,7 @@ export const XTick = (props: TickRendererProps) => {
       <g>
         <text
           textAnchor={'middle'}
-          className='text-xs font-sans font-medium'
+          className='text-xs font-sans font-medium truncate'
           x={props.x}
           y={props.y}
           width={context.xBandwidth}

@@ -1,9 +1,26 @@
 'use client';
-import { Fragment } from 'react';
+import React, { Fragment } from 'react';
+import classNames from 'classnames';
 import { Dialog, Transition } from '@headlessui/react';
 import { XMarkIcon } from '@heroicons/react/24/outline';
+import { useResizableElement, UseResizableElementProps } from '#/src/hooks/useResizableElement';
 
-export default function Sidebar(props) {
+type SidebarProps = UseResizableElementProps & {
+  title: React.ReactNode;
+  children: React.ReactNode;
+  open: boolean;
+  handleClose: () => void;
+};
+
+export default function Sidebar(props: SidebarProps) {
+  const { minWidth = 300, defaultWidth = 1000, maxWidth = 1500 } = props;
+
+  const { width, isResizing, handleHandlerMouseDown } = useResizableElement({
+    minWidth,
+    defaultWidth,
+    maxWidth
+  });
+
   return (
     <Transition.Root show={props.open} as={Fragment}>
       <Dialog as='div' className='relative z-20' onClose={props.handleClose}>
@@ -21,9 +38,9 @@ export default function Sidebar(props) {
                 leaveFrom='translate-x-0'
                 leaveTo='translate-x-full'
               >
-                <Dialog.Panel className='pointer-events-auto w-full max-w-[70vw]'>
-                  <div className='flex h-full flex-col overflow-y-scroll bg-white py-6 shadow-xl'>
-                    <div className='px-4 sm:px-6'>
+                <Dialog.Panel className='pointer-events-auto' style={{ width }}>
+                  <div className='relative flex h-full flex-col overflow-y-scroll bg-white py-6 px-4 sm:px-6 shadow-xl'>
+                    <div className=''>
                       <div className='flex items-start justify-between'>
                         <Dialog.Title className='text-base font-semibold leading-6 text-gray-900'>
                           {props.title}
@@ -40,7 +57,14 @@ export default function Sidebar(props) {
                         </div>
                       </div>
                     </div>
-                    <div className='relative mt-6 flex-1 px-4 sm:px-6'>{props.children}</div>
+                    <div className='relative mt-6 flex-1 '>{props.children}</div>
+                    <div
+                      className={classNames(
+                        'absolute top-0 left-0 bottom-0 w-1 cursor-col-resize select-none touch-none hover:bg-primary-5 transition',
+                        isResizing ? 'bg-primary-5' : 'bg-transparent'
+                      )}
+                      onMouseDown={handleHandlerMouseDown}
+                    />
                   </div>
                 </Dialog.Panel>
               </Transition.Child>
