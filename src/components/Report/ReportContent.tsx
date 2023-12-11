@@ -70,7 +70,7 @@ export function ReportContent(props: ReportContent) {
                   modelValue={modelValue}
                   disabled={disabled}
                   data={modalData}
-                  maxWidth={parent.width + 96}
+                  maxWidth={parent.width + 80}
                   closeModal={() => setModalData(null)}
                 />
               )}

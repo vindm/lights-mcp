@@ -1,14 +1,26 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import debounce from 'lodash/debounce';
+import { useLocalStorage } from '#/src/hooks/useLocalStorage';
 
 export type UseResizableElementProps = {
   minWidth?: number;
   defaultWidth?: number;
   maxWidth?: number;
   direction?: 'left' | 'right';
+  storageKey?: string;
 };
 export const useResizableElement = (props: UseResizableElementProps) => {
-  const { minWidth = 300, defaultWidth = 750, maxWidth = 1500, direction = 'left' } = props;
-  const [width, setWidth] = useState(defaultWidth);
+  const {
+    minWidth = 300,
+    defaultWidth = 750,
+    maxWidth = 1500,
+    direction = 'left',
+    storageKey
+  } = props;
+
+  const [savedWidth, setSavedWidth] = useLocalStorage(storageKey || '', defaultWidth);
+
+  const [width, setWidth] = useState(savedWidth);
   const resizable = useRef(false);
   const [isResizing, setIsResizing] = useState(false);
 
@@ -31,6 +43,11 @@ export const useResizableElement = (props: UseResizableElementProps) => {
     resizable.current = false;
   };
 
+  const handleHandlerMouseDown = () => {
+    setIsResizing(true);
+    resizable.current = true;
+  };
+
   useEffect(() => {
     if (isResizing) {
       window.addEventListener('mousemove', handleWindowMouseMove);
@@ -43,10 +60,13 @@ export const useResizableElement = (props: UseResizableElementProps) => {
     };
   }, [isResizing]);
 
-  const handleHandlerMouseDown = () => {
-    setIsResizing(true);
-    resizable.current = true;
-  };
+  const saveWidth = useMemo(() => debounce(setSavedWidth, 1000), []);
+
+  useEffect(() => {
+    if (storageKey) {
+      saveWidth(width);
+    }
+  }, [width]);
 
   return {
     width,

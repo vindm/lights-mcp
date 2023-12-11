@@ -18,7 +18,8 @@ export default function Sidebar(props: SidebarProps) {
   const { width, isResizing, handleHandlerMouseDown } = useResizableElement({
     minWidth,
     defaultWidth,
-    maxWidth
+    maxWidth,
+    storageKey: 'breakdown-sidebar-width'
   });
 
   return (

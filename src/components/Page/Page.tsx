@@ -1,5 +1,5 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import classNames from 'classnames';
 import { Bars3Icon, Cog8ToothIcon, HomeIcon } from '@heroicons/react/24/outline';
@@ -58,7 +58,8 @@ export default function Page(props: ApplicationShellProps) {
     minWidth: 180,
     defaultWidth: 320,
     maxWidth: 550,
-    direction: 'right'
+    direction: 'right',
+    storageKey: 'nav-sidebar-width'
   });
 
   return (
