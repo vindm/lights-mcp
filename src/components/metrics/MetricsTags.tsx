@@ -48,31 +48,34 @@ export default function MetricsTags(props: MeasurementTagsProps) {
       onRemove={onRemove}
       className={classNames(props.className, 'flex flex-wrap items-start gap-2')}
     >
-      <TagList className='contents' items={valueAsArray}>
-        {(item) => (
-          <Button
-            key={item.value}
-            size={'xs'}
-            color='tertiary'
-            id={item.value}
-            data-tooltip-id={`metric-tag-tooltip-${item.value}`}
-            isStatic
-            className={'cursor-default [&>div]:flex [&>div]:items-center [&>div]:gap-2'}
-            component={Tag}
-          >
-            {colorScale ? (
-              <div
-                className={`w-4 h-4 mr-1 inline-block rounded-full bg-${colorScale(item.value)}`}
-              />
-            ) : null}
-            {item.label}
-            {disabled ? null : (
-              <AriaButton slot='remove' className='text-gray-500 hover:text-black'>
-                <XMarkIcon className='h-4 w-4' />
-              </AriaButton>
-            )}
-          </Button>
-        )}
+      <TagList key={colorScale} className='contents' items={valueAsArray}>
+        {(item) => {
+          console.log(colorScale(item.value));
+          return (
+            <Button
+              key={item.value}
+              size={'xs'}
+              color='tertiary'
+              id={item.value}
+              data-tooltip-id={`metric-tag-tooltip-${item.value}`}
+              isStatic
+              className={'cursor-default [&>div]:flex [&>div]:items-center [&>div]:gap-2'}
+              component={Tag}
+            >
+              {colorScale ? (
+                <div
+                  className={`w-4 h-4 mr-1 inline-block rounded-full bg-${colorScale(item.value)}`}
+                />
+              ) : null}
+              {item.label}
+              {disabled ? null : (
+                <AriaButton slot='remove' className='text-gray-500 hover:text-black'>
+                  <XMarkIcon className='h-4 w-4' />
+                </AriaButton>
+              )}
+            </Button>
+          );
+        }}
       </TagList>
 
       {valueAsArray.map((item) => {

@@ -49,13 +49,28 @@ export default function BarChart(props: BarChartProps) {
     onVisualizedMeasurementsChanged
   } = props;
 
-  const { result, isLoading, data, keys, loadedBreakdown, includeThumbnail } =
-    useVisualizationQueryResult({
-      type: ChartType.BAR,
-      model,
-      isModelUpdating,
-      visualizedItems
-    });
+  const {
+    isLoading,
+    keys: loadedKeys,
+    data: loadedData,
+    loadedBreakdown,
+    includeThumbnail
+  } = useVisualizationQueryResult({
+    type: ChartType.BAR,
+    model,
+    isModelUpdating,
+    visualizedItems
+  });
+
+  const keys = !loadedData?.length ? ['key1', 'key2'] : loadedKeys;
+  const data = !loadedData?.length
+    ? new Array(8).fill('').map((_, i) => ({
+        [loadedBreakdown]: 'placeholder' + i,
+        ...keys.reduce((acc, key) => ({ ...acc, [key]: 10 * (10 / (i + 1)) }), {})
+      }))
+    : loadedData;
+
+  const colorScale = !loadedData?.length ? () => 'black/10' : visualizedMeasurementsColorScale;
 
   const modelData = model.modelData;
 
@@ -145,11 +160,12 @@ export default function BarChart(props: BarChartProps) {
             options={measurementOptions}
             disabled={props.disabled}
             limit={BAR_METRICS_LIMIT}
-            colorScale={visualizedMeasurementsColorScale}
+            colorScale={colorScale}
             onChange={onVisualizedMeasurementsChanged}
           />
         ) : (
           <div className={'flex flex-1 gap-x-2'}>
+            <Skeleton className={'w-24 h-8'} />
             <Skeleton className={'w-24 h-8'} />
             <Skeleton className={'w-24 h-8'} />
           </div>
@@ -165,9 +181,8 @@ export default function BarChart(props: BarChartProps) {
       >
         <LoadingScreen
           height={props.height}
-          queryResult={result}
-          isLoading={isLoading}
-          isInitialLoading={isLoading && !data?.length}
+          isLoading={isLoading && loadedData?.length > 0}
+          // isInitialLoading={isLoading && !data?.length}
         />
         {data && (
           <BarChartContext.Provider value={contextValue}>
@@ -239,7 +254,7 @@ export default function BarChart(props: BarChartProps) {
                   x0Scale={xScale}
                   x1Scale={x1Scale}
                   yScale={yScale}
-                  color={visualizedMeasurementsColorScale}
+                  color={colorScale}
                 >
                   {(barGroups) =>
                     barGroups.map((barGroup, barGroupIndex) => {
@@ -247,8 +262,7 @@ export default function BarChart(props: BarChartProps) {
                         handleBarsPointerMove(e, {
                           barGroup,
                           breakDown: data[barGroupIndex][loadedBreakdown],
-                          thumbnailUrl: data[barGroupIndex].thumbnailUrl,
-                          adsCount: data[barGroupIndex].countAdId
+                          thumbnailUrl: data[barGroupIndex].thumbnailUrl
                         });
                       };
 
@@ -273,6 +287,7 @@ export default function BarChart(props: BarChartProps) {
                                   yMax={yMax}
                                   index={index}
                                   color={bar.color}
+                                  className={isLoading ? `animate-pulse` : ``}
                                   width={bar.width}
                                   height={bar.height}
                                   radius={16}
@@ -302,7 +317,7 @@ export default function BarChart(props: BarChartProps) {
               </Group>
             </svg>
             <BarGroupTooltip
-              colorScale={visualizedMeasurementsColorScale}
+              colorScale={colorScale}
               isOpen={tooltipOpen}
               tooltipData={tooltipData}
               position={{ x: tooltipLeft, y: tooltipTop }}

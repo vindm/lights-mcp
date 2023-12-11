@@ -4,7 +4,7 @@ import { pluralize } from '#/src/utils/pluralize';
 import { Thumbnail } from './Thumbnail';
 
 export type ChartTooltipProps = TooltipProps & {
-  breakDown?: string;
+  breakDown: string;
   adsCount?: number;
   thumbnailUrl?: string;
   children: React.ReactNode;

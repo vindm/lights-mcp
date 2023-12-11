@@ -20,7 +20,7 @@ export function LoadingScreen(props: LoadingScreenProps) {
 
   return (
     <AnimatePresence>
-      {(!completed || isLoading || isInitialLoading) && (
+      {(isLoading || isInitialLoading) && (
         <motion.div
           className='bg-white bg-opacity-60 opacity-0 absolute z-10 inset-0'
           transition={{

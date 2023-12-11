@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import classNames from 'classnames';
 
 interface DrawPathProps {
   index: number;
@@ -31,8 +32,8 @@ export function MotionBar(props: DrawPathProps) {
     <motion.path
       initial={{ d: initialDraw, opacity: 1 }}
       animate={{ d: drawBar(props), opacity: 1 }}
-      className={`fill-${props.color}`}
       exit={{ d: initialDraw, opacity: 0 }}
+      className={classNames(`fill-${props.color}`, props.className)}
       layout
       transition={{
         layout: {

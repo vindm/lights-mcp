@@ -70,17 +70,28 @@ export function SVGThumbnail(
           }}
         />
       )}
-      {title ? (
-        <text
-          textAnchor={'middle'}
-          className='text-xs font-medium font-sans truncate'
-          x={props.x}
-          y={y + 48 + 20}
-          width={xBandwidth}
-        >
-          {title}
-        </text>
-      ) : null}
+      {title ? <SVGLabel x={props.x} y={y + 48 + 20} width={xBandwidth} title={title} /> : null}
     </g>
   );
 }
+
+export const SVGLabel = (props) => {
+  const { title, ...rest } = props;
+
+  return title.startsWith('placeholder') ? (
+    <rect
+      {...rest}
+      height={14}
+      width={(rest.width * 3) / 4}
+      rx='4'
+      ry='4'
+      className={classNames('fill-black/10 animate-pulse')}
+      x={rest.x - (rest.width * 3) / 4 / 2}
+      y={rest.y - 10.5}
+    />
+  ) : (
+    <text textAnchor={'middle'} className='text-xs font-medium font-sans truncate' {...rest}>
+      {title}
+    </text>
+  );
+};
