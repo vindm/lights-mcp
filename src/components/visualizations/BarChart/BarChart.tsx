@@ -62,16 +62,18 @@ export default function BarChart(props: BarChartProps) {
     visualizedItems
   });
 
-  const keys = !loadedData?.length ? ['key1', 'key2'] : loadedKeys;
-  const data = !loadedData?.length
+  const showPlaceholder = !loadedData?.length;
+
+  const keys = showPlaceholder ? ['key1', 'key2'] : loadedKeys;
+  const data = showPlaceholder
     ? new Array(8).fill('').map((_, i) => ({
         [loadedBreakdown]: 'placeholder' + i,
         ...keys.reduce((acc, key) => ({ ...acc, [key]: 10 * (10 / (i + 1)) }), {})
       }))
     : loadedData;
 
-  const colorScale = !loadedData?.length ? () => 'black/10' : visualizedMeasurementsColorScale;
-  const xColorScale = !loadedData?.length ? () => 'black/10' : visualizedItemsColorScale;
+  const colorScale = showPlaceholder ? () => 'black/10' : visualizedMeasurementsColorScale;
+  const xColorScale = showPlaceholder ? () => 'black/10' : visualizedItemsColorScale;
 
   const modelData = model.modelData;
 
@@ -284,7 +286,7 @@ export default function BarChart(props: BarChartProps) {
                                   yMax={yMax}
                                   index={index}
                                   color={bar.color}
-                                  className={isLoading ? `animate-pulse` : ``}
+                                  className={showPlaceholder ? `animate-pulse` : ``}
                                   width={bar.width}
                                   height={bar.height}
                                   radius={16}
@@ -292,20 +294,22 @@ export default function BarChart(props: BarChartProps) {
                               );
                             })}
                           </AnimatePresence>
-                          {barGroup.bars.map((bar) => (
-                            <Text
-                              key={`bar-group-${barGroup.index}-${barGroup.x0}-${bar.key}-b`}
-                              x={bar.x + bar.width / 2}
-                              y={bar.y}
-                              className={'fill-gray-600 stroke-white stroke-2 text-xs'}
-                              paintOrder={'stroke'}
-                              dy={'-.5em'}
-                              width={bar.width}
-                              textAnchor='middle'
-                            >
-                              {getLabelForBar(bar, modelFields)}
-                            </Text>
-                          ))}
+                          {showPlaceholder
+                            ? null
+                            : barGroup.bars.map((bar) => (
+                                <Text
+                                  key={`bar-group-${barGroup.index}-${barGroup.x0}-${bar.key}-b`}
+                                  x={bar.x + bar.width / 2}
+                                  y={bar.y}
+                                  className={'fill-gray-600 stroke-white stroke-2 text-xs'}
+                                  paintOrder={'stroke'}
+                                  dy={'-.5em'}
+                                  width={bar.width}
+                                  textAnchor='middle'
+                                >
+                                  {getLabelForBar(bar, modelFields)}
+                                </Text>
+                              ))}
                         </Group>
                       );
                     })

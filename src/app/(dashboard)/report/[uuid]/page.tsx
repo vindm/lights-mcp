@@ -55,11 +55,13 @@ export default function Page(props: PageProps) {
     !report?.data || Array.isArray(report?.data) ? {} : report?.data
   ) as AdBreakdownModelValue;
 
+  const isLoading = !report;
+
   return (
     <div key={uuid} className='relative'>
       <PageHeader
         title={
-          <Skeleton active={!report}>
+          <Skeleton active={isLoading}>
             <div className={'flex-1 max-w-full'}>
               <input
                 className='max-w-full flex-1 bg-transparent text-2xl border-0 p-0 font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none focus:ring-0'
@@ -72,7 +74,7 @@ export default function Page(props: PageProps) {
           </Skeleton>
         }
         subtitle={
-          <Skeleton active={!report}>
+          <Skeleton active={isLoading}>
             <ContentEditable
               html={report?.description || ''}
               placeholder={'Type something...'}
@@ -81,7 +83,11 @@ export default function Page(props: PageProps) {
             />
           </Skeleton>
         }
-        actions={report && <ShareReportButton report={report} />}
+        actions={
+          <Skeleton active={isLoading}>
+            <ShareReportButton report={report} />
+          </Skeleton>
+        }
       />
 
       <ReportContent block={data} updateFunction={updateData.mutateAsync} />

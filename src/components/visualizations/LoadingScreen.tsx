@@ -5,9 +5,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 type LoadingScreenProps = {
   height: number;
-  queryResult: AdBreakdownResult | undefined;
-  isLoading: boolean;
-  isInitialLoading: boolean;
+  queryResult?: AdBreakdownResult | undefined;
+  isLoading?: boolean;
+  isInitialLoading?: boolean;
 };
 
 export function LoadingScreen(props: LoadingScreenProps) {

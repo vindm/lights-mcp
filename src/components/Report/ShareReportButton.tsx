@@ -9,17 +9,17 @@ import { Dropdown } from '#/src/components/Dropdown/Dropdown';
 import { TextInput } from '#/src/components/TextInput';
 
 interface ShareReportButtonProps {
-  report: ContentItem;
+  report?: ContentItem;
   className?: string;
 }
 
 export function ShareReportButton(props: ShareReportButtonProps) {
   const report = props.report;
 
-  const publishReport = usePublishReportMutation(report.id);
-  const unpublishReport = useUnpublishReportMutation(report.id);
+  const publishReport = usePublishReportMutation(report?.id);
+  const unpublishReport = useUnpublishReportMutation(report?.id);
 
-  const url = environmentConfig.domain + '/' + report.publicKey;
+  const url = environmentConfig.domain + '/' + report?.publicKey;
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -45,7 +45,7 @@ export function ShareReportButton(props: ShareReportButtonProps) {
         </>
       }
     >
-      {!report.published && (
+      {!report?.published && (
         <div className='p-3 flex flex-col justify-start items-start'>
           <h4 className={'font-semibold'}>Publish to web</h4>
           <span className='text-sm my-2'>
@@ -62,7 +62,7 @@ export function ShareReportButton(props: ShareReportButtonProps) {
           </Button>
         </div>
       )}
-      {report.published && (
+      {report?.published && (
         <div className='p-3'>
           <div className='flex items-center justify-between gap-x-6'>
             <span className='flex text-sm font-semibold gap-x-2 items-center'>
