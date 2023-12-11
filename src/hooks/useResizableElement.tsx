@@ -32,14 +32,16 @@ export const useResizableElement = (props: UseResizableElementProps) => {
   };
 
   useEffect(() => {
-    window.addEventListener('mousemove', handleWindowMouseMove);
-    window.addEventListener('mouseup', handleWindowMouseUp);
+    if (isResizing) {
+      window.addEventListener('mousemove', handleWindowMouseMove);
+      window.addEventListener('mouseup', handleWindowMouseUp);
+    }
 
     return () => {
       window.removeEventListener('mousemove', handleWindowMouseMove);
       window.removeEventListener('mouseup', handleWindowMouseUp);
     };
-  }, []);
+  }, [isResizing]);
 
   const handleHandlerMouseDown = () => {
     setIsResizing(true);
