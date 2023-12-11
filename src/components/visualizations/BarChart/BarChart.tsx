@@ -71,6 +71,7 @@ export default function BarChart(props: BarChartProps) {
     : loadedData;
 
   const colorScale = !loadedData?.length ? () => 'black/10' : visualizedMeasurementsColorScale;
+  const xColorScale = !loadedData?.length ? () => 'black/10' : visualizedItemsColorScale;
 
   const modelData = model.modelData;
 
@@ -143,7 +144,7 @@ export default function BarChart(props: BarChartProps) {
     data,
     breakdown: loadedBreakdown,
     xBandwidth: xScale.bandwidth(),
-    xColorScale: visualizedItemsColorScale,
+    xColorScale,
     includeThumbnail,
     openData: props.openData
   };
@@ -179,11 +180,7 @@ export default function BarChart(props: BarChartProps) {
           width: `${props.width}px`
         }}
       >
-        <LoadingScreen
-          height={props.height}
-          isLoading={isLoading && loadedData?.length > 0}
-          // isInitialLoading={isLoading && !data?.length}
-        />
+        <LoadingScreen height={props.height} isLoading={isLoading && loadedData?.length > 0} />
         {data && (
           <BarChartContext.Provider value={contextValue}>
             <svg

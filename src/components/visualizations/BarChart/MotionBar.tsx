@@ -11,6 +11,7 @@ interface DrawPathProps {
   height: number;
   radius: number;
   color: string;
+  className?: string;
 }
 
 function drawBar(props: DrawPathProps) {
