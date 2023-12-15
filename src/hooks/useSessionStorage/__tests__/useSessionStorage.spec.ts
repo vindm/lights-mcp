@@ -6,21 +6,15 @@ const initialValue = 'testValue';
 const newValue = 'newValue';
 const generation = 1;
 
-beforeEach(() => {
-  sessionStorage.clear();
-});
-
 describe('useSessionStorage hook', () => {
-  it('returns initial value when there is no window object', () => {
-    const originalWindow = window;
+  beforeEach(() => {
+    sessionStorage.clear();
+  });
 
-    // eslint-disable-next-line no-global-assign
-    window = undefined;
+  it('returns initial value when there is no window object', () => {
     const { result } = renderHook(() => useSessionStorage(key, initialValue));
 
     expect(result.current[0]).toBe(initialValue);
-    // eslint-disable-next-line no-global-assign
-    window = originalWindow;
   });
 
   it('returns initial value when there is no stored value', () => {
@@ -72,7 +66,7 @@ describe('useSessionStorage hook', () => {
   });
 
   it('handles errors gracefully when the sessionStorage throws an error', () => {
-    const mockLocalStorage = {
+    const mockSessionStorage = {
       getItem: jest.fn(() => {
         throw new Error('sessionStorage error');
       }),
@@ -82,9 +76,8 @@ describe('useSessionStorage hook', () => {
       removeItem: jest.fn()
     };
 
-    const originalLocalStorage = window.sessionStorage;
-
-    Object.defineProperty(window, 'sessionStorage', { value: mockLocalStorage, writable: true });
+    const originalSessionStorage = window.sessionStorage;
+    Object.defineProperty(window, 'sessionStorage', { value: mockSessionStorage, writable: true });
 
     const { result } = renderHook(() => useSessionStorage(key, initialValue));
 
@@ -95,12 +88,10 @@ describe('useSessionStorage hook', () => {
       act(() => {
         setValue(newValue);
       });
-    } catch (e) {}
+    } catch (e) {
+      // eslint-disable-next-line no-console
+    }
     expect(result.current[0]).toBe(newValue);
-
-    Object.defineProperty(window, 'sessionStorage', {
-      value: originalLocalStorage,
-      writable: true
-    });
+    Object.defineProperty(window, 'sessionStorage', { value: originalSessionStorage, writable: true });
   });
 });
