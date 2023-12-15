@@ -1,11 +1,11 @@
 'use client';
-import {useMemo, useState} from 'react';
-import {ConnectWithFacebookModal} from './ConnectWithFacebookModal';
-import {classNames} from '../../utils/classNames';
+import { useMemo, useState } from 'react';
+import { ConnectWithFacebookModal } from './ConnectWithFacebookModal';
+import { classNames } from '../../utils/classNames';
 import Button from '#/src/components/Button';
-import {CheckCircleIcon} from '@heroicons/react/24/outline';
-import {useGetAdAccountsImportStatus} from '#/src/api/workspace';
-import {platformOptions} from '#/src/constants/PlatformOptions';
+import { CheckCircleIcon } from '@heroicons/react/24/outline';
+import { useGetAdAccountsImportStatus } from '#/src/api/workspace';
+import { platformOptions } from '#/src/constants/PlatformOptions';
 import fbLoginConfig from "#/src/config/fbLoginConfig";
 
 declare const FB: any;
@@ -58,20 +58,20 @@ export function AdAccountGridController(props: AdAccountListControllerProps) {
         onClick:
           item.value === 'META'
             ? (e) => {
-                e.preventDefault();
-                FB.login(
-                  function (response: FacebookData) {
-                    if (response.status === 'connected') {
-                      setAdModal(item.value, true);
-                      setAccessToken(item.value, response.authResponse.accessToken);
-                      console.log('Logged in.');
-                    } else {
-                      console.log('Not logged in.');
-                    }
-                  },
-                    {scope: fbLoginConfig.scope} /*fbLoginConfig*/
-                );
-              }
+              e.preventDefault();
+              FB.login(
+                function (response: FacebookData) {
+                  if (response.status === 'connected') {
+                    setAdModal(item.value, true);
+                    setAccessToken(item.value, response.authResponse.accessToken);
+                    console.log('Logged in.');
+                  } else {
+                    console.log('Not logged in.');
+                  }
+                },
+                { scope: fbLoginConfig.scope } /*fbLoginConfig*/
+              );
+            }
             : null
       })),
     []
@@ -93,7 +93,7 @@ export function AdAccountGridController(props: AdAccountListControllerProps) {
           {adAccounts.map((item) => {
             const connected = (props.value || []).find((it) => it.type == item.key);
             const imported =
-              connected && workAdAccountImportQuery?.data.find((it) => it.id === connected.id);
+              connected && workAdAccountImportQuery?.data?.find((it) => it.id === connected.id);
 
             console.log(props.value, imported);
 

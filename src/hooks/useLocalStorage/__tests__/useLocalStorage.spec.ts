@@ -84,7 +84,6 @@ describe('useLocalStorage hook', () => {
     };
 
     const originalLocalStorage = window.localStorage;
-
     Object.defineProperty(window, 'localStorage', { value: mockLocalStorage, writable: true });
 
     const { result } = renderHook(() => useLocalStorage(key, initialValue));
@@ -96,9 +95,11 @@ describe('useLocalStorage hook', () => {
       act(() => {
         setValue(newValue);
       });
-    } catch (e) {}
-    expect(result.current[0]).toBe(initialValue);
+    } catch (error) {
+      // eslint-disable-next-line no-console
+    }
 
+    expect(result.current[0]).toBe(initialValue);
     Object.defineProperty(window, 'localStorage', { value: originalLocalStorage, writable: true });
   });
 
@@ -106,7 +107,7 @@ describe('useLocalStorage hook', () => {
     const { result } = renderHook(() => useLocalStorage(key, initialValue, { generation }));
     const [, setValue, sync] = result.current;
 
-    await act(() => {
+    act(() => {
       setValue((value) => value + 'Updated');
     });
     expect(result.current[0]).toBe(initialValue + 'Updated');
@@ -117,7 +118,7 @@ describe('useLocalStorage hook', () => {
     // external change to the cache
     localStorage.setItem(key, JSON.stringify({ generation: generation, value: 'Updated outside' }));
 
-    await act(() => {
+    act(() => {
       sync();
     });
 
