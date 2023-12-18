@@ -105,7 +105,7 @@ function getButtonColor({
       'border-black/10',
       active && !disabled ? 'bg-black text-white' : 'bg-neutral-1 text-black',
       { 'opacity-50': disabled },
-      { 'hover:bg-neutral-2': !disabled }
+      { 'hover:bg-neutral-2': !disabled && !active }
     );
   }
 
@@ -232,7 +232,7 @@ export const Button = React.forwardRef(
           className={classNames(
             baseClasses,
             {
-              'focus-visible:outline focus-visible:outline-primary-5 focus-visible:outline-2 focus-visible:outline-offset-2':
+              'outline:none focus-visible:ring focus-visible:ring-primary-5 focus-ring:outline-2 focus-ring:outline-offset-2':
                 !isDisabled
             },
             {
@@ -246,7 +246,7 @@ export const Button = React.forwardRef(
               'rounded-l': side === 'left',
               'rounded-r': side === 'right'
             },
-            getButtonSizeClasses(size || 'sm', weight),
+            plain ? '' : getButtonSizeClasses(size || 'sm', weight),
             color &&
               getButtonColor({
                 color,

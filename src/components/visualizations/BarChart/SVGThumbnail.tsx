@@ -78,15 +78,17 @@ export function SVGThumbnail(
 export const SVGLabel = (props) => {
   const { title, ...rest } = props;
 
+  const width = Math.min((rest.width * 3) / 4, 96);
+
   return title.startsWith('placeholder') ? (
     <rect
       {...rest}
       height={14}
-      width={(rest.width * 3) / 4}
+      width={width}
       rx='4'
       ry='4'
       className={classNames('fill-black/10 animate-pulse')}
-      x={rest.x - (rest.width * 3) / 4 / 2}
+      x={rest.x - width / 2}
       y={rest.y - 10.5}
     />
   ) : (

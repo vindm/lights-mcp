@@ -37,7 +37,7 @@ function createAdBreakdownObj(
       setValue({ ...modelData, period });
     },
 
-    setBreakdown(breakdown: string) {
+    setBreakdown(breakdown: Breakdown) {
       setValue({ ...modelData, breakdown });
     },
 
@@ -51,6 +51,13 @@ function createAdBreakdownObj(
 
     setMeasurements(measurements: any[]) {
       setValue({ ...modelData, measurements });
+    },
+
+    setMultipleVizMeasurements(vizMeasurements) {
+      setValue({
+        ...modelData,
+        vizMeasurements: { ...modelData.vizMeasurements, ...vizMeasurements }
+      });
     },
 
     setVizMeasurements(viz: string, attributes: string[]) {
@@ -88,7 +95,7 @@ function createAdBreakdownObj(
           //...period.map(it => ({name: it.name, type: "FILTER", sql: it.sql})),
           ...modelData.vizMeasurements[viz].map((it) => ({ name: it })),
           viz == 'LINE' && { name: 'dateStart', type: 'DIMENSION' },
-          viz == 'TABLE' && { name: 'countAdId' },
+          { name: 'countAdId' },
           //...modelData.filters.map((it: any) => ({name: it.field, type: "FILTER", sql: it.sql})),
           ...modelData.sort.map((it) => ({ name: it.field, type: 'SORT', direction: it.direction }))
         ].filter(Boolean) as FieldQuery[],
@@ -152,10 +159,16 @@ function init(initValue: any): AdBreakdownModelValue {
 
 export function useAdDetailedBreakdownModel(modelData: any, updateFunction: any): AdBreakdownModel {
   // need to rewrite this better, but works as a POC
-  const [model, setModel] = useState<AdBreakdownModelValue>(init(modelData));
+  const [model, setModel] = useState<AdBreakdownModelValue>(
+    modelData ? init(modelData) : ({} as AdBreakdownModelValue)
+  );
 
   useEffect(() => {
-    updateFunction(model);
+    model && updateFunction(model);
   }, [model]);
-  return useMemo(() => createAdBreakdownObj(model, setModel), [model]);
+
+  return useMemo(
+    () => (model ? createAdBreakdownObj(model, setModel) : ({} as AdBreakdownModel)),
+    [model]
+  );
 }

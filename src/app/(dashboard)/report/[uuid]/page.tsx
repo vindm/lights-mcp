@@ -7,7 +7,7 @@ import {
   useUpdateContentItemDescriptionMutation,
   useUpdateContentItemNameMutation
 } from '#/src/api/contentItem';
-import { ReportContent } from '#/src/components/Report/ReportContent';
+import { Report } from '#/src/components/Report/Report';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { ShareReportButton } from '#/src/components/Report/ShareReportButton';
 import { AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
@@ -90,7 +90,7 @@ export default function Page(props: PageProps) {
         }
       />
 
-      <ReportContent block={data} updateFunction={updateData.mutateAsync} />
+      <Report block={data} updateFunction={updateData.mutateAsync} />
     </div>
   );
 }

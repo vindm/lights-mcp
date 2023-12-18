@@ -68,6 +68,10 @@ export const useResizableElement = (props: UseResizableElementProps) => {
     }
   }, [width]);
 
+  useEffect(() => {
+    setWidth((prev) => Math.min(prev, maxWidth));
+  }, [maxWidth]);
+
   return {
     width,
     isResizing,

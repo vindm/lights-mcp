@@ -2,7 +2,7 @@
 import React from 'react';
 import { useGetContentItemByPublicKey } from '#/src/api/contentItem';
 import Spinner from '../../components/Spinner';
-import { ReportContent } from '../../components/Report/ReportContent';
+import { Report } from '../../components/Report/Report';
 
 export default function PublicReportPage(props) {
   const { data, isLoading, isError, error } = useGetContentItemByPublicKey(props.params.key);
@@ -35,7 +35,7 @@ export default function PublicReportPage(props) {
         className='outline-none text-sm text-gray-500'
       />
 
-      <ReportContent
+      <Report
         id={report?.id}
         block={reportData}
         workspaceId={report?.workspaceId}
