@@ -29,6 +29,7 @@ type BarChartProps = {
   width: number;
   height: number;
   openData?: (item: any) => void;
+  openMedia?: (item: any) => void;
   disabled?: boolean;
   measurementOptions?: MeasurementOption[];
   visualizedItems: ItemVisualized[];
@@ -46,7 +47,8 @@ export default function BarChart(props: BarChartProps) {
     visualizedItems,
     visualizedItemsColorScale,
     visualizedMeasurementsColorScale,
-    onVisualizedMeasurementsChanged
+    onVisualizedMeasurementsChanged,
+    countAdId = 8
   } = props;
 
   const {
@@ -66,7 +68,7 @@ export default function BarChart(props: BarChartProps) {
 
   const keys = showPlaceholder ? ['key1', 'key2'] : loadedKeys;
   const data = showPlaceholder
-    ? new Array(8).fill('').map((_, i) => ({
+    ? new Array(countAdId).fill('').map((_, i) => ({
         [loadedBreakdown]: 'placeholder' + i,
         ...keys.reduce((acc, key) => ({ ...acc, [key]: 10 * (10 / (i + 1)) }), {})
       }))
@@ -148,7 +150,8 @@ export default function BarChart(props: BarChartProps) {
     xBandwidth: xScale.bandwidth(),
     xColorScale,
     includeThumbnail,
-    openData: props.openData
+    openData: props.openData,
+    openMedia: props.openMedia
   };
 
   return (
@@ -259,6 +262,7 @@ export default function BarChart(props: BarChartProps) {
                       const onMouseMove = (e: React.PointerEvent<SVGGElement>) => {
                         handleBarsPointerMove(e, {
                           barGroup,
+                          adsCount: data[barGroupIndex].countAdId,
                           breakDown: data[barGroupIndex][loadedBreakdown],
                           thumbnailUrl: data[barGroupIndex].thumbnailUrl
                         });

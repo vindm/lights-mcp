@@ -41,8 +41,8 @@ interface AdBreakdownTableProps {
   model: AdBreakdownModel;
   modelFields?: ModelFields[];
   measurementOptions: MeasurementOption[];
-  openData: (item: any) => void;
   width: number;
+  countAdId?: number;
   visualizedItems: ItemVisualized[];
   visualizedItemsLimit: number;
   visualizedItemsColorScale: (key: string) => string;
@@ -52,6 +52,8 @@ interface AdBreakdownTableProps {
   visualizedMeasurementsLimit: number;
   visualizedMeasurementsColorScale: (key: string) => string;
   onVisualizedMeasurementsChanged: (items: MeasurementVisualized[]) => void;
+  openData: (item: any) => void;
+  openMedia: (item: any) => void;
 }
 
 const CELL_PLACEHOLDER = 'LOADING';
@@ -71,7 +73,10 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     visualizedMeasurements,
     visualizedMeasurementsLimit,
     visualizedMeasurementsColorScale,
-    onVisualizedMeasurementsChanged
+    onVisualizedMeasurementsChanged,
+    countAdId = 3,
+    openData,
+    openMedia
   } = props;
 
   const modelData = model.modelData;
@@ -129,7 +134,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
       {}
     );
 
-    return [placeholderCells, placeholderCells, placeholderCells];
+    return new Array(countAdId).fill(placeholderCells);
   }, [dataFields]);
 
   const table = useReactTable({
@@ -346,8 +351,8 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                             ? isFirstCell
                               ? 'rounded-bl'
                               : isLastCell
-                              ? 'rounded-br'
-                              : ''
+                                ? 'rounded-br'
+                                : ''
                             : ''
                         )}
                       >
@@ -356,10 +361,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                             <div className='h-10 bg-secondary-1 rounded-md w-full'></div>
                           </div>
                         ) : isFirstCell ? (
-                          <div
-                            className='flex shrink cursor-pointer hover:bg-gray-50 px-3 py-2 content-center border-r border-neutral-2 items-center'
-                            onClick={() => props.openData(row.original)}
-                          >
+                          <div className='flex shrink px-3 py-2 content-center border-r border-neutral-2 items-center'>
                             <ItemSelectionCheckbox
                               className={'mr-3'}
                               item={row.original}
@@ -372,13 +374,17 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                             />
                             {row.original.thumbnailUrl ? (
                               <Thumbnail
-                                className={'w-12 h-12 mr-2 rounded'}
+                                className={'w-12 h-12 mr-2 rounded cursor-zoom-in'}
                                 src={row.original.thumbnailUrl}
                                 width={48}
                                 height={48}
+                                onClick={() => openMedia(row.original)}
                               />
                             ) : null}
-                            <div className='truncate flex-1 flex flex-col justify-center'>
+                            <div
+                              className='truncate cursor-pointer flex-1 flex flex-col justify-center'
+                              onClick={() => openData(row.original)}
+                            >
                               <span className={'truncate font-medium'}>
                                 {flexRender(cell.column.columnDef.cell, cell.getContext())}
                               </span>

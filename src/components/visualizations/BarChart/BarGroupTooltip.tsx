@@ -1,5 +1,4 @@
 import React from 'react';
-import classNames from 'classnames';
 import { ModelFields } from '#/src/api/datamodel';
 import { ChartTooltip, ChartTooltipProps } from '../ChartTooltip';
 import { MetricsList } from '#/src/components/visualizations/MetricsList';

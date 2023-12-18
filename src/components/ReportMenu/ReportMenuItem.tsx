@@ -136,7 +136,7 @@ export function ReportMenuItem(props: RenderContentItemProps) {
         )}
         <div
           className={classNames(
-            'rct-tree-item-button flex',
+            'rct-tree-item-button',
             item.isFolder && 'rct-tree-item-button-isFolder',
             context.isSelected && 'rct-tree-item-button-selected',
             context.isExpanded && 'rct-tree-item-button-expanded',
@@ -164,7 +164,7 @@ export function ReportMenuItem(props: RenderContentItemProps) {
               plain: true,
               size: 'md',
               width: '56',
-              className: 'relative z-10 text-gray-500'
+              className: 'relative z-10 text-gray-500 mx-2'
             }}
             label={<EllipsisHorizontalIcon className={'h-4 w-4 flex-0'} />}
             items={dropdown}

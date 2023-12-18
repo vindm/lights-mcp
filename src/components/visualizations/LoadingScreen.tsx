@@ -4,14 +4,14 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 type LoadingScreenProps = {
-  height: number;
-  queryResult?: AdBreakdownResult | undefined;
+  size?: 'small' | 'medium' | 'large';
+  queryResult?: AdBreakdownResult;
   isLoading?: boolean;
   isInitialLoading?: boolean;
 };
 
 export function LoadingScreen(props: LoadingScreenProps) {
-  const { queryResult, isLoading, isInitialLoading } = props;
+  const { size = 'large', queryResult, isLoading, isInitialLoading } = props;
   const { completed, percentage, status } = queryResult || {};
   // const statusText = parseToNaturalLanguage(status || '');
   // const statusPercentage =
@@ -34,7 +34,7 @@ export function LoadingScreen(props: LoadingScreenProps) {
           exit={{ opacity: 0 }}
         >
           <div className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'>
-            <Spinner size={'large'} />
+            <Spinner size={size} />
             {/*<div className='text-sm text-center mt-2 '>{statusText} </div>*/}
             {/*<div className='text-xs text-center'>{statusPercentage}</div>*/}
           </div>
