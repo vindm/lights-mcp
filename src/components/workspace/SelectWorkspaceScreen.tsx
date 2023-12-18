@@ -4,7 +4,6 @@ import { useWorkspace } from '../../context/session/hooks/useWorkspace';
 import { useGetWorkspaces } from '#/src/api/workspace';
 import CreateWorkspaceScreen from './CreateWorkspaceScreen';
 import React, { useEffect, useMemo } from 'react';
-import Loader from '#/src/components/Loader';
 import AvatarInitials from '#/src/components/AvatarInitials';
 import Button from '../Button';
 import { ListBox, ListBoxItem } from 'react-aria-components';

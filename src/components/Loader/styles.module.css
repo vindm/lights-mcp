@@ -1,0 +1,76 @@
+.fourPointStarMove {
+  animation: fourPointStarMove__to 2000ms linear infinite normal forwards;
+}
+@keyframes fourPointStarMove__to {
+  0% {
+    offset-distance: 0%;
+  }
+  40% {
+    offset-distance: 0%;
+  }
+  55% {
+    offset-distance: 22.315615%;
+  }
+  60% {
+    offset-distance: 53.230132%;
+  }
+  65% {
+    offset-distance: 77.437724%;
+  }
+  90% {
+    offset-distance: 100%;
+  }
+  100% {
+    offset-distance: 100%;
+  }
+}
+.fourPointStarScale {
+  animation: fourPointStarScale__to 2000ms linear infinite normal forwards;
+  transform: scale(1, 1);
+}
+@keyframes fourPointStarScale__to {
+  0% {
+    transform: scale(1, 1);
+  }
+  40% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(0, 0);
+  }
+  85% {
+    transform: scale(0, 0);
+  }
+  90% {
+    transform: scale(1, 1);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+.circleMove {
+  animation: circleMove__to 2000ms linear infinite normal forwards;
+}
+@keyframes circleMove__to {
+  0% {
+    offset-distance: 0%;
+  }
+  40% {
+    offset-distance: 0%;
+  }
+  55% {
+    offset-distance: 22.9362%;
+  }
+  60% {
+    offset-distance: 53.066474%;
+  }
+  65% {
+    offset-distance: 77.170251%;
+  }
+  90% {
+    offset-distance: 100%;
+  }
+  100% {
+    offset-distance: 100%;
+  }
+}

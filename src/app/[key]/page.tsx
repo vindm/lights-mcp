@@ -1,7 +1,7 @@
 'use client';
 import React from 'react';
 import { useGetContentItemByPublicKey } from '#/src/api/contentItem';
-import Loader from '../../components/Loader';
+import Spinner from '../../components/Spinner';
 import { ReportContent } from '../../components/Report/ReportContent';
 
 export default function PublicReportPage(props) {
@@ -10,7 +10,7 @@ export default function PublicReportPage(props) {
   const { item: report, adAccount } = data || {};
 
   if (isLoading) {
-    return <Loader />;
+    return <Spinner />;
   }
 
   if (isError || error) {

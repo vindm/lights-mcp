@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { PhotoIcon } from '@heroicons/react/24/outline';
 import { classNames } from '#/src/utils/classNames';
-import Loader from '#/src/components/Loader';
 import { Skeleton } from '#/src/components/Skeleton/Skeleton';
 
 export const Thumbnail = (props: Partial<HTMLImageElement>) => {

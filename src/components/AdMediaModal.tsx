@@ -15,7 +15,7 @@ import LineChart from '#/src/components/visualizations/LineChart/LineChart';
 import BarChart from '#/src/components/visualizations/BarChart/BarChart';
 import GalleryChart from '#/src/components/visualizations/GalleryChart/GalleryChart';
 import { Modal } from './Modal';
-import Loader from '#/src/components/Loader';
+import Spinner from '#/src/components/Spinner';
 
 interface AdBreakdownSidbarProps {
   data: any;
@@ -53,5 +53,5 @@ export default function AdMediaModal(props: AdBreakdownSidbarProps) {
 
   console.log(loadedData);
 
-  return <Modal show={true}>{isDataLoading && <Loader />}</Modal>;
+  return <Modal show={true}>{isDataLoading && <Spinner />}</Modal>;
 }
