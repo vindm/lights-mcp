@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { classNames } from '#/src/utils/classNames';
-import Loader from '#/src/components/Loader';
+import Spinner from '#/src/components/Spinner';
 
 const ImageLoader = () => (
-  <Loader className={'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'} />
+  <Spinner className={'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'} />
 );
 export const Image = (
   props: Partial<HTMLImageElement> & {

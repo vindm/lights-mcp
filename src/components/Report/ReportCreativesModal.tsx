@@ -16,7 +16,7 @@ export const ReportCreativesModal: React.FC<{
   return (
     <Modal
       noPadding
-      size={'xl'}
+      size={adBreakdownData?.countAdId > 1 ? 'xl' : 'md'}
       absoluteHeader={false}
       show={show}
       onClose={onClose}
