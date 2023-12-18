@@ -11,7 +11,7 @@ import {
 } from '#/src/api/workspace';
 import { Progressbar } from '#/src/components/Progressbar';
 import { Button } from '#/src/components/Button';
-import { Loader } from '#/src/components/Loader';
+import { Spinner } from '#/src/components/Spinner';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import DropdownButtonsMenu from '../../components/Dropdown/DropdownButtonsMenu';
 import { Modal } from '#/src/components/Modal';
@@ -161,7 +161,7 @@ function PromotedPagesModal(props) {
       <h3>Connected Facebook pages</h3>
       {findPromotedPages.isLoading && (
         <div>
-          <Loader />
+          <Spinner />
         </div>
       )}
       {(findPromotedPages.data || []).map((it) => (

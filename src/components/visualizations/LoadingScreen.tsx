@@ -1,5 +1,5 @@
 import { AdBreakdownResult } from '#/src/api/datamodel';
-import Loader from '#/src/components/Loader';
+import Spinner from '#/src/components/Spinner';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
@@ -34,7 +34,7 @@ export function LoadingScreen(props: LoadingScreenProps) {
           exit={{ opacity: 0 }}
         >
           <div className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'>
-            <Loader size={'large'} />
+            <Spinner size={'large'} />
             {/*<div className='text-sm text-center mt-2 '>{statusText} </div>*/}
             {/*<div className='text-xs text-center'>{statusPercentage}</div>*/}
           </div>
