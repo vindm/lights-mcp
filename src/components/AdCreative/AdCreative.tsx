@@ -56,8 +56,12 @@ export const AdCreative: React.FC<AdCreativeProps> = (props) => {
     <ParentSize className={'flex justify-center'}>
       {(parent) => (
         <div className={'flex flex-col flex-1 relative justify-center items-center gap-y-6'}>
-          <div className={'w-full relative flex flex-1 rounded-lg overflow-hidden'}>
-            <LoadingScreen size={'medium'} isLoading={isLoading || isMediaLoading} />
+          <div className={'w-full relative flex flex-1 rounded-lg'}>
+            <LoadingScreen
+              size={'medium'}
+              isLoading={isLoading || isMediaLoading}
+              className={'rounded-lg'}
+            />
 
             {format === AdFormat.META_FEED ? (
               <FacebookFeed

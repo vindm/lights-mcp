@@ -33,16 +33,16 @@ export interface ButtonProps extends AriaButtonProps {
 
 function getButtonSizeClasses(size: ButtonSize) {
   if (size == 'xs') {
-    return 'px-2.5 py-1.5 text-xs';
+    return 'h-7 px-2.5 py-1.5 text-xs';
   }
   if (size == 'sm') {
-    return 'px-2.5 py-1.5 text-xs';
+    return 'h-7 px-2.5 py-1.5 text-xs';
   }
   if (size == 'md') {
-    return 'px-3 py-2 text-xs';
+    return 'h-8 px-3 py-2 text-xs';
   }
   if (size == 'lg') {
-    return 'px-3 py-2 text-sm';
+    return 'h-8 px-3 py-2 text-sm';
   }
   if (size == 'xl') {
     return 'px-3.5 py-2.5 text-sm';
@@ -232,7 +232,7 @@ export const Button = React.forwardRef(
           className={classNames(
             baseClasses,
             {
-              'outline:none focus-visible:ring focus-visible:ring-primary-5 focus-ring:outline-2 focus-ring:outline-offset-2':
+              'focus-visible:outline-0 focus:outline-0 focus-visible:ring-2 focus-visible:ring-primary-5 focus-visible:ring-offset-1':
                 !isDisabled
             },
             {

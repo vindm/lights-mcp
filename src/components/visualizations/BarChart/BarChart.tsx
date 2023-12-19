@@ -171,9 +171,9 @@ export default function BarChart(props: BarChartProps) {
           />
         ) : (
           <div className={'flex flex-1 gap-x-2'}>
-            <Skeleton className={'w-24 h-8'} />
-            <Skeleton className={'w-24 h-8'} />
-            <Skeleton className={'w-24 h-8'} />
+            <Skeleton width={'96px'} />
+            <Skeleton width={'96px'} />
+            <Skeleton width={'96px'} />
           </div>
         )
       }
@@ -271,11 +271,12 @@ export default function BarChart(props: BarChartProps) {
                       return (
                         <Group
                           key={`bar-group-${barGroup.index}-${loadedBreakdown}`}
-                          className={'fill-white'}
+                          className={'fill-white cursor-pointer'}
                           left={barGroup.x0}
+                          pointerEvents={'bounding-box'}
                           onPointerMove={onMouseMove}
                           onPointerLeave={hideTooltip}
-                          pointerEvents={'bounding-box'}
+                          onClick={() => props.openData(data[barGroupIndex])}
                         >
                           <AnimatePresence>
                             {barGroup.bars.map((bar, barIndex) => {

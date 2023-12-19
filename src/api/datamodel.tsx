@@ -58,8 +58,8 @@ export function getQueryResultKey(modelData: AdBreakdownModelValue, selectedChar
     'getQueryResult',
     objectHash({
       ...modelData,
-      vizAttributes: modelData.vizAttributes[selectedChart],
-      vizMeasurements: modelData.vizMeasurements[selectedChart]
+      vizAttributes: modelData.vizAttributes?.[selectedChart],
+      vizMeasurements: modelData.vizMeasurements?.[selectedChart]
     }),
     selectedChart
   ];
@@ -94,7 +94,7 @@ export function useGetQueryResult(
         workspaceId: model.modelData.workspaceId
       }),
     select,
-    enabled: Boolean(model)
+    enabled: Boolean(model?.modelData)
   });
 
   useQueryResultPusher(query.data?.workflowId, getQueryResultKey(model.modelData, selectedChart));

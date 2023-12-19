@@ -52,7 +52,7 @@ export default function MetricsTags(props: MeasurementTagsProps) {
         {(item) => (
           <Button
             key={item.value}
-            size={'xs'}
+            size={'sm'}
             color='tertiary'
             id={item.value}
             data-tooltip-id={`metric-tag-tooltip-${item.value}`}

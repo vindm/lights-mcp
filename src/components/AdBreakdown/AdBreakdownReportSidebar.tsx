@@ -18,32 +18,33 @@ interface AdBreakdownSidbarProps {
 }
 
 export default function AdBreakdownReportSidebar(props: AdBreakdownSidbarProps) {
-  const data = props.data;
-  const breakdown = props.modelValue.breakdown;
+  const { data, modelValue } = props;
 
   const input = useMemo(() => {
-    return deepClone({
-      ...props.modelValue,
-      breakdown: Breakdown.AD_ID,
-      filters: [
-        {
-          operator: 'AND',
-          conditions: [
+    return data && modelValue
+      ? deepClone({
+          ...modelValue,
+          breakdown: Breakdown.AD_ID,
+          filters: [
             {
-              fieldName: breakdown,
-              operator: 'EQUALS',
-              value: data[breakdown]
+              operator: 'AND',
+              conditions: [
+                {
+                  fieldName: modelValue.breakdown,
+                  operator: 'EQUALS',
+                  value: data[modelValue.breakdown]
+                }
+              ]
             }
-          ]
-        }
-      ],
-      vizAttributes: {
-        BAR: ['adName', 'adsetName', 'campaignName', 'facebookPageName'],
-        LINE: ['adName', 'adsetName', 'campaignName', 'facebookPageName'],
-        TABLE: ['adName', 'adsetName', 'campaignName', 'facebookPageName']
-      }
-    });
-  }, [data]);
+          ],
+          vizAttributes: {
+            BAR: ['adName', 'adsetName', 'campaignName', 'facebookPageName'],
+            LINE: ['adName', 'adsetName', 'campaignName', 'facebookPageName'],
+            TABLE: ['adName', 'adsetName', 'campaignName', 'facebookPageName']
+          }
+        })
+      : null;
+  }, [data, modelValue]);
 
   const model = useAdDetailedBreakdownModel(input, () => undefined);
 
@@ -51,10 +52,10 @@ export default function AdBreakdownReportSidebar(props: AdBreakdownSidbarProps) 
     <Sidebar
       open={!!data}
       handleClose={props.closeModal}
-      title={<AdBreakdownTitle breakdown={breakdown} data={data} />}
+      title={<AdBreakdownTitle breakdown={modelValue?.breakdown} data={data} />}
       maxWidth={props.maxWidth}
     >
-      <AdBreakdownReport model={model} disabled={props.disabled} countAdId={data.countAdId} />
+      <AdBreakdownReport model={model} disabled={props.disabled} countAdId={data?.countAdId} />
     </Sidebar>
   );
 }

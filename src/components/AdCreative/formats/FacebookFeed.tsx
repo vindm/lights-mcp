@@ -30,8 +30,8 @@ export const FacebookFeed: React.FC<{
         </div>
       ) : isLoading ? (
         <div className={'flex flex-col px-3 py-4 gap-y-2'}>
-          <Skeleton wFull className={'h-3'} />
-          <Skeleton className={'w-3/4 h-3'} />
+          <Skeleton size={'3xs'} wFull />
+          <Skeleton size={'3xs'} width={'75%'} />
         </div>
       ) : null}
 
@@ -56,8 +56,8 @@ export const FacebookFeed: React.FC<{
         </div>
       ) : isLoading ? (
         <div className={'p-3 flex justify-between w-full'}>
-          <Skeleton className={'w-1/2 h-3'} />
-          <Skeleton className={'w-20 h-8'} />
+          <Skeleton size={'3xs'} width={'50%'} />
+          <Skeleton width={'80px'} />
         </div>
       ) : null}
     </div>

@@ -18,11 +18,11 @@ const VIEWS = [
 
 const VIEWS_DECL = {
   [ChartType.BAR]: {
-    title: 'Bar',
+    title: 'Bar chart',
     Icon: ChartBarIcon
   },
   [ChartType.LINE]: {
-    title: 'Line',
+    title: 'Line chart',
     Icon: ArrowTrendingUpIcon
   },
   [ChartType.TABLE]: {
@@ -46,12 +46,13 @@ export const ReportViewSwitcher = (props) => {
         return (
           <Button
             key={view}
-            title={title}
-            plain
+            tip={title}
+            size={'sm'}
+            isActive={view === value}
             className={classNames(
-              'relative -ml-px inline-flex items-center px-3 py-1.5 text-sm font-semibold rounded-none  focus-visible:outline-offset-0',
-              i === 0 ? 'rounded-l-md' : '',
-              i === VIEWS.length - 1 ? 'rounded-r-md' : '',
+              'relative -ml-px inline-flex rounded-none focus-visible:ring-offset-0',
+              i === 0 ? 'rounded-l' : '',
+              i === VIEWS.length - 1 ? 'rounded-r' : '',
               view === value
                 ? 'bg-black text-white'
                 : 'bg-white hover:bg-gray-50 border border-black'

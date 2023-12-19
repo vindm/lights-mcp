@@ -2,16 +2,18 @@ import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AdBreakdownResult } from '#/src/api/datamodel';
 import Loader from '#/src/components/Loader/Loader';
+import classNames from 'classnames';
 
 type LoadingScreenProps = {
   size?: 'small' | 'medium' | 'large';
   queryResult?: AdBreakdownResult;
   isLoading?: boolean;
   isInitialLoading?: boolean;
+  className?: string;
 };
 
 export function LoadingScreen(props: LoadingScreenProps) {
-  const { size = 'large', queryResult, isLoading, isInitialLoading } = props;
+  const { size = 'large', className, queryResult, isLoading, isInitialLoading } = props;
   const { completed, percentage, status } = queryResult || {};
   // const statusText = parseToNaturalLanguage(status || '');
   // const statusPercentage =
@@ -22,7 +24,10 @@ export function LoadingScreen(props: LoadingScreenProps) {
     <AnimatePresence>
       {(isLoading || isInitialLoading) && (
         <motion.div
-          className='bg-white bg-opacity-60 opacity-0 absolute z-10 inset-0'
+          className={classNames(
+            'bg-white bg-opacity-60 opacity-0 absolute z-10 inset-0',
+            className
+          )}
           transition={{
             duration,
             layout: {

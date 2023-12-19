@@ -5,7 +5,11 @@ import { useMutation } from '@tanstack/react-query';
 import { useWorkspace } from '../../context/session/hooks/useWorkspace';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Disposable, Tree, TreeItemIndex, UncontrolledTreeEnvironment } from 'react-complex-tree';
-import { updateContentItemChildrenApi, useCreateContentItem, useGetContentItems } from '#/src/api/contentItem';
+import {
+  updateContentItemChildrenApi,
+  useCreateContentItem,
+  useGetContentItems
+} from '#/src/api/contentItem';
 import { ContentItemUpdateModal } from './ContentItemUpdateModal';
 import data from '@emoji-mart/data';
 import { EventEmitter } from 'react-complex-tree/lib/esnext/EventEmitter';
@@ -17,7 +21,7 @@ import { useToTreeItem } from '../../hooks/useToTreeItem';
 import { usePathname, useRouter } from 'next/navigation';
 import { DropdownButtonsMenu } from '#/src/components/Dropdown';
 import { Skeleton } from '#/src/components/Skeleton/Skeleton';
-import { useAnalytics } from "#/src/app/analytics";
+import { useAnalytics } from '#/src/app/analytics';
 
 init({ data });
 
@@ -40,7 +44,7 @@ export default function ReportMenu() {
     if (!data.isFolder) {
       navigate.push('/report/' + data.id);
     } else {
-      analytics.track("contentItem.create", data)
+      analytics.track('contentItem.create', data);
     }
   });
 
@@ -138,11 +142,11 @@ export default function ReportMenu() {
   if (isLoading || rootId == null) {
     return (
       <div className='px-6'>
-        <Skeleton className={'h-9 w-32 mb-6'} />
+        <Skeleton width={'128px'} className={'mb-6'} />
         <div className={'flex flex-col gap-y-2'}>
-          <Skeleton wFull className={'h-8'} />
-          <Skeleton wFull className={'h-8'} />
-          <Skeleton wFull className={'h-8'} />
+          <Skeleton wFull />
+          <Skeleton wFull />
+          <Skeleton wFull />
         </div>
       </div>
     );

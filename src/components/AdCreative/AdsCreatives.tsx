@@ -41,7 +41,7 @@ export default function AdsCreatives(props: AdsCreativesProps) {
         }
       >
         {countAdId > 1 ? (
-          <Skeleton active={!items.length} className={'w-48'}>
+          <Skeleton active={!items.length} width={'192px'}>
             <AdsSelector items={items} selected={selected} setSelected={setSelected} />
           </Skeleton>
         ) : null}
