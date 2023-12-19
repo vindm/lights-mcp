@@ -313,10 +313,7 @@ export default function LineChart(props: LineChartProps) {
                         (dynamicWidth - margin.left - margin.right - 16 * (keys.length - 1)) /
                         keys.length
                     }}
-                    className={
-                      'flex flex-col justify-center items-center truncate justify-evenly cursor-pointer hover:opacity-80'
-                    }
-                    onClick={() => props.openData(firstValue)}
+                    className={'flex flex-col justify-center items-center truncate justify-evenly'}
                   >
                     <div
                       className={classNames(
@@ -331,20 +328,19 @@ export default function LineChart(props: LineChartProps) {
                           height={48}
                           className='m-px w-12 h-12 rounded'
                           src={firstValue?.thumbnailUrl}
+                          onClick={() => props.openMedia(firstValue)}
                         />
                       )}
                     </div>
-                    {firstValue && includeThumbnail && (
-                      <div className={'truncate max-w-full'}>
+                    {firstValue && (
+                      <div
+                        className={'truncate max-w-full cursor-pointer'}
+                        onClick={() => props.openData(firstValue)}
+                      >
                         <span className='text-xs py-1 truncate text-center font-sans font-medium'>
-                          {firstValue[loadedBreakdown]}
-                        </span>
-                      </div>
-                    )}
-                    {firstValue && !includeThumbnail && (
-                      <div className={'truncate max-w-full'}>
-                        <span className='text-xs py-1 truncate text-center font-sans font-medium'>
-                          {formatBreakdownLabel(loadedBreakdown, firstValue[loadedBreakdown])}
+                          {includeThumbnail
+                            ? firstValue[loadedBreakdown]
+                            : formatBreakdownLabel(loadedBreakdown, firstValue[loadedBreakdown])}
                         </span>
                       </div>
                     )}

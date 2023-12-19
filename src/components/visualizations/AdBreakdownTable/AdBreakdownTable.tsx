@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useMemo, useRef } from 'react';
 import classNames from 'classnames';
 import {
   createColumnHelper,
@@ -25,10 +25,12 @@ import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
 import { formatValue } from '../utils';
 import { ItemVisualized, MeasurementVisualized } from '../types';
 import { getCellSize, getFieldDefaultColumnSize, getHeaderSize } from './utils';
+import { MeasurementSelectionCheckbox } from './MeasurementSelectionCheckbox';
+import { ItemSelectionCheckbox } from './ItemSelectionCheckbox';
+import { AllItemsSelectionCheckbox } from './AllItemsSelectionCheckbox';
 import { Thumbnail } from '../Thumbnail';
 import { ColSorter } from './ColSorter';
 import { ColResizer } from './ColResizer';
-import { Checkbox, CheckboxProps } from './Checkbox';
 
 const columnHelper = createColumnHelper<any>();
 
@@ -39,8 +41,8 @@ interface AdBreakdownTableProps {
   model: AdBreakdownModel;
   modelFields?: ModelFields[];
   measurementOptions: MeasurementOption[];
-  openData: (item: any) => void;
   width: number;
+  countAdId?: number;
   visualizedItems: ItemVisualized[];
   visualizedItemsLimit: number;
   visualizedItemsColorScale: (key: string) => string;
@@ -50,6 +52,8 @@ interface AdBreakdownTableProps {
   visualizedMeasurementsLimit: number;
   visualizedMeasurementsColorScale: (key: string) => string;
   onVisualizedMeasurementsChanged: (items: MeasurementVisualized[]) => void;
+  openData: (item: any) => void;
+  openMedia: (item: any) => void;
 }
 
 const CELL_PLACEHOLDER = 'LOADING';
@@ -69,7 +73,10 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     visualizedMeasurements,
     visualizedMeasurementsLimit,
     visualizedMeasurementsColorScale,
-    onVisualizedMeasurementsChanged
+    onVisualizedMeasurementsChanged,
+    countAdId = 3,
+    openData,
+    openMedia
   } = props;
 
   const modelData = model.modelData;
@@ -127,7 +134,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
       {}
     );
 
-    return [placeholderCells, placeholderCells, placeholderCells];
+    return new Array(countAdId).fill(placeholderCells);
   }, [dataFields]);
 
   const table = useReactTable({
@@ -344,8 +351,8 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                             ? isFirstCell
                               ? 'rounded-bl'
                               : isLastCell
-                              ? 'rounded-br'
-                              : ''
+                                ? 'rounded-br'
+                                : ''
                             : ''
                         )}
                       >
@@ -354,10 +361,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                             <div className='h-10 bg-secondary-1 rounded-md w-full'></div>
                           </div>
                         ) : isFirstCell ? (
-                          <div
-                            className='flex shrink cursor-pointer hover:bg-gray-50 px-3 py-2 content-center border-r border-neutral-2 items-center'
-                            onClick={() => props.openData(row.original)}
-                          >
+                          <div className='flex shrink px-3 py-2 content-center border-r border-neutral-2 items-center'>
                             <ItemSelectionCheckbox
                               className={'mr-3'}
                               item={row.original}
@@ -374,9 +378,13 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                                 src={row.original.thumbnailUrl}
                                 width={48}
                                 height={48}
+                                onClick={() => openMedia(row.original)}
                               />
                             ) : null}
-                            <div className='truncate flex-1 flex flex-col justify-center'>
+                            <div
+                              className='truncate cursor-pointer flex-1 flex flex-col justify-center'
+                              onClick={() => openData(row.original)}
+                            >
                               <span className={'truncate font-medium'}>
                                 {flexRender(cell.column.columnDef.cell, cell.getContext())}
                               </span>
@@ -425,111 +433,3 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     </div>
   );
 }
-
-const AllItemsSelectionCheckbox: React.FC<
-  CheckboxProps & {
-    label: string;
-    visualizedItems: ItemVisualized[];
-    onChange: (isSelected: boolean) => void;
-  }
-> = (props) => {
-  const { label, visualizedItems, onChange, ...rest } = props;
-
-  return label ? (
-    <div className={'flex gap-x-2 items-center'}>
-      {props.isDisabled ? null : (
-        <Checkbox
-          color={'black'}
-          isSelected={visualizedItems.length > 0}
-          onChange={onChange}
-          {...rest}
-        />
-      )}
-      {visualizedItems.length} {pluralize(visualizedItems.length, label.toLowerCase() || 'group')}{' '}
-      selected
-    </div>
-  ) : null;
-};
-
-const ItemSelectionCheckbox: React.FC<
-  CheckboxProps & {
-    item: any;
-    limit: number;
-    color: string;
-    breakdown: string;
-    visualizedItems: ItemVisualized[];
-    onVisualizedItemsChanged: (items: ItemVisualized[]) => void;
-  }
-> = (props) => {
-  const { visualizedItems, onVisualizedItemsChanged, item, color, breakdown, limit, ...rest } =
-    props;
-  const isSelected = visualizedItems.some((it) => it.breakDown === item[breakdown]);
-  const isDisabled = props.isDisabled || (!isSelected && visualizedItems.length >= limit);
-  const tooltipId = `item-selection-checkbox-${item[breakdown]}`;
-
-  const handleChange = (isSelected: boolean) => {
-    onVisualizedItemsChanged(
-      isSelected
-        ? [
-            ...visualizedItems,
-            {
-              breakDown: item[breakdown]
-            }
-          ]
-        : visualizedItems.filter((it) => it.breakDown !== item[breakdown])
-    );
-  };
-
-  return (
-    <>
-      <Checkbox
-        data-tooltip-id={tooltipId}
-        {...rest}
-        color={color}
-        isSelected={isSelected}
-        isDisabled={isDisabled}
-        onChange={handleChange}
-      />
-      {isDisabled && !props.isDisabled ? (
-        <Tooltip place={'left'} positionStrategy={'fixed'} id={tooltipId}>
-          {/*{isSelected ? 'Uncheck to remove from visualizations' : 'Check to add to visualizations'}*/}
-          Only {limit} items can be selected
-        </Tooltip>
-      ) : null}
-    </>
-  );
-};
-
-const MeasurementSelectionCheckbox: React.FC<
-  CheckboxProps & {
-    visualizedMeasurements: MeasurementVisualized[];
-    itemId: string;
-    limit: number;
-  }
-> = (props) => {
-  const { visualizedMeasurements, itemId, limit, ...rest } = props;
-  const selectionIndex = visualizedMeasurements.indexOf(itemId);
-  const isSelected = selectionIndex >= 0;
-  const isDisabled = props.isDisabled || (!isSelected && visualizedMeasurements.length >= limit);
-
-  const measurementColor = isSelected ? rest.color : 'primary-5';
-  const tooltipId = `item-selection-checkbox-${itemId}`;
-
-  return (
-    <>
-      <Checkbox
-        data-tooltip-id={tooltipId}
-        {...rest}
-        color={measurementColor}
-        isSelected={isSelected}
-        isDisabled={isDisabled}
-      />
-      {isDisabled && !props.isDisabled ? (
-        <Tooltip place={'top'} positionStrategy={'fixed'} id={tooltipId}>
-          {/*{isSelected ? 'Uncheck to remove from visualizations' : 'Check to add to visualizations'}*/}
-          Only {limit} metrics can be selected
-        </Tooltip>
-      ) : null}
-    </>
-  );
-};

@@ -96,7 +96,7 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
 
   return (
     <Dropdown
-      size={'xs'}
+      size={'sm'}
       color={'tertiary'}
       buttonProps={{ flex: true }}
       onOpenChange={(isOpen) => {

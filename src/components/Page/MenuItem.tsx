@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ComponentType, ReactNode } from 'react';
+import Button from '#/src/components/Button';
 import { classNames } from '../../utils/classNames';
 
 export function UiMenuItem(props: {
@@ -10,19 +11,20 @@ export function UiMenuItem(props: {
   children: ReactNode | ReactNode[];
   [props: string]: any;
 }) {
-  const { component: Component = 'div', current, children, ...rest } = props;
+  const { component = 'div', current, children, ...rest } = props;
 
   return (
-    <Component
+    <Button
       {...rest}
-      className={classNames(
-        'text-black px-3 py-1',
-        current ? 'bg-black/10' : 'hover:bg-black/5',
-        'group flex items-center gap-x-3 rounded-md text-sm leading-6 font-medium cursor-pointer'
-      )}
+      component={component}
+      wFull
+      size={'lg'}
+      color={'neutral'}
+      noBorder
+      isActive={current}
     >
       {children}
-    </Component>
+    </Button>
   );
 }
 
@@ -54,9 +56,9 @@ export default function MenuItem(props: {
 
   return (
     <li key={name} {...rest} ref={innerRef} style={{ margin: 0 }}>
-      <UiMenuItem current={current} component={Link} href={href}>
+      <UiMenuItem current={current} component={Link} href={href} className={'gap-x-3'}>
         {icon && <UiIcon icon={icon} current={current} />}
-        {name}
+        <span className={'truncate'}>{name}</span>
       </UiMenuItem>
     </li>
   );

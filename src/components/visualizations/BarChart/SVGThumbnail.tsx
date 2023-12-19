@@ -21,11 +21,14 @@ export function SVGThumbnail(
 
   return (
     <g
-      className={classNames('cursor-pointer text-gray-500', { 'opacity-80': hoverState })}
+      className={classNames('cursor-zoom-in text-gray-500 truncate max-w-full transition', {
+        'opacity-80': hoverState
+      })}
       onMouseEnter={() => setHoverState(true)}
       onMouseLeave={() => setHoverState(false)}
       pointerEvents={'bounding-box'}
       onClick={onClick}
+      width={xBandwidth}
     >
       <rect
         x={x - 2}
@@ -67,17 +70,33 @@ export function SVGThumbnail(
           }}
         />
       )}
-      {title ? (
-        <text
-          textAnchor={'middle'}
-          className='text-xs font-medium font-sans'
-          x={props.x}
-          y={y + 48 + 20}
-          width={xBandwidth}
-        >
-          {title}
-        </text>
-      ) : null}
     </g>
   );
 }
+
+export const SVGLabel = (props) => {
+  const { title, ...rest } = props;
+
+  const width = Math.min((rest.width * 3) / 4, 96);
+
+  return title.startsWith('placeholder') ? (
+    <rect
+      {...rest}
+      height={14}
+      width={width}
+      rx='4'
+      ry='4'
+      className={classNames('fill-black/10 animate-pulse')}
+      x={rest.x - width / 2}
+      y={rest.y - 10.5}
+    />
+  ) : (
+    <text
+      textAnchor={'middle'}
+      className='text-xs font-medium font-sans truncate cursor-pointer'
+      {...rest}
+    >
+      {title}
+    </text>
+  );
+};

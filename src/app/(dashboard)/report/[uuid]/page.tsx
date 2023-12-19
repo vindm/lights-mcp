@@ -7,7 +7,7 @@ import {
   useUpdateContentItemDescriptionMutation,
   useUpdateContentItemNameMutation
 } from '#/src/api/contentItem';
-import { ReportContent } from '#/src/components/Report/ReportContent';
+import { Report } from '#/src/components/Report/Report';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { ShareReportButton } from '#/src/components/Report/ShareReportButton';
 import { AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
@@ -55,22 +55,26 @@ export default function Page(props: PageProps) {
     !report?.data || Array.isArray(report?.data) ? {} : report?.data
   ) as AdBreakdownModelValue;
 
+  const isLoading = !report;
+
   return (
     <div key={uuid} className='relative'>
       <PageHeader
         title={
-          <Skeleton active={!report}>
-            <input
-              className='flex-1 bg-transparent text-2xl border-0 p-0 font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none focus:ring-0'
-              ref={h1}
-              placeholder={report?.name == '' ? 'Untitled' : undefined}
-              onChange={handleNameChange}
-              defaultValue={report?.name}
-            />
+          <Skeleton active={isLoading}>
+            <div className={'flex-1 max-w-full'}>
+              <input
+                className='max-w-full flex-1 bg-transparent text-2xl border-0 p-0 font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none focus:ring-0'
+                ref={h1}
+                placeholder={report?.name == '' ? 'Untitled' : undefined}
+                onChange={handleNameChange}
+                defaultValue={report?.name}
+              />
+            </div>
           </Skeleton>
         }
         subtitle={
-          <Skeleton active={!report}>
+          <Skeleton active={isLoading}>
             <ContentEditable
               html={report?.description || ''}
               placeholder={'Type something...'}
@@ -79,10 +83,14 @@ export default function Page(props: PageProps) {
             />
           </Skeleton>
         }
-        actions={report && <ShareReportButton report={report} />}
+        actions={
+          <Skeleton active={isLoading}>
+            <ShareReportButton report={report} />
+          </Skeleton>
+        }
       />
 
-      <ReportContent block={data} updateFunction={updateData.mutateAsync} />
+      <Report block={data} updateFunction={updateData.mutateAsync} />
     </div>
   );
 }

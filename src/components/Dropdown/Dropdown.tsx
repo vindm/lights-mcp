@@ -85,7 +85,13 @@ export const DropdownLabel = (props) => {
 
   return (
     <>
-      {imgSrc && <img className='h-4 w-4 mr-1' aria-hidden='true' src={imgSrc} />}
+      {typeof imgSrc === 'string' ? (
+        <img className='h-4 w-4 mr-1' aria-hidden='true' src={imgSrc} />
+      ) : typeof imgSrc === 'function' ? (
+        imgSrc({ className: 'h-4 w-4 mr-1', 'aria-hidden': 'true' })
+      ) : (
+        imgSrc
+      )}
       {prefix && <span className='text-gray-500'>{prefix}</span>}
       <span className={classNames('truncate', !label && 'opacity-0')}>{label || 'No value'}</span>
     </>

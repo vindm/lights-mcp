@@ -2,7 +2,7 @@
 import React from 'react';
 import classNames from 'classnames';
 
-export const Loader: React.FC<
+export const Spinner: React.FC<
   SVGLoaderProps & {
     className?: string;
   }
@@ -21,7 +21,7 @@ export const Loader: React.FC<
   );
 };
 
-export default Loader;
+export default Spinner;
 
 export type SVGLoaderProps = {
   size?: 'small' | 'medium' | 'large';

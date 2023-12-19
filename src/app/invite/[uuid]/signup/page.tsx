@@ -4,8 +4,8 @@ import AuthenticationLayout from '../../../../components/auth/AuthenticationLayo
 import { useRouter } from 'next/navigation';
 import { SignupForm } from '#/src/components/auth/SignupForm';
 import { useGetInvite } from '#/src/api/invite';
-import Loader from "#/src/components/Loader";
-import React from "react";
+import Spinner from '#/src/components/Spinner';
+import React from 'react';
 
 export default function Page(props) {
   const uuid = props.params.uuid;
@@ -14,11 +14,7 @@ export default function Page(props) {
   const navigate = useRouter();
   const nextUrl = `/invite/${uuid}`;
 
-  const header = (
-      <>
-      Join workspace {data?.workspace.name}
-      </>
-  );
+  const header = <>Join workspace {data?.workspace.name}</>;
 
   function onSuccess(result: ISignUpResult | undefined) {
     if (result?.userConfirmed) {
@@ -27,11 +23,13 @@ export default function Page(props) {
   }
 
   if (isLoading) {
-    return <AuthenticationLayout>
-      <div className='flex items-center justify-center h-48'>
-        <Loader/>
-      </div>
-    </AuthenticationLayout>;
+    return (
+      <AuthenticationLayout>
+        <div className='flex items-center justify-center h-48'>
+          <Spinner />
+        </div>
+      </AuthenticationLayout>
+    );
   }
 
   return (

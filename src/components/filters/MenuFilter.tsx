@@ -57,8 +57,12 @@ export default function MenuFilter(props: MenuFilterProps) {
           tooltip: option.tooltip,
           label: (
             <>
-              {option.imgSrc && (
+              {typeof option.imgSrc === 'string' ? (
                 <img className='h-5 w-5 text-gray-500' aria-hidden='true' src={option.imgSrc} />
+              ) : typeof option.imgSrc === 'function' ? (
+                option.imgSrc({ className: 'h-5 w-5 text-gray-500', 'aria-hidden': 'true' })
+              ) : (
+                option.imgSrc
               )}
               {option.label}
             </>

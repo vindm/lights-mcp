@@ -48,11 +48,11 @@ export default function MetricsTags(props: MeasurementTagsProps) {
       onRemove={onRemove}
       className={classNames(props.className, 'flex flex-wrap items-start gap-2')}
     >
-      <TagList className='contents' items={valueAsArray}>
+      <TagList key={colorScale} className='contents' items={valueAsArray}>
         {(item) => (
           <Button
             key={item.value}
-            size={'xs'}
+            size={'sm'}
             color='tertiary'
             id={item.value}
             data-tooltip-id={`metric-tag-tooltip-${item.value}`}

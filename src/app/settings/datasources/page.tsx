@@ -1,9 +1,9 @@
 'use client';
-import React, {useCallback} from 'react';
-import {useGetAdAccounts, useSyncAdAccounts} from '#/src/api/workspace';
-import Loader from '#/src/components/Loader';
-import {DataSourceForm} from '#/src/components/workspace/DataSourceForm';
-import {PageHeader} from '#/src/components/Page/PageHeader';
+import React, { useCallback } from 'react';
+import { useGetAdAccounts, useSyncAdAccounts } from '#/src/api/workspace';
+import Spinner from '#/src/components/Spinner';
+import { DataSourceForm } from '#/src/components/workspace/DataSourceForm';
+import { PageHeader } from '#/src/components/Page/PageHeader';
 
 export default function Page() {
   const { data, isLoading, isSuccess } = useGetAdAccounts();
@@ -16,7 +16,7 @@ export default function Page() {
   return (
     <div className='h-screen bg-white'>
       <PageHeader title={'Data sources'} subtitle={'Manage data sources'} />
-      {isLoading && <Loader />}
+      {isLoading && <Spinner />}
       {isSuccess && <DataSourceForm formHandler={formHandler} adAccounts={data} />}
     </div>
   );

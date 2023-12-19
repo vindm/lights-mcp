@@ -1,0 +1,125 @@
+import React from 'react';
+import { getMeasurementOptions, useGetModelFields } from '#/src/api/datamodel';
+import { AdBreakdownModel, ChartType } from '#/src/hooks/AdBreakdownModel';
+import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData';
+import { useVisualizationMeasurements } from '#/src/components/visualizations/useVisualizationMeasurements';
+import BarChart from '#/src/components/visualizations/BarChart/BarChart';
+import LineChart from '#/src/components/visualizations/LineChart/LineChart';
+import GalleryChart from '#/src/components/visualizations/GalleryChart/GalleryChart';
+import { AdBreakdownTable } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTable';
+
+export const ReportVisualizations: React.FC<{
+  model: AdBreakdownModel;
+  disabled?: boolean;
+  width: number;
+  height: number;
+  countAdId?: number;
+  openData?: (data: any) => void;
+  openMedia?: (data: any) => void;
+}> = (props) => {
+  const { model, disabled, width, height = 450, countAdId, openData, openMedia } = props;
+
+  const modelValue = model.modelData;
+  const selectedChartType = modelValue.selectedChartType || ChartType.BAR;
+
+  const { data: modelFields } = useGetModelFields(modelValue.adsAccountId);
+
+  const measurementOptions = getMeasurementOptions(modelFields);
+
+  const {
+    data: tableData,
+    isLoading,
+    visualizedItems,
+    visualizedItemsLimit,
+    visualizedItemsColorScale,
+    handleVisualizedItemsChanged,
+    handleAllVisualizedItemsChanged
+  } = useVisualizationData({ model, selectedChartType, defaultSelectedCount: 8 });
+
+  const {
+    visualizedMeasurements,
+    visualizedMeasurementsLimit,
+    visualizedMeasurementsColorScale,
+    handleVisualizedMetricsChanged
+  } = useVisualizationMeasurements({ model, selectedChartType });
+
+  return (
+    <div>
+      {selectedChartType === ChartType.BAR && (
+        <BarChart
+          model={model}
+          modelFields={modelFields || []}
+          isModelUpdating={isLoading}
+          measurementOptions={measurementOptions}
+          visualizedItems={visualizedItems}
+          visualizedItemsColorScale={visualizedItemsColorScale}
+          visualizedMeasurementsColorScale={visualizedMeasurementsColorScale}
+          onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
+          width={width}
+          height={height}
+          disabled={disabled}
+          countAdId={countAdId}
+          openData={openData || openMedia}
+          openMedia={openMedia}
+        />
+      )}
+      {selectedChartType === ChartType.LINE && (
+        <LineChart
+          model={model}
+          modelFields={modelFields || []}
+          isModelUpdating={isLoading}
+          measurementOptions={measurementOptions}
+          visualizedItems={visualizedItems}
+          visualizedItemsColorScale={visualizedItemsColorScale}
+          onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
+          width={width}
+          height={height}
+          disabled={disabled}
+          openData={openData || openMedia}
+          openMedia={openMedia}
+        />
+      )}
+      {selectedChartType === ChartType.GALLERY && (
+        <GalleryChart
+          model={model}
+          modelFields={modelFields || []}
+          isModelUpdating={isLoading}
+          measurementOptions={measurementOptions}
+          visualizedItems={visualizedItems}
+          visualizedItemsColorScale={visualizedItemsColorScale}
+          visualizedMeasurementsColorScale={visualizedMeasurementsColorScale}
+          onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
+          width={width}
+          height={height}
+          disabled={disabled}
+          openData={openData || openMedia}
+          openMedia={openMedia}
+        />
+      )}
+
+      <div className='mt-6 -mr-10'>
+        <AdBreakdownTable
+          data={tableData}
+          disabled={disabled}
+          countAdId={countAdId}
+          loading={isLoading}
+          model={model}
+          modelFields={modelFields || []}
+          width={width}
+          visualizedItems={visualizedItems}
+          visualizedItemsLimit={visualizedItemsLimit}
+          visualizedItemsColorScale={visualizedItemsColorScale}
+          onVisualizedItemsChanged={handleVisualizedItemsChanged}
+          onAllVisualizedItemsChanged={handleAllVisualizedItemsChanged}
+          measurementOptions={measurementOptions || []}
+          visualizedMeasurements={visualizedMeasurements}
+          visualizedMeasurementsLimit={visualizedMeasurementsLimit}
+          visualizedMeasurementsColorScale={visualizedMeasurementsColorScale}
+          onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
+          openData={openData || openMedia}
+          openMedia={openMedia}
+        />
+      </div>
+    </div>
+  );
+};

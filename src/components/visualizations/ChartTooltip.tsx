@@ -1,10 +1,11 @@
 import React from 'react';
-import { Tooltip, TooltipProps } from '#/src/components/Tooltip';
+import { Breakdown } from '#/src/types/Breakdown';
 import { pluralize } from '#/src/utils/pluralize';
+import { Tooltip, TooltipProps } from '#/src/components/Tooltip';
 import { Thumbnail } from './Thumbnail';
 
 export type ChartTooltipProps = TooltipProps & {
-  breakDown?: string;
+  breakDown: Breakdown;
   adsCount?: number;
   thumbnailUrl?: string;
   children: React.ReactNode;

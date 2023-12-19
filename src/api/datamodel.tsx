@@ -58,8 +58,8 @@ export function getQueryResultKey(modelData: AdBreakdownModelValue, selectedChar
     'getQueryResult',
     objectHash({
       ...modelData,
-      vizAttributes: modelData.vizAttributes[selectedChart],
-      vizMeasurements: modelData.vizMeasurements[selectedChart]
+      vizAttributes: modelData.vizAttributes?.[selectedChart],
+      vizMeasurements: modelData.vizMeasurements?.[selectedChart]
     }),
     selectedChart
   ];
@@ -93,7 +93,8 @@ export function useGetQueryResult(
         ...model.compileForViz(selectedChart),
         workspaceId: model.modelData.workspaceId
       }),
-    select
+    select,
+    enabled: Boolean(model?.modelData)
   });
 
   useQueryResultPusher(query.data?.workflowId, getQueryResultKey(model.modelData, selectedChart));
@@ -125,6 +126,7 @@ export function useQueryResultPusher(workflowId?: string, queryKey?: any[]) {
 
 export function useFindMetaAssets(props: { adId: string; accountId: string }) {
   return useQuery({
+    enabled: Boolean(props.adId && props.accountId),
     queryKey: ['meta-media', props.adId, props.accountId],
     queryFn: () =>
       httpClient.get(`/data/meta-assets?adId=${props.adId}&accountId=${props.accountId}`)

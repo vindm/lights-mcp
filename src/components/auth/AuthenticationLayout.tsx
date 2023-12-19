@@ -16,7 +16,7 @@ import Logo from '../../assets/logo.svg';
 */
 
 import backImg from './Abstraction.png';
-import Loader from '#/src/components/Loader';
+import Spinner from '#/src/components/Spinner';
 import React from 'react';
 
 export default function AuthenticationLayout(props) {
@@ -46,7 +46,7 @@ export default function AuthenticationLayout(props) {
 export const AuthLoading = () => (
   <AuthenticationLayout>
     <div className='flex items-center justify-center h-48'>
-      <Loader size={'large'} />
+      <Spinner size={'large'} />
     </div>
   </AuthenticationLayout>
 );

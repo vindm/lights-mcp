@@ -1,17 +1,19 @@
-import { AdBreakdownResult } from '#/src/api/datamodel';
-import Loader from '#/src/components/Loader';
+import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { AdBreakdownResult } from '#/src/api/datamodel';
+import Loader from '#/src/components/Loader/Loader';
+import classNames from 'classnames';
 
 type LoadingScreenProps = {
-  height: number;
-  queryResult: AdBreakdownResult | undefined;
-  isLoading: boolean;
-  isInitialLoading: boolean;
+  size?: 'small' | 'medium' | 'large';
+  queryResult?: AdBreakdownResult;
+  isLoading?: boolean;
+  isInitialLoading?: boolean;
+  className?: string;
 };
 
 export function LoadingScreen(props: LoadingScreenProps) {
-  const { queryResult, isLoading, isInitialLoading } = props;
+  const { size = 'large', className, queryResult, isLoading, isInitialLoading } = props;
   const { completed, percentage, status } = queryResult || {};
   // const statusText = parseToNaturalLanguage(status || '');
   // const statusPercentage =
@@ -20,9 +22,12 @@ export function LoadingScreen(props: LoadingScreenProps) {
 
   return (
     <AnimatePresence>
-      {(!completed || isLoading || isInitialLoading) && (
+      {(isLoading || isInitialLoading) && (
         <motion.div
-          className='bg-white bg-opacity-60 opacity-0 absolute z-10 inset-0'
+          className={classNames(
+            'bg-white bg-opacity-60 opacity-0 absolute z-10 inset-0',
+            className
+          )}
           transition={{
             duration,
             layout: {
@@ -34,7 +39,7 @@ export function LoadingScreen(props: LoadingScreenProps) {
           exit={{ opacity: 0 }}
         >
           <div className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'>
-            <Loader size={'large'} />
+            <Loader size={size} />
             {/*<div className='text-sm text-center mt-2 '>{statusText} </div>*/}
             {/*<div className='text-xs text-center'>{statusPercentage}</div>*/}
           </div>

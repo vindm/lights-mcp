@@ -121,38 +121,39 @@ export function ReportMenuItem(props: RenderContentItemProps) {
           context.isFocused && 'rct-tree-item-title-container-focused',
           context.isDraggingOver && 'rct-tree-item-title-container-dragging-over',
           context.isSearchMatching && 'rct-tree-item-title-container-search-match',
-          'pl-2 pr-0 py-0.5',
+          'pl-2 pr-0 py-0.5 truncate',
           current ? 'bg-black/10' : 'hover:bg-black/5'
         )}
       >
         {item.isFolder ? (
           context.isExpanded ? (
-            <ChevronDownIcon className={'mx-1 h-4 w-4'} />
+            <ChevronDownIcon className={'shrink-0  mx-1 h-4 w-4'} />
           ) : (
-            <ChevronRightIcon className={'mx-1 h-4 w-4'} />
+            <ChevronRightIcon className={'shrink-0  mx-1 h-4 w-4'} />
           )
         ) : (
           ''
         )}
         <div
           className={classNames(
-            'rct-tree-item-button flex',
+            'rct-tree-item-button',
             item.isFolder && 'rct-tree-item-button-isFolder',
             context.isSelected && 'rct-tree-item-button-selected',
             context.isExpanded && 'rct-tree-item-button-expanded',
             context.isFocused && 'rct-tree-item-button-focused',
             context.isDraggingOver && 'rct-tree-item-button-dragging-over',
-            context.isSearchMatching && 'rct-tree-item-button-search-match'
+            context.isSearchMatching && 'rct-tree-item-button-search-match',
+            'truncate'
           )}
         >
-          {item.isFolder ? null : <img src={chartIcon.src} className='w-3' />}
+          {item.isFolder ? null : <img src={chartIcon.src} className='shrink-0 w-3' />}
           <InteractiveComponent
             href={to}
             {...(context.interactiveElementProps as any)}
             className={classNames(
               item.isFolder ? '' : 'pl-3',
               context.isExpanded ? 'font-semibold' : 'font-medium',
-              'flex-1 text-black text-sm'
+              'truncate flex-1 text-black text-sm'
             )}
           >
             <div className={'absolute inset-0'} />
@@ -163,7 +164,7 @@ export function ReportMenuItem(props: RenderContentItemProps) {
               plain: true,
               size: 'md',
               width: '56',
-              className: 'relative z-10 text-gray-500'
+              className: 'relative z-10 text-gray-500 mx-2'
             }}
             label={<EllipsisHorizontalIcon className={'h-4 w-4 flex-0'} />}
             items={dropdown}

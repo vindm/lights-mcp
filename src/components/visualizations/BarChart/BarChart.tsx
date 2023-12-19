@@ -29,6 +29,7 @@ type BarChartProps = {
   width: number;
   height: number;
   openData?: (item: any) => void;
+  openMedia?: (item: any) => void;
   disabled?: boolean;
   measurementOptions?: MeasurementOption[];
   visualizedItems: ItemVisualized[];
@@ -46,16 +47,35 @@ export default function BarChart(props: BarChartProps) {
     visualizedItems,
     visualizedItemsColorScale,
     visualizedMeasurementsColorScale,
-    onVisualizedMeasurementsChanged
+    onVisualizedMeasurementsChanged,
+    countAdId = 8
   } = props;
 
-  const { result, isLoading, data, keys, loadedBreakdown, includeThumbnail } =
-    useVisualizationQueryResult({
-      type: ChartType.BAR,
-      model,
-      isModelUpdating,
-      visualizedItems
-    });
+  const {
+    isLoading,
+    keys: loadedKeys,
+    data: loadedData,
+    loadedBreakdown,
+    includeThumbnail
+  } = useVisualizationQueryResult({
+    type: ChartType.BAR,
+    model,
+    isModelUpdating,
+    visualizedItems
+  });
+
+  const showPlaceholder = !loadedData?.length;
+
+  const keys = showPlaceholder ? ['key1', 'key2'] : loadedKeys;
+  const data = showPlaceholder
+    ? new Array(countAdId).fill('').map((_, i) => ({
+        [loadedBreakdown]: 'placeholder' + i,
+        ...keys.reduce((acc, key) => ({ ...acc, [key]: 10 * (10 / (i + 1)) }), {})
+      }))
+    : loadedData;
+
+  const colorScale = showPlaceholder ? () => 'black/10' : visualizedMeasurementsColorScale;
+  const xColorScale = showPlaceholder ? () => 'black/10' : visualizedItemsColorScale;
 
   const modelData = model.modelData;
 
@@ -74,7 +94,7 @@ export default function BarChart(props: BarChartProps) {
   function calculateDynamicWidth() {
     const itemSize = (data || []).length;
     const metrics = (keys || []).length;
-    return Math.max((metrics * 36 + 20) * itemSize, props.width);
+    return Math.max((metrics * 60 + 20) * itemSize, props.width);
   }
   const dynamicWidth = calculateDynamicWidth();
 
@@ -128,9 +148,10 @@ export default function BarChart(props: BarChartProps) {
     data,
     breakdown: loadedBreakdown,
     xBandwidth: xScale.bandwidth(),
-    xColorScale: visualizedItemsColorScale,
+    xColorScale,
     includeThumbnail,
-    openData: props.openData
+    openData: props.openData,
+    openMedia: props.openMedia
   };
 
   return (
@@ -145,13 +166,14 @@ export default function BarChart(props: BarChartProps) {
             options={measurementOptions}
             disabled={props.disabled}
             limit={BAR_METRICS_LIMIT}
-            colorScale={visualizedMeasurementsColorScale}
+            colorScale={colorScale}
             onChange={onVisualizedMeasurementsChanged}
           />
         ) : (
           <div className={'flex flex-1 gap-x-2'}>
-            <Skeleton className={'w-24 h-8'} />
-            <Skeleton className={'w-24 h-8'} />
+            <Skeleton width={'96px'} />
+            <Skeleton width={'96px'} />
+            <Skeleton width={'96px'} />
           </div>
         )
       }
@@ -159,16 +181,10 @@ export default function BarChart(props: BarChartProps) {
       <div
         className='relative overflow-x-auto overflow-y-hidden'
         style={{
-          height: `${props.height}px`,
-          width: `${props.width}px`
+          height: `${props.height}px`
         }}
       >
-        <LoadingScreen
-          height={props.height}
-          queryResult={result}
-          isLoading={isLoading}
-          isInitialLoading={isLoading && !data?.length}
-        />
+        <LoadingScreen height={props.height} isLoading={isLoading && loadedData?.length > 0} />
         {data && (
           <BarChartContext.Provider value={contextValue}>
             <svg
@@ -239,27 +255,28 @@ export default function BarChart(props: BarChartProps) {
                   x0Scale={xScale}
                   x1Scale={x1Scale}
                   yScale={yScale}
-                  color={visualizedMeasurementsColorScale}
+                  color={colorScale}
                 >
                   {(barGroups) =>
                     barGroups.map((barGroup, barGroupIndex) => {
                       const onMouseMove = (e: React.PointerEvent<SVGGElement>) => {
                         handleBarsPointerMove(e, {
                           barGroup,
+                          adsCount: data[barGroupIndex].countAdId,
                           breakDown: data[barGroupIndex][loadedBreakdown],
-                          thumbnailUrl: data[barGroupIndex].thumbnailUrl,
-                          adsCount: data[barGroupIndex].countAdId
+                          thumbnailUrl: data[barGroupIndex].thumbnailUrl
                         });
                       };
 
                       return (
                         <Group
                           key={`bar-group-${barGroup.index}-${loadedBreakdown}`}
-                          className={'fill-white'}
+                          className={'fill-white cursor-pointer'}
                           left={barGroup.x0}
+                          pointerEvents={'bounding-box'}
                           onPointerMove={onMouseMove}
                           onPointerLeave={hideTooltip}
-                          pointerEvents={'bounding-box'}
+                          onClick={() => props.openData(data[barGroupIndex])}
                         >
                           <AnimatePresence>
                             {barGroup.bars.map((bar, barIndex) => {
@@ -273,6 +290,7 @@ export default function BarChart(props: BarChartProps) {
                                   yMax={yMax}
                                   index={index}
                                   color={bar.color}
+                                  className={showPlaceholder ? `animate-pulse` : ``}
                                   width={bar.width}
                                   height={bar.height}
                                   radius={16}
@@ -280,20 +298,22 @@ export default function BarChart(props: BarChartProps) {
                               );
                             })}
                           </AnimatePresence>
-                          {barGroup.bars.map((bar) => (
-                            <Text
-                              key={`bar-group-${barGroup.index}-${barGroup.x0}-${bar.key}-b`}
-                              x={bar.x + bar.width / 2}
-                              y={bar.y}
-                              className={'fill-gray-600 stroke-white stroke-2 text-xs'}
-                              paintOrder={'stroke'}
-                              dy={'-.5em'}
-                              width={bar.width}
-                              textAnchor='middle'
-                            >
-                              {getLabelForBar(bar, modelFields)}
-                            </Text>
-                          ))}
+                          {showPlaceholder
+                            ? null
+                            : barGroup.bars.map((bar) => (
+                                <Text
+                                  key={`bar-group-${barGroup.index}-${barGroup.x0}-${bar.key}-b`}
+                                  x={bar.x + bar.width / 2}
+                                  y={bar.y}
+                                  className={'fill-gray-600 stroke-white stroke-2 text-xs'}
+                                  paintOrder={'stroke'}
+                                  dy={'-.5em'}
+                                  width={bar.width}
+                                  textAnchor='middle'
+                                >
+                                  {getLabelForBar(bar, modelFields)}
+                                </Text>
+                              ))}
                         </Group>
                       );
                     })
@@ -302,7 +322,7 @@ export default function BarChart(props: BarChartProps) {
               </Group>
             </svg>
             <BarGroupTooltip
-              colorScale={visualizedMeasurementsColorScale}
+              colorScale={colorScale}
               isOpen={tooltipOpen}
               tooltipData={tooltipData}
               position={{ x: tooltipLeft, y: tooltipTop }}

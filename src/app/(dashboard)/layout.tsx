@@ -10,7 +10,7 @@ import Navigate from '../../components/Navigate';
 import { useGetWorkspaces } from '#/src/api/workspace';
 import { SessionContext } from '#/src/context/session/SessionContext';
 import AuthenticationLayout from '#/src/components/auth/AuthenticationLayout';
-import Loader from '#/src/components/Loader';
+import Spinner from '#/src/components/Spinner';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -47,7 +47,7 @@ export default function Layout(props: LayoutProps) {
     return (
       <AuthenticationLayout>
         <div className='flex items-center justify-center h-48'>
-          <Loader size={'large'} />
+          <Spinner size={'large'} />
         </div>
       </AuthenticationLayout>
     );

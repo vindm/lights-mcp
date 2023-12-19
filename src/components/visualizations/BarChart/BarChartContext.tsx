@@ -8,5 +8,8 @@ export const BarChartContext = createContext({
   includeThumbnail: false,
   openData: (data: any) => {
     console.log(data);
+  },
+  openMedia: (data: any) => {
+    console.log(data);
   }
 });
