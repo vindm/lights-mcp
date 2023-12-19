@@ -374,7 +374,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                             />
                             {row.original.thumbnailUrl ? (
                               <Thumbnail
-                                className={'w-12 h-12 mr-2 rounded cursor-zoom-in'}
+                                className={'w-12 h-12 mr-2 rounded'}
                                 src={row.original.thumbnailUrl}
                                 width={48}
                                 height={48}

@@ -15,21 +15,30 @@ export const XTick = (props: TickRendererProps) => {
   const truncatedText =
     formatedText.length > 15 ? formatedText.substring(0, 15) + '...' : formatedText;
 
-  if (item && context.includeThumbnail) {
-    return (
-      <SVGThumbnail
-        x={props.x}
-        y={props.y}
-        size={48}
-        color={context.xColorScale(item[context.breakdown])}
-        title={truncatedText}
-        href={item['thumbnailUrl']}
-        clipPath='inset(0% round 2px)'
-        xBandwidth={context.xBandwidth}
-        onClick={() => context.openData(item)}
-      />
-    );
-  } else {
-    return <SVGLabel x={props.x} y={props.y} width={context.xBandwidth} title={truncatedText} />;
-  }
+  return (
+    <>
+      {item && context.includeThumbnail ? (
+        <SVGThumbnail
+          x={props.x}
+          y={props.y}
+          size={48}
+          color={context.xColorScale(item[context.breakdown])}
+          title={truncatedText}
+          href={item['thumbnailUrl']}
+          clipPath='inset(0% round 2px)'
+          xBandwidth={context.xBandwidth}
+          onClick={() => context.openMedia(item)}
+        />
+      ) : null}
+      {truncatedText ? (
+        <SVGLabel
+          x={props.x}
+          y={props.y + (item && context.includeThumbnail ? 48 + 14 : 0)}
+          width={context.xBandwidth}
+          title={truncatedText}
+          onClick={() => context.openData(item)}
+        />
+      ) : null}
+    </>
+  );
 };
