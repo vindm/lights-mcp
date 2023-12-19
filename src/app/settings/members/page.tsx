@@ -108,7 +108,7 @@ function RenderMemberItem(props: { it: WorkspaceMember; userInfo?: any }) {
               {it.firstName} {it.lastName}
             </div>
           )}
-          <div>{it.email}</div>
+          <span className={it.firstName ? 'text-gray-500' : 'text-gray-900'}>{it.email}</span>
         </td>
         {/*<td className='whitespace-nowrap px-3 py-4 text-sm text-gray-500'>
                       {toHumanCase(it.role)}
@@ -121,7 +121,7 @@ function RenderMemberItem(props: { it: WorkspaceMember; userInfo?: any }) {
             <Button
               isLoading={resendInvite.isLoading}
               color={resendInvite.isError ? 'callout' : 'default'}
-              className='w-28 flex justify-center'
+              className='flex justify-center'
               onClick={() => resendInvite.mutateAsync()}
             >
               {renderSendText}
@@ -130,7 +130,7 @@ function RenderMemberItem(props: { it: WorkspaceMember; userInfo?: any }) {
           {it.userId != userInfo?.attributes?.sub && (
             <Button
               color='default'
-              className='w-28 flex justify-center'
+              className='flex justify-center'
               onClick={() => setDeleteModal(true)}
             >
               <TrashIcon className='w-4 h-4' /> Remove
