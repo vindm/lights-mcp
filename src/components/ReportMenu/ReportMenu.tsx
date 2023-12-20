@@ -188,7 +188,7 @@ export default function ReportMenu() {
               }}
               classes={{
                 root: 'h-full rounded-md',
-                listItem: 'rounded-md bg-transparent',
+                listItem: 'rounded-md',
                 draggingSource: 'opacity-30 rounded-md',
                 dropTarget: 'bg-primary-5/10 rounded-md',
                 placeholder: 'relative'
