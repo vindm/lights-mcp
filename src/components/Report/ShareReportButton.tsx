@@ -35,15 +35,10 @@ export function ShareReportButton(props: ShareReportButtonProps) {
     <Dropdown
       size={'md'}
       color={'secondary'}
-      width={'[400px]'}
-      className={'w-[400px]'}
-      placement={'bottom right'}
-      label={
-        <>
-          <UserPlusIcon className='h-4 w-4 mr-1' />
-          Share report
-        </>
-      }
+      width={'400px'}
+      placement={'bottom end'}
+      icon={UserPlusIcon}
+      label={'Share report'}
     >
       {!report?.published && (
         <div className='p-3 flex flex-col justify-start items-start'>

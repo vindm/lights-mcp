@@ -48,22 +48,21 @@ export default function DateRangeFilter(props: DateRangeFilterProps) {
       open={state.isOpen}
       disabled={props.disabled}
       buttonProps={props.buttonProps}
+      icon={CalendarIcon}
+      iconProps={{
+        className: classNames(
+          'w-4 h-4 group-focus-within:text-violet-700',
+          state.isOpen ? 'text-white' : 'text-gray-700'
+        )
+      }}
       label={
-        <>
-          <CalendarIcon
-            className={classNames(
-              'w-4 h-4 mr-1 group-focus-within:text-violet-700',
-              state.isOpen ? 'text-white' : 'text-gray-700'
-            )}
-          />
-          <span className='flex gap-x-0.5'>
-            <DateField {...startFieldProps} />
-            <span aria-hidden='true' className='text-gray-500'>
-              –
-            </span>
-            <DateField {...endFieldProps} />
+        <span className='flex gap-x-0.5'>
+          <DateField {...startFieldProps} />
+          <span aria-hidden='true' className='text-gray-500'>
+            –
           </span>
-        </>
+          <DateField {...endFieldProps} />
+        </span>
       }
       onOpenChange={(isOpen) => (isOpen ? state.open() : state.close())}
     >

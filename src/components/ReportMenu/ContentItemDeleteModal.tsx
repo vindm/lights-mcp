@@ -10,12 +10,12 @@ interface ContentItemDeleteModalProps {
     index: string;
     name: string;
     icon: any;
+    isFolder?: boolean;
   };
   onClose: () => void;
   onSubmit: (item: any) => void;
 }
 export function ContentItemDeleteModal(props: ContentItemDeleteModalProps) {
-  console.log('PR', props);
   const {
     handleSubmit,
     formState: { isSubmitting }
@@ -35,13 +35,18 @@ export function ContentItemDeleteModal(props: ContentItemDeleteModalProps) {
     [props.item]
   );
 
+  const title = props.item.isFolder ? 'Delete folder' : 'Delete report';
+  const message = props.item.isFolder
+    ? 'Are you sure you want to delete this folder?'
+    : 'Are you sure you want to delete this report?';
+
   return (
-    <Modal show={true} onClose={props.onClose}>
+    <Modal title={title} show={true} absoluteHeader={false} onClose={props.onClose}>
       <form onSubmit={handleSubmit(formHandler)}>
         <div className='sm:flex sm:items-start w-full'>
-          <div className='w-full text-sm'>Are you sure you want to delete this item?</div>
+          <p className='w-full text-sm'>{message}</p>
         </div>
-        <div className='mt-5 sm:mt-4 sm:flex sm:flex-row-reverse gap-2'>
+        <div className='mt-5 sm:mt-6 sm:flex sm:flex-row-reverse gap-2'>
           <Button color='primary' size='md' type='submit' isLoading={isSubmitting}>
             Delete
           </Button>

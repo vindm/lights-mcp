@@ -103,12 +103,8 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
         setFilter('');
         setOpen(isOpen);
       }}
-      label={
-        <>
-          Add metric
-          <PlusIcon className='h-4 w-4 text-gray-500' />
-        </>
-      }
+      ToggleIcon={PlusIcon}
+      label={'Add metric'}
       {...rest}
     >
       <DropdownMenuSearchField

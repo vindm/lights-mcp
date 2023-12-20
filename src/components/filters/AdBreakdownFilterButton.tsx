@@ -81,26 +81,16 @@ export default function AdBreakdownFilterButton(props) {
       disabled={props.disabled}
       width={'[32rem]'}
       withChevron={appliedFilters > 0}
+      ToggleIcon={appliedFilters == 0 ? PlusIcon : null}
+      icon={appliedFilters > 0 ? FunnelIcon : null}
+      iconProps={{ className: 'text-gray-400' }}
       label={
         appliedFilters == 0 ? (
-          <>
-            Add filter
-            <PlusIcon className='h-4 w-4 text-gray-500' />
-          </>
+          <>Add filter</>
         ) : (
-          <>
-            <FunnelIcon className='shrink-0 mr-1 h-4 w-4 text-gray-400' /> {appliedFilters}{' '}
-            <span>{pluralize(appliedFilters, 'filter')} applied</span>
-            {/*<XMarkIcon*/}
-            {/*  className='ml-1 h-4 w-4 text-gray-500 hover:text-black cursor-pointer absolute z-10 right-0'*/}
-            {/*  aria-hidden='true'*/}
-            {/*  onClick={(e) => {*/}
-            {/*    e.preventDefault();*/}
-            {/*    e.stopPropagation();*/}
-            {/*    removeValues(e);*/}
-            {/*  }}*/}
-            {/*/>*/}
-          </>
+          <span>
+            {appliedFilters} {pluralize(appliedFilters, 'filter')} applied
+          </span>
         )
       }
     >
@@ -108,7 +98,7 @@ export default function AdBreakdownFilterButton(props) {
         {watch('conditions').length ? (
           <table className='mb-4 table-auto w-full'>
             <tbody>
-            {watch('conditions').map((it: any, index: number) => (
+              {watch('conditions').map((it: any, index: number) => (
                 <RenderConditionRow
                   value={it}
                   index={index}
@@ -123,9 +113,15 @@ export default function AdBreakdownFilterButton(props) {
           </table>
         ) : null}
 
-        <Button size='sm' weight={'inline'} color='secondary' onClick={addCondition}>
+        <Button
+          size='sm'
+          weight={'inline'}
+          color='secondary'
+          onClick={addCondition}
+          icon={PlusIcon}
+          iconProps={{ className: 'text-gray-500' }}
+        >
           Add condition
-          <PlusIcon className='h-4 w-4 text-gray-500' />
         </Button>
 
         <div className='flex justify-end items-center gap-3 content-baseline mt-4'>

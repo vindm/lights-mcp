@@ -10,7 +10,7 @@ import { Auth } from 'aws-amplify';
 import { useTemporaryCredentials } from '#/src/context/session/hooks/useTemporaryCredentials';
 import { useRouter } from 'next/navigation';
 import FbLoginIcon from '#/src/components/FbLoginIcon';
-import { useAnalytics } from "#/src/app/analytics";
+import { useAnalytics } from '#/src/app/analytics';
 
 interface SignupFormProps {
   nextUrl?: string;
@@ -20,7 +20,7 @@ interface SignupFormProps {
 
 export function SignupForm(props: SignupFormProps) {
   const createAccount = useCreateAccount();
-  const analytics = useAnalytics()
+  const analytics = useAnalytics();
   const {
     register,
     handleSubmit,
@@ -37,7 +37,7 @@ export function SignupForm(props: SignupFormProps) {
 
       if (!result?.userConfirmed) {
         setTemporaryCredentials({ email: data.email!, password: data.password! });
-        navigate.replace(`/confirm?next=${props.nextUrl || "/"}`);
+        navigate.replace(`/confirm?next=${props.nextUrl || '/'}`);
       } else {
         props.onSuccess(result);
       }
@@ -117,7 +117,15 @@ export function SignupForm(props: SignupFormProps) {
           <div className='h-1 w-1'></div>
         )}
         <div>
-          <Button size='lg' color='primary' type='submit' isLoading={isSubmitting} wFull justify="center" flex={true}>
+          <Button
+            size='lg'
+            color='primary'
+            type='submit'
+            isLoading={isSubmitting}
+            wFull
+            justify='center'
+            flex={true}
+          >
             {isSubmitting ? 'Creating...' : 'Create account'}
           </Button>
         </div>
@@ -140,8 +148,8 @@ export function SignupForm(props: SignupFormProps) {
               customState: JSON.stringify({ nextUrl: props.nextUrl })
             });
           }}
+          icon={FbLoginIcon}
         >
-          <FbLoginIcon src={facebook.src} className='w-4 h-4' />
           <span className='text-sm font-semibold leading-6 text-white'>Continue with Facebook</span>
         </Button>
       </div>

@@ -58,9 +58,8 @@ export const ReportViewSwitcher = (props) => {
                 : 'bg-white hover:bg-gray-50 border border-black'
             )}
             onClick={() => onChange(view)}
-          >
-            <Icon className='h-4 w-4' />
-          </Button>
+            icon={Icon}
+          />
         );
       })}
     </span>

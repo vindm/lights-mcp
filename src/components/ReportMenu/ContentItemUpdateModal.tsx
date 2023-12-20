@@ -5,10 +5,10 @@ import { init } from 'emoji-mart';
 import { FieldValues, useForm } from 'react-hook-form';
 import { useUpdateContentItemNameAndIconMutation } from '#/src/api/contentItem';
 import { ExclamationCircleIcon } from '@heroicons/react/20/solid';
-import { classNames } from '../../utils/classNames';
 import { Modal } from '../Modal';
 import Button from '../Button';
 import { ContentItemTreeItem } from '../../types/ContentItemTreeItem';
+import { TextInput } from '#/src/components/TextInput';
 
 init({ data });
 
@@ -39,27 +39,21 @@ export function ContentItemUpdateModal(props: ContentItemUpdateModalProps) {
     });
   }, []);
 
+  const title = props.item.isFolder ? 'Rename folder' : 'Rename report';
+
   return (
-    <Modal show={true} onClose={props.onClose}>
+    <Modal title={title} show={true} absoluteHeader={false} onClose={props.onClose}>
       <form onSubmit={handleSubmit(formHandler)}>
         <div className='sm:flex sm:items-start w-full'>
           <div className='w-full'>
-            <label
-              htmlFor='name'
-              className='block mt-3 text-sm font-medium leading-6 text-gray-900'
-            >
-              Change name to:
+            <label htmlFor='name' className='block text-sm font-medium leading-6 text-gray-900'>
+              New name:
             </label>
-            <div className='relative mt-2 rounded-md shadow-sm'>
-              <input
+            <div className='relative mt-2 rounded-md'>
+              <TextInput
                 type='text'
                 id='name'
-                className={classNames(
-                  'w-full rounded-md border-0 py-1.5 pr-10 ring-1 sm:leading-6',
-                  errors.name
-                    ? 'text-red-900 ring-inset ring-red-300 placeholder:text-red-300 focus:ring-2 focus:ring-inset focus:ring-red-500 sm:text-sm'
-                    : 'ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm'
-                )}
+                invalid={Boolean(errors.name)}
                 placeholder='E.g. Coca Cola'
                 aria-invalid='true'
                 aria-describedby='email-error'
@@ -78,8 +72,8 @@ export function ContentItemUpdateModal(props: ContentItemUpdateModalProps) {
             )}
           </div>
         </div>
-        <div className='mt-5 sm:mt-4 sm:flex sm:flex-row-reverse'>
-          <Button size={'md'} color='primary' type='submit' wFull isLoading={isSubmitting}>
+        <div className='mt-5 sm:mt-6 sm:flex sm:flex-row-reverse'>
+          <Button size={'md'} color='primary' type='submit' isLoading={isSubmitting}>
             {isSubmitting ? 'Saving...' : 'Save'}
           </Button>
         </div>

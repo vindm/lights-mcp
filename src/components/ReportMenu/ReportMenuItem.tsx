@@ -99,8 +99,8 @@ export const ReportMenuItem: React.FC<Props> = ({
           isOpen && 'rotate-90'
         )}
       >
-        {droppable && <ChevronRightIcon className='mx-1 h-4 w-4' />}
-        {!data?.isFolder && <img src={chartIcon.src} className='w-3' />}
+        {droppable && <ChevronRightIcon className='shrink-0 mx-1 h-4 w-4' />}
+        {!data?.isFolder && <img src={chartIcon.src} className='w-3 mx-0.5' />}
       </div>
       <InteractiveComponent to={to} isFolder={!!data?.isFolder} text={text} />
       <DropdownButtonsMenu
@@ -110,7 +110,7 @@ export const ReportMenuItem: React.FC<Props> = ({
           width: '56',
           className: 'relative z-10 text-gray-500 mx-3'
         }}
-        label={<EllipsisHorizontalIcon className={'h-4 w-4 flex-0'} />}
+        icon={EllipsisHorizontalIcon}
         items={dropdownItems as DropdownItem[]}
       />
     </div>

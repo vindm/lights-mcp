@@ -37,7 +37,7 @@ export default function AdsCreatives(props: AdsCreativesProps) {
     <div className={'flex flex-col'}>
       <div
         className={
-          'flex px-6 py-3 border-b border-t border-neutral-2 bg-gray-50 items-center gap-x-3'
+          'flex px-6 py-3 mt-6 border-b border-t border-neutral-2 bg-gray-50 items-center gap-x-3'
         }
       >
         {countAdId > 1 ? (

@@ -10,6 +10,7 @@ export type DropdownButtonProps = ButtonProps & {
   className?: string;
   onClick?: () => void;
   onOpen?: (isOpen: boolean) => void;
+  ToggleIcon?: React.FC<any>;
   children: React.ReactNode;
 };
 
@@ -23,10 +24,17 @@ export const DropdownButton: React.FC<DropdownButtonProps> = (props) => {
     isStatic,
     isDisabled,
     children,
+    ToggleIcon,
     ...rest
   } = props;
 
-  const ChevronIconComponent = isOpen ? ChevronUpIcon : ChevronDownIcon;
+  const ChevronIconComponent =
+    ToggleIcon ||
+    (withChevron
+      ? (props) => (
+          <ChevronDownIcon className={classNames(props.className, isOpen ? 'rotate-180' : null)} />
+        )
+      : null);
 
   return (
     <Button
@@ -35,17 +43,18 @@ export const DropdownButton: React.FC<DropdownButtonProps> = (props) => {
       isActive={Boolean(isOpen)}
       isStatic={Boolean(isStatic)}
       isDisabled={Boolean(isDisabled)}
-      className={classNames(className, 'px')}
-      justify={'between'}
+      className={className}
       {...rest}
     >
-      {children}
-      {!isDisabled && !isStatic && withChevron && (
-        <ChevronIconComponent
-          className={getChevronStyle({ size, color, isOpen })}
-          aria-hidden='true'
-        />
-      )}
+      <div className={'flex flex-1 items-center justify-between'}>
+        {children}
+        {!isDisabled && !isStatic && ChevronIconComponent && (
+          <ChevronIconComponent
+            className={getChevronStyle({ size, color, isOpen })}
+            aria-hidden='true'
+          />
+        )}
+      </div>
     </Button>
   );
 };
@@ -54,7 +63,7 @@ const getChevronStyle = (props) => {
 
   // @fixme
   return classNames(
-    'ml-1 shrink-0',
+    'shrink-0 ml-1 -mr-1 transition',
     { xs: 'h-4 w-4', md: 'h-4 w-4', sm: 'h-4 w-4' }[size],
     { tertiary: isOpen ? 'text-white' : 'text-gray-500' }[color] ||
       (isOpen ? 'text-black' : 'text-gray-500')
