@@ -37,9 +37,10 @@ export interface ButtonProps extends AriaButtonProps {
 }
 
 function getButtonSizeClasses(props: ButtonProps) {
-  const { size, icon } = props;
+  const { size, icon, color } = props;
 
   const needGap = Boolean(icon);
+  const needIncreasePadding = Boolean(icon) && color === 'primary';
 
   let h;
   let pl;
@@ -60,18 +61,18 @@ function getButtonSizeClasses(props: ButtonProps) {
   } else if (size == 'md') {
     h = 'h-8';
     pl = 'pl-3';
-    pr = 'pr-3';
+    pr = needIncreasePadding ? 'pr-4' : 'pr-3';
     gap = 'gap-x-2.5';
   } else if (size == 'lg') {
     h = 'h-8';
     pl = 'pl-3';
-    pr = 'pr-3';
+    pr = needIncreasePadding ? 'pr-4' : 'pr-3';
     gap = 'gap-x-2.5';
     text = 'text-sm';
   } else if (size == 'xl') {
     h = 'h-10';
     pl = 'pl-4';
-    pr = 'pr-4';
+    pr = needIncreasePadding ? 'pr-5' : 'pr-4';
     gap = 'gap-x-3.5';
     text = 'text-sm';
   }
