@@ -1,5 +1,5 @@
 'use client';
-import React, { useCallback, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import ContentEditable, { ContentEditableEvent } from 'react-contenteditable';
 import {
   useGetContentItem,
@@ -9,6 +9,7 @@ import {
 } from '#/src/api/contentItem';
 import { Report } from '#/src/components/Report/Report';
 import { PageHeader } from '#/src/components/Page/PageHeader';
+import useDebouncedAsync from '#/src/hooks/useDebouncedAsync';
 import { ShareReportButton } from '#/src/components/Report/ShareReportButton';
 import { AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
 import { Skeleton } from '#/src/components/Skeleton/Skeleton';
@@ -19,6 +20,8 @@ type PageProps = {
   };
 };
 export default function Page(props: PageProps) {
+  const nameInputRef = React.useRef<HTMLInputElement>(null);
+
   const uuid = props.params.uuid;
 
   const { data: report, isError, error } = useGetContentItem(uuid);
@@ -26,20 +29,24 @@ export default function Page(props: PageProps) {
   const updateDescription = useUpdateContentItemDescriptionMutation(uuid);
   const updateData = useUpdateContentItemDataMutation(uuid);
 
-  const h1 = React.useRef<HTMLInputElement>(null);
-
   useEffect(() => {
-    if (report?.id && document.activeElement != h1.current && report?.name == '') {
-      h1.current?.focus();
+    if (report?.id && document.activeElement != nameInputRef.current && report?.name == '') {
+      nameInputRef.current?.focus();
     }
   }, [report?.id]);
 
-  const handleNameChange = useCallback(
-    (e: ContentEditableEvent) => {
-      updateReportInfo.mutateAsync({ name: e.target.value });
-    },
-    [updateReportInfo]
-  );
+  useEffect(() => {
+    if (report?.name && nameInputRef.current) {
+      nameInputRef.current.value = report.name;
+    }
+  }, [report?.name]);
+
+  const debouncedNameOnChange = useDebouncedAsync(async (e: ContentEditableEvent) => {
+    updateReportInfo.mutateAsync({ name: e.target.value });
+  });
+  const debouncedUpdateDescription = useDebouncedAsync(async (e: ContentEditableEvent) => {
+    updateDescription.mutateAsync(e.target.value);
+  });
 
   if (isError || error) {
     return (
@@ -64,10 +71,10 @@ export default function Page(props: PageProps) {
           <Skeleton active={isLoading}>
             <div className={'flex-1 max-w-full'}>
               <input
-                className='max-w-full flex-1 bg-transparent text-2xl border-0 p-0 font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none focus:ring-0'
-                ref={h1}
+                className='flex-1 bg-transparent text-2xl border-0 p-0 font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none focus:ring-0'
+                ref={nameInputRef}
                 placeholder={report?.name == '' ? 'Untitled' : undefined}
-                onChange={handleNameChange}
+                onChange={debouncedNameOnChange}
                 defaultValue={report?.name}
               />
             </div>
@@ -78,7 +85,7 @@ export default function Page(props: PageProps) {
             <ContentEditable
               html={report?.description || ''}
               placeholder={'Type something...'}
-              onChange={(e) => updateDescription.mutateAsync(e.target.value)}
+              onChange={debouncedUpdateDescription}
               className='outline-none [&>span]:!font-sans [&>span]:!text-sm [&>span]:!text-gray-500'
             />
           </Skeleton>

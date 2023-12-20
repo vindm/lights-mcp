@@ -1,9 +1,6 @@
 'use client';
-import { Menu, Transition } from '@headlessui/react';
-import { Fragment, useCallback } from 'react';
-import { FaceSmileIcon } from '@heroicons/react/24/outline';
+import { useCallback } from 'react';
 import data from '@emoji-mart/data';
-import Picker from '@emoji-mart/react';
 import { init } from 'emoji-mart';
 import { FieldValues, useForm } from 'react-hook-form';
 import { useUpdateContentItemNameAndIconMutation } from '#/src/api/contentItem';
@@ -15,52 +12,6 @@ import { ContentItemTreeItem } from '../../types/ContentItemTreeItem';
 
 init({ data });
 
-interface EmojiPickerControllerProps {
-  field: {
-    value?: string;
-    onChange: (value: string) => void;
-  };
-}
-function EmojiPickerController(props: EmojiPickerControllerProps) {
-  const { field } = props;
-  const value = field.value;
-  const emojiValue = field.value && <em-emoji {...value} class='text-xl' />;
-
-  return (
-    <Menu as='div' className='relative inline-block text-left'>
-      {({ close }) => {
-        const onChange = (v: any) => {
-          field.onChange(v);
-          close();
-        };
-        return (
-          <>
-            <div>
-              <Menu.Button className='group -mx-2 flex gap-x-3 rounded-md p-2 text-sm font-semibold leading-6 text-gray-700 hover:bg-gray-50 hover:text-indigo-600'>
-                {emojiValue || <FaceSmileIcon className='w-6 h-6 text-gray-400' />}
-              </Menu.Button>
-            </div>
-
-            <Transition
-              as={Fragment}
-              enter='transition ease-out duration-100'
-              enterFrom='transform opacity-0 scale-95'
-              enterTo='transform opacity-100 scale-100'
-              leave='transition ease-in duration-75'
-              leaveFrom='transform opacity-100 scale-100'
-              leaveTo='transform opacity-0 scale-95'
-            >
-              <Menu.Items className='absolute top-0 transform divide-y divide-gray-100  left-0 z-10 mt-2 w-56 origin-bottom-left rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none'>
-                <Picker data={data} onEmojiSelect={onChange} theme='light' />
-              </Menu.Items>
-            </Transition>
-          </>
-        );
-      }}
-    </Menu>
-  );
-}
-
 type ContentItemUpdateModalProps = {
   item: ContentItemTreeItem;
   onClose: () => void;
@@ -69,7 +20,6 @@ type ContentItemUpdateModalProps = {
 export function ContentItemUpdateModal(props: ContentItemUpdateModalProps) {
   const {
     register,
-    control,
     handleSubmit,
     formState: { errors, isSubmitting }
   } = useForm({
@@ -81,7 +31,7 @@ export function ContentItemUpdateModal(props: ContentItemUpdateModalProps) {
   const formHandler = useCallback((form: FieldValues) => {
     return Promise.all([
       updateName.mutateAsync({ name: form.name, icon: JSON.stringify(form.icon) })
-    ]).then((it) => {
+    ]).then(() => {
       props.onClose();
       if (props.onSubmit) {
         props.onSubmit(props.item, { name: form.name, icon: form.icon });

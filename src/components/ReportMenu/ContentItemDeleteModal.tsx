@@ -18,7 +18,7 @@ export function ContentItemDeleteModal(props: ContentItemDeleteModalProps) {
   console.log('PR', props);
   const {
     handleSubmit,
-    formState: { errors, isSubmitting }
+    formState: { isSubmitting }
   } = useForm({
     defaultValues: { id: props.item.index }
   });
