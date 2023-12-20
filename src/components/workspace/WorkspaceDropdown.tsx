@@ -58,7 +58,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
       <DropdownButtonsMenu
         {...rest}
         withChevron
-        width={'201px'}
+        width={'212px'}
         wFull
         color={'tertiary'}
         iconProps={{ className: 'rounded-full' }}

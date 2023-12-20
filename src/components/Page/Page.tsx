@@ -56,7 +56,7 @@ export default function Page(props: ApplicationShellProps) {
 
   const { width, isResizing, handleHandlerMouseDown } = useResizableElement({
     minWidth: 180,
-    defaultWidth: 320,
+    defaultWidth: 260,
     maxWidth: 550,
     direction: 'right',
     storageKey: 'nav-sidebar-width'
