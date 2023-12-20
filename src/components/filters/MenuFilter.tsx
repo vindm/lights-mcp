@@ -36,16 +36,12 @@ export default function MenuFilter(props: MenuFilterProps) {
 
   return (
     <Dropdown
+      size={'xs'}
       withChevron
       color={'tertiary'}
       {...rest}
-      label={
-        <DropdownLabel
-          prefix={label}
-          imgSrc={selectedProperty?.imgSrc}
-          label={selectedProperty?.label}
-        />
-      }
+      icon={selectedProperty?.imgSrc}
+      label={<DropdownLabel prefix={label} label={selectedProperty?.label} />}
     >
       <DropdownMenu
         selectionMode={'single'}

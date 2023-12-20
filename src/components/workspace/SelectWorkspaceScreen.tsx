@@ -76,8 +76,8 @@ export default function SelectWorkspaceScreen() {
             id={item.id}
             key={item.id}
             className={'hover:bg-neutral-5 w-full block px-2 py-2 text-sm flex gap-x-3 rounded'}
+            icon={item.icon}
           >
-            {typeof item.icon === 'function' ? <item.icon className='h-4 w-4' /> : item.icon}
             {item.label}
           </Button>
         ))}

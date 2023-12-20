@@ -73,21 +73,21 @@ export const ReportFilters: React.FC<{
   return (
     <div className='flex grow flex-wrap items-start gap-2'>
       <MenuFilter
-        size={'xs'}
+        size={'sm'}
         value={modelValue.adsAccountId}
         options={accountOptions}
         buttonProps={{ isStatic: Boolean(disabled) }}
         onChange={model.setAdsAccountId}
       />
       <DateRangeFilter
-        size={'xs'}
+        size={'sm'}
         value={modelValue.period}
         buttonProps={{ isStatic: Boolean(disabled) }}
         onChange={model.setPeriod}
       />
       <MenuFilter
-        size={'xs'}
-        label='Break down by'
+        size={'sm'}
+        label='Group by'
         value={modelValue.breakdown}
         options={breakdownOptions || []}
         buttonProps={{ isStatic: Boolean(disabled) }}
@@ -96,7 +96,7 @@ export const ReportFilters: React.FC<{
       {disabled ? null : (
         <AdBreakdownFilterButton
           modelValue={modelValue}
-          size={'xs'}
+          size={'sm'}
           value={modelValue.filters}
           disabled={disabled}
           onChange={model.setFilters}

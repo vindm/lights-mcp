@@ -5,7 +5,10 @@ import { MenuTrigger, Popover } from 'react-aria-components';
 import type { PopoverProps } from 'react-aria-components';
 import { DropdownButton, DropdownButtonProps } from './DropdownButton';
 
-export type DropdownProps = Pick<DropdownButtonProps, 'color' | 'size' | 'wFull'> & {
+export type DropdownProps = Pick<
+  DropdownButtonProps,
+  'color' | 'size' | 'wFull' | 'icon' | 'iconProps' | 'ToggleIcon'
+> & {
   className?: string;
   open?: boolean;
   disabled?: boolean;
@@ -24,6 +27,8 @@ export const Dropdown = (props: DropdownProps) => {
     className,
     size,
     color,
+    icon,
+    iconProps,
     wFull,
     open,
     disabled,
@@ -32,6 +37,7 @@ export const Dropdown = (props: DropdownProps) => {
     withChevron,
     width,
     Button = DropdownButton,
+    ToggleIcon,
     buttonProps,
     children,
     onOpenChange
@@ -58,6 +64,9 @@ export const Dropdown = (props: DropdownProps) => {
           isOpen={isOpen}
           isDisabled={disabled}
           withChevron={withChevron}
+          icon={icon}
+          iconProps={iconProps}
+          ToggleIcon={ToggleIcon}
           {...buttonProps}
         >
           {label}
@@ -67,9 +76,9 @@ export const Dropdown = (props: DropdownProps) => {
       )}
       <Popover
         placement={placement}
+        style={{ width }}
         className={classNames(
           className,
-          width && `w-${width}`,
           'overflow-y-auto bg-white rounded shadow-lg ring-1 ring-black ring-opacity-5',
           'entering:animate-in entering:fade-in entering:zoom-in-95 exiting:animate-out exiting:fade-out exiting:zoom-out-95 fill-mode-forwards'
         )}
@@ -86,13 +95,13 @@ export const DropdownLabel = (props) => {
   return (
     <>
       {typeof imgSrc === 'string' ? (
-        <img className='h-4 w-4 mr-1' aria-hidden='true' src={imgSrc} />
+        <img className='h-4 w-4 mr-2' aria-hidden='true' src={imgSrc} />
       ) : typeof imgSrc === 'function' ? (
-        imgSrc({ className: 'h-4 w-4 mr-1', 'aria-hidden': 'true' })
+        imgSrc({ className: 'h-4 w-4 mr-2', 'aria-hidden': 'true' })
       ) : (
         imgSrc
       )}
-      {prefix && <span className='text-gray-500'>{prefix}</span>}
+      {prefix && <span className='text-gray-500 mr-1'>{prefix}</span>}
       <span className={classNames('truncate', !label && 'opacity-0')}>{label || 'No value'}</span>
     </>
   );

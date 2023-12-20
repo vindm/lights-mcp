@@ -152,13 +152,9 @@ export default function ReportMenu() {
         <DropdownButtonsMenu
           color={'primary'}
           disabled={!workspace?.adsAccount?.length}
-          width={'56'}
-          label={
-            <>
-              <PlusIcon className='h-4 w-4 mr-1 flex-0 text-gray-50' />
-              New report
-            </>
-          }
+          width={'201px'}
+          icon={PlusIcon}
+          label={'New report'}
           items={createOptions}
         />
       </div>

@@ -260,6 +260,10 @@ export default function BarChart(props: BarChartProps) {
                   {(barGroups) =>
                     barGroups.map((barGroup, barGroupIndex) => {
                       const onMouseMove = (e: React.PointerEvent<SVGGElement>) => {
+                        if (showPlaceholder) {
+                          return;
+                        }
+
                         handleBarsPointerMove(e, {
                           barGroup,
                           adsCount: data[barGroupIndex].countAdId,

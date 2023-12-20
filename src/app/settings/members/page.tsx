@@ -1,21 +1,22 @@
 'use client';
-import Button from '../../../components/Button';
-import { useGetMembers } from '#/src/api/workspace';
-import Spinner from '../../../components/Spinner';
-import { Modal } from '../../../components/Modal';
-import { useForm } from 'react-hook-form';
-import { classNames } from '../../../utils/classNames';
-import { ExclamationCircleIcon, PaperAirplaneIcon } from '@heroicons/react/20/solid';
 import React, { useCallback, useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { Auth } from 'aws-amplify';
+import { ExclamationCircleIcon, PaperAirplaneIcon } from '@heroicons/react/20/solid';
+import { TrashIcon } from '@heroicons/react/24/outline';
+import { classNames } from '#/src/utils/classNames';
+import { WorkspaceMember } from '#/src/types/WorkspaceMember';
+import { useGetMembers } from '#/src/api/workspace';
 import {
   useDeleteInvitationOrMember,
   useInviteMember,
   useResendInvitation
 } from '#/src/api/invite';
-import { Auth } from 'aws-amplify';
+import Button from '#/src/components/Button';
+import Spinner from '#/src/components/Spinner';
+import { Modal } from '#/src/components/Modal';
+import { TextInput } from '#/src/components/TextInput';
 import { PageHeader } from '#/src/components/Page/PageHeader';
-import { WorkspaceMember } from '#/src/types/WorkspaceMember';
-import { TrashIcon } from '@heroicons/react/24/outline';
 
 export default function Page() {
   const { data, isLoading, isSuccess } = useGetMembers();
@@ -87,17 +88,6 @@ function RenderMemberItem(props: { it: WorkspaceMember; userInfo?: any }) {
   const [resendInvite] = useResendInvitation(it.inviteId!);
   const [deleteModal, setDeleteModal] = useState(false);
 
-  const renderSendText = useCallback(() => {
-    if (resendInvite.isSuccess) return 'Sent!';
-    if (resendInvite.isError) return 'Error';
-    if (resendInvite.isLoading) return 'Sending...';
-    return (
-      <div className='flex gap-1'>
-        <PaperAirplaneIcon className='w-4 h-4' /> <span>Resend</span>
-      </div>
-    );
-  }, [resendInvite]);
-
   return (
     <>
       {deleteModal && <DeleteMemberModal member={it} onClose={() => setDeleteModal(false)} />}
@@ -121,19 +111,26 @@ function RenderMemberItem(props: { it: WorkspaceMember; userInfo?: any }) {
             <Button
               isLoading={resendInvite.isLoading}
               color={resendInvite.isError ? 'callout' : 'default'}
-              className='flex justify-center'
               onClick={() => resendInvite.mutateAsync()}
+              icon={
+                !resendInvite.isSuccess &&
+                !resendInvite.isError &&
+                !resendInvite.isLoading &&
+                PaperAirplaneIcon
+              }
             >
-              {renderSendText}
+              {resendInvite.isSuccess
+                ? 'Sent!'
+                : resendInvite.isError
+                  ? 'Error'
+                  : resendInvite.isLoading
+                    ? 'Sending...'
+                    : 'Resend'}
             </Button>
           )}
           {it.userId != userInfo?.attributes?.sub && (
-            <Button
-              color='default'
-              className='flex justify-center'
-              onClick={() => setDeleteModal(true)}
-            >
-              <TrashIcon className='w-4 h-4' /> Remove
+            <Button color='default' onClick={() => setDeleteModal(true)} icon={TrashIcon}>
+              Remove
             </Button>
           )}
         </td>
@@ -161,15 +158,13 @@ function AddMemberModal(props) {
     return inviteMember.mutateAsync(form).then(props.onClose);
   }, []);
   return (
-    <Modal show={true} onClose={props.onClose}>
-      <h3>Add member</h3>
-
+    <Modal absoluteHeader={false} title={'Add member'} show={true} onClose={props.onClose}>
       <form onSubmit={handleSubmit(formHandler)}>
-        <label htmlFor='email' className='block mt-3 text-sm font-medium leading-6 text-gray-900'>
+        <label htmlFor='email' className='block text-sm font-medium leading-6 text-gray-900'>
           Email:
         </label>
         <div className='relative mt-2 rounded-md shadow-sm'>
-          <input
+          <TextInput
             type='text'
             id='email'
             className={classNames(
@@ -218,18 +213,20 @@ function AddMemberModal(props) {
           )}
         </div>
         */}
-        <Button
-          size='lg'
-          color='primary'
-          isLoading={isSubmitting}
-          flex={true}
-          justify={'center'}
-          wFull
-          className='mt-4'
-          type='submit'
-        >
-          {isSubmitting ? 'Inviting...' : 'Invite'}
-        </Button>
+        <div className={'flex justify-end'}>
+          <Button
+            size='xl'
+            color='primary'
+            isLoading={isSubmitting}
+            flex={true}
+            justify={'center'}
+            className='mt-4'
+            type='submit'
+            icon={PaperAirplaneIcon}
+          >
+            {isSubmitting ? 'Inviting...' : 'Invite'}
+          </Button>
+        </div>
       </form>
     </Modal>
   );
