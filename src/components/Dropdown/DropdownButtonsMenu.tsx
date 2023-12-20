@@ -1,22 +1,22 @@
 'use client';
 import React from 'react';
-import {Separator} from 'react-aria-components';
+import { Separator } from 'react-aria-components';
 import Button from '../Button';
-import {Dropdown, DropdownMenuSeparatorPlaceholder, DropdownProps} from './';
-import classNames from "classnames";
+import { Dropdown, DropdownMenuSeparatorPlaceholder, DropdownProps } from './';
+import classNames from 'classnames';
+
+interface DropdownMenuItem {
+  key?: string;
+  current?: boolean;
+  label?: string;
+  icon?: React.ReactNode | React.FC<{ className?: string }>;
+  onClick?: () => void;
+}
+
+export type DropdownItem = DropdownMenuItem | typeof DropdownMenuSeparatorPlaceholder;
 
 export type DropdownButtonsMenuProps = Omit<DropdownProps, 'children'> & {
-  items: (
-    | {
-        key?: string;
-        current?: boolean;
-        label?: string;
-      disabled?: boolean;
-        icon?: React.ReactNode | React.FC<{ className?: string }>;
-        onClick?: () => void;
-      }
-    | typeof DropdownMenuSeparatorPlaceholder
-  )[];
+  items: DropdownItem[];
 };
 
 export function DropdownButtonsMenu(props: DropdownButtonsMenuProps) {
@@ -34,7 +34,10 @@ export function DropdownButtonsMenu(props: DropdownButtonsMenuProps) {
               color={'neutral'}
               isActive={item.current}
               isDisabled={item.disabled}
-              className={classNames('w-full flex items-center px-2 py-2 text-sm flex gap-x-3 rounded', item.disabled && "text-gray-300")}
+              className={classNames(
+                'w-full flex items-center px-2 py-2 text-sm flex gap-x-3 rounded',
+                item.disabled && 'text-gray-300'
+              )}
               onClick={item.onClick}
             >
               {typeof item.icon === 'function' ? (

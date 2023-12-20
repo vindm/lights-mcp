@@ -1,177 +1,118 @@
 'use client';
-import React, { ComponentType } from 'react';
+import React, { useMemo } from 'react';
+import { NodeModel } from '@minoru/react-dnd-treeview';
+import { ChevronRightIcon, EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
 import {
   DocumentChartBarIcon,
   FolderIcon,
   PencilSquareIcon,
   TrashIcon
 } from '@heroicons/react/24/outline';
-import { classNames } from '../../utils/classNames';
-import {
-  ChevronDownIcon,
-  ChevronRightIcon,
-  EllipsisHorizontalIcon
-} from '@heroicons/react/20/solid';
 import { ContentItemTreeItem } from '../../types/ContentItemTreeItem';
-import Link from 'next/link';
-import chartIcon from '#/src/assets/icoons/chart-line.svg';
-import { DropdownMenuSeparatorPlaceholder } from '#/src/components/Dropdown';
+import { classNames } from '../../utils/classNames';
+import { DropdownButtonsMenu, DropdownItem, DropdownMenuSeparatorPlaceholder } from '../Dropdown';
+import chartIcon from '../../assets/icoons/chart-line.svg';
+import InteractiveComponent from './InteractiveComponent';
 
-import DropdownButtonsMenu from '#/src/components/Dropdown/DropdownButtonsMenu';
-
-export function getIcon(contentItem: ContentItemTreeItem) {
-  if (contentItem.isFolder) {
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-ignore
-    return null && <FolderIcon className='w-3' />;
-  } else {
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-ignore
-    return <img src={chartIcon.src} className='w-3' />;
-  }
-}
-
-type GetTypeProps = {
-  isRenaming: boolean;
-  isFolder: boolean;
-};
-
-function getType(props: GetTypeProps): ComponentType<any> | 'div' {
-  if (props.isRenaming) {
-    return 'div';
-  }
-  if (!props.isFolder) {
-    return Link;
-  }
-  return 'div';
-}
-
-type RenderContentItemProps = {
-  item: any;
+type Props = {
+  node: NodeModel<ContentItemTreeItem>;
   depth: number;
-  children: any;
-  title: any;
-  context: any;
-  arrow: any;
+  isOpen: boolean;
+  isSelected: boolean;
+  onSelect: (id: NodeModel['id']) => void;
+  onToggle: (id: NodeModel['id']) => void;
 };
 
-export function ReportMenuItem(props: RenderContentItemProps) {
-  const { item, depth, children, title, context, arrow } = props;
-  const InteractiveComponent = getType({ isRenaming: context.isRenaming, isFolder: item.isFolder });
-  const to = item.isFolder ? undefined : `/report/${item.index}`;
-  const current = item.data.current;
-  const dropdown = [
-    item.isFolder && {
-      key: 'create report',
-      icon: (props) => <DocumentChartBarIcon {...props} />,
-      label: 'New report',
-      onClick: () => {
-        item.actions.addItem(false);
-      }
-    },
-    item.isFolder && {
-      key: 'create folder',
-      icon: (props) => <FolderIcon {...props} />,
-      label: 'New folder',
-      onClick: () => {
-        item.actions.addItem(true);
-      }
-    },
-    item.isFolder && DropdownMenuSeparatorPlaceholder,
-    {
-      key: 'rename',
-      icon: (props) => <PencilSquareIcon {...props} />,
-      label: 'Rename',
-      onClick: () => {
-        item.actions.openRenameModal();
-      }
-    },
-    {
-      key: 'delete',
-      icon: (props) => <TrashIcon {...props} />,
-      label: 'Delete',
-      onClick: () => {
-        item.actions.openDeleteModal();
-      }
+export const ReportMenuItem: React.FC<Props> = ({
+  isSelected,
+  depth,
+  node,
+  isOpen,
+  onSelect,
+  onToggle
+}) => {
+  const { id, droppable, data, text } = node;
+  const indent = depth * 12;
+  const to = !data || data.isFolder ? undefined : `/report/${data.index}`;
+
+  const handleToggle = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onToggle(id);
+  };
+
+  const dropdownItems = useMemo(() => {
+    if (!data) {
+      return [];
     }
-  ].filter(Boolean);
+
+    return [
+      data.isFolder && {
+        key: 'create report',
+        icon: (props) => <DocumentChartBarIcon {...props} />,
+        label: 'New report',
+        onClick: () => {
+          data?.actions.addItem(false);
+        }
+      },
+      data.isFolder && {
+        key: 'create folder',
+        icon: (props) => <FolderIcon {...props} />,
+        label: 'New folder',
+        onClick: () => {
+          data?.actions.addItem(true);
+        }
+      },
+      data.isFolder && DropdownMenuSeparatorPlaceholder,
+      {
+        key: 'rename',
+        icon: (props) => <PencilSquareIcon {...props} />,
+        label: 'Rename',
+        onClick: () => {
+          data?.actions.openRenameModal();
+        }
+      },
+      {
+        key: 'delete',
+        icon: (props) => <TrashIcon {...props} />,
+        label: 'Delete',
+        onClick: () => {
+          data?.actions.openDeleteModal();
+        }
+      }
+    ].filter(Boolean);
+  }, [data]);
 
   return (
-    <li
-      {...(context.itemContainerWithChildrenProps as any)}
+    <div
       className={classNames(
-        'rct-tree-item-li',
-        item.isFolder && 'rct-tree-item-li-isFolder',
-        context.isSelected && 'rct-tree-item-li-selected',
-        context.isExpanded && 'rct-tree-item-li-expanded',
-        context.isFocused && 'rct-tree-item-li-focused',
-        context.isDraggingOver && 'rct-tree-item-li-dragging-over',
-        context.isSearchMatching && 'rct-tree-item-li-search-match',
-        'my-2'
+        'items-center flex h-8 cursor-pointer my-2 font-medium relative rounded-md',
+        isSelected && 'bg-black/10 rounded-md',
+        !isSelected && 'hover:bg-black/5 rounded-md',
+        isOpen && 'font-semibold'
       )}
+      style={{ marginLeft: indent }}
+      onClick={(e) => (data?.isFolder ? handleToggle(e) : onSelect(node.id))}
     >
       <div
-        {...(context.itemContainerWithoutChildrenProps as any)}
-        style={{ marginLeft: `${depth * 12}px` }}
         className={classNames(
-          'rct-tree-item-title-container',
-          item.isFolder && 'rct-tree-item-title-container-isFolder',
-          context.isSelected && 'rct-tree-item-title-container-selected',
-          context.isExpanded && 'rct-tree-item-title-container-expanded',
-          context.isFocused && 'rct-tree-item-title-container-focused',
-          context.isDraggingOver && 'rct-tree-item-title-container-dragging-over',
-          context.isSearchMatching && 'rct-tree-item-title-container-search-match',
-          'pl-2 pr-0 py-0.5 truncate',
-          current ? 'bg-black/10' : 'hover:bg-black/5'
+          'items-center text-[0] flex h-6 justify-center w-6 transition-transform duration-[linear] delay-[0.1s] rotate-0 mr-1.5 ml-2',
+          isOpen && 'rotate-90'
         )}
       >
-        {item.isFolder ? (
-          context.isExpanded ? (
-            <ChevronDownIcon className={'shrink-0  mx-1 h-4 w-4'} />
-          ) : (
-            <ChevronRightIcon className={'shrink-0  mx-1 h-4 w-4'} />
-          )
-        ) : (
-          ''
-        )}
-        <div
-          className={classNames(
-            'rct-tree-item-button',
-            item.isFolder && 'rct-tree-item-button-isFolder',
-            context.isSelected && 'rct-tree-item-button-selected',
-            context.isExpanded && 'rct-tree-item-button-expanded',
-            context.isFocused && 'rct-tree-item-button-focused',
-            context.isDraggingOver && 'rct-tree-item-button-dragging-over',
-            context.isSearchMatching && 'rct-tree-item-button-search-match',
-            'truncate'
-          )}
-        >
-          {item.isFolder ? null : <img src={chartIcon.src} className='shrink-0 w-3' />}
-          <InteractiveComponent
-            href={to}
-            {...(context.interactiveElementProps as any)}
-            className={classNames(
-              item.isFolder ? '' : 'pl-3',
-              context.isExpanded ? 'font-semibold' : 'font-medium',
-              'truncate flex-1 text-black text-sm'
-            )}
-          >
-            <div className={'absolute inset-0'} />
-            {title}
-          </InteractiveComponent>
-          <DropdownButtonsMenu
-            buttonProps={{
-              plain: true,
-              size: 'md',
-              width: '56',
-              className: 'relative z-10 text-gray-500 mx-2'
-            }}
-            label={<EllipsisHorizontalIcon className={'h-4 w-4 flex-0'} />}
-            items={dropdown}
-          />
-        </div>
+        {droppable && <ChevronRightIcon className='mx-1 h-4 w-4' />}
+        {!data?.isFolder && <img src={chartIcon.src} className='w-3' />}
       </div>
-      {children}
-    </li>
+      <InteractiveComponent to={to} isFolder={!!data?.isFolder} text={text} />
+      <DropdownButtonsMenu
+        buttonProps={{
+          plain: true,
+          size: 'md',
+          width: '56',
+          className: 'relative z-10 text-gray-500 mx-3'
+        }}
+        label={<EllipsisHorizontalIcon className={'h-4 w-4 flex-0'} />}
+        items={dropdownItems as DropdownItem[]}
+      />
+    </div>
   );
-}
+};
