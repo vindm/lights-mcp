@@ -64,9 +64,9 @@ function getButtonSizeClasses(props: ButtonProps) {
     gap = 'gap-x-2.5';
   } else if (size == 'lg') {
     h = 'h-8';
-    pl = 'pl-3.5';
-    pr = 'pr-3.5';
-    gap = 'gap-x-3';
+    pl = 'pl-3';
+    pr = 'pr-3';
+    gap = 'gap-x-2.5';
     text = 'text-sm';
   } else if (size == 'xl') {
     h = 'h-10';

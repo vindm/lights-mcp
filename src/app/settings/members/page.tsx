@@ -4,7 +4,6 @@ import { useForm } from 'react-hook-form';
 import { Auth } from 'aws-amplify';
 import { ExclamationCircleIcon, PaperAirplaneIcon } from '@heroicons/react/20/solid';
 import { TrashIcon } from '@heroicons/react/24/outline';
-import { classNames } from '#/src/utils/classNames';
 import { WorkspaceMember } from '#/src/types/WorkspaceMember';
 import { useGetMembers } from '#/src/api/workspace';
 import {
@@ -139,13 +138,6 @@ function RenderMemberItem(props: { it: WorkspaceMember; userInfo?: any }) {
   );
 }
 
-function toHumanCase(word: string) {
-  const firstLetter = word.charAt(0);
-  const firstLetterCap = firstLetter.toUpperCase();
-  const remainingLetters = word.slice(1);
-  return firstLetterCap + remainingLetters.toLowerCase();
-}
-
 function AddMemberModal(props) {
   const {
     register,
@@ -157,6 +149,7 @@ function AddMemberModal(props) {
   const formHandler = useCallback((form: any) => {
     return inviteMember.mutateAsync(form).then(props.onClose);
   }, []);
+
   return (
     <Modal absoluteHeader={false} title={'Add member'} show={true} onClose={props.onClose}>
       <form onSubmit={handleSubmit(formHandler)}>
@@ -167,12 +160,7 @@ function AddMemberModal(props) {
           <TextInput
             type='text'
             id='email'
-            className={classNames(
-              'w-full rounded-md border-0 py-1.5 pr-10 ring-1 sm:leading-6',
-              errors.name
-                ? 'text-red-900 ring-inset ring-red-300 placeholder:text-red-300 focus:ring-2 focus:ring-inset focus:ring-red-500 sm:text-sm'
-                : 'ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm'
-            )}
+            invalid={Boolean(errors.email)}
             placeholder='E.g. john.doe@warnergroup.com'
             aria-invalid='true'
             aria-describedby='email-error'
@@ -213,14 +201,12 @@ function AddMemberModal(props) {
           )}
         </div>
         */}
-        <div className={'flex justify-end'}>
+        <div className={'flex justify-end mt-6'}>
           <Button
-            size='xl'
             color='primary'
             isLoading={isSubmitting}
             flex={true}
             justify={'center'}
-            className='mt-4'
             type='submit'
             icon={PaperAirplaneIcon}
           >
