@@ -282,20 +282,24 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                             <div
                               className={'flex grow shrink truncate items-center gap-x-2 h-full'}
                             >
-                              <MeasurementSelectionCheckbox
-                                itemId={header.id}
-                                isDisabled={props.disabled}
-                                limit={visualizedMeasurementsLimit}
-                                visualizedMeasurements={visualizedMeasurements}
-                                color={visualizedMeasurementsColorScale(header.id)}
-                                onChange={(isSelected) => {
-                                  onVisualizedMeasurementsChanged(
-                                    isSelected
-                                      ? [...visualizedMeasurements, header.id]
-                                      : visualizedMeasurements.filter((it) => it !== header.id)
-                                  );
-                                }}
-                              />
+                              {['adName', 'adsetName', 'campaignName', 'facebookPageName'].includes(
+                                header.id
+                              ) ? null : (
+                                <MeasurementSelectionCheckbox
+                                  itemId={header.id}
+                                  isDisabled={props.disabled}
+                                  limit={visualizedMeasurementsLimit}
+                                  visualizedMeasurements={visualizedMeasurements}
+                                  color={visualizedMeasurementsColorScale(header.id)}
+                                  onChange={(isSelected) => {
+                                    onVisualizedMeasurementsChanged(
+                                      isSelected
+                                        ? [...visualizedMeasurements, header.id]
+                                        : visualizedMeasurements.filter((it) => it !== header.id)
+                                    );
+                                  }}
+                                />
+                              )}
                               <div
                                 className={'flex flex-1 h-full items-center truncate'}
                                 data-tooltip-id={`th-tooltip-${header.id}`}
