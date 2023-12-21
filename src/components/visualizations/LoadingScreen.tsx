@@ -25,7 +25,7 @@ export function LoadingScreen(props: LoadingScreenProps) {
       {(isLoading || isInitialLoading) && (
         <motion.div
           className={classNames(
-            'bg-white bg-opacity-60 opacity-0 absolute z-10 inset-0',
+            'bg-white bg-opacity-60 opacity-0 absolute z-20 inset-0',
             className
           )}
           transition={{

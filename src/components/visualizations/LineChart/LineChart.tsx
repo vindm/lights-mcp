@@ -26,6 +26,7 @@ import { ChartTooltip } from '../ChartTooltip';
 import { getLineChartLabel } from './uitls';
 import { LineChartContext } from './LineChartContext';
 import { LinePath } from './LinePath';
+import { AxisHeader } from '#/src/components/visualizations/AxisHeader';
 
 type LineChartProps = {
   model: AdBreakdownModel;
@@ -74,7 +75,9 @@ export default function LineChart(props: LineChartProps) {
     measurementOptions,
     visualizedItems,
     visualizedItemsColorScale,
-    onVisualizedMeasurementsChanged
+    onVisualizedMeasurementsChanged,
+    openMedia,
+    openData
   } = props;
 
   const { result, isLoading, data, keys, measurements, loadedBreakdown, includeThumbnail } =
@@ -100,12 +103,14 @@ export default function LineChart(props: LineChartProps) {
 
   const xDomain = Array.from(new Set((data || []).map((d) => d.dateStart))).sort((a, b) => a - b);
 
-  const margin = { top: 40, bottom: includeThumbnail ? 40 : 40, left: 45, right: 45 };
-  const dynamicWidth = Math.max(keys.length * 70 + margin.left + margin.right, props.width);
+  const hoveredCircleWidth = 16;
+
+  const margin = { top: 54, bottom: 40, left: 45, right: hoveredCircleWidth };
+  const dynamicWidth = Math.max(keys.length * 70 + margin.right, props.width - margin.left);
   const footerHeight = includeThumbnail ? 102 : 60;
   const dynamicHeight = props.height - footerHeight;
 
-  const xMax = dynamicWidth - margin.left - margin.right;
+  const xMax = dynamicWidth - margin.right;
   const yMax = dynamicHeight - margin.top - margin.bottom;
 
   const xScale = scaleTime<number>({
@@ -148,7 +153,7 @@ export default function LineChart(props: LineChartProps) {
       voronoi<any>({
         x: (d) => xScale(d.dateStart) ?? 0,
         y: (d) => yScale(d[measurement]) ?? 0,
-        width: dynamicWidth - margin.left - margin.right,
+        width: dynamicWidth - margin.right,
         height: dynamicHeight - margin.top - margin.bottom
       })(data),
     [dynamicWidth, dynamicHeight, xScale, yScale]
@@ -162,11 +167,12 @@ export default function LineChart(props: LineChartProps) {
       return;
     }
 
-    const closest = voronoiLayout.find(point.x - margin.left, point.y - margin.top, neighborRadius);
+    const closest = voronoiLayout.find(point.x, point.y - margin.top, neighborRadius);
 
     if (closest) {
       showTooltip({
-        tooltipLeft: (xScale(closest.data.dateStart) || 0) + containerBounds.left + margin.left,
+        tooltipLeft:
+          (xScale(closest.data.dateStart) || 0) + containerBounds.left + hoveredCircleWidth,
         tooltipTop: (yScale(closest.data[measurement]) || 0) + containerBounds.top + margin.top,
         tooltipData: closest.data
       });
@@ -211,143 +217,165 @@ export default function LineChart(props: LineChartProps) {
         }}
       >
         <LoadingScreen
-          height={props.height}
           queryResult={result}
           isLoading={isLoading}
           isInitialLoading={isLoading && !data?.length}
         />
         {data && (
           <LineChartContext.Provider value={contextValue}>
-            <svg
-              ref={containerRef}
-              width={dynamicWidth}
-              height={dynamicHeight}
-              viewBox={`0 0 ${dynamicWidth} ${dynamicHeight}`}
-            >
-              <AxisLeft
-                scale={yScale}
-                top={margin.top}
-                left={margin.left}
-                stroke={lineColor}
-                tickLineProps={{ stroke: lineColor }}
-                tickLabelProps={{ fill: '#6F6F6F', fontFamily: 'Inter, sans-serif' }}
-              />
-              <Text
-                x={margin.left}
-                y={margin.top - 15}
-                textAnchor='middle'
-                verticalAnchor='end'
-                className='text-gray-500 text-[10px] font-medium'
-              >
-                {firstMeasurementName}
-              </Text>
-              <AxisBottom
-                scale={xScale}
-                top={yMax + margin.top}
-                left={margin.left}
-                stroke={lineColor}
-                tickLineProps={{ stroke: lineColor }}
-                tickValues={xDomain}
-                tickLabelProps={{ fill: '#6F6F6F', fontFamily: 'Inter, sans-serif' }}
-                tickFormat={(v: any, i) => {
-                  return dynamicWidth > xDomain.length * 40 || i % 2 === 0
-                    ? timeFormat('%b %d')(new Date(v))
-                    : '';
-                }}
-              />
-              <Group top={margin.top} left={margin.left}>
-                {series.map((s: any, i: number) => (
-                  <LinePath
-                    key={s.key + ':' + i}
-                    curve={curveCatmullRom}
-                    strokeWidth={2}
-                    data={s.data}
-                    color={visualizedItemsColorScale(s.key)}
-                    x={(d: any) => xScale(d.x) ?? 0}
-                    y={(d: any) => yScale(d.y) ?? 0}
+            <div className={'flex w-full overflow-hidden'}>
+              <div className={'relative -mr-2 z-0'}>
+                <AxisHeader label={firstMeasurementName} top={margin.top} />
+                <svg
+                  className={'sticky left-0 shrink-0'}
+                  width={margin.left}
+                  height={props.height}
+                  viewBox={`0 0 ${margin.left} ${props.height}`}
+                >
+                  <AxisLeft
+                    scale={yScale}
+                    top={margin.top}
+                    left={margin.left}
+                    stroke={lineColor}
+                    tickLineProps={{ stroke: lineColor }}
+                    tickLabelProps={{ fill: '#6F6F6F', fontFamily: 'Inter, sans-serif' }}
                   />
-                ))}
+                </svg>
+              </div>
 
-                {data.map((point, i) => {
-                  const selected = objectHash(tooltipData) == objectHash(point);
+              <div className={'overflow-x-auto relative z-10'}>
+                <svg
+                  ref={containerRef}
+                  width={dynamicWidth}
+                  height={dynamicHeight}
+                  viewBox={`0 0 ${dynamicWidth} ${dynamicHeight}`}
+                >
+                  <AxisBottom
+                    scale={xScale}
+                    top={yMax + margin.top}
+                    left={hoveredCircleWidth / 2}
+                    stroke={lineColor}
+                    tickLineProps={{ stroke: lineColor }}
+                    tickValues={xDomain}
+                    tickLabelProps={(v, i) => ({
+                      fill: '#6F6F6F',
+                      fontFamily: 'Inter, sans-serif',
+                      fontSize: '10px',
+                      textAnchor: i === 0 ? 'start' : i === xDomain.length - 1 ? 'end' : 'middle'
+                    })}
+                    tickFormat={(v: any, i) =>
+                      dynamicWidth > xDomain.length * 40 || i % 2 === 0
+                        ? timeFormat('%b %d')(new Date(v))
+                        : ''
+                    }
+                  />
 
-                  return (
-                    <Circle
-                      key={`point-${point}-${i}`}
-                      className={classNames(
-                        `dot`,
-                        `stroke-[3px] stroke-${visualizedItemsColorScale(point[loadedBreakdown])}`,
-                        selected
-                          ? 'fill-white'
-                          : `fill-${visualizedItemsColorScale(point[loadedBreakdown])}`
-                      )}
-                      cx={xScale(point.dateStart)}
-                      cy={yScale(point[measurement])}
-                      r={selected ? 6 : 2}
-                    />
-                  );
-                })}
-              </Group>
-              <Bar
-                x={0}
-                y={0}
-                width={dynamicWidth}
-                height={dynamicHeight}
-                fill='transparent'
-                rx={14}
-                onPointerMove={handleMouseOver}
-                onPointerLeave={hideTooltip}
-              />
-            </svg>
-            <div
-              className='w-full flex flex-1 pb-2 justify-evenly'
-              style={{ width: dynamicWidth, paddingLeft: margin.left, paddingRight: margin.right }}
-            >
-              {keys.map((k) => {
-                const firstValue = data.find((d) => d[loadedBreakdown] === k);
+                  <Group top={margin.top} left={8}>
+                    {series.map((s: any, i: number) => (
+                      <LinePath
+                        key={s.key + ':' + i}
+                        curve={curveCatmullRom}
+                        strokeWidth={2}
+                        data={s.data}
+                        color={visualizedItemsColorScale(s.key)}
+                        x={(d: any) => xScale(d.x) ?? 0}
+                        y={(d: any) => yScale(d.y) ?? 0}
+                      />
+                    ))}
 
-                return (
-                  <div
-                    key={k}
-                    style={{
-                      width:
-                        (dynamicWidth - margin.left - margin.right - 16 * (keys.length - 1)) /
-                        keys.length
-                    }}
-                    className={'flex flex-col justify-center items-center truncate justify-evenly'}
-                  >
-                    <div
-                      className={classNames(
-                        'inline-block relative rounded',
-                        `border-[2px] border-solid border-${visualizedItemsColorScale(k)}`,
-                        { 'w-full': !includeThumbnail }
-                      )}
-                    >
-                      {includeThumbnail && (
-                        <Thumbnail
-                          width={48}
-                          height={48}
-                          className='m-px w-12 h-12 rounded'
-                          src={firstValue?.thumbnailUrl}
-                          onClick={() => props.openMedia(firstValue)}
+                    {data.map((point, i) => {
+                      const selected = objectHash(tooltipData) == objectHash(point);
+
+                      return (
+                        <Circle
+                          key={`point-${point}-${i}`}
+                          className={classNames(
+                            `dot`,
+                            `stroke-[3px] stroke-${visualizedItemsColorScale(
+                              point[loadedBreakdown]
+                            )}`,
+                            selected
+                              ? 'fill-white'
+                              : `fill-${visualizedItemsColorScale(point[loadedBreakdown])}`
+                          )}
+                          cx={xScale(point.dateStart)}
+                          cy={yScale(point[measurement])}
+                          r={selected ? 6 : 2}
                         />
-                      )}
-                    </div>
-                    {firstValue && (
+                      );
+                    })}
+                  </Group>
+                  <Bar
+                    x={0}
+                    y={0}
+                    width={dynamicWidth}
+                    height={dynamicHeight}
+                    fill='transparent'
+                    rx={14}
+                    onPointerMove={handleMouseOver}
+                    onPointerLeave={hideTooltip}
+                  />
+                </svg>
+                <div
+                  className='w-full flex flex-1 pb-2 justify-evenly'
+                  style={{
+                    width: dynamicWidth,
+                    paddingLeft: 0,
+                    paddingRight: margin.right
+                  }}
+                >
+                  {keys.map((k) => {
+                    const firstValue = data.find((d) => d[loadedBreakdown] === k);
+
+                    return (
                       <div
-                        className={'truncate max-w-full cursor-pointer'}
-                        onClick={() => props.openData(firstValue)}
+                        key={k}
+                        style={{
+                          width:
+                            (dynamicWidth - margin.right - hoveredCircleWidth * (keys.length - 1)) /
+                            keys.length
+                        }}
+                        className={
+                          'flex flex-col justify-center items-center truncate justify-evenly'
+                        }
                       >
-                        <span className='text-xs py-1 truncate text-center font-sans font-medium'>
-                          {includeThumbnail
-                            ? firstValue[loadedBreakdown]
-                            : formatBreakdownLabel(loadedBreakdown, firstValue[loadedBreakdown])}
-                        </span>
+                        <div
+                          className={classNames(
+                            'inline-block relative rounded',
+                            `border-[2px] border-solid border-${visualizedItemsColorScale(k)}`,
+                            { 'w-full': !includeThumbnail }
+                          )}
+                        >
+                          {includeThumbnail && (
+                            <Thumbnail
+                              width={48}
+                              height={48}
+                              className='m-px w-12 h-12 rounded'
+                              src={firstValue?.thumbnailUrl}
+                              onClick={() => openMedia?.(firstValue)}
+                            />
+                          )}
+                        </div>
+                        {firstValue && (
+                          <div
+                            className={'truncate max-w-full cursor-pointer'}
+                            onClick={() => openData?.(firstValue)}
+                          >
+                            <span className='text-xs py-1 truncate text-center font-sans font-medium'>
+                              {includeThumbnail
+                                ? firstValue[loadedBreakdown]
+                                : formatBreakdownLabel(
+                                    loadedBreakdown,
+                                    firstValue[loadedBreakdown]
+                                  )}
+                            </span>
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
-                );
-              })}
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           </LineChartContext.Provider>
         )}

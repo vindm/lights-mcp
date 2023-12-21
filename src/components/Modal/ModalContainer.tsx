@@ -28,30 +28,28 @@ export const ModalContainer: React.FC<{
     <BaseModal
       {...rest}
       style={{ width }}
-      className={({ isEntering, isExiting }) =>
-        classNames(
-          className,
-          'absolute overflow-y-auto align-middle text-left max-w-full',
-          'bg-white shadow-xl',
-          {
-            'left-0 top-1/2 -translate-y-1/2': position === 'left',
-            'right-0 top-1/2 -translate-y-1/2': position === 'right',
-            'top-0 left-1/2 -translate-x-1/2': position === 'top',
-            'bottom-0 left-1/2 -translate-x-1/2': position === 'bottom',
-            'top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-lg': position === 'center'
-          },
-          {
-            'sm:max-w-sm': size === 'sm',
-            'sm:max-w-md': size === 'md',
-            'sm:max-w-lg': size === 'lg',
-            'sm:max-w-xl': size === 'xl',
-            'sm:max-w-2xl': size === '2xl',
-            'sm:max-w-3xl': size === '3xl'
-          },
-          { 'h-full': hFull },
-          { 'w-full': wFull }
-        )
-      }
+      className={classNames(
+        className,
+        'absolute overflow-y-auto overflow-x-hidden align-middle text-left max-w-full',
+        'bg-white shadow-xl',
+        {
+          'left-0 top-1/2 -translate-y-1/2': position === 'left',
+          'right-0 top-1/2 -translate-y-1/2': position === 'right',
+          'top-0 left-1/2 -translate-x-1/2': position === 'top',
+          'bottom-0 left-1/2 -translate-x-1/2': position === 'bottom',
+          'top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-lg': position === 'center'
+        },
+        {
+          'sm:max-w-sm': size === 'sm',
+          'sm:max-w-md': size === 'md',
+          'sm:max-w-lg': size === 'lg',
+          'sm:max-w-xl': size === 'xl',
+          'sm:max-w-2xl': size === '2xl',
+          'sm:max-w-3xl': size === '3xl'
+        },
+        { 'h-full': hFull },
+        { 'w-full': wFull }
+      )}
     />
   );
 };
