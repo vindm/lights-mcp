@@ -5,15 +5,15 @@ import Spinner from '#/src/components/Spinner';
 const ImageLoader = () => (
   <Spinner className={'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'} />
 );
-export const Image = (
-  props: Partial<HTMLImageElement> & {
+export const Image: React.FC<
+  Partial<HTMLImageElement> & {
     Loader?: React.FC<any> | null;
     Fallback?: React.FC<any>;
     onClick?: (e: React.SyntheticEvent) => void;
     onLoad?: (e: React.SyntheticEvent) => void;
     onError?: (e: React.SyntheticEvent) => void;
   }
-) => {
+> = (props) => {
   const { className, onClick, Fallback, Loader = ImageLoader, ...rest } = props;
 
   const [failed, setFailed] = useState(false);

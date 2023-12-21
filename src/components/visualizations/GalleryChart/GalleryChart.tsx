@@ -19,6 +19,7 @@ type GalleryChartProps = {
   width: number;
   height: number;
   openData?: (item: any) => void;
+  openMedia?: (item: any) => void;
   modelFields: ModelFields[];
   disabled?: boolean;
   measurementOptions?: MeasurementOption[];
@@ -94,7 +95,7 @@ export default function GalleryChart(props: GalleryChartProps) {
                       <Thumbnail
                         src={item.largeThumbnailUrl}
                         className={'rounded-t w-full h-full'}
-                        onClick={() => openMedia(item)}
+                        onClick={() => openMedia?.(item)}
                       />
                       <div
                         className={

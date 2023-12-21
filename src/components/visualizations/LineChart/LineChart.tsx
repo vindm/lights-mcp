@@ -39,6 +39,7 @@ type LineChartProps = {
   visualizedItemsColorScale: (key: string) => string;
   onVisualizedMeasurementsChanged: (items: MeasurementVisualized[]) => void;
   openData?: (data: any) => void;
+  openMedia?: (data: any) => void;
 };
 
 interface TooltipData {

@@ -64,8 +64,8 @@ interface AdBreakdownTableProps {
   visualizedMeasurementsLimit: number;
   visualizedMeasurementsColorScale: (key: string) => string;
   onVisualizedMeasurementsChanged: (items: MeasurementVisualized[]) => void;
-  openData: (item: any) => void;
-  openMedia: (item: any) => void;
+  openData?: (item: any) => void;
+  openMedia?: (item: any) => void;
 }
 
 export function AdBreakdownTable(props: AdBreakdownTableProps) {
@@ -393,12 +393,12 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                                 src={row.original.thumbnailUrl}
                                 width={48}
                                 height={48}
-                                onClick={() => openMedia(row.original)}
+                                onClick={() => openMedia?.(row.original)}
                               />
                             ) : null}
                             <div
                               className='truncate cursor-pointer flex-1 flex flex-col justify-center mr-3 py-3'
-                              onClick={() => openData(row.original)}
+                              onClick={() => openData?.(row.original)}
                             >
                               <span className={'truncate font-medium'}>
                                 {flexRender(cell.column.columnDef.cell, cell.getContext())}

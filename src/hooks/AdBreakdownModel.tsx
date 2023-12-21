@@ -195,11 +195,12 @@ function createAdBreakdownObj(
         adsAccountId: this.modelData.adsAccountId,
         fields: [
           this.includeThumbnail() && { name: 'thumbnailUrl', type: 'ANY_VALUE' },
-          this.includeThumbnail() && { name: 'largeThumbnailUrl', type: 'ANY_VALUE' },
+          this.includeThumbnail() &&
+            viz === ChartType.GALLERY && { name: 'largeThumbnailUrl', type: 'ANY_VALUE' },
           { name: modelData.breakdown, type: 'DIMENSION' },
           ...modelData.vizAttributes[viz].map((it) => ({ name: it, type: 'DIMENSION' })),
           ...modelData.vizMeasurements[viz].map((it) => ({ name: it })),
-          viz == 'LINE' && { name: 'dateStart', type: 'DIMENSION' },
+          viz == ChartType.LINE && { name: 'dateStart', type: 'DIMENSION' },
           { name: 'countAdId' },
           ...modelData.sort.map((it) => ({
             name: it.field,

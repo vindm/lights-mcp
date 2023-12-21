@@ -28,6 +28,7 @@ type BarChartProps = {
   isModelUpdating: boolean;
   width: number;
   height: number;
+  countAdId?: number;
   openData?: (item: any) => void;
   openMedia?: (item: any) => void;
   disabled?: boolean;
