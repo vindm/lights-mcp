@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import classNames from 'classnames';
+import classNames from '#/src/utils/classNames';
 
 export const Spinner: React.FC<
   SVGLoaderProps & {

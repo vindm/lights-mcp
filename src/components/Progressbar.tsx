@@ -1,4 +1,4 @@
-import { classNames } from '#/src/utils/classNames';
+import classNames from '#/src/utils/classNames';
 
 interface ProgressbarProps {
   percentage: number;

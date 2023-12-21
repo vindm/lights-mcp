@@ -4,7 +4,7 @@ import { useWorkspace } from '../../context/session/hooks/useWorkspace';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { createWorkspace } from '#/src/api/workspace';
 import { forwardRef, useCallback, useImperativeHandle } from 'react';
-import { classNames } from '../../utils/classNames';
+import classNames from '#/src/utils/classNames';
 import { ExclamationCircleIcon } from '@heroicons/react/20/solid';
 import { AdAccountListController } from '../adAccount/AdAccountListController';
 import Button from '../Button';

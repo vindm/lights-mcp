@@ -9,7 +9,7 @@ import { MetricsList } from '../MetricsList';
 import { Thumbnail } from '../Thumbnail';
 import { GALLERY_METRICS_LIMIT } from './utils';
 import { LoadingScreen } from '#/src/components/visualizations/LoadingScreen';
-import classNames from 'classnames';
+import classNames from '#/src/utils/classNames';
 import { truncateText } from '#/src/utils/truncateText';
 import { useVisualizationQueryResult } from '#/src/components/visualizations/useVisualizationQueryResult';
 

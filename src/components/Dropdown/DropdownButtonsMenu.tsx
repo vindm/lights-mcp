@@ -3,7 +3,7 @@ import React from 'react';
 import { Menu, MenuItem, Separator } from 'react-aria-components';
 import Button from '../Button';
 import { Dropdown, DropdownMenuSeparatorPlaceholder, DropdownProps } from './';
-import classNames from 'classnames';
+import classNames from '#/src/utils/classNames';
 
 interface DropdownMenuItem {
   key?: string;

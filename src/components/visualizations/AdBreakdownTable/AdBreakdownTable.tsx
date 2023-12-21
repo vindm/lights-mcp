@@ -1,6 +1,6 @@
 'use client';
 import React, { useMemo, useRef } from 'react';
-import classNames from 'classnames';
+import classNames from '#/src/utils/classNames';
 import {
   createColumnHelper,
   flexRender,

@@ -1,7 +1,7 @@
 'use client';
 import React, { useMemo } from 'react';
 import { curveCatmullRom } from '@visx/curve';
-import classNames from 'classnames';
+import classNames from '#/src/utils/classNames';
 import { scaleLinear, scaleTime } from '@visx/scale';
 import { useTooltip, useTooltipInPortal } from '@visx/tooltip';
 import { localPoint } from '@visx/event';

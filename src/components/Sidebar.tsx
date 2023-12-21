@@ -1,6 +1,6 @@
 'use client';
 import React, { Fragment } from 'react';
-import classNames from 'classnames';
+import classNames from '#/src/utils/classNames';
 import { Dialog, Transition } from '@headlessui/react';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import { useResizableElement, UseResizableElementProps } from '#/src/hooks/useResizableElement';

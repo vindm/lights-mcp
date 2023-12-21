@@ -1,12 +1,12 @@
 'use client';
 import AuthenticationLayout from '../auth/AuthenticationLayout';
-import {classNames} from '../../utils/classNames';
-import {useWorkspace} from '../../context/session/hooks/useWorkspace';
-import {platformOptions} from "#/src/constants/PlatformOptions";
-import {useMutation} from '@tanstack/react-query';
-import {reauthenticateAdAccount} from '#/src/api/workspace';
-import {Workspace} from '../../types/Workspace';
-import fbLoginConfig from "#/src/config/fbLoginConfig";
+import classNames from '#/src/utils/classNames';
+import { useWorkspace } from '../../context/session/hooks/useWorkspace';
+import { platformOptions } from '#/src/constants/PlatformOptions';
+import { useMutation } from '@tanstack/react-query';
+import { reauthenticateAdAccount } from '#/src/api/workspace';
+import { Workspace } from '../../types/Workspace';
+import fbLoginConfig from '#/src/config/fbLoginConfig';
 
 declare const FB: any;
 
@@ -36,13 +36,16 @@ const fbGetLoginStatus = (): Promise<FacebookData> => {
 
 const fbLogin = () => {
   return new Promise((res, rej) =>
-    FB.login((resp: any) => {
-      if (resp.status === 'connected') {
-        res(resp);
-      } else {
-        rej(resp);
-      }
-    }, {scope: fbLoginConfig.scope})
+    FB.login(
+      (resp: any) => {
+        if (resp.status === 'connected') {
+          res(resp);
+        } else {
+          rej(resp);
+        }
+      },
+      { scope: fbLoginConfig.scope }
+    )
   );
 };
 
@@ -51,18 +54,17 @@ export default function ReconnectAdAccountsScreen() {
 
   const reauthenticate = useMutation({
     mutationFn: async (accountId: string) => {
-      const response: any = await fbLogin()
+      const response: any = await fbLogin();
       return await reauthenticateAdAccount({
         workspaceId: workspace!.id,
         accountId,
         accessToken: response.authResponse.accessToken
-      })
+      });
     },
     onSuccess: (workspace: Workspace) => {
-      setWorkspace(workspace)
+      setWorkspace(workspace);
     }
-  })
-
+  });
 
   if (!workspace) {
     return <div>Something went wrong, no workspace selected that should not happen</div>;
@@ -74,7 +76,7 @@ export default function ReconnectAdAccountsScreen() {
     >
       <ul role='list' className='ml-1 w-full'>
         {workspace.adsAccount.map((item) => {
-          const adAccountProperty = platformOptions.find(it => it.value == item.type)!
+          const adAccountProperty = platformOptions.find((it) => it.value == item.type)!;
           return (
             <li key={item.id} className={classNames('w-full')}>
               <div
@@ -112,6 +114,6 @@ export default function ReconnectAdAccountsScreen() {
 }
 
 function useGetMetaAccounts() {
-  const workspace = useWorkspace()[0]
-  return workspace?.adsAccount?.filter((adAccount) => adAccount.type === "META") || []
+  const workspace = useWorkspace()[0];
+  return workspace?.adsAccount?.filter((adAccount) => adAccount.type === 'META') || [];
 }

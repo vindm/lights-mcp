@@ -1,6 +1,6 @@
 'use client';
 import { ReactNode } from 'react';
-import classNames from 'classnames';
+import classNames from '#/src/utils/classNames';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import { Button, Dialog, Heading, Modal as BaseModal, ModalOverlay } from 'react-aria-components';
 

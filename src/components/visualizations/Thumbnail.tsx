@@ -2,7 +2,7 @@ import React from 'react';
 import { PhotoIcon } from '@heroicons/react/24/outline';
 import { Skeleton } from '#/src/components/Skeleton/Skeleton';
 import { Image } from '#/src/components/Image';
-import classNames from 'classnames';
+import classNames from '#/src/utils/classNames';
 
 export const Thumbnail = (props: Partial<HTMLImageElement>) => {
   return (

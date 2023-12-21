@@ -9,7 +9,7 @@ import {
   TrashIcon
 } from '@heroicons/react/24/outline';
 import { ContentItemTreeItem } from '../../types/ContentItemTreeItem';
-import { classNames } from '../../utils/classNames';
+import classNames from '#/src/utils/classNames';
 import { DropdownButtonsMenu, DropdownItem, DropdownMenuSeparatorPlaceholder } from '../Dropdown';
 import chartIcon from '../../assets/icoons/chart-line.svg';
 import InteractiveComponent from './InteractiveComponent';

@@ -1,5 +1,5 @@
 import React from 'react';
-import classNames from 'classnames';
+import classNames from '#/src/utils/classNames';
 import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/20/solid';
 import Button, { ButtonProps } from '#/src/components/Button';
 

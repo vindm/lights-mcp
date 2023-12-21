@@ -1,12 +1,12 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { ConnectWithFacebookModal } from './ConnectWithFacebookModal';
-import { classNames } from '../../utils/classNames';
+import classNames from '#/src/utils/classNames';
 import Button from '#/src/components/Button';
 import { CheckCircleIcon } from '@heroicons/react/24/outline';
 import { useGetAdAccountsImportStatus } from '#/src/api/workspace';
 import { platformOptions } from '#/src/constants/PlatformOptions';
-import fbLoginConfig from "#/src/config/fbLoginConfig";
+import fbLoginConfig from '#/src/config/fbLoginConfig';
 
 declare const FB: any;
 
@@ -58,20 +58,20 @@ export function AdAccountGridController(props: AdAccountListControllerProps) {
         onClick:
           item.value === 'META'
             ? (e) => {
-              e.preventDefault();
-              FB.login(
-                function (response: FacebookData) {
-                  if (response.status === 'connected') {
-                    setAdModal(item.value, true);
-                    setAccessToken(item.value, response.authResponse.accessToken);
-                    console.log('Logged in.');
-                  } else {
-                    console.log('Not logged in.');
-                  }
-                },
-                { scope: fbLoginConfig.scope } /*fbLoginConfig*/
-              );
-            }
+                e.preventDefault();
+                FB.login(
+                  function (response: FacebookData) {
+                    if (response.status === 'connected') {
+                      setAdModal(item.value, true);
+                      setAccessToken(item.value, response.authResponse.accessToken);
+                      console.log('Logged in.');
+                    } else {
+                      console.log('Not logged in.');
+                    }
+                  },
+                  { scope: fbLoginConfig.scope } /*fbLoginConfig*/
+                );
+              }
             : null
       })),
     []
