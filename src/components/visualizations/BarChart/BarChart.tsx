@@ -96,7 +96,7 @@ export default function BarChart(props: BarChartProps) {
   function calculateDynamicWidth() {
     const itemSize = (data || []).length;
     const metrics = (keys || []).length;
-    return Math.max((metrics * 60 + 20) * itemSize, props.width - margin.left - margin.right);
+    return Math.max(100 * itemSize + (itemSize - 1) * 24, props.width - margin.left - margin.right);
   }
   const dynamicWidth = calculateDynamicWidth();
 

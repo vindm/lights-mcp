@@ -106,7 +106,10 @@ export default function LineChart(props: LineChartProps) {
   const hoveredCircleWidth = 16;
 
   const margin = { top: 54, bottom: 40, left: 45, right: hoveredCircleWidth };
-  const dynamicWidth = Math.max(keys.length * 70 + margin.right, props.width - margin.left);
+  const dynamicWidth = Math.max(
+    Math.max(keys.length * 70 + margin.right, props.width - margin.left),
+    visualizedItems.length * 100 + (visualizedItems.length - 1) * 24
+  );
   const footerHeight = includeThumbnail ? 102 : 60;
   const dynamicHeight = props.height - footerHeight;
 
@@ -264,7 +267,7 @@ export default function LineChart(props: LineChartProps) {
                       textAnchor: i === 0 ? 'start' : i === xDomain.length - 1 ? 'end' : 'middle'
                     })}
                     tickFormat={(v: any, i) =>
-                      dynamicWidth > xDomain.length * 40 || i % 2 === 0
+                      dynamicWidth > xDomain.length * 55 || i % 2 === 0
                         ? timeFormat('%b %d')(new Date(v))
                         : ''
                     }
