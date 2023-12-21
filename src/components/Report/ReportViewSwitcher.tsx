@@ -9,12 +9,7 @@ import {
 import { ChartType } from '#/src/hooks/AdBreakdownModel';
 import Button from '#/src/components/Button';
 
-const VIEWS = [
-  ChartType.BAR,
-  ChartType.LINE
-  // ChartType.GALLERY
-  // ChartType.TABLE
-];
+const VIEWS = [ChartType.BAR, ChartType.LINE, ChartType.GALLERY];
 
 const VIEWS_DECL = {
   [ChartType.BAR]: {

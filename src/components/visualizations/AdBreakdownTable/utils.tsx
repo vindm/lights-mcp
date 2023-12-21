@@ -18,8 +18,8 @@ export const getFieldDefaultColumnSize = (
             .reduce((acc, f) => acc + (COL_SIZES[f.propertyName] || 150) + checkboxSize, 0)
       )
     : COL_SIZES[fields[index].propertyName]
-    ? COL_SIZES[fields[index].propertyName] + checkboxSize
-    : Number.MAX_SAFE_INTEGER;
+      ? COL_SIZES[fields[index].propertyName] + checkboxSize
+      : Number.MAX_SAFE_INTEGER;
 };
 
 export const getHeaderSize = (
@@ -102,3 +102,20 @@ export const COL_SIZES = {
   videoP95Watched: 141,
   videoViews: 97
 } as Record<string, number>;
+
+export const CELL_PLACEHOLDER = 'LOADING';
+export const placeholderDataFields = new Array(5).fill('').map((item, i) => ({
+  propertyName: `placeholder_${i}`,
+  thumbnailUrl: 's'
+}));
+export const getPlaceholderData = (dataFields: ModelFields[], count: number) => {
+  const cells = dataFields.reduce(
+    (acc: Record<string, string>, field: ModelFields) => ({
+      ...acc,
+      [field.propertyName]: CELL_PLACEHOLDER
+    }),
+    {}
+  );
+
+  return new Array(count).fill(cells);
+};

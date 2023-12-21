@@ -90,6 +90,7 @@ function createAdBreakdownObj(
         adsAccountId: modelData.adsAccountId,
         fields: [
           this.includeThumbnail() && { name: 'thumbnailUrl', type: 'ANY_VALUE' },
+          this.includeThumbnail() && { name: 'largeThumbnailUrl', type: 'ANY_VALUE' },
           { name: modelData.breakdown, type: 'DIMENSION' },
           ...modelData.vizAttributes[viz].map((it) => ({ name: it, type: 'DIMENSION' })),
           //...period.map(it => ({name: it.name, type: "FILTER", sql: it.sql})),

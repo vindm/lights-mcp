@@ -36,7 +36,9 @@ export default function GalleryChart(props: GalleryChartProps) {
     modelFields,
     measurementOptions,
     visualizedMeasurementsColorScale,
-    onVisualizedMeasurementsChanged
+    onVisualizedMeasurementsChanged,
+    openData,
+    openMedia
   } = props;
 
   const { result, isLoading, data, keys, loadedBreakdown, includeThumbnail } =
@@ -69,7 +71,6 @@ export default function GalleryChart(props: GalleryChartProps) {
     >
       <div className={'relative'}>
         <LoadingScreen
-          height={props.height}
           queryResult={result}
           isLoading={isLoading}
           isInitialLoading={isLoading && !data?.length}
@@ -84,10 +85,17 @@ export default function GalleryChart(props: GalleryChartProps) {
           >
             {data.map((item) => {
               return (
-                <div key={item[loadedBreakdown]} className={'rounded border border-neutral-2'}>
-                  {item.thumbnailUrl && includeThumbnail ? (
+                <div
+                  key={item[loadedBreakdown]}
+                  className={'rounded border border-neutral-2 hover:bg-gray-100'}
+                >
+                  {item.largeThumbnailUrl && includeThumbnail ? (
                     <div className={'relative'}>
-                      <Thumbnail src={item.thumbnailUrl} className={'rounded-t w-full h-full'} />
+                      <Thumbnail
+                        src={item.largeThumbnailUrl}
+                        className={'rounded-t w-full h-full'}
+                        onClick={() => openMedia(item)}
+                      />
                       <div
                         className={
                           'absolute bottom-3 left-3 flex items-center p-2 gap-x-2 bg-black/50 rounded'
@@ -100,15 +108,19 @@ export default function GalleryChart(props: GalleryChartProps) {
                   ) : (
                     <div
                       className={
-                        'bg-gray-50 flex flex-1 aspect-square items-center justify-center p-4'
+                        'bg-gray-50 flex flex-1 aspect-square items-center justify-center p-4 cursor-pointer'
                       }
+                      onClick={() => openData?.(item)}
                     >
                       <span className={'font-medium text-sm text-gray-900 text-center break-all'}>
                         {truncateText(item[loadedBreakdown] || 'None', 144)}
                       </span>
                     </div>
                   )}
-                  <div className={'flex flex-col py-3 px-4 gap-y-2 text-sm'}>
+                  <div
+                    className={'flex flex-col py-3 px-4 gap-y-2 text-sm cursor-pointer'}
+                    onClick={() => openData?.(item)}
+                  >
                     {model.includeThumbnail() ? (
                       <h3 className={'truncate text-sm font-semibold'}>{item[loadedBreakdown]}</h3>
                     ) : null}

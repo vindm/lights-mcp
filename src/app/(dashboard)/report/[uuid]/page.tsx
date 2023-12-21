@@ -71,7 +71,7 @@ export default function Page(props: PageProps) {
           <Skeleton active={isLoading}>
             <div className={'flex-1 max-w-full'}>
               <input
-                className='flex-1 bg-transparent text-2xl border-0 p-0 font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none focus:ring-0'
+                className='flex-1 w-full bg-transparent text-2xl border-0 p-0 font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none focus:ring-0'
                 ref={nameInputRef}
                 placeholder={report?.name == '' ? 'Untitled' : undefined}
                 onChange={debouncedNameOnChange}

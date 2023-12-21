@@ -2,7 +2,7 @@
 import React, { useMemo } from 'react';
 import deepClone from 'deep-clone';
 import { Breakdown } from '#/src/types/Breakdown';
-import { AdBreakdownModelValue } from '../../hooks/AdBreakdownModel';
+import { AdBreakdownModelValue, ChartType } from '../../hooks/AdBreakdownModel';
 import { useAdDetailedBreakdownModel } from '../../hooks/useAdDetailedBreakdownModel';
 import Sidebar from '#/src/components/Sidebar/Sidebar';
 import { AdBreakdownReport } from '#/src/components/AdBreakdown/AdBreakdownReport';
@@ -24,6 +24,7 @@ export default function AdBreakdownReportSidebar(props: AdBreakdownSidbarProps) 
     return data && modelValue
       ? deepClone({
           ...modelValue,
+          selectedChartType: ChartType.BAR,
           breakdown: Breakdown.AD_ID,
           filters: [
             {
