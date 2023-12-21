@@ -79,14 +79,15 @@ export function AdAccountGridController(props: AdAccountListControllerProps) {
 
   return (
     <>
-      {adModals['META'] && (
-        <ConnectWithFacebookModal
-          show={true}
-          setOpen={(state: boolean) => setAdModal('META', state)}
-          accessToken={accessTokens['META']}
-          control={props.control}
-        />
-      )}
+      {adModals['META'] ||
+        (1 && (
+          <ConnectWithFacebookModal
+            show={true}
+            setOpen={(state: boolean) => setAdModal('META', state)}
+            accessToken={accessTokens['META']}
+            control={props.control}
+          />
+        ))}
 
       <div className={classNames('flex flex-1', props.className)} aria-label='Sidebar'>
         <ul role='list' className='flex gap-4'>

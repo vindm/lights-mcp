@@ -4,7 +4,7 @@ import deepClone from 'deep-clone';
 import { Breakdown } from '#/src/types/Breakdown';
 import { AdBreakdownModelValue } from '../../hooks/AdBreakdownModel';
 import { useAdDetailedBreakdownModel } from '../../hooks/useAdDetailedBreakdownModel';
-import Sidebar from '#/src/components/Sidebar';
+import Sidebar from '#/src/components/Sidebar/Sidebar';
 import { AdBreakdownReport } from '#/src/components/AdBreakdown/AdBreakdownReport';
 import { AdBreakdownTitle } from '#/src/components/AdBreakdown/AdBreakdownTitle';
 
@@ -50,10 +50,11 @@ export default function AdBreakdownReportSidebar(props: AdBreakdownSidbarProps) 
 
   return (
     <Sidebar
-      open={!!data}
-      handleClose={props.closeModal}
+      show={!!data}
       title={<AdBreakdownTitle breakdown={modelValue?.breakdown} data={data} />}
       maxWidth={props.maxWidth}
+      onClose={props.closeModal}
+      resizeStateStorageKey={'breakdown-sidebar-width'}
     >
       <AdBreakdownReport model={model} disabled={props.disabled} countAdId={data?.countAdId} />
     </Sidebar>
