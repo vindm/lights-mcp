@@ -8,7 +8,7 @@ export const ModalHeader: React.FC<{ absolute?: boolean; children: ReactNode }> 
     <div
       className={classNames(
         { 'absolute right-0 top-0': absolute },
-        'hidden pt-4 px-4 sm:flex sm:pt-6 sm:px-6 justify-between items-start'
+        'flex pt-4 px-4 sm:pt-6 sm:px-6 justify-between items-start'
       )}
       {...rest}
     />

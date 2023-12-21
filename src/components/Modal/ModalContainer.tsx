@@ -31,7 +31,7 @@ export const ModalContainer: React.FC<{
       className={({ isEntering, isExiting }) =>
         classNames(
           className,
-          'absolute overflow-y-auto align-middle text-left',
+          'absolute overflow-y-auto align-middle text-left max-w-full',
           'bg-white shadow-xl',
           {
             'left-0 top-1/2 -translate-y-1/2': position === 'left',
