@@ -1,6 +1,6 @@
 import React from 'react';
 import { ModelFields } from '#/src/api/datamodel';
-import classNames from 'classnames';
+import classNames from '#/src/utils/classNames';
 import { getLabelForBar } from '#/src/components/visualizations/BarChart/utils';
 
 export const MetricsList: React.FC<{

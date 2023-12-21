@@ -1,6 +1,6 @@
 'use client';
 import React, { useState } from 'react';
-import classNames from 'classnames';
+import classNames from '#/src/utils/classNames';
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/20/solid';
 import { PhotoIcon } from '@heroicons/react/24/outline';
 import FacebookImg from '#/src/assets/platforms/meta.svg';

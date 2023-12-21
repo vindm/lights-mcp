@@ -2,8 +2,8 @@
 import Link from 'next/link';
 import React, { ComponentType, ForwardedRef, useId } from 'react';
 import { ForwardRef, isValidElementType } from 'react-is';
-import classNames from 'classnames';
 import { Button as AriaButton, ButtonProps as AriaButtonProps } from 'react-aria-components';
+import classNames from '#/src/utils/classNames';
 import { Tooltip, TooltipProps } from '#/src/components/Tooltip';
 import { ButtonLoader } from './ButtonLoader';
 
@@ -21,6 +21,9 @@ export interface ButtonProps extends AriaButtonProps {
   component?: ComponentType<any>;
   justify?: 'start' | 'center' | 'end' | 'between';
   gap?: number;
+  to?: string;
+  href?: string;
+  target?: string;
   color?: ButtonColor;
   type?: 'button' | 'submit';
   side?: 'left' | 'middle' | 'right';
@@ -164,7 +167,8 @@ function shouldBeFlex(props: ButtonProps) {
     props.flex ||
     props.isLoading ||
     props.icon ||
-    props.component === Link ||
+    props.to ||
+    props.href ||
     (Array.isArray(props.children) && props.children.length > 1)
   ) {
     return classNames('inline-flex items-center');
@@ -192,26 +196,15 @@ export const Button = React.forwardRef(
       clickArea,
       className,
       tip,
+      to,
+      href,
       children,
       icon: Icon,
       iconProps,
       ...rest
     } = props;
 
-    const baseClasses = 'items-center font-semibold whitespace-nowrap';
-    const Component = props.component || AriaButton;
-
-    const finalIcon = isLoading ? (
-      <div className={'flex justify-center items-center'}>
-        <ButtonLoader />
-      </div>
-    ) : typeof Icon === 'string' ? (
-      <img className='h-4 w-4' aria-hidden='true' src={Icon} />
-    ) : isValidElementType(Icon) ? (
-      <Icon {...iconProps} className={classNames('w-4 h-4 flex-0', iconProps?.className)} />
-    ) : (
-      Icon
-    );
+    const Component = props.component || (to ? Link : href ? 'a' : AriaButton);
 
     const tooltipId = useId();
     const finalTip = tip
@@ -225,14 +218,27 @@ export const Button = React.forwardRef(
         }
       : null;
 
+    const finalIcon = isLoading ? (
+      <div className={'flex justify-center items-center'}>
+        <ButtonLoader />
+      </div>
+    ) : typeof Icon === 'string' ? (
+      <img className='h-4 w-4' aria-hidden='true' src={Icon} />
+    ) : isValidElementType(Icon) ? (
+      <Icon {...iconProps} className={classNames('w-4 h-4 flex-0', iconProps?.className)} />
+    ) : (
+      Icon
+    );
+
     return (
       <>
         <Component
           ref={ref}
           type={type}
+          href={to || href}
           data-tooltip-id={finalTip?.id}
           className={classNames(
-            baseClasses,
+            'items-center font-semibold whitespace-nowrap',
             {
               'focus-visible:outline-0 focus:outline-0 focus-visible:ring-2 focus-visible:ring-primary-5 focus-visible:ring-offset-1':
                 !isDisabled
@@ -252,9 +258,9 @@ export const Button = React.forwardRef(
             color &&
               getButtonColor({
                 color,
-                disabled: isDisabled === true,
-                active: isActive === true,
                 plain: plain === true,
+                active: isActive === true,
+                disabled: isDisabled === true,
                 noBorder: noBorder === true
               }),
             shouldBeFlex({ ...props, icon: finalIcon }),

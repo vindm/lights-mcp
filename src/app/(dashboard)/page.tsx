@@ -41,7 +41,7 @@ function Page() {
               platform.
             </p>
           </div>
-          <Button component={Link} href={'/settings/datasources'} color={'secondary'}>
+          <Button to={'/settings/datasources'} color={'secondary'}>
             Manage your accounts
           </Button>
         </div>
@@ -82,7 +82,7 @@ const ConnectAccount = () => {
     >
       <QueueListIcon className={'w-16 h-16 text-neutral-3'} />
       <h1 className={'my-6 text-gray-750 text-xl'}>You haven't connected any Ad Accounts yet</h1>
-      <Button component={Link} size={'lg'} color={'primary'} href={'/settings/datasources'}>
+      <Button size={'lg'} color={'primary'} to={'/settings/datasources'}>
         Add your accounts
       </Button>
     </div>

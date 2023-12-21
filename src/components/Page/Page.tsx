@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import classNames from 'classnames';
+import classNames from '#/src/utils/classNames';
 import { Bars3Icon, Cog8ToothIcon, HomeIcon } from '@heroicons/react/24/outline';
 import { useResizableElement } from '#/src/hooks/useResizableElement';
 import WorkspaceDropdown from '../workspace/WorkspaceDropdown';
@@ -56,7 +56,7 @@ export default function Page(props: ApplicationShellProps) {
 
   const { width, isResizing, handleHandlerMouseDown } = useResizableElement({
     minWidth: 180,
-    defaultWidth: 320,
+    defaultWidth: 260,
     maxWidth: 550,
     direction: 'right',
     storageKey: 'nav-sidebar-width'

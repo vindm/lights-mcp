@@ -2,7 +2,7 @@ import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AdBreakdownResult } from '#/src/api/datamodel';
 import Loader from '#/src/components/Loader/Loader';
-import classNames from 'classnames';
+import classNames from '#/src/utils/classNames';
 
 type LoadingScreenProps = {
   size?: 'small' | 'medium' | 'large';

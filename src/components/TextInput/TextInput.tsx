@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { Button, Input, InputProps } from 'react-aria-components';
 import { mergeRefs } from 'react-merge-refs';
-import classNames from 'classnames';
+import classNames from '#/src/utils/classNames';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 
 export type TextInputProps = Omit<InputProps, 'size'> & {

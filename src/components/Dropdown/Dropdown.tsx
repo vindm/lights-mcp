@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import classNames from 'classnames';
+import classNames from '#/src/utils/classNames';
 import { MenuTrigger, Popover } from 'react-aria-components';
 import type { PopoverProps } from 'react-aria-components';
 import { DropdownButton, DropdownButtonProps } from './DropdownButton';

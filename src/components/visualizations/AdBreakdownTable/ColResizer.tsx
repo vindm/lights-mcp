@@ -1,5 +1,5 @@
 import React, { SyntheticEvent } from 'react';
-import classNames from 'classnames';
+import classNames from '#/src/utils/classNames';
 
 export const ColResizer: React.FC<{
   isResizing?: boolean;

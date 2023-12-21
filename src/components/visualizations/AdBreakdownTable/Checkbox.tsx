@@ -1,5 +1,5 @@
 import React from 'react';
-import classNames from 'classnames';
+import classNames from '#/src/utils/classNames';
 import {
   Checkbox as BasicCheckbox,
   CheckboxProps as BasicCheckboxProps

@@ -1,5 +1,5 @@
 import React from 'react';
-import classNames from 'classnames';
+import classNames from '#/src/utils/classNames';
 import { Tooltip as BaseTooltip, ITooltip } from 'react-tooltip';
 
 export type TooltipProps = ITooltip;

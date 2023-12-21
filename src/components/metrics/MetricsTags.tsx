@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import classNames from 'classnames';
+import classNames from '#/src/utils/classNames';
 import { Button as AriaButton, Tag, TagGroup, TagList } from 'react-aria-components';
 import { XMarkIcon } from '@heroicons/react/20/solid';
 import { DropdownMenuKey } from '#/src/components/Dropdown';

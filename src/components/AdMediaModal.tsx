@@ -7,7 +7,7 @@ import { AdBreakdownModel, AdBreakdownModelValue, ChartType } from '../hooks/AdB
 import { useAdDetailedBreakdownModel } from '../hooks/useAdDetailedBreakdownModel';
 import { ParentSize } from '@visx/responsive';
 import { AdBreakdownTable } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTable';
-import Sidebar from '#/src/components/Sidebar';
+import Sidebar from '#/src/components/Sidebar/Sidebar';
 import { MediaModal } from '#/src/components/MediaModal';
 import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import { useVisualizationMeasurements } from '#/src/components/visualizations/useVisualizationMeasurements';

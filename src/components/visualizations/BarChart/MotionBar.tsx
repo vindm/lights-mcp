@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import classNames from 'classnames';
+import classNames from '#/src/utils/classNames';
 
 interface DrawPathProps {
   index: number;

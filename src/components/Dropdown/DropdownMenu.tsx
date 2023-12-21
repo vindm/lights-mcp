@@ -1,5 +1,5 @@
 import React from 'react';
-import classNames from 'classnames';
+import classNames from '#/src/utils/classNames';
 import { CheckIcon } from '@heroicons/react/20/solid';
 import { InformationCircleIcon } from '@heroicons/react/24/outline';
 import { Header, Menu, MenuItem, Section, Separator } from 'react-aria-components';

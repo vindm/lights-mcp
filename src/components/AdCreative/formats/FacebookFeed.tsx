@@ -49,7 +49,7 @@ export const FacebookFeed: React.FC<{
         <div className={'p-3 text-xs flex justify-between w-full'}>
           <p className={'font-medium'}>{title}</p>
           {ctaUrl ? (
-            <Button size={'md'} color={'default'} component={'a'} href={ctaUrl} target={'_blank'}>
+            <Button size={'md'} color={'default'} href={ctaUrl} target={'_blank'}>
               {cta || 'Learn more'}
             </Button>
           ) : null}

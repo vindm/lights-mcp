@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import classNames from 'classnames';
+import classNames from '#/src/utils/classNames';
 import styles from './styles.module.css';
 
 export const Loader: React.FC<{

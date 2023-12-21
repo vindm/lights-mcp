@@ -1,6 +1,6 @@
 'use client';
 
-import classNames from 'classnames';
+import classNames from '#/src/utils/classNames';
 
 interface AvatarInitialsProps {
   className?: string;
