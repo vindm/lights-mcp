@@ -171,9 +171,9 @@ export default function BarChart(props: BarChartProps) {
           />
         ) : (
           <div className={'flex flex-1 gap-x-2'}>
-            <Skeleton width={'96px'} />
-            <Skeleton width={'96px'} />
-            <Skeleton width={'96px'} />
+            <Skeleton size={'sm'} width={'96px'} />
+            <Skeleton size={'sm'} width={'96px'} />
+            <Skeleton size={'sm'} width={'96px'} />
           </div>
         )
       }

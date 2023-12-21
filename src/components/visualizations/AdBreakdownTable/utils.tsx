@@ -104,10 +104,15 @@ export const COL_SIZES = {
 } as Record<string, number>;
 
 export const CELL_PLACEHOLDER = 'LOADING';
-export const placeholderDataFields = new Array(5).fill('').map((item, i) => ({
-  propertyName: `placeholder_${i}`,
-  thumbnailUrl: 's'
-}));
+export const buildPlaceholderDataFields = (fields: ModelFields[]) =>
+  fields
+    ? fields.map((it: ModelFields) => ({
+        propertyName: it
+      }))
+    : new Array(5).fill('').map((item, i) => ({
+        propertyName: `placeholder_${i}`
+      }));
+
 export const getPlaceholderData = (dataFields: ModelFields[], count: number) => {
   const cells = dataFields.reduce(
     (acc: Record<string, string>, field: ModelFields) => ({

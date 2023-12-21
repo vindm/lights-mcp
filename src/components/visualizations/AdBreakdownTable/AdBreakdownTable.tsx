@@ -16,6 +16,7 @@ import { objectHash } from '#/src/utils/objectHash';
 import { AdBreakdownModel, ChartType } from '#/src/hooks/AdBreakdownModel';
 import { useScrollSync } from '#/src/hooks/useScrollSync';
 import { Tooltip } from '#/src/components/Tooltip';
+import { Skeleton } from '#/src/components/Skeleton/Skeleton';
 import {
   getMetricCardDataFromField,
   MetricCard,
@@ -30,8 +31,8 @@ import {
   getFieldDefaultColumnSize,
   getHeaderSize,
   CELL_PLACEHOLDER,
-  placeholderDataFields,
-  getPlaceholderData
+  getPlaceholderData,
+  buildPlaceholderDataFields
 } from './utils';
 import { MeasurementSelectionCheckbox } from './MeasurementSelectionCheckbox';
 import { ItemSelectionCheckbox } from './ItemSelectionCheckbox';
@@ -91,15 +92,17 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   const modelData = model.modelData;
 
   const dataFields: ModelFields[] = useMemo(() => {
-    const dataFields = model
+    const fields = model
       .compileForViz(ChartType.TABLE)
       .fields.filter((it: FieldQuery) => !['FILTER', 'SORT'].includes(it.type))
       .map((it: FieldQuery) => it.name)
-      .filter((it: FieldQuery['name']) => !excludedDimensions.includes(it))
+      .filter((it: FieldQuery['name']) => !excludedDimensions.includes(it));
+
+    const dataFields = fields
       .map((k: FieldQuery['name']) => (modelFields || []).find((it) => k == it.propertyName))
       .filter(Boolean);
 
-    return dataFields?.length ? dataFields : placeholderDataFields;
+    return dataFields?.length ? dataFields : buildPlaceholderDataFields(fields);
   }, [model, modelFields]);
 
   const columns = useMemo(
@@ -271,6 +274,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                         >
                           {isFirstHeader ? (
                             <AllItemsSelectionCheckbox
+                              isLoading={isLoading}
                               isDisabled={props.disabled}
                               label={header.column.columnDef.meta?.label}
                               visualizedItems={visualizedItems}
@@ -283,6 +287,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                               {nonMetricHeders.includes(header.id) ? null : (
                                 <MeasurementSelectionCheckbox
                                   itemId={header.id}
+                                  isLoading={isLoading}
                                   isDisabled={props.disabled}
                                   limit={visualizedMeasurementsLimit}
                                   visualizedMeasurements={visualizedMeasurements}
@@ -300,13 +305,20 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                                 className={'flex flex-1 h-full items-center truncate'}
                                 data-tooltip-id={`th-tooltip-${header.id}`}
                               >
-                                <span className={'truncate'}>
-                                  {flexRender(header.column.columnDef.header, header.getContext())}
-                                </span>
+                                {isLoading ? (
+                                  <Skeleton width={'75%'} size={'2xs'} />
+                                ) : (
+                                  <span className={'truncate'}>
+                                    {flexRender(
+                                      header.column.columnDef.header,
+                                      header.getContext()
+                                    )}
+                                  </span>
+                                )}
                               </div>
                             </div>
                           )}
-                          <ColSorter sortDir={header.column.getIsSorted()} />
+                          {isLoading ? null : <ColSorter sortDir={header.column.getIsSorted()} />}
                         </div>
                         {isLastHeader ? null : (
                           <ColResizer

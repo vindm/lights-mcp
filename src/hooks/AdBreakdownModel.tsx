@@ -113,9 +113,7 @@ function init(
       BAR: barVizMeasurements?.length ? barVizMeasurements : ['spend', 'clicks'],
       LINE: lineVizMeasurements?.length ? lineVizMeasurements : ['spend'],
       GALLERY: galleryVizMeasurements?.length ? galleryVizMeasurements : ['spend', 'clicks'],
-      TABLE: tableVizMeasurements?.length
-        ? tableVizMeasurements
-        : ['spend', 'clicks', 'views', 'reach']
+      TABLE: tableVizMeasurements?.length ? tableVizMeasurements : ['spend', 'clicks', 'reach']
     },
     vizAttributes: {
       BAR: initValue.vizAttributes?.BAR || [],
