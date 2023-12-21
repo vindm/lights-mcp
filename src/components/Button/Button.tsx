@@ -225,7 +225,7 @@ export const Button = React.forwardRef(
     ) : typeof Icon === 'string' ? (
       <img className='h-4 w-4' aria-hidden='true' src={Icon} />
     ) : isValidElementType(Icon) ? (
-      <Icon {...iconProps} className={classNames('w-4 h-4 flex-0', iconProps?.className)} />
+      <Icon {...iconProps} className={classNames('w-4 h-4 shrink-0', iconProps?.className)} />
     ) : (
       Icon
     );
