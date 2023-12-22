@@ -2,7 +2,7 @@
     This file translates a graphical representation of the ad breakdown into a BI query.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FieldQuery } from '../types/FieldQuery';
 import { CalendarDate, getLocalTimeZone, today } from '@internationalized/date';
 import { Breakdown } from '#/src/types/Breakdown';
@@ -96,10 +96,10 @@ function init(
   const tableVizMeasurements = initValue.vizMeasurements?.TABLE;
 
   return {
-    workspaceId: initValue.workspaceId || workspace?.id,
+    workspaceId: initValue.workspaceId || workspace.id,
     adsAccountId:
       initValue.adsAccountId ||
-      (workspace.adsAccount.length > 0 ? workspace?.adsAccount[0].id : undefined),
+      (workspace.adsAccount.length > 0 ? workspace.adsAccount[0].id : undefined),
     period: initValue.period?.start ? createPeriod(initValue.period) : createInterval(14),
     breakdown: initValue.breakdown || Breakdown.AD_NAME,
     measurements: [
@@ -108,7 +108,7 @@ function init(
     ],
     filters: initValue.filters || [],
     sort: initValue.sort || [{ field: 'spend', direction: 'DESC' }],
-    selectedChartType: initValue.selectedChartType || ChartType.BAR,
+    selectedChartType: initValue.selectedChartType || ChartType.GALLERY,
     vizMeasurements: {
       BAR: barVizMeasurements?.length ? barVizMeasurements : ['spend', 'clicks'],
       LINE: lineVizMeasurements?.length ? lineVizMeasurements : ['spend'],
@@ -221,10 +221,22 @@ function createAdBreakdownObj(
 
 export function useAdBreakdownModel(modelData: any, updateFunction: any): AdBreakdownModel {
   // need to rewrite this better, but works as a POC
-  const workspace = useWorkspace()[0];
+  const workspace = useWorkspace()[0] as Workspace;
   const [model, setModel] = useState<AdBreakdownModelValue>(init(modelData, workspace));
 
+  const isFirstRender = useRef(true);
   useEffect(() => {
+    if (!isFirstRender.current) {
+      setModel(init(modelData, workspace));
+    }
+    isFirstRender.current = false;
+  }, [modelData, workspace]);
+
+  useEffect(() => {
+    if (!modelData?.adsAccountId) {
+      return;
+    }
+
     updateFunction(model);
   }, [model]);
 
