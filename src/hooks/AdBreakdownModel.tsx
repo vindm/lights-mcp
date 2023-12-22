@@ -11,6 +11,7 @@ import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { BAR_METRICS_LIMIT } from '#/src/components/visualizations/BarChart/utils';
 import { LINE_METRICS_LIMIT } from '#/src/components/visualizations/LineChart/uitls';
 import { GALLERY_METRICS_LIMIT } from '#/src/components/visualizations/GalleryChart/utils';
+import { objectHash } from '#/src/utils/objectHash';
 
 export enum ChartType {
   BAR = 'BAR',
@@ -108,7 +109,7 @@ function init(
     ],
     filters: initValue.filters || [],
     sort: initValue.sort || [{ field: 'spend', direction: 'DESC' }],
-    selectedChartType: initValue.selectedChartType || ChartType.GALLERY,
+    selectedChartType: initValue.selectedChartType || ChartType.BAR,
     vizMeasurements: {
       BAR: barVizMeasurements?.length ? barVizMeasurements : ['spend', 'clicks'],
       LINE: lineVizMeasurements?.length ? lineVizMeasurements : ['spend'],
@@ -222,14 +223,15 @@ function createAdBreakdownObj(
 export function useAdBreakdownModel(modelData: any, updateFunction: any): AdBreakdownModel {
   // need to rewrite this better, but works as a POC
   const workspace = useWorkspace()[0] as Workspace;
+
+  const modelDataRef = useRef(modelData);
   const [model, setModel] = useState<AdBreakdownModelValue>(init(modelData, workspace));
 
-  const isFirstRender = useRef(true);
   useEffect(() => {
-    if (!isFirstRender.current) {
+    if (objectHash(modelDataRef.current) !== objectHash(modelData)) {
       setModel(init(modelData, workspace));
+      modelDataRef.current = modelData;
     }
-    isFirstRender.current = false;
   }, [modelData, workspace]);
 
   useEffect(() => {
@@ -237,6 +239,7 @@ export function useAdBreakdownModel(modelData: any, updateFunction: any): AdBrea
       return;
     }
 
+    console.log('save report');
     updateFunction(model);
   }, [model]);
 
