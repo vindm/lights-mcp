@@ -18,6 +18,7 @@ type GalleryChartProps = {
   isModelUpdating?: boolean;
   width: number;
   height: number;
+  countAdId?: number;
   openData?: (item: any) => void;
   openMedia?: (item: any) => void;
   modelFields: ModelFields[];
@@ -36,11 +37,14 @@ export default function GalleryChart(props: GalleryChartProps) {
     visualizedItems,
     modelFields,
     measurementOptions,
+    countAdId = 8,
     visualizedMeasurementsColorScale,
     onVisualizedMeasurementsChanged,
     openData,
     openMedia
   } = props;
+
+  const modelData = model.modelData;
 
   const { result, isLoading, data, keys, loadedBreakdown, includeThumbnail } =
     useVisualizationQueryResult({
@@ -49,8 +53,6 @@ export default function GalleryChart(props: GalleryChartProps) {
       isModelUpdating,
       visualizedItems
     });
-
-  const modelData = model.modelData;
 
   return (
     <ChartLayout
@@ -93,6 +95,7 @@ export default function GalleryChart(props: GalleryChartProps) {
                   {item.largeThumbnailUrl && includeThumbnail ? (
                     <div className={'relative'}>
                       <Thumbnail
+                        lowSrc={item.thumbnailUrl}
                         src={item.largeThumbnailUrl}
                         className={'rounded-t w-full h-full'}
                         onClick={() => openMedia?.(item)}

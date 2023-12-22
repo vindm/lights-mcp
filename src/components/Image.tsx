@@ -5,18 +5,21 @@ import Spinner from '#/src/components/Spinner';
 const ImageLoader = () => (
   <Spinner className={'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'} />
 );
-export const Image: React.FC<
-  Partial<HTMLImageElement> & {
-    Loader?: React.FC<any> | null;
-    Fallback?: React.FC<any>;
-    onClick?: (e: React.SyntheticEvent) => void;
-    onLoad?: (e: React.SyntheticEvent) => void;
-    onError?: (e: React.SyntheticEvent) => void;
-  }
-> = (props) => {
+
+export interface ImageProps extends Partial<HTMLImageElement> {
+  lowSrc: string;
+  Loader?: React.FC<any> | null;
+  Fallback?: React.FC<any>;
+  onClick?: (e: React.SyntheticEvent) => void;
+  onLoad?: (e: React.SyntheticEvent) => void;
+  onError?: (e: React.SyntheticEvent) => void;
+}
+
+export const Image: React.FC<ImageProps> = (props) => {
   const { className, onClick, Fallback, Loader = ImageLoader, ...rest } = props;
 
   const [failed, setFailed] = useState(false);
+  const [lowFailed, setLowFailed] = useState(false);
   const [loading, setLoading] = useState(true);
 
   return (
@@ -28,13 +31,24 @@ export const Image: React.FC<
       )}
       onClick={onClick}
     >
-      {failed && Fallback ? (
+      {failed && lowFailed && Fallback ? (
         <Fallback />
       ) : (
         <>
           {loading && Loader ? <Loader /> : null}
+          {(loading || failed) && props.lowSrc && (
+            <div className={'absolute inset-0'}>
+              <img
+                src={props.lowSrc}
+                className='max-w-none w-full object-cover'
+                onError={() => {
+                  setLowFailed(true);
+                }}
+              />
+              <div className={'absolute inset-0 backdrop-blur-md'} />
+            </div>
+          )}
           <img
-            alt={'Ad image'}
             {...rest}
             className='max-w-none w-full object-cover'
             onLoad={(e) => {

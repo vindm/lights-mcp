@@ -22,13 +22,11 @@ export const AdBreakdownReportCreativesModal: React.FC<{
       title={<AdBreakdownTitle breakdown={modelData.breakdown} data={adData} />}
       onClose={onClose}
     >
-      {show ? (
-        <AdsCreatives
-          items={items}
-          countAdId={adData?.countAdId}
-          adsAccountId={modelData.adsAccountId as string}
-        />
-      ) : null}
+      <AdsCreatives
+        items={items}
+        countAdId={adData?.countAdId}
+        adsAccountId={modelData.adsAccountId as string}
+      />
     </Modal>
   );
 };

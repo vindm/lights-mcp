@@ -18,7 +18,7 @@ type SidebarProps = Omit<UseResizableElementProps, 'storageKey'> &
     resizeStateStorageKey?: string;
   };
 
-export default function Sidebar(props: SidebarProps) {
+export const Sidebar: React.FC<SidebarProps> = (props) => {
   const {
     show,
     title,
@@ -68,4 +68,6 @@ export default function Sidebar(props: SidebarProps) {
       </ModalContainer>
     </ModalOverlay>
   );
-}
+};
+
+export default Sidebar;

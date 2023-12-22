@@ -17,7 +17,16 @@ export const ReportVisualizations: React.FC<{
   openData?: (data: any) => void;
   openMedia?: (data: any) => void;
 }> = (props) => {
-  const { model, disabled, width, height = 450, countAdId, openData, openMedia } = props;
+  const {
+    model,
+    isLoading: isReportLoading,
+    disabled,
+    width,
+    height = 450,
+    countAdId,
+    openData,
+    openMedia
+  } = props;
 
   const modelValue = model.modelData;
   const selectedChartType = modelValue.selectedChartType || ChartType.BAR;
@@ -49,7 +58,7 @@ export const ReportVisualizations: React.FC<{
         <BarChart
           model={model}
           modelFields={modelFields || []}
-          isModelUpdating={isLoading}
+          isModelUpdating={isLoading || isReportLoading}
           measurementOptions={measurementOptions}
           visualizedItems={visualizedItems}
           visualizedItemsColorScale={visualizedItemsColorScale}

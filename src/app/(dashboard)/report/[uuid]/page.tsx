@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import ContentEditable, { ContentEditableEvent } from 'react-contenteditable';
 import {
   useGetContentItem,
@@ -11,7 +11,7 @@ import { Report } from '#/src/components/Report/Report';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import useDebouncedAsync from '#/src/hooks/useDebouncedAsync';
 import { ShareReportButton } from '#/src/components/Report/ShareReportButton';
-import { AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
+import { AdBreakdownModelValue, ChartType } from '#/src/hooks/AdBreakdownModel';
 import { Skeleton } from '#/src/components/Skeleton/Skeleton';
 
 type PageProps = {
@@ -28,6 +28,11 @@ export default function Page(props: PageProps) {
   const updateReportInfo = useUpdateContentItemNameMutation(uuid);
   const updateDescription = useUpdateContentItemDescriptionMutation(uuid);
   const updateData = useUpdateContentItemDataMutation(uuid);
+
+  const isLoading = !report;
+  const data = (
+    !report?.data || Array.isArray(report?.data) ? {} : report?.data
+  ) as AdBreakdownModelValue;
 
   useEffect(() => {
     if (report?.id && document.activeElement != nameInputRef.current && report?.name == '') {
@@ -57,12 +62,6 @@ export default function Page(props: PageProps) {
       </div>
     );
   }
-
-  const data = (
-    !report?.data || Array.isArray(report?.data) ? {} : report?.data
-  ) as AdBreakdownModelValue;
-
-  const isLoading = !report;
 
   return (
     <div key={uuid} className='relative'>

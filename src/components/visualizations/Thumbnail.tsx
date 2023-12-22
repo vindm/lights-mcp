@@ -4,7 +4,7 @@ import { Skeleton } from '#/src/components/Skeleton/Skeleton';
 import { Image } from '#/src/components/Image';
 import classNames from '#/src/utils/classNames';
 
-export const Thumbnail = (props: Partial<HTMLImageElement> & { onClick?: () => void }) => {
+export const Thumbnail = (props: ImageProps & { onClick?: () => void }) => {
   return (
     <Image
       {...props}

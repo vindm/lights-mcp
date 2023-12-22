@@ -21,8 +21,8 @@ export const AdBreakdownTitle: React.FC<{
     //     {mediaModalData?.countAdId} {pluralize(mediaModalData?.countAdId, 'ad')}
     //   </span>
     // </div>
-    <div className={'flex flex-col truncate gap-y-0.5'}>
-      {data?.[breakdown]}
+    <div className={'flex flex-col flex-1 truncate gap-y-0.5'}>
+      <span className={'truncate'}>{data?.[breakdown]}</span>
       <span className={'font-normal text-xs text-gray-500'}>
         {breakdownLabels[breakdown]}
         {data?.countAdId > 1 ? (

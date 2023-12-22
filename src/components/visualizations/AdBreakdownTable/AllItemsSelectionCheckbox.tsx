@@ -30,7 +30,7 @@ export const AllItemsSelectionCheckbox: React.FC<
         visualizedItems.length ? (
           [
             visualizedItems.length,
-            pluralize(visualizedItems.length, label.toLowerCase() || 'group'),
+            pluralize(visualizedItems.length, label === 'Ad id' ? 'ad' : label.toLowerCase()),
             'selected'
           ].join(' ')
         ) : (

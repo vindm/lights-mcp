@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { scaleBand, scaleLinear } from '@visx/scale';
 import { AxisBottom, AxisLeft, AxisRight } from '@visx/axis';
@@ -22,6 +22,8 @@ import { BarGroupTooltip } from './BarGroupTooltip';
 import { XTick } from './XTick';
 import { Skeleton } from '#/src/components/Skeleton/Skeleton';
 import { AxisHeader } from '#/src/components/visualizations/AxisHeader';
+import { FieldQuery } from '#/src/types/FieldQuery';
+import { Breakdown } from '#/src/types/Breakdown';
 
 type BarChartProps = {
   model: AdBreakdownModel;
@@ -45,6 +47,7 @@ export default function BarChart(props: BarChartProps) {
     model,
     modelFields,
     isModelUpdating,
+    isReportLoading,
     measurementOptions,
     visualizedItems,
     visualizedItemsColorScale,
@@ -52,6 +55,8 @@ export default function BarChart(props: BarChartProps) {
     onVisualizedMeasurementsChanged,
     countAdId = 8
   } = props;
+
+  const modelData = model.modelData;
 
   const {
     isLoading,
@@ -68,18 +73,26 @@ export default function BarChart(props: BarChartProps) {
 
   const showPlaceholder = !loadedData?.length;
 
-  const keys = showPlaceholder ? ['key1', 'key2'] : loadedKeys;
-  const data = showPlaceholder
-    ? new Array(countAdId).fill('').map((_, i) => ({
-        [loadedBreakdown]: 'placeholder' + i,
-        ...keys.reduce((acc, key) => ({ ...acc, [key]: 10 * (10 / (i + 1)) }), {})
-      }))
-    : loadedData;
+  const keys = showPlaceholder ? ['key-1', 'key-2'] : loadedKeys;
+
+  const placeholderData = useMemo(() => {
+    const length = countAdId || visualizedItems.length;
+    return new Array(countAdId || visualizedItems.length).fill('').map((_, i) => ({
+      [loadedBreakdown]: 'placeholder' + i,
+      ...keys.reduce(
+        (acc, key, j) => ({
+          ...acc,
+          [key]: length - ((length + 3) % (i + 3)) - j
+        }),
+        {}
+      )
+    }));
+  }, [keys, countAdId, visualizedItems]);
+
+  const data = showPlaceholder ? placeholderData : loadedData;
 
   const colorScale = showPlaceholder ? () => 'black/10' : visualizedMeasurementsColorScale;
   const xColorScale = showPlaceholder ? () => 'black/10' : visualizedItemsColorScale;
-
-  const modelData = model.modelData;
 
   const firstMeasurementName =
     keys.length <= 2 ? modelFields.find((it) => it.propertyName == keys[0])?.name : '';
@@ -95,7 +108,7 @@ export default function BarChart(props: BarChartProps) {
 
   function calculateDynamicWidth() {
     const itemSize = (data || []).length;
-    const metrics = (keys || []).length;
+
     return Math.max(100 * itemSize + (itemSize - 1) * 24, props.width - margin.left - margin.right);
   }
   const dynamicWidth = calculateDynamicWidth();
@@ -186,7 +199,10 @@ export default function BarChart(props: BarChartProps) {
           height: `${props.height}px`
         }}
       >
-        <LoadingScreen isLoading={isLoading && loadedData?.length > 0} />
+        <LoadingScreen
+          isLoading={isLoading && !showPlaceholder}
+          isInitialLoading={isLoading && !data?.length}
+        />
 
         {data && (
           <BarChartContext.Provider value={contextValue}>
@@ -223,6 +239,7 @@ export default function BarChart(props: BarChartProps) {
                     left={0}
                     top={yMax + margin.top}
                     scale={xScale}
+                    numTicks={data.length}
                     axisLineClassName={axisLineClassName}
                     tickLineProps={{ className: tickLineClassName }}
                     tickLabelProps={{ className: tickLabelClassName }}

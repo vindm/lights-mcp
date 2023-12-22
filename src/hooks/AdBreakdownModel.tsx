@@ -235,11 +235,10 @@ export function useAdBreakdownModel(modelData: any, updateFunction: any): AdBrea
   }, [modelData, workspace]);
 
   useEffect(() => {
-    if (!modelData?.adsAccountId) {
+    if (!model || !modelData?.adsAccountId) {
       return;
     }
 
-    console.log('save report');
     updateFunction(model);
   }, [model]);
 

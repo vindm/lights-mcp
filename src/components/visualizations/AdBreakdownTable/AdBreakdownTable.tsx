@@ -17,22 +17,18 @@ import { AdBreakdownModel, ChartType } from '#/src/hooks/AdBreakdownModel';
 import { useScrollSync } from '#/src/hooks/useScrollSync';
 import { Tooltip } from '#/src/components/Tooltip';
 import { Skeleton } from '#/src/components/Skeleton/Skeleton';
-import {
-  getMetricCardDataFromField,
-  MetricCard,
-  MetricCardProps
-} from '#/src/components/metrics/MetricCard';
+import { getMetricCardDataFromField, MetricCard } from '#/src/components/metrics/MetricCard';
 import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
 import { formatValue } from '../utils';
 import { ItemVisualized, MeasurementVisualized } from '../types';
 import { Thumbnail } from '../Thumbnail';
 import {
+  buildPlaceholderDataFields,
+  CELL_PLACEHOLDER,
   getCellSize,
   getFieldDefaultColumnSize,
   getHeaderSize,
-  CELL_PLACEHOLDER,
-  getPlaceholderData,
-  buildPlaceholderDataFields
+  getPlaceholderData
 } from './utils';
 import { MeasurementSelectionCheckbox } from './MeasurementSelectionCheckbox';
 import { ItemSelectionCheckbox } from './ItemSelectionCheckbox';
@@ -96,7 +92,10 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
       .compileForViz(ChartType.TABLE)
       .fields.filter((it: FieldQuery) => !['FILTER', 'SORT'].includes(it.type))
       .map((it: FieldQuery) => it.name)
-      .filter((it: FieldQuery['name']) => !excludedDimensions.includes(it));
+      .filter(
+        (it: FieldQuery['name']) => !excludedDimensions.includes(it)
+        // && !(modelData.breakdown === Breakdown.AD_ID && it === 'adName')
+      );
 
     const dataFields = fields
       .map((k: FieldQuery['name']) => (modelFields || []).find((it) => k == it.propertyName))
@@ -410,6 +409,28 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                                     {pluralize(row.original.countAdId, 'ad')}
                                   </span>
                                 )}
+                              {/*{modelData.breakdown === Breakdown.AD_ID*/}
+                              {/*  ? row.original.adName && (*/}
+                              {/*      <>*/}
+                              {/*        <span className='truncate font-medium'>*/}
+                              {/*          {row.original.adName}*/}
+                              {/*        </span>*/}
+                              {/*        <span className={'text-gray-500 text-xs my-0.5'}>*/}
+                              {/*          {flexRender(cell.column.columnDef.cell, cell.getContext())}*/}
+                              {/*        </span>*/}
+                              {/*      </>*/}
+                              {/*    )*/}
+                              {/*  : row.original.countAdId && (*/}
+                              {/*      <>*/}
+                              {/*        <span className={'truncate font-medium'}>*/}
+                              {/*          {flexRender(cell.column.columnDef.cell, cell.getContext())}*/}
+                              {/*        </span>*/}
+                              {/*        <span className='text-gray-500 text-sm'>*/}
+                              {/*          {row.original.countAdId}{' '}*/}
+                              {/*          {pluralize(row.original.countAdId, 'ad')}*/}
+                              {/*        </span>*/}
+                              {/*      </>*/}
+                              {/*    )}*/}
                             </div>
                           </div>
                         ) : (
