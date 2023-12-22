@@ -9,7 +9,7 @@ import { abbrNum } from '#/src/utils/abbrNum';
 import { AdBreakdownModel, ChartType } from '#/src/hooks/AdBreakdownModel';
 import MetricsTags from '#/src/components/metrics/MetricsTags';
 import { ItemVisualized, MeasurementVisualized } from '../types';
-import { labelColor, lineColor } from '../utils';
+import { axisLineClassName, tickLabelClassName, tickLineClassName } from '../utils';
 import { useVisualizationQueryResult } from '../useVisualizationQueryResult';
 import { ChartLayout } from '../ChartLayout';
 import { LoadingScreen } from '../LoadingScreen';
@@ -204,9 +204,9 @@ export default function BarChart(props: BarChartProps) {
                       scale={yScale[keys[0]]}
                       top={margin.top}
                       left={margin.left}
-                      stroke={lineColor}
-                      tickLineProps={{ stroke: lineColor }}
-                      tickLabelProps={{ fill: '#6F6F6F', fontFamily: 'Inter, sans-serif' }}
+                      axisLineClassName={axisLineClassName}
+                      tickLineProps={{ className: tickLineClassName }}
+                      tickLabelProps={{ className: tickLabelClassName }}
                       tickFormat={(v) => axisTickFormat(keys[0], v)}
                     />
                   </svg>
@@ -220,11 +220,12 @@ export default function BarChart(props: BarChartProps) {
                   viewBox={`0 0 ${dynamicWidth} ${props.height}`}
                 >
                   <AxisBottom
-                    scale={xScale}
-                    stroke={lineColor}
-                    tickLineProps={{ stroke: lineColor }}
-                    top={yMax + margin.top}
                     left={0}
+                    top={yMax + margin.top}
+                    scale={xScale}
+                    axisLineClassName={axisLineClassName}
+                    tickLineProps={{ className: tickLineClassName }}
+                    tickLabelProps={{ className: tickLabelClassName }}
                     tickComponent={(props) => <XTick {...props} />}
                   />
                   <Group top={margin.top} left={0}>
@@ -261,7 +262,7 @@ export default function BarChart(props: BarChartProps) {
                               pointerEvents={'bounding-box'}
                               onPointerMove={onMouseMove}
                               onPointerLeave={hideTooltip}
-                              onClick={() => props.openData(data[barGroupIndex])}
+                              onClick={() => props.openData?.(data[barGroupIndex])}
                             >
                               <AnimatePresence>
                                 {barGroup.bars.map((bar, barIndex) => {
@@ -318,13 +319,12 @@ export default function BarChart(props: BarChartProps) {
                     viewBox={`0 0 ${margin.right} ${props.height}`}
                   >
                     <AxisRight
-                      scale={yScale[keys[1]]}
                       top={margin.top}
                       left={0}
-                      stroke={lineColor}
-                      tickLineProps={{ stroke: lineColor }}
-                      labelProps={{ fill: labelColor }}
-                      tickLabelProps={{ fill: '#6F6F6F', fontFamily: 'Inter, sans-serif' }}
+                      scale={yScale[keys[1]]}
+                      axisLineClassName={axisLineClassName}
+                      tickLineProps={{ className: tickLineClassName }}
+                      tickLabelProps={{ className: tickLabelClassName }}
                       tickFormat={(v) => axisTickFormat(keys[1], v)}
                     />
                   </svg>

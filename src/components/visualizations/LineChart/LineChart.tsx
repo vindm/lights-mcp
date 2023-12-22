@@ -8,7 +8,6 @@ import { localPoint } from '@visx/event';
 import { AxisBottom, AxisLeft } from '@visx/axis';
 import { timeFormat } from 'd3-time-format';
 import { Group } from '@visx/group';
-import { Text } from '@visx/text';
 import { Bar, Circle } from '@visx/shape';
 import { voronoi } from '@visx/voronoi';
 import { MeasurementOption, ModelFields } from '#/src/api/datamodel';
@@ -17,7 +16,12 @@ import { AdBreakdownModel, ChartType } from '#/src/hooks/AdBreakdownModel';
 import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
 import { DropdownLabel } from '#/src/components/Dropdown';
 import { ItemVisualized, MeasurementVisualized } from '../types';
-import { formatBreakdownLabel, lineColor } from '../utils';
+import {
+  axisLineClassName,
+  tickLabelClassName,
+  tickLineClassName,
+  formatBreakdownLabel
+} from '../utils';
 import { useVisualizationQueryResult } from '../useVisualizationQueryResult';
 import { ChartLayout } from '../ChartLayout';
 import { LoadingScreen } from '../LoadingScreen';
@@ -239,9 +243,9 @@ export default function LineChart(props: LineChartProps) {
                     scale={yScale}
                     top={margin.top}
                     left={margin.left}
-                    stroke={lineColor}
-                    tickLineProps={{ stroke: lineColor }}
-                    tickLabelProps={{ fill: '#6F6F6F', fontFamily: 'Inter, sans-serif' }}
+                    axisLineClassName={axisLineClassName}
+                    tickLineProps={{ className: tickLineClassName }}
+                    tickLabelProps={{ className: tickLabelClassName }}
                   />
                 </svg>
               </div>
@@ -257,15 +261,13 @@ export default function LineChart(props: LineChartProps) {
                     scale={xScale}
                     top={yMax + margin.top}
                     left={hoveredCircleWidth / 2}
-                    stroke={lineColor}
-                    tickLineProps={{ stroke: lineColor }}
-                    tickValues={xDomain}
+                    axisLineClassName={axisLineClassName}
+                    tickLineProps={{ className: tickLineClassName }}
                     tickLabelProps={(v, i) => ({
-                      fill: '#6F6F6F',
-                      fontFamily: 'Inter, sans-serif',
-                      fontSize: '10px',
+                      className: tickLabelClassName,
                       textAnchor: i === 0 ? 'start' : i === xDomain.length - 1 ? 'end' : 'middle'
                     })}
+                    tickValues={xDomain}
                     tickFormat={(v: any, i) =>
                       dynamicWidth > xDomain.length * 55 || i % 2 === 0
                         ? timeFormat('%b %d')(new Date(v))
@@ -320,7 +322,7 @@ export default function LineChart(props: LineChartProps) {
                   />
                 </svg>
                 <div
-                  className='w-full flex flex-1 pb-2 justify-evenly'
+                  className='w-full flex flex-1 pb-2 mt-px justify-evenly'
                   style={{
                     width: dynamicWidth,
                     paddingLeft: 0,
@@ -335,11 +337,10 @@ export default function LineChart(props: LineChartProps) {
                         key={k}
                         style={{
                           width:
-                            (dynamicWidth - margin.right - hoveredCircleWidth * (keys.length - 1)) /
-                            keys.length
+                            (dynamicWidth - margin.right - 24 * (keys.length - 1)) / keys.length
                         }}
                         className={
-                          'flex flex-col justify-center items-center truncate justify-evenly'
+                          'flex flex-col justify-center items-center truncate justify-center'
                         }
                       >
                         <div
