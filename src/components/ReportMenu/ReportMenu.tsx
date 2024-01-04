@@ -39,13 +39,14 @@ export default function ReportMenu() {
   const { mutate: updateChildren } = useUpdateContentItemChildren();
   const { data: contentItems = [], isLoading, isSuccess } = useGetContentItems(workspace!.id!);
 
-  const createContentItem = useCreateContentItem((data) => {
-    if (!data.isFolder) {
-      navigate.push('/report/' + data.id);
-    } else {
-      analytics.track('contentItem.create', data);
-    }
-  });
+  const { mutateAsync: createContentItem, isLoading: isLoadingCreateContentItem } =
+    useCreateContentItem((data) => {
+      if (!data.isFolder) {
+        navigate.push('/report/' + data.id);
+      } else {
+        analytics.track('contentItem.create', data);
+      }
+    });
 
   const rootId = useMemo(
     () => contentItems.filter((it) => it.isRoot).map((it) => it.id)[0],
@@ -64,16 +65,17 @@ export default function ReportMenu() {
       ),
     [contentItems, pathname, createContentItem, setOpenDeleteModal, setOpenRenameModal]
   );
+
   const createOptions = [
     {
       label: 'New report',
       key: 'nr',
-      onClick: () => createContentItem.mutateAsync({ isFolder: false, parentId: rootId })
+      onClick: () => createContentItem({ isFolder: false, parentId: rootId })
     },
     {
       label: 'New folder',
       key: 'nf',
-      onClick: () => createContentItem.mutateAsync({ isFolder: true, parentId: rootId })
+      onClick: () => createContentItem({ isFolder: true, parentId: rootId })
     }
   ];
 
@@ -105,7 +107,7 @@ export default function ReportMenu() {
 
   useEffect(() => {
     if (isSuccess && !rootId) {
-      createContentItem.mutateAsync({ isRoot: true, isFolder: true });
+      createContentItem({ isRoot: true, isFolder: true });
     }
   }, [isSuccess, rootId]);
 
@@ -158,6 +160,8 @@ export default function ReportMenu() {
         <DropdownButtonsMenu
           color={'primary'}
           disabled={!workspace?.adsAccount?.length}
+          isStatic={isLoadingCreateContentItem}
+          isLoading={isLoadingCreateContentItem}
           width={'212px'}
           icon={PlusIcon}
           label={'New report'}

@@ -1,6 +1,6 @@
 import { NodeModel } from '@minoru/react-dnd-treeview';
 import { ContentItemTreeItem } from '../../types/ContentItemTreeItem';
-import { UseMutationResult } from '@tanstack/react-query';
+import { UseMutateAsyncFunction, UseMutationResult } from '@tanstack/react-query';
 import { ContentItemWithParentId } from '#/src/api/contentItem';
 import { objectHash } from '#/src/utils/objectHash';
 import { ContentItem } from '#/src/types/ContentItem';
@@ -12,7 +12,7 @@ export interface ChangeResult {
   oldParentChildren?: (string | number)[];
 }
 
-export type CreateContentItemMutation = UseMutationResult<
+export type CreateContentItemMutation = UseMutateAsyncFunction<
   ContentItemWithParentId,
   unknown,
   { isRoot?: boolean; isFolder: boolean; parentId?: string }
@@ -172,7 +172,7 @@ export const toTreeItem = (
     hash: objectHash(treeItem),
     actions: {
       addItem(isFolder: boolean) {
-        props.createContentItem.mutateAsync({ isFolder, parentId: treeItem.index });
+        props.createContentItem({ isFolder, parentId: treeItem.index });
       },
       openRenameModal() {
         props.setOpenRenameModal(ret);

@@ -7,7 +7,15 @@ import { DropdownButton, DropdownButtonProps } from './DropdownButton';
 
 export type DropdownProps = Pick<
   DropdownButtonProps,
-  'color' | 'size' | 'wFull' | 'icon' | 'iconProps' | 'ToggleIcon'
+  | 'color'
+  | 'size'
+  | 'wFull'
+  | 'icon'
+  | 'iconProps'
+  | 'ToggleIcon'
+  | 'isLoading'
+  | 'isStatic'
+  | 'tip'
 > & {
   className?: string;
   open?: boolean;
@@ -31,7 +39,10 @@ export const Dropdown = (props: DropdownProps) => {
     iconProps,
     wFull,
     open,
+    tip,
     disabled,
+    isLoading,
+    isStatic,
     placement = 'bottom start',
     label,
     withChevron,
@@ -62,8 +73,11 @@ export const Dropdown = (props: DropdownProps) => {
           color={color}
           wFull={wFull}
           isOpen={isOpen}
+          isStatic={isStatic}
+          isLoading={isLoading}
           isDisabled={disabled}
           withChevron={withChevron}
+          tip={tip}
           icon={icon}
           iconProps={iconProps}
           ToggleIcon={ToggleIcon}
