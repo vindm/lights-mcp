@@ -93,10 +93,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
       .compileForViz(ChartType.TABLE)
       .fields.filter((it: FieldQuery) => !['FILTER', 'SORT'].includes(it.type))
       .map((it: FieldQuery) => it.name)
-      .filter(
-        (it: FieldQuery['name']) => !excludedDimensions.includes(it)
-        // && !(modelData.breakdown === Breakdown.AD_ID && it === 'adName')
-      );
+      .filter((it: FieldQuery['name']) => !excludedDimensions.includes(it));
 
     const dataFields = fields
       .map((k: FieldQuery['name']) => (modelFields || []).find((it) => k == it.propertyName))
