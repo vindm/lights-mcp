@@ -159,14 +159,14 @@ function init(initValue: any): AdBreakdownModelValue {
 
 export function useAdDetailedBreakdownModel(modelData: any, updateFunction: any): AdBreakdownModel {
   // need to rewrite this better, but works as a POC
-  const modelDataRef = useRef(modelData);
 
+  const modelDataRef = useRef(modelData);
   const [model, setModel] = useState<AdBreakdownModelValue>(
     modelData ? init(modelData) : ({} as AdBreakdownModelValue)
   );
 
   useEffect(() => {
-    if (objectHash(modelDataRef.current) !== objectHash(modelData)) {
+    if (!modelDataRef.current?.adsAccountId && modelData?.adsAccountId) {
       setModel(init(modelData));
       modelDataRef.current = modelData;
     }

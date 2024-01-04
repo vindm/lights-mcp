@@ -58,8 +58,6 @@ export function LinePath<Datum>({
     to: { frame: canStart ? 0 : 1 }
   });
 
-  console.log(color, restProps);
-
   return (
     <g>
       <path

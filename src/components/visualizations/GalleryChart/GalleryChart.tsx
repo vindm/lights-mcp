@@ -2,7 +2,7 @@ import React from 'react';
 import { PhotoIcon } from '@heroicons/react/24/outline';
 import { MeasurementOption, ModelFields } from '#/src/api/datamodel';
 import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
-import MetricsTags from '#/src/components/metrics/MetricsTags';
+import MetricsTags, { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
 import { ItemVisualized, MeasurementVisualized } from '../types';
 import { ChartLayout } from '../ChartLayout';
 import { MetricsList } from '../MetricsList';
@@ -77,7 +77,7 @@ export default function GalleryChart(props: GalleryChartProps) {
       model={model}
       selectedChartType={ChartType.GALLERY}
       chartOptions={
-        measurementOptions && (
+        measurementOptions ? (
           <MetricsTags
             className='flex-1'
             value={modelData.vizMeasurements?.GALLERY}
@@ -87,6 +87,8 @@ export default function GalleryChart(props: GalleryChartProps) {
             colorScale={visualizedMeasurementsColorScale}
             onChange={onVisualizedMeasurementsChanged}
           />
+        ) : (
+          <MetricsTagsPlaceholder />
         )
       }
     >

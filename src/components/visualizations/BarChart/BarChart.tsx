@@ -7,7 +7,7 @@ import { Text } from '@visx/text';
 import { MeasurementOption, ModelFields } from '#/src/api/datamodel';
 import { abbrNum } from '#/src/utils/abbrNum';
 import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
-import MetricsTags from '#/src/components/metrics/MetricsTags';
+import MetricsTags, { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
 import { ItemVisualized, MeasurementVisualized } from '../types';
 import {
   axisLineClassName,
@@ -179,11 +179,7 @@ export default function BarChart(props: BarChartProps) {
             onChange={onVisualizedMeasurementsChanged}
           />
         ) : (
-          <div className={'flex flex-1 gap-x-2'}>
-            <Skeleton size={'sm'} width={'96px'} />
-            <Skeleton size={'sm'} width={'96px'} />
-            <Skeleton size={'sm'} width={'96px'} />
-          </div>
+          <MetricsTagsPlaceholder />
         )
       }
     >
@@ -203,7 +199,7 @@ export default function BarChart(props: BarChartProps) {
             <div className={'flex w-full overflow-hidden'}>
               {[1, 2].includes(keys.length) && (
                 <div className={'relative'}>
-                  <AxisHeader label={firstMeasurementName} top={margin.top} />
+                  <AxisHeader label={firstMeasurementName} top={margin.top} side={'left'} />
                   <svg
                     className={'sticky left-0 shrink-0'}
                     width={margin.left}
@@ -322,7 +318,7 @@ export default function BarChart(props: BarChartProps) {
 
               {keys.length == 2 && (
                 <div className={'relative'}>
-                  <AxisHeader label={secondMeasurementName} top={margin.top} />
+                  <AxisHeader label={secondMeasurementName} top={margin.top} side={'right'} />
                   <svg
                     className={'sticky right-0 shrink-0'}
                     width={margin.right}

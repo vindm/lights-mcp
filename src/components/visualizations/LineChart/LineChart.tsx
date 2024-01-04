@@ -35,6 +35,7 @@ import { AxisHeader } from '#/src/components/visualizations/AxisHeader';
 import { ChartType } from '#/src/types/ChartType';
 import { usePlaceholder } from '#/src/components/visualizations/LineChart/usePlaceholder';
 import { Skeleton } from '#/src/components/Skeleton/Skeleton';
+import { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
 
 type LineChartProps = {
   model: AdBreakdownModel;
@@ -216,7 +217,7 @@ export default function LineChart(props: LineChartProps) {
       selectedChartType={ChartType.LINE}
       chartOptions={
         <div className='flex-1'>
-          {measurementOptions && (
+          {measurementOptions ? (
             <MetricsDropdown
               withChevron
               buttonProps={{ isStatic: props.disabled }}
@@ -236,6 +237,8 @@ export default function LineChart(props: LineChartProps) {
                 onVisualizedMeasurementsChanged([v]);
               }}
             />
+          ) : (
+            <MetricsTagsPlaceholder count={1} />
           )}
         </div>
       }
