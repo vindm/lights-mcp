@@ -5,6 +5,7 @@ import {
   TreeItemProps,
   findChangedParent,
   findChangedParents,
+  getInitialOpen,
   mapToTree
 } from '../utils';
 import { ContentItemTreeItem } from '#/src/types/ContentItemTreeItem';
@@ -36,6 +37,72 @@ const mockNode = (
     actions: {}
   }
 });
+
+const tree: NodeModel<ContentItemTreeItem>[] = [
+  {
+    id: '1',
+    parent: '0',
+    text: 'Folder 1',
+    droppable: true,
+    data: {
+      actions: expect.anything(),
+      hash: expect.anything(),
+      index: '1',
+      canMove: true,
+      canRename: true,
+      isFolder: true,
+      isRoot: true,
+      children: ['2', '3'],
+      data: {
+        icon: 'folder-icon',
+        name: 'Folder 1',
+        current: false
+      }
+    }
+  },
+  {
+    id: '2',
+    parent: '1',
+    text: 'File 1',
+    droppable: false,
+    data: {
+      actions: expect.anything(),
+      hash: expect.anything(),
+      index: '2',
+      canMove: true,
+      canRename: true,
+      isFolder: false,
+      isRoot: false,
+      children: [],
+      data: {
+        icon: 'file-icon',
+        name: 'File 1',
+        current: false
+      }
+    }
+  },
+  {
+    id: '3',
+    parent: '1',
+    text: 'File 2',
+    droppable: false,
+    data: {
+      actions: expect.anything(),
+      hash: expect.anything(),
+      index: '3',
+      canMove: true,
+      canRename: true,
+      isFolder: false,
+      isRoot: false,
+      children: [],
+      data: {
+        icon: 'file-icon',
+        name: 'File 2',
+        current: false
+      }
+    }
+  }
+];
 
 describe('findChangedParent', () => {
   it('returns null when there are no changes', () => {
@@ -250,72 +317,34 @@ describe('mapToTree', () => {
   it('should map content items to tree nodes correctly', () => {
     const result = mapToTree(mockTreeItemProps, mockPathname, mockContentItems);
 
-    expect(result).toEqual([
-      {
-        id: '1',
-        parent: '0',
-        text: 'Folder 1',
-        droppable: true,
-        data: {
-          actions: expect.anything(),
-          hash: expect.anything(),
-          index: '1',
-          canMove: true,
-          canRename: true,
-          isFolder: true,
-          isRoot: true,
-          children: ['2', '3'],
-          data: {
-            icon: 'folder-icon',
-            name: 'Folder 1',
-            current: false
-          }
-        }
-      },
-      {
-        id: '2',
-        parent: '1',
-        text: 'File 1',
-        droppable: false,
-        data: {
-          actions: expect.anything(),
-          hash: expect.anything(),
-          index: '2',
-          canMove: true,
-          canRename: true,
-          isFolder: false,
-          isRoot: false,
-          children: [],
-          data: {
-            icon: 'file-icon',
-            name: 'File 1',
-            current: false
-          }
-        }
-      },
-      {
-        id: '3',
-        parent: '1',
-        text: 'File 2',
-        droppable: false,
-        data: {
-          actions: expect.anything(),
-          hash: expect.anything(),
-          index: '3',
-          canMove: true,
-          canRename: true,
-          isFolder: false,
-          isRoot: false,
-          children: [],
-          data: {
-            icon: 'file-icon',
-            name: 'File 2',
-            current: false
-          }
-        }
-      }
-    ]);
+    expect(result).toEqual(tree);
 
     expect(mockTreeItemProps.createContentItem.mutateAsync).not.toHaveBeenCalled();
+  });
+});
+
+describe('getInitialOpen', () => {
+  it('returns an array with initial open nodes', () => {
+    const selectedNodeId = '3';
+    const rootId = '0';
+    const result = getInitialOpen(tree, selectedNodeId, rootId);
+
+    expect(result).toEqual(['1']);
+  });
+
+  it('returns an empty array with no initial open nodes', () => {
+    const selectedNodeId = 'root';
+    const rootId = 'root';
+    const result = getInitialOpen(tree, selectedNodeId, rootId);
+
+    expect(result).toEqual([]);
+  });
+
+  it('returns an empty array with invalid selectedNodeId', () => {
+    const selectedNodeId = 'nonExistentNode';
+    const rootId = 'root';
+    const result = getInitialOpen(tree, selectedNodeId, rootId);
+
+    expect(result).toEqual([]);
   });
 });

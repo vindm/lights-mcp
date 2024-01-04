@@ -185,3 +185,25 @@ export const toTreeItem = (
 
   return ret;
 };
+
+export const getInitialOpen = (
+  tree: NodeModel<ContentItemTreeItem>[],
+  selectedNodeId: string | number,
+  rootId: string
+): NodeModel['id'][] => {
+  const result: NodeModel['id'][] = [];
+
+  const findParent = (nodeId: string | number): string | number | undefined => {
+    const node = tree.find((item) => item.id === nodeId);
+    return node ? node.parent : undefined;
+  };
+
+  let currentNodeId: string | number | undefined = findParent(selectedNodeId);
+
+  while (currentNodeId && currentNodeId !== rootId) {
+    result.push(currentNodeId);
+    currentNodeId = findParent(currentNodeId);
+  }
+
+  return result;
+};
