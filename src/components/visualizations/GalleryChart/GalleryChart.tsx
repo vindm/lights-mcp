@@ -1,8 +1,8 @@
 import React from 'react';
 import { PhotoIcon } from '@heroicons/react/24/outline';
 import { MeasurementOption, ModelFields } from '#/src/api/datamodel';
-import { AdBreakdownModel, ChartType } from '#/src/hooks/AdBreakdownModel';
-import MetricsTags from '#/src/components/metrics/MetricsTags';
+import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
+import MetricsTags, { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
 import { ItemVisualized, MeasurementVisualized } from '../types';
 import { ChartLayout } from '../ChartLayout';
 import { MetricsList } from '../MetricsList';
@@ -12,6 +12,9 @@ import { LoadingScreen } from '#/src/components/visualizations/LoadingScreen';
 import classNames from '#/src/utils/classNames';
 import { truncateText } from '#/src/utils/truncateText';
 import { useVisualizationQueryResult } from '#/src/components/visualizations/useVisualizationQueryResult';
+import { ChartType } from '#/src/types/ChartType';
+import { usePlaceholder } from '#/src/components/visualizations/GalleryChart/usePlaceholder';
+import { Skeleton } from '#/src/components/Skeleton/Skeleton';
 
 type GalleryChartProps = {
   model: AdBreakdownModel;
@@ -37,7 +40,8 @@ export default function GalleryChart(props: GalleryChartProps) {
     visualizedItems,
     modelFields,
     measurementOptions,
-    countAdId = 8,
+    countAdId,
+    height,
     visualizedMeasurementsColorScale,
     onVisualizedMeasurementsChanged,
     openData,
@@ -46,20 +50,34 @@ export default function GalleryChart(props: GalleryChartProps) {
 
   const modelData = model.modelData;
 
-  const { result, isLoading, data, keys, loadedBreakdown, includeThumbnail } =
-    useVisualizationQueryResult({
-      type: ChartType.GALLERY,
-      model,
-      isModelUpdating,
-      visualizedItems
-    });
+  const {
+    isLoading,
+    data: loadedData,
+    keys: loadedKeys,
+    loadedBreakdown,
+    includeThumbnail
+  } = useVisualizationQueryResult({
+    type: ChartType.GALLERY,
+    model,
+    isModelUpdating,
+    visualizedItems
+  });
+
+  const placeholder = usePlaceholder({
+    count: countAdId || visualizedItems.length || 4,
+    breakdown: loadedBreakdown
+  });
+
+  const showPlaceholder = !loadedData?.length;
+  const keys = showPlaceholder ? placeholder.keys : loadedKeys;
+  const data = showPlaceholder ? placeholder.data : loadedData;
 
   return (
     <ChartLayout
       model={model}
       selectedChartType={ChartType.GALLERY}
       chartOptions={
-        measurementOptions && (
+        measurementOptions ? (
           <MetricsTags
             className='flex-1'
             value={modelData.vizMeasurements?.GALLERY}
@@ -69,13 +87,14 @@ export default function GalleryChart(props: GalleryChartProps) {
             colorScale={visualizedMeasurementsColorScale}
             onChange={onVisualizedMeasurementsChanged}
           />
+        ) : (
+          <MetricsTagsPlaceholder />
         )
       }
     >
-      <div className={'relative'}>
+      <div className={'relative'} style={{ minHeight: showPlaceholder ? height : undefined }}>
         <LoadingScreen
-          queryResult={result}
-          isLoading={isLoading}
+          isLoading={isLoading && !showPlaceholder}
           isInitialLoading={isLoading && !data?.length}
         />
         {data ? (
@@ -92,7 +111,7 @@ export default function GalleryChart(props: GalleryChartProps) {
                   key={item[loadedBreakdown]}
                   className={'rounded border border-neutral-2 hover:bg-gray-100'}
                 >
-                  {item.largeThumbnailUrl && includeThumbnail ? (
+                  {includeThumbnail ? (
                     <div className={'relative'}>
                       <Thumbnail
                         lowSrc={item.thumbnailUrl}
@@ -125,10 +144,15 @@ export default function GalleryChart(props: GalleryChartProps) {
                     className={'flex flex-col py-3 px-4 gap-y-2 text-sm cursor-pointer'}
                     onClick={() => openData?.(item)}
                   >
-                    {model.includeThumbnail() ? (
-                      <h3 className={'truncate text-sm font-semibold'}>{item[loadedBreakdown]}</h3>
+                    {includeThumbnail ? (
+                      <Skeleton active={showPlaceholder} width={'75%'}>
+                        <h3 className={'truncate text-sm font-semibold'}>
+                          {item[loadedBreakdown]}
+                        </h3>
+                      </Skeleton>
                     ) : null}
                     <MetricsList
+                      loading={showPlaceholder}
                       items={keys.map((key) => ({ key, value: item[key] }))}
                       modelFields={modelFields}
                     />

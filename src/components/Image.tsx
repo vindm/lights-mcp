@@ -50,7 +50,7 @@ export const Image: React.FC<ImageProps> = (props) => {
           )}
           <img
             {...rest}
-            className='max-w-none w-full object-cover'
+            className={classNames('max-w-none w-full object-cover', loading ? 'opacity-0' : '')}
             onLoad={(e) => {
               setLoading(false);
               props.onLoad?.(e);

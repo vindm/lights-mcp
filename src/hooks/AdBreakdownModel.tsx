@@ -2,29 +2,16 @@
     This file translates a graphical representation of the ad breakdown into a BI query.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { FieldQuery } from '../types/FieldQuery';
 import { CalendarDate, getLocalTimeZone, today } from '@internationalized/date';
 import { Breakdown } from '#/src/types/Breakdown';
 import { Workspace } from '#/src/types/Workspace';
+import { ChartType } from '#/src/types/ChartType';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { BAR_METRICS_LIMIT } from '#/src/components/visualizations/BarChart/utils';
 import { LINE_METRICS_LIMIT } from '#/src/components/visualizations/LineChart/uitls';
 import { GALLERY_METRICS_LIMIT } from '#/src/components/visualizations/GalleryChart/utils';
-import { objectHash } from '#/src/utils/objectHash';
-
-export enum ChartType {
-  BAR = 'BAR',
-  LINE = 'LINE',
-  TABLE = 'TABLE',
-  GALLERY = 'GALLERY'
-}
-
-export enum Platform {
-  ALL = 'ALL',
-  META = 'META',
-  TIKTOK = 'TIKTOK'
-}
 
 export interface AdBreakdownModelValue {
   workspaceId: string;
@@ -220,22 +207,24 @@ function createAdBreakdownObj(
   };
 }
 
-export function useAdBreakdownModel(modelData: any, updateFunction: any): AdBreakdownModel {
+export function useAdBreakdownModel(modelData: null | any, updateFunction: any): AdBreakdownModel {
   // need to rewrite this better, but works as a POC
   const workspace = useWorkspace()[0] as Workspace;
 
   const modelDataRef = useRef(modelData);
-  const [model, setModel] = useState<AdBreakdownModelValue>(init(modelData, workspace));
+  const [model, setModel] = useState<AdBreakdownModelValue | null>(
+    init(modelData || {}, workspace)
+  );
 
   useEffect(() => {
-    if (objectHash(modelDataRef.current) !== objectHash(modelData)) {
+    if (!modelDataRef.current && modelData) {
       setModel(init(modelData, workspace));
       modelDataRef.current = modelData;
     }
   }, [modelData, workspace]);
 
   useEffect(() => {
-    if (!model || !modelData?.adsAccountId) {
+    if (!model || !modelData) {
       return;
     }
 

@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import ContentEditable, { ContentEditableEvent } from 'react-contenteditable';
 import {
   useGetContentItem,
@@ -11,14 +11,17 @@ import { Report } from '#/src/components/Report/Report';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import useDebouncedAsync from '#/src/hooks/useDebouncedAsync';
 import { ShareReportButton } from '#/src/components/Report/ShareReportButton';
-import { AdBreakdownModelValue, ChartType } from '#/src/hooks/AdBreakdownModel';
+import { AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
 import { Skeleton } from '#/src/components/Skeleton/Skeleton';
+import { ChartType } from '#/src/types/ChartType';
+import { useRouter } from 'next/navigation';
 
 type PageProps = {
   params: {
     uuid: string;
   };
 };
+
 export default function Page(props: PageProps) {
   const nameInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -83,9 +86,9 @@ export default function Page(props: PageProps) {
           <Skeleton active={isLoading}>
             <ContentEditable
               html={report?.description || ''}
-              placeholder={'Type something...'}
+              placeholder={'Add description...'}
               onChange={debouncedUpdateDescription}
-              className='outline-none [&>span]:!font-sans [&>span]:!text-sm [&>span]:!text-gray-500'
+              className='outline-none [&>span]:!font-sans [&>span]:!text-sm [&>span]:!text-gray-500 cursor-text'
             />
           </Skeleton>
         }
@@ -96,7 +99,11 @@ export default function Page(props: PageProps) {
         }
       />
 
-      <Report block={data} updateFunction={updateData.mutateAsync} />
+      <Report
+        loading={isLoading}
+        block={isLoading ? null : data}
+        updateFunction={updateData.mutateAsync}
+      />
     </div>
   );
 }

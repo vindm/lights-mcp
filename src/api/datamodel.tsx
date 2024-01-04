@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
 import { useQuery, useQueryClient, UseQueryResult } from '@tanstack/react-query';
 import { objectHash } from '../utils/objectHash';
-import { AdBreakdownModel, AdBreakdownModelValue, ChartType } from '../hooks/AdBreakdownModel';
+import { AdBreakdownModel, AdBreakdownModelValue } from '../hooks/AdBreakdownModel';
 import pusher from '../context/pusher';
 import httpClient from './backendHttpClient';
+import { ChartType } from '#/src/types/ChartType';
 
 export function getModelFieldsQueryKey(modelName: string) {
   return ['getModelFields', modelName];
@@ -58,6 +59,7 @@ export function getQueryResultKey(modelData: AdBreakdownModelValue, selectedChar
     'getQueryResult',
     objectHash({
       ...modelData,
+      selectedChartType: null,
       vizAttributes: modelData.vizAttributes?.[selectedChart],
       vizMeasurements: modelData.vizMeasurements?.[selectedChart]
     }),

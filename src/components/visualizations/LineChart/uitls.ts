@@ -8,7 +8,7 @@ export const getLineChartLabel = (
   modelFields: ModelFields[]
 ) => {
   const { key, value } = item;
-  const format = (modelFields || []).filter((it) => it.propertyName === key)[0].renderFormat;
+  const format = (modelFields || []).filter((it) => it.propertyName === key)?.[0]?.renderFormat;
 
   if (value == null) {
     return 'None';

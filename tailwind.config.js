@@ -88,7 +88,7 @@ module.exports = {
   },
   safelist: [
     {
-      pattern: /(bg|border|text|stroke|fill)-(accent|primary|grey)-(\d{1,3})/
+      pattern: /(bg|border|text|stroke|fill)-(accent|primary|grey|black)((-(\d{1,3}))|(\/10))/
     }
   ],
   plugins: [

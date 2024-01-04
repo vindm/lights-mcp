@@ -1,16 +1,12 @@
 import { FieldQuery } from '../types/FieldQuery';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  AdBreakdownModel,
-  AdBreakdownModelValue,
-  ChartType,
-  createInterval
-} from './AdBreakdownModel';
+import { AdBreakdownModel, AdBreakdownModelValue, createInterval } from './AdBreakdownModel';
 import { CalendarDate } from '@internationalized/date';
 import { Breakdown } from '#/src/types/Breakdown';
 import { objectHash } from '#/src/utils/objectHash';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { Workspace } from '#/src/types/Workspace';
+import { ChartType } from '#/src/types/ChartType';
 
 const shouldIncludeThumbnail = (breakdown: Breakdown) =>
   [
@@ -163,14 +159,14 @@ function init(initValue: any): AdBreakdownModelValue {
 
 export function useAdDetailedBreakdownModel(modelData: any, updateFunction: any): AdBreakdownModel {
   // need to rewrite this better, but works as a POC
-  const modelDataRef = useRef(modelData);
 
+  const modelDataRef = useRef(modelData);
   const [model, setModel] = useState<AdBreakdownModelValue>(
     modelData ? init(modelData) : ({} as AdBreakdownModelValue)
   );
 
   useEffect(() => {
-    if (objectHash(modelDataRef.current) !== objectHash(modelData)) {
+    if (!modelDataRef.current?.adsAccountId && modelData?.adsAccountId) {
       setModel(init(modelData));
       modelDataRef.current = modelData;
     }

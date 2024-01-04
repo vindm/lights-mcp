@@ -8,6 +8,7 @@ import Button from '#/src/components/Button';
 import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
 import { getMetricCardDataFromField, MetricCard } from '#/src/components/metrics/MetricCard';
 import { Tooltip } from '#/src/components/Tooltip';
+import { Skeleton } from '#/src/components/Skeleton/Skeleton';
 
 interface Option {
   value: string;
@@ -25,6 +26,12 @@ type MeasurementTagsProps = {
   limit?: number;
   disabled?: boolean;
 };
+
+export const MetricsTagsPlaceholder = (props) => (
+  <div className={'flex flex-1 gap-x-2'}>
+    {new Array(props.count || 3).fill(<Skeleton size={'sm'} width={'96px'} />)}
+  </div>
+);
 
 export default function MetricsTags(props: MeasurementTagsProps) {
   const { disabled, colorScale, limit = Infinity } = props;

@@ -2,18 +2,21 @@ import React from 'react';
 import { ModelFields } from '#/src/api/datamodel';
 import classNames from '#/src/utils/classNames';
 import { getLabelForBar } from '#/src/components/visualizations/BarChart/utils';
+import { Skeleton } from '#/src/components/Skeleton/Skeleton';
 
 export const MetricsList: React.FC<{
+  loading?: boolean;
   items: { key: string; value: any }[];
   modelFields: ModelFields[];
   colorScale?: (key: string) => string;
 }> = (props) => {
-  const { items, modelFields, colorScale } = props;
+  const { items, modelFields, colorScale, loading = false } = props;
 
   return (
     <div className={'flex flex-col gap-y-2'}>
       {items.map((item) => {
         const field = modelFields?.find((it) => it.propertyName === item.key);
+
         return (
           <div key={item.key} className={'flex items-center gap-x-1'}>
             {colorScale ? (
@@ -24,8 +27,16 @@ export const MetricsList: React.FC<{
                 )}
               />
             ) : null}
-            <div className={'grow text-gray-600'}>{field?.name as React.ReactNode}</div>
-            <div className={'ml-3'}>{getLabelForBar(item, modelFields)}</div>
+            <div className={'grow'}>
+              <Skeleton active={loading} width={'33%'}>
+                <span className={'text-gray-600'}>
+                  {(field?.name || item.key) as React.ReactNode}
+                </span>
+              </Skeleton>
+            </div>
+            <Skeleton active={loading}>
+              <div className={'ml-3'}>{getLabelForBar(item, modelFields)}</div>
+            </Skeleton>
           </div>
         );
       })}

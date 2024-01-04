@@ -12,15 +12,16 @@ import { Bar, Circle } from '@visx/shape';
 import { voronoi } from '@visx/voronoi';
 import { MeasurementOption, ModelFields } from '#/src/api/datamodel';
 import { objectHash } from '#/src/utils/objectHash';
-import { AdBreakdownModel, ChartType } from '#/src/hooks/AdBreakdownModel';
+import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
 import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
 import { DropdownLabel } from '#/src/components/Dropdown';
 import { ItemVisualized, MeasurementVisualized } from '../types';
 import {
   axisLineClassName,
+  formatBreakdownLabel,
+  placeholderColorScale,
   tickLabelClassName,
-  tickLineClassName,
-  formatBreakdownLabel
+  tickLineClassName
 } from '../utils';
 import { useVisualizationQueryResult } from '../useVisualizationQueryResult';
 import { ChartLayout } from '../ChartLayout';
@@ -31,12 +32,17 @@ import { getLineChartLabel } from './uitls';
 import { LineChartContext } from './LineChartContext';
 import { LinePath } from './LinePath';
 import { AxisHeader } from '#/src/components/visualizations/AxisHeader';
+import { ChartType } from '#/src/types/ChartType';
+import { usePlaceholder } from '#/src/components/visualizations/LineChart/usePlaceholder';
+import { Skeleton } from '#/src/components/Skeleton/Skeleton';
+import { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
 
 type LineChartProps = {
   model: AdBreakdownModel;
   modelFields: ModelFields[];
   isModelUpdating: boolean;
   measurementOptions?: MeasurementOption[];
+  countAdId?: number;
   width: number;
   height: number;
   disabled?: boolean;
@@ -81,21 +87,40 @@ export default function LineChart(props: LineChartProps) {
     visualizedItemsColorScale,
     onVisualizedMeasurementsChanged,
     openMedia,
-    openData
+    openData,
+    countAdId
   } = props;
 
-  const { result, isLoading, data, keys, measurements, loadedBreakdown, includeThumbnail } =
-    useVisualizationQueryResult({
-      type: ChartType.LINE,
-      model,
-      isModelUpdating,
-      visualizedItems,
-      getKeys: () => visualizedItems.map((selected) => selected.breakDown)
-    });
-
-  const measurement = measurements[0];
   const modelData = model.modelData;
 
+  const {
+    isLoading,
+    data: loadedData,
+    keys: loadedKeys,
+    measurements: loadedMeasurements,
+    loadedBreakdown,
+    includeThumbnail
+  } = useVisualizationQueryResult({
+    type: ChartType.LINE,
+    model,
+    isModelUpdating,
+    visualizedItems,
+    getKeys: () => visualizedItems.map((selected) => selected.breakDown)
+  });
+
+  const placeholder = usePlaceholder({
+    count: countAdId || visualizedItems.length || 8,
+    breakdown: loadedBreakdown
+  });
+
+  const showPlaceholder = !loadedData?.length;
+  const measurements = showPlaceholder ? placeholder.measurements : loadedMeasurements;
+  const data = showPlaceholder ? placeholder.data : loadedData;
+  const keys = showPlaceholder ? placeholder.keys : loadedKeys;
+
+  const colorScale = showPlaceholder ? placeholderColorScale : visualizedItemsColorScale;
+
+  const measurement = measurements[0];
   const series = keys.map((k) => {
     const value = data.filter((d) => d[loadedBreakdown] === k)[0];
     const d = data
@@ -192,7 +217,7 @@ export default function LineChart(props: LineChartProps) {
       selectedChartType={ChartType.LINE}
       chartOptions={
         <div className='flex-1'>
-          {measurementOptions && (
+          {measurementOptions ? (
             <MetricsDropdown
               withChevron
               buttonProps={{ isStatic: props.disabled }}
@@ -212,6 +237,8 @@ export default function LineChart(props: LineChartProps) {
                 onVisualizedMeasurementsChanged([v]);
               }}
             />
+          ) : (
+            <MetricsTagsPlaceholder count={1} />
           )}
         </div>
       }
@@ -224,8 +251,7 @@ export default function LineChart(props: LineChartProps) {
         }}
       >
         <LoadingScreen
-          queryResult={result}
-          isLoading={isLoading}
+          isLoading={isLoading && !showPlaceholder}
           isInitialLoading={isLoading && !data?.length}
         />
         {data && (
@@ -245,7 +271,10 @@ export default function LineChart(props: LineChartProps) {
                     left={margin.left}
                     axisLineClassName={axisLineClassName}
                     tickLineProps={{ className: tickLineClassName }}
-                    tickLabelProps={{ className: tickLabelClassName }}
+                    tickLabelProps={{
+                      className: tickLabelClassName,
+                      visibility: showPlaceholder ? 'hidden' : undefined
+                    }}
                   />
                 </svg>
               </div>
@@ -265,7 +294,8 @@ export default function LineChart(props: LineChartProps) {
                     tickLineProps={{ className: tickLineClassName }}
                     tickLabelProps={(v, i) => ({
                       className: tickLabelClassName,
-                      textAnchor: i === 0 ? 'start' : i === xDomain.length - 1 ? 'end' : 'middle'
+                      textAnchor: i === 0 ? 'start' : i === xDomain.length - 1 ? 'end' : 'middle',
+                      visibility: showPlaceholder ? 'hidden' : undefined
                     })}
                     tickValues={xDomain}
                     tickFormat={(v: any, i) =>
@@ -282,7 +312,7 @@ export default function LineChart(props: LineChartProps) {
                         curve={curveCatmullRom}
                         strokeWidth={2}
                         data={s.data}
-                        color={visualizedItemsColorScale(s.key)}
+                        color={colorScale(s.key)}
                         x={(d: any) => xScale(d.x) ?? 0}
                         y={(d: any) => yScale(d.y) ?? 0}
                       />
@@ -296,12 +326,8 @@ export default function LineChart(props: LineChartProps) {
                           key={`point-${point}-${i}`}
                           className={classNames(
                             `dot`,
-                            `stroke-[3px] stroke-${visualizedItemsColorScale(
-                              point[loadedBreakdown]
-                            )}`,
-                            selected
-                              ? 'fill-white'
-                              : `fill-${visualizedItemsColorScale(point[loadedBreakdown])}`
+                            `stroke-[3px] stroke-${colorScale(point[loadedBreakdown])}`,
+                            selected ? 'fill-white' : `fill-${colorScale(point[loadedBreakdown])}`
                           )}
                           cx={xScale(point.dateStart)}
                           cy={yScale(point[measurement])}
@@ -346,7 +372,7 @@ export default function LineChart(props: LineChartProps) {
                         <div
                           className={classNames(
                             'inline-block relative rounded',
-                            `border-[2px] border-solid border-${visualizedItemsColorScale(k)}`,
+                            `border-[2px] border-solid border-${colorScale(k)}`,
                             { 'w-full': !includeThumbnail }
                           )}
                         >
@@ -354,7 +380,7 @@ export default function LineChart(props: LineChartProps) {
                             <Thumbnail
                               width={48}
                               height={48}
-                              className='m-px w-12 h-12 rounded'
+                              className={classNames('m-px w-12 h-12 rounded')}
                               src={firstValue?.thumbnailUrl}
                               onClick={() => openMedia?.(firstValue)}
                             />
@@ -362,17 +388,19 @@ export default function LineChart(props: LineChartProps) {
                         </div>
                         {firstValue && (
                           <div
-                            className={'truncate max-w-full cursor-pointer'}
+                            className={'truncate max-w-full cursor-pointer py-1'}
                             onClick={() => openData?.(firstValue)}
                           >
-                            <span className='text-xs py-1 truncate text-center font-sans font-medium'>
-                              {includeThumbnail
-                                ? firstValue[loadedBreakdown]
-                                : formatBreakdownLabel(
-                                    loadedBreakdown,
-                                    firstValue[loadedBreakdown]
-                                  )}
-                            </span>
+                            <Skeleton active={showPlaceholder}>
+                              <span className='text-xs truncate text-center font-sans font-medium'>
+                                {includeThumbnail
+                                  ? firstValue[loadedBreakdown]
+                                  : formatBreakdownLabel(
+                                      loadedBreakdown,
+                                      firstValue[loadedBreakdown]
+                                    )}
+                              </span>
+                            </Skeleton>
                           </div>
                         )}
                       </div>

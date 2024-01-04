@@ -103,7 +103,7 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
         setFilter('');
         setOpen(isOpen);
       }}
-      ToggleIcon={PlusIcon}
+      ToggleIcon={selectionMode === 'multiple' ? PlusIcon : undefined}
       label={'Add metric'}
       {...rest}
     >

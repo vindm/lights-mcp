@@ -1,5 +1,5 @@
 'use client';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { ParentSize } from '@visx/responsive';
 import { AdsAccount } from '#/src/types/Workspace';
 import { AdBreakdownModelValue, useAdBreakdownModel } from '../../hooks/AdBreakdownModel';
@@ -7,18 +7,21 @@ import AdBreakdownReportSidebar from '../AdBreakdown/AdBreakdownReportSidebar';
 import { ReportFilters } from '#/src/components/Report/ReportFilters';
 import { ReportVisualizations } from '#/src/components/Report/ReportVisualizations';
 import { ReportCreativesModal } from '#/src/components/Report/ReportCreativesModal';
+import { ChartType } from '#/src/types/ChartType';
+import { useSearchParams } from 'next/navigation';
 
 interface ReportProps {
-  block: AdBreakdownModelValue;
+  block: AdBreakdownModelValue | undefined;
   updateFunction?: (data: any) => void;
   adAccounts?: AdsAccount[];
   disabled?: boolean;
+  loading?: boolean;
 }
 
 const NOOP = () => null;
 
 export const Report: React.FC<ReportProps> = (props) => {
-  const { block, disabled, adAccounts, updateFunction = NOOP } = props;
+  const { block, loading, disabled, adAccounts, updateFunction = NOOP } = props;
 
   const model = useAdBreakdownModel(block, updateFunction);
   const modelData = model.modelData;
@@ -60,6 +63,7 @@ export const Report: React.FC<ReportProps> = (props) => {
               />
 
               <ReportVisualizations
+                loading={loading}
                 model={model}
                 width={parent.width}
                 height={450}
