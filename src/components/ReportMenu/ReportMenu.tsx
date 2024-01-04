@@ -18,7 +18,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { DropdownButtonsMenu } from '../../components/Dropdown';
 import { ReportMenuItem } from './ReportMenuItem';
 import { Placeholder } from './Placeholder';
-import { findChangedParents, findChangedParent, mapToTree } from './utils';
+import { findChangedParents, findChangedParent, mapToTree, getInitialOpen } from './utils';
 import { Skeleton } from '../../components/Skeleton/Skeleton';
 import { useAnalytics } from '../../app/analytics';
 
@@ -31,9 +31,10 @@ export default function ReportMenu() {
   const analytics = useAnalytics();
   const [openRenameModal, setOpenRenameModal] = useState<null | any>(null);
   const [openDeleteModal, setOpenDeleteModal] = useState<null | any>(null);
-  const [selectedNodeId, setSelectedNodeId] = useState<number | string | null>();
+  const [selectedNodeId, setSelectedNodeId] = useState<NodeModel['id'] | null>();
   const [tree, setTree] = useState<NodeModel<ContentItemTreeItem>[]>([]);
   const [prevPathname, setPrevPathname] = useState<string>('');
+  const [initialOpen, setInitialOpen] = useState<(string | number)[]>();
 
   const { mutate: updateChildren } = useUpdateContentItemChildren();
   const { data: contentItems = [], isLoading, isSuccess } = useGetContentItems(workspace!.id!);
@@ -45,19 +46,6 @@ export default function ReportMenu() {
       analytics.track('contentItem.create', data);
     }
   });
-
-  const createOptions = [
-    {
-      label: 'New report',
-      key: 'nr',
-      onClick: () => createContentItem.mutateAsync({ isFolder: false, parentId: rootId })
-    },
-    {
-      label: 'New folder',
-      key: 'nf',
-      onClick: () => createContentItem.mutateAsync({ isFolder: true, parentId: rootId })
-    }
-  ];
 
   const rootId = useMemo(
     () => contentItems.filter((it) => it.isRoot).map((it) => it.id)[0],
@@ -76,6 +64,18 @@ export default function ReportMenu() {
       ),
     [contentItems, pathname, createContentItem, setOpenDeleteModal, setOpenRenameModal]
   );
+  const createOptions = [
+    {
+      label: 'New report',
+      key: 'nr',
+      onClick: () => createContentItem.mutateAsync({ isFolder: false, parentId: rootId })
+    },
+    {
+      label: 'New folder',
+      key: 'nf',
+      onClick: () => createContentItem.mutateAsync({ isFolder: true, parentId: rootId })
+    }
+  ];
 
   const handleDrop = useCallback(
     (newTree: NodeModel<ContentItemTreeItem>[]) => {
@@ -96,6 +96,12 @@ export default function ReportMenu() {
     },
     [tree, updateChildren]
   );
+
+  useEffect(() => {
+    if (tree.length && selectedNodeId && !initialOpen) {
+      setInitialOpen(getInitialOpen(tree, selectedNodeId, rootId));
+    }
+  }, [tree, selectedNodeId, initialOpen, rootId]);
 
   useEffect(() => {
     if (isSuccess && !rootId) {
@@ -193,6 +199,7 @@ export default function ReportMenu() {
                 dropTarget: 'bg-primary-5/10 rounded-md',
                 placeholder: 'relative'
               }}
+              initialOpen={initialOpen}
             />
           </div>
         </DndProvider>
