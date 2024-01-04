@@ -140,7 +140,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     columns,
     defaultColumn: {
       minSize: 50,
-      size: Number.MAX_SAFE_INTEGER,
+      size: 150,
       maxSize: Number.MAX_SAFE_INTEGER
     },
     columnResizeMode: 'onChange',

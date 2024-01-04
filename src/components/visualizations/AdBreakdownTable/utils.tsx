@@ -2,6 +2,7 @@ import React from 'react';
 import { ModelFields } from '#/src/api/datamodel';
 
 const checkboxSize = 30;
+const defaultCellSize = 150;
 
 export const getFieldDefaultColumnSize = (
   index: number,
@@ -15,12 +16,18 @@ export const getFieldDefaultColumnSize = (
           2 -
           fields
             .slice(1)
-            .reduce((acc, f) => acc + (COL_SIZES[f.propertyName] || 150) + checkboxSize, 0)
+            .reduce(
+              (acc, f) => acc + (COL_SIZES[f.propertyName] || defaultCellSize) + checkboxSize,
+              0
+            )
       )
     : COL_SIZES[fields[index].propertyName]
       ? COL_SIZES[fields[index].propertyName] + checkboxSize
-      : Number.MAX_SAFE_INTEGER;
+      : 150;
 };
+
+const normalizeSize = (size: number): number =>
+  size === Number.MAX_SAFE_INTEGER ? defaultCellSize + checkboxSize : size;
 
 export const getHeaderSize = (
   index: number,
@@ -28,15 +35,14 @@ export const getHeaderSize = (
   parentWidth: number
 ) => {
   const header = headers[index];
-  const baseSize =
-    header.getSize() === Number.MAX_SAFE_INTEGER ? 150 + checkboxSize : header.getSize();
+  const baseSize = normalizeSize(header.getSize());
 
   if (index === headers.length - 1) {
     return Math.max(
       baseSize,
       parentWidth -
         2 -
-        headers.slice(0, headers.length - 1).reduce((sum, h) => sum + h.getSize(), 0)
+        headers.slice(0, headers.length - 1).reduce((sum, h) => sum + normalizeSize(h.getSize()), 0)
     );
   }
 
@@ -49,15 +55,16 @@ export const getCellSize = (
   parentWidth: number
 ) => {
   const cell = cells[index];
-  const baseSize =
-    cell.column.getSize() === Number.MAX_SAFE_INTEGER ? 150 + checkboxSize : cell.column.getSize();
+  const baseSize = normalizeSize(cell.column.getSize());
 
   if (index === cells.length - 1) {
     return Math.max(
       baseSize,
       parentWidth -
         2 -
-        cells.slice(0, cells.length - 1).reduce((sum, c) => sum + c.column.getSize(), 0)
+        cells
+          .slice(0, cells.length - 1)
+          .reduce((sum, c) => sum + normalizeSize(c.column.getSize()), 0)
     );
   }
 
