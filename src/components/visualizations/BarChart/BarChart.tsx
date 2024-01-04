@@ -78,6 +78,7 @@ export default function BarChart(props: BarChartProps) {
   const placeholder = usePlaceholder({
     count: countAdId || visualizedItems.length || 8,
     breakdown: loadedBreakdown
+    // model
   });
 
   const showPlaceholder = isLoading && !loadedData?.length;

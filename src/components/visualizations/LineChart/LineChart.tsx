@@ -110,7 +110,8 @@ export default function LineChart(props: LineChartProps) {
 
   const placeholder = usePlaceholder({
     count: countAdId || visualizedItems.length || 8,
-    breakdown: loadedBreakdown
+    breakdown: loadedBreakdown,
+    model
   });
 
   const showPlaceholder = !loadedData?.length;

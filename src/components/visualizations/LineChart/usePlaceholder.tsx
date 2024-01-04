@@ -1,10 +1,25 @@
 import { useMemo } from 'react';
 import { Breakdown } from '#/src/types/Breakdown';
-
-const placeholderMeasurements = ['key-0'];
+import { ChartType } from '#/src/types/ChartType';
+import { FieldQuery } from '#/src/types/FieldQuery';
 
 export const usePlaceholder = (props) => {
-  const { count, breakdown } = props;
+  const { count, breakdown, model } = props;
+
+  const placeholderMeasurements = useMemo(
+    () =>
+      model
+        ? model
+            .compileForViz(ChartType.LINE)
+            .fields.filter((it: FieldQuery) => !['FILTER', 'SORT'].includes(it.type))
+            .map((it: FieldQuery) => it.name)
+            .filter(
+              (it: FieldQuery['name']) =>
+                !['thumbnailUrl', 'countAdId', 'adName', breakdown].includes(it)
+            )
+        : ['key-1'],
+    [model, breakdown]
+  );
 
   const placeholderData = useMemo(
     () => getPlaceholderData(count, breakdown, placeholderMeasurements),

@@ -28,7 +28,7 @@ export const MetricsList: React.FC<{
               />
             ) : null}
             <div className={'grow'}>
-              <Skeleton active={loading} width={'33%'}>
+              <Skeleton active={!field?.name}>
                 <span className={'text-gray-600'}>
                   {(field?.name || item.key) as React.ReactNode}
                 </span>

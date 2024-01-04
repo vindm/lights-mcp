@@ -65,7 +65,9 @@ export default function GalleryChart(props: GalleryChartProps) {
 
   const placeholder = usePlaceholder({
     count: countAdId || visualizedItems.length || Math.floor(props.width / 250),
-    breakdown: loadedBreakdown
+    breakdown: loadedBreakdown,
+    model,
+    visualizedItems
   });
 
   const showPlaceholder = !loadedData?.length;
