@@ -2,29 +2,16 @@
     This file translates a graphical representation of the ad breakdown into a BI query.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { FieldQuery } from '../types/FieldQuery';
 import { CalendarDate, getLocalTimeZone, today } from '@internationalized/date';
 import { Breakdown } from '#/src/types/Breakdown';
 import { Workspace } from '#/src/types/Workspace';
+import { ChartType } from '#/src/types/ChartType';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { BAR_METRICS_LIMIT } from '#/src/components/visualizations/BarChart/utils';
 import { LINE_METRICS_LIMIT } from '#/src/components/visualizations/LineChart/uitls';
 import { GALLERY_METRICS_LIMIT } from '#/src/components/visualizations/GalleryChart/utils';
-import { objectHash } from '#/src/utils/objectHash';
-
-export enum ChartType {
-  BAR = 'BAR',
-  LINE = 'LINE',
-  TABLE = 'TABLE',
-  GALLERY = 'GALLERY'
-}
-
-export enum Platform {
-  ALL = 'ALL',
-  META = 'META',
-  TIKTOK = 'TIKTOK'
-}
 
 export interface AdBreakdownModelValue {
   workspaceId: string;
@@ -86,6 +73,7 @@ export function createInterval(days) {
 
 function init(
   initValue: Partial<AdBreakdownModelValue>,
+  chart: ChartType,
   workspace: Workspace
 ): AdBreakdownModelValue {
   const barVizMeasurements = initValue.vizMeasurements?.BAR?.slice(0, BAR_METRICS_LIMIT);
@@ -109,7 +97,7 @@ function init(
     ],
     filters: initValue.filters || [],
     sort: initValue.sort || [{ field: 'spend', direction: 'DESC' }],
-    selectedChartType: initValue.selectedChartType || ChartType.BAR,
+    selectedChartType: chart || initValue.selectedChartType || ChartType.BAR,
     vizMeasurements: {
       BAR: barVizMeasurements?.length ? barVizMeasurements : ['spend', 'clicks'],
       LINE: lineVizMeasurements?.length ? lineVizMeasurements : ['spend'],
@@ -220,16 +208,20 @@ function createAdBreakdownObj(
   };
 }
 
-export function useAdBreakdownModel(modelData: any, updateFunction: any): AdBreakdownModel {
+export function useAdBreakdownModel(
+  modelData: any,
+  chart: ChartType,
+  updateFunction: any
+): AdBreakdownModel {
   // need to rewrite this better, but works as a POC
   const workspace = useWorkspace()[0] as Workspace;
 
   const modelDataRef = useRef(modelData);
-  const [model, setModel] = useState<AdBreakdownModelValue>(init(modelData, workspace));
+  const [model, setModel] = useState<AdBreakdownModelValue>(init(modelData, chart, workspace));
 
   useEffect(() => {
-    if (objectHash(modelDataRef.current) !== objectHash(modelData)) {
-      setModel(init(modelData, workspace));
+    if (!modelDataRef.current?.adsAccountId && modelData?.adsAccountId) {
+      setModel(init(modelData, chart, workspace));
       modelDataRef.current = modelData;
     }
   }, [modelData, workspace]);

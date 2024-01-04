@@ -2,8 +2,9 @@ import { useMemo } from 'react';
 import deepClone from 'deep-clone';
 import { useGetQueryResult } from '#/src/api/datamodel';
 import { Breakdown } from '#/src/types/Breakdown';
-import { AdBreakdownModel, AdBreakdownModelValue, ChartType } from '#/src/hooks/AdBreakdownModel';
+import { AdBreakdownModel, AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
 import { useAdDetailedBreakdownModel } from '#/src/hooks/useAdDetailedBreakdownModel';
+import { ChartType } from '#/src/types/ChartType';
 
 export const useAdsCreatives = (props: {
   data: any;

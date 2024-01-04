@@ -1,12 +1,13 @@
 import React from 'react';
 import { getMeasurementOptions, useGetModelFields } from '#/src/api/datamodel';
-import { AdBreakdownModel, ChartType } from '#/src/hooks/AdBreakdownModel';
+import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
 import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import { useVisualizationMeasurements } from '#/src/components/visualizations/useVisualizationMeasurements';
 import BarChart from '#/src/components/visualizations/BarChart/BarChart';
 import LineChart from '#/src/components/visualizations/LineChart/LineChart';
 import GalleryChart from '#/src/components/visualizations/GalleryChart/GalleryChart';
 import { AdBreakdownTable } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTable';
+import { ChartType } from '#/src/types/ChartType';
 
 export const ReportVisualizations: React.FC<{
   model: AdBreakdownModel;

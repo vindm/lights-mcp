@@ -3,10 +3,11 @@ import React, { useMemo } from 'react';
 import deepClone from 'deep-clone';
 import { Breakdown } from '#/src/types/Breakdown';
 import { Sidebar } from '#/src/components/Sidebar';
-import { AdBreakdownModelValue, ChartType } from '#/src/hooks/AdBreakdownModel';
+import { AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
 import { useAdDetailedBreakdownModel } from '../../hooks/useAdDetailedBreakdownModel';
 import { AdBreakdownReport } from './AdBreakdownReport';
 import { AdBreakdownTitle } from './AdBreakdownTitle';
+import { ChartType } from '#/src/types/ChartType';
 
 interface AdBreakdownSidbarProps {
   data: any;

@@ -13,7 +13,7 @@ import { FieldQuery } from '#/src/types/FieldQuery';
 import { Breakdown } from '#/src/types/Breakdown';
 import { pluralize } from '#/src/utils/pluralize';
 import { objectHash } from '#/src/utils/objectHash';
-import { AdBreakdownModel, ChartType } from '#/src/hooks/AdBreakdownModel';
+import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
 import { useScrollSync } from '#/src/hooks/useScrollSync';
 import { Tooltip } from '#/src/components/Tooltip';
 import { Skeleton } from '#/src/components/Skeleton/Skeleton';
@@ -36,6 +36,7 @@ import { AllItemsSelectionCheckbox } from './AllItemsSelectionCheckbox';
 import { ColSorter } from './ColSorter';
 import { ColResizer } from './ColResizer';
 import { CellSkeleton } from './CellSkeleton';
+import { ChartType } from '#/src/types/ChartType';
 
 const columnHelper = createColumnHelper<any>();
 
@@ -80,7 +81,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     visualizedMeasurementsLimit,
     visualizedMeasurementsColorScale,
     onVisualizedMeasurementsChanged,
-    countAdId = 3,
+    countAdId = 8,
     openData,
     openMedia
   } = props;

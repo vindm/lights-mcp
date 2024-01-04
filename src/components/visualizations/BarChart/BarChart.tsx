@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { scaleBand, scaleLinear } from '@visx/scale';
 import { AxisBottom, AxisLeft, AxisRight } from '@visx/axis';
@@ -6,10 +6,15 @@ import { Group } from '@visx/group';
 import { Text } from '@visx/text';
 import { MeasurementOption, ModelFields } from '#/src/api/datamodel';
 import { abbrNum } from '#/src/utils/abbrNum';
-import { AdBreakdownModel, ChartType } from '#/src/hooks/AdBreakdownModel';
+import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
 import MetricsTags from '#/src/components/metrics/MetricsTags';
 import { ItemVisualized, MeasurementVisualized } from '../types';
-import { axisLineClassName, tickLabelClassName, tickLineClassName } from '../utils';
+import {
+  axisLineClassName,
+  placeholderColorScale,
+  tickLabelClassName,
+  tickLineClassName
+} from '../utils';
 import { useVisualizationQueryResult } from '../useVisualizationQueryResult';
 import { ChartLayout } from '../ChartLayout';
 import { LoadingScreen } from '../LoadingScreen';
@@ -22,8 +27,8 @@ import { BarGroupTooltip } from './BarGroupTooltip';
 import { XTick } from './XTick';
 import { Skeleton } from '#/src/components/Skeleton/Skeleton';
 import { AxisHeader } from '#/src/components/visualizations/AxisHeader';
-import { FieldQuery } from '#/src/types/FieldQuery';
-import { Breakdown } from '#/src/types/Breakdown';
+import { ChartType } from '#/src/types/ChartType';
+import { usePlaceholder } from '#/src/components/visualizations/BarChart/usePlaceholder';
 
 type BarChartProps = {
   model: AdBreakdownModel;
@@ -53,7 +58,7 @@ export default function BarChart(props: BarChartProps) {
     visualizedItemsColorScale,
     visualizedMeasurementsColorScale,
     onVisualizedMeasurementsChanged,
-    countAdId = 8
+    countAdId
   } = props;
 
   const modelData = model.modelData;
@@ -71,28 +76,17 @@ export default function BarChart(props: BarChartProps) {
     visualizedItems
   });
 
+  const placeholder = usePlaceholder({
+    count: countAdId || visualizedItems.length || 8,
+    breakdown: loadedBreakdown
+  });
+
   const showPlaceholder = !loadedData?.length;
+  const keys = showPlaceholder ? placeholder.keys : loadedKeys;
+  const data = showPlaceholder ? placeholder.data : loadedData;
 
-  const keys = showPlaceholder ? ['key-1', 'key-2'] : loadedKeys;
-
-  const placeholderData = useMemo(() => {
-    const length = countAdId || visualizedItems.length;
-    return new Array(countAdId || visualizedItems.length).fill('').map((_, i) => ({
-      [loadedBreakdown]: 'placeholder' + i,
-      ...keys.reduce(
-        (acc, key, j) => ({
-          ...acc,
-          [key]: length - ((length + 3) % (i + 3)) - j
-        }),
-        {}
-      )
-    }));
-  }, [keys, countAdId, visualizedItems]);
-
-  const data = showPlaceholder ? placeholderData : loadedData;
-
-  const colorScale = showPlaceholder ? () => 'black/10' : visualizedMeasurementsColorScale;
-  const xColorScale = showPlaceholder ? () => 'black/10' : visualizedItemsColorScale;
+  const colorScale = showPlaceholder ? placeholderColorScale : visualizedMeasurementsColorScale;
+  const xColorScale = showPlaceholder ? placeholderColorScale : visualizedItemsColorScale;
 
   const firstMeasurementName =
     keys.length <= 2 ? modelFields.find((it) => it.propertyName == keys[0])?.name : '';

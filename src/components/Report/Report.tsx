@@ -1,5 +1,5 @@
 'use client';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { ParentSize } from '@visx/responsive';
 import { AdsAccount } from '#/src/types/Workspace';
 import { AdBreakdownModelValue, useAdBreakdownModel } from '../../hooks/AdBreakdownModel';
@@ -7,21 +7,44 @@ import AdBreakdownReportSidebar from '../AdBreakdown/AdBreakdownReportSidebar';
 import { ReportFilters } from '#/src/components/Report/ReportFilters';
 import { ReportVisualizations } from '#/src/components/Report/ReportVisualizations';
 import { ReportCreativesModal } from '#/src/components/Report/ReportCreativesModal';
+import { ChartType } from '#/src/types/ChartType';
+import { useSearchParams } from 'next/navigation';
 
 interface ReportProps {
   block: AdBreakdownModelValue;
+  chart: ChartType;
   updateFunction?: (data: any) => void;
   adAccounts?: AdsAccount[];
   disabled?: boolean;
+  onChartChange: (chart: ChartType) => void;
 }
 
 const NOOP = () => null;
 
-export const Report: React.FC<ReportProps> = (props) => {
-  const { block, disabled, adAccounts, updateFunction = NOOP } = props;
+enum ChartParams {
+  bar = ChartType.BAR,
+  line = ChartType.LINE,
+  gallery = ChartType.GALLERY
+}
 
-  const model = useAdBreakdownModel(block, updateFunction);
+export const Report: React.FC<ReportProps> = (props) => {
+  const {
+    block,
+    chart = ChartType.BAR,
+    disabled,
+    adAccounts,
+    updateFunction = NOOP,
+    onChartChange
+  } = props;
+
+  const model = useAdBreakdownModel(block, chart, updateFunction);
   const modelData = model.modelData;
+
+  useEffect(() => {
+    if (chart !== modelData?.selectedChartType) {
+      onChartChange(modelData?.selectedChartType);
+    }
+  }, [chart, modelData?.selectedChartType]);
 
   const [breakdownModalData, setBreakdownModalData] = useState<any | null>(null);
 

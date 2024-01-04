@@ -6,8 +6,8 @@ import {
   TableCellsIcon,
   Squares2X2Icon
 } from '@heroicons/react/20/solid';
-import { ChartType } from '#/src/hooks/AdBreakdownModel';
 import Button from '#/src/components/Button';
+import { ChartType } from '#/src/types/ChartType';
 
 const VIEWS = [ChartType.BAR, ChartType.LINE, ChartType.GALLERY];
 
