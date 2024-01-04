@@ -20,30 +20,12 @@ type PageProps = {
   params: {
     uuid: string;
   };
-  searchParams?: {
-    chart?: ChartParams;
-  };
 };
 
-enum ChartParams {
-  bar = ChartType.BAR,
-  line = ChartType.LINE,
-  gallery = ChartType.GALLERY
-}
 export default function Page(props: PageProps) {
   const nameInputRef = React.useRef<HTMLInputElement>(null);
 
   const uuid = props.params.uuid;
-  const chart =
-    (props.searchParams?.chart && ChartParams[props.searchParams?.chart]) || ChartType.BAR;
-
-  const router = useRouter();
-  const handleChartChange = useCallback(
-    (chart: ChartParams) => {
-      router.replace(`/report/${uuid}?chart=${chart.toLowerCase()}`);
-    },
-    [uuid]
-  );
 
   const { data: report, isError, error } = useGetContentItem(uuid);
   const updateReportInfo = useUpdateContentItemNameMutation(uuid);
@@ -118,10 +100,9 @@ export default function Page(props: PageProps) {
       />
 
       <Report
-        block={data}
-        chart={chart}
+        loading={isLoading}
+        block={isLoading ? null : data}
         updateFunction={updateData.mutateAsync}
-        onChartChange={handleChartChange}
       />
     </div>
   );

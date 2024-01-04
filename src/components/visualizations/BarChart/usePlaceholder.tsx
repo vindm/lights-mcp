@@ -7,7 +7,7 @@ const getPlaceholderData = (count, breakdown, keys = placeholderKeys) => {
     ...keys.reduce(
       (acc, key, j) => ({
         ...acc,
-        [key]: count - ((count + 3) % (i + 3)) - j
+        [key]: count - ((count + 3) % (i + 3)) - j + 3
       }),
       {}
     )

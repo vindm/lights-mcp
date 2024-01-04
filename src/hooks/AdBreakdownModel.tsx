@@ -207,22 +207,24 @@ function createAdBreakdownObj(
   };
 }
 
-export function useAdBreakdownModel(modelData: any, updateFunction: any): AdBreakdownModel {
+export function useAdBreakdownModel(modelData: null | any, updateFunction: any): AdBreakdownModel {
   // need to rewrite this better, but works as a POC
   const workspace = useWorkspace()[0] as Workspace;
 
   const modelDataRef = useRef(modelData);
-  const [model, setModel] = useState<AdBreakdownModelValue>(init(modelData, workspace));
+  const [model, setModel] = useState<AdBreakdownModelValue | null>(
+    init(modelData || {}, workspace)
+  );
 
   useEffect(() => {
-    if (!modelDataRef.current?.adsAccountId && modelData?.adsAccountId) {
+    if (!modelDataRef.current && modelData) {
       setModel(init(modelData, workspace));
       modelDataRef.current = modelData;
     }
   }, [modelData, workspace]);
 
   useEffect(() => {
-    if (!model || !modelData?.adsAccountId) {
+    if (!model || !modelData) {
       return;
     }
 

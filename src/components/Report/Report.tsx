@@ -11,24 +11,17 @@ import { ChartType } from '#/src/types/ChartType';
 import { useSearchParams } from 'next/navigation';
 
 interface ReportProps {
-  block: AdBreakdownModelValue;
-  chart: ChartType;
+  block: AdBreakdownModelValue | undefined;
   updateFunction?: (data: any) => void;
   adAccounts?: AdsAccount[];
   disabled?: boolean;
-  onChartChange: (chart: ChartType) => void;
+  loading?: boolean;
 }
 
 const NOOP = () => null;
 
-enum ChartParams {
-  bar = ChartType.BAR,
-  line = ChartType.LINE,
-  gallery = ChartType.GALLERY
-}
-
 export const Report: React.FC<ReportProps> = (props) => {
-  const { block, disabled, adAccounts, updateFunction = NOOP } = props;
+  const { block, loading, disabled, adAccounts, updateFunction = NOOP } = props;
 
   const model = useAdBreakdownModel(block, updateFunction);
   const modelData = model.modelData;
@@ -70,7 +63,7 @@ export const Report: React.FC<ReportProps> = (props) => {
               />
 
               <ReportVisualizations
-                loading={!block.adsAccountId}
+                loading={loading}
                 model={model}
                 width={parent.width}
                 height={450}

@@ -80,7 +80,7 @@ export default function BarChart(props: BarChartProps) {
     breakdown: loadedBreakdown
   });
 
-  const showPlaceholder = !loadedData?.length;
+  const showPlaceholder = isLoading && !loadedData?.length;
   const keys = showPlaceholder ? placeholder.keys : loadedKeys;
   const data = showPlaceholder ? placeholder.data : loadedData;
 

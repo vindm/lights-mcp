@@ -10,7 +10,7 @@ export const MetricsList: React.FC<{
   modelFields: ModelFields[];
   colorScale?: (key: string) => string;
 }> = (props) => {
-  const { items, modelFields, colorScale, loading } = props;
+  const { items, modelFields, colorScale, loading = false } = props;
 
   return (
     <div className={'flex flex-col gap-y-2'}>
