@@ -50,6 +50,7 @@ export const AdsSelector: React.FC<{
 
   return (
     <Dropdown
+      size={'sm'}
       open={open}
       withChevron
       color={'tertiary'}

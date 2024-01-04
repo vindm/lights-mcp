@@ -40,7 +40,8 @@ export default function GalleryChart(props: GalleryChartProps) {
     visualizedItems,
     modelFields,
     measurementOptions,
-    countAdId = 8,
+    countAdId,
+    height,
     visualizedMeasurementsColorScale,
     onVisualizedMeasurementsChanged,
     openData,
@@ -50,7 +51,6 @@ export default function GalleryChart(props: GalleryChartProps) {
   const modelData = model.modelData;
 
   const {
-    result,
     isLoading,
     data: loadedData,
     keys: loadedKeys,
@@ -64,7 +64,7 @@ export default function GalleryChart(props: GalleryChartProps) {
   });
 
   const placeholder = usePlaceholder({
-    count: countAdId || visualizedItems.length || 8,
+    count: countAdId || visualizedItems.length || 4,
     breakdown: loadedBreakdown
   });
 
@@ -92,7 +92,7 @@ export default function GalleryChart(props: GalleryChartProps) {
         )
       }
     >
-      <div className={'relative'}>
+      <div className={'relative'} style={{ minHeight: showPlaceholder ? height : undefined }}>
         <LoadingScreen
           isLoading={isLoading && !showPlaceholder}
           isInitialLoading={isLoading && !data?.length}
