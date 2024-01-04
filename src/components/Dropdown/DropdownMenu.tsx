@@ -86,9 +86,9 @@ export const DropdownMenuSection: React.FC<{
   );
 
   return (
-    <Section className={isHidden ? 'hidden' : 'm-1'}>
+    <Section className={isHidden ? 'hidden' : 'p-1'}>
       {header ? (
-        <Header className={'my-1 mx-2 text-xs text-gray-500 border border-transparent'}>
+        <Header className={'mb-1 mx-2 text-xs text-gray-500 border border-transparent'}>
           {header}
         </Header>
       ) : null}
