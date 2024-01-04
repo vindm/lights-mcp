@@ -96,7 +96,7 @@ function init(
     ],
     filters: initValue.filters || [],
     sort: initValue.sort || [{ field: 'spend', direction: 'DESC' }],
-    selectedChartType: initValue.selectedChartType || ChartType.BAR,
+    selectedChartType: initValue.selectedChartType,
     vizMeasurements: {
       BAR: barVizMeasurements?.length ? barVizMeasurements : ['spend', 'clicks'],
       LINE: lineVizMeasurements?.length ? lineVizMeasurements : ['spend'],

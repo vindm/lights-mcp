@@ -33,7 +33,7 @@ import { usePlaceholder } from '#/src/components/visualizations/BarChart/usePlac
 type BarChartProps = {
   model: AdBreakdownModel;
   modelFields: ModelFields[];
-  isModelUpdating: boolean;
+  isModelUpdating?: boolean;
   width: number;
   height: number;
   countAdId?: number;

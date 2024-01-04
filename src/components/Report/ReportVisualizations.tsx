@@ -34,7 +34,7 @@ export const ReportVisualizations: React.FC<{
   } = props;
 
   const modelValue = model.modelData;
-  const selectedChartType = modelValue.selectedChartType || ChartType.BAR;
+  const selectedChartType = modelValue.selectedChartType;
 
   const { data: modelFields } = useGetModelFields(modelValue.adsAccountId);
 
@@ -59,7 +59,7 @@ export const ReportVisualizations: React.FC<{
 
   return (
     <div>
-      {isReportLoading ? (
+      {isReportLoading || !selectedChartType ? (
         <ChartLayout chartOptions={<MetricsTagsPlaceholder count={1} />}>
           <div style={{ minHeight: height }} className={'relative'}>
             <LoadingScreen isLoading={isReportLoading} duration={5} />

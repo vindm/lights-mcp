@@ -8,9 +8,9 @@ import classNames from 'classnames';
 
 export interface ChartLayoutProps {
   children: React.ReactNode;
-  model: AdBreakdownModel;
+  model?: AdBreakdownModel;
   chartOptions?: React.ReactNode | React.ReactNode[];
-  selectedChartType: ChartType;
+  selectedChartType?: ChartType;
   className?: string;
 }
 
