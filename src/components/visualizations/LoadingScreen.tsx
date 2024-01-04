@@ -9,16 +9,22 @@ type LoadingScreenProps = {
   queryResult?: AdBreakdownResult;
   isLoading?: boolean;
   isInitialLoading?: boolean;
+  duration?: number;
+  delay?: number;
   className?: string;
 };
 
 export function LoadingScreen(props: LoadingScreenProps) {
-  const { size = 'large', className, queryResult, isLoading, isInitialLoading } = props;
-  const { completed, percentage, status } = queryResult || {};
-  // const statusText = parseToNaturalLanguage(status || '');
-  // const statusPercentage =
-  //   percentage == undefined || percentage == 1 ? '' : `${Math.round((percentage || 0) * 100)} %`;
-  const duration = isInitialLoading ? 0 : 0.5;
+  const {
+    size = 'large',
+    duration = 0.35,
+    delay = 0.35,
+    className,
+    isLoading,
+    isInitialLoading
+  } = props;
+
+  const finalDelay = isInitialLoading ? 0 : delay;
 
   return (
     <AnimatePresence>
@@ -30,6 +36,7 @@ export function LoadingScreen(props: LoadingScreenProps) {
           )}
           transition={{
             duration,
+            delay: finalDelay,
             layout: {
               type: 'spring'
             }

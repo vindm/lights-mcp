@@ -28,23 +28,10 @@ enum ChartParams {
 }
 
 export const Report: React.FC<ReportProps> = (props) => {
-  const {
-    block,
-    chart = ChartType.BAR,
-    disabled,
-    adAccounts,
-    updateFunction = NOOP,
-    onChartChange
-  } = props;
+  const { block, disabled, adAccounts, updateFunction = NOOP } = props;
 
-  const model = useAdBreakdownModel(block, chart, updateFunction);
+  const model = useAdBreakdownModel(block, updateFunction);
   const modelData = model.modelData;
-
-  useEffect(() => {
-    if (chart !== modelData?.selectedChartType) {
-      onChartChange(modelData?.selectedChartType);
-    }
-  }, [chart, modelData?.selectedChartType]);
 
   const [breakdownModalData, setBreakdownModalData] = useState<any | null>(null);
 
@@ -83,6 +70,7 @@ export const Report: React.FC<ReportProps> = (props) => {
               />
 
               <ReportVisualizations
+                loading={!block.adsAccountId}
                 model={model}
                 width={parent.width}
                 height={450}

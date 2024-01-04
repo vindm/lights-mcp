@@ -73,7 +73,6 @@ export function createInterval(days) {
 
 function init(
   initValue: Partial<AdBreakdownModelValue>,
-  chart: ChartType,
   workspace: Workspace
 ): AdBreakdownModelValue {
   const barVizMeasurements = initValue.vizMeasurements?.BAR?.slice(0, BAR_METRICS_LIMIT);
@@ -97,7 +96,7 @@ function init(
     ],
     filters: initValue.filters || [],
     sort: initValue.sort || [{ field: 'spend', direction: 'DESC' }],
-    selectedChartType: chart || initValue.selectedChartType || ChartType.BAR,
+    selectedChartType: initValue.selectedChartType || ChartType.BAR,
     vizMeasurements: {
       BAR: barVizMeasurements?.length ? barVizMeasurements : ['spend', 'clicks'],
       LINE: lineVizMeasurements?.length ? lineVizMeasurements : ['spend'],
@@ -208,20 +207,16 @@ function createAdBreakdownObj(
   };
 }
 
-export function useAdBreakdownModel(
-  modelData: any,
-  chart: ChartType,
-  updateFunction: any
-): AdBreakdownModel {
+export function useAdBreakdownModel(modelData: any, updateFunction: any): AdBreakdownModel {
   // need to rewrite this better, but works as a POC
   const workspace = useWorkspace()[0] as Workspace;
 
   const modelDataRef = useRef(modelData);
-  const [model, setModel] = useState<AdBreakdownModelValue>(init(modelData, chart, workspace));
+  const [model, setModel] = useState<AdBreakdownModelValue>(init(modelData, workspace));
 
   useEffect(() => {
     if (!modelDataRef.current?.adsAccountId && modelData?.adsAccountId) {
-      setModel(init(modelData, chart, workspace));
+      setModel(init(modelData, workspace));
       modelDataRef.current = modelData;
     }
   }, [modelData, workspace]);

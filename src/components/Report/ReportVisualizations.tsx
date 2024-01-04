@@ -8,9 +8,13 @@ import LineChart from '#/src/components/visualizations/LineChart/LineChart';
 import GalleryChart from '#/src/components/visualizations/GalleryChart/GalleryChart';
 import { AdBreakdownTable } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTable';
 import { ChartType } from '#/src/types/ChartType';
+import { ChartLayout } from '#/src/components/visualizations/ChartLayout';
+import { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
+import { LoadingScreen } from '#/src/components/visualizations/LoadingScreen';
 
 export const ReportVisualizations: React.FC<{
   model: AdBreakdownModel;
+  loading?: boolean;
   disabled?: boolean;
   width: number;
   height: number;
@@ -20,7 +24,7 @@ export const ReportVisualizations: React.FC<{
 }> = (props) => {
   const {
     model,
-    isLoading: isReportLoading,
+    loading: isReportLoading,
     disabled,
     width,
     height = 450,
@@ -55,7 +59,14 @@ export const ReportVisualizations: React.FC<{
 
   return (
     <div>
-      {selectedChartType === ChartType.BAR && (
+      {isReportLoading ? (
+        <ChartLayout chartOptions={<MetricsTagsPlaceholder count={1} />}>
+          <div style={{ minHeight: height }} className={'relative'}>
+            <LoadingScreen isLoading={isReportLoading} duration={5} />
+          </div>
+        </ChartLayout>
+      ) : null}
+      {selectedChartType === ChartType.BAR && !isReportLoading && (
         <BarChart
           model={model}
           modelFields={modelFields || []}
@@ -73,7 +84,7 @@ export const ReportVisualizations: React.FC<{
           openMedia={openMedia}
         />
       )}
-      {selectedChartType === ChartType.LINE && (
+      {selectedChartType === ChartType.LINE && !isReportLoading && (
         <LineChart
           model={model}
           modelFields={modelFields || []}
@@ -89,7 +100,7 @@ export const ReportVisualizations: React.FC<{
           openMedia={openMedia}
         />
       )}
-      {selectedChartType === ChartType.GALLERY && (
+      {selectedChartType === ChartType.GALLERY && !isReportLoading && (
         <GalleryChart
           model={model}
           modelFields={modelFields || []}

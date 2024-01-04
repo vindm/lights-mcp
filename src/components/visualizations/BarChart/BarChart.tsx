@@ -52,7 +52,6 @@ export default function BarChart(props: BarChartProps) {
     model,
     modelFields,
     isModelUpdating,
-    isReportLoading,
     measurementOptions,
     visualizedItems,
     visualizedItemsColorScale,
