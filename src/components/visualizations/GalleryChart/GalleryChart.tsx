@@ -121,9 +121,10 @@ export default function GalleryChart(props: GalleryChartProps) {
                         onClick={() => openMedia?.(item)}
                       />
                       <div
-                        className={
-                          'absolute bottom-3 left-3 flex items-center p-2 gap-x-2 bg-black/50 rounded'
-                        }
+                        className={classNames(
+                          'absolute bottom-3 left-3 flex items-center p-2 gap-x-2 bg-black/50 rounded transition-opacity',
+                          showPlaceholder ? 'opacity-0' : 'opacity-1'
+                        )}
                       >
                         <PhotoIcon className={'w-6 h-6 text-white'} />
                         <span className={'text-sm text-white'}>Image</span>
