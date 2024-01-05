@@ -71,10 +71,9 @@ export function createInterval(days) {
   return { start: t.subtract({ days }), end: t };
 }
 
-function init(
-  initValue: Partial<AdBreakdownModelValue>,
-  workspace: Workspace
-): AdBreakdownModelValue {
+function init(value: Partial<AdBreakdownModelValue>, workspace: Workspace): AdBreakdownModelValue {
+  const initValue = value || {};
+
   const barVizMeasurements = initValue.vizMeasurements?.BAR?.slice(0, BAR_METRICS_LIMIT);
   const lineVizMeasurements = initValue.vizMeasurements?.LINE?.slice(0, LINE_METRICS_LIMIT);
   const galleryVizMeasurements = initValue.vizMeasurements?.GALLERY?.slice(
@@ -96,7 +95,7 @@ function init(
     ],
     filters: initValue.filters || [],
     sort: initValue.sort || [{ field: 'spend', direction: 'DESC' }],
-    selectedChartType: initValue.selectedChartType,
+    selectedChartType: initValue.selectedChartType || (value ? ChartType.BAR : null),
     vizMeasurements: {
       BAR: barVizMeasurements?.length ? barVizMeasurements : ['spend', 'clicks'],
       LINE: lineVizMeasurements?.length ? lineVizMeasurements : ['spend'],
@@ -212,9 +211,7 @@ export function useAdBreakdownModel(modelData: null | any, updateFunction: any):
   const workspace = useWorkspace()[0] as Workspace;
 
   const modelDataRef = useRef(modelData);
-  const [model, setModel] = useState<AdBreakdownModelValue | null>(
-    init(modelData || {}, workspace)
-  );
+  const [model, setModel] = useState<AdBreakdownModelValue | null>(init(modelData, workspace));
 
   useEffect(() => {
     if (!modelDataRef.current && modelData) {

@@ -29,7 +29,8 @@ export function useGetModelFields(accountId?: string): UseQueryResult<ModelField
       return accountId
         ? httpClient.get(`/data/fields?accountId=${accountId}`)
         : Promise.resolve([]);
-    }
+    },
+    enabled: Boolean(accountId)
   });
 }
 
