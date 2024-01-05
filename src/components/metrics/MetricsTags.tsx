@@ -29,7 +29,9 @@ type MeasurementTagsProps = {
 
 export const MetricsTagsPlaceholder = (props) => (
   <div className={'flex flex-1 gap-x-2'}>
-    {new Array(props.count || 3).fill(<Skeleton size={'sm'} width={'96px'} />)}
+    {new Array(props.count || 3).fill('').map((v, i) => (
+      <Skeleton key={i} size={'sm'} width={'96px'} />
+    ))}
   </div>
 );
 

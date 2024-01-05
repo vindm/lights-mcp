@@ -8,6 +8,8 @@ import { LoadingScreen } from '#/src/components/visualizations/LoadingScreen';
 import { FacebookFeed } from '#/src/components/AdCreative/formats/FacebookFeed';
 import { Creative } from '#/src/components/AdCreative/formats/Creative';
 import { AdFormat } from '#/src/components/AdCreative/formats/adFormat';
+import { Button } from '#/src/components/Button';
+import { useBriefQuery } from '#/src/components/AdCreative/Brief/useBriefQuery';
 
 interface AdCreativeProps {
   adId: string;
@@ -20,7 +22,16 @@ interface AdCreativeProps {
 }
 
 export const AdCreative: React.FC<AdCreativeProps> = (props) => {
-  const { accountId, adId, title, body, cta, ctaUrl, format = AdFormat.CREATIVE } = props;
+  const {
+    accountId,
+    adId,
+    title,
+    body,
+    cta,
+    ctaUrl,
+    format = AdFormat.CREATIVE,
+    onBriefGenerated
+  } = props;
 
   const [asset, setAsset] = useState<any>(null);
   const [assets, setAssets] = useState<any[]>([]);
@@ -29,6 +40,11 @@ export const AdCreative: React.FC<AdCreativeProps> = (props) => {
   const { data, isLoading } = useFindMetaAssets({
     adId,
     accountId
+  });
+
+  const handleGenerateBrief = useBriefQuery({
+    asset,
+    onBriefGenerated
   });
 
   useEffect(() => {
@@ -96,6 +112,11 @@ export const AdCreative: React.FC<AdCreativeProps> = (props) => {
               }}
             />
           </Skeleton>
+          <div className={'flex w-96 items-center justify-center'}>
+            <Button color={'secondary'} onClick={handleGenerateBrief}>
+              Generate creative brief
+            </Button>
+          </div>
         </div>
       )}
     </ParentSize>

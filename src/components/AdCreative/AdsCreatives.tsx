@@ -1,5 +1,5 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import classNames from '#/src/utils/classNames';
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/20/solid';
 import { PhotoIcon } from '@heroicons/react/24/outline';
@@ -10,6 +10,7 @@ import MenuFilter from '#/src/components/filters/MenuFilter';
 import { AdFormat } from './formats/adFormat';
 import { AdCreative } from './AdCreative';
 import { AdsSelector } from './AdsSelector';
+import { Brief } from '#/src/components/AdCreative/Brief/Brief';
 
 interface AdsCreativesProps {
   items: any[];
@@ -24,6 +25,8 @@ export default function AdsCreatives(props: AdsCreativesProps) {
   const selectedItemIndex = items.findIndex((it) => it.adId === selected) || 0;
   const selectedItem = items[selectedItemIndex];
 
+  const [brief, setBrief] = useState(null);
+
   const [format, setFormat] = useState<AdFormat>(AdFormat.CREATIVE);
 
   const next = () => {
@@ -35,54 +38,61 @@ export default function AdsCreatives(props: AdsCreativesProps) {
 
   return (
     <div className={'flex flex-col'}>
-      <div
-        className={
-          'flex px-6 py-3 mt-6 border-b border-t border-neutral-2 bg-gray-50 items-center gap-x-3'
-        }
-      >
-        {countAdId > 1 ? (
-          <Skeleton active={!items.length} width={'192px'}>
-            <AdsSelector items={items} selected={selected} setSelected={setSelected} />
+      <div className={'flex flex-col'}>
+        <div
+          className={
+            'flex px-6 py-3 mt-6 border-b border-t border-neutral-2 bg-gray-50 items-center gap-x-3'
+          }
+        >
+          {countAdId > 1 ? (
+            <Skeleton active={!items.length} width={'192px'}>
+              <AdsSelector items={items} selected={selected} setSelected={setSelected} />
+            </Skeleton>
+          ) : null}
+
+          <Skeleton active={!items.length}>
+            <MenuFilter
+              value={format}
+              options={[
+                { imgSrc: FacebookImg.src, label: 'Feed', value: AdFormat.META_FEED },
+                {
+                  imgSrc: (props) => (
+                    <PhotoIcon
+                      {...props}
+                      className={classNames(props.className, 'text-gray-500')}
+                    />
+                  ),
+                  label: 'Creative',
+                  value: AdFormat.CREATIVE
+                }
+              ]}
+              onChange={(format) => {
+                setFormat(format as AdFormat);
+              }}
+            />
           </Skeleton>
-        ) : null}
+        </div>
 
-        <Skeleton active={!items.length}>
-          <MenuFilter
-            value={format}
-            options={[
-              { imgSrc: FacebookImg.src, label: 'Feed', value: AdFormat.META_FEED },
-              {
-                imgSrc: (props) => (
-                  <PhotoIcon {...props} className={classNames(props.className, 'text-gray-500')} />
-                ),
-                label: 'Creative',
-                value: AdFormat.CREATIVE
-              }
-            ]}
-            onChange={(format) => {
-              setFormat(format as AdFormat);
-            }}
+        <div
+          className={
+            'flex flex-1 w-full justify-between items-center gap-x-6 bg-gray-100 p-6 rounded-b-lg'
+          }
+        >
+          {countAdId > 1 ? <GalleryNav onClick={prev} direction={'prev'} /> : null}
+          <AdCreative
+            accountId={adsAccountId}
+            adId={selected}
+            body={selectedItem?.body}
+            title={selectedItem?.title}
+            cta={selectedItem?.cta}
+            ctaUrl={selectedItem?.landingPage}
+            format={format}
+            onBriefGenerated={setBrief}
           />
-        </Skeleton>
+          {countAdId > 1 ? <GalleryNav onClick={next} direction={'next'} /> : null}
+        </div>
       </div>
-
-      <div
-        className={
-          'flex flex-1 w-full justify-between items-center gap-x-6 bg-gray-100 p-6 rounded-b-lg'
-        }
-      >
-        {countAdId > 1 ? <GalleryNav onClick={prev} direction={'prev'} /> : null}
-        <AdCreative
-          accountId={adsAccountId}
-          adId={selected}
-          body={selectedItem?.body}
-          title={selectedItem?.title}
-          cta={selectedItem?.cta}
-          ctaUrl={selectedItem?.landingPage}
-          format={format}
-        />
-        {countAdId > 1 ? <GalleryNav onClick={next} direction={'next'} /> : null}
-      </div>
+      {brief ? <Brief brief={brief} /> : null}
     </div>
   );
 }
