@@ -41,10 +41,10 @@ Please divide your response into four sections based on the nature of the conten
 {
   'copy':
   {
-    'objective': 'Amount of gametime offered, price per month and claim of being the best service',
-    'toneAndStyle': 'Straight-forward, concise, appealing to tech-savvy individuals',
-    'targetAudience': 'Hardcore gamers, individuals who appreciate high-tech solutions',
-    'messageUSP': 'Offers a high-quality gaming service at a competitive price'
+    'objective': 'Amount of gametime offered, price per month and claim of being the best service.',
+    'toneAndStyle': 'Straight-forward, concise, appealing to tech-savvy individuals.',
+    'targetAudience': 'Hardcore gamers, individuals who appreciate high-tech solutions.',
+    'messageUSP': 'Offers a high-quality gaming service at a competitive price.'
   },
   'image':
   {
@@ -62,11 +62,4 @@ Please divide your response into four sections based on the nature of the conten
     }
   }
 }
-
-------
-Here are Ad texts:
-Title: "The New Way To Get Design Done"
-Body: "High-growth companies rely on Superside to get good design done and crush their targets. Learn how we can help you out!"
-CTA: "Learn more"
-------
 `;

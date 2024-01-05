@@ -30,7 +30,7 @@ export const ModalContainer: React.FC<{
       style={{ width }}
       className={classNames(
         className,
-        'absolute overflow-y-auto overflow-x-hidden align-middle text-left max-w-full',
+        'absolute overflow-y-auto overflow-x-hidden align-middle text-left',
         'bg-white shadow-xl',
         {
           'left-0 top-1/2 -translate-y-1/2': position === 'left',
@@ -45,7 +45,10 @@ export const ModalContainer: React.FC<{
           'sm:max-w-lg': size === 'lg',
           'sm:max-w-xl': size === 'xl',
           'sm:max-w-2xl': size === '2xl',
-          'sm:max-w-3xl': size === '3xl'
+          'sm:max-w-3xl': size === '3xl',
+          'sm:max-w-4xl': size === '4xl',
+          'sm:max-w-5xl': size === '5xl',
+          'sm:max-w-6xl': size === '6xl'
         },
         { 'h-full': hFull },
         { 'w-full': wFull }

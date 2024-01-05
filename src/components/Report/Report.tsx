@@ -56,8 +56,9 @@ export const Report: React.FC<ReportProps> = (props) => {
               )}
 
               <ReportCreativesModal
+                key={mediaModalData?.[modelData.breakdown]}
                 show={Boolean(isMediaModalShown && modelData.adsAccountId)}
-                modelData={modelData}
+                model={model}
                 adBreakdownData={mediaModalData}
                 onClose={() => setIsMediaModalShown(false)}
               />

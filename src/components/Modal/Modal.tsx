@@ -35,7 +35,7 @@ export const Modal: React.FC<ModalProps> = (props) => {
         size={size}
         animate={animate}
         position={position}
-        className={'sm:my-8 sm:w-full max-h-full'}
+        className={'sm:w-full max-h-[calc(100vh-2rem)]'}
       >
         <Dialog role='alertdialog' className='outline-none relative'>
           {({ close }) => (

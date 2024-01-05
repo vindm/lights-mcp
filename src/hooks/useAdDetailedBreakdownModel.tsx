@@ -161,19 +161,17 @@ export function useAdDetailedBreakdownModel(modelData: any, updateFunction: any)
   // need to rewrite this better, but works as a POC
 
   const modelDataRef = useRef(modelData);
-  const [model, setModel] = useState<AdBreakdownModelValue>(
-    modelData ? init(modelData) : ({} as AdBreakdownModelValue)
-  );
+  const [model, setModel] = useState<AdBreakdownModelValue | null>(init(modelData || {}));
 
   useEffect(() => {
-    if (!modelDataRef.current?.adsAccountId && modelData?.adsAccountId) {
+    if (!modelDataRef.current && modelData) {
       setModel(init(modelData));
       modelDataRef.current = modelData;
     }
   }, [modelData]);
 
   useEffect(() => {
-    if (!model || !modelData?.adsAccountId) {
+    if (!model || !modelData) {
       return;
     }
 

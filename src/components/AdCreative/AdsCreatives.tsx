@@ -1,5 +1,5 @@
 'use client';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import classNames from '#/src/utils/classNames';
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/20/solid';
 import { PhotoIcon } from '@heroicons/react/24/outline';
@@ -16,16 +16,16 @@ interface AdsCreativesProps {
   items: any[];
   countAdId: number;
   adsAccountId: string;
+  onAdChange: (ad: any) => void;
+  onAssetChange: (ad: any) => void;
 }
 
 export default function AdsCreatives(props: AdsCreativesProps) {
-  const { adsAccountId, items, countAdId } = props;
+  const { adsAccountId, items, countAdId, onAdChange, onAssetChange } = props;
 
   const [selected, setSelected] = useState(items[0]?.adId);
   const selectedItemIndex = items.findIndex((it) => it.adId === selected) || 0;
   const selectedItem = items[selectedItemIndex];
-
-  const [brief, setBrief] = useState(null);
 
   const [format, setFormat] = useState<AdFormat>(AdFormat.CREATIVE);
 
@@ -36,14 +36,20 @@ export default function AdsCreatives(props: AdsCreativesProps) {
     setSelected(items[selectedItemIndex - 1 < 0 ? items.length - 1 : selectedItemIndex - 1]?.adId);
   };
 
+  useEffect(() => {
+    if (selectedItemIndex === -1) {
+      setSelected(items[0]?.adId);
+    }
+  }, [items]);
+
+  useEffect(() => {
+    onAdChange(selectedItem);
+  }, [selectedItem]);
+
   return (
     <div className={'flex flex-col'}>
       <div className={'flex flex-col'}>
-        <div
-          className={
-            'flex px-6 py-3 mt-6 border-b border-t border-neutral-2 bg-gray-50 items-center gap-x-3'
-          }
-        >
+        <div className={'flex px-6 py-3 border-b border-neutral-2 bg-gray-50 items-center gap-x-3'}>
           {countAdId > 1 ? (
             <Skeleton active={!items.length} width={'192px'}>
               <AdsSelector items={items} selected={selected} setSelected={setSelected} />
@@ -87,12 +93,11 @@ export default function AdsCreatives(props: AdsCreativesProps) {
             cta={selectedItem?.cta}
             ctaUrl={selectedItem?.landingPage}
             format={format}
-            onBriefGenerated={setBrief}
+            onAssetChange={onAssetChange}
           />
           {countAdId > 1 ? <GalleryNav onClick={next} direction={'next'} /> : null}
         </div>
       </div>
-      {brief ? <Brief brief={brief} /> : null}
     </div>
   );
 }

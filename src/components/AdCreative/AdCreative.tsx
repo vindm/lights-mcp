@@ -30,7 +30,7 @@ export const AdCreative: React.FC<AdCreativeProps> = (props) => {
     cta,
     ctaUrl,
     format = AdFormat.CREATIVE,
-    onBriefGenerated
+    onAssetChange
   } = props;
 
   const [asset, setAsset] = useState<any>(null);
@@ -40,11 +40,6 @@ export const AdCreative: React.FC<AdCreativeProps> = (props) => {
   const { data, isLoading } = useFindMetaAssets({
     adId,
     accountId
-  });
-
-  const handleGenerateBrief = useBriefQuery({
-    asset,
-    onBriefGenerated
   });
 
   useEffect(() => {
@@ -67,6 +62,10 @@ export const AdCreative: React.FC<AdCreativeProps> = (props) => {
       }
     }
   }, [isLoading, data]);
+
+  useEffect(() => {
+    onAssetChange(asset);
+  }, [asset]);
 
   return (
     <ParentSize className={'flex justify-center'}>
@@ -112,11 +111,6 @@ export const AdCreative: React.FC<AdCreativeProps> = (props) => {
               }}
             />
           </Skeleton>
-          <div className={'flex w-96 items-center justify-center'}>
-            <Button color={'secondary'} onClick={handleGenerateBrief}>
-              Generate creative brief
-            </Button>
-          </div>
         </div>
       )}
     </ParentSize>
