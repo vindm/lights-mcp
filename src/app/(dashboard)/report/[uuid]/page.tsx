@@ -22,8 +22,14 @@ type PageProps = {
   };
 };
 
+import { useFlag } from '@unleash/nextjs/client';
+
 export default function Page(props: PageProps) {
   const nameInputRef = React.useRef<HTMLInputElement>(null);
+
+  const isEnabled = useFlag('superads.unelash.test');
+
+  console.log({ isEnabled });
 
   const uuid = props.params.uuid;
 
