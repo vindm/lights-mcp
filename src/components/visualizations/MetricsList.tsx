@@ -17,7 +17,7 @@ export const MetricsList: React.FC<{
       {items.map((item) => {
         const field = modelFields?.find((it) => it.propertyName === item.key);
 
-        return (
+        return field || loading ? (
           <div key={item.key} className={'flex items-center gap-x-1'}>
             {colorScale ? (
               <div
@@ -38,7 +38,7 @@ export const MetricsList: React.FC<{
               <div className={'ml-3'}>{getLabelForBar(item, modelFields)}</div>
             </Skeleton>
           </div>
-        );
+        ) : null;
       })}
     </div>
   );

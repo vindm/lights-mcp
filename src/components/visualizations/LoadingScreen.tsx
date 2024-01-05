@@ -27,32 +27,27 @@ export function LoadingScreen(props: LoadingScreenProps) {
   const finalDelay = isInitialLoading ? 0 : delay;
 
   return (
-    <AnimatePresence>
-      {(isLoading || isInitialLoading) && (
-        <motion.div
-          className={classNames(
-            'bg-white bg-opacity-60 opacity-0 absolute z-20 inset-0',
-            className
-          )}
-          transition={{
-            duration,
-            delay: finalDelay,
-            layout: {
-              type: 'spring'
-            }
-          }}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-        >
-          <div className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'>
-            <Loader size={size} />
-            {/*<div className='text-sm text-center mt-2 '>{statusText} </div>*/}
-            {/*<div className='text-xs text-center'>{statusPercentage}</div>*/}
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    (isLoading || isInitialLoading) && (
+      <motion.div
+        className={classNames('bg-white bg-opacity-60 opacity-0 absolute z-20 inset-0', className)}
+        transition={{
+          duration,
+          delay: finalDelay,
+          layout: {
+            type: 'spring'
+          }
+        }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+      >
+        <div className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'>
+          <Loader size={size} />
+          {/*<div className='text-sm text-center mt-2 '>{statusText} </div>*/}
+          {/*<div className='text-xs text-center'>{statusPercentage}</div>*/}
+        </div>
+      </motion.div>
+    )
   );
 }
 

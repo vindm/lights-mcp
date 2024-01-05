@@ -21,6 +21,7 @@ export const Image: React.FC<ImageProps> = (props) => {
   const [failed, setFailed] = useState(false);
   const [lowFailed, setLowFailed] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [lowLoading, setLowLoading] = useState(true);
 
   return (
     <div
@@ -40,7 +41,13 @@ export const Image: React.FC<ImageProps> = (props) => {
             <div className={'absolute inset-0'}>
               <img
                 src={props.lowSrc}
-                className='max-w-none w-full object-cover'
+                className={classNames(
+                  'max-w-none w-full object-cover transition-opacity',
+                  lowLoading ? 'opacity-0' : 'opacity-1'
+                )}
+                onLoad={(e) => {
+                  setLowLoading(false);
+                }}
                 onError={() => {
                   setLowFailed(true);
                 }}
@@ -50,7 +57,10 @@ export const Image: React.FC<ImageProps> = (props) => {
           )}
           <img
             {...rest}
-            className={classNames('max-w-none w-full object-cover', loading ? 'opacity-0' : '')}
+            className={classNames(
+              'max-w-none w-full object-cover transition-opacity',
+              loading ? 'opacity-0' : 'opacity-1'
+            )}
             onLoad={(e) => {
               setLoading(false);
               props.onLoad?.(e);

@@ -103,7 +103,6 @@ export default function GalleryChart(props: GalleryChartProps) {
           <div
             className={classNames('grid gap-4 py-4')}
             style={{
-              minHeight: props.height,
               gridTemplateColumns: `repeat(${Math.floor(props.width / 250)}, minmax(0, 1fr))`
             }}
           >
@@ -155,7 +154,7 @@ export default function GalleryChart(props: GalleryChartProps) {
                     ) : null}
                     <MetricsList
                       loading={showPlaceholder}
-                      items={keys.map((key) => ({ key, value: item[key] }))}
+                      items={keys.map((key: string) => ({ key, value: item[key] }))}
                       modelFields={modelFields}
                     />
                   </div>
