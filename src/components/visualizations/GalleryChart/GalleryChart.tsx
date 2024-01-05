@@ -136,9 +136,11 @@ export default function GalleryChart(props: GalleryChartProps) {
                       }
                       onClick={() => openData?.(item)}
                     >
-                      <span className={'font-medium text-sm text-gray-900 text-center break-all'}>
-                        {truncateText(item[loadedBreakdown] || 'None', 144)}
-                      </span>
+                      <Skeleton active={showPlaceholder} width={'75%'}>
+                        <span className={'font-medium text-sm text-gray-900 text-center break-all'}>
+                          {truncateText(item[loadedBreakdown] || 'None', 144)}
+                        </span>
+                      </Skeleton>
                     </div>
                   )}
                   <div
