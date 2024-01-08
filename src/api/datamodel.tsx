@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useQuery, useQueryClient, UseQueryResult } from '@tanstack/react-query';
-import { objectHash } from '../../packages/ui/src/utils/objectHash';
+import { objectHash } from '#/packages/ui';
 import { AdBreakdownModel, AdBreakdownModelValue } from '../hooks/AdBreakdownModel';
 import pusher from '../context/pusher';
 import httpClient from './backendHttpClient';

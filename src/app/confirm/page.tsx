@@ -6,8 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import useCognitoConfirmUser, {
   useCognitoResendConfirm
 } from '../../context/session/hooks/useCognitoConfirmUser';
-import { Alert } from '../../../packages/ui/src/components/Alert/Alert';
-import Button from '../../../packages/ui/src/components/Button';
+import { Alert, Button } from '#/packages/ui';
 import { useTemporaryCredentials } from '#/src/context/session/hooks/useTemporaryCredentials';
 import Navigate from '#/src/components/Navigate';
 

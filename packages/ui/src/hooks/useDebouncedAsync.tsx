@@ -3,7 +3,7 @@ import debounce from 'lodash/debounce';
 
 type AsyncFunction<T extends any[]> = (...args: T) => Promise<any>;
 
-function useDebouncedAsync<T extends any[]>(asyncFunction: AsyncFunction<T>, delay = 500) {
+export function useDebouncedAsync<T extends any[]>(asyncFunction: AsyncFunction<T>, delay = 500) {
   const debouncedFunction = useCallback(
     debounce(async (...args: T) => {
       try {
@@ -19,5 +19,3 @@ function useDebouncedAsync<T extends any[]>(asyncFunction: AsyncFunction<T>, del
 
   return debouncedFunction;
 }
-
-export default useDebouncedAsync;

@@ -3,9 +3,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AdBreakdownModel, AdBreakdownModelValue, createInterval } from './AdBreakdownModel';
 import { CalendarDate } from '@internationalized/date';
 import { Breakdown } from '#/src/types/Breakdown';
-import { objectHash } from '#/packages/ui/src/utils/objectHash';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { Workspace } from '#/src/types/Workspace';
 import { ChartType } from '#/src/types/ChartType';
 
 const shouldIncludeThumbnail = (breakdown: Breakdown) =>

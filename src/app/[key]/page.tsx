@@ -1,7 +1,7 @@
 'use client';
 import React from 'react';
+import { Spinner } from '#/packages/ui';
 import { useGetContentItemByPublicKey } from '#/src/api/contentItem';
-import Spinner from '../../../packages/ui/src/components/Spinner/Spinner';
 import { Report } from '../../components/Report/Report';
 
 export default function PublicReportPage(props) {

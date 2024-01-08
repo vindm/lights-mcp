@@ -7,10 +7,9 @@ import React, { useContext, useEffect, useState } from 'react';
 import SelectWorkspaceScreen from '../../components/workspace/SelectWorkspaceScreen';
 import ReconnectAdAccountsScreen from '../../components/adAccount/ReconnectAdAccountsScreen';
 import Navigate from '../../components/Navigate';
-import { useGetWorkspaces } from '#/src/api/workspace';
 import { SessionContext } from '#/src/context/session/SessionContext';
 import AuthenticationLayout from '#/src/components/auth/AuthenticationLayout';
-import Spinner from '#/packages/ui/src/components/Spinner/Spinner';
+import { Spinner } from '#/packages/ui';
 
 interface LayoutProps {
   children: React.ReactNode;

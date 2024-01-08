@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import debounce from 'lodash/debounce';
-import { useLocalStorage } from '#/packages/ui/src/hooks/useLocalStorage';
+import { useLocalStorage } from '#/packages/ui';
 
 export type UseResizableElementProps = {
   minWidth?: number;

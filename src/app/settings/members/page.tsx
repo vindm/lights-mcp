@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { Auth } from 'aws-amplify';
 import { ExclamationCircleIcon, PaperAirplaneIcon } from '@heroicons/react/20/solid';
 import { TrashIcon } from '@heroicons/react/24/outline';
+import { Button, Spinner, Modal, TextInput } from '#/packages/ui';
 import { WorkspaceMember } from '#/src/types/WorkspaceMember';
 import { useGetMembers } from '#/src/api/workspace';
 import {
@@ -11,10 +12,6 @@ import {
   useInviteMember,
   useResendInvitation
 } from '#/src/api/invite';
-import Button from '#/packages/ui/src/components/Button';
-import Spinner from '#/packages/ui/src/components/Spinner/Spinner';
-import { Modal } from '#/packages/ui/src/components/Modal';
-import { TextInput } from '#/packages/ui/src/components/TextInput';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 
 export default function Page() {
