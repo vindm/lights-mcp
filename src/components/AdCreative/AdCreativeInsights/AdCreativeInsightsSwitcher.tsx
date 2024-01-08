@@ -12,7 +12,7 @@ const VIEWS_DECL = {
   },
   [AdCreativeInsightType.BRIEF]: {
     // title: 'Brief',
-    label: 'Brief'
+    label: 'Description'
     // Icon: ArrowTrendingUpIcon
   }
 };
