@@ -1,13 +1,11 @@
 'use client';
+import React, { useEffect, useMemo } from 'react';
+import { ListBox, ListBoxItem } from 'react-aria-components';
+import { AvatarInitials, Button, classNames } from '#/packages/ui';
 import AuthenticationLayout, { AuthLoading } from '../auth/AuthenticationLayout';
 import { useWorkspace } from '../../context/session/hooks/useWorkspace';
 import { useGetWorkspaces } from '#/src/api/workspace';
 import CreateWorkspaceScreen from './CreateWorkspaceScreen';
-import React, { useEffect, useMemo } from 'react';
-import AvatarInitials from '#/src/components/AvatarInitials';
-import Button from '../Button';
-import { ListBox, ListBoxItem } from 'react-aria-components';
-import classNames from 'classnames';
 import { useAnalytics } from '#/src/app/analytics';
 
 export default function SelectWorkspaceScreen() {
@@ -76,8 +74,8 @@ export default function SelectWorkspaceScreen() {
             id={item.id}
             key={item.id}
             className={'hover:bg-neutral-5 w-full block px-2 py-2 text-sm flex gap-x-3 rounded'}
+            icon={item.icon}
           >
-            {typeof item.icon === 'function' ? <item.icon className='h-4 w-4' /> : item.icon}
             {item.label}
           </Button>
         ))}

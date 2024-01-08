@@ -1,12 +1,13 @@
 'use client';
 import React, { useMemo } from 'react';
 import deepClone from 'deep-clone';
+import { Sidebar } from '#/packages/ui';
 import { Breakdown } from '#/src/types/Breakdown';
-import { AdBreakdownModelValue } from '../../hooks/AdBreakdownModel';
+import { AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
 import { useAdDetailedBreakdownModel } from '../../hooks/useAdDetailedBreakdownModel';
-import Sidebar from '#/src/components/Sidebar';
-import { AdBreakdownReport } from '#/src/components/AdBreakdown/AdBreakdownReport';
-import { AdBreakdownTitle } from '#/src/components/AdBreakdown/AdBreakdownTitle';
+import { AdBreakdownReport } from './AdBreakdownReport';
+import { AdBreakdownTitle } from './AdBreakdownTitle';
+import { ChartType } from '#/src/types/ChartType';
 
 interface AdBreakdownSidbarProps {
   data: any;
@@ -24,6 +25,7 @@ export default function AdBreakdownReportSidebar(props: AdBreakdownSidbarProps) 
     return data && modelValue
       ? deepClone({
           ...modelValue,
+          selectedChartType: ChartType.BAR,
           breakdown: Breakdown.AD_ID,
           filters: [
             {
@@ -50,10 +52,11 @@ export default function AdBreakdownReportSidebar(props: AdBreakdownSidbarProps) 
 
   return (
     <Sidebar
-      open={!!data}
-      handleClose={props.closeModal}
+      show={!!data}
       title={<AdBreakdownTitle breakdown={modelValue?.breakdown} data={data} />}
       maxWidth={props.maxWidth}
+      onClose={props.closeModal}
+      resizeStateStorageKey={'breakdown-sidebar-width'}
     >
       <AdBreakdownReport model={model} disabled={props.disabled} countAdId={data?.countAdId} />
     </Sidebar>

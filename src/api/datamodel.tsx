@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
 import { useQuery, useQueryClient, UseQueryResult } from '@tanstack/react-query';
-import { objectHash } from '../utils/objectHash';
-import { AdBreakdownModel, AdBreakdownModelValue, ChartType } from '../hooks/AdBreakdownModel';
+import { objectHash } from '#/packages/ui';
+import { AdBreakdownModel, AdBreakdownModelValue } from '../hooks/AdBreakdownModel';
 import pusher from '../context/pusher';
 import httpClient from './backendHttpClient';
+import { ChartType } from '#/src/types/ChartType';
 
 export function getModelFieldsQueryKey(modelName: string) {
   return ['getModelFields', modelName];
@@ -28,7 +29,8 @@ export function useGetModelFields(accountId?: string): UseQueryResult<ModelField
       return accountId
         ? httpClient.get(`/data/fields?accountId=${accountId}`)
         : Promise.resolve([]);
-    }
+    },
+    enabled: Boolean(accountId)
   });
 }
 
@@ -58,6 +60,7 @@ export function getQueryResultKey(modelData: AdBreakdownModelValue, selectedChar
     'getQueryResult',
     objectHash({
       ...modelData,
+      selectedChartType: null,
       vizAttributes: modelData.vizAttributes?.[selectedChart],
       vizMeasurements: modelData.vizMeasurements?.[selectedChart]
     }),
@@ -80,24 +83,28 @@ export interface AdBreakdownResult {
 export function useGetQueryResult(
   model: AdBreakdownModel,
   selectedChart: ChartType,
-  select?: (data: AdBreakdownResult) => AdBreakdownResult
+  select?: (data: AdBreakdownResult) => AdBreakdownResult,
+  keepPreviousData: boolean
 ): UseQueryResult<AdBreakdownResult> {
   if (!selectedChart) {
     selectedChart = model.modelData.selectedChartType;
   }
 
+  const queryKey = model?.modelData ? getQueryResultKey(model.modelData, selectedChart) : undefined;
+
   const query = useQuery({
-    queryKey: getQueryResultKey(model.modelData, selectedChart),
+    queryKey,
     queryFn: () =>
       httpClient.post(`/data/stats`, {
         ...model.compileForViz(selectedChart),
         workspaceId: model.modelData.workspaceId
       }),
     select,
-    enabled: Boolean(model?.modelData)
+    enabled: Boolean(queryKey),
+    keepPreviousData
   });
 
-  useQueryResultPusher(query.data?.workflowId, getQueryResultKey(model.modelData, selectedChart));
+  useQueryResultPusher(query.data?.workflowId, queryKey);
 
   return query;
 }
@@ -105,7 +112,7 @@ export function useGetQueryResult(
 export function useQueryResultPusher(workflowId?: string, queryKey?: any[]) {
   const queryClient = useQueryClient();
   return useEffect(() => {
-    if (workflowId) {
+    if (workflowId && queryKey) {
       const channel = pusher.subscribe(workflowId);
       const unsubscribe = () => {
         channel.unbind('job.status');
@@ -121,15 +128,17 @@ export function useQueryResultPusher(workflowId?: string, queryKey?: any[]) {
 
       return unsubscribe;
     }
-  }, [workflowId]);
+  }, [workflowId, queryKey]);
 }
 
-export function useFindMetaAssets(props: { adId: string; accountId: string }) {
+export function useFindMetaAssets(props: { adId?: string; accountId: string }) {
   return useQuery({
-    enabled: Boolean(props.adId && props.accountId),
     queryKey: ['meta-media', props.adId, props.accountId],
     queryFn: () =>
-      httpClient.get(`/data/meta-assets?adId=${props.adId}&accountId=${props.accountId}`)
+      httpClient.get(`/data/meta-assets?adId=${props.adId}&accountId=${props.accountId}`),
+    enabled: Boolean(props.adId && props.accountId),
+    refetchOnWindowFocus: false,
+    refetchOnMount: false
   });
 }
 

@@ -2,7 +2,7 @@ import React, { useCallback, useState } from 'react';
 import { ParentSize } from '@visx/responsive';
 import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
 import { ReportVisualizations } from '#/src/components/Report/ReportVisualizations';
-import { AdBreakdownReportCreativesModal } from './AdBreakdownReportCreativesModal';
+import { AdCreativesModal } from '#/src/components/AdCreative/AdCreativesModal';
 
 export const AdBreakdownReport: React.FC<{
   model: AdBreakdownModel;
@@ -21,10 +21,11 @@ export const AdBreakdownReport: React.FC<{
 
   return (
     <div>
-      <AdBreakdownReportCreativesModal
-        show={isMediaModalShown}
-        adData={mediaModalData}
-        modelData={modelData}
+      <AdCreativesModal
+        key={mediaModalData?.[modelData.breakdown]}
+        show={Boolean(isMediaModalShown && modelData.adsAccountId)}
+        model={model}
+        adBreakdownData={mediaModalData}
         onClose={() => setIsMediaModalShown(false)}
       />
 

@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { classNames } from '#/src/utils/classNames';
+import { classNames } from '#/packages/ui';
 import { AdAccountGridController } from '#/src/components/adAccount/AdAccountGridController';
 
 export function DataSourceForm(props) {

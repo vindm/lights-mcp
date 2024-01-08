@@ -1,6 +1,5 @@
 'use client';
 import React, { useMemo, useRef } from 'react';
-import classNames from 'classnames';
 import {
   createColumnHelper,
   flexRender,
@@ -8,31 +7,36 @@ import {
   getSortedRowModel,
   useReactTable
 } from '@tanstack/react-table';
+import { classNames, pluralize, objectHash, useScrollSync, Tooltip, Skeleton } from '#/packages/ui';
 import { AdBreakdownResult, MeasurementOption, ModelFields } from '#/src/api/datamodel';
 import { FieldQuery } from '#/src/types/FieldQuery';
 import { Breakdown } from '#/src/types/Breakdown';
-import { pluralize } from '#/src/utils/pluralize';
-import { objectHash } from '#/src/utils/objectHash';
-import { AdBreakdownModel, ChartType } from '#/src/hooks/AdBreakdownModel';
-import { useScrollSync } from '#/src/hooks/useScrollSync';
-import { Tooltip } from '#/src/components/Tooltip';
-import {
-  getMetricCardDataFromField,
-  MetricCard,
-  MetricCardProps
-} from '#/src/components/metrics/MetricCard';
+import { ChartType } from '#/src/types/ChartType';
+import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
+import { getMetricCardDataFromField, MetricCard } from '#/src/components/metrics/MetricCard';
 import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
 import { formatValue } from '../utils';
 import { ItemVisualized, MeasurementVisualized } from '../types';
-import { getCellSize, getFieldDefaultColumnSize, getHeaderSize } from './utils';
+import { Thumbnail } from '../Thumbnail';
+import {
+  buildPlaceholderDataFields,
+  CELL_PLACEHOLDER,
+  getCellSize,
+  getFieldDefaultColumnSize,
+  getHeaderSize,
+  getPlaceholderData
+} from './utils';
 import { MeasurementSelectionCheckbox } from './MeasurementSelectionCheckbox';
 import { ItemSelectionCheckbox } from './ItemSelectionCheckbox';
 import { AllItemsSelectionCheckbox } from './AllItemsSelectionCheckbox';
-import { Thumbnail } from '../Thumbnail';
 import { ColSorter } from './ColSorter';
 import { ColResizer } from './ColResizer';
+import { CellSkeleton } from './CellSkeleton';
 
 const columnHelper = createColumnHelper<any>();
+
+const excludedDimensions = ['countAdId', 'thumbnailUrl', 'largeThumbnailUrl'];
+const nonMetricHeders = ['adName', 'adsetName', 'campaignName', 'facebookPageName'];
 
 interface AdBreakdownTableProps {
   data?: AdBreakdownResult;
@@ -52,11 +56,9 @@ interface AdBreakdownTableProps {
   visualizedMeasurementsLimit: number;
   visualizedMeasurementsColorScale: (key: string) => string;
   onVisualizedMeasurementsChanged: (items: MeasurementVisualized[]) => void;
-  openData: (item: any) => void;
-  openMedia: (item: any) => void;
+  openData?: (item: any) => void;
+  openMedia?: (item: any) => void;
 }
-
-const CELL_PLACEHOLDER = 'LOADING';
 
 export function AdBreakdownTable(props: AdBreakdownTableProps) {
   const {
@@ -74,27 +76,25 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     visualizedMeasurementsLimit,
     visualizedMeasurementsColorScale,
     onVisualizedMeasurementsChanged,
-    countAdId = 3,
+    countAdId = 8,
     openData,
     openMedia
   } = props;
 
   const modelData = model.modelData;
 
-  const dataFields = useMemo(() => {
-    const dataFields = model
+  const dataFields: ModelFields[] = useMemo(() => {
+    const fields = model
       .compileForViz(ChartType.TABLE)
       .fields.filter((it: FieldQuery) => !['FILTER', 'SORT'].includes(it.type))
       .map((it: FieldQuery) => it.name)
-      .filter((it: FieldQuery['name']) => it != 'countAdId' && it != 'thumbnailUrl')
+      .filter((it: FieldQuery['name']) => !excludedDimensions.includes(it));
+
+    const dataFields = fields
       .map((k: FieldQuery['name']) => (modelFields || []).find((it) => k == it.propertyName))
       .filter(Boolean);
 
-    return dataFields?.length
-      ? dataFields
-      : new Array(5).fill('').map((item, i) => ({
-          propertyName: `placeholder_${i}`
-        }));
+    return dataFields?.length ? dataFields : buildPlaceholderDataFields(fields);
   }, [model, modelFields]);
 
   const columns = useMemo(
@@ -125,24 +125,17 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
 
   const queryResultMemo = useMemo(() => queryResult?.result || [], [queryResult]);
 
-  const placeholderData = useMemo(() => {
-    const placeholderCells = dataFields.reduce(
-      (acc: Record<string, string>, field: ModelFields) => ({
-        ...acc,
-        [field.propertyName]: CELL_PLACEHOLDER
-      }),
-      {}
-    );
-
-    return new Array(countAdId).fill(placeholderCells);
-  }, [dataFields]);
+  const placeholderData = useMemo(
+    () => getPlaceholderData(dataFields, countAdId),
+    [dataFields, countAdId]
+  );
 
   const table = useReactTable({
     data: isLoading ? placeholderData : queryResultMemo,
     columns,
     defaultColumn: {
       minSize: 50,
-      size: Number.MAX_SAFE_INTEGER,
+      size: 150,
       maxSize: Number.MAX_SAFE_INTEGER
     },
     columnResizeMode: 'onChange',
@@ -273,6 +266,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                         >
                           {isFirstHeader ? (
                             <AllItemsSelectionCheckbox
+                              isLoading={isLoading}
                               isDisabled={props.disabled}
                               label={header.column.columnDef.meta?.label}
                               visualizedItems={visualizedItems}
@@ -282,31 +276,41 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                             <div
                               className={'flex grow shrink truncate items-center gap-x-2 h-full'}
                             >
-                              <MeasurementSelectionCheckbox
-                                itemId={header.id}
-                                isDisabled={props.disabled}
-                                limit={visualizedMeasurementsLimit}
-                                visualizedMeasurements={visualizedMeasurements}
-                                color={visualizedMeasurementsColorScale(header.id)}
-                                onChange={(isSelected) => {
-                                  onVisualizedMeasurementsChanged(
-                                    isSelected
-                                      ? [...visualizedMeasurements, header.id]
-                                      : visualizedMeasurements.filter((it) => it !== header.id)
-                                  );
-                                }}
-                              />
+                              {nonMetricHeders.includes(header.id) ? null : (
+                                <MeasurementSelectionCheckbox
+                                  itemId={header.id}
+                                  isLoading={isLoading}
+                                  isDisabled={props.disabled}
+                                  limit={visualizedMeasurementsLimit}
+                                  visualizedMeasurements={visualizedMeasurements}
+                                  color={visualizedMeasurementsColorScale(header.id)}
+                                  onChange={(isSelected) => {
+                                    onVisualizedMeasurementsChanged(
+                                      isSelected
+                                        ? [...visualizedMeasurements, header.id]
+                                        : visualizedMeasurements.filter((it) => it !== header.id)
+                                    );
+                                  }}
+                                />
+                              )}
                               <div
                                 className={'flex flex-1 h-full items-center truncate'}
                                 data-tooltip-id={`th-tooltip-${header.id}`}
                               >
-                                <span className={'truncate'}>
-                                  {flexRender(header.column.columnDef.header, header.getContext())}
-                                </span>
+                                {isLoading ? (
+                                  <Skeleton width={'75%'} size={'2xs'} />
+                                ) : (
+                                  <span className={'truncate'}>
+                                    {flexRender(
+                                      header.column.columnDef.header,
+                                      header.getContext()
+                                    )}
+                                  </span>
+                                )}
                               </div>
                             </div>
                           )}
-                          <ColSorter sortDir={header.column.getIsSorted()} />
+                          {isLoading ? null : <ColSorter sortDir={header.column.getIsSorted()} />}
                         </div>
                         {isLastHeader ? null : (
                           <ColResizer
@@ -346,7 +350,9 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                         style={{ width: getCellSize(cellIndex, visibleCells, props.width) }}
                         className={classNames(
                           'truncate p-0 text-sm text-gray-900 ',
-                          isFirstCell ? 'sticky left-0 z-10 bg-white' : '',
+                          isFirstCell
+                            ? 'sticky left-0 z-10 bg-white hover:bg-gray-100 border-l border-transparent hover:border-neutral-2'
+                            : '',
                           isLastRow
                             ? isFirstCell
                               ? 'rounded-bl'
@@ -357,13 +363,14 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                         )}
                       >
                         {cell.getValue() === CELL_PLACEHOLDER ? (
-                          <div className={'px-2 py-2 animate-pulse'}>
-                            <div className='h-10 bg-secondary-1 rounded-md w-full'></div>
-                          </div>
+                          <CellSkeleton
+                            isFirstCell={isFirstCell}
+                            includeThumbnail={model.includeThumbnail()}
+                          />
                         ) : isFirstCell ? (
-                          <div className='flex shrink px-3 py-2 content-center border-r border-neutral-2 items-center'>
+                          <div className='flex shrink content-center border-r border-neutral-2 items-center'>
                             <ItemSelectionCheckbox
-                              className={'mr-3'}
+                              className={'mx-3 my-2'}
                               item={row.original}
                               isDisabled={props.disabled}
                               limit={visualizedItemsLimit}
@@ -374,16 +381,16 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                             />
                             {row.original.thumbnailUrl ? (
                               <Thumbnail
-                                className={'w-12 h-12 mr-2 rounded'}
+                                className={'w-12 h-12 mr-2 my-2 rounded'}
                                 src={row.original.thumbnailUrl}
                                 width={48}
                                 height={48}
-                                onClick={() => openMedia(row.original)}
+                                onClick={() => openMedia?.(row.original)}
                               />
                             ) : null}
                             <div
-                              className='truncate cursor-pointer flex-1 flex flex-col justify-center'
-                              onClick={() => openData(row.original)}
+                              className='truncate cursor-pointer flex-1 flex flex-col justify-center mr-3 py-3'
+                              onClick={() => openData?.(row.original)}
                             >
                               <span className={'truncate font-medium'}>
                                 {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -395,6 +402,28 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                                     {pluralize(row.original.countAdId, 'ad')}
                                   </span>
                                 )}
+                              {/*{modelData.breakdown === Breakdown.AD_ID*/}
+                              {/*  ? row.original.adName && (*/}
+                              {/*      <>*/}
+                              {/*        <span className='truncate font-medium'>*/}
+                              {/*          {row.original.adName}*/}
+                              {/*        </span>*/}
+                              {/*        <span className={'text-gray-500 text-xs my-0.5'}>*/}
+                              {/*          {flexRender(cell.column.columnDef.cell, cell.getContext())}*/}
+                              {/*        </span>*/}
+                              {/*      </>*/}
+                              {/*    )*/}
+                              {/*  : row.original.countAdId && (*/}
+                              {/*      <>*/}
+                              {/*        <span className={'truncate font-medium'}>*/}
+                              {/*          {flexRender(cell.column.columnDef.cell, cell.getContext())}*/}
+                              {/*        </span>*/}
+                              {/*        <span className='text-gray-500 text-sm'>*/}
+                              {/*          {row.original.countAdId}{' '}*/}
+                              {/*          {pluralize(row.original.countAdId, 'ad')}*/}
+                              {/*        </span>*/}
+                              {/*      </>*/}
+                              {/*    )}*/}
                             </div>
                           </div>
                         ) : (

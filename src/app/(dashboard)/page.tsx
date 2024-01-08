@@ -2,21 +2,15 @@
 import React, { useState } from 'react';
 import { EllipsisHorizontalIcon, QueueListIcon } from '@heroicons/react/20/solid';
 import { InformationCircleIcon } from '@heroicons/react/24/outline';
-import Link from 'next/link';
+import { Progressbar, Button, Spinner, DropdownButtonsMenu, Modal, Skeleton } from '#/packages/ui';
 import { platformOptions } from '#/src/constants/PlatformOptions';
 import {
   useGetAdAccounts,
   useGetAdAccountsImportStatus,
   useTriggerAdAccountsJob
 } from '#/src/api/workspace';
-import { Progressbar } from '#/src/components/Progressbar';
-import { Button } from '#/src/components/Button';
-import { Spinner } from '#/src/components/Spinner';
 import { PageHeader } from '#/src/components/Page/PageHeader';
-import DropdownButtonsMenu from '../../components/Dropdown/DropdownButtonsMenu';
-import { Modal } from '#/src/components/Modal';
 import { useFindPromotedPages } from '#/src/api/datamodel';
-import { Skeleton } from '#/src/components/Skeleton/Skeleton';
 
 function Page() {
   const { data, isLoading, isSuccess } = useGetAdAccounts();
@@ -41,7 +35,7 @@ function Page() {
               platform.
             </p>
           </div>
-          <Button component={Link} href={'/settings/datasources'} color={'secondary'}>
+          <Button to={'/settings/datasources'} color={'secondary'}>
             Manage your accounts
           </Button>
         </div>
@@ -82,7 +76,7 @@ const ConnectAccount = () => {
     >
       <QueueListIcon className={'w-16 h-16 text-neutral-3'} />
       <h1 className={'my-6 text-gray-750 text-xl'}>You haven't connected any Ad Accounts yet</h1>
-      <Button component={Link} size={'lg'} color={'primary'} href={'/settings/datasources'}>
+      <Button size={'lg'} color={'primary'} to={'/settings/datasources'}>
         Add your accounts
       </Button>
     </div>

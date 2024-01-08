@@ -1,15 +1,9 @@
 import React from 'react';
-import { AdCreativeAsset } from '#/src/components/AdCreative/AdCreativeAsset';
+import { AdCreativeMedia } from '#/src/components/AdCreative/AdCreativeAsset';
+import type { AdCreativeAsset } from '#/src/components/AdCreative/types';
 
 export const Creative: React.FC<{
-  asset: {
-    id: string;
-    type: string;
-    source: string;
-    embedHtml?: string;
-    width: number;
-    height: number;
-  };
+  asset?: AdCreativeAsset;
   width: number;
   isLoading?: boolean;
   onLoad: () => void;
@@ -17,9 +11,9 @@ export const Creative: React.FC<{
   const { asset, width, isLoading, onLoad } = props;
 
   return (
-    <div className={'w-full overflow-hidden rounded-lg shadow-lg bg-white'}>
+    <div className={'w-full overflow-hidden rounded-lg shadow-xl bg-white'}>
       {asset && width ? (
-        <AdCreativeAsset width={width} asset={asset} onLoad={onLoad} />
+        <AdCreativeMedia width={width} asset={asset} onLoad={onLoad} />
       ) : (
         <div className={'w-full aspect-square flex justify-center items-center'}>
           {isLoading || !width ? null : (

@@ -1,12 +1,13 @@
 'use client';
-import React, {useCallback, useEffect} from 'react';
+import React, { useCallback, useEffect } from 'react';
 import AuthenticationLayout from '../../components/auth/AuthenticationLayout';
-import {FieldValues, useForm} from 'react-hook-form';
-import {useRouter, useSearchParams} from 'next/navigation';
-import useCognitoConfirmUser, {useCognitoResendConfirm} from '../../context/session/hooks/useCognitoConfirmUser';
-import {Alert} from '../../components/Alert';
-import Button from '../../components/Button';
-import {useTemporaryCredentials} from "#/src/context/session/hooks/useTemporaryCredentials";
+import { FieldValues, useForm } from 'react-hook-form';
+import { useRouter, useSearchParams } from 'next/navigation';
+import useCognitoConfirmUser, {
+  useCognitoResendConfirm
+} from '../../context/session/hooks/useCognitoConfirmUser';
+import { Alert, Button } from '#/packages/ui';
+import { useTemporaryCredentials } from '#/src/context/session/hooks/useTemporaryCredentials';
 import Navigate from '#/src/components/Navigate';
 
 export default function Page() {
@@ -35,8 +36,8 @@ export default function Page() {
         }
         navigate.replace('/');
       } catch (e: any) {
-        if (e.name == "CodeMismatchException") {
-          setError('root.apiError', {...e, message: e.message});
+        if (e.name == 'CodeMismatchException') {
+          setError('root.apiError', { ...e, message: e.message });
         } else {
           setError('root.apiError', e);
         }
@@ -51,12 +52,10 @@ export default function Page() {
     }
   }, []);
 
-    if (!temporaryCredentials) {
-        // no credentials, as the session was reloaded
-        return <Navigate to={`/login?next=${nextUrl}`}/>
-    }
-
-
+  if (!temporaryCredentials) {
+    // no credentials, as the session was reloaded
+    return <Navigate to={`/login?next=${nextUrl}`} />;
+  }
 
   return (
     <AuthenticationLayout header='Confirm your email'>
@@ -86,8 +85,15 @@ export default function Page() {
         {errors.root?.apiError && <Alert>{errors?.root?.apiError?.message}</Alert>}
         <div>
           <div>
-            <Button size='lg' color='primary' type='submit' flex={true} justify={"center"} isLoading={isSubmitting}
-                    wFull>
+            <Button
+              size='lg'
+              color='primary'
+              type='submit'
+              flex={true}
+              justify={'center'}
+              isLoading={isSubmitting}
+              wFull
+            >
               {isSubmitting ? 'Submitting...' : 'Submit'}
             </Button>
           </div>

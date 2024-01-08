@@ -1,53 +1,56 @@
 import React from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { Loader, classNames } from '#/packages/ui';
 import { AdBreakdownResult } from '#/src/api/datamodel';
-import Loader from '#/src/components/Loader/Loader';
-import classNames from 'classnames';
 
 type LoadingScreenProps = {
   size?: 'small' | 'medium' | 'large';
   queryResult?: AdBreakdownResult;
   isLoading?: boolean;
   isInitialLoading?: boolean;
+  duration?: number;
+  delay?: number;
   className?: string;
 };
 
-export function LoadingScreen(props: LoadingScreenProps) {
-  const { size = 'large', className, queryResult, isLoading, isInitialLoading } = props;
-  const { completed, percentage, status } = queryResult || {};
-  // const statusText = parseToNaturalLanguage(status || '');
-  // const statusPercentage =
-  //   percentage == undefined || percentage == 1 ? '' : `${Math.round((percentage || 0) * 100)} %`;
-  const duration = isInitialLoading ? 0 : 0.5;
+export const LoadingScreen: React.FC<LoadingScreenProps> = (props) => {
+  const {
+    size = 'large',
+    duration = 0.35,
+    delay = 0.35,
+    className,
+    isLoading,
+    isInitialLoading
+  } = props;
+
+  const finalDelay = isInitialLoading ? 0 : delay;
 
   return (
-    <AnimatePresence>
-      {(isLoading || isInitialLoading) && (
-        <motion.div
-          className={classNames(
-            'bg-white bg-opacity-60 opacity-0 absolute z-10 inset-0',
-            className
-          )}
-          transition={{
-            duration,
-            layout: {
-              type: 'spring'
-            }
-          }}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-        >
-          <div className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'>
-            <Loader size={size} />
-            {/*<div className='text-sm text-center mt-2 '>{statusText} </div>*/}
-            {/*<div className='text-xs text-center'>{statusPercentage}</div>*/}
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    (isLoading || isInitialLoading) && (
+      <motion.div
+        className={classNames('bg-white bg-opacity-60 opacity-0 absolute z-20 inset-0', className)}
+        transition={{
+          duration,
+          delay: finalDelay,
+          layout: {
+            type: 'spring'
+          }
+        }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+      >
+        <div className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'>
+          <Loader size={size} />
+          {/*<div className='text-sm text-center mt-2 '>{statusText} </div>*/}
+          {/*<div className='text-xs text-center'>{statusPercentage}</div>*/}
+        </div>
+      </motion.div>
+    )
   );
-}
+};
+
+export default LoadingScreen;
 
 function parseToNaturalLanguage(s: string) {
   // Split by underscore

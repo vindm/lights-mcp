@@ -1,20 +1,14 @@
 import React from 'react';
-import classNames from 'classnames';
 import {
   ArrowTrendingUpIcon,
   ChartBarIcon,
   TableCellsIcon,
   Squares2X2Icon
 } from '@heroicons/react/20/solid';
-import { ChartType } from '#/src/hooks/AdBreakdownModel';
-import Button from '#/src/components/Button';
+import { ButtonGroup } from '#/packages/ui';
+import { ChartType } from '#/src/types/ChartType';
 
-const VIEWS = [
-  ChartType.BAR,
-  ChartType.LINE
-  // ChartType.GALLERY
-  // ChartType.TABLE
-];
+const VIEWS = [ChartType.BAR, ChartType.LINE, ChartType.GALLERY];
 
 const VIEWS_DECL = {
   [ChartType.BAR]: {
@@ -38,31 +32,11 @@ const VIEWS_DECL = {
 export const ReportViewSwitcher = (props) => {
   const { value, onChange } = props;
 
-  return (
-    <span className='isolate inline-flex rounded-md shadow-sm'>
-      {VIEWS.map((view, i) => {
-        const { Icon, title } = VIEWS_DECL[view];
+  const options = VIEWS.map((view, i) => {
+    const { Icon, title } = VIEWS_DECL[view];
 
-        return (
-          <Button
-            key={view}
-            tip={title}
-            size={'sm'}
-            isActive={view === value}
-            className={classNames(
-              'relative -ml-px inline-flex rounded-none focus-visible:ring-offset-0',
-              i === 0 ? 'rounded-l' : '',
-              i === VIEWS.length - 1 ? 'rounded-r' : '',
-              view === value
-                ? 'bg-black text-white'
-                : 'bg-white hover:bg-gray-50 border border-black'
-            )}
-            onClick={() => onChange(view)}
-          >
-            <Icon className='h-4 w-4' />
-          </Button>
-        );
-      })}
-    </span>
-  );
+    return { id: view, Icon, title };
+  });
+
+  return <ButtonGroup options={options} value={value} onChange={onChange} />;
 };

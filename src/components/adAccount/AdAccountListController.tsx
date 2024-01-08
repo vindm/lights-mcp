@@ -1,10 +1,10 @@
 'use client';
-import {useCallback, useState} from 'react';
+import { useCallback, useState } from 'react';
+import { classNames } from '#/packages/ui';
 import fbLoginConfig from '../../config/fbLoginConfig';
 import metaIcon from '../../assets/platforms/meta.svg';
 import tiktokIcon from '../../assets/platforms/tiktok.svg';
-import {ConnectWithFacebookModal} from './ConnectWithFacebookModal';
-import {classNames} from '../../utils/classNames';
+import { ConnectWithFacebookModal } from './ConnectWithFacebookModal';
 
 declare const FB: any;
 
@@ -58,7 +58,7 @@ export function AdAccountListController(props: AdAccountListControllerProps) {
           console.log('Not logged in.');
         }
       },
-        {scope: fbLoginConfig.scope} /*fbLoginConfig*/
+      { scope: fbLoginConfig.scope } /*fbLoginConfig*/
     );
   }, []);
 

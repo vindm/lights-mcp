@@ -1,13 +1,9 @@
 import { FieldQuery } from '../types/FieldQuery';
-import { useEffect, useMemo, useState } from 'react';
-import {
-  AdBreakdownModel,
-  AdBreakdownModelValue,
-  ChartType,
-  createInterval
-} from './AdBreakdownModel';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AdBreakdownModel, AdBreakdownModelValue, createInterval } from './AdBreakdownModel';
 import { CalendarDate } from '@internationalized/date';
 import { Breakdown } from '#/src/types/Breakdown';
+import { ChartType } from '#/src/types/ChartType';
 
 const shouldIncludeThumbnail = (breakdown: Breakdown) =>
   [
@@ -90,6 +86,7 @@ function createAdBreakdownObj(
         adsAccountId: modelData.adsAccountId,
         fields: [
           this.includeThumbnail() && { name: 'thumbnailUrl', type: 'ANY_VALUE' },
+          this.includeThumbnail() && { name: 'largeThumbnailUrl', type: 'ANY_VALUE' },
           { name: modelData.breakdown, type: 'DIMENSION' },
           ...modelData.vizAttributes[viz].map((it) => ({ name: it, type: 'DIMENSION' })),
           //...period.map(it => ({name: it.name, type: "FILTER", sql: it.sql})),
@@ -159,12 +156,25 @@ function init(initValue: any): AdBreakdownModelValue {
 
 export function useAdDetailedBreakdownModel(modelData: any, updateFunction: any): AdBreakdownModel {
   // need to rewrite this better, but works as a POC
-  const [model, setModel] = useState<AdBreakdownModelValue>(
-    modelData ? init(modelData) : ({} as AdBreakdownModelValue)
+
+  const modelDataRef = useRef(modelData);
+  const [model, setModel] = useState<AdBreakdownModelValue | null>(
+    modelData ? init(modelData) : null
   );
 
   useEffect(() => {
-    model && updateFunction(model);
+    if (!modelDataRef.current && modelData) {
+      setModel(init(modelData));
+      modelDataRef.current = modelData;
+    }
+  }, [modelData]);
+
+  useEffect(() => {
+    if (!model || !modelData) {
+      return;
+    }
+
+    updateFunction(model);
   }, [model]);
 
   return useMemo(

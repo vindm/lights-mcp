@@ -1,7 +1,7 @@
 import React from 'react';
+import { Tooltip } from '#/packages/ui';
 import { Checkbox, CheckboxProps } from '#/src/components/visualizations/AdBreakdownTable/Checkbox';
 import { ItemVisualized } from '#/src/components/visualizations/types';
-import { Tooltip } from '#/src/components/Tooltip';
 
 export const ItemSelectionCheckbox: React.FC<
   CheckboxProps & {

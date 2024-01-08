@@ -11,7 +11,7 @@ import {
   DropdownMenuSearchEmptyResult,
   DropdownMenuSearchField,
   DropdownMenuSeparatorPlaceholder
-} from '#/src/components/Dropdown';
+} from '#/packages/ui';
 import { getMetricCardDataFromField, MetricCard } from '#/src/components/metrics/MetricCard';
 
 type MetricsDropdownOption = {
@@ -103,12 +103,8 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
         setFilter('');
         setOpen(isOpen);
       }}
-      label={
-        <>
-          Add metric
-          <PlusIcon className='h-4 w-4 text-gray-500' />
-        </>
-      }
+      ToggleIcon={selectionMode === 'multiple' ? PlusIcon : undefined}
+      label={'Add metric'}
       {...rest}
     >
       <DropdownMenuSearchField

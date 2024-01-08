@@ -1,7 +1,6 @@
 import React from 'react';
 import { Breakdown } from '#/src/types/Breakdown';
-import { pluralize } from '#/src/utils/pluralize';
-import { Tooltip, TooltipProps } from '#/src/components/Tooltip';
+import { pluralize, Tooltip, TooltipProps } from '#/packages/ui';
 import { Thumbnail } from './Thumbnail';
 
 export type ChartTooltipProps = TooltipProps & {

@@ -1,17 +1,18 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Thumbnail } from '#/src/components/visualizations/Thumbnail';
 import {
   Dropdown,
   DropdownLabel,
   DropdownMenu,
   DropdownMenuKey,
   DropdownMenuSearchField
-} from '#/src/components/Dropdown';
+} from '#/packages/ui';
+import { Thumbnail } from '#/src/components/visualizations/Thumbnail';
+import { AdCreative } from '#/src/components/AdCreative/types';
 
 export const AdsSelector: React.FC<{
-  items?: { adId: string; adName: string; thumbnailUrl: string }[];
-  selected: string;
-  setSelected: (selected: string) => void;
+  items?: AdCreative[];
+  selected: AdCreative['adId'];
+  setSelected: (selected: AdCreative['adId']) => void;
 }> = (props) => {
   const { items = [], selected, setSelected } = props;
 
@@ -50,6 +51,7 @@ export const AdsSelector: React.FC<{
 
   return (
     <Dropdown
+      size={'sm'}
       open={open}
       withChevron
       color={'tertiary'}

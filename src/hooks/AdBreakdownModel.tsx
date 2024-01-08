@@ -2,28 +2,16 @@
     This file translates a graphical representation of the ad breakdown into a BI query.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { FieldQuery } from '../types/FieldQuery';
 import { CalendarDate, getLocalTimeZone, today } from '@internationalized/date';
 import { Breakdown } from '#/src/types/Breakdown';
 import { Workspace } from '#/src/types/Workspace';
+import { ChartType } from '#/src/types/ChartType';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { BAR_METRICS_LIMIT } from '#/src/components/visualizations/BarChart/utils';
 import { LINE_METRICS_LIMIT } from '#/src/components/visualizations/LineChart/uitls';
 import { GALLERY_METRICS_LIMIT } from '#/src/components/visualizations/GalleryChart/utils';
-
-export enum ChartType {
-  BAR = 'BAR',
-  LINE = 'LINE',
-  TABLE = 'TABLE',
-  GALLERY = 'GALLERY'
-}
-
-export enum Platform {
-  ALL = 'ALL',
-  META = 'META',
-  TIKTOK = 'TIKTOK'
-}
 
 export interface AdBreakdownModelValue {
   workspaceId: string;
@@ -83,10 +71,9 @@ export function createInterval(days) {
   return { start: t.subtract({ days }), end: t };
 }
 
-function init(
-  initValue: Partial<AdBreakdownModelValue>,
-  workspace: Workspace
-): AdBreakdownModelValue {
+function init(value: Partial<AdBreakdownModelValue>, workspace: Workspace): AdBreakdownModelValue {
+  const initValue = value || {};
+
   const barVizMeasurements = initValue.vizMeasurements?.BAR?.slice(0, BAR_METRICS_LIMIT);
   const lineVizMeasurements = initValue.vizMeasurements?.LINE?.slice(0, LINE_METRICS_LIMIT);
   const galleryVizMeasurements = initValue.vizMeasurements?.GALLERY?.slice(
@@ -96,10 +83,10 @@ function init(
   const tableVizMeasurements = initValue.vizMeasurements?.TABLE;
 
   return {
-    workspaceId: initValue.workspaceId || workspace?.id,
+    workspaceId: initValue.workspaceId || workspace.id,
     adsAccountId:
       initValue.adsAccountId ||
-      (workspace.adsAccount.length > 0 ? workspace?.adsAccount[0].id : undefined),
+      (workspace.adsAccount.length > 0 ? workspace.adsAccount[0].id : undefined),
     period: initValue.period?.start ? createPeriod(initValue.period) : createInterval(14),
     breakdown: initValue.breakdown || Breakdown.AD_NAME,
     measurements: [
@@ -108,14 +95,12 @@ function init(
     ],
     filters: initValue.filters || [],
     sort: initValue.sort || [{ field: 'spend', direction: 'DESC' }],
-    selectedChartType: initValue.selectedChartType || ChartType.BAR,
+    selectedChartType: initValue.selectedChartType || (value ? ChartType.BAR : null),
     vizMeasurements: {
       BAR: barVizMeasurements?.length ? barVizMeasurements : ['spend', 'clicks'],
       LINE: lineVizMeasurements?.length ? lineVizMeasurements : ['spend'],
       GALLERY: galleryVizMeasurements?.length ? galleryVizMeasurements : ['spend', 'clicks'],
-      TABLE: tableVizMeasurements?.length
-        ? tableVizMeasurements
-        : ['spend', 'clicks', 'views', 'reach']
+      TABLE: tableVizMeasurements?.length ? tableVizMeasurements : ['spend', 'clicks', 'reach']
     },
     vizAttributes: {
       BAR: initValue.vizAttributes?.BAR || [],
@@ -197,10 +182,14 @@ function createAdBreakdownObj(
         adsAccountId: this.modelData.adsAccountId,
         fields: [
           this.includeThumbnail() && { name: 'thumbnailUrl', type: 'ANY_VALUE' },
+          this.includeThumbnail() &&
+            viz === ChartType.GALLERY && { name: 'largeThumbnailUrl', type: 'ANY_VALUE' },
+          // this.includeThumbnail() &&
+          //   viz === ChartType.GALLERY && { name: 'assetType', type: 'ANY_VALUE' },
           { name: modelData.breakdown, type: 'DIMENSION' },
           ...modelData.vizAttributes[viz].map((it) => ({ name: it, type: 'DIMENSION' })),
           ...modelData.vizMeasurements[viz].map((it) => ({ name: it })),
-          viz == 'LINE' && { name: 'dateStart', type: 'DIMENSION' },
+          viz == ChartType.LINE && { name: 'dateStart', type: 'DIMENSION' },
           { name: 'countAdId' },
           ...modelData.sort.map((it) => ({
             name: it.field,
@@ -219,12 +208,25 @@ function createAdBreakdownObj(
   };
 }
 
-export function useAdBreakdownModel(modelData: any, updateFunction: any): AdBreakdownModel {
+export function useAdBreakdownModel(modelData: null | any, updateFunction: any): AdBreakdownModel {
   // need to rewrite this better, but works as a POC
-  const workspace = useWorkspace()[0];
-  const [model, setModel] = useState<AdBreakdownModelValue>(init(modelData, workspace));
+  const workspace = useWorkspace()[0] as Workspace;
+
+  const modelDataRef = useRef(modelData);
+  const [model, setModel] = useState<AdBreakdownModelValue | null>(init(modelData, workspace));
 
   useEffect(() => {
+    if (!modelDataRef.current && modelData) {
+      setModel(init(modelData, workspace));
+      modelDataRef.current = modelData;
+    }
+  }, [modelData, workspace]);
+
+  useEffect(() => {
+    if (!model || !modelData) {
+      return;
+    }
+
     updateFunction(model);
   }, [model]);
 

@@ -1,26 +1,32 @@
 'use client';
 import React from 'react';
+import { Skeleton, classNames } from '#/packages/ui';
 import { ReportViewSwitcher } from '#/src/components/Report/ReportViewSwitcher';
-import { AdBreakdownModel, ChartType } from '#/src/hooks/AdBreakdownModel';
+import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
+import { ChartType } from '#/src/types/ChartType';
 
 export interface ChartLayoutProps {
   children: React.ReactNode;
-  model: AdBreakdownModel;
+  model?: AdBreakdownModel;
   chartOptions?: React.ReactNode | React.ReactNode[];
-  selectedChartType: ChartType;
+  selectedChartType?: ChartType;
+  className?: string;
 }
 
 export function ChartLayout(props: ChartLayoutProps) {
+  const { className, model, chartOptions, selectedChartType, children, ...rest } = props;
   return (
-    <div className='rounded mt-6'>
+    <div className={classNames('mt-6', className)} {...rest}>
       <div className='flex items-start p-2 gap-6 border border-neutral-2 bg-gray-50 rounded'>
-        {props.chartOptions || <span className='flex-1' />}
-        <ReportViewSwitcher
-          value={props.selectedChartType}
-          onChange={props.model.setChartType.bind(props.model)}
-        />
+        {chartOptions || <span className='flex-1' />}
+        <Skeleton active={!model}>
+          <ReportViewSwitcher
+            value={selectedChartType}
+            onChange={model?.setChartType.bind(model)}
+          />
+        </Skeleton>
       </div>
-      {props.children}
+      {children}
     </div>
   );
 }

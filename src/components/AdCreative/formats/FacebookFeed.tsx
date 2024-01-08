@@ -1,29 +1,20 @@
 import React from 'react';
-import { Skeleton } from '#/src/components/Skeleton/Skeleton';
-import { AdCreativeAsset } from '#/src/components/AdCreative/AdCreativeAsset';
-import { Button } from '#/src/components/Button';
+import { Button, Skeleton } from '#/packages/ui';
+import { AdCreativeMedia } from '#/src/components/AdCreative/AdCreativeAsset';
+import type { AdCreative, AdCreativeAsset } from '#/src/components/AdCreative/types';
 
 export const FacebookFeed: React.FC<{
-  title?: string;
-  body?: string;
-  cta?: string;
-  ctaUrl?: string;
+  ad?: AdCreative;
+  asset?: AdCreativeAsset;
   width: number;
-  asset: {
-    id: string;
-    type: string;
-    source: string;
-    embedHtml?: string;
-    width: number;
-    height: number;
-  };
   isLoading?: boolean;
   onLoad: () => void;
 }> = (props) => {
-  const { title, body, cta, ctaUrl, asset, width, isLoading, onLoad } = props;
+  const { ad, asset, width, isLoading, onLoad } = props;
+  const { title, body, landingPage, cta, ctaUrl = landingPage } = ad || {};
 
   return (
-    <div className={'w-full overflow-hidden rounded-lg shadow-lg bg-white'}>
+    <div className={'w-full overflow-hidden rounded-lg shadow-xl bg-white'}>
       {body ? (
         <div className={'p-3 text-xs'}>
           <p>{body}</p>
@@ -36,7 +27,7 @@ export const FacebookFeed: React.FC<{
       ) : null}
 
       {asset && width ? (
-        <AdCreativeAsset width={width} asset={asset} onLoad={onLoad} />
+        <AdCreativeMedia width={width} asset={asset} onLoad={onLoad} />
       ) : (
         <div className={'w-full aspect-square flex justify-center items-center border-t border-b'}>
           {isLoading || !width ? null : (
@@ -49,7 +40,7 @@ export const FacebookFeed: React.FC<{
         <div className={'p-3 text-xs flex justify-between w-full'}>
           <p className={'font-medium'}>{title}</p>
           {ctaUrl ? (
-            <Button size={'md'} color={'default'} component={'a'} href={ctaUrl} target={'_blank'}>
+            <Button size={'md'} color={'default'} href={ctaUrl} target={'_blank'}>
               {cta || 'Learn more'}
             </Button>
           ) : null}

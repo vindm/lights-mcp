@@ -1,7 +1,7 @@
 'use client';
 import React, { useCallback } from 'react';
 import { useGetAdAccounts, useSyncAdAccounts } from '#/src/api/workspace';
-import Spinner from '#/src/components/Spinner';
+import { Spinner } from '#/packages/ui';
 import { DataSourceForm } from '#/src/components/workspace/DataSourceForm';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 

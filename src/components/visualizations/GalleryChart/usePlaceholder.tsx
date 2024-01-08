@@ -1,0 +1,47 @@
+import { useMemo } from 'react';
+import { ChartType } from '#/src/types/ChartType';
+import { FieldQuery } from '#/src/types/FieldQuery';
+
+export const usePlaceholder = (props) => {
+  const { count, breakdown, model, visualizedItems } = props;
+
+  const placeholderKeys = useMemo(
+    () =>
+      model
+        ? model
+            .compileForViz(ChartType.GALLERY)
+            .fields.filter((it: FieldQuery) => !['FILTER', 'SORT'].includes(it.type))
+            .map((it: FieldQuery) => it.name)
+            .filter(
+              (it: FieldQuery['name']) =>
+                !['thumbnailUrl', 'countAdId', 'adName', 'largeThumbnailUrl', breakdown].includes(
+                  it
+                )
+            )
+        : ['key-1', 'key-2'],
+    [model, breakdown]
+  );
+
+  const placeholderData = useMemo(
+    () => getPlaceholderData(count, breakdown, placeholderKeys, visualizedItems),
+    [count, breakdown, placeholderKeys, visualizedItems]
+  );
+
+  return {
+    data: placeholderData,
+    keys: placeholderKeys
+  };
+};
+
+const getPlaceholderData = (count, breakdown, keys, visualizedItems) => {
+  return new Array(count).fill('').map((_, i) => ({
+    [breakdown]: visualizedItems?.[i]?.breakDown || `placeholder-${i}`,
+    ...keys.reduce(
+      (acc, key, j) => ({
+        ...acc,
+        [key]: count - ((count + 3) % (i + 3)) - j
+      }),
+      {}
+    )
+  }));
+};

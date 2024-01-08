@@ -4,7 +4,7 @@ import AuthenticationLayout from '../../../../components/auth/AuthenticationLayo
 import { CognitoUser } from 'amazon-cognito-identity-js';
 import { LoginForm } from '#/src/components/auth/LoginForm';
 import { useGetInvite } from '#/src/api/invite';
-import Spinner from '#/src/components/Spinner';
+import { Spinner } from '#/packages/ui';
 import React from 'react';
 
 function Page(props) {

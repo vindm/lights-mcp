@@ -1,29 +1,43 @@
 import React from 'react';
-import { Checkbox, CheckboxProps } from '#/src/components/visualizations/AdBreakdownTable/Checkbox';
-import { ItemVisualized } from '#/src/components/visualizations/types';
-import { pluralize } from '#/src/utils/pluralize';
+import { pluralize, Skeleton } from '#/packages/ui';
+import { ItemVisualized } from '../types';
+import { Checkbox, CheckboxProps } from './Checkbox';
 
 export const AllItemsSelectionCheckbox: React.FC<
   CheckboxProps & {
     label: string;
+    isLoading?: boolean;
     visualizedItems: ItemVisualized[];
     onChange: (isSelected: boolean) => void;
   }
 > = (props) => {
-  const { label, visualizedItems, onChange, ...rest } = props;
+  const { label, visualizedItems, isLoading, onChange, ...rest } = props;
 
-  return label ? (
+  return (
     <div className={'flex gap-x-2 items-center'}>
       {props.isDisabled ? null : (
-        <Checkbox
-          color={'black'}
-          isSelected={visualizedItems.length > 0}
-          onChange={onChange}
-          {...rest}
-        />
+        <Skeleton active={isLoading}>
+          <Checkbox
+            color={'black'}
+            isSelected={visualizedItems.length > 0}
+            onChange={onChange}
+            {...rest}
+          />
+        </Skeleton>
       )}
-      {visualizedItems.length} {pluralize(visualizedItems.length, label.toLowerCase() || 'group')}{' '}
-      selected
+      {label && !isLoading ? (
+        visualizedItems.length ? (
+          [
+            visualizedItems.length,
+            pluralize(visualizedItems.length, label === 'Ad id' ? 'ad' : label.toLowerCase()),
+            'selected'
+          ].join(' ')
+        ) : (
+          'No items selected'
+        )
+      ) : (
+        <Skeleton width={'120px'} size={'2xs'} />
+      )}
     </div>
-  ) : null;
+  );
 };

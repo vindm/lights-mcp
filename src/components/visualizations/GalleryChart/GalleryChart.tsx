@@ -1,24 +1,27 @@
 import React from 'react';
 import { PhotoIcon } from '@heroicons/react/24/outline';
+import { classNames, truncateText, Skeleton } from '#/packages/ui';
 import { MeasurementOption, ModelFields } from '#/src/api/datamodel';
-import { AdBreakdownModel, ChartType } from '#/src/hooks/AdBreakdownModel';
-import MetricsTags from '#/src/components/metrics/MetricsTags';
+import { ChartType } from '#/src/types/ChartType';
+import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
+import MetricsTags, { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
+import { LoadingScreen } from '#/src/components/visualizations/LoadingScreen';
+import { useVisualizationQueryResult } from '#/src/components/visualizations/useVisualizationQueryResult';
 import { ItemVisualized, MeasurementVisualized } from '../types';
 import { ChartLayout } from '../ChartLayout';
 import { MetricsList } from '../MetricsList';
 import { Thumbnail } from '../Thumbnail';
 import { GALLERY_METRICS_LIMIT } from './utils';
-import { LoadingScreen } from '#/src/components/visualizations/LoadingScreen';
-import classNames from 'classnames';
-import { truncateText } from '#/src/utils/truncateText';
-import { useVisualizationQueryResult } from '#/src/components/visualizations/useVisualizationQueryResult';
+import { usePlaceholder } from './usePlaceholder';
 
 type GalleryChartProps = {
   model: AdBreakdownModel;
   isModelUpdating?: boolean;
   width: number;
   height: number;
+  countAdId?: number;
   openData?: (item: any) => void;
+  openMedia?: (item: any) => void;
   modelFields: ModelFields[];
   disabled?: boolean;
   measurementOptions?: MeasurementOption[];
@@ -35,26 +38,46 @@ export default function GalleryChart(props: GalleryChartProps) {
     visualizedItems,
     modelFields,
     measurementOptions,
+    countAdId,
+    height,
     visualizedMeasurementsColorScale,
-    onVisualizedMeasurementsChanged
+    onVisualizedMeasurementsChanged,
+    openData,
+    openMedia
   } = props;
 
-  const { result, isLoading, data, keys, loadedBreakdown, includeThumbnail } =
-    useVisualizationQueryResult({
-      type: ChartType.GALLERY,
-      model,
-      isModelUpdating,
-      visualizedItems
-    });
-
   const modelData = model.modelData;
+
+  const {
+    isLoading,
+    data: loadedData,
+    keys: loadedKeys,
+    loadedBreakdown,
+    includeThumbnail
+  } = useVisualizationQueryResult({
+    type: ChartType.GALLERY,
+    model,
+    isModelUpdating,
+    visualizedItems
+  });
+
+  const placeholder = usePlaceholder({
+    count: countAdId || visualizedItems.length || Math.floor(props.width / 250),
+    breakdown: loadedBreakdown,
+    model,
+    visualizedItems
+  });
+
+  const showPlaceholder = !loadedData?.length;
+  const keys = showPlaceholder ? placeholder.keys : loadedKeys;
+  const data = showPlaceholder ? placeholder.data : loadedData;
 
   return (
     <ChartLayout
       model={model}
       selectedChartType={ChartType.GALLERY}
       chartOptions={
-        measurementOptions && (
+        measurementOptions ? (
           <MetricsTags
             className='flex-1'
             value={modelData.vizMeasurements?.GALLERY}
@@ -64,56 +87,78 @@ export default function GalleryChart(props: GalleryChartProps) {
             colorScale={visualizedMeasurementsColorScale}
             onChange={onVisualizedMeasurementsChanged}
           />
+        ) : (
+          <MetricsTagsPlaceholder />
         )
       }
     >
-      <div className={'relative'}>
+      <div className={'relative'} style={{ minHeight: showPlaceholder ? height : undefined }}>
         <LoadingScreen
-          height={props.height}
-          queryResult={result}
-          isLoading={isLoading}
+          isLoading={isLoading && !showPlaceholder}
           isInitialLoading={isLoading && !data?.length}
         />
         {data ? (
           <div
             className={classNames('grid gap-4 py-4')}
             style={{
-              minHeight: props.height,
               gridTemplateColumns: `repeat(${Math.floor(props.width / 250)}, minmax(0, 1fr))`
             }}
           >
             {data.map((item) => {
               return (
-                <div key={item[loadedBreakdown]} className={'rounded border border-neutral-2'}>
-                  {item.thumbnailUrl && includeThumbnail ? (
-                    <div className={'relative'}>
-                      <Thumbnail src={item.thumbnailUrl} className={'rounded-t w-full h-full'} />
-                      <div
-                        className={
-                          'absolute bottom-3 left-3 flex items-center p-2 gap-x-2 bg-black/50 rounded'
-                        }
-                      >
-                        <PhotoIcon className={'w-6 h-6 text-white'} />
-                        <span className={'text-sm text-white'}>Image</span>
-                      </div>
+                <div
+                  key={item[loadedBreakdown]}
+                  className={'rounded border border-neutral-2 hover:bg-gray-100'}
+                >
+                  {includeThumbnail ? (
+                    <div className={'bg-gray-50 relative'}>
+                      <Thumbnail
+                        lowSrc={item.thumbnailUrl}
+                        src={item.largeThumbnailUrl}
+                        className={'rounded-t w-full h-full'}
+                        Loader={null}
+                        onClick={() => openMedia?.(item)}
+                      />
+                      {item.assetType ? (
+                        <div
+                          className={classNames(
+                            'absolute bottom-3 left-3 flex items-center p-2 gap-x-2 bg-black/50 rounded',
+                            showPlaceholder ? 'opacity-0' : 'opacity-1'
+                          )}
+                        >
+                          <PhotoIcon className={'w-6 h-6 text-white'} />
+                          <span className={'text-sm text-white'}>Image</span>
+                        </div>
+                      ) : null}
                     </div>
                   ) : (
                     <div
                       className={
-                        'bg-gray-50 flex flex-1 aspect-square items-center justify-center p-4'
+                        'bg-gray-50 flex flex-1 aspect-square items-center justify-center p-4 cursor-pointer'
                       }
+                      onClick={() => openData?.(item)}
                     >
-                      <span className={'font-medium text-sm text-gray-900 text-center break-all'}>
-                        {truncateText(item[loadedBreakdown] || 'None', 144)}
-                      </span>
+                      <Skeleton active={showPlaceholder} width={'75%'}>
+                        <span className={'font-medium text-sm text-gray-900 text-center break-all'}>
+                          {truncateText(item[loadedBreakdown] || 'None', 144)}
+                        </span>
+                      </Skeleton>
                     </div>
                   )}
-                  <div className={'flex flex-col py-3 px-4 gap-y-2 text-sm'}>
-                    {model.includeThumbnail() ? (
-                      <h3 className={'truncate text-sm font-semibold'}>{item[loadedBreakdown]}</h3>
+                  <div
+                    className={'flex flex-col pt-4 pb-3 px-4 gap-y-2 text-sm cursor-pointer'}
+                    onClick={() => openData?.(item)}
+                  >
+                    {includeThumbnail ? (
+                      <Skeleton active={showPlaceholder} width={'75%'}>
+                        <h3 className={'truncate text-sm font-semibold'}>
+                          {item[loadedBreakdown]}
+                        </h3>
+                      </Skeleton>
                     ) : null}
                     <MetricsList
-                      items={keys.map((key) => ({ key, value: item[key] }))}
+                      loading={showPlaceholder}
+                      items={keys.map((key: string) => ({ key, value: item[key] }))}
                       modelFields={modelFields}
                     />
                   </div>

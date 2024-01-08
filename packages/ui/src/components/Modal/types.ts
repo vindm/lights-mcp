@@ -1,0 +1,21 @@
+import { ReactNode } from 'react';
+
+export type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl' | '6xl';
+export type ModalPosition = 'left' | 'right' | 'top' | 'bottom' | 'center';
+export type ModalAnimate = 'zoom' | 'slide';
+
+export interface ModalProps {
+  show: boolean;
+  size?: ModalSize;
+  position?: ModalPosition;
+  animate?: ModalAnimate;
+  title?: ReactNode;
+  widthClose?: boolean;
+  noPadding?: boolean;
+  wFull?: boolean;
+  hFull?: boolean;
+  isDismissable?: boolean;
+  absoluteHeader?: boolean;
+  onClose: () => void;
+  children: ReactNode | ReactNode[];
+}

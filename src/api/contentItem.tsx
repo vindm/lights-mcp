@@ -4,7 +4,6 @@ import { AxiosError } from 'axios';
 import { ContentItem } from '../types/ContentItem';
 import { useWorkspace } from '../context/session/hooks/useWorkspace';
 import { defaultAxiosRetry } from '#/src/utils/defaultAxiosRetry';
-import { AdsAccount } from '#/src/types/Workspace';
 
 export interface ContentItemWithParentId extends ContentItem {
   parentId: string;
@@ -20,6 +19,10 @@ export function getContentItemQueryKey(id: string): string[] {
   return ['getContentItem', id];
 }
 
+export function getContentItemsQueryKey(workspaceId: string): string[] {
+  return ['contentItems', workspaceId];
+}
+
 export function useGetContentItem(id: string): UseQueryResult<ContentItem> {
   return useQuery({
     queryKey: getContentItemQueryKey(id),
@@ -30,7 +33,7 @@ export function useGetContentItem(id: string): UseQueryResult<ContentItem> {
 
 export function useGetContentItems(workspaceId: string): UseQueryResult<ContentItem[]> {
   return useQuery({
-    queryKey: ['contentItems', workspaceId],
+    queryKey: getContentItemsQueryKey(workspaceId),
     queryFn: () => {
       if (workspaceId == null) return Promise.reject('No workspace selected');
       return httpClient.get('/content-item?workspaceId=' + workspaceId);
@@ -38,33 +41,30 @@ export function useGetContentItems(workspaceId: string): UseQueryResult<ContentI
   });
 }
 
-interface ContentItemWithAdAccount {
-    item: ContentItem,
-    adAccount: AdsAccount
+export function useGetContentItemByPublicKey(key: string | undefined): UseQueryResult<ContentItem> {
+  return useQuery({
+    queryKey: ['contentItemByKey', key],
+    queryFn: () => httpClient.get<ContentItem>(`/content-item/public-key/${key}`),
+    retry: (failureCount: number, error: AxiosError) => {
+      if (error.response?.status === 404) return false;
+      return failureCount < 3;
+    }
+  });
 }
 
-export function useGetContentItemByPublicKey(key: string | undefined): UseQueryResult<ContentItemWithAdAccount> {
-    return useQuery({
-        queryKey: ["contentItemByKey", key],
-        queryFn: () => httpClient.get<ContentItem>(`/content-item/public-key/${key}`),
-        retry: (failureCount: number, error: AxiosError) => {
-            if (error.response?.status === 404) return false
-            return failureCount < 3
-        }
-    });
-}
-
-
-export function updateContentItemChildrenApi(contentItemId: number, children: string[]) {
-  return httpClient.post<ContentItem>(`/content-item/${contentItemId}/children`, { children });
-}
-
-export function updateContentItemNameApi(
-  contentItemId: string,
-  req: { name: string; icon: any }
-): Promise<any> {
-  // TODO: remove this
-  return httpClient.post<ContentItem>(`/content-item/${contentItemId}/name`, req);
+export function useUpdateContentItemChildren() {
+  return useMutation({
+    mutationFn: ({
+      contentItemId,
+      children
+    }: {
+      contentItemId: string | number | null;
+      children: (string | number)[];
+    }): Promise<ContentItem> => {
+      if (!contentItemId) return Promise.reject('No content item uuid');
+      return httpClient.post(`/content-item/${contentItemId}/children`, { children });
+    }
+  });
 }
 
 export function useUpdateContentItemNameMutation(id: string | undefined) {
@@ -82,12 +82,8 @@ export function useUpdateContentItemNameMutation(id: string | undefined) {
         }
       });
     },
-    onSuccess: (data: ContentItem) => {
-      queryClient.setQueryData<ContentItem[]>(['contentItems', workspaceId], (input) => {
-        if (input) {
-          return input.map((it) => (it.id === data.id ? data : it));
-        }
-      });
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: getContentItemsQueryKey(workspaceId!) });
     }
   });
 }
@@ -107,12 +103,9 @@ export function useUpdateContentItemNameAndIconMutation(id: string | undefined) 
         }
       });
     },
-    onSuccess: (data: ContentItem) => {
-      queryClient.setQueryData<ContentItem[]>(['contentItems', workspaceId], (input) => {
-        if (input) {
-          return input.map((it) => (it.id === data.id ? data : it));
-        }
-      });
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: getContentItemQueryKey(id!) });
+      queryClient.invalidateQueries({ queryKey: getContentItemsQueryKey(workspaceId!) });
     }
   });
 }
@@ -128,7 +121,7 @@ export function useCreateContentItem(onSuccess?: (data: ContentItemWithParentId)
       }),
     onSuccess: (data) => {
       if (onSuccess) onSuccess(data);
-      queryClient.setQueryData<ContentItem[]>(['contentItems', workspaceId], (input) => {
+      queryClient.setQueryData<ContentItem[]>(getContentItemsQueryKey(workspaceId!), (input) => {
         if (input) {
           return [
             ...input.map((it) => {
@@ -162,7 +155,7 @@ export function useUpdateContentItemIconMutation(id: string | undefined) {
       });
     },
     onSuccess: (data: ContentItem) => {
-      queryClient.setQueryData<ContentItem[]>(['contentItems', workspaceId], (input) => {
+      queryClient.setQueryData<ContentItem[]>(getContentItemsQueryKey(workspaceId!), (input) => {
         if (input) {
           return input.map((it) => (it.id === data.id ? data : it));
         }
@@ -244,7 +237,7 @@ export function useDeleteContentItemMutation() {
       return httpClient.del<void>(`/content-item/${id}`).then(() => id);
     },
     onSuccess: (id) => {
-      queryClient.setQueryData<ContentItem[]>(['contentItems', workspaceId], (input) => {
+      queryClient.setQueryData<ContentItem[]>(getContentItemsQueryKey(workspaceId!), (input) => {
         if (input) {
           return input
             .map((it) => {

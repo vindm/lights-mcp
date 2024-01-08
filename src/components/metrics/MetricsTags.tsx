@@ -1,13 +1,10 @@
 'use client';
 import React from 'react';
-import classNames from 'classnames';
 import { Button as AriaButton, Tag, TagGroup, TagList } from 'react-aria-components';
 import { XMarkIcon } from '@heroicons/react/20/solid';
-import { DropdownMenuKey } from '#/src/components/Dropdown';
-import Button from '#/src/components/Button';
+import { classNames, Button, Tooltip, Skeleton, DropdownMenuKey } from '#/packages/ui';
 import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
 import { getMetricCardDataFromField, MetricCard } from '#/src/components/metrics/MetricCard';
-import { Tooltip } from '#/src/components/Tooltip';
 
 interface Option {
   value: string;
@@ -25,6 +22,14 @@ type MeasurementTagsProps = {
   limit?: number;
   disabled?: boolean;
 };
+
+export const MetricsTagsPlaceholder = (props) => (
+  <div className={'flex flex-1 gap-x-2'}>
+    {new Array(props.count || 3).fill('').map((v, i) => (
+      <Skeleton key={i} size={'sm'} width={'96px'} />
+    ))}
+  </div>
+);
 
 export default function MetricsTags(props: MeasurementTagsProps) {
   const { disabled, colorScale, limit = Infinity } = props;
@@ -62,12 +67,12 @@ export default function MetricsTags(props: MeasurementTagsProps) {
           >
             {colorScale ? (
               <div
-                className={`w-4 h-4 mr-1 inline-block rounded-full bg-${colorScale(item.value)}`}
+                className={`w-4 h-4 mr-2 inline-block rounded-full bg-${colorScale(item.value)}`}
               />
             ) : null}
             {item.label}
             {disabled ? null : (
-              <AriaButton slot='remove' className='text-gray-500 hover:text-black'>
+              <AriaButton slot='remove' className='ml-1 -mr-1 text-gray-500 hover:text-black'>
                 <XMarkIcon className='h-4 w-4' />
               </AriaButton>
             )}
@@ -98,6 +103,7 @@ export default function MetricsTags(props: MeasurementTagsProps) {
       {!props.disabled && (
         <>
           <MetricsDropdown
+            size={'sm'}
             buttonProps={{
               'data-tooltip-id': 'metrics-menu',
               'data-tooltip-content': `Bar chart limited to ${limit} metrics`

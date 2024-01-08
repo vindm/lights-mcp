@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import classNames from 'classnames';
+import { classNames } from '#/packages/ui';
 
 export function SVGThumbnail(
   props: Partial<React.SVGProps<SVGImageElement>> & {
@@ -37,10 +37,16 @@ export function SVGThumbnail(
         height={size + 4}
         rx='4'
         ry='4'
-        className={classNames(
-          `imageBorder stroke-2 stroke-${color}`,
-          loading ? 'fill-black/10 animate-pulse' : 'fill-transparent'
-        )}
+        className={classNames(`imageBorder stroke-2 stroke-${color} fill-transparent`)}
+      />
+      <rect
+        x={x}
+        y={y}
+        width={size}
+        height={size}
+        rx='4'
+        ry='4'
+        className={classNames(loading ? 'fill-black/10 animate-pulse' : 'fill-transparent')}
       />
       {failed ? (
         <svg

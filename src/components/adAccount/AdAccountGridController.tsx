@@ -1,12 +1,11 @@
 'use client';
 import { useMemo, useState } from 'react';
-import { ConnectWithFacebookModal } from './ConnectWithFacebookModal';
-import { classNames } from '../../utils/classNames';
-import Button from '#/src/components/Button';
 import { CheckCircleIcon } from '@heroicons/react/24/outline';
+import { Button, classNames } from '#/packages/ui';
 import { useGetAdAccountsImportStatus } from '#/src/api/workspace';
 import { platformOptions } from '#/src/constants/PlatformOptions';
-import fbLoginConfig from "#/src/config/fbLoginConfig";
+import fbLoginConfig from '#/src/config/fbLoginConfig';
+import { ConnectWithFacebookModal } from './ConnectWithFacebookModal';
 
 declare const FB: any;
 
@@ -58,20 +57,20 @@ export function AdAccountGridController(props: AdAccountListControllerProps) {
         onClick:
           item.value === 'META'
             ? (e) => {
-              e.preventDefault();
-              FB.login(
-                function (response: FacebookData) {
-                  if (response.status === 'connected') {
-                    setAdModal(item.value, true);
-                    setAccessToken(item.value, response.authResponse.accessToken);
-                    console.log('Logged in.');
-                  } else {
-                    console.log('Not logged in.');
-                  }
-                },
-                { scope: fbLoginConfig.scope } /*fbLoginConfig*/
-              );
-            }
+                e.preventDefault();
+                FB.login(
+                  function (response: FacebookData) {
+                    if (response.status === 'connected') {
+                      setAdModal(item.value, true);
+                      setAccessToken(item.value, response.authResponse.accessToken);
+                      console.log('Logged in.');
+                    } else {
+                      console.log('Not logged in.');
+                    }
+                  },
+                  { scope: fbLoginConfig.scope } /*fbLoginConfig*/
+                );
+              }
             : null
       })),
     []
@@ -79,14 +78,15 @@ export function AdAccountGridController(props: AdAccountListControllerProps) {
 
   return (
     <>
-      {adModals['META'] && (
-        <ConnectWithFacebookModal
-          show={true}
-          setOpen={(state: boolean) => setAdModal('META', state)}
-          accessToken={accessTokens['META']}
-          control={props.control}
-        />
-      )}
+      {adModals['META'] ||
+        (1 && (
+          <ConnectWithFacebookModal
+            show={true}
+            setOpen={(state: boolean) => setAdModal('META', state)}
+            accessToken={accessTokens['META']}
+            control={props.control}
+          />
+        ))}
 
       <div className={classNames('flex flex-1', props.className)} aria-label='Sidebar'>
         <ul role='list' className='flex gap-4'>

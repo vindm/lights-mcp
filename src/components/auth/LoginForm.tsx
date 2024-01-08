@@ -1,18 +1,16 @@
-import { useSetCognitoUser } from '#/src/context/session/hooks/useSetCognitoUser';
-import { useSetCognitoSession } from '#/src/context/session/hooks/useSetCognitoSession';
-import Button from '#/src/components/Button';
-import { Alert } from '#/src/components/Alert';
-import { TextInput } from '#/src/components/TextInput/TextInput';
-import { CognitoUser } from 'amazon-cognito-identity-js';
-import { useForm } from 'react-hook-form';
 import React, { useCallback } from 'react';
+import { useForm } from 'react-hook-form';
 import { Auth } from 'aws-amplify';
+import { CognitoUser } from 'amazon-cognito-identity-js';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { Alert, Button, TextInput } from '#/packages/ui';
+import { useSetCognitoUser } from '#/src/context/session/hooks/useSetCognitoUser';
+import { useSetCognitoSession } from '#/src/context/session/hooks/useSetCognitoSession';
 import { useTemporaryCredentials } from '#/src/context/session/hooks/useTemporaryCredentials';
 import FbLoginIcon from '#/src/components/FbLoginIcon';
 import backendHttpClient from '#/src/api/backendHttpClient';
-import { useAnalytics } from "#/src/app/analytics";
+import { useAnalytics } from '#/src/app/analytics';
 
 interface LoginFormProps {
   nextUrl?: string;
@@ -24,14 +22,14 @@ interface LoginFormProps {
 export function LoginForm(props: LoginFormProps) {
   const setCognitoUser = useSetCognitoUser();
   const setSession = useSetCognitoSession();
-  const analytics = useAnalytics()
+  const analytics = useAnalytics();
   const navigate = useRouter();
   const {
     register,
     handleSubmit,
     setError,
-    formState: {errors, isSubmitting}
-  } = useForm({defaultValues: props.defaultValues});
+    formState: { errors, isSubmitting }
+  } = useForm({ defaultValues: props.defaultValues });
   const setTemporaryCredentials = useTemporaryCredentials()[1];
   const onSubmit = useCallback(async (data: any) => {
     try {
@@ -46,7 +44,7 @@ export function LoginForm(props: LoginFormProps) {
           lastName: uAttr.attributes.family_name,
           firstName: uAttr.attributes.given_name,
           email: data.email
-        })
+        });
       }
       setCognitoUser(user);
       setSession(await Auth.currentSession());
@@ -54,10 +52,10 @@ export function LoginForm(props: LoginFormProps) {
     } catch (e: any) {
       if (e.code == 'UserNotConfirmedException') {
         // redirect to confirm
-        setTemporaryCredentials({email: data.email, password: data.password});
+        setTemporaryCredentials({ email: data.email, password: data.password });
         navigate.push(`/confirm?next=${encodeURIComponent(props.nextUrl || '/')}&resend=1`);
       } else {
-        setError('root.apiError', {message: e.message});
+        setError('root.apiError', { message: e.message });
       }
     }
   }, []);
@@ -72,7 +70,7 @@ export function LoginForm(props: LoginFormProps) {
             <TextInput
               id='email'
               color={'neutral'}
-              {...register('email', {required: true})} // register() is a function from the useForm hook
+              {...register('email', { required: true })} // register() is a function from the useForm hook
               type='email'
               autoComplete='email'
               placeholder={'Enter email'}
@@ -130,7 +128,7 @@ export function LoginForm(props: LoginFormProps) {
       </form>
       <div className='relative mt-6 mb-6'>
         <div className='absolute inset-0 flex items-center' aria-hidden='true'>
-          <div className='w-full border-t border-gray-200'/>
+          <div className='w-full border-t border-gray-200' />
         </div>
         <div className='opacity-0'>-</div>
       </div>
@@ -138,17 +136,16 @@ export function LoginForm(props: LoginFormProps) {
         <Button
           className='bg-[#1877F2] flex justify-center'
           size='lg'
-          gap={2}
           wFull
           justify={'center'}
           onClick={() => {
             Auth.federatedSignIn({
               provider: 'Facebook',
-              customState: JSON.stringify({nextUrl: props.nextUrl})
+              customState: JSON.stringify({ nextUrl: props.nextUrl })
             });
           }}
+          icon={FbLoginIcon}
         >
-          <FbLoginIcon className='w-4 h-4'/>
           <span className='text-sm font-semibold leading-6 text-white'>Continue with Facebook</span>
         </Button>
       </div>

@@ -1,9 +1,9 @@
 import React from 'react';
-import classNames from 'classnames';
 import {
   Checkbox as BasicCheckbox,
   CheckboxProps as BasicCheckboxProps
 } from 'react-aria-components';
+import { classNames } from '#/packages/ui';
 
 export type CheckboxProps = BasicCheckboxProps & {
   color?: string;
@@ -14,7 +14,7 @@ export const Checkbox: React.FC<CheckboxProps> = ({ color = 'primary-5', ...prop
       {({ isSelected, isDisabled }) => (
         <div
           className={classNames(
-            isSelected ? `bg-${color} border-${color}` : '',
+            isSelected ? `bg-${color} border-${color}` : 'bg-white hover:border-primary-5',
             isDisabled && 'pointer-events-none',
             'w-5 h-5 border rounded flex justify-center items-center text-white cursor-pointer transition'
           )}

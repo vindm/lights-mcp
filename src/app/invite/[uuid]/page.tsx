@@ -4,9 +4,8 @@ import AuthenticationLayout from '#/src/components/auth/AuthenticationLayout';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useAcceptInvite, useGetInvite } from '#/src/api/invite';
 import { useRouter } from 'next/navigation';
-import Spinner from '#/src/components/Spinner';
+import { Alert, Spinner } from '#/packages/ui';
 import { Auth } from 'aws-amplify';
-import { Alert } from '#/src/components/Alert';
 import { ExclamationCircleIcon } from '@heroicons/react/20/solid';
 
 export default function Page(props) {

@@ -6,10 +6,7 @@ import { SVGLabel, SVGThumbnail } from '#/src/components/visualizations/BarChart
 
 export const XTick = (props: TickRendererProps) => {
   const context = useContext(BarChartContext);
-  const item = useMemo(
-    () => context.data.find((it) => it[context.breakdown] === props.formattedValue),
-    [context.data, context.breakdown, props.formattedValue]
-  );
+  const item = context.data.find((it) => it[context.breakdown] === props.formattedValue);
 
   const formatedText = formatBreakdownLabel(context.breakdown, props.formattedValue || '');
   const truncatedText =
