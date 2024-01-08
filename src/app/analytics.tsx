@@ -1,17 +1,10 @@
 'use client'
 
-import amplifyConfig from "#/src/config/amplifyConfig";
 import React, { useEffect } from 'react';
-import { Amplify } from "aws-amplify";
 import { AnalyticsBrowser } from "@segment/analytics-next";
 import { usePathname, useSearchParams } from 'next/navigation';
 
-Amplify.configure({Auth: amplifyConfig, ssr: true})
-
-
 const AnalyticsContext = React.createContext<AnalyticsBrowser>(undefined!);
-
-'use client';
 
 export const Analytics = () => {
 
