@@ -184,6 +184,8 @@ function createAdBreakdownObj(
           this.includeThumbnail() && { name: 'thumbnailUrl', type: 'ANY_VALUE' },
           this.includeThumbnail() &&
             viz === ChartType.GALLERY && { name: 'largeThumbnailUrl', type: 'ANY_VALUE' },
+          // this.includeThumbnail() &&
+          //   viz === ChartType.GALLERY && { name: 'assetType', type: 'ANY_VALUE' },
           { name: modelData.breakdown, type: 'DIMENSION' },
           ...modelData.vizAttributes[viz].map((it) => ({ name: it, type: 'DIMENSION' })),
           ...modelData.vizMeasurements[viz].map((it) => ({ name: it })),
