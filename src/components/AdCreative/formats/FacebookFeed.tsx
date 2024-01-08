@@ -11,7 +11,7 @@ export const FacebookFeed: React.FC<{
   onLoad: () => void;
 }> = (props) => {
   const { ad, asset, width, isLoading, onLoad } = props;
-  const { title, body, cta, ctaUrl } = ad || {};
+  const { title, body, landingPage, cta, ctaUrl = landingPage } = ad || {};
 
   return (
     <div className={'w-full overflow-hidden rounded-lg shadow-xl bg-white'}>
