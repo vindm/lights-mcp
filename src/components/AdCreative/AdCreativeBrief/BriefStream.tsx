@@ -7,8 +7,9 @@ import { useBriefStreamQuery } from './useBriefStreamQuery';
 export const BriefStream: React.FC<{
   ad?: AdCreative;
   asset?: AdCreativeAsset;
+  isAssetsLoading?: boolean;
 }> = (props) => {
-  const { ad, asset } = props;
+  const { ad, asset, isAssetsLoading } = props;
 
   const {
     data: brief,
@@ -16,7 +17,8 @@ export const BriefStream: React.FC<{
     isLoading
   } = useBriefStreamQuery({
     ad,
-    asset
+    asset,
+    isAssetsLoading
   });
 
   return isLoading && !brief ? (
@@ -42,7 +44,7 @@ export const BriefStream: React.FC<{
             h4: (props) => <h4 className={'text-sm font-medium text-gray-900 mb-2'} {...props} />
           }}
         >
-          {brief}
+          {brief as string}
         </Markdown>
       </div>
     </div>

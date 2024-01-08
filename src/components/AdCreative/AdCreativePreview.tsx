@@ -13,23 +13,18 @@ import { AdFormatSelector } from '#/src/components/AdCreative/AdFormatSelector';
 
 interface AdCreativeProps {
   ad?: AdCreative;
-  accountId: string;
+  assets: AdCreativeAsset[];
+  isLoading: boolean;
   format?: AdFormat;
   onAssetChange: (asset: any) => void;
 }
 
 export const AdCreativePreview: React.FC<AdCreativeProps> = (props) => {
-  const { accountId, ad, onAssetChange } = props;
+  const { ad, assets, isLoading, onAssetChange } = props;
 
   const [asset, setAsset] = useState<AdCreativeAsset | undefined>(undefined);
-  const [assets, setAssets] = useState<AdCreativeAsset[]>([]);
   const [format, setFormat] = useState<AdFormat>(AdFormat.CREATIVE);
   const [isMediaLoading, setIsMediaLoading] = useState<boolean>(true);
-
-  const { data, isLoading } = useFindMetaAssets({
-    adId: ad?.adId,
-    accountId
-  });
 
   useEffect(() => {
     setIsMediaLoading(Boolean(asset?.id));
@@ -39,18 +34,16 @@ export const AdCreativePreview: React.FC<AdCreativeProps> = (props) => {
     if (isLoading) {
       setIsMediaLoading(true);
     }
-    if (data) {
-      setAssets(data);
-
-      if (data[0] !== asset) {
-        setAsset(data[0]);
+    if (assets) {
+      if (assets[0] !== asset) {
+        setAsset(assets[0]);
       }
 
-      if (!data[0]) {
+      if (!assets[0]) {
         setIsMediaLoading(false);
       }
     }
-  }, [isLoading, data]);
+  }, [isLoading, assets]);
 
   useEffect(() => {
     onAssetChange(asset);

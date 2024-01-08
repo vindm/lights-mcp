@@ -11,6 +11,7 @@ import { AdCreativeInsights } from './AdCreativeInsights/AdCreativeInsights';
 import { AdCreativeInsightsSwitcher } from './AdCreativeInsights/AdCreativeInsightsSwitcher';
 import { BriefStream } from './AdCreativeBrief/BriefStream';
 import DateRangeFilter from '#/src/components/filters/DateRangeFilter';
+import { useFindMetaAssets } from '#/src/api/datamodel';
 
 export const AdCreatives: React.FC<{
   adBreakdownData: any;
@@ -30,10 +31,14 @@ export const AdCreatives: React.FC<{
 
   const [adId, setAdId] = useState<AdCreative['adId'] | undefined>(ads?.[0]?.adId);
   const [asset, setAsset] = useState<AdCreativeAsset | undefined>(undefined);
-  const [format, setFormat] = useState<AdFormat>(AdFormat.CREATIVE);
   const [view, setView] = useState(AdCreativeInsightType.INSIGHTS);
 
   const ad = ads?.find((item) => item.adId === adId);
+
+  const { data: assets, isLoading: isAssetsLoading } = useFindMetaAssets({
+    adId,
+    accountId: model?.modelData.adsAccountId || ''
+  });
 
   useEffect(() => {
     if (ads?.length && !adId) {
@@ -87,8 +92,8 @@ export const AdCreatives: React.FC<{
               >
                 <AdCreativePreview
                   ad={ad}
-                  format={format}
-                  accountId={model?.modelData.adsAccountId as string}
+                  assets={assets}
+                  isLoading={isAssetsLoading}
                   onAssetChange={setAsset}
                 />
               </div>
@@ -101,7 +106,9 @@ export const AdCreatives: React.FC<{
             {view === AdCreativeInsightType.INSIGHTS ? (
               <AdCreativeInsights ad={ad} model={model} isLoading={isLoading} />
             ) : null}
-            {view === AdCreativeInsightType.BRIEF ? <BriefStream ad={ad} asset={asset} /> : null}
+            {view === AdCreativeInsightType.BRIEF ? (
+              <BriefStream ad={ad} asset={asset} isAssetLoading={isAssetsLoading} />
+            ) : null}
           </div>
         </div>
       </div>

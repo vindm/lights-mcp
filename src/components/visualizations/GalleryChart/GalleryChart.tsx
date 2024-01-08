@@ -146,7 +146,7 @@ export default function GalleryChart(props: GalleryChartProps) {
                     </div>
                   )}
                   <div
-                    className={'flex flex-col py-3 px-4 gap-y-2 text-sm cursor-pointer'}
+                    className={'flex flex-col pt-4 pb-3 px-4 gap-y-2 text-sm cursor-pointer'}
                     onClick={() => openData?.(item)}
                   >
                     {includeThumbnail ? (

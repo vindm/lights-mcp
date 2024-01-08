@@ -133,10 +133,10 @@ export function useQueryResultPusher(workflowId?: string, queryKey?: any[]) {
 
 export function useFindMetaAssets(props: { adId?: string; accountId: string }) {
   return useQuery({
-    enabled: Boolean(props.adId && props.accountId),
     queryKey: ['meta-media', props.adId, props.accountId],
     queryFn: () =>
       httpClient.get(`/data/meta-assets?adId=${props.adId}&accountId=${props.accountId}`),
+    enabled: Boolean(props.adId && props.accountId),
     refetchOnWindowFocus: false,
     refetchOnMount: false
   });
