@@ -20,8 +20,8 @@ export const BriefStream: React.FC<{
   });
 
   return isLoading && !brief ? (
-    <div className={'flex flex-col flex-1 items-center justify-center'}>
-      <span>Generating creative brief</span>
+    <div className={'flex flex-col h-full flex-1 items-center justify-center gap-y-2'}>
+      <span>Generating creative brief...</span>
       <Loader size={'large'} />
     </div>
   ) : error ? (

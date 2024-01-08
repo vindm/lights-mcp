@@ -8,6 +8,7 @@ import { ModalBody } from './ModalBody';
 import { ModalHeader } from './ModalHeader';
 import { ModalHeading } from './ModalHeading';
 import { ModalCloseButton } from './ModalCloseButton';
+import { classNames } from '#/packages/ui';
 
 export const Modal: React.FC<ModalProps> = (props) => {
   const {
@@ -39,11 +40,15 @@ export const Modal: React.FC<ModalProps> = (props) => {
         hFull={hFull}
         animate={animate}
         position={position}
-        className={'sm:w-full max-h-[calc(100vh-2rem)]'}
+        className={'sm:w-full max-h-full]'}
       >
         <Dialog
           role='alertdialog'
-          className='flex flex-col items-stretch outline-none relative min-h-full'
+          className={classNames(
+            'flex flex-col items-stretch outline-none relative min-h-full bg-white shadow-lg overflow-y-auto',
+            position === 'center' ? 'rounded-lg' : '',
+            'sm:m-4'
+          )}
         >
           {({ close }) => (
             <>

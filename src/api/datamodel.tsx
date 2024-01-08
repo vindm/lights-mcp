@@ -83,7 +83,8 @@ export interface AdBreakdownResult {
 export function useGetQueryResult(
   model: AdBreakdownModel,
   selectedChart: ChartType,
-  select?: (data: AdBreakdownResult) => AdBreakdownResult
+  select?: (data: AdBreakdownResult) => AdBreakdownResult,
+  keepPreviousData: boolean
 ): UseQueryResult<AdBreakdownResult> {
   if (!selectedChart) {
     selectedChart = model.modelData.selectedChartType;
@@ -99,7 +100,8 @@ export function useGetQueryResult(
         workspaceId: model.modelData.workspaceId
       }),
     select,
-    enabled: Boolean(queryKey)
+    enabled: Boolean(queryKey),
+    keepPreviousData
   });
 
   useQueryResultPusher(query.data?.workflowId, queryKey);

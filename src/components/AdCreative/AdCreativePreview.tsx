@@ -9,6 +9,7 @@ import { FacebookFeed } from '#/src/components/AdCreative/formats/FacebookFeed';
 import { Creative } from '#/src/components/AdCreative/formats/Creative';
 import { AdFormat } from '#/src/components/AdCreative/enums';
 import type { AdCreative, AdCreativeAsset } from '#/src/components/AdCreative/types';
+import { AdFormatSelector } from '#/src/components/AdCreative/AdFormatSelector';
 
 interface AdCreativeProps {
   ad?: AdCreative;
@@ -18,10 +19,11 @@ interface AdCreativeProps {
 }
 
 export const AdCreativePreview: React.FC<AdCreativeProps> = (props) => {
-  const { accountId, format, ad, onAssetChange } = props;
+  const { accountId, ad, onAssetChange } = props;
 
   const [asset, setAsset] = useState<AdCreativeAsset | undefined>(undefined);
   const [assets, setAssets] = useState<AdCreativeAsset[]>([]);
+  const [format, setFormat] = useState<AdFormat>(AdFormat.CREATIVE);
   const [isMediaLoading, setIsMediaLoading] = useState<boolean>(true);
 
   const { data, isLoading } = useFindMetaAssets({
@@ -85,19 +87,22 @@ export const AdCreativePreview: React.FC<AdCreativeProps> = (props) => {
             ) : null}
           </div>
 
-          <div className={'flex gap-x-2  max-w-full truncate'}>
+          <div className={'flex gap-x-2 max-w-full truncate'}>
             <Skeleton active={isLoading}>
-              <MenuFilter
-                label={'Asset'}
-                buttonProps={{ className: assets?.length ? '' : 'opacity-0' }}
-                value={asset?.id}
-                options={assets.map((a) => ({ label: a.title, value: a.id }))}
-                onChange={(assetId) => {
-                  setIsMediaLoading(true);
-                  setAsset(assets?.find((v) => v.id == assetId));
-                }}
-              />
+              <AdFormatSelector format={format} setFormat={setFormat} />
             </Skeleton>
+            {/*<Skeleton active={isLoading}>*/}
+            {/*  <MenuFilter*/}
+            {/*    label={'Asset'}*/}
+            {/*    buttonProps={{ className: assets?.length ? '' : 'opacity-0' }}*/}
+            {/*    value={asset?.id}*/}
+            {/*    options={assets.map((a) => ({ label: a.title, value: a.id }))}*/}
+            {/*    onChange={(assetId) => {*/}
+            {/*      setIsMediaLoading(true);*/}
+            {/*      setAsset(assets?.find((v) => v.id == assetId));*/}
+            {/*    }}*/}
+            {/*  />*/}
+            {/*</Skeleton>*/}
           </div>
         </>
       )}

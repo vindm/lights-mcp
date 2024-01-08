@@ -10,6 +10,7 @@ import { AdCreativePreview } from './AdCreativePreview';
 import { AdCreativeInsights } from './AdCreativeInsights/AdCreativeInsights';
 import { AdCreativeInsightsSwitcher } from './AdCreativeInsights/AdCreativeInsightsSwitcher';
 import { BriefStream } from './AdCreativeBrief/BriefStream';
+import DateRangeFilter from '#/src/components/filters/DateRangeFilter';
 
 export const AdCreatives: React.FC<{
   adBreakdownData: any;
@@ -18,7 +19,11 @@ export const AdCreatives: React.FC<{
 }> = (props) => {
   const { adBreakdownData, modelData, countAdId } = props;
 
-  const { ads, model } = useAdsCreatives({
+  const {
+    ads,
+    model,
+    isFetching: isLoading
+  } = useAdsCreatives({
     data: adBreakdownData,
     modelData
   });
@@ -45,13 +50,22 @@ export const AdCreatives: React.FC<{
       >
         <div className={'flex gap-2 items-center flex-wrap'}>
           {countAdId > 1 ? (
-            <Skeleton active={!ads.length} width={'192px'}>
+            <Skeleton active={!ads.length || !adId} width={'192px'}>
               <AdsSelector items={ads} selected={adId || ''} setSelected={setAdId} />
             </Skeleton>
           ) : null}
 
-          <Skeleton active={!ads.length}>
-            <AdFormatSelector format={format} setFormat={setFormat} />
+          {/*<Skeleton active={!ads.length}>*/}
+          {/*  <AdFormatSelector format={format} setFormat={setFormat} />*/}
+          {/*</Skeleton>*/}
+
+          <Skeleton active={!ads.length || !adId}>
+            <DateRangeFilter
+              size={'xs'}
+              value={model.modelData.period}
+              // buttonProps={{ isStatic: Boolean(disabled) }}
+              onChange={model.setPeriod}
+            />
           </Skeleton>
         </div>
 
@@ -63,7 +77,7 @@ export const AdCreatives: React.FC<{
           'flex flex-col sm:flex-row relative divide-y sm:divide-y-0 sm:divide-x min-h-[720px]'
         }
       >
-        <div className={'flex-1'}>
+        <div className={'sm:flex-1'}>
           <div className={'overflow-y-auto h-full bg-gray-100'}>
             <div className={'flex flex-1 min-h-full max-w-full justify-center items-center'}>
               <div
@@ -85,7 +99,7 @@ export const AdCreatives: React.FC<{
         <div className={'relative flex-1'}>
           <div className={'absolute inset-0 sm:overflow-y-auto'}>
             {view === AdCreativeInsightType.INSIGHTS ? (
-              <AdCreativeInsights ad={ad} model={model} />
+              <AdCreativeInsights ad={ad} model={model} isLoading={isLoading} />
             ) : null}
             {view === AdCreativeInsightType.BRIEF ? <BriefStream ad={ad} asset={asset} /> : null}
           </div>

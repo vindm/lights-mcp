@@ -48,7 +48,10 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
       onOpenChange={(isOpen) => !isOpen && onClose()}
     >
       <ModalContainer width={`${width}px`} position={position} animate={animate} hFull>
-        <Dialog role='dialog' className='outline-none relative h-full'>
+        <Dialog
+          role='dialog'
+          className='outline-none relative h-full max-w-full bg-white overflow-y-auto overflow-x-hidden'
+        >
           {({ close }) => (
             <>
               <ModalHeader>

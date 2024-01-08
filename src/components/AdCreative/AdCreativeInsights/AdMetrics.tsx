@@ -8,14 +8,14 @@ import {
 import React from 'react';
 
 export const AdMetrics = (props) => {
-  const { ad, model } = props;
+  const { ad, model, isLoading } = props;
   const { data: modelFields } = useGetModelFields(model.modelData.adsAccountId);
 
   const metricsKeys = model.modelData.vizMeasurements[ChartType.TABLE];
 
-  const isLoading = !(modelFields && ad);
+  const loading = !(modelFields && ad) || isLoading;
 
-  const items = isLoading
+  const items = loading
     ? generatePlaceholderItems(12)
     : metricsKeys.map((key) => ({
         key,
@@ -24,7 +24,7 @@ export const AdMetrics = (props) => {
 
   return (
     <InsightsSection title={'Performance metrics'}>
-      <InsightsMetricsList items={items} modelFields={modelFields} loading={isLoading} />
+      <InsightsMetricsList items={items} modelFields={modelFields} loading={loading} />
     </InsightsSection>
   );
 };

@@ -14,10 +14,12 @@ export const useBriefStreamQuery = (props) => {
 
     const urlObject = new URL('/api/ad-brief-stream', process.env.NEXT_PUBLIC_DOMAIN);
 
-    urlObject.searchParams.append('imageUrl', asset.source);
+    if (asset.type === 'IMAGE') {
+      urlObject.searchParams.append('imageUrl', asset.source);
+    }
     urlObject.searchParams.append('title', ad.title);
     urlObject.searchParams.append('body', ad.body);
-    urlObject.searchParams.append('cta', ad.cta);
+    urlObject.searchParams.append('cta', ad.cta || 'Learn more');
 
     return urlObject.toString();
   }, [ad, asset]);

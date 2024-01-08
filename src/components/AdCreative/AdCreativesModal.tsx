@@ -16,7 +16,7 @@ export const AdCreativesModal: React.FC<{
   return (
     <Modal
       noPadding
-      size={'5xl'}
+      size={'6xl'}
       show={show}
       absoluteHeader={false}
       title={

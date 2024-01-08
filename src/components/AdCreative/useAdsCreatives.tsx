@@ -10,7 +10,7 @@ import { AdCreative } from '#/src/components/AdCreative/types';
 export const useAdsCreatives = (props: {
   data: any;
   modelData: AdBreakdownModelValue | null;
-}): { ads: AdCreative[]; model: AdBreakdownModel } => {
+}): { ads: AdCreative[]; model: AdBreakdownModel; isLoading?: boolean; isFetching?: boolean } => {
   const { data, modelData } = props;
 
   const input = useMemo(() => {
@@ -77,7 +77,11 @@ export const useAdsCreatives = (props: {
 
   const model = useAdDetailedBreakdownModel(input, () => undefined);
 
-  const { data: loadedData } = useGetQueryResult(model, ChartType.TABLE);
+  const {
+    data: loadedData,
+    isFetching,
+    isLoading
+  } = useGetQueryResult(model, ChartType.TABLE, undefined, true);
 
-  return { ads: (loadedData?.result || []) as AdCreative[], model };
+  return { ads: (loadedData?.result || []) as AdCreative[], model, isLoading, isFetching };
 };
