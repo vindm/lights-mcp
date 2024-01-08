@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AdBreakdownModel, AdBreakdownModelValue, createInterval } from './AdBreakdownModel';
 import { CalendarDate } from '@internationalized/date';
 import { Breakdown } from '#/src/types/Breakdown';
-import { objectHash } from '#/src/utils/objectHash';
+import { objectHash } from '#/packages/ui/src/utils/objectHash';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { Workspace } from '#/src/types/Workspace';
 import { ChartType } from '#/src/types/ChartType';
@@ -161,7 +161,9 @@ export function useAdDetailedBreakdownModel(modelData: any, updateFunction: any)
   // need to rewrite this better, but works as a POC
 
   const modelDataRef = useRef(modelData);
-  const [model, setModel] = useState<AdBreakdownModelValue | null>(init(modelData || {}));
+  const [model, setModel] = useState<AdBreakdownModelValue | null>(
+    modelData ? init(modelData) : null
+  );
 
   useEffect(() => {
     if (!modelDataRef.current && modelData) {

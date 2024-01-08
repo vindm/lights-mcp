@@ -1,6 +1,6 @@
-import { Skeleton } from '#/src/components/Skeleton/Skeleton';
-import { Checkbox } from '#/src/components/visualizations/AdBreakdownTable/Checkbox';
 import React from 'react';
+import { Skeleton } from '#/packages/ui';
+import { Checkbox } from '#/src/components/visualizations/AdBreakdownTable/Checkbox';
 
 export const CellSkeleton: React.FC<{
   isFirstCell: boolean;

@@ -1,25 +1,17 @@
 import React, { useRef } from 'react';
+import { Image } from '#/packages/ui';
 import VideoJS from '#/src/components/VideoJS';
-import { Image } from '#/src/components/Image';
+import type { AdCreativeAsset } from '#/src/components/AdCreative/types';
 
 declare const videojs: any;
 
-interface AdCreativeAssetProps {
+interface AdCreativeMediaProps {
   width: number;
-  asset: {
-    id: string;
-    type: string;
-    source: string;
-    embedHtml?: string;
-    width: number;
-    height: number;
-    imageWidth?: string;
-    imageHeight?: string;
-  };
+  asset: AdCreativeAsset;
   onLoad: () => void;
 }
 
-export function AdCreativeAsset(props: AdCreativeAssetProps) {
+export function AdCreativeMedia(props: AdCreativeMediaProps) {
   const { asset, width, onLoad } = props;
 
   if (asset.type == 'VIDEO') {
@@ -27,7 +19,7 @@ export function AdCreativeAsset(props: AdCreativeAssetProps) {
       // if source is downloaded, render that
       return (
         <div className={'flex overflow-hidden w-full'}>
-          <VideoPlayer {...props} />
+          <VideoPlayer src={asset.source} onLoad={onLoad} />
         </div>
       );
     }
@@ -72,8 +64,8 @@ export function AdCreativeAsset(props: AdCreativeAssetProps) {
   }
 }
 
-function VideoPlayer(props: AdCreativeAssetProps) {
-  const asset = props.asset;
+function VideoPlayer(props: { src: string; onLoad?: () => void }) {
+  const { src } = props;
   const playerRef = useRef(null);
 
   const videoJsOptions = {
@@ -83,7 +75,7 @@ function VideoPlayer(props: AdCreativeAssetProps) {
     fluid: true,
     sources: [
       {
-        src: asset.source,
+        src,
         type: 'video/mp4'
       }
     ]
@@ -101,7 +93,7 @@ function VideoPlayer(props: AdCreativeAssetProps) {
       videojs.log('player will dispose');
     });
 
-    props.onLoad();
+    props.onLoad?.();
   };
 
   return <VideoJS options={videoJsOptions} onReady={handlePlayerReady} />;

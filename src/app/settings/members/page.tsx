@@ -11,10 +11,10 @@ import {
   useInviteMember,
   useResendInvitation
 } from '#/src/api/invite';
-import Button from '#/src/components/Button';
-import Spinner from '#/src/components/Spinner';
-import { Modal } from '#/src/components/Modal';
-import { TextInput } from '#/src/components/TextInput';
+import Button from '#/packages/ui/src/components/Button';
+import Spinner from '#/packages/ui/src/components/Spinner/Spinner';
+import { Modal } from '#/packages/ui/src/components/Modal';
+import { TextInput } from '#/packages/ui/src/components/TextInput';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 
 export default function Page() {

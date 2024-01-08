@@ -1,9 +1,9 @@
 import React from 'react';
-import classNames from '#/src/utils/classNames';
 import {
   Checkbox as BasicCheckbox,
   CheckboxProps as BasicCheckboxProps
 } from 'react-aria-components';
+import { classNames } from '#/packages/ui';
 
 export type CheckboxProps = BasicCheckboxProps & {
   color?: string;

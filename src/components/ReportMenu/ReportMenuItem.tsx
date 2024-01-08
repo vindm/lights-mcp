@@ -8,10 +8,14 @@ import {
   PencilSquareIcon,
   TrashIcon
 } from '@heroicons/react/24/outline';
-import { ContentItemTreeItem } from '../../types/ContentItemTreeItem';
-import classNames from '#/src/utils/classNames';
-import { DropdownButtonsMenu, DropdownItem, DropdownMenuSeparatorPlaceholder } from '../Dropdown';
+import {
+  classNames,
+  DropdownButtonsMenu,
+  DropdownItem,
+  DropdownMenuSeparatorPlaceholder
+} from '#/packages/ui';
 import chartIcon from '../../assets/icoons/chart-line.svg';
+import { ContentItemTreeItem } from '../../types/ContentItemTreeItem';
 import InteractiveComponent from './InteractiveComponent';
 
 type Props = {

@@ -1,8 +1,7 @@
 import React from 'react';
+import { classNames, Skeleton } from '#/packages/ui';
 import { ModelFields } from '#/src/api/datamodel';
-import classNames from '#/src/utils/classNames';
 import { getLabelForBar } from '#/src/components/visualizations/BarChart/utils';
-import { Skeleton } from '#/src/components/Skeleton/Skeleton';
 
 export const MetricsList: React.FC<{
   loading?: boolean;

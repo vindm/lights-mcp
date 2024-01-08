@@ -3,8 +3,10 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { init } from 'emoji-mart';
 import data from '@emoji-mart/data';
 import { PlusIcon } from '@heroicons/react/24/solid';
+import { usePathname, useRouter } from 'next/navigation';
 import { Tree, NodeModel, MultiBackend, getBackendOptions } from '@minoru/react-dnd-treeview';
 import { DndProvider } from 'react-dnd';
+import { Skeleton, DropdownButtonsMenu } from '#/packages/ui';
 import {
   useCreateContentItem,
   useGetContentItems,
@@ -14,12 +16,9 @@ import { useWorkspace } from '../../context/session/hooks/useWorkspace';
 import { ContentItemUpdateModal } from './ContentItemUpdateModal';
 import { ContentItemDeleteModal } from './ContentItemDeleteModal';
 import { ContentItemTreeItem } from '../../types/ContentItemTreeItem';
-import { usePathname, useRouter } from 'next/navigation';
-import { DropdownButtonsMenu } from '../../components/Dropdown';
 import { ReportMenuItem } from './ReportMenuItem';
 import { Placeholder } from './Placeholder';
 import { findChangedParents, findChangedParent, mapToTree, getInitialOpen } from './utils';
-import { Skeleton } from '../../components/Skeleton/Skeleton';
 import { useAnalytics } from '../../app/analytics';
 
 init({ data });

@@ -1,10 +1,9 @@
 'use client';
 import React from 'react';
+import { Skeleton, classNames } from '#/packages/ui';
 import { ReportViewSwitcher } from '#/src/components/Report/ReportViewSwitcher';
 import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
-import { Skeleton } from '#/src/components/Skeleton/Skeleton';
-import classNames from 'classnames';
 
 export interface ChartLayoutProps {
   children: React.ReactNode;

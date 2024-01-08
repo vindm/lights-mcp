@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import classNames from '#/src/utils/classNames';
+import { classNames } from '#/packages/ui';
 
 export function SVGThumbnail(
   props: Partial<React.SVGProps<SVGImageElement>> & {

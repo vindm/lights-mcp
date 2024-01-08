@@ -1,7 +1,7 @@
 'use client';
 import React, { useMemo } from 'react';
 import { curveCatmullRom } from '@visx/curve';
-import classNames from '#/src/utils/classNames';
+import { classNames, objectHash, Skeleton, DropdownLabel } from '#/packages/ui';
 import { scaleLinear, scaleTime } from '@visx/scale';
 import { useTooltip, useTooltipInPortal } from '@visx/tooltip';
 import { localPoint } from '@visx/event';
@@ -11,10 +11,8 @@ import { Group } from '@visx/group';
 import { Bar, Circle } from '@visx/shape';
 import { voronoi } from '@visx/voronoi';
 import { MeasurementOption, ModelFields } from '#/src/api/datamodel';
-import { objectHash } from '#/src/utils/objectHash';
 import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
 import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
-import { DropdownLabel } from '#/src/components/Dropdown';
 import { ItemVisualized, MeasurementVisualized } from '../types';
 import {
   axisLineClassName,
@@ -34,7 +32,6 @@ import { LinePath } from './LinePath';
 import { AxisHeader } from '#/src/components/visualizations/AxisHeader';
 import { ChartType } from '#/src/types/ChartType';
 import { usePlaceholder } from '#/src/components/visualizations/LineChart/usePlaceholder';
-import { Skeleton } from '#/src/components/Skeleton/Skeleton';
 import { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
 
 type LineChartProps = {

@@ -1,4 +1,4 @@
-import { abbrNum } from '#/src/utils/abbrNum';
+import { abbrNum } from '#/packages/ui';
 import { ModelFields } from '#/src/api/datamodel';
 
 export const LINE_METRICS_LIMIT = 1;

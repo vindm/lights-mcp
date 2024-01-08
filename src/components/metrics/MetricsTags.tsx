@@ -1,14 +1,10 @@
 'use client';
 import React from 'react';
-import classNames from '#/src/utils/classNames';
 import { Button as AriaButton, Tag, TagGroup, TagList } from 'react-aria-components';
 import { XMarkIcon } from '@heroicons/react/20/solid';
-import { DropdownMenuKey } from '#/src/components/Dropdown';
-import Button from '#/src/components/Button';
+import { classNames, Button, Tooltip, Skeleton, DropdownMenuKey } from '#/packages/ui';
 import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
 import { getMetricCardDataFromField, MetricCard } from '#/src/components/metrics/MetricCard';
-import { Tooltip } from '#/src/components/Tooltip';
-import { Skeleton } from '#/src/components/Skeleton/Skeleton';
 
 interface Option {
   value: string;

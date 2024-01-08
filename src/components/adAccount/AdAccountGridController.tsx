@@ -1,12 +1,11 @@
 'use client';
 import { useMemo, useState } from 'react';
-import { ConnectWithFacebookModal } from './ConnectWithFacebookModal';
-import classNames from '#/src/utils/classNames';
-import Button from '#/src/components/Button';
 import { CheckCircleIcon } from '@heroicons/react/24/outline';
+import { Button, classNames } from '#/packages/ui';
 import { useGetAdAccountsImportStatus } from '#/src/api/workspace';
 import { platformOptions } from '#/src/constants/PlatformOptions';
 import fbLoginConfig from '#/src/config/fbLoginConfig';
+import { ConnectWithFacebookModal } from './ConnectWithFacebookModal';
 
 declare const FB: any;
 

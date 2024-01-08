@@ -4,7 +4,7 @@ import { line } from '@visx/shape';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import debounce from 'lodash/debounce';
 import { animated, useSpring } from 'react-spring';
-import classNames from '#/src/utils/classNames';
+import { classNames } from '#/packages/ui';
 
 export function LinePath<Datum>({
   children,

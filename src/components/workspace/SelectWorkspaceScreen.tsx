@@ -1,13 +1,11 @@
 'use client';
+import React, { useEffect, useMemo } from 'react';
+import { ListBox, ListBoxItem } from 'react-aria-components';
+import { AvatarInitials, Button, classNames } from '#/packages/ui';
 import AuthenticationLayout, { AuthLoading } from '../auth/AuthenticationLayout';
 import { useWorkspace } from '../../context/session/hooks/useWorkspace';
 import { useGetWorkspaces } from '#/src/api/workspace';
 import CreateWorkspaceScreen from './CreateWorkspaceScreen';
-import React, { useEffect, useMemo } from 'react';
-import AvatarInitials from '#/src/components/AvatarInitials';
-import Button from '../Button';
-import { ListBox, ListBoxItem } from 'react-aria-components';
-import classNames from '#/src/utils/classNames';
 import { useAnalytics } from '#/src/app/analytics';
 
 export default function SelectWorkspaceScreen() {

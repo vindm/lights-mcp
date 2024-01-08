@@ -10,7 +10,7 @@ import Navigate from '../../components/Navigate';
 import { useGetWorkspaces } from '#/src/api/workspace';
 import { SessionContext } from '#/src/context/session/SessionContext';
 import AuthenticationLayout from '#/src/components/auth/AuthenticationLayout';
-import Spinner from '#/src/components/Spinner';
+import Spinner from '#/packages/ui/src/components/Spinner/Spinner';
 
 interface LayoutProps {
   children: React.ReactNode;

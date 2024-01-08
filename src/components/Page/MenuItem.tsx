@@ -1,6 +1,7 @@
 'use client';
 import { usePathname } from 'next/navigation';
-import { Button } from '#/src/components/Button';
+import React from 'react';
+import { NavButton } from '#/src/components/NavButton';
 
 export default function MenuItem(props: {
   name: string;
@@ -14,9 +15,17 @@ export default function MenuItem(props: {
 
   return (
     <li key={name} {...rest} ref={innerRef} style={{ margin: 0 }}>
-      <Button size={'lg'} color={'neutral'} isActive={current} noBorder wFull to={href} icon={icon}>
+      <NavButton
+        size={'lg'}
+        color={'neutral'}
+        isActive={current}
+        noBorder
+        wFull
+        to={href}
+        icon={icon}
+      >
         <span className={'truncate'}>{name}</span>
-      </Button>
+      </NavButton>
     </li>
   );
 }

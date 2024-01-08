@@ -11,7 +11,7 @@ import {
   DropdownMenuSearchEmptyResult,
   DropdownMenuSearchField,
   DropdownMenuSeparatorPlaceholder
-} from '#/src/components/Dropdown';
+} from '#/packages/ui';
 import { getMetricCardDataFromField, MetricCard } from '#/src/components/metrics/MetricCard';
 
 type MetricsDropdownOption = {

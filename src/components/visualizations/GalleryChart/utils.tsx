@@ -1,5 +1,5 @@
+import { abbrNum } from '#/packages/ui';
 import { ModelFields } from '#/src/api/datamodel';
-import { abbrNum } from '#/src/utils/abbrNum';
 
 export const GALLERY_METRICS_LIMIT = 8;
 

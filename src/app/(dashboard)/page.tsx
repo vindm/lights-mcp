@@ -9,14 +9,14 @@ import {
   useGetAdAccountsImportStatus,
   useTriggerAdAccountsJob
 } from '#/src/api/workspace';
-import { Progressbar } from '#/src/components/Progressbar';
-import { Button } from '#/src/components/Button';
-import { Spinner } from '#/src/components/Spinner';
+import { Progressbar } from '#/packages/ui/src/components/ProgressBar/Progressbar';
+import { Button } from '#/packages/ui/src/components/Button';
+import { Spinner } from '#/packages/ui/src/components/Spinner/Spinner';
 import { PageHeader } from '#/src/components/Page/PageHeader';
-import DropdownButtonsMenu from '../../components/Dropdown/DropdownButtonsMenu';
-import { Modal } from '#/src/components/Modal';
+import DropdownButtonsMenu from '../../../packages/ui/src/components/Dropdown/DropdownButtonsMenu';
+import { Modal } from '#/packages/ui/src/components/Modal';
 import { useFindPromotedPages } from '#/src/api/datamodel';
-import { Skeleton } from '#/src/components/Skeleton/Skeleton';
+import { Skeleton } from '#/packages/ui/src/components/Skeleton/Skeleton';
 
 function Page() {
   const { data, isLoading, isSuccess } = useGetAdAccounts();
