@@ -1,6 +1,26 @@
+
+<img height="36" src="./public/logo.svg" />
+
 # Superads Front
+Welcome to Superads Front, the front-end repository for the Superads project.
 
-## Getting started
+## Getting Started
+Follow these steps to set up your development environment and start working on Superads Front.
 
-1. Run `vercel link` and link to `superads-superads-front` project within `Superside` scope.
-2. Run `vercel pull env`
+### Setup Development Environment
+1. Run the following command to link a local directory to the `superads-superads-front` Vercel project within the `Superside` scope:
+```shell
+$ vercel link
+```
+
+2. Download Development Environment Variables from the cloud by executing the following command:
+```shell
+$ vercel pull env
+```
+
+3. Start the project locally by running:
+```shell
+$ yarn dev
+```
+
+Now you're all set to contribute to Superads Front! 🚀
