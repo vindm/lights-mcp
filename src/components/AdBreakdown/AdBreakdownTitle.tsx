@@ -1,7 +1,7 @@
 import React from 'react';
+import { pluralize } from '#/packages/ui';
 import { Breakdown } from '#/src/types/Breakdown';
 import { breakdownLabels } from '#/src/constants/BreakdownLabels';
-import { pluralize } from '#/src/utils/pluralize';
 
 export const AdBreakdownTitle: React.FC<{
   data: any;

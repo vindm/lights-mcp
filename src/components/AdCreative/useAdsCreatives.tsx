@@ -5,11 +5,12 @@ import { Breakdown } from '#/src/types/Breakdown';
 import { AdBreakdownModel, AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
 import { useAdDetailedBreakdownModel } from '#/src/hooks/useAdDetailedBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
+import { AdCreative } from '#/src/components/AdCreative/types';
 
 export const useAdsCreatives = (props: {
   data: any;
   modelData: AdBreakdownModelValue | null;
-}): { items: any[]; model: AdBreakdownModel } => {
+}): { ads: AdCreative[]; model: AdBreakdownModel; isLoading?: boolean; isFetching?: boolean } => {
   const { data, modelData } = props;
 
   const input = useMemo(() => {
@@ -30,6 +31,34 @@ export const useAdsCreatives = (props: {
               ]
             }
           ],
+          vizMeasurements: {
+            [ChartType.TABLE]: [
+              'spend',
+              'clicks',
+              'reach',
+              'comments',
+              'cpc',
+              'cpl',
+              'cpm',
+              'cppe',
+              'cpplead',
+              'cppurchase',
+              'ctr',
+              'impressions',
+              'landingPageViews',
+              'linkClicks',
+              'postEngagements',
+              'postReactions',
+              'video15sWatched',
+              'video30sWatched',
+              'videoP100Watched',
+              'videoP25Watched',
+              'videoP50Watched',
+              'videoP75Watched',
+              'videoP95Watched',
+              'videoViews'
+            ]
+          },
           vizAttributes: {
             [ChartType.TABLE]: [
               'adName',
@@ -47,7 +76,12 @@ export const useAdsCreatives = (props: {
   }, [data, modelData]);
 
   const model = useAdDetailedBreakdownModel(input, () => undefined);
-  const { data: loadedData } = useGetQueryResult(model, ChartType.TABLE);
 
-  return { items: loadedData?.result || [], model };
+  const {
+    data: loadedData,
+    isFetching,
+    isLoading
+  } = useGetQueryResult(model, ChartType.TABLE, undefined, true);
+
+  return { ads: (loadedData?.result || []) as AdCreative[], model, isLoading, isFetching };
 };

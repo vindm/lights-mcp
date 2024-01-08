@@ -1,15 +1,16 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { ArrowRightOnRectangleIcon, PlusIcon } from '@heroicons/react/24/outline';
-import CreateWorkspaceModal from './CreateWorkspaceModal/CreateWorkspaceModal';
+import {
+  AvatarInitials,
+  DropdownButtonsMenu,
+  DropdownButtonsMenuProps,
+  DropdownMenuSeparatorPlaceholder
+} from '#/packages/ui';
 import { useGetWorkspaces } from '#/src/api/workspace';
 import { useWorkspace } from '../../context/session/hooks/useWorkspace';
 import { useCognitoLogout } from '../../context/session/hooks/useCognitoLogout';
-import DropdownButtonsMenu, {
-  DropdownButtonsMenuProps
-} from '#/src/components/Dropdown/DropdownButtonsMenu';
-import { DropdownMenuSeparatorPlaceholder } from '#/src/components/Dropdown';
-import AvatarInitials from '../AvatarInitials';
+import CreateWorkspaceModal from './CreateWorkspaceModal/CreateWorkspaceModal';
 
 type WorkspaceDropdownProps = Omit<DropdownButtonsMenuProps, 'items' | 'button'> & {
   disableOptions?: boolean;

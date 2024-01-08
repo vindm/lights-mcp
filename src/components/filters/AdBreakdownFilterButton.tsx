@@ -3,11 +3,9 @@ import { useCallback, useMemo } from 'react';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
 import { PlusIcon } from '@heroicons/react/20/solid';
 import { FunnelIcon, TrashIcon } from '@heroicons/react/24/outline';
-import Button from '../Button';
-import { Dropdown } from '../Dropdown';
+import { Button, Dropdown, pluralize } from '#/packages/ui';
 import MenuFilter from '#/src/components/filters/MenuFilter';
 import { useFindPromotedPages } from '#/src/api/datamodel';
-import { pluralize } from '#/src/utils/pluralize';
 
 const FIELDNAME_OPTIONS = [
   { label: 'Ad name', value: 'adName' },

@@ -6,7 +6,7 @@ import {
   DropdownProps,
   DropdownMenuKey,
   DropdownLabel
-} from '#/src/components/Dropdown';
+} from '#/packages/ui';
 
 export type MenuFilterOption = {
   value: string;

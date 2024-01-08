@@ -1,9 +1,9 @@
 import { NodeModel } from '@minoru/react-dnd-treeview';
-import { ContentItemTreeItem } from '../../types/ContentItemTreeItem';
-import { UseMutateAsyncFunction, UseMutationResult } from '@tanstack/react-query';
+import { UseMutateAsyncFunction } from '@tanstack/react-query';
+import { objectHash } from '#/packages/ui';
 import { ContentItemWithParentId } from '#/src/api/contentItem';
-import { objectHash } from '#/src/utils/objectHash';
 import { ContentItem } from '#/src/types/ContentItem';
+import { ContentItemTreeItem } from '../../types/ContentItemTreeItem';
 
 export interface ChangeResult {
   newParentId: string | number | null;

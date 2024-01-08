@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useRef } from 'react';
-import { Modal } from '#/src/components/Modal';
+import { Modal } from '#/packages/ui';
 import { CreateWorkspaceForm } from '../CreateWorkspaceForm';
 
 const cleanFormState = { name: '', adAccounts: [] };

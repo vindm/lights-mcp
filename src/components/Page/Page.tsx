@@ -1,9 +1,8 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { usePathname } from 'next/navigation';
-import classNames from '#/src/utils/classNames';
+import { classNames, useResizableElement } from '#/packages/ui';
 import { Bars3Icon, Cog8ToothIcon, HomeIcon } from '@heroicons/react/24/outline';
-import { useResizableElement } from '#/src/hooks/useResizableElement';
 import WorkspaceDropdown from '../workspace/WorkspaceDropdown';
 import ReportMenu from '../ReportMenu/ReportMenu';
 import { MobileSidebar } from './MobileSidebar';

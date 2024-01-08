@@ -2,21 +2,15 @@
 import React, { useState } from 'react';
 import { EllipsisHorizontalIcon, QueueListIcon } from '@heroicons/react/20/solid';
 import { InformationCircleIcon } from '@heroicons/react/24/outline';
-import Link from 'next/link';
+import { Progressbar, Button, Spinner, DropdownButtonsMenu, Modal, Skeleton } from '#/packages/ui';
 import { platformOptions } from '#/src/constants/PlatformOptions';
 import {
   useGetAdAccounts,
   useGetAdAccountsImportStatus,
   useTriggerAdAccountsJob
 } from '#/src/api/workspace';
-import { Progressbar } from '#/src/components/Progressbar';
-import { Button } from '#/src/components/Button';
-import { Spinner } from '#/src/components/Spinner';
 import { PageHeader } from '#/src/components/Page/PageHeader';
-import DropdownButtonsMenu from '../../components/Dropdown/DropdownButtonsMenu';
-import { Modal } from '#/src/components/Modal';
 import { useFindPromotedPages } from '#/src/api/datamodel';
-import { Skeleton } from '#/src/components/Skeleton/Skeleton';
 
 function Page() {
   const { data, isLoading, isSuccess } = useGetAdAccounts();

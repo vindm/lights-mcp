@@ -1,12 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import { SparklesIcon, UserPlusIcon } from '@heroicons/react/20/solid';
+import { Button, Dropdown, TextInput } from '#/packages/ui';
 import { usePublishReportMutation, useUnpublishReportMutation } from '#/src/api/contentItem';
 import environmentConfig from '#/src/config/environmentConfig';
 import { ContentItem } from '#/src/types/ContentItem';
-import { Button } from '#/src/components/Button';
-import { Dropdown } from '#/src/components/Dropdown/Dropdown';
-import { TextInput } from '#/src/components/TextInput';
 
 interface ShareReportButtonProps {
   report?: ContentItem;

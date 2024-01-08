@@ -1,9 +1,9 @@
 'use client';
+import { useMutation } from '@tanstack/react-query';
+import { classNames } from '#/packages/ui';
 import AuthenticationLayout from '../auth/AuthenticationLayout';
-import classNames from '#/src/utils/classNames';
 import { useWorkspace } from '../../context/session/hooks/useWorkspace';
 import { platformOptions } from '#/src/constants/PlatformOptions';
-import { useMutation } from '@tanstack/react-query';
 import { reauthenticateAdAccount } from '#/src/api/workspace';
 import { Workspace } from '../../types/Workspace';
 import fbLoginConfig from '#/src/config/fbLoginConfig';

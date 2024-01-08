@@ -1,23 +1,8 @@
 'use client';
-import Logo from '../../assets/logo.svg';
-/*
-  This example requires some changes to your config:
-
-  ```
-  // tailwind.config.js
-  module.exports = {
-    // ...
-    plugins: [
-      // ...
-      require('@tailwindcss/forms'),
-    ],
-  }
-  ```
-*/
-
-import backImg from './Abstraction.png';
-import Spinner from '#/src/components/Spinner';
 import React from 'react';
+import { Spinner } from '#/packages/ui';
+import Logo from '../../assets/logo.svg';
+import backImg from './Abstraction.png';
 
 export default function AuthenticationLayout(props) {
   return (

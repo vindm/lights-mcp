@@ -1,5 +1,5 @@
 'use client';
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import ContentEditable, { ContentEditableEvent } from 'react-contenteditable';
 import {
   useGetContentItem,
@@ -9,12 +9,9 @@ import {
 } from '#/src/api/contentItem';
 import { Report } from '#/src/components/Report/Report';
 import { PageHeader } from '#/src/components/Page/PageHeader';
-import useDebouncedAsync from '#/src/hooks/useDebouncedAsync';
+import { Skeleton, useDebouncedAsync } from '#/packages/ui';
 import { ShareReportButton } from '#/src/components/Report/ShareReportButton';
 import { AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
-import { Skeleton } from '#/src/components/Skeleton/Skeleton';
-import { ChartType } from '#/src/types/ChartType';
-import { useRouter } from 'next/navigation';
 
 type PageProps = {
   params: {

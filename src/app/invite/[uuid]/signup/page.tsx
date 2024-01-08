@@ -4,7 +4,7 @@ import AuthenticationLayout from '../../../../components/auth/AuthenticationLayo
 import { useRouter } from 'next/navigation';
 import { SignupForm } from '#/src/components/auth/SignupForm';
 import { useGetInvite } from '#/src/api/invite';
-import Spinner from '#/src/components/Spinner';
+import { Spinner } from '#/packages/ui';
 import React from 'react';
 
 export default function Page(props) {

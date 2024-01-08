@@ -1,6 +1,5 @@
 import React from 'react';
-import { Tooltip } from '#/src/components/Tooltip';
-import { Skeleton } from '#/src/components/Skeleton/Skeleton';
+import { Tooltip, Skeleton } from '#/packages/ui';
 import { MeasurementVisualized } from '../types';
 import { Checkbox, CheckboxProps } from './Checkbox';
 

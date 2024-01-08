@@ -1,8 +1,7 @@
 import React from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { Loader, classNames } from '#/packages/ui';
 import { AdBreakdownResult } from '#/src/api/datamodel';
-import Loader from '#/src/components/Loader/Loader';
-import classNames from '#/src/utils/classNames';
 
 type LoadingScreenProps = {
   size?: 'small' | 'medium' | 'large';
@@ -14,7 +13,7 @@ type LoadingScreenProps = {
   className?: string;
 };
 
-export function LoadingScreen(props: LoadingScreenProps) {
+export const LoadingScreen: React.FC<LoadingScreenProps> = (props) => {
   const {
     size = 'large',
     duration = 0.35,
@@ -49,7 +48,9 @@ export function LoadingScreen(props: LoadingScreenProps) {
       </motion.div>
     )
   );
-}
+};
+
+export default LoadingScreen;
 
 function parseToNaturalLanguage(s: string) {
   // Split by underscore

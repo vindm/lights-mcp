@@ -2,8 +2,7 @@
 import { useCallback } from 'react';
 import { useForm } from 'react-hook-form';
 import { useDeleteContentItemMutation } from '#/src/api/contentItem';
-import { Modal } from '../Modal';
-import Button from '../Button';
+import { Modal, Button } from 'packages/ui';
 
 interface ContentItemDeleteModalProps {
   item: {

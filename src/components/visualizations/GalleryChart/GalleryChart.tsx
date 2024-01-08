@@ -1,20 +1,18 @@
 import React from 'react';
 import { PhotoIcon } from '@heroicons/react/24/outline';
+import { classNames, truncateText, Skeleton } from '#/packages/ui';
 import { MeasurementOption, ModelFields } from '#/src/api/datamodel';
+import { ChartType } from '#/src/types/ChartType';
 import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
 import MetricsTags, { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
+import { LoadingScreen } from '#/src/components/visualizations/LoadingScreen';
+import { useVisualizationQueryResult } from '#/src/components/visualizations/useVisualizationQueryResult';
 import { ItemVisualized, MeasurementVisualized } from '../types';
 import { ChartLayout } from '../ChartLayout';
 import { MetricsList } from '../MetricsList';
 import { Thumbnail } from '../Thumbnail';
 import { GALLERY_METRICS_LIMIT } from './utils';
-import { LoadingScreen } from '#/src/components/visualizations/LoadingScreen';
-import classNames from '#/src/utils/classNames';
-import { truncateText } from '#/src/utils/truncateText';
-import { useVisualizationQueryResult } from '#/src/components/visualizations/useVisualizationQueryResult';
-import { ChartType } from '#/src/types/ChartType';
-import { usePlaceholder } from '#/src/components/visualizations/GalleryChart/usePlaceholder';
-import { Skeleton } from '#/src/components/Skeleton/Skeleton';
+import { usePlaceholder } from './usePlaceholder';
 
 type GalleryChartProps = {
   model: AdBreakdownModel;
@@ -113,16 +111,17 @@ export default function GalleryChart(props: GalleryChartProps) {
                   className={'rounded border border-neutral-2 hover:bg-gray-100'}
                 >
                   {includeThumbnail ? (
-                    <div className={'relative'}>
+                    <div className={'bg-gray-50 relative'}>
                       <Thumbnail
                         lowSrc={item.thumbnailUrl}
                         src={item.largeThumbnailUrl}
                         className={'rounded-t w-full h-full'}
+                        Loader={null}
                         onClick={() => openMedia?.(item)}
                       />
                       <div
                         className={classNames(
-                          'absolute bottom-3 left-3 flex items-center p-2 gap-x-2 bg-black/50 rounded transition-opacity',
+                          'absolute bottom-3 left-3 flex items-center p-2 gap-x-2 bg-black/50 rounded',
                           showPlaceholder ? 'opacity-0' : 'opacity-1'
                         )}
                       >

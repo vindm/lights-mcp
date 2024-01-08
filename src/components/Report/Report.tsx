@@ -6,7 +6,7 @@ import { AdBreakdownModelValue, useAdBreakdownModel } from '../../hooks/AdBreakd
 import AdBreakdownReportSidebar from '../AdBreakdown/AdBreakdownReportSidebar';
 import { ReportFilters } from '#/src/components/Report/ReportFilters';
 import { ReportVisualizations } from '#/src/components/Report/ReportVisualizations';
-import { ReportCreativesModal } from '#/src/components/Report/ReportCreativesModal';
+import { AdCreativesModal } from '#/src/components/AdCreative/AdCreativesModal';
 import { ChartType } from '#/src/types/ChartType';
 import { useSearchParams } from 'next/navigation';
 
@@ -55,9 +55,10 @@ export const Report: React.FC<ReportProps> = (props) => {
                 />
               )}
 
-              <ReportCreativesModal
+              <AdCreativesModal
+                key={mediaModalData?.[modelData.breakdown]}
                 show={Boolean(isMediaModalShown && modelData.adsAccountId)}
-                modelData={modelData}
+                model={model}
                 adBreakdownData={mediaModalData}
                 onClose={() => setIsMediaModalShown(false)}
               />

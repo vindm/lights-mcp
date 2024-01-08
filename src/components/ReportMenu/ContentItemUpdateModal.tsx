@@ -1,16 +1,10 @@
 'use client';
 import { useCallback } from 'react';
-import data from '@emoji-mart/data';
-import { init } from 'emoji-mart';
 import { FieldValues, useForm } from 'react-hook-form';
-import { useUpdateContentItemNameAndIconMutation } from '#/src/api/contentItem';
 import { ExclamationCircleIcon } from '@heroicons/react/20/solid';
-import { Modal } from '../Modal';
-import Button from '../Button';
+import { Modal, Button, TextInput } from 'packages/ui';
+import { useUpdateContentItemNameAndIconMutation } from '#/src/api/contentItem';
 import { ContentItemTreeItem } from '../../types/ContentItemTreeItem';
-import { TextInput } from '#/src/components/TextInput';
-
-init({ data });
 
 type ContentItemUpdateModalProps = {
   item: ContentItemTreeItem;

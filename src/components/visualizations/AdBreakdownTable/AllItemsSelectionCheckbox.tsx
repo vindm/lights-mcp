@@ -1,6 +1,5 @@
 import React from 'react';
-import { pluralize } from '#/src/utils/pluralize';
-import { Skeleton } from '#/src/components/Skeleton/Skeleton';
+import { pluralize, Skeleton } from '#/packages/ui';
 import { ItemVisualized } from '../types';
 import { Checkbox, CheckboxProps } from './Checkbox';
 
