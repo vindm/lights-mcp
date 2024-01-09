@@ -1,7 +1,5 @@
 'use client';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { init } from 'emoji-mart';
-import data from '@emoji-mart/data';
 import { PlusIcon } from '@heroicons/react/24/solid';
 import { usePathname, useRouter } from 'next/navigation';
 import { Tree, NodeModel, MultiBackend, getBackendOptions } from '@minoru/react-dnd-treeview';
@@ -20,8 +18,6 @@ import { ReportMenuItem } from './ReportMenuItem';
 import { Placeholder } from './Placeholder';
 import { findChangedParents, findChangedParent, mapToTree, getInitialOpen } from './utils';
 import { useAnalytics } from '../../app/analytics';
-
-init({ data });
 
 export default function ReportMenu() {
   const [workspace] = useWorkspace();
