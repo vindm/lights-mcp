@@ -94,9 +94,13 @@ function createAdBreakdownObj(
           viz == 'LINE' && { name: 'dateStart', type: 'DIMENSION' },
           { name: 'countAdId' },
           //...modelData.filters.map((it: any) => ({name: it.field, type: "FILTER", sql: it.sql})),
-          ...modelData.sort.map((it) => ({ name: it.field, type: 'SORT', direction: it.direction }))
         ].filter(Boolean) as FieldQuery[],
         filters: [...modelData.filters].filter(Boolean),
+        sort: [...modelData.sort.map((it) => ({
+          name: it.field,
+          type: 'SORT',
+          direction: it.direction
+        }))],
         dateRange: {
           start: modelData.period.start.toString(),
           end: modelData.period.end.toString()

@@ -191,13 +191,12 @@ function createAdBreakdownObj(
           ...modelData.vizMeasurements[viz].map((it) => ({ name: it })),
           viz == ChartType.LINE && { name: 'dateStart', type: 'DIMENSION' },
           { name: 'countAdId' },
-          ...modelData.sort.map((it) => ({
-            name: it.field,
-            type: 'SORT',
-            direction: it.direction
-          })),
-          { name: 'spend', type: 'FILTER', sql: '$FIELD > 0' } //don't include non-spending ads, this should be filtered away in the model,
         ].filter(Boolean) as FieldQuery[],
+        sort: [...modelData.sort.map((it) => ({
+          name: it.field,
+          type: 'SORT',
+          direction: it.direction
+        }))],
         filters: modelData.filters,
         dateRange: {
           start: modelData.period.start.toString(),
