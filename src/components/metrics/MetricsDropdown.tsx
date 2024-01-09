@@ -55,7 +55,7 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
   const hiddenKeys = useMemo(
     () =>
       options
-        .filter((it) => !it.label.match(new RegExp(filter, 'i')))
+        .filter((it) => !it.label.match(new RegExp(filter.replace(' ', '.*'), 'i')))
         .map((it) => it.value) as DropdownMenuKey[],
     [options, filter]
   );
