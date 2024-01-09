@@ -1,7 +1,7 @@
 'use client';
 import React from 'react';
 import { Menu, MenuItem, Separator } from 'react-aria-components';
-import classNames from '../../utils/classNames';
+import { classNames } from '../../utils/classNames';
 import { Button } from '../Button';
 import { Dropdown, DropdownMenuSeparatorPlaceholder, DropdownProps } from '.';
 

@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import classNames from '../../utils/classNames';
+import { classNames } from '../../utils/classNames';
 
 export type SpinnerProps = SVGLoaderProps & {
   className?: string;

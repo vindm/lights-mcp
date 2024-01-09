@@ -2,7 +2,9 @@ import React from 'react';
 import { Button, ButtonProps } from 'react-aria-components';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 
-export const ModalCloseButton: React.FC<ButtonProps> = (props) => {
+export type ModalCloseButtonProps = ButtonProps;
+
+export const ModalCloseButton: React.FC<ModalCloseButtonProps> = (props) => {
   return (
     <Button
       type='button'

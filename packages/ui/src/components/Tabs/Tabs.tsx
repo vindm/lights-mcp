@@ -6,7 +6,7 @@ import {
   Tab as BaseTab,
   TabPanel as BaseTabPanel
 } from 'react-aria-components';
-import classNames from '../../utils/classNames';
+import { classNames } from '../../utils/classNames';
 
 export type { TabPanelProps, TabProps, TabsProps, TabListProps };
 

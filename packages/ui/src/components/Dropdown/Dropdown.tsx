@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { MenuTrigger, Popover } from 'react-aria-components';
 import type { PopoverProps } from 'react-aria-components';
-import classNames from '../../utils/classNames';
+import { classNames } from '../../utils/classNames';
 import { DropdownButton, DropdownButtonProps } from './DropdownButton';
 
 export type DropdownProps = Pick<

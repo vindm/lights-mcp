@@ -1,7 +1,12 @@
 import React, { ReactNode } from 'react';
-import classNames from '../../utils/classNames';
+import { classNames } from '../../utils/classNames';
 
-export const ModalHeader: React.FC<{ absolute?: boolean; children: ReactNode }> = (props) => {
+export interface ModalHeaderProps {
+  absolute?: boolean;
+  children: ReactNode;
+}
+
+export const ModalHeader: React.FC<ModalHeaderProps> = (props) => {
   const { absolute, ...rest } = props;
 
   return (

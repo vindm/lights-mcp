@@ -1,6 +1,5 @@
 'use client';
 import React from 'react';
-import { Dialog } from 'react-aria-components';
 import { ModalProps } from './types';
 import { ModalOverlay } from './ModalOverlay';
 import { ModalContainer } from './ModalContainer';
@@ -8,7 +7,7 @@ import { ModalBody } from './ModalBody';
 import { ModalHeader } from './ModalHeader';
 import { ModalHeading } from './ModalHeading';
 import { ModalCloseButton } from './ModalCloseButton';
-import { classNames } from '#/packages/ui';
+import { ModalDialog } from './ModalDialog';
 
 export const Modal: React.FC<ModalProps> = (props) => {
   const {
@@ -21,7 +20,7 @@ export const Modal: React.FC<ModalProps> = (props) => {
     title,
     absoluteHeader = true,
     isDismissable = true,
-    widthClose = true,
+    withClose = true,
     noPadding,
     children,
     onClose
@@ -40,27 +39,20 @@ export const Modal: React.FC<ModalProps> = (props) => {
         hFull={hFull}
         animate={animate}
         position={position}
-        className={'sm:w-full max-h-full]'}
+        className={'sm:w-full max-h-full'}
       >
-        <Dialog
-          role='alertdialog'
-          className={classNames(
-            'flex flex-col items-stretch outline-none relative min-h-full bg-white shadow-lg overflow-y-auto',
-            position === 'center' ? 'rounded-lg' : '',
-            'sm:m-4'
-          )}
-        >
+        <ModalDialog position={position}>
           {({ close }) => (
             <>
               <ModalHeader absolute={absoluteHeader}>
                 {title ? <ModalHeading>{title}</ModalHeading> : null}
-                {widthClose ? <ModalCloseButton onPress={close} /> : null}
+                {withClose ? <ModalCloseButton onPress={close} /> : null}
               </ModalHeader>
 
               <ModalBody noPadding={noPadding}>{children}</ModalBody>
             </>
           )}
-        </Dialog>
+        </ModalDialog>
       </ModalContainer>
     </ModalOverlay>
   );
