@@ -4,6 +4,7 @@ import { classNames, truncateText, Skeleton } from '#/packages/ui';
 import { MeasurementOption, ModelFields } from '#/src/api/datamodel';
 import { ChartType } from '#/src/types/ChartType';
 import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
+import { AdCreativeAssetType } from '#/src/components/AdCreative/enums';
 import MetricsTags, { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
 import { LoadingScreen } from '#/src/components/visualizations/LoadingScreen';
 import { useVisualizationQueryResult } from '#/src/components/visualizations/useVisualizationQueryResult';
@@ -29,6 +30,14 @@ type GalleryChartProps = {
   visualizedItemsColorScale: (key: string) => string;
   visualizedMeasurementsColorScale: (key: string) => string;
   onVisualizedMeasurementsChanged: (items: MeasurementVisualized[]) => void;
+};
+
+const assetTypeLabels: Record<AdCreativeAssetType, string> = {
+  [AdCreativeAssetType.IMAGE]: 'Image',
+  [AdCreativeAssetType.VIDEO]: 'Video',
+  [AdCreativeAssetType.CAROUSEL]: 'Carousel',
+  [AdCreativeAssetType.MIXED]: 'Mixed',
+  [AdCreativeAssetType.UNKNOWN]: 'Unknown'
 };
 
 export default function GalleryChart(props: GalleryChartProps) {
@@ -105,6 +114,8 @@ export default function GalleryChart(props: GalleryChartProps) {
             }}
           >
             {data.map((item) => {
+              const assetTypeLabel = assetTypeLabels[item?.assetType as AdCreativeAssetType];
+
               return (
                 <div
                   key={item[loadedBreakdown]}
@@ -119,7 +130,7 @@ export default function GalleryChart(props: GalleryChartProps) {
                         Loader={null}
                         onClick={() => openMedia?.(item)}
                       />
-                      {item.assetType ? (
+                      {assetTypeLabel ? (
                         <div
                           className={classNames(
                             'absolute bottom-3 left-3 flex items-center p-2 gap-x-2 bg-black/50 rounded',
@@ -127,7 +138,7 @@ export default function GalleryChart(props: GalleryChartProps) {
                           )}
                         >
                           <PhotoIcon className={'w-6 h-6 text-white'} />
-                          <span className={'text-sm text-white'}>Image</span>
+                          <span className={'text-sm text-white'}>{assetTypeLabel}</span>
                         </div>
                       ) : null}
                     </div>
