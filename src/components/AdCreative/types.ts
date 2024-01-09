@@ -1,3 +1,5 @@
+import { AdCreativeAssetType } from '#/src/components/AdCreative/enums';
+
 export type AdCreative = {
   adId: string;
   adName: string;
@@ -15,14 +17,14 @@ export type AdCreativeAsset = { id: string; title: string } & (
 );
 
 export type AdCreativeImageAsset = {
-  type: 'IMAGE';
+  type: AdCreativeAssetType.IMAGE;
   source: string;
   imageHeight?: string;
   imageWidth?: string;
 };
 
 export type AdCreativeVideoAsset = {
-  type: 'VIDEO';
+  type: AdCreativeAssetType.IMAGE;
   source?: string;
   embedHtml?: string;
 };
