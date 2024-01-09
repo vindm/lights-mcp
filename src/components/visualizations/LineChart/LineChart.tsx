@@ -33,6 +33,7 @@ import { AxisHeader } from '#/src/components/visualizations/AxisHeader';
 import { ChartType } from '#/src/types/ChartType';
 import { usePlaceholder } from '#/src/components/visualizations/LineChart/usePlaceholder';
 import { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
+import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
 
 type LineChartProps = {
   model: AdBreakdownModel;
@@ -346,7 +347,7 @@ export default function LineChart(props: LineChartProps) {
                   />
                 </svg>
                 <div
-                  className='w-full flex flex-1 pb-2 mt-px justify-evenly'
+                  className='w-full flex flex-1 mt-px justify-evenly'
                   style={{
                     width: dynamicWidth,
                     paddingLeft: 0,
@@ -363,9 +364,11 @@ export default function LineChart(props: LineChartProps) {
                           width:
                             (dynamicWidth - margin.right - 24 * (keys.length - 1)) / keys.length
                         }}
-                        className={
-                          'flex flex-col justify-center items-center truncate justify-center'
-                        }
+                        className={classNames(
+                          'flex flex-col justify-center items-center truncate justify-center',
+                          includeThumbnail ? '' : 'cursor-pointer'
+                        )}
+                        onClick={includeThumbnail ? undefined : () => openData?.(firstValue)}
                       >
                         <div
                           className={classNames(
@@ -386,8 +389,10 @@ export default function LineChart(props: LineChartProps) {
                         </div>
                         {firstValue && (
                           <div
-                            className={'truncate max-w-full cursor-pointer py-1'}
-                            onClick={() => openData?.(firstValue)}
+                            className={
+                              'flex flex-col truncate max-w-full cursor-pointer pt-1.5 pb-1 gap-y-1 items-center'
+                            }
+                            onClick={includeThumbnail ? () => openData?.(firstValue) : null}
                           >
                             <Skeleton active={showPlaceholder}>
                               <span className='text-xs truncate text-center font-sans font-medium'>
@@ -399,6 +404,15 @@ export default function LineChart(props: LineChartProps) {
                                     )}
                               </span>
                             </Skeleton>
+                            {includeThumbnail ? null : (
+                              <Skeleton active={showPlaceholder}>
+                                <span className='text-xs truncate text-center font-sans font-medium text-gray-500'>
+                                  {showPlaceholder
+                                    ? '10 ads'
+                                    : getAdBreakdownItemsCountLabel(firstValue)}
+                                </span>
+                              </Skeleton>
+                            )}
                           </div>
                         )}
                       </div>
