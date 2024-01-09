@@ -3,6 +3,7 @@ export * from './Avatar';
 export * from './Button';
 export * from './ButtonGroup';
 export * from './Calendar';
+export * from './Checkbox';
 export * from './Dropdown';
 export * from './Image';
 export * from './Loader';

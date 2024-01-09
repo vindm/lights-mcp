@@ -1,10 +1,10 @@
 import React from 'react';
 import { Tooltip, Skeleton } from '#/packages/ui';
 import { MeasurementVisualized } from '../types';
-import { Checkbox, CheckboxProps } from './Checkbox';
+import { ColoredCheckbox, ColoredCheckboxProps } from './ColoredCheckbox';
 
 export const MeasurementSelectionCheckbox: React.FC<
-  CheckboxProps & {
+  ColoredCheckboxProps & {
     isLoading?: boolean;
     visualizedMeasurements: MeasurementVisualized[];
     itemId: string;
@@ -22,7 +22,7 @@ export const MeasurementSelectionCheckbox: React.FC<
   return (
     <>
       <Skeleton active={isLoading}>
-        <Checkbox
+        <ColoredCheckbox
           data-tooltip-id={tooltipId}
           {...rest}
           color={measurementColor}

@@ -1,10 +1,10 @@
 import React from 'react';
 import { Tooltip } from '#/packages/ui';
-import { Checkbox, CheckboxProps } from '#/src/components/visualizations/AdBreakdownTable/Checkbox';
 import { ItemVisualized } from '#/src/components/visualizations/types';
+import { ColoredCheckbox, ColoredCheckboxProps } from './ColoredCheckbox';
 
 export const ItemSelectionCheckbox: React.FC<
-  CheckboxProps & {
+  ColoredCheckboxProps & {
     item: any;
     limit: number;
     color: string;
@@ -34,7 +34,7 @@ export const ItemSelectionCheckbox: React.FC<
 
   return (
     <>
-      <Checkbox
+      <ColoredCheckbox
         data-tooltip-id={tooltipId}
         {...rest}
         color={color}
