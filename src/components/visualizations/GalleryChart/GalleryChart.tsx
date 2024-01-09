@@ -1,13 +1,20 @@
 import React from 'react';
-import { PhotoIcon } from '@heroicons/react/24/outline';
+import {
+  PhotoIcon,
+  VideoCameraIcon,
+  Square3Stack3DIcon,
+  ViewColumnsIcon,
+  QueueListIcon
+} from '@heroicons/react/24/outline';
 import { classNames, truncateText, Skeleton } from '#/packages/ui';
 import { MeasurementOption, ModelFields } from '#/src/api/datamodel';
 import { ChartType } from '#/src/types/ChartType';
 import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
 import { AdCreativeAssetType } from '#/src/components/AdCreative/enums';
-import MetricsTags, { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
+import { MetricsTags, MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
 import { LoadingScreen } from '#/src/components/visualizations/LoadingScreen';
 import { useVisualizationQueryResult } from '#/src/components/visualizations/useVisualizationQueryResult';
+import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
 import { ItemVisualized, MeasurementVisualized } from '../types';
 import { ChartLayout } from '../ChartLayout';
 import { MetricsList } from '../MetricsList';
@@ -32,12 +39,12 @@ type GalleryChartProps = {
   onVisualizedMeasurementsChanged: (items: MeasurementVisualized[]) => void;
 };
 
-const assetTypeLabels: Record<AdCreativeAssetType, string> = {
-  [AdCreativeAssetType.IMAGE]: 'Image',
-  [AdCreativeAssetType.VIDEO]: 'Video',
-  [AdCreativeAssetType.CAROUSEL]: 'Carousel',
-  [AdCreativeAssetType.MIXED]: 'Mixed',
-  [AdCreativeAssetType.UNKNOWN]: 'Unknown'
+const assetTypeLabels: Record<AdCreativeAssetType, { label: string; icon: React.FC<any> }> = {
+  [AdCreativeAssetType.IMAGE]: { label: 'Image', icon: PhotoIcon },
+  [AdCreativeAssetType.VIDEO]: { label: 'Video', icon: VideoCameraIcon },
+  [AdCreativeAssetType.CAROUSEL]: { label: 'Carousel', icon: ViewColumnsIcon },
+  [AdCreativeAssetType.MIXED]: { label: 'Mixed', icon: Square3Stack3DIcon },
+  [AdCreativeAssetType.UNKNOWN]: { label: 'Unknown', icon: QueueListIcon }
 };
 
 export default function GalleryChart(props: GalleryChartProps) {
@@ -114,7 +121,10 @@ export default function GalleryChart(props: GalleryChartProps) {
             }}
           >
             {data.map((item) => {
-              const assetTypeLabel = assetTypeLabels[item?.assetType as AdCreativeAssetType];
+              const assetTypeConfig = assetTypeLabels[item?.assetType as AdCreativeAssetType] || {
+                label: 'Image',
+                icon: QueueListIcon
+              };
 
               return (
                 <div
@@ -130,22 +140,19 @@ export default function GalleryChart(props: GalleryChartProps) {
                         Loader={null}
                         onClick={() => openMedia?.(item)}
                       />
-                      {assetTypeLabel ? (
-                        <div
-                          className={classNames(
-                            'absolute bottom-3 left-3 flex items-center p-2 gap-x-2 bg-black/50 rounded',
-                            showPlaceholder ? 'opacity-0' : 'opacity-1'
-                          )}
-                        >
-                          <PhotoIcon className={'w-6 h-6 text-white'} />
-                          <span className={'text-sm text-white'}>{assetTypeLabel}</span>
-                        </div>
-                      ) : null}
+                      <div className={'absolute bottom-3 left-3'}>
+                        <Skeleton active={showPlaceholder}>
+                          <div className={'flex items-center p-2 gap-x-2 bg-black/50 rounded'}>
+                            <assetTypeConfig.icon className={'w-6 h-6 text-white'} />
+                            <span className={'text-sm text-white'}>{assetTypeConfig.label}</span>
+                          </div>
+                        </Skeleton>
+                      </div>
                     </div>
                   ) : (
                     <div
                       className={
-                        'bg-gray-50 flex flex-1 aspect-square items-center justify-center p-4 cursor-pointer'
+                        'bg-gray-50 flex flex-col flex-1 aspect-square items-center justify-center p-4 cursor-pointer truncate gap-y-1'
                       }
                       onClick={() => openData?.(item)}
                     >
@@ -154,6 +161,13 @@ export default function GalleryChart(props: GalleryChartProps) {
                           {truncateText(item[loadedBreakdown] || 'None', 144)}
                         </span>
                       </Skeleton>
+                      {includeThumbnail ? null : (
+                        <Skeleton active={showPlaceholder}>
+                          <span className='text-xs truncate text-center font-sans font-medium text-gray-500'>
+                            {showPlaceholder ? '10 ads' : getAdBreakdownItemsCountLabel(item)}
+                          </span>
+                        </Skeleton>
+                      )}
                     </div>
                   )}
                   <div

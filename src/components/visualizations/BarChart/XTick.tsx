@@ -1,6 +1,7 @@
 import { TickRendererProps } from '@visx/axis';
-import React, { useContext, useMemo } from 'react';
+import React, { useContext } from 'react';
 import { BarChartContext } from '#/src/components/visualizations/BarChart/BarChartContext';
+import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
 import { formatBreakdownLabel } from '#/src/components/visualizations/utils';
 import { SVGLabel, SVGThumbnail } from '#/src/components/visualizations/BarChart/SVGThumbnail';
 
@@ -30,12 +31,22 @@ export const XTick = (props: TickRendererProps) => {
       {truncatedText ? (
         <SVGLabel
           x={props.x}
-          y={props.y + (item && context.includeThumbnail ? 48 + 14 : 0)}
+          y={props.y + (item && context.includeThumbnail ? 48 + 14 : 4)}
           width={context.xBandwidth}
           title={truncatedText}
           onClick={() => context.openData(item)}
         />
       ) : null}
+      {context.includeThumbnail && item ? null : (
+        <SVGLabel
+          x={props.x}
+          y={props.y + 14 + 8}
+          width={context.xBandwidth}
+          title={item.countAdId && getAdBreakdownItemsCountLabel(item)}
+          className={'fill-gray-500'}
+          onClick={() => context.openData(item)}
+        />
+      )}
     </>
   );
 };

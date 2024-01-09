@@ -31,7 +31,7 @@ export const MetricsTagsPlaceholder = (props) => (
   </div>
 );
 
-export default function MetricsTags(props: MeasurementTagsProps) {
+export const MetricsTags = (props: MeasurementTagsProps) => {
   const { disabled, colorScale, limit = Infinity } = props;
 
   const onChange = (v: any) => {
@@ -120,4 +120,6 @@ export default function MetricsTags(props: MeasurementTagsProps) {
       )}
     </TagGroup>
   );
-}
+};
+
+export default MetricsTags;
