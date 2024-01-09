@@ -369,16 +369,17 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                           />
                         ) : isFirstCell ? (
                           <div className='flex shrink content-center border-r border-neutral-2 items-center'>
-                            <ItemSelectionCheckbox
-                              className={'mx-3 my-2'}
-                              item={row.original}
-                              isDisabled={props.disabled}
-                              limit={visualizedItemsLimit}
-                              color={visualizedItemsColorScale(row.original[modelData.breakdown])}
-                              breakdown={modelData.breakdown}
-                              visualizedItems={visualizedItems}
-                              onVisualizedItemsChanged={handleItemSelection}
-                            />
+                            <div className={'mx-3 my-2'}>
+                              <ItemSelectionCheckbox
+                                item={row.original}
+                                isDisabled={props.disabled}
+                                limit={visualizedItemsLimit}
+                                color={visualizedItemsColorScale(row.original[modelData.breakdown])}
+                                breakdown={modelData.breakdown}
+                                visualizedItems={visualizedItems}
+                                onVisualizedItemsChanged={handleItemSelection}
+                              />
+                            </div>
                             {row.original.thumbnailUrl ? (
                               <Thumbnail
                                 className={'w-12 h-12 mr-2 my-2 rounded'}

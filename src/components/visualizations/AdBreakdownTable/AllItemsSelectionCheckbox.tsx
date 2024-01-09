@@ -1,7 +1,6 @@
 import React from 'react';
-import { pluralize, Skeleton } from '#/packages/ui';
+import { pluralize, Skeleton, Checkbox, CheckboxProps } from '#/packages/ui';
 import { ItemVisualized } from '../types';
-import { Checkbox, CheckboxProps } from './Checkbox';
 
 export const AllItemsSelectionCheckbox: React.FC<
   CheckboxProps & {
@@ -18,7 +17,7 @@ export const AllItemsSelectionCheckbox: React.FC<
       {props.isDisabled ? null : (
         <Skeleton active={isLoading}>
           <Checkbox
-            color={'black'}
+            color={'secondary'}
             isSelected={visualizedItems.length > 0}
             onChange={onChange}
             {...rest}
