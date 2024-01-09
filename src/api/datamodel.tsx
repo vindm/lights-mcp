@@ -84,7 +84,7 @@ export function useGetQueryResult(
   model: AdBreakdownModel,
   selectedChart: ChartType,
   select?: (data: AdBreakdownResult) => AdBreakdownResult,
-  keepPreviousData: boolean
+  keepPreviousData?: boolean
 ): UseQueryResult<AdBreakdownResult> {
   if (!selectedChart) {
     selectedChart = model.modelData.selectedChartType;

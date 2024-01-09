@@ -20,7 +20,7 @@ export const Image: React.FC<ImageProps> = (props) => {
 
   const [failed, setFailed] = useState(false);
   const [lowFailed, setLowFailed] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(props.lowSrc));
   const [lowLoading, setLowLoading] = useState(true);
 
   return (
@@ -43,7 +43,7 @@ export const Image: React.FC<ImageProps> = (props) => {
                 src={props.lowSrc}
                 className={classNames(
                   'max-w-none w-full object-cover transition-opacity duration-750',
-                  lowLoading || loading ? 'opacity-0' : 'opacity-1'
+                  lowLoading ? 'opacity-0' : 'opacity-1'
                 )}
                 onLoad={(e) => {
                   setLowLoading(false);
@@ -58,7 +58,8 @@ export const Image: React.FC<ImageProps> = (props) => {
           <img
             {...rest}
             className={classNames(
-              'max-w-none w-full object-cover  transition-opacity duration-750',
+              'max-w-none w-full object-cover  transition-opacity ',
+              lowLoading ? 'duration-750' : 'duration-0',
               loading || failed ? 'opacity-0' : 'opacity-1'
             )}
             onLoad={(e) => {
