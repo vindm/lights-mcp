@@ -138,7 +138,7 @@ export default function LineChart(props: LineChartProps) {
     Math.max(keys.length * 70 + margin.right, props.width - margin.left),
     visualizedItems.length * 100 + (visualizedItems.length - 1) * 24
   );
-  const footerHeight = includeThumbnail ? 102 : 50;
+  const footerHeight = includeThumbnail ? 102 : 52;
   const dynamicHeight = props.height - footerHeight;
 
   const xMax = dynamicWidth - margin.right;
@@ -347,7 +347,7 @@ export default function LineChart(props: LineChartProps) {
                   />
                 </svg>
                 <div
-                  className='w-full flex flex-1 mt-px justify-evenly'
+                  className='w-full flex flex-1 justify-evenly'
                   style={{
                     width: dynamicWidth,
                     paddingLeft: 0,
@@ -390,12 +390,12 @@ export default function LineChart(props: LineChartProps) {
                         {firstValue && (
                           <div
                             className={
-                              'flex flex-col truncate max-w-full cursor-pointer pt-1.5 pb-1 gap-y-1 items-center'
+                              'flex flex-col truncate max-w-full cursor-pointer pt-2 pb-1 gap-y-1 items-center'
                             }
                             onClick={includeThumbnail ? () => openData?.(firstValue) : null}
                           >
                             <Skeleton active={showPlaceholder}>
-                              <span className='text-xs truncate text-center font-sans font-medium'>
+                              <span className='text-xs truncate text-center font-sans font-medium max-w-full leading-[13.5px]'>
                                 {includeThumbnail
                                   ? firstValue[loadedBreakdown]
                                   : formatBreakdownLabel(
@@ -406,7 +406,7 @@ export default function LineChart(props: LineChartProps) {
                             </Skeleton>
                             {includeThumbnail ? null : (
                               <Skeleton active={showPlaceholder}>
-                                <span className='text-xs truncate text-center font-sans font-medium text-gray-500'>
+                                <span className='text-xs truncate text-center font-sans font-medium text-gray-500 max-w-full leading-[13.5px]'>
                                   {showPlaceholder
                                     ? '10 ads'
                                     : getAdBreakdownItemsCountLabel(firstValue)}

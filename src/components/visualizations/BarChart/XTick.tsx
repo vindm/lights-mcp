@@ -21,7 +21,6 @@ export const XTick = (props: TickRendererProps) => {
           y={props.y}
           size={48}
           color={context.xColorScale(item[context.breakdown])}
-          title={truncatedText}
           href={item['thumbnailUrl']}
           clipPath='inset(0% round 2px)'
           xBandwidth={context.xBandwidth}
@@ -40,7 +39,7 @@ export const XTick = (props: TickRendererProps) => {
       {context.includeThumbnail && item ? null : (
         <SVGLabel
           x={props.x}
-          y={props.y + 14 + 8}
+          y={props.y + 14 + 4 + 4}
           width={context.xBandwidth}
           title={item.countAdId && getAdBreakdownItemsCountLabel(item)}
           className={'fill-gray-500'}
