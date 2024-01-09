@@ -13,6 +13,36 @@ type VisualizationState = {
   includeThumbnail: boolean;
 };
 
+const getState = (
+  model: AdBreakdownModel,
+  type: ChartType,
+  queryResult: AdBreakdownResult['result'] = [],
+  visualizedItems: ItemVisualized[],
+  getKeys?: (state: VisualizationState) => string[]
+) => {
+  const state = {} as VisualizationState;
+
+  state.includeThumbnail = model.includeThumbnail();
+  state.loadedBreakdown = model.modelData.breakdown;
+  state.measurements = model.modelData.vizMeasurements[type] || [];
+
+  state.data = prepareDataForVisualization(
+    queryResult
+      .map((fetched) => {
+        const selected = visualizedItems.find(
+          (visualizedItem) => visualizedItem.breakDown === fetched[state.loadedBreakdown]
+        );
+
+        return selected ? { ...selected, ...fetched } : null;
+      })
+      .filter(Boolean)
+  );
+
+  state.keys = getKeys?.(state) || state.measurements || [];
+
+  return state;
+};
+
 export const useVisualizationQueryResult = (props: {
   type: ChartType;
   model: AdBreakdownModel;
@@ -24,43 +54,20 @@ export const useVisualizationQueryResult = (props: {
   result?: AdBreakdownResult;
 } => {
   const { type, model, isModelUpdating, visualizedItems, getKeys } = props;
-  const modelData = model.modelData;
 
   const { data: result, isLoading: isDataLoading } = useGetQueryResult(model, type);
   const queryResult = result?.result;
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [state, setState] = useState<VisualizationState>({
-    data: [],
-    keys: [],
-    measurements: [],
-    loadedBreakdown: modelData.breakdown,
-    includeThumbnail: model.includeThumbnail()
-  });
+  const [state, setState] = useState<VisualizationState>(
+    getState(model, type, queryResult, visualizedItems, getKeys)
+  );
 
   useEffect(() => {
     setIsLoading(true);
 
     if (queryResult && !isModelUpdating && !isDataLoading) {
-      const state = {} as VisualizationState;
-
-      state.loadedBreakdown = model.modelData.breakdown;
-      state.measurements = model.modelData.vizMeasurements[type];
-      state.includeThumbnail = model.includeThumbnail();
-
-      state.data = prepareDataForVisualization(
-        queryResult
-          .map((fetched) => {
-            const selected = visualizedItems.find(
-              (selected) => selected.breakDown === fetched[state.loadedBreakdown]
-            );
-
-            return selected ? { ...selected, ...fetched } : null;
-          })
-          .filter(Boolean)
-      );
-
-      state.keys = getKeys?.(state) || state.measurements;
+      const state = getState(model, type, queryResult, visualizedItems, getKeys);
 
       setState(state);
       setIsLoading(false);
