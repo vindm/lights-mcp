@@ -68,15 +68,15 @@ const SessionProvider: React.FC<{
       // set authentication header
       const cognitoUser = await Auth.currentUserPoolUser().catch(() => null);
       const s = await Auth.currentSession().catch(() => null);
-      setCognitoUser(cognitoUser);
-      setCognitoSession(s);
-      const userAttributes = await Auth.currentUserInfo();
-      analytics.identify(userAttributes.attributes.sub, {
-        lastName: userAttributes.attributes.family_name,
-        firstName: userAttributes.attributes.given_name,
-        email: userAttributes.attributes.email
-      });
       if (s?.isValid()) {
+        setCognitoUser(cognitoUser);
+        setCognitoSession(s);
+        const userAttributes = await Auth.currentUserInfo();
+        analytics.identify(userAttributes.attributes.sub, {
+          lastName: userAttributes.attributes.family_name,
+          firstName: userAttributes.attributes.given_name,
+          email: userAttributes.attributes.email
+        });
         //const attributes = cbWrapper<CognitoUserAttribute[]>(cognitoUser.getUserAttributes.bind(cognitoUser))
         const workspace = await getWorkspaceFromLocalStorage();
         if (workspace) {
