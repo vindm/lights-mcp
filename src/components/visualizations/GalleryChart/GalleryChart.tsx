@@ -163,7 +163,7 @@ export default function GalleryChart(props: GalleryChartProps) {
                       </Skeleton>
                       {includeThumbnail ? null : (
                         <Skeleton active={showPlaceholder}>
-                          <span className='text-xs truncate text-center font-sans font-medium text-gray-500'>
+                          <span className='text-xs truncate text-center font-sans font-medium text-gray-500 max-w-full'>
                             {showPlaceholder ? '10 ads' : getAdBreakdownItemsCountLabel(item)}
                           </span>
                         </Skeleton>

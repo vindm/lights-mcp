@@ -94,7 +94,7 @@ export default function BarChart(props: BarChartProps) {
 
   const margin = {
     top: firstMeasurementName && secondMeasurementName ? 54 : 40,
-    bottom: includeThumbnail ? 110 : 50,
+    bottom: includeThumbnail ? 110 : 52,
     left: firstMeasurementName ? 45 : 0,
     right: secondMeasurementName ? 45 : 0
   };
