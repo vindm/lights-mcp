@@ -138,7 +138,7 @@ export default function LineChart(props: LineChartProps) {
     Math.max(keys.length * 70 + margin.right, props.width - margin.left),
     visualizedItems.length * 100 + (visualizedItems.length - 1) * 24
   );
-  const footerHeight = includeThumbnail ? 102 : 60;
+  const footerHeight = includeThumbnail ? 102 : 50;
   const dynamicHeight = props.height - footerHeight;
 
   const xMax = dynamicWidth - margin.right;
