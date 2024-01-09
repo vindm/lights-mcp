@@ -52,8 +52,8 @@ const shouldIncludeThumbnail = (breakdown: Breakdown) =>
   [
     Breakdown.AD_ID,
     Breakdown.AD_NAME,
-    Breakdown.ADSET_NAME,
-    Breakdown.CAMPAIGN_NAME,
+    // Breakdown.ADSET_NAME,
+    // Breakdown.CAMPAIGN_NAME,
     Breakdown.VIDEO_ASSET,
     Breakdown.IMAGE_ASSET
   ].includes(breakdown);
