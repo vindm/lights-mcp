@@ -14,9 +14,14 @@ export const usePlaceholder = (props) => {
             .map((it: FieldQuery) => it.name)
             .filter(
               (it: FieldQuery['name']) =>
-                !['thumbnailUrl', 'countAdId', 'adName', 'largeThumbnailUrl', breakdown].includes(
-                  it
-                )
+                ![
+                  'thumbnailUrl',
+                  'countAdId',
+                  'adName',
+                  'largeThumbnailUrl',
+                  'assetType',
+                  breakdown
+                ].includes(it)
             )
         : ['key-1', 'key-2'],
     [model, breakdown]
