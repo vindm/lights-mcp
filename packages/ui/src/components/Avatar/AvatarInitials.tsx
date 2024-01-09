@@ -1,6 +1,6 @@
 'use client';
 
-import classNames from '../../utils/classNames';
+import { classNames } from '../../utils/classNames';
 import React from 'react';
 
 export interface AvatarInitialsProps {

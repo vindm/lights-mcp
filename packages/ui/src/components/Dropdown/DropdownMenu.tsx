@@ -3,7 +3,7 @@ import { CheckIcon } from '@heroicons/react/20/solid';
 import { InformationCircleIcon } from '@heroicons/react/24/outline';
 import { Header, Menu, MenuItem, Section, Separator } from 'react-aria-components';
 import type { Key, Selection } from 'react-aria-components';
-import classNames from '../../utils/classNames';
+import { classNames } from '../../utils/classNames';
 import { Tooltip } from '../Tooltip';
 
 export const DropdownMenuSeparatorPlaceholder = '-';

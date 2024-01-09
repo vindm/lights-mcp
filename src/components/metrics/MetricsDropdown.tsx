@@ -34,6 +34,9 @@ export type MetricsDropdownProps = Omit<DropdownProps, 'children'> & {
   >;
 };
 
+const contains = (label: string, filter: string) =>
+  label.match(new RegExp(filter.replace(' ', '.*'), 'mi'));
+
 export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
   const {
     options,
@@ -55,7 +58,7 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
   const hiddenKeys = useMemo(
     () =>
       options
-        .filter((it) => !it.label.match(new RegExp(filter.replace(' ', '.*'), 'i')))
+        .filter((it) => !contains(it.label, filter))
         .map((it) => it.value) as DropdownMenuKey[],
     [options, filter]
   );

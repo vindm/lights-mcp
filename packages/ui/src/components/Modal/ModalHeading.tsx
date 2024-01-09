@@ -1,8 +1,10 @@
 import React from 'react';
 import { Heading, HeadingProps } from 'react-aria-components';
-import classNames from '../../utils/classNames';
+import { classNames } from '../../utils/classNames';
 
-export const ModalHeading: React.FC<HeadingProps> = (props) => (
+export type ModalHeadingProps = HeadingProps;
+
+export const ModalHeading: React.FC<ModalHeadingProps> = (props) => (
   <Heading
     slot='title'
     {...props}

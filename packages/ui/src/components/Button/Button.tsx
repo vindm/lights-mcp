@@ -2,7 +2,7 @@
 import React, { ComponentType, ForwardedRef, useId } from 'react';
 import { ForwardRef, isValidElementType } from 'react-is';
 import { Button as AriaButton, ButtonProps as AriaButtonProps } from 'react-aria-components';
-import classNames from '../../utils/classNames';
+import { classNames } from '../../utils/classNames';
 import { Tooltip, TooltipProps } from '../Tooltip';
 import { ButtonLoader } from './ButtonLoader';
 

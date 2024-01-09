@@ -1,22 +1,21 @@
 'use client';
 import React from 'react';
-import { Dialog } from 'react-aria-components';
-import { useResizableElement, UseResizableElementProps } from '../../hooks';
-import {
-  ModalBody,
-  ModalCloseButton,
-  ModalContainer,
-  ModalHeader,
-  ModalHeading,
-  ModalOverlay,
-  ModalProps
-} from '../Modal';
+import { ModalProps } from '../Modal/types';
 import { SidebarResizeHandler } from './SidebarResizeHandler';
+import { SidebarOverlay } from './SidebarOverlay';
+import { SidebarDialog } from './SidebarDialog';
+import { SidebarContainer } from './SidebarContainer';
+import { SidebarHeader } from './SidebarHeader';
+import { SidebarHeading } from './SidebarHeading';
+import { SidebarCloseButton } from './SidebarCloseButton';
+import { SidebarBody } from './SidebarBody';
 
-type SidebarProps = Omit<UseResizableElementProps, 'storageKey'> &
-  ModalProps & {
-    resizeStateStorageKey?: string;
-  };
+export interface SidebarProps extends ModalProps {
+  resizeStateStorageKey?: string;
+  width?: string;
+  isResizing?: boolean;
+  onResize?: () => void;
+}
 
 export const Sidebar: React.FC<SidebarProps> = (props) => {
   const {
@@ -25,51 +24,41 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
     animate = 'slide',
     position = 'right',
     isDismissable = true,
-    widthClose = true,
-    minWidth = 300,
-    defaultWidth = 1000,
-    maxWidth = 1500,
-    resizeStateStorageKey,
+    width = '300px',
+    withClose,
+    isResizing,
     children,
-    onClose
+    onClose,
+    onResize
   } = props;
 
-  const { width, isResizing, handleHandlerMouseDown } = useResizableElement({
-    minWidth,
-    defaultWidth,
-    maxWidth,
-    storageKey: resizeStateStorageKey
-  });
-
   return (
-    <ModalOverlay
+    <SidebarOverlay
       isOpen={show}
       isDismissable={isDismissable}
       onOpenChange={(isOpen) => !isOpen && onClose()}
     >
-      <ModalContainer width={`${width}px`} position={position} animate={animate} hFull>
-        <Dialog
-          role='dialog'
-          className='outline-none relative h-full max-w-full bg-white overflow-y-auto overflow-x-hidden'
-        >
+      <SidebarContainer width={width} position={position} animate={animate}>
+        <SidebarDialog>
           {({ close }) => (
             <>
-              <ModalHeader>
-                {title ? <ModalHeading>{title}</ModalHeading> : null}
-                {widthClose ? <ModalCloseButton onPress={close} /> : null}
-              </ModalHeader>
+              {title || withClose ? (
+                <SidebarHeader>
+                  {title ? <SidebarHeading>{title}</SidebarHeading> : null}
+                  {withClose ? <SidebarCloseButton onPress={close} /> : null}
+                </SidebarHeader>
+              ) : null}
 
-              <ModalBody>{children}</ModalBody>
+              <SidebarBody>{children}</SidebarBody>
 
-              <SidebarResizeHandler
-                isResizing={isResizing}
-                onPointerDown={handleHandlerMouseDown}
-              />
+              {onResize ? (
+                <SidebarResizeHandler isResizing={isResizing} onResize={onResize} />
+              ) : null}
             </>
           )}
-        </Dialog>
-      </ModalContainer>
-    </ModalOverlay>
+        </SidebarDialog>
+      </SidebarContainer>
+    </SidebarOverlay>
   );
 };
 

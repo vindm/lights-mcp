@@ -1,5 +1,5 @@
 import React from 'react';
-import classNames from '../../utils/classNames';
+import { classNames } from '../../utils/classNames';
 import { Button, ButtonProps } from '../Button';
 
 export interface ButtonGroupProps {

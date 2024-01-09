@@ -1,7 +1,12 @@
 import React, { ReactNode } from 'react';
-import classNames from '../../utils/classNames';
+import { classNames } from '../../utils/classNames';
 
-export const ModalBody: React.FC<{ noPadding?: boolean; children: ReactNode }> = (props) => {
+export interface ModalBodyProps {
+  noPadding?: boolean;
+  children: ReactNode;
+}
+
+export const ModalBody: React.FC<ModalBodyProps> = (props) => {
   const { noPadding, ...rest } = props;
   return (
     <div

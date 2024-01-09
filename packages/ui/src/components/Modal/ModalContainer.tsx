@@ -1,9 +1,9 @@
 import React, { ReactNode } from 'react';
 import { Modal as BaseModal } from 'react-aria-components';
-import classNames from '../../utils/classNames';
+import { classNames } from '../../utils/classNames';
 import type { ModalAnimate, ModalPosition, ModalSize } from './types';
 
-export const ModalContainer: React.FC<{
+export interface ModalContainerProps {
   size?: ModalSize;
   position?: ModalPosition;
   animate?: ModalAnimate;
@@ -12,7 +12,9 @@ export const ModalContainer: React.FC<{
   width?: string;
   className?: string;
   children: ReactNode;
-}> = (props) => {
+}
+
+export const ModalContainer: React.FC<ModalContainerProps> = (props) => {
   const {
     size,
     position = 'center',
@@ -30,7 +32,7 @@ export const ModalContainer: React.FC<{
       style={{ width }}
       className={classNames(
         className,
-        'absolute overflow-hidden align-middle text-left',
+        'absolute overflow-hidden align-middle text-left max-w-full',
         '',
         {
           'left-0 top-1/2 -translate-y-1/2': position === 'left',

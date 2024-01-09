@@ -35,7 +35,7 @@ export default function AdBreakdownFilterButton(props) {
     watch,
     getValues,
     handleSubmit,
-    formState: { isValid, isSubmitting }
+    formState: { isValid, isSubmitting, isSubmitted }
   } = useForm({
     defaultValues: {
       ...defaultValue,
@@ -79,7 +79,12 @@ export default function AdBreakdownFilterButton(props) {
       disabled={props.disabled}
       width={'[32rem]'}
       withChevron={appliedFilters > 0}
-      ToggleIcon={appliedFilters == 0 ? PlusIcon : null}
+      onOpenChange={(isOpen) => {
+        if (isOpen && !watch('conditions').length) {
+          addCondition();
+        }
+      }}
+      ToggleIcon={appliedFilters == 0 ? PlusIcon : undefined}
       icon={appliedFilters > 0 ? FunnelIcon : null}
       iconProps={{ className: 'text-gray-400' }}
       label={
@@ -92,7 +97,7 @@ export default function AdBreakdownFilterButton(props) {
         )
       }
     >
-      <form className='p-2' onSubmit={save}>
+      <form className='p-4' onSubmit={save}>
         {watch('conditions').length ? (
           <table className='mb-4 table-auto w-full'>
             <tbody>
@@ -111,19 +116,14 @@ export default function AdBreakdownFilterButton(props) {
           </table>
         ) : null}
 
-        <Button
-          size='sm'
-          weight={'inline'}
-          color='secondary'
-          onClick={addCondition}
-          icon={PlusIcon}
-          iconProps={{ className: 'text-gray-500' }}
-        >
+        <Button size='xs' weight={'inline'} color='secondary' onClick={addCondition}>
           Add condition
         </Button>
 
         <div className='flex justify-end items-center gap-3 content-baseline mt-4'>
-          <div className='text-sm text-red-500'>{!isValid && 'Some fields are not filled out'}</div>
+          <div className='text-sm text-red-500'>
+            {!isValid && isSubmitted && 'Some fields are not filled out'}
+          </div>
           <Button color='primary' type='submit' isLoading={isSubmitting}>
             Save
           </Button>

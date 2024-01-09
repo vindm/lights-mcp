@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import classNames from '../../utils/classNames';
+import { classNames } from '../../utils/classNames';
 import { Spinner } from '../Spinner';
 
 const ImageLoader = () => (

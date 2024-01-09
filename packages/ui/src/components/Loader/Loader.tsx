@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import classNames from '../../utils/classNames';
+import { classNames } from '../../utils/classNames';
 import styles from './styles.module.css';
 
 export type LoaderProps = {

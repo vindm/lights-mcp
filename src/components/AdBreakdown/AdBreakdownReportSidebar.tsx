@@ -1,13 +1,23 @@
 'use client';
 import React, { useMemo } from 'react';
 import deepClone from 'deep-clone';
-import { Sidebar } from '#/packages/ui';
+import {
+  SidebarOverlay,
+  SidebarContainer,
+  SidebarDialog,
+  SidebarBody,
+  SidebarHeader,
+  SidebarHeading,
+  SidebarCloseButton,
+  SidebarResizeHandler,
+  useResizableElement
+} from '#/packages/ui';
 import { Breakdown } from '#/src/types/Breakdown';
+import { ChartType } from '#/src/types/ChartType';
 import { AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
-import { useAdDetailedBreakdownModel } from '../../hooks/useAdDetailedBreakdownModel';
+import { useAdDetailedBreakdownModel } from '#/src/hooks/useAdDetailedBreakdownModel';
 import { AdBreakdownReport } from './AdBreakdownReport';
 import { AdBreakdownTitle } from './AdBreakdownTitle';
-import { ChartType } from '#/src/types/ChartType';
 
 interface AdBreakdownSidbarProps {
   data: any;
@@ -50,15 +60,43 @@ export default function AdBreakdownReportSidebar(props: AdBreakdownSidbarProps) 
 
   const model = useAdDetailedBreakdownModel(input, () => undefined);
 
+  const { width, isResizing, handleHandlerMouseDown } = useResizableElement({
+    minWidth: 300,
+    defaultWidth: 1000,
+    maxWidth: props.maxWidth,
+    storageKey: 'breakdown-sidebar-width'
+  });
+
   return (
-    <Sidebar
-      show={!!data}
-      title={<AdBreakdownTitle breakdown={modelValue?.breakdown} data={data} />}
-      maxWidth={props.maxWidth}
-      onClose={props.closeModal}
-      resizeStateStorageKey={'breakdown-sidebar-width'}
+    <SidebarOverlay
+      isOpen={Boolean(data)}
+      isDismissable
+      onOpenChange={(isOpen) => !isOpen && props.closeModal()}
     >
-      <AdBreakdownReport model={model} disabled={props.disabled} countAdId={data?.countAdId} />
-    </Sidebar>
+      <SidebarContainer width={`${width}px`} position={'right'}>
+        <SidebarDialog>
+          {({ close }) => (
+            <>
+              <SidebarHeader>
+                <SidebarHeading>
+                  <AdBreakdownTitle breakdown={modelValue?.breakdown} data={data} />
+                </SidebarHeading>
+                <SidebarCloseButton onPress={close} />
+              </SidebarHeader>
+
+              <SidebarBody>
+                <AdBreakdownReport
+                  model={model}
+                  disabled={props.disabled}
+                  countAdId={data?.countAdId}
+                />
+              </SidebarBody>
+
+              <SidebarResizeHandler isResizing={isResizing} onResize={handleHandlerMouseDown} />
+            </>
+          )}
+        </SidebarDialog>
+      </SidebarContainer>
+    </SidebarOverlay>
   );
 }

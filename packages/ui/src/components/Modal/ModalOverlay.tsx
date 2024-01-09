@@ -1,6 +1,11 @@
 import React from 'react';
-import { ModalOverlay as BaseModalOverlay, ModalOverlayProps } from 'react-aria-components';
-import classNames from '../../utils/classNames';
+import {
+  ModalOverlay as BaseModalOverlay,
+  ModalOverlayProps as BaseModalOverlayProps
+} from 'react-aria-components';
+import { classNames } from '../../utils/classNames';
+
+export type ModalOverlayProps = BaseModalOverlayProps;
 
 export const ModalOverlay: React.FC<ModalOverlayProps> = (props) => (
   <BaseModalOverlay
