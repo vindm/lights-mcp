@@ -281,13 +281,19 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                                   itemId={header.id}
                                   isLoading={isLoading}
                                   isDisabled={props.disabled}
-                                  limit={visualizedMeasurementsLimit}
+                                  limit={
+                                    visualizedMeasurementsLimit === 1
+                                      ? Infinity
+                                      : visualizedMeasurementsLimit
+                                  }
                                   visualizedMeasurements={visualizedMeasurements}
                                   color={visualizedMeasurementsColorScale(header.id)}
                                   onChange={(isSelected) => {
                                     onVisualizedMeasurementsChanged(
                                       isSelected
-                                        ? [...visualizedMeasurements, header.id]
+                                        ? visualizedMeasurementsLimit === 1
+                                          ? [header.id]
+                                          : [...visualizedMeasurements, header.id]
                                         : visualizedMeasurements.filter((it) => it !== header.id)
                                     );
                                   }}
