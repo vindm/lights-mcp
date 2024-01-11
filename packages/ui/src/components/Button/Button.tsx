@@ -1,5 +1,5 @@
 'use client';
-import React, { ComponentType, ForwardedRef, useId } from 'react';
+import React, { ComponentType, ForwardedRef, SyntheticEvent, useId } from 'react';
 import { ForwardRef, isValidElementType } from 'react-is';
 import { Button as AriaButton, ButtonProps as AriaButtonProps } from 'react-aria-components';
 import { classNames } from '../../utils/classNames';
@@ -7,12 +7,14 @@ import { Tooltip, TooltipProps } from '../Tooltip';
 import { ButtonLoader } from './ButtonLoader';
 
 type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+type ButtonWeight = 'solid' | 'outline' | 'ghost' | 'inline';
 type ButtonColor = 'primary' | 'secondary' | 'tertiary' | 'callout' | 'neutral' | 'default';
 
 type ButtonTooltipProps = TooltipProps & { id?: string; content: React.ReactNode };
 
 export interface ButtonProps extends AriaButtonProps {
   size?: ButtonSize;
+  weight?: ButtonWeight;
   isStatic?: boolean;
   isActive?: boolean;
   isLoading?: boolean;
@@ -34,14 +36,20 @@ export interface ButtonProps extends AriaButtonProps {
   tip?: string | ButtonTooltipProps;
   icon?: React.ReactNode | ForwardRef;
   iconProps?: { className?: string };
-  onClick?: () => void;
+  onClick?: (e: SyntheticEvent) => void;
 }
 
-function getButtonSizeClasses(props: ButtonProps) {
-  const { size, icon, color } = props;
+function getButtonSizeClasses(props: {
+  size?: ButtonSize;
+  color?: ButtonColor;
+  withIcon: boolean;
+  iconOnly?: boolean;
+  gap?: number;
+}) {
+  const { size = 'sm', color, withIcon, iconOnly } = props;
 
-  const needGap = Boolean(icon);
-  const needIncreasePadding = Boolean(icon) && color === 'primary';
+  const needGap = Boolean(withIcon);
+  const needIncreasePadding = Boolean(withIcon) && color === 'primary';
 
   let h;
   let pl;
@@ -61,19 +69,19 @@ function getButtonSizeClasses(props: ButtonProps) {
     gap = 'gap-x-2';
   } else if (size == 'md') {
     h = 'h-8';
-    pl = 'pl-3';
-    pr = needIncreasePadding ? 'pr-4' : 'pr-3';
+    pl = iconOnly ? 'pl-2' : 'pl-3';
+    pr = iconOnly ? 'pr-2' : needIncreasePadding ? 'pr-4' : 'pr-3';
     gap = 'gap-x-2.5';
   } else if (size == 'lg') {
     h = 'h-8';
-    pl = 'pl-3';
-    pr = needIncreasePadding ? 'pr-4' : 'pr-3';
+    pl = iconOnly ? 'pl-2' : 'pl-3';
+    pr = iconOnly ? 'pl-2' : needIncreasePadding ? 'pr-4' : 'pr-3';
     gap = 'gap-x-2.5';
     text = 'text-sm';
   } else if (size == 'xl') {
     h = 'h-10';
-    pl = 'pl-4';
-    pr = needIncreasePadding ? 'pr-5' : 'pr-4';
+    pl = iconOnly ? 'pl-3' : 'pl-4';
+    pr = iconOnly ? 'pl-3' : needIncreasePadding ? 'pr-5' : 'pr-4';
     gap = 'gap-x-3.5';
     text = 'text-sm';
   }
@@ -81,19 +89,16 @@ function getButtonSizeClasses(props: ButtonProps) {
   return classNames(h, pl, pr, needGap ? gap : props.gap && `gap-${props.gap}`, text);
 }
 
-function getButtonColor({
-  color,
-  disabled,
-  active,
-  plain,
-  noBorder
-}: {
-  color: ButtonColor;
-  disabled: boolean;
-  active: boolean;
+function getButtonColorClasses(props: {
+  color?: ButtonColor;
+  weight?: ButtonWeight;
   plain: boolean;
+  active: boolean;
+  disabled: boolean;
   noBorder: boolean;
 }) {
+  const { color, weight = 'solid', disabled, active, plain, noBorder } = props;
+
   if (plain) {
     return 'text-black';
   }
@@ -144,10 +149,14 @@ function getButtonColor({
   if (color === 'neutral') {
     return classNames(
       'text-black',
-      { border: !noBorder },
+      { 'border border-transparent': !noBorder },
       active
-        ? 'border-bg-black/10 bg-black/10'
-        : 'border-transparent hover:bg-black/5 hover:border-black/5'
+        ? 'bg-black/10 border-black/10'
+        : {
+            'bg-black/5': weight === 'solid',
+            'border-black/5': weight === 'solid' || weight === 'outline',
+            'hover:bg-black/10 hover:border-black/10': weight !== 'inline'
+          }
     );
   }
 
@@ -160,7 +169,7 @@ function getButtonColor({
   }
 }
 
-function shouldBeFlex(props: ButtonProps) {
+function getButtonFlexClasses(props: ButtonProps) {
   if (
     props.flex ||
     props.isLoading ||
@@ -183,8 +192,8 @@ export const Button = React.forwardRef(
       isActive,
       plain,
       type,
-      size,
-      weight,
+      size = 'sm',
+      weight = 'solid',
       side,
       color,
       wFull,
@@ -226,6 +235,8 @@ export const Button = React.forwardRef(
       Icon
     );
 
+    const iconOnly = Boolean(finalIcon && !children);
+
     return (
       <>
         <Component
@@ -234,7 +245,7 @@ export const Button = React.forwardRef(
           href={href}
           data-tooltip-id={finalTip?.id}
           className={classNames(
-            'items-center font-semibold whitespace-nowrap max-w-full',
+            'items-center font-semibold whitespace-nowrap max-w-full transition',
             {
               'focus-visible:outline-0 focus:outline-0 focus-visible:ring-2 focus-visible:ring-primary-5 focus-visible:ring-offset-1':
                 !isDisabled
@@ -250,16 +261,26 @@ export const Button = React.forwardRef(
               'rounded-l': side === 'left',
               'rounded-r': side === 'right'
             },
-            plain ? '' : getButtonSizeClasses({ size: 'sm', ...props, icon: finalIcon }),
-            color &&
-              getButtonColor({
-                color,
-                plain: plain === true,
-                active: isActive === true,
-                disabled: isDisabled === true,
-                noBorder: noBorder === true
-              }),
-            shouldBeFlex({ ...props, icon: finalIcon }),
+            plain
+              ? ''
+              : getButtonSizeClasses({
+                  size,
+                  color,
+                  withIcon: Boolean(finalIcon),
+                  iconOnly,
+                  gap: props.gap
+                }),
+            color
+              ? getButtonColorClasses({
+                  color,
+                  weight,
+                  plain: plain === true,
+                  active: isActive === true,
+                  disabled: isDisabled === true,
+                  noBorder: noBorder === true
+                })
+              : '',
+            getButtonFlexClasses({ ...props, icon: finalIcon }),
             wFull && 'w-full',
             isDisabled || isStatic ? 'cursor-default' : 'cursor-pointer',
             { 'after:absolute after:inset-0': clickArea },

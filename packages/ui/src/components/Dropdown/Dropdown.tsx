@@ -7,8 +7,9 @@ import { DropdownButton, DropdownButtonProps } from './DropdownButton';
 
 export type DropdownProps = Pick<
   DropdownButtonProps,
-  | 'color'
   | 'size'
+  | 'color'
+  | 'weight'
   | 'wFull'
   | 'icon'
   | 'iconProps'
@@ -35,6 +36,7 @@ export const Dropdown = (props: DropdownProps) => {
     className,
     size,
     color,
+    weight,
     icon,
     iconProps,
     wFull,
@@ -71,6 +73,7 @@ export const Dropdown = (props: DropdownProps) => {
         <Button
           size={size}
           color={color}
+          weight={weight}
           wFull={wFull}
           isOpen={isOpen}
           isStatic={isStatic}

@@ -1,18 +1,15 @@
 'use client';
-import React, { useCallback, useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import React, { useEffect, useState } from 'react';
 import { Auth } from 'aws-amplify';
-import { ExclamationCircleIcon, PaperAirplaneIcon } from '@heroicons/react/20/solid';
+import { PaperAirplaneIcon } from '@heroicons/react/20/solid';
 import { TrashIcon } from '@heroicons/react/24/outline';
-import { Button, Spinner, Modal, TextInput } from '#/packages/ui';
+import { Button, Spinner } from '#/packages/ui';
 import { WorkspaceMember } from '#/src/types/WorkspaceMember';
 import { useGetMembers } from '#/src/api/workspace';
-import {
-  useDeleteInvitationOrMember,
-  useInviteMember,
-  useResendInvitation
-} from '#/src/api/invite';
+import { useResendInvitation } from '#/src/api/invite';
 import { PageHeader } from '#/src/components/Page/PageHeader';
+import { AddMemberModal } from '#/src/components/members/AddMemberModal';
+import { DeleteMemberModal } from '#/src/components/members/DeleteMemberModal';
 
 export default function Page() {
   const { data, isLoading, isSuccess } = useGetMembers();
@@ -132,120 +129,5 @@ function RenderMemberItem(props: { it: WorkspaceMember; userInfo?: any }) {
         </td>
       </tr>
     </>
-  );
-}
-
-function AddMemberModal(props) {
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting }
-  } = useForm({});
-
-  const inviteMember = useInviteMember();
-  const formHandler = useCallback((form: any) => {
-    return inviteMember.mutateAsync(form).then(props.onClose);
-  }, []);
-
-  return (
-    <Modal absoluteHeader={false} title={'Add member'} show={true} onClose={props.onClose}>
-      <form onSubmit={handleSubmit(formHandler)}>
-        <label htmlFor='email' className='block text-sm font-medium leading-6 text-gray-900'>
-          Email:
-        </label>
-        <div className='relative mt-2 rounded-md shadow-sm'>
-          <TextInput
-            type='text'
-            id='email'
-            invalid={Boolean(errors.email)}
-            placeholder='E.g. john.doe@warnergroup.com'
-            aria-invalid='true'
-            aria-describedby='email-error'
-            {...register('email', { required: true })}
-          />
-          {errors.email && (
-            <div className='pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3'>
-              <ExclamationCircleIcon className='h-5 w-5 text-red-500' aria-hidden='true' />
-            </div>
-          )}
-        </div>
-        {/*
-        <label htmlFor='role' className='block mt-3 text-sm font-medium leading-6 text-gray-900'>
-          Role:
-        </label>
-        We don't need roles for now
-        <div className='relative mt-2 rounded-md shadow-sm'>
-          <select
-            id='role'
-            className={classNames(
-              'w-full rounded-md border-0 py-1.5 pr-10 ring-1 sm:leading-6',
-              errors.name
-                ? 'text-red-900 ring-inset ring-red-300 placeholder:text-red-300 focus:ring-2 focus:ring-inset focus:ring-red-500 sm:text-sm'
-                : 'ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm'
-            )}
-            placeholder='E.g. john.doe@warnergroup.com'
-            aria-invalid='true'
-            aria-describedby='email-error'
-            {...register('role', { required: true })}
-          >
-            <option value='ADMIN'>Admin</option>
-            <option value='COLLABORATOR'>Collaborator</option>
-          </select>
-          {errors.role && (
-            <div className='pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3'>
-              <ExclamationCircleIcon className='h-5 w-5 text-red-500' aria-hidden='true' />
-            </div>
-          )}
-        </div>
-        */}
-        <div className={'flex justify-end mt-6'}>
-          <Button
-            color='primary'
-            isLoading={isSubmitting}
-            flex={true}
-            justify={'center'}
-            type='submit'
-            icon={PaperAirplaneIcon}
-          >
-            {isSubmitting ? 'Inviting...' : 'Invite'}
-          </Button>
-        </div>
-      </form>
-    </Modal>
-  );
-}
-
-function DeleteMemberModal(props) {
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting }
-  } = useForm({});
-
-  const deleteHandler = useDeleteInvitationOrMember(props.member);
-  const formHandler = useCallback((form: any) => {
-    return deleteHandler.mutateAsync(form).then(props.onClose);
-  }, []);
-  return (
-    <Modal show={true} onClose={props.onClose}>
-      <h3>Are you sure you want to delete {props.member.email}?</h3>
-
-      <form onSubmit={handleSubmit(formHandler)}>
-        <div className='flex justify-between mt-4 gap-2'>
-          <Button
-            size='md'
-            color='primary'
-            isLoading={isSubmitting}
-            className='w-1/2'
-            type='submit'
-          >
-            {isSubmitting ? 'Delete...' : 'Delete'}
-          </Button>
-          <Button size='md' color='default' className='w-1/2' type='button' onClick={props.onClose}>
-            Cancel
-          </Button>
-        </div>
-      </form>
-    </Modal>
   );
 }
