@@ -1,7 +1,7 @@
 'use client';
 import React, { useMemo, useState } from 'react';
 import { EllipsisHorizontalIcon, QueueListIcon } from '@heroicons/react/20/solid';
-import { InformationCircleIcon, PlusIcon, UserPlusIcon } from '@heroicons/react/24/outline';
+import { InformationCircleIcon, PlusIcon, UsersIcon } from '@heroicons/react/24/outline';
 import {
   Progressbar,
   Spinner,
@@ -9,7 +9,8 @@ import {
   Modal,
   Skeleton,
   Button,
-  classNames
+  classNames,
+  ButtonProps
 } from '#/packages/ui';
 import { platformOptions } from '#/src/constants/PlatformOptions';
 import {
@@ -20,9 +21,7 @@ import {
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { useFindPromotedPages } from '#/src/api/datamodel';
 import { NavButton } from '#/src/components/NavButton';
-import { AddMemberModal } from '#/src/components/members/AddMemberModal';
 import { useCreateContentItem, useGetContentItems } from '#/src/api/contentItem';
-import { useAnalytics } from '#/src/app/analytics';
 import { useRouter } from 'next/navigation';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 
@@ -44,7 +43,7 @@ const PageSection = (props) => {
   );
 };
 
-const HeroButton = (props) => {
+const HeroButton = (props: ButtonProps & { label: React.ReactNode; message: React.ReactNode }) => {
   const { label, message, icon: Icon, ...rest } = props;
 
   return (
@@ -61,6 +60,7 @@ const HeroButton = (props) => {
           }
         />
       )}
+      loader={() => <Spinner size={'large'} />}
       {...rest}
     >
       <div className={'flex flex-col items-start text-left gap-y-1 '}>
@@ -73,17 +73,12 @@ const HeroButton = (props) => {
 
 function Page() {
   const navigate = useRouter();
-  const analytics = useAnalytics();
   const [workspace] = useWorkspace();
 
   const { data: contentItems = [] } = useGetContentItems(workspace!.id!);
   const { mutateAsync: createContentItem, isLoading: isLoadingCreateContentItem } =
     useCreateContentItem((data) => {
-      if (!data.isFolder) {
-        navigate.push('/report/' + data.id);
-      } else {
-        analytics.track('contentItem.create', data);
-      }
+      return navigate.push('/report/' + data.id);
     });
   const rootId = useMemo(
     () => contentItems.filter((it) => it.isRoot).map((it) => it.id)[0],
@@ -94,17 +89,8 @@ function Page() {
     createContentItem({ isFolder: false, parentId: rootId });
   };
 
-  const [inviteModalShown, setInviteModalShown] = useState(false);
-
   return (
     <div className={'h-screen'}>
-      {inviteModalShown && (
-        <AddMemberModal
-          onClose={() => setInviteModalShown(false)}
-          onAdded={() => navigate.push('/settings/members')}
-        />
-      )}
-
       <PageHeader
         title={'Home'}
         subtitle={
@@ -118,13 +104,14 @@ function Page() {
             label={'Create new report'}
             message={'Build a report and grab insights into your creative performance'}
             icon={PlusIcon}
+            isLoading={isLoadingCreateContentItem}
             onClick={() => addReport()}
           />
           <HeroButton
-            label={'Invite team members'}
+            label={'Manage team members'}
             message={'Collaborate with your team members and build better reports together'}
-            icon={UserPlusIcon}
-            onClick={() => setInviteModalShown(true)}
+            icon={UsersIcon}
+            onClick={() => navigate.push('/settings/members')}
           />
         </div>
 
@@ -136,7 +123,7 @@ function Page() {
           }
           actions={
             <NavButton to={'/settings/datasources'} color={'secondary'}>
-              Manage your accounts
+              Manage accounts
             </NavButton>
           }
         >

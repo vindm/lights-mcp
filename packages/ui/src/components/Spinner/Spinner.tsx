@@ -12,7 +12,7 @@ export const Spinner: React.FC<SpinnerProps> = (props) => {
   return (
     <div
       className={classNames(
-        'flex shrink-0 grow-0 mx-auto max-w-7xl sm:px-6 lg:px-8 text-center items-center justify-center',
+        'flex shrink-0 grow-0 mx-auto text-center items-center justify-center',
         props.className
       )}
     >

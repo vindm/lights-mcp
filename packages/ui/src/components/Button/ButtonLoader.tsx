@@ -1,11 +1,12 @@
 import React from 'react';
+import { classNames } from '#/packages/ui';
 
-export const ButtonLoader: React.FC<any> = () => {
+export const ButtonLoader: React.FC<{ className?: string }> = (props) => {
   return (
     <svg
       aria-hidden='true'
       role='status'
-      className='inline w-4 h-4 text-white animate-spin'
+      className={classNames('inline w-4 h-4 text-white animate-spin', props.className)}
       viewBox='0 0 100 101'
       fill='none'
       xmlns='http://www.w3.org/2000/svg'

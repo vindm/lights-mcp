@@ -75,15 +75,15 @@ export function useUpdateContentItemNameMutation(id: string | undefined) {
       if (id == null) return Promise.reject('No report uuid');
       return httpClient.post(`/content-item/${id}/name`, data);
     },
-    onMutate: (data: { name: string }) => {
-      queryClient.setQueryData<ContentItem>(getContentItemQueryKey(id!), (input) => {
+    onMutate: async (data: { name: string }) => {
+      await queryClient.setQueryData<ContentItem>(getContentItemQueryKey(id!), (input) => {
         if (input) {
           return { ...input, ...data };
         }
       });
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: getContentItemsQueryKey(workspaceId!) });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: getContentItemsQueryKey(workspaceId!) });
     }
   });
 }
@@ -96,16 +96,16 @@ export function useUpdateContentItemNameAndIconMutation(id: string | undefined) 
       if (id == null) return Promise.reject('No report uuid');
       return httpClient.post(`/content-item/${id}/name_icon`, data);
     },
-    onMutate: (data: { name: string }) => {
-      queryClient.setQueryData<ContentItem>(getContentItemQueryKey(id!), (input) => {
+    onMutate: async (data: { name: string }) => {
+      await queryClient.setQueryData<ContentItem>(getContentItemQueryKey(id!), (input) => {
         if (input) {
           return { ...input, ...data };
         }
       });
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: getContentItemQueryKey(id!) });
-      queryClient.invalidateQueries({ queryKey: getContentItemsQueryKey(workspaceId!) });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: getContentItemQueryKey(id!) });
+      await queryClient.invalidateQueries({ queryKey: getContentItemsQueryKey(workspaceId!) });
     }
   });
 }
@@ -119,8 +119,7 @@ export function useCreateContentItem(onSuccess?: (data: ContentItemWithParentId)
         ...data,
         workspaceId
       }),
-    onSuccess: (data) => {
-      if (onSuccess) onSuccess(data);
+    onSuccess: async (data) => {
       queryClient.setQueryData<ContentItem[]>(getContentItemsQueryKey(workspaceId!), (input) => {
         if (input) {
           return [
@@ -135,6 +134,9 @@ export function useCreateContentItem(onSuccess?: (data: ContentItemWithParentId)
           ];
         }
       });
+      if (onSuccess) {
+        await onSuccess(data);
+      }
     }
   });
 }

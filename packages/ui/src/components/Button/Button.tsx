@@ -34,7 +34,8 @@ export interface ButtonProps extends AriaButtonProps {
   className?: string;
   flex?: boolean;
   tip?: string | ButtonTooltipProps;
-  icon?: React.ReactNode | ForwardRef;
+  icon?: React.ReactNode | React.FC<any> | ForwardRef;
+  loader?: React.FC<any>;
   iconProps?: { className?: string };
   onClick?: (e: SyntheticEvent) => void;
 }
@@ -205,6 +206,7 @@ export const Button = React.forwardRef(
       href,
       children,
       icon: Icon,
+      loader: Loader = ButtonLoader,
       iconProps,
       ...rest
     } = props;
@@ -225,7 +227,7 @@ export const Button = React.forwardRef(
 
     const finalIcon = isLoading ? (
       <div className={'flex justify-center items-center'}>
-        <ButtonLoader />
+        <Loader />
       </div>
     ) : typeof Icon === 'string' ? (
       <img className='h-4 w-4' aria-hidden='true' src={Icon} />

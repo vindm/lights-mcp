@@ -46,11 +46,13 @@ export function ContentItemDeleteModal(props: ContentItemDeleteModalProps) {
           <p className='w-full text-sm'>{message}</p>
         </div>
         <div className='mt-5 sm:mt-6 sm:flex sm:flex-row-reverse gap-2'>
-          <Button color='primary' size='md' type='submit' isLoading={isSubmitting}>
+          <Button
+            color='primary'
+            size='md'
+            type='submit'
+            isLoading={isSubmitting || deleteItem.isLoading}
+          >
             Delete
-          </Button>
-          <Button color='default' size='md' type='button' onClick={props.onClose}>
-            Cancel
           </Button>
         </div>
       </form>
