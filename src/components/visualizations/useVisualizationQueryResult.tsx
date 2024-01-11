@@ -36,6 +36,13 @@ const getState = (
         return selected ? { ...selected, ...fetched } : null;
       })
       .filter(Boolean)
+      .sort((a, b) => {
+        return visualizedItems.findIndex(
+          (visualizedItem) => visualizedItem.breakDown === a.breakDown
+        ) >= visualizedItems.findIndex((visualizedItem) => visualizedItem.breakDown === b.breakDown)
+          ? 1
+          : -1;
+      })
   );
 
   state.keys = getKeys?.(state) || state.measurements || [];

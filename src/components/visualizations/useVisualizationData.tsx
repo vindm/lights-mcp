@@ -46,7 +46,7 @@ export const useVisualizationData = (props: {
           breakDown: it[model.modelData.breakdown]
         })) || [];
 
-      const slicedKeys = slicedItems.map((it) => it.breakDown).sort();
+      const slicedKeys = slicedItems.map((it) => it.breakDown);
 
       if (slicedKeys.join(' | ') !== lastResponseItems.current) {
         lastResponseItems.current = slicedKeys.join(' | ');
