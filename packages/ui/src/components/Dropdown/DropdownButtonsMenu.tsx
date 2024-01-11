@@ -35,10 +35,13 @@ export function DropdownButtonsMenu(props: DropdownButtonsMenuProps) {
                 <Button
                   key={item.key || index}
                   color={'neutral'}
+                  weight={'ghost'}
+                  size={'md'}
                   isActive={item.current}
                   isDisabled={item.disabled}
+                  wFull
                   className={classNames(
-                    'w-full flex items-center px-2 py-2 text-sm flex gap-x-3 rounded',
+                    'flex items-center hover:bg-black/5 hover:border-transparent',
                     item.disabled && 'text-gray-300'
                   )}
                   onClick={item.onClick}

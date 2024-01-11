@@ -29,7 +29,7 @@ import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 const PageSection = (props) => {
   return (
     <div className={classNames('flex flex-col gap-y-4', props.className)}>
-      <div className={'mt-3 flex justify-between items-center gap-x-4'}>
+      <div className={'mt-3 flex justify-between items-end gap-x-4'}>
         <div>
           <span className='block text-gray-700 font-semibold'>{props.title}</span>
           {props.subTitle ? (
@@ -219,7 +219,7 @@ const AdAccountItem = (props) => {
   ];
 
   return (
-    <div className={'flex flex-col rounded bg-gray-50 border border-black/10 p-4'}>
+    <div className={'flex flex-col rounded border border-black/10 p-4'}>
       <div className='flex gap-4 items-center'>
         <div className='flex-1 flex gap-4 items-center'>
           <Skeleton active={!adAccount}>
@@ -248,8 +248,10 @@ const AdAccountItem = (props) => {
 
         <DropdownButtonsMenu
           size={'md'}
+          weight={'ghost'}
           color={'neutral'}
-          label={<EllipsisHorizontalIcon className={'h-4 w-4 flex-0'} />}
+          buttonProps={{ noBorder: true }}
+          icon={EllipsisHorizontalIcon}
           items={dropdown}
         />
       </div>

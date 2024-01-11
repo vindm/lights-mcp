@@ -9,6 +9,7 @@ import {
   TrashIcon
 } from '@heroicons/react/24/outline';
 import {
+  Button,
   classNames,
   DropdownButtonsMenu,
   DropdownItem,
@@ -87,32 +88,38 @@ export const ReportMenuItem: React.FC<Props> = ({
   }, [data]);
 
   return (
-    <div
-      className={classNames(
-        'items-center flex h-8 cursor-pointer my-2 font-medium relative rounded-md',
-        isSelected && 'bg-black/10 rounded-md',
-        !isSelected && 'hover:bg-black/5 rounded-md',
-        isOpen && 'font-semibold'
-      )}
-      style={{ marginLeft: indent }}
-      onClick={(e) => (data?.isFolder ? handleToggle(e) : onSelect(node.id))}
-    >
-      <div
+    <div className={'relative flex my-2'} style={{ paddingLeft: indent }}>
+      <Button
+        size={'md'}
+        weight={'ghost'}
+        color={'neutral'}
+        noBorder
+        isActive={isSelected}
         className={classNames(
-          'items-center text-[0] flex h-6 justify-center w-6 transition-transform duration-[linear] delay-[0.1s] rotate-0 mr-1.5 ml-2',
-          isOpen && 'rotate-90'
+          'text-left flex flex-1 pl-0 pr-10',
+          isOpen ? 'font-semibold' : 'font-medium'
         )}
+        onClick={(e) => (data?.isFolder ? handleToggle(e) : onSelect(node.id))}
       >
-        {droppable && <ChevronRightIcon className='shrink-0 mx-1 h-4 w-4' />}
-        {!data?.isFolder && <img src={chartIcon.src} className='w-3 mx-0.5' />}
-      </div>
-      <InteractiveComponent to={to} isFolder={!!data?.isFolder} text={text} />
+        <div
+          className={classNames(
+            'items-center text-[0] flex h-6 justify-center w-6 transition-transform duration-[linear] delay-[0.1s] rotate-0 mr-1.5 ml-2',
+            isOpen && 'rotate-90'
+          )}
+        >
+          {droppable && <ChevronRightIcon className='shrink-0 mx-1 h-4 w-4' />}
+          {!data?.isFolder && <img src={chartIcon.src} className='w-3 mx-0.5' />}
+        </div>
+        <InteractiveComponent to={to} isFolder={!!data?.isFolder} text={text} />
+      </Button>
       <DropdownButtonsMenu
+        size={'sm'}
+        color={'neutral'}
+        weight={'ghost'}
         buttonProps={{
-          plain: true,
-          size: 'md',
-          width: '56',
-          className: 'relative z-10 text-gray-500 mx-3'
+          flex: true,
+          noBorder: true,
+          className: 'absolute right-0 top-0 z-10 text-gray-500 mr-0.5 my-0.5'
         }}
         icon={EllipsisHorizontalIcon}
         items={dropdownItems as DropdownItem[]}

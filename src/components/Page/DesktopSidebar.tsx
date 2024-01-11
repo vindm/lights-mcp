@@ -10,7 +10,15 @@ export const DesktopSidebar: React.FC<{ from?: string; children: React.ReactNode
     <div className='flex grow flex-col overflow-y-auto bg-neutral-1 gap-y-6'>
       <div className={'mx-6 mt-10'}>
         {from ? (
-          <NavButton size={'lg'} wFull color={'neutral'} noBorder to={from} icon={ArrowLeftIcon}>
+          <NavButton
+            size={'lg'}
+            wFull
+            color={'neutral'}
+            weight={'ghost'}
+            noBorder
+            to={from}
+            icon={ArrowLeftIcon}
+          >
             Back
           </NavButton>
         ) : (

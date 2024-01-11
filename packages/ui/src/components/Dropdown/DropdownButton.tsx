@@ -36,6 +36,8 @@ export const DropdownButton: React.FC<DropdownButtonProps> = (props) => {
         )
       : null);
 
+  const withToggleIcon = !isDisabled && !isStatic && ChevronIconComponent;
+
   return (
     <Button
       size={size}
@@ -46,15 +48,17 @@ export const DropdownButton: React.FC<DropdownButtonProps> = (props) => {
       className={className}
       {...rest}
     >
-      <div className={'flex flex-1 items-center justify-between max-w-full'}>
-        {children}
-        {!isDisabled && !isStatic && ChevronIconComponent && (
-          <ChevronIconComponent
-            className={getChevronStyle({ size, color, isOpen })}
-            aria-hidden='true'
-          />
-        )}
-      </div>
+      {children || withToggleIcon ? (
+        <div className={'flex flex-1 items-center justify-between max-w-full'}>
+          {children}
+          {withToggleIcon && (
+            <ChevronIconComponent
+              className={getChevronStyle({ size, color, isOpen })}
+              aria-hidden='true'
+            />
+          )}
+        </div>
+      ) : null}
     </Button>
   );
 };

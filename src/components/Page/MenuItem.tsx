@@ -18,6 +18,7 @@ export default function MenuItem(props: {
       <NavButton
         size={'lg'}
         color={'neutral'}
+        weight={'ghost'}
         isActive={current}
         noBorder
         wFull
