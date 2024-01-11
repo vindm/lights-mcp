@@ -95,6 +95,7 @@ export const ReportMenuItem: React.FC<Props> = ({
         color={'neutral'}
         noBorder
         isActive={isSelected}
+        component={'button'}
         className={classNames(
           'text-left flex flex-1 pl-0 pr-10',
           isOpen ? 'font-semibold' : 'font-medium'
