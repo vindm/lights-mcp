@@ -15,24 +15,48 @@ export const useVisualizationData = (props: {
   const [visualizedItems, setVisualizedItems] = useState<ItemVisualized[]>([]);
 
   const lastResponseItems = useRef<string>('');
+
+  const sortItems = useCallback(
+    (items: AdBreakdownResult['result']) => {
+      const sort = model.modelData.sort[0];
+
+      return items.sort((a, b) => {
+        return (
+          (a[sort.field] === b[sort.field] ? 0 : a[sort.field] > b[sort.field] ? -1 : 1) *
+          (sort.direction === 'ASC' ? -1 : 1)
+        );
+      });
+    },
+    [model.modelData.sort]
+  );
+
   const selectData = useCallback(
     (data: AdBreakdownResult) => {
-      const responseItems: ItemVisualized[] =
-        data.result.map((it) => ({
+      const responseItems = sortItems([...data.result]);
+
+      const visualizedItems = responseItems.filter((item) => {
+        return lastResponseItems.current.split(' | ').includes(item[model.modelData.breakdown]);
+      });
+
+      const slicedItems: ItemVisualized[] =
+        sortItems([
+          ...visualizedItems,
+          ...responseItems.slice(0, defaultSelectedCount - visualizedItems.length)
+        ]).map((it) => ({
           breakDown: it[model.modelData.breakdown]
         })) || [];
 
-      if (responseItems.map((it) => it.breakDown).join('') !== lastResponseItems.current) {
-        lastResponseItems.current = responseItems.map((it) => it.breakDown).join('');
+      const slicedKeys = slicedItems.map((it) => it.breakDown).sort();
 
-        const items = responseItems.slice(0, defaultSelectedCount);
+      if (slicedKeys.join(' | ') !== lastResponseItems.current) {
+        lastResponseItems.current = slicedKeys.join(' | ');
 
-        setVisualizedItems(items);
+        setVisualizedItems(slicedItems);
       }
 
       return data;
     },
-    [model.modelData.breakdown, defaultSelectedCount]
+    [model.modelData.breakdown, defaultSelectedCount, sortItems]
   );
 
   const { data, isLoading: isDataLoading } = useGetQueryResult(model, ChartType.TABLE, selectData);
