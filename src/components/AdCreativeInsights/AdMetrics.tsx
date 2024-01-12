@@ -17,14 +17,31 @@ export const AdMetrics = (props) => {
 
   const items = loading
     ? generatePlaceholderItems(12)
-    : metricsKeys.map((key) => ({
-        key,
-        value: ad[key]
-      }));
+    : metricsKeys
+        .map((key) => {
+          const field = modelFields.find((field) => field.propertyName === key);
 
-  return (
-    <InsightsSection title={'Performance metrics'}>
-      <InsightsMetricsList items={items} modelFields={modelFields} loading={loading} />
+          return field
+            ? {
+                key,
+                name: field.name,
+                group: field.groupName,
+                value: ad[key]
+              }
+            : null;
+        })
+        .filter(Boolean);
+
+  const groups = items.reduce((acc, item) => {
+    acc[item.group] = [...(acc[item.group] || []), item];
+    return acc;
+  }, {});
+
+  console.log(groups);
+
+  return Object.keys(groups).map((group) => (
+    <InsightsSection key={group} title={`${group} metrics`}>
+      <InsightsMetricsList items={groups[group]} modelFields={modelFields} loading={loading} />
     </InsightsSection>
-  );
+  ));
 };
