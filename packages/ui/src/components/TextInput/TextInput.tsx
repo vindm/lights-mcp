@@ -37,15 +37,7 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
   }, [localRef.current, autoFocusDelay]);
 
   return (
-    <div className={classNames('relative', `w-[${width}]`)}>
-      {Icon ? (
-        <Icon
-          className={classNames('absolute top-1/2 -translate-y-1/2', {
-            'w-4 h-4 left-2 text-gray-500': size === 'small'
-          })}
-        />
-      ) : null}
-
+    <div className={classNames('relative', width ? `w-[${width}]` : '')}>
       <Input
         ref={mergeRefs([ref, localRef])}
         {...rest}
@@ -55,7 +47,7 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
           { 'leading-4 py-1.5 px-2 text-sm': size === 'small' },
           { 'leading-4 py-2 px-3 text-md sm:text-sm sm:leading-6': size === 'medium' },
           { 'pr-6': withClose && size === 'small' },
-          { 'pl-7': Icon && size === 'small' },
+          { 'pl-8': Icon && size === 'small' },
           {
             'bg-neutral-3 border border-neutral-3 text-gray-750 placeholder:text-gray-500':
               color === 'neutral'
@@ -66,6 +58,13 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
           }
         )}
       />
+      {Icon ? (
+        <Icon
+          className={classNames('absolute z-10 top-1/2 -translate-y-1/2', {
+            'w-4 h-4 left-2 mx-px text-gray-500': size === 'small'
+          })}
+        />
+      ) : null}
 
       {withClose && rest.value ? (
         <Button

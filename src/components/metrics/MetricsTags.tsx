@@ -2,7 +2,7 @@
 import React from 'react';
 import { Button as AriaButton, Tag, TagGroup, TagList } from 'react-aria-components';
 import { XMarkIcon } from '@heroicons/react/20/solid';
-import { classNames, Button, Tooltip, Skeleton, DropdownMenuKey } from '#/packages/ui';
+import { classNames, Button, Tooltip, Skeleton, MenuKey } from '#/packages/ui';
 import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
 import { getMetricCardDataFromField, MetricCard } from '#/src/components/metrics/MetricCard';
 
@@ -38,7 +38,7 @@ export const MetricsTags = (props: MeasurementTagsProps) => {
     props.onChange(Array.of(...v));
   };
 
-  const valueAsSet = new Set<DropdownMenuKey>(props.value || []);
+  const valueAsSet = new Set<MenuKey>(props.value || []);
   const valueAsArray = (props.value || [])
     .map((v) => props.options.find((it) => (typeof it === 'string' ? it === v : it.value == v))!)
     .filter(Boolean);

@@ -1,18 +1,19 @@
 'use client';
-import { useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ArrowRightOnRectangleIcon, PlusIcon } from '@heroicons/react/24/outline';
 import {
   AvatarInitials,
-  DropdownButtonsMenu,
-  DropdownButtonsMenuProps,
-  DropdownMenuSeparatorPlaceholder
+  Dropdown,
+  DropdownMenu,
+  DropdownProps,
+  IMenuItemsGroup
 } from '#/packages/ui';
 import { useGetWorkspaces } from '#/src/api/workspace';
 import { useWorkspace } from '../../context/session/hooks/useWorkspace';
 import { useCognitoLogout } from '../../context/session/hooks/useCognitoLogout';
 import CreateWorkspaceModal from './CreateWorkspaceModal/CreateWorkspaceModal';
 
-type WorkspaceDropdownProps = Omit<DropdownButtonsMenuProps, 'items' | 'button'> & {
+type WorkspaceDropdownProps = Omit<DropdownProps, 'button'> & {
   disableOptions?: boolean;
 };
 export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
@@ -24,53 +25,62 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
 
   const [workspace, setWorkspace] = useWorkspace();
 
-  const menuItems: DropdownButtonsMenuProps['items'] = useMemo(
+  const menuItems = useMemo(
     () =>
       [
-        ...(data?.map((it) => ({
-          label: it.name,
-          icon: it.logo ? (
-            <img src={it.logo} className='h-4 w-4 rounded-full' />
-          ) : (
-            <AvatarInitials size={'sm'} name={it?.name} className='bg-gray-400' />
-          ),
-          onClick: () => setWorkspace(it)
-        })) || []),
-        DropdownMenuSeparatorPlaceholder,
         {
-          icon: <PlusIcon className='h-4 w-4 text-gray-400 group-hover:text-gray-500' />,
-          label: 'Create workspace',
-          onClick: () => setCreateWorkspaceModalOpen(true)
+          items: [
+            ...(data?.map((it) => ({
+              id: it.id,
+              label: it.name,
+              icon: it.logo ? (
+                <img src={it.logo} className='h-4 w-4 rounded-full' />
+              ) : (
+                <AvatarInitials size={'sm'} name={it?.name} className='bg-gray-400' />
+              ),
+              onClick: () => setWorkspace(it)
+            })) || [])
+          ]
         },
         {
-          icon: (
-            <ArrowRightOnRectangleIcon className='h-4 w-4 text-gray-400 group-hover:text-gray-500' />
-          ),
-          label: 'Sign out',
-          onClick: logout
+          items: [
+            {
+              icon: <PlusIcon className='h-4 w-4 text-gray-400 group-hover:text-gray-500' />,
+              label: 'Create workspace',
+              onClick: () => setCreateWorkspaceModalOpen(true)
+            },
+            {
+              icon: (
+                <ArrowRightOnRectangleIcon className='h-4 w-4 text-gray-400 group-hover:text-gray-500' />
+              ),
+              label: 'Sign out',
+              onClick: logout
+            }
+          ]
         }
       ].filter(Boolean),
     [disableOptions, logout, data]
-  );
+  ) as IMenuItemsGroup[];
 
   return (
     <>
       <CreateWorkspaceModal show={createWorkspaceModalOpen} setOpen={setCreateWorkspaceModalOpen} />
-      <DropdownButtonsMenu
+      <Dropdown
         {...rest}
         withChevron
+        color={'tertiary'}
         width={'212px'}
         wFull
-        color={'tertiary'}
-        iconProps={{ className: 'rounded-full' }}
         icon={
           workspace?.logo || (
             <AvatarInitials size={'sm'} name={workspace?.name} className='bg-gray-400' />
           )
         }
+        iconProps={{ className: 'rounded-full' }}
         label={workspace?.name || 'Select Workspace'}
-        items={menuItems}
-      />
+      >
+        <DropdownMenu groups={menuItems} />
+      </Dropdown>
     </>
   );
 }

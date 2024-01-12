@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  MenuKey,
   Dropdown,
   DropdownLabel,
   DropdownMenu,
-  DropdownMenuKey,
   DropdownMenuSearchField
 } from '#/packages/ui';
 import { Thumbnail } from '#/src/components/visualizations/Thumbnail';
@@ -36,12 +36,12 @@ export const AdsSelector: React.FC<{
     () =>
       (items || [])
         .filter((it) => ![it.adName, it.adId].join(' ').match(new RegExp(filter, 'i')))
-        .map((it) => it.adId) as DropdownMenuKey[],
+        .map((it) => it.adId) as MenuKey[],
     [options, filter]
   );
 
   const selectedItemIndex = items.findIndex((it) => it.adId === selected);
-  const selectedKeys = [selected] as DropdownMenuKey[];
+  const selectedKeys = [selected] as MenuKey[];
 
   useEffect(() => {
     if (!selected) {
@@ -64,10 +64,10 @@ export const AdsSelector: React.FC<{
         onChange={(e) => setFilter(e.target.value)}
       />
       <DropdownMenu
+        items={options}
         selectionMode={'single'}
         selectedKeys={selectedKeys}
         hiddenKeys={hiddenKeys}
-        items={options}
         onAction={(selected) => setSelected(selected as string)}
       />
     </Dropdown>

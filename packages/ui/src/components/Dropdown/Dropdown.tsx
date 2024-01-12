@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { MenuTrigger, Popover } from 'react-aria-components';
 import type { PopoverProps } from 'react-aria-components';
+import { MenuTrigger, Popover } from 'react-aria-components';
 import { classNames } from '../../utils/classNames';
 import { DropdownButton, DropdownButtonProps } from './DropdownButton';
 
@@ -103,24 +103,6 @@ export const Dropdown = (props: DropdownProps) => {
         {children}
       </Popover>
     </MenuTrigger>
-  );
-};
-
-export const DropdownLabel = (props) => {
-  const { imgSrc, prefix, label } = props;
-
-  return (
-    <>
-      {typeof imgSrc === 'string' ? (
-        <img className='h-4 w-4 mr-2' aria-hidden='true' src={imgSrc} />
-      ) : typeof imgSrc === 'function' ? (
-        imgSrc({ className: 'h-4 w-4 mr-2', 'aria-hidden': 'true' })
-      ) : (
-        imgSrc
-      )}
-      {prefix && <span className='text-gray-500 mr-1'>{prefix}</span>}
-      <span className={classNames('truncate', !label && 'opacity-0')}>{label || 'No value'}</span>
-    </>
   );
 };
 
