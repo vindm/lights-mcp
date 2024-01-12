@@ -1,12 +1,6 @@
 'use client';
 import React from 'react';
-import {
-  Dropdown,
-  DropdownMenu,
-  DropdownProps,
-  DropdownMenuKey,
-  DropdownLabel
-} from '#/packages/ui';
+import { Dropdown, DropdownProps, DropdownMenu, DropdownLabel, MenuKey } from '#/packages/ui';
 
 export type MenuFilterOption = {
   value: string;
@@ -19,20 +13,18 @@ export type MenuFilterOption = {
 export interface MenuFilterProps
   extends Pick<DropdownProps, 'color' | 'size' | 'buttonProps' | 'disabled' | 'wFull'> {
   options: MenuFilterOption[];
-  value?: DropdownMenuKey;
+  value?: MenuKey;
   className?: string;
   label?: string;
-  onChange: (value: DropdownMenuKey) => void;
+  onChange: (value: MenuKey) => void;
 }
 
 export default function MenuFilter(props: MenuFilterProps) {
   const { label, value, options, disabled, onChange, ...rest } = props;
 
   const selectedProperty = options?.find((it) => it.value === value);
-  const selectedKeys = [value] as DropdownMenuKey[];
-  const disabledKeys = options
-    .filter((it) => it.disabled)
-    .map((it) => it.value) as DropdownMenuKey[];
+  const selectedKeys = [value] as MenuKey[];
+  const disabledKeys = options.filter((it) => it.disabled).map((it) => it.value) as MenuKey[];
 
   return (
     <Dropdown
@@ -52,7 +44,7 @@ export default function MenuFilter(props: MenuFilterProps) {
           id: option.value,
           tooltip: option.tooltip,
           label: (
-            <>
+            <div className={'flex gap-x-2'}>
               {typeof option.imgSrc === 'string' ? (
                 <img className='h-5 w-5 text-gray-500' aria-hidden='true' src={option.imgSrc} />
               ) : typeof option.imgSrc === 'function' ? (
@@ -61,7 +53,7 @@ export default function MenuFilter(props: MenuFilterProps) {
                 option.imgSrc
               )}
               {option.label}
-            </>
+            </div>
           )
         }))}
       />

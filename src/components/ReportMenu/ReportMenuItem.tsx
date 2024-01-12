@@ -8,13 +8,7 @@ import {
   PencilSquareIcon,
   TrashIcon
 } from '@heroicons/react/24/outline';
-import {
-  Button,
-  classNames,
-  DropdownButtonsMenu,
-  DropdownItem,
-  DropdownMenuSeparatorPlaceholder
-} from '#/packages/ui';
+import { Button, classNames, Dropdown, DropdownMenu, IMenuItemsGroup } from '#/packages/ui';
 import chartIcon from '../../assets/icoons/chart-line.svg';
 import { ContentItemTreeItem } from '../../types/ContentItemTreeItem';
 import InteractiveComponent from './InteractiveComponent';
@@ -45,47 +39,54 @@ export const ReportMenuItem: React.FC<Props> = ({
     onToggle(id);
   };
 
-  const dropdownItems = useMemo(() => {
+  const dropdownItemGroups = useMemo(() => {
     if (!data) {
       return [];
     }
 
     return [
       data.isFolder && {
-        key: 'create report',
-        icon: (props) => <DocumentChartBarIcon {...props} />,
-        label: 'New report',
-        onClick: () => {
-          data?.actions.addItem(false);
-        }
-      },
-      data.isFolder && {
-        key: 'create folder',
-        icon: (props) => <FolderIcon {...props} />,
-        label: 'New folder',
-        onClick: () => {
-          data?.actions.addItem(true);
-        }
-      },
-      data.isFolder && DropdownMenuSeparatorPlaceholder,
-      {
-        key: 'rename',
-        icon: (props) => <PencilSquareIcon {...props} />,
-        label: 'Rename',
-        onClick: () => {
-          data?.actions.openRenameModal();
-        }
+        items: [
+          {
+            id: 'create report',
+            icon: (props) => <DocumentChartBarIcon {...props} />,
+            label: 'New report',
+            onClick: () => {
+              data?.actions.addItem(false);
+            }
+          },
+          {
+            id: 'create folder',
+            icon: (props) => <FolderIcon {...props} />,
+            label: 'New folder',
+            onClick: () => {
+              data?.actions.addItem(true);
+            }
+          }
+        ]
       },
       {
-        key: 'delete',
-        icon: (props) => <TrashIcon {...props} />,
-        label: 'Delete',
-        onClick: () => {
-          data?.actions.openDeleteModal();
-        }
+        items: [
+          {
+            id: 'rename',
+            icon: (props) => <PencilSquareIcon {...props} />,
+            label: 'Rename',
+            onClick: () => {
+              data?.actions.openRenameModal();
+            }
+          },
+          {
+            id: 'delete',
+            icon: (props) => <TrashIcon {...props} />,
+            label: 'Delete',
+            onClick: () => {
+              data?.actions.openDeleteModal();
+            }
+          }
+        ]
       }
     ].filter(Boolean);
-  }, [data]);
+  }, [data]) as IMenuItemsGroup[];
 
   return (
     <div className={'relative flex my-2'} style={{ paddingLeft: indent }}>
@@ -113,7 +114,7 @@ export const ReportMenuItem: React.FC<Props> = ({
         </div>
         <InteractiveComponent to={to} isFolder={!!data?.isFolder} text={text} />
       </Button>
-      <DropdownButtonsMenu
+      <Dropdown
         size={'sm'}
         color={'neutral'}
         weight={'ghost'}
@@ -123,8 +124,9 @@ export const ReportMenuItem: React.FC<Props> = ({
           className: 'absolute right-0 top-0 z-10 text-gray-500 mr-0.5 my-0.5'
         }}
         icon={EllipsisHorizontalIcon}
-        items={dropdownItems as DropdownItem[]}
-      />
+      >
+        <DropdownMenu groups={dropdownItemGroups} />
+      </Dropdown>
     </div>
   );
 };

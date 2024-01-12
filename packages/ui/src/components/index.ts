@@ -8,6 +8,7 @@ export * from './Dropdown';
 export * from './Image';
 export * from './Loader';
 export * from './Modal';
+export * from './Menu';
 export * from './ProgressBar';
 export * from './Sidebar';
 export * from './Skeleton';

@@ -3,14 +3,15 @@ import React, { useMemo, useState } from 'react';
 import { EllipsisHorizontalIcon, QueueListIcon } from '@heroicons/react/20/solid';
 import { InformationCircleIcon, PlusIcon, UsersIcon } from '@heroicons/react/24/outline';
 import {
+  classNames,
   Progressbar,
   Spinner,
-  DropdownButtonsMenu,
   Modal,
   Skeleton,
   Button,
-  classNames,
-  ButtonProps
+  ButtonProps,
+  DropdownMenu,
+  Dropdown
 } from '#/packages/ui';
 import { platformOptions } from '#/src/constants/PlatformOptions';
 import {
@@ -189,14 +190,14 @@ const AdAccountItem = (props) => {
 
   const dropdown = [
     {
-      key: 'page',
+      id: 'page',
       label: 'See connected Facebook pages',
       onClick: () => {
         setPageModal(adAccount.id);
       }
     },
     {
-      key: 'sync',
+      id: 'sync',
       label: 'Sync now',
       disabled: triggerJob.isSuccess || triggerJob.isLoading,
       onClick: () => {
@@ -233,14 +234,15 @@ const AdAccountItem = (props) => {
           </div>
         </Skeleton>
 
-        <DropdownButtonsMenu
+        <Dropdown
           size={'md'}
           weight={'ghost'}
           color={'neutral'}
           buttonProps={{ noBorder: true }}
           icon={EllipsisHorizontalIcon}
-          items={dropdown}
-        />
+        >
+          <DropdownMenu items={dropdown} />
+        </Dropdown>
       </div>
     </div>
   );
