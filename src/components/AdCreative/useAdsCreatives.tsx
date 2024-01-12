@@ -7,6 +7,17 @@ import { useAdDetailedBreakdownModel } from '#/src/hooks/useAdDetailedBreakdownM
 import { ChartType } from '#/src/types/ChartType';
 import { AdCreative } from '#/src/components/AdCreative/types';
 
+const vizAttributes = [
+  'adName',
+  'adsetName',
+  'campaignName',
+  'facebookPageName',
+  'body',
+  'title',
+  'action',
+  'landingPage'
+];
+
 export const useAdsCreatives = (props: {
   data: any;
   modelData: AdBreakdownModelValue | null;
@@ -33,19 +44,12 @@ export const useAdsCreatives = (props: {
             }
           ],
           vizMeasurements: {
-            [ChartType.TABLE]: modelFields.map((item) => item.propertyName)
+            [ChartType.TABLE]: modelFields
+              .map((item) => item.propertyName)
+              .filter((item) => !vizAttributes.includes(item))
           },
           vizAttributes: {
-            [ChartType.TABLE]: [
-              'adName',
-              'adsetName',
-              'campaignName',
-              'facebookPageName',
-              'body',
-              'title',
-              'action',
-              'landingPage'
-            ]
+            [ChartType.TABLE]: vizAttributes
           }
         })
       : null;

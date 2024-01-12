@@ -92,15 +92,17 @@ function createAdBreakdownObj(
           //...period.map(it => ({name: it.name, type: "FILTER", sql: it.sql})),
           ...modelData.vizMeasurements[viz].map((it) => ({ name: it })),
           viz == 'LINE' && { name: 'dateStart', type: 'DIMENSION' },
-          { name: 'countAdId' },
+          { name: 'countAdId' }
           //...modelData.filters.map((it: any) => ({name: it.field, type: "FILTER", sql: it.sql})),
         ].filter(Boolean) as FieldQuery[],
         filters: [...modelData.filters].filter(Boolean),
-        sort: [...modelData.sort.map((it) => ({
-          name: it.field,
-          type: 'SORT',
-          direction: it.direction
-        }))],
+        sort: [
+          ...modelData.sort.map((it) => ({
+            name: it.field,
+            type: 'SORT',
+            direction: it.direction
+          }))
+        ],
         dateRange: {
           start: modelData.period.start.toString(),
           end: modelData.period.end.toString()
