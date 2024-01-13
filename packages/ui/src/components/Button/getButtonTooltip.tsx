@@ -1,6 +1,6 @@
-import { ButtonProps } from './types';
+import { ButtonTooltipProps } from './types';
 
-export const getButtonTooltip = (props: Pick<ButtonProps, 'tip'> & { id: string }) => {
+export const getButtonTooltip = (props: { tip?: string | ButtonTooltipProps; id: string }) => {
   const { tip, id } = props;
 
   return tip

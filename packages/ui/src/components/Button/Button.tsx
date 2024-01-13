@@ -1,9 +1,17 @@
 'use client';
-import React, { ForwardedRef, useId } from 'react';
-import { Button as AriaButton } from 'react-aria-components';
+import React, { ComponentType, ForwardedRef, SyntheticEvent, useId } from 'react';
+import { ForwardRef } from 'react-is';
+import { Button as AriaButton, ButtonProps as AriaButtonProps } from 'react-aria-components';
 import { classNames } from '../../utils/classNames';
 import { Tooltip } from '../Tooltip';
-import { ButtonProps } from './types';
+import {
+  ButtonColor,
+  ButtonJustify,
+  ButtonSide,
+  ButtonSize,
+  ButtonTooltipProps,
+  ButtonWeight
+} from './types';
 import {
   getButtonBaseClasses,
   getButtonLayoutClasses,
@@ -12,6 +20,34 @@ import {
 } from './classes';
 import { getButtonTooltip } from './getButtonTooltip';
 import { getButtonIcon } from './getButtonIcon';
+
+export interface ButtonProps extends AriaButtonProps {
+  size?: ButtonSize;
+  color?: ButtonColor;
+  weight?: ButtonWeight;
+  type?: 'button' | 'submit';
+  isStatic?: boolean;
+  isActive?: boolean;
+  isLoading?: boolean;
+  isDisabled?: boolean;
+  gap?: number;
+  href?: string;
+  target?: string;
+  side?: ButtonSide;
+  plain?: boolean;
+  noBorder?: boolean;
+  wFull?: boolean;
+  clickArea?: boolean;
+  className?: string;
+  flex?: boolean;
+  justify?: ButtonJustify;
+  component?: ComponentType<any>;
+  tip?: string | ButtonTooltipProps;
+  loader?: React.FC<any>;
+  icon?: React.ReactNode | React.FC<any> | typeof ForwardRef;
+  iconProps?: { className?: string };
+  onClick?: (e: SyntheticEvent) => void;
+}
 
 export const Button = React.forwardRef(
   (props: ButtonProps, ref: ForwardedRef<HTMLButtonElement>) => {
@@ -59,15 +95,6 @@ export const Button = React.forwardRef(
       initialFlex || withIcon || href || (Array.isArray(children) && children.length > 1)
     );
 
-    const extraProps =
-      Component === AriaButton
-        ? {
-            isDisabled: isDisabled || isStatic
-          }
-        : {
-            disabled: isDisabled || isStatic
-          };
-
     return (
       <>
         <Component
@@ -82,13 +109,7 @@ export const Button = React.forwardRef(
             getButtonViewClasses({ color, weight, plain, isActive, isDisabled, noBorder }),
             className
           )}
-          {...(Component === AriaButton
-            ? {
-                isDisabled: isDisabled || isStatic
-              }
-            : {
-                disabled: isDisabled || isStatic
-              })}
+          {...{ [Component === AriaButton ? 'isDisabled' : 'disabled']: isDisabled || isStatic }}
           {...rest}
         >
           {icon}

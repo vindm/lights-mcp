@@ -1,12 +1,14 @@
 import React from 'react';
-import { isValidElementType } from 'react-is';
+import { ForwardRef, isValidElementType } from 'react-is';
 import { classNames } from '../../utils/classNames';
-import { ButtonProps } from './types';
 import { ButtonLoader } from './ButtonLoader';
 
-export const getButtonIcon = (
-  props: Pick<ButtonProps, 'isLoading' | 'loader' | 'icon' | 'iconProps'>
-) => {
+export const getButtonIcon = (props: {
+  isLoading?: boolean;
+  loader?: React.FC<any>;
+  icon?: React.ReactNode | React.FC<any> | typeof ForwardRef;
+  iconProps?: { className?: string };
+}) => {
   const { isLoading, loader: Loader = ButtonLoader, icon: Icon, iconProps } = props;
 
   return isLoading ? (
