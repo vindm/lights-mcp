@@ -59,6 +59,15 @@ export const Button = React.forwardRef(
       initialFlex || withIcon || href || (Array.isArray(children) && children.length > 1)
     );
 
+    const extraProps =
+      Component === AriaButton
+        ? {
+            isDisabled: isDisabled || isStatic
+          }
+        : {
+            disabled: isDisabled || isStatic
+          };
+
     return (
       <>
         <Component
@@ -73,7 +82,13 @@ export const Button = React.forwardRef(
             getButtonViewClasses({ color, weight, plain, isActive, isDisabled, noBorder }),
             className
           )}
-          isDisabled={isDisabled || isStatic}
+          {...(Component === AriaButton
+            ? {
+                isDisabled: isDisabled || isStatic
+              }
+            : {
+                disabled: isDisabled || isStatic
+              })}
           {...rest}
         >
           {icon}
