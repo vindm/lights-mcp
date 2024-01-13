@@ -9,8 +9,8 @@ const shouldIncludeThumbnail = (breakdown: Breakdown) =>
   [
     Breakdown.AD_ID,
     Breakdown.AD_NAME,
-    Breakdown.ADSET_NAME,
-    Breakdown.CAMPAIGN_NAME,
+    // Breakdown.ADSET_NAME,
+    // Breakdown.CAMPAIGN_NAME,
     Breakdown.VIDEO_ASSET,
     Breakdown.IMAGE_ASSET
   ].includes(breakdown);
@@ -85,15 +85,16 @@ function createAdBreakdownObj(
       return {
         adsAccountId: modelData.adsAccountId,
         fields: [
-          this.includeThumbnail() && { name: 'thumbnailUrl', type: 'ANY_VALUE' },
-          this.includeThumbnail() && { name: 'largeThumbnailUrl', type: 'ANY_VALUE' },
+          this.includeThumbnail() &&
+            viz !== ChartType.TABLE && { name: 'thumbnailUrl', type: 'ANY_VALUE' },
+          this.includeThumbnail() &&
+            viz !== ChartType.TABLE && { name: 'largeThumbnailUrl', type: 'ANY_VALUE' },
           { name: modelData.breakdown, type: 'DIMENSION' },
           ...modelData.vizAttributes[viz].map((it) => ({ name: it, type: 'DIMENSION' })),
           //...period.map(it => ({name: it.name, type: "FILTER", sql: it.sql})),
           ...modelData.vizMeasurements[viz].map((it) => ({ name: it })),
           viz == 'LINE' && { name: 'dateStart', type: 'DIMENSION' },
           { name: 'countAdId' }
-          //...modelData.filters.map((it: any) => ({name: it.field, type: "FILTER", sql: it.sql})),
         ].filter(Boolean) as FieldQuery[],
         filters: [...modelData.filters].filter(Boolean),
         sort: [

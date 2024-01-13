@@ -5,7 +5,6 @@ import { useAdsCreatives } from './useAdsCreatives';
 import { AdCreative, AdCreativeAsset } from './types';
 import { AdCreativeInsightType, AdFormat } from './enums';
 import { AdsSelector } from './AdsSelector';
-import { AdFormatSelector } from './AdFormatSelector';
 import { AdCreativePreview } from './AdCreativePreview';
 import { AdCreativeInsights } from '../AdCreativeInsights/AdCreativeInsights';
 import { AdCreativeInsightsSwitcher } from './AdCreativeInsightsSwitcher';
@@ -59,10 +58,6 @@ export const AdCreatives: React.FC<{
               <AdsSelector items={ads} selected={adId || ''} setSelected={setAdId} />
             </Skeleton>
           ) : null}
-
-          {/*<Skeleton active={!ads.length}>*/}
-          {/*  <AdFormatSelector format={format} setFormat={setFormat} />*/}
-          {/*</Skeleton>*/}
 
           <Skeleton active={!ads.length || !adId}>
             <DateRangeFilter
