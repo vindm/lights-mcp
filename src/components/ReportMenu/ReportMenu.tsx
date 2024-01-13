@@ -153,7 +153,7 @@ export default function ReportMenu() {
       )}
       <div className='flex pb-4 px-6'>
         <Dropdown
-          color={'primary'}
+          color={'secondary'}
           disabled={!workspace?.adsAccount?.length}
           isStatic={isLoadingCreateContentItem}
           isLoading={isLoadingCreateContentItem}

@@ -29,6 +29,7 @@ export const ButtonGroup: React.FC<ButtonGroupProps> = (props) => {
             tip={title}
             size={size}
             color={'secondary'}
+            weight={'outline'}
             isActive={id === value}
             className={classNames(
               'relative -ml-px inline-flex rounded-none focus-visible:ring-offset-0',

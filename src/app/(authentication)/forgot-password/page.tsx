@@ -76,7 +76,7 @@ function ForgotPasswordForm(props: ForgotPasswordFormProps) {
       </div>
       {errors.root?.apiError && <Alert>{errors?.root?.apiError?.message?.toString()}</Alert>}
       <div>
-        <Button size='md' color='primary' type='submit' isLoading={isSubmitting} wFull>
+        <Button size='md' color='secondary' type='submit' isLoading={isSubmitting} wFull>
           {isSubmitting ? 'Submitting...' : 'Forgot password'}
         </Button>
       </div>
@@ -154,7 +154,7 @@ function ConfirmPasswordForm(props: ConfirmPasswordFormProps) {
       {errors.root?.apiError && <Alert>{errors?.root?.apiError?.message?.toString()}</Alert>}
 
       <div>
-        <Button size='md' color='primary' type='submit' isLoading={isSubmitting} wFull>
+        <Button size='md' color='secondary' type='submit' isLoading={isSubmitting} wFull>
           {isSubmitting ? 'Resetting...' : 'Reset password'}
         </Button>
       </div>

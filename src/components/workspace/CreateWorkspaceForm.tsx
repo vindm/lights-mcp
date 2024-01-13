@@ -154,7 +154,7 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
           wFull
           flex={true}
           justify={'center'}
-          color='primary'
+          color='secondary'
           isLoading={isSubmitting}
         >
           {isSubmitting ? 'Creating...' : 'Create'}
