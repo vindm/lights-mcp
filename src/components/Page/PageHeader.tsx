@@ -20,9 +20,11 @@ export const PageHeader: React.FC<{
           <div>{props.actions}</div>
         </div>
       </div>
-      {props.subtitle ? (
+      {typeof props.subtitle === 'string' ? (
         <p className='text-sm font-medium text-gray-600 max-w-[75%] mb-8'>{props.subtitle}</p>
-      ) : null}
+      ) : (
+        props.subtitle
+      )}
       {props.children}
     </div>
   );

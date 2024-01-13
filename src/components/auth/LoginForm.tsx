@@ -46,10 +46,12 @@ export function LoginForm(props: LoginFormProps) {
           email: data.email
         });
       }
+
       setCognitoUser(user);
       setSession(await Auth.currentSession());
       await backendHttpClient.get('/user/me');
     } catch (e: any) {
+      console.error(e);
       if (e.code == 'UserNotConfirmedException') {
         // redirect to confirm
         setTemporaryCredentials({ email: data.email, password: data.password });
@@ -59,6 +61,7 @@ export function LoginForm(props: LoginFormProps) {
       }
     }
   }, []);
+
   return (
     <>
       <form className='space-y-2' onSubmit={handleSubmit(onSubmit)}>
@@ -116,7 +119,7 @@ export function LoginForm(props: LoginFormProps) {
         <div>
           <Button
             size='lg'
-            color='primary'
+            color='secondary'
             type='submit'
             isLoading={isSubmitting}
             wFull

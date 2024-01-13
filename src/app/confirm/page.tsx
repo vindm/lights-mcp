@@ -87,7 +87,7 @@ export default function Page() {
           <div>
             <Button
               size='lg'
-              color='primary'
+              color='secondary'
               type='submit'
               flex={true}
               justify={'center'}

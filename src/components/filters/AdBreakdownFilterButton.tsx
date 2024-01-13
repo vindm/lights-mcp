@@ -116,7 +116,7 @@ export default function AdBreakdownFilterButton(props) {
           </table>
         ) : null}
 
-        <Button size='xs' weight={'inline'} color='secondary' onClick={addCondition}>
+        <Button size='xs' weight={'ghost'} color='neutral' onClick={addCondition} icon={PlusIcon}>
           Add condition
         </Button>
 
@@ -124,7 +124,7 @@ export default function AdBreakdownFilterButton(props) {
           <div className='text-sm text-red-500'>
             {!isValid && isSubmitted && 'Some fields are not filled out'}
           </div>
-          <Button color='primary' type='submit' isLoading={isSubmitting}>
+          <Button color='secondary' type='submit' isLoading={isSubmitting}>
             Save
           </Button>
         </div>

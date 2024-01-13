@@ -29,7 +29,7 @@ export default function Page() {
           'Manage members and grant them access to create and edit analytics reports seamlessly'
         }
         actions={
-          <Button size='md' color='primary' onClick={() => setAddModal(true)}>
+          <Button size='md' color='secondary' onClick={() => setAddModal(true)}>
             Add member
           </Button>
         }

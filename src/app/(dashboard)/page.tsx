@@ -123,7 +123,7 @@ function Page() {
             'Connect your accounts to perform queries in less than a second powered by our data platform.'
           }
           actions={
-            <NavButton to={'/settings/datasources'} color={'secondary'}>
+            <NavButton to={'/settings/datasources'} color={'secondary'} weight={'outline'}>
               Manage accounts
             </NavButton>
           }
@@ -175,7 +175,7 @@ const ConnectAccount = () => {
     >
       <QueueListIcon className={'w-16 h-16 text-neutral-3'} />
       <h1 className={'my-6 text-gray-750 text-xl'}>You haven't connected any Ad Accounts yet</h1>
-      <NavButton size={'lg'} color={'primary'} to={'/settings/datasources'}>
+      <NavButton size={'lg'} color={'secondary'} to={'/settings/datasources'}>
         Add your accounts
       </NavButton>
     </div>

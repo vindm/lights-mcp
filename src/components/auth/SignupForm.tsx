@@ -117,7 +117,7 @@ export function SignupForm(props: SignupFormProps) {
         <div>
           <Button
             size='lg'
-            color='primary'
+            color='secondary'
             type='submit'
             isLoading={isSubmitting}
             wFull

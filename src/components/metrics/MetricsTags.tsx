@@ -66,13 +66,11 @@ export const MetricsTags = (props: MeasurementTagsProps) => {
             component={Tag}
           >
             {colorScale ? (
-              <div
-                className={`w-4 h-4 mr-2 inline-block rounded-full bg-${colorScale(item.value)}`}
-              />
+              <div className={`w-4 h-4 inline-block rounded-full bg-${colorScale(item.value)}`} />
             ) : null}
             {item.label}
             {disabled ? null : (
-              <AriaButton slot='remove' className='ml-1 -mr-1 text-gray-500 hover:text-black'>
+              <AriaButton slot='remove' className='-ml-1 -mr-1 text-gray-500 hover:text-black'>
                 <XMarkIcon className='h-4 w-4' />
               </AriaButton>
             )}

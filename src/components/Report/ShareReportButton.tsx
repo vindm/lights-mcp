@@ -33,6 +33,7 @@ export function ShareReportButton(props: ShareReportButtonProps) {
     <Dropdown
       size={'md'}
       color={'secondary'}
+      weight={'outline'}
       width={'400px'}
       placement={'bottom end'}
       icon={UserPlusIcon}
@@ -41,14 +42,13 @@ export function ShareReportButton(props: ShareReportButtonProps) {
       {!report?.published && (
         <div className='p-3 flex flex-col justify-start items-start'>
           <h4 className={'font-semibold'}>Publish to web</h4>
-          <span className='text-sm my-2'>
+          <span className='text-sm mt-2 mb-4'>
             Generate a link to easily share the report with colleagues for effortless access.
           </span>
           <Button
             onClick={() => publishReport.mutate()}
             size='md'
-            color='primary'
-            className='mt-2'
+            color='secondary'
             isLoading={publishReport.isLoading}
           >
             {publishReport.isLoading ? 'Publishing...' : 'Publish'}
@@ -63,7 +63,7 @@ export function ShareReportButton(props: ShareReportButtonProps) {
               <SparklesIcon className='inline-block h-5 w-5 -mt-2 text-primary-5' />
             </span>
             <CopyToClipboard text={url} onCopy={() => setCopied(true)}>
-              <Button color={'primary'} onClick={() => publishReport.mutate()}>
+              <Button color={'secondary'} onClick={() => publishReport.mutate()}>
                 {copied ? 'Copied!' : 'Copy link'}
               </Button>
             </CopyToClipboard>
