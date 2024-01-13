@@ -381,6 +381,7 @@ export default function LineChart(props: LineChartProps) {
                             <Thumbnail
                               width={48}
                               height={48}
+                              loading={showPlaceholder}
                               className={classNames('m-px w-12 h-12 rounded')}
                               src={firstValue?.thumbnailUrl}
                               onClick={() => openMedia?.(firstValue)}

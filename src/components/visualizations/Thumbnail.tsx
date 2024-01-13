@@ -6,9 +6,11 @@ export const Thumbnail = (props: ImageProps & { onClick?: () => void }) => {
   return (
     <Image
       Loader={() => <Skeleton wFull hFull className={'absolute top-0 left-0'} />}
-      Fallback={() => <PhotoIcon width={24} height={24} stroke='#333' strokeWidth={1} />}
+      Fallback={() => (
+        <PhotoIcon width={24} height={24} className={'stroke-gray-500'} strokeWidth={1} />
+      )}
       {...props}
-      className={classNames('aspect-square', props.className, {
+      className={classNames('aspect-square bg-gray-100/50', props.className, {
         'hover:opacity-80 cursor-zoom-in transition': Boolean(props.onClick)
       })}
     />

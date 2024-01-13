@@ -8,11 +8,13 @@ export function SVGThumbnail(
     size: number;
     color: string;
     xBandwidth: number;
+    loading?: boolean;
   }
 ) {
-  const { size, color, xBandwidth, onClick, ...rest } = props;
+  const { size, color, xBandwidth, onClick, loading: initialLoading, ...rest } = props;
+
   const [failed, setFailed] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(props.src) || initialLoading);
   const [hoverState, setHoverState] = useState(false);
 
   const x = props.x - size / 2;
@@ -51,6 +53,8 @@ export function SVGThumbnail(
         <svg
           x={x - 2.25 + size / 2 - 19.5 / 2}
           y={y - 2.25 - 2 + size / 2 - 15 / 2}
+          width={24}
+          height={24}
           stroke='currentColor'
           fill='none'
         >
@@ -80,11 +84,11 @@ export function SVGThumbnail(
 }
 
 export const SVGLabel = (props) => {
-  const { title, className, ...rest } = props;
+  const { title, className, loading, ...rest } = props;
 
   const width = title ? Math.min((rest.width * 3) / 4, 96) : 38;
 
-  return !title || title.startsWith('placeholder') ? (
+  return !title || loading ? (
     <rect
       {...rest}
       height={16}

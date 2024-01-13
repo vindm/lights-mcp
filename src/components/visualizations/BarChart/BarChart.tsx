@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { scaleBand, scaleLinear } from '@visx/scale';
 import { AxisBottom, AxisLeft, AxisRight } from '@visx/axis';
@@ -340,6 +340,7 @@ export default function BarChart(props: BarChartProps) {
             <BarGroupTooltip
               colorScale={colorScale}
               isOpen={tooltipOpen}
+              includeThumbnail={includeThumbnail}
               tooltipData={tooltipData}
               position={{ x: tooltipLeft, y: tooltipTop }}
               modelFields={modelFields}

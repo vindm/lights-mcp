@@ -83,14 +83,19 @@ export interface AdBreakdownResult {
 export function useGetQueryResult(
   model: AdBreakdownModel,
   selectedChart: ChartType,
-  select?: (data: AdBreakdownResult) => AdBreakdownResult,
-  keepPreviousData?: boolean
+  opts?: {
+    queryKey?: any;
+    select?: (data: AdBreakdownResult) => AdBreakdownResult;
+    keepPreviousData?: boolean;
+  }
 ): UseQueryResult<AdBreakdownResult> {
   if (!selectedChart) {
     selectedChart = model.modelData.selectedChartType;
   }
 
-  const queryKey = model?.modelData ? getQueryResultKey(model.modelData, selectedChart) : undefined;
+  const queryKey =
+    opts?.queryKey ||
+    (model?.modelData ? getQueryResultKey(model.modelData, selectedChart) : undefined);
 
   const query = useQuery({
     queryKey,
@@ -99,9 +104,9 @@ export function useGetQueryResult(
         ...model.compileForViz(selectedChart),
         workspaceId: model.modelData.workspaceId
       }),
-    select,
     enabled: Boolean(queryKey),
-    keepPreviousData
+    select: opts?.select,
+    keepPreviousData: opts?.keepPreviousData
   });
 
   useQueryResultPusher(query.data?.workflowId, queryKey);

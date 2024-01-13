@@ -81,7 +81,7 @@ export const useAdsCreatives = (props: {
     data: loadedData,
     isFetching,
     isLoading
-  } = useGetQueryResult(model, ChartType.TABLE, undefined, true);
+  } = useGetQueryResult(model, ChartType.TABLE, { keepPreviousData: true });
 
   return { ads: (loadedData?.result || []) as AdCreative[], model, isLoading, isFetching };
 };

@@ -24,7 +24,7 @@ export type AdCreativeImageAsset = {
 };
 
 export type AdCreativeVideoAsset = {
-  type: AdCreativeAssetType.IMAGE;
+  type: AdCreativeAssetType.VIDEO;
   source?: string;
   embedHtml?: string;
 };

@@ -386,12 +386,13 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                                 onVisualizedItemsChanged={handleItemSelection}
                               />
                             </div>
-                            {row.original.thumbnailUrl ? (
+                            {model.includeThumbnail() ? (
                               <Thumbnail
                                 className={'w-12 h-12 mr-2 my-2 rounded'}
                                 src={row.original.thumbnailUrl}
                                 width={48}
                                 height={48}
+                                loading={isLoading}
                                 onClick={() => openMedia?.(row.original)}
                               />
                             ) : null}

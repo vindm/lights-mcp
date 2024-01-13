@@ -136,6 +136,7 @@ export default function GalleryChart(props: GalleryChartProps) {
                       <Thumbnail
                         lowSrc={item.thumbnailUrl}
                         src={item.largeThumbnailUrl}
+                        loading={showPlaceholder}
                         className={'rounded-t w-full h-full'}
                         Loader={null}
                         onClick={() => openMedia?.(item)}

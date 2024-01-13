@@ -18,7 +18,7 @@ export function AdCreativeMedia(props: AdCreativeMediaProps) {
     if (asset.source) {
       // if source is downloaded, render that
       return (
-        <div className={'flex overflow-hidden w-full'}>
+        <div className={'flex overflow-hidden w-full min-h-[300px]'}>
           <VideoPlayer src={asset.source} onLoad={onLoad} />
         </div>
       );
@@ -29,6 +29,7 @@ export function AdCreativeMedia(props: AdCreativeMediaProps) {
       const parser = new DOMParser();
       const doc = parser.parseFromString(asset.embedHtml, 'text/html');
       const iframe = doc.querySelector('iframe');
+
       if (iframe) {
         const iframeWidth = iframe.getAttribute('width')!;
         const iframeHeight = iframe.getAttribute('height')!;
@@ -69,7 +70,7 @@ function VideoPlayer(props: { src: string; onLoad?: () => void }) {
   const playerRef = useRef(null);
 
   const videoJsOptions = {
-    autoplay: true,
+    autoplay: false,
     controls: true,
     responsive: true,
     fluid: true,
