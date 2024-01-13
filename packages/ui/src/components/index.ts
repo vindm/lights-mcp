@@ -16,3 +16,4 @@ export * from './Spinner';
 export * from './Tabs';
 export * from './TextInput';
 export * from './Tooltip';
+export * from './Video';

@@ -1,9 +1,6 @@
-import React, { useRef } from 'react';
-import { Image } from '#/packages/ui';
-import VideoJS from '#/src/components/VideoJS';
+import React, { useCallback, useMemo, useRef } from 'react';
+import { Image, Video, VideoProps } from '#/packages/ui';
 import type { AdCreativeAsset } from '#/src/components/AdCreative/types';
-
-declare const videojs: any;
 
 interface AdCreativeMediaProps {
   width: number;
@@ -18,7 +15,7 @@ export function AdCreativeMedia(props: AdCreativeMediaProps) {
     if (asset.source) {
       // if source is downloaded, render that
       return (
-        <div className={'flex overflow-hidden w-full min-h-[300px]'}>
+        <div key={asset.id} className={'flex overflow-hidden w-full min-h-[300px]'}>
           <VideoPlayer src={asset.source} onLoad={onLoad} />
         </div>
       );
@@ -66,36 +63,26 @@ export function AdCreativeMedia(props: AdCreativeMediaProps) {
 }
 
 function VideoPlayer(props: { src: string; onLoad?: () => void }) {
-  const { src } = props;
-  const playerRef = useRef(null);
+  const { src, onLoad } = props;
 
-  const videoJsOptions = {
-    autoplay: false,
-    controls: true,
-    responsive: true,
-    fluid: true,
-    sources: [
-      {
-        src,
-        type: 'video/mp4'
-      }
-    ]
-  };
+  const videoJsOptions = useMemo(
+    () =>
+      ({
+        autoplay: false,
+        controls: true,
+        fluid: true,
+        responsive: true,
+        sources: [
+          {
+            src,
+            type: 'video/mp4'
+          }
+        ]
+      }) as VideoProps['options'],
+    [src]
+  );
 
-  const handlePlayerReady = (player: any) => {
-    playerRef.current = player;
+  const handlePlayerReady = useCallback(() => onLoad?.(), [onLoad]);
 
-    // You can handle player events here, for example:
-    player.on('waiting', () => {
-      videojs?.log('player is waiting');
-    });
-
-    player.on('dispose', () => {
-      videojs?.log('player will dispose');
-    });
-
-    props.onLoad?.();
-  };
-
-  return <VideoJS options={videoJsOptions} onReady={handlePlayerReady} />;
+  return <Video options={videoJsOptions} onReady={handlePlayerReady} />;
 }

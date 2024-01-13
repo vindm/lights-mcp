@@ -1,29 +1,34 @@
 'use client';
 import React, { useEffect, useRef } from 'react';
-import videojs from 'video.js';
+import videojs, { VideoJsPlayer, VideoJsPlayerOptions } from 'video.js';
 
-export const VideoJS = (props) => {
+import 'video.js/dist/video-js.css';
+import styles from './styles.module.css';
+
+export interface VideoProps {
+  options: VideoJsPlayerOptions;
+  onReady?: (player: VideoJsPlayer) => void;
+}
+
+export const Video: React.FC<VideoProps> = (props) => {
   const { options, onReady } = props;
 
   const videoRef = useRef<HTMLDivElement>(null);
-  const playerRef = useRef<any>(null);
+  const playerRef = useRef<VideoJsPlayer>(null);
 
   useEffect(() => {
-    // Make sure Video.js player is only initialized once
     if (!playerRef.current) {
-      // The Video.js player needs to be _inside_ the component el for React 18 Strict Mode.
       const videoElement = document.createElement('video-js');
 
-      videoElement.classList.add('vjs-big-play-centered');
       videoRef.current?.appendChild(videoElement);
 
-      const player = (playerRef.current = videojs(videoElement, options, () => {
-        videojs.log('player is ready');
-        onReady && onReady(player);
-      }));
-
-      // You could update an existing player in the `else` block here
-      // on prop change, for example:
+      const player = (playerRef.current = videojs(
+        videoElement,
+        { ...options, bigPlayButton: true },
+        () => {
+          onReady?.(player);
+        }
+      ));
     } else {
       const player = playerRef.current;
 
@@ -32,7 +37,6 @@ export const VideoJS = (props) => {
     }
   }, [options, videoRef]);
 
-  // Dispose the Video.js player when the functional component unmounts
   useEffect(() => {
     const player = playerRef.current;
 
@@ -45,10 +49,8 @@ export const VideoJS = (props) => {
   }, [playerRef]);
 
   return (
-    <div data-vjs-player className={'w-full h-full'}>
+    <div data-vjs-player className={styles.root}>
       <div ref={videoRef} />
     </div>
   );
 };
-
-export default VideoJS;
