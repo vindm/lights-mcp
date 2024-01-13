@@ -21,7 +21,7 @@ export default {
 
   cookieStorage: {
     // - Cookie domain (only required if cookieStorage is provided)
-    domain: domain,
+    domain: domain?.split(':')[0],
     // (optional) - Cookie path
     path: '/',
     // (optional) - Cookie expiration in days
