@@ -84,12 +84,14 @@ export const useVisualizationData = (props: {
 };
 
 const sortItems = (items: AdBreakdownResult['result'], sort: AdBreakdownModelValue['sort'][0]) => {
-  return items.sort((a, b) => {
-    return (
-      (a[sort.field] === b[sort.field] ? 0 : a[sort.field] > b[sort.field] ? -1 : 1) *
-      (sort.direction === 'ASC' ? -1 : 1)
-    );
-  });
+  return sort
+    ? items.sort((a, b) => {
+        return (
+          (a[sort.field] === b[sort.field] ? 0 : a[sort.field] > b[sort.field] ? -1 : 1) *
+          (sort.direction === 'ASC' ? -1 : 1)
+        );
+      })
+    : items;
 };
 
 const getVisualizedItems = (
