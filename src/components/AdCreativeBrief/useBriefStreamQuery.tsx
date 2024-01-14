@@ -2,6 +2,8 @@ import { useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import useStreamQueryFn from '#/src/hooks/useStreamQuery';
 
+const baseUrl = process.env.NEXT_PUBLIC_DOMAIN || process.env.NEXT_PUBLIC_VERCEL_URL;
+
 export const useBriefStreamQuery = (props) => {
   const { ad, asset, isAssetsLoading } = props;
 
@@ -12,10 +14,7 @@ export const useBriefStreamQuery = (props) => {
       return '';
     }
 
-    const urlObject = new URL(
-      '/api/ad-brief-stream',
-      process.env.NEXT_PUBLIC_DOMAIN || process.env.NEXT_PUBLIC_VERCEL_URL
-    );
+    const urlObject = new URL('/api/ad-brief-stream', baseUrl);
 
     if (asset?.type === 'IMAGE' && asset.source) {
       urlObject.searchParams.append('imageUrl', asset.source);
