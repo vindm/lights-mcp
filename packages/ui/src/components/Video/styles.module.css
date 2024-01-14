@@ -3,6 +3,6 @@
 }
 
 .root :global(.video-js .vjs-big-play-button) {
-    @apply w-12 h-12 m-0 rounded-full -translate-x-1/2 -translate-y-1/2;
+    @apply w-20 h-20 m-0 rounded-full -translate-x-1/2 -translate-y-1/2;
 }
 
