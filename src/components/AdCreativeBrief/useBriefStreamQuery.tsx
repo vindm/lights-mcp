@@ -12,7 +12,10 @@ export const useBriefStreamQuery = (props) => {
       return '';
     }
 
-    const urlObject = new URL('/api/ad-brief-stream', process.env.NEXT_PUBLIC_DOMAIN);
+    const urlObject = new URL(
+      '/api/ad-brief-stream',
+      process.env.NEXT_PUBLIC_DOMAIN || process.env.NEXT_PUBLIC_VERCEL_URL
+    );
 
     if (asset?.type === 'IMAGE' && asset.source) {
       urlObject.searchParams.append('imageUrl', asset.source);
