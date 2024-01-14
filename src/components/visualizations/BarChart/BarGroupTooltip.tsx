@@ -1,7 +1,7 @@
 import React from 'react';
 import { ModelFields } from '#/src/api/datamodel';
 import { ChartTooltip, ChartTooltipProps } from '../ChartTooltip';
-import { MetricsList } from '#/src/components/visualizations/MetricsList';
+import { MetricsList } from '#/src/components/metrics/MetricsList';
 
 export interface BarGroupTooltipData extends Omit<ChartTooltipProps, 'children'> {
   barGroup: { bars: { key: string }[] };

@@ -1,9 +1,9 @@
 import { useGetModelFields } from '#/src/api/datamodel';
-import { InsightsSection } from '#/src/components/AdCreative/AdCreativeInsights/InsightsSection';
+import { InsightsSection } from '#/src/components/AdCreativeInsights/InsightsSection';
 import {
   generatePlaceholderItems,
   InsightsMetricsList
-} from '#/src/components/AdCreative/AdCreativeInsights/InsightsMetricsList';
+} from '#/src/components/AdCreativeInsights/InsightsMetricsList';
 import React from 'react';
 
 export const AdDetails = (props) => {

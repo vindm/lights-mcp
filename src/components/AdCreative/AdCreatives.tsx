@@ -7,9 +7,9 @@ import { AdCreativeInsightType, AdFormat } from './enums';
 import { AdsSelector } from './AdsSelector';
 import { AdFormatSelector } from './AdFormatSelector';
 import { AdCreativePreview } from './AdCreativePreview';
-import { AdCreativeInsights } from './AdCreativeInsights/AdCreativeInsights';
-import { AdCreativeInsightsSwitcher } from './AdCreativeInsights/AdCreativeInsightsSwitcher';
-import { BriefStream } from './AdCreativeBrief/BriefStream';
+import { AdCreativeInsights } from '../AdCreativeInsights/AdCreativeInsights';
+import { AdCreativeInsightsSwitcher } from './AdCreativeInsightsSwitcher';
+import { BriefStream } from '../AdCreativeBrief/BriefStream';
 import DateRangeFilter from '#/src/components/filters/DateRangeFilter';
 import { useFindMetaAssets } from '#/src/api/datamodel';
 

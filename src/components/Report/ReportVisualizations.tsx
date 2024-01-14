@@ -1,4 +1,5 @@
 import React from 'react';
+import { LoaderOverlay } from '#/packages/ui';
 import { getMeasurementOptions, useGetModelFields } from '#/src/api/datamodel';
 import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
 import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData';
@@ -10,7 +11,6 @@ import { AdBreakdownTable } from '#/src/components/visualizations/AdBreakdownTab
 import { ChartType } from '#/src/types/ChartType';
 import { ChartLayout } from '#/src/components/visualizations/ChartLayout';
 import { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
-import { LoadingScreen } from '#/src/components/visualizations/LoadingScreen';
 
 export const ReportVisualizations: React.FC<{
   model: AdBreakdownModel;
@@ -62,7 +62,7 @@ export const ReportVisualizations: React.FC<{
       {isReportLoading || !selectedChartType ? (
         <ChartLayout chartOptions={<MetricsTagsPlaceholder count={1} />}>
           <div style={{ minHeight: height }} className={'relative'}>
-            <LoadingScreen isLoading={isReportLoading} duration={5} />
+            <LoaderOverlay isLoading={isReportLoading} duration={5} />
           </div>
         </ChartLayout>
       ) : null}

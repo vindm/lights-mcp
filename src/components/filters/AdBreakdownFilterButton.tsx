@@ -3,8 +3,7 @@ import { useCallback, useMemo } from 'react';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
 import { PlusIcon } from '@heroicons/react/20/solid';
 import { FunnelIcon, TrashIcon } from '@heroicons/react/24/outline';
-import { Button, Dropdown, pluralize } from '#/packages/ui';
-import MenuFilter from '#/src/components/filters/MenuFilter';
+import { Button, Dropdown, pluralize, Select, SelectProps } from '#/packages/ui';
 import { useFindPromotedPages } from '#/src/api/datamodel';
 
 const FIELDNAME_OPTIONS = [
@@ -154,7 +153,7 @@ function RenderConditionRow(props) {
       return 'Where';
     }
     if (index == 1) {
-      const options = [
+      const options: SelectProps['options'] = [
         { label: 'and', value: 'AND' },
         { label: 'or', value: 'OR' }
       ];
@@ -163,7 +162,7 @@ function RenderConditionRow(props) {
           name='operator'
           control={control}
           render={({ field }) => (
-            <MenuFilter
+            <Select
               className='min-w-max'
               color={'default'}
               size={'xs'}
@@ -187,13 +186,7 @@ function RenderConditionRow(props) {
           rules={{ required: true }}
           control={control}
           render={({ field }) => (
-            <MenuFilter
-              wFull
-              size={'xs'}
-              color={'default'}
-              options={FIELDNAME_OPTIONS}
-              {...field}
-            />
+            <Select wFull size={'xs'} color={'default'} options={FIELDNAME_OPTIONS} {...field} />
           )}
         />
       </td>
@@ -203,7 +196,7 @@ function RenderConditionRow(props) {
           control={control}
           rules={{ required: true }}
           render={({ field }) => (
-            <MenuFilter wFull size={'xs'} color={'default'} options={operatorOptions} {...field} />
+            <Select wFull size={'xs'} color={'default'} options={operatorOptions} {...field} />
           )}
         />
       </td>
@@ -244,12 +237,10 @@ function RenderSelectFacebookPages(props) {
   const adsAccountId = modelValues.adsAccountId;
   const findPromotedPages = useFindPromotedPages(adsAccountId);
 
-  const options = useMemo(() => {
-    return (findPromotedPages.data || []).map((it) => ({
-      label: it.pageName,
-      value: it.pageId
-    }));
-  }, [findPromotedPages.isSuccess]);
+  const options: SelectProps['options'] = (findPromotedPages.data || []).map((it) => ({
+    label: it.pageName,
+    value: it.pageId
+  }));
 
   if (findPromotedPages.isLoading) {
     return <div></div>;
@@ -260,7 +251,7 @@ function RenderSelectFacebookPages(props) {
       control={control}
       rules={{ required: true }}
       render={({ field }) => (
-        <MenuFilter wFull size={'xs'} color={'default'} options={options} {...field} />
+        <Select wFull size={'xs'} color={'default'} options={options} {...field} />
       )}
     />
   );

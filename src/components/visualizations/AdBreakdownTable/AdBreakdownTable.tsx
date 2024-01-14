@@ -17,7 +17,7 @@ import { getMetricCardDataFromField, MetricCard } from '#/src/components/metrics
 import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
 import { formatValue } from '../utils';
 import { ItemVisualized, MeasurementVisualized } from '../types';
-import { Thumbnail } from '../Thumbnail';
+import { Thumbnail } from '../../Thumbnail';
 import {
   buildPlaceholderDataFields,
   CELL_PLACEHOLDER,

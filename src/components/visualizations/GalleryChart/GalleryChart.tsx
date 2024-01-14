@@ -6,19 +6,18 @@ import {
   ViewColumnsIcon,
   QueueListIcon
 } from '@heroicons/react/24/outline';
-import { classNames, truncateText, Skeleton } from '#/packages/ui';
+import { classNames, truncateText, Skeleton, LoaderOverlay } from '#/packages/ui';
 import { MeasurementOption, ModelFields } from '#/src/api/datamodel';
 import { ChartType } from '#/src/types/ChartType';
 import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
 import { AdCreativeAssetType } from '#/src/components/AdCreative/enums';
 import { MetricsTags, MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
-import { LoadingScreen } from '#/src/components/visualizations/LoadingScreen';
 import { useVisualizationQueryResult } from '#/src/components/visualizations/useVisualizationQueryResult';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
 import { ItemVisualized, MeasurementVisualized } from '../types';
 import { ChartLayout } from '../ChartLayout';
-import { MetricsList } from '../MetricsList';
-import { Thumbnail } from '../Thumbnail';
+import { MetricsList } from '../../metrics/MetricsList';
+import { Thumbnail } from '../../Thumbnail';
 import { GALLERY_METRICS_LIMIT } from './utils';
 import { usePlaceholder } from './usePlaceholder';
 
@@ -109,7 +108,7 @@ export default function GalleryChart(props: GalleryChartProps) {
       }
     >
       <div className={'relative'} style={{ minHeight: showPlaceholder ? height : undefined }}>
-        <LoadingScreen
+        <LoaderOverlay
           isLoading={isLoading && !showPlaceholder}
           isInitialLoading={isLoading && !data?.length}
         />

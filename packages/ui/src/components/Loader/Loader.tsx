@@ -9,13 +9,13 @@ export type LoaderProps = {
 };
 
 export const Loader: React.FC<LoaderProps> = (props) => {
-  const { size = 'small' } = props;
+  const { size = 'small', className } = props;
 
   return (
     <div
       className={classNames(
         'flex shrink-0 grow-0 mx-auto text-center items-center justify-center',
-        props.className
+        className
       )}
     >
       <svg

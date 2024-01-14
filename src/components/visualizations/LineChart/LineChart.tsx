@@ -1,7 +1,7 @@
 'use client';
 import React, { useMemo } from 'react';
 import { curveCatmullRom } from '@visx/curve';
-import { classNames, objectHash, Skeleton, DropdownLabel } from '#/packages/ui';
+import { classNames, objectHash, Skeleton, DropdownLabel, LoaderOverlay } from '#/packages/ui';
 import { scaleLinear, scaleTime } from '@visx/scale';
 import { useTooltip, useTooltipInPortal } from '@visx/tooltip';
 import { localPoint } from '@visx/event';
@@ -23,8 +23,7 @@ import {
 } from '../utils';
 import { useVisualizationQueryResult } from '../useVisualizationQueryResult';
 import { ChartLayout } from '../ChartLayout';
-import { LoadingScreen } from '../LoadingScreen';
-import { Thumbnail } from '../Thumbnail';
+import { Thumbnail } from '../../Thumbnail';
 import { ChartTooltip } from '../ChartTooltip';
 import { getLineChartLabel } from './uitls';
 import { LineChartContext } from './LineChartContext';
@@ -249,7 +248,7 @@ export default function LineChart(props: LineChartProps) {
           width: `${props.width}px`
         }}
       >
-        <LoadingScreen
+        <LoaderOverlay
           isLoading={isLoading && !showPlaceholder}
           isInitialLoading={isLoading && !data?.length}
         />

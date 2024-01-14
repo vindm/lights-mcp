@@ -6,7 +6,7 @@ import {
   DropdownMenu,
   DropdownMenuSearchField
 } from '#/packages/ui';
-import { Thumbnail } from '#/src/components/visualizations/Thumbnail';
+import { Thumbnail } from '#/src/components/Thumbnail';
 import { AdCreative } from '#/src/components/AdCreative/types';
 
 export const AdsSelector: React.FC<{

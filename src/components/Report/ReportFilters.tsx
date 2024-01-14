@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { Select, SelectProps } from '#/packages/ui';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { MeasurementOption } from '#/src/api/datamodel';
 import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
@@ -6,11 +7,10 @@ import { platformOptions } from '#/src/constants/PlatformOptions';
 import { breakdownLabels } from '#/src/constants/BreakdownLabels';
 import { AdsAccount } from '#/src/types/Workspace';
 import { Breakdown } from '#/src/types/Breakdown';
-import MenuFilter, { MenuFilterOption } from '#/src/components/filters/MenuFilter';
 import DateRangeFilter from '#/src/components/filters/DateRangeFilter';
 import AdBreakdownFilterButton from '#/src/components/filters/AdBreakdownFilterButton';
 
-const breakdownOptions: MenuFilterOption[] = [
+const breakdownOptions: SelectProps['options'] = [
   {
     value: Breakdown.AD_NAME,
     tooltip: 'Group together ads with identical names or post IDs.'
@@ -72,12 +72,12 @@ export const ReportFilters: React.FC<{
 
   return (
     <div className='flex grow flex-wrap items-start gap-2'>
-      <MenuFilter
+      <Select
         size={'sm'}
         value={modelValue.adsAccountId}
         options={accountOptions}
         buttonProps={{ isStatic: Boolean(disabled) }}
-        onChange={model.setAdsAccountId}
+        onChange={(accountId) => model.setAdsAccountId(accountId as string)}
       />
       <DateRangeFilter
         size={'sm'}
@@ -85,13 +85,13 @@ export const ReportFilters: React.FC<{
         buttonProps={{ isStatic: Boolean(disabled) }}
         onChange={model.setPeriod}
       />
-      <MenuFilter
+      <Select
         size={'sm'}
         label='Group by'
         value={modelValue.breakdown}
         options={breakdownOptions || []}
         buttonProps={{ isStatic: Boolean(disabled) }}
-        onChange={model.setBreakdown}
+        onChange={(breakdown) => model.setBreakdown(breakdown as string)}
       />
       {disabled ? null : (
         <AdBreakdownFilterButton

@@ -1,15 +1,12 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import { ParentSize } from '@visx/responsive';
-import { Skeleton } from '#/packages/ui';
-import { useFindMetaAssets } from '#/src/api/datamodel';
-import MenuFilter from '#/src/components/filters/MenuFilter';
-import { LoadingScreen } from '#/src/components/visualizations/LoadingScreen';
+import { LoaderOverlay, Skeleton } from '#/packages/ui';
 import { FacebookFeed } from '#/src/components/AdCreative/formats/FacebookFeed';
 import { Creative } from '#/src/components/AdCreative/formats/Creative';
 import { AdFormat } from '#/src/components/AdCreative/enums';
-import type { AdCreative, AdCreativeAsset } from '#/src/components/AdCreative/types';
 import { AdFormatSelector } from '#/src/components/AdCreative/AdFormatSelector';
+import type { AdCreative, AdCreativeAsset } from '#/src/components/AdCreative/types';
 
 interface AdCreativeProps {
   ad?: AdCreative;
@@ -56,7 +53,7 @@ export const AdCreativePreview: React.FC<AdCreativeProps> = (props) => {
       {(parent) => (
         <>
           <div className={'w-full relative flex flex-1 rounded-lg'}>
-            <LoadingScreen
+            <LoaderOverlay
               size={'medium'}
               isLoading={isLoading || isMediaLoading}
               className={'rounded-lg'}
@@ -84,18 +81,6 @@ export const AdCreativePreview: React.FC<AdCreativeProps> = (props) => {
             <Skeleton active={isLoading}>
               <AdFormatSelector format={format} setFormat={setFormat} />
             </Skeleton>
-            {/*<Skeleton active={isLoading}>*/}
-            {/*  <MenuFilter*/}
-            {/*    label={'Asset'}*/}
-            {/*    buttonProps={{ className: assets?.length ? '' : 'opacity-0' }}*/}
-            {/*    value={asset?.id}*/}
-            {/*    options={assets.map((a) => ({ label: a.title, value: a.id }))}*/}
-            {/*    onChange={(assetId) => {*/}
-            {/*      setIsMediaLoading(true);*/}
-            {/*      setAsset(assets?.find((v) => v.id == assetId));*/}
-            {/*    }}*/}
-            {/*  />*/}
-            {/*</Skeleton>*/}
           </div>
         </>
       )}

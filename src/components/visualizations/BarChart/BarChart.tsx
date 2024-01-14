@@ -1,10 +1,10 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { scaleBand, scaleLinear } from '@visx/scale';
 import { AxisBottom, AxisLeft, AxisRight } from '@visx/axis';
 import { Group } from '@visx/group';
 import { Text } from '@visx/text';
-import { abbrNum } from '#/packages/ui';
+import { abbrNum, LoaderOverlay } from '#/packages/ui';
 import { MeasurementOption, ModelFields } from '#/src/api/datamodel';
 import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
 import MetricsTags, { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
@@ -17,7 +17,6 @@ import {
 } from '../utils';
 import { useVisualizationQueryResult } from '../useVisualizationQueryResult';
 import { ChartLayout } from '../ChartLayout';
-import { LoadingScreen } from '../LoadingScreen';
 import { BAR_METRICS_LIMIT, getLabelForBar } from './utils';
 import { useBarsTooltip } from './useBarsTooltip';
 import { MotionBar } from './MotionBar';
@@ -188,7 +187,7 @@ export default function BarChart(props: BarChartProps) {
           height: `${props.height}px`
         }}
       >
-        <LoadingScreen
+        <LoaderOverlay
           isLoading={isLoading && !showPlaceholder}
           isInitialLoading={isLoading && !data?.length}
         />

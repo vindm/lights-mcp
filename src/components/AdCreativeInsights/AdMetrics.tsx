@@ -1,11 +1,11 @@
+import React from 'react';
 import { useGetModelFields } from '#/src/api/datamodel';
 import { ChartType } from '#/src/types/ChartType';
-import { InsightsSection } from '#/src/components/AdCreative/AdCreativeInsights/InsightsSection';
+import { InsightsSection } from '#/src/components/AdCreativeInsights/InsightsSection';
 import {
   generatePlaceholderItems,
   InsightsMetricsList
-} from '#/src/components/AdCreative/AdCreativeInsights/InsightsMetricsList';
-import React from 'react';
+} from '#/src/components/AdCreativeInsights/InsightsMetricsList';
 
 export const AdMetrics = (props) => {
   const { ad, model, isLoading } = props;
