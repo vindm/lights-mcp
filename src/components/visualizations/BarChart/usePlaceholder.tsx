@@ -37,7 +37,7 @@ const getPlaceholderData = (count, breakdown, keys) => {
     ...keys.reduce(
       (acc, key, j) => ({
         ...acc,
-        [key]: count - ((count + 3) % (i + 3)) - j / 2 + 3
+        [key]: (count * (i + j + 1)) / (j % 2 ? 2 : 1) / (i % 2 ? 2 : 3) - (i + j) + 1
       }),
       {}
     )

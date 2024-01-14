@@ -1,7 +1,7 @@
 import React from 'react';
 import { Skeleton } from '#/packages/ui';
 import { ModelFields } from '#/src/api/datamodel';
-import { getLabelForBar } from '#/src/components/visualizations/BarChart/utils';
+import { FORMAT, getFullMetricValueLabel } from '#/src/components/metrics/utils';
 
 export const InsightsMetricsList: React.FC<{
   items: { key: string; value: any; name?: string }[];
@@ -26,7 +26,9 @@ export const InsightsMetricsList: React.FC<{
             </div>
             <div className={'w-1/2 truncate'}>
               <Skeleton active={Boolean(loading)}>
-                <span className={'text-sm truncate'}>{getLabelForBar(item, modelFields)}</span>
+                <span className={'text-sm truncate'}>
+                  {getFullMetricValueLabel(item.value, field?.renderFormat as FORMAT)}
+                </span>
               </Skeleton>
             </div>
           </div>

@@ -17,7 +17,7 @@ import {
 } from '../utils';
 import { useVisualizationQueryResult } from '../useVisualizationQueryResult';
 import { ChartLayout } from '../ChartLayout';
-import { BAR_METRICS_LIMIT, getLabelForBar } from './utils';
+import { BAR_METRICS_LIMIT, calculateDynamicWidth, calculateSpace } from './utils';
 import { useBarsTooltip } from './useBarsTooltip';
 import { MotionBar } from './MotionBar';
 import AdvancedBarGroup from './AdvancedBarGroup';
@@ -27,6 +27,7 @@ import { XTick } from './XTick';
 import { AxisHeader } from '#/src/components/visualizations/AxisHeader';
 import { ChartType } from '#/src/types/ChartType';
 import { usePlaceholder } from '#/src/components/visualizations/BarChart/usePlaceholder';
+import { FORMAT, getShortMetricValueLabel } from '#/src/components/metrics/utils';
 
 type BarChartProps = {
   model: AdBreakdownModel;
@@ -55,7 +56,9 @@ export default function BarChart(props: BarChartProps) {
     visualizedItemsColorScale,
     visualizedMeasurementsColorScale,
     onVisualizedMeasurementsChanged,
-    countAdId
+    countAdId,
+    width,
+    height
   } = props;
 
   const modelData = model.modelData;
@@ -75,8 +78,8 @@ export default function BarChart(props: BarChartProps) {
 
   const placeholder = usePlaceholder({
     count: countAdId || visualizedItems.length || 8,
-    breakdown: loadedBreakdown
-    // model
+    breakdown: loadedBreakdown,
+    model
   });
 
   const showPlaceholder = isLoading && !loadedData?.length;
@@ -98,28 +101,25 @@ export default function BarChart(props: BarChartProps) {
     right: secondMeasurementName ? 45 : 0
   };
 
-  function calculateDynamicWidth() {
-    const itemSize = (data || []).length;
-
-    return Math.max(140 * itemSize + (itemSize - 1) * 24, props.width - margin.left - margin.right);
-  }
-  const dynamicWidth = calculateDynamicWidth();
+  const dynamicWidth = calculateDynamicWidth(data?.length, keys.length, width, margin);
 
   const xMax = dynamicWidth;
-  const yMax = props.height - margin.top - margin.bottom;
+  const yMax = height - margin.top - margin.bottom;
 
   const xScale = scaleBand<string>({
     domain: (data || []).map((d) => d[loadedBreakdown]),
-    padding: 0.2,
+    padding: 0.15,
     range: [0, xMax]
   });
 
-  const space = Math.max((xScale.bandwidth() - 80 * keys.length) / 2, 0);
+  const xBandwidth = xScale.bandwidth();
+
+  const space = calculateSpace(xBandwidth, keys.length);
 
   const x1Scale = scaleBand<string>({
     domain: keys,
     padding: 0.2,
-    range: [space, xScale.bandwidth() - space]
+    range: [space, xBandwidth - space]
   });
 
   const yScale = keys
@@ -154,7 +154,7 @@ export default function BarChart(props: BarChartProps) {
   const contextValue = {
     data,
     breakdown: loadedBreakdown,
-    xBandwidth: xScale.bandwidth(),
+    xBandwidth,
     xColorScale,
     includeThumbnail,
     openData: props.openData,
@@ -184,7 +184,7 @@ export default function BarChart(props: BarChartProps) {
       <div
         className='relative overflow-x-hidden'
         style={{
-          height: `${props.height}px`
+          height: `${height}px`
         }}
       >
         <LoaderOverlay
@@ -201,8 +201,8 @@ export default function BarChart(props: BarChartProps) {
                   <svg
                     className={'sticky left-0 shrink-0'}
                     width={margin.left}
-                    height={props.height}
-                    viewBox={`0 0 ${margin.left} ${props.height}`}
+                    height={height}
+                    viewBox={`0 0 ${margin.left} ${height}`}
                   >
                     <AxisLeft
                       scale={yScale[keys[0]]}
@@ -220,8 +220,8 @@ export default function BarChart(props: BarChartProps) {
                 <svg
                   ref={containerRef}
                   width={dynamicWidth}
-                  height={props.height}
-                  viewBox={`0 0 ${dynamicWidth} ${props.height}`}
+                  height={height}
+                  viewBox={`0 0 ${dynamicWidth} ${height}`}
                 >
                   <AxisBottom
                     left={0}
@@ -291,20 +291,29 @@ export default function BarChart(props: BarChartProps) {
                               </AnimatePresence>
                               {showPlaceholder
                                 ? null
-                                : barGroup.bars.map((bar) => (
-                                    <Text
-                                      key={`bar-group-${barGroup.index}-${barGroup.x0}-${bar.key}-b`}
-                                      x={bar.x + bar.width / 2}
-                                      y={bar.y}
-                                      className={'fill-gray-600 stroke-white stroke-2 text-xs'}
-                                      paintOrder={'stroke'}
-                                      dy={'-.5em'}
-                                      width={bar.width}
-                                      textAnchor='middle'
-                                    >
-                                      {getLabelForBar(bar, modelFields)}
-                                    </Text>
-                                  ))}
+                                : barGroup.bars.map((bar) => {
+                                    const { key, value } = bar;
+                                    const format = modelFields.filter(
+                                      (it) => it.propertyName === key
+                                    )[0]?.renderFormat as FORMAT;
+
+                                    return (
+                                      <Text
+                                        key={`bar-group-${barGroup.index}-${barGroup.x0}-${bar.key}-b`}
+                                        x={bar.x + bar.width / 2}
+                                        y={bar.y}
+                                        className={
+                                          'fill-gray-500 stroke-white stroke-2 text-xs font-sans font-medium'
+                                        }
+                                        paintOrder={'stroke'}
+                                        dy={'-.5em'}
+                                        width={bar.width}
+                                        textAnchor='middle'
+                                      >
+                                        {getShortMetricValueLabel(value, format)}
+                                      </Text>
+                                    );
+                                  })}
                             </Group>
                           );
                         })
@@ -320,8 +329,8 @@ export default function BarChart(props: BarChartProps) {
                   <svg
                     className={'sticky right-0 shrink-0'}
                     width={margin.right}
-                    height={props.height}
-                    viewBox={`0 0 ${margin.right} ${props.height}`}
+                    height={height}
+                    viewBox={`0 0 ${margin.right} ${height}`}
                   >
                     <AxisRight
                       top={margin.top}
@@ -350,3 +359,10 @@ export default function BarChart(props: BarChartProps) {
     </ChartLayout>
   );
 }
+
+const getFieldLabel = (bar, modelFields) => {
+  const { key, value } = bar;
+  const format = modelFields?.filter((it) => it.propertyName === key)[0]?.renderFormat;
+
+  return getShortMetricValueLabel(value, format);
+};

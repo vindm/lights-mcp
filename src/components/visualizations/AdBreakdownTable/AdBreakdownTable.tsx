@@ -13,9 +13,13 @@ import { FieldQuery } from '#/src/types/FieldQuery';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
-import { getMetricCardDataFromField, MetricCard } from '#/src/components/metrics/MetricCard';
+import {
+  getMetricCardDataFromField,
+  MetricCard,
+  MetricCardProps
+} from '#/src/components/metrics/MetricCard';
 import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
-import { formatValue } from '../utils';
+import { FORMAT, getFullMetricValueLabel } from '#/src/components/metrics/utils';
 import { ItemVisualized, MeasurementVisualized } from '../types';
 import { Thumbnail } from '../../Thumbnail';
 import {
@@ -110,7 +114,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
             return it.name;
           },
           cell: (info) => {
-            return formatValue(info.getValue(), it.renderFormat);
+            return getFullMetricValueLabel(info.getValue(), it.renderFormat as FORMAT);
           }
         })
       ),

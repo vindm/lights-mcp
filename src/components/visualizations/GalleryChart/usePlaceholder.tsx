@@ -44,7 +44,7 @@ const getPlaceholderData = (count, breakdown, keys, visualizedItems) => {
     ...keys.reduce(
       (acc, key, j) => ({
         ...acc,
-        [key]: count - ((count + 3) % (i + 3)) - j
+        [key]: new Array(4 + (j % 3) * 2).fill(' ').join('-')
       }),
       {}
     )

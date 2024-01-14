@@ -1,7 +1,7 @@
 import React from 'react';
 import { classNames, Skeleton } from '#/packages/ui';
 import { ModelFields } from '#/src/api/datamodel';
-import { getLabelForBar } from '#/src/components/visualizations/BarChart/utils';
+import { FORMAT, getFullMetricValueLabel } from '#/src/components/metrics/utils';
 
 export const MetricsList: React.FC<{
   loading?: boolean;
@@ -36,7 +36,12 @@ export const MetricsList: React.FC<{
               </div>
             </div>
             <Skeleton active={loading}>
-              <span className={'ml-3 truncate'}>{getLabelForBar(item, modelFields)}</span>
+              <span className={'ml-3 truncate'}>
+                {getFullMetricValueLabel(
+                  item.value,
+                  loading ? FORMAT.STRING : (field?.renderFormat as FORMAT)
+                )}
+              </span>
             </Skeleton>
           </div>
         ) : null;
