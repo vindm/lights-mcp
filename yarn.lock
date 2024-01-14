@@ -8359,6 +8359,11 @@ d3-delaunay@6.0.2:
   resolved "https://registry.npmjs.org/d3-format/-/d3-format-3.1.0.tgz"
   integrity sha512-YyUI6AEuY/Wpt8KWLgZHsIU86atmikuoOmCfommt0LYHiQSPjvX2AcFc38PX0CBpr2RCyZhjex+NS/LPOv6YqA==
 
+d3-format@^3.1.0:
+  version "3.1.0"
+  resolved "https://registry.yarnpkg.com/d3-format/-/d3-format-3.1.0.tgz#9260e23a28ea5cb109e93b21a06e24e2ebd55641"
+  integrity sha512-YyUI6AEuY/Wpt8KWLgZHsIU86atmikuoOmCfommt0LYHiQSPjvX2AcFc38PX0CBpr2RCyZhjex+NS/LPOv6YqA==
+
 d3-interpolate-path@^2.3.0:
   version "2.3.0"
   resolved "https://registry.npmjs.org/d3-interpolate-path/-/d3-interpolate-path-2.3.0.tgz"
@@ -11729,6 +11734,11 @@ number-allocator@^1.0.9:
   dependencies:
     debug "^4.3.1"
     js-sdsl "4.3.0"
+
+numeraljs@^1.5.6:
+  version "1.5.6"
+  resolved "https://registry.yarnpkg.com/numeraljs/-/numeraljs-1.5.6.tgz#91ac1901578a42657b877583a28b5ea040a83271"
+  integrity sha512-lfrMgCYxR8lev7FFvFXv1A3nhL84UOW4BYdpSTWYu/9Ji/Ib0RJN4LCnRzs0iVU91eutzRzwcPdoWh5QKkn/pg==
 
 nwsapi@^2.2.2:
   version "2.2.7"
