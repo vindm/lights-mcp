@@ -27,7 +27,7 @@ import { XTick } from './XTick';
 import { AxisHeader } from '#/src/components/visualizations/AxisHeader';
 import { ChartType } from '#/src/types/ChartType';
 import { usePlaceholder } from '#/src/components/visualizations/BarChart/usePlaceholder';
-import { FORMAT, getShortMetricValueLabel } from '#/src/components/metrics/utils';
+import { getShortMetricValueLabel } from '#/src/components/metrics/utils';
 
 type BarChartProps = {
   model: AdBreakdownModel;
@@ -291,29 +291,22 @@ export default function BarChart(props: BarChartProps) {
                               </AnimatePresence>
                               {showPlaceholder
                                 ? null
-                                : barGroup.bars.map((bar) => {
-                                    const { key, value } = bar;
-                                    const format = modelFields.filter(
-                                      (it) => it.propertyName === key
-                                    )[0]?.renderFormat as FORMAT;
-
-                                    return (
-                                      <Text
-                                        key={`bar-group-${barGroup.index}-${barGroup.x0}-${bar.key}-b`}
-                                        x={bar.x + bar.width / 2}
-                                        y={bar.y}
-                                        className={
-                                          'fill-gray-500 stroke-white stroke-2 text-xs font-sans font-medium'
-                                        }
-                                        paintOrder={'stroke'}
-                                        dy={'-.5em'}
-                                        width={bar.width}
-                                        textAnchor='middle'
-                                      >
-                                        {getShortMetricValueLabel(value, format)}
-                                      </Text>
-                                    );
-                                  })}
+                                : barGroup.bars.map((bar) => (
+                                    <Text
+                                      key={`bar-group-${barGroup.index}-${barGroup.x0}-${bar.key}-b`}
+                                      x={bar.x + bar.width / 2}
+                                      y={bar.y}
+                                      className={
+                                        'fill-gray-500 stroke-white stroke-2 text-xs font-sans font-medium'
+                                      }
+                                      paintOrder={'stroke'}
+                                      dy={'-.5em'}
+                                      width={bar.width}
+                                      textAnchor='middle'
+                                    >
+                                      {getFieldLabel(bar, modelFields)}
+                                    </Text>
+                                  ))}
                             </Group>
                           );
                         })
@@ -360,8 +353,8 @@ export default function BarChart(props: BarChartProps) {
   );
 }
 
-const getFieldLabel = (bar, modelFields) => {
-  const { key, value } = bar;
+export const getFieldLabel = (item, modelFields) => {
+  const { key, value } = item;
   const format = modelFields?.filter((it) => it.propertyName === key)[0]?.renderFormat;
 
   return getShortMetricValueLabel(value, format);

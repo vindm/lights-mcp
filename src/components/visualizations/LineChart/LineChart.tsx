@@ -25,7 +25,6 @@ import { useVisualizationQueryResult } from '../useVisualizationQueryResult';
 import { ChartLayout } from '../ChartLayout';
 import { Thumbnail } from '../../Thumbnail';
 import { ChartTooltip } from '../ChartTooltip';
-import { getLineChartLabel } from './uitls';
 import { LineChartContext } from './LineChartContext';
 import { LinePath } from './LinePath';
 import { AxisHeader } from '#/src/components/visualizations/AxisHeader';
@@ -33,6 +32,7 @@ import { ChartType } from '#/src/types/ChartType';
 import { usePlaceholder } from '#/src/components/visualizations/LineChart/usePlaceholder';
 import { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
+import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
 
 type LineChartProps = {
   model: AdBreakdownModel;
@@ -438,7 +438,7 @@ export default function LineChart(props: LineChartProps) {
             <div className={'grow'}>{firstMeasurementName}</div>
             <div>
               {tooltipData &&
-                getLineChartLabel(
+                getFieldLabel(
                   {
                     key: measurement,
                     value: tooltipData?.[measurement]
@@ -452,3 +452,10 @@ export default function LineChart(props: LineChartProps) {
     </ChartLayout>
   );
 }
+
+export const getFieldLabel = (item, modelFields) => {
+  const { key, value } = item;
+  const format = modelFields?.filter((it) => it.propertyName === key)[0]?.renderFormat;
+
+  return getFullMetricValueLabel(value, format);
+};
