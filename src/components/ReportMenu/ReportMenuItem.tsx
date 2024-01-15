@@ -1,5 +1,5 @@
 'use client';
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { NodeModel } from '@minoru/react-dnd-treeview';
 import { ChevronRightIcon, EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
 import {
@@ -39,6 +39,7 @@ export const ReportMenuItem: React.FC<Props> = ({
     onToggle(id);
   };
 
+  const [dropOpened, setDropOpened] = useState(false);
   const dropdownItemGroups = useMemo(() => {
     if (!data) {
       return [];
@@ -99,7 +100,8 @@ export const ReportMenuItem: React.FC<Props> = ({
         component={'button'}
         className={classNames(
           'text-left flex flex-1 pl-0 group-hover:pr-10',
-          isOpen ? 'font-semibold' : 'font-medium'
+          isOpen ? 'font-semibold' : 'font-medium',
+          dropOpened ? 'pr-10' : ''
         )}
         onClick={(e) => (data?.isFolder ? handleToggle(e) : onSelect(node.id))}
       >
@@ -118,11 +120,14 @@ export const ReportMenuItem: React.FC<Props> = ({
         size={'sm'}
         color={'neutral'}
         weight={'ghost'}
+        onOpenChange={setDropOpened}
         buttonProps={{
           flex: true,
           noBorder: true,
-          className:
-            'absolute right-0 top-0 z-10 text-gray-500 mr-0.5 my-0.5 opacity-0 group-hover:opacity-100'
+          className: classNames(
+            'absolute right-0 top-0 z-10 text-gray-500 mr-0.5 my-0.5 opacity-0 group-hover:opacity-100',
+            dropOpened ? 'opacity-100' : ''
+          )
         }}
         icon={EllipsisHorizontalIcon}
       >
