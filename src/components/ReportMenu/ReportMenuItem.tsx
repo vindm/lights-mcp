@@ -107,17 +107,18 @@ export const ReportMenuItem: React.FC<Props> = ({
       >
         <div
           className={classNames(
-            'items-center text-[0] flex h-6 justify-center w-6 transition-transform duration-[linear] delay-[0.1s] rotate-0 mr-1.5 ml-2',
+            'items-center text-[0] flex h-6 w-4 justify-center transition-transform duration-[linear] delay-[0.1s] rotate-0 ml-3',
             isOpen && 'rotate-90'
           )}
         >
-          {droppable && <ChevronRightIcon className='shrink-0 mx-1 h-4 w-4' />}
-          {!data?.isFolder && <img src={chartIcon.src} className='w-3 mx-0.5' />}
+          {droppable && <ChevronRightIcon className='shrink-0 h-4 w-4' />}
+          {!data?.isFolder && <img src={chartIcon.src} className='w-3' />}
         </div>
         <InteractiveComponent to={to} isFolder={!!data?.isFolder} text={text} />
       </Button>
       <Dropdown
         size={'sm'}
+        type={'menu'}
         color={'neutral'}
         weight={'ghost'}
         onOpenChange={setDropOpened}

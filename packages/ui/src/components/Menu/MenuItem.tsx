@@ -14,11 +14,12 @@ export interface MenuItemProps {
   item: IMenuItem;
   hidden?: boolean;
   selectionMode?: MenuSelectionMode;
+  withCheckMark?: boolean;
   className?: string;
 }
 
 export const MenuItem: React.FC<MenuItemProps> = (props) => {
-  const { item, hidden, selectionMode, className } = props;
+  const { item, hidden, selectionMode, withCheckMark = true, className } = props;
 
   return (
     <MenuItemContainer
@@ -33,7 +34,7 @@ export const MenuItem: React.FC<MenuItemProps> = (props) => {
           disabled={isDisabled || item.disabled}
           selectionMode={selectionMode}
           icon={
-            !selectionMode ? null : isSelected ? (
+            !selectionMode || !withCheckMark ? null : isSelected ? (
               <CheckIcon className='h-4 w-4 text-gray-400' />
             ) : (
               <div className='h-4 w-4 inline-block'></div>

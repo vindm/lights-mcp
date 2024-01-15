@@ -51,10 +51,11 @@ export const AdsSelector: React.FC<{
 
   return (
     <Dropdown
+      type={'menu'}
       size={'sm'}
+      color={'tertiary'}
       open={open}
       withChevron
-      color={'tertiary'}
       label={<DropdownLabel prefix={'Ad id'} label={items?.[selectedItemIndex]?.adId} />}
       onOpenChange={setOpen}
     >

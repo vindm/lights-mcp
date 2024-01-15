@@ -1,4 +1,4 @@
-import { useGetModelFields } from '#/src/api/datamodel';
+import { useModelFieldsQuery } from '#/src/api/datamodel';
 import { InsightsSection } from '#/src/components/AdCreativeInsights/InsightsSection';
 import {
   generatePlaceholderItems,
@@ -8,7 +8,7 @@ import React from 'react';
 
 export const AdDetails = (props) => {
   const { ad, model } = props;
-  const { data: modelFields } = useGetModelFields(model.modelData.adsAccountId);
+  const { data: modelFields } = useModelFieldsQuery(model.modelData.adsAccountId);
 
   const detailsKeys = Object.keys(ad || {}).filter((key) =>
     ['adId', 'adName', 'adsetName', 'campaignName', 'facebookPageName', 'landingPage'].includes(key)

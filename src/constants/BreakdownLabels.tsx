@@ -9,5 +9,6 @@ export const breakdownLabels: Record<Breakdown, string> = {
   [Breakdown.IMAGE_ASSET]: 'Image',
   [Breakdown.COPY]: 'Copy',
   [Breakdown.HEADLINE]: 'Headline',
-  [Breakdown.LANDING_PAGE]: 'Landing page'
+  [Breakdown.LANDING_PAGE]: 'Landing page',
+  [Breakdown.FACEBOOK_PAGE_ID]: 'Facebook page'
 };

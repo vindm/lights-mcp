@@ -22,7 +22,7 @@ export interface ModelFields {
   renderFormat: string;
 }
 
-export function useGetModelFields(accountId?: string): UseQueryResult<ModelFields[]> {
+export function useModelFieldsQuery(accountId?: string): UseQueryResult<ModelFields[]> {
   return useQuery({
     queryKey: getModelFieldsQueryKey(accountId || ''),
     queryFn: () => {
@@ -147,9 +147,10 @@ export function useFindMetaAssets(props: { adId?: string; accountId: string }) {
   });
 }
 
-export function useFindPromotedPages(accountId: string) {
+export function useFindPromotedPages(accountId?: string) {
   return useQuery({
     queryKey: ['promoted-pages', accountId],
-    queryFn: () => httpClient.get(`/data/promoted-facebook-pages?accountId=${accountId}`)
+    queryFn: () => httpClient.get(`/data/promoted-facebook-pages?accountId=${accountId}`),
+    enabled: Boolean(accountId)
   });
 }

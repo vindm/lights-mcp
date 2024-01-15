@@ -20,7 +20,11 @@ export const DropdownLabel: React.FC<DropdownLabelProps> = (props) => {
         icon
       )}
       {prefix && <span className='text-gray-500 mr-1'>{prefix}</span>}
-      <span className={classNames('truncate', !label && 'opacity-0')}>{label || 'No value'}</span>
+      {!label || typeof label === 'string' ? (
+        <span className={classNames('truncate', !label && 'opacity-0')}>{label || 'No value'}</span>
+      ) : (
+        label
+      )}
     </>
   );
 };

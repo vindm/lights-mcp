@@ -1,32 +1,18 @@
 'use client';
-import { useCallback, useMemo } from 'react';
-import { Controller, useFieldArray, useForm } from 'react-hook-form';
+import React, { useCallback } from 'react';
+import { useFieldArray, useForm } from 'react-hook-form';
 import { PlusIcon } from '@heroicons/react/20/solid';
-import { FunnelIcon, TrashIcon } from '@heroicons/react/24/outline';
-import { Button, Dropdown, pluralize, Select, SelectProps } from '#/packages/ui';
-import { useFindPromotedPages } from '#/src/api/datamodel';
-
-const FIELDNAME_OPTIONS = [
-  { label: 'Ad name', value: 'adName' },
-  { label: 'Ad id', value: 'adId' },
-  { label: 'Adset name', value: 'adsetName' },
-  { label: 'Campaign name', value: 'campaignName' },
-  { label: 'Facebook page', value: 'facebookPageId' }
-];
-
-const STRING_OPERATORS = [
-  { label: 'equals', value: 'EQUALS' },
-  { label: 'not equals', value: 'NOT_EQUALS' },
-  { label: 'contains', value: 'CONTAINS' },
-  { label: 'not contains', value: 'NOT_CONTAINS' }
-];
-
-const defaultValue = {
-  operator: 'AND',
-  conditions: []
-};
+import { FunnelIcon } from '@heroicons/react/24/outline';
+import { Button, Dropdown, pluralize } from '#/packages/ui';
+import { BASE_STRING_OPERATORS, defaultValue, filedItems } from './AdBreakdownFilter/constants';
+import { FilterCondition } from './AdBreakdownFilter/FilterCondition';
 
 export default function AdBreakdownFilterButton(props) {
+  const { modelValue, disabled, value, onChange } = props;
+
+  const filterArray = Array.isArray(value) ? value : [value];
+  const appliedFilters = ((filterArray || []).map((it: any) => it.conditions) || []).flat().length;
+
   const {
     control,
     register,
@@ -38,16 +24,23 @@ export default function AdBreakdownFilterButton(props) {
   } = useForm({
     defaultValues: {
       ...defaultValue,
-      ...(props.value && props.value[0])
+      ...filterArray[0]
     }
   });
+
   const { append, prepend, remove } = useFieldArray({
     control, // control props comes from useForm (optional: if you are using FormContext)
     name: 'conditions' // unique name for your Field Array
   });
 
   const addCondition = useCallback(() => {
-    append({});
+    const fields = watch('conditions');
+    const lastField = fields[fields.length - 1];
+
+    append({
+      fieldName: lastField?.fieldName || filedItems[0].value,
+      operator: lastField?.operator || BASE_STRING_OPERATORS[0].value
+    });
   }, []);
 
   const removeCondition = useCallback((index) => {
@@ -56,7 +49,7 @@ export default function AdBreakdownFilterButton(props) {
 
   const save = useCallback(
     handleSubmit((form) => {
-      props.onChange([form]);
+      onChange([form]);
     }),
     [handleSubmit]
   );
@@ -65,17 +58,14 @@ export default function AdBreakdownFilterButton(props) {
     e.preventDefault();
     e.stopPropagation();
     reset(defaultValue);
-    props.onChange([{ ...defaultValue }]);
+    onChange([{ ...defaultValue }]);
   }, []);
-
-  const filterArray = Array.isArray(props.value) ? props.value : [props.value];
-  const appliedFilters = ((filterArray || []).map((it: any) => it.conditions) || []).flat().length;
 
   return (
     <Dropdown
       size={'sm'}
       color={'tertiary'}
-      disabled={props.disabled}
+      disabled={disabled}
       width={'[32rem]'}
       withChevron={appliedFilters > 0}
       onOpenChange={(isOpen) => {
@@ -96,163 +86,38 @@ export default function AdBreakdownFilterButton(props) {
         )
       }
     >
-      <form className='p-4' onSubmit={save}>
-        {watch('conditions').length ? (
-          <table className='mb-4 table-auto w-full'>
-            <tbody>
-              {watch('conditions').map((it: any, index: number) => (
-                <RenderConditionRow
+      <form className='flex flex-col p-4 gap-y-4' onSubmit={save}>
+        <div className={'flex flex-col gap-y-3 mb-4'}>
+          {watch('conditions').length
+            ? watch('conditions').map((it: any, index: number) => (
+                <FilterCondition
+                  key={index}
                   value={it}
                   index={index}
                   control={control}
                   watch={watch}
-                  modelValue={props.modelValue}
+                  modelValue={modelValue}
                   removeCondition={removeCondition}
                   register={register}
                 />
-              ))}
-            </tbody>
-          </table>
-        ) : null}
+              ))
+            : null}
+        </div>
 
-        <Button size='xs' weight={'ghost'} color='neutral' onClick={addCondition} icon={PlusIcon}>
-          Add condition
-        </Button>
-
-        <div className='flex justify-end items-center gap-3 content-baseline mt-4'>
-          <div className='text-sm text-red-500'>
-            {!isValid && isSubmitted && 'Some fields are not filled out'}
-          </div>
-          <Button color='secondary' type='submit' isLoading={isSubmitting}>
-            Save
+        <div className='flex justify-between items-center gap-3 content-baseline'>
+          <Button size='xs' weight={'ghost'} color='neutral' onClick={addCondition} icon={PlusIcon}>
+            Add condition
           </Button>
+          <div className={'flex flex-col items-end gap-y-2'}>
+            <Button color='secondary' type='submit' isLoading={isSubmitting}>
+              Apply
+            </Button>
+            {!isValid && isSubmitted ? (
+              <div className='text-sm text-red-500'>Some fields are not filled out</div>
+            ) : null}
+          </div>
         </div>
       </form>
     </Dropdown>
-  );
-}
-
-function RenderConditionRow(props) {
-  const value = props.value;
-  const index = props.index;
-  const control = props.control;
-  const watch = props.watch;
-  const removeCondition = props.removeCondition;
-  const register = props.register;
-
-  const operatorOptions = useMemo(() => {
-    if (value.fieldName == 'facebookPageId') {
-      return STRING_OPERATORS.slice(0, 2);
-    } else {
-      return STRING_OPERATORS;
-    }
-  }, [value.fieldName]);
-
-  function firstColumn(index: number) {
-    if (index == 0) {
-      return 'Where';
-    }
-    if (index == 1) {
-      const options: SelectProps['options'] = [
-        { label: 'and', value: 'AND' },
-        { label: 'or', value: 'OR' }
-      ];
-      return (
-        <Controller
-          name='operator'
-          control={control}
-          render={({ field }) => (
-            <Select
-              className='min-w-max'
-              color={'default'}
-              size={'xs'}
-              options={options}
-              {...field}
-            />
-          )}
-        />
-      );
-    } else {
-      return watch('operator').toLowerCase();
-    }
-  }
-
-  return (
-    <tr key={value.key}>
-      <td className='text-xs p-2'>{firstColumn(index)}</td>
-      <td>
-        <Controller
-          name={`conditions.${index}.fieldName`}
-          rules={{ required: true }}
-          control={control}
-          render={({ field }) => (
-            <Select wFull size={'xs'} color={'default'} options={FIELDNAME_OPTIONS} {...field} />
-          )}
-        />
-      </td>
-      <td>
-        <Controller
-          name={`conditions.${index}.operator`}
-          control={control}
-          rules={{ required: true }}
-          render={({ field }) => (
-            <Select wFull size={'xs'} color={'default'} options={operatorOptions} {...field} />
-          )}
-        />
-      </td>
-      <td>
-        <ValueInput
-          rowValue={value}
-          register={register}
-          control={control}
-          index={index}
-          modelValues={props.modelValue}
-          className='block text-xs border-0 bg-transparent rounded py-1.5 px-2.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 '
-        />
-      </td>
-      <td>
-        <TrashIcon className='w-4 h-4 mx-1 cursor-pointer' onClick={() => removeCondition(index)} />
-      </td>
-    </tr>
-  );
-}
-
-function ValueInput(props) {
-  const { fieldName } = props.rowValue;
-  const register = props.register;
-  const index = props.index;
-  if (['adName', 'adId', 'adsetName', 'campaignName'].includes(fieldName)) {
-    return (
-      <input type={'text'} className={props.className} {...register(`conditions.${index}.value`)} />
-    );
-  }
-  if ('facebookPageId' == fieldName) {
-    return <RenderSelectFacebookPages {...props} />;
-  }
-  return <input type={'text'} {...props} />;
-}
-
-function RenderSelectFacebookPages(props) {
-  const { index, control, modelValues } = props;
-  const adsAccountId = modelValues.adsAccountId;
-  const findPromotedPages = useFindPromotedPages(adsAccountId);
-
-  const options: SelectProps['options'] = (findPromotedPages.data || []).map((it) => ({
-    label: it.pageName,
-    value: it.pageId
-  }));
-
-  if (findPromotedPages.isLoading) {
-    return <div></div>;
-  }
-  return (
-    <Controller
-      name={`conditions.${index}.value`}
-      control={control}
-      rules={{ required: true }}
-      render={({ field }) => (
-        <Select wFull size={'xs'} color={'default'} options={options} {...field} />
-      )}
-    />
   );
 }

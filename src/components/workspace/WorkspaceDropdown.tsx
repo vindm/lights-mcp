@@ -68,6 +68,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
       <Dropdown
         {...rest}
         withChevron
+        type={'menu'}
         color={'tertiary'}
         width={'212px'}
         wFull

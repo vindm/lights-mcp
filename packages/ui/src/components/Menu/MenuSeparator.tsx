@@ -7,5 +7,5 @@ export const MenuSeparatorPlaceholder = '-';
 export type MenuSeparatorProps = SeparatorProps;
 
 export const MenuSeparator: React.FC<MenuSeparatorProps> = (props) => (
-  <Separator className={classNames('bg-gray-300 h-[1px] mx-2 my-1', props.className)} {...props} />
+  <Separator className={classNames('bg-gray-200 h-[1px] mx-2 my-1', props.className)} {...props} />
 );

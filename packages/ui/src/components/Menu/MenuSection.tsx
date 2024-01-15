@@ -10,10 +10,11 @@ export interface MenuSectionProps {
   hiddenKeys?: MenuKey[] | Set<MenuKey>;
   header?: React.ReactNode;
   selectionMode?: MenuSelectionMode;
+  withCheckMark?: boolean;
 }
 
 export const MenuSection: React.FC<MenuSectionProps> = (props) => {
-  const { header, items, hiddenKeys = [], selectionMode } = props;
+  const { header, items, hiddenKeys = [], selectionMode, withCheckMark } = props;
   const isHidden = items.every(
     (item) =>
       item !== MenuSeparatorPlaceholder && Array.from(hiddenKeys).includes(item.key || item.id)
@@ -22,7 +23,7 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
   return (
     <Section className={isHidden ? 'hidden' : 'm-2'}>
       {header ? (
-        <Header className={'mb-1 mx-2 text-xs text-gray-500 border border-transparent'}>
+        <Header className={'mb-1 mt-2 mx-2 text-xs text-gray-500 border border-transparent'}>
           {header}
         </Header>
       ) : null}
@@ -41,6 +42,7 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
             item={item}
             hidden={Array.from(hiddenKeys).includes(item.key || item.id)}
             selectionMode={selectionMode}
+            withCheckMark={withCheckMark}
           />
         )
       )}

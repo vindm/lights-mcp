@@ -1,11 +1,13 @@
 import React from 'react';
 import { DropdownLabel, IMenuItem } from '#/packages/ui';
 
-export const SelectLabel = (props: {
+export interface SelectLabelProps {
   prefix?: React.ReactNode;
   multiple?: boolean;
   selectedProperties: IMenuItem[];
-}) => {
+}
+
+export const SelectLabel: React.FC<SelectLabelProps> = (props) => {
   const { prefix, selectedProperties, multiple } = props;
 
   const label = multiple ? (

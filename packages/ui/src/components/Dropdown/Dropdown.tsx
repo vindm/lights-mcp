@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import type { PopoverProps } from 'react-aria-components';
-import { MenuTrigger, Popover } from 'react-aria-components';
+import { DialogTrigger, MenuTrigger, Popover } from 'react-aria-components';
 import { classNames } from '../../utils/classNames';
 import { DropdownButton, DropdownButtonProps } from './DropdownButton';
 
@@ -18,6 +18,7 @@ export type DropdownProps = Pick<
   | 'isStatic'
   | 'tip'
 > & {
+  type?: 'dialog' | 'menu';
   className?: string;
   open?: boolean;
   disabled?: boolean;
@@ -34,6 +35,7 @@ export type DropdownProps = Pick<
 export const Dropdown = (props: DropdownProps) => {
   const {
     className,
+    type = 'dialog',
     size,
     color,
     weight,
@@ -56,7 +58,9 @@ export const Dropdown = (props: DropdownProps) => {
     onOpenChange
   } = props;
 
-  const [isOpen, setIsOpen] = useState(open);
+  const TriggerComponent = type === 'menu' ? MenuTrigger : DialogTrigger;
+
+  const [isOpen, setIsOpen] = useState(open || false);
 
   const handleOpenChange = (isOpen: boolean) => {
     setIsOpen(isOpen);
@@ -64,11 +68,13 @@ export const Dropdown = (props: DropdownProps) => {
   };
 
   useEffect(() => {
-    setIsOpen(open);
+    if (isOpen !== open) {
+      setIsOpen(open);
+    }
   }, [open]);
 
   return (
-    <MenuTrigger isOpen={isOpen && !disabled} onOpenChange={handleOpenChange}>
+    <TriggerComponent isOpen={isOpen && !disabled} onOpenChange={handleOpenChange}>
       {typeof Button === 'function' ? (
         <Button
           size={size}
@@ -102,8 +108,6 @@ export const Dropdown = (props: DropdownProps) => {
       >
         {children}
       </Popover>
-    </MenuTrigger>
+    </TriggerComponent>
   );
 };
-
-export default Dropdown;

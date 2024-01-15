@@ -54,21 +54,19 @@ export const ReportFilters: React.FC<{
   adAccounts?: AdsAccount[];
   disabled?: boolean;
 }> = (props) => {
-  const { model, disabled } = props;
+  const { model, disabled, adAccounts } = props;
   const modelValue = model.modelData;
 
   const [workspace] = useWorkspace();
 
   const accountOptions = useMemo(() => {
-    const adAccounts = props.adAccounts || workspace?.adsAccount || [];
-
     return (
-      adAccounts.map((a) => {
+      (adAccounts || workspace?.adsAccount || []).map((a) => {
         const platform = platformOptions.find((v) => v.value == a.type);
         return { value: a.id, label: `${a.adsAccountName}`, imgSrc: platform!.imgSrc };
       }) || []
     );
-  }, [props.adAccounts, workspace]);
+  }, [adAccounts, workspace?.adsAccount]);
 
   return (
     <div className='flex grow flex-wrap items-start gap-2'>
