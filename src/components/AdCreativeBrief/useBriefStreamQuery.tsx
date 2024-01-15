@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import useStreamQueryFn from '#/src/hooks/useStreamQuery';
+import { AdCreativeAssetType } from '#/src/components/AdCreative/enums';
 
 const baseUrl = process.env.NEXT_PUBLIC_DOMAIN || process.env.NEXT_PUBLIC_VERCEL_URL;
 
@@ -16,7 +17,7 @@ export const useBriefStreamQuery = (props) => {
 
     const urlObject = new URL('/api/ad-brief-stream', `https://${baseUrl}`);
 
-    if (asset?.type === 'IMAGE' && asset.source) {
+    if (asset?.type === AdCreativeAssetType.IMAGE && asset.source) {
       urlObject.searchParams.append('imageUrl', asset.source);
     }
     urlObject.searchParams.append('title', ad.title);
