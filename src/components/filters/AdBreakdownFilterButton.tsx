@@ -1,5 +1,5 @@
 'use client';
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { PlusIcon } from '@heroicons/react/20/solid';
 import { FunnelIcon } from '@heroicons/react/24/outline';
@@ -18,7 +18,6 @@ export default function AdBreakdownFilterButton(props) {
     register,
     reset,
     watch,
-    getValues,
     handleSubmit,
     formState: { isValid, isSubmitting, isSubmitted }
   } = useForm({
@@ -28,9 +27,16 @@ export default function AdBreakdownFilterButton(props) {
     }
   });
 
-  const { append, prepend, remove } = useFieldArray({
-    control, // control props comes from useForm (optional: if you are using FormContext)
-    name: 'conditions' // unique name for your Field Array
+  useEffect(() => {
+    reset({
+      ...defaultValue,
+      ...filterArray[0]
+    });
+  }, [value]);
+
+  const { append, remove } = useFieldArray({
+    control,
+    name: 'conditions'
   });
 
   const addCondition = useCallback(() => {
@@ -53,13 +59,6 @@ export default function AdBreakdownFilterButton(props) {
     }),
     [handleSubmit]
   );
-
-  const removeValues = useCallback((e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    reset(defaultValue);
-    onChange([{ ...defaultValue }]);
-  }, []);
 
   return (
     <Dropdown
@@ -87,7 +86,7 @@ export default function AdBreakdownFilterButton(props) {
       }
     >
       <form className='flex flex-col p-4 gap-y-4' onSubmit={save}>
-        <div className={'flex flex-col gap-y-3 mb-4'}>
+        <div className={'flex flex-col gap-y-3'}>
           {watch('conditions').length
             ? watch('conditions').map((it: any, index: number) => (
                 <FilterCondition

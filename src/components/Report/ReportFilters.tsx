@@ -52,6 +52,7 @@ export const ReportFilters: React.FC<{
   model: AdBreakdownModel;
   measurementOptions?: MeasurementOption[];
   adAccounts?: AdsAccount[];
+  loading?: boolean;
   disabled?: boolean;
 }> = (props) => {
   const { model, disabled, adAccounts } = props;
