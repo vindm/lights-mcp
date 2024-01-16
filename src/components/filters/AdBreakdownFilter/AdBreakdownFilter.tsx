@@ -70,7 +70,7 @@ export const AdBreakdownFilter: React.FC<
           <div className={'flex flex-col gap-y-3'}>
             {watch('conditions').map((it: any, index: number) => (
               <AdBreakdownFilterCondition
-                key={index}
+                key={[it.fieldName, it.operator, index].join('')}
                 index={index}
                 value={it}
                 watch={watch}

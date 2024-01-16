@@ -51,16 +51,19 @@ export const useAdBreakdownFilters = (props: {
     });
   }, []);
 
-  const removeCondition = useCallback((index: number) => {
-    remove(index);
-  }, []);
+  const removeCondition = useCallback(
+    (index: number) => {
+      remove(index);
+    },
+    [remove]
+  );
 
   const applyChanges = useMemo(
     () =>
       handleSubmit((filter) => {
         onChange(filter);
       }),
-    [handleSubmit]
+    [handleSubmit, onChange]
   );
 
   const cancelChanges = useCallback(() => {
