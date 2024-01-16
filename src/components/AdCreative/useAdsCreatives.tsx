@@ -44,9 +44,37 @@ export const useAdsCreatives = (props: {
             }
           ],
           vizMeasurements: {
-            [ChartType.TABLE]: modelFields
-              .map((item) => item.propertyName)
-              .filter((item) => !vizAttributes.includes(item))
+            [ChartType.TABLE]:
+              [
+                'spend',
+                'clicks',
+                'reach',
+                'comments',
+                'cpc',
+                'cpl',
+                'cpm',
+                'cppe',
+                'cpplead',
+                'cppurchase',
+                'ctr',
+                'impressions',
+                'landingPageViews',
+                'linkClicks',
+                'postEngagements',
+                'postReactions',
+
+                'video15sWatched',
+                'video30sWatched',
+                'videoP100Watched',
+                'videoP25Watched',
+                'videoP50Watched',
+                'videoP75Watched',
+                'videoP95Watched',
+                'videoViews'
+              ] ||
+              modelFields
+                .map((item) => item.propertyName)
+                .filter((item) => !vizAttributes.includes(item))
           },
           vizAttributes: {
             [ChartType.TABLE]: vizAttributes
