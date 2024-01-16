@@ -1,14 +1,16 @@
 import { SelectOption, SelectProps } from '#/packages/ui';
 import { Breakdown } from '#/src/types/Breakdown';
-import { breakdownLabels } from '#/src/constants/BreakdownLabels';
+import { breakdownLabels } from '#/src/constants/breakdown';
 
-export const filedItems: SelectOption[] = [
+export const BREAKDOWN_PROPERTIES = [
   Breakdown.AD_NAME,
   Breakdown.AD_ID,
   Breakdown.ADSET_NAME,
   Breakdown.CAMPAIGN_NAME,
   Breakdown.FACEBOOK_PAGE_ID
-].reduce(
+];
+
+export const filedItems: SelectOption[] = BREAKDOWN_PROPERTIES.reduce(
   (acc, breakdown) => [
     ...acc,
     {
@@ -43,7 +45,7 @@ export const NUMBER_OPERATORS: SelectProps['options'] = [
   { label: 'less', value: 'LESS_THAN' },
   { label: 'less or equals', value: 'LESS_THAN_EQUAL' }
 ];
-export const COMBINE_OPERATORS: SelectProps['options'] = [
+export const CONJUNCTION_OPERATORS = [
   { label: 'and', value: 'AND' },
   { label: 'or', value: 'OR' }
 ];

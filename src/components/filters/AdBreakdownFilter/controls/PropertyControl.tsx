@@ -13,9 +13,9 @@ import {
 } from '#/packages/ui';
 import { AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
 import { getMeasurementOptions, useModelFieldsQuery } from '#/src/api/datamodel';
-import { extraFieldItems, filedItems, METRICS_ID } from './constants';
+import { extraFieldItems, filedItems, METRICS_ID } from '../constants';
 
-export const FieldSelect: React.FC<
+export const PropertyControl: React.FC<
   Pick<SelectProps, 'label' | 'value' | 'onChange'> &
     Omit<DropdownProps, 'children'> & {
       modelValue: AdBreakdownModelValue;
@@ -96,6 +96,7 @@ export const FieldSelect: React.FC<
       withChevron
       size={'xs'}
       color={'tertiary'}
+      wFull
       label={<SelectLabel prefix={label} selectedProperties={selected ? [selected] : []} />}
       open={open}
       onOpenChange={handleOpenChange}
