@@ -13,11 +13,12 @@ export interface MenuProps {
   disabledKeys?: MenuKey[] | Set<MenuKey>;
   hiddenKeys?: MenuKey[] | Set<MenuKey>;
   autoFocus?: boolean;
-  onAction?: (key: MenuKey) => void;
-  onSelectionChange?: (keys: Selection) => void;
+  withCheckMark?: boolean;
   className?: string;
   emptyList?: React.ReactNode;
   children?: React.ReactNode;
+  onAction?: (key: MenuKey) => void;
+  onSelectionChange?: (keys: Selection) => void;
 }
 
 export const Menu: React.FC<MenuProps> = (props) => {
@@ -27,6 +28,7 @@ export const Menu: React.FC<MenuProps> = (props) => {
     children,
     hiddenKeys = [],
     emptyList = 'No items',
+    withCheckMark,
     ...rest
   } = props;
 
@@ -45,7 +47,7 @@ export const Menu: React.FC<MenuProps> = (props) => {
           group.items.every(
             (item) =>
               item !== MenuSeparatorPlaceholder &&
-              Array.from(hiddenKeys).includes((item.id || item.key) as MenuKey)
+              Array.from(hiddenKeys).includes(item.id as MenuKey)
           )
       };
     });
@@ -67,7 +69,7 @@ export const Menu: React.FC<MenuProps> = (props) => {
       <BaseMenu {...rest}>
         {children || (
           <>
-            {(initialGroups || groups).map((group, i) =>
+            {groups.map((group, i) =>
               group === MenuSeparatorPlaceholder ? (
                 <MenuSeparator key={i} />
               ) : (
@@ -78,6 +80,7 @@ export const Menu: React.FC<MenuProps> = (props) => {
                     header={group.header}
                     hiddenKeys={hiddenKeys}
                     selectionMode={rest.selectionMode}
+                    withCheckMark={withCheckMark}
                   />
                 </React.Fragment>
               )

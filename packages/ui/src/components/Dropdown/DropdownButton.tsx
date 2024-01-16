@@ -49,7 +49,7 @@ export const DropdownButton: React.FC<DropdownButtonProps> = (props) => {
       {...rest}
     >
       {children || withToggleIcon ? (
-        <div className={'flex flex-1 items-center justify-between max-w-full'}>
+        <div className={'flex flex-1 items-center justify-between max-w-full truncate'}>
           {children}
           {withToggleIcon && (
             <ChevronIconComponent

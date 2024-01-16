@@ -1,6 +1,6 @@
 import React from 'react';
 import { LoaderOverlay } from '#/packages/ui';
-import { getMeasurementOptions, useGetModelFields } from '#/src/api/datamodel';
+import { getMeasurementOptions, useModelFieldsQuery } from '#/src/api/datamodel';
 import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
 import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import { useVisualizationMeasurements } from '#/src/components/visualizations/useVisualizationMeasurements';
@@ -36,7 +36,7 @@ export const ReportVisualizations: React.FC<{
   const modelValue = model.modelData;
   const selectedChartType = modelValue.selectedChartType;
 
-  const { data: modelFields } = useGetModelFields(modelValue.adsAccountId);
+  const { data: modelFields } = useModelFieldsQuery(modelValue.adsAccountId);
 
   const measurementOptions = getMeasurementOptions(modelFields);
 

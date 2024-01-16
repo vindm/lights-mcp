@@ -5,6 +5,7 @@ import { AdBreakdownModel, AdBreakdownModelValue } from '../hooks/AdBreakdownMod
 import pusher from '../context/pusher';
 import httpClient from './backendHttpClient';
 import { ChartType } from '#/src/types/ChartType';
+import { FORMAT } from '#/src/components/metrics/utils';
 
 export function getModelFieldsQueryKey(modelName: string) {
   return ['getModelFields', modelName];
@@ -19,10 +20,10 @@ export interface ModelFields {
   aggregationType?: 'SUM';
   sql: string;
   visible: boolean;
-  renderFormat: string;
+  renderFormat: FORMAT;
 }
 
-export function useGetModelFields(accountId?: string): UseQueryResult<ModelFields[]> {
+export function useModelFieldsQuery(accountId?: string): UseQueryResult<ModelFields[]> {
   return useQuery({
     queryKey: getModelFieldsQueryKey(accountId || ''),
     queryFn: () => {
@@ -147,9 +148,10 @@ export function useFindMetaAssets(props: { adId?: string; accountId: string }) {
   });
 }
 
-export function useFindPromotedPages(accountId: string) {
+export function useFindPromotedPages(accountId?: string) {
   return useQuery({
     queryKey: ['promoted-pages', accountId],
-    queryFn: () => httpClient.get(`/data/promoted-facebook-pages?accountId=${accountId}`)
+    queryFn: () => httpClient.get(`/data/promoted-facebook-pages?accountId=${accountId}`),
+    enabled: Boolean(accountId)
   });
 }

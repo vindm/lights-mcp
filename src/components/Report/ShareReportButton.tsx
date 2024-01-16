@@ -69,7 +69,9 @@ export function ShareReportButton(props: ShareReportButtonProps) {
             </CopyToClipboard>
           </div>
 
-          <TextInput className={'mt-3'} color={'neutral'} value={url} size={'small'} />
+          <div className={'mt-3'}>
+            <TextInput color={'neutral'} value={url} size={'small'} />
+          </div>
 
           <Button
             className={'mt-3'}

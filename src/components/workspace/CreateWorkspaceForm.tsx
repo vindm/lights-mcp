@@ -93,11 +93,6 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
                 id='website'
                 color={'neutral'}
                 invalid={Boolean(errors.website)}
-                className={classNames(
-                  errors.website
-                    ? 'text-red-900 ring-inset ring-red-300 placeholder:text-red-300 focus:ring-2 focus:ring-inset focus:ring-red-500'
-                    : 'ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600'
-                )}
                 placeholder='E.g. www.coca-cola.com'
                 aria-invalid='true'
                 aria-describedby='email-error'

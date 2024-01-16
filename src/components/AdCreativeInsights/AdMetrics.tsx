@@ -1,5 +1,5 @@
 import React from 'react';
-import { useGetModelFields } from '#/src/api/datamodel';
+import { useModelFieldsQuery } from '#/src/api/datamodel';
 import { ChartType } from '#/src/types/ChartType';
 import { InsightsSection } from '#/src/components/AdCreativeInsights/InsightsSection';
 import {
@@ -9,7 +9,7 @@ import {
 
 export const AdMetrics = (props) => {
   const { ad, model, isLoading } = props;
-  const { data: modelFields } = useGetModelFields(model.modelData.adsAccountId);
+  const { data: modelFields } = useModelFieldsQuery(model.modelData.adsAccountId);
 
   const metricsKeys = model.modelData.vizMeasurements[ChartType.TABLE];
 

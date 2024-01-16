@@ -38,7 +38,12 @@ export const Report: React.FC<ReportProps> = (props) => {
   return (
     <div>
       <div className='mt-10 flex items-start p-2m gap-6'>
-        <ReportFilters adAccounts={adAccounts} model={model} disabled={disabled} />
+        <ReportFilters
+          adAccounts={adAccounts}
+          model={model}
+          loading={loading}
+          disabled={disabled}
+        />
       </div>
 
       <ParentSize>

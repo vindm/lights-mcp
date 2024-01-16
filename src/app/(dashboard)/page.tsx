@@ -236,8 +236,9 @@ const AdAccountItem = (props) => {
 
         <Dropdown
           size={'md'}
-          weight={'ghost'}
+          type={'menu'}
           color={'neutral'}
+          weight={'ghost'}
           buttonProps={{ noBorder: true }}
           icon={EllipsisHorizontalIcon}
         >
