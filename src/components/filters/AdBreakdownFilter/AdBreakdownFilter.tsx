@@ -60,7 +60,7 @@ export const AdBreakdownFilter: React.FC<
         }}
         tip={appliedFilters === 0 ? null : <FilterTip>{selectedLabel}</FilterTip>}
         ToggleIcon={appliedFilters == 0 ? PlusIcon : undefined}
-        buttonProps={appliedFilters > 0 ? { className: 'pr-[30px] max-w-xs' } : undefined}
+        buttonProps={appliedFilters > 0 ? { className: 'pr-[30px] max-w-[240px]' } : undefined}
         icon={appliedFilters > 0 ? FunnelIcon : null}
         iconProps={{ className: 'text-gray-400' }}
         label={appliedFilters == 0 ? 'Add filter' : selectedLabel}

@@ -10,7 +10,7 @@ export const getButtonTooltip = (props: {
   return tip
     ? {
         id,
-        ...(isValidElement(tip) ? { content: tip } : tip)
+        ...(typeof tip === 'string' || isValidElement(tip) ? { content: tip } : tip)
       }
     : null;
 };
