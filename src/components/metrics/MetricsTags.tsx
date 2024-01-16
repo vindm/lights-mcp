@@ -60,19 +60,28 @@ export const MetricsTags = (props: MeasurementTagsProps) => {
             size={'sm'}
             color='tertiary'
             id={item.value}
-            data-tooltip-id={`metric-tag-tooltip-${item.value}`}
             isStatic
-            className={'cursor-default [&>div]:flex [&>div]:items-center [&>div]:gap-2'}
             component={Tag}
           >
-            {colorScale ? (
-              <div className={`w-4 h-4 inline-block rounded-full bg-${colorScale(item.value)}`} />
-            ) : null}
-            {item.label}
+            <div
+              className={'flex items-center gap-2'}
+              data-tooltip-id={`metric-tag-tooltip-${item.value}`}
+            >
+              {colorScale ? (
+                <div className={`w-4 h-4 inline-block rounded-full bg-${colorScale(item.value)}`} />
+              ) : null}
+              {item.label}
+            </div>
             {disabled ? null : (
-              <AriaButton slot='remove' className='-ml-1 -mr-1 text-gray-500 hover:text-black'>
-                <XMarkIcon className='h-4 w-4' />
-              </AriaButton>
+              <Button
+                slot={'remove'}
+                size={'sm'}
+                color={'neutral'}
+                weight={'inline'}
+                tip={{ content: 'Remove metric', place: 'bottom' }}
+                className={'-mx-2.5 pr-[5px] text-gray-500 hover:text-black'}
+                icon={XMarkIcon}
+              />
             )}
           </Button>
         )}

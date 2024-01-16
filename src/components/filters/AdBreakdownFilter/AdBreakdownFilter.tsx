@@ -62,11 +62,11 @@ export const AdBreakdownFilter: React.FC<
         ToggleIcon={appliedFilters == 0 ? PlusIcon : undefined}
         icon={appliedFilters > 0 ? FunnelIcon : null}
         iconProps={{ className: 'text-gray-400' }}
-        label={appliedFilters == 0 ? 'Add filter' : selectedLabel}
+        label={appliedFilters === 0 ? 'Add filter' : selectedLabel}
         {...rest}
         buttonProps={{
           ...rest.buttonProps,
-          className: classNames('pr-[30px]', rest.buttonProps?.className)
+          className: classNames(appliedFilters > 0 ? 'pr-[30px]' : '', rest.buttonProps?.className)
         }}
       >
         <form className='flex flex-col p-4 gap-y-4' onSubmit={applyChanges}>
