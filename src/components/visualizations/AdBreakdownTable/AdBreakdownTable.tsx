@@ -148,6 +148,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     state: {
       sorting: sortMemo
     },
+    manualSorting: true,
     onSortingChange: (sort) => {
       if (typeof sort == 'function') {
         const newSort = sort(sortMemo);
