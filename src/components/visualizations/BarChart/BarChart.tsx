@@ -82,7 +82,7 @@ export default function BarChart(props: BarChartProps) {
     model
   });
 
-  const showPlaceholder = true || (isLoading && !loadedData?.length);
+  const showPlaceholder = isLoading && !loadedData?.length;
   const keys = showPlaceholder ? placeholder.keys : loadedKeys;
   const data = showPlaceholder ? placeholder.data : loadedData;
 
