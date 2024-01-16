@@ -5,6 +5,7 @@ import { AdBreakdownModel, AdBreakdownModelValue } from '../hooks/AdBreakdownMod
 import pusher from '../context/pusher';
 import httpClient from './backendHttpClient';
 import { ChartType } from '#/src/types/ChartType';
+import { FORMAT } from '#/src/components/metrics/utils';
 
 export function getModelFieldsQueryKey(modelName: string) {
   return ['getModelFields', modelName];
@@ -19,7 +20,7 @@ export interface ModelFields {
   aggregationType?: 'SUM';
   sql: string;
   visible: boolean;
-  renderFormat: string;
+  renderFormat: FORMAT;
 }
 
 export function useModelFieldsQuery(accountId?: string): UseQueryResult<ModelFields[]> {

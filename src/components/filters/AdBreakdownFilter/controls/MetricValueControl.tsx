@@ -3,15 +3,14 @@ import { TextInputProps } from '#/packages/ui';
 import { AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
 import { useModelFieldsQuery } from '#/src/api/datamodel';
 import { FORMAT } from '#/src/components/metrics/utils';
-import { NumericValueControl } from '#/src/components/filters/AdBreakdownFilter/controls/NumericValueControl';
-import { StringValueControl } from '#/src/components/filters/AdBreakdownFilter/controls/StringValueControl';
+import { NumericValueControl } from './NumericValueControl';
+import { StringValueControl } from './StringValueControl';
+import { NUMERIC_FORMATS } from '../constants';
 
 const UNITS = {
   [FORMAT.USD]: '$',
   [FORMAT.PERCENTAGE]: '%'
 };
-
-const NUMERIC_FORMATS = [FORMAT.USD, FORMAT.PERCENTAGE, FORMAT.NUMBER, FORMAT.FLOAT];
 
 export const MetricValueControl: React.FC<
   TextInputProps & {

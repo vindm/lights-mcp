@@ -1,16 +1,16 @@
 import { ButtonTooltipProps } from './types';
+import React, { isValidElement, ReactElement } from 'react';
 
-export const getButtonTooltip = (props: { tip?: string | ButtonTooltipProps; id: string }) => {
+export const getButtonTooltip = (props: {
+  tip?: ReactElement | ButtonTooltipProps;
+  id: string;
+}) => {
   const { tip, id } = props;
 
   return tip
     ? {
         id,
-        ...(typeof tip === 'string'
-          ? {
-              content: tip
-            }
-          : tip)
+        ...(isValidElement(tip) ? { content: tip } : tip)
       }
     : null;
 };

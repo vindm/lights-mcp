@@ -47,10 +47,7 @@ export default function DateRangeFilter(props: DateRangeFilterProps) {
       buttonProps={props.buttonProps}
       icon={CalendarIcon}
       iconProps={{
-        className: classNames(
-          'w-4 h-4 group-focus-within:text-violet-700',
-          state.isOpen ? 'text-white' : 'text-gray-700'
-        )
+        className: classNames('w-4 h-4 group-focus-within:text-violet-700', 'text-gray-400')
       }}
       label={
         <span className='flex gap-x-0.5'>

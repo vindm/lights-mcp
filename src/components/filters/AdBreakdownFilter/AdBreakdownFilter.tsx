@@ -1,22 +1,22 @@
 'use client';
 import React from 'react';
-import { PlusIcon } from '@heroicons/react/20/solid';
+import { PlusIcon, XMarkIcon } from '@heroicons/react/20/solid';
 import { FunnelIcon } from '@heroicons/react/24/outline';
-import { Button, Dropdown, pluralize } from '#/packages/ui';
-import { useAdBreakdownFilters } from './useAdBreakdownFilters';
-import { AdBreakdownFilterCondition } from './AdBreakdownFilterCondition';
+import { Button, Dropdown } from '#/packages/ui';
 import { AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
+import { Filter } from './types';
+import { useAdBreakdownFilters } from './useAdBreakdownFilters';
+import { AdBreakdownFilterLabel } from './AdBreakdownFilterLabel';
+import { AdBreakdownFilterCondition } from './AdBreakdownFilterCondition';
 
 export default function AdBreakdownFilter(props: {
-  modelValue: AdBreakdownModelValue;
   disabled?: boolean;
-  value: any;
-  onChange: (values: any[]) => void;
+  modelValue: AdBreakdownModelValue;
+  value?: Filter;
+  onChange: (value: Filter) => void;
 }) {
   const { modelValue, disabled, value, onChange } = props;
-
-  const filterArray = Array.isArray(value) ? value : [value];
-  const appliedFilters = ((filterArray || []).map((it: any) => it.conditions) || []).flat().length;
+  const appliedFilters = value?.conditions.length || 0;
 
   const {
     isValid,
@@ -34,63 +34,91 @@ export default function AdBreakdownFilter(props: {
     onChange
   });
 
-  return (
-    <Dropdown
-      size={'sm'}
-      color={'tertiary'}
-      disabled={disabled}
-      width={'[32rem]'}
-      withChevron={appliedFilters > 0}
-      onOpenChange={(isOpen) => {
-        isOpen && onShow();
-      }}
-      ToggleIcon={appliedFilters == 0 ? PlusIcon : undefined}
-      icon={appliedFilters > 0 ? FunnelIcon : null}
-      iconProps={{ className: 'text-gray-400' }}
-      label={
-        appliedFilters == 0 ? (
-          <>Add filter</>
-        ) : (
-          <span>
-            {appliedFilters} {pluralize(appliedFilters, 'filter')} applied
-          </span>
-        )
-      }
-    >
-      <form className='flex flex-col p-4 gap-y-4' onSubmit={applyChanges}>
-        <div className={'flex flex-col gap-y-3'}>
-          {watch('conditions').map((it: any, index: number) => (
-            <AdBreakdownFilterCondition
-              key={index}
-              index={index}
-              value={it}
-              watch={watch}
-              control={control}
-              modelValue={modelValue}
-              removeCondition={removeCondition}
-            />
-          ))}
-        </div>
+  const selectedLabel =
+    appliedFilters == 0 ? null : <AdBreakdownFilterLabel modelValue={modelValue} value={value} />;
 
-        <div className='flex justify-between items-center gap-3 content-baseline'>
-          <Button size='xs' weight={'ghost'} color='neutral' onClick={addCondition} icon={PlusIcon}>
-            Add condition
-          </Button>
-          <div className={'flex gap-x-2 items-center'}>
-            <Button color='secondary' weight={'outline'} onClick={() => cancelChanges()}>
-              Cancel
+  return (
+    <div className={'relative w-fit'}>
+      <Dropdown
+        size={'sm'}
+        color={'tertiary'}
+        disabled={disabled}
+        width={'[32rem]'}
+        withChevron={false}
+        onOpenChange={(isOpen) => {
+          isOpen && onShow();
+        }}
+        tip={appliedFilters === 0 ? null : <FilterTip>{selectedLabel}</FilterTip>}
+        ToggleIcon={appliedFilters == 0 ? PlusIcon : undefined}
+        buttonProps={appliedFilters > 0 ? { className: 'pr-[30px] max-w-sm' } : undefined}
+        icon={appliedFilters > 0 ? FunnelIcon : null}
+        iconProps={{ className: 'text-gray-400' }}
+        label={appliedFilters == 0 ? 'Add filter' : selectedLabel}
+      >
+        <form className='flex flex-col p-4 gap-y-4' onSubmit={applyChanges}>
+          <div className={'flex flex-col gap-y-3'}>
+            {watch('conditions').map((it: any, index: number) => (
+              <AdBreakdownFilterCondition
+                key={index}
+                index={index}
+                value={it}
+                watch={watch}
+                control={control}
+                modelValue={modelValue}
+                removeCondition={removeCondition}
+              />
+            ))}
+          </div>
+
+          <div className='flex justify-between items-center gap-3 content-baseline'>
+            <Button
+              size='xs'
+              weight={'ghost'}
+              color='neutral'
+              onClick={addCondition}
+              icon={PlusIcon}
+            >
+              Add condition
             </Button>
-            <div className={'flex flex-col items-end gap-y-2'}>
-              <Button color='secondary' type='submit' isLoading={isSubmitting}>
-                Apply
+            <div className={'flex gap-x-2 items-center'}>
+              <Button color='secondary' weight={'outline'} onClick={() => cancelChanges()}>
+                Cancel
               </Button>
-              {!isValid && isSubmitted ? (
-                <div className='text-sm text-red-500'>Some fields are not filled out</div>
-              ) : null}
+              <div className={'flex flex-col items-end gap-y-2'}>
+                <Button color='secondary' type='submit' isLoading={isSubmitting}>
+                  Apply
+                </Button>
+                {!isValid && isSubmitted ? (
+                  <div className='text-sm text-red-500'>Some fields are not filled out</div>
+                ) : null}
+              </div>
             </div>
           </div>
-        </div>
-      </form>
-    </Dropdown>
+        </form>
+      </Dropdown>
+      {appliedFilters > 0 ? (
+        <Button
+          size={'sm'}
+          color={'neutral'}
+          weight={'inline'}
+          tip={'Remove filter'}
+          className={
+            'absolute top-0 right-0 -transition-x-1/2 -transition-y-1/2 text-gray-500 hover:text-black'
+          }
+          icon={XMarkIcon}
+        />
+      ) : null}
+    </div>
   );
 }
+
+const FilterTip: React.FC<{ children: React.ReactNode }> = (props) => {
+  return (
+    <div className={'flex flex-col gap-y-1'}>
+      <span className={'text-white text-sm font-semibold'}>Filter by</span>
+      <div className={'block bg-accent-7/[.05] rounded border border-accent-7/20 px-1.5 py-1 mt-1'}>
+        <span className={'font-mono text-xs text-accent-7'}>{props.children}</span>
+      </div>
+    </div>
+  );
+};

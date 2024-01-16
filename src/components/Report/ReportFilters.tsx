@@ -39,13 +39,28 @@ export const ReportFilters: React.FC<{
         value={modelValue.breakdown}
         onChange={(breakdown) => model.setBreakdown(breakdown as string)}
       />
+      {disabled
+        ? null
+        : modelValue.filters.map((filter, index) => (
+            <AdBreakdownFilter
+              key={index}
+              size={'sm'}
+              disabled={disabled}
+              modelValue={modelValue}
+              value={filter}
+              onChange={(filter) => {
+                model.setFilters(modelValue.filters.map((f, i) => (i === index ? filter : f)));
+              }}
+            />
+          ))}
       {disabled ? null : (
         <AdBreakdownFilter
           size={'sm'}
           disabled={disabled}
           modelValue={modelValue}
-          value={modelValue.filters}
-          onChange={model.setFilters}
+          onChange={(filter) => {
+            model.setFilters([...modelValue.filters, filter]);
+          }}
         />
       )}
     </div>

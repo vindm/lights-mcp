@@ -1,7 +1,7 @@
 import React from 'react';
 import { Breakdown } from '#/src/types/Breakdown';
 import { AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
-import { BREAKDOWN_PROPERTIES } from '../constants';
+import { BREAKDOWN_FIELDS } from '../constants';
 import { FacebookPageControl } from './FacebookPageControl';
 import { StringValueControl } from './StringValueControl';
 import { MetricValueControl } from './MetricValueControl';
@@ -19,7 +19,7 @@ export const ValueControl: React.FC<{
     return <FacebookPageControl modelValue={modelValue} {...rest} />;
   }
 
-  if (BREAKDOWN_PROPERTIES.includes(fieldName)) {
+  if (BREAKDOWN_FIELDS.includes(fieldName as Breakdown)) {
     return <StringValueControl {...rest} />;
   }
 

@@ -13,7 +13,27 @@ import {
 } from '#/packages/ui';
 import { AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
 import { getMeasurementOptions, useModelFieldsQuery } from '#/src/api/datamodel';
-import { extraFieldItems, filedItems, METRICS_ID } from '../constants';
+import { BREAKDOWN_FIELDS, METRICS_ID } from '../constants';
+import { breakdownLabels } from '#/src/constants/breakdown';
+import { Breakdown } from '#/src/types/Breakdown';
+
+const fieldItems: SelectOption[] = BREAKDOWN_FIELDS.reduce(
+  (acc, breakdown) => [
+    ...acc,
+    {
+      label: breakdownLabels[breakdown],
+      value: breakdown
+    }
+  ],
+  [] as { label: string; value: Breakdown }[]
+);
+
+const extraFieldItems: SelectOption[] = [
+  {
+    label: 'Performance metrics',
+    value: METRICS_ID
+  }
+];
 
 export const PropertyControl: React.FC<
   Pick<SelectProps, 'label' | 'value' | 'onChange'> &
@@ -26,7 +46,7 @@ export const PropertyControl: React.FC<
   const { data: modelFields } = useModelFieldsQuery(modelValue.adsAccountId);
   const metricItems = getMeasurementOptions(modelFields) as SelectOption[];
 
-  const fieldOptions = useSelectItems({ options: filedItems });
+  const fieldOptions = useSelectItems({ options: fieldItems });
   const extraFieldOptions = useSelectItems({ options: extraFieldItems });
   const metricOptions = useSelectItems({ options: metricItems || [] });
 
@@ -38,7 +58,7 @@ export const PropertyControl: React.FC<
   const hiddenFieldKeys = useMemo(
     () =>
       filter
-        ? [...filedItems, ...extraFieldItems]
+        ? [...fieldItems, ...extraFieldItems]
             .filter((option) => !matchMenuItem(option.label, filter))
             .map((it) => it.value)
             .filter(Boolean)

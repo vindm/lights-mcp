@@ -1,15 +1,18 @@
+import { useCallback, useEffect, useMemo } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
-import {
-  BASE_STRING_OPERATORS,
-  defaultValue,
-  filedItems
-} from '#/src/components/filters/AdBreakdownFilter/constants';
-import { useCallback, useEffect } from 'react';
+import { BASE_STRING_COMPARISON_OPERATORS_OPTIONS, BREAKDOWN_FIELDS } from './constants';
+import type { Filter } from './types';
 
-export const useAdBreakdownFilters = (props: { value: any; onChange: (values: any[]) => void }) => {
+const defaultValue = {
+  operator: 'AND',
+  conditions: []
+};
+
+export const useAdBreakdownFilters = (props: {
+  value?: Filter;
+  onChange: (value: Filter) => void;
+}) => {
   const { value, onChange } = props;
-
-  const filterArray = Array.isArray(value) ? value : [value];
 
   const {
     control,
@@ -18,10 +21,10 @@ export const useAdBreakdownFilters = (props: { value: any; onChange: (values: an
     watch,
     handleSubmit,
     formState: { isValid, isSubmitting, isSubmitted }
-  } = useForm({
+  } = useForm<Filter>({
     defaultValues: {
       ...defaultValue,
-      ...filterArray[0]
+      ...(value || {})
     }
   });
 
@@ -35,26 +38,28 @@ export const useAdBreakdownFilters = (props: { value: any; onChange: (values: an
     const lastField = fields[fields.length - 1];
 
     append({
-      fieldName: lastField?.fieldName || filedItems[0].value,
-      operator: lastField?.operator || BASE_STRING_OPERATORS[0].value
+      fieldName: lastField?.fieldName || BREAKDOWN_FIELDS[0],
+      operator: lastField?.operator || BASE_STRING_COMPARISON_OPERATORS_OPTIONS[0].value,
+      value: ''
     });
   }, []);
 
-  const removeCondition = useCallback((index) => {
+  const removeCondition = useCallback((index: number) => {
     remove(index);
   }, []);
 
-  const applyChanges = useCallback(
-    handleSubmit((form) => {
-      onChange([form]);
-    }),
+  const applyChanges = useMemo(
+    () =>
+      handleSubmit((filter) => {
+        onChange(filter);
+      }),
     [handleSubmit]
   );
 
   const cancelChanges = useCallback(() => {
     reset({
       ...defaultValue,
-      ...filterArray[0]
+      ...(value || {})
     });
   }, [value]);
 
