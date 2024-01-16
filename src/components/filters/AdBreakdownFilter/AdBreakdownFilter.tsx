@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { PlusIcon, XMarkIcon } from '@heroicons/react/20/solid';
 import { FunnelIcon } from '@heroicons/react/24/outline';
-import { Button, Dropdown, DropdownProps } from '#/packages/ui';
+import { Button, classNames, Dropdown, DropdownProps } from '#/packages/ui';
 import { AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
 import { BreakdownFilter } from '../../../types/BreakdownFilter';
 import { useAdBreakdownFilters } from './useAdBreakdownFilters';
@@ -60,11 +60,14 @@ export const AdBreakdownFilter: React.FC<
         }}
         tip={appliedFilters === 0 ? null : <FilterTip>{selectedLabel}</FilterTip>}
         ToggleIcon={appliedFilters == 0 ? PlusIcon : undefined}
-        buttonProps={appliedFilters > 0 ? { className: 'pr-[30px] max-w-[240px]' } : undefined}
         icon={appliedFilters > 0 ? FunnelIcon : null}
         iconProps={{ className: 'text-gray-400' }}
         label={appliedFilters == 0 ? 'Add filter' : selectedLabel}
         {...rest}
+        buttonProps={{
+          ...rest.buttonProps,
+          className: classNames('pr-[30px]', rest.buttonProps?.className)
+        }}
       >
         <form className='flex flex-col p-4 gap-y-4' onSubmit={applyChanges}>
           <div className={'flex flex-col gap-y-3'}>

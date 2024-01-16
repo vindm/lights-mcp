@@ -49,6 +49,9 @@ export const ReportFilters: React.FC<{
               disabled={disabled}
               modelValue={modelValue}
               value={filter}
+              buttonProps={{
+                className: modelValue.filters.length === 1 ? 'max-w-[360px]' : 'max-w-[240px]'
+              }}
               onChange={(filter) => {
                 const nextFilters = modelValue.filters
                   .map((f, i) => (i === index ? filter : f))
