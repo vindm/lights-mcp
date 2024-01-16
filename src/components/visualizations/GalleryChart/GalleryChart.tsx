@@ -110,7 +110,10 @@ export default function GalleryChart(props: GalleryChartProps) {
         )
       }
     >
-      <div className={'relative'} style={{ [showPlaceholder ? 'minHeight' : 'height']: height }}>
+      <div
+        className={'relative'}
+        style={isEmptyFiltered ? { height } : showPlaceholder ? { minHeight: height } : null}
+      >
         <LoaderOverlay
           isLoading={isLoading && !showPlaceholder}
           isInitialLoading={isLoading && !data?.length}
