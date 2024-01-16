@@ -5,10 +5,12 @@ import { AxisBottom, AxisLeft, AxisRight } from '@visx/axis';
 import { Group } from '@visx/group';
 import { Text } from '@visx/text';
 import { abbrNum, LoaderOverlay } from '#/packages/ui';
-import { MeasurementOption, ModelFields } from '#/src/api/datamodel';
-import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
+import type { MeasurementOption, ModelFields } from '#/src/api/datamodel';
+import { ChartType } from '#/src/types/ChartType';
+import type { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
+import { getShortMetricValueLabel } from '#/src/components/metrics/utils';
 import MetricsTags, { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
-import { ItemVisualized, MeasurementVisualized } from '../types';
+import type { ItemVisualized, MeasurementVisualized } from '../types';
 import {
   axisLineClassName,
   placeholderColorScale,
@@ -17,21 +19,21 @@ import {
 } from '../utils';
 import { useVisualizationQueryResult } from '../useVisualizationQueryResult';
 import { ChartLayout } from '../ChartLayout';
+import { EmptyChart } from '../EmptyChart';
+import { AxisHeader } from '../AxisHeader';
 import { BAR_METRICS_LIMIT, calculateDynamicWidth, calculateSpace } from './utils';
 import { useBarsTooltip } from './useBarsTooltip';
+import { usePlaceholder } from './usePlaceholder';
+import { XTick } from './XTick';
 import { MotionBar } from './MotionBar';
 import AdvancedBarGroup from './AdvancedBarGroup';
 import { BarChartContext } from './BarChartContext';
 import { BarGroupTooltip } from './BarGroupTooltip';
-import { XTick } from './XTick';
-import { AxisHeader } from '#/src/components/visualizations/AxisHeader';
-import { ChartType } from '#/src/types/ChartType';
-import { usePlaceholder } from '#/src/components/visualizations/BarChart/usePlaceholder';
-import { getShortMetricValueLabel } from '#/src/components/metrics/utils';
 
 type BarChartProps = {
   model: AdBreakdownModel;
   modelFields: ModelFields[];
+  isEmptyFiltered?: boolean;
   isModelUpdating?: boolean;
   width: number;
   height: number;
@@ -50,6 +52,7 @@ export default function BarChart(props: BarChartProps) {
   const {
     model,
     modelFields,
+    isEmptyFiltered,
     isModelUpdating,
     measurementOptions,
     visualizedItems,
@@ -82,7 +85,7 @@ export default function BarChart(props: BarChartProps) {
     model
   });
 
-  const showPlaceholder = isLoading && !loadedData?.length;
+  const showPlaceholder = isLoading && !isEmptyFiltered && !loadedData?.length;
   const keys = showPlaceholder ? placeholder.keys : loadedKeys;
   const data = showPlaceholder ? placeholder.data : loadedData;
 
@@ -123,7 +126,7 @@ export default function BarChart(props: BarChartProps) {
   });
 
   const yScale = keys
-    .map((k) => ({
+    .map((k: string) => ({
       [k]: scaleLinear<number>({
         domain: [0, Math.max(...(data || []).map((d) => d[k]), 0.001)],
         range: [yMax, 0]
@@ -182,7 +185,7 @@ export default function BarChart(props: BarChartProps) {
       }
     >
       <div
-        className='relative overflow-x-hidden'
+        className='flex relative overflow-x-hidden'
         style={{
           height: `${height}px`
         }}
@@ -192,7 +195,7 @@ export default function BarChart(props: BarChartProps) {
           isInitialLoading={isLoading && !data?.length}
         />
 
-        {data && (
+        {data?.length ? (
           <BarChartContext.Provider value={contextValue}>
             <div className={'flex w-full overflow-hidden'}>
               {[1, 2].includes(keys.length) && (
@@ -347,13 +350,15 @@ export default function BarChart(props: BarChartProps) {
               modelFields={modelFields}
             />
           </BarChartContext.Provider>
-        )}
+        ) : isEmptyFiltered ? (
+          <EmptyChart />
+        ) : null}
       </div>
     </ChartLayout>
   );
 }
 
-export const getFieldLabel = (item, modelFields) => {
+export const getFieldLabel = (item: any, modelFields: ModelFields[]) => {
   const { key, value } = item;
   const format = modelFields?.filter((it) => it.propertyName === key)[0]?.renderFormat;
 

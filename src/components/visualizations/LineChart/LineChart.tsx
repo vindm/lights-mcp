@@ -11,8 +11,12 @@ import { Group } from '@visx/group';
 import { Bar, Circle } from '@visx/shape';
 import { voronoi } from '@visx/voronoi';
 import { MeasurementOption, ModelFields } from '#/src/api/datamodel';
+import { ChartType } from '#/src/types/ChartType';
 import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
 import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
+import { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
+import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
+import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
 import { ItemVisualized, MeasurementVisualized } from '../types';
 import {
   axisLineClassName,
@@ -23,20 +27,18 @@ import {
 } from '../utils';
 import { useVisualizationQueryResult } from '../useVisualizationQueryResult';
 import { ChartLayout } from '../ChartLayout';
+import { EmptyChart } from '../EmptyChart';
 import { Thumbnail } from '../../Thumbnail';
 import { ChartTooltip } from '../ChartTooltip';
+import { AxisHeader } from '../AxisHeader';
+import { usePlaceholder } from './usePlaceholder';
 import { LineChartContext } from './LineChartContext';
 import { LinePath } from './LinePath';
-import { AxisHeader } from '#/src/components/visualizations/AxisHeader';
-import { ChartType } from '#/src/types/ChartType';
-import { usePlaceholder } from '#/src/components/visualizations/LineChart/usePlaceholder';
-import { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
-import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
-import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
 
 type LineChartProps = {
   model: AdBreakdownModel;
   modelFields: ModelFields[];
+  isEmptyFiltered?: boolean;
   isModelUpdating: boolean;
   measurementOptions?: MeasurementOption[];
   countAdId?: number;
@@ -78,6 +80,7 @@ export default function LineChart(props: LineChartProps) {
   const {
     model,
     modelFields,
+    isEmptyFiltered,
     isModelUpdating,
     measurementOptions,
     visualizedItems,
@@ -111,7 +114,7 @@ export default function LineChart(props: LineChartProps) {
     model
   });
 
-  const showPlaceholder = !loadedData?.length;
+  const showPlaceholder = isLoading && !isEmptyFiltered && !loadedData?.length;
   const measurements = showPlaceholder ? placeholder.measurements : loadedMeasurements;
   const data = showPlaceholder ? placeholder.data : loadedData;
   const keys = showPlaceholder ? placeholder.keys : loadedKeys;
@@ -252,7 +255,7 @@ export default function LineChart(props: LineChartProps) {
           isLoading={isLoading && !showPlaceholder}
           isInitialLoading={isLoading && !data?.length}
         />
-        {data && (
+        {data?.length ? (
           <LineChartContext.Provider value={contextValue}>
             <div className={'flex w-full overflow-hidden'}>
               <div className={'relative -mr-2 z-0'}>
@@ -422,7 +425,9 @@ export default function LineChart(props: LineChartProps) {
               </div>
             </div>
           </LineChartContext.Provider>
-        )}
+        ) : isEmptyFiltered ? (
+          <EmptyChart />
+        ) : null}
         <ChartTooltip
           isOpen={tooltipOpen}
           position={{ x: tooltipLeft || 0, y: tooltipTop || 0 }}

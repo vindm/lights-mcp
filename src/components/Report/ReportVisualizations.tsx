@@ -35,6 +35,7 @@ export const ReportVisualizations: React.FC<{
 
   const modelValue = model.modelData;
   const selectedChartType = modelValue.selectedChartType;
+  const isEmptyFiltered = !isLoading && !tableData?.result.length && modelValue.filters?.length > 0;
 
   const { data: modelFields } = useModelFieldsQuery(modelValue.adsAccountId);
 
@@ -70,6 +71,7 @@ export const ReportVisualizations: React.FC<{
         <BarChart
           model={model}
           modelFields={modelFields || []}
+          isEmptyFiltered={isEmptyFiltered}
           isModelUpdating={isLoading || isReportLoading}
           measurementOptions={measurementOptions}
           visualizedItems={visualizedItems}
@@ -88,6 +90,7 @@ export const ReportVisualizations: React.FC<{
         <LineChart
           model={model}
           modelFields={modelFields || []}
+          isEmptyFiltered={isEmptyFiltered}
           isModelUpdating={isLoading}
           measurementOptions={measurementOptions}
           visualizedItems={visualizedItems}
@@ -104,6 +107,7 @@ export const ReportVisualizations: React.FC<{
         <GalleryChart
           model={model}
           modelFields={modelFields || []}
+          isEmptyFiltered={isEmptyFiltered}
           isModelUpdating={isLoading}
           measurementOptions={measurementOptions}
           visualizedItems={visualizedItems}

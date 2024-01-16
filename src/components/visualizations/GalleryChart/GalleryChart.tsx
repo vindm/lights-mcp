@@ -12,17 +12,19 @@ import { ChartType } from '#/src/types/ChartType';
 import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
 import { AdCreativeAssetType } from '#/src/components/AdCreative/enums';
 import { MetricsTags, MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
+import { MetricsList } from '#/src/components/metrics/MetricsList';
 import { useVisualizationQueryResult } from '#/src/components/visualizations/useVisualizationQueryResult';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
+import { Thumbnail } from '#/src/components/Thumbnail';
 import { ItemVisualized, MeasurementVisualized } from '../types';
+import { EmptyChart } from '../EmptyChart';
 import { ChartLayout } from '../ChartLayout';
-import { MetricsList } from '../../metrics/MetricsList';
-import { Thumbnail } from '../../Thumbnail';
 import { GALLERY_METRICS_LIMIT } from './utils';
 import { usePlaceholder } from './usePlaceholder';
 
 type GalleryChartProps = {
   model: AdBreakdownModel;
+  isEmptyFiltered?: boolean;
   isModelUpdating?: boolean;
   width: number;
   height: number;
@@ -50,6 +52,7 @@ export default function GalleryChart(props: GalleryChartProps) {
   const {
     model,
     isModelUpdating,
+    isEmptyFiltered,
     visualizedItems,
     modelFields,
     measurementOptions,
@@ -83,7 +86,7 @@ export default function GalleryChart(props: GalleryChartProps) {
     visualizedItems
   });
 
-  const showPlaceholder = !loadedData?.length;
+  const showPlaceholder = isLoading && !isEmptyFiltered && !loadedData?.length;
   const keys = showPlaceholder ? placeholder.keys : loadedKeys;
   const data = showPlaceholder ? placeholder.data : loadedData;
 
@@ -107,12 +110,12 @@ export default function GalleryChart(props: GalleryChartProps) {
         )
       }
     >
-      <div className={'relative'} style={{ minHeight: showPlaceholder ? height : undefined }}>
+      <div className={'relative'} style={{ [showPlaceholder ? 'minHeight' : 'height']: height }}>
         <LoaderOverlay
           isLoading={isLoading && !showPlaceholder}
           isInitialLoading={isLoading && !data?.length}
         />
-        {data ? (
+        {data?.length ? (
           <div
             className={classNames('grid gap-4 py-4')}
             style={{
@@ -191,6 +194,8 @@ export default function GalleryChart(props: GalleryChartProps) {
               );
             })}
           </div>
+        ) : isEmptyFiltered ? (
+          <EmptyChart />
         ) : null}
       </div>
     </ChartLayout>
