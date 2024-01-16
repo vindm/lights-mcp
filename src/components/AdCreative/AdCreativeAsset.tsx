@@ -1,6 +1,7 @@
-import React, { useCallback, useMemo, useRef } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { Image, Video, VideoProps } from '#/packages/ui';
 import type { AdCreativeAsset } from '#/src/components/AdCreative/types';
+import { AdCreativeAssetType } from '#/src/components/AdCreative/enums';
 
 interface AdCreativeMediaProps {
   width: number;
@@ -11,7 +12,7 @@ interface AdCreativeMediaProps {
 export function AdCreativeMedia(props: AdCreativeMediaProps) {
   const { asset, width, onLoad } = props;
 
-  if (asset.type == 'VIDEO') {
+  if (asset.type === AdCreativeAssetType.VIDEO) {
     if (asset.source) {
       // if source is downloaded, render that
       return (

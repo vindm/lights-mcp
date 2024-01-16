@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import deepClone from 'deep-clone';
-import { useGetModelFields, useGetQueryResult } from '#/src/api/datamodel';
+import { useGetQueryResult, useModelFieldsQuery } from '#/src/api/datamodel';
 import { Breakdown } from '#/src/types/Breakdown';
 import { AdBreakdownModel, AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
 import { useAdDetailedBreakdownModel } from '#/src/hooks/useAdDetailedBreakdownModel';
@@ -23,7 +23,7 @@ export const useAdsCreatives = (props: {
   modelData: AdBreakdownModelValue | null;
 }): { ads: AdCreative[]; model: AdBreakdownModel; isLoading?: boolean; isFetching?: boolean } => {
   const { data, modelData } = props;
-  const { data: modelFields } = useGetModelFields(modelData?.adsAccountId);
+  const { data: modelFields } = useModelFieldsQuery(modelData?.adsAccountId);
 
   const input = useMemo(() => {
     return data && modelData && modelFields?.length

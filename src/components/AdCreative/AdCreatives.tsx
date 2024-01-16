@@ -55,7 +55,7 @@ export const AdCreatives: React.FC<{
         <div className={'flex gap-2 items-center flex-wrap'}>
           {countAdId > 1 ? (
             <Skeleton active={!ads.length || !adId} width={'192px'}>
-              <AdsSelector items={ads} selected={adId || ''} setSelected={setAdId} />
+              <AdsSelector items={ads} selected={adId} setSelected={setAdId} />
             </Skeleton>
           ) : null}
 

@@ -1,8 +1,14 @@
+import React from 'react';
+import type { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
+import type { AdCreative } from '#/src/components/AdCreative/types';
 import { AdDetails } from '#/src/components/AdCreativeInsights/AdDetails';
 import { AdMetrics } from '#/src/components/AdCreativeInsights/AdMetrics';
-import React from 'react';
 
-export const AdCreativeInsights = (props) => {
+export const AdCreativeInsights: React.FC<{
+  ad: AdCreative;
+  model: AdBreakdownModel;
+  isLoading?: boolean;
+}> = (props) => {
   const { ad, model, isLoading } = props;
 
   return (

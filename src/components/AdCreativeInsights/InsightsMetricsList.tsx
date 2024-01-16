@@ -41,7 +41,7 @@ export const InsightsMetricsList: React.FC<{
 export const generatePlaceholderItems = (count) =>
   new Array(count).fill('').map((_, i) => ({
     key: `placeholder-${i}`,
-    groupName: 'performance',
+    group: 'performance',
     name: new Array(((i + 1) % 4) + 3).fill('ooo'),
     value: new Array(((i + 1) % 3) + 3).fill('ooo')
   }));

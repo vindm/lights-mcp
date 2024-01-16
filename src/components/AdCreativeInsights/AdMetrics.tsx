@@ -6,8 +6,14 @@ import {
   generatePlaceholderItems,
   InsightsMetricsList
 } from '#/src/components/AdCreativeInsights/InsightsMetricsList';
+import { AdCreative } from '#/src/components/AdCreative/types';
+import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
 
-export const AdMetrics = (props) => {
+export const AdMetrics: React.FC<{
+  ad: AdCreative;
+  model: AdBreakdownModel;
+  isLoading?: boolean;
+}> = (props) => {
   const { ad, model, isLoading } = props;
   const { data: modelFields } = useModelFieldsQuery(model.modelData.adsAccountId);
 
@@ -36,8 +42,6 @@ export const AdMetrics = (props) => {
     acc[item.group] = [...(acc[item.group] || []), item];
     return acc;
   }, {});
-
-  console.log(groups);
 
   return Object.keys(groups).map((group) => (
     <InsightsSection key={group} title={`${group} metrics`}>
