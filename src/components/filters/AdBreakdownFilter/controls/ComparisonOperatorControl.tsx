@@ -3,7 +3,6 @@ import { Select, SelectProps } from '#/packages/ui';
 import { Breakdown } from '#/src/types/Breakdown';
 import {
   BREAKDOWN_FIELDS,
-  NUMERIC_OPERATOR_LABELS,
   NUMERIC_OPERATOR_MATH_LABELS,
   STRING_OPERATOR_LABELS
 } from '../constants';

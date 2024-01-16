@@ -12,6 +12,7 @@ import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { BAR_METRICS_LIMIT } from '#/src/components/visualizations/BarChart/utils';
 import { LINE_METRICS_LIMIT } from '#/src/components/visualizations/LineChart/uitls';
 import { GALLERY_METRICS_LIMIT } from '#/src/components/visualizations/GalleryChart/utils';
+import { BreakdownFilter } from '#/src/types/BreakdownFilter';
 
 export interface AdBreakdownModelValue {
   workspaceId: string;
@@ -20,7 +21,7 @@ export interface AdBreakdownModelValue {
   period: any;
   breakdown: Breakdown;
   sort: { field: string; direction: string }[];
-  filters: any;
+  filters: BreakdownFilter[];
   measurements: any;
   vizMeasurements: {
     [key: string]: string[];
@@ -37,7 +38,7 @@ export interface AdBreakdownModel {
   setPeriod(period: any, periodStart?: Date, periodEnd?: Date): void;
   setBreakdown(breakdown: string): void;
   setSorting(sort: { field: string; direction: string }[]): void;
-  setFilters(filters: any[]): void;
+  setFilters(filters: BreakdownFilter[]): void;
   setMeasurements(measurements: any[]): void;
   setVizMeasurements(viz: string, attributes: string[]): void;
   setMultipleVizMeasurements(vizMeasurements: Record<string, string[]>): void;
@@ -190,13 +191,15 @@ function createAdBreakdownObj(
           ...modelData.vizAttributes[viz].map((it) => ({ name: it, type: 'DIMENSION' })),
           ...modelData.vizMeasurements[viz].map((it) => ({ name: it })),
           viz == ChartType.LINE && { name: 'dateStart', type: 'DIMENSION' },
-          { name: 'countAdId' },
+          { name: 'countAdId' }
         ].filter(Boolean) as FieldQuery[],
-        sort: [...modelData.sort.map((it) => ({
-          name: it.field,
-          type: 'SORT',
-          direction: it.direction
-        }))],
+        sort: [
+          ...modelData.sort.map((it) => ({
+            name: it.field,
+            type: 'SORT',
+            direction: it.direction
+          }))
+        ],
         filters: modelData.filters,
         dateRange: {
           start: modelData.period.start.toString(),

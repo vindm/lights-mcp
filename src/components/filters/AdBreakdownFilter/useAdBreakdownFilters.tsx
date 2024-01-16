@@ -1,16 +1,23 @@
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
-import { BASE_STRING_COMPARISON_OPERATORS_OPTIONS, BREAKDOWN_FIELDS } from './constants';
-import type { Filter } from './types';
+import type { BreakdownFilter } from '#/src/types/BreakdownFilter';
+import { BREAKDOWN_FIELDS } from './constants';
+import { STRING_COMPARISON } from './enums';
 
 const defaultValue = {
   operator: 'AND',
-  conditions: []
+  conditions: [
+    {
+      fieldName: BREAKDOWN_FIELDS[0],
+      operator: STRING_COMPARISON.EQUALS,
+      value: ''
+    }
+  ]
 };
 
 export const useAdBreakdownFilters = (props: {
-  value?: Filter;
-  onChange: (value: Filter) => void;
+  value?: BreakdownFilter;
+  onChange: (value: BreakdownFilter) => void;
 }) => {
   const { value, onChange } = props;
 
@@ -21,7 +28,7 @@ export const useAdBreakdownFilters = (props: {
     watch,
     handleSubmit,
     formState: { isValid, isSubmitting, isSubmitted }
-  } = useForm<Filter>({
+  } = useForm<BreakdownFilter>({
     defaultValues: {
       ...defaultValue,
       ...(value || {})
@@ -39,7 +46,7 @@ export const useAdBreakdownFilters = (props: {
 
     append({
       fieldName: lastField?.fieldName || BREAKDOWN_FIELDS[0],
-      operator: lastField?.operator || BASE_STRING_COMPARISON_OPERATORS_OPTIONS[0].value,
+      operator: lastField?.operator || STRING_COMPARISON.EQUALS,
       value: ''
     });
   }, []);
@@ -77,11 +84,6 @@ export const useAdBreakdownFilters = (props: {
     addCondition,
     removeCondition,
     applyChanges,
-    cancelChanges,
-    onShow: () => {
-      if (!watch('conditions').length) {
-        addCondition();
-      }
-    }
+    cancelChanges
   };
 };

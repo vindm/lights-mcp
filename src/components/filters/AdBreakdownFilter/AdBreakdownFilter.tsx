@@ -1,22 +1,26 @@
 'use client';
-import React from 'react';
+import React, { useState } from 'react';
 import { PlusIcon, XMarkIcon } from '@heroicons/react/20/solid';
 import { FunnelIcon } from '@heroicons/react/24/outline';
-import { Button, Dropdown } from '#/packages/ui';
+import { Button, Dropdown, DropdownProps } from '#/packages/ui';
 import { AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
-import { Filter } from './types';
+import { BreakdownFilter } from '../../../types/BreakdownFilter';
 import { useAdBreakdownFilters } from './useAdBreakdownFilters';
 import { AdBreakdownFilterLabel } from './AdBreakdownFilterLabel';
 import { AdBreakdownFilterCondition } from './AdBreakdownFilterCondition';
 
-export default function AdBreakdownFilter(props: {
-  disabled?: boolean;
-  modelValue: AdBreakdownModelValue;
-  value?: Filter;
-  onChange: (value: Filter) => void;
-}) {
-  const { modelValue, disabled, value, onChange } = props;
+export const AdBreakdownFilter: React.FC<
+  Omit<DropdownProps, 'children'> & {
+    disabled?: boolean;
+    modelValue: AdBreakdownModelValue;
+    value?: BreakdownFilter;
+    onChange: (value: BreakdownFilter) => void;
+  }
+> = (props) => {
+  const { modelValue, disabled, value, onChange, ...rest } = props;
   const appliedFilters = value?.conditions.length || 0;
+
+  const [isOpen, setIsOpen] = useState(false);
 
   const {
     isValid,
@@ -27,11 +31,13 @@ export default function AdBreakdownFilter(props: {
     addCondition,
     removeCondition,
     applyChanges,
-    cancelChanges,
-    onShow
+    cancelChanges
   } = useAdBreakdownFilters({
     value,
-    onChange
+    onChange: async (...args) => {
+      await onChange(...args);
+      setIsOpen(false);
+    }
   });
 
   const selectedLabel =
@@ -45,8 +51,12 @@ export default function AdBreakdownFilter(props: {
         disabled={disabled}
         width={'[32rem]'}
         withChevron={false}
+        open={isOpen}
         onOpenChange={(isOpen) => {
-          isOpen && onShow();
+          if (!isOpen) {
+            cancelChanges();
+          }
+          setIsOpen(isOpen);
         }}
         tip={appliedFilters === 0 ? null : <FilterTip>{selectedLabel}</FilterTip>}
         ToggleIcon={appliedFilters == 0 ? PlusIcon : undefined}
@@ -54,6 +64,7 @@ export default function AdBreakdownFilter(props: {
         icon={appliedFilters > 0 ? FunnelIcon : null}
         iconProps={{ className: 'text-gray-400' }}
         label={appliedFilters == 0 ? 'Add filter' : selectedLabel}
+        {...rest}
       >
         <form className='flex flex-col p-4 gap-y-4' onSubmit={applyChanges}>
           <div className={'flex flex-col gap-y-3'}>
@@ -81,9 +92,6 @@ export default function AdBreakdownFilter(props: {
               Add condition
             </Button>
             <div className={'flex gap-x-2 items-center'}>
-              <Button color='secondary' weight={'outline'} onClick={() => cancelChanges()}>
-                Cancel
-              </Button>
               <div className={'flex flex-col items-end gap-y-2'}>
                 <Button color='secondary' type='submit' isLoading={isSubmitting}>
                   Apply
@@ -110,7 +118,7 @@ export default function AdBreakdownFilter(props: {
       ) : null}
     </div>
   );
-}
+};
 
 const FilterTip: React.FC<{ children: React.ReactNode }> = (props) => {
   return (

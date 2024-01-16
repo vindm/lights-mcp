@@ -3,7 +3,7 @@ import { MeasurementOption } from '#/src/api/datamodel';
 import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/Workspace';
 import DateRangeFilter from '#/src/components/filters/DateRangeFilter';
-import AdBreakdownFilter from '#/src/components/filters/AdBreakdownFilter/AdBreakdownFilter';
+import { AdBreakdownFilter } from '#/src/components/filters/AdBreakdownFilter/AdBreakdownFilter';
 import { BreakdownSelect } from '#/src/components/filters/BreakdownSelect';
 import { AdAccountSelect } from '#/src/components/filters/AdAccountSelect';
 

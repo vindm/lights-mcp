@@ -4,15 +4,12 @@ import { breakdownLabels } from '#/src/constants/breakdown';
 import { AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
 import { FORMAT, getFullMetricValueLabel } from '#/src/components/metrics/utils';
-import { Filter } from './types';
+import { BreakdownFilter } from '../../../types/BreakdownFilter';
+import { NUMERIC_COMPARISON, STRING_COMPARISON } from './enums';
 import { NUMERIC_FORMATS, NUMERIC_OPERATOR_MATH_LABELS, STRING_OPERATOR_LABELS } from './constants';
-import {
-  NUMERIC_COMPARISON,
-  STRING_COMPARISON
-} from '#/src/components/filters/AdBreakdownFilter/enums';
 
 export const AdBreakdownFilterLabel: React.FC<{
-  value: Filter;
+  value?: BreakdownFilter;
   modelValue: AdBreakdownModelValue;
 }> = (props) => {
   const { value, modelValue } = props;
@@ -33,7 +30,7 @@ export const AdBreakdownFilterLabel: React.FC<{
   const label = Object.keys(data || {})
     .sort()
     .map((fieldOperator) => {
-      const values = data[fieldOperator];
+      const values = data?.[fieldOperator];
       const [fieldName, operator] = fieldOperator.split(':');
 
       const modelField = modelFields?.find((field) => field.propertyName === fieldName);
@@ -48,7 +45,7 @@ export const AdBreakdownFilterLabel: React.FC<{
           : STRING_OPERATOR_LABELS[operator as STRING_COMPARISON]) || operator;
 
       const valuesLabel = values
-        .map((value: string) =>
+        ?.map((value: string) =>
           modelField ? getFullMetricValueLabel(value, modelField.renderFormat as FORMAT) : value
         )
         .join(' or ');
