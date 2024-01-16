@@ -34,7 +34,12 @@ export const useBriefStreamQuery = (props) => {
 
   const { data } = useQuery<string>(
     queryKey,
-    () => queryClient.getQueryData(queryKey) || queryFn()
+    () => {
+      return queryClient.getQueryData(queryKey) || queryFn();
+    },
+    {
+      enabled: Boolean(url)
+    }
   );
 
   return {

@@ -5,13 +5,27 @@ import {
   InsightsMetricsList
 } from '#/src/components/AdCreativeInsights/InsightsMetricsList';
 import React from 'react';
+import { AdCreative } from '#/src/components/AdCreative/types';
+import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
+import { Breakdown } from '#/src/types/Breakdown';
 
-export const AdDetails = (props) => {
+export const AdDetails: React.FC<{
+  ad: AdCreative;
+  model: AdBreakdownModel;
+  isLoading?: boolean;
+}> = (props) => {
   const { ad, model } = props;
   const { data: modelFields } = useModelFieldsQuery(model.modelData.adsAccountId);
 
   const detailsKeys = Object.keys(ad || {}).filter((key) =>
-    ['adId', 'adName', 'adsetName', 'campaignName', 'facebookPageName', 'landingPage'].includes(key)
+    [
+      Breakdown.AD_ID,
+      Breakdown.AD_NAME,
+      Breakdown.ADSET_NAME,
+      Breakdown.CAMPAIGN_NAME,
+      Breakdown.FACEBOOK_PAGE_NAME,
+      Breakdown.LANDING_PAGE
+    ].includes(key as Breakdown)
   );
 
   const isLoading = !(modelFields && ad);

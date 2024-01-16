@@ -11,7 +11,7 @@ import { AdCreative } from '#/src/components/AdCreative/types';
 
 export const AdsSelector: React.FC<{
   items?: AdCreative[];
-  selected: AdCreative['adId'];
+  selected?: AdCreative['adId'];
   setSelected: (selected: AdCreative['adId']) => void;
 }> = (props) => {
   const { items = [], selected, setSelected } = props;
@@ -69,7 +69,7 @@ export const AdsSelector: React.FC<{
         selectionMode={'single'}
         selectedKeys={selectedKeys}
         hiddenKeys={hiddenKeys}
-        onAction={(selected) => setSelected(selected as string)}
+        onAction={(selected) => setSelected(selected as AdCreative['adId'])}
       />
     </Dropdown>
   );

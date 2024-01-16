@@ -1,13 +1,14 @@
 import { AdCreativeAssetType } from '#/src/components/AdCreative/enums';
+import { Breakdown } from '#/src/types/Breakdown';
 
 export type AdCreative = {
-  adId: string;
-  adName: string;
+  adId: Breakdown.AD_ID;
+  adName: Breakdown.AD_NAME;
+  landingPage: Breakdown.LANDING_PAGE;
   body: string;
   title: string;
   cta: string;
   ctaUrl?: string;
-  landingPage: string;
   thumbnailUrl: string;
 };
 

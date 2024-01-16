@@ -8,5 +8,6 @@ export enum Breakdown {
   COPY = 'body',
   HEADLINE = 'title',
   LANDING_PAGE = 'landingPage',
-  FACEBOOK_PAGE_ID = 'facebookPageId'
+  FACEBOOK_PAGE_ID = 'facebookPageId',
+  FACEBOOK_PAGE_NAME = 'facebookPageName'
 }

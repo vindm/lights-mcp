@@ -5,7 +5,6 @@ import { useAdsCreatives } from './useAdsCreatives';
 import { AdCreative, AdCreativeAsset } from './types';
 import { AdCreativeInsightType, AdFormat } from './enums';
 import { AdsSelector } from './AdsSelector';
-import { AdFormatSelector } from './AdFormatSelector';
 import { AdCreativePreview } from './AdCreativePreview';
 import { AdCreativeInsights } from '../AdCreativeInsights/AdCreativeInsights';
 import { AdCreativeInsightsSwitcher } from './AdCreativeInsightsSwitcher';
@@ -56,13 +55,9 @@ export const AdCreatives: React.FC<{
         <div className={'flex gap-2 items-center flex-wrap'}>
           {countAdId > 1 ? (
             <Skeleton active={!ads.length || !adId} width={'192px'}>
-              <AdsSelector items={ads} selected={adId || ''} setSelected={setAdId} />
+              <AdsSelector items={ads} selected={adId} setSelected={setAdId} />
             </Skeleton>
           ) : null}
-
-          {/*<Skeleton active={!ads.length}>*/}
-          {/*  <AdFormatSelector format={format} setFormat={setFormat} />*/}
-          {/*</Skeleton>*/}
 
           <Skeleton active={!ads.length || !adId}>
             <DateRangeFilter
