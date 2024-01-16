@@ -101,7 +101,7 @@ const getVisualizedItems = (
   count: number,
   lastResponseItems: MutableRefObject<string>
 ) => {
-  const responseItems = sortItems([...data.result], sort);
+  const responseItems = data.result;
 
   const visualizedItems = responseItems.filter((item) => {
     return lastResponseItems.current.split(' | ').includes(item[breakdown]);
