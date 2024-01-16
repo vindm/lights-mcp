@@ -35,7 +35,6 @@ export const ReportVisualizations: React.FC<{
 
   const modelValue = model.modelData;
   const selectedChartType = modelValue.selectedChartType;
-  const isEmptyFiltered = !isLoading && !tableData?.result.length && modelValue.filters?.length > 0;
 
   const { data: modelFields } = useModelFieldsQuery(modelValue.adsAccountId);
 
@@ -57,6 +56,8 @@ export const ReportVisualizations: React.FC<{
     visualizedMeasurementsColorScale,
     handleVisualizedMetricsChanged
   } = useVisualizationMeasurements({ model, selectedChartType });
+
+  const isEmptyFiltered = !isLoading && !tableData?.result.length && modelValue.filters?.length > 0;
 
   return (
     <div>
