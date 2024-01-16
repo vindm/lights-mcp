@@ -6,6 +6,7 @@ import DateRangeFilter from '#/src/components/filters/DateRangeFilter';
 import { AdBreakdownFilter } from '#/src/components/filters/AdBreakdownFilter/AdBreakdownFilter';
 import { BreakdownSelect } from '#/src/components/filters/BreakdownSelect';
 import { AdAccountSelect } from '#/src/components/filters/AdAccountSelect';
+import { BreakdownFilter } from '#/src/types/BreakdownFilter';
 
 export const ReportFilters: React.FC<{
   model: AdBreakdownModel;
@@ -49,7 +50,11 @@ export const ReportFilters: React.FC<{
               modelValue={modelValue}
               value={filter}
               onChange={(filter) => {
-                model.setFilters(modelValue.filters.map((f, i) => (i === index ? filter : f)));
+                const nextFilters = modelValue.filters
+                  .map((f, i) => (i === index ? filter : f))
+                  .filter(Boolean);
+
+                model.setFilters(nextFilters as BreakdownFilter[]);
               }}
             />
           ))}
@@ -59,7 +64,7 @@ export const ReportFilters: React.FC<{
           disabled={disabled}
           modelValue={modelValue}
           onChange={(filter) => {
-            model.setFilters([...modelValue.filters, filter]);
+            model.setFilters([...modelValue.filters, filter].filter(Boolean) as BreakdownFilter[]);
           }}
         />
       )}

@@ -14,7 +14,7 @@ export const AdBreakdownFilter: React.FC<
     disabled?: boolean;
     modelValue: AdBreakdownModelValue;
     value?: BreakdownFilter;
-    onChange: (value: BreakdownFilter) => void;
+    onChange: (value?: BreakdownFilter) => void;
   }
 > = (props) => {
   const { modelValue, disabled, value, onChange, ...rest } = props;
@@ -60,7 +60,7 @@ export const AdBreakdownFilter: React.FC<
         }}
         tip={appliedFilters === 0 ? null : <FilterTip>{selectedLabel}</FilterTip>}
         ToggleIcon={appliedFilters == 0 ? PlusIcon : undefined}
-        buttonProps={appliedFilters > 0 ? { className: 'pr-[30px] max-w-sm' } : undefined}
+        buttonProps={appliedFilters > 0 ? { className: 'pr-[30px] max-w-xs' } : undefined}
         icon={appliedFilters > 0 ? FunnelIcon : null}
         iconProps={{ className: 'text-gray-400' }}
         label={appliedFilters == 0 ? 'Add filter' : selectedLabel}
@@ -114,6 +114,7 @@ export const AdBreakdownFilter: React.FC<
             'absolute top-0 right-0 -transition-x-1/2 -transition-y-1/2 text-gray-500 hover:text-black'
           }
           icon={XMarkIcon}
+          onClick={() => onChange()}
         />
       ) : null}
     </div>
