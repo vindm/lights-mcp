@@ -2,7 +2,7 @@
 import { ISignUpResult } from 'amazon-cognito-identity-js';
 import AuthenticationLayout from '../../../../components/auth/AuthenticationLayout';
 import { useRouter } from 'next/navigation';
-import { SignupForm } from '#/src/components/auth/SignupForm';
+import { SignupForm } from '#/src/components/auth/steps/SignupForm';
 import { useGetInvite } from '#/src/api/invite';
 import { Spinner } from '#/packages/ui';
 import React from 'react';
@@ -34,7 +34,7 @@ export default function Page(props) {
 
   return (
     <AuthenticationLayout header={header}>
-      <SignupForm onSuccess={onSuccess} defaultValues={{ email: data!.email }} nextUrl={nextUrl} />
+      <SignupForm onNext={onSuccess} defaultValues={{ email: data!.email }} nextUrl={nextUrl} />
     </AuthenticationLayout>
   );
 }

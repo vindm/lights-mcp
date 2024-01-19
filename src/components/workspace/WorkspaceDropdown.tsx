@@ -9,18 +9,18 @@ import {
 } from '#/packages/ui';
 import { useGetWorkspaces } from '#/src/api/workspace';
 import { useWorkspace } from '../../context/session/hooks/useWorkspace';
-import { useCognitoLogout } from '../../context/session/hooks/useCognitoLogout';
 import CreateWorkspaceModal from './CreateWorkspaceModal/CreateWorkspaceModal';
+import { useRouter } from 'next/navigation';
 
 type WorkspaceDropdownProps = Omit<DropdownButtonsMenuProps, 'items' | 'button'> & {
   disableOptions?: boolean;
 };
 export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
   const { disableOptions, ...rest } = props;
+  const navigate = useRouter();
 
   const [createWorkspaceModalOpen, setCreateWorkspaceModalOpen] = useState(false);
   const { data } = useGetWorkspaces();
-  const logout = useCognitoLogout();
 
   const [workspace, setWorkspace] = useWorkspace();
 
@@ -47,10 +47,12 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
             <ArrowRightOnRectangleIcon className='h-4 w-4 text-gray-400 group-hover:text-gray-500' />
           ),
           label: 'Sign out',
-          onClick: logout
+          onClick: () => {
+            navigate.push('/logout');
+          }
         }
       ].filter(Boolean),
-    [disableOptions, logout, data]
+    [disableOptions, data]
   );
 
   return (

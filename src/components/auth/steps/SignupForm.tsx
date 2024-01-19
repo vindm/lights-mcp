@@ -1,44 +1,46 @@
-import React, { useCallback } from 'react';
+import React, { ReactNode, useCallback } from 'react';
 import { FieldValues, useForm } from 'react-hook-form';
-import { Auth } from 'aws-amplify';
-import { ISignUpResult } from 'amazon-cognito-identity-js';
-import { useRouter } from 'next/navigation';
+import { signInWithRedirect, signUp, SignUpOutput } from 'aws-amplify/auth';
 import { Alert, Button } from '#/packages/ui';
-import { useCreateAccount } from '#/src/context/session/hooks/useCreateAccount';
-import CreateAccountRequest from '#/src/context/session/types/CreateAccountRequest';
-import { useTemporaryCredentials } from '#/src/context/session/hooks/useTemporaryCredentials';
 import FbLoginIcon from '#/src/components/FbLoginIcon';
-import { useAnalytics } from '#/src/app/analytics';
+import Link from 'next/link';
 
 interface SignupFormProps {
   nextUrl?: string;
   defaultValues?: { email: string };
-  onSuccess(result: ISignUpResult | undefined): void;
+  username?: string;
+  setUsername: (v: string) => void;
+  bottom?: ReactNode;
+
+  onNext(result: SignUpOutput): void;
 }
 
 export function SignupForm(props: SignupFormProps) {
-  const createAccount = useCreateAccount();
-  const analytics = useAnalytics();
   const {
     register,
     handleSubmit,
     setError,
     formState: { errors, isSubmitting }
   } = useForm({
-    defaultValues: props.defaultValues
+    defaultValues: { email: props.username }
   });
-  const setTemporaryCredentials = useTemporaryCredentials()[1];
-  const navigate = useRouter();
   const onSubmit = useCallback(async (data: FieldValues) => {
     try {
-      const result = await createAccount(data as CreateAccountRequest);
-
-      if (!result?.userConfirmed) {
-        setTemporaryCredentials({ email: data.email!, password: data.password! });
-        navigate.replace(`/confirm?next=${props.nextUrl || '/'}`);
-      } else {
-        props.onSuccess(result);
-      }
+      const [firstName, ...lastNameParts] = data.name.split(' ');
+      const lastName = lastNameParts.join(' ');
+      const result = await signUp({
+        username: data.email,
+        password: data.password,
+        options: {
+          userAttributes: {
+            email: data.email, // optional
+            given_name: firstName, // optional - E.164 number convention
+            family_name: lastName
+          },
+          autoSignIn: true
+        }
+      });
+      props.onNext(result);
     } catch (e: any) {
       console.error(e);
       setError('root.apiError', { message: e.message });
@@ -141,7 +143,7 @@ export function SignupForm(props: SignupFormProps) {
           gap={2}
           wFull
           onClick={() => {
-            Auth.federatedSignIn({
+            signInWithRedirect({
               provider: 'Facebook',
               customState: JSON.stringify({ nextUrl: props.nextUrl })
             });
@@ -150,6 +152,7 @@ export function SignupForm(props: SignupFormProps) {
         >
           <span className='text-sm font-semibold leading-6 text-white'>Continue with Facebook</span>
         </Button>
+        {props.bottom}
       </div>
     </div>
   );

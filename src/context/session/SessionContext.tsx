@@ -3,8 +3,9 @@ import React, { ReactNode, useEffect, useState } from 'react';
 import { CognitoUser, CognitoUserSession } from 'amazon-cognito-identity-js';
 import { getWorkspaceFromLocalStorage } from '#/src/api/workspace';
 import { Workspace } from '#/src/types/Workspace';
-import { Auth } from 'aws-amplify';
 import { useAnalytics } from '#/src/app/analytics';
+import { fetchAuthSession, fetchUserAttributes, signOut } from 'aws-amplify/auth';
+import { getCurrentUser } from '@aws-amplify/auth';
 
 export interface Credentials {
   email: string;
@@ -15,7 +16,7 @@ interface SessionContextType {
   loading?: boolean;
   user: any | null;
   workspace: Workspace | null;
-  setWorkspace: (workspace: Workspace) => void;
+  setWorkspace: (workspace: Workspace | null) => void;
   setUser: (user: any) => void;
   setCognitoUser: (user: any) => void;
   setCognitoSession: (session: any) => void;
@@ -66,25 +67,25 @@ const SessionProvider: React.FC<{
   useEffect(() => {
     (async function () {
       // set authentication header
-      const cognitoUser = await Auth.currentUserPoolUser().catch(() => null);
-      const s = await Auth.currentSession().catch(() => null);
+      const cognitoUser = await getCurrentUser().catch(() => null);
+      const s = await fetchAuthSession().catch(() => null);
       setCognitoUser(cognitoUser);
       setCognitoSession(s);
-      if (s?.isValid()) {
-        const userAttributes = await Auth.currentUserInfo();
-        analytics.identify(userAttributes.attributes.sub, {
-          lastName: userAttributes.attributes.family_name,
-          firstName: userAttributes.attributes.given_name,
-          email: userAttributes.attributes.email
+      if (s) {
+        const userAttributes = await fetchUserAttributes();
+        analytics.identify(userAttributes.sub, {
+          lastName: userAttributes.family_name,
+          firstName: userAttributes.given_name,
+          email: userAttributes.email
         });
         //const attributes = cbWrapper<CognitoUserAttribute[]>(cognitoUser.getUserAttributes.bind(cognitoUser))
         const workspace = await getWorkspaceFromLocalStorage();
+        setWorkspace(workspace);
         if (workspace) {
-          setWorkspace(workspace);
           analytics.group(workspace.id, { name: workspace.name });
         }
       } else {
-        await Auth.signOut();
+        signOut();
       }
 
       setLoading(false);

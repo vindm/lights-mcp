@@ -1,6 +1,5 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Auth } from 'aws-amplify';
 import { PaperAirplaneIcon } from '@heroicons/react/20/solid';
 import { TrashIcon } from '@heroicons/react/24/outline';
 import { Button, Spinner } from '#/packages/ui';
@@ -10,14 +9,15 @@ import { useResendInvitation } from '#/src/api/invite';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { AddMemberModal } from '#/src/components/members/AddMemberModal';
 import { DeleteMemberModal } from '#/src/components/members/DeleteMemberModal';
+import { fetchUserAttributes, FetchUserAttributesOutput } from 'aws-amplify/auth';
 
 export default function Page() {
   const { data, isLoading, isSuccess } = useGetMembers();
   const [addModal, setAddModal] = useState(false);
-  const [userInfo, setUserInfo] = useState<any>();
+  const [userInfo, setUserInfo] = useState<FetchUserAttributesOutput>();
 
   useEffect(() => {
-    Auth.currentUserInfo().then((value) => setUserInfo(value));
+    fetchUserAttributes().then((value) => setUserInfo(value));
   }, []);
 
   return (
@@ -75,7 +75,7 @@ export default function Page() {
   );
 }
 
-function RenderMemberItem(props: { it: WorkspaceMember; userInfo?: any }) {
+function RenderMemberItem(props: { it: WorkspaceMember; userInfo?: FetchUserAttributesOutput }) {
   const it = props.it;
   const userInfo = props.userInfo;
   const [resendInvite] = useResendInvitation(it.inviteId!);
@@ -100,7 +100,7 @@ function RenderMemberItem(props: { it: WorkspaceMember; userInfo?: any }) {
           {it.accepted ? 'Accepted' : 'Not accepted'}
         </td>
         <td className='flex gap-1 relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-0'>
-          {it.inviteId && it.userId != userInfo?.attributes?.sub && (
+          {it.inviteId && it.userId != userInfo?.sub && (
             <Button
               isLoading={resendInvite.isLoading}
               color={resendInvite.isError ? 'callout' : 'default'}
@@ -121,7 +121,7 @@ function RenderMemberItem(props: { it: WorkspaceMember; userInfo?: any }) {
                     : 'Resend'}
             </Button>
           )}
-          {it.userId != userInfo?.attributes?.sub && (
+          {it.userId != userInfo?.sub && (
             <Button color='default' onClick={() => setDeleteModal(true)} icon={TrashIcon}>
               Remove
             </Button>

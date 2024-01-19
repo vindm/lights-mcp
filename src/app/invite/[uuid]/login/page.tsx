@@ -2,7 +2,7 @@
 import { useRouter } from 'next/navigation';
 import AuthenticationLayout from '../../../../components/auth/AuthenticationLayout';
 import { CognitoUser } from 'amazon-cognito-identity-js';
-import { LoginForm } from '#/src/components/auth/LoginForm';
+import { LoginForm } from '#/src/components/auth/steps/LoginForm';
 import { useGetInvite } from '#/src/api/invite';
 import { Spinner } from '#/packages/ui';
 import React from 'react';
@@ -33,7 +33,7 @@ function Page(props) {
 
   return (
     <AuthenticationLayout header={header}>
-      <LoginForm onSuccess={onSuccess} defaultValues={{ email: data!.email }} nextUrl={nextUrl} />
+      <LoginForm onNext={onSuccess} defaultValues={{ email: data!.email }} nextUrl={nextUrl} />
     </AuthenticationLayout>
   );
 }

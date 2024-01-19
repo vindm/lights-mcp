@@ -1,62 +1,36 @@
-import React, { useCallback } from 'react';
+import React, { ReactNode, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
-import { Auth } from 'aws-amplify';
-import { CognitoUser } from 'amazon-cognito-identity-js';
+import { signIn, signInWithRedirect, SignInOutput } from 'aws-amplify/auth';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { Alert, Button, TextInput } from '#/packages/ui';
-import { useSetCognitoUser } from '#/src/context/session/hooks/useSetCognitoUser';
-import { useSetCognitoSession } from '#/src/context/session/hooks/useSetCognitoSession';
-import { useTemporaryCredentials } from '#/src/context/session/hooks/useTemporaryCredentials';
 import FbLoginIcon from '#/src/components/FbLoginIcon';
-import backendHttpClient from '#/src/api/backendHttpClient';
-import { useAnalytics } from '#/src/app/analytics';
 
 interface LoginFormProps {
+  username?: string;
+  setUsername: (v: string) => void;
   nextUrl?: string;
-  defaultValues?: { email: string };
+  bottom?: ReactNode;
 
-  onSuccess(cognitoUser: CognitoUser): void;
+  onNext(output: SignInOutput): void;
 }
 
 export function LoginForm(props: LoginFormProps) {
-  const setCognitoUser = useSetCognitoUser();
-  const setSession = useSetCognitoSession();
-  const analytics = useAnalytics();
-  const navigate = useRouter();
   const {
     register,
     handleSubmit,
     setError,
     formState: { errors, isSubmitting }
-  } = useForm({ defaultValues: props.defaultValues });
-  const setTemporaryCredentials = useTemporaryCredentials()[1];
+  } = useForm({ defaultValues: { email: props.username } });
   const onSubmit = useCallback(async (data: any) => {
     try {
-      const user = await Auth.signIn({
+      const output = await signIn({
         username: data.email,
         password: data.password
       });
-
-      const uAttr = await Auth.currentUserInfo();
-      if (uAttr.attributes.sub) {
-        analytics.identify(uAttr.attributes.sub, {
-          lastName: uAttr.attributes.family_name,
-          firstName: uAttr.attributes.given_name,
-          email: data.email
-        });
-      }
-      setCognitoUser(user);
-      setSession(await Auth.currentSession());
-      await backendHttpClient.get('/user/me');
+      props.setUsername(data.email);
+      props.onNext(output);
     } catch (e: any) {
-      if (e.code == 'UserNotConfirmedException') {
-        // redirect to confirm
-        setTemporaryCredentials({ email: data.email, password: data.password });
-        navigate.push(`/confirm?next=${encodeURIComponent(props.nextUrl || '/')}&resend=1`);
-      } else {
-        setError('root.apiError', { message: e.message });
-      }
+      setError('root.apiError', { message: e.message });
     }
   }, []);
   return (
@@ -139,7 +113,7 @@ export function LoginForm(props: LoginFormProps) {
           wFull
           justify={'center'}
           onClick={() => {
-            Auth.federatedSignIn({
+            signInWithRedirect({
               provider: 'Facebook',
               customState: JSON.stringify({ nextUrl: props.nextUrl })
             });
@@ -148,6 +122,7 @@ export function LoginForm(props: LoginFormProps) {
         >
           <span className='text-sm font-semibold leading-6 text-white'>Continue with Facebook</span>
         </Button>
+        {props.bottom}
       </div>
     </>
   );

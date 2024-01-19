@@ -5,20 +5,19 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useAcceptInvite, useGetInvite } from '#/src/api/invite';
 import { useRouter } from 'next/navigation';
 import { Alert, Spinner } from '#/packages/ui';
-import { Auth } from 'aws-amplify';
 import { ExclamationCircleIcon } from '@heroicons/react/20/solid';
+import { fetchAuthSession } from 'aws-amplify/auth';
 
 export default function Page(props) {
   const uuid = props.params.uuid;
 
   const { data, isSuccess, isError, error: fetchingError } = useGetInvite(uuid);
-  const [error, setError] = useState<string>();
   const router = useRouter();
   const acceptInvite = useAcceptInvite();
   const successFunction = useCallback(async () => {
     if (isSuccess) {
       // check if user is logged in
-      const user = await Auth.currentUserInfo();
+      const user = await fetchAuthSession();
       if (!user) {
         // user not logged in,
         if (data.existingUser) {
@@ -28,7 +27,7 @@ export default function Page(props) {
         }
       }
       if (data?.acceptedUser) {
-        if (data?.acceptedUser == user.attributes.sub) {
+        if (data?.acceptedUser == user.userSub) {
           // invite already accepted and matching current user
           return router.push('/');
         }
