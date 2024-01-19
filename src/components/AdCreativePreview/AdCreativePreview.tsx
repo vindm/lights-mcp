@@ -1,50 +1,31 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { ParentSize } from '@visx/responsive';
 import { LoaderOverlay, Skeleton } from '#/packages/ui';
-import { FacebookFeed } from '#/src/components/AdCreative/formats/FacebookFeed';
-import { Creative } from '#/src/components/AdCreative/formats/Creative';
-import { AdFormat } from '#/src/components/AdCreative/enums';
-import { AdFormatSelector } from '#/src/components/AdCreative/AdFormatSelector';
-import type { AdCreative, AdCreativeAsset } from '#/src/components/AdCreative/types';
+import type { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
+import { AdFormat } from './types';
+import { useAdCreativePreview } from './useAdCreativePreview';
+import { AdCreativeFormatSelector } from './AdCreativeFormatSelector';
+import { FacebookFeed } from './formats/FacebookFeed';
+import { Creative } from './formats/Creative';
 
 interface AdCreativeProps {
   ad?: AdCreative;
   assets: AdCreativeAsset[];
   isLoading: boolean;
-  format?: AdFormat;
-  onAssetChange: (asset: any) => void;
+  onAssetChange: (asset: AdCreativeAsset) => void;
 }
 
 export const AdCreativePreview: React.FC<AdCreativeProps> = (props) => {
   const { ad, assets, isLoading, onAssetChange } = props;
 
-  const [asset, setAsset] = useState<AdCreativeAsset | undefined>(undefined);
-  const [format, setFormat] = useState<AdFormat>(AdFormat.CREATIVE);
-  const [isMediaLoading, setIsMediaLoading] = useState<boolean>(true);
+  const [format, setFormat] = useState<AdFormat>(AdFormat.META_FEED);
 
-  useEffect(() => {
-    setIsMediaLoading(Boolean(asset?.id));
-  }, [asset?.id]);
-
-  useEffect(() => {
-    if (isLoading) {
-      setIsMediaLoading(true);
-    }
-    if (assets) {
-      if (assets[0] !== asset) {
-        setAsset(assets[0]);
-      }
-
-      if (!assets[0]) {
-        setIsMediaLoading(false);
-      }
-    }
-  }, [isLoading, assets]);
-
-  useEffect(() => {
-    onAssetChange(asset);
-  }, [asset]);
+  const { asset, isMediaLoading, setIsMediaLoading } = useAdCreativePreview({
+    assets,
+    isLoading,
+    onAssetChange
+  });
 
   return (
     <ParentSize
@@ -55,6 +36,7 @@ export const AdCreativePreview: React.FC<AdCreativeProps> = (props) => {
           <div className={'w-full relative flex flex-1 rounded-lg'}>
             <LoaderOverlay
               size={'medium'}
+              isInitialLoading={isLoading}
               isLoading={isLoading || isMediaLoading}
               className={'rounded-lg'}
             />
@@ -62,14 +44,14 @@ export const AdCreativePreview: React.FC<AdCreativeProps> = (props) => {
             {format === AdFormat.META_FEED ? (
               <FacebookFeed
                 ad={ad}
-                asset={asset}
+                asset={isLoading ? undefined : asset}
                 width={parent.width}
                 isLoading={isLoading || isMediaLoading}
                 onLoad={() => setIsMediaLoading(false)}
               />
             ) : format === AdFormat.CREATIVE ? (
               <Creative
-                asset={asset}
+                asset={isLoading ? undefined : asset}
                 width={parent.width}
                 isLoading={isLoading || isMediaLoading}
                 onLoad={() => setIsMediaLoading(false)}
@@ -79,7 +61,7 @@ export const AdCreativePreview: React.FC<AdCreativeProps> = (props) => {
 
           <div className={'flex gap-x-2 max-w-full truncate'}>
             <Skeleton active={isLoading}>
-              <AdFormatSelector format={format} setFormat={setFormat} />
+              <AdCreativeFormatSelector format={format} setFormat={setFormat} />
             </Skeleton>
           </div>
         </>

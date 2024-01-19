@@ -5,12 +5,12 @@ import {
   InsightsMetricsList
 } from '#/src/components/AdCreativeInsights/InsightsMetricsList';
 import React from 'react';
-import { AdCreative } from '#/src/components/AdCreative/types';
+import { AdCreative } from '#/src/types/AdCreative';
 import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
 
 export const AdDetails: React.FC<{
-  ad: AdCreative;
+  ad?: AdCreative;
   model: AdBreakdownModel;
   isLoading?: boolean;
 }> = (props) => {
@@ -34,7 +34,7 @@ export const AdDetails: React.FC<{
     ? generatePlaceholderItems(6)
     : detailsKeys.map((key) => ({
         key,
-        value: ad[key]
+        value: ad?.[key]
       }));
 
   return (

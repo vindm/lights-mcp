@@ -22,11 +22,30 @@ export const generateAdBriefStream = (params: {
     ------`
   ].join('\n');
 
+  const messages = [
+    {
+      role: 'user',
+      content: [
+        {
+          type: 'text',
+          text: prompt
+        },
+        imageUrl
+          ? {
+              type: 'image_url',
+              image_url: {
+                url: imageUrl,
+                ...(detail && { detail: detail })
+              }
+            }
+          : null
+      ].filter(Boolean)
+    }
+  ];
+
   return requestGpt4vChatCompletions(
     {
-      prompt,
-      imageUrl,
-      detail
+      messages
     },
     {
       stream: true

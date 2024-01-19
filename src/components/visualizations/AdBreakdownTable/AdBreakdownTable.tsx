@@ -19,7 +19,7 @@ import {
   MetricCardProps
 } from '#/src/components/metrics/MetricCard';
 import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
-import { FORMAT, getFullMetricValueLabel } from '#/src/components/metrics/utils';
+import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
 import { ItemVisualized, MeasurementVisualized } from '../types';
 import { Thumbnail } from '../../Thumbnail';
 import {
@@ -36,6 +36,7 @@ import { AllItemsSelectionCheckbox } from './AllItemsSelectionCheckbox';
 import { ColSorter } from './ColSorter';
 import { ColResizer } from './ColResizer';
 import { CellSkeleton } from './CellSkeleton';
+import { FieldRenderFormat } from '#/src/types/ModelField';
 
 const columnHelper = createColumnHelper<any>();
 
@@ -114,7 +115,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
             return it.name;
           },
           cell: (info) => {
-            return getFullMetricValueLabel(info.getValue(), it.renderFormat as FORMAT);
+            return getFullMetricValueLabel(info.getValue(), it.renderFormat as FieldRenderFormat);
           }
         })
       ),

@@ -1,35 +1,23 @@
-import { useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import useStreamQueryFn from '#/src/hooks/useStreamQuery';
-import { AdCreativeAssetType } from '#/src/components/AdCreative/enums';
-
-const baseUrl = process.env.NEXT_PUBLIC_DOMAIN || process.env.NEXT_PUBLIC_VERCEL_URL;
+import { AdCreativeAssetType } from '#/src/types/AdCreative';
 
 export const useBriefStreamQuery = (props) => {
-  const { ad, asset, isAssetsLoading } = props;
+  const { ad, asset, isAssetLoading } = props;
 
   const queryClient = useQueryClient();
   const queryKey = ['asset-brief', asset?.id, ad?.adId];
-  const url = useMemo(() => {
-    if (isAssetsLoading || !ad) {
-      return '';
-    }
-
-    const urlObject = new URL('/api/ad-brief-stream', `https://${baseUrl}`);
-
-    if (asset?.type === AdCreativeAssetType.IMAGE && asset.source) {
-      urlObject.searchParams.append('imageUrl', asset.source);
-    }
-    urlObject.searchParams.append('title', ad.title);
-    urlObject.searchParams.append('body', ad.body);
-    urlObject.searchParams.append('cta', ad.cta || 'Learn more');
-
-    return urlObject.toString();
-  }, [ad, asset, isAssetsLoading]);
 
   const { queryFn, error, isLoading } = useStreamQueryFn({
     queryKey,
-    url
+    url: '/api/ad-brief-stream',
+    method: 'POST',
+    body: JSON.stringify({
+      imageUrl: asset?.type === AdCreativeAssetType.IMAGE ? asset.source : null,
+      title: ad.title,
+      body: ad.body,
+      cta: ad.cta || 'Learn more'
+    })
   });
 
   const { data } = useQuery<string>(
@@ -38,7 +26,7 @@ export const useBriefStreamQuery = (props) => {
       return queryClient.getQueryData(queryKey) || queryFn();
     },
     {
-      enabled: Boolean(url)
+      enabled: Boolean(!isAssetLoading && ad)
     }
   );
 

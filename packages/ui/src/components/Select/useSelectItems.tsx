@@ -12,9 +12,9 @@ export const useSelectItems = (props: { options: SelectOption[] }): IMenuItem[] 
         label: (
           <div className={'flex flex-1 gap-x-2 items-center truncate max-w-full'}>
             {typeof option.imgSrc === 'string' ? (
-              <img className='h-5 w-5 text-gray-500' aria-hidden='true' src={option.imgSrc} />
+              <img className='h-4 w-4 text-gray-500' aria-hidden='true' src={option.imgSrc} />
             ) : typeof option.imgSrc === 'function' ? (
-              <option.imgSrc className='h-5 w-5 text-gray-500' aria-hidden='true' />
+              <option.imgSrc className='h-4 w-4 text-gray-500' aria-hidden='true' />
             ) : (
               option.imgSrc
             )}

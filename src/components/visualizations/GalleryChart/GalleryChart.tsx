@@ -10,7 +10,6 @@ import { classNames, truncateText, Skeleton, LoaderOverlay } from '#/packages/ui
 import { MeasurementOption, ModelFields } from '#/src/api/datamodel';
 import { ChartType } from '#/src/types/ChartType';
 import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
-import { AdCreativeAssetType } from '#/src/components/AdCreative/enums';
 import { MetricsTags, MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
 import { MetricsList } from '#/src/components/metrics/MetricsList';
 import { useVisualizationQueryResult } from '#/src/components/visualizations/useVisualizationQueryResult';
@@ -21,6 +20,7 @@ import { EmptyChart } from '../EmptyChart';
 import { ChartLayout } from '../ChartLayout';
 import { GALLERY_METRICS_LIMIT } from './utils';
 import { usePlaceholder } from './usePlaceholder';
+import { AdCreativeAssetType } from '#/src/types/AdCreative';
 
 type GalleryChartProps = {
   model: AdBreakdownModel;

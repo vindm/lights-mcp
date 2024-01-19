@@ -1,6 +1,6 @@
 import React from 'react';
-import { AdCreativeMedia } from '#/src/components/AdCreative/AdCreativeAsset';
-import type { AdCreativeAsset } from '#/src/components/AdCreative/types';
+import type { AdCreativeAsset } from '#/src/types/AdCreative';
+import { AdCreativeMedia } from '../AdCreativeMedia';
 
 export const Creative: React.FC<{
   asset?: AdCreativeAsset;

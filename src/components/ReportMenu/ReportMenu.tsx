@@ -188,11 +188,7 @@ export default function ReportMenu() {
                 <Placeholder node={node} depth={depth} />
               )}
               onDrop={handleDrop}
-              canDrop={(_, { dragSource, dropTargetId }) => {
-                if (dragSource?.parent === dropTargetId) {
-                  return true;
-                }
-              }}
+              canDrop={(_, { dragSource, dropTargetId }) => dragSource?.parent === dropTargetId}
               classes={{
                 root: 'h-full rounded-md',
                 listItem: 'rounded-md',

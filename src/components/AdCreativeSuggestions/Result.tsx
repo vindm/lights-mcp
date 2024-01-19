@@ -1,0 +1,58 @@
+import React from 'react';
+import Markdown from 'react-markdown';
+import { Loader } from '#/packages/ui';
+import type { AdCreative } from '#/src/types/AdCreative';
+import type { AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
+import { useAdCreativeSuggestionStreamQuery } from './useAdCreativeSuggestionsStreamQuery';
+
+export const Result: React.FC<{
+  modelData: AdBreakdownModelValue;
+  metric?: string;
+  ad: AdCreative & { imageUrl?: string };
+  refAds: (AdCreative & { imageUrl?: string })[];
+  isLoading?: boolean;
+}> = (props) => {
+  const { modelData, metric, ad, refAds, isLoading } = props;
+
+  const {
+    data: suggestion,
+    error,
+    isLoading: isResultLoading
+  } = useAdCreativeSuggestionStreamQuery({
+    modelData,
+    metric,
+    ad,
+    refAds,
+    isLoading
+  });
+
+  return isLoading || (isResultLoading && !suggestion) ? (
+    <div className={'flex flex-col h-full flex-1 items-center justify-center gap-y-2 pb-[70px]'}>
+      <span>Generating recommendations...</span>
+      <Loader size={'large'} />
+    </div>
+  ) : error ? (
+    <div className={'flex flex-col h-full flex-1 items-center justify-center gap-y-2'}>
+      <p>Something went wrong</p>
+    </div>
+  ) : (
+    <div className={'min-h-full flex flex-col p-6'}>
+      <div
+        className={
+          '[&>h3:not(:first-child)]:pt-6 [&>h3:not(:first-child)]:mt-6 [&>h3:not(:first-child)]:border-t'
+        }
+      >
+        <Markdown
+          components={{
+            p: (props) => <p className={'text-sm text-gray-700 mb-3'} {...props} />,
+            li: (props) => <li className={'text-sm text-gray-700 my-1'} {...props} />,
+            h3: (props) => <h3 className={'text-sm font-bold text-gray-700 mb-3'} {...props} />,
+            h4: (props) => <h4 className={'text-sm font-medium text-gray-900 mb-2'} {...props} />
+          }}
+        >
+          {suggestion as string}
+        </Markdown>
+      </div>
+    </div>
+  );
+};

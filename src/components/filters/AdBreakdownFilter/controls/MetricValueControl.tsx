@@ -2,14 +2,14 @@ import React from 'react';
 import { TextInputProps } from '#/packages/ui';
 import { AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
 import { useModelFieldsQuery } from '#/src/api/datamodel';
-import { FORMAT } from '#/src/components/metrics/utils';
 import { NumericValueControl } from './NumericValueControl';
 import { StringValueControl } from './StringValueControl';
 import { NUMERIC_FORMATS } from '../constants';
+import { FieldRenderFormat } from '#/src/types/ModelField';
 
 const UNITS = {
-  [FORMAT.USD]: '$',
-  [FORMAT.PERCENTAGE]: '%'
+  [FieldRenderFormat.USD]: '$',
+  [FieldRenderFormat.PERCENTAGE]: '%'
 };
 
 export const MetricValueControl: React.FC<
@@ -23,7 +23,7 @@ export const MetricValueControl: React.FC<
   const { data: modelFields, isLoading } = useModelFieldsQuery(modelValue?.adsAccountId);
 
   const field = modelFields?.find((field) => field.propertyName === fieldName);
-  const format = field?.renderFormat as FORMAT;
+  const format = field?.renderFormat as FieldRenderFormat;
 
   if (isLoading) {
     return <div></div>;

@@ -1,15 +1,15 @@
 import React from 'react';
 import Markdown from 'react-markdown';
 import { Loader } from '#/packages/ui';
-import { AdCreative, AdCreativeAsset } from '#/src/components/AdCreative/types';
+import { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
 import { useBriefStreamQuery } from './useBriefStreamQuery';
 
 export const BriefStream: React.FC<{
   ad?: AdCreative;
   asset?: AdCreativeAsset;
-  isAssetsLoading?: boolean;
+  isAssetLoading?: boolean;
 }> = (props) => {
-  const { ad, asset, isAssetsLoading } = props;
+  const { ad, asset, isAssetLoading } = props;
 
   const {
     data: brief,
@@ -18,7 +18,7 @@ export const BriefStream: React.FC<{
   } = useBriefStreamQuery({
     ad,
     asset,
-    isAssetsLoading
+    isAssetLoading
   });
 
   return isLoading && !brief ? (
@@ -27,7 +27,7 @@ export const BriefStream: React.FC<{
       <Loader size={'large'} />
     </div>
   ) : error ? (
-    <div>
+    <div className={'flex flex-col h-full flex-1 items-center justify-center gap-y-2'}>
       <p>Something went wrong</p>
     </div>
   ) : (

@@ -1,7 +1,8 @@
 import React from 'react';
 import { Skeleton } from '#/packages/ui';
 import { ModelFields } from '#/src/api/datamodel';
-import { FORMAT, getFullMetricValueLabel } from '#/src/components/metrics/utils';
+import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
+import { FieldRenderFormat } from '#/src/types/ModelField';
 
 export const InsightsMetricsList: React.FC<{
   items: { key: string; value: any; name?: string }[];
@@ -27,7 +28,7 @@ export const InsightsMetricsList: React.FC<{
             <div className={'w-1/2 truncate'}>
               <Skeleton active={Boolean(loading)}>
                 <span className={'text-sm truncate'}>
-                  {getFullMetricValueLabel(item.value, field?.renderFormat as FORMAT)}
+                  {getFullMetricValueLabel(item.value, field?.renderFormat as FieldRenderFormat)}
                 </span>
               </Skeleton>
             </div>
@@ -38,7 +39,7 @@ export const InsightsMetricsList: React.FC<{
   );
 };
 
-export const generatePlaceholderItems = (count) =>
+export const generatePlaceholderItems = (count: number) =>
   new Array(count).fill('').map((_, i) => ({
     key: `placeholder-${i}`,
     group: 'Performance',

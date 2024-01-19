@@ -17,20 +17,20 @@ export type DropdownProps = Pick<
   | 'isLoading'
   | 'isStatic'
   | 'tip'
-> & {
-  type?: 'dialog' | 'menu';
-  className?: string;
-  open?: boolean;
-  disabled?: boolean;
-  placement?: PopoverProps['placement'];
-  label?: React.ReactNode;
-  withChevron?: boolean;
-  width?: string;
-  Button?: React.ReactNode | React.FC<DropdownButtonProps>;
-  buttonProps?: Partial<DropdownButtonProps>;
-  children: React.ReactNode;
-  onOpenChange?: (isOpen: boolean) => void;
-};
+> &
+  Pick<PopoverProps, 'triggerRef' | 'offset' | 'crossOffset' | 'placement'> & {
+    label?: React.ReactNode;
+    type?: 'dialog' | 'menu';
+    className?: string;
+    open?: boolean;
+    disabled?: boolean;
+    withChevron?: boolean;
+    width?: string;
+    Button?: React.ReactNode | React.FC<DropdownButtonProps>;
+    buttonProps?: Partial<DropdownButtonProps>;
+    children: React.ReactNode;
+    onOpenChange?: (isOpen: boolean) => void;
+  };
 
 export const Dropdown = (props: DropdownProps) => {
   const {
@@ -42,18 +42,21 @@ export const Dropdown = (props: DropdownProps) => {
     icon,
     iconProps,
     wFull,
-    open,
+    open = false,
     tip,
     disabled,
     isLoading,
     isStatic,
     placement = 'bottom start',
+    offset,
+    crossOffset,
     label,
     withChevron,
     width,
     Button = DropdownButton,
     ToggleIcon,
     buttonProps,
+    triggerRef,
     children,
     onOpenChange
   } = props;
@@ -98,7 +101,10 @@ export const Dropdown = (props: DropdownProps) => {
         Button
       )}
       <Popover
+        triggerRef={triggerRef}
         placement={placement}
+        offset={offset}
+        crossOffset={crossOffset}
         style={{ width }}
         className={classNames(
           className,

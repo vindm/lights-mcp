@@ -3,9 +3,14 @@ import {
   NUMERIC_COMPARISON,
   STRING_COMPARISON
 } from '#/src/components/filters/AdBreakdownFilter/enums';
-import { FORMAT } from '#/src/components/metrics/utils';
+import { FieldRenderFormat } from '#/src/types/ModelField';
 
-export const NUMERIC_FORMATS = [FORMAT.USD, FORMAT.PERCENTAGE, FORMAT.NUMBER, FORMAT.FLOAT];
+export const NUMERIC_FORMATS = [
+  FieldRenderFormat.USD,
+  FieldRenderFormat.PERCENTAGE,
+  FieldRenderFormat.NUMBER,
+  FieldRenderFormat.FLOAT
+];
 
 export const METRICS_ID = 'METRICS';
 

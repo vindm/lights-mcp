@@ -17,7 +17,7 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
   const { header, items, hiddenKeys = [], selectionMode, withCheckMark } = props;
   const isHidden = items.every(
     (item) =>
-      item !== MenuSeparatorPlaceholder && Array.from(hiddenKeys).includes(item.key || item.id)
+      item !== MenuSeparatorPlaceholder && Array.from(hiddenKeys).includes(item.id as MenuKey)
   );
 
   return (
@@ -32,15 +32,15 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
           <MenuSeparator key={i} />
         ) : item.onClick || item.to ? (
           <MenuButtonItem
-            key={item.key || item.id}
+            key={item.id}
             item={item}
-            hidden={Array.from(hiddenKeys).includes(item.key || item.id)}
+            hidden={Array.from(hiddenKeys).includes(item.id as MenuKey)}
           />
         ) : (
           <MenuItem
-            key={item.key || item.id}
+            key={item.id}
             item={item}
-            hidden={Array.from(hiddenKeys).includes(item.key || item.id)}
+            hidden={Array.from(hiddenKeys).includes(item.id as MenuKey)}
             selectionMode={selectionMode}
             withCheckMark={withCheckMark}
           />

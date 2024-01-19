@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo } from 'react';
 import { Image, Video, VideoProps } from '#/packages/ui';
-import type { AdCreativeAsset } from '#/src/components/AdCreative/types';
-import { AdCreativeAssetType } from '#/src/components/AdCreative/enums';
+import type { AdCreativeAsset } from '#/src/types/AdCreative';
+import { AdCreativeAssetType } from '#/src/types/AdCreative';
 
 interface AdCreativeMediaProps {
   width: number;

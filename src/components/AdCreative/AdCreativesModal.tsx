@@ -16,6 +16,7 @@ export const AdCreativesModal: React.FC<{
   return (
     <Modal
       noPadding
+      overflowHidden
       size={'6xl'}
       show={show}
       absoluteHeader={false}

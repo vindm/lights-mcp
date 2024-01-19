@@ -3,10 +3,10 @@ import {
   MenuItem as BaseMenuItem,
   MenuItemProps as BaseMenuItemProps
 } from 'react-aria-components';
-import { CheckIcon } from '@heroicons/react/20/solid';
 import { InformationCircleIcon } from '@heroicons/react/24/outline';
 import { classNames } from '../../utils/classNames';
 import { Button, ButtonProps } from '../Button';
+import { Checkbox } from '../Checkbox';
 import { Tooltip } from '../Tooltip';
 import { IMenuItem, MenuSelectionMode } from './types';
 
@@ -30,14 +30,14 @@ export const MenuItem: React.FC<MenuItemProps> = (props) => {
     >
       {({ isSelected, isDisabled }) => (
         <MenuItemButton
+          id={`check-${item.id}`}
           selected={isSelected}
           disabled={isDisabled || item.disabled}
           selectionMode={selectionMode}
+          className={'group'}
           icon={
-            !selectionMode || !withCheckMark ? null : isSelected ? (
-              <CheckIcon className='h-4 w-4 text-gray-400' />
-            ) : (
-              <div className='h-4 w-4 inline-block'></div>
+            selectionMode !== 'multiple' ? null : (
+              <Checkbox id={`check-${item.id}`} isSelected={isSelected} />
             )
           }
         >
@@ -87,7 +87,7 @@ export const MenuItemButton: React.FC<
     <Button
       color={'neutral'}
       weight={'ghost'}
-      size={'md'}
+      size={'sm'}
       wFull
       isStatic={selected && selectionMode !== 'multiple'}
       isDisabled={disabled}

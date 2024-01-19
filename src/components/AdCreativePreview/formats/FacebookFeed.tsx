@@ -1,7 +1,7 @@
 import React from 'react';
 import { Button, Skeleton } from '#/packages/ui';
-import { AdCreativeMedia } from '#/src/components/AdCreative/AdCreativeAsset';
-import type { AdCreative, AdCreativeAsset } from '#/src/components/AdCreative/types';
+import type { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
+import { AdCreativeMedia } from '../AdCreativeMedia';
 
 export const FacebookFeed: React.FC<{
   ad?: AdCreative;
@@ -11,7 +11,7 @@ export const FacebookFeed: React.FC<{
   onLoad: () => void;
 }> = (props) => {
   const { ad, asset, width, isLoading, onLoad } = props;
-  const { title, body, landingPage, cta, ctaUrl = landingPage } = ad || {};
+  const { title, body, landingPage, cta, ctaUrl = landingPage } = (ad || {}) as AdCreative;
 
   return (
     <div className={'w-full overflow-hidden rounded-lg shadow-xl bg-white'}>

@@ -2,7 +2,11 @@ import React from 'react';
 import { ButtonGroup } from '#/packages/ui';
 import { AdCreativeInsightType } from '#/src/components/AdCreative/enums';
 
-const VIEWS = [AdCreativeInsightType.INSIGHTS, AdCreativeInsightType.BRIEF];
+const VIEWS = [
+  AdCreativeInsightType.INSIGHTS,
+  AdCreativeInsightType.BRIEF,
+  AdCreativeInsightType.SUGGESTIONS
+];
 
 const VIEWS_DECL = {
   [AdCreativeInsightType.INSIGHTS]: {
@@ -13,6 +17,11 @@ const VIEWS_DECL = {
   [AdCreativeInsightType.BRIEF]: {
     // title: 'Brief',
     label: 'Description'
+    // Icon: ArrowTrendingUpIcon
+  },
+  [AdCreativeInsightType.SUGGESTIONS]: {
+    // title: 'Brief',
+    label: 'Optimization'
     // Icon: ArrowTrendingUpIcon
   }
 };

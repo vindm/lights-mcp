@@ -1,10 +1,10 @@
 import React from 'react';
 import { PhotoIcon } from '@heroicons/react/24/outline';
 import { classNames, Select, SelectProps } from '#/packages/ui';
-import { AdFormat } from '#/src/components/AdCreative/enums';
 import FacebookImg from '#/src/assets/platforms/meta.svg';
+import { AdFormat } from './types';
 
-export const AdFormatSelector: React.FC<{
+export const AdCreativeFormatSelector: React.FC<{
   format: AdFormat;
   setFormat: (format: AdFormat) => void;
 }> = (props) => {

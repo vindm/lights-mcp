@@ -9,5 +9,6 @@ export enum Breakdown {
   HEADLINE = 'title',
   LANDING_PAGE = 'landingPage',
   FACEBOOK_PAGE_ID = 'facebookPageId',
-  FACEBOOK_PAGE_NAME = 'facebookPageName'
+  FACEBOOK_PAGE_NAME = 'facebookPageName',
+  ASSET_TYPE = 'assetType'
 }

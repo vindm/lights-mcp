@@ -77,9 +77,11 @@ export const MetricsTags = (props: MeasurementTagsProps) => {
                 slot={'remove'}
                 size={'sm'}
                 color={'neutral'}
+                plain
+                noBorder
                 weight={'inline'}
                 tip={{ content: 'Remove metric', place: 'bottom' }}
-                className={'-mx-2.5 pr-[5px] text-gray-500 hover:text-black'}
+                className={'-ml-1 -mr-2.5 pr-[5px] text-gray-500 hover:text-black'}
                 icon={XMarkIcon}
               />
             )}

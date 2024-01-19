@@ -73,11 +73,12 @@ export const Button = React.forwardRef(
       icon: initialIcon,
       iconProps,
       children,
+      component,
       className,
       ...rest
     } = props;
 
-    const Component = props.component || (href ? 'a' : AriaButton);
+    const Component = component || (href ? 'a' : AriaButton);
 
     const id = useId();
     const tooltip = getButtonTooltip({ tip, id });
@@ -105,7 +106,16 @@ export const Button = React.forwardRef(
           className={classNames(
             getButtonBaseClasses({ isDisabled, isStatic, clickArea }),
             getButtonLayoutClasses({ wFull, flex, justify }),
-            getButtonSizeClasses({ color, size, side, plain, withIcon, iconOnly }),
+            getButtonSizeClasses({
+              color,
+              weight,
+              size,
+              side,
+              plain,
+              withIcon,
+              iconOnly,
+              noBorder
+            }),
             getButtonViewClasses({ color, weight, plain, isActive, isDisabled, noBorder }),
             className
           )}

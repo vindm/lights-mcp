@@ -1,7 +1,8 @@
 import React from 'react';
 import { classNames, Skeleton } from '#/packages/ui';
 import { ModelFields } from '#/src/api/datamodel';
-import { FORMAT, getFullMetricValueLabel } from '#/src/components/metrics/utils';
+import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
+import { FieldRenderFormat } from '#/src/types/ModelField';
 
 export const MetricsList: React.FC<{
   loading?: boolean;
@@ -39,7 +40,7 @@ export const MetricsList: React.FC<{
               <span className={'ml-3 truncate'}>
                 {getFullMetricValueLabel(
                   item.value,
-                  loading ? FORMAT.STRING : (field?.renderFormat as FORMAT)
+                  loading ? FieldRenderFormat.STRING : (field?.renderFormat as FieldRenderFormat)
                 )}
               </span>
             </Skeleton>

@@ -5,7 +5,7 @@ import { AdBreakdownModel, AdBreakdownModelValue } from '../hooks/AdBreakdownMod
 import pusher from '../context/pusher';
 import httpClient from './backendHttpClient';
 import { ChartType } from '#/src/types/ChartType';
-import { FORMAT } from '#/src/components/metrics/utils';
+import { FieldRenderFormat } from '#/src/types/ModelField';
 
 export function getModelFieldsQueryKey(modelName: string) {
   return ['getModelFields', modelName];
@@ -14,13 +14,13 @@ export function getModelFieldsQueryKey(modelName: string) {
 export interface ModelFields {
   propertyName: string;
   name: string;
-  groupName?: string;
+  groupName?: 'Video' | 'Conversion' | 'Traffic' | 'Performance';
   description?: string;
   fieldType: 'DIMENSION' | 'MEASUREMENT';
   aggregationType?: 'SUM';
   sql: string;
   visible: boolean;
-  renderFormat: FORMAT;
+  renderFormat: FieldRenderFormat;
 }
 
 export function useModelFieldsQuery(accountId?: string): UseQueryResult<ModelFields[]> {
@@ -88,6 +88,7 @@ export function useGetQueryResult(
     queryKey?: any;
     select?: (data: AdBreakdownResult) => AdBreakdownResult;
     keepPreviousData?: boolean;
+    refetchOnWindowFocus?: boolean;
   }
 ): UseQueryResult<AdBreakdownResult> {
   if (!selectedChart) {
@@ -107,7 +108,8 @@ export function useGetQueryResult(
       }),
     enabled: Boolean(queryKey),
     select: opts?.select,
-    keepPreviousData: opts?.keepPreviousData
+    keepPreviousData: opts?.keepPreviousData,
+    refetchOnWindowFocus: opts?.refetchOnWindowFocus
   });
 
   useQueryResultPusher(query.data?.workflowId, queryKey);

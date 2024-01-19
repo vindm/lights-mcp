@@ -92,12 +92,11 @@ export const ReportMenuItem: React.FC<Props> = ({
   return (
     <div className={'group relative flex my-2'} style={{ paddingLeft: indent }}>
       <Button
-        size={'md'}
+        size={'sm'}
         weight={'ghost'}
         color={'neutral'}
         noBorder
         isActive={isSelected}
-        component={'button'}
         className={classNames(
           'text-left flex flex-1 pl-0 group-hover:pr-10',
           isOpen ? 'font-semibold' : 'font-medium',
@@ -107,7 +106,7 @@ export const ReportMenuItem: React.FC<Props> = ({
       >
         <div
           className={classNames(
-            'items-center text-[0] flex h-6 w-4 justify-center transition-transform duration-[linear] delay-[0.1s] rotate-0 ml-3',
+            'items-center text-[0] flex h-4 w-4 justify-center transition-transform duration-[linear] delay-[0.1s] rotate-0 ml-3',
             isOpen && 'rotate-90'
           )}
         >
@@ -126,7 +125,7 @@ export const ReportMenuItem: React.FC<Props> = ({
           flex: true,
           noBorder: true,
           className: classNames(
-            'absolute right-0 top-0 z-10 text-gray-500 mr-0.5 my-0.5 opacity-0 group-hover:opacity-100',
+            'absolute right-0 top-1/2 z-10 text-gray-500 mr-0.5 opacity-0 group-hover:opacity-100 -translate-y-1/2',
             dropOpened ? 'opacity-100' : ''
           )
         }}

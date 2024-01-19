@@ -6,11 +6,11 @@ import {
   generatePlaceholderItems,
   InsightsMetricsList
 } from '#/src/components/AdCreativeInsights/InsightsMetricsList';
-import { AdCreative } from '#/src/components/AdCreative/types';
+import { AdCreative, AdCreativeAssetType } from '#/src/types/AdCreative';
 import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
 
 export const AdMetrics: React.FC<{
-  ad: AdCreative;
+  ad?: AdCreative;
   model: AdBreakdownModel;
   isLoading?: boolean;
 }> = (props) => {
@@ -27,12 +27,13 @@ export const AdMetrics: React.FC<{
         .map((key) => {
           const field = modelFields.find((field) => field.propertyName === key);
 
-          return field
+          return field &&
+            !(ad.assetType !== AdCreativeAssetType.VIDEO && field.groupName === 'Video')
             ? {
                 key,
                 name: field.name,
                 group: field.groupName,
-                value: ad[key]
+                value: ad?.[key]
               }
             : null;
         })

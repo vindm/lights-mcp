@@ -10,7 +10,9 @@ export const breakdownLabels: Record<Breakdown, string> = {
   [Breakdown.COPY]: 'Copy',
   [Breakdown.HEADLINE]: 'Headline',
   [Breakdown.LANDING_PAGE]: 'Landing page',
-  [Breakdown.FACEBOOK_PAGE_ID]: 'Facebook page'
+  [Breakdown.FACEBOOK_PAGE_ID]: 'Facebook page',
+  [Breakdown.FACEBOOK_PAGE_NAME]: 'Facebook page',
+  [Breakdown.ASSET_TYPE]: 'Asset type'
 };
 
 export const breakdownDescriptions: Record<Breakdown, string> = {
@@ -24,5 +26,9 @@ export const breakdownDescriptions: Record<Breakdown, string> = {
   [Breakdown.HEADLINE]: 'Group together results from ads with current identical headlines.',
   [Breakdown.LANDING_PAGE]:
     'Group together results from ads that lead to current identical landing pages.',
-  [Breakdown.FACEBOOK_PAGE_ID]: ''
+  [Breakdown.FACEBOOK_PAGE_ID]:
+    'Group together results from ads with current identical Facebook pages',
+  [Breakdown.FACEBOOK_PAGE_NAME]:
+    'Group together results from ads with current identical Facebook pages',
+  [Breakdown.ASSET_TYPE]: 'Group together results from ads with current identical asset types'
 };

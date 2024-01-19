@@ -1,8 +1,13 @@
 import { useCallback, useRef } from 'react';
 import { useQueryClient, useMutation, QueryKey } from '@tanstack/react-query';
 
-export default function useStreamQueryFn(props: { url: string; queryKey: QueryKey }) {
-  const { url, queryKey } = props;
+export default function useStreamQueryFn(props: {
+  url: string;
+  queryKey: QueryKey;
+  method?: string;
+  body?: any;
+}) {
+  const { queryKey, url, method, body } = props;
 
   const queryClient = useQueryClient();
   const abortControllerRef = useRef<AbortController | null>();
@@ -18,7 +23,11 @@ export default function useStreamQueryFn(props: { url: string; queryKey: QueryKe
       const signal = controller.signal;
       abortControllerRef.current = controller;
 
-      for await (const token of getCompletion(url, signal)) {
+      for await (const token of getCompletion(url, {
+        signal,
+        method,
+        body
+      })) {
         queryClient.setQueryData<string>(queryKey, (prev) => (prev ? prev + token : token));
       }
       abortControllerRef.current = null;
@@ -33,9 +42,18 @@ export default function useStreamQueryFn(props: { url: string; queryKey: QueryKe
   return { queryFn, error, isLoading };
 }
 
-async function* getCompletion(url: string, signal?: AbortSignal) {
+async function* getCompletion(
+  url: string,
+  opts: {
+    method?: string;
+    body?: any;
+    signal?: AbortSignal;
+  }
+) {
+  const { method = 'GET', body, signal } = opts;
   const res = await fetch(url, {
-    method: 'GET',
+    method,
+    body,
     signal
   });
 

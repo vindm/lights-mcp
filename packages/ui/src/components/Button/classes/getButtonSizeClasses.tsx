@@ -1,16 +1,18 @@
 import { classNames } from '#/packages/ui';
-import { ButtonColor, ButtonSide, ButtonSize } from '../types';
+import { ButtonColor, ButtonSide, ButtonSize, ButtonWeight } from '../types';
 import { getButtonPaddingClasses } from './getButtonPaddingClasses';
 
 export const getButtonSizeClasses = (props: {
   size: ButtonSize;
   color?: ButtonColor;
+  weight?: ButtonWeight;
   side?: ButtonSide;
   plain?: boolean;
+  noBorder?: boolean;
   withIcon?: boolean;
   iconOnly?: boolean;
 }) => {
-  const { plain, size, color, side, withIcon, iconOnly } = props;
+  const { plain, size, color, weight, side, noBorder, withIcon, iconOnly } = props;
 
   if (plain) {
     return '';
@@ -20,11 +22,6 @@ export const getButtonSizeClasses = (props: {
     {
       'text-xs': size === 'xs' || size === 'sm' || size === 'md',
       'text-sm': size === 'lg' || size === 'xl'
-    },
-    {
-      'h-7': size === 'xs' || size === 'sm',
-      'h-8': size === 'md' || size === 'lg',
-      'h-10': size === 'xl'
     },
     {
       'gap-x-1.5': size === 'xs',
@@ -37,11 +34,15 @@ export const getButtonSizeClasses = (props: {
       'rounded-l': side === 'left',
       'rounded-r': side === 'right'
     },
-    getButtonPaddingClasses({
-      size,
-      color,
-      withIcon,
-      iconOnly
-    })
+    weight !== 'inline'
+      ? getButtonPaddingClasses({
+          size,
+          color,
+          weight,
+          noBorder,
+          withIcon,
+          iconOnly
+        })
+      : null
   );
 };

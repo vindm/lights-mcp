@@ -1,16 +1,24 @@
-import { AdCreativeAssetType } from '#/src/components/AdCreative/enums';
 import { Breakdown } from '#/src/types/Breakdown';
 
 export type AdCreative = {
   adId: Breakdown.AD_ID;
   adName: Breakdown.AD_NAME;
   landingPage: Breakdown.LANDING_PAGE;
+  assetType: AdCreativeAssetType;
   body: string;
   title: string;
   cta: string;
   ctaUrl?: string;
   thumbnailUrl: string;
 };
+
+export enum AdCreativeAssetType {
+  IMAGE = 'IMAGE',
+  VIDEO = 'VIDEO',
+  CAROUSEL = 'CAROUSEL',
+  MIXED = 'MIXED',
+  UNKNOWN = 'UNKNOWN'
+}
 
 export type AdCreativeAsset = { id: string; title: string } & (
   | AdCreativeImageAsset

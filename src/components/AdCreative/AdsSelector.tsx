@@ -7,7 +7,7 @@ import {
   DropdownMenuSearchField
 } from '#/packages/ui';
 import { Thumbnail } from '#/src/components/Thumbnail';
-import { AdCreative } from '#/src/components/AdCreative/types';
+import { AdCreative } from '#/src/types/AdCreative';
 
 export const AdsSelector: React.FC<{
   items?: AdCreative[];
@@ -22,13 +22,13 @@ export const AdsSelector: React.FC<{
   const options = items.map((item) => ({
     id: item.adId,
     label: (
-      <>
+      <div className={'flex items-center gap-x-2 pr-8'}>
         <Thumbnail className='h-8 w-8 rounded' src={item.thumbnailUrl} />
-        <div className={'flex flex-col gap-y-px py-0.5'}>
+        <div className={'flex flex-col gap-y-px py-0.5 items-start'}>
           <span>{item.adName}</span>
           <span className={'text-xs text-gray-500'}>{item.adId}</span>
         </div>
-      </>
+      </div>
     )
   }));
 
