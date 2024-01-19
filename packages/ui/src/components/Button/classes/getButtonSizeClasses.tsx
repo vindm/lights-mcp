@@ -24,8 +24,8 @@ export const getButtonSizeClasses = (props: {
       'text-sm': size === 'lg' || size === 'xl'
     },
     {
-      'gap-x-1.5': size === 'xs',
-      'gap-x-2': size === 'sm',
+      // 'gap-x-1.5': size === 'xs',
+      'gap-x-2': size === 'xs' || size === 'sm',
       'gap-x-2.5': size === 'md' || size === 'lg',
       'gap-x-3.5': size === 'xl'
     },

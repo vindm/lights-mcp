@@ -66,7 +66,7 @@ export const AdBreakdownFilter: React.FC<
         {...rest}
         buttonProps={{
           ...rest.buttonProps,
-          className: classNames(appliedFilters > 0 ? 'pr-[30px]' : '', rest.buttonProps?.className)
+          className: classNames(appliedFilters > 0 ? 'pr-[26px]' : '', rest.buttonProps?.className)
         }}
       >
         <form className='flex flex-col p-4 gap-y-4' onSubmit={applyChanges}>
@@ -109,12 +109,13 @@ export const AdBreakdownFilter: React.FC<
       </Dropdown>
       {appliedFilters > 0 ? (
         <Button
+          plain
           size={'sm'}
           color={'neutral'}
           weight={'inline'}
           tip={'Remove filter'}
           className={
-            'absolute top-0 right-0 -transition-x-1/2 -transition-y-1/2 text-gray-500 hover:text-black'
+            'absolute top-1/2 -right-1 -translate-x-1/2 -translate-y-1/2 text-gray-500 hover:text-black'
           }
           icon={XMarkIcon}
           onClick={() => onChange()}

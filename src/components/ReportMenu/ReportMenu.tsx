@@ -153,6 +153,7 @@ export default function ReportMenu() {
       )}
       <div className='flex pb-4 px-6'>
         <Dropdown
+          size={'md'}
           type={'menu'}
           color={'secondary'}
           disabled={!workspace?.adsAccount?.length}

@@ -158,14 +158,18 @@ export default function GalleryChart(props: GalleryChartProps) {
                   ) : (
                     <div
                       className={
-                        'bg-gray-50 flex flex-col flex-1 aspect-square items-center justify-center p-4 cursor-pointer truncate gap-y-1'
+                        'bg-gray-50 flex flex-col flex-1 aspect-square items-center justify-center p-4 cursor-pointer gap-y-1'
                       }
                       onClick={() => openData?.(item)}
                     >
                       <Skeleton active={showPlaceholder} width={'75%'}>
-                        <span className={'font-medium text-sm text-gray-900 text-center break-all'}>
+                        <p
+                          className={
+                            'font-medium text-sm text-gray-900 text-center break-all max-w-full'
+                          }
+                        >
                           {truncateText(item[loadedBreakdown] || 'None', 144)}
-                        </span>
+                        </p>
                       </Skeleton>
                       {includeThumbnail ? null : (
                         <Skeleton active={showPlaceholder}>
