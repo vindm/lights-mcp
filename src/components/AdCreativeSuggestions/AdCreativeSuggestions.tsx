@@ -35,7 +35,7 @@ export const AdCreativeSuggestions: React.FC<{
   });
 
   return (
-    <div className={'flex flex-col h-full'}>
+    <div className={'flex flex-col flex-1 h-full'}>
       <div
         ref={barRef}
         className={classNames(

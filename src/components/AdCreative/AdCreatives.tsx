@@ -103,7 +103,7 @@ export const AdCreatives: React.FC<{
         <div className={'relative flex-1'}>
           <div className={'flex absolute inset-0'}>
             <div className={'h-full w-full sm:overflow-y-auto'}>
-              <div className={'w-full pb-6'}>
+              <div className={'flex flex-col w-full pb-6 min-h-full'}>
                 {view === AdCreativeInsightType.INSIGHTS ? (
                   <AdCreativeInsights
                     ad={ad}
