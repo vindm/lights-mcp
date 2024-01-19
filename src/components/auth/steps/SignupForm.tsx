@@ -1,3 +1,4 @@
+'use client';
 import React, { ReactNode, useCallback } from 'react';
 import { FieldValues, useForm } from 'react-hook-form';
 import { signInWithRedirect, signUp, SignUpOutput } from 'aws-amplify/auth';
@@ -40,6 +41,7 @@ export function SignupForm(props: SignupFormProps) {
           autoSignIn: true
         }
       });
+      props.setUsername(data.email);
       props.onNext(result);
     } catch (e: any) {
       console.error(e);

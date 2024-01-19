@@ -1,3 +1,4 @@
+'use client';
 import { useEffect, useState } from 'react';
 import { fetchUserAttributes } from 'aws-amplify/auth';
 import backendHttpClient from '#/src/api/backendHttpClient';

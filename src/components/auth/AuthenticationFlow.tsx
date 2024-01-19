@@ -1,3 +1,4 @@
+'use client';
 import React, { ReactNode, useState } from 'react';
 import { LoginForm } from '#/src/components/auth/steps/LoginForm';
 import { SignupForm } from '#/src/components/auth/steps/SignupForm';
@@ -29,8 +30,8 @@ enum CurrentStep {
   RESET_PASSWORD = 'RESET_PASSWORD',
   CONFIRM_SIGN_IN_WITH_NEW_PASSWORD_REQUIRED = 'CONFIRM_SIGN_IN_WITH_NEW_PASSWORD_REQUIRED',
   CONFIRM_RESET_PASSWORD_WITH_CODE = 'CONFIRM_RESET_PASSWORD_WITH_CODE',
-  CONFIRM_SIGN_UP = 'CONFIRM_SIGNUP',
-  COMPLETE_AUTO_SIGN_UP = 'COMPLETE_AUTO_SIGN_UP',
+  CONFIRM_SIGN_UP = 'CONFIRM_SIGN_UP',
+  COMPLETE_AUTO_SIGN_IN = 'COMPLETE_AUTO_SIGN_IN',
   DONE = 'DONE'
 }
 
@@ -82,7 +83,7 @@ export default function AuthenticationFlow(props: AuthenicationFlowProps) {
           setUsername={setUsername}
           nextUrl={nextUrl}
           onNext={onSignUpNext}
-          bottom={props.loginBottom}
+          bottom={props.signupBottom}
         />
       )}
       {currentStep == CurrentStep.RESET_PASSWORD && (
@@ -98,7 +99,7 @@ export default function AuthenticationFlow(props: AuthenicationFlowProps) {
       {currentStep == CurrentStep.CONFIRM_SIGN_UP && (
         <ConfirmSignupForm username={username!} shouldResend={false} onNext={onSignUpNext} />
       )}
-      {currentStep == CurrentStep.COMPLETE_AUTO_SIGN_UP && (
+      {currentStep == CurrentStep.COMPLETE_AUTO_SIGN_IN && (
         <AuthAutoSigninStep onNext={onLoginNext} />
       )}
       {currentStep == CurrentStep.DONE && <AuthDoneStep nextUrl={nextUrl} />}

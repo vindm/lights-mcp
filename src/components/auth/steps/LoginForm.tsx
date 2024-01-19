@@ -1,3 +1,4 @@
+'use client';
 import React, { ReactNode, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
 import { signIn, signInWithRedirect, SignInOutput } from 'aws-amplify/auth';

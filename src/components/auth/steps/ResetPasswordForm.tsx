@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { FieldValues, useForm } from 'react-hook-form';
 import Link from 'next/link';
 import { ArrowLeftIcon } from '@heroicons/react/20/solid';
@@ -54,7 +54,14 @@ export default function ResetPasswordForm(props: ForgotPasswordFormProps) {
       </div>
       {errors.root?.apiError && <Alert>{errors?.root?.apiError?.message?.toString()}</Alert>}
       <div>
-        <Button size='md' color='primary' type='submit' isLoading={isSubmitting} wFull>
+        <Button
+          size='lg'
+          color='primary'
+          type='submit'
+          isLoading={isSubmitting}
+          wFull
+          justify={'center'}
+        >
           {isSubmitting ? 'Submitting...' : 'Forgot password'}
         </Button>
       </div>

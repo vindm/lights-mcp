@@ -1,6 +1,6 @@
 'use client';
 import { FieldValues, useForm } from 'react-hook-form';
-import { useCallback } from 'react';
+import React, { useCallback } from 'react';
 import { confirmResetPassword, getCurrentUser, resetPassword } from '@aws-amplify/auth';
 import { signIn, SignInOutput } from 'aws-amplify/auth';
 import { Alert, Button } from '#/packages/ui';
@@ -74,8 +74,15 @@ export default function ConfirmResetPasswordAndSignInForm(props: ConfirmPassword
       {errors.root?.apiError && <Alert>{errors?.root?.apiError?.message?.toString()}</Alert>}
 
       <div>
-        <Button size='md' color='primary' type='submit' isLoading={isSubmitting} wFull>
-          {isSubmitting ? 'Resetting...' : 'Reset password'}
+        <Button
+          size='lg'
+          color='primary'
+          type='submit'
+          isLoading={isSubmitting}
+          wFull
+          justify={'center'}
+        >
+          {isSubmitting ? 'Submitting...' : 'Set new password'}
         </Button>
       </div>
     </form>

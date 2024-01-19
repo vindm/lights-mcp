@@ -28,11 +28,7 @@ export default function ConfirmSignupForm(props: ConfirmSignupFormProps) {
       const res = await confirmSignUp({ username: props.username, confirmationCode: data.code });
       props.onNext(res);
     } catch (e: any) {
-      if (e.name == 'CodeMismatchException') {
-        setError('root.apiError', { ...e, message: e.message });
-      } else {
-        setError('root.apiError', e);
-      }
+      setError('root.apiError', { ...e, message: e.message });
     }
   }, []);
 
