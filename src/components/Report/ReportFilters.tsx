@@ -1,12 +1,12 @@
 import React from 'react';
 import { MeasurementOption } from '#/src/api/datamodel';
-import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/Workspace';
 import DateRangeFilter from '#/src/components/filters/DateRangeFilter';
 import { AdBreakdownFilter } from '#/src/components/filters/AdBreakdownFilter/AdBreakdownFilter';
 import { BreakdownSelect } from '#/src/components/filters/BreakdownSelect';
 import { AdAccountSelect } from '#/src/components/filters/AdAccountSelect';
 import { BreakdownFilter } from '#/src/types/BreakdownFilter';
+import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 
 export const ReportFilters: React.FC<{
   model: AdBreakdownModel;

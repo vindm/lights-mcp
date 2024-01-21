@@ -1,13 +1,13 @@
 import React from 'react';
 import { useModelFieldsQuery } from '#/src/api/datamodel';
 import { breakdownLabels } from '#/src/constants/breakdown';
-import { AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
 import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
 import { BreakdownFilter } from '../../../types/BreakdownFilter';
 import { NUMERIC_COMPARISON, STRING_COMPARISON } from './enums';
 import { NUMERIC_FORMATS, NUMERIC_OPERATOR_MATH_LABELS, STRING_OPERATOR_LABELS } from './constants';
 import { FieldRenderFormat } from '#/src/types/ModelField';
+import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
 
 export const AdBreakdownFilterLabel: React.FC<{
   value?: BreakdownFilter;

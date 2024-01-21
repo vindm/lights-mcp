@@ -2,13 +2,13 @@ import React from 'react';
 import { Controller } from 'react-hook-form';
 import { TrashIcon } from '@heroicons/react/24/outline';
 import { Button, classNames } from '#/packages/ui';
-import { AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
 import {
   ComparisonOperatorControl,
   ConjunctionOperatorControl,
   PropertyControl,
   ValueControl
 } from './controls';
+import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
 
 export const AdBreakdownFilterCondition: React.FC<{
   modelValue: AdBreakdownModelValue;

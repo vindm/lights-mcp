@@ -1,11 +1,11 @@
 import React from 'react';
 import { TextInputProps } from '#/packages/ui';
-import { AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
 import { useModelFieldsQuery } from '#/src/api/datamodel';
 import { NumericValueControl } from './NumericValueControl';
 import { StringValueControl } from './StringValueControl';
 import { NUMERIC_FORMATS } from '../constants';
 import { FieldRenderFormat } from '#/src/types/ModelField';
+import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
 
 const UNITS = {
   [FieldRenderFormat.USD]: '$',

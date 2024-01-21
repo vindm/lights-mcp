@@ -1,9 +1,9 @@
 import { MutableRefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { scaleOrdinal } from '@visx/scale';
 import { AdBreakdownResult, useGetQueryResult } from '#/src/api/datamodel';
-import { AdBreakdownModel, AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
 import { ItemVisualized } from '#/src/components/visualizations/types';
 import { ChartType } from '#/src/types/ChartType';
+import { AdBreakdownModel, AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
 
 export const useVisualizationData = (props: {
   model: AdBreakdownModel;

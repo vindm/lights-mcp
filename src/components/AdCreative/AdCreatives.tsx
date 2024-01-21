@@ -3,7 +3,6 @@ import { Skeleton } from '#/packages/ui';
 import { useFindMetaAssets, useGetQueryResult } from '#/src/api/datamodel';
 import { ChartType } from '#/src/types/ChartType';
 import { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
-import { AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
 import { useAdCreativeModel } from '#/src/hooks/useAdCreativeModel';
 import DateRangeFilter from '#/src/components/filters/DateRangeFilter';
 import { AdCreativeSuggestions } from '#/src/components/AdCreativeSuggestions/AdCreativeSuggestions';
@@ -13,6 +12,7 @@ import { AdCreativePreview } from '#/src/components/AdCreativePreview/AdCreative
 import { AdCreativeInsightType } from './enums';
 import { AdsSelector } from './AdsSelector';
 import { AdCreativeInsightsSwitcher } from './AdCreativeInsightsSwitcher';
+import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
 
 export const AdCreatives: React.FC<{
   adBreakdownData: any;

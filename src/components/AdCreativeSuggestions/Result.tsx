@@ -2,8 +2,8 @@ import React from 'react';
 import Markdown from 'react-markdown';
 import { Loader } from '#/packages/ui';
 import type { AdCreative } from '#/src/types/AdCreative';
-import type { AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
 import { useAdCreativeSuggestionStreamQuery } from './useAdCreativeSuggestionsStreamQuery';
+import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
 
 export const Result: React.FC<{
   modelData: AdBreakdownModelValue;

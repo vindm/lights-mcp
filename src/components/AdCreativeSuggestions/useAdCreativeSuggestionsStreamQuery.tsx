@@ -4,8 +4,8 @@ import type { AdCreative } from '#/src/types/AdCreative';
 import { NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
 import useStreamQueryFn from '#/src/hooks/useStreamQuery';
 import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
-import { AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
 import { useModelFieldsQuery } from '#/src/api/datamodel';
+import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
 
 const normalizeAdData = (ad: AdCreative & { imageUrl?: string }, modelFields?: ModelFields[]) => ({
   title: ad.title,

@@ -1,8 +1,8 @@
 import React from 'react';
-import type { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
 import type { AdCreative } from '#/src/types/AdCreative';
 import { AdDetails } from '#/src/components/AdCreativeInsights/AdDetails';
 import { AdMetrics } from '#/src/components/AdCreativeInsights/AdMetrics';
+import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 
 export const AdCreativeInsights: React.FC<{
   ad?: AdCreative;

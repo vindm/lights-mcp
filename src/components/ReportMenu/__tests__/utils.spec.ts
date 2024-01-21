@@ -11,7 +11,7 @@ import {
 import { ContentItemTreeItem } from '#/src/types/ContentItemTreeItem';
 import { ContentItem } from '#/src/types/ContentItem';
 
-import { AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
+import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
 
 const mockNode = (
   id: string | number,

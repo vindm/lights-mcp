@@ -7,7 +7,6 @@ import { Text } from '@visx/text';
 import { abbrNum, LoaderOverlay } from '#/packages/ui';
 import type { MeasurementOption, ModelFields } from '#/src/api/datamodel';
 import { ChartType } from '#/src/types/ChartType';
-import type { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
 import { getShortMetricValueLabel } from '#/src/components/metrics/utils';
 import MetricsTags, { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
 import type { ItemVisualized, MeasurementVisualized } from '../types';
@@ -29,6 +28,7 @@ import { MotionBar } from './MotionBar';
 import AdvancedBarGroup from './AdvancedBarGroup';
 import { BarChartContext } from './BarChartContext';
 import { BarGroupTooltip } from './BarGroupTooltip';
+import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 
 type BarChartProps = {
   model: AdBreakdownModel;

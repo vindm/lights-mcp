@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { AdBreakdownResult, useGetQueryResult } from '#/src/api/datamodel';
-import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
 import prepareDataForVisualization from '#/src/utils/prepareDataForVisualization';
 import { ItemVisualized } from './types';
 import { ChartType } from '#/src/types/ChartType';
+import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 
 type VisualizationState = {
   data: Record<string, any>[];

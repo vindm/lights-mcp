@@ -3,11 +3,11 @@ import React, { useState } from 'react';
 import { PlusIcon, XMarkIcon } from '@heroicons/react/20/solid';
 import { FunnelIcon } from '@heroicons/react/24/outline';
 import { Button, classNames, Dropdown, DropdownProps } from '#/packages/ui';
-import { AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
 import { BreakdownFilter } from '../../../types/BreakdownFilter';
 import { useAdBreakdownFilters } from './useAdBreakdownFilters';
 import { AdBreakdownFilterLabel } from './AdBreakdownFilterLabel';
 import { AdBreakdownFilterCondition } from './AdBreakdownFilterCondition';
+import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
 
 export const AdBreakdownFilter: React.FC<
   Omit<DropdownProps, 'children'> & {

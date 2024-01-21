@@ -12,7 +12,6 @@ import { Bar, Circle } from '@visx/shape';
 import { voronoi } from '@visx/voronoi';
 import { MeasurementOption, ModelFields } from '#/src/api/datamodel';
 import { ChartType } from '#/src/types/ChartType';
-import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
 import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
 import { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
 import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
@@ -34,6 +33,7 @@ import { AxisHeader } from '../AxisHeader';
 import { usePlaceholder } from './usePlaceholder';
 import { LineChartContext } from './LineChartContext';
 import { LinePath } from './LinePath';
+import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 
 type LineChartProps = {
   model: AdBreakdownModel;

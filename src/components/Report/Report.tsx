@@ -2,13 +2,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ParentSize } from '@visx/responsive';
 import { AdsAccount } from '#/src/types/Workspace';
-import { AdBreakdownModelValue, useAdBreakdownModel } from '../../hooks/AdBreakdownModel';
+import { useAdBreakdownModel } from '../../hooks/AdBreakdownModel';
 import AdBreakdownReportSidebar from '../AdBreakdown/AdBreakdownReportSidebar';
 import { ReportFilters } from '#/src/components/Report/ReportFilters';
 import { ReportVisualizations } from '#/src/components/Report/ReportVisualizations';
 import { AdCreativesModal } from '#/src/components/AdCreative/AdCreativesModal';
 import { ChartType } from '#/src/types/ChartType';
 import { useSearchParams } from 'next/navigation';
+import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
 
 interface ReportProps {
   block: AdBreakdownModelValue | undefined;

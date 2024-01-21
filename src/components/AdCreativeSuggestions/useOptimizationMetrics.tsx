@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { getMeasurementOptions, ModelFields, useModelFieldsQuery } from '#/src/api/datamodel';
 import { AdCreativeAsset, AdCreativeAssetType } from '#/src/types/AdCreative';
 import { FieldRenderFormat } from '#/src/types/ModelField';
-import { AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
+import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
 
 export const useOptimizationMetrics = (props: {
   modelData: AdBreakdownModelValue;

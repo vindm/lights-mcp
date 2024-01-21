@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
 import { useQuery, useQueryClient, UseQueryResult } from '@tanstack/react-query';
 import { objectHash } from '#/packages/ui';
-import { AdBreakdownModel, AdBreakdownModelValue } from '../hooks/AdBreakdownModel';
 import pusher from '../context/pusher';
 import httpClient from './backendHttpClient';
 import { ChartType } from '#/src/types/ChartType';
 import { FieldRenderFormat } from '#/src/types/ModelField';
+import { AdBreakdownModel, AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
 
 export function getModelFieldsQueryKey(modelName: string) {
   return ['getModelFields', modelName];

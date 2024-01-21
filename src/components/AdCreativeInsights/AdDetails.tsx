@@ -6,8 +6,8 @@ import {
 } from '#/src/components/AdCreativeInsights/InsightsMetricsList';
 import React from 'react';
 import { AdCreative } from '#/src/types/AdCreative';
-import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
+import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 
 export const AdDetails: React.FC<{
   ad?: AdCreative;

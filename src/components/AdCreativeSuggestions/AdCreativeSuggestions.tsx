@@ -2,11 +2,11 @@ import React, { useMemo, useRef } from 'react';
 import { classNames, MenuKey } from '#/packages/ui';
 import type { ModelFields } from '#/src/api/datamodel';
 import type { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
-import type { AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
 import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
 import { useAdsCreativesForSuggestions } from './useAdsCreativesForSuggestions';
 import { useOptimizationMetrics } from './useOptimizationMetrics';
 import { Result } from './Result';
+import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
 
 export const AdCreativeSuggestions: React.FC<{
   ad: AdCreative;

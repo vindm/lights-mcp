@@ -7,7 +7,7 @@ import {
   InsightsMetricsList
 } from '#/src/components/AdCreativeInsights/InsightsMetricsList';
 import { AdCreative, AdCreativeAssetType } from '#/src/types/AdCreative';
-import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
+import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 
 export const AdMetrics: React.FC<{
   ad?: AdCreative;

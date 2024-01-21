@@ -2,8 +2,8 @@
 import React from 'react';
 import { classNames, Skeleton } from '#/packages/ui';
 import { ReportViewSwitcher } from '#/src/components/Report/ReportViewSwitcher';
-import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
+import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 
 export interface ChartLayoutProps {
   children: React.ReactNode;

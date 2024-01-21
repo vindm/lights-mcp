@@ -12,7 +12,6 @@ import { AdBreakdownResult, MeasurementOption, ModelFields } from '#/src/api/dat
 import { FieldQuery } from '#/src/types/FieldQuery';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
-import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
 import {
   getMetricCardDataFromField,
   MetricCard,
@@ -37,6 +36,7 @@ import { ColSorter } from './ColSorter';
 import { ColResizer } from './ColResizer';
 import { CellSkeleton } from './CellSkeleton';
 import { FieldRenderFormat } from '#/src/types/ModelField';
+import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 
 const columnHelper = createColumnHelper<any>();
 

@@ -11,11 +11,11 @@ import {
   matchMenuItem,
   useSelectItems
 } from '#/packages/ui';
-import { AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
 import { getMeasurementOptions, useModelFieldsQuery } from '#/src/api/datamodel';
 import { BREAKDOWN_FIELDS, METRICS_ID } from '../constants';
 import { breakdownLabels } from '#/src/constants/breakdown';
 import { Breakdown } from '#/src/types/Breakdown';
+import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
 
 const fieldItems: SelectOption[] = BREAKDOWN_FIELDS.reduce(
   (acc, breakdown) => [

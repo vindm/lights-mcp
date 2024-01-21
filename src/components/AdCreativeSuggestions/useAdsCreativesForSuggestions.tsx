@@ -2,8 +2,8 @@ import { useEffect, useMemo } from 'react';
 import { useGetQueryResult } from '#/src/api/datamodel';
 import { ChartType } from '#/src/types/ChartType';
 import { AdCreative } from '#/src/types/AdCreative';
-import { AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
 import { useAdCreativeModel } from '#/src/hooks/useAdCreativeModel';
+import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
 
 export const useAdsCreativesForSuggestions = (props: {
   currentAd: AdCreative;

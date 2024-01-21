@@ -1,78 +1,41 @@
-/*
-    This file translates a graphical representation of the ad breakdown into a BI query.
- */
-
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { FieldQuery } from '../types/FieldQuery';
 import { CalendarDate, getLocalTimeZone, today } from '@internationalized/date';
 import { Breakdown } from '#/src/types/Breakdown';
+import { BreakdownSort } from '#/src/types/BreakdownSort';
+import { BreakdownFilter } from '#/src/types/BreakdownFilter';
 import { Workspace } from '#/src/types/Workspace';
 import { ChartType } from '#/src/types/ChartType';
+import { FieldQuery } from '#/src/types/FieldQuery';
+import { AdBreakdownModel, AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { BAR_METRICS_LIMIT } from '#/src/components/visualizations/BarChart/utils';
 import { LINE_METRICS_LIMIT } from '#/src/components/visualizations/LineChart/uitls';
 import { GALLERY_METRICS_LIMIT } from '#/src/components/visualizations/GalleryChart/utils';
-import { BreakdownFilter } from '#/src/types/BreakdownFilter';
 
-export interface AdBreakdownModelValue {
-  workspaceId: string;
-  adsAccountId?: string;
-  selectedChartType: ChartType;
-  period: any;
-  breakdown: Breakdown;
-  sort: { field: string; direction: string }[];
-  filters: BreakdownFilter[];
-  measurements: any;
-  vizMeasurements: {
-    [key: string]: string[];
-  };
-  vizAttributes: {
-    [key: string]: string[];
-  };
-}
+export const shouldIncludeThumbnail = (breakdown: Breakdown) =>
+  [Breakdown.AD_ID, Breakdown.AD_NAME, Breakdown.VIDEO_ASSET, Breakdown.IMAGE_ASSET].includes(
+    breakdown
+  );
 
-export interface AdBreakdownModel {
-  modelData: AdBreakdownModelValue;
-  setChartType(chartType: ChartType): void;
-  setAdsAccountId(accountId: string): void;
-  setPeriod(period: any, periodStart?: Date, periodEnd?: Date): void;
-  setBreakdown(breakdown: string): void;
-  setSorting(sort: { field: string; direction: string }[]): void;
-  setFilters(filters: BreakdownFilter[]): void;
-  setMeasurements(measurements: any[]): void;
-  setVizMeasurements(viz: string, attributes: string[]): void;
-  setMultipleVizMeasurements(vizMeasurements: Record<string, string[]>): void;
-  setVizAttributes(viz: string, attributes: string[]): void;
-  includeThumbnail(): boolean;
+type DateObj = { year: number; month: number; day: number };
 
-  compileForViz(viz: ChartType): any;
-  postProcessing?(result: any[]): any[];
-}
-
-const shouldIncludeThumbnail = (breakdown: Breakdown) =>
-  [
-    Breakdown.AD_ID,
-    Breakdown.AD_NAME,
-    // Breakdown.ADSET_NAME,
-    // Breakdown.CAMPAIGN_NAME,
-    Breakdown.VIDEO_ASSET,
-    Breakdown.IMAGE_ASSET
-  ].includes(breakdown);
-
-function createDate(obj: any) {
+export function createDate(obj: DateObj) {
   return new CalendarDate(obj.year, obj.month, obj.day);
 }
 
-export function createPeriod(period: any) {
+export function createPeriod(period: { start: DateObj; end: DateObj }) {
   return { start: createDate(period.start), end: createDate(period.end) };
 }
 
-export function createInterval(days) {
+export function createInterval(days: number) {
   const t = today(getLocalTimeZone());
   return { start: t.subtract({ days }), end: t };
 }
 
-function init(value: Partial<AdBreakdownModelValue>, workspace: Workspace): AdBreakdownModelValue {
+export function init(
+  value?: Partial<AdBreakdownModelValue>,
+  workspace?: Workspace
+): AdBreakdownModelValue {
   const initValue = value || {};
 
   const barVizMeasurements = initValue.vizMeasurements?.BAR?.slice(0, BAR_METRICS_LIMIT);
@@ -84,10 +47,10 @@ function init(value: Partial<AdBreakdownModelValue>, workspace: Workspace): AdBr
   const tableVizMeasurements = initValue.vizMeasurements?.TABLE;
 
   return {
-    workspaceId: initValue.workspaceId || workspace.id,
+    workspaceId: initValue.workspaceId || workspace?.id || '',
     adsAccountId:
       initValue.adsAccountId ||
-      (workspace.adsAccount.length > 0 ? workspace.adsAccount[0].id : undefined),
+      (workspace && workspace.adsAccount.length > 0 ? workspace?.adsAccount[0].id : undefined),
     period: initValue.period?.start ? createPeriod(initValue.period) : createInterval(14),
     breakdown: initValue.breakdown || Breakdown.AD_NAME,
     measurements: [
@@ -100,7 +63,9 @@ function init(value: Partial<AdBreakdownModelValue>, workspace: Workspace): AdBr
     vizMeasurements: {
       BAR: barVizMeasurements?.length ? barVizMeasurements : ['spend', 'clicks'],
       LINE: lineVizMeasurements?.length ? lineVizMeasurements : ['spend'],
-      GALLERY: galleryVizMeasurements?.length ? galleryVizMeasurements : ['spend', 'clicks'],
+      GALLERY: galleryVizMeasurements?.length
+        ? galleryVizMeasurements
+        : ['spend', 'clicks', 'reach'],
       TABLE: tableVizMeasurements?.length ? tableVizMeasurements : ['spend', 'clicks', 'reach']
     },
     vizAttributes: {
@@ -112,7 +77,7 @@ function init(value: Partial<AdBreakdownModelValue>, workspace: Workspace): AdBr
   };
 }
 
-function createAdBreakdownObj(
+export function create(
   modelData: AdBreakdownModelValue,
   setValue: (v: AdBreakdownModelValue) => void
 ): AdBreakdownModel {
@@ -130,15 +95,15 @@ function createAdBreakdownObj(
       setValue({ ...modelData, period });
     },
 
-    setBreakdown(breakdown: string) {
+    setBreakdown(breakdown: Breakdown) {
       setValue({ ...modelData, breakdown });
     },
 
-    setSorting(sort: { field: string; direction: string }[]) {
+    setSorting(sort: BreakdownSort[]) {
       setValue({ ...modelData, sort });
     },
 
-    setFilters(filters: any[]) {
+    setFilters(filters: BreakdownFilter[]) {
       setValue({ ...modelData, filters });
     },
 
@@ -193,6 +158,7 @@ function createAdBreakdownObj(
           viz == ChartType.LINE && { name: 'dateStart', type: 'DIMENSION' },
           { name: 'countAdId' }
         ].filter(Boolean) as FieldQuery[],
+        filters: [...modelData.filters].filter(Boolean),
         sort: [
           ...modelData.sort.map((it) => ({
             name: it.field,
@@ -200,7 +166,6 @@ function createAdBreakdownObj(
             direction: it.direction
           }))
         ],
-        filters: modelData.filters,
         dateRange: {
           start: modelData.period.start.toString(),
           end: modelData.period.end.toString()
@@ -210,16 +175,22 @@ function createAdBreakdownObj(
   };
 }
 
-export function useAdBreakdownModel(modelData: null | any, updateFunction: any): AdBreakdownModel {
+export function useAdBreakdownModel(
+  modelData: Partial<AdBreakdownModelValue> | undefined,
+  updateFunction?: (model: AdBreakdownModelValue) => void,
+  initFunction = init,
+  createFunction = create
+): AdBreakdownModel {
   // need to rewrite this better, but works as a POC
   const workspace = useWorkspace()[0] as Workspace;
+  const initValue = initFunction(modelData, workspace);
 
   const modelDataRef = useRef(modelData);
-  const [model, setModel] = useState<AdBreakdownModelValue | null>(init(modelData, workspace));
+  const [model, setModel] = useState<AdBreakdownModelValue>(initValue);
 
   useEffect(() => {
     if (!modelDataRef.current && modelData) {
-      setModel(init(modelData, workspace));
+      setModel(initFunction(modelData, workspace));
       modelDataRef.current = modelData;
     }
   }, [modelData, workspace]);
@@ -229,8 +200,8 @@ export function useAdBreakdownModel(modelData: null | any, updateFunction: any):
       return;
     }
 
-    updateFunction(model);
+    updateFunction?.(model);
   }, [model]);
 
-  return useMemo(() => createAdBreakdownObj(model, setModel), [model]);
+  return useMemo(() => createFunction(model, setModel), [model]);
 }
