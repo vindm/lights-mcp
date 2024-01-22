@@ -9,12 +9,7 @@ import { AuthAutoSigninStep } from '#/src/components/auth/steps/AuthAutoSigninSt
 import AuthDoneStep from '#/src/components/auth/steps/AuthDoneStep';
 import { ResetPasswordOutput, SignInOutput, SignUpOutput } from 'aws-amplify/auth';
 import { ConfirmSignUpOutput } from '@aws-amplify/auth';
-
-export enum AuthenticationFlowType {
-  SIGNUP,
-  LOGIN,
-  RESET_PASSWORD
-}
+import { AuthenticationFlowType } from '#/src/components/auth/AuthenticationFlowType';
 
 interface AuthenicationFlowProps {
   type: AuthenticationFlowType;
@@ -65,6 +60,8 @@ export default function AuthenticationFlow(props: AuthenicationFlowProps) {
     const nextStep = output.nextStep.resetPasswordStep as CurrentStep;
     setCurrentStep(nextStep);
   }
+
+  console.log(props.type);
 
   return (
     <>

@@ -1,9 +1,7 @@
 import AuthenticationLayout from '../../../components/auth/AuthenticationLayout';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
-import AuthenticationFlow, {
-  AuthenticationFlowType
-} from '#/src/components/auth/AuthenticationFlow';
+import AuthenticationFlow from '#/src/components/auth/AuthenticationFlow';
+import { AuthenticationFlowType } from '#/src/components/auth/AuthenticationFlowType';
 
 interface PageProps {
   searchParams: { next?: string };

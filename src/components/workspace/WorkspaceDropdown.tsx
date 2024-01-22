@@ -43,18 +43,22 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
           ]
         },
         {
-          icon: <PlusIcon className='h-4 w-4 text-gray-400 group-hover:text-gray-500' />,
-          label: 'Create workspace',
-          onClick: () => setCreateWorkspaceModalOpen(true)
-        },
-        {
-          icon: (
-            <ArrowRightOnRectangleIcon className='h-4 w-4 text-gray-400 group-hover:text-gray-500' />
-          ),
-          label: 'Sign out',
-          onClick: () => {
-            navigate.push('/logout');
-          }
+          items: [
+            {
+              icon: <PlusIcon className='h-4 w-4 text-gray-400 group-hover:text-gray-500' />,
+              label: 'Create workspace',
+              onClick: () => setCreateWorkspaceModalOpen(true)
+            },
+            {
+              icon: (
+                <ArrowRightOnRectangleIcon className='h-4 w-4 text-gray-400 group-hover:text-gray-500' />
+              ),
+              label: 'Sign out',
+              onClick: () => {
+                navigate.push('/logout');
+              }
+            }
+          ]
         }
       ].filter(Boolean),
     [disableOptions, data]

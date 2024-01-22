@@ -1,10 +1,8 @@
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
 import AuthenticationLayout from '../../../components/auth/AuthenticationLayout';
-import AuthenticationFlow, {
-  AuthenticationFlowType
-} from '#/src/components/auth/AuthenticationFlow';
+import AuthenticationFlow from '#/src/components/auth/AuthenticationFlow';
 import React from 'react';
+import { AuthenticationFlowType } from '#/src/components/auth/AuthenticationFlowType';
 
 interface PageProps {
   searchParams: { next?: string };
@@ -17,7 +15,7 @@ function Page(props: PageProps) {
       <AuthenticationFlow
         type={AuthenticationFlowType.LOGIN}
         initialValues={{}}
-        nextUrl={nextUrl}
+        nextUrl={nextUrl || '/'}
         loginBottom={
           <div className='text-center mt-6'>
             <b>Not a member?</b>{' '}

@@ -11,5 +11,5 @@ export default function LogoutPage() {
       router.push('/login');
     });
   });
-  return <div />;
+  return <div>Logging out...</div>;
 }

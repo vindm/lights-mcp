@@ -3,10 +3,9 @@ import AuthenticationLayout from '../../../../components/auth/AuthenticationLayo
 import { useGetInvite } from '#/src/api/invite';
 import { Spinner } from '#/packages/ui';
 import React from 'react';
-import AuthenticationFlow, {
-  AuthenticationFlowType
-} from '#/src/components/auth/AuthenticationFlow';
+import AuthenticationFlow from '#/src/components/auth/AuthenticationFlow';
 import { getInviteUrl } from '#/src/app/invite/[uuid]/getInviteUrl';
+import { AuthenticationFlowType } from '#/src/components/auth/AuthenticationFlowType';
 
 interface PageProps {
   params: { uuid: string };
