@@ -3,12 +3,11 @@ import React, { useEffect, useState } from 'react';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import SelectWorkspaceScreen from '#/src/components/workspace/SelectWorkspaceScreen';
 import ReconnectAdAccountsScreen from '#/src/components/adAccount/ReconnectAdAccountsScreen';
-import Page from '#/src/components/Page/Page';
 
 /*
 TODO: Remove this, and move all into layout
  */
-export default function Gate(props: { children: React.ReactNode }) {
+export default function WorkspaceGate(props: { children: React.ReactNode }) {
   const fbAccount = useGetFacebookAccount();
   const [reconnectFb, setReconnectFb] = useState<boolean | undefined>(undefined);
   const [workspace] = useWorkspace();
@@ -35,7 +34,7 @@ export default function Gate(props: { children: React.ReactNode }) {
     return <ReconnectAdAccountsScreen />;
   }
 
-  return <Page>{props.children}</Page>;
+  return <>{props.children}</>;
 }
 
 function useGetFacebookAccount() {
