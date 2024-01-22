@@ -1,9 +1,3 @@
-'use client';
-import { useCognitoSession } from '../../context/session/hooks/useCognitoSession';
-import { useCognitoUser } from '../../context/session/hooks/useCognitoUser';
-import { useWorkspace } from '../../context/session/hooks/useWorkspace';
-import SelectWorkspaceScreen from '../../components/workspace/SelectWorkspaceScreen';
-import Navigate from '#/src/components/Navigate';
 import React from 'react';
 import Page from '#/src/components/Page/Page';
 import { DesktopSettingsSidebar } from '#/src/app/settings/sidebar';

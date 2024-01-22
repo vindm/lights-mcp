@@ -1,14 +1,10 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { Suspense, useEffect } from 'react';
 import { AnalyticsBrowser } from '@segment/analytics-next';
 import { usePathname, useSearchParams } from 'next/navigation';
 
 const AnalyticsContext = React.createContext<AnalyticsBrowser>(undefined!);
-
-export const Analytics = () => {
-  return null;
-};
 
 type Props = {
   writeKey: string | undefined;
@@ -16,9 +12,21 @@ type Props = {
 };
 export const AnalyticsProvider = ({ children, writeKey }: Props) => {
   const analytics = React.useMemo(() => {
-    return AnalyticsBrowser.load({ writeKey });
+    return AnalyticsBrowser.load({ writeKey: writeKey || 'NO_KEY' });
   }, [writeKey]);
 
+  return (
+    <AnalyticsContext.Provider value={analytics}>
+      <Suspense>
+        <AnalyticsPageListener analytics={analytics} />
+      </Suspense>
+      {children}
+    </AnalyticsContext.Provider>
+  );
+};
+
+function AnalyticsPageListener(props: { analytics: AnalyticsBrowser }) {
+  const analytics = props.analytics;
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
@@ -26,8 +34,8 @@ export const AnalyticsProvider = ({ children, writeKey }: Props) => {
     analytics?.page();
   }, [analytics, pathname, searchParams]);
 
-  return <AnalyticsContext.Provider value={analytics}>{children}</AnalyticsContext.Provider>;
-};
+  return <></>;
+}
 
 // Create an analytics hook that we can use with other components.
 export const useAnalytics = () => {
