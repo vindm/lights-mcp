@@ -1,14 +1,18 @@
 'use client';
 
 import AuthenticationLayout from '#/src/components/auth/AuthenticationLayout';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { useAcceptInvite, useGetInvite } from '#/src/api/invite';
 import { useRouter } from 'next/navigation';
 import { Alert, Spinner } from '#/packages/ui';
 import { ExclamationCircleIcon } from '@heroicons/react/20/solid';
 import { fetchAuthSession } from 'aws-amplify/auth';
 
-export default function Page(props) {
+interface PageProps {
+  params: { uuid: string };
+}
+
+export default function Page(props: PageProps) {
   const uuid = props.params.uuid;
 
   const { data, isSuccess, isError, error: fetchingError } = useGetInvite(uuid);
@@ -53,7 +57,7 @@ export default function Page(props) {
 
   if (acceptInvite.error) {
     // ACCEPTED INVITE ERROR
-    const status = acceptInvite.error.response.data.status;
+    const status = acceptInvite.error?.response.data.status;
     return (
       <AuthenticationLayout>
         {status == 'ACCEPTED_BY_ANOTHER_USER' && (
