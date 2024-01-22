@@ -15,7 +15,7 @@ interface PageProps {
 export default function Page(props: PageProps) {
   const uuid = props.params.uuid;
 
-  const { data, isSuccess, isError, error: fetchingError } = useGetInvite(uuid);
+  const { data, isSuccess, error: fetchingError } = useGetInvite(uuid);
   const router = useRouter();
   const acceptInvite = useAcceptInvite();
   const successFunction = useCallback(async () => {

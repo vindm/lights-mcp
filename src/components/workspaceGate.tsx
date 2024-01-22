@@ -5,7 +5,7 @@ import SelectWorkspaceScreen from '#/src/components/workspace/SelectWorkspaceScr
 import ReconnectAdAccountsScreen from '#/src/components/adAccount/ReconnectAdAccountsScreen';
 
 /*
-TODO: Remove this, and move all into layout
+TODO: Remove this, and move all into layout. Move the calls over to SSR.
  */
 export default function WorkspaceGate(props: { children: React.ReactNode }) {
   const fbAccount = useGetFacebookAccount();
