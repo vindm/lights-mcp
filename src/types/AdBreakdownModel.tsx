@@ -18,6 +18,8 @@ export interface AdBreakdownModelValue {
   vizAttributes: {
     [key: string]: string[];
   };
+
+  visualizedItems?: string[];
 }
 
 export interface AdBreakdownModel {
@@ -42,6 +44,8 @@ export interface AdBreakdownModel {
   setMultipleVizMeasurements(vizMeasurements: Record<string, string[]>): void;
 
   setVizAttributes(viz: string, attributes: string[]): void;
+
+  setVisualizedItems(items: string[]): void;
 
   includeThumbnail(): boolean;
 

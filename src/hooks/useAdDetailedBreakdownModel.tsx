@@ -18,6 +18,7 @@ function init(value: Partial<AdBreakdownModelValue>): AdBreakdownModelValue {
   return {
     ...baseInit({
       ...initValue,
+      visualizedItems: undefined,
       vizMeasurements: {
         ...initValue.vizMeasurements,
         TABLE: tableVizMeasurements?.length

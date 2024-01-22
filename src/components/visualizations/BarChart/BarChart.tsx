@@ -4,12 +4,13 @@ import { scaleBand, scaleLinear } from '@visx/scale';
 import { AxisBottom, AxisLeft, AxisRight } from '@visx/axis';
 import { Group } from '@visx/group';
 import { Text } from '@visx/text';
-import { abbrNum, LoaderOverlay } from '#/packages/ui';
+import { abbrNum } from '#/packages/ui';
 import type { MeasurementOption, ModelFields } from '#/src/api/datamodel';
+import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 import { getShortMetricValueLabel } from '#/src/components/metrics/utils';
 import MetricsTags, { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
-import type { ItemVisualized, MeasurementVisualized } from '../types';
+import type { MeasurementVisualized } from '../types';
 import {
   axisLineClassName,
   placeholderColorScale,
@@ -18,7 +19,6 @@ import {
 } from '../utils';
 import { useVisualizationQueryResult } from '../useVisualizationQueryResult';
 import { ChartLayout } from '../ChartLayout';
-import { EmptyChart } from '../EmptyChart';
 import { AxisHeader } from '../AxisHeader';
 import { BAR_METRICS_LIMIT, calculateDynamicWidth, calculateSpace } from './utils';
 import { useBarsTooltip } from './useBarsTooltip';
@@ -28,7 +28,6 @@ import { MotionBar } from './MotionBar';
 import AdvancedBarGroup from './AdvancedBarGroup';
 import { BarChartContext } from './BarChartContext';
 import { BarGroupTooltip } from './BarGroupTooltip';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 
 type BarChartProps = {
   model: AdBreakdownModel;
@@ -42,7 +41,6 @@ type BarChartProps = {
   openMedia?: (item: any) => void;
   disabled?: boolean;
   measurementOptions?: MeasurementOption[];
-  visualizedItems: ItemVisualized[];
   visualizedItemsColorScale: (key: string) => string;
   visualizedMeasurementsColorScale: (key: string) => string;
   onVisualizedMeasurementsChanged: (items: MeasurementVisualized[]) => void;
@@ -55,7 +53,6 @@ export default function BarChart(props: BarChartProps) {
     isEmptyFiltered,
     isModelUpdating,
     measurementOptions,
-    visualizedItems,
     visualizedItemsColorScale,
     visualizedMeasurementsColorScale,
     onVisualizedMeasurementsChanged,
@@ -71,16 +68,16 @@ export default function BarChart(props: BarChartProps) {
     keys: loadedKeys,
     data: loadedData,
     loadedBreakdown,
+    visualizedItems,
     includeThumbnail
   } = useVisualizationQueryResult({
     type: ChartType.BAR,
     model,
-    isModelUpdating,
-    visualizedItems
+    isModelUpdating
   });
 
   const placeholder = usePlaceholder({
-    count: countAdId || visualizedItems.length || 8,
+    count: countAdId || visualizedItems?.length || 8,
     breakdown: loadedBreakdown,
     model
   });
@@ -98,7 +95,7 @@ export default function BarChart(props: BarChartProps) {
     keys.length == 2 ? modelFields.find((it) => it.propertyName == keys[1])?.name : '';
 
   const margin = {
-    top: firstMeasurementName && secondMeasurementName ? 54 : 40,
+    top: 54,
     bottom: includeThumbnail ? 110 : 52,
     left: firstMeasurementName ? 45 : 0,
     right: secondMeasurementName ? 45 : 0
@@ -183,177 +180,170 @@ export default function BarChart(props: BarChartProps) {
           <MetricsTagsPlaceholder />
         )
       }
+      className='flex overflow-x-hidden overflow-y-hidden'
+      height={height}
+      width={props.width}
+      isLoading={isLoading}
+      isEmpty={!data?.length}
+      isEmptyFiltered={isEmptyFiltered}
+      showPlaceholder={showPlaceholder}
     >
-      <div
-        className='flex relative overflow-x-hidden'
-        style={{
-          height: `${height}px`
-        }}
-      >
-        <LoaderOverlay
-          isLoading={isLoading && !showPlaceholder}
-          isInitialLoading={isLoading && !data?.length}
-        />
-
-        {data?.length ? (
-          <BarChartContext.Provider value={contextValue}>
-            <div className={'flex w-full overflow-hidden'}>
-              {[1, 2].includes(keys.length) && (
-                <div className={'relative'}>
-                  <AxisHeader label={firstMeasurementName} top={margin.top} side={'left'} />
-                  <svg
-                    className={'sticky left-0 shrink-0'}
-                    width={margin.left}
-                    height={height}
-                    viewBox={`0 0 ${margin.left} ${height}`}
-                  >
-                    <AxisLeft
-                      scale={yScale[keys[0]]}
-                      top={margin.top}
-                      left={margin.left}
-                      axisLineClassName={axisLineClassName}
-                      tickLineProps={{ className: tickLineClassName }}
-                      tickLabelProps={{ className: tickLabelClassName }}
-                      tickFormat={(v) => axisTickFormat(keys[0], v)}
-                    />
-                  </svg>
-                </div>
-              )}
-              <div className={'overflow-x-auto'}>
+      {data?.length ? (
+        <BarChartContext.Provider value={contextValue}>
+          <div className={'flex w-full overflow-hidden'}>
+            {[1, 2].includes(keys.length) && (
+              <div className={'relative'}>
+                <AxisHeader label={firstMeasurementName} top={margin.top} side={'left'} />
                 <svg
-                  ref={containerRef}
-                  width={dynamicWidth}
+                  className={'sticky left-0 shrink-0'}
+                  width={margin.left}
                   height={height}
-                  viewBox={`0 0 ${dynamicWidth} ${height}`}
+                  viewBox={`0 0 ${margin.left} ${height}`}
                 >
-                  <AxisBottom
-                    left={0}
-                    top={yMax + margin.top}
-                    scale={xScale}
-                    numTicks={data.length}
+                  <AxisLeft
+                    scale={yScale[keys[0]]}
+                    top={margin.top}
+                    left={margin.left}
                     axisLineClassName={axisLineClassName}
                     tickLineProps={{ className: tickLineClassName }}
                     tickLabelProps={{ className: tickLabelClassName }}
-                    tickComponent={(props) => <XTick {...props} />}
+                    tickFormat={(v) => axisTickFormat(keys[0], v)}
                   />
-                  <Group top={margin.top} left={0}>
-                    <AdvancedBarGroup
-                      data={data}
-                      keys={keys}
-                      height={yMax}
-                      x0={(d) => d[loadedBreakdown]}
-                      x0Scale={xScale}
-                      x1Scale={x1Scale}
-                      yScale={yScale}
-                      color={colorScale}
-                    >
-                      {(barGroups) =>
-                        barGroups.map((barGroup, barGroupIndex) => {
-                          const onMouseMove = (e: React.PointerEvent<SVGGElement>) => {
-                            if (showPlaceholder) {
-                              return;
-                            }
-
-                            handleBarsPointerMove(e, {
-                              barGroup,
-                              adsCount: data[barGroupIndex].countAdId,
-                              breakDown: data[barGroupIndex][loadedBreakdown],
-                              thumbnailUrl: data[barGroupIndex].thumbnailUrl
-                            });
-                          };
-
-                          return (
-                            <Group
-                              key={`bar-group-${barGroup.index}-${loadedBreakdown}`}
-                              className={'fill-white cursor-pointer'}
-                              left={barGroup.x0}
-                              pointerEvents={'bounding-box'}
-                              onPointerMove={onMouseMove}
-                              onPointerLeave={hideTooltip}
-                              onClick={() => props.openData?.(data[barGroupIndex])}
-                            >
-                              <AnimatePresence>
-                                {barGroup.bars.map((bar, barIndex) => {
-                                  const index = barGroupIndex * keys.length + barIndex;
-
-                                  return (
-                                    <MotionBar
-                                      key={`bar-group-${barGroupIndex}-${barIndex}`}
-                                      x={bar.x}
-                                      y={bar.y}
-                                      yMax={yMax}
-                                      index={index}
-                                      color={bar.color}
-                                      className={showPlaceholder ? `animate-pulse` : ``}
-                                      width={bar.width}
-                                      height={bar.height}
-                                      radius={16}
-                                    />
-                                  );
-                                })}
-                              </AnimatePresence>
-                              {showPlaceholder
-                                ? null
-                                : barGroup.bars.map((bar) => (
-                                    <Text
-                                      key={`bar-group-${barGroup.index}-${barGroup.x0}-${bar.key}-b`}
-                                      x={bar.x + bar.width / 2}
-                                      y={bar.y}
-                                      className={
-                                        'fill-gray-500 stroke-white stroke-2 text-xs font-sans font-medium'
-                                      }
-                                      paintOrder={'stroke'}
-                                      dy={'-.5em'}
-                                      width={bar.width}
-                                      textAnchor='middle'
-                                    >
-                                      {getFieldLabel(bar, modelFields)}
-                                    </Text>
-                                  ))}
-                            </Group>
-                          );
-                        })
-                      }
-                    </AdvancedBarGroup>
-                  </Group>
                 </svg>
               </div>
-
-              {keys.length == 2 && (
-                <div className={'relative'}>
-                  <AxisHeader label={secondMeasurementName} top={margin.top} side={'right'} />
-                  <svg
-                    className={'sticky right-0 shrink-0'}
-                    width={margin.right}
-                    height={height}
-                    viewBox={`0 0 ${margin.right} ${height}`}
+            )}
+            <div className={'overflow-x-auto'}>
+              <svg
+                ref={containerRef}
+                width={dynamicWidth}
+                height={height}
+                viewBox={`0 0 ${dynamicWidth} ${height}`}
+              >
+                <AxisBottom
+                  left={0}
+                  top={yMax + margin.top}
+                  scale={xScale}
+                  numTicks={data.length}
+                  axisLineClassName={axisLineClassName}
+                  tickLineProps={{ className: tickLineClassName }}
+                  tickLabelProps={{ className: tickLabelClassName }}
+                  tickComponent={(props) => <XTick {...props} />}
+                />
+                <Group top={margin.top} left={0}>
+                  <AdvancedBarGroup
+                    data={data}
+                    keys={keys}
+                    height={yMax}
+                    x0={(d) => d[loadedBreakdown]}
+                    x0Scale={xScale}
+                    x1Scale={x1Scale}
+                    yScale={yScale}
+                    color={colorScale}
                   >
-                    <AxisRight
-                      top={margin.top}
-                      left={0}
-                      scale={yScale[keys[1]]}
-                      axisLineClassName={axisLineClassName}
-                      tickLineProps={{ className: tickLineClassName }}
-                      tickLabelProps={{ className: tickLabelClassName }}
-                      tickFormat={(v) => axisTickFormat(keys[1], v)}
-                    />
-                  </svg>
-                </div>
-              )}
+                    {(barGroups) =>
+                      barGroups.map((barGroup, barGroupIndex) => {
+                        const onMouseMove = (e: React.PointerEvent<SVGGElement>) => {
+                          if (showPlaceholder) {
+                            return;
+                          }
+
+                          handleBarsPointerMove(e, {
+                            barGroup,
+                            adsCount: data[barGroupIndex].countAdId,
+                            breakDown: data[barGroupIndex][loadedBreakdown],
+                            thumbnailUrl: data[barGroupIndex].thumbnailUrl
+                          });
+                        };
+
+                        return (
+                          <Group
+                            key={`bar-group-${barGroup.index}-${loadedBreakdown}`}
+                            className={'fill-white cursor-pointer'}
+                            left={barGroup.x0}
+                            pointerEvents={'bounding-box'}
+                            onPointerMove={onMouseMove}
+                            onPointerLeave={hideTooltip}
+                            onClick={() => props.openData?.(data[barGroupIndex])}
+                          >
+                            <AnimatePresence>
+                              {barGroup.bars.map((bar, barIndex) => {
+                                const index = barGroupIndex * keys.length + barIndex;
+
+                                return (
+                                  <MotionBar
+                                    key={`bar-group-${barGroupIndex}-${barIndex}`}
+                                    x={bar.x}
+                                    y={bar.y}
+                                    yMax={yMax}
+                                    index={index}
+                                    color={bar.color}
+                                    className={showPlaceholder ? `animate-pulse` : ``}
+                                    width={bar.width}
+                                    height={bar.height}
+                                    radius={16}
+                                  />
+                                );
+                              })}
+                            </AnimatePresence>
+                            {showPlaceholder
+                              ? null
+                              : barGroup.bars.map((bar) => (
+                                  <Text
+                                    key={`bar-group-${barGroup.index}-${barGroup.x0}-${bar.key}-b`}
+                                    x={bar.x + bar.width / 2}
+                                    y={bar.y}
+                                    className={
+                                      'fill-gray-500 stroke-white stroke-2 text-xs font-sans font-medium'
+                                    }
+                                    paintOrder={'stroke'}
+                                    dy={'-.5em'}
+                                    width={bar.width}
+                                    textAnchor='middle'
+                                  >
+                                    {getFieldLabel(bar, modelFields)}
+                                  </Text>
+                                ))}
+                          </Group>
+                        );
+                      })
+                    }
+                  </AdvancedBarGroup>
+                </Group>
+              </svg>
             </div>
-            <BarGroupTooltip
-              colorScale={colorScale}
-              isOpen={tooltipOpen}
-              includeThumbnail={includeThumbnail}
-              tooltipData={tooltipData}
-              position={{ x: tooltipLeft, y: tooltipTop }}
-              modelFields={modelFields}
-            />
-          </BarChartContext.Provider>
-        ) : isEmptyFiltered ? (
-          <EmptyChart />
-        ) : null}
-      </div>
+
+            {keys.length == 2 && (
+              <div className={'relative'}>
+                <AxisHeader label={secondMeasurementName} top={margin.top} side={'right'} />
+                <svg
+                  className={'sticky right-0 shrink-0'}
+                  width={margin.right}
+                  height={height}
+                  viewBox={`0 0 ${margin.right} ${height}`}
+                >
+                  <AxisRight
+                    top={margin.top}
+                    left={0}
+                    scale={yScale[keys[1]]}
+                    axisLineClassName={axisLineClassName}
+                    tickLineProps={{ className: tickLineClassName }}
+                    tickLabelProps={{ className: tickLabelClassName }}
+                    tickFormat={(v) => axisTickFormat(keys[1], v)}
+                  />
+                </svg>
+              </div>
+            )}
+          </div>
+          <BarGroupTooltip
+            colorScale={colorScale}
+            isOpen={tooltipOpen}
+            includeThumbnail={includeThumbnail}
+            tooltipData={tooltipData}
+            position={{ x: tooltipLeft, y: tooltipTop }}
+            modelFields={modelFields}
+          />
+        </BarChartContext.Provider>
+      ) : null}
     </ChartLayout>
   );
 }

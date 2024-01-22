@@ -12,15 +12,19 @@ import { AdBreakdownResult, MeasurementOption, ModelFields } from '#/src/api/dat
 import { FieldQuery } from '#/src/types/FieldQuery';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
+import { FieldRenderFormat } from '#/src/types/ModelField';
+import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import { NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
 import {
   getMetricCardDataFromField,
   MetricCard,
   MetricCardProps
 } from '#/src/components/metrics/MetricCard';
 import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
+import { Thumbnail } from '#/src/components/Thumbnail';
 import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
-import { ItemVisualized, MeasurementVisualized } from '../types';
-import { Thumbnail } from '../../Thumbnail';
+import { DEFAULT_SELECTED_ITEMS_COUNT } from '../utils';
+import { MeasurementVisualized } from '../types';
 import {
   buildPlaceholderDataFields,
   CELL_PLACEHOLDER,
@@ -35,13 +39,10 @@ import { AllItemsSelectionCheckbox } from './AllItemsSelectionCheckbox';
 import { ColSorter } from './ColSorter';
 import { ColResizer } from './ColResizer';
 import { CellSkeleton } from './CellSkeleton';
-import { FieldRenderFormat } from '#/src/types/ModelField';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 
 const columnHelper = createColumnHelper<any>();
 
 const excludedDimensions = ['countAdId', 'thumbnailUrl', 'largeThumbnailUrl'];
-const nonMetricHeders = ['adName', 'adsetName', 'campaignName', 'facebookPageName'];
 
 interface AdBreakdownTableProps {
   data?: AdBreakdownResult;
@@ -52,11 +53,8 @@ interface AdBreakdownTableProps {
   measurementOptions: MeasurementOption[];
   width: number;
   countAdId?: number;
-  visualizedItems: ItemVisualized[];
   visualizedItemsLimit: number;
   visualizedItemsColorScale: (key: string) => string;
-  onVisualizedItemsChanged: (items: ItemVisualized[]) => void;
-  onAllVisualizedItemsChanged: (items: ItemVisualized[]) => void;
   visualizedMeasurements: MeasurementVisualized[];
   visualizedMeasurementsLimit: number;
   visualizedMeasurementsColorScale: (key: string) => string;
@@ -72,16 +70,13 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     measurementOptions,
     data: queryResult,
     loading: isLoading,
-    visualizedItems,
-    visualizedItemsLimit,
+    visualizedItemsLimit = Infinity,
     visualizedItemsColorScale,
-    onVisualizedItemsChanged,
-    onAllVisualizedItemsChanged,
     visualizedMeasurements,
     visualizedMeasurementsLimit,
     visualizedMeasurementsColorScale,
     onVisualizedMeasurementsChanged,
-    countAdId = 8,
+    countAdId = DEFAULT_SELECTED_ITEMS_COUNT,
     openData,
     openMedia
   } = props;
@@ -178,7 +173,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   const handleItemSelection = (items: any[]) => {
     const rows = table.getSortedRowModel().rows;
 
-    onVisualizedItemsChanged(
+    model.setVisualizedItems(
       [...items].sort((a, b) => {
         return rows.findIndex((row) => row.original[modelData.breakdown] === a.breakDown) >
           rows.findIndex((row) => row.original[modelData.breakdown] === b.breakDown)
@@ -189,11 +184,12 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   };
 
   const handleAllItemsSelection = (isSelected: boolean) => {
-    onAllVisualizedItemsChanged(
+    model.setVisualizedItems(
       isSelected
-        ? table.getSortedRowModel().rows.map((it) => ({
-            breakDown: it.original[model.modelData.breakdown]
-          }))
+        ? table
+            .getSortedRowModel()
+            .rows.slice(0, DEFAULT_SELECTED_ITEMS_COUNT)
+            .map((it) => it.original[model.modelData.breakdown])
         : []
     );
   };
@@ -259,30 +255,36 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                     >
                       <div
                         className={classNames(
-                          header.column.getCanSort() && 'cursor-pointer select-none',
+                          !props.disabled &&
+                            header.column.getCanSort() &&
+                            'cursor-pointer select-none',
                           'group flex shrink h-10 px-3 items-center border-b border-neutral-2',
                           'border-t border-r border-neutral-2',
                           isLastHeader ? 'rounded-br' : '',
-                          isFirstHeader ? 'border-l border-neutral-2 rounded-bl' : ''
+                          isFirstHeader ? 'border-l border-neutral-2 rounded-bl' : '',
+                          props.disabled && isLastHeader ? 'rounded-r' : '',
+                          props.disabled && isFirstHeader ? 'rounded-l' : ''
                         )}
+                        onClick={
+                          !props.disabled && header.column.getCanSort()
+                            ? header.column.getToggleSortingHandler()
+                            : undefined
+                        }
                       >
-                        <div
-                          className={'flex items-center w-full truncate gap-1 h-full'}
-                          onClick={header.column.getToggleSortingHandler()}
-                        >
+                        <div className={'flex items-center w-full truncate gap-1 h-full'}>
                           {isFirstHeader ? (
                             <AllItemsSelectionCheckbox
                               isLoading={isLoading}
                               isDisabled={props.disabled}
                               label={header.column.columnDef.meta?.label}
-                              visualizedItems={visualizedItems}
+                              visualizedItems={modelData.visualizedItems}
                               onChange={handleAllItemsSelection}
                             />
                           ) : (
                             <div
                               className={'flex grow shrink truncate items-center gap-x-2 h-full'}
                             >
-                              {nonMetricHeders.includes(header.id) ? null : (
+                              {NOT_MEASURABLE_MODEL_FIELDS.includes(header.id) ? null : (
                                 <MeasurementSelectionCheckbox
                                   itemId={header.id}
                                   isLoading={isLoading}
@@ -322,7 +324,9 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                               </div>
                             </div>
                           )}
-                          {isLoading ? null : <ColSorter sortDir={header.column.getIsSorted()} />}
+                          {isLoading || props.disabled ? null : (
+                            <ColSorter sortDir={header.column.getIsSorted()} />
+                          )}
                         </div>
                         {isLastHeader ? null : (
                           <ColResizer
@@ -348,10 +352,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
               const visibleCells = row.getVisibleCells();
 
               return (
-                <tr
-                  key={row.id}
-                  className={classNames('flex w-fit', isLastRow ? '' : 'border-b border-neutral-2')}
-                >
+                <tr key={row.id} className={classNames('flex w-fit', 'border-b border-neutral-2')}>
                   {visibleCells.map((cell, cellIndex) => {
                     const isFirstCell = cellIndex === 0;
                     const isLastCell = cellIndex === visibleCells.length - 1;
@@ -388,7 +389,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                                 limit={visualizedItemsLimit}
                                 color={visualizedItemsColorScale(row.original[modelData.breakdown])}
                                 breakdown={modelData.breakdown}
-                                visualizedItems={visualizedItems}
+                                visualizedItems={modelData.visualizedItems}
                                 onVisualizedItemsChanged={handleItemSelection}
                               />
                             </div>
@@ -416,28 +417,6 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                                     {pluralize(row.original.countAdId, 'ad')}
                                   </span>
                                 )}
-                              {/*{modelData.breakdown === Breakdown.AD_ID*/}
-                              {/*  ? row.original.adName && (*/}
-                              {/*      <>*/}
-                              {/*        <span className='truncate font-medium'>*/}
-                              {/*          {row.original.adName}*/}
-                              {/*        </span>*/}
-                              {/*        <span className={'text-gray-500 text-xs my-0.5'}>*/}
-                              {/*          {flexRender(cell.column.columnDef.cell, cell.getContext())}*/}
-                              {/*        </span>*/}
-                              {/*      </>*/}
-                              {/*    )*/}
-                              {/*  : row.original.countAdId && (*/}
-                              {/*      <>*/}
-                              {/*        <span className={'truncate font-medium'}>*/}
-                              {/*          {flexRender(cell.column.columnDef.cell, cell.getContext())}*/}
-                              {/*        </span>*/}
-                              {/*        <span className='text-gray-500 text-sm'>*/}
-                              {/*          {row.original.countAdId}{' '}*/}
-                              {/*          {pluralize(row.original.countAdId, 'ad')}*/}
-                              {/*        </span>*/}
-                              {/*      </>*/}
-                              {/*    )}*/}
                             </div>
                           </div>
                         ) : (

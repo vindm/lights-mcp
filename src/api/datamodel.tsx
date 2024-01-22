@@ -5,7 +5,7 @@ import pusher from '../context/pusher';
 import httpClient from './backendHttpClient';
 import { ChartType } from '#/src/types/ChartType';
 import { FieldRenderFormat } from '#/src/types/ModelField';
-import { AdBreakdownModel, AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 
 export function getModelFieldsQueryKey(modelName: string) {
   return ['getModelFields', modelName];
@@ -56,14 +56,12 @@ export function getMeasurementOptions(
   }));
 }
 
-export function getQueryResultKey(modelData: AdBreakdownModelValue, selectedChart: string) {
+export function getQueryResultKey(model: AdBreakdownModel, selectedChart: ChartType) {
   return [
     'getQueryResult',
     objectHash({
-      ...modelData,
-      selectedChartType: null,
-      vizAttributes: modelData.vizAttributes?.[selectedChart],
-      vizMeasurements: modelData.vizMeasurements?.[selectedChart]
+      ...model.compileForViz(selectedChart),
+      selectedChartType: null
     }),
     selectedChart
   ];
@@ -86,6 +84,7 @@ export function useGetQueryResult(
   selectedChart: ChartType,
   opts?: {
     queryKey?: any;
+    enabled?: boolean;
     select?: (data: AdBreakdownResult) => AdBreakdownResult;
     keepPreviousData?: boolean;
     refetchOnWindowFocus?: boolean;
@@ -96,17 +95,12 @@ export function useGetQueryResult(
   }
 
   const queryKey =
-    opts?.queryKey ||
-    (model?.modelData ? getQueryResultKey(model.modelData, selectedChart) : undefined);
+    opts?.queryKey || (model?.modelData ? getQueryResultKey(model, selectedChart) : undefined);
 
   const query = useQuery({
     queryKey,
-    queryFn: () =>
-      httpClient.post(`/data/stats`, {
-        ...model.compileForViz(selectedChart),
-        workspaceId: model.modelData.workspaceId
-      }),
-    enabled: Boolean(queryKey),
+    queryFn: () => httpClient.post(`/data/stats`, model.compileForViz(selectedChart)),
+    enabled: opts?.enabled !== false && Boolean(queryKey),
     select: opts?.select,
     keepPreviousData: opts?.keepPreviousData,
     refetchOnWindowFocus: opts?.refetchOnWindowFocus

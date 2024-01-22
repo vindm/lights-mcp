@@ -1,16 +1,16 @@
 import React from 'react';
 import { LoaderOverlay } from '#/packages/ui';
 import { getMeasurementOptions, useModelFieldsQuery } from '#/src/api/datamodel';
+import { ChartType } from '#/src/types/ChartType';
+import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import { useVisualizationMeasurements } from '#/src/components/visualizations/useVisualizationMeasurements';
 import BarChart from '#/src/components/visualizations/BarChart/BarChart';
 import LineChart from '#/src/components/visualizations/LineChart/LineChart';
 import GalleryChart from '#/src/components/visualizations/GalleryChart/GalleryChart';
 import { AdBreakdownTable } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTable';
-import { ChartType } from '#/src/types/ChartType';
 import { ChartLayout } from '#/src/components/visualizations/ChartLayout';
 import { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 
 export const ReportVisualizations: React.FC<{
   model: AdBreakdownModel;
@@ -43,12 +43,12 @@ export const ReportVisualizations: React.FC<{
   const {
     data: tableData,
     isLoading,
-    visualizedItems,
     visualizedItemsLimit,
-    visualizedItemsColorScale,
-    handleVisualizedItemsChanged,
-    handleAllVisualizedItemsChanged
-  } = useVisualizationData({ model, selectedChartType, defaultSelectedCount: 8 });
+    visualizedItemsColorScale
+  } = useVisualizationData({
+    model,
+    selectedChartType
+  });
 
   const {
     visualizedMeasurements,
@@ -75,7 +75,6 @@ export const ReportVisualizations: React.FC<{
           isEmptyFiltered={isEmptyFiltered}
           isModelUpdating={isLoading || isReportLoading}
           measurementOptions={measurementOptions}
-          visualizedItems={visualizedItems}
           visualizedItemsColorScale={visualizedItemsColorScale}
           visualizedMeasurementsColorScale={visualizedMeasurementsColorScale}
           onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
@@ -94,7 +93,6 @@ export const ReportVisualizations: React.FC<{
           isEmptyFiltered={isEmptyFiltered}
           isModelUpdating={isLoading}
           measurementOptions={measurementOptions}
-          visualizedItems={visualizedItems}
           visualizedItemsColorScale={visualizedItemsColorScale}
           onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
           width={width}
@@ -111,7 +109,6 @@ export const ReportVisualizations: React.FC<{
           isEmptyFiltered={isEmptyFiltered}
           isModelUpdating={isLoading}
           measurementOptions={measurementOptions}
-          visualizedItems={visualizedItems}
           visualizedItemsColorScale={visualizedItemsColorScale}
           visualizedMeasurementsColorScale={visualizedMeasurementsColorScale}
           onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
@@ -132,11 +129,8 @@ export const ReportVisualizations: React.FC<{
           model={model}
           modelFields={modelFields || []}
           width={width}
-          visualizedItems={visualizedItems}
           visualizedItemsLimit={visualizedItemsLimit}
           visualizedItemsColorScale={visualizedItemsColorScale}
-          onVisualizedItemsChanged={handleVisualizedItemsChanged}
-          onAllVisualizedItemsChanged={handleAllVisualizedItemsChanged}
           measurementOptions={measurementOptions || []}
           visualizedMeasurements={visualizedMeasurements}
           visualizedMeasurementsLimit={visualizedMeasurementsLimit}

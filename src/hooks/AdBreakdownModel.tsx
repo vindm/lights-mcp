@@ -73,7 +73,8 @@ export function init(
       LINE: initValue.vizAttributes?.LINE || [],
       TABLE: initValue.vizAttributes?.TABLE || [],
       GALLERY: initValue.vizAttributes?.GALLERY || []
-    }
+    },
+    visualizedItems: initValue.visualizedItems || undefined
   };
 }
 
@@ -88,23 +89,23 @@ export function create(
     },
 
     setAdsAccountId(adsAccountId: string) {
-      setValue({ ...modelData, adsAccountId });
+      setValue({ ...modelData, adsAccountId, visualizedItems: undefined });
     },
 
     setPeriod(period: any) {
-      setValue({ ...modelData, period });
+      setValue({ ...modelData, period, visualizedItems: undefined });
     },
 
     setBreakdown(breakdown: Breakdown) {
-      setValue({ ...modelData, breakdown });
+      setValue({ ...modelData, breakdown, visualizedItems: undefined });
+    },
+
+    setFilters(filters: BreakdownFilter[]) {
+      setValue({ ...modelData, filters, visualizedItems: undefined });
     },
 
     setSorting(sort: BreakdownSort[]) {
       setValue({ ...modelData, sort });
-    },
-
-    setFilters(filters: BreakdownFilter[]) {
-      setValue({ ...modelData, filters });
     },
 
     setMeasurements(measurements: any[]) {
@@ -129,6 +130,10 @@ export function create(
       setValue({ ...modelData, vizAttributes: { ...modelData.vizAttributes, [viz]: attributes } });
     },
 
+    setVisualizedItems(items: string[]) {
+      setValue({ ...modelData, visualizedItems: items });
+    },
+
     includeThumbnail() {
       return shouldIncludeThumbnail(modelData.breakdown);
     },
@@ -136,40 +141,79 @@ export function create(
     compileForViz(viz: ChartType): {
       adsAccountId: string;
       fields: FieldQuery[];
-      filters: any[];
-      dateRange: any;
+      filters: BreakdownFilter[];
+      dateRange: {
+        start: string;
+        end: string;
+      };
     } {
-      //const period = getDatePeriodsValue(modelData.period)
-      if (!Array.isArray(modelData.sort)) {
-        modelData.sort = [modelData.sort];
+      const workspaceId = modelData.workspaceId;
+      const adsAccountId = modelData.adsAccountId;
+      const filters = [
+        ...modelData.filters,
+        viz !== ChartType.TABLE &&
+          modelData.visualizedItems?.reduce(
+            (acc, item) => {
+              return {
+                ...acc,
+                conditions: [
+                  ...acc.conditions,
+                  {
+                    fieldName: modelData.breakdown,
+                    operator: 'EQUALS',
+                    value: item
+                  }
+                ]
+              };
+            },
+            {
+              operator: 'OR',
+              conditions: []
+            } as BreakdownFilter
+          )
+      ].filter(Boolean);
+
+      const dateRange = {
+        start: modelData.period.start.toString(),
+        end: modelData.period.end.toString()
+      };
+
+      const sortValue = Array.isArray(modelData.sort) ? modelData.sort : [modelData.sort];
+      const sort = sortValue.map((it) => ({
+        type: 'SORT',
+        name: it.field,
+        direction: it.direction
+      }));
+
+      const fields: FieldQuery[] = [
+        { name: 'countAdId', type: 'ANY_VALUE' },
+        { name: modelData.breakdown, type: 'DIMENSION' },
+        ...modelData.vizAttributes[viz].map((it) => ({ name: it, type: 'DIMENSION' })),
+        ...modelData.vizMeasurements[viz].map((it) => ({ name: it }))
+      ].filter(Boolean);
+
+      if (viz == ChartType.LINE) {
+        fields.push({ name: 'dateStart', type: 'DIMENSION' });
+      }
+
+      if (this.includeThumbnail()) {
+        fields.push({ name: 'thumbnailUrl', type: 'ANY_VALUE' });
+      }
+
+      if (this.includeThumbnail() && viz === ChartType.GALLERY) {
+        fields.push(
+          { name: 'largeThumbnailUrl', type: 'ANY_VALUE' },
+          { name: 'assetType', type: 'DIMENSION' }
+        );
       }
 
       return {
-        adsAccountId: this.modelData.adsAccountId,
-        fields: [
-          this.includeThumbnail() && { name: 'thumbnailUrl', type: 'ANY_VALUE' },
-          this.includeThumbnail() &&
-            viz === ChartType.GALLERY && { name: 'largeThumbnailUrl', type: 'ANY_VALUE' },
-          this.includeThumbnail() &&
-            viz === ChartType.GALLERY && { name: 'assetType', type: 'DIMENSION' },
-          { name: modelData.breakdown, type: 'DIMENSION' },
-          ...modelData.vizAttributes[viz].map((it) => ({ name: it, type: 'DIMENSION' })),
-          ...modelData.vizMeasurements[viz].map((it) => ({ name: it })),
-          viz == ChartType.LINE && { name: 'dateStart', type: 'DIMENSION' },
-          { name: 'countAdId' }
-        ].filter(Boolean) as FieldQuery[],
-        filters: [...modelData.filters].filter(Boolean),
-        sort: [
-          ...modelData.sort.map((it) => ({
-            name: it.field,
-            type: 'SORT',
-            direction: it.direction
-          }))
-        ],
-        dateRange: {
-          start: modelData.period.start.toString(),
-          end: modelData.period.end.toString()
-        }
+        workspaceId,
+        adsAccountId,
+        sort,
+        fields,
+        filters,
+        dateRange
       };
     }
   };
@@ -181,7 +225,6 @@ export function useAdBreakdownModel(
   initFunction = init,
   createFunction = create
 ): AdBreakdownModel {
-  // need to rewrite this better, but works as a POC
   const workspace = useWorkspace()[0] as Workspace;
   const initValue = initFunction(modelData, workspace);
 

@@ -43,12 +43,13 @@ export const AdBreakdownFilter: React.FC<
   const selectedLabel =
     appliedFilters == 0 ? null : <AdBreakdownFilterLabel modelValue={modelValue} value={value} />;
 
+  const withResetBtn = appliedFilters > 0 && !disabled;
+
   return (
     <div className={'relative w-fit'}>
       <Dropdown
         size={'sm'}
         color={'tertiary'}
-        disabled={disabled}
         width={'[32rem]'}
         withChevron={false}
         open={isOpen}
@@ -66,7 +67,8 @@ export const AdBreakdownFilter: React.FC<
         {...rest}
         buttonProps={{
           ...rest.buttonProps,
-          className: classNames(appliedFilters > 0 ? 'pr-[26px]' : '', rest.buttonProps?.className)
+          isStatic: disabled,
+          className: classNames(withResetBtn ? 'pr-[26px]' : '', rest.buttonProps?.className)
         }}
       >
         <form className='flex flex-col p-4 gap-y-4' onSubmit={applyChanges}>
@@ -107,7 +109,7 @@ export const AdBreakdownFilter: React.FC<
           </div>
         </form>
       </Dropdown>
-      {appliedFilters > 0 ? (
+      {withResetBtn ? (
         <Button
           plain
           size={'sm'}

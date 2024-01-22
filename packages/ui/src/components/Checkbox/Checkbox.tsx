@@ -25,10 +25,16 @@ export const Checkbox: React.FC<CheckboxProps> = (props) => {
             {
               [isSelected
                 ? 'bg-primary-5 border-primary-5'
-                : 'bg-white group-hover:border-primary-5']: color === 'primary',
+                : [
+                    'bg-white',
+                    isDisabled ? '' : 'group-hover:border-primary-5 hover:border-primary-5'
+                  ].join(' ')]: color === 'primary',
               [isSelected
                 ? 'bg-black border-black'
-                : 'bg-white group-hover:border-black hover:border-black']: color === 'secondary'
+                : [
+                    'bg-white',
+                    isDisabled ? '' : 'group-hover:border-black hover:border-black'
+                  ].join(' ')]: color === 'secondary'
             },
             className
           )}

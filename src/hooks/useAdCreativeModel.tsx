@@ -8,7 +8,7 @@ import { AdBreakdownModel, AdBreakdownModelValue } from '#/src/types/AdBreakdown
 
 export const useAdCreativeModel = (props: {
   breakdown?: string;
-  modelData: AdBreakdownModelValue | null;
+  modelData?: AdBreakdownModelValue;
 }): AdBreakdownModel => {
   const { breakdown, modelData } = props;
   const { data: modelFields } = useModelFieldsQuery(modelData?.adsAccountId);

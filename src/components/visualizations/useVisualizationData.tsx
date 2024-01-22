@@ -1,30 +1,30 @@
-import { MutableRefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { MutableRefObject, useEffect, useMemo, useRef, useState } from 'react';
 import { scaleOrdinal } from '@visx/scale';
 import { AdBreakdownResult, useGetQueryResult } from '#/src/api/datamodel';
-import { ItemVisualized } from '#/src/components/visualizations/types';
 import { ChartType } from '#/src/types/ChartType';
 import { AdBreakdownModel, AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
+import { DEFAULT_SELECTED_ITEMS_COUNT } from './utils';
 
 export const useVisualizationData = (props: {
   model: AdBreakdownModel;
   selectedChartType: ChartType;
   defaultSelectedCount?: number;
 }) => {
-  const { model, selectedChartType, defaultSelectedCount = 8 } = props;
-
-  const [visualizedItems, setVisualizedItems] = useState<ItemVisualized[]>([]);
+  const { model, selectedChartType, defaultSelectedCount = DEFAULT_SELECTED_ITEMS_COUNT } = props;
 
   const [loadedData, setLoadedData] = useState<AdBreakdownResult | undefined>(undefined);
   const [processing, setProcessing] = useState(true);
 
   const lastResponseItems = useRef<string>('');
 
-  const { data, isLoading: isDataLoading } = useGetQueryResult(model, ChartType.TABLE);
+  const { data, isLoading: isDataLoading } = useGetQueryResult(model, ChartType.TABLE, {
+    enabled: Boolean(model.modelData.selectedChartType)
+  });
 
   const visualizedItemsColorScale = useMemo(
     () =>
       scaleOrdinal<string, string>({
-        domain: visualizedItems.map((item) => item.breakDown),
+        domain: model.modelData.visualizedItems || [],
         range:
           selectedChartType === ChartType.BAR
             ? ['primary-5']
@@ -32,21 +32,7 @@ export const useVisualizationData = (props: {
                 .fill('')
                 .map((_, i) => `accent-${i + 1}`)
       }),
-    [visualizedItems, selectedChartType]
-  );
-
-  const handleVisualizedItemsChanged = useCallback(
-    (items: ItemVisualized[]) => {
-      setVisualizedItems(items);
-    },
-    [defaultSelectedCount]
-  );
-
-  const handleAllVisualizedItemsChanged = useCallback(
-    (items: ItemVisualized[]) => {
-      setVisualizedItems(items.slice(0, defaultSelectedCount));
-    },
-    [defaultSelectedCount]
+    [model.modelData.visualizedItems, selectedChartType]
   );
 
   useEffect(() => {
@@ -56,17 +42,20 @@ export const useVisualizationData = (props: {
       return;
     }
 
-    const slicedItems = getVisualizedItems(
-      data,
-      model.modelData.breakdown,
-      model.modelData.sort[0],
-      defaultSelectedCount,
-      lastResponseItems
-    );
+    if (!model.modelData.visualizedItems) {
+      const slicedItems = getVisualizedItems(
+        data,
+        model.modelData.breakdown,
+        model.modelData.sort[0],
+        defaultSelectedCount,
+        lastResponseItems
+      );
 
-    if (slicedItems) {
-      setVisualizedItems(slicedItems);
+      if (slicedItems) {
+        model.setVisualizedItems(slicedItems);
+      }
     }
+
     setLoadedData(data);
     setProcessing(false);
   }, [data, isDataLoading]);
@@ -74,12 +63,8 @@ export const useVisualizationData = (props: {
   return {
     data: loadedData,
     isLoading: isDataLoading || processing,
-    visualizedItems,
     visualizedItemsLimit: Infinity,
-    visualizedItemsColorScale,
-    setVisualizedItems,
-    handleVisualizedItemsChanged,
-    handleAllVisualizedItemsChanged
+    visualizedItemsColorScale
   };
 };
 
@@ -107,18 +92,14 @@ const getVisualizedItems = (
     return lastResponseItems.current.split(' | ').includes(item[breakdown]);
   });
 
-  const slicedItems: ItemVisualized[] =
+  const slicedItems =
     sortItems(
       [...visualizedItems, ...responseItems.slice(0, count - visualizedItems.length)],
       sort
-    ).map((it) => ({
-      breakDown: it[breakdown]
-    })) || [];
+    ).map((it) => it[breakdown]) || [];
 
-  const slicedKeys = slicedItems.map((it) => it.breakDown);
-
-  if (slicedKeys.join(' | ') !== lastResponseItems.current) {
-    lastResponseItems.current = slicedKeys.join(' | ');
+  if (slicedItems.join(' | ') !== lastResponseItems.current) {
+    lastResponseItems.current = slicedItems.join(' | ');
 
     return slicedItems;
   }

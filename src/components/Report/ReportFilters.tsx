@@ -40,27 +40,25 @@ export const ReportFilters: React.FC<{
         value={modelValue.breakdown}
         onChange={(breakdown) => model.setBreakdown(breakdown as string)}
       />
-      {disabled
-        ? null
-        : modelValue.filters.map((filter, index) => (
-            <AdBreakdownFilter
-              key={index}
-              size={'sm'}
-              disabled={disabled}
-              modelValue={modelValue}
-              value={filter}
-              buttonProps={{
-                className: modelValue.filters.length === 1 ? 'max-w-[360px]' : 'max-w-[240px]'
-              }}
-              onChange={(filter) => {
-                const nextFilters = modelValue.filters
-                  .map((f, i) => (i === index ? filter : f))
-                  .filter(Boolean);
+      {modelValue.filters.map((filter, index) => (
+        <AdBreakdownFilter
+          key={index}
+          size={'sm'}
+          disabled={disabled}
+          modelValue={modelValue}
+          value={filter}
+          buttonProps={{
+            className: modelValue.filters.length === 1 ? 'max-w-[360px]' : 'max-w-[240px]'
+          }}
+          onChange={(filter) => {
+            const nextFilters = modelValue.filters
+              .map((f, i) => (i === index ? filter : f))
+              .filter(Boolean);
 
-                model.setFilters(nextFilters as BreakdownFilter[]);
-              }}
-            />
-          ))}
+            model.setFilters(nextFilters as BreakdownFilter[]);
+          }}
+        />
+      ))}
       {disabled ? null : (
         <AdBreakdownFilter
           size={'sm'}
