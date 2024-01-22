@@ -1,11 +1,11 @@
 'use client';
 
-import { useCallback } from 'react';
 import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 
 export default function LogoutPage() {
   const router = useRouter();
-  useCallback(() => {
+  useEffect(() => {
     fetch('/logout/delete-cookies', {
       method: 'POST',
       headers: {
