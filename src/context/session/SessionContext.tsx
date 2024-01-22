@@ -55,16 +55,8 @@ const SessionProvider: React.FC<{
     <SessionContext.Provider
       value={{
         loading,
-        user,
         workspace,
-        setWorkspace,
-        setUser,
-        temporaryCredentials,
-        setTemporaryCredentials,
-        cognitoSession: cognitoSession,
-        cognitoUser,
-        setCognitoSession,
-        setCognitoUser
+        setWorkspace
       }}
     >
       {children}
