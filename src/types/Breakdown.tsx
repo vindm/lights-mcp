@@ -7,5 +7,8 @@ export enum Breakdown {
   IMAGE_ASSET = 'imageAsset',
   COPY = 'body',
   HEADLINE = 'title',
-  LANDING_PAGE = 'landingPage'
+  LANDING_PAGE = 'landingPage',
+  FACEBOOK_PAGE_ID = 'facebookPageId',
+  FACEBOOK_PAGE_NAME = 'facebookPageName',
+  ASSET_TYPE = 'assetType'
 }

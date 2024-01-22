@@ -1,8 +1,8 @@
 import React, { useCallback, useState } from 'react';
 import { ParentSize } from '@visx/responsive';
-import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
 import { ReportVisualizations } from '#/src/components/Report/ReportVisualizations';
 import { AdCreativesModal } from '#/src/components/AdCreative/AdCreativesModal';
+import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 
 export const AdBreakdownReport: React.FC<{
   model: AdBreakdownModel;

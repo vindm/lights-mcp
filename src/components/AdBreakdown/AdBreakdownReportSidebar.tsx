@@ -14,10 +14,10 @@ import {
 } from '#/packages/ui';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
-import { AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
 import { useAdDetailedBreakdownModel } from '#/src/hooks/useAdDetailedBreakdownModel';
 import { AdBreakdownReport } from './AdBreakdownReport';
 import { AdBreakdownTitle } from './AdBreakdownTitle';
+import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
 
 interface AdBreakdownSidbarProps {
   data: any;

@@ -21,6 +21,7 @@ export const Modal: React.FC<ModalProps> = (props) => {
     absoluteHeader = true,
     isDismissable = true,
     withClose = true,
+    overflowHidden = false,
     noPadding,
     children,
     onClose
@@ -39,9 +40,9 @@ export const Modal: React.FC<ModalProps> = (props) => {
         hFull={hFull}
         animate={animate}
         position={position}
-        className={'sm:w-full max-h-full'}
+        className={'w-full max-h-full'}
       >
-        <ModalDialog position={position}>
+        <ModalDialog position={position} overflowHidden={overflowHidden}>
           {({ close }) => (
             <>
               <ModalHeader absolute={absoluteHeader}>
@@ -49,7 +50,9 @@ export const Modal: React.FC<ModalProps> = (props) => {
                 {withClose ? <ModalCloseButton onPress={close} /> : null}
               </ModalHeader>
 
-              <ModalBody noPadding={noPadding}>{children}</ModalBody>
+              <ModalBody overflowHidden={overflowHidden} noPadding={noPadding}>
+                {children}
+              </ModalBody>
             </>
           )}
         </ModalDialog>

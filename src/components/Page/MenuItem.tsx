@@ -16,7 +16,7 @@ export default function MenuItem(props: {
   return (
     <li key={name} {...rest} ref={innerRef} style={{ margin: 0 }}>
       <NavButton
-        size={'lg'}
+        size={'sm'}
         color={'neutral'}
         weight={'ghost'}
         isActive={current}
@@ -25,7 +25,7 @@ export default function MenuItem(props: {
         to={href}
         icon={icon}
       >
-        <span className={'truncate'}>{name}</span>
+        <span className={'truncate text-sm font-medium'}>{name}</span>
       </NavButton>
     </li>
   );

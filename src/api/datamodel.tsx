@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
 import { useQuery, useQueryClient, UseQueryResult } from '@tanstack/react-query';
 import { objectHash } from '#/packages/ui';
-import { AdBreakdownModel, AdBreakdownModelValue } from '../hooks/AdBreakdownModel';
 import pusher from '../context/pusher';
 import httpClient from './backendHttpClient';
 import { ChartType } from '#/src/types/ChartType';
+import { FieldRenderFormat } from '#/src/types/ModelField';
+import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 
 export function getModelFieldsQueryKey(modelName: string) {
   return ['getModelFields', modelName];
@@ -13,16 +14,16 @@ export function getModelFieldsQueryKey(modelName: string) {
 export interface ModelFields {
   propertyName: string;
   name: string;
-  groupName?: string;
+  groupName?: 'Video' | 'Conversion' | 'Traffic' | 'Performance';
   description?: string;
   fieldType: 'DIMENSION' | 'MEASUREMENT';
   aggregationType?: 'SUM';
   sql: string;
   visible: boolean;
-  renderFormat: string;
+  renderFormat: FieldRenderFormat;
 }
 
-export function useGetModelFields(accountId?: string): UseQueryResult<ModelFields[]> {
+export function useModelFieldsQuery(accountId?: string): UseQueryResult<ModelFields[]> {
   return useQuery({
     queryKey: getModelFieldsQueryKey(accountId || ''),
     queryFn: () => {
@@ -55,14 +56,12 @@ export function getMeasurementOptions(
   }));
 }
 
-export function getQueryResultKey(modelData: AdBreakdownModelValue, selectedChart: string) {
+export function getQueryResultKey(model: AdBreakdownModel, selectedChart: ChartType) {
   return [
     'getQueryResult',
     objectHash({
-      ...modelData,
-      selectedChartType: null,
-      vizAttributes: modelData.vizAttributes?.[selectedChart],
-      vizMeasurements: modelData.vizMeasurements?.[selectedChart]
+      ...model.compileForViz(selectedChart),
+      selectedChartType: null
     }),
     selectedChart
   ];
@@ -83,25 +82,28 @@ export interface AdBreakdownResult {
 export function useGetQueryResult(
   model: AdBreakdownModel,
   selectedChart: ChartType,
-  select?: (data: AdBreakdownResult) => AdBreakdownResult,
-  keepPreviousData?: boolean
+  opts?: {
+    queryKey?: any;
+    enabled?: boolean;
+    select?: (data: AdBreakdownResult) => AdBreakdownResult;
+    keepPreviousData?: boolean;
+    refetchOnWindowFocus?: boolean;
+  }
 ): UseQueryResult<AdBreakdownResult> {
   if (!selectedChart) {
     selectedChart = model.modelData.selectedChartType;
   }
 
-  const queryKey = model?.modelData ? getQueryResultKey(model.modelData, selectedChart) : undefined;
+  const queryKey =
+    opts?.queryKey || (model?.modelData ? getQueryResultKey(model, selectedChart) : undefined);
 
   const query = useQuery({
     queryKey,
-    queryFn: () =>
-      httpClient.post(`/data/stats`, {
-        ...model.compileForViz(selectedChart),
-        workspaceId: model.modelData.workspaceId
-      }),
-    select,
-    enabled: Boolean(queryKey),
-    keepPreviousData
+    queryFn: () => httpClient.post(`/data/stats`, model.compileForViz(selectedChart)),
+    enabled: opts?.enabled !== false && Boolean(queryKey),
+    select: opts?.select,
+    keepPreviousData: opts?.keepPreviousData,
+    refetchOnWindowFocus: opts?.refetchOnWindowFocus
   });
 
   useQueryResultPusher(query.data?.workflowId, queryKey);
@@ -142,9 +144,10 @@ export function useFindMetaAssets(props: { adId?: string; accountId: string }) {
   });
 }
 
-export function useFindPromotedPages(accountId: string) {
+export function useFindPromotedPages(accountId?: string) {
   return useQuery({
     queryKey: ['promoted-pages', accountId],
-    queryFn: () => httpClient.get(`/data/promoted-facebook-pages?accountId=${accountId}`)
+    queryFn: () => httpClient.get(`/data/promoted-facebook-pages?accountId=${accountId}`),
+    enabled: Boolean(accountId)
   });
 }

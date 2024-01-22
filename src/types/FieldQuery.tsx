@@ -1,3 +1,5 @@
-export interface FieldQuery{
-    name: string, type: string, sql?: string
+export interface FieldQuery {
+  name: string;
+  type?: string;
+  sql?: string;
 }

@@ -6,18 +6,21 @@ import { ModalProps } from './types';
 export interface ModalDialogProps extends DialogProps {
   role?: DialogProps['role'];
   position: ModalProps['position'];
+  overflowHidden: ModalProps['overflowHidden'];
 }
 
 export const ModalDialog: React.FC<ModalDialogProps> = (props) => {
-  const { position, role = 'alertdialog' } = props;
+  const { position, overflowHidden, role = 'alertdialog' } = props;
 
   return (
     <Dialog
       role={role}
       className={classNames(
-        'flex flex-col items-stretch outline-none relative min-h-full bg-white shadow-lg overflow-y-auto',
+        'flex flex-col items-stretch outline-none relative min-h-full bg-white shadow-lg',
         position === 'center' ? 'rounded-lg' : '',
-        'sm:m-4'
+        'overflow-y-auto',
+        overflowHidden ? 'sm:overflow-hidden' : '',
+        'sm:m-4 sm:max-h-[calc(100vh-2rem)] sm:max-w-[calc(100vw-2rem)]'
       )}
     >
       {props.children}

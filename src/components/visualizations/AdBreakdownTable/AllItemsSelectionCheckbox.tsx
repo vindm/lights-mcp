@@ -1,12 +1,11 @@
 import React from 'react';
 import { pluralize, Skeleton, Checkbox, CheckboxProps } from '#/packages/ui';
-import { ItemVisualized } from '../types';
 
 export const AllItemsSelectionCheckbox: React.FC<
   CheckboxProps & {
     label: string;
     isLoading?: boolean;
-    visualizedItems: ItemVisualized[];
+    visualizedItems?: string[];
     onChange: (isSelected: boolean) => void;
   }
 > = (props) => {
@@ -18,14 +17,14 @@ export const AllItemsSelectionCheckbox: React.FC<
         <Skeleton active={isLoading}>
           <Checkbox
             color={'secondary'}
-            isSelected={visualizedItems.length > 0}
+            isSelected={visualizedItems?.length > 0}
             onChange={onChange}
             {...rest}
           />
         </Skeleton>
       )}
       {label && !isLoading ? (
-        visualizedItems.length ? (
+        visualizedItems?.length ? (
           [
             visualizedItems.length,
             pluralize(visualizedItems.length, label === 'Ad id' ? 'ad' : label.toLowerCase()),

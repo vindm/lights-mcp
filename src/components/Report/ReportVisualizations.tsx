@@ -1,16 +1,16 @@
 import React from 'react';
-import { getMeasurementOptions, useGetModelFields } from '#/src/api/datamodel';
-import { AdBreakdownModel } from '#/src/hooks/AdBreakdownModel';
+import { LoaderOverlay } from '#/packages/ui';
+import { getMeasurementOptions, useModelFieldsQuery } from '#/src/api/datamodel';
+import { ChartType } from '#/src/types/ChartType';
+import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import { useVisualizationMeasurements } from '#/src/components/visualizations/useVisualizationMeasurements';
 import BarChart from '#/src/components/visualizations/BarChart/BarChart';
 import LineChart from '#/src/components/visualizations/LineChart/LineChart';
 import GalleryChart from '#/src/components/visualizations/GalleryChart/GalleryChart';
 import { AdBreakdownTable } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTable';
-import { ChartType } from '#/src/types/ChartType';
 import { ChartLayout } from '#/src/components/visualizations/ChartLayout';
 import { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
-import { LoadingScreen } from '#/src/components/visualizations/LoadingScreen';
 
 export const ReportVisualizations: React.FC<{
   model: AdBreakdownModel;
@@ -36,19 +36,19 @@ export const ReportVisualizations: React.FC<{
   const modelValue = model.modelData;
   const selectedChartType = modelValue.selectedChartType;
 
-  const { data: modelFields } = useGetModelFields(modelValue.adsAccountId);
+  const { data: modelFields } = useModelFieldsQuery(modelValue.adsAccountId);
 
   const measurementOptions = getMeasurementOptions(modelFields);
 
   const {
     data: tableData,
     isLoading,
-    visualizedItems,
     visualizedItemsLimit,
-    visualizedItemsColorScale,
-    handleVisualizedItemsChanged,
-    handleAllVisualizedItemsChanged
-  } = useVisualizationData({ model, selectedChartType, defaultSelectedCount: 8 });
+    visualizedItemsColorScale
+  } = useVisualizationData({
+    model,
+    selectedChartType
+  });
 
   const {
     visualizedMeasurements,
@@ -57,12 +57,14 @@ export const ReportVisualizations: React.FC<{
     handleVisualizedMetricsChanged
   } = useVisualizationMeasurements({ model, selectedChartType });
 
+  const isEmptyFiltered = !isLoading && !tableData?.result.length && modelValue.filters?.length > 0;
+
   return (
     <div>
       {isReportLoading || !selectedChartType ? (
         <ChartLayout chartOptions={<MetricsTagsPlaceholder count={1} />}>
           <div style={{ minHeight: height }} className={'relative'}>
-            <LoadingScreen isLoading={isReportLoading} duration={5} />
+            <LoaderOverlay isLoading={isReportLoading} duration={5} />
           </div>
         </ChartLayout>
       ) : null}
@@ -70,9 +72,9 @@ export const ReportVisualizations: React.FC<{
         <BarChart
           model={model}
           modelFields={modelFields || []}
+          isEmptyFiltered={isEmptyFiltered}
           isModelUpdating={isLoading || isReportLoading}
           measurementOptions={measurementOptions}
-          visualizedItems={visualizedItems}
           visualizedItemsColorScale={visualizedItemsColorScale}
           visualizedMeasurementsColorScale={visualizedMeasurementsColorScale}
           onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
@@ -88,9 +90,9 @@ export const ReportVisualizations: React.FC<{
         <LineChart
           model={model}
           modelFields={modelFields || []}
+          isEmptyFiltered={isEmptyFiltered}
           isModelUpdating={isLoading}
           measurementOptions={measurementOptions}
-          visualizedItems={visualizedItems}
           visualizedItemsColorScale={visualizedItemsColorScale}
           onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
           width={width}
@@ -104,9 +106,9 @@ export const ReportVisualizations: React.FC<{
         <GalleryChart
           model={model}
           modelFields={modelFields || []}
+          isEmptyFiltered={isEmptyFiltered}
           isModelUpdating={isLoading}
           measurementOptions={measurementOptions}
-          visualizedItems={visualizedItems}
           visualizedItemsColorScale={visualizedItemsColorScale}
           visualizedMeasurementsColorScale={visualizedMeasurementsColorScale}
           onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
@@ -127,11 +129,8 @@ export const ReportVisualizations: React.FC<{
           model={model}
           modelFields={modelFields || []}
           width={width}
-          visualizedItems={visualizedItems}
           visualizedItemsLimit={visualizedItemsLimit}
           visualizedItemsColorScale={visualizedItemsColorScale}
-          onVisualizedItemsChanged={handleVisualizedItemsChanged}
-          onAllVisualizedItemsChanged={handleAllVisualizedItemsChanged}
           measurementOptions={measurementOptions || []}
           visualizedMeasurements={visualizedMeasurements}
           visualizedMeasurementsLimit={visualizedMeasurementsLimit}

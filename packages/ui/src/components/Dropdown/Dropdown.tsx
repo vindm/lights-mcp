@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { MenuTrigger, Popover } from 'react-aria-components';
 import type { PopoverProps } from 'react-aria-components';
+import { DialogTrigger, MenuTrigger, Popover } from 'react-aria-components';
 import { classNames } from '../../utils/classNames';
 import { DropdownButton, DropdownButtonProps } from './DropdownButton';
 
@@ -17,46 +17,53 @@ export type DropdownProps = Pick<
   | 'isLoading'
   | 'isStatic'
   | 'tip'
-> & {
-  className?: string;
-  open?: boolean;
-  disabled?: boolean;
-  placement?: PopoverProps['placement'];
-  label?: React.ReactNode;
-  withChevron?: boolean;
-  width?: string;
-  Button?: React.ReactNode | React.FC<DropdownButtonProps>;
-  buttonProps?: Partial<DropdownButtonProps>;
-  children: React.ReactNode;
-  onOpenChange?: (isOpen: boolean) => void;
-};
+> &
+  Pick<PopoverProps, 'triggerRef' | 'offset' | 'crossOffset' | 'placement'> & {
+    label?: React.ReactNode;
+    type?: 'dialog' | 'menu';
+    className?: string;
+    open?: boolean;
+    disabled?: boolean;
+    withChevron?: boolean;
+    width?: string;
+    Button?: React.ReactNode | React.FC<DropdownButtonProps>;
+    buttonProps?: Partial<DropdownButtonProps>;
+    children: React.ReactNode;
+    onOpenChange?: (isOpen: boolean) => void;
+  };
 
 export const Dropdown = (props: DropdownProps) => {
   const {
     className,
+    type = 'dialog',
     size,
     color,
     weight,
     icon,
     iconProps,
     wFull,
-    open,
+    open = false,
     tip,
     disabled,
     isLoading,
     isStatic,
     placement = 'bottom start',
+    offset,
+    crossOffset,
     label,
     withChevron,
     width,
     Button = DropdownButton,
     ToggleIcon,
     buttonProps,
+    triggerRef,
     children,
     onOpenChange
   } = props;
 
-  const [isOpen, setIsOpen] = useState(open);
+  const TriggerComponent = type === 'menu' ? MenuTrigger : DialogTrigger;
+
+  const [isOpen, setIsOpen] = useState(open || false);
 
   const handleOpenChange = (isOpen: boolean) => {
     setIsOpen(isOpen);
@@ -64,11 +71,13 @@ export const Dropdown = (props: DropdownProps) => {
   };
 
   useEffect(() => {
-    setIsOpen(open);
+    if (isOpen !== open) {
+      setIsOpen(open);
+    }
   }, [open]);
 
   return (
-    <MenuTrigger isOpen={isOpen && !disabled} onOpenChange={handleOpenChange}>
+    <TriggerComponent isOpen={isOpen && !disabled} onOpenChange={handleOpenChange}>
       {typeof Button === 'function' ? (
         <Button
           size={size}
@@ -92,7 +101,10 @@ export const Dropdown = (props: DropdownProps) => {
         Button
       )}
       <Popover
+        triggerRef={triggerRef}
         placement={placement}
+        offset={offset}
+        crossOffset={crossOffset}
         style={{ width }}
         className={classNames(
           className,
@@ -102,26 +114,6 @@ export const Dropdown = (props: DropdownProps) => {
       >
         {children}
       </Popover>
-    </MenuTrigger>
+    </TriggerComponent>
   );
 };
-
-export const DropdownLabel = (props) => {
-  const { imgSrc, prefix, label } = props;
-
-  return (
-    <>
-      {typeof imgSrc === 'string' ? (
-        <img className='h-4 w-4 mr-2' aria-hidden='true' src={imgSrc} />
-      ) : typeof imgSrc === 'function' ? (
-        imgSrc({ className: 'h-4 w-4 mr-2', 'aria-hidden': 'true' })
-      ) : (
-        imgSrc
-      )}
-      {prefix && <span className='text-gray-500 mr-1'>{prefix}</span>}
-      <span className={classNames('truncate', !label && 'opacity-0')}>{label || 'No value'}</span>
-    </>
-  );
-};
-
-export default Dropdown;

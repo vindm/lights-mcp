@@ -1,70 +1,31 @@
-'use client';
-import { useCognitoSession } from '../../context/session/hooks/useCognitoSession';
-import { useCognitoUser } from '../../context/session/hooks/useCognitoUser';
-import Page from '../../components/Page/Page';
-import { useWorkspace } from '../../context/session/hooks/useWorkspace';
-import React, { useContext, useEffect, useState } from 'react';
-import SelectWorkspaceScreen from '../../components/workspace/SelectWorkspaceScreen';
-import ReconnectAdAccountsScreen from '../../components/adAccount/ReconnectAdAccountsScreen';
-import Navigate from '../../components/Navigate';
-import { SessionContext } from '#/src/context/session/SessionContext';
-import AuthenticationLayout from '#/src/components/auth/AuthenticationLayout';
-import { Spinner } from '#/packages/ui';
+import React from 'react';
+import WorkspaceGate from '#/src/components/workspaceGate';
+import { runWithAmplifyServerContext } from '#/src/utils/amplifyServerUtils';
+import { cookies } from 'next/headers';
+import { getCurrentUser } from '@aws-amplify/auth/server';
+import { redirect } from 'next/navigation';
+import Page from '#/src/components/Page/Page';
 
 interface LayoutProps {
   children: React.ReactNode;
 }
 
-export default function Layout(props: LayoutProps) {
-  const cognitoUser = useCognitoUser();
-  const cognitoSession = useCognitoSession();
-  const fbAccount = useGetFacebookAccount();
-  const [reconnectFb, setReconnectFb] = useState<boolean | undefined>(undefined);
-  const [workspace] = useWorkspace();
-
-  const session = useContext(SessionContext);
-
-  useEffect(() => {
-    if (fbAccount?.expiredSession) {
-      // TODO: check if you are admin of the account.
-
-      setReconnectFb(true);
-    } else {
-      setReconnectFb(false);
-    }
-  }, [fbAccount]);
-
-  if (cognitoUser === null) {
-    return <Navigate to='/login' />;
-  }
-
-  if (cognitoSession === undefined || reconnectFb === undefined) {
-    return <div />;
-  }
-
-  if (session?.loading) {
+export const dynamic = 'force-dynamic';
+export default async function Layout(props: LayoutProps) {
+  try {
+    await runWithAmplifyServerContext({
+      nextServerContext: { cookies },
+      operation: (contextSpec) => getCurrentUser(contextSpec)
+    });
+    // todo: Move gate inside this function
     return (
-      <AuthenticationLayout>
-        <div className='flex items-center justify-center h-48'>
-          <Spinner size={'large'} />
-        </div>
-      </AuthenticationLayout>
+      <WorkspaceGate>
+        <Page>{props.children}</Page>
+      </WorkspaceGate>
     );
+  } catch (error) {
+    console.log('ERROR!!!');
+    console.error(error);
+    redirect('/login');
   }
-
-  if (!workspace) {
-    return <SelectWorkspaceScreen />;
-  }
-
-  if (reconnectFb) {
-    return <ReconnectAdAccountsScreen />;
-  }
-
-  return <Page>{props.children}</Page>;
-}
-
-function useGetFacebookAccount() {
-  const workspace = useWorkspace()[0];
-  const facebookAdAccount = workspace?.adsAccount?.find((adAccount) => adAccount.type === 'META');
-  return facebookAdAccount;
 }

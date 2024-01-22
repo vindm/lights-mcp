@@ -18,8 +18,8 @@ Offers a high-quality gaming service at a competitive price.
 #### Labels
 Iconography, 3D
 
-#### Description
-[Write here the description. Use fewer than 300 words]
+#### Overview
+[Write here the overview and description. Use fewer than 300 words]
 
 #### Background
 [Describe here the composition of the background left to right. Use fewer than 200 words]

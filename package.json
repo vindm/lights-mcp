@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "scripts": {
-    "dev": "next dev -p 3001 & local-ssl-proxy --source 3000 --target 3001",
+    "dev": "next dev --turbo -p 3001 & local-ssl-proxy --source 3000 --target 3001",
     "dev1": "next dev --turbo",
     "dev2": "next dev",
     "build": "next build",
@@ -13,6 +13,7 @@
     "prepare": "husky install"
   },
   "dependencies": {
+    "@aws-amplify/adapter-nextjs": "^1.0.12",
     "@aws-sdk/client-cognito-identity-provider": "^3.418.0",
     "@heroicons/react": "^2.0.18",
     "@internationalized/date": "^3.4.0",
@@ -36,14 +37,14 @@
     "@visx/tooltip": "^3.1.2",
     "@visx/voronoi": "^3.0.0",
     "ai": "^2.2.31",
-    "amazon-cognito-identity-js": "^6.2.0",
-    "aws-amplify": "^5.3.11",
+    "aws-amplify": "6",
     "aws-crt": "^1.18.0",
     "aws-sdk": "^2.1464.0",
     "axios": "^1.4.0",
     "child_process": "^1.0.2",
     "clsx": "^2.0.0",
     "d3-array": "^3.2.4",
+    "d3-format": "^3.1.0",
     "d3-interpolate-path": "^2.3.0",
     "d3-time-format": "^4.1.0",
     "data-fns": "^1.1.0",
@@ -58,7 +59,7 @@
     "localforage": "^1.10.0",
     "match-sorter": "^6.3.1",
     "net": "^1.0.2",
-    "next": "^14.0.1",
+    "next": "14.1",
     "openai": "^4.24.1",
     "pusher-js": "^8.3.0",
     "react": "^18.2.0",
@@ -72,7 +73,6 @@
     "react-is": "^18.2.0",
     "react-markdown": "^9.0.1",
     "react-merge-refs": "^2.1.1",
-    "react-number-format": "^5.2.2",
     "react-spring": "^9.7.3",
     "react-stately": "^3.25.0",
     "react-tooltip": "^5.24.0",
@@ -81,6 +81,7 @@
     "tailwindcss": "^3.3.3",
     "tailwindcss-animate": "^1.0.7",
     "tailwindcss-react-aria-components": "^1.0.0-rc.0",
+    "vercel": "^33.1.0",
     "video.js": "^8.5.2"
   },
   "devDependencies": {
@@ -88,15 +89,14 @@
     "@babel/preset-react": "^7.23.3",
     "@testing-library/jest-dom": "^6.1.5",
     "@testing-library/react": "^14.1.2",
-    "@testing-library/react-hooks": "^8.0.1",
     "@types/jest": "^29.5.11",
     "@types/react": "^18.0.28",
     "@types/react-copy-to-clipboard": "^5.0.6",
     "@types/react-dom": "^18.0.11",
     "@types/react-is": "^18.2.4",
+    "@types/video.js": "^7.3.56",
     "@typescript-eslint/eslint-plugin": "^5.57.1",
     "@typescript-eslint/parser": "^5.57.1",
-    "@vitejs/plugin-react-swc": "^3.0.0",
     "autoprefixer": "^10.4.15",
     "babel-jest": "^29.7.0",
     "eslint": "^8.38.0",
@@ -143,5 +143,6 @@
       "eslint --fix",
       "prettier --write"
     ]
-  }
+  },
+  "packageManager": "yarn@4.0.2"
 }

@@ -1,0 +1,20 @@
+import React from 'react';
+import type { AdCreative } from '#/src/types/AdCreative';
+import { AdDetails } from '#/src/components/AdCreativeInsights/AdDetails';
+import { AdMetrics } from '#/src/components/AdCreativeInsights/AdMetrics';
+import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+
+export const AdCreativeInsights: React.FC<{
+  ad?: AdCreative;
+  model: AdBreakdownModel;
+  isLoading?: boolean;
+}> = (props) => {
+  const { ad, model, isLoading } = props;
+
+  return (
+    <div className={'divide-y px-6'}>
+      <AdDetails ad={ad} model={model} isLoading={isLoading} />
+      <AdMetrics ad={ad} model={model} isLoading={isLoading} />
+    </div>
+  );
+};

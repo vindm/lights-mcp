@@ -1,24 +1,20 @@
 'use client';
-import { useRouter } from 'next/navigation';
 import AuthenticationLayout from '../../../../components/auth/AuthenticationLayout';
-import { CognitoUser } from 'amazon-cognito-identity-js';
-import { LoginForm } from '#/src/components/auth/LoginForm';
 import { useGetInvite } from '#/src/api/invite';
 import { Spinner } from '#/packages/ui';
 import React from 'react';
+import AuthenticationFlow from '#/src/components/auth/AuthenticationFlow';
+import { getInviteUrl } from '#/src/app/invite/[uuid]/getInviteUrl';
+import { AuthenticationFlowType } from '#/src/components/auth/AuthenticationFlowType';
 
-function Page(props) {
+interface PageProps {
+  params: { uuid: string };
+}
+
+function Page(props: PageProps) {
   const uuid = props.params.uuid;
-  const { data, isLoading, isSuccess } = useGetInvite(uuid);
-
-  const navigate = useRouter();
-  const nextUrl = `/invite/${uuid}`;
-  const onSuccess = (user: CognitoUser) => {
-    if (user) {
-      navigate.replace(nextUrl);
-    }
-  };
-
+  const { data, isLoading } = useGetInvite(uuid);
+  const nextUrl = getInviteUrl(uuid);
   const header = <>Join workspace {data?.workspace.name}</>;
 
   if (isLoading) {
@@ -33,7 +29,11 @@ function Page(props) {
 
   return (
     <AuthenticationLayout header={header}>
-      <LoginForm onSuccess={onSuccess} defaultValues={{ email: data!.email }} nextUrl={nextUrl} />
+      <AuthenticationFlow
+        type={AuthenticationFlowType.LOGIN}
+        initialValues={{ email: data!.email }}
+        nextUrl={nextUrl}
+      />
     </AuthenticationLayout>
   );
 }

@@ -31,8 +31,10 @@ export default function Page() {
     }
   }, [customState]);
 
-  if (user) {
-    return <Navigate to={customState?.nextUrl || '/'} />;
-  }
-  return <div></div>;
+    if (user) {
+        return <Navigate to={customState?.nextUrl || "/"}/>
+    }
+    return <div>
+    </div>
+
 }

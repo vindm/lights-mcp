@@ -4,7 +4,7 @@ import { ArrowSmallDownIcon, ArrowSmallUpIcon } from '@heroicons/react/20/solid'
 import { classNames } from '#/packages/ui';
 
 export const ColSorter: React.FC<{ sortDir?: SortDirection | false }> = (props) => (
-  <div className={classNames('shrink-0')}>
+  <div className={'shrink-0'}>
     {{
       asc: <ArrowSmallUpIcon className='w-5 h-5 inline-block' />,
       desc: <ArrowSmallDownIcon className='w-5 h-5 inline-block' />

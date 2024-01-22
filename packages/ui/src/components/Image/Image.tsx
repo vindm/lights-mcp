@@ -6,8 +6,9 @@ const ImageLoader = () => (
   <Spinner className={'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'} />
 );
 
-export interface ImageProps extends Partial<HTMLImageElement> {
+export interface ImageProps extends Partial<Omit<HTMLImageElement, 'loading'>> {
   lowSrc?: string;
+  loading?: boolean;
   Loader?: React.FC<any> | null;
   Fallback?: React.FC<any>;
   onClick?: (e: React.SyntheticEvent) => void;
@@ -16,12 +17,20 @@ export interface ImageProps extends Partial<HTMLImageElement> {
 }
 
 export const Image: React.FC<ImageProps> = (props) => {
-  const { className, onClick, Fallback, Loader = ImageLoader, ...rest } = props;
+  const {
+    className,
+    onClick,
+    Fallback,
+    Loader = ImageLoader,
+    loading: initialLoading,
+    lowSrc,
+    ...rest
+  } = props;
 
-  const [failed, setFailed] = useState(false);
-  const [lowFailed, setLowFailed] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [lowLoading, setLowLoading] = useState(Boolean(props.lowSrc));
+  const [failed, setFailed] = useState(!props.src && !initialLoading);
+  const [lowFailed, setLowFailed] = useState(!lowSrc && !initialLoading);
+  const [loading, setLoading] = useState(Boolean(props.src) || initialLoading);
+  const [lowLoading, setLowLoading] = useState(Boolean(lowSrc));
 
   return (
     <div
@@ -37,10 +46,10 @@ export const Image: React.FC<ImageProps> = (props) => {
       ) : (
         <>
           {loading && Loader ? <Loader /> : null}
-          {(loading || failed) && props.lowSrc && (
+          {(loading || failed) && props.lowSrc ? (
             <div className={'absolute inset-0'}>
               <img
-                src={props.lowSrc}
+                src={lowSrc}
                 className={classNames(
                   'max-w-none w-full object-cover transition-opacity duration-750',
                   lowLoading ? 'opacity-0' : 'opacity-1'
@@ -54,7 +63,7 @@ export const Image: React.FC<ImageProps> = (props) => {
               />
               <div className={'absolute inset-0 backdrop-blur-md'} />
             </div>
-          )}
+          ) : null}
           <img
             {...rest}
             className={classNames(

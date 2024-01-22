@@ -1,0 +1,92 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useFieldArray, useForm } from 'react-hook-form';
+import type { BreakdownFilter } from '#/src/types/BreakdownFilter';
+import { BREAKDOWN_FIELDS } from './constants';
+import { STRING_COMPARISON } from './enums';
+
+const defaultValue = {
+  operator: 'AND',
+  conditions: [
+    {
+      fieldName: BREAKDOWN_FIELDS[0],
+      operator: STRING_COMPARISON.EQUALS,
+      value: ''
+    }
+  ]
+};
+
+export const useAdBreakdownFilters = (props: {
+  value?: BreakdownFilter;
+  onChange: (value: BreakdownFilter) => void;
+}) => {
+  const { value, onChange } = props;
+
+  const {
+    control,
+    register,
+    reset,
+    watch,
+    handleSubmit,
+    formState: { isValid, isSubmitting, isSubmitted }
+  } = useForm<BreakdownFilter>({
+    defaultValues: {
+      ...defaultValue,
+      ...(value || {})
+    }
+  });
+
+  const { append, remove } = useFieldArray({
+    control,
+    name: 'conditions'
+  });
+
+  const addCondition = useCallback(() => {
+    const fields = watch('conditions');
+    const lastField = fields[fields.length - 1];
+
+    append({
+      fieldName: lastField?.fieldName || BREAKDOWN_FIELDS[0],
+      operator: lastField?.operator || STRING_COMPARISON.EQUALS,
+      value: ''
+    });
+  }, []);
+
+  const removeCondition = useCallback(
+    (index: number) => {
+      remove(index);
+    },
+    [remove]
+  );
+
+  const applyChanges = useMemo(
+    () =>
+      handleSubmit((filter) => {
+        onChange(filter);
+      }),
+    [handleSubmit, onChange]
+  );
+
+  const cancelChanges = useCallback(() => {
+    reset({
+      ...defaultValue,
+      ...(value || {})
+    });
+  }, [value]);
+
+  useEffect(() => {
+    cancelChanges();
+  }, [value]);
+
+  return {
+    isValid,
+    isSubmitted,
+    isSubmitting,
+    watch,
+    control,
+    register,
+    addCondition,
+    removeCondition,
+    applyChanges,
+    cancelChanges
+  };
+};
