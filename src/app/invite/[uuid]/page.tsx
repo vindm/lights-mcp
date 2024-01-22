@@ -1,34 +1,38 @@
 'use client';
 
 import AuthenticationLayout from '#/src/components/auth/AuthenticationLayout';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { useAcceptInvite, useGetInvite } from '#/src/api/invite';
 import { useRouter } from 'next/navigation';
 import { Alert, Spinner } from '#/packages/ui';
-import { Auth } from 'aws-amplify';
 import { ExclamationCircleIcon } from '@heroicons/react/20/solid';
+import { fetchAuthSession } from 'aws-amplify/auth';
+import { getInviteUrl } from '#/src/app/invite/[uuid]/getInviteUrl';
 
-export default function Page(props) {
+interface PageProps {
+  params: { uuid: string };
+}
+
+export default function Page(props: PageProps) {
   const uuid = props.params.uuid;
 
-  const { data, isSuccess, isError, error: fetchingError } = useGetInvite(uuid);
-  const [error, setError] = useState<string>();
+  const { data, isSuccess, error: fetchingError } = useGetInvite(uuid);
   const router = useRouter();
   const acceptInvite = useAcceptInvite();
   const successFunction = useCallback(async () => {
     if (isSuccess) {
       // check if user is logged in
-      const user = await Auth.currentUserInfo();
+      const user = await fetchAuthSession();
       if (!user) {
         // user not logged in,
         if (data.existingUser) {
-          return router.replace(`/invite/${uuid}/login`);
+          return router.replace(`${getInviteUrl(uuid)}/login`);
         } else {
-          return router.replace(`/invite/${uuid}/signup`);
+          return router.replace(`/${getInviteUrl(uuid)}/signup`);
         }
       }
       if (data?.acceptedUser) {
-        if (data?.acceptedUser == user.attributes.sub) {
+        if (data?.acceptedUser == user.userSub) {
           // invite already accepted and matching current user
           return router.push('/');
         }
@@ -54,7 +58,7 @@ export default function Page(props) {
 
   if (acceptInvite.error) {
     // ACCEPTED INVITE ERROR
-    const status = acceptInvite.error.response.data.status;
+    const status = acceptInvite.error?.response.data.status;
     return (
       <AuthenticationLayout>
         {status == 'ACCEPTED_BY_ANOTHER_USER' && (

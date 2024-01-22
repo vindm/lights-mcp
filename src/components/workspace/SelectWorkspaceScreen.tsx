@@ -45,7 +45,7 @@ export default function SelectWorkspaceScreen() {
     return <CreateWorkspaceScreen />;
   }
 
-  if (isLoading || data?.length === 1) {
+  if (isLoading || data?.length === 1 || workspace === undefined) {
     return <AuthLoading />;
   }
 

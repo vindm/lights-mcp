@@ -7,8 +7,6 @@ import AdBreakdownReportSidebar from '../AdBreakdown/AdBreakdownReportSidebar';
 import { ReportFilters } from '#/src/components/Report/ReportFilters';
 import { ReportVisualizations } from '#/src/components/Report/ReportVisualizations';
 import { AdCreativesModal } from '#/src/components/AdCreative/AdCreativesModal';
-import { ChartType } from '#/src/types/ChartType';
-import { useSearchParams } from 'next/navigation';
 import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
 
 interface ReportProps {

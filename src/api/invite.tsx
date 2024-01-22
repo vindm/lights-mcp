@@ -4,7 +4,7 @@ import { defaultAxiosRetry } from '#/src/utils/defaultAxiosRetry';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { WorkspaceInvite } from '#/src/types/workspaceInvite';
 import { Workspace } from '#/src/types/Workspace';
-import { WorkspaceMember } from "#/src/types/WorkspaceMember";
+import { WorkspaceMember } from '#/src/types/WorkspaceMember';
 
 export interface InviteMemberRequest {
   email: string;
@@ -16,38 +16,41 @@ export function useInviteMember(onSuccess?: (m: WorkspaceInvite) => void) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (req: InviteMemberRequest) =>
-      httpClient.post<WorkspaceInvite>(`/invite`, {...req, workspaceId: workspace?.id}),
+      httpClient.post<WorkspaceInvite>(`/invite`, { ...req, workspaceId: workspace?.id }),
     onSuccess: (m) => {
       if (onSuccess) onSuccess(m);
-      queryClient.invalidateQueries({queryKey: ['getMembers', workspace!.id]});
+      queryClient.invalidateQueries({ queryKey: ['getMembers', workspace!.id] });
     }
   });
 }
 
 export function useResendInvitation(inviteId: string) {
-  console.log(inviteId)
-  return [useMutation({
-    mutationFn: () => httpClient.post<WorkspaceInvite>(`/invite/${inviteId}/resend`, {}),
-  })];
+  console.log(inviteId);
+  return [
+    useMutation({
+      mutationFn: () => httpClient.post<WorkspaceInvite>(`/invite/${inviteId}/resend`, {})
+    })
+  ];
 }
 
 export function useDeleteInvitationOrMember(workspaceMember: WorkspaceMember) {
-  const workspace = useWorkspace()[0]!
-  const queryClient = useQueryClient()
+  const workspace = useWorkspace()[0]!;
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => {
       if (workspaceMember.inviteId) {
-        return httpClient.del<void>(`/invite/${workspaceMember.inviteId}`)
+        return httpClient.del<void>(`/invite/${workspaceMember.inviteId}`);
       } else {
-        return httpClient.del<void>(`/workspace/${workspace.id}/member/${workspaceMember.memberId}`)
+        return httpClient.del<void>(
+          `/workspace/${workspace.id}/member/${workspaceMember.memberId}`
+        );
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({queryKey: ['getMembers', workspace!.id]});
+      queryClient.invalidateQueries({ queryKey: ['getMembers', workspace!.id] });
     }
   });
 }
-
 
 export function useGetInvite(uuid: string) {
   return useQuery({
@@ -74,11 +77,10 @@ export function useAcceptInvite() {
 
   return useMutation({
     mutationFn: (uuid: string) =>
-      httpClient.post<AcceptInviteResponse>(`/invite/${uuid}/accept`, {})
-        .then(r => {
-          setWorkspace(r.workspace)
-          return r;
-        }),
+      httpClient.post<AcceptInviteResponse>(`/invite/${uuid}/accept`, {}).then((r) => {
+        setWorkspace(r.workspace);
+        return r;
+      }),
     onSuccess: (r) => {
       return r;
     }

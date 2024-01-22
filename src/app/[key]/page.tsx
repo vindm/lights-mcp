@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import { Loader, Spinner } from '#/packages/ui';
+import { Spinner } from '#/packages/ui';
 import { useGetContentItemByPublicKey } from '#/src/api/contentItem';
 import { Report } from '../../components/Report/Report';
 import AuthenticationLayout from '#/src/components/auth/AuthenticationLayout';

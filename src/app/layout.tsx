@@ -3,8 +3,6 @@ import '../styles/globals.css';
 import Script from 'next/script';
 import Providers from '#/src/app/providers';
 import React from 'react';
-//import { Amplify } from 'aws-amplify';
-//Amplify.configure({ ...amplifyConfig, ssr: true })
 
 export const metadata: Metadata = {
   title: 'Superads',

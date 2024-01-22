@@ -1,36 +1,31 @@
-'use client';
-import { useCognitoSession } from '../../context/session/hooks/useCognitoSession';
-import { useCognitoUser } from '../../context/session/hooks/useCognitoUser';
-import { useWorkspace } from '../../context/session/hooks/useWorkspace';
-import SelectWorkspaceScreen from '../../components/workspace/SelectWorkspaceScreen';
-import Navigate from '#/src/components/Navigate';
-import React from 'react';
+import React, { Suspense } from 'react';
 import Page from '#/src/components/Page/Page';
 import { DesktopSettingsSidebar } from '#/src/app/settings/sidebar';
 import { useSearchParams } from 'next/navigation';
 
-export default function Layout(props) {
-  const cognitoUser = useCognitoUser();
-  const cognitoSession = useCognitoSession();
-  const [workspace] = useWorkspace();
+import WorkspaceGate from '#/src/components/workspaceGate';
+import { runWithAmplifyServerContext } from '#/src/utils/amplifyServerUtils';
+import { cookies } from 'next/headers';
+import { getCurrentUser } from '@aws-amplify/auth/server';
+import { redirect } from 'next/navigation';
+import FromWrapper from '#/src/app/settings/template';
 
-  const searchParams = useSearchParams();
-  const from = searchParams.get('from') || '/';
+interface LayoutProps {
+  children: React.ReactNode;
+}
 
-  if (!cognitoUser) {
-    return <Navigate to='/login' />;
+export const dynamic = 'force-dynamic';
+export default async function Layout(props: LayoutProps) {
+  try {
+    await runWithAmplifyServerContext({
+      nextServerContext: { cookies },
+      operation: (contextSpec) => getCurrentUser(contextSpec)
+    });
+    // todo: Move gate inside this function
+    return <Suspense>{props.children}</Suspense>;
+  } catch (error) {
+    console.log('ERROR!!!');
+    console.error(error);
+    redirect('/login');
   }
-  if (!cognitoSession) {
-    return <div>Loading...</div>;
-  }
-
-  if (!workspace) {
-    return <SelectWorkspaceScreen />;
-  }
-
-  return (
-    <Page desktopSidebar={<DesktopSettingsSidebar />} from={from}>
-      {props.children}
-    </Page>
-  );
 }
