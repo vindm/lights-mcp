@@ -6,6 +6,7 @@ import React from 'react';
 import AuthenticationFlow, {
   AuthenticationFlowType
 } from '#/src/components/auth/AuthenticationFlow';
+import { getInviteUrl } from '#/src/app/invite/[uuid]/getInviteUrl';
 
 interface PageProps {
   params: { uuid: string };
@@ -14,7 +15,7 @@ interface PageProps {
 function Page(props: PageProps) {
   const uuid = props.params.uuid;
   const { data, isLoading } = useGetInvite(uuid);
-  const nextUrl = `/invite/${uuid}`;
+  const nextUrl = getInviteUrl(uuid);
   const header = <>Join workspace {data?.workspace.name}</>;
 
   if (isLoading) {

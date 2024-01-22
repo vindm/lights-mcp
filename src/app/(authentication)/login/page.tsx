@@ -1,4 +1,3 @@
-'use client';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import AuthenticationLayout from '../../../components/auth/AuthenticationLayout';
@@ -7,9 +6,11 @@ import AuthenticationFlow, {
 } from '#/src/components/auth/AuthenticationFlow';
 import React from 'react';
 
-function Page() {
-  const searchParams = useSearchParams();
-  const nextUrl = searchParams.get('next') || undefined;
+interface PageProps {
+  searchParams: { next?: string };
+}
+function Page(props: PageProps) {
+  const nextUrl = props.searchParams.next;
 
   return (
     <AuthenticationLayout>

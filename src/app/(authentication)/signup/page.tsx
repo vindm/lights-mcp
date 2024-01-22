@@ -1,4 +1,3 @@
-'use client';
 import AuthenticationLayout from '../../../components/auth/AuthenticationLayout';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -6,9 +5,11 @@ import AuthenticationFlow, {
   AuthenticationFlowType
 } from '#/src/components/auth/AuthenticationFlow';
 
-export default function Page() {
-  const searchParams = useSearchParams();
-  const nextUrl = searchParams.get('next') || undefined;
+interface PageProps {
+  searchParams: { next?: string };
+}
+export default function Page(props: PageProps) {
+  const nextUrl = props.searchParams.next;
   const bottomText = (
     <div className='text-center mt-6'>
       <b>Already a member? </b>

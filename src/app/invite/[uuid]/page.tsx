@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { Alert, Spinner } from '#/packages/ui';
 import { ExclamationCircleIcon } from '@heroicons/react/20/solid';
 import { fetchAuthSession } from 'aws-amplify/auth';
+import { getInviteUrl } from '#/src/app/invite/[uuid]/getInviteUrl';
 
 interface PageProps {
   params: { uuid: string };
@@ -25,9 +26,9 @@ export default function Page(props: PageProps) {
       if (!user) {
         // user not logged in,
         if (data.existingUser) {
-          return router.replace(`/invite/${uuid}/login`);
+          return router.replace(`${getInviteUrl(uuid)}/login`);
         } else {
-          return router.replace(`/invite/${uuid}/signup`);
+          return router.replace(`/${getInviteUrl(uuid)}/signup`);
         }
       }
       if (data?.acceptedUser) {
