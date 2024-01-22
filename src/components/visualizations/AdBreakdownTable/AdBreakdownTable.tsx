@@ -255,23 +255,27 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                     >
                       <div
                         className={classNames(
-                          !props.disabled &&
-                            header.column.getCanSort() &&
-                            'cursor-pointer select-none',
-                          'group flex shrink h-10 px-3 items-center border-b border-neutral-2',
+                          'group flex shrink h-10 items-center border-b border-neutral-2',
                           'border-t border-r border-neutral-2',
                           isLastHeader ? 'rounded-br' : '',
                           isFirstHeader ? 'border-l border-neutral-2 rounded-bl' : '',
                           props.disabled && isLastHeader ? 'rounded-r' : '',
                           props.disabled && isFirstHeader ? 'rounded-l' : ''
                         )}
-                        onClick={
-                          !props.disabled && header.column.getCanSort()
-                            ? header.column.getToggleSortingHandler()
-                            : undefined
-                        }
                       >
-                        <div className={'flex items-center w-full truncate gap-1 h-full'}>
+                        <div
+                          className={classNames(
+                            'flex items-center w-full truncate gap-1 h-full px-3',
+                            !props.disabled &&
+                              header.column.getCanSort() &&
+                              'cursor-pointer select-none'
+                          )}
+                          onClick={
+                            !props.disabled && header.column.getCanSort()
+                              ? header.column.getToggleSortingHandler()
+                              : undefined
+                          }
+                        >
                           {isFirstHeader ? (
                             <AllItemsSelectionCheckbox
                               isLoading={isLoading}
