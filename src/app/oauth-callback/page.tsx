@@ -1,4 +1,5 @@
 'use client';
+import 'aws-amplify/auth/enable-oauth-listener';
 import { useEffect, useState } from 'react';
 import Navigate from '#/src/components/Navigate';
 import { Hub } from 'aws-amplify/utils';
@@ -31,10 +32,8 @@ export default function Page() {
     }
   }, [customState]);
 
-    if (user) {
-        return <Navigate to={customState?.nextUrl || "/"}/>
-    }
-    return <div>
-    </div>
-
+  if (user) {
+    return <Navigate to={customState?.nextUrl || '/'} />;
+  }
+  return <div></div>;
 }
