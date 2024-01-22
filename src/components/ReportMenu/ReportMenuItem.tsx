@@ -1,5 +1,5 @@
 'use client';
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { NodeModel } from '@minoru/react-dnd-treeview';
 import { ChevronRightIcon, EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
 import {
@@ -8,14 +8,8 @@ import {
   PencilSquareIcon,
   TrashIcon
 } from '@heroicons/react/24/outline';
-import {
-  Button,
-  classNames,
-  DropdownButtonsMenu,
-  DropdownItem,
-  DropdownMenuSeparatorPlaceholder
-} from '#/packages/ui';
-import chartIcon from '../../assets/icoons/chart-line.svg';
+import { Button, classNames, Dropdown, DropdownMenu, IMenuItemsGroup } from '#/packages/ui';
+import chartIcon from '../../assets/icons/chart-line.svg';
 import { ContentItemTreeItem } from '../../types/ContentItemTreeItem';
 import InteractiveComponent from './InteractiveComponent';
 
@@ -45,86 +39,100 @@ export const ReportMenuItem: React.FC<Props> = ({
     onToggle(id);
   };
 
-  const dropdownItems = useMemo(() => {
+  const [dropOpened, setDropOpened] = useState(false);
+  const dropdownItemGroups = useMemo(() => {
     if (!data) {
       return [];
     }
 
     return [
       data.isFolder && {
-        key: 'create report',
-        icon: (props) => <DocumentChartBarIcon {...props} />,
-        label: 'New report',
-        onClick: () => {
-          data?.actions.addItem(false);
-        }
-      },
-      data.isFolder && {
-        key: 'create folder',
-        icon: (props) => <FolderIcon {...props} />,
-        label: 'New folder',
-        onClick: () => {
-          data?.actions.addItem(true);
-        }
-      },
-      data.isFolder && DropdownMenuSeparatorPlaceholder,
-      {
-        key: 'rename',
-        icon: (props) => <PencilSquareIcon {...props} />,
-        label: 'Rename',
-        onClick: () => {
-          data?.actions.openRenameModal();
-        }
+        items: [
+          {
+            id: 'create report',
+            icon: (props) => <DocumentChartBarIcon {...props} />,
+            label: 'New report',
+            onClick: () => {
+              data?.actions.addItem(false);
+            }
+          },
+          {
+            id: 'create folder',
+            icon: (props) => <FolderIcon {...props} />,
+            label: 'New folder',
+            onClick: () => {
+              data?.actions.addItem(true);
+            }
+          }
+        ]
       },
       {
-        key: 'delete',
-        icon: (props) => <TrashIcon {...props} />,
-        label: 'Delete',
-        onClick: () => {
-          data?.actions.openDeleteModal();
-        }
+        items: [
+          {
+            id: 'rename',
+            icon: (props) => <PencilSquareIcon {...props} />,
+            label: 'Rename',
+            onClick: () => {
+              data?.actions.openRenameModal();
+            }
+          },
+          {
+            id: 'delete',
+            icon: (props) => <TrashIcon {...props} />,
+            label: 'Delete',
+            onClick: () => {
+              data?.actions.openDeleteModal();
+            }
+          }
+        ]
       }
     ].filter(Boolean);
-  }, [data]);
+  }, [data]) as IMenuItemsGroup[];
 
   return (
-    <div className={'relative flex my-2'} style={{ paddingLeft: indent }}>
+    <div className={'group relative flex my-2'} style={{ paddingLeft: indent }}>
       <Button
-        size={'md'}
+        size={'sm'}
         weight={'ghost'}
         color={'neutral'}
         noBorder
         isActive={isSelected}
-        component={'button'}
         className={classNames(
-          'text-left flex flex-1 pl-0 pr-10',
-          isOpen ? 'font-semibold' : 'font-medium'
+          'text-left flex flex-1 pl-0 group-hover:pr-10',
+          isOpen ? 'font-semibold' : 'font-medium',
+          dropOpened ? 'pr-10' : ''
         )}
         onClick={(e) => (data?.isFolder ? handleToggle(e) : onSelect(node.id))}
       >
         <div
           className={classNames(
-            'items-center text-[0] flex h-6 justify-center w-6 transition-transform duration-[linear] delay-[0.1s] rotate-0 mr-1.5 ml-2',
+            'items-center text-[0] flex h-4 w-4 justify-center transition-transform duration-[linear] delay-[0.1s] rotate-0 ml-3',
             isOpen && 'rotate-90'
           )}
         >
-          {droppable && <ChevronRightIcon className='shrink-0 mx-1 h-4 w-4' />}
-          {!data?.isFolder && <img src={chartIcon.src} className='w-3 mx-0.5' />}
+          {droppable && <ChevronRightIcon className='shrink-0 h-4 w-4' />}
+          {!data?.isFolder && <img src={chartIcon.src} className='w-3' />}
         </div>
         <InteractiveComponent to={to} isFolder={!!data?.isFolder} text={text} />
       </Button>
-      <DropdownButtonsMenu
+      <Dropdown
         size={'sm'}
+        type={'menu'}
         color={'neutral'}
         weight={'ghost'}
+        onOpenChange={setDropOpened}
         buttonProps={{
           flex: true,
           noBorder: true,
-          className: 'absolute right-0 top-0 z-10 text-gray-500 mr-0.5 my-0.5'
+          className: classNames(
+            'absolute right-0 top-1/2 z-10 text-gray-500 mr-0.5 opacity-0 group-hover:opacity-100 -translate-y-1/2',
+            dropOpened ? 'opacity-100' : ''
+          )
         }}
         icon={EllipsisHorizontalIcon}
-        items={dropdownItems as DropdownItem[]}
-      />
+      >
+        <DropdownMenu groups={dropdownItemGroups} />
+      </Dropdown>
     </div>
   );
 };

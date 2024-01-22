@@ -135,7 +135,7 @@ export function AdAccountGridController(props: AdAccountListControllerProps) {
                     wFull
                     size={'lg'}
                     isDisabled={item.disabled}
-                    color={'primary'}
+                    color={'secondary'}
                     onClick={item.onClick}
                   >
                     Connect

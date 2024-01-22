@@ -12,6 +12,4 @@ Analyze the image following these rules:
   - Describe the image style according to the previous classification. Describe colours, brightness, textures, etc.
   - Describe image composition elements from left to right, in the background, midground, and foreground.
   - Describe the composition technique: E.g. if the style is photorealistic, describe the photographic composition technique; if it's 3D, describe the 3D composition technique.
-
-Please divide your response into four sections based on the nature of the content.
 `;

@@ -11,7 +11,7 @@ import { Report } from '#/src/components/Report/Report';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { Skeleton, useDebouncedAsync } from '#/packages/ui';
 import { ShareReportButton } from '#/src/components/Report/ShareReportButton';
-import { AdBreakdownModelValue } from '#/src/hooks/AdBreakdownModel';
+import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
 
 type PageProps = {
   params: {

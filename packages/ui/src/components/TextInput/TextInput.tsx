@@ -20,9 +20,11 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
     color = 'default',
     width,
     withClose,
+    unit,
     icon: Icon,
     invalid,
     autoFocusDelay,
+    className,
     ...rest
   } = props;
 
@@ -37,25 +39,17 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
   }, [localRef.current, autoFocusDelay]);
 
   return (
-    <div className={classNames('relative', `w-[${width}]`)}>
-      {Icon ? (
-        <Icon
-          className={classNames('absolute top-1/2 -translate-y-1/2', {
-            'w-4 h-4 left-2 text-gray-500': size === 'small'
-          })}
-        />
-      ) : null}
-
+    <div className={classNames('relative', width ? `w-[${width}]` : '', className)}>
       <Input
         ref={mergeRefs([ref, localRef])}
         {...rest}
         className={classNames(
-          rest.className,
           'rounded w-full appearance-none focus:outline-none focus:ring-1 focus:ring-inset focus:ring-primary-5 transition ease-in-out duration-150',
+          { 'leading-4 h-7 px-2 text-xs': size === 'xs' },
           { 'leading-4 py-1.5 px-2 text-sm': size === 'small' },
           { 'leading-4 py-2 px-3 text-md sm:text-sm sm:leading-6': size === 'medium' },
           { 'pr-6': withClose && size === 'small' },
-          { 'pl-7': Icon && size === 'small' },
+          { 'pl-8': Icon && (size === 'small' || size === 'xs') },
           {
             'bg-neutral-3 border border-neutral-3 text-gray-750 placeholder:text-gray-500':
               color === 'neutral'
@@ -66,6 +60,13 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
           }
         )}
       />
+      {Icon ? (
+        <Icon
+          className={classNames('absolute z-10 top-1/2 -translate-y-1/2', {
+            'w-4 h-4 left-2 mx-px text-gray-500': size === 'small'
+          })}
+        />
+      ) : null}
 
       {withClose && rest.value ? (
         <Button
@@ -88,6 +89,16 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
             })}
           />
         </Button>
+      ) : null}
+
+      {unit ? (
+        <span
+          className={classNames('absolute top-1/2 -translate-y-1/2 text-gray-700 font-mono', {
+            'right-2 text-xs': size === 'small' || size === 'xs'
+          })}
+        >
+          {unit}
+        </span>
       ) : null}
     </div>
   );

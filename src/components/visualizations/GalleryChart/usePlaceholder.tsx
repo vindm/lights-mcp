@@ -3,7 +3,7 @@ import { ChartType } from '#/src/types/ChartType';
 import { FieldQuery } from '#/src/types/FieldQuery';
 
 export const usePlaceholder = (props) => {
-  const { count, breakdown, model, visualizedItems } = props;
+  const { count, breakdown, model } = props;
 
   const placeholderKeys = useMemo(
     () =>
@@ -28,8 +28,8 @@ export const usePlaceholder = (props) => {
   );
 
   const placeholderData = useMemo(
-    () => getPlaceholderData(count, breakdown, placeholderKeys, visualizedItems),
-    [count, breakdown, placeholderKeys, visualizedItems]
+    () => getPlaceholderData(count, breakdown, placeholderKeys, model.modelData.visualizedItems),
+    [count, breakdown, placeholderKeys, model.modelData.visualizedItems]
   );
 
   return {
@@ -40,11 +40,11 @@ export const usePlaceholder = (props) => {
 
 const getPlaceholderData = (count, breakdown, keys, visualizedItems) => {
   return new Array(count).fill('').map((_, i) => ({
-    [breakdown]: visualizedItems?.[i]?.breakDown || `placeholder-${i}`,
+    [breakdown]: visualizedItems?.[i] || `placeholder-${i}`,
     ...keys.reduce(
       (acc, key, j) => ({
         ...acc,
-        [key]: count - ((count + 3) % (i + 3)) - j
+        [key]: new Array(4 + (j % 3) * 2).fill(' ').join('-')
       }),
       {}
     )

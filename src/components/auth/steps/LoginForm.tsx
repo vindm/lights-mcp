@@ -34,6 +34,7 @@ export function LoginForm(props: LoginFormProps) {
       setError('root.apiError', { message: e.message });
     }
   }, []);
+
   return (
     <>
       <form className='space-y-2' onSubmit={handleSubmit(onSubmit)}>
@@ -91,7 +92,7 @@ export function LoginForm(props: LoginFormProps) {
         <div>
           <Button
             size='lg'
-            color='primary'
+            color='secondary'
             type='submit'
             isLoading={isSubmitting}
             wFull

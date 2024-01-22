@@ -1,6 +1,5 @@
 import { Metadata } from 'next';
 import '../styles/globals.css';
-import 'video.js/dist/video-js.css';
 import Script from 'next/script';
 import Providers from '#/src/app/providers';
 import React from 'react';

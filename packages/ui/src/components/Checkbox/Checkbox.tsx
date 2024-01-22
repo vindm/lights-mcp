@@ -8,9 +8,10 @@ import { classNames } from '../../utils';
 export type CheckboxProps = BasicCheckboxProps & {
   color?: 'primary' | 'secondary';
   size?: 'md';
+  groupHover?: boolean;
 };
 export const Checkbox: React.FC<CheckboxProps> = (props) => {
-  const { className, color = 'secondary', size = 'md', ...rest } = props;
+  const { className, color = 'secondary', size = 'md', groupHover, ...rest } = props;
 
   return (
     <BasicCheckbox {...rest}>
@@ -23,10 +24,20 @@ export const Checkbox: React.FC<CheckboxProps> = (props) => {
               'w-5 h-5': size === 'md'
             },
             {
-              [isSelected ? 'bg-primary-5 border-primary-5' : 'bg-white hover:border-primary-5']:
-                color === 'primary',
-              [isSelected ? 'bg-black border-black' : 'bg-white hover:border-black']:
-                color === 'secondary'
+              [isSelected
+                ? 'bg-primary-5 border-primary-5'
+                : [
+                    'bg-white',
+                    groupHover && !isDisabled ? 'group-hover:border-primary-5' : '',
+                    !isDisabled ? 'hover:border-primary-5' : ''
+                  ].join(' ')]: color === 'primary',
+              [isSelected
+                ? 'bg-black border-black'
+                : [
+                    'bg-white',
+                    groupHover && !isDisabled ? 'group-hover:border-black' : '',
+                    !isDisabled ? 'hover:border-black' : ''
+                  ].join(' ')]: color === 'secondary'
             },
             className
           )}

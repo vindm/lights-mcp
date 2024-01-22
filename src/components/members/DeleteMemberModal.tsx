@@ -22,7 +22,7 @@ export function DeleteMemberModal(props) {
         <div className='flex justify-between mt-4 gap-2'>
           <Button
             size='md'
-            color='primary'
+            color='secondary'
             isLoading={isSubmitting}
             className='w-1/2'
             type='submit'

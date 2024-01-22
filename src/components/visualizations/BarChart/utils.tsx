@@ -1,42 +1,20 @@
-import { abbrNum } from '#/packages/ui';
-import { ModelFields } from '#/src/api/datamodel';
-import { formatURLLabel } from '#/src/components/visualizations/utils';
-
 export const BAR_METRICS_LIMIT = 8;
 
-export function getLabelForBar(bar: any, modelFields?: ModelFields[]) {
-  const { key, value } = bar;
-  const format = modelFields?.filter((it) => it.propertyName === key)[0]?.renderFormat;
+const minBarWidth = 50;
+const maxBarWidth = 80;
+const minBarGroupWidth = 140;
 
-  if (value == null) {
-    return 'None';
-  }
+export const calculateDynamicWidth = (
+  groupsCount: number,
+  barsCount: number,
+  width: number,
+  margin: { left: number; right: number }
+): number => {
+  const minGroupWidth = Math.max(minBarGroupWidth, barsCount * minBarWidth);
 
-  if (format == 'PERCENTAGE') {
-    return abbrNum(roundToDecimal(value * 100)) + '%';
-  }
+  return Math.max(minGroupWidth * groupsCount, width - margin.left - margin.right);
+};
 
-  if (format === 'STRING' || format === 'FACEBOOK_PAGE') {
-    return value;
-  }
-
-  if (format == 'URL') {
-    return formatURLLabel(value);
-  }
-
-  if (format == 'USD') {
-    return '$' + abbrNum(roundToDecimal(value));
-  }
-
-  const label = abbrNum(roundToDecimal(value));
-
-  if (isNaN(label)) {
-    return value;
-  }
-
-  return label;
-}
-
-function roundToDecimal(num: number) {
-  return Math.round((num + Number.EPSILON) * 100) / 100;
-}
+export const calculateSpace = (bandwidth: number, barsCount: number): number => {
+  return Math.max((bandwidth - maxBarWidth * barsCount) / 2, 0);
+};

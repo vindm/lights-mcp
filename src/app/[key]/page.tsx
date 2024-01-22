@@ -1,8 +1,9 @@
 'use client';
 import React from 'react';
-import { Spinner } from '#/packages/ui';
+import { Loader, Spinner } from '#/packages/ui';
 import { useGetContentItemByPublicKey } from '#/src/api/contentItem';
 import { Report } from '../../components/Report/Report';
+import AuthenticationLayout from '#/src/components/auth/AuthenticationLayout';
 
 export default function PublicReportPage(props) {
   const { data, isLoading, isError, error } = useGetContentItemByPublicKey(props.params.key);
@@ -10,7 +11,13 @@ export default function PublicReportPage(props) {
   const { item: report, adAccount } = data || {};
 
   if (isLoading) {
-    return <Spinner />;
+    return (
+      <AuthenticationLayout>
+        <div className='flex items-center justify-center h-48'>
+          <Spinner size={'large'} />
+        </div>
+      </AuthenticationLayout>
+    );
   }
 
   if (isError || error) {
@@ -26,7 +33,7 @@ export default function PublicReportPage(props) {
   const reportData = !report?.data || Array.isArray(report?.data) ? {} : report?.data;
 
   return (
-    <div key={props.params.uuid} className='mx-auto max-w-7xl sm:px-6 lg:px-8 pt-5'>
+    <div key={props.params.uuid} className='mx-auto max-w-7xl sm:px-6 lg:px-8 py-10'>
       <h1 className='inline-block mb-4 bg-transparent text-2xl font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none'>
         {report?.name}
       </h1>

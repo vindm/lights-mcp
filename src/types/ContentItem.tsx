@@ -1,4 +1,4 @@
-import { AdBreakdownModelValue } from '../hooks/AdBreakdownModel';
+import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
 
 export interface ContentItem {
   id: string;

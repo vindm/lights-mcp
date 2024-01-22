@@ -1,6 +1,6 @@
 import React from 'react';
 import { Breakdown } from '#/src/types/Breakdown';
-import { breakdownLabels } from '#/src/constants/BreakdownLabels';
+import { breakdownLabels } from '#/src/constants/breakdown';
 import { getAdBreakdownItemsCountLabel } from './getAdBreakdownItemsCountLabel';
 
 export const AdBreakdownTitle: React.FC<{

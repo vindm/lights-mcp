@@ -47,10 +47,7 @@ export default function DateRangeFilter(props: DateRangeFilterProps) {
       buttonProps={props.buttonProps}
       icon={CalendarIcon}
       iconProps={{
-        className: classNames(
-          'w-4 h-4 group-focus-within:text-violet-700',
-          state.isOpen ? 'text-white' : 'text-gray-700'
-        )
+        className: classNames('w-4 h-4 group-focus-within:text-violet-700', 'text-gray-400')
       }}
       label={
         <span className='flex gap-x-0.5'>
@@ -99,38 +96,15 @@ export function DateField(props) {
     createCalendar
   });
 
-  const ref = useRef();
-  //const {fieldProps} = useDateField(props, state, ref);
-
   return (
     <div className='flex'>
       {state.segments.map((segment, i) => (
-        <DateSegment key={i} segment={segment} state={state} />
+        <DateSegment key={i} segment={segment} />
       ))}
     </div>
   );
 }
 
-function DateSegment({ segment, state }) {
-  //let ref = useRef();
-  //let {segmentProps} = useDateSegment(segment, state, ref);
-
+function DateSegment({ segment }) {
   return <span>{segment.text}</span>;
-
-  /*
-    return (
-        <div
-            {...segmentProps}
-            ref={ref}
-            style={{
-                ...segmentProps.style,
-            }}
-            className={`box-content tabular-nums text-right outline-none rounded-sm focus:bg-violet-600 focus:text-white group ${
-                !segment.isEditable ? "text-gray-500" : "text-gray-800"
-            }`}
-        >
-            {segment.isPlaceholder ? "" : segment.text}
-        </div>
-    );
-     */
 }

@@ -12,6 +12,7 @@ export interface ModalProps {
   title?: ReactNode;
   withClose?: boolean;
   noPadding?: boolean;
+  overflowHidden?: boolean;
   wFull?: boolean;
   hFull?: boolean;
   isDismissable?: boolean;

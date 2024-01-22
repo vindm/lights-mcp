@@ -14,7 +14,7 @@ export function AddMemberModal(props) {
   const inviteMember = useInviteMember();
   const formHandler = useCallback((form: any) => {
     return inviteMember.mutateAsync(form).then(() => {
-      props?.onAdded();
+      props.onAdded?.();
       props.onClose();
     });
   }, []);
@@ -72,7 +72,7 @@ export function AddMemberModal(props) {
         */}
         <div className={'flex justify-end mt-6'}>
           <Button
-            color='primary'
+            color='secondary'
             isLoading={isSubmitting}
             flex={true}
             justify={'center'}

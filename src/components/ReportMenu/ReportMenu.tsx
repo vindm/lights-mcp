@@ -4,7 +4,7 @@ import { PlusIcon } from '@heroicons/react/24/solid';
 import { usePathname, useRouter } from 'next/navigation';
 import { Tree, NodeModel, MultiBackend, getBackendOptions } from '@minoru/react-dnd-treeview';
 import { DndProvider } from 'react-dnd';
-import { Skeleton, DropdownButtonsMenu } from '#/packages/ui';
+import { Skeleton, Dropdown, DropdownMenu } from '#/packages/ui';
 import {
   useCreateContentItem,
   useGetContentItems,
@@ -63,13 +63,13 @@ export default function ReportMenu() {
 
   const createOptions = [
     {
+      id: 'nr',
       label: 'New report',
-      key: 'nr',
       onClick: () => createContentItem({ isFolder: false, parentId: rootId })
     },
     {
+      id: 'nf',
       label: 'New folder',
-      key: 'nf',
       onClick: () => createContentItem({ isFolder: true, parentId: rootId })
     }
   ];
@@ -152,16 +152,19 @@ export default function ReportMenu() {
         <ContentItemDeleteModal item={openDeleteModal} onClose={() => setOpenDeleteModal(null)} />
       )}
       <div className='flex pb-4 px-6'>
-        <DropdownButtonsMenu
-          color={'primary'}
+        <Dropdown
+          size={'md'}
+          type={'menu'}
+          color={'secondary'}
           disabled={!workspace?.adsAccount?.length}
           isStatic={isLoadingCreateContentItem}
           isLoading={isLoadingCreateContentItem}
           width={'212px'}
           icon={PlusIcon}
           label={'New report'}
-          items={createOptions}
-        />
+        >
+          <DropdownMenu items={createOptions} />
+        </Dropdown>
       </div>
       <div className='overflow-y-auto pb-2 px-6'>
         <DndProvider backend={MultiBackend} options={getBackendOptions()}>
@@ -186,11 +189,7 @@ export default function ReportMenu() {
                 <Placeholder node={node} depth={depth} />
               )}
               onDrop={handleDrop}
-              canDrop={(_, { dragSource, dropTargetId }) => {
-                if (dragSource?.parent === dropTargetId) {
-                  return true;
-                }
-              }}
+              canDrop={(_, { dragSource, dropTargetId }) => dragSource?.parent === dropTargetId}
               classes={{
                 root: 'h-full rounded-md',
                 listItem: 'rounded-md',

@@ -2,7 +2,7 @@
 import React from 'react';
 import { Button as AriaButton, Tag, TagGroup, TagList } from 'react-aria-components';
 import { XMarkIcon } from '@heroicons/react/20/solid';
-import { classNames, Button, Tooltip, Skeleton, DropdownMenuKey } from '#/packages/ui';
+import { classNames, Button, Tooltip, Skeleton, MenuKey } from '#/packages/ui';
 import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
 import { getMetricCardDataFromField, MetricCard } from '#/src/components/metrics/MetricCard';
 
@@ -38,7 +38,7 @@ export const MetricsTags = (props: MeasurementTagsProps) => {
     props.onChange(Array.of(...v));
   };
 
-  const valueAsSet = new Set<DropdownMenuKey>(props.value || []);
+  const valueAsSet = new Set<MenuKey>(props.value || []);
   const valueAsArray = (props.value || [])
     .map((v) => props.options.find((it) => (typeof it === 'string' ? it === v : it.value == v))!)
     .filter(Boolean);
@@ -60,21 +60,30 @@ export const MetricsTags = (props: MeasurementTagsProps) => {
             size={'sm'}
             color='tertiary'
             id={item.value}
-            data-tooltip-id={`metric-tag-tooltip-${item.value}`}
             isStatic
-            className={'cursor-default [&>div]:flex [&>div]:items-center [&>div]:gap-2'}
             component={Tag}
           >
-            {colorScale ? (
-              <div
-                className={`w-4 h-4 mr-2 inline-block rounded-full bg-${colorScale(item.value)}`}
-              />
-            ) : null}
-            {item.label}
+            <div
+              className={'flex items-center gap-2'}
+              data-tooltip-id={`metric-tag-tooltip-${item.value}`}
+            >
+              {colorScale ? (
+                <div className={`w-4 h-4 inline-block rounded-full bg-${colorScale(item.value)}`} />
+              ) : null}
+              {item.label}
+            </div>
             {disabled ? null : (
-              <AriaButton slot='remove' className='ml-1 -mr-1 text-gray-500 hover:text-black'>
-                <XMarkIcon className='h-4 w-4' />
-              </AriaButton>
+              <Button
+                slot={'remove'}
+                size={'sm'}
+                color={'neutral'}
+                plain
+                noBorder
+                weight={'inline'}
+                tip={{ content: 'Remove metric', place: 'bottom' }}
+                className={'-ml-1 -mr-2.5 pr-[5px] text-gray-500 hover:text-black'}
+                icon={XMarkIcon}
+              />
             )}
           </Button>
         )}
