@@ -1,7 +1,7 @@
 'use client';
 import React, { ReactNode, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
-import { signIn, signInWithRedirect, SignInOutput } from 'aws-amplify/auth';
+import { signIn, signInWithRedirect, SignInOutput, signOut } from 'aws-amplify/auth';
 import Link from 'next/link';
 import { Alert, Button, TextInput } from '#/packages/ui';
 import FbLoginIcon from '#/src/components/FbLoginIcon';
@@ -31,6 +31,10 @@ export function LoginForm(props: LoginFormProps) {
       props.setUsername(data.email);
       props.onNext(output);
     } catch (e: any) {
+      if (e.name == 'UserAlreadyAuthenticatedException') {
+        await signOut();
+        onSubmit(data);
+      }
       setError('root.apiError', { message: e.message });
     }
   }, []);

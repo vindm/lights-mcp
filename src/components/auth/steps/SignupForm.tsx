@@ -1,7 +1,7 @@
 'use client';
 import React, { ReactNode, useCallback } from 'react';
 import { FieldValues, useForm } from 'react-hook-form';
-import { signInWithRedirect, signUp, SignUpOutput } from 'aws-amplify/auth';
+import { signInWithRedirect, signOut, signUp, SignUpOutput } from 'aws-amplify/auth';
 import { Alert, Button } from '#/packages/ui';
 import FbLoginIcon from '#/src/components/FbLoginIcon';
 import Link from 'next/link';
@@ -23,7 +23,7 @@ export function SignupForm(props: SignupFormProps) {
     setError,
     formState: { errors, isSubmitting }
   } = useForm({
-    defaultValues: { email: props.username }
+    defaultValues: { email: props.username, name: '', password: '' }
   });
   const onSubmit = useCallback(async (data: FieldValues) => {
     try {
@@ -44,6 +44,10 @@ export function SignupForm(props: SignupFormProps) {
       props.setUsername(data.email);
       props.onNext(result);
     } catch (e: any) {
+      if (e.name == 'UserAlreadyAuthenticatedException') {
+        await signOut();
+        onSubmit(data);
+      }
       console.error(e);
       setError('root.apiError', { message: e.message });
     }

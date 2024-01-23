@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ArrowLeftIcon } from '@heroicons/react/20/solid';
 import { Alert, Button } from '#/packages/ui';
 import { resetPassword } from '@aws-amplify/auth';
-import { ResetPasswordOutput } from 'aws-amplify/auth';
+import { ResetPasswordOutput, signOut } from 'aws-amplify/auth';
 
 interface ForgotPasswordFormProps {
   username?: string;
@@ -27,6 +27,10 @@ export default function ResetPasswordForm(props: ForgotPasswordFormProps) {
       props.setUsername(data.email);
       props.onNext(res);
     } catch (e: any) {
+      if (e.name == 'UserAlreadyAuthenticatedException') {
+        await signOut();
+        onSubmit(data);
+      }
       setError('root.apiError', { message: e.message });
     }
   }, []);
