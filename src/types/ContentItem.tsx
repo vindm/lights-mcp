@@ -8,7 +8,7 @@ export interface ContentItem {
   children: string[];
   workspaceId: string;
   description: string;
-  data: AdBreakdownModelValue;
+  specs: AdBreakdownModelValue;
   isRoot: boolean;
   isFolder: boolean;
   name: string;

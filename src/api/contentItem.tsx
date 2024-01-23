@@ -186,17 +186,17 @@ export function useUpdateContentItemDescriptionMutation(id: string | undefined) 
   });
 }
 
-export function useUpdateContentItemDataMutation(id: string | undefined) {
+export function useUpdateContentItemSpecsMutation(id: string | undefined) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: any) => {
+    mutationFn: (specs: any) => {
       if (id == null) return Promise.reject('No report uuid');
-      return httpClient.post(`/content-item/${id}/data`, { data: JSON.stringify(data) });
+      return httpClient.post(`/content-item/${id}/specs`, { specs: JSON.stringify(specs) });
     },
-    onMutate: (data) => {
+    onMutate: (specs) => {
       queryClient.setQueryData<ContentItem>(getContentItemQueryKey(id!), (old) => {
         if (old) {
-          return { ...old, data };
+          return { ...old, specs: specs };
         }
       });
     }

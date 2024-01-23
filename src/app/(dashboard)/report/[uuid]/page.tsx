@@ -3,9 +3,9 @@ import React, { useEffect } from 'react';
 import ContentEditable, { ContentEditableEvent } from 'react-contenteditable';
 import {
   useGetContentItem,
-  useUpdateContentItemDataMutation,
   useUpdateContentItemDescriptionMutation,
-  useUpdateContentItemNameMutation
+  useUpdateContentItemNameMutation,
+  useUpdateContentItemSpecsMutation
 } from '#/src/api/contentItem';
 import { Report } from '#/src/components/Report/Report';
 import { PageHeader } from '#/src/components/Page/PageHeader';
@@ -27,11 +27,11 @@ export default function Page(props: PageProps) {
   const { data: report, isError, error } = useGetContentItem(uuid);
   const updateReportInfo = useUpdateContentItemNameMutation(uuid);
   const updateDescription = useUpdateContentItemDescriptionMutation(uuid);
-  const updateData = useUpdateContentItemDataMutation(uuid);
+  const updateData = useUpdateContentItemSpecsMutation(uuid);
 
   const isLoading = !report;
   const data = (
-    !report?.data || Array.isArray(report?.data) ? {} : report?.data
+    !report?.specs || Array.isArray(report?.specs) ? {} : report?.specs
   ) as AdBreakdownModelValue;
 
   useEffect(() => {
