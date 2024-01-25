@@ -34,7 +34,7 @@ function AnalyticsPageListener(props: { analytics: AnalyticsBrowser }) {
     analytics?.page();
   }, [analytics, pathname, searchParams]);
 
-  return <></>;
+  return null;
 }
 
 // Create an analytics hook that we can use with other components.

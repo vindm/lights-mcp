@@ -1,3 +1,4 @@
+'use client';
 import React, { useEffect } from 'react';
 import { Button, Input, InputProps } from 'react-aria-components';
 import { mergeRefs } from 'react-merge-refs';

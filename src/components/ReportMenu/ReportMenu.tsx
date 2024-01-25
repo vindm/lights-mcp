@@ -5,11 +5,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { Tree, NodeModel, MultiBackend, getBackendOptions } from '@minoru/react-dnd-treeview';
 import { DndProvider } from 'react-dnd';
 import { Skeleton, Dropdown, DropdownMenu } from '#/packages/ui';
-import {
-  useCreateContentItem,
-  useGetContentItems,
-  useUpdateContentItemChildren
-} from '../../api/contentItem';
+import { useContentItems } from '#/src/hooks/useContentItems';
+import { useUpdateContentItemChildren } from '../../api/contentItem';
 import { useWorkspace } from '../../context/session/hooks/useWorkspace';
 import { ContentItemUpdateModal } from './ContentItemUpdateModal';
 import { ContentItemDeleteModal } from './ContentItemDeleteModal';
@@ -32,21 +29,24 @@ export default function ReportMenu() {
   const [initialOpen, setInitialOpen] = useState<(string | number)[]>();
 
   const { mutate: updateChildren } = useUpdateContentItemChildren();
-  const { data: contentItems = [], isLoading, isSuccess } = useGetContentItems(workspace!.id!);
 
-  const { mutateAsync: createContentItem, isLoading: isLoadingCreateContentItem } =
-    useCreateContentItem((data) => {
+  const {
+    contentItems,
+    contentItemsRootId,
+    isContentItemsLoading,
+    isContentItemsLoaded,
+    createContentItem,
+    isContentItemCreating
+  } = useContentItems({
+    onCreated: (data) => {
       if (!data.isFolder) {
         navigate.push('/report/' + data.id);
       } else {
         analytics.track('contentItem.create', data);
       }
-    });
+    }
+  });
 
-  const rootId = useMemo(
-    () => contentItems.filter((it) => it.isRoot).map((it) => it.id)[0],
-    [contentItems]
-  );
   const treeMap = useMemo(
     () =>
       mapToTree(
@@ -65,12 +65,12 @@ export default function ReportMenu() {
     {
       id: 'nr',
       label: 'New report',
-      onClick: () => createContentItem({ isFolder: false, parentId: rootId })
+      onClick: () => createContentItem({ isFolder: false })
     },
     {
       id: 'nf',
       label: 'New folder',
-      onClick: () => createContentItem({ isFolder: true, parentId: rootId })
+      onClick: () => createContentItem({ isFolder: true })
     }
   ];
 
@@ -96,18 +96,18 @@ export default function ReportMenu() {
 
   useEffect(() => {
     if (tree.length && selectedNodeId && !initialOpen) {
-      setInitialOpen(getInitialOpen(tree, selectedNodeId, rootId));
+      setInitialOpen(getInitialOpen(tree, selectedNodeId, contentItemsRootId));
     }
-  }, [tree, selectedNodeId, initialOpen, rootId]);
+  }, [tree, selectedNodeId, initialOpen, contentItemsRootId]);
 
   useEffect(() => {
-    if (isSuccess && !rootId) {
+    if (isContentItemsLoaded && !contentItemsRootId) {
       createContentItem({ isRoot: true, isFolder: true });
     }
-  }, [isSuccess, rootId]);
+  }, [isContentItemsLoaded, contentItemsRootId]);
 
   useEffect(() => {
-    if (isSuccess && !isLoading) {
+    if (isContentItemsLoaded && !isContentItemsLoading) {
       if (tree.length !== treeMap.length) {
         const changedParent = findChangedParent(tree, treeMap);
         if (changedParent?.newParentId && changedParent?.newParentChildren) {
@@ -130,7 +130,7 @@ export default function ReportMenu() {
     }
   }, [pathname, contentItems]);
 
-  if (isLoading || !rootId) {
+  if (isContentItemsLoading || !contentItemsRootId) {
     return (
       <div className='px-6'>
         <Skeleton width={'128px'} className={'mb-6'} />
@@ -157,8 +157,8 @@ export default function ReportMenu() {
           type={'menu'}
           color={'secondary'}
           disabled={!workspace?.adsAccount?.length}
-          isStatic={isLoadingCreateContentItem}
-          isLoading={isLoadingCreateContentItem}
+          isStatic={isContentItemCreating}
+          isLoading={isContentItemCreating}
           width={'212px'}
           icon={PlusIcon}
           label={'New report'}
@@ -171,7 +171,7 @@ export default function ReportMenu() {
           <div>
             <Tree
               tree={tree}
-              rootId={rootId}
+              rootId={contentItemsRootId}
               render={(node: NodeModel<ContentItemTreeItem>, { depth, isOpen, onToggle }) => (
                 <ReportMenuItem
                   node={node}

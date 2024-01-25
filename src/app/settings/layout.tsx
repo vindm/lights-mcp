@@ -3,7 +3,7 @@ import Page from '#/src/components/Page/Page';
 import { DesktopSettingsSidebar } from '#/src/app/settings/sidebar';
 import { useSearchParams } from 'next/navigation';
 
-import WorkspaceGate from '#/src/components/workspaceGate';
+import WorkspaceGate from '#/src/components/workspace/WorkspaceGate';
 import { runWithAmplifyServerContext } from '#/src/utils/amplifyServerUtils';
 import { cookies } from 'next/headers';
 import { getCurrentUser } from '@aws-amplify/auth/server';

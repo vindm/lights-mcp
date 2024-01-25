@@ -51,7 +51,8 @@ export function useGetAdAccounts() {
   const workspaceId = useWorkspace()[0]?.id;
   return useQuery({
     queryKey: getAdAccountsQueryKey(workspaceId!),
-    queryFn: () => httpClient.get<any[]>(`/workspace/${workspaceId}/ad-account`)
+    queryFn: () => httpClient.get<any[]>(`/workspace/${workspaceId}/ad-account`),
+    enabled: Boolean(workspaceId)
   });
 }
 
@@ -82,15 +83,13 @@ export function useListenForAdAccountImportStatus(queryKey: any[], adAccounts?: 
           pusher.unsubscribe(workflowId);
         };
         channel.bind('job.status', (importResult: any) => {
-          queryClient.setQueryData(
-            queryKey,
-            (oldAdAccounts: any[] | undefined) =>
-              oldAdAccounts?.map((it) => {
-                if (it.importResult.workflowId == workflowId) {
-                  return { ...it, importResult };
-                }
-                return it;
-              })
+          queryClient.setQueryData(queryKey, (oldAdAccounts: any[] | undefined) =>
+            oldAdAccounts?.map((it) => {
+              if (it.importResult.workflowId == workflowId) {
+                return { ...it, importResult };
+              }
+              return it;
+            })
           );
         });
 

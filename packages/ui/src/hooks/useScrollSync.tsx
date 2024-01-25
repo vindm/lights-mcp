@@ -1,3 +1,4 @@
+'use client';
 import React, { RefObject, useRef } from 'react';
 
 export function useScrollSync(refs: RefObject<HTMLElement>[]) {

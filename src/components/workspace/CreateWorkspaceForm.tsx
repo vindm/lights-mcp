@@ -5,7 +5,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ExclamationCircleIcon } from '@heroicons/react/20/solid';
 import { classNames, Button, TextInput } from '#/packages/ui';
 import { createWorkspace } from '#/src/api/workspace';
-import { useAnalytics } from '#/src/app/analytics';
 import { Workspace } from '#/src/types/Workspace';
 import { useWorkspace } from '../../context/session/hooks/useWorkspace';
 import { AdAccountListController } from '../adAccount/AdAccountListController';
@@ -32,13 +31,11 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
 
   const setWorkspace = useWorkspace()[1];
   const queryClient = useQueryClient();
-  const analytics = useAnalytics();
   const createWorkspaceMutation = useMutation({
     mutationFn: createWorkspace,
     onSuccess: (workspace: Workspace) => {
       queryClient.invalidateQueries({ queryKey: ['getWorkspaces'] });
       setWorkspace(workspace);
-      analytics.group(workspace.id, { name: workspace.name, website: workspace.websiteyy });
       if (props.onSuccess) {
         props.onSuccess();
       }

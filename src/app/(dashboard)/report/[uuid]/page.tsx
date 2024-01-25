@@ -25,6 +25,7 @@ export default function Page(props: PageProps) {
   const uuid = props.params.uuid;
 
   const { data: report, isError, error } = useGetContentItem(uuid);
+
   const updateReportInfo = useUpdateContentItemNameMutation(uuid);
   const updateDescription = useUpdateContentItemDescriptionMutation(uuid);
   const updateData = useUpdateContentItemSpecsMutation(uuid);

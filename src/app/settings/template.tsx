@@ -1,7 +1,7 @@
 'use client';
 import Page from '#/src/components/Page/Page';
 import { DesktopSettingsSidebar } from '#/src/app/settings/sidebar';
-import WorkspaceGate from '#/src/components/workspaceGate';
+import WorkspaceGate from '#/src/components/workspace/WorkspaceGate';
 import React, { ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
 

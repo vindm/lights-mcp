@@ -61,8 +61,6 @@ export default function AuthenticationFlow(props: AuthenicationFlowProps) {
     setCurrentStep(nextStep);
   }
 
-  console.log(props.type);
-
   return (
     <>
       {currentStep == CurrentStep.LOGIN && (

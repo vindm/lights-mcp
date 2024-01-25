@@ -1,9 +1,9 @@
 'use client';
 import React, { ReactNode, useEffect, useState } from 'react';
+import { fetchUserAttributes } from 'aws-amplify/auth';
 import { getWorkspaceFromLocalStorage } from '#/src/api/workspace';
 import { Workspace } from '#/src/types/Workspace';
 import { useAnalytics } from '#/src/app/analytics';
-import { fetchUserAttributes } from 'aws-amplify/auth';
 
 interface SessionContextType {
   loading?: boolean;
@@ -23,8 +23,16 @@ const SessionProvider: React.FC<{
   children: ReactNode | ReactNode[];
 }> = (props) => {
   const { children } = props;
-  const [workspace, setWorkspace] = React.useState<any | null>(null);
+  const [workspace, _setWorkspace] = React.useState<any | null>(null);
   const analytics = useAnalytics();
+
+  const setWorkspace = (workspace: Workspace | null) => {
+    _setWorkspace(workspace);
+    if (workspace) {
+      analytics.group(workspace.id, { name: workspace.name, website: workspace.website });
+      localStorage.setItem('workspaceId', workspace.id);
+    }
+  };
 
   const [loading, setLoading] = useState(true);
 
@@ -40,9 +48,6 @@ const SessionProvider: React.FC<{
         });
         const workspace = await getWorkspaceFromLocalStorage();
         setWorkspace(workspace);
-        if (workspace) {
-          analytics.group(workspace.id, { name: workspace.name });
-        }
       } catch (e) {
         console.log(e);
       }

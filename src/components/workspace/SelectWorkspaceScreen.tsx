@@ -6,18 +6,15 @@ import AuthenticationLayout, { AuthLoading } from '../auth/AuthenticationLayout'
 import { useWorkspace } from '../../context/session/hooks/useWorkspace';
 import { useGetWorkspaces } from '#/src/api/workspace';
 import CreateWorkspaceScreen from './CreateWorkspaceScreen';
-import { useAnalytics } from '#/src/app/analytics';
 
 export default function SelectWorkspaceScreen() {
   const { data, isLoading, isSuccess } = useGetWorkspaces();
   const [workspace, setWorkspace] = useWorkspace();
-  const analytics = useAnalytics();
 
   useEffect(() => {
     if (data?.length === 1 && !workspace) {
       const workspace = data[0];
       setWorkspace(workspace);
-      analytics.group(workspace.id, { name: workspace.name });
     }
   }, [workspace, data]);
 
@@ -34,7 +31,6 @@ export default function SelectWorkspaceScreen() {
           ),
           onClick: () => {
             setWorkspace(it);
-            analytics.group(it.id, { name: it.name });
           }
         })) || [])
       ].filter(Boolean),

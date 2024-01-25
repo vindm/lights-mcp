@@ -1,25 +1,28 @@
 export type AdsAccount = {
-    id: string;
-    createdAt: number;
-    updatedAt: number;
-    deletedAt: number | null;
-    type: string;
-    adsAccountId: string;
-    adsAccountName: string;
-    airbyteSourceId: string;
-    workspaceId: string;
-    accessToken: string;
-    expiredSession: boolean;
+  id: string;
+  createdAt: number;
+  updatedAt: number;
+  deletedAt: number | null;
+  type: string;
+  adsAccountId: string;
+  adsAccountName: string;
+  airbyteSourceId: string;
+  workspaceId: string;
+  accessToken: string;
+  expiredSession: boolean;
+  importResult: {
+    percentage: number;
+  };
 };
 
 export type Workspace = {
-    id: string;
-    createdAt: number;
-    updatedAt: number;
-    deletedAt: number | null;
-    logo: string | null;
-  website: string | null,
-    name: string;
-    airbyteWorkspaceId: string;
-    adsAccount: AdsAccount[];
+  id: string;
+  createdAt: number;
+  updatedAt: number;
+  deletedAt: number | null;
+  logo: string | null;
+  website: string | null;
+  name: string;
+  airbyteWorkspaceId: string;
+  adsAccount: AdsAccount[];
 };

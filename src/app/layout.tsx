@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: 'Superads',
   description: 'Simple and powerful ad analytics that helps everyone make better decisions.'
 };
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   //const session = await getServerSession(authOptions);
   return (

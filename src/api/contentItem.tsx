@@ -31,13 +31,14 @@ export function useGetContentItem(id: string): UseQueryResult<ContentItem> {
   });
 }
 
-export function useGetContentItems(workspaceId: string): UseQueryResult<ContentItem[]> {
+export function useGetContentItems(workspaceId?: string): UseQueryResult<ContentItem[]> {
   return useQuery({
     queryKey: getContentItemsQueryKey(workspaceId),
     queryFn: () => {
       if (workspaceId == null) return Promise.reject('No workspace selected');
       return httpClient.get('/content-item?workspaceId=' + workspaceId);
-    }
+    },
+    enabled: Boolean(workspaceId)
   });
 }
 
