@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import { ArrowLeftIcon } from '@heroicons/react/20/solid';
 import { NavButton } from '#/src/components/NavButton';

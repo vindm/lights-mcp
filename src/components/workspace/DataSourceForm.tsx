@@ -2,9 +2,10 @@ import React, { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { classNames } from '#/packages/ui';
 import { AdAccountGridController } from '#/src/components/adAccount/AdAccountGridController';
+import { PageSection } from '#/src/components/Page/PageSection';
 
 export function DataSourceForm(props) {
-  const { label = 'Connect your Ad Accounts:' } = props;
+  const { label = 'Connect your Ad Accounts' } = props;
   const {
     register,
     watch,
@@ -21,14 +22,8 @@ export function DataSourceForm(props) {
   }, [handleSubmit, watch]);
 
   return (
-    <form onSubmit={handleSubmit(props.formHandler)}>
-      <label
-        htmlFor='adAccounts'
-        className='block mt-6 leading-6 text-md font-medium text-gray-750'
-      >
-        {label}
-      </label>
-      <div className='mt-4 rounded-md'>
+    <PageSection title={label}>
+      <form onSubmit={handleSubmit(props.formHandler)}>
         <Controller
           name='adAccounts'
           control={control}
@@ -45,7 +40,7 @@ export function DataSourceForm(props) {
             />
           )}
         />
-      </div>
-    </form>
+      </form>
+    </PageSection>
   );
 }

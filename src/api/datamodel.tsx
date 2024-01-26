@@ -7,10 +7,6 @@ import { ChartType } from '#/src/types/ChartType';
 import { FieldRenderFormat } from '#/src/types/ModelField';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 
-export function getModelFieldsQueryKey(modelName: string) {
-  return ['getModelFields', modelName];
-}
-
 export interface ModelFields {
   propertyName: string;
   name: string;
@@ -21,18 +17,6 @@ export interface ModelFields {
   sql: string;
   visible: boolean;
   renderFormat: FieldRenderFormat;
-}
-
-export function useModelFieldsQuery(accountId?: string): UseQueryResult<ModelFields[]> {
-  return useQuery({
-    queryKey: getModelFieldsQueryKey(accountId || ''),
-    queryFn: () => {
-      return accountId
-        ? httpClient.get(`/data/fields?accountId=${accountId}`)
-        : Promise.resolve([]);
-    },
-    enabled: Boolean(accountId)
-  });
 }
 
 export interface MeasurementOption {
@@ -99,7 +83,7 @@ export function useGetQueryResult(
 
   const query = useQuery({
     queryKey,
-    queryFn: () => httpClient.post(`/data/stats`, model.compileForViz(selectedChart)),
+    queryFn: ({ queryKey }) => httpClient.post(`/data/stats`, model.compileForViz(queryKey[2])),
     enabled: opts?.enabled !== false && Boolean(queryKey),
     select: opts?.select,
     keepPreviousData: opts?.keepPreviousData,

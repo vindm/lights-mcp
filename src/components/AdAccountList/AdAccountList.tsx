@@ -1,25 +1,35 @@
 import React, { useState } from 'react';
 import { InformationCircleIcon } from '@heroicons/react/24/outline';
-import { useGetAdAccounts, useGetAdAccountsImportStatus } from '#/src/api/workspace';
+import { useGetAdAccountsImportStatus } from '#/src/api/workspace';
 import { AdsAccount } from '#/src/types/Workspace';
 import { AdAccountListItem } from './AdAccountListItem';
 import { AdAccountEmptyList } from './AdAccountEmptyList';
+import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { useAdAccountsQuery } from '#/src/queries/useAdAccountsQuery';
 
 export const AdAccountList = () => {
-  const { data, isLoading } = useGetAdAccounts();
+  const { data, isLoading } = useAdAccountsQuery();
+
   const workAdAccountImportQuery = useGetAdAccountsImportStatus();
   const [pageModal, setPageModal] = useState<AdsAccount['id'] | undefined>();
 
-  return isLoading || workAdAccountImportQuery.isLoading ? (
-    <div className={'flex flex-col gap-y-3'}>
+  return isLoading || !data ? (
+    <div className={'flex flex-col gap-y-2'}>
       <AdAccountListItem />
       <AdAccountListItem />
     </div>
-  ) : data?.length ? (
+  ) : data.length > 0 ? (
     <div>
       <div className={'flex flex-col gap-y-2'}>
-        {workAdAccountImportQuery.data?.map((adAccount) => (
-          <AdAccountListItem key={adAccount.id} adAccount={adAccount} onSelect={setPageModal} />
+        {data?.map((adAccount) => (
+          <AdAccountListItem
+            key={adAccount.id}
+            adAccount={adAccount}
+            importResult={
+              workAdAccountImportQuery.data?.find((acc) => adAccount.id === acc.id).importResult
+            }
+            onSelect={setPageModal}
+          />
         ))}
       </div>
       <div className={'p-4 flex items-center text-center justify-center gap-1'}>

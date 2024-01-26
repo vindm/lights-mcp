@@ -1,5 +1,4 @@
 import React from 'react';
-import { useModelFieldsQuery } from '#/src/api/datamodel';
 import { ChartType } from '#/src/types/ChartType';
 import { InsightsSection } from '#/src/components/AdCreativeInsights/InsightsSection';
 import {
@@ -8,6 +7,7 @@ import {
 } from '#/src/components/AdCreativeInsights/InsightsMetricsList';
 import { AdCreative, AdCreativeAssetType } from '#/src/types/AdCreative';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 
 export const AdMetrics: React.FC<{
   ad?: AdCreative;

@@ -1,56 +1,14 @@
-import httpClient from './backendHttpClient';
-import { useMutation, useQuery, useQueryClient, UseQueryResult } from '@tanstack/react-query';
-import { AxiosError } from 'axios';
-import { ContentItem } from '../types/ContentItem';
-import { useWorkspace } from '../context/session/hooks/useWorkspace';
-import { defaultAxiosRetry } from '#/src/utils/defaultAxiosRetry';
-
-export interface ContentItemWithParentId extends ContentItem {
-  parentId: string;
-}
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import type { ContentItem, ContentItemWithParentId } from '#/src/types/ContentItem';
+import httpClient from '#/src/api/backendHttpClient';
+import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { getContentItemQueryKey } from '#/src/queries/useContentItemQuery';
+import { getContentItemsQueryKey } from '#/src/queries/useContentItemsQuery';
 
 export function createContentItemApi(data: any): Promise<ContentItemWithParentId> {
   return httpClient
     .post('/content-item', data)
     .then((res) => ({ ...res, parentId: data.parentId }));
-}
-
-export function getContentItemQueryKey(id: string): string[] {
-  return ['getContentItem', id];
-}
-
-export function getContentItemsQueryKey(workspaceId: string): string[] {
-  return ['contentItems', workspaceId];
-}
-
-export function useGetContentItem(id: string): UseQueryResult<ContentItem> {
-  return useQuery({
-    queryKey: getContentItemQueryKey(id),
-    queryFn: () => httpClient.get(`/content-item/${id}`),
-    retry: defaultAxiosRetry
-  });
-}
-
-export function useGetContentItems(workspaceId?: string): UseQueryResult<ContentItem[]> {
-  return useQuery({
-    queryKey: getContentItemsQueryKey(workspaceId),
-    queryFn: () => {
-      if (workspaceId == null) return Promise.reject('No workspace selected');
-      return httpClient.get('/content-item?workspaceId=' + workspaceId);
-    },
-    enabled: Boolean(workspaceId)
-  });
-}
-
-export function useGetContentItemByPublicKey(key: string | undefined): UseQueryResult<ContentItem> {
-  return useQuery({
-    queryKey: ['contentItemByKey', key],
-    queryFn: () => httpClient.get<ContentItem>(`/content-item/public-key/${key}`),
-    retry: (failureCount: number, error: AxiosError) => {
-      if (error.response?.status === 404) return false;
-      return failureCount < 3;
-    }
-  });
 }
 
 export function useUpdateContentItemChildren() {
@@ -204,34 +162,6 @@ export function useUpdateContentItemSpecsMutation(id: string | undefined) {
   });
 }
 
-export function usePublishReportMutation(id: string | undefined) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: () => {
-      return httpClient.post(`/content-item/${id}/publish`, {});
-    },
-    onSuccess: (v) => {
-      queryClient.setQueryData(getContentItemQueryKey(id!), () => {
-        return v;
-      });
-    }
-  });
-}
-
-export function useUnpublishReportMutation(id: string | undefined) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: () => {
-      return httpClient.post(`/content-item/${id}/unpublish`, {});
-    },
-    onSuccess: (v) => {
-      queryClient.setQueryData(getContentItemQueryKey(id!), () => {
-        return v;
-      });
-    }
-  });
-}
-
 export function useDeleteContentItemMutation() {
   const queryClient = useQueryClient();
   const workspaceId = useWorkspace()[0]?.id;
@@ -258,8 +188,4 @@ export function useDeleteContentItemMutation() {
       });
     }
   });
-}
-
-export function deleteContentItemApi(contentItemId: string): Promise<any> {
-  return httpClient.del(`/content-item/${contentItemId}`);
 }

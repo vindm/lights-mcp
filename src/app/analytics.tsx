@@ -3,6 +3,7 @@
 import React, { Suspense, useEffect } from 'react';
 import { AnalyticsBrowser } from '@segment/analytics-next';
 import { usePathname, useSearchParams } from 'next/navigation';
+import { fetchUserAttributes } from 'aws-amplify/src/auth';
 
 const AnalyticsContext = React.createContext<AnalyticsBrowser>(undefined!);
 
@@ -14,6 +15,22 @@ export const AnalyticsProvider = ({ children, writeKey }: Props) => {
   const analytics = React.useMemo(() => {
     return AnalyticsBrowser.load({ writeKey: writeKey || 'NO_KEY' });
   }, [writeKey]);
+
+  useEffect(() => {
+    (async function () {
+      // set authentication header
+      try {
+        const userAttributes = await fetchUserAttributes();
+        analytics.identify(userAttributes.sub, {
+          lastName: userAttributes.family_name,
+          firstName: userAttributes.given_name,
+          email: userAttributes.email
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    })();
+  }, []);
 
   return (
     <AnalyticsContext.Provider value={analytics}>

@@ -25,7 +25,6 @@ export function useInviteMember(onSuccess?: (m: WorkspaceInvite) => void) {
 }
 
 export function useResendInvitation(inviteId: string) {
-  console.log(inviteId);
   return [
     useMutation({
       mutationFn: () => httpClient.post<WorkspaceInvite>(`/invite/${inviteId}/resend`, {})

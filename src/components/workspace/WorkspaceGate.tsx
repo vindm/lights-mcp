@@ -1,28 +1,44 @@
-'use client';
-import React, { useContext } from 'react';
-import SelectWorkspaceScreen from '#/src/components/workspace/SelectWorkspaceScreen';
-import AuthenticationLayout from '#/src/components/auth/AuthenticationLayout';
-import { Spinner } from '#/packages/ui';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { SessionContext } from '#/src/context/session/SessionContext';
+import { cookies } from 'next/headers';
+import { QueryClient } from '@tanstack/react-query';
+import { fetchApi } from '#/src/api/fetchApi';
+import { getWorkspaceQueryKey, getWorkspaceQueryUrl } from '#/src/queries/useWorkspaceQuery';
+import { getWorkspacesQueryKey, getWorkspacesQueryUrl } from '#/src/queries/useWorkspacesQuery';
 
-export default function WorkspaceGate(props: { children: React.ReactNode }) {
-  const [workspace] = useWorkspace();
-  const session = useContext(SessionContext);
+const workspaceIdCookieName = 'workspaceId';
 
-  if (session?.loading) {
-    return (
-      <AuthenticationLayout>
-        <div className='flex items-center justify-center h-48'>
-          <Spinner size={'large'} />
-        </div>
-      </AuthenticationLayout>
-    );
+export const getWorkspaceId = (): string | undefined => cookies().get(workspaceIdCookieName)?.value;
+export const setWorkspaceId = (workspaceId: string) =>
+  workspaceId
+    ? cookies().set(workspaceIdCookieName, workspaceId)
+    : cookies().delete(workspaceIdCookieName);
+
+export const getWorkspace = async (queryClient: QueryClient) => {
+  const workspaceId = getWorkspaceId();
+
+  const [initialWorkspace, workspaces] = await Promise.all([
+    workspaceId &&
+      queryClient.fetchQuery({
+        queryKey: getWorkspaceQueryKey(workspaceId),
+        queryFn: ({ queryKey }) =>
+          fetchApi(getWorkspaceQueryUrl(queryKey[1])).then((res) => res.json())
+      }),
+    await queryClient.fetchQuery({
+      queryKey: getWorkspacesQueryKey(),
+      queryFn: () => fetchApi(getWorkspacesQueryUrl()).then((res) => res.json())
+    })
+  ]);
+
+  let workspace = initialWorkspace;
+
+  if (!workspace && workspaces?.length === 1) {
+    workspace = workspaces[0];
+
+    setWorkspaceId(workspace.id);
+    await queryClient.setQueryData(getWorkspaceQueryKey(workspace.id), workspace);
   }
 
-  if (!workspace) {
-    return <SelectWorkspaceScreen />;
-  }
-
-  return props.children;
-}
+  return {
+    workspace,
+    workspaces
+  };
+};

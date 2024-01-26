@@ -1,8 +1,8 @@
 'use client';
 import { useCallback } from 'react';
 import { useForm } from 'react-hook-form';
-import { useDeleteContentItemMutation } from '#/src/api/contentItem';
 import { Modal, Button } from 'packages/ui';
+import { useDeleteContentItemMutation } from '#/src/queries/useContentItemMutation';
 
 interface ContentItemDeleteModalProps {
   item: {

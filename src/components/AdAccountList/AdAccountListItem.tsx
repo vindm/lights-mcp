@@ -25,10 +25,11 @@ export const MetaAdAccountListItem: React.FC<{
   adAccount?: AdsAccount;
   onSelect?: (id: AdsAccount['id']) => void;
 }> = (props) => {
-  const { adAccount, onSelect } = props;
+  const { adAccount, importResult, onSelect } = props;
   const triggerJob = useTriggerAdAccountsJob();
   const platform = platformOptions.find((it) => it.value == adAccount?.type);
-  const percentage = Math.ceil((adAccount?.importResult.percentage || 0) * 100);
+
+  const percentage = Math.ceil((importResult?.percentage || 0) * 100);
 
   const dropdown = [
     {
@@ -77,8 +78,14 @@ export const MetaAdAccountListItem: React.FC<{
             </div>
           ) : (
             <div className='w-72 flex gap-3 items-center'>
-              <span className='text-xs text-gray-500 font-medium'>Imported {percentage}%</span>
-              <Progressbar className='flex-1' percentage={percentage} />
+              <Skeleton active={!importResult}>
+                <span className='text-xs text-gray-500 font-medium'>
+                  Imported {importResult ? percentage : 100}%
+                </span>
+              </Skeleton>
+              <Skeleton className='flex-1' active={!importResult}>
+                <Progressbar className='flex-1' percentage={percentage} />
+              </Skeleton>
             </div>
           )}
         </Skeleton>

@@ -13,7 +13,7 @@ export const AdAccountSelect: React.FC<
 
   const accountOptions = useMemo(() => {
     return (
-      (adAccounts || workspace?.adsAccount || []).map((a) => {
+      (adAccounts || workspace?.adsAccount || []).filter(Boolean).map((a) => {
         const platform = platformOptions.find((v) => v.value == a.type);
         return { value: a.id, label: `${a.adsAccountName}`, imgSrc: platform!.imgSrc };
       }) || []

@@ -1,10 +1,9 @@
-import {
-  ContentItemWithParentId,
-  useCreateContentItem,
-  useGetContentItems
-} from '#/src/api/contentItem';
+'use client';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useCallback, useMemo } from 'react';
+import { useContentItemsQuery } from '#/src/queries/useContentItemsQuery';
+import { useCreateContentItem } from '#/src/queries/useContentItemMutation';
+import { ContentItemWithParentId } from '#/src/types/ContentItem';
 
 export const useContentItems = (props: { onCreated: (data: ContentItemWithParentId) => void }) => {
   const [workspace] = useWorkspace();
@@ -13,7 +12,7 @@ export const useContentItems = (props: { onCreated: (data: ContentItemWithParent
     data: contentItems = [],
     isLoading: isContentItemsLoading,
     isSuccess: isContentItemsLoaded
-  } = useGetContentItems(workspace?.id);
+  } = useContentItemsQuery(workspace?.id, {});
 
   const { mutateAsync, isLoading } = useCreateContentItem(props.onCreated);
 

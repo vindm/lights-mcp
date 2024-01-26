@@ -2,6 +2,7 @@
 import React from 'react';
 import { useRouter } from 'next/navigation';
 import { PlusIcon, UsersIcon } from '@heroicons/react/24/outline';
+import { SignalIcon } from '@heroicons/react/24/solid';
 import { Modal, Spinner } from '#/packages/ui';
 import { useFindPromotedPages } from '#/src/api/datamodel';
 import { useContentItems } from '#/src/hooks/useContentItems';
@@ -39,7 +40,7 @@ function Page() {
       />
 
       <div className={'flex flex-col gap-y-8'}>
-        <div className={'flex flex-1 gap-4 flex-wrap max-w-5xl'}>
+        <div className={'flex flex-1 flex-col sm:flex-row gap-4 flex-wrap'}>
           <NewReportActionButton
             icon={PlusIcon}
             label={'Create new report'}
@@ -47,20 +48,23 @@ function Page() {
           />
           <ActionButton
             label={'Manage team members'}
-            message={'Collaborate with your team members and build better reports together'}
+            message={'Collaborate with your team members and build reports together'}
             icon={UsersIcon}
+            onClick={() => navigate.push('/settings/members')}
+          />
+          <ActionButton
+            label={'Manage ad accounts'}
+            message={'Connect your accounts to perform queries in less than a second'}
+            icon={SignalIcon}
             onClick={() => navigate.push('/settings/members')}
           />
         </div>
 
         <PageSection
           title={'Connected accounts'}
-          subTitle={
-            'Connect your accounts to perform queries in less than a second powered by our data platform.'
-          }
           actions={
             <NavButton to={'/settings/datasources'} color={'secondary'} weight={'outline'}>
-              Manage accounts
+              Add account
             </NavButton>
           }
         >

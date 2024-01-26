@@ -88,13 +88,11 @@ export function AdAccountGridController(props: AdAccountListControllerProps) {
       )}
 
       <div className={classNames('flex flex-1', props.className)} aria-label='Sidebar'>
-        <ul role='list' className='flex gap-4'>
+        <ul role='list' className='flex flex-wrap gap-4'>
           {adAccounts.map((item) => {
             const connected = (props.value || []).find((it) => it.type == item.key);
             const imported =
               connected && workAdAccountImportQuery?.data?.find((it) => it.id === connected.id);
-
-            console.log(props.value, imported);
 
             return (
               <li

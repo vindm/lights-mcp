@@ -16,3 +16,7 @@ export interface ContentItem {
   publicKey: string | null;
   published: boolean;
 }
+
+export interface ContentItemWithParentId extends ContentItem {
+  parentId: string;
+}

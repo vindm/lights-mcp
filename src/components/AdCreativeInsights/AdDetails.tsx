@@ -1,4 +1,3 @@
-import { useModelFieldsQuery } from '#/src/api/datamodel';
 import { InsightsSection } from '#/src/components/AdCreativeInsights/InsightsSection';
 import {
   generatePlaceholderItems,
@@ -8,6 +7,7 @@ import React from 'react';
 import { AdCreative } from '#/src/types/AdCreative';
 import { Breakdown } from '#/src/types/Breakdown';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 
 export const AdDetails: React.FC<{
   ad?: AdCreative;

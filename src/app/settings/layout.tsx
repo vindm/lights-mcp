@@ -1,31 +1,44 @@
-import React, { Suspense } from 'react';
-import Page from '#/src/components/Page/Page';
-import { DesktopSettingsSidebar } from '#/src/app/settings/sidebar';
-import { useSearchParams } from 'next/navigation';
-
-import WorkspaceGate from '#/src/components/workspace/WorkspaceGate';
-import { runWithAmplifyServerContext } from '#/src/utils/amplifyServerUtils';
+import React from 'react';
 import { cookies } from 'next/headers';
-import { getCurrentUser } from '@aws-amplify/auth/server';
 import { redirect } from 'next/navigation';
-import FromWrapper from '#/src/app/settings/template';
+import { getCurrentUser } from '@aws-amplify/auth/server';
+import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
+import getQueryClient from '#/src/utils/getQueryClient';
+import { runWithAmplifyServerContext } from '#/src/utils/amplifyServerUtils';
+import { getWorkspace } from '#/src/components/workspace/WorkspaceGate';
+import Page from '#/src/components/Page/Page';
+import { SettingsSidebarMenu } from '#/src/app/settings/menu';
+import SelectWorkspaceScreen from '#/src/components/workspace/SelectWorkspaceScreen';
 
 interface LayoutProps {
   children: React.ReactNode;
 }
 
 export const dynamic = 'force-dynamic';
+
 export default async function Layout(props: LayoutProps) {
   try {
     await runWithAmplifyServerContext({
       nextServerContext: { cookies },
       operation: (contextSpec) => getCurrentUser(contextSpec)
     });
-    // todo: Move gate inside this function
-    return <Suspense>{props.children}</Suspense>;
   } catch (error) {
-    console.log('ERROR!!!');
     console.error(error);
     redirect('/login');
   }
+
+  const queryClient = getQueryClient();
+  const { workspace } = await getWorkspace(queryClient);
+
+  return (
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      {workspace ? (
+        <Page desktopSidebar={<SettingsSidebarMenu />} withFrom>
+          {props.children}
+        </Page>
+      ) : (
+        <SelectWorkspaceScreen />
+      )}
+    </HydrationBoundary>
+  );
 }

@@ -1,10 +1,11 @@
 'use client';
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { fetchUserAttributes } from 'aws-amplify/auth';
 import backendHttpClient from '#/src/api/backendHttpClient';
 import { useAnalytics } from '#/src/app/analytics';
 import { useRouter } from 'next/navigation';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { Spinner } from '#/packages/ui';
 
 interface AuthDoneStepProps {
   nextUrl: string;
@@ -33,5 +34,11 @@ export default function AuthDoneStep(props: AuthDoneStepProps) {
         .then(() => navigate.push(props.nextUrl));
     }
   }, [analytics]);
-  return <div>Redirecting...</div>;
+
+  return (
+    <div className={'flex flex-col justify-center items-center gap-y-2 p-2'}>
+      <Spinner size={'medium'} />
+      <span className={'text-md font-semibold'}>Redirecting...</span>
+    </div>
+  );
 }

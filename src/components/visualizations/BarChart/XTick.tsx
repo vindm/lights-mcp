@@ -1,3 +1,5 @@
+'use client';
+
 import { TickRendererProps } from '@visx/axis';
 import React, { useContext } from 'react';
 import { BarChartContext } from '#/src/components/visualizations/BarChart/BarChartContext';

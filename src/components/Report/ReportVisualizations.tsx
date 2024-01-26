@@ -1,6 +1,6 @@
 import React from 'react';
 import { LoaderOverlay } from '#/packages/ui';
-import { getMeasurementOptions, useModelFieldsQuery } from '#/src/api/datamodel';
+import { getMeasurementOptions } from '#/src/api/datamodel';
 import { ChartType } from '#/src/types/ChartType';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData';
@@ -11,6 +11,7 @@ import GalleryChart from '#/src/components/visualizations/GalleryChart/GalleryCh
 import { AdBreakdownTable } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTable';
 import { ChartLayout } from '#/src/components/visualizations/ChartLayout';
 import { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
+import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 
 export const ReportVisualizations: React.FC<{
   model: AdBreakdownModel;

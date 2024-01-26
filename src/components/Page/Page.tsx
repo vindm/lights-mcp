@@ -1,64 +1,45 @@
 'use client';
 import React, { useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { cookies } from 'next/headers';
+import { useSearchParams } from 'next/navigation';
 import { classNames, useResizableElement } from '#/packages/ui';
-import { Bars3Icon, Cog8ToothIcon, HomeIcon } from '@heroicons/react/24/outline';
-import WorkspaceDropdown from '../workspace/WorkspaceDropdown';
-import ReportMenu from '../ReportMenu/ReportMenu';
+import { Bars3Icon } from '@heroicons/react/24/outline';
 import { MobileSidebar } from './MobileSidebar';
 import { DesktopSidebar } from './DesktopSidebar';
-import MenuItem from './MenuItem';
+import { SidebarMenu } from '#/src/app/menu';
 
 interface ApplicationShellProps {
   children: React.ReactNode;
   from?: string;
+  withFrom?: boolean;
   desktopSidebar?: React.ReactNode;
   mobileSidebar?: React.ReactNode;
 }
 
-export const DesktopNavigation = () => {
-  const pathname = usePathname();
-
-  return (
-    <div className={'flex flex-1 flex-col overflow-hidden'}>
-      <nav className='flex flex-1 flex-col overflow-hidden'>
-        <ul role='list' className='space-y-1 flex flex-col gap-2 mx-6'>
-          <MenuItem name='Home' href='/' icon={HomeIcon} />
-          <MenuItem
-            name='Settings & members'
-            href={`/settings/members?from=${pathname}`}
-            icon={Cog8ToothIcon}
-          />
-        </ul>
-        <hr className={'mx-6 mt-6'} />
-        <div className={'overflow-hidden flex flex-col'}>
-          <div className={'mt-6 overflow-hidden'}>
-            <ReportMenu />
-          </div>
-        </div>
-      </nav>
-      <div className={'m-6'}>
-        <WorkspaceDropdown align={'top-left'} />
-      </div>
-    </div>
-  );
+const getInitialSidebarWidth = () => {
+  return typeof window === 'undefined' && cookies().get('nav-sidebar-width')?.value;
 };
 
 export default function Page(props: ApplicationShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const searchParams = useSearchParams();
+  const fromParam = searchParams.get('from') || '/';
+
   const {
     children,
-    from,
-    desktopSidebar = <DesktopNavigation />,
+    withFrom,
+    from = withFrom ? fromParam : undefined,
+    desktopSidebar = <SidebarMenu />,
     mobileSidebar = desktopSidebar
   } = props;
 
   const { width, isResizing, handleHandlerMouseDown } = useResizableElement({
     minWidth: 180,
-    defaultWidth: 260,
+    defaultWidth: getInitialSidebarWidth() || 260,
     maxWidth: 550,
     direction: 'right',
-    storageKey: 'nav-sidebar-width'
+    cookieKey: 'nav-sidebar-width'
   });
 
   return (
@@ -67,7 +48,10 @@ export default function Page(props: ApplicationShellProps) {
         {mobileSidebar}
       </MobileSidebar>
 
-      <div className='hidden lg:fixed lg:inset-y-0 lg:z-10 lg:flex lg:flex-col' style={{ width }}>
+      <div
+        className='hidden lg:fixed lg:inset-y-0 lg:z-10 lg:flex lg:flex-col'
+        style={{ width: `${width}px` }}
+      >
         <DesktopSidebar from={from}>{desktopSidebar}</DesktopSidebar>
         <div
           className={classNames(
@@ -78,7 +62,7 @@ export default function Page(props: ApplicationShellProps) {
         />
       </div>
 
-      <div className='max-lg:!pl-0' style={{ paddingLeft: width }}>
+      <div className='max-lg:!pl-0' style={{ paddingLeft: `${width}px` }}>
         <div className='sticky top-0 z-10 flex h-16 shrink-0 items-center gap-x-4 border-b border-gray-200 bg-white px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8 lg:hidden'>
           <button
             type='button'

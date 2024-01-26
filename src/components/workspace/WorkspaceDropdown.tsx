@@ -8,10 +8,10 @@ import {
   DropdownProps,
   IMenuItemsGroup
 } from '#/packages/ui';
-import { useGetWorkspaces } from '#/src/api/workspace';
 import { useWorkspace } from '../../context/session/hooks/useWorkspace';
 import CreateWorkspaceModal from './CreateWorkspaceModal/CreateWorkspaceModal';
 import { useRouter } from 'next/navigation';
+import { useWorkspacesQuery } from '#/src/queries/useWorkspacesQuery';
 
 type WorkspaceDropdownProps = Omit<DropdownProps, 'button'> & {
   disableOptions?: boolean;
@@ -21,7 +21,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
   const navigate = useRouter();
 
   const [createWorkspaceModalOpen, setCreateWorkspaceModalOpen] = useState(false);
-  const { data } = useGetWorkspaces();
+  const { data } = useWorkspacesQuery({});
 
   const [workspace, setWorkspace] = useWorkspace();
 
@@ -38,7 +38,10 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
               ) : (
                 <AvatarInitials size={'sm'} name={it?.name} className='bg-gray-400' />
               ),
-              onClick: () => setWorkspace(it)
+              onClick: () => {
+                navigate.replace('/');
+                setWorkspace(it);
+              }
             })) || [])
           ]
         },

@@ -10,6 +10,7 @@ import AuthDoneStep from '#/src/components/auth/steps/AuthDoneStep';
 import { ResetPasswordOutput, SignInOutput, SignUpOutput } from 'aws-amplify/auth';
 import { ConfirmSignUpOutput } from '@aws-amplify/auth';
 import { AuthenticationFlowType } from '#/src/components/auth/AuthenticationFlowType';
+import { Spinner } from '#/packages/ui';
 
 interface AuthenicationFlowProps {
   type: AuthenticationFlowType;

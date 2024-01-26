@@ -1,23 +1,28 @@
-'use client';
-import React, { useCallback } from 'react';
-import { useGetAdAccounts, useSyncAdAccounts } from '#/src/api/workspace';
-import { Spinner } from '#/packages/ui';
-import { DataSourceForm } from '#/src/components/workspace/DataSourceForm';
-import { PageHeader } from '#/src/components/Page/PageHeader';
+import React from 'react';
+import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
+import getQueryClient from '#/src/utils/getQueryClient';
+import { fetchApi } from '#/src/api/fetchApi';
+import { getAdAccountsQueryKey, getAdAccountsQueryUrl } from '#/src/queries/useAdAccountsQuery';
+import { getWorkspaceId } from '#/src/components/workspace/WorkspaceGate';
+import { PageContent } from './content';
 
-export default function Page() {
-  const { data, isLoading, isSuccess } = useGetAdAccounts();
-  const syncAdAccount = useSyncAdAccounts();
+export const dynamic = 'force-dynamic';
 
-  const formHandler = useCallback((form: any) => {
-    return syncAdAccount.mutateAsync(form);
-  }, []);
+export default async function Page() {
+  const queryClient = getQueryClient();
+
+  const workspaceId = getWorkspaceId();
+
+  if (workspaceId) {
+    await queryClient.prefetchQuery({
+      queryKey: getAdAccountsQueryKey(workspaceId),
+      queryFn: () => fetchApi(getAdAccountsQueryUrl(workspaceId)).then((res) => res.json())
+    });
+  }
 
   return (
-    <div className='h-screen bg-white'>
-      <PageHeader title={'Data sources'} subtitle={'Manage data sources'} />
-      {isLoading && <Spinner />}
-      {isSuccess && <DataSourceForm formHandler={formHandler} adAccounts={data} />}
-    </div>
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <PageContent />
+    </HydrationBoundary>
   );
 }

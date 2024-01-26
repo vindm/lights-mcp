@@ -1,0 +1,21 @@
+import { useQuery } from '@tanstack/react-query';
+import type { Workspace } from '#/src/types/Workspace';
+import backendHttpClient from '#/src/api/backendHttpClient';
+
+export const getWorkspaceQueryKey = (workspaceId: Workspace['id'] | null) => [
+  'workspace',
+  workspaceId
+];
+
+export const getWorkspaceQueryUrl = (workspaceId: Workspace['id'] | null) =>
+  `/workspace/${workspaceId}`;
+
+export const useWorkspaceQuery = (workspaceId: Workspace['id'] | null, opts?: any) => {
+  return useQuery<Workspace | null>({
+    queryKey: getWorkspaceQueryKey(workspaceId),
+    queryFn: ({ queryKey }) =>
+      backendHttpClient.get(getWorkspaceQueryUrl(queryKey[1] as Workspace['id'] | null)),
+    enabled: Boolean(workspaceId),
+    ...opts
+  });
+};

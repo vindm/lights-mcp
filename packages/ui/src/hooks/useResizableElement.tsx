@@ -1,7 +1,8 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import debounce from 'lodash/debounce';
-import { useLocalStorage } from '#/packages/ui';
+import cookie from 'js-cookie';
+import { useLocalStorage } from './useLocalStorage';
 
 export type UseResizableElementProps = {
   minWidth?: number;
@@ -9,6 +10,7 @@ export type UseResizableElementProps = {
   maxWidth?: number;
   direction?: 'left' | 'right';
   storageKey?: string;
+  cookieKey?: string;
 };
 export const useResizableElement = (props: UseResizableElementProps) => {
   const {
@@ -16,12 +18,14 @@ export const useResizableElement = (props: UseResizableElementProps) => {
     defaultWidth = 750,
     maxWidth = 1500,
     direction = 'left',
-    storageKey
+    storageKey,
+    cookieKey
   } = props;
 
-  const [savedWidth, setSavedWidth] = useLocalStorage(storageKey || '', defaultWidth);
+  const [storageWidth, setStorageWidth] = useLocalStorage(storageKey || '', null);
+  const cookieWidth = cookie.get(cookieKey || '');
 
-  const [width, setWidth] = useState(savedWidth);
+  const [width, setWidth] = useState(cookieWidth || storageWidth || defaultWidth);
   const resizable = useRef(false);
   const [isResizing, setIsResizing] = useState(false);
 
@@ -61,11 +65,14 @@ export const useResizableElement = (props: UseResizableElementProps) => {
     };
   }, [isResizing]);
 
-  const saveWidth = useMemo(() => debounce(setSavedWidth, 1000), []);
+  const saveWidth = useMemo(() => debounce(setStorageWidth, 1000), []);
 
   useEffect(() => {
     if (storageKey) {
       saveWidth(width);
+    }
+    if (cookieKey) {
+      cookie.set(cookieKey, width);
     }
   }, [width]);
 

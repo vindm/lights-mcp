@@ -11,7 +11,7 @@ export const ActionButton = (
       color={'tertiary'}
       size={'lg'}
       className={
-        'flex flex-1 pl-4 py-4 pr-6 min-w-[250px] max-w-fit h-auto whitespace-normal gap-4'
+        'flex flex-1 sm:flex-col sm:items-start lg:flex-row lg:items-center pl-4 py-4 pr-6 w-full sm:w-auto h-auto whitespace-normal gap-4'
       }
       iconProps={{
         className:

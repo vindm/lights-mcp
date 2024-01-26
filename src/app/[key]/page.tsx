@@ -1,54 +1,36 @@
-'use client';
 import React from 'react';
-import { Spinner } from '#/packages/ui';
-import { useGetContentItemByPublicKey } from '#/src/api/contentItem';
-import { Report } from '../../components/Report/Report';
-import AuthenticationLayout from '#/src/components/auth/AuthenticationLayout';
+import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
+import getQueryClient from '#/src/utils/getQueryClient';
+import { fetchApi } from '#/src/api/fetchApi';
+import { getWorkspaceQueryKey, getWorkspaceQueryUrl } from '#/src/queries/useWorkspaceQuery';
+import {
+  getContentItemByPublicKeyQueryKey,
+  getContentItemByPublicKeyQueryUrl
+} from '#/src/queries/useContentItemQuery';
+import { PublicReport } from './report';
 
-export default function PublicReportPage(props) {
-  const { data, isLoading, isError, error } = useGetContentItemByPublicKey(props.params.key);
+export const dynamic = 'force-dynamic';
 
-  const { item: report, adAccount } = data || {};
+export default async function PublicReportPage(props) {
+  const queryClient = getQueryClient();
 
-  if (isLoading) {
-    return (
-      <AuthenticationLayout>
-        <div className='flex items-center justify-center h-48'>
-          <Spinner size={'large'} />
-        </div>
-      </AuthenticationLayout>
-    );
+  const report = await queryClient.fetchQuery({
+    queryKey: getContentItemByPublicKeyQueryKey(props.params.key),
+    queryFn: ({ queryKey }) =>
+      fetchApi(getContentItemByPublicKeyQueryUrl(queryKey[1])).then((res) => res.json())
+  });
+
+  if (report?.item?.workspaceId) {
+    await queryClient.prefetchQuery({
+      queryKey: getWorkspaceQueryKey(report.item.workspaceId),
+      queryFn: ({ queryKey }) =>
+        fetchApi(getWorkspaceQueryUrl(queryKey[1])).then((res) => res.json())
+    });
   }
-
-  if (isError || error) {
-    return (
-      <div className='mx-auto max-w-7xl sm:px-6 lg:px-8 mt-10'>
-        <h1 className='text-2xl font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none'>
-          Report not found
-        </h1>
-      </div>
-    );
-  }
-
-  const reportData = !report?.data || Array.isArray(report?.data) ? {} : report?.data;
 
   return (
-    <div key={props.params.uuid} className='mx-auto max-w-7xl sm:px-6 lg:px-8 py-10'>
-      <h1 className='inline-block mb-4 bg-transparent text-2xl font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none'>
-        {report?.name}
-      </h1>
-      <div
-        dangerouslySetInnerHTML={{ __html: report?.description || '' }}
-        className='outline-none text-sm text-gray-500'
-      />
-
-      <Report
-        id={report?.id}
-        block={reportData}
-        workspaceId={report?.workspaceId}
-        adAccounts={[adAccount]}
-        disabled={true}
-      />
-    </div>
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <PublicReport {...props} />
+    </HydrationBoundary>
   );
 }

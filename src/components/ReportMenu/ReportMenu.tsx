@@ -6,15 +6,15 @@ import { Tree, NodeModel, MultiBackend, getBackendOptions } from '@minoru/react-
 import { DndProvider } from 'react-dnd';
 import { Skeleton, Dropdown, DropdownMenu } from '#/packages/ui';
 import { useContentItems } from '#/src/hooks/useContentItems';
-import { useUpdateContentItemChildren } from '../../api/contentItem';
-import { useWorkspace } from '../../context/session/hooks/useWorkspace';
+import { useUpdateContentItemChildren } from '#/src/queries/useContentItemMutation';
+import { useAnalytics } from '#/src/app/analytics';
+import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { ContentItemUpdateModal } from './ContentItemUpdateModal';
 import { ContentItemDeleteModal } from './ContentItemDeleteModal';
 import { ContentItemTreeItem } from '../../types/ContentItemTreeItem';
 import { ReportMenuItem } from './ReportMenuItem';
 import { Placeholder } from './Placeholder';
 import { findChangedParents, findChangedParent, mapToTree, getInitialOpen } from './utils';
-import { useAnalytics } from '../../app/analytics';
 
 export default function ReportMenu() {
   const [workspace] = useWorkspace();
@@ -130,19 +130,6 @@ export default function ReportMenu() {
     }
   }, [pathname, contentItems]);
 
-  if (isContentItemsLoading || !contentItemsRootId) {
-    return (
-      <div className='px-6'>
-        <Skeleton width={'128px'} className={'mb-6'} />
-        <div className={'flex flex-col gap-y-2'}>
-          <Skeleton wFull />
-          <Skeleton wFull />
-          <Skeleton wFull />
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className='flex flex-grow-1 flex-shrink-1 h-full flex-col'>
       {openRenameModal && (
@@ -167,40 +154,48 @@ export default function ReportMenu() {
         </Dropdown>
       </div>
       <div className='overflow-y-auto pb-2 px-6'>
-        <DndProvider backend={MultiBackend} options={getBackendOptions()}>
-          <div>
-            <Tree
-              tree={tree}
-              rootId={contentItemsRootId}
-              render={(node: NodeModel<ContentItemTreeItem>, { depth, isOpen, onToggle }) => (
-                <ReportMenuItem
-                  node={node}
-                  depth={depth}
-                  isOpen={isOpen}
-                  isSelected={selectedNodeId === node.id}
-                  onToggle={onToggle}
-                  onSelect={(id) => setSelectedNodeId(id)}
-                />
-              )}
-              sort={false}
-              insertDroppableFirst={false}
-              dropTargetOffset={5}
-              placeholderRender={(node: NodeModel<ContentItemTreeItem>, { depth }) => (
-                <Placeholder node={node} depth={depth} />
-              )}
-              onDrop={handleDrop}
-              canDrop={(_, { dragSource, dropTargetId }) => dragSource?.parent === dropTargetId}
-              classes={{
-                root: 'h-full rounded-md',
-                listItem: 'rounded-md',
-                draggingSource: 'opacity-30 rounded-md',
-                dropTarget: 'bg-primary-5/10 rounded-md',
-                placeholder: 'relative'
-              }}
-              initialOpen={initialOpen}
-            />
+        {typeof window === 'undefined' || isContentItemsLoading || !contentItemsRootId ? (
+          <div className={'flex flex-col gap-y-2 mt-2'}>
+            {new Array(3).fill('').map((_, i) => (
+              <Skeleton key={i} wFull />
+            ))}
           </div>
-        </DndProvider>
+        ) : (
+          <DndProvider backend={MultiBackend} options={getBackendOptions()}>
+            <div>
+              <Tree
+                tree={tree}
+                rootId={contentItemsRootId}
+                render={(node: NodeModel<ContentItemTreeItem>, { depth, isOpen, onToggle }) => (
+                  <ReportMenuItem
+                    node={node}
+                    depth={depth}
+                    isOpen={isOpen}
+                    isSelected={selectedNodeId === node.id}
+                    onToggle={onToggle}
+                    onSelect={(id) => setSelectedNodeId(id)}
+                  />
+                )}
+                sort={false}
+                insertDroppableFirst={false}
+                dropTargetOffset={5}
+                placeholderRender={(node: NodeModel<ContentItemTreeItem>, { depth }) => (
+                  <Placeholder node={node} depth={depth} />
+                )}
+                onDrop={handleDrop}
+                canDrop={(_, { dragSource, dropTargetId }) => dragSource?.parent === dropTargetId}
+                classes={{
+                  root: 'h-full rounded-md',
+                  listItem: 'rounded-md',
+                  draggingSource: 'opacity-30 rounded-md',
+                  dropTarget: 'bg-primary-5/10 rounded-md',
+                  placeholder: 'relative'
+                }}
+                initialOpen={initialOpen}
+              />
+            </div>
+          </DndProvider>
+        )}
       </div>
     </div>
   );

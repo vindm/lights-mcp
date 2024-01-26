@@ -3,8 +3,8 @@ import { useCallback } from 'react';
 import { FieldValues, useForm } from 'react-hook-form';
 import { ExclamationCircleIcon } from '@heroicons/react/20/solid';
 import { Modal, Button, TextInput } from 'packages/ui';
-import { useUpdateContentItemNameAndIconMutation } from '#/src/api/contentItem';
 import { ContentItemTreeItem } from '../../types/ContentItemTreeItem';
+import { useUpdateContentItemNameAndIconMutation } from '#/src/queries/useContentItemMutation';
 
 type ContentItemUpdateModalProps = {
   item: ContentItemTreeItem;
