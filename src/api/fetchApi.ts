@@ -1,6 +1,6 @@
 import { runWithAmplifyServerContext } from '#/src/utils/amplifyServerUtils';
 import { cookies } from 'next/headers';
-import { fetchAuthSession, fetchUserAttributes } from 'aws-amplify/dist/esm/auth/server';
+import { fetchAuthSession, fetchUserAttributes } from 'aws-amplify/auth/server';
 
 export const API_URL = process.env.BACKEND_BASE_URL || '';
 
