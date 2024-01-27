@@ -17,10 +17,12 @@ export const SessionContext = React.createContext<SessionContextType>({
 
 const SessionProvider: React.FC<{
   children: ReactNode | ReactNode[];
+  session?: { workspace: Workspace };
 }> = (props) => {
-  const { children } = props;
+  const { children, session } = props;
+  const { workspace } = session || {};
 
-  const [workspaceId, _setWorkspaceId] = useState(cookie.get('workspaceId'));
+  const [workspaceId, _setWorkspaceId] = useState<Workspace['id'] | null>(workspace?.id || null);
 
   const setWorkspaceId = (workspaceId: Workspace['id'] | null) => {
     _setWorkspaceId(workspaceId);

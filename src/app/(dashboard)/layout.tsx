@@ -4,16 +4,17 @@ import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@aws-amplify/auth/server';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import { runWithAmplifyServerContext } from '#/src/utils/amplifyServerUtils';
+import getQueryClient from '#/src/utils/getQueryClient';
 import { fetchApi } from '#/src/api/fetchApi';
 import {
   getContentItemsQueryKey,
   getContentItemsQueryUrl
 } from '#/src/queries/useContentItemsQuery';
 import { getAdAccountsQueryKey, getAdAccountsQueryUrl } from '#/src/queries/useAdAccountsQuery';
-import { getWorkspace } from '#/src/components/workspace/WorkspaceGate';
-import Page from '#/src/components/Page/Page';
+import { getServerSession } from '#/src/api/serverSession';
+import PageLayout from '#/src/components/Page/PageLayout';
 import SelectWorkspaceScreen from '#/src/components/workspace/SelectWorkspaceScreen';
-import getQueryClient from '#/src/utils/getQueryClient';
+import { SidebarMenu } from './menu';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -34,7 +35,7 @@ export default async function Layout(props: LayoutProps) {
     return redirect('/login');
   }
 
-  const { workspace } = await getWorkspace(queryClient);
+  const { workspace } = await getServerSession(queryClient);
 
   if (workspace) {
     await Promise.all([
@@ -51,7 +52,11 @@ export default async function Layout(props: LayoutProps) {
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      {workspace ? <Page>{props.children}</Page> : <SelectWorkspaceScreen />}
+      {workspace ? (
+        <PageLayout desktopSidebar={<SidebarMenu />}>{props.children}</PageLayout>
+      ) : (
+        <SelectWorkspaceScreen />
+      )}
     </HydrationBoundary>
   );
 }

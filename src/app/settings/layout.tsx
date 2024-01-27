@@ -5,10 +5,10 @@ import { getCurrentUser } from '@aws-amplify/auth/server';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import getQueryClient from '#/src/utils/getQueryClient';
 import { runWithAmplifyServerContext } from '#/src/utils/amplifyServerUtils';
-import { getWorkspace } from '#/src/components/workspace/WorkspaceGate';
-import Page from '#/src/components/Page/Page';
-import { SettingsSidebarMenu } from '#/src/app/settings/menu';
+import { getServerSession } from '#/src/api/serverSession';
+import PageLayout from '#/src/components/Page/PageLayout/PageLayout';
 import SelectWorkspaceScreen from '#/src/components/workspace/SelectWorkspaceScreen';
+import { SettingsSidebarMenu } from './menu';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -28,14 +28,14 @@ export default async function Layout(props: LayoutProps) {
   }
 
   const queryClient = getQueryClient();
-  const { workspace } = await getWorkspace(queryClient);
+  const { workspace } = await getServerSession(queryClient);
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       {workspace ? (
-        <Page desktopSidebar={<SettingsSidebarMenu />} withFrom>
+        <PageLayout desktopSidebar={<SettingsSidebarMenu />} withFrom>
           {props.children}
-        </Page>
+        </PageLayout>
       ) : (
         <SelectWorkspaceScreen />
       )}

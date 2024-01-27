@@ -1,26 +1,21 @@
 'use client';
 import React, { useState } from 'react';
-import { cookies } from 'next/headers';
 import { useSearchParams } from 'next/navigation';
 import { classNames, useResizableElement } from '#/packages/ui';
 import { Bars3Icon } from '@heroicons/react/24/outline';
-import { MobileSidebar } from './MobileSidebar';
-import { DesktopSidebar } from './DesktopSidebar';
-import { SidebarMenu } from '#/src/app/menu';
+import { MobileSidebar } from '../MobileSidebar';
+import { DesktopSidebar } from '../DesktopSidebar';
 
-interface ApplicationShellProps {
+interface PageLayoutProps {
   children: React.ReactNode;
   from?: string;
   withFrom?: boolean;
+  sidebarWidth?: string;
   desktopSidebar?: React.ReactNode;
   mobileSidebar?: React.ReactNode;
 }
 
-const getInitialSidebarWidth = () => {
-  return typeof window === 'undefined' && cookies().get('nav-sidebar-width')?.value;
-};
-
-export default function Page(props: ApplicationShellProps) {
+export default function PageLayout(props: PageLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const searchParams = useSearchParams();
@@ -28,15 +23,16 @@ export default function Page(props: ApplicationShellProps) {
 
   const {
     children,
+    sidebarWidth,
     withFrom,
     from = withFrom ? fromParam : undefined,
-    desktopSidebar = <SidebarMenu />,
+    desktopSidebar,
     mobileSidebar = desktopSidebar
   } = props;
 
   const { width, isResizing, handleHandlerMouseDown } = useResizableElement({
     minWidth: 180,
-    defaultWidth: getInitialSidebarWidth() || 260,
+    defaultWidth: sidebarWidth || 260,
     maxWidth: 550,
     direction: 'right',
     cookieKey: 'nav-sidebar-width'
@@ -44,23 +40,27 @@ export default function Page(props: ApplicationShellProps) {
 
   return (
     <div>
-      <MobileSidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen}>
-        {mobileSidebar}
-      </MobileSidebar>
+      {mobileSidebar ? (
+        <MobileSidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen}>
+          {mobileSidebar}
+        </MobileSidebar>
+      ) : null}
 
-      <div
-        className='hidden lg:fixed lg:inset-y-0 lg:z-10 lg:flex lg:flex-col'
-        style={{ width: `${width}px` }}
-      >
-        <DesktopSidebar from={from}>{desktopSidebar}</DesktopSidebar>
+      {desktopSidebar ? (
         <div
-          className={classNames(
-            'absolute top-0 right-0 bottom-0 w-1 cursor-col-resize select-none touch-none hover:bg-primary-5 transition',
-            isResizing ? 'bg-primary-5' : 'bg-transparent'
-          )}
-          onMouseDown={handleHandlerMouseDown}
-        />
-      </div>
+          className='hidden lg:fixed lg:inset-y-0 lg:z-10 lg:flex lg:flex-col'
+          style={{ width: `${width}px` }}
+        >
+          <DesktopSidebar from={from}>{desktopSidebar}</DesktopSidebar>
+          <div
+            className={classNames(
+              'absolute top-0 right-0 bottom-0 w-1 cursor-col-resize select-none touch-none hover:bg-primary-5 transition',
+              isResizing ? 'bg-primary-5' : 'bg-transparent'
+            )}
+            onMouseDown={handleHandlerMouseDown}
+          />
+        </div>
+      ) : null}
 
       <div className='max-lg:!pl-0' style={{ paddingLeft: `${width}px` }}>
         <div className='sticky top-0 z-10 flex h-16 shrink-0 items-center gap-x-4 border-b border-gray-200 bg-white px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8 lg:hidden'>

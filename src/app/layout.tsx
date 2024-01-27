@@ -1,8 +1,11 @@
-import { Metadata } from 'next';
-import '../styles/globals.css';
-import Script from 'next/script';
-import Providers from '#/src/app/providers';
 import React from 'react';
+import Script from 'next/script';
+import type { Metadata } from 'next';
+import { HydrationBoundary, dehydrate } from '@tanstack/react-query';
+import Providers from '#/src/app/providers';
+import getQueryClient from '#/src/utils/getQueryClient';
+import { getServerSession } from '#/src/api/serverSession';
+import '../styles/globals.css';
 
 export const metadata: Metadata = {
   title: 'Superads',
@@ -10,7 +13,9 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  //const session = await getServerSession(authOptions);
+  const queryClient = getQueryClient();
+  const session = await getServerSession(queryClient);
+
   return (
     <html lang='en'>
       <body>
@@ -22,7 +27,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           href='https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap'
           rel='stylesheet'
         />
-        <Providers>{children}</Providers>
+        <Providers session={session}>
+          <HydrationBoundary state={dehydrate(queryClient)}>{children}</HydrationBoundary>
+        </Providers>
         <Script
           async
           defer

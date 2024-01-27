@@ -3,7 +3,7 @@ import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import getQueryClient from '#/src/utils/getQueryClient';
 import { fetchApi } from '#/src/api/fetchApi';
 import { getMembersQueryKey, getMembersQueryUrl } from '#/src/queries/useMembersQuery';
-import { getWorkspaceId } from '#/src/components/workspace/WorkspaceGate';
+import { getWorkspaceId } from '#/src/api/serverSession';
 import { PageContent } from './content';
 
 export const dynamic = 'force-dynamic';

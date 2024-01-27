@@ -1,3 +1,4 @@
+'use client';
 import { usePathname } from 'next/navigation';
 import MenuItem from '#/src/components/Page/MenuItem';
 import { Cog8ToothIcon, HomeIcon } from '@heroicons/react/24/outline';

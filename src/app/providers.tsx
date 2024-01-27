@@ -14,7 +14,7 @@ import cookieStorageConfig from '#/src/config/cookieStorageConfig';
 Amplify.configure(amplifyConfig, { ssr: true });
 cognitoUserPoolsTokenProvider.setKeyValueStorage(new CookieStorage(cookieStorageConfig));
 
-export default function Providers({ children }) {
+export default function Providers({ children, session }) {
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -32,7 +32,7 @@ export default function Providers({ children }) {
     <AnalyticsProvider writeKey={process.env.NEXT_PUBLIC_SEGMENT_WRITE_KEY}>
       <FlagProvider>
         <QueryClientProvider client={queryClient}>
-          <SessionProvider>{children}</SessionProvider>
+          <SessionProvider session={session}>{children}</SessionProvider>
         </QueryClientProvider>
       </FlagProvider>
     </AnalyticsProvider>
