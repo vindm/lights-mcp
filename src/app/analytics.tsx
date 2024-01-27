@@ -3,7 +3,7 @@
 import React, { Suspense, useEffect } from 'react';
 import { AnalyticsBrowser } from '@segment/analytics-next';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { fetchUserAttributes } from 'aws-amplify/src/auth';
+import { fetchUserAttributes } from 'aws-amplify/auth';
 
 const AnalyticsContext = React.createContext<AnalyticsBrowser>(undefined!);
 
