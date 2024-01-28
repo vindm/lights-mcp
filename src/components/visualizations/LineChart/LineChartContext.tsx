@@ -1,11 +1,16 @@
 import { createContext } from 'react';
+import type { Data } from './types';
 
-export const LineChartContext = createContext({
+export const LineChartContext = createContext<{
+  data: Data[];
+  breakdown: string;
+  includeThumbnail: boolean;
+  openData?: (data: any) => void;
+}>({
   data: [],
   breakdown: '',
-  xBandwidth: 0,
   includeThumbnail: false,
-  openData: (data: any) => {
+  openData: (data) => {
     console.log(data);
   }
 });

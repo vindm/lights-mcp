@@ -54,6 +54,7 @@ const getState = (
 
 export const useVisualizationQueryResult = (props: {
   model: AdBreakdownModel;
+  type?: ChartType;
   isModelUpdating?: boolean;
   getKeys?: (state: VisualizationState) => string[];
 }): VisualizationState & {

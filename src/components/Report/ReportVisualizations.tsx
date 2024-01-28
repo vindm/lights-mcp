@@ -43,10 +43,12 @@ export const ReportVisualizations: React.FC<{
 
   const {
     data: tableData,
-    isLoading,
+    // isLoading,
     visualizedItemsLimit,
     visualizedItemsColorScale
   } = useVisualizationData({ model });
+
+  const isLoading = false;
 
   const {
     visualizedMeasurements,

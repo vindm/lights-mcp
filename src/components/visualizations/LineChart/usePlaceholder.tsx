@@ -21,7 +21,7 @@ export const usePlaceholder = (props) => {
     [model, breakdown]
   );
 
-  const placeholderData = useMemo(
+  const placeholderData: Record<string, any>[] = useMemo(
     () => getPlaceholderData(count, breakdown, placeholderMeasurements),
     [placeholderMeasurements, count, breakdown]
   );
