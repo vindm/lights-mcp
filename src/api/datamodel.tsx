@@ -45,10 +45,11 @@ export function getQueryResultKey(model: AdBreakdownModel, selectedChart: ChartT
     'getQueryResult',
     model.id,
     selectedChart,
-    objectHash({
-      ...model.compileForViz(selectedChart),
-      selectedChartType: null
-    })
+    model.updatedAt
+    // objectHash({
+    //   ...model.compileForViz(selectedChart),
+    //   selectedChartType: null
+    // })
   ];
 }
 
@@ -79,8 +80,12 @@ export function useGetQueryResult(
     selectedChart = model.modelData.selectedChartType;
   }
 
+  const qc = useQueryClient();
+
   const queryKey =
     opts?.queryKey || (model?.modelData ? getQueryResultKey(model, selectedChart) : undefined);
+
+  console.log(model.updatedAt);
 
   const query = useQuery({
     queryKey,
@@ -103,7 +108,14 @@ export function useGetQueryResult(
 
   useQueryResultPusher(query.data?.workflowId, queryKey);
 
-  return query;
+  return {
+    ...query,
+    isLoading:
+      query.isLoading ||
+      qc.isMutating({
+        mutationKey: ['content-item-specs', model.id]
+      }) > 0
+  };
 }
 
 export function useQueryResultPusher(workflowId?: string, queryKey?: any[]) {

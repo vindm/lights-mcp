@@ -35,6 +35,8 @@ export function DashboardReport(props: PageProps) {
     !report?.specs || Array.isArray(report?.specs) ? {} : report?.specs
   ) as AdBreakdownModelValue;
 
+  console.log('rep', report?.updatedAt);
+
   useEffect(() => {
     if (report?.id && document.activeElement != nameInputRef.current && report?.name == '') {
       nameInputRef.current?.focus();
@@ -102,6 +104,7 @@ export function DashboardReport(props: PageProps) {
       <Report
         loading={isLoading}
         id={report?.id}
+        updatedAt={report?.updatedAt}
         block={isLoading ? null : data}
         updateFunction={updateData.mutateAsync}
       />

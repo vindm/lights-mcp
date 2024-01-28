@@ -5,7 +5,16 @@ import { BreakdownFilter } from '#/src/types/BreakdownFilter';
 import { Workspace } from '#/src/types/Workspace';
 import { ChartType } from '#/src/types/ChartType';
 import { FieldQuery } from '#/src/types/FieldQuery';
-import { AdBreakdownModel, AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
+import {
+  AdBreakdownModel,
+  AdBreakdownModelValue,
+  AdBreakdownStats,
+  AdBreakdownStatsColumn,
+  AdBreakdownStatsFilter,
+  AdBreakdownStatsPeriod,
+  AdBreakdownStatsSort,
+  AdBreakdownStatsVisualization
+} from '#/src/types/AdBreakdownModel';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { BAR_METRICS_LIMIT } from '#/src/components/visualizations/BarChart/utils';
 import { LINE_METRICS_LIMIT } from '#/src/components/visualizations/LineChart/uitls';
@@ -77,12 +86,10 @@ export function init(
 }
 
 export function create(
-  id,
   modelData: AdBreakdownModelValue,
   setValue: (v: AdBreakdownModelValue) => void
 ): AdBreakdownModel {
   return {
-    id,
     modelData: modelData,
     setChartType(chartType: ChartType) {
       setValue({ ...modelData, config: { ...modelData.config, selectedVisualization: chartType } });
@@ -95,7 +102,7 @@ export function create(
       });
     },
 
-    setPeriod(period: any) {
+    setPeriod(period: AdBreakdownStatsPeriod) {
       setValue({
         ...modelData,
         config: { ...modelData.config, period, selectedRows: undefined }
@@ -109,14 +116,14 @@ export function create(
       });
     },
 
-    setFilters(filters: AdBreakdownModelValue['config']['filters']) {
+    setFilters(filters: AdBreakdownStatsFilter[]) {
       setValue({
         ...modelData,
         config: { ...modelData.config, filters, selectedRows: undefined }
       });
     },
 
-    setSorting(sort: AdBreakdownModelValue['config']['sort']) {
+    setSorting(sort: AdBreakdownStatsSort[]) {
       setValue({ ...modelData, config: { ...modelData.config, sort } });
     },
 
@@ -124,8 +131,19 @@ export function create(
       setValue({ ...modelData, config: { ...modelData.config, selectedRows: items } });
     },
 
-    setColumns(columns: { propertyName: string }[]) {
+    setColumns(columns: AdBreakdownStatsColumn[]) {
       setValue({ ...modelData, columns });
+    },
+
+    setVisualizations(viz: ChartType, visualizations: AdBreakdownStatsVisualization) {
+      setValue({
+        ...modelData,
+        visualizations: { ...modelData.visualizations, [viz]: visualizations }
+      });
+    },
+
+    includeThumbnail() {
+      return shouldIncludeThumbnail(modelData.config.breakdown);
     },
 
     setMeasurements(measurements: any[]) {
@@ -141,10 +159,6 @@ export function create(
 
     setVizAttributes(viz: string, attributes: string[]) {
       setValue({ ...modelData, vizAttributes: { ...modelData.vizAttributes, [viz]: attributes } });
-    },
-
-    includeThumbnail() {
-      return shouldIncludeThumbnail(modelData.config.breakdown);
     },
 
     compileForViz(viz: ChartType): {
@@ -231,8 +245,9 @@ export function create(
 
 export function useAdBreakdownModel(
   id: string,
+  updatedAt: number,
   modelData: Partial<AdBreakdownModelValue> | undefined,
-  updateFunction?: (model: AdBreakdownModelValue) => void,
+  updateFunction?: (model: AdBreakdownStats) => void,
   initFunction = init,
   createFunction = create
 ): AdBreakdownModel {
@@ -240,22 +255,28 @@ export function useAdBreakdownModel(
   const initValue = initFunction(modelData, workspace);
 
   const modelDataRef = useRef(modelData);
-  const [model, setModel] = useState<AdBreakdownModelValue>(initValue);
+  const [modelValue, setModelValue] = useState<AdBreakdownModelValue>(initValue);
+
+  const model = useMemo(() => createFunction(modelValue, setModelValue), [modelValue]);
 
   useEffect(() => {
     if (!modelDataRef.current && modelData) {
-      setModel(initFunction(modelData, workspace));
+      setModelValue(initFunction(modelData, workspace));
       modelDataRef.current = modelData;
     }
   }, [modelData, workspace]);
 
   useEffect(() => {
-    if (!model || !modelData) {
+    if (!modelValue || !modelData) {
       return;
     }
 
-    // updateFunction?.(model);
-  }, [model]);
+    updateFunction?.({
+      config: modelValue.config,
+      columns: modelValue.columns,
+      visualizations: modelValue.visualizations
+    });
+  }, [modelValue]);
 
-  return useMemo(() => createFunction(id, model, setModel), [model]);
+  return useMemo(() => ({ ...model, id, updatedAt }), [model, id, updatedAt]);
 }

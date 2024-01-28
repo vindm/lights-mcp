@@ -77,9 +77,9 @@ export default function LineChart(props: LineChartProps) {
     isLoading,
     data: loadedData,
     keys: loadedKeys,
-    visualization,
     loadedBreakdown,
     visualizedItems,
+    visualization,
     includeThumbnail
   } = useVisualizationQueryResult({
     type: ChartType.LINE,
@@ -87,6 +87,8 @@ export default function LineChart(props: LineChartProps) {
     isModelUpdating,
     getKeys: ({ visualizedItems }) => visualizedItems || []
   });
+
+  // const visualization = model.modelData.visualizations[ChartType.LINE];
 
   const xAxisColumn = visualization.columns.find(
     (column) => column.axisAssignment === AxisAssignment.X
@@ -219,9 +221,38 @@ export default function LineChart(props: LineChartProps) {
               selectionMode={'single'}
               selectedKeys={[yKey as MenuKey]}
               options={measurementOptions}
-              label={<DropdownLabel label={firstMeasurementLabel} />}
+              label={
+                <DropdownLabel
+                  label={
+                    measurementOptions?.find(
+                      (it) =>
+                        it.value ===
+                        model.modelData.visualizations[ChartType.LINE].columns.find(
+                          (c) => c.axisAssignment === AxisAssignment.Y
+                        ).propertyName
+                    ).label
+                  }
+                />
+              }
               onAction={(v) => {
-                onVisualizedMeasurementsChanged([v as string]);
+                model.setVisualizations(ChartType.LINE, {
+                  ...visualization,
+                  columns: visualization.columns.map((column) => {
+                    if (column.axisAssignment === AxisAssignment.Y) {
+                      return {
+                        propertyName: v as string,
+                        axisAssignment: AxisAssignment.Y,
+                        fromTableColumns: true,
+                        name: null,
+                        timeBucket: null
+                      };
+                    } else {
+                      return column;
+                    }
+                  })
+                });
+
+                // onVisualizedMeasurementsChanged([v as string]);
               }}
             />
           ) : (

@@ -148,14 +148,22 @@ export function useUpdateContentItemDescriptionMutation(id: string | undefined) 
 export function useUpdateContentItemSpecsMutation(id: string | undefined) {
   const queryClient = useQueryClient();
   return useMutation({
+    mutationKey: ['content-item-specs', id],
     mutationFn: (specs: any) => {
       if (id == null) return Promise.reject('No report uuid');
-      return httpClient.post(`/content-item/${id}/specs`, { specs: JSON.stringify(specs) });
+      return httpClient.post(`/content-item/${id}/specs`, { specs: specs });
     },
     onMutate: (specs) => {
       queryClient.setQueryData<ContentItem>(getContentItemQueryKey(id!), (old) => {
         if (old) {
           return { ...old, specs: specs };
+        }
+      });
+    },
+    onSuccess: (report) => {
+      queryClient.setQueryData<ContentItem>(getContentItemQueryKey(id!), (old) => {
+        if (old) {
+          return { ...old, updatedAt: report.updatedAt };
         }
       });
     }

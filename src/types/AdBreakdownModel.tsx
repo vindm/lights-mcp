@@ -7,26 +7,36 @@ export interface AdBreakdownStats {
   config: {
     workspaceId: string;
     adsAccountId?: string;
-    period?: {
-      end: string;
-      start: string;
-    };
+    period?: AdBreakdownStatsPeriod;
     breakdown: Breakdown;
-    sort: {
-      propertyName: string;
-      direction: 'DESC' | 'ASC';
-    }[];
-    filters: {
-      operator: string;
-      conditions: { propertyName: string; value: string; operator: string }[];
-    }[];
+    sort: AdBreakdownStatsSort[];
+    filters: AdBreakdownStatsFilter[];
     selectedVisualization: ChartType;
     selectedRows?: string[];
   };
-  columns: {
-    propertyName: string;
-  }[];
+  columns: AdBreakdownStatsColumn[];
   visualizations: Record<ChartType, AdBreakdownStatsVisualization>;
+}
+
+export interface AdBreakdownStatsPeriod {
+  end: string;
+  start: string;
+}
+
+export interface AdBreakdownStatsSort {
+  propertyName: string;
+  direction: 'DESC' | 'ASC';
+}
+
+export interface AdBreakdownStatsFilter {
+  operator: string;
+  conditions: AdBreakdownStatsFilterCondition[];
+}
+
+export interface AdBreakdownStatsFilterCondition {
+  propertyName: string;
+  value: string;
+  operator: string;
 }
 
 export interface AdBreakdownStatsColumn {
@@ -78,25 +88,26 @@ export interface AdBreakdownModel {
 
   setAdsAccountId(accountId: string): void;
 
-  setPeriod(period: any): void;
+  setPeriod(period: AdBreakdownStatsPeriod): void;
 
   setBreakdown(breakdown: string): void;
 
-  setSorting(sort: BreakdownSort[]): void;
+  setSorting(sort: AdBreakdownStatsSort[]): void;
 
-  setFilters(filters: BreakdownFilter[]): void;
+  setFilters(filters: AdBreakdownStatsFilter[]): void;
+
+  setSelectedRows(items: string[]): void;
+
+  setColumns(columns: AdBreakdownStatsColumn[]): void;
+  setVisualizations(viz: ChartType, visualizations: AdBreakdownStatsVisualization): void;
+
+  includeThumbnail(): boolean;
 
   setMeasurements(measurements: any[]): void;
 
   setVizMeasurements(viz: string, attributes: string[]): void;
 
-  setColumns(columns: { propertyName: string }[]): void;
-
   setVizAttributes(viz: string, attributes: string[]): void;
-
-  setSelectedRows(items: string[]): void;
-
-  includeThumbnail(): boolean;
 
   compileForViz(viz: ChartType): any;
 
