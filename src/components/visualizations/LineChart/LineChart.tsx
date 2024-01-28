@@ -11,7 +11,7 @@ import { Group } from '@visx/group';
 import { Bar, Circle } from '@visx/shape';
 import { voronoi } from '@visx/voronoi';
 import { MeasurementOption, ModelFields } from '#/src/api/datamodel';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownModel, AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
 import { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
@@ -95,13 +95,14 @@ export default function LineChart(props: LineChartProps) {
     data: loadedData,
     keys: loadedKeys,
     measurements: loadedMeasurements,
+    visualization,
     loadedBreakdown,
     visualizedItems,
     includeThumbnail
   } = useVisualizationQueryResult({
     type: ChartType.LINE,
     model,
-    isModelUpdating,
+    isModelUpdating: false,
     getKeys: ({ visualizedItems }) => visualizedItems || []
   });
 
@@ -118,7 +119,25 @@ export default function LineChart(props: LineChartProps) {
 
   const colorScale = showPlaceholder ? placeholderColorScale : visualizedItemsColorScale;
 
-  const measurement = measurements[0];
+  console.log({
+    data,
+    keys,
+    measurements,
+    visualization
+  });
+
+  const xAxisColumn = visualization.columns.find(
+    (column) => column.axisAssignment === AxisAssignment.X
+  );
+  const yAxisColumn = visualization.columns.find(
+    (column) => column.axisAssignment === AxisAssignment.Y
+  );
+  const seriesColumn = visualization.columns.find(
+    (column) => column.axisAssignment === AxisAssignment.SERIES
+  );
+
+  const measurement = yAxisColumn.propertyName;
+
   const series = keys.map((k) => {
     const value = data.filter((d) => d[loadedBreakdown] === k)[0];
     const d = data

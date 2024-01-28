@@ -112,7 +112,7 @@ export const COL_SIZES = {
 
 export const CELL_PLACEHOLDER = 'LOADING';
 export const buildPlaceholderDataFields = (fields: ModelFields[], count = 5) =>
-  fields
+  fields?.length
     ? fields.map((it: ModelFields) => ({
         propertyName: it
       }))

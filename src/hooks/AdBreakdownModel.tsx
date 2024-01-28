@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CalendarDate, getLocalTimeZone, today } from '@internationalized/date';
+import { getLocalTimeZone, parseDate, today } from '@internationalized/date';
 import { Breakdown } from '#/src/types/Breakdown';
-import { BreakdownSort } from '#/src/types/BreakdownSort';
 import { BreakdownFilter } from '#/src/types/BreakdownFilter';
 import { Workspace } from '#/src/types/Workspace';
 import { ChartType } from '#/src/types/ChartType';
@@ -11,20 +10,15 @@ import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { BAR_METRICS_LIMIT } from '#/src/components/visualizations/BarChart/utils';
 import { LINE_METRICS_LIMIT } from '#/src/components/visualizations/LineChart/uitls';
 import { GALLERY_METRICS_LIMIT } from '#/src/components/visualizations/GalleryChart/utils';
+import { NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
 
 export const shouldIncludeThumbnail = (breakdown: Breakdown) =>
   [Breakdown.AD_ID, Breakdown.AD_NAME, Breakdown.VIDEO_ASSET, Breakdown.IMAGE_ASSET].includes(
     breakdown
   );
 
-type DateObj = { year: number; month: number; day: number };
-
-export function createDate(obj: DateObj) {
-  return new CalendarDate(obj.year, obj.month, obj.day);
-}
-
-export function createPeriod(period: { start: DateObj; end: DateObj }) {
-  return { start: createDate(period.start), end: createDate(period.end) };
+export function createPeriod(period: { start: string; end: string }) {
+  return { start: parseDate(period.start), end: parseDate(period.end) };
 }
 
 export function createInterval(days: number) {
@@ -74,38 +68,64 @@ export function init(
       TABLE: initValue.vizAttributes?.TABLE || [],
       GALLERY: initValue.vizAttributes?.GALLERY || []
     },
-    visualizedItems: initValue.visualizedItems || undefined
+    visualizedItems: initValue.visualizedItems || undefined,
+
+    config: initValue.config || {},
+    columns: initValue.columns || [],
+    visualizations: initValue.visualizations || {}
   };
 }
 
 export function create(
+  id,
   modelData: AdBreakdownModelValue,
   setValue: (v: AdBreakdownModelValue) => void
 ): AdBreakdownModel {
   return {
+    id,
     modelData: modelData,
     setChartType(chartType: ChartType) {
-      setValue({ ...modelData, selectedChartType: chartType });
+      setValue({ ...modelData, config: { ...modelData.config, selectedVisualization: chartType } });
     },
 
     setAdsAccountId(adsAccountId: string) {
-      setValue({ ...modelData, adsAccountId, visualizedItems: undefined });
+      setValue({
+        ...modelData,
+        config: { ...modelData.config, adsAccountId, selectedRows: undefined }
+      });
     },
 
     setPeriod(period: any) {
-      setValue({ ...modelData, period, visualizedItems: undefined });
+      setValue({
+        ...modelData,
+        config: { ...modelData.config, period, selectedRows: undefined }
+      });
     },
 
     setBreakdown(breakdown: Breakdown) {
-      setValue({ ...modelData, breakdown, visualizedItems: undefined });
+      setValue({
+        ...modelData,
+        config: { ...modelData.config, breakdown, selectedRows: undefined }
+      });
     },
 
-    setFilters(filters: BreakdownFilter[]) {
-      setValue({ ...modelData, filters, visualizedItems: undefined });
+    setFilters(filters: AdBreakdownModelValue['config']['filters']) {
+      setValue({
+        ...modelData,
+        config: { ...modelData.config, filters, selectedRows: undefined }
+      });
     },
 
-    setSorting(sort: BreakdownSort[]) {
-      setValue({ ...modelData, sort });
+    setSorting(sort: AdBreakdownModelValue['config']['sort']) {
+      setValue({ ...modelData, config: { ...modelData.config, sort } });
+    },
+
+    setSelectedRows(items: string[]) {
+      setValue({ ...modelData, config: { ...modelData.config, selectedRows: items } });
+    },
+
+    setColumns(columns: { propertyName: string }[]) {
+      setValue({ ...modelData, columns });
     },
 
     setMeasurements(measurements: any[]) {
@@ -119,58 +139,38 @@ export function create(
       });
     },
 
-    setMultipleVizMeasurements(vizMeasurements) {
-      setValue({
-        ...modelData,
-        vizMeasurements: { ...modelData.vizMeasurements, ...vizMeasurements }
-      });
-    },
-
     setVizAttributes(viz: string, attributes: string[]) {
       setValue({ ...modelData, vizAttributes: { ...modelData.vizAttributes, [viz]: attributes } });
     },
 
-    setVisualizedItems(items: string[]) {
-      setValue({ ...modelData, visualizedItems: items });
-    },
-
     includeThumbnail() {
-      return shouldIncludeThumbnail(modelData.breakdown);
+      return shouldIncludeThumbnail(modelData.config.breakdown);
     },
 
     compileForViz(viz: ChartType): {
       adsAccountId: string;
       fields: FieldQuery[];
-      filters: BreakdownFilter[];
+      filters: AdBreakdownModelValue['config']['filters'];
       dateRange: {
         start: string;
         end: string;
       };
     } {
-      const workspaceId = modelData.workspaceId;
-      const adsAccountId = modelData.adsAccountId;
+      const workspaceId = modelData.config.workspaceId;
+      const adsAccountId = modelData.config.adsAccountId;
       const filters = [
-        ...modelData.filters,
-        viz !== ChartType.TABLE &&
-          modelData.visualizedItems?.reduce(
-            (acc, item) => {
-              return {
-                ...acc,
-                conditions: [
-                  ...acc.conditions,
-                  {
-                    fieldName: modelData.breakdown,
-                    operator: 'EQUALS',
-                    value: item
-                  }
-                ]
-              };
-            },
-            {
-              operator: 'OR',
-              conditions: []
-            } as BreakdownFilter
-          )
+        ...(modelData.config.filters || [])
+        // viz !== ChartType.TABLE &&
+        //   modelData.config.selectedRows && {
+        //     operator: 'AND',
+        //     conditions: [
+        //       {
+        //         propertyName: modelData.breakdown,
+        //         operator: 'IN',
+        //         value: modelData.config.selectedRows.join(',')
+        //       }
+        //     ]
+        //   }
       ].filter(Boolean);
 
       const dateRange = {
@@ -178,18 +178,28 @@ export function create(
         end: modelData.period.end.toString()
       };
 
-      const sortValue = Array.isArray(modelData.sort) ? modelData.sort : [modelData.sort];
-      const sort = sortValue.map((it) => ({
+      const sortValue = Array.isArray(modelData.config.sort)
+        ? modelData.config.sort
+        : [modelData.config.sort];
+      const sort = sortValue.filter(Boolean).map((it) => ({
         type: 'SORT',
-        name: it.field,
+        propertyName: it.propertyName,
         direction: it.direction
       }));
 
       const fields: FieldQuery[] = [
         { name: 'countAdId', type: 'ANY_VALUE' },
-        { name: modelData.breakdown, type: 'DIMENSION' },
-        ...modelData.vizAttributes[viz].map((it) => ({ name: it, type: 'DIMENSION' })),
-        ...modelData.vizMeasurements[viz].map((it) => ({ name: it }))
+        { name: modelData.config.breakdown, type: 'DIMENSION' },
+
+        ...(
+          (viz === ChartType.TABLE ? modelData.columns : modelData.visualizations[viz].columns) ||
+          []
+        )
+          .filter((it) => it.propertyName !== modelData.config.breakdown)
+          .map((it) => ({
+            name: it.propertyName
+            // type: NOT_MEASURABLE_MODEL_FIELDS.includes(it.propertyName) ? 'ANY_VALUE' : 'DIMENSION'
+          }))
       ].filter(Boolean);
 
       if (viz == ChartType.LINE) {
@@ -220,6 +230,7 @@ export function create(
 }
 
 export function useAdBreakdownModel(
+  id: string,
   modelData: Partial<AdBreakdownModelValue> | undefined,
   updateFunction?: (model: AdBreakdownModelValue) => void,
   initFunction = init,
@@ -243,8 +254,8 @@ export function useAdBreakdownModel(
       return;
     }
 
-    updateFunction?.(model);
+    // updateFunction?.(model);
   }, [model]);
 
-  return useMemo(() => createFunction(model, setModel), [model]);
+  return useMemo(() => createFunction(id, model, setModel), [model]);
 }

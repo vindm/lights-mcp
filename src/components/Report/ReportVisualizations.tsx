@@ -35,9 +35,9 @@ export const ReportVisualizations: React.FC<{
   } = props;
 
   const modelValue = model.modelData;
-  const selectedChartType = modelValue.selectedChartType;
+  const selectedVisualization = modelValue.config?.selectedVisualization;
 
-  const { data: modelFields } = useModelFieldsQuery(modelValue.adsAccountId);
+  const { data: modelFields } = useModelFieldsQuery(modelValue.config?.adsAccountId);
 
   const measurementOptions = getMeasurementOptions(modelFields);
 
@@ -46,30 +46,29 @@ export const ReportVisualizations: React.FC<{
     isLoading,
     visualizedItemsLimit,
     visualizedItemsColorScale
-  } = useVisualizationData({
-    model,
-    selectedChartType
-  });
+  } = useVisualizationData({ model });
 
   const {
     visualizedMeasurements,
     visualizedMeasurementsLimit,
     visualizedMeasurementsColorScale,
     handleVisualizedMetricsChanged
-  } = useVisualizationMeasurements({ model, selectedChartType });
+  } = useVisualizationMeasurements({ model });
 
-  const isEmptyFiltered = !isLoading && !tableData?.result.length && modelValue.filters?.length > 0;
+  const isEmptyFiltered =
+    !isLoading && !tableData?.result.length && modelValue.config.filters?.length > 0;
 
   return (
     <div>
-      {isReportLoading || !selectedChartType ? (
+      {isReportLoading || !selectedVisualization ? (
         <ChartLayout chartOptions={<MetricsTagsPlaceholder count={1} />}>
           <div style={{ minHeight: height }} className={'relative'}>
             <LoaderOverlay isLoading={isReportLoading} duration={5} />
           </div>
         </ChartLayout>
       ) : null}
-      {selectedChartType === ChartType.BAR && !isReportLoading && (
+
+      {selectedVisualization === ChartType.BAR && !isReportLoading && (
         <BarChart
           model={model}
           modelFields={modelFields || []}
@@ -87,7 +86,8 @@ export const ReportVisualizations: React.FC<{
           openMedia={openMedia}
         />
       )}
-      {selectedChartType === ChartType.LINE && !isReportLoading && (
+
+      {selectedVisualization === ChartType.LINE && !isReportLoading && (
         <LineChart
           model={model}
           modelFields={modelFields || []}
@@ -103,7 +103,8 @@ export const ReportVisualizations: React.FC<{
           openMedia={openMedia}
         />
       )}
-      {selectedChartType === ChartType.GALLERY && !isReportLoading && (
+
+      {selectedVisualization === ChartType.GALLERY && !isReportLoading && (
         <GalleryChart
           model={model}
           modelFields={modelFields || []}

@@ -43,11 +43,12 @@ export function getMeasurementOptions(
 export function getQueryResultKey(model: AdBreakdownModel, selectedChart: ChartType) {
   return [
     'getQueryResult',
+    model.id,
+    selectedChart,
     objectHash({
       ...model.compileForViz(selectedChart),
       selectedChartType: null
-    }),
-    selectedChart
+    })
   ];
 }
 
@@ -83,12 +84,22 @@ export function useGetQueryResult(
 
   const query = useQuery({
     queryKey,
-    queryFn: ({ queryKey }) => httpClient.post(`/data/stats`, model.compileForViz(queryKey[2])),
+    queryFn: ({ queryKey }) =>
+      httpClient.get(`/content-item/${queryKey[1]}/${queryKey[2].toLowerCase()}/result`),
     enabled: opts?.enabled !== false && Boolean(queryKey),
     select: opts?.select,
     keepPreviousData: opts?.keepPreviousData,
     refetchOnWindowFocus: opts?.refetchOnWindowFocus
   });
+
+  // const query = useQuery({
+  //   queryKey,
+  //   queryFn: ({ queryKey }) => httpClient.post(`/data/stats`, model.compileForViz(queryKey[2])),
+  //   enabled: opts?.enabled !== false && Boolean(queryKey),
+  //   select: opts?.select,
+  //   keepPreviousData: opts?.keepPreviousData,
+  //   refetchOnWindowFocus: opts?.refetchOnWindowFocus
+  // });
 
   useQueryResultPusher(query.data?.workflowId, queryKey);
 

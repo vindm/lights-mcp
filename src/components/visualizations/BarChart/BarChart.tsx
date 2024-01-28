@@ -71,9 +71,8 @@ export default function BarChart(props: BarChartProps) {
     visualizedItems,
     includeThumbnail
   } = useVisualizationQueryResult({
-    type: ChartType.BAR,
     model,
-    isModelUpdating
+    isModelUpdating: false
   });
 
   const placeholder = usePlaceholder({

@@ -7,32 +7,34 @@ import { DEFAULT_SELECTED_ITEMS_COUNT } from './utils';
 
 export const useVisualizationData = (props: {
   model: AdBreakdownModel;
-  selectedChartType: ChartType;
   defaultSelectedCount?: number;
 }) => {
-  const { model, selectedChartType, defaultSelectedCount = DEFAULT_SELECTED_ITEMS_COUNT } = props;
+  const { model, defaultSelectedCount = DEFAULT_SELECTED_ITEMS_COUNT } = props;
 
   const [loadedData, setLoadedData] = useState<AdBreakdownResult | undefined>(undefined);
   const [processing, setProcessing] = useState(true);
 
   const lastResponseItems = useRef<string>('');
 
+  const selectedVisualization = model.modelData.config?.selectedVisualization;
+  const selectedRows = model.modelData.config?.selectedRows;
+
   const { data, isLoading: isDataLoading } = useGetQueryResult(model, ChartType.TABLE, {
-    enabled: Boolean(model.modelData.selectedChartType)
+    enabled: Boolean(selectedVisualization)
   });
 
   const visualizedItemsColorScale = useMemo(
     () =>
       scaleOrdinal<string, string>({
-        domain: model.modelData.visualizedItems || [],
+        domain: selectedRows || [],
         range:
-          selectedChartType === ChartType.BAR
+          selectedVisualization === ChartType.BAR
             ? ['primary-5']
             : Array(8)
                 .fill('')
                 .map((_, i) => `accent-${i + 1}`)
       }),
-    [model.modelData.visualizedItems, selectedChartType]
+    [selectedRows, selectedVisualization]
   );
 
   useEffect(() => {
@@ -42,17 +44,17 @@ export const useVisualizationData = (props: {
       return;
     }
 
-    if (!model.modelData.visualizedItems) {
+    if (!selectedRows) {
       const slicedItems = getVisualizedItems(
         data,
-        model.modelData.breakdown,
-        model.modelData.sort[0],
+        model.modelData.config.breakdown,
+        model.modelData.config.sort[0],
         defaultSelectedCount,
         lastResponseItems
       );
 
       if (slicedItems) {
-        model.setVisualizedItems(slicedItems);
+        model.setSelectedRows(slicedItems);
       }
     }
 
@@ -68,12 +70,18 @@ export const useVisualizationData = (props: {
   };
 };
 
-const sortItems = (items: AdBreakdownResult['result'], sort: AdBreakdownModelValue['sort'][0]) => {
+const sortItems = (
+  items: AdBreakdownResult['result'],
+  sort: AdBreakdownModelValue['config']['sort'][0]
+) => {
   return sort
     ? items.sort((a, b) => {
         return (
-          (a[sort.field] === b[sort.field] ? 0 : a[sort.field] > b[sort.field] ? -1 : 1) *
-          (sort.direction === 'ASC' ? -1 : 1)
+          (a[sort.propertyName] === b[sort.propertyName]
+            ? 0
+            : a[sort.propertyName] > b[sort.propertyName]
+              ? -1
+              : 1) * (sort.direction === 'ASC' ? -1 : 1)
         );
       })
     : items;
@@ -81,8 +89,8 @@ const sortItems = (items: AdBreakdownResult['result'], sort: AdBreakdownModelVal
 
 const getVisualizedItems = (
   data: AdBreakdownResult,
-  breakdown: AdBreakdownModelValue['breakdown'],
-  sort: AdBreakdownModelValue['sort'][0],
+  breakdown: AdBreakdownModelValue['config']['breakdown'],
+  sort: AdBreakdownModelValue['config']['sort'][0],
   count: number,
   lastResponseItems: MutableRefObject<string>
 ) => {

@@ -88,7 +88,8 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
       .compileForViz(ChartType.TABLE)
       .fields.filter((it: FieldQuery) => !['FILTER', 'SORT'].includes(it.type))
       .map((it: FieldQuery) => it.name)
-      .filter((it: FieldQuery['name']) => !excludedDimensions.includes(it));
+      .filter((it: FieldQuery['name']) => !excludedDimensions.includes(it))
+      .filter(Boolean);
 
     const dataFields = fields
       .map((k: FieldQuery['name']) => (modelFields || []).find((it) => k == it.propertyName))
@@ -117,9 +118,12 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     [dataFields, props.width]
   );
 
-  const sort1 = Array.isArray(modelData.sort) ? modelData.sort : [modelData.sort];
+  const sort1 = Array.isArray(modelData.config.sort)
+    ? modelData.config.sort
+    : [modelData.config.sort];
   const sortMemo = useMemo(
-    () => sort1.map((it) => ({ id: it.field, desc: it.direction == 'DESC' })),
+    () =>
+      sort1.filter(Boolean).map((it) => ({ id: it.propertyName, desc: it.direction == 'DESC' })),
     [objectHash(sort1)]
   );
 
@@ -149,10 +153,14 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
       if (typeof sort == 'function') {
         const newSort = sort(sortMemo);
         model.setSorting(
-          newSort.map((it) => ({ field: it.id, direction: it.desc ? 'DESC' : 'ASC' }))
+          newSort
+            .filter(Boolean)
+            .map((it) => ({ field: it.id, direction: it.desc ? 'DESC' : 'ASC' }))
         );
       } else {
-        model.setSorting(sort.map((it) => ({ field: it.id, direction: it.desc ? 'DESC' : 'ASC' })));
+        model.setSorting(
+          sort.filter(Boolean).map((it) => ({ field: it.id, direction: it.desc ? 'DESC' : 'ASC' }))
+        );
       }
     }
   });
@@ -173,10 +181,10 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   const handleItemSelection = (items: any[]) => {
     const rows = table.getSortedRowModel().rows;
 
-    model.setVisualizedItems(
+    model.setSelectedRows(
       [...items].sort((a, b) => {
-        return rows.findIndex((row) => row.original[modelData.breakdown] === a.breakDown) >
-          rows.findIndex((row) => row.original[modelData.breakdown] === b.breakDown)
+        return rows.findIndex((row) => row.original[modelData.config.breakdown] === a.breakDown) >
+          rows.findIndex((row) => row.original[modelData.config.breakdown] === b.breakDown)
           ? 1
           : -1;
       })
@@ -184,12 +192,12 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   };
 
   const handleAllItemsSelection = (isSelected: boolean) => {
-    model.setVisualizedItems(
+    model.setSelectedRows(
       isSelected
         ? table
             .getSortedRowModel()
             .rows.slice(0, DEFAULT_SELECTED_ITEMS_COUNT)
-            .map((it) => it.original[model.modelData.breakdown])
+            .map((it) => it.original[modelData.config.breakdown])
         : []
     );
   };
@@ -221,7 +229,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
               <MetricsDropdown
                 selectionMode={'multiple'}
                 options={measurementOptions}
-                selectedKeys={model.modelData.vizMeasurements.TABLE}
+                selectedKeys={model.modelData.columns.map((it) => it.propertyName)}
                 onSelectionChange={(keys) => {
                   model.setVizMeasurements(ChartType.TABLE, Array.of(...keys));
                 }}
@@ -281,7 +289,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                               isLoading={isLoading}
                               isDisabled={props.disabled}
                               label={header.column.columnDef.meta?.label}
-                              visualizedItems={modelData.visualizedItems}
+                              visualizedItems={modelData.config.selectedRows}
                               onChange={handleAllItemsSelection}
                             />
                           ) : (
@@ -391,9 +399,11 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                                 item={row.original}
                                 isDisabled={props.disabled}
                                 limit={visualizedItemsLimit}
-                                color={visualizedItemsColorScale(row.original[modelData.breakdown])}
-                                breakdown={modelData.breakdown}
-                                visualizedItems={modelData.visualizedItems}
+                                color={visualizedItemsColorScale(
+                                  row.original[modelData.config.breakdown]
+                                )}
+                                breakdown={modelData.config.breakdown}
+                                visualizedItems={modelData.config.selectedRows}
                                 onVisualizedItemsChanged={handleItemSelection}
                               />
                             </div>
@@ -414,7 +424,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                               <span className={'truncate font-medium'}>
                                 {flexRender(cell.column.columnDef.cell, cell.getContext())}
                               </span>
-                              {modelData.breakdown !== Breakdown.AD_ID &&
+                              {modelData.config.breakdown !== Breakdown.AD_ID &&
                                 row.original.countAdId && (
                                   <span className='text-gray-500'>
                                     {row.original.countAdId}{' '}

@@ -20,9 +20,9 @@ interface ReportProps {
 const NOOP = () => null;
 
 export const Report: React.FC<ReportProps> = (props) => {
-  const { block, loading, disabled, adAccounts, updateFunction = NOOP } = props;
+  const { id, block, loading, disabled, adAccounts, updateFunction = NOOP } = props;
 
-  const model = useAdBreakdownModel(block, updateFunction);
+  const model = useAdBreakdownModel(id, block, updateFunction);
   const modelData = model.modelData;
 
   const [breakdownModalData, setBreakdownModalData] = useState<any | null>(null);

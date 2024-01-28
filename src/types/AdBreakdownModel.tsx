@@ -3,7 +3,56 @@ import { Breakdown } from './Breakdown';
 import { BreakdownSort } from './BreakdownSort';
 import { BreakdownFilter } from './BreakdownFilter';
 
-export interface AdBreakdownModelValue {
+export interface AdBreakdownStats {
+  config: {
+    workspaceId: string;
+    adsAccountId?: string;
+    period?: {
+      end: string;
+      start: string;
+    };
+    breakdown: Breakdown;
+    sort: {
+      propertyName: string;
+      direction: 'DESC' | 'ASC';
+    }[];
+    filters: {
+      operator: string;
+      conditions: { propertyName: string; value: string; operator: string }[];
+    }[];
+    selectedVisualization: ChartType;
+    selectedRows?: string[];
+  };
+  columns: {
+    propertyName: string;
+  }[];
+  visualizations: Record<ChartType, AdBreakdownStatsVisualization>;
+}
+
+export interface AdBreakdownStatsColumn {
+  propertyName: string;
+  timeBucket?: TimeBucket;
+  axisAssignment?: AxisAssignment;
+}
+
+export enum TimeBucket {
+  DAILY = 'DAILY',
+  WEEKLY = 'WEEKLY',
+  MONTHLY = 'MONTHLY'
+}
+
+export enum AxisAssignment {
+  X = 'X',
+  Y = 'Y',
+  SERIES = 'SERIES'
+}
+
+export interface AdBreakdownStatsVisualization {
+  config: Record<string, any>;
+  columns: AdBreakdownStatsColumn[];
+}
+
+export interface AdBreakdownModelValue extends AdBreakdownStats {
   workspaceId: string;
   adsAccountId?: string;
   selectedChartType: ChartType;
@@ -41,11 +90,11 @@ export interface AdBreakdownModel {
 
   setVizMeasurements(viz: string, attributes: string[]): void;
 
-  setMultipleVizMeasurements(vizMeasurements: Record<string, string[]>): void;
+  setColumns(columns: { propertyName: string }[]): void;
 
   setVizAttributes(viz: string, attributes: string[]): void;
 
-  setVisualizedItems(items: string[]): void;
+  setSelectedRows(items: string[]): void;
 
   includeThumbnail(): boolean;
 

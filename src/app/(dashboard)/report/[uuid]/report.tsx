@@ -64,6 +64,8 @@ export function DashboardReport(props: PageProps) {
     );
   }
 
+  console.log(data);
+
   return (
     <div key={uuid} className='relative'>
       <PageHeader
@@ -99,6 +101,7 @@ export function DashboardReport(props: PageProps) {
 
       <Report
         loading={isLoading}
+        id={report?.id}
         block={isLoading ? null : data}
         updateFunction={updateData.mutateAsync}
       />

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { AdBreakdownResult, useGetQueryResult } from '#/src/api/datamodel';
 import prepareDataForVisualization from '#/src/utils/prepareDataForVisualization';
 import { ChartType } from '#/src/types/ChartType';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownModel, AdBreakdownStatsVisualization } from '#/src/types/AdBreakdownModel';
 
 type VisualizationState = {
   data: Record<string, any>[];
@@ -11,6 +11,7 @@ type VisualizationState = {
   loadedBreakdown: string;
   includeThumbnail: boolean;
   visualizedItems?: string[];
+  visualization: AdBreakdownStatsVisualization;
 };
 
 const getState = (
@@ -20,12 +21,13 @@ const getState = (
   getKeys?: (state: VisualizationState) => string[]
 ) => {
   const state = {} as VisualizationState;
-  const visualizedItems = model.modelData.visualizedItems || [];
+  const visualizedItems = model.modelData.config.selectedRows || [];
 
   state.includeThumbnail = model.includeThumbnail();
-  state.loadedBreakdown = model.modelData.breakdown;
-  state.visualizedItems = model.modelData.visualizedItems;
+  state.loadedBreakdown = model.modelData.config.breakdown;
+  state.visualizedItems = model.modelData.config.selectedRows;
   state.measurements = model.modelData.vizMeasurements[type] || [];
+  state.visualization = model.modelData.visualizations[type];
 
   state.data = prepareDataForVisualization(
     queryResult
@@ -51,7 +53,6 @@ const getState = (
 };
 
 export const useVisualizationQueryResult = (props: {
-  type: ChartType;
   model: AdBreakdownModel;
   isModelUpdating?: boolean;
   getKeys?: (state: VisualizationState) => string[];
@@ -59,10 +60,15 @@ export const useVisualizationQueryResult = (props: {
   isLoading: boolean;
   result?: AdBreakdownResult;
 } => {
-  const { type, model, isModelUpdating, getKeys } = props;
+  const {
+    model,
+    type = model.modelData.config.selectedVisualization,
+    isModelUpdating,
+    getKeys
+  } = props;
 
   const { data: result, isLoading: isDataLoading } = useGetQueryResult(model, type, {
-    enabled: Boolean(model.modelData.visualizedItems)
+    enabled: Boolean(model.modelData.config.selectedRows)
   });
   const queryResult = result?.result;
 

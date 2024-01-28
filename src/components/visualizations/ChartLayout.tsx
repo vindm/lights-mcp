@@ -41,7 +41,7 @@ export function ChartLayout(props: ChartLayoutProps) {
     ...rest
   } = props;
 
-  const noRows = selectedChartType && !model?.modelData.visualizedItems?.length;
+  const noRows = selectedChartType && !model?.modelData.config.selectedRows?.length;
   const noMetrics =
     selectedChartType && !model?.modelData.vizMeasurements[selectedChartType]?.length;
 

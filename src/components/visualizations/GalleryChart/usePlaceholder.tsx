@@ -28,8 +28,9 @@ export const usePlaceholder = (props) => {
   );
 
   const placeholderData = useMemo(
-    () => getPlaceholderData(count, breakdown, placeholderKeys, model.modelData.visualizedItems),
-    [count, breakdown, placeholderKeys, model.modelData.visualizedItems]
+    () =>
+      getPlaceholderData(count, breakdown, placeholderKeys, model.modelData.config.selectedRows),
+    [count, breakdown, placeholderKeys, model.modelData.config.selectedRows]
   );
 
   return {
