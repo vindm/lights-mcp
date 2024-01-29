@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query/build/modern/index';
+import { useQuery } from '@tanstack/react-query';
 import httpClient from '#/src/api/backendHttpClient';
 
 export function useFindPromotedPages(accountId?: string) {

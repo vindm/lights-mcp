@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { keepPreviousData, useQuery, useQueryClient, UseQueryResult } from '@tanstack/react-query';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import type { ContentItem } from '#/src/types/ContentItem';
@@ -8,7 +8,10 @@ import { getUpdateContentItemSpecsMutationQueryKey } from '#/src/queries/useCont
 import httpClient from '#/src/api/backendHttpClient';
 import { useQueryResultPusher } from './useQueryResultPusher';
 import { getAdBreakdownResultQueryUrl } from './getAdBreakdownResultQueryUrl';
-import { getAdBreakdownResultQueryKey } from './getAdBreakdownResultQueryKey';
+import {
+  getAdBreakdownResultQueryHash,
+  getAdBreakdownResultQueryKey
+} from './getAdBreakdownResultQueryKey';
 
 export function useAdBreakdownResultQuery(
   model: AdBreakdownModel,
@@ -23,8 +26,15 @@ export function useAdBreakdownResultQuery(
     selectedChart = model.modelData.selectedChartType;
   }
 
+  const hash = useMemo(
+    () => getAdBreakdownResultQueryHash(model.modelData, selectedChart),
+    [model.modelData, selectedChart]
+  );
+  const lashHash = useRef(hash);
   const [queryKey, setQueryKey] = useState(
-    model?.modelData ? getAdBreakdownResultQueryKey(model.id, model.modelData, selectedChart) : []
+    model?.modelData
+      ? getAdBreakdownResultQueryKey(model.id, model.modelData, selectedChart, hash)
+      : []
   );
 
   const query = useQuery<AdBreakdownResult>({
@@ -52,8 +62,9 @@ export function useAdBreakdownResultQuery(
 
   useEffect(() => {
     const queryKey = model?.modelData
-      ? getAdBreakdownResultQueryKey(model.id, model.modelData, selectedChart)
+      ? getAdBreakdownResultQueryKey(model.id, model.modelData, selectedChart, hash)
       : [];
+
     setQueryKey(queryKey);
   }, [model?.updatedAt]);
 

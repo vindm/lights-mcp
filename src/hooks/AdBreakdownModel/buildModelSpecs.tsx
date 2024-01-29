@@ -1,5 +1,5 @@
 import { getLocalTimeZone, parseDate, today } from '@internationalized/date';
-import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownModelValue, AdBreakdownStats } from '#/src/types/AdBreakdownModel';
 import { Workspace } from '#/src/types/Workspace';
 import { BAR_METRICS_LIMIT } from '#/src/components/visualizations/BarChart/utils';
 import { LINE_METRICS_LIMIT } from '#/src/components/visualizations/LineChart/uitls';
@@ -29,6 +29,19 @@ export function buildModelSpecs(
     GALLERY_METRICS_LIMIT
   );
   const tableVizMeasurements = initValue.vizMeasurements?.TABLE;
+
+  const config = (initValue.config || {}) as AdBreakdownStats['config'];
+  const columns = (initValue.columns || []) as AdBreakdownStats['columns'];
+  const visualizations = (initValue.visualizations || {}) as AdBreakdownStats['visualizations'];
+
+  if (columns.every((column) => column.propertyName !== config.breakdown)) {
+    columns.push({
+      propertyName: config.breakdown,
+      name: null,
+      timeBucket: null,
+      aggregationType: null
+    });
+  }
 
   return {
     workspaceId: initValue.workspaceId || workspace?.id || '',
@@ -60,8 +73,8 @@ export function buildModelSpecs(
     },
     visualizedItems: initValue.visualizedItems || undefined,
 
-    config: initValue.config || {},
-    columns: initValue.columns || [],
-    visualizations: initValue.visualizations || {}
+    config,
+    columns,
+    visualizations
   };
 }

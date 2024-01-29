@@ -8,6 +8,7 @@ import {
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { create } from '#/src/hooks/AdBreakdownModel/create';
 import { buildModelSpecs } from '#/src/hooks/AdBreakdownModel/buildModelSpecs';
+import { objectHash, useWhyDidYouUpdate } from '#/packages/ui';
 
 export function useAdBreakdownModel(
   id: string,
@@ -23,20 +24,8 @@ export function useAdBreakdownModel(
   const [modelValue, setModelValue] = useState<AdBreakdownModelValue>(initValue);
 
   const modelDataRef = useRef(modelData);
-  const modelValueRef = useRef(modelValue);
-  const [updating, setUpdating] = useState(false);
 
   const model = useMemo(() => createFunction(modelValue, setModelValue), [modelValue]);
-
-  const updateModal = async (modelValue: AdBreakdownStats) => {
-    setUpdating(true);
-    await updateFunction?.({
-      config: modelValue.config,
-      columns: modelValue.columns,
-      visualizations: modelValue.visualizations
-    });
-    setUpdating(false);
-  };
 
   useEffect(() => {
     if (!modelDataRef.current && modelData) {
@@ -45,17 +34,36 @@ export function useAdBreakdownModel(
     }
   }, [modelData, workspace]);
 
+  useWhyDidYouUpdate('lol', {
+    modelValue
+  });
+
   useEffect(() => {
     if (!modelValue || !modelData) {
       return;
     }
-    if (modelValue === modelValueRef.current) {
+
+    if (
+      objectHash({
+        config: modelValue.config,
+        columns: modelValue.columns,
+        visualizations: modelValue.visualizations
+      }) ===
+      objectHash({
+        config: modelData.config,
+        columns: modelData.columns,
+        visualizations: modelData.visualizations
+      })
+    ) {
       return;
     }
 
-    updateModal?.(modelValue);
-    modelValueRef.current = modelValue;
+    updateFunction?.({
+      config: modelValue.config,
+      columns: modelValue.columns,
+      visualizations: modelValue.visualizations
+    });
   }, [modelValue]);
 
-  return useMemo(() => ({ ...model, id, updating, updatedAt }), [model, id, updating, updatedAt]);
+  return useMemo(() => ({ ...model, id, updatedAt }), [model, id, updatedAt]);
 }

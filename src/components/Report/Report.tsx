@@ -8,6 +8,7 @@ import { ReportFilters } from '#/src/components/Report/ReportFilters';
 import { ReportVisualizations } from '#/src/components/Report/ReportVisualizations';
 import { AdCreativesModal } from '#/src/components/AdCreative/AdCreativesModal';
 import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
+import { Loader } from '#/packages/ui';
 
 interface ReportProps {
   block: AdBreakdownModelValue | undefined;
@@ -45,9 +46,13 @@ export const Report: React.FC<ReportProps> = (props) => {
         />
       </div>
 
-      <ParentSize>
+      <ParentSize className={''}>
         {(parent) =>
-          !parent.width ? null : (
+          !parent.width ? (
+            <div className={'flex flex-1 w-full h-[400px]'}>
+              <Loader key={id} size={'large'} />
+            </div>
+          ) : (
             <>
               {breakdownModalData && (
                 <AdBreakdownReportSidebar

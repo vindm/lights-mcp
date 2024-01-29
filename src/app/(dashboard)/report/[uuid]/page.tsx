@@ -58,6 +58,8 @@ export default async function DashboardReportPage(props: PageProps) {
     ]);
   }
 
+  console.log(report.specs.columns);
+
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       <DashboardReport {...props} />

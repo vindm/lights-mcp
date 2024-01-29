@@ -134,6 +134,8 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     [dataFields, countAdId]
   );
 
+  console.log({ queryResult });
+
   const table = useReactTable({
     data: isLoading ? placeholderData : queryResultMemo,
     columns,

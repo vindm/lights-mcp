@@ -38,6 +38,11 @@ export const useVisualizationData = (props: {
     [selectedRows, selectedVisualization]
   );
 
+  console.log({
+    data,
+    isDataLoading
+  });
+
   useEffect(() => {
     setProcessing(true);
 
@@ -64,8 +69,8 @@ export const useVisualizationData = (props: {
   }, [data, isDataLoading]);
 
   return {
-    data: loadedData,
-    isLoading: isDataLoading || processing,
+    data,
+    isLoading: isDataLoading,
     visualizedItemsLimit: Infinity,
     visualizedItemsColorScale
   };
