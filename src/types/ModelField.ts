@@ -7,3 +7,15 @@ export enum FieldRenderFormat {
   NUMBER = 'NUMBER',
   FLOAT = 'FLOAT'
 }
+
+export interface ModelField {
+  propertyName: string;
+  name: string;
+  groupName?: 'Video' | 'Conversion' | 'Traffic' | 'Performance';
+  description?: string;
+  fieldType: 'DIMENSION' | 'MEASUREMENT';
+  aggregationType?: 'SUM';
+  sql: string;
+  visible: boolean;
+  renderFormat: FieldRenderFormat;
+}

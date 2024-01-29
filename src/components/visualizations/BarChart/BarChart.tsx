@@ -5,11 +5,13 @@ import { AxisBottom, AxisLeft, AxisRight } from '@visx/axis';
 import { Group } from '@visx/group';
 import { Text } from '@visx/text';
 import { abbrNum } from '#/packages/ui';
-import type { MeasurementOption, ModelFields } from '#/src/api/datamodel';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import type { ModelField } from '#/src/types/ModelField';
+import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 import { getShortMetricValueLabel } from '#/src/components/metrics/utils';
-import MetricsTags, { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
+import { MetricsTags, MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
+import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import type { MeasurementVisualized } from '../types';
 import {
   axisLineClassName,
@@ -31,7 +33,7 @@ import { BarGroupTooltip } from './BarGroupTooltip';
 
 type BarChartProps = {
   model: AdBreakdownModel;
-  modelFields: ModelFields[];
+  modelFields: ModelField[];
   isEmptyFiltered?: boolean;
   isModelUpdating?: boolean;
   width: number;
@@ -40,7 +42,7 @@ type BarChartProps = {
   openData?: (item: any) => void;
   openMedia?: (item: any) => void;
   disabled?: boolean;
-  measurementOptions?: MeasurementOption[];
+  measurementOptions?: MetricsDropdownOption[];
   visualizedItemsColorScale: (key: string) => string;
   visualizedMeasurementsColorScale: (key: string) => string;
   onVisualizedMeasurementsChanged: (items: MeasurementVisualized[]) => void;
@@ -65,25 +67,35 @@ export default function BarChart(props: BarChartProps) {
 
   const {
     isLoading,
-    keys: loadedKeys,
     data: loadedData,
+    visualization,
     loadedBreakdown,
     visualizedItems,
     includeThumbnail
   } = useVisualizationQueryResult({
     model,
-    isModelUpdating: false
+    isModelUpdating
   });
+
+  const xAxisColumn = visualization.columns.find(
+    (column) => column.axisAssignment === AxisAssignment.X
+  );
+  const yAxisColumns = visualization.columns.filter(
+    (column) => column.axisAssignment === AxisAssignment.Y
+  );
+
+  const xKey = xAxisColumn?.propertyName as string;
+  const yKeys = yAxisColumns?.map((column) => column.propertyName as string);
 
   const placeholder = usePlaceholder({
     count: countAdId || visualizedItems?.length || 8,
-    breakdown: loadedBreakdown,
+    breakdown: xKey || loadedBreakdown,
     model
   });
 
   const showPlaceholder = isLoading && !isEmptyFiltered && !loadedData?.length;
-  const keys = showPlaceholder ? placeholder.keys : loadedKeys;
   const data = showPlaceholder ? placeholder.data : loadedData;
+  const keys = showPlaceholder ? placeholder.keys : yKeys;
 
   const colorScale = showPlaceholder ? placeholderColorScale : visualizedMeasurementsColorScale;
   const xColorScale = showPlaceholder ? placeholderColorScale : visualizedItemsColorScale;
@@ -106,7 +118,7 @@ export default function BarChart(props: BarChartProps) {
   const yMax = height - margin.top - margin.bottom;
 
   const xScale = scaleBand<string>({
-    domain: (data || []).map((d) => d[loadedBreakdown]),
+    domain: (data || []).map((d) => d[xKey]),
     padding: 0.15,
     range: [0, xMax]
   });
@@ -152,7 +164,7 @@ export default function BarChart(props: BarChartProps) {
 
   const contextValue = {
     data,
-    breakdown: loadedBreakdown,
+    breakdown: xKey,
     xBandwidth,
     xColorScale,
     includeThumbnail,
@@ -233,7 +245,7 @@ export default function BarChart(props: BarChartProps) {
                     data={data}
                     keys={keys}
                     height={yMax}
-                    x0={(d) => d[loadedBreakdown]}
+                    x0={(d) => d[xKey]}
                     x0Scale={xScale}
                     x1Scale={x1Scale}
                     yScale={yScale}
@@ -249,14 +261,14 @@ export default function BarChart(props: BarChartProps) {
                           handleBarsPointerMove(e, {
                             barGroup,
                             adsCount: data[barGroupIndex].countAdId,
-                            breakDown: data[barGroupIndex][loadedBreakdown],
+                            breakDown: data[barGroupIndex][xKey],
                             thumbnailUrl: data[barGroupIndex].thumbnailUrl
                           });
                         };
 
                         return (
                           <Group
-                            key={`bar-group-${barGroup.index}-${loadedBreakdown}`}
+                            key={`bar-group-${barGroup.index}-${xKey}`}
                             className={'fill-white cursor-pointer'}
                             left={barGroup.x0}
                             pointerEvents={'bounding-box'}
@@ -347,7 +359,7 @@ export default function BarChart(props: BarChartProps) {
   );
 }
 
-export const getFieldLabel = (item: any, modelFields: ModelFields[]) => {
+export const getFieldLabel = (item: any, modelFields: ModelField[]) => {
   const { key, value } = item;
   const format = modelFields?.filter((it) => it.propertyName === key)[0]?.renderFormat;
 

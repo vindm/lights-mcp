@@ -1,6 +1,5 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { LoaderOverlay } from '#/packages/ui';
-import { getMeasurementOptions } from '#/src/api/datamodel';
 import { ChartType } from '#/src/types/ChartType';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData';
@@ -12,6 +11,7 @@ import { AdBreakdownTable } from '#/src/components/visualizations/AdBreakdownTab
 import { ChartLayout } from '#/src/components/visualizations/ChartLayout';
 import { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
+import { getMeasurementOptions } from '#/src/components/metrics/utils';
 
 export const ReportVisualizations: React.FC<{
   model: AdBreakdownModel;
@@ -39,7 +39,7 @@ export const ReportVisualizations: React.FC<{
 
   const { data: modelFields } = useModelFieldsQuery(modelValue.config?.adsAccountId);
 
-  const measurementOptions = getMeasurementOptions(modelFields);
+  const measurementOptions = useMemo(() => getMeasurementOptions(modelFields), [modelFields]);
 
   const {
     data: tableData,

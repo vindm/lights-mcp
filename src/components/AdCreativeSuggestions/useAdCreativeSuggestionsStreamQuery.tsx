@@ -1,13 +1,13 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import type { ModelFields } from '#/src/api/datamodel';
 import type { AdCreative } from '#/src/types/AdCreative';
 import { NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
 import useStreamQueryFn from '#/src/hooks/useStreamQuery';
 import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
 import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
+import { ModelField } from '#/src/types/ModelField';
 
-const normalizeAdData = (ad: AdCreative & { imageUrl?: string }, modelFields?: ModelFields[]) => ({
+const normalizeAdData = (ad: AdCreative & { imageUrl?: string }, modelFields?: ModelField[]) => ({
   title: ad.title,
   body: ad.body,
   cta: ad.cta || 'Learn more',

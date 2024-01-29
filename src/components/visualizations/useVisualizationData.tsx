@@ -1,9 +1,10 @@
 import { MutableRefObject, useEffect, useMemo, useRef, useState } from 'react';
 import { scaleOrdinal } from '@visx/scale';
-import { AdBreakdownResult, useGetQueryResult } from '#/src/api/datamodel';
 import { ChartType } from '#/src/types/ChartType';
 import { AdBreakdownModel, AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
 import { DEFAULT_SELECTED_ITEMS_COUNT } from './utils';
+import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
+import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 
 export const useVisualizationData = (props: {
   model: AdBreakdownModel;
@@ -19,7 +20,7 @@ export const useVisualizationData = (props: {
   const selectedVisualization = model.modelData.config?.selectedVisualization;
   const selectedRows = model.modelData.config?.selectedRows;
 
-  const { data, isLoading: isDataLoading } = useGetQueryResult(model, ChartType.TABLE, {
+  const { data, isLoading: isDataLoading } = useAdBreakdownResultQuery(model, ChartType.TABLE, {
     enabled: Boolean(selectedVisualization)
   });
 

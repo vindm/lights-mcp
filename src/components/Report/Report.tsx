@@ -2,7 +2,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ParentSize } from '@visx/responsive';
 import { AdsAccount } from '#/src/types/Workspace';
-import { useAdBreakdownModel } from '../../hooks/AdBreakdownModel';
+import { useAdBreakdownModel } from '../../hooks/AdBreakdownModel/useAdBreakdownModel';
 import AdBreakdownReportSidebar from '../AdBreakdown/AdBreakdownReportSidebar';
 import { ReportFilters } from '#/src/components/Report/ReportFilters';
 import { ReportVisualizations } from '#/src/components/Report/ReportVisualizations';

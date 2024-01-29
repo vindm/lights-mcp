@@ -1,5 +1,5 @@
 'use client';
-import React, { useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { curveCatmullRom } from '@visx/curve';
 import { classNames, DropdownLabel, MenuKey, objectHash, Skeleton } from '#/packages/ui';
 import { scaleLinear, scaleTime } from '@visx/scale';
@@ -10,10 +10,9 @@ import { timeFormat } from 'd3-time-format';
 import { Group } from '@visx/group';
 import { Bar, Circle } from '@visx/shape';
 import { voronoi } from '@visx/voronoi';
-import { MeasurementOption, ModelFields } from '#/src/api/datamodel';
 import { AdBreakdownModel, AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
-import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
+import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
 import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
@@ -40,13 +39,15 @@ import {
   TooltipData,
   UseTypedTooltipReturn
 } from '#/src/components/visualizations/LineChart/types';
+import { ModelField } from '#/src/types/ModelField';
+import { MeasurementSelect } from '#/src/components/visualizations/LineChart/MeasurementSelect';
 
 type LineChartProps = {
   model: AdBreakdownModel;
-  modelFields: ModelFields[];
+  modelFields: ModelField[];
   isEmptyFiltered?: boolean;
   isModelUpdating: boolean;
-  measurementOptions?: MeasurementOption[];
+  measurementOptions?: MetricsDropdownOption[];
   countAdId?: number;
   width: number;
   height: number;
@@ -87,8 +88,6 @@ export default function LineChart(props: LineChartProps) {
     isModelUpdating,
     getKeys: ({ visualizedItems }) => visualizedItems || []
   });
-
-  // const visualization = model.modelData.visualizations[ChartType.LINE];
 
   const xAxisColumn = visualization.columns.find(
     (column) => column.axisAssignment === AxisAssignment.X
@@ -208,6 +207,28 @@ export default function LineChart(props: LineChartProps) {
 
   const firstMeasurementLabel = measurementOptions?.find((it) => it.value === yKey)?.label;
 
+  const handleMeasurementChange = useCallback(
+    (v: MenuKey) => {
+      model.setVisualizations(ChartType.LINE, {
+        ...visualization,
+        columns: visualization.columns.map((column) => {
+          if (column.axisAssignment === AxisAssignment.Y) {
+            return {
+              propertyName: v as string,
+              axisAssignment: AxisAssignment.Y,
+              fromTableColumns: true,
+              name: null,
+              timeBucket: null
+            };
+          } else {
+            return column;
+          }
+        })
+      });
+    },
+    [visualization]
+  );
+
   return (
     <ChartLayout
       model={model}
@@ -215,45 +236,12 @@ export default function LineChart(props: LineChartProps) {
       chartOptions={
         <div className='flex-1'>
           {measurementOptions ? (
-            <MetricsDropdown
-              withChevron
-              buttonProps={{ isStatic: props.disabled }}
-              selectionMode={'single'}
-              selectedKeys={[yKey as MenuKey]}
+            <MeasurementSelect
+              model={model}
+              visualization={visualization}
+              value={yKey}
               options={measurementOptions}
-              label={
-                <DropdownLabel
-                  label={
-                    measurementOptions?.find(
-                      (it) =>
-                        it.value ===
-                        model.modelData.visualizations[ChartType.LINE].columns.find(
-                          (c) => c.axisAssignment === AxisAssignment.Y
-                        ).propertyName
-                    ).label
-                  }
-                />
-              }
-              onAction={(v) => {
-                model.setVisualizations(ChartType.LINE, {
-                  ...visualization,
-                  columns: visualization.columns.map((column) => {
-                    if (column.axisAssignment === AxisAssignment.Y) {
-                      return {
-                        propertyName: v as string,
-                        axisAssignment: AxisAssignment.Y,
-                        fromTableColumns: true,
-                        name: null,
-                        timeBucket: null
-                      };
-                    } else {
-                      return column;
-                    }
-                  })
-                });
-
-                // onVisualizedMeasurementsChanged([v as string]);
-              }}
+              disabled={props.disabled}
             />
           ) : (
             <MetricsTagsPlaceholder count={1} />
@@ -473,7 +461,7 @@ export default function LineChart(props: LineChartProps) {
   );
 }
 
-export const getFieldLabel = (item: { key: string; value: any }, modelFields: ModelFields[]) => {
+export const getFieldLabel = (item: { key: string; value: any }, modelFields: ModelField[]) => {
   const { key, value } = item;
   const format = modelFields?.filter((it) => it.propertyName === key)[0]?.renderFormat;
 

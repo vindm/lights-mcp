@@ -1,5 +1,4 @@
 import React from 'react';
-import { MeasurementOption } from '#/src/api/datamodel';
 import { AdsAccount } from '#/src/types/Workspace';
 import DateRangeFilter from '#/src/components/filters/DateRangeFilter';
 import { AdBreakdownFilter } from '#/src/components/filters/AdBreakdownFilter/AdBreakdownFilter';
@@ -7,11 +6,11 @@ import { BreakdownSelect } from '#/src/components/filters/BreakdownSelect';
 import { AdAccountSelect } from '#/src/components/filters/AdAccountSelect';
 import { BreakdownFilter } from '#/src/types/BreakdownFilter';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import { parseDate } from '@internationalized/date';
+import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 
 export const ReportFilters: React.FC<{
   model: AdBreakdownModel;
-  measurementOptions?: MeasurementOption[];
+  measurementOptions?: MetricsDropdownOption[];
   adAccounts?: AdsAccount[];
   loading?: boolean;
   disabled?: boolean;

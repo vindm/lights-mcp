@@ -1,5 +1,6 @@
 import { format as numeral } from 'd3-format';
-import { FieldRenderFormat } from '#/src/types/ModelField';
+import { FieldRenderFormat, ModelField } from '#/src/types/ModelField';
+import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 
 export const formatURLLabel = (label: string) =>
   (label || '').replace(/^(https?:\/\/)?(www.?)?/, '');
@@ -62,4 +63,18 @@ export function getShortMetricValueLabel(value: string | number, format?: FieldR
   }
 
   return value;
+}
+
+export function getMeasurementOptions(
+  modelFields?: ModelField[]
+): MetricsDropdownOption[] | undefined {
+  const measurementFilter = (it: ModelField) =>
+    ['MEASUREMENT', 'CALCULATED'].includes(it.fieldType) && it.visible;
+
+  return modelFields?.filter(measurementFilter).map((it) => ({
+    label: it.name,
+    value: it.propertyName,
+    group: it.groupName,
+    description: it.description
+  }));
 }

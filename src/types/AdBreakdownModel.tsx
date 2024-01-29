@@ -41,7 +41,7 @@ export interface AdBreakdownStatsFilterCondition {
 
 export interface AdBreakdownStatsColumn {
   propertyName: string;
-  timeBucket?: TimeBucket;
+  timeBucket?: TimeBucket | null;
   axisAssignment?: AxisAssignment;
 }
 
@@ -82,6 +82,8 @@ export interface AdBreakdownModelValue extends AdBreakdownStats {
 }
 
 export interface AdBreakdownModel {
+  id: string;
+  updatedAt: number;
   modelData: AdBreakdownModelValue;
 
   setChartType(chartType: ChartType): void;

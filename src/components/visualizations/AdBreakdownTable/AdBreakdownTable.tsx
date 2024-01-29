@@ -8,11 +8,10 @@ import {
   useReactTable
 } from '@tanstack/react-table';
 import { classNames, pluralize, objectHash, useScrollSync, Tooltip, Skeleton } from '#/packages/ui';
-import { AdBreakdownResult, MeasurementOption, ModelFields } from '#/src/api/datamodel';
 import { FieldQuery } from '#/src/types/FieldQuery';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
-import { FieldRenderFormat } from '#/src/types/ModelField';
+import { FieldRenderFormat, ModelField } from '#/src/types/ModelField';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
 import {
@@ -20,7 +19,7 @@ import {
   MetricCard,
   MetricCardProps
 } from '#/src/components/metrics/MetricCard';
-import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
+import { MetricsDropdown, MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { Thumbnail } from '#/src/components/Thumbnail';
 import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
 import { DEFAULT_SELECTED_ITEMS_COUNT } from '../utils';
@@ -39,6 +38,7 @@ import { AllItemsSelectionCheckbox } from './AllItemsSelectionCheckbox';
 import { ColSorter } from './ColSorter';
 import { ColResizer } from './ColResizer';
 import { CellSkeleton } from './CellSkeleton';
+import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
 const columnHelper = createColumnHelper<any>();
 
@@ -49,8 +49,8 @@ interface AdBreakdownTableProps {
   loading?: boolean;
   disabled?: boolean;
   model: AdBreakdownModel;
-  modelFields?: ModelFields[];
-  measurementOptions: MeasurementOption[];
+  modelFields?: ModelField[];
+  measurementOptions: MetricsDropdownOption[];
   width: number;
   countAdId?: number;
   visualizedItemsLimit: number;
@@ -83,7 +83,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
 
   const modelData = model.modelData;
 
-  const dataFields: ModelFields[] = useMemo(() => {
+  const dataFields: ModelField[] = useMemo(() => {
     const fields = model
       .compileForViz(ChartType.TABLE)
       .fields.filter((it: FieldQuery) => !['FILTER', 'SORT'].includes(it.type))
@@ -100,7 +100,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
 
   const columns = useMemo(
     () =>
-      dataFields.map((it: ModelFields, i: number) =>
+      dataFields.map((it: ModelField, i: number) =>
         columnHelper.accessor(it.propertyName, {
           size: getFieldDefaultColumnSize(i, dataFields, props.width),
           meta: { label: it.name, tip: getMetricCardDataFromField(it) },

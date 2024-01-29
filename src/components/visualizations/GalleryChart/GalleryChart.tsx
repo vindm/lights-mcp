@@ -7,12 +7,12 @@ import {
   QueueListIcon
 } from '@heroicons/react/24/outline';
 import { classNames, truncateText, Skeleton } from '#/packages/ui';
-import { MeasurementOption, ModelFields } from '#/src/api/datamodel';
 import { AdCreativeAssetType } from '#/src/types/AdCreative';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 import { MetricsTags, MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
 import { MetricsList } from '#/src/components/metrics/MetricsList';
+import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { useVisualizationQueryResult } from '#/src/components/visualizations/useVisualizationQueryResult';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
 import { Thumbnail } from '#/src/components/Thumbnail';
@@ -20,6 +20,7 @@ import { MeasurementVisualized } from '../types';
 import { usePlaceholder } from './usePlaceholder';
 import { ChartLayout } from '../ChartLayout';
 import { GALLERY_METRICS_LIMIT } from './utils';
+import { ModelField } from '#/src/types/ModelField';
 
 type GalleryChartProps = {
   model: AdBreakdownModel;
@@ -30,9 +31,9 @@ type GalleryChartProps = {
   countAdId?: number;
   openData?: (item: any) => void;
   openMedia?: (item: any) => void;
-  modelFields: ModelFields[];
+  modelFields: ModelField[];
   disabled?: boolean;
-  measurementOptions?: MeasurementOption[];
+  measurementOptions?: MetricsDropdownOption[];
   visualizedItemsColorScale: (key: string) => string;
   visualizedMeasurementsColorScale: (key: string) => string;
   onVisualizedMeasurementsChanged: (items: MeasurementVisualized[]) => void;

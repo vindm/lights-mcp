@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { AdBreakdownResult, useGetQueryResult } from '#/src/api/datamodel';
 import prepareDataForVisualization from '#/src/utils/prepareDataForVisualization';
 import { ChartType } from '#/src/types/ChartType';
 import { AdBreakdownModel, AdBreakdownStatsVisualization } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
+import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 
 type VisualizationState = {
   data: Record<string, any>[];
@@ -68,8 +69,9 @@ export const useVisualizationQueryResult = (props: {
     getKeys
   } = props;
 
-  const { data: result, isLoading: isDataLoading } = useGetQueryResult(model, type, {
-    enabled: Boolean(model.modelData.config.selectedRows)
+  const { data: result, isLoading: isDataLoading } = useAdBreakdownResultQuery(model, type, {
+    enabled: Boolean(model.modelData.config.selectedRows),
+    keepPreviousData: true
   });
   const queryResult = result?.result;
 

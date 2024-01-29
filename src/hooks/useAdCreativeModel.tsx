@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { ChartType } from '#/src/types/ChartType';
 import { Breakdown } from '#/src/types/Breakdown';
 import { DIMENSION_MODEL_FIELDS, NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
-import { useAdBreakdownModel } from './AdBreakdownModel';
+import { useAdBreakdownModel } from './AdBreakdownModel/useAdBreakdownModel';
 import { AdBreakdownModel, AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 

@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { Skeleton } from '#/packages/ui';
-import { useFindMetaAssets, useGetQueryResult } from '#/src/api/datamodel';
 import { ChartType } from '#/src/types/ChartType';
 import { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
 import { useAdCreativeModel } from '#/src/hooks/useAdCreativeModel';
@@ -13,6 +12,8 @@ import { AdCreativeInsightType } from './enums';
 import { AdsSelector } from './AdsSelector';
 import { AdCreativeInsightsSwitcher } from './AdCreativeInsightsSwitcher';
 import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
+import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
+import { useMetaAssetsQuery } from '#/src/queries/useMetaAssetsQuery';
 
 export const AdCreatives: React.FC<{
   adBreakdownData: any;
@@ -26,10 +27,14 @@ export const AdCreatives: React.FC<{
     modelData
   });
 
-  const { data: loadedAds, isFetching: isAdsFetching } = useGetQueryResult(model, ChartType.TABLE, {
-    keepPreviousData: true,
-    refetchOnWindowFocus: false
-  });
+  const { data: loadedAds, isFetching: isAdsFetching } = useAdBreakdownResultQuery(
+    model,
+    ChartType.TABLE,
+    {
+      keepPreviousData: true,
+      refetchOnWindowFocus: false
+    }
+  );
 
   const ads = loadedAds?.result as AdCreative[];
 
@@ -39,7 +44,7 @@ export const AdCreatives: React.FC<{
 
   const ad = ads?.find((item) => item.adId === adId);
 
-  const { data: assets, isFetching: isAssetsLoading } = useFindMetaAssets({
+  const { data: assets, isFetching: isAssetsLoading } = useMetaAssetsQuery({
     adId,
     accountId: model?.modelData.adsAccountId || ''
   });

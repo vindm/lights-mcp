@@ -1,12 +1,12 @@
 import React from 'react';
-import { ModelFields } from '#/src/api/datamodel';
+import { ModelField } from '#/src/types/ModelField';
 
 const checkboxSize = 30;
 const defaultCellSize = 150;
 
 export const getFieldDefaultColumnSize = (
   index: number,
-  fields: ModelFields[],
+  fields: ModelField[],
   parentWidth: number
 ) => {
   return index === 0
@@ -111,18 +111,18 @@ export const COL_SIZES = {
 } as Record<string, number>;
 
 export const CELL_PLACEHOLDER = 'LOADING';
-export const buildPlaceholderDataFields = (fields: ModelFields[], count = 5) =>
+export const buildPlaceholderDataFields = (fields: ModelField[], count = 5) =>
   fields?.length
-    ? fields.map((it: ModelFields) => ({
+    ? fields.map((it: ModelField) => ({
         propertyName: it
       }))
     : new Array(count).fill('').map((item, i) => ({
         propertyName: `placeholder_${i}`
       }));
 
-export const getPlaceholderData = (dataFields: ModelFields[], count: number) => {
+export const getPlaceholderData = (dataFields: ModelField[], count: number) => {
   const cells = dataFields.reduce(
-    (acc: Record<string, string>, field: ModelFields) => ({
+    (acc: Record<string, string>, field: ModelField) => ({
       ...acc,
       [field.propertyName]: CELL_PLACEHOLDER
     }),

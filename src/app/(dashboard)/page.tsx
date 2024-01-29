@@ -4,13 +4,13 @@ import { useRouter } from 'next/navigation';
 import { PlusIcon, UsersIcon } from '@heroicons/react/24/outline';
 import { SignalIcon } from '@heroicons/react/24/solid';
 import { Modal, Spinner } from '#/packages/ui';
-import { useFindPromotedPages } from '#/src/api/datamodel';
 import { useContentItems } from '#/src/hooks/useContentItems';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { PageSection } from '#/src/components/Page/PageSection';
 import { NavButton } from '#/src/components/NavButton';
 import { ActionButton } from '#/src/components/ActionButton';
 import { AdAccountList } from '#/src/components/AdAccountList/AdAccountList';
+import { useFindPromotedPages } from '#/src/queries/useFindPromotedPages';
 
 const NewReportActionButton = (props) => {
   const navigate = useRouter();
