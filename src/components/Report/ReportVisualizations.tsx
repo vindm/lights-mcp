@@ -104,23 +104,23 @@ export const ReportVisualizations: React.FC<{
         />
       )}
 
-      {/*{selectedVisualization === ChartType.GALLERY && !isReportLoading && (*/}
-      {/*  <GalleryChart*/}
-      {/*    model={model}*/}
-      {/*    modelFields={modelFields || []}*/}
-      {/*    isEmptyFiltered={isEmptyFiltered}*/}
-      {/*    isModelUpdating={isLoading}*/}
-      {/*    measurementOptions={measurementOptions}*/}
-      {/*    visualizedItemsColorScale={visualizedItemsColorScale}*/}
-      {/*    visualizedMeasurementsColorScale={visualizedMeasurementsColorScale}*/}
-      {/*    onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}*/}
-      {/*    width={width}*/}
-      {/*    height={height}*/}
-      {/*    disabled={disabled}*/}
-      {/*    openData={openData || openMedia}*/}
-      {/*    openMedia={openMedia}*/}
-      {/*  />*/}
-      {/*)}*/}
+      {selectedVisualization === ChartType.GALLERY && !isReportLoading && (
+        <GalleryChart
+          model={model}
+          modelFields={modelFields || []}
+          isEmptyFiltered={isEmptyFiltered}
+          isModelUpdating={isLoading}
+          measurementOptions={measurementOptions}
+          visualizedItemsColorScale={visualizedItemsColorScale}
+          visualizedMeasurementsColorScale={visualizedMeasurementsColorScale}
+          onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
+          width={width}
+          height={height}
+          disabled={disabled}
+          openData={openData || openMedia}
+          openMedia={openMedia}
+        />
+      )}
 
       <div className='mt-6 -mr-10'>
         <AdBreakdownTable
