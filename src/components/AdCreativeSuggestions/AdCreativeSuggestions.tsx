@@ -5,13 +5,13 @@ import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
 import { useAdsCreativesForSuggestions } from './useAdsCreativesForSuggestions';
 import { useOptimizationMetrics } from './useOptimizationMetrics';
 import { Result } from './Result';
-import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { ModelField } from '#/src/types/ModelField';
 
 export const AdCreativeSuggestions: React.FC<{
   ad: AdCreative;
   asset?: AdCreativeAsset;
-  modelData: AdBreakdownModelValue;
+  modelData: AdBreakdownSpecs;
   isAssetsLoading?: boolean;
 }> = (props) => {
   const { ad, asset, isAssetsLoading, modelData } = props;

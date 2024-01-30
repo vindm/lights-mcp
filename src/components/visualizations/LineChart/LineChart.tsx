@@ -1,7 +1,14 @@
 'use client';
 import React, { useCallback, useMemo } from 'react';
 import { curveCatmullRom } from '@visx/curve';
-import { classNames, DropdownLabel, MenuKey, objectHash, Skeleton } from '#/packages/ui';
+import {
+  classNames,
+  DropdownLabel,
+  MenuKey,
+  objectHash,
+  Skeleton,
+  useWhyDidYouUpdate
+} from '#/packages/ui';
 import { scaleLinear, scaleTime } from '@visx/scale';
 import { useTooltip, useTooltipInPortal } from '@visx/tooltip';
 import { localPoint } from '@visx/event';
@@ -12,11 +19,12 @@ import { Bar, Circle } from '@visx/shape';
 import { voronoi } from '@visx/voronoi';
 import { AdBreakdownModel, AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
-import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
+import type { ModelField } from '#/src/types/ModelField';
+import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
 import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
-import { MeasurementVisualized } from '../types';
+import type { MeasurementVisualized } from '../types';
 import {
   axisLineClassName,
   formatBreakdownLabel,
@@ -29,22 +37,15 @@ import { ChartLayout } from '../ChartLayout';
 import { Thumbnail } from '../../Thumbnail';
 import { ChartTooltip } from '../ChartTooltip';
 import { AxisHeader } from '../AxisHeader';
+import type { Data, Series, SeriesDatum, TooltipData, UseTypedTooltipReturn } from './types';
 import { usePlaceholder } from './usePlaceholder';
 import { LineChartContext } from './LineChartContext';
 import { LinePath } from './LinePath';
-import {
-  Data,
-  Series,
-  SeriesDatum,
-  TooltipData,
-  UseTypedTooltipReturn
-} from '#/src/components/visualizations/LineChart/types';
-import { ModelField } from '#/src/types/ModelField';
-import { MeasurementSelect } from '#/src/components/visualizations/LineChart/MeasurementSelect';
+import { MeasurementSelect } from './MeasurementSelect';
 
 type LineChartProps = {
   model: AdBreakdownModel;
-  modelFields: ModelField[];
+  modelFields?: ModelField[];
   isEmptyFiltered?: boolean;
   isModelUpdating: boolean;
   measurementOptions?: MetricsDropdownOption[];
@@ -206,28 +207,6 @@ export default function LineChart(props: LineChartProps) {
   };
 
   const firstMeasurementLabel = measurementOptions?.find((it) => it.value === yKey)?.label;
-
-  const handleMeasurementChange = useCallback(
-    (v: MenuKey) => {
-      model.setVisualizations(ChartType.LINE, {
-        ...visualization,
-        columns: visualization.columns.map((column) => {
-          if (column.axisAssignment === AxisAssignment.Y) {
-            return {
-              propertyName: v as string,
-              axisAssignment: AxisAssignment.Y,
-              fromTableColumns: true,
-              name: null,
-              timeBucket: null
-            };
-          } else {
-            return column;
-          }
-        })
-      });
-    },
-    [visualization]
-  );
 
   return (
     <ChartLayout
@@ -445,6 +424,7 @@ export default function LineChart(props: LineChartProps) {
               <div className={'grow'}>{firstMeasurementLabel}</div>
               <div>
                 {tooltipData &&
+                  modelFields &&
                   getFieldLabel(
                     {
                       key: yKey,

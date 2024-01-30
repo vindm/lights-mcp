@@ -1,13 +1,13 @@
-import React from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { scaleBand, scaleLinear } from '@visx/scale';
 import { AxisBottom, AxisLeft, AxisRight } from '@visx/axis';
 import { Group } from '@visx/group';
 import { Text } from '@visx/text';
-import { abbrNum } from '#/packages/ui';
-import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import type { ModelField } from '#/src/types/ModelField';
+import { abbrNum, MenuKey } from '#/packages/ui';
+import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
+import type { ModelField } from '#/src/types/ModelField';
 import { ChartType } from '#/src/types/ChartType';
 import { getShortMetricValueLabel } from '#/src/components/metrics/utils';
 import { MetricsTags, MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
@@ -62,8 +62,6 @@ export default function BarChart(props: BarChartProps) {
     width,
     height
   } = props;
-
-  const modelData = model.modelData;
 
   const {
     isLoading,
@@ -172,6 +170,36 @@ export default function BarChart(props: BarChartProps) {
     openMedia: props.openMedia
   };
 
+  const selectedMeasurements = useMemo(
+    () =>
+      model.modelData.visualizations[ChartType.BAR].columns
+        .filter((column) => column.axisAssignment === AxisAssignment.Y)
+        .map((column) => column.propertyName),
+    [model.modelData.visualizations[ChartType.BAR].columns]
+  );
+
+  const handleMeasurementsChange = useCallback(
+    (v: MenuKey[]) => {
+      console.log(v);
+      model.setVisualizations(ChartType.BAR, {
+        ...visualization,
+        columns: [
+          xAxisColumn as AdBreakdownSpecsColumn,
+          ...v.map((propertyName) => {
+            return {
+              propertyName: propertyName as string,
+              axisAssignment: AxisAssignment.Y,
+              fromTableColumns: true,
+              name: null,
+              timeBucket: null
+            };
+          })
+        ]
+      });
+    },
+    [xAxisColumn, visualization]
+  );
+
   return (
     <ChartLayout
       model={model}
@@ -180,12 +208,12 @@ export default function BarChart(props: BarChartProps) {
         measurementOptions ? (
           <MetricsTags
             className='flex-1'
-            value={modelData.vizMeasurements?.BAR}
+            value={selectedMeasurements}
             options={measurementOptions}
             disabled={props.disabled}
             limit={BAR_METRICS_LIMIT}
             colorScale={colorScale}
-            onChange={onVisualizedMeasurementsChanged}
+            onChange={handleMeasurementsChange}
           />
         ) : (
           <MetricsTagsPlaceholder />

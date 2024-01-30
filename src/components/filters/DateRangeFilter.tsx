@@ -2,7 +2,7 @@
 import React, { useRef } from 'react';
 import { CalendarIcon } from '@heroicons/react/24/outline';
 import { useDateFieldState, useDateRangePickerState } from 'react-stately';
-import { useDateRangePicker, useLocale } from 'react-aria';
+import { DateRange, useDateRangePicker, useLocale } from 'react-aria';
 import {
   CalendarDate,
   createCalendar,
@@ -16,9 +16,7 @@ import { Dropdown, RangeCalendar, Button, ButtonProps, classNames } from '#/pack
 type DateRangeFilterProps = {
   size: ButtonProps['size'];
   buttonProps?: ButtonProps;
-  value?: {
-    period: string;
-  };
+  value?: DateRange;
   className?: string;
   disabled?: boolean;
   onChange: (v: any) => void;
@@ -92,7 +90,7 @@ export function DateField(props) {
   const { locale } = useLocale();
   const state = useDateFieldState({
     ...props,
-    locale,
+    locale: typeof window === 'undefined' ? 'en-GB' : locale,
     createCalendar
   });
 

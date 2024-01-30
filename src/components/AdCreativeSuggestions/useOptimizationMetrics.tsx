@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { AdCreativeAsset, AdCreativeAssetType } from '#/src/types/AdCreative';
 import { FieldRenderFormat, ModelField } from '#/src/types/ModelField';
-import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import { getMeasurementOptions } from '#/src/components/metrics/utils';
 
 export const useOptimizationMetrics = (props: {
-  modelData: AdBreakdownModelValue;
+  modelData: AdBreakdownSpecs;
   asset?: AdCreativeAsset;
 }) => {
   const { modelData, asset } = props;

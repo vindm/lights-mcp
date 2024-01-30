@@ -11,13 +11,13 @@ import { AdCreativePreview } from '#/src/components/AdCreativePreview/AdCreative
 import { AdCreativeInsightType } from './enums';
 import { AdsSelector } from './AdsSelector';
 import { AdCreativeInsightsSwitcher } from './AdCreativeInsightsSwitcher';
-import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import { useMetaAssetsQuery } from '#/src/queries/useMetaAssetsQuery';
 
 export const AdCreatives: React.FC<{
   adBreakdownData: any;
-  modelData: AdBreakdownModelValue;
+  modelData: AdBreakdownSpecs;
   countAdId: number;
 }> = (props) => {
   const { adBreakdownData, modelData, countAdId } = props;
@@ -72,7 +72,7 @@ export const AdCreatives: React.FC<{
           <Skeleton active={!ads?.length || !adId}>
             <DateRangeFilter
               size={'xs'}
-              value={model.modelData.period}
+              value={model.modelData.config.period}
               onChange={model.setPeriod}
             />
           </Skeleton>

@@ -17,13 +17,13 @@ import { ChartType } from '#/src/types/ChartType';
 import { useAdDetailedBreakdownModel } from '#/src/hooks/useAdDetailedBreakdownModel';
 import { AdBreakdownReport } from './AdBreakdownReport';
 import { AdBreakdownTitle } from './AdBreakdownTitle';
-import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 
 interface AdBreakdownSidbarProps {
   data: any;
   disabled?: boolean;
   closeModal: () => void;
-  modelValue: AdBreakdownModelValue;
+  modelValue: AdBreakdownSpecs;
   maxWidth: number;
   countAdId?: number;
 }

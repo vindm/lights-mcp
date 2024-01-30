@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { LoaderOverlay } from '#/packages/ui';
+import { LoaderOverlay, useWhyDidYouUpdate } from '#/packages/ui';
 import { ChartType } from '#/src/types/ChartType';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData';
@@ -43,12 +43,10 @@ export const ReportVisualizations: React.FC<{
 
   const {
     data: tableData,
-    // isLoading,
+    isLoading,
     visualizedItemsLimit,
     visualizedItemsColorScale
   } = useVisualizationData({ model });
-
-  const isLoading = false;
 
   const {
     visualizedMeasurements,
@@ -62,13 +60,13 @@ export const ReportVisualizations: React.FC<{
 
   return (
     <div>
-      {isReportLoading || !selectedVisualization ? (
-        <ChartLayout chartOptions={<MetricsTagsPlaceholder count={1} />}>
-          <div style={{ minHeight: height }} className={'relative'}>
-            <LoaderOverlay isLoading={isReportLoading} duration={5} />
-          </div>
-        </ChartLayout>
-      ) : null}
+      {/*{isReportLoading || !selectedVisualization ? (*/}
+      {/*  <ChartLayout chartOptions={<MetricsTagsPlaceholder count={1} />}>*/}
+      {/*    <div style={{ minHeight: height }} className={'relative'}>*/}
+      {/*      <LoaderOverlay isLoading={isReportLoading} duration={5} />*/}
+      {/*    </div>*/}
+      {/*  </ChartLayout>*/}
+      {/*) : null}*/}
 
       {selectedVisualization === ChartType.BAR && !isReportLoading && (
         <BarChart
@@ -92,7 +90,7 @@ export const ReportVisualizations: React.FC<{
       {selectedVisualization === ChartType.LINE && !isReportLoading && (
         <LineChart
           model={model}
-          modelFields={modelFields || []}
+          modelFields={modelFields}
           isEmptyFiltered={isEmptyFiltered}
           isModelUpdating={isLoading}
           measurementOptions={measurementOptions}
@@ -106,36 +104,36 @@ export const ReportVisualizations: React.FC<{
         />
       )}
 
-      {selectedVisualization === ChartType.GALLERY && !isReportLoading && (
-        <GalleryChart
-          model={model}
-          modelFields={modelFields || []}
-          isEmptyFiltered={isEmptyFiltered}
-          isModelUpdating={isLoading}
-          measurementOptions={measurementOptions}
-          visualizedItemsColorScale={visualizedItemsColorScale}
-          visualizedMeasurementsColorScale={visualizedMeasurementsColorScale}
-          onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
-          width={width}
-          height={height}
-          disabled={disabled}
-          openData={openData || openMedia}
-          openMedia={openMedia}
-        />
-      )}
+      {/*{selectedVisualization === ChartType.GALLERY && !isReportLoading && (*/}
+      {/*  <GalleryChart*/}
+      {/*    model={model}*/}
+      {/*    modelFields={modelFields || []}*/}
+      {/*    isEmptyFiltered={isEmptyFiltered}*/}
+      {/*    isModelUpdating={isLoading}*/}
+      {/*    measurementOptions={measurementOptions}*/}
+      {/*    visualizedItemsColorScale={visualizedItemsColorScale}*/}
+      {/*    visualizedMeasurementsColorScale={visualizedMeasurementsColorScale}*/}
+      {/*    onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}*/}
+      {/*    width={width}*/}
+      {/*    height={height}*/}
+      {/*    disabled={disabled}*/}
+      {/*    openData={openData || openMedia}*/}
+      {/*    openMedia={openMedia}*/}
+      {/*  />*/}
+      {/*)}*/}
 
       <div className='mt-6 -mr-10'>
         <AdBreakdownTable
-          data={tableData}
+          data={tableData?.result}
           disabled={disabled}
           countAdId={countAdId}
           loading={isLoading}
           model={model}
-          modelFields={modelFields || []}
+          modelFields={modelFields}
           width={width}
           visualizedItemsLimit={visualizedItemsLimit}
           visualizedItemsColorScale={visualizedItemsColorScale}
-          measurementOptions={measurementOptions || []}
+          measurementOptions={measurementOptions}
           visualizedMeasurements={visualizedMeasurements}
           visualizedMeasurementsLimit={visualizedMeasurementsLimit}
           visualizedMeasurementsColorScale={visualizedMeasurementsColorScale}

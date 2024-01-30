@@ -1,5 +1,6 @@
 import React from 'react';
 import { ModelField } from '#/src/types/ModelField';
+import { AdBreakdownSpecs, AdBreakdownSpecsSort } from '#/src/types/AdBreakdownModel';
 
 const checkboxSize = 30;
 const defaultCellSize = 150;
@@ -111,9 +112,9 @@ export const COL_SIZES = {
 } as Record<string, number>;
 
 export const CELL_PLACEHOLDER = 'LOADING';
-export const buildPlaceholderDataFields = (fields: ModelField[], count = 5) =>
-  fields?.length
-    ? fields.map((it: ModelField) => ({
+export const buildPlaceholderDataFields = (fields: string[], count = 5): Partial<ModelField>[] =>
+  fields.length
+    ? fields.map((it) => ({
         propertyName: it
       }))
     : new Array(count).fill('').map((item, i) => ({
@@ -130,4 +131,9 @@ export const getPlaceholderData = (dataFields: ModelField[], count: number) => {
   );
 
   return new Array(count).fill(cells);
+};
+export const getTableSortConfig = (model: AdBreakdownSpecs) => {
+  const sort = Array.isArray(model.config.sort) ? model.config.sort : [model.config.sort];
+
+  return sort.filter(Boolean).map((it) => ({ id: it.propertyName, desc: it.direction == 'DESC' }));
 };

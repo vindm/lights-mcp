@@ -3,10 +3,10 @@ import Markdown from 'react-markdown';
 import { Loader } from '#/packages/ui';
 import type { AdCreative } from '#/src/types/AdCreative';
 import { useAdCreativeSuggestionStreamQuery } from './useAdCreativeSuggestionsStreamQuery';
-import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 
 export const Result: React.FC<{
-  modelData: AdBreakdownModelValue;
+  modelData: AdBreakdownSpecs;
   metric?: string;
   ad: AdCreative & { imageUrl?: string };
   refAds: (AdCreative & { imageUrl?: string })[];

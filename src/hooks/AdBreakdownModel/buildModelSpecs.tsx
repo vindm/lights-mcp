@@ -1,80 +1,55 @@
-import { getLocalTimeZone, parseDate, today } from '@internationalized/date';
-import { AdBreakdownModelValue, AdBreakdownStats } from '#/src/types/AdBreakdownModel';
-import { Workspace } from '#/src/types/Workspace';
-import { BAR_METRICS_LIMIT } from '#/src/components/visualizations/BarChart/utils';
-import { LINE_METRICS_LIMIT } from '#/src/components/visualizations/LineChart/uitls';
-import { GALLERY_METRICS_LIMIT } from '#/src/components/visualizations/GalleryChart/utils';
+import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import type { Workspace } from '#/src/types/Workspace';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
-
-export function createPeriod(period: { start: string; end: string }) {
-  return { start: parseDate(period.start), end: parseDate(period.end) };
-}
-
-export function createInterval(days: number) {
-  const t = today(getLocalTimeZone());
-  return { start: t.subtract({ days }), end: t };
-}
+import { appendColumn, createColumn, createInterval, createVisualizationColumn } from './utils';
 
 export function buildModelSpecs(
-  value?: Partial<AdBreakdownModelValue>,
+  value?: Partial<AdBreakdownSpecs>,
   workspace?: Workspace
-): AdBreakdownModelValue {
+): AdBreakdownSpecs {
   const initValue = value || {};
 
-  const barVizMeasurements = initValue.vizMeasurements?.BAR?.slice(0, BAR_METRICS_LIMIT);
-  const lineVizMeasurements = initValue.vizMeasurements?.LINE?.slice(0, LINE_METRICS_LIMIT);
-  const galleryVizMeasurements = initValue.vizMeasurements?.GALLERY?.slice(
-    0,
-    GALLERY_METRICS_LIMIT
+  const config = prepareConfig(value, workspace);
+  const visualizations = (initValue.visualizations || {}) as AdBreakdownSpecs['visualizations'];
+
+  const columns = ((initValue.columns || []) as AdBreakdownSpecs['columns']).filter(
+    (column) => column.propertyName !== config.breakdown
   );
-  const tableVizMeasurements = initValue.vizMeasurements?.TABLE;
 
-  const config = (initValue.config || {}) as AdBreakdownStats['config'];
-  const columns = (initValue.columns || []) as AdBreakdownStats['columns'];
-  const visualizations = (initValue.visualizations || {}) as AdBreakdownStats['visualizations'];
+  config.breakdown && columns.unshift(createColumn(config.breakdown));
+  appendColumn(columns, createColumn('thumbnailUrl'));
+  appendColumn(columns, createColumn('countAdId'));
 
-  if (columns.every((column) => column.propertyName !== config.breakdown)) {
-    columns.push({
-      propertyName: config.breakdown,
-      name: null,
-      timeBucket: null,
-      aggregationType: null
-    });
-  }
+  (Object.keys(visualizations) as ChartType[]).forEach((viz) => {
+    const columns = visualizations[viz].columns;
+
+    appendColumn(columns, createVisualizationColumn('thumbnailUrl'));
+    appendColumn(columns, createVisualizationColumn('countAdId'));
+  });
 
   return {
-    workspaceId: initValue.workspaceId || workspace?.id || '',
-    adsAccountId:
-      initValue.adsAccountId ||
-      (workspace && workspace.adsAccount.length > 0 ? workspace?.adsAccount[0].id : undefined),
-    period: initValue.period?.start ? createPeriod(initValue.period) : createInterval(14),
-    breakdown: initValue.breakdown || Breakdown.AD_NAME,
-    measurements: [
-      { label: 'Spend', value: 'spend', type: 'sum' },
-      { label: 'Clicks', value: 'clicks', type: 'sum' }
-    ],
-    filters: initValue.filters || [],
-    sort: initValue.sort || [{ field: 'spend', direction: 'DESC' }],
-    selectedChartType: initValue.selectedChartType || (value ? ChartType.BAR : null),
-    vizMeasurements: {
-      BAR: barVizMeasurements?.length ? barVizMeasurements : ['spend', 'clicks'],
-      LINE: lineVizMeasurements?.length ? lineVizMeasurements : ['spend'],
-      GALLERY: galleryVizMeasurements?.length
-        ? galleryVizMeasurements
-        : ['spend', 'clicks', 'reach'],
-      TABLE: tableVizMeasurements?.length ? tableVizMeasurements : ['spend', 'clicks', 'reach']
-    },
-    vizAttributes: {
-      BAR: initValue.vizAttributes?.BAR || [],
-      LINE: initValue.vizAttributes?.LINE || [],
-      TABLE: initValue.vizAttributes?.TABLE || [],
-      GALLERY: initValue.vizAttributes?.GALLERY || []
-    },
-    visualizedItems: initValue.visualizedItems || undefined,
-
     config,
     columns,
     visualizations
   };
 }
+
+const prepareConfig = (
+  value?: Partial<AdBreakdownSpecs>,
+  workspace?: Workspace
+): AdBreakdownSpecs['config'] => {
+  const config = (value?.config || {}) as AdBreakdownSpecs['config'];
+
+  config.period = config.period || createInterval(14);
+  config.breakdown = config.breakdown || Breakdown.AD_NAME;
+  config.filters = config.filters || [];
+  config.sort = config.sort || [{ field: 'spend', direction: 'DESC' }];
+  config.selectedVisualization = config.selectedVisualization || (value ? ChartType.BAR : null);
+  config.workspaceId = config.workspaceId || workspace?.id || '';
+  config.adsAccountId =
+    config.adsAccountId ||
+    (workspace && workspace.adsAccount.length > 0 ? workspace?.adsAccount[0].id : undefined);
+
+  return config;
+};

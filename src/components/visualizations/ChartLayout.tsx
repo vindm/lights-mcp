@@ -1,11 +1,12 @@
 'use client';
 import React from 'react';
 import { classNames, LoaderOverlay, Skeleton } from '#/packages/ui';
-import { ReportViewSwitcher } from '#/src/components/Report/ReportViewSwitcher';
-import { ChartType } from '#/src/types/ChartType';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import { EmptyFilteredChart } from '#/src/components/visualizations/EmptyFilteredChart';
-import { NoMetricsSelected, NoRowsSelected } from '#/src/components/visualizations/EmptyChart';
+import type { ChartType } from '#/src/types/ChartType';
+import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import { ChartSwitcher } from './ChartSwitcher';
+import { EmptyFilteredChart } from './EmptyFilteredChart';
+import { NoMetricsSelected, NoRowsSelected } from './EmptyChart';
+import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 
 export interface ChartLayoutProps {
   children: React.ReactNode;
@@ -41,19 +42,19 @@ export function ChartLayout(props: ChartLayoutProps) {
     ...rest
   } = props;
 
-  const noRows = selectedChartType && !model?.modelData.config.selectedRows?.length;
+  const noRows = selectedChartType && model?.modelData.config.selectedRows?.length === 0;
   const noMetrics =
-    selectedChartType && !model?.modelData.vizMeasurements[selectedChartType]?.length;
+    selectedChartType &&
+    !model?.modelData.visualizations[selectedChartType]?.columns.filter(
+      (column) => column.axisAssignment === AxisAssignment.Y
+    ).length;
 
   return (
     <div className={classNames('mt-6')} {...rest}>
       <div className='flex items-start p-2 gap-6 border border-neutral-2 bg-gray-50 rounded'>
         {chartOptions || <span className='flex-1' />}
         <Skeleton active={!model}>
-          <ReportViewSwitcher
-            value={selectedChartType}
-            onChange={model?.setChartType.bind(model)}
-          />
+          <ChartSwitcher value={selectedChartType} onChange={model?.setChartType.bind(model)} />
         </Skeleton>
       </div>
       <div
@@ -69,11 +70,11 @@ export function ChartLayout(props: ChartLayoutProps) {
           isInitialLoading={isInitialLoading}
         />
 
-        {!isLoading && noMetrics ? (
+        {isEmpty && noMetrics ? (
           <NoMetricsSelected />
-        ) : !isLoading && noRows ? (
+        ) : isEmpty && noRows ? (
           <NoRowsSelected />
-        ) : !isLoading && isEmptyFiltered ? (
+        ) : isEmptyFiltered ? (
           <EmptyFilteredChart />
         ) : (
           children

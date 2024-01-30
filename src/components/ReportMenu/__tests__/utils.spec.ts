@@ -11,7 +11,7 @@ import {
 import { ContentItemTreeItem } from '#/src/types/ContentItemTreeItem';
 import { ContentItem } from '#/src/types/ContentItem';
 
-import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 
 const mockNode = (
   id: string | number,
@@ -272,7 +272,7 @@ describe('mapToTree', () => {
       children: ['2', '3'],
       workspaceId: 'workspace1',
       description: 'Description 1',
-      specs: {} as AdBreakdownModelValue,
+      specs: {} as AdBreakdownSpecs,
       isRoot: true,
       isFolder: true,
       name: 'Folder 1',
@@ -288,7 +288,7 @@ describe('mapToTree', () => {
       children: [],
       workspaceId: 'workspace1',
       description: 'Description 2',
-      specs: {} as AdBreakdownModelValue,
+      specs: {} as AdBreakdownSpecs,
       isRoot: false,
       isFolder: false,
       name: 'File 1',
@@ -304,7 +304,7 @@ describe('mapToTree', () => {
       children: [],
       workspaceId: 'workspace1',
       description: 'Description 3',
-      specs: {} as AdBreakdownModelValue,
+      specs: {} as AdBreakdownSpecs,
       isRoot: false,
       isFolder: false,
       name: 'File 2',

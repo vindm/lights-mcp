@@ -4,7 +4,7 @@ import { NumericValueControl } from './NumericValueControl';
 import { StringValueControl } from './StringValueControl';
 import { NUMERIC_FORMATS } from '../constants';
 import { FieldRenderFormat } from '#/src/types/ModelField';
-import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 
 const UNITS = {
@@ -15,7 +15,7 @@ const UNITS = {
 export const MetricValueControl: React.FC<
   TextInputProps & {
     fieldName: string;
-    modelValue: AdBreakdownModelValue;
+    modelValue: AdBreakdownSpecs;
   }
 > = (props) => {
   const { fieldName, modelValue, ...rest } = props;

@@ -3,18 +3,17 @@ import React, { useState } from 'react';
 import { PlusIcon, XMarkIcon } from '@heroicons/react/20/solid';
 import { FunnelIcon } from '@heroicons/react/24/outline';
 import { Button, classNames, Dropdown, DropdownProps } from '#/packages/ui';
-import { BreakdownFilter } from '../../../types/BreakdownFilter';
 import { useAdBreakdownFilters } from './useAdBreakdownFilters';
 import { AdBreakdownFilterLabel } from './AdBreakdownFilterLabel';
 import { AdBreakdownFilterCondition } from './AdBreakdownFilterCondition';
-import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
+import type { AdBreakdownSpecs, AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 
 export const AdBreakdownFilter: React.FC<
   Omit<DropdownProps, 'children'> & {
     disabled?: boolean;
-    modelValue: AdBreakdownModelValue;
-    value?: BreakdownFilter;
-    onChange: (value?: BreakdownFilter) => void;
+    modelValue: AdBreakdownSpecs;
+    value?: AdBreakdownSpecsFilter;
+    onChange: (value?: AdBreakdownSpecsFilter) => void;
   }
 > = (props) => {
   const { modelValue, disabled, value, onChange, ...rest } = props;

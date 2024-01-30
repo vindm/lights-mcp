@@ -3,7 +3,7 @@ import type { AdCreative } from '#/src/types/AdCreative';
 import { NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
 import useStreamQueryFn from '#/src/hooks/useStreamQuery';
 import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
-import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import { ModelField } from '#/src/types/ModelField';
 
@@ -29,7 +29,7 @@ const normalizeAdData = (ad: AdCreative & { imageUrl?: string }, modelFields?: M
 });
 
 export const useAdCreativeSuggestionStreamQuery = (props: {
-  modelData: AdBreakdownModelValue;
+  modelData: AdBreakdownSpecs;
   metric?: string;
   ad: AdCreative & { imageUrl?: string };
   refAds: (AdCreative & { imageUrl?: string })[];

@@ -2,6 +2,7 @@ import React from 'react';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import getQueryClient from '#/src/utils/getQueryClient';
 import { serverFetch } from '#/src/api/serverFetch';
+import { getServerSession } from '#/src/api/serverSession';
 import { getContentItemQueryKey, getContentItemQueryUrl } from '#/src/queries/useContentItemQuery';
 import { getModelFieldsQueryKey, getModelFieldsQueryUrl } from '#/src/queries/useModelFieldsQuery';
 import { ChartType } from '#/src/types/ChartType';
@@ -30,7 +31,8 @@ export default async function DashboardReportPage(props: PageProps) {
   });
 
   if (report) {
-    const specs = buildModelSpecs(report.specs);
+    const { workspace } = await getServerSession(queryClient);
+    const specs = buildModelSpecs(report.specs, workspace || undefined);
 
     await Promise.all([
       // model fields
@@ -57,8 +59,6 @@ export default async function DashboardReportPage(props: PageProps) {
       })
     ]);
   }
-
-  console.log(report.specs.columns);
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>

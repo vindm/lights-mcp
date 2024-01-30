@@ -1,48 +1,49 @@
 import { ChartType } from './ChartType';
 import { Breakdown } from './Breakdown';
-import { BreakdownSort } from './BreakdownSort';
-import { BreakdownFilter } from './BreakdownFilter';
 
-export interface AdBreakdownStats {
+export interface AdBreakdownSpecs {
   config: {
     workspaceId: string;
     adsAccountId?: string;
-    period?: AdBreakdownStatsPeriod;
+    period?: AdBreakdownSpecsPeriod;
     breakdown: Breakdown;
-    sort: AdBreakdownStatsSort[];
-    filters: AdBreakdownStatsFilter[];
+    sort: AdBreakdownSpecsSort[];
+    filters: AdBreakdownSpecsFilter[];
     selectedVisualization: ChartType;
-    selectedRows?: string[];
+    selectedRows?: AdBreakdownSpecsColumn['propertyName'][];
   };
-  columns: AdBreakdownStatsColumn[];
-  visualizations: Record<ChartType, AdBreakdownStatsVisualization>;
+  columns: AdBreakdownSpecsColumn[];
+  visualizations: Record<ChartType, AdBreakdownSpecsVisualization>;
 }
 
-export interface AdBreakdownStatsPeriod {
+export interface AdBreakdownSpecsPeriod {
   end: string;
   start: string;
 }
 
-export interface AdBreakdownStatsSort {
+export interface AdBreakdownSpecsSort {
   propertyName: string;
   direction: 'DESC' | 'ASC';
 }
 
-export interface AdBreakdownStatsFilter {
+export interface AdBreakdownSpecsFilter {
   operator: string;
-  conditions: AdBreakdownStatsFilterCondition[];
+  conditions: AdBreakdownSpecsCondition[];
 }
 
-export interface AdBreakdownStatsFilterCondition {
+export interface AdBreakdownSpecsCondition {
   propertyName: string;
   value: string;
   operator: string;
 }
 
-export interface AdBreakdownStatsColumn {
+export interface AdBreakdownSpecsColumn {
+  name: string | null;
+  aggregationType: string | null;
   propertyName: string;
   timeBucket?: TimeBucket | null;
   axisAssignment?: AxisAssignment;
+  fromTableColumns?: boolean;
 }
 
 export enum TimeBucket {
@@ -57,61 +58,32 @@ export enum AxisAssignment {
   SERIES = 'SERIES'
 }
 
-export interface AdBreakdownStatsVisualization {
+export interface AdBreakdownSpecsVisualization {
   config: Record<string, any>;
-  columns: AdBreakdownStatsColumn[];
-}
-
-export interface AdBreakdownModelValue extends AdBreakdownStats {
-  workspaceId: string;
-  adsAccountId?: string;
-  selectedChartType: ChartType;
-  period: any;
-  breakdown: Breakdown;
-  sort: BreakdownSort[];
-  filters: BreakdownFilter[];
-  measurements: any;
-  vizMeasurements: {
-    [key: string]: string[];
-  };
-  vizAttributes: {
-    [key: string]: string[];
-  };
-
-  visualizedItems?: string[];
+  columns: AdBreakdownSpecsColumn[];
 }
 
 export interface AdBreakdownModel {
   id: string;
-  updatedAt: number;
-  modelData: AdBreakdownModelValue;
+  modelData: AdBreakdownSpecs;
 
   setChartType(chartType: ChartType): void;
 
   setAdsAccountId(accountId: string): void;
 
-  setPeriod(period: AdBreakdownStatsPeriod): void;
+  setPeriod(period: AdBreakdownSpecsPeriod): void;
 
   setBreakdown(breakdown: string): void;
 
-  setSorting(sort: AdBreakdownStatsSort[]): void;
+  setSorting(sort: AdBreakdownSpecsSort[]): void;
 
-  setFilters(filters: AdBreakdownStatsFilter[]): void;
+  setFilters(filters: AdBreakdownSpecsFilter[]): void;
 
   setSelectedRows(items: string[]): void;
 
-  setColumns(columns: AdBreakdownStatsColumn[]): void;
-  setVisualizations(viz: ChartType, visualizations: AdBreakdownStatsVisualization): void;
+  setColumns(columns: AdBreakdownSpecsColumn[]): void;
+
+  setVisualizations(viz: ChartType, visualizations: AdBreakdownSpecsVisualization): void;
 
   includeThumbnail(): boolean;
-
-  setMeasurements(measurements: any[]): void;
-
-  setVizMeasurements(viz: string, attributes: string[]): void;
-
-  setVizAttributes(viz: string, attributes: string[]): void;
-
-  compileForViz(viz: ChartType): any;
-
-  postProcessing?(result: any[]): any[];
 }

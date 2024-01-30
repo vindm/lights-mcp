@@ -7,11 +7,11 @@ import AdBreakdownReportSidebar from '../AdBreakdown/AdBreakdownReportSidebar';
 import { ReportFilters } from '#/src/components/Report/ReportFilters';
 import { ReportVisualizations } from '#/src/components/Report/ReportVisualizations';
 import { AdCreativesModal } from '#/src/components/AdCreative/AdCreativesModal';
-import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
-import { Loader } from '#/packages/ui';
+import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import { Loader, useWhyDidYouUpdate } from '#/packages/ui';
 
 interface ReportProps {
-  block: AdBreakdownModelValue | undefined;
+  block: AdBreakdownSpecs | undefined;
   updateFunction?: (data: any) => void;
   adAccounts?: AdsAccount[];
   disabled?: boolean;
@@ -21,9 +21,9 @@ interface ReportProps {
 const NOOP = () => null;
 
 export const Report: React.FC<ReportProps> = (props) => {
-  const { id, updatedAt, block, loading, disabled, adAccounts, updateFunction = NOOP } = props;
+  const { id, block, loading, disabled, adAccounts, updateFunction = NOOP } = props;
 
-  const model = useAdBreakdownModel(id, updatedAt, block, updateFunction);
+  const model = useAdBreakdownModel(id, block, updateFunction);
   const modelData = model.modelData;
 
   const [breakdownModalData, setBreakdownModalData] = useState<any | null>(null);
@@ -46,7 +46,7 @@ export const Report: React.FC<ReportProps> = (props) => {
         />
       </div>
 
-      <ParentSize className={''}>
+      <ParentSize>
         {(parent) =>
           !parent.width ? (
             <div className={'flex flex-1 w-full h-[400px]'}>
@@ -54,23 +54,23 @@ export const Report: React.FC<ReportProps> = (props) => {
             </div>
           ) : (
             <>
-              {breakdownModalData && (
-                <AdBreakdownReportSidebar
-                  modelValue={modelData}
-                  disabled={disabled}
-                  data={breakdownModalData}
-                  maxWidth={parent.width + 80}
-                  closeModal={() => setBreakdownModalData(null)}
-                />
-              )}
+              {/*{breakdownModalData && (*/}
+              {/*  <AdBreakdownReportSidebar*/}
+              {/*    modelValue={modelData}*/}
+              {/*    disabled={disabled}*/}
+              {/*    data={breakdownModalData}*/}
+              {/*    maxWidth={parent.width + 80}*/}
+              {/*    closeModal={() => setBreakdownModalData(null)}*/}
+              {/*  />*/}
+              {/*)}*/}
 
-              <AdCreativesModal
-                key={mediaModalData?.[modelData.breakdown]}
-                show={Boolean(isMediaModalShown && modelData.adsAccountId)}
-                model={model}
-                adBreakdownData={mediaModalData}
-                onClose={() => setIsMediaModalShown(false)}
-              />
+              {/*<AdCreativesModal*/}
+              {/*  key={mediaModalData?.[modelData.breakdown]}*/}
+              {/*  show={Boolean(isMediaModalShown && modelData.adsAccountId)}*/}
+              {/*  model={model}*/}
+              {/*  adBreakdownData={mediaModalData}*/}
+              {/*  onClose={() => setIsMediaModalShown(false)}*/}
+              {/*/>*/}
 
               <ReportVisualizations
                 loading={loading}

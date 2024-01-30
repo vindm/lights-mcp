@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import prepareDataForVisualization from '#/src/utils/prepareDataForVisualization';
 import { ChartType } from '#/src/types/ChartType';
-import { AdBreakdownModel, AdBreakdownStatsVisualization } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownModel, AdBreakdownSpecsVisualization } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 
@@ -12,7 +12,7 @@ type VisualizationState = {
   loadedBreakdown: string;
   includeThumbnail: boolean;
   visualizedItems?: string[];
-  visualization: AdBreakdownStatsVisualization;
+  visualization: AdBreakdownSpecsVisualization;
 };
 
 const getState = (
@@ -27,7 +27,6 @@ const getState = (
   state.includeThumbnail = model.includeThumbnail();
   state.loadedBreakdown = model.modelData.config.breakdown;
   state.visualizedItems = model.modelData.config.selectedRows;
-  state.measurements = model.modelData.vizMeasurements[type] || [];
   state.visualization = model.modelData.visualizations[type];
 
   state.data = prepareDataForVisualization(
@@ -70,9 +69,9 @@ export const useVisualizationQueryResult = (props: {
   } = props;
 
   const { data: result, isLoading: isDataLoading } = useAdBreakdownResultQuery(model, type, {
-    enabled: Boolean(model.modelData.config.selectedRows),
-    keepPreviousData: true
+    enabled: Boolean(model.modelData.config.selectedRows)
   });
+
   const queryResult = result?.result;
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -83,13 +82,13 @@ export const useVisualizationQueryResult = (props: {
   useEffect(() => {
     setIsLoading(true);
 
-    if (queryResult && !isModelUpdating && !isDataLoading) {
+    if (queryResult) {
       const state = getState(model, type, queryResult, getKeys);
 
       setState(state);
       setIsLoading(false);
     }
-  }, [queryResult, isModelUpdating, isDataLoading]);
+  }, [queryResult]);
 
   return {
     ...state,

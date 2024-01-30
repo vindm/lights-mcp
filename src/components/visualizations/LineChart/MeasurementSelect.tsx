@@ -2,7 +2,7 @@ import React from 'react';
 import { DropdownLabel, MenuKey } from '#/packages/ui';
 import {
   AdBreakdownModel,
-  AdBreakdownStatsVisualization,
+  AdBreakdownSpecsVisualization,
   AxisAssignment
 } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
@@ -10,12 +10,16 @@ import { MetricsDropdown, MetricsDropdownOption } from '#/src/components/metrics
 
 export const MeasurementSelect: React.FC<{
   model: AdBreakdownModel;
-  visualization: AdBreakdownStatsVisualization;
+  visualization: AdBreakdownSpecsVisualization;
   value: MetricsDropdownOption['value'];
   options: MetricsDropdownOption[];
   disabled?: boolean;
 }> = (props) => {
   const { model, visualization, value, options, disabled } = props;
+
+  const selected = model.modelData.visualizations[ChartType.LINE].columns.find(
+    (c) => c.axisAssignment === AxisAssignment.Y
+  )?.propertyName;
 
   const handleMeasurementChange = (v: MenuKey) => {
     model.setVisualizations(ChartType.LINE, {
@@ -38,29 +42,13 @@ export const MeasurementSelect: React.FC<{
 
   return (
     <MetricsDropdown
-      key={
-        model.modelData.visualizations[ChartType.LINE].columns.find(
-          (c) => c.axisAssignment === AxisAssignment.Y
-        )?.propertyName
-      }
+      key={selected}
       withChevron
       buttonProps={{ isStatic: disabled }}
       selectionMode={'single'}
-      selectedKeys={[value as MenuKey]}
+      selectedKeys={[selected as MenuKey]}
       options={options}
-      label={
-        <DropdownLabel
-          label={
-            options?.find(
-              (it) =>
-                it.value ===
-                model.modelData.visualizations[ChartType.LINE].columns.find(
-                  (c) => c.axisAssignment === AxisAssignment.Y
-                )?.propertyName
-            )?.label
-          }
-        />
-      }
+      label={<DropdownLabel label={options?.find((it) => it.value === selected)?.label} />}
       onAction={handleMeasurementChange}
     />
   );

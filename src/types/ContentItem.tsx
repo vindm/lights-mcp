@@ -1,4 +1,4 @@
-import { AdBreakdownModelValue, AdBreakdownStats } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownSpecs, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 
 export interface ContentItem {
   id: string;
@@ -8,8 +8,8 @@ export interface ContentItem {
   children: string[];
   workspaceId: string;
   description: string;
-  data: AdBreakdownModelValue;
-  specs: AdBreakdownStats;
+  data: AdBreakdownSpecs;
+  specs: AdBreakdownSpecs;
   isRoot: boolean;
   isFolder: boolean;
   name: string;

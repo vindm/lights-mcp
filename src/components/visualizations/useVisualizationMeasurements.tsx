@@ -18,13 +18,14 @@ export const useVisualizationMeasurements = (props: { model: AdBreakdownModel })
   const { model } = props;
 
   const selectedVisualization = model.modelData.config?.selectedVisualization;
+  const columns = model.modelData.visualizations?.[selectedVisualization]?.columns;
 
   const visualizedMeasurements = useMemo(
     () =>
-      ((model.modelData.visualizations?.[selectedVisualization] || {}).columns || [])
+      (columns || [])
         .filter((column) => !NOT_MEASURABLE_MODEL_FIELDS.includes(column.propertyName))
         .map((column) => column.propertyName),
-    [model.modelData.visualizations?.[selectedVisualization]]
+    [columns]
   );
 
   const visualizedMeasurementsLimit = LimitByChartType[selectedVisualization] || Infinity;
@@ -46,20 +47,16 @@ export const useVisualizationMeasurements = (props: { model: AdBreakdownModel })
   const handleVisualizedMetricsChanged = useCallback(
     (metrics: string[]) => {
       const extraForTables = metrics.filter(
-        (metric: string) =>
-          !model.modelData.columns.some((column) => column.propertyName === metric)
+        (metric: string) => !columns.some((column) => column.propertyName === metric)
       );
 
       if (extraForTables.length) {
-        model.setColumns([
-          ...model.modelData.columns,
-          ...extraForTables.map((propertyName) => ({ propertyName }))
-        ]);
+        model.setColumns([...columns, ...extraForTables.map((propertyName) => ({ propertyName }))]);
       }
 
       model.setVizMeasurements(selectedVisualization, metrics);
     },
-    [selectedVisualization, model]
+    [selectedVisualization, columns]
   );
 
   return {

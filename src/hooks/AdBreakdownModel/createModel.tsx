@@ -1,11 +1,11 @@
 import {
   AdBreakdownModel,
-  AdBreakdownModelValue,
-  AdBreakdownStatsColumn,
-  AdBreakdownStatsFilter,
-  AdBreakdownStatsPeriod,
-  AdBreakdownStatsSort,
-  AdBreakdownStatsVisualization
+  AdBreakdownSpecs,
+  AdBreakdownSpecsColumn,
+  AdBreakdownSpecsFilter,
+  AdBreakdownSpecsPeriod,
+  AdBreakdownSpecsSort,
+  AdBreakdownSpecsVisualization
 } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 import { Breakdown } from '#/src/types/Breakdown';
@@ -16,11 +16,13 @@ export const shouldIncludeThumbnail = (breakdown: Breakdown) =>
     breakdown
   );
 
-export function create(
-  modelData: AdBreakdownModelValue,
-  setValue: (v: AdBreakdownModelValue) => void
+export function createModel(
+  id,
+  modelData: AdBreakdownSpecs,
+  setValue: (v: AdBreakdownSpecs) => void
 ): AdBreakdownModel {
   return {
+    id,
     modelData: modelData,
     setChartType(chartType: ChartType) {
       setValue({ ...modelData, config: { ...modelData.config, selectedVisualization: chartType } });
@@ -33,7 +35,7 @@ export function create(
       });
     },
 
-    setPeriod(period: AdBreakdownStatsPeriod) {
+    setPeriod(period: AdBreakdownSpecsPeriod) {
       setValue({
         ...modelData,
         config: { ...modelData.config, period, selectedRows: undefined }
@@ -47,14 +49,14 @@ export function create(
       });
     },
 
-    setFilters(filters: AdBreakdownStatsFilter[]) {
+    setFilters(filters: AdBreakdownSpecsFilter[]) {
       setValue({
         ...modelData,
         config: { ...modelData.config, filters, selectedRows: undefined }
       });
     },
 
-    setSorting(sort: AdBreakdownStatsSort[]) {
+    setSorting(sort: AdBreakdownSpecsSort[]) {
       setValue({ ...modelData, config: { ...modelData.config, sort } });
     },
 
@@ -62,15 +64,17 @@ export function create(
       setValue({ ...modelData, config: { ...modelData.config, selectedRows: items } });
     },
 
-    setColumns(columns: AdBreakdownStatsColumn[]) {
+    setColumns(columns: AdBreakdownSpecsColumn[]) {
       setValue({ ...modelData, columns });
     },
 
-    setVisualizations(viz: ChartType, visualizations: AdBreakdownStatsVisualization) {
+    setVisualizations(viz: ChartType, visualizations: AdBreakdownSpecsVisualization) {
+      console.time('setVisualizations');
       setValue({
         ...modelData,
         visualizations: { ...modelData.visualizations, [viz]: visualizations }
       });
+      console.timeEnd('setVisualizations');
     },
 
     includeThumbnail() {
@@ -95,7 +99,7 @@ export function create(
     compileForViz(viz: ChartType): {
       adsAccountId: string;
       fields: FieldQuery[];
-      filters: AdBreakdownModelValue['config']['filters'];
+      filters: AdBreakdownSpecs['config']['filters'];
       dateRange: {
         start: string;
         end: string;
@@ -119,8 +123,8 @@ export function create(
       ].filter(Boolean);
 
       const dateRange = {
-        start: modelData.period.start.toString(),
-        end: modelData.period.end.toString()
+        start: modelData.config.period?.start.toString(),
+        end: modelData.config.period?.end.toString()
       };
 
       const sortValue = Array.isArray(modelData.config.sort)

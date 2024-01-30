@@ -1,14 +1,14 @@
 import { GALLERY_METRICS_LIMIT } from '#/src/components/visualizations/GalleryChart/utils';
 import { useAdBreakdownModel } from './AdBreakdownModel/useAdBreakdownModel';
-import { AdBreakdownModel, AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
-import { create as baseCreate } from '#/src/hooks/AdBreakdownModel/create';
+import { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import { createModel as baseCreate } from '#/src/hooks/AdBreakdownModel/createModel';
 import { buildModelSpecs as baseInit } from '#/src/hooks/AdBreakdownModel/buildModelSpecs';
 
-function create(modelData: AdBreakdownModelValue, setValue: (v: AdBreakdownModelValue) => void) {
+function create(modelData: AdBreakdownSpecs, setValue: (v: AdBreakdownSpecs) => void) {
   return baseCreate(modelData, setValue);
 }
 
-function init(value: Partial<AdBreakdownModelValue>): AdBreakdownModelValue {
+function init(value: Partial<AdBreakdownSpecs>): AdBreakdownSpecs {
   const initValue = value || {};
 
   const galleryVizMeasurements = initValue.vizMeasurements?.GALLERY?.slice(

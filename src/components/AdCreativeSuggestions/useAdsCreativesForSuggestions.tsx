@@ -2,14 +2,14 @@ import { useEffect, useMemo } from 'react';
 import { ChartType } from '#/src/types/ChartType';
 import { AdCreative } from '#/src/types/AdCreative';
 import { useAdCreativeModel } from '#/src/hooks/useAdCreativeModel';
-import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 
 export const useAdsCreativesForSuggestions = (props: {
   currentAd: AdCreative;
   breakdown?: string;
   sort?: { field: string; direction: string }[];
-  modelData: AdBreakdownModelValue | null;
+  modelData: AdBreakdownSpecs | null;
 }) => {
   const { currentAd, breakdown, sort, modelData } = props;
 

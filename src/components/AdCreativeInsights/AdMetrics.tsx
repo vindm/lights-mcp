@@ -8,6 +8,7 @@ import {
 import { AdCreative, AdCreativeAssetType } from '#/src/types/AdCreative';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
+import { NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
 
 export const AdMetrics: React.FC<{
   ad?: AdCreative;
@@ -17,7 +18,9 @@ export const AdMetrics: React.FC<{
   const { ad, model, isLoading } = props;
   const { data: modelFields } = useModelFieldsQuery(model.modelData.adsAccountId);
 
-  const metricsKeys = model.modelData.vizMeasurements[ChartType.TABLE];
+  const metricsKeys = model.modelData.columns
+    .map((field) => field.propertyName)
+    .filter((key) => !NOT_MEASURABLE_MODEL_FIELDS.includes(key));
 
   const loading = !(modelFields && ad) || isLoading;
 

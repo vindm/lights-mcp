@@ -1,31 +1,35 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Workspace } from '#/src/types/Workspace';
-import {
-  AdBreakdownModel,
-  AdBreakdownModelValue,
-  AdBreakdownStats
-} from '#/src/types/AdBreakdownModel';
+import { objectHash } from '#/packages/ui';
+import type { Workspace } from '#/src/types/Workspace';
+import type { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { create } from '#/src/hooks/AdBreakdownModel/create';
-import { buildModelSpecs } from '#/src/hooks/AdBreakdownModel/buildModelSpecs';
-import { objectHash, useWhyDidYouUpdate } from '#/packages/ui';
+import { createModel } from './createModel';
+import { buildModelSpecs } from './buildModelSpecs';
 
 export function useAdBreakdownModel(
   id: string,
-  updatedAt: number,
-  modelData: Partial<AdBreakdownModelValue> | undefined,
-  updateFunction?: (model: AdBreakdownStats) => void,
+  modelData: Partial<AdBreakdownSpecs> | undefined,
+  updateFunction?: (model: AdBreakdownSpecs) => void,
   buildSpecs = buildModelSpecs,
-  createFunction = create
+  createFunction = createModel
 ): AdBreakdownModel {
   const workspace = useWorkspace()[0] as Workspace;
-  const initValue = buildSpecs(modelData, workspace);
-
-  const [modelValue, setModelValue] = useState<AdBreakdownModelValue>(initValue);
-
   const modelDataRef = useRef(modelData);
 
-  const model = useMemo(() => createFunction(modelValue, setModelValue), [modelValue]);
+  const [modelValue, setModelValue] = useState<AdBreakdownSpecs>(buildSpecs(modelData, workspace));
+
+  const model = useMemo(() => createFunction(id, modelValue, setModelValue), [id, modelValue]);
+
+  const currentHash = useMemo(
+    () =>
+      modelData &&
+      objectHash({
+        config: modelData.config,
+        columns: modelData.columns,
+        visualizations: modelData.visualizations
+      }),
+    [modelData]
+  );
 
   useEffect(() => {
     if (!modelDataRef.current && modelData) {
@@ -34,25 +38,19 @@ export function useAdBreakdownModel(
     }
   }, [modelData, workspace]);
 
-  useWhyDidYouUpdate('lol', {
-    modelValue
-  });
-
   useEffect(() => {
     if (!modelValue || !modelData) {
       return;
     }
 
+    console.log(modelData.columns, modelValue.columns);
+
     if (
+      currentHash ===
       objectHash({
         config: modelValue.config,
         columns: modelValue.columns,
         visualizations: modelValue.visualizations
-      }) ===
-      objectHash({
-        config: modelData.config,
-        columns: modelData.columns,
-        visualizations: modelData.visualizations
       })
     ) {
       return;
@@ -65,5 +63,5 @@ export function useAdBreakdownModel(
     });
   }, [modelValue]);
 
-  return useMemo(() => ({ ...model, id, updatedAt }), [model, id, updatedAt]);
+  return model;
 }

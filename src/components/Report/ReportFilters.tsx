@@ -4,9 +4,15 @@ import DateRangeFilter from '#/src/components/filters/DateRangeFilter';
 import { AdBreakdownFilter } from '#/src/components/filters/AdBreakdownFilter/AdBreakdownFilter';
 import { BreakdownSelect } from '#/src/components/filters/BreakdownSelect';
 import { AdAccountSelect } from '#/src/components/filters/AdAccountSelect';
-import { BreakdownFilter } from '#/src/types/BreakdownFilter';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
+import type {
+  AdBreakdownModel,
+  AdBreakdownSpecs,
+  AdBreakdownSpecsFilter
+} from '#/src/types/AdBreakdownModel';
+import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
+import { AdBreakdownSpecsPeriod } from '#/src/types/AdBreakdownModel';
+import { Breakdown } from '#/src/types/Breakdown';
+import { createPeriod } from '#/src/hooks/AdBreakdownModel/utils';
 
 export const ReportFilters: React.FC<{
   model: AdBreakdownModel;
@@ -24,23 +30,23 @@ export const ReportFilters: React.FC<{
         size={'sm'}
         buttonProps={{ isStatic: Boolean(disabled) }}
         adAccounts={adAccounts}
-        value={modelValue.adsAccountId}
+        value={modelValue.config.adsAccountId}
         onChange={(accountId) => model.setAdsAccountId(accountId as string)}
       />
       <DateRangeFilter
         size={'sm'}
         buttonProps={{ isStatic: Boolean(disabled) }}
-        value={modelValue.period}
+        value={createPeriod(modelValue.config.period as AdBreakdownSpecsPeriod)}
         onChange={model.setPeriod}
       />
       <BreakdownSelect
         size={'sm'}
         label='Group by'
         buttonProps={{ isStatic: Boolean(disabled) }}
-        value={modelValue.breakdown}
-        onChange={(breakdown) => model.setBreakdown(breakdown as string)}
+        value={modelValue.config.breakdown}
+        onChange={(breakdown) => model.setBreakdown(breakdown as Breakdown)}
       />
-      {modelValue.filters.map((filter, index) => (
+      {modelValue.config.filters.map((filter, index) => (
         <AdBreakdownFilter
           key={index}
           size={'sm'}
@@ -48,14 +54,14 @@ export const ReportFilters: React.FC<{
           modelValue={modelValue}
           value={filter}
           buttonProps={{
-            className: modelValue.filters.length === 1 ? 'max-w-[360px]' : 'max-w-[240px]'
+            className: modelValue.config.filters.length === 1 ? 'max-w-[360px]' : 'max-w-[240px]'
           }}
           onChange={(filter) => {
-            const nextFilters = modelValue.filters
+            const nextFilters = modelValue.config.filters
               .map((f, i) => (i === index ? filter : f))
               .filter(Boolean);
 
-            model.setFilters(nextFilters as BreakdownFilter[]);
+            model.setFilters(nextFilters as AdBreakdownSpecsFilter[]);
           }}
         />
       ))}
@@ -65,7 +71,9 @@ export const ReportFilters: React.FC<{
           disabled={disabled}
           modelValue={modelValue}
           onChange={(filter) => {
-            model.setFilters([...modelValue.filters, filter].filter(Boolean) as BreakdownFilter[]);
+            model.setFilters(
+              [...modelValue.config.filters, filter].filter(Boolean) as AdBreakdownSpecsFilter[]
+            );
           }}
         />
       )}

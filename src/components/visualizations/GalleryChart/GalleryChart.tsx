@@ -1,14 +1,14 @@
 import React from 'react';
 import {
   PhotoIcon,
-  VideoCameraIcon,
+  QueueListIcon,
   Square3Stack3DIcon,
-  ViewColumnsIcon,
-  QueueListIcon
+  VideoCameraIcon,
+  ViewColumnsIcon
 } from '@heroicons/react/24/outline';
-import { classNames, truncateText, Skeleton } from '#/packages/ui';
+import { classNames, Skeleton, truncateText } from '#/packages/ui';
 import { AdCreativeAssetType } from '#/src/types/AdCreative';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownModel, AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 import { MetricsTags, MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
 import { MetricsList } from '#/src/components/metrics/MetricsList';
@@ -95,7 +95,9 @@ export default function GalleryChart(props: GalleryChartProps) {
         measurementOptions ? (
           <MetricsTags
             className='flex-1'
-            value={modelData.vizMeasurements?.GALLERY}
+            value={modelData.visualizations[ChartType.GALLERY].columns
+              .filter((column) => column.axisAssignment === AxisAssignment.Y)
+              .map((column) => column.propertyName)}
             options={measurementOptions}
             disabled={props.disabled}
             limit={GALLERY_METRICS_LIMIT}
