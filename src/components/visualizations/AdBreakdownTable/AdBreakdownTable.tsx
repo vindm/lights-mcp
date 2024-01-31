@@ -47,10 +47,12 @@ import { MeasurementSelectionCheckbox } from './MeasurementSelectionCheckbox';
 import { ColSorter } from './ColSorter';
 import { ColResizer } from './ColResizer';
 import { CellSkeleton } from './CellSkeleton';
+import { createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils';
+import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 
 const columnHelper = createColumnHelper<any>();
 
-const excludedDimensions = ['countAdId', 'thumbnailUrl', 'largeThumbnailUrl'];
+const excludedDimensions = ['countAdId', 'thumbnailUrl', 'largeThumbnailUrl', 'assetType'];
 
 const EMPTY_DATA: [] = [];
 
@@ -100,7 +102,8 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   const dataFields = useMemo<ModelField[]>(() => {
     const fields: AdBreakdownSpecsColumn['propertyName'][] = modelColumns
       .filter((column) => !excludedDimensions.includes(column.propertyName))
-      .map((column) => column.propertyName);
+      .map((column) => column.propertyName)
+      .sort((propertyName) => (propertyName === modelData.config.breakdown ? -1 : 1));
 
     const dataFields =
       modelFields &&
@@ -124,7 +127,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     [dataFields, width]
   );
 
-  const showPlaceholder = isLoading && !queryResult;
+  const showPlaceholder = !modelData.config.selectedRows || (isLoading && !queryResult);
   const placeholderData = useMemo(
     () => getPlaceholderData(dataFields, countAdId),
     [dataFields, countAdId]
@@ -247,15 +250,20 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                                       ? Infinity
                                       : visualizedMeasurementsLimit
                                   }
-                                  visualizedMeasurements={visualizedMeasurements}
+                                  visualizedMeasurements={model
+                                    .getAxisColumns(AxisAssignment.Y)
+                                    .map((col) => col.propertyName)}
                                   color={visualizedMeasurementsColorScale(header.id)}
                                   onChange={(isSelected) => {
-                                    onVisualizedMeasurementsChanged(
+                                    const selected = model.getAxisColumns(AxisAssignment.Y);
+
+                                    model.setAxisColumns(
                                       isSelected
                                         ? visualizedMeasurementsLimit === 1
                                           ? [header.id]
-                                          : [...visualizedMeasurements, header.id]
-                                        : visualizedMeasurements.filter((it) => it !== header.id)
+                                          : [...selected, header.id]
+                                        : selected.filter((it) => it.propertyName !== header.id),
+                                      AxisAssignment.Y
                                     );
                                   }}
                                 />

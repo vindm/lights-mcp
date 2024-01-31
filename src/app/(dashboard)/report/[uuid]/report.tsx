@@ -48,10 +48,10 @@ export function DashboardReport(props: PageProps) {
   }, [report?.name]);
 
   const debouncedNameOnChange = useDebouncedAsync(async (e: ContentEditableEvent) => {
-    updateReportInfo.mutateAsync({ name: e.target.value });
+    updateReportInfo.mutate({ name: e.target.value });
   });
   const debouncedUpdateDescription = useDebouncedAsync(async (e: ContentEditableEvent) => {
-    updateDescription.mutateAsync(e.target.value);
+    updateDescription.mutate(e.target.value);
   });
 
   if (isError || error) {

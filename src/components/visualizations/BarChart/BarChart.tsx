@@ -1,16 +1,15 @@
-import React, { useCallback, useMemo } from 'react';
+import React from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { scaleBand, scaleLinear } from '@visx/scale';
 import { AxisBottom, AxisLeft, AxisRight } from '@visx/axis';
 import { Group } from '@visx/group';
 import { Text } from '@visx/text';
-import { abbrNum, MenuKey } from '#/packages/ui';
-import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
+import { abbrNum } from '#/packages/ui';
+import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import type { ModelField } from '#/src/types/ModelField';
 import { ChartType } from '#/src/types/ChartType';
 import { getShortMetricValueLabel } from '#/src/components/metrics/utils';
-import { MetricsTags, MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
 import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import type { MeasurementVisualized } from '../types';
 import {
@@ -22,7 +21,7 @@ import {
 import { useVisualizationQueryResult } from '../useVisualizationQueryResult';
 import { ChartLayout } from '../ChartLayout';
 import { AxisHeader } from '../AxisHeader';
-import { BAR_METRICS_LIMIT, calculateDynamicWidth, calculateSpace } from './utils';
+import { calculateDynamicWidth, calculateSpace } from './utils';
 import { useBarsTooltip } from './useBarsTooltip';
 import { usePlaceholder } from './usePlaceholder';
 import { XTick } from './XTick';
@@ -30,6 +29,8 @@ import { MotionBar } from './MotionBar';
 import AdvancedBarGroup from './AdvancedBarGroup';
 import { BarChartContext } from './BarChartContext';
 import { BarGroupTooltip } from './BarGroupTooltip';
+import { MeasurementsSelect } from './MeasurementsSelect';
+import { Breakdown } from '#/src/types/Breakdown';
 
 type BarChartProps = {
   model: AdBreakdownModel;
@@ -87,12 +88,12 @@ export default function BarChart(props: BarChartProps) {
 
   const placeholder = usePlaceholder({
     count: countAdId || visualizedItems?.length || 8,
-    breakdown: xKey || loadedBreakdown,
+    breakdown: (xKey || loadedBreakdown) as Breakdown,
     model
   });
 
   const showPlaceholder = isLoading && !isEmptyFiltered && !loadedData?.length;
-  const data = showPlaceholder ? placeholder.data : loadedData;
+  const data = (showPlaceholder ? placeholder.data : loadedData) as Record<string, any>[];
   const keys = showPlaceholder ? placeholder.keys : yKeys;
 
   const colorScale = showPlaceholder ? placeholderColorScale : visualizedMeasurementsColorScale;
@@ -162,7 +163,7 @@ export default function BarChart(props: BarChartProps) {
 
   const contextValue = {
     data,
-    breakdown: xKey,
+    breakdown: xKey as Breakdown,
     xBandwidth,
     xColorScale,
     includeThumbnail,
@@ -170,54 +171,18 @@ export default function BarChart(props: BarChartProps) {
     openMedia: props.openMedia
   };
 
-  const selectedMeasurements = useMemo(
-    () =>
-      model.modelData.visualizations[ChartType.BAR].columns
-        .filter((column) => column.axisAssignment === AxisAssignment.Y)
-        .map((column) => column.propertyName),
-    [model.modelData.visualizations[ChartType.BAR].columns]
-  );
-
-  const handleMeasurementsChange = useCallback(
-    (v: MenuKey[]) => {
-      console.log(v);
-      model.setVisualizations(ChartType.BAR, {
-        ...visualization,
-        columns: [
-          xAxisColumn as AdBreakdownSpecsColumn,
-          ...v.map((propertyName) => {
-            return {
-              propertyName: propertyName as string,
-              axisAssignment: AxisAssignment.Y,
-              fromTableColumns: true,
-              name: null,
-              timeBucket: null
-            };
-          })
-        ]
-      });
-    },
-    [xAxisColumn, visualization]
-  );
-
   return (
     <ChartLayout
       model={model}
       selectedChartType={ChartType.BAR}
       chartOptions={
-        measurementOptions ? (
-          <MetricsTags
-            className='flex-1'
-            value={selectedMeasurements}
-            options={measurementOptions}
-            disabled={props.disabled}
-            limit={BAR_METRICS_LIMIT}
-            colorScale={colorScale}
-            onChange={handleMeasurementsChange}
-          />
-        ) : (
-          <MetricsTagsPlaceholder />
-        )
+        <MeasurementsSelect
+          model={model}
+          visualization={visualization}
+          options={measurementOptions}
+          disabled={props.disabled}
+          colorScale={colorScale}
+        />
       }
       className='flex overflow-x-hidden overflow-y-hidden'
       height={height}

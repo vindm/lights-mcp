@@ -1,14 +1,7 @@
 'use client';
-import React, { useCallback, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { curveCatmullRom } from '@visx/curve';
-import {
-  classNames,
-  DropdownLabel,
-  MenuKey,
-  objectHash,
-  Skeleton,
-  useWhyDidYouUpdate
-} from '#/packages/ui';
+import { classNames, objectHash, Skeleton } from '#/packages/ui';
 import { scaleLinear, scaleTime } from '@visx/scale';
 import { useTooltip, useTooltipInPortal } from '@visx/tooltip';
 import { localPoint } from '@visx/event';
@@ -21,7 +14,6 @@ import { AdBreakdownModel, AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 import type { ModelField } from '#/src/types/ModelField';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
-import { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
 import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
 import type { MeasurementVisualized } from '../types';
@@ -42,6 +34,7 @@ import { usePlaceholder } from './usePlaceholder';
 import { LineChartContext } from './LineChartContext';
 import { LinePath } from './LinePath';
 import { MeasurementSelect } from './MeasurementSelect';
+import { Breakdown } from '#/src/types/Breakdown';
 
 type LineChartProps = {
   model: AdBreakdownModel;
@@ -96,13 +89,15 @@ export default function LineChart(props: LineChartProps) {
   const yAxisColumn = visualization.columns.find(
     (column) => column.axisAssignment === AxisAssignment.Y
   );
-  const seriesColumn = visualization.columns.find(
-    (column) => column.axisAssignment === AxisAssignment.SERIES
+  const seriesAxisColumn = visualization.columns.find(
+    (column) =>
+      column.axisAssignment === AxisAssignment.SERIES &&
+      !['countAdId', 'thumbnailUrl'].includes(column.propertyName)
   );
 
   const xKey = xAxisColumn?.propertyName as string;
   const yKey = yAxisColumn?.propertyName as string;
-  const seriesKey = seriesColumn?.propertyName as string;
+  const seriesKey = seriesAxisColumn?.propertyName as string;
 
   const placeholder = usePlaceholder({
     count: countAdId || visualizedItems?.length || 8,
@@ -116,6 +111,8 @@ export default function LineChart(props: LineChartProps) {
     ...item,
     [xKey]: new Date(item[xKey]).getTime()
   }));
+
+  console.log(loadedData);
 
   const colorScale = showPlaceholder ? placeholderColorScale : visualizedItemsColorScale;
 
@@ -167,12 +164,8 @@ export default function LineChart(props: LineChartProps) {
   const { tooltipData, tooltipLeft, tooltipTop, tooltipOpen, showTooltip, hideTooltip } =
     useTooltip() as UseTypedTooltipReturn;
 
-  // If you don't want to use a Portal, simply replace `TooltipInPortal` below with
-  // `Tooltip` or `TooltipWithBounds` and remove `containerRef`
   const { containerRef, containerBounds } = useTooltipInPortal({
-    // use TooltipWithBounds
     detectBounds: true,
-    // when tooltip containers are scrolled, this will correctly update the Tooltip position
     scroll: true
   });
 
@@ -213,19 +206,12 @@ export default function LineChart(props: LineChartProps) {
       model={model}
       selectedChartType={ChartType.LINE}
       chartOptions={
-        <div className='flex-1'>
-          {measurementOptions ? (
-            <MeasurementSelect
-              model={model}
-              visualization={visualization}
-              value={yKey}
-              options={measurementOptions}
-              disabled={props.disabled}
-            />
-          ) : (
-            <MetricsTagsPlaceholder count={1} />
-          )}
-        </div>
+        <MeasurementSelect
+          model={model}
+          visualization={visualization}
+          options={measurementOptions}
+          disabled={props.disabled}
+        />
       }
       className='overflow-x-auto overflow-y-hidden'
       height={props.height}
@@ -273,35 +259,29 @@ export default function LineChart(props: LineChartProps) {
                   left={hoveredCircleWidth / 2}
                   axisLineClassName={axisLineClassName}
                   tickLineProps={{ className: tickLineClassName }}
-                  tickLabelProps={(v, i) => {
-                    return {
-                      className: tickLabelClassName,
-                      textAnchor: i === 0 ? 'start' : i === xDomain.length - 1 ? 'end' : 'middle',
-                      visibility: showPlaceholder ? 'hidden' : undefined
-                    };
-                  }}
+                  tickLabelProps={(v, i) => ({
+                    className: tickLabelClassName,
+                    textAnchor: i === 0 ? 'start' : i === xDomain.length - 1 ? 'end' : 'middle',
+                    visibility: showPlaceholder ? 'hidden' : undefined
+                  })}
                   tickValues={xDomain}
-                  tickFormat={(v: any, i) => {
-                    return dynamicWidth > xDomain.length * 70 || i % 2 === 0
-                      ? timeFormat('%b %d')(v)
-                      : '';
-                  }}
+                  tickFormat={(v: any, i) =>
+                    dynamicWidth > xDomain.length * 70 || i % 2 === 0 ? timeFormat('%b %d')(v) : ''
+                  }
                 />
 
                 <Group top={margin.top} left={8}>
-                  {series.map((s, i) => {
-                    return (
-                      <LinePath
-                        key={s.key + ':' + i}
-                        curve={curveCatmullRom}
-                        strokeWidth={2}
-                        data={s.data}
-                        color={colorScale(s.key)}
-                        x={(d: SeriesDatum) => xScale(d.x) ?? 0}
-                        y={(d: SeriesDatum) => yScale(d.y) ?? 0}
-                      />
-                    );
-                  })}
+                  {series.map((s, i) => (
+                    <LinePath
+                      key={s.key + ':' + i}
+                      curve={curveCatmullRom}
+                      strokeWidth={2}
+                      data={s.data}
+                      color={colorScale(s.key)}
+                      x={(d: SeriesDatum) => xScale(d.x) ?? 0}
+                      y={(d: SeriesDatum) => yScale(d.y) ?? 0}
+                    />
+                  ))}
 
                   {data.map((point, i) => {
                     const selected = objectHash(tooltipData) == objectHash(point);
@@ -414,7 +394,8 @@ export default function LineChart(props: LineChartProps) {
             position={{ x: tooltipLeft || 0, y: tooltipTop || 0 }}
             breakDown={tooltipData?.[loadedBreakdown]}
             adsCount={tooltipData?.countAdId}
-            thumbnailUrl={includeThumbnail && tooltipData?.thumbnailUrl}
+            thumbnailUrl={tooltipData?.thumbnailUrl}
+            includeThumbnail={includeThumbnail}
           >
             <div className={'flex items-center gap-x-1'}>
               <div className={'grow'}>Date</div>

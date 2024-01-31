@@ -50,7 +50,7 @@ export const ReportMenuItem: React.FC<Props> = ({
         items: [
           {
             id: 'create report',
-            icon: (props) => <DocumentChartBarIcon {...props} />,
+            icon: DocumentChartBarIcon,
             label: 'New report',
             onClick: () => {
               data?.actions.addItem(false);
@@ -58,7 +58,7 @@ export const ReportMenuItem: React.FC<Props> = ({
           },
           {
             id: 'create folder',
-            icon: (props) => <FolderIcon {...props} />,
+            icon: FolderIcon,
             label: 'New folder',
             onClick: () => {
               data?.actions.addItem(true);
@@ -70,7 +70,7 @@ export const ReportMenuItem: React.FC<Props> = ({
         items: [
           {
             id: 'rename',
-            icon: (props) => <PencilSquareIcon {...props} />,
+            icon: PencilSquareIcon,
             label: 'Rename',
             onClick: () => {
               data?.actions.openRenameModal();
@@ -78,7 +78,7 @@ export const ReportMenuItem: React.FC<Props> = ({
           },
           {
             id: 'delete',
-            icon: (props) => <TrashIcon {...props} />,
+            icon: TrashIcon,
             label: 'Delete',
             onClick: () => {
               data?.actions.openDeleteModal();
@@ -92,6 +92,7 @@ export const ReportMenuItem: React.FC<Props> = ({
   return (
     <div className={'group relative flex my-2'} style={{ paddingLeft: indent }}>
       <Button
+        component={'div'}
         size={'sm'}
         weight={'ghost'}
         color={'neutral'}

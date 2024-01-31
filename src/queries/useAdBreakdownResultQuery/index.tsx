@@ -38,22 +38,30 @@ export function useAdBreakdownResultQuery(
       : []
   );
 
-  const query = useQuery<AdBreakdownResult>({
-    queryKey,
-    queryFn: ({ queryKey }) =>
-      httpClient.get(
-        getAdBreakdownResultQueryUrl(queryKey[1] as ContentItem['id'], queryKey[2] as ChartType)
-      ),
-    enabled: opts?.enabled !== false && Boolean(queryKey),
-    refetchOnWindowFocus: opts?.refetchOnWindowFocus
-  });
-
   const queryClient = useQueryClient();
   const report = queryClient.getQueryData<ContentItem>(getContentItemQueryKey(model.id));
   const isContentItemMutating =
     queryClient.isMutating({
       mutationKey: getUpdateContentItemSpecsMutationQueryKey(model.id)
     }) > 0;
+
+  const query = useQuery<AdBreakdownResult>({
+    queryKey,
+    queryFn: ({ queryKey }) =>
+      httpClient
+        .get(
+          getAdBreakdownResultQueryUrl(queryKey[1] as ContentItem['id'], queryKey[2] as ChartType)
+        )
+        .then((res) => {
+          if (res?.status === 'NOT_SET') {
+            throw new Error('Report is not ready');
+          }
+
+          return res;
+        }),
+    enabled: opts?.enabled !== false && Boolean(queryKey) && Boolean(report?.specs),
+    refetchOnWindowFocus: opts?.refetchOnWindowFocus
+  });
 
   const lastHash = useRef(hash);
   const lastData = useRef(query.data);
@@ -77,15 +85,10 @@ export function useAdBreakdownResultQuery(
   }, [query.data]);
 
   useEffect(() => {
-    if (lastUpdatedAt.current === report?.updatedAt) {
-      return;
-    }
-
     const queryKey = model?.modelData
       ? getAdBreakdownResultQueryKey(model.id, model.modelData, selectedChart, hash)
       : [];
 
-    lastUpdatedAt.current = report?.updatedAt;
     setQueryKey(queryKey);
   }, [report?.updatedAt]);
 
@@ -93,7 +96,7 @@ export function useAdBreakdownResultQuery(
 
   return {
     ...query,
-    isLoading: loading,
+    // isLoading: loading,
     data: query.data || (opts?.keepPreviousData ? lastData.current : undefined)
   } as UseQueryResult<AdBreakdownResult>;
 }

@@ -1,10 +1,10 @@
 'use client';
 
-import AuthenticationLayout from '#/src/components/auth/AuthenticationLayout';
+import AuthenticationLayout, { AuthLoading } from '#/src/components/auth/AuthenticationLayout';
 import React, { useCallback, useEffect } from 'react';
 import { useAcceptInvite, useGetInvite } from '#/src/api/invite';
 import { useRouter } from 'next/navigation';
-import { Alert, Spinner } from '#/packages/ui';
+import { Alert } from '#/packages/ui';
 import { ExclamationCircleIcon } from '@heroicons/react/20/solid';
 import { fetchAuthSession } from 'aws-amplify/auth';
 import { getInviteUrl } from '#/src/app/invite/[uuid]/getInviteUrl';
@@ -70,11 +70,5 @@ export default function Page(props: PageProps) {
     );
   }
 
-  return (
-    <AuthenticationLayout>
-      <div className='flex items-center justify-center h-48'>
-        <Spinner />
-      </div>
-    </AuthenticationLayout>
-  );
+  return <AuthLoading />;
 }

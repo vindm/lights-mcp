@@ -102,13 +102,13 @@ function RenderMemberItem(props: { it: WorkspaceMember; userInfo?: FetchUserAttr
         <td className='flex gap-1 relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-0'>
           {it.inviteId && it.userId != userInfo?.sub && (
             <Button
-              isLoading={resendInvite.isLoading}
+              isLoading={resendInvite.isPending}
               color={resendInvite.isError ? 'callout' : 'default'}
               onClick={() => resendInvite.mutateAsync()}
               icon={
                 !resendInvite.isSuccess &&
                 !resendInvite.isError &&
-                !resendInvite.isLoading &&
+                !resendInvite.isPending &&
                 PaperAirplaneIcon
               }
             >
@@ -116,7 +116,7 @@ function RenderMemberItem(props: { it: WorkspaceMember; userInfo?: FetchUserAttr
                 ? 'Sent!'
                 : resendInvite.isError
                   ? 'Error'
-                  : resendInvite.isLoading
+                  : resendInvite.isPending
                     ? 'Sending...'
                     : 'Resend'}
             </Button>

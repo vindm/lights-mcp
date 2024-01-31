@@ -7,49 +7,40 @@ import {
 } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 import { MetricsDropdown, MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
+import { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
 
 export const MeasurementSelect: React.FC<{
   model: AdBreakdownModel;
   visualization: AdBreakdownSpecsVisualization;
-  value: MetricsDropdownOption['value'];
-  options: MetricsDropdownOption[];
+  options?: MetricsDropdownOption[];
   disabled?: boolean;
 }> = (props) => {
-  const { model, visualization, value, options, disabled } = props;
+  const { model, options, disabled } = props;
 
   const selected = model.modelData.visualizations[ChartType.LINE].columns.find(
     (c) => c.axisAssignment === AxisAssignment.Y
   )?.propertyName;
 
-  const handleMeasurementChange = (v: MenuKey) => {
-    model.setVisualizations(ChartType.LINE, {
-      ...visualization,
-      columns: visualization.columns.map((column) => {
-        if (column.axisAssignment === AxisAssignment.Y) {
-          return {
-            propertyName: v as string,
-            axisAssignment: AxisAssignment.Y,
-            fromTableColumns: true,
-            name: null,
-            timeBucket: null
-          };
-        } else {
-          return column;
-        }
-      })
-    });
+  const handleChange = (propertyName: MenuKey) => {
+    model.setAxisColumns([propertyName as string], AxisAssignment.Y);
   };
 
   return (
-    <MetricsDropdown
-      key={selected}
-      withChevron
-      buttonProps={{ isStatic: disabled }}
-      selectionMode={'single'}
-      selectedKeys={[selected as MenuKey]}
-      options={options}
-      label={<DropdownLabel label={options?.find((it) => it.value === selected)?.label} />}
-      onAction={handleMeasurementChange}
-    />
+    <div className='flex-1'>
+      {options ? (
+        <MetricsDropdown
+          key={selected}
+          withChevron
+          buttonProps={{ isStatic: disabled }}
+          selectionMode={'single'}
+          selectedKeys={[selected as MenuKey]}
+          options={options}
+          label={<DropdownLabel label={options?.find((it) => it.value === selected)?.label} />}
+          onAction={handleChange}
+        />
+      ) : (
+        <MetricsTagsPlaceholder count={1} />
+      )}
+    </div>
   );
 };

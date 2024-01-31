@@ -10,7 +10,7 @@ import type { ContentItem } from '#/src/types/ContentItem';
 import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { getAdBreakdownResultQueryUrl } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryUrl';
 import { getAdBreakdownResultQueryKey } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKey';
-import { buildModelSpecs } from '#/src/hooks/AdBreakdownModel/buildModelSpecs';
+import { initModelSpecs } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
 import { DashboardReport } from './report';
 
 type PageProps = {
@@ -32,7 +32,7 @@ export default async function DashboardReportPage(props: PageProps) {
 
   if (report) {
     const { workspace } = await getServerSession(queryClient);
-    const specs = buildModelSpecs(report.specs, workspace || undefined);
+    const specs = initModelSpecs(report.specs, workspace || undefined);
 
     await Promise.all([
       // model fields
@@ -42,21 +42,41 @@ export default async function DashboardReportPage(props: PageProps) {
           queryFn: ({ queryKey }) => serverFetch(getModelFieldsQueryUrl(queryKey[1]))
         }),
       // table data
-      queryClient.prefetchQuery<AdBreakdownResult>({
-        queryKey: getAdBreakdownResultQueryKey(report.id, specs, ChartType.TABLE),
-        queryFn: ({ queryKey }) =>
-          serverFetch(
-            getAdBreakdownResultQueryUrl(queryKey[1] as ContentItem['id'], queryKey[2] as ChartType)
-          )
-      }),
+      report.specs &&
+        queryClient.prefetchQuery<AdBreakdownResult>({
+          queryKey: getAdBreakdownResultQueryKey(report.id, specs, ChartType.TABLE),
+          queryFn: ({ queryKey }) =>
+            serverFetch(
+              getAdBreakdownResultQueryUrl(
+                queryKey[1] as ContentItem['id'],
+                queryKey[2] as ChartType
+              )
+            ).then((res) => {
+              if (res?.status === 'NOT_SET') {
+                throw new Error('Report is not ready');
+              }
+
+              return res;
+            })
+        }),
       // visualization data
-      queryClient.prefetchQuery<AdBreakdownResult>({
-        queryKey: getAdBreakdownResultQueryKey(report.id, specs),
-        queryFn: ({ queryKey }) =>
-          serverFetch(
-            getAdBreakdownResultQueryUrl(queryKey[1] as ContentItem['id'], queryKey[2] as ChartType)
-          )
-      })
+      report.specs &&
+        queryClient.prefetchQuery<AdBreakdownResult>({
+          queryKey: getAdBreakdownResultQueryKey(report.id, specs),
+          queryFn: ({ queryKey }) =>
+            serverFetch(
+              getAdBreakdownResultQueryUrl(
+                queryKey[1] as ContentItem['id'],
+                queryKey[2] as ChartType
+              )
+            ).then((res) => {
+              if (res?.status === 'NOT_SET') {
+                throw new Error('Report is not ready');
+              }
+
+              return res;
+            })
+        })
     ]);
   }
 

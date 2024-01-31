@@ -1,5 +1,12 @@
 'use client';
-import React, { ComponentType, ForwardedRef, ReactElement, SyntheticEvent, useId } from 'react';
+import React, {
+  ComponentType,
+  ElementType,
+  ForwardedRef,
+  ReactElement,
+  SyntheticEvent,
+  useId
+} from 'react';
 import { ForwardRef } from 'react-is';
 import { Button as AriaButton, ButtonProps as AriaButtonProps } from 'react-aria-components';
 import { classNames } from '../../utils/classNames';
@@ -41,7 +48,7 @@ export interface ButtonProps extends AriaButtonProps {
   className?: string;
   flex?: boolean;
   justify?: ButtonJustify;
-  component?: ComponentType<any>;
+  component?: ComponentType<any> | ElementType<any>;
   tip?: React.ReactNode | ButtonTooltipProps;
   loader?: React.FC<any>;
   icon?: React.ReactNode | React.FC<any> | typeof ForwardRef;

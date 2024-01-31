@@ -14,7 +14,7 @@ export const useContentItems = (props: { onCreated: (data: ContentItemWithParent
     isSuccess: isContentItemsLoaded
   } = useContentItemsQuery(workspace?.id, {});
 
-  const { mutateAsync, isLoading } = useCreateContentItem(props.onCreated);
+  const { mutateAsync, isPending } = useCreateContentItem(props.onCreated);
 
   const contentItemsRootId = useMemo(
     () => contentItems.filter((it) => it.isRoot).map((it) => it.id)[0],
@@ -35,7 +35,7 @@ export const useContentItems = (props: { onCreated: (data: ContentItemWithParent
     contentItemsRootId,
     isContentItemsLoading,
     isContentItemsLoaded,
-    isContentItemCreating: isLoading,
+    isContentItemCreating: isPending,
     createContentItem
   };
 };

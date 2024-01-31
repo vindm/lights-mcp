@@ -4,12 +4,13 @@ import { ChartType } from '#/src/types/ChartType';
 import { AdBreakdownModel, AdBreakdownSpecsVisualization } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
+import { Breakdown } from '#/src/types/Breakdown';
 
 type VisualizationState = {
   data: Record<string, any>[];
   keys: string[];
   measurements: string[];
-  loadedBreakdown: string;
+  loadedBreakdown: Breakdown;
   includeThumbnail: boolean;
   visualizedItems?: string[];
   visualization: AdBreakdownSpecsVisualization;

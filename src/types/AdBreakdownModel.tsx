@@ -63,10 +63,14 @@ export interface AdBreakdownSpecsVisualization {
   columns: AdBreakdownSpecsColumn[];
 }
 
-export interface AdBreakdownModel {
+export interface AdBreakdownModel extends AdBreakdownModelSetters {
   id: string;
   modelData: AdBreakdownSpecs;
+  includeThumbnail(): boolean;
+  getAxisColumns(axis: AxisAssignment, viz?: ChartType): AdBreakdownSpecsColumn[];
+}
 
+export interface AdBreakdownModelSetters {
   setChartType(chartType: ChartType): void;
 
   setAdsAccountId(accountId: string): void;
@@ -83,7 +87,11 @@ export interface AdBreakdownModel {
 
   setColumns(columns: AdBreakdownSpecsColumn[]): void;
 
-  setVisualizations(viz: ChartType, visualizations: AdBreakdownSpecsVisualization): void;
+  setVisualizations(visualizations: AdBreakdownSpecsVisualization, viz: ChartType): void;
 
-  includeThumbnail(): boolean;
+  setAxisColumns(
+    columns: (AdBreakdownSpecsColumn | string)[],
+    axis: AxisAssignment,
+    viz?: ChartType
+  ): void;
 }

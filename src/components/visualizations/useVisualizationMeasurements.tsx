@@ -6,6 +6,7 @@ import { GALLERY_METRICS_LIMIT } from '#/src/components/visualizations/GalleryCh
 import { ChartType } from '#/src/types/ChartType';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
+import { createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils';
 
 const LimitByChartType: Record<ChartType, number> = {
   [ChartType.LINE]: LINE_METRICS_LIMIT,
@@ -51,10 +52,11 @@ export const useVisualizationMeasurements = (props: { model: AdBreakdownModel })
       );
 
       if (extraForTables.length) {
-        model.setColumns([...columns, ...extraForTables.map((propertyName) => ({ propertyName }))]);
+        model.setColumns([
+          ...columns,
+          ...extraForTables.map((propertyName) => createBaseColumn(propertyName))
+        ]);
       }
-
-      model.setVizMeasurements(selectedVisualization, metrics);
     },
     [selectedVisualization, columns]
   );

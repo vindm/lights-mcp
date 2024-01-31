@@ -2,7 +2,7 @@ import { GALLERY_METRICS_LIMIT } from '#/src/components/visualizations/GalleryCh
 import { useAdBreakdownModel } from './AdBreakdownModel/useAdBreakdownModel';
 import { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { createModel as baseCreate } from '#/src/hooks/AdBreakdownModel/createModel';
-import { buildModelSpecs as baseInit } from '#/src/hooks/AdBreakdownModel/buildModelSpecs';
+import { initModelSpecs as baseInit } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
 
 function create(modelData: AdBreakdownSpecs, setValue: (v: AdBreakdownSpecs) => void) {
   return baseCreate(modelData, setValue);
