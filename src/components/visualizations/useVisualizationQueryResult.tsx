@@ -57,6 +57,7 @@ export const useVisualizationQueryResult = (props: {
   model: AdBreakdownModel;
   type?: ChartType;
   isModelUpdating?: boolean;
+  disabled?: boolean;
   getKeys?: (state: VisualizationState) => string[];
 }): VisualizationState & {
   isLoading: boolean;
@@ -66,11 +67,13 @@ export const useVisualizationQueryResult = (props: {
     model,
     type = model.modelData.config.selectedVisualization,
     isModelUpdating,
+    disabled,
     getKeys
   } = props;
 
   const { data: result, isLoading: isDataLoading } = useAdBreakdownResultQuery(model, type, {
-    enabled: Boolean(model.modelData.config.selectedRows)
+    enabled: Boolean(model.modelData.config.selectedRows),
+    public: disabled
   });
 
   const queryResult = result?.result;

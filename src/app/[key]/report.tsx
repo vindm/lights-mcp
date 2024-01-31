@@ -30,7 +30,9 @@ export const PublicReport = (props) => {
     );
   }
 
-  const reportData = !report?.data || Array.isArray(report?.data) ? {} : report?.data;
+  const reportData = !report?.specs || Array.isArray(report?.specs) ? {} : report?.specs;
+
+  console.log(reportData);
 
   return (
     <div key={props.params.uuid} className='mx-auto max-w-7xl sm:px-6 lg:px-8 py-10'>

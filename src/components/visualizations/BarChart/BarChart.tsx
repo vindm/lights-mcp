@@ -61,7 +61,8 @@ export default function BarChart(props: BarChartProps) {
     onVisualizedMeasurementsChanged,
     countAdId,
     width,
-    height
+    height,
+    disabled
   } = props;
 
   const {
@@ -73,6 +74,7 @@ export default function BarChart(props: BarChartProps) {
     includeThumbnail
   } = useVisualizationQueryResult({
     model,
+    disabled,
     isModelUpdating
   });
 

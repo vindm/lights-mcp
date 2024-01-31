@@ -46,7 +46,7 @@ export const ReportVisualizations: React.FC<{
     isLoading,
     visualizedItemsLimit,
     visualizedItemsColorScale
-  } = useVisualizationData({ model });
+  } = useVisualizationData({ model, disabled });
 
   const {
     visualizedMeasurements,

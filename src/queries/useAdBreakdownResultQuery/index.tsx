@@ -1,17 +1,22 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useQuery, useQueryClient, UseQueryResult } from '@tanstack/react-query';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import httpClient from '#/src/api/backendHttpClient';
+import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import type { ContentItem } from '#/src/types/ContentItem';
 import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { ChartType } from '#/src/types/ChartType';
-import { getContentItemQueryKey } from '#/src/queries/useContentItemQuery';
-import httpClient from '#/src/api/backendHttpClient';
+import {
+  getContentItemByPublicKeyQueryKey,
+  getContentItemQueryKey
+} from '#/src/queries/useContentItemQuery';
 import { getAdBreakdownResultQueryUrl } from './getAdBreakdownResultQueryUrl';
 import {
-  getAdBreakdownResultQueryHash,
+  AdBreakdownResultQueryKey,
   getAdBreakdownResultQueryKey
 } from './getAdBreakdownResultQueryKey';
-import { useQueryResultPusher } from '#/src/queries/useAdBreakdownResultQuery/useQueryResultPusher';
+import { getAdBreakdownResultQueryHash } from './getAdBreakdownResultQueryHash';
+import { useQueryResultPusher } from './useQueryResultPusher';
+import { DefaultError } from '@tanstack/query-core/build/modern';
 
 const request = (uuid: ContentItem['id'], type: ChartType) =>
   httpClient.get(getAdBreakdownResultQueryUrl(uuid, type)).then((res) => {
@@ -27,6 +32,7 @@ export function useAdBreakdownResultQuery(
   selectedChart: ChartType,
   opts?: {
     enabled?: boolean;
+    public?: boolean;
     keepPreviousData?: boolean;
     refetchOnWindowFocus?: boolean;
   }
@@ -36,7 +42,12 @@ export function useAdBreakdownResultQuery(
   }
 
   const queryClient = useQueryClient();
-  const report = queryClient.getQueryData<ContentItem>(getContentItemQueryKey(model.id));
+  const reportResponse = queryClient.getQueryData<ContentItem>(
+    opts?.public ? getContentItemByPublicKeyQueryKey(model.id) : getContentItemQueryKey(model.id)
+  );
+  const report = opts?.public ? reportResponse?.item : reportResponse;
+
+  console.log(report);
 
   const hash = useMemo(
     () => getAdBreakdownResultQueryHash(model.modelData, selectedChart),
@@ -57,9 +68,9 @@ export function useAdBreakdownResultQuery(
 
   const query = useQuery<
     AdBreakdownResult,
-    any,
-    any,
-    [string, ContentItem['id'], ChartType, number]
+    DefaultError,
+    AdBreakdownResult,
+    AdBreakdownResultQueryKey
   >({
     enabled,
     queryKey,

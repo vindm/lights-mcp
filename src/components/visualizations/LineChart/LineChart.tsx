@@ -65,7 +65,8 @@ export default function LineChart(props: LineChartProps) {
     onVisualizedMeasurementsChanged,
     openMedia,
     openData,
-    countAdId
+    countAdId,
+    disabled
   } = props;
 
   const {
@@ -79,6 +80,7 @@ export default function LineChart(props: LineChartProps) {
   } = useVisualizationQueryResult({
     type: ChartType.LINE,
     model,
+    disabled,
     isModelUpdating,
     getKeys: ({ visualizedItems }) => visualizedItems || []
   });

@@ -13,12 +13,12 @@ const useModalUpdater = (
   const lastHash = useMemo(() => modelData && getSpecsHash(modelData), [modelData]);
 
   useEffect(() => {
-    if (!modelValue || !modelData || lastHash === getSpecsHash(modelValue)) {
+    if (!updateFunction || !modelValue || !modelData || lastHash === getSpecsHash(modelValue)) {
       return;
     }
 
     updateFunction?.(modelValue);
-  }, [modelValue]);
+  }, [modelValue, updateFunction]);
 };
 
 export function useAdBreakdownModel(

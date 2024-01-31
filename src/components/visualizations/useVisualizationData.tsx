@@ -9,8 +9,9 @@ import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQue
 export const useVisualizationData = (props: {
   model: AdBreakdownModel;
   defaultSelectedCount?: number;
+  disabled?: boolean;
 }) => {
-  const { model, defaultSelectedCount = DEFAULT_SELECTED_ITEMS_COUNT } = props;
+  const { model, disabled, defaultSelectedCount = DEFAULT_SELECTED_ITEMS_COUNT } = props;
 
   // const [loadedData, setLoadedData] = useState<AdBreakdownResult | undefined>(undefined);
   // const [processing, setProcessing] = useState(true);
@@ -22,6 +23,7 @@ export const useVisualizationData = (props: {
 
   const { data, isLoading } = useAdBreakdownResultQuery(model, ChartType.TABLE, {
     enabled: Boolean(selectedVisualization),
+    public: disabled,
     keepPreviousData: true
   });
 
