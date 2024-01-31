@@ -112,8 +112,6 @@ export default function LineChart(props: LineChartProps) {
     [xKey]: new Date(item[xKey]).getTime()
   }));
 
-  console.log(loadedData);
-
   const colorScale = showPlaceholder ? placeholderColorScale : visualizedItemsColorScale;
 
   const series: Series[] = keys.map((k) => {

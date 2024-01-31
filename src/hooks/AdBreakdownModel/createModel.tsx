@@ -1,5 +1,5 @@
+import type { Dispatch, SetStateAction } from 'react';
 import {
-  AdBreakdownModel,
   AdBreakdownModelSetters,
   AdBreakdownSpecs,
   AdBreakdownSpecsColumn,
@@ -12,7 +12,6 @@ import {
 import { ChartType } from '#/src/types/ChartType';
 import { Breakdown } from '#/src/types/Breakdown';
 import { createBaseColumn, createColumn } from '#/src/hooks/AdBreakdownModel/utils';
-import { Dispatch, SetStateAction } from 'react';
 
 const updateAxisColumns = (
   modelData: AdBreakdownSpecs,
@@ -70,7 +69,13 @@ export function createModel(
             ...acc,
             [chartType]: {
               ...data,
-              columns: updateAxisColumns(prev, [breakdown as string], AxisAssignment.X, chartType)
+              columns: [
+                createColumn(
+                  breakdown,
+                  chartType === ChartType.LINE ? AxisAssignment.SERIES : AxisAssignment.X
+                ),
+                ...data.columns.filter((column) => column.propertyName !== prev.config.breakdown)
+              ]
             }
           }),
           {} as AdBreakdownSpecs['visualizations']

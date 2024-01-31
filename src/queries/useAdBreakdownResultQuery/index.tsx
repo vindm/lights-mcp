@@ -1,18 +1,26 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useQuery, useQueryClient, UseQueryResult } from '@tanstack/react-query';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import type { ContentItem } from '#/src/types/ContentItem';
 import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { ChartType } from '#/src/types/ChartType';
 import { getContentItemQueryKey } from '#/src/queries/useContentItemQuery';
-import { getUpdateContentItemSpecsMutationQueryKey } from '#/src/queries/useContentItemMutation';
 import httpClient from '#/src/api/backendHttpClient';
-import { useQueryResultPusher } from './useQueryResultPusher';
 import { getAdBreakdownResultQueryUrl } from './getAdBreakdownResultQueryUrl';
 import {
   getAdBreakdownResultQueryHash,
   getAdBreakdownResultQueryKey
 } from './getAdBreakdownResultQueryKey';
+import { useQueryResultPusher } from '#/src/queries/useAdBreakdownResultQuery/useQueryResultPusher';
+
+const request = (uuid: ContentItem['id'], type: ChartType) =>
+  httpClient.get(getAdBreakdownResultQueryUrl(uuid, type)).then((res) => {
+    if (res?.status === 'NOT_SET') {
+      throw new Error('Report is not ready');
+    }
+
+    return res;
+  });
 
 export function useAdBreakdownResultQuery(
   model: AdBreakdownModel,
@@ -27,76 +35,53 @@ export function useAdBreakdownResultQuery(
     selectedChart = model.modelData.config.selectedVisualization;
   }
 
+  const queryClient = useQueryClient();
+  const report = queryClient.getQueryData<ContentItem>(getContentItemQueryKey(model.id));
+
   const hash = useMemo(
     () => getAdBreakdownResultQueryHash(model.modelData, selectedChart),
     [model.modelData, selectedChart]
   );
-
-  const [queryKey, setQueryKey] = useState(
-    model?.modelData
-      ? getAdBreakdownResultQueryKey(model.id, model.modelData, selectedChart, hash)
-      : []
+  const lastHash = useMemo(
+    () => report?.specs && getAdBreakdownResultQueryHash(report?.specs, selectedChart),
+    [report?.specs, selectedChart]
   );
+  const lastUpdatedAt = useRef(report?.updatedAt);
+  const isWaitingForReportUpdate = lastHash !== hash && lastUpdatedAt.current === report?.updatedAt;
 
-  const queryClient = useQueryClient();
-  const report = queryClient.getQueryData<ContentItem>(getContentItemQueryKey(model.id));
-  const isContentItemMutating =
-    queryClient.isMutating({
-      mutationKey: getUpdateContentItemSpecsMutationQueryKey(model.id)
-    }) > 0;
+  const enabled = opts?.enabled !== false && Boolean(report?.specs) && !isWaitingForReportUpdate;
 
-  const query = useQuery<AdBreakdownResult>({
+  const queryKey =
+    model?.modelData &&
+    getAdBreakdownResultQueryKey(model.id, model.modelData, selectedChart, hash);
+
+  const query = useQuery<
+    AdBreakdownResult,
+    any,
+    any,
+    [string, ContentItem['id'], ChartType, number]
+  >({
+    enabled,
     queryKey,
-    queryFn: ({ queryKey }) =>
-      httpClient
-        .get(
-          getAdBreakdownResultQueryUrl(queryKey[1] as ContentItem['id'], queryKey[2] as ChartType)
-        )
-        .then((res) => {
-          if (res?.status === 'NOT_SET') {
-            throw new Error('Report is not ready');
-          }
-
-          return res;
-        }),
-    enabled: opts?.enabled !== false && Boolean(queryKey) && Boolean(report?.specs),
+    queryFn: ({ queryKey }) => request(queryKey[1], queryKey[2]),
     refetchOnWindowFocus: opts?.refetchOnWindowFocus
   });
-
-  const lastHash = useRef(hash);
   const lastData = useRef(query.data);
-  const lastUpdatedAt = useRef(report?.updatedAt);
-  const [loading, setLoading] = useState(
-    query.isLoading || (lastHash.current !== hash && isContentItemMutating)
-  );
 
   useEffect(() => {
-    if (query.isLoading || (lastHash.current !== hash && isContentItemMutating)) {
-      setLoading(true);
-    }
-  }, [isContentItemMutating, query.isLoading]);
+    lastUpdatedAt.current = report?.updatedAt;
+  }, [report?.updatedAt]);
 
   useEffect(() => {
     if (query.data) {
-      lastHash.current = hash;
       lastData.current = query.data;
-      setLoading(false);
     }
   }, [query.data]);
 
-  useEffect(() => {
-    const queryKey = model?.modelData
-      ? getAdBreakdownResultQueryKey(model.id, model.modelData, selectedChart, hash)
-      : [];
-
-    setQueryKey(queryKey);
-  }, [report?.updatedAt]);
-
-  useQueryResultPusher((query.data as AdBreakdownResult)?.workflowId, queryKey);
+  useQueryResultPusher(query.data?.workflowId, enabled ? queryKey : undefined);
 
   return {
     ...query,
-    // isLoading: loading,
     data: query.data || (opts?.keepPreviousData ? lastData.current : undefined)
   } as UseQueryResult<AdBreakdownResult>;
 }
