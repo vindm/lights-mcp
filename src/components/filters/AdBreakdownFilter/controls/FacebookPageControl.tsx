@@ -1,10 +1,10 @@
 import React from 'react';
 import { Select, SelectProps } from '#/packages/ui';
-import { useFindPromotedPages } from '#/src/api/datamodel';
-import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import { useFindPromotedPages } from '#/src/queries/useFindPromotedPages';
 
 export interface FacebookPageControlProps extends Omit<SelectProps, 'options'> {
-  modelValue: AdBreakdownModelValue;
+  modelValue: AdBreakdownSpecs;
 }
 
 export const FacebookPageControl: React.FC<FacebookPageControlProps> = (props) => {

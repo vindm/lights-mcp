@@ -4,11 +4,11 @@ import { BREAKDOWN_FIELDS } from '../constants';
 import { FacebookPageControl } from './FacebookPageControl';
 import { StringValueControl } from './StringValueControl';
 import { MetricValueControl } from './MetricValueControl';
-import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 
 export const ValueControl: React.FC<{
   fieldName: string;
-  modelValue: AdBreakdownModelValue;
+  modelValue: AdBreakdownSpecs;
   value: any;
   onChange: (value: any) => void;
   className?: string;

@@ -1,17 +1,17 @@
 import React, { useMemo, useRef } from 'react';
 import { classNames, MenuKey } from '#/packages/ui';
-import type { ModelFields } from '#/src/api/datamodel';
 import type { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
 import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
 import { useAdsCreativesForSuggestions } from './useAdsCreativesForSuggestions';
 import { useOptimizationMetrics } from './useOptimizationMetrics';
 import { Result } from './Result';
-import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import { ModelField } from '#/src/types/ModelField';
 
 export const AdCreativeSuggestions: React.FC<{
   ad: AdCreative;
   asset?: AdCreativeAsset;
-  modelData: AdBreakdownModelValue;
+  modelData: AdBreakdownSpecs;
   isAssetsLoading?: boolean;
 }> = (props) => {
   const { ad, asset, isAssetsLoading, modelData } = props;
@@ -61,7 +61,7 @@ export const AdCreativeSuggestions: React.FC<{
           options={measurementOptions || []}
           selectedKeys={[metric as MenuKey].filter(Boolean)}
           selectionMode={'single'}
-          onAction={(val) => setMetric(val as ModelFields['propertyName'])}
+          onAction={(val) => setMetric(val as ModelField['propertyName'])}
         />
       </div>
 

@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers';
 import type { QueryClient } from '@tanstack/react-query';
 import type { Workspace } from '#/src/types/Workspace';
-import { fetchApi } from '#/src/api/fetchApi';
+import { serverFetch } from '#/src/api/serverFetch';
 import { getWorkspaceQueryKey, getWorkspaceQueryUrl } from '#/src/queries/useWorkspaceQuery';
 import { getWorkspacesQueryKey, getWorkspacesQueryUrl } from '#/src/queries/useWorkspacesQuery';
 
@@ -20,12 +20,11 @@ export const getServerSession = async (queryClient: QueryClient) => {
     workspaceId &&
       queryClient.fetchQuery<Workspace>({
         queryKey: getWorkspaceQueryKey(workspaceId),
-        queryFn: ({ queryKey }) =>
-          fetchApi(getWorkspaceQueryUrl(queryKey[1] as Workspace['id'])).then((res) => res.json())
+        queryFn: ({ queryKey }) => serverFetch(getWorkspaceQueryUrl(queryKey[1] as Workspace['id']))
       }),
     await queryClient.fetchQuery<Workspace[]>({
       queryKey: getWorkspacesQueryKey(),
-      queryFn: () => fetchApi(getWorkspacesQueryUrl()).then((res) => res.json())
+      queryFn: () => serverFetch(getWorkspacesQueryUrl())
     })
   ]);
 

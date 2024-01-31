@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { getMeasurementOptions, ModelFields } from '#/src/api/datamodel';
 import { AdCreativeAsset, AdCreativeAssetType } from '#/src/types/AdCreative';
-import { FieldRenderFormat } from '#/src/types/ModelField';
-import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
+import { FieldRenderFormat, ModelField } from '#/src/types/ModelField';
+import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
+import { getMeasurementOptions } from '#/src/components/metrics/utils';
 
 export const useOptimizationMetrics = (props: {
-  modelData: AdBreakdownModelValue;
+  modelData: AdBreakdownSpecs;
   asset?: AdCreativeAsset;
 }) => {
   const { modelData, asset } = props;
@@ -27,7 +27,7 @@ export const useOptimizationMetrics = (props: {
       ? parentModalSortField
       : 'ctr';
 
-  const [metric, setMetric] = useState<ModelFields['propertyName'] | undefined>(initialMetric);
+  const [metric, setMetric] = useState<ModelField['propertyName'] | undefined>(initialMetric);
 
   const selectedField = modelFields?.find((f) => f.propertyName === metric);
 

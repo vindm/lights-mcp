@@ -2,19 +2,19 @@ import React, { useMemo, useState } from 'react';
 import { PlusIcon } from '@heroicons/react/20/solid';
 import {
   Dropdown,
-  DropdownProps,
   DropdownMenu,
   DropdownMenuProps,
   DropdownMenuSearchField,
-  MenuSearchEmptyResult,
-  MenuKey,
-  IMenuItemsGroup,
+  DropdownProps,
   IMenuItem,
-  matchMenuItem
+  IMenuItemsGroup,
+  matchMenuItem,
+  MenuKey,
+  MenuSearchEmptyResult
 } from '#/packages/ui';
 import { getMetricCardDataFromField, MetricCard } from './MetricCard';
 
-type MetricsDropdownOption = {
+export type MetricsDropdownOption = {
   value: MenuKey;
   label: string;
   disabled?: boolean;

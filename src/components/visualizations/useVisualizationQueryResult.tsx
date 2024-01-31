@@ -1,16 +1,19 @@
 import { useEffect, useState } from 'react';
-import { AdBreakdownResult, useGetQueryResult } from '#/src/api/datamodel';
 import prepareDataForVisualization from '#/src/utils/prepareDataForVisualization';
 import { ChartType } from '#/src/types/ChartType';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownModel, AdBreakdownSpecsVisualization } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
+import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
+import { Breakdown } from '#/src/types/Breakdown';
 
 type VisualizationState = {
   data: Record<string, any>[];
   keys: string[];
   measurements: string[];
-  loadedBreakdown: string;
+  loadedBreakdown: Breakdown;
   includeThumbnail: boolean;
   visualizedItems?: string[];
+  visualization: AdBreakdownSpecsVisualization;
 };
 
 const getState = (
@@ -20,12 +23,12 @@ const getState = (
   getKeys?: (state: VisualizationState) => string[]
 ) => {
   const state = {} as VisualizationState;
-  const visualizedItems = model.modelData.visualizedItems || [];
+  const visualizedItems = model.modelData.config.selectedRows || [];
 
   state.includeThumbnail = model.includeThumbnail();
-  state.loadedBreakdown = model.modelData.breakdown;
-  state.visualizedItems = model.modelData.visualizedItems;
-  state.measurements = model.modelData.vizMeasurements[type] || [];
+  state.loadedBreakdown = model.modelData.config.breakdown;
+  state.visualizedItems = model.modelData.config.selectedRows;
+  state.visualization = model.modelData.visualizations[type];
 
   state.data = prepareDataForVisualization(
     queryResult
@@ -51,19 +54,25 @@ const getState = (
 };
 
 export const useVisualizationQueryResult = (props: {
-  type: ChartType;
   model: AdBreakdownModel;
+  type?: ChartType;
   isModelUpdating?: boolean;
   getKeys?: (state: VisualizationState) => string[];
 }): VisualizationState & {
   isLoading: boolean;
   result?: AdBreakdownResult;
 } => {
-  const { type, model, isModelUpdating, getKeys } = props;
+  const {
+    model,
+    type = model.modelData.config.selectedVisualization,
+    isModelUpdating,
+    getKeys
+  } = props;
 
-  const { data: result, isLoading: isDataLoading } = useGetQueryResult(model, type, {
-    enabled: Boolean(model.modelData.visualizedItems)
+  const { data: result, isLoading: isDataLoading } = useAdBreakdownResultQuery(model, type, {
+    enabled: Boolean(model.modelData.config.selectedRows)
   });
+
   const queryResult = result?.result;
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -74,13 +83,13 @@ export const useVisualizationQueryResult = (props: {
   useEffect(() => {
     setIsLoading(true);
 
-    if (queryResult && !isModelUpdating && !isDataLoading) {
+    if (queryResult) {
       const state = getState(model, type, queryResult, getKeys);
 
       setState(state);
       setIsLoading(false);
     }
-  }, [queryResult, isModelUpdating, isDataLoading]);
+  }, [queryResult]);
 
   return {
     ...state,

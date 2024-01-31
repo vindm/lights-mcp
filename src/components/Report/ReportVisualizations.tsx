@@ -1,6 +1,5 @@
-import React from 'react';
-import { LoaderOverlay } from '#/packages/ui';
-import { getMeasurementOptions } from '#/src/api/datamodel';
+import React, { useMemo } from 'react';
+import { LoaderOverlay, useWhyDidYouUpdate } from '#/packages/ui';
 import { ChartType } from '#/src/types/ChartType';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData';
@@ -12,6 +11,7 @@ import { AdBreakdownTable } from '#/src/components/visualizations/AdBreakdownTab
 import { ChartLayout } from '#/src/components/visualizations/ChartLayout';
 import { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
+import { getMeasurementOptions } from '#/src/components/metrics/utils';
 
 export const ReportVisualizations: React.FC<{
   model: AdBreakdownModel;
@@ -35,41 +35,40 @@ export const ReportVisualizations: React.FC<{
   } = props;
 
   const modelValue = model.modelData;
-  const selectedChartType = modelValue.selectedChartType;
+  const selectedVisualization = modelValue.config?.selectedVisualization;
 
-  const { data: modelFields } = useModelFieldsQuery(modelValue.adsAccountId);
+  const { data: modelFields } = useModelFieldsQuery(modelValue.config?.adsAccountId);
 
-  const measurementOptions = getMeasurementOptions(modelFields);
+  const measurementOptions = useMemo(() => getMeasurementOptions(modelFields), [modelFields]);
 
   const {
     data: tableData,
     isLoading,
     visualizedItemsLimit,
     visualizedItemsColorScale
-  } = useVisualizationData({
-    model,
-    selectedChartType
-  });
+  } = useVisualizationData({ model });
 
   const {
     visualizedMeasurements,
     visualizedMeasurementsLimit,
     visualizedMeasurementsColorScale,
     handleVisualizedMetricsChanged
-  } = useVisualizationMeasurements({ model, selectedChartType });
+  } = useVisualizationMeasurements({ model });
 
-  const isEmptyFiltered = !isLoading && !tableData?.result.length && modelValue.filters?.length > 0;
+  const isEmptyFiltered =
+    !isLoading && !tableData?.result.length && modelValue.config.filters?.length > 0;
 
   return (
     <div>
-      {isReportLoading || !selectedChartType ? (
-        <ChartLayout chartOptions={<MetricsTagsPlaceholder count={1} />}>
-          <div style={{ minHeight: height }} className={'relative'}>
-            <LoaderOverlay isLoading={isReportLoading} duration={5} />
-          </div>
-        </ChartLayout>
-      ) : null}
-      {selectedChartType === ChartType.BAR && !isReportLoading && (
+      {/*{isReportLoading || !selectedVisualization ? (*/}
+      {/*  <ChartLayout chartOptions={<MetricsTagsPlaceholder count={1} />}>*/}
+      {/*    <div style={{ minHeight: height }} className={'relative'}>*/}
+      {/*      <LoaderOverlay isLoading={isReportLoading} duration={5} />*/}
+      {/*    </div>*/}
+      {/*  </ChartLayout>*/}
+      {/*) : null}*/}
+
+      {selectedVisualization === ChartType.BAR && !isReportLoading && (
         <BarChart
           model={model}
           modelFields={modelFields || []}
@@ -87,10 +86,11 @@ export const ReportVisualizations: React.FC<{
           openMedia={openMedia}
         />
       )}
-      {selectedChartType === ChartType.LINE && !isReportLoading && (
+
+      {selectedVisualization === ChartType.LINE && !isReportLoading && (
         <LineChart
           model={model}
-          modelFields={modelFields || []}
+          modelFields={modelFields}
           isEmptyFiltered={isEmptyFiltered}
           isModelUpdating={isLoading}
           measurementOptions={measurementOptions}
@@ -103,7 +103,8 @@ export const ReportVisualizations: React.FC<{
           openMedia={openMedia}
         />
       )}
-      {selectedChartType === ChartType.GALLERY && !isReportLoading && (
+
+      {selectedVisualization === ChartType.GALLERY && !isReportLoading && (
         <GalleryChart
           model={model}
           modelFields={modelFields || []}
@@ -123,16 +124,16 @@ export const ReportVisualizations: React.FC<{
 
       <div className='mt-6 -mr-10'>
         <AdBreakdownTable
-          data={tableData}
+          data={tableData?.result}
           disabled={disabled}
           countAdId={countAdId}
           loading={isLoading}
           model={model}
-          modelFields={modelFields || []}
+          modelFields={modelFields}
           width={width}
           visualizedItemsLimit={visualizedItemsLimit}
           visualizedItemsColorScale={visualizedItemsColorScale}
-          measurementOptions={measurementOptions || []}
+          measurementOptions={measurementOptions}
           visualizedMeasurements={visualizedMeasurements}
           visualizedMeasurementsLimit={visualizedMeasurementsLimit}
           visualizedMeasurementsColorScale={visualizedMeasurementsColorScale}

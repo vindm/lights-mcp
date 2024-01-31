@@ -1,10 +1,10 @@
-import { fetchApi } from '#/src/api/fetchApi';
+import { serverFetch } from '#/src/api/serverFetch';
 
 export const dynamic = 'force-dynamic'; // no caching
 
 async function handler(request: Request): Promise<Response> {
   // Forward the request and return the response
-  return fetchApi(request);
+  return serverFetch(request, { pure: true });
 }
 
 export const GET = handler;

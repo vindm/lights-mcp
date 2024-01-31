@@ -3,21 +3,14 @@ import React from 'react';
 import { Button as AriaButton, Tag, TagGroup, TagList } from 'react-aria-components';
 import { XMarkIcon } from '@heroicons/react/20/solid';
 import { classNames, Button, Tooltip, Skeleton, MenuKey } from '#/packages/ui';
-import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
+import { MetricsDropdown, MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { getMetricCardDataFromField, MetricCard } from '#/src/components/metrics/MetricCard';
-
-interface Option {
-  value: string;
-  label: string;
-  description?: string;
-  group?: string;
-}
 
 type MeasurementTagsProps = {
   value?: Array<string>;
   onChange: (value: Array<string>) => void;
   className?: string;
-  options: Array<Option>;
+  options: MetricsDropdownOption[];
   colorScale?: (key: string) => string;
   limit?: number;
   disabled?: boolean;

@@ -1,7 +1,7 @@
 import React from 'react';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import getQueryClient from '#/src/utils/getQueryClient';
-import { fetchApi } from '#/src/api/fetchApi';
+import { serverFetch } from '#/src/api/serverFetch';
 import { getMembersQueryKey, getMembersQueryUrl } from '#/src/queries/useMembersQuery';
 import { getWorkspaceId } from '#/src/api/serverSession';
 import { PageContent } from './content';
@@ -16,7 +16,7 @@ export default async function Page() {
   if (workspaceId) {
     await queryClient.prefetchQuery({
       queryKey: getMembersQueryKey(workspaceId),
-      queryFn: () => fetchApi(getMembersQueryUrl(workspaceId)).then((res) => res.json())
+      queryFn: () => serverFetch(getMembersQueryUrl(workspaceId))
     });
   }
 

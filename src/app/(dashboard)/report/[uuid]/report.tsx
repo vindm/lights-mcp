@@ -3,9 +3,9 @@ import React, { useEffect } from 'react';
 import ContentEditable, { ContentEditableEvent } from 'react-contenteditable';
 import { Report } from '#/src/components/Report/Report';
 import { PageHeader } from '#/src/components/Page/PageHeader';
-import { Skeleton, useDebouncedAsync } from '#/packages/ui';
+import { Skeleton, useDebouncedAsync, useWhyDidYouUpdate } from '#/packages/ui';
 import { ShareReportButton } from '#/src/components/Report/ShareReportButton';
-import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { useContentItemQuery } from '#/src/queries/useContentItemQuery';
 import {
   useUpdateContentItemSpecsMutation,
@@ -33,7 +33,7 @@ export function DashboardReport(props: PageProps) {
   const isLoading = !report;
   const data = (
     !report?.specs || Array.isArray(report?.specs) ? {} : report?.specs
-  ) as AdBreakdownModelValue;
+  ) as AdBreakdownSpecs;
 
   useEffect(() => {
     if (report?.id && document.activeElement != nameInputRef.current && report?.name == '') {
@@ -48,10 +48,10 @@ export function DashboardReport(props: PageProps) {
   }, [report?.name]);
 
   const debouncedNameOnChange = useDebouncedAsync(async (e: ContentEditableEvent) => {
-    updateReportInfo.mutateAsync({ name: e.target.value });
+    updateReportInfo.mutate({ name: e.target.value });
   });
   const debouncedUpdateDescription = useDebouncedAsync(async (e: ContentEditableEvent) => {
-    updateDescription.mutateAsync(e.target.value);
+    updateDescription.mutate(e.target.value);
   });
 
   if (isError || error) {
@@ -65,7 +65,7 @@ export function DashboardReport(props: PageProps) {
   }
 
   return (
-    <div key={uuid} className='relative'>
+    <div className='relative'>
       <PageHeader
         title={
           <Skeleton active={isLoading}>
@@ -99,6 +99,7 @@ export function DashboardReport(props: PageProps) {
 
       <Report
         loading={isLoading}
+        id={report?.id}
         block={isLoading ? null : data}
         updateFunction={updateData.mutateAsync}
       />

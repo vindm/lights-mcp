@@ -12,7 +12,7 @@ export default function useStreamQueryFn(props: {
   const queryClient = useQueryClient();
   const abortControllerRef = useRef<AbortController | null>();
 
-  const { mutate, error, isLoading } = useMutation({
+  const { mutate, error, isPending } = useMutation({
     mutationKey: queryKey,
     mutationFn: async () => {
       if (abortControllerRef.current) {
@@ -39,7 +39,7 @@ export default function useStreamQueryFn(props: {
     return '';
   }, [mutate]);
 
-  return { queryFn, error, isLoading };
+  return { queryFn, error, isLoading: isPending };
 }
 
 async function* getCompletion(

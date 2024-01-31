@@ -4,7 +4,23 @@ import { fetchAuthSession, fetchUserAttributes } from 'aws-amplify/auth/server';
 
 export const API_URL = process.env.BACKEND_BASE_URL || '';
 
-export const fetchApi = async (request: string | Request) => {
+const defaultOnFetchError = (error: any) => {
+  return null;
+};
+const defaultOnFetchSuccess = (data: any) => {
+  return data;
+};
+
+export const serverFetch = async (
+  request: string | Request,
+  opts?: {
+    pure?: boolean;
+    onError?: (err: any) => any;
+    onSuccess?: (data: any) => any;
+  }
+) => {
+  const { pure, onError = defaultOnFetchError, onSuccess = defaultOnFetchSuccess } = opts || {};
+
   if (typeof request === 'string') {
     request = new Request(
       request.startsWith('/') ? `${process.env.BACKEND_BASE_URL}${request}` : request
@@ -26,7 +42,21 @@ export const fetchApi = async (request: string | Request) => {
     body
   });
 
-  return fetch(newRequest);
+  if (pure) {
+    return fetch(newRequest);
+  }
+
+  return fetch(newRequest)
+    .then((res) => res.json())
+    .then((data) => {
+      if (data.error) {
+        return onError(data.error);
+      }
+      return onSuccess(data);
+    })
+    .catch((error) => {
+      return onError(error);
+    });
 };
 
 export const getApiRequestHeaders = async () => {

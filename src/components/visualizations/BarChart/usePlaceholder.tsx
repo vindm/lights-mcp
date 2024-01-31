@@ -1,30 +1,20 @@
 import { useMemo } from 'react';
+import type { Breakdown } from '#/src/types/Breakdown';
+import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
-import { FieldQuery } from '#/src/types/FieldQuery';
 
-export const usePlaceholder = (props) => {
+export const usePlaceholder = (props: {
+  count: number;
+  breakdown: Breakdown;
+  model: AdBreakdownModel;
+}) => {
   const { count, breakdown, model } = props;
 
   const placeholderKeys = useMemo(
     () =>
       model
-        ? model
-            .compileForViz(ChartType.BAR)
-            .fields.filter((it: FieldQuery) => !['FILTER', 'SORT'].includes(it.type))
-            .map((it: FieldQuery) => it.name)
-            .filter(
-              (it: FieldQuery['name']) =>
-                ![
-                  'adsetName',
-                  'campaignName',
-                  'thumbnailUrl',
-                  'largeThumbnailUrl',
-                  'facebookPageName',
-                  'countAdId',
-                  'adName',
-                  breakdown
-                ].includes(it)
-            )
+        ? model.getAxisColumns(AxisAssignment.Y, ChartType.BAR).map((it) => it.propertyName)
         : ['key-1', 'key-2'],
     [model, breakdown]
   );
@@ -40,7 +30,7 @@ export const usePlaceholder = (props) => {
   };
 };
 
-const getPlaceholderData = (count, breakdown, keys) => {
+const getPlaceholderData = (count: number, breakdown: Breakdown, keys: string[]) => {
   return new Array(count).fill('').map((_, i) => ({
     [breakdown]: 'placeholder' + i,
     ...keys.reduce(

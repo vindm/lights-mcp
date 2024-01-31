@@ -1,12 +1,11 @@
 import React from 'react';
 import { Skeleton } from '#/packages/ui';
-import { ModelFields } from '#/src/api/datamodel';
 import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
-import { FieldRenderFormat } from '#/src/types/ModelField';
+import { FieldRenderFormat, ModelField } from '#/src/types/ModelField';
 
 export const InsightsMetricsList: React.FC<{
   items: { key: string; value: any; name?: string }[];
-  modelFields?: ModelFields[];
+  modelFields?: ModelField[];
   loading?: boolean;
 }> = (props) => {
   const { items, modelFields, loading } = props;

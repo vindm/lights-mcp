@@ -5,7 +5,7 @@ import { getCurrentUser } from '@aws-amplify/auth/server';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import { runWithAmplifyServerContext } from '#/src/utils/amplifyServerUtils';
 import getQueryClient from '#/src/utils/getQueryClient';
-import { fetchApi } from '#/src/api/fetchApi';
+import { serverFetch } from '#/src/api/serverFetch';
 import {
   getContentItemsQueryKey,
   getContentItemsQueryUrl
@@ -41,11 +41,11 @@ export default async function Layout(props: LayoutProps) {
     await Promise.all([
       queryClient.prefetchQuery({
         queryKey: getContentItemsQueryKey(workspace.id),
-        queryFn: () => fetchApi(getContentItemsQueryUrl(workspace.id)).then((res) => res.json())
+        queryFn: () => serverFetch(getContentItemsQueryUrl(workspace.id))
       }),
       queryClient.prefetchQuery({
         queryKey: getAdAccountsQueryKey(workspace.id),
-        queryFn: () => fetchApi(getAdAccountsQueryUrl(workspace.id)).then((res) => res.json())
+        queryFn: () => serverFetch(getAdAccountsQueryUrl(workspace.id))
       })
     ]);
   }

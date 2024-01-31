@@ -7,20 +7,25 @@ import {
   getSortedRowModel,
   useReactTable
 } from '@tanstack/react-table';
-import { classNames, pluralize, objectHash, useScrollSync, Tooltip, Skeleton } from '#/packages/ui';
-import { AdBreakdownResult, MeasurementOption, ModelFields } from '#/src/api/datamodel';
-import { FieldQuery } from '#/src/types/FieldQuery';
+import {
+  classNames,
+  LoaderOverlay,
+  pluralize,
+  Skeleton,
+  Tooltip,
+  useScrollSync
+} from '#/packages/ui';
 import { Breakdown } from '#/src/types/Breakdown';
-import { ChartType } from '#/src/types/ChartType';
-import { FieldRenderFormat } from '#/src/types/ModelField';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import type { ModelField } from '#/src/types/ModelField';
+import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
+import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
 import {
   getMetricCardDataFromField,
   MetricCard,
   MetricCardProps
 } from '#/src/components/metrics/MetricCard';
-import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
+import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { Thumbnail } from '#/src/components/Thumbnail';
 import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
 import { DEFAULT_SELECTED_ITEMS_COUNT } from '../utils';
@@ -33,24 +38,31 @@ import {
   getHeaderSize,
   getPlaceholderData
 } from './utils';
-import { MeasurementSelectionCheckbox } from './MeasurementSelectionCheckbox';
+import { useTableSort } from './useTableSort';
+import { useTableRowsSelection } from './useTableRowsSelection';
+import { AdBreakdownTableBar } from './AdBreakdownTableBar';
 import { ItemSelectionCheckbox } from './ItemSelectionCheckbox';
 import { AllItemsSelectionCheckbox } from './AllItemsSelectionCheckbox';
+import { MeasurementSelectionCheckbox } from './MeasurementSelectionCheckbox';
 import { ColSorter } from './ColSorter';
 import { ColResizer } from './ColResizer';
 import { CellSkeleton } from './CellSkeleton';
+import { createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils';
+import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 
 const columnHelper = createColumnHelper<any>();
 
-const excludedDimensions = ['countAdId', 'thumbnailUrl', 'largeThumbnailUrl'];
+const excludedDimensions = ['countAdId', 'thumbnailUrl', 'largeThumbnailUrl', 'assetType'];
+
+const EMPTY_DATA: [] = [];
 
 interface AdBreakdownTableProps {
-  data?: AdBreakdownResult;
+  data?: AdBreakdownResult['result'];
   loading?: boolean;
   disabled?: boolean;
   model: AdBreakdownModel;
-  modelFields?: ModelFields[];
-  measurementOptions: MeasurementOption[];
+  modelFields?: ModelField[];
+  measurementOptions?: MetricsDropdownOption[];
   width: number;
   countAdId?: number;
   visualizedItemsLimit: number;
@@ -77,61 +89,63 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     visualizedMeasurementsColorScale,
     onVisualizedMeasurementsChanged,
     countAdId = DEFAULT_SELECTED_ITEMS_COUNT,
+    width,
+    disabled,
     openData,
     openMedia
   } = props;
 
   const modelData = model.modelData;
+  const modelColumns = modelData.columns;
+  const includeThumbnail = model.includeThumbnail();
 
-  const dataFields: ModelFields[] = useMemo(() => {
-    const fields = model
-      .compileForViz(ChartType.TABLE)
-      .fields.filter((it: FieldQuery) => !['FILTER', 'SORT'].includes(it.type))
-      .map((it: FieldQuery) => it.name)
-      .filter((it: FieldQuery['name']) => !excludedDimensions.includes(it));
+  const dataFields = useMemo<ModelField[]>(() => {
+    const fields: AdBreakdownSpecsColumn['propertyName'][] = modelColumns
+      .filter((column) => !excludedDimensions.includes(column.propertyName))
+      .map((column) => column.propertyName)
+      .sort((propertyName) => (propertyName === modelData.config.breakdown ? -1 : 1));
 
-    const dataFields = fields
-      .map((k: FieldQuery['name']) => (modelFields || []).find((it) => k == it.propertyName))
-      .filter(Boolean);
+    const dataFields =
+      modelFields &&
+      (fields
+        .map((k) => modelFields.find((it) => k == it.propertyName))
+        .filter(Boolean) as ModelField[]);
 
-    return dataFields?.length ? dataFields : buildPlaceholderDataFields(fields);
-  }, [model, modelFields]);
+    return dataFields?.length ? dataFields : (buildPlaceholderDataFields(fields) as ModelField[]);
+  }, [modelColumns, modelFields]);
 
   const columns = useMemo(
     () =>
-      dataFields.map((it: ModelFields, i: number) =>
+      dataFields.map((it: ModelField, i: number) =>
         columnHelper.accessor(it.propertyName, {
-          size: getFieldDefaultColumnSize(i, dataFields, props.width),
+          size: getFieldDefaultColumnSize(i, dataFields, width),
           meta: { label: it.name, tip: getMetricCardDataFromField(it) },
-          header: () => {
-            if (it.propertyName == 'thumbnailUrl') {
-              return '';
-            }
-            return it.name;
-          },
-          cell: (info) => {
-            return getFullMetricValueLabel(info.getValue(), it.renderFormat as FieldRenderFormat);
-          }
+          header: () => (it.propertyName == 'thumbnailUrl' ? '' : it.name),
+          cell: (info) => getFullMetricValueLabel(info.getValue(), it.renderFormat)
         })
       ),
-    [dataFields, props.width]
+    [dataFields, width]
   );
 
-  const sort1 = Array.isArray(modelData.sort) ? modelData.sort : [modelData.sort];
-  const sortMemo = useMemo(
-    () => sort1.map((it) => ({ id: it.field, desc: it.direction == 'DESC' })),
-    [objectHash(sort1)]
-  );
-
-  const queryResultMemo = useMemo(() => queryResult?.result || [], [queryResult]);
-
+  const showPlaceholder = !modelData.config.selectedRows || (isLoading && !queryResult);
   const placeholderData = useMemo(
     () => getPlaceholderData(dataFields, countAdId),
     [dataFields, countAdId]
   );
 
+  const firstRef = useRef(null);
+  const secondRef = useRef(null);
+  const thirdRef = useRef(null);
+  const [handleScrollFirst, handleScrollSecond, handleScrollThird] = useScrollSync([
+    firstRef,
+    secondRef,
+    thirdRef
+  ]);
+
+  const { sortConfig, handleSortChange } = useTableSort({ model });
+
   const table = useReactTable({
-    data: isLoading ? placeholderData : queryResultMemo,
+    data: (showPlaceholder ? placeholderData : queryResult) || EMPTY_DATA,
     columns,
     defaultColumn: {
       minSize: 50,
@@ -142,99 +156,39 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     state: {
-      sorting: sortMemo
+      sorting: sortConfig
     },
     manualSorting: true,
-    onSortingChange: (sort) => {
-      if (typeof sort == 'function') {
-        const newSort = sort(sortMemo);
-        model.setSorting(
-          newSort.map((it) => ({ field: it.id, direction: it.desc ? 'DESC' : 'ASC' }))
-        );
-      } else {
-        model.setSorting(sort.map((it) => ({ field: it.id, direction: it.desc ? 'DESC' : 'ASC' })));
-      }
-    }
+    onSortingChange: handleSortChange
   });
 
   const headerGroups = table.getHeaderGroups();
   const rowModel = table.getRowModel();
+  const rowsLength = rowModel.rows.length;
 
-  const firstRef = useRef(null);
-  const secondRef = useRef(null);
-  const thirdRef = useRef(null);
+  const breakdown = modelData.config.breakdown;
+  const visualizedItems = modelData.config.selectedRows;
 
-  const [handleScrollFirst, handleScrollSecond, handleScrollThird] = useScrollSync([
-    firstRef,
-    secondRef,
-    thirdRef
-  ]);
-
-  const handleItemSelection = (items: any[]) => {
-    const rows = table.getSortedRowModel().rows;
-
-    model.setVisualizedItems(
-      [...items].sort((a, b) => {
-        return rows.findIndex((row) => row.original[modelData.breakdown] === a.breakDown) >
-          rows.findIndex((row) => row.original[modelData.breakdown] === b.breakDown)
-          ? 1
-          : -1;
-      })
-    );
-  };
-
-  const handleAllItemsSelection = (isSelected: boolean) => {
-    model.setVisualizedItems(
-      isSelected
-        ? table
-            .getSortedRowModel()
-            .rows.slice(0, DEFAULT_SELECTED_ITEMS_COUNT)
-            .map((it) => it.original[model.modelData.breakdown])
-        : []
-    );
-  };
+  const { handleRowsSelection, handleAllRowsSelection } = useTableRowsSelection({ model, table });
 
   return (
     <div className='inline-block w-full align-middle rounded'>
-      {measurementOptions && !props.disabled && (
-        <div
+      {measurementOptions && !disabled && (
+        <AdBreakdownTableBar
           ref={thirdRef}
           onScroll={handleScrollThird}
-          className={'overflow-x-auto no-scrollbar pr-10'}
-        >
-          <div
-            className='flex gap-1 bg-gray-50 border border-b-0 border-l-0 border-neutral-2 rounded-t'
-            style={{
-              width:
-                headerGroups.reduce(
-                  (acc, headerGroup) =>
-                    acc +
-                    headerGroup.headers.reduce(
-                      (acc, header, i) => acc + getHeaderSize(i, headerGroup.headers, props.width),
-                      0
-                    ),
-                  0
-                ) || '100%'
-            }}
-          >
-            <div className={'sticky left-0 z-20 p-2 border-l rounded-t'}>
-              <MetricsDropdown
-                selectionMode={'multiple'}
-                options={measurementOptions}
-                selectedKeys={model.modelData.vizMeasurements.TABLE}
-                onSelectionChange={(keys) => {
-                  model.setVizMeasurements(ChartType.TABLE, Array.of(...keys));
-                }}
-              />
-            </div>
-          </div>
-        </div>
+          width={width}
+          model={model}
+          table={table}
+          measurementOptions={measurementOptions}
+        />
       )}
       <div className='relative'>
+        <LoaderOverlay isLoading={isLoading && !showPlaceholder} />
         <table className='block relative w-full border-spacing-0'>
           <thead
-            onScroll={handleScrollFirst}
             ref={firstRef}
+            onScroll={handleScrollFirst}
             className={'block sticky top-0 w-full z-20 overflow-x-auto no-scrollbar pr-10'}
           >
             {headerGroups.map((headerGroup) => (
@@ -246,7 +200,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                   return (
                     <th
                       key={header.id}
-                      style={{ width: getHeaderSize(i, headerGroup.headers, props.width) }}
+                      style={{ width: getHeaderSize(i, headerGroup.headers, width) }}
                       className={classNames(
                         'text-gray-500 hover:bg-gray-50',
                         'bg-gray-50 text-left p-0 text-xs font-semibold',
@@ -259,30 +213,28 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                           'border-t border-r border-neutral-2',
                           isLastHeader ? 'rounded-br' : '',
                           isFirstHeader ? 'border-l border-neutral-2 rounded-bl' : '',
-                          props.disabled && isLastHeader ? 'rounded-r' : '',
-                          props.disabled && isFirstHeader ? 'rounded-l' : ''
+                          disabled && isLastHeader ? 'rounded-r' : '',
+                          disabled && isFirstHeader ? 'rounded-l' : ''
                         )}
                       >
                         <div
                           className={classNames(
                             'flex items-center w-full truncate gap-1 h-full px-3',
-                            !props.disabled &&
-                              header.column.getCanSort() &&
-                              'cursor-pointer select-none'
+                            !disabled && header.column.getCanSort() && 'cursor-pointer select-none'
                           )}
                           onClick={
-                            !props.disabled && header.column.getCanSort()
+                            !disabled && header.column.getCanSort()
                               ? header.column.getToggleSortingHandler()
                               : undefined
                           }
                         >
                           {isFirstHeader ? (
                             <AllItemsSelectionCheckbox
-                              isLoading={isLoading}
-                              isDisabled={props.disabled}
-                              label={header.column.columnDef.meta?.label}
-                              visualizedItems={modelData.visualizedItems}
-                              onChange={handleAllItemsSelection}
+                              isLoading={showPlaceholder}
+                              isDisabled={disabled}
+                              label={(header.column.columnDef.meta as { label: string })?.label}
+                              visualizedItems={visualizedItems}
+                              onChange={handleAllRowsSelection}
                             />
                           ) : (
                             <div
@@ -291,22 +243,27 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                               {NOT_MEASURABLE_MODEL_FIELDS.includes(header.id) ? null : (
                                 <MeasurementSelectionCheckbox
                                   itemId={header.id}
-                                  isLoading={isLoading}
-                                  isDisabled={props.disabled}
+                                  isLoading={showPlaceholder}
+                                  isDisabled={disabled}
                                   limit={
                                     visualizedMeasurementsLimit === 1
                                       ? Infinity
                                       : visualizedMeasurementsLimit
                                   }
-                                  visualizedMeasurements={visualizedMeasurements}
+                                  visualizedMeasurements={model
+                                    .getAxisColumns(AxisAssignment.Y)
+                                    .map((col) => col.propertyName)}
                                   color={visualizedMeasurementsColorScale(header.id)}
                                   onChange={(isSelected) => {
-                                    onVisualizedMeasurementsChanged(
+                                    const selected = model.getAxisColumns(AxisAssignment.Y);
+
+                                    model.setAxisColumns(
                                       isSelected
                                         ? visualizedMeasurementsLimit === 1
                                           ? [header.id]
-                                          : [...visualizedMeasurements, header.id]
-                                        : visualizedMeasurements.filter((it) => it !== header.id)
+                                          : [...selected, header.id]
+                                        : selected.filter((it) => it.propertyName !== header.id),
+                                      AxisAssignment.Y
                                     );
                                   }}
                                 />
@@ -315,7 +272,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                                 className={'flex flex-1 h-full items-center truncate'}
                                 data-tooltip-id={`th-tooltip-${header.id}`}
                               >
-                                {isLoading ? (
+                                {showPlaceholder ? (
                                   <Skeleton width={'75%'} size={'2xs'} />
                                 ) : (
                                   <span className={'truncate'}>
@@ -328,7 +285,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                               </div>
                             </div>
                           )}
-                          {isLoading || props.disabled ? null : (
+                          {showPlaceholder || disabled ? null : (
                             <ColSorter sortDir={header.column.getIsSorted()} />
                           )}
                         </div>
@@ -351,12 +308,11 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
             className={'block overflow-x-auto pr-10'}
           >
             {rowModel.rows.map((row, rowIndex) => {
-              const rowsLength = rowModel.rows.length;
               const isLastRow = rowIndex === rowsLength - 1;
               const visibleCells = row.getVisibleCells();
 
               return (
-                <tr key={row.id} className={classNames('flex w-fit', 'border-b border-neutral-2')}>
+                <tr key={row.id} className={'flex w-fit border-b border-neutral-2'}>
                   {visibleCells.map((cell, cellIndex) => {
                     const isFirstCell = cellIndex === 0;
                     const isLastCell = cellIndex === visibleCells.length - 1;
@@ -364,7 +320,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                     return (
                       <td
                         key={cell.id}
-                        style={{ width: getCellSize(cellIndex, visibleCells, props.width) }}
+                        style={{ width: getCellSize(cellIndex, visibleCells, width) }}
                         className={classNames(
                           'truncate p-0 text-sm text-gray-900 ',
                           isFirstCell
@@ -382,28 +338,28 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                         {cell.getValue() === CELL_PLACEHOLDER ? (
                           <CellSkeleton
                             isFirstCell={isFirstCell}
-                            includeThumbnail={model.includeThumbnail()}
+                            includeThumbnail={includeThumbnail}
                           />
                         ) : isFirstCell ? (
                           <div className='flex shrink content-center border-r border-neutral-2 items-center'>
                             <div className={'mx-3 my-2'}>
                               <ItemSelectionCheckbox
                                 item={row.original}
-                                isDisabled={props.disabled}
+                                isDisabled={disabled}
                                 limit={visualizedItemsLimit}
-                                color={visualizedItemsColorScale(row.original[modelData.breakdown])}
-                                breakdown={modelData.breakdown}
-                                visualizedItems={modelData.visualizedItems}
-                                onVisualizedItemsChanged={handleItemSelection}
+                                color={visualizedItemsColorScale(row.original[breakdown])}
+                                breakdown={breakdown}
+                                visualizedItems={visualizedItems}
+                                onVisualizedItemsChanged={handleRowsSelection}
                               />
                             </div>
-                            {model.includeThumbnail() ? (
+                            {includeThumbnail ? (
                               <Thumbnail
                                 className={'w-12 h-12 mr-2 my-2 rounded'}
                                 src={row.original.thumbnailUrl}
                                 width={48}
                                 height={48}
-                                loading={isLoading}
+                                loading={showPlaceholder}
                                 onClick={() => openMedia?.(row.original)}
                               />
                             ) : null}
@@ -414,13 +370,11 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                               <span className={'truncate font-medium'}>
                                 {flexRender(cell.column.columnDef.cell, cell.getContext())}
                               </span>
-                              {modelData.breakdown !== Breakdown.AD_ID &&
-                                row.original.countAdId && (
-                                  <span className='text-gray-500'>
-                                    {row.original.countAdId}{' '}
-                                    {pluralize(row.original.countAdId, 'ad')}
-                                  </span>
-                                )}
+                              {breakdown !== Breakdown.AD_ID && row.original.countAdId && (
+                                <span className='text-gray-500'>
+                                  {row.original.countAdId} {pluralize(row.original.countAdId, 'ad')}
+                                </span>
+                              )}
                             </div>
                           </div>
                         ) : (
@@ -441,7 +395,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
 
         {headerGroups.map((headerGroup) =>
           headerGroup.headers.map((header) => {
-            const tip = header.column.columnDef.meta?.tip as MetricCardProps;
+            const tip = (header.column.columnDef.meta as { tip: MetricCardProps })?.tip;
 
             return tip ? (
               <Tooltip

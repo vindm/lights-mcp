@@ -29,7 +29,10 @@ const VIEWS_DECL = {
   }
 };
 
-export const ReportViewSwitcher = (props) => {
+export const ChartSwitcher: React.FC<{
+  value?: ChartType;
+  onChange?: (value: ChartType) => void;
+}> = (props) => {
   const { value, onChange } = props;
 
   const options = VIEWS.map((view, i) => {
@@ -38,5 +41,11 @@ export const ReportViewSwitcher = (props) => {
     return { id: view, Icon, title };
   });
 
-  return <ButtonGroup options={options} value={value} onChange={onChange} />;
+  return (
+    <ButtonGroup
+      options={options}
+      value={value as string}
+      onChange={(value) => onChange(value as ChartType)}
+    />
+  );
 };

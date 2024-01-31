@@ -1,12 +1,13 @@
 import React from 'react';
-import { ModelFields } from '#/src/api/datamodel';
+import { ModelField } from '#/src/types/ModelField';
+import { AdBreakdownSpecs, AdBreakdownSpecsSort } from '#/src/types/AdBreakdownModel';
 
 const checkboxSize = 30;
 const defaultCellSize = 150;
 
 export const getFieldDefaultColumnSize = (
   index: number,
-  fields: ModelFields[],
+  fields: ModelField[],
   parentWidth: number
 ) => {
   return index === 0
@@ -111,18 +112,18 @@ export const COL_SIZES = {
 } as Record<string, number>;
 
 export const CELL_PLACEHOLDER = 'LOADING';
-export const buildPlaceholderDataFields = (fields: ModelFields[], count = 5) =>
-  fields
-    ? fields.map((it: ModelFields) => ({
+export const buildPlaceholderDataFields = (fields: string[], count = 5): Partial<ModelField>[] =>
+  fields.length
+    ? fields.map((it) => ({
         propertyName: it
       }))
     : new Array(count).fill('').map((item, i) => ({
         propertyName: `placeholder_${i}`
       }));
 
-export const getPlaceholderData = (dataFields: ModelFields[], count: number) => {
+export const getPlaceholderData = (dataFields: ModelField[], count: number) => {
   const cells = dataFields.reduce(
-    (acc: Record<string, string>, field: ModelFields) => ({
+    (acc: Record<string, string>, field: ModelField) => ({
       ...acc,
       [field.propertyName]: CELL_PLACEHOLDER
     }),
@@ -130,4 +131,9 @@ export const getPlaceholderData = (dataFields: ModelFields[], count: number) => 
   );
 
   return new Array(count).fill(cells);
+};
+export const getTableSortConfig = (model: AdBreakdownSpecs) => {
+  const sort = Array.isArray(model.config.sort) ? model.config.sort : [model.config.sort];
+
+  return sort.filter(Boolean).map((it) => ({ id: it.propertyName, desc: it.direction == 'DESC' }));
 };

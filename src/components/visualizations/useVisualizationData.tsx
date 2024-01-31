@@ -1,79 +1,87 @@
 import { MutableRefObject, useEffect, useMemo, useRef, useState } from 'react';
 import { scaleOrdinal } from '@visx/scale';
-import { AdBreakdownResult, useGetQueryResult } from '#/src/api/datamodel';
 import { ChartType } from '#/src/types/ChartType';
-import { AdBreakdownModel, AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { DEFAULT_SELECTED_ITEMS_COUNT } from './utils';
+import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
+import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 
 export const useVisualizationData = (props: {
   model: AdBreakdownModel;
-  selectedChartType: ChartType;
   defaultSelectedCount?: number;
 }) => {
-  const { model, selectedChartType, defaultSelectedCount = DEFAULT_SELECTED_ITEMS_COUNT } = props;
+  const { model, defaultSelectedCount = DEFAULT_SELECTED_ITEMS_COUNT } = props;
 
-  const [loadedData, setLoadedData] = useState<AdBreakdownResult | undefined>(undefined);
-  const [processing, setProcessing] = useState(true);
+  // const [loadedData, setLoadedData] = useState<AdBreakdownResult | undefined>(undefined);
+  // const [processing, setProcessing] = useState(true);
 
   const lastResponseItems = useRef<string>('');
 
-  const { data, isLoading: isDataLoading } = useGetQueryResult(model, ChartType.TABLE, {
-    enabled: Boolean(model.modelData.selectedChartType)
+  const selectedVisualization = model.modelData.config?.selectedVisualization;
+  const selectedRows = model.modelData.config?.selectedRows;
+
+  const { data, isLoading } = useAdBreakdownResultQuery(model, ChartType.TABLE, {
+    enabled: Boolean(selectedVisualization),
+    keepPreviousData: true
   });
 
   const visualizedItemsColorScale = useMemo(
     () =>
       scaleOrdinal<string, string>({
-        domain: model.modelData.visualizedItems || [],
+        domain: selectedRows || [],
         range:
-          selectedChartType === ChartType.BAR
+          selectedVisualization === ChartType.BAR
             ? ['primary-5']
             : Array(8)
                 .fill('')
                 .map((_, i) => `accent-${i + 1}`)
       }),
-    [model.modelData.visualizedItems, selectedChartType]
+    [selectedRows, selectedVisualization]
   );
 
   useEffect(() => {
-    setProcessing(true);
-
-    if (isDataLoading || !data) {
+    if (isLoading || !data || selectedRows) {
       return;
     }
 
-    if (!model.modelData.visualizedItems) {
-      const slicedItems = getVisualizedItems(
-        data,
-        model.modelData.breakdown,
-        model.modelData.sort[0],
-        defaultSelectedCount,
-        lastResponseItems
-      );
+    // setProcessing(true);
 
-      if (slicedItems) {
-        model.setVisualizedItems(slicedItems);
-      }
+    const slicedItems = getVisualizedItems(
+      data,
+      model.modelData.config.breakdown,
+      model.modelData.config.sort[0],
+      defaultSelectedCount,
+      lastResponseItems
+    );
+
+    if (slicedItems) {
+      model.setSelectedRows(slicedItems);
     }
 
-    setLoadedData(data);
-    setProcessing(false);
-  }, [data, isDataLoading]);
+    // setLoadedData(data);
+    // setProcessing(false);
+  }, [data, isLoading]);
 
   return {
-    data: loadedData,
-    isLoading: isDataLoading || processing,
+    data,
+    isLoading,
     visualizedItemsLimit: Infinity,
     visualizedItemsColorScale
   };
 };
 
-const sortItems = (items: AdBreakdownResult['result'], sort: AdBreakdownModelValue['sort'][0]) => {
+const sortItems = (
+  items: AdBreakdownResult['result'],
+  sort: AdBreakdownSpecs['config']['sort'][0]
+) => {
   return sort
     ? items.sort((a, b) => {
         return (
-          (a[sort.field] === b[sort.field] ? 0 : a[sort.field] > b[sort.field] ? -1 : 1) *
-          (sort.direction === 'ASC' ? -1 : 1)
+          (a[sort.propertyName] === b[sort.propertyName]
+            ? 0
+            : a[sort.propertyName] > b[sort.propertyName]
+              ? -1
+              : 1) * (sort.direction === 'ASC' ? -1 : 1)
         );
       })
     : items;
@@ -81,8 +89,8 @@ const sortItems = (items: AdBreakdownResult['result'], sort: AdBreakdownModelVal
 
 const getVisualizedItems = (
   data: AdBreakdownResult,
-  breakdown: AdBreakdownModelValue['breakdown'],
-  sort: AdBreakdownModelValue['sort'][0],
+  breakdown: AdBreakdownSpecs['config']['breakdown'],
+  sort: AdBreakdownSpecs['config']['sort'][0],
   count: number,
   lastResponseItems: MutableRefObject<string>
 ) => {

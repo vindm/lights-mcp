@@ -8,10 +8,10 @@ import {
   PropertyControl,
   ValueControl
 } from './controls';
-import { AdBreakdownModelValue } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 
 export const AdBreakdownFilterCondition: React.FC<{
-  modelValue: AdBreakdownModelValue;
+  modelValue: AdBreakdownSpecs;
   value: { fieldName: string };
   index: number;
   control: any;

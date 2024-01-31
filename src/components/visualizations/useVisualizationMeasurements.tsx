@@ -5,6 +5,8 @@ import { BAR_METRICS_LIMIT } from '#/src/components/visualizations/BarChart/util
 import { GALLERY_METRICS_LIMIT } from '#/src/components/visualizations/GalleryChart/utils';
 import { ChartType } from '#/src/types/ChartType';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import { NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
+import { createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils';
 
 const LimitByChartType: Record<ChartType, number> = {
   [ChartType.LINE]: LINE_METRICS_LIMIT,
@@ -13,49 +15,50 @@ const LimitByChartType: Record<ChartType, number> = {
   [ChartType.TABLE]: Infinity
 };
 
-export const useVisualizationMeasurements = (props: {
-  model: AdBreakdownModel;
-  selectedChartType: ChartType;
-}) => {
-  const { model, selectedChartType } = props;
+export const useVisualizationMeasurements = (props: { model: AdBreakdownModel }) => {
+  const { model } = props;
 
-  const visualizedMeasurements = model.modelData.vizMeasurements?.[selectedChartType] || [];
-  const visualizedMeasurementsLimit = LimitByChartType[selectedChartType] || Infinity;
+  const selectedVisualization = model.modelData.config?.selectedVisualization;
+  const columns = model.modelData.visualizations?.[selectedVisualization]?.columns;
+
+  const visualizedMeasurements = useMemo(
+    () =>
+      (columns || [])
+        .filter((column) => !NOT_MEASURABLE_MODEL_FIELDS.includes(column.propertyName))
+        .map((column) => column.propertyName),
+    [columns]
+  );
+
+  const visualizedMeasurementsLimit = LimitByChartType[selectedVisualization] || Infinity;
 
   const visualizedMeasurementsColorScale = useMemo(
     () =>
       scaleOrdinal<string, string>({
         domain: visualizedMeasurements,
         range:
-          selectedChartType === ChartType.LINE
+          selectedVisualization === ChartType.LINE
             ? ['primary-5']
             : Array(8)
                 .fill('')
                 .map((_, i) => `accent-${i + 1}`)
       }),
-    [selectedChartType, visualizedMeasurements]
+    [selectedVisualization, visualizedMeasurements]
   );
 
   const handleVisualizedMetricsChanged = useCallback(
     (metrics: string[]) => {
       const extraForTables = metrics.filter(
-        (metric: string) => !model.modelData.vizMeasurements[ChartType.TABLE].includes(metric)
+        (metric: string) => !columns.some((column) => column.propertyName === metric)
       );
 
-      const vizMeasurements: Record<string, string[]> = {
-        [selectedChartType]: metrics
-      };
-
       if (extraForTables.length) {
-        vizMeasurements[ChartType.TABLE] = [
-          ...model.modelData.vizMeasurements[ChartType.TABLE],
-          ...extraForTables
-        ];
+        model.setColumns([
+          ...columns,
+          ...extraForTables.map((propertyName) => createBaseColumn(propertyName))
+        ]);
       }
-
-      model.setMultipleVizMeasurements(vizMeasurements);
     },
-    [selectedChartType, model]
+    [selectedVisualization, columns]
   );
 
   return {

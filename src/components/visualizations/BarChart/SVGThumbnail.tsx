@@ -13,8 +13,8 @@ export function SVGThumbnail(
 ) {
   const { size, color, xBandwidth, onClick, loading: initialLoading, ...rest } = props;
 
-  const [failed, setFailed] = useState(false);
-  const [loading, setLoading] = useState(Boolean(props.src) || initialLoading);
+  const [failed, setFailed] = useState(!props.href && !initialLoading);
+  const [loading, setLoading] = useState(Boolean(props.href) || initialLoading);
   const [hoverState, setHoverState] = useState(false);
 
   const x = props.x - size / 2;

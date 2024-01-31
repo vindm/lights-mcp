@@ -1,25 +1,26 @@
 import React from 'react';
 import {
   PhotoIcon,
-  VideoCameraIcon,
+  QueueListIcon,
   Square3Stack3DIcon,
-  ViewColumnsIcon,
-  QueueListIcon
+  VideoCameraIcon,
+  ViewColumnsIcon
 } from '@heroicons/react/24/outline';
-import { classNames, truncateText, Skeleton } from '#/packages/ui';
-import { MeasurementOption, ModelFields } from '#/src/api/datamodel';
+import { classNames, Skeleton, truncateText } from '#/packages/ui';
 import { AdCreativeAssetType } from '#/src/types/AdCreative';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownModel, AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
-import { MetricsTags, MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
+import type { ModelField } from '#/src/types/ModelField';
 import { MetricsList } from '#/src/components/metrics/MetricsList';
+import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { useVisualizationQueryResult } from '#/src/components/visualizations/useVisualizationQueryResult';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
 import { Thumbnail } from '#/src/components/Thumbnail';
 import { MeasurementVisualized } from '../types';
 import { usePlaceholder } from './usePlaceholder';
 import { ChartLayout } from '../ChartLayout';
-import { GALLERY_METRICS_LIMIT } from './utils';
+import { MeasurementsSelect } from './MeasurementsSelect';
+import { Breakdown } from '#/src/types/Breakdown';
 
 type GalleryChartProps = {
   model: AdBreakdownModel;
@@ -30,9 +31,9 @@ type GalleryChartProps = {
   countAdId?: number;
   openData?: (item: any) => void;
   openMedia?: (item: any) => void;
-  modelFields: ModelFields[];
+  modelFields: ModelField[];
   disabled?: boolean;
-  measurementOptions?: MeasurementOption[];
+  measurementOptions?: MetricsDropdownOption[];
   visualizedItemsColorScale: (key: string) => string;
   visualizedMeasurementsColorScale: (key: string) => string;
   onVisualizedMeasurementsChanged: (items: MeasurementVisualized[]) => void;
@@ -56,54 +57,55 @@ export default function GalleryChart(props: GalleryChartProps) {
     countAdId,
     height,
     visualizedMeasurementsColorScale,
-    onVisualizedMeasurementsChanged,
     openData,
     openMedia
   } = props;
 
-  const modelData = model.modelData;
-
   const {
     isLoading,
     data: loadedData,
-    keys: loadedKeys,
     loadedBreakdown,
     visualizedItems,
-    includeThumbnail
+    includeThumbnail,
+    visualization
   } = useVisualizationQueryResult({
     type: ChartType.GALLERY,
     model,
     isModelUpdating
   });
 
+  const xAxisColumn = visualization.columns.find(
+    (column) => column.axisAssignment === AxisAssignment.X
+  );
+  const yAxisColumns = visualization.columns.filter(
+    (column) => column.axisAssignment === AxisAssignment.Y
+  );
+
+  const xKey = xAxisColumn?.propertyName as string;
+  const yKeys = yAxisColumns?.map((column) => column.propertyName as string);
+
+  const showPlaceholder = isLoading && !isEmptyFiltered && !loadedData?.length;
   const placeholder = usePlaceholder({
     count: countAdId || visualizedItems?.length || Math.floor(props.width / 250),
-    breakdown: loadedBreakdown,
+    breakdown: (xKey || loadedBreakdown) as Breakdown,
     model
   });
 
-  const showPlaceholder = isLoading && !isEmptyFiltered && !loadedData?.length;
-  const keys = showPlaceholder ? placeholder.keys : loadedKeys;
-  const data = showPlaceholder ? placeholder.data : loadedData;
+  const keys = showPlaceholder ? placeholder.keys : yKeys;
+  const data = (showPlaceholder ? placeholder.data : loadedData) as Record<string, any>[];
 
   return (
     <ChartLayout
       model={model}
       selectedChartType={ChartType.GALLERY}
       chartOptions={
-        measurementOptions ? (
-          <MetricsTags
-            className='flex-1'
-            value={modelData.vizMeasurements?.GALLERY}
-            options={measurementOptions}
-            disabled={props.disabled}
-            limit={GALLERY_METRICS_LIMIT}
-            colorScale={visualizedMeasurementsColorScale}
-            onChange={onVisualizedMeasurementsChanged}
-          />
-        ) : (
-          <MetricsTagsPlaceholder />
-        )
+        <MeasurementsSelect
+          model={model}
+          visualization={visualization}
+          options={measurementOptions}
+          disabled={props.disabled}
+          colorScale={visualizedMeasurementsColorScale}
+        />
       }
       width={props.width}
       height={height}
@@ -126,10 +128,7 @@ export default function GalleryChart(props: GalleryChartProps) {
           };
 
           return (
-            <div
-              key={item[loadedBreakdown]}
-              className={'rounded border border-neutral-2 hover:bg-gray-100'}
-            >
+            <div key={item[xKey]} className={'rounded border border-neutral-2 hover:bg-gray-100'}>
               {includeThumbnail ? (
                 <div className={'bg-gray-50 relative'}>
                   <Thumbnail
@@ -162,7 +161,7 @@ export default function GalleryChart(props: GalleryChartProps) {
                         'font-medium text-sm text-gray-900 text-center break-all max-w-full'
                       }
                     >
-                      {truncateText(item[loadedBreakdown] || 'None', 144)}
+                      {truncateText(item[xKey] || 'None', 144)}
                     </p>
                   </Skeleton>
                   {includeThumbnail ? null : (
@@ -180,7 +179,7 @@ export default function GalleryChart(props: GalleryChartProps) {
               >
                 {includeThumbnail ? (
                   <Skeleton active={showPlaceholder} width={'75%'}>
-                    <h3 className={'truncate text-sm font-semibold'}>{item[loadedBreakdown]}</h3>
+                    <h3 className={'truncate text-sm font-semibold'}>{item[xKey]}</h3>
                   </Skeleton>
                 ) : null}
                 <MetricsList

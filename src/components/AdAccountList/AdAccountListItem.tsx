@@ -42,7 +42,7 @@ export const MetaAdAccountListItem: React.FC<{
     {
       id: 'sync',
       label: 'Sync now',
-      disabled: triggerJob.isSuccess || triggerJob.isLoading,
+      disabled: triggerJob.isSuccess || triggerJob.isPending,
       onClick: () => {
         adAccount && triggerJob.mutateAsync(adAccount);
       }

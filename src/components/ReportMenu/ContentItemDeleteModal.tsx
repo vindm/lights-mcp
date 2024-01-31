@@ -50,7 +50,7 @@ export function ContentItemDeleteModal(props: ContentItemDeleteModalProps) {
             color='secondary'
             size='md'
             type='submit'
-            isLoading={isSubmitting || deleteItem.isLoading}
+            isLoading={isSubmitting || deleteItem.isPending}
           >
             Delete
           </Button>
