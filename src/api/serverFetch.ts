@@ -43,7 +43,7 @@ export const serverFetch = async (
   });
 
   if (pure) {
-    return fetch(newRequest);
+    return fetch(newRequest, { cache: 'no-store' });
   }
 
   return fetch(newRequest, { cache: 'no-store' })
