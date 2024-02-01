@@ -24,7 +24,7 @@ export const useAdsCreativesForSuggestions = (props: {
       sort && modelData
         ? {
             ...modelData,
-            config: { ...modelData.config, sort }
+            config: { ...modelData.config, sort, filters: [] }
           }
         : undefined,
     [sort, modelData]
@@ -32,7 +32,6 @@ export const useAdsCreativesForSuggestions = (props: {
 
   const model = useAdCreativeModel({
     id: baseModel.id,
-    breakdown,
     modelData: finalModelData
   });
 
