@@ -69,7 +69,7 @@ export const LineChart = (props: LineChartProps) => {
 
   const selectedRowColorScale = useRowsColorScale({
     rows: selectedRows,
-    visualization: ChartType.BAR
+    visualization: ChartType.LINE
   });
 
   const xAxisColumn = visualization.columns.find(

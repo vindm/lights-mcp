@@ -86,6 +86,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   const modelData = model.modelData;
   const modelColumns = modelData.columns;
   const breakdown = modelData.config.breakdown;
+  const selectedVisualization = modelData.config.selectedVisualization;
   const selectedRows = modelData.config.selectedRows;
   const selectedColumns = model.getAxisColumns(AxisAssignment.Y).map((col) => col.propertyName);
   const includeThumbnail = model.includeThumbnail();
@@ -99,11 +100,11 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
 
   const selectedRowColorScale = useRowsColorScale({
     rows: selectedRows,
-    visualization: ChartType.TABLE
+    visualization: selectedVisualization
   });
   const selectedColumnColorScale = useColumnsColorScale({
     columns: selectedColumns,
-    visualization: ChartType.TABLE
+    visualization: selectedVisualization
   });
 
   const dataFields = useMemo<ModelField[]>(() => {
