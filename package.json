@@ -15,6 +15,7 @@
   "dependencies": {
     "@aws-amplify/adapter-nextjs": "^1.0.12",
     "@aws-sdk/client-cognito-identity-provider": "^3.418.0",
+    "@datadog/browser-rum": "^5.8.0",
     "@heroicons/react": "^2.0.18",
     "@internationalized/date": "^3.4.0",
     "@minoru/react-dnd-treeview": "^3.4.4",
