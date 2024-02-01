@@ -35,7 +35,6 @@ type BarChartProps = {
   model: AdBreakdownModel;
   modelFields: ModelField[];
   isEmptyFiltered?: boolean;
-  isModelUpdating?: boolean;
   width: number;
   height: number;
   countAdId?: number;
@@ -47,12 +46,11 @@ type BarChartProps = {
   selectedColumnColorScale: (key: string) => string;
 };
 
-export default function BarChart(props: BarChartProps) {
+export const BarChart = (props: BarChartProps) => {
   const {
     model,
     modelFields,
     isEmptyFiltered,
-    isModelUpdating,
     measurementOptions,
     selectedRowColorScale,
     selectedColumnColorScale,
@@ -71,8 +69,7 @@ export default function BarChart(props: BarChartProps) {
     includeThumbnail
   } = useVisualizationQueryResult({
     model,
-    disabled,
-    isModelUpdating
+    disabled
   });
 
   const xAxisColumn = visualization.columns.find(
@@ -355,7 +352,7 @@ export default function BarChart(props: BarChartProps) {
       ) : null}
     </ChartLayout>
   );
-}
+};
 
 export const getFieldLabel = (item: any, modelFields: ModelField[]) => {
   const { key, value } = item;

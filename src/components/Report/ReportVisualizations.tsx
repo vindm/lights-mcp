@@ -4,9 +4,9 @@ import { ChartType } from '#/src/types/ChartType';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData';
-import BarChart from '#/src/components/visualizations/BarChart/BarChart';
-import LineChart from '#/src/components/visualizations/LineChart/LineChart';
-import GalleryChart from '#/src/components/visualizations/GalleryChart/GalleryChart';
+import { BarChart } from '#/src/components/visualizations/BarChart/BarChart';
+import { LineChart } from '#/src/components/visualizations/LineChart/LineChart';
+import { GalleryChart } from '#/src/components/visualizations/GalleryChart/GalleryChart';
 import { AdBreakdownTable } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTable';
 import { ChartLayout } from '#/src/components/visualizations/ChartLayout';
 import { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
@@ -66,7 +66,6 @@ export const ReportVisualizations: React.FC<{
           model={model}
           modelFields={modelFields || []}
           isEmptyFiltered={isEmptyFiltered}
-          isModelUpdating={isLoading || isReportLoading}
           measurementOptions={measurementOptions}
           selectedRowColorScale={selectedRowColorScale}
           selectedColumnColorScale={selectedColumnColorScale}
@@ -84,7 +83,6 @@ export const ReportVisualizations: React.FC<{
           model={model}
           modelFields={modelFields}
           isEmptyFiltered={isEmptyFiltered}
-          isModelUpdating={isLoading}
           measurementOptions={measurementOptions}
           selectedRowColorScale={selectedRowColorScale}
           selectedColumnColorScale={selectedColumnColorScale}
@@ -101,7 +99,6 @@ export const ReportVisualizations: React.FC<{
           model={model}
           modelFields={modelFields || []}
           isEmptyFiltered={isEmptyFiltered}
-          isModelUpdating={isLoading}
           measurementOptions={measurementOptions}
           selectedRowColorScale={selectedRowColorScale}
           selectedColumnColorScale={selectedColumnColorScale}

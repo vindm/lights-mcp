@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import prepareDataForVisualization from '#/src/utils/prepareDataForVisualization';
 import { ChartType } from '#/src/types/ChartType';
+import { Breakdown } from '#/src/types/Breakdown';
 import { AdBreakdownModel, AdBreakdownSpecsVisualization } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
-import { Breakdown } from '#/src/types/Breakdown';
 
 type VisualizationState = {
   data: Record<string, any>[];
@@ -41,8 +41,8 @@ const getState = (
       })
       .filter(Boolean)
       .sort((a, b) => {
-        return visualizedItems.findIndex((visualizedItem) => visualizedItem === a.breakDown) >=
-          visualizedItems.findIndex((visualizedItem) => visualizedItem === b.breakDown)
+        return visualizedItems.findIndex((visualizedItem) => visualizedItem === a?.breakDown) >=
+          visualizedItems.findIndex((visualizedItem) => visualizedItem === b?.breakDown)
           ? 1
           : -1;
       })
@@ -56,20 +56,13 @@ const getState = (
 export const useVisualizationQueryResult = (props: {
   model: AdBreakdownModel;
   type?: ChartType;
-  isModelUpdating?: boolean;
   disabled?: boolean;
   getKeys?: (state: VisualizationState) => string[];
 }): VisualizationState & {
   isLoading: boolean;
   result?: AdBreakdownResult;
 } => {
-  const {
-    model,
-    type = model.modelData.config.selectedVisualization,
-    isModelUpdating,
-    disabled,
-    getKeys
-  } = props;
+  const { model, type = model.modelData.config.selectedVisualization, disabled, getKeys } = props;
 
   const { data: result, isLoading: isDataLoading } = useAdBreakdownResultQuery(model, type, {
     enabled: Boolean(model.modelData.config.selectedRows),

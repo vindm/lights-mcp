@@ -1,17 +1,12 @@
 import React from 'react';
-import {
-  PhotoIcon,
-  QueueListIcon,
-  Square3Stack3DIcon,
-  VideoCameraIcon,
-  ViewColumnsIcon
-} from '@heroicons/react/24/outline';
+import { QueueListIcon } from '@heroicons/react/24/outline';
 import { classNames, Skeleton, truncateText } from '#/packages/ui';
 import { AdCreativeAssetType } from '#/src/types/AdCreative';
 import { AdBreakdownModel, AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 import { Breakdown } from '#/src/types/Breakdown';
 import type { ModelField } from '#/src/types/ModelField';
+import { AssetTypeOptions } from '#/src/constants/AssetTypeOptions';
 import { MetricsList } from '#/src/components/metrics/MetricsList';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { useVisualizationQueryResult } from '#/src/components/visualizations/useVisualizationQueryResult';
@@ -24,31 +19,21 @@ import { MeasurementsSelect } from './MeasurementsSelect';
 type GalleryChartProps = {
   model: AdBreakdownModel;
   isEmptyFiltered?: boolean;
-  isModelUpdating?: boolean;
   width: number;
   height: number;
   countAdId?: number;
-  openData?: (item: any) => void;
-  openMedia?: (item: any) => void;
-  modelFields: ModelField[];
+  modelFields?: ModelField[];
   disabled?: boolean;
   measurementOptions?: MetricsDropdownOption[];
   selectedRowColorScale: (key: string) => string;
   selectedColumnColorScale: (key: string) => string;
+  openData?: (item: any) => void;
+  openMedia?: (item: any) => void;
 };
 
-const assetTypeLabels: Record<AdCreativeAssetType, { label: string; icon: React.FC<any> }> = {
-  [AdCreativeAssetType.IMAGE]: { label: 'Image', icon: PhotoIcon },
-  [AdCreativeAssetType.VIDEO]: { label: 'Video', icon: VideoCameraIcon },
-  [AdCreativeAssetType.CAROUSEL]: { label: 'Carousel', icon: ViewColumnsIcon },
-  [AdCreativeAssetType.MIXED]: { label: 'Mixed', icon: Square3Stack3DIcon },
-  [AdCreativeAssetType.UNKNOWN]: { label: 'Unknown', icon: QueueListIcon }
-};
-
-export default function GalleryChart(props: GalleryChartProps) {
+export const GalleryChart = (props: GalleryChartProps) => {
   const {
     model,
-    isModelUpdating,
     isEmptyFiltered,
     modelFields,
     measurementOptions,
@@ -67,9 +52,7 @@ export default function GalleryChart(props: GalleryChartProps) {
     includeThumbnail,
     visualization
   } = useVisualizationQueryResult({
-    type: ChartType.GALLERY,
-    model,
-    isModelUpdating
+    model
   });
 
   const xAxisColumn = visualization.columns.find(
@@ -120,7 +103,7 @@ export default function GalleryChart(props: GalleryChartProps) {
         }}
       >
         {data?.map((item) => {
-          const assetTypeConfig = assetTypeLabels[item?.assetType as AdCreativeAssetType] || {
+          const assetTypeConfig = AssetTypeOptions[item?.assetType as AdCreativeAssetType] || {
             label: 'Image',
             icon: QueueListIcon
           };
@@ -192,4 +175,4 @@ export default function GalleryChart(props: GalleryChartProps) {
       </div>
     </ChartLayout>
   );
-}
+};

@@ -6,7 +6,7 @@ import { FieldRenderFormat, ModelField } from '#/src/types/ModelField';
 export const MetricsList: React.FC<{
   loading?: boolean;
   items: { key: string; value: any }[];
-  modelFields: ModelField[];
+  modelFields?: ModelField[];
   colorScale?: (key: string) => string;
 }> = (props) => {
   const { items, modelFields, colorScale, loading = false } = props;

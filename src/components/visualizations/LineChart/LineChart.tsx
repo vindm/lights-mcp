@@ -40,7 +40,6 @@ type LineChartProps = {
   model: AdBreakdownModel;
   modelFields?: ModelField[];
   isEmptyFiltered?: boolean;
-  isModelUpdating: boolean;
   measurementOptions?: MetricsDropdownOption[];
   countAdId?: number;
   width: number;
@@ -54,12 +53,11 @@ type LineChartProps = {
 
 const hoveredCircleWidth = 16;
 
-export default function LineChart(props: LineChartProps) {
+export const LineChart = (props: LineChartProps) => {
   const {
     model,
     modelFields,
     isEmptyFiltered,
-    isModelUpdating,
     measurementOptions,
     selectedRowColorScale,
     openMedia,
@@ -77,10 +75,8 @@ export default function LineChart(props: LineChartProps) {
     visualization,
     includeThumbnail
   } = useVisualizationQueryResult({
-    type: ChartType.LINE,
     model,
     disabled,
-    isModelUpdating,
     getKeys: ({ visualizedItems }) => visualizedItems || []
   });
 
@@ -419,7 +415,7 @@ export default function LineChart(props: LineChartProps) {
       ) : null}
     </ChartLayout>
   );
-}
+};
 
 export const getFieldLabel = (item: { key: string; value: any }, modelFields: ModelField[]) => {
   const { key, value } = item;
