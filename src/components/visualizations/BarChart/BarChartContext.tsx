@@ -1,10 +1,18 @@
 import { createContext } from 'react';
 import type { Breakdown } from '#/src/types/Breakdown';
 
-export const BarChartContext = createContext({
-  data: [] as Record<string, any>[],
-  breakdown: '' as Breakdown,
-  xColorScale: (key: string) => 'primary-5' as string,
+export const BarChartContext = createContext<{
+  data: Record<string, any>[];
+  breakdown?: Breakdown;
+  xColorScale: (key: string) => string;
+  xBandwidth: number;
+  includeThumbnail: boolean;
+  openData?: (data: any) => void;
+  openMedia?: (data: any) => void;
+}>({
+  data: [],
+  breakdown: undefined,
+  xColorScale: (key: string) => 'primary-5',
   xBandwidth: 0,
   includeThumbnail: false,
   openData: (data: any) => {

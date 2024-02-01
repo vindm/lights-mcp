@@ -9,9 +9,9 @@ import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import type { ModelField } from '#/src/types/ModelField';
 import { ChartType } from '#/src/types/ChartType';
+import { Breakdown } from '#/src/types/Breakdown';
 import { getShortMetricValueLabel } from '#/src/components/metrics/utils';
 import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
-import type { MeasurementVisualized } from '../types';
 import {
   axisLineClassName,
   placeholderColorScale,
@@ -30,7 +30,6 @@ import AdvancedBarGroup from './AdvancedBarGroup';
 import { BarChartContext } from './BarChartContext';
 import { BarGroupTooltip } from './BarGroupTooltip';
 import { MeasurementsSelect } from './MeasurementsSelect';
-import { Breakdown } from '#/src/types/Breakdown';
 
 type BarChartProps = {
   model: AdBreakdownModel;
@@ -46,7 +45,6 @@ type BarChartProps = {
   measurementOptions?: MetricsDropdownOption[];
   visualizedItemsColorScale: (key: string) => string;
   visualizedMeasurementsColorScale: (key: string) => string;
-  onVisualizedMeasurementsChanged: (items: MeasurementVisualized[]) => void;
 };
 
 export default function BarChart(props: BarChartProps) {
@@ -58,7 +56,6 @@ export default function BarChart(props: BarChartProps) {
     measurementOptions,
     visualizedItemsColorScale,
     visualizedMeasurementsColorScale,
-    onVisualizedMeasurementsChanged,
     countAdId,
     width,
     height,
@@ -96,7 +93,9 @@ export default function BarChart(props: BarChartProps) {
 
   const showPlaceholder = isLoading && !isEmptyFiltered && !loadedData?.length;
   const data = (showPlaceholder ? placeholder.data : loadedData) as Record<string, any>[];
-  const keys = showPlaceholder ? placeholder.keys : yKeys;
+  const keys = (showPlaceholder ? placeholder.keys : yKeys).filter((key) => {
+    return !modelFields || modelFields.some((field) => field.propertyName === key);
+  });
 
   const colorScale = showPlaceholder ? placeholderColorScale : visualizedMeasurementsColorScale;
   const xColorScale = showPlaceholder ? placeholderColorScale : visualizedItemsColorScale;
@@ -135,12 +134,16 @@ export default function BarChart(props: BarChartProps) {
   });
 
   const yScale = keys
-    .map((k: string) => ({
-      [k]: scaleLinear<number>({
-        domain: [0, Math.max(...(data || []).map((d) => d[k]), 0.001)],
-        range: [yMax, 0]
-      })
-    }))
+    .map((k: string) => {
+      const values = (data || []).map((d) => d[k] || 0);
+
+      return {
+        [k]: scaleLinear<number>({
+          domain: [0, values.every((val) => !val) ? 1 : Math.max(...values, 0.001)],
+          range: [yMax, 0]
+        })
+      };
+    })
     .reduce((acc: any, cur: any) => ({ ...acc, ...cur }), {});
 
   const axisTickFormat = (propertyName: string, value: any) => {

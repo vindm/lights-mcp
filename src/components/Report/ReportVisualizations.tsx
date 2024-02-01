@@ -60,13 +60,13 @@ export const ReportVisualizations: React.FC<{
 
   return (
     <div>
-      {/*{isReportLoading || !selectedVisualization ? (*/}
-      {/*  <ChartLayout chartOptions={<MetricsTagsPlaceholder count={1} />}>*/}
-      {/*    <div style={{ minHeight: height }} className={'relative'}>*/}
-      {/*      <LoaderOverlay isLoading={isReportLoading} duration={5} />*/}
-      {/*    </div>*/}
-      {/*  </ChartLayout>*/}
-      {/*) : null}*/}
+      {isReportLoading || !selectedVisualization ? (
+        <ChartLayout chartOptions={<MetricsTagsPlaceholder count={1} />}>
+          <div style={{ minHeight: height }} className={'relative'}>
+            <LoaderOverlay isLoading={isReportLoading} duration={5} />
+          </div>
+        </ChartLayout>
+      ) : null}
 
       {selectedVisualization === ChartType.BAR && !isReportLoading && (
         <BarChart

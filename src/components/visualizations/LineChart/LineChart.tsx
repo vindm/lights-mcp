@@ -47,7 +47,6 @@ type LineChartProps = {
   height: number;
   disabled?: boolean;
   visualizedItemsColorScale: (key: string) => string;
-  onVisualizedMeasurementsChanged: (items: MeasurementVisualized[]) => void;
   openData?: (data: any) => void;
   openMedia?: (data: any) => void;
 };
@@ -62,7 +61,6 @@ export default function LineChart(props: LineChartProps) {
     isModelUpdating,
     measurementOptions,
     visualizedItemsColorScale,
-    onVisualizedMeasurementsChanged,
     openMedia,
     openData,
     countAdId,
