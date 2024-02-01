@@ -1,16 +1,15 @@
 import React, { useMemo } from 'react';
-import { LoaderOverlay, useWhyDidYouUpdate } from '#/packages/ui';
+import { LoaderOverlay } from '#/packages/ui';
 import { ChartType } from '#/src/types/ChartType';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData';
-import { useVisualizationMeasurements } from '#/src/components/visualizations/useVisualizationMeasurements';
 import BarChart from '#/src/components/visualizations/BarChart/BarChart';
 import LineChart from '#/src/components/visualizations/LineChart/LineChart';
 import GalleryChart from '#/src/components/visualizations/GalleryChart/GalleryChart';
 import { AdBreakdownTable } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTable';
 import { ChartLayout } from '#/src/components/visualizations/ChartLayout';
 import { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
-import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import { getMeasurementOptions } from '#/src/components/metrics/utils';
 
 export const ReportVisualizations: React.FC<{
@@ -38,22 +37,16 @@ export const ReportVisualizations: React.FC<{
   const selectedVisualization = modelValue.config?.selectedVisualization;
 
   const { data: modelFields } = useModelFieldsQuery(modelValue.config?.adsAccountId);
-
   const measurementOptions = useMemo(() => getMeasurementOptions(modelFields), [modelFields]);
 
   const {
     data: tableData,
     isLoading,
-    visualizedItemsLimit,
-    visualizedItemsColorScale
+    selectedRowsLimit,
+    selectedColumnsLimit,
+    selectedRowColorScale,
+    selectedColumnColorScale
   } = useVisualizationData({ model, disabled });
-
-  const {
-    visualizedMeasurements,
-    visualizedMeasurementsLimit,
-    visualizedMeasurementsColorScale,
-    handleVisualizedMetricsChanged
-  } = useVisualizationMeasurements({ model });
 
   const isEmptyFiltered =
     !isLoading && !tableData?.result.length && modelValue.config.filters?.length > 0;
@@ -75,9 +68,8 @@ export const ReportVisualizations: React.FC<{
           isEmptyFiltered={isEmptyFiltered}
           isModelUpdating={isLoading || isReportLoading}
           measurementOptions={measurementOptions}
-          visualizedItemsColorScale={visualizedItemsColorScale}
-          visualizedMeasurementsColorScale={visualizedMeasurementsColorScale}
-          onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
+          selectedRowColorScale={selectedRowColorScale}
+          selectedColumnColorScale={selectedColumnColorScale}
           width={width}
           height={height}
           disabled={disabled}
@@ -94,8 +86,8 @@ export const ReportVisualizations: React.FC<{
           isEmptyFiltered={isEmptyFiltered}
           isModelUpdating={isLoading}
           measurementOptions={measurementOptions}
-          visualizedItemsColorScale={visualizedItemsColorScale}
-          onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
+          selectedRowColorScale={selectedRowColorScale}
+          selectedColumnColorScale={selectedColumnColorScale}
           width={width}
           height={height}
           disabled={disabled}
@@ -111,9 +103,8 @@ export const ReportVisualizations: React.FC<{
           isEmptyFiltered={isEmptyFiltered}
           isModelUpdating={isLoading}
           measurementOptions={measurementOptions}
-          visualizedItemsColorScale={visualizedItemsColorScale}
-          visualizedMeasurementsColorScale={visualizedMeasurementsColorScale}
-          onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
+          selectedRowColorScale={selectedRowColorScale}
+          selectedColumnColorScale={selectedColumnColorScale}
           width={width}
           height={height}
           disabled={disabled}
@@ -131,13 +122,11 @@ export const ReportVisualizations: React.FC<{
           model={model}
           modelFields={modelFields}
           width={width}
-          visualizedItemsLimit={visualizedItemsLimit}
-          visualizedItemsColorScale={visualizedItemsColorScale}
+          selectedRowColorScale={selectedRowColorScale}
+          selectedColumnColorScale={selectedColumnColorScale}
           measurementOptions={measurementOptions}
-          visualizedMeasurements={visualizedMeasurements}
-          visualizedMeasurementsLimit={visualizedMeasurementsLimit}
-          visualizedMeasurementsColorScale={visualizedMeasurementsColorScale}
-          onVisualizedMeasurementsChanged={handleVisualizedMetricsChanged}
+          selectedRowsLimit={selectedRowsLimit}
+          selectedColumnsLimit={selectedColumnsLimit}
           openData={openData || openMedia}
           openMedia={openMedia}
         />

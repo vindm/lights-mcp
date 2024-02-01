@@ -29,7 +29,6 @@ import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown'
 import { Thumbnail } from '#/src/components/Thumbnail';
 import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
 import { DEFAULT_SELECTED_ITEMS_COUNT } from '../utils';
-import { MeasurementVisualized } from '../types';
 import {
   buildPlaceholderDataFields,
   CELL_PLACEHOLDER,
@@ -47,8 +46,6 @@ import { MeasurementSelectionCheckbox } from './MeasurementSelectionCheckbox';
 import { ColSorter } from './ColSorter';
 import { ColResizer } from './ColResizer';
 import { CellSkeleton } from './CellSkeleton';
-import { createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils';
-import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 
 const columnHelper = createColumnHelper<any>();
 
@@ -65,12 +62,10 @@ interface AdBreakdownTableProps {
   measurementOptions?: MetricsDropdownOption[];
   width: number;
   countAdId?: number;
-  visualizedItemsLimit: number;
-  visualizedItemsColorScale: (key: string) => string;
-  visualizedMeasurements: MeasurementVisualized[];
-  visualizedMeasurementsLimit: number;
-  visualizedMeasurementsColorScale: (key: string) => string;
-  onVisualizedMeasurementsChanged: (items: MeasurementVisualized[]) => void;
+  selectedRowsLimit: number;
+  selectedColumnsLimit: number;
+  selectedRowColorScale: (key: string) => string;
+  selectedColumnColorScale: (key: string) => string;
   openData?: (item: any) => void;
   openMedia?: (item: any) => void;
 }
@@ -82,12 +77,10 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     measurementOptions,
     data: queryResult,
     loading: isLoading,
-    visualizedItemsLimit = Infinity,
-    visualizedItemsColorScale,
-    visualizedMeasurements,
-    visualizedMeasurementsLimit,
-    visualizedMeasurementsColorScale,
-    onVisualizedMeasurementsChanged,
+    selectedRowsLimit,
+    selectedColumnsLimit,
+    selectedRowColorScale,
+    selectedColumnColorScale,
     countAdId = DEFAULT_SELECTED_ITEMS_COUNT,
     width,
     disabled,
@@ -97,6 +90,8 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
 
   const modelData = model.modelData;
   const modelColumns = modelData.columns;
+  const breakdown = modelData.config.breakdown;
+  const selectedRows = modelData.config.selectedRows;
   const includeThumbnail = model.includeThumbnail();
 
   const dataFields = useMemo<ModelField[]>(() => {
@@ -127,7 +122,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     [dataFields, width]
   );
 
-  const showPlaceholder = !modelData.config.selectedRows || (isLoading && !queryResult);
+  const showPlaceholder = !selectedRows || (isLoading && !queryResult);
   const placeholderData = useMemo(
     () => getPlaceholderData(dataFields, countAdId),
     [dataFields, countAdId]
@@ -165,9 +160,6 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   const headerGroups = table.getHeaderGroups();
   const rowModel = table.getRowModel();
   const rowsLength = rowModel.rows.length;
-
-  const breakdown = modelData.config.breakdown;
-  const visualizedItems = modelData.config.selectedRows;
 
   const { handleRowsSelection, handleAllRowsSelection } = useTableRowsSelection({ model, table });
 
@@ -233,7 +225,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                               isLoading={showPlaceholder}
                               isDisabled={disabled}
                               label={(header.column.columnDef.meta as { label: string })?.label}
-                              visualizedItems={visualizedItems}
+                              visualizedItems={selectedRows}
                               onChange={handleAllRowsSelection}
                             />
                           ) : (
@@ -242,30 +234,12 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                             >
                               {NOT_MEASURABLE_MODEL_FIELDS.includes(header.id) ? null : (
                                 <MeasurementSelectionCheckbox
+                                  model={model}
                                   itemId={header.id}
                                   isLoading={showPlaceholder}
                                   isDisabled={disabled}
-                                  limit={
-                                    visualizedMeasurementsLimit === 1
-                                      ? Infinity
-                                      : visualizedMeasurementsLimit
-                                  }
-                                  visualizedMeasurements={model
-                                    .getAxisColumns(AxisAssignment.Y)
-                                    .map((col) => col.propertyName)}
-                                  color={visualizedMeasurementsColorScale(header.id)}
-                                  onChange={(isSelected) => {
-                                    const selected = model.getAxisColumns(AxisAssignment.Y);
-
-                                    model.setAxisColumns(
-                                      isSelected
-                                        ? visualizedMeasurementsLimit === 1
-                                          ? [header.id]
-                                          : [...selected, header.id]
-                                        : selected.filter((it) => it.propertyName !== header.id),
-                                      AxisAssignment.Y
-                                    );
-                                  }}
+                                  limit={selectedColumnsLimit}
+                                  color={selectedColumnColorScale(header.id)}
                                 />
                               )}
                               <div
@@ -346,10 +320,10 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                               <ItemSelectionCheckbox
                                 item={row.original}
                                 isDisabled={disabled}
-                                limit={visualizedItemsLimit}
-                                color={visualizedItemsColorScale(row.original[breakdown])}
+                                limit={selectedRowsLimit}
+                                color={selectedRowColorScale(row.original[breakdown])}
                                 breakdown={breakdown}
-                                visualizedItems={visualizedItems}
+                                visualizedItems={selectedRows}
                                 onVisualizedItemsChanged={handleRowsSelection}
                               />
                             </div>

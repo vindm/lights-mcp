@@ -46,7 +46,8 @@ type LineChartProps = {
   width: number;
   height: number;
   disabled?: boolean;
-  visualizedItemsColorScale: (key: string) => string;
+  selectedRowColorScale: (key: string) => string;
+  selectedColumnColorScale: (key: string) => string;
   openData?: (data: any) => void;
   openMedia?: (data: any) => void;
 };
@@ -60,7 +61,7 @@ export default function LineChart(props: LineChartProps) {
     isEmptyFiltered,
     isModelUpdating,
     measurementOptions,
-    visualizedItemsColorScale,
+    selectedRowColorScale,
     openMedia,
     openData,
     countAdId,
@@ -112,7 +113,7 @@ export default function LineChart(props: LineChartProps) {
     [xKey]: new Date(item[xKey]).getTime()
   }));
 
-  const colorScale = showPlaceholder ? placeholderColorScale : visualizedItemsColorScale;
+  const colorScale = showPlaceholder ? placeholderColorScale : selectedRowColorScale;
 
   const series: Series[] = keys.map((k) => {
     const values = data.filter((d) => d[seriesKey] === k);

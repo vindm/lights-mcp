@@ -1,7 +1,7 @@
-import { Dispatch, SetStateAction, useMemo } from 'react';
-import type { ChartType } from '#/src/types/ChartType';
+import { Dispatch, SetStateAction, useCallback, useMemo } from 'react';
+import { ChartType } from '#/src/types/ChartType';
 import type { ContentItem } from '#/src/types/ContentItem';
-import type {
+import {
   AdBreakdownModel,
   AdBreakdownModelSetters,
   AdBreakdownSpecs,
@@ -9,6 +9,7 @@ import type {
 } from '#/src/types/AdBreakdownModel';
 import { createModel } from './createModel';
 import { getAxisColumns, shouldIncludeThumbnail } from '#/src/hooks/AdBreakdownModel/utils';
+import { scaleOrdinal } from '@visx/scale';
 
 export const useModel = (props: {
   id: ContentItem['id'];
@@ -19,21 +20,25 @@ export const useModel = (props: {
 
   const model = useMemo<AdBreakdownModelSetters>(() => createModel(setValue), [setValue]);
 
+  const includeThumbnail = useCallback(
+    () => shouldIncludeThumbnail(value.config.breakdown),
+    [value.config.breakdown]
+  );
+
+  const getModelAxisColumns = useCallback(
+    (axis: AxisAssignment, viz?: ChartType) =>
+      getAxisColumns(value.visualizations[viz || value.config.selectedVisualization].columns, axis),
+    [value.visualizations, value.config.selectedVisualization]
+  );
+
   return useMemo<AdBreakdownModel>(
     () => ({
       id,
       modelData: value,
       ...model,
 
-      includeThumbnail() {
-        return shouldIncludeThumbnail(value.config.breakdown);
-      },
-      getAxisColumns(axis: AxisAssignment, viz?: ChartType) {
-        return getAxisColumns(
-          value.visualizations[viz || value.config.selectedVisualization].columns,
-          axis
-        );
-      }
+      includeThumbnail,
+      getAxisColumns: getModelAxisColumns
     }),
     [id, value, model]
   );

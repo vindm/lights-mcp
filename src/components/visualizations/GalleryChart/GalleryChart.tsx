@@ -10,17 +10,16 @@ import { classNames, Skeleton, truncateText } from '#/packages/ui';
 import { AdCreativeAssetType } from '#/src/types/AdCreative';
 import { AdBreakdownModel, AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
+import { Breakdown } from '#/src/types/Breakdown';
 import type { ModelField } from '#/src/types/ModelField';
 import { MetricsList } from '#/src/components/metrics/MetricsList';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { useVisualizationQueryResult } from '#/src/components/visualizations/useVisualizationQueryResult';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
 import { Thumbnail } from '#/src/components/Thumbnail';
-import { MeasurementVisualized } from '../types';
 import { usePlaceholder } from './usePlaceholder';
 import { ChartLayout } from '../ChartLayout';
 import { MeasurementsSelect } from './MeasurementsSelect';
-import { Breakdown } from '#/src/types/Breakdown';
 
 type GalleryChartProps = {
   model: AdBreakdownModel;
@@ -34,9 +33,8 @@ type GalleryChartProps = {
   modelFields: ModelField[];
   disabled?: boolean;
   measurementOptions?: MetricsDropdownOption[];
-  visualizedItemsColorScale: (key: string) => string;
-  visualizedMeasurementsColorScale: (key: string) => string;
-  onVisualizedMeasurementsChanged: (items: MeasurementVisualized[]) => void;
+  selectedRowColorScale: (key: string) => string;
+  selectedColumnColorScale: (key: string) => string;
 };
 
 const assetTypeLabels: Record<AdCreativeAssetType, { label: string; icon: React.FC<any> }> = {
@@ -56,7 +54,7 @@ export default function GalleryChart(props: GalleryChartProps) {
     measurementOptions,
     countAdId,
     height,
-    visualizedMeasurementsColorScale,
+    selectedColumnColorScale,
     openData,
     openMedia
   } = props;
@@ -104,7 +102,7 @@ export default function GalleryChart(props: GalleryChartProps) {
           visualization={visualization}
           options={measurementOptions}
           disabled={props.disabled}
-          colorScale={visualizedMeasurementsColorScale}
+          colorScale={selectedColumnColorScale}
         />
       }
       width={props.width}

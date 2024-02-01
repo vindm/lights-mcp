@@ -43,8 +43,8 @@ type BarChartProps = {
   openMedia?: (item: any) => void;
   disabled?: boolean;
   measurementOptions?: MetricsDropdownOption[];
-  visualizedItemsColorScale: (key: string) => string;
-  visualizedMeasurementsColorScale: (key: string) => string;
+  selectedRowColorScale: (key: string) => string;
+  selectedColumnColorScale: (key: string) => string;
 };
 
 export default function BarChart(props: BarChartProps) {
@@ -54,8 +54,8 @@ export default function BarChart(props: BarChartProps) {
     isEmptyFiltered,
     isModelUpdating,
     measurementOptions,
-    visualizedItemsColorScale,
-    visualizedMeasurementsColorScale,
+    selectedRowColorScale,
+    selectedColumnColorScale,
     countAdId,
     width,
     height,
@@ -97,8 +97,8 @@ export default function BarChart(props: BarChartProps) {
     return !modelFields || modelFields.some((field) => field.propertyName === key);
   });
 
-  const colorScale = showPlaceholder ? placeholderColorScale : visualizedMeasurementsColorScale;
-  const xColorScale = showPlaceholder ? placeholderColorScale : visualizedItemsColorScale;
+  const colorScale = showPlaceholder ? placeholderColorScale : selectedColumnColorScale;
+  const xColorScale = showPlaceholder ? placeholderColorScale : selectedRowColorScale;
 
   const firstMeasurementName =
     keys.length <= 2 ? modelFields.find((it) => it.propertyName == keys[0])?.name : '';
