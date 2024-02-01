@@ -6,7 +6,7 @@ export const useBriefStreamQuery = (props) => {
   const { ad, asset, isAssetLoading } = props;
 
   const queryClient = useQueryClient();
-  const queryKey = ['asset-brief', asset?.id, ad?.adId];
+  const queryKey = ['asset-brief', asset?.id, ad?.adId] as string[];
 
   const { queryFn, error, isLoading } = useStreamQueryFn({
     queryKey,
@@ -20,15 +20,13 @@ export const useBriefStreamQuery = (props) => {
     })
   });
 
-  const { data } = useQuery<string>(
+  const { data } = useQuery<string>({
     queryKey,
-    () => {
+    queryFn: () => {
       return queryClient.getQueryData(queryKey) || queryFn();
     },
-    {
-      enabled: Boolean(!isAssetLoading && ad)
-    }
-  );
+    enabled: Boolean(!isAssetLoading && ad)
+  });
 
   return {
     data,

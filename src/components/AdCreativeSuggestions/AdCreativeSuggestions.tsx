@@ -5,34 +5,38 @@ import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
 import { useAdsCreativesForSuggestions } from './useAdsCreativesForSuggestions';
 import { useOptimizationMetrics } from './useOptimizationMetrics';
 import { Result } from './Result';
-import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownModel, AdBreakdownSpecsSort } from '#/src/types/AdBreakdownModel';
 import { ModelField } from '#/src/types/ModelField';
+import { ContentItem } from '#/src/types/ContentItem';
 
 export const AdCreativeSuggestions: React.FC<{
+  id: ContentItem['id'];
   ad: AdCreative;
   asset?: AdCreativeAsset;
-  modelData: AdBreakdownSpecs;
+  model: AdBreakdownModel;
   isAssetsLoading?: boolean;
 }> = (props) => {
-  const { ad, asset, isAssetsLoading, modelData } = props;
+  const { ad, asset, isAssetsLoading, model } = props;
 
   const barRef = useRef<HTMLDivElement>(null);
 
   const { metric, setMetric, selectedField, measurementOptions } = useOptimizationMetrics({
-    modelData,
+    modelData: model.modelData,
     asset
   });
 
-  const sort = useMemo(
-    () => (metric ? [{ field: metric, direction: 'DESC' }] : undefined),
+  const sort = useMemo<AdBreakdownSpecsSort[] | undefined>(
+    () => (metric ? [{ propertyName: metric, direction: 'DESC' }] : undefined),
     [metric]
   );
 
   const { ads, isFetching: isAdsFetching } = useAdsCreativesForSuggestions({
+    model,
     sort,
-    modelData,
     currentAd: ad
   });
+
+  console.log(ads);
 
   return (
     <div className={'flex flex-col flex-1 h-full'}>
@@ -69,7 +73,7 @@ export const AdCreativeSuggestions: React.FC<{
         <Result
           isLoading={isAdsFetching}
           metric={metric}
-          modelData={modelData}
+          modelData={model.modelData}
           ad={{ ...ad, imageUrl: asset?.source }}
           refAds={ads.map((ad) => ({
             ...ad,

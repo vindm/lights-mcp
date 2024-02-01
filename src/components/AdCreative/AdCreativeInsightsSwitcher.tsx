@@ -1,6 +1,7 @@
 import React from 'react';
 import { ButtonGroup } from '#/packages/ui';
 import { AdCreativeInsightType } from '#/src/components/AdCreative/enums';
+import { LightBulbIcon } from '@heroicons/react/24/outline';
 
 const VIEWS = [
   AdCreativeInsightType.INSIGHTS,
@@ -21,8 +22,8 @@ const VIEWS_DECL = {
   },
   [AdCreativeInsightType.SUGGESTIONS]: {
     // title: 'Brief',
-    label: 'Optimization'
-    // Icon: ArrowTrendingUpIcon
+    label: 'AI Suggestions',
+    Icon: LightBulbIcon
   }
 };
 

@@ -1,30 +1,37 @@
 import { useEffect, useMemo } from 'react';
 import { ChartType } from '#/src/types/ChartType';
 import { AdCreative } from '#/src/types/AdCreative';
+import { Breakdown } from '#/src/types/Breakdown';
+import {
+  AdBreakdownModel,
+  AdBreakdownSpecs,
+  AdBreakdownSpecsSort
+} from '#/src/types/AdBreakdownModel';
 import { useAdCreativeModel } from '#/src/hooks/useAdCreativeModel';
-import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 
 export const useAdsCreativesForSuggestions = (props: {
+  model: AdBreakdownModel;
   currentAd: AdCreative;
-  breakdown?: string;
-  sort?: { field: string; direction: string }[];
-  modelData: AdBreakdownSpecs | null;
+  breakdown?: Breakdown;
+  sort?: AdBreakdownSpecsSort[];
 }) => {
-  const { currentAd, breakdown, sort, modelData } = props;
+  const { model: baseModel, currentAd, breakdown, sort } = props;
+  const modelData = baseModel.modelData;
 
-  const finalModelData = useMemo(
+  const finalModelData = useMemo<AdBreakdownSpecs | undefined>(
     () =>
       sort && modelData
         ? {
             ...modelData,
-            sort
+            config: { ...modelData.config, sort }
           }
-        : null,
+        : undefined,
     [sort, modelData]
   );
 
   const model = useAdCreativeModel({
+    id: baseModel.id,
     breakdown,
     modelData: finalModelData
   });
@@ -44,7 +51,7 @@ export const useAdsCreativesForSuggestions = (props: {
 
   const topAds = useMemo(() => {
     const ads = loadedData?.result;
-    const sortField = sort?.[0].field;
+    const sortField = sort?.[0].propertyName;
     const res = [];
 
     if (ads?.length) {

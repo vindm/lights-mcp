@@ -2,7 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { Skeleton } from '#/packages/ui';
 import { ChartType } from '#/src/types/ChartType';
 import { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
+import { AdBreakdownSpecs, AdBreakdownSpecsPeriod } from '#/src/types/AdBreakdownModel';
+import type { ContentItem } from '#/src/types/ContentItem';
 import { useAdCreativeModel } from '#/src/hooks/useAdCreativeModel';
+import { createPeriod } from '#/src/hooks/AdBreakdownModel/utils';
+import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
+import { useMetaAssetsQuery } from '#/src/queries/useMetaAssetsQuery';
 import DateRangeFilter from '#/src/components/filters/DateRangeFilter';
 import { AdCreativeSuggestions } from '#/src/components/AdCreativeSuggestions/AdCreativeSuggestions';
 import { AdCreativeInsights } from '#/src/components/AdCreativeInsights/AdCreativeInsights';
@@ -11,19 +16,18 @@ import { AdCreativePreview } from '#/src/components/AdCreativePreview/AdCreative
 import { AdCreativeInsightType } from './enums';
 import { AdsSelector } from './AdsSelector';
 import { AdCreativeInsightsSwitcher } from './AdCreativeInsightsSwitcher';
-import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
-import { useMetaAssetsQuery } from '#/src/queries/useMetaAssetsQuery';
 
 export const AdCreatives: React.FC<{
+  id: ContentItem['id'];
   adBreakdownData: any;
   modelData: AdBreakdownSpecs;
   countAdId: number;
 }> = (props) => {
-  const { adBreakdownData, modelData, countAdId } = props;
+  const { id, adBreakdownData, modelData, countAdId } = props;
 
   const model = useAdCreativeModel({
-    breakdown: modelData?.config.breakdown && adBreakdownData[modelData?.breakdown],
+    id,
+    breakdown: modelData?.config.breakdown && adBreakdownData[modelData.config.breakdown],
     modelData
   });
 
@@ -72,8 +76,12 @@ export const AdCreatives: React.FC<{
           <Skeleton active={!ads?.length || !adId}>
             <DateRangeFilter
               size={'xs'}
-              value={model.modelData.config.period}
-              onChange={model.setPeriod}
+              value={createPeriod(model.modelData.config.period as AdBreakdownSpecsPeriod)}
+              onChange={(val) => {
+                model.setPeriod(
+                  val?.start ? { start: val.start.toString(), end: val.end.toString() } : val
+                );
+              }}
             />
           </Skeleton>
         </div>
@@ -123,8 +131,8 @@ export const AdCreatives: React.FC<{
                   <AdCreativeSuggestions
                     ad={ad}
                     asset={asset}
+                    model={model}
                     isAssetsLoading={isAssetsLoading}
-                    modelData={modelData}
                   />
                 ) : null}
               </div>

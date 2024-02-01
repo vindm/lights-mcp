@@ -1,16 +1,18 @@
 import React from 'react';
 import { Modal } from '#/packages/ui';
+import type { ContentItem } from '#/src/types/ContentItem';
+import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownTitle } from '#/src/components/AdBreakdown/AdBreakdownTitle';
 import { AdCreatives } from './AdCreatives';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 
 export const AdCreativesModal: React.FC<{
+  id?: ContentItem['id'];
   show: boolean;
   onClose: () => void;
   model: AdBreakdownModel;
   adBreakdownData: any;
 }> = (props) => {
-  const { show, onClose, adBreakdownData, model } = props;
+  const { id, show, model, adBreakdownData, onClose } = props;
   const modelData = model.modelData;
 
   return (
@@ -29,6 +31,7 @@ export const AdCreativesModal: React.FC<{
     >
       {adBreakdownData ? (
         <AdCreatives
+          id={id}
           modelData={modelData}
           adBreakdownData={adBreakdownData}
           countAdId={adBreakdownData?.countAdId || 0}

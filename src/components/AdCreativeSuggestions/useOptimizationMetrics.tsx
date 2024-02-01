@@ -20,7 +20,7 @@ export const useOptimizationMetrics = (props: {
   );
   const measurementOptions = getMeasurementOptions(optimizableFields || []);
 
-  const parentModalSortField = modelData.config.sort?.[0].field;
+  const parentModalSortField = modelData.config.sort?.[0]?.propertyName;
   const initialMetric =
     parentModalSortField &&
     optimizableFields?.some((field) => field.propertyName === parentModalSortField)

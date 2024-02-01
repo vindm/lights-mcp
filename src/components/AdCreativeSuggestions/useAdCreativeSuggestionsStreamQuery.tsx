@@ -48,7 +48,7 @@ export const useAdCreativeSuggestionStreamQuery = (props: {
     ad?.adId,
     ad?.imageUrl,
     ...refAds.map((ad) => ad.adId)
-  ];
+  ] as string[];
 
   const {
     queryFn,
@@ -65,13 +65,11 @@ export const useAdCreativeSuggestionStreamQuery = (props: {
     })
   });
 
-  const { data } = useQuery<string>(
+  const { data } = useQuery<string>({
     queryKey,
-    () => queryClient.getQueryData(queryKey) || queryFn(),
-    {
-      enabled: Boolean(!isLoading && ad && refAds?.length > 0)
-    }
-  );
+    queryFn: () => queryClient.getQueryData(queryKey) || queryFn(),
+    enabled: Boolean(!isLoading && ad && refAds?.length > 0)
+  });
 
   return {
     data,

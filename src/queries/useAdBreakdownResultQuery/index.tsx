@@ -9,30 +9,34 @@ import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import type { ContentItem, ContentItemByPublicKey } from '#/src/types/ContentItem';
 import { getContentItemQueryKey } from '#/src/queries/useContentItemQuery';
 import { getContentItemByPublicKeyQueryKey } from '#/src/queries/useContentItemByPublicKeyQuery';
+import { useQueryResultPusher } from './useQueryResultPusher';
 import { getAdBreakdownResultQueryUrl } from './getAdBreakdownResultQueryUrl';
 import { getAdBreakdownResultQueryHash } from './getAdBreakdownResultQueryHash';
 import {
   AdBreakdownResultQueryKey,
   getAdBreakdownResultQueryKey
 } from './getAdBreakdownResultQueryKey';
-import { useQueryResultPusher } from './useQueryResultPusher';
 
 const request = (uuid: ContentItem['id'], type: ChartType, requestData?: any) =>
-  requestData
-    ? httpClient.post(getAdBreakdownResultQueryUrl(uuid, type), requestData).then((res) => {
-        if (res?.status === 'NOT_SET') {
-          throw new Error('Report is not ready');
-        }
+  httpClient.post(getAdBreakdownResultQueryUrl(uuid, type), requestData).then((res) => {
+    if (res?.status === 'NOT_SET') {
+      throw new Error('Report is not ready');
+    }
 
-        return res;
-      })
-    : httpClient.get(getAdBreakdownResultQueryUrl(uuid, type)).then((res) => {
-        if (res?.status === 'NOT_SET') {
-          throw new Error('Report is not ready');
-        }
+    return res;
+  });
 
-        return res;
-      });
+const getRequestBody = (model: AdBreakdownModel, selectedChart: ChartType) => {
+  return {
+    fields:
+      selectedChart === ChartType.TABLE
+        ? model.modelData.columns
+        : model.modelData.visualizations[selectedChart].columns,
+    sort: model.modelData.config.sort,
+    period: model.modelData.config.period,
+    filterConditions: model.modelData.config.filters.map((filter) => filter.conditions).flat()
+  };
+};
 
 export function useAdBreakdownResultQuery(
   model: AdBreakdownModel,
@@ -67,16 +71,7 @@ export function useAdBreakdownResultQuery(
 
   // @fixme
   const needToWaitForReportUpdate = model.modelData.config.breakdown !== Breakdown.AD_ID;
-  const requestData = needToWaitForReportUpdate
-    ? null
-    : {
-        fields:
-          selectedChart === ChartType.TABLE
-            ? model.modelData.columns
-            : model.modelData.visualizations[selectedChart].columns,
-        sort: model.modelData.config.sort,
-        filterConditions: model.modelData.config.filters[0].conditions
-      };
+  const requestData = needToWaitForReportUpdate ? null : getRequestBody(model, selectedChart);
 
   const enabled =
     opts?.enabled !== false &&

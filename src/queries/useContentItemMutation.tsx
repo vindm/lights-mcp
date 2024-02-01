@@ -145,7 +145,10 @@ export function useUpdateContentItemDescriptionMutation(id: string | undefined) 
   });
 }
 
-export const getUpdateContentItemSpecsMutationQueryKey = (id) => ['content-item-specs', id];
+export const getUpdateContentItemSpecsMutationQueryKey = (id?: ContentItem['id']) => [
+  'content-item-specs',
+  id
+];
 
 export function useUpdateContentItemSpecsMutation(id: string | undefined) {
   const queryClient = useQueryClient();

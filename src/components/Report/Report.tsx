@@ -67,13 +67,14 @@ export const Report: React.FC<ReportProps> = (props) => {
                 />
               )}
 
-              {/*<AdCreativesModal*/}
-              {/*  key={mediaModalData?.[modelData.config.breakdown]}*/}
-              {/*  show={Boolean(isMediaModalShown && modelData.config.adsAccountId)}*/}
-              {/*  model={model}*/}
-              {/*  adBreakdownData={mediaModalData}*/}
-              {/*  onClose={() => setIsMediaModalShown(false)}*/}
-              {/*/>*/}
+              <AdCreativesModal
+                id={id}
+                key={mediaModalData?.[modelData.config.breakdown]}
+                show={Boolean(isMediaModalShown && modelData.config.adsAccountId)}
+                model={model}
+                adBreakdownData={mediaModalData}
+                onClose={() => setIsMediaModalShown(false)}
+              />
 
               <ReportVisualizations
                 model={model}
@@ -81,7 +82,6 @@ export const Report: React.FC<ReportProps> = (props) => {
                 disabled={disabled}
                 width={parent.width}
                 height={450}
-                needToWaitForReportUpdate
                 openData={setBreakdownModalData}
                 openMedia={openMediaModal}
               />
