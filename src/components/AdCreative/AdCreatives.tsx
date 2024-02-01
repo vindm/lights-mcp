@@ -19,11 +19,12 @@ import { AdCreativeInsightsSwitcher } from './AdCreativeInsightsSwitcher';
 
 export const AdCreatives: React.FC<{
   id: ContentItem['id'];
+  disabled?: boolean;
   adBreakdownData: any;
   modelData: AdBreakdownSpecs;
   countAdId: number;
 }> = (props) => {
-  const { id, adBreakdownData, modelData, countAdId } = props;
+  const { id, disabled, adBreakdownData, modelData, countAdId } = props;
 
   const model = useAdCreativeModel({
     id,
@@ -35,10 +36,13 @@ export const AdCreatives: React.FC<{
     model,
     ChartType.TABLE,
     {
+      public: disabled,
       keepPreviousData: true,
       refetchOnWindowFocus: false
     }
   );
+
+  console.log('AdCreatives', { disabled, loadedAds });
 
   const ads = loadedAds?.result as AdCreative[];
 
@@ -130,6 +134,7 @@ export const AdCreatives: React.FC<{
                 {view === AdCreativeInsightType.SUGGESTIONS ? (
                   <AdCreativeSuggestions
                     ad={ad}
+                    disabled={disabled}
                     asset={asset}
                     model={model}
                     isAssetsLoading={isAssetsLoading}

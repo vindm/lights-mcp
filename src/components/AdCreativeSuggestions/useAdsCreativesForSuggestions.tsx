@@ -12,11 +12,11 @@ import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQue
 
 export const useAdsCreativesForSuggestions = (props: {
   model: AdBreakdownModel;
+  disabled?: boolean;
   currentAd: AdCreative;
-  breakdown?: Breakdown;
   sort?: AdBreakdownSpecsSort[];
 }) => {
-  const { model: baseModel, currentAd, breakdown, sort } = props;
+  const { model: baseModel, currentAd, disabled, sort } = props;
   const modelData = baseModel.modelData;
 
   const finalModelData = useMemo<AdBreakdownSpecs | undefined>(
@@ -40,7 +40,10 @@ export const useAdsCreativesForSuggestions = (props: {
     isFetching,
     isLoading,
     isStale
-  } = useAdBreakdownResultQuery(model, ChartType.TABLE, { refetchOnWindowFocus: false });
+  } = useAdBreakdownResultQuery(model, ChartType.TABLE, {
+    refetchOnWindowFocus: false,
+    public: disabled
+  });
 
   useEffect(() => {
     if (sort && model) {

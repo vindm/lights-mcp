@@ -45,13 +45,7 @@ export const PublicReport = (props) => {
         className='outline-none text-sm text-gray-500'
       />
 
-      <Report
-        id={report?.id}
-        block={reportData}
-        workspaceId={report?.workspaceId}
-        adAccounts={[adAccount]}
-        disabled={true}
-      />
+      <Report id={report?.id} block={reportData} adAccounts={[adAccount]} disabled={true} />
     </div>
   );
 };

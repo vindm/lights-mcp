@@ -23,8 +23,9 @@ export const AdBreakdownReport: React.FC<{
     <div>
       <AdCreativesModal
         key={mediaModalData?.[modelData.config.breakdown]}
-        show={Boolean(isMediaModalShown && modelData.config.adsAccountId)}
         model={model}
+        show={Boolean(isMediaModalShown && modelData.config.adsAccountId)}
+        disabled={disabled}
         adBreakdownData={mediaModalData}
         onClose={() => setIsMediaModalShown(false)}
       />

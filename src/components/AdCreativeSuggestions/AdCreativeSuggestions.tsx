@@ -13,11 +13,12 @@ import { ContentItem } from '#/src/types/ContentItem';
 export const AdCreativeSuggestions: React.FC<{
   id: ContentItem['id'];
   ad: AdCreative;
+  disabled?: boolean;
   asset?: AdCreativeAsset;
   model: AdBreakdownModel;
   isAssetsLoading?: boolean;
 }> = (props) => {
-  const { ad, asset, isAssetsLoading, model } = props;
+  const { ad, asset, disabled, isAssetsLoading, model } = props;
 
   const barRef = useRef<HTMLDivElement>(null);
 
@@ -34,6 +35,7 @@ export const AdCreativeSuggestions: React.FC<{
   const { ads, isFetching: isAdsFetching } = useAdsCreativesForSuggestions({
     model,
     sort,
+    disabled,
     currentAd: ad
   });
 

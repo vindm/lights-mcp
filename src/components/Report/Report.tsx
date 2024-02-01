@@ -37,9 +37,6 @@ export const Report: React.FC<ReportProps> = (props) => {
     setIsMediaModalShown(true);
   }, []);
 
-  console.log('Report data', block);
-  console.log('Model value', modelData);
-
   return (
     <div>
       <div className='mt-10 flex items-start p-2m gap-6'>
@@ -71,10 +68,10 @@ export const Report: React.FC<ReportProps> = (props) => {
               )}
 
               <AdCreativesModal
-                id={id}
                 key={mediaModalData?.[modelData.config.breakdown]}
-                show={Boolean(isMediaModalShown && modelData.config.adsAccountId)}
                 model={model}
+                show={Boolean(isMediaModalShown && modelData.config.adsAccountId)}
+                disabled={disabled}
                 adBreakdownData={mediaModalData}
                 onClose={() => setIsMediaModalShown(false)}
               />
