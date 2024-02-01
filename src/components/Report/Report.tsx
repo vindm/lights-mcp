@@ -37,6 +37,9 @@ export const Report: React.FC<ReportProps> = (props) => {
     setIsMediaModalShown(true);
   }, []);
 
+  console.log('Report data', block);
+  console.log('Model value', modelData);
+
   return (
     <div>
       <div className='mt-10 flex items-start p-2m gap-6'>

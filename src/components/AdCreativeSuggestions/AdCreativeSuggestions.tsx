@@ -1,6 +1,7 @@
 import React, { useMemo, useRef } from 'react';
 import { classNames, MenuKey } from '#/packages/ui';
 import type { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
+import { AdCreativeAssetType } from '#/src/types/AdCreative';
 import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
 import { useAdsCreativesForSuggestions } from './useAdsCreativesForSuggestions';
 import { useOptimizationMetrics } from './useOptimizationMetrics';
@@ -35,8 +36,6 @@ export const AdCreativeSuggestions: React.FC<{
     sort,
     currentAd: ad
   });
-
-  console.log(ads);
 
   return (
     <div className={'flex flex-col flex-1 h-full'}>
@@ -74,7 +73,10 @@ export const AdCreativeSuggestions: React.FC<{
           isLoading={isAdsFetching}
           metric={metric}
           modelData={model.modelData}
-          ad={{ ...ad, imageUrl: asset?.source }}
+          ad={{
+            ...ad,
+            imageUrl: asset?.type === AdCreativeAssetType.IMAGE ? asset?.source : ad.thumbnailUrl
+          }}
           refAds={ads.map((ad) => ({
             ...ad,
             imageUrl: ad.thumbnailUrl

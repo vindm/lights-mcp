@@ -13,7 +13,7 @@ export const useBriefStreamQuery = (props) => {
     url: '/api/ad-brief-stream',
     method: 'POST',
     body: JSON.stringify({
-      imageUrl: asset?.type === AdCreativeAssetType.IMAGE ? asset.source : null,
+      imageUrl: asset?.type === AdCreativeAssetType.IMAGE ? asset.source : ad.thumbnailUrl,
       title: ad.title,
       body: ad.body,
       cta: ad.cta || 'Learn more'

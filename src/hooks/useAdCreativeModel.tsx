@@ -41,9 +41,7 @@ const createAdCreativeModelSpecs = (
       .map((item) => item.propertyName)
       .filter((item) => !NOT_MEASURABLE_MODEL_FIELDS.includes(item as Breakdown))
       .map(createBaseColumn),
-    ...[Breakdown.AD_ID, ...DIMENSION_MODEL_FIELDS, breakdown as Breakdown, 'countAdId']
-      .filter(Boolean)
-      .map(createBaseColumn)
+    ...[Breakdown.AD_ID, ...DIMENSION_MODEL_FIELDS].filter(Boolean).map(createBaseColumn)
   ],
   visualizations: {
     ...modelData.visualizations
