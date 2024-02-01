@@ -91,7 +91,7 @@ export function createModel(
     },
 
     setSorting(sort: AdBreakdownSpecsSort[]) {
-      setValue((prev) => ({ ...prev, config: { ...prev.config, sort, selectedRows: undefined } }));
+      setValue((prev) => ({ ...prev, config: { ...prev.config, sort } }));
     },
 
     setSelectedRows(items: string[]) {
