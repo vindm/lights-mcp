@@ -6,6 +6,7 @@ import { useAnalytics } from '#/src/app/analytics';
 import { useRouter } from 'next/navigation';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { Spinner } from '#/packages/ui';
+import { datadogRum } from '@datadog/browser-rum';
 
 interface AuthDoneStepProps {
   nextUrl: string;
@@ -25,6 +26,11 @@ export default function AuthDoneStep(props: AuthDoneStepProps) {
             analytics.identify(uAttr.sub, {
               lastName: uAttr.family_name,
               firstName: uAttr.given_name,
+              email: uAttr.email
+            });
+            datadogRum.setUser({
+              id: uAttr.email,
+              name: `${uAttr.given_name} ${uAttr.family_name}`,
               email: uAttr.email
             });
           }

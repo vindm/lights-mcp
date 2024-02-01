@@ -13,7 +13,7 @@ import { CookieStorage } from 'aws-amplify/utils';
 import cookieStorageConfig from '#/src/config/cookieStorageConfig';
 
 Amplify.configure(amplifyConfig, { ssr: true });
-cognitoUserPoolsTokenProvider.setKeyValueStorage(new CookieStorage(cookieStorageConfig));
+//cognitoUserPoolsTokenProvider.setKeyValueStorage(new CookieStorage(cookieStorageConfig));
 
 if (process.env.NODE_ENV == 'production')
   datadogRum.init({

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { Suspense, useEffect } from 'react';
+import { datadogRum } from '@datadog/browser-rum';
 import { AnalyticsBrowser } from '@segment/analytics-next';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { fetchUserAttributes } from 'aws-amplify/auth';
@@ -17,13 +18,18 @@ export const AnalyticsProvider = ({ children, writeKey }: Props) => {
   }, [writeKey]);
 
   useEffect(() => {
-    (async function () {
+    (async function() {
       // set authentication header
       try {
         const userAttributes = await fetchUserAttributes();
         analytics.identify(userAttributes.sub, {
           lastName: userAttributes.family_name,
           firstName: userAttributes.given_name,
+          email: userAttributes.email
+        });
+        datadogRum.setUser({
+          id: userAttributes.email,
+          name: `${userAttributes.given_name} ${userAttributes.family_name}`,
           email: userAttributes.email
         });
       } catch (e) {

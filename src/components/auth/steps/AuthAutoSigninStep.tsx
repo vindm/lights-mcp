@@ -2,7 +2,7 @@
 import { Alert } from '#/packages/ui/src/components/Alert';
 import { autoSignIn } from '@aws-amplify/auth';
 import { useEffect, useState } from 'react';
-import { SignInOutput } from 'aws-amplify/auth';
+import { SignInOutput, signOut } from 'aws-amplify/auth';
 
 interface AuthAutoSigninStepProps {
   onNext(output: SignInOutput): void;
@@ -10,17 +10,28 @@ interface AuthAutoSigninStepProps {
 
 export function AuthAutoSigninStep(props: AuthAutoSigninStepProps) {
   const [error, setError] = useState();
-  useEffect(() => {
-    autoSignIn()
+  const autoSigninFlow = () => {
+    return autoSignIn()
       .then((output) => {
         props.onNext(output);
       })
       .catch((error) => {
-        console.log(error);
-        setError(error);
+        if (error.name == 'UserAlreadyAuthenticatedException') {
+          return signOut().then(() => {
+            autoSigninFlow();
+          });
+        } else {
+          console.log(error);
+          setError(error);
+          Promise.resolve();
+        }
       });
-    // handle sign-in steps
+
+  };
+  useEffect(() => {
+    autoSigninFlow();
   }, []);
+
   if (error) {
     return <Alert>Something went wrong</Alert>;
   }
