@@ -17,7 +17,7 @@ export default function SelectWorkspaceScreen() {
   const menuItems = useMemo(
     () =>
       [
-        ...(data?.map((it) => ({
+        ...((data || []).map((it) => ({
           id: it.id,
           label: it.name,
           icon: it.logo ? (
