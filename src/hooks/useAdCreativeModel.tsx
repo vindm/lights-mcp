@@ -17,36 +17,38 @@ const createAdCreativeModelSpecs = (
   breakdown: Breakdown | undefined,
   modelData: AdBreakdownSpecs,
   modelFields: ModelField[]
-): AdBreakdownSpecs => ({
-  config: {
-    ...modelData.config,
-    breakdown: Breakdown.AD_ID,
-    selectedVisualization: ChartType.TABLE,
-    filters: [
-      ...modelData.config.filters,
-      breakdown && {
-        operator: 'AND',
-        conditions: [
-          {
-            propertyName: modelData.config.breakdown,
-            operator: 'EQUALS',
-            value: breakdown
-          }
-        ]
-      }
-    ].filter(Boolean) as AdBreakdownSpecsFilter[]
-  },
-  columns: [
-    ...modelFields
-      .map((item) => item.propertyName)
-      .filter((item) => !NOT_MEASURABLE_MODEL_FIELDS.includes(item as Breakdown))
-      .map(createBaseColumn),
-    ...[Breakdown.AD_ID, ...DIMENSION_MODEL_FIELDS].filter(Boolean).map(createBaseColumn)
-  ],
-  visualizations: {
-    ...modelData.visualizations
-  }
-});
+): AdBreakdownSpecs =>
+  structuredClone({
+    ...modelData,
+    config: {
+      ...modelData.config,
+      breakdown: Breakdown.AD_ID,
+      selectedVisualization: ChartType.TABLE,
+      filters: [
+        ...modelData.config.filters,
+        breakdown && {
+          operator: 'AND',
+          conditions: [
+            {
+              propertyName: modelData.config.breakdown,
+              operator: 'EQUALS',
+              value: breakdown
+            }
+          ]
+        }
+      ].filter(Boolean) as AdBreakdownSpecsFilter[]
+    },
+    columns: [
+      ...modelFields
+        .map((item) => item.propertyName)
+        .filter((item) => !NOT_MEASURABLE_MODEL_FIELDS.includes(item as Breakdown))
+        .map(createBaseColumn),
+      ...[Breakdown.AD_ID, ...DIMENSION_MODEL_FIELDS].filter(Boolean).map(createBaseColumn)
+    ],
+    visualizations: {
+      ...modelData.visualizations
+    }
+  });
 
 export const useAdCreativeModel = (props: {
   id: ContentItem['id'];

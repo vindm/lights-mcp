@@ -37,7 +37,13 @@ const getState = (
           (visualizedItem) => visualizedItem === fetched[state.loadedBreakdown]
         );
 
-        return selected ? { breakDown: selected, ...fetched } : null;
+        return typeof selected === 'string'
+          ? {
+              breakDown: selected || 'None',
+              [state.loadedBreakdown]: selected || 'None',
+              ...fetched
+            }
+          : null;
       })
       .filter(Boolean)
       .sort((a, b) => {

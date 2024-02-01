@@ -42,8 +42,6 @@ export const AdCreatives: React.FC<{
     }
   );
 
-  console.log('AdCreatives', { disabled, loadedAds });
-
   const ads = loadedAds?.result as AdCreative[];
 
   const [adId, setAdId] = useState<AdCreative['adId'] | undefined>(ads?.[0]?.adId);

@@ -6,7 +6,7 @@ export const formatURLLabel = (label: string) =>
   (label || '').replace(/^(https?:\/\/)?(www.?)?/, '');
 
 export function getFullMetricValueLabel(value: string | number, format?: FieldRenderFormat) {
-  if (value == null) {
+  if (value === null || value === '') {
     return 'None';
   }
 

@@ -115,7 +115,7 @@ export const BarChart = (props: BarChartProps) => {
   const yMax = height - margin.top - margin.bottom;
 
   const xScale = scaleBand<string>({
-    domain: (data || []).map((d) => d[xKey]),
+    domain: (data || []).map((d) => d[xKey] || 'None'),
     padding: 0.15,
     range: [0, xMax]
   });

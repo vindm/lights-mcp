@@ -101,6 +101,7 @@ export default function AdvancedBarGroup<
     x0: x0Scale(x0(group))!,
     bars: keys.map((key, j) => {
       const value = group[key] || 0;
+
       return {
         index: j,
         key,
