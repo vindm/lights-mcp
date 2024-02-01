@@ -27,11 +27,14 @@ export function initModelSpecs(
 const initSpecsConfig = (value: Partial<AdBreakdownSpecs>, workspace?: Workspace) => {
   const config = value.config || (value.config = {} as AdBreakdownSpecs['config']);
 
-  config.period = config.period || createInterval(14);
   config.breakdown = config.breakdown || Breakdown.AD_NAME;
-  config.filters = config.filters || [];
-  config.sort = config.sort || [{ propertyName: 'spend', direction: 'DESC' }];
+  config.selectedRows = config.selectedRows || undefined;
   config.selectedVisualization = config.selectedVisualization || (value ? ChartType.BAR : null);
+
+  config.sort = config.sort || [{ propertyName: 'spend', direction: 'DESC' }];
+  config.period = config.period || createInterval(14);
+  config.filters = config.filters || [];
+
   config.workspaceId = config.workspaceId || workspace?.id || '';
   config.adsAccountId =
     config.adsAccountId ||

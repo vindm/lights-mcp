@@ -1,39 +1,31 @@
-import { GALLERY_METRICS_LIMIT } from '#/src/components/visualizations/GalleryChart/utils';
-import { useAdBreakdownModel } from './AdBreakdownModel/useAdBreakdownModel';
 import { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import { createModel as baseCreate } from '#/src/hooks/AdBreakdownModel/createModel';
-import { initModelSpecs as baseInit } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
+import { initModelSpecs as baseInitModelSpecs } from './AdBreakdownModel/initModelSpecs';
+import { useModelValue } from './AdBreakdownModel/useModelValue';
+import { useModel } from './AdBreakdownModel/useModel';
 
-function create(modelData: AdBreakdownSpecs, setValue: (v: AdBreakdownSpecs) => void) {
-  return baseCreate(modelData, setValue);
-}
-
-function init(value: Partial<AdBreakdownSpecs>): AdBreakdownSpecs {
-  const initValue = value || {};
-
-  const galleryVizMeasurements = initValue.vizMeasurements?.GALLERY?.slice(
-    0,
-    GALLERY_METRICS_LIMIT
-  );
-  const tableVizMeasurements = initValue.vizMeasurements?.TABLE;
+const initModelSpecs = (specs?: Partial<AdBreakdownSpecs>): AdBreakdownSpecs => {
+  const initValue = specs || {};
 
   return {
-    ...baseInit({
+    ...baseInitModelSpecs({
       ...initValue,
-      visualizedItems: undefined,
-      vizMeasurements: {
-        ...initValue.vizMeasurements,
-        TABLE: tableVizMeasurements?.length
-          ? tableVizMeasurements
-          : ['spend', 'socialSpend', 'clicks', 'views', 'reach'],
-        GALLERY: galleryVizMeasurements?.length
-          ? galleryVizMeasurements
-          : ['spend', 'socialSpend', 'clicks', 'views', 'reach']
+      config: {
+        ...(initValue.config || {}),
+        selectedRows: undefined
       }
     })
   };
-}
+};
 
-export function useAdDetailedBreakdownModel(modelData: any, update: any): AdBreakdownModel {
-  return useAdBreakdownModel(modelData, update, init, create);
+export function useAdDetailedBreakdownModel(id, modelData: any): AdBreakdownModel {
+  const [modelValue, setModelValue] = useModelValue({
+    modelData,
+    initSpecs: initModelSpecs
+  });
+
+  return useModel({
+    id,
+    value: modelValue,
+    setValue: setModelValue
+  });
 }

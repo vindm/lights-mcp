@@ -123,6 +123,8 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   );
 
   const showPlaceholder = !selectedRows || (isLoading && !queryResult);
+  const showHeaderPlaceholder = isLoading && !queryResult;
+
   const placeholderData = useMemo(
     () => getPlaceholderData(dataFields, countAdId),
     [dataFields, countAdId]
@@ -222,7 +224,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                         >
                           {isFirstHeader ? (
                             <AllItemsSelectionCheckbox
-                              isLoading={showPlaceholder}
+                              isLoading={showHeaderPlaceholder}
                               isDisabled={disabled}
                               label={(header.column.columnDef.meta as { label: string })?.label}
                               visualizedItems={selectedRows}
@@ -236,7 +238,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                                 <MeasurementSelectionCheckbox
                                   model={model}
                                   itemId={header.id}
-                                  isLoading={showPlaceholder}
+                                  isLoading={showHeaderPlaceholder}
                                   isDisabled={disabled}
                                   limit={selectedColumnsLimit}
                                   color={selectedColumnColorScale(header.id)}
@@ -246,7 +248,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                                 className={'flex flex-1 h-full items-center truncate'}
                                 data-tooltip-id={`th-tooltip-${header.id}`}
                               >
-                                {showPlaceholder ? (
+                                {showHeaderPlaceholder ? (
                                   <Skeleton width={'75%'} size={'2xs'} />
                                 ) : (
                                   <span className={'truncate'}>
@@ -259,7 +261,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                               </div>
                             </div>
                           )}
-                          {showPlaceholder || disabled ? null : (
+                          {showHeaderPlaceholder || disabled ? null : (
                             <ColSorter sortDir={header.column.getIsSorted()} />
                           )}
                         </div>

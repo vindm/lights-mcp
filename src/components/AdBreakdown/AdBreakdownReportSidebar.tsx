@@ -1,25 +1,28 @@
 'use client';
 import React, { useMemo } from 'react';
-import deepClone from 'deep-clone';
 import {
-  SidebarOverlay,
+  SidebarBody,
+  SidebarCloseButton,
   SidebarContainer,
   SidebarDialog,
-  SidebarBody,
   SidebarHeader,
   SidebarHeading,
-  SidebarCloseButton,
+  SidebarOverlay,
   SidebarResizeHandler,
   useResizableElement
 } from '#/packages/ui';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
+import { ContentItem } from '#/src/types/ContentItem';
+import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { useAdDetailedBreakdownModel } from '#/src/hooks/useAdDetailedBreakdownModel';
+import { createBaseColumn, createSeriesAxisColumn } from '#/src/hooks/AdBreakdownModel/utils';
+import { CONJUNCTION, STRING_COMPARISON } from '#/src/components/filters/AdBreakdownFilter/enums';
 import { AdBreakdownReport } from './AdBreakdownReport';
 import { AdBreakdownTitle } from './AdBreakdownTitle';
-import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 
 interface AdBreakdownSidbarProps {
+  id?: ContentItem['id'];
   data: any;
   disabled?: boolean;
   closeModal: () => void;
@@ -28,37 +31,65 @@ interface AdBreakdownSidbarProps {
   countAdId?: number;
 }
 
-export default function AdBreakdownReportSidebar(props: AdBreakdownSidbarProps) {
-  const { data, modelValue } = props;
-
-  const input = useMemo(() => {
-    return data && modelValue
-      ? deepClone({
-          ...modelValue,
-          selectedChartType: ChartType.BAR,
-          breakdown: Breakdown.AD_ID,
-          filters: [
-            {
-              operator: 'AND',
-              conditions: [
-                {
-                  fieldName: modelValue.config.breakdown,
-                  operator: 'EQUALS',
-                  value: data[modelValue.config.breakdown]
-                }
-              ]
-            }
-          ],
-          vizAttributes: {
-            BAR: ['adName', 'adsetName', 'campaignName', 'facebookPageName'],
-            LINE: ['adName', 'adsetName', 'campaignName', 'facebookPageName'],
-            TABLE: ['adName', 'adsetName', 'campaignName', 'facebookPageName']
+const createDetailedBreakdownModelSpecs = (
+  data: any,
+  modelValue: AdBreakdownSpecs
+): AdBreakdownSpecs => ({
+  config: {
+    ...modelValue.config,
+    selectedVisualization: ChartType.BAR,
+    breakdown: Breakdown.AD_ID,
+    filters: [
+      {
+        operator: CONJUNCTION.AND,
+        conditions: [
+          {
+            propertyName: modelValue.config.breakdown,
+            operator: STRING_COMPARISON.EQUALS,
+            value: data[modelValue.config.breakdown]
           }
-        })
-      : null;
+        ]
+      }
+    ]
+  },
+  columns: [
+    ...[
+      Breakdown.AD_ID,
+      Breakdown.AD_NAME,
+      Breakdown.ADSET_NAME,
+      Breakdown.CAMPAIGN_NAME,
+      Breakdown.FACEBOOK_PAGE_NAME
+    ].map(createBaseColumn),
+    ...modelValue.columns.filter((col) => col.propertyName !== modelValue.config.breakdown)
+  ],
+  visualizations: Object.entries(modelValue.visualizations).reduce(
+    (acc, [chartType, data]) => ({
+      ...acc,
+      [chartType]: {
+        ...data,
+        columns: [
+          ...[
+            Breakdown.AD_NAME,
+            Breakdown.ADSET_NAME,
+            Breakdown.CAMPAIGN_NAME,
+            Breakdown.FACEBOOK_PAGE_NAME
+          ].map(createSeriesAxisColumn),
+          ...data.columns.filter((col) => col.propertyName !== modelValue.config.breakdown)
+        ]
+      }
+    }),
+    {} as AdBreakdownSpecs['visualizations']
+  )
+});
+
+export default function AdBreakdownReportSidebar(props: AdBreakdownSidbarProps) {
+  const { id, data, modelValue } = props;
+
+  const input = useMemo<AdBreakdownSpecs | null>(() => {
+    return data && modelValue ? createDetailedBreakdownModelSpecs(data, modelValue) : null;
   }, [data, modelValue]);
 
-  const model = useAdDetailedBreakdownModel(input, () => undefined);
+  const model = useAdDetailedBreakdownModel(id, input);
 
   const { width, isResizing, handleHandlerMouseDown } = useResizableElement({
     minWidth: 300,

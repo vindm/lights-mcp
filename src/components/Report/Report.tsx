@@ -56,15 +56,16 @@ export const Report: React.FC<ReportProps> = (props) => {
             </div>
           ) : (
             <>
-              {/*{breakdownModalData && (*/}
-              {/*  <AdBreakdownReportSidebar*/}
-              {/*    modelValue={modelData}*/}
-              {/*    disabled={disabled}*/}
-              {/*    data={breakdownModalData}*/}
-              {/*    maxWidth={parent.width + 80}*/}
-              {/*    closeModal={() => setBreakdownModalData(null)}*/}
-              {/*  />*/}
-              {/*)}*/}
+              {breakdownModalData && (
+                <AdBreakdownReportSidebar
+                  id={id}
+                  modelValue={modelData}
+                  disabled={disabled}
+                  data={breakdownModalData}
+                  maxWidth={parent.width + 80}
+                  closeModal={() => setBreakdownModalData(null)}
+                />
+              )}
 
               {/*<AdCreativesModal*/}
               {/*  key={mediaModalData?.[modelData.config.breakdown]}*/}
@@ -75,11 +76,12 @@ export const Report: React.FC<ReportProps> = (props) => {
               {/*/>*/}
 
               <ReportVisualizations
-                loading={loading}
                 model={model}
+                loading={loading}
+                disabled={disabled}
                 width={parent.width}
                 height={450}
-                disabled={disabled}
+                needToWaitForReportUpdate
                 openData={setBreakdownModalData}
                 openMedia={openMediaModal}
               />

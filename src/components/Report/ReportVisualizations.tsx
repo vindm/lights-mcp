@@ -19,6 +19,7 @@ export const ReportVisualizations: React.FC<{
   width: number;
   height: number;
   countAdId?: number;
+  needToWaitForReportUpdate?: boolean;
   openData?: (data: any) => void;
   openMedia?: (data: any) => void;
 }> = (props) => {

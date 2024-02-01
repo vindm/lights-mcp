@@ -91,23 +91,6 @@ export const useVisualizationData = (props: {
   };
 };
 
-const sortItems = (
-  items: AdBreakdownResult['result'],
-  sort: AdBreakdownSpecs['config']['sort'][0]
-) => {
-  return sort
-    ? items.sort((a, b) => {
-        return (
-          (a[sort.propertyName] === b[sort.propertyName]
-            ? 0
-            : a[sort.propertyName] > b[sort.propertyName]
-              ? -1
-              : 1) * (sort.direction === 'ASC' ? -1 : 1)
-        );
-      })
-    : items;
-};
-
 const getSelectedRows = (
   data: AdBreakdownResult,
   breakdown: AdBreakdownSpecs['config']['breakdown'],
@@ -134,4 +117,21 @@ const getSelectedRows = (
   }
 
   return null;
+};
+
+const sortItems = (
+  items: AdBreakdownResult['result'],
+  sort: AdBreakdownSpecs['config']['sort'][0]
+) => {
+  return sort
+    ? items.sort((a, b) => {
+        return (
+          (a[sort.propertyName] === b[sort.propertyName]
+            ? 0
+            : a[sort.propertyName] > b[sort.propertyName]
+              ? -1
+              : 1) * (sort.direction === 'ASC' ? -1 : 1)
+        );
+      })
+    : items;
 };

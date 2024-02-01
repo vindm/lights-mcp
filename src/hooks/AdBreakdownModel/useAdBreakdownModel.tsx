@@ -24,11 +24,12 @@ const useModalUpdater = (
 export function useAdBreakdownModel(
   id: string,
   modelData: Partial<AdBreakdownSpecs> | undefined,
-  updateFunction?: (model: AdBreakdownSpecs) => void
+  updateFunction?: (model: AdBreakdownSpecs) => void,
+  initSpecs = initModelSpecs
 ): AdBreakdownModel {
   const [modelValue, setModelValue] = useModelValue({
     modelData,
-    initSpecs: initModelSpecs
+    initSpecs
   });
 
   useModalUpdater(modelData, modelValue, updateFunction);

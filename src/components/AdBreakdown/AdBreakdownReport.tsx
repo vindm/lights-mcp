@@ -33,10 +33,10 @@ export const AdBreakdownReport: React.FC<{
         {(parent) => (
           <ReportVisualizations
             model={model}
+            disabled={disabled}
             countAdId={countAdId}
             width={parent.width}
             height={450}
-            disabled={disabled}
             openMedia={openMediaModal}
           />
         )}
