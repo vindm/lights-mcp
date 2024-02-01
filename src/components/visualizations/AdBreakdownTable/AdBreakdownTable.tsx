@@ -115,8 +115,12 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
         columnHelper.accessor(it.propertyName, {
           size: getFieldDefaultColumnSize(i, dataFields, width),
           meta: { label: it.name, tip: getMetricCardDataFromField(it) },
-          header: () => (it.propertyName == 'thumbnailUrl' ? '' : it.name),
-          cell: (info) => getFullMetricValueLabel(info.getValue(), it.renderFormat)
+          header: it.name,
+          cell: (info) => {
+            const value = info.getValue();
+
+            return getFullMetricValueLabel(value || null, it.renderFormat);
+          }
         })
       ),
     [dataFields, width]

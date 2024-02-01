@@ -1,13 +1,9 @@
 import React, { useMemo } from 'react';
-import type { MenuKey } from '#/packages/ui';
 import { ChartType } from '#/src/types/ChartType';
-import {
-  AdBreakdownModel,
-  AdBreakdownSpecsVisualization,
-  AxisAssignment
-} from '#/src/types/AdBreakdownModel';
+import { AdBreakdownModel, AdBreakdownSpecsVisualization } from '#/src/types/AdBreakdownModel';
 import { MetricsTags, MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
+import { useSetAxisColumns } from '#/src/components/visualizations/useSetAxisColumns';
 import { GALLERY_METRICS_LIMIT } from './utils';
 
 export const MeasurementsSelect: React.FC<{
@@ -19,13 +15,7 @@ export const MeasurementsSelect: React.FC<{
 }> = (props) => {
   const { model, options, disabled, colorScale } = props;
 
-  const selected = model
-    .getAxisColumns(AxisAssignment.Y, ChartType.GALLERY)
-    .map((column) => column.propertyName);
-
-  const handleChange = (v: MenuKey[]) => {
-    model.setAxisColumns(v as string[], AxisAssignment.Y);
-  };
+  const [selected, setSelected] = useSetAxisColumns(model, ChartType.GALLERY);
 
   return options ? (
     <MetricsTags
@@ -35,7 +25,7 @@ export const MeasurementsSelect: React.FC<{
       disabled={disabled}
       limit={GALLERY_METRICS_LIMIT}
       colorScale={colorScale}
-      onChange={handleChange}
+      onChange={setSelected}
     />
   ) : (
     <MetricsTagsPlaceholder />

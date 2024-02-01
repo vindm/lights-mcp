@@ -218,7 +218,7 @@ export const BarChart = (props: BarChartProps) => {
                 </svg>
               </div>
             )}
-            <div className={'overflow-x-auto'}>
+            <div className={'overflow-x-auto overflow-y-hidden'}>
               <svg
                 ref={containerRef}
                 width={dynamicWidth}

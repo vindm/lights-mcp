@@ -72,8 +72,8 @@ module.exports = {
 
       accent: {
         1: '#FB523D',
-        2: '#FB73BB',
-        3: '#78DDE4',
+        2: '#78DDE4',
+        3: '#FB73BB',
         4: '#89CE75',
         5: '#FED700',
         6: '#FF9494',
