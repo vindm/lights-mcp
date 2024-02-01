@@ -15,40 +15,32 @@ import { Thumbnail } from '#/src/components/Thumbnail';
 import { usePlaceholder } from './usePlaceholder';
 import { ChartLayout } from '../ChartLayout';
 import { MeasurementsSelect } from './MeasurementsSelect';
+import {
+  useColumnsColorScale,
+  useRowsColorScale
+} from '#/src/components/visualizations/useColorScale';
 
 type GalleryChartProps = {
   model: AdBreakdownModel;
-  isEmptyFiltered?: boolean;
   width: number;
   height: number;
   countAdId?: number;
   modelFields?: ModelField[];
   disabled?: boolean;
   measurementOptions?: MetricsDropdownOption[];
-  selectedRowColorScale: (key: string) => string;
-  selectedColumnColorScale: (key: string) => string;
   openData?: (item: any) => void;
   openMedia?: (item: any) => void;
 };
 
 export const GalleryChart = (props: GalleryChartProps) => {
-  const {
-    model,
-    isEmptyFiltered,
-    modelFields,
-    measurementOptions,
-    countAdId,
-    height,
-    selectedColumnColorScale,
-    openData,
-    openMedia
-  } = props;
+  const { model, modelFields, measurementOptions, countAdId, height, openData, openMedia } = props;
 
   const {
     isLoading,
     data: loadedData,
     loadedBreakdown,
-    visualizedItems,
+    selectedRows,
+    selectedColumns,
     includeThumbnail,
     visualization
   } = useVisualizationQueryResult({
@@ -65,9 +57,11 @@ export const GalleryChart = (props: GalleryChartProps) => {
   const xKey = xAxisColumn?.propertyName as string;
   const yKeys = yAxisColumns?.map((column) => column.propertyName as string);
 
+  const isEmptyFiltered =
+    !isLoading && !loadedData?.length && model.modelData.config.filters?.length > 0;
   const showPlaceholder = isLoading && !isEmptyFiltered && !loadedData?.length;
   const placeholder = usePlaceholder({
-    count: countAdId || visualizedItems?.length || Math.floor(props.width / 250),
+    count: countAdId || selectedRows?.length || Math.floor(props.width / 250),
     breakdown: (xKey || loadedBreakdown) as Breakdown,
     model
   });
@@ -82,10 +76,10 @@ export const GalleryChart = (props: GalleryChartProps) => {
       chartOptions={
         <MeasurementsSelect
           model={model}
+          selectedColumns={selectedColumns}
           visualization={visualization}
           options={measurementOptions}
           disabled={props.disabled}
-          colorScale={selectedColumnColorScale}
         />
       }
       width={props.width}

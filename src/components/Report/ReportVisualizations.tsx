@@ -1,16 +1,12 @@
 import React, { useMemo } from 'react';
-import { LoaderOverlay } from '#/packages/ui';
 import { ChartType } from '#/src/types/ChartType';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
-import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData';
+import { getMeasurementOptions } from '#/src/components/metrics/utils';
 import { BarChart } from '#/src/components/visualizations/BarChart/BarChart';
 import { LineChart } from '#/src/components/visualizations/LineChart/LineChart';
 import { GalleryChart } from '#/src/components/visualizations/GalleryChart/GalleryChart';
 import { AdBreakdownTable } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTable';
-import { ChartLayout } from '#/src/components/visualizations/ChartLayout';
-import { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
-import { getMeasurementOptions } from '#/src/components/metrics/utils';
 
 export const ReportVisualizations: React.FC<{
   model: AdBreakdownModel;
@@ -39,36 +35,13 @@ export const ReportVisualizations: React.FC<{
   const { data: modelFields } = useModelFieldsQuery(modelValue.config?.adsAccountId);
   const measurementOptions = useMemo(() => getMeasurementOptions(modelFields), [modelFields]);
 
-  const {
-    data: tableData,
-    isLoading,
-    selectedRowsLimit,
-    selectedColumnsLimit,
-    selectedRowColorScale,
-    selectedColumnColorScale
-  } = useVisualizationData({ model, disabled });
-
-  const isEmptyFiltered =
-    !isLoading && !tableData?.result.length && modelValue.config.filters?.length > 0;
-
   return (
     <div>
-      {isReportLoading || !selectedVisualization ? (
-        <ChartLayout chartOptions={<MetricsTagsPlaceholder count={1} />}>
-          <div style={{ minHeight: height }} className={'relative'}>
-            <LoaderOverlay isLoading={isReportLoading} duration={5} />
-          </div>
-        </ChartLayout>
-      ) : null}
-
       {selectedVisualization === ChartType.BAR && !isReportLoading && (
         <BarChart
           model={model}
-          modelFields={modelFields || []}
-          isEmptyFiltered={isEmptyFiltered}
+          modelFields={modelFields}
           measurementOptions={measurementOptions}
-          selectedRowColorScale={selectedRowColorScale}
-          selectedColumnColorScale={selectedColumnColorScale}
           width={width}
           height={height}
           disabled={disabled}
@@ -82,10 +55,7 @@ export const ReportVisualizations: React.FC<{
         <LineChart
           model={model}
           modelFields={modelFields}
-          isEmptyFiltered={isEmptyFiltered}
           measurementOptions={measurementOptions}
-          selectedRowColorScale={selectedRowColorScale}
-          selectedColumnColorScale={selectedColumnColorScale}
           width={width}
           height={height}
           disabled={disabled}
@@ -97,11 +67,8 @@ export const ReportVisualizations: React.FC<{
       {selectedVisualization === ChartType.GALLERY && !isReportLoading && (
         <GalleryChart
           model={model}
-          modelFields={modelFields || []}
-          isEmptyFiltered={isEmptyFiltered}
+          modelFields={modelFields}
           measurementOptions={measurementOptions}
-          selectedRowColorScale={selectedRowColorScale}
-          selectedColumnColorScale={selectedColumnColorScale}
           width={width}
           height={height}
           disabled={disabled}
@@ -112,18 +79,12 @@ export const ReportVisualizations: React.FC<{
 
       <div className='mt-6 -mr-10'>
         <AdBreakdownTable
-          data={tableData?.result}
-          disabled={disabled}
-          countAdId={countAdId}
-          loading={isLoading}
           model={model}
           modelFields={modelFields}
-          width={width}
-          selectedRowColorScale={selectedRowColorScale}
-          selectedColumnColorScale={selectedColumnColorScale}
           measurementOptions={measurementOptions}
-          selectedRowsLimit={selectedRowsLimit}
-          selectedColumnsLimit={selectedColumnsLimit}
+          width={width}
+          disabled={disabled}
+          countAdId={countAdId}
           openData={openData || openMedia}
           openMedia={openMedia}
         />

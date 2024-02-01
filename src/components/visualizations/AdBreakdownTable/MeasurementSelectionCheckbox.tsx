@@ -6,22 +6,19 @@ import { ColoredCheckbox, ColoredCheckboxProps } from './ColoredCheckbox';
 export const MeasurementSelectionCheckbox: React.FC<
   ColoredCheckboxProps & {
     model: AdBreakdownModel;
+    selectedColumns: string[];
     isLoading?: boolean;
     itemId: string;
     limit: number;
   }
 > = (props) => {
-  const { model, limit, itemId, isLoading, ...rest } = props;
+  const { model, selectedColumns, limit, itemId, isLoading, ...rest } = props;
 
   const selectionLimit = limit === 1 ? Infinity : limit;
-  const visualizedMeasurements = model
-    .getAxisColumns(AxisAssignment.Y)
-    .map((col) => col.propertyName);
 
-  const selectionIndex = visualizedMeasurements.indexOf(itemId);
+  const selectionIndex = selectedColumns.indexOf(itemId);
   const isSelected = selectionIndex >= 0;
-  const isDisabled =
-    props.isDisabled || (!isSelected && visualizedMeasurements.length >= selectionLimit);
+  const isDisabled = props.isDisabled || (!isSelected && selectedColumns.length >= selectionLimit);
 
   const measurementColor = isSelected ? rest.color : 'primary-5';
   const tooltipId = `item-selection-checkbox-${itemId}`;

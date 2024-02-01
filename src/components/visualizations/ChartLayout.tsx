@@ -3,10 +3,10 @@ import React from 'react';
 import { classNames, LoaderOverlay, Skeleton } from '#/packages/ui';
 import type { ChartType } from '#/src/types/ChartType';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { ChartSwitcher } from './ChartSwitcher';
 import { EmptyFilteredChart } from './EmptyFilteredChart';
 import { NoMetricsSelected, NoRowsSelected } from './EmptyChart';
-import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 
 export interface ChartLayoutProps {
   children: React.ReactNode;
@@ -43,11 +43,7 @@ export function ChartLayout(props: ChartLayoutProps) {
   } = props;
 
   const noRows = selectedChartType && model?.modelData.config.selectedRows?.length === 0;
-  const noMetrics =
-    selectedChartType &&
-    !model?.modelData.visualizations[selectedChartType]?.columns.filter(
-      (column) => column.axisAssignment === AxisAssignment.Y
-    ).length;
+  const noMetrics = selectedChartType && !model?.getAxisColumns(AxisAssignment.Y).length;
 
   return (
     <div className={classNames('mt-6')} {...rest}>
@@ -66,13 +62,13 @@ export function ChartLayout(props: ChartLayoutProps) {
         }}
       >
         <LoaderOverlay
-          isLoading={isLoading && !showPlaceholder}
-          isInitialLoading={isInitialLoading}
+          isLoading={!noMetrics && !noRows && isLoading && !showPlaceholder}
+          isInitialLoading={!noMetrics && !noRows && isInitialLoading}
         />
 
-        {isEmpty && noMetrics ? (
+        {noMetrics ? (
           <NoMetricsSelected />
-        ) : isEmpty && noRows ? (
+        ) : noRows ? (
           <NoRowsSelected />
         ) : isEmptyFiltered ? (
           <EmptyFilteredChart />
