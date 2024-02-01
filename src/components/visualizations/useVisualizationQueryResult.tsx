@@ -1,8 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import prepareDataForVisualization from '#/src/utils/prepareDataForVisualization';
 import { ChartType } from '#/src/types/ChartType';
 import { Breakdown } from '#/src/types/Breakdown';
-import { AdBreakdownModel, AdBreakdownSpecsVisualization } from '#/src/types/AdBreakdownModel';
+import {
+  AdBreakdownModel,
+  AdBreakdownSpecsVisualization,
+  AxisAssignment
+} from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 
@@ -12,7 +16,8 @@ type VisualizationState = {
   measurements: string[];
   loadedBreakdown: Breakdown;
   includeThumbnail: boolean;
-  visualizedItems?: string[];
+  selectedRows?: string[];
+  selectedColumns?: string[];
   visualization: AdBreakdownSpecsVisualization;
 };
 
@@ -27,8 +32,10 @@ const getState = (
 
   state.includeThumbnail = model.includeThumbnail();
   state.loadedBreakdown = model.modelData.config.breakdown;
-  state.visualizedItems = model.modelData.config.selectedRows;
   state.visualization = model.modelData.visualizations[type];
+
+  state.selectedRows = visualizedItems;
+  state.selectedColumns = model.getAxisColumns(AxisAssignment.Y).map((col) => col.propertyName);
 
   state.data = prepareDataForVisualization(
     queryResult

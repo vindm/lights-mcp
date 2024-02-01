@@ -9,7 +9,6 @@ import {
 } from '#/src/types/AdBreakdownModel';
 import { createModel } from './createModel';
 import { getAxisColumns, shouldIncludeThumbnail } from '#/src/hooks/AdBreakdownModel/utils';
-import { scaleOrdinal } from '@visx/scale';
 
 export const useModel = (props: {
   id: ContentItem['id'];

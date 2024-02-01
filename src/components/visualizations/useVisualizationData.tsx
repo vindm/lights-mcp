@@ -1,18 +1,12 @@
-import { MutableRefObject, useEffect, useMemo, useRef } from 'react';
-import { scaleOrdinal } from '@visx/scale';
+import { MutableRefObject, useEffect, useRef } from 'react';
 import { ChartType } from '#/src/types/ChartType';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
-import { AdBreakdownModel, AdBreakdownSpecs, AxisAssignment } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import { LINE_METRICS_LIMIT } from './LineChart/uitls';
 import { BAR_METRICS_LIMIT } from './BarChart/utils';
 import { GALLERY_METRICS_LIMIT } from './GalleryChart/utils';
 import { DEFAULT_SELECTED_ITEMS_COUNT } from './utils';
-
-const baseColorScale = 'primary-5';
-const accentColorsScale = Array(8)
-  .fill('')
-  .map((_, i) => `accent-${i + 1}`);
 
 const LimitByChartType: Record<ChartType, number> = {
   [ChartType.LINE]: LINE_METRICS_LIMIT,
@@ -31,37 +25,16 @@ export const useVisualizationData = (props: {
   const lastResponseItems = useRef<string>('');
 
   const selectedVisualization = model.modelData.config?.selectedVisualization;
+
   const selectedRows = model.modelData.config?.selectedRows;
-  const selectedColumns = useMemo(
-    () => model.getAxisColumns(AxisAssignment.Y).map((col) => col.propertyName),
-    [model.getAxisColumns]
-  );
+  const selectedRowsLimit = Infinity;
+  const selectedColumnsLimit = LimitByChartType[selectedVisualization] || Infinity;
 
   const { data, isLoading } = useAdBreakdownResultQuery(model, ChartType.TABLE, {
     enabled: Boolean(selectedVisualization),
     public: disabled,
     keepPreviousData: true
   });
-
-  const selectedRowsLimit = Infinity;
-  const selectedRowColorScale = useMemo(
-    () =>
-      scaleOrdinal<string, string>({
-        domain: selectedRows || [],
-        range: selectedVisualization === ChartType.BAR ? [baseColorScale] : accentColorsScale
-      }),
-    [selectedRows, selectedVisualization]
-  );
-
-  const selectedColumnsLimit = LimitByChartType[selectedVisualization] || Infinity;
-  const selectedColumnColorScale = useMemo(
-    () =>
-      scaleOrdinal<string, string>({
-        domain: selectedColumns || [],
-        range: selectedVisualization === ChartType.LINE ? [baseColorScale] : accentColorsScale
-      }),
-    [selectedVisualization, selectedColumns]
-  );
 
   useEffect(() => {
     if (isLoading || !data || selectedRows) {
@@ -82,12 +55,10 @@ export const useVisualizationData = (props: {
   }, [data, isLoading]);
 
   return {
-    data,
+    data: data?.result,
     isLoading,
     selectedRowsLimit,
-    selectedColumnsLimit,
-    selectedRowColorScale,
-    selectedColumnColorScale
+    selectedColumnsLimit
   };
 };
 

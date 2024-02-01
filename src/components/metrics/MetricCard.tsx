@@ -45,9 +45,9 @@ export const MetricCard: React.FC<MetricCardProps> = (props) => {
         <div className={'mt-1'}>
           <span className={'text-xs text-secondary-3'}>Formula</span>
           <div
-            className={'block bg-accent-7/[.05] rounded border border-accent-7/20 px-1.5 py-1 mt-1'}
+            className={'block bg-accent-8/[.05] rounded border border-accent-7/20 px-1.5 py-1 mt-1'}
           >
-            <span className={'font-mono text-xs text-accent-7'}>{formula}</span>
+            <span className={'font-mono text-xs text-accent-8'}>{formula}</span>
           </div>
         </div>
       ) : null}

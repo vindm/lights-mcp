@@ -16,7 +16,6 @@ import type { ModelField } from '#/src/types/ModelField';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
-import type { MeasurementVisualized } from '../types';
 import {
   axisLineClassName,
   formatBreakdownLabel,
@@ -24,6 +23,7 @@ import {
   tickLabelClassName,
   tickLineClassName
 } from '../utils';
+import { useRowsColorScale } from '../useColorScale';
 import { useVisualizationQueryResult } from '../useVisualizationQueryResult';
 import { ChartLayout } from '../ChartLayout';
 import { Thumbnail } from '../../Thumbnail';
@@ -34,19 +34,15 @@ import { usePlaceholder } from './usePlaceholder';
 import { LineChartContext } from './LineChartContext';
 import { LinePath } from './LinePath';
 import { MeasurementSelect } from './MeasurementSelect';
-import { Breakdown } from '#/src/types/Breakdown';
 
 type LineChartProps = {
   model: AdBreakdownModel;
   modelFields?: ModelField[];
-  isEmptyFiltered?: boolean;
   measurementOptions?: MetricsDropdownOption[];
   countAdId?: number;
   width: number;
   height: number;
   disabled?: boolean;
-  selectedRowColorScale: (key: string) => string;
-  selectedColumnColorScale: (key: string) => string;
   openData?: (data: any) => void;
   openMedia?: (data: any) => void;
 };
@@ -54,30 +50,26 @@ type LineChartProps = {
 const hoveredCircleWidth = 16;
 
 export const LineChart = (props: LineChartProps) => {
-  const {
-    model,
-    modelFields,
-    isEmptyFiltered,
-    measurementOptions,
-    selectedRowColorScale,
-    openMedia,
-    openData,
-    countAdId,
-    disabled
-  } = props;
+  const { model, modelFields, measurementOptions, openMedia, openData, countAdId, disabled } =
+    props;
 
   const {
     isLoading,
     data: loadedData,
     keys: loadedKeys,
     loadedBreakdown,
-    visualizedItems,
+    selectedRows,
     visualization,
     includeThumbnail
   } = useVisualizationQueryResult({
     model,
     disabled,
-    getKeys: ({ visualizedItems }) => visualizedItems || []
+    getKeys: ({ selectedRows }) => selectedRows || []
+  });
+
+  const selectedRowColorScale = useRowsColorScale({
+    rows: selectedRows,
+    visualization: ChartType.LINE
   });
 
   const xAxisColumn = visualization.columns.find(
@@ -97,11 +89,13 @@ export const LineChart = (props: LineChartProps) => {
   const seriesKey = seriesAxisColumn?.propertyName as string;
 
   const placeholder = usePlaceholder({
-    count: countAdId || visualizedItems?.length || 8,
+    count: countAdId || selectedRows?.length || 8,
     breakdown: loadedBreakdown,
     model
   });
 
+  const isEmptyFiltered =
+    !isLoading && !loadedData?.length && model.modelData.config.filters?.length > 0;
   const showPlaceholder = isLoading && !isEmptyFiltered && !loadedData?.length;
   const keys = (showPlaceholder ? placeholder.keys : loadedKeys) as string[];
   const data: Data[] = (showPlaceholder ? placeholder.data : loadedData).map((item: Data) => ({

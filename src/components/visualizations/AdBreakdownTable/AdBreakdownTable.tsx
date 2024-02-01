@@ -46,6 +46,13 @@ import { MeasurementSelectionCheckbox } from './MeasurementSelectionCheckbox';
 import { ColSorter } from './ColSorter';
 import { ColResizer } from './ColResizer';
 import { CellSkeleton } from './CellSkeleton';
+import {
+  useColumnsColorScale,
+  useRowsColorScale
+} from '#/src/components/visualizations/useColorScale';
+import { ChartType } from '#/src/types/ChartType';
+import { AxisAssignment } from '#/src/types/AdBreakdownModel';
+import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 
 const columnHelper = createColumnHelper<any>();
 
@@ -54,18 +61,12 @@ const excludedDimensions = ['countAdId', 'thumbnailUrl', 'largeThumbnailUrl', 'a
 const EMPTY_DATA: [] = [];
 
 interface AdBreakdownTableProps {
-  data?: AdBreakdownResult['result'];
-  loading?: boolean;
   disabled?: boolean;
   model: AdBreakdownModel;
   modelFields?: ModelField[];
   measurementOptions?: MetricsDropdownOption[];
   width: number;
   countAdId?: number;
-  selectedRowsLimit: number;
-  selectedColumnsLimit: number;
-  selectedRowColorScale: (key: string) => string;
-  selectedColumnColorScale: (key: string) => string;
   openData?: (item: any) => void;
   openMedia?: (item: any) => void;
 }
@@ -75,12 +76,6 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     model,
     modelFields,
     measurementOptions,
-    data: queryResult,
-    loading: isLoading,
-    selectedRowsLimit,
-    selectedColumnsLimit,
-    selectedRowColorScale,
-    selectedColumnColorScale,
     countAdId = DEFAULT_SELECTED_ITEMS_COUNT,
     width,
     disabled,
@@ -91,8 +86,26 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   const modelData = model.modelData;
   const modelColumns = modelData.columns;
   const breakdown = modelData.config.breakdown;
+  const selectedVisualization = modelData.config.selectedVisualization;
   const selectedRows = modelData.config.selectedRows;
+  const selectedColumns = model.getAxisColumns(AxisAssignment.Y).map((col) => col.propertyName);
   const includeThumbnail = model.includeThumbnail();
+
+  const {
+    data: queryResult,
+    isLoading,
+    selectedRowsLimit,
+    selectedColumnsLimit
+  } = useVisualizationData({ model, disabled });
+
+  const selectedRowColorScale = useRowsColorScale({
+    rows: selectedRows,
+    visualization: selectedVisualization
+  });
+  const selectedColumnColorScale = useColumnsColorScale({
+    columns: selectedColumns,
+    visualization: selectedVisualization
+  });
 
   const dataFields = useMemo<ModelField[]>(() => {
     const fields: AdBreakdownSpecsColumn['propertyName'][] = modelColumns
@@ -115,8 +128,12 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
         columnHelper.accessor(it.propertyName, {
           size: getFieldDefaultColumnSize(i, dataFields, width),
           meta: { label: it.name, tip: getMetricCardDataFromField(it) },
-          header: () => (it.propertyName == 'thumbnailUrl' ? '' : it.name),
-          cell: (info) => getFullMetricValueLabel(info.getValue(), it.renderFormat)
+          header: it.name,
+          cell: (info) => {
+            const value = info.getValue();
+
+            return getFullMetricValueLabel(value || null, it.renderFormat);
+          }
         })
       ),
     [dataFields, width]
@@ -237,6 +254,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                               {NOT_MEASURABLE_MODEL_FIELDS.includes(header.id) ? null : (
                                 <MeasurementSelectionCheckbox
                                   model={model}
+                                  selectedColumns={selectedColumns}
                                   itemId={header.id}
                                   isLoading={showHeaderPlaceholder}
                                   isDisabled={disabled}

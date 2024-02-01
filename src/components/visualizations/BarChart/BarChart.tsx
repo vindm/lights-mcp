@@ -30,11 +30,14 @@ import AdvancedBarGroup from './AdvancedBarGroup';
 import { BarChartContext } from './BarChartContext';
 import { BarGroupTooltip } from './BarGroupTooltip';
 import { MeasurementsSelect } from './MeasurementsSelect';
+import {
+  useColumnsColorScale,
+  useRowsColorScale
+} from '#/src/components/visualizations/useColorScale';
 
 type BarChartProps = {
   model: AdBreakdownModel;
-  modelFields: ModelField[];
-  isEmptyFiltered?: boolean;
+  modelFields?: ModelField[];
   width: number;
   height: number;
   countAdId?: number;
@@ -42,34 +45,31 @@ type BarChartProps = {
   openMedia?: (item: any) => void;
   disabled?: boolean;
   measurementOptions?: MetricsDropdownOption[];
-  selectedRowColorScale: (key: string) => string;
-  selectedColumnColorScale: (key: string) => string;
 };
 
 export const BarChart = (props: BarChartProps) => {
-  const {
-    model,
-    modelFields,
-    isEmptyFiltered,
-    measurementOptions,
-    selectedRowColorScale,
-    selectedColumnColorScale,
-    countAdId,
-    width,
-    height,
-    disabled
-  } = props;
+  const { model, modelFields, measurementOptions, countAdId, width, height, disabled } = props;
 
   const {
     isLoading,
     data: loadedData,
     visualization,
     loadedBreakdown,
-    visualizedItems,
+    selectedRows,
+    selectedColumns,
     includeThumbnail
   } = useVisualizationQueryResult({
     model,
     disabled
+  });
+
+  const selectedRowColorScale = useRowsColorScale({
+    rows: selectedRows,
+    visualization: ChartType.BAR
+  });
+  const selectedColumnColorScale = useColumnsColorScale({
+    columns: selectedColumns,
+    visualization: ChartType.BAR
   });
 
   const xAxisColumn = visualization.columns.find(
@@ -83,11 +83,13 @@ export const BarChart = (props: BarChartProps) => {
   const yKeys = yAxisColumns?.map((column) => column.propertyName as string);
 
   const placeholder = usePlaceholder({
-    count: countAdId || visualizedItems?.length || 8,
+    count: countAdId || selectedRows?.length || 8,
     breakdown: (xKey || loadedBreakdown) as Breakdown,
     model
   });
 
+  const isEmptyFiltered =
+    !isLoading && !loadedData?.length && model.modelData.config.filters?.length > 0;
   const showPlaceholder = isLoading && !isEmptyFiltered && !loadedData?.length;
   const data = (showPlaceholder ? placeholder.data : loadedData) as Record<string, any>[];
   const keys = (showPlaceholder ? placeholder.keys : yKeys).filter((key) => {
@@ -98,9 +100,9 @@ export const BarChart = (props: BarChartProps) => {
   const xColorScale = showPlaceholder ? placeholderColorScale : selectedRowColorScale;
 
   const firstMeasurementName =
-    keys.length <= 2 ? modelFields.find((it) => it.propertyName == keys[0])?.name : '';
+    (keys.length <= 2 && modelFields?.find((it) => it.propertyName == keys[0])?.name) || '';
   const secondMeasurementName =
-    keys.length == 2 ? modelFields.find((it) => it.propertyName == keys[1])?.name : '';
+    (keys.length == 2 && modelFields?.find((it) => it.propertyName == keys[1])?.name) || '';
 
   const margin = {
     top: 54,
@@ -144,7 +146,7 @@ export const BarChart = (props: BarChartProps) => {
     .reduce((acc: any, cur: any) => ({ ...acc, ...cur }), {});
 
   const axisTickFormat = (propertyName: string, value: any) => {
-    const renderFormat = modelFields.find((it) => it.propertyName == propertyName)?.renderFormat;
+    const renderFormat = modelFields?.find((it) => it.propertyName == propertyName)?.renderFormat;
 
     if (renderFormat == 'USD') {
       return '$' + abbrNum(value);
@@ -218,7 +220,7 @@ export const BarChart = (props: BarChartProps) => {
                 </svg>
               </div>
             )}
-            <div className={'overflow-x-auto'}>
+            <div className={'overflow-x-auto overflow-y-hidden'}>
               <svg
                 ref={containerRef}
                 width={dynamicWidth}
@@ -354,7 +356,7 @@ export const BarChart = (props: BarChartProps) => {
   );
 };
 
-export const getFieldLabel = (item: any, modelFields: ModelField[]) => {
+export const getFieldLabel = (item: any, modelFields?: ModelField[]) => {
   const { key, value } = item;
   const format = modelFields?.filter((it) => it.propertyName === key)[0]?.renderFormat;
 
