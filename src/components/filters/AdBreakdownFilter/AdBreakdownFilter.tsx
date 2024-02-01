@@ -72,17 +72,19 @@ export const AdBreakdownFilter: React.FC<
       >
         <form className='flex flex-col p-4 gap-y-4' onSubmit={applyChanges}>
           <div className={'flex flex-col gap-y-3'}>
-            {watch('conditions').map((it: any, index: number) => (
-              <AdBreakdownFilterCondition
-                key={[it.fieldName, it.operator, index].join('')}
-                index={index}
-                value={it}
-                watch={watch}
-                control={control}
-                modelValue={modelValue}
-                removeCondition={removeCondition}
-              />
-            ))}
+            {(watch('conditions') as AdBreakdownSpecsFilter['conditions']).map(
+              (it, index: number) => (
+                <AdBreakdownFilterCondition
+                  key={[it.propertyName, it.operator, index].join('')}
+                  index={index}
+                  value={it}
+                  watch={watch}
+                  control={control}
+                  modelValue={modelValue}
+                  removeCondition={removeCondition}
+                />
+              )
+            )}
           </div>
 
           <div className='flex justify-between items-center gap-3 content-baseline'>

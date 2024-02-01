@@ -11,7 +11,7 @@ export const useAdCreativeModel = (props: {
   modelData?: AdBreakdownSpecs;
 }): AdBreakdownModel => {
   const { breakdown, modelData } = props;
-  const { data: modelFields } = useModelFieldsQuery(modelData?.adsAccountId);
+  const { data: modelFields } = useModelFieldsQuery(modelData?.config.adsAccountId);
 
   const input = useMemo(() => {
     if (!modelData || !modelFields?.length) {
@@ -28,7 +28,7 @@ export const useAdCreativeModel = (props: {
               operator: 'AND',
               conditions: [
                 {
-                  fieldName: modelData.breakdown,
+                  propertyName: modelData.config.breakdown,
                   operator: 'EQUALS',
                   value: breakdown
                 }

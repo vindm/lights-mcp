@@ -7,21 +7,21 @@ import { MetricValueControl } from './MetricValueControl';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 
 export const ValueControl: React.FC<{
-  fieldName: string;
+  propertyName: string;
   modelValue: AdBreakdownSpecs;
   value: any;
   onChange: (value: any) => void;
   className?: string;
 }> = (props) => {
-  const { fieldName, modelValue, ...rest } = props;
+  const { propertyName, modelValue, ...rest } = props;
 
-  if (fieldName === Breakdown.FACEBOOK_PAGE_ID) {
+  if (propertyName === Breakdown.FACEBOOK_PAGE_ID) {
     return <FacebookPageControl modelValue={modelValue} {...rest} />;
   }
 
-  if (BREAKDOWN_FIELDS.includes(fieldName as Breakdown)) {
+  if (BREAKDOWN_FIELDS.includes(propertyName as Breakdown)) {
     return <StringValueControl {...rest} />;
   }
 
-  return <MetricValueControl fieldName={fieldName} modelValue={modelValue} {...rest} />;
+  return <MetricValueControl propertyName={propertyName} modelValue={modelValue} {...rest} />;
 };

@@ -30,6 +30,9 @@ export default function ReportMenu() {
 
   const { mutate: updateChildren } = useUpdateContentItemChildren();
 
+  const [inited, setInited] = useState(false);
+  useEffect(() => setInited(true), []);
+
   const {
     contentItems,
     contentItemsRootId,
@@ -154,7 +157,7 @@ export default function ReportMenu() {
         </Dropdown>
       </div>
       <div className='overflow-y-auto pb-2 px-6'>
-        {typeof window === 'undefined' || isContentItemsLoading || !contentItemsRootId ? (
+        {!inited || isContentItemsLoading || !contentItemsRootId ? (
           <div className={'flex flex-col gap-y-2 mt-2'}>
             {new Array(3).fill('').map((_, i) => (
               <Skeleton key={i} wFull />

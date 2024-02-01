@@ -14,15 +14,15 @@ const UNITS = {
 
 export const MetricValueControl: React.FC<
   TextInputProps & {
-    fieldName: string;
+    propertyName: string;
     modelValue: AdBreakdownSpecs;
   }
 > = (props) => {
-  const { fieldName, modelValue, ...rest } = props;
+  const { propertyName, modelValue, ...rest } = props;
 
-  const { data: modelFields, isLoading } = useModelFieldsQuery(modelValue?.adsAccountId);
+  const { data: modelFields, isLoading } = useModelFieldsQuery(modelValue?.config.adsAccountId);
 
-  const field = modelFields?.find((field) => field.propertyName === fieldName);
+  const field = modelFields?.find((field) => field.propertyName === propertyName);
   const format = field?.renderFormat as FieldRenderFormat;
 
   if (isLoading) {
@@ -30,7 +30,7 @@ export const MetricValueControl: React.FC<
   }
 
   if (NUMERIC_FORMATS.includes(format)) {
-    const unit = UNITS[format];
+    const unit = UNITS[format as FieldRenderFormat.USD | FieldRenderFormat.PERCENTAGE];
 
     return <NumericValueControl unit={unit} {...rest} />;
   }

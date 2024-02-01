@@ -34,15 +34,15 @@ const NUMBER_COMPARISON_OPERATORS_OPTIONS: SelectProps['options'] = [
 
 export const ComparisonOperatorControl: React.FC<
   Omit<SelectProps, 'options'> & {
-    fieldName: string;
+    propertyName: string;
   }
 > = (props) => {
-  const { fieldName, ...rest } = props;
+  const { propertyName, ...rest } = props;
 
-  const isMetricField = !BREAKDOWN_FIELDS.includes(fieldName as Breakdown);
+  const isMetricField = !BREAKDOWN_FIELDS.includes(propertyName as Breakdown);
 
   const operatorOptions =
-    fieldName == Breakdown.FACEBOOK_PAGE_ID
+    propertyName == Breakdown.FACEBOOK_PAGE_ID
       ? BASE_STRING_COMPARISON_OPERATORS_OPTIONS
       : isMetricField
         ? NUMBER_COMPARISON_OPERATORS_OPTIONS

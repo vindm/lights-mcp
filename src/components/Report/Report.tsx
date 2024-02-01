@@ -9,8 +9,10 @@ import { ReportVisualizations } from '#/src/components/Report/ReportVisualizatio
 import { AdCreativesModal } from '#/src/components/AdCreative/AdCreativesModal';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { Loader, useWhyDidYouUpdate } from '#/packages/ui';
+import { ContentItem } from '#/src/types/ContentItem';
 
 interface ReportProps {
+  id?: ContentItem['id'];
   block: AdBreakdownSpecs | undefined;
   updateFunction?: (data: any) => void;
   adAccounts?: AdsAccount[];
@@ -65,8 +67,8 @@ export const Report: React.FC<ReportProps> = (props) => {
               {/*)}*/}
 
               {/*<AdCreativesModal*/}
-              {/*  key={mediaModalData?.[modelData.breakdown]}*/}
-              {/*  show={Boolean(isMediaModalShown && modelData.adsAccountId)}*/}
+              {/*  key={mediaModalData?.[modelData.config.breakdown]}*/}
+              {/*  show={Boolean(isMediaModalShown && modelData.config.adsAccountId)}*/}
               {/*  model={model}*/}
               {/*  adBreakdownData={mediaModalData}*/}
               {/*  onClose={() => setIsMediaModalShown(false)}*/}

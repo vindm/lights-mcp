@@ -3,12 +3,13 @@ import { useFieldArray, useForm } from 'react-hook-form';
 import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { BREAKDOWN_FIELDS } from './constants';
 import { STRING_COMPARISON } from './enums';
+import { AdBreakdownSpecsFilterCondition } from '#/src/types/AdBreakdownModel';
 
-const defaultValue = {
+const defaultValue: AdBreakdownSpecsFilter = {
   operator: 'AND',
   conditions: [
     {
-      fieldName: BREAKDOWN_FIELDS[0],
+      propertyName: BREAKDOWN_FIELDS[0],
       operator: STRING_COMPARISON.EQUALS,
       value: ''
     }
@@ -41,14 +42,14 @@ export const useAdBreakdownFilters = (props: {
   });
 
   const addCondition = useCallback(() => {
-    const fields = watch('conditions');
+    const fields: AdBreakdownSpecsFilterCondition[] = watch('conditions');
     const lastField = fields[fields.length - 1];
 
     append({
       propertyName: lastField?.propertyName || BREAKDOWN_FIELDS[0],
       operator: lastField?.operator || STRING_COMPARISON.EQUALS,
       value: ''
-    });
+    } as AdBreakdownSpecsFilterCondition);
   }, []);
 
   const removeCondition = useCallback(

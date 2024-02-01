@@ -11,7 +11,7 @@ export const useOptimizationMetrics = (props: {
 }) => {
   const { modelData, asset } = props;
 
-  const { data: modelFields } = useModelFieldsQuery(modelData.adsAccountId);
+  const { data: modelFields } = useModelFieldsQuery(modelData.config.adsAccountId);
 
   const optimizableFields = modelFields?.filter(
     (field) =>
@@ -20,7 +20,7 @@ export const useOptimizationMetrics = (props: {
   );
   const measurementOptions = getMeasurementOptions(optimizableFields || []);
 
-  const parentModalSortField = modelData.sort?.[0].field;
+  const parentModalSortField = modelData.config.sort?.[0].field;
   const initialMetric =
     parentModalSortField &&
     optimizableFields?.some((field) => field.propertyName === parentModalSortField)

@@ -23,7 +23,7 @@ export const AdCreatives: React.FC<{
   const { adBreakdownData, modelData, countAdId } = props;
 
   const model = useAdCreativeModel({
-    breakdown: modelData?.breakdown && adBreakdownData[modelData?.breakdown],
+    breakdown: modelData?.config.breakdown && adBreakdownData[modelData?.breakdown],
     modelData
   });
 
@@ -46,7 +46,7 @@ export const AdCreatives: React.FC<{
 
   const { data: assets, isFetching: isAssetsLoading } = useMetaAssetsQuery({
     adId,
-    accountId: model?.modelData.adsAccountId || ''
+    accountId: model?.modelData.config.adsAccountId || ''
   });
 
   useEffect(() => {

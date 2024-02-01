@@ -22,7 +22,7 @@ export const AdCreativesModal: React.FC<{
       absoluteHeader={false}
       title={
         adBreakdownData ? (
-          <AdBreakdownTitle data={adBreakdownData} breakdown={modelData.breakdown} />
+          <AdBreakdownTitle data={adBreakdownData} breakdown={modelData.config.breakdown} />
         ) : null
       }
       onClose={onClose}

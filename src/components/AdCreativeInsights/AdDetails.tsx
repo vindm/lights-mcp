@@ -15,7 +15,7 @@ export const AdDetails: React.FC<{
   isLoading?: boolean;
 }> = (props) => {
   const { ad, model } = props;
-  const { data: modelFields } = useModelFieldsQuery(model.modelData.adsAccountId);
+  const { data: modelFields } = useModelFieldsQuery(model.modelData.config.adsAccountId);
 
   const detailsKeys = Object.keys(ad || {}).filter((key) =>
     [

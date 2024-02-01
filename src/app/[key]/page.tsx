@@ -1,51 +1,58 @@
 import React from 'react';
-import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
+import { DefaultError, dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import getQueryClient from '#/src/utils/getQueryClient';
 import { serverFetch } from '#/src/api/serverFetch';
 import { getWorkspaceQueryKey, getWorkspaceQueryUrl } from '#/src/queries/useWorkspaceQuery';
+import { getModelFieldsQueryKey, getModelFieldsQueryUrl } from '#/src/queries/useModelFieldsQuery';
+import { getAdBreakdownResultQueryKey } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKey';
+import { getAdBreakdownResultQueryUrl } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryUrl';
+import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
+import type { ContentItem, ContentItemByPublicKey } from '#/src/types/ContentItem';
+import { ChartType } from '#/src/types/ChartType';
 import {
+  ContentItemByPublicKeyQueryKey,
   getContentItemByPublicKeyQueryKey,
   getContentItemByPublicKeyQueryUrl
-} from '#/src/queries/useContentItemQuery';
-import { PublicReport } from './report';
-import { getModelFieldsQueryKey, getModelFieldsQueryUrl } from '#/src/queries/useModelFieldsQuery';
-import { getServerSession } from '#/src/api/serverSession';
+} from '#/src/queries/useContentItemByPublicKeyQuery';
 import { initModelSpecs } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
-import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
-import { getAdBreakdownResultQueryKey } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKey';
-import { ChartType } from '#/src/types/ChartType';
-import { getAdBreakdownResultQueryUrl } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryUrl';
-import { ContentItem } from '#/src/types/ContentItem';
+import { PublicReport } from './report';
 
 export const dynamic = 'force-dynamic';
 
-export default async function PublicReportPage(props) {
+export default async function PublicReportPage(props: any) {
   const queryClient = getQueryClient();
 
-  const report = await queryClient.fetchQuery({
+  const result = await queryClient.fetchQuery<
+    ContentItemByPublicKey,
+    DefaultError,
+    ContentItemByPublicKey,
+    ContentItemByPublicKeyQueryKey
+  >({
     queryKey: getContentItemByPublicKeyQueryKey(props.params.key),
     queryFn: ({ queryKey }) => serverFetch(getContentItemByPublicKeyQueryUrl(queryKey[1]))
   });
 
-  if (report) {
+  if (result) {
+    const { item: report, adAccount } = result;
+
     const workspace = await queryClient.fetchQuery({
-      queryKey: getWorkspaceQueryKey(report.item.workspaceId),
+      queryKey: getWorkspaceQueryKey(report.workspaceId),
       queryFn: ({ queryKey }) => serverFetch(getWorkspaceQueryUrl(queryKey[1]))
     });
 
-    const specs = initModelSpecs(report.item.specs, workspace || undefined);
+    const specs = initModelSpecs(report.specs, workspace || undefined);
 
     await Promise.all([
       // model fields
-      specs.config.adsAccountId &&
+      adAccount &&
         queryClient.prefetchQuery({
-          queryKey: getModelFieldsQueryKey(specs.config.adsAccountId),
+          queryKey: getModelFieldsQueryKey(adAccount.id),
           queryFn: ({ queryKey }) => serverFetch(getModelFieldsQueryUrl(queryKey[1]))
         }),
       // table data
-      report.item.specs &&
+      report.specs &&
         queryClient.prefetchQuery<AdBreakdownResult>({
-          queryKey: getAdBreakdownResultQueryKey(report.item.id, specs, ChartType.TABLE),
+          queryKey: getAdBreakdownResultQueryKey(report.id, specs, ChartType.TABLE),
           queryFn: ({ queryKey }) =>
             serverFetch(
               getAdBreakdownResultQueryUrl(
@@ -61,9 +68,9 @@ export default async function PublicReportPage(props) {
             })
         }),
       // visualization data
-      report.item.specs &&
+      report.specs &&
         queryClient.prefetchQuery<AdBreakdownResult>({
-          queryKey: getAdBreakdownResultQueryKey(report.item.id, specs),
+          queryKey: getAdBreakdownResultQueryKey(report.id, specs),
           queryFn: ({ queryKey }) =>
             serverFetch(
               getAdBreakdownResultQueryUrl(

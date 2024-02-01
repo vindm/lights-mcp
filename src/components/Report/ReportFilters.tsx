@@ -37,7 +37,11 @@ export const ReportFilters: React.FC<{
         size={'sm'}
         buttonProps={{ isStatic: Boolean(disabled) }}
         value={createPeriod(modelValue.config.period as AdBreakdownSpecsPeriod)}
-        onChange={model.setPeriod}
+        onChange={(val) => {
+          model.setPeriod(
+            val?.start ? { start: val.start.toString(), end: val.end.toString() } : val
+          );
+        }}
       />
       <BreakdownSelect
         size={'sm'}

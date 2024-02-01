@@ -8,20 +8,24 @@ import {
   PropertyControl,
   ValueControl
 } from './controls';
-import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import {
+  AdBreakdownSpecs,
+  AdBreakdownSpecsFilter,
+  AdBreakdownSpecsFilterCondition
+} from '#/src/types/AdBreakdownModel';
 
 export const AdBreakdownFilterCondition: React.FC<{
   modelValue: AdBreakdownSpecs;
-  value: { fieldName: string };
+  value: { propertyName: string };
   index: number;
   control: any;
   watch: any;
   removeCondition: (index: number) => void;
 }> = (props) => {
   const { modelValue, value, index, control, watch, removeCondition } = props;
-  const { fieldName } = value;
+  const { propertyName } = value;
 
-  const conditions = watch('conditions');
+  const conditions = watch('conditions') as AdBreakdownSpecsFilterCondition[];
   const operator = watch('operator');
 
   return (
@@ -51,7 +55,7 @@ export const AdBreakdownFilterCondition: React.FC<{
 
       <div className={'flex flex-1 items-center'}>
         <Controller
-          name={`conditions.${index}.fieldName`}
+          name={`conditions.${index}.propertyName`}
           rules={{ required: true }}
           control={control}
           render={({ field }) => (
@@ -72,7 +76,7 @@ export const AdBreakdownFilterCondition: React.FC<{
           rules={{ required: true }}
           render={({ field }) => (
             <ComparisonOperatorControl
-              fieldName={fieldName}
+              propertyName={propertyName}
               buttonProps={{ flex: true, side: 'right', className: 'w-[132px] shrink-0 -ml-px' }}
               {...field}
             />
@@ -87,7 +91,7 @@ export const AdBreakdownFilterCondition: React.FC<{
         render={({ field }) => (
           <ValueControl
             className={'w-[132px] shrink-0 grow-0 font-medium'}
-            fieldName={fieldName}
+            propertyName={propertyName}
             modelValue={modelValue}
             {...field}
           />

@@ -44,7 +44,7 @@ export const PropertyControl: React.FC<
 > = (props) => {
   const { modelValue, label, value, onChange, ...rest } = props;
 
-  const { data: modelFields } = useModelFieldsQuery(modelValue.adsAccountId);
+  const { data: modelFields } = useModelFieldsQuery(modelValue.config.adsAccountId);
   const metricItems = getMeasurementOptions(modelFields) as SelectOption[];
 
   const fieldOptions = useSelectItems({ options: fieldItems });

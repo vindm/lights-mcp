@@ -28,10 +28,10 @@ export interface AdBreakdownSpecsSort {
 
 export interface AdBreakdownSpecsFilter {
   operator: string;
-  conditions: AdBreakdownSpecsCondition[];
+  conditions: AdBreakdownSpecsFilterCondition[];
 }
 
-export interface AdBreakdownSpecsCondition {
+export interface AdBreakdownSpecsFilterCondition {
   propertyName: string;
   value: string;
   operator: string;

@@ -16,7 +16,7 @@ export const AdMetrics: React.FC<{
   isLoading?: boolean;
 }> = (props) => {
   const { ad, model, isLoading } = props;
-  const { data: modelFields } = useModelFieldsQuery(model.modelData.adsAccountId);
+  const { data: modelFields } = useModelFieldsQuery(model.modelData.config.adsAccountId);
 
   const metricsKeys = model.modelData.columns
     .map((field) => field.propertyName)

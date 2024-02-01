@@ -12,6 +12,7 @@ export type TextInputProps = Omit<InputProps, 'size'> & {
   invalid?: boolean;
   withClose?: boolean;
   autoFocusDelay?: number;
+  unit?: React.ReactNode;
   icon?: React.FC<{ className?: string }>;
 };
 

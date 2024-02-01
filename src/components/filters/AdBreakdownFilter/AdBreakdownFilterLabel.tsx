@@ -14,7 +14,7 @@ export const AdBreakdownFilterLabel: React.FC<{
 }> = (props) => {
   const { value, modelValue } = props;
 
-  const { data: modelFields } = useModelFieldsQuery(modelValue?.adsAccountId);
+  const { data: modelFields } = useModelFieldsQuery(modelValue?.config.adsAccountId);
 
   const data = value?.conditions.reduce(
     (acc, condition) => ({
@@ -31,11 +31,12 @@ export const AdBreakdownFilterLabel: React.FC<{
     .sort()
     .map((fieldOperator) => {
       const values = data?.[fieldOperator];
-      const [fieldName, operator] = fieldOperator.split(':');
+      const [propertyName, operator] = fieldOperator.split(':');
 
-      const modelField = modelFields?.find((field) => field.propertyName === fieldName);
+      const modelField = modelFields?.find((field) => field.propertyName === propertyName);
 
-      const fieldLabel = breakdownLabels[fieldName as Breakdown] || modelField?.name || fieldName;
+      const fieldLabel =
+        breakdownLabels[propertyName as Breakdown] || modelField?.name || propertyName;
 
       const format = modelField?.renderFormat || FieldRenderFormat.STRING;
 

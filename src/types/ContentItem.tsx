@@ -1,4 +1,5 @@
-import { AdBreakdownSpecs, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import type { AdsAccount } from '#/src/types/Workspace';
 
 export interface ContentItem {
   id: string;
@@ -16,6 +17,11 @@ export interface ContentItem {
   icon: string | null;
   publicKey: string | null;
   published: boolean;
+}
+
+export interface ContentItemByPublicKey {
+  item: ContentItem;
+  adAccount: AdsAccount;
 }
 
 export interface ContentItemWithParentId extends ContentItem {

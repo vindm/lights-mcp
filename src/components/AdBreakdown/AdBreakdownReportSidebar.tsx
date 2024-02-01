@@ -42,9 +42,9 @@ export default function AdBreakdownReportSidebar(props: AdBreakdownSidbarProps) 
               operator: 'AND',
               conditions: [
                 {
-                  fieldName: modelValue.breakdown,
+                  fieldName: modelValue.config.breakdown,
                   operator: 'EQUALS',
-                  value: data[modelValue.breakdown]
+                  value: data[modelValue.config.breakdown]
                 }
               ]
             }
@@ -79,7 +79,7 @@ export default function AdBreakdownReportSidebar(props: AdBreakdownSidbarProps) 
             <>
               <SidebarHeader>
                 <SidebarHeading>
-                  <AdBreakdownTitle breakdown={modelValue?.breakdown} data={data} />
+                  <AdBreakdownTitle breakdown={modelValue?.config.breakdown} data={data} />
                 </SidebarHeading>
                 <SidebarCloseButton onPress={close} />
               </SidebarHeader>

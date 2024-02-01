@@ -1,5 +1,5 @@
 'use client';
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { CalendarIcon } from '@heroicons/react/24/outline';
 import { useDateFieldState, useDateRangePickerState } from 'react-stately';
 import { DateRange, useDateRangePicker, useLocale } from 'react-aria';
@@ -25,10 +25,12 @@ export default function DateRangeFilter(props: DateRangeFilterProps) {
   const state = useDateRangePickerState(props);
   const ref = useRef();
   const { startFieldProps, endFieldProps, calendarProps } = useDateRangePicker(props, state, ref);
-
   function createIntervalOnChange(subtractDays: number, t: CalendarDate) {
     state.close();
-    return props.onChange({ start: t.subtract({ days: subtractDays }), end: t });
+    return props.onChange({
+      start: t.subtract({ days: subtractDays }).toString(),
+      end: t.toString()
+    });
   }
 
   const now = today(getLocalTimeZone());
@@ -88,9 +90,13 @@ export default function DateRangeFilter(props: DateRangeFilterProps) {
 
 export function DateField(props) {
   const { locale } = useLocale();
+
+  const [inited, setInited] = useState(false);
+  useEffect(() => setInited(true), []);
+
   const state = useDateFieldState({
     ...props,
-    locale: typeof window === 'undefined' ? 'en-GB' : locale,
+    locale: !inited ? 'en-GB' : locale,
     createCalendar
   });
 

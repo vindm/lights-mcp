@@ -37,7 +37,7 @@ export const useAdCreativeSuggestionStreamQuery = (props: {
 }) => {
   const { modelData, metric, ad, refAds, isLoading } = props;
 
-  const { data: modelFields } = useModelFieldsQuery(modelData.adsAccountId);
+  const { data: modelFields } = useModelFieldsQuery(modelData.config.adsAccountId);
 
   const selectedField = modelFields?.find((f) => f.propertyName === metric);
 

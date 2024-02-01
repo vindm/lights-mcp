@@ -2,13 +2,10 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useQuery, useQueryClient, UseQueryResult } from '@tanstack/react-query';
 import httpClient from '#/src/api/backendHttpClient';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import type { ContentItem } from '#/src/types/ContentItem';
+import type { ContentItem, ContentItemByPublicKey } from '#/src/types/ContentItem';
 import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { ChartType } from '#/src/types/ChartType';
-import {
-  getContentItemByPublicKeyQueryKey,
-  getContentItemQueryKey
-} from '#/src/queries/useContentItemQuery';
+import { getContentItemQueryKey } from '#/src/queries/useContentItemQuery';
 import { getAdBreakdownResultQueryUrl } from './getAdBreakdownResultQueryUrl';
 import {
   AdBreakdownResultQueryKey,
@@ -16,7 +13,8 @@ import {
 } from './getAdBreakdownResultQueryKey';
 import { getAdBreakdownResultQueryHash } from './getAdBreakdownResultQueryHash';
 import { useQueryResultPusher } from './useQueryResultPusher';
-import { DefaultError } from '@tanstack/query-core/build/modern';
+import { DefaultError } from '@tanstack/query-core';
+import { getContentItemByPublicKeyQueryKey } from '#/src/queries/useContentItemByPublicKeyQuery';
 
 const request = (uuid: ContentItem['id'], type: ChartType) =>
   httpClient.get(getAdBreakdownResultQueryUrl(uuid, type)).then((res) => {
@@ -42,22 +40,20 @@ export function useAdBreakdownResultQuery(
   }
 
   const queryClient = useQueryClient();
-  const reportResponse = queryClient.getQueryData<ContentItem>(
-    opts?.public ? getContentItemByPublicKeyQueryKey(model.id) : getContentItemQueryKey(model.id)
-  );
-  const report = opts?.public ? reportResponse?.item : reportResponse;
+  const report = opts?.public
+    ? queryClient.getQueryData<ContentItemByPublicKey>(getContentItemByPublicKeyQueryKey(model.id))
+        ?.item
+    : queryClient.getQueryData<ContentItem>(getContentItemQueryKey(model.id));
 
-  console.log(report);
-
-  const hash = useMemo(
+  const hash = useMemo<number>(
     () => getAdBreakdownResultQueryHash(model.modelData, selectedChart),
     [model.modelData, selectedChart]
   );
-  const lastHash = useMemo(
+  const lastHash = useMemo<number | undefined>(
     () => report?.specs && getAdBreakdownResultQueryHash(report?.specs, selectedChart),
     [report?.specs, selectedChart]
   );
-  const lastUpdatedAt = useRef(report?.updatedAt);
+  const lastUpdatedAt = useRef<number | undefined>(report?.updatedAt);
   const isWaitingForReportUpdate = lastHash !== hash && lastUpdatedAt.current === report?.updatedAt;
 
   const enabled = opts?.enabled !== false && Boolean(report?.specs) && !isWaitingForReportUpdate;
