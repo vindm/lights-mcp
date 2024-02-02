@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { HydrationBoundary, dehydrate } from '@tanstack/react-query';
 import Providers from '#/src/app/providers';
 import getQueryClient from '#/src/utils/getQueryClient';
-import { getServerSession } from '#/src/api/serverSession';
+import { getWorkspaceId } from '#/src/api/serverSession';
 import '../styles/globals.css';
 
 export const metadata: Metadata = {
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const queryClient = getQueryClient();
-  const session = await getServerSession(queryClient);
+  const session = { workspaceId: getWorkspaceId() };
 
   return (
     <html lang='en'>

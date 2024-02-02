@@ -31,7 +31,16 @@ export const serverFetch = async (
   const apiUrl = url.pathname.replace(/^\/api/, API_URL) + url.search;
 
   const method = request.method;
-  const headers = await getApiRequestHeaders();
+
+  let headers;
+
+  try {
+    headers = await getApiRequestHeaders();
+  } catch (e) {
+    if (e !== 'No current user') {
+      console.log(e);
+    }
+  }
 
   const isGetHead = ['GET', 'HEAD'].includes(method);
   const body = isGetHead ? undefined : await request.text();
@@ -49,12 +58,16 @@ export const serverFetch = async (
   return fetch(newRequest, { cache: 'no-store' })
     .then((res) => res.json())
     .then((data) => {
+      if (data?.message === 'Unauthorized') {
+        return onError(data);
+      }
       if (data.error) {
         return onError(data.error);
       }
       return onSuccess(data);
     })
     .catch((error) => {
+      console.log('err', request.url, error);
       return onError(error);
     });
 };
@@ -63,28 +76,20 @@ export const getApiRequestHeaders = async () => {
   const headers = new Headers();
   headers.set('Content-Type', 'application/json');
   headers.set('Accept', 'application/json');
+  if (API_URL.includes('localhost') || API_URL.includes('127.0.0.1')) {
+    const user = await runWithAmplifyServerContext({
+      nextServerContext: { cookies },
+      operation: (contextSpec) => fetchUserAttributes(contextSpec)
+    });
 
-  try {
-    if (API_URL.includes('localhost') || API_URL.includes('127.0.0.1')) {
-      const user = await runWithAmplifyServerContext({
-        nextServerContext: { cookies },
-        operation: (contextSpec) => fetchUserAttributes(contextSpec)
-      });
+    headers.set('cognito-sub', user.sub!);
+  } else {
+    const session = await runWithAmplifyServerContext({
+      nextServerContext: { cookies },
+      operation: (contextSpec) => fetchAuthSession(contextSpec)
+    });
 
-      headers.set('cognito-sub', user.sub!);
-    } else {
-      const session = await runWithAmplifyServerContext({
-        nextServerContext: { cookies },
-        operation: (contextSpec) => fetchAuthSession(contextSpec)
-      });
-
-      headers.set('cognito-id-token', session.tokens!.idToken!.toString());
-    }
-  } catch (e) {
-    if (e !== 'No current user') {
-      console.log(e);
-    }
+    headers.set('cognito-id-token', session.tokens?.idToken!.toString() || '');
   }
-
   return headers;
 };

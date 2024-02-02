@@ -16,25 +16,36 @@ export const setWorkspaceId = (workspaceId: string) =>
 export const getServerSession = async (queryClient: QueryClient) => {
   const workspaceId = getWorkspaceId();
 
-  const [initialWorkspace, workspaces] = await Promise.all([
-    workspaceId &&
-      queryClient.fetchQuery<Workspace>({
-        queryKey: getWorkspaceQueryKey(workspaceId),
-        queryFn: ({ queryKey }) => serverFetch(getWorkspaceQueryUrl(queryKey[1] as Workspace['id']))
-      }),
-    await queryClient.fetchQuery<Workspace[]>({
-      queryKey: getWorkspacesQueryKey(),
-      queryFn: () => serverFetch(getWorkspacesQueryUrl())
-    })
-  ]);
+  let res: any[];
+
+  try {
+    res = await Promise.all([
+      workspaceId &&
+        queryClient.fetchQuery<Workspace>({
+          queryKey: getWorkspaceQueryKey(workspaceId),
+          queryFn: ({ queryKey }) =>
+            serverFetch(getWorkspaceQueryUrl(queryKey[1] as Workspace['id']))
+        }),
+      await queryClient.fetchQuery<Workspace[]>({
+        queryKey: getWorkspacesQueryKey(),
+        queryFn: () => serverFetch(getWorkspacesQueryUrl())
+      })
+    ]);
+  } catch (e) {
+    res = [];
+  }
+
+  const [initialWorkspace, workspaces] = res;
 
   let workspace = initialWorkspace as Workspace | null | undefined;
 
   if (!workspace && workspaces?.length === 1) {
     workspace = workspaces[0];
 
-    setWorkspaceId(workspace.id);
-    await queryClient.setQueryData(getWorkspaceQueryKey(workspace.id), workspace);
+    if (workspace) {
+      setWorkspaceId(workspace.id);
+      await queryClient.setQueryData(getWorkspaceQueryKey(workspace.id), workspace);
+    }
   }
 
   return {
