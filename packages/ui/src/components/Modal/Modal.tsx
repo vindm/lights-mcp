@@ -18,7 +18,7 @@ export const Modal: React.FC<ModalProps> = (props) => {
     wFull,
     hFull,
     title,
-    absoluteHeader = true,
+    absoluteHeader,
     isDismissable = true,
     withClose = true,
     overflowHidden = false,

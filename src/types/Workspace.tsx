@@ -10,8 +10,10 @@ export type AdsAccount = {
   workspaceId: string;
   accessToken: string;
   expiredSession: boolean;
+  lastSync: number;
   importResult: {
     percentage: number;
+    completed: boolean;
   };
 };
 

@@ -18,6 +18,7 @@ export const DesktopSidebar: React.FC<{ from?: string; children: React.ReactNode
             color={'neutral'}
             weight={'ghost'}
             noBorder
+            shallow
             to={from}
             icon={ArrowLeftIcon}
           >

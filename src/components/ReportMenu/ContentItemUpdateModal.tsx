@@ -36,7 +36,7 @@ export function ContentItemUpdateModal(props: ContentItemUpdateModalProps) {
   const title = props.item.isFolder ? 'Rename folder' : 'Rename report';
 
   return (
-    <Modal title={title} show={true} absoluteHeader={false} onClose={props.onClose}>
+    <Modal title={title} show={true} onClose={props.onClose}>
       <form onSubmit={handleSubmit(formHandler)}>
         <div className='sm:flex sm:items-start w-full'>
           <div className='w-full'>

@@ -3,16 +3,16 @@ import React from 'react';
 import { useRouter } from 'next/navigation';
 import { PlusIcon, UsersIcon } from '@heroicons/react/24/outline';
 import { SignalIcon } from '@heroicons/react/24/solid';
-import { Modal, Spinner } from '#/packages/ui';
 import { useContentItems } from '#/src/hooks/useContentItems';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { PageSection } from '#/src/components/Page/PageSection';
 import { NavButton } from '#/src/components/NavButton';
-import { ActionButton } from '#/src/components/ActionButton';
+import { ActionButton, ActionButtonProps } from '#/src/components/ActionButton';
 import { AdAccountList } from '#/src/components/AdAccountList/AdAccountList';
-import { useFindPromotedPages } from '#/src/queries/useFindPromotedPages';
+import { useAdAccountsQuery } from '#/src/queries/useAdAccountsQuery';
+import { useQueryClient } from '@tanstack/react-query';
 
-const NewReportActionButton = (props) => {
+const NewReportActionButton: React.FC<ActionButtonProps> = (props) => {
   const navigate = useRouter();
   const { createContentItem, isContentItemCreating } = useContentItems({
     onCreated: (data) => navigate.push('/report/' + data.id)
@@ -29,9 +29,10 @@ const NewReportActionButton = (props) => {
 
 function Page() {
   const navigate = useRouter();
+  const { data, isLoading } = useAdAccountsQuery();
 
   return (
-    <div className={'h-screen'}>
+    <div className={''}>
       <PageHeader
         title={'Home'}
         subtitle={
@@ -43,6 +44,15 @@ function Page() {
         <div className={'flex flex-1 flex-col sm:flex-row gap-4 flex-wrap'}>
           <NewReportActionButton
             icon={PlusIcon}
+            isDisabled={isLoading || !data?.length}
+            tip={
+              isLoading || !data?.length
+                ? {
+                    content: 'You need to connect your ad accounts first',
+                    place: 'bottom'
+                  }
+                : null
+            }
             label={'Create new report'}
             message={'Build a report and grab insights into your creative performance'}
           />
@@ -63,7 +73,7 @@ function Page() {
         <PageSection
           title={'Connected accounts'}
           actions={
-            <NavButton to={'/settings/datasources'} color={'secondary'} weight={'outline'}>
+            <NavButton to={'/settings/datasources'} color={'secondary'}>
               Add account
             </NavButton>
           }
@@ -76,31 +86,3 @@ function Page() {
 }
 
 export default Page;
-
-function PromotedPagesModal(props) {
-  const findPromotedPages = useFindPromotedPages(props.accountId);
-  return (
-    <Modal show={true} onClose={props.onClose}>
-      <h3>Connected Facebook pages</h3>
-      {findPromotedPages.isLoading && (
-        <div>
-          <Spinner />
-        </div>
-      )}
-      {(findPromotedPages.data || []).map((it) => (
-        <div key={it.pageId} className={'flex flex-col rounded border border-neutral-2 p-4'}>
-          <div className='flex gap-2 items-center'>
-            <div className='flex-1 flex gap-4 items-center'>
-              <div className={'flex flex-col flex-1'}>
-                <a href={it.link} target='_blank' className={'text-sm font-medium'}>
-                  {it.pageName}
-                </a>
-                <span className={'text-xs text-gray-500'}>{it.pageId}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      ))}
-    </Modal>
-  );
-}

@@ -38,7 +38,6 @@ export const getButtonSizeClasses = (props: {
       ? getButtonPaddingClasses({
           size,
           color,
-          weight,
           noBorder,
           withIcon,
           iconOnly

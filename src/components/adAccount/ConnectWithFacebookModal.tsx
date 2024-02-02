@@ -64,7 +64,7 @@ export function ConnectWithFacebookModal(props: ConnectWithFacebookModalProps) {
 
   return (
     <Modal
-      absoluteHeader={false}
+      size={'xl'}
       show={props.show}
       onClose={() => props.setOpen(false)}
       title={'Connect with Facebook'}

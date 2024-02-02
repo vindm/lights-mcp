@@ -1,9 +1,12 @@
 import React from 'react';
 import { Button, ButtonProps, Spinner } from '#/packages/ui';
 
-export const ActionButton = (
-  props: ButtonProps & { label: React.ReactNode; message: React.ReactNode }
-) => {
+export interface ActionButtonProps extends ButtonProps {
+  label: React.ReactNode;
+  message: React.ReactNode;
+}
+
+export const ActionButton: React.FC<ActionButtonProps> = (props) => {
   const { label, message, ...rest } = props;
 
   return (
@@ -11,7 +14,7 @@ export const ActionButton = (
       color={'tertiary'}
       size={'lg'}
       className={
-        'flex flex-1 sm:flex-col sm:items-start lg:flex-row lg:items-center pl-4 py-4 pr-6 w-full sm:w-auto h-auto whitespace-normal gap-4'
+        'flex flex-1 sm:flex-col sm:items-start sm:max-w-[500px] lg:flex-row lg:items-center pl-4 py-4 pr-6 w-full sm:w-auto h-auto whitespace-normal gap-4'
       }
       iconProps={{
         className:
