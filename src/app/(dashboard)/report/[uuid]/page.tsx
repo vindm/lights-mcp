@@ -8,10 +8,10 @@ import { getModelFieldsQueryKey, getModelFieldsQueryUrl } from '#/src/queries/us
 import { ChartType } from '#/src/types/ChartType';
 import type { ContentItem } from '#/src/types/ContentItem';
 import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
-import { getAdBreakdownResultQueryUrl } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryUrl';
 import { getAdBreakdownResultQueryKey } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKey';
 import { initModelSpecs } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
 import { DashboardReport } from './report';
+import { getAdBreakdownResultQueryUrlByPublicKey } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryUrlByPublicKey';
 
 type PageProps = {
   params: {
@@ -23,10 +23,11 @@ export const dynamic = 'force-dynamic';
 
 export default async function DashboardReportPage(props: PageProps) {
   const queryClient = getQueryClient();
+  const uuid = props.params.uuid;
 
   // report data
   const report = await queryClient.fetchQuery({
-    queryKey: getContentItemQueryKey(props.params.uuid),
+    queryKey: getContentItemQueryKey(uuid),
     queryFn: ({ queryKey }) => serverFetch(getContentItemQueryUrl(queryKey[1]))
   });
 
@@ -44,11 +45,11 @@ export default async function DashboardReportPage(props: PageProps) {
       // table data
       report.specs &&
         queryClient.prefetchQuery<AdBreakdownResult>({
-          queryKey: getAdBreakdownResultQueryKey(report.id, specs, ChartType.TABLE),
+          queryKey: getAdBreakdownResultQueryKey(uuid, specs, ChartType.TABLE),
           queryFn: ({ queryKey }) =>
             serverFetch(
-              getAdBreakdownResultQueryUrl(
-                queryKey[1] as ContentItem['id'],
+              getAdBreakdownResultQueryUrlByPublicKey(
+                queryKey[1] as ContentItem['publicKey'],
                 queryKey[2] as ChartType
               )
             ).then((res) => {
@@ -62,11 +63,11 @@ export default async function DashboardReportPage(props: PageProps) {
       // visualization data
       report.specs &&
         queryClient.prefetchQuery<AdBreakdownResult>({
-          queryKey: getAdBreakdownResultQueryKey(report.id, specs),
+          queryKey: getAdBreakdownResultQueryKey(uuid, specs),
           queryFn: ({ queryKey }) =>
             serverFetch(
-              getAdBreakdownResultQueryUrl(
-                queryKey[1] as ContentItem['id'],
+              getAdBreakdownResultQueryUrlByPublicKey(
+                queryKey[1] as ContentItem['publicKey'],
                 queryKey[2] as ChartType
               )
             ).then((res) => {
