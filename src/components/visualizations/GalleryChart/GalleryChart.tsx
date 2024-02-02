@@ -15,10 +15,6 @@ import { Thumbnail } from '#/src/components/Thumbnail';
 import { usePlaceholder } from './usePlaceholder';
 import { ChartLayout } from '../ChartLayout';
 import { MeasurementsSelect } from './MeasurementsSelect';
-import {
-  useColumnsColorScale,
-  useRowsColorScale
-} from '#/src/components/visualizations/useColorScale';
 
 type GalleryChartProps = {
   model: AdBreakdownModel;
@@ -33,7 +29,16 @@ type GalleryChartProps = {
 };
 
 export const GalleryChart = (props: GalleryChartProps) => {
-  const { model, modelFields, measurementOptions, countAdId, height, openData, openMedia } = props;
+  const {
+    model,
+    modelFields,
+    measurementOptions,
+    countAdId,
+    height,
+    disabled,
+    openData,
+    openMedia
+  } = props;
 
   const {
     isLoading,
@@ -44,7 +49,8 @@ export const GalleryChart = (props: GalleryChartProps) => {
     includeThumbnail,
     visualization
   } = useVisualizationQueryResult({
-    model
+    model,
+    disabled
   });
 
   const xAxisColumn = visualization.columns.find(

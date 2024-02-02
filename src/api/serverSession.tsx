@@ -1,9 +1,17 @@
 import { cookies } from 'next/headers';
-import type { QueryClient } from '@tanstack/react-query';
+import type { DefaultError, QueryClient } from '@tanstack/react-query';
 import type { Workspace } from '#/src/types/Workspace';
 import { serverFetch } from '#/src/api/serverFetch';
-import { getWorkspaceQueryKey, getWorkspaceQueryUrl } from '#/src/queries/useWorkspaceQuery';
-import { getWorkspacesQueryKey, getWorkspacesQueryUrl } from '#/src/queries/useWorkspacesQuery';
+import {
+  getWorkspaceQueryKey,
+  getWorkspaceQueryUrl,
+  WorkspaceQueryKey
+} from '#/src/queries/useWorkspaceQuery';
+import {
+  getWorkspacesQueryKey,
+  getWorkspacesQueryUrl,
+  WorkspacesQueryKey
+} from '#/src/queries/useWorkspacesQuery';
 
 const workspaceIdCookieName = 'workspaceId';
 
@@ -21,12 +29,11 @@ export const getServerSession = async (queryClient: QueryClient) => {
   try {
     res = await Promise.all([
       workspaceId &&
-        queryClient.fetchQuery<Workspace>({
+        queryClient.fetchQuery<Workspace, DefaultError, Workspace, WorkspaceQueryKey>({
           queryKey: getWorkspaceQueryKey(workspaceId),
-          queryFn: ({ queryKey }) =>
-            serverFetch(getWorkspaceQueryUrl(queryKey[1] as Workspace['id']))
+          queryFn: ({ queryKey }) => serverFetch(getWorkspaceQueryUrl(queryKey[1]))
         }),
-      await queryClient.fetchQuery<Workspace[]>({
+      await queryClient.fetchQuery<Workspace[], DefaultError, Workspace[], WorkspacesQueryKey>({
         queryKey: getWorkspacesQueryKey(),
         queryFn: () => serverFetch(getWorkspacesQueryUrl())
       })

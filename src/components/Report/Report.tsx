@@ -1,18 +1,18 @@
 'use client';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
+import { Loader } from '#/packages/ui';
 import { ParentSize } from '@visx/responsive';
-import { AdsAccount } from '#/src/types/Workspace';
-import { useAdBreakdownModel } from '../../hooks/AdBreakdownModel/useAdBreakdownModel';
-import AdBreakdownReportSidebar from '../AdBreakdown/AdBreakdownReportSidebar';
-import { ReportFilters } from '#/src/components/Report/ReportFilters';
-import { ReportVisualizations } from '#/src/components/Report/ReportVisualizations';
+import type { AdsAccount } from '#/src/types/Workspace';
+import type { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
+import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import { useAdBreakdownModel } from '#/src/hooks/AdBreakdownModel/useAdBreakdownModel';
 import { AdCreativesModal } from '#/src/components/AdCreative/AdCreativesModal';
-import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import { Loader, useWhyDidYouUpdate } from '#/packages/ui';
-import { ContentItem } from '#/src/types/ContentItem';
+import AdBreakdownReportSidebar from '../AdBreakdown/AdBreakdownReportSidebar';
+import { ReportFilters } from './ReportFilters';
+import { ReportVisualizations } from './ReportVisualizations';
 
 interface ReportProps {
-  id?: ContentItem['id'];
+  id: ContentItem['id'] | ContentItemPublicKey;
   block: AdBreakdownSpecs | undefined;
   updateFunction?: (data: any) => void;
   adAccounts?: AdsAccount[];

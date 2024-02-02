@@ -1,9 +1,16 @@
-import type { ContentItem } from '#/src/types/ContentItem';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
-import { getAdBreakdownResultQueryHash } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryHash';
+import type { ChartType } from '#/src/types/ChartType';
+import type { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
+import { getAdBreakdownResultQueryHash } from './getAdBreakdownResultQueryHash';
 
-export type AdBreakdownResultQueryKey = [string, ContentItem['id'], ChartType, number, any];
+export type AdBreakdownResultQueryKey = [
+  string,
+  ContentItem['id'] | ContentItemPublicKey,
+  ChartType,
+  number | undefined,
+  any | undefined,
+  boolean
+];
 
 export const getAdBreakdownResultQueryKey = (
   contentItemId: ContentItem['id'],
@@ -14,5 +21,5 @@ export const getAdBreakdownResultQueryKey = (
 ): AdBreakdownResultQueryKey => {
   hash || (hash = getAdBreakdownResultQueryHash(specs, selectedVisualization));
 
-  return ['getQueryResult', contentItemId, selectedVisualization, hash, requestData];
+  return ['getQueryResult', contentItemId, selectedVisualization, hash, requestData, false];
 };

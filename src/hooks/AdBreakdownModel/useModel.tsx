@@ -1,17 +1,17 @@
 import { Dispatch, SetStateAction, useCallback, useMemo } from 'react';
-import { ChartType } from '#/src/types/ChartType';
-import type { ContentItem } from '#/src/types/ContentItem';
+import type { ChartType } from '#/src/types/ChartType';
+import type { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
 import {
   AdBreakdownModel,
   AdBreakdownModelSetters,
   AdBreakdownSpecs,
   AxisAssignment
 } from '#/src/types/AdBreakdownModel';
-import { createModel } from './createModel';
 import { getAxisColumns, shouldIncludeThumbnail } from '#/src/hooks/AdBreakdownModel/utils';
+import { createModel } from './createModel';
 
 export const useModel = (props: {
-  id: ContentItem['id'];
+  id: ContentItem['id'] | ContentItemPublicKey;
   value: AdBreakdownSpecs;
   setValue: Dispatch<SetStateAction<AdBreakdownSpecs>>;
 }) => {
