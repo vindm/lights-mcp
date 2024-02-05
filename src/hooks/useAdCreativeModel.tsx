@@ -9,9 +9,9 @@ import type {
 } from '#/src/types/AdBreakdownModel';
 import type { ModelField } from '#/src/types/ModelField';
 import type { ContentItem } from '#/src/types/ContentItem';
-import { createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import { useAdBreakdownModel } from './AdBreakdownModel/useAdBreakdownModel';
+import { createBaseColumn } from './AdBreakdownModel/utils/columns';
 
 const createAdCreativeModelSpecs = (
   breakdown: Breakdown | undefined,

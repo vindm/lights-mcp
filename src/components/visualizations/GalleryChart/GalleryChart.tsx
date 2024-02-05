@@ -1,11 +1,11 @@
 import React from 'react';
 import { QueueListIcon } from '@heroicons/react/24/outline';
 import { classNames, Skeleton, truncateText } from '#/packages/ui';
-import { AdCreativeAssetType } from '#/src/types/AdCreative';
-import { AdBreakdownModel, AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
-import { Breakdown } from '#/src/types/Breakdown';
+import type { Breakdown } from '#/src/types/Breakdown';
 import type { ModelField } from '#/src/types/ModelField';
+import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import type { AdCreativeAssetType } from '#/src/types/AdCreative';
 import { AssetTypeOptions } from '#/src/constants/AssetTypeOptions';
 import { MetricsList } from '#/src/components/metrics/MetricsList';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
@@ -15,10 +15,6 @@ import { Thumbnail } from '#/src/components/Thumbnail';
 import { usePlaceholder } from './usePlaceholder';
 import { ChartLayout } from '../ChartLayout';
 import { MeasurementsSelect } from './MeasurementsSelect';
-import {
-  useColumnsColorScale,
-  useRowsColorScale
-} from '#/src/components/visualizations/useColorScale';
 
 type GalleryChartProps = {
   model: AdBreakdownModel;
@@ -33,29 +29,34 @@ type GalleryChartProps = {
 };
 
 export const GalleryChart = (props: GalleryChartProps) => {
-  const { model, modelFields, measurementOptions, countAdId, height, openData, openMedia } = props;
+  const {
+    model,
+    modelFields,
+    measurementOptions,
+    countAdId,
+    height,
+    disabled,
+    openData,
+    openMedia
+  } = props;
 
   const {
     isLoading,
     data: loadedData,
     loadedBreakdown,
+    includeThumbnail,
+    xAxisColumns,
+    yAxisColumns,
     selectedRows,
     selectedColumns,
-    includeThumbnail,
-    visualization
+    setSelectedColumns
   } = useVisualizationQueryResult({
-    model
+    model,
+    disabled
   });
 
-  const xAxisColumn = visualization.columns.find(
-    (column) => column.axisAssignment === AxisAssignment.X
-  );
-  const yAxisColumns = visualization.columns.filter(
-    (column) => column.axisAssignment === AxisAssignment.Y
-  );
-
-  const xKey = xAxisColumn?.propertyName as string;
-  const yKeys = yAxisColumns?.map((column) => column.propertyName as string);
+  const xKey = xAxisColumns?.[0] || loadedBreakdown;
+  const yKeys = yAxisColumns || [];
 
   const isEmptyFiltered =
     !isLoading && !loadedData?.length && model.modelData.config.filters?.length > 0;
@@ -66,7 +67,7 @@ export const GalleryChart = (props: GalleryChartProps) => {
     model
   });
 
-  const keys = showPlaceholder ? placeholder.keys : yKeys;
+  const keys = (showPlaceholder ? placeholder.keys : yKeys) || [];
   const data = (showPlaceholder ? placeholder.data : loadedData) as Record<string, any>[];
 
   return (
@@ -75,9 +76,8 @@ export const GalleryChart = (props: GalleryChartProps) => {
       selectedChartType={ChartType.GALLERY}
       chartOptions={
         <MeasurementsSelect
-          model={model}
           selectedColumns={selectedColumns}
-          visualization={visualization}
+          setSelectedColumns={setSelectedColumns}
           options={measurementOptions}
           disabled={props.disabled}
         />

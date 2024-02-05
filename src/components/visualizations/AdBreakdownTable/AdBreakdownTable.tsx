@@ -18,8 +18,6 @@ import {
 import { Breakdown } from '#/src/types/Breakdown';
 import type { ModelField } from '#/src/types/ModelField';
 import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
-import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
-import { NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
 import {
   getMetricCardDataFromField,
   MetricCard,
@@ -28,6 +26,7 @@ import {
 import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { Thumbnail } from '#/src/components/Thumbnail';
 import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
+import { NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
 import { DEFAULT_SELECTED_ITEMS_COUNT } from '../utils';
 import {
   buildPlaceholderDataFields,
@@ -50,9 +49,8 @@ import {
   useColumnsColorScale,
   useRowsColorScale
 } from '#/src/components/visualizations/useColorScale';
-import { ChartType } from '#/src/types/ChartType';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
-import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData';
+import { useTableQueryResult } from '#/src/components/visualizations/useTableQueryResult';
 
 const columnHelper = createColumnHelper<any>();
 
@@ -96,7 +94,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     isLoading,
     selectedRowsLimit,
     selectedColumnsLimit
-  } = useVisualizationData({ model, disabled });
+  } = useTableQueryResult({ model, disabled });
 
   const selectedRowColorScale = useRowsColorScale({
     rows: selectedRows,

@@ -16,10 +16,13 @@ import { ChartType } from '#/src/types/ChartType';
 import { ContentItem } from '#/src/types/ContentItem';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { useAdDetailedBreakdownModel } from '#/src/hooks/useAdDetailedBreakdownModel';
-import { createBaseColumn, createSeriesAxisColumn } from '#/src/hooks/AdBreakdownModel/utils';
 import { CONJUNCTION, STRING_COMPARISON } from '#/src/components/filters/AdBreakdownFilter/enums';
 import { AdBreakdownReport } from './AdBreakdownReport';
 import { AdBreakdownTitle } from './AdBreakdownTitle';
+import {
+  createBaseColumn,
+  createSeriesAxisColumn
+} from '#/src/hooks/AdBreakdownModel/utils/columns';
 
 interface AdBreakdownSidbarProps {
   id?: ContentItem['id'];

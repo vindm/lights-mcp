@@ -17,7 +17,7 @@ const InteractiveComponent: React.FC<InteractiveComponentProps> = ({ to, text, i
   }
 
   return (
-    <Link href={to || ''} {...commonProps}>
+    <Link href={to || ''} shallow {...commonProps}>
       <div className='absolute inset-0' />
       {text}
     </Link>

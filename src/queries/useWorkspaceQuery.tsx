@@ -2,7 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import type { Workspace } from '#/src/types/Workspace';
 import backendHttpClient from '#/src/api/backendHttpClient';
 
-export const getWorkspaceQueryKey = (workspaceId: Workspace['id'] | null) => [
+export type WorkspaceQueryKey = [string, Workspace['id'] | null];
+
+export const getWorkspaceQueryKey = (workspaceId: Workspace['id'] | null): WorkspaceQueryKey => [
   'workspace',
   workspaceId
 ];

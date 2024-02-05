@@ -1,7 +1,11 @@
 var path = require('path');
 
+const withBundleAnalyzer = require('@next/bundle-analyzer')({
+  enabled: process.env.ANALYZE === 'true'
+});
+
 /** @type {import('next').NextConfig} */
-const nextConfig = {
+const nextConfig = withBundleAnalyzer({
   reactStrictMode: true, // Recommended for the `pages` directory, default in `app`.
   productionBrowserSourceMaps: true,
   typescript: {
@@ -22,12 +26,7 @@ const nextConfig = {
     }
 
     return config;
-  },
-  logging: {
-    fetches: {
-      fullUrl: true
-    }
   }
-};
+});
 
 module.exports = nextConfig;

@@ -1,18 +1,16 @@
 import React, { useMemo, useRef } from 'react';
 import { classNames, MenuKey } from '#/packages/ui';
 import type { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
+import type { ModelField } from '#/src/types/ModelField';
+import type { AdBreakdownModel, AdBreakdownSpecsSort } from '#/src/types/AdBreakdownModel';
 import { AdCreativeAssetType } from '#/src/types/AdCreative';
 import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
 import { useAdsCreativesForSuggestions } from './useAdsCreativesForSuggestions';
 import { useOptimizationMetrics } from './useOptimizationMetrics';
 import { Result } from './Result';
-import { AdBreakdownModel, AdBreakdownSpecsSort } from '#/src/types/AdBreakdownModel';
-import { ModelField } from '#/src/types/ModelField';
-import { ContentItem } from '#/src/types/ContentItem';
 
 export const AdCreativeSuggestions: React.FC<{
-  id: ContentItem['id'];
-  ad: AdCreative;
+  ad?: AdCreative;
   disabled?: boolean;
   asset?: AdCreativeAsset;
   model: AdBreakdownModel;
@@ -70,7 +68,7 @@ export const AdCreativeSuggestions: React.FC<{
         />
       </div>
 
-      {isAssetsLoading ? null : (
+      {isAssetsLoading || !ad ? null : (
         <Result
           isLoading={isAdsFetching}
           metric={metric}

@@ -20,7 +20,6 @@ export const AdCreativesModal: React.FC<{
       overflowHidden
       size={'6xl'}
       show={show}
-      absoluteHeader={false}
       title={
         adBreakdownData ? (
           <AdBreakdownTitle data={adBreakdownData} breakdown={modelData.config.breakdown} />

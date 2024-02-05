@@ -1,23 +1,18 @@
 'use client';
 import React from 'react';
-import { Spinner } from '#/packages/ui';
-import AuthenticationLayout from '#/src/components/auth/AuthenticationLayout';
-import { Report } from '#/src/components/Report/Report';
-import { useContentItemByPublicKeyQuery } from '#/src/queries/useContentItemByPublicKeyQuery';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import type { ContentItemByPublicKey } from '#/src/types/ContentItem';
+import type { ContentItem, ContentItemByPublicKey } from '#/src/types/ContentItem';
+import { useContentItemByPublicKeyQuery } from '#/src/queries/useContentItemByPublicKeyQuery';
+import { AuthLoading } from '#/src/components/auth/AuthenticationLayout';
+import { Report } from '#/src/components/Report/Report';
 
-export const PublicReport = (props) => {
-  const { data, isLoading, isError, error } = useContentItemByPublicKeyQuery(props.params.key);
+export const PublicReport = (props: { params: { key: ContentItem['publicKey'] } }) => {
+  const publicKey = props.params.key;
+
+  const { data, isLoading, isError, error } = useContentItemByPublicKeyQuery(publicKey);
 
   if (isLoading) {
-    return (
-      <AuthenticationLayout>
-        <div className='flex items-center justify-center h-48'>
-          <Spinner size={'large'} />
-        </div>
-      </AuthenticationLayout>
-    );
+    return <AuthLoading />;
   }
 
   const { item: report, adAccount } = (data || {}) as ContentItemByPublicKey;
@@ -36,7 +31,7 @@ export const PublicReport = (props) => {
     !report?.specs || Array.isArray(report?.specs) ? ({} as AdBreakdownSpecs) : report?.specs;
 
   return (
-    <div key={props.params.uuid} className='mx-auto max-w-7xl sm:px-6 lg:px-8 py-10'>
+    <div key={publicKey} className='mx-auto max-w-7xl sm:px-6 lg:px-8 py-10'>
       <h1 className='inline-block mb-4 bg-transparent text-2xl font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none'>
         {report?.name}
       </h1>
@@ -45,7 +40,7 @@ export const PublicReport = (props) => {
         className='outline-none text-sm text-gray-500'
       />
 
-      <Report id={report?.id} block={reportData} adAccounts={[adAccount]} disabled={true} />
+      <Report id={publicKey} block={reportData} adAccounts={[adAccount]} disabled={true} />
     </div>
   );
 };

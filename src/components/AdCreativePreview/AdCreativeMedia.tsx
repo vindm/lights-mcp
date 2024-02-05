@@ -1,7 +1,10 @@
-import React, { useCallback, useMemo } from 'react';
-import { Image, Video, VideoProps } from '#/packages/ui';
+import React from 'react';
+import dynamic from 'next/dynamic';
+import { Image } from '#/packages/ui';
 import type { AdCreativeAsset } from '#/src/types/AdCreative';
 import { AdCreativeAssetType } from '#/src/types/AdCreative';
+
+const VideoPlayer = dynamic(() => import('./VideoPlayer'));
 
 interface AdCreativeMediaProps {
   width: number;
@@ -61,29 +64,4 @@ export function AdCreativeMedia(props: AdCreativeMediaProps) {
       </div>
     );
   }
-}
-
-function VideoPlayer(props: { src: string; onLoad?: () => void }) {
-  const { src, onLoad } = props;
-
-  const videoJsOptions = useMemo(
-    () =>
-      ({
-        autoplay: false,
-        controls: true,
-        fluid: true,
-        responsive: true,
-        sources: [
-          {
-            src,
-            type: 'video/mp4'
-          }
-        ]
-      }) as VideoProps['options'],
-    [src]
-  );
-
-  const handlePlayerReady = useCallback(() => onLoad?.(), [onLoad]);
-
-  return <Video options={videoJsOptions} onReady={handlePlayerReady} />;
 }

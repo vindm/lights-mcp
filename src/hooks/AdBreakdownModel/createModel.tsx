@@ -11,23 +11,8 @@ import {
 } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 import { Breakdown } from '#/src/types/Breakdown';
-import { createBaseColumn, createColumn } from '#/src/hooks/AdBreakdownModel/utils';
-
-const updateAxisColumns = (
-  modelData: AdBreakdownSpecs,
-  newColumns: (AdBreakdownSpecsColumn | string)[],
-  axis: AxisAssignment,
-  viz?: ChartType
-) => {
-  viz || (viz = modelData.config.selectedVisualization);
-
-  const visualization = modelData.visualizations[viz];
-
-  return [
-    ...visualization.columns.filter((column) => column.axisAssignment !== axis),
-    ...newColumns.map((field) => createColumn(field, axis))
-  ];
-};
+import { updateAxisColumns } from './utils/axisColumns';
+import { createBaseColumn, createColumn } from './utils/columns';
 
 export function createModel(
   setValue: Dispatch<SetStateAction<AdBreakdownSpecs>>

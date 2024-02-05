@@ -15,9 +15,11 @@ export interface ContentItem {
   isFolder: boolean;
   name: string;
   icon: string | null;
-  publicKey: string | null;
+  publicKey: ContentItemPublicKey | null;
   published: boolean;
 }
+
+export type ContentItemPublicKey = string;
 
 export interface ContentItemByPublicKey {
   item: ContentItem;

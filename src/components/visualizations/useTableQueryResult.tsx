@@ -1,7 +1,7 @@
 import { MutableRefObject, useEffect, useRef } from 'react';
 import { ChartType } from '#/src/types/ChartType';
-import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
-import { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
+import type { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import { LINE_METRICS_LIMIT } from './LineChart/uitls';
 import { BAR_METRICS_LIMIT } from './BarChart/utils';
@@ -15,7 +15,7 @@ const LimitByChartType: Record<ChartType, number> = {
   [ChartType.TABLE]: Infinity
 };
 
-export const useVisualizationData = (props: {
+export const useTableQueryResult = (props: {
   model: AdBreakdownModel;
   defaultSelectedCount?: number;
   disabled?: boolean;
@@ -24,10 +24,9 @@ export const useVisualizationData = (props: {
 
   const lastResponseItems = useRef<string>('');
 
-  const selectedVisualization = model.modelData.config?.selectedVisualization;
-
   const selectedRows = model.modelData.config?.selectedRows;
   const selectedRowsLimit = Infinity;
+  const selectedVisualization = model.modelData.config?.selectedVisualization;
   const selectedColumnsLimit = LimitByChartType[selectedVisualization] || Infinity;
 
   const { data, isLoading } = useAdBreakdownResultQuery(model, ChartType.TABLE, {

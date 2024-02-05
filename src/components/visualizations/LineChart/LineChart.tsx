@@ -10,9 +10,9 @@ import { timeFormat } from 'd3-time-format';
 import { Group } from '@visx/group';
 import { Bar, Circle } from '@visx/shape';
 import { voronoi } from '@visx/voronoi';
-import { AdBreakdownModel, AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 import type { ModelField } from '#/src/types/ModelField';
+import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
@@ -34,6 +34,7 @@ import { usePlaceholder } from './usePlaceholder';
 import { LineChartContext } from './LineChartContext';
 import { LinePath } from './LinePath';
 import { MeasurementSelect } from './MeasurementSelect';
+import { TimeBucketSelect } from '#/src/components/visualizations/LineChart/TimeBucketSelect';
 
 type LineChartProps = {
   model: AdBreakdownModel;
@@ -58,35 +59,28 @@ export const LineChart = (props: LineChartProps) => {
     data: loadedData,
     keys: loadedKeys,
     loadedBreakdown,
-    selectedRows,
+    includeThumbnail,
+    xAxisColumns,
+    yAxisColumns,
+    seriesAxisColumns,
     visualization,
-    includeThumbnail
+    selectedRows,
+    selectedColumns,
+    setSelectedColumns
   } = useVisualizationQueryResult({
     model,
     disabled,
     getKeys: ({ selectedRows }) => selectedRows || []
   });
 
+  const xKey = xAxisColumns?.[0] || loadedBreakdown;
+  const yKey = yAxisColumns?.[0] as string;
+  const seriesKey = seriesAxisColumns?.[0] as string;
+
   const selectedRowColorScale = useRowsColorScale({
     rows: selectedRows,
     visualization: ChartType.LINE
   });
-
-  const xAxisColumn = visualization.columns.find(
-    (column) => column.axisAssignment === AxisAssignment.X
-  );
-  const yAxisColumn = visualization.columns.find(
-    (column) => column.axisAssignment === AxisAssignment.Y
-  );
-  const seriesAxisColumn = visualization.columns.find(
-    (column) =>
-      column.axisAssignment === AxisAssignment.SERIES &&
-      !['countAdId', 'thumbnailUrl'].includes(column.propertyName)
-  );
-
-  const xKey = xAxisColumn?.propertyName as string;
-  const yKey = yAxisColumn?.propertyName as string;
-  const seriesKey = seriesAxisColumn?.propertyName as string;
 
   const placeholder = usePlaceholder({
     count: countAdId || selectedRows?.length || 8,
@@ -127,7 +121,7 @@ export const LineChart = (props: LineChartProps) => {
     Math.max(keys.length * 70 + margin.right, props.width - margin.left),
     keys.length * 100 + (keys.length - 1) * 24
   );
-  const footerHeight = includeThumbnail ? 102 : 52;
+  const footerHeight = includeThumbnail ? 102 : 65;
   const dynamicHeight = props.height - footerHeight;
 
   const xMax = dynamicWidth - margin.right;
@@ -190,17 +184,24 @@ export const LineChart = (props: LineChartProps) => {
 
   const firstMeasurementLabel = measurementOptions?.find((it) => it.value === yKey)?.label;
 
+  const seriesColumn = visualization.columns.find(
+    (column) => column.propertyName === xKey
+  ) as AdBreakdownSpecsColumn;
+
   return (
     <ChartLayout
       model={model}
       selectedChartType={ChartType.LINE}
       chartOptions={
-        <MeasurementSelect
-          model={model}
-          visualization={visualization}
-          options={measurementOptions}
-          disabled={props.disabled}
-        />
+        <div className={'flex flex-1 items-center justify-start gap-x-2'}>
+          <MeasurementSelect
+            selectedColumns={selectedColumns}
+            setSelectedColumns={setSelectedColumns}
+            options={measurementOptions}
+            disabled={props.disabled}
+          />
+          <TimeBucketSelect model={model} seriesColumn={seriesColumn} />
+        </div>
       }
       className='overflow-x-auto overflow-y-hidden'
       height={props.height}

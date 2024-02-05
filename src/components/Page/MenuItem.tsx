@@ -19,6 +19,7 @@ export default function MenuItem(props: {
         size={'sm'}
         color={'neutral'}
         weight={'ghost'}
+        shallow
         isActive={current}
         noBorder
         wFull

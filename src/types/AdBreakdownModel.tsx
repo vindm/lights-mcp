@@ -1,5 +1,6 @@
 import { ChartType } from './ChartType';
 import { Breakdown } from './Breakdown';
+import { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
 
 export interface AdBreakdownSpecs {
   config: {
@@ -10,7 +11,7 @@ export interface AdBreakdownSpecs {
     sort: AdBreakdownSpecsSort[];
     filters: AdBreakdownSpecsFilter[];
     selectedVisualization: ChartType;
-    selectedRows?: AdBreakdownSpecsColumn['propertyName'][];
+    selectedRows?: AdBreakdownSpecsColumn['propertyName'][] | undefined;
   };
   columns: AdBreakdownSpecsColumn[];
   visualizations: Record<ChartType, AdBreakdownSpecsVisualization>;
@@ -64,7 +65,7 @@ export interface AdBreakdownSpecsVisualization {
 }
 
 export interface AdBreakdownModel extends AdBreakdownModelSetters {
-  id: string;
+  id: ContentItem['id'] | ContentItemPublicKey;
   modelData: AdBreakdownSpecs;
   includeThumbnail(): boolean;
   getAxisColumns(axis: AxisAssignment, viz?: ChartType): AdBreakdownSpecsColumn[];

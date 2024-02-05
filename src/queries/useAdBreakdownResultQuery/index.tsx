@@ -10,21 +10,14 @@ import type { ContentItem, ContentItemByPublicKey } from '#/src/types/ContentIte
 import { getContentItemQueryKey } from '#/src/queries/useContentItemQuery';
 import { getContentItemByPublicKeyQueryKey } from '#/src/queries/useContentItemByPublicKeyQuery';
 import { useQueryResultPusher } from './useQueryResultPusher';
-import { getAdBreakdownResultQueryUrl } from './getAdBreakdownResultQueryUrl';
 import { getAdBreakdownResultQueryHash } from './getAdBreakdownResultQueryHash';
+import { getAdBreakdownResultQueryUrl } from './getAdBreakdownResultQueryUrl';
+import { getAdBreakdownResultQueryKeyByPublicKey } from './getAdBreakdownResultQueryKeyByPublicKey';
+import { getAdBreakdownResultQueryUrlByPublicKey } from './getAdBreakdownResultQueryUrlByPublicKey';
 import {
   AdBreakdownResultQueryKey,
   getAdBreakdownResultQueryKey
 } from './getAdBreakdownResultQueryKey';
-
-const request = (uuid: ContentItem['id'], type: ChartType, requestData?: any) =>
-  httpClient.post(getAdBreakdownResultQueryUrl(uuid, type), requestData).then((res) => {
-    if (res?.status === 'NOT_SET') {
-      throw new Error('Report is not ready');
-    }
-
-    return res;
-  });
 
 const getRequestBody = (model: AdBreakdownModel, selectedChart: ChartType) => {
   return {
@@ -78,9 +71,12 @@ export function useAdBreakdownResultQuery(
     Boolean(report?.specs) &&
     !(needToWaitForReportUpdate && isWaitingForReportUpdate);
 
+  const getQueryKey = opts?.public
+    ? getAdBreakdownResultQueryKeyByPublicKey
+    : getAdBreakdownResultQueryKey;
+
   const queryKey =
-    model?.modelData &&
-    getAdBreakdownResultQueryKey(model.id, model.modelData, selectedChart, hash, requestData);
+    model?.modelData && getQueryKey(model.id, model.modelData, selectedChart, hash, requestData);
 
   const query = useQuery<
     AdBreakdownResult,
@@ -90,7 +86,21 @@ export function useAdBreakdownResultQuery(
   >({
     enabled,
     queryKey,
-    queryFn: ({ queryKey }) => request(queryKey[1], queryKey[2], queryKey[4]),
+    queryFn: ({ queryKey }) =>
+      httpClient
+        .post(
+          queryKey[5]
+            ? getAdBreakdownResultQueryUrlByPublicKey(queryKey[1], queryKey[2])
+            : getAdBreakdownResultQueryUrl(queryKey[1], queryKey[2]),
+          queryKey[4]
+        )
+        .then((res) => {
+          if (res?.status === 'NOT_SET') {
+            throw new Error('Report is not ready');
+          }
+
+          return res;
+        }),
     refetchOnWindowFocus: opts?.refetchOnWindowFocus
   });
   const lastData = useRef(query.data);
