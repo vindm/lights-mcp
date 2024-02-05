@@ -57,7 +57,7 @@ export async function getServerSession(queryClient: QueryClient) {
     workspace = workspaces[0];
 
     if (workspace) {
-      setWorkspaceId(workspace.id);
+      // setWorkspaceId(workspace.id);
       await queryClient.setQueryData(getWorkspaceQueryKey(workspace.id), workspace);
     }
   }
