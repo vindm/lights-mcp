@@ -11,7 +11,7 @@ export interface AdBreakdownSpecs {
     sort: AdBreakdownSpecsSort[];
     filters: AdBreakdownSpecsFilter[];
     selectedVisualization: ChartType;
-    selectedRows?: AdBreakdownSpecsColumn['propertyName'][];
+    selectedRows?: AdBreakdownSpecsColumn['propertyName'][] | undefined;
   };
   columns: AdBreakdownSpecsColumn[];
   visualizations: Record<ChartType, AdBreakdownSpecsVisualization>;

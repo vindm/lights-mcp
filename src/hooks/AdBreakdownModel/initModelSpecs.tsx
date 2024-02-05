@@ -2,20 +2,20 @@ import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import type { Workspace } from '#/src/types/Workspace';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
+import { createInterval } from '#/src/utils/date/createInterval';
 import {
   appendColumn,
   createBaseColumn,
-  createInterval,
   createSeriesAxisColumn,
   createXAxisColumn,
   createYAxisColumn
-} from './utils';
+} from './utils/columns';
 
 export function initModelSpecs(
   value?: Partial<AdBreakdownSpecs>,
   workspace?: Workspace
 ): AdBreakdownSpecs {
-  value = { ...(value || {}) };
+  value = structuredClone(value || {});
 
   initSpecsConfig(value, workspace);
   initSpecsVisualizations(value);
@@ -48,30 +48,24 @@ const initSpecsVisualizations = (value: Partial<AdBreakdownSpecs>) => {
 
   visualizations[ChartType.BAR] = visualizations[ChartType.BAR] || {
     config: {},
-    columns: [
-      createYAxisColumn('spend'),
-      createYAxisColumn('clicks')
-    ] as AdBreakdownSpecs['columns']
+    columns: ['spend', 'clicks'].map(createYAxisColumn)
   };
   visualizations[ChartType.LINE] = visualizations[ChartType.LINE] || {
     config: {},
-    columns: [createYAxisColumn('spend')] as AdBreakdownSpecs['columns']
+    columns: ['spend'].map(createYAxisColumn)
   };
   visualizations[ChartType.GALLERY] = visualizations[ChartType.GALLERY] || {
     config: {},
-    columns: [
-      createYAxisColumn('spend'),
-      createYAxisColumn('clicks'),
-      createYAxisColumn('reach')
-    ] as AdBreakdownSpecs['columns']
+    columns: ['spend', 'clicks', 'reach'].map(createYAxisColumn)
   };
 
   (Object.keys(visualizations) as ChartType[]).forEach((viz) => {
     const columns = visualizations[viz].columns;
 
     if (viz === ChartType.GALLERY) {
-      appendColumn(columns, createSeriesAxisColumn('assetType'));
-      appendColumn(columns, createSeriesAxisColumn('largeThumbnailUrl'));
+      ['assetType', 'largeThumbnailUrl'].forEach((field) => {
+        appendColumn(columns, createSeriesAxisColumn(field));
+      });
     }
     if (viz === ChartType.LINE) {
       appendColumn(columns, createXAxisColumn('dateStart'));
@@ -80,8 +74,9 @@ const initSpecsVisualizations = (value: Partial<AdBreakdownSpecs>) => {
       config?.breakdown && appendColumn(columns, createXAxisColumn(config.breakdown));
     }
 
-    appendColumn(columns, createSeriesAxisColumn('countAdId'));
-    appendColumn(columns, createSeriesAxisColumn('thumbnailUrl'));
+    ['countAdId', 'thumbnailUrl'].forEach((field) => {
+      appendColumn(columns, createSeriesAxisColumn(field));
+    });
   });
 };
 
@@ -89,13 +84,11 @@ const initSpecsColumns = (value: Partial<AdBreakdownSpecs>) => {
   const config = value.config;
   const columns =
     value.columns ||
-    (value.columns = [
-      config?.breakdown && createBaseColumn(config.breakdown),
-      createBaseColumn('spend'),
-      createBaseColumn('clicks'),
-      createBaseColumn('reach')
-    ] as AdBreakdownSpecs['columns']);
+    (value.columns = [config?.breakdown, 'spend', 'clicks', 'reach']
+      .filter(Boolean)
+      .map((field) => createBaseColumn(field || '')));
 
-  appendColumn(columns, createBaseColumn('countAdId'));
-  appendColumn(columns, createBaseColumn('thumbnailUrl'));
+  ['countAdId', 'thumbnailUrl'].forEach((field) => {
+    appendColumn(columns, createBaseColumn(field));
+  });
 };

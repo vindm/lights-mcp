@@ -12,10 +12,7 @@ import {
   getModelFieldsQueryUrl,
   ModelFieldsQueryKey
 } from '#/src/queries/useModelFieldsQuery';
-import {
-  AdBreakdownResultQueryKey,
-  getAdBreakdownResultQueryKey
-} from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKey';
+import { AdBreakdownResultQueryKey } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKey';
 import { ModelField } from '#/src/types/ModelField';
 import { Workspace } from '#/src/types/Workspace';
 import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';

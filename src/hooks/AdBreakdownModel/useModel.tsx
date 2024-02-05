@@ -7,7 +7,8 @@ import {
   AdBreakdownSpecs,
   AxisAssignment
 } from '#/src/types/AdBreakdownModel';
-import { getAxisColumns, shouldIncludeThumbnail } from '#/src/hooks/AdBreakdownModel/utils';
+import { getAxisColumns } from '#/src/hooks/AdBreakdownModel/utils/axisColumns';
+import { shouldIncludeThumbnail } from './utils';
 import { createModel } from './createModel';
 
 export const useModel = (props: {

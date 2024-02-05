@@ -10,7 +10,6 @@ import { NavButton } from '#/src/components/NavButton';
 import { ActionButton, ActionButtonProps } from '#/src/components/ActionButton';
 import { AdAccountList } from '#/src/components/AdAccountList/AdAccountList';
 import { useAdAccountsQuery } from '#/src/queries/useAdAccountsQuery';
-import { useQueryClient } from '@tanstack/react-query';
 
 const NewReportActionButton: React.FC<ActionButtonProps> = (props) => {
   const navigate = useRouter();
@@ -71,7 +70,7 @@ function Page() {
             icon={SignalIcon}
             iconColor={'accent-7'}
             iconProps={{ className: 'w-5 h-5 m-1.5' }}
-            onClick={() => navigate.push('/settings/members')}
+            onClick={() => navigate.push('/settings/datasources')}
           />
         </div>
 

@@ -12,7 +12,7 @@ import type {
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { AdBreakdownSpecsPeriod } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
-import { createPeriod } from '#/src/hooks/AdBreakdownModel/utils';
+import { createPeriod } from '#/src/utils/date/createPeriod';
 
 export const ReportFilters: React.FC<{
   model: AdBreakdownModel;

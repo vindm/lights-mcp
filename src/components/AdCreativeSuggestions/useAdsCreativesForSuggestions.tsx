@@ -13,7 +13,7 @@ import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQue
 export const useAdsCreativesForSuggestions = (props: {
   model: AdBreakdownModel;
   disabled?: boolean;
-  currentAd: AdCreative;
+  currentAd?: AdCreative;
   sort?: AdBreakdownSpecsSort[];
 }) => {
   const { model: baseModel, currentAd, disabled, sort } = props;
@@ -56,7 +56,7 @@ export const useAdsCreativesForSuggestions = (props: {
     const sortField = sort?.[0].propertyName;
     const res = [];
 
-    if (ads?.length) {
+    if (currentAd && ads?.length) {
       for (let i = 0; i < ads.length; i++) {
         if ((!sortField || ads[i][sortField] !== 0) && currentAd.adId !== ads[i].adId) {
           res.push(ads[i]);
