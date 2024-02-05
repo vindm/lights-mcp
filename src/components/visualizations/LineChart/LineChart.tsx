@@ -184,8 +184,8 @@ export const LineChart = (props: LineChartProps) => {
 
   const firstMeasurementLabel = measurementOptions?.find((it) => it.value === yKey)?.label;
 
-  const selectedColumn = visualization.columns.find(
-    (column) => column.propertyName === selectedColumns[0]
+  const seriesColumn = visualization.columns.find(
+    (column) => column.propertyName === xKey
   ) as AdBreakdownSpecsColumn;
 
   return (
@@ -200,7 +200,7 @@ export const LineChart = (props: LineChartProps) => {
             options={measurementOptions}
             disabled={props.disabled}
           />
-          <TimeBucketSelect model={model} selectedColumn={selectedColumn} />
+          <TimeBucketSelect model={model} seriesColumn={seriesColumn} />
         </div>
       }
       className='overflow-x-auto overflow-y-hidden'

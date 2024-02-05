@@ -10,15 +10,15 @@ import { ChartType } from '#/src/types/ChartType';
 
 export const TimeBucketSelect: React.FC<{
   model: AdBreakdownModel;
-  selectedColumn?: AdBreakdownSpecsColumn;
+  seriesColumn?: AdBreakdownSpecsColumn;
 }> = (props) => {
-  const { model, selectedColumn } = props;
+  const { model, seriesColumn } = props;
 
-  const [timeBucket, setTimeBucket] = useState(selectedColumn?.timeBucket || TimeBucket.DAILY);
+  const [timeBucket, setTimeBucket] = useState(seriesColumn?.timeBucket || TimeBucket.DAILY);
 
   useEffect(() => {
-    setTimeBucket(selectedColumn?.timeBucket || TimeBucket.DAILY);
-  }, [selectedColumn?.timeBucket]);
+    setTimeBucket(seriesColumn?.timeBucket || TimeBucket.DAILY);
+  }, [seriesColumn?.timeBucket]);
 
   return (
     <Select
@@ -40,15 +40,15 @@ export const TimeBucketSelect: React.FC<{
       onChange={(timeBucket) => {
         setTimeBucket(timeBucket as TimeBucket);
 
-        selectedColumn &&
+        seriesColumn &&
           model.setAxisColumns(
             [
               {
-                ...selectedColumn,
+                ...seriesColumn,
                 timeBucket: timeBucket as TimeBucket
               }
             ],
-            AxisAssignment.Y
+            AxisAssignment.X
           );
       }}
     />
