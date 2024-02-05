@@ -1,8 +1,9 @@
+'use server';
 import { runWithAmplifyServerContext } from '#/src/utils/amplifyServerUtils';
 import { cookies } from 'next/headers';
 import { fetchAuthSession, fetchUserAttributes } from 'aws-amplify/auth/server';
 
-export const API_URL = process.env.BACKEND_BASE_URL || '';
+const API_URL = process.env.BACKEND_BASE_URL || '';
 
 const defaultOnFetchError = (error: any) => {
   return null;
@@ -11,14 +12,14 @@ const defaultOnFetchSuccess = (data: any) => {
   return data;
 };
 
-export const serverFetch = async (
+export async function serverFetch(
   request: string | Request,
   opts?: {
     pure?: boolean;
     onError?: (err: any) => any;
     onSuccess?: (data: any) => any;
   }
-) => {
+) {
   const { pure, onError = defaultOnFetchError, onSuccess = defaultOnFetchSuccess } = opts || {};
 
   if (typeof request === 'string') {
@@ -70,9 +71,9 @@ export const serverFetch = async (
       console.log('err', request.url, error);
       return onError(error);
     });
-};
+}
 
-export const getApiRequestHeaders = async () => {
+const getApiRequestHeaders = async () => {
   const headers = new Headers();
   headers.set('Content-Type', 'application/json');
   headers.set('Accept', 'application/json');

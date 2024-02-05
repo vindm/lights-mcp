@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const queryClient = getQueryClient();
-  const session = { workspaceId: getWorkspaceId() };
+  const session = { workspaceId: await getWorkspaceId() };
 
   return (
     <html lang='en'>

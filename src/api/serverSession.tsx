@@ -1,3 +1,5 @@
+'use server';
+
 import { cookies } from 'next/headers';
 import type { DefaultError, QueryClient } from '@tanstack/react-query';
 import type { Workspace } from '#/src/types/Workspace';
@@ -12,17 +14,22 @@ import {
   getWorkspacesQueryUrl,
   WorkspacesQueryKey
 } from '#/src/queries/useWorkspacesQuery';
+import { ResponseCookies } from 'next/dist/compiled/@edge-runtime/cookies';
 
 const workspaceIdCookieName = 'workspaceId';
 
-export const getWorkspaceId = (): string | undefined => cookies().get(workspaceIdCookieName)?.value;
-export const setWorkspaceId = (workspaceId: string) =>
-  workspaceId
+export async function getWorkspaceId(): Promise<string | undefined> {
+  return cookies().get(workspaceIdCookieName)?.value;
+}
+
+export async function setWorkspaceId(workspaceId: string): Promise<ResponseCookies> {
+  return workspaceId
     ? cookies().set(workspaceIdCookieName, workspaceId)
     : cookies().delete(workspaceIdCookieName);
+}
 
-export const getServerSession = async (queryClient: QueryClient) => {
-  const workspaceId = getWorkspaceId();
+export async function getServerSession(queryClient: QueryClient) {
+  const workspaceId = await getWorkspaceId();
 
   let res: any[];
 
@@ -59,4 +66,4 @@ export const getServerSession = async (queryClient: QueryClient) => {
     workspace,
     workspaces
   };
-};
+}
