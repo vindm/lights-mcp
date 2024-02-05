@@ -1,33 +1,32 @@
 import React from 'react';
 import { DropdownLabel, MenuKey } from '#/packages/ui';
-import type { AdBreakdownModel, AdBreakdownSpecsVisualization } from '#/src/types/AdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
 import { MetricsDropdown, MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
-import { useSetAxisColumns } from '#/src/components/visualizations/useSetAxisColumns';
+import type { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 
 export const MeasurementSelect: React.FC<{
-  model: AdBreakdownModel;
-  visualization: AdBreakdownSpecsVisualization;
   options?: MetricsDropdownOption[];
   disabled?: boolean;
+  selectedColumns?: AdBreakdownSpecsColumn['propertyName'][];
+  setSelectedColumns: (v: MenuKey[]) => void;
 }> = (props) => {
-  const { model, options, disabled } = props;
-
-  const [selected, setSelected] = useSetAxisColumns(model, ChartType.LINE, 100);
+  const { selectedColumns, setSelectedColumns, options, disabled } = props;
 
   return (
     <div className='flex-1'>
       {options ? (
         <MetricsDropdown
-          key={selected[0]}
           withChevron
           buttonProps={{ isStatic: disabled }}
           selectionMode={'single'}
-          selectedKeys={selected as MenuKey[]}
+          selectedKeys={selectedColumns as MenuKey[]}
           options={options}
-          label={<DropdownLabel label={options?.find((it) => it.value === selected[0])?.label} />}
-          onAction={(v) => setSelected([v])}
+          label={
+            <DropdownLabel
+              label={options?.find((it) => it.value === selectedColumns?.[0])?.label}
+            />
+          }
+          onAction={(v) => setSelectedColumns([v])}
         />
       ) : (
         <MetricsTagsPlaceholder count={1} />

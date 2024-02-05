@@ -1,10 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import httpClient from '#/src/api/backendHttpClient';
+import { AdsAccount } from '#/src/types/Workspace';
+import { FacebookPromotedPage } from '#/src/types/FacebookPromotedPage';
 
-export function useFindPromotedPages(accountId?: string) {
-  return useQuery({
+export function useFindPromotedPages(accountId?: AdsAccount['id']) {
+  return useQuery<FacebookPromotedPage[]>({
     queryKey: ['promoted-pages', accountId],
-    queryFn: () => httpClient.get(`/data/promoted-facebook-pages?accountId=${accountId}`),
+    queryFn: ({ queryKey }) =>
+      httpClient.get(`/data/promoted-facebook-pages?accountId=${queryKey[1]}`),
     enabled: Boolean(accountId)
   });
 }

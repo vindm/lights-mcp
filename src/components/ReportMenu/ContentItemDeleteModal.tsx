@@ -40,7 +40,7 @@ export function ContentItemDeleteModal(props: ContentItemDeleteModalProps) {
     : 'Are you sure you want to delete this report?';
 
   return (
-    <Modal title={title} show={true} absoluteHeader={false} onClose={props.onClose}>
+    <Modal title={title} show={true} onClose={props.onClose}>
       <form onSubmit={handleSubmit(formHandler)}>
         <div className='sm:flex sm:items-start w-full'>
           <p className='w-full text-sm'>{message}</p>

@@ -25,12 +25,12 @@ export function getButtonViewClasses(props: {
     return classNames(
       baseClasses,
       isActive
-        ? 'bg-primary-5/80 border-primary-5/80 text-white'
+        ? 'bg-primary-2/80 border-primary-2/80 text-white'
         : {
-            'bg-primary-5 text-white': weight === 'solid',
-            'border-primary-5': weight === 'solid' || weight === 'outline',
+            'bg-primary-2 text-black': weight === 'solid',
+            'border-primary-2': weight === 'solid' || weight === 'outline',
             'bg-white text-black': weight === 'outline' || weight === 'ghost',
-            'hover:bg-primary-5 hover:border-primary-5 hover:text-white':
+            'hover:bg-primary-2 hover:border-primary-2 hover:text-white':
               weight !== 'inline' && !isDisabled
           }
     );

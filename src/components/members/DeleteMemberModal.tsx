@@ -15,21 +15,15 @@ export function DeleteMemberModal(props) {
     return deleteHandler.mutateAsync(form).then(props.onClose);
   }, []);
   return (
-    <Modal show={true} onClose={props.onClose}>
-      <h3>Are you sure you want to delete {props.member.email}?</h3>
+    <Modal show={true} onClose={props.onClose} title={'Delete member'}>
+      <p>Are you sure you want to delete {props.member.email}?</p>
 
       <form onSubmit={handleSubmit(formHandler)}>
-        <div className='flex justify-between mt-4 gap-2'>
-          <Button
-            size='md'
-            color='secondary'
-            isLoading={isSubmitting}
-            className='w-1/2'
-            type='submit'
-          >
+        <div className='flex justify-end mt-8 gap-2'>
+          <Button size='md' color='secondary' isLoading={isSubmitting} type='submit'>
             {isSubmitting ? 'Delete...' : 'Delete'}
           </Button>
-          <Button size='md' color='default' className='w-1/2' type='button' onClick={props.onClose}>
+          <Button size='md' color='default' type='button' onClick={props.onClose}>
             Cancel
           </Button>
         </div>

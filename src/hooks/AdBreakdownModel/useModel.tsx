@@ -39,6 +39,6 @@ export const useModel = (props: {
       includeThumbnail,
       getAxisColumns: getModelAxisColumns
     }),
-    [id, value, model]
+    [id, value, model, getModelAxisColumns, includeThumbnail]
   );
 };

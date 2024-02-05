@@ -16,7 +16,7 @@ export const usePlaceholder = (props: {
       model
         ? model.getAxisColumns(AxisAssignment.Y, ChartType.BAR).map((it) => it.propertyName)
         : ['key-1', 'key-2'],
-    [model, breakdown]
+    [model?.getAxisColumns, breakdown]
   );
 
   const placeholderData = useMemo(

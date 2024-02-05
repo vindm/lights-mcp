@@ -10,6 +10,7 @@ export * from './Loader';
 export * from './Modal';
 export * from './Menu';
 export * from './ProgressBar';
+export * from './TimeStamp/RelativeTimeStamp';
 export * from './Select';
 export * from './Sidebar';
 export * from './Skeleton';

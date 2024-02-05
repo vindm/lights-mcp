@@ -77,6 +77,7 @@ export function useSyncAdAccounts() {
 
 export function useTriggerAdAccountsJob() {
   const workspaceId = useWorkspace()[0]?.id;
+
   return useMutation({
     mutationFn: (adAccount: AdsAccount): Promise<Array<any>> => {
       return httpClient.post(

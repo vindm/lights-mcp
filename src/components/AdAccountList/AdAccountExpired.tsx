@@ -1,0 +1,63 @@
+import React from 'react';
+import { useMutation } from '@tanstack/react-query';
+import { Button, ButtonProps } from '#/packages/ui';
+import { AdsAccount, Workspace } from '#/src/types/Workspace';
+import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { fbLogin } from '#/src/utils/loginToFacebook';
+import { reauthenticateAdAccount } from '#/src/api/workspace';
+import { ExclamationTriangleIcon } from '@heroicons/react/24/outline';
+
+export const AdAccountExpired: React.FC<{
+  adAccount?: AdsAccount;
+}> = (props) => {
+  const { adAccount } = props;
+
+  return (
+    <div className='w-full flex gap-3 items-center justify-start relative py-4'>
+      <div className={'flex flex-1 gap-3 items-center justify-start relative'}>
+        <ExclamationTriangleIcon className={'w-4 h-4 text-red-500'} />
+        <span className='text-xs text-red-500 font-medium'>Session expired!</span>
+      </div>
+      <ReauthenticateMetaButton adAccountId={adAccount.id} />
+    </div>
+  );
+};
+const ReauthenticateMetaButton: React.FC<
+  {
+    adAccountId: AdsAccount['id'];
+  } & ButtonProps
+> = (props) => {
+  const { adAccountId, ...rest } = props;
+
+  const [workspace, setWorkspace] = useWorkspace();
+
+  const reauthenticate = useMutation({
+    mutationFn: async (accountId: string) => {
+      const response: any = await fbLogin();
+
+      return await reauthenticateAdAccount({
+        workspaceId: workspace!.id,
+        accountId,
+        accessToken: response.authResponse.accessToken
+      });
+    },
+    onSuccess: (workspace: Workspace) => {
+      setWorkspace(workspace);
+    }
+  });
+
+  return (
+    <Button
+      color={'secondary'}
+      clickArea
+      tip={{
+        content: 'Your ad account have an expired session. Click to reconnect',
+        place: 'bottom'
+      }}
+      {...rest}
+      onClick={() => reauthenticate.mutate(adAccountId)}
+    >
+      Re-authenticate
+    </Button>
+  );
+};
