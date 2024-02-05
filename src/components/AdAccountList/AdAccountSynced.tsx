@@ -14,10 +14,11 @@ export const AdAccountSynced: React.FC<{
   sync: (account: AdsAccount) => void;
 }> = (props) => {
   const { adAccount, sync } = props;
+  const lastSync = adAccount?.lastSync ? Number(`${adAccount?.lastSync}000`) : null;
 
   const id = useId();
   const { timestamp } = useRelativeTimeTooltipTimeStamp({
-    time: adAccount?.lastSync
+    time: lastSync
   });
 
   return (
@@ -29,7 +30,7 @@ export const AdAccountSynced: React.FC<{
         >
           <ArrowPathIcon className={'w-4 h-4 text-gray-500'} />
           <span className='text-xs text-gray-500 font-medium'>
-            Last sync <RelativeTimeStamp time={adAccount?.lastSync} />
+            Last sync <RelativeTimeStamp time={lastSync} />
           </span>
         </div>
         <Tooltip place={'left'} id={id} content={`Last sync ${timestamp}`} />

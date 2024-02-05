@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import { Button as AriaButton, Tag, TagGroup, TagList } from 'react-aria-components';
+import { Tag, TagGroup, TagList } from 'react-aria-components';
 import { XMarkIcon } from '@heroicons/react/20/solid';
 import { classNames, Button, Tooltip, Skeleton, MenuKey } from '#/packages/ui';
 import { MetricsDropdown, MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
@@ -28,17 +28,17 @@ export const MetricsTags = (props: MeasurementTagsProps) => {
   const { disabled, colorScale, limit = Infinity } = props;
 
   const onChange = (v: any) => {
-    props.onChange(Array.of(...v));
+    props.onChange(Array.from(v));
   };
 
   const valueAsSet = new Set<MenuKey>(props.value || []);
   const valueAsArray = (props.value || [])
-    .map((v) => props.options.find((it) => (typeof it === 'string' ? it === v : it.value == v))!)
+    .map((v) => props.options.find((it) => (typeof it === 'string' ? it === v : it.value === v))!)
     .filter(Boolean);
 
   const onRemove = (keys: Set<string | number>) => {
     keys.forEach((key) => valueAsSet.delete(key as string));
-    onChange([...valueAsSet]);
+    onChange(Array.from(valueAsSet));
   };
 
   return (
@@ -46,40 +46,48 @@ export const MetricsTags = (props: MeasurementTagsProps) => {
       onRemove={onRemove}
       className={classNames(props.className, 'flex flex-wrap items-start gap-2')}
     >
-      <TagList key={colorScale} className='contents' items={valueAsArray}>
-        {(item) => (
-          <Button
-            key={item.value}
-            size={'sm'}
-            color='tertiary'
-            id={item.value}
-            isStatic
-            component={Tag}
-          >
-            <div
-              className={'flex items-center gap-2'}
-              data-tooltip-id={`metric-tag-tooltip-${item.value}`}
+      <TagList
+        key={valueAsArray.map((item) => colorScale?.(item.value as string)).join('')}
+        className='contents'
+        items={valueAsArray}
+      >
+        {(item) => {
+          return (
+            <Button
+              key={item.value}
+              size={'sm'}
+              color='tertiary'
+              id={item.value}
+              isStatic
+              component={Tag}
             >
-              {colorScale ? (
-                <div className={`w-4 h-4 inline-block rounded-full bg-${colorScale(item.value)}`} />
-              ) : null}
-              {item.label}
-            </div>
-            {disabled ? null : (
-              <Button
-                slot={'remove'}
-                size={'sm'}
-                color={'neutral'}
-                plain
-                noBorder
-                weight={'inline'}
-                tip={{ content: 'Remove metric', place: 'bottom' }}
-                className={'-ml-1 -mr-2.5 pr-[5px] text-gray-500 hover:text-black'}
-                icon={XMarkIcon}
-              />
-            )}
-          </Button>
-        )}
+              <div
+                className={'flex items-center gap-2'}
+                data-tooltip-id={`metric-tag-tooltip-${item.value}`}
+              >
+                {colorScale ? (
+                  <div
+                    className={`w-4 h-4 inline-block rounded-full bg-${colorScale(item.value)}`}
+                  />
+                ) : null}
+                {item.label}
+              </div>
+              {disabled ? null : (
+                <Button
+                  slot={'remove'}
+                  size={'sm'}
+                  color={'neutral'}
+                  plain
+                  noBorder
+                  weight={'inline'}
+                  tip={{ content: 'Remove metric', place: 'bottom' }}
+                  className={'-ml-1 -mr-2.5 pr-[5px] text-gray-500 hover:text-black'}
+                  icon={XMarkIcon}
+                />
+              )}
+            </Button>
+          );
+        }}
       </TagList>
 
       {valueAsArray.map((item) => {

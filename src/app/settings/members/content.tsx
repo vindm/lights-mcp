@@ -44,7 +44,7 @@ export function PageContent() {
         )}
         <div
           className={
-            'flex flex-col bg-neutral-2 p-4 rounded gap-y-4 w-full sm:w-auto sm:min-w-[350px]'
+            'flex flex-col bg-primary-1 p-4 rounded gap-y-4 w-full sm:w-auto sm:min-w-[350px]'
           }
         >
           <h3 className={'text-md font-medium'}>Invite co-workers to the team</h3>

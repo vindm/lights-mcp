@@ -1,31 +1,28 @@
 import React from 'react';
-import { ChartType } from '#/src/types/ChartType';
-import { AdBreakdownModel, AdBreakdownSpecsVisualization } from '#/src/types/AdBreakdownModel';
-import { MetricsTags, MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
+import type { MenuKey } from '#/packages/ui';
+import type { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
+import { MetricsTags, MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
 import { BAR_METRICS_LIMIT } from './utils';
-import { useSetAxisColumns } from '#/src/components/visualizations/useSetAxisColumns';
 
 export const MeasurementsSelect: React.FC<{
-  model: AdBreakdownModel;
-  visualization: AdBreakdownSpecsVisualization;
   options?: MetricsDropdownOption[];
   disabled?: boolean;
   colorScale: (key: string) => string;
+  selectedColumns?: AdBreakdownSpecsColumn['propertyName'][];
+  setSelectedColumns: (v: MenuKey[]) => void;
 }> = (props) => {
-  const { model, options, disabled, colorScale } = props;
-
-  const [selected, setSelected] = useSetAxisColumns(model, ChartType.BAR);
+  const { selectedColumns, setSelectedColumns, options, disabled, colorScale } = props;
 
   return options ? (
     <MetricsTags
       className='flex-1'
-      value={selected}
+      value={selectedColumns}
       options={options}
       disabled={disabled}
       limit={BAR_METRICS_LIMIT}
       colorScale={colorScale}
-      onChange={setSelected}
+      onChange={setSelectedColumns}
     />
   ) : (
     <MetricsTagsPlaceholder />

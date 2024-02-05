@@ -53,6 +53,8 @@ function Page() {
                   }
                 : null
             }
+            iconColor={'primary-5'}
+            iconProps={{ className: 'w-5 h-5 m-1.5' }}
             label={'Create new report'}
             message={'Build a report and grab insights into your creative performance'}
           />
@@ -60,12 +62,15 @@ function Page() {
             label={'Manage team members'}
             message={'Collaborate with your team members and build reports together'}
             icon={UsersIcon}
+            iconColor={'accent-6'}
             onClick={() => navigate.push('/settings/members')}
           />
           <ActionButton
             label={'Manage ad accounts'}
             message={'Connect your accounts to perform queries in less than a second'}
             icon={SignalIcon}
+            iconColor={'accent-7'}
+            iconProps={{ className: 'w-5 h-5 m-1.5' }}
             onClick={() => navigate.push('/settings/members')}
           />
         </div>

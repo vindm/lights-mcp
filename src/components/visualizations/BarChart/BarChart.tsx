@@ -5,13 +5,12 @@ import { AxisBottom, AxisLeft, AxisRight } from '@visx/axis';
 import { Group } from '@visx/group';
 import { Text } from '@visx/text';
 import { abbrNum } from '#/packages/ui';
-import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import { AxisAssignment } from '#/src/types/AdBreakdownModel';
-import type { ModelField } from '#/src/types/ModelField';
 import { ChartType } from '#/src/types/ChartType';
-import { Breakdown } from '#/src/types/Breakdown';
+import type { Breakdown } from '#/src/types/Breakdown';
+import type { ModelField } from '#/src/types/ModelField';
+import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { getShortMetricValueLabel } from '#/src/components/metrics/utils';
-import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import {
   axisLineClassName,
   placeholderColorScale,
@@ -19,6 +18,7 @@ import {
   tickLineClassName
 } from '../utils';
 import { useVisualizationQueryResult } from '../useVisualizationQueryResult';
+import { useColumnsColorScale, useRowsColorScale } from '../useColorScale';
 import { ChartLayout } from '../ChartLayout';
 import { AxisHeader } from '../AxisHeader';
 import { calculateDynamicWidth, calculateSpace } from './utils';
@@ -30,10 +30,6 @@ import AdvancedBarGroup from './AdvancedBarGroup';
 import { BarChartContext } from './BarChartContext';
 import { BarGroupTooltip } from './BarGroupTooltip';
 import { MeasurementsSelect } from './MeasurementsSelect';
-import {
-  useColumnsColorScale,
-  useRowsColorScale
-} from '#/src/components/visualizations/useColorScale';
 
 type BarChartProps = {
   model: AdBreakdownModel;
@@ -53,34 +49,29 @@ export const BarChart = (props: BarChartProps) => {
   const {
     isLoading,
     data: loadedData,
-    visualization,
     loadedBreakdown,
+    includeThumbnail,
+    xAxisColumns,
+    yAxisColumns,
     selectedRows,
     selectedColumns,
-    includeThumbnail
+    setSelectedColumns
   } = useVisualizationQueryResult({
     model,
     disabled
   });
+
+  const xKey = xAxisColumns?.[0] || loadedBreakdown;
+  const yKeys = yAxisColumns || [];
 
   const selectedRowColorScale = useRowsColorScale({
     rows: selectedRows,
     visualization: ChartType.BAR
   });
   const selectedColumnColorScale = useColumnsColorScale({
-    columns: selectedColumns,
+    columns: yKeys,
     visualization: ChartType.BAR
   });
-
-  const xAxisColumn = visualization.columns.find(
-    (column) => column.axisAssignment === AxisAssignment.X
-  );
-  const yAxisColumns = visualization.columns.filter(
-    (column) => column.axisAssignment === AxisAssignment.Y
-  );
-
-  const xKey = xAxisColumn?.propertyName as string;
-  const yKeys = yAxisColumns?.map((column) => column.propertyName as string);
 
   const placeholder = usePlaceholder({
     count: countAdId || selectedRows?.length || 8,
@@ -117,7 +108,7 @@ export const BarChart = (props: BarChartProps) => {
   const yMax = height - margin.top - margin.bottom;
 
   const xScale = scaleBand<string>({
-    domain: (data || []).map((d) => d[xKey] || 'None'),
+    domain: (data || []).map((d) => (xKey && d[xKey]) || 'None'),
     padding: 0.15,
     range: [0, xMax]
   });
@@ -181,8 +172,8 @@ export const BarChart = (props: BarChartProps) => {
       selectedChartType={ChartType.BAR}
       chartOptions={
         <MeasurementsSelect
-          model={model}
-          visualization={visualization}
+          selectedColumns={selectedColumns}
+          setSelectedColumns={setSelectedColumns}
           options={measurementOptions}
           disabled={props.disabled}
           colorScale={colorScale}

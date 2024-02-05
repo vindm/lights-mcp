@@ -10,9 +10,9 @@ import { timeFormat } from 'd3-time-format';
 import { Group } from '@visx/group';
 import { Bar, Circle } from '@visx/shape';
 import { voronoi } from '@visx/voronoi';
-import { AdBreakdownModel, AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 import type { ModelField } from '#/src/types/ModelField';
+import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
@@ -58,35 +58,27 @@ export const LineChart = (props: LineChartProps) => {
     data: loadedData,
     keys: loadedKeys,
     loadedBreakdown,
+    includeThumbnail,
+    xAxisColumns,
+    yAxisColumns,
+    seriesAxisColumns,
     selectedRows,
-    visualization,
-    includeThumbnail
+    selectedColumns,
+    setSelectedColumns
   } = useVisualizationQueryResult({
     model,
     disabled,
     getKeys: ({ selectedRows }) => selectedRows || []
   });
 
+  const xKey = xAxisColumns?.[0] || loadedBreakdown;
+  const yKey = yAxisColumns?.[0] as string;
+  const seriesKey = seriesAxisColumns?.[0] as string;
+
   const selectedRowColorScale = useRowsColorScale({
     rows: selectedRows,
     visualization: ChartType.LINE
   });
-
-  const xAxisColumn = visualization.columns.find(
-    (column) => column.axisAssignment === AxisAssignment.X
-  );
-  const yAxisColumn = visualization.columns.find(
-    (column) => column.axisAssignment === AxisAssignment.Y
-  );
-  const seriesAxisColumn = visualization.columns.find(
-    (column) =>
-      column.axisAssignment === AxisAssignment.SERIES &&
-      !['countAdId', 'thumbnailUrl'].includes(column.propertyName)
-  );
-
-  const xKey = xAxisColumn?.propertyName as string;
-  const yKey = yAxisColumn?.propertyName as string;
-  const seriesKey = seriesAxisColumn?.propertyName as string;
 
   const placeholder = usePlaceholder({
     count: countAdId || selectedRows?.length || 8,
@@ -196,8 +188,8 @@ export const LineChart = (props: LineChartProps) => {
       selectedChartType={ChartType.LINE}
       chartOptions={
         <MeasurementSelect
-          model={model}
-          visualization={visualization}
+          selectedColumns={selectedColumns}
+          setSelectedColumns={setSelectedColumns}
           options={measurementOptions}
           disabled={props.disabled}
         />
