@@ -12,25 +12,19 @@ export const MeasurementSelect: React.FC<{
 }> = (props) => {
   const { selectedColumns, setSelectedColumns, options, disabled } = props;
 
-  return (
-    <div className='flex-1'>
-      {options ? (
-        <MetricsDropdown
-          withChevron
-          buttonProps={{ isStatic: disabled }}
-          selectionMode={'single'}
-          selectedKeys={selectedColumns as MenuKey[]}
-          options={options}
-          label={
-            <DropdownLabel
-              label={options?.find((it) => it.value === selectedColumns?.[0])?.label}
-            />
-          }
-          onAction={(v) => setSelectedColumns([v])}
-        />
-      ) : (
-        <MetricsTagsPlaceholder count={1} />
-      )}
-    </div>
+  return options ? (
+    <MetricsDropdown
+      withChevron
+      buttonProps={{ isStatic: disabled }}
+      selectionMode={'single'}
+      selectedKeys={selectedColumns as MenuKey[]}
+      options={options}
+      label={
+        <DropdownLabel label={options?.find((it) => it.value === selectedColumns?.[0])?.label} />
+      }
+      onAction={(v) => setSelectedColumns([v])}
+    />
+  ) : (
+    <MetricsTagsPlaceholder count={1} />
   );
 };

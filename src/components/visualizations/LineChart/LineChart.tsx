@@ -193,7 +193,7 @@ export const LineChart = (props: LineChartProps) => {
       model={model}
       selectedChartType={ChartType.LINE}
       chartOptions={
-        <>
+        <div className={'flex flex-1 items-center justify-start gap-x-2'}>
           <MeasurementSelect
             selectedColumns={selectedColumns}
             setSelectedColumns={setSelectedColumns}
@@ -201,7 +201,7 @@ export const LineChart = (props: LineChartProps) => {
             disabled={props.disabled}
           />
           <TimeBucketSelect model={model} selectedColumn={selectedColumn} />
-        </>
+        </div>
       }
       className='overflow-x-auto overflow-y-hidden'
       height={props.height}
