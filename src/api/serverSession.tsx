@@ -57,6 +57,8 @@ export async function getServerSession(queryClient: QueryClient) {
     workspace = workspaces[0];
 
     if (workspace) {
+      // Commenting out: https://github.com/vercel/next.js/discussions/49843
+      // Not allowed to modify cookie in server components, and not possible to invoke server actions for server component
       // setWorkspaceId(workspace.id);
       await queryClient.setQueryData(getWorkspaceQueryKey(workspace.id), workspace);
     }
