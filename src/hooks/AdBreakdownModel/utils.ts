@@ -44,7 +44,7 @@ export const createBaseColumn = (
   return {
     ...field,
     name: field.name ?? null,
-    timeBucket: field.name ?? null,
+    timeBucket: field.timeBucket ?? null,
     aggregationType: field.aggregationType ?? null
   } as AdBreakdownSpecsColumn;
 };

@@ -12,7 +12,7 @@ import { Bar, Circle } from '@visx/shape';
 import { voronoi } from '@visx/voronoi';
 import { ChartType } from '#/src/types/ChartType';
 import type { ModelField } from '#/src/types/ModelField';
-import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
@@ -34,6 +34,7 @@ import { usePlaceholder } from './usePlaceholder';
 import { LineChartContext } from './LineChartContext';
 import { LinePath } from './LinePath';
 import { MeasurementSelect } from './MeasurementSelect';
+import { TimeBucketSelect } from '#/src/components/visualizations/LineChart/TimeBucketSelect';
 
 type LineChartProps = {
   model: AdBreakdownModel;
@@ -62,6 +63,7 @@ export const LineChart = (props: LineChartProps) => {
     xAxisColumns,
     yAxisColumns,
     seriesAxisColumns,
+    visualization,
     selectedRows,
     selectedColumns,
     setSelectedColumns
@@ -182,17 +184,24 @@ export const LineChart = (props: LineChartProps) => {
 
   const firstMeasurementLabel = measurementOptions?.find((it) => it.value === yKey)?.label;
 
+  const selectedColumn = visualization.columns.find(
+    (column) => column.propertyName === selectedColumns[0]
+  ) as AdBreakdownSpecsColumn;
+
   return (
     <ChartLayout
       model={model}
       selectedChartType={ChartType.LINE}
       chartOptions={
-        <MeasurementSelect
-          selectedColumns={selectedColumns}
-          setSelectedColumns={setSelectedColumns}
-          options={measurementOptions}
-          disabled={props.disabled}
-        />
+        <>
+          <MeasurementSelect
+            selectedColumns={selectedColumns}
+            setSelectedColumns={setSelectedColumns}
+            options={measurementOptions}
+            disabled={props.disabled}
+          />
+          <TimeBucketSelect model={model} selectedColumn={selectedColumn} />
+        </>
       }
       className='overflow-x-auto overflow-y-hidden'
       height={props.height}

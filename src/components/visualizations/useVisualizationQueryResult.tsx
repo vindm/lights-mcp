@@ -39,6 +39,7 @@ const getState = (
   state.selectedRows = visualizedItems;
   state.loadedBreakdown = model.modelData.config.breakdown;
   state.includeThumbnail = model.includeThumbnail();
+  state.visualization = model.modelData.visualizations[type];
   state.xAxisColumns = model.getAxisColumns(AxisAssignment.X).map((column) => column.propertyName);
   state.yAxisColumns = model.getAxisColumns(AxisAssignment.Y).map((column) => column.propertyName);
   state.seriesAxisColumns = model
