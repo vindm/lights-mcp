@@ -11,9 +11,8 @@ module.exports = {
       mono: [...defaultTheme.fontFamily.mono]
     },
     colors: {
+      ...colors,
       transparent: 'transparent',
-      black: colors.black,
-      white: colors.white,
       gray: {
         ...colors.gray,
         50: 'rgb(252, 252, 252)',
@@ -80,9 +79,7 @@ module.exports = {
         7: '#367323',
         8: '#FF7900',
         9: '#76C5E7'
-      },
-
-      red: colors.red
+      }
     },
     extend: {}
   },

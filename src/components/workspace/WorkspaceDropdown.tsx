@@ -1,6 +1,7 @@
 'use client';
 import React, { useMemo, useState } from 'react';
 import { ArrowRightOnRectangleIcon, PlusIcon } from '@heroicons/react/24/outline';
+import { useRouter } from 'next/navigation';
 import {
   AvatarInitials,
   Dropdown,
@@ -8,10 +9,10 @@ import {
   DropdownProps,
   IMenuItemsGroup
 } from '#/packages/ui';
-import { useWorkspace } from '../../context/session/hooks/useWorkspace';
-import CreateWorkspaceModal from './CreateWorkspaceModal/CreateWorkspaceModal';
-import { useRouter } from 'next/navigation';
+import { hashToId } from '#/src/utils/hashToId';
 import { useWorkspacesQuery } from '#/src/queries/useWorkspacesQuery';
+import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import CreateWorkspaceModal from './CreateWorkspaceModal/CreateWorkspaceModal';
 
 type WorkspaceDropdownProps = Omit<DropdownProps, 'button'> & {
   disableOptions?: boolean;
@@ -36,7 +37,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
               icon: it.logo ? (
                 <img src={it.logo} className='h-4 w-4 rounded-full' />
               ) : (
-                <AvatarInitials size={'sm'} name={it?.name} className='bg-gray-400' />
+                <AvatarInitials id={hashToId(it.id)} size={'sm'} name={it?.name} />
               ),
               onClick: () => {
                 navigate.replace('/');
@@ -79,7 +80,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
         wFull
         icon={
           workspace?.logo || (
-            <AvatarInitials size={'sm'} name={workspace?.name} className='bg-gray-400' />
+            <AvatarInitials size={'sm'} id={hashToId(workspace?.id)} name={workspace?.name} />
           )
         }
         iconProps={{ className: 'rounded-full' }}

@@ -4,12 +4,11 @@ import { Button, ButtonProps, classNames, Spinner } from '#/packages/ui';
 export interface ActionButtonProps extends ButtonProps {
   label: React.ReactNode;
   message: React.ReactNode;
+  iconColor?: string;
 }
 
 export const ActionButton: React.FC<ActionButtonProps> = (props) => {
   const { label, message, icon: Icon, iconColor = 'black', ...rest } = props;
-
-  console.log(iconColor);
 
   return (
     <Button

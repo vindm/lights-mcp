@@ -3,6 +3,7 @@ import { FetchUserAttributesOutput } from 'aws-amplify/src/auth';
 import { EllipsisHorizontalIcon, PaperAirplaneIcon } from '@heroicons/react/20/solid';
 import { TrashIcon } from '@heroicons/react/24/outline';
 import { AvatarInitials, Button, classNames, Dropdown, DropdownMenu } from '#/packages/ui';
+import { hashToId } from '#/src/utils/hashToId';
 import { useResendInvitation } from '#/src/api/invite';
 import { WorkspaceMember } from '#/src/types/WorkspaceMember';
 import { DeleteMemberModal } from './DeleteMemberModal';
@@ -80,14 +81,17 @@ export const MemberListItem: React.FC<{
     </div>
   );
 };
+
 const User = (props) => {
   const { user } = props;
   const name = [user.firstName, user.lastName].filter(Boolean).join(' ');
   const email = user.email;
 
+  const id = hashToId(user.userId || user.inviteId);
+
   return (
     <div className={'flex flex-1 items-center gap-x-4 truncate'}>
-      <AvatarInitials size={'lg'} name={name || email} className='bg-gray-400 shrink-0' />
+      <AvatarInitials id={id} size={'lg'} name={name || email} />
       <div className={'flex flex-col gap-y-0.5 truncate'}>
         <span className={'font-medium truncate'}>{name || email}</span>
         <span className={'text-xs text-gray-500 truncate'}>{user.email}</span>

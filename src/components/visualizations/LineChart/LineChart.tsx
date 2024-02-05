@@ -119,7 +119,7 @@ export const LineChart = (props: LineChartProps) => {
     Math.max(keys.length * 70 + margin.right, props.width - margin.left),
     keys.length * 100 + (keys.length - 1) * 24
   );
-  const footerHeight = includeThumbnail ? 102 : 52;
+  const footerHeight = includeThumbnail ? 102 : 65;
   const dynamicHeight = props.height - footerHeight;
 
   const xMax = dynamicWidth - margin.right;

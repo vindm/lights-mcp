@@ -23,7 +23,7 @@ export default function SelectWorkspaceScreen() {
           icon: it.logo ? (
             <img src={it.logo} className='h-5 w-5 rounded-full' />
           ) : (
-            <AvatarInitials name={it?.name} className='bg-gray-400' />
+            <AvatarInitials name={it?.name} />
           )
         })) || [])
       ].filter(Boolean),

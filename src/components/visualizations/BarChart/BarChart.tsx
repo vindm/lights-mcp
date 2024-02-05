@@ -97,7 +97,7 @@ export const BarChart = (props: BarChartProps) => {
 
   const margin = {
     top: 54,
-    bottom: includeThumbnail ? 110 : 52,
+    bottom: includeThumbnail ? 110 : 65,
     left: firstMeasurementName ? 45 : 0,
     right: secondMeasurementName ? 45 : 0
   };
@@ -278,7 +278,7 @@ export const BarChart = (props: BarChartProps) => {
                                     color={bar.color}
                                     className={showPlaceholder ? `animate-pulse` : ``}
                                     width={bar.width}
-                                    height={bar.height}
+                                    height={bar.height || 2}
                                     radius={16}
                                   />
                                 );
