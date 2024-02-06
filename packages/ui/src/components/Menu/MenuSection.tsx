@@ -3,6 +3,7 @@ import { Header, Section } from 'react-aria-components';
 import { MenuItems, MenuKey, MenuSelectionMode } from './types';
 import { MenuButtonItem, MenuItem } from './MenuItem';
 import { MenuSeparator, MenuSeparatorPlaceholder } from './MenuSeparator';
+import { classNames } from '#/packages/ui';
 
 export interface MenuSectionProps {
   items: MenuItems;
@@ -11,17 +12,18 @@ export interface MenuSectionProps {
   header?: React.ReactNode;
   selectionMode?: MenuSelectionMode;
   withCheckMark?: boolean;
+  className?: string;
 }
 
 export const MenuSection: React.FC<MenuSectionProps> = (props) => {
-  const { header, items, hiddenKeys = [], selectionMode, withCheckMark } = props;
+  const { header, items, hiddenKeys = [], selectionMode, withCheckMark, className } = props;
   const isHidden = items.every(
     (item) =>
       item !== MenuSeparatorPlaceholder && Array.from(hiddenKeys).includes(item.id as MenuKey)
   );
 
   return (
-    <Section className={isHidden ? 'hidden' : 'm-2'}>
+    <Section className={classNames('flex flex-col', isHidden ? 'hidden' : 'm-2', className)}>
       {header ? (
         <Header className={'mb-1 mt-2 mx-2 text-xs text-gray-500 border border-transparent'}>
           {header}

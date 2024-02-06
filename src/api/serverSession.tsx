@@ -22,12 +22,6 @@ export async function getWorkspaceId(): Promise<string | undefined> {
   return cookies().get(workspaceIdCookieName)?.value;
 }
 
-export async function setWorkspaceId(workspaceId: string): Promise<ResponseCookies> {
-  return workspaceId
-    ? cookies().set(workspaceIdCookieName, workspaceId)
-    : cookies().delete(workspaceIdCookieName);
-}
-
 export async function getServerSession(queryClient: QueryClient) {
   const workspaceId = await getWorkspaceId();
 
@@ -49,20 +43,10 @@ export async function getServerSession(queryClient: QueryClient) {
     res = [];
   }
 
-  const [initialWorkspace, workspaces] = res;
-
-  let workspace = initialWorkspace as Workspace | null | undefined;
-
-  if (!workspace && workspaces?.length === 1) {
-    workspace = workspaces[0];
-
-    if (workspace) {
-      // Commenting out: https://github.com/vercel/next.js/discussions/49843
-      // Not allowed to modify cookie in server components, and not possible to invoke server actions for server component
-      // setWorkspaceId(workspace.id);
-      await queryClient.setQueryData(getWorkspaceQueryKey(workspace.id), workspace);
-    }
-  }
+  const [workspace, workspaces] = res as [
+    Workspace | null | undefined,
+    Workspace[] | null | undefined
+  ];
 
   return {
     workspace,

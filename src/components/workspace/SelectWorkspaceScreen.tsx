@@ -2,17 +2,20 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ListBox, ListBoxItem } from 'react-aria-components';
 import { useRouter } from 'next/navigation';
-import { AvatarInitials, Button, classNames, LoaderOverlay } from '#/packages/ui';
-import AuthenticationLayout, { AuthLoading } from '../auth/AuthenticationLayout';
+import { AvatarInitials, Button, classNames, LoaderOverlay, Menu } from '#/packages/ui';
+import AuthenticationLayout, { AuthRedirecting } from '../auth/AuthenticationLayout';
 import { useWorkspace } from '../../context/session/hooks/useWorkspace';
 import CreateWorkspaceScreen from './CreateWorkspaceScreen';
 import { useWorkspacesQuery } from '#/src/queries/useWorkspacesQuery';
+import { hashToId } from '#/src/utils/hashToId';
 
 export default function SelectWorkspaceScreen() {
+  const navigate = useRouter();
   const { data, isLoading } = useWorkspacesQuery({});
   const [workspace, setWorkspace] = useWorkspace();
-  const navigate = useRouter();
+
   const [redirecting, setRedirecting] = useState(Boolean(workspace));
+  const [processing, setProcessing] = useState(!workspace && data?.length === 1);
 
   const menuItems = useMemo(
     () =>
@@ -23,7 +26,7 @@ export default function SelectWorkspaceScreen() {
           icon: it.logo ? (
             <img src={it.logo} className='h-5 w-5 rounded-full' />
           ) : (
-            <AvatarInitials name={it?.name} />
+            <AvatarInitials id={hashToId(it?.id)} name={it?.name} />
           )
         })) || [])
       ].filter(Boolean),
@@ -41,13 +44,21 @@ export default function SelectWorkspaceScreen() {
   }
 
   useEffect(() => {
+    if (!workspace && data?.length === 1) {
+      setWorkspace(data[0]);
+    } else {
+      setProcessing(false);
+    }
+  }, [data]);
+
+  useEffect(() => {
     if (workspace) {
       navigate.refresh();
     }
   }, [workspace]);
 
-  if (isLoading) {
-    return <AuthLoading />;
+  if (isLoading || processing) {
+    return <AuthRedirecting />;
   }
 
   if (!data?.length) {
@@ -58,28 +69,16 @@ export default function SelectWorkspaceScreen() {
     <AuthenticationLayout header='Select your workspace'>
       <div className={'relative'}>
         <LoaderOverlay isLoading={redirecting} />
-        <ListBox
-          role='list'
+        <Menu
           className={classNames(
-            'w-full flex flex-col max-h-[250px] overflow-y-auto',
-            'rounded-lg bg-neutral-3 p-2 mb-10 gap-1',
-            'entering:animate-in entering:fade-in entering:zoom-in-95 exiting:animate-out exiting:fade-out exiting:zoom-out-95 fill-mode-forwards'
+            'w-full flex flex-col max-h-[300px] overflow-y-auto',
+            'rounded-lg bg-neutral-3'
           )}
+          sectionClassName={'gap-y-1'}
+          items={menuItems}
           selectionMode='single'
           onSelectionChange={onSelectChange}
-        >
-          {menuItems.map((item, index) => (
-            <Button
-              component={ListBoxItem}
-              id={item.id}
-              key={item.id}
-              className={'hover:bg-neutral-5 w-full block px-2 py-2 text-sm flex gap-x-3 rounded'}
-              icon={item.icon}
-            >
-              {item.label}
-            </Button>
-          ))}
-        </ListBox>
+        />
       </div>
     </AuthenticationLayout>
   );

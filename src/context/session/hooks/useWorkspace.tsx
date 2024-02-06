@@ -1,5 +1,5 @@
 'use client';
-import React from 'react';
+import React, { useEffect } from 'react';
 import type { Workspace } from '#/src/types/Workspace';
 import { SessionContext } from '#/src/context/session/SessionContext';
 import { useQueryClient } from '@tanstack/react-query';
@@ -16,12 +16,17 @@ const useWorkspace = (): [Workspace | null | undefined, (workspace: Workspace | 
 
   const setWorkspace = (workspace: Workspace | null) => {
     if (workspace) {
-      analytics.group(workspace.id, { name: workspace.name, website: workspace.website });
       queryClient.setQueryData(getWorkspaceQueryKey(workspace.id), workspace);
     }
 
     setWorkspaceId(workspace?.id || null);
   };
+
+  useEffect(() => {
+    if (workspace) {
+      analytics.group(workspace.id, { name: workspace.name, website: workspace.website });
+    }
+  }, [workspace]);
 
   if (context === null) {
     throw new Error('useWorkspace must be used within a SessionProvider');

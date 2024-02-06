@@ -1,5 +1,11 @@
 'use client';
 import React, { ReactNode, useState } from 'react';
+import {
+  ResetPasswordOutput,
+  SignInOutput,
+  SignUpOutput,
+  ConfirmSignUpOutput
+} from 'aws-amplify/auth';
 import { LoginForm } from '#/src/components/auth/steps/LoginForm';
 import { SignupForm } from '#/src/components/auth/steps/SignupForm';
 import ResetPasswordForm from '#/src/components/auth/steps/ResetPasswordForm';
@@ -7,10 +13,7 @@ import ConfirmResetPasswordAndSignInForm from '#/src/components/auth/steps/Confi
 import ConfirmSignupForm from '#/src/components/auth/steps/ConfirmSignupForm';
 import { AuthAutoSigninStep } from '#/src/components/auth/steps/AuthAutoSigninStep';
 import AuthDoneStep from '#/src/components/auth/steps/AuthDoneStep';
-import { ResetPasswordOutput, SignInOutput, SignUpOutput } from 'aws-amplify/auth';
-import { ConfirmSignUpOutput } from '@aws-amplify/auth';
 import { AuthenticationFlowType } from '#/src/components/auth/AuthenticationFlowType';
-import { Spinner } from '#/packages/ui';
 
 interface AuthenicationFlowProps {
   type: AuthenticationFlowType;

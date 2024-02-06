@@ -9,7 +9,7 @@ export default function Page(props: PageProps) {
   const nextUrl = props.searchParams.next;
 
   return (
-    <AuthenticationLayout header='Forgot password'>
+    <AuthenticationLayout header='Reset password'>
       <AuthenticationFlow
         type={AuthenticationFlowType.RESET_PASSWORD}
         initialValues={{}}
