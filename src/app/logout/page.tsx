@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { AuthRedirecting } from '#/src/components/auth/AuthenticationLayout';
 
 export default function LogoutPage() {
   useEffect(() => {
@@ -13,5 +14,6 @@ export default function LogoutPage() {
       window.location.replace('/login');
     });
   }, []);
-  return <div>Logging out...</div>;
+
+  return <AuthRedirecting />;
 }
