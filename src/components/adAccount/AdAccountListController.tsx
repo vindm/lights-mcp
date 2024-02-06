@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useState } from 'react';
-import { classNames } from '#/packages/ui';
+import { classNames, IMenuItem, Menu } from '#/packages/ui';
 import fbLoginConfig from '../../config/fbLoginConfig';
 import metaIcon from '../../assets/platforms/meta.svg';
 import tiktokIcon from '../../assets/platforms/tiktok.svg';
@@ -73,6 +73,45 @@ export function AdAccountListController(props: AdAccountListControllerProps) {
     }
   ];
 
+  const options: IMenuItem[] = adAccounts.map((item) => {
+    const connected = (props.value || []).findIndex((it) => it.type == item.key) != -1;
+
+    return {
+      id: item.key,
+      label: (
+        <div
+          className={classNames(
+            'flex flex-1 justify-between items-center',
+            item.disabled ? 'opacity-50' : ''
+          )}
+        >
+          {item.name}
+          {connected ? (
+            <span
+              className='ml-auto w-9 min-w-max whitespace-nowrap rounded-full bg-white px-2.5 py-0.5 text-center text-xs font-medium leading-5 text-gray-600 ring-1 ring-inset ring-gray-200'
+              aria-hidden='true'
+            >
+              Connected
+            </span>
+          ) : null}
+        </div>
+      ),
+      icon: (
+        <img
+          src={item.icon}
+          className={classNames(
+            'text-gray-400 group-hover:text-indigo-600',
+            'h-5 w-5 shrink-0',
+            item.disabled ? 'opacity-50' : ''
+          )}
+          aria-hidden='true'
+        />
+      ),
+      static: item.disabled || connected,
+      onClick: item.onClick
+    };
+  });
+
   return (
     <>
       {adModals['META'] && (
@@ -84,49 +123,11 @@ export function AdAccountListController(props: AdAccountListControllerProps) {
         />
       )}
       <div className={classNames('flex flex-1 flex-col', props.className)} aria-label='Sidebar'>
-        <ul role='list' className='ml-1 mr-1'>
-          {adAccounts.map((item) => {
-            const connected = (props.value || []).findIndex((it) => it.type == item.key) != -1;
-            return (
-              <li
-                key={item.name}
-                className={classNames(
-                  'w-full',
-                  connected && 'bg-black/5',
-                  item.disabled && 'cursor-default opacity-50'
-                )}
-              >
-                <button
-                  type='button'
-                  onClick={item.onClick}
-                  className={classNames(
-                    'w-full text-gray-700 hover:text-indigo-600',
-                    !connected && 'hover:bg-black/5',
-                    'group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold'
-                  )}
-                >
-                  <img
-                    src={item.icon}
-                    className={classNames(
-                      'text-gray-400 group-hover:text-indigo-600',
-                      'h-6 w-6 shrink-0'
-                    )}
-                    aria-hidden='true'
-                  />
-                  {item.name}
-                  {connected ? (
-                    <span
-                      className='ml-auto w-9 min-w-max whitespace-nowrap rounded-full bg-white px-2.5 py-0.5 text-center text-xs font-medium leading-5 text-gray-600 ring-1 ring-inset ring-gray-200'
-                      aria-hidden='true'
-                    >
-                      Connected
-                    </span>
-                  ) : null}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        <Menu
+          selectedKeys={(props.value || []).map((it) => it.type)}
+          sectionClassName={'gap-y-1'}
+          items={options}
+        />
       </div>
     </>
   );

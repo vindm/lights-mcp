@@ -10,7 +10,8 @@ export interface IMenuItem {
   tooltip?: React.ReactNode;
   current?: boolean;
   disabled?: boolean;
-  onClick?: () => void;
+  static?: boolean;
+  onClick?: (e: React.SyntheticEvent) => void;
   to?: string;
 }
 

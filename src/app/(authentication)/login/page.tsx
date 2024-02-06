@@ -17,8 +17,8 @@ function Page(props: PageProps) {
         initialValues={{}}
         nextUrl={nextUrl || '/'}
         loginBottom={
-          <div className='text-center mt-6'>
-            <b>Not a member?</b>{' '}
+          <div className='text-center mt-10'>
+            <span className={'font-semibold'}>Not a member?</span>{' '}
             <Link
               href='/signup'
               className='font-semibold leading-6 text-primary-4 hover:text-primary-5'

@@ -1,9 +1,9 @@
 'use client';
 import { FieldValues, useForm } from 'react-hook-form';
 import React, { useCallback } from 'react';
-import { confirmResetPassword, getCurrentUser, resetPassword } from '@aws-amplify/auth';
+import { confirmResetPassword, resetPassword } from '@aws-amplify/auth';
 import { signIn, SignInOutput } from 'aws-amplify/auth';
-import { Alert, Button } from '#/packages/ui';
+import { Alert, Button, TextInput, FormField } from '#/packages/ui';
 
 interface ConfirmPasswordFormProps {
   username: string;
@@ -36,55 +36,48 @@ export default function ConfirmResetPasswordAndSignInForm(props: ConfirmPassword
   );
 
   return (
-    <form className='space-y-6' onSubmit={handleSubmit(onSubmit)}>
-      <div>
-        <div className='text-sm text-gray-900 mb-2'> Email: {props.username}</div>
-        <label htmlFor='code' className='block text-sm font-medium leading-6 text-gray-900'>
-          Code (
-          <a
-            className='text-primary-4 text-sm'
-            onClick={() => resetPassword({ username: props.username })}
-          >
-            Request new code
-          </a>
-          )
-        </label>
-        <div className='mt-2'>
-          <input
-            id='code'
-            {...register('code', { required: true })} // register() is a function from the useForm hook
-            type='text'
-            className='block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6'
-          />
-        </div>
-      </div>
-      <div>
-        <label htmlFor='password' className='block text-sm font-medium leading-6 text-gray-900'>
-          New password
-        </label>
-        <div className='mt-2'>
-          <input
-            id='password'
-            {...register('password', { required: true })} // register() is a function from the useForm hook
-            type='password'
-            className='block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6'
-          />
-        </div>
-      </div>
+    <form className='flex flex-col gap-y-4 mt-4' onSubmit={handleSubmit(onSubmit)}>
+      <div className='text-sm text-gray-900'> Email: {props.username}</div>
+
+      <FormField label={'Code'} id={'code'}>
+        <TextInput
+          color={'neutral'}
+          placeholder={'Enter code'}
+          id='code'
+          {...register('code', { required: true })}
+          type='text'
+        />
+        <a
+          className='text-sm font-medium text-primary-4 cursor-pointer'
+          onClick={() => resetPassword({ username: props.username })}
+        >
+          Request new code
+        </a>
+      </FormField>
+
+      <FormField label={'New password'} id={'password'}>
+        <TextInput
+          id='password'
+          color={'neutral'}
+          placeholder={'Enter new password'}
+          {...register('password', { required: true })}
+          type='password'
+        />
+      </FormField>
+
       {errors.root?.apiError && <Alert>{errors?.root?.apiError?.message?.toString()}</Alert>}
 
-      <div>
-        <Button
-          size='lg'
-          color='primary'
-          type='submit'
-          isLoading={isSubmitting}
-          wFull
-          justify={'center'}
-        >
-          {isSubmitting ? 'Submitting...' : 'Set new password'}
-        </Button>
-      </div>
+      <Button
+        size='lg'
+        color='secondary'
+        type='submit'
+        isLoading={isSubmitting}
+        wFull
+        className={'mt-2'}
+        justify={'center'}
+      >
+        {isSubmitting ? 'Submitting...' : 'Set new password'}
+      </Button>
     </form>
   );
 }

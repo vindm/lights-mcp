@@ -8,14 +8,6 @@ interface PageProps {
 }
 export default function Page(props: PageProps) {
   const nextUrl = props.searchParams.next;
-  const bottomText = (
-    <div className='text-center mt-6'>
-      <b>Already a member? </b>
-      <Link href='/login' className='font-semibold leading-6 text-primary-4 hover:text-primary-5'>
-        Sign in here
-      </Link>
-    </div>
-  );
 
   return (
     <AuthenticationLayout header='Sign up'>
@@ -23,7 +15,17 @@ export default function Page(props: PageProps) {
         type={AuthenticationFlowType.SIGNUP}
         initialValues={{}}
         nextUrl={nextUrl}
-        signupBottom={bottomText}
+        signupBottom={
+          <div className='text-center mt-10'>
+            <span className={'font-semibold'}>Already a member? </span>
+            <Link
+              href='/login'
+              className='font-semibold leading-6 text-primary-4 hover:text-primary-5'
+            >
+              Sign in here
+            </Link>
+          </div>
+        }
       />
     </AuthenticationLayout>
   );

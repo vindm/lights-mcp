@@ -1,5 +1,6 @@
 'use client';
 import React from 'react';
+import Image from 'next/image';
 import { Spinner } from '#/packages/ui';
 import Logo from '../../assets/logo.svg';
 import backImg from './Abstraction.png';
@@ -9,17 +10,31 @@ export default function AuthenticationLayout(props) {
     <div className={`flex items-center justify-center h-screen bg-neutral-1`}>
       <div className='z-10 relative flex min-h-full flex-1 flex-col justify-center sm:px-6 lg:px-8'>
         <div className={'absolute bottom-0 left-1/2 -translate-x-[120%]'}>
-          <img src={backImg.src} width={backImg.width} height={backImg.height} />
+          <Image
+            src={backImg.src}
+            width={backImg.width}
+            height={backImg.height}
+            alt='Illustartion'
+          />
         </div>
         <div className='bg-neutral-6/[.05] backdrop-blur-lg shadow-[0_0_118px_0_rgba(0,0,0,0.06)] mt-10 sm:mx-auto sm:w-full sm:max-w-[480px] rounded-xl'>
-          <div className='px-6 py-12 sm:px-12 '>
-            <span className='flex justify-center items-center gap-1'>
-              <img className='h-12 w-auto' src={Logo.src} alt='Your Company' />
+          <div className='px-6 py-12 sm:px-12'>
+            <div className='flex justify-center items-center gap-1 h-12'>
+              <Image
+                width={(48 / Logo.height) * Logo.width}
+                height={Logo.height}
+                src={Logo.src}
+                alt='Your Company'
+              />
               <BetaLabel />
-            </span>
-            <h2 className='mt-12 mb-2 text-left text-2xl font-bold leading-9 tracking-tight text-black'>
-              {props.header}
-            </h2>
+            </div>
+            <div className={'mt-2 mb-4'}>
+              {props.header ? (
+                <h2 className='text-center text-gray-700 text-xl font-bold leading-9 tracking-tight text-black'>
+                  {props.header}
+                </h2>
+              ) : null}
+            </div>
             {props.children}
           </div>
         </div>
@@ -30,10 +45,27 @@ export default function AuthenticationLayout(props) {
 
 export const AuthLoading = () => (
   <AuthenticationLayout>
-    <div className='flex items-center justify-center h-48'>
-      <Spinner size={'large'} />
-    </div>
+    <AuthLoadingMessage />
   </AuthenticationLayout>
+);
+
+export const AuthLoadingMessage = () => (
+  <div className='flex items-center justify-center h-48'>
+    <Spinner size={'large'} />
+  </div>
+);
+
+export const AuthRedirecting = () => (
+  <AuthenticationLayout>
+    <AuthRedirectingMessage />
+  </AuthenticationLayout>
+);
+
+export const AuthRedirectingMessage = () => (
+  <div className={'flex flex-col justify-center items-center gap-y-2 p-2'}>
+    <Spinner size={'medium'} />
+    <span className={'text-md font-semibold'}>Redirecting...</span>
+  </div>
 );
 
 function BetaLabel() {

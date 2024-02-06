@@ -1,7 +1,7 @@
 'use client';
 import React, { useCallback, useEffect, useState } from 'react';
 import { FieldValues, useForm } from 'react-hook-form';
-import { Alert, Button } from '#/packages/ui';
+import { Alert, Button, TextInput, FormField } from '#/packages/ui';
 import { confirmSignUp, resendSignUpCode } from '@aws-amplify/auth';
 import { SignUpOutput } from 'aws-amplify/auth';
 
@@ -39,45 +39,36 @@ export default function ConfirmSignupForm(props: ConfirmSignupFormProps) {
   }, []);
 
   return (
-    <form className='space-y-6' onSubmit={handleSubmit(onSubmit)}>
+    <form className='flex flex-col gap-y-4 mt-4' onSubmit={handleSubmit(onSubmit)}>
       You just received a code on email. If it isn't in your inbox, check your spam folder.
-      {canResend && (
-        <>
-          (
-          <a onClick={resendConfirm} className='text-primary-4 cursor-pointer'>
+      <FormField label={'Code'} id={'code'} errors={[errors.code && 'Required']}>
+        <TextInput
+          color={'neutral'}
+          id='code'
+          placeholder={'Enter code'}
+          {...register('code', { required: true })}
+          type='text'
+        />
+        {canResend && (
+          <a onClick={resendConfirm} className='text-sm font-medium text-primary-4 cursor-pointer'>
             Resend code
           </a>
-          )
-        </>
-      )}
-      <div>
-        <div className='mt-2'>
-          <input
-            id='code'
-            {...register('code', { required: true })} // register() is a function from the useForm hook
-            type='text'
-            className='block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-0 bg-neutral-3 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6'
-          />
-        </div>
-        {errors.code && <div className='text-sm mt-1'>Required</div>}
-      </div>
+        )}
+      </FormField>
       {errors.root?.cognitoError && <Alert>{errors?.root?.cognitoError?.message}</Alert>}
       {errors.root?.apiError && <Alert>{errors?.root?.apiError?.message}</Alert>}
-      <div>
-        <div>
-          <Button
-            size='lg'
-            color='primary'
-            type='submit'
-            flex={true}
-            justify={'center'}
-            isLoading={isSubmitting}
-            wFull
-          >
-            {isSubmitting ? 'Submitting...' : 'Submit'}
-          </Button>
-        </div>
-      </div>
+      <Button
+        size='lg'
+        color='secondary'
+        type='submit'
+        flex={true}
+        justify={'center'}
+        isLoading={isSubmitting}
+        className={'mt-2'}
+        wFull
+      >
+        {isSubmitting ? 'Submitting...' : 'Submit'}
+      </Button>
     </form>
   );
 }
