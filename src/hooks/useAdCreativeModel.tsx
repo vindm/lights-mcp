@@ -25,7 +25,6 @@ const createAdCreativeModelSpecs = (
       breakdown: Breakdown.AD_ID,
       selectedVisualization: ChartType.TABLE,
       filters: [
-        ...modelData.config.filters,
         breakdown && {
           operator: 'AND',
           conditions: [
