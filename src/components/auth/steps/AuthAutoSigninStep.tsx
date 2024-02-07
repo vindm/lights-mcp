@@ -26,8 +26,8 @@ export function AuthAutoSigninStep(props: AuthAutoSigninStepProps) {
           Promise.resolve();
         }
       });
-
   };
+
   useEffect(() => {
     autoSigninFlow();
   }, []);
@@ -35,5 +35,6 @@ export function AuthAutoSigninStep(props: AuthAutoSigninStepProps) {
   if (error) {
     return <Alert>Something went wrong</Alert>;
   }
+
   return <div>Signing in...</div>;
 }

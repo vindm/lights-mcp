@@ -1,12 +1,12 @@
 'use client';
 import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { fetchUserAttributes } from 'aws-amplify/auth';
+import { datadogRum } from '@datadog/browser-rum';
 import backendHttpClient from '#/src/api/backendHttpClient';
 import { useAnalytics } from '#/src/app/analytics';
-import { useRouter } from 'next/navigation';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { Spinner } from '#/packages/ui';
-import { datadogRum } from '@datadog/browser-rum';
+import { AuthRedirectingMessage } from '#/src/components/auth/AuthenticationLayout';
 
 interface AuthDoneStepProps {
   nextUrl: string;
@@ -41,10 +41,5 @@ export default function AuthDoneStep(props: AuthDoneStepProps) {
     }
   }, [analytics]);
 
-  return (
-    <div className={'flex flex-col justify-center items-center gap-y-2 p-2'}>
-      <Spinner size={'medium'} />
-      <span className={'text-md font-semibold'}>Redirecting...</span>
-    </div>
-  );
+  return <AuthRedirectingMessage />;
 }

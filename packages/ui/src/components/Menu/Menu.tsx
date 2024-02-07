@@ -19,6 +19,7 @@ export interface MenuProps {
   children?: React.ReactNode;
   onAction?: (key: MenuKey) => void;
   onSelectionChange?: (keys: Selection) => void;
+  sectionClassName?: string;
 }
 
 export const Menu: React.FC<MenuProps> = (props) => {
@@ -29,6 +30,7 @@ export const Menu: React.FC<MenuProps> = (props) => {
     hiddenKeys = [],
     emptyList = 'No items',
     withCheckMark,
+    sectionClassName,
     ...rest
   } = props;
 
@@ -81,6 +83,7 @@ export const Menu: React.FC<MenuProps> = (props) => {
                     hiddenKeys={hiddenKeys}
                     selectionMode={rest.selectionMode}
                     withCheckMark={withCheckMark}
+                    className={sectionClassName}
                   />
                 </React.Fragment>
               )
