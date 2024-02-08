@@ -164,7 +164,14 @@ export default function ReportMenu() {
             ))}
           </div>
         ) : (
-          <DndProvider backend={MultiBackend} options={getBackendOptions()}>
+          <DndProvider
+            backend={MultiBackend}
+            options={getBackendOptions({
+              touch: {
+                enableTouchEvents: false
+              }
+            })}
+          >
             <div>
               <Tree
                 tree={tree}
