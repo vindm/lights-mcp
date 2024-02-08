@@ -35,7 +35,6 @@ const initSpecsConfig = (value: Partial<AdBreakdownSpecs>, workspace?: Workspace
   config.period = config.period || createInterval(14);
   config.filters = config.filters || [];
 
-  config.workspaceId = config.workspaceId || workspace?.id || '';
   config.adsAccountId =
     config.adsAccountId ||
     (workspace && workspace.adsAccount.length > 0 ? workspace?.adsAccount[0].id : undefined);
