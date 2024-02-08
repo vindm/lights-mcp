@@ -34,7 +34,7 @@ export const LoaderOverlay: React.FC<LoaderOverlayProps> = (props) => {
           type: 'spring'
         }
       }}
-      initial={{ opacity: 0 }}
+      initial={{ opacity: isInitialLoading ? 1 : 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
     >
