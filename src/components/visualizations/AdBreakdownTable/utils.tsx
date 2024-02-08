@@ -132,8 +132,3 @@ export const getPlaceholderData = (dataFields: ModelField[], count: number) => {
 
   return new Array(count).fill(cells);
 };
-export const getTableSortConfig = (model: AdBreakdownSpecs) => {
-  const sort = Array.isArray(model.config.sort) ? model.config.sort : [model.config.sort];
-
-  return sort.filter(Boolean).map((it) => ({ id: it.propertyName, desc: it.direction == 'DESC' }));
-};

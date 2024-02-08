@@ -19,8 +19,6 @@ export const CellSkeleton: React.FC<{
       </div>
     </div>
   ) : (
-    <div className={'flex h-full items-center px-2 py-2'}>
-      <Skeleton width={'50%'} size={'2xs'} />
-    </div>
+    <Skeleton width={'50%'} size={'2xs'} />
   );
 };

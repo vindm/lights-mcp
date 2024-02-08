@@ -1,36 +1,47 @@
 import React from 'react';
+import type { Metadata, ResolvingMetadata } from 'next';
 import { DefaultError, dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import getQueryClient from '#/src/utils/getQueryClient';
 import { serverFetch } from '#/src/api/serverFetch';
-import {
-  getWorkspaceQueryKey,
-  getWorkspaceQueryUrl,
-  WorkspaceQueryKey
-} from '#/src/queries/useWorkspaceQuery';
 import {
   getModelFieldsQueryKey,
   getModelFieldsQueryUrl,
   ModelFieldsQueryKey
 } from '#/src/queries/useModelFieldsQuery';
-import { AdBreakdownResultQueryKey } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKey';
-import { ModelField } from '#/src/types/ModelField';
-import { Workspace } from '#/src/types/Workspace';
-import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
+import type { ModelField } from '#/src/types/ModelField';
 import type { ContentItemByPublicKey } from '#/src/types/ContentItem';
-import { ChartType } from '#/src/types/ChartType';
 import {
   ContentItemByPublicKeyQueryKey,
   getContentItemByPublicKeyQueryKey,
   getContentItemByPublicKeyQueryUrl
 } from '#/src/queries/useContentItemByPublicKeyQuery';
-import { getAdBreakdownResultQueryUrlByPublicKey } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryUrlByPublicKey';
-import { initModelSpecs } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
 import { PublicReport } from './report';
-import { getAdBreakdownResultQueryKeyByPublicKey } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKeyByPublicKey';
+
+type PageProps = {
+  params: {
+    key: string;
+  };
+};
 
 export const dynamic = 'force-dynamic';
 
-export default async function PublicReportPage(props: any) {
+export async function generateMetadata(
+  { params }: PageProps,
+  parent: ResolvingMetadata
+): Promise<Metadata> {
+  const id = params.key;
+
+  const previousTitle = (await parent).title?.absolute || '';
+  const res: ContentItemByPublicKey = await serverFetch(getContentItemByPublicKeyQueryUrl(id), {
+    init: { next: { revalidate: 30 } }
+  });
+
+  return {
+    title: [res.item.name, previousTitle].filter(Boolean).join(' | ')
+  };
+}
+
+export default async function PublicReportPage(props: PageProps) {
   const queryClient = getQueryClient();
   const key = props.params.key;
 
@@ -45,19 +56,7 @@ export default async function PublicReportPage(props: any) {
   });
 
   if (result) {
-    const { item: report, adAccount } = result;
-
-    const workspace = await queryClient.fetchQuery<
-      Workspace,
-      DefaultError,
-      Workspace,
-      WorkspaceQueryKey
-    >({
-      queryKey: getWorkspaceQueryKey(report.workspaceId),
-      queryFn: ({ queryKey }) => serverFetch(getWorkspaceQueryUrl(queryKey[1]))
-    });
-
-    const specs = initModelSpecs(report.specs, workspace || undefined);
+    const { adAccount } = result;
 
     await Promise.all([
       // model fields
@@ -65,46 +64,6 @@ export default async function PublicReportPage(props: any) {
         queryClient.prefetchQuery<ModelField[], DefaultError, ModelField[], ModelFieldsQueryKey>({
           queryKey: getModelFieldsQueryKey(adAccount.id),
           queryFn: ({ queryKey }) => serverFetch(getModelFieldsQueryUrl(queryKey[1]))
-        }),
-      // table data
-      report.specs &&
-        queryClient.prefetchQuery<
-          AdBreakdownResult,
-          DefaultError,
-          AdBreakdownResult,
-          AdBreakdownResultQueryKey
-        >({
-          queryKey: getAdBreakdownResultQueryKeyByPublicKey(key, specs, ChartType.TABLE),
-          queryFn: ({ queryKey }) =>
-            serverFetch(getAdBreakdownResultQueryUrlByPublicKey(queryKey[1], queryKey[2])).then(
-              (res) => {
-                if (res?.status === 'NOT_SET') {
-                  throw new Error('Report is not ready');
-                }
-
-                return res;
-              }
-            )
-        }),
-      // visualization data
-      report.specs &&
-        queryClient.prefetchQuery<
-          AdBreakdownResult,
-          DefaultError,
-          AdBreakdownResult,
-          AdBreakdownResultQueryKey
-        >({
-          queryKey: getAdBreakdownResultQueryKeyByPublicKey(key, specs),
-          queryFn: ({ queryKey }) =>
-            serverFetch(getAdBreakdownResultQueryUrlByPublicKey(queryKey[1], queryKey[2])).then(
-              (res) => {
-                if (res?.status === 'NOT_SET') {
-                  throw new Error('Report is not ready');
-                }
-
-                return res;
-              }
-            )
         })
     ]);
   }

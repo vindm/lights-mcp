@@ -4,6 +4,7 @@ import {
   createColumnHelper,
   flexRender,
   getCoreRowModel,
+  getPaginationRowModel,
   getSortedRowModel,
   useReactTable
 } from '@tanstack/react-table';
@@ -16,41 +17,43 @@ import {
   useScrollSync
 } from '#/packages/ui';
 import { Breakdown } from '#/src/types/Breakdown';
+import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import type { ModelField } from '#/src/types/ModelField';
 import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
+import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import {
   getMetricCardDataFromField,
   MetricCard,
   MetricCardProps
 } from '#/src/components/metrics/MetricCard';
-import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { Thumbnail } from '#/src/components/Thumbnail';
 import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
 import { NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
 import { DEFAULT_SELECTED_ITEMS_COUNT } from '../utils';
+import { useColumnsColorScale, useRowsColorScale } from '../useColorScale';
+import { useTableQueryResult } from '../useTableQueryResult';
 import {
   buildPlaceholderDataFields,
   CELL_PLACEHOLDER,
-  getCellSize,
   getFieldDefaultColumnSize,
   getHeaderSize,
   getPlaceholderData
 } from './utils';
+import { useSummary } from './summary/useSummary';
+import { TableSummaryCell } from './summary/TableSummaryCell';
+import { TableCellSummaryTip } from './summary/TableCellSummaryTip';
 import { useTableSort } from './useTableSort';
 import { useTableRowsSelection } from './useTableRowsSelection';
 import { AdBreakdownTableBar } from './AdBreakdownTableBar';
 import { ItemSelectionCheckbox } from './ItemSelectionCheckbox';
 import { AllItemsSelectionCheckbox } from './AllItemsSelectionCheckbox';
 import { MeasurementSelectionCheckbox } from './MeasurementSelectionCheckbox';
+import { TablePagination } from './TablePagination';
+import { TableCell } from './TableCell';
 import { ColSorter } from './ColSorter';
 import { ColResizer } from './ColResizer';
 import { CellSkeleton } from './CellSkeleton';
-import {
-  useColumnsColorScale,
-  useRowsColorScale
-} from '#/src/components/visualizations/useColorScale';
-import { AxisAssignment } from '#/src/types/AdBreakdownModel';
-import { useTableQueryResult } from '#/src/components/visualizations/useTableQueryResult';
+import { useFlag } from '@unleash/nextjs';
 
 const columnHelper = createColumnHelper<any>();
 
@@ -68,6 +71,25 @@ interface AdBreakdownTableProps {
   openData?: (item: any) => void;
   openMedia?: (item: any) => void;
 }
+
+const getDataFields = (
+  columns: AdBreakdownSpecsColumn[],
+  breakdown: Breakdown,
+  modelFields?: ModelField[]
+) => {
+  const fields: AdBreakdownSpecsColumn['propertyName'][] = columns
+    .filter((column) => !excludedDimensions.includes(column.propertyName))
+    .map((column) => column.propertyName)
+    .sort((propertyName) => (propertyName === breakdown ? -1 : 1));
+
+  const dataFields =
+    modelFields &&
+    (fields
+      .map((k) => modelFields.find((it) => k == it.propertyName))
+      .filter(Boolean) as ModelField[]);
+
+  return dataFields?.length ? dataFields : (buildPlaceholderDataFields(fields) as ModelField[]);
+};
 
 export function AdBreakdownTable(props: AdBreakdownTableProps) {
   const {
@@ -105,20 +127,10 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     visualization: selectedVisualization
   });
 
-  const dataFields = useMemo<ModelField[]>(() => {
-    const fields: AdBreakdownSpecsColumn['propertyName'][] = modelColumns
-      .filter((column) => !excludedDimensions.includes(column.propertyName))
-      .map((column) => column.propertyName)
-      .sort((propertyName) => (propertyName === modelData.config.breakdown ? -1 : 1));
-
-    const dataFields =
-      modelFields &&
-      (fields
-        .map((k) => modelFields.find((it) => k == it.propertyName))
-        .filter(Boolean) as ModelField[]);
-
-    return dataFields?.length ? dataFields : (buildPlaceholderDataFields(fields) as ModelField[]);
-  }, [modelColumns, modelFields]);
+  const dataFields = useMemo<ModelField[]>(
+    () => getDataFields(modelColumns, modelData.config.breakdown, modelFields),
+    [modelColumns, modelData.config.breakdown, modelFields]
+  );
 
   const columns = useMemo(
     () =>
@@ -130,12 +142,15 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
           cell: (info) => {
             const value = info.getValue();
 
-            return getFullMetricValueLabel(value || null, it.renderFormat);
+            return getFullMetricValueLabel(value, it.renderFormat);
           }
         })
       ),
     [dataFields, width]
   );
+
+  const withSummary = useFlag('superads.table.summary');
+  const summary = useSummary({ dataFields: withSummary ? dataFields : undefined, queryResult });
 
   const showPlaceholder = !selectedRows || (isLoading && !queryResult);
   const showHeaderPlaceholder = isLoading && !queryResult;
@@ -167,6 +182,12 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     columnResizeMode: 'onChange',
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    initialState: {
+      pagination: {
+        pageSize: 20
+      }
+    },
     state: {
       sorting: sortConfig
     },
@@ -218,10 +239,10 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                     >
                       <div
                         className={classNames(
-                          'group flex shrink h-10 items-center border-b border-neutral-2',
-                          'border-t border-r border-neutral-2',
+                          'group flex shrink h-10 items-center',
+                          'border-b border-t border-r border-neutral-2',
                           isLastHeader ? 'rounded-br' : '',
-                          isFirstHeader ? 'border-l border-neutral-2 rounded-bl' : '',
+                          isFirstHeader ? 'border-l rounded-bl' : '',
                           disabled && isLastHeader ? 'rounded-r' : '',
                           disabled && isFirstHeader ? 'rounded-l' : ''
                         )}
@@ -306,34 +327,45 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
               return (
                 <tr key={row.id} className={'flex w-fit border-b border-neutral-2'}>
                   {visibleCells.map((cell, cellIndex) => {
-                    const isFirstCell = cellIndex === 0;
-                    const isLastCell = cellIndex === visibleCells.length - 1;
+                    const cluster = summary?.[cell.column.id]?.top.find(
+                      (item) => item[breakdown] === cell.row.original[breakdown]
+                    )?.cluster;
 
                     return (
-                      <td
+                      <TableCell
                         key={cell.id}
-                        style={{ width: getCellSize(cellIndex, visibleCells, width) }}
-                        className={classNames(
-                          'truncate p-0 text-sm text-gray-900 ',
-                          isFirstCell
-                            ? 'sticky left-0 z-10 bg-white hover:bg-gray-100 border-l border-transparent hover:border-neutral-2'
-                            : '',
-                          isLastRow
-                            ? isFirstCell
-                              ? 'rounded-bl'
-                              : isLastCell
-                                ? 'rounded-br'
-                                : ''
-                            : ''
-                        )}
+                        cell={cell}
+                        cellIndex={cellIndex}
+                        cells={visibleCells}
+                        width={width}
+                        isLastRow={isLastRow}
+                        className={
+                          [
+                            'bg-primary-1/80 border-r-white',
+                            'bg-primary-1/60 border-r-white',
+                            'bg-primary-1/40 border-r-white',
+                            'bg-primary-1/30 border-r-white'
+                          ][cluster]
+                        }
+                        tip={
+                          summary &&
+                          !showPlaceholder && (
+                            <TableCellSummaryTip
+                              id={cell.column.id}
+                              value={cell.getValue() as number}
+                              breakdown={breakdown}
+                              summary={summary}
+                            />
+                          )
+                        }
                       >
-                        {cell.getValue() === CELL_PLACEHOLDER ? (
+                        {showPlaceholder ? (
                           <CellSkeleton
-                            isFirstCell={isFirstCell}
+                            isFirstCell={cellIndex === 0}
                             includeThumbnail={includeThumbnail}
                           />
-                        ) : isFirstCell ? (
-                          <div className='flex shrink content-center border-r border-neutral-2 items-center'>
+                        ) : cellIndex === 0 ? (
+                          <>
                             <div className={'mx-3 my-2'}>
                               <ItemSelectionCheckbox
                                 item={row.original}
@@ -368,22 +400,38 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                                 </span>
                               )}
                             </div>
-                          </div>
+                          </>
                         ) : (
-                          <div className={'px-3 py-1 flex shrink h-full items-center'}>
-                            <span className={'truncate text-gray-600'}>
-                              {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                            </span>
-                          </div>
+                          <span className={'truncate text-gray-800'}>
+                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                          </span>
                         )}
-                      </td>
+                      </TableCell>
                     );
                   })}
                 </tr>
               );
             })}
+            {summary ? (
+              <tr className={'flex w-fit border-b border-neutral-2'}>
+                {rowModel.rows[0]
+                  ?.getVisibleCells()
+                  .map((cell, cellIndex) => (
+                    <TableSummaryCell
+                      key={cell.id}
+                      cell={cell}
+                      cellIndex={cellIndex}
+                      cells={rowModel.rows[0].getVisibleCells()}
+                      width={width}
+                      summary={summary}
+                    />
+                  ))}
+              </tr>
+            ) : null}
           </tbody>
         </table>
+
+        {queryResult ? <TablePagination table={table} queryResult={queryResult} /> : null}
 
         {headerGroups.map((headerGroup) =>
           headerGroup.headers.map((header) => {

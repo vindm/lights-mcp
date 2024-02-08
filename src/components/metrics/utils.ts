@@ -29,7 +29,7 @@ export function getFullMetricValueLabel(value: string | number, format?: FieldRe
   }
 
   if (format === FieldRenderFormat.NUMBER || format === FieldRenderFormat.FLOAT) {
-    return numeral(',~')(numericValue);
+    return numericValue < 10 ? numeral(',.5~f')(numericValue) : numeral(',.2~f')(numericValue);
   }
 
   return value;

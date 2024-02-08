@@ -26,6 +26,11 @@ const nextConfig = withBundleAnalyzer({
     }
 
     return config;
+  },
+  logging: {
+    fetches: {
+      fullUrl: true
+    }
   }
 });
 

@@ -40,13 +40,21 @@ export default async function Layout(props: LayoutProps) {
 
   if (workspace) {
     await Promise.all([
+      // content items
       queryClient.prefetchQuery({
         queryKey: getContentItemsQueryKey(workspace.id),
-        queryFn: () => serverFetch(getContentItemsQueryUrl(workspace.id))
+        queryFn: () =>
+          serverFetch(getContentItemsQueryUrl(workspace.id), {
+            init: { next: { revalidate: 60 * 10 } }
+          })
       }),
+      // ad accounts
       queryClient.prefetchQuery({
         queryKey: getAdAccountsQueryKey(workspace.id),
-        queryFn: () => serverFetch(getAdAccountsQueryUrl(workspace.id))
+        queryFn: () =>
+          serverFetch(getAdAccountsQueryUrl(workspace.id), {
+            init: { next: { revalidate: 60 * 10 } }
+          })
       })
     ]);
   }

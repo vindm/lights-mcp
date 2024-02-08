@@ -16,7 +16,10 @@ export default async function Page() {
   if (workspaceId) {
     await queryClient.prefetchQuery({
       queryKey: getMembersQueryKey(workspaceId),
-      queryFn: () => serverFetch(getMembersQueryUrl(workspaceId))
+      queryFn: () =>
+        serverFetch(getMembersQueryUrl(workspaceId), {
+          init: { next: { revalidate: 60 * 10 } }
+        })
     });
   }
 

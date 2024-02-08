@@ -1,3 +1,4 @@
+export * from './useComponentInitialized';
 export * from './useCurrentTime';
 export * from './useDebouncedAsync';
 export * from './useLocalStorage';
