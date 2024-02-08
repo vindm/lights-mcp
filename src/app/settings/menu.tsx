@@ -16,8 +16,9 @@ export const SettingsSidebarMenu = (props) => (
       </div>
       <MenuItem icon={UsersIcon} name='Members' href='/settings/members' />
       {/*<MenuItem icon={AdjustmentsHorizontalIcon} name="Workspace settings"
-                                                  href="/settings/workspace"/>*/}
+                                                  href="/settings/workspace"/>
       <MenuItem icon={VariableIcon} name='Custom breakdowns' href='/settings/custom-breakdowns' />
+      */}
       <MenuItem icon={SignalIcon} name='Data sources' href='/settings/datasources' />
     </ul>
     <div className={'m-6'}>
