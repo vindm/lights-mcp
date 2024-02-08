@@ -1,7 +1,7 @@
 import { ModelField } from '#/src/types/ModelField';
 import { kMeans } from './kMeans';
 
-export type Summary = null | Record<
+export type Summary = Record<
   ModelField['propertyName'],
   ModelField & {
     shouldBeMore: boolean;

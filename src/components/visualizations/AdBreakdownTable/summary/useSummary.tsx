@@ -2,8 +2,11 @@ import { useMemo } from 'react';
 import { ModelField } from '#/src/types/ModelField';
 import { Summary, calcSummary } from './calcSummary';
 
-export const useSummary = (props: { dataFields?: ModelField[]; queryResult?: any[] }): Summary => {
-  const { dataFields = [], queryResult = [] } = props;
+export const useSummary = (props: {
+  dataFields?: ModelField[];
+  queryResult?: any[];
+}): Summary | null => {
+  const { dataFields, queryResult = [] } = props;
 
   const totalSpend = useMemo(
     () => queryResult?.reduce((acc, item) => acc + (item['spend'] || 0), 0),
@@ -11,7 +14,7 @@ export const useSummary = (props: { dataFields?: ModelField[]; queryResult?: any
   );
 
   return useMemo(
-    () => calcSummary(dataFields, queryResult, totalSpend),
+    () => (dataFields ? calcSummary(dataFields, queryResult, totalSpend) : null),
     [queryResult, dataFields, totalSpend]
   );
 };
