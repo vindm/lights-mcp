@@ -12,7 +12,7 @@ export const TablePagination: React.FC<{
   const currentPageSize = table.getState().pagination.pageSize;
 
   return (
-    <div className='flex items-center gap-2 justify-between pr-12 py-6'>
+    <div className='flex items-center gap-2 justify-between pr-12 py-6 flex-wrap'>
       <div className={'flex items-center gap-3'}>
         <Select
           value={currentPageSize as MenuKey}
