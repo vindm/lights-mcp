@@ -1,6 +1,6 @@
 import { Dispatch, SetStateAction, useEffect, useMemo } from 'react';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import { getSpecsHash } from '#/src/hooks/AdBreakdownModel/utils';
+import { getSpecsHash } from './utils';
 
 export const useModalUpdater = (
   modelData: Partial<AdBreakdownSpecs> | undefined,
@@ -14,6 +14,10 @@ export const useModalUpdater = (
     if (!updateFunction || !modelValue || !modelData || lastHash === getSpecsHash(modelValue)) {
       return;
     }
+
+    // Object.keys(modelValue).forEach((key) => {
+    //   console.log(key, objectHash(modelValue[key]), objectHash(modelData[key]));
+    // });
 
     updateFunction(modelValue);
   }, [modelValue, updateFunction]);

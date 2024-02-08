@@ -32,11 +32,17 @@ export async function getServerSession(queryClient: QueryClient) {
       workspaceId &&
         queryClient.fetchQuery<Workspace, DefaultError, Workspace, WorkspaceQueryKey>({
           queryKey: getWorkspaceQueryKey(workspaceId),
-          queryFn: ({ queryKey }) => serverFetch(getWorkspaceQueryUrl(queryKey[1]))
+          queryFn: ({ queryKey }) =>
+            serverFetch(getWorkspaceQueryUrl(queryKey[1]), {
+              init: { next: { revalidate: 60 * 15 } }
+            })
         }),
       await queryClient.fetchQuery<Workspace[], DefaultError, Workspace[], WorkspacesQueryKey>({
         queryKey: getWorkspacesQueryKey(),
-        queryFn: () => serverFetch(getWorkspacesQueryUrl())
+        queryFn: () =>
+          serverFetch(getWorkspacesQueryUrl(), {
+            init: { next: { revalidate: 60 * 60 } }
+          })
       })
     ]);
   } catch (e) {

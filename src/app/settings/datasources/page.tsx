@@ -16,7 +16,10 @@ export default async function Page() {
   if (workspaceId) {
     await queryClient.prefetchQuery({
       queryKey: getAdAccountsQueryKey(workspaceId),
-      queryFn: () => serverFetch(getAdAccountsQueryUrl(workspaceId))
+      queryFn: () =>
+        serverFetch(getAdAccountsQueryUrl(workspaceId), {
+          init: { next: { revalidate: 60 * 10 } }
+        })
     });
   }
 

@@ -1,4 +1,5 @@
 import React from 'react';
+import type { Metadata, ResolvingMetadata } from 'next';
 import { DefaultError, dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import getQueryClient from '#/src/utils/getQueryClient';
 import { serverFetch } from '#/src/api/serverFetch';
@@ -13,15 +14,8 @@ import {
   getModelFieldsQueryUrl,
   ModelFieldsQueryKey
 } from '#/src/queries/useModelFieldsQuery';
-import { ChartType } from '#/src/types/ChartType';
 import type { ModelField } from '#/src/types/ModelField';
 import type { ContentItem } from '#/src/types/ContentItem';
-import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
-import { getAdBreakdownResultQueryUrl } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryUrl';
-import {
-  AdBreakdownResultQueryKey,
-  getAdBreakdownResultQueryKey
-} from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKey';
 import { initModelSpecs } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
 import { DashboardReport } from './report';
 
@@ -32,6 +26,22 @@ type PageProps = {
 };
 
 export const dynamic = 'force-dynamic';
+
+export async function generateMetadata(
+  { params }: PageProps,
+  parent: ResolvingMetadata
+): Promise<Metadata> {
+  const id = params.uuid;
+
+  const previousTitle = (await parent).title?.absolute || '';
+  const report: ContentItem = await serverFetch(getContentItemQueryUrl(id), {
+    init: { next: { revalidate: 30 } }
+  });
+
+  return {
+    title: [report.name, previousTitle].filter(Boolean).join(' | ')
+  };
+}
 
 export default async function DashboardReportPage(props: PageProps) {
   const queryClient = getQueryClient();
@@ -44,7 +54,10 @@ export default async function DashboardReportPage(props: PageProps) {
     ContentItemQueryKey
   >({
     queryKey: getContentItemQueryKey(props.params.uuid),
-    queryFn: ({ queryKey }) => serverFetch(getContentItemQueryUrl(queryKey[1]))
+    queryFn: ({ queryKey }) =>
+      serverFetch(getContentItemQueryUrl(queryKey[1]), {
+        init: { next: { revalidate: 30 } }
+      })
   });
 
   if (report) {
@@ -56,42 +69,9 @@ export default async function DashboardReportPage(props: PageProps) {
       specs.config.adsAccountId &&
         queryClient.prefetchQuery<ModelField[], DefaultError, ModelField[], ModelFieldsQueryKey>({
           queryKey: getModelFieldsQueryKey(specs.config.adsAccountId),
-          queryFn: ({ queryKey }) => serverFetch(getModelFieldsQueryUrl(queryKey[1]))
-        }),
-      // table data
-      report.specs &&
-        queryClient.prefetchQuery<
-          AdBreakdownResult,
-          DefaultError,
-          AdBreakdownResult,
-          AdBreakdownResultQueryKey
-        >({
-          queryKey: getAdBreakdownResultQueryKey(report.id, specs, ChartType.TABLE),
           queryFn: ({ queryKey }) =>
-            serverFetch(getAdBreakdownResultQueryUrl(queryKey[1], queryKey[2])).then((res) => {
-              if (res?.status === 'NOT_SET') {
-                throw new Error('Report is not ready');
-              }
-
-              return res;
-            })
-        }),
-      // visualization data
-      report.specs &&
-        queryClient.prefetchQuery<
-          AdBreakdownResult,
-          DefaultError,
-          AdBreakdownResult,
-          AdBreakdownResultQueryKey
-        >({
-          queryKey: getAdBreakdownResultQueryKey(report.id, specs),
-          queryFn: ({ queryKey }) =>
-            serverFetch(getAdBreakdownResultQueryUrl(queryKey[1], queryKey[2])).then((res) => {
-              if (res?.status === 'NOT_SET') {
-                throw new Error('Report is not ready');
-              }
-
-              return res;
+            serverFetch(getModelFieldsQueryUrl(queryKey[1]), {
+              init: { next: { revalidate: 60 * 10 } }
             })
         })
     ]);

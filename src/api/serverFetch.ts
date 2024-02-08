@@ -16,11 +16,17 @@ export async function serverFetch(
   request: string | Request,
   opts?: {
     pure?: boolean;
+    init?: RequestInit;
     onError?: (err: any) => any;
     onSuccess?: (data: any) => any;
   }
 ) {
-  const { pure, onError = defaultOnFetchError, onSuccess = defaultOnFetchSuccess } = opts || {};
+  const {
+    pure,
+    init = { cache: 'no-store' },
+    onError = defaultOnFetchError,
+    onSuccess = defaultOnFetchSuccess
+  } = opts || {};
 
   if (typeof request === 'string') {
     request = new Request(
@@ -53,10 +59,10 @@ export async function serverFetch(
   });
 
   if (pure) {
-    return fetch(newRequest, { cache: 'no-store' });
+    return fetch(newRequest, init);
   }
 
-  return fetch(newRequest, { cache: 'no-store' })
+  return fetch(newRequest, init)
     .then((res) => res.json())
     .then((data) => {
       if (data?.message === 'Unauthorized') {

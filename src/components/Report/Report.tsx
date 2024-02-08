@@ -1,7 +1,7 @@
 'use client';
 import React, { useCallback, useState } from 'react';
-import { Loader } from '#/packages/ui';
 import { ParentSize } from '@visx/responsive';
+import { LoaderOverlay } from '#/packages/ui';
 import type { AdsAccount } from '#/src/types/Workspace';
 import type { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
@@ -51,8 +51,13 @@ export const Report: React.FC<ReportProps> = (props) => {
       <ParentSize>
         {(parent) =>
           !parent.width ? (
-            <div className={'flex flex-1 w-full h-[400px]'}>
-              <Loader key={id} size={'large'} />
+            <div className={'flex flex-1 w-full h-[400px] relative'}>
+              <LoaderOverlay
+                isLoading={true}
+                isInitialLoading={typeof window === 'undefined'}
+                key={id}
+                size={'large'}
+              />
             </div>
           ) : (
             <>
