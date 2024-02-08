@@ -52,10 +52,7 @@ export default async function PublicReportPage(props: PageProps) {
     ContentItemByPublicKeyQueryKey
   >({
     queryKey: getContentItemByPublicKeyQueryKey(key),
-    queryFn: ({ queryKey }) =>
-      serverFetch(getContentItemByPublicKeyQueryUrl(queryKey[1]), {
-        init: { next: { revalidate: 30 } }
-      })
+    queryFn: ({ queryKey }) => serverFetch(getContentItemByPublicKeyQueryUrl(queryKey[1]))
   });
 
   if (result) {
@@ -66,10 +63,7 @@ export default async function PublicReportPage(props: PageProps) {
       adAccount &&
         queryClient.prefetchQuery<ModelField[], DefaultError, ModelField[], ModelFieldsQueryKey>({
           queryKey: getModelFieldsQueryKey(adAccount.id),
-          queryFn: ({ queryKey }) =>
-            serverFetch(getModelFieldsQueryUrl(queryKey[1]), {
-              init: { next: { revalidate: 60 * 10 } }
-            })
+          queryFn: ({ queryKey }) => serverFetch(getModelFieldsQueryUrl(queryKey[1]))
         })
     ]);
   }
