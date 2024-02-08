@@ -17,6 +17,7 @@ import SelectWorkspaceScreen from '#/src/components/workspace/SelectWorkspaceScr
 import { SidebarMenu } from './menu';
 
 interface LayoutProps {
+
   children: React.ReactNode;
 }
 

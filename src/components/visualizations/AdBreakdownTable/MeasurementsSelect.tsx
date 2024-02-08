@@ -17,6 +17,7 @@ export const MeasurementsSelect: React.FC<{
 
   return (
     <MetricsDropdown
+      display={'edit'}
       selectionMode={'multiple'}
       options={options}
       selectedKeys={selectedKeys}

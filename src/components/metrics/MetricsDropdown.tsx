@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { PlusIcon } from '@heroicons/react/20/solid';
+import { PencilIcon, PlusIcon } from '@heroicons/react/20/solid';
 import {
   Dropdown,
   DropdownMenu,
@@ -20,9 +20,11 @@ export type MetricsDropdownOption = {
   disabled?: boolean;
   description?: string;
   group?: string;
+  display: string;
 };
 
 export type MetricsDropdownProps = Omit<DropdownProps, 'children'> & {
+  display: 'edit' | 'add';
   options: MetricsDropdownOption[];
   selectedKeys?: DropdownMenuProps['selectedKeys'];
   selectionMode?: DropdownMenuProps['selectionMode'];
@@ -37,6 +39,7 @@ export type MetricsDropdownProps = Omit<DropdownProps, 'children'> & {
 export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
   const {
     options,
+    display = 'add',
     menuProps,
     selectedKeys,
     selectionMode = 'multiple',
@@ -92,6 +95,15 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
     }));
   }, [items]);
 
+  const icon = useMemo(() => {
+    if (display == 'edit') {
+      return PencilIcon;
+    } else if (selectionMode == 'multiple') {
+      return PlusIcon;
+    } else {
+      return undefined;
+    }
+  }, [selectionMode, display]);
   return (
     <Dropdown
       size={'sm'}
@@ -102,8 +114,8 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
         setFilter('');
         setOpen(isOpen);
       }}
-      ToggleIcon={selectionMode === 'multiple' ? PlusIcon : undefined}
-      label={'Add metric'}
+      ToggleIcon={icon}
+      label={display == 'edit' ? 'Change metrics' : 'Add metric'}
       {...rest}
     >
       <DropdownMenuSearchField
