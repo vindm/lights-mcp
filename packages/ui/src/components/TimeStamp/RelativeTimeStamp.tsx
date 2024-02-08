@@ -3,7 +3,7 @@ import React, { ReactNode, useId } from 'react';
 import enUS from 'date-fns/locale/en-US';
 import { formatDistanceStrict, formatDistance, intlFormatDistance } from 'date-fns';
 import { utcToZonedTime } from 'date-fns-tz';
-import { roundFormatDistance } from './utils';
+import { roundFormatDistance } from '../../utils/date';
 import { useCurrentTime, useTimeStamp } from '../../hooks';
 import { Tooltip } from '../Tooltip';
 
