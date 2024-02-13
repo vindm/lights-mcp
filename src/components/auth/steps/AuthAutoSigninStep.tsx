@@ -18,7 +18,7 @@ export function AuthAutoSigninStep(props: AuthAutoSigninStepProps) {
       .catch((error) => {
         if (error.name == 'UserAlreadyAuthenticatedException') {
           return signOut().then(() => {
-            autoSigninFlow();
+            return { output: { nextStep: { signInStep: 'LOGIN' } } };
           });
         } else {
           console.log(error);

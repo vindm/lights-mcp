@@ -28,6 +28,7 @@ export default function AuthDoneStep(props: AuthDoneStepProps) {
               firstName: uAttr.given_name,
               email: uAttr.email
             });
+            analytics.track('signup');
             datadogRum.setUser({
               id: uAttr.email,
               name: `${uAttr.given_name} ${uAttr.family_name}`,
