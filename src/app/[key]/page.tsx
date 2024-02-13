@@ -45,18 +45,24 @@ export default async function PublicReportPage(props: PageProps) {
   const queryClient = getQueryClient();
   const key = props.params.key;
 
-  const result = await queryClient.fetchQuery<
-    ContentItemByPublicKey,
-    DefaultError,
-    ContentItemByPublicKey,
-    ContentItemByPublicKeyQueryKey
-  >({
-    queryKey: getContentItemByPublicKeyQueryKey(key),
-    queryFn: ({ queryKey }) => serverFetch(getContentItemByPublicKeyQueryUrl(queryKey[1]))
-  });
+  let publicReportData = null;
 
-  if (result) {
-    const { adAccount } = result;
+  try {
+    publicReportData = await queryClient.fetchQuery<
+      ContentItemByPublicKey,
+      DefaultError,
+      ContentItemByPublicKey,
+      ContentItemByPublicKeyQueryKey
+    >({
+      queryKey: getContentItemByPublicKeyQueryKey(key),
+      queryFn: ({ queryKey }) => serverFetch(getContentItemByPublicKeyQueryUrl(queryKey[1]))
+    });
+  } catch (e) {
+    console.error('[ERROR] Failed to fetch public report data');
+  }
+
+  if (publicReportData) {
+    const { adAccount } = publicReportData;
 
     await Promise.all([
       // model fields

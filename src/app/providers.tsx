@@ -8,12 +8,13 @@ import { Amplify } from 'aws-amplify';
 import amplifyConfig from '#/src/config/amplifyConfig';
 import { SessionProvider } from '#/src/context/session/SessionContext';
 import { AnalyticsProvider } from '#/src/app/analytics';
-import { cognitoUserPoolsTokenProvider } from 'aws-amplify/auth/cognito';
-import { CookieStorage } from 'aws-amplify/utils';
-import cookieStorageConfig from '#/src/config/cookieStorageConfig';
 
 Amplify.configure(amplifyConfig, { ssr: true });
-//cognitoUserPoolsTokenProvider.setKeyValueStorage(new CookieStorage(cookieStorageConfig));
+
+// import { cognitoUserPoolsTokenProvider } from 'aws-amplify/auth/cognito';
+// import { CookieStorage } from 'aws-amplify/utils';
+// import cookieStorageConfig from '#/src/config/cookieStorageConfig';
+// cognitoUserPoolsTokenProvider.setKeyValueStorage(new CookieStorage(cookieStorageConfig));
 
 if (process.env.NODE_ENV == 'production')
   datadogRum.init({

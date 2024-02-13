@@ -14,7 +14,6 @@ import {
   getWorkspacesQueryUrl,
   WorkspacesQueryKey
 } from '#/src/queries/useWorkspacesQuery';
-import { ResponseCookies } from 'next/dist/compiled/@edge-runtime/cookies';
 
 const workspaceIdCookieName = 'workspaceId';
 
@@ -28,6 +27,7 @@ export async function getServerSession(queryClient: QueryClient) {
   let res: any[];
 
   try {
+    // fetchQuery throws errors (as opposed to prefetchQuery, which does not)
     res = await Promise.all([
       workspaceId &&
         queryClient.fetchQuery<Workspace, DefaultError, Workspace, WorkspaceQueryKey>({
@@ -46,6 +46,7 @@ export async function getServerSession(queryClient: QueryClient) {
       })
     ]);
   } catch (e) {
+    console.error('[ERROR] Failed to fetch server session data');
     res = [];
   }
 
