@@ -14,7 +14,7 @@ import { useWorkspacesQuery } from '#/src/queries/useWorkspacesQuery';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import CreateWorkspaceModal from './CreateWorkspaceModal/CreateWorkspaceModal';
 
-type WorkspaceDropdownProps = Omit<DropdownProps, 'button'> & {
+type WorkspaceDropdownProps = Omit<DropdownProps, 'button' | 'children'> & {
   disableOptions?: boolean;
 };
 export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {

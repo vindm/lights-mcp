@@ -1,16 +1,22 @@
 import React from 'react';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import type { AxiosError } from 'axios';
 import { getCurrentUser } from '@aws-amplify/auth/server';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import { runWithAmplifyServerContext } from '#/src/utils/amplifyServerUtils';
 import getQueryClient from '#/src/utils/getQueryClient';
+import type { AdsAccount } from '#/src/types/Workspace';
 import { serverFetch } from '#/src/api/serverFetch';
 import {
   getContentItemsQueryKey,
   getContentItemsQueryUrl
 } from '#/src/queries/useContentItemsQuery';
-import { getAdAccountsQueryKey, getAdAccountsQueryUrl } from '#/src/queries/useAdAccountsQuery';
+import {
+  AdAccountsQueryKey,
+  getAdAccountsQueryKey,
+  getAdAccountsQueryUrl
+} from '#/src/queries/useAdAccountsQuery';
 import { getServerSession } from '#/src/api/serverSession';
 import PageLayout from '#/src/components/Page/PageLayout';
 import SelectWorkspaceScreen from '#/src/components/workspace/SelectWorkspaceScreen';
@@ -48,7 +54,7 @@ export default async function Layout(props: LayoutProps) {
           })
       }),
       // ad accounts
-      queryClient.prefetchQuery({
+      queryClient.prefetchQuery<AdsAccount[], AxiosError, AdsAccount[], AdAccountsQueryKey>({
         queryKey: getAdAccountsQueryKey(workspace.id),
         queryFn: () =>
           serverFetch(getAdAccountsQueryUrl(workspace.id), {

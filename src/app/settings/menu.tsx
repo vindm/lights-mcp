@@ -15,10 +15,13 @@ export const SettingsSidebarMenu = (props) => (
         <div className='flex-1 text-xs font-semibold leading-6 text-gray-400 mt-4'>Workspace</div>
       </div>
       <MenuItem icon={UsersIcon} name='Members' href='/settings/members' />
-      {/*<MenuItem icon={AdjustmentsHorizontalIcon} name="Workspace settings"
-                                                  href="/settings/workspace"/>
+      {/*<MenuItem*/}
+      {/*  icon={AdjustmentsHorizontalIcon}*/}
+      {/*  name='Workspace settings'*/}
+      {/*  href='/settings/workspace'*/}
+      {/*/>*/}
       <MenuItem icon={VariableIcon} name='Custom breakdowns' href='/settings/custom-breakdowns' />
-      */}
+
       <MenuItem icon={SignalIcon} name='Data sources' href='/settings/datasources' />
     </ul>
     <div className={'m-6'}>
