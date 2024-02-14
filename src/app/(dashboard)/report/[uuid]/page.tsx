@@ -3,7 +3,6 @@ import type { Metadata, ResolvingMetadata } from 'next';
 import { DefaultError, dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import getQueryClient from '#/src/utils/getQueryClient';
 import { serverFetch } from '#/src/api/serverFetch';
-import { getServerSession } from '#/src/api/serverSession';
 import {
   ContentItemQueryKey,
   getContentItemQueryKey,
@@ -16,7 +15,6 @@ import {
 } from '#/src/queries/useModelFieldsQuery';
 import type { ModelField } from '#/src/types/ModelField';
 import type { ContentItem } from '#/src/types/ContentItem';
-import { initModelSpecs } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
 import { DashboardReport } from './report';
 
 type PageProps = {
@@ -46,29 +44,34 @@ export async function generateMetadata(
 export default async function DashboardReportPage(props: PageProps) {
   const queryClient = getQueryClient();
 
-  // report data
-  const report = await queryClient.fetchQuery<
-    ContentItem,
-    DefaultError,
-    ContentItem,
-    ContentItemQueryKey
-  >({
-    queryKey: getContentItemQueryKey(props.params.uuid),
-    queryFn: ({ queryKey }) =>
-      serverFetch(getContentItemQueryUrl(queryKey[1]), {
-        init: { next: { revalidate: 30 } }
-      })
-  });
+  let report;
+
+  try {
+    // report data
+    report = await queryClient.fetchQuery<
+      ContentItem,
+      DefaultError,
+      ContentItem,
+      ContentItemQueryKey
+    >({
+      queryKey: getContentItemQueryKey(props.params.uuid),
+      queryFn: ({ queryKey }) =>
+        serverFetch(getContentItemQueryUrl(queryKey[1]), {
+          init: { next: { revalidate: 30 } }
+        })
+    });
+  } catch (e) {
+    console.error('[ERROR] Failed to fetch server session data');
+  }
 
   if (report) {
-    const { workspace } = await getServerSession(queryClient);
-    const specs = initModelSpecs(report.specs, workspace || undefined);
+    const adsAccountId = report.specs.config.adsAccountId;
 
     await Promise.all([
       // model fields
-      specs.config.adsAccountId &&
+      adsAccountId &&
         queryClient.prefetchQuery<ModelField[], DefaultError, ModelField[], ModelFieldsQueryKey>({
-          queryKey: getModelFieldsQueryKey(specs.config.adsAccountId),
+          queryKey: getModelFieldsQueryKey(adsAccountId),
           queryFn: ({ queryKey }) =>
             serverFetch(getModelFieldsQueryUrl(queryKey[1]), {
               init: { next: { revalidate: 60 * 10 } }

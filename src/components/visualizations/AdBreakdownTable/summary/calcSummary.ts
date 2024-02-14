@@ -38,7 +38,7 @@ export const calcSummary = (
             return acc + weighted;
           }, 0);
 
-    const shouldBeMore = !field.name.startsWith('Cost');
+    const shouldBeMore = !field.name || !field.name.startsWith('Cost');
 
     const sorted = items
       .filter((item) =>

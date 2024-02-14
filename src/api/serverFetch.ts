@@ -63,19 +63,24 @@ export async function serverFetch(
   }
 
   return fetch(newRequest, init)
-    .then((res) => res.json())
+    .then((response) => (response.ok ? response.json() : Promise.reject(response)))
     .then((data) => {
-      if (data?.message === 'Unauthorized') {
-        return onError(data);
-      }
       if (data.error) {
-        return onError(data.error);
+        throw new Error(data.error);
       }
       return onSuccess(data);
     })
-    .catch((error) => {
-      console.log('err', request.url, error);
-      return onError(error);
+    .catch((response) => {
+      throw {
+        request: {
+          url: request.url
+        },
+        response: {
+          status: response.status,
+          statusText: response.statusText,
+          cacheState: response.cacheState
+        }
+      };
     });
 }
 

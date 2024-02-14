@@ -1,6 +1,26 @@
 import { QueryClient } from '@tanstack/react-query';
-import { cache } from 'react';
 
-// cache() is scoped per request, so we don't leak data between requests
-const getQueryClient = cache(() => new QueryClient());
+const getQueryClient = () =>
+  new QueryClient({
+    defaultOptions: {
+      queries: {
+        retry: (
+          failureCount: number,
+          err: {
+            response: { status: number };
+            request: { url: string };
+          }
+        ) => {
+          if (err?.response?.status === 401) {
+            return false; // do not retry, trigger error
+          }
+
+          // otherwise, restore default
+          const defaultRetry = new QueryClient().getDefaultOptions().queries?.retry as number;
+
+          return Number.isSafeInteger(defaultRetry) ? failureCount < (defaultRetry ?? 0) : false;
+        }
+      }
+    }
+  });
 export default getQueryClient;

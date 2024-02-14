@@ -5,7 +5,7 @@ import { getCurrentUser } from '@aws-amplify/auth/server';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import getQueryClient from '#/src/utils/getQueryClient';
 import { runWithAmplifyServerContext } from '#/src/utils/amplifyServerUtils';
-import { getServerSession } from '#/src/api/serverSession';
+import { getServerSessionWorkspace } from '#/src/api/serverSessionWorkspace';
 import PageLayout from '#/src/components/Page/PageLayout/PageLayout';
 import SelectWorkspaceScreen from '#/src/components/workspace/SelectWorkspaceScreen';
 import { SettingsSidebarMenu } from './menu';
@@ -28,7 +28,7 @@ export default async function Layout(props: LayoutProps) {
   }
 
   const queryClient = getQueryClient();
-  const { workspace } = await getServerSession(queryClient);
+  const { workspace } = await getServerSessionWorkspace(queryClient);
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>

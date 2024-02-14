@@ -13,8 +13,9 @@ export const useSummary = (props: {
     [queryResult]
   );
 
-  return useMemo(
-    () => (dataFields ? calcSummary(dataFields, queryResult, totalSpend) : null),
-    [queryResult, dataFields, totalSpend]
-  );
+  return useMemo(() => {
+    return dataFields?.length && queryResult?.length
+      ? calcSummary(dataFields, queryResult, totalSpend)
+      : null;
+  }, [queryResult, dataFields, totalSpend]);
 };
