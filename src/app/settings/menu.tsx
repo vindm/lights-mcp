@@ -20,7 +20,7 @@ export const SettingsSidebarMenu = () => (
       {/*  name='Workspace settings'*/}
       {/*  href='/settings/workspace'*/}
       {/*/>*/}
-      <MenuItem icon={VariableIcon} name='Custom breakdowns' href='/settings/custom-breakdowns' />
+      {/*<MenuItem icon={VariableIcon} name='Custom breakdowns' href='/settings/custom-breakdowns' />*/}
 
       <MenuItem icon={SignalIcon} name='Data sources' href='/settings/datasources' />
     </ul>
