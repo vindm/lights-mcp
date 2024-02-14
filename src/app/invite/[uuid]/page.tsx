@@ -8,6 +8,7 @@ import { Alert } from '#/packages/ui';
 import { ExclamationCircleIcon } from '@heroicons/react/20/solid';
 import { fetchAuthSession } from 'aws-amplify/auth';
 import { getInviteUrl } from '#/src/app/invite/[uuid]/getInviteUrl';
+import { getCurrentUser } from '@aws-amplify/auth';
 
 interface PageProps {
   params: { uuid: string };
@@ -22,7 +23,7 @@ export default function Page(props: PageProps) {
   const successFunction = useCallback(async () => {
     if (isSuccess) {
       // check if user is logged in
-      const user = await fetchAuthSession();
+      const user = await getCurrentUser();
       if (!user) {
         // user not logged in,
         if (data.existingUser) {
@@ -32,7 +33,7 @@ export default function Page(props: PageProps) {
         }
       }
       if (data?.acceptedUser) {
-        if (data?.acceptedUser == user.userSub) {
+        if (data?.acceptedUser == user.userId) {
           // invite already accepted and matching current user
           return router.push('/');
         }
