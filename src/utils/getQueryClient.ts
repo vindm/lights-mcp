@@ -4,7 +4,13 @@ const getQueryClient = () =>
   new QueryClient({
     defaultOptions: {
       queries: {
-        retry: (failureCount, err) => {
+        retry: (
+          failureCount: number,
+          err: {
+            response: { status: number };
+            request: { url: string };
+          }
+        ) => {
           if (err?.response?.status === 401) {
             return false; // do not retry, trigger error
           }

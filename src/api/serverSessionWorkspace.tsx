@@ -21,7 +21,7 @@ export async function getWorkspaceId(): Promise<string | undefined> {
   return cookies().get(workspaceIdCookieName)?.value;
 }
 
-export async function getServerSession(queryClient: QueryClient) {
+export async function getServerSessionWorkspace(queryClient: QueryClient) {
   const workspaceId = await getWorkspaceId();
 
   let res: any[];

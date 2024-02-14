@@ -9,7 +9,7 @@ import {
   getAdAccountsQueryKey,
   getAdAccountsQueryUrl
 } from '#/src/queries/useAdAccountsQuery';
-import { getWorkspaceId } from '#/src/api/serverSession';
+import { getWorkspaceId } from '#/src/api/serverSessionWorkspace';
 import { PageContent } from './content';
 
 export const dynamic = 'force-dynamic';

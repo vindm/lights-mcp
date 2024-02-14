@@ -1,10 +1,10 @@
 'use client';
+import React from 'react';
 import { usePathname } from 'next/navigation';
-import MenuItem from '#/src/components/Page/MenuItem';
 import { Cog8ToothIcon, HomeIcon } from '@heroicons/react/24/outline';
+import MenuItem from '#/src/components/Page/MenuItem';
 import ReportMenu from '#/src/components/ReportMenu/ReportMenu';
 import WorkspaceDropdown from '#/src/components/workspace/WorkspaceDropdown';
-import React from 'react';
 
 export const SidebarMenu = () => {
   const pathname = usePathname();
@@ -28,7 +28,7 @@ export const SidebarMenu = () => {
         </div>
       </nav>
       <div className={'m-6'}>
-        <WorkspaceDropdown align={'top-left'} />
+        <WorkspaceDropdown />
       </div>
     </div>
   );

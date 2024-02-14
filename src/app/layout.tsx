@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import Script from 'next/script';
 import type { Metadata } from 'next';
 import Providers from '#/src/app/providers';
-import { getWorkspaceId } from '#/src/api/serverSession';
+import { getWorkspaceId } from '#/src/api/serverSessionWorkspace';
 import '../styles/globals.css';
 
 export const metadata: Metadata = {

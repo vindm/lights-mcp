@@ -4,7 +4,7 @@ import { DefaultError, dehydrate, HydrationBoundary } from '@tanstack/react-quer
 import getQueryClient from '#/src/utils/getQueryClient';
 import type { AdsAccount } from '#/src/types/Workspace';
 import { serverFetch } from '#/src/api/serverFetch';
-import { getWorkspaceId } from '#/src/api/serverSession';
+import { getWorkspaceId } from '#/src/api/serverSessionWorkspace';
 import {
   AdAccountsQueryKey,
   getAdAccountsQueryKey,
