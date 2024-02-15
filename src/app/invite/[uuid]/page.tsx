@@ -23,7 +23,7 @@ export default function Page(props: PageProps) {
   const successFunction = useCallback(async () => {
     if (isSuccess) {
       // check if user is logged in
-      const user = await getCurrentUser();
+      const user = await getCurrentUser().catch(() => null);
       if (!user) {
         // user not logged in,
         if (data.existingUser) {
