@@ -15,7 +15,7 @@ import {
   CustomBreakdownsQueryKey,
   getCustomBreakdownsQueryKey,
   getCustomBreakdownsQueryUrl
-} from '#/src/queries/useBreakdownsQuery';
+} from '#/src/queries/useCustomDimensionsQuery';
 import { PageContent } from './content';
 
 export const dynamic = 'force-dynamic';

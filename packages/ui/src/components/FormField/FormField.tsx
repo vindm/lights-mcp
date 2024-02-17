@@ -1,22 +1,54 @@
 import React from 'react';
+import { FormFieldHelp } from './FormFieldHelp';
 
 export interface FormFieldProps {
   id?: string;
-  label: React.ReactNode;
-  children: React.ReactNode;
+  label?: React.ReactNode;
+  helpText?: React.ReactNode;
+  action?: React.ReactNode;
   errors?: (string | null | undefined | false)[];
+  Header?: React.FC<FormFieldHeaderProps>;
+  children: React.ReactNode;
 }
 
-export const FormField: React.FC<FormFieldProps> = (props) => (
+export const FormField: React.FC<FormFieldProps> = ({ Header = FormFieldHeader, ...props }) => (
   <div className={'flex flex-col gap-y-1.5'}>
-    <label htmlFor={props.id} className='block text-sm font-medium text-gray-900'>
-      {props.label}
-    </label>
+    {props.label || props.helpText || props.action ? (
+      <Header>
+        <FormFieldHeading>
+          {props.label ? <FormFieldLabel htmlFor={props.id}>{props.label}</FormFieldLabel> : null}
+          {props.helpText ? <FormFieldHelp>{props.helpText}</FormFieldHelp> : null}
+        </FormFieldHeading>
+        {props.action}
+      </Header>
+    ) : null}
     <div className='flex flex-col gap-y-1.5'>{props.children}</div>
-    {props.errors?.filter(Boolean).map((msg, i) => (
-      <div key={i} className='text-sm text-red-600'>
-        {msg}
+    {props.errors?.filter(Boolean).length ? (
+      <div className={'flex flex-col gap-y-1'}>
+        {props.errors.filter(Boolean).map((msg, i) => (
+          <FormFieldError key={i} className='text-sm text-red-600'>
+            {msg}
+          </FormFieldError>
+        ))}
       </div>
-    ))}
+    ) : null}
   </div>
+);
+
+type FormFieldHeaderProps = React.ComponentProps<'div'>;
+export const FormFieldHeader: React.FC<FormFieldHeaderProps> = (props) => (
+  <div className={'flex gap-x-1.5 items-center justify-between'} {...props} />
+);
+export const FormFieldHeading: React.FC<FormFieldHeaderProps> = (props) => (
+  <div className={'flex gap-x-1.5 items-center'} {...props} />
+);
+
+type FormFieldErrorProps = React.ComponentProps<'span'>;
+export const FormFieldError: React.FC<FormFieldErrorProps> = (props) => (
+  <span className='text-sm text-red-600' {...props} />
+);
+
+type FormFieldLabelProps = React.ComponentProps<'label'>;
+export const FormFieldLabel: React.FC<FormFieldLabelProps> = (props) => (
+  <label className='block text-sm font-medium text-gray-800' {...props} />
 );

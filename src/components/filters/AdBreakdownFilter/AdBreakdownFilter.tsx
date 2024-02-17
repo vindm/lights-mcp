@@ -3,21 +3,22 @@ import React, { useState } from 'react';
 import { PlusIcon, XMarkIcon } from '@heroicons/react/20/solid';
 import { FunnelIcon } from '@heroicons/react/24/outline';
 import { Button, classNames, Dropdown, DropdownProps } from '#/packages/ui';
+import type { AdsAccount } from '#/src/types/Workspace';
+import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { useAdBreakdownFilters } from './useAdBreakdownFilters';
 import { AdBreakdownFilterLabel } from './AdBreakdownFilterLabel';
 import { AdBreakdownFilterCondition } from './AdBreakdownFilterCondition';
-import type { AdBreakdownSpecs, AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 
 export const AdBreakdownFilter: React.FC<
   Omit<DropdownProps, 'children'> & {
     disabled?: boolean;
-    modelValue: AdBreakdownSpecs;
+    adsAccountId?: AdsAccount['id'];
     value?: AdBreakdownSpecsFilter;
     onChange: (value?: AdBreakdownSpecsFilter) => void;
   }
 > = (props) => {
-  const { modelValue, disabled, value, onChange, ...rest } = props;
-  const appliedFilters = value?.conditions.length || 0;
+  const { adsAccountId, disabled, value, onChange, ...rest } = props;
+  const appliedFilters = value?.conditions?.length || 0;
 
   const [isOpen, setIsOpen] = useState(false);
 
@@ -40,7 +41,9 @@ export const AdBreakdownFilter: React.FC<
   });
 
   const selectedLabel =
-    appliedFilters == 0 ? null : <AdBreakdownFilterLabel modelValue={modelValue} value={value} />;
+    appliedFilters == 0 ? null : (
+      <AdBreakdownFilterLabel adsAccountId={adsAccountId} value={value} />
+    );
 
   const withResetBtn = appliedFilters > 0 && !disabled;
 
@@ -72,19 +75,17 @@ export const AdBreakdownFilter: React.FC<
       >
         <form className='flex flex-col p-4 gap-y-4' onSubmit={applyChanges}>
           <div className={'flex flex-col gap-y-3'}>
-            {(watch('conditions') as AdBreakdownSpecsFilter['conditions']).map(
-              (it, index: number) => (
-                <AdBreakdownFilterCondition
-                  key={[it.propertyName, it.operator, index].join('')}
-                  index={index}
-                  value={it}
-                  watch={watch}
-                  control={control}
-                  modelValue={modelValue}
-                  removeCondition={removeCondition}
-                />
-              )
-            )}
+            {watch('conditions').map((it, index: number) => (
+              <AdBreakdownFilterCondition
+                key={[it.propertyName, it.operator, index].join('')}
+                index={index}
+                value={it}
+                watch={watch}
+                control={control}
+                adsAccountId={adsAccountId}
+                removeCondition={removeCondition}
+              />
+            ))}
           </div>
 
           <div className='flex justify-between items-center gap-3 content-baseline'>

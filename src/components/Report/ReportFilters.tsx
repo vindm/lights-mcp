@@ -55,7 +55,7 @@ export const ReportFilters: React.FC<{
           key={index}
           size={'sm'}
           disabled={disabled}
-          modelValue={modelValue}
+          adsAccountId={model.modelData.config.adsAccountId}
           value={filter}
           buttonProps={{
             className: modelValue.config.filters.length === 1 ? 'max-w-[360px]' : 'max-w-[240px]'
