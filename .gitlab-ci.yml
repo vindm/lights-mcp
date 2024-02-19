@@ -10,6 +10,9 @@ deploy_preview:
     CDN_DOMAIN: $VERCEL_DOMAIN/static
     VERCEL_SUFFIX: $CI_ENVIRONMENT_SLUG.superside.dev
     VERCEL_DOMAIN: $VERCEL_SUFFIX
+
+  environment:
+    name: superads-preview
   except:
     - main
   script:
@@ -29,6 +32,8 @@ deploy_preview:
 deploy_production:
   stage: deploy
 
+  environment:
+    name: superads-prod
   variables:
     APP_NAME: superads
     ENV: production
