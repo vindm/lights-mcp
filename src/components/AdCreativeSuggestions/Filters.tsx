@@ -11,7 +11,7 @@ export const Filters = (props) => {
         <AdBreakdownFilter
           key={index}
           size={'sm'}
-          modelValue={model.modelData}
+          adsAccountId={model.modelData.config.adsAccountId}
           value={filter}
           buttonProps={{
             className:

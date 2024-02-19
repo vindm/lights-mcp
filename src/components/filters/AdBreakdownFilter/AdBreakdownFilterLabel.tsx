@@ -5,18 +5,19 @@ import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
 import { NUMERIC_COMPARISON, STRING_COMPARISON } from './enums';
 import { NUMERIC_FORMATS, NUMERIC_OPERATOR_MATH_LABELS, STRING_OPERATOR_LABELS } from './constants';
 import { FieldRenderFormat } from '#/src/types/ModelField';
-import { AdBreakdownSpecs, AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
+import type { AdsAccount } from '#/src/types/Workspace';
+import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 
-export const AdBreakdownFilterLabel: React.FC<{
+export const useFilterConditionsLabels = (props: {
   value?: AdBreakdownSpecsFilter;
-  modelValue: AdBreakdownSpecs;
-}> = (props) => {
-  const { value, modelValue } = props;
+  adsAccountId?: AdsAccount['id'];
+}) => {
+  const { value, adsAccountId } = props;
 
-  const { data: modelFields } = useModelFieldsQuery(modelValue?.config.adsAccountId);
+  const { data: modelFields } = useModelFieldsQuery(adsAccountId);
 
-  const data = value?.conditions.reduce(
+  const data = value?.conditions?.reduce(
     (acc, condition) => ({
       ...acc,
       [`${condition.propertyName}:${condition.operator}`]: [
@@ -27,7 +28,7 @@ export const AdBreakdownFilterLabel: React.FC<{
     {} as Record<string, string[]>
   );
 
-  const label = Object.keys(data || {})
+  const rules = Object.keys(data || {})
     .sort()
     .map((fieldOperator) => {
       const values = data?.[fieldOperator];
@@ -54,8 +55,23 @@ export const AdBreakdownFilterLabel: React.FC<{
         .join(' or ');
 
       return [fieldLabel, operatorLabel, valuesLabel].join(' ');
-    })
-    .join(`, ${value?.operator.toLowerCase()} `);
+    });
+
+  return {
+    operator: value?.operator?.toLowerCase(),
+    rules
+  };
+};
+
+export const AdBreakdownFilterLabel: React.FC<{
+  value?: AdBreakdownSpecsFilter;
+  adsAccountId?: AdsAccount['id'];
+}> = (props) => {
+  const { value, adsAccountId } = props;
+
+  const { operator, rules } = useFilterConditionsLabels({ value, adsAccountId });
+
+  const label = rules.join(`, ${operator} `);
 
   return <span className={'truncate'}>{label}</span>;
 };

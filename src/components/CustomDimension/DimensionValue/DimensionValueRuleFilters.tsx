@@ -1,0 +1,116 @@
+import React, { useState } from 'react';
+import { PlusIcon } from '@heroicons/react/20/solid';
+import { Button, classNames, Dropdown, DropdownProps } from '#/packages/ui';
+import { AdsAccount } from '#/src/types/Workspace';
+import { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
+import { useAdBreakdownFilters } from '#/src/components/filters/AdBreakdownFilter/useAdBreakdownFilters';
+import { useFilterConditionsLabels } from '#/src/components/filters/AdBreakdownFilter/AdBreakdownFilterLabel';
+import { AdBreakdownFilterCondition } from '#/src/components/filters/AdBreakdownFilter/AdBreakdownFilterCondition';
+import { DimensionValueRuleFilterConditionLabel } from './DimensionValueRuleFiltersLabel';
+
+export const DimensionValueRuleFilters: React.FC<
+  Omit<DropdownProps, 'children'> & {
+    disabled?: boolean;
+    adsAccountId?: AdsAccount['id'];
+    value?: AdBreakdownSpecsFilter;
+    onChange: (value?: AdBreakdownSpecsFilter & { adAccountId?: AdsAccount['id'] }) => void;
+  }
+> = (props) => {
+  const { adsAccountId, disabled, value, onChange, ...rest } = props;
+  const appliedFilters = value?.conditions?.length || 0;
+
+  const [isOpen, setIsOpen] = useState(false);
+
+  const {
+    isValid,
+    isSubmitted,
+    isSubmitting,
+    watch,
+    control,
+    addCondition,
+    removeCondition,
+    applyChanges,
+    cancelChanges
+  } = useAdBreakdownFilters({
+    value,
+    onChange: async (filter) => {
+      await onChange({ ...filter, adAccountId: adsAccountId });
+      setIsOpen(false);
+    }
+  });
+
+  const { operator, rules } = useFilterConditionsLabels({ value, adsAccountId });
+
+  return (
+    <Dropdown
+      size={'sm'}
+      color={'tertiary'}
+      weight={'outline'}
+      width={'[32rem]'}
+      placement={'bottom start'}
+      withChevron={false}
+      open={isOpen}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          cancelChanges();
+        }
+        setIsOpen(isOpen);
+      }}
+      label={
+        appliedFilters === 0 ? (
+          <span className={isOpen ? 'text-white' : 'text-gray-500'}>Choose filters</span>
+        ) : (
+          <div className={classNames('space-y-1.5 text-start')}>
+            {rules.map((rule, i) => (
+              <div key={i} className={'flex space-x-1'}>
+                <span className={'w-10 shrink-0 text-end'}>{i === 0 ? 'Where' : operator}</span>
+                <DimensionValueRuleFilterConditionLabel
+                  rule={rule}
+                  className={classNames('-my-0.5')}
+                />
+              </div>
+            ))}
+          </div>
+        )
+      }
+      {...rest}
+      buttonProps={{
+        ...rest.buttonProps,
+        truncate: false,
+        isStatic: disabled
+      }}
+    >
+      <form className='flex flex-col p-4 gap-y-4' onSubmit={applyChanges}>
+        <div className={'flex flex-col gap-y-3'}>
+          {watch('conditions').map((it, index: number) => (
+            <AdBreakdownFilterCondition
+              key={[it.propertyName, it.operator, index].join('')}
+              index={index}
+              value={it}
+              watch={watch}
+              control={control}
+              adsAccountId={adsAccountId}
+              removeCondition={removeCondition}
+            />
+          ))}
+        </div>
+
+        <div className='flex justify-between items-center gap-3 content-baseline'>
+          <Button size='xs' weight={'ghost'} color='neutral' onClick={addCondition} icon={PlusIcon}>
+            Add condition
+          </Button>
+          <div className={'flex gap-x-2 items-center'}>
+            <div className={'flex flex-col items-end gap-y-2'}>
+              <Button color='secondary' onClick={() => applyChanges()} isLoading={isSubmitting}>
+                Apply
+              </Button>
+              {!isValid && isSubmitted ? (
+                <div className='text-sm text-red-500'>Some fields are not filled out</div>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      </form>
+    </Dropdown>
+  );
+};

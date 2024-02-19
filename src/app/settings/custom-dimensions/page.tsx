@@ -3,6 +3,7 @@ import { AxiosError } from 'axios';
 import { DefaultError, dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import getQueryClient from '#/src/utils/getQueryClient';
 import type { AdsAccount } from '#/src/types/Workspace';
+import type { CustomDimension } from '#/src/types/CustomDimension';
 import { serverFetch } from '#/src/api/serverFetch';
 import { getWorkspaceId } from '#/src/api/serverSessionWorkspace';
 import {
@@ -11,11 +12,10 @@ import {
   getAdAccountsQueryUrl
 } from '#/src/queries/useAdAccountsQuery';
 import {
-  CustomBreakdown,
   CustomBreakdownsQueryKey,
   getCustomBreakdownsQueryKey,
   getCustomBreakdownsQueryUrl
-} from '#/src/queries/useBreakdownsQuery';
+} from '#/src/queries/useCustomDimensionsQuery';
 import { PageContent } from './content';
 
 export const dynamic = 'force-dynamic';
@@ -37,9 +37,9 @@ export default async function Page() {
       }),
       // custom breakdowns data
       queryClient.prefetchQuery<
-        CustomBreakdown[],
+        CustomDimension[],
         DefaultError,
-        CustomBreakdown[],
+        CustomDimension[],
         CustomBreakdownsQueryKey
       >({
         queryKey: getCustomBreakdownsQueryKey(workspaceId),

@@ -13,8 +13,8 @@ import {
 } from '#/packages/ui';
 import { BREAKDOWN_FIELDS, METRICS_ID } from '../constants';
 import { breakdownLabels } from '#/src/constants/breakdown';
-import { Breakdown } from '#/src/types/Breakdown';
-import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import type { Breakdown } from '#/src/types/Breakdown';
+import type { AdsAccount } from '#/src/types/Workspace';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import { getMeasurementOptions } from '#/src/components/metrics/utils';
 
@@ -39,12 +39,12 @@ const extraFieldItems: SelectOption[] = [
 export const PropertyControl: React.FC<
   Pick<SelectProps, 'label' | 'value' | 'onChange'> &
     Omit<DropdownProps, 'children'> & {
-      modelValue: AdBreakdownSpecs;
+      adsAccountId?: AdsAccount['id'];
     }
 > = (props) => {
-  const { modelValue, label, value, onChange, ...rest } = props;
+  const { label, value, adsAccountId, onChange, ...rest } = props;
 
-  const { data: modelFields } = useModelFieldsQuery(modelValue.config.adsAccountId);
+  const { data: modelFields } = useModelFieldsQuery(adsAccountId);
   const metricItems = getMeasurementOptions(modelFields) as SelectOption[];
 
   const fieldOptions = useSelectItems({ options: fieldItems });

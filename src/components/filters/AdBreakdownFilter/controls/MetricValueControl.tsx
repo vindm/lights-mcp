@@ -1,11 +1,11 @@
 import React from 'react';
-import { TextInputProps } from '#/packages/ui';
-import { NumericValueControl } from './NumericValueControl';
-import { StringValueControl } from './StringValueControl';
-import { NUMERIC_FORMATS } from '../constants';
+import type { TextInputProps } from '#/packages/ui';
 import { FieldRenderFormat } from '#/src/types/ModelField';
-import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import type { AdsAccount } from '#/src/types/Workspace';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
+import { NUMERIC_FORMATS } from '../constants';
+import { StringValueControl } from './StringValueControl';
+import { NumericValueControl } from './NumericValueControl';
 
 const UNITS = {
   [FieldRenderFormat.USD]: '$',
@@ -15,12 +15,12 @@ const UNITS = {
 export const MetricValueControl: React.FC<
   TextInputProps & {
     propertyName: string;
-    modelValue: AdBreakdownSpecs;
+    adsAccountId?: AdsAccount['id'];
   }
 > = (props) => {
-  const { propertyName, modelValue, ...rest } = props;
+  const { propertyName, adsAccountId, ...rest } = props;
 
-  const { data: modelFields, isLoading } = useModelFieldsQuery(modelValue?.config.adsAccountId);
+  const { data: modelFields, isLoading } = useModelFieldsQuery(adsAccountId);
 
   const field = modelFields?.find((field) => field.propertyName === propertyName);
   const format = field?.renderFormat as FieldRenderFormat;

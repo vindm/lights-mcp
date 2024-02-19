@@ -1,0 +1,84 @@
+import { AxiosError } from 'axios';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
+import type { Workspace } from '#/src/types/Workspace';
+import type { CustomDimension } from '#/src/types/CustomDimension';
+import httpClient from '#/src/api/backendHttpClient';
+
+export const customBreakdownApiUrl = '/custom-dimension';
+
+export type CustomBreakdownsQueryKey = [string, Workspace['id'] | undefined];
+
+export function getCustomBreakdownsQueryKey(
+  workspaceId?: Workspace['id']
+): CustomBreakdownsQueryKey {
+  return ['customBreakdowns', workspaceId];
+}
+
+export function getCustomBreakdownsQueryUrl(workspaceId: Workspace['id'] | undefined) {
+  return `${customBreakdownApiUrl}?workspaceId=${workspaceId}`;
+}
+
+export function useCustomBreakdownQuery() {
+  const workspaceId = useWorkspaceId();
+
+  return useQuery<CustomDimension[], AxiosError, CustomDimension[], CustomBreakdownsQueryKey>({
+    queryKey: getCustomBreakdownsQueryKey(workspaceId),
+    queryFn: ({ queryKey }) => httpClient.get(getCustomBreakdownsQueryUrl(queryKey[1])),
+    enabled: Boolean(workspaceId)
+  });
+}
+
+export function useCreateCustomBreakdownMutation() {
+  const queryClient = useQueryClient();
+  const workspaceId = useWorkspaceId();
+
+  return useMutation({
+    mutationFn: (data: Partial<CustomDimension>): Promise<CustomDimension> => {
+      data.workspaceId = workspaceId;
+      data.expressions = data.expressions.map((it) => ({
+        ...it,
+        type: data.breakdownType
+      }));
+
+      return httpClient.post(customBreakdownApiUrl, data);
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: getCustomBreakdownsQueryKey(workspaceId) });
+    }
+  });
+}
+
+export function useUpdateCustomBreakdownMutation() {
+  const queryClient = useQueryClient();
+  const workspaceId = useWorkspaceId();
+
+  return useMutation({
+    mutationFn: (data: CustomDimension): Promise<CustomDimension> => {
+      data.workspaceId = workspaceId;
+      data.expressions = data.expressions.map((it) => {
+        it.type = data.breakdownType;
+        return it;
+      });
+
+      return httpClient.put(`${customBreakdownApiUrl}/${data.id}`, data);
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: getCustomBreakdownsQueryKey(workspaceId) });
+    }
+  });
+}
+
+export function useDeleteCustomBreakdownMutation() {
+  const queryClient = useQueryClient();
+  const workspaceId = useWorkspaceId();
+
+  return useMutation({
+    mutationFn: (data: CustomDimension): Promise<CustomDimension> => {
+      return httpClient.del(`${customBreakdownApiUrl}/${data.id}`);
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: getCustomBreakdownsQueryKey(workspaceId) });
+    }
+  });
+}

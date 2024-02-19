@@ -13,7 +13,7 @@ export enum NUMERIC_COMPARISON {
   LESS_THAN_EQUAL = 'LESS_THAN_EQUAL'
 }
 
-export enum CONJUNCTION {
+export enum LOGICAL_OPERATOR {
   AND = 'AND',
   OR = 'OR'
 }
