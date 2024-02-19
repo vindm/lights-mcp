@@ -11,6 +11,7 @@ export interface SelectProps extends Omit<DropdownProps, 'children'> {
   multiple?: boolean;
   withSearch?: boolean;
   label?: React.ReactNode;
+  placeholder?: React.ReactNode;
   value?: MenuKey;
   options: SelectOption[];
   matchOption?: (option: SelectOption, filter: string) => boolean;
@@ -28,12 +29,14 @@ export const Select: React.FC<SelectProps & { hiddenKeys?: MenuKey[] }> = (props
     hiddenKeys,
     multiple,
     withSearch,
+    placeholder,
     matchOption = defaultMatchOption,
     onChange,
     ...rest
   } = props;
 
   const items = useSelectItems({ options });
+  const [open, setOpen] = useState(props.open);
   const [filter, setFilter] = useState<string | undefined>(undefined);
 
   const selectedKeys: MenuKey[] = (Array.isArray(value) ? value : [value]).filter(Boolean);
@@ -58,9 +61,17 @@ export const Select: React.FC<SelectProps & { hiddenKeys?: MenuKey[] }> = (props
       size={'xs'}
       color={'tertiary'}
       label={
-        <SelectLabel prefix={label} selectedProperties={selectedProperties} multiple={multiple} />
+        <SelectLabel
+          open={open}
+          prefix={label}
+          selectedProperties={selectedProperties}
+          multiple={multiple}
+          placeholder={placeholder}
+        />
       }
       {...rest}
+      onOpenChange={setOpen}
+      open={open}
     >
       {withSearch ? (
         <DropdownMenuSearchField

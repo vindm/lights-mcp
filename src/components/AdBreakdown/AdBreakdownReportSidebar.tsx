@@ -16,7 +16,10 @@ import { ChartType } from '#/src/types/ChartType';
 import { ContentItem } from '#/src/types/ContentItem';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { useAdDetailedBreakdownModel } from '#/src/hooks/useAdDetailedBreakdownModel';
-import { CONJUNCTION, STRING_COMPARISON } from '#/src/components/filters/AdBreakdownFilter/enums';
+import {
+  LOGICAL_OPERATOR,
+  STRING_COMPARISON
+} from '#/src/components/filters/AdBreakdownFilter/enums';
 import { AdBreakdownReport } from './AdBreakdownReport';
 import { AdBreakdownTitle } from './AdBreakdownTitle';
 import {
@@ -45,7 +48,7 @@ const createDetailedBreakdownModelSpecs = (
       breakdown: Breakdown.AD_ID,
       filters: [
         {
-          operator: CONJUNCTION.AND,
+          operator: LOGICAL_OPERATOR.AND,
           conditions: [
             {
               propertyName: modelValue.config.breakdown,

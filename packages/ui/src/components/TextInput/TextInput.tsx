@@ -25,6 +25,7 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
     unit,
     icon: Icon,
     invalid,
+    disabled,
     autoFocusDelay,
     className,
     ...rest
@@ -44,6 +45,7 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
     <div className={classNames('relative', width ? `w-[${width}]` : '', className)}>
       <Input
         ref={mergeRefs([ref, localRef])}
+        disabled={disabled}
         {...rest}
         className={classNames(
           'rounded w-full appearance-none focus:outline-none focus:ring-1 focus:ring-inset focus:ring-primary-5 transition ease-in-out duration-150',
@@ -59,6 +61,9 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
           {
             'border border-neutral-3 hover:border-neutral-4 text-gray-750 placeholder:text-gray-500':
               color === 'default'
+          },
+          {
+            'bg-neutral-400 opacity-50': Boolean(disabled)
           }
         )}
       />

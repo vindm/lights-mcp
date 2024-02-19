@@ -2,27 +2,24 @@ import React from 'react';
 import { Controller } from 'react-hook-form';
 import { TrashIcon } from '@heroicons/react/24/outline';
 import { Button, classNames } from '#/packages/ui';
+import type { AdsAccount } from '#/src/types/Workspace';
+import type { AdBreakdownSpecsFilterCondition } from '#/src/types/AdBreakdownModel';
 import {
   ComparisonOperatorControl,
   ConjunctionOperatorControl,
   PropertyControl,
   ValueControl
 } from './controls';
-import {
-  AdBreakdownSpecs,
-  AdBreakdownSpecsFilter,
-  AdBreakdownSpecsFilterCondition
-} from '#/src/types/AdBreakdownModel';
 
 export const AdBreakdownFilterCondition: React.FC<{
-  modelValue: AdBreakdownSpecs;
+  adsAccountId?: AdsAccount['id'];
   value: { propertyName: string };
   index: number;
   control: any;
   watch: any;
   removeCondition: (index: number) => void;
 }> = (props) => {
-  const { modelValue, value, index, control, watch, removeCondition } = props;
+  const { value, index, control, watch, adsAccountId, removeCondition } = props;
   const { propertyName } = value;
 
   const conditions = watch('conditions') as AdBreakdownSpecsFilterCondition[];
@@ -65,7 +62,7 @@ export const AdBreakdownFilterCondition: React.FC<{
                 side: 'left',
                 className: 'min-w-[132px] max-w-[198px] truncate'
               }}
-              modelValue={modelValue}
+              adsAccountId={adsAccountId}
               {...field}
             />
           )}
@@ -92,7 +89,7 @@ export const AdBreakdownFilterCondition: React.FC<{
           <ValueControl
             className={'w-[132px] shrink-0 grow-0 font-medium'}
             propertyName={propertyName}
-            modelValue={modelValue}
+            adsAccountId={adsAccountId}
             {...field}
           />
         )}

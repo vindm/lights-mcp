@@ -8,6 +8,7 @@ export type DropdownButtonProps = ButtonProps & {
   isDisabled?: boolean;
   isOpen?: boolean;
   children: React.ReactNode;
+  truncate?: boolean;
   withChevron?: boolean;
   ToggleIcon?: React.FC<any>;
   onClick?: () => void;
@@ -25,6 +26,7 @@ export const DropdownButton: React.FC<DropdownButtonProps> = (props) => {
     isDisabled,
     children,
     ToggleIcon,
+    truncate = true,
     ...rest
   } = props;
 
@@ -49,7 +51,12 @@ export const DropdownButton: React.FC<DropdownButtonProps> = (props) => {
       {...rest}
     >
       {children || withToggleIcon ? (
-        <div className={'flex flex-1 items-center justify-between max-w-full truncate'}>
+        <div
+          className={classNames(
+            'flex flex-1 items-center justify-between max-w-full',
+            truncate ? 'truncate' : ''
+          )}
+        >
           {children}
           {withToggleIcon && (
             <ChevronIconComponent
