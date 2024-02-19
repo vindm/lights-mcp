@@ -7,7 +7,7 @@ export const DimensionValueRuleFilterConditionLabel = (props) => {
   return (
     <span
       className={classNames(
-        'py-0.5 px-1 rounded',
+        'py-0.5 px-1 rounded font-medium',
         rule.startsWith('Ad name')
           ? 'bg-accent-2/25'
           : rule.startsWith('Adset name')

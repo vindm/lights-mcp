@@ -31,10 +31,12 @@ function ExpressionTooltip() {
 }
 
 export function DimensionValueExtraction(props) {
-  const { control, index, errors, register, watch, remove } = props;
+  const { control, index, errors, referenceValue, register, watch, remove } = props;
+
+  const watchedName = watch(`expressions.${index}.expression`);
 
   return (
-    <DimensionValueContainer>
+    <DimensionValueContainer id={watchedName} referenceValue={referenceValue}>
       <FormField
         id={'expressions'}
         label={'Value Extractor'}
@@ -57,6 +59,7 @@ export function DimensionValueExtraction(props) {
           //invalid={Boolean(errors.groupName)}
           aria-invalid='true'
           aria-describedby='email-error'
+          autoFocus={referenceValue && referenceValue === watchedName}
           {...register(`expressions.${index}.expression`, { required: true })}
         />
       </FormField>

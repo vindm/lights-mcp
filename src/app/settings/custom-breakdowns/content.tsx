@@ -17,7 +17,7 @@ export function PageContent() {
   return (
     <div>
       <PageHeader
-        title={'Custom breakdowns'}
+        title={'Custom dimensions'}
         subtitle={'Break down your naming conventions into attributes'}
       />
       {addModal && (

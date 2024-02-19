@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { UsersIcon } from '@heroicons/react/24/outline';
+import { CubeIcon, UsersIcon } from '@heroicons/react/24/outline';
 import { SignalIcon, UserCircleIcon, VariableIcon } from '@heroicons/react/20/solid';
 import MenuItem from '#/src/components/Page/MenuItem';
 import WorkspaceDropdown from '#/src/components/workspace/WorkspaceDropdown';
@@ -21,7 +21,7 @@ export const SettingsSidebarMenu = () => (
       {/*  href='/settings/workspace'*/}
       {/*/>*/}
 
-      <MenuItem icon={VariableIcon} name='Custom breakdowns' href='/settings/custom-breakdowns' />
+      <MenuItem icon={CubeIcon} name='Custom dimensions' href='/settings/custom-breakdowns' />
       <MenuItem icon={SignalIcon} name='Data sources' href='/settings/datasources' />
     </ul>
     <div className={'m-6'}>

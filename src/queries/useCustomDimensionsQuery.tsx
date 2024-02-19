@@ -1,11 +1,10 @@
 import { AxiosError } from 'axios';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import httpClient from '#/src/api/backendHttpClient';
+import { useWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
 import type { Workspace } from '#/src/types/Workspace';
 import type { ContentItem } from '#/src/types/ContentItem';
-
-export type CustomBreakdown = any;
+import type { CustomDimension } from '#/src/types/CustomDimension';
+import httpClient from '#/src/api/backendHttpClient';
 
 export const customBreakdownApiUrl = '/breakdown/custom';
 
@@ -22,9 +21,9 @@ export function getCustomBreakdownsQueryUrl(workspaceId: Workspace['id'] | undef
 }
 
 export function useCustomBreakdownQuery() {
-  const workspaceId = useWorkspace()[0]?.id;
+  const workspaceId = useWorkspaceId();
 
-  return useQuery<CustomBreakdown[], AxiosError, CustomBreakdown[], CustomBreakdownsQueryKey>({
+  return useQuery<CustomDimension[], AxiosError, CustomDimension[], CustomBreakdownsQueryKey>({
     queryKey: getCustomBreakdownsQueryKey(workspaceId),
     queryFn: ({ queryKey }) => httpClient.get(getCustomBreakdownsQueryUrl(queryKey[1])),
     enabled: Boolean(workspaceId)
@@ -33,15 +32,15 @@ export function useCustomBreakdownQuery() {
 
 export function useCreateCustomBreakdownMutation() {
   const queryClient = useQueryClient();
-  const workspaceId = useWorkspace()[0]?.id;
+  const workspaceId = useWorkspaceId();
 
   return useMutation({
-    mutationFn: (data: any): Promise<ContentItem> => {
+    mutationFn: (data: Partial<CustomDimension>): Promise<CustomDimension> => {
       data.workspaceId = workspaceId;
-      data.expressions = data.expressions.map((it) => {
-        it.type = data.breakdownType;
-        return it;
-      });
+      data.expressions = data.expressions.map((it) => ({
+        ...it,
+        type: data.breakdownType
+      }));
 
       return httpClient.post(customBreakdownApiUrl, data);
     },
@@ -53,10 +52,10 @@ export function useCreateCustomBreakdownMutation() {
 
 export function useUpdateCustomBreakdownMutation() {
   const queryClient = useQueryClient();
-  const workspaceId = useWorkspace()[0]?.id;
+  const workspaceId = useWorkspaceId();
 
   return useMutation({
-    mutationFn: (data: any): Promise<ContentItem> => {
+    mutationFn: (data: CustomDimension): Promise<CustomDimension> => {
       data.workspaceId = workspaceId;
       data.expressions = data.expressions.map((it) => {
         it.type = data.breakdownType;
@@ -73,10 +72,10 @@ export function useUpdateCustomBreakdownMutation() {
 
 export function useDeleteCustomBreakdownMutation() {
   const queryClient = useQueryClient();
-  const workspaceId = useWorkspace()[0]?.id;
+  const workspaceId = useWorkspaceId();
 
   return useMutation({
-    mutationFn: (data: any): Promise<ContentItem> => {
+    mutationFn: (data: CustomDimension): Promise<CustomDimension> => {
       return httpClient.del(`${customBreakdownApiUrl}?id=${data.id}`);
     },
     onSuccess: async () => {

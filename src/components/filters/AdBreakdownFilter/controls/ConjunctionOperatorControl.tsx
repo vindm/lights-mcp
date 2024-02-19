@@ -1,10 +1,10 @@
 import React from 'react';
 import { Select, SelectProps } from '#/packages/ui';
-import { CONJUNCTION } from '#/src/components/filters/AdBreakdownFilter/enums';
+import { LOGICAL_OPERATOR } from '#/src/components/filters/AdBreakdownFilter/enums';
 
 const CONJUNCTION_OPERATORS = [
-  { label: 'and', value: CONJUNCTION.AND },
-  { label: 'or', value: CONJUNCTION.OR }
+  { label: 'and', value: LOGICAL_OPERATOR.AND },
+  { label: 'or', value: LOGICAL_OPERATOR.OR }
 ];
 
 export const ConjunctionOperatorControl: React.FC<Omit<SelectProps, 'options'>> = (props) => {

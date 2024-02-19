@@ -14,12 +14,12 @@ export const DimensionValueRule = (props) => {
   return (
     <div
       className={classNames(
-        'flex group/expression relative items-start',
-        'border-b border-gray-200 py-0.5',
+        'flex group/rule relative items-start',
+        'border-b border-gray-100 py-0.5',
         index === 0 ? 'border-t' : ''
       )}
     >
-      <div className={'flex flex-1 group/expression relative items-start -my-[3px]'}>
+      <div className={'flex flex-1 group/rule relative items-start -my-[3px]'}>
         <div className={'flex flex-1 flex-col sm:flex-row items-start'}>
           <Controller
             name={`${name}.adAccountId`}
@@ -31,8 +31,7 @@ export const DimensionValueRule = (props) => {
                 weight={'ghost'}
                 placeholder={'Choose channel'}
                 buttonProps={{
-                  className: 'flex sm:w-1/3 py-2',
-                  side: 'left'
+                  className: 'flex sm:w-1/3 py-2 font-medium'
                 }}
                 withChevron={false}
                 {...field}
@@ -48,8 +47,7 @@ export const DimensionValueRule = (props) => {
                 size={'md'}
                 weight={'ghost'}
                 buttonProps={{
-                  className: 'flex flex-1 py-2 -ml-px ',
-                  side: 'right'
+                  className: 'flex flex-1 py-2 -ml-px font-medium'
                 }}
                 adsAccountId={watchAdAccount}
                 {...field}
@@ -59,7 +57,7 @@ export const DimensionValueRule = (props) => {
         </div>
         {remove ? (
           <RemoveFieldButton
-            className={'sm:opacity-0 group-hover/expression:opacity-100 py-2 pl-2'}
+            className={'sm:opacity-0 group-hover/rule:opacity-100 py-2 pl-2'}
             tip={{ content: 'Remove rule', place: 'left' }}
             onClick={() => remove(index)}
           />
@@ -70,7 +68,13 @@ export const DimensionValueRule = (props) => {
 };
 
 export const AddRuleButton = (props) => (
-  <Button color={'tertiary'} size='sm' icon={PlusIcon} {...props}>
+  <Button
+    color={'tertiary'}
+    size='sm'
+    icon={PlusIcon}
+    {...props}
+    className={'sm:opacity-0 group-hover:opacity-100 transition-opacity'}
+  >
     Add rule
   </Button>
 );

@@ -1,31 +1,33 @@
-import React, { forwardRef, useCallback } from 'react';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import React from 'react';
 import { Controller, FieldValues, useFieldArray, useForm } from 'react-hook-form';
-import { usePostCustomBreakdown } from '#/src/queries/useCustomDimensionsQuery';
-import { Button, Dropdown, DropdownMenu, FormField, Select, TextInput } from '#/packages/ui';
 import { ExclamationCircleIcon, PlusIcon } from '@heroicons/react/20/solid';
-import { DimensionValueDefinition } from '#/src/components/CustomDimension/DimensionValue/DimensionValueDefinition';
-import { DimensionValueExtraction } from '#/src/components/CustomDimension/DimensionValue/DimensionValueExtraction';
-
-enum BreakdownType {
-  GROUP_EXPRESSION = 'GROUP_EXPRESSION',
-  EXTRACT_EXPRESSION = 'EXTRACT_EXPRESSION'
-}
+import { Button, FormField, Select, TextInput } from '#/packages/ui';
+import { DimensionValueDefinition } from './DimensionValue/DimensionValueDefinition';
+import { DimensionValueExtraction } from './DimensionValue/DimensionValueExtraction';
+import {
+  CustomDimension,
+  CustomDimensionType,
+  DimensionFilterExpression,
+  DimensionSqlExpression
+} from '#/src/types/CustomDimension';
 
 export const DimensionForm: React.FC<{
-  value?: any;
-  onSubmit: (form: FieldValues) => Promise<any>;
+  value?: Partial<CustomDimension>;
+  onSubmit: (form: FieldValues) => Promise<CustomDimension>;
   mode?: 'create' | 'edit';
+  referenceValue?: string;
 }> = (props) => {
-  const { value, onSubmit, mode = 'create' } = props;
+  const { value, onSubmit, mode = 'create', referenceValue } = props;
 
-  const defaultExpression = {
-    rules: [
-      {
-        // adAccountId: workspace?.adsAccount?.[0]?.id
-      }
-    ]
-  };
+  const defaultSqlExpression = {
+    expression: '',
+    rule: {}
+  } as DimensionSqlExpression;
+
+  const defaultFilterExpression = {
+    groupName: '',
+    rules: [{}]
+  } as DimensionFilterExpression;
 
   const {
     register,
@@ -34,13 +36,13 @@ export const DimensionForm: React.FC<{
     setValue,
     watch,
     formState: { errors, isSubmitting }
-  } = useForm({
+  } = useForm<Partial<CustomDimension>>({
     values: value,
     defaultValues: {
       name: '',
       description: '',
-      breakdownType: BreakdownType.GROUP_EXPRESSION,
-      expressions: [defaultExpression, defaultExpression]
+      breakdownType: CustomDimensionType.GROUP_EXPRESSION,
+      expressions: [defaultFilterExpression, defaultFilterExpression]
     }
   });
 
@@ -50,6 +52,11 @@ export const DimensionForm: React.FC<{
   });
 
   const watchType = watch('breakdownType');
+
+  const getDefaultExpression = (breakdownType = watchType) =>
+    breakdownType === CustomDimensionType.GROUP_EXPRESSION
+      ? defaultFilterExpression
+      : defaultSqlExpression;
 
   return (
     <form
@@ -75,15 +82,13 @@ export const DimensionForm: React.FC<{
         </div>
       </FormField>
       <FormField label={'Description'} id={'description'} errors={[]}>
-        <div className={'relative'}>
-          <TextInput
-            size='small'
-            id='description'
-            placeholder='E.g. USP in Facebook ads'
-            invalid={Boolean(errors.description)}
-            {...register('description', { required: false })}
-          />
-        </div>
+        <TextInput
+          size='small'
+          id='description'
+          placeholder='E.g. USP in Facebook ads'
+          invalid={Boolean(errors.description)}
+          {...register('description', { required: false })}
+        />
       </FormField>
 
       <div className={'relative mt-4 flex items-center justify-between'}>
@@ -94,13 +99,13 @@ export const DimensionForm: React.FC<{
             <Select
               color={'neutral'}
               options={[
-                { label: 'Define dimension values', value: BreakdownType.GROUP_EXPRESSION },
-                { label: 'Extract dimension values', value: BreakdownType.EXTRACT_EXPRESSION }
+                { label: 'Define dimension values', value: CustomDimensionType.GROUP_EXPRESSION },
+                { label: 'Extract dimension values', value: CustomDimensionType.EXTRACT_EXPRESSION }
               ]}
               value={field.value}
               onChange={(value) => {
                 field.onChange(value);
-                setValue('expressions', [defaultExpression]);
+                setValue('expressions', [getDefaultExpression(value)]);
               }}
             />
           )}
@@ -109,7 +114,7 @@ export const DimensionForm: React.FC<{
         <Button
           color={'tertiary'}
           icon={PlusIcon}
-          onClick={() => append(defaultExpression)}
+          onClick={() => append(getDefaultExpression())}
           className={'pr-4 pl-3'}
         >
           Add value
@@ -118,12 +123,14 @@ export const DimensionForm: React.FC<{
 
       <div className={'flex flex-col gap-y-4'}>
         {fields.map((field, index) => {
-          if (watchType === BreakdownType.GROUP_EXPRESSION) {
+          if (watchType === CustomDimensionType.GROUP_EXPRESSION) {
             return (
               <DimensionValueDefinition
+                key={field.id || index}
                 index={index}
                 control={control}
                 errors={errors}
+                referenceValue={referenceValue}
                 register={register}
                 watch={watch}
                 remove={() => remove(index)}
@@ -132,9 +139,11 @@ export const DimensionForm: React.FC<{
           } else {
             return (
               <DimensionValueExtraction
+                key={field.id || index}
                 index={index}
                 control={control}
                 errors={errors}
+                referenceValue={referenceValue}
                 register={register}
                 watch={watch}
                 remove={() => remove(index)}
@@ -151,7 +160,7 @@ export const DimensionForm: React.FC<{
           weight='outline'
           wFull
           className={'bg-gray-50 text-gray-600'}
-          onClick={() => append(defaultExpression)}
+          onClick={() => append(getDefaultExpression())}
           icon={PlusIcon}
         >
           Add value

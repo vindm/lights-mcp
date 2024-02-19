@@ -11,12 +11,12 @@ import {
   getAdAccountsQueryUrl
 } from '#/src/queries/useAdAccountsQuery';
 import {
-  CustomBreakdown,
   CustomBreakdownsQueryKey,
   getCustomBreakdownsQueryKey,
   getCustomBreakdownsQueryUrl
 } from '#/src/queries/useCustomDimensionsQuery';
 import { PageContent } from './content';
+import { CustomDimension } from '#/src/types/CustomDimension';
 
 export const dynamic = 'force-dynamic';
 
@@ -37,9 +37,9 @@ export default async function Page() {
       }),
       // custom breakdowns data
       queryClient.prefetchQuery<
-        CustomBreakdown[],
+        CustomDimension[],
         DefaultError,
-        CustomBreakdown[],
+        CustomDimension[],
         CustomBreakdownsQueryKey
       >({
         queryKey: getCustomBreakdownsQueryKey(workspaceId),

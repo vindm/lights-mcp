@@ -1,25 +1,33 @@
 import React, { useCallback } from 'react';
-import { FieldValues } from 'react-hook-form';
-import {
-  CustomBreakdown,
-  useUpdateCustomBreakdownMutation
-} from '#/src/queries/useCustomDimensionsQuery';
+import type { FieldValues } from 'react-hook-form';
+import type { CustomDimension } from '#/src/types/CustomDimension';
+import { useUpdateCustomBreakdownMutation } from '#/src/queries/useCustomDimensionsQuery';
 import { DimensionForm } from './DimensionForm';
 
 export const EditDimensionForm: React.FC<{
   onSuccess?: () => void;
-  value: CustomBreakdown;
+  value: CustomDimension;
+  referenceValue?: string;
 }> = (props) => {
-  const { value, onSuccess } = props;
+  const { value, referenceValue, onSuccess } = props;
   const updateCustomBreakdown = useUpdateCustomBreakdownMutation();
 
   const formHandler = useCallback(
     async (form: FieldValues) => {
-      await updateCustomBreakdown.mutateAsync(form);
+      const res = await updateCustomBreakdown.mutateAsync(form as CustomDimension);
       await onSuccess?.();
+
+      return res;
     },
     [updateCustomBreakdown, onSuccess]
   );
 
-  return <DimensionForm value={value} onSubmit={formHandler} mode={'edit'} />;
+  return (
+    <DimensionForm
+      value={value}
+      referenceValue={referenceValue}
+      onSubmit={formHandler}
+      mode={'edit'}
+    />
+  );
 };

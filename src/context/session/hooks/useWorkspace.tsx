@@ -35,4 +35,8 @@ const useWorkspace = (): [Workspace | null | undefined, (workspace: Workspace | 
   return [workspace, setWorkspace];
 };
 
+export const useWorkspaceId = (): Workspace['id'] => {
+  return useWorkspace()[0]?.id as Workspace['id'];
+};
+
 export { useWorkspace };

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useFieldArray } from 'react-hook-form';
 import { FormField, TextInput } from '#/packages/ui';
 import { RemoveFieldButton } from '../RemoveFieldButton';
@@ -6,7 +6,7 @@ import { AddRuleButton, DimensionValueRule } from './DimensionValueRule';
 import { DimensionValueContainer } from './DimensionValueContainer';
 
 export function DimensionValueDefinition(props) {
-  const { control, index, errors, register, watch, remove } = props;
+  const { control, index, errors, referenceValue, register, watch, remove } = props;
 
   const {
     fields,
@@ -17,12 +17,14 @@ export function DimensionValueDefinition(props) {
     name: `expressions.${index}.rules`
   });
 
+  const watchedName = watch(`expressions.${index}.groupName`);
+
   const defaultRule = {
     // adAccountId: workspace?.adsAccount?.[0]?.id
   };
 
   return (
-    <DimensionValueContainer>
+    <DimensionValueContainer id={watchedName} referenceValue={referenceValue}>
       <FormField
         id={'groupName'}
         label={'Value'}
@@ -45,6 +47,7 @@ export function DimensionValueDefinition(props) {
           //invalid={Boolean(errors.groupName)}
           aria-invalid='true'
           aria-describedby='email-error'
+          autoFocus={referenceValue && referenceValue === watchedName}
           {...register(`expressions.${index}.groupName`, { required: true })}
         />
       </FormField>
