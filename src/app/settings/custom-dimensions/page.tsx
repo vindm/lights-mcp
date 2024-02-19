@@ -3,6 +3,7 @@ import { AxiosError } from 'axios';
 import { DefaultError, dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import getQueryClient from '#/src/utils/getQueryClient';
 import type { AdsAccount } from '#/src/types/Workspace';
+import type { CustomDimension } from '#/src/types/CustomDimension';
 import { serverFetch } from '#/src/api/serverFetch';
 import { getWorkspaceId } from '#/src/api/serverSessionWorkspace';
 import {
@@ -16,7 +17,6 @@ import {
   getCustomBreakdownsQueryUrl
 } from '#/src/queries/useCustomDimensionsQuery';
 import { PageContent } from './content';
-import { CustomDimension } from '#/src/types/CustomDimension';
 
 export const dynamic = 'force-dynamic';
 

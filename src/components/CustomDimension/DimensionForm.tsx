@@ -61,7 +61,7 @@ export const DimensionForm: React.FC<{
   return (
     <form
       key='custom-breakdown'
-      className={'flex flex-col gap-y-4 mt-4'}
+      className={'flex flex-col gap-y-4 mt-2'}
       onSubmit={handleSubmit(onSubmit)}
     >
       <FormField label={'Name'} id={'name'} errors={[errors.name && 'Please type in a name']}>
@@ -167,7 +167,7 @@ export const DimensionForm: React.FC<{
         </Button>
       ) : null}
 
-      <div className={'flex justify-end mt-4'}>
+      <div className={'flex justify-end mt-0'}>
         <Button
           type='submit'
           size='lg'

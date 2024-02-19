@@ -2,11 +2,10 @@ import { AxiosError } from 'axios';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
 import type { Workspace } from '#/src/types/Workspace';
-import type { ContentItem } from '#/src/types/ContentItem';
 import type { CustomDimension } from '#/src/types/CustomDimension';
 import httpClient from '#/src/api/backendHttpClient';
 
-export const customBreakdownApiUrl = '/breakdown/custom';
+export const customBreakdownApiUrl = '/custom-dimension';
 
 export type CustomBreakdownsQueryKey = [string, Workspace['id'] | undefined];
 
@@ -62,7 +61,7 @@ export function useUpdateCustomBreakdownMutation() {
         return it;
       });
 
-      return httpClient.put(`${customBreakdownApiUrl}?id=${data.id}`, data);
+      return httpClient.put(`${customBreakdownApiUrl}/${data.id}`, data);
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: getCustomBreakdownsQueryKey(workspaceId) });
@@ -76,7 +75,7 @@ export function useDeleteCustomBreakdownMutation() {
 
   return useMutation({
     mutationFn: (data: CustomDimension): Promise<CustomDimension> => {
-      return httpClient.del(`${customBreakdownApiUrl}?id=${data.id}`);
+      return httpClient.del(`${customBreakdownApiUrl}/${data.id}`);
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: getCustomBreakdownsQueryKey(workspaceId) });

@@ -9,6 +9,7 @@ import {
   CustomDimensionsEmptyList,
   CustomDimensionsList
 } from '#/src/components/CustomDimension/DimensionsList';
+import { PlusIcon } from '@heroicons/react/20/solid';
 
 export function PageContent() {
   const { data, isLoading, isSuccess } = useCustomBreakdownQuery();
@@ -36,8 +37,8 @@ export function PageContent() {
         <PageSection
           title={''}
           actions={
-            <Button onClick={() => setAddModal(true)} color={'secondary'}>
-              Add custom breakdown
+            <Button onClick={() => setAddModal(true)} color={'secondary'} icon={PlusIcon}>
+              Add dimension
             </Button>
           }
         >
