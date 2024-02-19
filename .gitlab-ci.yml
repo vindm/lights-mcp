@@ -1,0 +1,57 @@
+default:
+  image: registry.gitlab.com/superside/konsus-frontend/frontend-build-image:node-18
+
+deploy_preview:
+  stage: deploy
+  variables:
+    APP_NAME: superads
+    APP_VERSION: $CI_ENVIRONMENT_SLUG_$CI_COMMIT_SHORT_SHA
+    ENV: preview
+    CDN_DOMAIN: $VERCEL_DOMAIN/static
+    VERCEL_SUFFIX: $CI_ENVIRONMENT_SLUG.superside.dev
+    VERCEL_DOMAIN: $VERCEL_SUFFIX
+
+  environment:
+    name: superads-preview
+  except:
+    - main
+  script:
+    - yarn install
+    - vercel pull --yes --environment=preview --token=$VERCEL_TOKEN
+    - vercel build --token=$VERCEL_TOKEN
+    - DEPLOYMENT_URL=$(vercel deploy --prebuilt --prod --token=$VERCEL_TOKEN -e PUBLIC_DD_ENV=$ENV -e PUBLIC_DD_SERVICE=$APP_NAME -e PUBLIC_APP_VERSION=$APP_VERSION)
+    - vercel deploy --prebuilt --token=$VERCEL_TOKEN -e PUBLIC_DD_ENV=$ENV -e PUBLIC_DD_SERVICE=$APP_NAME -e PUBLIC_APP_VERSION=$APP_VERSION
+    - datadog-ci sourcemaps upload static \
+      --service $APP_NAME \
+      --env $ENV \
+      --release-version $APP_VERSION \
+      --minified-path-prefix https://$CDN_DOMAIN/static \
+      --disable-git
+    - vercel alias set $DEPLOYMENT_URL $VERCEL_DOMAIN -t $VERCEL_TOKEN
+
+deploy_production:
+  stage: deploy
+
+  environment:
+    name: superads-prod
+  variables:
+    APP_NAME: superads
+    ENV: production
+    APP_VERSION: $CI_COMMIT_SHORT_SHA
+    VERCEL_DOMAIN: app.superads.com
+    CDN_DOMAIN: $VERCEL_DOMAIN/static
+  only:
+    - main
+  script:
+    - yarn install
+    - vercel pull --yes --environment=production --token=$VERCEL_TOKEN
+    - vercel build --prod --token=$VERCEL_TOKEN
+    - DEPLOYMENT_URL=$(vercel deploy --prebuilt --prod --token=$VERCEL_TOKEN -e PUBLIC_DD_ENV=$ENV -e PUBLIC_DD_SERVICE=$APP_NAME -e PUBLIC_APP_VERSION=$APP_VERSION)
+    - datadog-ci sourcemaps upload static \
+      --service $APP_NAME \
+      --release-version $APP_VERSION \
+      --env $ENV \
+      --minified-path-prefix https://$CDN_DOMAIN/static \
+      --disable-git
+
+
