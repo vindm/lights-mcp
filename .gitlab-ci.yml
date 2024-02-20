@@ -15,14 +15,20 @@ deploy_preview:
 
   variables:
     APP_NAME: superads
-    APP_VERSION: $CI_ENVIRONMENT_SLUG_$CI_COMMIT_SHORT_SHA
     ENV: preview
-    CDN_DOMAIN: $VERCEL_DOMAIN/
-    VERCEL_SUFFIX: superads-$CI_MERGE_REQUEST_TARGET_BRANCH_NAME.superside.dev
-    VERCEL_DOMAIN: $VERCEL_SUFFIX
+
+  before_script:
+    - SLUGIFIED_BRANCH_NAME=$(echo "$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME" | iconv -t ascii//TRANSLIT | tr -cd '[:alnum:]' | tr '[:upper:]' '[:lower:]' | sed 's/[^a-zA-Z0-9]/-/g' | sed 's/--*/-/g')
+    - export VERCEL_SUFFIX="superads-$SLUGIFIED_BRANCH_NAME.superside.dev"
+    - export VERCEL_DOMAIN=$VERCEL_SUFFIX
+    - export CDN_DOMAIN="$VERCEL_DOMAIN/"
+    - export APP_VERSION=$SLUGIFIED_BRANCH_NAME_$CI_COMMIT_SHORT_SHA
 
   environment:
-    name: superads-preview
+    name: preview/$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME
+    url: https://$VERCEL_DOMAIN
+
+
   except:
     - main
   script:
