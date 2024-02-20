@@ -23,10 +23,10 @@ export const SettingsSidebarMenu = () => {
         {/*  href='/settings/workspace'*/}
         {/*/>*/}
 
+        <MenuItem icon={SignalIcon} name='Data sources' href='/settings/datasources' />
         {useFlag('superads.custom-dimensions') && (
           <MenuItem icon={CubeIcon} name='Custom dimensions' href='/settings/custom-dimensions' />
         )}
-        <MenuItem icon={SignalIcon} name='Data sources' href='/settings/datasources' />
       </ul>
       <div className={'m-6'}>
         <WorkspaceDropdown disableOptions={true} />
