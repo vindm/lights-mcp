@@ -27,7 +27,7 @@ export const DimensionValueRule = (props) => {
             rules={{ required: true }}
             render={({ field }) => (
               <AdAccountSelect
-                size={'md'}
+                size={'sm'}
                 weight={'ghost'}
                 placeholder={'Choose channel'}
                 buttonProps={{
@@ -44,7 +44,7 @@ export const DimensionValueRule = (props) => {
             rules={{ required: true }}
             render={({ field }) => (
               <DimensionValueRuleFilters
-                size={'md'}
+                size={'sm'}
                 weight={'ghost'}
                 buttonProps={{
                   className: 'flex flex-1 py-2 -ml-px font-medium'

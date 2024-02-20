@@ -18,6 +18,10 @@ export function getFullMetricValueLabel(value: string | number, format?: FieldRe
     return formatURLLabel(value as string);
   }
 
+  if (format === FieldRenderFormat.BOOLEAN) {
+    return value ? 'Yes' : 'No';
+  }
+
   const numericValue = value as number;
 
   if (format == FieldRenderFormat.PERCENTAGE) {

@@ -48,6 +48,7 @@ export const ReportFilters: React.FC<{
         label='Group by'
         buttonProps={{ isStatic: Boolean(disabled) }}
         value={modelValue.config.breakdown}
+        adsAccountId={modelValue.config.adsAccountId}
         onChange={(breakdown) => model.setBreakdown(breakdown as Breakdown)}
       />
       {modelValue.config.filters.map((filter, index) => (

@@ -1,5 +1,6 @@
 'use client';
 import React, { useCallback, useState } from 'react';
+import { useIsSSR } from 'react-aria';
 import { ParentSize } from '@visx/responsive';
 import { LoaderOverlay } from '#/packages/ui';
 import type { AdsAccount } from '#/src/types/Workspace';
@@ -37,6 +38,8 @@ export const Report: React.FC<ReportProps> = (props) => {
     setIsMediaModalShown(true);
   }, []);
 
+  const isSSR = useIsSSR();
+
   return (
     <div>
       <div className='mt-10 flex items-start p-2m gap-6'>
@@ -52,12 +55,7 @@ export const Report: React.FC<ReportProps> = (props) => {
         {(parent) =>
           !parent.width ? (
             <div className={'flex flex-1 w-full h-[400px] relative'}>
-              <LoaderOverlay
-                isLoading={true}
-                isInitialLoading={typeof window === 'undefined'}
-                key={id}
-                size={'large'}
-              />
+              <LoaderOverlay isLoading={true} isInitialLoading={isSSR} key={id} size={'large'} />
             </div>
           ) : (
             <>

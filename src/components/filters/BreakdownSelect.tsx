@@ -1,23 +1,28 @@
-import React from 'react';
+import React, { useMemo } from 'react';
+import { useFlag } from '@unleash/nextjs';
 import { Select, SelectProps } from '#/packages/ui';
-import { Breakdown } from '#/src/types/Breakdown';
-import { breakdownDescriptions, breakdownLabels } from '#/src/constants/breakdown';
+import { ModelFieldType } from '#/src/types/ModelField';
+import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 
-export const breakdownOptions: SelectProps['options'] = [
-  Breakdown.AD_NAME,
-  Breakdown.ADSET_NAME,
-  Breakdown.CAMPAIGN_NAME,
-  Breakdown.VIDEO_ASSET,
-  Breakdown.IMAGE_ASSET,
-  Breakdown.COPY,
-  Breakdown.HEADLINE,
-  Breakdown.LANDING_PAGE
-].map((value) => ({
-  value,
-  label: breakdownLabels[value as Breakdown],
-  tooltip: breakdownDescriptions[value as Breakdown]
-}));
+export const BreakdownSelect = (
+  props: Omit<SelectProps, 'options'> & { adsAccountId?: string }
+) => {
+  const { data: modelFields } = useModelFieldsQuery(props.adsAccountId);
 
-export const BreakdownSelect = (props: Omit<SelectProps, 'options'>) => {
-  return <Select options={breakdownOptions || []} {...props} />;
+  const filters = [
+    ModelFieldType.DIMENSION,
+    useFlag('superads.custom-dimensions') && ModelFieldType.CUSTOM_DIMENSION
+  ].filter(Boolean);
+
+  const dimensionOptions = useMemo<SelectProps['options']>(() => {
+    return (modelFields || [])
+      .filter((it) => it.visible && filters.includes(it.fieldType))
+      .map((it) => ({
+        value: it.propertyName,
+        label: it.name,
+        tooltip: it.description
+      }));
+  }, [modelFields, filters]);
+
+  return <Select options={dimensionOptions} {...props} />;
 };

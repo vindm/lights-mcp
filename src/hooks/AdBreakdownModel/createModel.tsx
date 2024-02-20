@@ -28,7 +28,14 @@ export function createModel(
     setAdsAccountId(adsAccountId: string) {
       setValue((prev) => ({
         ...prev,
-        config: { ...prev.config, adsAccountId, selectedRows: undefined }
+        config: {
+          ...prev.config,
+          adsAccountId,
+          selectedRows: undefined,
+          sort: (prev.config.sort || []).filter(
+            (sort) => sort.propertyName !== prev.config.breakdown
+          )
+        }
       }));
     },
 
@@ -42,7 +49,14 @@ export function createModel(
     setBreakdown(breakdown: Breakdown) {
       setValue((prev) => ({
         ...prev,
-        config: { ...prev.config, breakdown, selectedRows: undefined },
+        config: {
+          ...prev.config,
+          breakdown,
+          selectedRows: undefined,
+          sort: (prev.config.sort || []).filter(
+            (sort) => sort.propertyName !== prev.config.breakdown
+          )
+        },
         columns: [
           createColumn(breakdown),
           ...prev.columns.filter((column) => column.propertyName !== prev.config.breakdown)

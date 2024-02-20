@@ -7,6 +7,7 @@ import type {
   AdBreakdownSpecs,
   AdBreakdownSpecsFilter
 } from '#/src/types/AdBreakdownModel';
+import { ModelFieldType } from '#/src/types/ModelField';
 import type { ModelField } from '#/src/types/ModelField';
 import type { ContentItem } from '#/src/types/ContentItem';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
@@ -39,8 +40,12 @@ const createAdCreativeModelSpecs = (
     },
     columns: [
       ...modelFields
+        .filter(
+          (item) =>
+            item.fieldType !== ModelFieldType.CUSTOM_DIMENSION &&
+            !NOT_MEASURABLE_MODEL_FIELDS.includes(item.propertyName)
+        )
         .map((item) => item.propertyName)
-        .filter((item) => !NOT_MEASURABLE_MODEL_FIELDS.includes(item as Breakdown))
         .map(createBaseColumn),
       ...[Breakdown.AD_ID, ...DIMENSION_MODEL_FIELDS].filter(Boolean).map(createBaseColumn)
     ],

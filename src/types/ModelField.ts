@@ -4,6 +4,7 @@ export enum FieldRenderFormat {
   FACEBOOK_PAGE = 'FACEBOOK_PAGE',
   PERCENTAGE = 'PERCENTAGE',
   USD = 'USD',
+  BOOLEAN = 'BOOLEAN',
   NUMBER = 'NUMBER',
   FLOAT = 'FLOAT'
 }
@@ -13,9 +14,16 @@ export interface ModelField {
   name: string;
   groupName?: 'Video' | 'Conversion' | 'Traffic' | 'Performance';
   description?: string;
-  fieldType: 'DIMENSION' | 'MEASUREMENT';
+  fieldType: ModelFieldType;
   aggregationType?: 'SUM';
   sql: string;
   visible: boolean;
   renderFormat: FieldRenderFormat;
+}
+
+export enum ModelFieldType {
+  MEASUREMENT = 'MEASUREMENT',
+  DIMENSION = 'DIMENSION',
+  CUSTOM_DIMENSION = 'CUSTOM_DIMENSION',
+  CALCULATED = 'CALCULATED'
 }

@@ -1,16 +1,9 @@
 'use client';
-import React, {
-  ComponentType,
-  ElementType,
-  ForwardedRef,
-  ReactElement,
-  SyntheticEvent,
-  useId
-} from 'react';
+import React, { ComponentType, ElementType, ForwardedRef, SyntheticEvent } from 'react';
 import { ForwardRef } from 'react-is';
 import { Button as AriaButton, ButtonProps as AriaButtonProps } from 'react-aria-components';
 import { classNames } from '../../utils/classNames';
-import { Tooltip } from '../Tooltip';
+import { Tooltip, useToolTip } from '../Tooltip';
 import {
   ButtonColor,
   ButtonJustify,
@@ -25,7 +18,6 @@ import {
   getButtonSizeClasses,
   getButtonViewClasses
 } from './classes';
-import { getButtonTooltip } from './getButtonTooltip';
 import { getButtonIcon } from './getButtonIcon';
 
 export interface ButtonProps extends AriaButtonProps {
@@ -87,8 +79,7 @@ export const Button = React.forwardRef(
 
     const Component = component || (href ? 'a' : AriaButton);
 
-    const id = useId();
-    const tooltip = getButtonTooltip({ tip, id });
+    const tooltip = useToolTip(tip);
 
     const icon = getButtonIcon({
       icon: initialIcon,
