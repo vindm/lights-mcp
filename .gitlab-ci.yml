@@ -3,6 +3,8 @@ default:
 
 deploy_preview:
   stage: deploy
+  tags:
+    - data
 
   cache:
     - key:
@@ -47,6 +49,8 @@ deploy_preview:
 
 deploy_production:
   stage: deploy
+  tags:
+    - data
 
   cache:
     - key:
