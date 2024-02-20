@@ -16,7 +16,7 @@ Amplify.configure(amplifyConfig, { ssr: true });
 // import cookieStorageConfig from '#/src/config/cookieStorageConfig';
 // cognitoUserPoolsTokenProvider.setKeyValueStorage(new CookieStorage(cookieStorageConfig));
 
-if (process.env.NODE_ENV != 'development')
+if (['production', 'preview'].includes(process.env.NEXT_PUBLIC_VERCEL_ENV)) {
   datadogRum.init({
     applicationId: '60e4af23-0265-4ccd-8b0b-eb44b8f0df01',
     clientToken: 'pube678e01f142f71e0bf16802cede0a9aa',
@@ -31,6 +31,7 @@ if (process.env.NODE_ENV != 'development')
     trackLongTasks: true,
     defaultPrivacyLevel: 'mask-user-input'
   });
+}
 
 export default function Providers({ children, session }) {
   const [queryClient] = useState(
