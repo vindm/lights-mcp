@@ -1,5 +1,5 @@
 default:
-  image: registry.gitlab.com/superside/konsus-frontend/frontend-build-image:node-18
+  image: node:21-alpine3.18
 
 deploy_preview:
   stage: deploy
