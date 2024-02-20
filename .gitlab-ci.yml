@@ -16,7 +16,7 @@ deploy_preview:
     APP_NAME: superads
     APP_VERSION: $CI_ENVIRONMENT_SLUG_$CI_COMMIT_SHORT_SHA
     ENV: preview
-    CDN_DOMAIN: $VERCEL_DOMAIN/static
+    CDN_DOMAIN: $VERCEL_DOMAIN/
     VERCEL_SUFFIX: superads-$CI_MERGE_REQUEST_TARGET_BRANCH_NAME.superside.dev
     VERCEL_DOMAIN: $VERCEL_SUFFIX
 
@@ -55,7 +55,7 @@ deploy_production:
     ENV: production
     APP_VERSION: $CI_COMMIT_SHORT_SHA
     VERCEL_DOMAIN: app.superads.ai
-    CDN_DOMAIN: $VERCEL_DOMAIN/static
+    CDN_DOMAIN: $VERCEL_DOMAIN/
   only:
     - main
   script:
