@@ -17,7 +17,7 @@ export const AllItemsSelectionCheckbox: React.FC<
         <Skeleton active={isLoading}>
           <Checkbox
             color={'secondary'}
-            isSelected={visualizedItems?.length > 0}
+            isSelected={Boolean(visualizedItems?.length)}
             onChange={onChange}
             {...rest}
           />
@@ -25,13 +25,9 @@ export const AllItemsSelectionCheckbox: React.FC<
       )}
       {label && !isLoading ? (
         visualizedItems?.length ? (
-          [
-            visualizedItems.length,
-            pluralize(visualizedItems.length, label === 'Ad id' ? 'ad' : label.toLowerCase()),
-            'selected'
-          ].join(' ')
+          [visualizedItems.length, pluralize(visualizedItems.length, 'group'), 'selected'].join(' ')
         ) : (
-          'No items selected'
+          'No groups selected'
         )
       ) : (
         <Skeleton width={'120px'} size={'2xs'} />

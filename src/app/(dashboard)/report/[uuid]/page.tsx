@@ -65,7 +65,7 @@ export default async function DashboardReportPage(props: PageProps) {
   }
 
   if (report) {
-    const adsAccountId = report.specs.config.adsAccountId;
+    const adsAccountId = report.specs?.config.adsAccountId;
 
     await Promise.all([
       // model fields

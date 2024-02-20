@@ -27,6 +27,12 @@ export const CustomDimensionsListItem: React.FC<{
   const [expanded, setExpanded] = useState(false);
 
   const dropdown = [
+    onEdit && {
+      id: 'edit',
+      label: 'Edit',
+      icon: PencilIcon,
+      onClick: () => onEdit()
+    },
     onDuplicate && {
       id: 'duplicate',
       label: 'Duplicate',
@@ -108,7 +114,8 @@ export const CustomDimensionsListItem: React.FC<{
                 iconProps={{ className: 'w-3 h-3' }}
                 onClick={() => onEdit()}
               />
-              <div className={'relative z-10'}>
+              <div className={'flex items-center gap-x-2 relative z-10'}>
+                {/*<CustomDimensionsListItemToggle item={item} />*/}
                 <Dropdown
                   size={'sm'}
                   type={'menu'}
@@ -183,6 +190,26 @@ export const CustomDimensionsListItem: React.FC<{
     </div>
   );
 };
+
+// const CustomDimensionsListItemToggle = (props) => {
+//   const { item } = props;
+//
+//   const { mutate } = useUpdateCustomBreakdownMutation();
+//
+//   return (
+//     <Switch
+//       tip={{
+//         content: item.visible ? 'Disable' : 'Enable',
+//         positionStrategy: 'fixed',
+//         place: 'left'
+//       }}
+//       isSelected={item.visible}
+//       onChange={(visible) => {
+//         mutate({ ...item, visible });
+//       }}
+//     />
+//   );
+// };
 
 const CustomDimensionsListItemFilters: React.FC<{
   filters: AdBreakdownSpecsFilter;

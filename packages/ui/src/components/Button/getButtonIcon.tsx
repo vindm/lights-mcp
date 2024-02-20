@@ -1,7 +1,7 @@
 import React from 'react';
-import { ForwardRef, isValidElementType } from 'react-is';
-import { classNames } from '../../utils/classNames';
+import { ForwardRef } from 'react-is';
 import { ButtonLoader } from './ButtonLoader';
+import { Icon } from '../Icon';
 
 export const getButtonIcon = (props: {
   isLoading?: boolean;
@@ -9,17 +9,13 @@ export const getButtonIcon = (props: {
   icon?: React.ReactNode | React.FC<any> | typeof ForwardRef;
   iconProps?: { className?: string };
 }) => {
-  const { isLoading, loader: Loader = ButtonLoader, icon: Icon, iconProps } = props;
+  const { isLoading, loader: Loader = ButtonLoader, icon, iconProps } = props;
 
   return isLoading ? (
     <div className={'flex justify-center items-center'}>
       <Loader />
     </div>
-  ) : typeof Icon === 'string' ? (
-    <img className='h-4 w-4' aria-hidden='true' src={Icon} />
-  ) : isValidElementType(Icon) ? (
-    <Icon {...iconProps} className={classNames('w-4 h-4 shrink-0', iconProps?.className)} />
   ) : (
-    Icon
+    <Icon icon={icon} iconProps={iconProps} />
   );
 };

@@ -4,3 +4,4 @@ export * from './classNames';
 export * from './objectHash';
 export * from './truncateText';
 export * from './date';
+export * from './composeTailwindRenderProps';

@@ -34,7 +34,6 @@ import { useColumnsColorScale, useRowsColorScale } from '../useColorScale';
 import { useTableQueryResult } from '../useTableQueryResult';
 import {
   buildPlaceholderDataFields,
-  CELL_PLACEHOLDER,
   getFieldDefaultColumnSize,
   getHeaderSize,
   getPlaceholderData

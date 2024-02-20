@@ -43,7 +43,7 @@ export function useCreateCustomBreakdownMutation() {
 
       return httpClient.post(customBreakdownApiUrl, data);
     },
-    onSuccess: async () => {
+    onSettled: async () => {
       await queryClient.invalidateQueries({ queryKey: getCustomBreakdownsQueryKey(workspaceId) });
     }
   });
@@ -52,6 +52,8 @@ export function useCreateCustomBreakdownMutation() {
 export function useUpdateCustomBreakdownMutation() {
   const queryClient = useQueryClient();
   const workspaceId = useWorkspaceId();
+
+  const queryKey = getCustomBreakdownsQueryKey(workspaceId);
 
   return useMutation({
     mutationFn: (data: CustomDimension): Promise<CustomDimension> => {
@@ -63,8 +65,22 @@ export function useUpdateCustomBreakdownMutation() {
 
       return httpClient.put(`${customBreakdownApiUrl}/${data.id}`, data);
     },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: getCustomBreakdownsQueryKey(workspaceId) });
+    onMutate: async (data) => {
+      await queryClient.cancelQueries({ queryKey });
+
+      const previousTodos = queryClient.getQueryData(queryKey);
+
+      await queryClient.setQueryData(queryKey, (prev: CustomDimension[]) =>
+        prev.map((item) => (item.id === data.id ? data : item))
+      );
+
+      return { previousTodos };
+    },
+    onError: (err, newTodo, context) => {
+      queryClient.setQueryData(queryKey, context?.previousTodos);
+    },
+    onSettled: async () => {
+      await queryClient.invalidateQueries({ queryKey });
     }
   });
 }
