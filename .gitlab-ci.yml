@@ -31,10 +31,10 @@ deploy_preview:
     - DEPLOYMENT_URL=$(vercel deploy --prebuilt --prod --token=$VERCEL_TOKEN -e PUBLIC_DD_ENV=$ENV -e PUBLIC_DD_SERVICE=$APP_NAME -e PUBLIC_APP_VERSION=$APP_VERSION)
     - vercel deploy --prebuilt --token=$VERCEL_TOKEN -e PUBLIC_DD_ENV=$ENV -e PUBLIC_DD_SERVICE=$APP_NAME -e PUBLIC_APP_VERSION=$APP_VERSION
     - |
-      datadog-ci sourcemaps upload ./static \
+      datadog-ci sourcemaps upload ./.next \
         --service $APP_NAME \
         --release-version $APP_VERSION \
-        --minified-path-prefix https://$CDN_DOMAIN/static
+        --minified-path-prefix https://$CDN_DOMAIN/
         --disable-git
     - vercel alias set $DEPLOYMENT_URL $VERCEL_DOMAIN -t $VERCEL_TOKEN
 
@@ -64,9 +64,9 @@ deploy_production:
     - vercel build --prod --token=$VERCEL_TOKEN
     - DEPLOYMENT_URL=$(vercel deploy --prebuilt --prod --token=$VERCEL_TOKEN -e PUBLIC_DD_ENV=$ENV -e PUBLIC_DD_SERVICE=$APP_NAME -e PUBLIC_APP_VERSION=$APP_VERSION)
     - |
-      datadog-ci sourcemaps upload ./static \
+      datadog-ci sourcemaps upload ./.next \
         --service $APP_NAME \
         --release-version $APP_VERSION \
-        --minified-path-prefix https://$CDN_DOMAIN/static \
+        --minified-path-prefix https://$CDN_DOMAIN/ \
         --disable-git
 
