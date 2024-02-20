@@ -22,6 +22,7 @@ deploy_preview:
 
   environment:
     name: preview-$CI_COMMIT_REF_SLUG
+    auto_stop_in: 7 days
     url: https://$VERCEL_DOMAIN
 
   except:
@@ -34,6 +35,7 @@ deploy_preview:
     - echo NEXT_PUBLIC_APP_VERSION=$APP_VERSION >> .vercel/.env.preview.local
     - echo NEXT_PUBLIC_VERCEL_ENV=$ENV >> .vercel/.env.preview.local
     - DEPLOYMENT_URL=$(yarn vercel deploy --prebuilt --token=$VERCEL_TOKEN)
+    - yarn vercel build --prod --token=$VERCEL_TOKEN
     - yarn vercel build --token=$VERCEL_TOKEN
     - |
       yarn datadog-ci sourcemaps upload ./.next \
@@ -73,7 +75,7 @@ deploy_production:
     - echo NEXT_PUBLIC_DD_SERVICE=$APP_NAME >> .vercel/.env.production.local
     - echo NEXT_PUBLIC_APP_VERSION=$APP_VERSION >> .vercel/.env.production.local
     - echo NEXT_PUBLIC_VERCEL_ENV=$ENV >> .vercel/.env.production.local
-    - yarn vercel build --prod --token=$VERCEL_TOKEN --debug
+    - yarn vercel build --prod --token=$VERCEL_TOKEN
     - DEPLOYMENT_URL=$(yarn vercel deploy --prebuilt --prod --token=$VERCEL_TOKEN )
     - |
       yarn datadog-ci sourcemaps upload ./.next \
