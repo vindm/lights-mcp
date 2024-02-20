@@ -35,6 +35,7 @@ deploy_preview:
     - main
   script:
     - corepack enable
+    - yarn dlx vercel
     - yarn install
     - vercel pull --yes --environment=preview --token=$VERCEL_TOKEN
     - vercel build --token=$VERCEL_TOKEN
@@ -72,6 +73,7 @@ deploy_production:
     - main
   script:
     - corepack enable
+    - yarn dlx vercel
     - yarn install
     - vercel pull --yes --environment=production --token=$VERCEL_TOKEN
     - vercel build --prod --token=$VERCEL_TOKEN
