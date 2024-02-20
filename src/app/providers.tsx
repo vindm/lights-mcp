@@ -16,13 +16,13 @@ Amplify.configure(amplifyConfig, { ssr: true });
 // import cookieStorageConfig from '#/src/config/cookieStorageConfig';
 // cognitoUserPoolsTokenProvider.setKeyValueStorage(new CookieStorage(cookieStorageConfig));
 
-if (process.env.NODE_ENV == 'production')
+if (process.env.VERCEL_ENV != 'development')
   datadogRum.init({
     applicationId: '60e4af23-0265-4ccd-8b0b-eb44b8f0df01',
     clientToken: 'pube678e01f142f71e0bf16802cede0a9aa',
     site: 'datadoghq.com',
     service: process.env.PUBLIC_DD_SERVICE,
-    env: process.env.PUBLIC_DD_ENV,
+    env: process.env.VERCEL_ENV,
     version: process.env.PUBLIC_APP_VERSION,
     sessionSampleRate: 100,
     sessionReplaySampleRate: 100,
