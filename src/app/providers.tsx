@@ -34,16 +34,7 @@ if (['production', 'preview'].includes(process.env.NEXT_PUBLIC_VERCEL_ENV)) {
 }
 
 export default function Providers({ children, session }) {
-  const [queryClient] = useState(
-    () =>
-      new QueryClient({
-        defaultOptions: {
-          queries: {
-            staleTime: 0
-          }
-        }
-      })
-  );
+  const [queryClient] = useState(() => new QueryClient());
 
   return (
     <AnalyticsProvider writeKey={process.env.NEXT_PUBLIC_SEGMENT_WRITE_KEY}>

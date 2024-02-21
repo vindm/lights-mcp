@@ -1,5 +1,6 @@
 import React from 'react';
-import { Tooltip } from '#/packages/ui';
+import { Checkbox, CheckboxProps, pluralize, Skeleton, Tooltip } from '#/packages/ui';
+import { ModelField } from '#/src/types/ModelField';
 import { ColoredCheckbox, ColoredCheckboxProps } from './ColoredCheckbox';
 
 export const ItemSelectionCheckbox: React.FC<
@@ -44,5 +45,40 @@ export const ItemSelectionCheckbox: React.FC<
         </Tooltip>
       ) : null}
     </>
+  );
+};
+
+export const AllItemsSelectionCheckbox: React.FC<
+  CheckboxProps & {
+    field: ModelField;
+    isLoading?: boolean;
+    visualizedItems?: string[];
+    onChange: (isSelected: boolean) => void;
+  }
+> = (props) => {
+  const { field, visualizedItems, isLoading, onChange, ...rest } = props;
+
+  return (
+    <div className={'flex gap-x-2 items-center'}>
+      {props.isDisabled ? null : (
+        <Skeleton active={isLoading}>
+          <Checkbox
+            color={'secondary'}
+            isSelected={Boolean(visualizedItems?.length)}
+            onChange={onChange}
+            {...rest}
+          />
+        </Skeleton>
+      )}
+      {field && !isLoading ? (
+        visualizedItems?.length ? (
+          [visualizedItems.length, pluralize(visualizedItems.length, 'group'), 'selected'].join(' ')
+        ) : (
+          'No groups selected'
+        )
+      ) : (
+        <Skeleton width={'120px'} size={'2xs'} />
+      )}
+    </div>
   );
 };

@@ -11,7 +11,7 @@ export const AdBreakdownTitle: React.FC<{
 
   return (
     <div className={'flex flex-col flex-1 truncate gap-y-0.5'}>
-      <span className={'truncate'}>{data?.[breakdown] || data.breakDown}</span>
+      <span className={'truncate'}>{data?.[breakdown]}</span>
       <span className={'font-normal text-xs text-gray-500'}>
         {breakdownLabels[breakdown]}
         {data?.countAdId > 1 ? (
