@@ -1,0 +1,32 @@
+import React from 'react';
+import Image from 'next/image';
+import { AdsAccount } from '#/src/types/Workspace';
+import { platformOptions } from '#/src/constants/PlatformOptions';
+import { useAdAccountsQuery } from '#/src/queries/useAdAccountsQuery';
+
+export const DimensionsListItemChannels: React.FC<{
+  adAccountIds: AdsAccount['id'][];
+}> = (props) => {
+  const { adAccountIds } = props;
+  const { data: adAccounts } = useAdAccountsQuery();
+
+  const selectedAdAccounts = Array.from(
+    new Set(adAccountIds.map((id) => adAccounts?.find((acc) => acc.id === id)).filter(Boolean))
+  ) as AdsAccount[];
+
+  return (
+    <>
+      {selectedAdAccounts.map((adAccount) => {
+        const platform = adAccount.type;
+        const config = platformOptions.find((config) => config.value === platform);
+
+        return config ? (
+          <div key={adAccount.id} className={'flex items-center gap-x-2 truncate'}>
+            <Image key={platform} src={config.imgSrc} alt={'platform'} width={16} height={16} />
+            <span className={'text-sm truncate hidden sm:block'}>{adAccount.adsAccountName}</span>
+          </div>
+        ) : null;
+      })}
+    </>
+  );
+};

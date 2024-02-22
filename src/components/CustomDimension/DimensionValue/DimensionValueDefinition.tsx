@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import { useFieldArray } from 'react-hook-form';
 import { FormField, TextInput } from '#/packages/ui';
 import { RemoveFieldButton } from '../RemoveFieldButton';
@@ -28,9 +28,7 @@ export function DimensionValueDefinition(props) {
       <FormField
         id={'groupName'}
         label={'Value'}
-        helpText={
-          'The name of the group. All ads that matches any of the rules you define will be in this group.'
-        }
+        helpText={<DefinitionValueTip />}
         action={
           <RemoveFieldButton
             onClick={() => remove()}
@@ -55,6 +53,7 @@ export function DimensionValueDefinition(props) {
       <FormField
         label='Rules'
         id={'rules'}
+        helpText={<DefinitionRulesTip />}
         action={<AddRuleButton onClick={() => append(defaultRule)} />}
       >
         <div>
@@ -82,3 +81,24 @@ export function DimensionValueDefinition(props) {
     </DimensionValueContainer>
   );
 }
+
+const DefinitionValueTip = () => (
+  <div className={'space-y-1'}>
+    <span className={'font-semibold'}>Dimension Value</span>
+    <p>Enter a unique value for this dimension.</p>
+    <p>All ads matching any of the defined rules will be grouped under this value.</p>
+  </div>
+);
+
+const DefinitionRulesTip = () => (
+  <div className={'space-y-1'}>
+    <span className={'font-semibold'}>Rules</span>
+    <p>
+      Define grouping rules by selecting the advertisement channel and applying specific filters.
+    </p>
+    <p>
+      Ads that match any of these rules will be grouped together under the specified dimension
+      value.
+    </p>
+  </div>
+);

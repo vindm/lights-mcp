@@ -41,7 +41,8 @@ export interface ButtonProps extends AriaButtonProps {
   flex?: boolean;
   justify?: ButtonJustify;
   component?: ComponentType<any> | ElementType<any>;
-  tip?: React.ReactNode | ButtonTooltipProps;
+  tip?: React.ReactNode | Partial<ButtonTooltipProps>;
+  tipProps?: Partial<ButtonTooltipProps>;
   loader?: React.FC<any>;
   icon?: React.ReactNode | React.FC<any> | typeof ForwardRef;
   iconProps?: { className?: string };
@@ -68,6 +69,7 @@ export const Button = React.forwardRef(
       isActive,
       href,
       tip,
+      tipProps,
       loader,
       icon: initialIcon,
       iconProps,
@@ -79,7 +81,7 @@ export const Button = React.forwardRef(
 
     const Component = component || (href ? 'a' : AriaButton);
 
-    const tooltip = useToolTip(tip);
+    const tooltip = useToolTip(tip, tipProps);
 
     const icon = getButtonIcon({
       icon: initialIcon,

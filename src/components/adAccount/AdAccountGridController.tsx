@@ -132,6 +132,7 @@ export function AdAccountGridController(props: AdAccountListControllerProps) {
                     clickArea
                     wFull
                     size={'lg'}
+                    justify={'center'}
                     isDisabled={item.disabled}
                     color={'secondary'}
                     onClick={item.onClick}

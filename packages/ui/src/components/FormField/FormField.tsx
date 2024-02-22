@@ -1,4 +1,6 @@
 import React from 'react';
+import { Label, LabelProps, Text, TextProps } from 'react-aria-components';
+import { classNames } from '../../utils';
 import { FormFieldHelp } from './FormFieldHelp';
 
 export interface FormFieldProps {
@@ -37,18 +39,28 @@ export const FormField: React.FC<FormFieldProps> = ({ Header = FormFieldHeader, 
 
 type FormFieldHeaderProps = React.ComponentProps<'div'>;
 export const FormFieldHeader: React.FC<FormFieldHeaderProps> = (props) => (
-  <div className={'flex gap-x-1.5 items-center justify-between'} {...props} />
+  <div
+    {...props}
+    className={classNames(props.className, 'flex gap-x-1.5 items-center justify-between')}
+  />
 );
 export const FormFieldHeading: React.FC<FormFieldHeaderProps> = (props) => (
-  <div className={'flex gap-x-1.5 items-center'} {...props} />
+  <div {...props} className={classNames(props.className, 'flex gap-x-1.5 items-center')} />
 );
 
-type FormFieldErrorProps = React.ComponentProps<'span'>;
+type FormFieldErrorProps = TextProps;
 export const FormFieldError: React.FC<FormFieldErrorProps> = (props) => (
-  <span className='text-sm text-red-600' {...props} />
+  <Text
+    slot='errorMessage'
+    {...props}
+    className={classNames(props.className, 'text-sm text-red-600')}
+  />
 );
 
-type FormFieldLabelProps = React.ComponentProps<'label'>;
+type FormFieldLabelProps = LabelProps;
 export const FormFieldLabel: React.FC<FormFieldLabelProps> = (props) => (
-  <label className='block text-sm font-medium text-gray-800' {...props} />
+  <Label
+    {...props}
+    className={classNames(props.className, 'block text-sm font-medium text-gray-800')}
+  />
 );
