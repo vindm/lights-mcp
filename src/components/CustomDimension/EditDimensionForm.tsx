@@ -2,14 +2,14 @@ import React, { useCallback } from 'react';
 import type { FieldValues } from 'react-hook-form';
 import type { CustomDimension } from '#/src/types/CustomDimension';
 import { useUpdateCustomBreakdownMutation } from '#/src/queries/useCustomDimensionsQuery';
-import { DimensionForm } from './DimensionForm';
+import { DimensionForm, DimensionFormProps } from './DimensionForm';
 
-export const EditDimensionForm: React.FC<{
-  onSuccess?: () => void;
-  value: CustomDimension;
-  referenceValue?: string;
-}> = (props) => {
-  const { value, referenceValue, onSuccess } = props;
+export const EditDimensionForm: React.FC<
+  Omit<DimensionFormProps, 'mode' | 'onSubmit'> & {
+    onSuccess?: () => void;
+  }
+> = (props) => {
+  const { onSuccess, ...rest } = props;
   const updateCustomBreakdown = useUpdateCustomBreakdownMutation();
 
   const formHandler = useCallback(
@@ -22,12 +22,5 @@ export const EditDimensionForm: React.FC<{
     [updateCustomBreakdown, onSuccess]
   );
 
-  return (
-    <DimensionForm
-      value={value}
-      referenceValue={referenceValue}
-      onSubmit={formHandler}
-      mode={'edit'}
-    />
-  );
+  return <DimensionForm {...rest} onSubmit={formHandler} mode={'edit'} />;
 };

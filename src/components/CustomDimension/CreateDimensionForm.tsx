@@ -1,14 +1,14 @@
 import React, { useCallback } from 'react';
 import { FieldValues } from 'react-hook-form';
-import type { CustomDimension } from '#/src/types/CustomDimension';
 import { useCreateCustomBreakdownMutation } from '#/src/queries/useCustomDimensionsQuery';
-import { DimensionForm } from './DimensionForm';
+import { DimensionForm, DimensionFormProps } from './DimensionForm';
 
-export const CreateDimensionForm: React.FC<{
-  onSuccess?: () => void;
-  value?: Partial<CustomDimension>;
-}> = (props) => {
-  const { value, onSuccess } = props;
+export const CreateDimensionForm: React.FC<
+  Omit<DimensionFormProps, 'mode' | 'onSubmit'> & {
+    onSuccess?: () => void;
+  }
+> = (props) => {
+  const { onSuccess, ...rest } = props;
   const createCustomBreakdown = useCreateCustomBreakdownMutation();
 
   const formHandler = useCallback(
@@ -20,5 +20,7 @@ export const CreateDimensionForm: React.FC<{
     [createCustomBreakdown, onSuccess]
   );
 
-  return <DimensionForm value={value} onSubmit={formHandler} />;
+  const invalidNames = props.dimensions.map((dimension) => dimension.name);
+
+  return <DimensionForm {...rest} onSubmit={formHandler} invalidNames={invalidNames} />;
 };

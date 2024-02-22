@@ -5,8 +5,13 @@ import { RemoveFieldButton } from '../RemoveFieldButton';
 import { AddRuleButton, DimensionValueRule } from './DimensionValueRule';
 import { DimensionValueContainer } from './DimensionValueContainer';
 
+const valueErrors = {
+  required: 'Please type in a value',
+  unique: 'Value must be unique'
+};
+
 export function DimensionValueDefinition(props) {
-  const { control, index, errors, referenceValue, register, watch, remove } = props;
+  const { control, index, errors, invalidNames, referenceValue, register, watch, remove } = props;
 
   const {
     fields,
@@ -36,17 +41,20 @@ export function DimensionValueDefinition(props) {
             tip={{ content: 'Remove value', place: 'left' }}
           />
         }
-        errors={[errors.expressions?.[index]?.groupName && 'Please type in a value']}
+        errors={[valueErrors[errors.expressions?.[index]?.groupName?.type]]}
       >
         <TextInput
           size='small'
           id='name'
           placeholder='E.g. Iteration 1'
-          //invalid={Boolean(errors.groupName)}
-          aria-invalid='true'
-          aria-describedby='email-error'
+          invalid={Boolean(errors.expressions?.[index]?.groupName)}
           autoFocus={referenceValue && referenceValue === watchedName}
-          {...register(`expressions.${index}.groupName`, { required: true })}
+          {...register(`expressions.${index}.groupName`, {
+            required: true,
+            validate: {
+              unique: (value) => !invalidNames.includes(value)
+            }
+          })}
         />
       </FormField>
 

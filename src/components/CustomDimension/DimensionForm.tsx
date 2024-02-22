@@ -11,13 +11,21 @@ import {
   DimensionSqlExpression
 } from '#/src/types/CustomDimension';
 
-export const DimensionForm: React.FC<{
+export type DimensionFormProps = {
   value?: Partial<CustomDimension>;
   onSubmit: (form: FieldValues) => Promise<CustomDimension>;
   mode?: 'create' | 'edit';
   referenceValue?: string;
-}> = (props) => {
-  const { value, onSubmit, mode = 'create', referenceValue } = props;
+  dimensions: CustomDimension[];
+};
+
+const valueErrors = {
+  required: 'Please type in a name',
+  unique: 'Name must be unique'
+};
+
+export const DimensionForm: React.FC<DimensionFormProps> = (props) => {
+  const { value, onSubmit, mode = 'create', referenceValue, invalidNames } = props;
 
   const defaultSqlExpression = {
     expression: '',
@@ -52,6 +60,7 @@ export const DimensionForm: React.FC<{
   });
 
   const watchType = watch('breakdownType');
+  const watchExpressions = watch('expressions');
 
   const getDefaultExpression = (breakdownType = watchType) =>
     breakdownType === CustomDimensionType.GROUP_EXPRESSION
@@ -64,7 +73,7 @@ export const DimensionForm: React.FC<{
       className={'flex flex-col gap-y-4 mt-2'}
       onSubmit={handleSubmit(onSubmit)}
     >
-      <FormField label={'Name'} id={'name'} errors={[errors.name && 'Please type in a name']}>
+      <FormField label={'Name'} id={'name'} errors={[valueErrors[errors.name?.type]]}>
         <div className={'relative'}>
           <TextInput
             id='name'
@@ -72,7 +81,12 @@ export const DimensionForm: React.FC<{
             placeholder='E.g. Unique Selling Point'
             invalid={Boolean(errors.name)}
             disabled={mode === 'edit'}
-            {...register('name', { required: true })}
+            {...register('name', {
+              required: true,
+              validate: {
+                unique: (fieldValue) => !invalidNames.includes(fieldValue)
+              }
+            })}
           />
           {errors.name && (
             <div className='pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3'>
@@ -130,6 +144,9 @@ export const DimensionForm: React.FC<{
                 index={index}
                 control={control}
                 errors={errors}
+                invalidNames={watchExpressions
+                  .filter((item, i) => i !== index)
+                  .map((item) => item.groupName)}
                 referenceValue={referenceValue}
                 register={register}
                 watch={watch}
@@ -143,6 +160,9 @@ export const DimensionForm: React.FC<{
                 index={index}
                 control={control}
                 errors={errors}
+                invalidNames={watchExpressions
+                  .filter((item, i) => i !== index)
+                  .map((item) => item.expression)}
                 referenceValue={referenceValue}
                 register={register}
                 watch={watch}

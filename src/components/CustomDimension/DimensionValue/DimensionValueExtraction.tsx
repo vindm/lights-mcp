@@ -5,8 +5,13 @@ import { RemoveFieldButton } from '../RemoveFieldButton';
 import { DimensionValueContainer } from './DimensionValueContainer';
 import { DimensionValueRule } from './DimensionValueRule';
 
+const valueErrors = {
+  required: 'Please type in an extractor expression',
+  unique: 'Expression must be unique'
+};
+
 export function DimensionValueExtraction(props) {
-  const { control, index, errors, referenceValue, register, watch, remove } = props;
+  const { control, index, errors, invalidNames, referenceValue, register, watch, remove } = props;
 
   const watchedName = watch(`expressions.${index}.expression`);
 
@@ -23,19 +28,20 @@ export function DimensionValueExtraction(props) {
             tip={{ content: 'Remove value', place: 'left' }}
           />
         }
-        errors={[
-          errors.expressions?.[index]?.expression && 'Please type in a value extractor expression'
-        ]}
+        errors={[valueErrors[errors.expressions?.[index]?.expression?.type]]}
       >
         <TextInput
           size='small'
           id='name'
           placeholder={`E.g. SPLIT_PART(#adName, '-', 4 )`}
-          //invalid={Boolean(errors.groupName)}
-          aria-invalid='true'
-          aria-describedby='email-error'
+          invalid={Boolean(errors.expressions?.[index]?.expression)}
           autoFocus={referenceValue && referenceValue === watchedName}
-          {...register(`expressions.${index}.expression`, { required: true })}
+          {...register(`expressions.${index}.expression`, {
+            required: true,
+            validate: {
+              unique: (value) => !invalidNames.includes(value)
+            }
+          })}
         />
       </FormField>
 
