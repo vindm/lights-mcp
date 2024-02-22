@@ -55,10 +55,7 @@ export default async function DashboardReportPage(props: PageProps) {
       ContentItemQueryKey
     >({
       queryKey: getContentItemQueryKey(props.params.uuid),
-      queryFn: ({ queryKey }) =>
-        serverFetch(getContentItemQueryUrl(queryKey[1]), {
-          init: { next: { revalidate: 30 } }
-        })
+      queryFn: ({ queryKey }) => serverFetch(getContentItemQueryUrl(queryKey[1]))
     });
   } catch (e) {
     console.error('[ERROR] Failed to fetch server session data');

@@ -28,7 +28,7 @@ export function PageContent() {
           onClose={() => setAddModal(false)}
           title={'Create custom dimension'}
         >
-          <CreateDimensionForm onSuccess={() => setAddModal(false)} />
+          <CreateDimensionForm dimensions={data} onSuccess={() => setAddModal(false)} />
         </Modal>
       )}
 

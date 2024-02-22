@@ -12,12 +12,16 @@ export const useBriefStreamQuery = (props) => {
     queryKey,
     url: '/api/ad-brief-stream',
     method: 'POST',
-    body: JSON.stringify({
-      imageUrl: asset?.type === AdCreativeAssetType.IMAGE ? asset.source : ad.thumbnailUrl,
-      title: ad.title,
-      body: ad.body,
-      cta: ad.cta || 'Learn more'
-    })
+    body: JSON.stringify(
+      ad
+        ? {
+            imageUrl: asset?.type === AdCreativeAssetType.IMAGE ? asset.source : ad.thumbnailUrl,
+            title: ad.title,
+            body: ad.body,
+            cta: ad.cta || 'Learn more'
+          }
+        : {}
+    )
   });
 
   const { data } = useQuery<string>({

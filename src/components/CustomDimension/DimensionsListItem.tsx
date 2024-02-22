@@ -1,11 +1,7 @@
 import React, { useState } from 'react';
-import Image from 'next/image';
 import { DocumentDuplicateIcon, PencilIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { ChevronDownIcon, EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
 import { Button, classNames, Dropdown, DropdownMenu, IMenuItem } from '#/packages/ui';
-import { platformOptions } from '#/src/constants/PlatformOptions';
-import type { AdsAccount } from '#/src/types/Workspace';
-import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import type {
   CustomDimension,
   DimensionFilterExpression,
@@ -13,9 +9,8 @@ import type {
   DimensionSqlExpression
 } from '#/src/types/CustomDimension';
 import { CustomDimensionType } from '#/src/types/CustomDimension';
-import { useAdAccountsQuery } from '#/src/queries/useAdAccountsQuery';
-import { useFilterConditionsLabels } from '#/src/components/filters/AdBreakdownFilter/AdBreakdownFilterLabel';
-import { DimensionValueRuleFilterConditionLabel } from './DimensionValue/DimensionValueRuleFiltersLabel';
+import { DimensionsListItemChannels } from './DimensionsListItemChannels';
+import { DimensionsListItemFilters } from './DimensionsListItemFilters';
 
 export const CustomDimensionsListItem: React.FC<{
   item: CustomDimension;
@@ -73,7 +68,7 @@ export const CustomDimensionsListItem: React.FC<{
               onClick={() => setExpanded((prev) => !prev)}
             />
             <div className={'flex flex-1 items-center justify-between truncate gap-x-4'}>
-              <span className={'text-sm font-medium truncate'}>{item.name}</span>
+              <span className={'text-sm font-semibold truncate'}>{item.name}</span>
             </div>
           </div>
 
@@ -81,7 +76,7 @@ export const CustomDimensionsListItem: React.FC<{
             {expanded ? (
               <span className={'text-sm text-gray-500'}>Channels</span>
             ) : (
-              <CustomDimensionsListItemChannels adAccountIds={adAccountIds} />
+              <DimensionsListItemChannels adAccountIds={adAccountIds} />
             )}
           </div>
 
@@ -167,13 +162,13 @@ export const CustomDimensionsListItem: React.FC<{
                   </div>
                   <div className={'flex basis-1/4 border-r border-gray-100 truncate'}>
                     <div className={'px-3 py-3 truncate'}>
-                      <CustomDimensionsListItemChannels adAccountIds={adAccountIds} />
+                      <DimensionsListItemChannels adAccountIds={adAccountIds} />
                     </div>
                   </div>
                   <div className={'flex flex-1 text-sm truncate pr-4 shrink-[4]'}>
                     <div className={'pl-3 py-3 truncate'}>
                       {filters.map((filter, i) => (
-                        <CustomDimensionsListItemFilters
+                        <DimensionsListItemFilters
                           key={i}
                           filters={filter}
                           adsAccountId={filter.adAccountId}
@@ -188,72 +183,5 @@ export const CustomDimensionsListItem: React.FC<{
         ) : null}
       </div>
     </div>
-  );
-};
-
-// const CustomDimensionsListItemToggle = (props) => {
-//   const { item } = props;
-//
-//   const { mutate } = useUpdateCustomBreakdownMutation();
-//
-//   return (
-//     <Switch
-//       tip={{
-//         content: item.visible ? 'Disable' : 'Enable',
-//         positionStrategy: 'fixed',
-//         place: 'left'
-//       }}
-//       isSelected={item.visible}
-//       onChange={(visible) => {
-//         mutate({ ...item, visible });
-//       }}
-//     />
-//   );
-// };
-
-const CustomDimensionsListItemFilters: React.FC<{
-  filters: AdBreakdownSpecsFilter;
-  adsAccountId: AdsAccount['id'];
-}> = (props) => {
-  const { filters, adsAccountId } = props;
-
-  const { operator, rules } = useFilterConditionsLabels({ value: filters, adsAccountId });
-
-  return (
-    <span className={'truncate'}>
-      {rules.map((rule, i) => (
-        <span key={i} className={'space-x-1 '}>
-          {i === 0 ? 'Where' : ` ${operator}`}{' '}
-          <DimensionValueRuleFilterConditionLabel rule={rule} className={''} />
-        </span>
-      ))}
-    </span>
-  );
-};
-
-const CustomDimensionsListItemChannels: React.FC<{
-  adAccountIds: AdsAccount['id'][];
-}> = (props) => {
-  const { adAccountIds } = props;
-  const { data: adAccounts } = useAdAccountsQuery();
-
-  const selectedAdAccounts = Array.from(
-    new Set(adAccountIds.map((id) => adAccounts?.find((acc) => acc.id === id)).filter(Boolean))
-  ) as AdsAccount[];
-
-  return (
-    <>
-      {selectedAdAccounts.map((adAccount) => {
-        const platform = adAccount.type;
-        const config = platformOptions.find((config) => config.value === platform);
-
-        return config ? (
-          <div key={adAccount.id} className={'flex items-center gap-x-2 truncate'}>
-            <Image key={platform} src={config.imgSrc} alt={'platform'} width={16} height={16} />
-            <span className={'text-sm truncate hidden sm:block'}>{adAccount.adsAccountName}</span>
-          </div>
-        ) : null;
-      })}
-    </>
   );
 };

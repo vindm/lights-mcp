@@ -1,4 +1,5 @@
 import React from 'react';
+import { Formula } from '#/src/components/Formula';
 
 export interface MetricCardProps {
   name: string;
@@ -35,20 +36,16 @@ export const MetricCard: React.FC<MetricCardProps> = (props) => {
   const { name, fullName, description, formula } = props;
 
   return (
-    <div className={'flex flex-col gap-y-1'}>
+    <div className={'flex flex-col gap-y-1 items-start'}>
       <span className={'text-white text-sm font-semibold'}>
         {name}
         {fullName ? ` (${fullName})` : null}
       </span>
       {description ? <p className={'text-xs'}> {description}</p> : null}
       {formula ? (
-        <div className={'mt-1'}>
+        <div className={'mt-1 text-start'}>
           <span className={'text-xs text-secondary-3'}>Formula</span>
-          <div
-            className={'block bg-accent-8/[.05] rounded border border-accent-7/20 px-1.5 py-1 mt-1'}
-          >
-            <span className={'font-mono text-xs text-accent-8'}>{formula}</span>
-          </div>
+          <Formula>{formula}</Formula>
         </div>
       ) : null}
     </div>

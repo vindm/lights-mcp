@@ -26,6 +26,7 @@ export const CustomDimensionsList: React.FC<{
         <Modal show size={'2xl'} onClose={() => setEditModal(null)} title={'Edit custom dimension'}>
           <EditDimensionForm
             value={editModal}
+            dimensions={data}
             referenceValue={referenceValueRef.current}
             onSuccess={() => setEditModal(null)}
           />
@@ -38,7 +39,11 @@ export const CustomDimensionsList: React.FC<{
           onClose={() => setDuplicateModal(null)}
           title={'Create custom dimension'}
         >
-          <CreateDimensionForm value={duplicateModal} onSuccess={() => setDuplicateModal(null)} />
+          <CreateDimensionForm
+            value={duplicateModal}
+            dimensions={data}
+            onSuccess={() => setDuplicateModal(null)}
+          />
         </Modal>
       )}
       <ul className={'flex flex-col gap-y-2'}>

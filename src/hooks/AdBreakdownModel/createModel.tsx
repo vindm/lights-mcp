@@ -13,6 +13,23 @@ import { ChartType } from '#/src/types/ChartType';
 import { Breakdown } from '#/src/types/Breakdown';
 import { updateAxisColumns } from './utils/axisColumns';
 import { createBaseColumn, createColumn } from './utils/columns';
+import { modelDefaultSort } from './initModelSpecs';
+import { compileVisualizationColumns } from './utils';
+
+const clearSort = (
+  config: AdBreakdownSpecs['config'],
+  safe = false
+): AdBreakdownSpecs['config']['sort'] => {
+  if (safe) {
+    if (!config.sort || config.sort.every((sort) => sort.propertyName !== config.breakdown)) {
+      return config.sort;
+    }
+  }
+
+  const nextSort = config.sort.filter((sort) => sort.propertyName !== config.breakdown);
+
+  return nextSort.length ? nextSort : modelDefaultSort;
+};
 
 export function createModel(
   setValue: Dispatch<SetStateAction<AdBreakdownSpecs>>
@@ -32,9 +49,7 @@ export function createModel(
           ...prev.config,
           adsAccountId,
           selectedRows: undefined,
-          sort: (prev.config.sort || []).filter(
-            (sort) => sort.propertyName !== prev.config.breakdown
-          )
+          sort: clearSort(prev.config)
         }
       }));
     },
@@ -53,13 +68,15 @@ export function createModel(
           ...prev.config,
           breakdown,
           selectedRows: undefined,
-          sort: (prev.config.sort || []).filter(
-            (sort) => sort.propertyName !== prev.config.breakdown
-          )
+          sort: clearSort(prev.config, true)
         },
         columns: [
           createColumn(breakdown),
-          ...prev.columns.filter((column) => column.propertyName !== prev.config.breakdown)
+          ...compileVisualizationColumns(
+            prev.columns.filter((column) => column.propertyName !== prev.config.breakdown),
+            ChartType.TABLE,
+            breakdown
+          )
         ],
         visualizations: (
           Object.entries(prev.visualizations) as [ChartType, AdBreakdownSpecsVisualization][]
@@ -73,7 +90,11 @@ export function createModel(
                   breakdown,
                   chartType === ChartType.LINE ? AxisAssignment.SERIES : AxisAssignment.X
                 ),
-                ...data.columns.filter((column) => column.propertyName !== prev.config.breakdown)
+                ...compileVisualizationColumns(
+                  data.columns.filter((column) => prev.config.breakdown !== column.propertyName),
+                  chartType,
+                  breakdown
+                )
               ]
             }
           }),

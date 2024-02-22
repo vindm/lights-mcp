@@ -1,8 +1,10 @@
-import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import type { AdBreakdownSpecs, AdBreakdownSpecsSort } from '#/src/types/AdBreakdownModel';
+import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import type { Workspace } from '#/src/types/Workspace';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 import { createInterval } from '#/src/utils/date/createInterval';
+import { compileVisualizationColumns } from './utils';
 import {
   appendColumn,
   createBaseColumn,
@@ -24,6 +26,10 @@ export function initModelSpecs(
   return value as AdBreakdownSpecs;
 }
 
+export const modelDefaultSort: AdBreakdownSpecsSort[] = [
+  { propertyName: 'spend', direction: 'DESC' }
+];
+
 const initSpecsConfig = (value: Partial<AdBreakdownSpecs>, workspace?: Workspace) => {
   const config = value.config || (value.config = {} as AdBreakdownSpecs['config']);
 
@@ -31,7 +37,7 @@ const initSpecsConfig = (value: Partial<AdBreakdownSpecs>, workspace?: Workspace
   config.selectedRows = config.selectedRows || undefined;
   config.selectedVisualization = config.selectedVisualization || (value ? ChartType.BAR : null);
 
-  config.sort = config.sort || [{ propertyName: 'spend', direction: 'DESC' }];
+  config.sort = config.sort || modelDefaultSort;
   config.period = config.period || createInterval(14);
   config.filters = config.filters || [];
 
@@ -61,11 +67,6 @@ const initSpecsVisualizations = (value: Partial<AdBreakdownSpecs>) => {
   (Object.keys(visualizations) as ChartType[]).forEach((viz) => {
     const columns = visualizations[viz].columns;
 
-    if (viz === ChartType.GALLERY) {
-      ['assetType', 'largeThumbnailUrl'].forEach((field) => {
-        appendColumn(columns, createSeriesAxisColumn(field));
-      });
-    }
     if (viz === ChartType.LINE) {
       appendColumn(columns, createXAxisColumn('dateStart'));
       config?.breakdown && appendColumn(columns, createSeriesAxisColumn(config.breakdown));
@@ -73,9 +74,11 @@ const initSpecsVisualizations = (value: Partial<AdBreakdownSpecs>) => {
       config?.breakdown && appendColumn(columns, createXAxisColumn(config.breakdown));
     }
 
-    ['countAdId', 'thumbnailUrl'].forEach((field) => {
+    ['countAdId'].forEach((field) => {
       appendColumn(columns, createSeriesAxisColumn(field));
     });
+
+    compileVisualizationColumns(columns, viz, config?.breakdown);
   });
 };
 
@@ -87,7 +90,17 @@ const initSpecsColumns = (value: Partial<AdBreakdownSpecs>) => {
       .filter(Boolean)
       .map((field) => createBaseColumn(field || '')));
 
-  ['countAdId', 'thumbnailUrl'].forEach((field) => {
+  if (config?.selectedVisualization) {
+    value.visualizations?.[config.selectedVisualization]?.columns
+      .filter((column) => column.axisAssignment === AxisAssignment.Y)
+      .forEach((field) => {
+        appendColumn(columns, createBaseColumn(field));
+      });
+  }
+
+  ['countAdId'].forEach((field) => {
     appendColumn(columns, createBaseColumn(field));
   });
+
+  compileVisualizationColumns(columns, ChartType.TABLE, config?.breakdown);
 };

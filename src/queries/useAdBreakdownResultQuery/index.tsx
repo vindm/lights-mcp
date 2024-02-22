@@ -75,8 +75,11 @@ export function useAdBreakdownResultQuery(
     ? getAdBreakdownResultQueryKeyByPublicKey
     : getAdBreakdownResultQueryKey;
 
-  const queryKey =
-    model?.modelData && getQueryKey(model.id, model.modelData, selectedChart, hash, requestData);
+  const queryKey = useMemo(
+    () =>
+      model?.modelData && getQueryKey(model.id, model.modelData, selectedChart, hash, requestData),
+    [model.id, model.modelData, selectedChart, hash, requestData]
+  );
 
   const query = useQuery<
     AdBreakdownResult,
@@ -103,6 +106,7 @@ export function useAdBreakdownResultQuery(
         }),
     refetchOnWindowFocus: opts?.refetchOnWindowFocus
   });
+
   const lastData = useRef(query.data);
 
   useEffect(() => {

@@ -15,8 +15,8 @@ export const useTableRowsSelection = function <TData>(props: {
 
     model.setSelectedRows(
       [...items].sort((a, b) => {
-        return rows.findIndex((row) => row.original[breakdown] === a.breakDown) >
-          rows.findIndex((row) => row.original[breakdown] === b.breakDown)
+        return rows.findIndex((row) => row.original[breakdown] === a[breakdown]) >
+          rows.findIndex((row) => row.original[breakdown] === b[breakdown])
           ? 1
           : -1;
       })

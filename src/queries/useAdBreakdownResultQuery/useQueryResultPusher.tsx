@@ -22,5 +22,5 @@ export function useQueryResultPusher(workflowId?: string, queryKey?: any[]) {
 
       return unsubscribe;
     }
-  }, [workflowId, queryKey]);
+  }, [workflowId, queryKey?.join('')]);
 }

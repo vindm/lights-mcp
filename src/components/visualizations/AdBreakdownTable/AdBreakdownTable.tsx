@@ -44,8 +44,7 @@ import { TableCellSummaryTip } from './summary/TableCellSummaryTip';
 import { useTableSort } from './useTableSort';
 import { useTableRowsSelection } from './useTableRowsSelection';
 import { AdBreakdownTableBar } from './AdBreakdownTableBar';
-import { ItemSelectionCheckbox } from './ItemSelectionCheckbox';
-import { AllItemsSelectionCheckbox } from './AllItemsSelectionCheckbox';
+import { AllItemsSelectionCheckbox, ItemSelectionCheckbox } from './ItemSelectionCheckbox';
 import { MeasurementSelectionCheckbox } from './MeasurementSelectionCheckbox';
 import { TablePagination } from './TablePagination';
 import { TableCell } from './TableCell';
@@ -136,7 +135,11 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
       dataFields.map((it: ModelField, i: number) =>
         columnHelper.accessor(it.propertyName, {
           size: getFieldDefaultColumnSize(i, dataFields, width),
-          meta: { label: it.name, tip: getMetricCardDataFromField(it) },
+          meta: {
+            label: it.name,
+            field: it,
+            tip: getMetricCardDataFromField(it)
+          },
           header: it.name,
           cell: (info) => {
             const value = info.getValue();
@@ -261,7 +264,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
                             <AllItemsSelectionCheckbox
                               isLoading={showHeaderPlaceholder}
                               isDisabled={disabled}
-                              label={(header.column.columnDef.meta as { label: string })?.label}
+                              field={(header.column.columnDef.meta as { field: ModelField })?.field}
                               visualizedItems={selectedRows}
                               onChange={handleAllRowsSelection}
                             />

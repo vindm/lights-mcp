@@ -103,7 +103,10 @@ export const GalleryChart = (props: GalleryChartProps) => {
           };
 
           return (
-            <div key={item[xKey]} className={'rounded border border-neutral-2 hover:bg-gray-100'}>
+            <div
+              key={item[xKey] + item.assetType}
+              className={'rounded border border-neutral-2 hover:bg-gray-100'}
+            >
               {includeThumbnail ? (
                 <div className={'bg-gray-50 relative'}>
                   <Thumbnail

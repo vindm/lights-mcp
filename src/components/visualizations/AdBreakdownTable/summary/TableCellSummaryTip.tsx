@@ -12,7 +12,7 @@ export const TableCellSummaryTip: React.FC<{
   const field = summary[id];
   const avg = (field?.avg || 0) as number;
   const diff = Math.ceil(Math.abs((value - avg) / avg) * 100);
-  const positive = field.shouldBeMore ? value > avg : avg > value;
+  const positive = field?.shouldBeMore ? value > avg : avg > value;
 
   return summary[id] ? (
     <span>

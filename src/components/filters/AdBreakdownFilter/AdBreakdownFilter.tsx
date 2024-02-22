@@ -8,6 +8,7 @@ import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { useAdBreakdownFilters } from './useAdBreakdownFilters';
 import { AdBreakdownFilterLabel } from './AdBreakdownFilterLabel';
 import { AdBreakdownFilterCondition } from './AdBreakdownFilterCondition';
+import { Formula } from '#/src/components/Formula';
 
 export const AdBreakdownFilter: React.FC<
   Omit<DropdownProps, 'children'> & {
@@ -133,9 +134,7 @@ const FilterTip: React.FC<{ children: React.ReactNode }> = (props) => {
   return (
     <div className={'flex flex-col gap-y-1'}>
       <span className={'text-white text-sm font-semibold'}>Filter by</span>
-      <div className={'block bg-accent-8/[.05] rounded border border-accent-7/20 px-1.5 py-1 mt-1'}>
-        <span className={'font-mono text-xs text-accent-8'}>{props.children}</span>
-      </div>
+      <Formula>{props.children}</Formula>
     </div>
   );
 };

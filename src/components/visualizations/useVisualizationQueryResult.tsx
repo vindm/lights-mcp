@@ -34,9 +34,8 @@ const getState = (
   getKeys?: (state: VisualizationState) => string[]
 ) => {
   const state = {} as VisualizationState;
-  const visualizedItems = model.modelData.config.selectedRows || [];
 
-  state.selectedRows = visualizedItems;
+  state.selectedRows = model.modelData.config.selectedRows || [];
   state.loadedBreakdown = model.modelData.config.breakdown;
   state.includeThumbnail = model.includeThumbnail();
   state.visualization = model.modelData.visualizations[type];
@@ -47,24 +46,7 @@ const getState = (
     .filter((column) => !['countAdId', 'thumbnailUrl'].includes(column.propertyName))
     .map((column) => column.propertyName);
 
-  state.data = prepareDataForVisualization(
-    queryResult
-      .map((fetched) => {
-        const selected = visualizedItems.find(
-          (visualizedItem) => visualizedItem === fetched[state.loadedBreakdown]
-        );
-
-        return typeof selected === 'string'
-          ? {
-              breakDown: selected || 'None',
-              [state.loadedBreakdown]: selected || 'None',
-              ...fetched
-            }
-          : null;
-      })
-      .filter(Boolean)
-  );
-
+  state.data = prepareDataForVisualization(queryResult);
   state.keys = getKeys?.(state) || state.measurements || [];
 
   return state;

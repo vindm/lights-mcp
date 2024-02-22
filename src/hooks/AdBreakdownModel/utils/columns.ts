@@ -42,29 +42,41 @@ export const createBaseColumn = (
 export const createSeriesAxisColumn = (
   field: Partial<AdBreakdownSpecsColumn> | AdBreakdownSpecsColumn['propertyName']
 ): AdBreakdownSpecsColumn => {
+  field = createBaseColumn(field);
   return {
-    ...createBaseColumn(field),
+    propertyName: field.propertyName ?? '',
+    name: field.name ?? null,
+    timeBucket: field.timeBucket ?? null,
+    axisAssignment: AxisAssignment.SERIES,
     fromTableColumns: true,
-    axisAssignment: AxisAssignment.SERIES
+    aggregationType: field.aggregationType ?? null
   };
 };
 
 export const createXAxisColumn = (
   field: Partial<AdBreakdownSpecsColumn> | AdBreakdownSpecsColumn['propertyName']
 ): AdBreakdownSpecsColumn => {
+  field = createBaseColumn(field);
   return {
-    ...createBaseColumn(field),
+    propertyName: field.propertyName ?? '',
+    name: field.name ?? null,
+    timeBucket: field.timeBucket ?? null,
+    axisAssignment: AxisAssignment.X,
     fromTableColumns: true,
-    axisAssignment: AxisAssignment.X
+    aggregationType: field.aggregationType ?? null
   };
 };
 
 export const createYAxisColumn = (
   field: Partial<AdBreakdownSpecsColumn> | AdBreakdownSpecsColumn['propertyName']
 ): AdBreakdownSpecsColumn => {
+  field = createBaseColumn(field);
   return {
-    ...createBaseColumn(field),
+    propertyName: field.propertyName ?? '',
+    name: field.name ?? null,
+    timeBucket: field.timeBucket ?? null,
+    axisAssignment: AxisAssignment.Y,
     fromTableColumns: true,
-    axisAssignment: AxisAssignment.Y
+    aggregationType: field.aggregationType ?? null
   };
 };

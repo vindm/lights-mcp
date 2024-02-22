@@ -3,22 +3,30 @@ import { TooltipProps } from '#/packages/ui';
 
 export type TooltipConfigProps = TooltipProps & { id?: string; content: React.ReactNode };
 
-export const getToolTip = (props: { tip?: React.ReactNode | TooltipConfigProps; id: string }) => {
-  const { tip, id } = props;
+export const composeTooltipRenderProps = (props: {
+  id: string;
+  tip?: React.ReactNode | Partial<TooltipConfigProps>;
+  tipProps?: Partial<TooltipConfigProps>;
+}): TooltipConfigProps | null => {
+  const { tip, tipProps, id } = props;
 
   return tip
     ? {
         id,
         ...((typeof tip === 'object' && tip?.content
           ? tip
-          : { content: tip }) as TooltipConfigProps)
+          : { content: tip }) as TooltipConfigProps),
+        ...(tipProps || {})
       }
     : null;
 };
 
-export const useToolTip = (tip) => {
+export const useToolTip = (
+  tip: React.ReactNode | Partial<TooltipConfigProps>,
+  tipProps?: Partial<TooltipConfigProps>
+) => {
   const id = useId();
-  const tooltip = getToolTip({ tip, id });
+  const tooltip = composeTooltipRenderProps({ id, tip, tipProps });
 
   return tooltip;
 };
