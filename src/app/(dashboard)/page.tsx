@@ -1,6 +1,6 @@
-import React from 'react';
-import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
+import React, { Suspense } from 'react';
 import type { AxiosError } from 'axios';
+import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import getQueryClient from '#/src/utils/getQueryClient';
 import { serverFetch } from '#/src/api/serverFetch';
 import type { AdsAccount } from '#/src/types/Workspace';
@@ -9,29 +9,34 @@ import {
   getAdAccountsQueryKey,
   getAdAccountsQueryUrl
 } from '#/src/queries/useAdAccountsQuery';
-import { getWorkspaceId } from '#/src/api/serverSessionWorkspace';
-import DashboardHomePageContent from './content';
+import { getSessionWorkspaceId } from '#/src/api/session/workspace';
+import { DashboardHome, DashboardHomeContent } from './content';
 
 export const dynamic = 'force-dynamic';
 
-export default async function DashboardHomePage() {
+async function DashboardHomePage() {
   const queryClient = getQueryClient();
-  const workspaceId = await getWorkspaceId();
+  const workspaceId = await getSessionWorkspaceId();
 
   if (workspaceId) {
     // ad accounts
     await queryClient.prefetchQuery<AdsAccount[], AxiosError, AdsAccount[], AdAccountsQueryKey>({
       queryKey: getAdAccountsQueryKey(workspaceId),
-      queryFn: ({ queryKey }) =>
-        serverFetch(getAdAccountsQueryUrl(queryKey[1]), {
-          init: { next: { revalidate: 60 * 10 } }
-        })
+      queryFn: ({ queryKey }) => serverFetch(getAdAccountsQueryUrl(queryKey[1]))
     });
   }
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <DashboardHomePageContent />
+      <DashboardHome />
     </HydrationBoundary>
+  );
+}
+
+export default async function Page() {
+  return (
+    <Suspense fallback={<DashboardHomeContent />}>
+      <DashboardHomePage />
+    </Suspense>
   );
 }

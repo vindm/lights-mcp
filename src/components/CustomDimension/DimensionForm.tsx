@@ -16,7 +16,8 @@ export type DimensionFormProps = {
   onSubmit: (form: FieldValues) => Promise<CustomDimension>;
   mode?: 'create' | 'edit';
   referenceValue?: string;
-  dimensions: CustomDimension[];
+  invalidNames?: string[];
+  dimensions?: CustomDimension[];
 };
 
 const valueErrors = {
@@ -84,7 +85,8 @@ export const DimensionForm: React.FC<DimensionFormProps> = (props) => {
             {...register('name', {
               required: true,
               validate: {
-                unique: (fieldValue) => !invalidNames.includes(fieldValue)
+                unique: (fieldValue) =>
+                  !invalidNames || !invalidNames.includes(fieldValue?.toLowerCase().trim() || '')
               }
             })}
           />
@@ -144,9 +146,9 @@ export const DimensionForm: React.FC<DimensionFormProps> = (props) => {
                 index={index}
                 control={control}
                 errors={errors}
-                invalidNames={watchExpressions
+                invalidNames={(watchExpressions as DimensionFilterExpression[])
                   .filter((item, i) => i !== index)
-                  .map((item) => item.groupName)}
+                  .map((item) => item.groupName.toLowerCase().trim())}
                 referenceValue={referenceValue}
                 register={register}
                 watch={watch}
@@ -160,9 +162,9 @@ export const DimensionForm: React.FC<DimensionFormProps> = (props) => {
                 index={index}
                 control={control}
                 errors={errors}
-                invalidNames={watchExpressions
-                  .filter((item, i) => i !== index)
-                  .map((item) => item.expression)}
+                invalidNames={(watchExpressions as DimensionSqlExpression[])
+                  ?.filter((item, i) => i !== index)
+                  .map((item) => item.expression.toLowerCase().trim())}
                 referenceValue={referenceValue}
                 register={register}
                 watch={watch}

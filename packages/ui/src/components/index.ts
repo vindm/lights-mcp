@@ -20,5 +20,6 @@ export * from './Spinner';
 export * from './Switch';
 export * from './Tabs';
 export * from './TextInput';
+export * from './Toast';
 export * from './Tooltip';
 export * from './Video';

@@ -11,9 +11,15 @@ import { ActionButton, ActionButtonProps } from '#/src/components/ActionButton';
 import { AdAccountList } from '#/src/components/AdAccountList/AdAccountList';
 import { useAdAccountsQuery } from '#/src/queries/useAdAccountsQuery';
 
-function DashboardHomePageContent() {
+export function DashboardHome() {
   const navigate = useRouter();
   const { data, isLoading } = useAdAccountsQuery();
+
+  return <DashboardHomeContent navigate={navigate} data={data} isLoading={isLoading} />;
+}
+
+export function DashboardHomeContent(props) {
+  const { navigate, data, isLoading } = props;
 
   return (
     <div className={''}>
@@ -88,5 +94,3 @@ const NewReportActionButton: React.FC<ActionButtonProps> = (props) => {
     />
   );
 };
-
-export default DashboardHomePageContent;

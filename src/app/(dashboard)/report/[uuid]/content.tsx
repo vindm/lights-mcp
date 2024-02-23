@@ -1,20 +1,21 @@
 'use client';
-import React, { useEffect } from 'react';
+import React, { ChangeEventHandler, useEffect } from 'react';
 import ContentEditable, { ContentEditableEvent } from 'react-contenteditable';
-import { Report } from '#/src/components/Report/Report';
-import { PageHeader } from '#/src/components/Page/PageHeader';
-import { Skeleton, useDebouncedAsync, useWhyDidYouUpdate } from '#/packages/ui';
-import { ShareReportButton } from '#/src/components/Report/ShareReportButton';
-import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import { Skeleton, useDebouncedAsync } from '#/packages/ui';
+import type { ContentItem } from '#/src/types/ContentItem';
+import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { useContentItemQuery } from '#/src/queries/useContentItemQuery';
 import {
   useUpdateContentItemSpecsMutation,
   useUpdateContentItemDescriptionMutation,
   useUpdateContentItemNameMutation
 } from '#/src/queries/useContentItemMutation';
+import { PageHeader } from '#/src/components/Page/PageHeader';
+import { Report } from '#/src/components/Report/Report';
+import { ShareReportButton } from '#/src/components/Report/ShareReportButton';
 
 type PageProps = {
-  params: {
+  params?: {
     uuid: string;
   };
 };
@@ -22,7 +23,7 @@ type PageProps = {
 export function DashboardReport(props: PageProps) {
   const nameInputRef = React.useRef<HTMLInputElement>(null);
 
-  const uuid = props.params.uuid;
+  const uuid = props.params?.uuid;
 
   const { data: report, isError, error } = useContentItemQuery(uuid);
 
@@ -65,28 +66,60 @@ export function DashboardReport(props: PageProps) {
   }
 
   return (
+    <DashboardReportContent
+      isLoading={isLoading}
+      report={report}
+      nameInputRef={nameInputRef}
+      onNameChange={debouncedNameOnChange}
+      onDescriptionChange={debouncedUpdateDescription}
+      data={data}
+      updateFunction={updateData.mutateAsync}
+    />
+  );
+}
+
+export function DashboardReportContent(props: {
+  isLoading: boolean;
+  report?: ContentItem;
+  nameInputRef?: React.RefObject<HTMLInputElement>;
+  onNameChange?: ChangeEventHandler<HTMLInputElement>;
+  onDescriptionChange?: (event: ContentEditableEvent) => void;
+  data?: AdBreakdownSpecs;
+  updateFunction?: (data: AdBreakdownSpecs) => void;
+}) {
+  const {
+    isLoading,
+    report,
+    nameInputRef,
+    onNameChange,
+    onDescriptionChange,
+    data,
+    updateFunction
+  } = props;
+
+  return (
     <div className='relative'>
       <PageHeader
         title={
-          <Skeleton active={isLoading}>
+          <Skeleton active={isLoading} width={'250px'}>
             <div className={'flex-1 max-w-full'}>
               <input
-                className='flex-1 w-full bg-transparent text-2xl border-0 p-0 font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none focus:ring-0'
+                className='flex-1 w-full bg-transparent text-2xl md:text-3xl lg:text-4xl border-0 p-0 font-bold leading-none tracking-tight text-gray-900 outline-none focus:ring-0'
                 ref={nameInputRef}
                 placeholder={report?.name == '' ? 'Untitled' : undefined}
-                onChange={debouncedNameOnChange}
+                onChange={onNameChange}
                 defaultValue={report?.name}
               />
             </div>
           </Skeleton>
         }
         subtitle={
-          <Skeleton active={isLoading}>
+          <Skeleton active={isLoading} width={'400px'}>
             <ContentEditable
               html={report?.description || ''}
               placeholder={'Add description...'}
-              onChange={debouncedUpdateDescription}
-              className='outline-none [&>span]:!font-sans [&>span]:!text-sm [&>span]:!text-gray-500 cursor-text'
+              onChange={onDescriptionChange}
+              className='outline-none [&>span]:!font-sans [&>span]:!text-sm [&>span]:!text-gray-500 cursor-text leading-6'
             />
           </Skeleton>
         }
@@ -98,10 +131,11 @@ export function DashboardReport(props: PageProps) {
       />
 
       <Report
+        key={report?.id}
+        id={report?.id as ContentItem['id']}
         loading={isLoading}
-        id={report?.id}
-        block={isLoading ? null : data}
-        updateFunction={updateData.mutateAsync}
+        block={isLoading ? undefined : data}
+        updateFunction={updateFunction}
       />
     </div>
   );

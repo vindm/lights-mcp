@@ -8,8 +8,7 @@ import { ChartSwitcher } from './ChartSwitcher';
 import { EmptyFilteredChart } from './EmptyFilteredChart';
 import { NoMetricsSelected, NoRowsSelected } from './EmptyChart';
 
-export interface ChartLayoutProps {
-  children: React.ReactNode;
+export interface ChartLayoutProps extends React.ComponentProps<'div'> {
   model?: AdBreakdownModel;
   chartOptions?: React.ReactNode | React.ReactNode[];
   selectedChartType?: ChartType;
@@ -18,10 +17,8 @@ export interface ChartLayoutProps {
   isLoading?: boolean;
   isInitialLoading?: boolean;
   showPlaceholder?: boolean;
-  className?: string;
   width?: number;
   height?: number;
-  style?: any;
 }
 
 export function ChartLayout(props: ChartLayoutProps) {
@@ -47,8 +44,8 @@ export function ChartLayout(props: ChartLayoutProps) {
 
   return (
     <div className={classNames('mt-6')} {...rest}>
-      <div className='flex items-start p-2 gap-6 border border-neutral-2 bg-gray-50 rounded'>
-        {chartOptions || <span className='flex-1' />}
+      <div className='flex items-start p-2 gap-6 border border-neutral-2 bg-gray-50 rounded justify-between'>
+        {chartOptions || <Skeleton size={'sm'} width={'150px'} />}
         <Skeleton active={!model}>
           <ChartSwitcher value={selectedChartType} onChange={model?.setChartType.bind(model)} />
         </Skeleton>

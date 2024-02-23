@@ -2,7 +2,7 @@ import React, { Suspense } from 'react';
 import Script from 'next/script';
 import type { Metadata } from 'next';
 import Providers from '#/src/app/providers';
-import { getWorkspaceId } from '#/src/api/serverSessionWorkspace';
+import { getSessionWorkspaceId } from '#/src/api/session/workspace';
 import '../styles/globals.css';
 
 export const metadata: Metadata = {
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const session = { workspaceId: await getWorkspaceId() };
+  const session = { workspaceId: await getSessionWorkspaceId() };
 
   return (
     <html lang='en'>

@@ -1,5 +1,6 @@
 'use client';
 import React, { useState } from 'react';
+import { PlusIcon } from '@heroicons/react/20/solid';
 import { Button, Modal, Spinner } from '#/packages/ui';
 import { useCustomBreakdownQuery } from '#/src/queries/useCustomDimensionsQuery';
 import { PageHeader } from '#/src/components/Page/PageHeader';
@@ -9,7 +10,6 @@ import {
   CustomDimensionsEmptyList,
   CustomDimensionsList
 } from '#/src/components/CustomDimension/DimensionsList';
-import { PlusIcon } from '@heroicons/react/20/solid';
 
 export function PageContent() {
   const { data, isLoading, isSuccess } = useCustomBreakdownQuery();
@@ -28,7 +28,12 @@ export function PageContent() {
           onClose={() => setAddModal(false)}
           title={'Create custom dimension'}
         >
-          <CreateDimensionForm dimensions={data} onSuccess={() => setAddModal(false)} />
+          <CreateDimensionForm
+            dimensions={data}
+            onSuccess={() => {
+              setAddModal(false);
+            }}
+          />
         </Modal>
       )}
 

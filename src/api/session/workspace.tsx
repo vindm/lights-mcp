@@ -17,12 +17,12 @@ import {
 
 const workspaceIdCookieName = 'workspaceId';
 
-export async function getWorkspaceId(): Promise<string | undefined> {
+export async function getSessionWorkspaceId(): Promise<string | undefined> {
   return cookies().get(workspaceIdCookieName)?.value;
 }
 
-export async function getServerSessionWorkspace(queryClient: QueryClient) {
-  const workspaceId = await getWorkspaceId();
+export async function getSessionWorkspace(queryClient: QueryClient) {
+  const workspaceId = await getSessionWorkspaceId();
 
   let res: any[];
 
@@ -30,19 +30,15 @@ export async function getServerSessionWorkspace(queryClient: QueryClient) {
     // fetchQuery throws errors (as opposed to prefetchQuery, which does not)
     res = await Promise.all([
       workspaceId &&
+        // workspace data
         queryClient.fetchQuery<Workspace, DefaultError, Workspace, WorkspaceQueryKey>({
           queryKey: getWorkspaceQueryKey(workspaceId),
-          queryFn: ({ queryKey }) =>
-            serverFetch(getWorkspaceQueryUrl(queryKey[1]), {
-              init: { next: { revalidate: 60 * 15 } }
-            })
+          queryFn: ({ queryKey }) => serverFetch(getWorkspaceQueryUrl(queryKey[1]))
         }),
-      await queryClient.fetchQuery<Workspace[], DefaultError, Workspace[], WorkspacesQueryKey>({
+      // workspaces data
+      queryClient.fetchQuery<Workspace[], DefaultError, Workspace[], WorkspacesQueryKey>({
         queryKey: getWorkspacesQueryKey(),
-        queryFn: () =>
-          serverFetch(getWorkspacesQueryUrl(), {
-            init: { next: { revalidate: 60 * 60 } }
-          })
+        queryFn: () => serverFetch(getWorkspacesQueryUrl())
       })
     ]);
   } catch (e) {

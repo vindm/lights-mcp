@@ -1,10 +1,12 @@
 'use client';
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { classNames, useResizableElement } from '#/packages/ui';
 import { Bars3Icon } from '@heroicons/react/24/outline';
 import { MobileSidebar } from '../MobileSidebar';
 import { DesktopSidebar } from '../DesktopSidebar';
+import { PageMain } from '#/src/components/Page/PageLayout/PageMain';
+import { PageFallback } from '#/src/components/Page/PageFallback';
 
 interface PageLayoutProps {
   children: React.ReactNode;
@@ -81,7 +83,9 @@ export default function PageLayout(props: PageLayoutProps) {
           </div>
         </div>
 
-        <main className='bg-white p-6 lg:p-10'>{children}</main>
+        <PageMain>
+          <Suspense fallback={<PageFallback />}>{children}</Suspense>
+        </PageMain>
       </div>
     </div>
   );

@@ -20,7 +20,9 @@
     "@heroicons/react": "^2.0.18",
     "@internationalized/date": "^3.4.0",
     "@minoru/react-dnd-treeview": "^3.4.4",
+    "@monaco-editor/react": "^4.6.0",
     "@next/bundle-analyzer": "^14.1.0",
+    "@react-aria/toast": "^3.0.0-beta.10",
     "@segment/analytics-next": "^1.62.0",
     "@tailwindcss/forms": "^0.5.3",
     "@tailwindcss/typography": "^0.5.10",
@@ -85,6 +87,7 @@
   "devDependencies": {
     "@babel/preset-env": "^7.23.6",
     "@babel/preset-react": "^7.23.3",
+    "@react-stately/toast": "^3.0.0-beta.2",
     "@tanstack/eslint-plugin-query": "^5.17.20",
     "@testing-library/jest-dom": "^6.1.5",
     "@testing-library/react": "^14.1.2",

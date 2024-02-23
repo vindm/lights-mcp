@@ -8,6 +8,7 @@ import { Amplify } from 'aws-amplify';
 import amplifyConfig from '#/src/config/amplifyConfig';
 import { SessionProvider } from '#/src/context/session/SessionContext';
 import { AnalyticsProvider } from '#/src/app/analytics';
+import { ToastProvider } from '#/packages/ui';
 
 Amplify.configure(amplifyConfig, { ssr: true });
 
@@ -34,13 +35,24 @@ if (['production', 'preview'].includes(process.env.NEXT_PUBLIC_VERCEL_ENV)) {
 }
 
 export default function Providers({ children, session }) {
-  const [queryClient] = useState(() => new QueryClient());
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            staleTime: 10000
+          }
+        }
+      })
+  );
 
   return (
     <AnalyticsProvider writeKey={process.env.NEXT_PUBLIC_SEGMENT_WRITE_KEY}>
       <FlagProvider>
         <QueryClientProvider client={queryClient}>
-          <SessionProvider session={session}>{children}</SessionProvider>
+          <SessionProvider session={session}>
+            <ToastProvider>{children}</ToastProvider>
+          </SessionProvider>
         </QueryClientProvider>
       </FlagProvider>
     </AnalyticsProvider>

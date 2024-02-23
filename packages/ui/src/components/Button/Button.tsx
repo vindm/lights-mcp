@@ -24,7 +24,7 @@ export interface ButtonProps extends AriaButtonProps {
   size?: ButtonSize;
   color?: ButtonColor;
   weight?: ButtonWeight;
-  type?: 'button' | 'submit';
+  type?: 'button' | 'submit' | 'reset';
   isStatic?: boolean;
   isActive?: boolean;
   isLoading?: boolean;

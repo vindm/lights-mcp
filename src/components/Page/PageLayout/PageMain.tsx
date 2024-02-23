@@ -1,0 +1,20 @@
+'use client';
+
+import React, { useContext } from 'react';
+import { ParentSize } from '@visx/responsive';
+import { classNames } from '#/packages/ui/src/utils/classNames';
+
+export const PageMain: React.FC<React.ComponentProps<'main'>> = (props) => (
+  <main {...props} className={classNames('bg-white p-6 lg:p-10', props.className)}>
+    <ParentSize>
+      {(parent) => (
+        <PageMainSizeContext.Provider value={{ width: parent.width }}>
+          {props.children}
+        </PageMainSizeContext.Provider>
+      )}
+    </ParentSize>
+  </main>
+);
+
+export const PageMainSizeContext = React.createContext({ width: 0 });
+export const usePageMainSize = () => useContext(PageMainSizeContext);

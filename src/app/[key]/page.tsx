@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import type { Metadata, ResolvingMetadata } from 'next';
 import { DefaultError, dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import getQueryClient from '#/src/utils/getQueryClient';
@@ -32,9 +32,7 @@ export async function generateMetadata(
   const id = params.key;
 
   const previousTitle = (await parent).title?.absolute || '';
-  const res: ContentItemByPublicKey = await serverFetch(getContentItemByPublicKeyQueryUrl(id), {
-    init: { next: { revalidate: 30 } }
-  });
+  const res: ContentItemByPublicKey = await serverFetch(getContentItemByPublicKeyQueryUrl(id));
 
   return {
     title: [res.item.name, previousTitle].filter(Boolean).join(' | ')
@@ -75,8 +73,10 @@ export default async function PublicReportPage(props: PageProps) {
   }
 
   return (
-    <HydrationBoundary state={dehydrate(queryClient)}>
-      <PublicReport {...props} />
-    </HydrationBoundary>
+    <Suspense fallback={'LOADING'}>
+      <HydrationBoundary state={dehydrate(queryClient)}>
+        <PublicReport {...props} />
+      </HydrationBoundary>
+    </Suspense>
   );
 }

@@ -52,7 +52,7 @@ export function DimensionValueDefinition(props) {
           {...register(`expressions.${index}.groupName`, {
             required: true,
             validate: {
-              unique: (value) => !invalidNames.includes(value)
+              unique: (value) => !invalidNames.includes(value?.toLowerCase().trim() || '')
             }
           })}
         />

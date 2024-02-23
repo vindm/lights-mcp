@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import type { Metadata, ResolvingMetadata } from 'next';
 import { DefaultError, dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import getQueryClient from '#/src/utils/getQueryClient';
@@ -15,7 +15,7 @@ import {
 } from '#/src/queries/useModelFieldsQuery';
 import type { ModelField } from '#/src/types/ModelField';
 import type { ContentItem } from '#/src/types/ContentItem';
-import { DashboardReport } from './report';
+import { DashboardReport, DashboardReportContent } from './content';
 
 type PageProps = {
   params: {
@@ -32,16 +32,14 @@ export async function generateMetadata(
   const id = params.uuid;
 
   const previousTitle = (await parent).title?.absolute || '';
-  const report: ContentItem = await serverFetch(getContentItemQueryUrl(id), {
-    init: { next: { revalidate: 30 } }
-  });
+  const report: ContentItem = await serverFetch(getContentItemQueryUrl(id));
 
   return {
     title: [report.name, previousTitle].filter(Boolean).join(' | ')
   };
 }
 
-export default async function DashboardReportPage(props: PageProps) {
+async function DashboardReportPage(props: PageProps) {
   const queryClient = getQueryClient();
 
   let report;
@@ -69,10 +67,7 @@ export default async function DashboardReportPage(props: PageProps) {
       adsAccountId &&
         queryClient.prefetchQuery<ModelField[], DefaultError, ModelField[], ModelFieldsQueryKey>({
           queryKey: getModelFieldsQueryKey(adsAccountId),
-          queryFn: ({ queryKey }) =>
-            serverFetch(getModelFieldsQueryUrl(queryKey[1]), {
-              init: { next: { revalidate: 60 * 10 } }
-            })
+          queryFn: ({ queryKey }) => serverFetch(getModelFieldsQueryUrl(queryKey[1]))
         })
     ]);
   }
@@ -81,5 +76,13 @@ export default async function DashboardReportPage(props: PageProps) {
     <HydrationBoundary state={dehydrate(queryClient)}>
       <DashboardReport {...props} />
     </HydrationBoundary>
+  );
+}
+
+export default async function Page(props: PageProps) {
+  return (
+    <Suspense fallback={<DashboardReportContent isLoading={true} />}>
+      <DashboardReportPage {...props} />
+    </Suspense>
   );
 }

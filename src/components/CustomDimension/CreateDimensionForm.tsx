@@ -20,7 +20,7 @@ export const CreateDimensionForm: React.FC<
     [createCustomBreakdown, onSuccess]
   );
 
-  const invalidNames = props.dimensions.map((dimension) => dimension.name);
+  const invalidNames = props.dimensions?.map((dimension) => dimension.name.toLowerCase().trim());
 
   return <DimensionForm {...rest} onSubmit={formHandler} invalidNames={invalidNames} />;
 };
