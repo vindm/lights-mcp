@@ -1,15 +1,15 @@
 'use client';
 import React, { useMemo } from 'react';
+import { format } from 'date-fns';
 import { curveCatmullRom } from '@visx/curve';
-import { classNames, objectHash, Skeleton } from '#/packages/ui';
 import { scaleLinear, scaleTime } from '@visx/scale';
 import { useTooltip, useTooltipInPortal } from '@visx/tooltip';
 import { localPoint } from '@visx/event';
 import { AxisBottom, AxisLeft } from '@visx/axis';
-import { timeFormat } from 'd3-time-format';
 import { Group } from '@visx/group';
 import { Bar, Circle } from '@visx/shape';
 import { voronoi } from '@visx/voronoi';
+import { classNames, objectHash, Skeleton } from '#/packages/ui';
 import { ChartType } from '#/src/types/ChartType';
 import type { ModelField } from '#/src/types/ModelField';
 import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
@@ -49,6 +49,7 @@ type LineChartProps = {
 };
 
 const hoveredCircleWidth = 16;
+const tickWidth = 70;
 
 export const LineChart = (props: LineChartProps) => {
   const { model, modelFields, measurementOptions, openMedia, openData, countAdId, disabled } =
@@ -118,7 +119,7 @@ export const LineChart = (props: LineChartProps) => {
 
   const margin = { top: 54, bottom: 40, left: 45, right: hoveredCircleWidth };
   const dynamicWidth = Math.max(
-    Math.max(keys.length * 70 + margin.right, props.width - margin.left),
+    Math.max(keys.length * tickWidth + margin.right, props.width - margin.left),
     keys.length * 100 + (keys.length - 1) * 24
   );
   const footerHeight = includeThumbnail ? 102 : 65;
@@ -255,9 +256,16 @@ export const LineChart = (props: LineChartProps) => {
                     visibility: showPlaceholder ? 'hidden' : undefined
                   })}
                   tickValues={xDomain}
-                  tickFormat={(v: any, i) =>
-                    dynamicWidth > xDomain.length * 70 || i % 2 === 0 ? timeFormat('%b %d')(v) : ''
-                  }
+                  tickFormat={(v: any, i) => {
+                    if (
+                      dynamicWidth > xDomain.length * tickWidth ||
+                      i % Math.floor(tickWidth / (dynamicWidth / xDomain.length)) === 0
+                    ) {
+                      return format(v, 'MMM d');
+                    }
+
+                    return '';
+                  }}
                 />
 
                 <Group top={margin.top} left={8}>
@@ -389,7 +397,7 @@ export const LineChart = (props: LineChartProps) => {
           >
             <div className={'flex items-center gap-x-1'}>
               <div className={'grow'}>Date</div>
-              <div>{timeFormat('%b %d')(tooltipData?.[xKey])}</div>
+              <div>{tooltipData?.[xKey] && format(tooltipData?.[xKey], 'MMM d')}</div>
             </div>
             <div className={'flex items-center gap-x-1'}>
               <div className={'grow'}>{firstMeasurementLabel}</div>
