@@ -20,7 +20,6 @@
     "@heroicons/react": "^2.0.18",
     "@internationalized/date": "^3.4.0",
     "@minoru/react-dnd-treeview": "^3.4.4",
-    "@monaco-editor/react": "^4.6.0",
     "@next/bundle-analyzer": "^14.1.0",
     "@react-aria/toast": "^3.0.0-beta.10",
     "@segment/analytics-next": "^1.62.0",
