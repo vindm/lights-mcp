@@ -78,7 +78,7 @@ const initSpecsVisualizations = (value: Partial<AdBreakdownSpecs>) => {
       appendColumn(columns, createSeriesAxisColumn(field));
     });
 
-    compileVisualizationColumns(columns, viz, config?.breakdown);
+    visualizations[viz].columns = compileVisualizationColumns(columns, viz, config?.breakdown);
   });
 };
 
@@ -102,5 +102,5 @@ const initSpecsColumns = (value: Partial<AdBreakdownSpecs>) => {
     appendColumn(columns, createBaseColumn(field));
   });
 
-  compileVisualizationColumns(columns, ChartType.TABLE, config?.breakdown);
+  value.columns = compileVisualizationColumns(columns, ChartType.TABLE, config?.breakdown);
 };
