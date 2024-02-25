@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import React from 'react';
 import type { AxiosError } from 'axios';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import getQueryClient from '#/src/utils/getQueryClient';
@@ -10,11 +10,11 @@ import {
   getAdAccountsQueryUrl
 } from '#/src/queries/useAdAccountsQuery';
 import { getSessionWorkspaceId } from '#/src/api/session/workspace';
-import { DashboardHome, DashboardHomeContent } from './content';
+import { DashboardHome } from './content';
 
 export const dynamic = 'force-dynamic';
 
-async function DashboardHomePage() {
+export default async function DashboardHomePage() {
   const queryClient = getQueryClient();
   const workspaceId = await getSessionWorkspaceId();
 
@@ -30,13 +30,5 @@ async function DashboardHomePage() {
     <HydrationBoundary state={dehydrate(queryClient)}>
       <DashboardHome />
     </HydrationBoundary>
-  );
-}
-
-export default async function Page() {
-  return (
-    <Suspense fallback={<DashboardHomeContent />}>
-      <DashboardHomePage />
-    </Suspense>
   );
 }

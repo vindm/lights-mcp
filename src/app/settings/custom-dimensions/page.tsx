@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import React from 'react';
 import { DefaultError, dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import getQueryClient from '#/src/utils/getQueryClient';
 import type { CustomDimension } from '#/src/types/CustomDimension';
@@ -9,7 +9,6 @@ import {
   getCustomBreakdownsQueryKey,
   getCustomBreakdownsQueryUrl
 } from '#/src/queries/useCustomDimensionsQuery';
-import { PageFallback } from '#/src/components/Page/PageFallback';
 import { PageContent } from './content';
 
 export const dynamic = 'force-dynamic';
@@ -41,10 +40,4 @@ async function DimensionsPage() {
   );
 }
 
-export default async function Page() {
-  return (
-    <Suspense fallback={<PageFallback />}>
-      <DimensionsPage />
-    </Suspense>
-  );
-}
+export default DimensionsPage;

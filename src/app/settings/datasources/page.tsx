@@ -10,7 +10,6 @@ import {
   getAdAccountsQueryKey,
   getAdAccountsQueryUrl
 } from '#/src/queries/useAdAccountsQuery';
-import { PageFallback } from '#/src/components/Page/PageFallback';
 import { PageContent } from './content';
 
 export const dynamic = 'force-dynamic';
@@ -34,10 +33,4 @@ async function DataSourcesPage() {
   );
 }
 
-export default async function Page() {
-  return (
-    <Suspense fallback={<PageFallback />}>
-      <DataSourcesPage />
-    </Suspense>
-  );
-}
+export default DataSourcesPage;

@@ -90,25 +90,20 @@ export function useAdBreakdownResultQuery(
     enabled,
     queryKey,
     queryFn: ({ queryKey }) =>
-      (queryKey[4]
-        ? httpClient.post(
-            queryKey[5]
-              ? getAdBreakdownResultQueryUrlByPublicKey(queryKey[1], queryKey[2])
-              : getAdBreakdownResultQueryUrl(queryKey[1], queryKey[2]),
-            queryKey[4]
-          )
-        : httpClient.get(
-            queryKey[5]
-              ? getAdBreakdownResultQueryUrlByPublicKey(queryKey[1], queryKey[2])
-              : getAdBreakdownResultQueryUrl(queryKey[1], queryKey[2])
-          )
-      ).then((res) => {
-        if (res?.status === 'NOT_SET') {
-          throw new Error('Report is not ready');
-        }
+      httpClient
+        .post(
+          queryKey[5]
+            ? getAdBreakdownResultQueryUrlByPublicKey(queryKey[1], queryKey[2])
+            : getAdBreakdownResultQueryUrl(queryKey[1], queryKey[2]),
+          queryKey[4]
+        )
+        .then((res) => {
+          if (res?.status === 'NOT_SET') {
+            throw new Error('Report is not ready');
+          }
 
-        return res;
-      }),
+          return res;
+        }),
     refetchOnWindowFocus: opts?.refetchOnWindowFocus
   });
 

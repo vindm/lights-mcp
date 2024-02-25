@@ -33,12 +33,15 @@ export const usePlaceholder = (props: {
 const getPlaceholderData = (count: number, breakdown: Breakdown, keys: string[]) => {
   return new Array(count).fill('').map((_, i) => ({
     [breakdown]: 'placeholder' + i,
-    ...keys.reduce(
-      (acc, key, j) => ({
+    ...keys.reduce((acc, key, j) => {
+      console.log(i, j, (count * (i + j + 1)) / (j % 2 ? 2 : 1) / (i % 2 ? 2 : 3) - (i + j) + 1);
+      return {
         ...acc,
-        [key]: (count * (i + j + 1)) / (j % 2 ? 2 : 1) / (i % 2 ? 2 : 3) - (i + j) + 1
-      }),
-      {}
-    )
+        [key]: Math.max(
+          (count * (i + j + 1)) / (j % 2 ? 2 : 1) / (i % 2 ? 2 : 3) - (i + j) + 1,
+          0.1
+        )
+      };
+    }, {})
   }));
 };

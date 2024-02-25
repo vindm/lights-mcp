@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import React from 'react';
 import type { Metadata, ResolvingMetadata } from 'next';
 import { DefaultError, dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import getQueryClient from '#/src/utils/getQueryClient';
@@ -15,7 +15,7 @@ import {
 } from '#/src/queries/useModelFieldsQuery';
 import type { ModelField } from '#/src/types/ModelField';
 import type { ContentItem } from '#/src/types/ContentItem';
-import { DashboardReport, DashboardReportContent } from './content';
+import { DashboardReport } from './content';
 
 type PageProps = {
   params: {
@@ -39,7 +39,7 @@ export async function generateMetadata(
   };
 }
 
-async function DashboardReportPage(props: PageProps) {
+export default async function DashboardReportPage(props: PageProps) {
   const queryClient = getQueryClient();
 
   let report;
@@ -76,13 +76,5 @@ async function DashboardReportPage(props: PageProps) {
     <HydrationBoundary state={dehydrate(queryClient)}>
       <DashboardReport {...props} />
     </HydrationBoundary>
-  );
-}
-
-export default async function Page(props: PageProps) {
-  return (
-    <Suspense fallback={<DashboardReportContent isLoading={true} />}>
-      <DashboardReportPage {...props} />
-    </Suspense>
   );
 }

@@ -1,11 +1,10 @@
-import React, { Suspense } from 'react';
+import React from 'react';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import getQueryClient from '#/src/utils/getQueryClient';
 import { WithUserAuthRequired } from '#/src/api/session/user';
 import { getSessionWorkspace } from '#/src/api/session/workspace';
 import SelectWorkspaceScreen from '#/src/components/workspace/SelectWorkspaceScreen';
 import PageLayout from '#/src/components/Page/PageLayout';
-import { PageFallback } from '#/src/components/Page/PageFallback';
 import { SidebarMenu } from './menu';
 
 interface LayoutProps {
@@ -29,18 +28,4 @@ const DashboardLayout = WithUserAuthRequired(async (props: LayoutProps) => {
   );
 });
 
-const Layout = async (props: LayoutProps) => {
-  return (
-    <Suspense
-      fallback={
-        <PageLayout desktopSidebar={<SidebarMenu />}>
-          <PageFallback />
-        </PageLayout>
-      }
-    >
-      <DashboardLayout {...props} />
-    </Suspense>
-  );
-};
-
-export default Layout;
+export default DashboardLayout;

@@ -32,7 +32,7 @@ export const createBaseColumn = (
   }
 
   return {
-    ...field,
+    propertyName: field.propertyName ?? '',
     name: field.name ?? null,
     timeBucket: field.timeBucket ?? null,
     aggregationType: field.aggregationType ?? null

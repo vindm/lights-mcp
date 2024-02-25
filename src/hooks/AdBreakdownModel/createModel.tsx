@@ -91,7 +91,7 @@ export function createModel(
                   chartType === ChartType.LINE ? AxisAssignment.SERIES : AxisAssignment.X
                 ),
                 ...compileVisualizationColumns(
-                  data.columns.filter((column) => prev.config.breakdown !== column.propertyName),
+                  data.columns.filter((column) => column.propertyName !== prev.config.breakdown),
                   chartType,
                   breakdown
                 )

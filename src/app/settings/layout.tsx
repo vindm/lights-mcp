@@ -1,12 +1,11 @@
-import React, { Suspense } from 'react';
-import { AxiosError } from 'axios/index';
+import React from 'react';
+import type { AxiosError } from 'axios';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import getQueryClient from '#/src/utils/getQueryClient';
 import { getSessionWorkspace } from '#/src/api/session/workspace';
 import { WithUserAuthRequired } from '#/src/api/session/user';
 import { serverFetch } from '#/src/api/serverFetch';
 import PageLayout from '#/src/components/Page/PageLayout/PageLayout';
-import { PageFallback } from '#/src/components/Page/PageFallback';
 import SelectWorkspaceScreen from '#/src/components/workspace/SelectWorkspaceScreen';
 import { AdsAccount } from '#/src/types/Workspace';
 import {
@@ -49,18 +48,4 @@ const SettingsLayout = WithUserAuthRequired(async (props: LayoutProps) => {
   );
 });
 
-const Layout = async (props: LayoutProps) => {
-  return (
-    <Suspense
-      fallback={
-        <PageLayout desktopSidebar={<SettingsSidebarMenu />} withFrom>
-          <PageFallback />
-        </PageLayout>
-      }
-    >
-      <SettingsLayout {...props} />
-    </Suspense>
-  );
-};
-
-export default Layout;
+export default SettingsLayout;
