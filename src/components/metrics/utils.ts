@@ -55,11 +55,11 @@ export function getShortMetricValueLabel(value: string | number, format?: FieldR
   const numericValue = value as number;
 
   if (format == FieldRenderFormat.PERCENTAGE) {
-    return numeral(numericValue < 1 ? '.2~%' : '.1~%')(numericValue);
+    return numeral(numericValue < 1 ? '.2~%' : '.2~%')(numericValue);
   }
 
   if (format == FieldRenderFormat.USD) {
-    return numeral(numericValue < 1 ? '$.2~f' : '$.1~s')(numericValue);
+    return numeral(numericValue < 1 ? '$.2~f' : '$.2~s')(numericValue);
   }
 
   if (format === FieldRenderFormat.NUMBER || format === FieldRenderFormat.FLOAT) {
