@@ -66,7 +66,7 @@ export default function SelectWorkspaceScreen() {
   }
 
   return (
-    <AuthenticationLayout header='Select your workspace'>
+    <AuthenticationLayout header='Select your workspace' id={'workspace-selector'}>
       <div className={'relative'}>
         <LoaderOverlay isLoading={redirecting} />
         <Menu

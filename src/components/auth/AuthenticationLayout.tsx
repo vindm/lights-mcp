@@ -7,7 +7,7 @@ import backImg from './Abstraction.png';
 
 export default function AuthenticationLayout(props) {
   return (
-    <div className={`flex items-center justify-center h-screen bg-neutral-1`}>
+    <div className={`flex items-center justify-center h-screen bg-neutral-1`} id={props.id}>
       <div className='z-10 relative flex min-h-full flex-1 flex-col justify-center sm:px-6 lg:px-8'>
         <div className={'absolute bottom-0 left-1/2 -translate-x-[120%]'}>
           <Image
