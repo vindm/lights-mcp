@@ -19,7 +19,8 @@ export interface MenuItemProps {
 }
 
 export const MenuItem: React.FC<MenuItemProps> = (props) => {
-  const { item, hidden, selectionMode, withCheckMark = true, className } = props;
+  const { item, hidden, selectionMode, className } = props;
+  const { id, disabled, icon, buttonProps, ...rest } = item;
 
   return (
     <MenuItemContainer
@@ -30,17 +31,18 @@ export const MenuItem: React.FC<MenuItemProps> = (props) => {
     >
       {({ isSelected, isDisabled }) => (
         <MenuItemButton
-          id={`check-${item.id}`}
+          {...rest}
+          {...buttonProps}
+          id={`check-${id}`}
           selected={isSelected}
-          disabled={isDisabled || item.disabled}
-          isStatic={item.static}
+          disabled={isDisabled || disabled}
           selectionMode={selectionMode}
           className={'group'}
           icon={
             selectionMode !== 'multiple' ? (
-              item.icon
+              icon
             ) : (
-              <Checkbox groupHover id={`check-${item.id}`} isSelected={isSelected} />
+              <Checkbox groupHover id={`check-${id}`} isSelected={isSelected} />
             )
           }
         >
@@ -53,6 +55,7 @@ export const MenuItem: React.FC<MenuItemProps> = (props) => {
 
 export const MenuButtonItem: React.FC<MenuItemProps> = (props) => {
   const { item, hidden, selectionMode, className } = props;
+  const { id, current, disabled, buttonProps, ...rest } = item;
 
   return (
     <MenuItemContainer
@@ -63,15 +66,15 @@ export const MenuButtonItem: React.FC<MenuItemProps> = (props) => {
     >
       {({ isSelected, isDisabled }) => (
         <MenuItemButton
-          selected={isSelected || item.current}
-          disabled={isDisabled || item.disabled}
-          isStatic={item.static}
-          icon={item.icon}
+          {...rest}
+          {...buttonProps}
+          id={`check-${id}`}
+          selected={isSelected || current}
+          disabled={isDisabled || disabled}
           iconProps={{
             className: 'text-gray-500'
           }}
           className={'font-medium'}
-          onClick={item.onClick}
         >
           <MenuItemLabel item={item} />
         </MenuItemButton>

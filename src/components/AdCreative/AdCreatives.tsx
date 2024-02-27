@@ -29,7 +29,8 @@ export const AdCreatives: React.FC<{
   const model = useAdCreativeModel({
     id,
     breakdown: modelData?.config.breakdown && adBreakdownData[modelData.config.breakdown],
-    modelData
+    modelData,
+    assetType: adBreakdownData?.assetType
   });
 
   const { data: loadedAds, isFetching: isAdsFetching } = useAdBreakdownResultQuery(

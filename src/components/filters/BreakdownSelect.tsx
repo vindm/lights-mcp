@@ -1,28 +1,38 @@
-import React, { useMemo } from 'react';
-import { useFlag } from '@unleash/nextjs';
+import React from 'react';
+import { usePathname } from 'next/navigation';
 import { Select, SelectProps } from '#/packages/ui';
-import { ModelFieldType } from '#/src/types/ModelField';
-import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
+import { CubeIcon } from '@heroicons/react/24/outline';
+import { useDimensionsOptions } from '#/src/hooks/useDimensionsOptions';
+import { NavButton } from '#/src/components/NavButton';
 
 export const BreakdownSelect = (
   props: Omit<SelectProps, 'options'> & { adsAccountId?: string }
 ) => {
-  const { data: modelFields } = useModelFieldsQuery(props.adsAccountId);
+  const dimensionOptions = useDimensionsOptions({ adsAccountId: props.adsAccountId });
 
-  const filters = [
-    ModelFieldType.DIMENSION,
-    useFlag('superads.custom-dimensions') && ModelFieldType.CUSTOM_DIMENSION
-  ].filter(Boolean);
-
-  const dimensionOptions = useMemo<SelectProps['options']>(() => {
-    return (modelFields || [])
-      .filter((it) => it.visible && filters.includes(it.fieldType))
-      .map((it) => ({
-        value: it.propertyName,
-        label: it.name,
-        tooltip: it.description
-      }));
-  }, [modelFields, filters]);
-
-  return <Select options={dimensionOptions} {...props} />;
+  return (
+    <Select
+      withSearch
+      options={dimensionOptions}
+      optionsFooter={
+        <div className={'border-t'}>
+          <NavButton
+            size={'xs'}
+            color={'tertiary'}
+            weight={'outline'}
+            className={'px-4 py-2.5 rounded-none'}
+            noBorder
+            flex
+            wFull
+            justify={'between'}
+            to={`/settings/custom-dimensions?from=${usePathname()}`}
+          >
+            <span>Manage dimensions</span>
+            <CubeIcon className={'w-4 h-4'} />
+          </NavButton>
+        </div>
+      }
+      {...props}
+    />
+  );
 };

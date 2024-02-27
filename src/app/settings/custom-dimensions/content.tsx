@@ -21,6 +21,7 @@ export function PageContent() {
         title={'Custom dimensions'}
         subtitle={'Break down your naming conventions into attributes'}
       />
+
       {addModal && (
         <Modal
           show

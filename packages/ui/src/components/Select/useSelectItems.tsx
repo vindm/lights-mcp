@@ -6,23 +6,27 @@ export const useSelectItems = (props: { options: SelectOption[] }): IMenuItem[] 
 
   const items: IMenuItem[] = useMemo(
     () =>
-      options.map((option) => ({
-        id: option.value,
-        tooltip: option.tooltip,
+      options.map(({ value, label, imgSrc: Icon, ...rest }) => ({
+        id: value,
         label: (
           <div className={'flex flex-1 gap-x-2 items-center truncate max-w-full'}>
-            {typeof option.imgSrc === 'string' ? (
-              <img className='h-4 w-4 text-gray-500' aria-hidden='true' src={option.imgSrc} />
-            ) : typeof option.imgSrc === 'function' ? (
-              <option.imgSrc className='h-4 w-4 text-gray-500' aria-hidden='true' />
+            {typeof Icon === 'string' ? (
+              <img className='h-4 w-4 text-gray-500' aria-hidden='true' src={Icon} />
+            ) : typeof Icon === 'function' ? (
+              <Icon className='h-4 w-4 text-gray-500' aria-hidden='true' />
             ) : (
-              option.imgSrc
+              Icon
             )}
-            <span className={classNames('truncate', !option.label && 'opacity-0')}>
-              {option.label || 'No value'}
-            </span>
+            {!label || typeof label === 'string' ? (
+              <span className={classNames('truncate', !label && 'opacity-0')}>
+                {label || 'No value'}
+              </span>
+            ) : (
+              label
+            )}
           </div>
-        )
+        ),
+        ...rest
       })),
     [options]
   );

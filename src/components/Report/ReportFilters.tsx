@@ -84,7 +84,7 @@ export const ReportFilters: React.FC<{
           <AdBreakdownFilter
             size={'sm'}
             disabled={disabled}
-            modelValue={modelValue}
+            adsAccountId={model.modelData.config.adsAccountId}
             onChange={(filter) => {
               model.setFilters(
                 [...modelValue.config.filters, filter].filter(Boolean) as AdBreakdownSpecsFilter[]

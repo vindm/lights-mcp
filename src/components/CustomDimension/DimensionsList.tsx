@@ -6,6 +6,7 @@ import { EditDimensionForm } from './EditDimensionForm';
 import { CreateDimensionForm } from './CreateDimensionForm';
 import { DeleteDimensionModal } from './DeleteDimensionModal';
 import { CustomDimensionsListItem } from './DimensionsListItem';
+import { CubeIcon } from '@heroicons/react/24/outline';
 
 export const CustomDimensionsList: React.FC<{
   data: CustomDimension[];
@@ -74,10 +75,10 @@ export const CustomDimensionsEmptyList: React.FC<{
         'flex flex-col bg-gray-50 border border-neutral-2 p-4 rounded p-6 pb-9 justify-center items-center'
       }
     >
-      <VariableIcon className={'w-16 h-16 text-neutral-3'} />
-      <h1 className={'my-6 text-gray-750 text-lg'}>You haven't created any custom breakdown yet</h1>
+      <CubeIcon className={'w-16 h-16 text-neutral-3'} />
+      <h1 className={'my-6 text-gray-750 text-lg'}>You haven't created any custom dimension yet</h1>
       <Button size={'lg'} color={'secondary'} onClick={() => props.triggerAddButton()}>
-        Add custom breakdown
+        Add custom dimension
       </Button>
     </div>
   );

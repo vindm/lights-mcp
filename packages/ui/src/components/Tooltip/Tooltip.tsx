@@ -16,6 +16,10 @@ export const Tooltip: React.FC<TooltipProps> = ({ variant = 'dark', className, .
     )}
     {...props}
   >
-    {props.children}
+    {typeof props.children === 'string' ? (
+      <p className={'max-w-full whitespace-break-spaces text-start'}>{props.children}</p>
+    ) : (
+      props.children
+    )}
   </BaseTooltip>
 );

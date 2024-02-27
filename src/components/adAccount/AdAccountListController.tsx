@@ -107,7 +107,7 @@ export function AdAccountListController(props: AdAccountListControllerProps) {
           aria-hidden='true'
         />
       ),
-      static: item.disabled || connected,
+      buttonProps: { isStatic: item.disabled || connected },
       onClick: item.onClick
     };
   });

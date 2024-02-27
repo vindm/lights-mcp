@@ -27,6 +27,7 @@ export type DropdownProps = Pick<
     withChevron?: boolean;
     width?: string;
     Button?: React.ReactNode | React.FC<DropdownButtonProps>;
+    popoverRef?: React.RefObject<HTMLElement>;
     buttonProps?: Partial<DropdownButtonProps>;
     children: React.ReactNode;
     onOpenChange?: (isOpen: boolean) => void;
@@ -57,6 +58,7 @@ export const Dropdown = (props: DropdownProps) => {
     ToggleIcon,
     buttonProps,
     triggerRef,
+    popoverRef,
     children,
     onOpenChange
   } = props;
@@ -101,6 +103,7 @@ export const Dropdown = (props: DropdownProps) => {
         Button
       )}
       <Popover
+        ref={popoverRef}
         triggerRef={triggerRef}
         placement={placement}
         offset={offset}

@@ -5,10 +5,10 @@ import { datadogRum } from '@datadog/browser-rum';
 import { FlagProvider } from '@unleash/nextjs/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Amplify } from 'aws-amplify';
-import amplifyConfig from '#/src/config/amplifyConfig';
-import { SessionProvider } from '#/src/context/session/SessionContext';
-import { AnalyticsProvider } from '#/src/app/analytics';
 import { ToastProvider } from '#/packages/ui';
+import amplifyConfig from '#/src/config/amplifyConfig';
+import { SessionProvider, SessionProviderProps } from '#/src/context/session/SessionContext';
+import { AnalyticsProvider } from '#/src/app/analytics';
 
 Amplify.configure(amplifyConfig, { ssr: true });
 
@@ -34,13 +34,18 @@ if (['production', 'preview'].includes(process.env.NEXT_PUBLIC_VERCEL_ENV)) {
   });
 }
 
-export default function Providers({ children, session }) {
+export default function Providers(props: {
+  children: React.ReactNode;
+  session: SessionProviderProps['session'];
+}) {
+  const { children, session } = props;
+
   const [queryClient] = useState(
     () =>
       new QueryClient({
         defaultOptions: {
           queries: {
-            staleTime: 10000
+            staleTime: 60 * 1000
           }
         }
       })

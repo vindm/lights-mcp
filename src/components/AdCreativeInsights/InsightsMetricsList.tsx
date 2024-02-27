@@ -16,24 +16,43 @@ export const InsightsMetricsList: React.FC<{
         const field = modelFields?.find((it) => it.propertyName === item.key);
 
         return field || loading ? (
-          <div key={item.key} className={'flex items-center gap-x-4 justify-between'}>
-            <div className={'w-1/2 truncate'}>
-              <Skeleton active={Boolean(loading)}>
-                <span className={'text-sm text-gray-500 whitespace-nowrap'}>
-                  {(field?.name || item.name || item.key) as React.ReactNode}
-                </span>
-              </Skeleton>
-            </div>
-            <div className={'w-1/2 truncate'}>
-              <Skeleton active={Boolean(loading)}>
-                <span className={'text-sm truncate'}>
-                  {getFullMetricValueLabel(item.value, field?.renderFormat as FieldRenderFormat)}
-                </span>
-              </Skeleton>
-            </div>
-          </div>
+          <InsightsMetricsListItem
+            key={item.key}
+            name={item.name}
+            field={field}
+            value={item.value}
+            loading={loading}
+          />
         ) : null;
       })}
+    </div>
+  );
+};
+
+export const InsightsMetricsListItem: React.FC<{
+  field?: ModelField;
+  name?: any;
+  value: any;
+  loading?: boolean;
+}> = (props) => {
+  const { field, name, value, loading } = props;
+
+  return (
+    <div className={'flex items-center gap-x-4 justify-between'}>
+      <div className={'w-1/2 truncate'}>
+        <Skeleton active={Boolean(loading)}>
+          <span className={'text-sm text-gray-500 whitespace-nowrap'}>
+            {(field?.name || field?.propertyName || name) as React.ReactNode}
+          </span>
+        </Skeleton>
+      </div>
+      <div className={'w-1/2 truncate'}>
+        <Skeleton active={Boolean(loading)}>
+          <span className={'text-sm truncate'}>
+            {getFullMetricValueLabel(value, field?.renderFormat as FieldRenderFormat)}
+          </span>
+        </Skeleton>
+      </div>
     </div>
   );
 };

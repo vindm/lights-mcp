@@ -7,8 +7,10 @@ import type {
   AdBreakdownSpecs,
   AdBreakdownSpecsFilter
 } from '#/src/types/AdBreakdownModel';
-import { ModelFieldType } from '#/src/types/ModelField';
 import type { ModelField } from '#/src/types/ModelField';
+import { ModelFieldType } from '#/src/types/ModelField';
+import type { AdCreative } from '#/src/types/AdCreative';
+import { AdCreativeAssetType } from '#/src/types/AdCreative';
 import type { ContentItem } from '#/src/types/ContentItem';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import { useAdBreakdownModel } from './AdBreakdownModel/useAdBreakdownModel';
@@ -17,7 +19,8 @@ import { createBaseColumn } from './AdBreakdownModel/utils/columns';
 const createAdCreativeModelSpecs = (
   breakdown: Breakdown | undefined,
   modelData: AdBreakdownSpecs,
-  modelFields: ModelField[]
+  modelFields: ModelField[],
+  assetType?: AdCreative['assetType']
 ): AdBreakdownSpecs =>
   structuredClone({
     ...modelData,
@@ -40,11 +43,12 @@ const createAdCreativeModelSpecs = (
     },
     columns: [
       ...modelFields
-        .filter(
-          (item) =>
-            item.fieldType !== ModelFieldType.CUSTOM_DIMENSION &&
+        .filter((item) => {
+          return (
+            (assetType !== AdCreativeAssetType.VIDEO || item.groupName !== 'Video') &&
             !NOT_MEASURABLE_MODEL_FIELDS.includes(item.propertyName)
-        )
+          );
+        })
         .map((item) => item.propertyName)
         .map(createBaseColumn),
       ...[Breakdown.AD_ID, ...DIMENSION_MODEL_FIELDS].filter(Boolean).map(createBaseColumn)
@@ -58,14 +62,15 @@ export const useAdCreativeModel = (props: {
   id: ContentItem['id'];
   breakdown?: Breakdown;
   modelData?: AdBreakdownSpecs;
+  assetType?: AdCreative['assetType'];
 }): AdBreakdownModel => {
-  const { id, breakdown, modelData } = props;
+  const { id, breakdown, modelData, assetType } = props;
   const { data: modelFields } = useModelFieldsQuery(modelData?.config.adsAccountId);
 
   const input = useMemo<AdBreakdownSpecs | undefined>(
     () =>
       modelData && modelFields?.length
-        ? createAdCreativeModelSpecs(breakdown, modelData, modelFields)
+        ? createAdCreativeModelSpecs(breakdown, modelData, modelFields, assetType)
         : undefined,
     [breakdown, modelData, modelFields]
   );

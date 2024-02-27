@@ -1,37 +1,31 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  MenuKey,
   Dropdown,
-  DropdownProps,
   DropdownMenu,
   DropdownMenuSearchField,
+  DropdownProps,
+  matchMenuItem,
+  MenuKey,
+  SelectLabel,
   SelectOption,
   SelectProps,
-  SelectLabel,
-  matchMenuItem,
-  useSelectItems
+  useSelectItems,
+  buildMenuItemGroups
 } from '#/packages/ui';
-import { BREAKDOWN_FIELDS, METRICS_ID } from '../constants';
-import { breakdownLabels } from '#/src/constants/breakdown';
-import type { Breakdown } from '#/src/types/Breakdown';
+import { METRICS_ID } from '../constants';
 import type { AdsAccount } from '#/src/types/Workspace';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
+import { useDimensionsOptions } from '#/src/hooks/useDimensionsOptions';
 import { getMeasurementOptions } from '#/src/components/metrics/utils';
-
-const fieldItems: SelectOption[] = BREAKDOWN_FIELDS.reduce(
-  (acc, breakdown) => [
-    ...acc,
-    {
-      label: breakdownLabels[breakdown],
-      value: breakdown
-    }
-  ],
-  [] as { label: string; value: Breakdown }[]
-);
+import { ChevronRightIcon } from '@heroicons/react/20/solid';
 
 const extraFieldItems: SelectOption[] = [
   {
-    label: 'Performance metrics',
+    label: (
+      <div className={'flex w-full items-center justify-between'}>
+        Performance metrics <ChevronRightIcon className={'w-4 h-4'} />
+      </div>
+    ),
     value: METRICS_ID
   }
 ];
@@ -46,6 +40,7 @@ export const PropertyControl: React.FC<
 
   const { data: modelFields } = useModelFieldsQuery(adsAccountId);
   const metricItems = getMeasurementOptions(modelFields) as SelectOption[];
+  const fieldItems = useDimensionsOptions({ adsAccountId });
 
   const fieldOptions = useSelectItems({ options: fieldItems });
   const extraFieldOptions = useSelectItems({ options: extraFieldItems });
@@ -79,7 +74,7 @@ export const PropertyControl: React.FC<
   );
 
   const fieldOptionGroups = useMemo(
-    () => [{ items: fieldOptions }, { items: extraFieldOptions }],
+    () => [...buildMenuItemGroups(fieldOptions), { items: extraFieldOptions }],
     [fieldOptions]
   );
 
@@ -112,6 +107,14 @@ export const PropertyControl: React.FC<
     [handleChange]
   );
 
+  const ref = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (showMetrics && ref.current) {
+      ref.current.scrollTop = 0;
+    }
+  }, [showMetrics]);
+
   return (
     <Dropdown
       withChevron
@@ -121,10 +124,11 @@ export const PropertyControl: React.FC<
       label={<SelectLabel prefix={label} selectedProperties={selected ? [selected] : []} />}
       open={open}
       onOpenChange={handleOpenChange}
+      popoverRef={ref}
       {...rest}
     >
       <DropdownMenuSearchField
-        autoFocus={open}
+        autoFocus={open && !showMetrics}
         value={filter}
         onChange={(e) => setFilter(e.target.value)}
       />

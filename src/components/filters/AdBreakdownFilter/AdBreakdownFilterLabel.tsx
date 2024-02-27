@@ -1,6 +1,4 @@
 import React from 'react';
-import { breakdownLabels } from '#/src/constants/breakdown';
-import { Breakdown } from '#/src/types/Breakdown';
 import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
 import { NUMERIC_COMPARISON, STRING_COMPARISON } from './enums';
 import { NUMERIC_FORMATS, NUMERIC_OPERATOR_MATH_LABELS, STRING_OPERATOR_LABELS } from './constants';
@@ -36,8 +34,7 @@ export const useFilterConditionsLabels = (props: {
 
       const modelField = modelFields?.find((field) => field.propertyName === propertyName);
 
-      const fieldLabel =
-        breakdownLabels[propertyName as Breakdown] || modelField?.name || propertyName;
+      const fieldLabel = modelField?.name || propertyName;
 
       const format = modelField?.renderFormat || FieldRenderFormat.STRING;
 

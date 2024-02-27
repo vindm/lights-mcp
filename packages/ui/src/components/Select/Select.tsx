@@ -1,11 +1,11 @@
 'use client';
 import React, { useMemo, useState } from 'react';
 import type { MenuKey } from '../Menu';
+import { matchMenuItem } from '../Menu';
 import { Dropdown, DropdownMenu, DropdownMenuSearchField, DropdownProps } from '../Dropdown';
 import type { SelectOption } from './types';
 import { useSelectItems } from './useSelectItems';
 import { SelectLabel } from './SelectLabel';
-import { matchMenuItem } from '../Menu';
 
 export interface SelectProps extends Omit<DropdownProps, 'children'> {
   multiple?: boolean;
@@ -14,6 +14,7 @@ export interface SelectProps extends Omit<DropdownProps, 'children'> {
   placeholder?: React.ReactNode;
   value?: MenuKey;
   options: SelectOption[];
+  optionsFooter?: React.ReactNode;
   matchOption?: (option: SelectOption, filter: string) => boolean;
   onChange: (value: MenuKey) => void;
 }
@@ -30,6 +31,7 @@ export const Select: React.FC<SelectProps & { hiddenKeys?: MenuKey[] }> = (props
     multiple,
     withSearch,
     placeholder,
+    optionsFooter,
     matchOption = defaultMatchOption,
     onChange,
     ...rest
@@ -75,7 +77,7 @@ export const Select: React.FC<SelectProps & { hiddenKeys?: MenuKey[] }> = (props
     >
       {withSearch ? (
         <DropdownMenuSearchField
-          autoFocus={props.open}
+          autoFocus={open}
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
         />
@@ -89,6 +91,7 @@ export const Select: React.FC<SelectProps & { hiddenKeys?: MenuKey[] }> = (props
         items={items}
         onAction={onChange}
       />
+      {optionsFooter}
     </Dropdown>
   );
 };

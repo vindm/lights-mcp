@@ -23,7 +23,7 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
   );
 
   return (
-    <Section className={classNames('flex flex-col', isHidden ? 'hidden' : 'm-2', className)}>
+    <Section className={classNames('flex flex-col', isHidden ? 'hidden' : 'mx-2 my-0', className)}>
       {header ? (
         <Header className={'mb-1 mt-2 mx-2 text-xs text-gray-500 border border-transparent'}>
           {header}

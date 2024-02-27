@@ -1,19 +1,19 @@
 import React from 'react';
 import { Breakdown } from '#/src/types/Breakdown';
-import { breakdownLabels } from '#/src/constants/breakdown';
+import { ModelField } from '#/src/types/ModelField';
 import { getAdBreakdownItemsCountLabel } from './getAdBreakdownItemsCountLabel';
 
 export const AdBreakdownTitle: React.FC<{
   data: any;
-  breakdown: Breakdown;
+  breakDownField?: ModelField;
 }> = (props) => {
-  const { data, breakdown } = props;
+  const { data, breakDownField } = props;
 
   return (
     <div className={'flex flex-col flex-1 truncate gap-y-0.5'}>
-      <span className={'truncate'}>{data?.[breakdown]}</span>
+      <span className={'truncate'}>{data?.[breakDownField?.propertyName as Breakdown]}</span>
       <span className={'font-normal text-xs text-gray-500'}>
-        {breakdownLabels[breakdown]}
+        {breakDownField?.name}
         {data?.countAdId > 1 ? (
           <span>
             {' | '}

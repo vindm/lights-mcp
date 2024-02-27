@@ -1,5 +1,4 @@
-import React from 'react';
-import { ChartType } from '#/src/types/ChartType';
+import React, { useMemo } from 'react';
 import { InsightsSection } from '#/src/components/AdCreativeInsights/InsightsSection';
 import {
   generatePlaceholderItems,
@@ -8,7 +7,7 @@ import {
 import { AdCreative, AdCreativeAssetType } from '#/src/types/AdCreative';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
-import { NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
+import { ModelFieldType } from '#/src/types/ModelField';
 
 export const AdMetrics: React.FC<{
   ad?: AdCreative;
@@ -18,29 +17,35 @@ export const AdMetrics: React.FC<{
   const { ad, model, isLoading } = props;
   const { data: modelFields } = useModelFieldsQuery(model.modelData.config.adsAccountId);
 
-  const metricsKeys = model.modelData.columns
-    .map((field) => field.propertyName)
-    .filter((key) => !NOT_MEASURABLE_MODEL_FIELDS.includes(key));
+  const metricsKeys = useMemo(
+    () =>
+      model.modelData.columns
+        .map((column) => {
+          const field = modelFields?.find((field) => field.propertyName === column.propertyName);
+
+          if (
+            !field ||
+            !field.groupName ||
+            [ModelFieldType.DIMENSION, ModelFieldType.CUSTOM_DIMENSION].includes(field.fieldType) ||
+            (ad?.assetType !== AdCreativeAssetType.VIDEO && field.groupName === 'Video')
+          ) {
+            return null;
+          }
+
+          return {
+            key: field.propertyName,
+            name: field.name,
+            group: field.groupName,
+            value: ad?.[field.propertyName]
+          };
+        })
+        .filter(Boolean),
+    [ad, model.modelData.columns, modelFields]
+  );
 
   const loading = !(modelFields && ad) || isLoading;
 
-  const items = loading
-    ? generatePlaceholderItems(12)
-    : metricsKeys
-        .map((key) => {
-          const field = modelFields.find((field) => field.propertyName === key);
-
-          return field &&
-            !(ad.assetType !== AdCreativeAssetType.VIDEO && field.groupName === 'Video')
-            ? {
-                key,
-                name: field.name,
-                group: field.groupName,
-                value: ad?.[key]
-              }
-            : null;
-        })
-        .filter(Boolean);
+  const items = loading ? generatePlaceholderItems(12) : metricsKeys;
 
   const groups = items.reduce((acc, item) => {
     acc[item.group] = [...(acc[item.group] || []), item];

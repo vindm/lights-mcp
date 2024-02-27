@@ -26,6 +26,7 @@ import {
   createBaseColumn,
   createSeriesAxisColumn
 } from '#/src/hooks/AdBreakdownModel/utils/columns';
+import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 
 interface AdBreakdownSidbarProps {
   id?: ContentItem['id'];
@@ -97,6 +98,7 @@ export default function AdBreakdownReportSidebar(props: AdBreakdownSidbarProps) 
   }, [data, modelValue]);
 
   const model = useAdDetailedBreakdownModel(id, input);
+  const { data: modelFields } = useModelFieldsQuery(modelValue.config.adsAccountId);
 
   const { width, isResizing, handleHandlerMouseDown } = useResizableElement({
     minWidth: 300,
@@ -117,7 +119,12 @@ export default function AdBreakdownReportSidebar(props: AdBreakdownSidbarProps) 
             <>
               <SidebarHeader>
                 <SidebarHeading>
-                  <AdBreakdownTitle breakdown={modelValue?.config.breakdown} data={data} />
+                  <AdBreakdownTitle
+                    breakDownField={modelFields?.find(
+                      (field) => field.propertyName === modelValue?.config.breakdown
+                    )}
+                    data={data}
+                  />
                 </SidebarHeading>
                 <SidebarCloseButton onPress={close} />
               </SidebarHeader>

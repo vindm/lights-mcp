@@ -58,7 +58,7 @@ export const DimensionValueRuleFilters: React.FC<
       }}
       label={
         appliedFilters === 0 ? (
-          <span className={isOpen ? 'text-white' : 'text-gray-500'}>Choose filters</span>
+          <span className={isOpen ? 'text-white' : 'text-gray-500'}>Select filters</span>
         ) : (
           <div className={classNames('space-y-1.5 text-start')}>
             {rules.map((rule, i) => (

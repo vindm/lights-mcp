@@ -15,6 +15,11 @@ export const SessionContext = React.createContext<SessionContextType>({
   }
 });
 
+export type SessionProviderProps = {
+  children: ReactNode | ReactNode[];
+  session?: { workspaceId: Workspace['id'] };
+};
+
 const SessionProvider: React.FC<{
   children: ReactNode | ReactNode[];
   session?: { workspaceId: Workspace['id'] };

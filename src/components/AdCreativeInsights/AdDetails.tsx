@@ -1,13 +1,10 @@
-import { InsightsSection } from '#/src/components/AdCreativeInsights/InsightsSection';
-import {
-  generatePlaceholderItems,
-  InsightsMetricsList
-} from '#/src/components/AdCreativeInsights/InsightsMetricsList';
 import React from 'react';
-import { AdCreative } from '#/src/types/AdCreative';
-import { Breakdown } from '#/src/types/Breakdown';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import type { AdCreative } from '#/src/types/AdCreative';
+import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import { ModelFieldType, ModelField } from '#/src/types/ModelField';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
+import { InsightsSection } from './InsightsSection';
+import { generatePlaceholderItems, InsightsMetricsList } from './InsightsMetricsList';
 
 export const AdDetails: React.FC<{
   ad?: AdCreative;
@@ -17,29 +14,58 @@ export const AdDetails: React.FC<{
   const { ad, model } = props;
   const { data: modelFields } = useModelFieldsQuery(model.modelData.config.adsAccountId);
 
-  const detailsKeys = Object.keys(ad || {}).filter((key) =>
-    [
-      Breakdown.AD_ID,
-      Breakdown.AD_NAME,
-      Breakdown.ADSET_NAME,
-      Breakdown.CAMPAIGN_NAME,
-      Breakdown.FACEBOOK_PAGE_NAME,
-      Breakdown.LANDING_PAGE
-    ].includes(key as Breakdown)
-  );
-
   const isLoading = !(modelFields && ad);
 
-  const items = isLoading
-    ? generatePlaceholderItems(6)
-    : detailsKeys.map((key) => ({
-        key,
-        value: ad?.[key]
-      }));
+  const detailsFields: ModelField[] =
+    modelFields?.filter((field) => field.fieldType === ModelFieldType.DIMENSION) || [];
+
+  const customDimensionFields: ModelField[] =
+    modelFields?.filter((field) => field.fieldType === ModelFieldType.CUSTOM_DIMENSION) || [];
+
+  const defaultDimensionItems = isLoading
+    ? generatePlaceholderItems(8)
+    : detailsFields
+        .map(
+          (field) =>
+            typeof ad?.[field.propertyName] !== 'undefined' &&
+            ad?.[field.propertyName] !== null && {
+              key: field.propertyName,
+              value: ad?.[field.propertyName]
+            }
+        )
+        .filter(Boolean);
+
+  const customDimensionItems = isLoading
+    ? generatePlaceholderItems(2)
+    : customDimensionFields
+        .map(
+          (field) =>
+            typeof ad?.[field.propertyName] !== 'undefined' &&
+            ad?.[field.propertyName] !== null && {
+              key: field.propertyName,
+              value: ad?.[field.propertyName]
+            }
+        )
+        .filter(Boolean);
 
   return (
-    <InsightsSection title={'Details'}>
-      <InsightsMetricsList items={items} modelFields={modelFields} loading={isLoading} />
-    </InsightsSection>
+    <>
+      <InsightsSection title={'Details'}>
+        <InsightsMetricsList
+          items={defaultDimensionItems}
+          modelFields={modelFields}
+          loading={isLoading}
+        />
+      </InsightsSection>
+      {customDimensionFields?.length ? (
+        <InsightsSection title={'Custom dimensions'}>
+          <InsightsMetricsList
+            items={customDimensionItems}
+            modelFields={modelFields}
+            loading={isLoading}
+          />
+        </InsightsSection>
+      ) : null}
+    </>
   );
 };

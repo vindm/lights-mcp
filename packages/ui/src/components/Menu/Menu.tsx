@@ -1,9 +1,11 @@
 import React, { useMemo } from 'react';
 import type { Selection } from 'react-aria-components';
 import { Menu as BaseMenu } from 'react-aria-components';
+import { classNames } from '../../utils/classNames';
 import { IMenuItemsGroup, MenuItems, MenuKey, MenuSelectionMode } from './types';
 import { MenuSeparator, MenuSeparatorPlaceholder } from './MenuSeparator';
 import { MenuSection } from './MenuSection';
+import { buildMenuItemGroups } from './utils';
 
 export interface MenuProps {
   items?: MenuItems;
@@ -35,7 +37,7 @@ export const Menu: React.FC<MenuProps> = (props) => {
   } = props;
 
   const groups: IMenuItemsGroup[] = useMemo(() => {
-    const groups = initialGroups || [{ items, header: null }];
+    const groups = initialGroups || buildMenuItemGroups(items);
 
     return groups.map((group) => {
       if (group === MenuSeparatorPlaceholder) {
@@ -53,7 +55,7 @@ export const Menu: React.FC<MenuProps> = (props) => {
           )
       };
     });
-  }, [items, initialGroups]);
+  }, [items, hiddenKeys, initialGroups]);
 
   const allHidden = groups.every((group) => group === MenuSeparatorPlaceholder || group.hidden);
 
@@ -71,8 +73,8 @@ export const Menu: React.FC<MenuProps> = (props) => {
       <BaseMenu {...rest}>
         {children || (
           <>
-            {groups.map((group, i) =>
-              group === MenuSeparatorPlaceholder ? (
+            {groups.map((group, i) => {
+              return group === MenuSeparatorPlaceholder ? (
                 <MenuSeparator key={i} />
               ) : (
                 <React.Fragment key={i}>
@@ -83,11 +85,15 @@ export const Menu: React.FC<MenuProps> = (props) => {
                     hiddenKeys={hiddenKeys}
                     selectionMode={rest.selectionMode}
                     withCheckMark={withCheckMark}
-                    className={sectionClassName}
+                    className={classNames(
+                      sectionClassName,
+                      i === 0 ? 'pt-2' : '',
+                      i === groups.length - 1 ? 'pb-2' : ''
+                    )}
                   />
                 </React.Fragment>
-              )
-            )}
+              );
+            })}
           </>
         )}
       </BaseMenu>
