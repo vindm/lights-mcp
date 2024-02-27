@@ -1,13 +1,12 @@
 'use client';
 import React, { useEffect, useMemo, useState } from 'react';
-import { ListBox, ListBoxItem } from 'react-aria-components';
 import { useRouter } from 'next/navigation';
-import { AvatarInitials, Button, classNames, LoaderOverlay, Menu } from '#/packages/ui';
-import AuthenticationLayout, { AuthRedirecting } from '../auth/AuthenticationLayout';
-import { useWorkspace } from '../../context/session/hooks/useWorkspace';
-import CreateWorkspaceScreen from './CreateWorkspaceScreen';
+import { AvatarInitials, classNames, LoaderOverlay, Menu } from '#/packages/ui';
+import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useWorkspacesQuery } from '#/src/queries/useWorkspacesQuery';
 import { hashToId } from '#/src/utils/hashToId';
+import AuthenticationLayout, { AuthRedirecting } from '../auth/AuthenticationLayout';
+import CreateWorkspaceScreen from './CreateWorkspaceScreen';
 
 export default function SelectWorkspaceScreen() {
   const navigate = useRouter();
@@ -27,21 +26,15 @@ export default function SelectWorkspaceScreen() {
             <img src={it.logo} className='h-5 w-5 rounded-full' />
           ) : (
             <AvatarInitials id={hashToId(it?.id)} name={it?.name} />
-          )
+          ),
+          onClick: () => {
+            setRedirecting(true);
+            setWorkspace(it);
+          }
         })) || [])
       ].filter(Boolean),
     [data]
   );
-
-  function onSelectChange(selection: Set<string>) {
-    if (selection.size > 0) {
-      const item = data!.find((it) => selection.values().next().value == it.id);
-      if (item) {
-        setRedirecting(true);
-        setWorkspace(item);
-      }
-    }
-  }
 
   useEffect(() => {
     if (!workspace && data?.length === 1) {
@@ -76,8 +69,6 @@ export default function SelectWorkspaceScreen() {
           )}
           sectionClassName={'gap-y-1'}
           items={menuItems}
-          selectionMode='single'
-          onSelectionChange={onSelectChange}
         />
       </div>
     </AuthenticationLayout>
