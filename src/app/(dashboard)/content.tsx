@@ -22,7 +22,7 @@ export function DashboardHomeContent(props) {
   const { navigate, data, isLoading } = props;
 
   return (
-    <div className={''}>
+    <div id={'home-page'}>
       <PageHeader
         title={'Home'}
         subtitle={
