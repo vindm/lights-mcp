@@ -89,13 +89,14 @@ export function useAdBreakdownResultQuery(
   >({
     enabled,
     queryKey,
-    queryFn: ({ queryKey }) =>
+    queryFn: ({ queryKey, signal }) =>
       httpClient
         .post(
           queryKey[5]
             ? getAdBreakdownResultQueryUrlByPublicKey(queryKey[1], queryKey[2])
             : getAdBreakdownResultQueryUrl(queryKey[1], queryKey[2]),
-          queryKey[4]
+          queryKey[4],
+          { signal }
         )
         .then((res) => {
           if (res?.status === 'NOT_SET') {

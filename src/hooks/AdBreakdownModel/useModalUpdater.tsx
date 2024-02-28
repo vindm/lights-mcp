@@ -1,5 +1,4 @@
 import { Dispatch, SetStateAction, useEffect, useMemo } from 'react';
-import debounce from 'lodash/debounce';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { getSpecsHash } from './utils';
 
@@ -13,10 +12,8 @@ export const useModalUpdater = (
     return modelData && getSpecsHash(modelData);
   }, [modelData]);
 
-  const update = useMemo(() => updateFunction && debounce(updateFunction, 300), [updateFunction]);
-
   useEffect(() => {
-    if (!update || !modelValue || !modelData || lastHash === getSpecsHash(modelValue)) {
+    if (!updateFunction || !modelValue || !modelData || lastHash === getSpecsHash(modelValue)) {
       return;
     }
 
@@ -56,6 +53,6 @@ export const useModalUpdater = (
     //   }
     // });
 
-    update(modelValue);
+    updateFunction(modelValue);
   }, [modelValue]);
 };

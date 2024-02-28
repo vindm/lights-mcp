@@ -7,6 +7,7 @@ import {
 import type { AdBreakdownSpecs, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
+import { modelDefaultSort } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
 
 export const getSpecsHash = (specs: Partial<AdBreakdownSpecs>) =>
   objectHash({
@@ -45,4 +46,19 @@ export const compileVisualizationColumns = (
   }
 
   return nextColumns;
+};
+
+export const clearSort = (
+  config: AdBreakdownSpecs['config'],
+  safe = false
+): AdBreakdownSpecs['config']['sort'] => {
+  if (safe) {
+    if (!config.sort || config.sort.every((sort) => sort.propertyName !== config.breakdown)) {
+      return config.sort;
+    }
+  }
+
+  const nextSort = config.sort.filter((sort) => sort.propertyName !== config.breakdown);
+
+  return nextSort.length ? nextSort : modelDefaultSort;
 };

@@ -1,14 +1,16 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { QueueListIcon } from '@heroicons/react/24/outline';
 import { classNames, Skeleton, truncateText } from '#/packages/ui';
 import { ChartType } from '#/src/types/ChartType';
 import type { Breakdown } from '#/src/types/Breakdown';
-import type { ModelField } from '#/src/types/ModelField';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import type { AdCreativeAssetType } from '#/src/types/AdCreative';
-import { AssetTypeOptions } from '#/src/constants/AssetTypeOptions';
-import { MetricsList } from '#/src/components/metrics/MetricsList';
+import type { ModelField } from '#/src/types/ModelField';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
+import { AssetTypeOptions } from '#/src/constants/AssetTypeOptions';
+import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
+import { MetricsList } from '#/src/components/metrics/MetricsList';
+import { getMeasurementOptions } from '#/src/components/metrics/utils';
 import { useVisualizationQueryResult } from '#/src/components/visualizations/useVisualizationQueryResult';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
 import { Thumbnail } from '#/src/components/Thumbnail';
@@ -18,12 +20,12 @@ import { MeasurementsSelect } from './MeasurementsSelect';
 
 type GalleryChartProps = {
   model: AdBreakdownModel;
+  modelFields?: ModelField[];
+  measurementOptions?: MetricsDropdownOption[];
   width: number;
   height: number;
   countAdId?: number;
-  modelFields?: ModelField[];
   disabled?: boolean;
-  measurementOptions?: MetricsDropdownOption[];
   openData?: (item: any) => void;
   openMedia?: (item: any) => void;
 };

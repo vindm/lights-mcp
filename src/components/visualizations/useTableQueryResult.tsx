@@ -1,19 +1,10 @@
 import { MutableRefObject, useEffect, useRef } from 'react';
+import { useIsSSR } from 'react-aria';
 import { ChartType } from '#/src/types/ChartType';
 import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import type { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
-import { LINE_METRICS_LIMIT } from './LineChart/uitls';
-import { BAR_METRICS_LIMIT } from './BarChart/utils';
-import { GALLERY_METRICS_LIMIT } from './GalleryChart/utils';
-import { DEFAULT_SELECTED_ITEMS_COUNT } from './utils';
-
-const LimitByChartType: Record<ChartType, number> = {
-  [ChartType.LINE]: LINE_METRICS_LIMIT,
-  [ChartType.BAR]: BAR_METRICS_LIMIT,
-  [ChartType.GALLERY]: GALLERY_METRICS_LIMIT,
-  [ChartType.TABLE]: Infinity
-};
+import { DEFAULT_SELECTED_ITEMS_COUNT, LimitByChartType } from './utils';
 
 export const useTableQueryResult = (props: {
   model: AdBreakdownModel;
@@ -55,7 +46,7 @@ export const useTableQueryResult = (props: {
 
   return {
     data: data?.result,
-    isLoading,
+    isLoading: useIsSSR() || isLoading || !model.id,
     selectedRowsLimit,
     selectedColumnsLimit
   };

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState, useTransition } from 'react';
 import prepareDataForVisualization from '#/src/utils/prepareDataForVisualization';
 import { ChartType } from '#/src/types/ChartType';
 import type { Breakdown } from '#/src/types/Breakdown';
@@ -10,7 +10,6 @@ import {
 } from '#/src/types/AdBreakdownModel';
 import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
-import debounce from 'lodash/debounce';
 import { MenuKey } from '#/packages/ui';
 
 type VisualizationState = {
@@ -76,17 +75,16 @@ export const useVisualizationQueryResult = (props: {
     getState(model, type, queryResult, getKeys)
   );
 
-  const updateAxisColumns = useMemo(
-    () => debounce((v) => model.setAxisColumns(v as string[], AxisAssignment.Y), 300),
-    [model.setAxisColumns]
-  );
-
   const [selectedColumns, _setSelectedColumns] = useState(state.yAxisColumns);
 
-  const setSelectedColumns = (v: MenuKey[]) => {
-    _setSelectedColumns(v as string[]);
-    updateAxisColumns(v as string[]);
-  };
+  const setSelectedColumns = useCallback(
+    (v: MenuKey[]) => {
+      _setSelectedColumns(v as string[]);
+
+      model.setAxisColumns(v as string[], AxisAssignment.Y);
+    },
+    [model.setAxisColumns]
+  );
 
   useEffect(() => {
     _setSelectedColumns(state.yAxisColumns);
@@ -101,7 +99,7 @@ export const useVisualizationQueryResult = (props: {
       setState(state);
       setIsLoading(false);
     }
-  }, [queryResult]);
+  }, [queryResult, model]);
 
   return {
     ...state,

@@ -59,9 +59,8 @@ export const ReportFilters: React.FC<{
       </Skeleton>
 
       {modelValue.config.filters.map((filter, index) => (
-        <Skeleton active={loading}>
+        <Skeleton active={loading} key={index}>
           <AdBreakdownFilter
-            key={index}
             size={'sm'}
             disabled={disabled}
             adsAccountId={model.modelData.config.adsAccountId}
