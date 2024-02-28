@@ -1,12 +1,12 @@
 import React, { useMemo } from 'react';
 import { ChartType } from '#/src/types/ChartType';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
-import { getMeasurementOptions } from '#/src/components/metrics/utils';
 import { BarChart } from '#/src/components/visualizations/BarChart/BarChart';
 import { LineChart } from '#/src/components/visualizations/LineChart/LineChart';
 import { GalleryChart } from '#/src/components/visualizations/GalleryChart/GalleryChart';
 import { AdBreakdownTable } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTable';
+import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
+import { getMeasurementOptions } from '#/src/components/metrics/utils';
 
 export const ReportVisualizations: React.FC<{
   model: AdBreakdownModel;
@@ -32,7 +32,7 @@ export const ReportVisualizations: React.FC<{
   const modelValue = model.modelData;
   const selectedVisualization = modelValue.config?.selectedVisualization;
 
-  const { data: modelFields } = useModelFieldsQuery(modelValue.config?.adsAccountId);
+  const { data: modelFields } = useModelFieldsQuery(model.modelData.config?.adsAccountId);
   const measurementOptions = useMemo(() => getMeasurementOptions(modelFields), [modelFields]);
 
   return (

@@ -13,23 +13,7 @@ import { ChartType } from '#/src/types/ChartType';
 import { Breakdown } from '#/src/types/Breakdown';
 import { updateAxisColumns } from './utils/axisColumns';
 import { createBaseColumn, createColumn } from './utils/columns';
-import { modelDefaultSort } from './initModelSpecs';
-import { compileVisualizationColumns } from './utils';
-
-const clearSort = (
-  config: AdBreakdownSpecs['config'],
-  safe = false
-): AdBreakdownSpecs['config']['sort'] => {
-  if (safe) {
-    if (!config.sort || config.sort.every((sort) => sort.propertyName !== config.breakdown)) {
-      return config.sort;
-    }
-  }
-
-  const nextSort = config.sort.filter((sort) => sort.propertyName !== config.breakdown);
-
-  return nextSort.length ? nextSort : modelDefaultSort;
-};
+import { clearSort, compileVisualizationColumns } from './utils';
 
 export function createModel(
   setValue: Dispatch<SetStateAction<AdBreakdownSpecs>>

@@ -34,21 +34,31 @@ import { MeasurementsSelect } from './MeasurementsSelect';
 type BarChartProps = {
   model: AdBreakdownModel;
   modelFields?: ModelField[];
+  measurementOptions?: MetricsDropdownOption[];
   width: number;
   height: number;
   countAdId?: number;
   openData?: (item: any) => void;
   openMedia?: (item: any) => void;
   disabled?: boolean;
-  measurementOptions?: MetricsDropdownOption[];
 };
 
 export const BarChart = (props: BarChartProps) => {
-  const { model, modelFields, measurementOptions, countAdId, width, height, disabled } = props;
+  const {
+    model,
+    modelFields,
+    measurementOptions,
+    countAdId,
+    width,
+    height,
+    disabled,
+    openData,
+    openMedia
+  } = props;
 
   const {
     isLoading,
-    data: loadedData,
+    data,
     loadedBreakdown,
     includeThumbnail,
     xAxisColumns,
@@ -60,6 +70,52 @@ export const BarChart = (props: BarChartProps) => {
     model,
     disabled
   });
+
+  return (
+    <BarChartComponent
+      width={width}
+      height={height}
+      disabled={disabled}
+      model={model}
+      modelFields={modelFields}
+      measurementOptions={measurementOptions}
+      countAdId={countAdId}
+      isLoading={isLoading}
+      loadedData={data}
+      loadedBreakdown={loadedBreakdown}
+      includeThumbnail={includeThumbnail}
+      xAxisColumns={xAxisColumns}
+      yAxisColumns={yAxisColumns}
+      selectedRows={selectedRows}
+      selectedColumns={selectedColumns}
+      setSelectedColumns={setSelectedColumns}
+      openData={openData}
+      openMedia={openMedia}
+    />
+  );
+};
+
+const BarChartComponent = React.memo((props) => {
+  const {
+    width,
+    height,
+    model,
+    modelFields,
+    measurementOptions,
+    disabled,
+    countAdId,
+    isLoading,
+    loadedData,
+    loadedBreakdown,
+    includeThumbnail,
+    xAxisColumns,
+    yAxisColumns,
+    selectedRows,
+    selectedColumns,
+    setSelectedColumns,
+    openData,
+    openMedia
+  } = props;
 
   const xKey = xAxisColumns?.[0] || loadedBreakdown;
   const yKeys = yAxisColumns || [];
@@ -136,16 +192,6 @@ export const BarChart = (props: BarChartProps) => {
     })
     .reduce((acc: any, cur: any) => ({ ...acc, ...cur }), {});
 
-  const axisTickFormat = (propertyName: string, value: any) => {
-    const renderFormat = modelFields?.find((it) => it.propertyName == propertyName)?.renderFormat;
-
-    if (renderFormat == 'USD') {
-      return '$' + abbrNum(value);
-    } else {
-      return abbrNum(value);
-    }
-  };
-
   const {
     containerRef,
     tooltipOpen,
@@ -162,8 +208,8 @@ export const BarChart = (props: BarChartProps) => {
     xBandwidth,
     xColorScale,
     includeThumbnail,
-    openData: props.openData,
-    openMedia: props.openMedia
+    openData,
+    openMedia
   };
 
   return (
@@ -172,16 +218,17 @@ export const BarChart = (props: BarChartProps) => {
       selectedChartType={ChartType.BAR}
       chartOptions={
         <MeasurementsSelect
+          model={model}
           selectedColumns={selectedColumns}
           setSelectedColumns={setSelectedColumns}
           options={measurementOptions}
-          disabled={props.disabled}
+          disabled={disabled}
           colorScale={colorScale}
         />
       }
       className='flex overflow-x-hidden overflow-y-hidden'
       height={height}
-      width={props.width}
+      width={width}
       isLoading={isLoading}
       isEmpty={!data?.length}
       isEmptyFiltered={isEmptyFiltered}
@@ -206,7 +253,7 @@ export const BarChart = (props: BarChartProps) => {
                     axisLineClassName={axisLineClassName}
                     tickLineProps={{ className: tickLineClassName }}
                     tickLabelProps={{ className: tickLabelClassName }}
-                    tickFormat={(v) => axisTickFormat(keys[0], v)}
+                    tickFormat={(v) => axisTickFormat(keys[0], v, modelFields)}
                   />
                 </svg>
               </div>
@@ -241,7 +288,7 @@ export const BarChart = (props: BarChartProps) => {
                   >
                     {(barGroups) =>
                       barGroups.map((barGroup, barGroupIndex) => {
-                        const onMouseMove = (e: React.PointerEvent<SVGGElement>) => {
+                        const handlePointerMove = (e: React.PointerEvent<SVGGElement>) => {
                           if (showPlaceholder) {
                             return;
                           }
@@ -260,9 +307,9 @@ export const BarChart = (props: BarChartProps) => {
                             className={'fill-white cursor-pointer'}
                             left={barGroup.x0}
                             pointerEvents={'bounding-box'}
-                            onPointerMove={onMouseMove}
+                            onPointerMove={handlePointerMove}
                             onPointerLeave={hideTooltip}
-                            onClick={() => props.openData?.(data[barGroupIndex])}
+                            onClick={() => openData?.(data[barGroupIndex])}
                           >
                             <AnimatePresence>
                               {barGroup.bars.map((bar, barIndex) => {
@@ -327,7 +374,7 @@ export const BarChart = (props: BarChartProps) => {
                     axisLineClassName={axisLineClassName}
                     tickLineProps={{ className: tickLineClassName }}
                     tickLabelProps={{ className: tickLabelClassName }}
-                    tickFormat={(v) => axisTickFormat(keys[1], v)}
+                    tickFormat={(v) => axisTickFormat(keys[1], v, modelFields)}
                   />
                 </svg>
               </div>
@@ -345,11 +392,21 @@ export const BarChart = (props: BarChartProps) => {
       ) : null}
     </ChartLayout>
   );
-};
+});
 
 export const getFieldLabel = (item: any, modelFields?: ModelField[]) => {
   const { key, value } = item;
   const format = modelFields?.filter((it) => it.propertyName === key)[0]?.renderFormat;
 
   return getShortMetricValueLabel(value, format);
+};
+
+const axisTickFormat = (propertyName: string, value: any, modelFields?: ModelField[]) => {
+  const renderFormat = modelFields?.find((it) => it.propertyName == propertyName)?.renderFormat;
+
+  if (renderFormat == 'USD') {
+    return '$' + abbrNum(value);
+  } else {
+    return abbrNum(value);
+  }
 };

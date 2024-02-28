@@ -12,8 +12,8 @@ import { voronoi } from '@visx/voronoi';
 import { classNames, objectHash, Skeleton } from '#/packages/ui';
 import { ChartType } from '#/src/types/ChartType';
 import type { ModelField } from '#/src/types/ModelField';
-import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
+import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
 import {
@@ -34,7 +34,7 @@ import { usePlaceholder } from './usePlaceholder';
 import { LineChartContext } from './LineChartContext';
 import { LinePath } from './LinePath';
 import { MeasurementSelect } from './MeasurementSelect';
-import { TimeBucketSelect } from '#/src/components/visualizations/LineChart/TimeBucketSelect';
+import { TimeBucketSelect } from './/TimeBucketSelect';
 
 type LineChartProps = {
   model: AdBreakdownModel;
