@@ -60,7 +60,8 @@ export function useAdBreakdownResultQuery(
     [report?.specs, selectedChart]
   );
   const lastUpdatedAt = useRef<number | undefined>(report?.updatedAt);
-  const isWaitingForReportUpdate = lastHash !== hash && lastUpdatedAt.current === report?.updatedAt;
+  const isWaitingForReportUpdate =
+    !opts?.public && lastHash !== hash && lastUpdatedAt.current === report?.updatedAt;
 
   // @fixme
   const needToWaitForReportUpdate = model.modelData.config.breakdown !== Breakdown.AD_ID;

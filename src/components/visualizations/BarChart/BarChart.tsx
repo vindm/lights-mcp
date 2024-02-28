@@ -34,7 +34,6 @@ import { MeasurementsSelect } from './MeasurementsSelect';
 type BarChartProps = {
   model: AdBreakdownModel;
   modelFields?: ModelField[];
-  T;
   measurementOptions?: MetricsDropdownOption[];
   width: number;
   height: number;
