@@ -1,18 +1,11 @@
 'use client';
 import React, { useMemo } from 'react';
 import { useFlag } from '@unleash/nextjs';
-import {
-  createColumnHelper,
-  getCoreRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  useReactTable
-} from '@tanstack/react-table';
+import { createColumnHelper } from '@tanstack/react-table';
 import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import type { ModelField } from '#/src/types/ModelField';
 import { getMetricCardDataFromField } from '#/src/components/metrics/MetricCard';
-import { getFullMetricValueLabel, getMeasurementOptions } from '#/src/components/metrics/utils';
-import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
+import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
 import { DEFAULT_SELECTED_ITEMS_COUNT } from '../utils';
 import { useTableQueryResult } from '../useTableQueryResult';
 import { buildPlaceholderDataFields, getFieldDefaultColumnSize, getPlaceholderData } from './utils';
@@ -24,8 +17,6 @@ import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown'
 const columnHelper = createColumnHelper<any>();
 
 const excludedDimensions = ['countAdId', 'thumbnailUrl', 'largeThumbnailUrl', 'assetType'];
-
-const EMPTY_DATA: [] = [];
 
 interface AdBreakdownTableProps {
   disabled?: boolean;
@@ -113,7 +104,6 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   return (
     <Table
       model={model}
-      // table={table}
       columns={columns}
       placeholderData={placeholderData}
       sortConfig={sortConfig}

@@ -32,10 +32,16 @@ export async function generateMetadata(
   const id = params.uuid;
 
   const previousTitle = (await parent).title?.absolute || '';
-  const report: ContentItem = await serverFetch(getContentItemQueryUrl(id));
+  let report;
+
+  try {
+    report = await serverFetch(getContentItemQueryUrl(id));
+  } catch (e) {
+    console.error(e);
+  }
 
   return {
-    title: [report.name, previousTitle].filter(Boolean).join(' | ')
+    title: [report?.name, previousTitle].filter(Boolean).join(' | ')
   };
 }
 

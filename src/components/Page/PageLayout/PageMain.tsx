@@ -5,7 +5,7 @@ import { ParentSize } from '@visx/responsive';
 import { classNames } from '#/packages/ui/src/utils/classNames';
 
 export const PageMain: React.FC<React.ComponentProps<'main'>> = (props) => (
-  <main {...props} className={classNames('bg-white p-6 lg:p-10', props.className)}>
+  <main {...props} className={classNames('flex min-h-full bg-white p-6 lg:p-10', props?.className)}>
     <ParentSize>
       {(parent) => (
         <PageMainSizeContext.Provider value={{ width: parent.width }}>

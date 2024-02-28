@@ -65,7 +65,7 @@ export function DashboardReport(props: PageProps) {
 
   if (isError || error) {
     return (
-      <div className='mx-auto max-w-7xl sm:px-6 lg:px-8 mt-10'>
+      <div className={'flex w-full h-full items-center justify-center'}>
         <h1 className='text-2xl font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none'>
           Report not found
         </h1>

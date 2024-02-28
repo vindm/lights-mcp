@@ -41,7 +41,7 @@ export default function PageLayout(props: PageLayoutProps) {
   });
 
   return (
-    <div>
+    <div className={'h-screen'}>
       {mobileSidebar ? (
         <MobileSidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen}>
           {mobileSidebar}
@@ -64,7 +64,7 @@ export default function PageLayout(props: PageLayoutProps) {
         </div>
       ) : null}
 
-      <div className='max-lg:!pl-0' style={{ paddingLeft: `${width}px` }}>
+      <div className='max-lg:!pl-0 min-h-full' style={{ paddingLeft: `${width}px` }}>
         <div className='sticky top-0 z-10 flex h-16 shrink-0 items-center gap-x-4 border-b border-gray-200 bg-white px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8 lg:hidden'>
           <button
             type='button'
@@ -83,9 +83,7 @@ export default function PageLayout(props: PageLayoutProps) {
           </div>
         </div>
 
-        <PageMain>
-          <Suspense fallback={<PageFallback />}>{children}</Suspense>
-        </PageMain>
+        <PageMain>{children}</PageMain>
       </div>
     </div>
   );
