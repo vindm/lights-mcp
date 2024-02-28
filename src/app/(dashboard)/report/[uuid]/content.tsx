@@ -13,6 +13,7 @@ import {
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { Report } from '#/src/components/Report/Report';
 import { ShareReportButton } from '#/src/components/Report/ShareReportButton';
+import { useAnalytics } from '#/src/app/analytics';
 
 type PageProps = {
   params?: {
@@ -30,6 +31,7 @@ export function DashboardReport(props: PageProps) {
   const updateReportInfo = useUpdateContentItemNameMutation(uuid);
   const updateDescription = useUpdateContentItemDescriptionMutation(uuid);
   const updateData = useUpdateContentItemSpecsMutation(uuid);
+  const analytics = useAnalytics();
 
   const isLoading = !report;
   const data = (
@@ -49,11 +51,17 @@ export function DashboardReport(props: PageProps) {
   }, [report?.name]);
 
   const debouncedNameOnChange = useDebouncedAsync(async (e: ContentEditableEvent) => {
+    analytics.track('contentItem.updateName');
     updateReportInfo.mutate({ name: e.target.value });
   });
   const debouncedUpdateDescription = useDebouncedAsync(async (e: ContentEditableEvent) => {
+    analytics.track('contentItem.updateDescription');
     updateDescription.mutate(e.target.value);
   });
+  const updateDataWithAnalytics = (data: AdBreakdownSpecs) =>
+    updateData.mutateAsync(data).then(() => {
+      analytics.track('contentItem.updateData');
+    });
 
   if (isError || error) {
     return (
@@ -73,7 +81,7 @@ export function DashboardReport(props: PageProps) {
       onNameChange={debouncedNameOnChange}
       onDescriptionChange={debouncedUpdateDescription}
       data={data}
-      updateFunction={updateData.mutateAsync}
+      updateFunction={updateDataWithAnalytics}
     />
   );
 }

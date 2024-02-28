@@ -31,7 +31,7 @@ export const AdAccountList = () => {
             key={adAccount.id}
             adAccount={adAccount}
             importResult={
-              workAdAccountImportQuery.data?.find((acc) => adAccount.id === acc.id).importResult
+              workAdAccountImportQuery.data?.find((acc) => adAccount.id === acc.id)?.importResult
             }
             onSelect={setPageModal}
           />

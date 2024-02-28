@@ -8,12 +8,14 @@ import { createWorkspace } from '#/src/api/workspace';
 import { Workspace } from '#/src/types/Workspace';
 import { useWorkspace } from '../../context/session/hooks/useWorkspace';
 import { AdAccountListController } from '../adAccount/AdAccountListController';
+import { useAnalytics } from '#/src/app/analytics';
 
 const cleanFormState = { name: '', adAccounts: [], website: '' };
 
 interface CreateWorkspaceFormProps {
   onSuccess?: () => void;
 }
+
 export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, ref) => {
   const {
     register,
@@ -28,6 +30,7 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
       reset(cleanFormState);
     }
   }));
+  const analytics = useAnalytics();
 
   const setWorkspace = useWorkspace()[1];
   const queryClient = useQueryClient();
@@ -36,6 +39,10 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
     onSuccess: (workspace: Workspace) => {
       queryClient.invalidateQueries({ queryKey: ['getWorkspaces'] });
       setWorkspace(workspace);
+      analytics.track('workspace.create', { name: workspace.name });
+      if (workspace.adsAccount?.length) {
+        analytics.track('adAccount.create');
+      }
       if (props.onSuccess) {
         props.onSuccess();
       }

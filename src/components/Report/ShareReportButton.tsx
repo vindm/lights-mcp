@@ -8,6 +8,7 @@ import {
   usePublishReportMutation,
   useUnpublishReportMutation
 } from '#/src/queries/usePublishReportMutation';
+import { useAnalytics } from '#/src/app/analytics';
 
 interface ShareReportButtonProps {
   report?: ContentItem;
@@ -17,6 +18,7 @@ interface ShareReportButtonProps {
 export function ShareReportButton(props: ShareReportButtonProps) {
   const report = props.report;
 
+  const analytics = useAnalytics();
   const publishReport = usePublishReportMutation(report?.id);
   const unpublishReport = useUnpublishReportMutation(report?.id);
 
@@ -49,7 +51,9 @@ export function ShareReportButton(props: ShareReportButtonProps) {
             Generate a link to easily share the report with colleagues for effortless access.
           </span>
           <Button
-            onClick={() => publishReport.mutate()}
+            onClick={() =>
+              publishReport.mutateAsync().then(() => analytics.track('contentItem.publish'))
+            }
             size='md'
             color='secondary'
             isLoading={publishReport.isLoading}
