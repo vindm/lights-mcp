@@ -34,6 +34,7 @@ import { MeasurementsSelect } from './MeasurementsSelect';
 type BarChartProps = {
   model: AdBreakdownModel;
   modelFields?: ModelField[];
+  T;
   measurementOptions?: MetricsDropdownOption[];
   width: number;
   height: number;
@@ -325,7 +326,7 @@ const BarChartComponent = React.memo((props) => {
                                     color={bar.color}
                                     className={showPlaceholder ? `animate-pulse` : ``}
                                     width={bar.width}
-                                    height={bar.height || 2}
+                                    height={Math.max(bar.height, 2)}
                                     radius={16}
                                   />
                                 );
