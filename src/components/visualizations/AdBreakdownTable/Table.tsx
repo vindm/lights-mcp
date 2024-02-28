@@ -1,6 +1,12 @@
 import React, { useRef } from 'react';
 import type { Table as ITable } from '@tanstack/table-core';
-import { flexRender } from '@tanstack/react-table';
+import {
+  flexRender,
+  getCoreRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  useReactTable
+} from '@tanstack/react-table';
 import {
   classNames,
   LoaderOverlay,
@@ -34,6 +40,8 @@ import { CellSkeleton } from './CellSkeleton';
 import { TableCell } from './TableCell';
 import { TablePagination } from './TablePagination';
 
+const EMPTY_DATA = [];
+
 export const Table = React.memo<{
   model: AdBreakdownModel;
   table: ITable<any>;
@@ -52,7 +60,10 @@ export const Table = React.memo<{
 }>((props) => {
   const {
     model,
-    table,
+    columns,
+    placeholderData,
+    sortConfig,
+    onSortChange,
     summary,
     width,
     disabled,
@@ -66,6 +77,30 @@ export const Table = React.memo<{
     openData,
     openMedia
   } = props;
+
+  const table = useReactTable({
+    data: (showPlaceholder ? placeholderData : queryResult) || EMPTY_DATA,
+    columns,
+    defaultColumn: {
+      minSize: 50,
+      size: 150,
+      maxSize: Number.MAX_SAFE_INTEGER
+    },
+    columnResizeMode: 'onChange',
+    getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    initialState: {
+      pagination: {
+        pageSize: 20
+      }
+    },
+    state: {
+      sorting: sortConfig
+    },
+    manualSorting: true,
+    onSortingChange: onSortChange
+  });
 
   const modelData = model.modelData;
   const breakdown = modelData.config.breakdown;

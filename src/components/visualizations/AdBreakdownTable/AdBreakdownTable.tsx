@@ -110,34 +110,14 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
 
   const { sortConfig, handleSortChange } = useTableSort({ model });
 
-  const table = useReactTable({
-    data: (showPlaceholder ? placeholderData : queryResult) || EMPTY_DATA,
-    columns,
-    defaultColumn: {
-      minSize: 50,
-      size: 150,
-      maxSize: Number.MAX_SAFE_INTEGER
-    },
-    columnResizeMode: 'onChange',
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    initialState: {
-      pagination: {
-        pageSize: 20
-      }
-    },
-    state: {
-      sorting: sortConfig
-    },
-    manualSorting: true,
-    onSortingChange: handleSortChange
-  });
-
   return (
     <Table
       model={model}
-      table={table}
+      // table={table}
+      columns={columns}
+      placeholderData={placeholderData}
+      sortConfig={sortConfig}
+      onSortChange={handleSortChange}
       summary={summary}
       width={width}
       disabled={disabled}
