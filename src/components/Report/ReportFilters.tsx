@@ -19,7 +19,7 @@ export const ReportFilters: React.FC<{
   loading?: boolean;
   disabled?: boolean;
 }> = (props) => {
-  const { model, disabled, adAccounts, loading } = props;
+  const { model, disabled, adAccounts, loading = false } = props;
   const modelValue = model.modelData;
   const [workspace] = useWorkspace();
 

@@ -73,10 +73,8 @@ export default async function PublicReportPage(props: PageProps) {
   }
 
   return (
-    <Suspense fallback={'LOADING'}>
-      <HydrationBoundary state={dehydrate(queryClient)}>
-        <PublicReport {...props} />
-      </HydrationBoundary>
-    </Suspense>
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <PublicReport {...props} />
+    </HydrationBoundary>
   );
 }
