@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { PencilIcon, PlusIcon } from '@heroicons/react/20/solid';
+import { PencilIcon } from '@heroicons/react/24/outline';
+import { PlusIcon } from '@heroicons/react/20/solid';
 import {
   Dropdown,
   DropdownMenu,
@@ -104,12 +105,13 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
       return undefined;
     }
   }, [selectionMode, display]);
+
   return (
     <Dropdown
       size={'sm'}
       type={'menu'}
       color={'tertiary'}
-      buttonProps={{ flex: true }}
+      buttonProps={{ flex: true, iconProps: { className: 'w-3 h-3 mr-0 ml-2' } }}
       onOpenChange={(isOpen) => {
         setFilter('');
         setOpen(isOpen);
