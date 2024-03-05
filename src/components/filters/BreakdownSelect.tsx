@@ -15,7 +15,7 @@ export const BreakdownSelect = (
       withSearch
       options={dimensionOptions}
       optionsFooter={
-        <div className={'border-t'}>
+        <div className={'border-t bg-white sticky bottom-0 z-10'}>
           <NavButton
             size={'xs'}
             color={'tertiary'}

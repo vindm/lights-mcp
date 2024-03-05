@@ -62,6 +62,7 @@ export const Select: React.FC<SelectProps & { hiddenKeys?: MenuKey[] }> = (props
       type={'menu'}
       size={'xs'}
       color={'tertiary'}
+      className={'!max-h-[50vh]'}
       label={
         <SelectLabel
           open={open}
