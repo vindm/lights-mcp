@@ -4,6 +4,8 @@ import { FieldValues, useForm } from 'react-hook-form';
 import { Alert, Button, TextInput, FormField } from '#/packages/ui';
 import { confirmSignUp, resendSignUpCode } from '@aws-amplify/auth';
 import { SignUpOutput } from 'aws-amplify/auth';
+import { SubmitButton } from '#/src/components/auth/SubmitButton';
+import { Anchor, NavAnchor } from '#/src/components/NavAnchor';
 
 interface ConfirmSignupFormProps {
   username: string;
@@ -50,25 +52,16 @@ export default function ConfirmSignupForm(props: ConfirmSignupFormProps) {
           type='text'
         />
         {canResend && (
-          <a onClick={resendConfirm} className='text-sm font-medium text-primary-4 cursor-pointer'>
+          <Anchor size={'sm'} onClick={resendConfirm}>
             Resend code
-          </a>
+          </Anchor>
         )}
       </FormField>
       {errors.root?.cognitoError && <Alert>{errors?.root?.cognitoError?.message}</Alert>}
       {errors.root?.apiError && <Alert>{errors?.root?.apiError?.message}</Alert>}
-      <Button
-        size='lg'
-        color='secondary'
-        type='submit'
-        flex={true}
-        justify={'center'}
-        isLoading={isSubmitting}
-        className={'mt-2'}
-        wFull
-      >
+      <SubmitButton isLoading={isSubmitting}>
         {isSubmitting ? 'Submitting...' : 'Submit'}
-      </Button>
+      </SubmitButton>
     </form>
   );
 }

@@ -1,4 +1,5 @@
 import React from 'react';
+import { cookies } from 'next/headers';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import getQueryClient from '#/src/utils/getQueryClient';
 import { WithUserAuthRequired } from '#/src/api/session/user';
@@ -17,12 +18,14 @@ const DashboardLayout = WithUserAuthRequired(async (props: LayoutProps) => {
   const queryClient = getQueryClient();
   const { workspace } = await getSessionWorkspace(queryClient);
 
+  const from = cookies().get('utm_from')?.value;
+
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       {workspace ? (
         <PageLayout desktopSidebar={<SidebarMenu />}>{props.children}</PageLayout>
       ) : (
-        <SelectWorkspaceScreen />
+        <SelectWorkspaceScreen from={from} />
       )}
     </HydrationBoundary>
   );

@@ -4,6 +4,8 @@ import React, { useCallback } from 'react';
 import { confirmResetPassword, resetPassword } from '@aws-amplify/auth';
 import { signIn, SignInOutput } from 'aws-amplify/auth';
 import { Alert, Button, TextInput, FormField } from '#/packages/ui';
+import { SubmitButton } from '#/src/components/auth/SubmitButton';
+import { Anchor } from '#/src/components/NavAnchor';
 
 interface ConfirmPasswordFormProps {
   username: string;
@@ -47,12 +49,9 @@ export default function ConfirmResetPasswordAndSignInForm(props: ConfirmPassword
           {...register('code', { required: true })}
           type='text'
         />
-        <a
-          className='text-sm font-medium text-primary-4 cursor-pointer'
-          onClick={() => resetPassword({ username: props.username })}
-        >
+        <Anchor size={'sm'} onClick={() => resetPassword({ username: props.username })}>
           Request new code
-        </a>
+        </Anchor>
       </FormField>
 
       <FormField label={'New password'} id={'password'}>
@@ -67,17 +66,9 @@ export default function ConfirmResetPasswordAndSignInForm(props: ConfirmPassword
 
       {errors.root?.apiError && <Alert>{errors?.root?.apiError?.message?.toString()}</Alert>}
 
-      <Button
-        size='lg'
-        color='secondary'
-        type='submit'
-        isLoading={isSubmitting}
-        wFull
-        className={'mt-2'}
-        justify={'center'}
-      >
+      <SubmitButton isLoading={isSubmitting}>
         {isSubmitting ? 'Submitting...' : 'Set new password'}
-      </Button>
+      </SubmitButton>
     </form>
   );
 }

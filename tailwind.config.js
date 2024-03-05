@@ -3,6 +3,7 @@ const defaultTheme = require('tailwindcss/defaultTheme');
 const colors = require('tailwindcss/colors');
 
 module.exports = {
+  darkMode: 'selector',
   content: ['./src/**/*.{js,ts,jsx,tsx}', './packages/ui/src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     fontFamily: {

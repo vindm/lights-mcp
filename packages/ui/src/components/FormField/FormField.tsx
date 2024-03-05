@@ -61,6 +61,9 @@ type FormFieldLabelProps = LabelProps;
 export const FormFieldLabel: React.FC<FormFieldLabelProps> = (props) => (
   <Label
     {...props}
-    className={classNames(props.className, 'block text-sm font-medium text-gray-800')}
+    className={classNames(
+      props.className,
+      'block text-sm font-medium text-gray-800 dark:text-[rgb(250,250,250)]'
+    )}
   />
 );

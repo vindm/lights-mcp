@@ -3,9 +3,10 @@ import React, { useCallback } from 'react';
 import { FieldValues, useForm } from 'react-hook-form';
 import { resetPassword } from '@aws-amplify/auth';
 import { ResetPasswordOutput, signOut } from 'aws-amplify/auth';
-import Link from 'next/link';
 import { ArrowLeftIcon } from '@heroicons/react/20/solid';
-import { Alert, Button, TextInput, FormField } from '#/packages/ui';
+import { Alert, TextInput, FormField } from '#/packages/ui';
+import { SubmitButton } from '#/src/components/auth/SubmitButton';
+import { NavAnchor } from '#/src/components/NavAnchor';
 
 interface ForgotPasswordFormProps {
   username?: string;
@@ -37,10 +38,10 @@ export default function ResetPasswordForm(props: ForgotPasswordFormProps) {
 
   return (
     <form className='space-y-6 mt-4' onSubmit={handleSubmit(onSubmit)}>
-      <Link href='/login' className='flex items-center text-primary-4 text-sm font-medium'>
+      <NavAnchor href='/login'>
         <ArrowLeftIcon className='h-4 w-4 text-primary-4 hover:text-primary-5' aria-hidden='true' />{' '}
         Back to login
-      </Link>
+      </NavAnchor>
       <FormField label={'Email address'} id={'email'}>
         <TextInput
           id='email'
@@ -53,18 +54,9 @@ export default function ResetPasswordForm(props: ForgotPasswordFormProps) {
         />
       </FormField>
       {errors.root?.apiError && <Alert>{errors?.root?.apiError?.message?.toString()}</Alert>}
-      <div>
-        <Button
-          size='lg'
-          color='secondary'
-          type='submit'
-          isLoading={isSubmitting}
-          wFull
-          justify={'center'}
-        >
-          {isSubmitting ? 'Submitting...' : 'Reset password'}
-        </Button>
-      </div>
+      <SubmitButton isLoading={isSubmitting}>
+        {isSubmitting ? 'Submitting...' : 'Reset password'}
+      </SubmitButton>
     </form>
   );
 }
