@@ -40,7 +40,7 @@ deploy_preview:
       yarn datadog-ci sourcemaps upload ./.next \
         --service $APP_NAME \
         --release-version $APP_VERSION \
-        --minified-path-prefix https://$CDN_DOMAIN/
+        --minified-path-prefix https://$CDN_DOMAIN/ \
         --disable-git
     - yarn vercel alias set $DEPLOYMENT_URL $VERCEL_DOMAIN -t $VERCEL_TOKEN
 
