@@ -27,7 +27,7 @@ export const useTableQueryResult = (props: {
   });
 
   useEffect(() => {
-    if (isLoading || !data || selectedRows) {
+    if (isLoading || !data) {
       return;
     }
 
