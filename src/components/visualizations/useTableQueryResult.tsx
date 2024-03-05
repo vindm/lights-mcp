@@ -77,7 +77,7 @@ const getSelectedRows = (
     return slicedItems;
   }
 
-  return null;
+  return [];
 };
 
 const sortItems = (
