@@ -1,36 +1,58 @@
 'use client';
 import React from 'react';
 import Image from 'next/image';
-import { Spinner } from '#/packages/ui';
+import { classNames, Spinner } from '#/packages/ui';
 import Logo from '../../assets/logo.svg';
-import backImg from './Abstraction.png';
+import LogoLight from '../../assets/logo_light.svg';
+import { MarketersIllustartion } from './MarketersIllustartion';
+import { CreativesIllustartion } from './CreativesIllustartion';
 
-export default function AuthenticationLayout(props) {
+export default function AuthenticationLayout(props: {
+  from?: string;
+  header?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  const { from } = props;
+  const isDark = from === 'lp';
+  const LogoImg = isDark ? LogoLight : Logo;
+
   return (
-    <div className={`flex items-center justify-center h-screen bg-neutral-1`} id={props.id}>
+    <div
+      className={classNames(
+        'h-screen overflow-y-auto',
+        'bg-neutral-1 dark:bg-[#0b1926]',
+        'text-black dark:text-gray-100',
+        {
+          dark: isDark
+        }
+      )}
+      id={props.id}
+    >
       <div className='z-10 relative flex min-h-full flex-1 flex-col justify-center sm:px-6 lg:px-8'>
-        <div className={'absolute bottom-0 left-1/2 -translate-x-[120%]'}>
-          <Image
-            src={backImg.src}
-            width={backImg.width}
-            height={backImg.height}
-            alt='Illustartion'
-          />
-        </div>
-        <div className='bg-neutral-6/[.05] backdrop-blur-lg shadow-[0_0_118px_0_rgba(0,0,0,0.06)] mt-10 sm:mx-auto sm:w-full sm:max-w-[480px] rounded-xl'>
+        <div className='bg-neutral-6/[.05]  backdrop-blur-lg shadow-[0_0_118px_0_rgba(0,0,0,0.06)] my-10 sm:mx-auto sm:w-full sm:max-w-[480px] rounded-xl'>
           <div className='px-6 py-12 sm:px-12'>
-            <div className='flex justify-center items-center gap-1 h-12'>
-              <Image
-                width={(48 / Logo.height) * Logo.width}
-                height={Logo.height}
-                src={Logo.src}
-                alt='Your Company'
-              />
-              <BetaLabel />
+            <div className={'text-center relative'}>
+              <div className='flex justify-center items-center gap-2 h-12'>
+                <Image
+                  width={(48 / LogoImg.height) * LogoImg.width}
+                  height={LogoImg.height}
+                  src={LogoImg.src}
+                  alt='Your Company'
+                />
+
+                <BetaLabel />
+              </div>
+              <span
+                className={
+                  'text-xs font-medium text-gray-400 absolute right-1/2 translate-x-1/2 translate-y-3 bottom-0'
+                }
+              >
+                by Superside
+              </span>
             </div>
-            <div className={'mt-2 mb-4'}>
+            <div className={'mt-8 mb-4'}>
               {props.header ? (
-                <h2 className='text-center text-gray-700 text-xl font-bold leading-9 tracking-tight text-black'>
+                <h2 className='text-center text-gray-700 text-xl font-bold leading-9 tracking-tight text-black dark:text-gray-100'>
                   {props.header}
                 </h2>
               ) : null}
@@ -39,12 +61,18 @@ export default function AuthenticationLayout(props) {
           </div>
         </div>
       </div>
+      <div className={'absolute top-1/3 right-0 w-1/3 max-w-[500px] hidden sm:block'}>
+        <CreativesIllustartion />
+      </div>
+      <div className={'absolute top-1/3 left-0 w-1/3 max-w-[500px] hidden sm:block'}>
+        <MarketersIllustartion />
+      </div>
     </div>
   );
 }
 
-export const AuthLoading = () => (
-  <AuthenticationLayout>
+export const AuthLoading = (props) => (
+  <AuthenticationLayout {...props}>
     <AuthLoadingMessage />
   </AuthenticationLayout>
 );
@@ -55,22 +83,22 @@ export const AuthLoadingMessage = () => (
   </div>
 );
 
-export const AuthRedirecting = () => (
-  <AuthenticationLayout>
+export const AuthRedirecting = (props) => (
+  <AuthenticationLayout {...props}>
     <AuthRedirectingMessage />
   </AuthenticationLayout>
 );
 
-export const AuthRedirectingMessage = () => (
+export const AuthRedirectingMessage = (props) => (
   <div className={'flex flex-col justify-center items-center gap-y-2 p-2'}>
     <Spinner size={'medium'} />
-    <span className={'text-md font-semibold'}>Redirecting...</span>
+    <span className={'text-md font-semibold'}>{props.msg || 'Redirecting...'}</span>
   </div>
 );
 
 function BetaLabel() {
   return (
-    <div className='text-[0.6rem] tracking-widest font-bold px-2 py-1 inline-block rounded-xl bg-neutral-3'>
+    <div className='mt-1 text-[0.6rem] tracking-widest font-bold px-2 py-1 inline-block rounded-xl bg-neutral-3 dark:bg-gray-500'>
       BETA
     </div>
   );

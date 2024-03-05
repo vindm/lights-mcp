@@ -9,6 +9,7 @@ import { Workspace } from '#/src/types/Workspace';
 import { useWorkspace } from '../../context/session/hooks/useWorkspace';
 import { AdAccountListController } from '../adAccount/AdAccountListController';
 import { useAnalytics } from '#/src/app/analytics';
+import { SubmitButton } from '#/src/components/auth/SubmitButton';
 
 const cleanFormState = { name: '', adAccounts: [], website: '' };
 
@@ -125,18 +126,9 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
         />
       </FormField>
 
-      <Button
-        type='submit'
-        size='lg'
-        wFull
-        flex={true}
-        justify={'center'}
-        color='secondary'
-        isLoading={isSubmitting}
-        className={'mt-2'}
-      >
+      <SubmitButton isLoading={isSubmitting}>
         {isSubmitting ? 'Creating...' : 'Create'}
-      </Button>
+      </SubmitButton>
     </form>
   );
 });

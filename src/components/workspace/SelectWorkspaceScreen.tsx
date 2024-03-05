@@ -8,7 +8,7 @@ import { hashToId } from '#/src/utils/hashToId';
 import AuthenticationLayout, { AuthRedirecting } from '../auth/AuthenticationLayout';
 import CreateWorkspaceScreen from './CreateWorkspaceScreen';
 
-export default function SelectWorkspaceScreen() {
+export default function SelectWorkspaceScreen(props: { from?: string }) {
   const navigate = useRouter();
   const { data, isLoading } = useWorkspacesQuery({});
   const [workspace, setWorkspace] = useWorkspace();
@@ -51,15 +51,19 @@ export default function SelectWorkspaceScreen() {
   }, [workspace]);
 
   if (isLoading || processing) {
-    return <AuthRedirecting />;
+    return <AuthRedirecting from={props.from} />;
   }
 
   if (!data?.length) {
-    return <CreateWorkspaceScreen />;
+    return <CreateWorkspaceScreen from={props.from} />;
   }
 
   return (
-    <AuthenticationLayout header='Select your workspace' id={'workspace-selector'}>
+    <AuthenticationLayout
+      header='Select your workspace'
+      id={'workspace-selector'}
+      from={props.from}
+    >
       <div className={'relative'}>
         <LoaderOverlay isLoading={redirecting} />
         <Menu

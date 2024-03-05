@@ -3,8 +3,11 @@ import React, { ReactNode, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
 import { signIn, SignInOutput, signInWithRedirect, signOut } from 'aws-amplify/auth';
 import Link from 'next/link';
-import { Alert, Button, TextInput, FormField } from '#/packages/ui';
-import FbLoginIcon from '#/src/components/FbLoginIcon';
+import { Alert, FormField, TextInput } from '#/packages/ui';
+import { FacebookButton } from '#/src/components/auth/FacebookButton';
+import { SubmitButton } from '#/src/components/auth/SubmitButton';
+import { Separator } from '#/src/components/auth/Separator';
+import { NavAnchor } from '#/src/components/NavAnchor';
 
 interface LoginFormProps {
   username?: string;
@@ -65,53 +68,32 @@ export function LoginForm(props: LoginFormProps) {
               minLength: 8
             })}
           />
-          <Link
-            href='/forgot-password'
-            className='text-sm font-medium text-primary-4 cursor-pointer'
-          >
+          <NavAnchor size={'sm'} href='/forgot-password'>
             Forgot password?
-          </Link>
+          </NavAnchor>
         </FormField>
 
         {errors?.root?.apiError ? (
           <Alert>{errors?.root?.apiError?.message?.toString()}</Alert>
         ) : null}
 
-        <Button
-          size='lg'
-          color='secondary'
-          type='submit'
-          isLoading={isSubmitting}
-          wFull
-          justify={'center'}
-          className={'mt-2'}
-        >
+        <SubmitButton isLoading={isSubmitting}>
           {isSubmitting ? 'Signing in...' : 'Sign in'}
-        </Button>
+        </SubmitButton>
       </form>
 
-      <div className='relative my-4'>
-        <div className='absolute inset-0 flex items-center' aria-hidden='true'>
-          <div className='w-full border-t border-gray-200' />
-        </div>
-        <div className='opacity-0'>-</div>
-      </div>
+      <Separator />
 
-      <Button
-        className='bg-[#1877F2] flex justify-center'
-        size='lg'
-        wFull
-        justify={'center'}
+      <FacebookButton
         onClick={() => {
           signInWithRedirect({
             provider: 'Facebook',
             customState: JSON.stringify({ nextUrl: props.nextUrl })
           });
         }}
-        icon={FbLoginIcon}
       >
-        <span className='text-sm font-semibold leading-6 text-white'>Continue with Facebook</span>
-      </Button>
+        Continue with Facebook
+      </FacebookButton>
 
       {props.bottom}
     </>

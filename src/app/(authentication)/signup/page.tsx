@@ -1,29 +1,24 @@
-import AuthenticationLayout from '../../../components/auth/AuthenticationLayout';
-import Link from 'next/link';
+'use client';
+import AuthenticationLayout from '#/src/components/auth/AuthenticationLayout';
 import AuthenticationFlow from '#/src/components/auth/AuthenticationFlow';
 import { AuthenticationFlowType } from '#/src/components/auth/AuthenticationFlowType';
+import { NavAnchor } from '#/src/components/NavAnchor';
 
 interface PageProps {
-  searchParams: { next?: string };
+  searchParams: { next?: string; utm_from?: string };
 }
-export default function Page(props: PageProps) {
-  const nextUrl = props.searchParams.next;
 
+export default function Page(props: PageProps) {
   return (
-    <AuthenticationLayout header='Sign up'>
+    <AuthenticationLayout header='Sign up' from={props.searchParams.utm_from}>
       <AuthenticationFlow
         type={AuthenticationFlowType.SIGNUP}
         initialValues={{}}
-        nextUrl={nextUrl}
+        nextUrl={props.searchParams.next}
         signupBottom={
-          <div className='text-center mt-10'>
-            <span className={'font-semibold'}>Already a member? </span>
-            <Link
-              href='/login'
-              className='font-semibold leading-6 text-primary-4 hover:text-primary-5'
-            >
-              Sign in here
-            </Link>
+          <div className='text-center mt-12 space-x-2'>
+            <span className={'font-medium dark:text-gray-100'}>Already a member?</span>
+            <NavAnchor href='/login'>Sign in here</NavAnchor>
           </div>
         }
       />
