@@ -3,12 +3,6 @@
 @import 'tailwindcss/utilities';
 
 @layer base {
-    body {
-        margin-right: calc(-1 * (100vw - 100%)) !important;
-        overflow-x: hidden;
-        overscroll-behavior: none;
-    }
-
     h1 {
         @apply text-2xl;
         @apply text-black;
