@@ -37,8 +37,7 @@ export default function AuthDoneStep(props: AuthDoneStepProps) {
             });
             userflow.identify(uAttr.sub, {
               name: [uAttr.given_name, uAttr.family_name].join(' '),
-              email: uAttr.email,
-              signed_up_at: new Date().toString()
+              email: uAttr.email
             });
           }
         })

@@ -7,7 +7,6 @@ import { AnalyticsBrowser } from '@segment/analytics-next';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { fetchUserAttributes } from 'aws-amplify/auth';
 
-userflow.init(process.env.USERFLOW_TOKEN);
 const AnalyticsContext = React.createContext<AnalyticsBrowser>(undefined!);
 
 type Props = {
@@ -22,6 +21,7 @@ export const AnalyticsProvider = ({ children, writeKey }: Props) => {
   useEffect(() => {
     (async function () {
       // set authentication header
+      userflow.init(process.env.NEXT_PUBLIC_USERFLOW_TOKEN);
       try {
         const userAttributes = await fetchUserAttributes();
         analytics.identify(userAttributes.sub, {
@@ -37,8 +37,7 @@ export const AnalyticsProvider = ({ children, writeKey }: Props) => {
 
         userflow.identify(userAttributes.sub, {
           name: [userAttributes.given_name, userAttributes.family_name].join(' '),
-          email: userAttributes.email,
-          signed_up_at: new Date().toString()
+          email: userAttributes.email
         });
       } catch (e) {
         console.log(e);
