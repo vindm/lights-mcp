@@ -40,7 +40,7 @@ import { CellSkeleton } from './CellSkeleton';
 import { TableCell } from './TableCell';
 import { TablePagination } from './TablePagination';
 
-const EMPTY_DATA = [];
+const EMPTY_DATA: any[] = [];
 
 export const Table = React.memo<{
   model: AdBreakdownModel;

@@ -27,7 +27,7 @@ export const useTableQueryResult = (props: {
   });
 
   useEffect(() => {
-    if (isLoading || !data || selectedRows) {
+    if (isLoading || !data) {
       return;
     }
 
@@ -77,7 +77,7 @@ const getSelectedRows = (
     return slicedItems;
   }
 
-  return null;
+  return [];
 };
 
 const sortItems = (

@@ -2,8 +2,10 @@
 import React, { ReactNode, useCallback } from 'react';
 import { FieldValues, useForm } from 'react-hook-form';
 import { signInWithRedirect, signOut, signUp, SignUpOutput } from 'aws-amplify/auth';
-import { Alert, Button, TextInput, FormField } from '#/packages/ui';
-import FbLoginIcon from '#/src/components/FbLoginIcon';
+import { Alert, FormField, TextInput } from '#/packages/ui';
+import { FacebookButton } from '#/src/components/auth/FacebookButton';
+import { SubmitButton } from '#/src/components/auth/SubmitButton';
+import { Separator } from '#/src/components/auth/Separator';
 
 interface SignupFormProps {
   nextUrl?: string;
@@ -118,42 +120,23 @@ export function SignupForm(props: SignupFormProps) {
           <Alert>{errors?.root?.apiError?.message?.toString()}</Alert>
         ) : null}
 
-        <Button
-          size='lg'
-          color='secondary'
-          type='submit'
-          isLoading={isSubmitting}
-          wFull
-          justify='center'
-          flex={true}
-          className={'mt-4'}
-        >
+        <SubmitButton isLoading={isSubmitting}>
           {isSubmitting ? 'Creating...' : 'Create account'}
-        </Button>
+        </SubmitButton>
       </form>
 
-      <div className='relative my-4'>
-        <div className='absolute inset-0 flex items-center' aria-hidden='true'>
-          <div className='w-full border-t border-gray-200' />
-        </div>
-        <div className='opacity-0'>-</div>
-      </div>
+      <Separator />
 
-      <Button
-        className='bg-[#1877F2] flex justify-center'
-        size='lg'
-        gap={2}
-        wFull
+      <FacebookButton
         onClick={() => {
           signInWithRedirect({
             provider: 'Facebook',
             customState: JSON.stringify({ nextUrl: props.nextUrl })
           });
         }}
-        icon={FbLoginIcon}
       >
-        <span className='text-sm font-semibold leading-6 text-white'>Continue with Facebook</span>
-      </Button>
+        Continue with Facebook
+      </FacebookButton>
 
       {props.bottom}
     </div>

@@ -3,6 +3,7 @@ import { Alert } from '#/packages/ui/src/components/Alert';
 import { autoSignIn } from '@aws-amplify/auth';
 import { useEffect, useState } from 'react';
 import { SignInOutput, signOut } from 'aws-amplify/auth';
+import { AuthRedirectingMessage } from '#/src/components/auth/AuthenticationLayout';
 
 interface AuthAutoSigninStepProps {
   onNext(output: SignInOutput): void;
@@ -36,5 +37,5 @@ export function AuthAutoSigninStep(props: AuthAutoSigninStepProps) {
     return <Alert>Something went wrong</Alert>;
   }
 
-  return <div>Signing in...</div>;
+  return <AuthRedirectingMessage msg={'Signing in...'} />;
 }

@@ -91,6 +91,7 @@ export const Select: React.FC<SelectProps & { hiddenKeys?: MenuKey[] }> = (props
         withCheckMark={false}
         items={items}
         onAction={onChange}
+        className={'max-h-[auto]'}
       />
       {optionsFooter}
     </Dropdown>

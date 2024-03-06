@@ -64,7 +64,7 @@ export const useVisualizationQueryResult = (props: {
   const { model, type = model.modelData.config.selectedVisualization, disabled, getKeys } = props;
 
   const { data: result, isLoading: isDataLoading } = useAdBreakdownResultQuery(model, type, {
-    enabled: Boolean(model.modelData.config.selectedRows),
+    enabled: model.modelData.config.selectedRows?.length > 0,
     public: disabled
   });
 

@@ -4,6 +4,7 @@ import { useFlag } from '@unleash/nextjs';
 import { createColumnHelper } from '@tanstack/react-table';
 import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import type { ModelField } from '#/src/types/ModelField';
+import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { getMetricCardDataFromField } from '#/src/components/metrics/MetricCard';
 import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
 import { DEFAULT_SELECTED_ITEMS_COUNT } from '../utils';
@@ -12,7 +13,6 @@ import { buildPlaceholderDataFields, getFieldDefaultColumnSize, getPlaceholderDa
 import { useSummary } from './summary/useSummary';
 import { useTableSort } from './useTableSort';
 import { Table } from './Table';
-import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 
 const columnHelper = createColumnHelper<any>();
 
