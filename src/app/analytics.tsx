@@ -1,11 +1,13 @@
 'use client';
 
 import React, { Suspense, useEffect } from 'react';
+import userflow from 'userflow.js';
 import { datadogRum } from '@datadog/browser-rum';
 import { AnalyticsBrowser } from '@segment/analytics-next';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { fetchUserAttributes } from 'aws-amplify/auth';
 
+userflow.init(process.env.USERFLOW_TOKEN);
 const AnalyticsContext = React.createContext<AnalyticsBrowser>(undefined!);
 
 type Props = {
@@ -18,7 +20,7 @@ export const AnalyticsProvider = ({ children, writeKey }: Props) => {
   }, [writeKey]);
 
   useEffect(() => {
-    (async function() {
+    (async function () {
       // set authentication header
       try {
         const userAttributes = await fetchUserAttributes();
@@ -31,6 +33,12 @@ export const AnalyticsProvider = ({ children, writeKey }: Props) => {
           id: userAttributes.email,
           name: `${userAttributes.given_name} ${userAttributes.family_name}`,
           email: userAttributes.email
+        });
+
+        userflow.identify(userAttributes.sub, {
+          name: [userAttributes.given_name, userAttributes.family_name].join(' '),
+          email: userAttributes.email,
+          signed_up_at: new Date().toString()
         });
       } catch (e) {
         console.log(e);

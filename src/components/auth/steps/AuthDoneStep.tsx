@@ -7,6 +7,7 @@ import backendHttpClient from '#/src/api/backendHttpClient';
 import { useAnalytics } from '#/src/app/analytics';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { AuthRedirectingMessage } from '#/src/components/auth/AuthenticationLayout';
+import userflow from 'userflow.js';
 
 interface AuthDoneStepProps {
   nextUrl: string;
@@ -33,6 +34,11 @@ export default function AuthDoneStep(props: AuthDoneStepProps) {
               id: uAttr.email,
               name: `${uAttr.given_name} ${uAttr.family_name}`,
               email: uAttr.email
+            });
+            userflow.identify(uAttr.sub, {
+              name: [uAttr.given_name, uAttr.family_name].join(' '),
+              email: uAttr.email,
+              signed_up_at: new Date().toString()
             });
           }
         })
