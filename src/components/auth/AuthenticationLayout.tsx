@@ -6,6 +6,7 @@ import Logo from '../../assets/logo.svg';
 import LogoLight from '../../assets/logo_light.svg';
 import { MarketersIllustartion } from './MarketersIllustartion';
 import { CreativesIllustartion } from './CreativesIllustartion';
+import { Anchor } from '#/src/components/NavAnchor';
 
 export default function AuthenticationLayout(props: {
   from?: string;
@@ -42,13 +43,16 @@ export default function AuthenticationLayout(props: {
 
                 <BetaLabel />
               </div>
-              <span
+              <Anchor
+                size={'xs'}
+                href={'https://superside.com'}
+                target={'_blank'}
                 className={
-                  'text-xs font-medium text-gray-400 absolute right-1/2 translate-x-1/2 translate-y-3 bottom-0'
+                  'text-gray-400 dark:text-gray-400 absolute right-1/2 translate-x-1/2 translate-y-3 bottom-0'
                 }
               >
                 by Superside
-              </span>
+              </Anchor>
             </div>
             <div className={'mt-8 mb-4'}>
               {props.header ? (
