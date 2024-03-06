@@ -1,6 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 const defaultTheme = require('tailwindcss/defaultTheme');
 const colors = require('tailwindcss/colors');
+const plugin = require('tailwindcss/plugin');
 
 module.exports = {
   darkMode: 'selector',
@@ -82,7 +83,27 @@ module.exports = {
         9: '#76C5E7'
       }
     },
-    extend: {}
+    extend: {
+      keyframes: {
+        float: {
+          '0%': { transform: 'translateY(4px) rotate(1deg)' },
+          '100%': { transform: 'translateY(-4px) rotate(-1deg)' }
+        },
+        'float-top': {
+          '0%': { transform: 'translateY(-8px) rotate(1deg)' },
+          '100%': { transform: 'translateY(0px) rotate(-1deg)' }
+        },
+        'float-bottom': {
+          '0%': { transform: 'translateY(8px) rotate(1deg)' },
+          '100%': { transform: 'translateY(0px) rotate(-1deg)' }
+        }
+      },
+      animation: {
+        float: 'float 2s ease-in-out infinite alternate both',
+        'float-top': 'float-top 2s ease-in-out infinite alternate both',
+        'float-bottom': 'float-bottom 2s ease-in-out infinite alternate both'
+      }
+    }
   },
   safelist: [
     {
@@ -92,6 +113,18 @@ module.exports = {
   plugins: [
     require('@tailwindcss/forms'),
     require('tailwindcss-react-aria-components'),
-    require('tailwindcss-animate')
+    require('tailwindcss-animate'),
+    plugin(({ matchUtilities, theme }) => {
+      matchUtilities(
+        {
+          'animation-delay': (value) => ({
+            'animation-delay': value
+          })
+        },
+        {
+          values: theme('transitionDelay')
+        }
+      );
+    })
   ]
 };

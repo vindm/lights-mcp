@@ -2,25 +2,27 @@
 import React from 'react';
 import Image from 'next/image';
 import { classNames, Spinner } from '#/packages/ui';
+import { Anchor } from '#/src/components/NavAnchor';
 import Logo from '../../assets/logo.svg';
 import LogoLight from '../../assets/logo_light.svg';
+import starsImg from './stars.svg';
+import { CustomerLogos } from './CustomerLogos';
 import { MarketersIllustartion } from './MarketersIllustartion';
 import { CreativesIllustartion } from './CreativesIllustartion';
-import { Anchor } from '#/src/components/NavAnchor';
 
 export default function AuthenticationLayout(props: {
   from?: string;
   header?: React.ReactNode;
+  withCustomerLogos?: boolean;
   children: React.ReactNode;
 }) {
-  const { from } = props;
+  const { from, withCustomerLogos } = props;
   const isDark = from === 'lp';
-  const LogoImg = isDark ? LogoLight : Logo;
 
   return (
     <div
       className={classNames(
-        'h-screen overflow-y-auto',
+        'relative h-screen overflow-y-auto',
         'bg-neutral-1 dark:bg-[#0b1926]',
         'text-black dark:text-gray-100',
         {
@@ -29,34 +31,26 @@ export default function AuthenticationLayout(props: {
       )}
       id={props.id}
     >
-      <div className='z-10 relative flex min-h-full flex-1 flex-col justify-center sm:px-6 lg:px-8'>
-        <div className='bg-neutral-6/[.05]  backdrop-blur-lg shadow-[0_0_118px_0_rgba(0,0,0,0.06)] my-10 sm:mx-auto sm:w-full sm:max-w-[480px] rounded-xl'>
+      <div
+        className={`fixed top-0 left-0 inset-0`}
+        style={{
+          backgroundImage: `url(${starsImg.src})`,
+          backgroundSize: 'cover',
+          backgroundRepeat: 'repeat-y'
+        }}
+      />
+      <div
+        className={classNames(
+          'z-20 relative flex flex-1 flex-col justify-center  mx-auto max-w-[1500px] sm:px-6 lg:px-8',
+          withCustomerLogos ? 'min-h-[72vh] mt-10 mb-20' : 'min-h-full'
+        )}
+      >
+        <div className='z-20 relative bg-neutral-6/[.05] backdrop-blur-lg shadow-[0_0_118px_0_rgba(0,0,0,0.1)] sm:mx-auto sm:w-full sm:max-w-[480px] rounded-xl'>
           <div className='px-6 py-12 sm:px-12'>
-            <div className={'text-center relative'}>
-              <div className='flex justify-center items-center gap-2 h-12'>
-                <Image
-                  width={(48 / LogoImg.height) * LogoImg.width}
-                  height={LogoImg.height}
-                  src={LogoImg.src}
-                  alt='Your Company'
-                />
-
-                <BetaLabel />
-              </div>
-              <Anchor
-                size={'xs'}
-                href={'https://superside.com'}
-                target={'_blank'}
-                className={
-                  'text-gray-400 dark:text-gray-400 absolute right-1/2 translate-x-1/2 translate-y-3 bottom-0'
-                }
-              >
-                by Superside
-              </Anchor>
-            </div>
+            <AuthLogo isDark={isDark} />
             <div className={'mt-8 mb-4'}>
               {props.header ? (
-                <h2 className='text-center text-gray-700 text-xl font-bold leading-9 tracking-tight text-black dark:text-gray-100'>
+                <h2 className='text-center text-gray-700 text-xl font-bold leading-9 tracking-wide text-black dark:text-gray-100'>
                   {props.header}
                 </h2>
               ) : null}
@@ -64,16 +58,51 @@ export default function AuthenticationLayout(props: {
             {props.children}
           </div>
         </div>
+        <div className={'absolute z-10 top-1/3 right-0 w-1/3 max-w-[400px] hidden sm:block'}>
+          <CreativesIllustartion />
+        </div>
+        <div className={'absolute z-10 top-1/3 left-0 w-1/3 max-w-[400px] hidden sm:block'}>
+          <MarketersIllustartion />
+        </div>
       </div>
-      <div className={'absolute top-1/3 right-0 w-1/3 max-w-[500px] hidden sm:block'}>
-        <CreativesIllustartion />
-      </div>
-      <div className={'absolute top-1/3 left-0 w-1/3 max-w-[500px] hidden sm:block'}>
-        <MarketersIllustartion />
-      </div>
+      {withCustomerLogos ? (
+        <div className={'w-full max-w-[1400px] mx-auto mb-10 px-2'}>
+          <CustomerLogos />
+        </div>
+      ) : null}
     </div>
   );
 }
+
+const AuthLogo = (props) => {
+  const { isDark } = props;
+  const LogoImg = isDark ? LogoLight : Logo;
+
+  return (
+    <div className={'text-center relative'}>
+      <div className='flex justify-center items-center gap-2 h-12'>
+        <Image
+          width={(48 / LogoImg.height) * LogoImg.width}
+          height={LogoImg.height}
+          src={LogoImg.src}
+          alt='Your Company'
+        />
+
+        <BetaLabel />
+      </div>
+      <Anchor
+        size={'xs'}
+        href={'https://superside.com'}
+        target={'_blank'}
+        className={
+          'text-gray-500 dark:text-gray-500 tracking-wide absolute right-1/2 translate-x-1/2 translate-y-3 bottom-0'
+        }
+      >
+        by Superside
+      </Anchor>
+    </div>
+  );
+};
 
 export const AuthLoading = (props) => (
   <AuthenticationLayout {...props}>

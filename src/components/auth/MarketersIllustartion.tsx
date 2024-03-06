@@ -1,6 +1,6 @@
 export const MarketersIllustartion = (props) => (
   <svg viewBox='0 0 500 500' fill='none' xmlns='http://www.w3.org/2000/svg'>
-    <g className='origin-[200px_200px] <1280:[transform:translate3d(-5%,0,0)] transition-all duration-[0.5s]'>
+    <g className='origin-[200px_200px] animate-float animation-delay-[1000ms]'>
       <mask
         id='mask0_28_990'
         maskUnits='userSpaceOnUse'
@@ -399,7 +399,7 @@ export const MarketersIllustartion = (props) => (
         </linearGradient>
       </defs>
     </g>
-    <g className='origin-[85px_230px] <1280:scale-[0.8] transition-all duration-[0.5s]'>
+    <g className='origin-[85px_230px] animate-float animation-delay-[100ms]'>
       <g>
         <path
           d='M165.621 288.415C154.327 311.558 130.318 323.068 111.991 314.127C111.552 313.916 102.992 309.738 102.599 309.457C86.4375 297.959 88.228 278.619 99.2524 256.027C108.428 237.225 127.041 224.276 143.139 225.563C146.855 225.862 149.453 228.641 152.888 230.321C171.215 239.262 176.914 265.272 165.621 288.415Z'
@@ -687,7 +687,7 @@ export const MarketersIllustartion = (props) => (
         </g>
       </g>
     </g>
-    <g className='origin-[70px_70px] <1280:[transform:translate3d(-10%,10%,0)] transition-all duration-[0.5s]'>
+    <g className='origin-[70px_70px] animate-float animation-delay-[400ms]'>
       <g>
         <path
           d='M86.8488 69.0302C86.8488 69.0302 88.8385 73.1379 86.1341 76.732C83.4294 80.3245 78.8261 85.8668 68.5202 81.7341C68.5202 81.7341 73.8865 81.3124 75.3639 74.2382C76.8393 67.1628 83.1089 66.8158 83.1089 66.8158L86.8491 69.0317L86.8488 69.0302Z'
@@ -751,7 +751,7 @@ export const MarketersIllustartion = (props) => (
         ></path>
       </g>
     </g>
-    <g className='origin-[350px_365px] <1280:[transform:translate3d(12%,-18%,0)_scale(0.9)] transition-all duration-[0.5s]'>
+    <g className='origin-[350px_365px] animate-float animation-delay-[700ms]'>
       <g>
         <path
           d='M328.365 361.542L338.527 388.645L379.737 373.827L369.575 346.725L328.365 361.542Z'
@@ -1409,7 +1409,7 @@ export const MarketersIllustartion = (props) => (
         </g>
       </g>
     </g>
-    <g className='origin-[390px_60px] <1280:[transform:translate3d(2%,10%,0)] transition-all duration-[0.5s]'>
+    <g className='origin-[390px_60px] animate-float animation-delay-[1000ms]'>
       <path
         d='M393.486 35.8741L363.248 45.6352C362.391 45.9119 361.937 46.8558 362.235 47.7434L364.784 55.341C365.082 56.2286 366.018 56.7237 366.876 56.447L397.114 46.686C397.971 46.4093 398.425 45.4654 398.127 44.5778L395.578 36.9802C395.28 36.0926 394.344 35.5974 393.486 35.8741Z'
         fill='#FFB3A8'
@@ -1657,7 +1657,7 @@ export const MarketersIllustartion = (props) => (
         </g>
       </g>
     </g>
-    <g className='origin-[70px_70px] <1280:[transform:translate3d(-15%,15%,0)] transition-all duration-[0.5s]'>
+    <g className='origin-[70px_70px] animate-float animation-delay-[1300ms]'>
       <path
         fill-rule='evenodd'
         clip-rule='evenodd'
@@ -1904,7 +1904,7 @@ export const MarketersIllustartion = (props) => (
         fill='white'
       ></path>
     </g>
-    <g className='origin-[50px_50px] <1280:[transform:translate3d(-15%,15%,0)] transition-all duration-[0.5s]'>
+    <g className='origin-[50px_150px] animate-float-bottom animation-delay-[1600ms]'>
       <path
         fill-rule='evenodd'
         clip-rule='evenodd'
@@ -2010,28 +2010,23 @@ export const MarketersIllustartion = (props) => (
       <path
         d='M194.95 350.09L199 349L194.95 347.91C194.53 347.795 194.205 347.47 194.09 347.05L193 343L191.91 347.05C191.795 347.47 191.47 347.795 191.05 347.91L187 349L191.05 350.09C191.47 350.205 191.795 350.53 191.91 350.95L193 355L194.09 350.95C194.205 350.53 194.53 350.205 194.95 350.09Z'
         fill='#FAFAFA'
-        className='Stars_starStyle__FzZLV'
       ></path>
       <path
         d='M180.95 54.09L185 53L180.95 51.91C180.53 51.795 180.205 51.47 180.09 51.05L179 47L177.91 51.05C177.795 51.47 177.47 51.795 177.05 51.91L173 53L177.05 54.09C177.47 54.205 177.795 54.53 177.91 54.95L179 59L180.09 54.95C180.205 54.53 180.53 54.205 180.95 54.09Z'
         transform='translate(0 20)'
         fill='#FAFAFA'
-        className='Stars_starStyle__FzZLV'
       ></path>
       <path
         d='M280.95 35.09L285 34L280.95 32.91C280.53 32.795 280.205 32.47 280.09 32.05L279 28L277.91 32.05C277.795 32.47 277.47 32.795 277.05 32.91L273 34L277.05 35.09C277.47 35.205 277.795 35.53 277.91 35.95L279 40L280.09 35.95C280.205 35.53 280.53 35.205 280.95 35.09Z'
         fill='#FAFAFA'
-        className='Stars_starStyle__FzZLV'
       ></path>
       <path
         d='M228.3 376.727L231 376L228.3 375.273C228.02 375.197 227.803 374.98 227.727 374.7L227 372L226.273 374.7C226.197 374.98 225.98 375.197 225.7 375.273L223 376L225.7 376.727C225.98 376.803 226.197 377.02 226.273 377.3L227 380L227.727 377.3C227.803 377.02 228.02 376.803 228.3 376.727Z'
         fill='#FAFAFA'
-        className='Stars_starStyle__FzZLV'
       ></path>
       <path
         d='M438.3 207.727L441 207L438.3 206.273C438.02 206.197 437.803 205.98 437.727 205.7L437 203L436.273 205.7C436.197 205.98 435.98 206.197 435.7 206.273L433 207L435.7 207.727C435.98 207.803 436.197 208.02 436.273 208.3L437 211L437.727 208.3C437.803 208.02 438.02 207.803 438.3 207.727Z'
         fill='#FAFAFA'
-        className='Stars_starStyle__FzZLV'
       ></path>
     </g>
   </svg>
