@@ -10,6 +10,7 @@ export type DropdownButtonProps = ButtonProps & {
   children: React.ReactNode;
   truncate?: boolean;
   withChevron?: boolean;
+  toggleIconProps: ButtonProps['iconProps'];
   ToggleIcon?: React.FC<any>;
   onClick?: () => void;
   onOpen?: (isOpen: boolean) => void;
@@ -27,7 +28,7 @@ export const DropdownButton: React.FC<DropdownButtonProps> = (props) => {
     children,
     ToggleIcon,
     truncate = true,
-    iconProps,
+    toggleIconProps,
     ...rest
   } = props;
 
@@ -66,7 +67,7 @@ export const DropdownButton: React.FC<DropdownButtonProps> = (props) => {
                 'h-4 w-4',
                 { [isOpen ? 'text-white' : 'text-gray-500']: color === 'tertiary' },
                 { [isOpen ? 'text-black' : 'text-gray-500']: color !== 'tertiary' },
-                iconProps?.className
+                toggleIconProps?.className
               )}
               aria-hidden='true'
             />
