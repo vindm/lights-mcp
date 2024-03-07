@@ -30,6 +30,7 @@ export default function ConfirmSignupForm(props: ConfirmSignupFormProps) {
       const res = await confirmSignUp({ username: props.username, confirmationCode: data.code });
       props.onNext(res);
     } catch (e: any) {
+      console.error(e);
       setError('root.apiError', { ...e, message: e.message });
     }
   }, []);

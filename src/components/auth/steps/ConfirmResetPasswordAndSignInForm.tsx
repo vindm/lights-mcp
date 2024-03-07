@@ -31,6 +31,7 @@ export default function ConfirmResetPasswordAndSignInForm(props: ConfirmPassword
         const signinRes = await signIn({ username: props.username, password: data.password });
         props.onNext(signinRes);
       } catch (e: any) {
+        console.error(e);
         setError('root.apiError', { message: e.message });
       }
     },

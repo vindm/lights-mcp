@@ -22,7 +22,7 @@ export function AuthAutoSigninStep(props: AuthAutoSigninStepProps) {
             return { output: { nextStep: { signInStep: 'LOGIN' } } };
           });
         } else {
-          console.log(error);
+          console.error(error);
           setError(error);
           Promise.resolve();
         }

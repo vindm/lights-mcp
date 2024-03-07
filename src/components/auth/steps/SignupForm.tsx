@@ -48,9 +48,10 @@ export function SignupForm(props: SignupFormProps) {
       if (e.name == 'UserAlreadyAuthenticatedException') {
         await signOut();
         onSubmit(data);
+      } else {
+        console.error(e);
+        setError('root.apiError', { message: e.message });
       }
-      console.error(e);
-      setError('root.apiError', { message: e.message });
     }
   }, []);
 
