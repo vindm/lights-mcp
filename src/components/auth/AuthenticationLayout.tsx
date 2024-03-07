@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
 import Image from 'next/image';
+import { useInView } from 'react-intersection-observer';
 import { classNames, Spinner } from '#/packages/ui';
 import { Anchor } from '#/src/components/NavAnchor';
 import Logo from '../../assets/logo.svg';
@@ -10,42 +11,42 @@ import { CustomerLogos } from './CustomerLogos';
 import { MarketersIllustartion } from './MarketersIllustartion';
 import { CreativesIllustartion } from './CreativesIllustartion';
 
-export default function AuthenticationLayout(props: {
+export interface AuthenticationLayoutProps {
   from?: string;
   header?: React.ReactNode;
   withCustomerLogos?: boolean;
   children: React.ReactNode;
-}) {
+}
+
+export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
   const { from, withCustomerLogos } = props;
   const isDark = from === 'lp';
 
+  const { ref, entry } = useInView({
+    threshold: [0.8, 0.9, 1]
+  });
+
   return (
     <div
+      id={props.id}
       className={classNames(
-        'relative h-screen overflow-y-auto',
+        'relative flex flex-col min-h-[100vh] sm:pt-10 pb-4',
         'bg-neutral-1 dark:bg-[#0b1926]',
         'text-black dark:text-gray-100',
         {
           dark: isDark
         }
       )}
-      id={props.id}
     >
+      <StarsBackground />
       <div
-        className={`fixed top-0 left-0 inset-0`}
-        style={{
-          backgroundImage: `url(${starsImg.src})`,
-          backgroundSize: 'cover',
-          backgroundRepeat: 'repeat-y'
-        }}
-      />
-      <div
+        ref={ref}
         className={classNames(
-          'z-20 relative flex flex-1 flex-col justify-center  mx-auto max-w-[1500px] sm:px-6 lg:px-8',
-          withCustomerLogos ? 'min-h-[72vh] mt-10 mb-20' : 'min-h-full'
+          'relative z-20 w-full flex flex-1 flex-col justify-center mx-auto max-w-[1500px] sm:px-6 lg:px-8',
+          'min-h-[72vh] mb-20'
         )}
       >
-        <div className='z-20 relative bg-neutral-6/[.05] backdrop-blur-lg shadow-[0_0_118px_0_rgba(0,0,0,0.1)] sm:mx-auto sm:w-full sm:max-w-[480px] rounded-xl'>
+        <div className='z-20 relative bg-neutral-6/[.05] backdrop-blur-lg shadow-[0_0_118px_0_rgba(0,0,0,0.1)] sm:mx-auto sm:w-full sm:max-w-[480px] sm:rounded-xl'>
           <div className='px-6 py-12 sm:px-12'>
             <AuthLogo isDark={isDark} />
             <div className={'mt-8 mb-4'}>
@@ -65,11 +66,10 @@ export default function AuthenticationLayout(props: {
           <MarketersIllustartion />
         </div>
       </div>
-      {withCustomerLogos ? (
-        <div className={'w-full max-w-[1400px] mx-auto mb-10 px-2'}>
-          <CustomerLogos />
-        </div>
-      ) : null}
+
+      <div className={'w-full max-w-[1400px] mx-auto px-6 relative z-20'}>
+        <CustomerLogos opacity={(entry?.intersectionRatio || 1) <= 0.96 ? 1 : 0.75} />
+      </div>
     </div>
   );
 }
@@ -104,7 +104,7 @@ const AuthLogo = (props) => {
   );
 };
 
-export const AuthLoading = (props) => (
+export const AuthLoading: React.FC<Omit<AuthenticationLayoutProps, 'children'>> = (props) => (
   <AuthenticationLayout {...props}>
     <AuthLoadingMessage />
   </AuthenticationLayout>
@@ -116,23 +116,32 @@ export const AuthLoadingMessage = () => (
   </div>
 );
 
-export const AuthRedirecting = (props) => (
+export const AuthRedirecting: React.FC<Omit<AuthenticationLayoutProps, 'children'>> = (props) => (
   <AuthenticationLayout {...props}>
     <AuthRedirectingMessage />
   </AuthenticationLayout>
 );
 
-export const AuthRedirectingMessage = (props) => (
+export const AuthRedirectingMessage: React.FC<{ msg?: React.ReactNode }> = (props) => (
   <div className={'flex flex-col justify-center items-center gap-y-2 p-2'}>
     <Spinner size={'medium'} />
     <span className={'text-md font-semibold'}>{props.msg || 'Redirecting...'}</span>
   </div>
 );
 
-function BetaLabel() {
-  return (
-    <div className='mt-1 text-[0.6rem] tracking-widest font-bold px-2 py-1 inline-block rounded-xl bg-neutral-3 dark:bg-gray-500'>
-      BETA
-    </div>
-  );
-}
+const BetaLabel = () => (
+  <div className='mt-1 text-[0.6rem] tracking-widest font-bold px-2 py-1 inline-block rounded-xl bg-neutral-3 dark:bg-gray-500'>
+    BETA
+  </div>
+);
+
+const StarsBackground = () => (
+  <div
+    className={`fixed z-10 top-0 left-0 inset-0`}
+    style={{
+      backgroundImage: `url(${starsImg.src})`,
+      backgroundSize: 'cover',
+      backgroundRepeat: 'repeat-y'
+    }}
+  />
+);

@@ -94,8 +94,8 @@ module.exports = {
           '100%': { transform: 'translateY(0px) rotate(-1deg)' }
         },
         'float-bottom': {
-          '0%': { transform: 'translateY(8px) rotate(1deg)' },
-          '100%': { transform: 'translateY(0px) rotate(-1deg)' }
+          '0%': { transform: 'translateY(0px) rotate(0deg)' },
+          '100%': { transform: 'translateY(8px) rotate(0deg)' }
         }
       },
       animation: {

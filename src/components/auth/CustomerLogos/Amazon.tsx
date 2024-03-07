@@ -1,7 +1,7 @@
 export const AmazonLogo = (props) => (
   <svg
     xmlns='http://www.w3.org/2000/svg'
-    fill-rule='evenodd'
+    fillRule='evenodd'
     fill='currentColor'
     viewBox='152 263 322 86'
     className={'max-w-full max-h-full'}

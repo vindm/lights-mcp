@@ -9,11 +9,11 @@ export interface AnchorProps extends React.ComponentProps<'a'> {
 }
 
 export const Anchor = (props: AnchorProps) => {
-  const { size = 'md', Component = 'a' } = props;
+  const { size = 'md', Component = 'a', ...rest } = props;
 
   return (
     <Component
-      {...props}
+      {...rest}
       className={classNames(
         'inline-flex items-center cursor-pointer',
         'font-medium leading-6 transition-colors',

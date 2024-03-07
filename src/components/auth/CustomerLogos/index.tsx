@@ -1,3 +1,5 @@
+import React from 'react';
+import { classNames } from '#/packages/ui';
 import { BookingLogo } from '#/src/components/auth/CustomerLogos/Booking';
 import { CoinbaseIcon } from '#/src/components/auth/CustomerLogos/Coinbase';
 import { RedditLogo } from '#/src/components/auth/CustomerLogos/Reddit';
@@ -100,7 +102,9 @@ const logos = [
   }
 ];
 
-export const CustomerLogos = (props) => {
+export const CustomerLogos: React.FC<{ opacity?: number }> = (props) => {
+  const { opacity = 1 } = props;
+
   return (
     <div>
       <div className={'w-full mb-10 text-center'}>
@@ -109,18 +113,25 @@ export const CustomerLogos = (props) => {
         </span>
       </div>
       <div
-        className={
-          'max-w-full flex flex-wrap items-center justify-center gap-4 1204:gap-6 768:max-w-auto text-gray-500 dark:text-gray-500'
-        }
+        className={classNames(
+          'max-w-full flex flex-wrap items-center justify-center gap-x-4 lg:gap-x-6 sm:max-w-auto',
+          `text-gray-600 dark:text-gray-100 transition-opacity`
+        )}
+        style={{ opacity }}
       >
         {logos.map((logo) => (
           <div
             key={logo.title}
-            className={
-              'flex flex-col flex-[0_0_calc(50%-16px)] sm:flex-[0_0_calc(33.3333%-16px)] md:flex-[0_0_calc(25%-16px)] lg:flex-[0_0_calc(20%-24px)] items-center justify-center w-[130px] h-[78px]'
-            }
+            className={classNames(
+              'flex flex-col items-center justify-center w-[130px] h-[78px]',
+              'flex-[0_0_calc(50%-16px)] sm:flex-[0_0_calc(33.3333%-16px)] md:flex-[0_0_calc(25%-16px)] lg:flex-[0_0_calc(20%-24px)]',
+              'mb-4 lg:mb-6'
+            )}
           >
-            <div style={{ width: logo.width, height: logo.height }}>
+            <div
+              style={{ width: logo.width, height: logo.height }}
+              className={'scale-75 lg:scale-100'}
+            >
               <logo.icon />
             </div>
           </div>
