@@ -1,5 +1,5 @@
 'use client';
-import AuthenticationLayout from '#/src/components/auth/AuthenticationLayout';
+import AuthenticationLayout, { AuthRedirecting } from '#/src/components/auth/AuthenticationLayout';
 import AuthenticationFlow from '#/src/components/auth/AuthenticationFlow';
 import { AuthenticationFlowType } from '#/src/components/auth/AuthenticationFlowType';
 import { NavAnchor } from '#/src/components/NavAnchor';

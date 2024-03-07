@@ -123,9 +123,9 @@ export const CreativesIllustartion = (props) => (
           <path
             d='M245.22 295.241C245.22 295.241 244.919 441.152 238.254 558.716'
             stroke='#7798FF'
-            stroke-width='1.09941'
-            stroke-linecap='round'
-            stroke-linejoin='round'
+            strokeWidth='1.09941'
+            strokeLinecap='round'
+            strokeLinejoin='round'
           ></path>
           <path
             d='M412.06 380.915C412.06 380.915 369.545 321.523 350.221 307.199C334.923 295.858 318.909 293.848 275.758 291.161L284.202 283.923C284.202 283.923 338.002 287.249 350.433 295.302C350.433 295.302 393.327 329.267 412.06 363.758V380.915Z'
@@ -144,16 +144,16 @@ export const CreativesIllustartion = (props) => (
           <path
             d='M245.458 423.929C274.473 423.929 297.995 400.408 297.995 371.393C297.995 342.378 274.473 318.856 245.458 318.856C216.443 318.856 192.922 342.378 192.922 371.393C192.922 400.408 216.443 423.929 245.458 423.929Z'
             stroke='#7798FF'
-            stroke-width='1.09941'
-            stroke-linecap='round'
-            stroke-linejoin='round'
+            strokeWidth='1.09941'
+            strokeLinecap='round'
+            strokeLinejoin='round'
           ></path>
           <path
             d='M277.876 289.057C310.698 301.989 333.924 333.979 333.924 371.394C333.924 420.252 294.316 459.859 245.458 459.859C196.6 459.859 156.992 420.252 156.992 371.394C156.992 332.524 182.06 299.51 216.911 287.635'
             stroke='#7798FF'
-            stroke-width='1.09941'
-            stroke-linecap='round'
-            stroke-linejoin='round'
+            strokeWidth='1.09941'
+            strokeLinecap='round'
+            strokeLinejoin='round'
           ></path>
         </g>
         <path
@@ -163,9 +163,9 @@ export const CreativesIllustartion = (props) => (
         <path
           d='M349.822 298.545C349.822 298.545 353.358 342.819 342.434 411.243'
           stroke='#7798FF'
-          stroke-width='1.09941'
-          stroke-linecap='round'
-          stroke-linejoin='round'
+          strokeWidth='1.09941'
+          strokeLinecap='round'
+          strokeLinejoin='round'
         ></path>
         <path
           d='M293.919 212.378C294.906 212.239 296.079 209.148 296.493 208.689C297.915 207.114 298.375 207.614 300.027 206.538C301.373 205.662 301.435 202.014 298.605 202.727C294.304 203.809 290.078 212.915 293.919 212.378Z'
@@ -327,17 +327,17 @@ export const CreativesIllustartion = (props) => (
         opacity='0.5'
         d='M265.004 328C336.801 328 395.003 269.797 395.003 198C395.003 126.203 336.801 68 265.004 68C193.207 68 135.004 126.203 135.004 198C135.004 269.797 193.207 328 265.004 328Z'
         stroke='#93ADFF'
-        stroke-width='0.687132'
-        stroke-linecap='round'
-        stroke-linejoin='round'
+        strokeWidth='0.687132'
+        strokeLinecap='round'
+        strokeLinejoin='round'
       ></path>
       <path
         opacity='0.3'
         d='M265.004 328C336.801 328 395.003 269.797 395.003 198C395.003 126.203 336.801 68 265.004 68C193.207 68 135.004 126.203 135.004 198C135.004 269.797 193.207 328 265.004 328Z'
         stroke='#93ADFF'
-        stroke-width='0.687132'
-        stroke-linecap='round'
-        stroke-linejoin='round'
+        strokeWidth='0.687132'
+        strokeLinecap='round'
+        strokeLinejoin='round'
       ></path>
       <defs>
         <linearGradient
@@ -348,8 +348,8 @@ export const CreativesIllustartion = (props) => (
           y2='206.513'
           gradientUnits='userSpaceOnUse'
         >
-          <stop stop-color='#C68377' stop-opacity='0'></stop>
-          <stop offset='1' stop-color='#C68377'></stop>
+          <stop stopColor='#C68377' stopOpacity='0'></stop>
+          <stop offset='1' stopColor='#C68377'></stop>
         </linearGradient>
         <linearGradient
           id='paint1_linear_28_989'
@@ -359,8 +359,8 @@ export const CreativesIllustartion = (props) => (
           y2='204.725'
           gradientUnits='userSpaceOnUse'
         >
-          <stop offset='0.43' stop-color='#C68377' stop-opacity='0'></stop>
-          <stop offset='1' stop-color='#C68377'></stop>
+          <stop offset='0.43' stopColor='#C68377' stopOpacity='0'></stop>
+          <stop offset='1' stopColor='#C68377'></stop>
         </linearGradient>
       </defs>
     </g>
@@ -452,8 +452,8 @@ export const CreativesIllustartion = (props) => (
           y2='349.416'
           gradientUnits='userSpaceOnUse'
         >
-          <stop stop-color='#3535A1' stop-opacity='0'></stop>
-          <stop offset='1' stop-color='#3535A1'></stop>
+          <stop stopColor='#3535A1' stopOpacity='0'></stop>
+          <stop offset='1' stopColor='#3535A1'></stop>
         </linearGradient>
         <linearGradient
           id='paint3_linear_28_989'
@@ -463,8 +463,8 @@ export const CreativesIllustartion = (props) => (
           y2='367.902'
           gradientUnits='userSpaceOnUse'
         >
-          <stop stop-color='#3535A1' stop-opacity='0'></stop>
-          <stop offset='1' stop-color='#3535A1'></stop>
+          <stop stopColor='#3535A1' stopOpacity='0'></stop>
+          <stop offset='1' stopColor='#3535A1'></stop>
         </linearGradient>
         <linearGradient
           id='paint4_linear_28_989'
@@ -474,8 +474,8 @@ export const CreativesIllustartion = (props) => (
           y2='388.157'
           gradientUnits='userSpaceOnUse'
         >
-          <stop stop-color='#3535A1' stop-opacity='0'></stop>
-          <stop offset='1' stop-color='#3535A1'></stop>
+          <stop stopColor='#3535A1' stopOpacity='0'></stop>
+          <stop offset='1' stopColor='#3535A1'></stop>
         </linearGradient>
         <linearGradient
           id='paint5_linear_28_989'
@@ -485,8 +485,8 @@ export const CreativesIllustartion = (props) => (
           y2='380.383'
           gradientUnits='userSpaceOnUse'
         >
-          <stop stop-color='#3535A1' stop-opacity='0'></stop>
-          <stop offset='1' stop-color='#3535A1'></stop>
+          <stop stopColor='#3535A1' stopOpacity='0'></stop>
+          <stop offset='1' stopColor='#3535A1'></stop>
         </linearGradient>
       </defs>
       <g>
@@ -563,7 +563,7 @@ export const CreativesIllustartion = (props) => (
             ></ellipse>
           </g>
           <g filter='url(#filter0_f_3544_56823)'>
-            <circle cx='62' cy='62' r='26' fill='#0B1926' fill-opacity='0.25'></circle>
+            <circle cx='62' cy='62' r='26' fill='#0B1926' fillOpacity='0.25'></circle>
           </g>
           <defs>
             <filter
@@ -573,9 +573,9 @@ export const CreativesIllustartion = (props) => (
               width='122.8'
               height='122.8'
               filterUnits='userSpaceOnUse'
-              color-interpolation-filters='sRGB'
+              colorInterpolationFilters='sRGB'
             >
-              <feFlood flood-opacity='0' result='BackgroundImageFix'></feFlood>
+              <feFlood floodOpacity='0' result='BackgroundImageFix'></feFlood>
               <feBlend
                 mode='normal'
                 in='SourceGraphic'
@@ -595,9 +595,9 @@ export const CreativesIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(61.8247 62.1741) rotate(90) scale(105.861 105.861)'
             >
-              <stop offset='0.349183' stop-color='#F1F1F2' stop-opacity='0'></stop>
-              <stop offset='0.543581' stop-color='#F1F1F2' stop-opacity='0.183333'></stop>
-              <stop offset='0.654666' stop-color='#F1F1F2' stop-opacity='0.5'></stop>
+              <stop offset='0.349183' stopColor='#F1F1F2' stopOpacity='0'></stop>
+              <stop offset='0.543581' stopColor='#F1F1F2' stopOpacity='0.183333'></stop>
+              <stop offset='0.654666' stopColor='#F1F1F2' stopOpacity='0.5'></stop>
             </radialGradient>
             <radialGradient
               id='paint1_radial_3544_56823'
@@ -607,8 +607,8 @@ export const CreativesIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(65.2062 54.9887) rotate(92.0607) scale(93.9733 117.921)'
             >
-              <stop offset='0.364595' stop-color='#0091A9' stop-opacity='0'></stop>
-              <stop offset='1' stop-color='#0091A9'></stop>
+              <stop offset='0.364595' stopColor='#0091A9' stopOpacity='0'></stop>
+              <stop offset='1' stopColor='#0091A9'></stop>
             </radialGradient>
             <radialGradient
               id='paint2_radial_3544_56823'
@@ -618,8 +618,8 @@ export const CreativesIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(61.8247 62.1741) rotate(90) scale(86.7255 109.406)'
             >
-              <stop offset='0.360731' stop-color='#7272D3' stop-opacity='0'></stop>
-              <stop offset='0.735201' stop-color='#3535AA'></stop>
+              <stop offset='0.360731' stopColor='#7272D3' stopOpacity='0'></stop>
+              <stop offset='0.735201' stopColor='#3535AA'></stop>
             </radialGradient>
             <radialGradient
               id='paint3_radial_3544_56823'
@@ -629,8 +629,8 @@ export const CreativesIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(60.2394 44.5461) rotate(89.1329) scale(104.367 110.496)'
             >
-              <stop offset='0.495688' stop-color='#3535AA' stop-opacity='0'></stop>
-              <stop offset='0.764237' stop-color='#3535AA'></stop>
+              <stop offset='0.495688' stopColor='#3535AA' stopOpacity='0'></stop>
+              <stop offset='0.764237' stopColor='#3535AA'></stop>
             </radialGradient>
             <radialGradient
               id='paint4_radial_3544_56823'
@@ -640,9 +640,9 @@ export const CreativesIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(60.245 44.5457) rotate(89.1329) scale(104.367 110.496)'
             >
-              <stop offset='0.21875' stop-color='#3535AA' stop-opacity='0'></stop>
-              <stop offset='0.416667' stop-color='#335CFC' stop-opacity='0.11'></stop>
-              <stop offset='0.614583' stop-color='#3535AA' stop-opacity='0'></stop>
+              <stop offset='0.21875' stopColor='#3535AA' stopOpacity='0'></stop>
+              <stop offset='0.416667' stopColor='#335CFC' stopOpacity='0.11'></stop>
+              <stop offset='0.614583' stopColor='#3535AA' stopOpacity='0'></stop>
             </radialGradient>
             <radialGradient
               id='paint5_radial_3544_56823'
@@ -652,8 +652,8 @@ export const CreativesIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(61.8284 62.1759) rotate(90) scale(86.7254 109.406)'
             >
-              <stop offset='0.406944' stop-color='#FF19A3' stop-opacity='0'></stop>
-              <stop offset='1' stop-color='#FF19A3'></stop>
+              <stop offset='0.406944' stopColor='#FF19A3' stopOpacity='0'></stop>
+              <stop offset='1' stopColor='#FF19A3'></stop>
             </radialGradient>
             <radialGradient
               id='paint6_radial_3544_56823'
@@ -663,8 +663,8 @@ export const CreativesIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(60.3044 75.7663) rotate(82.3707) scale(80.8366 81.7051)'
             >
-              <stop offset='0.656867' stop-color='#FF827F' stop-opacity='0'></stop>
-              <stop offset='0.873223' stop-color='#FF635F'></stop>
+              <stop offset='0.656867' stopColor='#FF827F' stopOpacity='0'></stop>
+              <stop offset='0.873223' stopColor='#FF635F'></stop>
             </radialGradient>
             <radialGradient
               id='paint7_radial_3544_56823'
@@ -674,8 +674,8 @@ export const CreativesIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(66.787 68.5061) rotate(88.0786) scale(127.694 129.066)'
             >
-              <stop offset='0.342248' stop-color='#AAF3FF' stop-opacity='0'></stop>
-              <stop offset='0.644995' stop-color='#55E7FF'></stop>
+              <stop offset='0.342248' stopColor='#AAF3FF' stopOpacity='0'></stop>
+              <stop offset='0.644995' stopColor='#55E7FF'></stop>
             </radialGradient>
             <radialGradient
               id='paint8_radial_3544_56823'
@@ -685,8 +685,8 @@ export const CreativesIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(63.5686 69.0345) rotate(86.624) scale(127.316 146.058)'
             >
-              <stop offset='0.380208' stop-color='white' stop-opacity='0'></stop>
-              <stop offset='0.609375' stop-color='white'></stop>
+              <stop offset='0.380208' stopColor='white' stopOpacity='0'></stop>
+              <stop offset='0.609375' stopColor='white'></stop>
             </radialGradient>
             <radialGradient
               id='paint9_radial_3544_56823'
@@ -696,8 +696,8 @@ export const CreativesIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(63.5643 69.0328) rotate(86.624) scale(127.316 146.058)'
             >
-              <stop offset='0.364583' stop-color='white' stop-opacity='0'></stop>
-              <stop offset='0.510417' stop-color='white'></stop>
+              <stop offset='0.364583' stopColor='white' stopOpacity='0'></stop>
+              <stop offset='0.510417' stopColor='white'></stop>
             </radialGradient>
           </defs>
           <text className='Bubble_textStyle__VuaBa fill-light tracking-15 text-center text-[11px] font-semibold uppercase not-italic transition-[fill] duration-[0.2s] ease-[ease-in-out]'></text>
@@ -877,7 +877,7 @@ export const CreativesIllustartion = (props) => (
             ></ellipse>
           </g>
           <g filter='url(#filter0_f_3544_56823)'>
-            <circle cx='62' cy='62' r='26' fill='#0B1926' fill-opacity='0.25'></circle>
+            <circle cx='62' cy='62' r='26' fill='#0B1926' fillOpacity='0.25'></circle>
           </g>
           <defs>
             <filter
@@ -887,9 +887,9 @@ export const CreativesIllustartion = (props) => (
               width='122.8'
               height='122.8'
               filterUnits='userSpaceOnUse'
-              color-interpolation-filters='sRGB'
+              colorInterpolationFilters='sRGB'
             >
-              <feFlood flood-opacity='0' result='BackgroundImageFix'></feFlood>
+              <feFlood floodOpacity='0' result='BackgroundImageFix'></feFlood>
               <feBlend
                 mode='normal'
                 in='SourceGraphic'
@@ -909,9 +909,9 @@ export const CreativesIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(61.8247 62.1741) rotate(90) scale(105.861 105.861)'
             >
-              <stop offset='0.349183' stop-color='#F1F1F2' stop-opacity='0'></stop>
-              <stop offset='0.543581' stop-color='#F1F1F2' stop-opacity='0.183333'></stop>
-              <stop offset='0.654666' stop-color='#F1F1F2' stop-opacity='0.5'></stop>
+              <stop offset='0.349183' stopColor='#F1F1F2' stopOpacity='0'></stop>
+              <stop offset='0.543581' stopColor='#F1F1F2' stopOpacity='0.183333'></stop>
+              <stop offset='0.654666' stopColor='#F1F1F2' stopOpacity='0.5'></stop>
             </radialGradient>
             <radialGradient
               id='paint1_radial_3544_56823'
@@ -921,8 +921,8 @@ export const CreativesIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(65.2062 54.9887) rotate(92.0607) scale(93.9733 117.921)'
             >
-              <stop offset='0.364595' stop-color='#0091A9' stop-opacity='0'></stop>
-              <stop offset='1' stop-color='#0091A9'></stop>
+              <stop offset='0.364595' stopColor='#0091A9' stopOpacity='0'></stop>
+              <stop offset='1' stopColor='#0091A9'></stop>
             </radialGradient>
             <radialGradient
               id='paint2_radial_3544_56823'
@@ -932,8 +932,8 @@ export const CreativesIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(61.8247 62.1741) rotate(90) scale(86.7255 109.406)'
             >
-              <stop offset='0.360731' stop-color='#7272D3' stop-opacity='0'></stop>
-              <stop offset='0.735201' stop-color='#3535AA'></stop>
+              <stop offset='0.360731' stopColor='#7272D3' stopOpacity='0'></stop>
+              <stop offset='0.735201' stopColor='#3535AA'></stop>
             </radialGradient>
             <radialGradient
               id='paint3_radial_3544_56823'
@@ -943,8 +943,8 @@ export const CreativesIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(60.2394 44.5461) rotate(89.1329) scale(104.367 110.496)'
             >
-              <stop offset='0.495688' stop-color='#3535AA' stop-opacity='0'></stop>
-              <stop offset='0.764237' stop-color='#3535AA'></stop>
+              <stop offset='0.495688' stopColor='#3535AA' stopOpacity='0'></stop>
+              <stop offset='0.764237' stopColor='#3535AA'></stop>
             </radialGradient>
             <radialGradient
               id='paint4_radial_3544_56823'
@@ -954,9 +954,9 @@ export const CreativesIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(60.245 44.5457) rotate(89.1329) scale(104.367 110.496)'
             >
-              <stop offset='0.21875' stop-color='#3535AA' stop-opacity='0'></stop>
-              <stop offset='0.416667' stop-color='#335CFC' stop-opacity='0.11'></stop>
-              <stop offset='0.614583' stop-color='#3535AA' stop-opacity='0'></stop>
+              <stop offset='0.21875' stopColor='#3535AA' stopOpacity='0'></stop>
+              <stop offset='0.416667' stopColor='#335CFC' stopOpacity='0.11'></stop>
+              <stop offset='0.614583' stopColor='#3535AA' stopOpacity='0'></stop>
             </radialGradient>
             <radialGradient
               id='paint5_radial_3544_56823'
@@ -966,8 +966,8 @@ export const CreativesIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(61.8284 62.1759) rotate(90) scale(86.7254 109.406)'
             >
-              <stop offset='0.406944' stop-color='#FF19A3' stop-opacity='0'></stop>
-              <stop offset='1' stop-color='#FF19A3'></stop>
+              <stop offset='0.406944' stopColor='#FF19A3' stopOpacity='0'></stop>
+              <stop offset='1' stopColor='#FF19A3'></stop>
             </radialGradient>
             <radialGradient
               id='paint6_radial_3544_56823'
@@ -977,8 +977,8 @@ export const CreativesIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(60.3044 75.7663) rotate(82.3707) scale(80.8366 81.7051)'
             >
-              <stop offset='0.656867' stop-color='#FF827F' stop-opacity='0'></stop>
-              <stop offset='0.873223' stop-color='#FF635F'></stop>
+              <stop offset='0.656867' stopColor='#FF827F' stopOpacity='0'></stop>
+              <stop offset='0.873223' stopColor='#FF635F'></stop>
             </radialGradient>
             <radialGradient
               id='paint7_radial_3544_56823'
@@ -988,8 +988,8 @@ export const CreativesIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(66.787 68.5061) rotate(88.0786) scale(127.694 129.066)'
             >
-              <stop offset='0.342248' stop-color='#AAF3FF' stop-opacity='0'></stop>
-              <stop offset='0.644995' stop-color='#55E7FF'></stop>
+              <stop offset='0.342248' stopColor='#AAF3FF' stopOpacity='0'></stop>
+              <stop offset='0.644995' stopColor='#55E7FF'></stop>
             </radialGradient>
             <radialGradient
               id='paint8_radial_3544_56823'
@@ -999,8 +999,8 @@ export const CreativesIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(63.5686 69.0345) rotate(86.624) scale(127.316 146.058)'
             >
-              <stop offset='0.380208' stop-color='white' stop-opacity='0'></stop>
-              <stop offset='0.609375' stop-color='white'></stop>
+              <stop offset='0.380208' stopColor='white' stopOpacity='0'></stop>
+              <stop offset='0.609375' stopColor='white'></stop>
             </radialGradient>
             <radialGradient
               id='paint9_radial_3544_56823'
@@ -1010,8 +1010,8 @@ export const CreativesIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(63.5643 69.0328) rotate(86.624) scale(127.316 146.058)'
             >
-              <stop offset='0.364583' stop-color='white' stop-opacity='0'></stop>
-              <stop offset='0.510417' stop-color='white'></stop>
+              <stop offset='0.364583' stopColor='white' stopOpacity='0'></stop>
+              <stop offset='0.510417' stopColor='white'></stop>
             </radialGradient>
           </defs>
           <text className='Bubble_textStyle__VuaBa fill-light tracking-15 text-center text-[11px] font-semibold uppercase not-italic transition-[fill] duration-[0.2s] ease-[ease-in-out]'></text>
@@ -1115,7 +1115,7 @@ export const CreativesIllustartion = (props) => (
             ></ellipse>
           </g>
           <g filter='url(#filter0_f_3544_56823)'>
-            <circle cx='62' cy='62' r='26' fill='#0B1926' fill-opacity='0.25'></circle>
+            <circle cx='62' cy='62' r='26' fill='#0B1926' fillOpacity='0.25'></circle>
           </g>
           <defs>
             <filter
@@ -1125,9 +1125,9 @@ export const CreativesIllustartion = (props) => (
               width='122.8'
               height='122.8'
               filterUnits='userSpaceOnUse'
-              color-interpolation-filters='sRGB'
+              colorInterpolationFilters='sRGB'
             >
-              <feFlood flood-opacity='0' result='BackgroundImageFix'></feFlood>
+              <feFlood floodOpacity='0' result='BackgroundImageFix'></feFlood>
               <feBlend
                 mode='normal'
                 in='SourceGraphic'
@@ -1147,9 +1147,9 @@ export const CreativesIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(61.8247 62.1741) rotate(90) scale(105.861 105.861)'
             >
-              <stop offset='0.349183' stop-color='#F1F1F2' stop-opacity='0'></stop>
-              <stop offset='0.543581' stop-color='#F1F1F2' stop-opacity='0.183333'></stop>
-              <stop offset='0.654666' stop-color='#F1F1F2' stop-opacity='0.5'></stop>
+              <stop offset='0.349183' stopColor='#F1F1F2' stopOpacity='0'></stop>
+              <stop offset='0.543581' stopColor='#F1F1F2' stopOpacity='0.183333'></stop>
+              <stop offset='0.654666' stopColor='#F1F1F2' stopOpacity='0.5'></stop>
             </radialGradient>
             <radialGradient
               id='paint1_radial_3544_56823'
@@ -1159,8 +1159,8 @@ export const CreativesIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(65.2062 54.9887) rotate(92.0607) scale(93.9733 117.921)'
             >
-              <stop offset='0.364595' stop-color='#0091A9' stop-opacity='0'></stop>
-              <stop offset='1' stop-color='#0091A9'></stop>
+              <stop offset='0.364595' stopColor='#0091A9' stopOpacity='0'></stop>
+              <stop offset='1' stopColor='#0091A9'></stop>
             </radialGradient>
             <radialGradient
               id='paint2_radial_3544_56823'
@@ -1170,8 +1170,8 @@ export const CreativesIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(61.8247 62.1741) rotate(90) scale(86.7255 109.406)'
             >
-              <stop offset='0.360731' stop-color='#7272D3' stop-opacity='0'></stop>
-              <stop offset='0.735201' stop-color='#3535AA'></stop>
+              <stop offset='0.360731' stopColor='#7272D3' stopOpacity='0'></stop>
+              <stop offset='0.735201' stopColor='#3535AA'></stop>
             </radialGradient>
             <radialGradient
               id='paint3_radial_3544_56823'
@@ -1181,8 +1181,8 @@ export const CreativesIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(60.2394 44.5461) rotate(89.1329) scale(104.367 110.496)'
             >
-              <stop offset='0.495688' stop-color='#3535AA' stop-opacity='0'></stop>
-              <stop offset='0.764237' stop-color='#3535AA'></stop>
+              <stop offset='0.495688' stopColor='#3535AA' stopOpacity='0'></stop>
+              <stop offset='0.764237' stopColor='#3535AA'></stop>
             </radialGradient>
             <radialGradient
               id='paint4_radial_3544_56823'
@@ -1192,9 +1192,9 @@ export const CreativesIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(60.245 44.5457) rotate(89.1329) scale(104.367 110.496)'
             >
-              <stop offset='0.21875' stop-color='#3535AA' stop-opacity='0'></stop>
-              <stop offset='0.416667' stop-color='#335CFC' stop-opacity='0.11'></stop>
-              <stop offset='0.614583' stop-color='#3535AA' stop-opacity='0'></stop>
+              <stop offset='0.21875' stopColor='#3535AA' stopOpacity='0'></stop>
+              <stop offset='0.416667' stopColor='#335CFC' stopOpacity='0.11'></stop>
+              <stop offset='0.614583' stopColor='#3535AA' stopOpacity='0'></stop>
             </radialGradient>
             <radialGradient
               id='paint5_radial_3544_56823'
@@ -1204,8 +1204,8 @@ export const CreativesIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(61.8284 62.1759) rotate(90) scale(86.7254 109.406)'
             >
-              <stop offset='0.406944' stop-color='#FF19A3' stop-opacity='0'></stop>
-              <stop offset='1' stop-color='#FF19A3'></stop>
+              <stop offset='0.406944' stopColor='#FF19A3' stopOpacity='0'></stop>
+              <stop offset='1' stopColor='#FF19A3'></stop>
             </radialGradient>
             <radialGradient
               id='paint6_radial_3544_56823'
@@ -1215,8 +1215,8 @@ export const CreativesIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(60.3044 75.7663) rotate(82.3707) scale(80.8366 81.7051)'
             >
-              <stop offset='0.656867' stop-color='#FF827F' stop-opacity='0'></stop>
-              <stop offset='0.873223' stop-color='#FF635F'></stop>
+              <stop offset='0.656867' stopColor='#FF827F' stopOpacity='0'></stop>
+              <stop offset='0.873223' stopColor='#FF635F'></stop>
             </radialGradient>
             <radialGradient
               id='paint7_radial_3544_56823'
@@ -1226,8 +1226,8 @@ export const CreativesIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(66.787 68.5061) rotate(88.0786) scale(127.694 129.066)'
             >
-              <stop offset='0.342248' stop-color='#AAF3FF' stop-opacity='0'></stop>
-              <stop offset='0.644995' stop-color='#55E7FF'></stop>
+              <stop offset='0.342248' stopColor='#AAF3FF' stopOpacity='0'></stop>
+              <stop offset='0.644995' stopColor='#55E7FF'></stop>
             </radialGradient>
             <radialGradient
               id='paint8_radial_3544_56823'
@@ -1237,8 +1237,8 @@ export const CreativesIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(63.5686 69.0345) rotate(86.624) scale(127.316 146.058)'
             >
-              <stop offset='0.380208' stop-color='white' stop-opacity='0'></stop>
-              <stop offset='0.609375' stop-color='white'></stop>
+              <stop offset='0.380208' stopColor='white' stopOpacity='0'></stop>
+              <stop offset='0.609375' stopColor='white'></stop>
             </radialGradient>
             <radialGradient
               id='paint9_radial_3544_56823'
@@ -1248,8 +1248,8 @@ export const CreativesIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(63.5643 69.0328) rotate(86.624) scale(127.316 146.058)'
             >
-              <stop offset='0.364583' stop-color='white' stop-opacity='0'></stop>
-              <stop offset='0.510417' stop-color='white'></stop>
+              <stop offset='0.364583' stopColor='white' stopOpacity='0'></stop>
+              <stop offset='0.510417' stopColor='white'></stop>
             </radialGradient>
           </defs>
           <text className='Bubble_textStyle__VuaBa fill-light tracking-15 text-center text-[11px] font-semibold uppercase not-italic transition-[fill] duration-[0.2s] ease-[ease-in-out]'></text>
@@ -1399,9 +1399,9 @@ export const CreativesIllustartion = (props) => (
             width='8.79635'
             height='8.79611'
             filterUnits='userSpaceOnUse'
-            color-interpolation-filters='sRGB'
+            colorInterpolationFilters='sRGB'
           >
-            <feFlood flood-opacity='0' result='BackgroundImageFix'></feFlood>
+            <feFlood floodOpacity='0' result='BackgroundImageFix'></feFlood>
             <feColorMatrix
               in='SourceAlpha'
               type='matrix'
@@ -1434,9 +1434,9 @@ export const CreativesIllustartion = (props) => (
             width='7.24752'
             height='7.2474'
             filterUnits='userSpaceOnUse'
-            color-interpolation-filters='sRGB'
+            colorInterpolationFilters='sRGB'
           >
-            <feFlood flood-opacity='0' result='BackgroundImageFix'></feFlood>
+            <feFlood floodOpacity='0' result='BackgroundImageFix'></feFlood>
             <feColorMatrix
               in='SourceAlpha'
               type='matrix'
@@ -1469,9 +1469,9 @@ export const CreativesIllustartion = (props) => (
             width='7.24752'
             height='7.2474'
             filterUnits='userSpaceOnUse'
-            color-interpolation-filters='sRGB'
+            colorInterpolationFilters='sRGB'
           >
-            <feFlood flood-opacity='0' result='BackgroundImageFix'></feFlood>
+            <feFlood floodOpacity='0' result='BackgroundImageFix'></feFlood>
             <feColorMatrix
               in='SourceAlpha'
               type='matrix'
@@ -1504,9 +1504,9 @@ export const CreativesIllustartion = (props) => (
             width='7.24752'
             height='7.2474'
             filterUnits='userSpaceOnUse'
-            color-interpolation-filters='sRGB'
+            colorInterpolationFilters='sRGB'
           >
-            <feFlood flood-opacity='0' result='BackgroundImageFix'></feFlood>
+            <feFlood floodOpacity='0' result='BackgroundImageFix'></feFlood>
             <feColorMatrix
               in='SourceAlpha'
               type='matrix'
@@ -1539,9 +1539,9 @@ export const CreativesIllustartion = (props) => (
             width='9.67746'
             height='9.67758'
             filterUnits='userSpaceOnUse'
-            color-interpolation-filters='sRGB'
+            colorInterpolationFilters='sRGB'
           >
-            <feFlood flood-opacity='0' result='BackgroundImageFix'></feFlood>
+            <feFlood floodOpacity='0' result='BackgroundImageFix'></feFlood>
             <feColorMatrix
               in='SourceAlpha'
               type='matrix'
@@ -1574,9 +1574,9 @@ export const CreativesIllustartion = (props) => (
             width='9.67746'
             height='9.67758'
             filterUnits='userSpaceOnUse'
-            color-interpolation-filters='sRGB'
+            colorInterpolationFilters='sRGB'
           >
-            <feFlood flood-opacity='0' result='BackgroundImageFix'></feFlood>
+            <feFlood floodOpacity='0' result='BackgroundImageFix'></feFlood>
             <feColorMatrix
               in='SourceAlpha'
               type='matrix'
@@ -1609,9 +1609,9 @@ export const CreativesIllustartion = (props) => (
             width='8.24826'
             height='8.24838'
             filterUnits='userSpaceOnUse'
-            color-interpolation-filters='sRGB'
+            colorInterpolationFilters='sRGB'
           >
-            <feFlood flood-opacity='0' result='BackgroundImageFix'></feFlood>
+            <feFlood floodOpacity='0' result='BackgroundImageFix'></feFlood>
             <feColorMatrix
               in='SourceAlpha'
               type='matrix'
@@ -1644,9 +1644,9 @@ export const CreativesIllustartion = (props) => (
             width='8.79635'
             height='8.79611'
             filterUnits='userSpaceOnUse'
-            color-interpolation-filters='sRGB'
+            colorInterpolationFilters='sRGB'
           >
-            <feFlood flood-opacity='0' result='BackgroundImageFix'></feFlood>
+            <feFlood floodOpacity='0' result='BackgroundImageFix'></feFlood>
             <feColorMatrix
               in='SourceAlpha'
               type='matrix'
@@ -1679,9 +1679,9 @@ export const CreativesIllustartion = (props) => (
             width='8.24826'
             height='8.24838'
             filterUnits='userSpaceOnUse'
-            color-interpolation-filters='sRGB'
+            colorInterpolationFilters='sRGB'
           >
-            <feFlood flood-opacity='0' result='BackgroundImageFix'></feFlood>
+            <feFlood floodOpacity='0' result='BackgroundImageFix'></feFlood>
             <feColorMatrix
               in='SourceAlpha'
               type='matrix'
@@ -1714,9 +1714,9 @@ export const CreativesIllustartion = (props) => (
             width='8.2485'
             height='8.24838'
             filterUnits='userSpaceOnUse'
-            color-interpolation-filters='sRGB'
+            colorInterpolationFilters='sRGB'
           >
-            <feFlood flood-opacity='0' result='BackgroundImageFix'></feFlood>
+            <feFlood floodOpacity='0' result='BackgroundImageFix'></feFlood>
             <feColorMatrix
               in='SourceAlpha'
               type='matrix'
@@ -1749,9 +1749,9 @@ export const CreativesIllustartion = (props) => (
             width='7.5903'
             height='7.59005'
             filterUnits='userSpaceOnUse'
-            color-interpolation-filters='sRGB'
+            colorInterpolationFilters='sRGB'
           >
-            <feFlood flood-opacity='0' result='BackgroundImageFix'></feFlood>
+            <feFlood floodOpacity='0' result='BackgroundImageFix'></feFlood>
             <feColorMatrix
               in='SourceAlpha'
               type='matrix'
@@ -1784,9 +1784,9 @@ export const CreativesIllustartion = (props) => (
             width='7.5903'
             height='7.59005'
             filterUnits='userSpaceOnUse'
-            color-interpolation-filters='sRGB'
+            colorInterpolationFilters='sRGB'
           >
-            <feFlood flood-opacity='0' result='BackgroundImageFix'></feFlood>
+            <feFlood floodOpacity='0' result='BackgroundImageFix'></feFlood>
             <feColorMatrix
               in='SourceAlpha'
               type='matrix'
@@ -1819,9 +1819,9 @@ export const CreativesIllustartion = (props) => (
             width='7.5903'
             height='7.59005'
             filterUnits='userSpaceOnUse'
-            color-interpolation-filters='sRGB'
+            colorInterpolationFilters='sRGB'
           >
-            <feFlood flood-opacity='0' result='BackgroundImageFix'></feFlood>
+            <feFlood floodOpacity='0' result='BackgroundImageFix'></feFlood>
             <feColorMatrix
               in='SourceAlpha'
               type='matrix'
@@ -1854,9 +1854,9 @@ export const CreativesIllustartion = (props) => (
             width='8.79635'
             height='8.79611'
             filterUnits='userSpaceOnUse'
-            color-interpolation-filters='sRGB'
+            colorInterpolationFilters='sRGB'
           >
-            <feFlood flood-opacity='0' result='BackgroundImageFix'></feFlood>
+            <feFlood floodOpacity='0' result='BackgroundImageFix'></feFlood>
             <feColorMatrix
               in='SourceAlpha'
               type='matrix'
@@ -1889,9 +1889,9 @@ export const CreativesIllustartion = (props) => (
             width='61.2802'
             height='87.382'
             filterUnits='userSpaceOnUse'
-            color-interpolation-filters='sRGB'
+            colorInterpolationFilters='sRGB'
           >
-            <feFlood flood-opacity='0' result='BackgroundImageFix'></feFlood>
+            <feFlood floodOpacity='0' result='BackgroundImageFix'></feFlood>
             <feColorMatrix
               in='SourceAlpha'
               type='matrix'
@@ -1925,8 +1925,8 @@ export const CreativesIllustartion = (props) => (
             y2='498.599'
             gradientUnits='userSpaceOnUse'
           >
-            <stop stop-color='#008DD3' stop-opacity='0'></stop>
-            <stop offset='1' stop-color='#008DD3'></stop>
+            <stop stopColor='#008DD3' stopOpacity='0'></stop>
+            <stop offset='1' stopColor='#008DD3'></stop>
           </linearGradient>
           <linearGradient
             id='paint37_linear_28_989'
@@ -1936,8 +1936,8 @@ export const CreativesIllustartion = (props) => (
             y2='495.563'
             gradientUnits='userSpaceOnUse'
           >
-            <stop stop-color='#1281B8'></stop>
-            <stop offset='1' stop-color='#1281B8' stop-opacity='0'></stop>
+            <stop stopColor='#1281B8'></stop>
+            <stop offset='1' stopColor='#1281B8' stopOpacity='0'></stop>
           </linearGradient>
           <linearGradient
             id='paint38_linear_28_989'
@@ -1947,8 +1947,8 @@ export const CreativesIllustartion = (props) => (
             y2='395.531'
             gradientUnits='userSpaceOnUse'
           >
-            <stop stop-color='#1281B8'></stop>
-            <stop offset='1' stop-color='#1281B8' stop-opacity='0'></stop>
+            <stop stopColor='#1281B8'></stop>
+            <stop offset='1' stopColor='#1281B8' stopOpacity='0'></stop>
           </linearGradient>
           <linearGradient
             id='paint39_linear_28_989'
@@ -1958,8 +1958,8 @@ export const CreativesIllustartion = (props) => (
             y2='479.518'
             gradientUnits='userSpaceOnUse'
           >
-            <stop stop-color='#1281B8'></stop>
-            <stop offset='1' stop-color='#1281B8' stop-opacity='0'></stop>
+            <stop stopColor='#1281B8'></stop>
+            <stop offset='1' stopColor='#1281B8' stopOpacity='0'></stop>
           </linearGradient>
           <linearGradient
             id='paint40_linear_28_989'
@@ -1969,8 +1969,8 @@ export const CreativesIllustartion = (props) => (
             y2='427.559'
             gradientUnits='userSpaceOnUse'
           >
-            <stop stop-color='#1F4C77'></stop>
-            <stop offset='1' stop-color='#4BA6D1'></stop>
+            <stop stopColor='#1F4C77'></stop>
+            <stop offset='1' stopColor='#4BA6D1'></stop>
           </linearGradient>
           <linearGradient
             id='paint41_linear_28_989'
@@ -1980,8 +1980,8 @@ export const CreativesIllustartion = (props) => (
             y2='497.108'
             gradientUnits='userSpaceOnUse'
           >
-            <stop stop-color='#51A7C7'></stop>
-            <stop offset='1' stop-color='#51A7C7' stop-opacity='0'></stop>
+            <stop stopColor='#51A7C7'></stop>
+            <stop offset='1' stopColor='#51A7C7' stopOpacity='0'></stop>
           </linearGradient>
           <linearGradient
             id='paint42_linear_28_989'
@@ -1991,8 +1991,8 @@ export const CreativesIllustartion = (props) => (
             y2='471.924'
             gradientUnits='userSpaceOnUse'
           >
-            <stop stop-color='#51A7C7'></stop>
-            <stop offset='1' stop-color='#51A7C7' stop-opacity='0'></stop>
+            <stop stopColor='#51A7C7'></stop>
+            <stop offset='1' stopColor='#51A7C7' stopOpacity='0'></stop>
           </linearGradient>
           <linearGradient
             id='paint43_linear_28_989'
@@ -2002,8 +2002,8 @@ export const CreativesIllustartion = (props) => (
             y2='389.764'
             gradientUnits='userSpaceOnUse'
           >
-            <stop stop-color='#51A7C7'></stop>
-            <stop offset='1' stop-color='#51A7C7' stop-opacity='0'></stop>
+            <stop stopColor='#51A7C7'></stop>
+            <stop offset='1' stopColor='#51A7C7' stopOpacity='0'></stop>
           </linearGradient>
         </defs>
       </g>

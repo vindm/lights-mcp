@@ -130,23 +130,23 @@ export const MarketersIllustartion = (props) => (
           <path
             d='M372.431 430.568C374.983 490.18 340.271 544.127 285.181 546.485C230.09 548.844 183.81 498.859 181.257 439.246C178.705 379.634 221.298 329.397 276.387 327.039C331.477 324.68 369.879 370.955 372.431 430.566V430.568Z'
             stroke='#4F4FCE'
-            stroke-width='0.276502'
-            stroke-linecap='round'
-            stroke-linejoin='round'
+            strokeWidth='0.276502'
+            strokeLinecap='round'
+            strokeLinejoin='round'
           ></path>
           <path
             d='M410.17 428.952C413.686 511.118 362.86 584.072 286.927 587.322C210.994 590.572 147.034 523.027 143.517 440.861C140.001 358.696 198.705 289.452 274.639 286.202C350.572 282.952 406.653 346.785 410.17 428.952Z'
             stroke='#4F4FCE'
-            stroke-width='0.276502'
-            stroke-linecap='round'
-            stroke-linejoin='round'
+            strokeWidth='0.276502'
+            strokeLinecap='round'
+            strokeLinejoin='round'
           ></path>
           <path
             d='M267.336 287.179C267.336 287.179 267.85 449.817 297.125 542.443'
             stroke='#4F4FCE'
-            stroke-width='0.276502'
-            stroke-linecap='round'
-            stroke-linejoin='round'
+            strokeWidth='0.276502'
+            strokeLinecap='round'
+            strokeLinejoin='round'
           ></path>
         </g>
         <path
@@ -300,17 +300,17 @@ export const MarketersIllustartion = (props) => (
         opacity='0.5'
         d='M270.999 330C342.796 330 400.999 271.797 400.999 200.001C400.999 128.204 342.796 70.0012 270.999 70.0012C199.203 70.0012 141 128.204 141 200.001C141 271.797 199.203 330 270.999 330Z'
         stroke='#93ADFF'
-        stroke-width='0.691254'
-        stroke-linecap='round'
-        stroke-linejoin='round'
+        strokeWidth='0.691254'
+        strokeLinecap='round'
+        strokeLinejoin='round'
       ></path>
       <path
         opacity='0.3'
         d='M270.999 330C342.796 330 400.999 271.797 400.999 200.001C400.999 128.204 342.796 70.0012 270.999 70.0012C199.203 70.0012 141 128.204 141 200.001C141 271.797 199.203 330 270.999 330Z'
         stroke='#93ADFF'
-        stroke-width='0.691254'
-        stroke-linecap='round'
-        stroke-linejoin='round'
+        strokeWidth='0.691254'
+        strokeLinecap='round'
+        strokeLinejoin='round'
       ></path>
       <defs>
         <linearGradient
@@ -321,15 +321,15 @@ export const MarketersIllustartion = (props) => (
           y2='236.337'
           gradientUnits='userSpaceOnUse'
         >
-          <stop stop-color='#BF8272' stop-opacity='0'></stop>
-          <stop offset='0.01' stop-color='#BF8272' stop-opacity='0.03'></stop>
-          <stop offset='0.15' stop-color='#BF8272' stop-opacity='0.28'></stop>
-          <stop offset='0.28' stop-color='#BF8272' stop-opacity='0.5'></stop>
-          <stop offset='0.42' stop-color='#BF8272' stop-opacity='0.68'></stop>
-          <stop offset='0.56' stop-color='#BF8272' stop-opacity='0.82'></stop>
-          <stop offset='0.7' stop-color='#BF8272' stop-opacity='0.92'></stop>
-          <stop offset='0.84' stop-color='#BF8272' stop-opacity='0.98'></stop>
-          <stop offset='1' stop-color='#BF8272'></stop>
+          <stop stopColor='#BF8272' stopOpacity='0'></stop>
+          <stop offset='0.01' stopColor='#BF8272' stopOpacity='0.03'></stop>
+          <stop offset='0.15' stopColor='#BF8272' stopOpacity='0.28'></stop>
+          <stop offset='0.28' stopColor='#BF8272' stopOpacity='0.5'></stop>
+          <stop offset='0.42' stopColor='#BF8272' stopOpacity='0.68'></stop>
+          <stop offset='0.56' stopColor='#BF8272' stopOpacity='0.82'></stop>
+          <stop offset='0.7' stopColor='#BF8272' stopOpacity='0.92'></stop>
+          <stop offset='0.84' stopColor='#BF8272' stopOpacity='0.98'></stop>
+          <stop offset='1' stopColor='#BF8272'></stop>
         </linearGradient>
         <linearGradient
           id='paint1_linear_28_990'
@@ -339,15 +339,15 @@ export const MarketersIllustartion = (props) => (
           y2='222.902'
           gradientUnits='userSpaceOnUse'
         >
-          <stop stop-color='#BF8272' stop-opacity='0'></stop>
-          <stop offset='0.01' stop-color='#BF8272' stop-opacity='0.03'></stop>
-          <stop offset='0.15' stop-color='#BF8272' stop-opacity='0.28'></stop>
-          <stop offset='0.28' stop-color='#BF8272' stop-opacity='0.5'></stop>
-          <stop offset='0.42' stop-color='#BF8272' stop-opacity='0.68'></stop>
-          <stop offset='0.56' stop-color='#BF8272' stop-opacity='0.82'></stop>
-          <stop offset='0.7' stop-color='#BF8272' stop-opacity='0.92'></stop>
-          <stop offset='0.84' stop-color='#BF8272' stop-opacity='0.98'></stop>
-          <stop offset='1' stop-color='#BF8272'></stop>
+          <stop stopColor='#BF8272' stopOpacity='0'></stop>
+          <stop offset='0.01' stopColor='#BF8272' stopOpacity='0.03'></stop>
+          <stop offset='0.15' stopColor='#BF8272' stopOpacity='0.28'></stop>
+          <stop offset='0.28' stopColor='#BF8272' stopOpacity='0.5'></stop>
+          <stop offset='0.42' stopColor='#BF8272' stopOpacity='0.68'></stop>
+          <stop offset='0.56' stopColor='#BF8272' stopOpacity='0.82'></stop>
+          <stop offset='0.7' stopColor='#BF8272' stopOpacity='0.92'></stop>
+          <stop offset='0.84' stopColor='#BF8272' stopOpacity='0.98'></stop>
+          <stop offset='1' stopColor='#BF8272'></stop>
         </linearGradient>
         <linearGradient
           id='paint2_linear_28_990'
@@ -357,12 +357,12 @@ export const MarketersIllustartion = (props) => (
           y2='172.648'
           gradientUnits='userSpaceOnUse'
         >
-          <stop offset='0.08' stop-color='#BF8272' stop-opacity='0'></stop>
-          <stop offset='0.18' stop-color='#BF8272' stop-opacity='0.05'></stop>
-          <stop offset='0.34' stop-color='#BF8272' stop-opacity='0.19'></stop>
-          <stop offset='0.55' stop-color='#BF8272' stop-opacity='0.42'></stop>
-          <stop offset='0.8' stop-color='#BF8272' stop-opacity='0.72'></stop>
-          <stop offset='1' stop-color='#BF8272'></stop>
+          <stop offset='0.08' stopColor='#BF8272' stopOpacity='0'></stop>
+          <stop offset='0.18' stopColor='#BF8272' stopOpacity='0.05'></stop>
+          <stop offset='0.34' stopColor='#BF8272' stopOpacity='0.19'></stop>
+          <stop offset='0.55' stopColor='#BF8272' stopOpacity='0.42'></stop>
+          <stop offset='0.8' stopColor='#BF8272' stopOpacity='0.72'></stop>
+          <stop offset='1' stopColor='#BF8272'></stop>
         </linearGradient>
         <linearGradient
           id='paint3_linear_28_990'
@@ -372,13 +372,13 @@ export const MarketersIllustartion = (props) => (
           y2='225.939'
           gradientUnits='userSpaceOnUse'
         >
-          <stop stop-color='#E2C0A9' stop-opacity='0'></stop>
-          <stop offset='0.07' stop-color='#DCB6A0' stop-opacity='0.15'></stop>
-          <stop offset='0.24' stop-color='#D2A490' stop-opacity='0.45'></stop>
-          <stop offset='0.39' stop-color='#C99583' stop-opacity='0.69'></stop>
-          <stop offset='0.52' stop-color='#C38A79' stop-opacity='0.86'></stop>
-          <stop offset='0.63' stop-color='#C08474' stop-opacity='0.96'></stop>
-          <stop offset='0.7' stop-color='#BF8272'></stop>
+          <stop stopColor='#E2C0A9' stopOpacity='0'></stop>
+          <stop offset='0.07' stopColor='#DCB6A0' stopOpacity='0.15'></stop>
+          <stop offset='0.24' stopColor='#D2A490' stopOpacity='0.45'></stop>
+          <stop offset='0.39' stopColor='#C99583' stopOpacity='0.69'></stop>
+          <stop offset='0.52' stopColor='#C38A79' stopOpacity='0.86'></stop>
+          <stop offset='0.63' stopColor='#C08474' stopOpacity='0.96'></stop>
+          <stop offset='0.7' stopColor='#BF8272'></stop>
         </linearGradient>
         <linearGradient
           id='paint4_linear_28_990'
@@ -388,14 +388,14 @@ export const MarketersIllustartion = (props) => (
           y2='224.89'
           gradientUnits='userSpaceOnUse'
         >
-          <stop stop-color='#E2C0A9' stop-opacity='0'></stop>
-          <stop offset='0.02' stop-color='#E2C0A9' stop-opacity='0.03'></stop>
-          <stop offset='0.23' stop-color='#E6C1AF' stop-opacity='0.32'></stop>
-          <stop offset='0.43' stop-color='#EAC2B4' stop-opacity='0.56'></stop>
-          <stop offset='0.61' stop-color='#EDC3B8' stop-opacity='0.75'></stop>
-          <stop offset='0.77' stop-color='#EFC4BA' stop-opacity='0.89'></stop>
-          <stop offset='0.91' stop-color='#F0C4BC' stop-opacity='0.97'></stop>
-          <stop offset='1' stop-color='#F1C5BD'></stop>
+          <stop stopColor='#E2C0A9' stopOpacity='0'></stop>
+          <stop offset='0.02' stopColor='#E2C0A9' stopOpacity='0.03'></stop>
+          <stop offset='0.23' stopColor='#E6C1AF' stopOpacity='0.32'></stop>
+          <stop offset='0.43' stopColor='#EAC2B4' stopOpacity='0.56'></stop>
+          <stop offset='0.61' stopColor='#EDC3B8' stopOpacity='0.75'></stop>
+          <stop offset='0.77' stopColor='#EFC4BA' stopOpacity='0.89'></stop>
+          <stop offset='0.91' stopColor='#F0C4BC' stopOpacity='0.97'></stop>
+          <stop offset='1' stopColor='#F1C5BD'></stop>
         </linearGradient>
       </defs>
     </g>
@@ -546,7 +546,7 @@ export const MarketersIllustartion = (props) => (
             ></ellipse>
           </g>
           <g filter='url(#filter0_f_3544_56823)'>
-            <circle cx='62' cy='62' r='26' fill='#0B1926' fill-opacity='0.25'></circle>
+            <circle cx='62' cy='62' r='26' fill='#0B1926' fillOpacity='0.25'></circle>
           </g>
           <defs>
             <filter
@@ -556,9 +556,9 @@ export const MarketersIllustartion = (props) => (
               width='122.8'
               height='122.8'
               filterUnits='userSpaceOnUse'
-              color-interpolation-filters='sRGB'
+              colorInterpolationFilters='sRGB'
             >
-              <feFlood flood-opacity='0' result='BackgroundImageFix'></feFlood>
+              <feFlood floodOpacity='0' result='BackgroundImageFix'></feFlood>
               <feBlend
                 mode='normal'
                 in='SourceGraphic'
@@ -578,9 +578,9 @@ export const MarketersIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(61.8247 62.1741) rotate(90) scale(105.861 105.861)'
             >
-              <stop offset='0.349183' stop-color='#F1F1F2' stop-opacity='0'></stop>
-              <stop offset='0.543581' stop-color='#F1F1F2' stop-opacity='0.183333'></stop>
-              <stop offset='0.654666' stop-color='#F1F1F2' stop-opacity='0.5'></stop>
+              <stop offset='0.349183' stopColor='#F1F1F2' stopOpacity='0'></stop>
+              <stop offset='0.543581' stopColor='#F1F1F2' stopOpacity='0.183333'></stop>
+              <stop offset='0.654666' stopColor='#F1F1F2' stopOpacity='0.5'></stop>
             </radialGradient>
             <radialGradient
               id='paint1_radial_3544_56823'
@@ -590,8 +590,8 @@ export const MarketersIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(65.2062 54.9887) rotate(92.0607) scale(93.9733 117.921)'
             >
-              <stop offset='0.364595' stop-color='#0091A9' stop-opacity='0'></stop>
-              <stop offset='1' stop-color='#0091A9'></stop>
+              <stop offset='0.364595' stopColor='#0091A9' stopOpacity='0'></stop>
+              <stop offset='1' stopColor='#0091A9'></stop>
             </radialGradient>
             <radialGradient
               id='paint2_radial_3544_56823'
@@ -601,8 +601,8 @@ export const MarketersIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(61.8247 62.1741) rotate(90) scale(86.7255 109.406)'
             >
-              <stop offset='0.360731' stop-color='#7272D3' stop-opacity='0'></stop>
-              <stop offset='0.735201' stop-color='#3535AA'></stop>
+              <stop offset='0.360731' stopColor='#7272D3' stopOpacity='0'></stop>
+              <stop offset='0.735201' stopColor='#3535AA'></stop>
             </radialGradient>
             <radialGradient
               id='paint3_radial_3544_56823'
@@ -612,8 +612,8 @@ export const MarketersIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(60.2394 44.5461) rotate(89.1329) scale(104.367 110.496)'
             >
-              <stop offset='0.495688' stop-color='#3535AA' stop-opacity='0'></stop>
-              <stop offset='0.764237' stop-color='#3535AA'></stop>
+              <stop offset='0.495688' stopColor='#3535AA' stopOpacity='0'></stop>
+              <stop offset='0.764237' stopColor='#3535AA'></stop>
             </radialGradient>
             <radialGradient
               id='paint4_radial_3544_56823'
@@ -623,9 +623,9 @@ export const MarketersIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(60.245 44.5457) rotate(89.1329) scale(104.367 110.496)'
             >
-              <stop offset='0.21875' stop-color='#3535AA' stop-opacity='0'></stop>
-              <stop offset='0.416667' stop-color='#335CFC' stop-opacity='0.11'></stop>
-              <stop offset='0.614583' stop-color='#3535AA' stop-opacity='0'></stop>
+              <stop offset='0.21875' stopColor='#3535AA' stopOpacity='0'></stop>
+              <stop offset='0.416667' stopColor='#335CFC' stopOpacity='0.11'></stop>
+              <stop offset='0.614583' stopColor='#3535AA' stopOpacity='0'></stop>
             </radialGradient>
             <radialGradient
               id='paint5_radial_3544_56823'
@@ -635,8 +635,8 @@ export const MarketersIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(61.8284 62.1759) rotate(90) scale(86.7254 109.406)'
             >
-              <stop offset='0.406944' stop-color='#FF19A3' stop-opacity='0'></stop>
-              <stop offset='1' stop-color='#FF19A3'></stop>
+              <stop offset='0.406944' stopColor='#FF19A3' stopOpacity='0'></stop>
+              <stop offset='1' stopColor='#FF19A3'></stop>
             </radialGradient>
             <radialGradient
               id='paint6_radial_3544_56823'
@@ -646,8 +646,8 @@ export const MarketersIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(60.3044 75.7663) rotate(82.3707) scale(80.8366 81.7051)'
             >
-              <stop offset='0.656867' stop-color='#FF827F' stop-opacity='0'></stop>
-              <stop offset='0.873223' stop-color='#FF635F'></stop>
+              <stop offset='0.656867' stopColor='#FF827F' stopOpacity='0'></stop>
+              <stop offset='0.873223' stopColor='#FF635F'></stop>
             </radialGradient>
             <radialGradient
               id='paint7_radial_3544_56823'
@@ -657,8 +657,8 @@ export const MarketersIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(66.787 68.5061) rotate(88.0786) scale(127.694 129.066)'
             >
-              <stop offset='0.342248' stop-color='#AAF3FF' stop-opacity='0'></stop>
-              <stop offset='0.644995' stop-color='#55E7FF'></stop>
+              <stop offset='0.342248' stopColor='#AAF3FF' stopOpacity='0'></stop>
+              <stop offset='0.644995' stopColor='#55E7FF'></stop>
             </radialGradient>
             <radialGradient
               id='paint8_radial_3544_56823'
@@ -668,8 +668,8 @@ export const MarketersIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(63.5686 69.0345) rotate(86.624) scale(127.316 146.058)'
             >
-              <stop offset='0.380208' stop-color='white' stop-opacity='0'></stop>
-              <stop offset='0.609375' stop-color='white'></stop>
+              <stop offset='0.380208' stopColor='white' stopOpacity='0'></stop>
+              <stop offset='0.609375' stopColor='white'></stop>
             </radialGradient>
             <radialGradient
               id='paint9_radial_3544_56823'
@@ -679,8 +679,8 @@ export const MarketersIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(63.5643 69.0328) rotate(86.624) scale(127.316 146.058)'
             >
-              <stop offset='0.364583' stop-color='white' stop-opacity='0'></stop>
-              <stop offset='0.510417' stop-color='white'></stop>
+              <stop offset='0.364583' stopColor='white' stopOpacity='0'></stop>
+              <stop offset='0.510417' stopColor='white'></stop>
             </radialGradient>
           </defs>
           <text className='Bubble_textStyle__VuaBa fill-light tracking-15 text-center text-[11px] font-semibold uppercase not-italic transition-[fill] duration-[0.2s] ease-[ease-in-out]'></text>
@@ -1268,7 +1268,7 @@ export const MarketersIllustartion = (props) => (
             ></ellipse>
           </g>
           <g filter='url(#filter0_f_3544_56823)'>
-            <circle cx='62' cy='62' r='26' fill='#0B1926' fill-opacity='0.25'></circle>
+            <circle cx='62' cy='62' r='26' fill='#0B1926' fillOpacity='0.25'></circle>
           </g>
           <defs>
             <filter
@@ -1278,9 +1278,9 @@ export const MarketersIllustartion = (props) => (
               width='122.8'
               height='122.8'
               filterUnits='userSpaceOnUse'
-              color-interpolation-filters='sRGB'
+              colorInterpolationFilters='sRGB'
             >
-              <feFlood flood-opacity='0' result='BackgroundImageFix'></feFlood>
+              <feFlood floodOpacity='0' result='BackgroundImageFix'></feFlood>
               <feBlend
                 mode='normal'
                 in='SourceGraphic'
@@ -1300,9 +1300,9 @@ export const MarketersIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(61.8247 62.1741) rotate(90) scale(105.861 105.861)'
             >
-              <stop offset='0.349183' stop-color='#F1F1F2' stop-opacity='0'></stop>
-              <stop offset='0.543581' stop-color='#F1F1F2' stop-opacity='0.183333'></stop>
-              <stop offset='0.654666' stop-color='#F1F1F2' stop-opacity='0.5'></stop>
+              <stop offset='0.349183' stopColor='#F1F1F2' stopOpacity='0'></stop>
+              <stop offset='0.543581' stopColor='#F1F1F2' stopOpacity='0.183333'></stop>
+              <stop offset='0.654666' stopColor='#F1F1F2' stopOpacity='0.5'></stop>
             </radialGradient>
             <radialGradient
               id='paint1_radial_3544_56823'
@@ -1312,8 +1312,8 @@ export const MarketersIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(65.2062 54.9887) rotate(92.0607) scale(93.9733 117.921)'
             >
-              <stop offset='0.364595' stop-color='#0091A9' stop-opacity='0'></stop>
-              <stop offset='1' stop-color='#0091A9'></stop>
+              <stop offset='0.364595' stopColor='#0091A9' stopOpacity='0'></stop>
+              <stop offset='1' stopColor='#0091A9'></stop>
             </radialGradient>
             <radialGradient
               id='paint2_radial_3544_56823'
@@ -1323,8 +1323,8 @@ export const MarketersIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(61.8247 62.1741) rotate(90) scale(86.7255 109.406)'
             >
-              <stop offset='0.360731' stop-color='#7272D3' stop-opacity='0'></stop>
-              <stop offset='0.735201' stop-color='#3535AA'></stop>
+              <stop offset='0.360731' stopColor='#7272D3' stopOpacity='0'></stop>
+              <stop offset='0.735201' stopColor='#3535AA'></stop>
             </radialGradient>
             <radialGradient
               id='paint3_radial_3544_56823'
@@ -1334,8 +1334,8 @@ export const MarketersIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(60.2394 44.5461) rotate(89.1329) scale(104.367 110.496)'
             >
-              <stop offset='0.495688' stop-color='#3535AA' stop-opacity='0'></stop>
-              <stop offset='0.764237' stop-color='#3535AA'></stop>
+              <stop offset='0.495688' stopColor='#3535AA' stopOpacity='0'></stop>
+              <stop offset='0.764237' stopColor='#3535AA'></stop>
             </radialGradient>
             <radialGradient
               id='paint4_radial_3544_56823'
@@ -1345,9 +1345,9 @@ export const MarketersIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(60.245 44.5457) rotate(89.1329) scale(104.367 110.496)'
             >
-              <stop offset='0.21875' stop-color='#3535AA' stop-opacity='0'></stop>
-              <stop offset='0.416667' stop-color='#335CFC' stop-opacity='0.11'></stop>
-              <stop offset='0.614583' stop-color='#3535AA' stop-opacity='0'></stop>
+              <stop offset='0.21875' stopColor='#3535AA' stopOpacity='0'></stop>
+              <stop offset='0.416667' stopColor='#335CFC' stopOpacity='0.11'></stop>
+              <stop offset='0.614583' stopColor='#3535AA' stopOpacity='0'></stop>
             </radialGradient>
             <radialGradient
               id='paint5_radial_3544_56823'
@@ -1357,8 +1357,8 @@ export const MarketersIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(61.8284 62.1759) rotate(90) scale(86.7254 109.406)'
             >
-              <stop offset='0.406944' stop-color='#FF19A3' stop-opacity='0'></stop>
-              <stop offset='1' stop-color='#FF19A3'></stop>
+              <stop offset='0.406944' stopColor='#FF19A3' stopOpacity='0'></stop>
+              <stop offset='1' stopColor='#FF19A3'></stop>
             </radialGradient>
             <radialGradient
               id='paint6_radial_3544_56823'
@@ -1368,8 +1368,8 @@ export const MarketersIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(60.3044 75.7663) rotate(82.3707) scale(80.8366 81.7051)'
             >
-              <stop offset='0.656867' stop-color='#FF827F' stop-opacity='0'></stop>
-              <stop offset='0.873223' stop-color='#FF635F'></stop>
+              <stop offset='0.656867' stopColor='#FF827F' stopOpacity='0'></stop>
+              <stop offset='0.873223' stopColor='#FF635F'></stop>
             </radialGradient>
             <radialGradient
               id='paint7_radial_3544_56823'
@@ -1379,8 +1379,8 @@ export const MarketersIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(66.787 68.5061) rotate(88.0786) scale(127.694 129.066)'
             >
-              <stop offset='0.342248' stop-color='#AAF3FF' stop-opacity='0'></stop>
-              <stop offset='0.644995' stop-color='#55E7FF'></stop>
+              <stop offset='0.342248' stopColor='#AAF3FF' stopOpacity='0'></stop>
+              <stop offset='0.644995' stopColor='#55E7FF'></stop>
             </radialGradient>
             <radialGradient
               id='paint8_radial_3544_56823'
@@ -1390,8 +1390,8 @@ export const MarketersIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(63.5686 69.0345) rotate(86.624) scale(127.316 146.058)'
             >
-              <stop offset='0.380208' stop-color='white' stop-opacity='0'></stop>
-              <stop offset='0.609375' stop-color='white'></stop>
+              <stop offset='0.380208' stopColor='white' stopOpacity='0'></stop>
+              <stop offset='0.609375' stopColor='white'></stop>
             </radialGradient>
             <radialGradient
               id='paint9_radial_3544_56823'
@@ -1401,8 +1401,8 @@ export const MarketersIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(63.5643 69.0328) rotate(86.624) scale(127.316 146.058)'
             >
-              <stop offset='0.364583' stop-color='white' stop-opacity='0'></stop>
-              <stop offset='0.510417' stop-color='white'></stop>
+              <stop offset='0.364583' stopColor='white' stopOpacity='0'></stop>
+              <stop offset='0.510417' stopColor='white'></stop>
             </radialGradient>
           </defs>
           <text className='Bubble_textStyle__VuaBa fill-light tracking-15 text-center text-[11px] font-semibold uppercase not-italic transition-[fill] duration-[0.2s] ease-[ease-in-out]'></text>
@@ -1516,7 +1516,7 @@ export const MarketersIllustartion = (props) => (
             ></ellipse>
           </g>
           <g filter='url(#filter0_f_3544_56823)'>
-            <circle cx='62' cy='62' r='26' fill='#0B1926' fill-opacity='0.25'></circle>
+            <circle cx='62' cy='62' r='26' fill='#0B1926' fillOpacity='0.25'></circle>
           </g>
           <defs>
             <filter
@@ -1526,9 +1526,9 @@ export const MarketersIllustartion = (props) => (
               width='122.8'
               height='122.8'
               filterUnits='userSpaceOnUse'
-              color-interpolation-filters='sRGB'
+              colorInterpolationFilters='sRGB'
             >
-              <feFlood flood-opacity='0' result='BackgroundImageFix'></feFlood>
+              <feFlood floodOpacity='0' result='BackgroundImageFix'></feFlood>
               <feBlend
                 mode='normal'
                 in='SourceGraphic'
@@ -1548,9 +1548,9 @@ export const MarketersIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(61.8247 62.1741) rotate(90) scale(105.861 105.861)'
             >
-              <stop offset='0.349183' stop-color='#F1F1F2' stop-opacity='0'></stop>
-              <stop offset='0.543581' stop-color='#F1F1F2' stop-opacity='0.183333'></stop>
-              <stop offset='0.654666' stop-color='#F1F1F2' stop-opacity='0.5'></stop>
+              <stop offset='0.349183' stopColor='#F1F1F2' stopOpacity='0'></stop>
+              <stop offset='0.543581' stopColor='#F1F1F2' stopOpacity='0.183333'></stop>
+              <stop offset='0.654666' stopColor='#F1F1F2' stopOpacity='0.5'></stop>
             </radialGradient>
             <radialGradient
               id='paint1_radial_3544_56823'
@@ -1560,8 +1560,8 @@ export const MarketersIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(65.2062 54.9887) rotate(92.0607) scale(93.9733 117.921)'
             >
-              <stop offset='0.364595' stop-color='#0091A9' stop-opacity='0'></stop>
-              <stop offset='1' stop-color='#0091A9'></stop>
+              <stop offset='0.364595' stopColor='#0091A9' stopOpacity='0'></stop>
+              <stop offset='1' stopColor='#0091A9'></stop>
             </radialGradient>
             <radialGradient
               id='paint2_radial_3544_56823'
@@ -1571,8 +1571,8 @@ export const MarketersIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(61.8247 62.1741) rotate(90) scale(86.7255 109.406)'
             >
-              <stop offset='0.360731' stop-color='#7272D3' stop-opacity='0'></stop>
-              <stop offset='0.735201' stop-color='#3535AA'></stop>
+              <stop offset='0.360731' stopColor='#7272D3' stopOpacity='0'></stop>
+              <stop offset='0.735201' stopColor='#3535AA'></stop>
             </radialGradient>
             <radialGradient
               id='paint3_radial_3544_56823'
@@ -1582,8 +1582,8 @@ export const MarketersIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(60.2394 44.5461) rotate(89.1329) scale(104.367 110.496)'
             >
-              <stop offset='0.495688' stop-color='#3535AA' stop-opacity='0'></stop>
-              <stop offset='0.764237' stop-color='#3535AA'></stop>
+              <stop offset='0.495688' stopColor='#3535AA' stopOpacity='0'></stop>
+              <stop offset='0.764237' stopColor='#3535AA'></stop>
             </radialGradient>
             <radialGradient
               id='paint4_radial_3544_56823'
@@ -1593,9 +1593,9 @@ export const MarketersIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(60.245 44.5457) rotate(89.1329) scale(104.367 110.496)'
             >
-              <stop offset='0.21875' stop-color='#3535AA' stop-opacity='0'></stop>
-              <stop offset='0.416667' stop-color='#335CFC' stop-opacity='0.11'></stop>
-              <stop offset='0.614583' stop-color='#3535AA' stop-opacity='0'></stop>
+              <stop offset='0.21875' stopColor='#3535AA' stopOpacity='0'></stop>
+              <stop offset='0.416667' stopColor='#335CFC' stopOpacity='0.11'></stop>
+              <stop offset='0.614583' stopColor='#3535AA' stopOpacity='0'></stop>
             </radialGradient>
             <radialGradient
               id='paint5_radial_3544_56823'
@@ -1605,8 +1605,8 @@ export const MarketersIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(61.8284 62.1759) rotate(90) scale(86.7254 109.406)'
             >
-              <stop offset='0.406944' stop-color='#FF19A3' stop-opacity='0'></stop>
-              <stop offset='1' stop-color='#FF19A3'></stop>
+              <stop offset='0.406944' stopColor='#FF19A3' stopOpacity='0'></stop>
+              <stop offset='1' stopColor='#FF19A3'></stop>
             </radialGradient>
             <radialGradient
               id='paint6_radial_3544_56823'
@@ -1616,8 +1616,8 @@ export const MarketersIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(60.3044 75.7663) rotate(82.3707) scale(80.8366 81.7051)'
             >
-              <stop offset='0.656867' stop-color='#FF827F' stop-opacity='0'></stop>
-              <stop offset='0.873223' stop-color='#FF635F'></stop>
+              <stop offset='0.656867' stopColor='#FF827F' stopOpacity='0'></stop>
+              <stop offset='0.873223' stopColor='#FF635F'></stop>
             </radialGradient>
             <radialGradient
               id='paint7_radial_3544_56823'
@@ -1627,8 +1627,8 @@ export const MarketersIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(66.787 68.5061) rotate(88.0786) scale(127.694 129.066)'
             >
-              <stop offset='0.342248' stop-color='#AAF3FF' stop-opacity='0'></stop>
-              <stop offset='0.644995' stop-color='#55E7FF'></stop>
+              <stop offset='0.342248' stopColor='#AAF3FF' stopOpacity='0'></stop>
+              <stop offset='0.644995' stopColor='#55E7FF'></stop>
             </radialGradient>
             <radialGradient
               id='paint8_radial_3544_56823'
@@ -1638,8 +1638,8 @@ export const MarketersIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(63.5686 69.0345) rotate(86.624) scale(127.316 146.058)'
             >
-              <stop offset='0.380208' stop-color='white' stop-opacity='0'></stop>
-              <stop offset='0.609375' stop-color='white'></stop>
+              <stop offset='0.380208' stopColor='white' stopOpacity='0'></stop>
+              <stop offset='0.609375' stopColor='white'></stop>
             </radialGradient>
             <radialGradient
               id='paint9_radial_3544_56823'
@@ -1649,8 +1649,8 @@ export const MarketersIllustartion = (props) => (
               gradientUnits='userSpaceOnUse'
               gradientTransform='translate(63.5643 69.0328) rotate(86.624) scale(127.316 146.058)'
             >
-              <stop offset='0.364583' stop-color='white' stop-opacity='0'></stop>
-              <stop offset='0.510417' stop-color='white'></stop>
+              <stop offset='0.364583' stopColor='white' stopOpacity='0'></stop>
+              <stop offset='0.510417' stopColor='white'></stop>
             </radialGradient>
           </defs>
           <text className='Bubble_textStyle__VuaBa fill-light tracking-15 text-center text-[11px] font-semibold uppercase not-italic transition-[fill] duration-[0.2s] ease-[ease-in-out]'></text>
@@ -1659,8 +1659,8 @@ export const MarketersIllustartion = (props) => (
     </g>
     <g className='origin-[70px_70px] animate-float animation-delay-[1300ms]'>
       <path
-        fill-rule='evenodd'
-        clip-rule='evenodd'
+        fillRule='evenodd'
+        clipRule='evenodd'
         d='M144.509 109.437C144.572 109.369 144.655 109.323 144.746 109.305C155.549 107.252 163.717 97.7592 163.717 86.3584C163.717 73.4579 153.259 63 140.358 63C127.458 63 117 73.4579 117 86.3584C117 97.7599 125.169 107.253 135.973 109.306C136.064 109.323 136.147 109.369 136.209 109.437L140.046 113.623C140.214 113.806 140.504 113.806 140.672 113.623L144.509 109.437Z'
         fill='#00A4CB'
       ></path>
@@ -1674,8 +1674,8 @@ export const MarketersIllustartion = (props) => (
         style={{ 'mask-type': 'alpha' }}
       >
         <path
-          fill-rule='evenodd'
-          clip-rule='evenodd'
+          fillRule='evenodd'
+          clipRule='evenodd'
           d='M144.509 109.437C144.572 109.369 144.655 109.323 144.746 109.305C155.549 107.252 163.717 97.7592 163.717 86.3584C163.717 73.4579 153.259 63 140.358 63C127.458 63 117 73.4579 117 86.3584C117 97.7599 125.169 107.253 135.973 109.306C136.064 109.323 136.147 109.369 136.209 109.437L140.046 113.623C140.214 113.806 140.504 113.806 140.672 113.623L144.509 109.437Z'
           fill='#00A4CB'
         ></path>
@@ -1716,9 +1716,9 @@ export const MarketersIllustartion = (props) => (
         <path
           d='M144.676 94.7344C144.676 94.7344 146.429 96.3273 147.999 96.3182C149.571 96.309 150.663 95.5736 150.663 95.5736'
           stroke='#532127'
-          stroke-width='0.718656'
-          stroke-linecap='round'
-          stroke-linejoin='round'
+          strokeWidth='0.718656'
+          strokeLinecap='round'
+          strokeLinejoin='round'
         ></path>
         <path
           d='M146.836 93.1887L149.186 93.2101L149.807 92.3206L148.282 92.2656L146.836 93.1887Z'
@@ -1906,8 +1906,8 @@ export const MarketersIllustartion = (props) => (
     </g>
     <g className='origin-[50px_150px] animate-float-bottom animation-delay-[1600ms]'>
       <path
-        fill-rule='evenodd'
-        clip-rule='evenodd'
+        fillRule='evenodd'
+        clipRule='evenodd'
         d='M189.845 54.7553C189.917 54.6765 190.014 54.6234 190.119 54.6034C202.625 52.2267 212.08 41.2374 212.08 28.0398C212.08 13.1061 199.974 1 185.04 1C170.106 1 158 13.1061 158 28.0398C158 41.2382 167.456 52.2279 179.963 54.6038C180.068 54.6238 180.165 54.6768 180.237 54.7557L184.678 59.6009C184.873 59.8134 185.208 59.8134 185.403 59.6009L189.845 54.7553Z'
         fill='#FFDF9A'
       ></path>
@@ -1921,8 +1921,8 @@ export const MarketersIllustartion = (props) => (
         style={{ 'mask-type': 'alpha' }}
       >
         <path
-          fill-rule='evenodd'
-          clip-rule='evenodd'
+          fillRule='evenodd'
+          clipRule='evenodd'
           d='M189.845 54.7553C189.917 54.6765 190.014 54.6234 190.119 54.6034C202.625 52.2267 212.08 41.2374 212.08 28.0398C212.08 13.1061 199.974 1 185.04 1C170.106 1 158 13.1061 158 28.0398C158 41.2382 167.456 52.2279 179.963 54.6038C180.068 54.6238 180.165 54.6768 180.237 54.7557L184.678 59.6009C184.873 59.8134 185.208 59.8134 185.403 59.6009L189.845 54.7553Z'
           fill='#00A4CB'
         ></path>
