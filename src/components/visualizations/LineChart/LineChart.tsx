@@ -311,7 +311,7 @@ export const LineChart = (props: LineChartProps) => {
                 />
               </svg>
               <div
-                className='w-full flex flex-1 justify-evenly'
+                className='w-full flex flex-1 justify-evenly gap-x-2'
                 style={{
                   width: dynamicWidth,
                   paddingLeft: 0,
@@ -328,7 +328,7 @@ export const LineChart = (props: LineChartProps) => {
                         width: (dynamicWidth - margin.right - 24 * (keys.length - 1)) / keys.length
                       }}
                       className={classNames(
-                        'flex flex-col justify-center items-center truncate justify-center',
+                        'flex flex-col flex-1 justify-center items-center truncate justify-center',
                         includeThumbnail ? '' : 'cursor-pointer'
                       )}
                       onClick={includeThumbnail ? undefined : () => openData?.(firstValue)}

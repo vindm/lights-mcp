@@ -192,7 +192,7 @@ export const Table = React.memo<{
                         >
                           {isFirstHeader ? (
                             <AllItemsSelectionCheckbox
-                              isLoading={showHeaderPlaceholder}
+                              isLoading={isLoading && (!queryResult || !selectedRows?.length)}
                               isDisabled={disabled}
                               field={(header.column.columnDef.meta as { field: ModelField })?.field}
                               visualizedItems={selectedRows}

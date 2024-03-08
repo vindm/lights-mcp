@@ -1,5 +1,5 @@
 import React from 'react';
-import { Checkbox, CheckboxProps, pluralize, Skeleton, Tooltip } from '#/packages/ui';
+import { Checkbox, CheckboxProps, pluralize, Skeleton, Spinner, Tooltip } from '#/packages/ui';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ModelField, ModelFieldType } from '#/src/types/ModelField';
 import { ColoredCheckbox, ColoredCheckboxProps } from './ColoredCheckbox';
@@ -71,7 +71,9 @@ export const AllItemsSelectionCheckbox: React.FC<
 
   return (
     <div className={'flex gap-x-3 items-center'}>
-      {props.isDisabled ? null : (
+      {field && isLoading ? (
+        <Spinner size={'small'} />
+      ) : props.isDisabled ? null : (
         <Skeleton active={isLoading}>
           <Checkbox
             color={'secondary'}
@@ -81,7 +83,9 @@ export const AllItemsSelectionCheckbox: React.FC<
           />
         </Skeleton>
       )}
-      {field && !isLoading ? (
+      {field && isLoading ? (
+        `Loading ${label}s...`
+      ) : field ? (
         visualizedItems?.length ? (
           [visualizedItems.length, pluralize(visualizedItems.length, label), 'selected'].join(' ')
         ) : (
