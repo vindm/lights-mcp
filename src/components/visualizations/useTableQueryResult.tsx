@@ -13,9 +13,9 @@ export const useTableQueryResult = (props: {
 }) => {
   const { model, disabled, defaultSelectedCount = DEFAULT_SELECTED_ITEMS_COUNT } = props;
 
-  const lastResponseItems = useRef<string>('');
-
   const selectedRows = model.modelData.config?.selectedRows;
+  const lastResponseItems = useRef<string>(selectedRows?.join(' | ') || '');
+
   const selectedRowsLimit = Infinity;
   const selectedVisualization = model.modelData.config?.selectedVisualization;
   const selectedColumnsLimit = LimitByChartType[selectedVisualization] || Infinity;
@@ -27,7 +27,7 @@ export const useTableQueryResult = (props: {
   });
 
   useEffect(() => {
-    if (isLoading || !data) {
+    if (isLoading || !data || disabled) {
       return;
     }
 
@@ -39,9 +39,7 @@ export const useTableQueryResult = (props: {
       lastResponseItems
     );
 
-    if (nextSelectedRows) {
-      model.setSelectedRows(nextSelectedRows);
-    }
+    model.setSelectedRows(nextSelectedRows);
   }, [data, isLoading]);
 
   return {
@@ -64,20 +62,19 @@ const getSelectedRows = (
   const visualizedItems = responseItems.filter((item) => {
     return lastResponseItems.current.split(' | ').includes(item[breakdown]);
   });
+  const notVisualizedItems = responseItems.filter((item) => {
+    return !lastResponseItems.current.split(' | ').includes(item[breakdown]);
+  });
 
   const slicedItems =
     sortItems(
-      [...visualizedItems, ...responseItems.slice(0, count - visualizedItems.length)],
+      [...visualizedItems, ...notVisualizedItems.slice(0, count - visualizedItems.length)],
       sort
     ).map((it) => it[breakdown]) || [];
 
-  if (slicedItems.join(' | ') !== lastResponseItems.current) {
-    lastResponseItems.current = slicedItems.join(' | ');
+  lastResponseItems.current = slicedItems.join(' | ');
 
-    return slicedItems;
-  }
-
-  return [];
+  return slicedItems;
 };
 
 const sortItems = (

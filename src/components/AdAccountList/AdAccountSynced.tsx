@@ -1,4 +1,5 @@
 import React, { useId } from 'react';
+import { useFlag } from '@unleash/nextjs';
 import { ArrowPathIcon } from '@heroicons/react/24/outline';
 import {
   Button,
@@ -21,6 +22,8 @@ export const AdAccountSynced: React.FC<{
     time: lastSync
   });
 
+  const isAdmin = useFlag('superads.is-admin');
+
   return (
     <div className='w-full flex gap-3 items-center justify-start'>
       <Skeleton active={!adAccount}>
@@ -35,9 +38,11 @@ export const AdAccountSynced: React.FC<{
         </div>
         <Tooltip place={'left'} id={id} content={`Last sync ${timestamp}`} />
       </Skeleton>
-      <Button color={'tertiary'} onClick={() => adAccount && sync(adAccount)}>
-        Sync now
-      </Button>
+      {isAdmin ? (
+        <Button color={'tertiary'} onClick={() => adAccount && sync(adAccount)}>
+          Sync now
+        </Button>
+      ) : null}
     </div>
   );
 };

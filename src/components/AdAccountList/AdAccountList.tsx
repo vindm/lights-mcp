@@ -3,7 +3,7 @@ import { ArrowTopRightOnSquareIcon, InformationCircleIcon } from '@heroicons/rea
 import { Loader, Modal } from '#/packages/ui';
 import { useGetAdAccountsImportStatus } from '#/src/api/workspace';
 import { useAdAccountsQuery } from '#/src/queries/useAdAccountsQuery';
-import { useFindPromotedPages } from '#/src/queries/useFindPromotedPages';
+import { usePromotedPagesQuery } from '#/src/queries/usePromotedPagesQuery';
 import { AdsAccount } from '#/src/types/Workspace';
 import { ActionButton } from '#/src/components/ActionButton';
 import { AdAccountListItem } from './AdAccountListItem';
@@ -53,9 +53,7 @@ const PromotedPagesModal: React.FC<{
   accountId: AdsAccount['id'];
   onClose: () => void;
 }> = (props) => {
-  const findPromotedPages = useFindPromotedPages(props.accountId);
-  const isLoading = findPromotedPages.isLoading;
-  const data = findPromotedPages.data || [];
+  const { isLoading, data } = usePromotedPagesQuery(props.accountId);
 
   return (
     <Modal show={true} onClose={props.onClose} title={'Connected Facebook pages'}>
@@ -65,7 +63,7 @@ const PromotedPagesModal: React.FC<{
         </div>
       )}
       <div className={'flex flex-col gap-y-2'}>
-        {[...data, ...data, ...data].map((it) => (
+        {data?.map((it) => (
           <ActionButton
             key={it.pageId}
             label={it.pageName}

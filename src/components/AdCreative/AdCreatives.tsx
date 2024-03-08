@@ -52,6 +52,8 @@ export const AdCreatives: React.FC<{
   const ad = ads?.find((item) => item.adId === adId);
 
   const { data: assets, isFetching: isAssetsLoading } = useMetaAssetsQuery({
+    id,
+    public: disabled,
     adId,
     accountId: model?.modelData.config.adsAccountId || ''
   });
