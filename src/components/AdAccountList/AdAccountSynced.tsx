@@ -33,7 +33,7 @@ export const AdAccountSynced: React.FC<{
         >
           <ArrowPathIcon className={'w-4 h-4 text-gray-500'} />
           <span className='text-xs text-gray-500 font-medium'>
-            Last sync <RelativeTimeStamp time={lastSync} />
+            Last sync <RelativeTimeStamp time={lastSync} format={'helpers'} live suffix={'ago'} />
           </span>
         </div>
         <Tooltip place={'left'} id={id} content={`Last sync ${timestamp}`} />

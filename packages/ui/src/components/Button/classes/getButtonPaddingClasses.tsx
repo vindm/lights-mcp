@@ -10,8 +10,7 @@ export function getButtonPaddingClasses(props: {
 }) {
   const { size = 'sm', noBorder, color, withIcon, iconOnly } = props;
 
-  const needIncreasePadding =
-    withIcon && !iconOnly && (color === 'primary' || color === 'secondary');
+  const needIncreasePadding = withIcon && !iconOnly && color === 'secondary';
 
   let pl;
   let pr;

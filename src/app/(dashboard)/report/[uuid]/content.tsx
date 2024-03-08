@@ -1,10 +1,11 @@
 'use client';
 import React, { ChangeEventHandler, useEffect } from 'react';
 import ContentEditable, { ContentEditableEvent } from 'react-contenteditable';
-import { Skeleton, useDebouncedAsync } from '#/packages/ui';
+import { useQueryClient } from '@tanstack/react-query';
+import { RelativeTimeStamp, Skeleton, Spinner, Tooltip, useDebouncedAsync } from '#/packages/ui';
 import type { ContentItem } from '#/src/types/ContentItem';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import { useContentItemQuery } from '#/src/queries/useContentItemQuery';
+import { getContentItemQueryKey, useContentItemQuery } from '#/src/queries/useContentItemQuery';
 import {
   useUpdateContentItemSpecsMutation,
   useUpdateContentItemDescriptionMutation,
@@ -105,6 +106,11 @@ export function DashboardReportContent(props: {
     updateFunction
   } = props;
 
+  const queryClient = useQueryClient();
+  const isSaving = queryClient.isMutating(getContentItemQueryKey(report?.id));
+
+  const updatedAt = report?.updatedAt ? Number(`${report?.updatedAt}000`) : null;
+
   return (
     <div className='relative'>
       <PageHeader
@@ -132,9 +138,40 @@ export function DashboardReportContent(props: {
           </Skeleton>
         }
         actions={
-          <Skeleton active={isLoading}>
-            <ShareReportButton report={report} />
-          </Skeleton>
+          <div
+            className={'flex gap-x-4 items-center'}
+            data-tooltip-id={report?.published ? 'live-report-badge' : ''}
+          >
+            {report?.published ? (
+              <span className='text-xs text-gray-500 font-medium cursor-default'>
+                {isSaving ? (
+                  <div className={'flex items-center gap-x-1'}>
+                    <Spinner size={'xsmall'} /> Saving...
+                  </div>
+                ) : updatedAt ? (
+                  <>
+                    Edited{' '}
+                    <RelativeTimeStamp time={updatedAt} format={'helpers'} live suffix={'ago'} />
+                  </>
+                ) : null}
+              </span>
+            ) : null}
+
+            <Skeleton active={isLoading}>
+              <ShareReportButton report={report} />
+            </Skeleton>
+
+            <Tooltip id={'live-report-badge'}>
+              <div className={'space-y-1'}>
+                <span className={'font-semibold'}>This report is live.</span>
+                <p>
+                  Any updates made to it will be reflected in the published version accessible via
+                  the shared URL. Be mindful of changes as they will directly impact viewers
+                  accessing the report.
+                </p>
+              </div>
+            </Tooltip>
+          </div>
         }
       />
 

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
-import { SparklesIcon, UserPlusIcon } from '@heroicons/react/20/solid';
+import { SparklesIcon } from '@heroicons/react/20/solid';
+import { ShareIcon } from '@heroicons/react/24/outline';
 import { Button, Dropdown, TextInput } from '#/packages/ui';
 import environmentConfig from '#/src/config/environmentConfig';
 import { ContentItem } from '#/src/types/ContentItem';
@@ -37,15 +38,16 @@ export function ShareReportButton(props: ShareReportButtonProps) {
   return (
     <Dropdown
       size={'md'}
-      color={'secondary'}
-      weight={'outline'}
+      color={report?.published ? 'primary' : 'secondary'}
+      weight={report?.published ? 'solid' : 'outline'}
       width={'400px'}
       placement={'bottom end'}
-      icon={UserPlusIcon}
-      label={'Share report'}
+      withChevron={report?.published}
+      icon={report?.published ? null : ShareIcon}
+      label={report?.published ? 'Published' : 'Share report'}
     >
       {!report?.published && (
-        <div className='p-3 flex flex-col justify-start items-start'>
+        <div className='p-4 flex flex-col justify-start items-start'>
           <h4 className={'font-semibold'}>Publish to web</h4>
           <span className='text-sm mt-2 mb-4'>
             Generate a link to easily share the report with colleagues for effortless access.
@@ -56,14 +58,14 @@ export function ShareReportButton(props: ShareReportButtonProps) {
             }
             size='md'
             color='secondary'
-            isLoading={publishReport.isLoading}
+            isLoading={publishReport.isPending}
           >
-            {publishReport.isLoading ? 'Publishing...' : 'Publish'}
+            {publishReport.isPending ? 'Publishing...' : 'Publish'}
           </Button>
         </div>
       )}
       {report?.published && (
-        <div className='p-3'>
+        <div className='p-4'>
           <div className='flex items-center justify-between gap-x-6'>
             <span className='flex text-sm font-semibold gap-x-2 items-center'>
               This report is live
@@ -85,9 +87,9 @@ export function ShareReportButton(props: ShareReportButtonProps) {
             onClick={() => unpublishReport.mutate()}
             size='md'
             color='default'
-            isLoading={unpublishReport.isLoading}
+            isLoading={unpublishReport.isPending}
           >
-            {unpublishReport.isLoading ? 'Unpublishing...' : 'Unpublish'}
+            {unpublishReport.isPending ? 'Unpublishing...' : 'Unpublish'}
           </Button>
         </div>
       )}

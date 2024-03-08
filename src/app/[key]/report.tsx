@@ -1,5 +1,6 @@
 'use client';
 import React from 'react';
+import { RelativeTimeStamp } from '#/packages/ui';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import type { ContentItem, ContentItemByPublicKey } from '#/src/types/ContentItem';
 import { useContentItemByPublicKeyQuery } from '#/src/queries/useContentItemByPublicKeyQuery';
@@ -32,6 +33,8 @@ export const PublicReport = (props: { params: { key: ContentItem['publicKey'] } 
   const reportData =
     !report?.specs || Array.isArray(report?.specs) ? ({} as AdBreakdownSpecs) : report?.specs;
 
+  const updatedAt = report?.updatedAt ? Number(`${report?.updatedAt}000`) : null;
+
   return (
     <PageMain key={publicKey} className='mx-auto max-w-7xl'>
       <PageHeader
@@ -41,6 +44,18 @@ export const PublicReport = (props: { params: { key: ContentItem['publicKey'] } 
             dangerouslySetInnerHTML={{ __html: report?.description || '' }}
             className='outline-none text-sm text-gray-500'
           />
+        }
+        actions={
+          <div className={'flex gap-x-4 items-center whitespace-nowrap'}>
+            <span className='text-xs text-gray-500 font-medium cursor-default'>
+              {updatedAt ? (
+                <>
+                  Edited{' '}
+                  <RelativeTimeStamp format={'helpers'} live time={updatedAt} suffix={'ago'} />
+                </>
+              ) : null}
+            </span>
+          </div>
         }
       />
       <Report id={publicKey} block={reportData} adAccounts={[adAccount]} disabled={true} />

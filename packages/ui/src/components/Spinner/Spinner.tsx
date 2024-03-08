@@ -24,7 +24,7 @@ export const Spinner: React.FC<SpinnerProps> = (props) => {
 export default Spinner;
 
 export type SVGLoaderProps = {
-  size?: 'small' | 'medium' | 'large';
+  size?: 'xsmall' | 'small' | 'medium' | 'large';
 };
 export const SVGLoader: React.FC<SVGLoaderProps> = (props) => {
   const { size = 'small' } = props;
@@ -34,6 +34,7 @@ export const SVGLoader: React.FC<SVGLoaderProps> = (props) => {
       aria-hidden='true'
       role='status'
       className={classNames('inline text-white animate-spin', {
+        'w-3 h-3': size === 'xsmall',
         'w-4 h-4': size === 'small',
         'w-6 h-6': size === 'medium',
         'w-8 h-8': size === 'large'
