@@ -1,6 +1,6 @@
 import React from 'react';
 import { Select, SelectProps } from '#/packages/ui';
-import { useFindPromotedPages } from '#/src/queries/useFindPromotedPages';
+import { usePromotedPagesQuery } from '#/src/queries/usePromotedPagesQuery';
 import { AdsAccount } from '#/src/types/Workspace';
 
 export interface FacebookPageControlProps extends Omit<SelectProps, 'options'> {
@@ -10,7 +10,7 @@ export interface FacebookPageControlProps extends Omit<SelectProps, 'options'> {
 export const FacebookPageControl: React.FC<FacebookPageControlProps> = (props) => {
   const { modelValue, ...rest } = props;
   const adsAccountId = modelValue.config.adsAccountId;
-  const findPromotedPages = useFindPromotedPages(adsAccountId);
+  const findPromotedPages = usePromotedPagesQuery(adsAccountId);
 
   const options = (findPromotedPages.data || []).map((it) => ({
     label: it.pageName,

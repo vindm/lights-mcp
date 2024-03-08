@@ -3,7 +3,7 @@ import httpClient from '#/src/api/backendHttpClient';
 import { AdsAccount } from '#/src/types/Workspace';
 import { FacebookPromotedPage } from '#/src/types/FacebookPromotedPage';
 
-export function useFindPromotedPages(accountId?: AdsAccount['id']) {
+export function usePromotedPagesQuery(accountId?: AdsAccount['id']) {
   return useQuery<FacebookPromotedPage[]>({
     queryKey: ['promoted-pages', accountId],
     queryFn: ({ queryKey }) =>
