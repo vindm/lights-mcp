@@ -50,6 +50,7 @@ export const ItemSelectionCheckbox: React.FC<
 };
 
 const labels: Record<string, string> = {
+  [Breakdown.AD_ID]: 'ad',
   [Breakdown.AD_NAME]: 'ad',
   [Breakdown.ADSET_NAME]: 'adset',
   [Breakdown.CAMPAIGN_NAME]: 'campaign'
