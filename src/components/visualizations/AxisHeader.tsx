@@ -3,12 +3,21 @@ import classNames from 'classnames';
 
 export const AxisHeader = (props) => {
   const { side = 'left', top, label } = props;
+
+  const length = label.length;
+
   return (
     <div className={'relative'}>
       <div
         className={classNames(
           'absolute top-0 flex items-center',
-          side === 'left' ? 'right-0 translate-x-1/2' : 'left-0 -translate-x-1/2'
+          length > 15
+            ? side === 'left'
+              ? 'left-0'
+              : 'right-0'
+            : side === 'left'
+              ? 'right-0 translate-x-1/2'
+              : 'left-0 -translate-x-1/2'
         )}
         style={{ height: `${top}px` }}
       >
