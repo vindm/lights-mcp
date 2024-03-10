@@ -143,34 +143,35 @@ export function DashboardReportContent(props: {
             data-tooltip-id={report?.published ? 'live-report-badge' : ''}
           >
             {report?.published ? (
-              <span className='text-xs text-gray-500 font-medium cursor-default'>
-                {isSaving ? (
-                  <div className={'flex items-center gap-x-1'}>
-                    <Spinner size={'xsmall'} /> Saving...
+              <>
+                <span className='text-xs text-gray-500 font-medium cursor-default'>
+                  {isSaving ? (
+                    <div className={'flex items-center gap-x-1'}>
+                      <Spinner size={'xsmall'} /> Saving...
+                    </div>
+                  ) : updatedAt ? (
+                    <>
+                      Edited{' '}
+                      <RelativeTimeStamp time={updatedAt} format={'helpers'} live suffix={'ago'} />
+                    </>
+                  ) : null}
+                </span>
+                <Tooltip id={'live-report-badge'}>
+                  <div className={'space-y-1'}>
+                    <span className={'font-semibold'}>This report is live.</span>
+                    <p>
+                      Any updates made to it will be reflected in the published version accessible
+                      via the shared URL. Be mindful of changes as they will directly impact viewers
+                      accessing the report.
+                    </p>
                   </div>
-                ) : updatedAt ? (
-                  <>
-                    Edited{' '}
-                    <RelativeTimeStamp time={updatedAt} format={'helpers'} live suffix={'ago'} />
-                  </>
-                ) : null}
-              </span>
+                </Tooltip>
+              </>
             ) : null}
 
             <Skeleton active={isLoading}>
               <ShareReportButton report={report} />
             </Skeleton>
-
-            <Tooltip id={'live-report-badge'}>
-              <div className={'space-y-1'}>
-                <span className={'font-semibold'}>This report is live.</span>
-                <p>
-                  Any updates made to it will be reflected in the published version accessible via
-                  the shared URL. Be mindful of changes as they will directly impact viewers
-                  accessing the report.
-                </p>
-              </div>
-            </Tooltip>
           </div>
         }
       />

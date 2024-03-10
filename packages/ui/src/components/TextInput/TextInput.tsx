@@ -7,6 +7,7 @@ import { classNames } from '../../utils/classNames';
 
 export type TextInputProps = Omit<InputProps, 'size'> & {
   className?: string;
+  side?: 'left' | 'middle' | 'right';
   size?: 'small' | 'medium' | 'large';
   color?: 'default' | 'neutral';
   invalid?: boolean;
@@ -18,6 +19,7 @@ export type TextInputProps = Omit<InputProps, 'size'> & {
 
 export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((props, ref) => {
   const {
+    side,
     size = 'medium',
     color = 'default',
     width,
@@ -25,6 +27,7 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
     unit,
     icon: Icon,
     invalid,
+    truncate,
     disabled,
     autoFocusDelay,
     className,
@@ -48,10 +51,15 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
         disabled={disabled}
         {...rest}
         className={classNames(
-          'rounded w-full appearance-none focus:outline-none focus:ring-1 focus:ring-inset focus:ring-primary-5 transition ease-in-out duration-150',
+          'w-full appearance-none focus:outline-none focus:ring-1 focus:ring-inset focus:ring-primary-5 transition ease-in-out duration-150',
+          {
+            rounded: !side,
+            'rounded-l': side === 'left',
+            'rounded-r': side === 'right'
+          },
           { 'leading-4 h-7 px-2 text-xs': size === 'xs' },
-          { 'leading-4 py-1.5 px-2 text-sm': size === 'small' },
-          { 'leading-4 py-2 px-3 text-md sm:text-sm sm:leading-6': size === 'medium' },
+          { 'leading-4 py-[5px] px-2 text-sm': size === 'small' },
+          { 'leading-4 py-[7px] px-3 text-md sm:text-sm sm:leading-6': size === 'medium' },
           { 'pr-6': withClose && size === 'small' },
           { 'pl-8': Icon && (size === 'small' || size === 'xs') },
           {
@@ -64,7 +72,8 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
           },
           {
             'bg-neutral-400 opacity-50': Boolean(disabled)
-          }
+          },
+          { truncate }
         )}
       />
       {Icon ? (

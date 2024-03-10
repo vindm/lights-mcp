@@ -72,6 +72,7 @@ export const Button = React.forwardRef(
       tipProps,
       loader,
       icon: initialIcon,
+      disableExtraIconPadding,
       iconProps,
       children,
       component,
@@ -114,7 +115,8 @@ export const Button = React.forwardRef(
               plain,
               withIcon,
               iconOnly,
-              noBorder
+              noBorder,
+              disableExtraIconPadding
             }),
             getButtonViewClasses({ color, weight, plain, isActive, isDisabled, noBorder }),
             className

@@ -91,6 +91,7 @@ export const Dropdown = (props: DropdownProps) => {
           isLoading={isLoading}
           isDisabled={disabled}
           withChevron={withChevron}
+          disableExtraIconPadding
           tip={tip}
           icon={icon}
           iconProps={iconProps}

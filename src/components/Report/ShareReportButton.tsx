@@ -1,8 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import { SparklesIcon } from '@heroicons/react/20/solid';
-import { ShareIcon } from '@heroicons/react/24/outline';
-import { Button, Dropdown, TextInput } from '#/packages/ui';
+import {
+  ClipboardDocumentCheckIcon,
+  ClipboardDocumentIcon,
+  ClipboardIcon,
+  ShareIcon
+} from '@heroicons/react/24/outline';
+import { Button, classNames, Dropdown, TextInput, Tooltip } from '#/packages/ui';
 import environmentConfig from '#/src/config/environmentConfig';
 import { ContentItem } from '#/src/types/ContentItem';
 import {
@@ -31,7 +36,7 @@ export function ShareReportButton(props: ShareReportButtonProps) {
       // set it back to default state after a while
       setTimeout(() => {
         setCopied(false);
-      }, 1000);
+      }, 3000);
     }
   }, [copied]);
 
@@ -42,9 +47,16 @@ export function ShareReportButton(props: ShareReportButtonProps) {
       weight={report?.published ? 'solid' : 'outline'}
       width={'400px'}
       placement={'bottom end'}
-      withChevron={report?.published}
-      icon={report?.published ? null : ShareIcon}
-      label={report?.published ? 'Published' : 'Share report'}
+      withChevron
+      // icon={
+      //   <div
+      //     className={classNames(
+      //       'w-3 h-3 rounded-full',
+      //       report?.published ? 'bg-green-500' : 'bg-gray-500'
+      //     )}
+      //   />
+      // }
+      label={report?.published ? 'Published' : 'Unpublished'}
     >
       {!report?.published && (
         <div className='p-4 flex flex-col justify-start items-start'>
@@ -71,15 +83,37 @@ export function ShareReportButton(props: ShareReportButtonProps) {
               This report is live
               <SparklesIcon className='inline-block h-5 w-5 -mt-2 text-primary-5' />
             </span>
-            <CopyToClipboard text={url} onCopy={() => setCopied(true)}>
-              <Button color={'secondary'} onClick={() => publishReport.mutate()}>
-                {copied ? 'Copied!' : 'Copy link'}
-              </Button>
-            </CopyToClipboard>
           </div>
 
-          <div className={'mt-3'}>
-            <TextInput color={'neutral'} value={url} size={'small'} />
+          <div
+            className={'mt-3 flex items-center w-full relative'}
+            data-tooltip-id={'copy-report-link'}
+          >
+            <TextInput
+              side={'left'}
+              color={'neutral'}
+              value={url}
+              size={'small'}
+              className={'flex-1 truncate border-r-1 border-r-black'}
+              truncate
+            />
+            <CopyToClipboard text={url} onCopy={() => setCopied(true)}>
+              <Button
+                side={'right'}
+                size={'md'}
+                color={'secondary'}
+                className={'bg-neutral-3 border-neutral-3 text-black'}
+                clickArea
+                icon={copied ? ClipboardDocumentCheckIcon : ClipboardDocumentIcon}
+                onClick={() => publishReport.mutate()}
+              >
+                {/*{copied ? 'Copied!' : 'Copy link'}*/}
+              </Button>
+            </CopyToClipboard>
+
+            <Tooltip id={'copy-report-link'} place={'bottom'} positionStrategy={'fixed'}>
+              {copied ? 'Copied!' : 'Copy link'}
+            </Tooltip>
           </div>
 
           <Button
