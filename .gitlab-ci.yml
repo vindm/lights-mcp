@@ -37,7 +37,8 @@ deploy_preview:
     - yarn vercel build --token=$VERCEL_TOKEN
     - yarn vercel deploy --prebuilt --token=$VERCEL_TOKEN >deployment-url.txt
     - DEPLOYMENT_URL=$(cat deployment-url.txt)
-    - |
+    - echo $DEPLOYMENT_URL
+    - DEPLOYMENT_URL=$(echo $DEPLOYMENT_URL | grep -o 'https://[^"]*')
       yarn datadog-ci sourcemaps upload ./.next \
         --service $APP_NAME \
         --release-version $APP_VERSION \
