@@ -183,7 +183,10 @@ export const LineChart = (props: LineChartProps) => {
     }
   };
 
-  const firstMeasurementLabel = measurementOptions?.find((it) => it.value === yKey)?.label;
+  const firstMeasurementLabel = useMemo(
+    () => measurementOptions?.find((it) => it.value === yKey)?.label || '',
+    [measurementOptions, yKey]
+  );
 
   const seriesColumn = visualization.columns.find(
     (column) => column.propertyName === xKey

@@ -35,14 +35,14 @@ deploy_preview:
     - echo NEXT_PUBLIC_APP_VERSION=$APP_VERSION >> .vercel/.env.preview.local
     - echo NEXT_PUBLIC_VERCEL_ENV=$ENV >> .vercel/.env.preview.local
     - yarn vercel build --token=$VERCEL_TOKEN
-    - DEPLOYMENT_URL=$(yarn vercel deploy --prebuilt --token=$VERCEL_TOKEN)
+    - DEPLOYMENT_URL=$(yarn vercel deploy --prebuilt --token=$VERCEL_TOKEN | grep -o 'https://[^"]*' | sed 's/Done.*//')
     - |
       yarn datadog-ci sourcemaps upload ./.next \
         --service $APP_NAME \
         --release-version $APP_VERSION \
         --minified-path-prefix https://$CDN_DOMAIN/ \
         --disable-git
-    - yarn vercel alias set $DEPLOYMENT_URL $VERCEL_DOMAIN -t $VERCEL_TOKEN
+    - yarn vercel alias set $DEPLOYMENT_URL $VERCEL_DOMAIN -t $VERCEL_TOKEN --scope superside
 
 deploy_production:
   stage: deploy
@@ -75,7 +75,7 @@ deploy_production:
     - echo NEXT_PUBLIC_APP_VERSION=$APP_VERSION >> .vercel/.env.production.local
     - echo NEXT_PUBLIC_VERCEL_ENV=$ENV >> .vercel/.env.production.local
     - yarn vercel build --prod --token=$VERCEL_TOKEN
-    - DEPLOYMENT_URL=$(yarn vercel deploy --prebuilt --prod --token=$VERCEL_TOKEN )
+    - DEPLOYMENT_URL=$(yarn vercel deploy --prebuilt --prod --token=$VERCEL_TOKEN | grep -o 'https://[^"]*' | sed 's/Done.*//')
     - |
       yarn datadog-ci sourcemaps upload ./.next \
         --service $APP_NAME \
