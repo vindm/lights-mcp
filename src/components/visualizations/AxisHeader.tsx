@@ -4,7 +4,7 @@ import classNames from 'classnames';
 export const AxisHeader = (props) => {
   const { side = 'left', top, label } = props;
 
-  const length = label.length;
+  const length = label?.length || 0;
 
   return (
     <div className={'relative'}>
