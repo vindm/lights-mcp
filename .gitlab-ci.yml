@@ -35,7 +35,8 @@ deploy_preview:
     - echo NEXT_PUBLIC_APP_VERSION=$APP_VERSION >> .vercel/.env.preview.local
     - echo NEXT_PUBLIC_VERCEL_ENV=$ENV >> .vercel/.env.preview.local
     - yarn vercel build --token=$VERCEL_TOKEN
-    - DEPLOYMENT_URL=$(yarn vercel deploy --prebuilt --token=$VERCEL_TOKEN)
+    - yarn vercel deploy --prebuilt --token=$VERCEL_TOKEN >deployment-url.txt
+    - DEPLOYMENT_URL=$(cat deployment-url.txt)
     - |
       yarn datadog-ci sourcemaps upload ./.next \
         --service $APP_NAME \
