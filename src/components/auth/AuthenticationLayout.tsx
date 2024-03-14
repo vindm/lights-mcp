@@ -116,9 +116,11 @@ export const AuthLoadingMessage = () => (
   </div>
 );
 
-export const AuthRedirecting: React.FC<Omit<AuthenticationLayoutProps, 'children'>> = (props) => (
+export const AuthRedirecting: React.FC<
+  Omit<AuthenticationLayoutProps, 'children'> & { msg?: string }
+> = (props) => (
   <AuthenticationLayout {...props}>
-    <AuthRedirectingMessage />
+    <AuthRedirectingMessage msg={props.msg} />
   </AuthenticationLayout>
 );
 
