@@ -1,7 +1,7 @@
 'use client';
 
 import React, { Suspense, useEffect } from 'react';
-import userflow from 'userflow.js';
+//import userflow from 'userflow.js';
 import { datadogRum } from '@datadog/browser-rum';
 import { AnalyticsBrowser } from '@segment/analytics-next';
 import { usePathname, useSearchParams } from 'next/navigation';
@@ -21,7 +21,7 @@ export const AnalyticsProvider = ({ children, writeKey }: Props) => {
   useEffect(() => {
     (async function () {
       // set authentication header
-      userflow.init(process.env.NEXT_PUBLIC_USERFLOW_TOKEN);
+      //userflow.init(process.env.NEXT_PUBLIC_USERFLOW_TOKEN);
       try {
         const userAttributes = await fetchUserAttributes();
         analytics.identify(userAttributes.sub, {
@@ -35,10 +35,10 @@ export const AnalyticsProvider = ({ children, writeKey }: Props) => {
           email: userAttributes.email
         });
 
-        userflow.identify(userAttributes.sub, {
-          name: [userAttributes.given_name, userAttributes.family_name].join(' '),
-          email: userAttributes.email
-        });
+        //userflow.identify(userAttributes.sub, {
+        //  name: [userAttributes.given_name, userAttributes.family_name].join(' '),
+        //  email: userAttributes.email
+        //});
       } catch (e) {
         console.log(e);
       }
