@@ -7,5 +7,5 @@ export async function POST(request: NextRequest) {
   const json = await request.json();
 
   const { email } = json;
-  return NextResponse.json({ ok: freeEmailDomain.includes(email) });
+  return NextResponse.json({ ok: !freeEmailDomain.includes(email.split('@')[1]) });
 }
