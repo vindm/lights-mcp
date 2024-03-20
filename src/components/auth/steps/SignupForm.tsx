@@ -30,6 +30,16 @@ export function SignupForm(props: SignupFormProps) {
     try {
       const [firstName, ...lastNameParts] = data.name.split(' ');
       const lastName = lastNameParts.join(' ');
+      const isWorkEmailRet = await (
+        await fetch('/api/is-work-email', {
+          method: 'POST',
+          body: JSON.stringify({ email: data.email })
+        })
+      ).json();
+      if (!isWorkEmailRet.ok) {
+        setError('email', { type: 'notWorkEmail' });
+        return;
+      }
       const result = await signUp({
         username: data.email,
         password: data.password,
@@ -63,7 +73,8 @@ export function SignupForm(props: SignupFormProps) {
           label={'Email address'}
           errors={[
             errors.email?.type === 'required' && 'Email is required',
-            errors.email?.type === 'pattern' && 'Not an email'
+            errors.email?.type === 'pattern' && 'Not an email',
+            errors.email?.type === 'notWorkEmail' && 'Please use your work email'
           ]}
         >
           <TextInput

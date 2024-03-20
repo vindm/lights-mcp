@@ -46,6 +46,7 @@
     "date-fns": "2",
     "date-fns-tz": "2",
     "framer-motion": "^10.15.1",
+    "free-email-domains": "^1.2.13",
     "global": "^4.4.0",
     "http2": "^3.3.7",
     "js-cookie": "^3.0.5",
