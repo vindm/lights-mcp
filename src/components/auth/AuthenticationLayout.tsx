@@ -1,9 +1,9 @@
 'use client';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { useFlag } from '@unleash/nextjs';
+import { useFlags } from '@unleash/nextjs';
 import { useInView } from 'react-intersection-observer';
-import { classNames, Spinner } from '#/packages/ui';
+import { classNames, Loader, Spinner } from '#/packages/ui';
 import { useAnalytics } from '#/src/app/analytics';
 import { Anchor } from '#/src/components/NavAnchor';
 import Logo from '../../assets/logo.svg';
@@ -24,32 +24,34 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
   const { from, withCustomerLogos } = props;
   const isDark = from === 'lp';
 
+  const { trackExperiment } = useAnalytics();
   const { ref, entry } = useInView({
     threshold: [0.8, 0.9, 1]
   });
 
-  const withCustomersLogoGrid = useFlag('superads.auth.logos.grid');
-
-  const { trackExperiment } = useAnalytics();
+  const [ready, setReady] = useState(!withCustomerLogos);
+  const withCustomersLogoGrid = useFlags().find(
+    (flag) => flag.name === 'superads.auth.logos.grid'
+  )?.enabled;
 
   useEffect(() => {
     if (!withCustomerLogos) {
       return;
     }
 
-    trackExperiment('auth.customers-logo.show', withCustomersLogoGrid);
-  }, []);
+    if (typeof withCustomersLogoGrid !== 'undefined') {
+      setReady(true);
+      trackExperiment('auth.customers-logo.show', withCustomersLogoGrid);
+    }
+  }, [withCustomersLogoGrid]);
 
   return (
     <div
       id={props.id}
       className={classNames(
         'relative flex flex-col min-h-[100vh] sm:pt-10 pb-4',
-        'bg-neutral-1 dark:bg-[#0b1926]',
-        'text-black dark:text-gray-100',
-        {
-          dark: isDark
-        }
+        isDark ? 'bg-[#0b1926]' : 'bg-neutral-1',
+        'text-black dark:text-gray-100'
       )}
     >
       <StarsBackground />
@@ -57,12 +59,22 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
         ref={ref}
         className={classNames(
           'relative z-20 w-full flex flex-1 flex-col justify-center mx-auto max-w-[1500px] sm:px-6 lg:px-8',
-          'min-h-[80vh] pb-10'
+          'min-h-[77vh] pb-10'
         )}
       >
-        <div className='z-20 relative bg-neutral-6/[.05] backdrop-blur-lg shadow-[0_0_118px_0_rgba(0,0,0,0.1)] sm:mx-auto sm:w-full sm:max-w-[480px] sm:rounded-xl'>
+        <div
+          className={classNames(
+            'z-20 relative  backdrop-blur-lg sm:mx-auto sm:w-full sm:max-w-[480px] sm:rounded-xl',
+            'transition-all duration-1000',
+            ready ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-[30px]',
+            isDark ? 'bg-neutral-1' : 'bg-neutral-6/[.05]',
+            isDark
+              ? 'shadow-[0_0_18px_0_rgba(255,255,255,0.01)]'
+              : 'shadow-[0_0_118px_0_rgba(0,0,0,0.1)]'
+          )}
+        >
           <div className='px-6 py-12 sm:px-12'>
-            <AuthLogo isDark={isDark} />
+            <AuthLogo />
             <div className={'mt-8 mb-4'}>
               {props.header ? (
                 <h2 className='text-center text-gray-700 text-xl font-bold leading-9 tracking-wide text-black dark:text-gray-100'>
@@ -73,17 +85,26 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
             {props.children}
           </div>
         </div>
-        <div className={'absolute z-10 top-1/3 right-0 w-1/3 max-w-[400px] hidden sm:block'}>
+        {ready ? null : (
+          <div className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'>
+            <Loader size={'large'} className={'absolute'} />
+          </div>
+        )}
+        <div className={'absolute z-10 top-[33vh] right-0 w-1/3 max-w-[400px] hidden sm:block'}>
           <CreativesIllustartion />
         </div>
-        <div className={'absolute z-10 top-1/3 left-0 w-1/3 max-w-[400px] hidden sm:block'}>
+        <div className={'absolute z-10 top-[33vh] left-0 w-1/3 max-w-[400px] hidden sm:block'}>
           <MarketersIllustartion />
         </div>
       </div>
 
-      {withCustomerLogos ? (
+      {ready && withCustomerLogos ? (
         withCustomersLogoGrid ? (
-          <div className={'w-full max-w-[1400px] mx-auto px-6 relative z-20'}>
+          <div
+            className={classNames('w-full max-w-[1400px] mx-auto px-6 relative z-20 mt-8', {
+              dark: isDark
+            })}
+          >
             <CustomerLogos opacity={(entry?.intersectionRatio || 1) <= 0.96 ? 1 : 0.75} />
           </div>
         ) : null

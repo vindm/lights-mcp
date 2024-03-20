@@ -64,6 +64,7 @@ export function LoginForm(props: LoginFormProps) {
             color={'neutral'}
             id='password'
             type='password'
+            autoComplete={'current-password'}
             placeholder={'Enter password'}
             {...register('password', {
               required: true,

@@ -1,6 +1,5 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { classNames } from '#/packages/ui';
-import { useAnalytics } from '#/src/app/analytics';
 import { BookingLogo } from '#/src/components/auth/CustomerLogos/Booking';
 import { CoinbaseIcon } from '#/src/components/auth/CustomerLogos/Coinbase';
 import { RedditLogo } from '#/src/components/auth/CustomerLogos/Reddit';
@@ -105,12 +104,6 @@ const logos = [
 
 export const CustomerLogos: React.FC<{ opacity?: number }> = (props) => {
   const { opacity = 1 } = props;
-
-  const { track } = useAnalytics();
-
-  useEffect(() => {
-    track('auth.customers-logo.show');
-  }, []);
 
   return (
     <div>
