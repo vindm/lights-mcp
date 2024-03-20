@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { classNames } from '#/packages/ui';
+import { useAnalytics } from '#/src/app/analytics';
 import { BookingLogo } from '#/src/components/auth/CustomerLogos/Booking';
 import { CoinbaseIcon } from '#/src/components/auth/CustomerLogos/Coinbase';
 import { RedditLogo } from '#/src/components/auth/CustomerLogos/Reddit';
@@ -105,6 +106,12 @@ const logos = [
 export const CustomerLogos: React.FC<{ opacity?: number }> = (props) => {
   const { opacity = 1 } = props;
 
+  const { track } = useAnalytics();
+
+  useEffect(() => {
+    track('auth.customers-logo.show');
+  }, []);
+
   return (
     <div>
       <div className={'w-full mb-10 text-center'}>
@@ -112,31 +119,39 @@ export const CustomerLogos: React.FC<{ opacity?: number }> = (props) => {
           Superside is the creative partner of the world's top brands
         </span>
       </div>
-      <div
-        className={classNames(
-          'max-w-full flex flex-wrap items-center justify-center gap-x-4 lg:gap-x-6 sm:max-w-auto',
-          `text-gray-600 dark:text-gray-100 transition-opacity`
-        )}
-        style={{ opacity }}
-      >
-        {logos.map((logo) => (
+      <CustomerLogosGrid opacity={opacity} />
+    </div>
+  );
+};
+
+export const CustomerLogosGrid: React.FC<{ opacity?: number }> = (props) => {
+  const { opacity = 1 } = props;
+
+  return (
+    <div
+      className={classNames(
+        'max-w-full flex flex-wrap items-center justify-center gap-x-4 lg:gap-x-6 sm:max-w-auto',
+        `text-gray-600 dark:text-gray-100 transition-opacity`
+      )}
+      style={{ opacity }}
+    >
+      {logos.map((logo) => (
+        <div
+          key={logo.title}
+          className={classNames(
+            'flex flex-col items-center justify-center w-[130px] h-[78px]',
+            'flex-[0_0_calc(50%-16px)] sm:flex-[0_0_calc(33.3333%-16px)] md:flex-[0_0_calc(25%-16px)] lg:flex-[0_0_calc(20%-24px)]',
+            'mb-4 lg:mb-6'
+          )}
+        >
           <div
-            key={logo.title}
-            className={classNames(
-              'flex flex-col items-center justify-center w-[130px] h-[78px]',
-              'flex-[0_0_calc(50%-16px)] sm:flex-[0_0_calc(33.3333%-16px)] md:flex-[0_0_calc(25%-16px)] lg:flex-[0_0_calc(20%-24px)]',
-              'mb-4 lg:mb-6'
-            )}
+            style={{ width: logo.width, height: logo.height }}
+            className={'scale-75 lg:scale-100'}
           >
-            <div
-              style={{ width: logo.width, height: logo.height }}
-              className={'scale-75 lg:scale-100'}
-            >
-              <logo.icon />
-            </div>
+            <logo.icon />
           </div>
-        ))}
-      </div>
+        </div>
+      ))}
     </div>
   );
 };

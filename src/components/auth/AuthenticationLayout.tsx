@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
 import Image from 'next/image';
+import { useFlag } from '@unleash/nextjs';
 import { useInView } from 'react-intersection-observer';
 import { classNames, Spinner } from '#/packages/ui';
 import { Anchor } from '#/src/components/NavAnchor';
@@ -26,6 +27,8 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
     threshold: [0.8, 0.9, 1]
   });
 
+  const withCustomersLogoGrid = useFlag('superads.auth.logos.grid');
+
   return (
     <div
       id={props.id}
@@ -43,7 +46,7 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
         ref={ref}
         className={classNames(
           'relative z-20 w-full flex flex-1 flex-col justify-center mx-auto max-w-[1500px] sm:px-6 lg:px-8',
-          'min-h-[72vh] mb-20'
+          'min-h-[72vh]'
         )}
       >
         <div className='z-20 relative bg-neutral-6/[.05] backdrop-blur-lg shadow-[0_0_118px_0_rgba(0,0,0,0.1)] sm:mx-auto sm:w-full sm:max-w-[480px] sm:rounded-xl'>
@@ -67,9 +70,13 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
         </div>
       </div>
 
-      <div className={'w-full max-w-[1400px] mx-auto px-6 relative z-20'}>
-        <CustomerLogos opacity={(entry?.intersectionRatio || 1) <= 0.96 ? 1 : 0.75} />
-      </div>
+      {withCustomerLogos ? (
+        withCustomersLogoGrid ? (
+          <div className={'w-full max-w-[1400px] mx-auto px-6 relative z-20 mt-20'}>
+            <CustomerLogos opacity={(entry?.intersectionRatio || 1) <= 0.96 ? 1 : 0.75} />
+          </div>
+        ) : null
+      ) : null}
     </div>
   );
 }
