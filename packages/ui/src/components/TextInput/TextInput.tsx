@@ -11,6 +11,7 @@ export type TextInputProps = Omit<InputProps, 'size'> & {
   size?: 'small' | 'medium' | 'large';
   color?: 'default' | 'neutral';
   invalid?: boolean;
+  truncate?: boolean;
   withClose?: boolean;
   autoFocusDelay?: number;
   unit?: React.ReactNode;
@@ -63,7 +64,7 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
           { 'pr-6': withClose && size === 'small' },
           { 'pl-8': Icon && (size === 'small' || size === 'xs') },
           {
-            'bg-neutral-3 border border-neutral-3 text-gray-750 placeholder:text-gray-500':
+            'bg-neutral-3 border border-neutral-3 dark:bg-gray-100 dark:border-gray-100 text-gray-750 placeholder:text-gray-500':
               color === 'neutral'
           },
           {
