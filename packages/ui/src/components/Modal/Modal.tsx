@@ -5,7 +5,7 @@ import { ModalOverlay } from './ModalOverlay';
 import { ModalContainer } from './ModalContainer';
 import { ModalBody } from './ModalBody';
 import { ModalHeader } from './ModalHeader';
-import { ModalHeading } from './ModalHeading';
+import { ModalHeading, ModalSubHeading } from './ModalHeading';
 import { ModalCloseButton } from './ModalCloseButton';
 import { ModalDialog } from './ModalDialog';
 
@@ -18,6 +18,7 @@ export const Modal: React.FC<ModalProps> = (props) => {
     wFull,
     hFull,
     title,
+    subtitle,
     absoluteHeader,
     isDismissable = true,
     withClose = true,
@@ -46,7 +47,10 @@ export const Modal: React.FC<ModalProps> = (props) => {
           {({ close }) => (
             <>
               <ModalHeader absolute={absoluteHeader}>
-                {title ? <ModalHeading>{title}</ModalHeading> : null}
+                <div className={'flex flex-col gap-y-1'}>
+                  {title ? <ModalHeading>{title}</ModalHeading> : null}
+                  {subtitle ? <ModalSubHeading>{subtitle}</ModalSubHeading> : null}
+                </div>
                 {withClose ? <ModalCloseButton onPress={close} /> : null}
               </ModalHeader>
 

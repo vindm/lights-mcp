@@ -1,15 +1,16 @@
 'use client';
-import { forwardRef, useCallback, useImperativeHandle } from 'react';
+import React, { forwardRef, useCallback, useImperativeHandle } from 'react';
 import { Controller, FieldValues, useForm } from 'react-hook-form';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ExclamationCircleIcon } from '@heroicons/react/20/solid';
-import { classNames, Button, TextInput, FormField } from '#/packages/ui';
+import { ExclamationCircleIcon, PlusIcon } from '@heroicons/react/20/solid';
+import { TextInput, FormField } from '#/packages/ui';
 import { createWorkspace } from '#/src/api/workspace';
-import { Workspace } from '#/src/types/Workspace';
-import { useWorkspace } from '../../context/session/hooks/useWorkspace';
-import { AdAccountListController } from '../adAccount/AdAccountListController';
 import { useAnalytics } from '#/src/app/analytics';
 import { SubmitButton } from '#/src/components/auth/SubmitButton';
+import { platformOptions } from '#/src/constants/PlatformOptions';
+import { Workspace } from '#/src/types/Workspace';
+import { useWorkspace } from '../../context/session/hooks/useWorkspace';
+import { AdAccountDropdown } from '../adAccount/AdAccountDropdown';
 
 const cleanFormState = { name: '', adAccounts: [], website: '' };
 
@@ -104,7 +105,7 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
         </div>
       </FormField>
       <FormField
-        label={'Connect your ad accounts'}
+        label={'Ad accounts'}
         id={'adAccounts'}
         errors={[errors.adAccounts && 'Please connect with an ad account']}
       >
@@ -112,16 +113,43 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
           name='adAccounts'
           control={control}
           render={({ field }) => (
-            <AdAccountListController
-              className={classNames(
-                'w-full rounded border-0 py-2 px-1 sm:leading-6 bg-neutral-3',
-                errors.adAccounts
-                  ? 'text-red-900 ring-inset ring-red-300 placeholder:text-red-300 focus:ring-2 focus:ring-inset focus:ring-red-500 sm:text-sm'
-                  : 'ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm'
-              )}
-              control={control}
-              {...field}
-            />
+            <div className={'space-y-2'}>
+              <div className={'bg-neutral-3 rounded divide-y divide-neutral-4'}>
+                {field.value?.length ? (
+                  <div className={'p-4 space-y-4'}>
+                    {field.value?.map((adAccount) => {
+                      const platform = platformOptions.find((it) => it.value == adAccount?.type);
+
+                      return (
+                        <div key={adAccount.accountId} className={'flex items-center gap-x-2'}>
+                          <div>
+                            <img className='w-4 h-4 mr-0.5' src={platform?.imgSrc} />
+                          </div>
+                          <div className={'flex flex-1 truncate'}>
+                            <span className={'text-sm truncate'}>{adAccount.name}</span>
+                          </div>
+                          <span className={'text-xs text-gray-500'}>{adAccount.accountId}</span>
+                          {/*<CheckCircleIcon className={'ml-2 w-4 h-4 text-gray-500'} />*/}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : null}
+                <div className={''}>
+                  <AdAccountDropdown
+                    control={control}
+                    wFull
+                    buttonProps={{
+                      noBorder: true,
+                      className: 'p-4 py-3 hover:bg-neutral-4 rounded-t-none'
+                    }}
+                    className={'hover:bg-neutral-4'}
+                    label={'Add accounts'}
+                    icon={PlusIcon}
+                  />
+                </div>
+              </div>
+            </div>
           )}
         />
       </FormField>

@@ -10,6 +10,7 @@ export interface ModalProps {
   position?: ModalPosition;
   animate?: ModalAnimate;
   title?: ReactNode;
+  subtitle?: ReactNode;
   withClose?: boolean;
   noPadding?: boolean;
   overflowHidden?: boolean;

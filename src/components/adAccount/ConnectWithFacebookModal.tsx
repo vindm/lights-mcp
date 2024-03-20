@@ -1,5 +1,5 @@
 'use client';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Control,
   Controller,
@@ -8,7 +8,7 @@ import {
   FieldValues
 } from 'react-hook-form';
 import { useQuery } from '@tanstack/react-query';
-import { Button, Loader, Modal } from '#/packages/ui';
+import { Button, Checkbox, Loader, Modal } from '#/packages/ui';
 
 declare let FB: any;
 
@@ -68,8 +68,9 @@ export function ConnectWithFacebookModal(props: ConnectWithFacebookModalProps) {
       show={props.show}
       onClose={() => props.setOpen(false)}
       title={'Connect with Facebook'}
+      subtitle={'Choose accounts you want Superads to access.'}
     >
-      <div className=''>
+      <div className='mt-2'>
         {isLoading && (
           <div className={'flex justify-center items-center p-6'}>
             <Loader />
@@ -121,59 +122,81 @@ interface AdAccountsTableProps {
 }
 function AdAccountsTable(props: AdAccountsTableProps) {
   const { onChange, value /*, onBlur, name, ref*/ } = props.field;
-  //const {invalid, isTouched, isDirty, error} = props.fieldState;
-  const onChangeHandler = (adAccount: FacebookAdAccount) => {
-    return () => {
-      onChange(
-        insertOrReplaceItem(
-          value || [],
-          {
-            ...adAccount,
-            accessToken: props.accessToken
-          },
-          (item: FacebookAdAccount) => item.type
-        )
-      );
-      props.setOpen(false);
-    };
+
+  const accounts = props.adAccounts || [];
+  const [allSelected, setAllSelected] = useState(true);
+  const [selected, setSelected] = useState(accounts.map(() => true));
+
+  const handleButchCheckboxChange = (isSelected) => {
+    setSelected(accounts.map(() => isSelected));
   };
+
+  const handleCheckboxChange = (index, isSelected) => {
+    setSelected((prev) => {
+      const next = [...prev];
+
+      next[index] = isSelected;
+
+      return next;
+    });
+  };
+
+  const handleSubmit = () => {
+    const value = accounts
+      .filter((acc, i) => selected[i])
+      .map((acc) => ({
+        ...acc,
+        accessToken: props.accessToken
+      }));
+
+    onChange(value);
+    props.setOpen(false);
+  };
+
+  useEffect(() => {
+    setAllSelected(selected.every((isSelected) => isSelected));
+  }, [selected]);
+
   return (
-    <ul role='list' className='divide-y divide-gray-100'>
-      <table className='min-w-full divide-y divide-gray-300'>
-        <thead>
-          <tr>
-            <th
-              scope='col'
-              className='py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-0'
+    <div>
+      <div className='min-w-full divide-y'>
+        <div className={'flex items-center gap-x-4 p-2'}>
+          <div className=''>
+            <Checkbox isSelected={allSelected} onChange={handleButchCheckboxChange} />
+          </div>
+          <div className={'flex flex-1'}>
+            <span className={'font-bold text-sm text-gray-700'}>Name</span>
+          </div>
+          <div className={'flex flex-1'}>
+            <span className={'font-bold text-sm text-gray-700'}>Id</span>
+          </div>
+        </div>
+        <div className=''>
+          {accounts.map((adAccount: FacebookAdAccount, index) => (
+            <div
+              key={adAccount.accountId}
+              className={
+                'flex items-center gap-x-4 p-2 my-px hover:bg-neutral-3 rounded cursor-pointer select-none'
+              }
+              onClick={() => handleCheckboxChange(index, !selected[index])}
             >
-              Name
-            </th>
-            <th scope='col' className='px-3 py-3.5 text-left text-sm font-semibold text-gray-900'>
-              Id
-            </th>
-            <th scope='col' className='relative py-3.5 pl-3 pr-4 sm:pr-0'>
-              <span className='sr-only'>Edit</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody className='divide-y divide-gray-200'>
-          {(props.adAccounts || []).map((adAccount: FacebookAdAccount) => (
-            <tr key={adAccount.accountId}>
-              <td className='whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-0'>
-                {adAccount.name}
-              </td>
-              <td className='whitespace-nowrap px-3 py-4 text-sm text-gray-500'>
-                {adAccount.accountId}
-              </td>
-              <td className='relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-0'>
-                <Button type='button' color='default' onClick={onChangeHandler(adAccount)}>
-                  Select
-                </Button>
-              </td>
-            </tr>
+              <div className=''>
+                <Checkbox
+                  isSelected={selected[index]}
+                  onChange={(isSelected) => handleCheckboxChange(index, isSelected)}
+                />
+              </div>
+              <div className='flex flex-1 text-sm'>{adAccount.name}</div>
+              <div className='flex flex-1 text-sm text-gray-500'>{adAccount.accountId}</div>
+            </div>
           ))}
-        </tbody>
-      </table>
-    </ul>
+        </div>
+      </div>
+      <div className={'flex justify-end mt-4'}>
+        <Button type='button' color='secondary' onClick={handleSubmit}>
+          Connect
+        </Button>
+      </div>
+    </div>
   );
 }

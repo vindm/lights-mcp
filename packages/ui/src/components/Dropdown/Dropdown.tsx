@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { PopoverProps } from 'react-aria-components';
 import { DialogTrigger, MenuTrigger, Popover } from 'react-aria-components';
 import { classNames } from '../../utils/classNames';
@@ -26,6 +26,7 @@ export type DropdownProps = Pick<
     disabled?: boolean;
     withChevron?: boolean;
     width?: string;
+    useButtonWidth?: boolean;
     Button?: React.ReactNode | React.FC<DropdownButtonProps>;
     popoverRef?: React.RefObject<HTMLElement>;
     buttonProps?: Partial<DropdownButtonProps>;
@@ -54,6 +55,7 @@ export const Dropdown = (props: DropdownProps) => {
     label,
     withChevron,
     width,
+    useButtonWidth,
     Button = DropdownButton,
     ToggleIcon,
     buttonProps,
@@ -62,6 +64,8 @@ export const Dropdown = (props: DropdownProps) => {
     children,
     onOpenChange
   } = props;
+
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   const TriggerComponent = type === 'menu' ? MenuTrigger : DialogTrigger;
 
@@ -80,36 +84,33 @@ export const Dropdown = (props: DropdownProps) => {
 
   return (
     <TriggerComponent isOpen={isOpen && !disabled} onOpenChange={handleOpenChange}>
-      {typeof Button === 'function' ? (
-        <Button
-          size={size}
-          color={color}
-          weight={weight}
-          wFull={wFull}
-          isOpen={isOpen}
-          isStatic={isStatic}
-          isLoading={isLoading}
-          isDisabled={disabled}
-          withChevron={withChevron}
-          disableExtraIconPadding
-          tip={tip}
-          icon={icon}
-          iconProps={iconProps}
-          ToggleIcon={ToggleIcon}
-          {...buttonProps}
-        >
-          {label}
-        </Button>
-      ) : (
-        Button
-      )}
+      <Button
+        ref={buttonRef}
+        size={size}
+        color={color}
+        weight={weight}
+        wFull={wFull}
+        isOpen={isOpen}
+        isStatic={isStatic}
+        isLoading={isLoading}
+        isDisabled={disabled}
+        withChevron={withChevron}
+        disableExtraIconPadding
+        tip={tip}
+        icon={icon}
+        iconProps={iconProps}
+        ToggleIcon={ToggleIcon}
+        {...buttonProps}
+      >
+        {label}
+      </Button>
       <Popover
         ref={popoverRef}
         triggerRef={triggerRef}
         placement={placement}
         offset={offset}
         crossOffset={crossOffset}
-        style={{ width }}
+        style={{ width: useButtonWidth ? buttonRef.current?.clientWidth : width }}
         className={classNames(
           className,
           'overflow-y-auto bg-white rounded shadow-lg ring-1 ring-black ring-opacity-5',
