@@ -46,7 +46,7 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
         ref={ref}
         className={classNames(
           'relative z-20 w-full flex flex-1 flex-col justify-center mx-auto max-w-[1500px] sm:px-6 lg:px-8',
-          'min-h-[72vh]'
+          'min-h-[80vh] pb-10'
         )}
       >
         <div className='z-20 relative bg-neutral-6/[.05] backdrop-blur-lg shadow-[0_0_118px_0_rgba(0,0,0,0.1)] sm:mx-auto sm:w-full sm:max-w-[480px] sm:rounded-xl'>
@@ -72,7 +72,7 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
 
       {withCustomerLogos ? (
         withCustomersLogoGrid ? (
-          <div className={'w-full max-w-[1400px] mx-auto px-6 relative z-20 mt-20'}>
+          <div className={'w-full max-w-[1400px] mx-auto px-6 relative z-20'}>
             <CustomerLogos opacity={(entry?.intersectionRatio || 1) <= 0.96 ? 1 : 0.75} />
           </div>
         ) : null

@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { datadogRum } from '@datadog/browser-rum';
-import { FlagProvider } from '@unleash/nextjs/client';
+import { FlagProvider, type IMutableContext, type IToggle } from '@unleash/nextjs';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Amplify } from 'aws-amplify';
 import { ToastProvider } from '#/packages/ui';
@@ -37,8 +37,12 @@ if (['production', 'preview'].includes(process.env.NEXT_PUBLIC_VERCEL_ENV)) {
 export default function Providers(props: {
   children: React.ReactNode;
   session: SessionProviderProps['session'];
+  flagsConfig?: {
+    bootstrap: IToggle[];
+    context: IMutableContext;
+  };
 }) {
-  const { children, session } = props;
+  const { children, session, flagsConfig } = props;
 
   const [queryClient] = useState(
     () =>
@@ -53,7 +57,7 @@ export default function Providers(props: {
 
   return (
     <AnalyticsProvider writeKey={process.env.NEXT_PUBLIC_SEGMENT_WRITE_KEY}>
-      <FlagProvider>
+      <FlagProvider config={flagsConfig}>
         <QueryClientProvider client={queryClient}>
           <SessionProvider session={session}>
             <ToastProvider>{children}</ToastProvider>

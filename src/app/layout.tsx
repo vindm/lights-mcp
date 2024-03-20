@@ -1,6 +1,7 @@
-import React, { Suspense } from 'react';
+import React from 'react';
 import Script from 'next/script';
 import type { Metadata } from 'next';
+import { getFrontendFlags } from '@unleash/nextjs';
 import Providers from '#/src/app/providers';
 import { getSessionWorkspaceId } from '#/src/api/session/workspace';
 import '../styles/globals.css';
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const session = { workspaceId: await getSessionWorkspaceId() };
+  const { toggles } = await getFrontendFlags(); // use Unleash Proxy
 
   return (
     <html lang='en'>
@@ -24,7 +26,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           href='https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap'
           rel='stylesheet'
         />
-        <Providers session={session}>{children}</Providers>
+        <Providers session={session} flagsConfig={{ bootstrap: toggles, context: {} }}>
+          {children}
+        </Providers>
         <Script
           async
           defer
