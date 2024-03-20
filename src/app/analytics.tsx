@@ -7,15 +7,25 @@ import { AnalyticsBrowser } from '@segment/analytics-next';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { fetchUserAttributes } from 'aws-amplify/auth';
 
-const AnalyticsContext = React.createContext<AnalyticsBrowser>(undefined!);
+const AnalyticsContext = React.createContext<
+  AnalyticsBrowser & {
+    trackExperiment: (experimentName: string, enabled: boolean) => void;
+  }
+>(undefined!);
 
 type Props = {
   writeKey: string | undefined;
   children: React.ReactNode;
 };
+
 export const AnalyticsProvider = ({ children, writeKey }: Props) => {
   const analytics = React.useMemo(() => {
-    return AnalyticsBrowser.load({ writeKey: writeKey || 'NO_KEY' });
+    const client = AnalyticsBrowser.load({ writeKey: writeKey || 'NO_KEY' });
+    return {
+      ...client,
+      trackExperiment: (experimentName: string, enabled: boolean) =>
+        client.track('experiment.play', { experimentName, enabled })
+    };
   }, [writeKey]);
 
   useEffect(() => {

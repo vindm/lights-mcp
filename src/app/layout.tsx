@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { getFrontendFlags } from '@unleash/nextjs';
 import Providers from '#/src/app/providers';
 import { getSessionWorkspaceId } from '#/src/api/session/workspace';
+import { getUserId, getUserSid } from '#/src/api/session/user';
 import '../styles/globals.css';
 
 export const metadata: Metadata = {
@@ -13,7 +14,15 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const session = { workspaceId: await getSessionWorkspaceId() };
-  const { toggles } = await getFrontendFlags(); // use Unleash Proxy
+  const { toggles } = await getFrontendFlags();
+
+  const flagsConfig = {
+    bootstrap: toggles,
+    context: {
+      sessionId: await getUserSid(),
+      userId: await getUserId()
+    }
+  };
 
   return (
     <html lang='en'>
@@ -26,7 +35,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           href='https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap'
           rel='stylesheet'
         />
-        <Providers session={session} flagsConfig={{ bootstrap: toggles, context: {} }}>
+        <Providers session={session} flagsConfig={flagsConfig}>
           {children}
         </Providers>
         <Script

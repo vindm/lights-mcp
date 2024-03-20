@@ -1,9 +1,10 @@
 'use client';
-import React from 'react';
+import React, { useEffect } from 'react';
 import Image from 'next/image';
 import { useFlag } from '@unleash/nextjs';
 import { useInView } from 'react-intersection-observer';
 import { classNames, Spinner } from '#/packages/ui';
+import { useAnalytics } from '#/src/app/analytics';
 import { Anchor } from '#/src/components/NavAnchor';
 import Logo from '../../assets/logo.svg';
 import LogoLight from '../../assets/logo_light.svg';
@@ -28,6 +29,16 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
   });
 
   const withCustomersLogoGrid = useFlag('superads.auth.logos.grid');
+
+  const { trackExperiment } = useAnalytics();
+
+  useEffect(() => {
+    if (!withCustomerLogos) {
+      return;
+    }
+
+    trackExperiment('auth.customers-logo.show', withCustomersLogoGrid);
+  }, []);
 
   return (
     <div

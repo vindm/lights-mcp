@@ -1,7 +1,16 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { userSidCookieName, generateUserSid } from '#/src/api/session/user';
 
 export function middleware(request: NextRequest) {
+  const response = NextResponse.next();
+
+  // session cookie
+  if (!request.cookies.get(userSidCookieName)?.value) {
+    response.cookies.set(userSidCookieName, generateUserSid(), { path: '/' });
+  }
+
+  // utm_params for auth flow
   if (
     request.nextUrl.pathname.startsWith('/login') ||
     request.nextUrl.pathname.startsWith('/signup')
@@ -10,10 +19,7 @@ export function middleware(request: NextRequest) {
     const fromCookie = request.cookies.get('utm_from')?.value;
 
     if (fromParam && !fromCookie) {
-      const response = NextResponse.next();
       response.cookies.set('utm_from', fromParam);
-
-      return response;
     } else if (!fromParam && fromCookie) {
       const newUrl = request.nextUrl.clone();
       newUrl.searchParams.set('utm_from', encodeURIComponent(fromCookie));
@@ -22,5 +28,5 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  return NextResponse.next();
+  return response;
 }

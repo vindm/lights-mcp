@@ -4,13 +4,31 @@ import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@aws-amplify/auth/server';
 import { runWithAmplifyServerContext } from '#/src/utils/amplifyServerUtils';
 
+export const userSidCookieName = 'connect.sid';
+export const generateUserSid = () => `${Math.floor(Math.random() * 1_000_000_000)}`;
+export const getUserSid = async () => cookies().get(userSidCookieName)?.value;
+
+export const getUserId = async () => {
+  try {
+    const res = await getUserData();
+
+    return res.userId;
+  } catch (e) {
+    return getUserSid();
+  }
+};
+
+export async function getUserData() {
+  return runWithAmplifyServerContext({
+    nextServerContext: { cookies },
+    operation: (contextSpec) => getCurrentUser(contextSpec)
+  });
+}
+
 export async function checkUserAuth(opts?: { onError: (err: any) => any }) {
   try {
     // throw new Error('not logged in');
-    await runWithAmplifyServerContext({
-      nextServerContext: { cookies },
-      operation: (contextSpec) => getCurrentUser(contextSpec)
-    });
+    await getUserData();
   } catch (error: any) {
     const { onError = () => redirect('/login') } = opts || {};
 
