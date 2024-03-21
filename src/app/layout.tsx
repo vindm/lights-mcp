@@ -14,14 +14,16 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const session = { workspaceId: await getSessionWorkspaceId() };
-  const { toggles } = await getFrontendFlags();
+  const unleashContext = {
+    sessionId: await getUserSid(),
+    userId: await getUserId()
+  };
+
+  const { toggles } = await getFrontendFlags({ context: unleashContext });
 
   const flagsConfig = {
     bootstrap: toggles,
-    context: {
-      sessionId: await getUserSid(),
-      userId: await getUserId()
-    }
+    context: unleashContext
   };
 
   return (
