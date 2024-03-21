@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { PopoverProps } from 'react-aria-components';
 import { DialogTrigger, MenuTrigger, Popover } from 'react-aria-components';
 import { classNames } from '../../utils/classNames';
@@ -24,12 +24,14 @@ export type DropdownProps = Pick<
     className?: string;
     open?: boolean;
     disabled?: boolean;
+    controlled?: boolean;
     withChevron?: boolean;
     width?: string;
     useButtonWidth?: boolean;
     Button?: React.ReactNode | React.FC<DropdownButtonProps>;
     popoverRef?: React.RefObject<HTMLElement>;
     buttonProps?: Partial<DropdownButtonProps>;
+    buttonClassName?: DropdownButtonProps['className'];
     children: React.ReactNode;
     onOpenChange?: (isOpen: boolean) => void;
   };
@@ -59,10 +61,12 @@ export const Dropdown = (props: DropdownProps) => {
     Button = DropdownButton,
     ToggleIcon,
     buttonProps,
+    buttonClassName,
     triggerRef,
     popoverRef,
     children,
-    onOpenChange
+    onOpenChange,
+    controlled
   } = props;
 
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -71,10 +75,15 @@ export const Dropdown = (props: DropdownProps) => {
 
   const [isOpen, setIsOpen] = useState(open || false);
 
-  const handleOpenChange = (isOpen: boolean) => {
-    setIsOpen(isOpen);
-    onOpenChange?.(isOpen);
-  };
+  const handleOpenChange = useCallback(
+    (isOpen: boolean) => {
+      if (!controlled) {
+        setIsOpen(isOpen);
+      }
+      onOpenChange?.(isOpen);
+    },
+    [controlled, onOpenChange]
+  );
 
   useEffect(() => {
     if (isOpen !== open) {
@@ -100,6 +109,7 @@ export const Dropdown = (props: DropdownProps) => {
         icon={icon}
         iconProps={iconProps}
         ToggleIcon={ToggleIcon}
+        className={buttonClassName}
         {...buttonProps}
       >
         {label}

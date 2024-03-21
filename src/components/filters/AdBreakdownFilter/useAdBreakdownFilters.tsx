@@ -30,10 +30,13 @@ export const useAdBreakdownFilters = (props: {
     handleSubmit,
     formState: { isValid, isSubmitting, isSubmitted }
   } = useForm<AdBreakdownSpecsFilter>({
-    defaultValues: {
-      ...defaultValue,
-      ...(value || {})
-    }
+    defaultValues: useMemo(
+      () => ({
+        ...defaultValue,
+        ...(value || {})
+      }),
+      [defaultValue, value]
+    )
   });
 
   const { append, remove } = useFieldArray({
@@ -59,13 +62,7 @@ export const useAdBreakdownFilters = (props: {
     [remove]
   );
 
-  const applyChanges = useMemo(
-    () =>
-      handleSubmit((filter) => {
-        onChange(filter);
-      }),
-    [handleSubmit, onChange]
-  );
+  const applyChanges = useMemo(() => handleSubmit(onChange), [handleSubmit, onChange]);
 
   const cancelChanges = useCallback(() => {
     reset({

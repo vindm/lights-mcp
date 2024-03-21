@@ -86,7 +86,7 @@ export const DimensionValueRuleFilters: React.FC<
             <AdBreakdownFilterCondition
               key={[it.propertyName, it.operator, index].join('')}
               index={index}
-              value={it}
+              value={it.propertyName}
               watch={watch}
               control={control}
               adsAccountId={adsAccountId}

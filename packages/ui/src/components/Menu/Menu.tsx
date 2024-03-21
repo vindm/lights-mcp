@@ -58,6 +58,12 @@ export const Menu: React.FC<MenuProps> = (props) => {
   }, [items, hiddenKeys, initialGroups]);
 
   const allHidden = groups.every((group) => group === MenuSeparatorPlaceholder || group.hidden);
+  const firstNonHiddenGroupIndex = groups.findIndex(
+    (group) => group !== MenuSeparatorPlaceholder && !group.hidden
+  );
+  const lastNonHiddenGroupIndex = groups.findLastIndex(
+    (group) => group !== MenuSeparatorPlaceholder && !group.hidden
+  );
 
   return (
     <>
@@ -87,8 +93,8 @@ export const Menu: React.FC<MenuProps> = (props) => {
                     withCheckMark={withCheckMark}
                     className={classNames(
                       sectionClassName,
-                      i === 0 ? 'pt-2' : '',
-                      i === groups.length - 1 ? 'pb-2' : ''
+                      i === firstNonHiddenGroupIndex ? 'pt-2' : '',
+                      i === lastNonHiddenGroupIndex ? 'pb-2' : ''
                     )}
                   />
                 </React.Fragment>

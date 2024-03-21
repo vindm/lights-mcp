@@ -1,7 +1,7 @@
 import React from 'react';
 import { Controller } from 'react-hook-form';
 import { TrashIcon } from '@heroicons/react/24/outline';
-import { Button, classNames } from '#/packages/ui';
+import { Button, classNames, DropdownButtonProps } from '#/packages/ui';
 import type { AdsAccount } from '#/src/types/Workspace';
 import type { AdBreakdownSpecsFilterCondition } from '#/src/types/AdBreakdownModel';
 import {
@@ -13,14 +13,22 @@ import {
 
 export const AdBreakdownFilterCondition: React.FC<{
   adsAccountId?: AdsAccount['id'];
-  value: { propertyName: string };
+  value: string;
   index: number;
   control: any;
   watch: any;
   removeCondition: (index: number) => void;
+  onSubOpenChange: (isOpen: boolean) => void;
 }> = (props) => {
-  const { value, index, control, watch, adsAccountId, removeCondition } = props;
-  const { propertyName } = value;
+  const {
+    value: propertyName,
+    index,
+    control,
+    watch,
+    adsAccountId,
+    removeCondition,
+    onSubOpenChange
+  } = props;
 
   const conditions = watch('conditions') as AdBreakdownSpecsFilterCondition[];
   const operator = watch('operator');
@@ -57,13 +65,11 @@ export const AdBreakdownFilterCondition: React.FC<{
           control={control}
           render={({ field }) => (
             <PropertyControl
-              buttonProps={{
-                flex: true,
-                side: 'left',
-                className: 'min-w-[132px] max-w-[198px] truncate'
-              }}
+              buttonProps={propertyControlButtonProps}
               adsAccountId={adsAccountId}
-              {...field}
+              value={field.value}
+              onChange={field.onChange}
+              onOpenChange={onSubOpenChange}
             />
           )}
         />
@@ -108,4 +114,10 @@ export const AdBreakdownFilterCondition: React.FC<{
       ) : null}
     </div>
   );
+};
+
+const propertyControlButtonProps: Partial<DropdownButtonProps> = {
+  flex: true,
+  side: 'left',
+  className: 'min-w-[132px] max-w-[198px] truncate'
 };
