@@ -22,7 +22,6 @@ export const DropdownButton = React.forwardRef<HTMLButtonElement, DropdownButton
       size = 'md',
       color,
       withChevron,
-      className,
       isOpen,
       isStatic,
       isDisabled,
@@ -53,7 +52,6 @@ export const DropdownButton = React.forwardRef<HTMLButtonElement, DropdownButton
         isActive={Boolean(isOpen)}
         isStatic={Boolean(isStatic)}
         isDisabled={Boolean(isDisabled)}
-        className={className}
         {...rest}
       >
         {children || withToggleIcon ? (

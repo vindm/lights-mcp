@@ -109,8 +109,8 @@ export const Dropdown = (props: DropdownProps) => {
         icon={icon}
         iconProps={iconProps}
         ToggleIcon={ToggleIcon}
-        className={buttonClassName}
         {...buttonProps}
+        className={classNames(buttonProps?.className, buttonClassName)}
       >
         {label}
       </Button>

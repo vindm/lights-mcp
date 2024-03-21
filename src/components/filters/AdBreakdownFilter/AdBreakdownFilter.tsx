@@ -13,11 +13,11 @@ export interface AdBreakdownFilterProps extends Omit<DropdownProps, 'children'> 
   disabled?: boolean;
   adsAccountId?: AdsAccount['id'];
   value?: AdBreakdownSpecsFilter;
-  onChange: (value?: AdBreakdownSpecsFilter) => Promise<void>;
+  onChange: (value?: AdBreakdownSpecsFilter) => void;
 }
 
 export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = (props) => {
-  const { adsAccountId, disabled, value, onChange, ...rest } = props;
+  const { adsAccountId, disabled, value, onChange, buttonClassName, ...rest } = props;
   const appliedFilters = value?.conditions?.length || 0;
 
   const [isOpen, setIsOpen] = useState(false);
@@ -51,9 +51,9 @@ export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = (props) => {
         label={appliedFilters === 0 ? 'Add filter' : selectedLabel}
         isStatic={disabled}
         buttonClassName={classNames(
-          withResetBtn ? 'pr-[26px]' : '',
           rest.buttonProps?.className,
-          rest.buttonClassName
+          buttonClassName,
+          withResetBtn ? 'pr-[26px]' : ''
         )}
         controlled
         {...rest}
