@@ -69,6 +69,10 @@ export function SignupForm(props: SignupFormProps) {
       } else {
         console.error(e);
         setError('root.apiError', { message: e.message });
+        await track('auth.signup.error', {
+          reason: 'apiError',
+          message: e.message
+        });
       }
     }
   }, []);
@@ -149,6 +153,7 @@ export function SignupForm(props: SignupFormProps) {
 
       <FacebookButton
         onClick={() => {
+          track('auth.signup.facebook');
           signInWithRedirect({
             provider: 'Facebook',
             customState: JSON.stringify({ nextUrl: props.nextUrl })
