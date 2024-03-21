@@ -7,6 +7,7 @@ import { FacebookButton } from '#/src/components/auth/FacebookButton';
 import { SubmitButton } from '#/src/components/auth/SubmitButton';
 import { Separator } from '#/src/components/auth/Separator';
 import { useAnalytics } from '#/src/app/analytics';
+import { GoogleButton } from '#/src/components/auth/GoogleButton';
 
 interface SignupFormProps {
   nextUrl?: string;
@@ -82,7 +83,6 @@ export function SignupForm(props: SignupFormProps) {
       <form className='flex flex-col gap-y-4 mt-4' onSubmit={handleSubmit(onSubmit)}>
         <FormField
           id={'email'}
-          label={'Email address'}
           errors={[
             errors.email?.type === 'required' && 'Email is required',
             errors.email?.type === 'pattern' && 'Not an email',
@@ -93,7 +93,7 @@ export function SignupForm(props: SignupFormProps) {
             id='email'
             type='email'
             color={'neutral'}
-            placeholder={'Enter email'}
+            placeholder={'Email'}
             {...register('email', {
               required: true,
               pattern: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
@@ -102,15 +102,11 @@ export function SignupForm(props: SignupFormProps) {
           />
         </FormField>
 
-        <FormField
-          label={'Name'}
-          id={'name'}
-          errors={[errors.name && 'Require first and last name']}
-        >
+        <FormField id={'name'} errors={[errors.name && 'Require first and last name']}>
           <TextInput
             color={'neutral'}
             id='name'
-            placeholder={'Enter first and last name'}
+            placeholder={'First and last name'}
             {...register('name', {
               required: true,
               pattern: /^[^\s]+(\s[^\s]+){1,}$/
@@ -121,7 +117,6 @@ export function SignupForm(props: SignupFormProps) {
         </FormField>
 
         <FormField
-          label={'Password'}
           id={'password'}
           errors={[
             errors.password?.type === 'required' && 'Password is required',
@@ -132,7 +127,7 @@ export function SignupForm(props: SignupFormProps) {
             color={'neutral'}
             id='password'
             type='password'
-            placeholder={'Enter password'}
+            placeholder={'Password'}
             {...register('password', {
               required: true,
               minLength: 8
@@ -151,17 +146,30 @@ export function SignupForm(props: SignupFormProps) {
 
       <Separator />
 
-      <FacebookButton
-        onClick={() => {
-          track('auth.signup.facebook');
-          signInWithRedirect({
-            provider: 'Facebook',
-            customState: JSON.stringify({ nextUrl: props.nextUrl })
-          });
-        }}
-      >
-        Continue with Facebook
-      </FacebookButton>
+      <div className={'space-y-4'}>
+        <GoogleButton
+          onClick={() => {
+            track('auth.signup.provider', {
+              provider: 'google'
+            });
+            signInWithRedirect({
+              provider: 'Google',
+              customState: JSON.stringify({ nextUrl: props.nextUrl })
+            });
+          }}
+        />
+        <FacebookButton
+          onClick={() => {
+            track('auth.signup.provider', {
+              provider: 'facebook'
+            });
+            signInWithRedirect({
+              provider: 'Facebook',
+              customState: JSON.stringify({ nextUrl: props.nextUrl })
+            });
+          }}
+        />
+      </div>
 
       {props.bottom}
     </div>

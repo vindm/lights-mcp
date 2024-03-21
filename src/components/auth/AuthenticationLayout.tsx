@@ -90,10 +90,10 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
             <Loader size={'large'} className={'absolute'} />
           </div>
         )}
-        <div className={'absolute z-10 top-[33vh] right-0 w-1/3 max-w-[400px] hidden sm:block'}>
+        <div className={'absolute z-10 top-[25vh] right-0 w-1/3 max-w-[400px] hidden sm:block'}>
           <CreativesIllustartion />
         </div>
-        <div className={'absolute z-10 top-[33vh] left-0 w-1/3 max-w-[400px] hidden sm:block'}>
+        <div className={'absolute z-10 top-[25vh] left-0 w-1/3 max-w-[400px] hidden sm:block'}>
           <MarketersIllustartion />
         </div>
       </div>
