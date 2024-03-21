@@ -1,10 +1,11 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CheckCircleIcon } from '@heroicons/react/24/outline';
 import { Button, classNames } from '#/packages/ui';
 import { useGetAdAccountsImportStatus } from '#/src/api/workspace';
 import { platformOptions } from '#/src/constants/PlatformOptions';
 import fbLoginConfig from '#/src/config/fbLoginConfig';
+import linkedinLoginConfig from '#/src/config/linkedinLoginConfig';
 import { ConnectWithFacebookModal } from './ConnectWithFacebookModal';
 
 declare const FB: any;
@@ -17,6 +18,7 @@ interface AdModals {
 interface AdAccessToken {
   META?: string;
   TIKTOK?: string;
+  LINKEDIN?: string;
 }
 
 type AdAccountListControllerProps = {
@@ -47,6 +49,23 @@ export function AdAccountGridController(props: AdAccountListControllerProps) {
   const setAccessToken = (key: Platform, value: string) =>
     setAccessTokens((prev) => ({ ...prev, [key]: value }));
 
+  useEffect(() => {
+    const onMessage = (event) => {
+      if (event.data?.type === 'oauth') {
+        if (event.data.platform === 'linkedin') {
+          setAdModal('LINKEDIN', true);
+          setAccessToken('LINKEDIN', event.data.accessToken);
+        }
+      }
+    };
+
+    window.addEventListener('message', onMessage);
+
+    return () => {
+      window.removeEventListener('message', onMessage);
+    };
+  }, []);
+
   const adAccounts = useMemo(
     () =>
       platformOptions.map((item) => ({
@@ -71,7 +90,21 @@ export function AdAccountGridController(props: AdAccountListControllerProps) {
                   { scope: fbLoginConfig.scope } /*fbLoginConfig*/
                 );
               }
-            : null
+            : item.value === 'LINKEDIN'
+              ? (e) => {
+                  e.preventDefault();
+                  const width = 500;
+                  const height = 600;
+                  const left = window.screen.width / 2 - width / 2;
+                  const top = window.screen.height / 2 - height / 2;
+
+                  window.open(
+                    `https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=${linkedinLoginConfig.client_id}&redirect_uri=${encodeURIComponent(linkedinLoginConfig.redirect_uri)}&scope=${linkedinLoginConfig.scope}`,
+                    'authWindow',
+                    `width=${width},height=${height},top=${top},left=${left},scrollbars=yes,resizable=yes`
+                  );
+                }
+              : null
       })),
     []
   );
@@ -104,7 +137,7 @@ export function AdAccountGridController(props: AdAccountListControllerProps) {
                   'relative flex items-center w-full gap-x-2 p-4',
                   // 'border border-neutral-2',
                   // item.disabled ? 'opacity-50' : '',
-                  !item.disabled && !connected ? 'hover:bg-neutral-2' : ''
+                  !item.disabled && 'hover:bg-neutral-2'
                   // connected ? 'bg-gray-100' : ''
                 )}
               >

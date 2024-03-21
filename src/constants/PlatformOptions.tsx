@@ -10,8 +10,7 @@ export const platformOptions = [
   {
     label: 'LinkedIn',
     value: Platform.LINKEDIN,
-    imgSrc: linkedinIcon.src,
-    disabled: true
+    imgSrc: linkedinIcon.src
   },
   {
     label: 'YouTube',
