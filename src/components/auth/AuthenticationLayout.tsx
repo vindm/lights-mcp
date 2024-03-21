@@ -29,21 +29,31 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
     threshold: [0.8, 0.9, 1]
   });
 
-  const [ready, setReady] = useState(!withCustomerLogos);
-  const withCustomersLogoGrid = useFlags().find(
+  const [showLogos, setShowLogos] = useState<boolean | undefined>(undefined);
+
+  const showLogosFlag = useFlags().find(
     (flag) => flag.name === 'superads.auth.logos.grid'
   )?.enabled;
 
   useEffect(() => {
-    if (!withCustomerLogos) {
-      return;
-    }
+    setShowLogos((prev) => prev ?? showLogosFlag);
+  }, [showLogosFlag]);
 
-    if (typeof withCustomersLogoGrid !== 'undefined') {
-      setReady(true);
-      trackExperiment('auth.customers-logo.show', withCustomersLogoGrid);
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setShowLogos((prev) => prev ?? false);
+    }, 1500);
+
+    return () => clearTimeout(timeout);
+  }, []);
+
+  useEffect(() => {
+    if (typeof showLogos !== 'undefined') {
+      trackExperiment('auth.customers-logo.show', showLogos);
     }
-  }, [withCustomersLogoGrid]);
+  }, [showLogos]);
+
+  const ready = typeof showLogos !== 'undefined';
 
   return (
     <div
@@ -98,16 +108,14 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
         </div>
       </div>
 
-      {ready && withCustomerLogos ? (
-        withCustomersLogoGrid ? (
-          <div
-            className={classNames('w-full max-w-[1400px] mx-auto px-6 relative z-20 mt-8', {
-              dark: isDark
-            })}
-          >
-            <CustomerLogos opacity={(entry?.intersectionRatio || 1) <= 0.96 ? 1 : 0.75} />
-          </div>
-        ) : null
+      {showLogos ? (
+        <div
+          className={classNames('w-full max-w-[1400px] mx-auto px-6 relative z-20 mt-8', {
+            dark: isDark
+          })}
+        >
+          <CustomerLogos opacity={(entry?.intersectionRatio || 1) <= 0.96 ? 1 : 0.75} />
+        </div>
       ) : null}
     </div>
   );
