@@ -80,9 +80,11 @@ export function LoginForm(props: LoginFormProps) {
           <Alert>{errors?.root?.apiError?.message?.toString()}</Alert>
         ) : null}
 
-        <SubmitButton isLoading={isSubmitting}>
-          {isSubmitting ? 'Signing in...' : 'Sign in'}
-        </SubmitButton>
+        <div className={'mt-1'}>
+          <SubmitButton isLoading={isSubmitting}>
+            {isSubmitting ? 'Signing in...' : 'Sign in'}
+          </SubmitButton>
+        </div>
       </form>
 
       <Separator />
