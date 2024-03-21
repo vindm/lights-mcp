@@ -22,25 +22,23 @@ export function DataSourceForm(props) {
   }, [handleSubmit, watch]);
 
   return (
-    <PageSection title={label}>
-      <form onSubmit={handleSubmit(props.formHandler)}>
-        <Controller
-          name='adAccounts'
-          control={control}
-          render={({ field }) => (
-            <AdAccountGridController
-              className={classNames(
-                '',
-                errors.adAccounts
-                  ? 'text-red-900 ring-inset ring-red-300 placeholder:text-red-300 focus:ring-2 focus:ring-inset focus:ring-red-500 sm:text-sm'
-                  : 'ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm'
-              )}
-              control={control}
-              {...field}
-            />
-          )}
-        />
-      </form>
-    </PageSection>
+    <form onSubmit={handleSubmit(props.formHandler)}>
+      <Controller
+        name='adAccounts'
+        control={control}
+        render={({ field }) => (
+          <AdAccountGridController
+            className={classNames(
+              '',
+              errors.adAccounts
+                ? 'text-red-900 ring-inset ring-red-300 placeholder:text-red-300 focus:ring-2 focus:ring-inset focus:ring-red-500 sm:text-sm'
+                : 'ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm'
+            )}
+            control={control}
+            {...field}
+          />
+        )}
+      />
+    </form>
   );
 }
