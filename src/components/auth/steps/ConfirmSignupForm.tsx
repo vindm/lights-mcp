@@ -31,15 +31,21 @@ export default function ConfirmSignupForm(props: ConfirmSignupFormProps) {
   const onSubmit = useCallback(async (data: FieldValues) => {
     try {
       const res = await confirmSignUp({ username: props.username, confirmationCode: data.code });
-      analytics.track('signup');
+      await analytics.track('signup');
       props.onNext(res);
     } catch (e: any) {
+      await analytics.track('auth.signup.error', {
+        reason: 'apiError',
+        message: e.message
+      });
       console.error(e);
       setError('root.apiError', { ...e, message: e.message });
     }
   }, []);
 
   useEffect(() => {
+    analytics.track('auth.signup.confirm-code.show');
+
     if (resend) {
       resendConfirm();
     }

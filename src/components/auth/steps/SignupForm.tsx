@@ -6,6 +6,7 @@ import { Alert, FormField, TextInput } from '#/packages/ui';
 import { FacebookButton } from '#/src/components/auth/FacebookButton';
 import { SubmitButton } from '#/src/components/auth/SubmitButton';
 import { Separator } from '#/src/components/auth/Separator';
+import { useAnalytics } from '#/src/app/analytics';
 
 interface SignupFormProps {
   nextUrl?: string;
@@ -18,6 +19,7 @@ interface SignupFormProps {
 }
 
 export function SignupForm(props: SignupFormProps) {
+  const { track } = useAnalytics();
   const {
     register,
     handleSubmit,
@@ -26,6 +28,7 @@ export function SignupForm(props: SignupFormProps) {
   } = useForm({
     defaultValues: { email: props.username, name: '', password: '' }
   });
+
   const onSubmit = useCallback(async (data: FieldValues) => {
     try {
       const [firstName, ...lastNameParts] = data.name.split(' ');
@@ -36,10 +39,15 @@ export function SignupForm(props: SignupFormProps) {
           body: JSON.stringify({ email: data.email })
         })
       ).json();
+
       if (!isWorkEmailRet.ok) {
         setError('email', { type: 'notWorkEmail' });
+        await track('auth.signup.error', {
+          reason: 'notWorkEmail'
+        });
         return;
       }
+
       const result = await signUp({
         username: data.email,
         password: data.password,
