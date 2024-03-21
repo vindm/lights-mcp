@@ -8,6 +8,7 @@ import { SubmitButton } from '#/src/components/auth/SubmitButton';
 import { Separator } from '#/src/components/auth/Separator';
 import { useAnalytics } from '#/src/app/analytics';
 import { GoogleButton } from '#/src/components/auth/GoogleButton';
+import { useFlag } from '@unleash/nextjs';
 
 interface SignupFormProps {
   nextUrl?: string;
@@ -29,6 +30,8 @@ export function SignupForm(props: SignupFormProps) {
   } = useForm({
     defaultValues: { email: props.username, name: '', password: '' }
   });
+
+  const withGoogleButton = useFlag('superads.auth.google');
 
   const onSubmit = useCallback(async (data: FieldValues) => {
     try {
@@ -147,17 +150,19 @@ export function SignupForm(props: SignupFormProps) {
       <Separator />
 
       <div className={'space-y-4'}>
-        <GoogleButton
-          onClick={() => {
-            track('auth.signup.provider', {
-              provider: 'google'
-            });
-            signInWithRedirect({
-              provider: 'Google',
-              customState: JSON.stringify({ nextUrl: props.nextUrl })
-            });
-          }}
-        />
+        {withGoogleButton ? (
+          <GoogleButton
+            onClick={() => {
+              track('auth.signup.provider', {
+                provider: 'google'
+              });
+              signInWithRedirect({
+                provider: 'Google',
+                customState: JSON.stringify({ nextUrl: props.nextUrl })
+              });
+            }}
+          />
+        ) : null}
         <FacebookButton
           onClick={() => {
             track('auth.signup.provider', {
