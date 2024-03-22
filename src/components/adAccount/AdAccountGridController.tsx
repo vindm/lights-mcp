@@ -1,5 +1,5 @@
 'use client';
-import { SyntheticEvent, useEffect, useMemo, useState } from 'react';
+import { SyntheticEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { CheckCircleIcon } from '@heroicons/react/24/outline';
 import { Button, classNames } from '#/packages/ui';
 import { useGetAdAccountsImportStatus } from '#/src/api/workspace';
@@ -114,7 +114,7 @@ export function AdAccountGridController(props: AdAccountListControllerProps) {
                     `width=${width},height=${height},top=${top},left=${left},scrollbars=yes,resizable=yes`
                   );
                 }
-              : null
+              : undefined
       })),
     []
   );
