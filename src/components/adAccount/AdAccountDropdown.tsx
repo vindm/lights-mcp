@@ -1,13 +1,15 @@
 'use client';
 import { Dropdown, DropdownMenu, IMenuItem, classNames } from '#/packages/ui';
 import AdModals from '#/src/components/adAccount/AdModals';
-import { platformOptions } from '#/src/constants/PlatformOptions';
 import { useAdAccountConnect } from '#/src/hooks/useAdAccountConnect';
+import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
 import { PlusIcon } from '@heroicons/react/20/solid';
 import { useMemo } from 'react';
 
 export const AdAccountDropdown = (props: any) => {
   const { control, ...rest } = props;
+
+  const platformOptions = usePlatformOptions();
 
   const { adModals, setAdModal, adCredsMap, connect } = useAdAccountConnect();
 

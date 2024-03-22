@@ -1,8 +1,8 @@
 'use client';
 import { IMenuItem, Menu, classNames } from '#/packages/ui';
 import AdModals from '#/src/components/adAccount/AdModals';
-import { platformOptions } from '#/src/constants/PlatformOptions';
 import { useAdAccountConnect } from '#/src/hooks/useAdAccountConnect';
+import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
 import { useMemo } from 'react';
 
 type AdAccountListControllerProps = {
@@ -12,6 +12,7 @@ type AdAccountListControllerProps = {
 };
 
 export function AdAccountListController(props: AdAccountListControllerProps) {
+  const platformOptions = usePlatformOptions();
   const { adModals, setAdModal, adCredsMap, connect } = useAdAccountConnect();
 
   const adAccounts = useMemo(

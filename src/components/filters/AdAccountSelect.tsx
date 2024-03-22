@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { AdsAccount } from '#/src/types/Workspace';
 import { Select, SelectProps } from '#/packages/ui';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { platformOptions } from '#/src/constants/PlatformOptions';
+import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
 
 export const AdAccountSelect: React.FC<
   { adAccounts?: AdsAccount[] } & Omit<SelectProps, 'options'>
@@ -10,6 +10,7 @@ export const AdAccountSelect: React.FC<
   const { adAccounts, ...rest } = props;
 
   const [workspace] = useWorkspace();
+  const platformOptions = usePlatformOptions();
 
   const accountOptions = useMemo(() => {
     return (

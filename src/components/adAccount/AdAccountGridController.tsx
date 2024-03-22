@@ -2,8 +2,8 @@
 import { Button, classNames } from '#/packages/ui';
 import { useGetAdAccountsImportStatus } from '#/src/api/workspace';
 import AdModals from '#/src/components/adAccount/AdModals';
-import { platformOptions } from '#/src/constants/PlatformOptions';
 import { useAdAccountConnect } from '#/src/hooks/useAdAccountConnect';
+import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
 import { useMemo } from 'react';
 
 type AdAccountListControllerProps = {
@@ -14,6 +14,7 @@ type AdAccountListControllerProps = {
 
 export function AdAccountGridController(props: AdAccountListControllerProps) {
   const workAdAccountImportQuery = useGetAdAccountsImportStatus();
+  const platformOptions = usePlatformOptions();
 
   const { adModals, setAdModal, adCredsMap, connect } = useAdAccountConnect();
 

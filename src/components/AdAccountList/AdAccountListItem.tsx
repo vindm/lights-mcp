@@ -3,11 +3,11 @@ import { EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
 import { Dropdown, DropdownMenu, Skeleton } from '#/packages/ui';
 import { useTriggerAdAccountsJob } from '#/src/api/workspace';
 import { Platform } from '#/src/constants/Platform';
-import { platformOptions } from '#/src/constants/PlatformOptions';
 import type { AdsAccount } from '#/src/types/Workspace';
 import { AdAccountSyncing } from '#/src/components/AdAccountList/AdAccountSyncing';
 import { AdAccountSynced } from '#/src/components/AdAccountList/AdAccountSynced';
 import { AdAccountExpired } from '#/src/components/AdAccountList/AdAccountExpired';
+import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
 
 export const AdAccountListItem: React.FC<{
   adAccount?: AdsAccount;
@@ -27,6 +27,7 @@ export const MetaAdAccountListItem: React.FC<{
 }> = (props) => {
   const { adAccount, importResult, onSelect } = props;
   const triggerJob = useTriggerAdAccountsJob();
+  const platformOptions = usePlatformOptions();
   const platform = platformOptions.find((it) => it.value == adAccount?.type);
 
   const dropdown = [

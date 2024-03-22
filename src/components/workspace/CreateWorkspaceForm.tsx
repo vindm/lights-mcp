@@ -7,10 +7,10 @@ import { TextInput, FormField } from '#/packages/ui';
 import { createWorkspace } from '#/src/api/workspace';
 import { useAnalytics } from '#/src/app/analytics';
 import { SubmitButton } from '#/src/components/auth/SubmitButton';
-import { platformOptions } from '#/src/constants/PlatformOptions';
 import { Workspace } from '#/src/types/Workspace';
 import { useWorkspace } from '../../context/session/hooks/useWorkspace';
 import { AdAccountDropdown } from '../adAccount/AdAccountDropdown';
+import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
 
 const cleanFormState = { name: '', adAccounts: [], website: '' };
 
@@ -33,6 +33,7 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
     }
   }));
   const analytics = useAnalytics();
+  const platformOptions = usePlatformOptions();
 
   const setWorkspace = useWorkspace()[1];
   const queryClient = useQueryClient();
