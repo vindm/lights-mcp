@@ -60,7 +60,7 @@ export function ConnectWithLinkedinModal(props: ConnectWithLinkedinModalProps) {
         ...props.adCreds
       })) || []
     );
-  }, [data]);
+  }, [data, props.adCreds]);
 
   return (
     <Modal

@@ -65,7 +65,7 @@ export function ConnectWithFacebookModal(props: ConnectWithFacebookModalProps) {
         ...props.adCreds
       })) || []
     );
-  }, [data]);
+  }, [data, props.adCreds]);
 
   return (
     <Modal
