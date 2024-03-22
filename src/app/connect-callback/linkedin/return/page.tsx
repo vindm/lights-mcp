@@ -9,7 +9,7 @@ const ConnectCallbackPage = ({ searchParams }: any) => {
         platform: 'linkedin',
         accessToken: searchParams.accessToken,
         refreshToken: searchParams.refreshToken,
-        success: !!(searchParams.accessToken && searchParams.refreshToken)
+        success: Boolean(searchParams.accessToken && searchParams.refreshToken)
       },
       '*'
     );
