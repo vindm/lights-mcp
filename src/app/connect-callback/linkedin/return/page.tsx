@@ -8,7 +8,8 @@ const ConnectCallbackPage = ({ searchParams }: any) => {
         type: 'oauth',
         platform: 'linkedin',
         accessToken: searchParams.accessToken,
-        success: !!searchParams.accessToken
+        refreshToken: searchParams.refreshToken,
+        success: !!(searchParams.accessToken && searchParams.refreshToken)
       },
       '*'
     );

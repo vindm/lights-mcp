@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { SyntheticEvent, useEffect, useMemo, useState } from 'react';
 import { CheckCircleIcon } from '@heroicons/react/24/outline';
 import { Button, classNames } from '#/packages/ui';
 import { useGetAdAccountsImportStatus } from '#/src/api/workspace';
@@ -8,10 +8,10 @@ import fbLoginConfig from '#/src/config/fbLoginConfig';
 import linkedinLoginConfig from '#/src/config/linkedinLoginConfig';
 import { ConnectWithFacebookModal } from './ConnectWithFacebookModal';
 import { ConnectWithLinkedinModal } from '#/src/components/adAccount/ConnectWithLinkedinModal';
+import { Platform } from '#/src/constants/Platform';
 
 declare const FB: any;
 
-type Platform = 'META' | 'TIKTOK' | 'LINKEDIN' | 'YOUTUBE';
 interface AdModals {
   META?: boolean;
   TIKTOK?: boolean;
@@ -50,13 +50,21 @@ export function AdAccountGridController(props: AdAccountListControllerProps) {
   const [accessTokens, setAccessTokens] = useState<AdAccessToken>({});
   const setAccessToken = (key: Platform, value: string) =>
     setAccessTokens((prev) => ({ ...prev, [key]: value }));
+  const [refreshTokens, setRefreshTokens] = useState<AdAccessToken>({});
+  const setRefreshToken = (key: Platform, value: string) =>
+    setRefreshTokens((prev) => ({ ...prev, [key]: value }));
 
   useEffect(() => {
-    const onMessage = (event) => {
+    const onMessage = (event: MessageEvent) => {
       if (event.data?.type === 'oauth') {
         if (event.data.platform === 'linkedin') {
-          setAdModal('LINKEDIN', true);
-          setAccessToken('LINKEDIN', event.data.accessToken);
+          if (event.data.success) {
+            setAdModal(Platform.LINKEDIN, true);
+            setAccessToken(Platform.LINKEDIN, event.data.accessToken);
+            setRefreshToken(Platform.LINKEDIN, event.data.refreshToken);
+          } else {
+            console.log('Failed to connect with LinkedIn');
+          }
         }
       }
     };
@@ -76,11 +84,11 @@ export function AdAccountGridController(props: AdAccountListControllerProps) {
         icon: item.imgSrc,
         disabled: item.disabled,
         onClick:
-          item.value === 'META'
-            ? (e) => {
+          item.value === Platform.META
+            ? (e: SyntheticEvent) => {
                 e.preventDefault();
                 FB.login(
-                  function (response: FacebookData) {
+                  (response: FacebookData) => {
                     if (response.status === 'connected') {
                       setAdModal(item.value, true);
                       setAccessToken(item.value, response.authResponse.accessToken);
@@ -92,8 +100,8 @@ export function AdAccountGridController(props: AdAccountListControllerProps) {
                   { scope: fbLoginConfig.scope } /*fbLoginConfig*/
                 );
               }
-            : item.value === 'LINKEDIN'
-              ? (e) => {
+            : item.value === Platform.LINKEDIN
+              ? (e: SyntheticEvent) => {
                   e.preventDefault();
                   const width = 500;
                   const height = 600;
@@ -113,20 +121,21 @@ export function AdAccountGridController(props: AdAccountListControllerProps) {
 
   return (
     <>
-      {adModals['META'] && (
+      {adModals[Platform.META] && (
         <ConnectWithFacebookModal
           show={true}
-          setOpen={(state: boolean) => setAdModal('META', state)}
-          accessToken={accessTokens['META']}
+          setOpen={(state: boolean) => setAdModal(Platform.META, state)}
+          accessToken={accessTokens[Platform.META]}
           control={props.control}
         />
       )}
 
-      {adModals['LINKEDIN'] && (
+      {adModals[Platform.LINKEDIN] && (
         <ConnectWithLinkedinModal
           show={true}
-          setOpen={(state: boolean) => setAdModal('LINKEDIN', state)}
-          accessToken={accessTokens['LINKEDIN']}
+          setOpen={(state: boolean) => setAdModal(Platform.LINKEDIN, state)}
+          accessToken={accessTokens[Platform.LINKEDIN]}
+          refreshToken={refreshTokens[Platform.LINKEDIN]}
           control={props.control}
         />
       )}

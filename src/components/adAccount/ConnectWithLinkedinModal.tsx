@@ -2,6 +2,7 @@
 import { Loader, Modal } from '#/packages/ui';
 import AdAccountsTable, { AdAccount } from '#/src/components/adAccount/AdAccountsTable';
 import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
 import { Control, Controller } from 'react-hook-form';
 
 export interface LinkedinAdAccount extends AdAccount {
@@ -26,7 +27,6 @@ async function fetchAdAccounts(accessToken: string): Promise<LinkedinAdAccount[]
     }
 
     const data = await response.json();
-    console.log(data);
     return data.data.elements.map((account: any) => ({
       accountId: account.id,
       accountStatus: account.status,
@@ -44,6 +44,7 @@ interface ConnectWithLinkedinModalProps {
   setOpen: (open: boolean) => void;
   control: Control;
   accessToken?: string;
+  refreshToken?: string;
 }
 
 export function ConnectWithLinkedinModal(props: ConnectWithLinkedinModalProps) {
@@ -52,12 +53,22 @@ export function ConnectWithLinkedinModal(props: ConnectWithLinkedinModalProps) {
     queryFn: () => fetchAdAccounts(props.accessToken!)
   });
 
+  const adAccounts = useMemo(() => {
+    return (
+      data?.map((account: LinkedinAdAccount) => ({
+        ...account,
+        accessToken: props.accessToken,
+        refreshToken: props.refreshToken
+      })) || []
+    );
+  }, [data]);
+
   return (
     <Modal
       size={'xl'}
       show={props.show}
       onClose={() => props.setOpen(false)}
-      title={'Connect with Linkedin'}
+      title={'Connect with LinkedIn'}
       subtitle={'Choose accounts you want Superads to access.'}
     >
       <div className='mt-2'>
@@ -70,9 +81,8 @@ export function ConnectWithLinkedinModal(props: ConnectWithLinkedinModalProps) {
           <Controller
             render={({ field, fieldState }) => (
               <AdAccountsTable
-                adAccounts={data}
+                adAccounts={adAccounts}
                 setOpen={props.setOpen}
-                accessToken={props.accessToken}
                 field={field}
                 fieldState={fieldState}
               />

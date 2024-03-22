@@ -11,7 +11,6 @@ interface AdAccountsTableProps {
   adAccounts: AdAccount[];
   field: ControllerRenderProps<FieldValues, any>;
   fieldState: ControllerFieldState;
-  accessToken?: string;
   setOpen: (open: boolean) => void;
 }
 export default function AdAccountsTable(props: AdAccountsTableProps) {
@@ -36,12 +35,7 @@ export default function AdAccountsTable(props: AdAccountsTableProps) {
   };
 
   const handleSubmit = () => {
-    const value = accounts
-      .filter((acc, i) => selected[i])
-      .map((acc) => ({
-        ...acc,
-        accessToken: props.accessToken
-      }));
+    const value = accounts.filter((acc, i) => selected[i]);
 
     onChange(value);
     props.setOpen(false);

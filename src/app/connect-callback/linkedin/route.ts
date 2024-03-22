@@ -5,14 +5,12 @@ import { redirect } from 'next/navigation';
 
 export async function GET(req: NextApiRequest) {
   let accessToken = '';
+  let refreshToken = '';
 
   const url = new URL(req.url!);
   const code = url.searchParams.get('code');
 
-  const randomString = Math.random().toString(36).substring(7);
-
   try {
-    console.log('requesting token', randomString);
     const response = await axios.post('https://www.linkedin.com/oauth/v2/accessToken', null, {
       params: {
         grant_type: 'authorization_code',
@@ -26,13 +24,13 @@ export async function GET(req: NextApiRequest) {
       }
     });
 
-    console.log('response', randomString);
-    console.log('response', response.data);
-
     accessToken = response.data.access_token;
+    refreshToken = response.data.refresh_token;
   } catch (error) {
     console.error(error);
   }
 
-  return redirect(`/connect-callback/linkedin/return?accessToken=${accessToken}`);
+  return redirect(
+    `/connect-callback/linkedin/return?accessToken=${accessToken}&refreshToken=${refreshToken}`
+  );
 }

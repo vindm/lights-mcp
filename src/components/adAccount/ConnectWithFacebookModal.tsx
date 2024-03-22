@@ -2,6 +2,7 @@
 import { Loader, Modal } from '#/packages/ui';
 import AdAccountsTable, { AdAccount } from '#/src/components/adAccount/AdAccountsTable';
 import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
 import { Control, Controller } from 'react-hook-form';
 
 declare let FB: any;
@@ -56,6 +57,15 @@ export function ConnectWithFacebookModal(props: ConnectWithFacebookModalProps) {
     queryFn: fetchAdAccounts
   });
 
+  const adAccounts = useMemo(() => {
+    return (
+      data?.map((account: FacebookAdAccount) => ({
+        ...account,
+        accessToken: props.accessToken
+      })) || []
+    );
+  }, [data]);
+
   return (
     <Modal
       size={'xl'}
@@ -74,9 +84,8 @@ export function ConnectWithFacebookModal(props: ConnectWithFacebookModalProps) {
           <Controller
             render={({ field, fieldState }) => (
               <AdAccountsTable
-                adAccounts={data}
+                adAccounts={adAccounts}
                 setOpen={props.setOpen}
-                accessToken={props.accessToken}
                 field={field}
                 fieldState={fieldState}
               />
