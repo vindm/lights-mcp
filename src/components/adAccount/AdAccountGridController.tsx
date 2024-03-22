@@ -42,9 +42,9 @@ type FacebookData = {
 };
 
 export function AdAccountGridController(props: AdAccountListControllerProps) {
-  const [adModals, setAdModals] = useState<AdModals>({});
   const workAdAccountImportQuery = useGetAdAccountsImportStatus();
 
+  const [adModals, setAdModals] = useState<AdModals>({});
   const setAdModal = (key: Platform, value: boolean) =>
     setAdModals((prev) => ({ ...prev, [key]: value }));
   const [accessTokens, setAccessTokens] = useState<AdAccessToken>({});
