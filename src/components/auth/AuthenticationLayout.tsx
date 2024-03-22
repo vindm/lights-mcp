@@ -47,13 +47,13 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
     return () => clearTimeout(timeout);
   }, []);
 
+  const ready = typeof showLogos !== 'undefined';
+
   useEffect(() => {
-    if (typeof showLogos !== 'undefined') {
+    if (withCustomerLogos && ready) {
       trackExperiment('auth.customers-logo.show', showLogos);
     }
   }, [showLogos]);
-
-  const ready = typeof showLogos !== 'undefined';
 
   return (
     <div
@@ -95,7 +95,7 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
             {props.children}
           </div>
         </div>
-        {ready ? null : (
+        {ready && withCustomerLogos ? null : (
           <div className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'>
             <Loader size={'large'} className={'absolute'} />
           </div>
