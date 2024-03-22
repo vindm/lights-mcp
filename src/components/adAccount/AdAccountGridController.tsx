@@ -1,27 +1,10 @@
 'use client';
-import { SyntheticEvent, useCallback, useEffect, useMemo, useState } from 'react';
-import { CheckCircleIcon } from '@heroicons/react/24/outline';
 import { Button, classNames } from '#/packages/ui';
 import { useGetAdAccountsImportStatus } from '#/src/api/workspace';
+import AdModals from '#/src/components/adAccount/AdModals';
 import { platformOptions } from '#/src/constants/PlatformOptions';
-import fbLoginConfig from '#/src/config/fbLoginConfig';
-import linkedinLoginConfig from '#/src/config/linkedinLoginConfig';
-import { ConnectWithFacebookModal } from './ConnectWithFacebookModal';
-import { ConnectWithLinkedinModal } from '#/src/components/adAccount/ConnectWithLinkedinModal';
-import { Platform } from '#/src/constants/Platform';
-
-declare const FB: any;
-
-interface AdModals {
-  META?: boolean;
-  TIKTOK?: boolean;
-  LINKEDIN?: boolean;
-}
-interface AdAccessToken {
-  META?: string;
-  TIKTOK?: string;
-  LINKEDIN?: string;
-}
+import { useAdAccountConnect } from '#/src/hooks/useAdAccountConnect';
+import { useMemo } from 'react';
 
 type AdAccountListControllerProps = {
   className?: string;
@@ -29,52 +12,10 @@ type AdAccountListControllerProps = {
   value?: Array<any>;
 };
 
-type FacebookData = {
-  authResponse: {
-    accessToken: string;
-    userID: string;
-    expiresIn: number;
-    signedRequest: string;
-    graphDomain: string;
-    data_access_expiration_time: number;
-  };
-  status: 'connected' | 'not_authorized' | 'unknown';
-};
-
 export function AdAccountGridController(props: AdAccountListControllerProps) {
   const workAdAccountImportQuery = useGetAdAccountsImportStatus();
 
-  const [adModals, setAdModals] = useState<AdModals>({});
-  const setAdModal = (key: Platform, value: boolean) =>
-    setAdModals((prev) => ({ ...prev, [key]: value }));
-  const [accessTokens, setAccessTokens] = useState<AdAccessToken>({});
-  const setAccessToken = (key: Platform, value: string) =>
-    setAccessTokens((prev) => ({ ...prev, [key]: value }));
-  const [refreshTokens, setRefreshTokens] = useState<AdAccessToken>({});
-  const setRefreshToken = (key: Platform, value: string) =>
-    setRefreshTokens((prev) => ({ ...prev, [key]: value }));
-
-  useEffect(() => {
-    const onMessage = (event: MessageEvent) => {
-      if (event.data?.type === 'oauth') {
-        if (event.data.platform === 'linkedin') {
-          if (event.data.success) {
-            setAdModal(Platform.LINKEDIN, true);
-            setAccessToken(Platform.LINKEDIN, event.data.accessToken);
-            setRefreshToken(Platform.LINKEDIN, event.data.refreshToken);
-          } else {
-            console.log('Failed to connect with LinkedIn');
-          }
-        }
-      }
-    };
-
-    window.addEventListener('message', onMessage);
-
-    return () => {
-      window.removeEventListener('message', onMessage);
-    };
-  }, []);
+  const { adModals, setAdModal, adCredsMap, connect } = useAdAccountConnect();
 
   const adAccounts = useMemo(
     () =>
@@ -82,63 +23,19 @@ export function AdAccountGridController(props: AdAccountListControllerProps) {
         name: item.label,
         key: item.value,
         icon: item.imgSrc,
-        disabled: item.disabled,
-        onClick:
-          item.value === Platform.META
-            ? (e: SyntheticEvent) => {
-                e.preventDefault();
-                FB.login(
-                  (response: FacebookData) => {
-                    if (response.status === 'connected') {
-                      setAdModal(item.value, true);
-                      setAccessToken(item.value, response.authResponse.accessToken);
-                      console.log('Logged in.');
-                    } else {
-                      console.log('Not logged in.');
-                    }
-                  },
-                  { scope: fbLoginConfig.scope } /*fbLoginConfig*/
-                );
-              }
-            : item.value === Platform.LINKEDIN
-              ? (e: SyntheticEvent) => {
-                  e.preventDefault();
-                  const width = 500;
-                  const height = 600;
-                  const left = window.screen.width / 2 - width / 2;
-                  const top = window.screen.height / 2 - height / 2;
-
-                  window.open(
-                    `https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=${linkedinLoginConfig.client_id}&redirect_uri=${encodeURIComponent(linkedinLoginConfig.redirect_uri)}&scope=${linkedinLoginConfig.scope}`,
-                    'authWindow',
-                    `width=${width},height=${height},top=${top},left=${left},scrollbars=yes,resizable=yes`
-                  );
-                }
-              : undefined
+        disabled: item.disabled
       })),
     []
   );
 
   return (
     <>
-      {adModals[Platform.META] && (
-        <ConnectWithFacebookModal
-          show={true}
-          setOpen={(state: boolean) => setAdModal(Platform.META, state)}
-          accessToken={accessTokens[Platform.META]}
-          control={props.control}
-        />
-      )}
-
-      {adModals[Platform.LINKEDIN] && (
-        <ConnectWithLinkedinModal
-          show={true}
-          setOpen={(state: boolean) => setAdModal(Platform.LINKEDIN, state)}
-          accessToken={accessTokens[Platform.LINKEDIN]}
-          refreshToken={refreshTokens[Platform.LINKEDIN]}
-          control={props.control}
-        />
-      )}
+      <AdModals
+        adCredsMap={adCredsMap}
+        adModals={adModals}
+        setAdModal={setAdModal}
+        control={props.control}
+      />
 
       <div className={classNames('flex flex-1 w-full', props.className)} aria-label='Sidebar'>
         <ul
@@ -180,7 +77,7 @@ export function AdAccountGridController(props: AdAccountListControllerProps) {
                       justify={'center'}
                       isDisabled={item.disabled}
                       color={'secondary'}
-                      onClick={item.onClick}
+                      onClick={() => connect(item.key)}
                     >
                       Connect
                     </Button>

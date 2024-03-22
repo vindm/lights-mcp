@@ -1,103 +1,57 @@
 'use client';
-import { useState } from 'react';
-import { PlusIcon } from '@heroicons/react/20/solid';
-import { classNames, Dropdown, DropdownMenu, IMenuItem } from '#/packages/ui';
+import { Dropdown, DropdownMenu, IMenuItem, classNames } from '#/packages/ui';
+import AdModals from '#/src/components/adAccount/AdModals';
 import { platformOptions } from '#/src/constants/PlatformOptions';
-import fbLoginConfig from '../../config/fbLoginConfig';
-import { ConnectWithFacebookModal } from './ConnectWithFacebookModal';
+import { useAdAccountConnect } from '#/src/hooks/useAdAccountConnect';
+import { PlusIcon } from '@heroicons/react/20/solid';
+import { useMemo } from 'react';
 
-declare const FB: any;
-
-type Platform = 'META' | 'TIKTOK';
-interface AdModals {
-  META?: boolean;
-  TIKTOK?: boolean;
-}
-interface AdAccessToken {
-  META?: string;
-  TIKTOK?: string;
-}
-
-type FacebookData = {
-  authResponse: {
-    accessToken: string;
-    userID: string;
-    expiresIn: number;
-    signedRequest: string;
-    graphDomain: string;
-    data_access_expiration_time: number;
-  };
-  status: 'connected' | 'not_authorized' | 'unknown';
-};
-
-export const AdAccountDropdown = (props) => {
+export const AdAccountDropdown = (props: any) => {
   const { control, ...rest } = props;
 
-  const [adModals, setAdModals] = useState<AdModals>({});
-  const setAdModal = (key: Platform, value: boolean) =>
-    setAdModals((prev) => ({ ...prev, [key]: value }));
+  const { adModals, setAdModal, adCredsMap, connect } = useAdAccountConnect();
 
-  const [accessTokens, setAccessTokens] = useState<AdAccessToken>({});
-  const setAccessToken = (key: Platform, value: string) =>
-    setAccessTokens((prev) => ({ ...prev, [key]: value }));
-
-  const options: IMenuItem[] = platformOptions.map((item) => {
-    return {
-      id: item.value,
-      label: (
-        <div
-          className={classNames(
-            'flex items-center gap-x-4 w-full',
-            item.disabled ? 'opacity-50' : ''
-          )}
-        >
-          <div className={'flex flex-1'}>{item.label}</div>
-          {item.disabled ? <span className={'text-gray-500 italic'}>Coming soon</span> : null}
-        </div>
-      ),
-      icon: (
-        <img
-          src={item.imgSrc}
-          className={classNames(
-            'text-gray-400 group-hover:text-indigo-600',
-            'h-5 w-5 shrink-0',
-            item.disabled ? 'opacity-50' : ''
-          )}
-          aria-hidden='true'
-        />
-      ),
-      buttonProps: { isStatic: item.disabled },
-      onClick:
-        item.value === 'META'
-          ? (e) => {
-              e.preventDefault();
-              FB.login(
-                function (response: FacebookData) {
-                  if (response.status === 'connected') {
-                    setAdModal('META', true);
-                    setAccessToken('META', response.authResponse.accessToken);
-                    console.log('Logged in.');
-                  } else {
-                    console.log('Not logged in.');
-                  }
-                },
-                { scope: fbLoginConfig.scope } /*fbLoginConfig*/
-              );
-            }
-          : null
-    };
-  });
+  const options: IMenuItem[] = useMemo(() => {
+    return platformOptions.map((item) => {
+      return {
+        id: item.value,
+        label: (
+          <div
+            className={classNames(
+              'flex items-center gap-x-4 w-full',
+              item.disabled ? 'opacity-50' : ''
+            )}
+          >
+            <div className={'flex flex-1'}>{item.label}</div>
+            {item.disabled ? <span className={'text-gray-500 italic'}>Coming soon</span> : null}
+          </div>
+        ),
+        icon: (
+          <img
+            src={item.imgSrc}
+            className={classNames(
+              'text-gray-400 group-hover:text-indigo-600',
+              'h-5 w-5 shrink-0',
+              item.disabled ? 'opacity-50' : ''
+            )}
+            aria-hidden='true'
+          />
+        ),
+        buttonProps: { isStatic: item.disabled },
+        onClick: () => connect(item.value)
+      };
+    });
+  }, [platformOptions, connect]);
 
   return (
     <>
-      {adModals['META'] && (
-        <ConnectWithFacebookModal
-          show={true}
-          setOpen={(state: boolean) => setAdModal('META', state)}
-          accessToken={accessTokens['META']}
-          control={control}
-        />
-      )}
+      <AdModals
+        adCredsMap={adCredsMap}
+        adModals={adModals}
+        setAdModal={setAdModal}
+        control={props.control}
+      />
+
       <Dropdown label={'Add accounts'} icon={PlusIcon} useButtonWidth type={'menu'} {...rest}>
         <DropdownMenu items={options} />
       </Dropdown>

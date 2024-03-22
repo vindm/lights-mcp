@@ -1,6 +1,7 @@
 'use client';
 import { Loader, Modal } from '#/packages/ui';
 import AdAccountsTable, { AdAccount } from '#/src/components/adAccount/AdAccountsTable';
+import { AdAccountCredentials } from '#/src/hooks/useAdAccountConnect';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { Control, Controller } from 'react-hook-form';
@@ -48,7 +49,7 @@ interface ConnectWithFacebookModalProps {
   show: boolean;
   setOpen: (open: boolean) => void;
   control: Control;
-  accessToken?: string;
+  adCreds: AdAccountCredentials;
 }
 
 export function ConnectWithFacebookModal(props: ConnectWithFacebookModalProps) {
@@ -61,7 +62,7 @@ export function ConnectWithFacebookModal(props: ConnectWithFacebookModalProps) {
     return (
       data?.map((account: FacebookAdAccount) => ({
         ...account,
-        accessToken: props.accessToken
+        ...props.adCreds
       })) || []
     );
   }, [data]);
