@@ -1,9 +1,10 @@
 'use client';
+import { useMemo } from 'react';
+
 import { IMenuItem, Menu, classNames } from '#/packages/ui';
 import AdModals from '#/src/components/adAccount/AdModals';
 import { useAdAccountConnect } from '#/src/hooks/useAdAccountConnect';
 import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
-import { useMemo } from 'react';
 
 type AdAccountListControllerProps = {
   className?: string;
@@ -24,7 +25,7 @@ export function AdAccountListController(props: AdAccountListControllerProps) {
         disabled: item.disabled,
         onClick: () => connect(item.value)
       })),
-    []
+    [connect, platformOptions]
   );
 
   const options: IMenuItem[] = useMemo(() => {
@@ -66,7 +67,7 @@ export function AdAccountListController(props: AdAccountListControllerProps) {
         onClick: item.onClick
       };
     });
-  }, [adAccounts]);
+  }, [adAccounts, props.value]);
 
   return (
     <>

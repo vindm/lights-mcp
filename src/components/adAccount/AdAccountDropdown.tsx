@@ -1,10 +1,11 @@
 'use client';
+import { PlusIcon } from '@heroicons/react/20/solid';
+import { useMemo } from 'react';
+
 import { Dropdown, DropdownMenu, IMenuItem, classNames } from '#/packages/ui';
 import AdModals from '#/src/components/adAccount/AdModals';
 import { useAdAccountConnect } from '#/src/hooks/useAdAccountConnect';
 import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
-import { PlusIcon } from '@heroicons/react/20/solid';
-import { useMemo } from 'react';
 
 export const AdAccountDropdown = (props: any) => {
   const { control, ...rest } = props;
@@ -51,7 +52,7 @@ export const AdAccountDropdown = (props: any) => {
         adCredsMap={adCredsMap}
         adModals={adModals}
         setAdModal={setAdModal}
-        control={props.control}
+        control={control}
       />
 
       <Dropdown label={'Add accounts'} icon={PlusIcon} useButtonWidth type={'menu'} {...rest}>

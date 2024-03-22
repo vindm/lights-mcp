@@ -1,13 +1,14 @@
-import { NextApiRequest } from 'next';
-import linkedinLoginConfig from '#/src/config/linkedinLoginConfig';
 import axios from 'axios';
 import { redirect } from 'next/navigation';
+import { NextRequest } from 'next/server';
 
-export async function GET(req: NextApiRequest) {
+import linkedinLoginConfig from '#/src/config/linkedinLoginConfig';
+
+export async function GET(req: NextRequest) {
   let accessToken = '';
   let refreshToken = '';
 
-  const url = new URL(req.url!);
+  const url = new URL(req.url);
   const code = url.searchParams.get('code');
 
   try {

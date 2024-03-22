@@ -1,8 +1,9 @@
 import React, { useMemo } from 'react';
-import { AdsAccount } from '#/src/types/Workspace';
+
 import { Select, SelectProps } from '#/packages/ui';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
+import { AdsAccount } from '#/src/types/Workspace';
 
 export const AdAccountSelect: React.FC<
   { adAccounts?: AdsAccount[] } & Omit<SelectProps, 'options'>
@@ -19,7 +20,7 @@ export const AdAccountSelect: React.FC<
         return { value: a.id, label: `${a.adsAccountName}`, imgSrc: platform!.imgSrc };
       }) || []
     );
-  }, [adAccounts, workspace?.adsAccount]);
+  }, [adAccounts, platformOptions, workspace?.adsAccount]);
 
   return <Select options={accountOptions} {...rest} />;
 };

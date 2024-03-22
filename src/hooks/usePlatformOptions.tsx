@@ -1,10 +1,12 @@
-import metaLogo from '../assets/platforms/meta.svg';
-import tiktokLogo from '../assets/platforms/tiktok.svg';
+import { useFlag } from '@unleash/nextjs';
+import { useMemo } from 'react';
+
 import linkedinIcon from '#/src/assets/platforms/linkedin.svg';
 import youtubeIcon from '#/src/assets/platforms/youtube.svg';
 import { Platform } from '#/src/constants/Platform';
-import { useFlag } from '@unleash/nextjs';
-import { useMemo } from 'react';
+
+import metaLogo from '../assets/platforms/meta.svg';
+import tiktokLogo from '../assets/platforms/tiktok.svg';
 
 export const usePlatformOptions = () => {
   const isLinkedInEnabled = useFlag('superads.connect.linkedin');

@@ -1,3 +1,5 @@
+import { Control } from 'react-hook-form';
+
 import { ConnectWithFacebookModal } from '#/src/components/adAccount/ConnectWithFacebookModal';
 import { ConnectWithLinkedinModal } from '#/src/components/adAccount/ConnectWithLinkedinModal';
 import { Platform } from '#/src/constants/Platform';
@@ -10,7 +12,7 @@ export interface AdModalProps {
   adCredsMap: AdAccountsCredentialsMap;
   adModals: AdModalsType;
   setAdModal: (platform: Platform, state: boolean) => void;
-  control: any;
+  control: Control;
 }
 
 export default function AdModals({ adCredsMap, adModals, setAdModal, control }: AdModalProps) {
@@ -20,7 +22,7 @@ export default function AdModals({ adCredsMap, adModals, setAdModal, control }: 
         <ConnectWithFacebookModal
           show={true}
           setOpen={(state: boolean) => setAdModal(Platform.META, state)}
-          adCreds={adCredsMap[Platform.META]!}
+          adCreds={adCredsMap[Platform.META] ?? {}}
           control={control}
         />
       )}
@@ -29,7 +31,7 @@ export default function AdModals({ adCredsMap, adModals, setAdModal, control }: 
         <ConnectWithLinkedinModal
           show={true}
           setOpen={(state: boolean) => setAdModal(Platform.LINKEDIN, state)}
-          adCreds={adCredsMap[Platform.LINKEDIN]!}
+          adCreds={adCredsMap[Platform.LINKEDIN] ?? {}}
           control={control}
         />
       )}

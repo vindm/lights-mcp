@@ -14,7 +14,7 @@ const ConnectCallbackPage = ({ searchParams }: any) => {
       '*'
     );
     window.close();
-  }, []);
+  }, [searchParams.accessToken, searchParams.refreshToken]);
 
   return null; // This page does not need to render anything
 };

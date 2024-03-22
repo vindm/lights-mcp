@@ -1,10 +1,11 @@
 'use client';
+import { useMemo } from 'react';
+
 import { Button, classNames } from '#/packages/ui';
 import { useGetAdAccountsImportStatus } from '#/src/api/workspace';
 import AdModals from '#/src/components/adAccount/AdModals';
 import { useAdAccountConnect } from '#/src/hooks/useAdAccountConnect';
 import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
-import { useMemo } from 'react';
 
 type AdAccountListControllerProps = {
   className?: string;
@@ -26,7 +27,7 @@ export function AdAccountGridController(props: AdAccountListControllerProps) {
         icon: item.imgSrc,
         disabled: item.disabled
       })),
-    []
+    [platformOptions]
   );
 
   return (

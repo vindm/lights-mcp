@@ -1,10 +1,11 @@
 'use client';
-import { Loader, Modal } from '#/packages/ui';
-import AdAccountsTable, { AdAccount } from '#/src/components/adAccount/AdAccountsTable';
-import { AdAccountCredentials } from '#/src/hooks/useAdAccountConnect';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { Control, Controller } from 'react-hook-form';
+
+import { Loader, Modal } from '#/packages/ui';
+import AdAccountsTable, { AdAccount } from '#/src/components/adAccount/AdAccountsTable';
+import { AdAccountCredentials } from '#/src/hooks/useAdAccountConnect';
 
 export interface LinkedinAdAccount extends AdAccount {
   accountId: string;
@@ -50,7 +51,7 @@ interface ConnectWithLinkedinModalProps {
 export function ConnectWithLinkedinModal(props: ConnectWithLinkedinModalProps) {
   const { isLoading, isSuccess, data } = useQuery<LinkedinAdAccount[]>({
     queryKey: ['fetchLinkedinAccounts', props.adCreds.accessToken],
-    queryFn: () => fetchAdAccounts(props.adCreds.accessToken!)
+    queryFn: () => fetchAdAccounts(props.adCreds.accessToken ?? '')
   });
 
   const adAccounts = useMemo(() => {

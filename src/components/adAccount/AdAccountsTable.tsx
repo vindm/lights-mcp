@@ -1,6 +1,7 @@
-import { Button, Checkbox } from '#/packages/ui';
 import { useEffect, useState } from 'react';
 import { ControllerFieldState, ControllerRenderProps, FieldValues } from 'react-hook-form';
+
+import { Button, Checkbox } from '#/packages/ui';
 
 export interface AdAccount {
   accountId: string;
@@ -14,8 +15,6 @@ interface AdAccountsTableProps {
   setOpen: (open: boolean) => void;
 }
 export default function AdAccountsTable(props: AdAccountsTableProps) {
-  const { onChange, value /*, onBlur, name, ref*/ } = props.field;
-
   const accounts = props.adAccounts || [];
   const [allSelected, setAllSelected] = useState(true);
   const [selected, setSelected] = useState(accounts.map(() => true));
@@ -37,7 +36,7 @@ export default function AdAccountsTable(props: AdAccountsTableProps) {
   const handleSubmit = () => {
     const value = accounts.filter((acc, i) => selected[i]);
 
-    onChange(value);
+    props.field.onChange(value);
     props.setOpen(false);
   };
 
