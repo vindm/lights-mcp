@@ -1,9 +1,9 @@
 'use client';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { useFlag } from '@unleash/nextjs';
+import { useFlags } from '@unleash/nextjs';
 import { useInView } from 'react-intersection-observer';
-import { classNames, Spinner } from '#/packages/ui';
+import { classNames, Loader, Spinner } from '#/packages/ui';
 import { useAnalytics } from '#/src/app/analytics';
 import { Anchor } from '#/src/components/NavAnchor';
 import Logo from '../../assets/logo.svg';
@@ -29,11 +29,31 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
     threshold: [0.8, 0.9, 1]
   });
 
-  const showLogos = useFlag('superads.auth.logos.grid');
+  const [showLogos, setShowLogos] = useState<boolean | undefined>(undefined);
+
+  const showLogosFlag = useFlags().find(
+    (flag) => flag.name === 'superads.auth.logos.grid'
+  )?.enabled;
 
   useEffect(() => {
-    trackExperiment('auth.customers-logo.show', showLogos);
+    setShowLogos((prev) => prev ?? showLogosFlag);
+  }, [showLogosFlag]);
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setShowLogos((prev) => prev ?? false);
+    }, 1500);
+
+    return () => clearTimeout(timeout);
+  }, []);
+
+  useEffect(() => {
+    if (typeof showLogos !== 'undefined') {
+      trackExperiment('auth.customers-logo.show', showLogos);
+    }
   }, [showLogos]);
+
+  const ready = typeof showLogos !== 'undefined';
 
   return (
     <div
@@ -55,6 +75,8 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
         <div
           className={classNames(
             'z-20 relative  backdrop-blur-lg sm:mx-auto sm:w-full sm:max-w-[480px] sm:rounded-xl',
+            'transition-all duration-1000',
+            ready ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-[30px]',
             isDark ? 'bg-neutral-1' : 'bg-neutral-6/[.05]',
             isDark
               ? 'shadow-[0_0_18px_0_rgba(255,255,255,0.01)]'
@@ -73,7 +95,11 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
             {props.children}
           </div>
         </div>
-
+        {ready ? null : (
+          <div className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'>
+            <Loader size={'large'} className={'absolute'} />
+          </div>
+        )}
         <div className={'absolute z-10 top-[25vh] right-0 w-1/3 max-w-[400px] hidden sm:block'}>
           <CreativesIllustartion />
         </div>
@@ -82,7 +108,7 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
         </div>
       </div>
 
-      {withCustomerLogos && showLogos ? (
+      {ready && showLogos ? (
         <div
           className={classNames('w-full max-w-[1400px] mx-auto px-6 relative z-20 mt-8', {
             dark: isDark
