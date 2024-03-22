@@ -33,7 +33,7 @@ async function fetchAdAccounts(accessToken: string): Promise<LinkedinAdAccount[]
       accountId: account.id,
       accountStatus: account.status,
       name: account.name,
-      type: 'LINKEDIN'
+      type: 'LINKEDIN_ADS'
     }));
   } catch (error) {
     console.error('Error fetching LinkedIn ad accounts:', error);
