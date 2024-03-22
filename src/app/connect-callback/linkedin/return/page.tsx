@@ -1,13 +1,14 @@
 'use client';
 import { useEffect } from 'react';
 
-const ConnectCallbackPage = (accessToken: string) => {
+const ConnectCallbackPage = ({ searchParams }: any) => {
   useEffect(() => {
     window.opener?.postMessage(
       {
         type: 'oauth',
         platform: 'linkedin',
-        accessToken
+        accessToken: searchParams.accessToken,
+        success: !!searchParams.accessToken
       },
       '*'
     );

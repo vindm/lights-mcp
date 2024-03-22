@@ -1,13 +1,18 @@
-import ConnectCallbackPage from '#/src/app/connect-callback/linkedin/callback';
+import { NextApiRequest } from 'next';
 import linkedinLoginConfig from '#/src/config/linkedinLoginConfig';
 import axios from 'axios';
+import { redirect } from 'next/navigation';
 
-const Page = async ({ searchParams }) => {
+export async function GET(req: NextApiRequest) {
   let accessToken = '';
 
-  const code = searchParams.code;
+  const url = new URL(req.url!);
+  const code = url.searchParams.get('code');
+
+  const randomString = Math.random().toString(36).substring(7);
 
   try {
+    console.log('requesting token', randomString);
     const response = await axios.post('https://www.linkedin.com/oauth/v2/accessToken', null, {
       params: {
         grant_type: 'authorization_code',
@@ -21,12 +26,13 @@ const Page = async ({ searchParams }) => {
       }
     });
 
+    console.log('response', randomString);
+    console.log('response', response.data);
+
     accessToken = response.data.access_token;
   } catch (error) {
-    return <div>Failed to connect to LinkedIn</div>;
+    console.error(error);
   }
 
-  return <ConnectCallbackPage accessToken={accessToken} />;
-};
-
-export default Page;
+  return redirect(`/connect-callback/linkedin/return?accessToken=${accessToken}`);
+}

@@ -7,6 +7,7 @@ import { platformOptions } from '#/src/constants/PlatformOptions';
 import fbLoginConfig from '#/src/config/fbLoginConfig';
 import linkedinLoginConfig from '#/src/config/linkedinLoginConfig';
 import { ConnectWithFacebookModal } from './ConnectWithFacebookModal';
+import { ConnectWithLinkedinModal } from '#/src/components/adAccount/ConnectWithLinkedinModal';
 
 declare const FB: any;
 
@@ -14,6 +15,7 @@ type Platform = 'META' | 'TIKTOK' | 'LINKEDIN' | 'YOUTUBE';
 interface AdModals {
   META?: boolean;
   TIKTOK?: boolean;
+  LINKEDIN?: boolean;
 }
 interface AdAccessToken {
   META?: string;
@@ -116,6 +118,15 @@ export function AdAccountGridController(props: AdAccountListControllerProps) {
           show={true}
           setOpen={(state: boolean) => setAdModal('META', state)}
           accessToken={accessTokens['META']}
+          control={props.control}
+        />
+      )}
+
+      {adModals['LINKEDIN'] && (
+        <ConnectWithLinkedinModal
+          show={true}
+          setOpen={(state: boolean) => setAdModal('LINKEDIN', state)}
+          accessToken={accessTokens['LINKEDIN']}
           control={props.control}
         />
       )}
