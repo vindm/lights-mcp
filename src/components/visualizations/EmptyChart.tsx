@@ -1,8 +1,14 @@
 import React from 'react';
 import { ExclamationTriangleIcon } from '@heroicons/react/24/outline';
+import { classNames } from '#/packages/ui';
 
-export const NoMetricsSelected = () => (
-  <div className={'flex flex-col justify-center items-center h-full w-full gap-y-2'}>
+export const NoMetricsSelected = (props) => (
+  <div
+    className={classNames(
+      'flex flex-col justify-center items-center h-full w-full gap-y-2 min-h-[inherit]',
+      props.className
+    )}
+  >
     <ExclamationTriangleIcon className={'w-6 h-6 text-gray-400'} />
     <div className={'flex flex-col gap-y-1 justify-center items-center'}>
       <span className={'font-medium'}>No metrics selected</span>
@@ -13,8 +19,13 @@ export const NoMetricsSelected = () => (
   </div>
 );
 
-export const NoRowsSelected = () => (
-  <div className={'flex flex-col justify-center items-center h-full w-full gap-y-2'}>
+export const NoRowsSelected = (props) => (
+  <div
+    className={classNames(
+      'flex flex-col justify-center items-center h-full w-full gap-y-2 min-h-[inherit]',
+      props.className
+    )}
+  >
     <ExclamationTriangleIcon className={'w-6 h-6 text-gray-400'} />
     <div className={'flex flex-col gap-y-1 justify-center items-center'}>
       <span className={'font-medium'}>No rows selected</span>

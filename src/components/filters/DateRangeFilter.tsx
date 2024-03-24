@@ -23,12 +23,12 @@ import {
 } from '#/packages/ui';
 import { AriaDatePickerProps, DateValue } from '@react-types/datepicker';
 
-type DateRangeFilterProps = {
-  size: DropdownProps['size'];
-  buttonProps?: DropdownProps['buttonProps'];
+type DateRangeFilterProps = Pick<
+  DropdownProps,
+  'size' | 'isStatic' | 'disabled' | 'buttonProps'
+> & {
   value?: DateRange;
   className?: string;
-  disabled?: DropdownProps['disabled'];
   onChange: (v: any) => void;
 };
 export default function DateRangeFilter(props: DateRangeFilterProps) {
@@ -43,6 +43,7 @@ export default function DateRangeFilter(props: DateRangeFilterProps) {
       color={'tertiary'}
       open={state.isOpen}
       disabled={props.disabled}
+      isStatic={props.isStatic}
       buttonProps={props.buttonProps}
       icon={CalendarIcon}
       iconProps={{

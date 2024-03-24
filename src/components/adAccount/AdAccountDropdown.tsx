@@ -33,7 +33,6 @@ type FacebookData = {
 export const AdAccountDropdown = (props) => {
   const { control, ...rest } = props;
 
-  const [dropOpen, setDropOpen] = useState(false);
   const [adModals, setAdModals] = useState<AdModals>({});
   const setAdModal = (key: Platform, value: boolean) =>
     setAdModals((prev) => ({ ...prev, [key]: value }));
@@ -84,7 +83,6 @@ export const AdAccountDropdown = (props) => {
                 },
                 { scope: fbLoginConfig.scope } /*fbLoginConfig*/
               );
-              setDropOpen(false);
             }
           : null
     };
@@ -100,14 +98,7 @@ export const AdAccountDropdown = (props) => {
           control={control}
         />
       )}
-      <Dropdown
-        label={'Add accounts'}
-        icon={PlusIcon}
-        open={dropOpen}
-        useButtonWidth
-        onOpenChange={setDropOpen}
-        {...rest}
-      >
+      <Dropdown label={'Add accounts'} icon={PlusIcon} useButtonWidth type={'menu'} {...rest}>
         <DropdownMenu items={options} />
       </Dropdown>
     </>

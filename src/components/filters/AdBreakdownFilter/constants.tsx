@@ -13,6 +13,7 @@ export const NUMERIC_FORMATS = [
 ];
 
 export const METRICS_ID = 'METRICS';
+export const FIELDS_ID = 'FIELDS';
 
 export const BREAKDOWN_FIELDS = [
   Breakdown.AD_NAME,

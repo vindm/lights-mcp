@@ -77,7 +77,7 @@ export const MetaAdAccountListItem: React.FC<{
         </Dropdown>
       </div>
 
-      <div className={'flex w-full sm:w-1/3 min-w-[350px] items-center gap-x-4 pr-4 pl-6 sm:pl-9'}>
+      <div className={'flex w-full sm:w-1/3 min-w-[370px] items-center gap-x-4 pr-4 pl-6 sm:pl-9'}>
         {adAccount?.expiredSession ? (
           <AdAccountExpired adAccount={adAccount} />
         ) : triggerJob.isPending || (importResult && !importResult?.completed) ? (

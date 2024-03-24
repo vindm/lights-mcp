@@ -37,7 +37,7 @@ export const MenuItem: React.FC<MenuItemProps> = (props) => {
           selected={isSelected}
           disabled={isDisabled || disabled}
           selectionMode={selectionMode}
-          className={'group'}
+          className={classNames(buttonProps?.className, 'group')}
           icon={
             selectionMode !== 'multiple' ? (
               icon
@@ -74,7 +74,7 @@ export const MenuButtonItem: React.FC<MenuItemProps> = (props) => {
           iconProps={{
             className: 'text-gray-500'
           }}
-          className={'font-medium'}
+          className={classNames(buttonProps?.className, 'font-medium')}
         >
           <MenuItemLabel item={item} />
         </MenuItemButton>

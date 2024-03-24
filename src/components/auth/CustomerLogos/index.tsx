@@ -132,7 +132,7 @@ export const CustomerLogosGrid: React.FC<{ opacity?: number }> = (props) => {
         <div
           key={logo.title}
           className={classNames(
-            'flex flex-col items-center justify-center w-[130px] h-[78px]',
+            'flex flex-col items-center justify-center w-[130px] h-[72px]',
             'flex-[0_0_calc(50%-16px)] sm:flex-[0_0_calc(33.3333%-16px)] md:flex-[0_0_calc(25%-16px)] lg:flex-[0_0_calc(20%-24px)]',
             'mb-4 lg:mb-6'
           )}

@@ -1,50 +1,33 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { PlusIcon, XMarkIcon } from '@heroicons/react/20/solid';
 import { FunnelIcon } from '@heroicons/react/24/outline';
 import { Button, classNames, Dropdown, DropdownProps } from '#/packages/ui';
 import type { AdsAccount } from '#/src/types/Workspace';
 import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
-import { useAdBreakdownFilters } from './useAdBreakdownFilters';
-import { AdBreakdownFilterLabel } from './AdBreakdownFilterLabel';
-import { AdBreakdownFilterCondition } from './AdBreakdownFilterCondition';
 import { Formula } from '#/src/components/Formula';
+import { AdBreakdownFilterLabel } from './AdBreakdownFilterLabel';
+import { AdBreakdownFilterForm } from './AdBreakdownFilterForm';
 
-export const AdBreakdownFilter: React.FC<
-  Omit<DropdownProps, 'children'> & {
-    disabled?: boolean;
-    adsAccountId?: AdsAccount['id'];
-    value?: AdBreakdownSpecsFilter;
-    onChange: (value?: AdBreakdownSpecsFilter) => void;
-  }
-> = (props) => {
-  const { adsAccountId, disabled, value, onChange, ...rest } = props;
+export interface AdBreakdownFilterProps extends Omit<DropdownProps, 'children'> {
+  disabled?: boolean;
+  adsAccountId?: AdsAccount['id'];
+  value?: AdBreakdownSpecsFilter;
+  onChange: (value?: AdBreakdownSpecsFilter) => void;
+}
+
+export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = (props) => {
+  const { adsAccountId, disabled, value, onChange, buttonClassName, ...rest } = props;
   const appliedFilters = value?.conditions?.length || 0;
 
   const [isOpen, setIsOpen] = useState(false);
+  const [isSubOpen, setIsSubOpen] = useState(false);
 
-  const {
-    isValid,
-    isSubmitted,
-    isSubmitting,
-    watch,
-    control,
-    addCondition,
-    removeCondition,
-    applyChanges,
-    cancelChanges
-  } = useAdBreakdownFilters({
-    value,
-    onChange: async (...args) => {
-      await onChange(...args);
-      setIsOpen(false);
-    }
-  });
-
-  const selectedLabel =
-    appliedFilters == 0 ? null : (
-      <AdBreakdownFilterLabel adsAccountId={adsAccountId} value={value} />
-    );
+  const selectedLabel = useMemo(
+    () => <AdBreakdownFilterLabel adsAccountId={adsAccountId} value={value} />,
+    [adsAccountId, value]
+  );
+  const tip = useMemo(() => <FilterTip>{selectedLabel}</FilterTip>, [selectedLabel]);
 
   const withResetBtn = appliedFilters > 0 && !disabled;
 
@@ -53,64 +36,36 @@ export const AdBreakdownFilter: React.FC<
       <Dropdown
         size={'sm'}
         color={'tertiary'}
-        width={'[32rem]'}
         withChevron={false}
         open={isOpen}
         onOpenChange={(isOpen) => {
-          if (!isOpen) {
-            cancelChanges();
+          // prevent closing if internal dropdown is open
+          if (!isSubOpen) {
+            setIsOpen(isOpen);
           }
-          setIsOpen(isOpen);
         }}
-        tip={appliedFilters === 0 ? null : <FilterTip>{selectedLabel}</FilterTip>}
+        tip={appliedFilters === 0 ? null : tip}
         ToggleIcon={appliedFilters == 0 ? PlusIcon : undefined}
         icon={appliedFilters > 0 ? FunnelIcon : null}
         iconProps={{ className: 'text-gray-400' }}
         label={appliedFilters === 0 ? 'Add filter' : selectedLabel}
+        isStatic={disabled}
+        buttonClassName={classNames(
+          rest.buttonProps?.className,
+          buttonClassName,
+          withResetBtn ? 'pr-[26px]' : ''
+        )}
+        controlled
         {...rest}
-        buttonProps={{
-          ...rest.buttonProps,
-          isStatic: disabled,
-          className: classNames(withResetBtn ? 'pr-[26px]' : '', rest.buttonProps?.className)
-        }}
       >
-        <form className='flex flex-col p-4 gap-y-4' onSubmit={applyChanges}>
-          <div className={'flex flex-col gap-y-3'}>
-            {watch('conditions').map((it, index: number) => (
-              <AdBreakdownFilterCondition
-                key={[it.propertyName, it.operator, index].join('')}
-                index={index}
-                value={it}
-                watch={watch}
-                control={control}
-                adsAccountId={adsAccountId}
-                removeCondition={removeCondition}
-              />
-            ))}
-          </div>
-
-          <div className='flex justify-between items-center gap-3 content-baseline'>
-            <Button
-              size='xs'
-              weight={'ghost'}
-              color='neutral'
-              onClick={addCondition}
-              icon={PlusIcon}
-            >
-              Add condition
-            </Button>
-            <div className={'flex gap-x-2 items-center'}>
-              <div className={'flex flex-col items-end gap-y-2'}>
-                <Button color='secondary' type='submit' isLoading={isSubmitting}>
-                  Apply
-                </Button>
-                {!isValid && isSubmitted ? (
-                  <div className='text-sm text-red-500'>Some fields are not filled out</div>
-                ) : null}
-              </div>
-            </div>
-          </div>
-        </form>
+        <AdBreakdownFilterForm
+          value={value}
+          adsAccountId={adsAccountId}
+          isOpen={isOpen}
+          setIsOpen={setIsOpen}
+          setIsSubOpen={setIsSubOpen}
+          onChange={onChange}
+        />
       </Dropdown>
       {withResetBtn ? (
         <Button
