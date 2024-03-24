@@ -29,7 +29,7 @@ export default function Page(props: PageProps) {
         if (data.existingUser) {
           return router.replace(`${getInviteUrl(uuid)}/login`);
         } else {
-          return router.replace(`/${getInviteUrl(uuid)}/signup`);
+          return router.replace(`${getInviteUrl(uuid)}/signup`);
         }
       }
       if (data?.acceptedUser) {
