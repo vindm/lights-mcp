@@ -1,5 +1,5 @@
 export enum AuthenticationFlowType {
-  SIGNUP,
-  LOGIN,
-  RESET_PASSWORD
+  SIGNUP = 'SIGNUP',
+  LOGIN = 'LOGIN',
+  RESET_PASSWORD = 'RESET_PASSWORD'
 }

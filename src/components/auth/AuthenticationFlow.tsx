@@ -101,7 +101,7 @@ export default function AuthenticationFlow(props: AuthenicationFlowProps) {
       {currentStep == CurrentStep.COMPLETE_AUTO_SIGN_IN && (
         <AuthAutoSigninStep onNext={onLoginNext} />
       )}
-      {currentStep == CurrentStep.DONE && <AuthDoneStep nextUrl={nextUrl} />}
+      {currentStep == CurrentStep.DONE && <AuthDoneStep nextUrl={nextUrl} type={props.type} />}
     </>
   );
 }

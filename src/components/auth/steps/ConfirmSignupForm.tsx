@@ -31,7 +31,6 @@ export default function ConfirmSignupForm(props: ConfirmSignupFormProps) {
   const onSubmit = useCallback(async (data: FieldValues) => {
     try {
       const res = await confirmSignUp({ username: props.username, confirmationCode: data.code });
-      await analytics.track('signup');
       props.onNext(res);
     } catch (e: any) {
       await analytics.track('auth.signup.error', {
