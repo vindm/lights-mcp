@@ -1,7 +1,6 @@
 'use client';
 import { useQuery } from '@tanstack/react-query';
 import React, { useMemo } from 'react';
-import { Control } from 'react-hook-form';
 import { AdAccount } from '#/src/components/adAccount/AdAccountsTable';
 import {
   ConnectAdAccountsModal,

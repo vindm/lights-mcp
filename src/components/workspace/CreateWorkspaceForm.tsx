@@ -1,16 +1,16 @@
 'use client';
+import { ExclamationCircleIcon, PlusIcon } from '@heroicons/react/20/solid';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import React, { forwardRef, useCallback, useImperativeHandle } from 'react';
 import { Controller, FieldValues, useForm } from 'react-hook-form';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ExclamationCircleIcon, PlusIcon } from '@heroicons/react/20/solid';
-import { TextInput, FormField } from '#/packages/ui';
+import { FormField, TextInput } from '#/packages/ui';
 import { createWorkspace } from '#/src/api/workspace';
 import { useAnalytics } from '#/src/app/analytics';
 import { SubmitButton } from '#/src/components/auth/SubmitButton';
+import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
 import { Workspace } from '#/src/types/Workspace';
 import { useWorkspace } from '../../context/session/hooks/useWorkspace';
 import { AdAccountDropdown } from '../adAccount/AdAccountDropdown';
-import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
 
 const cleanFormState = { name: '', adAccounts: [], website: '' };
 
@@ -39,16 +39,16 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
   const queryClient = useQueryClient();
   const createWorkspaceMutation = useMutation({
     mutationFn: createWorkspace,
-    onSuccess: (workspace: Workspace) => {
-      queryClient.invalidateQueries({ queryKey: ['getWorkspaces'] });
+    onSuccess: async (workspace: Workspace) => {
+      await queryClient.invalidateQueries({ queryKey: ['getWorkspaces'] });
       setWorkspace(workspace);
-      analytics.track('workspace.create', { name: workspace.name });
+
+      await analytics.track('workspace.create', { name: workspace.name });
       if (workspace.adsAccount?.length) {
-        analytics.track('adAccount.create');
+        await analytics.track('adAccount.create');
       }
-      if (props.onSuccess) {
-        props.onSuccess();
-      }
+
+      props.onSuccess?.();
     }
   });
 
