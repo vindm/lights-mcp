@@ -13,7 +13,7 @@ export interface AdModalProps {
   adModals: AdModalsType;
   setAdModal: (platform: Platform, state: boolean) => void;
   control: Control;
-  connect: Control;
+  connect: (platform: Platform) => void;
 }
 
 export default function AdModals({

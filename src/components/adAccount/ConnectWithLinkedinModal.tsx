@@ -48,7 +48,7 @@ interface ConnectWithLinkedinModalProps extends Omit<ConnectAdAccountsModalProps
 }
 
 export function ConnectWithLinkedinModal(props: ConnectWithLinkedinModalProps) {
-  const { adCreds, ...rest } = props;
+  const { adCreds, reconnect, ...rest } = props;
 
   const { isLoading, data } = useQuery<LinkedinAdAccount[]>({
     queryKey: ['fetchLinkedinAccounts', adCreds.accessToken],
@@ -56,6 +56,7 @@ export function ConnectWithLinkedinModal(props: ConnectWithLinkedinModalProps) {
   });
 
   const adAccounts = useMemo(() => {
+    return [];
     return (
       data?.map((account: LinkedinAdAccount) => ({
         ...account,
@@ -64,11 +65,32 @@ export function ConnectWithLinkedinModal(props: ConnectWithLinkedinModalProps) {
     );
   }, [data, adCreds]);
 
+  const handleReconnect = async () => {
+    // Revoking the token is needed to not auto-connect to the previously connected account.
+    // It's not documented, but I've found this: https://stackoverflow.com/a/64935226/7211294
+    const response = await fetch('/api/linkedin/revoke', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ token: adCreds.accessToken })
+    });
+
+    const data = await response.json();
+
+    if (response.ok) {
+      reconnect();
+    } else {
+      console.error('Error revoking LinkedIn token:', data);
+    }
+  };
+
   return (
     <ConnectAdAccountsModal
       title={'Connect with LinkedIn'}
       adAccounts={adAccounts}
       isLoading={isLoading}
+      reconnect={handleReconnect}
       {...rest}
     />
   );
