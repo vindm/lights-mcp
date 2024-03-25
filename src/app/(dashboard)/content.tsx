@@ -1,14 +1,14 @@
 'use client';
-import React from 'react';
-import { useRouter } from 'next/navigation';
 import { PlusIcon, UsersIcon } from '@heroicons/react/24/outline';
 import { SignalIcon } from '@heroicons/react/24/solid';
-import { useContentItems } from '#/src/hooks/useContentItems';
-import { PageHeader } from '#/src/components/Page/PageHeader';
-import { PageSection } from '#/src/components/Page/PageSection';
-import { NavButton } from '#/src/components/NavButton';
+import { useRouter } from 'next/navigation';
+import React from 'react';
 import { ActionButton, ActionButtonProps } from '#/src/components/ActionButton';
 import { AdAccountList } from '#/src/components/AdAccountList/AdAccountList';
+import { NavButton } from '#/src/components/NavButton';
+import { PageHeader } from '#/src/components/Page/PageHeader';
+import { PageSection } from '#/src/components/Page/PageSection';
+import { useContentItems } from '#/src/hooks/useContentItems';
 import { useAdAccountsQuery } from '#/src/queries/useAdAccountsQuery';
 
 export function DashboardHome() {
@@ -73,7 +73,7 @@ export function DashboardHomeContent(props) {
             </NavButton>
           }
         >
-          <AdAccountList />
+          <AdAccountList withAddBtn />
         </PageSection>
       </div>
     </div>

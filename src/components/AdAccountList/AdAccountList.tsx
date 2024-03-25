@@ -1,15 +1,16 @@
-import React, { useState } from 'react';
 import { ArrowTopRightOnSquareIcon, InformationCircleIcon } from '@heroicons/react/24/outline';
+import React, { useState } from 'react';
 import { Loader, Modal } from '#/packages/ui';
 import { useGetAdAccountsImportStatus } from '#/src/api/workspace';
+import { ActionButton } from '#/src/components/ActionButton';
 import { useAdAccountsQuery } from '#/src/queries/useAdAccountsQuery';
 import { usePromotedPagesQuery } from '#/src/queries/usePromotedPagesQuery';
 import { AdsAccount } from '#/src/types/Workspace';
-import { ActionButton } from '#/src/components/ActionButton';
-import { AdAccountListItem } from './AdAccountListItem';
 import { AdAccountEmptyList } from './AdAccountEmptyList';
+import { AdAccountListItem } from './AdAccountListItem';
 
-export const AdAccountList = () => {
+export const AdAccountList = (props) => {
+  const { withAddBtn } = props;
   const { data, isLoading } = useAdAccountsQuery();
 
   const workAdAccountImportQuery = useGetAdAccountsImportStatus();
@@ -45,7 +46,7 @@ export const AdAccountList = () => {
       </div>
     </div>
   ) : (
-    <AdAccountEmptyList />
+    <AdAccountEmptyList withAddBtn={withAddBtn} />
   );
 };
 
