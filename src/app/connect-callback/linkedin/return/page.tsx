@@ -1,0 +1,27 @@
+'use client';
+import { useEffect } from 'react';
+import { Loader } from '#/packages/ui';
+
+const ConnectCallbackPage = ({ searchParams }: any) => {
+  useEffect(() => {
+    window.opener?.postMessage(
+      {
+        type: 'oauth',
+        platform: 'linkedin',
+        accessToken: searchParams.accessToken,
+        refreshToken: searchParams.refreshToken,
+        success: Boolean(searchParams.accessToken && searchParams.refreshToken)
+      },
+      '*'
+    );
+    window.close();
+  }, [searchParams.accessToken, searchParams.refreshToken]);
+
+  return (
+    <div className='flex justify-center items-center h-screen'>
+      <Loader size={'large'} />
+    </div>
+  );
+};
+
+export default ConnectCallbackPage;

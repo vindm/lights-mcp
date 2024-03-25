@@ -41,7 +41,8 @@ export const config = {
      * - _next/image (image optimization files)
      * - __nextjs_original-stack-frame (?)
      * - favicon.ico (favicon file)
+     * - connect-callback (OAuth callback routes)
      */
-    '/((?!api|_next/static|_next/image|__nextjs_original-stack-frame|favicon.ico).*)'
+    '/((?!api|_next/static|_next/image|__nextjs_original-stack-frame|favicon.ico|connect-callback).*)'
   ]
 };

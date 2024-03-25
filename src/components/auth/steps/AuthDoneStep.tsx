@@ -1,14 +1,14 @@
 'use client';
-import { cookies } from 'next/headers';
-import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { fetchUserAttributes } from 'aws-amplify/auth';
 import { datadogRum } from '@datadog/browser-rum';
+import { fetchUserAttributes } from 'aws-amplify/auth';
+import cookie from 'js-cookie';
+import { useRouter } from 'next/navigation';
+import React, { useEffect, useState } from 'react';
 import backendHttpClient from '#/src/api/backendHttpClient';
 import { useAnalytics } from '#/src/app/analytics';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { AuthRedirectingMessage } from '#/src/components/auth/AuthenticationLayout';
 import { AuthenticationFlowType } from '#/src/components/auth/AuthenticationFlowType';
+import { AuthRedirectingMessage } from '#/src/components/auth/AuthenticationLayout';
+import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 
 interface AuthDoneStepProps {
   nextUrl: string;
@@ -37,8 +37,8 @@ export default function AuthDoneStep(props: AuthDoneStepProps) {
               email: uAttr.email
             });
             analytics.track(props.type.toString().toLowerCase(), {
-              fbp: cookies().get('_fbp'),
-              fbc: cookies().get('_fbc')
+              fbp: cookie.get('_fbp'),
+              fbc: cookie.get('_fbc')
             });
           }
         })

@@ -1,23 +1,11 @@
 'use client';
-import { useMemo, useState } from 'react';
-import { CheckCircleIcon } from '@heroicons/react/24/outline';
+import { useMemo } from 'react';
+
 import { Button, classNames } from '#/packages/ui';
 import { useGetAdAccountsImportStatus } from '#/src/api/workspace';
-import { platformOptions } from '#/src/constants/PlatformOptions';
-import fbLoginConfig from '#/src/config/fbLoginConfig';
-import { ConnectWithFacebookModal } from './ConnectWithFacebookModal';
-
-declare const FB: any;
-
-type Platform = 'META' | 'TIKTOK' | 'LINKEDIN' | 'YOUTUBE';
-interface AdModals {
-  META?: boolean;
-  TIKTOK?: boolean;
-}
-interface AdAccessToken {
-  META?: string;
-  TIKTOK?: string;
-}
+import AdModals from '#/src/components/adAccount/AdModals';
+import { useAdAccountConnect } from '#/src/hooks/useAdAccountConnect';
+import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
 
 type AdAccountListControllerProps = {
   className?: string;
@@ -25,27 +13,11 @@ type AdAccountListControllerProps = {
   value?: Array<any>;
 };
 
-type FacebookData = {
-  authResponse: {
-    accessToken: string;
-    userID: string;
-    expiresIn: number;
-    signedRequest: string;
-    graphDomain: string;
-    data_access_expiration_time: number;
-  };
-  status: 'connected' | 'not_authorized' | 'unknown';
-};
-
 export function AdAccountGridController(props: AdAccountListControllerProps) {
-  const [adModals, setAdModals] = useState<AdModals>({});
   const workAdAccountImportQuery = useGetAdAccountsImportStatus();
+  const platformOptions = usePlatformOptions();
 
-  const setAdModal = (key: Platform, value: boolean) =>
-    setAdModals((prev) => ({ ...prev, [key]: value }));
-  const [accessTokens, setAccessTokens] = useState<AdAccessToken>({});
-  const setAccessToken = (key: Platform, value: string) =>
-    setAccessTokens((prev) => ({ ...prev, [key]: value }));
+  const { adModals, setAdModal, adCredsMap, connect } = useAdAccountConnect();
 
   const adAccounts = useMemo(
     () =>
@@ -53,39 +25,20 @@ export function AdAccountGridController(props: AdAccountListControllerProps) {
         name: item.label,
         key: item.value,
         icon: item.imgSrc,
-        disabled: item.disabled,
-        onClick:
-          item.value === 'META'
-            ? (e) => {
-                e.preventDefault();
-                FB.login(
-                  function (response: FacebookData) {
-                    if (response.status === 'connected') {
-                      setAdModal(item.value, true);
-                      setAccessToken(item.value, response.authResponse.accessToken);
-                      console.log('Logged in.');
-                    } else {
-                      console.log('Not logged in.');
-                    }
-                  },
-                  { scope: fbLoginConfig.scope } /*fbLoginConfig*/
-                );
-              }
-            : null
+        disabled: item.disabled
       })),
-    []
+    [platformOptions]
   );
 
   return (
     <>
-      {adModals['META'] && (
-        <ConnectWithFacebookModal
-          show={true}
-          setOpen={(state: boolean) => setAdModal('META', state)}
-          accessToken={accessTokens['META']}
-          control={props.control}
-        />
-      )}
+      <AdModals
+        adCredsMap={adCredsMap}
+        adModals={adModals}
+        setAdModal={setAdModal}
+        control={props.control}
+        connect={connect}
+      />
 
       <div className={classNames('flex flex-1 w-full', props.className)} aria-label='Sidebar'>
         <ul
@@ -104,7 +57,7 @@ export function AdAccountGridController(props: AdAccountListControllerProps) {
                   'relative flex items-center w-full gap-x-2 p-4',
                   // 'border border-neutral-2',
                   // item.disabled ? 'opacity-50' : '',
-                  !item.disabled && !connected ? 'hover:bg-neutral-2' : ''
+                  !item.disabled && 'hover:bg-neutral-2'
                   // connected ? 'bg-gray-100' : ''
                 )}
               >
@@ -127,7 +80,7 @@ export function AdAccountGridController(props: AdAccountListControllerProps) {
                       justify={'center'}
                       isDisabled={item.disabled}
                       color={'secondary'}
-                      onClick={item.onClick}
+                      onClick={() => connect(item.key)}
                     >
                       Connect
                     </Button>

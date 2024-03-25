@@ -52,21 +52,26 @@ export default function ConfirmSignupForm(props: ConfirmSignupFormProps) {
 
   return (
     <form className='flex flex-col gap-y-4 mt-4' onSubmit={handleSubmit(onSubmit)}>
-      You just received a code on email. If it isn't in your inbox, check your spam folder.
-      <FormField label={'Code'} id={'code'} errors={[errors.code && 'Required']}>
+      <div className={'flex flex-col gap-y-1'}>
+        <span>
+          You just received a code on email: <span className={'font-medium'}>{props.username}</span>
+        </span>
+        <span>If it isn't in your inbox, check your spam folder.</span>
+      </div>
+      <FormField id={'code'} errors={[errors.code && 'Required']}>
         <TextInput
           color={'neutral'}
           id='code'
           placeholder={'Enter code'}
           {...register('code', { required: true })}
-          type='text'
+          type='number'
         />
-        {canResend && (
-          <Anchor size={'sm'} onClick={resendConfirm}>
-            Resend code
-          </Anchor>
-        )}
       </FormField>
+      {canResend && (
+        <Anchor size={'sm'} onClick={resendConfirm}>
+          Resend code
+        </Anchor>
+      )}
       {errors.root?.cognitoError && <Alert>{errors?.root?.cognitoError?.message}</Alert>}
       {errors.root?.apiError && <Alert>{errors?.root?.apiError?.message}</Alert>}
       <SubmitButton isLoading={isSubmitting}>

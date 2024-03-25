@@ -35,6 +35,8 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
     (flag) => flag.name === 'superads.auth.logos.grid'
   )?.enabled;
 
+  const ready = !withCustomerLogos || typeof showLogos !== 'undefined';
+
   useEffect(() => {
     setShowLogos((prev) => prev ?? showLogosFlag);
   }, [showLogosFlag]);
@@ -47,10 +49,8 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
     return () => clearTimeout(timeout);
   }, []);
 
-  const ready = typeof showLogos !== 'undefined';
-
   useEffect(() => {
-    if (withCustomerLogos && ready) {
+    if (withCustomerLogos && typeof showLogos !== 'undefined') {
       trackExperiment('auth.customers-logo.show', showLogos);
     }
   }, [showLogos]);
@@ -95,7 +95,7 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
             {props.children}
           </div>
         </div>
-        {ready && withCustomerLogos ? null : (
+        {ready ? null : (
           <div className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'>
             <Loader size={'large'} className={'absolute'} />
           </div>
@@ -108,7 +108,7 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
         </div>
       </div>
 
-      {ready && showLogos ? (
+      {withCustomerLogos && showLogos ? (
         <div
           className={classNames('w-full max-w-[1400px] mx-auto px-6 relative z-20 mt-8', {
             dark: isDark

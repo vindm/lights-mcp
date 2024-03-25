@@ -3,10 +3,10 @@ import { useMutation } from '@tanstack/react-query';
 import { classNames } from '#/packages/ui';
 import AuthenticationLayout from '../auth/AuthenticationLayout';
 import { useWorkspace } from '../../context/session/hooks/useWorkspace';
-import { platformOptions } from '#/src/constants/PlatformOptions';
 import { reauthenticateAdAccount } from '#/src/api/workspace';
 import { Workspace } from '../../types/Workspace';
 import fbLoginConfig from '#/src/config/fbLoginConfig';
+import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
 
 declare const FB: any;
 
@@ -51,6 +51,7 @@ const fbLogin = () => {
 
 export default function ReconnectAdAccountsScreen() {
   const [workspace, setWorkspace] = useWorkspace();
+  const platformOptions = usePlatformOptions();
 
   const reauthenticate = useMutation({
     mutationFn: async (accountId: string) => {
