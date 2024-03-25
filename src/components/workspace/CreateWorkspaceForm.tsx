@@ -154,9 +154,11 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
         />
       </FormField>
 
-      <SubmitButton isLoading={isSubmitting}>
-        {isSubmitting ? 'Creating...' : 'Create'}
-      </SubmitButton>
+      <div className={'mt-6'}>
+        <SubmitButton isLoading={isSubmitting}>
+          {isSubmitting ? 'Creating...' : 'Create'}
+        </SubmitButton>
+      </div>
     </form>
   );
 });
