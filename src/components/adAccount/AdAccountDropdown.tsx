@@ -53,6 +53,7 @@ export const AdAccountDropdown = (props: any) => {
         adModals={adModals}
         setAdModal={setAdModal}
         control={control}
+        connect={connect}
       />
 
       <Dropdown label={'Add accounts'} icon={PlusIcon} useButtonWidth type={'menu'} {...rest}>

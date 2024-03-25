@@ -76,6 +76,7 @@ export function AdAccountListController(props: AdAccountListControllerProps) {
         adModals={adModals}
         setAdModal={setAdModal}
         control={props.control}
+        connect={connect}
       />
 
       <div className={classNames('flex flex-1 flex-col', props.className)} aria-label='Sidebar'>

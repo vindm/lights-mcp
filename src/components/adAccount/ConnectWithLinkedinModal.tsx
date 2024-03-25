@@ -1,11 +1,13 @@
 'use client';
 import { useQuery } from '@tanstack/react-query';
-import { useMemo } from 'react';
-import { Control, Controller } from 'react-hook-form';
-
-import { Loader, Modal } from '#/packages/ui';
-import AdAccountsTable, { AdAccount } from '#/src/components/adAccount/AdAccountsTable';
-import { AdAccountCredentials } from '#/src/hooks/useAdAccountConnect';
+import React, { useMemo } from 'react';
+import type { Control } from 'react-hook-form';
+import type { AdAccount } from '#/src/components/adAccount/AdAccountsTable';
+import {
+  ConnectAdAccountsModal,
+  ConnectAdAccountsModalProps
+} from '#/src/components/adAccount/ConnectAdAccountsModal';
+import type { AdAccountCredentials } from '#/src/hooks/useAdAccountConnect';
 
 export interface LinkedinAdAccount extends AdAccount {
   accountId: string;
@@ -41,60 +43,33 @@ async function fetchAdAccounts(accessToken: string): Promise<LinkedinAdAccount[]
   }
 }
 
-interface ConnectWithLinkedinModalProps {
-  show: boolean;
-  setOpen: (open: boolean) => void;
-  control: Control;
+interface ConnectWithLinkedinModalProps extends Omit<ConnectAdAccountsModalProps, 'title'> {
   adCreds: AdAccountCredentials;
 }
 
 export function ConnectWithLinkedinModal(props: ConnectWithLinkedinModalProps) {
-  const { isLoading, isSuccess, data } = useQuery<LinkedinAdAccount[]>({
-    queryKey: ['fetchLinkedinAccounts', props.adCreds.accessToken],
-    queryFn: () => fetchAdAccounts(props.adCreds.accessToken ?? '')
+  const { adCreds, ...rest } = props;
+
+  const { isLoading, data } = useQuery<LinkedinAdAccount[]>({
+    queryKey: ['fetchLinkedinAccounts', adCreds.accessToken],
+    queryFn: () => fetchAdAccounts(adCreds.accessToken ?? '')
   });
 
   const adAccounts = useMemo(() => {
     return (
       data?.map((account: LinkedinAdAccount) => ({
         ...account,
-        ...props.adCreds
+        ...adCreds
       })) || []
     );
-  }, [data, props.adCreds]);
+  }, [data, adCreds]);
 
   return (
-    <Modal
-      size={'xl'}
-      show={props.show}
-      onClose={() => props.setOpen(false)}
+    <ConnectAdAccountsModal
       title={'Connect with LinkedIn'}
-      subtitle={'Choose accounts you want Superads to access.'}
-    >
-      <div className='mt-2'>
-        {isLoading && (
-          <div className={'flex justify-center items-center p-6'}>
-            <Loader />
-          </div>
-        )}
-        {isSuccess && (
-          <Controller
-            render={({ field, fieldState }) => (
-              <AdAccountsTable
-                adAccounts={adAccounts}
-                setOpen={props.setOpen}
-                field={field}
-                fieldState={fieldState}
-              />
-            )}
-            name='adAccounts'
-            control={props.control}
-            rules={{
-              validate: (value) => value?.length > 0 || 'Please select at least one ad account'
-            }}
-          />
-        )}
-      </div>
-    </Modal>
+      adAccounts={adAccounts}
+      isLoading={isLoading}
+      {...rest}
+    />
   );
 }

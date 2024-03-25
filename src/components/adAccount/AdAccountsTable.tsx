@@ -14,13 +14,14 @@ interface AdAccountsTableProps {
   fieldState: ControllerFieldState;
   setOpen: (open: boolean) => void;
 }
+
 export default function AdAccountsTable(props: AdAccountsTableProps) {
-  const accounts = props.adAccounts || [];
+  const adAccounts = props.adAccounts || [];
   const [allSelected, setAllSelected] = useState(true);
-  const [selected, setSelected] = useState(accounts.map(() => true));
+  const [selected, setSelected] = useState(adAccounts.map(() => true));
 
   const handleButchCheckboxChange = (isSelected: boolean) => {
-    setSelected(accounts.map(() => isSelected));
+    setSelected(adAccounts.map(() => isSelected));
   };
 
   const handleCheckboxChange = (index: number, isSelected: boolean) => {
@@ -34,7 +35,7 @@ export default function AdAccountsTable(props: AdAccountsTableProps) {
   };
 
   const handleSubmit = () => {
-    const value = accounts.filter((acc, i) => selected[i]);
+    const value = adAccounts.filter((acc, i) => selected[i]);
 
     props.field.onChange(value);
     props.setOpen(false);
@@ -59,7 +60,7 @@ export default function AdAccountsTable(props: AdAccountsTableProps) {
           </div>
         </div>
         <div className=''>
-          {accounts.map((adAccount: AdAccount, index) => (
+          {adAccounts.map((adAccount: AdAccount, index) => (
             <div
               key={adAccount.accountId}
               className={
