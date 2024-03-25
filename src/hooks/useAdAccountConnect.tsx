@@ -134,7 +134,7 @@ export const useAdAccountConnect = () => {
           return undefined;
       }
     },
-    [handleFacebookLogin, handleLinkedinLogin]
+    [handleFacebookLogin, handleLinkedinLogin, handleTiktokLogin]
   );
 
   return {
