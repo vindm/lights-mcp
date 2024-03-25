@@ -1,5 +1,6 @@
 'use client';
 import { useEffect } from 'react';
+import { Loader } from '#/packages/ui';
 
 const ConnectCallbackPage = ({ searchParams }: any) => {
   useEffect(() => {
@@ -16,7 +17,11 @@ const ConnectCallbackPage = ({ searchParams }: any) => {
     window.close();
   }, [searchParams.accessToken, searchParams.refreshToken]);
 
-  return null; // This page does not need to render anything
+  return (
+    <div className='flex justify-center items-center h-screen'>
+      <Loader size={'large'} />
+    </div>
+  );
 };
 
 export default ConnectCallbackPage;
