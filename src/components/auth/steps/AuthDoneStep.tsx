@@ -1,4 +1,5 @@
 'use client';
+import { cookies } from 'next/headers';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { fetchUserAttributes } from 'aws-amplify/auth';
@@ -8,7 +9,6 @@ import { useAnalytics } from '#/src/app/analytics';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { AuthRedirectingMessage } from '#/src/components/auth/AuthenticationLayout';
 import { AuthenticationFlowType } from '#/src/components/auth/AuthenticationFlowType';
-//import userflow from 'userflow.js';
 
 interface AuthDoneStepProps {
   nextUrl: string;
@@ -36,7 +36,10 @@ export default function AuthDoneStep(props: AuthDoneStepProps) {
               name: `${uAttr.given_name} ${uAttr.family_name}`,
               email: uAttr.email
             });
-            analytics.track(props.type.toString().toLowerCase());
+            analytics.track(props.type.toString().toLowerCase(), {
+              fbp: cookies().get('_fbp'),
+              fbc: cookies().get('_fbc')
+            });
           }
         })
         .then(() => backendHttpClient.get('/user/me'))
