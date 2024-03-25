@@ -14,7 +14,7 @@ export const usePlatformOptions = () => {
   return useMemo(
     () => [
       { label: 'Meta', imgSrc: metaLogo.src, value: Platform.META },
-      { label: 'Tiktok', imgSrc: tiktokLogo.src, value: Platform.TIKTOK, disabled: true },
+      { label: 'Tiktok', imgSrc: tiktokLogo.src, value: Platform.TIKTOK },
       {
         label: 'LinkedIn',
         value: Platform.LINKEDIN,
