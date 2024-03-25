@@ -56,7 +56,6 @@ export function ConnectWithLinkedinModal(props: ConnectWithLinkedinModalProps) {
   });
 
   const adAccounts = useMemo(() => {
-    return [];
     return (
       data?.map((account: LinkedinAdAccount) => ({
         ...account,
