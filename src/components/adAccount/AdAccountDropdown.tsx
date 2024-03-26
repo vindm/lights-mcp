@@ -56,7 +56,17 @@ export const AdAccountDropdown = (props: any) => {
         connect={connect}
       />
 
-      <Dropdown label={'Add accounts'} icon={PlusIcon} useButtonWidth type={'menu'} {...rest}>
+      <Dropdown
+        label={'Add accounts'}
+        icon={PlusIcon}
+        useButtonWidth
+        type={'menu'}
+        {...rest}
+        buttonProps={{
+          ...rest.buttonProps,
+          ['data-test-id']: 'add-account-dropdown'
+        }}
+      >
         <DropdownMenu items={options} />
       </Dropdown>
     </>
