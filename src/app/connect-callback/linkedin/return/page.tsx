@@ -1,13 +1,14 @@
 'use client';
 import { useEffect } from 'react';
 import { Loader } from '#/packages/ui';
+import { Platform } from '#/src/constants/Platform';
 
 const ConnectCallbackPage = ({ searchParams }: any) => {
   useEffect(() => {
     window.opener?.postMessage(
       {
         type: 'oauth',
-        platform: 'linkedin',
+        platform: Platform.LINKEDIN,
         accessToken: searchParams.accessToken,
         refreshToken: searchParams.refreshToken,
         success: Boolean(searchParams.accessToken && searchParams.refreshToken)

@@ -93,7 +93,7 @@ export const useAdAccountConnect = () => {
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.data?.type === 'oauth') {
-        if (event.data.platform === 'linkedin') {
+        if (event.data.platform === Platform.LINKEDIN) {
           if (event.data.success) {
             setAdModal(Platform.LINKEDIN, true);
             setAdCreds(Platform.LINKEDIN, {
@@ -103,7 +103,7 @@ export const useAdAccountConnect = () => {
           } else {
             console.log('Failed to connect with LinkedIn');
           }
-        } else if (event.data.platform === 'tiktok') {
+        } else if (event.data.platform === Platform.TIKTOK) {
           if (event.data.success) {
             setAdModal(Platform.TIKTOK, true);
             setAdCreds(Platform.TIKTOK, { accessToken: event.data.accessToken });

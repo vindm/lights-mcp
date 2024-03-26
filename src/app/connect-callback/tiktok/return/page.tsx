@@ -1,13 +1,14 @@
 'use client';
 import { useEffect } from 'react';
 import { Loader } from '#/packages/ui';
+import { Platform } from '#/src/constants/Platform';
 
 const ConnectCallbackPage = ({ searchParams }: any) => {
   useEffect(() => {
     window.opener?.postMessage(
       {
         type: 'oauth',
-        platform: 'tiktok',
+        platform: Platform.TIKTOK,
         accessToken: searchParams.accessToken,
         success: Boolean(searchParams.accessToken)
       },
