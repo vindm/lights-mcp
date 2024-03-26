@@ -1,7 +1,8 @@
-import { useState, useCallback, useEffect } from 'react';
-import { Platform } from '#/src/constants/Platform';
+import { useCallback, useEffect, useState } from 'react';
 import fbLoginConfig from '#/src/config/fbLoginConfig';
 import linkedinLoginConfig from '#/src/config/linkedinLoginConfig';
+import tiktokLoginConfig from '#/src/config/tiktokLoginConfig';
+import { Platform } from '#/src/constants/Platform';
 
 declare const FB: any;
 
@@ -75,10 +76,24 @@ export const useAdAccountConnect = () => {
     );
   }, []);
 
+  const handleTiktokLogin = useCallback(() => {
+    const width = 500;
+    const height = 600;
+    // Center popup window relative to the current window
+    const left = window.innerWidth / 2 - width / 2 + window.screenX;
+    const top = window.innerHeight / 2 - height / 2 + window.screenY;
+
+    window.open(
+      `https://business-api.tiktok.com/portal/auth?app_id=${tiktokLoginConfig.app_id}&response_type=code&redirect_uri=${encodeURIComponent(tiktokLoginConfig.redirect_uri)}`,
+      'authWindow',
+      `width=${width},height=${height},top=${top},left=${left},scrollbars=yes,resizable=yes`
+    );
+  }, []);
+
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.data?.type === 'oauth') {
-        if (event.data.platform === 'linkedin') {
+        if (event.data.platform === Platform.LINKEDIN) {
           if (event.data.success) {
             setAdModal(Platform.LINKEDIN, true);
             setAdCreds(Platform.LINKEDIN, {
@@ -87,6 +102,13 @@ export const useAdAccountConnect = () => {
             });
           } else {
             console.log('Failed to connect with LinkedIn');
+          }
+        } else if (event.data.platform === Platform.TIKTOK) {
+          if (event.data.success) {
+            setAdModal(Platform.TIKTOK, true);
+            setAdCreds(Platform.TIKTOK, { accessToken: event.data.accessToken });
+          } else {
+            console.log('Failed to connect with TikTok');
           }
         }
       }
@@ -106,11 +128,13 @@ export const useAdAccountConnect = () => {
           return handleFacebookLogin();
         case Platform.LINKEDIN:
           return handleLinkedinLogin();
+        case Platform.TIKTOK:
+          return handleTiktokLogin();
         default:
           return undefined;
       }
     },
-    [handleFacebookLogin, handleLinkedinLogin]
+    [handleFacebookLogin, handleLinkedinLogin, handleTiktokLogin]
   );
 
   return {
