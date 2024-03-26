@@ -81,7 +81,12 @@ export default function AdAccountsTable(props: AdAccountsTableProps) {
         </div>
       </div>
       <div className={'flex justify-end mt-4'}>
-        <Button type='button' color='secondary' onClick={handleSubmit}>
+        <Button
+          type='button'
+          color='secondary'
+          onClick={handleSubmit}
+          data-test-id={'connect-accounts-submit'}
+        >
           Connect
         </Button>
       </div>

@@ -122,7 +122,11 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
                       const platform = platformOptions.find((it) => it.value == adAccount?.type);
 
                       return (
-                        <div key={adAccount.accountId} className={'flex items-center gap-x-2'}>
+                        <div
+                          key={adAccount.accountId}
+                          className={'flex items-center gap-x-2'}
+                          data-test-id={`connected-acc-${adAccount.accountId}`}
+                        >
                           <div>
                             <img className='w-4 h-4 mr-0.5' src={platform?.imgSrc} />
                           </div>
