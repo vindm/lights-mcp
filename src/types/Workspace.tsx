@@ -8,6 +8,7 @@ export type AdsAccount = {
   adsAccountName: string;
   airbyteSourceId: string;
   workspaceId: string;
+  userId?: string;
   accessToken: string;
   expiredSession: boolean;
   lastSync: number;

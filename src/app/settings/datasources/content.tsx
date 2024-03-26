@@ -2,12 +2,11 @@
 import React, { useCallback } from 'react';
 import { Spinner } from '#/packages/ui';
 import { useSyncAdAccounts } from '#/src/api/workspace';
-import { useAdAccountsQuery } from '#/src/queries/useAdAccountsQuery';
-import { DataSourceForm } from '#/src/components/workspace/DataSourceForm';
-import { PageHeader } from '#/src/components/Page/PageHeader';
 import { useAnalytics } from '#/src/app/analytics';
 import { AdAccountList } from '#/src/components/AdAccountList/AdAccountList';
-import { PageSection } from '#/src/components/Page/PageSection';
+import { PageHeader } from '#/src/components/Page/PageHeader';
+import { DataSourceForm } from '#/src/components/workspace/DataSourceForm';
+import { useAdAccountsQuery } from '#/src/queries/useAdAccountsQuery';
 
 export function PageContent() {
   const { data, isLoading, isSuccess } = useAdAccountsQuery();
@@ -18,6 +17,7 @@ export function PageContent() {
     if (form.adAccounts?.length) {
       analytics.track('adAccount.create');
     }
+
     return syncAdAccount.mutateAsync(form);
   }, []);
 
@@ -38,9 +38,7 @@ export function PageContent() {
           <p className='font-normal text-xs mr-2 mb-1'>
             Connect your accounts to perform queries in less than a second
           </p>
-          {/*<PageSection title={'Connect your Ad Accounts'}>*/}
           {isSuccess && <DataSourceForm formHandler={formHandler} adAccounts={data} />}
-          {/*</PageSection>*/}
         </div>
       </div>
     </div>

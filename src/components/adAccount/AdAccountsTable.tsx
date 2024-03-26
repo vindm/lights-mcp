@@ -2,21 +2,24 @@ import { useEffect, useState } from 'react';
 import { ControllerFieldState, ControllerRenderProps, FieldValues } from 'react-hook-form';
 
 import { Button, Checkbox } from '#/packages/ui';
+import { AdsAccount } from '#/src/types/Workspace';
 
 export interface AdAccount {
   accountId: string;
   name: string;
 }
 
-interface AdAccountsTableProps {
+export interface AdAccountsTableProps {
   adAccounts: AdAccount[];
   field: ControllerRenderProps<FieldValues, any>;
   fieldState: ControllerFieldState;
+  prepare: (adAccounts: AdAccount[]) => Array<AdAccount | AdsAccount>;
   setOpen: (open: boolean) => void;
 }
 
 export default function AdAccountsTable(props: AdAccountsTableProps) {
   const adAccounts = props.adAccounts || [];
+  const prepare = props.prepare;
   const [allSelected, setAllSelected] = useState(true);
   const [selected, setSelected] = useState(adAccounts.map(() => true));
 
@@ -36,8 +39,9 @@ export default function AdAccountsTable(props: AdAccountsTableProps) {
 
   const handleSubmit = () => {
     const value = adAccounts.filter((acc, i) => selected[i]);
+    const finalValue = prepare(value);
 
-    props.field.onChange(value);
+    props.field.onChange(finalValue);
     props.setOpen(false);
   };
 

@@ -1,39 +1,28 @@
 'use client';
 import { useMemo } from 'react';
-
+import type { Control } from 'react-hook-form';
 import { IMenuItem, Menu, classNames } from '#/packages/ui';
 import AdModals from '#/src/components/adAccount/AdModals';
 import { useAdAccountConnect } from '#/src/hooks/useAdAccountConnect';
 import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
+import type { AdsAccount } from '#/src/types/Workspace';
 
 type AdAccountListControllerProps = {
   className?: string;
-  control: any;
-  value?: Array<any>;
+  control: Control;
+  value?: Array<AdsAccount>;
 };
 
 export function AdAccountListController(props: AdAccountListControllerProps) {
   const platformOptions = usePlatformOptions();
   const { adModals, setAdModal, adCredsMap, connect } = useAdAccountConnect();
 
-  const adAccounts = useMemo(
-    () =>
-      platformOptions.map((item) => ({
-        name: item.label,
-        key: item.value,
-        icon: item.imgSrc,
-        disabled: item.disabled,
-        onClick: () => connect(item.value)
-      })),
-    [connect, platformOptions]
-  );
-
   const options: IMenuItem[] = useMemo(() => {
-    return adAccounts.map((item) => {
-      const connected = (props.value || []).findIndex((it) => it.type == item.key) != -1;
+    return platformOptions.map((item) => {
+      const connected = (props.value || []).findIndex((it) => it.type == item.value) != -1;
 
       return {
-        id: item.key,
+        id: item.value,
         label: (
           <div
             className={classNames(
@@ -41,7 +30,7 @@ export function AdAccountListController(props: AdAccountListControllerProps) {
               item.disabled ? 'opacity-50' : ''
             )}
           >
-            {item.name}
+            {item.label}
             {connected ? (
               <span
                 className='ml-auto w-9 min-w-max whitespace-nowrap rounded-full bg-white px-2.5 py-0.5 text-center text-xs font-medium leading-5 text-gray-600 ring-1 ring-inset ring-gray-200'
@@ -54,7 +43,7 @@ export function AdAccountListController(props: AdAccountListControllerProps) {
         ),
         icon: (
           <img
-            src={item.icon}
+            src={item.imgSrc}
             className={classNames(
               'text-gray-400 group-hover:text-indigo-600',
               'h-5 w-5 shrink-0',
@@ -64,10 +53,10 @@ export function AdAccountListController(props: AdAccountListControllerProps) {
           />
         ),
         buttonProps: { isStatic: item.disabled || connected },
-        onClick: item.onClick
+        onClick: () => connect(item.value)
       };
     });
-  }, [adAccounts, props.value]);
+  }, [platformOptions, props.value]);
 
   return (
     <>

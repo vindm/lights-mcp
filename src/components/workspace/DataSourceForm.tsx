@@ -2,21 +2,16 @@ import React, { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { classNames } from '#/packages/ui';
 import { AdAccountGridController } from '#/src/components/adAccount/AdAccountGridController';
-import { PageSection } from '#/src/components/Page/PageSection';
 
 export function DataSourceForm(props) {
-  const { label = 'Connect your Ad Accounts' } = props;
   const {
-    register,
     watch,
     control,
     handleSubmit,
-    reset,
     formState: { errors, isSubmitting }
   } = useForm({ defaultValues: { adAccounts: props.adAccounts } });
 
   useEffect(() => {
-    // TypeScript users
     const subscription = watch(() => handleSubmit(props.formHandler)());
     return () => subscription.unsubscribe();
   }, [handleSubmit, watch]);

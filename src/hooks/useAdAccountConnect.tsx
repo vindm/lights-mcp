@@ -11,6 +11,7 @@ export type AdModals = Record<Platform, boolean>;
 export interface AdAccountCredentials {
   accessToken?: string;
   refreshToken?: string;
+  userId?: string | number;
 }
 
 export type AdAccountsCredentialsMap = Record<Platform, AdAccountCredentials>;
@@ -50,9 +51,13 @@ export const useAdAccountConnect = () => {
   const handleFacebookLogin = useCallback(() => {
     FB.login(
       (response: FacebookData) => {
+        console.log('response', response);
         if (response.status === 'connected') {
           setAdModal(Platform.META, true);
-          setAdCreds(Platform.META, { accessToken: response.authResponse.accessToken });
+          setAdCreds(Platform.META, {
+            userId: response.authResponse.userID,
+            accessToken: response.authResponse.accessToken
+          });
           console.log('Logged in.');
         } else {
           console.log('Not logged in.');
@@ -92,24 +97,26 @@ export const useAdAccountConnect = () => {
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
-      if (event.data?.type === 'oauth') {
-        if (event.data.platform === Platform.LINKEDIN) {
-          if (event.data.success) {
-            setAdModal(Platform.LINKEDIN, true);
-            setAdCreds(Platform.LINKEDIN, {
-              accessToken: event.data.accessToken,
-              refreshToken: event.data.refreshToken
-            });
-          } else {
-            console.log('Failed to connect with LinkedIn');
-          }
-        } else if (event.data.platform === Platform.TIKTOK) {
-          if (event.data.success) {
-            setAdModal(Platform.TIKTOK, true);
-            setAdCreds(Platform.TIKTOK, { accessToken: event.data.accessToken });
-          } else {
-            console.log('Failed to connect with TikTok');
-          }
+      if (event.data?.type !== 'oauth') {
+        return;
+      }
+
+      if (event.data.platform === Platform.LINKEDIN) {
+        if (event.data.success) {
+          setAdModal(Platform.LINKEDIN, true);
+          setAdCreds(Platform.LINKEDIN, {
+            accessToken: event.data.accessToken,
+            refreshToken: event.data.refreshToken
+          });
+        } else {
+          console.log('Failed to connect with LinkedIn');
+        }
+      } else if (event.data.platform === Platform.TIKTOK) {
+        if (event.data.success) {
+          setAdModal(Platform.TIKTOK, true);
+          setAdCreds(Platform.TIKTOK, { accessToken: event.data.accessToken });
+        } else {
+          console.log('Failed to connect with TikTok');
         }
       }
     };

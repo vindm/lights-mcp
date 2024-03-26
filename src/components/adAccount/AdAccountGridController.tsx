@@ -1,72 +1,53 @@
 'use client';
-import { useMemo } from 'react';
-
+import { Control } from 'react-hook-form';
 import { Button, classNames } from '#/packages/ui';
-import { useGetAdAccountsImportStatus } from '#/src/api/workspace';
 import AdModals from '#/src/components/adAccount/AdModals';
 import { useAdAccountConnect } from '#/src/hooks/useAdAccountConnect';
 import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
 
 type AdAccountListControllerProps = {
   className?: string;
-  control: any;
+  control: Control<{ adAccounts: any }, any>;
   value?: Array<any>;
 };
 
 export function AdAccountGridController(props: AdAccountListControllerProps) {
-  const workAdAccountImportQuery = useGetAdAccountsImportStatus();
+  const { value: connectedAccounts, control, className } = props;
+
   const platformOptions = usePlatformOptions();
-
   const { adModals, setAdModal, adCredsMap, connect } = useAdAccountConnect();
-
-  const adAccounts = useMemo(
-    () =>
-      platformOptions.map((item) => ({
-        name: item.label,
-        key: item.value,
-        icon: item.imgSrc,
-        disabled: item.disabled
-      })),
-    [platformOptions]
-  );
 
   return (
     <>
       <AdModals
-        adCredsMap={adCredsMap}
         adModals={adModals}
+        adCredsMap={adCredsMap}
         setAdModal={setAdModal}
-        control={props.control}
+        control={control}
         connect={connect}
+        connectedAccounts={connectedAccounts}
       />
 
-      <div className={classNames('flex flex-1 w-full', props.className)} aria-label='Sidebar'>
+      <div className={classNames('flex flex-1 w-full', className)} aria-label='Sidebar'>
         <ul
           role='list'
           className='flex flex-col w-full bg-white rounded divide-primary-1 divide-y-2'
         >
-          {adAccounts.map((item) => {
-            const connected = (props.value || []).find((it) => it.type == item.key);
-            const imported =
-              connected && workAdAccountImportQuery?.data?.find((it) => it.id === connected.id);
-
+          {platformOptions.map((item) => {
             return (
               <li
-                key={item.name}
+                key={item.value}
                 className={classNames(
                   'relative flex items-center w-full gap-x-2 p-4',
-                  // 'border border-neutral-2',
-                  // item.disabled ? 'opacity-50' : '',
                   !item.disabled && 'hover:bg-neutral-2'
-                  // connected ? 'bg-gray-100' : ''
                 )}
               >
-                <img src={item.icon} className={'h-6 w-6'} />
+                <img src={item.imgSrc} className={'h-6 w-6'} />
                 <div className={'flex flex-1 gap-x-1'}>
                   <span
                     className={'text-sm text-gray-900 font-semibold text-center tracking-wider'}
                   >
-                    {item.name.toUpperCase()}
+                    {item.label.toUpperCase()}
                   </span>
                 </div>
 
@@ -80,38 +61,12 @@ export function AdAccountGridController(props: AdAccountListControllerProps) {
                       justify={'center'}
                       isDisabled={item.disabled}
                       color={'secondary'}
-                      onClick={() => connect(item.key)}
+                      onClick={() => connect(item.value)}
                     >
                       Connect
                     </Button>
                   )}
                 </div>
-
-                {/*{false && connected ? (*/}
-                {/*  <div>*/}
-                {/*    <span*/}
-                {/*      className='h-[38px] flex gap-x-2 items-center font-semibold'*/}
-                {/*      aria-hidden='true'*/}
-                {/*    >*/}
-                {/*      <CheckCircleIcon className={'w-6 h-6 text-green-400'} />*/}
-                {/*      <div className={'flex flex-col'}>*/}
-                {/*        <span>{connected.adsAccountName}</span>*/}
-                {/*        <span className={'text-xs text-gray-500'}>{connected.adsAccountId}</span>*/}
-                {/*      </div>*/}
-                {/*    </span>*/}
-                {/*  </div>*/}
-                {/*) : (*/}
-                {/*  <Button*/}
-                {/*    clickArea*/}
-                {/*    size={'sm'}*/}
-                {/*    justify={'center'}*/}
-                {/*    isDisabled={item.disabled}*/}
-                {/*    color={'secondary'}*/}
-                {/*    onClick={item.onClick}*/}
-                {/*  >*/}
-                {/*    Connect*/}
-                {/*  </Button>*/}
-                {/*)}*/}
               </li>
             );
           })}

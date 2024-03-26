@@ -1,16 +1,20 @@
 import React from 'react';
 import { Control, Controller } from 'react-hook-form';
 import { Alert, Button, Loader, Modal } from '#/packages/ui';
-import AdAccountsTable, { AdAccount } from '#/src/components/adAccount/AdAccountsTable';
+import AdAccountsTable, {
+  AdAccount,
+  AdAccountsTableProps
+} from '#/src/components/adAccount/AdAccountsTable';
 
 export interface ConnectAdAccountsModalProps {
   adAccounts?: AdAccount[];
-  control: Control;
+  control: Control<{ adAccounts: any }, any>;
   title: React.ReactNode;
   subtitle?: React.ReactNode;
   show: boolean;
   isLoading?: boolean;
   setOpen: (isOpen: boolean) => void;
+  prepare: AdAccountsTableProps['prepare'];
   reconnect: () => void;
 }
 
@@ -23,6 +27,7 @@ export function ConnectAdAccountsModal(props: ConnectAdAccountsModalProps) {
     setOpen,
     reconnect,
     control,
+    prepare,
     isLoading
   } = props;
 
@@ -57,6 +62,7 @@ export function ConnectAdAccountsModal(props: ConnectAdAccountsModalProps) {
             render={({ field, fieldState }) => (
               <AdAccountsTable
                 adAccounts={adAccounts}
+                prepare={prepare}
                 setOpen={setOpen}
                 field={field}
                 fieldState={fieldState}
