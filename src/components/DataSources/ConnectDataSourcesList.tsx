@@ -1,21 +1,24 @@
 'use client';
-import { Control } from 'react-hook-form';
+import React from 'react';
 import { Button, classNames } from '#/packages/ui';
-import AdModals from '#/src/components/adAccount/AdModals';
+import { AdModalProps, AdModals } from '#/src/components/adAccount/AdModals';
 import { useAdAccountConnect } from '#/src/hooks/useAdAccountConnect';
 import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
+import type { AdsAccount } from '#/src/types/Workspace';
 
-type AdAccountListControllerProps = {
+type ConnectDataSourcesListProps = {
   className?: string;
-  control: Control<{ adAccounts: any }, any>;
-  value?: Array<any>;
+  submit: AdModalProps['submit'];
+  value?: AdsAccount[];
 };
 
-export function AdAccountGridController(props: AdAccountListControllerProps) {
-  const { value: connectedAccounts, control, className } = props;
+export const ConnectDataSourcesList: React.FC<ConnectDataSourcesListProps> = (props) => {
+  const { className, value: connectedAccounts, submit } = props;
 
   const platformOptions = usePlatformOptions();
-  const { adModals, setAdModal, adCredsMap, connect } = useAdAccountConnect();
+  const { adModals, setAdModal, adCredsMap, connect } = useAdAccountConnect({
+    source: 'data-sources'
+  });
 
   return (
     <>
@@ -23,7 +26,7 @@ export function AdAccountGridController(props: AdAccountListControllerProps) {
         adModals={adModals}
         adCredsMap={adCredsMap}
         setAdModal={setAdModal}
-        control={control}
+        submit={submit}
         connect={connect}
         connectedAccounts={connectedAccounts}
       />
@@ -38,7 +41,7 @@ export function AdAccountGridController(props: AdAccountListControllerProps) {
               <li
                 key={item.value}
                 className={classNames(
-                  'relative flex items-center w-full gap-x-2 p-4',
+                  'relative flex items-center w-full gap-x-3 p-4',
                   !item.disabled && 'hover:bg-neutral-2'
                 )}
               >
@@ -47,7 +50,7 @@ export function AdAccountGridController(props: AdAccountListControllerProps) {
                   <span
                     className={'text-sm text-gray-900 font-semibold text-center tracking-wider'}
                   >
-                    {item.label.toUpperCase()}
+                    {item.label}
                   </span>
                 </div>
 
@@ -74,4 +77,4 @@ export function AdAccountGridController(props: AdAccountListControllerProps) {
       </div>
     </>
   );
-}
+};

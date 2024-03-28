@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import fbLoginConfig from '#/src/config/fbLoginConfig';
 import linkedinLoginConfig from '#/src/config/linkedinLoginConfig';
 import tiktokLoginConfig from '#/src/config/tiktokLoginConfig';
@@ -9,9 +9,8 @@ declare const FB: any;
 export type AdModals = Record<Platform, boolean>;
 
 export interface AdAccountCredentials {
-  accessToken?: string;
+  accessToken: string;
   refreshToken?: string;
-  userId?: string | number;
 }
 
 export type AdAccountsCredentialsMap = Record<Platform, AdAccountCredentials>;
@@ -28,7 +27,18 @@ type FacebookData = {
   status: 'connected' | 'not_authorized' | 'unknown';
 };
 
-export const useAdAccountConnect = () => {
+export const useAdAccountConnect = (props: { source?: string } = {}) => {
+  const { source } = props;
+
+  const id = useId();
+  const state = useMemo(
+    () => ({
+      source: source || id
+    }),
+    [source, id]
+  );
+  const stateStr = JSON.stringify(state);
+
   const [adModals, setAdModals] = useState<AdModals>({} as AdModals);
   const [adCredsMap, setAdCredsMap] = useState<AdAccountsCredentialsMap>(
     {} as AdAccountsCredentialsMap
@@ -51,11 +61,9 @@ export const useAdAccountConnect = () => {
   const handleFacebookLogin = useCallback(() => {
     FB.login(
       (response: FacebookData) => {
-        console.log('response', response);
         if (response.status === 'connected') {
           setAdModal(Platform.META, true);
           setAdCreds(Platform.META, {
-            userId: response.authResponse.userID,
             accessToken: response.authResponse.accessToken
           });
           console.log('Logged in.');
@@ -75,11 +83,11 @@ export const useAdAccountConnect = () => {
     const top = window.innerHeight / 2 - height / 2 + window.screenY;
 
     window.open(
-      `https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=${linkedinLoginConfig.client_id}&redirect_uri=${encodeURIComponent(linkedinLoginConfig.redirect_uri)}&scope=${linkedinLoginConfig.scope}`,
+      `https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=${linkedinLoginConfig.client_id}&redirect_uri=${encodeURIComponent(`${linkedinLoginConfig.redirect_uri}`)}&scope=${linkedinLoginConfig.scope}&state=${stateStr}`,
       'authWindow',
       `width=${width},height=${height},top=${top},left=${left},scrollbars=yes,resizable=yes`
     );
-  }, []);
+  }, [stateStr]);
 
   const handleTiktokLogin = useCallback(() => {
     const width = 500;
@@ -89,15 +97,19 @@ export const useAdAccountConnect = () => {
     const top = window.innerHeight / 2 - height / 2 + window.screenY;
 
     window.open(
-      `https://business-api.tiktok.com/portal/auth?app_id=${tiktokLoginConfig.app_id}&response_type=code&redirect_uri=${encodeURIComponent(tiktokLoginConfig.redirect_uri)}`,
+      `https://business-api.tiktok.com/portal/auth?app_id=${tiktokLoginConfig.app_id}&response_type=code&redirect_uri=${encodeURIComponent(`${tiktokLoginConfig.redirect_uri}`)}&state=${stateStr}`,
       'authWindow',
       `width=${width},height=${height},top=${top},left=${left},scrollbars=yes,resizable=yes`
     );
-  }, []);
+  }, [stateStr]);
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.data?.type !== 'oauth') {
+        return;
+      }
+
+      if (event.data?.state?.source && event.data.state.source !== state.source) {
         return;
       }
 
@@ -111,7 +123,7 @@ export const useAdAccountConnect = () => {
         } else {
           console.log('Failed to connect with LinkedIn');
         }
-      } else if (event.data.platform === Platform.TIKTOK) {
+      } else if (event.data.platform === Platform.TIKTOK || event.data.platform === 'TIKTOK') {
         if (event.data.success) {
           setAdModal(Platform.TIKTOK, true);
           setAdCreds(Platform.TIKTOK, { accessToken: event.data.accessToken });
@@ -126,7 +138,7 @@ export const useAdAccountConnect = () => {
     return () => {
       window.removeEventListener('message', onMessage);
     };
-  }, [setAdModal, setAdCreds]);
+  }, [setAdModal, setAdCreds, state]);
 
   const connect = useCallback(
     (platform: Platform) => {

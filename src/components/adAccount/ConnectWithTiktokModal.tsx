@@ -1,48 +1,40 @@
 'use client';
 import { useQuery } from '@tanstack/react-query';
 import React, { useMemo } from 'react';
-import type { AdAccount } from '#/src/components/adAccount/AdAccountsTable';
+import { ConnectAdAccountRequest } from '#/src/api/workspace';
 import {
   ConnectAdAccountsModal,
   ConnectAdAccountsModalProps
 } from '#/src/components/adAccount/ConnectAdAccountsModal';
+import { Platform } from '#/src/constants/Platform';
 import type { AdAccountCredentials } from '#/src/hooks/useAdAccountConnect';
 
-export interface TiktokAdAccount extends AdAccount {
-  accountId: string;
-  name: string;
-  type: string;
+export type ConnectTiktokAdAccountRequest = Omit<ConnectAdAccountRequest, 'type' | 'accessToken'>;
+
+interface ConnectWithTiktokModalProps extends Omit<ConnectAdAccountsModalProps, 'title'> {
+  adCreds: AdAccountCredentials;
 }
 
-async function fetchTiktokAdAccounts(accessToken: string): Promise<TiktokAdAccount[]> {
+async function fetchTiktokAdAccounts(
+  accessToken: string
+): Promise<ConnectTiktokAdAccountRequest[]> {
   try {
-    const [adAccountDataResponse, accountDataResponse] = await Promise.all([
-      fetch('/api/tiktok/open_api/v1.3/oauth2/advertiser/get/', {
-        method: 'GET',
-        headers: {
-          Authorization: accessToken
-        }
-      }),
-      fetch('/api/tiktok/open_api/v1.3/user/info/', {
-        method: 'GET',
-        headers: {
-          Authorization: accessToken
-        }
-      })
-    ]);
+    const adAccountDataResponse = await fetch('/api/tiktok/open_api/v1.3/oauth2/advertiser/get/', {
+      method: 'GET',
+      headers: {
+        Authorization: accessToken
+      }
+    });
 
-    if (!adAccountDataResponse.ok || !accountDataResponse.ok) {
+    if (!adAccountDataResponse.ok) {
       throw new Error('Network response was not ok');
     }
 
     const adAccountData = await adAccountDataResponse.json();
-    const accountData = await accountDataResponse.json();
 
     return adAccountData.data.list.map((account: any) => ({
       accountId: account.advertiser_id,
-      userId: accountData.data.core_user_id,
-      name: account.advertiser_name,
-      type: 'TIKTOK_ADS'
+      name: account.advertiser_name
     }));
   } catch (error) {
     console.error('Error fetching Tiktok ad accounts:', error);
@@ -50,30 +42,27 @@ async function fetchTiktokAdAccounts(accessToken: string): Promise<TiktokAdAccou
   }
 }
 
-interface ConnectWithTiktokModalProps extends Omit<ConnectAdAccountsModalProps, 'title'> {
-  adCreds: AdAccountCredentials;
-}
-
 export function ConnectWithTiktokModal(props: ConnectWithTiktokModalProps) {
   const { adCreds, ...rest } = props;
 
-  const { isLoading, data } = useQuery<TiktokAdAccount[]>({
+  const { isLoading, data } = useQuery<ConnectTiktokAdAccountRequest[]>({
     queryKey: ['fetchTiktokAccounts', adCreds.accessToken],
     queryFn: () => fetchTiktokAdAccounts(adCreds.accessToken ?? '')
   });
 
-  const adAccounts = useMemo(() => {
+  const adAccounts = useMemo<ConnectAdAccountRequest[]>(() => {
     return (
-      data?.map((account: TiktokAdAccount) => ({
+      data?.map((account) => ({
         ...account,
-        ...adCreds
+        accessToken: adCreds.accessToken,
+        type: Platform.TIKTOK
       })) || []
     );
   }, [data, adCreds]);
 
   return (
     <ConnectAdAccountsModal
-      title={'Connect with Tiktok'}
+      title={'Connect with TikTok'}
       adAccounts={adAccounts}
       isLoading={isLoading}
       {...rest}

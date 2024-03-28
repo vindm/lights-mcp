@@ -1,11 +1,11 @@
-import React from 'react';
-import { useMutation } from '@tanstack/react-query';
-import { Button, ButtonProps } from '#/packages/ui';
-import { AdsAccount, Workspace } from '#/src/types/Workspace';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { fbLogin } from '#/src/utils/loginToFacebook';
-import { reauthenticateAdAccount } from '#/src/api/workspace';
 import { ExclamationTriangleIcon } from '@heroicons/react/24/outline';
+import { useMutation } from '@tanstack/react-query';
+import React from 'react';
+import { Button, ButtonProps } from '#/packages/ui';
+import { reauthenticateAdAccount } from '#/src/api/workspace';
+import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { AdsAccount, Workspace } from '#/src/types/Workspace';
+import { fbLogin } from '#/src/utils/loginToFacebook';
 
 export const AdAccountExpired: React.FC<{
   adAccount?: AdsAccount;
@@ -13,9 +13,9 @@ export const AdAccountExpired: React.FC<{
   const { adAccount } = props;
 
   return (
-    <div className='w-full flex gap-3 items-center justify-start relative py-4'>
-      <div className={'flex flex-1 gap-3 items-center justify-start relative'}>
-        <ExclamationTriangleIcon className={'w-4 h-4 text-red-500'} />
+    <div className='w-full flex gap-3 items-center justify-start relative'>
+      <div className={'flex gap-3 items-center justify-start relative'}>
+        <ExclamationTriangleIcon className={'w-4 h-4 text-red-500 shrink-0'} />
         <span className='text-xs text-red-500 font-medium'>Session expired!</span>
       </div>
       <ReauthenticateMetaButton adAccountId={adAccount.id} />
@@ -49,6 +49,7 @@ const ReauthenticateMetaButton: React.FC<
   return (
     <Button
       color={'secondary'}
+      weight={'outline'}
       clickArea
       tip={{
         content: 'Your ad account have an expired session. Click to reconnect',

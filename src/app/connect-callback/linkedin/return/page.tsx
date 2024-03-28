@@ -9,6 +9,7 @@ const ConnectCallbackPage = ({ searchParams }: any) => {
       {
         type: 'oauth',
         platform: Platform.LINKEDIN,
+        sid: searchParams.sid,
         accessToken: searchParams.accessToken,
         refreshToken: searchParams.refreshToken,
         success: Boolean(searchParams.accessToken && searchParams.refreshToken)

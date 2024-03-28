@@ -1,33 +1,28 @@
 import React from 'react';
-import { Control, Controller } from 'react-hook-form';
 import { Alert, Button, Loader, Modal } from '#/packages/ui';
-import AdAccountsTable, {
-  AdAccount,
-  AdAccountsTableProps
-} from '#/src/components/adAccount/AdAccountsTable';
+import { ConnectAdAccountRequest } from '#/src/api/workspace';
+import { AdAccountsTable, AdAccountsTableProps } from '#/src/components/adAccount/AdAccountsTable';
 
 export interface ConnectAdAccountsModalProps {
-  adAccounts?: AdAccount[];
-  control: Control<{ adAccounts: any }, any>;
+  adAccounts?: ConnectAdAccountRequest[];
   title: React.ReactNode;
   subtitle?: React.ReactNode;
   show: boolean;
   isLoading?: boolean;
   setOpen: (isOpen: boolean) => void;
-  prepare: AdAccountsTableProps['prepare'];
+  submit: AdAccountsTableProps['submit'];
   reconnect: () => void;
 }
 
 export function ConnectAdAccountsModal(props: ConnectAdAccountsModalProps) {
   const {
     adAccounts,
+    submit,
+    show,
     title,
     subtitle = 'Choose accounts you want Superads to access.',
-    show,
     setOpen,
     reconnect,
-    control,
-    prepare,
     isLoading
   } = props;
 
@@ -58,22 +53,7 @@ export function ConnectAdAccountsModal(props: ConnectAdAccountsModalProps) {
           </div>
         ) : null}
         {adAccounts?.length ? (
-          <Controller
-            render={({ field, fieldState }) => (
-              <AdAccountsTable
-                adAccounts={adAccounts}
-                prepare={prepare}
-                setOpen={setOpen}
-                field={field}
-                fieldState={fieldState}
-              />
-            )}
-            name='adAccounts'
-            control={control}
-            rules={{
-              validate: (value) => value?.length > 0 || 'Please select at least one ad account'
-            }}
-          />
+          <AdAccountsTable adAccounts={adAccounts} setOpen={setOpen} submit={submit} />
         ) : null}
       </div>
     </Modal>

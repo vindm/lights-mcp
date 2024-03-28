@@ -1,11 +1,11 @@
-import React from 'react';
+import { HydrationBoundary, dehydrate } from '@tanstack/react-query';
 import { cookies } from 'next/headers';
-import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
-import getQueryClient from '#/src/utils/getQueryClient';
+import React from 'react';
 import { WithUserAuthRequired } from '#/src/api/session/user';
 import { getSessionWorkspace } from '#/src/api/session/workspace';
-import SelectWorkspaceScreen from '#/src/components/workspace/SelectWorkspaceScreen';
 import PageLayout from '#/src/components/Page/PageLayout';
+import SelectWorkspaceScreen from '#/src/components/workspace/SelectWorkspaceScreen';
+import getQueryClient from '#/src/utils/getQueryClient';
 import { SidebarMenu } from './menu';
 
 interface LayoutProps {

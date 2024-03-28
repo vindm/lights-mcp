@@ -10,6 +10,16 @@ export async function GET(req: NextRequest) {
 
   const url = new URL(req.url);
   const code = url.searchParams.get('code');
+  const stateString = url.searchParams.get('state');
+
+  let state;
+  try {
+    state = JSON.parse(stateString || '');
+  } catch (e) {
+    state = {};
+  }
+
+  console.log(url, url.searchParams);
 
   try {
     const response = await axios.post('https://www.linkedin.com/oauth/v2/accessToken', null, {
@@ -32,6 +42,6 @@ export async function GET(req: NextRequest) {
   }
 
   return redirect(
-    `/connect-callback/linkedin/return?accessToken=${accessToken}&refreshToken=${refreshToken}`
+    `/connect-callback/linkedin/return?accessToken=${accessToken}&refreshToken=${refreshToken}&sid=${state.sid}`
   );
 }

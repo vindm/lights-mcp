@@ -1,9 +1,11 @@
+import { Platform } from '#/src/constants/Platform';
+
 export type AdsAccount = {
   id: string;
   createdAt: number;
   updatedAt: number;
   deletedAt: number | null;
-  type: string;
+  type: Platform;
   adsAccountId: string;
   adsAccountName: string;
   airbyteSourceId: string;

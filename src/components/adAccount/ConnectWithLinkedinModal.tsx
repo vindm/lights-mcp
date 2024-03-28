@@ -1,21 +1,21 @@
 'use client';
 import { useQuery } from '@tanstack/react-query';
 import React, { useMemo } from 'react';
-import type { AdAccount } from '#/src/components/adAccount/AdAccountsTable';
+import { ConnectAdAccountRequest } from '#/src/api/workspace';
 import {
   ConnectAdAccountsModal,
   ConnectAdAccountsModalProps
 } from '#/src/components/adAccount/ConnectAdAccountsModal';
+import { Platform } from '#/src/constants/Platform';
 import type { AdAccountCredentials } from '#/src/hooks/useAdAccountConnect';
 
-export interface LinkedinAdAccount extends AdAccount {
-  accountId: string;
-  accountStatus: string;
-  name: string;
-  type: string;
+export type ConnectLinkedinAdAccountRequest = Omit<ConnectAdAccountRequest, 'type' | 'accessToken'>;
+
+interface ConnectWithLinkedinModalProps extends Omit<ConnectAdAccountsModalProps, 'title'> {
+  adCreds: AdAccountCredentials;
 }
 
-async function fetchAdAccounts(accessToken: string): Promise<LinkedinAdAccount[]> {
+async function fetchAdAccounts(accessToken: string): Promise<ConnectLinkedinAdAccountRequest[]> {
   try {
     const response = await fetch('/api/linkedin/rest/adAccounts?q=search', {
       method: 'GET',
@@ -32,9 +32,7 @@ async function fetchAdAccounts(accessToken: string): Promise<LinkedinAdAccount[]
     const data = await response.json();
     return data.data.elements.map((account: any) => ({
       accountId: account.id,
-      accountStatus: account.status,
-      name: account.name,
-      type: 'LINKEDIN_ADS'
+      name: account.name
     }));
   } catch (error) {
     console.error('Error fetching LinkedIn ad accounts:', error);
@@ -42,23 +40,20 @@ async function fetchAdAccounts(accessToken: string): Promise<LinkedinAdAccount[]
   }
 }
 
-interface ConnectWithLinkedinModalProps extends Omit<ConnectAdAccountsModalProps, 'title'> {
-  adCreds: AdAccountCredentials;
-}
-
 export function ConnectWithLinkedinModal(props: ConnectWithLinkedinModalProps) {
   const { adCreds, reconnect, ...rest } = props;
 
-  const { isLoading, data } = useQuery<LinkedinAdAccount[]>({
+  const { isLoading, data } = useQuery<ConnectLinkedinAdAccountRequest[]>({
     queryKey: ['fetchLinkedinAccounts', adCreds.accessToken],
     queryFn: () => fetchAdAccounts(adCreds.accessToken ?? '')
   });
 
-  const adAccounts = useMemo(() => {
+  const adAccounts = useMemo<ConnectAdAccountRequest[]>(() => {
     return (
-      data?.map((account: LinkedinAdAccount) => ({
+      data?.map((account) => ({
         ...account,
-        ...adCreds
+        accessToken: adCreds.accessToken,
+        type: Platform.LINKEDIN
       })) || []
     );
   }, [data, adCreds]);

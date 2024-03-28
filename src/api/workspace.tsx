@@ -1,10 +1,10 @@
-import { useEffect } from 'react';
-import httpClient from './backendHttpClient';
-import { AdsAccount, Workspace } from '../types/Workspace';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useWorkspace } from '../context/session/hooks/useWorkspace';
+import { useEffect } from 'react';
 import pusher from '#/src/context/pusher';
 import { getAdAccountsQueryKey } from '#/src/queries/useAdAccountsQuery';
+import httpClient from './backendHttpClient';
+import { useWorkspace } from '../context/session/hooks/useWorkspace';
+import { AdsAccount, Workspace } from '../types/Workspace';
 
 export function createWorkspace(data: any): Promise<any> {
   return httpClient.post('/workspace', data);
@@ -13,6 +13,13 @@ export function createWorkspace(data: any): Promise<any> {
 interface ReconnectAdAccountRequest {
   workspaceId: string;
   accountId: string;
+  accessToken: string;
+}
+
+export interface ConnectAdAccountRequest {
+  type: AdsAccount['type'];
+  accountId: string;
+  name: string;
   accessToken: string;
 }
 
@@ -66,8 +73,44 @@ export function useSyncAdAccounts() {
   const workspaceId = useWorkspace()[0]?.id;
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (form: { adAccounts: Array<any> }): Promise<Array<any>> => {
-      return httpClient.post(`/workspace/${workspaceId}/ad-account/sync`, form);
+    mutationFn: (adAccounts: Array<ConnectAdAccountRequest>): Promise<Array<any>> => {
+      return httpClient.post(`/workspace/${workspaceId}/ad-account/sync`, adAccounts);
+    },
+    onMutate: (adAccounts: Array<ConnectAdAccountRequest>) => {
+      queryClient.setQueryData(getAdAccountsQueryKey(workspaceId!), adAccounts);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: getAdAccountsQueryKey(workspaceId!) });
+    }
+  });
+}
+
+export function useCreateAdAccounts() {
+  const workspaceId = useWorkspace()[0]?.id;
+
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (adAccounts: Array<ConnectAdAccountRequest>): Promise<Array<any>> => {
+      return httpClient.post(`/workspace/${workspaceId}/ad-account/add`, { adAccounts });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: getAdAccountsQueryKey(workspaceId!) });
+      queryClient.invalidateQueries({ queryKey: ['getAdAccountsWithImportStatus', workspaceId] });
+    }
+  });
+}
+
+export function useDeleteAdAccounts() {
+  const workspaceId = useWorkspace()[0]?.id;
+
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (adsAccount: ConnectAdAccountRequest): Promise<Array<any>> => {
+      return httpClient.post(`/workspace/${workspaceId}/ad-account/remove`, {
+        ids: [adsAccount.id]
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: getAdAccountsQueryKey(workspaceId!) });

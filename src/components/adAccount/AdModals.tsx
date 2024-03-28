@@ -1,6 +1,5 @@
-import { Control } from 'react-hook-form';
-
-import { AdAccount } from '#/src/components/adAccount/AdAccountsTable';
+import React from 'react';
+import { ConnectAdAccountRequest } from '#/src/api/workspace';
 import { ConnectWithFacebookModal } from '#/src/components/adAccount/ConnectWithFacebookModal';
 import { ConnectWithLinkedinModal } from '#/src/components/adAccount/ConnectWithLinkedinModal';
 import { ConnectWithTiktokModal } from '#/src/components/adAccount/ConnectWithTiktokModal';
@@ -12,32 +11,37 @@ import {
 import { AdsAccount } from '#/src/types/Workspace';
 
 export interface AdModalProps {
-  adCredsMap: AdAccountsCredentialsMap;
   adModals: AdModalsType;
-  setAdModal: (platform: Platform, state: boolean) => void;
-  control: Control<{ adAccounts: any }, any>;
+  adCredsMap: AdAccountsCredentialsMap;
   connectedAccounts?: AdsAccount[];
+  setAdModal: (platform: Platform, state: boolean) => void;
   connect: (platform: Platform) => void;
+  submit: (adAccounts: ConnectAdAccountRequest[]) => Promise<void>;
 }
 
-export default function AdModals({
+export const AdModals: React.FC<AdModalProps> = ({
   adCredsMap,
   adModals,
   setAdModal,
-  control,
+  submit,
   connectedAccounts,
   connect
-}: AdModalProps) {
-  const prepare = (platform: string, adAccounts: AdAccount[]) => {
-    return [
-      ...(connectedAccounts || []).filter(
-        (connectedAccount) =>
-          connectedAccount.type !== platform ||
-          (connectedAccount.userId &&
-            adAccounts.every((adAccount) => connectedAccount.userId !== adAccount.userId))
-      ),
-      ...adAccounts
-    ];
+}) => {
+  const handleSubmit = (adAccounts: ConnectAdAccountRequest[]) => {
+    const finalValue: ConnectAdAccountRequest[] = adAccounts
+      .filter((adAccount) =>
+        (connectedAccounts || []).every(
+          (connectedAccount) => connectedAccount.adsAccountId !== adAccount.accountId
+        )
+      )
+      .map((adAccount) => ({
+        type: adAccount.type,
+        name: adAccount.name,
+        accountId: adAccount.accountId,
+        accessToken: adAccount.accessToken
+      }));
+
+    return submit(finalValue);
   };
 
   return (
@@ -47,9 +51,8 @@ export default function AdModals({
           show={true}
           setOpen={(state: boolean) => setAdModal(Platform.META, state)}
           adCreds={adCredsMap[Platform.META] ?? {}}
-          control={control}
-          prepare={(val) => prepare(Platform.META, val)}
           reconnect={() => connect(Platform.META)}
+          submit={handleSubmit}
         />
       )}
 
@@ -58,9 +61,8 @@ export default function AdModals({
           show={true}
           setOpen={(state: boolean) => setAdModal(Platform.LINKEDIN, state)}
           adCreds={adCredsMap[Platform.LINKEDIN] ?? {}}
-          control={control}
-          prepare={(val) => prepare('LINKEDIN_ADS', val)}
           reconnect={() => connect(Platform.LINKEDIN)}
+          submit={handleSubmit}
         />
       )}
 
@@ -69,11 +71,12 @@ export default function AdModals({
           show={true}
           setOpen={(state: boolean) => setAdModal(Platform.TIKTOK, state)}
           adCreds={adCredsMap[Platform.TIKTOK] ?? {}}
-          control={control}
-          prepare={(val) => prepare('TIKTOK_ADS', val)}
           reconnect={() => connect(Platform.TIKTOK)}
+          submit={handleSubmit}
         />
       )}
     </>
   );
-}
+};
+
+export default AdModals;

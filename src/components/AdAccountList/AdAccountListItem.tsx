@@ -1,56 +1,42 @@
-import React from 'react';
 import { EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
+import { useFlag } from '@unleash/nextjs';
+import React from 'react';
 import { Dropdown, DropdownMenu, Skeleton } from '#/packages/ui';
 import { useTriggerAdAccountsJob } from '#/src/api/workspace';
-import { Platform } from '#/src/constants/Platform';
-import type { AdsAccount } from '#/src/types/Workspace';
-import { AdAccountSyncing } from '#/src/components/AdAccountList/AdAccountSyncing';
-import { AdAccountSynced } from '#/src/components/AdAccountList/AdAccountSynced';
 import { AdAccountExpired } from '#/src/components/AdAccountList/AdAccountExpired';
+import { AdAccountReportsDropdown } from '#/src/components/AdAccountList/AdAccountReportsDropdown';
+import { AdAccountSynced } from '#/src/components/AdAccountList/AdAccountSynced';
+import { AdAccountSyncing } from '#/src/components/AdAccountList/AdAccountSyncing';
 import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
+import type { AdsAccount } from '#/src/types/Workspace';
 
 export const AdAccountListItem: React.FC<{
   adAccount?: AdsAccount;
-  onSelect?: (id: AdsAccount['id']) => void;
-}> = (props) => {
-  const { adAccount } = props;
-
-  if (!adAccount || adAccount?.type === Platform.META) {
-    return <MetaAdAccountListItem {...props} />;
-  }
-};
-
-export const MetaAdAccountListItem: React.FC<{
-  adAccount?: AdsAccount;
   importResult?: AdsAccount['importResult'];
-  onSelect?: (id: AdsAccount['id']) => void;
 }> = (props) => {
-  const { adAccount, importResult, onSelect } = props;
+  const { adAccount, importResult } = props;
   const triggerJob = useTriggerAdAccountsJob();
   const platformOptions = usePlatformOptions();
   const platform = platformOptions.find((it) => it.value == adAccount?.type);
 
+  const isAdmin = useFlag('superads.is-admin');
+
   const dropdown = [
-    {
-      id: 'page',
-      label: 'See connected Facebook pages',
-      onClick: () => {
-        adAccount && onSelect?.(adAccount?.id);
-      }
-    },
-    {
-      id: 'sync',
-      label: 'Sync now',
-      disabled: triggerJob.isSuccess || triggerJob.isPending,
-      onClick: () => {
-        adAccount && triggerJob.mutate(adAccount);
-      }
-    }
-  ];
+    isAdmin
+      ? {
+          id: 'sync',
+          label: 'Sync now',
+          disabled: triggerJob.isSuccess || triggerJob.isPending,
+          onClick: () => {
+            adAccount && triggerJob.mutate(adAccount);
+          }
+        }
+      : null
+  ].filter(Boolean);
 
   return (
-    <div className='flex flex-col sm:flex-row gap-x-8 sm:items-center relative rounded border border-black/10'>
-      <div className='flex-1 flex gap-x-4 p-4 items-center'>
+    <div className='flex flex-col sm:flex-row gap-x-4 sm:items-center relative rounded border border-black/10'>
+      <div className='flex basis-1/3 gap-x-4 p-4 items-center'>
         <Skeleton active={!adAccount}>
           <img className='w-6 h-6 mx-1' src={platform?.imgSrc} />
         </Skeleton>
@@ -66,37 +52,47 @@ export const MetaAdAccountListItem: React.FC<{
             </span>
           </Skeleton>
         </div>
-        <Dropdown
-          size={'md'}
-          type={'menu'}
-          color={'neutral'}
-          weight={'ghost'}
-          buttonProps={{ noBorder: true, className: 'sm:hidden' }}
-          icon={EllipsisHorizontalIcon}
-        >
-          <DropdownMenu items={dropdown} />
-        </Dropdown>
+        {dropdown.length ? (
+          <Dropdown
+            size={'md'}
+            type={'menu'}
+            color={'neutral'}
+            weight={'ghost'}
+            buttonProps={{ noBorder: true, className: 'sm:hidden' }}
+            icon={EllipsisHorizontalIcon}
+          >
+            <DropdownMenu items={dropdown} />
+          </Dropdown>
+        ) : null}
       </div>
 
-      <div className={'flex w-full sm:w-1/3 min-w-[370px] items-center gap-x-4 pr-4 pl-6 sm:pl-9'}>
+      <div className={'flex basis-1/3 items-center gap-x-4 px-4 pl-3'}>
+        <AdAccountReportsDropdown adAccount={adAccount} />
+      </div>
+
+      <div className={'flex basis-1/3 items-center gap-x-4 p-4 pl-6 '}>
         {adAccount?.expiredSession ? (
           <AdAccountExpired adAccount={adAccount} />
         ) : triggerJob.isPending || (importResult && !importResult?.completed) ? (
           <AdAccountSyncing importResult={importResult} />
-        ) : (
+        ) : importResult ? (
           <AdAccountSynced adAccount={adAccount} sync={triggerJob.mutate} />
+        ) : (
+          <Skeleton size={'2xs'} width={'75%'} className={'max-w-[250px]'} active />
         )}
 
-        <Dropdown
-          size={'md'}
-          type={'menu'}
-          color={'neutral'}
-          weight={'ghost'}
-          buttonProps={{ noBorder: true, className: 'hidden sm:block' }}
-          icon={EllipsisHorizontalIcon}
-        >
-          <DropdownMenu items={dropdown} />
-        </Dropdown>
+        {dropdown.length ? (
+          <Dropdown
+            size={'md'}
+            type={'menu'}
+            color={'neutral'}
+            weight={'ghost'}
+            buttonProps={{ noBorder: true, className: 'hidden sm:block' }}
+            icon={EllipsisHorizontalIcon}
+          >
+            <DropdownMenu items={dropdown} />
+          </Dropdown>
+        ) : null}
       </div>
     </div>
   );

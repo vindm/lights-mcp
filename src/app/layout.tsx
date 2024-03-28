@@ -1,10 +1,10 @@
-import React from 'react';
-import Script from 'next/script';
-import type { Metadata } from 'next';
 import { getFrontendFlags } from '@unleash/nextjs';
-import Providers from '#/src/app/providers';
+import type { Metadata } from 'next';
+import Script from 'next/script';
+import React from 'react';
+import { getUserEmail, getUserId, getUserSid } from '#/src/api/session/user';
 import { getSessionWorkspaceId } from '#/src/api/session/workspace';
-import { getUserId, getUserSid } from '#/src/api/session/user';
+import Providers from '#/src/app/providers';
 import '../styles/globals.css';
 
 export const metadata: Metadata = {
@@ -19,10 +19,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     userId: await getUserId()
   };
 
-  const { toggles } = await getFrontendFlags({ context: unleashContext });
+  const frontendFlags = await getFrontendFlags({ context: unleashContext });
 
   const flagsConfig = {
-    bootstrap: toggles,
+    bootstrap: frontendFlags?.toggles,
     context: unleashContext
   };
 

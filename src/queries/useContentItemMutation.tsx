@@ -1,9 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { ContentItem, ContentItemWithParentId } from '#/src/types/ContentItem';
 import httpClient from '#/src/api/backendHttpClient';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { getContentItemQueryKey } from '#/src/queries/useContentItemQuery';
 import { getContentItemsQueryKey } from '#/src/queries/useContentItemsQuery';
+import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import type { ContentItem, ContentItemWithParentId } from '#/src/types/ContentItem';
 
 export function createContentItemApi(data: any): Promise<ContentItemWithParentId> {
   return httpClient
@@ -73,7 +74,12 @@ export function useCreateContentItem(onSuccess?: (data: ContentItemWithParentId)
   const workspaceId = useWorkspace()[0]?.id;
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: { isRoot?: boolean; isFolder: boolean; parentId?: string }) =>
+    mutationFn: (data: {
+      isRoot?: boolean;
+      isFolder: boolean;
+      parentId?: string;
+      specs?: AdBreakdownSpecs;
+    }) =>
       createContentItemApi({
         ...data,
         workspaceId
