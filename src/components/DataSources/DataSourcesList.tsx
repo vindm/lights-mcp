@@ -14,7 +14,6 @@ import { useAdAccountConnect } from '#/src/hooks/useAdAccountConnect';
 import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
 import { useAdAccountsQuery } from '#/src/queries/useAdAccountsQuery';
 import { AdsAccount } from '#/src/types/Workspace';
-import { AdAccountEmptyList } from './AdAccountEmptyList';
 import { DataSourcesListItem } from './DataSourcesListItem';
 
 export const DataSourcesList = () => {
@@ -108,13 +107,13 @@ const DataSourcesGroup = (props) => {
             noBorder
             clickArea
             isStatic={!group}
-            className={expanded && group ? 'm-1' : ''}
+            className={'mx-1'}
             onClick={() => setExpanded((prev) => !prev)}
           >
             {expanded && group ? (
-              <ChevronDownIcon className={'w-4 h-4 mr-4 md:mr-5'} />
+              <ChevronDownIcon className={'w-4 h-4 ml-1 mr-5 md:mr-6'} />
             ) : (
-              <img src={platform?.imgSrc} className={'w-6 h-6 mr-3 md:mr-4'} />
+              <img src={platform?.imgSrc} className={'w-6 h-6 ml-1 mr-4'} />
             )}
             <span
               className={'text-sm text-gray-900 font-semibold text-center tracking-wider truncate'}

@@ -1,8 +1,5 @@
-import { ArrowPathIcon } from '@heroicons/react/24/outline';
-import { useFlag } from '@unleash/nextjs';
 import React, { useId } from 'react';
 import {
-  Button,
   RelativeTimeStamp,
   Skeleton,
   Tooltip,
@@ -10,27 +7,25 @@ import {
 } from '#/packages/ui';
 import { AdsAccount } from '#/src/types/Workspace';
 
-export const AdAccountSynced: React.FC<{
+export const DataSourceConnectedAt: React.FC<{
   adAccount?: AdsAccount;
-  sync: (account: AdsAccount) => void;
 }> = (props) => {
-  const { adAccount, sync } = props;
-  const lastSync = adAccount?.lastSync ? Number(`${adAccount?.lastSync}000`) : null;
+  const { adAccount } = props;
+  const time = adAccount?.createdAt ? Number(`${adAccount?.createdAt}000`) : null;
 
   const id = useId();
   const { timestamp } = useRelativeTimeTooltipTimeStamp({
-    time: lastSync
+    time
   });
 
   return (
     <Skeleton active={!adAccount}>
       <div data-tooltip-id={id} className={'flex flex-1 gap-3 items-center justify-start relative'}>
-        <ArrowPathIcon className={'w-4 h-4 text-gray-500'} />
         <span className='text-xs text-gray-500 font-medium'>
-          Synced <RelativeTimeStamp time={lastSync} format={'helpers'} live suffix={'ago'} />
+          Connected <RelativeTimeStamp time={time} format={'helpers'} live suffix={'ago'} />
         </span>
       </div>
-      <Tooltip place={'left'} id={id} content={`Last sync ${timestamp}`} />
+      <Tooltip place={'left'} id={id} content={`Connected ${timestamp}`} />
     </Skeleton>
   );
 };

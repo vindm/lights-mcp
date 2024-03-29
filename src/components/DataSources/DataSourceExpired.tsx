@@ -7,7 +7,7 @@ import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { AdsAccount, Workspace } from '#/src/types/Workspace';
 import { fbLogin } from '#/src/utils/loginToFacebook';
 
-export const AdAccountExpired: React.FC<{
+export const DataSourceExpired: React.FC<{
   adAccount?: AdsAccount;
 }> = (props) => {
   const { adAccount } = props;
@@ -18,11 +18,12 @@ export const AdAccountExpired: React.FC<{
         <ExclamationTriangleIcon className={'w-4 h-4 text-red-500 shrink-0'} />
         <span className='text-xs text-red-500 font-medium'>Session expired!</span>
       </div>
-      <ReauthenticateMetaButton adAccountId={adAccount.id} />
+      <ReauthenticateButton adAccountId={adAccount.id} />
     </div>
   );
 };
-const ReauthenticateMetaButton: React.FC<
+
+const ReauthenticateButton: React.FC<
   {
     adAccountId: AdsAccount['id'];
   } & ButtonProps

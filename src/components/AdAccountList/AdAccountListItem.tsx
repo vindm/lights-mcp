@@ -3,10 +3,10 @@ import { useFlag } from '@unleash/nextjs';
 import React from 'react';
 import { Dropdown, DropdownMenu, Skeleton } from '#/packages/ui';
 import { useTriggerAdAccountsJob } from '#/src/api/workspace';
-import { AdAccountExpired } from '#/src/components/AdAccountList/AdAccountExpired';
 import { AdAccountReportsDropdown } from '#/src/components/AdAccountList/AdAccountReportsDropdown';
-import { AdAccountSynced } from '#/src/components/AdAccountList/AdAccountSynced';
-import { AdAccountSyncing } from '#/src/components/AdAccountList/AdAccountSyncing';
+import { DataSourceExpired } from '#/src/components/DataSources/DataSourceExpired';
+import { DataSourceSynced } from '#/src/components/DataSources/DataSourceSynced';
+import { DataSourceSyncing } from '#/src/components/DataSources/DataSourceSyncing';
 import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
 import type { AdsAccount } from '#/src/types/Workspace';
 
@@ -72,11 +72,11 @@ export const AdAccountListItem: React.FC<{
 
       <div className={'flex basis-1/3 items-center gap-x-4 p-4 pl-6 '}>
         {adAccount?.expiredSession ? (
-          <AdAccountExpired adAccount={adAccount} />
+          <DataSourceExpired adAccount={adAccount} />
         ) : triggerJob.isPending || (importResult && !importResult?.completed) ? (
-          <AdAccountSyncing importResult={importResult} />
+          <DataSourceSyncing importResult={importResult} />
         ) : importResult ? (
-          <AdAccountSynced adAccount={adAccount} sync={triggerJob.mutate} />
+          <DataSourceSynced adAccount={adAccount} />
         ) : (
           <Skeleton size={'2xs'} width={'75%'} className={'max-w-[250px]'} active />
         )}

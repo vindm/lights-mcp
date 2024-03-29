@@ -3,7 +3,7 @@ import React, { useId } from 'react';
 import { Progressbar, Skeleton, Tooltip } from '#/packages/ui';
 import { AdsAccount } from '#/src/types/Workspace';
 
-export const AdAccountSyncing: React.FC<{
+export const DataSourceSyncing: React.FC<{
   importResult?: AdsAccount['importResult'];
 }> = (props) => {
   const { importResult } = props;
@@ -13,7 +13,7 @@ export const AdAccountSyncing: React.FC<{
 
   return (
     <>
-      <div data-tooltip-id={id} className='w-full flex gap-3 items-center justify-start py-4'>
+      <div data-tooltip-id={id} className='w-full flex gap-3 items-center justify-start'>
         <ArrowPathIcon className={'w-4 h-4 text-gray-500 animate-spin'} />
         <Skeleton active={!importResult}>
           <span className='text-xs text-gray-500 font-medium'>Syncing</span>

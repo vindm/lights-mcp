@@ -20,8 +20,6 @@ export const AdAccountReportsDropdown = (props) => {
     onCreated: (data) => navigate.push('/report/' + data.id)
   });
 
-  console.log(reports);
-
   return isReportsLoading ? (
     <Skeleton active size={'2xs'} wFull className={'max-w-[150px]'} />
   ) : (

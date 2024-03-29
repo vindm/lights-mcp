@@ -3,12 +3,10 @@ import { useFlag } from '@unleash/nextjs';
 import React from 'react';
 import { Dropdown, DropdownMenu, Skeleton } from '#/packages/ui';
 import { useTriggerAdAccountsJob } from '#/src/api/workspace';
-import { AdAccountExpired } from '#/src/components/AdAccountList/AdAccountExpired';
-import { AdAccountSynced } from '#/src/components/AdAccountList/AdAccountSynced';
-import { AdAccountSyncing } from '#/src/components/AdAccountList/AdAccountSyncing';
-import { DataSourceAdded } from '#/src/components/DataSources/DataSourceAdded';
+import { DataSourceConnectedAt } from '#/src/components/DataSources/DataSourceConnectedAt';
+import { DataSourceExpired } from '#/src/components/DataSources/DataSourceExpired';
 import { DataSourceSynced } from '#/src/components/DataSources/DataSourceSynced';
-import { Platform } from '#/src/constants/Platform';
+import { DataSourceSyncing } from '#/src/components/DataSources/DataSourceSyncing';
 import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
 import type { AdsAccount } from '#/src/types/Workspace';
 
@@ -47,7 +45,7 @@ export const DataSourcesListItem: React.FC<{
     <div className='flex flex-col md:flex-row relative border-t border-gray-100'>
       <div className='flex flex-1 items-center gap-x-3 md:gap-x-4 p-4 border-r border-gray-100 truncate'>
         <Skeleton active={!adAccount}>
-          <img className='w-6 h-6' src={platform?.imgSrc} />
+          <img className='w-6 h-6 mx-1' src={platform?.imgSrc} />
         </Skeleton>
         <div className={'flex flex-col flex-1 gap-1 items-start truncate'}>
           <Skeleton active={!adAccount}>
@@ -76,17 +74,17 @@ export const DataSourcesListItem: React.FC<{
       </div>
 
       <div className={'flex flex-1 items-center gap-x-4 px-4 border-r border-gray-100'}>
-        <DataSourceAdded adAccount={adAccount} />
+        <DataSourceConnectedAt adAccount={adAccount} />
       </div>
 
       <div className={'flex basis-2/5 items-center justify-between gap-x-4 p-4'}>
         <div className={'flex flex-1 max-w-[300px]'}>
           {adAccount?.expiredSession ? (
-            <AdAccountExpired adAccount={adAccount} />
+            <DataSourceExpired adAccount={adAccount} />
           ) : triggerJob.isPending || (importResult && !importResult?.completed) ? (
-            <AdAccountSyncing importResult={importResult} />
+            <DataSourceSyncing importResult={importResult} />
           ) : importResult ? (
-            <DataSourceSynced adAccount={adAccount} sync={triggerJob.mutate} />
+            <DataSourceSynced adAccount={adAccount} />
           ) : (
             <Skeleton size={'2xs'} width={'75%'} className={'max-w-[250px]'} active />
           )}
