@@ -7,7 +7,10 @@ import { PageHeader } from '#/src/components/Page/PageHeader';
 export function PageContent() {
   return (
     <div>
-      <PageHeader title={'Data sources'} subtitle={'Connect and manage your ad data sources'} />
+      <PageHeader
+        title={'Data sources'}
+        subtitle={'Connect and manage your ad data sources to unlock insights into your ads data.'}
+      />
       <div className={'flex gap-4 items-start flex-wrap'}>
         <div className='flex flex-1 flex-col gap-y-2 sm:overflow-hidden sm:min-w-[640px]'>
           <DataSourcesList />

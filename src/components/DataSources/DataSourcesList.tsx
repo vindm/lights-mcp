@@ -47,7 +47,7 @@ export const DataSourcesList = () => {
       <DataSourcesListItem />
       <DataSourcesListItem />
     </div>
-  ) : connectedAccounts.length > 0 ? (
+  ) : (
     <div className={'flex flex-col gap-y-2'}>
       {deleteModal ? (
         <DeleteDataSourceModal adsAccount={deleteModal} onClose={() => setDeleteModal(null)} />
@@ -63,7 +63,7 @@ export const DataSourcesList = () => {
       />
 
       {[Platform.META, Platform.TIKTOK, Platform.LINKEDIN, Platform.YOUTUBE].map((type) => {
-        const group = groupedAccounts[type];
+        const group = groupedAccounts?.[type];
 
         return (
           <DataSourcesGroup
@@ -76,8 +76,6 @@ export const DataSourcesList = () => {
         );
       })}
     </div>
-  ) : (
-    <AdAccountEmptyList />
   );
 };
 

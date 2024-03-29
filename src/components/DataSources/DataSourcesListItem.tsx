@@ -15,7 +15,7 @@ import type { AdsAccount } from '#/src/types/Workspace';
 export const DataSourcesListItem: React.FC<{
   adAccount?: AdsAccount;
   importResult?: AdsAccount['importResult'];
-  onDisconnect: () => void;
+  onDisconnect?: () => void;
 }> = (props) => {
   const { adAccount, importResult, onDisconnect } = props;
 
