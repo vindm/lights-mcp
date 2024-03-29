@@ -27,6 +27,7 @@ export const AdAccountReportsDropdown = (props) => {
       size={'md'}
       color={'neutral'}
       weight={'ghost'}
+      type={'menu'}
       buttonProps={{ noBorder: true }}
       label={
         <span className={'flex gap-x-3 text-xs text-gray-500 font-medium px-1'}>

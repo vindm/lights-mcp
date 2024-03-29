@@ -1,20 +1,20 @@
 'use client';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { PlusIcon } from '@heroicons/react/24/solid';
+import { MultiBackend, NodeModel, Tree, getBackendOptions } from '@minoru/react-dnd-treeview';
 import { usePathname, useRouter } from 'next/navigation';
-import { Tree, NodeModel, MultiBackend, getBackendOptions } from '@minoru/react-dnd-treeview';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { DndProvider } from 'react-dnd';
-import { Skeleton, Dropdown, DropdownMenu } from '#/packages/ui';
-import { useContentItems } from '#/src/hooks/useContentItems';
-import { useUpdateContentItemChildren } from '#/src/queries/useContentItemMutation';
+import { Dropdown, DropdownMenu, Skeleton } from '#/packages/ui';
 import { useAnalytics } from '#/src/app/analytics';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { ContentItemUpdateModal } from './ContentItemUpdateModal';
+import { useContentItems } from '#/src/hooks/useContentItems';
+import { useUpdateContentItemChildren } from '#/src/queries/useContentItemMutation';
 import { ContentItemDeleteModal } from './ContentItemDeleteModal';
-import { ContentItemTreeItem } from '../../types/ContentItemTreeItem';
-import { ReportMenuItem } from './ReportMenuItem';
+import { ContentItemUpdateModal } from './ContentItemUpdateModal';
 import { Placeholder } from './Placeholder';
-import { findChangedParents, findChangedParent, mapToTree, getInitialOpen } from './utils';
+import { ReportMenuItem } from './ReportMenuItem';
+import { findChangedParent, findChangedParents, getInitialOpen, mapToTree } from './utils';
+import { ContentItemTreeItem } from '../../types/ContentItemTreeItem';
 
 export default function ReportMenu() {
   const [workspace] = useWorkspace();
@@ -152,12 +152,22 @@ export default function ReportMenu() {
           width={'212px'}
           icon={PlusIcon}
           label={'New report'}
+          tip={
+            !workspace?.adsAccount.length
+              ? {
+                  content: 'You need to connect your ad accounts first',
+                  place: 'bottom'
+                }
+              : null
+          }
         >
           <DropdownMenu items={createOptions} />
         </Dropdown>
       </div>
       <div className='overflow-y-auto pb-2 px-6'>
-        {!inited || isContentItemsLoading || !contentItemsRootId ? (
+        {!workspace?.adsAccount.length ? null : !inited ||
+          isContentItemsLoading ||
+          !contentItemsRootId ? (
           <div className={'flex flex-col gap-y-2 mt-2'}>
             {new Array(3).fill('').map((_, i) => (
               <Skeleton key={i} wFull />

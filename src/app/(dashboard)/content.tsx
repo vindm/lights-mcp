@@ -1,6 +1,7 @@
 'use client';
 import { PlusIcon, UsersIcon } from '@heroicons/react/24/outline';
 import { SignalIcon } from '@heroicons/react/24/solid';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React from 'react';
 import { Loader } from '#/packages/ui';
@@ -32,41 +33,44 @@ export function DashboardHomeContent(props) {
         }
       />
 
-      <div className={'flex flex-col flex-1 gap-y-8'}>
-        {/*<div className={'flex flex-col sm:flex-row gap-4 flex-wrap'}>*/}
-        {/*  <NewReportActionButton*/}
-        {/*    icon={PlusIcon}*/}
-        {/*    isDisabled={isLoading || !data?.length}*/}
-        {/*    tip={*/}
-        {/*      isLoading || !data?.length*/}
-        {/*        ? {*/}
-        {/*            content: 'You need to connect your ad accounts first',*/}
-        {/*            place: 'bottom'*/}
-        {/*          }*/}
-        {/*        : null*/}
-        {/*    }*/}
-        {/*    iconColor={'primary-5'}*/}
-        {/*    iconProps={{ className: 'w-5 h-5 m-1.5' }}*/}
-        {/*    label={'Create new report'}*/}
-        {/*    message={'Build a report and grab insights into your creative performance'}*/}
-        {/*  />*/}
-        {/*  <ActionButton*/}
-        {/*    label={'Manage team members'}*/}
-        {/*    message={'Collaborate with your team members and build reports together'}*/}
-        {/*    icon={UsersIcon}*/}
-        {/*    iconColor={'accent-6'}*/}
-        {/*    onClick={() => navigate.push('/settings/members')}*/}
-        {/*  />*/}
-        {/*  <ActionButton*/}
-        {/*    label={'Manage ad accounts'}*/}
-        {/*    message={'Connect your accounts to perform queries in less than a second'}*/}
-        {/*    icon={SignalIcon}*/}
-        {/*    iconColor={'accent-7'}*/}
-        {/*    iconProps={{ className: 'w-5 h-5 m-1.5' }}*/}
-        {/*    onClick={() => navigate.push('/settings/datasources')}*/}
-        {/*  />*/}
-        {/*</div>*/}
-
+      <div className={'flex flex-col flex-1 gap-y-8 flex-col-reverse sm:flex-col'}>
+        <div className={'flex flex-col sm:flex-row gap-4 flex-wrap'}>
+          <NewReportActionButton
+            icon={PlusIcon}
+            isDisabled={isLoading || !data?.length}
+            tip={
+              isLoading || !data?.length
+                ? {
+                    content: 'You need to connect your ad accounts first',
+                    place: 'bottom'
+                  }
+                : null
+            }
+            iconColor={'primary-5'}
+            iconProps={{ className: 'w-5 h-5 m-1.5' }}
+            label={'Create new report'}
+            message={'Build a report and grab insights into your creative performance'}
+          />
+          <ActionButton
+            label={'Manage team members'}
+            message={'Collaborate with your team members and build reports together'}
+            icon={UsersIcon}
+            iconColor={'accent-6'}
+            Component={Link}
+            href={'/settings/members'}
+            prefetch
+          />
+          <ActionButton
+            label={'Manage ad accounts'}
+            message={'Connect your accounts to perform queries in less than a second'}
+            icon={SignalIcon}
+            iconColor={'accent-7'}
+            iconProps={{ className: 'w-5 h-5 m-1.5' }}
+            Component={Link}
+            href={'/settings/datasources'}
+            prefetch
+          />
+        </div>
         {isLoading ? (
           <Loader />
         ) : data?.length ? (
@@ -81,9 +85,7 @@ export function DashboardHomeContent(props) {
             <AdAccountList withAddBtn />
           </PageSection>
         ) : (
-          <div className={'flex flex-1 justify-start items-center pb-[212px]'}>
-            <AdAccountEmptyList withAddBtn />
-          </div>
+          <AdAccountEmptyList withAddBtn />
         )}
       </div>
     </div>
