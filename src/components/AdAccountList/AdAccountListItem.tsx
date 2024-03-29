@@ -78,7 +78,9 @@ export const AdAccountListItem: React.FC<{
         ) : importResult ? (
           <DataSourceSynced adAccount={adAccount} />
         ) : (
-          <Skeleton size={'2xs'} width={'75%'} className={'max-w-[250px]'} active />
+          <div className={'w-full'}>
+            <Skeleton size={'2xs'} width={'75%'} className={'max-w-[250px]'} active />
+          </div>
         )}
 
         {dropdown.length ? (

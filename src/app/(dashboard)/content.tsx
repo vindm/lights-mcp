@@ -8,7 +8,6 @@ import { Loader } from '#/packages/ui';
 import { ActionButton, ActionButtonProps } from '#/src/components/ActionButton';
 import { AdAccountEmptyList } from '#/src/components/AdAccountList/AdAccountEmptyList';
 import { AdAccountList } from '#/src/components/AdAccountList/AdAccountList';
-import { NavButton } from '#/src/components/NavButton';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { PageSection } from '#/src/components/Page/PageSection';
 import { useContentItems } from '#/src/hooks/useContentItems';
@@ -22,10 +21,10 @@ export function DashboardHome() {
 }
 
 export function DashboardHomeContent(props) {
-  const { navigate, data, isLoading } = props;
+  const { data, isLoading } = props;
 
   return (
-    <div id={'home-page'} className={'flex flex-col min-h-full'}>
+    <div id={'home-page'}>
       <PageHeader
         title={'Home'}
         subtitle={

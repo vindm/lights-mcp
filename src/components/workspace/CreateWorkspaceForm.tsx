@@ -1,6 +1,7 @@
 'use client';
 import { ExclamationCircleIcon, PlusIcon } from '@heroicons/react/20/solid';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useFlag } from '@unleash/nextjs';
 import React, { forwardRef, useCallback, useImperativeHandle } from 'react';
 import { Controller, FieldValues, useForm } from 'react-hook-form';
 import { FormField, TextInput } from '#/packages/ui';
@@ -33,6 +34,8 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
     }
   }));
   const analytics = useAnalytics();
+
+  const withAdAccountsExp = useFlag('superads.auth.workspace.ad-accounts');
 
   const setWorkspace = useWorkspace()[1];
   const queryClient = useQueryClient();
@@ -104,32 +107,35 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
           )}
         </div>
       </FormField>
-      <FormField
-        label={'Ad accounts'}
-        id={'adAccounts'}
-        errors={[errors.adAccounts && 'Please connect with an ad account']}
-      >
-        <Controller
-          name='adAccounts'
-          control={control}
-          render={({ field }) => (
-            <div className={'bg-neutral-3 rounded divide-y divide-neutral-4'}>
-              {field.value?.length ? <AdAccountsList adAccounts={field.value} /> : null}
-              <AdAccountDropdown
-                wFull
-                buttonProps={{
-                  noBorder: true,
-                  className: 'p-4 py-3 hover:bg-neutral-4 rounded-t-none'
-                }}
-                className={'hover:bg-neutral-4'}
-                label={'Add accounts'}
-                icon={PlusIcon}
-                onChange={field.onChange}
-              />
-            </div>
-          )}
-        />
-      </FormField>
+
+      {withAdAccountsExp ? (
+        <FormField
+          label={'Ad accounts'}
+          id={'adAccounts'}
+          errors={[errors.adAccounts && 'Please connect with an ad account']}
+        >
+          <Controller
+            name='adAccounts'
+            control={control}
+            render={({ field }) => (
+              <div className={'bg-neutral-3 rounded divide-y divide-neutral-4'}>
+                {field.value?.length ? <AdAccountsList adAccounts={field.value} /> : null}
+                <AdAccountDropdown
+                  wFull
+                  buttonProps={{
+                    noBorder: true,
+                    className: 'p-4 py-3 hover:bg-neutral-4 rounded-t-none'
+                  }}
+                  className={'hover:bg-neutral-4'}
+                  label={'Add accounts'}
+                  icon={PlusIcon}
+                  onChange={field.onChange}
+                />
+              </div>
+            )}
+          />
+        </FormField>
+      ) : null}
 
       <div className={'mt-6'}>
         <SubmitButton isLoading={isSubmitting}>
