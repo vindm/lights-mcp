@@ -37,5 +37,7 @@ export async function GET(req: NextRequest) {
     console.error(error);
   }
 
-  return redirect(`/connect-callback/tiktok/return?accessToken=${accessToken}&sid=${state.sid}`);
+  return redirect(
+    `/connect-callback/tiktok/return?accessToken=${accessToken}&source=${state.source}`
+  );
 }

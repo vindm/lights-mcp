@@ -9,7 +9,7 @@ const ConnectCallbackPage = ({ searchParams }: any) => {
       {
         type: 'oauth',
         platform: Platform.TIKTOK,
-        sid: searchParams.sid,
+        source: searchParams.source,
         accessToken: searchParams.accessToken,
         success: Boolean(searchParams.accessToken)
       },

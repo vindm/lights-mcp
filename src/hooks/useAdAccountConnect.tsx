@@ -109,7 +109,7 @@ export const useAdAccountConnect = (props: { source?: string } = {}) => {
         return;
       }
 
-      if (event.data?.state?.source && event.data.state.source !== state.source) {
+      if (event.data?.state?.source && event.data.source !== state.source) {
         return;
       }
 

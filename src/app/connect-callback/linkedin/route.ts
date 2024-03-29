@@ -40,6 +40,6 @@ export async function GET(req: NextRequest) {
   }
 
   return redirect(
-    `/connect-callback/linkedin/return?accessToken=${accessToken}&refreshToken=${refreshToken}&sid=${state.sid}`
+    `/connect-callback/linkedin/return?accessToken=${accessToken}&refreshToken=${refreshToken}&source=${state.source}`
   );
 }
