@@ -41,7 +41,7 @@ export function ConnectWithFacebookModal(props: ConnectWithFacebookModalProps) {
   const { adCreds, ...rest } = props;
 
   const { isLoading, data } = useQuery<ConnectMetaAdAccountRequest[]>({
-    queryKey: ['fetchFacebookPages'],
+    queryKey: ['fetchFacebookPages', props.adCreds.accessToken],
     queryFn: fetchAdAccounts
   });
 

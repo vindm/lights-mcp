@@ -97,6 +97,7 @@ export const DataSourcesListItem: React.FC<{
               color={'neutral'}
               weight={'ghost'}
               buttonProps={{ noBorder: true }}
+              placement={'bottom right'}
               icon={EllipsisHorizontalIcon}
             >
               <DropdownMenu items={dropdown} />

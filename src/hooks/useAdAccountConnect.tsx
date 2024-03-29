@@ -113,7 +113,7 @@ export const useAdAccountConnect = (props: { source?: string } = {}) => {
         return;
       }
 
-      if (event.data.platform === Platform.LINKEDIN) {
+      if (event.data.platform === Platform.LINKEDIN || event.data.platform === 'LINKEDIN') {
         if (event.data.success) {
           setAdModal(Platform.LINKEDIN, true);
           setAdCreds(Platform.LINKEDIN, {
