@@ -14,11 +14,13 @@ export const AdAccountReportsDropdown = (props) => {
   );
   const navigate = useRouter();
   const accountReports = reports?.filter(
-    (report) => report.specs?.config?.adsAccountId === adAccount?.id
+    (report) => !report.deletedAt && report.specs?.config?.adsAccountId === adAccount?.id
   );
   const { createContentItem, isContentItemCreating } = useContentItems({
     onCreated: (data) => navigate.push('/report/' + data.id)
   });
+
+  console.log(reports);
 
   return isReportsLoading ? (
     <Skeleton active size={'2xs'} wFull className={'max-w-[150px]'} />

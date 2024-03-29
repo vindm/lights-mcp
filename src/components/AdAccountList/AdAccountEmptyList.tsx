@@ -3,7 +3,7 @@ import React from 'react';
 import newsPng from '#/src/assets/illustartions/news.png';
 import { NavButton } from '#/src/components/NavButton';
 
-export const AdAccountEmptyList = (props) => {
+export const AdAccountEmptyList = () => {
   const illustrationWidth = 200;
 
   const illustration = newsPng;
@@ -26,11 +26,9 @@ export const AdAccountEmptyList = (props) => {
         <h1 className={'text-gray-750 text-lg font-medium text-center'}>
           Get started by adding your first ad account to unlock insights into your ads data.
         </h1>
-        {props.withAddBtn ? (
-          <NavButton size={'lg'} color={'secondary'} to={'/settings/datasources'} prefetch>
-            Begin now
-          </NavButton>
-        ) : null}
+        <NavButton size={'lg'} color={'secondary'} to={'/settings/datasources'} prefetch>
+          Begin now
+        </NavButton>
       </div>
     </div>
   );

@@ -74,18 +74,11 @@ export function DashboardHomeContent(props) {
         {isLoading ? (
           <Loader />
         ) : data?.length ? (
-          <PageSection
-            title={'Connected accounts'}
-            // actions={
-            //   <NavButton to={'/settings/datasources'} color={'secondary'}>
-            //     Add account
-            //   </NavButton>
-            // }
-          >
-            <AdAccountList withAddBtn />
+          <PageSection title={'Connected accounts'}>
+            <AdAccountList />
           </PageSection>
         ) : (
-          <AdAccountEmptyList withAddBtn />
+          <AdAccountEmptyList />
         )}
       </div>
     </div>

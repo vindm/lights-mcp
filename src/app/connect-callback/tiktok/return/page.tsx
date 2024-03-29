@@ -15,7 +15,7 @@ const ConnectCallbackPage = ({ searchParams }: any) => {
       },
       '*'
     );
-    // window.close();
+    window.close();
   }, [searchParams.accessToken]);
 
   return (

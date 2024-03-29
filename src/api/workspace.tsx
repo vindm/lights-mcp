@@ -76,9 +76,6 @@ export function useSyncAdAccounts() {
     mutationFn: (adAccounts: Array<ConnectAdAccountRequest>): Promise<Array<any>> => {
       return httpClient.post(`/workspace/${workspaceId}/ad-account/sync`, adAccounts);
     },
-    onMutate: (adAccounts: Array<ConnectAdAccountRequest>) => {
-      queryClient.setQueryData(getAdAccountsQueryKey(workspaceId!), adAccounts);
-    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: getAdAccountsQueryKey(workspaceId!) });
     }

@@ -1,31 +1,21 @@
-import { ArrowTopRightOnSquareIcon, InformationCircleIcon } from '@heroicons/react/24/outline';
-import React, { useState } from 'react';
-import { Loader, Modal } from '#/packages/ui';
+import { InformationCircleIcon } from '@heroicons/react/24/outline';
+import React from 'react';
 import { useGetAdAccountsImportStatus } from '#/src/api/workspace';
-import { ActionButton } from '#/src/components/ActionButton';
 import { useAdAccountsQuery } from '#/src/queries/useAdAccountsQuery';
-import { usePromotedPagesQuery } from '#/src/queries/usePromotedPagesQuery';
-import { AdsAccount } from '#/src/types/Workspace';
-import { AdAccountEmptyList } from './AdAccountEmptyList';
 import { AdAccountListItem } from './AdAccountListItem';
 
-export const AdAccountList = (props) => {
-  const { withAddBtn } = props;
+export const AdAccountList = () => {
   const { data, isLoading } = useAdAccountsQuery();
 
   const workAdAccountImportQuery = useGetAdAccountsImportStatus();
-  const [pageModal, setPageModal] = useState<AdsAccount['id'] | undefined>();
 
   return isLoading || !data ? (
     <div className={'flex flex-col gap-y-2'}>
       <AdAccountListItem />
       <AdAccountListItem />
     </div>
-  ) : data.length > 0 ? (
+  ) : (
     <div>
-      {pageModal ? (
-        <PromotedPagesModal accountId={pageModal} onClose={() => setPageModal(undefined)} />
-      ) : null}
       <div className={'flex flex-col gap-y-2'}>
         {data?.map((adAccount) => (
           <AdAccountListItem
@@ -34,7 +24,6 @@ export const AdAccountList = (props) => {
             importResult={
               workAdAccountImportQuery.data?.find((acc) => adAccount.id === acc.id)?.importResult
             }
-            onSelect={setPageModal}
           />
         ))}
       </div>
@@ -45,36 +34,5 @@ export const AdAccountList = (props) => {
         </p>
       </div>
     </div>
-  ) : (
-    <AdAccountEmptyList withAddBtn={withAddBtn} />
-  );
-};
-
-const PromotedPagesModal: React.FC<{
-  accountId: AdsAccount['id'];
-  onClose: () => void;
-}> = (props) => {
-  const { isLoading, data } = usePromotedPagesQuery(props.accountId);
-
-  return (
-    <Modal show={true} onClose={props.onClose} title={'Connected Facebook pages'}>
-      {isLoading && (
-        <div className={'my-5 py-px'}>
-          <Loader />
-        </div>
-      )}
-      <div className={'flex flex-col gap-y-2'}>
-        {data?.map((it) => (
-          <ActionButton
-            key={it.pageId}
-            label={it.pageName}
-            message={it.pageId}
-            icon={ArrowTopRightOnSquareIcon}
-            href={it.link}
-            target='_blank'
-          />
-        ))}
-      </div>
-    </Modal>
   );
 };
