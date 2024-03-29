@@ -19,8 +19,6 @@ export async function GET(req: NextRequest) {
     state = {};
   }
 
-  console.log(url, url.searchParams);
-
   try {
     const response = await axios.post('https://www.linkedin.com/oauth/v2/accessToken', null, {
       params: {

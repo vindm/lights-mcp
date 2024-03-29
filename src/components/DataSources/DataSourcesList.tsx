@@ -158,7 +158,12 @@ const DataSourcesGroup = (props) => {
           {platform.disabled ? (
             <span className={'text-xs text-gray-500 font-medium italic'}>Coming soon...</span>
           ) : (
-            <Button color={'secondary'} icon={PlusIcon} onClick={() => onConnect(type)}>
+            <Button
+              color={'secondary'}
+              icon={PlusIcon}
+              onClick={() => onConnect(type)}
+              className={'relative z-10'}
+            >
               <span>
                 Add<span className={'hidden md:inline'}> account</span>
               </span>

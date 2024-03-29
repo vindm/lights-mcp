@@ -17,8 +17,6 @@ export async function GET(req: NextRequest) {
     state = {};
   }
 
-  console.log(url, url.searchParams);
-
   try {
     const response = await axios.post(
       'https://business-api.tiktok.com/open_api/v1.3/oauth2/access_token',
