@@ -74,15 +74,6 @@ export function useAdBreakdownResultQuery(
     Boolean(report?.specs) &&
     !(needToWaitForReportUpdate && isWaitingForReportUpdate);
 
-  if (selectedChart === ChartType.LINE) {
-    console.log({
-      enabled,
-      needToWaitForReportUpdate,
-      isWaitingForReportUpdate,
-      specs: report?.specs
-    });
-  }
-
   const getQueryKey = opts?.public
     ? getAdBreakdownResultQueryKeyByPublicKey
     : getAdBreakdownResultQueryKey;
