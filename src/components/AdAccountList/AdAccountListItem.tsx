@@ -35,19 +35,19 @@ export const AdAccountListItem: React.FC<{
   ].filter(Boolean);
 
   return (
-    <div className='flex flex-col sm:flex-row gap-x-4 sm:items-center relative rounded border border-black/10'>
-      <div className='flex basis-1/3 gap-x-4 p-4 items-center'>
+    <div className='flex flex-col sm:flex-row sm:items-center relative rounded border border-black/10'>
+      <div className='flex basis-1/3 min-w-[33%] gap-x-4 p-4 items-center truncate'>
         <Skeleton active={!adAccount}>
           <img className='w-6 h-6 mx-1' src={platform?.imgSrc} />
         </Skeleton>
-        <div className={'flex flex-col flex-1 gap-1 items-start'}>
+        <div className={'flex flex-col flex-1 gap-1 items-start truncate '}>
           <Skeleton active={!adAccount}>
-            <span className={'text-sm font-medium'}>
+            <span className={'text-sm font-medium truncate max-w-full'}>
               {adAccount?.adsAccountName || 'Ad account name by company'}
             </span>
           </Skeleton>
           <Skeleton active={!adAccount}>
-            <span className={'text-xs text-gray-500 font-medium'}>
+            <span className={'text-xs text-gray-500 font-medium truncate max-w-full'}>
               {adAccount?.adsAccountId || '356222349028771'}
             </span>
           </Skeleton>
@@ -66,11 +66,11 @@ export const AdAccountListItem: React.FC<{
         ) : null}
       </div>
 
-      <div className={'flex basis-1/3 items-center gap-x-4 px-4 pl-3'}>
+      <div className={'flex basis-1/3 flex-1 shrink-1 items-center gap-x-4 px-4 pl-3 sm:pl-5'}>
         <AdAccountReportsDropdown adAccount={adAccount} />
       </div>
 
-      <div className={'flex basis-1/3 items-center gap-x-4 p-4 pl-6 '}>
+      <div className={'flex min-w-[320px] basis-1/3 items-center gap-x-4 p-4 pl-6 md:pl-9'}>
         {adAccount?.expiredSession ? (
           <DataSourceExpired adAccount={adAccount} />
         ) : triggerJob.isPending || (importResult && !importResult?.completed) ? (

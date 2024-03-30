@@ -3,6 +3,7 @@ import { useRouter } from 'next/navigation';
 import React from 'react';
 import { Dropdown, DropdownMenu, Skeleton, pluralize } from '#/packages/ui';
 import chartIcon from '#/src/assets/icons/chart-line.svg';
+import { initModelSpecs } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
 import { useContentItems } from '#/src/hooks/useContentItems';
 import { useContentItemsQuery } from '#/src/queries/useContentItemsQuery';
 
@@ -28,11 +29,13 @@ export const AdAccountReportsDropdown = (props) => {
       color={'neutral'}
       weight={'ghost'}
       type={'menu'}
-      buttonProps={{ noBorder: true }}
+      buttonProps={{ noBorder: true, className: 'truncate' }}
       label={
-        <span className={'flex gap-x-3 text-xs text-gray-500 font-medium px-1'}>
-          <img src={chartIcon.src} className='w-3 text-gray-500' />
-          {accountReports?.length} {pluralize(accountReports?.length, 'report')}
+        <span className={'flex gap-x-3 text-xs text-gray-500 font-medium truncate'}>
+          <img src={chartIcon.src} className='w-4 h-4 text-gray-500 opacity-50' />
+          <span className={'truncate'}>
+            {accountReports?.length} {pluralize(accountReports?.length, 'report')}
+          </span>
         </span>
       }
     >
@@ -58,11 +61,11 @@ export const AdAccountReportsDropdown = (props) => {
                 icon: PlusIcon,
                 onClick: () =>
                   createContentItem({
-                    specs: {
+                    specs: initModelSpecs({
                       config: {
-                        adsAccountId: adAccount?.adsAccountId
+                        adsAccountId: adAccount?.id
                       }
-                    }
+                    })
                   })
               }
             ]
