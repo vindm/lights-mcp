@@ -17,7 +17,7 @@ export const AdAccountSelect: React.FC<
     return (
       (adAccounts || workspace?.adsAccount || []).filter(Boolean).map((a) => {
         const platform = platformOptions.find((v) => v.value == a.type);
-        return { value: a.id, label: `${a.adsAccountName}`, imgSrc: platform!.imgSrc };
+        return { value: a.id, label: `${a.adsAccountName}`, imgSrc: platform?.imgSrc };
       }) || []
     );
   }, [adAccounts, platformOptions, workspace?.adsAccount]);

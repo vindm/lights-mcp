@@ -1,23 +1,23 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { UseQueryResult, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { useQuery, useQueryClient, UseQueryResult } from '@tanstack/react-query';
+import { useEffect, useMemo, useRef } from 'react';
 import httpClient from '#/src/api/backendHttpClient';
-import { Breakdown } from '#/src/types/Breakdown';
-import { ChartType } from '#/src/types/ChartType';
+import { getContentItemByPublicKeyQueryKey } from '#/src/queries/useContentItemByPublicKeyQuery';
+import { getContentItemQueryKey } from '#/src/queries/useContentItemQuery';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
+import { Breakdown } from '#/src/types/Breakdown';
+import { ChartType } from '#/src/types/ChartType';
 import type { ContentItem, ContentItemByPublicKey } from '#/src/types/ContentItem';
-import { getContentItemQueryKey } from '#/src/queries/useContentItemQuery';
-import { getContentItemByPublicKeyQueryKey } from '#/src/queries/useContentItemByPublicKeyQuery';
-import { useQueryResultPusher } from './useQueryResultPusher';
 import { getAdBreakdownResultQueryHash } from './getAdBreakdownResultQueryHash';
-import { getAdBreakdownResultQueryUrl } from './getAdBreakdownResultQueryUrl';
-import { getAdBreakdownResultQueryKeyByPublicKey } from './getAdBreakdownResultQueryKeyByPublicKey';
-import { getAdBreakdownResultQueryUrlByPublicKey } from './getAdBreakdownResultQueryUrlByPublicKey';
 import {
   AdBreakdownResultQueryKey,
   getAdBreakdownResultQueryKey
 } from './getAdBreakdownResultQueryKey';
+import { getAdBreakdownResultQueryKeyByPublicKey } from './getAdBreakdownResultQueryKeyByPublicKey';
+import { getAdBreakdownResultQueryUrl } from './getAdBreakdownResultQueryUrl';
+import { getAdBreakdownResultQueryUrlByPublicKey } from './getAdBreakdownResultQueryUrlByPublicKey';
+import { useQueryResultPusher } from './useQueryResultPusher';
 
 const getRequestBody = (model: AdBreakdownModel, selectedChart: ChartType) => {
   return {
@@ -26,8 +26,9 @@ const getRequestBody = (model: AdBreakdownModel, selectedChart: ChartType) => {
         ? model.modelData.columns
         : model.modelData.visualizations[selectedChart].columns,
     sort: model.modelData.config.sort,
-    period: model.modelData.config.period,
-    filterConditions: model.modelData.config.filters.map((filter) => filter.conditions).flat()
+    // period: model.modelData.config.period,
+    filterConditions: model.modelData.config.filters.map((filter) => filter.conditions).flat(),
+    visualization: model.modelData.visualizations[selectedChart]
   };
 };
 
@@ -65,12 +66,22 @@ export function useAdBreakdownResultQuery(
 
   // @fixme
   const needToWaitForReportUpdate = model.modelData.config.breakdown !== Breakdown.AD_ID;
-  const requestData = needToWaitForReportUpdate ? null : getRequestBody(model, selectedChart);
+  const requestData =
+    !opts?.public && needToWaitForReportUpdate ? null : getRequestBody(model, selectedChart);
 
   const enabled =
     opts?.enabled !== false &&
     Boolean(report?.specs) &&
     !(needToWaitForReportUpdate && isWaitingForReportUpdate);
+
+  if (selectedChart === ChartType.LINE) {
+    console.log({
+      enabled,
+      needToWaitForReportUpdate,
+      isWaitingForReportUpdate,
+      specs: report?.specs
+    });
+  }
 
   const getQueryKey = opts?.public
     ? getAdBreakdownResultQueryKeyByPublicKey
