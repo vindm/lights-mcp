@@ -262,7 +262,7 @@ export const LineChart = (props: LineChartProps) => {
                   tickFormat={(v: any, i) => {
                     if (
                       dynamicWidth > xDomain.length * tickWidth ||
-                      i % Math.floor(tickWidth / (dynamicWidth / xDomain.length)) === 0
+                      i % Math.ceil(tickWidth / (dynamicWidth / xDomain.length)) === 0
                     ) {
                       return format(v, 'MMM d');
                     }
