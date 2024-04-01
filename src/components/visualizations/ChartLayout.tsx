@@ -1,12 +1,12 @@
 'use client';
 import React from 'react';
-import { classNames, LoaderOverlay, Skeleton } from '#/packages/ui';
-import type { ChartType } from '#/src/types/ChartType';
+import { LoaderOverlay, Skeleton, classNames } from '#/packages/ui';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
+import type { ChartType } from '#/src/types/ChartType';
 import { ChartSwitcher } from './ChartSwitcher';
+import { Failed, NoMetricsSelected, NoRowsSelected } from './EmptyChart';
 import { EmptyFilteredChart } from './EmptyFilteredChart';
-import { NoMetricsSelected, NoRowsSelected } from './EmptyChart';
 
 export interface ChartLayoutProps extends React.ComponentProps<'div'> {
   model?: AdBreakdownModel;
@@ -14,6 +14,8 @@ export interface ChartLayoutProps extends React.ComponentProps<'div'> {
   selectedChartType?: ChartType;
   isEmpty?: boolean;
   isEmptyFiltered?: boolean;
+  isDataError?: boolean;
+  isDataLoading?: boolean;
   isLoading?: boolean;
   isInitialLoading?: boolean;
   showPlaceholder?: boolean;
@@ -35,12 +37,16 @@ export function ChartLayout(props: ChartLayoutProps) {
     isEmptyFiltered,
     isLoading,
     isInitialLoading = isLoading && isEmpty,
+    isDataLoading,
+    isDataError,
     showPlaceholder,
     ...rest
   } = props;
 
-  const noRows = selectedChartType && model?.modelData.config.selectedRows?.length === 0;
-  const noMetrics = selectedChartType && !model?.getAxisColumns(AxisAssignment.Y).length;
+  const noRows =
+    !isDataLoading && selectedChartType && model?.modelData.config.selectedRows?.length === 0;
+  const noMetrics =
+    !isDataLoading && selectedChartType && !model?.getAxisColumns(AxisAssignment.Y).length;
 
   return (
     <div className={classNames('mt-6')} {...rest}>
@@ -63,7 +69,9 @@ export function ChartLayout(props: ChartLayoutProps) {
           isInitialLoading={!noMetrics && !noRows && isInitialLoading}
         />
 
-        {noMetrics ? (
+        {isDataError ? (
+          <Failed />
+        ) : noMetrics ? (
           <NoMetricsSelected />
         ) : noRows ? (
           <NoRowsSelected />

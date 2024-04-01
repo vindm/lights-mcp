@@ -1,18 +1,18 @@
 'use client';
-import React, { useMemo } from 'react';
-import { useFlag } from '@unleash/nextjs';
 import { createColumnHelper } from '@tanstack/react-table';
-import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
-import type { ModelField } from '#/src/types/ModelField';
-import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
+import { useFlag } from '@unleash/nextjs';
+import React, { useMemo } from 'react';
 import { getMetricCardDataFromField } from '#/src/components/metrics/MetricCard';
+import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
-import { DEFAULT_SELECTED_ITEMS_COUNT } from '../utils';
-import { useTableQueryResult } from '../useTableQueryResult';
-import { buildPlaceholderDataFields, getFieldDefaultColumnSize, getPlaceholderData } from './utils';
+import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
+import type { ModelField } from '#/src/types/ModelField';
 import { useSummary } from './summary/useSummary';
-import { useTableSort } from './useTableSort';
 import { Table } from './Table';
+import { useTableSort } from './useTableSort';
+import { buildPlaceholderDataFields, getFieldDefaultColumnSize, getPlaceholderData } from './utils';
+import { DEFAULT_SELECTED_ITEMS_COUNT } from '../utils';
 
 const columnHelper = createColumnHelper<any>();
 
@@ -23,6 +23,10 @@ interface AdBreakdownTableProps {
   model: AdBreakdownModel;
   modelFields?: ModelField[];
   measurementOptions?: MetricsDropdownOption[];
+  queryResult?: AdBreakdownResult['result'];
+  isLoading: boolean;
+  selectedRowsLimit: number;
+  selectedColumnsLimit: number;
   width: number;
   countAdId?: number;
   openData?: (item: any) => void;
@@ -34,6 +38,10 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     model,
     modelFields,
     measurementOptions,
+    queryResult,
+    isLoading,
+    selectedRowsLimit,
+    selectedColumnsLimit,
     countAdId = DEFAULT_SELECTED_ITEMS_COUNT,
     width,
     disabled,
@@ -44,13 +52,6 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   const modelData = model.modelData;
   const modelColumns = modelData.columns;
   const selectedRows = modelData.config.selectedRows;
-
-  const {
-    data: queryResult,
-    isLoading,
-    selectedRowsLimit,
-    selectedColumnsLimit
-  } = useTableQueryResult({ model, disabled });
 
   const dataFields = useMemo<ModelField[]>(() => {
     const fields: AdBreakdownSpecsColumn['propertyName'][] = modelColumns
@@ -100,6 +101,10 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   );
 
   const { sortConfig, handleSortChange } = useTableSort({ model });
+
+  if (!isLoading && !queryResult && Boolean(selectedRows)) {
+    return null;
+  }
 
   return (
     <Table
