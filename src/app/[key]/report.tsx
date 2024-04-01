@@ -1,13 +1,14 @@
 'use client';
+import { LockClosedIcon } from '@heroicons/react/24/outline';
 import React from 'react';
-import { RelativeTimeStamp } from '#/packages/ui';
-import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import type { ContentItem, ContentItemByPublicKey } from '#/src/types/ContentItem';
-import { useContentItemByPublicKeyQuery } from '#/src/queries/useContentItemByPublicKeyQuery';
+import { Button, RelativeTimeStamp } from '#/packages/ui';
 import { AuthLoading } from '#/src/components/auth/AuthenticationLayout';
-import { Report } from '#/src/components/Report/Report';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { PageMain } from '#/src/components/Page/PageLayout/PageMain';
+import { Report } from '#/src/components/Report/Report';
+import { useContentItemByPublicKeyQuery } from '#/src/queries/useContentItemByPublicKeyQuery';
+import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import type { ContentItem, ContentItemByPublicKey } from '#/src/types/ContentItem';
 
 export const PublicReport = (props: { params: { key: ContentItem['publicKey'] } }) => {
   const publicKey = props.params.key as string;
@@ -55,6 +56,23 @@ export const PublicReport = (props: { params: { key: ContentItem['publicKey'] } 
                 </>
               ) : null}
             </span>
+            <Button
+              isStatic
+              color={'primary'}
+              icon={LockClosedIcon}
+              tip={
+                <div className={'flex flex-col gap-y-1'}>
+                  <span className={'font-semibold'}>Read-only mode</span>
+                  <p className={'max-w-full whitespace-break-spaces text-start'}>
+                    This is the published version of the report, and it is in read-only mode.
+                    <br />
+                    Any updates made here will not be saved.
+                  </p>
+                </div>
+              }
+            >
+              Read only
+            </Button>
           </div>
         }
       />
