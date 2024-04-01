@@ -1,5 +1,3 @@
-import React, { useRef } from 'react';
-import type { Table as ITable } from '@tanstack/table-core';
 import {
   flexRender,
   getCoreRowModel,
@@ -7,38 +5,40 @@ import {
   getSortedRowModel,
   useReactTable
 } from '@tanstack/react-table';
+import type { Table as ITable } from '@tanstack/table-core';
+import React, { useRef } from 'react';
 import {
-  classNames,
   LoaderOverlay,
-  pluralize,
   Skeleton,
   Tooltip,
+  classNames,
+  pluralize,
   useScrollSync
 } from '#/packages/ui';
-import { AdBreakdownModel, AxisAssignment } from '#/src/types/AdBreakdownModel';
-import { ModelField } from '#/src/types/ModelField';
-import { Breakdown } from '#/src/types/Breakdown';
-import { NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
-import { Thumbnail } from '#/src/components/Thumbnail';
-import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { MetricCard, MetricCardProps } from '#/src/components/metrics/MetricCard';
+import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
+import { Thumbnail } from '#/src/components/Thumbnail';
 import {
   useColumnsColorScale,
   useRowsColorScale
 } from '#/src/components/visualizations/useColorScale';
-import { getHeaderSize } from './utils';
-import { useTableRowsSelection } from './useTableRowsSelection';
-import { Summary } from './summary/calcSummary';
-import { TableSummaryCell } from './summary/TableSummaryCell';
-import { TableCellSummaryTip } from './summary/TableCellSummaryTip';
+import { NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
+import { AdBreakdownModel, AxisAssignment } from '#/src/types/AdBreakdownModel';
+import { Breakdown } from '#/src/types/Breakdown';
+import { ModelField } from '#/src/types/ModelField';
 import { AdBreakdownTableBar } from './AdBreakdownTableBar';
+import { CellSkeleton } from './CellSkeleton';
+import { ColResizer } from './ColResizer';
+import { ColSorter } from './ColSorter';
 import { AllItemsSelectionCheckbox, ItemSelectionCheckbox } from './ItemSelectionCheckbox';
 import { MeasurementSelectionCheckbox } from './MeasurementSelectionCheckbox';
-import { ColSorter } from './ColSorter';
-import { ColResizer } from './ColResizer';
-import { CellSkeleton } from './CellSkeleton';
+import { Summary } from './summary/calcSummary';
+import { TableCellSummaryTip } from './summary/TableCellSummaryTip';
+import { TableSummaryCell } from './summary/TableSummaryCell';
 import { TableCell } from './TableCell';
 import { TablePagination } from './TablePagination';
+import { useTableRowsSelection } from './useTableRowsSelection';
+import { getHeaderSize } from './utils';
 
 const EMPTY_DATA: any[] = [];
 
@@ -135,7 +135,7 @@ export const Table = React.memo<{
 
   return (
     <div className='inline-block w-full align-middle rounded'>
-      {measurementOptions && !disabled && (
+      {measurementOptions && (
         <AdBreakdownTableBar
           ref={thirdRef}
           onScroll={handleScrollThird}
@@ -147,6 +147,11 @@ export const Table = React.memo<{
       )}
       <div className='relative'>
         <LoaderOverlay isLoading={isLoading && !showPlaceholder} />
+        <div
+          className={
+            'absolute z-30 right-0 top-0 bottom-0 w-10 bg-gradient-to-r from-transparent to-white'
+          }
+        />
         <table className='block relative w-full border-spacing-0'>
           <thead
             ref={firstRef}
@@ -182,10 +187,10 @@ export const Table = React.memo<{
                         <div
                           className={classNames(
                             'flex items-center w-full truncate gap-1 h-full px-3',
-                            !disabled && header.column.getCanSort() && 'cursor-pointer select-none'
+                            header.column.getCanSort() && 'cursor-pointer select-none'
                           )}
                           onClick={
-                            !disabled && header.column.getCanSort()
+                            !header.column.getCanSort()
                               ? header.column.getToggleSortingHandler()
                               : undefined
                           }
@@ -208,7 +213,7 @@ export const Table = React.memo<{
                                   selectedColumns={selectedColumns}
                                   itemId={header.id}
                                   isLoading={showHeaderPlaceholder}
-                                  isDisabled={disabled}
+                                  // isDisabled={disabled}
                                   limit={selectedColumnsLimit}
                                   color={selectedColumnColorScale(header.id)}
                                 />
@@ -230,7 +235,7 @@ export const Table = React.memo<{
                               </div>
                             </div>
                           )}
-                          {showHeaderPlaceholder || disabled ? null : (
+                          {showHeaderPlaceholder ? null : (
                             <ColSorter sortDir={header.column.getIsSorted()} />
                           )}
                         </div>

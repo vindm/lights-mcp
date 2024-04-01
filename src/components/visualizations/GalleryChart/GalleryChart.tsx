@@ -1,22 +1,22 @@
-import React, { useMemo } from 'react';
 import { QueueListIcon } from '@heroicons/react/24/outline';
-import { classNames, Skeleton, truncateText } from '#/packages/ui';
-import { ChartType } from '#/src/types/ChartType';
-import type { Breakdown } from '#/src/types/Breakdown';
-import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import type { AdCreativeAssetType } from '#/src/types/AdCreative';
-import type { ModelField } from '#/src/types/ModelField';
+import React, { useMemo } from 'react';
+import { Skeleton, classNames, truncateText } from '#/packages/ui';
+import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
-import { AssetTypeOptions } from '#/src/constants/AssetTypeOptions';
-import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import { MetricsList } from '#/src/components/metrics/MetricsList';
 import { getMeasurementOptions } from '#/src/components/metrics/utils';
-import { useVisualizationQueryResult } from '#/src/components/visualizations/useVisualizationQueryResult';
-import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
 import { Thumbnail } from '#/src/components/Thumbnail';
+import { useVisualizationQueryResult } from '#/src/components/visualizations/useVisualizationQueryResult';
+import { AssetTypeOptions } from '#/src/constants/AssetTypeOptions';
+import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
+import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import type { AdCreativeAssetType } from '#/src/types/AdCreative';
+import type { Breakdown } from '#/src/types/Breakdown';
+import { ChartType } from '#/src/types/ChartType';
+import type { ModelField } from '#/src/types/ModelField';
+import { MeasurementsSelect } from './MeasurementsSelect';
 import { usePlaceholder } from './usePlaceholder';
 import { ChartLayout } from '../ChartLayout';
-import { MeasurementsSelect } from './MeasurementsSelect';
 
 type GalleryChartProps = {
   model: AdBreakdownModel;
@@ -81,7 +81,7 @@ export const GalleryChart = (props: GalleryChartProps) => {
           selectedColumns={selectedColumns}
           setSelectedColumns={setSelectedColumns}
           options={measurementOptions}
-          disabled={props.disabled}
+          // disabled={props.disabled}
         />
       }
       width={props.width}

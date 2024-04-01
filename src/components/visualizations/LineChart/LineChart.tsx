@@ -1,21 +1,33 @@
 'use client';
-import React, { useMemo } from 'react';
-import { format } from 'date-fns';
-import { curveCatmullRom } from '@visx/curve';
-import { scaleLinear, scaleTime } from '@visx/scale';
-import { useTooltip, useTooltipInPortal } from '@visx/tooltip';
-import { localPoint } from '@visx/event';
 import { AxisBottom, AxisLeft } from '@visx/axis';
+import { curveCatmullRom } from '@visx/curve';
+import { localPoint } from '@visx/event';
 import { Group } from '@visx/group';
+import { scaleLinear, scaleTime } from '@visx/scale';
 import { Bar, Circle } from '@visx/shape';
+import { useTooltip, useTooltipInPortal } from '@visx/tooltip';
 import { voronoi } from '@visx/voronoi';
-import { classNames, objectHash, Skeleton } from '#/packages/ui';
+import { format } from 'date-fns';
+import React, { useMemo } from 'react';
+import { Skeleton, classNames, objectHash } from '#/packages/ui';
+import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
+import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
+import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
+import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 import type { ModelField } from '#/src/types/ModelField';
-import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
-import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
-import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
-import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
+import { TimeBucketSelect } from './/TimeBucketSelect';
+import { LineChartContext } from './LineChartContext';
+import { LinePath } from './LinePath';
+import { MeasurementSelect } from './MeasurementSelect';
+import type { Data, Series, SeriesDatum, TooltipData, UseTypedTooltipReturn } from './types';
+import { usePlaceholder } from './usePlaceholder';
+import { Thumbnail } from '../../Thumbnail';
+import { AxisHeader } from '../AxisHeader';
+import { ChartLayout } from '../ChartLayout';
+import { ChartTooltip } from '../ChartTooltip';
+import { useRowsColorScale } from '../useColorScale';
+import { useVisualizationQueryResult } from '../useVisualizationQueryResult';
 import {
   axisLineClassName,
   formatBreakdownLabel,
@@ -23,18 +35,6 @@ import {
   tickLabelClassName,
   tickLineClassName
 } from '../utils';
-import { useRowsColorScale } from '../useColorScale';
-import { useVisualizationQueryResult } from '../useVisualizationQueryResult';
-import { ChartLayout } from '../ChartLayout';
-import { Thumbnail } from '../../Thumbnail';
-import { ChartTooltip } from '../ChartTooltip';
-import { AxisHeader } from '../AxisHeader';
-import type { Data, Series, SeriesDatum, TooltipData, UseTypedTooltipReturn } from './types';
-import { usePlaceholder } from './usePlaceholder';
-import { LineChartContext } from './LineChartContext';
-import { LinePath } from './LinePath';
-import { MeasurementSelect } from './MeasurementSelect';
-import { TimeBucketSelect } from './/TimeBucketSelect';
 
 type LineChartProps = {
   model: AdBreakdownModel;
@@ -202,7 +202,7 @@ export const LineChart = (props: LineChartProps) => {
             selectedColumns={selectedColumns}
             setSelectedColumns={setSelectedColumns}
             options={measurementOptions}
-            disabled={props.disabled}
+            // disabled={props.disabled}
           />
           <TimeBucketSelect model={model} seriesColumn={seriesColumn} />
         </div>
@@ -262,7 +262,7 @@ export const LineChart = (props: LineChartProps) => {
                   tickFormat={(v: any, i) => {
                     if (
                       dynamicWidth > xDomain.length * tickWidth ||
-                      i % Math.floor(tickWidth / (dynamicWidth / xDomain.length)) === 0
+                      i % Math.ceil(tickWidth / (dynamicWidth / xDomain.length)) === 0
                     ) {
                       return format(v, 'MMM d');
                     }

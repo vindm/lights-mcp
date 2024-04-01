@@ -1,35 +1,35 @@
-import React from 'react';
-import { AnimatePresence } from 'framer-motion';
-import { scaleBand, scaleLinear } from '@visx/scale';
 import { AxisBottom, AxisLeft, AxisRight } from '@visx/axis';
 import { Group } from '@visx/group';
+import { scaleBand, scaleLinear } from '@visx/scale';
 import { Text } from '@visx/text';
+import { AnimatePresence } from 'framer-motion';
+import React from 'react';
 import { abbrNum } from '#/packages/ui';
-import { ChartType } from '#/src/types/ChartType';
-import type { Breakdown } from '#/src/types/Breakdown';
-import type { ModelField } from '#/src/types/ModelField';
-import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { getShortMetricValueLabel } from '#/src/components/metrics/utils';
+import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import type { Breakdown } from '#/src/types/Breakdown';
+import { ChartType } from '#/src/types/ChartType';
+import type { ModelField } from '#/src/types/ModelField';
+import AdvancedBarGroup from './AdvancedBarGroup';
+import { BarChartContext } from './BarChartContext';
+import { BarGroupTooltip } from './BarGroupTooltip';
+import { MeasurementsSelect } from './MeasurementsSelect';
+import { MotionBar } from './MotionBar';
+import { useBarsTooltip } from './useBarsTooltip';
+import { usePlaceholder } from './usePlaceholder';
+import { calculateDynamicWidth, calculateSpace } from './utils';
+import { XTick } from './XTick';
+import { AxisHeader } from '../AxisHeader';
+import { ChartLayout } from '../ChartLayout';
+import { useColumnsColorScale, useRowsColorScale } from '../useColorScale';
+import { useVisualizationQueryResult } from '../useVisualizationQueryResult';
 import {
   axisLineClassName,
   placeholderColorScale,
   tickLabelClassName,
   tickLineClassName
 } from '../utils';
-import { useVisualizationQueryResult } from '../useVisualizationQueryResult';
-import { useColumnsColorScale, useRowsColorScale } from '../useColorScale';
-import { ChartLayout } from '../ChartLayout';
-import { AxisHeader } from '../AxisHeader';
-import { calculateDynamicWidth, calculateSpace } from './utils';
-import { useBarsTooltip } from './useBarsTooltip';
-import { usePlaceholder } from './usePlaceholder';
-import { XTick } from './XTick';
-import { MotionBar } from './MotionBar';
-import AdvancedBarGroup from './AdvancedBarGroup';
-import { BarChartContext } from './BarChartContext';
-import { BarGroupTooltip } from './BarGroupTooltip';
-import { MeasurementsSelect } from './MeasurementsSelect';
 
 type BarChartProps = {
   model: AdBreakdownModel;
@@ -222,7 +222,7 @@ const BarChartComponent = React.memo((props) => {
           selectedColumns={selectedColumns}
           setSelectedColumns={setSelectedColumns}
           options={measurementOptions}
-          disabled={disabled}
+          // disabled={disabled}
           colorScale={colorScale}
         />
       }
