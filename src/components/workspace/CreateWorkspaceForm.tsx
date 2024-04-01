@@ -2,7 +2,7 @@
 import { ExclamationCircleIcon, PlusIcon } from '@heroicons/react/20/solid';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useFlag } from '@unleash/nextjs';
-import React, { forwardRef, useCallback, useImperativeHandle } from 'react';
+import React, { forwardRef, useCallback, useEffect, useImperativeHandle } from 'react';
 import { Controller, FieldValues, useForm } from 'react-hook-form';
 import { FormField, TextInput } from '#/packages/ui';
 import { ConnectAdAccountRequest, createWorkspace } from '#/src/api/workspace';
@@ -36,6 +36,10 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
   const analytics = useAnalytics();
 
   const withAdAccountsExp = useFlag('superads.auth.workspace.ad-accounts');
+
+  useEffect(() => {
+    analytics.trackExperiment('superads.auth.workspace.ad-accounts', withAdAccountsExp);
+  }, []);
 
   const setWorkspace = useWorkspace()[1];
   const queryClient = useQueryClient();
