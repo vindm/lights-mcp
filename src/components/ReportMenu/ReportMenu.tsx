@@ -153,7 +153,7 @@ export default function ReportMenu() {
           icon={PlusIcon}
           label={'New report'}
           tip={
-            !workspace?.adsAccount.length
+            !workspace?.adsAccount?.length
               ? {
                   content: 'You need to connect your ad accounts first',
                   place: 'bottom'
