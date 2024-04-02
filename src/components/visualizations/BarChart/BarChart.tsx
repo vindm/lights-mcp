@@ -35,6 +35,8 @@ type BarChartProps = {
   model: AdBreakdownModel;
   modelFields?: ModelField[];
   measurementOptions?: MetricsDropdownOption[];
+  isError?: boolean;
+  isLoading?: boolean;
   width: number;
   height: number;
   countAdId?: number;
@@ -52,6 +54,8 @@ export const BarChart = (props: BarChartProps) => {
     width,
     height,
     disabled,
+    isError: isDataError,
+    isLoading: isDataLoading,
     openData,
     openMedia
   } = props;
@@ -80,6 +84,8 @@ export const BarChart = (props: BarChartProps) => {
       modelFields={modelFields}
       measurementOptions={measurementOptions}
       countAdId={countAdId}
+      isDataError={isDataError}
+      isDataLoading={isDataLoading}
       isLoading={isLoading}
       loadedData={data}
       loadedBreakdown={loadedBreakdown}
@@ -105,6 +111,8 @@ const BarChartComponent = React.memo((props) => {
     disabled,
     countAdId,
     isLoading,
+    isDataError,
+    isDataLoading,
     loadedData,
     loadedBreakdown,
     includeThumbnail,
@@ -136,7 +144,11 @@ const BarChartComponent = React.memo((props) => {
   });
 
   const isEmptyFiltered =
-    !isLoading && !loadedData?.length && model.modelData.config.filters?.length > 0;
+    !isLoading &&
+    !isDataLoading &&
+    !loadedData?.length &&
+    model.modelData.config.filters?.length > 0;
+
   const showPlaceholder = isLoading && !isEmptyFiltered && !loadedData?.length;
   const data = (showPlaceholder ? placeholder.data : loadedData) as Record<string, any>[];
   const keys = (showPlaceholder ? placeholder.keys : yKeys).filter((key) => {
@@ -230,6 +242,8 @@ const BarChartComponent = React.memo((props) => {
       height={height}
       width={width}
       isLoading={isLoading}
+      isDataLoading={isDataLoading}
+      isDataError={isDataError}
       isEmpty={!data?.length}
       isEmptyFiltered={isEmptyFiltered}
       showPlaceholder={showPlaceholder}

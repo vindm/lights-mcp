@@ -1,7 +1,7 @@
-import { useForm } from 'react-hook-form';
-import { useDeleteInvitationOrMember } from '#/src/api/invite';
 import React, { useCallback } from 'react';
+import { useForm } from 'react-hook-form';
 import { Button, Modal } from '#/packages/ui';
+import { useDeleteInvitationOrMember } from '#/src/api/invite';
 
 export function DeleteMemberModal(props) {
   const {
@@ -21,7 +21,7 @@ export function DeleteMemberModal(props) {
       <form onSubmit={handleSubmit(formHandler)}>
         <div className='flex justify-end mt-8 gap-2'>
           <Button size='md' color='secondary' isLoading={isSubmitting} type='submit'>
-            {isSubmitting ? 'Delete...' : 'Delete'}
+            {isSubmitting ? 'Deleting...' : 'Delete'}
           </Button>
           <Button size='md' color='default' type='button' onClick={props.onClose}>
             Cancel

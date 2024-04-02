@@ -38,6 +38,8 @@ export const GalleryChart = (props: GalleryChartProps) => {
     countAdId,
     height,
     disabled,
+    isError: isDataError,
+    isLoading: isDataLoading,
     openData,
     openMedia
   } = props;
@@ -61,7 +63,10 @@ export const GalleryChart = (props: GalleryChartProps) => {
   const yKeys = yAxisColumns || [];
 
   const isEmptyFiltered =
-    !isLoading && !loadedData?.length && model.modelData.config.filters?.length > 0;
+    !isLoading &&
+    !isDataLoading &&
+    !loadedData?.length &&
+    model.modelData.config.filters?.length > 0;
   const showPlaceholder = isLoading && !isEmptyFiltered && !loadedData?.length;
   const placeholder = usePlaceholder({
     count: countAdId || selectedRows?.length || Math.floor(props.width / 250),
@@ -88,6 +93,8 @@ export const GalleryChart = (props: GalleryChartProps) => {
       height={height}
       style={data?.length ? { height: 'auto', minHeight: height } : null}
       isLoading={isLoading}
+      isDataLoading={isDataLoading}
+      isDataError={isDataError}
       isEmpty={!data?.length}
       isEmptyFiltered={isEmptyFiltered}
       showPlaceholder={showPlaceholder}

@@ -1,7 +1,7 @@
 export enum Platform {
   ALL = 'ALL',
   META = 'META',
-  TIKTOK = 'TIKTOK',
-  LINKEDIN = 'LINKEDIN',
-  YOUTUBE = 'YOUTUBE'
+  TIKTOK = 'TIKTOK_ADS',
+  LINKEDIN = 'LINKEDIN_ADS',
+  YOUTUBE = 'YOUTUBE_ADS'
 }

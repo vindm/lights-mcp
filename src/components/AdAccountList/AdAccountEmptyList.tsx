@@ -1,21 +1,25 @@
-import { QueueListIcon } from '@heroicons/react/20/solid';
 import React from 'react';
+import { Illustration } from '#/src/components/AdAccountList/Illustration';
 import { NavButton } from '#/src/components/NavButton';
 
-export const AdAccountEmptyList = (props) => {
+export const AdAccountEmptyList = () => {
   return (
     <div
       className={
-        'flex flex-col bg-gray-50 border border-neutral-2 p-4 rounded p-6 pb-9 justify-center items-center gap-y-6'
+        'flex flex-col flex-wrap w-full rounded items-center justify-center gap-14 p-2 sm:p-10'
       }
     >
-      <QueueListIcon className={'w-16 h-16 text-neutral-3'} />
-      <h1 className={'text-gray-750 text-lg'}>You haven't connected any Ad Accounts yet</h1>
-      {props.withAddBtn ? (
-        <NavButton size={'lg'} color={'secondary'} to={'/settings/datasources'}>
-          Add your accounts
+      <div className={'flex basis-1/3 justify-center'}>
+        <Illustration width={250} />
+      </div>
+      <div className={'flex flex-1 flex-col space-y-4 items-center text-left max-w-[380px]'}>
+        <h1 className={'text-gray-750 text-lg font-medium text-center'}>
+          Get started by adding your first ad account to unlock insights into your ads data.
+        </h1>
+        <NavButton size={'lg'} color={'secondary'} to={'/settings/datasources'} prefetch>
+          Begin now
         </NavButton>
-      ) : null}
+      </div>
     </div>
   );
 };

@@ -1,0 +1,77 @@
+import { PlusIcon } from '@heroicons/react/20/solid';
+import { useRouter } from 'next/navigation';
+import React from 'react';
+import { Dropdown, DropdownMenu, Skeleton, pluralize } from '#/packages/ui';
+import chartIcon from '#/src/assets/icons/chart-line.svg';
+import { initModelSpecs } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
+import { useContentItems } from '#/src/hooks/useContentItems';
+import { useContentItemsQuery } from '#/src/queries/useContentItemsQuery';
+
+export const AdAccountReportsDropdown = (props) => {
+  const { adAccount } = props;
+
+  const { data: reports, isLoading: isReportsLoading } = useContentItemsQuery(
+    adAccount?.workspaceId
+  );
+  const navigate = useRouter();
+  const accountReports = reports?.filter(
+    (report) => !report.deletedAt && report.specs?.config?.adsAccountId === adAccount?.id
+  );
+  const { createContentItem, isContentItemCreating } = useContentItems({
+    onCreated: (data) => navigate.push('/report/' + data.id)
+  });
+
+  return isReportsLoading ? (
+    <Skeleton active size={'2xs'} wFull className={'max-w-[150px]'} />
+  ) : (
+    <Dropdown
+      size={'md'}
+      color={'neutral'}
+      weight={'ghost'}
+      type={'menu'}
+      buttonProps={{ noBorder: true, className: 'truncate' }}
+      label={
+        <span className={'flex gap-x-3 text-xs text-gray-500 font-medium truncate'}>
+          <img src={chartIcon.src} className='w-4 h-4 text-gray-500 opacity-50' />
+          <span className={'truncate'}>
+            {accountReports?.length} {pluralize(accountReports?.length, 'report')}
+          </span>
+        </span>
+      }
+    >
+      <DropdownMenu
+        groups={[
+          accountReports?.length
+            ? {
+                header: '',
+                items: (accountReports || []).map((rep) => ({
+                  label: rep.name || 'Untitled',
+                  buttonProps: { size: 'md' },
+                  icon: <img src={chartIcon.src} className='w-3' />,
+                  onClick: () => navigate.push('/report/' + rep.id)
+                }))
+              }
+            : null,
+          {
+            header: '',
+            items: [
+              {
+                buttonProps: { size: 'md', isLoading: isContentItemCreating },
+                label: 'Create report',
+                icon: PlusIcon,
+                onClick: () =>
+                  createContentItem({
+                    specs: initModelSpecs({
+                      config: {
+                        adsAccountId: adAccount?.id
+                      }
+                    })
+                  })
+              }
+            ]
+          }
+        ].filter(Boolean)}
+      />
+    </Dropdown>
+  );
+};

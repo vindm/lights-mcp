@@ -1,8 +1,8 @@
 import type { AdBreakdownSpecs, AdBreakdownSpecsSort } from '#/src/types/AdBreakdownModel';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
-import type { Workspace } from '#/src/types/Workspace';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
+import type { Workspace } from '#/src/types/Workspace';
 import { createInterval } from '#/src/utils/date/createInterval';
 import { compileVisualizationColumns } from './utils';
 import {
@@ -41,9 +41,12 @@ const initSpecsConfig = (value: Partial<AdBreakdownSpecs>, workspace?: Workspace
   config.period = config.period || createInterval(14);
   config.filters = config.filters || [];
 
+  const adsAccountId = workspace?.adsAccount
+    ? workspace?.adsAccount.find((adsAccount) => adsAccount.id === config.adsAccountId)?.id
+    : config.adsAccountId;
+
   config.adsAccountId =
-    config.adsAccountId ||
-    (workspace && workspace.adsAccount.length > 0 ? workspace?.adsAccount[0].id : undefined);
+    adsAccountId || (workspace?.adsAccount.length ? workspace.adsAccount[0].id : undefined);
 };
 
 const initSpecsVisualizations = (value: Partial<AdBreakdownSpecs>) => {

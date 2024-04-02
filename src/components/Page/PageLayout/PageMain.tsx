@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useContext } from 'react';
 import { ParentSize } from '@visx/responsive';
+import React, { useContext } from 'react';
 import { classNames } from '#/packages/ui/src/utils/classNames';
 
 export const PageMain: React.FC<React.ComponentProps<'main'>> = (props) => (

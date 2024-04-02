@@ -16,7 +16,7 @@ export const usePlatformOptions = () => {
     () => [
       { label: 'Meta', imgSrc: metaLogo.src, value: Platform.META },
       {
-        label: 'Tiktok',
+        label: 'TikTok',
         imgSrc: tiktokLogo.src,
         value: Platform.TIKTOK,
         disabled: !isTiktokEnabled

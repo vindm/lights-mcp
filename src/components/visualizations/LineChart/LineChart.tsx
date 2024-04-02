@@ -52,8 +52,17 @@ const hoveredCircleWidth = 16;
 const tickWidth = 70;
 
 export const LineChart = (props: LineChartProps) => {
-  const { model, modelFields, measurementOptions, openMedia, openData, countAdId, disabled } =
-    props;
+  const {
+    model,
+    modelFields,
+    measurementOptions,
+    openMedia,
+    openData,
+    countAdId,
+    disabled,
+    isError: isDataError,
+    isLoading: isDataLoading
+  } = props;
 
   const {
     isLoading,
@@ -90,7 +99,10 @@ export const LineChart = (props: LineChartProps) => {
   });
 
   const isEmptyFiltered =
-    !isLoading && !loadedData?.length && model.modelData.config.filters?.length > 0;
+    !isLoading &&
+    !isDataLoading &&
+    !loadedData?.length &&
+    model.modelData.config.filters?.length > 0;
   const showPlaceholder = isLoading && !isEmptyFiltered && !loadedData?.length;
   const keys = (showPlaceholder ? placeholder.keys : loadedKeys) as string[];
   const data: Data[] = (showPlaceholder ? placeholder.data : loadedData).map((item: Data) => ({
@@ -211,6 +223,8 @@ export const LineChart = (props: LineChartProps) => {
       height={props.height}
       width={props.width}
       isLoading={isLoading}
+      isDataLoading={isDataLoading}
+      isDataError={isDataError}
       isEmpty={!data?.length}
       isEmptyFiltered={isEmptyFiltered}
       showPlaceholder={showPlaceholder}

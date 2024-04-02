@@ -1,12 +1,12 @@
 'use client';
-import React, { Suspense, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
-import { classNames, useResizableElement } from '#/packages/ui';
 import { Bars3Icon } from '@heroicons/react/24/outline';
-import { MobileSidebar } from '../MobileSidebar';
-import { DesktopSidebar } from '../DesktopSidebar';
-import { PageMain } from '#/src/components/Page/PageLayout/PageMain';
+import { useSearchParams } from 'next/navigation';
+import React, { Suspense, useState } from 'react';
+import { classNames, useResizableElement } from '#/packages/ui';
 import { PageFallback } from '#/src/components/Page/PageFallback';
+import { PageMain } from '#/src/components/Page/PageLayout/PageMain';
+import { DesktopSidebar } from '../DesktopSidebar';
+import { MobileSidebar } from '../MobileSidebar';
 
 interface PageLayoutProps {
   children: React.ReactNode;

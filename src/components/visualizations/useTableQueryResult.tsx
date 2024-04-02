@@ -1,9 +1,9 @@
 import { MutableRefObject, useEffect, useRef } from 'react';
 import { useIsSSR } from 'react-aria';
-import { ChartType } from '#/src/types/ChartType';
-import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
-import type { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
+import type { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
+import { ChartType } from '#/src/types/ChartType';
 import { DEFAULT_SELECTED_ITEMS_COUNT, LimitByChartType } from './utils';
 
 export const useTableQueryResult = (props: {
@@ -20,14 +20,14 @@ export const useTableQueryResult = (props: {
   const selectedVisualization = model.modelData.config?.selectedVisualization;
   const selectedColumnsLimit = LimitByChartType[selectedVisualization] || Infinity;
 
-  const { data, isLoading } = useAdBreakdownResultQuery(model, ChartType.TABLE, {
+  const { data, isLoading, isError } = useAdBreakdownResultQuery(model, ChartType.TABLE, {
     enabled: Boolean(selectedVisualization),
     public: disabled,
     keepPreviousData: true
   });
 
   useEffect(() => {
-    if (isLoading || !data) {
+    if (isLoading || (!data && !isError)) {
       return;
     }
 
@@ -39,25 +39,30 @@ export const useTableQueryResult = (props: {
       lastResponseItems
     );
 
-    model.setSelectedRows(nextSelectedRows);
+    if (!(model.modelData.config?.selectedRows?.length === 0 && nextSelectedRows.length === 0)) {
+      model.setSelectedRows(nextSelectedRows);
+    }
   }, [data, isLoading]);
 
   return {
     data: data?.result,
+    isError,
     isLoading: useIsSSR() || isLoading || !model.id,
     selectedRowsLimit,
     selectedColumnsLimit
   };
 };
 
+const EMPTY_ROWS = [];
+
 const getSelectedRows = (
-  data: AdBreakdownResult,
+  data?: AdBreakdownResult,
   breakdown: AdBreakdownSpecs['config']['breakdown'],
   sort: AdBreakdownSpecs['config']['sort'][0],
   count: number,
   lastResponseItems: MutableRefObject<string>
 ) => {
-  const responseItems = data.result;
+  const responseItems = data?.result || [];
 
   const visualizedItems = responseItems.filter((item) => {
     return lastResponseItems.current.split(' | ').includes(item[breakdown]);
@@ -70,7 +75,7 @@ const getSelectedRows = (
     sortItems(
       [...visualizedItems, ...notVisualizedItems.slice(0, count - visualizedItems.length)],
       sort
-    ).map((it) => it[breakdown]) || [];
+    ).map((it) => it[breakdown]) || EMPTY_ROWS;
 
   lastResponseItems.current = slicedItems.join(' | ');
 

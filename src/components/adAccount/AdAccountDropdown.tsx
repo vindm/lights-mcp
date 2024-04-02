@@ -3,12 +3,12 @@ import { PlusIcon } from '@heroicons/react/20/solid';
 import { useMemo } from 'react';
 
 import { Dropdown, DropdownMenu, IMenuItem, classNames } from '#/packages/ui';
-import AdModals from '#/src/components/adAccount/AdModals';
+import { AdModals } from '#/src/components/adAccount/AdModals';
 import { useAdAccountConnect } from '#/src/hooks/useAdAccountConnect';
 import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
 
 export const AdAccountDropdown = (props: any) => {
-  const { control, ...rest } = props;
+  const { onChange, ...rest } = props;
 
   const platformOptions = usePlatformOptions();
 
@@ -52,7 +52,7 @@ export const AdAccountDropdown = (props: any) => {
         adCredsMap={adCredsMap}
         adModals={adModals}
         setAdModal={setAdModal}
-        control={control}
+        submit={onChange}
         connect={connect}
       />
 

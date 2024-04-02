@@ -1,7 +1,7 @@
-import React from 'react';
+import { getCurrentUser } from '@aws-amplify/auth/server';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { getCurrentUser } from '@aws-amplify/auth/server';
+import React from 'react';
 import { runWithAmplifyServerContext } from '#/src/utils/amplifyServerUtils';
 
 export const userSidCookieName = 'connect.sid';

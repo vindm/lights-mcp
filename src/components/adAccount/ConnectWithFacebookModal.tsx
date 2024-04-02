@@ -1,45 +1,34 @@
 'use client';
 import { useQuery } from '@tanstack/react-query';
 import React, { useMemo } from 'react';
-import { AdAccount } from '#/src/components/adAccount/AdAccountsTable';
+import { ConnectAdAccountRequest } from '#/src/api/workspace';
 import {
   ConnectAdAccountsModal,
   ConnectAdAccountsModalProps
 } from '#/src/components/adAccount/ConnectAdAccountsModal';
-import { AdAccountCredentials } from '#/src/hooks/useAdAccountConnect';
+import { Platform } from '#/src/constants/Platform';
+import type { AdAccountCredentials } from '#/src/hooks/useAdAccountConnect';
 
 declare let FB: any;
 
-export interface FacebookAdAccount extends AdAccount {
-  accountId: string;
-  accountStatus: string;
-  age: number;
-  amountSpent: number;
-  business: string;
-  businessName: string;
-  name: string;
-  type: string;
+export type ConnectMetaAdAccountRequest = Omit<ConnectAdAccountRequest, 'type' | 'accessToken'>;
+
+interface ConnectWithFacebookModalProps extends Omit<ConnectAdAccountsModalProps, 'title'> {
+  adCreds: AdAccountCredentials;
 }
 
-function fetchAdAccounts(): Promise<FacebookAdAccount[]> {
+function fetchAdAccounts(): Promise<Omit<ConnectAdAccountRequest, 'accessToken'>[]> {
   return new Promise((resolve, reject) =>
     FB.api(
       '/me/adaccounts?fields=account_id,account_status,age,amount_spent,name',
       (response: any) => {
-        console.log(response);
         if (response.error) {
           reject(response.error);
         } else {
           resolve(
             response.data.map((data: any) => ({
               accountId: data.account_id,
-              accountStatus: data.account_status,
-              age: data.age,
-              amountSpent: data.amount_spent,
-              business: data.business,
-              businessName: data.business_name,
-              name: data.name,
-              type: 'META'
+              name: data.name
             }))
           );
         }
@@ -48,23 +37,20 @@ function fetchAdAccounts(): Promise<FacebookAdAccount[]> {
   );
 }
 
-interface ConnectWithFacebookModalProps extends Omit<ConnectAdAccountsModalProps, 'title'> {
-  adCreds: AdAccountCredentials;
-}
-
 export function ConnectWithFacebookModal(props: ConnectWithFacebookModalProps) {
   const { adCreds, ...rest } = props;
 
-  const { isLoading, data } = useQuery({
-    queryKey: ['fetchFacebookPages'],
+  const { isLoading, data } = useQuery<ConnectMetaAdAccountRequest[]>({
+    queryKey: ['fetchFacebookPages', props.adCreds.accessToken],
     queryFn: fetchAdAccounts
   });
 
-  const adAccounts = useMemo(() => {
+  const adAccounts = useMemo<ConnectAdAccountRequest[]>(() => {
     return (
-      data?.map((account: FacebookAdAccount) => ({
+      data?.map((account) => ({
         ...account,
-        ...props.adCreds
+        type: Platform.META,
+        accessToken: props.adCreds.accessToken
       })) || []
     );
   }, [data, props.adCreds]);

@@ -1,12 +1,13 @@
 import React, { useMemo } from 'react';
-import { ChartType } from '#/src/types/ChartType';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import { BarChart } from '#/src/components/visualizations/BarChart/BarChart';
-import { LineChart } from '#/src/components/visualizations/LineChart/LineChart';
-import { GalleryChart } from '#/src/components/visualizations/GalleryChart/GalleryChart';
-import { AdBreakdownTable } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTable';
-import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import { getMeasurementOptions } from '#/src/components/metrics/utils';
+import { AdBreakdownTable } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTable';
+import { BarChart } from '#/src/components/visualizations/BarChart/BarChart';
+import { GalleryChart } from '#/src/components/visualizations/GalleryChart/GalleryChart';
+import { LineChart } from '#/src/components/visualizations/LineChart/LineChart';
+import { useTableQueryResult } from '#/src/components/visualizations/useTableQueryResult';
+import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
+import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import { ChartType } from '#/src/types/ChartType';
 
 export const ReportVisualizations: React.FC<{
   model: AdBreakdownModel;
@@ -35,6 +36,14 @@ export const ReportVisualizations: React.FC<{
   const { data: modelFields } = useModelFieldsQuery(model.modelData.config?.adsAccountId);
   const measurementOptions = useMemo(() => getMeasurementOptions(modelFields), [modelFields]);
 
+  const {
+    data: queryResult,
+    isError,
+    isLoading,
+    selectedRowsLimit,
+    selectedColumnsLimit
+  } = useTableQueryResult({ model, disabled });
+
   return (
     <div>
       {selectedVisualization === ChartType.BAR && !isReportLoading && (
@@ -44,6 +53,8 @@ export const ReportVisualizations: React.FC<{
           measurementOptions={measurementOptions}
           width={width}
           height={height}
+          isError={isError}
+          isLoading={isLoading}
           disabled={disabled}
           countAdId={countAdId}
           openData={openData || openMedia}
@@ -58,6 +69,8 @@ export const ReportVisualizations: React.FC<{
           measurementOptions={measurementOptions}
           width={width}
           height={height}
+          isError={isError}
+          isLoading={isLoading}
           disabled={disabled}
           openData={openData || openMedia}
           openMedia={openMedia}
@@ -71,6 +84,8 @@ export const ReportVisualizations: React.FC<{
           measurementOptions={measurementOptions}
           width={width}
           height={height}
+          isError={isError}
+          isLoading={isLoading}
           disabled={disabled}
           openData={openData || openMedia}
           openMedia={openMedia}
@@ -82,6 +97,10 @@ export const ReportVisualizations: React.FC<{
           model={model}
           modelFields={modelFields}
           measurementOptions={measurementOptions}
+          queryResult={queryResult}
+          isLoading={isLoading}
+          selectedRowsLimit={selectedRowsLimit}
+          selectedColumnsLimit={selectedColumnsLimit}
           width={width}
           disabled={disabled}
           countAdId={countAdId}

@@ -1,11 +1,13 @@
 'use client';
 import { PlusIcon, UsersIcon } from '@heroicons/react/24/outline';
 import { SignalIcon } from '@heroicons/react/24/solid';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React from 'react';
+import { Loader } from '#/packages/ui';
 import { ActionButton, ActionButtonProps } from '#/src/components/ActionButton';
+import { AdAccountEmptyList } from '#/src/components/AdAccountList/AdAccountEmptyList';
 import { AdAccountList } from '#/src/components/AdAccountList/AdAccountList';
-import { NavButton } from '#/src/components/NavButton';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { PageSection } from '#/src/components/Page/PageSection';
 import { useContentItems } from '#/src/hooks/useContentItems';
@@ -19,7 +21,7 @@ export function DashboardHome() {
 }
 
 export function DashboardHomeContent(props) {
-  const { navigate, data, isLoading } = props;
+  const { data, isLoading } = props;
 
   return (
     <div id={'home-page'}>
@@ -30,8 +32,8 @@ export function DashboardHomeContent(props) {
         }
       />
 
-      <div className={'flex flex-col gap-y-8'}>
-        <div className={'flex flex-1 flex-col sm:flex-row gap-4 flex-wrap'}>
+      <div className={'flex flex-col flex-1 gap-y-8 flex-col-reverse sm:flex-col'}>
+        <div className={'flex flex-col sm:flex-row gap-4 flex-wrap'}>
           <NewReportActionButton
             icon={PlusIcon}
             isDisabled={isLoading || !data?.length}
@@ -53,7 +55,9 @@ export function DashboardHomeContent(props) {
             message={'Collaborate with your team members and build reports together'}
             icon={UsersIcon}
             iconColor={'accent-6'}
-            onClick={() => navigate.push('/settings/members')}
+            Component={Link}
+            href={'/settings/members'}
+            prefetch
           />
           <ActionButton
             label={'Manage ad accounts'}
@@ -61,20 +65,20 @@ export function DashboardHomeContent(props) {
             icon={SignalIcon}
             iconColor={'accent-7'}
             iconProps={{ className: 'w-5 h-5 m-1.5' }}
-            onClick={() => navigate.push('/settings/datasources')}
+            Component={Link}
+            href={'/settings/datasources'}
+            prefetch
           />
         </div>
-
-        <PageSection
-          title={'Connected accounts'}
-          actions={
-            <NavButton to={'/settings/datasources'} color={'secondary'}>
-              Add account
-            </NavButton>
-          }
-        >
-          <AdAccountList withAddBtn />
-        </PageSection>
+        {isLoading ? (
+          <Loader />
+        ) : data?.length ? (
+          <PageSection title={'Connected accounts'}>
+            <AdAccountList />
+          </PageSection>
+        ) : (
+          <AdAccountEmptyList />
+        )}
       </div>
     </div>
   );

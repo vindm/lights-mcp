@@ -1,8 +1,9 @@
 'use client';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useCallback, useMemo } from 'react';
-import { useContentItemsQuery } from '#/src/queries/useContentItemsQuery';
+import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useCreateContentItem } from '#/src/queries/useContentItemMutation';
+import { useContentItemsQuery } from '#/src/queries/useContentItemsQuery';
+import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { ContentItemWithParentId } from '#/src/types/ContentItem';
 
 export const useContentItems = (props: { onCreated: (data: ContentItemWithParentId) => void }) => {
@@ -22,10 +23,15 @@ export const useContentItems = (props: { onCreated: (data: ContentItemWithParent
   );
 
   const createContentItem = useCallback(
-    (opts?: { isRoot?: boolean; isFolder?: boolean; parentId?: string }) => {
-      const { isFolder = false, parentId = contentItemsRootId, isRoot } = opts || {};
+    (opts?: {
+      isRoot?: boolean;
+      isFolder?: boolean;
+      parentId?: string;
+      specs?: AdBreakdownSpecs;
+    }) => {
+      const { isFolder = false, parentId = contentItemsRootId, isRoot, specs } = opts || {};
 
-      return mutateAsync({ isRoot, isFolder, parentId });
+      return mutateAsync({ isRoot, isFolder, parentId, specs });
     },
     [contentItemsRootId]
   );

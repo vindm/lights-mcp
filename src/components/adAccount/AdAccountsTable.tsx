@@ -1,22 +1,21 @@
-import { useEffect, useState } from 'react';
-import { ControllerFieldState, ControllerRenderProps, FieldValues } from 'react-hook-form';
-
+import React, { useEffect, useState } from 'react';
 import { Button, Checkbox } from '#/packages/ui';
+import { ConnectAdAccountRequest } from '#/src/api/workspace';
 
 export interface AdAccount {
   accountId: string;
   name: string;
 }
 
-interface AdAccountsTableProps {
-  adAccounts: AdAccount[];
-  field: ControllerRenderProps<FieldValues, any>;
-  fieldState: ControllerFieldState;
+export interface AdAccountsTableProps {
+  adAccounts: ConnectAdAccountRequest[];
+  submit: (adAccounts: ConnectAdAccountRequest[]) => Promise<void>;
   setOpen: (open: boolean) => void;
 }
 
-export default function AdAccountsTable(props: AdAccountsTableProps) {
-  const adAccounts = props.adAccounts || [];
+export const AdAccountsTable: React.FC<AdAccountsTableProps> = (props) => {
+  const { adAccounts = [], submit, setOpen } = props;
+
   const [allSelected, setAllSelected] = useState(true);
   const [selected, setSelected] = useState(adAccounts.map(() => true));
 
@@ -34,11 +33,23 @@ export default function AdAccountsTable(props: AdAccountsTableProps) {
     });
   };
 
-  const handleSubmit = () => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState(false);
+
+  const handleSubmit = async () => {
+    setError(false);
+    setIsSubmitting(true);
+
     const value = adAccounts.filter((acc, i) => selected[i]);
 
-    props.field.onChange(value);
-    props.setOpen(false);
+    try {
+      await submit(value);
+      setOpen(false);
+    } catch (e) {
+      setError(true);
+    }
+
+    setIsSubmitting(false);
   };
 
   useEffect(() => {
@@ -80,16 +91,22 @@ export default function AdAccountsTable(props: AdAccountsTableProps) {
           ))}
         </div>
       </div>
-      <div className={'flex justify-end mt-4'}>
+
+      <div className={'flex justify-between mt-4'}>
+        <div>
+          {error ? <p className={'text-red-700'}>Something went wrong. Please try again</p> : null}
+        </div>
         <Button
           type='button'
           color='secondary'
+          isDisabled={!selected.length}
           onClick={handleSubmit}
+          isLoading={isSubmitting}
           data-test-id={'connect-accounts-submit'}
         >
-          Connect
+          {isSubmitting ? 'Connecting...' : 'Connect'}
         </Button>
       </div>
     </div>
   );
-}
+};
