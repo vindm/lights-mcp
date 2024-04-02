@@ -50,8 +50,13 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
       setWorkspace(workspace);
 
       await analytics.track('workspace.create', { name: workspace.name });
+
       if (workspace.adsAccount?.length) {
-        await analytics.track('adAccount.create');
+        workspace.adsAccount.forEach((adAccount) => {
+          analytics.track('adAccount.create', {
+            type: adAccount.type
+          });
+        });
       }
 
       props.onSuccess?.();

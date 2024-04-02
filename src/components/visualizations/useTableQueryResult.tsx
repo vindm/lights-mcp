@@ -39,7 +39,7 @@ export const useTableQueryResult = (props: {
       lastResponseItems
     );
 
-    if (model.modelData.config?.selectedRows.length !== 0 && nextSelectedRows.length !== 0) {
+    if (!(model.modelData.config?.selectedRows?.length === 0 && nextSelectedRows.length === 0)) {
       model.setSelectedRows(nextSelectedRows);
     }
   }, [data, isLoading]);

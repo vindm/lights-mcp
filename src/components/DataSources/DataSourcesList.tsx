@@ -36,8 +36,12 @@ export const DataSourcesList = () => {
   const analytics = useAnalytics();
   const handleSubmit = useCallback(async (adAccounts: ConnectAdAccountRequest[]) => {
     if (adAccounts?.length) {
-      await analytics.track('adAccount.create');
       await syncAdAccount.mutateAsync(adAccounts);
+      adAccounts.forEach((adAccount) => {
+        analytics.track('adAccount.create', {
+          type: adAccount.type
+        });
+      });
     }
   }, []);
 

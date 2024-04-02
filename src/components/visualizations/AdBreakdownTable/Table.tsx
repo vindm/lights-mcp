@@ -149,7 +149,7 @@ export const Table = React.memo<{
         <LoaderOverlay isLoading={isLoading && !showPlaceholder} />
         <div
           className={
-            'absolute z-30 right-0 top-0 bottom-0 w-10 bg-gradient-to-r from-transparent to-white'
+            'absolute z-20 right-0 top-0 bottom-0 w-10 bg-gradient-to-r from-transparent to-white'
           }
         />
         <table className='block relative w-full border-spacing-0'>
