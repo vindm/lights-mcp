@@ -1,5 +1,6 @@
 import { UseQueryResult, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
+import { format } from 'date-fns';
 import { useEffect, useMemo, useRef } from 'react';
 import httpClient from '#/src/api/backendHttpClient';
 import { getContentItemByPublicKeyQueryKey } from '#/src/queries/useContentItemByPublicKeyQuery';
@@ -19,16 +20,25 @@ import { getAdBreakdownResultQueryUrl } from './getAdBreakdownResultQueryUrl';
 import { getAdBreakdownResultQueryUrlByPublicKey } from './getAdBreakdownResultQueryUrlByPublicKey';
 import { useQueryResultPusher } from './useQueryResultPusher';
 
-const getRequestBody = (model: AdBreakdownModel, selectedChart: ChartType) => {
+const getStaticResultRequestBody = () => {
+  return {
+    currentDate: format(Date.now(), 'yyyy-MM-dd')
+  };
+};
+
+const getDynamicResultRequestBody = (model: AdBreakdownModel, selectedChart: ChartType) => {
   return {
     fields:
       selectedChart === ChartType.TABLE
         ? model.modelData.columns
         : model.modelData.visualizations[selectedChart].columns,
     sort: model.modelData.config.sort,
-    // period: model.modelData.config.period,
-    filterConditions: model.modelData.config.filters.map((filter) => filter.conditions).flat(),
-    visualization: model.modelData.visualizations[selectedChart]
+    period: model.modelData.config.period,
+    selectedRows: selectedChart === ChartType.TABLE ? null : model.modelData.config.selectedRows,
+    currentDate: format(Date.now(), 'yyyy-MM-dd'),
+    timeRangeType: model.modelData.config.timeRangeType,
+    visualization: model.modelData.visualizations[selectedChart],
+    filterConditions: model.modelData.config.filters.map((filter) => filter.conditions).flat()
   };
 };
 
@@ -66,8 +76,11 @@ export function useAdBreakdownResultQuery(
 
   // @fixme
   const needToWaitForReportUpdate = model.modelData.config.breakdown !== Breakdown.AD_ID;
-  const requestData =
-    !opts?.public && needToWaitForReportUpdate ? null : getRequestBody(model, selectedChart);
+  const requestData = useMemo(() => {
+    return !opts?.public && needToWaitForReportUpdate
+      ? getStaticResultRequestBody()
+      : getDynamicResultRequestBody(model, selectedChart);
+  }, [opts?.public, needToWaitForReportUpdate, model, selectedChart]);
 
   const enabled =
     opts?.enabled !== false &&

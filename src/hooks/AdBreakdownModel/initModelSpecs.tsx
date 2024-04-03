@@ -2,8 +2,8 @@ import type { AdBreakdownSpecs, AdBreakdownSpecsSort } from '#/src/types/AdBreak
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
+import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import type { Workspace } from '#/src/types/Workspace';
-import { createInterval } from '#/src/utils/date/createInterval';
 import { compileVisualizationColumns } from './utils';
 import {
   appendColumn,
@@ -37,9 +37,16 @@ const initSpecsConfig = (value: Partial<AdBreakdownSpecs>, workspace?: Workspace
   config.selectedRows = config.selectedRows || undefined;
   config.selectedVisualization = config.selectedVisualization || (value ? ChartType.BAR : null);
 
-  config.sort = config.sort || modelDefaultSort;
-  config.period = config.period || createInterval(14);
   config.filters = config.filters || [];
+  config.sort = config.sort || modelDefaultSort;
+
+  if (!config.period && !config.timeRangeType) {
+    config.timeRangeType = TIME_RANGE_TYPE.LAST_14_DAYS;
+    config.period = null;
+  } else {
+    config.timeRangeType = config.timeRangeType || TIME_RANGE_TYPE.CUSTOM;
+    config.period = config.timeRangeType === TIME_RANGE_TYPE.CUSTOM ? config.period : null;
+  }
 
   const adsAccountId = workspace?.adsAccount
     ? workspace?.adsAccount.find((adsAccount) => adsAccount.id === config.adsAccountId)?.id

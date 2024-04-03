@@ -179,9 +179,9 @@ export const Table = React.memo<{
                           'group flex shrink h-10 items-center',
                           'border-b border-t border-r border-neutral-2',
                           isLastHeader ? 'rounded-br' : '',
-                          isFirstHeader ? 'border-l rounded-bl' : '',
-                          disabled && isLastHeader ? 'rounded-r' : '',
-                          disabled && isFirstHeader ? 'rounded-l' : ''
+                          isFirstHeader ? 'border-l rounded-bl' : ''
+                          // disabled && isLastHeader ? 'rounded-r' : '',
+                          // disabled && isFirstHeader ? 'rounded-l' : ''
                         )}
                       >
                         <div
@@ -190,7 +190,7 @@ export const Table = React.memo<{
                             header.column.getCanSort() && 'cursor-pointer select-none'
                           )}
                           onClick={
-                            !header.column.getCanSort()
+                            header.column.getCanSort()
                               ? header.column.getToggleSortingHandler()
                               : undefined
                           }
@@ -198,7 +198,7 @@ export const Table = React.memo<{
                           {isFirstHeader ? (
                             <AllItemsSelectionCheckbox
                               isLoading={isLoading && (!queryResult || !selectedRows?.length)}
-                              isDisabled={disabled}
+                              // isDisabled={disabled}
                               field={(header.column.columnDef.meta as { field: ModelField })?.field}
                               visualizedItems={selectedRows}
                               onChange={handleAllRowsSelection}
@@ -306,7 +306,7 @@ export const Table = React.memo<{
                             <div className={'mx-3 my-2'}>
                               <ItemSelectionCheckbox
                                 item={row.original}
-                                isDisabled={disabled}
+                                // isDisabled={disabled}
                                 limit={selectedRowsLimit}
                                 color={selectedRowColorScale(row.original[breakdown])}
                                 breakdown={breakdown}
