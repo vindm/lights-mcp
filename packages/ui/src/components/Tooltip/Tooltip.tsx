@@ -2,24 +2,40 @@ import React from 'react';
 import { Tooltip as BaseTooltip, ITooltip } from 'react-tooltip';
 import { classNames } from '../../utils/classNames';
 
-export type TooltipProps = ITooltip;
+export type TooltipProps = ITooltip & {
+  title?: React.ReactNode;
+};
 
-export const Tooltip: React.FC<TooltipProps> = ({ variant = 'dark', className, ...props }) => (
-  <BaseTooltip
-    delayShow={300}
-    className={classNames(
-      'rounded !p-3 !z-50 !text-sm !font-normal max-w-lg',
-      {
-        '!bg-white !shadow-2xl !text-black !opacity-100': variant === 'light'
-      },
-      className
-    )}
-    {...props}
-  >
-    {typeof props.children === 'string' ? (
-      <p className={'max-w-full whitespace-break-spaces text-start'}>{props.children}</p>
-    ) : (
-      props.children
-    )}
-  </BaseTooltip>
+export const Tooltip: React.FC<TooltipProps> = ({
+  variant = 'dark',
+  className,
+  children,
+  title,
+  content = children,
+  ...props
+}) =>
+  title || content ? (
+    <BaseTooltip
+      delayShow={300}
+      className={classNames(
+        'rounded !p-3 !z-50 !text-sm !font-normal max-w-lg',
+        {
+          '!bg-white !shadow-2xl !text-black !opacity-100': variant === 'light'
+        },
+        className
+      )}
+      {...props}
+    >
+      <div className={'space-y-1 max-w-full font-medium'}>
+        {typeof title === 'string' ? <TooltipTitle>{title}</TooltipTitle> : title}
+        {typeof content === 'string' ? <TooltipBody>{content}</TooltipBody> : content}
+      </div>
+    </BaseTooltip>
+  ) : null;
+
+export const TooltipTitle = (props) => (
+  <h3 className={'truncate text-sm font-semibold'}>{props.children}</h3>
+);
+export const TooltipBody = (props) => (
+  <p className={'max-w-full whitespace-break-spaces text-start font-medium'}>{props.children}</p>
 );

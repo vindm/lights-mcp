@@ -49,7 +49,7 @@ export default function DateRangeFilter(props: DateRangeFilterProps) {
       }
       onOpenChange={(isOpen) => (isOpen ? state.open() : state.close())}
     >
-      <div className='flex p-2'>
+      <div className='flex p-4'>
         <RangeCalendar {...calendarProps} value={props.value?.period} />
         <DataRangePresets
           value={props.value?.timeRangeType}
