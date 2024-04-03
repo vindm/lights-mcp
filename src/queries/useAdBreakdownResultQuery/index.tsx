@@ -34,6 +34,7 @@ const getDynamicResultRequestBody = (model: AdBreakdownModel, selectedChart: Cha
         : model.modelData.visualizations[selectedChart].columns,
     sort: model.modelData.config.sort,
     period: model.modelData.config.period,
+    selectedRows: selectedChart === ChartType.TABLE ? null : model.modelData.config.selectedRows,
     currentDate: format(Date.now(), 'yyyy-MM-dd'),
     timeRangeType: model.modelData.config.timeRangeType,
     visualization: model.modelData.visualizations[selectedChart],

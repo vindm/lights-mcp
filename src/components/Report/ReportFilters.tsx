@@ -50,7 +50,7 @@ export const ReportFilters: React.FC<{
       <Skeleton active={loading} width={'155px'}>
         <DateRangeFilter
           size={'sm'}
-          isStatic={Boolean(disabled)}
+          // isStatic={Boolean(disabled)}
           value={dateRange}
           onChange={handleDateRangeChange}
         />
