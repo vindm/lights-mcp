@@ -1,7 +1,7 @@
 import React from 'react';
+import { Tooltip, TooltipProps, pluralize } from '#/packages/ui';
 import { Breakdown } from '#/src/types/Breakdown';
-import { pluralize, Tooltip, TooltipProps } from '#/packages/ui';
-import { Thumbnail } from '../Thumbnail';
+import { Thumbnail } from '../../Thumbnail';
 
 export type ChartTooltipProps = TooltipProps & {
   breakDown: Breakdown;
@@ -17,7 +17,7 @@ export const ChartTooltip: React.FC<ChartTooltipProps> = (props) => {
   return (
     <Tooltip place={'right'} variant={'light'} {...props}>
       {props.isOpen ? (
-        <div className={'flex flex-col gap-y-2 min-w-[180px] max-w-[240px]'}>
+        <div className={'flex flex-col gap-y-2 min-w-[180px] max-w-[280px]'}>
           <div className={'flex mb-2 gap-x-3'}>
             {includeThumbnail ? (
               <Thumbnail src={thumbnailUrl} width={48} height={48} className='w-12 h-12 rounded' />

@@ -1,14 +1,14 @@
 import React from 'react';
 import { classNames } from '#/packages/ui';
+import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { GallerySnippet } from '#/src/components/visualizations/GalleryChart/GallerySnippet';
-import { ChartProps } from '#/src/components/visualizations/types';
 import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import type { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 import { MeasurementsSelect } from './MeasurementsSelect';
 import { usePlaceholder } from './usePlaceholder';
-import { ChartLayout } from '../ChartLayout';
+import { ChartLayout } from '../Chart/ChartLayout';
 
 export const GalleryChart = (
   props: ChartProps & {

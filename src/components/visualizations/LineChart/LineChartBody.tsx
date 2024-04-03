@@ -5,7 +5,7 @@ import { Bar, Circle } from '@visx/shape';
 import { format } from 'date-fns';
 import React, { useContext } from 'react';
 import { classNames, objectHash } from '#/packages/ui';
-import { ChartTooltip } from '#/src/components/visualizations/ChartTooltip';
+import { ChartTooltip } from '#/src/components/visualizations/Chart/ChartTooltip';
 import { LineChartContext } from '#/src/components/visualizations/LineChart/LineChartContext';
 import { LinePath } from '#/src/components/visualizations/LineChart/LinePath';
 import { SeriesDatum } from '#/src/components/visualizations/LineChart/types';
@@ -42,6 +42,8 @@ export const LineChartBody = (props) => {
 
   const { includeThumbnail, breakdown } = useContext(LineChartContext);
 
+  console.log(data);
+
   const {
     containerRef,
     tooltipData,
@@ -68,6 +70,7 @@ export const LineChartBody = (props) => {
         width={dynamicWidth}
         height={dynamicHeight}
         viewBox={`0 0 ${dynamicWidth} ${dynamicHeight}`}
+        className={'relative z-10'}
       >
         <AxisBottom
           scale={xScale}

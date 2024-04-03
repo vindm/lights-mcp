@@ -1,16 +1,20 @@
-import React from 'react';
-import { BarChartLayout } from '#/src/components/visualizations/BarChart/BarChartLayout';
-import { ChartLayout } from '#/src/components/visualizations/ChartLayout';
-import type { ChartProps } from '#/src/components/visualizations/types';
+import React, { useMemo } from 'react';
+import { ChartLayout } from '#/src/components/visualizations/Chart/ChartLayout';
+import type { ChartProps } from '#/src/components/visualizations/Chart/types';
+import { useChartSettingsModel } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
+import { AxisType, YAxisType } from '#/src/types/AdBreakdownChartSettingsModel';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
+import { AxesSettings } from './AxisSettings';
+import { BarChartLayout } from './BarChartLayout';
 import { MeasurementsSelect } from './MeasurementsSelect';
+import { getKeyGroups } from './utils';
 import { useColumnsColorScale, useRowsColorScale } from '../useColorScale';
 import { useVisualizationData } from '../useVisualizationData';
 import { placeholderColorScale } from '../utils';
 
 export const BarChart = (
   props: ChartProps & {
+    stacked?: boolean;
     model: AdBreakdownModel;
   }
 ) => {
@@ -26,6 +30,7 @@ export const BarChart = (
     countAdId,
     width,
     height,
+    stacked,
     disabled,
     openData,
     openMedia
@@ -50,25 +55,43 @@ export const BarChart = (
     disabled
   });
 
+  const selectedVisualization = model.modelData.config.selectedVisualization;
   const setChartType = model.setChartType;
 
   const selectedRowColorScale = useRowsColorScale({
     rows: selectedRows,
-    visualization: ChartType.BAR
+    visualization: selectedVisualization
   });
   const selectedColumnColorScale = useColumnsColorScale({
-    columns: yAxisColumns || [],
-    visualization: ChartType.BAR
+    columns: selectedColumns,
+    visualization: selectedVisualization
   });
+
   const colorScale = showPlaceholder ? placeholderColorScale : selectedColumnColorScale;
   const xColorScale = showPlaceholder ? placeholderColorScale : selectedRowColorScale;
+
+  const settingsModel = useChartSettingsModel({ model });
+  const leftAxisKeys = settingsModel.modelValue[AxisType.Y][YAxisType.LEFT]?.keys;
+  const rightAxisKeys = settingsModel.modelValue[AxisType.Y][YAxisType.RIGHT]?.keys;
+
+  const keyGroups = useMemo<string[][]>(
+    () =>
+      getKeyGroups({
+        keys: yAxisColumns,
+        axis1Keys: leftAxisKeys,
+        axis2Keys: rightAxisKeys,
+        modelFields,
+        stacked
+      }),
+    [stacked, yAxisColumns, leftAxisKeys, rightAxisKeys, modelFields]
+  );
 
   return (
     <ChartLayout
       width={width}
       height={height}
       className='flex overflow-x-hidden overflow-y-hidden'
-      selectedChartType={ChartType.BAR}
+      selectedChartType={selectedVisualization}
       isLoading={isLoading}
       isProcessing={isProcessing}
       isEmpty={isEmpty}
@@ -81,19 +104,25 @@ export const BarChart = (
       isDataError={isDataError}
       isDataLoading={isDataLoading}
       setChartType={setChartType}
+      settingsModel={settingsModel}
+      settingsComponent={AxesSettings}
       chartOptions={
         <MeasurementsSelect
-          selectedColumns={selectedColumns}
-          setSelectedColumns={setSelectedColumns}
+          selectedColumns={keyGroups}
+          value={selectedColumns}
           options={measurementOptions}
+          onChange={setSelectedColumns}
           colorScale={colorScale}
         />
       }
     >
       <BarChartLayout
         id={id}
-        modelFields={modelFields}
         data={data}
+        stacked={stacked}
+        keyGroups={keyGroups}
+        settingsModel={settingsModel}
+        modelFields={modelFields}
         showPlaceholder={showPlaceholder}
         width={width}
         height={height}

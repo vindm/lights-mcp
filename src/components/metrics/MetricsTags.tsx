@@ -5,15 +5,17 @@ import { Tag, TagGroup, TagList } from 'react-aria-components';
 import { Button, MenuKey, Skeleton, Tooltip, classNames } from '#/packages/ui';
 import { MetricCard, getMetricCardDataFromField } from '#/src/components/metrics/MetricCard';
 import { MetricsDropdown, MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
+import { MetricLabel } from '#/src/components/metrics/MetricsList';
 
 type MeasurementTagsProps = {
   value?: Array<string>;
-  onChange: (value: Array<string>) => void;
-  className?: string;
   options: MetricsDropdownOption[];
-  colorScale?: (key: string) => string;
-  limit?: number;
   disabled?: boolean;
+  readOnly?: boolean;
+  colorScale?: (key: string) => string;
+  tooltipMsg?: string;
+  className?: string;
+  onChange: (value: Array<string>) => void;
 };
 
 export const MetricsTagsPlaceholder = (props) => (
@@ -25,15 +27,15 @@ export const MetricsTagsPlaceholder = (props) => (
 );
 
 export const MetricsTags = (props: MeasurementTagsProps) => {
-  const { disabled, colorScale, limit = Infinity } = props;
+  const { value, options, readOnly, disabled, colorScale, tooltipMsg, className } = props;
 
   const onChange = (v: any) => {
     props.onChange(Array.from(v));
   };
 
   const valueAsSet = new Set<MenuKey>(props.value || []);
-  const valueAsArray = (props.value || [])
-    .map((v) => props.options.find((it) => (typeof it === 'string' ? it === v : it.value === v))!)
+  const valueAsArray = (value || [])
+    .map((v) => options.find((it) => (typeof it === 'string' ? it === v : it.value === v))!)
     .filter(Boolean);
 
   const onRemove = (keys: Set<string | number>) => {
@@ -44,7 +46,7 @@ export const MetricsTags = (props: MeasurementTagsProps) => {
   return (
     <TagGroup
       onRemove={onRemove}
-      className={classNames(props.className, 'flex flex-wrap items-start gap-2')}
+      className={classNames(className, 'flex flex-wrap items-start gap-2')}
     >
       <TagList
         key={valueAsArray.map((item) => colorScale?.(item.value as string)).join('')}
@@ -61,18 +63,14 @@ export const MetricsTags = (props: MeasurementTagsProps) => {
               isStatic
               component={Tag}
             >
-              <div
-                className={'flex items-center gap-2'}
+              <MetricLabel
+                className={'text-black'}
                 data-tooltip-id={`metric-tag-tooltip-${item.value}`}
-              >
-                {colorScale ? (
-                  <div
-                    className={`w-4 h-4 inline-block rounded-full bg-${colorScale(item.value)}`}
-                  />
-                ) : null}
-                {item.label}
-              </div>
-              {disabled ? null : (
+                propertyName={item.value}
+                name={item.label}
+                colorScale={colorScale}
+              />
+              {readOnly ? null : (
                 <Button
                   slot={'remove'}
                   size={'sm'}
@@ -110,20 +108,24 @@ export const MetricsTags = (props: MeasurementTagsProps) => {
         );
       })}
 
-      {!props.disabled && (
+      {readOnly ? null : (
         <>
           <MetricsDropdown
             size={'sm'}
-            buttonProps={{
-              'data-tooltip-id': 'metrics-menu',
-              'data-tooltip-content': `Bar chart limited to ${limit} metrics`
-            }}
-            disabled={valueAsArray.length >= limit}
+            buttonProps={
+              tooltipMsg
+                ? {
+                    'data-tooltip-id': 'metrics-menu',
+                    'data-tooltip-content': tooltipMsg
+                  }
+                : undefined
+            }
+            disabled={disabled}
             selectedKeys={valueAsSet}
             onSelectionChange={onChange}
-            options={props.options}
+            options={options}
           />
-          {valueAsArray.length >= limit ? (
+          {tooltipMsg ? (
             <Tooltip id={'metrics-menu'} place={'bottom'} positionStrategy={'fixed'} />
           ) : null}
         </>

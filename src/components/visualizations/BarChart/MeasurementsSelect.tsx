@@ -3,26 +3,29 @@ import type { MenuKey } from '#/packages/ui';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { MetricsTags, MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
 import type { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
-import { BAR_METRICS_LIMIT } from './utils';
+import { BAR_COLUMNS_LIMIT } from './utils';
 
 export const MeasurementsSelect: React.FC<{
   options?: MetricsDropdownOption[];
-  disabled?: boolean;
+  value?: AdBreakdownSpecsColumn['propertyName'][];
+  readOnly?: boolean;
   colorScale: (key: string) => string;
-  selectedColumns?: AdBreakdownSpecsColumn['propertyName'][];
-  setSelectedColumns?: (v: MenuKey[]) => void;
+  selectedColumns: AdBreakdownSpecsColumn['propertyName'][][];
+  onChange: (v: MenuKey[]) => void;
 }> = (props) => {
-  const { selectedColumns, setSelectedColumns, options, disabled, colorScale } = props;
+  const { selectedColumns, value, onChange, options, readOnly, colorScale } = props;
+  const limited = selectedColumns.length >= BAR_COLUMNS_LIMIT;
 
   return options ? (
     <MetricsTags
       className='flex-1'
-      value={selectedColumns}
+      value={value}
       options={options}
-      disabled={disabled}
-      limit={BAR_METRICS_LIMIT}
+      readOnly={readOnly}
+      disabled={limited}
+      tooltipMsg={limited ? `Bar chart is limited to ${BAR_COLUMNS_LIMIT} columns` : undefined}
       colorScale={colorScale}
-      onChange={setSelectedColumns}
+      onChange={onChange}
     />
   ) : (
     <MetricsTagsPlaceholder />

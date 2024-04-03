@@ -5,7 +5,7 @@ import type { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem'
 export type AdBreakdownResultQueryKey = [
   string,
   ContentItem['id'] | ContentItemPublicKey,
-  ChartType,
+  ChartType | null,
   DynamicAdBreakdownSpecs,
   boolean,
   number
@@ -17,5 +17,5 @@ export const getAdBreakdownResultQueryKey = (
   requestData: DynamicAdBreakdownSpecs,
   hash: number
 ): AdBreakdownResultQueryKey => {
-  return ['getQueryResult', contentItemId, selectedVisualization, requestData, false, hash];
+  return ['getQueryResult', contentItemId, null, requestData, false, hash];
 };

@@ -1,15 +1,12 @@
 import { localPoint } from '@visx/event';
 import { useTooltip, useTooltipInPortal } from '@visx/tooltip';
 import { voronoi } from '@visx/voronoi';
-import { format } from 'date-fns';
 import React, { useMemo } from 'react';
-import { ChartTooltip } from '#/src/components/visualizations/ChartTooltip';
 import {
   Data,
   TooltipData,
   UseTypedTooltipReturn
 } from '#/src/components/visualizations/LineChart/types';
-import { getFieldLabel } from '#/src/components/visualizations/LineChart/uitls';
 
 export const hoveredCircleWidth = 16;
 export const useLineChartTooltip = (props) => {
@@ -23,16 +20,31 @@ export const useLineChartTooltip = (props) => {
     scroll: true
   });
 
-  const voronoiLayout = useMemo(
+  console.log({
+    data,
+    margin,
+    dynamicWidth,
+    dynamicHeight,
+    xScale,
+    yScale,
+    xKey,
+    yKey
+  });
+
+  const getVoronoiLayout = useMemo(
     () =>
       voronoi<Data>({
         x: (d) => xScale(d[xKey]) ?? 0,
-        y: (d) => yScale(d[yKey]) ?? 0,
+        y: (d) => {
+          return yScale(d[yKey]) ?? 0;
+        },
         width: dynamicWidth - margin.right,
         height: dynamicHeight - margin.top - margin.bottom
-      })(data),
-    [dynamicWidth, dynamicHeight, xScale, yScale, xKey, yKey]
+      }),
+    [xKey, yKey, xScale, yScale, dynamicWidth, margin]
   );
+
+  const voronoiLayout = useMemo(() => getVoronoiLayout(data), [data, getVoronoiLayout]);
 
   const handleMouseOver = (event: React.PointerEvent<SVGGElement>) => {
     const point = localPoint((event.target as SVGGElement)['ownerSVGElement'] as Element, event);

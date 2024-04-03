@@ -2,9 +2,9 @@
 import React, { useCallback, useState } from 'react';
 import { useIsSSR } from 'react-aria';
 import { AdCreativesModal } from '#/src/components/AdCreative/AdCreativesModal';
-import { usePageMainSize } from '#/src/components/Page/PageLayout/PageMain';
+import { usePageMainSize } from '#/src/components/Page/PageLayout/usePageMainSize';
 import { ReportAccountInfo } from '#/src/components/Report/ReportAccountInfo';
-import { ChartLayout } from '#/src/components/visualizations/ChartLayout';
+import { ChartLayout } from '#/src/components/visualizations/Chart/ChartLayout';
 import { useAdBreakdownModel } from '#/src/hooks/AdBreakdownModel/useAdBreakdownModel';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import type { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
@@ -55,7 +55,13 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
       </div>
 
       {width && !loading ? null : (
-        <ChartLayout isLoading={true} isInitialLoading={isSSR} height={450} />
+        <ChartLayout
+          isLoading={true}
+          isInitialLoading={isSSR}
+          width={width}
+          height={450}
+          style={{ width: '100%' }}
+        />
       )}
 
       {width ? (

@@ -5,7 +5,7 @@ import { Thumbnail } from '#/src/components/Thumbnail';
 import { LineChartContext } from '#/src/components/visualizations/LineChart/LineChartContext';
 import { formatBreakdownLabel } from '#/src/components/visualizations/utils';
 
-export const LineChartSeriesAxis = (props) => {
+export const LineChartLegend = (props) => {
   const { data, keys, margin, dynamicWidth, showPlaceholder, colorScale } = props;
 
   const { openData, openMedia, includeThumbnail, breakdown } = useContext(LineChartContext);

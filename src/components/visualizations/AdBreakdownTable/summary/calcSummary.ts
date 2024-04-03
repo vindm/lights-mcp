@@ -1,3 +1,4 @@
+import scaleCluster from 'd3-scale-cluster';
 import { Summary } from '#/src/components/visualizations/AdBreakdownTable/summary/useSummaryQuery';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { Breakdown } from '#/src/types/Breakdown';
@@ -43,9 +44,17 @@ export const calcSummary = (
         )
       : [];
 
+    // const baseScale = sorted.length
+    //   ? scaleCluster()
+    //       .domain(sorted.map((item) => item.diff))
+    //       .range([0, 1, 2, 3])
+    //   : null;
+    // const scale = (val) => (baseScale ? baseScale(val) + (4 - Math.min(top?.length, 4)) : 0);
+
     const top = sorted.map((item, i) => ({
       ...item,
       cluster: clusters[i] || 0
+      // cluster2: scale(item.diff)
     }));
 
     return {

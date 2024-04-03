@@ -4,6 +4,13 @@ import { ModelField } from '#/src/types/ModelField';
 
 export type ChartMargin = { left: number; top: number; right: number; bottom: number };
 
+export type SvgElementProps = {
+  width?: number;
+  height?: number;
+  left?: number;
+  top?: number;
+};
+
 export interface ChartProps {
   id: string;
   disabled?: boolean;
@@ -20,4 +27,9 @@ export interface ChartProps {
   countAdId?: number;
   openData?: (item: any) => void;
   openMedia?: (item: any) => void;
+}
+
+export enum SideScreen {
+  CHART = 'chart',
+  SETTINGS = 'settings'
 }

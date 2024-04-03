@@ -1,8 +1,8 @@
+import { AxisConfig } from '#/src/types/AdBreakdownChartSettingsModel';
 import { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
-import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
-import { Breakdown } from './Breakdown';
+import type { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import type { Breakdown } from './Breakdown';
 import { ChartType } from './ChartType';
-
 export interface AdBreakdownSpecs {
   pagination: Pagination;
   config: {
@@ -83,7 +83,7 @@ export type Pagination = {
 };
 
 export interface AdBreakdownSpecsVisualization {
-  config: Record<string, any>;
+  config: AxisConfig;
   columns: AdBreakdownSpecsColumn[];
 }
 
@@ -96,7 +96,7 @@ export interface AdBreakdownModel extends AdBreakdownModelSetters {
     viz: ChartType,
     modelData?: AdBreakdownSpecs
   ): DynamicAdBreakdownSpecs;
-  compileModalConfigHash(viz: ChartType, modelData?: AdBreakdownSpecs): number;
+  compileModelConfigHash(viz: ChartType, modelData?: AdBreakdownSpecs): number;
 
   configFiltersHash: number;
   tableConfigHash: number;
@@ -125,6 +125,8 @@ export interface AdBreakdownModelSetters {
   setColumns(columns: AdBreakdownSpecsColumn[]): void;
 
   setVisualizations(visualizations: AdBreakdownSpecsVisualization, viz: ChartType): void;
+
+  setVisualizationsConfig(config: AdBreakdownSpecsVisualization['config'], viz?: ChartType): void;
 
   setAxisColumns(
     columns: (AdBreakdownSpecsColumn | string)[],

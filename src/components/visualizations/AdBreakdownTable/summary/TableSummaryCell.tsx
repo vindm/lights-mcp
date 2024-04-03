@@ -1,13 +1,13 @@
 import React from 'react';
 import { classNames } from '#/packages/ui';
 import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
-import { FieldSummary } from '#/src/components/visualizations/AdBreakdownTable/summary/useSummaryQuery';
+import type { FieldSummary } from '#/src/components/visualizations/AdBreakdownTable/summary/useSummaryQuery';
 import {
   TableCell,
   TableCellProps
 } from '#/src/components/visualizations/AdBreakdownTable/TableCell';
-import { ColumnMeta } from '#/src/components/visualizations/AdBreakdownTable/utils';
-import { ModelField } from '#/src/types/ModelField';
+import type { ColumnMeta } from '#/src/components/visualizations/AdBreakdownTable/utils';
+import type { ModelField } from '#/src/types/ModelField';
 
 export const TableSummaryCell: React.FC<
   TableCellProps & {
@@ -28,7 +28,7 @@ export const TableSummaryCell: React.FC<
         )}
       >
         {cellIndex === 0 ? (
-          <span className={'font-semibold'}>Net results</span>
+          <span className={'font-semibold truncate'}>Net results</span>
         ) : summary && field ? (
           <div className={'flex flex-col gap-1 truncate'}>
             <span className={'text-xs text-gray-900 truncate'}>

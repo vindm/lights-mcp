@@ -1,6 +1,6 @@
+import { ChevronDownIcon } from '@heroicons/react/20/solid';
 import React from 'react';
 import { classNames } from '../../utils/classNames';
-import { ChevronDownIcon } from '@heroicons/react/20/solid';
 import { Button, ButtonProps } from '../Button';
 
 export type DropdownButtonProps = ButtonProps & {

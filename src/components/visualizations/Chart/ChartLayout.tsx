@@ -1,11 +1,14 @@
 'use client';
 import React, { useState } from 'react';
 import { LoaderOverlay, Skeleton, classNames } from '#/packages/ui';
-import { ChartNotReady } from '#/src/components/visualizations/ChartNotReady';
+import { ChartLayoutSettingButtons } from '#/src/components/visualizations/Chart/ChartLayoutSettingButtons';
+import { ChartLayoutSettings } from '#/src/components/visualizations/Chart/ChartLayoutSettings';
+import { ChartNotReady } from '#/src/components/visualizations/Chart/ChartNotReady';
+import { SideScreen } from '#/src/components/visualizations/Chart/types';
+import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import type { ChartType } from '#/src/types/ChartType';
-import { ChartSwitcher } from './ChartSwitcher';
 import { Failed, FilteredOut, NoColumnsSelected, NoRowsSelected } from './EmptyChart';
 
 export interface ChartLayoutProps extends React.ComponentProps<'div'> {
@@ -26,6 +29,9 @@ export interface ChartLayoutProps extends React.ComponentProps<'div'> {
   width?: number;
   height?: number;
   setChartType?: (chart: ChartType) => void;
+
+  settingsModel: AdBreakdownChartSettingsModel;
+  settingsComponent: React.FC<{ settingsModel: AdBreakdownChartSettingsModel }>;
 }
 
 export const ChartLayout = React.memo((props: ChartLayoutProps) => {
@@ -48,6 +54,8 @@ export const ChartLayout = React.memo((props: ChartLayoutProps) => {
     isDataError,
     isDataEmpty,
     isInitialLoading = (isLoading || isDataLoading) && !isEmpty,
+    settingsModel,
+    settingsComponent,
     setChartType,
     ...rest
   } = props;
@@ -59,9 +67,13 @@ export const ChartLayout = React.memo((props: ChartLayoutProps) => {
     !isDataEmpty &&
     !isDataLoading &&
     selectedRows?.length === 0;
+
   const noColumns =
     selectedChartType && !isProcessing && !isLoading && !isDataLoading && !selectedColumns?.length;
+
   const isFilteredOut = isDataEmpty && !isProcessing && !isDataLoading && isEmpty && !isLoading;
+
+  const [view, setView] = useState<SideScreen | null>(null);
 
   const isImporting = !isDataLoading && (isDataEmpty || isDataError) && !data?.completed;
   const [isImportAnimationReady, setIsImportAnimationReady] = useState(false);
@@ -75,37 +87,50 @@ export const ChartLayout = React.memo((props: ChartLayoutProps) => {
     <div className={classNames('mt-6')} {...rest}>
       <div className='flex items-start p-2 gap-6 border border-neutral-2 bg-gray-50 rounded justify-between max-sm:flex-col-reverse'>
         {chartOptions || <Skeleton size={'sm'} width={'150px'} />}
-        <Skeleton active={!setChartType}>
-          <ChartSwitcher value={selectedChartType} onChange={setChartType} />
-        </Skeleton>
+        <ChartLayoutSettingButtons
+          view={view}
+          setView={setView}
+          selectedChartType={selectedChartType}
+        />
       </div>
-      <div
-        className={classNames('relative', className)}
-        style={{
-          height: height ? `${height}px` : 'auto',
-          width: width ? `${width}px` : 'auto',
-          ...style
-        }}
-      >
-        <LoaderOverlay isLoading={showLoader} isInitialLoading={showInitialLoader} />
 
-        {isImporting && !isDataLoading ? (
-          <ChartNotReady
-            key={'not-ready'}
-            percentage={data?.percentage}
-            onReady={setIsImportAnimationReady}
-          />
-        ) : isDataError ? (
-          <Failed />
-        ) : isFilteredOut ? (
-          <FilteredOut />
-        ) : noColumns ? (
-          <NoColumnsSelected />
-        ) : noRows ? (
-          <NoRowsSelected />
-        ) : showInitialLoader ? null : (
-          children
-        )}
+      <div className={classNames('flex', view ? 'space-x-2' : '')}>
+        <div
+          className={classNames('relative', className)}
+          style={{
+            height: height ? `${height}px` : 'auto',
+            width: width ? `${width}px` : 'auto',
+            ...style
+          }}
+        >
+          <LoaderOverlay isLoading={showLoader} isInitialLoading={showInitialLoader} />
+
+          {isImporting && !isDataLoading ? (
+            <ChartNotReady
+              key={'not-ready'}
+              percentage={data?.percentage}
+              onReady={setIsImportAnimationReady}
+            />
+          ) : isDataError ? (
+            <Failed />
+          ) : isFilteredOut ? (
+            <FilteredOut />
+          ) : noColumns ? (
+            <NoColumnsSelected />
+          ) : noRows ? (
+            <NoRowsSelected />
+          ) : showInitialLoader ? null : (
+            children
+          )}
+        </div>
+        <ChartLayoutSettings
+          view={view}
+          setView={setView}
+          settingsModel={settingsModel}
+          settingsComponent={settingsComponent}
+          selectedChartType={selectedChartType}
+          setChartType={setChartType}
+        />
       </div>
     </div>
   );

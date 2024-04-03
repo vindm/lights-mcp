@@ -1,10 +1,13 @@
 import React, { useMemo } from 'react';
 import { getMeasurementOptions } from '#/src/components/metrics/utils';
 import { AdBreakdownTable } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTable';
+// import { AreaChart } from '#/src/components/visualizations/AreaChart/AreaChart';
+import { AreaChart } from '#/src/components/visualizations/AreaChart/AreaChart';
 import { BarChart } from '#/src/components/visualizations/BarChart/BarChart';
+import { BarChartStacked } from '#/src/components/visualizations/BarChart/BarChartStacked';
+import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { GalleryChart } from '#/src/components/visualizations/GalleryChart/GalleryChart';
 import { LineChart } from '#/src/components/visualizations/LineChart/LineChart';
-import { ChartProps } from '#/src/components/visualizations/types';
 import { useTableData } from '#/src/components/visualizations/useTableData';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
@@ -89,8 +92,10 @@ export const ReportVisualizations: React.FC<{
 
 const visualizationByType: Record<ChartType, any> = {
   [ChartType.BAR]: BarChart,
+  [ChartType.BAR_STACKED]: BarChartStacked,
   [ChartType.LINE]: LineChart,
   [ChartType.GALLERY]: GalleryChart,
+  [ChartType.AREA]: AreaChart,
   [ChartType.TABLE]: undefined
 };
 

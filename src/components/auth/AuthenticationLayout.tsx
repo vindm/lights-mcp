@@ -4,7 +4,6 @@ import React from 'react';
 import { classNames } from '#/packages/ui';
 import { GirlIllurtartion } from '#/src/components/auth/GirlIllurtartion';
 import { Logo } from '#/src/components/Page/Logo/Logo';
-import { CreativesIllustartion } from './CreativesIllustartion';
 import { MarketersIllustartion } from './MarketersIllustartion';
 import starsSvg from './stars.svg';
 

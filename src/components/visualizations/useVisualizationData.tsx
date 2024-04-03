@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MenuKey } from '#/packages/ui';
-import { useAdAccountState } from '#/src/hooks/useAdAccountState';
+import { getVisualizationConfig } from '#/src/hooks/AdBreakdownModel/utils';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import {
   AdBreakdownModel,
@@ -38,7 +38,7 @@ const getState = (
   state.selectedRows = model.modelData.config.selectedRows || undefined;
   state.loadedBreakdown = model.modelData.config.breakdown;
   state.includeThumbnail = model.includeThumbnail();
-  state.visualization = model.modelData.visualizations[type];
+  state.visualization = getVisualizationConfig(model.modelData, type);
   state.xAxisColumns = model.getAxisColumns(AxisAssignment.X).map((column) => column.propertyName);
   state.yAxisColumns = model.getAxisColumns(AxisAssignment.Y).map((column) => column.propertyName);
   state.seriesAxisColumns = model

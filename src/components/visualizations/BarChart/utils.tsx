@@ -1,7 +1,7 @@
 import { getShortMetricValueLabel } from '#/src/components/metrics/utils';
 import { ModelField } from '#/src/types/ModelField';
 
-export const BAR_METRICS_LIMIT = 8;
+export const BAR_COLUMNS_LIMIT = 8;
 
 const minBarWidth = 50;
 const maxBarWidth = 80;
@@ -25,4 +25,36 @@ export const getFieldLabel = (propertyName: string, value: any, modelFields?: Mo
   const format = modelFields?.find((it) => it.propertyName === propertyName)?.renderFormat;
 
   return getShortMetricValueLabel(value, format);
+};
+
+export const getKeyGroups = (props: {
+  keys?: string[];
+  axis1Keys?: string[];
+  axis2Keys?: string[];
+  modelFields?: ModelField[];
+  stacked?: boolean;
+}): string[][] => {
+  const { keys, axis1Keys, axis2Keys, modelFields, stacked } = props;
+
+  const keyGroupsByFormat: Record<string, string[]> = (keys || [])
+    .filter((key) => !axis1Keys?.includes(key) && !axis2Keys?.includes(key))
+    .reduce(
+      (acc, key) => {
+        const renderFormat = modelFields?.find((field) => field.propertyName === key)?.renderFormat;
+
+        return renderFormat
+          ? {
+              ...acc,
+              [renderFormat]: [...(acc[renderFormat] || []), key]
+            }
+          : acc;
+      },
+      {} as Record<string, string[]>
+    );
+
+  return stacked
+    ? [axis1Keys || [], axis2Keys || [], ...Object.values(keyGroupsByFormat)].filter(
+        (group) => group?.length
+      )
+    : (keys || []).map((key) => [key]);
 };

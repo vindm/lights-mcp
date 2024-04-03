@@ -1,4 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react';
+import { compileRequestFields } from '#/src/hooks/AdBreakdownModel/utils/compileRequestFields';
 import {
   AdBreakdownModelSetters,
   AdBreakdownSpecs,
@@ -13,7 +14,7 @@ import {
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
-import { clearSort, compileVisualizationColumns, resetPagination } from './utils';
+import { clearSort, resetPagination } from './utils';
 import { updateAxisColumns } from './utils/axisColumns';
 import { createBaseColumn, createColumn } from './utils/columns';
 
@@ -62,7 +63,7 @@ export function createModel(
           selectedRows: undefined,
           sort: clearSort(prev.config, true)
         },
-        columns: compileVisualizationColumns(
+        columns: compileRequestFields(
           [
             createColumn(breakdown),
             ...prev.columns.filter((column) => column.propertyName !== prev.config.breakdown)
@@ -77,7 +78,7 @@ export function createModel(
             ...acc,
             [chartType]: {
               ...data,
-              columns: compileVisualizationColumns(
+              columns: compileRequestFields(
                 [
                   createColumn(
                     breakdown,
@@ -129,6 +130,31 @@ export function createModel(
         return {
           ...prev,
           visualizations: { ...prev.visualizations, [viz]: visualizations }
+        };
+      });
+    },
+
+    setVisualizationsConfig(
+      config:
+        | AdBreakdownSpecsVisualization['config']
+        | ((
+            prev: AdBreakdownSpecsVisualization['config']
+          ) => AdBreakdownSpecsVisualization['config']),
+      viz?: ChartType
+    ) {
+      setValue((prev) => {
+        viz || (viz = prev.config.selectedVisualization);
+
+        return {
+          ...prev,
+          visualizations: {
+            ...prev.visualizations,
+            [viz]: {
+              ...prev.visualizations[viz],
+              config:
+                typeof config === 'function' ? config(prev.visualizations[viz].config) : config
+            }
+          }
         };
       });
     },

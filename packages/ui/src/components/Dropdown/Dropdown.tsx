@@ -105,7 +105,7 @@ export const Dropdown = (props: DropdownProps) => {
         isDisabled={disabled}
         withChevron={withChevron}
         disableExtraIconPadding
-        tip={tip}
+        tip={isOpen ? undefined : tip}
         icon={icon}
         iconProps={iconProps}
         ToggleIcon={ToggleIcon}
@@ -120,7 +120,7 @@ export const Dropdown = (props: DropdownProps) => {
         placement={placement}
         offset={offset}
         crossOffset={crossOffset}
-        style={{ width: useButtonWidth ? buttonRef.current?.clientWidth : width }}
+        style={{ width: width, minWidth: useButtonWidth ? buttonRef.current?.clientWidth : 'auto' }}
         className={classNames(
           className,
           'overflow-y-auto bg-white rounded shadow-lg ring-1 ring-black ring-opacity-5 max-w-[calc(100vw-2rem)]',

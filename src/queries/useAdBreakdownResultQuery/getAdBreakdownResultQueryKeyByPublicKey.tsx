@@ -9,12 +9,5 @@ export const getAdBreakdownResultQueryKeyByPublicKey = (
   requestData: DynamicAdBreakdownSpecs,
   hash: number
 ): AdBreakdownResultQueryKey => {
-  return [
-    'getQueryResultByPublicKey',
-    contentItemPublicKey,
-    selectedVisualization,
-    requestData,
-    true,
-    hash
-  ];
+  return ['getQueryResultByPublicKey', contentItemPublicKey, null, requestData, true, hash];
 };

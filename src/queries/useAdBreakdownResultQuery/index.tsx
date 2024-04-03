@@ -44,8 +44,8 @@ export function useAdBreakdownResultQuery(
 
   const configFiltersHash = model.configFiltersHash;
   const lastConfigFiltersHash = useMemo(
-    () => report && objectHash(report.specs.config.filters),
-    [report?.specs.config.filters]
+    () => report && objectHash(report.specs?.config?.filters),
+    [report?.specs?.config.filters]
   );
   const lastUpdatedAt = useRef<number | undefined>(report?.updatedAt);
   const isWaitingForReportUpdate =
@@ -86,8 +86,8 @@ export function useAdBreakdownResultQuery(
       httpClient
         .post(
           queryKey[4]
-            ? getAdBreakdownResultQueryUrlByPublicKey(queryKey[1], queryKey[2])
-            : getAdBreakdownResultQueryUrl(queryKey[1], queryKey[2]),
+            ? getAdBreakdownResultQueryUrlByPublicKey(queryKey[1])
+            : getAdBreakdownResultQueryUrl(queryKey[1]),
           queryKey[3],
           { signal }
         )

@@ -1,6 +1,4 @@
 'use client';
-import React from 'react';
-import cx from 'classnames';
 import { Group } from '@visx/group';
 import { ScaleInput } from '@visx/scale';
 import { Bar } from '@visx/shape';
@@ -15,6 +13,8 @@ import {
   PositionScale
 } from '@visx/shape/lib/types';
 import getBandwidth from '@visx/shape/lib/util/getBandwidth';
+import cx from 'classnames';
+import React from 'react';
 
 export type BarGroupProps<
   Datum extends DatumObject,
@@ -81,6 +81,8 @@ export default function AdvancedBarGroup<
   X1Scale extends AnyScaleBand = AnyScaleBand
 >({
   data,
+  keys,
+  keyGroups,
   className,
   top,
   left,
@@ -89,7 +91,6 @@ export default function AdvancedBarGroup<
   x1Scale,
   yScale,
   color,
-  keys,
   height,
   children,
   ...restProps
@@ -99,20 +100,62 @@ export default function AdvancedBarGroup<
   const barGroups: BarGroupType<Key>[] = data.map((group, i) => ({
     index: i,
     x0: x0Scale(x0(group))!,
-    bars: keys.map((key, j) => {
-      const value = group[key] || 0;
 
-      return {
-        index: j,
-        key,
-        value,
-        width: barWidth,
-        x: x1Scale(key) || 0,
-        y: yScale[key](value) || 0,
-        color: color(key, j),
-        height: height - (yScale[key](value) || 0)
-      };
-    })
+    bars: keyGroups
+      .map((keyGroup, j) => {
+        let lastY = 0;
+        const groupValue = keyGroup.reduce((acc, key) => acc + group[key] || 0, 0);
+
+        return keyGroup.map((key, k) => {
+          const value = group[key] || 0;
+          const scaledValue = yScale[key](value) || 0;
+          const minHeight = value === 0 ? 1 : 2;
+
+          const barX = x1Scale(keyGroups[j][0]) || 0;
+
+          const barY =
+            (height - scaledValue < minHeight ? height - minHeight : scaledValue) - lastY;
+          const barHeight = Math.max(height - scaledValue, minHeight);
+
+          lastY += barHeight;
+
+          return {
+            key,
+            value,
+            groupValue: k === keyGroup.length - 1 ? groupValue : undefined,
+            width: barWidth,
+            x: barX,
+            y: barY,
+            color: color(key, j),
+            height: barHeight
+          };
+        });
+      })
+      .flat()
+
+    // bars: keyGroups.map((key, j) => {
+    //   const value = group[key] || 0;
+    //   const scaledValue = yScale[key](value) || 0;
+    //   const minHeight = 2;
+    //
+    //   const barX = x1Scale(keyGroups[j][0]) || 0;
+    //
+    //   const barY = height - scaledValue < minHeight ? height - minHeight : scaledValue;
+    //   const barHeight = Math.max(height - scaledValue, minHeight);
+    //
+    //   console.log({ value, scaledValue, height, barY, barHeight });
+    //
+    //   return {
+    //     index: j,
+    //     key,
+    //     value,
+    //     width: barWidth,
+    //     x: barX,
+    //     y: barY,
+    //     color: color(key, j),
+    //     height: barHeight
+    //   };
+    // })
   }));
 
   if (children) {

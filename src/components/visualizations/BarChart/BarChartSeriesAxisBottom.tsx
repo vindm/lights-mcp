@@ -1,13 +1,41 @@
-'use client';
-
-import { TickRendererProps } from '@visx/axis';
+import { AxisBottom, TickRendererProps } from '@visx/axis';
+import { AnyScaleBand } from '@visx/shape/lib/types';
 import React, { useContext } from 'react';
-import { BarChartContext } from '#/src/components/visualizations/BarChart/BarChartContext';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
-import { formatBreakdownLabel } from '#/src/components/visualizations/utils';
+import { BarChartContext } from '#/src/components/visualizations/BarChart/BarChartContext';
 import { SVGLabel, SVGThumbnail } from '#/src/components/visualizations/BarChart/SVGThumbnail';
+import {
+  axisLineClassName,
+  formatBreakdownLabel,
+  tickLabelClassName,
+  tickLineClassName
+} from '#/src/components/visualizations/utils';
 
-export const XTick = (props: TickRendererProps) => {
+export const BarChartSeriesAxisBottom: React.FC<{
+  width: number;
+  height: number;
+  xScale: AnyScaleBand;
+  numTicks?: number;
+}> = (props) => {
+  const { numTicks, height, width, xScale } = props;
+
+  return (
+    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
+      <AxisBottom
+        left={0}
+        top={0}
+        scale={xScale}
+        numTicks={numTicks}
+        axisLineClassName={axisLineClassName}
+        tickLineProps={{ className: tickLineClassName }}
+        tickLabelProps={{ className: tickLabelClassName }}
+        tickComponent={(props) => <SeriesTick {...props} />}
+      />
+    </svg>
+  );
+};
+
+const SeriesTick = (props: TickRendererProps) => {
   const context = useContext(BarChartContext);
   const item = context.data.find((it) => it[context.breakdown] === props.formattedValue);
 

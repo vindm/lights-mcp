@@ -1,6 +1,7 @@
 import { Dispatch, SetStateAction, useMemo } from 'react';
 import { useModelHashes } from '#/src/hooks/AdBreakdownModel/useModelHashes';
 import { getAxisColumns } from '#/src/hooks/AdBreakdownModel/utils/axisColumns';
+import { compileRequestParams } from '#/src/hooks/AdBreakdownModel/utils/compileRequestParams';
 import { getAdBreakdownResultQueryHash } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryHash';
 import {
   AdBreakdownModel,
@@ -8,10 +9,10 @@ import {
   AdBreakdownSpecs,
   AxisAssignment
 } from '#/src/types/AdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
+import type { ChartType } from '#/src/types/ChartType';
 import type { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
 import { createModel } from './createModel';
-import { compileDynamicResultRequestBody, shouldIncludeThumbnail } from './utils';
+import { getVisualizationColumns, shouldIncludeThumbnail } from './utils';
 
 export const useModel = (props: {
   id: ContentItem['id'] | ContentItemPublicKey;
@@ -25,16 +26,20 @@ export const useModel = (props: {
 
   const includeThumbnail = () => shouldIncludeThumbnail(value.config.breakdown);
 
-  const getModelAxisColumns = (axis: AxisAssignment, viz?: ChartType) =>
-    getAxisColumns(value.visualizations[viz || value.config.selectedVisualization].columns, axis);
+  const getModelAxisColumns = (
+    axis: AxisAssignment,
+    viz: ChartType = value.config.selectedVisualization
+  ) => getAxisColumns(getVisualizationColumns(value, viz), axis);
 
   const compileModelDynamicResultRequestBody = (
-    viz: ChartType,
+    viz: ChartType = value.config.selectedVisualization,
     modelData: AdBreakdownSpecs = value
-  ) => compileDynamicResultRequestBody(modelData, viz);
+  ) => compileRequestParams(modelData, viz);
 
-  const compileModalConfigHash = (viz: ChartType, modelData = value) =>
-    getAdBreakdownResultQueryHash(modelData, viz);
+  const compileModelConfigHash = (
+    viz: ChartType = value.config.selectedVisualization,
+    modelData = value
+  ) => getAdBreakdownResultQueryHash(modelData, viz);
 
   return useMemo<AdBreakdownModel>(() => {
     return {
@@ -42,12 +47,12 @@ export const useModel = (props: {
       modelData: value,
       ...model,
 
+      ...hashes,
+
       includeThumbnail,
       getAxisColumns: getModelAxisColumns,
       compileDynamicResultRequestBody: compileModelDynamicResultRequestBody,
-      compileModalConfigHash,
-
-      ...hashes
+      compileModelConfigHash
     };
   }, [id, value, model]);
 };

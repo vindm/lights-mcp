@@ -36,6 +36,7 @@ export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = (props) => {
         color={'tertiary'}
         withChevron={false}
         open={isOpen}
+        placement={'bottom'}
         onOpenChange={(isOpen) => {
           // prevent closing if internal dropdown is open
           if (!isSubOpen) {
