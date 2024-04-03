@@ -1,12 +1,14 @@
-import { ChartType } from './ChartType';
-import { Breakdown } from './Breakdown';
 import { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
+import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import { Breakdown } from './Breakdown';
+import { ChartType } from './ChartType';
 
 export interface AdBreakdownSpecs {
   config: {
     workspaceId: string;
     adsAccountId?: string;
-    period?: AdBreakdownSpecsPeriod;
+    period: AdBreakdownSpecsPeriod | null;
+    timeRangeType?: TIME_RANGE_TYPE;
     breakdown: Breakdown;
     sort: AdBreakdownSpecsSort[];
     filters: AdBreakdownSpecsFilter[];
@@ -76,7 +78,7 @@ export interface AdBreakdownModelSetters {
 
   setAdsAccountId(accountId: string): void;
 
-  setPeriod(period: AdBreakdownSpecsPeriod): void;
+  setDateRange(period: AdBreakdownSpecsPeriod | null, timeRangeType?: TIME_RANGE_TYPE): void;
 
   setBreakdown(breakdown: string): void;
 

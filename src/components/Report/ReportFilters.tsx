@@ -1,19 +1,20 @@
 import React, { useCallback, useMemo } from 'react';
-import { AdsAccount } from '#/src/types/Workspace';
-import DateRangeFilter from '#/src/components/filters/DateRangeFilter';
+import { MenuKey, Skeleton } from '#/packages/ui';
+import { AdAccountSelect } from '#/src/components/filters/AdAccountSelect';
 import {
   AdBreakdownFilter,
   AdBreakdownFilterProps
 } from '#/src/components/filters/AdBreakdownFilter/AdBreakdownFilter';
 import { BreakdownSelect } from '#/src/components/filters/BreakdownSelect';
-import { AdAccountSelect } from '#/src/components/filters/AdAccountSelect';
-import type { AdBreakdownModel, AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
+import DateRangeFilter from '#/src/components/filters/DataRangeFilter/DateRangeFilter';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
+import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import type { AdBreakdownModel, AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownSpecsPeriod } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
+import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import { AdsAccount } from '#/src/types/Workspace';
 import { createPeriod } from '#/src/utils/date/createPeriod';
-import { MenuKey, Skeleton } from '#/packages/ui';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 
 export const ReportFilters: React.FC<{
   model: AdBreakdownModel;
@@ -100,8 +101,14 @@ const useReportFilters = (props: { model: AdBreakdownModel }) => {
   const modelValue = model.modelData;
 
   const dateRange = useMemo(
-    () => createPeriod(modelValue.config.period as AdBreakdownSpecsPeriod),
-    [modelValue.config.period]
+    () => ({
+      period: createPeriod(
+        modelValue.config.period as AdBreakdownSpecsPeriod,
+        modelValue.config.timeRangeType
+      ),
+      timeRangeType: modelValue.config.timeRangeType
+    }),
+    [modelValue.config.period, modelValue.config.timeRangeType]
   );
 
   const handleAdAccountChange = useCallback(
@@ -110,9 +117,12 @@ const useReportFilters = (props: { model: AdBreakdownModel }) => {
   );
 
   const handleDateRangeChange = useCallback(
-    (val: any) =>
-      model.setPeriod(val?.start ? { start: val.start.toString(), end: val.end.toString() } : val),
-    [model.setPeriod]
+    (period: any, timeRangeType: TIME_RANGE_TYPE = TIME_RANGE_TYPE.CUSTOM) =>
+      model.setDateRange(
+        period?.start ? { start: period.start.toString(), end: period.end.toString() } : period,
+        timeRangeType
+      ),
+    [model.setDateRange]
   );
 
   const handleBreakdownChange = useCallback(

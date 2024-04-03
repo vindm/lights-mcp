@@ -1,21 +1,22 @@
 import React, { useEffect, useState } from 'react';
 import { Skeleton } from '#/packages/ui';
-import { ChartType } from '#/src/types/ChartType';
-import { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
-import { AdBreakdownSpecs, AdBreakdownSpecsPeriod } from '#/src/types/AdBreakdownModel';
-import type { ContentItem } from '#/src/types/ContentItem';
-import { createPeriod } from '#/src/utils/date/createPeriod';
+import { BriefStream } from '#/src/components/AdCreativeBrief/BriefStream';
+import { AdCreativeInsights } from '#/src/components/AdCreativeInsights/AdCreativeInsights';
+import { AdCreativePreview } from '#/src/components/AdCreativePreview/AdCreativePreview';
+import { AdCreativeSuggestions } from '#/src/components/AdCreativeSuggestions/AdCreativeSuggestions';
+import DateRangeFilter from '#/src/components/filters/DataRangeFilter/DateRangeFilter';
 import { useAdCreativeModel } from '#/src/hooks/useAdCreativeModel';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import { useMetaAssetsQuery } from '#/src/queries/useMetaAssetsQuery';
-import DateRangeFilter from '#/src/components/filters/DateRangeFilter';
-import { AdCreativeSuggestions } from '#/src/components/AdCreativeSuggestions/AdCreativeSuggestions';
-import { AdCreativeInsights } from '#/src/components/AdCreativeInsights/AdCreativeInsights';
-import { BriefStream } from '#/src/components/AdCreativeBrief/BriefStream';
-import { AdCreativePreview } from '#/src/components/AdCreativePreview/AdCreativePreview';
-import { AdCreativeInsightType } from './enums';
-import { AdsSelector } from './AdsSelector';
+import { AdBreakdownSpecs, AdBreakdownSpecsPeriod } from '#/src/types/AdBreakdownModel';
+import { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
+import { ChartType } from '#/src/types/ChartType';
+import type { ContentItem } from '#/src/types/ContentItem';
+import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import { createPeriod } from '#/src/utils/date/createPeriod';
 import { AdCreativeInsightsSwitcher } from './AdCreativeInsightsSwitcher';
+import { AdsSelector } from './AdsSelector';
+import { AdCreativeInsightType } from './enums';
 
 export const AdCreatives: React.FC<{
   id: ContentItem['id'];
@@ -81,12 +82,21 @@ export const AdCreatives: React.FC<{
           <Skeleton active={!ads?.length || !adId}>
             <DateRangeFilter
               size={'xs'}
-              value={createPeriod(model.modelData.config.period as AdBreakdownSpecsPeriod)}
-              onChange={(val) => {
-                model.setPeriod(
-                  val?.start ? { start: val.start.toString(), end: val.end.toString() } : val
-                );
+              value={{
+                period: createPeriod(
+                  model.modelData.config.period as AdBreakdownSpecsPeriod,
+                  model.modelData.config.timeRangeType
+                ),
+                timeRangeType: model.modelData.config.timeRangeType
               }}
+              onChange={(period: any, timeRangeType: TIME_RANGE_TYPE = TIME_RANGE_TYPE.CUSTOM) =>
+                model.setDateRange(
+                  period?.start
+                    ? { start: period.start.toString(), end: period.end.toString() }
+                    : period,
+                  timeRangeType
+                )
+              }
             />
           </Skeleton>
         </div>

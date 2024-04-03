@@ -9,11 +9,12 @@ import {
   AdBreakdownSpecsVisualization,
   AxisAssignment
 } from '#/src/types/AdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
 import { Breakdown } from '#/src/types/Breakdown';
+import { ChartType } from '#/src/types/ChartType';
+import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import { clearSort, compileVisualizationColumns } from './utils';
 import { updateAxisColumns } from './utils/axisColumns';
 import { createBaseColumn, createColumn } from './utils/columns';
-import { clearSort, compileVisualizationColumns } from './utils';
 
 export function createModel(
   setValue: Dispatch<SetStateAction<AdBreakdownSpecs>>
@@ -38,10 +39,13 @@ export function createModel(
       }));
     },
 
-    setPeriod(period: AdBreakdownSpecsPeriod) {
+    setDateRange(
+      period: AdBreakdownSpecsPeriod | null,
+      timeRangeType: TIME_RANGE_TYPE = TIME_RANGE_TYPE.CUSTOM
+    ) {
       setValue((prev) => ({
         ...prev,
-        config: { ...prev.config, period, selectedRows: undefined }
+        config: { ...prev.config, period, timeRangeType, selectedRows: undefined }
       }));
     },
 
