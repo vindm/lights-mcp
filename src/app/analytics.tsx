@@ -1,15 +1,14 @@
 'use client';
 
 //import userflow from 'userflow.js';
-import { FetchUserAttributesOutput } from '@aws-amplify/auth/src/providers/cognito/types';
 import { datadogRum } from '@datadog/browser-rum';
 import { AnalyticsBrowser } from '@segment/analytics-next';
-import { fetchUserAttributes } from 'aws-amplify/auth';
+import { FetchUserAttributesOutput, fetchUserAttributes } from 'aws-amplify/auth';
 import cookie from 'js-cookie';
 import { usePathname, useSearchParams } from 'next/navigation';
-import React, { Suspense, useEffect, useMemo } from 'react';
+import React, { Suspense, createContext, useEffect, useMemo } from 'react';
 
-const AnalyticsContext = React.createContext<
+const AnalyticsContext = createContext<
   AnalyticsBrowser & {
     trackExperiment: (experimentName: string, enabled: boolean) => void;
     trackAuth: (event: AuthEvent, params: Record<string, any>) => void;
