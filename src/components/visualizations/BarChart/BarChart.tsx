@@ -267,7 +267,7 @@ const BarChartComponent = React.memo((props) => {
                     axisLineClassName={axisLineClassName}
                     tickLineProps={{ className: tickLineClassName }}
                     tickLabelProps={{ className: tickLabelClassName }}
-                    tickFormat={(v) => axisTickFormat(keys[0], v, modelFields)}
+                    tickFormat={(v) => getFieldLabel(keys[0], v, modelFields)}
                   />
                 </svg>
               </div>
@@ -360,7 +360,7 @@ const BarChartComponent = React.memo((props) => {
                                     width={bar.width}
                                     textAnchor='middle'
                                   >
-                                    {getFieldLabel(bar, modelFields)}
+                                    {getFieldLabel(bar.key, bar.value, modelFields)}
                                   </Text>
                                 ))}
                           </Group>
@@ -388,7 +388,7 @@ const BarChartComponent = React.memo((props) => {
                     axisLineClassName={axisLineClassName}
                     tickLineProps={{ className: tickLineClassName }}
                     tickLabelProps={{ className: tickLabelClassName }}
-                    tickFormat={(v) => axisTickFormat(keys[1], v, modelFields)}
+                    tickFormat={(v) => getFieldLabel(keys[1], v, modelFields)}
                   />
                 </svg>
               </div>
@@ -408,19 +408,8 @@ const BarChartComponent = React.memo((props) => {
   );
 });
 
-export const getFieldLabel = (item: any, modelFields?: ModelField[]) => {
-  const { key, value } = item;
-  const format = modelFields?.filter((it) => it.propertyName === key)[0]?.renderFormat;
+export const getFieldLabel = (propertyName: string, value: any, modelFields?: ModelField[]) => {
+  const format = modelFields?.find((it) => it.propertyName === propertyName)?.renderFormat;
 
   return getShortMetricValueLabel(value, format);
-};
-
-const axisTickFormat = (propertyName: string, value: any, modelFields?: ModelField[]) => {
-  const renderFormat = modelFields?.find((it) => it.propertyName == propertyName)?.renderFormat;
-
-  if (renderFormat == 'USD') {
-    return '$' + abbrNum(value);
-  } else {
-    return abbrNum(value);
-  }
 };

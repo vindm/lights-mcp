@@ -12,7 +12,7 @@ import React, { useMemo } from 'react';
 import { Skeleton, classNames, objectHash } from '#/packages/ui';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
-import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
+import { getFullMetricValueLabel, getShortMetricValueLabel } from '#/src/components/metrics/utils';
 import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 import type { ModelField } from '#/src/types/ModelField';
@@ -250,6 +250,7 @@ export const LineChart = (props: LineChartProps) => {
                     className: tickLabelClassName,
                     visibility: showPlaceholder ? 'hidden' : undefined
                   }}
+                  tickFormat={(v) => axisTickFormat(yKey, v, modelFields)}
                 />
               </svg>
             </div>
@@ -421,13 +422,7 @@ export const LineChart = (props: LineChartProps) => {
               <div>
                 {tooltipData &&
                   modelFields &&
-                  getFieldLabel(
-                    {
-                      key: yKey,
-                      value: tooltipData?.[yKey]
-                    },
-                    modelFields
-                  )}
+                  getFieldLabel(yKey, tooltipData?.[yKey], modelFields)}
               </div>
             </div>
           </ChartTooltip>
@@ -437,9 +432,14 @@ export const LineChart = (props: LineChartProps) => {
   );
 };
 
-export const getFieldLabel = (item: { key: string; value: any }, modelFields: ModelField[]) => {
-  const { key, value } = item;
-  const format = modelFields?.filter((it) => it.propertyName === key)[0]?.renderFormat;
+export const getFieldLabel = (propertyName: string, value: any, modelFields: ModelField[]) => {
+  const format = modelFields?.find((it) => it.propertyName === propertyName)?.renderFormat;
 
   return getFullMetricValueLabel(value, format);
+};
+
+const axisTickFormat = (propertyName: string, value: any, modelFields?: ModelField[]) => {
+  const renderFormat = modelFields?.find((it) => it.propertyName == propertyName)?.renderFormat;
+
+  return getShortMetricValueLabel(value, renderFormat);
 };
