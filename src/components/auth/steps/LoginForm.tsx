@@ -1,14 +1,15 @@
 'use client';
+import { useFlag } from '@unleash/nextjs';
+import { SignInOutput, signIn, signInWithRedirect, signOut } from 'aws-amplify/auth';
 import React, { ReactNode, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
-import { signIn, SignInOutput, signInWithRedirect, signOut } from 'aws-amplify/auth';
 import { Alert, FormField, TextInput } from '#/packages/ui';
+import { AuthProvider, useAnalytics } from '#/src/app/analytics';
 import { FacebookButton } from '#/src/components/auth/FacebookButton';
 import { GoogleButton } from '#/src/components/auth/GoogleButton';
-import { SubmitButton } from '#/src/components/auth/SubmitButton';
 import { Separator } from '#/src/components/auth/Separator';
+import { SubmitButton } from '#/src/components/auth/SubmitButton';
 import { NavAnchor } from '#/src/components/NavAnchor';
-import { useFlag } from '@unleash/nextjs';
 
 interface LoginFormProps {
   username?: string;
@@ -27,6 +28,7 @@ export function LoginForm(props: LoginFormProps) {
     formState: { errors, isSubmitting }
   } = useForm({ defaultValues: { email: props.username } });
 
+  const { track } = useAnalytics();
   const withGoogleButton = useFlag('superads.auth.google');
 
   const onSubmit = useCallback(async (data: any) => {
@@ -97,18 +99,30 @@ export function LoginForm(props: LoginFormProps) {
         {withGoogleButton ? (
           <GoogleButton
             onClick={() => {
+              track('auth.login.provider', {
+                provider: AuthProvider.GOOGLE
+              });
               signInWithRedirect({
                 provider: 'Google',
-                customState: JSON.stringify({ nextUrl: props.nextUrl })
+                customState: JSON.stringify({
+                  nextUrl: props.nextUrl,
+                  provider: AuthProvider.GOOGLE
+                })
               });
             }}
           />
         ) : null}
         <FacebookButton
           onClick={() => {
+            track('auth.login.provider', {
+              provider: AuthProvider.FACEBOOK
+            });
             signInWithRedirect({
               provider: 'Facebook',
-              customState: JSON.stringify({ nextUrl: props.nextUrl })
+              customState: JSON.stringify({
+                nextUrl: props.nextUrl,
+                provider: AuthProvider.FACEBOOK
+              })
             });
           }}
         />

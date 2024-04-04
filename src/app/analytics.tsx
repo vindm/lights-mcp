@@ -1,15 +1,18 @@
 'use client';
 
-import React, { Suspense, useEffect } from 'react';
 //import userflow from 'userflow.js';
 import { datadogRum } from '@datadog/browser-rum';
 import { AnalyticsBrowser } from '@segment/analytics-next';
+import { FetchUserAttributesOutput, fetchUserAttributes } from 'aws-amplify/auth';
+import cookie from 'js-cookie';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { fetchUserAttributes } from 'aws-amplify/auth';
+import React, { Suspense, createContext, useEffect, useMemo } from 'react';
 
-const AnalyticsContext = React.createContext<
+const AnalyticsContext = createContext<
   AnalyticsBrowser & {
     trackExperiment: (experimentName: string, enabled: boolean) => void;
+    trackAuth: (event: AuthEvent, params: Record<string, any>) => void;
+    identifyUser: (userAttributes: FetchUserAttributesOutput) => void;
   }
 >(undefined!);
 
@@ -19,12 +22,43 @@ type Props = {
 };
 
 export const AnalyticsProvider = ({ children, writeKey }: Props) => {
-  const analytics = React.useMemo(() => {
+  const analytics = useMemo(() => {
     const client = AnalyticsBrowser.load({ writeKey: writeKey || 'NO_KEY' });
+
     return {
       ...client,
+
       trackExperiment: (experimentName: string, enabled: boolean) =>
-        client.track('experiment.play', { experimentName, enabled })
+        client.track('experiment.play', { experimentName, enabled }),
+
+      trackAuth: (
+        event: AuthEvent,
+        params: {
+          provider: AuthProvider;
+        }
+      ) =>
+        client.track(event, {
+          fbp: cookie.get('_fbp'),
+          fbc: cookie.get('_fbc'),
+          ...params
+        }),
+
+      identifyUser: async (userAttributes: FetchUserAttributesOutput) => {
+        if (!userAttributes.sub) {
+          return;
+        }
+
+        await client.identify(userAttributes.sub, {
+          lastName: userAttributes.family_name,
+          firstName: userAttributes.given_name,
+          email: userAttributes.email
+        });
+        await datadogRum.setUser({
+          id: userAttributes.email,
+          name: `${userAttributes.given_name} ${userAttributes.family_name}`,
+          email: userAttributes.email
+        });
+      }
     };
   }, [writeKey]);
 
@@ -34,16 +68,8 @@ export const AnalyticsProvider = ({ children, writeKey }: Props) => {
       //userflow.init(process.env.NEXT_PUBLIC_USERFLOW_TOKEN);
       try {
         const userAttributes = await fetchUserAttributes();
-        analytics.identify(userAttributes.sub, {
-          lastName: userAttributes.family_name,
-          firstName: userAttributes.given_name,
-          email: userAttributes.email
-        });
-        datadogRum.setUser({
-          id: userAttributes.email,
-          name: `${userAttributes.given_name} ${userAttributes.family_name}`,
-          email: userAttributes.email
-        });
+
+        await analytics.identifyUser(userAttributes);
 
         //userflow.identify(userAttributes.sub, {
         //  name: [userAttributes.given_name, userAttributes.family_name].join(' '),
@@ -84,4 +110,46 @@ export const useAnalytics = () => {
     throw new Error('Context used outside of its Provider!');
   }
   return result;
+};
+
+export enum AuthEvent {
+  SIGNUP = 'signup',
+  LOGIN = 'login'
+}
+export enum AuthProvider {
+  EMAIL = 'email',
+  GOOGLE = 'google',
+  FACEBOOK = 'facebook'
+}
+
+export const useIdentifyUser = () => {
+  const analytics = useAnalytics();
+
+  return async () => {
+    try {
+      const userAttributes = await fetchUserAttributes();
+
+      await analytics.identifyUser(userAttributes);
+    } catch (e) {
+      console.error('User identification failed', e);
+      throw e;
+    }
+  };
+};
+
+export const useTrackUserAuth = () => {
+  const analytics = useAnalytics();
+
+  return async (params: Record<string, any>) => {
+    try {
+      const resp = await fetch('/api/user/me');
+      const authData = await resp.json();
+      const authEvent = authData.isNewUser ? AuthEvent.SIGNUP : AuthEvent.LOGIN;
+
+      await analytics.trackAuth(authEvent, params);
+    } catch (e) {
+      console.error('User authentication failed', e);
+      throw e;
+    }
+  };
 };
