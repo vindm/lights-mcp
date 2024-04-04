@@ -1,14 +1,14 @@
 'use client';
+import { useFlag } from '@unleash/nextjs';
+import { SignUpOutput, signInWithRedirect, signOut, signUp } from 'aws-amplify/auth';
 import React, { ReactNode, useCallback } from 'react';
 import { FieldValues, useForm } from 'react-hook-form';
-import { signInWithRedirect, signOut, signUp, SignUpOutput } from 'aws-amplify/auth';
 import { Alert, FormField, TextInput } from '#/packages/ui';
-import { FacebookButton } from '#/src/components/auth/FacebookButton';
-import { SubmitButton } from '#/src/components/auth/SubmitButton';
-import { Separator } from '#/src/components/auth/Separator';
 import { useAnalytics } from '#/src/app/analytics';
+import { FacebookButton } from '#/src/components/auth/FacebookButton';
 import { GoogleButton } from '#/src/components/auth/GoogleButton';
-import { useFlag } from '@unleash/nextjs';
+import { Separator } from '#/src/components/auth/Separator';
+import { SubmitButton } from '#/src/components/auth/SubmitButton';
 
 interface SignupFormProps {
   nextUrl?: string;
@@ -158,7 +158,10 @@ export function SignupForm(props: SignupFormProps) {
               });
               signInWithRedirect({
                 provider: 'Google',
-                customState: JSON.stringify({ nextUrl: props.nextUrl })
+                customState: JSON.stringify({
+                  nextUrl: props.nextUrl,
+                  provider: 'google'
+                })
               });
             }}
           />
@@ -170,7 +173,10 @@ export function SignupForm(props: SignupFormProps) {
             });
             signInWithRedirect({
               provider: 'Facebook',
-              customState: JSON.stringify({ nextUrl: props.nextUrl })
+              customState: JSON.stringify({
+                nextUrl: props.nextUrl,
+                provider: 'facebook'
+              })
             });
           }}
         />

@@ -1,15 +1,19 @@
 'use client';
 
-import React, { Suspense, useEffect } from 'react';
 //import userflow from 'userflow.js';
+import { FetchUserAttributesOutput } from '@aws-amplify/auth/src/providers/cognito/types';
 import { datadogRum } from '@datadog/browser-rum';
 import { AnalyticsBrowser } from '@segment/analytics-next';
-import { usePathname, useSearchParams } from 'next/navigation';
 import { fetchUserAttributes } from 'aws-amplify/auth';
+import cookie from 'js-cookie';
+import { usePathname, useSearchParams } from 'next/navigation';
+import React, { Suspense, useEffect, useMemo } from 'react';
 
 const AnalyticsContext = React.createContext<
   AnalyticsBrowser & {
     trackExperiment: (experimentName: string, enabled: boolean) => void;
+    trackAuth: (event: 'signup' | 'login', params: Record<string, any>) => void;
+    identifyUser: (userAttributes: FetchUserAttributesOutput) => void;
   }
 >(undefined!);
 
@@ -19,12 +23,38 @@ type Props = {
 };
 
 export const AnalyticsProvider = ({ children, writeKey }: Props) => {
-  const analytics = React.useMemo(() => {
+  const analytics = useMemo(() => {
     const client = AnalyticsBrowser.load({ writeKey: writeKey || 'NO_KEY' });
+
     return {
       ...client,
+
       trackExperiment: (experimentName: string, enabled: boolean) =>
-        client.track('experiment.play', { experimentName, enabled })
+        client.track('experiment.play', { experimentName, enabled }),
+
+      trackAuth: (event: 'signup' | 'login', params: Record<string, any>) =>
+        client.track(event, {
+          fbp: cookie.get('_fbp'),
+          fbc: cookie.get('_fbc'),
+          ...params
+        }),
+
+      identifyUser: async (userAttributes: FetchUserAttributesOutput) => {
+        if (!userAttributes.sub) {
+          return;
+        }
+
+        await client.identify(userAttributes.sub, {
+          lastName: userAttributes.family_name,
+          firstName: userAttributes.given_name,
+          email: userAttributes.email
+        });
+        await datadogRum.setUser({
+          id: userAttributes.email,
+          name: `${userAttributes.given_name} ${userAttributes.family_name}`,
+          email: userAttributes.email
+        });
+      }
     };
   }, [writeKey]);
 
@@ -34,16 +64,8 @@ export const AnalyticsProvider = ({ children, writeKey }: Props) => {
       //userflow.init(process.env.NEXT_PUBLIC_USERFLOW_TOKEN);
       try {
         const userAttributes = await fetchUserAttributes();
-        analytics.identify(userAttributes.sub, {
-          lastName: userAttributes.family_name,
-          firstName: userAttributes.given_name,
-          email: userAttributes.email
-        });
-        datadogRum.setUser({
-          id: userAttributes.email,
-          name: `${userAttributes.given_name} ${userAttributes.family_name}`,
-          email: userAttributes.email
-        });
+
+        await analytics.identifyUser(userAttributes);
 
         //userflow.identify(userAttributes.sub, {
         //  name: [userAttributes.given_name, userAttributes.family_name].join(' '),
@@ -84,4 +106,36 @@ export const useAnalytics = () => {
     throw new Error('Context used outside of its Provider!');
   }
   return result;
+};
+
+export const useIdentifyUser = () => {
+  const analytics = useAnalytics();
+
+  return async () => {
+    try {
+      const userAttributes = await fetchUserAttributes();
+
+      await analytics.identifyUser(userAttributes);
+    } catch (e) {
+      console.error('User identification failed', e);
+      throw e;
+    }
+  };
+};
+
+export const useTrackUserAuth = () => {
+  const analytics = useAnalytics();
+
+  return async (params: Record<string, any>) => {
+    try {
+      const resp = await fetch('/api/user/me');
+      const authData = await resp.json();
+      const authEvent = authData.isNewUser ? 'signup' : 'login';
+
+      await analytics.trackAuth(authEvent, params);
+    } catch (e) {
+      console.error('User authentication failed', e);
+      throw e;
+    }
+  };
 };
