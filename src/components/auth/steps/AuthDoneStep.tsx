@@ -1,7 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
-import { useAnalytics, useIdentifyUser, useTrackUserAuth } from '#/src/app/analytics';
+import { AuthProvider, useAnalytics, useIdentifyUser, useTrackUserAuth } from '#/src/app/analytics';
 import { AuthenticationFlowType } from '#/src/components/auth/AuthenticationFlowType';
 import { AuthRedirectingMessage } from '#/src/components/auth/AuthenticationLayout';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
@@ -25,7 +25,7 @@ export default function AuthDoneStep(props: AuthDoneStepProps) {
       setTriggered(true);
 
       identifyUser()
-        .then(() => trackUserAuth({ provider: 'email' }))
+        .then(() => trackUserAuth({ provider: AuthProvider.EMAIL }))
         .then(() => setWorkspace(null))
         .then(() => navigate.push(props.nextUrl));
     }

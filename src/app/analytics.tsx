@@ -12,7 +12,7 @@ import React, { Suspense, useEffect, useMemo } from 'react';
 const AnalyticsContext = React.createContext<
   AnalyticsBrowser & {
     trackExperiment: (experimentName: string, enabled: boolean) => void;
-    trackAuth: (event: 'signup' | 'login', params: Record<string, any>) => void;
+    trackAuth: (event: AuthEvent, params: Record<string, any>) => void;
     identifyUser: (userAttributes: FetchUserAttributesOutput) => void;
   }
 >(undefined!);
@@ -32,7 +32,12 @@ export const AnalyticsProvider = ({ children, writeKey }: Props) => {
       trackExperiment: (experimentName: string, enabled: boolean) =>
         client.track('experiment.play', { experimentName, enabled }),
 
-      trackAuth: (event: 'signup' | 'login', params: Record<string, any>) =>
+      trackAuth: (
+        event: AuthEvent,
+        params: {
+          provider: AuthProvider;
+        }
+      ) =>
         client.track(event, {
           fbp: cookie.get('_fbp'),
           fbc: cookie.get('_fbc'),
@@ -108,6 +113,16 @@ export const useAnalytics = () => {
   return result;
 };
 
+export enum AuthEvent {
+  SIGNUP = 'signup',
+  LOGIN = 'login'
+}
+export enum AuthProvider {
+  EMAIL = 'email',
+  GOOGLE = 'google',
+  FACEBOOK = 'facebook'
+}
+
 export const useIdentifyUser = () => {
   const analytics = useAnalytics();
 
@@ -130,7 +145,7 @@ export const useTrackUserAuth = () => {
     try {
       const resp = await fetch('/api/user/me');
       const authData = await resp.json();
-      const authEvent = authData.isNewUser ? 'signup' : 'login';
+      const authEvent = authData.isNewUser ? AuthEvent.SIGNUP : AuthEvent.LOGIN;
 
       await analytics.trackAuth(authEvent, params);
     } catch (e) {

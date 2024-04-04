@@ -4,7 +4,7 @@ import { SignUpOutput, signInWithRedirect, signOut, signUp } from 'aws-amplify/a
 import React, { ReactNode, useCallback } from 'react';
 import { FieldValues, useForm } from 'react-hook-form';
 import { Alert, FormField, TextInput } from '#/packages/ui';
-import { useAnalytics } from '#/src/app/analytics';
+import { AuthProvider, useAnalytics } from '#/src/app/analytics';
 import { FacebookButton } from '#/src/components/auth/FacebookButton';
 import { GoogleButton } from '#/src/components/auth/GoogleButton';
 import { Separator } from '#/src/components/auth/Separator';
@@ -154,13 +154,13 @@ export function SignupForm(props: SignupFormProps) {
           <GoogleButton
             onClick={() => {
               track('auth.signup.provider', {
-                provider: 'google'
+                provider: AuthProvider.GOOGLE
               });
               signInWithRedirect({
                 provider: 'Google',
                 customState: JSON.stringify({
                   nextUrl: props.nextUrl,
-                  provider: 'google'
+                  provider: AuthProvider.GOOGLE
                 })
               });
             }}
@@ -169,13 +169,13 @@ export function SignupForm(props: SignupFormProps) {
         <FacebookButton
           onClick={() => {
             track('auth.signup.provider', {
-              provider: 'facebook'
+              provider: AuthProvider.FACEBOOK
             });
             signInWithRedirect({
               provider: 'Facebook',
               customState: JSON.stringify({
                 nextUrl: props.nextUrl,
-                provider: 'facebook'
+                provider: AuthProvider.FACEBOOK
               })
             });
           }}
