@@ -19,6 +19,16 @@ export interface AdBreakdownSpecs {
   visualizations: Record<ChartType, AdBreakdownSpecsVisualization>;
 }
 
+export interface DynamicAdBreakdownSpecs {
+  fields: AdBreakdownSpecsColumn[];
+  breakdown: Breakdown;
+  selectedRows: AdBreakdownSpecsColumn['propertyName'][] | undefined | null;
+  filterConditions: AdBreakdownSpecsFilterCondition[];
+  sort: AdBreakdownSpecsSort[];
+  period: AdBreakdownSpecsPeriod | null;
+  timeRangeType?: TIME_RANGE_TYPE;
+}
+
 export interface AdBreakdownSpecsPeriod {
   end: string;
   start: string;
@@ -71,6 +81,7 @@ export interface AdBreakdownModel extends AdBreakdownModelSetters {
   modelData: AdBreakdownSpecs;
   includeThumbnail(): boolean;
   getAxisColumns(axis: AxisAssignment, viz?: ChartType): AdBreakdownSpecsColumn[];
+  compileDynamicResultRequestBody(viz?: ChartType): DynamicAdBreakdownSpecs;
 }
 
 export interface AdBreakdownModelSetters {

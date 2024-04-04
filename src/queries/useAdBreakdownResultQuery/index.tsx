@@ -20,28 +20,6 @@ import { getAdBreakdownResultQueryUrl } from './getAdBreakdownResultQueryUrl';
 import { getAdBreakdownResultQueryUrlByPublicKey } from './getAdBreakdownResultQueryUrlByPublicKey';
 import { useQueryResultPusher } from './useQueryResultPusher';
 
-const getStaticResultRequestBody = () => {
-  return {
-    currentDate: format(Date.now(), 'yyyy-MM-dd')
-  };
-};
-
-const getDynamicResultRequestBody = (model: AdBreakdownModel, selectedChart: ChartType) => {
-  return {
-    fields:
-      selectedChart === ChartType.TABLE
-        ? model.modelData.columns
-        : model.modelData.visualizations[selectedChart].columns,
-    sort: model.modelData.config.sort,
-    period: model.modelData.config.period,
-    selectedRows: selectedChart === ChartType.TABLE ? null : model.modelData.config.selectedRows,
-    currentDate: format(Date.now(), 'yyyy-MM-dd'),
-    timeRangeType: model.modelData.config.timeRangeType,
-    visualization: model.modelData.visualizations[selectedChart],
-    filterConditions: model.modelData.config.filters.map((filter) => filter.conditions).flat()
-  };
-};
-
 export function useAdBreakdownResultQuery(
   model: AdBreakdownModel,
   selectedChart: ChartType,
@@ -76,11 +54,16 @@ export function useAdBreakdownResultQuery(
 
   // @fixme
   const needToWaitForReportUpdate = model.modelData.config.breakdown !== Breakdown.AD_ID;
-  const requestData = useMemo(() => {
-    return !opts?.public && needToWaitForReportUpdate
-      ? getStaticResultRequestBody()
-      : getDynamicResultRequestBody(model, selectedChart);
-  }, [opts?.public, needToWaitForReportUpdate, model, selectedChart]);
+  const currentDate = format(Date.now(), 'yyyy-MM-dd');
+  const requestData = useMemo(
+    () => ({
+      ...(!opts?.public && needToWaitForReportUpdate
+        ? {}
+        : model.compileDynamicResultRequestBody(selectedChart)),
+      currentDate
+    }),
+    [opts?.public, needToWaitForReportUpdate, model, selectedChart, currentDate]
+  );
 
   const enabled =
     opts?.enabled !== false &&

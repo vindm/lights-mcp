@@ -5,7 +5,11 @@ import {
   createBaseColumn,
   createSeriesAxisColumn
 } from '#/src/hooks/AdBreakdownModel/utils/columns';
-import type { AdBreakdownSpecs, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
+import type {
+  AdBreakdownSpecs,
+  AdBreakdownSpecsColumn,
+  DynamicAdBreakdownSpecs
+} from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 
@@ -57,6 +61,24 @@ export const compileVisualizationColumns = (
   }
 
   return nextColumns;
+};
+
+export const compileDynamicResultRequestBody = (
+  modelData: AdBreakdownSpecs,
+  selectedChart: ChartType = modelData.config.selectedVisualization
+): DynamicAdBreakdownSpecs => {
+  return {
+    fields:
+      selectedChart === ChartType.TABLE
+        ? modelData.columns
+        : modelData.visualizations[selectedChart].columns,
+    breakdown: modelData.config.breakdown,
+    selectedRows: selectedChart === ChartType.TABLE ? null : modelData.config.selectedRows,
+    filterConditions: modelData.config.filters.map((filter) => filter.conditions).flat(),
+    sort: modelData.config.sort,
+    period: modelData.config.period,
+    timeRangeType: modelData.config.timeRangeType
+  };
 };
 
 export const clearSort = (

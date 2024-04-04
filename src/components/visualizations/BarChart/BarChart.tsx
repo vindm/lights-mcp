@@ -18,7 +18,7 @@ import { MeasurementsSelect } from './MeasurementsSelect';
 import { MotionBar } from './MotionBar';
 import { useBarsTooltip } from './useBarsTooltip';
 import { usePlaceholder } from './usePlaceholder';
-import { calculateDynamicWidth, calculateSpace } from './utils';
+import { BAR_METRICS_LIMIT, calculateDynamicWidth, calculateSpace } from './utils';
 import { XTick } from './XTick';
 import { AxisHeader } from '../AxisHeader';
 import { ChartLayout } from '../ChartLayout';
@@ -138,7 +138,7 @@ const BarChartComponent = React.memo((props) => {
   });
 
   const placeholder = usePlaceholder({
-    count: countAdId || selectedRows?.length || 8,
+    count: selectedRows?.length || Math.min(countAdId || Infinity, BAR_METRICS_LIMIT),
     breakdown: (xKey || loadedBreakdown) as Breakdown,
     model
   });
