@@ -58,14 +58,14 @@ export function createModel(
           selectedRows: undefined,
           sort: clearSort(prev.config, true)
         },
-        columns: [
-          createColumn(breakdown),
-          ...compileVisualizationColumns(
-            prev.columns.filter((column) => column.propertyName !== prev.config.breakdown),
-            ChartType.TABLE,
-            breakdown
-          )
-        ],
+        columns: compileVisualizationColumns(
+          [
+            createColumn(breakdown),
+            ...prev.columns.filter((column) => column.propertyName !== prev.config.breakdown)
+          ],
+          ChartType.TABLE,
+          breakdown
+        ),
         visualizations: (
           Object.entries(prev.visualizations) as [ChartType, AdBreakdownSpecsVisualization][]
         ).reduce(
@@ -73,17 +73,17 @@ export function createModel(
             ...acc,
             [chartType]: {
               ...data,
-              columns: [
-                createColumn(
-                  breakdown,
-                  chartType === ChartType.LINE ? AxisAssignment.SERIES : AxisAssignment.X
-                ),
-                ...compileVisualizationColumns(
-                  data.columns.filter((column) => column.propertyName !== prev.config.breakdown),
-                  chartType,
-                  breakdown
-                )
-              ]
+              columns: compileVisualizationColumns(
+                [
+                  createColumn(
+                    breakdown,
+                    chartType === ChartType.LINE ? AxisAssignment.SERIES : AxisAssignment.X
+                  ),
+                  ...data.columns.filter((column) => column.propertyName !== prev.config.breakdown)
+                ],
+                chartType,
+                breakdown
+              )
             }
           }),
           {} as AdBreakdownSpecs['visualizations']

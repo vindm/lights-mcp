@@ -1,4 +1,5 @@
 import { objectHash } from '#/packages/ui/src/utils/objectHash';
+import { modelDefaultSort } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
 import {
   appendColumn,
   createBaseColumn,
@@ -7,7 +8,6 @@ import {
 import type { AdBreakdownSpecs, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
-import { modelDefaultSort } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
 
 export const getSpecsHash = (specs: Partial<AdBreakdownSpecs>) =>
   objectHash({
@@ -27,7 +27,14 @@ export const compileVisualizationColumns = (
   breakdown?: Breakdown
 ) => {
   const nextColumns = columns.filter(
-    (col) => !['thumbnailUrl', 'largeThumbnailUrl', 'assetType'].includes(col.propertyName)
+    (col) =>
+      ![
+        'thumbnailUrl',
+        'largeThumbnailUrl',
+        breakdown === 'assetType' && viz !== ChartType.GALLERY ? null : 'assetType'
+      ]
+        .filter(Boolean)
+        .includes(col.propertyName)
   );
 
   if (breakdown && shouldIncludeThumbnail(breakdown)) {
@@ -39,10 +46,14 @@ export const compileVisualizationColumns = (
     });
 
     if (viz === ChartType.GALLERY) {
-      ['assetType', 'largeThumbnailUrl'].forEach((field) => {
+      ['assetType', 'largeThumbnailUrl'].filter(Boolean).forEach((field) => {
         appendColumn(nextColumns, createSeriesAxisColumn(field));
       });
     }
+  } else if (viz === ChartType.GALLERY && breakdown === 'assetType') {
+    ['assetType'].filter(Boolean).forEach((field) => {
+      appendColumn(nextColumns, createSeriesAxisColumn(field));
+    });
   }
 
   return nextColumns;

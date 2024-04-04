@@ -16,7 +16,7 @@ import { DEFAULT_SELECTED_ITEMS_COUNT } from '../utils';
 
 const columnHelper = createColumnHelper<any>();
 
-const excludedDimensions = ['countAdId', 'thumbnailUrl', 'largeThumbnailUrl', 'assetType'];
+const excludedDimensions = ['countAdId', 'thumbnailUrl', 'largeThumbnailUrl'];
 
 interface AdBreakdownTableProps {
   disabled?: boolean;
@@ -55,7 +55,13 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
 
   const dataFields = useMemo<ModelField[]>(() => {
     const fields: AdBreakdownSpecsColumn['propertyName'][] = modelColumns
-      .filter((column) => !excludedDimensions.includes(column.propertyName))
+      .filter(
+        (column) =>
+          ![
+            ...excludedDimensions,
+            modelData.config.breakdown === 'assetType' ? null : 'assetType'
+          ].includes(column.propertyName)
+      )
       .map((column) => column.propertyName)
       .sort((propertyName) => (propertyName === modelData.config.breakdown ? -1 : 1));
 
