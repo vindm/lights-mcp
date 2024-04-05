@@ -33,9 +33,10 @@ export const TableSummaryCell: React.FC<
                 ? getFullMetricValueLabel(fieldSummary.sum, fieldSummary.renderFormat)
                 : '-'}
             </span>
-            <span className={'text-gray-500 text-xs truncate'}>
+            {/* Jing: Commenting out temporary
+              <span className={'text-gray-500 text-xs truncate'}>
               Avg. {getFullMetricValueLabel(fieldSummary.avg, fieldSummary.renderFormat)}
-            </span>
+            </span>*/}
           </div>
         ) : null}
       </div>
