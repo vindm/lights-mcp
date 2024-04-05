@@ -66,8 +66,8 @@ export const calcSummary = (
         ...field,
         shouldBeMore,
         sum,
-        avg: wtdAvg,
-        normalAvg: avg,
+        avg: avg,
+        weightedAvg: avg,
         top
       }
     };
