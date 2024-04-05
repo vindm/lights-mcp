@@ -25,9 +25,11 @@ export const calcSummary = (
 
     const sum = items.reduce((acc, item) => acc + item[field.propertyName], 0);
 
-    const avg =
-      field.propertyName === 'spend'
-        ? sum / items.length
+    const avg = items.length ? sum / items.length : 0;
+
+    const wtdAvg =
+      field.propertyName === 'spend' || !totalSpend
+        ? avg
         : // When calculating the average of the KPI, we first weigh each group based on how much they have spent.
           // By using weighted averages, we get a final result that is more reflective of the performance of the set as a whole,
           // and eliminate potential outliers caused by data that is high due to limited data size
@@ -38,13 +40,15 @@ export const calcSummary = (
             return acc + weighted;
           }, 0);
 
+    const avgForDiff = avg;
+
     const shouldBeMore = !field.name || !field.name.startsWith('Cost');
 
     const sorted = items
       .filter((item) =>
-        shouldBeMore ? item[field.propertyName] > avg : item[field.propertyName] < avg
+        shouldBeMore ? item[field.propertyName] > avgForDiff : item[field.propertyName] < avgForDiff
       )
-      .map((item) => ({ ...item, diff: Math.abs(item[field.propertyName] - avg) }))
+      .map((item) => ({ ...item, diff: Math.abs(item[field.propertyName] - avgForDiff) }))
       .sort((a, b) => (a.diff > b.diff ? -1 : 1));
 
     const clusters = sorted.length
@@ -62,7 +66,8 @@ export const calcSummary = (
         ...field,
         shouldBeMore,
         sum,
-        avg,
+        avg: wtdAvg,
+        normalAvg: avg,
         top
       }
     };
