@@ -1,18 +1,23 @@
 import React from 'react';
-import { Text, TextProps } from 'react-aria-components';
 import { classNames } from '#/packages/ui';
 
-export const Formula: React.FC<TextProps> = (props) => (
+export const Formula: React.FC<React.ComponentProps<'div'>> = (props) => (
   <div
     {...props}
     className={classNames(
       props.className,
-      'block bg-accent-8/[.05] rounded border border-accent-7/20 px-1.5 py-1 mt-1'
+      'block bg-accent-8/[.05] rounded border border-accent-7/20 px-1.5 py-1 mt-1 max-w-full'
     )}
   >
     <FormulaText>{props.children}</FormulaText>
   </div>
 );
 export const FormulaText: React.FC<React.ComponentProps<'p'>> = (props) => (
-  <span {...props} className={classNames(props.className, 'font-mono text-xs text-accent-8')} />
+  <p
+    {...props}
+    className={classNames(
+      props.className,
+      'font-mono text-xs text-accent-8 max-w-full whitespace-break-spaces'
+    )}
+  />
 );

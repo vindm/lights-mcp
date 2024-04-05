@@ -1,11 +1,11 @@
 import React from 'react';
 import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
-import { NUMERIC_COMPARISON, STRING_COMPARISON } from './enums';
-import { NUMERIC_FORMATS, NUMERIC_OPERATOR_MATH_LABELS, STRING_OPERATOR_LABELS } from './constants';
+import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
+import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { FieldRenderFormat } from '#/src/types/ModelField';
 import type { AdsAccount } from '#/src/types/Workspace';
-import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
-import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
+import { NUMERIC_FORMATS, NUMERIC_OPERATOR_MATH_LABELS, STRING_OPERATOR_LABELS } from './constants';
+import { NUMERIC_COMPARISON, STRING_COMPARISON } from './enums';
 
 export const useFilterConditionsLabels = (props: {
   value?: AdBreakdownSpecsFilter;
@@ -70,5 +70,5 @@ export const AdBreakdownFilterLabel: React.FC<{
 
   const label = rules.join(`, ${operator} `);
 
-  return <span className={'truncate'}>{label}</span>;
+  return label;
 };

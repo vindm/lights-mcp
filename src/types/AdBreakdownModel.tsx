@@ -12,6 +12,7 @@ export interface AdBreakdownSpecs {
     breakdown: Breakdown;
     sort: AdBreakdownSpecsSort[];
     filters: AdBreakdownSpecsFilter[];
+    dynamicFilters?: AdBreakdownSpecsFilter[];
     selectedVisualization: ChartType;
     selectedRows?: AdBreakdownSpecsColumn['propertyName'][] | undefined;
   };

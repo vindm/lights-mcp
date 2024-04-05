@@ -1,18 +1,18 @@
 import { useMemo } from 'react';
-import { ChartType } from '#/src/types/ChartType';
-import { Breakdown } from '#/src/types/Breakdown';
 import { DIMENSION_MODEL_FIELDS, NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
+import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import type {
   AdBreakdownModel,
   AdBreakdownSpecs,
   AdBreakdownSpecsFilter
 } from '#/src/types/AdBreakdownModel';
-import type { ModelField } from '#/src/types/ModelField';
-import { ModelFieldType } from '#/src/types/ModelField';
 import type { AdCreative } from '#/src/types/AdCreative';
 import { AdCreativeAssetType } from '#/src/types/AdCreative';
+import { Breakdown } from '#/src/types/Breakdown';
+import { ChartType } from '#/src/types/ChartType';
 import type { ContentItem } from '#/src/types/ContentItem';
-import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
+import type { ModelField } from '#/src/types/ModelField';
+import { ModelFieldType } from '#/src/types/ModelField';
 import { useAdBreakdownModel } from './AdBreakdownModel/useAdBreakdownModel';
 import { createBaseColumn } from './AdBreakdownModel/utils/columns';
 
@@ -28,7 +28,7 @@ const createAdCreativeModelSpecs = (
       ...modelData.config,
       breakdown: Breakdown.AD_ID,
       selectedVisualization: ChartType.TABLE,
-      filters: [
+      dynamicFilters: [
         breakdown && {
           operator: 'AND',
           conditions: [

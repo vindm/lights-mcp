@@ -285,7 +285,7 @@ export const Table = React.memo<{
                           ][cluster]
                         }
                         tip={
-                          summary &&
+                          summary?.[cell.column.id] &&
                           !showPlaceholder && (
                             <TableCellSummaryTip
                               id={cell.column.id}

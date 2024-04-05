@@ -74,7 +74,8 @@ export const compileDynamicResultRequestBody = (
         : modelData.visualizations[selectedChart].columns,
     breakdown: modelData.config.breakdown,
     selectedRows: selectedChart === ChartType.TABLE ? null : modelData.config.selectedRows,
-    filterConditions: modelData.config.filters.map((filter) => filter.conditions).flat(),
+    filterConditions:
+      modelData.config.dynamicFilters?.map((filter) => filter.conditions).flat() || [],
     sort: modelData.config.sort,
     period: modelData.config.period,
     timeRangeType: modelData.config.timeRangeType

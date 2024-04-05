@@ -1,6 +1,6 @@
-import React from 'react';
 import { Cell } from '@tanstack/react-table';
-import { classNames, Tooltip } from '#/packages/ui';
+import React from 'react';
+import { Tooltip, classNames } from '#/packages/ui';
 import { getCellSize } from './utils';
 
 export interface TableCellProps extends React.ComponentProps<'td'> {

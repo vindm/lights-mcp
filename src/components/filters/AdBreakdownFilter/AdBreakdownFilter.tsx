@@ -1,13 +1,13 @@
 'use client';
-import React, { useMemo, useState } from 'react';
 import { PlusIcon, XMarkIcon } from '@heroicons/react/20/solid';
 import { FunnelIcon } from '@heroicons/react/24/outline';
-import { Button, classNames, Dropdown, DropdownProps } from '#/packages/ui';
-import type { AdsAccount } from '#/src/types/Workspace';
-import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
+import React, { useMemo, useState } from 'react';
+import { Button, Dropdown, DropdownProps, classNames } from '#/packages/ui';
 import { Formula } from '#/src/components/Formula';
-import { AdBreakdownFilterLabel } from './AdBreakdownFilterLabel';
+import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
+import type { AdsAccount } from '#/src/types/Workspace';
 import { AdBreakdownFilterForm } from './AdBreakdownFilterForm';
+import { AdBreakdownFilterLabel } from './AdBreakdownFilterLabel';
 
 export interface AdBreakdownFilterProps extends Omit<DropdownProps, 'children'> {
   disabled?: boolean;
@@ -27,8 +27,6 @@ export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = (props) => {
     () => <AdBreakdownFilterLabel adsAccountId={adsAccountId} value={value} />,
     [adsAccountId, value]
   );
-  const tip = useMemo(() => <FilterTip>{selectedLabel}</FilterTip>, [selectedLabel]);
-
   const withResetBtn = appliedFilters > 0 && !disabled;
 
   return (
@@ -44,11 +42,13 @@ export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = (props) => {
             setIsOpen(isOpen);
           }
         }}
-        tip={appliedFilters === 0 ? null : tip}
+        tip={appliedFilters === 0 ? null : <FilterTip>{selectedLabel}</FilterTip>}
         ToggleIcon={appliedFilters == 0 ? PlusIcon : undefined}
         icon={appliedFilters > 0 ? FunnelIcon : null}
         iconProps={{ className: 'text-gray-400' }}
-        label={appliedFilters === 0 ? 'Add filter' : selectedLabel}
+        label={
+          appliedFilters === 0 ? 'Add filter' : <span className={'truncate'}>{selectedLabel}</span>
+        }
         isStatic={disabled}
         buttonClassName={classNames(
           rest.buttonProps?.className,
@@ -87,7 +87,7 @@ export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = (props) => {
 
 const FilterTip: React.FC<{ children: React.ReactNode }> = (props) => {
   return (
-    <div className={'flex flex-col gap-y-1'}>
+    <div className={'flex flex-col gap-y-1 max-w-full'}>
       <span className={'text-white text-sm font-semibold'}>Filter by</span>
       <Formula>{props.children}</Formula>
     </div>

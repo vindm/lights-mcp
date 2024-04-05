@@ -11,22 +11,22 @@ import {
   SidebarResizeHandler,
   useResizableElement
 } from '#/packages/ui';
-import { Breakdown } from '#/src/types/Breakdown';
-import { ChartType } from '#/src/types/ChartType';
-import { ContentItem } from '#/src/types/ContentItem';
-import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import { useAdDetailedBreakdownModel } from '#/src/hooks/useAdDetailedBreakdownModel';
 import {
   LOGICAL_OPERATOR,
   STRING_COMPARISON
 } from '#/src/components/filters/AdBreakdownFilter/enums';
-import { AdBreakdownReport } from './AdBreakdownReport';
-import { AdBreakdownTitle } from './AdBreakdownTitle';
 import {
   createBaseColumn,
   createSeriesAxisColumn
 } from '#/src/hooks/AdBreakdownModel/utils/columns';
+import { useAdDetailedBreakdownModel } from '#/src/hooks/useAdDetailedBreakdownModel';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
+import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import { Breakdown } from '#/src/types/Breakdown';
+import { ChartType } from '#/src/types/ChartType';
+import { ContentItem } from '#/src/types/ContentItem';
+import { AdBreakdownReport } from './AdBreakdownReport';
+import { AdBreakdownTitle } from './AdBreakdownTitle';
 
 interface AdBreakdownSidbarProps {
   id?: ContentItem['id'];
@@ -47,7 +47,7 @@ const createDetailedBreakdownModelSpecs = (
       ...modelValue.config,
       selectedVisualization: ChartType.BAR,
       breakdown: Breakdown.AD_ID,
-      filters: [
+      dynamicFilters: [
         {
           operator: LOGICAL_OPERATOR.AND,
           conditions: [

@@ -14,7 +14,7 @@ export const TableCellSummaryTip: React.FC<{
   const diff = Math.ceil(Math.abs((value - avg) / avg) * 100);
   const positive = field?.shouldBeMore ? value > avg : avg > value;
 
-  return summary[id] ? (
+  return field ? (
     <span>
       Diff from avg{' '}
       <span className={value === avg ? '' : positive ? 'text-green-400' : 'text-red-300'}>
