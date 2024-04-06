@@ -23,6 +23,11 @@ export interface ConnectAdAccountRequest {
   accessToken: string;
 }
 
+export const getAdAccountsImportStatusQueryKey = (workspaceId?: string) => [
+  'getAdAccountsWithImportStatus',
+  workspaceId
+];
+
 export function reauthenticateAdAccount(req: ReconnectAdAccountRequest): Promise<Workspace> {
   return httpClient.post<Workspace>(`/workspace/${req.workspaceId}/ad-account/reauthenticate`, req);
 }
@@ -36,34 +41,40 @@ export function useGetAdAccountsImportStatus() {
       httpClient.get<any[]>(`/workspace/${queryKey[1]}/ad-account/import-status`),
     enabled: Boolean(workspaceId)
   });
-  useListenForAdAccountImportStatus(queryKey, query.data);
+  useListenForAdAccountImportStatus(workspaceId, query.data);
   return query;
 }
 
-export function useListenForAdAccountImportStatus(queryKey: any[], adAccounts?: any[]) {
+export function useListenForAdAccountImportStatus(workspaceId?: string, adAccounts?: any[]) {
   const queryClient = useQueryClient();
   return useEffect(() => {
-    const channels = (adAccounts || [])
-      .map((it) => it.importResult.workflowId)
-      .map((workflowId) => {
-        const channel = pusher.subscribe(workflowId);
-        const unsubscribe = () => {
-          channel.unbind('job.status');
-          pusher.unsubscribe(workflowId);
-        };
-        channel.bind('job.status', (importResult: any) => {
-          queryClient.setQueryData(queryKey, (oldAdAccounts: any[] | undefined) =>
+    const channels = (adAccounts || []).map((it) => {
+      const workflowId = it.importResult.workflowId;
+      const channel = pusher.subscribe(workflowId);
+      const unsubscribe = () => {
+        channel.unbind('job.status');
+        pusher.unsubscribe(workflowId);
+      };
+      channel.bind('job.status', (importResult: any) => {
+        queryClient.setQueryData(
+          getAdAccountsImportStatusQueryKey(workspaceId),
+          (oldAdAccounts: any[] | undefined) =>
             oldAdAccounts?.map((it) => {
               if (it.importResult.workflowId == workflowId) {
                 return { ...it, importResult };
               }
               return it;
             })
-          );
-        });
-
-        return unsubscribe;
+        );
+        if (importResult.completed) {
+          queryClient.invalidateQueries({
+            queryKey: getAdAccountsQueryKey(workspaceId)
+          });
+        }
       });
+
+      return unsubscribe;
+    });
 
     return () => channels.forEach((unsubscribe) => unsubscribe());
   }, [adAccounts]);

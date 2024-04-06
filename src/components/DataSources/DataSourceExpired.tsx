@@ -2,7 +2,6 @@ import { ExclamationTriangleIcon } from '@heroicons/react/24/outline';
 import { useMutation } from '@tanstack/react-query';
 import React from 'react';
 import { Button, ButtonProps } from '#/packages/ui';
-import { Badge } from '#/packages/ui/src/components/Badge/Badge';
 import { reauthenticateAdAccount } from '#/src/api/workspace';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { AdsAccount, Workspace } from '#/src/types/Workspace';
@@ -20,13 +19,19 @@ export const DataSourceExpired: React.FC<{
         <ExclamationTriangleIcon className={'w-5 h-5 text-callout-8 shrink-0'} />
         <span className={'text-xs text-callout-8 font-semibold'}>Session expired</span>
       </div>
-      {/*</Badge>*/}
-      <ReauthenticateButton {...rest} adAccountId={adAccount.id} />
+
+      <ReauthenticateButton
+        adAccountId={adAccount.id}
+        tip={{
+          content: 'Your ad account have an expired session. Click to reconnect',
+          place: 'bottom'
+        }}
+      />
     </div>
   );
 };
 
-const ReauthenticateButton: React.FC<
+export const ReauthenticateButton: React.FC<
   {
     adAccountId: AdsAccount['id'];
   } & ButtonProps
@@ -55,10 +60,6 @@ const ReauthenticateButton: React.FC<
       color={'secondary'}
       weight={'outline'}
       clickArea
-      tip={{
-        content: 'Your ad account have an expired session. Click to reconnect',
-        place: 'bottom'
-      }}
       {...rest}
       onClick={() => reauthenticate.mutate(adAccountId)}
     >

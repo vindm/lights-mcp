@@ -4,9 +4,10 @@ import { AdBreakdownTable } from '#/src/components/visualizations/AdBreakdownTab
 import { BarChart } from '#/src/components/visualizations/BarChart/BarChart';
 import { GalleryChart } from '#/src/components/visualizations/GalleryChart/GalleryChart';
 import { LineChart } from '#/src/components/visualizations/LineChart/LineChart';
-import { useTableQueryResult } from '#/src/components/visualizations/useTableQueryResult';
+import { ChartProps } from '#/src/components/visualizations/types';
+import { useTableData } from '#/src/components/visualizations/useTableData';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 
 export const ReportVisualizations: React.FC<{
@@ -33,71 +34,32 @@ export const ReportVisualizations: React.FC<{
   } = props;
 
   const modelValue = model.modelData;
-  const selectedVisualization = modelValue.config?.selectedVisualization;
-
-  const { data: modelFields } = useModelFieldsQuery(model.modelData.config?.adsAccountId);
+  const { data: modelFields } = useModelFieldsQuery(modelValue.config?.adsAccountId);
   const measurementOptions = useMemo(() => getMeasurementOptions(modelFields), [modelFields]);
 
-  const {
-    data: queryResult,
-    isError,
-    isLoading,
-    selectedRowsLimit,
-    selectedColumnsLimit
-  } = useTableQueryResult({
+  const { data, isError, isLoading, selectedRowsLimit, selectedColumnsLimit } = useTableData({
     model,
     disabled
   });
 
+  const isEmpty = !data?.result?.length;
+
   return (
     <div>
-      {selectedVisualization === ChartType.BAR && !isReportLoading && (
-        <BarChart
+      {!isReportLoading && (
+        <AdBreakdownVisualization
           id={id}
           model={model}
           modelFields={modelFields}
           measurementOptions={measurementOptions}
+          data={data}
+          isDataEmpty={isEmpty}
+          isDataError={isError}
+          isDataLoading={isLoading}
           width={width}
           height={height}
-          isError={isError}
-          isEmpty={!queryResult?.length}
-          isLoading={isLoading}
           disabled={disabled}
           countAdId={countAdId}
-          openData={openData || openMedia}
-          openMedia={openMedia}
-        />
-      )}
-
-      {selectedVisualization === ChartType.LINE && !isReportLoading && (
-        <LineChart
-          id={id}
-          model={model}
-          modelFields={modelFields}
-          measurementOptions={measurementOptions}
-          width={width}
-          height={height}
-          isError={isError}
-          isEmpty={!queryResult?.length}
-          isLoading={isLoading}
-          disabled={disabled}
-          openData={openData || openMedia}
-          openMedia={openMedia}
-        />
-      )}
-
-      {selectedVisualization === ChartType.GALLERY && !isReportLoading && (
-        <GalleryChart
-          id={id}
-          model={model}
-          modelFields={modelFields}
-          measurementOptions={measurementOptions}
-          width={width}
-          height={height}
-          isError={isError}
-          isEmpty={!queryResult?.length}
-          isLoading={isLoading}
-          disabled={disabled}
           openData={openData || openMedia}
           openMedia={openMedia}
         />
@@ -109,7 +71,8 @@ export const ReportVisualizations: React.FC<{
           model={model}
           modelFields={modelFields}
           measurementOptions={measurementOptions}
-          queryResult={queryResult}
+          data={data}
+          isError={isError}
           isLoading={isLoading}
           selectedRowsLimit={selectedRowsLimit}
           selectedColumnsLimit={selectedColumnsLimit}
@@ -122,4 +85,24 @@ export const ReportVisualizations: React.FC<{
       </div>
     </div>
   );
+};
+
+const visualizationByType: Record<ChartType, any> = {
+  [ChartType.BAR]: BarChart,
+  [ChartType.LINE]: LineChart,
+  [ChartType.GALLERY]: GalleryChart,
+  [ChartType.TABLE]: undefined
+};
+
+const AdBreakdownVisualization: React.FC<ChartProps & { model: AdBreakdownModel }> = (props) => {
+  const modelValue = props.model.modelData;
+  const selectedVisualization = modelValue.config?.selectedVisualization;
+
+  const Component = visualizationByType[selectedVisualization];
+
+  if (!Component) {
+    return null;
+  }
+
+  return <Component {...props} />;
 };

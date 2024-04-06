@@ -25,6 +25,7 @@ export function useAdBreakdownResultQuery(
     enabled?: boolean;
     public?: boolean;
     keepPreviousData?: boolean;
+    refetchInterval?: number;
     refetchOnWindowFocus?: boolean;
   }
 ): UseQueryResult<AdBreakdownResult> {
@@ -79,6 +80,7 @@ export function useAdBreakdownResultQuery(
 
           return res;
         }),
+    refetchInterval: opts?.refetchInterval || 60000,
     refetchOnWindowFocus: opts?.refetchOnWindowFocus
   });
 

@@ -6,7 +6,7 @@ import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { ChartType } from '#/src/types/ChartType';
 import { DEFAULT_SELECTED_ITEMS_COUNT, LimitByChartType } from './utils';
 
-export const useTableQueryResult = (props: {
+export const useTableData = (props: {
   model: AdBreakdownModel;
   defaultSelectedCount?: number;
   disabled?: boolean;
@@ -20,14 +20,23 @@ export const useTableQueryResult = (props: {
   const selectedVisualization = model.modelData.config?.selectedVisualization;
   const selectedColumnsLimit = LimitByChartType[selectedVisualization] || Infinity;
 
+  const prevData = useRef<AdBreakdownResult | undefined>(undefined);
+
   const { data, isLoading, isError } = useAdBreakdownResultQuery(model, ChartType.TABLE, {
     enabled: Boolean(selectedVisualization),
     public: disabled,
+    refetchInterval: !prevData.current || prevData.current.completed ? 60000 : 10000,
     keepPreviousData: true
   });
 
   useEffect(() => {
     if (isLoading || (!data && !isError) || (model.modelData.pagination.pageNumber || 0) > 0) {
+      return;
+    }
+
+    prevData.current = data;
+
+    if (!data?.completed) {
       return;
     }
 
@@ -54,7 +63,7 @@ export const useTableQueryResult = (props: {
   }, [data, isLoading]);
 
   return {
-    data: data?.result,
+    data,
     isError,
     isLoading: useIsSSR() || isLoading || !model.id,
     selectedRowsLimit,

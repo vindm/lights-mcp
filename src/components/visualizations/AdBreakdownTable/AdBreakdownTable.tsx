@@ -1,6 +1,6 @@
 'use client';
 import { createColumnHelper } from '@tanstack/react-table';
-import React, { useEffect, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { getMetricCardDataFromField } from '#/src/components/metrics/MetricCard';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
@@ -30,7 +30,8 @@ export interface AdBreakdownTableProps {
   model: AdBreakdownModel;
   modelFields?: ModelField[];
   measurementOptions?: MetricsDropdownOption[];
-  queryResult?: AdBreakdownResult['result'];
+  data?: AdBreakdownResult;
+  isError: boolean;
   isLoading: boolean;
   selectedRowsLimit: number;
   selectedColumnsLimit: number;
@@ -46,7 +47,8 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     model,
     modelFields,
     measurementOptions,
-    queryResult,
+    data,
+    isError,
     isLoading,
     selectedRowsLimit,
     selectedColumnsLimit,
@@ -112,8 +114,10 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     [dataFields, width]
   );
 
-  const showPlaceholder = !selectedRows || (isLoading && !queryResult);
-  const showHeaderPlaceholder = isLoading && !queryResult;
+  const isImporting = !isLoading && !isError && !data?.completed;
+
+  const showPlaceholder = !selectedRows || ((isLoading || isImporting) && !data?.result?.length);
+  const showHeaderPlaceholder = isImporting || (isLoading && !data?.result);
 
   const placeholderData = useMemo(
     () => getPlaceholderData(dataFields, countAdId),
@@ -128,11 +132,11 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   const summary = useTableSummary({
     model,
     dataFields: dataFields,
-    queryResult,
+    queryResult: data?.result,
     isPublic: disabled
   });
 
-  if (!isLoading && !queryResult && Boolean(selectedRows)) {
+  if (!isLoading && !data?.result && Boolean(selectedRows)) {
     return null;
   }
 
@@ -142,7 +146,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
       scrollToRef={scrollToRef}
       breakdown={breakdown}
       modelColumns={modelColumns}
-      queryResult={queryResult}
+      queryResult={data?.result}
       placeholderData={placeholderData}
       sortConfig={sortConfig}
       onSortChange={handleSortChange}
