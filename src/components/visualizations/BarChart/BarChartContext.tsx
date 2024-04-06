@@ -6,7 +6,7 @@ export const BarChartContext = createContext<{
   breakdown?: Breakdown;
   xColorScale: (key: string) => string;
   xBandwidth: number;
-  includeThumbnail: boolean;
+  includeThumbnail?: boolean;
   openData?: (data: any) => void;
   openMedia?: (data: any) => void;
 }>({

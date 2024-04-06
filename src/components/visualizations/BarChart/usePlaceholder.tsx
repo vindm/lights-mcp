@@ -1,23 +1,14 @@
 import { useMemo } from 'react';
 import type { Breakdown } from '#/src/types/Breakdown';
-import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import { AxisAssignment } from '#/src/types/AdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
 
 export const usePlaceholder = (props: {
   count: number;
   breakdown: Breakdown;
-  model: AdBreakdownModel;
+  yAxisColumns?: string[];
 }) => {
-  const { count, breakdown, model } = props;
+  const { count, breakdown, yAxisColumns } = props;
 
-  const placeholderKeys = useMemo(
-    () =>
-      model
-        ? model.getAxisColumns(AxisAssignment.Y, ChartType.BAR).map((it) => it.propertyName)
-        : ['key-1', 'key-2'],
-    [model?.getAxisColumns, breakdown]
-  );
+  const placeholderKeys = useMemo(() => yAxisColumns || ['key-1', 'key-2'], [yAxisColumns]);
 
   const placeholderData = useMemo(
     () => getPlaceholderData(count, breakdown, placeholderKeys),

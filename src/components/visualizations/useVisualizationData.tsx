@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { MenuKey } from '#/packages/ui';
+import { useAdAccountState } from '#/src/hooks/useAdAccountState';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import {
   AdBreakdownModel,
@@ -51,29 +52,41 @@ const getState = (
   return state;
 };
 
-export const useVisualizationQueryResult = (props: {
+export interface IVisualizationData extends VisualizationState {
+  isEmpty: boolean;
+  isEmptyFiltered: boolean;
+  isLoading: boolean;
+  isProcessing: boolean;
+  showPlaceholder: boolean;
+  result?: AdBreakdownResult;
+  setSelectedColumns: (v: MenuKey[]) => void;
+}
+
+export const useVisualizationData = (props: {
   model: AdBreakdownModel;
   type?: ChartType;
   disabled?: boolean;
   getKeys?: (state: VisualizationState) => string[];
-}): VisualizationState & {
-  isLoading: boolean;
-  result?: AdBreakdownResult;
-  setSelectedColumns: (v: MenuKey[]) => void;
-} => {
+}): IVisualizationData => {
   const { model, type = model.modelData.config.selectedVisualization, disabled, getKeys } = props;
 
-  const { data: result, isLoading: isDataLoading } = useAdBreakdownResultQuery(model, type, {
+  const prevData = useRef<AdBreakdownResult | undefined>(undefined);
+  const { data, isLoading: isDataLoading } = useAdBreakdownResultQuery(model, type, {
     enabled: Boolean(model.modelData.config.selectedRows?.length),
+    refetchInterval: !prevData.current || prevData.current.completed ? 60000 : 10000,
     public: disabled
   });
 
-  const queryResult = result?.result;
+  const queryResult = data?.result;
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [state, setState] = useState<VisualizationState>(
     getState(model, type, queryResult, getKeys)
   );
+
+  const isEmpty = !state.data?.length;
+  const isEmptyFiltered = isEmpty && model.modelData.config.filters?.length > 0;
+  const showPlaceholder = (isLoading || isDataLoading) && isEmpty && !isEmptyFiltered;
 
   const [selectedColumns, _setSelectedColumns] = useState(state.yAxisColumns);
 
@@ -93,18 +106,26 @@ export const useVisualizationQueryResult = (props: {
   useEffect(() => {
     setIsLoading(true);
 
+    if (data) {
+      prevData.current = data;
+    }
+
     if (queryResult) {
       const state = getState(model, type, queryResult, getKeys);
 
       setState(state);
       setIsLoading(false);
     }
-  }, [queryResult, model]);
+  }, [data, model, type]);
 
   return {
     ...state,
-    isLoading: isLoading || isDataLoading,
-    result,
+    isEmpty,
+    isEmptyFiltered,
+    showPlaceholder,
+    isProcessing: isLoading,
+    isLoading: isDataLoading,
+    result: data,
     selectedColumns,
     setSelectedColumns
   };

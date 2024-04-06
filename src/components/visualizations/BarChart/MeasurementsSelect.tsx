@@ -1,8 +1,8 @@
 import React from 'react';
 import type { MenuKey } from '#/packages/ui';
-import type { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { MetricsTags, MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
+import type { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { BAR_METRICS_LIMIT } from './utils';
 
 export const MeasurementsSelect: React.FC<{
@@ -10,7 +10,7 @@ export const MeasurementsSelect: React.FC<{
   disabled?: boolean;
   colorScale: (key: string) => string;
   selectedColumns?: AdBreakdownSpecsColumn['propertyName'][];
-  setSelectedColumns: (v: MenuKey[]) => void;
+  setSelectedColumns?: (v: MenuKey[]) => void;
 }> = (props) => {
   const { selectedColumns, setSelectedColumns, options, disabled, colorScale } = props;
 
