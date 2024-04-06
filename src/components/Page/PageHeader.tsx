@@ -18,7 +18,7 @@ export const PageHeader: React.FC<{
         )}
         <div>{props.actions}</div>
       </div>
-      <div className={'w-full sm:max-w-[75%] mb-8'}>
+      <div className={'w-full sm:max-w-[75%] mb-6 sm:mb-8'}>
         {typeof props.subtitle === 'string' ? (
           <PageHeaderSubtitle>{props.subtitle}</PageHeaderSubtitle>
         ) : (

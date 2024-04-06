@@ -4,16 +4,21 @@ import { useGetAdAccountsImportStatus } from '#/src/api/workspace';
 import { useAdAccountsQuery } from '#/src/queries/useAdAccountsQuery';
 import { AdAccountListItem } from './AdAccountListItem';
 
-export const AdAccountList = () => {
-  const { data, isLoading } = useAdAccountsQuery();
+export const AdAccountListLoader = () => (
+  <div className={'flex flex-col gap-y-2'}>
+    <AdAccountListItem />
+    <AdAccountListItem />
+  </div>
+);
+
+export const AdAccountList: React.FC<{ isLoading?: boolean }> = (props) => {
+  const { isLoading } = props;
+  const { data, isLoading: isAdAccountsLading } = useAdAccountsQuery();
 
   const workAdAccountImportQuery = useGetAdAccountsImportStatus();
 
-  return isLoading || !data ? (
-    <div className={'flex flex-col gap-y-2'}>
-      <AdAccountListItem />
-      <AdAccountListItem />
-    </div>
+  return isLoading || isAdAccountsLading ? (
+    <AdAccountListLoader />
   ) : (
     <div>
       <div className={'flex flex-col gap-y-2'}>

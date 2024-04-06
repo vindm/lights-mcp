@@ -7,8 +7,11 @@ import { initModelSpecs } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
 import { useContentItems } from '#/src/hooks/useContentItems';
 import { useContentItemsQuery } from '#/src/queries/useContentItemsQuery';
 
+export const AdAccountReportsDropdownSkeleton = (props) => (
+  <Skeleton active size={'2xs'} wFull className={'max-w-[150px]'} />
+);
 export const AdAccountReportsDropdown = (props) => {
-  const { adAccount } = props;
+  const { adAccount, isLoading } = props;
 
   const { data: reports, isLoading: isReportsLoading } = useContentItemsQuery(
     adAccount?.workspaceId
@@ -21,8 +24,8 @@ export const AdAccountReportsDropdown = (props) => {
     onCreated: (data) => navigate.push('/report/' + data.id)
   });
 
-  return isReportsLoading ? (
-    <Skeleton active size={'2xs'} wFull className={'max-w-[150px]'} />
+  return isLoading || isReportsLoading ? (
+    <AdAccountReportsDropdownSkeleton />
   ) : (
     <Dropdown
       size={'md'}

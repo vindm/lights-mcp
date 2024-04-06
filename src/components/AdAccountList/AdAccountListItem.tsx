@@ -36,11 +36,11 @@ export const AdAccountListItem: React.FC<{
 
   return (
     <div className='flex flex-col sm:flex-row sm:items-center relative rounded border border-black/10'>
-      <div className='flex basis-1/3 min-w-[33%] gap-x-4 p-4 items-center truncate'>
+      <div className='flex basis-1/3 min-w-[33%] gap-2 sm:gap-x-4 p-2 pb-1 sm:pb-2 sm:p-4 items-center truncate'>
         <Skeleton active={!adAccount}>
           <img className='w-6 h-6 mx-1' src={platform?.imgSrc} />
         </Skeleton>
-        <div className={'flex flex-col flex-1 gap-1 items-start truncate '}>
+        <div className={'flex flex-col flex-1 gap-0.5 sm:gap-1 items-start truncate '}>
           <Skeleton active={!adAccount}>
             <span className={'text-sm font-medium truncate max-w-full'}>
               {adAccount?.adsAccountName || 'Ad account name by company'}
@@ -53,24 +53,30 @@ export const AdAccountListItem: React.FC<{
           </Skeleton>
         </div>
         {dropdown.length ? (
-          <Dropdown
-            size={'md'}
-            type={'menu'}
-            color={'neutral'}
-            weight={'ghost'}
-            buttonProps={{ noBorder: true, className: 'sm:hidden' }}
-            icon={EllipsisHorizontalIcon}
-          >
-            <DropdownMenu items={dropdown} />
-          </Dropdown>
+          <Skeleton active={!adAccount} size={'2xs'}>
+            <Dropdown
+              size={'md'}
+              type={'menu'}
+              color={'neutral'}
+              weight={'ghost'}
+              buttonProps={{ noBorder: true, className: 'sm:hidden' }}
+              icon={EllipsisHorizontalIcon}
+            >
+              <DropdownMenu items={dropdown} />
+            </Dropdown>
+          </Skeleton>
         ) : null}
       </div>
 
-      <div className={'flex basis-1/3 flex-1 shrink-1 items-center gap-x-4 px-4 pl-3 sm:pl-5'}>
-        <AdAccountReportsDropdown adAccount={adAccount} />
+      <div className={'flex basis-1/3 flex-1 shrink-1 items-center gap-x-4 pr-4 pl-2 sm:pl-5'}>
+        <AdAccountReportsDropdown adAccount={adAccount} isLoading={!adAccount} />
       </div>
 
-      <div className={'flex min-w-[320px] basis-1/3 items-center gap-x-4 p-4 pl-6 md:pl-9'}>
+      <div
+        className={
+          'flex min-w-[320px] basis-1/3 items-center gap-x-4 p-4 pb-2 sm:pb-4 pt-1 sm:pt-4 pl-5 md:pl-9'
+        }
+      >
         {adAccount?.expiredSession ? (
           <DataSourceExpired adAccount={adAccount} />
         ) : triggerJob.isPending || (importResult && !importResult?.completed) ? (
