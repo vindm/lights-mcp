@@ -60,7 +60,7 @@ export function DashboardHomeContent(props) {
             message={'Collaborate with your team members and build reports together'}
             icon={UsersIcon}
             iconColor={'accent-6'}
-            Component={Link}
+            component={Link}
             href={'/settings/members'}
             prefetch
           />
@@ -70,7 +70,7 @@ export function DashboardHomeContent(props) {
             icon={SignalIcon}
             iconColor={'accent-7'}
             iconProps={{ className: 'w-5 h-5 m-1.5' }}
-            Component={Link}
+            component={Link}
             href={'/settings/datasources'}
             prefetch
           />

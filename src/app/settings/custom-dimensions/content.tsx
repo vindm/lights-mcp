@@ -1,15 +1,15 @@
 'use client';
-import React, { useState } from 'react';
 import { PlusIcon } from '@heroicons/react/20/solid';
+import React, { useState } from 'react';
 import { Button, Modal, Spinner } from '#/packages/ui';
-import { useCustomBreakdownQuery } from '#/src/queries/useCustomDimensionsQuery';
-import { PageHeader } from '#/src/components/Page/PageHeader';
-import { PageSection } from '#/src/components/Page/PageSection';
 import { CreateDimensionForm } from '#/src/components/CustomDimension/CreateDimensionForm';
 import {
   CustomDimensionsEmptyList,
   CustomDimensionsList
 } from '#/src/components/CustomDimension/DimensionsList';
+import { PageHeader } from '#/src/components/Page/PageHeader';
+import { PageSection } from '#/src/components/Page/PageSection';
+import { useCustomBreakdownQuery } from '#/src/queries/useCustomDimensionsQuery';
 
 export function PageContent() {
   const { data, isLoading, isSuccess } = useCustomBreakdownQuery();
@@ -43,9 +43,11 @@ export function PageContent() {
         <PageSection
           title={''}
           actions={
-            <Button onClick={() => setAddModal(true)} color={'secondary'} icon={PlusIcon}>
-              Add dimension
-            </Button>
+            data?.length > 0 ? (
+              <Button onClick={() => setAddModal(true)} color={'secondary'} icon={PlusIcon}>
+                Add dimension
+              </Button>
+            ) : null
           }
         >
           {data?.length > 0 && <CustomDimensionsList data={data} />}

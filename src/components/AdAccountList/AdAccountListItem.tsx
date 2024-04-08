@@ -36,7 +36,7 @@ export const AdAccountListItem: React.FC<{
 
   return (
     <div className='flex flex-col sm:flex-row sm:items-center relative rounded border border-black/10'>
-      <div className='flex basis-1/3 min-w-[33%] gap-2 sm:gap-x-4 p-2 pb-2 sm:p-4 items-center truncate'>
+      <div className='flex basis-1/3 min-w-[33%] gap-2 sm:gap-x-4 p-2 pt-4 sm:p-4 items-center truncate'>
         <Skeleton active={!adAccount}>
           <img className='w-6 h-6 mx-1' src={platform?.imgSrc} />
         </Skeleton>

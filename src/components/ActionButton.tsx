@@ -1,6 +1,5 @@
 import React from 'react';
 import { Button, ButtonProps, Spinner, classNames } from '#/packages/ui';
-import useMobileDetect from '#/packages/ui/src/hooks/useMobileDetect';
 
 export interface ActionButtonProps extends ButtonProps {
   label: React.ReactNode;
@@ -46,7 +45,6 @@ export const ActionButton: React.FC<ActionButtonProps> = (props) => {
             )}
           >
             <Icon
-              {...props}
               className={classNames(
                 'sm:w-4 sm:h-4 w-3 h-3 m-1 sm:m-2 text-black stroke-2',
                 `text-${iconColor}`
