@@ -1,5 +1,3 @@
-import { VariableIcon } from '@heroicons/react/20/solid';
-import { CubeIcon } from '@heroicons/react/24/outline';
 import Image from 'next/image';
 import React, { useRef, useState } from 'react';
 import { Button, Modal } from '#/packages/ui';
@@ -76,8 +74,8 @@ export const CustomDimensionsEmptyList: React.FC<{
       <Image
         src={connectionPng.src}
         alt={'dimensions-illustration'}
-        width={200}
-        height={(connectionPng.height / connectionPng.width) * 200}
+        width={250}
+        height={(connectionPng.height / connectionPng.width) * 250}
       />
       <h1 className={'my-6 text-gray-750 text-lg text-center'}>
         You haven't created any custom dimension yet
