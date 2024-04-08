@@ -12,8 +12,6 @@ export const MobileSidebar: React.FC<{
 }> = (props) => {
   const { from, sidebarOpen, setSidebarOpen } = props;
 
-  console.log(from);
-
   return (
     <SidebarOverlay
       isOpen={sidebarOpen}
