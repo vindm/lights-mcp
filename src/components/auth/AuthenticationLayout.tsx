@@ -1,17 +1,17 @@
 'use client';
-import React, { useEffect, useState } from 'react';
-import Image from 'next/image';
 import { useFlags } from '@unleash/nextjs';
+import Image from 'next/image';
+import React, { useEffect, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
-import { classNames, Loader, Spinner } from '#/packages/ui';
+import { Loader, Spinner, classNames } from '#/packages/ui';
 import { useAnalytics } from '#/src/app/analytics';
 import { Anchor } from '#/src/components/NavAnchor';
-import Logo from '../../assets/logo.svg';
-import LogoLight from '../../assets/logo_light.svg';
-import starsImg from './stars.svg';
+import { CreativesIllustartion } from './CreativesIllustartion';
 import { CustomerLogos } from './CustomerLogos';
 import { MarketersIllustartion } from './MarketersIllustartion';
-import { CreativesIllustartion } from './CreativesIllustartion';
+import starsImg from './stars.svg';
+import Logo from '../../assets/logo.svg';
+import LogoLight from '../../assets/logo_light.svg';
 
 export interface AuthenticationLayoutProps {
   from?: string;
@@ -69,7 +69,8 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
         ref={ref}
         className={classNames(
           'relative z-20 w-full flex flex-1 flex-col justify-center mx-auto max-w-[1500px] sm:px-6 lg:px-8',
-          'min-h-[77vh] pb-10'
+          withCustomerLogos && showLogos ? 'min-h-[77vh] pb-10' : 'min-h-full',
+          withCustomerLogos && showLogos ? '' : isDark ? 'bg-neutral-1' : 'bg-neutral-6/[.05]'
         )}
       >
         <div
@@ -78,9 +79,13 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
             'transition-all duration-1000',
             ready ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-[30px]',
             isDark ? 'bg-neutral-1' : 'bg-neutral-6/[.05]',
-            isDark
-              ? 'shadow-[0_0_18px_0_rgba(255,255,255,0.01)]'
-              : 'shadow-[0_0_118px_0_rgba(0,0,0,0.1)]'
+            withCustomerLogos && showLogos
+              ? isDark
+                ? 'shadow-[0_0_18px_0_rgba(255,255,255,0.01)]'
+                : 'shadow-[0_0_118px_0_rgba(0,0,0,0.1)]'
+              : isDark
+                ? 'sm:shadow-[0_0_18px_0_rgba(255,255,255,0.01)]'
+                : 'sm:shadow-[0_0_118px_0_rgba(0,0,0,0.1)]'
           )}
         >
           <div className='px-6 py-12 sm:px-12'>

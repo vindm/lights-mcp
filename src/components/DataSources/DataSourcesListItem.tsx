@@ -43,9 +43,9 @@ export const DataSourcesListItem: React.FC<{
 
   return (
     <div className='flex flex-col md:flex-row relative border-t border-gray-100'>
-      <div className='flex flex-1 items-center gap-x-3 md:gap-x-4 p-4 border-r border-gray-100 truncate'>
+      <div className='flex flex-1 items-center gap-x-3 md:gap-x-4 p-4 pb-2 sm:pb-4 border-r border-gray-100 truncate'>
         <Skeleton active={!adAccount}>
-          <img className='w-6 h-6 mx-1' src={platform?.imgSrc} />
+          <img className='w-6 h-6' src={platform?.imgSrc} />
         </Skeleton>
         <div className={'flex flex-col flex-1 gap-1 items-start truncate'}>
           <Skeleton active={!adAccount}>
@@ -73,12 +73,16 @@ export const DataSourcesListItem: React.FC<{
         ) : null}
       </div>
 
-      <div className={'flex flex-1 items-center gap-x-4 px-4 border-r border-gray-100'}>
+      <div className={'hidden sm:flex flex-1 items-center gap-x-4 px-4 border-r border-gray-100'}>
         <DataSourceConnectedAt adAccount={adAccount} />
       </div>
 
-      <div className={'flex basis-2/5 items-center justify-between gap-x-4 p-4'}>
-        <div className={'flex flex-1 max-w-[300px]'}>
+      <div
+        className={
+          'flex basis-auto sm:basis-2/5 items-center justify-between gap-x-4 p-4 pb-2 sm:pb-4 pt-0 sm:pt-4 pl-6 md:pl-4'
+        }
+      >
+        <div className={'flex flex-1 sm:max-w-[300px] min-h-6'}>
           {adAccount?.expiredSession ? (
             <DataSourceExpired adAccount={adAccount} />
           ) : triggerJob.isPending || (importResult && !importResult?.completed) ? (

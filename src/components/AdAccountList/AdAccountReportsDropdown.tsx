@@ -8,7 +8,7 @@ import { useContentItems } from '#/src/hooks/useContentItems';
 import { useContentItemsQuery } from '#/src/queries/useContentItemsQuery';
 
 export const AdAccountReportsDropdownSkeleton = (props) => (
-  <Skeleton active size={'2xs'} wFull className={'max-w-[150px]'} />
+  <Skeleton active size={'2xs'} wFull className={'max-w-[150px] ml-3'} />
 );
 export const AdAccountReportsDropdown = (props) => {
   const { adAccount, isLoading } = props;

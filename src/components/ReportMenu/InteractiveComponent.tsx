@@ -1,5 +1,6 @@
-import React from 'react';
 import Link from 'next/link';
+import React, { useContext } from 'react';
+import { LayoutContext } from '#/src/components/Page/PageLayout/PageLayout';
 
 interface InteractiveComponentProps {
   to?: string;
@@ -12,12 +13,14 @@ const InteractiveComponent: React.FC<InteractiveComponentProps> = ({ to, text, i
     className: 'flex-1 text-black text-sm truncate'
   };
 
+  const { closeSidebar } = useContext(LayoutContext);
+
   if (isFolder) {
     return <div {...commonProps}>{text}</div>;
   }
 
   return (
-    <Link href={to || ''} {...commonProps}>
+    <Link href={to || ''} {...commonProps} onClick={closeSidebar}>
       <div className='absolute inset-0' />
       {text}
     </Link>

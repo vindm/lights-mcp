@@ -13,7 +13,7 @@ export const DataSourceExpired: React.FC<{
   const { adAccount } = props;
 
   return (
-    <div className='w-full flex gap-3 items-center justify-start relative'>
+    <div className='w-full flex gap-3 items-center justify-between sm:justify-start relative'>
       <div className={'flex gap-3 items-center justify-start relative'}>
         <ExclamationTriangleIcon className={'w-4 h-4 text-red-500 shrink-0'} />
         <span className='text-xs text-red-500 font-medium'>Session expired!</span>

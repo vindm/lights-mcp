@@ -32,11 +32,17 @@ export const AdAccountList: React.FC<{ isLoading?: boolean }> = (props) => {
           />
         ))}
       </div>
-      <div className={'p-4 flex items-center text-center justify-center gap-2'}>
-        <InformationCircleIcon className={'w-4 h-4 text-gray-500'} />
-        <p className={'text-xs text-gray-500'}>
-          It can take up to 48 hours for the initial import of Facebook & Instagram data.
-        </p>
+      <div className={'flex justify-center'}>
+        <div
+          className={
+            'basis-1/3 min-w-fit p-4 flex items-center gap-3 sm:gap-3 bg-callout-1 border border-callout-2 sm:bg-transparent sm:border-0 mt-4 px-8 rounded'
+          }
+        >
+          <InformationCircleIcon className={'w-4 h-4 text-gray-500 shrink-0'} />
+          <p className={'text-xs text-gray-500'}>
+            It can take up to 48 hours for the initial import of ad account data.
+          </p>
+        </div>
       </div>
     </div>
   );

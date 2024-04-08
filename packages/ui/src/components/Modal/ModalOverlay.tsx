@@ -13,7 +13,7 @@ export const ModalOverlay: React.FC<ModalOverlayProps> = (props) => (
     className={({ isEntering, isExiting }) =>
       classNames(
         props.className,
-        'fixed inset-0 z-20 overflow-y-auto min-h-full',
+        'fixed inset-0 z-40 overflow-y-auto min-h-full',
         'flex text-center bg-gray-500/75 backdrop-blur-sm',
         {
           'animate-in fade-in duration-300 ease-out': isEntering,

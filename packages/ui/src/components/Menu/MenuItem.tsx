@@ -1,16 +1,17 @@
+import { InformationCircleIcon } from '@heroicons/react/24/outline';
 import React from 'react';
 import {
   MenuItem as BaseMenuItem,
   MenuItemProps as BaseMenuItemProps
 } from 'react-aria-components';
-import { InformationCircleIcon } from '@heroicons/react/24/outline';
+import { IMenuItem, MenuSelectionMode } from './types';
 import { classNames } from '../../utils/classNames';
 import { Button, ButtonProps } from '../Button';
 import { Checkbox } from '../Checkbox';
 import { Tooltip } from '../Tooltip';
-import { IMenuItem, MenuSelectionMode } from './types';
 
 export interface MenuItemProps {
+  size?: 'sm' | 'md' | 'lg';
   item: IMenuItem;
   hidden?: boolean;
   selectionMode?: MenuSelectionMode;
@@ -19,7 +20,7 @@ export interface MenuItemProps {
 }
 
 export const MenuItem: React.FC<MenuItemProps> = (props) => {
-  const { item, hidden, selectionMode, className } = props;
+  const { item, hidden, selectionMode, size, className } = props;
   const { id, disabled, icon, buttonProps, ...rest } = item;
 
   return (
@@ -33,6 +34,7 @@ export const MenuItem: React.FC<MenuItemProps> = (props) => {
         <MenuItemButton
           {...rest}
           {...buttonProps}
+          size={size}
           id={`check-${id}`}
           selected={isSelected}
           disabled={isDisabled || disabled}
@@ -54,7 +56,7 @@ export const MenuItem: React.FC<MenuItemProps> = (props) => {
 };
 
 export const MenuButtonItem: React.FC<MenuItemProps> = (props) => {
-  const { item, hidden, selectionMode, className } = props;
+  const { item, hidden, selectionMode, className, size } = props;
   const { id, current, disabled, buttonProps, ...rest } = item;
 
   return (
@@ -68,6 +70,7 @@ export const MenuButtonItem: React.FC<MenuItemProps> = (props) => {
         <MenuItemButton
           {...rest}
           {...buttonProps}
+          size={size}
           id={`check-${id}`}
           selected={isSelected || current}
           disabled={isDisabled || disabled}
@@ -90,13 +93,13 @@ export const MenuItemButton: React.FC<
     selectionMode?: MenuSelectionMode;
   }
 > = (props) => {
-  const { selected, disabled, selectionMode, className, ...rest } = props;
+  const { selected, disabled, selectionMode, className, size = 'sm', ...rest } = props;
 
   return (
     <Button
       color={'neutral'}
       weight={'ghost'}
-      size={'sm'}
+      size={size}
       wFull
       isStatic={selected && selectionMode !== 'multiple'}
       isDisabled={disabled}

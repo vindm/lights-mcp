@@ -6,7 +6,7 @@ export const AdAccountEmptyList = () => {
   return (
     <div
       className={
-        'flex flex-col flex-wrap w-full rounded items-center justify-center gap-14 p-2 sm:p-10'
+        'flex flex-col flex-wrap w-full rounded items-center justify-center gap-8 sm:gap-14 p-2 sm:p-10'
       }
     >
       <div className={'flex basis-1/3 justify-center'}>

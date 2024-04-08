@@ -1,9 +1,9 @@
 'use client';
 
-import React from 'react';
-import { useFlag } from '@unleash/nextjs';
-import { CubeIcon, UsersIcon } from '@heroicons/react/24/outline';
 import { SignalIcon, UserCircleIcon } from '@heroicons/react/20/solid';
+import { CubeIcon, UsersIcon } from '@heroicons/react/24/outline';
+import { useFlag } from '@unleash/nextjs';
+import React from 'react';
 import MenuItem from '#/src/components/Page/MenuItem';
 import WorkspaceDropdown from '#/src/components/workspace/WorkspaceDropdown';
 
