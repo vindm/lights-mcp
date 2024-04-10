@@ -22,12 +22,16 @@ export interface AdBreakdownSpecs {
 
 export interface DynamicAdBreakdownSpecs {
   fields: AdBreakdownSpecsColumn[];
-  breakdown: Breakdown;
-  selectedRows: AdBreakdownSpecsColumn['propertyName'][] | undefined | null;
-  filterConditions: AdBreakdownSpecsFilterCondition[];
-  sort: AdBreakdownSpecsSort[];
-  period: AdBreakdownSpecsPeriod | null;
-  timeRangeType?: TIME_RANGE_TYPE;
+  config: {
+    adsAccountId?: string;
+    pageNumber?: number;
+    pageSize?: number;
+    dateRange: AdBreakdownSpecsPeriod | null;
+    timeRangeType?: TIME_RANGE_TYPE;
+    filters: AdBreakdownSpecsFilter[];
+    sort: AdBreakdownSpecsSort[];
+    currentDate: string;
+  };
 }
 
 export interface AdBreakdownSpecsPeriod {
@@ -47,7 +51,7 @@ export interface AdBreakdownSpecsFilter {
 
 export interface AdBreakdownSpecsFilterCondition {
   propertyName: string;
-  value: string;
+  value: string | string[];
   operator: string;
 }
 
