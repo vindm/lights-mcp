@@ -38,11 +38,16 @@ export const ReportVisualizations: React.FC<{
 
   const {
     data: queryResult,
+    pagination,
+    handlePaginationChange,
     isError,
     isLoading,
     selectedRowsLimit,
     selectedColumnsLimit
-  } = useTableQueryResult({ model, disabled });
+  } = useTableQueryResult({
+    model,
+    disabled
+  });
 
   return (
     <div>
@@ -101,6 +106,8 @@ export const ReportVisualizations: React.FC<{
           isLoading={isLoading}
           selectedRowsLimit={selectedRowsLimit}
           selectedColumnsLimit={selectedColumnsLimit}
+          pagination={pagination}
+          onPaginationChange={handlePaginationChange}
           width={width}
           disabled={disabled}
           countAdId={countAdId}

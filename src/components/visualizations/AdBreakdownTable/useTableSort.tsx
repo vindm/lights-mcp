@@ -1,5 +1,5 @@
+import type { OnChangeFn, SortingState } from '@tanstack/table-core';
 import { useCallback, useMemo } from 'react';
-import type { SortingState, OnChangeFn } from '@tanstack/table-core';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 
 export const useTableSort = (props: { model: AdBreakdownModel }) => {

@@ -2,6 +2,7 @@ import { UseQueryResult, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AxiosError } from 'axios';
 import { useEffect, useMemo, useRef } from 'react';
 import httpClient from '#/src/api/backendHttpClient';
+import { getAdBreakdownResultQueryHash } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryHash';
 import { getContentItemByPublicKeyQueryKey } from '#/src/queries/useContentItemByPublicKeyQuery';
 import { getContentItemQueryKey } from '#/src/queries/useContentItemQuery';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
@@ -10,6 +11,7 @@ import { ChartType } from '#/src/types/ChartType';
 import type { ContentItem, ContentItemByPublicKey } from '#/src/types/ContentItem';
 import {
   AdBreakdownResultQueryKey,
+  PaginationConfig,
   getAdBreakdownResultQueryKey
 } from './getAdBreakdownResultQueryKey';
 import { getAdBreakdownResultQueryKeyByPublicKey } from './getAdBreakdownResultQueryKeyByPublicKey';
@@ -23,6 +25,7 @@ export function useAdBreakdownResultQuery(
   opts?: {
     enabled?: boolean;
     public?: boolean;
+    pagination?: PaginationConfig;
     keepPreviousData?: boolean;
     refetchOnWindowFocus?: boolean;
   }
@@ -38,8 +41,13 @@ export function useAdBreakdownResultQuery(
     : queryClient.getQueryData<ContentItem>(getContentItemQueryKey(model.id));
 
   const requestData = useMemo(
-    () => model.compileDynamicResultRequestBody(selectedChart),
-    [model, selectedChart]
+    () => model.compileDynamicResultRequestBody(selectedChart, opts?.pagination),
+    [
+      getAdBreakdownResultQueryHash(model.modelData),
+      selectedChart,
+      opts?.pagination?.pageNumber,
+      opts?.pagination?.pageSize
+    ]
   );
 
   const enabled = opts?.enabled !== false && Boolean(report?.specs);
@@ -49,8 +57,15 @@ export function useAdBreakdownResultQuery(
     : getAdBreakdownResultQueryKey;
 
   const queryKey = useMemo(
-    () => model?.modelData && getQueryKey(model.id, model.modelData, selectedChart, 1, requestData),
-    [model.id, model.modelData, selectedChart, requestData]
+    () => model?.modelData && getQueryKey(model.id, selectedChart, opts?.pagination, requestData),
+    [
+      model.id,
+      model.modelData,
+      selectedChart,
+      requestData,
+      opts?.pagination?.pageNumber,
+      opts?.pagination?.pageSize
+    ]
   );
 
   const query = useQuery<

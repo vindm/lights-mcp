@@ -11,6 +11,7 @@ import type {
   AdBreakdownSpecsColumn,
   DynamicAdBreakdownSpecs
 } from '#/src/types/AdBreakdownModel';
+import { Pagination } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 
@@ -64,53 +65,70 @@ export const compileVisualizationColumns = (
   return nextColumns;
 };
 
-export const compileDynamicResultRequestBody = (
+export const compileDynamicTableResultRequestBody = (
+  modelData: AdBreakdownSpecs,
+  pagination: Pagination
+): DynamicAdBreakdownSpecs => {
+  const currentDate = format(Date.now(), 'yyyy-MM-dd');
+
+  return {
+    fields: modelData.columns,
+    config: {
+      adsAccountId: modelData.config.adsAccountId,
+      filters: modelData.config.dynamicFilters || [],
+      sort: modelData.config.sort,
+      dateRange: modelData.config.period,
+      timeRangeType: modelData.config.timeRangeType,
+      pageNumber: pagination.pageNumber || 0,
+      pageSize: pagination.pageSize || 20,
+      currentDate
+    }
+  };
+};
+
+export const compileDynamicVizResultRequestBody = (
   modelData: AdBreakdownSpecs,
   selectedChart: ChartType = modelData.config.selectedVisualization
 ): DynamicAdBreakdownSpecs => {
   const currentDate = format(Date.now(), 'yyyy-MM-dd');
 
-  return selectedChart === ChartType.TABLE
-    ? {
-        fields: modelData.columns,
-        config: {
-          adsAccountId: modelData.config.adsAccountId,
-          pageNumber: 0,
-          // pageSize: 20,
-          filters: modelData.config.dynamicFilters || [],
-          sort: modelData.config.sort,
-          dateRange: modelData.config.period,
-          timeRangeType: modelData.config.timeRangeType,
-          currentDate
-        }
-      }
-    : {
-        fields: modelData.visualizations[selectedChart].columns,
-        config: {
-          adsAccountId: modelData.config.adsAccountId,
-          pageNumber: 0,
-          // pageSize: 8,
-          filters: [
-            ...(modelData.config.dynamicFilters || []),
-            modelData.config.selectedRows
-              ? {
-                  operator: 'AND',
-                  conditions: [
-                    {
-                      propertyName: modelData.config.breakdown,
-                      operator: 'IN',
-                      value: modelData.config.selectedRows
-                    }
-                  ]
+  return {
+    fields: modelData.visualizations[selectedChart].columns,
+    config: {
+      adsAccountId: modelData.config.adsAccountId,
+      pageNumber: 0,
+      pageSize: 8,
+      filters: [
+        ...(modelData.config.dynamicFilters || []),
+        modelData.config.selectedRows
+          ? {
+              operator: 'AND',
+              conditions: [
+                {
+                  propertyName: modelData.config.breakdown,
+                  operator: 'IN',
+                  value: modelData.config.selectedRows
                 }
-              : null
-          ].filter(Boolean),
-          sort: modelData.config.sort,
-          dateRange: modelData.config.period,
-          timeRangeType: modelData.config.timeRangeType,
-          currentDate
-        }
-      };
+              ]
+            }
+          : null
+      ].filter(Boolean),
+      sort: modelData.config.sort,
+      dateRange: modelData.config.period,
+      timeRangeType: modelData.config.timeRangeType,
+      currentDate
+    }
+  };
+};
+
+export const compileDynamicResultRequestBody = (
+  modelData: AdBreakdownSpecs,
+  selectedChart: ChartType = modelData.config.selectedVisualization,
+  pagination: Pagination
+): DynamicAdBreakdownSpecs => {
+  return selectedChart === ChartType.TABLE
+    ? compileDynamicTableResultRequestBody(modelData, pagination)
+    : compileDynamicVizResultRequestBody(modelData, selectedChart);
 };
 
 export const clearSort = (

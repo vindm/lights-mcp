@@ -2,7 +2,7 @@ import { objectHash } from '#/packages/ui/src/utils/objectHash';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 
-export const getAdBreakdownResultQueryHash = (
+export const getAdBreakdownResultQueryConfig = (
   specs: AdBreakdownSpecs,
   selectedVisualization: ChartType = specs.config.selectedVisualization
 ): number => {
@@ -23,6 +23,15 @@ export const getAdBreakdownResultQueryHash = (
           },
           visualization: specs.visualizations[selectedVisualization]
         };
+
+  return data;
+};
+
+export const getAdBreakdownResultQueryHash = (
+  specs: AdBreakdownSpecs,
+  selectedVisualization: ChartType = specs.config.selectedVisualization
+): number => {
+  const data = getAdBreakdownResultQueryConfig(specs, selectedVisualization);
 
   return objectHash(data);
 };

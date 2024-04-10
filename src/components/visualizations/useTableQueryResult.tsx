@@ -1,7 +1,8 @@
 import { MutableRefObject, useEffect, useRef } from 'react';
 import { useIsSSR } from 'react-aria';
+import { useTablePagination } from '#/src/components/visualizations/AdBreakdownTable/useTablePagination';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
-import type { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import type { AdBreakdownModel, AdBreakdownSpecs, Pagination } from '#/src/types/AdBreakdownModel';
 import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { ChartType } from '#/src/types/ChartType';
 import { DEFAULT_SELECTED_ITEMS_COUNT, LimitByChartType } from './utils';
@@ -9,6 +10,7 @@ import { DEFAULT_SELECTED_ITEMS_COUNT, LimitByChartType } from './utils';
 export const useTableQueryResult = (props: {
   model: AdBreakdownModel;
   defaultSelectedCount?: number;
+  pagination?: Pagination;
   disabled?: boolean;
 }) => {
   const { model, disabled, defaultSelectedCount = DEFAULT_SELECTED_ITEMS_COUNT } = props;
@@ -20,8 +22,10 @@ export const useTableQueryResult = (props: {
   const selectedVisualization = model.modelData.config?.selectedVisualization;
   const selectedColumnsLimit = LimitByChartType[selectedVisualization] || Infinity;
 
+  const { pagination, handlePaginationChange } = useTablePagination({ model });
   const { data, isLoading, isError } = useAdBreakdownResultQuery(model, ChartType.TABLE, {
     enabled: Boolean(selectedVisualization),
+    pagination,
     public: disabled,
     keepPreviousData: true
   });
@@ -46,6 +50,8 @@ export const useTableQueryResult = (props: {
 
   return {
     data: data?.result,
+    pagination,
+    handlePaginationChange,
     isError,
     isLoading: useIsSSR() || isLoading || !model.id,
     selectedRowsLimit,

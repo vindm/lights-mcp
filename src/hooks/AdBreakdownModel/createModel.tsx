@@ -102,6 +102,18 @@ export function createModel(
       setValue((prev) => ({ ...prev, config: { ...prev.config, sort } }));
     },
 
+    setPagination(pagination) {
+      setValue((prev) => {
+        return {
+          ...prev,
+          config: {
+            ...prev.config,
+            ...pagination
+          }
+        };
+      });
+    },
+
     setSelectedRows(items: string[]) {
       setValue((prev) => ({ ...prev, config: { ...prev.config, selectedRows: items } }));
     },

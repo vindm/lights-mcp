@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query';
 import {
   flexRender,
   getCoreRowModel,
@@ -15,6 +16,7 @@ import {
   pluralize,
   useScrollSync
 } from '#/packages/ui';
+import httpClient from '#/src/api/backendHttpClient';
 import { MetricCard, MetricCardProps } from '#/src/components/metrics/MetricCard';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { Thumbnail } from '#/src/components/Thumbnail';
@@ -25,6 +27,7 @@ import {
 import { NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
 import { AdBreakdownModel, AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
+import { ChartType } from '#/src/types/ChartType';
 import { ModelField } from '#/src/types/ModelField';
 import { AdBreakdownTableBar } from './AdBreakdownTableBar';
 import { CellSkeleton } from './CellSkeleton';
@@ -47,6 +50,12 @@ export const Table = React.memo<{
   table: ITable<any>;
   summary: Summary | null;
   width: number;
+  columns: any[];
+  placeholderData: any[];
+  sortConfig;
+  onSortChange;
+  pagination;
+  onPaginationChange;
   disabled?: boolean;
   isLoading: boolean;
   queryResult?: any[];
@@ -64,6 +73,8 @@ export const Table = React.memo<{
     placeholderData,
     sortConfig,
     onSortChange,
+    pagination,
+    onPaginationChange,
     summary,
     width,
     disabled,
@@ -90,16 +101,19 @@ export const Table = React.memo<{
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
-    initialState: {
+    pageCount: pagination?.maxPage,
+    rowCount: pagination?.count,
+    state: {
+      sorting: sortConfig,
       pagination: {
-        pageSize: 20
+        pageIndex: pagination?.pageNumber || 0,
+        pageSize: pagination?.pageSize || 20
       }
     },
-    state: {
-      sorting: sortConfig
-    },
     manualSorting: true,
-    onSortingChange: onSortChange
+    manualPagination: true,
+    onSortingChange: onSortChange,
+    onPaginationChange: onPaginationChange
   });
 
   const modelData = model.modelData;
@@ -368,7 +382,9 @@ export const Table = React.memo<{
           </tbody>
         </table>
 
-        {queryResult ? <TablePagination table={table} queryResult={queryResult} /> : null}
+        {queryResult && pagination ? (
+          <TablePagination table={table} total={pagination.count} />
+        ) : null}
 
         {headerGroups.map((headerGroup) =>
           headerGroup.headers.map((header) => {

@@ -1,23 +1,21 @@
-import type { ChartType } from '#/src/types/ChartType';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import type { ChartType } from '#/src/types/ChartType';
 import type { ContentItemPublicKey } from '#/src/types/ContentItem';
-import type { AdBreakdownResultQueryKey } from './getAdBreakdownResultQueryKey';
 import { getAdBreakdownResultQueryHash } from './getAdBreakdownResultQueryHash';
+import type { AdBreakdownResultQueryKey } from './getAdBreakdownResultQueryKey';
+import { PaginationConfig } from './getAdBreakdownResultQueryKey';
 
 export const getAdBreakdownResultQueryKeyByPublicKey = (
   contentItemPublicKey: ContentItemPublicKey,
-  specs: AdBreakdownSpecs,
-  selectedVisualization: ChartType = specs.config.selectedVisualization,
-  hash?: number,
+  selectedVisualization: ChartType,
+  paginationConfig?: PaginationConfig,
   requestData?: any
 ): AdBreakdownResultQueryKey => {
-  hash || (hash = getAdBreakdownResultQueryHash(specs, selectedVisualization));
-
   return [
     'getQueryResultByPublicKey',
     contentItemPublicKey,
     selectedVisualization,
-    hash,
+    paginationConfig,
     requestData,
     true
   ];

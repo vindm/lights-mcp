@@ -4,7 +4,8 @@ import {
   AdBreakdownModel,
   AdBreakdownModelSetters,
   AdBreakdownSpecs,
-  AxisAssignment
+  AxisAssignment,
+  Pagination
 } from '#/src/types/AdBreakdownModel';
 import type { ChartType } from '#/src/types/ChartType';
 import type { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
@@ -25,8 +26,8 @@ export const useModel = (props: {
   const getModelAxisColumns = (axis: AxisAssignment, viz?: ChartType) =>
     getAxisColumns(value.visualizations[viz || value.config.selectedVisualization].columns, axis);
 
-  const compileModelDynamicResultRequestBody = (viz?: ChartType) =>
-    compileDynamicResultRequestBody(value, viz);
+  const compileModelDynamicResultRequestBody = (viz: ChartType, pagination: Pagination) =>
+    compileDynamicResultRequestBody(value, viz, pagination);
 
   return useMemo<AdBreakdownModel>(
     () => ({

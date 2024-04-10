@@ -76,6 +76,11 @@ export enum AxisAssignment {
   SERIES = 'SERIES'
 }
 
+export type Pagination = {
+  pageNumber: number;
+  pageSize: number;
+};
+
 export interface AdBreakdownSpecsVisualization {
   config: Record<string, any>;
   columns: AdBreakdownSpecsColumn[];
@@ -86,7 +91,7 @@ export interface AdBreakdownModel extends AdBreakdownModelSetters {
   modelData: AdBreakdownSpecs;
   includeThumbnail(): boolean;
   getAxisColumns(axis: AxisAssignment, viz?: ChartType): AdBreakdownSpecsColumn[];
-  compileDynamicResultRequestBody(viz?: ChartType): DynamicAdBreakdownSpecs;
+  compileDynamicResultRequestBody(viz: ChartType, pagination?: Pagination): DynamicAdBreakdownSpecs;
 }
 
 export interface AdBreakdownModelSetters {

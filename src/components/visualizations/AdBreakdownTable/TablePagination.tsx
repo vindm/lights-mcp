@@ -1,12 +1,12 @@
-import React from 'react';
 import { Table } from '@tanstack/table-core';
+import React from 'react';
 import { MenuKey, Pagination, Select } from '#/packages/ui';
 
 export const TablePagination: React.FC<{
   table: Table<any>;
-  queryResult?: any[];
+  total: number;
 }> = (props) => {
-  const { table, queryResult } = props;
+  const { table, total } = props;
 
   const currentPageIndex = table.getState().pagination.pageIndex;
   const currentPageSize = table.getState().pagination.pageSize;
@@ -26,15 +26,14 @@ export const TablePagination: React.FC<{
 
         <span className='text-sm'>
           {currentPageIndex * currentPageSize + 1} -{' '}
-          {Math.min(currentPageIndex * currentPageSize + currentPageSize, queryResult?.length)} of{' '}
-          {queryResult?.length}
+          {Math.min(currentPageIndex * currentPageSize + currentPageSize, total)} of {total}
         </span>
       </div>
 
       <Pagination
         pageSize={currentPageSize}
         pageIndex={currentPageIndex}
-        total={queryResult?.length || 0}
+        total={total}
         onChange={table.setPageIndex}
       />
     </div>

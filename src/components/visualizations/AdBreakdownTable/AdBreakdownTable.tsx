@@ -1,12 +1,15 @@
 'use client';
+import { useQuery } from '@tanstack/react-query';
 import { createColumnHelper } from '@tanstack/react-table';
 import { useFlag } from '@unleash/nextjs';
-import React, { useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
+import httpClient from '#/src/api/backendHttpClient';
 import { getMetricCardDataFromField } from '#/src/components/metrics/MetricCard';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
 import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
+import { ChartType } from '#/src/types/ChartType';
 import type { ModelField } from '#/src/types/ModelField';
 import { useSummary } from './summary/useSummary';
 import { Table } from './Table';
@@ -25,6 +28,13 @@ interface AdBreakdownTableProps {
   measurementOptions?: MetricsDropdownOption[];
   queryResult?: AdBreakdownResult['result'];
   isLoading: boolean;
+  pagination: {
+    pageNumber: number;
+    pageSize: number;
+    maxPage?: number;
+    total?: number;
+  };
+  onPaginationChange: (pagination: any) => void;
   selectedRowsLimit: number;
   selectedColumnsLimit: number;
   width: number;
@@ -40,6 +50,8 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     measurementOptions,
     queryResult,
     isLoading,
+    pagination,
+    onPaginationChange,
     selectedRowsLimit,
     selectedColumnsLimit,
     countAdId = DEFAULT_SELECTED_ITEMS_COUNT,
@@ -96,7 +108,11 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   );
 
   const withSummary = useFlag('superads.table.summary');
-  const summary = useSummary({ dataFields: withSummary ? dataFields : undefined, queryResult });
+  const summary = useSummary({
+    model,
+    dataFields: withSummary ? dataFields : undefined,
+    queryResult
+  });
 
   const showPlaceholder = !selectedRows || (isLoading && !queryResult);
   const showHeaderPlaceholder = isLoading && !queryResult;
@@ -119,6 +135,8 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
       placeholderData={placeholderData}
       sortConfig={sortConfig}
       onSortChange={handleSortChange}
+      pagination={pagination}
+      onPaginationChange={onPaginationChange}
       summary={summary}
       width={width}
       disabled={disabled}
