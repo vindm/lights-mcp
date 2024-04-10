@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState, useTransition } from 'react';
-import prepareDataForVisualization from '#/src/utils/prepareDataForVisualization';
-import { ChartType } from '#/src/types/ChartType';
-import type { Breakdown } from '#/src/types/Breakdown';
+import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
+import { MenuKey } from '#/packages/ui';
+import { getSelectedRows } from '#/src/components/visualizations/useTableQueryResult';
+import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import {
   AdBreakdownModel,
   AdBreakdownSpecsColumn,
@@ -9,8 +9,9 @@ import {
   AxisAssignment
 } from '#/src/types/AdBreakdownModel';
 import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
-import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
-import { MenuKey } from '#/packages/ui';
+import type { Breakdown } from '#/src/types/Breakdown';
+import { ChartType } from '#/src/types/ChartType';
+import prepareDataForVisualization from '#/src/utils/prepareDataForVisualization';
 
 type VisualizationState = {
   data: Record<string, any>[];
@@ -64,7 +65,7 @@ export const useVisualizationQueryResult = (props: {
   const { model, type = model.modelData.config.selectedVisualization, disabled, getKeys } = props;
 
   const { data: result, isLoading: isDataLoading } = useAdBreakdownResultQuery(model, type, {
-    enabled: model.modelData.config.selectedRows?.length > 0,
+    enabled: Boolean(model.modelData.config.selectedRows?.length),
     public: disabled
   });
 
@@ -99,7 +100,7 @@ export const useVisualizationQueryResult = (props: {
       setState(state);
       setIsLoading(false);
     }
-  }, [queryResult, model]);
+  }, [queryResult]);
 
   return {
     ...state,

@@ -55,7 +55,7 @@ export const useTableQueryResult = (props: {
 
 const EMPTY_ROWS = [];
 
-const getSelectedRows = (
+export const getSelectedRows = (
   data?: AdBreakdownResult,
   breakdown: AdBreakdownSpecs['config']['breakdown'],
   sort: AdBreakdownSpecs['config']['sort'][0],
@@ -82,7 +82,7 @@ const getSelectedRows = (
   return slicedItems;
 };
 
-const sortItems = (
+export const sortItems = (
   items: AdBreakdownResult['result'],
   sort: AdBreakdownSpecs['config']['sort'][0]
 ) => {
