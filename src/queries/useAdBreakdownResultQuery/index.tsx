@@ -53,7 +53,7 @@ export function useAdBreakdownResultQuery(
     !opts?.public && lastHash !== hash && lastUpdatedAt.current === report?.updatedAt;
 
   // @fixme
-  const needToWaitForReportUpdate = model.modelData.config.breakdown !== Breakdown.AD_ID;
+  const needToWaitForReportUpdate = false && model.modelData.config.breakdown !== Breakdown.AD_ID;
   const currentDate = format(Date.now(), 'yyyy-MM-dd');
   const requestData = useMemo(
     () => ({

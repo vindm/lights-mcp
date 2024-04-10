@@ -72,13 +72,35 @@ export const compileDynamicResultRequestBody = (
       selectedChart === ChartType.TABLE
         ? modelData.columns
         : modelData.visualizations[selectedChart].columns,
-    breakdown: modelData.config.breakdown,
-    selectedRows: selectedChart === ChartType.TABLE ? null : modelData.config.selectedRows,
-    filterConditions:
-      modelData.config.dynamicFilters?.map((filter) => filter.conditions).flat() || [],
-    sort: modelData.config.sort,
-    period: modelData.config.period,
-    timeRangeType: modelData.config.timeRangeType
+    config: {
+      adsAccountId: modelData.config.adsAccountId,
+      pageNumber: 0,
+      // pageSize: 20,
+      filters: [
+        ...(modelData.config.dynamicFilters || []),
+        selectedChart === ChartType.TABLE
+          ? null
+          : {
+              operator: 'AND',
+              conditions: {
+                propertyName: modelData.config.breakdown,
+                operator: 'IN',
+                value: modelData.config.selectedRows
+              }
+            }
+      ]
+        .filter(Boolean)
+        // .map((filter) => filter?.conditions)
+        // .flat()
+        .filter(Boolean),
+      sort: modelData.config.sort,
+      dateRange: modelData.config.period,
+      timeRangeType: modelData.config.timeRangeType
+      // breakdown: modelData.config.breakdown,
+      // selectedRows: selectedChart === ChartType.TABLE ? null : modelData.config.selectedRows,
+      // filterConditions:
+      //   modelData.config.dynamicFilters?.map((filter) => filter.conditions).flat() || [],
+    }
   };
 };
 
