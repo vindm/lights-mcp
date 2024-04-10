@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query/build/modern/index';
+import { useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useState } from 'react';
 import httpClient from '#/src/api/backendHttpClient';
 import { getAdBreakdownResultQueryConfig } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryHash';
