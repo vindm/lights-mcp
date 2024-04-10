@@ -1,7 +1,8 @@
 'use client';
-import AuthenticationLayout, { AuthRedirecting } from '#/src/components/auth/AuthenticationLayout';
 import AuthenticationFlow from '#/src/components/auth/AuthenticationFlow';
 import { AuthenticationFlowType } from '#/src/components/auth/AuthenticationFlowType';
+import AuthenticationLayout from '#/src/components/auth/AuthenticationLayout';
+import { AuthRedirecting } from '#/src/components/auth/AuthRedirecting';
 import { NavAnchor } from '#/src/components/NavAnchor';
 
 interface PageProps {

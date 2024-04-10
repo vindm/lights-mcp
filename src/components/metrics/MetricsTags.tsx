@@ -1,10 +1,10 @@
 'use client';
+import { XMarkIcon } from '@heroicons/react/20/solid';
 import React from 'react';
 import { Tag, TagGroup, TagList } from 'react-aria-components';
-import { XMarkIcon } from '@heroicons/react/20/solid';
-import { classNames, Button, Tooltip, Skeleton, MenuKey } from '#/packages/ui';
+import { Button, MenuKey, Skeleton, Tooltip, classNames } from '#/packages/ui';
+import { MetricCard, getMetricCardDataFromField } from '#/src/components/metrics/MetricCard';
 import { MetricsDropdown, MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
-import { getMetricCardDataFromField, MetricCard } from '#/src/components/metrics/MetricCard';
 
 type MeasurementTagsProps = {
   value?: Array<string>;
@@ -17,7 +17,7 @@ type MeasurementTagsProps = {
 };
 
 export const MetricsTagsPlaceholder = (props) => (
-  <div className={'flex flex-1 gap-x-2'}>
+  <div className={'flex flex-1 gap-2 flex-wrap'}>
     {new Array(props.count || 3).fill('').map((v, i) => (
       <Skeleton key={i} size={'sm'} width={'96px'} />
     ))}

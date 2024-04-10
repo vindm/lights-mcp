@@ -1,7 +1,6 @@
-import React from 'react';
+import { DefaultError, HydrationBoundary, dehydrate } from '@tanstack/react-query';
 import type { Metadata, ResolvingMetadata } from 'next';
-import { DefaultError, dehydrate, HydrationBoundary } from '@tanstack/react-query';
-import getQueryClient from '#/src/utils/getQueryClient';
+import React from 'react';
 import { serverFetch } from '#/src/api/serverFetch';
 import {
   ContentItemQueryKey,
@@ -9,12 +8,13 @@ import {
   getContentItemQueryUrl
 } from '#/src/queries/useContentItemQuery';
 import {
+  ModelFieldsQueryKey,
   getModelFieldsQueryKey,
-  getModelFieldsQueryUrl,
-  ModelFieldsQueryKey
+  getModelFieldsQueryUrl
 } from '#/src/queries/useModelFieldsQuery';
-import type { ModelField } from '#/src/types/ModelField';
 import type { ContentItem } from '#/src/types/ContentItem';
+import type { ModelField } from '#/src/types/ModelField';
+import getQueryClient from '#/src/utils/getQueryClient';
 import { DashboardReport } from './content';
 
 type PageProps = {
@@ -64,19 +64,19 @@ export default async function DashboardReportPage(props: PageProps) {
   } catch (e) {
     console.error('[ERROR] Failed to fetch server session data');
   }
-
-  if (report) {
-    const adsAccountId = report.specs?.config.adsAccountId;
-
-    await Promise.all([
-      // model fields
-      adsAccountId &&
-        queryClient.prefetchQuery<ModelField[], DefaultError, ModelField[], ModelFieldsQueryKey>({
-          queryKey: getModelFieldsQueryKey(adsAccountId),
-          queryFn: ({ queryKey }) => serverFetch(getModelFieldsQueryUrl(queryKey[1]))
-        })
-    ]);
-  }
+  //
+  // if (report) {
+  //   const adsAccountId = report.specs?.config.adsAccountId;
+  //
+  //   await Promise.all([
+  //     // model fields
+  //     adsAccountId &&
+  //       queryClient.prefetchQuery<ModelField[], DefaultError, ModelField[], ModelFieldsQueryKey>({
+  //         queryKey: getModelFieldsQueryKey(adsAccountId),
+  //         queryFn: ({ queryKey }) => serverFetch(getModelFieldsQueryUrl(queryKey[1]))
+  //       })
+  //   ]);
+  // }
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>

@@ -123,7 +123,7 @@ export const Dropdown = (props: DropdownProps) => {
         style={{ width: useButtonWidth ? buttonRef.current?.clientWidth : width }}
         className={classNames(
           className,
-          'overflow-y-auto bg-white rounded shadow-lg ring-1 ring-black ring-opacity-5 max-w-[80vw]',
+          'overflow-y-auto bg-white rounded shadow-lg ring-1 ring-black ring-opacity-5 max-w-[calc(100vw-2rem)]',
           'entering:animate-in entering:fade-in entering:zoom-in-95 exiting:animate-out exiting:fade-out exiting:zoom-out-95 fill-mode-forwards'
         )}
       >

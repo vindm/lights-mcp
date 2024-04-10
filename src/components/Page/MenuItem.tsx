@@ -12,7 +12,7 @@ export default function MenuItem(props: {
   innerRef?: React.Ref<any>;
 }) {
   const pathname = usePathname();
-  const { closeSidebar } = useContext(LayoutContext);
+  const { setSidebarOpen } = useContext(LayoutContext);
 
   const { name, href, icon, current = pathname === href, innerRef, ...rest } = props;
 
@@ -27,7 +27,7 @@ export default function MenuItem(props: {
         wFull
         to={href}
         icon={icon}
-        onClick={closeSidebar}
+        onClick={() => setSidebarOpen(false)}
       >
         <span className={'truncate text-sm font-medium'}>{name}</span>
       </NavButton>

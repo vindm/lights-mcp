@@ -1,7 +1,8 @@
 import React, { ReactNode } from 'react';
 import { Modal as BaseModal } from 'react-aria-components';
-import { classNames } from '../../utils/classNames';
+import { tv } from 'tailwind-variants';
 import type { ModalAnimate, ModalPosition, ModalSize } from './types';
+import { ComposeAnimationVariantConfig, classNames, composeAnimationVariants } from '../../utils';
 
 export interface ModalContainerProps {
   size?: ModalSize;
@@ -13,6 +14,77 @@ export interface ModalContainerProps {
   className?: string;
   children: ReactNode;
 }
+const slideAnimation: Record<ModalPosition, ComposeAnimationVariantConfig | null> = {
+  left: ['slide-in-from-left', 'slide-out-to-left'],
+  right: ['slide-in-from-right', 'slide-out-to-right'],
+  top: ['slide-in-from-top', 'slide-out-to-top'],
+  bottom: ['slide-in-from-bottom', 'slide-out-to-bottom'],
+  center: null
+};
+
+const modalContainer = tv({
+  base: 'absolute overflow-hidden align-middle text-left max-w-full max-h-full',
+  variants: {
+    size: {
+      sm: 'sm:max-w-sm',
+      md: 'sm:max-w-md',
+      lg: 'sm:max-w-lg',
+      xl: 'sm:max-w-xl',
+      '2xl': 'sm:max-w-2xl',
+      '3xl': 'sm:max-w-3xl',
+      '4xl': 'sm:max-w-4xl',
+      '5xl': 'sm:max-w-5xl',
+      '6xl': 'sm:max-w-6xl'
+    },
+    wFull: {
+      true: 'w-full'
+    },
+    hFull: {
+      true: 'h-full'
+    },
+    position: {
+      left: 'left-0 top-1/2 -translate-y-1/2',
+      right: 'right-0 top-1/2 -translate-y-1/2',
+      top: 'top-0 left-1/2 -translate-x-1/2',
+      bottom: 'bottom-0 left-1/2 -translate-x-1/2',
+      center: 'top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'
+    },
+    animate: {
+      slide: '',
+      fade: '',
+      zoom: ''
+    },
+    isEntering: {
+      true: 'animate-in duration-300 ease-in-out'
+    },
+    isExiting: { true: 'animate-out duration-150 ease-in' }
+  },
+  compoundVariants: [
+    ...composeAnimationVariants(
+      {
+        animate: 'fade'
+      },
+      ['opacity-1', 'opacity-0']
+    ),
+    ...composeAnimationVariants(
+      {
+        animate: 'zoom'
+      },
+      ['zoom-in', 'zoom-out']
+    ),
+    ...Object.keys(slideAnimation)
+      .map((position) =>
+        composeAnimationVariants(
+          {
+            animate: 'slide',
+            position: position
+          },
+          slideAnimation[position as ModalPosition] || []
+        )
+      )
+      .flat()
+  ]
+});
 
 export const ModalContainer: React.FC<ModalContainerProps> = (props) => {
   const {
@@ -30,31 +102,20 @@ export const ModalContainer: React.FC<ModalContainerProps> = (props) => {
     <BaseModal
       {...rest}
       style={{ width }}
-      className={classNames(
-        className,
-        'absolute overflow-hidden align-middle text-left max-w-full',
-        '',
-        {
-          'left-0 top-1/2 -translate-y-1/2': position === 'left',
-          'right-0 top-1/2 -translate-y-1/2': position === 'right',
-          'top-0 left-1/2 -translate-x-1/2': position === 'top',
-          'bottom-0 left-1/2 -translate-x-1/2': position === 'bottom',
-          'top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2': position === 'center'
-        },
-        {
-          'sm:max-w-sm': size === 'sm',
-          'sm:max-w-md': size === 'md',
-          'sm:max-w-lg': size === 'lg',
-          'sm:max-w-xl': size === 'xl',
-          'sm:max-w-2xl': size === '2xl',
-          'sm:max-w-3xl': size === '3xl',
-          'sm:max-w-4xl': size === '4xl',
-          'sm:max-w-5xl': size === '5xl',
-          'sm:max-w-6xl': size === '6xl'
-        },
-        { 'h-full': hFull },
-        { 'w-full': wFull }
-      )}
+      className={({ isEntering, isExiting }) =>
+        classNames(
+          modalContainer({
+            size,
+            wFull,
+            hFull,
+            position,
+            animate,
+            isEntering: Boolean(animate) && isEntering,
+            isExiting: Boolean(animate) && isExiting
+          }),
+          className
+        )
+      }
     />
   );
 };

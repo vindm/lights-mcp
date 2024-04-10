@@ -105,6 +105,7 @@ export const MenuItemButton: React.FC<
       isDisabled={disabled}
       className={classNames(
         'relative flex items-center hover:bg-transparent hover:border-transparent outline-none text-sm px-2',
+        { 'py-4 px-4': size === 'lg' },
         { 'hover:bg-black/5': !selected || selectionMode === 'multiple' },
         selected ? 'font-medium' : 'font-normal',
         disabled && 'text-gray-300',

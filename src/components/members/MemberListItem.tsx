@@ -61,13 +61,13 @@ export const MemberListItem: React.FC<{
           <DropdownMenu items={dropdown} />
         </Dropdown>
       </div>
-      <div className={'flex flex-1 shrink-1 px-4 py-0 sm:p-4 items-center gap-x-4'}>
+      <div className={'flex flex-1 shrink-1 px-4 pb-4 sm:p-4 items-center gap-4 max-sm:flex-wrap'}>
         <Skeleton active={isLoading}>
           <div className={'flex lex-1 items-center min-w-28 '}>
             <MemberStatus user={user} />
           </div>
         </Skeleton>
-        <div className={'flex shrink-1 p-4'}>
+        <div className={'flex shrink-1 sm:p-4 px-4'}>
           <Skeleton active={isLoading}>
             <div className={'flex shrink-1 items-center min-w-16'}>
               <MemberRole user={user} />
@@ -75,25 +75,32 @@ export const MemberListItem: React.FC<{
           </Skeleton>
         </div>
 
-        <div className={'flex flex-1 shrink-2 justify-end gap-x-4 items-center min-w-40'}>
-          <Skeleton active={isLoading}>
-            {user?.inviteId && user?.userId != userInfo?.sub && (
-              <MemberInviteButton user={user} resendInvite={resendInvite} />
+        {(user?.inviteId && user?.userId !== userInfo?.sub) || dropdown.length ? (
+          <div
+            className={classNames(
+              'flex flex-1 shrink-2 justify-end gap-x-4 items-center min-w-40',
+              user?.inviteId && user?.userId !== userInfo?.sub ? '' : 'max-sm:hidden'
             )}
-          </Skeleton>
-          <Skeleton active={isLoading}>
-            <Dropdown
-              size={'md'}
-              type={'menu'}
-              color={'neutral'}
-              weight={'ghost'}
-              buttonProps={{ noBorder: true, className: 'hidden sm:block' }}
-              icon={EllipsisHorizontalIcon}
-            >
-              <DropdownMenu items={dropdown} />
-            </Dropdown>
-          </Skeleton>
-        </div>
+          >
+            <Skeleton active={isLoading}>
+              {user?.inviteId && user?.userId != userInfo?.sub && (
+                <MemberInviteButton user={user} resendInvite={resendInvite} />
+              )}
+            </Skeleton>
+            <Skeleton active={isLoading}>
+              <Dropdown
+                size={'md'}
+                type={'menu'}
+                color={'neutral'}
+                weight={'ghost'}
+                buttonProps={{ noBorder: true, className: 'max-sm:hidden' }}
+                icon={EllipsisHorizontalIcon}
+              >
+                <DropdownMenu items={dropdown} />
+              </Dropdown>
+            </Skeleton>
+          </div>
+        ) : null}
       </div>
     </div>
   );
@@ -128,7 +135,7 @@ const MemberRole = (props) => {
   const { user } = props;
 
   return (
-    <span className={'text-sm'}>
+    <span className={'text-sm font-medium'}>
       {
         {
           ADMIN: 'Admin'
@@ -164,7 +171,7 @@ const MemberStatus = (props) => {
   return (
     <div
       className={classNames(
-        'w-fit rounded py-1 px-2 text-xs whitespace-nowrap',
+        'w-fit rounded py-1 px-2 text-xs whitespace-nowrap font-medium',
         user?.accepted ? 'bg-primary-2' : 'bg-gray-100'
       )}
     >

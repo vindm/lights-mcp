@@ -2,7 +2,11 @@ import Link, { LinkProps } from 'next/link';
 import React from 'react';
 import { Button, ButtonProps } from '#/packages/ui';
 
-export const NavButton = (props: { to?: string } & ButtonProps & Omit<LinkProps, 'href'>) => {
+export interface NavButtonProps extends ButtonProps, Omit<LinkProps, 'href' | 'onClick'> {
+  to?: string;
+}
+
+export const NavButton: React.FC<NavButtonProps> = (props) => {
   const { to, ...rest } = props;
 
   return (

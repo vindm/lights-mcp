@@ -21,8 +21,7 @@ export const ActionButton: React.FC<ActionButtonProps> = (props) => {
       icon={(props) => (
         <div
           className={classNames(
-            'shrink-0 rounded-full bg-white border border-black/15 hidden sm:block'
-            // `border-${iconColor}/40`
+            'shrink-0 rounded-full bg-white border border-black/15 max-lg:hidden'
           )}
         >
           <Icon
@@ -36,20 +35,15 @@ export const ActionButton: React.FC<ActionButtonProps> = (props) => {
       )}
       loader={() => <Spinner size={'large'} />}
     >
-      <div className={'flex flex-col items-start text-left  gap-y-2 sm:gap-y-1 '}>
-        <div className={'flex items-center gap-3'}>
+      <div className={'flex flex-col items-start text-left gap-y-1.5'}>
+        <div className={'flex items-center gap-2.5 sm:gap-3'}>
           <div
             className={classNames(
-              'shrink-0 rounded-full bg-white border border-black/10 sm:hidden'
+              'shrink-0 rounded-full bg-white border border-black/10 lg:hidden'
               // `border-${iconColor}/40`
             )}
           >
-            <Icon
-              className={classNames(
-                'sm:w-4 sm:h-4 w-3 h-3 m-1 sm:m-2 text-black stroke-2',
-                `text-${iconColor}`
-              )}
-            />
+            <Icon className={classNames('w-4 h-4 m-1 text-black stroke-2', `text-${iconColor}`)} />
           </div>
           <span className={'text-sm'}>{label}</span>
         </div>

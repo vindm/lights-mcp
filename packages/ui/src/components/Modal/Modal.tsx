@@ -1,13 +1,13 @@
 'use client';
 import React from 'react';
-import { ModalProps } from './types';
-import { ModalOverlay } from './ModalOverlay';
-import { ModalContainer } from './ModalContainer';
 import { ModalBody } from './ModalBody';
+import { ModalCloseButton } from './ModalCloseButton';
+import { ModalContainer } from './ModalContainer';
+import { ModalDialog } from './ModalDialog';
 import { ModalHeader } from './ModalHeader';
 import { ModalHeading, ModalSubHeading } from './ModalHeading';
-import { ModalCloseButton } from './ModalCloseButton';
-import { ModalDialog } from './ModalDialog';
+import { ModalOverlay } from './ModalOverlay';
+import { ModalAnimate, ModalPosition, ModalProps } from './types';
 
 export const Modal: React.FC<ModalProps> = (props) => {
   const {
@@ -15,7 +15,7 @@ export const Modal: React.FC<ModalProps> = (props) => {
     size = 'lg',
     animate = 'zoom',
     position = 'center',
-    wFull,
+    wFull = true,
     hFull,
     title,
     subtitle,
@@ -35,14 +35,7 @@ export const Modal: React.FC<ModalProps> = (props) => {
       className={'p-4'}
       onOpenChange={(isOpen) => !isOpen && onClose()}
     >
-      <ModalContainer
-        size={size}
-        wFull={wFull}
-        hFull={hFull}
-        animate={animate}
-        position={position}
-        className={'w-full max-h-full'}
-      >
+      <ModalContainer size={size} wFull={wFull} hFull={hFull} animate={animate} position={position}>
         <ModalDialog position={position} overflowHidden={overflowHidden}>
           {({ close }) => (
             <>

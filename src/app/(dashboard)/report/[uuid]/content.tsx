@@ -107,7 +107,7 @@ export function DashboardReportContent(props: {
   } = props;
 
   const queryClient = useQueryClient();
-  const isSaving = queryClient.isMutating(getContentItemQueryKey(report?.id));
+  const isSaving = queryClient.isMutating({ mutationKey: getContentItemQueryKey(report?.id) });
 
   const updatedAt = report?.updatedAt ? Number(`${report?.updatedAt}000`) : null;
 

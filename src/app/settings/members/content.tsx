@@ -20,7 +20,7 @@ export function PageContent() {
   return (
     <>
       {addModal && <AddMemberModal onClose={() => setAddModal(false)} />}
-      <div className='flex flex-1 flex-col gap-y-2 sm:overflow-hidden sm:min-w-[640px]'>
+      <div className='flex flex-1 flex-col gap-y-2 overflow-hidden sm:min-w-[640px]'>
         {isSuccess ? (
           data.map((it) => (
             <MemberListItem key={it.memberId || it.inviteId} userInfo={userInfo} user={it} />

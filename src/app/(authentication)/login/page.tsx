@@ -1,7 +1,8 @@
 import React from 'react';
-import AuthenticationLayout from '#/src/components/auth/AuthenticationLayout';
 import AuthenticationFlow from '#/src/components/auth/AuthenticationFlow';
 import { AuthenticationFlowType } from '#/src/components/auth/AuthenticationFlowType';
+import AuthenticationLayout from '#/src/components/auth/AuthenticationLayout';
+import { AuthLoading } from '#/src/components/auth/AuthLoading';
 import { NavAnchor } from '#/src/components/NavAnchor';
 
 interface PageProps {

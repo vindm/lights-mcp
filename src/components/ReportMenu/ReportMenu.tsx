@@ -30,7 +30,7 @@ export default function ReportMenu() {
   const [initialOpen, setInitialOpen] = useState<(string | number)[]>();
 
   const { mutate: updateChildren } = useUpdateContentItemChildren();
-  const { closeSidebar } = useContext(LayoutContext);
+  const { setSidebarOpen } = useContext(LayoutContext);
 
   const [inited, setInited] = useState(false);
   useEffect(() => setInited(true), []);
@@ -44,7 +44,7 @@ export default function ReportMenu() {
     isContentItemCreating
   } = useContentItems({
     onCreated: (data) => {
-      closeSidebar();
+      setSidebarOpen(false)();
       if (!data.isFolder) {
         navigate.push('/report/' + data.id);
       } else {

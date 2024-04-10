@@ -4,8 +4,8 @@ import React from 'react';
 import { serverFetch } from '#/src/api/serverFetch';
 import { WithUserAuthRequired } from '#/src/api/session/user';
 import { getSessionWorkspace } from '#/src/api/session/workspace';
+import SelectWorkspaceScreen from '#/src/components/auth/steps/SelectWorkspaceScreen';
 import PageLayout from '#/src/components/Page/PageLayout/PageLayout';
-import SelectWorkspaceScreen from '#/src/components/workspace/SelectWorkspaceScreen';
 import {
   AdAccountsQueryKey,
   getAdAccountsQueryKey,

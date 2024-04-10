@@ -13,14 +13,14 @@ const InteractiveComponent: React.FC<InteractiveComponentProps> = ({ to, text, i
     className: 'flex-1 text-black text-sm truncate'
   };
 
-  const { closeSidebar } = useContext(LayoutContext);
+  const { setSidebarOpen } = useContext(LayoutContext);
 
   if (isFolder) {
     return <div {...commonProps}>{text}</div>;
   }
 
   return (
-    <Link href={to || ''} {...commonProps} onClick={closeSidebar}>
+    <Link href={to || ''} {...commonProps} onClick={() => setSidebarOpen(false)}>
       <div className='absolute inset-0' />
       {text}
     </Link>

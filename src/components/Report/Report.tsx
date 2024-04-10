@@ -43,7 +43,7 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
 
   return (
     <div>
-      <div className='mt-10 flex items-start p-2m'>
+      <div className='mt-6 sm:mt-10 flex items-start p-2m'>
         <ReportFilters
           adAccounts={adAccounts}
           model={model}

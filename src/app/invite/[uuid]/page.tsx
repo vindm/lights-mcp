@@ -1,14 +1,15 @@
 'use client';
 
-import AuthenticationLayout, { AuthLoading } from '#/src/components/auth/AuthenticationLayout';
-import React, { useCallback, useEffect } from 'react';
-import { useAcceptInvite, useGetInvite } from '#/src/api/invite';
-import { useRouter } from 'next/navigation';
-import { Alert } from '#/packages/ui';
+import { getCurrentUser } from '@aws-amplify/auth';
 import { ExclamationCircleIcon } from '@heroicons/react/20/solid';
 import { fetchAuthSession } from 'aws-amplify/auth';
+import { useRouter } from 'next/navigation';
+import React, { useCallback, useEffect } from 'react';
+import { Alert } from '#/packages/ui';
+import { useAcceptInvite, useGetInvite } from '#/src/api/invite';
 import { getInviteUrl } from '#/src/app/invite/[uuid]/getInviteUrl';
-import { getCurrentUser } from '@aws-amplify/auth';
+import AuthenticationLayout from '#/src/components/auth/AuthenticationLayout';
+import { AuthLoading } from '#/src/components/auth/AuthLoading';
 
 interface PageProps {
   params: { uuid: string };

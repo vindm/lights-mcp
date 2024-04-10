@@ -5,6 +5,7 @@ import React, { ReactNode, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
 import { Alert, FormField, TextInput } from '#/packages/ui';
 import { AuthProvider, useAnalytics } from '#/src/app/analytics';
+import { AuthRedirecting } from '#/src/components/auth/AuthRedirecting';
 import { FacebookButton } from '#/src/components/auth/FacebookButton';
 import { GoogleButton } from '#/src/components/auth/GoogleButton';
 import { Separator } from '#/src/components/auth/Separator';
@@ -52,7 +53,7 @@ export function LoginForm(props: LoginFormProps) {
 
   return (
     <>
-      <form className='flex flex-col gap-y-4 mt-14' onSubmit={handleSubmit(onSubmit)}>
+      <form className='flex flex-col gap-y-4 mt-2' onSubmit={handleSubmit(onSubmit)}>
         <FormField id={'email'}>
           <TextInput
             id='email'

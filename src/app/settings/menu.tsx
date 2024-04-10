@@ -9,7 +9,7 @@ import WorkspaceDropdown from '#/src/components/workspace/WorkspaceDropdown';
 
 export const SettingsSidebarMenu = () => {
   return (
-    <nav className='flex flex-1 flex-col'>
+    <nav className='flex flex-1 flex-col overflow-hidden'>
       <ul role='list' className='space-y-1 flex grow flex-col gap-2 mx-6'>
         <div className='text-xs font-semibold leading-6 text-gray-400 mt-2'>Profile</div>
         <MenuItem icon={UserCircleIcon} name='My profile' href='/settings/profile' />

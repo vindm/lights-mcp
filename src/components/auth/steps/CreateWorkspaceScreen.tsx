@@ -1,8 +1,8 @@
 'use client';
 import { useEffect } from 'react';
 import { useAnalytics } from '#/src/app/analytics';
-import { CreateWorkspaceForm } from './CreateWorkspaceForm';
-import AuthenticationLayout from '../auth/AuthenticationLayout';
+import { CreateWorkspaceForm } from '../../workspace/CreateWorkspaceForm';
+import AuthenticationLayout from '../AuthenticationLayout';
 
 export default function CreateWorkspaceScreen(props) {
   const { track } = useAnalytics();

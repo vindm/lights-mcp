@@ -10,15 +10,15 @@ export type ModalOverlayProps = BaseModalOverlayProps;
 export const ModalOverlay: React.FC<ModalOverlayProps> = (props) => (
   <BaseModalOverlay
     {...props}
-    className={({ isEntering, isExiting }) =>
+    className={({ isEntering, isExiting, state }) =>
       classNames(
-        props.className,
         'fixed inset-0 z-40 overflow-y-auto min-h-full',
         'flex text-center bg-gray-500/75 backdrop-blur-sm',
         {
-          'animate-in fade-in duration-300 ease-out': isEntering,
-          'animate-out fade-out duration-200 ease-in': isExiting
-        }
+          'bg-gray-500/75 backdrop-blur-sm duration-300': state.isOpen || isExiting,
+          'bg-gray-500/0 backdrop-blur-0 duration-150': !state.isOpen || isEntering
+        },
+        props.className
       )
     }
   />

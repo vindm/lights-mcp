@@ -26,7 +26,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
   const { data } = useWorkspacesQuery({});
 
   const [workspace, setWorkspace] = useWorkspace();
-  const { closeSidebar } = useContext(LayoutContext);
+  const { setSidebarOpen } = useContext(LayoutContext);
 
   const menuItems = useMemo(
     () =>
@@ -42,7 +42,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
                 <AvatarInitials id={hashToId(it.id)} size={'sm'} name={it?.name} />
               ),
               onClick: () => {
-                closeSidebar();
+                setSidebarOpen(false);
                 navigate.replace('/');
                 setWorkspace(it);
               }
