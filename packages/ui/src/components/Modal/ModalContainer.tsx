@@ -14,6 +14,41 @@ export interface ModalContainerProps {
   className?: string;
   children: ReactNode;
 }
+
+export const ModalContainer: React.FC<ModalContainerProps> = (props) => {
+  const {
+    size,
+    position = 'center',
+    animate = 'zoom',
+    width,
+    wFull,
+    hFull,
+    className,
+    ...rest
+  } = props;
+
+  return (
+    <BaseModal
+      {...rest}
+      style={{ width }}
+      className={({ isEntering, isExiting }) =>
+        classNames(
+          modalContainerClassNames({
+            size,
+            wFull,
+            hFull,
+            position,
+            animate,
+            isEntering: Boolean(animate) && isEntering,
+            isExiting: Boolean(animate) && isExiting
+          }),
+          className
+        )
+      }
+    />
+  );
+};
+
 const slideAnimation: Record<ModalPosition, ComposeAnimationVariantConfig | null> = {
   left: ['slide-in-from-left', 'slide-out-to-left'],
   right: ['slide-in-from-right', 'slide-out-to-right'],
@@ -22,8 +57,8 @@ const slideAnimation: Record<ModalPosition, ComposeAnimationVariantConfig | null
   center: null
 };
 
-const modalContainer = tv({
-  base: 'absolute overflow-hidden align-middle text-left max-w-full max-h-full',
+const modalContainerClassNames = tv({
+  base: 'absolute overflow-hidden align-middle text-left max-w-full max-h-full transition-none',
   variants: {
     size: {
       sm: 'sm:max-w-sm',
@@ -55,16 +90,26 @@ const modalContainer = tv({
       zoom: ''
     },
     isEntering: {
-      true: 'animate-in duration-300 ease-in-out'
+      true: 'animate-in duration-300 ease-out'
     },
     isExiting: { true: 'animate-out duration-150 ease-in' }
   },
   compoundVariants: [
+    {
+      position: ['right', 'left'],
+      hFull: true,
+      className: 'top-0 translate-y-0'
+    },
+    {
+      position: ['top', 'bottom'],
+      wFull: true,
+      className: 'left-0 translate-x-0'
+    },
     ...composeAnimationVariants(
       {
         animate: 'fade'
       },
-      ['opacity-1', 'opacity-0']
+      ['fade-in', 'fade-out']
     ),
     ...composeAnimationVariants(
       {
@@ -85,37 +130,3 @@ const modalContainer = tv({
       .flat()
   ]
 });
-
-export const ModalContainer: React.FC<ModalContainerProps> = (props) => {
-  const {
-    size,
-    position = 'center',
-    animate = 'zoom',
-    width,
-    wFull,
-    hFull,
-    className,
-    ...rest
-  } = props;
-
-  return (
-    <BaseModal
-      {...rest}
-      style={{ width }}
-      className={({ isEntering, isExiting }) =>
-        classNames(
-          modalContainer({
-            size,
-            wFull,
-            hFull,
-            position,
-            animate,
-            isEntering: Boolean(animate) && isEntering,
-            isExiting: Boolean(animate) && isExiting
-          }),
-          className
-        )
-      }
-    />
-  );
-};

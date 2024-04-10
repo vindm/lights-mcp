@@ -13,7 +13,7 @@ export const MobileSidebar: React.FC<{
   return (
     <SidebarOverlay isDismissable className={'top-16'}>
       <SidebarContainer
-        width={'100%'}
+        wFull
         position={'top'}
         className={'max-h-[calc(100vh-8rem)] left-0 -translate-x-0'}
       >

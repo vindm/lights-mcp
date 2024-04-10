@@ -7,7 +7,7 @@ import { ModalDialog } from './ModalDialog';
 import { ModalHeader } from './ModalHeader';
 import { ModalHeading, ModalSubHeading } from './ModalHeading';
 import { ModalOverlay } from './ModalOverlay';
-import { ModalAnimate, ModalPosition, ModalProps } from './types';
+import { ModalProps } from './types';
 
 export const Modal: React.FC<ModalProps> = (props) => {
   const {

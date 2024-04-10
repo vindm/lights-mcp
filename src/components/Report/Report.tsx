@@ -56,7 +56,7 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
         <ChartLayout isLoading={true} isInitialLoading={isSSR} height={450} />
       )}
 
-      {width && breakdownModalData ? (
+      {width ? (
         <AdBreakdownReportSidebar
           id={id}
           modelValue={modelData}
