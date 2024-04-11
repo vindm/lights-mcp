@@ -1,4 +1,4 @@
-import { Summary } from '#/src/components/visualizations/AdBreakdownTable/summary/useTableSummary';
+import { Summary } from '#/src/components/visualizations/AdBreakdownTable/summary/useSummaryQuery';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { Breakdown } from '#/src/types/Breakdown';
 import { FieldGoalDirection, ModelField } from '#/src/types/ModelField';

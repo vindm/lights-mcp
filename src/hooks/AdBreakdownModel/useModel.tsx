@@ -1,4 +1,5 @@
 import { Dispatch, SetStateAction, useMemo } from 'react';
+import { useModelHashes } from '#/src/hooks/AdBreakdownModel/useModelHashes';
 import { getAxisColumns } from '#/src/hooks/AdBreakdownModel/utils/axisColumns';
 import { getAdBreakdownResultQueryHash } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryHash';
 import {
@@ -7,7 +8,7 @@ import {
   AdBreakdownSpecs,
   AxisAssignment
 } from '#/src/types/AdBreakdownModel';
-import type { ChartType } from '#/src/types/ChartType';
+import { ChartType } from '#/src/types/ChartType';
 import type { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
 import { createModel } from './createModel';
 import { compileDynamicResultRequestBody, shouldIncludeThumbnail } from './utils';
@@ -20,6 +21,7 @@ export const useModel = (props: {
   const { id, value, setValue } = props;
 
   const model = useMemo<AdBreakdownModelSetters>(() => createModel(setValue), [setValue]);
+  const hashes = useModelHashes(value);
 
   const includeThumbnail = () => shouldIncludeThumbnail(value.config.breakdown);
 
@@ -34,8 +36,8 @@ export const useModel = (props: {
   const compileModalConfigHash = (viz: ChartType, modelData = value) =>
     getAdBreakdownResultQueryHash(modelData, viz);
 
-  return useMemo<AdBreakdownModel>(
-    () => ({
+  return useMemo<AdBreakdownModel>(() => {
+    return {
       id,
       modelData: value,
       ...model,
@@ -43,8 +45,9 @@ export const useModel = (props: {
       includeThumbnail,
       getAxisColumns: getModelAxisColumns,
       compileDynamicResultRequestBody: compileModelDynamicResultRequestBody,
-      compileModalConfigHash
-    }),
-    [id, value, model]
-  );
+      compileModalConfigHash,
+
+      ...hashes
+    };
+  }, [id, value, model]);
 };

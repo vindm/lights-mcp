@@ -94,8 +94,6 @@ export const compileDynamicVizResultRequestBody = (
     fields: modelData.visualizations[selectedChart].columns,
     config: {
       adsAccountId: modelData.config.adsAccountId,
-      pageNumber: 0,
-      pageSize: 8,
       filters: [
         ...(modelData.config.dynamicFilters || []),
         modelData.config.selectedRows

@@ -1,7 +1,7 @@
 import React from 'react';
 import { classNames } from '#/packages/ui';
 import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
-import { FieldSummary } from '#/src/components/visualizations/AdBreakdownTable/summary/useTableSummary';
+import { FieldSummary } from '#/src/components/visualizations/AdBreakdownTable/summary/useSummaryQuery';
 import {
   TableCell,
   TableCellProps

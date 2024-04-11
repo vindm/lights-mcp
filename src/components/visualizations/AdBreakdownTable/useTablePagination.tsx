@@ -1,47 +1,10 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useCallback, useMemo } from 'react';
-import httpClient from '#/src/api/backendHttpClient';
-import { useModelRequestData } from '#/src/queries/useAdBreakdownResultQuery';
-import { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
+import { useCallback } from 'react';
+import { usePaginationMetaQuery } from '#/src/components/visualizations/AdBreakdownTable/pagination/usePaginationMetaQuery';
+import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 
 export type TablePaginationState = {
   pageIndex: number;
   pageSize: number;
-};
-
-export type PaginationMeta = {
-  maxPage: number;
-  count: number;
-};
-
-const usePaginationMetaQuery = (props: { model: AdBreakdownModel; isPublic?: boolean }) => {
-  const { model, isPublic } = props;
-
-  const { requestData } = useModelRequestData(
-    model,
-    ChartType.TABLE,
-    useMemo<AdBreakdownSpecs>(
-      () => ({
-        ...model.modelData,
-        pagination: { pageSize: model.modelData.pagination?.pageSize || 20, pageNumber: 0 }
-      }),
-      [model.modelData]
-    )
-  );
-
-  console.log(isPublic);
-
-  return useQuery<PaginationMeta>({
-    queryKey: ['pagination-meta', model.id, requestData, isPublic],
-    queryFn: ({ queryKey }) => {
-      return httpClient.post(
-        `/content-item/${queryKey[3] ? 'public-key/' : ''}${queryKey[1]}/pagination-meta`,
-        queryKey[2]
-      );
-    },
-    placeholderData: keepPreviousData
-  });
 };
 
 export const useTablePagination = (props: { model: AdBreakdownModel; isPublic?: boolean }) => {

@@ -18,11 +18,9 @@ import {
 import { MetricCard } from '#/src/components/metrics/MetricCard';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { Thumbnail } from '#/src/components/Thumbnail';
+import { PaginationMeta } from '#/src/components/visualizations/AdBreakdownTable/pagination/usePaginationMetaQuery';
 import { clusterClassNames } from '#/src/components/visualizations/AdBreakdownTable/summary/clusterClassNames';
-import {
-  PaginationMeta,
-  TablePaginationState
-} from '#/src/components/visualizations/AdBreakdownTable/useTablePagination';
+import { TablePaginationState } from '#/src/components/visualizations/AdBreakdownTable/useTablePagination';
 import {
   useColumnsColorScale,
   useRowsColorScale
@@ -37,11 +35,11 @@ import { ColResizer } from './ColResizer';
 import { ColSorter } from './ColSorter';
 import { AllItemsSelectionCheckbox, ItemSelectionCheckbox } from './ItemSelectionCheckbox';
 import { MeasurementSelectionCheckbox } from './MeasurementSelectionCheckbox';
+import { TablePagination } from './pagination/TablePagination';
 import { Summary } from './summary/calcSummary';
 import { TableCellSummaryTip } from './summary/TableCellSummaryTip';
 import { TableSummaryCell } from './summary/TableSummaryCell';
 import { TableCell } from './TableCell';
-import { TablePagination } from './TablePagination';
 import { useTableRowsSelection } from './useTableRowsSelection';
 import { ColumnMeta, getHeaderSize } from './utils';
 

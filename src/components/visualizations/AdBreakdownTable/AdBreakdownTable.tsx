@@ -9,9 +9,9 @@ import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBre
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { Breakdown } from '#/src/types/Breakdown';
 import type { ModelField } from '#/src/types/ModelField';
-import { useTableSummary } from './summary/useTableSummary';
 import { Table } from './Table';
 import { useTableSort } from './useTableSort';
+import { useTableSummary } from './useTableSummary';
 import {
   ColumnMeta,
   buildPlaceholderDataFields,

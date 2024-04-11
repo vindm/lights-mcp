@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { MenuKey } from '#/packages/ui';
-import { getSelectedRows } from '#/src/components/visualizations/useTableQueryResult';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import {
   AdBreakdownModel,
@@ -64,12 +63,8 @@ export const useVisualizationQueryResult = (props: {
 } => {
   const { model, type = model.modelData.config.selectedVisualization, disabled, getKeys } = props;
 
-  const {
-    data: result,
-    isLoading: isDataLoading,
-    isError
-  } = useAdBreakdownResultQuery(model, type, {
-    // enabled: Boolean(model.modelData.config.selectedRows?.length),
+  const { data: result, isLoading: isDataLoading } = useAdBreakdownResultQuery(model, type, {
+    enabled: Boolean(model.modelData.config.selectedRows?.length),
     public: disabled
   });
 
@@ -105,33 +100,6 @@ export const useVisualizationQueryResult = (props: {
       setIsLoading(false);
     }
   }, [queryResult]);
-
-  const selectedRows = model.modelData.config?.selectedRows;
-
-  const lastResponseItems = useRef<string>(selectedRows?.join(' | ') || '');
-  useEffect(() => {
-    if (isLoading || (!queryResult && !isError)) {
-      return;
-    }
-
-    const nextSelectedRows = getSelectedRows(
-      queryResult || [],
-      model.modelData.config.breakdown,
-      model.modelData.config.sort[0],
-      8,
-      lastResponseItems
-    );
-
-    if (
-      !(model.modelData.config?.selectedRows?.length === 0 && nextSelectedRows.length === 0) &&
-      !(nextSelectedRows.join(' | ') === model.modelData.config?.selectedRows?.join(' | '))
-    ) {
-      // debugger;
-      model.setSelectedRows(nextSelectedRows);
-    }
-
-    lastResponseItems.current = nextSelectedRows.join(' | ');
-  }, [queryResult, isLoading]);
 
   return {
     ...state,

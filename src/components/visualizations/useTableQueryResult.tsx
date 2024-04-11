@@ -1,6 +1,5 @@
-import { MutableRefObject, useRef } from 'react';
+import { MutableRefObject, useEffect, useRef } from 'react';
 import { useIsSSR } from 'react-aria';
-import { useTablePagination } from '#/src/components/visualizations/AdBreakdownTable/useTablePagination';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import type { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
@@ -27,24 +26,26 @@ export const useTableQueryResult = (props: {
     keepPreviousData: true
   });
 
-  // useEffect(() => {
-  //   if (isLoading || (!data && !isError)) {
-  //     return;
-  //   }
-  //
-  //   const nextSelectedRows = getSelectedRows(
-  //     data,
-  //     model.modelData.config.breakdown,
-  //     model.modelData.config.sort[0],
-  //     defaultSelectedCount,
-  //     lastResponseItems
-  //   );
-  //
-  //   if (!(model.modelData.config?.selectedRows?.length === 0 && nextSelectedRows.length === 0)) {
-  //     debugger;
-  //     model.setSelectedRows(nextSelectedRows);
-  //   }
-  // }, [data, isLoading]);
+  useEffect(() => {
+    if (isLoading || (!data && !isError)) {
+      return;
+    }
+
+    const nextSelectedRows = getSelectedRows(
+      data?.result || [],
+      model.modelData.config.breakdown,
+      model.modelData.config.sort[0],
+      defaultSelectedCount,
+      lastResponseItems
+    );
+
+    if (
+      !(model.modelData.config?.selectedRows?.length === 0 && nextSelectedRows.length === 0) &&
+      !(nextSelectedRows.join(' | ') === model.modelData.config?.selectedRows?.join(' | '))
+    ) {
+      model.setSelectedRows(nextSelectedRows);
+    }
+  }, [data, isLoading]);
 
   return {
     data: data?.result,

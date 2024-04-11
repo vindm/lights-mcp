@@ -2,10 +2,10 @@ import { UseQueryResult, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AxiosError } from 'axios';
 import { useEffect, useMemo, useRef } from 'react';
 import httpClient from '#/src/api/backendHttpClient';
-import { getAdBreakdownResultQueryHash } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryHash';
 import { getContentItemByPublicKeyQueryKey } from '#/src/queries/useContentItemByPublicKeyQuery';
 import { getContentItemQueryKey } from '#/src/queries/useContentItemQuery';
-import type { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import { DynamicAdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { ChartType } from '#/src/types/ChartType';
 import type { ContentItem, ContentItemByPublicKey } from '#/src/types/ContentItem';
@@ -17,26 +17,6 @@ import { getAdBreakdownResultQueryKeyByPublicKey } from './getAdBreakdownResultQ
 import { getAdBreakdownResultQueryUrl } from './getAdBreakdownResultQueryUrl';
 import { getAdBreakdownResultQueryUrlByPublicKey } from './getAdBreakdownResultQueryUrlByPublicKey';
 import { useQueryResultPusher } from './useQueryResultPusher';
-
-export const useModelRequestData = (
-  model: AdBreakdownModel,
-  selectedChart: ChartType = model.modelData?.config.selectedVisualization,
-  modelData: AdBreakdownSpecs = model.modelData
-) => {
-  const hash = useMemo(
-    () => model.compileModalConfigHash(selectedChart, modelData),
-    [modelData, selectedChart]
-  );
-  const requestData = useMemo(
-    () => model.compileDynamicResultRequestBody(selectedChart, modelData),
-    [hash, selectedChart]
-  );
-
-  return {
-    hash,
-    requestData
-  };
-};
 
 export function useAdBreakdownResultQuery(
   model: AdBreakdownModel,
@@ -61,15 +41,19 @@ export function useAdBreakdownResultQuery(
 
   const enabled = hasModalData && opts?.enabled !== false && Boolean(report?.specs);
 
-  const getQueryKey = opts?.public
-    ? getAdBreakdownResultQueryKeyByPublicKey
-    : getAdBreakdownResultQueryKey;
+  const hash =
+    selectedChart === ChartType.TABLE ? model.tableConfigHash : model.visualizationConfigHash;
 
-  const { requestData } = useModelRequestData(model, selectedChart);
-  const queryKey = useMemo(
-    () => getQueryKey(model.id, selectedChart, requestData),
-    [model.id, selectedChart, requestData]
+  const requestData = useMemo<DynamicAdBreakdownSpecs>(
+    () => model.compileDynamicResultRequestBody(selectedChart, model.modelData),
+    [hash, selectedChart]
   );
+
+  const queryKey = useMemo(() => {
+    return opts?.public
+      ? getAdBreakdownResultQueryKeyByPublicKey(model.id, selectedChart, requestData)
+      : getAdBreakdownResultQueryKey(model.id, selectedChart, requestData);
+  }, [opts?.public, model.id, selectedChart, requestData]);
 
   const query = useQuery<
     AdBreakdownResult,
