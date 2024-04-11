@@ -28,7 +28,8 @@ export const useTablePagination = (props: { model: AdBreakdownModel; isPublic?: 
           : pagination;
 
       model.setPagination({
-        pageNumber: newPagination.pageIndex || 0,
+        pageNumber:
+          (newPagination.pageSize === modelPagination.pageSize && newPagination.pageIndex) || 0,
         pageSize: newPagination.pageSize
       });
     },

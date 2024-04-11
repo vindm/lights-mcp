@@ -4,15 +4,16 @@ import { Breakdown } from '#/src/types/Breakdown';
 import { FieldGoalDirection, ModelField } from '#/src/types/ModelField';
 import { kMeans } from './kMeans';
 
+export type TableSummaryTop = Record<string, any> & {
+  diff: number;
+  cluster: number;
+};
 export type TableSummary = Record<
   ModelField['propertyName'],
   ModelField & {
     sum: number;
     avg: number;
-    top: Record<string, any> & {
-      diff: number;
-      cluster: number;
-    };
+    top: TableSummaryTop[];
   }
 >;
 

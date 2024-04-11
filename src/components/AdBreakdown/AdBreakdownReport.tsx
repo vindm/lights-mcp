@@ -1,7 +1,7 @@
-import React, { useCallback, useState } from 'react';
 import { ParentSize } from '@visx/responsive';
-import { ReportVisualizations } from '#/src/components/Report/ReportVisualizations';
+import React, { useCallback, useState } from 'react';
 import { AdCreativesModal } from '#/src/components/AdCreative/AdCreativesModal';
+import { ReportVisualizations } from '#/src/components/Report/ReportVisualizations';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 
 export const AdBreakdownReport: React.FC<{
@@ -33,6 +33,7 @@ export const AdBreakdownReport: React.FC<{
       <ParentSize>
         {(parent) => (
           <ReportVisualizations
+            id={'breakdown-report'}
             model={model}
             disabled={disabled}
             countAdId={countAdId}

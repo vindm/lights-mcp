@@ -20,7 +20,8 @@ export const MeasurementSelectionCheckbox: React.FC<
 
   const selectionIndex = selectedColumns.indexOf(itemId);
   const isSelected = selectionIndex >= 0;
-  const isDisabled = props.isDisabled || (!isSelected && selectedColumns.length >= selectionLimit);
+  const isNotAllowed = !isSelected && selectedColumns.length >= selectionLimit;
+  const isDisabled = props.isDisabled || isNotAllowed;
 
   const measurementColor = isSelected ? rest.color : 'primary-5';
   const tooltipId = `item-selection-checkbox-${itemId}`;
@@ -50,7 +51,7 @@ export const MeasurementSelectionCheckbox: React.FC<
           onChange={handleChange}
         />
       </Skeleton>
-      {isDisabled && !props.isDisabled ? (
+      {isNotAllowed ? (
         <Tooltip place={'top'} positionStrategy={'fixed'} id={tooltipId}>
           {/*{isSelected ? 'Uncheck to remove from visualizations' : 'Check to add to visualizations'}*/}
           Only {limit} metrics can be selected

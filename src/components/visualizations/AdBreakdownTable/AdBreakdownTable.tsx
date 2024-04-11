@@ -25,6 +25,7 @@ const columnHelper = createColumnHelper<any>();
 const excludedDimensions = ['countAdId', 'thumbnailUrl', 'largeThumbnailUrl'];
 
 export interface AdBreakdownTableProps {
+  id: string;
   disabled?: boolean;
   model: AdBreakdownModel;
   modelFields?: ModelField[];
@@ -41,6 +42,7 @@ export interface AdBreakdownTableProps {
 
 export function AdBreakdownTable(props: AdBreakdownTableProps) {
   const {
+    id,
     model,
     modelFields,
     measurementOptions,
@@ -58,6 +60,15 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   const modelData = model.modelData;
   const modelColumns = modelData.columns;
   const selectedRows = modelData.config.selectedRows;
+  const selectedVisualization = modelData.config.selectedVisualization;
+  const pagination = modelData.pagination;
+  const breakdown = modelData.config.breakdown;
+
+  const setModelColumns = model.setColumns;
+  const setAxisColumns = model.setAxisColumns;
+  const getAxisColumns = model.getAxisColumns;
+  const setSelectedRows = model.setSelectedRows;
+  const includeThumbnail = model.includeThumbnail();
 
   const dataFields = useMemo<ModelField[]>(() => {
     const fields: AdBreakdownSpecsColumn['propertyName'][] = modelColumns
@@ -121,35 +132,34 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     isPublic: disabled
   });
 
-  const setModelColumns = model.setColumns;
-  const setAxisColumns = model.setAxisColumns;
-  const getAxisColumns = model.getAxisColumns;
-  const setSelectedRows = model.setSelectedRows;
-  const includeThumbnail = model.includeThumbnail();
-
   if (!isLoading && !queryResult && Boolean(selectedRows)) {
     return null;
   }
 
   return (
     <Table
-      modelData={modelData}
-      columns={columns}
+      id={id}
+      breakdown={breakdown}
+      modelColumns={modelColumns}
+      queryResult={queryResult}
       placeholderData={placeholderData}
       sortConfig={sortConfig}
       onSortChange={handleSortChange}
+      pagination={pagination}
       paginationMeta={paginationMeta}
       onPaginationChange={handlePaginationChange}
+      columns={columns}
       summary={summary}
       width={width}
       disabled={disabled}
       isLoading={isLoading}
-      queryResult={queryResult}
       showPlaceholder={showPlaceholder}
       showHeaderPlaceholder={showHeaderPlaceholder}
       measurementOptions={measurementOptions}
+      selectedRows={selectedRows}
       selectedRowsLimit={selectedRowsLimit}
       selectedColumnsLimit={selectedColumnsLimit}
+      selectedVisualization={selectedVisualization}
       setModelColumns={setModelColumns}
       setAxisColumns={setAxisColumns}
       getAxisColumns={getAxisColumns}

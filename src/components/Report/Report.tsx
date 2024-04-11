@@ -1,16 +1,16 @@
 'use client';
 import React, { useCallback, useState } from 'react';
 import { useIsSSR } from 'react-aria';
-import type { AdsAccount } from '#/src/types/Workspace';
-import type { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
-import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import { usePageMainSize } from '#/src/components/Page/PageLayout/PageMain';
-import { useAdBreakdownModel } from '#/src/hooks/AdBreakdownModel/useAdBreakdownModel';
 import { AdCreativesModal } from '#/src/components/AdCreative/AdCreativesModal';
+import { usePageMainSize } from '#/src/components/Page/PageLayout/PageMain';
 import { ChartLayout } from '#/src/components/visualizations/ChartLayout';
-import AdBreakdownReportSidebar from '../AdBreakdown/AdBreakdownReportSidebar';
+import { useAdBreakdownModel } from '#/src/hooks/AdBreakdownModel/useAdBreakdownModel';
+import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import type { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
+import type { AdsAccount } from '#/src/types/Workspace';
 import { ReportFilters } from './ReportFilters';
 import { ReportVisualizations } from './ReportVisualizations';
+import AdBreakdownReportSidebar from '../AdBreakdown/AdBreakdownReportSidebar';
 
 interface ReportProps {
   id: ContentItem['id'] | ContentItemPublicKey;
@@ -78,6 +78,7 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
       ) : null}
       {width ? (
         <ReportVisualizations
+          id={'report'}
           model={model}
           loading={loading}
           disabled={disabled}

@@ -10,6 +10,7 @@ import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 
 export const ReportVisualizations: React.FC<{
+  id: string;
   model: AdBreakdownModel;
   loading?: boolean;
   disabled?: boolean;
@@ -20,6 +21,7 @@ export const ReportVisualizations: React.FC<{
   openMedia?: (data: any) => void;
 }> = (props) => {
   const {
+    id,
     model,
     loading: isReportLoading,
     disabled,
@@ -38,8 +40,6 @@ export const ReportVisualizations: React.FC<{
 
   const {
     data: queryResult,
-    pagination,
-    handlePaginationChange,
     isError,
     isLoading,
     selectedRowsLimit,
@@ -53,6 +53,7 @@ export const ReportVisualizations: React.FC<{
     <div>
       {selectedVisualization === ChartType.BAR && !isReportLoading && (
         <BarChart
+          id={id}
           model={model}
           modelFields={modelFields}
           measurementOptions={measurementOptions}
@@ -69,6 +70,7 @@ export const ReportVisualizations: React.FC<{
 
       {selectedVisualization === ChartType.LINE && !isReportLoading && (
         <LineChart
+          id={id}
           model={model}
           modelFields={modelFields}
           measurementOptions={measurementOptions}
@@ -84,6 +86,7 @@ export const ReportVisualizations: React.FC<{
 
       {selectedVisualization === ChartType.GALLERY && !isReportLoading && (
         <GalleryChart
+          id={id}
           model={model}
           modelFields={modelFields}
           measurementOptions={measurementOptions}
@@ -99,6 +102,7 @@ export const ReportVisualizations: React.FC<{
 
       <div className='mt-6 -mr-10'>
         <AdBreakdownTable
+          id={id}
           model={model}
           modelFields={modelFields}
           measurementOptions={measurementOptions}
@@ -106,8 +110,6 @@ export const ReportVisualizations: React.FC<{
           isLoading={isLoading}
           selectedRowsLimit={selectedRowsLimit}
           selectedColumnsLimit={selectedColumnsLimit}
-          pagination={pagination}
-          onPaginationChange={handlePaginationChange}
           width={width}
           disabled={disabled}
           countAdId={countAdId}

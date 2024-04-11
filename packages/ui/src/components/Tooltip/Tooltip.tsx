@@ -33,9 +33,18 @@ export const Tooltip: React.FC<TooltipProps> = ({
     </BaseTooltip>
   ) : null;
 
-export const TooltipTitle = (props) => (
-  <h3 className={'truncate text-sm font-semibold'}>{props.children}</h3>
+export const TooltipTitle: React.FC<React.ComponentProps<'h3'>> = (props) => (
+  <h3 className={classNames('truncate text-sm font-semibold', props.className)}>
+    {props.children}
+  </h3>
 );
-export const TooltipBody = (props) => (
-  <p className={'max-w-full whitespace-break-spaces text-start font-medium'}>{props.children}</p>
+export const TooltipBody: React.FC<React.ComponentProps<'p'>> = (props) => (
+  <p
+    className={classNames(
+      'max-w-full whitespace-break-spaces text-start font-medium',
+      props.className
+    )}
+  >
+    {props.children}
+  </p>
 );

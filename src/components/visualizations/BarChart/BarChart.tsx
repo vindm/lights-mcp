@@ -32,6 +32,7 @@ import {
 } from '../utils';
 
 type BarChartProps = {
+  id: string;
   model: AdBreakdownModel;
   modelFields?: ModelField[];
   measurementOptions?: MetricsDropdownOption[];

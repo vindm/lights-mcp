@@ -19,6 +19,7 @@ import { usePlaceholder } from './usePlaceholder';
 import { ChartLayout } from '../ChartLayout';
 
 type GalleryChartProps = {
+  id: string;
   model: AdBreakdownModel;
   modelFields?: ModelField[];
   measurementOptions?: MetricsDropdownOption[];
