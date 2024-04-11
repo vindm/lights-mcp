@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query/build/modern/index';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import httpClient from '#/src/api/backendHttpClient';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
