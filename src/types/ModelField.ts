@@ -9,6 +9,11 @@ export enum FieldRenderFormat {
   FLOAT = 'FLOAT'
 }
 
+export enum FieldGoalDirection {
+  HIGHER = 'HIGHER',
+  LOWER = 'LOWER'
+}
+
 export interface ModelField {
   propertyName: string;
   name: string;
@@ -16,6 +21,7 @@ export interface ModelField {
   description?: string;
   fieldType: ModelFieldType;
   aggregationType?: 'SUM';
+  goalDirection: FieldGoalDirection;
   sql: string;
   visible: boolean;
   renderFormat: FieldRenderFormat;

@@ -1,40 +1,36 @@
 'use client';
-import { useQuery } from '@tanstack/react-query';
 import { createColumnHelper } from '@tanstack/react-table';
-import { useFlag } from '@unleash/nextjs';
-import React, { useCallback, useMemo } from 'react';
-import httpClient from '#/src/api/backendHttpClient';
+import React, { useMemo } from 'react';
 import { getMetricCardDataFromField } from '#/src/components/metrics/MetricCard';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
+import { useTablePagination } from '#/src/components/visualizations/AdBreakdownTable/useTablePagination';
 import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
-import { ChartType } from '#/src/types/ChartType';
+import { Breakdown } from '#/src/types/Breakdown';
 import type { ModelField } from '#/src/types/ModelField';
 import { useSummary } from './summary/useSummary';
 import { Table } from './Table';
 import { useTableSort } from './useTableSort';
-import { buildPlaceholderDataFields, getFieldDefaultColumnSize, getPlaceholderData } from './utils';
+import {
+  ColumnMeta,
+  buildPlaceholderDataFields,
+  getFieldDefaultColumnSize,
+  getPlaceholderData
+} from './utils';
 import { DEFAULT_SELECTED_ITEMS_COUNT } from '../utils';
 
 const columnHelper = createColumnHelper<any>();
 
 const excludedDimensions = ['countAdId', 'thumbnailUrl', 'largeThumbnailUrl'];
 
-interface AdBreakdownTableProps {
+export interface AdBreakdownTableProps {
   disabled?: boolean;
   model: AdBreakdownModel;
   modelFields?: ModelField[];
   measurementOptions?: MetricsDropdownOption[];
   queryResult?: AdBreakdownResult['result'];
   isLoading: boolean;
-  pagination: {
-    pageNumber: number;
-    pageSize: number;
-    maxPage?: number;
-    total?: number;
-  };
-  onPaginationChange: (pagination: any) => void;
   selectedRowsLimit: number;
   selectedColumnsLimit: number;
   width: number;
@@ -50,8 +46,6 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     measurementOptions,
     queryResult,
     isLoading,
-    pagination,
-    onPaginationChange,
     selectedRowsLimit,
     selectedColumnsLimit,
     countAdId = DEFAULT_SELECTED_ITEMS_COUNT,
@@ -71,7 +65,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
         (column) =>
           ![
             ...excludedDimensions,
-            modelData.config.breakdown === 'assetType' ? null : 'assetType'
+            modelData.config.breakdown === Breakdown.ASSET_TYPE ? null : Breakdown.ASSET_TYPE
           ].includes(column.propertyName)
       )
       .map((column) => column.propertyName)
@@ -95,7 +89,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
             label: it.name,
             field: it,
             tip: getMetricCardDataFromField(it)
-          },
+          } as ColumnMeta,
           header: it.name,
           cell: (info) => {
             const value = info.getValue();
@@ -107,10 +101,9 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     [dataFields, width]
   );
 
-  const withSummary = useFlag('superads.table.summary');
   const summary = useSummary({
     model,
-    dataFields: withSummary ? dataFields : undefined,
+    dataFields: dataFields,
     queryResult
   });
 
@@ -123,6 +116,13 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   );
 
   const { sortConfig, handleSortChange } = useTableSort({ model });
+  const { paginationMeta, handlePaginationChange } = useTablePagination({ model });
+
+  const setModelColumns = model.setColumns;
+  const setAxisColumns = model.setAxisColumns;
+  const getAxisColumns = model.getAxisColumns;
+  const setSelectedRows = model.setSelectedRows;
+  const includeThumbnail = model.includeThumbnail();
 
   if (!isLoading && !queryResult && Boolean(selectedRows)) {
     return null;
@@ -130,13 +130,13 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
 
   return (
     <Table
-      model={model}
+      modelData={modelData}
       columns={columns}
       placeholderData={placeholderData}
       sortConfig={sortConfig}
       onSortChange={handleSortChange}
-      pagination={pagination}
-      onPaginationChange={onPaginationChange}
+      paginationMeta={paginationMeta}
+      onPaginationChange={handlePaginationChange}
       summary={summary}
       width={width}
       disabled={disabled}
@@ -147,6 +147,11 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
       measurementOptions={measurementOptions}
       selectedRowsLimit={selectedRowsLimit}
       selectedColumnsLimit={selectedColumnsLimit}
+      setModelColumns={setModelColumns}
+      setAxisColumns={setAxisColumns}
+      getAxisColumns={getAxisColumns}
+      setSelectedRows={setSelectedRows}
+      includeThumbnail={includeThumbnail}
       openData={openData}
       openMedia={openMedia}
     />

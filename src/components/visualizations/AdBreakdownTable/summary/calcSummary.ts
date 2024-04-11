@@ -1,4 +1,5 @@
-import { ModelField } from '#/src/types/ModelField';
+import { Breakdown } from '#/src/types/Breakdown';
+import { FieldGoalDirection, ModelField } from '#/src/types/ModelField';
 import { kMeans } from './kMeans';
 
 export type Summary = Record<
@@ -12,6 +13,7 @@ export type Summary = Record<
 >;
 
 export const calcSummary = (
+  breakdown: Breakdown,
   dataFields: ModelField[] = [],
   queryResult: any[] = [],
   totalSpend: number
@@ -41,14 +43,16 @@ export const calcSummary = (
           }, 0);
 
     const avgForDiff = avg;
-
-    const shouldBeMore = !field.name || !field.name.startsWith('Cost');
+    const shouldBeMore = field.goalDirection === FieldGoalDirection.HIGHER;
 
     const sorted = items
       .filter((item) =>
         shouldBeMore ? item[field.propertyName] > avgForDiff : item[field.propertyName] < avgForDiff
       )
-      .map((item) => ({ ...item, diff: Math.abs(item[field.propertyName] - avgForDiff) }))
+      .map((item) => ({
+        [breakdown]: item[breakdown],
+        diff: Math.abs(item[field.propertyName] - avgForDiff)
+      }))
       .sort((a, b) => (a.diff > b.diff ? -1 : 1));
 
     const clusters = sorted.length
@@ -63,11 +67,9 @@ export const calcSummary = (
     return {
       ...acc,
       [field.propertyName]: {
-        ...field,
-        shouldBeMore,
         sum,
         avg: avg,
-        weightedAvg: avg,
+        weightedAvg: wtdAvg,
         top
       }
     };

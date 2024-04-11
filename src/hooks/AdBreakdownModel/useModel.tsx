@@ -1,11 +1,11 @@
-import { Dispatch, SetStateAction, useCallback, useMemo } from 'react';
+import { Dispatch, SetStateAction, useMemo } from 'react';
 import { getAxisColumns } from '#/src/hooks/AdBreakdownModel/utils/axisColumns';
+import { getAdBreakdownResultQueryHash } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryHash';
 import {
   AdBreakdownModel,
   AdBreakdownModelSetters,
   AdBreakdownSpecs,
-  AxisAssignment,
-  Pagination
+  AxisAssignment
 } from '#/src/types/AdBreakdownModel';
 import type { ChartType } from '#/src/types/ChartType';
 import type { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
@@ -26,8 +26,13 @@ export const useModel = (props: {
   const getModelAxisColumns = (axis: AxisAssignment, viz?: ChartType) =>
     getAxisColumns(value.visualizations[viz || value.config.selectedVisualization].columns, axis);
 
-  const compileModelDynamicResultRequestBody = (viz: ChartType, pagination: Pagination) =>
-    compileDynamicResultRequestBody(value, viz, pagination);
+  const compileModelDynamicResultRequestBody = (
+    viz: ChartType,
+    modelData: AdBreakdownSpecs = value
+  ) => compileDynamicResultRequestBody(modelData, viz);
+
+  const compileModalConfigHash = (viz: ChartType, modelData = value) =>
+    getAdBreakdownResultQueryHash(modelData, viz);
 
   return useMemo<AdBreakdownModel>(
     () => ({
@@ -37,7 +42,8 @@ export const useModel = (props: {
 
       includeThumbnail,
       getAxisColumns: getModelAxisColumns,
-      compileDynamicResultRequestBody: compileModelDynamicResultRequestBody
+      compileDynamicResultRequestBody: compileModelDynamicResultRequestBody,
+      compileModalConfigHash
     }),
     [id, value, model]
   );

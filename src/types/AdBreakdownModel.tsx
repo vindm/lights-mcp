@@ -4,6 +4,7 @@ import { Breakdown } from './Breakdown';
 import { ChartType } from './ChartType';
 
 export interface AdBreakdownSpecs {
+  pagination: Pagination;
   config: {
     workspaceId: string;
     adsAccountId?: string;
@@ -91,7 +92,11 @@ export interface AdBreakdownModel extends AdBreakdownModelSetters {
   modelData: AdBreakdownSpecs;
   includeThumbnail(): boolean;
   getAxisColumns(axis: AxisAssignment, viz?: ChartType): AdBreakdownSpecsColumn[];
-  compileDynamicResultRequestBody(viz: ChartType, pagination?: Pagination): DynamicAdBreakdownSpecs;
+  compileDynamicResultRequestBody(
+    viz: ChartType,
+    modelData?: AdBreakdownSpecs
+  ): DynamicAdBreakdownSpecs;
+  compileModalConfigHash(viz: ChartType, modelData?: AdBreakdownSpecs): number;
 }
 
 export interface AdBreakdownModelSetters {
@@ -106,6 +111,8 @@ export interface AdBreakdownModelSetters {
   setSorting(sort: AdBreakdownSpecsSort[]): void;
 
   setFilters(filters: AdBreakdownSpecsFilter[]): void;
+
+  setPagination(pagination: Pagination | ((pagintion: Pagination) => Pagination)): void;
 
   setSelectedRows(items: string[]): void;
 

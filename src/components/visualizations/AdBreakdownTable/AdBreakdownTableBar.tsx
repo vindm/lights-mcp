@@ -1,21 +1,22 @@
-import React, { forwardRef, UIEventHandler } from 'react';
 import type { Table } from '@tanstack/table-core';
-import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import React, { UIEventHandler, forwardRef } from 'react';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
-import { getHeaderSize } from './utils';
+import type { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { MeasurementsSelect } from './MeasurementsSelect';
+import { getHeaderSize } from './utils';
 
 export const AdBreakdownTableBar = forwardRef<
   HTMLDivElement,
   {
-    model: AdBreakdownModel;
+    columns: AdBreakdownSpecs['columns'];
+    setColumns: AdBreakdownModel['setColumns'];
     table: Table<any>;
     width: number;
     measurementOptions: MetricsDropdownOption[];
     onScroll: UIEventHandler<HTMLDivElement>;
   }
 >((props, ref) => {
-  const { model, table, measurementOptions, width, onScroll } = props;
+  const { table, columns, setColumns, measurementOptions, width, onScroll } = props;
   const headerGroups = table.getHeaderGroups();
 
   return (
@@ -36,7 +37,11 @@ export const AdBreakdownTableBar = forwardRef<
         }}
       >
         <div className={'sticky left-0 z-20 p-2 border-l rounded-t'}>
-          <MeasurementsSelect model={model} options={measurementOptions} />
+          <MeasurementsSelect
+            columns={columns}
+            setColumns={setColumns}
+            options={measurementOptions}
+          />
         </div>
       </div>
     </div>

@@ -11,7 +11,6 @@ export type AdBreakdownResultQueryKey = [
   string,
   ContentItem['id'] | ContentItemPublicKey,
   ChartType,
-  PaginationConfig | undefined,
   any | undefined,
   boolean
 ];
@@ -19,15 +18,7 @@ export type AdBreakdownResultQueryKey = [
 export const getAdBreakdownResultQueryKey = (
   contentItemId: ContentItem['id'],
   selectedVisualization: ChartType,
-  paginationConfig?: PaginationConfig,
   requestData?: any
 ): AdBreakdownResultQueryKey => {
-  return [
-    'getQueryResult',
-    contentItemId,
-    selectedVisualization,
-    paginationConfig,
-    requestData,
-    false
-  ];
+  return ['getQueryResult', contentItemId, selectedVisualization, requestData, false];
 };

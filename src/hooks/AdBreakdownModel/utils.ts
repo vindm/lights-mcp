@@ -11,7 +11,6 @@ import type {
   AdBreakdownSpecsColumn,
   DynamicAdBreakdownSpecs
 } from '#/src/types/AdBreakdownModel';
-import { Pagination } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 
@@ -66,8 +65,7 @@ export const compileVisualizationColumns = (
 };
 
 export const compileDynamicTableResultRequestBody = (
-  modelData: AdBreakdownSpecs,
-  pagination: Pagination
+  modelData: AdBreakdownSpecs
 ): DynamicAdBreakdownSpecs => {
   const currentDate = format(Date.now(), 'yyyy-MM-dd');
 
@@ -79,8 +77,8 @@ export const compileDynamicTableResultRequestBody = (
       sort: modelData.config.sort,
       dateRange: modelData.config.period,
       timeRangeType: modelData.config.timeRangeType,
-      pageNumber: pagination.pageNumber || 0,
-      pageSize: pagination.pageSize || 20,
+      pageNumber: modelData.pagination.pageNumber || 0,
+      pageSize: modelData.pagination.pageSize || 20,
       currentDate
     }
   };
@@ -123,11 +121,10 @@ export const compileDynamicVizResultRequestBody = (
 
 export const compileDynamicResultRequestBody = (
   modelData: AdBreakdownSpecs,
-  selectedChart: ChartType = modelData.config.selectedVisualization,
-  pagination: Pagination
+  selectedChart: ChartType = modelData.config.selectedVisualization
 ): DynamicAdBreakdownSpecs => {
   return selectedChart === ChartType.TABLE
-    ? compileDynamicTableResultRequestBody(modelData, pagination)
+    ? compileDynamicTableResultRequestBody(modelData)
     : compileDynamicVizResultRequestBody(modelData, selectedChart);
 };
 
@@ -145,3 +142,9 @@ export const clearSort = (
 
   return nextSort.length ? nextSort : modelDefaultSort;
 };
+export const resetPagination = (
+  pagination: AdBreakdownSpecs['pagination']
+): AdBreakdownSpecs['pagination'] => ({
+  pageNumber: 0,
+  pageSize: pagination.pageSize | 20
+});

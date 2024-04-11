@@ -5,13 +5,12 @@ import httpClient from '#/src/api/backendHttpClient';
 import { getAdBreakdownResultQueryHash } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryHash';
 import { getContentItemByPublicKeyQueryKey } from '#/src/queries/useContentItemByPublicKeyQuery';
 import { getContentItemQueryKey } from '#/src/queries/useContentItemQuery';
-import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import type { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { ChartType } from '#/src/types/ChartType';
 import type { ContentItem, ContentItemByPublicKey } from '#/src/types/ContentItem';
 import {
   AdBreakdownResultQueryKey,
-  PaginationConfig,
   getAdBreakdownResultQueryKey
 } from './getAdBreakdownResultQueryKey';
 import { getAdBreakdownResultQueryKeyByPublicKey } from './getAdBreakdownResultQueryKeyByPublicKey';
@@ -19,20 +18,40 @@ import { getAdBreakdownResultQueryUrl } from './getAdBreakdownResultQueryUrl';
 import { getAdBreakdownResultQueryUrlByPublicKey } from './getAdBreakdownResultQueryUrlByPublicKey';
 import { useQueryResultPusher } from './useQueryResultPusher';
 
+export const useModelRequestData = (
+  model: AdBreakdownModel,
+  selectedChart: ChartType = model.modelData?.config.selectedVisualization,
+  modelData: AdBreakdownSpecs = model.modelData
+) => {
+  const hash = useMemo(
+    () => model.compileModalConfigHash(selectedChart, modelData),
+    [modelData, selectedChart]
+  );
+  const requestData = useMemo(
+    () => model.compileDynamicResultRequestBody(selectedChart, modelData),
+    [hash, selectedChart]
+  );
+
+  return {
+    hash,
+    requestData
+  };
+};
+
 export function useAdBreakdownResultQuery(
   model: AdBreakdownModel,
   selectedChart: ChartType,
   opts?: {
     enabled?: boolean;
     public?: boolean;
-    pagination?: PaginationConfig;
     keepPreviousData?: boolean;
     refetchOnWindowFocus?: boolean;
   }
 ): UseQueryResult<AdBreakdownResult> {
   if (!selectedChart) {
-    selectedChart = model.modelData.config.selectedVisualization;
+    selectedChart = model.modelData?.config.selectedVisualization;
   }
+  const hasModalData = Boolean(model.modelData);
 
   const queryClient = useQueryClient();
   const report = opts?.public
@@ -40,32 +59,16 @@ export function useAdBreakdownResultQuery(
         ?.item
     : queryClient.getQueryData<ContentItem>(getContentItemQueryKey(model.id));
 
-  const requestData = useMemo(
-    () => model.compileDynamicResultRequestBody(selectedChart, opts?.pagination),
-    [
-      getAdBreakdownResultQueryHash(model.modelData),
-      selectedChart,
-      opts?.pagination?.pageNumber,
-      opts?.pagination?.pageSize
-    ]
-  );
-
-  const enabled = opts?.enabled !== false && Boolean(report?.specs);
+  const enabled = hasModalData && opts?.enabled !== false && Boolean(report?.specs);
 
   const getQueryKey = opts?.public
     ? getAdBreakdownResultQueryKeyByPublicKey
     : getAdBreakdownResultQueryKey;
 
+  const { requestData } = useModelRequestData(model, selectedChart);
   const queryKey = useMemo(
-    () => model?.modelData && getQueryKey(model.id, selectedChart, opts?.pagination, requestData),
-    [
-      model.id,
-      model.modelData,
-      selectedChart,
-      requestData,
-      opts?.pagination?.pageNumber,
-      opts?.pagination?.pageSize
-    ]
+    () => getQueryKey(model.id, selectedChart, requestData),
+    [model.id, selectedChart, requestData]
   );
 
   const query = useQuery<
@@ -79,10 +82,10 @@ export function useAdBreakdownResultQuery(
     queryFn: ({ queryKey, signal }) =>
       httpClient
         .post(
-          queryKey[5]
+          queryKey[4]
             ? getAdBreakdownResultQueryUrlByPublicKey(queryKey[1], queryKey[2])
             : getAdBreakdownResultQueryUrl(queryKey[1], queryKey[2]),
-          queryKey[4],
+          queryKey[3],
           { signal }
         )
         .then((res) => {

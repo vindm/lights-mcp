@@ -9,6 +9,7 @@ export const getAdBreakdownResultQueryConfig = (
   const data =
     selectedVisualization === ChartType.TABLE
       ? {
+          pagination: specs.pagination,
           config: {
             ...specs.config,
             selectedVisualization: undefined,

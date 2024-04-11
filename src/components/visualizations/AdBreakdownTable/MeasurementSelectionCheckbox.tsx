@@ -1,18 +1,20 @@
 import React from 'react';
-import { Tooltip, Skeleton } from '#/packages/ui';
+import { Skeleton, Tooltip } from '#/packages/ui';
 import { AdBreakdownModel, AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { ColoredCheckbox, ColoredCheckboxProps } from './ColoredCheckbox';
 
 export const MeasurementSelectionCheckbox: React.FC<
   ColoredCheckboxProps & {
-    model: AdBreakdownModel;
+    getAxisColumns: AdBreakdownModel['getAxisColumns'];
+    setAxisColumns: AdBreakdownModel['setAxisColumns'];
     selectedColumns: string[];
     isLoading?: boolean;
     itemId: string;
     limit: number;
   }
 > = (props) => {
-  const { model, selectedColumns, limit, itemId, isLoading, ...rest } = props;
+  const { getAxisColumns, setAxisColumns, selectedColumns, limit, itemId, isLoading, ...rest } =
+    props;
 
   const selectionLimit = limit === 1 ? Infinity : limit;
 
@@ -24,9 +26,9 @@ export const MeasurementSelectionCheckbox: React.FC<
   const tooltipId = `item-selection-checkbox-${itemId}`;
 
   const handleChange = (isSelected: boolean) => {
-    const selected = model.getAxisColumns(AxisAssignment.Y);
+    const selected = getAxisColumns(AxisAssignment.Y);
 
-    model.setAxisColumns(
+    setAxisColumns(
       isSelected
         ? limit === 1
           ? [itemId]

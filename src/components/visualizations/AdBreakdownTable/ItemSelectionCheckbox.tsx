@@ -1,5 +1,5 @@
 import React from 'react';
-import { Checkbox, CheckboxProps, pluralize, Skeleton, Spinner, Tooltip } from '#/packages/ui';
+import { Checkbox, CheckboxProps, Skeleton, Spinner, Tooltip, pluralize } from '#/packages/ui';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ModelField, ModelFieldType } from '#/src/types/ModelField';
 import { ColoredCheckbox, ColoredCheckboxProps } from './ColoredCheckbox';

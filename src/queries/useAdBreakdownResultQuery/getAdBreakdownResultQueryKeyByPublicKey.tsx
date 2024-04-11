@@ -8,14 +8,12 @@ import { PaginationConfig } from './getAdBreakdownResultQueryKey';
 export const getAdBreakdownResultQueryKeyByPublicKey = (
   contentItemPublicKey: ContentItemPublicKey,
   selectedVisualization: ChartType,
-  paginationConfig?: PaginationConfig,
   requestData?: any
 ): AdBreakdownResultQueryKey => {
   return [
     'getQueryResultByPublicKey',
     contentItemPublicKey,
     selectedVisualization,
-    paginationConfig,
     requestData,
     true
   ];
