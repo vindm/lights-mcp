@@ -1,21 +1,23 @@
 import React from 'react';
 import { classNames } from '#/packages/ui';
 import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
+import { FieldSummary } from '#/src/components/visualizations/AdBreakdownTable/summary/useSummary';
 import {
   TableCell,
   TableCellProps
 } from '#/src/components/visualizations/AdBreakdownTable/TableCell';
+import { ColumnMeta } from '#/src/components/visualizations/AdBreakdownTable/utils';
 import { ModelField } from '#/src/types/ModelField';
 
 export const TableSummaryCell: React.FC<
   TableCellProps & {
-    summary?: any;
+    summary?: FieldSummary;
   }
 > = (props) => {
   const { summary, ...rest } = props;
   const { cell, cellIndex } = props;
 
-  const field = cell.column.columnDef.meta?.field as ModelField;
+  const field = (cell.column.columnDef.meta as ColumnMeta)?.field as ModelField;
 
   return (
     <TableCell isLastRow interactive={false} {...rest}>
@@ -30,13 +32,13 @@ export const TableSummaryCell: React.FC<
         ) : summary && field ? (
           <div className={'flex flex-col gap-1 truncate'}>
             <span className={'text-xs text-gray-900 truncate'}>
-              {field?.aggregationType === 'SUM'
-                ? getFullMetricValueLabel(summary.sum, field.renderFormat)
-                : '-'}
+              {summary.sum ? getFullMetricValueLabel(summary.sum, field.renderFormat) : '-'}
             </span>
-            <span className={'text-gray-500 text-xs truncate'}>
-              Avg. {getFullMetricValueLabel(summary.avg, field.renderFormat)}
-            </span>
+            {summary.avg ? (
+              <span className={'text-gray-500 text-xs truncate'}>
+                Avg. {getFullMetricValueLabel(summary.avg, field.renderFormat)}
+              </span>
+            ) : null}
           </div>
         ) : null}
       </div>

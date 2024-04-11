@@ -294,7 +294,6 @@ export const Table = React.memo<{
                     const cluster = cellSummary?.top.find(
                       (item) => item[breakdown] === cell.row.original[breakdown]
                     )?.cluster;
-                    const field = (cell.column.columnDef.meta as ColumnMeta)?.field;
 
                     return (
                       <TableCell
@@ -312,7 +311,7 @@ export const Table = React.memo<{
                               value={cell.getValue() as number}
                               breakdown={breakdown}
                               avg={cellSummary.avg}
-                              shouldBeMore={field.goalDirection === FieldGoalDirection.HIGHER}
+                              shouldBeMore={cellSummary.goalDirection === FieldGoalDirection.HIGHER}
                             />
                           )
                         }

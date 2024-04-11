@@ -6,7 +6,14 @@ import { useModelRequestData } from '#/src/queries/useAdBreakdownResultQuery';
 import { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 import { ModelField } from '#/src/types/ModelField';
-import { Summary, calcSummary } from './calcSummary';
+import { TableSummary, calcSummary } from './calcSummary';
+
+export interface FieldSummary {
+  avg: number;
+  sum?: number;
+  goalDirection: ModelField['goalDirection'];
+}
+export type Summary = Record<string, FieldSummary>;
 
 const useSummaryQuery = (props: { model: AdBreakdownModel; enabled?: boolean }) => {
   const { model, enabled } = props;
@@ -17,13 +24,16 @@ const useSummaryQuery = (props: { model: AdBreakdownModel; enabled?: boolean }) 
     useMemo<AdBreakdownSpecs>(
       () => ({
         ...model.modelData,
-        pagination: { pageSize: model.modelData.pagination.pageSize, pageNumber: 0 }
+        pagination: {
+          pageSize: model.modelData.pagination.pageSize,
+          pageNumber: 0
+        }
       }),
       [model.modelData]
     )
   );
 
-  return useQuery({
+  return useQuery<Summary>({
     queryKey: ['summary', model.id, requestData],
     queryFn: ({ queryKey }) => {
       return httpClient.post(`/content-item/${queryKey[1]}/summary`, queryKey[2]);
@@ -37,24 +47,18 @@ export const useSummary = (props: {
   model: AdBreakdownModel;
   dataFields?: ModelField[];
   queryResult?: any[];
-}): Summary | null => {
+}): TableSummary | null => {
   const { model, dataFields, queryResult = [] } = props;
 
   const withSummary = useFlag('superads.table.summary');
-  const { data: summary } = useSummaryQuery({ model, enabled: withSummary });
+  const { data: summary } = useSummaryQuery({
+    model,
+    enabled: withSummary
+  });
 
-  const totalSpend = useMemo(
-    () => queryResult?.reduce((acc, item) => acc + (item['spend'] || 0), 0),
-    [queryResult]
-  );
-
-  const calculatedSummary = useMemo(() => {
-    return withSummary && dataFields?.length && queryResult?.length
-      ? calcSummary(model.modelData.config.breakdown, dataFields, queryResult, totalSpend)
+  return useMemo<TableSummary | null>(() => {
+    return summary && withSummary && dataFields?.length && queryResult?.length
+      ? calcSummary(model.modelData.config.breakdown, queryResult, summary)
       : null;
-  }, [withSummary, queryResult, dataFields, totalSpend]);
-
-  console.log({ calculatedSummary, loadedSummary: summary });
-
-  return calculatedSummary;
+  }, [model.modelData.config.breakdown, withSummary, queryResult]);
 };
