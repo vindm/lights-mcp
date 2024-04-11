@@ -15,8 +15,8 @@ export type PaginationMeta = {
   count: number;
 };
 
-const usePaginationMetaQuery = (props: { model: AdBreakdownModel }) => {
-  const { model } = props;
+const usePaginationMetaQuery = (props: { model: AdBreakdownModel; isPublic?: boolean }) => {
+  const { model, isPublic } = props;
 
   const { requestData } = useModelRequestData(
     model,
@@ -30,20 +30,25 @@ const usePaginationMetaQuery = (props: { model: AdBreakdownModel }) => {
     )
   );
 
+  console.log(isPublic);
+
   return useQuery<PaginationMeta>({
-    queryKey: ['pagination-meta', model.id, requestData],
+    queryKey: ['pagination-meta', model.id, requestData, isPublic],
     queryFn: ({ queryKey }) => {
-      return httpClient.post(`/content-item/${queryKey[1]}/pagination-meta`, queryKey[2]);
+      return httpClient.post(
+        `/content-item/${queryKey[3] ? 'public-key/' : ''}${queryKey[1]}/pagination-meta`,
+        queryKey[2]
+      );
     },
     placeholderData: keepPreviousData
   });
 };
 
-export const useTablePagination = (props: { model: AdBreakdownModel }) => {
-  const { model } = props;
+export const useTablePagination = (props: { model: AdBreakdownModel; isPublic?: boolean }) => {
+  const { model, isPublic } = props;
   const modelPagination = model.modelData.pagination;
 
-  const { data: paginationMeta } = usePaginationMetaQuery({ model });
+  const { data: paginationMeta } = usePaginationMetaQuery({ model, isPublic });
 
   const handlePaginationChange = useCallback(
     (

@@ -9,7 +9,7 @@ import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBre
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { Breakdown } from '#/src/types/Breakdown';
 import type { ModelField } from '#/src/types/ModelField';
-import { useSummary } from './summary/useSummary';
+import { useTableSummary } from './summary/useTableSummary';
 import { Table } from './Table';
 import { useTableSort } from './useTableSort';
 import {
@@ -101,12 +101,6 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     [dataFields, width]
   );
 
-  const summary = useSummary({
-    model,
-    dataFields: dataFields,
-    queryResult
-  });
-
   const showPlaceholder = !selectedRows || (isLoading && !queryResult);
   const showHeaderPlaceholder = isLoading && !queryResult;
 
@@ -116,7 +110,16 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   );
 
   const { sortConfig, handleSortChange } = useTableSort({ model });
-  const { paginationMeta, handlePaginationChange } = useTablePagination({ model });
+  const { paginationMeta, handlePaginationChange } = useTablePagination({
+    model,
+    isPublic: disabled
+  });
+  const summary = useTableSummary({
+    model,
+    dataFields: dataFields,
+    queryResult,
+    isPublic: disabled
+  });
 
   const setModelColumns = model.setColumns;
   const setAxisColumns = model.setAxisColumns;

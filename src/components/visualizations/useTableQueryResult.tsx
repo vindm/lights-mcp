@@ -21,7 +21,6 @@ export const useTableQueryResult = (props: {
   const selectedVisualization = model.modelData.config?.selectedVisualization;
   const selectedColumnsLimit = LimitByChartType[selectedVisualization] || Infinity;
 
-  const { paginationMeta, handlePaginationChange } = useTablePagination({ model });
   const { data, isLoading, isError } = useAdBreakdownResultQuery(model, ChartType.TABLE, {
     enabled: Boolean(selectedVisualization),
     public: disabled,
@@ -49,8 +48,6 @@ export const useTableQueryResult = (props: {
 
   return {
     data: data?.result,
-    paginationMeta,
-    handlePaginationChange,
     isError,
     isLoading: useIsSSR() || isLoading || !model.id,
     selectedRowsLimit,

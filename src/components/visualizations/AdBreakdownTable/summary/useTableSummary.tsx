@@ -15,8 +15,12 @@ export interface FieldSummary {
 }
 export type Summary = Record<string, FieldSummary>;
 
-const useSummaryQuery = (props: { model: AdBreakdownModel; enabled?: boolean }) => {
-  const { model, enabled } = props;
+const useSummaryQuery = (props: {
+  model: AdBreakdownModel;
+  enabled?: boolean;
+  isPublic?: boolean;
+}) => {
+  const { model, enabled, isPublic } = props;
 
   const { requestData } = useModelRequestData(
     model,
@@ -34,26 +38,31 @@ const useSummaryQuery = (props: { model: AdBreakdownModel; enabled?: boolean }) 
   );
 
   return useQuery<Summary>({
-    queryKey: ['summary', model.id, requestData],
+    queryKey: ['summary', model.id, requestData, isPublic],
     queryFn: ({ queryKey }) => {
-      return httpClient.post(`/content-item/${queryKey[1]}/summary`, queryKey[2]);
+      return httpClient.post(
+        `/content-item/${queryKey[3] ? 'public-key/' : ''}${queryKey[1]}/summary`,
+        queryKey[2]
+      );
     },
     enabled,
     placeholderData: keepPreviousData
   });
 };
 
-export const useSummary = (props: {
+export const useTableSummary = (props: {
   model: AdBreakdownModel;
   dataFields?: ModelField[];
   queryResult?: any[];
+  isPublic?: boolean;
 }): TableSummary | null => {
-  const { model, dataFields, queryResult = [] } = props;
+  const { model, dataFields, queryResult, isPublic } = props;
 
   const withSummary = useFlag('superads.table.summary');
   const { data: summary } = useSummaryQuery({
     model,
-    enabled: withSummary
+    enabled: withSummary,
+    isPublic
   });
 
   return useMemo<TableSummary | null>(() => {
