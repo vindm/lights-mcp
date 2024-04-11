@@ -1,5 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
-import { keepPreviousData } from '@tanstack/react-query/build/modern';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useFlag } from '@unleash/nextjs';
 import { useMemo } from 'react';
 import httpClient from '#/src/api/backendHttpClient';
