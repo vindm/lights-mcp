@@ -1,7 +1,7 @@
 import React from 'react';
 import { Dialog, DialogProps } from 'react-aria-components';
-import { classNames } from '../../utils/classNames';
 import { ModalProps } from './types';
+import { classNames } from '../../utils/classNames';
 
 export interface ModalDialogProps extends DialogProps {
   role?: DialogProps['role'];
@@ -20,6 +20,7 @@ export const ModalDialog: React.FC<ModalDialogProps> = (props) => {
         position === 'center' ? 'rounded-lg' : '',
         'overflow-y-auto',
         overflowHidden ? 'sm:overflow-hidden' : '',
+        'max-h-[100vh] max-w-[100vw]',
         'sm:m-4 sm:max-h-[calc(100vh-2rem)] sm:max-w-[calc(100vw-2rem)]'
       )}
     >

@@ -50,7 +50,7 @@ export function ChartLayout(props: ChartLayoutProps) {
 
   return (
     <div className={classNames('mt-6')} {...rest}>
-      <div className='flex items-start p-2 gap-6 border border-neutral-2 bg-gray-50 rounded justify-between'>
+      <div className='flex items-start p-2 gap-6 border border-neutral-2 bg-gray-50 rounded justify-between max-sm:flex-col-reverse'>
         {chartOptions || <Skeleton size={'sm'} width={'150px'} />}
         <Skeleton active={!model}>
           <ChartSwitcher value={selectedChartType} onChange={model?.setChartType.bind(model)} />

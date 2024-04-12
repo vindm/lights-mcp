@@ -13,7 +13,7 @@ export const Modal: React.FC<ModalProps> = (props) => {
   const {
     show,
     size = 'lg',
-    animate = 'zoom',
+    animate = 'fade',
     position = 'center',
     wFull = true,
     hFull,
@@ -33,6 +33,7 @@ export const Modal: React.FC<ModalProps> = (props) => {
       isOpen={show}
       isDismissable={isDismissable}
       className={'p-4'}
+      position={position}
       onOpenChange={(isOpen) => !isOpen && onClose()}
     >
       <ModalContainer size={size} wFull={wFull} hFull={hFull} animate={animate} position={position}>

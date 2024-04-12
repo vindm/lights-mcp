@@ -101,7 +101,9 @@ export const AdCreatives: React.FC<{
           </Skeleton>
         </div>
 
-        <AdCreativeInsightsSwitcher value={view} onChange={setView} />
+        <div className={'max-sm:hidden'}>
+          <AdCreativeInsightsSwitcher value={view} onChange={setView} />
+        </div>
       </div>
 
       <div
@@ -109,7 +111,7 @@ export const AdCreatives: React.FC<{
           'flex flex-col sm:flex-row relative divide-y sm:divide-y-0 sm:divide-x sm:overflow-hidden'
         }
       >
-        <div className={'sm:flex-1 overflow-y-auto bg-gray-100'}>
+        <div className={'sm:flex-1 sm:overflow-y-auto bg-gray-100'}>
           <div className={'h-full sm:min-h-[720px]'}>
             <div className={'flex flex-1 min-h-full max-w-full justify-center items-center'}>
               <div
@@ -129,9 +131,12 @@ export const AdCreatives: React.FC<{
         </div>
 
         <div className={'relative flex-1'}>
-          <div className={'flex absolute inset-0'}>
+          <div className={'flex sm:absolute inset-0'}>
             <div className={'h-full w-full sm:overflow-y-auto'}>
               <div className={'flex flex-col w-full pb-6 min-h-full'}>
+                <div className={'flex sm:hidden p-4 pb-0 justify-center'}>
+                  <AdCreativeInsightsSwitcher value={view} onChange={setView} />
+                </div>
                 {view === AdCreativeInsightType.INSIGHTS ? (
                   <AdCreativeInsights
                     ad={ad}
