@@ -1,26 +1,25 @@
+import { format as numeral } from 'd3-format';
 import React from 'react';
 import { Breakdown } from '#/src/types/Breakdown';
 
 export const TableCellSummaryTip: React.FC<{
-  id: string;
   value: number;
   breakdown: Breakdown;
-  summary?: any;
+  avg?: number;
+  shouldBeMore?: boolean;
 }> = (props) => {
-  const { summary, id, value } = props;
+  const { value, avg = 0, shouldBeMore } = props;
 
-  const field = summary[id];
-  const avg = (field?.avg || 0) as number;
-  const diff = Math.ceil(Math.abs((value - avg) / avg) * 100);
-  const positive = field?.shouldBeMore ? value > avg : avg > value;
+  const diff = Math.abs((value - avg) / avg);
+  const positive = shouldBeMore ? value > avg : avg > value;
 
-  return field ? (
+  return (
     <span>
       Diff from avg{' '}
       <span className={value === avg ? '' : positive ? 'text-green-400' : 'text-red-300'}>
         {value === avg ? '' : value > avg ? '+' : '-'}
-        {value === avg ? 0 : diff}%
+        {value === avg ? 0 : numeral(diff < 0.01 ? '.2~%' : '.0~%')(diff)}
       </span>
     </span>
-  ) : null;
+  );
 };

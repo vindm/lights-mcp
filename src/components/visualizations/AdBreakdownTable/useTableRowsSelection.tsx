@@ -1,22 +1,22 @@
 import type { Table } from '@tanstack/table-core';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import { Breakdown } from '#/src/types/Breakdown';
 import { DEFAULT_SELECTED_ITEMS_COUNT } from '../utils';
 
 export const useTableRowsSelection = function <TData>(props: {
-  model: AdBreakdownModel;
+  breakdown: Breakdown;
+  setSelectedRows: AdBreakdownModel['setSelectedRows'];
   table: Table<Record<string, any> & TData>;
 }) {
-  const { model, table } = props;
-  const modelData = model.modelData;
-  const breakdown = modelData.config.breakdown;
+  const { table, breakdown, setSelectedRows } = props;
 
-  const handleRowsSelection = (items: any[]) => {
+  const handleRowsSelection = (items: string[]) => {
     const rows = table.getSortedRowModel().rows;
 
-    model.setSelectedRows(
+    setSelectedRows(
       [...items].sort((a, b) => {
-        return rows.findIndex((row) => row.original[breakdown] === a[breakdown]) >
-          rows.findIndex((row) => row.original[breakdown] === b[breakdown])
+        return rows.findIndex((row) => row.original[breakdown] === a) >
+          rows.findIndex((row) => row.original[breakdown] === b)
           ? 1
           : -1;
       })
@@ -24,7 +24,7 @@ export const useTableRowsSelection = function <TData>(props: {
   };
 
   const handleAllRowsSelection = (isSelected: boolean) => {
-    model.setSelectedRows(
+    setSelectedRows(
       isSelected
         ? table
             .getSortedRowModel()

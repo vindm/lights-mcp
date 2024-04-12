@@ -4,6 +4,7 @@ import { Tooltip, classNames } from '#/packages/ui';
 import { getCellSize } from './utils';
 
 export interface TableCellProps extends React.ComponentProps<'td'> {
+  tableId?: string;
   cells: Cell<any, unknown>[];
   cell: Cell<any, unknown>;
   cellIndex: number;
@@ -15,6 +16,7 @@ export interface TableCellProps extends React.ComponentProps<'td'> {
 
 export const TableCell: React.FC<TableCellProps> = (props) => {
   const {
+    tableId,
     cells,
     cell,
     cellIndex,
@@ -28,6 +30,8 @@ export const TableCell: React.FC<TableCellProps> = (props) => {
 
   const isFirstCell = cellIndex === 0;
   const isLastCell = cellIndex === cells.length - 1;
+
+  const tooltipId = tip ? `${tableId}-cell-tooltip-${cell.id}` : undefined;
 
   return (
     <td
@@ -47,23 +51,18 @@ export const TableCell: React.FC<TableCellProps> = (props) => {
         <div className='flex shrink content-center border-r border-r-neutral-2 items-center'>
           {props.children}
         </div>
-      ) : tip ? (
+      ) : tooltipId ? (
         <div className={'px-3 py-1 flex shrink h-full items-center'}>
-          <span className={'w-fit'} data-tooltip-id={tip ? `cell-tooltip-${cell.id}` : undefined}>
+          <span className={'w-fit'} data-tooltip-id={tooltipId}>
             {props.children}
           </span>
+          <Tooltip key={cell.id} id={tooltipId} place={'top'} positionStrategy={'fixed'}>
+            {tip}
+          </Tooltip>
         </div>
       ) : (
         <div className={'px-3 py-1 flex shrink h-full items-center'}>{props.children}</div>
       )}
-      <Tooltip
-        key={cell.id}
-        id={`cell-tooltip-${cell.id}`}
-        place={'top'}
-        positionStrategy={'fixed'}
-      >
-        {tip}
-      </Tooltip>
     </td>
   );
 };

@@ -1,24 +1,31 @@
 'use client';
 import { createColumnHelper } from '@tanstack/react-table';
-import { useFlag } from '@unleash/nextjs';
 import React, { useMemo } from 'react';
 import { getMetricCardDataFromField } from '#/src/components/metrics/MetricCard';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
+import { useTablePagination } from '#/src/components/visualizations/AdBreakdownTable/useTablePagination';
 import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
+import { Breakdown } from '#/src/types/Breakdown';
 import type { ModelField } from '#/src/types/ModelField';
-import { useSummary } from './summary/useSummary';
 import { Table } from './Table';
 import { useTableSort } from './useTableSort';
-import { buildPlaceholderDataFields, getFieldDefaultColumnSize, getPlaceholderData } from './utils';
+import { useTableSummary } from './useTableSummary';
+import {
+  ColumnMeta,
+  buildPlaceholderDataFields,
+  getFieldDefaultColumnSize,
+  getPlaceholderData
+} from './utils';
 import { DEFAULT_SELECTED_ITEMS_COUNT } from '../utils';
 
 const columnHelper = createColumnHelper<any>();
 
 const excludedDimensions = ['countAdId', 'thumbnailUrl', 'largeThumbnailUrl'];
 
-interface AdBreakdownTableProps {
+export interface AdBreakdownTableProps {
+  id: string;
   disabled?: boolean;
   model: AdBreakdownModel;
   modelFields?: ModelField[];
@@ -35,6 +42,7 @@ interface AdBreakdownTableProps {
 
 export function AdBreakdownTable(props: AdBreakdownTableProps) {
   const {
+    id,
     model,
     modelFields,
     measurementOptions,
@@ -52,6 +60,15 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   const modelData = model.modelData;
   const modelColumns = modelData.columns;
   const selectedRows = modelData.config.selectedRows;
+  const selectedVisualization = modelData.config.selectedVisualization;
+  const pagination = modelData.pagination;
+  const breakdown = modelData.config.breakdown;
+
+  const setModelColumns = model.setColumns;
+  const setAxisColumns = model.setAxisColumns;
+  const getAxisColumns = model.getAxisColumns;
+  const setSelectedRows = model.setSelectedRows;
+  const includeThumbnail = model.includeThumbnail();
 
   const dataFields = useMemo<ModelField[]>(() => {
     const fields: AdBreakdownSpecsColumn['propertyName'][] = modelColumns
@@ -59,7 +76,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
         (column) =>
           ![
             ...excludedDimensions,
-            modelData.config.breakdown === 'assetType' ? null : 'assetType'
+            modelData.config.breakdown === Breakdown.ASSET_TYPE ? null : Breakdown.ASSET_TYPE
           ].includes(column.propertyName)
       )
       .map((column) => column.propertyName)
@@ -83,7 +100,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
             label: it.name,
             field: it,
             tip: getMetricCardDataFromField(it)
-          },
+          } as ColumnMeta,
           header: it.name,
           cell: (info) => {
             const value = info.getValue();
@@ -95,9 +112,6 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
     [dataFields, width]
   );
 
-  const withSummary = useFlag('superads.table.summary');
-  const summary = useSummary({ dataFields: withSummary ? dataFields : undefined, queryResult });
-
   const showPlaceholder = !selectedRows || (isLoading && !queryResult);
   const showHeaderPlaceholder = isLoading && !queryResult;
 
@@ -107,6 +121,16 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   );
 
   const { sortConfig, handleSortChange } = useTableSort({ model });
+  const { paginationMeta, handlePaginationChange } = useTablePagination({
+    model,
+    isPublic: disabled
+  });
+  const summary = useTableSummary({
+    model,
+    dataFields: dataFields,
+    queryResult,
+    isPublic: disabled
+  });
 
   if (!isLoading && !queryResult && Boolean(selectedRows)) {
     return null;
@@ -114,21 +138,33 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
 
   return (
     <Table
-      model={model}
-      columns={columns}
+      id={id}
+      breakdown={breakdown}
+      modelColumns={modelColumns}
+      queryResult={queryResult}
       placeholderData={placeholderData}
       sortConfig={sortConfig}
       onSortChange={handleSortChange}
+      pagination={pagination}
+      paginationMeta={paginationMeta}
+      onPaginationChange={handlePaginationChange}
+      columns={columns}
       summary={summary}
       width={width}
       disabled={disabled}
       isLoading={isLoading}
-      queryResult={queryResult}
       showPlaceholder={showPlaceholder}
       showHeaderPlaceholder={showHeaderPlaceholder}
       measurementOptions={measurementOptions}
+      selectedRows={selectedRows}
       selectedRowsLimit={selectedRowsLimit}
       selectedColumnsLimit={selectedColumnsLimit}
+      selectedVisualization={selectedVisualization}
+      setModelColumns={setModelColumns}
+      setAxisColumns={setAxisColumns}
+      getAxisColumns={getAxisColumns}
+      setSelectedRows={setSelectedRows}
+      includeThumbnail={includeThumbnail}
       openData={openData}
       openMedia={openMedia}
     />

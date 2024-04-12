@@ -19,6 +19,7 @@ export function initModelSpecs(
 ): AdBreakdownSpecs {
   value = structuredClone(value || {});
 
+  initPagination(value);
   initSpecsConfig(value, workspace);
   initSpecsVisualizations(value);
   initSpecsColumns(value);
@@ -29,6 +30,13 @@ export function initModelSpecs(
 export const modelDefaultSort: AdBreakdownSpecsSort[] = [
   { propertyName: 'spend', direction: 'DESC' }
 ];
+
+const initPagination = (value: Partial<AdBreakdownSpecs>) => {
+  value.pagination = {
+    pageSize: 20,
+    pageNumber: 0
+  };
+};
 
 const initSpecsConfig = (value: Partial<AdBreakdownSpecs>, workspace?: Workspace) => {
   const config = value.config || (value.config = {} as AdBreakdownSpecs['config']);

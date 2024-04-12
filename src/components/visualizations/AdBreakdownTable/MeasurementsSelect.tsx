@@ -1,18 +1,20 @@
 import React from 'react';
 import { Selection } from 'react-aria-components';
-import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { MetricsDropdown, MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
+import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 
 export const MeasurementsSelect: React.FC<{
-  model: AdBreakdownModel;
+  columns: AdBreakdownSpecs['columns'];
+  setColumns: AdBreakdownModel['setColumns'];
   options: MetricsDropdownOption[];
 }> = (props) => {
-  const { model, options } = props;
+  const { columns, setColumns, options } = props;
 
-  const selectedKeys = model.modelData.columns.map((it) => it.propertyName);
+  const selectedKeys = columns.map((it) => it.propertyName);
   const handleMeasurementsChange = (keys: Selection) => {
-    model.setColumns([...Array.from(keys).map((key) => createBaseColumn(key as string))]);
+    setColumns([...Array.from(keys).map((key) => createBaseColumn(key as string))]);
   };
 
   return (

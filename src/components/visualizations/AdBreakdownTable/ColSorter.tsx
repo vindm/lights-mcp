@@ -1,7 +1,6 @@
-import React from 'react';
-import { SortDirection } from '@tanstack/react-table';
 import { ArrowSmallDownIcon, ArrowSmallUpIcon } from '@heroicons/react/20/solid';
-import { classNames } from '#/packages/ui';
+import { SortDirection } from '@tanstack/react-table';
+import React from 'react';
 
 export const ColSorter: React.FC<{ sortDir?: SortDirection | false }> = (props) => (
   <div className={'shrink-0'}>

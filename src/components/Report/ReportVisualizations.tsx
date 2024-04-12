@@ -10,6 +10,7 @@ import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 
 export const ReportVisualizations: React.FC<{
+  id: string;
   model: AdBreakdownModel;
   loading?: boolean;
   disabled?: boolean;
@@ -20,6 +21,7 @@ export const ReportVisualizations: React.FC<{
   openMedia?: (data: any) => void;
 }> = (props) => {
   const {
+    id,
     model,
     loading: isReportLoading,
     disabled,
@@ -42,12 +44,16 @@ export const ReportVisualizations: React.FC<{
     isLoading,
     selectedRowsLimit,
     selectedColumnsLimit
-  } = useTableQueryResult({ model, disabled });
+  } = useTableQueryResult({
+    model,
+    disabled
+  });
 
   return (
     <div>
       {selectedVisualization === ChartType.BAR && !isReportLoading && (
         <BarChart
+          id={id}
           model={model}
           modelFields={modelFields}
           measurementOptions={measurementOptions}
@@ -64,6 +70,7 @@ export const ReportVisualizations: React.FC<{
 
       {selectedVisualization === ChartType.LINE && !isReportLoading && (
         <LineChart
+          id={id}
           model={model}
           modelFields={modelFields}
           measurementOptions={measurementOptions}
@@ -79,6 +86,7 @@ export const ReportVisualizations: React.FC<{
 
       {selectedVisualization === ChartType.GALLERY && !isReportLoading && (
         <GalleryChart
+          id={id}
           model={model}
           modelFields={modelFields}
           measurementOptions={measurementOptions}
@@ -94,6 +102,7 @@ export const ReportVisualizations: React.FC<{
 
       <div className='mt-6 -mr-10'>
         <AdBreakdownTable
+          id={id}
           model={model}
           modelFields={modelFields}
           measurementOptions={measurementOptions}

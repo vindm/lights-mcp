@@ -37,6 +37,7 @@ import {
 } from '../utils';
 
 type LineChartProps = {
+  id: string;
   model: AdBreakdownModel;
   modelFields?: ModelField[];
   measurementOptions?: MetricsDropdownOption[];

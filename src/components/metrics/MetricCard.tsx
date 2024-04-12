@@ -1,4 +1,5 @@
 import React from 'react';
+import { TooltipBody, TooltipTitle } from '#/packages/ui/src/components/Tooltip/Tooltip';
 import { Formula } from '#/src/components/Formula';
 
 export interface MetricCardProps {
@@ -37,11 +38,11 @@ export const MetricCard: React.FC<MetricCardProps> = (props) => {
 
   return (
     <div className={'flex flex-col gap-y-1 items-start'}>
-      <span className={'text-white text-sm font-semibold'}>
+      <TooltipTitle className={'text-white text-sm font-semibold'}>
         {name}
         {fullName ? ` (${fullName})` : null}
-      </span>
-      {description ? <p className={'text-xs'}> {description}</p> : null}
+      </TooltipTitle>
+      {description ? <TooltipBody className={'text-xs'}>{description}</TooltipBody> : null}
       {formula ? (
         <div className={'mt-1 text-start'}>
           <span className={'text-xs text-secondary-3'}>Formula</span>

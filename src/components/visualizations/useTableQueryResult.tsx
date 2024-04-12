@@ -32,14 +32,17 @@ export const useTableQueryResult = (props: {
     }
 
     const nextSelectedRows = getSelectedRows(
-      data,
+      data?.result || [],
       model.modelData.config.breakdown,
       model.modelData.config.sort[0],
       defaultSelectedCount,
       lastResponseItems
     );
 
-    if (!(model.modelData.config?.selectedRows?.length === 0 && nextSelectedRows.length === 0)) {
+    if (
+      !(model.modelData.config?.selectedRows?.length === 0 && nextSelectedRows.length === 0) &&
+      !(nextSelectedRows.join(' | ') === model.modelData.config?.selectedRows?.join(' | '))
+    ) {
       model.setSelectedRows(nextSelectedRows);
     }
   }, [data, isLoading]);
@@ -53,48 +56,24 @@ export const useTableQueryResult = (props: {
   };
 };
 
-const EMPTY_ROWS = [];
+const EMPTY_ROWS: string[] = [];
 
-const getSelectedRows = (
-  data?: AdBreakdownResult,
+export const getSelectedRows = (
+  data: AdBreakdownResult['result'],
   breakdown: AdBreakdownSpecs['config']['breakdown'],
   sort: AdBreakdownSpecs['config']['sort'][0],
   count: number,
   lastResponseItems: MutableRefObject<string>
 ) => {
-  const responseItems = data?.result || [];
-
-  const visualizedItems = responseItems.filter((item) => {
+  const visualizedItems = data.filter((item) => {
     return lastResponseItems.current.split(' | ').includes(item[breakdown]);
   });
-  const notVisualizedItems = responseItems.filter((item) => {
-    return !lastResponseItems.current.split(' | ').includes(item[breakdown]);
-  });
+  let left = count - visualizedItems.length;
 
-  const slicedItems =
-    sortItems(
-      [...visualizedItems, ...notVisualizedItems.slice(0, count - visualizedItems.length)],
-      sort
-    ).map((it) => it[breakdown]) || EMPTY_ROWS;
+  const items = data
+    .filter((item) => visualizedItems.includes(item) || left-- > 0)
+    .map((it) => it[breakdown])
+    .filter(Boolean);
 
-  lastResponseItems.current = slicedItems.join(' | ');
-
-  return slicedItems;
-};
-
-const sortItems = (
-  items: AdBreakdownResult['result'],
-  sort: AdBreakdownSpecs['config']['sort'][0]
-) => {
-  return sort
-    ? items.sort((a, b) => {
-        return (
-          (a[sort.propertyName] === b[sort.propertyName]
-            ? 0
-            : a[sort.propertyName] > b[sort.propertyName]
-              ? -1
-              : 1) * (sort.direction === 'ASC' ? -1 : 1)
-        );
-      })
-    : items;
+  return items.length ? items : EMPTY_ROWS;
 };

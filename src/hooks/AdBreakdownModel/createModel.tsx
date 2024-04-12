@@ -7,12 +7,13 @@ import {
   AdBreakdownSpecsPeriod,
   AdBreakdownSpecsSort,
   AdBreakdownSpecsVisualization,
-  AxisAssignment
+  AxisAssignment,
+  Pagination
 } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
-import { clearSort, compileVisualizationColumns } from './utils';
+import { clearSort, compileVisualizationColumns, resetPagination } from './utils';
 import { updateAxisColumns } from './utils/axisColumns';
 import { createBaseColumn, createColumn } from './utils/columns';
 
@@ -30,6 +31,7 @@ export function createModel(
     setAdsAccountId(adsAccountId: string) {
       setValue((prev) => ({
         ...prev,
+        pagination: resetPagination(prev.pagination),
         config: {
           ...prev.config,
           adsAccountId,
@@ -45,6 +47,7 @@ export function createModel(
     ) {
       setValue((prev) => ({
         ...prev,
+        pagination: resetPagination(prev.pagination),
         config: { ...prev.config, period, timeRangeType, selectedRows: undefined }
       }));
     },
@@ -52,6 +55,7 @@ export function createModel(
     setBreakdown(breakdown: Breakdown) {
       setValue((prev) => ({
         ...prev,
+        pagination: resetPagination(prev.pagination),
         config: {
           ...prev.config,
           breakdown,
@@ -94,7 +98,15 @@ export function createModel(
     setFilters(filters: AdBreakdownSpecsFilter[]) {
       setValue((prev) => ({
         ...prev,
+        pagination: resetPagination(prev.pagination),
         config: { ...prev.config, filters, selectedRows: undefined }
+      }));
+    },
+
+    setPagination(pagination: Pagination | ((pagination?: Pagination) => Pagination)) {
+      setValue((prev) => ({
+        ...prev,
+        pagination: typeof pagination === 'function' ? pagination(prev.pagination) : pagination
       }));
     },
 

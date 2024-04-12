@@ -5,7 +5,7 @@ import {
   getSortedRowModel,
   useReactTable
 } from '@tanstack/react-table';
-import type { Table as ITable } from '@tanstack/table-core';
+import { OnChangeFn, SortingState } from '@tanstack/table-core';
 import React, { useRef } from 'react';
 import {
   LoaderOverlay,
@@ -15,38 +15,51 @@ import {
   pluralize,
   useScrollSync
 } from '#/packages/ui';
-import { MetricCard, MetricCardProps } from '#/src/components/metrics/MetricCard';
+import { MetricCard } from '#/src/components/metrics/MetricCard';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { Thumbnail } from '#/src/components/Thumbnail';
+import { PaginationMeta } from '#/src/components/visualizations/AdBreakdownTable/pagination/usePaginationMetaQuery';
+import { clusterClassNames } from '#/src/components/visualizations/AdBreakdownTable/summary/clusterClassNames';
+import { TablePaginationState } from '#/src/components/visualizations/AdBreakdownTable/useTablePagination';
 import {
   useColumnsColorScale,
   useRowsColorScale
 } from '#/src/components/visualizations/useColorScale';
 import { NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
-import { AdBreakdownModel, AxisAssignment } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownModel, AdBreakdownSpecs, AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
-import { ModelField } from '#/src/types/ModelField';
+import { FieldGoalDirection } from '#/src/types/ModelField';
 import { AdBreakdownTableBar } from './AdBreakdownTableBar';
 import { CellSkeleton } from './CellSkeleton';
 import { ColResizer } from './ColResizer';
 import { ColSorter } from './ColSorter';
 import { AllItemsSelectionCheckbox, ItemSelectionCheckbox } from './ItemSelectionCheckbox';
 import { MeasurementSelectionCheckbox } from './MeasurementSelectionCheckbox';
-import { Summary } from './summary/calcSummary';
+import { TablePagination } from './pagination/TablePagination';
+import { TableSummary } from './summary/calcSummary';
 import { TableCellSummaryTip } from './summary/TableCellSummaryTip';
 import { TableSummaryCell } from './summary/TableSummaryCell';
 import { TableCell } from './TableCell';
-import { TablePagination } from './TablePagination';
 import { useTableRowsSelection } from './useTableRowsSelection';
-import { getHeaderSize } from './utils';
+import { ColumnMeta, getHeaderSize } from './utils';
 
 const EMPTY_DATA: any[] = [];
 
 export const Table = React.memo<{
-  model: AdBreakdownModel;
-  table: ITable<any>;
-  summary: Summary | null;
+  id: string;
+  summary: TableSummary | null;
   width: number;
+  columns: any[];
+  modelColumns: AdBreakdownSpecs['columns'];
+  pagination: AdBreakdownSpecs['pagination'];
+  breakdown: AdBreakdownSpecs['config']['breakdown'];
+  selectedRows: AdBreakdownSpecs['config']['selectedRows'];
+  selectedVisualization: AdBreakdownSpecs['config']['selectedVisualization'];
+  placeholderData: any[];
+  paginationMeta?: PaginationMeta;
+  onPaginationChange: OnChangeFn<TablePaginationState>;
+  sortConfig: SortingState;
+  onSortChange: OnChangeFn<SortingState>;
   disabled?: boolean;
   isLoading: boolean;
   queryResult?: any[];
@@ -55,18 +68,29 @@ export const Table = React.memo<{
   measurementOptions?: MetricsDropdownOption[];
   selectedRowsLimit: number;
   selectedColumnsLimit: number;
+  setModelColumns: AdBreakdownModel['setColumns'];
+  setAxisColumns: AdBreakdownModel['setAxisColumns'];
+  getAxisColumns: AdBreakdownModel['getAxisColumns'];
+  setSelectedRows: AdBreakdownModel['setSelectedRows'];
+  includeThumbnail: boolean;
   openData?: (item: any) => void;
   openMedia?: (item: any) => void;
 }>((props) => {
   const {
-    model,
+    id,
+    modelColumns,
+    pagination,
+    breakdown,
+    selectedRows,
+    selectedVisualization,
     columns,
     placeholderData,
     sortConfig,
     onSortChange,
+    paginationMeta,
+    onPaginationChange,
     summary,
     width,
-    disabled,
     isLoading,
     queryResult,
     showPlaceholder,
@@ -74,9 +98,16 @@ export const Table = React.memo<{
     measurementOptions,
     selectedRowsLimit,
     selectedColumnsLimit,
+    setModelColumns,
+    setAxisColumns,
+    getAxisColumns,
+    setSelectedRows,
+    includeThumbnail,
     openData,
     openMedia
   } = props;
+
+  const selectedColumns = getAxisColumns(AxisAssignment.Y).map((col) => col.propertyName);
 
   const table = useReactTable({
     data: (showPlaceholder ? placeholderData : queryResult) || EMPTY_DATA,
@@ -90,30 +121,30 @@ export const Table = React.memo<{
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
-    initialState: {
+    pageCount: paginationMeta?.maxPage,
+    rowCount: paginationMeta?.count,
+    state: {
+      sorting: sortConfig,
       pagination: {
-        pageSize: 20
+        pageIndex: pagination?.pageNumber || 0,
+        pageSize: pagination?.pageSize || 20
       }
     },
-    state: {
-      sorting: sortConfig
-    },
     manualSorting: true,
-    onSortingChange: onSortChange
+    manualPagination: true,
+    onSortingChange: onSortChange,
+    onPaginationChange: onPaginationChange
   });
-
-  const modelData = model.modelData;
-  const breakdown = modelData.config.breakdown;
-  const selectedRows = modelData.config.selectedRows;
-  const selectedVisualization = modelData.config.selectedVisualization;
-  const selectedColumns = model.getAxisColumns(AxisAssignment.Y).map((col) => col.propertyName);
-  const includeThumbnail = model.includeThumbnail();
 
   const headerGroups = table.getHeaderGroups();
   const rowModel = table.getRowModel();
   const rowsLength = rowModel.rows.length;
 
-  const { handleRowsSelection, handleAllRowsSelection } = useTableRowsSelection({ model, table });
+  const { handleRowsSelection, handleAllRowsSelection } = useTableRowsSelection({
+    breakdown,
+    setSelectedRows,
+    table
+  });
 
   const selectedRowColorScale = useRowsColorScale({
     rows: selectedRows,
@@ -140,7 +171,8 @@ export const Table = React.memo<{
           ref={thirdRef}
           onScroll={handleScrollThird}
           width={width}
-          model={model}
+          columns={modelColumns}
+          setColumns={setModelColumns}
           table={table}
           measurementOptions={measurementOptions}
         />
@@ -163,6 +195,11 @@ export const Table = React.memo<{
                 {headerGroup.headers.map((header, i) => {
                   const isFirstHeader = i === 0;
                   const isLastHeader = i === headerGroup.headers.length - 1;
+                  const tip = (header.column.columnDef.meta as ColumnMeta)?.tip;
+                  const tipId = tip && `${id}-th-tooltip-${header.id}`;
+                  const isSelectionAllowed =
+                    selectedColumns.length <
+                    (selectedColumnsLimit === 1 ? Infinity : selectedColumnsLimit);
 
                   return (
                     <th
@@ -180,8 +217,6 @@ export const Table = React.memo<{
                           'border-b border-t border-r border-neutral-2',
                           isLastHeader ? 'rounded-br' : '',
                           isFirstHeader ? 'border-l rounded-bl' : ''
-                          // disabled && isLastHeader ? 'rounded-r' : '',
-                          // disabled && isFirstHeader ? 'rounded-l' : ''
                         )}
                       >
                         <div
@@ -198,29 +233,29 @@ export const Table = React.memo<{
                           {isFirstHeader ? (
                             <AllItemsSelectionCheckbox
                               isLoading={isLoading && (!queryResult || !selectedRows?.length)}
-                              // isDisabled={disabled}
-                              field={(header.column.columnDef.meta as { field: ModelField })?.field}
+                              field={(header.column.columnDef.meta as ColumnMeta)?.field}
                               visualizedItems={selectedRows}
                               onChange={handleAllRowsSelection}
                             />
                           ) : (
                             <div
                               className={'flex grow shrink truncate items-center gap-x-2 h-full'}
+                              data-tooltip-id={isSelectionAllowed ? tipId : undefined}
                             >
                               {NOT_MEASURABLE_MODEL_FIELDS.includes(header.id) ? null : (
                                 <MeasurementSelectionCheckbox
-                                  model={model}
+                                  setAxisColumns={setAxisColumns}
+                                  getAxisColumns={getAxisColumns}
                                   selectedColumns={selectedColumns}
                                   itemId={header.id}
                                   isLoading={showHeaderPlaceholder}
-                                  // isDisabled={disabled}
                                   limit={selectedColumnsLimit}
                                   color={selectedColumnColorScale(header.id)}
                                 />
                               )}
                               <div
                                 className={'flex flex-1 h-full items-center truncate'}
-                                data-tooltip-id={`th-tooltip-${header.id}`}
+                                data-tooltip-id={!isSelectionAllowed ? tipId : undefined}
                               >
                                 {showHeaderPlaceholder ? (
                                   <Skeleton width={'75%'} size={'2xs'} />
@@ -233,6 +268,16 @@ export const Table = React.memo<{
                                   </span>
                                 )}
                               </div>
+                              {tipId ? (
+                                <Tooltip
+                                  key={header.id}
+                                  id={tipId}
+                                  place={'top'}
+                                  positionStrategy={'fixed'}
+                                >
+                                  <MetricCard {...tip} />
+                                </Tooltip>
+                              ) : null}
                             </div>
                           )}
                           {showHeaderPlaceholder ? null : (
@@ -264,34 +309,30 @@ export const Table = React.memo<{
               return (
                 <tr key={row.id} className={'flex w-fit border-b border-neutral-2'}>
                   {visibleCells.map((cell, cellIndex) => {
-                    const cluster = summary?.[cell.column.id]?.top.find(
-                      (item) => item[breakdown] === cell.row.original[breakdown]
-                    )?.cluster;
+                    const cellSummary = summary?.[cell.column.id];
+                    const cluster =
+                      cellSummary?.top.find(
+                        (item) => item[breakdown] === cell.row.original[breakdown]
+                      )?.cluster ?? -1;
 
                     return (
                       <TableCell
                         key={cell.id}
+                        tableId={id}
                         cell={cell}
                         cellIndex={cellIndex}
                         cells={visibleCells}
                         width={width}
                         isLastRow={isLastRow}
-                        className={
-                          [
-                            'bg-primary-1/80 border-r-white',
-                            'bg-primary-1/60 border-r-white',
-                            'bg-primary-1/40 border-r-white',
-                            'bg-primary-1/30 border-r-white'
-                          ][cluster]
-                        }
+                        className={clusterClassNames[cluster]}
                         tip={
-                          summary?.[cell.column.id] &&
+                          cellSummary &&
                           !showPlaceholder && (
                             <TableCellSummaryTip
-                              id={cell.column.id}
                               value={cell.getValue() as number}
                               breakdown={breakdown}
-                              summary={summary}
+                              avg={cellSummary.avg}
+                              shouldBeMore={cellSummary.goalDirection === FieldGoalDirection.HIGHER}
                             />
                           )
                         }
@@ -351,41 +392,26 @@ export const Table = React.memo<{
             })}
             {summary ? (
               <tr className={'flex w-fit border-b border-neutral-2'}>
-                {rowModel.rows[0]
-                  ?.getVisibleCells()
-                  .map((cell, cellIndex) => (
+                {rowModel.rows[0]?.getVisibleCells().map((cell, cellIndex) => {
+                  return (
                     <TableSummaryCell
                       key={cell.id}
                       cell={cell}
                       cellIndex={cellIndex}
                       cells={rowModel.rows[0].getVisibleCells()}
                       width={width}
-                      summary={summary}
+                      summary={summary?.[cell.column.id]}
                     />
-                  ))}
+                  );
+                })}
               </tr>
             ) : null}
           </tbody>
         </table>
 
-        {queryResult ? <TablePagination table={table} queryResult={queryResult} /> : null}
-
-        {headerGroups.map((headerGroup) =>
-          headerGroup.headers.map((header) => {
-            const tip = (header.column.columnDef.meta as { tip: MetricCardProps })?.tip;
-
-            return tip ? (
-              <Tooltip
-                key={header.id}
-                id={`th-tooltip-${header.id}`}
-                place={'top'}
-                positionStrategy={'fixed'}
-              >
-                <MetricCard {...tip} />
-              </Tooltip>
-            ) : null;
-          })
-        )}
+        {queryResult && paginationMeta ? (
+          <TablePagination table={table} total={paginationMeta.count} />
+        ) : null}
       </div>
     </div>
   );

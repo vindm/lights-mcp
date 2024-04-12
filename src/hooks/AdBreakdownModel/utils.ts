@@ -1,3 +1,4 @@
+import { format } from 'date-fns';
 import { objectHash } from '#/packages/ui/src/utils/objectHash';
 import { modelDefaultSort } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
 import {
@@ -15,7 +16,11 @@ import { ChartType } from '#/src/types/ChartType';
 
 export const getSpecsHash = (specs: Partial<AdBreakdownSpecs>) =>
   objectHash({
-    config: specs.config,
+    config: {
+      ...specs.config,
+      // not save selectedRows if it's not the first page
+      selectedRows: (specs.pagination?.pageNumber || 0) > 0 ? undefined : specs.config?.selectedRows
+    },
     columns: specs.columns,
     visualizations: specs.visualizations
   });
@@ -63,23 +68,66 @@ export const compileVisualizationColumns = (
   return nextColumns;
 };
 
+export const compileDynamicTableResultRequestBody = (
+  modelData: AdBreakdownSpecs
+): DynamicAdBreakdownSpecs => {
+  const currentDate = format(Date.now(), 'yyyy-MM-dd');
+
+  return {
+    fields: modelData.columns,
+    config: {
+      adsAccountId: modelData.config.adsAccountId,
+      filters: modelData.config.dynamicFilters || [],
+      sort: modelData.config.sort,
+      dateRange: modelData.config.period,
+      timeRangeType: modelData.config.timeRangeType,
+      pageNumber: modelData.pagination.pageNumber || 0,
+      pageSize: modelData.pagination.pageSize || 20,
+      currentDate
+    }
+  };
+};
+
+export const compileDynamicVizResultRequestBody = (
+  modelData: AdBreakdownSpecs,
+  selectedChart: ChartType = modelData.config.selectedVisualization
+): DynamicAdBreakdownSpecs => {
+  const currentDate = format(Date.now(), 'yyyy-MM-dd');
+
+  return {
+    fields: modelData.visualizations[selectedChart].columns,
+    config: {
+      adsAccountId: modelData.config.adsAccountId,
+      filters: [
+        ...(modelData.config.dynamicFilters || []),
+        modelData.config.selectedRows
+          ? {
+              operator: 'AND',
+              conditions: [
+                {
+                  propertyName: modelData.config.breakdown,
+                  operator: 'IN',
+                  value: modelData.config.selectedRows
+                }
+              ]
+            }
+          : null
+      ].filter(Boolean),
+      sort: modelData.config.sort,
+      dateRange: modelData.config.period,
+      timeRangeType: modelData.config.timeRangeType,
+      currentDate
+    }
+  };
+};
+
 export const compileDynamicResultRequestBody = (
   modelData: AdBreakdownSpecs,
   selectedChart: ChartType = modelData.config.selectedVisualization
 ): DynamicAdBreakdownSpecs => {
-  return {
-    fields:
-      selectedChart === ChartType.TABLE
-        ? modelData.columns
-        : modelData.visualizations[selectedChart].columns,
-    breakdown: modelData.config.breakdown,
-    selectedRows: selectedChart === ChartType.TABLE ? null : modelData.config.selectedRows,
-    filterConditions:
-      modelData.config.dynamicFilters?.map((filter) => filter.conditions).flat() || [],
-    sort: modelData.config.sort,
-    period: modelData.config.period,
-    timeRangeType: modelData.config.timeRangeType
-  };
+  return selectedChart === ChartType.TABLE
+    ? compileDynamicTableResultRequestBody(modelData)
+    : compileDynamicVizResultRequestBody(modelData, selectedChart);
 };
 
 export const clearSort = (
@@ -96,3 +144,9 @@ export const clearSort = (
 
   return nextSort.length ? nextSort : modelDefaultSort;
 };
+export const resetPagination = (
+  pagination: AdBreakdownSpecs['pagination']
+): AdBreakdownSpecs['pagination'] => ({
+  pageNumber: 0,
+  pageSize: pagination.pageSize | 20
+});

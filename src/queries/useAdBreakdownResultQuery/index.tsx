@@ -1,16 +1,14 @@
 import { UseQueryResult, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { format } from 'date-fns';
 import { useEffect, useMemo, useRef } from 'react';
 import httpClient from '#/src/api/backendHttpClient';
 import { getContentItemByPublicKeyQueryKey } from '#/src/queries/useContentItemByPublicKeyQuery';
 import { getContentItemQueryKey } from '#/src/queries/useContentItemQuery';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import { DynamicAdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
-import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 import type { ContentItem, ContentItemByPublicKey } from '#/src/types/ContentItem';
-import { getAdBreakdownResultQueryHash } from './getAdBreakdownResultQueryHash';
 import {
   AdBreakdownResultQueryKey,
   getAdBreakdownResultQueryKey
@@ -31,8 +29,9 @@ export function useAdBreakdownResultQuery(
   }
 ): UseQueryResult<AdBreakdownResult> {
   if (!selectedChart) {
-    selectedChart = model.modelData.config.selectedVisualization;
+    selectedChart = model.modelData?.config.selectedVisualization;
   }
+  const hasModalData = Boolean(model.modelData);
 
   const queryClient = useQueryClient();
   const report = opts?.public
@@ -40,45 +39,21 @@ export function useAdBreakdownResultQuery(
         ?.item
     : queryClient.getQueryData<ContentItem>(getContentItemQueryKey(model.id));
 
-  const hash = useMemo<number>(
-    () => getAdBreakdownResultQueryHash(model.modelData, selectedChart),
-    [model.modelData, selectedChart]
-  );
-  const lastHash = useMemo<number | undefined>(
-    () => report?.specs && getAdBreakdownResultQueryHash(report?.specs, selectedChart),
-    [report?.specs, selectedChart]
-  );
-  const lastUpdatedAt = useRef<number | undefined>(report?.updatedAt);
-  const isWaitingForReportUpdate =
-    !opts?.public && lastHash !== hash && lastUpdatedAt.current === report?.updatedAt;
+  const enabled = hasModalData && opts?.enabled !== false && Boolean(report?.specs);
 
-  // @fixme
-  const needToWaitForReportUpdate = model.modelData.config.breakdown !== Breakdown.AD_ID;
-  const currentDate = format(Date.now(), 'yyyy-MM-dd');
-  const requestData = useMemo(
-    () => ({
-      ...(!opts?.public && needToWaitForReportUpdate
-        ? {}
-        : model.compileDynamicResultRequestBody(selectedChart)),
-      currentDate
-    }),
-    [opts?.public, needToWaitForReportUpdate, model, selectedChart, currentDate]
+  const hash =
+    selectedChart === ChartType.TABLE ? model.tableConfigHash : model.visualizationConfigHash;
+
+  const requestData = useMemo<DynamicAdBreakdownSpecs>(
+    () => model.compileDynamicResultRequestBody(selectedChart, model.modelData),
+    [hash, selectedChart]
   );
 
-  const enabled =
-    opts?.enabled !== false &&
-    Boolean(report?.specs) &&
-    !(needToWaitForReportUpdate && isWaitingForReportUpdate);
-
-  const getQueryKey = opts?.public
-    ? getAdBreakdownResultQueryKeyByPublicKey
-    : getAdBreakdownResultQueryKey;
-
-  const queryKey = useMemo(
-    () =>
-      model?.modelData && getQueryKey(model.id, model.modelData, selectedChart, hash, requestData),
-    [model.id, model.modelData, selectedChart, hash, requestData]
-  );
+  const queryKey = useMemo(() => {
+    return opts?.public
+      ? getAdBreakdownResultQueryKeyByPublicKey(model.id, selectedChart, requestData)
+      : getAdBreakdownResultQueryKey(model.id, selectedChart, requestData);
+  }, [opts?.public, model.id, selectedChart, requestData]);
 
   const query = useQuery<
     AdBreakdownResult,
@@ -91,10 +66,10 @@ export function useAdBreakdownResultQuery(
     queryFn: ({ queryKey, signal }) =>
       httpClient
         .post(
-          queryKey[5]
+          queryKey[4]
             ? getAdBreakdownResultQueryUrlByPublicKey(queryKey[1], queryKey[2])
             : getAdBreakdownResultQueryUrl(queryKey[1], queryKey[2]),
-          queryKey[4],
+          queryKey[3],
           { signal }
         )
         .then((res) => {
@@ -108,10 +83,6 @@ export function useAdBreakdownResultQuery(
   });
 
   const lastData = useRef(query.data);
-
-  useEffect(() => {
-    lastUpdatedAt.current = report?.updatedAt;
-  }, [report?.updatedAt]);
 
   useEffect(() => {
     if (query.data) {

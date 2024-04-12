@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import pusher from '#/src/context/pusher';
 import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
@@ -22,5 +22,5 @@ export function useQueryResultPusher(workflowId?: string, queryKey?: any[]) {
 
       return unsubscribe;
     }
-  }, [workflowId, queryKey?.join('')]);
+  }, [workflowId, queryKey]);
 }

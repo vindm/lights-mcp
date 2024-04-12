@@ -4,6 +4,7 @@ import { Breakdown } from './Breakdown';
 import { ChartType } from './ChartType';
 
 export interface AdBreakdownSpecs {
+  pagination: Pagination;
   config: {
     workspaceId: string;
     adsAccountId?: string;
@@ -22,12 +23,16 @@ export interface AdBreakdownSpecs {
 
 export interface DynamicAdBreakdownSpecs {
   fields: AdBreakdownSpecsColumn[];
-  breakdown: Breakdown;
-  selectedRows: AdBreakdownSpecsColumn['propertyName'][] | undefined | null;
-  filterConditions: AdBreakdownSpecsFilterCondition[];
-  sort: AdBreakdownSpecsSort[];
-  period: AdBreakdownSpecsPeriod | null;
-  timeRangeType?: TIME_RANGE_TYPE;
+  config: {
+    adsAccountId?: string;
+    pageNumber?: number;
+    pageSize?: number;
+    dateRange: AdBreakdownSpecsPeriod | null;
+    timeRangeType?: TIME_RANGE_TYPE;
+    filters: AdBreakdownSpecsFilter[];
+    sort: AdBreakdownSpecsSort[];
+    currentDate: string;
+  };
 }
 
 export interface AdBreakdownSpecsPeriod {
@@ -47,7 +52,7 @@ export interface AdBreakdownSpecsFilter {
 
 export interface AdBreakdownSpecsFilterCondition {
   propertyName: string;
-  value: string;
+  value: string | string[];
   operator: string;
 }
 
@@ -72,6 +77,11 @@ export enum AxisAssignment {
   SERIES = 'SERIES'
 }
 
+export type Pagination = {
+  pageNumber: number;
+  pageSize: number;
+};
+
 export interface AdBreakdownSpecsVisualization {
   config: Record<string, any>;
   columns: AdBreakdownSpecsColumn[];
@@ -82,7 +92,16 @@ export interface AdBreakdownModel extends AdBreakdownModelSetters {
   modelData: AdBreakdownSpecs;
   includeThumbnail(): boolean;
   getAxisColumns(axis: AxisAssignment, viz?: ChartType): AdBreakdownSpecsColumn[];
-  compileDynamicResultRequestBody(viz?: ChartType): DynamicAdBreakdownSpecs;
+  compileDynamicResultRequestBody(
+    viz: ChartType,
+    modelData?: AdBreakdownSpecs
+  ): DynamicAdBreakdownSpecs;
+  compileModalConfigHash(viz: ChartType, modelData?: AdBreakdownSpecs): number;
+
+  tableConfigHash: number;
+  tableConfigHashWithoutPageNumber: number;
+  visualizationConfigHash: number;
+  visualizationConfigHashWithoutSelectedRows: number;
 }
 
 export interface AdBreakdownModelSetters {
@@ -97,6 +116,8 @@ export interface AdBreakdownModelSetters {
   setSorting(sort: AdBreakdownSpecsSort[]): void;
 
   setFilters(filters: AdBreakdownSpecsFilter[]): void;
+
+  setPagination(pagination: Pagination | ((pagintion: Pagination) => Pagination)): void;
 
   setSelectedRows(items: string[]): void;
 

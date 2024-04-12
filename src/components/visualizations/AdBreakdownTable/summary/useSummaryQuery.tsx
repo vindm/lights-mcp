@@ -1,0 +1,40 @@
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
+import httpClient from '#/src/api/backendHttpClient';
+import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import { ChartType } from '#/src/types/ChartType';
+import { ModelField } from '#/src/types/ModelField';
+
+export interface FieldSummary {
+  avg: number;
+  sum?: number;
+  goalDirection: ModelField['goalDirection'];
+}
+
+export type Summary = Record<string, FieldSummary>;
+export const useSummaryQuery = (props: {
+  model: AdBreakdownModel;
+  enabled?: boolean;
+  isPublic?: boolean;
+}) => {
+  const { model, enabled = true, isPublic } = props;
+
+  const requestData = useMemo(
+    () => model.compileDynamicResultRequestBody(ChartType.TABLE, model.modelData),
+    [model.tableConfigHashWithoutPageNumber]
+  );
+
+  return useQuery<Summary>({
+    queryKey: ['summary', model.id, requestData, isPublic],
+    queryFn: ({ queryKey }) => {
+      return httpClient.post(
+        queryKey[3]
+          ? `/content-item/public-key/${queryKey[1]}/summary`
+          : `/content-item/${queryKey[1]}/summary`,
+        queryKey[2]
+      );
+    },
+    enabled: Boolean(enabled && model.id),
+    placeholderData: keepPreviousData
+  });
+};

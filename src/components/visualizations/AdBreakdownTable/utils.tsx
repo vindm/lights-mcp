@@ -1,9 +1,15 @@
 import React from 'react';
+import { MetricCardProps } from '#/src/components/metrics/MetricCard';
 import { ModelField } from '#/src/types/ModelField';
-import { AdBreakdownSpecs, AdBreakdownSpecsSort } from '#/src/types/AdBreakdownModel';
 
 const checkboxSize = 30;
 const defaultCellSize = 150;
+
+export interface ColumnMeta {
+  field: ModelField;
+  label: string;
+  tip?: MetricCardProps;
+}
 
 export const getFieldDefaultColumnSize = (
   index: number,
