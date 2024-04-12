@@ -53,6 +53,10 @@ export const useModalUpdater = (
     //   }
     // });
 
-    updateFunction(modelValue);
+    updateFunction({
+      config: modelValue.config,
+      columns: modelValue.columns,
+      visualizations: modelValue.visualizations
+    } as AdBreakdownSpecs);
   }, [modelValue]);
 };
