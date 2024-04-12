@@ -6,7 +6,7 @@ import {
   useReactTable
 } from '@tanstack/react-table';
 import { OnChangeFn, SortingState } from '@tanstack/table-core';
-import React, { useRef } from 'react';
+import React, { RefObject, useRef } from 'react';
 import {
   LoaderOverlay,
   Skeleton,
@@ -47,6 +47,7 @@ const EMPTY_DATA: any[] = [];
 
 export const Table = React.memo<{
   id: string;
+  scrollToRef: RefObject<HTMLDivElement>;
   summary: TableSummary | null;
   width: number;
   columns: any[];
@@ -78,6 +79,7 @@ export const Table = React.memo<{
 }>((props) => {
   const {
     id,
+    scrollToRef,
     modelColumns,
     pagination,
     breakdown,
@@ -165,7 +167,7 @@ export const Table = React.memo<{
   ]);
 
   return (
-    <div className='inline-block w-full align-middle rounded'>
+    <div className='inline-block w-full align-middle rounded' ref={scrollToRef}>
       {measurementOptions && (
         <AdBreakdownTableBar
           ref={thirdRef}

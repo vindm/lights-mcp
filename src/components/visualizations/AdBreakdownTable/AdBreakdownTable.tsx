@@ -1,6 +1,6 @@
 'use client';
 import { createColumnHelper } from '@tanstack/react-table';
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { getMetricCardDataFromField } from '#/src/components/metrics/MetricCard';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
@@ -121,7 +121,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   );
 
   const { sortConfig, handleSortChange } = useTableSort({ model });
-  const { paginationMeta, handlePaginationChange } = useTablePagination({
+  const { scrollToRef, paginationMeta, handlePaginationChange } = useTablePagination({
     model,
     isPublic: disabled
   });
@@ -139,6 +139,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   return (
     <Table
       id={id}
+      scrollToRef={scrollToRef}
       breakdown={breakdown}
       modelColumns={modelColumns}
       queryResult={queryResult}

@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { usePaginationMetaQuery } from '#/src/components/visualizations/AdBreakdownTable/pagination/usePaginationMetaQuery';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 
@@ -10,6 +10,9 @@ export type TablePaginationState = {
 export const useTablePagination = (props: { model: AdBreakdownModel; isPublic?: boolean }) => {
   const { model, isPublic } = props;
   const modelPagination = model.modelData.pagination;
+
+  const prevPagination = useRef(modelPagination);
+  const scrollToRef = useRef<HTMLDivElement>(null);
 
   const { data: paginationMeta } = usePaginationMetaQuery({ model, isPublic });
 
@@ -36,7 +39,15 @@ export const useTablePagination = (props: { model: AdBreakdownModel; isPublic?: 
     [modelPagination]
   );
 
+  useEffect(() => {
+    if (modelPagination !== prevPagination.current) {
+      scrollToRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      prevPagination.current = modelPagination;
+    }
+  }, [scrollToRef.current, modelPagination]);
+
   return {
+    scrollToRef: scrollToRef,
     paginationMeta,
     handlePaginationChange
   };
