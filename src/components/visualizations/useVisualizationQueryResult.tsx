@@ -99,7 +99,7 @@ export const useVisualizationQueryResult = (props: {
       setState(state);
       setIsLoading(false);
     }
-  }, [queryResult]);
+  }, [queryResult, model]);
 
   return {
     ...state,

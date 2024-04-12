@@ -1,10 +1,10 @@
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import httpClient from '#/src/api/backendHttpClient';
-import { defaultAxiosRetry } from '#/src/utils/defaultAxiosRetry';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { WorkspaceInvite } from '#/src/types/workspaceInvite';
+import httpClient from '#/src/api/backendHttpClient';
+import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { Workspace } from '#/src/types/Workspace';
+import { WorkspaceInvite } from '#/src/types/workspaceInvite';
 import { WorkspaceMember } from '#/src/types/WorkspaceMember';
+import { defaultAxiosRetry } from '#/src/utils/defaultAxiosRetry';
 
 export interface InviteMemberRequest {
   email: string;
@@ -24,7 +24,7 @@ export function useInviteMember(onSuccess?: (m: WorkspaceInvite) => void) {
   });
 }
 
-export function useResendInvitation(inviteId: string) {
+export function useResendInvitation(inviteId?: string) {
   return [
     useMutation({
       mutationFn: () => httpClient.post<WorkspaceInvite>(`/invite/${inviteId}/resend`, {})

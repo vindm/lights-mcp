@@ -1,35 +1,19 @@
-import { HydrationBoundary, dehydrate } from '@tanstack/react-query';
-import { AxiosError } from 'axios';
 import React from 'react';
-import { serverFetch } from '#/src/api/serverFetch';
-import { getSessionWorkspaceId } from '#/src/api/session/workspace';
-import {
-  AdAccountsQueryKey,
-  getAdAccountsQueryKey,
-  getAdAccountsQueryUrl
-} from '#/src/queries/useAdAccountsQuery';
-import { AdsAccount } from '#/src/types/Workspace';
-import getQueryClient from '#/src/utils/getQueryClient';
-import { PageContent } from './content';
+
+import { DataSourcesList } from '#/src/components/DataSources/DataSourcesList';
+import { PageHeader } from '#/src/components/Page/PageHeader';
 
 export const dynamic = 'force-dynamic';
 
 async function DataSourcesPage() {
-  const queryClient = getQueryClient();
-
-  const workspaceId = await getSessionWorkspaceId();
-
-  if (workspaceId) {
-    await queryClient.prefetchQuery<AdsAccount[], AxiosError, AdsAccount[], AdAccountsQueryKey>({
-      queryKey: getAdAccountsQueryKey(workspaceId),
-      queryFn: () => serverFetch(getAdAccountsQueryUrl(workspaceId))
-    });
-  }
-
   return (
-    <HydrationBoundary state={dehydrate(queryClient)}>
-      <PageContent />
-    </HydrationBoundary>
+    <div>
+      <PageHeader
+        title={'Data sources'}
+        subtitle={'Connect and manage your ad data sources to unlock insights into your ads data.'}
+      />
+      <DataSourcesList />
+    </div>
   );
 }
 

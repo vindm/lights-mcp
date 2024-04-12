@@ -1,6 +1,8 @@
+'use client';
+
 import { ChevronDownIcon, ChevronRightIcon, PlusIcon } from '@heroicons/react/20/solid';
 import React, { useCallback, useState } from 'react';
-import { Button, classNames, pluralize } from '#/packages/ui';
+import { Button, Skeleton, classNames, pluralize } from '#/packages/ui';
 import {
   ConnectAdAccountRequest,
   useCreateAdAccounts,
@@ -45,12 +47,7 @@ export const DataSourcesList = () => {
     }
   }, []);
 
-  return isLoading || !connectedAccounts ? (
-    <div className={'flex flex-col gap-y-2'}>
-      <DataSourcesListItem />
-      <DataSourcesListItem />
-    </div>
-  ) : (
+  return (
     <div className={'flex flex-col gap-y-2'}>
       {deleteModal ? (
         <DeleteDataSourceModal adsAccount={deleteModal} onClose={() => setDeleteModal(null)} />
@@ -73,6 +70,7 @@ export const DataSourcesList = () => {
             key={type}
             type={type}
             group={group}
+            isLoading={isLoading}
             onConnect={connect}
             onDisconnect={setDeleteModal}
           />
@@ -83,7 +81,7 @@ export const DataSourcesList = () => {
 };
 
 const DataSourcesGroup = (props) => {
-  const { type, group, onConnect, onDisconnect } = props;
+  const { type, group, onConnect, onDisconnect, isLoading } = props;
 
   const [expanded, setExpanded] = useState(true);
 
@@ -103,7 +101,9 @@ const DataSourcesGroup = (props) => {
           expanded && group ? 'bg-gray-50' : ''
         )}
       >
-        <div className={'flex flex-1 items-center gap-x-2 md:gap-x-4 p-4 truncate'}>
+        <div
+          className={'flex flex-1 items-center  sm:gap-x-2 md:gap-x-4 py-4 px-2 sm:px-4 truncate'}
+        >
           <Button
             plain
             color={'neutral'}
@@ -111,37 +111,54 @@ const DataSourcesGroup = (props) => {
             noBorder
             clickArea
             isStatic={!group}
-            className={'mx-1'}
             onClick={() => setExpanded((prev) => !prev)}
           >
-            {expanded && group ? (
-              <ChevronDownIcon className={'w-4 h-4 ml-1 mr-5 md:mr-6'} />
-            ) : (
-              <img src={platform?.imgSrc} className={'w-6 h-6 ml-1 mr-4'} />
-            )}
+            <div
+              className={classNames(
+                expanded && group ? 'mr-4 ml-3 md:ml-1 md:mr-5' : 'mr-3 md:mr-4 ml-2 md:ml-0',
+                'flex items-center justify-center'
+              )}
+            >
+              {expanded && group ? (
+                <ChevronDownIcon className={'w-4 h-4'} />
+              ) : (
+                <img src={platform?.imgSrc} className={'w-6 h-6'} />
+              )}
+            </div>
             <span
               className={'text-sm text-gray-900 font-semibold text-center tracking-wider truncate'}
             >
-              {platform.label}
+              {platform?.label || 'placeholder'}
             </span>
           </Button>
         </div>
 
         <div
           className={classNames(
-            'flex flex-1 items-center gap-x-4 p-4 border-r border-transparent truncate',
+            'flex items-center gap-x-4 p-4 border-r border-transparent truncate w-20 sm:w-auto flex-0 sm:flex-1',
             expanded && group ? 'hidden md:inline' : ''
           )}
         >
           {expanded && group ? (
             <span className={'text-sm text-gray-500 hidden md:inline'}>Connected</span>
           ) : (
-            <span className={'text-xs text-gray-500 font-medium whitespace-nowrap truncate'}>
-              {accountsCount
-                ? `${accountsCount} ${pluralize(accountsCount, 'account')}`
-                : 'No accounts'}
-              <span className={'hidden md:inline'}> connected</span>
-            </span>
+            <div className={''}>
+              <Skeleton active={isLoading}>
+                <div className={'sm:hidden text-gray-500 font-normal text-xs min-w-4'}>
+                  <span className={'text-xs leading-3'}>{accountsCount || 0}</span>
+                </div>
+                <span
+                  className={
+                    'text-xs text-gray-500 font-medium whitespace-nowrap truncate hidden sm:inline'
+                  }
+                >
+                  {accountsCount
+                    ? `${accountsCount} ${pluralize(accountsCount, 'account')}`
+                    : 'No accounts'}
+                  <span className={'hidden md:inline'}> connected</span>
+                </span>
+              </Skeleton>
+            </div>
           )}
         </div>
 
@@ -151,28 +168,32 @@ const DataSourcesGroup = (props) => {
             expanded && group ? '' : 'pl-0'
           )}
         >
-          {expanded && group ? (
-            <div>
-              <span className={'text-sm text-gray-500 hidden md:inline'}>Status</span>
-            </div>
-          ) : (
-            <div />
-          )}
+          <Skeleton active={isLoading}>
+            {expanded && group ? (
+              <div>
+                <span className={'text-sm text-gray-500 hidden md:inline'}>Status</span>
+              </div>
+            ) : (
+              <div />
+            )}
+          </Skeleton>
 
-          {platform.disabled ? (
-            <span className={'text-xs text-gray-500 font-medium italic'}>Coming soon...</span>
-          ) : (
-            <Button
-              color={'secondary'}
-              icon={PlusIcon}
-              onClick={() => onConnect(type)}
-              className={'relative z-10'}
-            >
-              <span>
-                Add<span className={'hidden md:inline'}> account</span>
-              </span>
-            </Button>
-          )}
+          <Skeleton active={isLoading}>
+            {platform?.disabled ? (
+              <span className={'text-xs text-gray-500 font-medium italic'}>Coming soon...</span>
+            ) : (
+              <Button
+                color={'secondary'}
+                icon={PlusIcon}
+                onClick={() => onConnect(type)}
+                className={'relative z-10'}
+              >
+                <span>
+                  Add<span className={'hidden md:inline'}> account</span>
+                </span>
+              </Button>
+            )}
+          </Skeleton>
         </div>
       </div>
 

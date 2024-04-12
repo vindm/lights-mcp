@@ -1,11 +1,12 @@
 import React from 'react';
 import { Header, Section } from 'react-aria-components';
-import { MenuItems, MenuKey, MenuSelectionMode } from './types';
+import { classNames } from '#/packages/ui';
 import { MenuButtonItem, MenuItem } from './MenuItem';
 import { MenuSeparator, MenuSeparatorPlaceholder } from './MenuSeparator';
-import { classNames } from '#/packages/ui';
+import { MenuItems, MenuKey, MenuSelectionMode } from './types';
 
 export interface MenuSectionProps {
+  size?: 'sm' | 'md' | 'lg';
   items: MenuItems;
   hidden?: boolean;
   hiddenKeys?: MenuKey[] | Set<MenuKey>;
@@ -16,7 +17,7 @@ export interface MenuSectionProps {
 }
 
 export const MenuSection: React.FC<MenuSectionProps> = (props) => {
-  const { header, items, hiddenKeys = [], selectionMode, withCheckMark, className } = props;
+  const { header, items, hiddenKeys = [], selectionMode, withCheckMark, size, className } = props;
   const isHidden = items.every(
     (item) =>
       item !== MenuSeparatorPlaceholder && Array.from(hiddenKeys).includes(item.id as MenuKey)
@@ -34,6 +35,7 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
           <MenuSeparator key={i} />
         ) : item.onClick || item.to ? (
           <MenuButtonItem
+            size={size}
             key={item.id}
             item={item}
             hidden={Array.from(hiddenKeys).includes(item.id as MenuKey)}
@@ -42,6 +44,7 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
           <MenuItem
             key={item.id}
             item={item}
+            size={size}
             hidden={Array.from(hiddenKeys).includes(item.id as MenuKey)}
             selectionMode={selectionMode}
             withCheckMark={withCheckMark}

@@ -1,8 +1,9 @@
-import { useForm } from 'react-hook-form';
-import { useInviteMember } from '#/src/api/invite';
-import React, { useCallback } from 'react';
-import { Button, TextInput } from '#/packages/ui';
+'use client';
 import { ExclamationCircleIcon, PaperAirplaneIcon } from '@heroicons/react/20/solid';
+import React, { useCallback } from 'react';
+import { useForm } from 'react-hook-form';
+import { Button, TextInput } from '#/packages/ui';
+import { useInviteMember } from '#/src/api/invite';
 
 export function AddMemberForm(props) {
   const { onAdded, onClose } = props;

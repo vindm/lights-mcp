@@ -18,3 +18,12 @@ export function composeTailwindRenderProps<T>(
 ): string | ((v: T) => string) {
   return composeRenderProps(className, (className) => classNames(tw, className));
 }
+
+export type ComposeAnimationVariantConfig = string[];
+export const composeAnimationVariants = (base: any, config: ComposeAnimationVariantConfig) =>
+  config?.map((className, i) => ({
+    ...base,
+    isEntering: i === 0,
+    isExiting: i === 1,
+    className
+  }));

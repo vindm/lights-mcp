@@ -10,7 +10,7 @@ export const PageHeader: React.FC<{
 }> = (props) => {
   return (
     <div>
-      <div className={'flex flex-1 w-full items-center gap-x-6 justify-between mb-4'}>
+      <div className={'flex flex-1 w-full items-end gap-x-6 justify-between mt-0 sm:mt-0 mb-4'}>
         {typeof props.title === 'string' ? (
           <PageHeaderTitle>{props.title}</PageHeaderTitle>
         ) : (
@@ -18,7 +18,7 @@ export const PageHeader: React.FC<{
         )}
         <div>{props.actions}</div>
       </div>
-      <div className={'w-full sm:max-w-[75%] mb-8'}>
+      <div className={'w-full sm:max-w-[75%] mb-6 sm:mb-8'}>
         {typeof props.subtitle === 'string' ? (
           <PageHeaderSubtitle>{props.subtitle}</PageHeaderSubtitle>
         ) : (

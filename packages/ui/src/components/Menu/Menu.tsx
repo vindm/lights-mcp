@@ -1,13 +1,14 @@
 import React, { useMemo } from 'react';
 import type { Selection } from 'react-aria-components';
 import { Menu as BaseMenu } from 'react-aria-components';
-import { classNames } from '../../utils/classNames';
-import { IMenuItemsGroup, MenuItems, MenuKey, MenuSelectionMode } from './types';
-import { MenuSeparator, MenuSeparatorPlaceholder } from './MenuSeparator';
 import { MenuSection } from './MenuSection';
+import { MenuSeparator, MenuSeparatorPlaceholder } from './MenuSeparator';
+import { IMenuItemsGroup, MenuItems, MenuKey, MenuSelectionMode } from './types';
 import { buildMenuItemGroups } from './utils';
+import { classNames } from '../../utils/classNames';
 
 export interface MenuProps {
+  size?: 'sm' | 'md' | 'lg';
   items?: MenuItems;
   groups?: IMenuItemsGroup[];
   selectionMode?: MenuSelectionMode;
@@ -26,6 +27,7 @@ export interface MenuProps {
 
 export const Menu: React.FC<MenuProps> = (props) => {
   const {
+    size,
     items = [],
     groups: initialGroups,
     children,
@@ -86,6 +88,7 @@ export const Menu: React.FC<MenuProps> = (props) => {
                 <React.Fragment key={i}>
                   {i === 0 || Boolean(group.header) || group.hidden ? null : <MenuSeparator />}
                   <MenuSection
+                    size={size}
                     items={group.items}
                     header={group.header}
                     hiddenKeys={hiddenKeys}

@@ -5,5 +5,6 @@ export * from './useLocalStorage';
 export * from './useResizableElement';
 export * from './useSessionStorage';
 export * from './useScrollSync';
+export * from './useScrollDirection';
 export * from './useTimeStamp';
 export * from './useWhyDidYouUpdate';

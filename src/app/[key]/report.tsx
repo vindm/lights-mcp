@@ -2,7 +2,7 @@
 import { LockClosedIcon } from '@heroicons/react/24/outline';
 import React from 'react';
 import { Button, RelativeTimeStamp } from '#/packages/ui';
-import { AuthLoading } from '#/src/components/auth/AuthenticationLayout';
+import { AuthLoading } from '#/src/components/auth/AuthLoading';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { PageMain } from '#/src/components/Page/PageLayout/PageMain';
 import { Report } from '#/src/components/Report/Report';

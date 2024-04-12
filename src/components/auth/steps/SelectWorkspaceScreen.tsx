@@ -1,12 +1,13 @@
 'use client';
-import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { AvatarInitials, classNames, LoaderOverlay, Menu } from '#/packages/ui';
+import React, { useEffect, useMemo, useState } from 'react';
+import { AvatarInitials, LoaderOverlay, Menu, classNames } from '#/packages/ui';
+import { AuthRedirecting } from '#/src/components/auth/AuthRedirecting';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useWorkspacesQuery } from '#/src/queries/useWorkspacesQuery';
 import { hashToId } from '#/src/utils/hashToId';
-import AuthenticationLayout, { AuthRedirecting } from '../auth/AuthenticationLayout';
 import CreateWorkspaceScreen from './CreateWorkspaceScreen';
+import AuthenticationLayout from '../AuthenticationLayout';
 
 export default function SelectWorkspaceScreen(props: { from?: string }) {
   const navigate = useRouter();
@@ -63,15 +64,17 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
       header='Select your workspace'
       id={'workspace-selector'}
       from={props.from}
+      isModal
     >
-      <div className={'relative'}>
+      <div className={'relative flex flex-col flex-1 max-h-full overflow-hidden'}>
         <LoaderOverlay isLoading={redirecting} />
         <Menu
+          size={'lg'}
           className={classNames(
-            'w-full flex flex-col max-h-[300px] overflow-y-auto',
-            'rounded-lg bg-neutral-3'
+            'w-full flex flex-col sm:max-h-[300px] overflow-y-auto',
+            'rounded-lg bg-black/5'
           )}
-          sectionClassName={'gap-y-1'}
+          sectionClassName={'divide-y divide-black/5 !p-0 !m-0'}
           items={menuItems}
         />
       </div>

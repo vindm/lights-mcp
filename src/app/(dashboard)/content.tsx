@@ -4,7 +4,7 @@ import { SignalIcon } from '@heroicons/react/24/solid';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React from 'react';
-import { Loader } from '#/packages/ui';
+import { classNames } from '#/packages/ui';
 import { ActionButton, ActionButtonProps } from '#/src/components/ActionButton';
 import { AdAccountEmptyList } from '#/src/components/AdAccountList/AdAccountEmptyList';
 import { AdAccountList } from '#/src/components/AdAccountList/AdAccountList';
@@ -32,8 +32,13 @@ export function DashboardHomeContent(props) {
         }
       />
 
-      <div className={'flex flex-col flex-1 gap-y-8 flex-col-reverse sm:flex-col'}>
-        <div className={'flex flex-col sm:flex-row gap-4 flex-wrap'}>
+      <div
+        className={classNames(
+          'flex flex-col flex-1 gap-y-4 sm:gap-y-8 sm:flex-col',
+          data?.length ? '' : 'flex-col-reverse'
+        )}
+      >
+        <div className={'flex flex-col sm:flex-row gap-2 sm:gap-4 flex-wrap'}>
           <NewReportActionButton
             icon={PlusIcon}
             isDisabled={isLoading || !data?.length}
@@ -55,7 +60,7 @@ export function DashboardHomeContent(props) {
             message={'Collaborate with your team members and build reports together'}
             icon={UsersIcon}
             iconColor={'accent-6'}
-            Component={Link}
+            component={Link}
             href={'/settings/members'}
             prefetch
           />
@@ -65,16 +70,14 @@ export function DashboardHomeContent(props) {
             icon={SignalIcon}
             iconColor={'accent-7'}
             iconProps={{ className: 'w-5 h-5 m-1.5' }}
-            Component={Link}
+            component={Link}
             href={'/settings/datasources'}
             prefetch
           />
         </div>
-        {isLoading ? (
-          <Loader />
-        ) : data?.length ? (
+        {isLoading || data?.length ? (
           <PageSection title={'Connected accounts'}>
-            <AdAccountList />
+            <AdAccountList isLoading={isLoading} />
           </PageSection>
         ) : (
           <AdAccountEmptyList />

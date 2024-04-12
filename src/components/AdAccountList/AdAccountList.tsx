@@ -4,16 +4,21 @@ import { useGetAdAccountsImportStatus } from '#/src/api/workspace';
 import { useAdAccountsQuery } from '#/src/queries/useAdAccountsQuery';
 import { AdAccountListItem } from './AdAccountListItem';
 
-export const AdAccountList = () => {
-  const { data, isLoading } = useAdAccountsQuery();
+export const AdAccountListLoader = () => (
+  <div className={'flex flex-col gap-y-2'}>
+    <AdAccountListItem />
+    <AdAccountListItem />
+  </div>
+);
+
+export const AdAccountList: React.FC<{ isLoading?: boolean }> = (props) => {
+  const { isLoading } = props;
+  const { data, isLoading: isAdAccountsLading } = useAdAccountsQuery();
 
   const workAdAccountImportQuery = useGetAdAccountsImportStatus();
 
-  return isLoading || !data ? (
-    <div className={'flex flex-col gap-y-2'}>
-      <AdAccountListItem />
-      <AdAccountListItem />
-    </div>
+  return isLoading || isAdAccountsLading ? (
+    <AdAccountListLoader />
   ) : (
     <div>
       <div className={'flex flex-col gap-y-2'}>
@@ -27,11 +32,17 @@ export const AdAccountList = () => {
           />
         ))}
       </div>
-      <div className={'p-4 flex items-center text-center justify-center gap-2'}>
-        <InformationCircleIcon className={'w-4 h-4 text-gray-500'} />
-        <p className={'text-xs text-gray-500'}>
-          It can take up to 48 hours for the initial import of Facebook & Instagram data.
-        </p>
+      <div className={'flex justify-center'}>
+        <div
+          className={
+            'basis-1/3 min-w-fit p-4 flex items-center gap-3 sm:gap-3 bg-callout-1 border border-callout-2 sm:bg-transparent sm:border-0 mt-4 sm:px-8 px-5 rounded'
+          }
+        >
+          <InformationCircleIcon className={'w-4 h-4 text-gray-500 shrink-0'} />
+          <p className={'text-xs text-gray-500'}>
+            It can take up to 48 hours for the initial import of ad account data.
+          </p>
+        </div>
       </div>
     </div>
   );

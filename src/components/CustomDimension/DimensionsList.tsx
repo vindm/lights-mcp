@@ -1,12 +1,12 @@
+import Image from 'next/image';
 import React, { useRef, useState } from 'react';
-import { VariableIcon } from '@heroicons/react/20/solid';
 import { Button, Modal } from '#/packages/ui';
+import connectionPng from '#/src/assets/illustartions/connection.png';
 import type { CustomDimension } from '#/src/types/CustomDimension';
-import { EditDimensionForm } from './EditDimensionForm';
 import { CreateDimensionForm } from './CreateDimensionForm';
 import { DeleteDimensionModal } from './DeleteDimensionModal';
 import { CustomDimensionsListItem } from './DimensionsListItem';
-import { CubeIcon } from '@heroicons/react/24/outline';
+import { EditDimensionForm } from './EditDimensionForm';
 
 export const CustomDimensionsList: React.FC<{
   data: CustomDimension[];
@@ -70,13 +70,16 @@ export const CustomDimensionsEmptyList: React.FC<{
   triggerAddButton: () => void;
 }> = (props) => {
   return (
-    <div
-      className={
-        'flex flex-col bg-gray-50 border border-neutral-2 p-4 rounded p-6 pb-9 justify-center items-center'
-      }
-    >
-      <CubeIcon className={'w-16 h-16 text-neutral-3'} />
-      <h1 className={'my-6 text-gray-750 text-lg'}>You haven't created any custom dimension yet</h1>
+    <div className={'flex flex-col p-4 rounded p-6 pb-9 justify-center items-center'}>
+      <Image
+        src={connectionPng.src}
+        alt={'dimensions-illustration'}
+        width={250}
+        height={(connectionPng.height / connectionPng.width) * 250}
+      />
+      <h1 className={'text-gray-750 text-lg font-medium text-center my-6'}>
+        You haven't created any custom dimension yet
+      </h1>
       <Button size={'lg'} color={'secondary'} onClick={() => props.triggerAddButton()}>
         Add custom dimension
       </Button>

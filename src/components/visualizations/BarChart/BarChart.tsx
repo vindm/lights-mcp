@@ -55,6 +55,7 @@ export const BarChart = (props: BarChartProps) => {
     width,
     height,
     disabled,
+    isEmpty: isDataEmpty,
     isError: isDataError,
     isLoading: isDataLoading,
     openData,
@@ -86,6 +87,7 @@ export const BarChart = (props: BarChartProps) => {
       measurementOptions={measurementOptions}
       countAdId={countAdId}
       isDataError={isDataError}
+      isDataEmpty={isDataEmpty}
       isDataLoading={isDataLoading}
       isLoading={isLoading}
       loadedData={data}
@@ -144,11 +146,9 @@ const BarChartComponent = React.memo((props) => {
     model
   });
 
-  const isEmptyFiltered =
-    !isLoading &&
-    !isDataLoading &&
-    !loadedData?.length &&
-    model.modelData.config.filters?.length > 0;
+  const isDataEmpty = !isLoading && !isDataLoading && !loadedData?.length;
+
+  const isEmptyFiltered = isDataEmpty && model.modelData.config.filters?.length > 0;
 
   const showPlaceholder = isLoading && !isEmptyFiltered && !loadedData?.length;
   const data = (showPlaceholder ? placeholder.data : loadedData) as Record<string, any>[];
@@ -245,6 +245,7 @@ const BarChartComponent = React.memo((props) => {
       isLoading={isLoading}
       isDataLoading={isDataLoading}
       isDataError={isDataError}
+      isDataEmpty={isDataEmpty}
       isEmpty={!data?.length}
       isEmptyFiltered={isEmptyFiltered}
       showPlaceholder={showPlaceholder}

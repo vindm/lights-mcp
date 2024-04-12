@@ -60,6 +60,7 @@ export const ReportVisualizations: React.FC<{
           width={width}
           height={height}
           isError={isError}
+          isEmpty={!queryResult?.length}
           isLoading={isLoading}
           disabled={disabled}
           countAdId={countAdId}
@@ -77,6 +78,7 @@ export const ReportVisualizations: React.FC<{
           width={width}
           height={height}
           isError={isError}
+          isEmpty={!queryResult?.length}
           isLoading={isLoading}
           disabled={disabled}
           openData={openData || openMedia}
@@ -93,6 +95,7 @@ export const ReportVisualizations: React.FC<{
           width={width}
           height={height}
           isError={isError}
+          isEmpty={!queryResult?.length}
           isLoading={isLoading}
           disabled={disabled}
           openData={openData || openMedia}
@@ -100,7 +103,7 @@ export const ReportVisualizations: React.FC<{
         />
       )}
 
-      <div className='mt-6 -mr-10'>
+      <div className='mt-6 sm:-mr-10'>
         <AdBreakdownTable
           id={id}
           model={model}

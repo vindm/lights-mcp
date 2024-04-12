@@ -2,10 +2,11 @@
 import { PlusIcon } from '@heroicons/react/24/solid';
 import { MultiBackend, NodeModel, Tree, getBackendOptions } from '@minoru/react-dnd-treeview';
 import { usePathname, useRouter } from 'next/navigation';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { DndProvider } from 'react-dnd';
 import { Dropdown, DropdownMenu, Skeleton } from '#/packages/ui';
 import { useAnalytics } from '#/src/app/analytics';
+import { LayoutContext } from '#/src/components/Page/PageLayout/PageLayout';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useContentItems } from '#/src/hooks/useContentItems';
 import { useUpdateContentItemChildren } from '#/src/queries/useContentItemMutation';
@@ -29,6 +30,7 @@ export default function ReportMenu() {
   const [initialOpen, setInitialOpen] = useState<(string | number)[]>();
 
   const { mutate: updateChildren } = useUpdateContentItemChildren();
+  const { setSidebarOpen } = useContext(LayoutContext);
 
   const [inited, setInited] = useState(false);
   useEffect(() => setInited(true), []);
@@ -42,6 +44,7 @@ export default function ReportMenu() {
     isContentItemCreating
   } = useContentItems({
     onCreated: (data) => {
+      setSidebarOpen(false)();
       if (!data.isFolder) {
         navigate.push('/report/' + data.id);
       } else {

@@ -43,7 +43,7 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
 
   return (
     <div>
-      <div className='mt-10 flex items-start p-2m'>
+      <div className='mt-6 sm:mt-8 flex items-start p-2m'>
         <ReportFilters
           adAccounts={adAccounts}
           model={model}
@@ -56,7 +56,7 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
         <ChartLayout isLoading={true} isInitialLoading={isSSR} height={450} />
       )}
 
-      {width && breakdownModalData ? (
+      {width ? (
         <AdBreakdownReportSidebar
           id={id}
           modelValue={modelData}

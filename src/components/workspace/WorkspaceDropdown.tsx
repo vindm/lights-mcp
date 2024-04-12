@@ -1,7 +1,7 @@
 'use client';
-import React, { useMemo, useState } from 'react';
 import { ArrowRightOnRectangleIcon, PlusIcon } from '@heroicons/react/24/outline';
 import { useRouter } from 'next/navigation';
+import React, { useContext, useMemo, useState } from 'react';
 import {
   AvatarInitials,
   Dropdown,
@@ -9,9 +9,10 @@ import {
   DropdownProps,
   IMenuItemsGroup
 } from '#/packages/ui';
-import { hashToId } from '#/src/utils/hashToId';
-import { useWorkspacesQuery } from '#/src/queries/useWorkspacesQuery';
+import { LayoutContext } from '#/src/components/Page/PageLayout/PageLayout';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { useWorkspacesQuery } from '#/src/queries/useWorkspacesQuery';
+import { hashToId } from '#/src/utils/hashToId';
 import CreateWorkspaceModal from './CreateWorkspaceModal/CreateWorkspaceModal';
 
 type WorkspaceDropdownProps = Omit<DropdownProps, 'button' | 'children'> & {
@@ -25,6 +26,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
   const { data } = useWorkspacesQuery({});
 
   const [workspace, setWorkspace] = useWorkspace();
+  const { setSidebarOpen } = useContext(LayoutContext);
 
   const menuItems = useMemo(
     () =>
@@ -40,6 +42,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
                 <AvatarInitials id={hashToId(it.id)} size={'sm'} name={it?.name} />
               ),
               onClick: () => {
+                setSidebarOpen(false);
                 navigate.replace('/');
                 setWorkspace(it);
               }

@@ -1,15 +1,15 @@
 'use client';
-import React, { useState } from 'react';
 import { PlusIcon } from '@heroicons/react/20/solid';
-import { Button, Modal, Spinner } from '#/packages/ui';
-import { useCustomBreakdownQuery } from '#/src/queries/useCustomDimensionsQuery';
-import { PageHeader } from '#/src/components/Page/PageHeader';
-import { PageSection } from '#/src/components/Page/PageSection';
+import React, { useState } from 'react';
+import { Button, Loader, Modal, Spinner } from '#/packages/ui';
 import { CreateDimensionForm } from '#/src/components/CustomDimension/CreateDimensionForm';
 import {
   CustomDimensionsEmptyList,
   CustomDimensionsList
 } from '#/src/components/CustomDimension/DimensionsList';
+import { PageHeader } from '#/src/components/Page/PageHeader';
+import { PageSection } from '#/src/components/Page/PageSection';
+import { useCustomBreakdownQuery } from '#/src/queries/useCustomDimensionsQuery';
 
 export function PageContent() {
   const { data, isLoading, isSuccess } = useCustomBreakdownQuery();
@@ -17,11 +17,6 @@ export function PageContent() {
 
   return (
     <div>
-      <PageHeader
-        title={'Custom dimensions'}
-        subtitle={'Break down your naming conventions into attributes'}
-      />
-
       {addModal && (
         <Modal
           show
@@ -38,14 +33,16 @@ export function PageContent() {
         </Modal>
       )}
 
-      {isLoading && <Spinner />}
+      {isLoading && <Loader />}
       {isSuccess && (
         <PageSection
           title={''}
           actions={
-            <Button onClick={() => setAddModal(true)} color={'secondary'} icon={PlusIcon}>
-              Add dimension
-            </Button>
+            data?.length > 0 ? (
+              <Button onClick={() => setAddModal(true)} color={'secondary'} icon={PlusIcon}>
+                Add dimension
+              </Button>
+            ) : null
           }
         >
           {data?.length > 0 && <CustomDimensionsList data={data} />}

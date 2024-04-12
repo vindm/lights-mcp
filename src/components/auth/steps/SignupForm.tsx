@@ -83,7 +83,7 @@ export function SignupForm(props: SignupFormProps) {
 
   return (
     <div>
-      <form className='flex flex-col gap-y-4 mt-4' onSubmit={handleSubmit(onSubmit)}>
+      <form className='flex flex-col gap-y-4 mt-2' onSubmit={handleSubmit(onSubmit)}>
         <FormField
           id={'email'}
           errors={[

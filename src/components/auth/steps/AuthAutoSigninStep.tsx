@@ -1,9 +1,9 @@
 'use client';
-import { Alert } from '#/packages/ui/src/components/Alert';
 import { autoSignIn } from '@aws-amplify/auth';
-import { useEffect, useState } from 'react';
 import { SignInOutput, signOut } from 'aws-amplify/auth';
-import { AuthRedirectingMessage } from '#/src/components/auth/AuthenticationLayout';
+import { useEffect, useState } from 'react';
+import { Alert } from '#/packages/ui/src/components/Alert';
+import { AuthRedirectingMessage } from '#/src/components/auth/AuthRedirecting';
 
 interface AuthAutoSigninStepProps {
   onNext(output: SignInOutput): void;

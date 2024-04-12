@@ -1,20 +1,20 @@
 'use client';
+import { useQueryClient } from '@tanstack/react-query';
 import React, { ChangeEventHandler, useEffect } from 'react';
 import ContentEditable, { ContentEditableEvent } from 'react-contenteditable';
-import { useQueryClient } from '@tanstack/react-query';
 import { RelativeTimeStamp, Skeleton, Spinner, Tooltip, useDebouncedAsync } from '#/packages/ui';
-import type { ContentItem } from '#/src/types/ContentItem';
-import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import { getContentItemQueryKey, useContentItemQuery } from '#/src/queries/useContentItemQuery';
-import {
-  useUpdateContentItemSpecsMutation,
-  useUpdateContentItemDescriptionMutation,
-  useUpdateContentItemNameMutation
-} from '#/src/queries/useContentItemMutation';
+import { useAnalytics } from '#/src/app/analytics';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { Report } from '#/src/components/Report/Report';
 import { ShareReportButton } from '#/src/components/Report/ShareReportButton';
-import { useAnalytics } from '#/src/app/analytics';
+import {
+  useUpdateContentItemDescriptionMutation,
+  useUpdateContentItemNameMutation,
+  useUpdateContentItemSpecsMutation
+} from '#/src/queries/useContentItemMutation';
+import { getContentItemQueryKey, useContentItemQuery } from '#/src/queries/useContentItemQuery';
+import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import type { ContentItem } from '#/src/types/ContentItem';
 
 type PageProps = {
   params?: {
@@ -107,7 +107,7 @@ export function DashboardReportContent(props: {
   } = props;
 
   const queryClient = useQueryClient();
-  const isSaving = queryClient.isMutating(getContentItemQueryKey(report?.id));
+  const isSaving = queryClient.isMutating({ mutationKey: getContentItemQueryKey(report?.id) });
 
   const updatedAt = report?.updatedAt ? Number(`${report?.updatedAt}000`) : null;
 
@@ -118,7 +118,7 @@ export function DashboardReportContent(props: {
           <Skeleton active={isLoading} width={'250px'}>
             <div className={'flex-1 max-w-full'}>
               <input
-                className='flex-1 w-full bg-transparent text-2xl md:text-3xl lg:text-4xl border-0 p-0 font-bold leading-none tracking-tight text-gray-900 outline-none focus:ring-0'
+                className='flex-1 w-full bg-transparent text-2xl md:text-3xl lg:text-4xl border-0 p-0 font-bold leading-none tracking-tight text-gray-900 outline-none focus:ring-0 truncate'
                 ref={nameInputRef}
                 placeholder={report?.name == '' ? 'Untitled' : undefined}
                 onChange={onNameChange}
@@ -144,7 +144,7 @@ export function DashboardReportContent(props: {
           >
             {report?.published ? (
               <>
-                <span className='text-xs text-gray-500 font-medium cursor-default'>
+                <span className='text-xs text-gray-500 font-medium cursor-default hidden sm:inline'>
                   {isSaving ? (
                     <div className={'flex items-center gap-x-1'}>
                       <Spinner size={'xsmall'} /> Saving...
