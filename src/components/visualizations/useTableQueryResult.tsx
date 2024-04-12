@@ -27,7 +27,7 @@ export const useTableQueryResult = (props: {
   });
 
   useEffect(() => {
-    if (isLoading || (!data && !isError) || model.modelData.pagination.pageNumber > 0) {
+    if (isLoading || (!data && !isError) || (model.modelData.pagination.pageNumber || 0) > 0) {
       return;
     }
 

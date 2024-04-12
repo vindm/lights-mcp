@@ -143,6 +143,6 @@ export const clearSort = (
 export const resetPagination = (
   pagination: AdBreakdownSpecs['pagination']
 ): AdBreakdownSpecs['pagination'] => ({
-  pageNumber: 0,
+  pageNumber: undefined,
   pageSize: pagination.pageSize | 20
 });

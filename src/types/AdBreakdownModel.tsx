@@ -78,7 +78,7 @@ export enum AxisAssignment {
 }
 
 export type Pagination = {
-  pageNumber: number;
+  pageNumber?: number;
   pageSize: number;
 };
 
