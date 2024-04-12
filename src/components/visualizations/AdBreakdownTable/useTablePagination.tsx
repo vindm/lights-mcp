@@ -38,13 +38,13 @@ export const useTablePagination = (props: { model: AdBreakdownModel; isPublic?: 
     },
     [modelPagination]
   );
-
-  useEffect(() => {
-    if (modelPagination !== prevPagination.current) {
-      scrollToRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      prevPagination.current = modelPagination;
-    }
-  }, [scrollToRef.current, modelPagination]);
+  //
+  // useEffect(() => {
+  //   if (modelPagination !== prevPagination.current) {
+  //     scrollToRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  //     prevPagination.current = modelPagination;
+  //   }
+  // }, [scrollToRef.current, modelPagination]);
 
   return {
     scrollToRef: scrollToRef,
