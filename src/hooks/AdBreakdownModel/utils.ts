@@ -16,11 +16,7 @@ import { ChartType } from '#/src/types/ChartType';
 
 export const getSpecsHash = (specs: Partial<AdBreakdownSpecs>) =>
   objectHash({
-    config: {
-      ...specs.config,
-      // not save selectedRows if it's not the first page
-      selectedRows: (specs.pagination?.pageNumber || 0) > 0 ? undefined : specs.config?.selectedRows
-    },
+    config: specs.config,
     columns: specs.columns,
     visualizations: specs.visualizations
   });

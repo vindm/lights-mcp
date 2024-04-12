@@ -27,7 +27,12 @@ export const useTableQueryResult = (props: {
   });
 
   useEffect(() => {
-    if (isLoading || (!data && !isError)) {
+    if (isLoading || (!data && !isError) || model.modelData.pagination.pageNumber > 0) {
+      return;
+    }
+
+    if (selectedRows) {
+      lastResponseItems.current = selectedRows?.join(' | ');
       return;
     }
 
@@ -43,6 +48,7 @@ export const useTableQueryResult = (props: {
       !(model.modelData.config?.selectedRows?.length === 0 && nextSelectedRows.length === 0) &&
       !(nextSelectedRows.join(' | ') === model.modelData.config?.selectedRows?.join(' | '))
     ) {
+      lastResponseItems.current = nextSelectedRows?.join(' | ');
       model.setSelectedRows(nextSelectedRows);
     }
   }, [data, isLoading]);

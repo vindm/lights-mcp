@@ -9,15 +9,15 @@ export const useModalUpdater = (
   updateFunction?: (model: AdBreakdownSpecs) => void
 ) => {
   const lastHash = useMemo(() => {
-    return modelData && getSpecsHash({ ...modelData, pagination: modelValue?.pagination });
-  }, [modelData, modelValue?.pagination]);
+    return modelData && getSpecsHash(modelData);
+  }, [modelData]);
 
   useEffect(() => {
     if (!updateFunction || !modelValue || !modelData || lastHash === getSpecsHash(modelValue)) {
       return;
     }
 
-    // compareModelsValue(modelValue, modelData);
+    // compareModelsValue(modelData, modelValue);
 
     updateFunction({
       config: modelValue.config,
