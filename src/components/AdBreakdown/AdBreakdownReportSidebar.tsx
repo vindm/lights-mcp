@@ -30,7 +30,7 @@ interface AdBreakdownSidbarProps {
 }
 
 export default function AdBreakdownReportSidebar(props: AdBreakdownSidbarProps) {
-  const { id, data, modelValue, closeModal } = props;
+  const { id, data, modelValue, closeModal, disabled } = props;
 
   const { width, isResizing, handleHandlerMouseDown } = useResizableElement({
     minWidth: 300,
@@ -51,6 +51,7 @@ export default function AdBreakdownReportSidebar(props: AdBreakdownSidbarProps) 
             <AdBreakdownReportSidebarContent
               id={id}
               data={data}
+              disabled={disabled}
               modelValue={modelValue}
               isResizing={isResizing}
               onClose={closeModal}
@@ -64,7 +65,7 @@ export default function AdBreakdownReportSidebar(props: AdBreakdownSidbarProps) 
 }
 
 const AdBreakdownReportSidebarContent = (props) => {
-  const { id, data, modelValue, onClose } = props;
+  const { id, disabled, data, modelValue, onClose } = props;
 
   const input = useMemo<AdBreakdownSpecs | null>(() => {
     return data && modelValue ? createDetailedBreakdownModelSpecs(data, modelValue) : null;
@@ -88,7 +89,7 @@ const AdBreakdownReportSidebarContent = (props) => {
       </SidebarHeader>
 
       <SidebarBody>
-        <AdBreakdownReport model={model} disabled={props.disabled} countAdId={data?.countAdId} />
+        <AdBreakdownReport model={model} disabled={disabled} countAdId={data?.countAdId} />
       </SidebarBody>
     </>
   );
