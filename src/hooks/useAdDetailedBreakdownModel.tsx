@@ -1,7 +1,7 @@
 import { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { initModelSpecs as baseInitModelSpecs } from './AdBreakdownModel/initModelSpecs';
-import { useModelValue } from './AdBreakdownModel/useModelValue';
 import { useModel } from './AdBreakdownModel/useModel';
+import { useModelValue } from './AdBreakdownModel/useModelValue';
 
 const initModelSpecs = (specs?: Partial<AdBreakdownSpecs>): AdBreakdownSpecs => {
   const initValue = specs || {};
