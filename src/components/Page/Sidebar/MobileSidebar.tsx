@@ -4,8 +4,6 @@ import { NavBackButton } from '#/src/components/Page/Sidebar/BackButton';
 
 export const MobileSidebar: React.FC<{
   from?: string;
-  sidebarOpen: boolean;
-  setSidebarOpen: (open: boolean) => void;
   children: React.ReactNode;
 }> = (props) => {
   const { from } = props;
@@ -15,10 +13,10 @@ export const MobileSidebar: React.FC<{
       <SidebarContainer
         wFull
         position={'top'}
-        className={'max-h-[calc(100vh-8rem)] left-0 -translate-x-0'}
+        className={'max-h-[calc(100vh-10rem)] left-0 -translate-x-0'}
       >
         <SidebarDialog className='bg-neutral-1'>
-          <div className='flex grow flex-col gap-y-6 overflow-y-auto pb-4 pt-2 h-full'>
+          <div className='flex grow flex-col gap-y-6 overflow-y-auto pb-2 pt-2 h-full'>
             {from ? (
               <div className={'px-5'}>
                 <NavBackButton to={from} />

@@ -14,7 +14,7 @@ export const AdAccountEmptyList = () => {
       </div>
       <div className={'flex flex-1 flex-col space-y-4 items-center text-left max-w-[380px]'}>
         <h1 className={'text-gray-750 text-lg font-medium text-center'}>
-          Get started by adding your first ad account to unlock insights into your ads data.
+          Get started by adding your first ad account to unlock insights into your ads data
         </h1>
         <NavButton size={'lg'} color={'secondary'} to={'/settings/datasources'} prefetch>
           Begin now

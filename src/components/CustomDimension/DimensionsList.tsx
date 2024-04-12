@@ -77,7 +77,7 @@ export const CustomDimensionsEmptyList: React.FC<{
         width={250}
         height={(connectionPng.height / connectionPng.width) * 250}
       />
-      <h1 className={'my-6 text-gray-750 text-lg text-center'}>
+      <h1 className={'text-gray-750 text-lg font-medium text-center my-6'}>
         You haven't created any custom dimension yet
       </h1>
       <Button size={'lg'} color={'secondary'} onClick={() => props.triggerAddButton()}>

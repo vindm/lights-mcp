@@ -1,7 +1,7 @@
 'use client';
 import { PlusIcon } from '@heroicons/react/20/solid';
 import React, { useState } from 'react';
-import { Button, Modal, Spinner } from '#/packages/ui';
+import { Button, Loader, Modal, Spinner } from '#/packages/ui';
 import { CreateDimensionForm } from '#/src/components/CustomDimension/CreateDimensionForm';
 import {
   CustomDimensionsEmptyList,
@@ -17,11 +17,6 @@ export function PageContent() {
 
   return (
     <div>
-      <PageHeader
-        title={'Custom dimensions'}
-        subtitle={'Break down your naming conventions into attributes'}
-      />
-
       {addModal && (
         <Modal
           show
@@ -38,7 +33,7 @@ export function PageContent() {
         </Modal>
       )}
 
-      {isLoading && <Spinner />}
+      {isLoading && <Loader />}
       {isSuccess && (
         <PageSection
           title={''}
