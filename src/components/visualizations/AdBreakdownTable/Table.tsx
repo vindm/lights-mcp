@@ -241,6 +241,9 @@ export const Table = React.memo<{
                             />
                           ) : (
                             <div
+                              key={
+                                selectedColumns.includes(header.id) ? 'selected' : 'not-selected'
+                              }
                               className={'flex grow shrink truncate items-center gap-x-2 h-full'}
                               data-tooltip-id={isSelectionAllowed ? tipId : undefined}
                             >
@@ -256,6 +259,9 @@ export const Table = React.memo<{
                                 />
                               )}
                               <div
+                                key={
+                                  selectedColumns.includes(header.id) ? 'selected' : 'not-selected'
+                                }
                                 className={'flex flex-1 h-full items-center truncate'}
                                 data-tooltip-id={!isSelectionAllowed ? tipId : undefined}
                               >
