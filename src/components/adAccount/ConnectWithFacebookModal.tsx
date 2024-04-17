@@ -17,10 +17,13 @@ interface ConnectWithFacebookModalProps extends Omit<ConnectAdAccountsModalProps
   adCreds: AdAccountCredentials;
 }
 
-function fetchAdAccounts(): Promise<Omit<ConnectAdAccountRequest, 'accessToken'>[]> {
-  let results = [];
+function fetchAdAccounts(): Promise<ConnectMetaAdAccountRequest[]> {
+  let results: ConnectMetaAdAccountRequest[] = [];
 
-  const processPageResponse = async (response) => {
+  const processPageResponse = async (response: {
+    data: { account_id: string; name: string }[];
+    paging: { next?: string };
+  }) => {
     results = [
       ...results,
       ...(response.data?.map((data: any) => ({
@@ -34,7 +37,7 @@ function fetchAdAccounts(): Promise<Omit<ConnectAdAccountRequest, 'accessToken'>
     }
   };
 
-  const loadNextResults = async (nextUrl) => {
+  const loadNextResults = async (nextUrl: string) => {
     const resp = await fetch(nextUrl);
     const res = await resp.json();
 
@@ -44,9 +47,6 @@ function fetchAdAccounts(): Promise<Omit<ConnectAdAccountRequest, 'accessToken'>
   return new Promise((resolve, reject) =>
     FB.api(
       '/me/adaccounts?fields=account_id,account_status,age,amount_spent,name',
-      {
-        limit: 1
-      },
       async (response: any) => {
         if (response.error) {
           reject(response.error);
