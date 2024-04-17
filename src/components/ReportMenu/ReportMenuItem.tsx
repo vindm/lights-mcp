@@ -1,6 +1,4 @@
 'use client';
-import React, { useMemo, useState } from 'react';
-import { NodeModel } from '@minoru/react-dnd-treeview';
 import { ChevronRightIcon, EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
 import {
   DocumentChartBarIcon,
@@ -8,10 +6,12 @@ import {
   PencilSquareIcon,
   TrashIcon
 } from '@heroicons/react/24/outline';
-import { Button, classNames, Dropdown, DropdownMenu, IMenuItemsGroup } from '#/packages/ui';
+import { NodeModel } from '@minoru/react-dnd-treeview';
+import React, { useMemo, useState } from 'react';
+import { Button, Dropdown, DropdownMenu, IMenuItemsGroup, classNames } from '#/packages/ui';
+import InteractiveComponent from './InteractiveComponent';
 import chartIcon from '../../assets/icons/chart-line.svg';
 import { ContentItemTreeItem } from '../../types/ContentItemTreeItem';
-import InteractiveComponent from './InteractiveComponent';
 
 type Props = {
   node: NodeModel<ContentItemTreeItem>;
@@ -103,7 +103,7 @@ export const ReportMenuItem: React.FC<Props> = ({
           isOpen ? 'font-semibold' : 'font-medium',
           dropOpened ? 'pr-10' : ''
         )}
-        onClick={(e) => (data?.isFolder ? handleToggle(e) : onSelect(node.id))}
+        onPress={(e) => (data?.isFolder ? handleToggle(e) : onSelect(node.id))}
       >
         <div
           className={classNames(

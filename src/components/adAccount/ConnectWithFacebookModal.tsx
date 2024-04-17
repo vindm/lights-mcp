@@ -18,19 +18,42 @@ interface ConnectWithFacebookModalProps extends Omit<ConnectAdAccountsModalProps
 }
 
 function fetchAdAccounts(): Promise<Omit<ConnectAdAccountRequest, 'accessToken'>[]> {
+  let results = [];
+
+  const processPageResponse = async (response) => {
+    results = [
+      ...results,
+      ...(response.data?.map((data: any) => ({
+        accountId: data.account_id,
+        name: data.name
+      })) || [])
+    ];
+
+    if (response.paging?.next) {
+      await loadNextResults(response.paging.next);
+    }
+  };
+
+  const loadNextResults = async (nextUrl) => {
+    const resp = await fetch(nextUrl);
+    const res = await resp.json();
+
+    return processPageResponse(res);
+  };
+
   return new Promise((resolve, reject) =>
     FB.api(
       '/me/adaccounts?fields=account_id,account_status,age,amount_spent,name',
-      (response: any) => {
+      {
+        limit: 1
+      },
+      async (response: any) => {
         if (response.error) {
           reject(response.error);
         } else {
-          resolve(
-            response.data.map((data: any) => ({
-              accountId: data.account_id,
-              name: data.name
-            }))
-          );
+          await processPageResponse(response);
+
+          resolve(results);
         }
       }
     )

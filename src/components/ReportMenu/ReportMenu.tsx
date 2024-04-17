@@ -44,7 +44,7 @@ export default function ReportMenu() {
     isContentItemCreating
   } = useContentItems({
     onCreated: (data) => {
-      setSidebarOpen(false)();
+      setSidebarOpen(false);
       if (!data.isFolder) {
         navigate.push('/report/' + data.id);
       } else {
