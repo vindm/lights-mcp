@@ -7,13 +7,15 @@ export type AdBreakdownResultQueryKey = [
   ContentItem['id'] | ContentItemPublicKey,
   ChartType,
   DynamicAdBreakdownSpecs,
-  boolean
+  boolean,
+  number
 ];
 
 export const getAdBreakdownResultQueryKey = (
   contentItemId: ContentItem['id'],
   selectedVisualization: ChartType,
-  requestData: DynamicAdBreakdownSpecs
+  requestData: DynamicAdBreakdownSpecs,
+  hash: number
 ): AdBreakdownResultQueryKey => {
-  return ['getQueryResult', contentItemId, selectedVisualization, requestData, false];
+  return ['getQueryResult', contentItemId, selectedVisualization, requestData, false, hash];
 };

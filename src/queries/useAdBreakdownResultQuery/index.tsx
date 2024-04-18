@@ -51,9 +51,9 @@ export function useAdBreakdownResultQuery(
 
   const queryKey = useMemo(() => {
     return opts?.public
-      ? getAdBreakdownResultQueryKeyByPublicKey(model.id, selectedChart, requestData)
-      : getAdBreakdownResultQueryKey(model.id, selectedChart, requestData);
-  }, [opts?.public, model.id, selectedChart, requestData]);
+      ? getAdBreakdownResultQueryKeyByPublicKey(model.id, selectedChart, requestData, hash)
+      : getAdBreakdownResultQueryKey(model.id, selectedChart, requestData, hash);
+  }, [opts?.public, model.id, selectedChart, requestData, hash]);
 
   const query = useQuery<
     AdBreakdownResult,
