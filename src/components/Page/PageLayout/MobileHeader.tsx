@@ -1,14 +1,12 @@
 import { Bars3Icon } from '@heroicons/react/24/outline';
-import React, { useContext } from 'react';
+import React from 'react';
 import { DialogTrigger } from 'react-aria-components';
 import { Button, classNames, useScrollDirection } from '#/packages/ui';
 import { LinkLogo } from '#/src/components/Page/Logo/LinkLogo';
-import { LayoutContext } from '#/src/components/Page/PageLayout/PageLayout';
 import { MobileSidebar } from '#/src/components/Page/Sidebar/MobileSidebar';
 
 export const MobileHeader = (props) => {
-  const { mobileSidebar, from } = props;
-  const { sidebarOpen, setSidebarOpen } = useContext(LayoutContext);
+  const { mobileSidebar, sidebarOpen, setSidebarOpen, from } = props;
   const scrollDirection = useScrollDirection();
 
   return (
@@ -25,7 +23,7 @@ export const MobileHeader = (props) => {
       </div>
 
       <div className={'flex justify-end'}>
-        <DialogTrigger onOpenChange={setSidebarOpen}>
+        <DialogTrigger isOpen={sidebarOpen} onOpenChange={setSidebarOpen}>
           <Button
             key={sidebarOpen ? 'open' : 'close'}
             isActive={sidebarOpen}

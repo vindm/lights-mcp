@@ -1,6 +1,7 @@
 'use client';
 import { PlusIcon } from '@heroicons/react/24/solid';
 import { MultiBackend, NodeModel, Tree, getBackendOptions } from '@minoru/react-dnd-treeview';
+import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { DndProvider } from 'react-dnd';
@@ -177,26 +178,26 @@ export default function ReportMenu() {
             ))}
           </div>
         ) : (
-          <DndProvider
-            backend={MultiBackend}
-            options={getBackendOptions({
-              touch: {
-                enableTouchEvents: false
-              }
-            })}
-          >
+          <DndProvider backend={MultiBackend} options={getBackendOptions()}>
             <div>
               <Tree
                 tree={tree}
                 rootId={contentItemsRootId}
-                render={(node: NodeModel<ContentItemTreeItem>, { depth, isOpen, onToggle }) => (
+                render={(
+                  node: NodeModel<ContentItemTreeItem>,
+                  { depth, isOpen, onToggle, handleRef, containerRef }
+                ) => (
                   <ReportMenuItem
+                    ref={handleRef}
                     node={node}
                     depth={depth}
                     isOpen={isOpen}
                     isSelected={selectedNodeId === node.id}
                     onToggle={onToggle}
-                    onSelect={(id) => setSelectedNodeId(id)}
+                    onSelect={() => {
+                      setSidebarOpen(false);
+                      setSelectedNodeId(node.id);
+                    }}
                   />
                 )}
                 sort={false}
@@ -206,7 +207,11 @@ export default function ReportMenu() {
                   <Placeholder node={node} depth={depth} />
                 )}
                 onDrop={handleDrop}
-                canDrop={(_, { dragSource, dropTargetId }) => dragSource?.parent === dropTargetId}
+                canDrop={(_, { dragSource, dropTargetId }) => {
+                  const dropItem = contentItems.find((item) => item.id === dropTargetId);
+                  return dropItem?.isFolder || dropItem?.isRoot || false;
+                }}
+                canDrag={() => true}
                 classes={{
                   root: 'h-full rounded-md',
                   listItem: 'rounded-md',

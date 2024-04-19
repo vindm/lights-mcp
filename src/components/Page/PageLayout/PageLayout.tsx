@@ -1,6 +1,6 @@
 'use client';
 import { useSearchParams } from 'next/navigation';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { classNames, useResizableElement } from '#/packages/ui';
 import { MobileHeader } from '#/src/components/Page/PageLayout/MobileHeader';
 import { PageMain } from '#/src/components/Page/PageLayout/PageMain';
@@ -45,6 +45,14 @@ export default function PageLayout(props: PageLayoutProps) {
     cookieKey: 'nav-sidebar-width'
   });
 
+  useEffect(() => {
+    if (sidebarOpen) {
+      document.body.classList.add('no-scroll');
+    } else {
+      document.body.classList.remove('no-scroll');
+    }
+  }, [sidebarOpen]);
+
   return (
     <LayoutContext.Provider
       value={{
@@ -71,7 +79,12 @@ export default function PageLayout(props: PageLayoutProps) {
         ) : null}
 
         <div className='max-lg:!pl-0 min-h-full' style={{ paddingLeft: `${width}px` }}>
-          <MobileHeader mobileSidebar={mobileSidebar} from={from} />
+          <MobileHeader
+            mobileSidebar={mobileSidebar}
+            from={from}
+            sidebarOpen={sidebarOpen}
+            setSidebarOpen={setSidebarOpen}
+          />
 
           <PageMain>{children}</PageMain>
         </div>

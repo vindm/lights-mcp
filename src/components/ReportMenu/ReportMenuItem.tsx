@@ -1,15 +1,14 @@
 'use client';
-import { ChevronRightIcon, EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
 import {
-  DocumentChartBarIcon,
-  FolderIcon,
-  PencilSquareIcon,
-  TrashIcon
-} from '@heroicons/react/24/outline';
+  ChevronRightIcon,
+  EllipsisHorizontalIcon,
+  EllipsisVerticalIcon
+} from '@heroicons/react/20/solid';
 import { NodeModel } from '@minoru/react-dnd-treeview';
-import React, { useMemo, useState } from 'react';
-import { Button, Dropdown, DropdownMenu, IMenuItemsGroup, classNames } from '#/packages/ui';
-import InteractiveComponent from './InteractiveComponent';
+import React, { useState } from 'react';
+import { Button, Dropdown, DropdownMenu, classNames } from '#/packages/ui';
+import { NavButton } from '#/src/components/NavButton';
+import { useReportDropMenu } from '#/src/components/ReportMenu/useReportDropMenu';
 import chartIcon from '../../assets/icons/chart-line.svg';
 import { ContentItemTreeItem } from '../../types/ContentItemTreeItem';
 
@@ -22,118 +21,80 @@ type Props = {
   onToggle: (id: NodeModel['id']) => void;
 };
 
-export const ReportMenuItem: React.FC<Props> = ({
-  isSelected,
-  depth,
-  node,
-  isOpen,
-  onSelect,
-  onToggle
-}) => {
-  const { id, droppable, data, text } = node;
-  const indent = depth * 12;
-  const to = !data || data.isFolder ? undefined : `/report/${data.index}`;
+export const ReportMenuItem: React.FC<Props> = React.forwardRef<HTMLButtonElement, Props>(
+  ({ isSelected, depth, node, isOpen, onSelect, onToggle }, ref) => {
+    const { droppable, data, text } = node;
+    const indent = depth * 12;
 
-  const handleToggle = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    onToggle(id);
-  };
+    const [dropOpened, setDropOpened] = useState(false);
+    const dropdownItemGroups = useReportDropMenu(data);
 
-  const [dropOpened, setDropOpened] = useState(false);
-  const dropdownItemGroups = useMemo(() => {
-    if (!data) {
-      return [];
-    }
+    const Component = data?.isFolder
+      ? (props) => <Button {...props} onClick={onToggle} />
+      : (props) => <NavButton {...props} to={`/report/${node.id}`} onClick={onSelect} />;
 
-    return [
-      data.isFolder && {
-        items: [
-          {
-            id: 'create report',
-            icon: DocumentChartBarIcon,
-            label: 'New report',
-            onClick: () => {
-              data?.actions.addItem(false);
-            }
-          },
-          {
-            id: 'create folder',
-            icon: FolderIcon,
-            label: 'New folder',
-            onClick: () => {
-              data?.actions.addItem(true);
-            }
-          }
-        ]
-      },
-      {
-        items: [
-          {
-            id: 'rename',
-            icon: PencilSquareIcon,
-            label: 'Rename',
-            onClick: () => {
-              data?.actions.openRenameModal();
-            }
-          },
-          {
-            id: 'delete',
-            icon: TrashIcon,
-            label: 'Delete',
-            onClick: () => {
-              data?.actions.openDeleteModal();
-            }
-          }
-        ]
-      }
-    ].filter(Boolean);
-  }, [data]) as IMenuItemsGroup[];
-
-  return (
-    <div className={'group relative flex my-2'} style={{ paddingLeft: indent }}>
-      <Button
-        component={'div'}
-        size={'sm'}
-        weight={'ghost'}
-        color={'neutral'}
-        noBorder
-        isActive={isSelected}
-        className={classNames(
-          'text-left flex flex-1 pl-0 group-hover:pr-10',
-          isOpen ? 'font-semibold' : 'font-medium',
-          dropOpened ? 'pr-10' : ''
-        )}
-        onPress={(e) => (data?.isFolder ? handleToggle(e) : onSelect(node.id))}
-      >
-        <div
+    return (
+      <div className={'group relative flex my-2'} style={{ marginLeft: indent }}>
+        <DragButton ref={ref} dropOpened={dropOpened} />
+        <Component
+          size={'sm'}
+          weight={'ghost'}
+          color={'neutral'}
+          noBorder
+          isActive={isSelected}
           className={classNames(
-            'items-center text-[0] flex h-4 w-4 justify-center transition-transform duration-[linear] delay-[0.1s] rotate-0 ml-3',
-            isOpen && 'rotate-90'
+            'text-left flex flex-1 pl-0 group-hover:pr-16 sm:group-hover:pr-10',
+            isOpen ? 'font-semibold' : 'font-medium',
+            dropOpened ? 'pr-16 sm:pr-10' : ''
           )}
         >
-          {droppable && <ChevronRightIcon className='shrink-0 h-4 w-4' />}
-          {!data?.isFolder && <img src={chartIcon.src} className='w-3' />}
-        </div>
-        <InteractiveComponent to={to} isFolder={!!data?.isFolder} text={text} />
-      </Button>
-      <Dropdown
-        size={'sm'}
-        type={'menu'}
-        color={'neutral'}
-        weight={'ghost'}
-        onOpenChange={setDropOpened}
-        buttonProps={{
-          flex: true,
-          noBorder: true,
-          className: classNames(
-            'absolute right-0 top-1/2 z-10 text-gray-500 mr-0.5 opacity-0 group-hover:opacity-100 -translate-y-1/2',
-            dropOpened ? 'opacity-100' : ''
-          )
-        }}
-        icon={EllipsisHorizontalIcon}
-      >
-        <DropdownMenu groups={dropdownItemGroups} />
-      </Dropdown>
-    </div>
-  );
-};
+          <div className={classNames('items-center flex h-4 w-4 justify-center ml-3')}>
+            <div className={'shrink-0 sm:group-hover:hidden'}>
+              {droppable && (
+                <ChevronRightIcon
+                  className={classNames('shrink-0 h-4 w-4 transition-all', isOpen && 'rotate-90')}
+                />
+              )}
+              {!data?.isFolder && <img src={chartIcon.src} className='w-3' />}
+            </div>
+          </div>
+          <div className={'flex-1 text-black text-sm truncate'}>{text}</div>
+        </Component>
+
+        <Dropdown
+          size={'sm'}
+          type={'menu'}
+          color={'neutral'}
+          weight={'ghost'}
+          onOpenChange={setDropOpened}
+          buttonProps={{
+            flex: true,
+            noBorder: true,
+            className: classNames(
+              'flex items-center absolute right-0 top-1/2 z-10 text-gray-500 mr-0.5 sm:opacity-0 sm:group-hover:opacity-100 -translate-y-1/2',
+              dropOpened ? 'sm:opacity-100' : ''
+            )
+          }}
+          icon={EllipsisHorizontalIcon}
+        >
+          <DropdownMenu groups={dropdownItemGroups} />
+        </Dropdown>
+      </div>
+    );
+  }
+);
+
+const DragButton = React.forwardRef<HTMLButtonElement>((props, ref) => (
+  <Button
+    ref={ref}
+    size={'sm'}
+    noBorder
+    className={classNames(
+      'cursor-grab items-center text-gray-500 sm:hidden sm:group-hover:flex flex gap-0',
+      'absolute top-1/2 z-10 -translate-y-1/2 right-4 p-1 mx-3 sm:mx-2 sm:p-0 sm:right-auto sm:left-0'
+    )}
+  >
+    <EllipsisVerticalIcon className={'w-4 h-4'} />
+    <EllipsisVerticalIcon className={'w-4 h-4'} style={{ marginLeft: '-12px' }} />
+  </Button>
+));
