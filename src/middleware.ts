@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { userSidCookieName, generateUserSid } from '#/src/api/session/user';
+import { generateUserSid, getUserData, userSidCookieName } from '#/src/api/session/user';
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const response = NextResponse.next();
 
   // session cookie
@@ -10,11 +10,22 @@ export function middleware(request: NextRequest) {
     response.cookies.set(userSidCookieName, generateUserSid(), { path: '/' });
   }
 
-  // utm_params for auth flow
+  // auth pages
   if (
     request.nextUrl.pathname.startsWith('/login') ||
     request.nextUrl.pathname.startsWith('/signup')
   ) {
+    try {
+      const data = await getUserData();
+
+      if (data?.userId) {
+        return NextResponse.redirect(new URL('/', request.url));
+      }
+    } catch (e) {
+      /* empty */
+    }
+
+    // utm_params for auth flow
     const fromParam = request.nextUrl.searchParams.get('utm_from');
     const fromCookie = request.cookies.get('utm_from')?.value;
 
