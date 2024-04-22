@@ -1,19 +1,19 @@
 'use client';
-import React, { ReactNode, useState } from 'react';
 import {
+  ConfirmSignUpOutput,
   ResetPasswordOutput,
   SignInOutput,
-  SignUpOutput,
-  ConfirmSignUpOutput
+  SignUpOutput
 } from 'aws-amplify/auth';
-import { LoginForm } from '#/src/components/auth/steps/LoginForm';
-import { SignupForm } from '#/src/components/auth/steps/SignupForm';
-import ResetPasswordForm from '#/src/components/auth/steps/ResetPasswordForm';
-import ConfirmResetPasswordAndSignInForm from '#/src/components/auth/steps/ConfirmResetPasswordAndSignInForm';
-import ConfirmSignupForm from '#/src/components/auth/steps/ConfirmSignupForm';
+import React, { ReactNode, useState } from 'react';
+import { AuthenticationFlowType } from '#/src/components/auth/AuthenticationFlowType';
 import { AuthAutoSigninStep } from '#/src/components/auth/steps/AuthAutoSigninStep';
 import AuthDoneStep from '#/src/components/auth/steps/AuthDoneStep';
-import { AuthenticationFlowType } from '#/src/components/auth/AuthenticationFlowType';
+import ConfirmResetPasswordAndSignInForm from '#/src/components/auth/steps/ConfirmResetPasswordAndSignInForm';
+import ConfirmSignupForm from '#/src/components/auth/steps/ConfirmSignupForm';
+import { LoginForm } from '#/src/components/auth/steps/LoginForm';
+import ResetPasswordForm from '#/src/components/auth/steps/ResetPasswordForm';
+import { SignupForm } from '#/src/components/auth/steps/SignupForm';
 
 interface AuthenicationFlowProps {
   type: AuthenticationFlowType;
@@ -47,7 +47,7 @@ function getFirstStep(type: AuthenticationFlowType): CurrentStep {
 
 export default function AuthenticationFlow(props: AuthenicationFlowProps) {
   const [currentStep, setCurrentStep] = useState<CurrentStep>(getFirstStep(props.type));
-  const [username, setUsername] = useState<string>();
+  const [username, setUsername] = useState<string>(props.initialValues?.email);
   const nextUrl = props.nextUrl || '/';
 
   function onLoginNext(output: SignInOutput) {
