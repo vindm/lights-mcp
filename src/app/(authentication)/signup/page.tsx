@@ -11,7 +11,7 @@ interface PageProps {
 
 export default function Page(props: PageProps) {
   return (
-    <AuthenticationLayout header='Sign up' from={props.searchParams.utm_from} withCustomerLogos>
+    <AuthenticationLayout header='Sign up' from={props.searchParams.utm_from}>
       <AuthenticationFlow
         type={AuthenticationFlowType.SIGNUP}
         initialValues={{}}

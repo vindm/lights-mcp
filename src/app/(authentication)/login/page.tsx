@@ -12,7 +12,7 @@ function Page(props: PageProps) {
   const nextUrl = props.searchParams.next;
 
   return (
-    <AuthenticationLayout from={props.searchParams.utm_from} withCustomerLogos>
+    <AuthenticationLayout from={props.searchParams.utm_from}>
       <AuthenticationFlow
         type={AuthenticationFlowType.LOGIN}
         initialValues={{}}
