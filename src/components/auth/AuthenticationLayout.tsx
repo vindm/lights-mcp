@@ -58,10 +58,18 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
             {props.children}
           </div>
         </div>
-        <div className={'absolute z-10 top-[25vh] right-0 w-1/3 max-w-[400px] max-sm:hidden'}>
+        <div
+          className={
+            'absolute z-10 top-1/2 -translate-y-1/2 right-0 w-1/3 max-w-[400px] max-sm:hidden'
+          }
+        >
           <CreativesIllustartion />
         </div>
-        <div className={'absolute z-10 top-[25vh] left-0 w-1/3 max-w-[400px] max-sm:hidden'}>
+        <div
+          className={
+            'absolute z-10 top-1/2 -translate-y-1/2 left-0 w-1/3 max-w-[400px] max-sm:hidden'
+          }
+        >
           <MarketersIllustartion />
         </div>
       </div>
