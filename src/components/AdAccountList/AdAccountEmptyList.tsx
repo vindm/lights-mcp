@@ -7,12 +7,15 @@ import { NavButton } from '#/src/components/NavButton';
 
 export const AdAccountEmptyList = () => {
   return (
-    <div className={'grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-10'}>
+    <div
+      className={'grid gap-4 lg:gap-10'}
+      style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))' }}
+    >
       <Wrapper
         primary
         Illustration={AccountsIllustration}
         title={"Let's get started!"}
-        message={`Add your first ad account to unlock insights into your ads data.
+        message={`Connect your first ad account to unlock insights into your ads data.
               Time to supercharge your ad game!`}
         ctaUrl={'/settings/datasources'}
         ctaLabel={'Connecting Ad Accounts'}
