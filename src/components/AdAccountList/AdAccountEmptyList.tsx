@@ -23,7 +23,7 @@ export const AdAccountEmptyList = () => {
       <Wrapper
         Illustration={MembersIllustration}
         title={'Unlock more together!'}
-        message={`Add your team to help set up your ad accounts and build reports. Together, we can achieve more!"`}
+        message={`Add your team to help set up your ad accounts and build reports. Together, we can achieve more!`}
         ctaUrl={'/settings/members'}
         ctaLabel={'Adding Team Members'}
       />
