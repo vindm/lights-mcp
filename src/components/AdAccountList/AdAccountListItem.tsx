@@ -7,14 +7,16 @@ import { AdAccountReportsDropdown } from '#/src/components/AdAccountList/AdAccou
 import { DataSourceExpired } from '#/src/components/DataSources/DataSourceExpired';
 import { DataSourceSynced } from '#/src/components/DataSources/DataSourceSynced';
 import { DataSourceSyncing } from '#/src/components/DataSources/DataSourceSyncing';
+import { ListItem } from '#/src/components/List/ListItem';
 import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
 import type { AdsAccount } from '#/src/types/Workspace';
 
 export const AdAccountListItem: React.FC<{
+  index?: number;
   adAccount?: AdsAccount;
   importResult?: AdsAccount['importResult'];
 }> = (props) => {
-  const { adAccount, importResult } = props;
+  const { index, adAccount, importResult } = props;
   const triggerJob = useTriggerAdAccountsJob();
   const platformOptions = usePlatformOptions();
   const platform = platformOptions.find((it) => it.value == adAccount?.type);
@@ -35,7 +37,10 @@ export const AdAccountListItem: React.FC<{
   ].filter(Boolean);
 
   return (
-    <div className='flex flex-col sm:flex-row sm:items-center relative rounded border border-black/10'>
+    <ListItem
+      index={index}
+      className='flex flex-col sm:flex-row sm:items-center relative rounded border border-black/10'
+    >
       <div className='flex basis-1/3 min-w-[33%] gap-2 sm:gap-x-4 p-2 pt-4 sm:p-4 items-center truncate'>
         <Skeleton active={!adAccount}>
           <img className='w-6 h-6 mx-1' src={platform?.imgSrc} />
@@ -102,6 +107,6 @@ export const AdAccountListItem: React.FC<{
           </Dropdown>
         ) : null}
       </div>
-    </div>
+    </ListItem>
   );
 };

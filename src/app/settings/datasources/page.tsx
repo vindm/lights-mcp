@@ -3,9 +3,7 @@ import React from 'react';
 import { DataSourcesList } from '#/src/components/DataSources/DataSourcesList';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 
-export const dynamic = 'force-dynamic';
-
-async function DataSourcesPage() {
+function DataSourcesPage() {
   return (
     <div>
       <PageHeader

@@ -11,16 +11,18 @@ import {
   classNames
 } from '#/packages/ui';
 import { useResendInvitation } from '#/src/api/invite';
+import { ListItem } from '#/src/components/List/ListItem';
 import { WorkspaceMember } from '#/src/types/WorkspaceMember';
 import { hashToId } from '#/src/utils/hashToId';
 import { DeleteMemberModal } from './DeleteMemberModal';
 
 export const MemberListItem: React.FC<{
+  index?: number;
   user?: WorkspaceMember;
   userInfo?: FetchUserAttributesOutput;
   isLoading?: boolean;
 }> = (props) => {
-  const { user, userInfo, isLoading = false } = props;
+  const { index, user, userInfo, isLoading = false } = props;
   const [deleteModal, setDeleteModal] = useState(false);
   const [resendInvite] = useResendInvitation(user?.inviteId);
 
@@ -45,7 +47,10 @@ export const MemberListItem: React.FC<{
   ].filter(Boolean);
 
   return (
-    <div className='flex flex-col sm:flex-row sm:items-center relative rounded border border-black/10'>
+    <ListItem
+      index={index}
+      className='flex flex-col sm:flex-row sm:items-center relative rounded border border-black/10'
+    >
       {deleteModal && <DeleteMemberModal member={user} onClose={() => setDeleteModal(false)} />}
 
       <div className={'flex flex-1 shrink-1 py-4 px-5 items-center truncate min-w-56'}>
@@ -102,7 +107,7 @@ export const MemberListItem: React.FC<{
           </div>
         ) : null}
       </div>
-    </div>
+    </ListItem>
   );
 };
 

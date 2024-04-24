@@ -1,6 +1,6 @@
 'use client';
-
-import { ChevronDownIcon, ChevronRightIcon, PlusIcon } from '@heroicons/react/20/solid';
+import { ChevronDownIcon, PlusIcon } from '@heroicons/react/20/solid';
+import { motion } from 'framer-motion';
 import React, { useCallback, useState } from 'react';
 import { Button, Skeleton, classNames, pluralize } from '#/packages/ui';
 import {
@@ -11,6 +11,7 @@ import {
 import { useAnalytics } from '#/src/app/analytics';
 import AdModals from '#/src/components/adAccount/AdModals';
 import { DeleteDataSourceModal } from '#/src/components/DataSources/DeleteDataSourceModal';
+import { ListItem } from '#/src/components/List/ListItem';
 import { Platform } from '#/src/constants/Platform';
 import { useAdAccountConnect } from '#/src/hooks/useAdAccountConnect';
 import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
@@ -62,11 +63,12 @@ export const DataSourcesList = () => {
         connectedAccounts={connectedAccounts}
       />
 
-      {[Platform.META, Platform.TIKTOK, Platform.LINKEDIN, Platform.YOUTUBE].map((type) => {
+      {[Platform.META, Platform.TIKTOK, Platform.LINKEDIN, Platform.YOUTUBE].map((type, index) => {
         const group = groupedAccounts?.[type];
 
         return (
           <DataSourcesGroup
+            index={index}
             key={type}
             type={type}
             group={group}
@@ -81,7 +83,7 @@ export const DataSourcesList = () => {
 };
 
 const DataSourcesGroup = (props) => {
-  const { type, group, onConnect, onDisconnect, isLoading } = props;
+  const { index, type, group, onConnect, onDisconnect, isLoading } = props;
 
   const [expanded, setExpanded] = useState(true);
 
@@ -93,7 +95,7 @@ const DataSourcesGroup = (props) => {
   const accountsCount = group?.length || 0;
 
   return (
-    <div className={classNames('border rounded')}>
+    <ListItem index={index} className={classNames('border rounded')}>
       <div
         className={classNames(
           'relative flex justify-between border-r border-transparent rounded-t',
@@ -211,6 +213,6 @@ const DataSourcesGroup = (props) => {
           ))}
         </div>
       ) : null}
-    </div>
+    </ListItem>
   );
 };
