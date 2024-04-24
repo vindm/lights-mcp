@@ -3,9 +3,7 @@ import { AddMemberForm } from '#/src/components/members/AddMemberForm';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { PageContent } from './content';
 
-export const dynamic = 'force-dynamic';
-
-async function MembersPage() {
+function MembersPage() {
   return (
     <div>
       <PageHeader

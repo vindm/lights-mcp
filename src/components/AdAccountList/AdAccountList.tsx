@@ -22,8 +22,9 @@ export const AdAccountList: React.FC<{ isLoading?: boolean }> = (props) => {
   ) : (
     <div>
       <div className={'flex flex-col gap-y-2'}>
-        {data?.map((adAccount) => (
+        {data?.map((adAccount, index) => (
           <AdAccountListItem
+            index={index}
             key={adAccount.id}
             adAccount={adAccount}
             importResult={

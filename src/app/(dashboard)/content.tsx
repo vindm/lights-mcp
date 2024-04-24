@@ -1,12 +1,16 @@
 'use client';
 import { PlusIcon, UsersIcon } from '@heroicons/react/24/outline';
 import { SignalIcon } from '@heroicons/react/24/solid';
+import { useFlag } from '@unleash/nextjs';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React from 'react';
-import { classNames } from '#/packages/ui';
+import { Skeleton, classNames } from '#/packages/ui';
 import { ActionButton, ActionButtonProps } from '#/src/components/ActionButton';
-import { AdAccountEmptyList } from '#/src/components/AdAccountList/AdAccountEmptyList';
+import {
+  AdAccountEmptyList,
+  OldAdAccountEmptyList
+} from '#/src/components/AdAccountList/AdAccountEmptyList';
 import { AdAccountList } from '#/src/components/AdAccountList/AdAccountList';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { PageSection } from '#/src/components/Page/PageSection';
@@ -23,6 +27,8 @@ export function DashboardHome() {
 export function DashboardHomeContent(props) {
   const { data, isLoading } = props;
 
+  const newEmptyScreenExp = useFlag('superads.new-empty-accounts-screen');
+
   return (
     <div id={'home-page'}>
       <PageHeader
@@ -38,49 +44,61 @@ export function DashboardHomeContent(props) {
           data?.length ? '' : 'flex-col-reverse'
         )}
       >
-        <div className={'flex flex-col sm:flex-row gap-2 sm:gap-4 flex-wrap'}>
-          <NewReportActionButton
-            icon={PlusIcon}
-            isDisabled={isLoading || !data?.length}
-            tip={
-              isLoading || !data?.length
-                ? {
-                    content: 'You need to connect your ad accounts first',
-                    place: 'bottom'
-                  }
-                : null
-            }
-            iconColor={'primary-5'}
-            iconProps={{ className: 'w-5 h-5 m-1.5' }}
-            label={'Create new report'}
-            message={'Build a report and grab insights into your creative performance'}
-          />
-          <ActionButton
-            label={'Manage team members'}
-            message={'Collaborate with your team members and build reports together'}
-            icon={UsersIcon}
-            iconColor={'accent-6'}
-            component={Link}
-            href={'/settings/members'}
-            prefetch
-          />
-          <ActionButton
-            label={'Manage ad accounts'}
-            message={'Connect your accounts to perform queries in less than a second'}
-            icon={SignalIcon}
-            iconColor={'accent-7'}
-            iconProps={{ className: 'w-5 h-5 m-1.5' }}
-            component={Link}
-            href={'/settings/datasources'}
-            prefetch
-          />
-        </div>
+        {isLoading || data?.length ? (
+          <div className={'flex flex-col sm:flex-row gap-2 sm:gap-4 flex-wrap'}>
+            <Skeleton active={isLoading}>
+              <NewReportActionButton
+                icon={PlusIcon}
+                isDisabled={isLoading || !data?.length}
+                tip={
+                  isLoading || !data?.length
+                    ? {
+                        content: 'You need to connect your ad accounts first',
+                        place: 'bottom'
+                      }
+                    : null
+                }
+                iconColor={'primary-5'}
+                iconProps={{ className: 'w-5 h-5 m-1.5' }}
+                label={'Create new report'}
+                message={'Build a report and grab insights into your creative performance'}
+              />
+            </Skeleton>
+            <Skeleton active={isLoading}>
+              <ActionButton
+                label={'Manage team members'}
+                message={'Collaborate with your team members and build reports together'}
+                icon={UsersIcon}
+                iconColor={'accent-6'}
+                component={Link}
+                href={'/settings/members'}
+                prefetch
+              />
+            </Skeleton>
+            <Skeleton active={isLoading}>
+              <ActionButton
+                label={'Manage ad accounts'}
+                message={'Connect your accounts to perform queries in less than a second'}
+                icon={SignalIcon}
+                iconColor={'accent-7'}
+                iconProps={{ className: 'w-5 h-5 m-1.5' }}
+                component={Link}
+                href={'/settings/datasources'}
+                prefetch
+              />
+            </Skeleton>
+          </div>
+        ) : null}
         {isLoading || data?.length ? (
           <PageSection title={'Connected accounts'}>
             <AdAccountList isLoading={isLoading} />
           </PageSection>
+        ) : newEmptyScreenExp ? (
+          <PageSection title={'Setting up your workspace'}>
+            <AdAccountEmptyList />{' '}
+          </PageSection>
         ) : (
-          <AdAccountEmptyList />
+          <OldAdAccountEmptyList />
         )}
       </div>
     </div>
