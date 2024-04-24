@@ -18,14 +18,14 @@ export const AdAccountEmptyList = () => {
         message={`Connect your first ad account to unlock insights into your ads data.
               Time to supercharge your ad game!`}
         ctaUrl={'/settings/datasources'}
-        ctaLabel={'Connecting Ad Accounts'}
+        ctaLabel={'Connect Ad Accounts'}
       />
       <Wrapper
         Illustration={MembersIllustration}
         title={'Unlock more together!'}
         message={`Add your team to help set up your ad accounts and build reports. Together, we can achieve more!`}
         ctaUrl={'/settings/members'}
-        ctaLabel={'Adding Team Members'}
+        ctaLabel={'Add Team Members'}
       />
     </div>
   );
