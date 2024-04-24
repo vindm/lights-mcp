@@ -1,12 +1,16 @@
 'use client';
 import { PlusIcon, UsersIcon } from '@heroicons/react/24/outline';
 import { SignalIcon } from '@heroicons/react/24/solid';
+import { useFlag } from '@unleash/nextjs';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React from 'react';
 import { Skeleton, classNames } from '#/packages/ui';
 import { ActionButton, ActionButtonProps } from '#/src/components/ActionButton';
-import { AdAccountEmptyList } from '#/src/components/AdAccountList/AdAccountEmptyList';
+import {
+  AdAccountEmptyList,
+  OldAdAccountEmptyList
+} from '#/src/components/AdAccountList/AdAccountEmptyList';
 import { AdAccountList } from '#/src/components/AdAccountList/AdAccountList';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { PageSection } from '#/src/components/Page/PageSection';
@@ -22,6 +26,8 @@ export function DashboardHome() {
 
 export function DashboardHomeContent(props) {
   const { data, isLoading } = props;
+
+  const newEmptyScreenExp = useFlag('superads.new-empty-accounts-screen');
 
   return (
     <div id={'home-page'}>
@@ -87,10 +93,12 @@ export function DashboardHomeContent(props) {
           <PageSection title={'Connected accounts'}>
             <AdAccountList isLoading={isLoading} />
           </PageSection>
-        ) : (
+        ) : newEmptyScreenExp ? (
           <PageSection title={'Setting up your workspace'}>
-            <AdAccountEmptyList />
+            <AdAccountEmptyList />{' '}
           </PageSection>
+        ) : (
+          <OldAdAccountEmptyList />
         )}
       </div>
     </div>
