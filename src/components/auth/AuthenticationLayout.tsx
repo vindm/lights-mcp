@@ -92,7 +92,7 @@ const Terms = () => (
     <Link
       target={'_blank'}
       href={'https://www.superads.ai/terms-of-use'}
-      className={'text-gray-600 whitespace-nowrap'}
+      className={'text-gray-500 whitespace-nowrap'}
     >
       Terms of Use
     </Link>{' '}
@@ -100,7 +100,7 @@ const Terms = () => (
     <Link
       target={'_blank'}
       href={'https://www.superads.ai/privacy'}
-      className={'text-gray-600 whitespace-nowrap'}
+      className={'text-gray-500 whitespace-nowrap'}
     >
       Privacy Policy
     </Link>
