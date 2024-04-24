@@ -8,7 +8,7 @@ import { NavButton } from '#/src/components/NavButton';
 export const AdAccountEmptyList = () => {
   return (
     <div
-      className={'grid gap-4 lg:gap-10'}
+      className={'grid gap-4 lg:gap-10 max-w-[1200px]'}
       style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))' }}
     >
       <Wrapper
@@ -23,7 +23,7 @@ export const AdAccountEmptyList = () => {
       <Wrapper
         Illustration={MembersIllustration}
         title={'Unlock more together!'}
-        message={`Add your team to help set up your ad accounts and build reports together. Together, we can achieve more!"`}
+        message={`Add your team to help set up your ad accounts and build reports. Together, we can achieve more!"`}
         ctaUrl={'/settings/members'}
         ctaLabel={'Adding Team Members'}
       />
@@ -54,7 +54,7 @@ const Wrapper = ({ primary = false, Illustration, title, message, ctaUrl, ctaLab
       />
     </div>
     <div className={'flex flex-1 flex-col space-y-8 items-center text-left'}>
-      <div className={'flex flex-col gap-2 flex-1 justify-center items-center'}>
+      <div className={'flex flex-col gap-2 flex-1 justify-center items-center max-w-[500px]'}>
         <h1 className={'text-gray-750 text-lg font-semibold text-center'}>{title}</h1>
         <p className={'text-gray-750 text-md font-medium text-center'}>{message}</p>
       </div>
