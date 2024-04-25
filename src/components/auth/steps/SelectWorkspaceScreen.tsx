@@ -20,6 +20,9 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
   const [redirecting, setRedirecting] = useState(Boolean(workspace));
   const [processing, setProcessing] = useState(!workspace && data?.length === 1);
 
+  console.log('accepted', data);
+  console.log('pending', pendingData);
+
   const Label = (props) => {
     const it = props.item;
     // const { data, isLoading, isSuccess } = useMembersQuery(it.id);
@@ -42,6 +45,8 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
       </div>
     );
   };
+
+  const pendingIds = pendingData?.map((invite) => invite.workspace.id);
 
   const menuItems = useMemo(
     () =>
@@ -78,19 +83,21 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
             }
           }
         })) || []),
-        ...(data?.map((it) => ({
-          id: it.id,
-          label: <Label item={it} />,
-          icon: it.logo ? (
-            <img src={it.logo} className='h-5 w-5 rounded-full' />
-          ) : (
-            <AvatarInitials id={hashToId(it?.id)} name={it?.name} />
-          ),
-          onClick: () => {
-            setRedirecting(true);
-            setWorkspace(it);
-          }
-        })) || [])
+        ...(data
+          ?.filter((workspace) => !pendingIds?.includes(workspace.id))
+          .map((it) => ({
+            id: it.id,
+            label: <Label item={it} />,
+            icon: it.logo ? (
+              <img src={it.logo} className='h-5 w-5 rounded-full' />
+            ) : (
+              <AvatarInitials id={hashToId(it?.id)} name={it?.name} />
+            ),
+            onClick: () => {
+              setRedirecting(true);
+              setWorkspace(it);
+            }
+          })) || [])
       ].filter(Boolean),
     [data, pendingData]
   );

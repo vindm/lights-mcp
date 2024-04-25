@@ -66,46 +66,47 @@ export const MemberListItem: React.FC<{
           <DropdownMenu items={dropdown} />
         </Dropdown>
       </div>
-      <div className={'flex flex-1 shrink-1 px-4 pb-4 sm:p-4 items-center gap-4 max-sm:flex-wrap'}>
+      <div
+        className={
+          'flex flex-1 shrink-1 px-4 pb-4 sm:p-4 items-center gap-4 max-sm:flex-wrap max-sm:flex-reverse'
+        }
+      >
         <Skeleton active={isLoading}>
-          <div className={'flex lex-1 items-center min-w-28 '}>
+          <div className={'flex flex-1 items-center min-w-16'}>
             <MemberStatus user={user} />
           </div>
         </Skeleton>
-        <div className={'flex shrink-1 sm:p-4 px-4'}>
-          <Skeleton active={isLoading}>
-            <div className={'flex shrink-1 items-center min-w-16'}>
-              <MemberRole user={user} />
-            </div>
-          </Skeleton>
-        </div>
+        <Skeleton active={isLoading}>
+          <div className={'flex flex-1 items-center min-w-16'}>
+            <MemberRole user={user} />
+          </div>
+        </Skeleton>
 
-        {(user?.inviteId && user?.userId !== userInfo?.sub) || dropdown.length ? (
-          <div
-            className={classNames(
-              'flex flex-1 shrink-2 justify-end gap-x-4 items-center min-w-40',
-              user?.inviteId && user?.userId !== userInfo?.sub ? '' : 'max-sm:hidden'
-            )}
-          >
-            <Skeleton active={isLoading}>
+        <div
+          className={classNames(
+            'flex flex-1 shrink-2 justify-end gap-x-4 items-center min-w-[100px] sm:min-w-[150px]'
+          )}
+        >
+          <Skeleton active={isLoading}>
+            <div className={'flex'}>
               {user?.inviteId && user?.userId != userInfo?.sub && (
                 <MemberInviteButton user={user} resendInvite={resendInvite} />
               )}
-            </Skeleton>
-            <Skeleton active={isLoading}>
-              <Dropdown
-                size={'md'}
-                type={'menu'}
-                color={'neutral'}
-                weight={'ghost'}
-                buttonProps={{ noBorder: true, className: 'max-sm:hidden' }}
-                icon={EllipsisHorizontalIcon}
-              >
-                <DropdownMenu items={dropdown} />
-              </Dropdown>
-            </Skeleton>
-          </div>
-        ) : null}
+            </div>
+          </Skeleton>
+          <Skeleton active={isLoading}>
+            <Dropdown
+              size={'md'}
+              type={'menu'}
+              color={'neutral'}
+              weight={'ghost'}
+              buttonProps={{ noBorder: true, className: 'max-sm:hidden' }}
+              icon={EllipsisHorizontalIcon}
+            >
+              <DropdownMenu items={dropdown} />
+            </Dropdown>
+          </Skeleton>
+        </div>
       </div>
     </ListItem>
   );
@@ -125,12 +126,14 @@ const User = (props) => {
       </Skeleton>
       <div className={'flex flex-col gap-y-0.5 truncate items-start'}>
         <Skeleton active={isLoading}>
-          <span className={'font-medium truncate'}>
+          <span className={'font-medium truncate max-w-full'}>
             {name || email || 'placeholder placeholder'}
           </span>
         </Skeleton>
         <Skeleton active={isLoading}>
-          <span className={'text-xs text-gray-500 truncate'}>{user?.email || 'placeholder'}</span>
+          <span className={'text-xs text-gray-500 truncate max-w-full'}>
+            {user?.email || 'placeholder'}
+          </span>
         </Skeleton>
       </div>
     </div>
@@ -180,7 +183,7 @@ const MemberStatus = (props) => {
         user?.accepted ? 'bg-primary-2' : 'bg-gray-100'
       )}
     >
-      {user?.accepted ? 'Active' : 'Pending invite'}
+      {user?.accepted ? 'Active' : 'Pending'}
     </div>
   );
 };
