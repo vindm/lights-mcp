@@ -1,12 +1,10 @@
 'use client';
-import { useRouter } from 'next/navigation';
 import React, { useEffect, useMemo, useState } from 'react';
 import { AvatarInitials, LoaderOverlay, Menu, classNames } from '#/packages/ui';
 import { useAcceptInvite } from '#/src/api/invite';
 import { useAnalytics } from '#/src/app/analytics';
 import { AuthRedirecting } from '#/src/components/auth/AuthRedirecting';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { useMembersQuery } from '#/src/queries/useMembersQuery';
 import { usePendingWorkspacesQuery, useWorkspacesQuery } from '#/src/queries/useWorkspacesQuery';
 import { hashToId } from '#/src/utils/hashToId';
 import CreateWorkspaceScreen from './CreateWorkspaceScreen';
@@ -19,8 +17,6 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
   const [workspace, setWorkspace] = useWorkspace();
   const acceptInvite = useAcceptInvite();
 
-  console.log(data, pendingData);
-
   const [redirecting, setRedirecting] = useState(Boolean(workspace));
   const [processing, setProcessing] = useState(!workspace && data?.length === 1);
 
@@ -29,8 +25,8 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
     // const { data, isLoading, isSuccess } = useMembersQuery(it.id);
 
     return (
-      <div className={'flex w-full items-center justify-between gap-2 '}>
-        {it.name}
+      <div className={'flex w-full items-center justify-between gap-2 truncate max-w-full'}>
+        <span className={'truncate max-w-full'}>{it.name}</span>
         {/*<div>*/}
         {/*  {data*/}
         {/*    ?.slice(0, 3)*/}
@@ -53,8 +49,8 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
         ...(pendingData?.map((invite) => ({
           id: invite.workspace.id,
           label: (
-            <div className={'flex w-full items-center justify-between gap-2 '}>
-              {invite.workspace.name}
+            <div className={'flex w-full items-center justify-between gap-4 truncate max-w-full'}>
+              <span className={'truncate max-w-full'}>{invite.workspace.name}</span>
               <span className={'text-xs text-gray-600 font-normal group-hover:hidden'}>
                 Invited by {invite.fromName}
               </span>
@@ -75,7 +71,7 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
               analytics.track('members.invite.accept', {
                 source: 'auth'
               });
-              setWorkspace(invite.workspace);
+              setTimeout(() => setWorkspace(invite.workspace), 300);
             } catch (e) {
               setRedirecting(false);
               console.log(e);

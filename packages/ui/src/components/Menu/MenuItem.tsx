@@ -101,6 +101,7 @@ export const MenuItemButton: React.FC<
       weight={'ghost'}
       size={size}
       wFull
+      flex
       isStatic={selected && selectionMode !== 'multiple'}
       isDisabled={disabled}
       className={classNames(
@@ -141,7 +142,7 @@ export const MenuItemLabel: React.FC<MenuItemProps> = (props) => {
   const { item } = props;
 
   return (
-    <div className={'flex grow justify-between items-center'}>
+    <div className={'flex flex-1 justify-between items-center overflow-x-hidden'}>
       {item.label}
       {item.tooltip ? (
         <>
