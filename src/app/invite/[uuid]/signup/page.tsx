@@ -1,11 +1,12 @@
 'use client';
-import AuthenticationLayout from '../../../../components/auth/AuthenticationLayout';
-import { useGetInvite } from '#/src/api/invite';
-import { Spinner } from '#/packages/ui';
 import React from 'react';
-import AuthenticationFlow from '#/src/components/auth/AuthenticationFlow';
+import { useGetInvite } from '#/src/api/invite';
+import { AuthSource } from '#/src/app/analytics';
 import { getInviteUrl } from '#/src/app/invite/[uuid]/getInviteUrl';
+import AuthenticationFlow from '#/src/components/auth/AuthenticationFlow';
 import { AuthenticationFlowType } from '#/src/components/auth/AuthenticationFlowType';
+import { AuthLoading } from '#/src/components/auth/AuthLoading';
+import AuthenticationLayout from '../../../../components/auth/AuthenticationLayout';
 
 interface PageProps {
   params: { uuid: string };
@@ -19,13 +20,7 @@ export default function Page(props: PageProps) {
   const header = <>Join workspace {data?.workspace.name}</>;
 
   if (isLoading) {
-    return (
-      <AuthenticationLayout>
-        <div className='flex items-center justify-center h-48'>
-          <Spinner />
-        </div>
-      </AuthenticationLayout>
-    );
+    return <AuthLoading />;
   }
 
   return (
@@ -33,6 +28,7 @@ export default function Page(props: PageProps) {
       <AuthenticationFlow
         type={AuthenticationFlowType.SIGNUP}
         initialValues={{ email: data!.email }}
+        source={'invite'}
         nextUrl={nextUrl}
       />
     </AuthenticationLayout>

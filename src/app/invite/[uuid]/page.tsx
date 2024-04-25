@@ -2,11 +2,11 @@
 
 import { getCurrentUser } from '@aws-amplify/auth';
 import { ExclamationCircleIcon } from '@heroicons/react/20/solid';
-import { fetchAuthSession } from 'aws-amplify/auth';
 import { useRouter } from 'next/navigation';
-import React, { useCallback, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { Alert } from '#/packages/ui';
 import { useAcceptInvite, useGetInvite } from '#/src/api/invite';
+import { useAnalytics } from '#/src/app/analytics';
 import { getInviteUrl } from '#/src/app/invite/[uuid]/getInviteUrl';
 import AuthenticationLayout from '#/src/components/auth/AuthenticationLayout';
 import { AuthLoading } from '#/src/components/auth/AuthLoading';
@@ -21,30 +21,39 @@ export default function Page(props: PageProps) {
   const { data, isSuccess, error: fetchingError } = useGetInvite(uuid);
   const router = useRouter();
   const acceptInvite = useAcceptInvite();
-  const successFunction = useCallback(async () => {
-    if (isSuccess) {
-      // check if user is logged in
-      const user = await getCurrentUser().catch(() => null);
-      if (!user) {
-        // user not logged in,
-        if (data.existingUser) {
-          return router.replace(`${getInviteUrl(uuid)}/login`);
-        } else {
-          return router.replace(`${getInviteUrl(uuid)}/signup`);
-        }
-      }
-      if (data?.acceptedUser) {
-        if (data?.acceptedUser == user.userId) {
-          // invite already accepted and matching current user
-          return router.push('/');
-        }
-      }
-      // user not accepted
-      acceptInvite.mutateAsync(uuid).then(() => {
-        router.push('/');
-      });
+  const analytics = useAnalytics();
+
+  const successFunction = async () => {
+    if (!isSuccess) {
+      return;
     }
-  }, [isSuccess]);
+
+    // check if user is logged in
+    const user = await getCurrentUser().catch(() => null);
+
+    if (!user) {
+      // user not logged in,
+      if (data.existingUser) {
+        return router.replace(`${getInviteUrl(uuid)}/login`);
+      } else {
+        return router.replace(`${getInviteUrl(uuid)}/signup`);
+      }
+    }
+
+    if (data?.acceptedUser) {
+      if (data?.acceptedUser == user.userId) {
+        // invite already accepted and matching current user
+        return router.push('/');
+      }
+    }
+
+    // user not accepted
+    acceptInvite.mutateAsync(uuid).then(() => {
+      analytics.track('members.invite.accept');
+      router.push('/');
+    });
+  };
+
   useEffect(() => {
     successFunction();
   }, [isSuccess]);

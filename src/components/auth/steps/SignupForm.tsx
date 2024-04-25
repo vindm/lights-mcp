@@ -12,6 +12,7 @@ import { SubmitButton } from '#/src/components/auth/SubmitButton';
 
 interface SignupFormProps {
   nextUrl?: string;
+  source?: string;
   defaultValues?: { email: string };
   username?: string;
   setUsername: (v: string) => void;
@@ -160,6 +161,7 @@ export function SignupForm(props: SignupFormProps) {
                 provider: 'Google',
                 customState: JSON.stringify({
                   nextUrl: props.nextUrl,
+                  source: props.source,
                   provider: AuthProvider.GOOGLE
                 })
               });
@@ -175,6 +177,7 @@ export function SignupForm(props: SignupFormProps) {
               provider: 'Facebook',
               customState: JSON.stringify({
                 nextUrl: props.nextUrl,
+                source: props.source,
                 provider: AuthProvider.FACEBOOK
               })
             });

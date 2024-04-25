@@ -24,7 +24,7 @@ export function AddMemberForm(props) {
       onAdded?.();
       onClose?.();
       reset();
-      analytics.track('members.invite');
+      analytics.track('members.invite.send');
     });
   };
 
@@ -39,11 +39,7 @@ export function AddMemberForm(props) {
           aria-invalid='true'
           aria-describedby='email-error'
           {...register('email', {
-            required: true,
-            pattern: {
-              value: /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/,
-              message: 'Invalid email address'
-            }
+            required: true
           })}
         />
         {errors.email && (

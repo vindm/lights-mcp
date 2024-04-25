@@ -21,6 +21,7 @@ interface AuthenicationFlowProps {
   nextUrl?: string;
   loginBottom?: ReactNode;
   signupBottom?: ReactNode;
+  source?: string;
 }
 
 enum CurrentStep {
@@ -49,6 +50,7 @@ export default function AuthenticationFlow(props: AuthenicationFlowProps) {
   const [currentStep, setCurrentStep] = useState<CurrentStep>(getFirstStep(props.type));
   const [username, setUsername] = useState<string>(props.initialValues?.email);
   const nextUrl = props.nextUrl || '/';
+  const source = props.source;
 
   function onLoginNext(output: SignInOutput) {
     const nextStep = output.nextStep.signInStep as CurrentStep;
@@ -72,6 +74,7 @@ export default function AuthenticationFlow(props: AuthenicationFlowProps) {
           username={username}
           setUsername={setUsername}
           nextUrl={nextUrl}
+          source={source}
           onNext={onLoginNext}
           bottom={props.loginBottom}
         />
@@ -81,6 +84,7 @@ export default function AuthenticationFlow(props: AuthenicationFlowProps) {
           username={username}
           setUsername={setUsername}
           nextUrl={nextUrl}
+          source={source}
           onNext={onSignUpNext}
           bottom={props.signupBottom}
         />
@@ -101,7 +105,9 @@ export default function AuthenticationFlow(props: AuthenicationFlowProps) {
       {currentStep == CurrentStep.COMPLETE_AUTO_SIGN_IN && (
         <AuthAutoSigninStep onNext={onLoginNext} />
       )}
-      {currentStep == CurrentStep.DONE && <AuthDoneStep nextUrl={nextUrl} type={props.type} />}
+      {currentStep == CurrentStep.DONE && (
+        <AuthDoneStep nextUrl={nextUrl} type={props.type} source={source} />
+      )}
     </>
   );
 }

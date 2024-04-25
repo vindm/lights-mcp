@@ -10,7 +10,11 @@ import { AuthRedirecting } from '#/src/components/auth/AuthRedirecting';
 export default function Page() {
   const navigate = useRouter();
   const [foundUser, setFoundUser] = useState<boolean>(false);
-  const [customState, setCustomState] = useState<{ nextUrl?: string; provider: AuthProvider }>();
+  const [customState, setCustomState] = useState<{
+    nextUrl?: string;
+    provider: AuthProvider;
+    source?: string;
+  }>();
 
   const identifyUser = useIdentifyUser();
   const trackUserAuth = useTrackUserAuth();
@@ -33,7 +37,7 @@ export default function Page() {
   useEffect(() => {
     if (customState && foundUser) {
       identifyUser()
-        .then(() => trackUserAuth({ provider: customState?.provider }))
+        .then(() => trackUserAuth({ provider: customState?.provider, source: customState?.source }))
         .then(() => {
           navigate.replace(customState?.nextUrl || '/');
         });

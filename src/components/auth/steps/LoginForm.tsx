@@ -16,6 +16,7 @@ interface LoginFormProps {
   username?: string;
   setUsername: (v: string) => void;
   nextUrl?: string;
+  source?: string;
   bottom?: ReactNode;
 
   onNext(output: SignInOutput): void;
@@ -107,6 +108,7 @@ export function LoginForm(props: LoginFormProps) {
                 provider: 'Google',
                 customState: JSON.stringify({
                   nextUrl: props.nextUrl,
+                  source: props.source,
                   provider: AuthProvider.GOOGLE
                 })
               });
@@ -122,6 +124,7 @@ export function LoginForm(props: LoginFormProps) {
               provider: 'Facebook',
               customState: JSON.stringify({
                 nextUrl: props.nextUrl,
+                source: props.source,
                 provider: AuthProvider.FACEBOOK
               })
             });
