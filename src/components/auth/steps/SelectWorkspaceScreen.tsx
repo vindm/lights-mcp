@@ -2,30 +2,89 @@
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useMemo, useState } from 'react';
 import { AvatarInitials, LoaderOverlay, Menu, classNames } from '#/packages/ui';
+import { useAcceptInvite } from '#/src/api/invite';
+import { useAnalytics } from '#/src/app/analytics';
 import { AuthRedirecting } from '#/src/components/auth/AuthRedirecting';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { useMembersQuery } from '#/src/queries/useMembersQuery';
 import { usePendingWorkspacesQuery, useWorkspacesQuery } from '#/src/queries/useWorkspacesQuery';
 import { hashToId } from '#/src/utils/hashToId';
 import CreateWorkspaceScreen from './CreateWorkspaceScreen';
 import AuthenticationLayout from '../AuthenticationLayout';
 
 export default function SelectWorkspaceScreen(props: { from?: string }) {
-  const navigate = useRouter();
+  const analytics = useAnalytics();
   const { data, isLoading } = useWorkspacesQuery({});
   const { data: pendingData, isLoading: isPendingLoading } = usePendingWorkspacesQuery({});
   const [workspace, setWorkspace] = useWorkspace();
+  const acceptInvite = useAcceptInvite();
 
-  console.log(pendingData);
+  console.log(data, pendingData);
 
   const [redirecting, setRedirecting] = useState(Boolean(workspace));
   const [processing, setProcessing] = useState(!workspace && data?.length === 1);
 
+  const Label = (props) => {
+    const it = props.item;
+    // const { data, isLoading, isSuccess } = useMembersQuery(it.id);
+
+    return (
+      <div className={'flex w-full items-center justify-between gap-2 '}>
+        {it.name}
+        {/*<div>*/}
+        {/*  {data*/}
+        {/*    ?.slice(0, 3)*/}
+        {/*    .map((user, i) => (*/}
+        {/*      <AvatarInitials*/}
+        {/*        id={parseInt(user.userId?.replace(/\D+/g, ''))}*/}
+        {/*        size={'sm'}*/}
+        {/*        name={[user.firstName, user.lastName].filter(Boolean).join(' ') || user.email}*/}
+        {/*        className={classNames('border border-white', i > 0 ? '-ml-1' : '')}*/}
+        {/*      />*/}
+        {/*    ))}*/}
+        {/*</div>*/}
+      </div>
+    );
+  };
+
   const menuItems = useMemo(
     () =>
       [
+        ...(pendingData?.map((invite) => ({
+          id: invite.workspace.id,
+          label: (
+            <div className={'flex w-full items-center justify-between gap-2 '}>
+              {invite.workspace.name}
+              <span className={'text-xs text-gray-600 font-normal group-hover:hidden'}>
+                Invited by {invite.fromName}
+              </span>
+              <span className={'text-xs text-gray-600 font-medium hidden group-hover:inline'}>
+                Accept invite
+              </span>
+            </div>
+          ),
+          icon: invite.workspace.logo ? (
+            <img src={invite.workspace.logo} className='h-5 w-5 rounded-full' />
+          ) : (
+            <AvatarInitials id={hashToId(invite.workspace?.id)} name={invite.workspace?.name} />
+          ),
+          onClick: async () => {
+            setRedirecting(true);
+            try {
+              await acceptInvite.mutateAsync(invite.id);
+              analytics.track('members.invite.accept', {
+                source: 'auth'
+              });
+              setWorkspace(invite.workspace);
+            } catch (e) {
+              setRedirecting(false);
+              console.log(e);
+            }
+          }
+        })) || []),
         ...(data?.map((it) => ({
           id: it.id,
-          label: it.name,
+          label: <Label item={it} />,
           icon: it.logo ? (
             <img src={it.logo} className='h-5 w-5 rounded-full' />
           ) : (
@@ -37,28 +96,28 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
           }
         })) || [])
       ].filter(Boolean),
-    [data]
+    [data, pendingData]
   );
 
   useEffect(() => {
-    if (!workspace && data?.length === 1) {
+    if (!workspace && pendingData?.length === 0 && data?.length === 1) {
       setWorkspace(data[0]);
     } else {
       setProcessing(false);
     }
-  }, [data]);
+  }, [data, pendingData]);
 
   useEffect(() => {
     if (workspace) {
-      navigate.refresh();
+      window.location.reload();
     }
   }, [workspace]);
 
-  if (isLoading || processing) {
+  if (isLoading || isPendingLoading || processing) {
     return <AuthRedirecting from={props.from} />;
   }
 
-  if (!data?.length) {
+  if (!data?.length && !pendingData?.length) {
     return <CreateWorkspaceScreen from={props.from} />;
   }
 

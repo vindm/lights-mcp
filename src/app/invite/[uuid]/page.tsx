@@ -49,7 +49,9 @@ export default function Page(props: PageProps) {
 
     // user not accepted
     acceptInvite.mutateAsync(uuid).then(() => {
-      analytics.track('members.invite.accept');
+      analytics.track('members.invite.accept', {
+        source: 'email'
+      });
       router.push('/');
     });
   };

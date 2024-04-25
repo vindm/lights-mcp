@@ -1,19 +1,19 @@
 'use server';
 
-import { cookies } from 'next/headers';
 import type { DefaultError, QueryClient } from '@tanstack/react-query';
-import type { Workspace } from '#/src/types/Workspace';
+import { cookies } from 'next/headers';
 import { serverFetch } from '#/src/api/serverFetch';
 import {
+  WorkspaceQueryKey,
   getWorkspaceQueryKey,
-  getWorkspaceQueryUrl,
-  WorkspaceQueryKey
+  getWorkspaceQueryUrl
 } from '#/src/queries/useWorkspaceQuery';
 import {
+  WorkspacesQueryKey,
   getWorkspacesQueryKey,
-  getWorkspacesQueryUrl,
-  WorkspacesQueryKey
+  getWorkspacesQueryUrl
 } from '#/src/queries/useWorkspacesQuery';
+import type { Workspace } from '#/src/types/Workspace';
 
 const workspaceIdCookieName = 'workspaceId';
 
