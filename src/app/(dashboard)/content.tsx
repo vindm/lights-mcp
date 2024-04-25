@@ -4,8 +4,9 @@ import { SignalIcon } from '@heroicons/react/24/solid';
 import { useFlag } from '@unleash/nextjs';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Skeleton, classNames } from '#/packages/ui';
+import { useAnalytics } from '#/src/app/analytics';
 import { ActionButton, ActionButtonProps } from '#/src/components/ActionButton';
 import {
   AdAccountEmptyList,
@@ -26,8 +27,6 @@ export function DashboardHome() {
 
 export function DashboardHomeContent(props) {
   const { data, isLoading } = props;
-
-  const newEmptyScreenExp = useFlag('superads.new-empty-accounts-screen');
 
   return (
     <div id={'home-page'}>
@@ -93,17 +92,31 @@ export function DashboardHomeContent(props) {
           <PageSection title={'Connected accounts'}>
             <AdAccountList isLoading={isLoading} />
           </PageSection>
-        ) : newEmptyScreenExp ? (
-          <PageSection title={'Setting up your workspace'}>
-            <AdAccountEmptyList />{' '}
-          </PageSection>
         ) : (
-          <OldAdAccountEmptyList />
+          <EmptyScreen />
         )}
       </div>
     </div>
   );
 }
+
+const EmptyScreen = () => {
+  const analytics = useAnalytics();
+  const newEmptyScreenExp = useFlag('superads.new-empty-accounts-screen');
+
+  useEffect(() => {
+    analytics.track('home.no-accounts');
+    analytics.trackExperiment('superads.new-empty-accounts-screen', newEmptyScreenExp);
+  }, []);
+
+  return newEmptyScreenExp ? (
+    <PageSection title={'Set up your workspace'}>
+      <AdAccountEmptyList />{' '}
+    </PageSection>
+  ) : (
+    <OldAdAccountEmptyList />
+  );
+};
 
 const NewReportActionButton: React.FC<ActionButtonProps> = (props) => {
   const navigate = useRouter();
