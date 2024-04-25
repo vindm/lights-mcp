@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { AvatarInitials, LoaderOverlay, Menu, classNames } from '#/packages/ui';
 import { AuthRedirecting } from '#/src/components/auth/AuthRedirecting';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { useWorkspacesQuery } from '#/src/queries/useWorkspacesQuery';
+import { usePendingWorkspacesQuery, useWorkspacesQuery } from '#/src/queries/useWorkspacesQuery';
 import { hashToId } from '#/src/utils/hashToId';
 import CreateWorkspaceScreen from './CreateWorkspaceScreen';
 import AuthenticationLayout from '../AuthenticationLayout';
@@ -12,7 +12,10 @@ import AuthenticationLayout from '../AuthenticationLayout';
 export default function SelectWorkspaceScreen(props: { from?: string }) {
   const navigate = useRouter();
   const { data, isLoading } = useWorkspacesQuery({});
+  const { data: pendingData, isLoading: isPendingLoading } = usePendingWorkspacesQuery({});
   const [workspace, setWorkspace] = useWorkspace();
+
+  console.log(pendingData);
 
   const [redirecting, setRedirecting] = useState(Boolean(workspace));
   const [processing, setProcessing] = useState(!workspace && data?.length === 1);

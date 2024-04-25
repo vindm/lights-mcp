@@ -1,6 +1,6 @@
-import { useQuery, UseQueryResult } from '@tanstack/react-query';
-import type { Workspace } from '#/src/types/Workspace';
+import { UseQueryResult, useQuery } from '@tanstack/react-query';
 import httpClient from '#/src/api/backendHttpClient';
+import type { Workspace } from '#/src/types/Workspace';
 
 export type WorkspacesQueryKey = [string];
 export const getWorkspacesQueryKey = (): WorkspacesQueryKey => ['getWorkspaces'];
@@ -18,5 +18,12 @@ export function useAllWorkspacesQuery(): UseQueryResult<Workspace[]> {
   return useQuery({
     queryKey: ['getWorkspaces', 'all'],
     queryFn: () => httpClient.get<Workspace[]>('/workspace/all')
+  });
+}
+
+export function usePendingWorkspacesQuery(): UseQueryResult<Workspace[]> {
+  return useQuery({
+    queryKey: ['getWorkspaces', 'pending'],
+    queryFn: () => httpClient.get<Workspace[]>('/invite/pending')
   });
 }
