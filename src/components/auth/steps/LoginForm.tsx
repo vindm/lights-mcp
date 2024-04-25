@@ -57,9 +57,9 @@ export function LoginForm(props: LoginFormProps) {
         <FormField id={'email'}>
           <TextInput
             id='email'
+            type='email'
             color={'neutral'}
             {...register('email', { required: true })}
-            type='email'
             autoComplete='email'
             placeholder={'Email'}
             required
@@ -68,9 +68,9 @@ export function LoginForm(props: LoginFormProps) {
 
         <FormField id={'password'}>
           <TextInput
-            color={'neutral'}
             id='password'
             type='password'
+            color={'neutral'}
             autoComplete={'current-password'}
             placeholder={'Password'}
             {...register('password', {

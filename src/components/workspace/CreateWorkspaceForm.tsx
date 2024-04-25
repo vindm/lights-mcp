@@ -67,44 +67,40 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
         id={'name'}
         errors={[errors.name && 'Please type in a workspace name']}
       >
-        <div className={'relative'}>
-          <TextInput
-            id='name'
-            color={'neutral'}
-            placeholder='E.g. Coca Cola'
-            invalid={Boolean(errors.name)}
-            aria-invalid='true'
-            aria-describedby='email-error'
-            {...register('name', { required: true })}
-          />
-          {errors.name && (
-            <div className='pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3'>
-              <ExclamationCircleIcon className='h-5 w-5 text-red-500' aria-hidden='true' />
-            </div>
-          )}
-        </div>
+        <TextInput
+          id='name'
+          color={'neutral'}
+          placeholder='E.g. Coca Cola'
+          invalid={Boolean(errors.name)}
+          aria-invalid='true'
+          aria-describedby='email-error'
+          {...register('name', { required: true })}
+        />
+        {errors.name && (
+          <div className='pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3'>
+            <ExclamationCircleIcon className='h-5 w-5 text-red-500' aria-hidden='true' />
+          </div>
+        )}
       </FormField>
       <FormField
         label={'Website'}
         id={'website'}
         errors={[errors.website && 'Please type in a website']}
       >
-        <div className={'relative'}>
-          <TextInput
-            id='website'
-            color={'neutral'}
-            invalid={Boolean(errors.website)}
-            placeholder='E.g. www.coca-cola.com'
-            aria-invalid='true'
-            aria-describedby='email-error'
-            {...register('website', { required: false })}
-          />
-          {errors.website && (
-            <div className='pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3'>
-              <ExclamationCircleIcon className='h-5 w-5 text-red-500' aria-hidden='true' />
-            </div>
-          )}
-        </div>
+        <TextInput
+          id='website'
+          color={'neutral'}
+          invalid={Boolean(errors.website)}
+          placeholder='E.g. www.coca-cola.com'
+          aria-invalid='true'
+          aria-describedby='email-error'
+          {...register('website', { required: false })}
+        />
+        {errors.website && (
+          <div className='pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3'>
+            <ExclamationCircleIcon className='h-5 w-5 text-red-500' aria-hidden='true' />
+          </div>
+        )}
       </FormField>
 
       <div className={'mt-6'}>

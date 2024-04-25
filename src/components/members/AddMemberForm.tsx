@@ -1,48 +1,57 @@
 'use client';
 import { ExclamationCircleIcon, PaperAirplaneIcon } from '@heroicons/react/20/solid';
-import React, { useCallback } from 'react';
+import React from 'react';
 import { useForm } from 'react-hook-form';
-import { Button, TextInput } from '#/packages/ui';
+import { Button, FormField, TextInput } from '#/packages/ui';
 import { useInviteMember } from '#/src/api/invite';
+import { useAnalytics } from '#/src/app/analytics';
 
 export function AddMemberForm(props) {
   const { onAdded, onClose } = props;
 
+  const analytics = useAnalytics();
+
   const {
+    reset,
     register,
     handleSubmit,
     formState: { errors, isSubmitting }
   } = useForm({});
 
   const inviteMember = useInviteMember();
-  const formHandler = useCallback((form: any) => {
+  const formHandler = (form: any) => {
     return inviteMember.mutateAsync(form).then(() => {
       onAdded?.();
-      onClose();
+      onClose?.();
+      reset();
+      analytics.track('members.invite');
     });
-  }, []);
+  };
 
   return (
     <form onSubmit={handleSubmit(formHandler)}>
-      <label htmlFor='email' className='block text-sm font-medium leading-6 text-gray-900'>
-        Email
-      </label>
-      <div className='relative mt-2'>
+      <FormField id={'email'} label={'Email'} errors={[errors.email && 'Invalid email']}>
         <TextInput
-          type='text'
+          type='email'
           id='email'
           invalid={Boolean(errors.email)}
           placeholder='E.g. john.doe@warnergroup.com'
           aria-invalid='true'
           aria-describedby='email-error'
-          {...register('email', { required: true })}
+          {...register('email', {
+            required: true,
+            pattern: {
+              value: /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/,
+              message: 'Invalid email address'
+            }
+          })}
         />
         {errors.email && (
           <div className='pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3'>
             <ExclamationCircleIcon className='h-5 w-5 text-red-500' aria-hidden='true' />
           </div>
         )}
-      </div>
+      </FormField>
       {/*
         <label htmlFor='role' className='block mt-3 text-sm font-medium leading-6 text-gray-900'>
           Role:

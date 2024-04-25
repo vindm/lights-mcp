@@ -64,19 +64,19 @@ export default async function DashboardReportPage(props: PageProps) {
   } catch (e) {
     console.error('[ERROR] Failed to fetch server session data');
   }
-  //
-  // if (report) {
-  //   const adsAccountId = report.specs?.config.adsAccountId;
-  //
-  //   await Promise.all([
-  //     // model fields
-  //     adsAccountId &&
-  //       queryClient.prefetchQuery<ModelField[], DefaultError, ModelField[], ModelFieldsQueryKey>({
-  //         queryKey: getModelFieldsQueryKey(adsAccountId),
-  //         queryFn: ({ queryKey }) => serverFetch(getModelFieldsQueryUrl(queryKey[1]))
-  //       })
-  //   ]);
-  // }
+
+  if (report) {
+    const adsAccountId = report.specs?.config.adsAccountId;
+
+    await Promise.all([
+      // model fields
+      adsAccountId &&
+        queryClient.prefetchQuery<ModelField[], DefaultError, ModelField[], ModelFieldsQueryKey>({
+          queryKey: getModelFieldsQueryKey(adsAccountId),
+          queryFn: ({ queryKey }) => serverFetch(getModelFieldsQueryUrl(queryKey[1]))
+        })
+    ]);
+  }
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>

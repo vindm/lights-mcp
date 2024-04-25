@@ -1,7 +1,7 @@
 import React from 'react';
 import { Label, LabelProps, Text, TextProps } from 'react-aria-components';
-import { classNames } from '../../utils';
 import { FormFieldHelp } from './FormFieldHelp';
+import { classNames } from '../../utils';
 
 export interface FormFieldProps {
   id?: string;
@@ -14,7 +14,7 @@ export interface FormFieldProps {
 }
 
 export const FormField: React.FC<FormFieldProps> = ({ Header = FormFieldHeader, ...props }) => (
-  <div className={'flex flex-col gap-y-1.5'}>
+  <div className={'relative flex flex-col gap-y-1.5'}>
     {props.label || props.helpText || props.action ? (
       <Header>
         <FormFieldHeading>
