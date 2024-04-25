@@ -1,7 +1,9 @@
 import { IMenuItemsGroup, MenuItems } from '.';
 
 export const matchMenuItem = (label: any, filter: string) =>
-  typeof label === 'string' ? label.match(new RegExp(filter.replace(' ', '.*'), 'mi')) : false;
+  typeof label === 'string'
+    ? label.match(new RegExp(filter.replaceAll(' ', '').split('').join('.*'), 'mi'))
+    : false;
 
 export const buildMenuItemGroups = (options: MenuItems): IMenuItemsGroup[] =>
   Object.entries(
