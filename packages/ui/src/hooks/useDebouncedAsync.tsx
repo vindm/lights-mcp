@@ -1,5 +1,6 @@
-import { useEffect, useCallback } from 'react';
+'use client';
 import debounce from 'lodash/debounce';
+import { useCallback, useEffect } from 'react';
 
 type AsyncFunction<T extends any[]> = (...args: T) => Promise<any>;
 
