@@ -52,7 +52,7 @@ export const OldAdAccountEmptyList = () => {
           size={'lg'}
           color={'neutral'}
           weight={'ghost'}
-          to={'/settings/datasources'}
+          to={'/settings/members'}
           className={'text-gray-500'}
           prefetch
         >
