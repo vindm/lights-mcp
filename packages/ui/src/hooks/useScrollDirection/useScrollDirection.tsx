@@ -1,3 +1,4 @@
+'use client';
 import { useEffect, useState } from 'react';
 
 const SCROLL_DELTA = 10;

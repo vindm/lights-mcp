@@ -12,6 +12,7 @@ import {
 } from '#/packages/ui';
 import { useResendInvitation } from '#/src/api/invite';
 import { ListItem } from '#/src/components/List/ListItem';
+import { DeleteWorkspaceModal } from '#/src/components/workspace/DeleteWorkspaceModal';
 import { WorkspaceMember } from '#/src/types/WorkspaceMember';
 import { hashToId } from '#/src/utils/hashToId';
 import { DeleteMemberModal } from './DeleteMemberModal';
@@ -51,7 +52,7 @@ export const MemberListItem: React.FC<{
       index={index}
       className='flex flex-col sm:flex-row sm:items-center relative rounded border border-black/10'
     >
-      {deleteModal && <DeleteMemberModal member={user} onClose={() => setDeleteModal(false)} />}
+      {deleteModal && <DeleteWorkspaceModal member={user} onClose={() => setDeleteModal(false)} />}
 
       <div className={'flex flex-1 shrink-1 py-4 px-5 items-center truncate min-w-56'}>
         <User user={user} isLoading={isLoading} />

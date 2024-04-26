@@ -1,6 +1,7 @@
+'use client';
 import { useCallback, useState } from 'react';
 
-declare let window;
+declare let window: Window;
 
 export const useLocalStorage = <T,>(
   key: string,

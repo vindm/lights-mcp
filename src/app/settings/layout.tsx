@@ -3,6 +3,7 @@ import React from 'react';
 import { Tab, TabList, Tabs } from '#/packages/ui';
 import { WithUserAuthRequired } from '#/src/api/session/user';
 import { getSessionWorkspace } from '#/src/api/session/workspace';
+import Content from '#/src/app/settings/content';
 import SelectWorkspaceScreen from '#/src/components/auth/steps/SelectWorkspaceScreen';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import PageLayout from '#/src/components/Page/PageLayout/PageLayout';
@@ -15,25 +16,24 @@ interface LayoutProps {
 
 export const dynamic = 'force-dynamic';
 
+const PAGES = {
+  account: {
+    id: 'account',
+    path: '/account'
+  }
+};
+
 const SettingsLayout = WithUserAuthRequired(async (props: LayoutProps) => {
   const queryClient = getQueryClient();
-  const { workspace } = await getSessionWorkspace(queryClient);
+  const { workspace, workspaces } = await getSessionWorkspace(queryClient);
+
+  console.log(props);
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       {workspace ? (
         <PageLayout desktopSidebar={<SettingsSidebarMenu />} withFrom>
-          <div>
-            <PageHeader title={'Settings'} />
-            <Tabs className={'border-b'}>
-              <TabList>
-                <Tab id={'account'}>Account</Tab>
-                <Tab id={''}>Members</Tab>
-                <Tab>Workspaces</Tab>
-              </TabList>
-            </Tabs>
-            {props.children}
-          </div>
+          {props.children}
         </PageLayout>
       ) : (
         <SelectWorkspaceScreen />

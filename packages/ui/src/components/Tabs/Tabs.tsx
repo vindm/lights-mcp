@@ -1,14 +1,15 @@
+'use client';
 import React from 'react';
-import type { TabPanelProps, TabProps, TabsProps, TabListProps } from 'react-aria-components';
+import type { TabListProps, TabPanelProps, TabProps, TabsProps } from 'react-aria-components';
 import {
-  Tabs as BaseTabs,
-  TabList as BaseTabList,
   Tab as BaseTab,
+  TabList as BaseTabList,
   TabPanel as BaseTabPanel,
+  Tabs as BaseTabs,
   composeRenderProps
 } from 'react-aria-components';
 import { tv } from 'tailwind-variants';
-import { focusRing, classNames } from '../../utils';
+import { classNames, focusRing } from '../../utils';
 
 export type { TabPanelProps, TabProps, TabsProps, TabListProps };
 
@@ -74,8 +75,8 @@ const tabProps = tv({
         'border-transparent cursor-pointer',
         'text-gray-600 dark:text-gray-600',
         'hover:text-gray-700 dark:hover:text-gray-700',
+        'hover:border-primary-2',
         'pressed:text-gray-700 dark:pressed:text-gray-700',
-        'hover:bg-white/10 dark:hover:bg-white/10',
         'pressed:bg-white/10 dark:pressed:bg-white/10'
       ),
       true: 'border-primary-5'

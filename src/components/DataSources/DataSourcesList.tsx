@@ -104,7 +104,7 @@ const DataSourcesGroup = (props) => {
         )}
       >
         <div
-          className={'flex flex-1 items-center  sm:gap-x-2 md:gap-x-4 py-4 px-2 sm:px-4 truncate'}
+          className={'flex sm:flex-1 items-center sm:gap-x-2 md:gap-x-4 py-4 px-2 sm:px-4 truncate'}
         >
           <Button
             plain
@@ -137,23 +137,16 @@ const DataSourcesGroup = (props) => {
 
         <div
           className={classNames(
-            'flex items-center gap-x-4 p-4 border-r border-transparent truncate w-20 sm:w-auto flex-0 sm:flex-1',
+            'flex items-center gap-x-4 p-4 border-r border-transparent truncate min-w-20 sm:w-auto flex-0 sm:flex-1',
             expanded && group ? 'hidden md:inline' : ''
           )}
         >
           {expanded && group ? (
-            <span className={'text-sm text-gray-500 hidden md:inline'}>Connected</span>
+            <span className={'text-sm text-gray-500 max-md:hidden'}>Connected</span>
           ) : (
             <div className={''}>
               <Skeleton active={isLoading}>
-                <div className={'sm:hidden text-gray-500 font-normal text-xs min-w-4'}>
-                  <span className={'text-xs leading-3'}>{accountsCount || 0}</span>
-                </div>
-                <span
-                  className={
-                    'text-xs text-gray-500 font-medium whitespace-nowrap truncate hidden sm:inline'
-                  }
-                >
+                <span className={'text-xs text-gray-500 font-medium whitespace-nowrap truncate'}>
                   {accountsCount
                     ? `${accountsCount} ${pluralize(accountsCount, 'account')}`
                     : 'No accounts'}

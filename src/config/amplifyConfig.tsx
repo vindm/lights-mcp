@@ -11,7 +11,14 @@ const config: ResourcesConfig = {
       loginWith: {
         oauth: {
           domain: process.env.NEXT_PUBLIC_COGNITO_AUTHENTICATION_DOMAIN,
-          scopes: ['phone', 'email', 'openid', 'profile', 'aws.cognito.signin.user.admin'],
+          scopes: [
+            'phone',
+            'email',
+            'openid',
+            'profile',
+            'picture',
+            'aws.cognito.signin.user.admin'
+          ],
           redirectSignIn: [`https://${domain}/oauth-callback`],
           redirectSignOut: [`https://${domain}/logout`],
           responseType: 'code'

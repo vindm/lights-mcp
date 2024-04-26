@@ -5,8 +5,8 @@ import { CreateWorkspaceForm } from '../CreateWorkspaceForm';
 
 const cleanFormState = { name: '', adAccounts: [] };
 interface CreateWorkspaceModalProps {
-  show: boolean;
-  setOpen: (value: boolean) => void;
+  show?: boolean;
+  setOpen?: (value: boolean) => void;
 }
 export default function CreateWorkspaceModal(props: CreateWorkspaceModalProps) {
   const form = useRef<{ reset: any }>();

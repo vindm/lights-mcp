@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import httpClient from '#/src/api/backendHttpClient';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { getAdAccountsQueryKey } from '#/src/queries/useAdAccountsQuery';
+import { getWorkspacesQueryKey } from '#/src/queries/useWorkspacesQuery';
 import { Workspace } from '#/src/types/Workspace';
 import { WorkspaceInvite } from '#/src/types/workspaceInvite';
 import { WorkspaceMember } from '#/src/types/WorkspaceMember';
@@ -73,6 +75,7 @@ export interface AcceptInviteResponse {
 
 export function useAcceptInvite() {
   const setWorkspace = useWorkspace()[1];
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (uuid: string) =>
@@ -81,6 +84,7 @@ export function useAcceptInvite() {
         return r;
       }),
     onSuccess: (r) => {
+      queryClient.invalidateQueries({ queryKey: getWorkspacesQueryKey() });
       return r;
     }
   });

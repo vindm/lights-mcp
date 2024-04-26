@@ -1,10 +1,12 @@
-'use client';
+import React from 'react';
+import { Profile } from '#/src/app/settings/profile/Profile';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 
-export default function Page() {
+export default async function Page() {
   return (
     <div>
-      <PageHeader title={'Profile settings'} />
+      <PageHeader title={'Profile'} />
+      <Profile />
     </div>
   );
 }

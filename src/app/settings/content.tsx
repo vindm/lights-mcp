@@ -10,7 +10,7 @@ const PAGES = {
   }
 };
 
-export default function Content() {
+export default function Content(props) {
   return (
     <div>
       <PageHeader title={'Settings'} />
@@ -21,6 +21,7 @@ export default function Content() {
           <Tab>Workspaces</Tab>
         </TabList>
       </Tabs>
+      {props.children}
     </div>
   );
 }

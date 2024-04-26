@@ -1,9 +1,13 @@
-'use client';
 import React, { ComponentType, ElementType, ForwardedRef, SyntheticEvent } from 'react';
-import { ForwardRef } from 'react-is';
 import { Button as AriaButton, ButtonProps as AriaButtonProps } from 'react-aria-components';
-import { classNames } from '../../utils/classNames';
-import { Tooltip, useToolTip } from '../Tooltip';
+import { ForwardRef } from 'react-is';
+import {
+  getButtonBaseClasses,
+  getButtonLayoutClasses,
+  getButtonSizeClasses,
+  getButtonViewClasses
+} from './classes';
+import { getButtonIcon } from './getButtonIcon';
 import {
   ButtonColor,
   ButtonJustify,
@@ -12,13 +16,8 @@ import {
   ButtonTooltipProps,
   ButtonWeight
 } from './types';
-import {
-  getButtonBaseClasses,
-  getButtonLayoutClasses,
-  getButtonSizeClasses,
-  getButtonViewClasses
-} from './classes';
-import { getButtonIcon } from './getButtonIcon';
+import { classNames } from '../../utils/classNames';
+import { Tooltip, useToolTip } from '../Tooltip';
 
 export interface ButtonProps extends AriaButtonProps {
   size?: ButtonSize;
