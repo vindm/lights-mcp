@@ -41,13 +41,15 @@ export const WorkspaceAdsAccountsStack: React.FC<{ workspace?: Workspace; isLoad
             alt={'Platform logo'}
           />
         </Avatar>
-        <span className={'text-sm font-medium truncate'}>{adsAccount?.adsAccountName}</span>
+        <span className={'text-sm font-medium truncate text-gray-700'}>
+          {adsAccount?.adsAccountName}
+        </span>
       </div>
     );
   }
 
   if (!isLoading && firstPlatformAdsAccounts.length === 0) {
-    return <span className={'text-sm text-gray-700 italic'}>No ad accounts</span>;
+    return <span className={'text-sm text-gray-600 italic'}>No ad accounts</span>;
   }
 
   return (

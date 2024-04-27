@@ -45,7 +45,7 @@ export const ActionButton: React.FC<ActionButtonProps> = (props) => {
           >
             <Icon className={classNames('w-4 h-4 m-1 text-black stroke-2', `text-${iconColor}`)} />
           </div>
-          <span className={'text-sm'}>{label}</span>
+          <span className={'text-sm text-black'}>{label}</span>
         </div>
         <p className={'font-normal text-xs'}>{message}</p>
       </div>

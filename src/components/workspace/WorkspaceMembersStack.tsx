@@ -32,7 +32,7 @@ export const WorkspaceMembersStack: React.FC<{
               .join(' ') || acceptedMembers[0].email
           }
         />
-        <span className={'text-sm font-medium truncate'}>
+        <span className={'text-sm font-medium truncate text-gray-700'}>
           {acceptedMembers[0].firstName || acceptedMembers[0].lastName}
         </span>
       </div>
@@ -40,7 +40,7 @@ export const WorkspaceMembersStack: React.FC<{
   }
 
   if (!(isMemberLoading || isLoading) && acceptedMembers.length === 0) {
-    return <span className={'text-sm text-gray-700 italic'}>No members</span>;
+    return <span className={'text-sm text-gray-600 italic'}>No members</span>;
   }
 
   return (

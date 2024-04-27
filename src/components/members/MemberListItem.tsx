@@ -146,7 +146,7 @@ const User = (props) => {
       </Skeleton>
       <div className={'flex flex-col gap-y-0.5 truncate items-start'}>
         <Skeleton active={isLoading}>
-          <span className={'font-medium truncate max-w-full'}>
+          <span className={'font-semibold truncate max-w-full text-sm '}>
             {name || email || 'placeholder placeholder'}
           </span>
         </Skeleton>
