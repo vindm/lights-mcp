@@ -64,7 +64,7 @@ export const FormFieldLabel: React.FC<FormFieldLabelProps> = (props) => (
     {...props}
     className={classNames(
       props.className,
-      'block text-sm font-medium text-gray-800 dark:text-[rgb(250,250,250)]'
+      'block text-sm font-semibold text-gray-800 dark:text-[rgb(250,250,250)]'
     )}
   />
 );

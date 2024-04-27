@@ -17,7 +17,7 @@ function MembersPage() {
         actions={AddMemberModalTriggerButton}
       />
 
-      <div className={'flex min-w-full gap-x-4 gap-y-8 xl:items-start max-xl:flex-col'}>
+      <div className={'flex min-w-full gap-x-8 gap-y-8 xl:items-start max-xl:flex-col'}>
         <Content />
         <aside
           className={

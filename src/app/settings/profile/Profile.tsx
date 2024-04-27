@@ -1,23 +1,15 @@
 'use client';
-import React, { useCallback, useMemo } from 'react';
-import { FieldValues, useForm } from 'react-hook-form';
-import { AvatarInitials, Button, FormField, TextInput, useWhyDidYouUpdate } from '#/packages/ui';
-import { useUpdateUserMutation, useUserQuery } from '#/src/app/settings/members/content';
+import React from 'react';
 import { ProfileForm } from '#/src/app/settings/profile/ProfileForm';
-import { PageHeader } from '#/src/components/Page/PageHeader';
-import { hashToId } from '#/src/utils/hashToId';
+import { IUserInfo, useUpdateUserMutation, useUserQuery } from '#/src/queries/useUserQuery';
 
 export const Profile = React.memo((props) => {
   const { data: userInfo } = useUserQuery();
-  const mutation = useUpdateUserMutation();
 
-  const formHandler = useCallback(
-    (form: FieldValues) => {
-      console.log(form);
-      return mutation.mutateAsync(form);
-    },
-    [mutation]
-  );
+  const mutation = useUpdateUserMutation();
+  const formHandler = (form: IUserInfo) => {
+    return mutation.mutateAsync(form);
+  };
 
   return userInfo ? <ProfileForm userInfo={userInfo} onSubmit={formHandler} /> : null;
 });

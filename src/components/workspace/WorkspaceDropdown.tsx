@@ -13,7 +13,7 @@ import { LayoutContext } from '#/src/components/Page/PageLayout/PageLayout';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useWorkspacesQuery } from '#/src/queries/useWorkspacesQuery';
 import { hashToId } from '#/src/utils/hashToId';
-import CreateWorkspaceModal from './CreateWorkspaceModal/CreateWorkspaceModal';
+import CreateWorkspaceModal from './CreateWorkspaceModal';
 
 type WorkspaceDropdownProps = Omit<DropdownProps, 'button' | 'children'> & {
   disableOptions?: boolean;
@@ -50,6 +50,8 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
           ]
         },
         {
+          className: 'sticky bottom-0 bg-white border-t pt-1',
+          separator: null,
           items: [
             {
               icon: <PlusIcon className='h-4 w-4 text-gray-400 group-hover:text-gray-500' />,

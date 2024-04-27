@@ -7,12 +7,13 @@ export const NavBackButton: React.FC<NavButtonProps> = (props) => {
 
   return (
     <NavButton
-      size={'lg'}
-      wFull
+      size={'sm'}
       color={'neutral'}
       weight={'ghost'}
+      wFull
       noBorder
       shallow
+      className={'text-sm'}
       icon={ArrowLeftIcon}
       {...rest}
     >

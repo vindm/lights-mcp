@@ -12,7 +12,7 @@ export const AdAccountEmptyList = () => {
       style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))' }}
     >
       <Wrapper
-        primary
+        neutralprimary
         Illustration={AccountsIllustration}
         title={"Let's get started!"}
         message={`Connect your first ad account to unlock insights into your ads data.

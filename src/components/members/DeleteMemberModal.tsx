@@ -1,22 +1,28 @@
-import React, { useCallback } from 'react';
+import React from 'react';
 import { useForm } from 'react-hook-form';
 import { Button, Modal } from '#/packages/ui';
 import { useDeleteInvitationOrMember } from '#/src/api/invite';
+import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 
 export function DeleteMemberModal(props) {
   const {
-    register,
     handleSubmit,
-    formState: { errors, isSubmitting }
+    formState: { isSubmitting }
   } = useForm({});
+  const currentWorkspace = useWorkspace()[0]!;
+  const deleteHandler = useDeleteInvitationOrMember();
+  const formHandler = (form: any) => {
+    return deleteHandler
+      .mutateAsync({ workspace: currentWorkspace, workspaceMember: props.member })
+      .then(props.onClose);
+  };
 
-  const deleteHandler = useDeleteInvitationOrMember(props.member);
-  const formHandler = useCallback((form: any) => {
-    return deleteHandler.mutateAsync(form).then(props.onClose);
-  }, []);
   return (
     <Modal show={true} onClose={props.onClose} title={'Delete member'}>
-      <p>Are you sure you want to delete {props.member.email}?</p>
+      <p>
+        Are you sure you want to delete <span className={'font-medium'}> {props.member.email}</span>
+        ?
+      </p>
 
       <form onSubmit={handleSubmit(formHandler)}>
         <div className='flex justify-end mt-8 gap-2'>

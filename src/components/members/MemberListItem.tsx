@@ -13,6 +13,7 @@ import {
 import { useResendInvitation } from '#/src/api/invite';
 import { ListItem } from '#/src/components/List/ListItem';
 import { DeleteWorkspaceModal } from '#/src/components/workspace/DeleteWorkspaceModal';
+import { useUserQuery } from '#/src/queries/useUserQuery';
 import { WorkspaceMember } from '#/src/types/WorkspaceMember';
 import { hashToId } from '#/src/utils/hashToId';
 import { DeleteMemberModal } from './DeleteMemberModal';
@@ -27,6 +28,9 @@ export const MemberListItem: React.FC<{
   const [deleteModal, setDeleteModal] = useState(false);
   const [resendInvite] = useResendInvitation(user?.inviteId);
 
+  const { data: currentUser } = useUserQuery();
+  const isCurrentUser = currentUser?.sub === user?.userId;
+
   const dropdown = [
     user?.accepted
       ? null
@@ -38,11 +42,20 @@ export const MemberListItem: React.FC<{
             resendInvite.mutate();
           }
         },
+
     {
       id: 'remove',
-      label: 'Remove user',
+      buttonProps: {
+        tip: isCurrentUser
+          ? {
+              content: `You can't leave Current workspace`,
+              positionStrategy: 'fixed'
+            }
+          : null
+      },
+      label: isCurrentUser ? 'Leave workspace' : 'Remove user',
       icon: TrashIcon,
-      disabled: user?.userId === userInfo?.sub,
+      disabled: isCurrentUser,
       onClick: () => setDeleteModal(true)
     }
   ].filter(Boolean);
@@ -50,9 +63,16 @@ export const MemberListItem: React.FC<{
   return (
     <ListItem
       index={index}
+      color={
+        currentUser &&
+        user &&
+        (currentUser?.sub === user?.userId ? 'neutral' : !user?.accepted ? 'callout' : undefined)
+      }
       className='flex flex-col sm:flex-row sm:items-center relative rounded border border-black/10'
     >
-      {deleteModal && <DeleteWorkspaceModal member={user} onClose={() => setDeleteModal(false)} />}
+      {deleteModal && user && (
+        <DeleteMemberModal member={user} onClose={() => setDeleteModal(false)} />
+      )}
 
       <div className={'flex flex-1 shrink-1 py-4 px-5 items-center truncate min-w-56'}>
         <User user={user} isLoading={isLoading} />
@@ -74,7 +94,7 @@ export const MemberListItem: React.FC<{
       >
         <Skeleton active={isLoading}>
           <div className={'flex flex-1 items-center min-w-16'}>
-            <MemberStatus user={user} />
+            <MemberStatus user={user} currentUser={currentUser} />
           </div>
         </Skeleton>
         <Skeleton active={isLoading}>
@@ -82,7 +102,6 @@ export const MemberListItem: React.FC<{
             <MemberRole user={user} />
           </div>
         </Skeleton>
-
         <div
           className={classNames(
             'flex flex-1 shrink-2 justify-end gap-x-4 items-center min-w-[100px] sm:min-w-[150px]'
@@ -160,7 +179,7 @@ const MemberInviteButton = (props) => {
     <div className={'flex items-center'}>
       <Button
         isLoading={resendInvite.isPending}
-        color={resendInvite.isError ? 'callout' : 'tertiary'}
+        color={resendInvite.isError ? 'callout' : 'secondary'}
         onClick={() => resendInvite.mutate()}
       >
         {resendInvite.isSuccess
@@ -174,17 +193,35 @@ const MemberInviteButton = (props) => {
     </div>
   );
 };
-const MemberStatus = (props) => {
-  const { user } = props;
+const Badge = (props) => {
+  const { color, ...rest } = props;
 
   return (
     <div
+      {...rest}
       className={classNames(
         'w-fit rounded py-1 px-2 text-xs whitespace-nowrap font-medium',
-        user?.accepted ? 'bg-primary-2' : 'bg-gray-100'
+        {
+          'bg-callout-2 text-callout-7': color === 'callout',
+          'bg-primary-2 text-primary-7': color === 'primary',
+          'bg-gray-200 text-gray-700': color === 'neutral'
+        },
+        props.className
       )}
+    />
+  );
+};
+
+const MemberStatus = (props) => {
+  const { user, currentUser } = props;
+
+  return (
+    <Badge
+      color={
+        user?.userId === currentUser?.sub ? 'primary' : !user?.accepted ? 'callout' : 'neutral'
+      }
     >
-      {user?.accepted ? 'Active' : 'Pending'}
-    </div>
+      {user?.userId === currentUser?.sub ? 'You' : user?.accepted ? 'Active' : 'Pending'}
+    </Badge>
   );
 };

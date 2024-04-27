@@ -49,7 +49,7 @@ export const Modal: React.FC<ModalProps> = (props) => {
               </ModalHeader>
 
               <ModalBody overflowHidden={overflowHidden} noPadding={noPadding}>
-                {children}
+                {typeof children === 'function' ? children({ close }) : children}
               </ModalBody>
             </>
           )}

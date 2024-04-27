@@ -14,6 +14,15 @@ export function getButtonPaddingClasses(props: {
   const needIncreasePadding =
     !disableExtraIconPadding && withIcon && !iconOnly && color === 'secondary';
 
+  if (needIncreasePadding) {
+    console.log({
+      disableExtraIconPadding,
+      withIcon,
+      iconOnly,
+      color
+    });
+  }
+
   let pl;
   let pr;
   let py;

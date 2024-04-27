@@ -1,30 +1,42 @@
-import React, { useCallback } from 'react';
+import React from 'react';
 import { useForm } from 'react-hook-form';
 import { Button, Modal } from '#/packages/ui';
 import { useDeleteInvitationOrMember } from '#/src/api/invite';
+import { Workspace } from '#/src/types/Workspace';
+import { WorkspaceMember } from '#/src/types/WorkspaceMember';
 
-export function DeleteWorkspaceModal(props) {
+export function DeleteWorkspaceModal(props: {
+  workspace?: Workspace;
+  workspaceMember?: WorkspaceMember;
+  onClose: () => void;
+}) {
+  const { workspace, workspaceMember, onClose } = props;
+
   const {
-    register,
     handleSubmit,
-    formState: { errors, isSubmitting }
+    formState: { isSubmitting }
   } = useForm({});
 
-  const deleteHandler = useDeleteInvitationOrMember(props.member);
-  const formHandler = useCallback((form: any) => {
-    return deleteHandler.mutateAsync(form).then(props.onClose);
-  }, []);
+  const deleteHandler = useDeleteInvitationOrMember();
+  const formHandler = () => {
+    if (workspace && workspaceMember) {
+      return deleteHandler.mutateAsync({ workspace, workspaceMember }).then(onClose);
+    }
+  };
 
   return (
-    <Modal show={true} onClose={props.onClose} title={'Delete member'}>
-      <p>Are you sure you want to delete {props.member.email}?</p>
+    <Modal show={true} onClose={onClose} title={'Leave workspace'}>
+      <p>
+        Are you sure you want to leave <span className={'font-medium'}>{workspace?.name}</span>{' '}
+        workspace?
+      </p>
 
       <form onSubmit={handleSubmit(formHandler)}>
         <div className='flex justify-end mt-8 gap-2'>
           <Button size='md' color='secondary' isLoading={isSubmitting} type='submit'>
-            {isSubmitting ? 'Deleting...' : 'Delete'}
+            {isSubmitting ? 'Leaving...' : 'Leave'}
           </Button>
-          <Button size='md' color='default' type='button' onClick={props.onClose}>
+          <Button size='md' color='default' type='button' onClick={onClose}>
             Cancel
           </Button>
         </div>

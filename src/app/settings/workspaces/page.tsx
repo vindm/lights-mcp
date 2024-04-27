@@ -2,23 +2,20 @@
 import React from 'react';
 import { DialogTrigger } from 'react-aria-components';
 import { Button } from '#/packages/ui';
-import { WorkspaceSnippet } from '#/src/app/settings/workspaces/WorkspaceSnippet';
 import { PageHeader } from '#/src/components/Page/PageHeader';
-import CreateWorkspaceModal from '#/src/components/workspace/CreateWorkspaceModal/CreateWorkspaceModal';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { usePendingWorkspacesQuery, useWorkspacesQuery } from '#/src/queries/useWorkspacesQuery';
+import CreateWorkspaceModal from '#/src/components/workspace/CreateWorkspaceModal';
+import { WorkspaceSnippet } from '#/src/components/workspace/WorkspaceSnippet';
+import { useUserWorkspaces } from '#/src/hooks/useUserWorkspaces';
 
 export default function Page() {
-  const workspacesQuery = useWorkspacesQuery({});
-  const pendingWorkspacesQuery = usePendingWorkspacesQuery({});
-  const [workspace, setWorkspace] = useWorkspace();
+  const { workspaces, isLoading } = useUserWorkspaces();
 
   return (
     <div>
       <PageHeader
         title={'Workspaces'}
         subtitle={
-          'Organizations are special user accounts that can be shared with multiple people. They have their own Members, Data Sources'
+          'Workspaces are special user accounts that can be shared with multiple people. They have their own Members, Data Sources, and etc.'
         }
         actions={
           <DialogTrigger>
@@ -29,24 +26,22 @@ export default function Page() {
       />
 
       <div className='flex flex-1 flex-col gap-y-2 overflow-hidden sm:min-w-[640px]'>
-        {pendingWorkspacesQuery.data?.map((it, index) => (
-          <WorkspaceSnippet
-            index={index}
-            key={it.id}
-            workspace={it.workspace}
-            workspaceInvite={it}
-          />
-        ))}
-        {workspacesQuery.isSuccess ? (
-          workspacesQuery.data?.map((it, index) => (
-            <WorkspaceSnippet index={index} key={it.id} workspace={it} />
-          ))
-        ) : workspacesQuery.isLoading ? (
+        {isLoading ? (
           <>
             <WorkspaceSnippet isLoading />
             <WorkspaceSnippet isLoading />
+            <WorkspaceSnippet isLoading />
           </>
-        ) : null}
+        ) : (
+          workspaces?.map((it, index) => (
+            <WorkspaceSnippet
+              key={it.workspace.id}
+              index={index}
+              workspace={it.workspace}
+              workspaceInvite={it.workspaceInvite}
+            />
+          ))
+        )}
       </div>
     </div>
   );

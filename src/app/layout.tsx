@@ -19,7 +19,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     userId: await getUserId()
   };
 
-  const frontendFlags = await getFrontendFlags({ context: unleashContext });
+  let frontendFlags;
+  try {
+    frontendFlags = await getFrontendFlags({ context: unleashContext });
+  } catch (e) {
+    console.log('catched', e);
+  }
 
   const flagsConfig = {
     bootstrap: frontendFlags?.toggles,

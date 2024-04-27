@@ -8,14 +8,11 @@ export const DesktopSidebar: React.FC<{ from?: string; children?: React.ReactNod
 
   return (
     <div className='flex grow flex-col overflow-y-auto bg-neutral-1 gap-y-6'>
-      <div className={'mx-6 mt-10'}>
-        {from ? (
-          <NavBackButton to={from} />
-        ) : (
-          <div className='flex h-6 shrink-0 items-center'>
-            <LinkLogo width={32} />
-          </div>
-        )}
+      <div className={'mx-6 mt-10 space-y-6'}>
+        <div className='flex h-6 shrink-0 items-center'>
+          <LinkLogo width={32} />
+        </div>
+        {from ? <NavBackButton to={from} /> : null}
       </div>
 
       {children}

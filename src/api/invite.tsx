@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import httpClient from '#/src/api/backendHttpClient';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { getAdAccountsQueryKey } from '#/src/queries/useAdAccountsQuery';
+import { getWorkspaceQueryKey } from '#/src/queries/useWorkspaceQuery';
 import { getWorkspacesQueryKey } from '#/src/queries/useWorkspacesQuery';
 import { Workspace } from '#/src/types/Workspace';
 import { WorkspaceInvite } from '#/src/types/workspaceInvite';
@@ -34,21 +35,24 @@ export function useResendInvitation(inviteId?: string) {
   ];
 }
 
-export function useDeleteInvitationOrMember(workspaceMember: WorkspaceMember) {
-  const workspace = useWorkspace()[0]!;
+export function useDeleteInvitationOrMember() {
+  const currentWorkspace = useWorkspace()[0]!;
   const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: () => {
-      if (workspaceMember.inviteId) {
-        return httpClient.del<void>(`/invite/${workspaceMember.inviteId}`);
+
+  return useMutation<any, any, { workspace: Workspace; workspaceMember: WorkspaceMember }>({
+    mutationFn: (params) => {
+      const { workspace = currentWorkspace, workspaceMember: member } = params;
+
+      if (member?.inviteId) {
+        return httpClient.del<void>(`/invite/${member.inviteId}`);
       } else {
-        return httpClient.del<void>(
-          `/workspace/${workspace.id}/member/${workspaceMember.memberId}`
-        );
+        return httpClient.del<void>(`/workspace/${workspace.id}/member/${member.memberId}`);
       }
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['getMembers', workspace!.id] });
+    onSuccess: (data, variables, context) => {
+      queryClient.invalidateQueries({ queryKey: ['getMembers', variables.workspace!.id] });
+      queryClient.invalidateQueries({ queryKey: getWorkspacesQueryKey() });
+      queryClient.invalidateQueries({ queryKey: getWorkspaceQueryKey(variables.workspace!.id) });
     }
   });
 }
