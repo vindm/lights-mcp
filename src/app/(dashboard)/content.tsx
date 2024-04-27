@@ -44,7 +44,7 @@ export function DashboardHomeContent(props) {
         )}
       >
         {isLoading || data?.length ? (
-          <div className={'flex flex-col sm:flex-row gap-2 sm:gap-4 flex-wrap'}>
+          <div className={'flex flex-col md:flex-row gap-2 md:gap-4 md:flex-wrap'}>
             <Skeleton active={isLoading}>
               <NewReportActionButton
                 icon={PlusIcon}
@@ -74,7 +74,7 @@ export function DashboardHomeContent(props) {
                 prefetch
               />
             </Skeleton>
-            <Skeleton active={isLoading}>
+            <Skeleton active={isLoading} className={'w-fit'}>
               <ActionButton
                 label={'Manage ad accounts'}
                 message={'Connect your accounts to perform queries in less than a second'}

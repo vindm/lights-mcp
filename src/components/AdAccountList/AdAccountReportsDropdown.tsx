@@ -34,7 +34,7 @@ export const AdAccountReportsDropdown = (props) => {
       type={'menu'}
       buttonProps={{ noBorder: true, className: 'truncate' }}
       label={
-        <span className={'flex gap-x-3 text-xs text-gray-600 font-medium truncate'}>
+        <span className={'flex gap-x-3 text-sm text-gray-600 font-medium truncate'}>
           <img src={chartIcon.src} className='w-4 h-4 text-gray-600 opacity-50' />
           <span className={'truncate'}>
             {accountReports?.length} {pluralize(accountReports?.length, 'report')}

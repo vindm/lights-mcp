@@ -15,7 +15,7 @@ export const ActionButton: React.FC<ActionButtonProps> = (props) => {
       color={'tertiary'}
       size={'lg'}
       className={
-        'flex flex-1 sm:flex-col sm:items-start sm: max-w-[500px] lg:flex-row lg:items-center p-3 pr-4 sm:p-4 sm:pr-6 w-full sm:w-auto h-auto whitespace-normal gap-4'
+        'flex flex-1 sm:flex-col sm:items-start sm:max-w-[500px] lg:flex-row lg:items-center p-3 pr-4 sm:p-4 sm:pr-6 w-full sm:w-auto h-auto whitespace-normal gap-4'
       }
       {...rest}
       icon={(props) => (
