@@ -85,7 +85,7 @@ export const AdAccountListItem: React.FC<{
 
       <div
         className={classNames(
-          'flex min-w-[320px] basis-1/3 items-center gap-x-4 p-4 pb-2 sm:pb-4 pt-0 sm:pt-4  min-h-10',
+          'flex min-w-[310px] basis-1/3 items-center gap-x-4 p-4 pb-2 sm:pb-4 pt-0 sm:pt-4  min-h-10',
           adAccount?.expiredSession ? 'pl-2 md:pl-6' : 'pl-2 md:pl-9'
         )}
       >

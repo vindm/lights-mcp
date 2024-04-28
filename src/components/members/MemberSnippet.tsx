@@ -74,7 +74,7 @@ export const MemberSnippet: React.FC<{
         <DeleteMemberModal member={user} onClose={() => setDeleteModal(false)} />
       )}
 
-      <div className={'flex flex-1 shrink-1 py-4 px-5 items-center truncate min-w-56'}>
+      <div className={'flex flex-1 shrink-1 py-4 px-5 items-center truncate min-w-56 min-h-[70px]'}>
         <User user={user} isLoading={isLoading} />
         <Dropdown
           size={'md'}
@@ -93,12 +93,12 @@ export const MemberSnippet: React.FC<{
         }
       >
         <Skeleton active={isLoading}>
-          <div className={'flex flex-1 items-center min-w-16'}>
+          <div className={'flex flex-1 items-center min-w-20'}>
             <MemberStatus user={user} currentUser={currentUser} />
           </div>
         </Skeleton>
         <Skeleton active={isLoading}>
-          <div className={'flex flex-1 items-center min-w-16'}>
+          <div className={'flex flex-1 items-center min-w-20'}>
             <MemberRole user={user} />
           </div>
         </Skeleton>

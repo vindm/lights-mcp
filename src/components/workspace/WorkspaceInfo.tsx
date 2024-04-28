@@ -8,7 +8,7 @@ export const WorkspaceInfo = (props) => {
   const id = hashToId(workspace?.id);
 
   return (
-    <div className={'flex flex-1 items-center gap-x-4 truncate'}>
+    <div className={'flex flex-1 items-center gap-x-2.5 md:gap-x-4 truncate'}>
       <Skeleton active={isLoading}>
         <AvatarInitials id={id} size={'lg'} name={name} picture={workspace?.logo} />
       </Skeleton>

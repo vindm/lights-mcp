@@ -60,7 +60,7 @@ export const WorkspaceSnippet: React.FC<{
 
       <div
         className={
-          'flex basis-1/3 shrink-1 px-4 md:px-5 items-center truncate min-w-46 min-h-[74px]'
+          'flex basis-1/3 shrink-1 px-4 md:px-5 items-center truncate min-w-46 min-h-[70px]'
         }
       >
         <WorkspaceInfo workspace={workspace} isLoading={isLoading} />
@@ -80,12 +80,8 @@ export const WorkspaceSnippet: React.FC<{
         <WorkspaceMembersStack workspace={workspace} isLoading={isLoading} />
       </div>
 
-      <div className={'flex flex-1 sm:min-w-[350px] max-md:justify-between'}>
-        <div
-          className={
-            'flex md:flex-1 shrink-1 sm:items-center min-w-28 px-4 pb-4 md:p-4 max-sm:pr-0'
-          }
-        >
+      <div className={'flex flex-1 sm:min-w-[300px] max-md:justify-between'}>
+        <div className={'flex md:flex-1 shrink-1 sm:items-center min-w-20 px-4 pb-4 md:p-4'}>
           {workspaceInvite ? (
             <Skeleton active={isLoading}>
               <div className={'flex flex-1 items-center sm:min-w-16 max-w-full'}>
@@ -93,12 +89,16 @@ export const WorkspaceSnippet: React.FC<{
               </div>
             </Skeleton>
           ) : (
-            <div className={'flex flex-1 items-center sm:min-w-16 min-w-28'}>
+            <div className={'flex flex-1 items-center min-w-28 sm:min-w-24'}>
               <WorkspaceAdsAccountsStack workspace={workspace} isLoading={isLoading} />
             </div>
           )}
         </div>
-        <div className={'flex items-end gap-x-4 px-4 pb-4 md:p-4 items-center sm:min-w-24'}>
+        <div
+          className={
+            'flex justify-end gap-x-4 pl-4 max-md:pr-4 max-md:pb-4 items-center sm:min-w-28'
+          }
+        >
           <Skeleton active={isLoading}>
             {workspaceInvite ? (
               <WorkspaceInviteButton invite={workspaceInvite} />

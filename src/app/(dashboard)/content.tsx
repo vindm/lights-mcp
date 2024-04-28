@@ -39,12 +39,16 @@ export function DashboardHomeContent(props) {
 
       <div
         className={classNames(
-          'flex flex-col flex-1 gap-y-4 sm:gap-y-8 sm:flex-col',
+          'flex flex-col flex-1 gap-y-4 sm:gap-y-8 md:flex-col',
           data?.length ? '' : 'flex-col-reverse'
         )}
       >
         {isLoading || data?.length ? (
-          <div className={'flex flex-col md:flex-row gap-2 md:gap-4 md:flex-wrap'}>
+          <div
+            className={
+              'flex flex-col md:flex-row gap-2 md:gap-4 max-md:items-start max-md:items-stretch'
+            }
+          >
             <Skeleton active={isLoading}>
               <NewReportActionButton
                 icon={PlusIcon}

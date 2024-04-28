@@ -31,7 +31,7 @@ export const WorkspaceAdsAccountsStack: React.FC<{ workspace?: Workspace; isLoad
   if (!isLoading && firstPlatformAdsAccounts.length === 1 && workspace?.adsAccount?.length === 1) {
     const adsAccount = firstPlatformAdsAccounts[0];
     return (
-      <div className={'flex gap-1.5 items-center truncate'}>
+      <div className={'flex gap-2 sm:gap-1.5 items-center truncate'}>
         <Avatar size={'lg'} defaultColor={'bg-neutral-1'}>
           <Image
             key={adsAccount.id}
