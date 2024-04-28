@@ -52,6 +52,7 @@ export const SettingsSidebarMenu = () => {
             icon={SignalIcon}
             name='Data sources'
             href='/settings/datasources'
+            notification={Boolean(connectedAccounts?.filter((acc) => acc.expiredSession).length)}
             badge={
               connectedAccounts?.length ? (
                 <div

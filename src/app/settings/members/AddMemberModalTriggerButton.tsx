@@ -7,8 +7,8 @@ import { AddMemberModal } from '#/src/components/members/AddMemberModal';
 export const AddMemberModalTriggerButton = (props) => {
   return (
     <DialogTrigger>
-      <Button color={'secondary'} weight={'solid'} className={'xl:hidden'} {...props}>
-        Invite user
+      <Button color={'secondary'} weight={'solid'} className={'xl:hidden'} size={'md'} {...props}>
+        Invite member
       </Button>
       <AddMemberModal />
     </DialogTrigger>

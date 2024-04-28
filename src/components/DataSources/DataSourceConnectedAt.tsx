@@ -20,8 +20,11 @@ export const DataSourceConnectedAt: React.FC<{
 
   return (
     <Skeleton active={!adAccount}>
-      <div data-tooltip-id={id} className={'flex flex-1 gap-3 items-center justify-start relative'}>
-        <span className='text-xs text-gray-900'>
+      <div
+        data-tooltip-id={id}
+        className={'flex flex-1 gap-3 items-center justify-start relative truncate'}
+      >
+        <span className='text-xs font-medium truncate'>
           Connected <RelativeTimeStamp time={time} format={'helpers'} live suffix={'ago'} />
         </span>
       </div>

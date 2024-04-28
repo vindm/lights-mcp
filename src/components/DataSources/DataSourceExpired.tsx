@@ -2,6 +2,7 @@ import { ExclamationTriangleIcon } from '@heroicons/react/24/outline';
 import { useMutation } from '@tanstack/react-query';
 import React from 'react';
 import { Button, ButtonProps } from '#/packages/ui';
+import { Badge } from '#/packages/ui/src/components/Badge/Badge';
 import { reauthenticateAdAccount } from '#/src/api/workspace';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { AdsAccount, Workspace } from '#/src/types/Workspace';
@@ -10,15 +11,17 @@ import { fbLogin } from '#/src/utils/loginToFacebook';
 export const DataSourceExpired: React.FC<{
   adAccount?: AdsAccount;
 }> = (props) => {
-  const { adAccount } = props;
+  const { adAccount, ...rest } = props;
 
   return (
-    <div className='w-full flex gap-4 items-center justify-between sm:justify-start relative'>
-      <div className={'flex gap-3 items-center justify-start relative'}>
-        <ExclamationTriangleIcon className={'w-4 h-4 text-red-700 shrink-0'} />
-        <span className='text-xs font-medium text-red-600'>Session expired!</span>
+    <div className='w-full flex gap-4 items-center justify-between relative'>
+      {/*<Badge color={'callout'}>*/}
+      <div className={'flex gap-2.5 items-center justify-start relative p-2.5'}>
+        <ExclamationTriangleIcon className={'w-5 h-5 text-callout-7 shrink-0'} />
+        <span className={'text-xs text-callout-8 font-semibold'}>Session expired</span>
       </div>
-      <ReauthenticateButton adAccountId={adAccount.id} />
+      {/*</Badge>*/}
+      <ReauthenticateButton {...rest} adAccountId={adAccount.id} />
     </div>
   );
 };

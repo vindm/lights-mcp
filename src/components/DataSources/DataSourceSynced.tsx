@@ -21,9 +21,12 @@ export const DataSourceSynced: React.FC<{
 
   return (
     <Skeleton active={!adAccount}>
-      <div data-tooltip-id={id} className={'flex flex-1 gap-3 items-center justify-start relative'}>
-        <CheckCircleIcon className={'w-4 h-4 text-accent-7'} />
-        <span className='text-xs text-gray-900'>
+      <div
+        data-tooltip-id={id}
+        className={'flex flex-1 gap-2.5 items-center justify-start relative max-md:mx-2'}
+      >
+        <CheckCircleIcon className={'w-5 h-5 text-accent-7'} />
+        <span className='text-xs font-medium'>
           Synced <RelativeTimeStamp time={lastSync} format={'helpers'} live suffix={'ago'} />
         </span>
       </div>

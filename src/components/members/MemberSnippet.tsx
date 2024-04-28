@@ -4,6 +4,7 @@ import { FetchUserAttributesOutput } from 'aws-amplify/src/auth';
 import React, { useState } from 'react';
 import {
   AvatarInitials,
+  Badge,
   Button,
   Dropdown,
   DropdownMenu,
@@ -11,14 +12,13 @@ import {
   classNames
 } from '#/packages/ui';
 import { useResendInvitation } from '#/src/api/invite';
-import { ListItem } from '#/src/components/List/ListItem';
-import { DeleteWorkspaceModal } from '#/src/components/workspace/DeleteWorkspaceModal';
+import { Snippet } from '#/src/components/List/Snippet';
 import { useUserQuery } from '#/src/queries/useUserQuery';
 import { WorkspaceMember } from '#/src/types/WorkspaceMember';
 import { hashToId } from '#/src/utils/hashToId';
 import { DeleteMemberModal } from './DeleteMemberModal';
 
-export const MemberListItem: React.FC<{
+export const MemberSnippet: React.FC<{
   index?: number;
   user?: WorkspaceMember;
   userInfo?: FetchUserAttributesOutput;
@@ -61,14 +61,14 @@ export const MemberListItem: React.FC<{
   ].filter(Boolean);
 
   return (
-    <ListItem
-      index={index}
+    <Snippet
+      key={user?.userId}
       color={
         currentUser &&
         user &&
         (currentUser?.sub === user?.userId ? 'neutral' : !user?.accepted ? 'callout' : undefined)
       }
-      className='flex flex-col sm:flex-row sm:items-center relative rounded border border-black/10'
+      className='flex flex-col sm:flex-row sm:items-center relative rounded'
     >
       {deleteModal && user && (
         <DeleteMemberModal member={user} onClose={() => setDeleteModal(false)} />
@@ -128,7 +128,7 @@ export const MemberListItem: React.FC<{
           </Skeleton>
         </div>
       </div>
-    </ListItem>
+    </Snippet>
   );
 };
 
@@ -163,7 +163,7 @@ const MemberRole = (props) => {
   const { user } = props;
 
   return (
-    <span className={'text-sm font-medium'}>
+    <span className={'text-xs font-semibold'}>
       {
         {
           ADMIN: 'Admin'
@@ -180,6 +180,7 @@ const MemberInviteButton = (props) => {
       <Button
         isLoading={resendInvite.isPending}
         color={resendInvite.isError ? 'callout' : 'secondary'}
+        weight={'outline'}
         onClick={() => resendInvite.mutate()}
       >
         {resendInvite.isSuccess
@@ -191,24 +192,6 @@ const MemberInviteButton = (props) => {
               : 'Resend invite'}
       </Button>
     </div>
-  );
-};
-const Badge = (props) => {
-  const { color, ...rest } = props;
-
-  return (
-    <div
-      {...rest}
-      className={classNames(
-        'w-fit rounded py-1 px-2 text-xs whitespace-nowrap font-medium',
-        {
-          'bg-callout-2 text-callout-7': color === 'callout',
-          'bg-primary-2 text-primary-7': color === 'primary',
-          'bg-gray-200 text-gray-700': color === 'neutral'
-        },
-        props.className
-      )}
-    />
   );
 };
 

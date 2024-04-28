@@ -11,7 +11,7 @@ export const WorkspaceSelectButton: React.FC<{ workspace?: Workspace }> = (props
 
   return workspace?.id !== currentWorkspace?.id ? (
     <Button
-      color={'tertiary'}
+      color={'neutral'}
       onClick={() => {
         setWorkSpace(workspace);
       }}
@@ -32,9 +32,9 @@ export const WorkspaceInviteBadge: React.FC<{
   const { workspaceInvite } = props;
 
   return (
-    <div className={'flex items-center gap-2 truncate p-1'}>
-      <BellAlertIcon className={'w-4- h-4 text-callout-7'} />
-      <span className={'text-sm text-callout-9 font-medium truncate '}>
+    <div className={'flex items-center gap-2.5 truncate'}>
+      <BellAlertIcon className={'w-5 h-5 text-callout-7 shrink-0'} />
+      <span className={'truncate font-semibold text-sm'}>
         Invite from <span className={'font-semibold'}>{workspaceInvite?.fromName}</span>
       </span>
     </div>

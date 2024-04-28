@@ -1,11 +1,11 @@
 import { EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
-import { TrashIcon } from '@heroicons/react/24/outline';
 import React, { useState } from 'react';
-import { Button, Dropdown, DropdownMenu, MenuItems, Skeleton, classNames } from '#/packages/ui';
+import { Button, Dropdown, DropdownMenu, Skeleton, classNames } from '#/packages/ui';
 import { useAcceptInvite } from '#/src/api/invite';
 import { useAnalytics } from '#/src/app/analytics';
-import { ListItem } from '#/src/components/List/ListItem';
+import { Snippet } from '#/src/components/List/Snippet';
 import { DeleteWorkspaceModal } from '#/src/components/workspace/DeleteWorkspaceModal';
+import { useWorkspaceActions } from '#/src/components/workspace/useWorkspaceActions';
 import { WorkspaceAdsAccountsStack } from '#/src/components/workspace/WorkspaceAdsAccountsStack';
 import {
   WorkspaceInviteBadge,
@@ -18,48 +18,18 @@ import { useWorkspaceUserMember } from '#/src/hooks/useWorkspaceUserMember';
 import { Workspace } from '#/src/types/Workspace';
 import { WorkspaceInvite } from '#/src/types/workspaceInvite';
 
-const useWorkspaceActions = (props: {
-  workspace?: Workspace;
-  workspaceInvite?: WorkspaceInvite;
-  onDelete: () => void;
-}): MenuItems => {
-  const { workspace, workspaceInvite, onDelete } = props;
-  const [currentWorkspace] = useWorkspace();
-
-  return [
-    workspaceInvite
-      ? {
-          id: 'leave',
-          label: 'Reject invite',
-          icon: TrashIcon,
-          onClick: () => onDelete()
-        }
-      : {
-          id: 'leave',
-          label: 'Leave workspace',
-          icon: TrashIcon,
-          disabled: workspace?.id === currentWorkspace?.id,
-          buttonProps: {
-            tip:
-              workspace?.id === currentWorkspace?.id
-                ? {
-                    content: `You can't leave Current workspace`,
-                    positionStrategy: 'fixed'
-                  }
-                : null
-          },
-          onClick: () => onDelete()
-        }
-  ].filter(Boolean);
-};
-
 export const WorkspaceSnippet: React.FC<{
   index?: number;
   workspace?: Workspace;
   workspaceInvite?: WorkspaceInvite;
   isLoading?: boolean;
 }> = (props) => {
-  const { isLoading = false, workspace, workspaceInvite } = props;
+  const {
+    isLoading = false,
+    workspace,
+    workspaceInvite,
+    Component = isLoading ? 'div' : Snippet
+  } = props;
   const [deleteModal, setDeleteModal] = useState(false);
   const [currentWorkspace] = useWorkspace();
 
@@ -73,8 +43,9 @@ export const WorkspaceSnippet: React.FC<{
   });
 
   return (
-    <ListItem
+    <Component
       color={workspaceInvite ? 'callout' : isActiveWorkspace ? 'neutral' : undefined}
+      withAnimation={!isLoading}
       className={classNames(
         'relative flex flex-col md:flex-row md:items-center relative rounded border'
       )}
@@ -109,11 +80,15 @@ export const WorkspaceSnippet: React.FC<{
         <WorkspaceMembersStack workspace={workspace} isLoading={isLoading} />
       </div>
 
-      <div className={'flex flex-1 min-w-[350px] max-md:justify-between'}>
-        <div className={'flex md:flex-1 shrink-1 sm:items-center min-w-28 px-4 pb-4 md:p-4'}>
+      <div className={'flex flex-1 sm:min-w-[350px] max-md:justify-between'}>
+        <div
+          className={
+            'flex md:flex-1 shrink-1 sm:items-center min-w-28 px-4 pb-4 md:p-4 max-sm:pr-0'
+          }
+        >
           {workspaceInvite ? (
             <Skeleton active={isLoading}>
-              <div className={'flex flex-1 items-center sm:min-w-16'}>
+              <div className={'flex flex-1 items-center sm:min-w-16 max-w-full'}>
                 <WorkspaceInviteBadge workspace={workspace} workspaceInvite={workspaceInvite} />
               </div>
             </Skeleton>
@@ -123,7 +98,7 @@ export const WorkspaceSnippet: React.FC<{
             </div>
           )}
         </div>
-        <div className={'flex items-end gap-x-4 px-4 pb-4 md:p-4 items-center min-w-20'}>
+        <div className={'flex items-end gap-x-4 px-4 pb-4 md:p-4 items-center sm:min-w-24'}>
           <Skeleton active={isLoading}>
             {workspaceInvite ? (
               <WorkspaceInviteButton invite={workspaceInvite} />
@@ -148,7 +123,7 @@ export const WorkspaceSnippet: React.FC<{
           </Dropdown>
         </Skeleton>
       </div>
-    </ListItem>
+    </Component>
   );
 };
 
@@ -161,6 +136,7 @@ const WorkspaceInviteButton = (props) => {
     <div className={'flex items-center'}>
       <Button
         color={'secondary'}
+        weight={'outline'}
         isLoading={acceptInvite.isPending}
         onClick={async () => {
           await acceptInvite.mutateAsync(invite.id);

@@ -30,25 +30,31 @@ export const ProfileForm = (props: {
 
   return (
     <form
-      className={'flex flex-0 w-fit flex-col gap-y-4 mt-4 max-w-[600px] bg-primary-1 rounded p-4'}
+      className={
+        'flex flex-0 w-full flex-col gap-y-4 mt-4 max-w-[500px] max-sm:max-w-full bg-primary-1 rounded p-4'
+      }
       onSubmit={handleSubmit(onSubmit)}
     >
       <div className={'flex flex-col gap-y-4 w-xl'}>
         <FormField label={'Picture'}>
           <AvatarInitials
             id={hashToId(userInfo?.sub)}
-            size={'2xl'}
+            size={'3xl'}
             name={[userInfo.given_name, userInfo.family_name].filter(Boolean).join(' ')}
-            className={'rounded'}
+            className={'rounded outline outline-white'}
           />
         </FormField>
-        <div className={'flex flex-wrap items-start gap-4'}>
-          <FormField label={'First name'} errors={[errors?.given_name ? 'Required' : '']}>
+        <div className={'flex flex-wrap  gap-4 max-sm:flex-col w-full'}>
+          <FormField
+            className={'flex-1'}
+            label={'First name'}
+            errors={[errors?.given_name ? 'Required' : '']}
+          >
             <TextInput {...register('given_name', { required: true })} />
           </FormField>
           <FormField
+            className={'flex-1'}
             label={'Last name'}
-            className={'w-64'}
             errors={[errors?.family_name ? 'Required' : '']}
           >
             <TextInput {...register('family_name', { required: false })} />

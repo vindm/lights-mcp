@@ -14,7 +14,7 @@ export const WorkspaceMembersStack: React.FC<{
   const { workspace, isLoading, limit = 5 } = props;
   const { data: members, isLoading: isMemberLoading } = useMembersQuery(workspace?.id);
 
-  const acceptedMembers = (members || []).filter((member) => member.accepted).slice(0, limit);
+  const acceptedMembers = (members || []).slice(0, limit);
 
   if (
     !(isMemberLoading || isLoading) &&
@@ -25,14 +25,14 @@ export const WorkspaceMembersStack: React.FC<{
       <div className={'flex gap-2 items-center truncate'}>
         <AvatarInitials
           size={'lg'}
-          id={hashToId(acceptedMembers[0].userId)}
+          id={hashToId(acceptedMembers[0].userId || acceptedMembers[0].inviteId)}
           name={
             [acceptedMembers[0]?.firstName, acceptedMembers[0]?.lastName]
               .filter(Boolean)
               .join(' ') || acceptedMembers[0].email
           }
         />
-        <span className={'text-sm font-medium truncate text-gray-700'}>
+        <span className={'text-sm font-medium truncate'}>
           {acceptedMembers[0].firstName || acceptedMembers[0].lastName}
         </span>
       </div>
@@ -40,7 +40,7 @@ export const WorkspaceMembersStack: React.FC<{
   }
 
   if (!(isMemberLoading || isLoading) && acceptedMembers.length === 0) {
-    return <span className={'text-sm text-gray-600 italic'}>No members</span>;
+    return <span className={'text-xs text-gray-600 italic'}>No members</span>;
   }
 
   return (
@@ -66,7 +66,7 @@ export const WorkspaceMembersStack: React.FC<{
             ?.reverse()
             .map((user) => (
               <Initials
-                id={hashToId(user.userId)}
+                id={hashToId(user.userId || user.inviteId)}
                 key={user.userId}
                 size={'lg'}
                 name={[user?.firstName, user?.lastName].filter(Boolean).join(' ') || user.email}

@@ -1,8 +1,9 @@
 'use client';
 import { ChevronDownIcon, PlusIcon } from '@heroicons/react/20/solid';
-import { motion } from 'framer-motion';
+import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import React, { useCallback, useState } from 'react';
 import { Button, Skeleton, classNames, pluralize } from '#/packages/ui';
+import { Badge } from '#/packages/ui/src/components/Badge/Badge';
 import {
   ConnectAdAccountRequest,
   useCreateAdAccounts,
@@ -11,7 +12,7 @@ import {
 import { useAnalytics } from '#/src/app/analytics';
 import AdModals from '#/src/components/adAccount/AdModals';
 import { DeleteDataSourceModal } from '#/src/components/DataSources/DeleteDataSourceModal';
-import { ListItem } from '#/src/components/List/ListItem';
+import { Snippet } from '#/src/components/List/Snippet';
 import { Platform } from '#/src/constants/Platform';
 import { useAdAccountConnect } from '#/src/hooks/useAdAccountConnect';
 import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
@@ -63,21 +64,27 @@ export const DataSourcesList = () => {
         connectedAccounts={connectedAccounts}
       />
 
-      {[Platform.META, Platform.TIKTOK, Platform.LINKEDIN, Platform.YOUTUBE].map((type, index) => {
-        const group = groupedAccounts?.[type];
+      <AnimatePresence initial={false}>
+        <div className={'flex flex-col gap-y-4'}>
+          {[Platform.META, Platform.TIKTOK, Platform.LINKEDIN, Platform.YOUTUBE].map(
+            (type, index) => {
+              const group = groupedAccounts?.[type];
 
-        return (
-          <DataSourcesGroup
-            index={index}
-            key={type}
-            type={type}
-            group={group}
-            isLoading={isLoading}
-            onConnect={connect}
-            onDisconnect={setDeleteModal}
-          />
-        );
-      })}
+              return (
+                <DataSourcesGroup
+                  index={index}
+                  key={type}
+                  type={type}
+                  group={group}
+                  isLoading={isLoading}
+                  onConnect={connect}
+                  onDisconnect={setDeleteModal}
+                />
+              );
+            }
+          )}
+        </div>
+      </AnimatePresence>
     </div>
   );
 };
@@ -95,17 +102,15 @@ const DataSourcesGroup = (props) => {
   const accountsCount = group?.length || 0;
 
   return (
-    <ListItem index={index} className={classNames('border rounded')}>
+    <Snippet itemID={type} index={index} className={classNames('border-none overflow-hidden')}>
       <div
         className={classNames(
-          'relative flex justify-between border-r border-transparent rounded-t',
+          'border relative flex justify-between rounded-t rounded-b',
           group ? 'hover:bg-gray-50' : '',
-          expanded && group ? 'bg-gray-50' : ''
+          expanded && group ? 'bg-gray-50 rounded-b-none border-b-0' : ''
         )}
       >
-        <div
-          className={'flex sm:flex-1 items-center sm:gap-x-2 md:gap-x-4 py-4 px-2 sm:px-4 truncate'}
-        >
+        <div className={'flex sm:flex-1 items-center sm:gap-x-2 md:gap-x-4 py-4 px-2 md:px-4 '}>
           <Button
             plain
             color={'neutral'}
@@ -141,12 +146,16 @@ const DataSourcesGroup = (props) => {
             expanded && group ? 'hidden md:inline' : ''
           )}
         >
-          {expanded && group ? (
-            <span className={'text-sm text-gray-500 max-md:hidden'}>Connected</span>
-          ) : (
+          {expanded && group ? null : (
+            // <span className={'text-sm text-gray-500 max-md:hidden'}>Connected</span>
             <div className={''}>
               <Skeleton active={isLoading}>
-                <span className={'text-xs text-gray-500 font-medium whitespace-nowrap truncate'}>
+                <span
+                  className={classNames(
+                    'text-xs text-gray-500 font-medium whitespace-nowrap truncate',
+                    accountsCount ? '' : 'italic'
+                  )}
+                >
                   {accountsCount
                     ? `${accountsCount} ${pluralize(accountsCount, 'account')}`
                     : 'No accounts'}
@@ -159,23 +168,17 @@ const DataSourcesGroup = (props) => {
 
         <div
           className={classNames(
-            'flex  items-center p-4 justify-between w-28 md:w-auto md:basis-2/5',
+            'flex  items-center p-4 justify-between w-28 md:w-auto md:basis-2/5 min-w-[330px]',
             expanded && group ? '' : 'pl-0'
           )}
         >
-          <Skeleton active={isLoading}>
-            {expanded && group ? (
-              <div>
-                <span className={'text-sm text-gray-500 hidden md:inline'}>Status</span>
-              </div>
-            ) : (
-              <div />
-            )}
-          </Skeleton>
+          <div />
 
           <Skeleton active={isLoading}>
             {platform?.disabled ? (
-              <span className={'text-xs text-gray-500 font-medium italic'}>Coming soon...</span>
+              <Badge color={'neutral'}>
+                <span className={'text-xs font-medium '}>Coming soon</span>
+              </Badge>
             ) : (
               <Button
                 color={'secondary'}
@@ -192,20 +195,46 @@ const DataSourcesGroup = (props) => {
         </div>
       </div>
 
-      {expanded && group ? (
-        <div className={''}>
-          {group.map((adAccount) => (
-            <DataSourcesListItem
-              key={adAccount.id}
-              adAccount={adAccount}
-              importResult={
-                workAdAccountImportQuery.data?.find((acc) => adAccount.id === acc.id)?.importResult
-              }
-              onDisconnect={() => onDisconnect(adAccount)}
-            />
-          ))}
-        </div>
-      ) : null}
-    </ListItem>
+      <Collapsible
+        id={type}
+        expanded={expanded}
+        className={
+          '[&>*+*]:-mt-px [&>*]:rounded-none [&>*:last-child]:rounded-b [&>*:not(.need-attention)]:border-y-gray-100 [&>*:last-child:not(.need-attention)]:border-b-gray-200'
+        }
+      >
+        {group?.map((adAccount) => (
+          <DataSourcesListItem
+            key={adAccount.id}
+            adAccount={adAccount}
+            importResult={
+              workAdAccountImportQuery.data?.find((acc) => adAccount.id === acc.id)?.importResult
+            }
+            onDisconnect={() => onDisconnect(adAccount)}
+          />
+        ))}
+      </Collapsible>
+    </Snippet>
   );
 };
+
+const Collapsible: React.FC<React.ComponentProps<'div'> & { expanded?: boolean; id?: string }> = ({
+  id,
+  children,
+  expanded = Boolean(children),
+  ...props
+}) => (
+  <AnimatePresence initial={false}>
+    {expanded ? (
+      <motion.div
+        animate={{ height: 'fit-content' }}
+        initial={{ height: 0 }}
+        exit={{ height: 0 }}
+        transition={{ duration: 0.15 }}
+        key={id}
+        {...props}
+      >
+        {children}
+      </motion.div>
+    ) : null}
+  </AnimatePresence>
+);

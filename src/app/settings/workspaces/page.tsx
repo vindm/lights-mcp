@@ -1,4 +1,5 @@
 'use client';
+import { AnimatePresence } from 'framer-motion';
 import React from 'react';
 import { DialogTrigger } from 'react-aria-components';
 import { Button } from '#/packages/ui';
@@ -19,29 +20,34 @@ export default function Page() {
         }
         actions={
           <DialogTrigger>
-            <Button color={'secondary'}>Add workspace</Button>
+            <Button color={'secondary'} size={'md'}>
+              Add workspace
+            </Button>
             <CreateWorkspaceModal />
           </DialogTrigger>
         }
       />
 
       <div className='flex flex-1 flex-col gap-y-2 overflow-hidden sm:min-w-[640px]'>
-        {isLoading ? (
-          <>
-            <WorkspaceSnippet isLoading />
-            <WorkspaceSnippet isLoading />
-            <WorkspaceSnippet isLoading />
-          </>
-        ) : (
-          workspaces?.map((it, index) => (
-            <WorkspaceSnippet
-              key={it.workspace.id}
-              index={index}
-              workspace={it.workspace}
-              workspaceInvite={it.workspaceInvite}
-            />
-          ))
-        )}
+        <AnimatePresence initial={false}>
+          {isLoading ? (
+            <>
+              <WorkspaceSnippet isLoading />
+              <WorkspaceSnippet isLoading />
+              <WorkspaceSnippet isLoading />
+            </>
+          ) : (
+            workspaces?.map((it, index) => (
+              <WorkspaceSnippet
+                isLoading={false}
+                key={it.workspace.id}
+                index={index}
+                workspace={it.workspace}
+                workspaceInvite={it.workspaceInvite}
+              />
+            ))
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );
