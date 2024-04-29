@@ -89,7 +89,7 @@ export function LoginForm(props: LoginFormProps) {
         ) : null}
 
         <div className={'mt-1'}>
-          <SubmitButton isLoading={isSubmitting}>
+          <SubmitButton isLoading={isSubmitting} id={'signin-btn'}>
             {isSubmitting ? 'Signing in...' : 'Sign in'}
           </SubmitButton>
         </div>
