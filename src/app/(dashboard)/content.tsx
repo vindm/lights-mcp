@@ -53,6 +53,8 @@ export function DashboardHomeContent(props) {
               <NewReportActionButton
                 icon={PlusIcon}
                 isDisabled={isLoading || !data?.length}
+                color={'primary'}
+                iconColor={'primary-5'}
                 tip={
                   isLoading || !data?.length
                     ? {
@@ -61,7 +63,6 @@ export function DashboardHomeContent(props) {
                       }
                     : null
                 }
-                iconColor={'primary-5'}
                 iconProps={{ className: 'w-5 h-5 m-1.5' }}
                 label={'Create new report'}
                 message={'Build a report and grab insights into your creative performance'}
@@ -72,7 +73,7 @@ export function DashboardHomeContent(props) {
                 label={'Manage team members'}
                 message={'Collaborate with your team members and build reports together'}
                 icon={UsersIcon}
-                iconColor={'accent-6'}
+                iconColor={'accent-3'}
                 component={Link}
                 href={'/settings/members'}
                 prefetch
@@ -93,7 +94,7 @@ export function DashboardHomeContent(props) {
           </div>
         ) : null}
         {isLoading || data?.length ? (
-          <PageSection title={'Connected accounts'}>
+          <PageSection title={'Connected ad accounts'}>
             <AdAccountList isLoading={isLoading} />
           </PageSection>
         ) : (

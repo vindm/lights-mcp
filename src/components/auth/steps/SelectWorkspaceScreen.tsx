@@ -93,7 +93,6 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
               analytics.track('members.invite.accept', {
                 source: 'auth'
               });
-              setTimeout(() => setWorkspace(invite.workspace), 300);
             } catch (e) {
               setRedirecting(false);
               console.log(e);
