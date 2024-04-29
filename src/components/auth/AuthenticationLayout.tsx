@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import React from 'react';
 import { classNames } from '#/packages/ui';
+import { GirlIllurtartion } from '#/src/components/auth/GirlIllurtartion';
 import { Logo } from '#/src/components/Page/Logo/Logo';
 import { CreativesIllustartion } from './CreativesIllustartion';
 import { MarketersIllustartion } from './MarketersIllustartion';
@@ -12,11 +13,12 @@ export interface AuthenticationLayoutProps {
   header?: React.ReactNode;
   isModal?: boolean;
   withTerms?: boolean;
+  withIllustrations?: boolean;
   children: React.ReactNode;
 }
 
 export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
-  const { from, isModal, withTerms } = props;
+  const { from, isModal, withTerms, withIllustrations } = props;
   const isDark = from === 'lp';
 
   return (
@@ -67,20 +69,24 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
 
         {withTerms ? <Terms /> : null}
 
-        <div
-          className={
-            'absolute z-10 top-1/2 -translate-y-1/2 right-0 w-1/3 max-w-[400px] max-sm:hidden'
-          }
-        >
-          <CreativesIllustartion />
-        </div>
-        <div
-          className={
-            'absolute z-10 top-1/2 -translate-y-1/2 left-0 w-1/3 max-w-[400px] max-sm:hidden'
-          }
-        >
-          <MarketersIllustartion />
-        </div>
+        {withIllustrations ? (
+          <div
+            className={
+              'absolute z-10 top-1/2 -translate-y-1/2 right-0 w-1/3 max-w-[400px] max-sm:hidden'
+            }
+          >
+            <GirlIllurtartion />
+          </div>
+        ) : null}
+        {withIllustrations ? (
+          <div
+            className={
+              'absolute z-10 top-1/2 -translate-y-1/2 left-0 w-1/3 max-w-[400px] max-sm:hidden'
+            }
+          >
+            <MarketersIllustartion />
+          </div>
+        ) : null}
       </div>
     </div>
   );

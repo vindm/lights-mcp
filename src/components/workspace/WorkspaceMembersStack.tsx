@@ -7,24 +7,22 @@ import { Workspace } from '#/src/types/Workspace';
 import { hashToId } from '#/src/utils/hashToId';
 
 export const WorkspaceMembersStack: React.FC<{
+  size?: string;
   workspace?: Workspace;
   isLoading?: boolean;
   limit?: number;
 }> = (props) => {
-  const { workspace, isLoading, limit = 5 } = props;
+  const { size = 'lg', workspace, isLoading, limit = 5, hideName } = props;
   const { data: members, isLoading: isMemberLoading } = useMembersQuery(workspace?.id);
 
   const acceptedMembers = (members || []).slice(0, limit);
 
-  if (
-    !(isMemberLoading || isLoading) &&
-    acceptedMembers?.length === 1 &&
-    acceptedMembers[0].accepted
-  ) {
+  if (!(isMemberLoading || isLoading) && acceptedMembers?.length === 1) {
     return (
-      <div className={'flex gap-2 items-center truncate'}>
+      <div className={classNames('flex gap-2 items-center', hideName ? '' : 'truncate')}>
         <AvatarInitials
-          size={'lg'}
+          className={'outline outline-white shadow-md'}
+          size={size}
           id={hashToId(acceptedMembers[0].userId || acceptedMembers[0].inviteId)}
           name={
             [acceptedMembers[0]?.firstName, acceptedMembers[0]?.lastName]
@@ -32,9 +30,11 @@ export const WorkspaceMembersStack: React.FC<{
               .join(' ') || acceptedMembers[0].email
           }
         />
-        <span className={'text-sm font-medium truncate'}>
-          {acceptedMembers[0].firstName || acceptedMembers[0].lastName}
-        </span>
+        {hideName ? null : (
+          <span className={'text-sm font-medium truncate'}>
+            {acceptedMembers[0].firstName || acceptedMembers[0].lastName}
+          </span>
+        )}
       </div>
     );
   }
@@ -45,7 +45,7 @@ export const WorkspaceMembersStack: React.FC<{
 
   return (
     <AvatarStack
-      size={'lg'}
+      size={size}
       total={isLoading || isMemberLoading ? undefined : members?.length}
       limit={limit}
     >
@@ -55,7 +55,7 @@ export const WorkspaceMembersStack: React.FC<{
             .map((i) => (
               <Skeleton
                 key={i}
-                size={'lg'}
+                size={size}
                 wFull
                 hFull
                 active
@@ -68,7 +68,7 @@ export const WorkspaceMembersStack: React.FC<{
               <Initials
                 id={hashToId(user.userId || user.inviteId)}
                 key={user.userId}
-                size={'lg'}
+                size={size}
                 name={[user?.firstName, user?.lastName].filter(Boolean).join(' ') || user.email}
               />
             ))}

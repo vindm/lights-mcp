@@ -1,9 +1,11 @@
 'use client';
+import { BellAlertIcon } from '@heroicons/react/24/outline';
 import React, { useEffect, useMemo, useState } from 'react';
 import { AvatarInitials, LoaderOverlay, Menu, classNames } from '#/packages/ui';
 import { useAcceptInvite } from '#/src/api/invite';
 import { useAnalytics } from '#/src/app/analytics';
 import { AuthRedirecting } from '#/src/components/auth/AuthRedirecting';
+import { WorkspaceMembersStack } from '#/src/components/workspace/WorkspaceMembersStack';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { usePendingWorkspacesQuery, useWorkspacesQuery } from '#/src/queries/useWorkspacesQuery';
 import { hashToId } from '#/src/utils/hashToId';
@@ -20,28 +22,16 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
   const [redirecting, setRedirecting] = useState(Boolean(workspace));
   const [processing, setProcessing] = useState(!workspace && data?.length === 1);
 
-  console.log('accepted', data);
-  console.log('pending', pendingData);
-
   const Label = (props) => {
     const it = props.item;
     // const { data, isLoading, isSuccess } = useMembersQuery(it.id);
 
     return (
-      <div className={'flex w-full items-center justify-between gap-2 truncate max-w-full'}>
-        <span className={'truncate max-w-full'}>{it.name}</span>
-        {/*<div>*/}
-        {/*  {data*/}
-        {/*    ?.slice(0, 3)*/}
-        {/*    .map((user, i) => (*/}
-        {/*      <AvatarInitials*/}
-        {/*        id={parseInt(user.userId?.replace(/\D+/g, ''))}*/}
-        {/*        size={'sm'}*/}
-        {/*        name={[user.firstName, user.lastName].filter(Boolean).join(' ') || user.email}*/}
-        {/*        className={classNames('border border-white', i > 0 ? '-ml-1' : '')}*/}
-        {/*      />*/}
-        {/*    ))}*/}
-        {/*</div>*/}
+      <div className={'flex w-full items-center justify-between gap-2 truncate max-w-full h-10'}>
+        <span className={'truncate max-w-full font-medium'}>{it.name}</span>
+        <div className={'p-1'}>
+          <WorkspaceMembersStack hideName limit={3} workspace={it} size={'md'} />
+        </div>
       </div>
     );
   };
@@ -53,21 +43,48 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
       [
         ...(pendingData?.map((invite) => ({
           id: invite.workspace.id,
+          buttonProps: { className: 'px-2 py-2.5' },
           label: (
-            <div className={'flex w-full items-center justify-between gap-4 truncate max-w-full'}>
-              <span className={'truncate max-w-full'}>{invite.workspace.name}</span>
-              <span className={'text-xs text-gray-600 font-normal group-hover:hidden'}>
-                Invited by {invite.fromName}
-              </span>
-              <span className={'text-xs text-gray-600 font-medium hidden group-hover:inline'}>
-                Accept invite
-              </span>
+            <div
+              className={
+                'flex w-full items-center justify-between gap-4 truncate max-w-full h-[40px]'
+              }
+            >
+              <div className={'flex flex-col items-start gap-px'}>
+                <span className={'truncate max-w-full font-medium'}>{invite.workspace.name}</span>
+                <div className={'flex flex-col min-w-24 justify-start gap-2'}>
+                  <div
+                    className={
+                      'flex shrink-0 italic text-xs text-accent-8 font-semibold items-center justify-start gap-1.5'
+                    }
+                  >
+                    <span className={'truncate font-semibold text-xs text-accent-8 italic'}>
+                      Invite from <span className={'font-bold'}>{invite?.fromName}</span>
+                    </span>
+                    {/*<BellAlertIcon className={'w-3 h-3 text-accent-8 shrink-0'} />*/}
+                    {/*<span className={'hidden group-hover:inline truncate'}>*/}
+                    {/*  Accept invite from{' '}*/}
+                    {/*  <span className={'truncate font-semibold'}>{invite.fromName}</span>*/}
+                    {/*</span>*/}
+                  </div>
+                </div>
+              </div>
+
+              <WorkspaceMembersStack size={'md'} workspace={invite.workspace} />
             </div>
           ),
           icon: invite.workspace.logo ? (
-            <img src={invite.workspace.logo} className='h-5 w-5 rounded-full' />
+            <img
+              src={invite.workspace.logo}
+              className='h-8 w-8 rounded-full outline outline-white'
+            />
           ) : (
-            <AvatarInitials id={hashToId(invite.workspace?.id)} name={invite.workspace?.name} />
+            <AvatarInitials
+              size={'xl'}
+              className={'outline outline-white'}
+              id={hashToId(invite.workspace?.id)}
+              name={invite.workspace?.name}
+            />
           ),
           onClick: async () => {
             setRedirecting(true);
@@ -88,10 +105,16 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
           .map((it) => ({
             id: it.id,
             label: <Label item={it} />,
+            buttonProps: { className: 'px-2 py-2.5' },
             icon: it.logo ? (
-              <img src={it.logo} className='h-5 w-5 rounded-full' />
+              <img src={it.logo} className='h-8 w-8 rounded-full outline outline-white' />
             ) : (
-              <AvatarInitials id={hashToId(it?.id)} name={it?.name} />
+              <AvatarInitials
+                size={'xl'}
+                id={hashToId(it?.id)}
+                name={it?.name}
+                className={'outline outline-white'}
+              />
             ),
             onClick: () => {
               setRedirecting(true);
@@ -137,9 +160,9 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
           size={'lg'}
           className={classNames(
             'w-full flex flex-col sm:max-h-[300px] overflow-y-auto',
-            'rounded-lg bg-black/5'
+            'rounded-lg'
           )}
-          sectionClassName={'divide-y divide-black/5 !p-0 !m-0'}
+          sectionClassName={'divide-y divide-black/5 border-y border-y-black/5 !p-0 !m-0'}
           items={menuItems}
         />
       </div>

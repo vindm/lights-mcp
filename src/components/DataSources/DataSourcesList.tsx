@@ -202,16 +202,18 @@ const DataSourcesGroup = (props) => {
           '[&>*+*]:-mt-px [&>*]:rounded-none [&>*:last-child]:rounded-b [&>*:not(.need-attention)]:border-y-gray-100 [&>*:last-child:not(.need-attention)]:border-b-gray-200'
         }
       >
-        {group?.map((adAccount) => (
-          <DataSourcesListItem
-            key={adAccount.id}
-            adAccount={adAccount}
-            importResult={
-              workAdAccountImportQuery.data?.find((acc) => adAccount.id === acc.id)?.importResult
-            }
-            onDisconnect={() => onDisconnect(adAccount)}
-          />
-        ))}
+        <AnimatePresence initial={false}>
+          {group?.map((adAccount) => (
+            <DataSourcesListItem
+              key={adAccount.id}
+              adAccount={adAccount}
+              importResult={
+                workAdAccountImportQuery.data?.find((acc) => adAccount.id === acc.id)?.importResult
+              }
+              onDisconnect={() => onDisconnect(adAccount)}
+            />
+          ))}
+        </AnimatePresence>
       </Collapsible>
     </Snippet>
   );

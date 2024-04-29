@@ -24,7 +24,7 @@ export const DataSourceConnectedAt: React.FC<{
         data-tooltip-id={id}
         className={'flex flex-1 gap-3 items-center justify-start relative truncate'}
       >
-        <span className='text-xs font-medium truncate'>
+        <span className='text-xs font-medium text-gray-800 truncate'>
           Connected <RelativeTimeStamp time={time} format={'helpers'} live suffix={'ago'} />
         </span>
       </div>

@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
-const defaultTheme = require('tailwindcss/defaultTheme');
 const colors = require('tailwindcss/colors');
+const defaultTheme = require('tailwindcss/defaultTheme');
 const plugin = require('tailwindcss/plugin');
 
 module.exports = {
@@ -99,7 +99,7 @@ module.exports = {
         }
       },
       animation: {
-        float: 'float 2s ease-in-out infinite alternate both',
+        float: 'float 2s ease-in-out infinite alternate ',
         'float-top': 'float-top 2s ease-in-out infinite alternate both',
         'float-bottom': 'float-bottom 2s ease-in-out infinite alternate both'
       }

@@ -14,7 +14,7 @@ export const DataSourceSyncing: React.FC<{
   return (
     <>
       <div data-tooltip-id={id} className='w-full flex gap-3 items-center justify-start'>
-        <ArrowPathIcon className={'w-4 h-4 text-gray-600 animate-spin'} />
+        <ArrowPathIcon className={'w-4 h-4 text-gray-800 animate-spin'} />
         <Skeleton active={!importResult}>
           <span className='text-xs font-medium'>Syncing</span>
         </Skeleton>
