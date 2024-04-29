@@ -1,18 +1,15 @@
 import { EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
 import React, { useState } from 'react';
-import { Button, Dropdown, DropdownMenu, Skeleton, classNames } from '#/packages/ui';
-import { useAcceptInvite } from '#/src/api/invite';
-import { useAnalytics } from '#/src/app/analytics';
+import { Dropdown, DropdownMenu, Skeleton, classNames } from '#/packages/ui';
 import { Snippet } from '#/src/components/List/Snippet';
 import { DeleteWorkspaceModal } from '#/src/components/workspace/DeleteWorkspaceModal';
 import { useWorkspaceActions } from '#/src/components/workspace/useWorkspaceActions';
 import { WorkspaceAdsAccountsStack } from '#/src/components/workspace/WorkspaceAdsAccountsStack';
-import {
-  WorkspaceInviteBadge,
-  WorkspaceSelectButton
-} from '#/src/components/workspace/WorkspaceBadge';
 import { WorkspaceInfo } from '#/src/components/workspace/WorkspaceInfo';
+import { WorkspaceInviteBadge } from '#/src/components/workspace/WorkspaceInviteBadge';
+import { WorkspaceInviteButton } from '#/src/components/workspace/WorkspaceInviteButton';
 import { WorkspaceMembersStack } from '#/src/components/workspace/WorkspaceMembersStack';
+import { WorkspaceSelectButton } from '#/src/components/workspace/WorkspaceSelectButton';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useWorkspaceUserMember } from '#/src/hooks/useWorkspaceUserMember';
 import { Workspace } from '#/src/types/Workspace';
@@ -45,6 +42,7 @@ export const WorkspaceSnippet: React.FC<{
   return (
     <Component
       id={workspace?.id}
+      data-active={isActiveWorkspace}
       data-invited={Boolean(workspaceInvite)}
       color={workspaceInvite ? 'callout' : isActiveWorkspace ? 'neutral' : undefined}
       withAnimation={!isLoading}
@@ -126,35 +124,5 @@ export const WorkspaceSnippet: React.FC<{
         </Skeleton>
       </div>
     </Component>
-  );
-};
-
-const WorkspaceInviteButton = (props) => {
-  const { invite } = props;
-  const acceptInvite = useAcceptInvite();
-  const analytics = useAnalytics();
-
-  return (
-    <div className={'flex items-center'}>
-      <Button
-        color={'secondary'}
-        weight={'outline'}
-        isLoading={acceptInvite.isPending}
-        onClick={async () => {
-          await acceptInvite.mutateAsync(invite.id);
-          analytics.track('members.invite.accept', {
-            source: 'workspaces'
-          });
-        }}
-      >
-        {acceptInvite.isSuccess
-          ? 'Accepted'
-          : acceptInvite.isError
-            ? 'Error'
-            : acceptInvite.isPending
-              ? 'Accepting...'
-              : 'Accept invite'}
-      </Button>
-    </div>
   );
 };

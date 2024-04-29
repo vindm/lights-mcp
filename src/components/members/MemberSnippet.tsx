@@ -69,6 +69,7 @@ export const MemberSnippet: React.FC<{
         (currentUser?.sub === user?.userId ? 'neutral' : !user?.accepted ? 'callout' : undefined)
       }
       data-email={user?.email}
+      data-active={currentUser?.sub === user?.userId}
       data-invited={user?.inviteId && !user.accepted}
       className={classNames('flex flex-col sm:flex-row sm:items-center relative rounded')}
     >
