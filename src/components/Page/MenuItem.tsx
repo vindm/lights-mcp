@@ -46,7 +46,7 @@ export default function MenuItem(props: {
           {notification || badge ? (
             <div className={'flex gap-2 items-center'}>
               {/*{notification ? <BellIcon className={'w-3 h-3 text-callout-6'} /> : null}*/}
-              {notification ? <div className={'w-1.5 h-1.5 bg-callout-5 rounded-full'} /> : null}
+              {notification ? <div className={'w-1.5 h-1.5 bg-callout-8 rounded-full'} /> : null}
               <div
                 className={classNames(
                   'flex items-center justify-center w-4 h-4 text-gray-500',

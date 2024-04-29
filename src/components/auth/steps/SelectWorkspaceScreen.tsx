@@ -55,10 +55,10 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
                 <div className={'flex flex-col min-w-24 justify-start gap-2'}>
                   <div
                     className={
-                      'flex shrink-0 italic text-xs text-accent-8 font-semibold items-center justify-start gap-1.5'
+                      'flex shrink-0 italic text-xs text-callout-8 font-semibold items-center justify-start gap-1.5'
                     }
                   >
-                    <span className={'truncate font-semibold text-xs text-accent-8 italic'}>
+                    <span className={'truncate font-semibold text-xs text-callout-8 italic'}>
                       Invite from <span className={'font-bold'}>{invite?.fromName}</span>
                     </span>
                     {/*<BellAlertIcon className={'w-3 h-3 text-accent-8 shrink-0'} />*/}
