@@ -34,8 +34,8 @@ export const WorkspaceInviteBadge: React.FC<{
   return (
     <div className={'flex items-center gap-2.5 truncate'}>
       <BellAlertIcon className={'w-5 h-5 text-callout-8 shrink-0'} />
-      <span className={'truncate font-semibold text-sm text-callout-8 italic'}>
-        Invite from <span className={'font-bold'}>{workspaceInvite?.fromName}</span>
+      <span className={'truncate font-medium text-sm text-callout-8 italic'}>
+        Invite from <span className={'font-semibold'}>{workspaceInvite?.fromName}</span>
       </span>
     </div>
   );
