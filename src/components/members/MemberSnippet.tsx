@@ -68,7 +68,9 @@ export const MemberSnippet: React.FC<{
         user &&
         (currentUser?.sub === user?.userId ? 'neutral' : !user?.accepted ? 'callout' : undefined)
       }
-      className='flex flex-col sm:flex-row sm:items-center relative rounded'
+      data-email={user?.email}
+      data-invited={user?.inviteId && !user.accepted}
+      className={classNames('flex flex-col sm:flex-row sm:items-center relative rounded')}
     >
       {deleteModal && user && (
         <DeleteMemberModal member={user} onClose={() => setDeleteModal(false)} />
