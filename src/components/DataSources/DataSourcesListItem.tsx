@@ -49,7 +49,7 @@ export const DataSourcesListItem: React.FC<{
       color={needAttention ? 'callout' : undefined}
       className={classNames(
         'flex flex-col md:flex-row relative',
-        needAttention ? 'need-attention' : '',
+        needAttention ? 'need-attention z-10' : '',
         props.className
       )}
     >
