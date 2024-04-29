@@ -44,6 +44,8 @@ export const WorkspaceSnippet: React.FC<{
 
   return (
     <Component
+      id={workspace?.id}
+      data-invited={Boolean(workspaceInvite)}
       color={workspaceInvite ? 'callout' : isActiveWorkspace ? 'neutral' : undefined}
       withAnimation={!isLoading}
       className={classNames(

@@ -33,10 +33,6 @@ export const useUserWorkspaces = () => {
     pendingWorkspacesQuery.data
   ]);
 
-  console.log({
-    workspaces
-  });
-
   return {
     workspaces,
     isLoading: workspacesQuery.isLoading || pendingWorkspacesQuery.isLoading,
