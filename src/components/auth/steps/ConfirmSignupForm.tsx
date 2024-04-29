@@ -1,12 +1,12 @@
 'use client';
-import React, { useCallback, useEffect, useState } from 'react';
-import { FieldValues, useForm } from 'react-hook-form';
-import { Alert, Button, TextInput, FormField } from '#/packages/ui';
 import { confirmSignUp, resendSignUpCode } from '@aws-amplify/auth';
 import { SignUpOutput } from 'aws-amplify/auth';
+import React, { useCallback, useEffect, useState } from 'react';
+import { FieldValues, useForm } from 'react-hook-form';
+import { Alert, Button, FormField, TextInput } from '#/packages/ui';
+import { useAnalytics } from '#/src/app/analytics';
 import { SubmitButton } from '#/src/components/auth/SubmitButton';
 import { Anchor, NavAnchor } from '#/src/components/NavAnchor';
-import { useAnalytics } from '#/src/app/analytics';
 
 interface ConfirmSignupFormProps {
   username: string;
@@ -74,7 +74,7 @@ export default function ConfirmSignupForm(props: ConfirmSignupFormProps) {
       )}
       {errors.root?.cognitoError && <Alert>{errors?.root?.cognitoError?.message}</Alert>}
       {errors.root?.apiError && <Alert>{errors?.root?.apiError?.message}</Alert>}
-      <SubmitButton isLoading={isSubmitting}>
+      <SubmitButton isLoading={isSubmitting} id={'confirm-code-btn'}>
         {isSubmitting ? 'Submitting...' : 'Submit'}
       </SubmitButton>
     </form>
