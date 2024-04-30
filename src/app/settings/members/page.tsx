@@ -1,7 +1,10 @@
 import React from 'react';
+import { AddMemberModalTriggerButton } from '#/src/app/settings/members/AddMemberModalTriggerButton';
 import { AddMemberForm } from '#/src/components/members/AddMemberForm';
 import { PageHeader } from '#/src/components/Page/PageHeader';
-import { PageContent } from './content';
+import { Content } from './content';
+
+export const dynamic = 'force-dynamic';
 
 function MembersPage() {
   return (
@@ -11,15 +14,14 @@ function MembersPage() {
         subtitle={
           'Manage members and grant them access to create and edit analytics reports seamlessly'
         }
+        actions={AddMemberModalTriggerButton}
       />
 
-      <div
-        className={'flex min-w-full gap-4 items-start justify-start flex-wrap-reverse lg:flex-wrap'}
-      >
-        <PageContent />
-        <div
+      <div className={'flex min-w-full gap-x-8 gap-y-8 xl:items-start max-xl:flex-col'}>
+        <Content />
+        <aside
           className={
-            'flex flex-col bg-primary-1 p-4 rounded gap-y-4 w-full sm:w-auto sm:min-w-[350px]'
+            'flex flex-col bg-primary-1 p-4 rounded gap-y-4 w-full sm:w-auto sm:min-w-[280px]'
           }
         >
           <h3 className={'text-md font-medium'}>Invite co-workers to the team</h3>
@@ -27,7 +29,7 @@ function MembersPage() {
             Collaborate with your team members and build reports together
           </p>
           <AddMemberForm />
-        </div>
+        </aside>
       </div>
     </div>
   );

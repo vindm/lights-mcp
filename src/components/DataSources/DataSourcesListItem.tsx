@@ -1,12 +1,13 @@
 import { EllipsisHorizontalIcon, SignalIcon } from '@heroicons/react/20/solid';
 import { useFlag } from '@unleash/nextjs';
 import React from 'react';
-import { Dropdown, DropdownMenu, Skeleton } from '#/packages/ui';
+import { Dropdown, DropdownMenu, Skeleton, classNames } from '#/packages/ui';
 import { useTriggerAdAccountsJob } from '#/src/api/workspace';
 import { DataSourceConnectedAt } from '#/src/components/DataSources/DataSourceConnectedAt';
 import { DataSourceExpired } from '#/src/components/DataSources/DataSourceExpired';
 import { DataSourceSynced } from '#/src/components/DataSources/DataSourceSynced';
 import { DataSourceSyncing } from '#/src/components/DataSources/DataSourceSyncing';
+import { Snippet } from '#/src/components/List/Snippet';
 import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
 import type { AdsAccount } from '#/src/types/Workspace';
 
@@ -41,20 +42,29 @@ export const DataSourcesListItem: React.FC<{
     }
   ].filter(Boolean);
 
+  const needAttention = Boolean(adAccount?.expiredSession);
+
   return (
-    <div className='flex flex-col md:flex-row relative border-t border-gray-100'>
-      <div className='flex flex-1 items-center gap-x-3 md:gap-x-4 p-4 pb-2 sm:pb-4 border-r border-gray-100 truncate'>
+    <Snippet
+      color={needAttention ? 'callout' : undefined}
+      className={classNames(
+        'flex flex-col md:flex-row relative',
+        needAttention ? 'need-attention z-10' : '',
+        props.className
+      )}
+    >
+      <div className='flex flex-1 items-center gap-x-3 md:gap-x-4 p-4 pb-2 sm:pb-4 w-full truncate'>
         <Skeleton active={!adAccount}>
           <img className='w-6 h-6' src={platform?.imgSrc} />
         </Skeleton>
-        <div className={'flex flex-col flex-1 gap-1 items-start truncate'}>
+        <div className={'flex flex-col flex-1 gap-1 items-start w-full truncate'}>
           <Skeleton active={!adAccount}>
-            <span className={'text-sm font-medium truncate w-full'}>
+            <span className={'text-sm font-semibold truncate w-full'}>
               {adAccount?.adsAccountName || 'Ad account name by company'}
             </span>
           </Skeleton>
           <Skeleton active={!adAccount}>
-            <span className={'text-xs text-gray-500 font-medium truncate'}>
+            <span className={'text-xs text-gray-500 font-medium truncate w-full'}>
               {adAccount?.adsAccountId || '356222349028771'}
             </span>
           </Skeleton>
@@ -73,16 +83,22 @@ export const DataSourcesListItem: React.FC<{
         ) : null}
       </div>
 
-      <div className={'hidden sm:flex flex-1 items-center gap-x-4 px-4 border-r border-gray-100'}>
+      <div
+        className={
+          'hidden md:flex flex-1 items-center gap-x-4 px-4 border-r border-r-gray-50 truncate'
+        }
+      >
         <DataSourceConnectedAt adAccount={adAccount} />
       </div>
 
       <div
-        className={
-          'flex basis-auto sm:basis-2/5 items-center justify-between gap-x-4 p-4 pb-2 sm:pb-4 pt-0 sm:pt-4 pl-6 md:pl-4'
-        }
+        className={classNames(
+          'flex basis-auto sm:basis-2/5 items-center justify-between gap-x-4',
+          'p-4 pt-0 md:pt-4 min-w-[350px]',
+          adAccount?.expiredSession ? 'md:pl-2' : ''
+        )}
       >
-        <div className={'flex flex-1 sm:max-w-[300px] min-h-6'}>
+        <div className={'flex flex-1 md:max-w-[340px] min-h-6'}>
           {adAccount?.expiredSession ? (
             <DataSourceExpired adAccount={adAccount} />
           ) : triggerJob.isPending || (importResult && !importResult?.completed) ? (
@@ -109,6 +125,6 @@ export const DataSourcesListItem: React.FC<{
           </div>
         ) : null}
       </div>
-    </div>
+    </Snippet>
   );
 };

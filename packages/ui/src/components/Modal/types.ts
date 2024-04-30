@@ -19,5 +19,5 @@ export interface ModalProps {
   isDismissable?: boolean;
   absoluteHeader?: boolean;
   onClose: () => void;
-  children: ReactNode | ReactNode[];
+  children: ReactNode | ReactNode[] | ((opts: { close: () => void }) => ReactNode);
 }

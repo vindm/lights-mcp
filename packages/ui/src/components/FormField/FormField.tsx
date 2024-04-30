@@ -10,11 +10,12 @@ export interface FormFieldProps {
   action?: React.ReactNode;
   errors?: (string | null | undefined | false)[];
   Header?: React.FC<FormFieldHeaderProps>;
+  className?: string;
   children: React.ReactNode;
 }
 
 export const FormField: React.FC<FormFieldProps> = ({ Header = FormFieldHeader, ...props }) => (
-  <div className={'relative flex flex-col gap-y-1.5'}>
+  <div className={classNames('relative flex flex-col gap-y-1.5', props.className)}>
     {props.label || props.helpText || props.action ? (
       <Header>
         <FormFieldHeading>
@@ -63,7 +64,7 @@ export const FormFieldLabel: React.FC<FormFieldLabelProps> = (props) => (
     {...props}
     className={classNames(
       props.className,
-      'block text-sm font-medium text-gray-800 dark:text-[rgb(250,250,250)]'
+      'block text-sm font-semibold text-gray-800 dark:text-[rgb(250,250,250)]'
     )}
   />
 );

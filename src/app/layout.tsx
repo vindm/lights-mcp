@@ -2,7 +2,7 @@ import { getFrontendFlags } from '@unleash/nextjs';
 import type { Metadata } from 'next';
 import Script from 'next/script';
 import React from 'react';
-import { getUserEmail, getUserId, getUserSid } from '#/src/api/session/user';
+import { getUserId, getUserSid } from '#/src/api/session/user';
 import { getSessionWorkspaceId } from '#/src/api/session/workspace';
 import Providers from '#/src/app/providers';
 import '../styles/globals.css';
@@ -19,7 +19,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     userId: await getUserId()
   };
 
-  const frontendFlags = await getFrontendFlags({ context: unleashContext });
+  let frontendFlags;
+  try {
+    frontendFlags = await getFrontendFlags({ context: unleashContext });
+  } catch (e) {
+    console.log('catched', e);
+  }
 
   const flagsConfig = {
     bootstrap: frontendFlags?.toggles,

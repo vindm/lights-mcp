@@ -1,14 +1,15 @@
-import { Workspace } from "#/src/types/Workspace";
+import { Workspace } from '#/src/types/Workspace';
 
 export interface WorkspaceInvite {
-    id: string
-    createdAt: Date; // or string if you use ISO format
-    updatedAt: Date; // or string
-    deletedAt?: Date | null; // or string
-    email?: string | null;
-    existingUser: boolean,
-    workspace: Workspace,
-    role: "ADMIN" | "COLLABORATOR"
-    acceptedAt?: Date | null; // or string
-  acceptedUser: string | null
+  id: string;
+  createdAt: Date; // or string if you use ISO format
+  updatedAt: Date; // or string
+  deletedAt?: Date | null; // or string
+  email?: string | null;
+  existingUser: boolean;
+  fromName: string;
+  workspace: Workspace;
+  role: 'ADMIN' | 'COLLABORATOR';
+  acceptedAt?: Date | null; // or string
+  acceptedUser: string | null;
 }

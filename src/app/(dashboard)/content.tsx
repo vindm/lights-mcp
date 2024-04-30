@@ -39,16 +39,22 @@ export function DashboardHomeContent(props) {
 
       <div
         className={classNames(
-          'flex flex-col flex-1 gap-y-4 sm:gap-y-8 sm:flex-col',
+          'flex flex-col flex-1 gap-y-4 sm:gap-y-8 md:flex-col',
           data?.length ? '' : 'flex-col-reverse'
         )}
       >
         {isLoading || data?.length ? (
-          <div className={'flex flex-col sm:flex-row gap-2 sm:gap-4 flex-wrap'}>
+          <div
+            className={
+              'flex flex-col md:flex-row gap-2 md:gap-4 max-md:items-start max-md:items-stretch'
+            }
+          >
             <Skeleton active={isLoading}>
               <NewReportActionButton
                 icon={PlusIcon}
                 isDisabled={isLoading || !data?.length}
+                color={'primary'}
+                iconColor={'primary-5'}
                 tip={
                   isLoading || !data?.length
                     ? {
@@ -57,7 +63,6 @@ export function DashboardHomeContent(props) {
                       }
                     : null
                 }
-                iconColor={'primary-5'}
                 iconProps={{ className: 'w-5 h-5 m-1.5' }}
                 label={'Create new report'}
                 message={'Build a report and grab insights into your creative performance'}
@@ -68,13 +73,13 @@ export function DashboardHomeContent(props) {
                 label={'Manage team members'}
                 message={'Collaborate with your team members and build reports together'}
                 icon={UsersIcon}
-                iconColor={'accent-6'}
+                iconColor={'accent-3'}
                 component={Link}
                 href={'/settings/members'}
                 prefetch
               />
             </Skeleton>
-            <Skeleton active={isLoading}>
+            <Skeleton active={isLoading} className={'w-fit'}>
               <ActionButton
                 label={'Manage ad accounts'}
                 message={'Connect your accounts to perform queries in less than a second'}
@@ -89,7 +94,7 @@ export function DashboardHomeContent(props) {
           </div>
         ) : null}
         {isLoading || data?.length ? (
-          <PageSection title={'Connected accounts'}>
+          <PageSection title={'Connected ad accounts'}>
             <AdAccountList isLoading={isLoading} />
           </PageSection>
         ) : (

@@ -4,6 +4,7 @@ import { FetchUserAttributesOutput } from 'aws-amplify/src/auth';
 import React, { useState } from 'react';
 import {
   AvatarInitials,
+  Badge,
   Button,
   Dropdown,
   DropdownMenu,
@@ -11,12 +12,13 @@ import {
   classNames
 } from '#/packages/ui';
 import { useResendInvitation } from '#/src/api/invite';
-import { ListItem } from '#/src/components/List/ListItem';
+import { Snippet } from '#/src/components/List/Snippet';
+import { useUserQuery } from '#/src/queries/useUserQuery';
 import { WorkspaceMember } from '#/src/types/WorkspaceMember';
 import { hashToId } from '#/src/utils/hashToId';
 import { DeleteMemberModal } from './DeleteMemberModal';
 
-export const MemberListItem: React.FC<{
+export const MemberSnippet: React.FC<{
   index?: number;
   user?: WorkspaceMember;
   userInfo?: FetchUserAttributesOutput;
@@ -25,6 +27,9 @@ export const MemberListItem: React.FC<{
   const { index, user, userInfo, isLoading = false } = props;
   const [deleteModal, setDeleteModal] = useState(false);
   const [resendInvite] = useResendInvitation(user?.inviteId);
+
+  const { data: currentUser } = useUserQuery();
+  const isCurrentUser = currentUser?.sub === user?.userId;
 
   const dropdown = [
     user?.accepted
@@ -37,23 +42,42 @@ export const MemberListItem: React.FC<{
             resendInvite.mutate();
           }
         },
+
     {
       id: 'remove',
-      label: 'Remove user',
+      buttonProps: {
+        tip: isCurrentUser
+          ? {
+              content: `You can't leave Current workspace`,
+              positionStrategy: 'fixed'
+            }
+          : null
+      },
+      label: isCurrentUser ? 'Leave workspace' : 'Remove user',
       icon: TrashIcon,
-      disabled: user?.userId === userInfo?.sub,
+      disabled: isCurrentUser,
       onClick: () => setDeleteModal(true)
     }
   ].filter(Boolean);
 
   return (
-    <ListItem
-      index={index}
-      className='flex flex-col sm:flex-row sm:items-center relative rounded border border-black/10'
+    <Snippet
+      key={user?.userId}
+      color={
+        currentUser &&
+        user &&
+        (currentUser?.sub === user?.userId ? 'neutral' : !user?.accepted ? 'callout' : undefined)
+      }
+      data-email={user?.email}
+      data-active={currentUser?.sub === user?.userId}
+      data-invited={user?.inviteId && !user.accepted}
+      className={classNames('flex flex-col sm:flex-row sm:items-center relative rounded')}
     >
-      {deleteModal && <DeleteMemberModal member={user} onClose={() => setDeleteModal(false)} />}
+      {deleteModal && user && (
+        <DeleteMemberModal member={user} onClose={() => setDeleteModal(false)} />
+      )}
 
-      <div className={'flex flex-1 shrink-1 py-4 px-5 items-center truncate min-w-56'}>
+      <div className={'flex flex-1 shrink-1 py-4 px-5 items-center truncate min-w-56 min-h-[70px]'}>
         <User user={user} isLoading={isLoading} />
         <Dropdown
           size={'md'}
@@ -66,48 +90,48 @@ export const MemberListItem: React.FC<{
           <DropdownMenu items={dropdown} />
         </Dropdown>
       </div>
-      <div className={'flex flex-1 shrink-1 px-4 pb-4 sm:p-4 items-center gap-4 max-sm:flex-wrap'}>
+      <div
+        className={
+          'flex flex-1 shrink-1 px-4 pb-4 sm:p-4 items-center gap-4 max-sm:flex-wrap max-sm:flex-reverse'
+        }
+      >
         <Skeleton active={isLoading}>
-          <div className={'flex lex-1 items-center min-w-28 '}>
-            <MemberStatus user={user} />
+          <div className={'flex flex-1 items-center min-w-20'}>
+            <MemberStatus user={user} currentUser={currentUser} />
           </div>
         </Skeleton>
-        <div className={'flex shrink-1 sm:p-4 px-4'}>
+        <Skeleton active={isLoading}>
+          <div className={'flex flex-1 items-center min-w-20'}>
+            <MemberRole user={user} />
+          </div>
+        </Skeleton>
+        <div
+          className={classNames(
+            'flex flex-1 shrink-2 justify-end gap-x-4 items-center min-w-[100px] sm:min-w-[150px]'
+          )}
+        >
           <Skeleton active={isLoading}>
-            <div className={'flex shrink-1 items-center min-w-16'}>
-              <MemberRole user={user} />
-            </div>
-          </Skeleton>
-        </div>
-
-        {(user?.inviteId && user?.userId !== userInfo?.sub) || dropdown.length ? (
-          <div
-            className={classNames(
-              'flex flex-1 shrink-2 justify-end gap-x-4 items-center min-w-40',
-              user?.inviteId && user?.userId !== userInfo?.sub ? '' : 'max-sm:hidden'
-            )}
-          >
-            <Skeleton active={isLoading}>
+            <div className={'flex'}>
               {user?.inviteId && user?.userId != userInfo?.sub && (
                 <MemberInviteButton user={user} resendInvite={resendInvite} />
               )}
-            </Skeleton>
-            <Skeleton active={isLoading}>
-              <Dropdown
-                size={'md'}
-                type={'menu'}
-                color={'neutral'}
-                weight={'ghost'}
-                buttonProps={{ noBorder: true, className: 'max-sm:hidden' }}
-                icon={EllipsisHorizontalIcon}
-              >
-                <DropdownMenu items={dropdown} />
-              </Dropdown>
-            </Skeleton>
-          </div>
-        ) : null}
+            </div>
+          </Skeleton>
+          <Skeleton active={isLoading}>
+            <Dropdown
+              size={'md'}
+              type={'menu'}
+              color={'neutral'}
+              weight={'ghost'}
+              buttonProps={{ noBorder: true, className: 'max-sm:hidden' }}
+              icon={EllipsisHorizontalIcon}
+            >
+              <DropdownMenu items={dropdown} />
+            </Dropdown>
+          </Skeleton>
+        </div>
       </div>
-    </ListItem>
+    </Snippet>
   );
 };
 
@@ -125,12 +149,14 @@ const User = (props) => {
       </Skeleton>
       <div className={'flex flex-col gap-y-0.5 truncate items-start'}>
         <Skeleton active={isLoading}>
-          <span className={'font-medium truncate'}>
+          <span className={'font-semibold truncate max-w-full text-sm '}>
             {name || email || 'placeholder placeholder'}
           </span>
         </Skeleton>
         <Skeleton active={isLoading}>
-          <span className={'text-xs text-gray-500 truncate'}>{user?.email || 'placeholder'}</span>
+          <span className={'text-xs text-gray-500 truncate max-w-full'}>
+            {user?.email || 'placeholder'}
+          </span>
         </Skeleton>
       </div>
     </div>
@@ -140,7 +166,7 @@ const MemberRole = (props) => {
   const { user } = props;
 
   return (
-    <span className={'text-sm font-medium'}>
+    <span className={'text-xs font-semibold'}>
       {
         {
           ADMIN: 'Admin'
@@ -156,7 +182,8 @@ const MemberInviteButton = (props) => {
     <div className={'flex items-center'}>
       <Button
         isLoading={resendInvite.isPending}
-        color={resendInvite.isError ? 'callout' : 'tertiary'}
+        color={resendInvite.isError ? 'callout' : 'secondary'}
+        weight={'outline'}
         onClick={() => resendInvite.mutate()}
       >
         {resendInvite.isSuccess
@@ -170,17 +197,17 @@ const MemberInviteButton = (props) => {
     </div>
   );
 };
+
 const MemberStatus = (props) => {
-  const { user } = props;
+  const { user, currentUser } = props;
 
   return (
-    <div
-      className={classNames(
-        'w-fit rounded py-1 px-2 text-xs whitespace-nowrap font-medium',
-        user?.accepted ? 'bg-primary-2' : 'bg-gray-100'
-      )}
+    <Badge
+      color={
+        user?.userId === currentUser?.sub ? 'primary' : !user?.accepted ? 'callout' : 'neutral'
+      }
     >
-      {user?.accepted ? 'Active' : 'Pending invite'}
-    </div>
+      {user?.userId === currentUser?.sub ? 'You' : user?.accepted ? 'Active' : 'Pending'}
+    </Badge>
   );
 };

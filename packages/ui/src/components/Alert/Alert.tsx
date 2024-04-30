@@ -1,6 +1,5 @@
-'use client';
-import React, { ComponentType } from 'react';
 import { NoSymbolIcon } from '@heroicons/react/20/solid';
+import React, { ComponentType } from 'react';
 
 export interface AlertProps {
   symbol?: ComponentType;

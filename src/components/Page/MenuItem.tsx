@@ -1,8 +1,25 @@
 'use client';
 import { usePathname } from 'next/navigation';
-import React, { useCallback, useContext } from 'react';
+import React, { useContext } from 'react';
 import { NavButton } from '#/src/components/NavButton';
 import { LayoutContext } from '#/src/components/Page/PageLayout/PageLayout';
+
+export const MenuItemCounterBadge: React.FC<
+  React.ComponentProps<'div'> & {
+    count?: number;
+  }
+> = (props) =>
+  props.count > 0 ? (
+    <>
+      <div
+        className={
+          'flex items-center justify-center w-5 h-5 bg-callout-1 border border-callout-2 rounded-full'
+        }
+      >
+        <span className={'text-[9px] text-callout-8'}>{Math.min(99, props.count)}</span>
+      </div>
+    </>
+  ) : null;
 
 export default function MenuItem(props: {
   name: string;
@@ -10,11 +27,22 @@ export default function MenuItem(props: {
   icon?: any;
   current?: boolean;
   innerRef?: React.Ref<any>;
+  badge?: React.ReactNode;
+  notification?: boolean;
 }) {
   const pathname = usePathname();
   const { setSidebarOpen } = useContext(LayoutContext);
 
-  const { name, href, icon, current = pathname === href, innerRef, ...rest } = props;
+  const {
+    name,
+    href,
+    icon,
+    current = pathname === href,
+    innerRef,
+    notification,
+    badge,
+    ...rest
+  } = props;
 
   return (
     <li key={name} {...rest} ref={innerRef} style={{ margin: 0 }}>
@@ -29,7 +57,10 @@ export default function MenuItem(props: {
         icon={icon}
         onClick={() => setSidebarOpen(false)}
       >
-        <span className={'truncate text-sm font-medium'}>{name}</span>
+        <div className={'flex flex-1 justify-between items-center truncate gap-2'}>
+          <span className={'truncate text-sm font-medium'}>{name}</span>
+          {badge}
+        </div>
       </NavButton>
     </li>
   );

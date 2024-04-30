@@ -86,7 +86,12 @@ export const Menu: React.FC<MenuProps> = (props) => {
                 <MenuSeparator key={i} />
               ) : (
                 <React.Fragment key={i}>
-                  {i === 0 || Boolean(group.header) || group.hidden ? null : <MenuSeparator />}
+                  {i === 0 ||
+                  Boolean(group.header) ||
+                  group.hidden ||
+                  group.separator === null ? null : (
+                    <MenuSeparator />
+                  )}
                   <MenuSection
                     size={size}
                     items={group.items}
@@ -96,6 +101,7 @@ export const Menu: React.FC<MenuProps> = (props) => {
                     withCheckMark={withCheckMark}
                     className={classNames(
                       sectionClassName,
+                      group.className,
                       i === firstNonHiddenGroupIndex ? 'pt-2' : '',
                       i === lastNonHiddenGroupIndex ? 'pb-2' : ''
                     )}

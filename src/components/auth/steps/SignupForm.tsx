@@ -1,5 +1,4 @@
 'use client';
-import { useFlag } from '@unleash/nextjs';
 import { SignUpOutput, signInWithRedirect, signOut, signUp } from 'aws-amplify/auth';
 import React, { ReactNode, useCallback } from 'react';
 import { FieldValues, useForm } from 'react-hook-form';
@@ -31,8 +30,6 @@ export function SignupForm(props: SignupFormProps) {
   } = useForm({
     defaultValues: { email: props.username, name: '', password: '' }
   });
-
-  const withGoogleButton = useFlag('superads.auth.google');
 
   const onSubmit = useCallback(async (data: FieldValues) => {
     try {
@@ -84,7 +81,11 @@ export function SignupForm(props: SignupFormProps) {
 
   return (
     <div>
-      <form className='flex flex-col gap-y-4 mt-2' onSubmit={handleSubmit(onSubmit)}>
+      <form
+        data-source={props.source}
+        className='flex flex-col gap-y-4 mt-2'
+        onSubmit={handleSubmit(onSubmit)}
+      >
         <FormField
           id={'email'}
           errors={[
@@ -151,23 +152,21 @@ export function SignupForm(props: SignupFormProps) {
       <Separator />
 
       <div className={'space-y-4'}>
-        {withGoogleButton ? (
-          <GoogleButton
-            onClick={() => {
-              track('auth.signup.provider', {
+        <GoogleButton
+          onClick={() => {
+            track('auth.signup.provider', {
+              provider: AuthProvider.GOOGLE
+            });
+            signInWithRedirect({
+              provider: 'Google',
+              customState: JSON.stringify({
+                nextUrl: props.nextUrl,
+                source: props.source,
                 provider: AuthProvider.GOOGLE
-              });
-              signInWithRedirect({
-                provider: 'Google',
-                customState: JSON.stringify({
-                  nextUrl: props.nextUrl,
-                  source: props.source,
-                  provider: AuthProvider.GOOGLE
-                })
-              });
-            }}
-          />
-        ) : null}
+              })
+            });
+          }}
+        />
         <FacebookButton
           onClick={() => {
             track('auth.signup.provider', {

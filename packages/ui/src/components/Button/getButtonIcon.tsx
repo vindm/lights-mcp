@@ -15,7 +15,7 @@ export const getButtonIcon = (props: {
     <div className={'flex justify-center items-center'}>
       <Loader />
     </div>
-  ) : (
+  ) : icon ? (
     <Icon icon={icon} iconProps={iconProps} />
-  );
+  ) : null;
 };

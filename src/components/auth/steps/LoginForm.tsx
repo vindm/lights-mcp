@@ -31,7 +31,6 @@ export function LoginForm(props: LoginFormProps) {
   } = useForm({ defaultValues: { email: props.username } });
 
   const { track } = useAnalytics();
-  const withGoogleButton = useFlag('superads.auth.google');
 
   const onSubmit = useCallback(async (data: any) => {
     try {
@@ -54,7 +53,11 @@ export function LoginForm(props: LoginFormProps) {
 
   return (
     <>
-      <form className='flex flex-col gap-y-4 mt-2' onSubmit={handleSubmit(onSubmit)}>
+      <form
+        data-source={props.source}
+        className='flex flex-col gap-y-4 mt-2'
+        onSubmit={handleSubmit(onSubmit)}
+      >
         <FormField id={'email'}>
           <TextInput
             id='email'
@@ -98,23 +101,21 @@ export function LoginForm(props: LoginFormProps) {
       <Separator />
 
       <div className={'space-y-4'}>
-        {withGoogleButton ? (
-          <GoogleButton
-            onClick={() => {
-              track('auth.login.provider', {
+        <GoogleButton
+          onClick={() => {
+            track('auth.login.provider', {
+              provider: AuthProvider.GOOGLE
+            });
+            signInWithRedirect({
+              provider: 'Google',
+              customState: JSON.stringify({
+                nextUrl: props.nextUrl,
+                source: props.source,
                 provider: AuthProvider.GOOGLE
-              });
-              signInWithRedirect({
-                provider: 'Google',
-                customState: JSON.stringify({
-                  nextUrl: props.nextUrl,
-                  source: props.source,
-                  provider: AuthProvider.GOOGLE
-                })
-              });
-            }}
-          />
-        ) : null}
+              })
+            });
+          }}
+        />
         <FacebookButton
           onClick={() => {
             track('auth.login.provider', {

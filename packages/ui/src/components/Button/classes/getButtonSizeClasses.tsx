@@ -1,6 +1,6 @@
 import { classNames } from '#/packages/ui';
-import { ButtonColor, ButtonSide, ButtonSize, ButtonWeight } from '../types';
 import { getButtonPaddingClasses } from './getButtonPaddingClasses';
+import { ButtonColor, ButtonSide, ButtonSize, ButtonWeight } from '../types';
 
 export const getButtonSizeClasses = (props: {
   size: ButtonSize;
@@ -22,7 +22,7 @@ export const getButtonSizeClasses = (props: {
     noBorder,
     withIcon,
     iconOnly,
-    disableExtraIconPadding
+    disableExtraIconPadding = false
   } = props;
 
   if (plain) {

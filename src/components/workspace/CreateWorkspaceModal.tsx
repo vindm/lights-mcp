@@ -1,12 +1,12 @@
 'use client';
 import React, { useEffect, useRef } from 'react';
 import { Modal } from '#/packages/ui';
-import { CreateWorkspaceForm } from '../CreateWorkspaceForm';
+import { CreateWorkspaceForm } from './CreateWorkspaceForm';
 
 const cleanFormState = { name: '', adAccounts: [] };
 interface CreateWorkspaceModalProps {
-  show: boolean;
-  setOpen: (value: boolean) => void;
+  show?: boolean;
+  setOpen?: (value: boolean) => void;
 }
 export default function CreateWorkspaceModal(props: CreateWorkspaceModalProps) {
   const form = useRef<{ reset: any }>();
@@ -18,8 +18,8 @@ export default function CreateWorkspaceModal(props: CreateWorkspaceModalProps) {
   }, [props.show]);
 
   return (
-    <Modal show={props.show} onClose={() => props.setOpen(false)} title={'Create workspace'}>
-      <CreateWorkspaceForm onSuccess={() => props.setOpen(false)} />
+    <Modal show={props.show} onClose={() => props.setOpen?.(false)} title={'Create workspace'}>
+      {({ close }) => <CreateWorkspaceForm onSuccess={() => close()} />}
     </Modal>
   );
 }

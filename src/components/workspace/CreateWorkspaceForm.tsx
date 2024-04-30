@@ -7,6 +7,7 @@ import { FormField, TextInput } from '#/packages/ui';
 import { createWorkspace } from '#/src/api/workspace';
 import { useAnalytics } from '#/src/app/analytics';
 import { SubmitButton } from '#/src/components/auth/SubmitButton';
+import { getWorkspacesQueryKey } from '#/src/queries/useWorkspacesQuery';
 import { Workspace } from '#/src/types/Workspace';
 import { useWorkspace } from '../../context/session/hooks/useWorkspace';
 
@@ -36,7 +37,7 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
   const createWorkspaceMutation = useMutation({
     mutationFn: createWorkspace,
     onSuccess: async (workspace: Workspace) => {
-      await queryClient.invalidateQueries({ queryKey: ['getWorkspaces'] });
+      await queryClient.invalidateQueries({ queryKey: getWorkspacesQueryKey() });
       setWorkspace(workspace);
 
       await analytics.track('workspace.create', { name: workspace.name });

@@ -46,7 +46,7 @@ export function getButtonViewClasses(props: {
           }
         : {
             'bg-black text-white': weight === 'solid',
-            'bg-white text-black': weight !== 'solid',
+            'bg-white/20 text-black': weight !== 'solid',
             'border-black': weight === 'solid' || weight === 'outline',
             'hover:bg-black/80 hover:border-black/80 hover:text-white':
               weight === 'solid' && !isDisabled,

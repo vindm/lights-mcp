@@ -1,13 +1,13 @@
 import { EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
 import { useFlag } from '@unleash/nextjs';
 import React from 'react';
-import { Dropdown, DropdownMenu, Skeleton } from '#/packages/ui';
+import { Dropdown, DropdownMenu, Skeleton, classNames } from '#/packages/ui';
 import { useTriggerAdAccountsJob } from '#/src/api/workspace';
 import { AdAccountReportsDropdown } from '#/src/components/AdAccountList/AdAccountReportsDropdown';
 import { DataSourceExpired } from '#/src/components/DataSources/DataSourceExpired';
 import { DataSourceSynced } from '#/src/components/DataSources/DataSourceSynced';
 import { DataSourceSyncing } from '#/src/components/DataSources/DataSourceSyncing';
-import { ListItem } from '#/src/components/List/ListItem';
+import { Snippet } from '#/src/components/List/Snippet';
 import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
 import type { AdsAccount } from '#/src/types/Workspace';
 
@@ -37,17 +37,23 @@ export const AdAccountListItem: React.FC<{
   ].filter(Boolean);
 
   return (
-    <ListItem
+    <Snippet
       index={index}
-      className='flex flex-col sm:flex-row sm:items-center relative rounded border border-black/10'
+      color={adAccount?.expiredSession ? 'callout' : undefined}
+      className='flex flex-col sm:flex-row sm:items-center relative rounded'
     >
-      <div className='flex basis-1/3 min-w-[33%] gap-2 sm:gap-x-4 p-2 pt-4 sm:p-4 items-center truncate'>
+      <div
+        className={classNames(
+          'flex basis-1/3 min-w-[33%] gap-2 sm:gap-x-4 p-2 pt-4 sm:p-4 items-center truncate',
+          ''
+        )}
+      >
         <Skeleton active={!adAccount}>
           <img className='w-6 h-6 mx-1' src={platform?.imgSrc} />
         </Skeleton>
         <div className={'flex flex-col flex-1 gap-0.5 sm:gap-1 items-start truncate '}>
           <Skeleton active={!adAccount}>
-            <span className={'text-sm font-medium truncate max-w-full'}>
+            <span className={'text-sm font-semibold truncate max-w-full'}>
               {adAccount?.adsAccountName || 'Ad account name by company'}
             </span>
           </Skeleton>
@@ -78,12 +84,13 @@ export const AdAccountListItem: React.FC<{
       </div>
 
       <div
-        className={
-          'flex min-w-[320px] basis-1/3 items-center gap-x-4 p-4 pb-2 sm:pb-4 pt-0 sm:pt-4 pl-5 md:pl-9 min-h-10'
-        }
+        className={classNames(
+          'flex min-w-[310px] basis-1/3 items-center gap-x-4 p-4 pb-2 sm:pb-4 pt-0 sm:pt-4  min-h-10',
+          adAccount?.expiredSession ? 'pl-2 md:pl-6' : 'pl-2 md:pl-9'
+        )}
       >
         {adAccount?.expiredSession ? (
-          <DataSourceExpired adAccount={adAccount} />
+          <DataSourceExpired adAccount={adAccount} weight={'solid'} />
         ) : triggerJob.isPending || (importResult && !importResult?.completed) ? (
           <DataSourceSyncing importResult={importResult} />
         ) : importResult ? (
@@ -107,6 +114,6 @@ export const AdAccountListItem: React.FC<{
           </Dropdown>
         ) : null}
       </div>
-    </ListItem>
+    </Snippet>
   );
 };

@@ -1,41 +1,37 @@
 'use client';
-import { FetchUserAttributesOutput, fetchUserAttributes } from 'aws-amplify/auth';
-import React, { useEffect, useState } from 'react';
-import { Spinner } from '#/packages/ui';
-import { AddMemberForm } from '#/src/components/members/AddMemberForm';
-import { AddMemberModal } from '#/src/components/members/AddMemberModal';
-import { MemberListItem } from '#/src/components/members/MemberListItem';
-import { PageHeader } from '#/src/components/Page/PageHeader';
+import { AnimatePresence, LayoutGroup } from 'framer-motion';
+import React from 'react';
+import { MemberSnippet } from '#/src/components/members/MemberSnippet';
 import { useMembersQuery } from '#/src/queries/useMembersQuery';
+import { useUserQuery } from '#/src/queries/useUserQuery';
 
-export function PageContent() {
+export function Content() {
   const { data, isLoading, isSuccess } = useMembersQuery();
-  const [addModal, setAddModal] = useState(false);
-  const [userInfo, setUserInfo] = useState<FetchUserAttributesOutput>();
-
-  useEffect(() => {
-    fetchUserAttributes().then((value) => setUserInfo(value));
-  }, []);
+  const { data: userInfo } = useUserQuery();
 
   return (
     <>
-      {addModal && <AddMemberModal onClose={() => setAddModal(false)} />}
       <div className='flex flex-1 flex-col gap-y-2 overflow-hidden sm:min-w-[640px]'>
-        {isSuccess ? (
-          data.map((it, index) => (
-            <MemberListItem
-              index={index}
-              key={it.memberId || it.inviteId}
-              userInfo={userInfo}
-              user={it}
-            />
-          ))
-        ) : isLoading ? (
-          <>
-            <MemberListItem isLoading />
-            <MemberListItem isLoading />
-          </>
-        ) : null}
+        <AnimatePresence initial={false}>
+          {isSuccess ? (
+            [...data]
+              .sort((a) => (a.accepted ? 1 : -1))
+              .map((it, index) => (
+                <MemberSnippet
+                  index={index}
+                  key={it.memberId || it.inviteId}
+                  userInfo={userInfo}
+                  user={it}
+                />
+              ))
+          ) : isLoading ? (
+            <>
+              <MemberSnippet isLoading />
+              <MemberSnippet isLoading />
+              <MemberSnippet isLoading />
+            </>
+          ) : null}
+        </AnimatePresence>
       </div>
     </>
   );
