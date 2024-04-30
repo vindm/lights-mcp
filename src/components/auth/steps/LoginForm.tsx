@@ -53,7 +53,11 @@ export function LoginForm(props: LoginFormProps) {
 
   return (
     <>
-      <form className='flex flex-col gap-y-4 mt-2' onSubmit={handleSubmit(onSubmit)}>
+      <form
+        data-source={props.source}
+        className='flex flex-col gap-y-4 mt-2'
+        onSubmit={handleSubmit(onSubmit)}
+      >
         <FormField id={'email'}>
           <TextInput
             id='email'
