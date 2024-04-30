@@ -21,6 +21,7 @@ export const WorkspaceSnippet: React.FC<{
   workspace?: Workspace;
   workspaceInvite?: WorkspaceInvite;
   isLoading?: boolean;
+  Component?: React.ComponentType;
 }> = (props) => {
   const {
     isLoading = false,
@@ -54,8 +55,15 @@ export const WorkspaceSnippet: React.FC<{
       data-test-id={workspace?.id}
       data-active={isActiveWorkspace}
       data-invited={Boolean(workspaceInvite)}
-      color={workspaceInvite ? 'callout' : isActiveWorkspace ? 'neutral' : undefined}
-      withAnimation={!isLoading}
+      color={
+        isLoading
+          ? undefined
+          : workspaceInvite
+            ? 'callout'
+            : isActiveWorkspace
+              ? 'neutral'
+              : undefined
+      }
       className={classNames(
         'relative flex flex-col md:flex-row md:items-center relative rounded border'
       )}
