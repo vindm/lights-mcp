@@ -20,7 +20,7 @@ export default function Page() {
         }
         actions={
           <DialogTrigger>
-            <Button color={'secondary'} size={'md'}>
+            <Button color={'secondary'} size={'md'} id={'create-workspace-btn'}>
               Add workspace
             </Button>
             <CreateWorkspaceModal />
