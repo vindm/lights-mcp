@@ -1,31 +1,22 @@
 'use client';
 
 import { SignalIcon } from '@heroicons/react/20/solid';
-import {
-  BellIcon,
-  CubeIcon,
-  UserCircleIcon,
-  UserGroupIcon,
-  UsersIcon
-} from '@heroicons/react/24/outline';
+import { CubeIcon, UserCircleIcon, UserGroupIcon, UsersIcon } from '@heroicons/react/24/outline';
 import React from 'react';
-import { classNames } from '#/packages/ui';
-import MenuItem from '#/src/components/Page/MenuItem';
+import MenuItem, { MenuItemCounterBadge } from '#/src/components/Page/MenuItem';
 import WorkspaceDropdown from '#/src/components/workspace/WorkspaceDropdown';
-import { useUserWorkspaces } from '#/src/hooks/useUserWorkspaces';
 import { useAdAccountsQuery } from '#/src/queries/useAdAccountsQuery';
-import { useCustomBreakdownQuery } from '#/src/queries/useCustomDimensionsQuery';
 import { useMembersQuery } from '#/src/queries/useMembersQuery';
 import { usePendingWorkspacesQuery } from '#/src/queries/useWorkspacesQuery';
 
 export const SettingsSidebarMenu = () => {
   const pendingWorkspacesQuery = usePendingWorkspacesQuery();
+  const connectedAccountsQuery = useAdAccountsQuery();
   const membersQuery = useMembersQuery();
 
   const pendingMembers = membersQuery.data?.filter((member) => member.inviteId && !member.accepted);
-  const { data: connectedAccounts } = useAdAccountsQuery();
-  const customDimensionsQuery = useCustomBreakdownQuery();
-  const userWorkspaces = useUserWorkspaces();
+  const pendingWorkspaces = pendingWorkspacesQuery.data;
+  const expiredDataSources = connectedAccountsQuery.data?.filter((acc) => acc.expiredSession);
 
   return (
     <nav className='flex flex-1 flex-col overflow-hidden'>
@@ -37,51 +28,22 @@ export const SettingsSidebarMenu = () => {
             name='Members'
             href='/settings/members'
             notification={Boolean(pendingMembers?.length)}
-            badge={
-              <div
-                className={classNames(
-                  'flex items-center justify-center w-2.5 h-2.5',
-                  'rounded-full'
-                )}
-              >
-                {membersQuery.data?.length}
-              </div>
-            }
+            badge={<MenuItemCounterBadge count={pendingMembers?.length} />}
           />
           <MenuItem
             icon={SignalIcon}
             name='Data sources'
             href='/settings/datasources'
-            notification={Boolean(connectedAccounts?.filter((acc) => acc.expiredSession).length)}
-            badge={
-              connectedAccounts?.length ? (
-                <div
-                  className={classNames(
-                    'flex items-center justify-center w-2.5 h-2.5',
-                    'rounded-full'
-                  )}
-                >
-                  {connectedAccounts?.length}
-                </div>
-              ) : null
-            }
+            notification={Boolean(expiredDataSources?.length)}
+            badge={<MenuItemCounterBadge count={expiredDataSources?.length} />}
           />
           <MenuItem
             icon={CubeIcon}
             name='Custom dimensions'
             href='/settings/custom-dimensions'
-            badge={
-              customDimensionsQuery?.isLoading ? null : (
-                <div
-                  className={classNames(
-                    'flex items-center justify-center w-2.5 h-2.5',
-                    'rounded-full'
-                  )}
-                >
-                  {customDimensionsQuery.data?.length}
-                </div>
-              )
-            }
+            // badge={
+            //   <MenuItemCounterBadge>{customDimensionsQuery.data?.length}</MenuItemCounterBadge>
+            // }
           />
         </ul>
 
@@ -92,17 +54,8 @@ export const SettingsSidebarMenu = () => {
             icon={UserGroupIcon}
             name='Workspaces'
             href='/settings/workspaces'
-            notification={Boolean(pendingWorkspacesQuery.data?.length)}
-            badge={
-              <div
-                className={classNames(
-                  'flex items-center justify-center w-2.5 h-2.5',
-                  'rounded-full'
-                )}
-              >
-                {userWorkspaces.workspaces.length}
-              </div>
-            }
+            notification={Boolean(pendingWorkspaces?.length)}
+            badge={<MenuItemCounterBadge count={pendingWorkspaces?.length} />}
           />
         </ul>
       </ul>

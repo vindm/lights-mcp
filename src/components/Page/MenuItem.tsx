@@ -1,10 +1,25 @@
 'use client';
-import { BellIcon } from '@heroicons/react/24/outline';
 import { usePathname } from 'next/navigation';
-import React, { useCallback, useContext } from 'react';
-import { classNames } from '#/packages/ui';
+import React, { useContext } from 'react';
 import { NavButton } from '#/src/components/NavButton';
 import { LayoutContext } from '#/src/components/Page/PageLayout/PageLayout';
+
+export const MenuItemCounterBadge: React.FC<
+  React.ComponentProps<'div'> & {
+    count?: number;
+  }
+> = (props) =>
+  props.count > 0 ? (
+    <>
+      <div
+        className={
+          'flex items-center justify-center w-5 h-5 bg-callout-1 border border-callout-2 rounded-full'
+        }
+      >
+        <span className={'text-[9px] text-callout-8'}>{Math.min(99, props.count)}</span>
+      </div>
+    </>
+  ) : null;
 
 export default function MenuItem(props: {
   name: string;
@@ -13,6 +28,7 @@ export default function MenuItem(props: {
   current?: boolean;
   innerRef?: React.Ref<any>;
   badge?: React.ReactNode;
+  notification?: boolean;
 }) {
   const pathname = usePathname();
   const { setSidebarOpen } = useContext(LayoutContext);
@@ -43,20 +59,7 @@ export default function MenuItem(props: {
       >
         <div className={'flex flex-1 justify-between items-center truncate gap-2'}>
           <span className={'truncate text-sm font-medium'}>{name}</span>
-          {notification || badge ? (
-            <div className={'flex gap-2 items-center'}>
-              {/*{notification ? <BellIcon className={'w-3 h-3 text-callout-6'} /> : null}*/}
-              {notification ? <div className={'w-1.5 h-1.5 bg-callout-8 rounded-full'} /> : null}
-              <div
-                className={classNames(
-                  'flex items-center justify-center w-4 h-4 text-gray-500',
-                  'rounded-full'
-                )}
-              >
-                {badge}
-              </div>
-            </div>
-          ) : null}
+          {badge}
         </div>
       </NavButton>
     </li>

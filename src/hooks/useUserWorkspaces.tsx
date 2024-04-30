@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import { useWorkspaceUserMember } from '#/src/hooks/useWorkspaceUserMember';
 import { usePendingWorkspacesQuery, useWorkspacesQuery } from '#/src/queries/useWorkspacesQuery';
 import { Workspace } from '#/src/types/Workspace';
 import { WorkspaceInvite } from '#/src/types/workspaceInvite';

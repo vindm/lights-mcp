@@ -12,6 +12,7 @@ import { WorkspaceMembersStack } from '#/src/components/workspace/WorkspaceMembe
 import { WorkspaceSelectButton } from '#/src/components/workspace/WorkspaceSelectButton';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useWorkspaceUserMember } from '#/src/hooks/useWorkspaceUserMember';
+import { useMembersQuery } from '#/src/queries/useMembersQuery';
 import { Workspace } from '#/src/types/Workspace';
 import { WorkspaceInvite } from '#/src/types/workspaceInvite';
 
@@ -32,12 +33,21 @@ export const WorkspaceSnippet: React.FC<{
 
   const isActiveWorkspace = currentWorkspace?.id === workspace?.id;
   const { member } = useWorkspaceUserMember({ workspace });
+  const { data: members, isLoading: isMemberLoading } = useMembersQuery(workspace?.id);
 
   const dropdown = useWorkspaceActions({
     workspace,
     workspaceInvite,
     onDelete: () => setDeleteModal(true)
   });
+
+  if (
+    !isLoading &&
+    !isMemberLoading &&
+    members?.every((existingMember) => existingMember.userId !== member?.userId)
+  ) {
+    return null;
+  }
 
   return (
     <Component
