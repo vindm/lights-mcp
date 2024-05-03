@@ -1,5 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
-import { useMutation } from '@tanstack/react-query/build/modern';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import type { AxiosError } from 'axios';
 import httpClient from '#/src/api/backendHttpClient';
 import { reauthenticateAdAccount } from '#/src/api/workspace';

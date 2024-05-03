@@ -1,5 +1,5 @@
 'use client';
-import { useQueryClient } from '@tanstack/react-query/build/modern';
+import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { getAdAccountsImportStatusQueryKey } from '#/src/api/workspace';
 import pusher from '#/src/context/pusher';
