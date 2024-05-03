@@ -6,11 +6,9 @@ import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import type { ChartType } from '#/src/types/ChartType';
 import { ChartSwitcher } from './ChartSwitcher';
-import { Failed, NoColumnsSelected, NoRowsSelected } from './EmptyChart';
-import { EmptyFilteredChart } from './EmptyFilteredChart';
+import { Failed, FilteredOut, NoColumnsSelected, NoRowsSelected } from './EmptyChart';
 
 export interface ChartLayoutProps extends React.ComponentProps<'div'> {
-  adsAccountId?: AdBreakdownSpecs['config']['adsAccountId'];
   selectedRows?: AdBreakdownSpecs['config']['selectedRows'];
   selectedColumns?: string[];
   chartOptions?: React.ReactNode | React.ReactNode[];
@@ -32,7 +30,6 @@ export interface ChartLayoutProps extends React.ComponentProps<'div'> {
 
 export const ChartLayout = React.memo((props: ChartLayoutProps) => {
   const {
-    adsAccountId,
     chartOptions,
     selectedRows,
     selectedColumns,
@@ -45,6 +42,7 @@ export const ChartLayout = React.memo((props: ChartLayoutProps) => {
     isEmpty,
     isEmptyFiltered,
     isLoading,
+    isProcessing,
     data,
     isDataLoading,
     isDataError,
@@ -54,14 +52,23 @@ export const ChartLayout = React.memo((props: ChartLayoutProps) => {
     ...rest
   } = props;
 
-  const noRows = selectedChartType && !isDataLoading && selectedRows?.length === 0;
-  const noColumns = selectedChartType && !isDataLoading && !selectedColumns?.length;
+  const noRows =
+    selectedChartType &&
+    !isProcessing &&
+    !isLoading &&
+    !isDataEmpty &&
+    !isDataLoading &&
+    selectedRows?.length === 0;
+  const noColumns =
+    selectedChartType && !isProcessing && !isLoading && !isDataLoading && !selectedColumns?.length;
+  const isFilteredOut = isDataEmpty && !isProcessing && !isDataLoading && isEmpty && !isLoading;
 
   const isImporting = !isDataLoading && (isDataEmpty || isDataError) && !data?.completed;
   const [isImportAnimationReady, setIsImportAnimationReady] = useState(false);
 
   const showStatusMsg = noRows || noColumns || isDataError;
-  const showLoader = isLoading && (!(isEmpty || isEmptyFiltered) || showStatusMsg);
+  const showLoader =
+    (isLoading || isProcessing) && (!(isEmpty || isEmptyFiltered) || showStatusMsg);
   const showInitialLoader = isImporting && !isImportAnimationReady;
 
   return (
@@ -90,11 +97,11 @@ export const ChartLayout = React.memo((props: ChartLayoutProps) => {
           />
         ) : isDataError ? (
           <Failed />
-        ) : isDataEmpty && !isDataLoading ? (
-          <EmptyFilteredChart />
-        ) : noColumns && !isDataLoading ? (
+        ) : isFilteredOut ? (
+          <FilteredOut />
+        ) : noColumns ? (
           <NoColumnsSelected />
-        ) : noRows && !isDataLoading ? (
+        ) : noRows ? (
           <NoRowsSelected />
         ) : showInitialLoader ? null : (
           children

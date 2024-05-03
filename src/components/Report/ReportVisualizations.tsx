@@ -59,7 +59,7 @@ export const ReportVisualizations: React.FC<{
           width={width}
           height={height}
           disabled={disabled}
-          countAdId={countAdId}
+          countAdId={model.modelData.config.selectedRows?.length || countAdId}
           openData={openData || openMedia}
           openMedia={openMedia}
         />

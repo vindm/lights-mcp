@@ -1,5 +1,5 @@
+import { UseQueryResult, useQuery } from '@tanstack/react-query';
 import type { AxiosError } from 'axios';
-import { useQuery, UseQueryResult } from '@tanstack/react-query';
 import httpClient from '#/src/api/backendHttpClient';
 import type { ContentItem } from '#/src/types/ContentItem';
 import type { Workspace } from '#/src/types/Workspace';
@@ -15,7 +15,7 @@ export const getContentItemsQueryUrl = (workspaceId?: string) =>
 
 export const useContentItemsQuery = (
   workspaceId?: string,
-  opts?: any
+  opts?: { enabled?: boolean }
 ): UseQueryResult<ContentItem[]> => {
   return useQuery<ContentItem[], AxiosError, ContentItem[], ContentItemsQueryKey>({
     queryKey: getContentItemsQueryKey(workspaceId),
