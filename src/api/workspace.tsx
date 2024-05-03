@@ -1,7 +1,8 @@
+'use client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
-import pusher from '#/src/context/pusher';
+import { useListenForAdAccountImportStatus } from '#/src/hooks/useListenForAdAccountImportStatus';
 import { getAdAccountsQueryKey } from '#/src/queries/useAdAccountsQuery';
+import { getContentItemsQueryKey } from '#/src/queries/useContentItemsQuery';
 import httpClient from './backendHttpClient';
 import { useWorkspace } from '../context/session/hooks/useWorkspace';
 import { AdsAccount, Workspace } from '../types/Workspace';
@@ -45,41 +46,6 @@ export function useGetAdAccountsImportStatus() {
   return query;
 }
 
-export function useListenForAdAccountImportStatus(workspaceId?: string, adAccounts?: any[]) {
-  const queryClient = useQueryClient();
-  return useEffect(() => {
-    const channels = (adAccounts || []).map((it) => {
-      const workflowId = it.importResult.workflowId;
-      const channel = pusher.subscribe(workflowId);
-      const unsubscribe = () => {
-        channel.unbind('job.status');
-        pusher.unsubscribe(workflowId);
-      };
-      channel.bind('job.status', (importResult: any) => {
-        queryClient.setQueryData(
-          getAdAccountsImportStatusQueryKey(workspaceId),
-          (oldAdAccounts: any[] | undefined) =>
-            oldAdAccounts?.map((it) => {
-              if (it.importResult.workflowId == workflowId) {
-                return { ...it, importResult };
-              }
-              return it;
-            })
-        );
-        if (importResult.completed) {
-          queryClient.invalidateQueries({
-            queryKey: getAdAccountsQueryKey(workspaceId)
-          });
-        }
-      });
-
-      return unsubscribe;
-    });
-
-    return () => channels.forEach((unsubscribe) => unsubscribe());
-  }, [adAccounts]);
-}
-
 export function useSyncAdAccounts() {
   const workspaceId = useWorkspace()[0]?.id;
   const queryClient = useQueryClient();
@@ -104,6 +70,7 @@ export function useCreateAdAccounts() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: getAdAccountsQueryKey(workspaceId!) });
+      queryClient.invalidateQueries({ queryKey: getContentItemsQueryKey(workspaceId!) });
       queryClient.invalidateQueries({ queryKey: ['getAdAccountsWithImportStatus', workspaceId] });
     }
   });

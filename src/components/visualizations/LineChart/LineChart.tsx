@@ -134,7 +134,6 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel }) => {
       width={width}
       height={height}
       className='overflow-x-auto overflow-y-hidden'
-      adsAccountId={adsAccountId}
       selectedChartType={ChartType.LINE}
       isLoading={isLoading}
       isProcessing={isProcessing}

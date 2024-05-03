@@ -35,7 +35,7 @@ const getState = (
 ) => {
   const state = {} as VisualizationState;
 
-  state.selectedRows = model.modelData.config.selectedRows || [];
+  state.selectedRows = model.modelData.config.selectedRows || undefined;
   state.loadedBreakdown = model.modelData.config.breakdown;
   state.includeThumbnail = model.includeThumbnail();
   state.visualization = model.modelData.visualizations[type];
@@ -71,8 +71,12 @@ export const useVisualizationData = (props: {
   const { model, type = model.modelData.config.selectedVisualization, disabled, getKeys } = props;
 
   const prevData = useRef<AdBreakdownResult | undefined>(undefined);
-  const { data, isLoading: isDataLoading } = useAdBreakdownResultQuery(model, type, {
-    enabled: Boolean(model.modelData.config.selectedRows?.length),
+  const {
+    data,
+    isLoading: isDataLoading,
+    isWaiting
+  } = useAdBreakdownResultQuery(model, type, {
+    enabled: Boolean(model.modelData.config.selectedRows),
     refetchInterval: !prevData.current || prevData.current.completed ? 60000 : 10000,
     public: disabled
   });
@@ -86,7 +90,7 @@ export const useVisualizationData = (props: {
 
   const isEmpty = !state.data?.length;
   const isEmptyFiltered = isEmpty && model.modelData.config.filters?.length > 0;
-  const showPlaceholder = (isLoading || isDataLoading) && isEmpty && !isEmptyFiltered;
+  const showPlaceholder = (isLoading || isDataLoading || !state.selectedRows?.length) && isEmpty;
 
   const [selectedColumns, _setSelectedColumns] = useState(state.yAxisColumns);
 
@@ -124,7 +128,7 @@ export const useVisualizationData = (props: {
     isEmptyFiltered,
     showPlaceholder,
     isProcessing: isLoading,
-    isLoading: isDataLoading,
+    isLoading: isDataLoading || isWaiting,
     result: data,
     selectedColumns,
     setSelectedColumns

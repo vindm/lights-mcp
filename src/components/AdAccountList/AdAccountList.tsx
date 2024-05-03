@@ -1,5 +1,6 @@
 import { InformationCircleIcon } from '@heroicons/react/24/outline';
 import React from 'react';
+import { Alert } from '#/packages/ui';
 import { useGetAdAccountsImportStatus } from '#/src/api/workspace';
 import { useAdAccountsQuery } from '#/src/queries/useAdAccountsQuery';
 import { AdAccountListItem } from './AdAccountListItem';
@@ -33,17 +34,10 @@ export const AdAccountList: React.FC<{ isLoading?: boolean }> = (props) => {
           />
         ))}
       </div>
-      <div className={'flex justify-center'}>
-        <div
-          className={
-            'basis-1/3 min-w-fit p-4 flex items-center gap-3 sm:gap-3 bg-callout-1 border border-callout-2 sm:bg-transparent sm:border-0 mt-4 sm:px-8 px-5 rounded'
-          }
-        >
-          <InformationCircleIcon className={'w-4 h-4 text-gray-500 shrink-0'} />
-          <p className={'text-xs text-gray-500'}>
-            It can take up to 48 hours for the initial import of ad account data.
-          </p>
-        </div>
+      <div className={'flex justify-center mt-2'}>
+        <Alert symbol={InformationCircleIcon} color={'neutral'} weight={'ghost'} size={'sm'}>
+          It can take up to 48 hours for the initial import of ad account data.
+        </Alert>
       </div>
     </div>
   );

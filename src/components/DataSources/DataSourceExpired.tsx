@@ -4,6 +4,7 @@ import React from 'react';
 import { Button, ButtonProps } from '#/packages/ui';
 import { reauthenticateAdAccount } from '#/src/api/workspace';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { useAdsAccountReAuthMutation } from '#/src/queries/useAdAccountsQuery';
 import { AdsAccount, Workspace } from '#/src/types/Workspace';
 import { fbLogin } from '#/src/utils/loginToFacebook';
 
@@ -32,33 +33,17 @@ export const DataSourceExpired: React.FC<{
 };
 
 export const ReauthenticateButton: React.FC<
-  {
+  ButtonProps & {
     adAccountId: AdsAccount['id'];
-  } & ButtonProps
+  }
 > = (props) => {
   const { adAccountId, ...rest } = props;
-
-  const [workspace, setWorkspace] = useWorkspace();
-
-  const reauthenticate = useMutation({
-    mutationFn: async (accountId: string) => {
-      const response: any = await fbLogin();
-
-      return await reauthenticateAdAccount({
-        workspaceId: workspace!.id,
-        accountId,
-        accessToken: response.authResponse.accessToken
-      });
-    },
-    onSuccess: (workspace: Workspace) => {
-      setWorkspace(workspace);
-    }
-  });
+  const reauthenticate = useAdsAccountReAuthMutation();
 
   return (
     <Button
       color={'secondary'}
-      weight={'outline'}
+      weight={'solid'}
       clickArea
       {...rest}
       onClick={() => reauthenticate.mutate(adAccountId)}

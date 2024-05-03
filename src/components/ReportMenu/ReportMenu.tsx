@@ -51,7 +51,8 @@ export default function ReportMenu() {
       } else {
         analytics.track('contentItem.create', data);
       }
-    }
+    },
+    enabled: Boolean(workspace?.adsAccount.length > 0)
   });
 
   const treeMap = useMemo(

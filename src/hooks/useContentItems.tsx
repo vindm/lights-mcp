@@ -6,14 +6,17 @@ import { useContentItemsQuery } from '#/src/queries/useContentItemsQuery';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { ContentItemWithParentId } from '#/src/types/ContentItem';
 
-export const useContentItems = (props: { onCreated: (data: ContentItemWithParentId) => void }) => {
+export const useContentItems = (props: {
+  enabled?: boolean;
+  onCreated: (data: ContentItemWithParentId) => void;
+}) => {
   const [workspace] = useWorkspace();
 
   const {
     data: contentItems = [],
     isLoading: isContentItemsLoading,
     isSuccess: isContentItemsLoaded
-  } = useContentItemsQuery(workspace?.id, {});
+  } = useContentItemsQuery(workspace?.id, { enabled: props.enabled });
 
   const { mutateAsync, isPending } = useCreateContentItem(props.onCreated);
 
