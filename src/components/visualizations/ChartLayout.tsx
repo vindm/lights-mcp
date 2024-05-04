@@ -68,7 +68,7 @@ export const ChartLayout = React.memo((props: ChartLayoutProps) => {
 
   const showStatusMsg = noRows || noColumns || isDataError;
   const showLoader =
-    (isLoading || isProcessing) && (!(isEmpty || isEmptyFiltered) || showStatusMsg);
+    (isLoading || isProcessing) && !isImporting && (!(isEmpty || isEmptyFiltered) || showStatusMsg);
   const showInitialLoader = isImporting && !isImportAnimationReady;
 
   return (
