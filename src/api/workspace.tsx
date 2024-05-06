@@ -13,7 +13,7 @@ export function createWorkspace(data: any): Promise<any> {
 interface ReconnectAdAccountRequest {
   workspaceId: string;
   accountId: string;
-  accessToken: string;
+  accessToken?: string;
 }
 
 export interface ConnectAdAccountRequest {
@@ -21,6 +21,7 @@ export interface ConnectAdAccountRequest {
   accountId: string;
   name: string;
   accessToken: string;
+  refreshToken?: string;
 }
 
 export function reauthenticateAdAccount(req: ReconnectAdAccountRequest): Promise<Workspace> {

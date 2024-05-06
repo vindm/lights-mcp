@@ -38,7 +38,8 @@ export const AdModals: React.FC<AdModalProps> = ({
         type: adAccount.type,
         name: adAccount.name,
         accountId: adAccount.accountId,
-        accessToken: adAccount.accessToken
+        accessToken: adAccount.accessToken,
+        refreshToken: adAccount.refreshToken
       }));
 
     return submit(finalValue);
