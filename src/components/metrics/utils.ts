@@ -1,6 +1,6 @@
 import { format as numeral } from 'd3-format';
-import { FieldRenderFormat, ModelField } from '#/src/types/ModelField';
 import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
+import { FieldRenderFormat, ModelField } from '#/src/types/ModelField';
 
 export const formatURLLabel = (label: string) =>
   (label || '').replace(/^(https?:\/\/)?(www.?)?/, '');
@@ -25,7 +25,7 @@ export function getFullMetricValueLabel(value: string | number, format?: FieldRe
   const numericValue = value as number;
 
   if (format == FieldRenderFormat.PERCENTAGE) {
-    return numeral('.5~%')(numericValue);
+    return numeral(numericValue < 0.01 ? '.3~%' : '.2~%')(numericValue);
   }
 
   if (format === FieldRenderFormat.USD) {
