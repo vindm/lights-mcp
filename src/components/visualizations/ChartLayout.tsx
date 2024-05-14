@@ -1,32 +1,38 @@
 'use client';
-import React from 'react';
+import React, { useState } from 'react';
 import { LoaderOverlay, Skeleton, classNames } from '#/packages/ui';
-import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import { AxisAssignment } from '#/src/types/AdBreakdownModel';
+import { ChartNotReady } from '#/src/components/visualizations/ChartNotReady';
+import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import type { ChartType } from '#/src/types/ChartType';
 import { ChartSwitcher } from './ChartSwitcher';
-import { Failed, NoMetricsSelected, NoRowsSelected } from './EmptyChart';
-import { EmptyFilteredChart } from './EmptyFilteredChart';
+import { Failed, FilteredOut, NoColumnsSelected, NoRowsSelected } from './EmptyChart';
 
 export interface ChartLayoutProps extends React.ComponentProps<'div'> {
-  model?: AdBreakdownModel;
+  selectedRows?: AdBreakdownSpecs['config']['selectedRows'];
+  selectedColumns?: string[];
   chartOptions?: React.ReactNode | React.ReactNode[];
   selectedChartType?: ChartType;
-  isEmpty?: boolean;
-  isEmptyFiltered?: boolean;
+  data?: AdBreakdownResult;
+  isDataEmpty?: boolean;
   isDataError?: boolean;
   isDataLoading?: boolean;
+  isEmpty?: boolean;
+  isEmptyFiltered?: boolean;
   isLoading?: boolean;
+  isProcessing?: boolean;
   isInitialLoading?: boolean;
   showPlaceholder?: boolean;
   width?: number;
   height?: number;
+  setChartType?: (chart: ChartType) => void;
 }
 
-export function ChartLayout(props: ChartLayoutProps) {
+export const ChartLayout = React.memo((props: ChartLayoutProps) => {
   const {
-    model,
     chartOptions,
+    selectedRows,
+    selectedColumns,
     selectedChartType,
     children,
     className,
@@ -36,24 +42,41 @@ export function ChartLayout(props: ChartLayoutProps) {
     isEmpty,
     isEmptyFiltered,
     isLoading,
-    isInitialLoading = isLoading && isEmpty,
+    isProcessing,
+    data,
     isDataLoading,
     isDataError,
-    showPlaceholder,
+    isDataEmpty,
+    isInitialLoading = (isLoading || isDataLoading) && !isEmpty,
+    setChartType,
     ...rest
   } = props;
 
   const noRows =
-    !isDataLoading && selectedChartType && model?.modelData.config.selectedRows?.length === 0;
-  const noMetrics =
-    !isDataLoading && selectedChartType && !model?.getAxisColumns(AxisAssignment.Y).length;
+    selectedChartType &&
+    !isProcessing &&
+    !isLoading &&
+    !isDataEmpty &&
+    !isDataLoading &&
+    selectedRows?.length === 0;
+  const noColumns =
+    selectedChartType && !isProcessing && !isLoading && !isDataLoading && !selectedColumns?.length;
+  const isFilteredOut = isDataEmpty && !isProcessing && !isDataLoading && isEmpty && !isLoading;
+
+  const isImporting = !isDataLoading && (isDataEmpty || isDataError) && !data?.completed;
+  const [isImportAnimationReady, setIsImportAnimationReady] = useState(false);
+
+  const showStatusMsg = noRows || noColumns || isDataError;
+  const showLoader =
+    (isLoading || isProcessing) && !isImporting && (!(isEmpty || isEmptyFiltered) || showStatusMsg);
+  const showInitialLoader = isImporting && !isImportAnimationReady;
 
   return (
     <div className={classNames('mt-6')} {...rest}>
       <div className='flex items-start p-2 gap-6 border border-neutral-2 bg-gray-50 rounded justify-between max-sm:flex-col-reverse'>
         {chartOptions || <Skeleton size={'sm'} width={'150px'} />}
-        <Skeleton active={!model}>
-          <ChartSwitcher value={selectedChartType} onChange={model?.setChartType.bind(model)} />
+        <Skeleton active={!setChartType}>
+          <ChartSwitcher value={selectedChartType} onChange={setChartType} />
         </Skeleton>
       </div>
       <div
@@ -64,23 +87,28 @@ export function ChartLayout(props: ChartLayoutProps) {
           ...style
         }}
       >
-        <LoaderOverlay
-          isLoading={!noMetrics && !noRows && isLoading && !showPlaceholder}
-          isInitialLoading={!noMetrics && !noRows && isInitialLoading}
-        />
+        <LoaderOverlay isLoading={showLoader} isInitialLoading={showInitialLoader} />
 
-        {isDataError ? (
+        {isImporting && !isDataLoading ? (
+          <ChartNotReady
+            key={'not-ready'}
+            percentage={data?.percentage}
+            onReady={setIsImportAnimationReady}
+          />
+        ) : isDataError ? (
           <Failed />
-        ) : noMetrics ? (
-          <NoMetricsSelected />
+        ) : isFilteredOut ? (
+          <FilteredOut />
+        ) : noColumns ? (
+          <NoColumnsSelected />
         ) : noRows ? (
           <NoRowsSelected />
-        ) : isEmptyFiltered ? (
-          <EmptyFilteredChart />
-        ) : (
+        ) : showInitialLoader ? null : (
           children
         )}
       </div>
     </div>
   );
-}
+});
+
+export default ChartLayout;

@@ -1,7 +1,7 @@
 import React from 'react';
-import { ChartTooltip, ChartTooltipProps } from '../ChartTooltip';
 import { MetricsList } from '#/src/components/metrics/MetricsList';
 import { ModelField } from '#/src/types/ModelField';
+import { ChartTooltip, ChartTooltipProps } from '../ChartTooltip';
 
 export interface BarGroupTooltipData extends Omit<ChartTooltipProps, 'children'> {
   barGroup: { bars: { key: string }[] };
@@ -9,8 +9,8 @@ export interface BarGroupTooltipData extends Omit<ChartTooltipProps, 'children'>
 
 export const BarGroupTooltip: React.FC<{
   isOpen: boolean;
-  includeThumbnail: boolean;
-  colorScale: (key: string) => string;
+  includeThumbnail?: boolean;
+  colorScale: (key: string, index: number) => string;
   position: { x: number; y: number };
   modelFields?: ModelField[];
   tooltipData?: BarGroupTooltipData;

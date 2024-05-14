@@ -2,9 +2,9 @@ import { ExclamationTriangleIcon } from '@heroicons/react/24/outline';
 import { useMutation } from '@tanstack/react-query';
 import React from 'react';
 import { Button, ButtonProps } from '#/packages/ui';
-import { Badge } from '#/packages/ui/src/components/Badge/Badge';
 import { reauthenticateAdAccount } from '#/src/api/workspace';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { useAdsAccountReAuthMutation } from '#/src/queries/useAdAccountsQuery';
 import { AdsAccount, Workspace } from '#/src/types/Workspace';
 import { fbLogin } from '#/src/utils/loginToFacebook';
 
@@ -20,45 +20,31 @@ export const DataSourceExpired: React.FC<{
         <ExclamationTriangleIcon className={'w-5 h-5 text-callout-8 shrink-0'} />
         <span className={'text-xs text-callout-8 font-semibold'}>Session expired</span>
       </div>
-      {/*</Badge>*/}
-      <ReauthenticateButton {...rest} adAccountId={adAccount.id} />
+
+      <ReauthenticateButton
+        adAccountId={adAccount.id}
+        tip={{
+          content: 'Your ad account have an expired session. Click to reconnect',
+          place: 'bottom'
+        }}
+      />
     </div>
   );
 };
 
-const ReauthenticateButton: React.FC<
-  {
+export const ReauthenticateButton: React.FC<
+  ButtonProps & {
     adAccountId: AdsAccount['id'];
-  } & ButtonProps
+  }
 > = (props) => {
   const { adAccountId, ...rest } = props;
-
-  const [workspace, setWorkspace] = useWorkspace();
-
-  const reauthenticate = useMutation({
-    mutationFn: async (accountId: string) => {
-      const response: any = await fbLogin();
-
-      return await reauthenticateAdAccount({
-        workspaceId: workspace!.id,
-        accountId,
-        accessToken: response.authResponse.accessToken
-      });
-    },
-    onSuccess: (workspace: Workspace) => {
-      setWorkspace(workspace);
-    }
-  });
+  const reauthenticate = useAdsAccountReAuthMutation();
 
   return (
     <Button
       color={'secondary'}
-      weight={'outline'}
+      weight={'solid'}
       clickArea
-      tip={{
-        content: 'Your ad account have an expired session. Click to reconnect',
-        place: 'bottom'
-      }}
       {...rest}
       onClick={() => reauthenticate.mutate(adAccountId)}
     >

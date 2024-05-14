@@ -1,12 +1,14 @@
 import { UseQueryResult, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { useEffect, useMemo, useRef } from 'react';
+import { objectHash } from '#/packages/ui';
 import httpClient from '#/src/api/backendHttpClient';
 import { getContentItemByPublicKeyQueryKey } from '#/src/queries/useContentItemByPublicKeyQuery';
 import { getContentItemQueryKey } from '#/src/queries/useContentItemQuery';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { DynamicAdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
+import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 import type { ContentItem, ContentItemByPublicKey } from '#/src/types/ContentItem';
 import {
@@ -25,9 +27,10 @@ export function useAdBreakdownResultQuery(
     enabled?: boolean;
     public?: boolean;
     keepPreviousData?: boolean;
+    refetchInterval?: number;
     refetchOnWindowFocus?: boolean;
   }
-): UseQueryResult<AdBreakdownResult> {
+): UseQueryResult<AdBreakdownResult> & { isWaiting: boolean } {
   if (!selectedChart) {
     selectedChart = model.modelData?.config.selectedVisualization;
   }
@@ -39,10 +42,26 @@ export function useAdBreakdownResultQuery(
         ?.item
     : queryClient.getQueryData<ContentItem>(getContentItemQueryKey(model.id));
 
-  const enabled = hasModalData && opts?.enabled !== false && Boolean(report?.specs);
+  const configFiltersHash = model.configFiltersHash;
+  const lastConfigFiltersHash = useMemo(
+    () => report && objectHash(report.specs.config.filters),
+    [report?.specs.config.filters]
+  );
+  const lastUpdatedAt = useRef<number | undefined>(report?.updatedAt);
+  const isWaitingForReportUpdate =
+    !opts?.public &&
+    configFiltersHash !== lastConfigFiltersHash &&
+    lastUpdatedAt.current === report?.updatedAt;
+  const needToWaitForReportUpdate = model.modelData.config.breakdown !== Breakdown.AD_ID;
 
   const hash =
     selectedChart === ChartType.TABLE ? model.tableConfigHash : model.visualizationConfigHash;
+
+  const enabled =
+    hasModalData &&
+    opts?.enabled !== false &&
+    Boolean(report?.specs) &&
+    !(needToWaitForReportUpdate && isWaitingForReportUpdate);
 
   const requestData = useMemo<DynamicAdBreakdownSpecs>(
     () => model.compileDynamicResultRequestBody(selectedChart, model.modelData),
@@ -79,10 +98,15 @@ export function useAdBreakdownResultQuery(
 
           return res;
         }),
+    refetchInterval: opts?.refetchInterval || 60000,
     refetchOnWindowFocus: opts?.refetchOnWindowFocus
   });
 
   const lastData = useRef(query.data);
+
+  useEffect(() => {
+    lastUpdatedAt.current = report?.updatedAt;
+  }, [report?.updatedAt]);
 
   useEffect(() => {
     if (query.data) {
@@ -94,6 +118,7 @@ export function useAdBreakdownResultQuery(
 
   return {
     ...query,
-    data: query.data || (opts?.keepPreviousData ? lastData.current : undefined)
-  } as UseQueryResult<AdBreakdownResult>;
+    data: query.data || (opts?.keepPreviousData ? lastData.current : undefined),
+    isWaiting: Boolean(needToWaitForReportUpdate && isWaitingForReportUpdate)
+  };
 }

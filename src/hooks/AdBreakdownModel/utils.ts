@@ -103,7 +103,10 @@ export const compileDynamicVizResultRequestBody = (
                 {
                   propertyName: modelData.config.breakdown,
                   operator: 'IN',
-                  value: modelData.config.selectedRows
+                  value:
+                    modelData.config.selectedRows.length > 0
+                      ? modelData.config.selectedRows
+                      : ['none']
                 }
               ]
             }

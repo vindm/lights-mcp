@@ -1,7 +1,7 @@
 import React from 'react';
 import { Checkbox, CheckboxProps, Skeleton, Spinner, Tooltip, pluralize } from '#/packages/ui';
-import { Breakdown } from '#/src/types/Breakdown';
-import { ModelField, ModelFieldType } from '#/src/types/ModelField';
+import { getFieldLabel } from '#/src/components/visualizations/useBreakdownLabel';
+import { ModelField } from '#/src/types/ModelField';
 import { ColoredCheckbox, ColoredCheckboxProps } from './ColoredCheckbox';
 
 export const ItemSelectionCheckbox: React.FC<
@@ -49,13 +49,6 @@ export const ItemSelectionCheckbox: React.FC<
   );
 };
 
-const labels: Record<string, string> = {
-  [Breakdown.AD_ID]: 'ad',
-  [Breakdown.AD_NAME]: 'ad',
-  [Breakdown.ADSET_NAME]: 'adset',
-  [Breakdown.CAMPAIGN_NAME]: 'campaign'
-};
-
 export const AllItemsSelectionCheckbox: React.FC<
   CheckboxProps & {
     field: ModelField;
@@ -65,10 +58,7 @@ export const AllItemsSelectionCheckbox: React.FC<
   }
 > = (props) => {
   const { field, visualizedItems, isLoading, onChange, ...rest } = props;
-  const label =
-    field.fieldType === ModelFieldType.DIMENSION
-      ? labels[field.propertyName] || field.name.toLowerCase()
-      : 'group';
+  const label = getFieldLabel(field);
 
   return (
     <div className={'flex gap-x-3 items-center'}>

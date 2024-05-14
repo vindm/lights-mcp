@@ -1,0 +1,42 @@
+import { ExclamationCircleIcon } from '@heroicons/react/24/outline';
+import React from 'react';
+import { Alert, AlertProps } from '#/packages/ui';
+import { ReauthenticateButton } from '#/src/components/DataSources/DataSourceExpired';
+import { useAdAccountsQuery } from '#/src/queries/useAdAccountsQuery';
+import { AdsAccount } from '#/src/types/Workspace';
+
+export const ReportAccountSessionExpiredAlert: React.FC<
+  Omit<AlertProps, 'children'> & {
+    adAccount: AdsAccount;
+  }
+> = (props) => {
+  const { adAccount, ...rest } = props;
+
+  return (
+    <Alert symbol={ExclamationCircleIcon} color={'callout'} {...rest}>
+      <div className={'w-full flex flex-wrap gap-2 items-center justify-between'}>
+        <p className={'text-sm'}>
+          The <span className={'font-medium'}>{adAccount.adsAccountName}</span> ad account has an
+          expired session. Please reauthenticate to ensure you access the latest data.
+        </p>
+        <div className={'flex items-center gap-2'}>
+          <ReauthenticateButton adAccountId={adAccount.id} />
+        </div>
+      </div>
+    </Alert>
+  );
+};
+export const ReportAccountInfo: React.FC<{
+  adsAccountId?: AdsAccount['id'];
+}> = (props) => {
+  const { adsAccountId } = props;
+
+  const { data: accounts } = useAdAccountsQuery();
+  const adAccount = accounts?.find((acc) => acc.id === adsAccountId);
+
+  if (adAccount?.expiredSession) {
+    return <ReportAccountSessionExpiredAlert adAccount={adAccount} />;
+  }
+
+  return null;
+};

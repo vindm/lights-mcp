@@ -1,8 +1,10 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import type { AxiosError } from 'axios';
-import type { AdsAccount, Workspace } from '#/src/types/Workspace';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import httpClient from '#/src/api/backendHttpClient';
+import { reauthenticateAdAccount } from '#/src/api/workspace';
+import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import type { AdsAccount, Workspace } from '#/src/types/Workspace';
+import { fbLogin } from '#/src/utils/loginToFacebook';
 
 export type AdAccountsQueryKey = [string, Workspace['id'] | undefined];
 
@@ -25,3 +27,27 @@ export function useAdAccountsQuery() {
     enabled: Boolean(workspaceId)
   });
 }
+
+export const useAdsAccountReAuthMutation = () => {
+  const [workspace, setWorkspace] = useWorkspace();
+  const workspaceId = workspace?.id;
+
+  return useMutation({
+    mutationFn: async (accountId: string) => {
+      if (!workspaceId) {
+        throw new Error('workspaceId is required');
+      }
+
+      const response: any = await fbLogin();
+
+      return await reauthenticateAdAccount({
+        workspaceId,
+        accountId,
+        accessToken: response.authResponse.accessToken
+      });
+    },
+    onSuccess: (workspace: Workspace) => {
+      setWorkspace(workspace);
+    }
+  });
+};

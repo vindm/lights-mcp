@@ -3,6 +3,7 @@ import React, { useCallback, useState } from 'react';
 import { useIsSSR } from 'react-aria';
 import { AdCreativesModal } from '#/src/components/AdCreative/AdCreativesModal';
 import { usePageMainSize } from '#/src/components/Page/PageLayout/PageMain';
+import { ReportAccountInfo } from '#/src/components/Report/ReportAccountInfo';
 import { ChartLayout } from '#/src/components/visualizations/ChartLayout';
 import { useAdBreakdownModel } from '#/src/hooks/AdBreakdownModel/useAdBreakdownModel';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
@@ -43,6 +44,7 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
 
   return (
     <div>
+      <ReportAccountInfo adsAccountId={modelData.config.adsAccountId} />
       <div className='mt-6 sm:mt-8 flex items-start p-2m'>
         <ReportFilters
           adAccounts={adAccounts}

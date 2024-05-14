@@ -1,24 +1,197 @@
+'use client';
 import { NoSymbolIcon } from '@heroicons/react/20/solid';
-import React, { ComponentType } from 'react';
+import { motion } from 'framer-motion';
+import React from 'react';
+import { tv } from 'tailwind-variants';
 
-export interface AlertProps {
-  symbol?: ComponentType;
+export interface AlertProps extends React.ComponentProps<'div'> {
+  size?: 'sm' | 'md' | 'lg';
+  color?: 'neutral' | 'callout';
+  weight?: 'outline' | 'ghost' | 'solid';
+  symbol?: React.FC<{ className?: string }>;
   children: React.ReactNode | React.ReactNode[] | string;
 }
 
 export const Alert: React.FC<AlertProps> = (props) => {
-  const Symbol = props.symbol || NoSymbolIcon;
+  const {
+    size,
+    color,
+    weight,
+    className,
+    children,
+    symbol: Symbol = NoSymbolIcon,
+    ...rest
+  } = props;
 
   return (
-    <div className='rounded-lg bg-callout-1 border border-callout-2 py-3 px-4'>
-      <div className='flex'>
-        <div className='flex-shrink-0'>
-          <Symbol className='h-5 w-5 text-callout-3' />
+    <motion.div
+      className={alertOuter(props)}
+      initial={{ opacity: 0, height: 0 }}
+      animate={{ opacity: 1, height: 'fit-content' }}
+      exit={{ opacity: 0, height: 0 }}
+      {...rest}
+    >
+      <div className={alertInner(props)}>
+        <div className={alertSymbolOuter(props)}>
+          <Symbol className={alertSymbol(props)} />
         </div>
-        <div className='ml-3'>
-          <p className='text-sm font-medium text-gray-750'>{props.children}</p>
+        <div className={alertContent(props)}>
+          {typeof children === 'string' ? <p>{children}</p> : children}
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 };
+
+const alertOuter = tv({
+  base: 'relative rounded overflow-hidden',
+  variants: {
+    size: {
+      sm: '',
+      md: '',
+      lg: ''
+    },
+    color: {
+      neutral: '',
+      callout: ''
+    },
+    weight: {
+      ghost: '',
+      outline: '',
+      solid: ''
+    }
+  },
+  compoundVariants: [
+    {
+      color: 'neutral',
+      weight: 'ghost',
+      className: 'bg-none border-none'
+    },
+    {
+      color: 'neutral',
+      weight: 'outline',
+      className: 'bg-none border border-gray-100'
+    },
+    {
+      color: 'neutral',
+      weight: 'solid',
+      className: 'bg-gray-100 border border-gray-100'
+    },
+    {
+      color: 'callout',
+      weight: 'ghost',
+      className: 'bg-none border-none'
+    },
+    {
+      color: 'callout',
+      weight: 'outline',
+      className: 'bg-none border border-callout-2'
+    },
+    {
+      color: 'callout',
+      weight: 'solid',
+      className: 'bg-callout-1 border border-callout-2'
+    }
+  ],
+  defaultVariants: {
+    size: 'sm',
+    weight: 'solid',
+    color: 'callout'
+  }
+});
+
+const alertInner = tv({
+  base: 'flex items-start',
+  variants: {
+    size: {
+      sm: 'py-3 px-4 gap-2.5',
+      md: 'py-3 px-4 gap-3',
+      lg: 'py-3 px-4 gap-3'
+    }
+  },
+  defaultVariants: {
+    size: 'sm',
+    weight: 'solid',
+    color: 'callout'
+  }
+});
+
+const alertSymbolOuter = tv({
+  base: 'flex items-center justify-center',
+  variants: {
+    size: {
+      sm: 'min-h-7',
+      md: 'min-h-8',
+      lg: 'min-h-9'
+    }
+  },
+  defaultVariants: {
+    size: 'sm',
+    weight: 'solid',
+    color: 'callout'
+  }
+});
+
+const alertSymbol = tv({
+  base: 'shrink-0',
+  variants: {
+    color: {
+      callout: 'text-callout-8',
+      neutral: 'text-gray-500'
+    },
+    size: {
+      sm: 'h-4 w-4',
+      md: 'h-5 w-5',
+      lg: 'h-6 w-6'
+    },
+    weight: {
+      ghost: '',
+      outline: '',
+      solid: ''
+    }
+  },
+  compoundVariants: [
+    {
+      color: 'neutral',
+      weight: 'ghost',
+      className: 'text-gray-400'
+    }
+  ],
+  defaultVariants: {
+    size: 'sm',
+    weight: 'solid',
+    color: 'callout'
+  }
+});
+
+const alertContent = tv({
+  base: 'flex flex-1 items-center justify-center',
+  variants: {
+    color: {
+      neutral: 'text-gray-750',
+      callout: 'text-gray-750'
+    },
+    size: {
+      sm: 'text-xs min-h-7',
+      md: 'text-sm min-h-8',
+      lg: 'text-md min-h-9'
+    },
+    weight: {
+      ghost: '',
+      outline: '',
+      solid: ''
+    }
+  },
+  compoundVariants: [
+    {
+      color: 'neutral',
+      weight: 'ghost',
+      className: 'text-gray-400'
+    }
+  ],
+  defaultVariants: {
+    size: 'sm',
+    weight: 'solid',
+    color: 'callout'
+  }
+});

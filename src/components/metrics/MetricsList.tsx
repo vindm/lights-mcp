@@ -1,5 +1,5 @@
 import React from 'react';
-import { classNames, Skeleton } from '#/packages/ui';
+import { Skeleton, classNames } from '#/packages/ui';
 import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
 import { FieldRenderFormat, ModelField } from '#/src/types/ModelField';
 
@@ -7,7 +7,7 @@ export const MetricsList: React.FC<{
   loading?: boolean;
   items: { key: string; value: any }[];
   modelFields?: ModelField[];
-  colorScale?: (key: string) => string;
+  colorScale?: (key: string, index?: number) => string;
 }> = (props) => {
   const { items, modelFields, colorScale, loading = false } = props;
 
