@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { usePendingWorkspacesQuery, useWorkspacesQuery } from '#/src/queries/useWorkspacesQuery';
-import { Workspace } from '#/src/types/Workspace';
+import { WorkspaceWithMembers } from '#/src/types/Workspace';
 import { WorkspaceInvite } from '#/src/types/workspaceInvite';
 
 export const useUserWorkspaces = () => {
@@ -8,7 +8,7 @@ export const useUserWorkspaces = () => {
   const pendingWorkspacesQuery = usePendingWorkspacesQuery({});
 
   const workspaces = useMemo<
-    Array<{ workspace: Workspace; workspaceInvite?: WorkspaceInvite }>
+    Array<{ workspace: WorkspaceWithMembers; workspaceInvite?: WorkspaceInvite }>
   >(() => {
     return workspacesQuery.isSuccess && pendingWorkspacesQuery.data
       ? [

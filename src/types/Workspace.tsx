@@ -1,4 +1,5 @@
 import { Platform } from '#/src/constants/Platform';
+import { WorkspaceMember } from '#/src/types/WorkspaceMember';
 
 export type AdsAccount = {
   id: string;
@@ -30,4 +31,8 @@ export type Workspace = {
   name: string;
   airbyteWorkspaceId: string;
   adsAccount: AdsAccount[];
+};
+
+export type WorkspaceWithMembers = Workspace & {
+  members: WorkspaceMember[];
 };
