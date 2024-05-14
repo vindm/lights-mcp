@@ -1,10 +1,12 @@
+import { getClientLanguage } from '#/src/utils/getClientLanguage';
+
 const rx = /^(0(?:.*))|((?:.*)0)/;
 
 export const getCurrencyConfig = (
   currency: Intl.NumberFormatOptions['currency'],
-  locale: Intl.LocalesArgument = 'en-US'
+  locale: Intl.LocalesArgument
 ) => {
-  const label = (0).toLocaleString(locale, {
+  const label = (0).toLocaleString(locale || getClientLanguage(), {
     style: 'currency',
     currency: currency || 'USD',
     minimumFractionDigits: 0,
