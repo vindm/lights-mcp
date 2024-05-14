@@ -19,9 +19,10 @@ import {
   tickLabelClassName,
   tickLineClassName
 } from '#/src/components/visualizations/utils';
+import { AdsAccount } from '#/src/types/Workspace';
 
 export const tickWidth = 70;
-export const LineChartBody = (props) => {
+export const LineChartBody = (props: { adsAccount: AdsAccount }) => {
   const {
     data,
     xKey,
@@ -36,6 +37,7 @@ export const LineChartBody = (props) => {
     yMax,
     showPlaceholder,
     colorScale,
+    adsAccount,
     modelFields,
     firstMeasurementLabel
   } = props;
@@ -151,7 +153,9 @@ export const LineChartBody = (props) => {
         <div className={'flex items-center gap-x-1'}>
           <div className={'grow'}>{firstMeasurementLabel}</div>
           <div>
-            {tooltipData && modelFields && getFieldLabel(yKey, tooltipData?.[yKey], modelFields)}
+            {tooltipData &&
+              modelFields &&
+              getFieldLabel(yKey, tooltipData?.[yKey], modelFields, adsAccount?.currency)}
           </div>
         </div>
       </ChartTooltip>

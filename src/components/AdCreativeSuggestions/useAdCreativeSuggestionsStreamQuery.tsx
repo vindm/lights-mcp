@@ -1,13 +1,18 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import type { AdCreative } from '#/src/types/AdCreative';
 import { NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
 import useStreamQueryFn from '#/src/hooks/useStreamQuery';
-import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
-import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
+import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import type { AdCreative } from '#/src/types/AdCreative';
 import { ModelField } from '#/src/types/ModelField';
+import { formatValueFull } from '#/src/utils/format/formatValueFull';
 
-const normalizeAdData = (ad: AdCreative & { imageUrl?: string }, modelFields?: ModelField[]) => ({
+const normalizeAdData = (
+  ad: AdCreative & { imageUrl?: string },
+  modelFields?: ModelField[],
+  currency?: string
+) => ({
   title: ad.title,
   body: ad.body,
   cta: ad.cta || 'Learn more',
@@ -21,7 +26,7 @@ const normalizeAdData = (ad: AdCreative & { imageUrl?: string }, modelFields?: M
       if (field) {
         return {
           ...acc,
-          [field.name]: getFullMetricValueLabel(value, field.renderFormat)
+          [field.name]: formatValueFull(value, field.renderFormat, currency)
         };
       }
       return acc;
@@ -38,6 +43,7 @@ export const useAdCreativeSuggestionStreamQuery = (props: {
   const { modelData, metric, ad, refAds, isLoading } = props;
 
   const { data: modelFields } = useModelFieldsQuery(modelData.config.adsAccountId);
+  const currency = useWorkspaceAdsAccount(modelData.config.adsAccountId)?.currency;
 
   const selectedField = modelFields?.find((f) => f.propertyName === metric);
 
@@ -61,7 +67,7 @@ export const useAdCreativeSuggestionStreamQuery = (props: {
     body: JSON.stringify({
       metric: selectedField?.name,
       ad: normalizeAdData(ad, modelFields),
-      refAds: refAds.map((ad) => normalizeAdData(ad, modelFields))
+      refAds: refAds.map((ad) => normalizeAdData(ad, modelFields, currency))
     })
   });
 

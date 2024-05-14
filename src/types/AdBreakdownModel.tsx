@@ -1,5 +1,6 @@
 import { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import { AdsAccount } from '#/src/types/Workspace';
 import { Breakdown } from './Breakdown';
 import { ChartType } from './ChartType';
 
@@ -97,6 +98,7 @@ export interface AdBreakdownModel extends AdBreakdownModelSetters {
     modelData?: AdBreakdownSpecs
   ): DynamicAdBreakdownSpecs;
   compileModalConfigHash(viz: ChartType, modelData?: AdBreakdownSpecs): number;
+  getAdsAccount(): AdsAccount;
 
   configFiltersHash: number;
   tableConfigHash: number;

@@ -102,6 +102,7 @@ export const GalleryChart = (
             item={item}
             keys={keys}
             xKey={xKey}
+            adsAccountId={model.modelData.config.adsAccountId}
             modelFields={modelFields}
             includeThumbnail={includeThumbnail}
             showPlaceholder={showPlaceholder}

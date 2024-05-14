@@ -15,6 +15,7 @@ export type AdsAccount = {
   accessToken: string;
   expiredSession: boolean;
   lastSync: number;
+  currency: string;
   importResult: {
     percentage: number;
     completed: boolean;

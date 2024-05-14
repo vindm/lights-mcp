@@ -1,9 +1,9 @@
 import { useState } from 'react';
+import { getMeasurementOptions } from '#/src/components/metrics/utils';
+import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
+import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { AdCreativeAsset, AdCreativeAssetType } from '#/src/types/AdCreative';
 import { FieldRenderFormat, ModelField } from '#/src/types/ModelField';
-import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
-import { getMeasurementOptions } from '#/src/components/metrics/utils';
 
 export const useOptimizationMetrics = (props: {
   modelData: AdBreakdownSpecs;
@@ -16,6 +16,7 @@ export const useOptimizationMetrics = (props: {
   const optimizableFields = modelFields?.filter(
     (field) =>
       field.renderFormat !== FieldRenderFormat.USD &&
+      field.renderFormat !== FieldRenderFormat.MONEY &&
       (asset?.type === AdCreativeAssetType.VIDEO || field.groupName !== 'Video')
   );
   const measurementOptions = getMeasurementOptions(optimizableFields || []);
