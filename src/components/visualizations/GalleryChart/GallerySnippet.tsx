@@ -12,7 +12,7 @@ export const GallerySnippet = (props) => {
     item,
     keys = [],
     xKey,
-    modelFields,
+    adsAccountId,
     includeThumbnail,
     showPlaceholder,
     openMedia,
@@ -78,7 +78,7 @@ export const GallerySnippet = (props) => {
         <MetricsList
           loading={showPlaceholder}
           items={keys.map((key: string) => ({ key, value: item[key] }))}
-          modelFields={modelFields}
+          adsAccountId={adsAccountId}
         />
       </div>
     </div>

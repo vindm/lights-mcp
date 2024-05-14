@@ -51,6 +51,7 @@ export const BarChart = (
   });
 
   const setChartType = model.setChartType;
+  const adsAccount = model.getAdsAccount();
 
   const selectedRowColorScale = useRowsColorScale({
     rows: selectedRows,
@@ -93,6 +94,7 @@ export const BarChart = (
       <BarChartLayout
         id={id}
         modelFields={modelFields}
+        adsAccount={adsAccount}
         data={data}
         showPlaceholder={showPlaceholder}
         width={width}

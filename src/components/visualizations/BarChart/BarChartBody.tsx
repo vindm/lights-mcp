@@ -18,6 +18,7 @@ import {
   tickLineClassName
 } from '#/src/components/visualizations/utils';
 import { ModelField } from '#/src/types/ModelField';
+import { AdsAccount } from '#/src/types/Workspace';
 
 export const BarChartBody: React.FC<
   {
@@ -31,6 +32,7 @@ export const BarChartBody: React.FC<
     yScale: Record<string, AnyScaleBand>;
     colorScale: (key: string, index: number) => string;
     modelFields?: ModelField[];
+    adsAccount: AdsAccount;
     openData: ((item: any) => void) | undefined;
   } & Pick<IVisualizationData, 'data' | 'keys' | 'showPlaceholder' | 'includeThumbnail'>
 > = (props) => {
@@ -46,6 +48,7 @@ export const BarChartBody: React.FC<
     seriesScale,
     yScale,
     colorScale,
+    adsAccount,
     modelFields,
     showPlaceholder,
     includeThumbnail,
@@ -152,7 +155,7 @@ export const BarChartBody: React.FC<
                               width={bar.width}
                               textAnchor='middle'
                             >
-                              {getFieldLabel(bar.key, bar.value, modelFields)}
+                              {getFieldLabel(bar.key, bar.value, modelFields, adsAccount?.currency)}
                             </Text>
                           ))}
                     </Group>
@@ -170,6 +173,7 @@ export const BarChartBody: React.FC<
         tooltipData={tooltipData}
         position={{ x: tooltipLeft, y: tooltipTop }}
         modelFields={modelFields}
+        adsAccountId={adsAccount.adsAccountId}
       />
     </>
   );

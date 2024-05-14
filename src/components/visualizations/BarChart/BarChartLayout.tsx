@@ -14,6 +14,7 @@ import { ChartAxisY } from '#/src/components/visualizations/ChartAxisY';
 import { ChartProps } from '#/src/components/visualizations/types';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import { Breakdown } from '#/src/types/Breakdown';
+import { AdsAccount } from '#/src/types/Workspace';
 
 export const BarChartLayout = React.memo(
   (
@@ -28,11 +29,13 @@ export const BarChartLayout = React.memo(
         | 'xAxisColumns'
         | 'yAxisColumns'
       > & {
+        adsAccount: AdsAccount;
         colorScale: (key: string, index?: number) => string;
         xColorScale: (key: string, index?: number) => string;
       }
   ) => {
     const {
+      adsAccount,
       modelFields,
       data: loadedData,
       showPlaceholder,
@@ -136,11 +139,20 @@ export const BarChartLayout = React.memo(
               width={margin.left}
               height={height}
               scale={yScale[keys[0]]}
-              tickFormat={((v) => getFieldLabel(keys[0], v, modelFields)) as TickFormatter<unknown>}
+              tickFormat={
+                ((v) =>
+                  getFieldLabel(
+                    keys[0],
+                    v,
+                    modelFields,
+                    adsAccount?.currency
+                  )) as TickFormatter<unknown>
+              }
             />
           )}
 
           <BarChartBody
+            adsAccount={adsAccount}
             data={data}
             keys={keys}
             xKey={xKey}
@@ -167,7 +179,15 @@ export const BarChartLayout = React.memo(
               height={height}
               label={secondMeasurementName}
               scale={yScale[keys[1]]}
-              tickFormat={((v) => getFieldLabel(keys[1], v, modelFields)) as TickFormatter<unknown>}
+              tickFormat={
+                ((v) =>
+                  getFieldLabel(
+                    keys[1],
+                    v,
+                    modelFields,
+                    adsAccount?.currency
+                  )) as TickFormatter<unknown>
+              }
             />
           )}
         </div>

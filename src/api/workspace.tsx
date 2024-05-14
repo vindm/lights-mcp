@@ -21,6 +21,7 @@ export interface ConnectAdAccountRequest {
   type: AdsAccount['type'];
   accountId: string;
   name: string;
+  currency: string;
   accessToken: string;
   refreshToken?: string;
 }

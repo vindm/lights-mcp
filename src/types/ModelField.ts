@@ -4,6 +4,7 @@ export enum FieldRenderFormat {
   FACEBOOK_PAGE = 'FACEBOOK_PAGE',
   PERCENTAGE = 'PERCENTAGE',
   USD = 'USD',
+  MONEY = 'MONEY',
   BOOLEAN = 'BOOLEAN',
   NUMBER = 'NUMBER',
   FLOAT = 'FLOAT'

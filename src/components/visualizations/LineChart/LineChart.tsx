@@ -37,7 +37,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel }) => {
     isDataLoading
   } = props;
 
-  const adsAccountId = model.modelData.config.adsAccountId;
+  const adsAccount = model.getAdsAccount();
 
   const {
     isLoading,
@@ -177,7 +177,15 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel }) => {
               scale={yScale}
               showPlaceholder={showPlaceholder}
               label={firstMeasurementLabel}
-              tickFormat={((v) => axisTickFormat(yKey, v, modelFields)) as TickFormatter<unknown>}
+              tickFormat={
+                ((v) =>
+                  axisTickFormat(
+                    yKey,
+                    v,
+                    modelFields,
+                    adsAccount?.currency
+                  )) as TickFormatter<unknown>
+              }
             />
 
             <div className={'overflow-x-auto relative z-10'}>
@@ -195,6 +203,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel }) => {
                 yMax={yMax}
                 showPlaceholder={showPlaceholder}
                 colorScale={colorScale}
+                adsAccount={adsAccount}
                 modelFields={modelFields}
                 firstMeasurementLabel={firstMeasurementLabel}
               />

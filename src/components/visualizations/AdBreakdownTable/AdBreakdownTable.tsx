@@ -3,12 +3,12 @@ import { createColumnHelper } from '@tanstack/react-table';
 import React, { useMemo } from 'react';
 import { getMetricCardDataFromField } from '#/src/components/metrics/MetricCard';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
-import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
 import { useTablePagination } from '#/src/components/visualizations/AdBreakdownTable/useTablePagination';
 import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { Breakdown } from '#/src/types/Breakdown';
 import type { ModelField } from '#/src/types/ModelField';
+import { formatValueFull } from '#/src/utils/format/formatValueFull';
 import { Table } from './Table';
 import { useTableSort } from './useTableSort';
 import { useTableSummary } from './useTableSummary';
@@ -65,6 +65,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   const selectedVisualization = modelData.config.selectedVisualization;
   const pagination = modelData.pagination;
   const breakdown = modelData.config.breakdown;
+  const adsAccount = model.getAdsAccount();
 
   const setModelColumns = model.setColumns;
   const setAxisColumns = model.setAxisColumns;
@@ -107,11 +108,11 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
           cell: (info) => {
             const value = info.getValue();
 
-            return getFullMetricValueLabel(value, it.renderFormat);
+            return formatValueFull(value, it.renderFormat, adsAccount?.currency);
           }
         })
       ),
-    [dataFields, width]
+    [dataFields, width, adsAccount?.currency]
   );
 
   const isImporting = !isLoading && !isError && !data?.completed;
@@ -145,6 +146,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
       id={id}
       scrollToRef={scrollToRef}
       breakdown={breakdown}
+      adsAccount={adsAccount}
       modelColumns={modelColumns}
       queryResult={data?.result}
       placeholderData={placeholderData}

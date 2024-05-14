@@ -1,15 +1,20 @@
 import React from 'react';
 import { Skeleton, classNames } from '#/packages/ui';
-import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
+import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import { FieldRenderFormat, ModelField } from '#/src/types/ModelField';
+import { AdsAccount } from '#/src/types/Workspace';
+import { formatValueFull } from '#/src/utils/format/formatValueFull';
 
 export const MetricsList: React.FC<{
+  adsAccountId: AdsAccount['adsAccountId'];
   loading?: boolean;
   items: { key: string; value: any }[];
   modelFields?: ModelField[];
   colorScale?: (key: string, index?: number) => string;
 }> = (props) => {
-  const { items, modelFields, colorScale, loading = false } = props;
+  const { items, adsAccountId, colorScale, loading = false } = props;
+
+  const { data: modelFields } = useModelFieldsQuery(adsAccountId);
 
   return (
     <div className={'flex flex-col gap-y-2'}>
@@ -37,7 +42,7 @@ export const MetricsList: React.FC<{
             </div>
             <Skeleton active={loading}>
               <span className={'ml-3 truncate'}>
-                {getFullMetricValueLabel(
+                {formatValueFull(
                   item.value,
                   loading ? FieldRenderFormat.STRING : (field?.renderFormat as FieldRenderFormat)
                 )}

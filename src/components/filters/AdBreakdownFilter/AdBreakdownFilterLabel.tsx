@@ -1,10 +1,12 @@
 import React from 'react';
-import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
+import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { FieldRenderFormat } from '#/src/types/ModelField';
 import type { AdsAccount } from '#/src/types/Workspace';
-import { NUMERIC_FORMATS, NUMERIC_OPERATOR_MATH_LABELS, STRING_OPERATOR_LABELS } from './constants';
+import { formatValueFull } from '#/src/utils/format/formatValueFull';
+import { NUMERIC_FORMATS } from '#/src/utils/format/types';
+import { NUMERIC_OPERATOR_MATH_LABELS, STRING_OPERATOR_LABELS } from './constants';
 import { NUMERIC_COMPARISON, STRING_COMPARISON } from './enums';
 
 export const useFilterConditionsLabels = (props: {
@@ -14,6 +16,7 @@ export const useFilterConditionsLabels = (props: {
   const { value, adsAccountId } = props;
 
   const { data: modelFields } = useModelFieldsQuery(adsAccountId);
+  const currency = useWorkspaceAdsAccount(adsAccountId)?.currency;
 
   const data = value?.conditions?.reduce(
     (acc, condition) => ({
@@ -46,7 +49,7 @@ export const useFilterConditionsLabels = (props: {
       const valuesLabel = values
         ?.map((value: string) =>
           modelField
-            ? getFullMetricValueLabel(value, modelField.renderFormat as FieldRenderFormat)
+            ? formatValueFull(value, modelField.renderFormat as FieldRenderFormat, currency)
             : value
         )
         .join(' or ');

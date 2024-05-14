@@ -1,19 +1,8 @@
-import { Breakdown } from '#/src/types/Breakdown';
 import {
   NUMERIC_COMPARISON,
   STRING_COMPARISON
 } from '#/src/components/filters/AdBreakdownFilter/enums';
-import { FieldRenderFormat } from '#/src/types/ModelField';
-
-export const NUMERIC_FORMATS = [
-  FieldRenderFormat.USD,
-  FieldRenderFormat.PERCENTAGE,
-  FieldRenderFormat.NUMBER,
-  FieldRenderFormat.FLOAT
-];
-
-export const METRICS_ID = 'METRICS';
-export const FIELDS_ID = 'FIELDS';
+import { Breakdown } from '#/src/types/Breakdown';
 
 export const BREAKDOWN_FIELDS = [
   Breakdown.AD_NAME,

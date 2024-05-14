@@ -1,14 +1,15 @@
 import React from 'react';
 import { Skeleton } from '#/packages/ui';
-import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
 import { FieldRenderFormat, ModelField } from '#/src/types/ModelField';
+import { formatValueFull } from '#/src/utils/format/formatValueFull';
 
 export const InsightsMetricsList: React.FC<{
   items: { key: string; value: any; name?: string }[];
+  currency?: string;
   modelFields?: ModelField[];
   loading?: boolean;
 }> = (props) => {
-  const { items, modelFields, loading } = props;
+  const { items, modelFields, loading, currency } = props;
 
   return (
     <div className={'flex flex-col gap-y-2'}>
@@ -21,6 +22,7 @@ export const InsightsMetricsList: React.FC<{
             name={item.name}
             field={field}
             value={item.value}
+            currency={currency}
             loading={loading}
           />
         ) : null;
@@ -33,9 +35,10 @@ export const InsightsMetricsListItem: React.FC<{
   field?: ModelField;
   name?: any;
   value: any;
+  currency?: string;
   loading?: boolean;
 }> = (props) => {
-  const { field, name, value, loading } = props;
+  const { field, name, value, currency, loading } = props;
 
   return (
     <div className={'flex items-center gap-x-4 justify-between'}>
@@ -49,18 +52,10 @@ export const InsightsMetricsListItem: React.FC<{
       <div className={'w-1/2 truncate'}>
         <Skeleton active={Boolean(loading)}>
           <span className={'text-sm truncate'}>
-            {getFullMetricValueLabel(value, field?.renderFormat as FieldRenderFormat)}
+            {formatValueFull(value, field?.renderFormat as FieldRenderFormat, currency)}
           </span>
         </Skeleton>
       </div>
     </div>
   );
 };
-
-export const generatePlaceholderItems = (count: number) =>
-  new Array(count).fill('').map((_, i) => ({
-    key: `placeholder-${i}`,
-    group: 'Performance',
-    name: new Array(((i + 1) % 4) + 3).fill('ooo'),
-    value: new Array(((i + 1) % 3) + 3).fill('ooo')
-  }));
