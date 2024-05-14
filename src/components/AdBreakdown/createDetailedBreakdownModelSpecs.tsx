@@ -52,15 +52,7 @@ export const createDetailedBreakdownModelSpecs = (
         ...acc,
         [chartType]: {
           ...data,
-          columns: [
-            ...[
-              Breakdown.AD_NAME,
-              Breakdown.ADSET_NAME,
-              Breakdown.CAMPAIGN_NAME,
-              Breakdown.FACEBOOK_PAGE_NAME
-            ].map(createSeriesAxisColumn),
-            ...data.columns.filter((col) => col.propertyName !== modelValue.config.breakdown)
-          ]
+          columns: data.columns.filter((col) => col.propertyName !== modelValue.config.breakdown)
         }
       }),
       {} as AdBreakdownSpecs['visualizations']
