@@ -6,7 +6,7 @@ export const getCurrencyConfig = (
   currency: Intl.NumberFormatOptions['currency'],
   locale: Intl.LocalesArgument
 ) => {
-  const label = (0).toLocaleString(locale || getClientLanguage(), {
+  const label = (0).toLocaleString(locale || 'en-US', {
     style: 'currency',
     currency: currency || 'USD',
     minimumFractionDigits: 0,
