@@ -1,7 +1,7 @@
 import { getLocalTimeZone, startOfMonth, startOfWeek, today } from '@internationalized/date';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 
-const PERIOD_CONFIG_BY_RANGE_TYPE = {
+export const PERIOD_CONFIG_BY_RANGE_TYPE = {
   [TIME_RANGE_TYPE.CUSTOM]: null,
   [TIME_RANGE_TYPE.LAST_7_DAYS]: { target: 'now', days: 7 },
   [TIME_RANGE_TYPE.LAST_14_DAYS]: { target: 'now', days: 14 },

@@ -1,9 +1,10 @@
 import type { AdBreakdownSpecs, AdBreakdownSpecsSort } from '#/src/types/AdBreakdownModel';
-import { AxisAssignment, TimeBucket } from '#/src/types/AdBreakdownModel';
+import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import type { Workspace } from '#/src/types/Workspace';
+import { getTimeBucketByRangeType } from '#/src/utils/date/getTimeBucketByRangeType';
 import { compileVisualizationColumns } from './utils';
 import {
   appendColumn,
@@ -88,7 +89,10 @@ const initSpecsVisualizations = (value: Partial<AdBreakdownSpecs>) => {
     if (viz === ChartType.LINE) {
       appendColumn(
         columns,
-        createXAxisColumn({ propertyName: 'dateStart', timeBucket: TimeBucket.DAILY })
+        createXAxisColumn({
+          propertyName: 'dateStart',
+          timeBucket: getTimeBucketByRangeType(config?.period, config?.timeRangeType)
+        })
       );
       config?.breakdown && appendColumn(columns, createSeriesAxisColumn(config.breakdown));
     } else {
