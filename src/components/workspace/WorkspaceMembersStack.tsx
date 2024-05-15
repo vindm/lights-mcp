@@ -2,22 +2,20 @@ import React from 'react';
 import { AvatarInitials, Skeleton, classNames } from '#/packages/ui';
 import { Initials } from '#/packages/ui/src/components/Avatar/AvatarInitials';
 import { AvatarStack } from '#/packages/ui/src/components/Avatar/AvatarStack';
-import { useMembersQuery } from '#/src/queries/useMembersQuery';
-import { Workspace } from '#/src/types/Workspace';
+import { WorkspaceWithMembers } from '#/src/types/Workspace';
 import { hashToId } from '#/src/utils/hashToId';
 
 export const WorkspaceMembersStack: React.FC<{
-  size?: string;
-  workspace?: Workspace;
+  size?: 'sm' | 'md' | 'lg';
+  workspace?: WorkspaceWithMembers;
   isLoading?: boolean;
+  hideName?: boolean;
   limit?: number;
 }> = (props) => {
-  const { size = 'lg', workspace, isLoading, limit = 5, hideName } = props;
-  const { data: members, isLoading: isMemberLoading } = useMembersQuery(workspace?.id);
+  const { size = 'lg', workspace, isLoading, limit = 5, hideName = false } = props;
+  const acceptedMembers = workspace?.members.slice(0, limit);
 
-  const acceptedMembers = (members || []).slice(0, limit);
-
-  if (!(isMemberLoading || isLoading) && acceptedMembers?.length === 1) {
+  if (!isLoading && acceptedMembers?.length === 1) {
     return (
       <div className={classNames('flex gap-2 items-center', hideName ? '' : 'truncate')}>
         <AvatarInitials
@@ -39,17 +37,17 @@ export const WorkspaceMembersStack: React.FC<{
     );
   }
 
-  if (!(isMemberLoading || isLoading) && acceptedMembers.length === 0) {
+  if (!isLoading && !acceptedMembers?.length) {
     return <span className={'text-xs text-gray-600 italic'}>No members</span>;
   }
 
   return (
     <AvatarStack
       size={size}
-      total={isLoading || isMemberLoading ? undefined : members?.length}
+      total={isLoading ? undefined : workspace?.members?.length}
       limit={limit}
     >
-      {isMemberLoading || isLoading
+      {isLoading
         ? new Array(3)
             .fill(0)
             .map((i) => (

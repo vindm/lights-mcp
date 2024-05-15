@@ -10,11 +10,13 @@ import DateRangeFilter from '#/src/components/filters/DataRangeFilter/DateRangeF
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import type { AdBreakdownModel, AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
-import { AdBreakdownSpecsPeriod } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownSpecsPeriod, AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
+import { ChartType } from '#/src/types/ChartType';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { AdsAccount } from '#/src/types/Workspace';
 import { createPeriod } from '#/src/utils/date/createPeriod';
+import { getTimeBucketByRangeType } from '#/src/utils/date/getTimeBucketByRangeType';
 
 export const ReportFilters: React.FC<{
   model: AdBreakdownModel;
@@ -117,12 +119,31 @@ const useReportFilters = (props: { model: AdBreakdownModel }) => {
   );
 
   const handleDateRangeChange = useCallback(
-    (period: any, timeRangeType: TIME_RANGE_TYPE = TIME_RANGE_TYPE.CUSTOM) =>
+    (period: any, timeRangeType: TIME_RANGE_TYPE = TIME_RANGE_TYPE.CUSTOM) => {
       model.setDateRange(
         period?.start ? { start: period.start.toString(), end: period.end.toString() } : period,
         timeRangeType
-      ),
-    [model.setDateRange]
+      );
+
+      if (modelValue.config.selectedVisualization === ChartType.LINE) {
+        const timeBucket = getTimeBucketByRangeType(period, timeRangeType);
+        const dateColumn = modelValue.visualizations[
+          modelValue.config.selectedVisualization
+        ].columns.find((c) => c.propertyName === 'dateStart');
+
+        dateColumn &&
+          model.setAxisColumns(
+            [
+              {
+                ...dateColumn,
+                timeBucket
+              }
+            ],
+            AxisAssignment.X
+          );
+      }
+    },
+    [model.setDateRange, modelValue.config.selectedVisualization, modelValue.visualizations]
   );
 
   const handleBreakdownChange = useCallback(

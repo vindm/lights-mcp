@@ -8,7 +8,7 @@ export const compileTableRequestParams = (modelData: AdBreakdownSpecs): DynamicA
   const currentDate = format(Date.now(), 'yyyy-MM-dd');
 
   const columns = getTableColumns(modelData);
-  const fields = compileRequestFields(columns, ChartType.TABLE, modelData.config?.breakdown);
+  const fields = compileRequestFields(columns, ChartType.TABLE, modelData.config);
 
   return {
     fields,

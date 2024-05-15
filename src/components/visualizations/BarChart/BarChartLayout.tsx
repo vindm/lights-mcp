@@ -22,6 +22,7 @@ import {
   YAxisType
 } from '#/src/types/AdBreakdownChartSettingsModel';
 import { Breakdown } from '#/src/types/Breakdown';
+import { AdsAccount } from '#/src/types/Workspace';
 
 export const BarChartLayout = React.memo(
   (
@@ -39,6 +40,7 @@ export const BarChartLayout = React.memo(
         stacked;
         keyGroups;
         settingsModel: AdBreakdownChartSettingsModel;
+        adsAccount: AdsAccount;
         colorScale: (key: string, index?: number) => string;
         xColorScale: (key: string, index?: number) => string;
       }
@@ -50,6 +52,7 @@ export const BarChartLayout = React.memo(
       showPlaceholder,
       stacked,
       keyGroups,
+      adsAccount,
       width,
       height,
       countAdId,
@@ -169,7 +172,12 @@ export const BarChartLayout = React.memo(
                 ((v) =>
                   showPlaceholder
                     ? ''
-                    : getFieldLabel(firstYLeftAxisKey, v, modelFields)) as TickFormatter<unknown>
+                    : getFieldLabel(
+                        firstYLeftAxisKey,
+                        v,
+                        modelFields,
+                        adsAccount?.currency
+                      )) as TickFormatter<unknown>
               }
             />
           )}
@@ -195,6 +203,7 @@ export const BarChartLayout = React.memo(
                 width={xMax}
                 height={height - margin.bottom}
                 modelFields={modelFields}
+                adsAccountId={adsAccount?.id}
                 data={data}
                 keys={keys}
                 keyGroups={keyGroups}
@@ -237,7 +246,12 @@ export const BarChartLayout = React.memo(
                 ((v) =>
                   showPlaceholder
                     ? ''
-                    : getFieldLabel(firstYRightAxisKey, v, modelFields)) as TickFormatter<unknown>
+                    : getFieldLabel(
+                        firstYRightAxisKey,
+                        v,
+                        modelFields,
+                        adsAccount?.currency
+                      )) as TickFormatter<unknown>
               }
             />
           )}

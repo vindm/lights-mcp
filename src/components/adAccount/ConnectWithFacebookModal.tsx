@@ -21,14 +21,15 @@ function fetchAdAccounts(): Promise<ConnectMetaAdAccountRequest[]> {
   let results: ConnectMetaAdAccountRequest[] = [];
 
   const processPageResponse = async (response: {
-    data: { account_id: string; name: string }[];
+    data: { account_id: string; name: string; currency: string }[];
     paging: { next?: string };
   }) => {
     results = [
       ...results,
       ...(response.data?.map((data: any) => ({
         accountId: data.account_id,
-        name: data.name
+        name: data.name,
+        currency: data.currency
       })) || [])
     ];
 
@@ -46,7 +47,7 @@ function fetchAdAccounts(): Promise<ConnectMetaAdAccountRequest[]> {
 
   return new Promise((resolve, reject) =>
     FB.api(
-      '/me/adaccounts?fields=account_id,account_status,age,amount_spent,name',
+      '/me/adaccounts?fields=account_id,account_status,age,amount_spent,name,currency',
       async (response: any) => {
         if (response.error) {
           reject(response.error);

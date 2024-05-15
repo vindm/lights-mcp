@@ -1,7 +1,7 @@
-import { getShortMetricValueLabel } from '#/src/components/metrics/utils';
 import { ModelField } from '#/src/types/ModelField';
 
 export const BAR_COLUMNS_LIMIT = 8;
+import { formatValueShort } from '#/src/utils/format/formatValueShort';
 
 const minBarWidth = 50;
 const maxBarWidth = 80;
@@ -21,10 +21,15 @@ export const calculateDynamicWidth = (
 export const calculateSpace = (bandwidth: number, barsCount: number): number => {
   return Math.max((bandwidth - maxBarWidth * barsCount) / 2, 0);
 };
-export const getFieldLabel = (propertyName: string, value: any, modelFields?: ModelField[]) => {
+export const getFieldLabel = (
+  propertyName: string,
+  value: any,
+  modelFields?: ModelField[],
+  currency?: string
+) => {
   const format = modelFields?.find((it) => it.propertyName === propertyName)?.renderFormat;
 
-  return getShortMetricValueLabel(value, format);
+  return formatValueShort(value, format, currency);
 };
 
 export const getKeyGroups = (props: {

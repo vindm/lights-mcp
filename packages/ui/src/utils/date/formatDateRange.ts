@@ -3,6 +3,7 @@ export interface DateFormat {
   month?: 'numeric' | '2-digit' | 'long' | 'short' | 'narrow';
   year?: 'numeric' | '2-digit';
   locale?: string;
+  timeZone?: string;
 }
 
 export function formatDateRange<DateType extends Date>(

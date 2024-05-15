@@ -29,7 +29,8 @@ export const DateRangeLabel: React.FC<{
 
   const dateLabel = startState
     ? formatDateRange(new Date(startState.dateValue), new Date(endState.dateValue), {
-        month: 'short'
+        month: 'short',
+        timeZone: 'UTC'
       })
     : '';
 

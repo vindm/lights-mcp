@@ -1,8 +1,5 @@
 import { useMemo } from 'react';
-import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
-import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import type { Breakdown } from '#/src/types/Breakdown';
-import { ChartType } from '#/src/types/ChartType';
 
 export const usePlaceholder = (props: {
   count: number;
@@ -20,8 +17,6 @@ export const usePlaceholder = (props: {
     () => getPlaceholderData(count, breakdown, placeholderMeasurements),
     [count, breakdown, placeholderMeasurements]
   );
-
-  console.log(breakdown);
 
   const placeholderKeys = useMemo(
     () => Array.from(new Set(placeholderData.map((p) => p[breakdown]))),

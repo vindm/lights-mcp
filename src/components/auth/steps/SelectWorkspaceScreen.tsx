@@ -1,5 +1,4 @@
 'use client';
-import { BellAlertIcon } from '@heroicons/react/24/outline';
 import React, { useEffect, useMemo, useState } from 'react';
 import { AvatarInitials, LoaderOverlay, Menu, classNames } from '#/packages/ui';
 import { useAcceptInvite } from '#/src/api/invite';
@@ -21,20 +20,6 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
 
   const [redirecting, setRedirecting] = useState(Boolean(workspace));
   const [processing, setProcessing] = useState(!workspace && data?.length === 1);
-
-  const Label = (props) => {
-    const it = props.item;
-    // const { data, isLoading, isSuccess } = useMembersQuery(it.id);
-
-    return (
-      <div className={'flex w-full items-center justify-between gap-2 truncate max-w-full h-10'}>
-        <span className={'truncate max-w-full font-medium'}>{it.name}</span>
-        <div className={'p-1'}>
-          <WorkspaceMembersStack hideName limit={3} workspace={it} size={'md'} />
-        </div>
-      </div>
-    );
-  };
 
   const pendingIds = pendingData?.map((invite) => invite.workspace.id);
 
@@ -70,7 +55,7 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
                 </div>
               </div>
 
-              <WorkspaceMembersStack size={'md'} workspace={invite.workspace} />
+              <WorkspaceMembersStack hideName limit={3} workspace={invite.workspace} size={'md'} />
             </div>
           ),
           icon: invite.workspace.logo ? (
@@ -103,7 +88,18 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
           ?.filter((workspace) => !pendingIds?.includes(workspace.id))
           .map((it) => ({
             id: it.id,
-            label: <Label item={it} />,
+            label: (
+              <div
+                className={
+                  'flex w-full items-center justify-between gap-2 truncate max-w-full h-10'
+                }
+              >
+                <span className={'truncate max-w-full font-medium'}>{it.name}</span>
+                <div className={'p-1'}>
+                  <WorkspaceMembersStack hideName limit={3} workspace={it} size={'md'} />
+                </div>
+              </div>
+            ),
             buttonProps: { className: 'px-2 py-2.5' },
             icon: it.logo ? (
               <img src={it.logo} className='h-8 w-8 rounded-full outline outline-white' />

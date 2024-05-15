@@ -12,10 +12,8 @@ export function useMetaAssetsQuery(props: {
     queryKey: ['meta-media', props.adId, props.accountId, props.id, props.public],
     queryFn: ({ queryKey }) =>
       queryKey[4]
-        ? httpClient.get(
-            `/content-item/public-key/${queryKey[3]}/meta-assets-by-ad-id/${queryKey[1]}`
-          )
-        : httpClient.get(`/data/meta-assets?adId=${queryKey[1]}&accountId=${queryKey[2]}`),
+        ? httpClient.get(`/content-item/public-key/${queryKey[3]}/assets-by-ad-id/${queryKey[1]}`)
+        : httpClient.get(`/content-item/${queryKey[3]}/assets-by-ad-id/${queryKey[1]}`),
     enabled: Boolean(props.adId && props.accountId),
     refetchOnWindowFocus: false,
     refetchOnMount: false

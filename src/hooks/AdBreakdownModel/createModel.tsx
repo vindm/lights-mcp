@@ -1,4 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react';
+import { clearSort, resetPagination } from '#/src/hooks/AdBreakdownModel/utils';
 import { compileRequestFields } from '#/src/hooks/AdBreakdownModel/utils/compileRequestFields';
 import {
   AdBreakdownModelSetters,
@@ -14,7 +15,6 @@ import {
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
-import { clearSort, resetPagination } from './utils';
 import { updateAxisColumns } from './utils/axisColumns';
 import { createBaseColumn, createColumn } from './utils/columns';
 
@@ -69,7 +69,7 @@ export function createModel(
             ...prev.columns.filter((column) => column.propertyName !== prev.config.breakdown)
           ],
           ChartType.TABLE,
-          breakdown
+          prev.config
         ),
         visualizations: (
           Object.entries(prev.visualizations) as [ChartType, AdBreakdownSpecsVisualization][]
@@ -87,7 +87,7 @@ export function createModel(
                   ...data.columns.filter((column) => column.propertyName !== prev.config.breakdown)
                 ],
                 chartType,
-                breakdown
+                prev.config
               )
             }
           }),

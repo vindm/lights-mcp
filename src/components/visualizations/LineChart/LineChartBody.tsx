@@ -19,9 +19,11 @@ import {
   tickLabelClassName,
   tickLineClassName
 } from '#/src/components/visualizations/utils';
+import { AdsAccount } from '#/src/types/Workspace';
 
 export const tickWidth = 70;
-export const LineChartBody = (props) => {
+
+export const LineChartBody = (props: { adsAccount: AdsAccount }) => {
   const {
     data,
     xKey,
@@ -36,13 +38,12 @@ export const LineChartBody = (props) => {
     yMax,
     showPlaceholder,
     colorScale,
+    adsAccount,
     modelFields,
     firstMeasurementLabel
   } = props;
 
   const { includeThumbnail, breakdown } = useContext(LineChartContext);
-
-  console.log(data);
 
   const {
     containerRef,
@@ -97,17 +98,19 @@ export const LineChartBody = (props) => {
         />
 
         <Group top={margin.top} left={8}>
-          {series.map((s, i) => (
-            <LinePath
-              key={s.key + ':' + i}
-              curve={curveCatmullRom}
-              strokeWidth={2}
-              data={s.data}
-              color={colorScale(s.key)}
-              x={(d: SeriesDatum) => xScale(d.x) ?? 0}
-              y={(d: SeriesDatum) => yScale(d.y) ?? 0}
-            />
-          ))}
+          {series.map((s, i) => {
+            return (
+              <LinePath
+                key={s.key + ':' + i}
+                curve={curveCatmullRom}
+                strokeWidth={2}
+                data={s.data}
+                color={colorScale(s.key)}
+                x={(d: SeriesDatum) => xScale(d.x) ?? 0}
+                y={(d: SeriesDatum) => yScale(d.y) ?? 0}
+              />
+            );
+          })}
 
           {data.map((point, i) => {
             const selected = objectHash(tooltipData) == objectHash(point);
@@ -154,7 +157,9 @@ export const LineChartBody = (props) => {
         <div className={'flex items-center gap-x-1'}>
           <div className={'grow'}>{firstMeasurementLabel}</div>
           <div>
-            {tooltipData && modelFields && getFieldLabel(yKey, tooltipData?.[yKey], modelFields)}
+            {tooltipData &&
+              modelFields &&
+              getFieldLabel(yKey, tooltipData?.[yKey], modelFields, adsAccount?.currency)}
           </div>
         </div>
       </ChartTooltip>

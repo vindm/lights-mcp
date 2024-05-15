@@ -37,8 +37,10 @@ export const AdModals: React.FC<AdModalProps> = ({
       .map((adAccount) => ({
         type: adAccount.type,
         name: adAccount.name,
+        currency: adAccount.currency,
         accountId: adAccount.accountId,
-        accessToken: adAccount.accessToken
+        accessToken: adAccount.accessToken,
+        refreshToken: adAccount.refreshToken
       }));
 
     return submit(finalValue);

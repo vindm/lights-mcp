@@ -1,0 +1,204 @@
+import { TickFormatter } from '@visx/axis';
+import { scaleTime } from '@visx/scale';
+import React from 'react';
+import { ChartAxisGuidelines } from '#/src/components/visualizations/Chart/ChartAxisGuidelines';
+import { ChartYAxis } from '#/src/components/visualizations/Chart/ChartYAxis';
+import { createYScale } from '#/src/components/visualizations/Chart/scale/createYScale';
+import { ChartProps } from '#/src/components/visualizations/Chart/types';
+import { LineChartBody, tickWidth } from '#/src/components/visualizations/LineChart/LineChartBody';
+import { LineChartContext } from '#/src/components/visualizations/LineChart/LineChartContext';
+import { LineChartLegend } from '#/src/components/visualizations/LineChart/LineChartLegend';
+import { Data, Series } from '#/src/components/visualizations/LineChart/types';
+import { axisTickFormat } from '#/src/components/visualizations/LineChart/uitls';
+import { hoveredCircleWidth } from '#/src/components/visualizations/LineChart/useLineChartTooltip';
+import { usePlaceholder } from '#/src/components/visualizations/LineChart/usePlaceholder';
+import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
+import {
+  AdBreakdownChartSettingsModel,
+  AxisType,
+  XAxisType,
+  YAxisType
+} from '#/src/types/AdBreakdownChartSettingsModel';
+import { AdsAccount } from '#/src/types/Workspace';
+
+export const LineChartLayout = (
+  props: Omit<ChartProps, 'data'> &
+    Pick<
+      IVisualizationData,
+      | 'data'
+      | 'keys'
+      | 'selectedRows'
+      | 'loadedBreakdown'
+      | 'showPlaceholder'
+      | 'includeThumbnail'
+      | 'xAxisColumns'
+      | 'yAxisColumns'
+      | 'seriesAxisColumns'
+    > & {
+      adsAccount?: AdsAccount;
+      settingsModel: AdBreakdownChartSettingsModel;
+      colorScale: (key: string, index?: number) => string;
+    }
+) => {
+  const {
+    data: loadedData,
+    keys: loadedKeys,
+    settingsModel,
+    width,
+    height,
+    adsAccount,
+    modelFields,
+    measurementOptions,
+    openMedia,
+    openData,
+    countAdId,
+    showPlaceholder,
+    loadedBreakdown,
+    includeThumbnail,
+    xAxisColumns,
+    yAxisColumns,
+    seriesAxisColumns,
+    selectedRows,
+    colorScale
+  } = props;
+
+  const topAxisSettings = settingsModel.modelValue[AxisType.X][XAxisType.TOP] || {};
+  const leftAxisSettings = settingsModel.modelValue[AxisType.Y][YAxisType.LEFT] || {};
+
+  const firstYLeftAxisKey = leftAxisSettings.keys?.[0];
+
+  const xKey = xAxisColumns?.[0] as string;
+  const yKey = yAxisColumns?.[0] as string;
+  const seriesKey = seriesAxisColumns?.[0] as string;
+
+  const placeholder = usePlaceholder({
+    count: countAdId || selectedRows?.length || 8,
+    breakdown: loadedBreakdown,
+    yAxisColumns
+  });
+
+  const keys = (showPlaceholder ? placeholder.keys : loadedKeys) as string[];
+  const data: Data[] = (showPlaceholder ? placeholder.data : loadedData).map((item: Data) => ({
+    ...item,
+    [xKey]: new Date(item[xKey]).getTime()
+  }));
+
+  const series: Series[] = keys.map((k) => {
+    const values = data.filter((d) => d[seriesKey] === k);
+
+    const d: { x: Date; y: number }[] = values.map((d) => ({
+      x: d[xKey],
+      y: d[yKey]
+    }));
+
+    d.sort((a, b) => Number(a.x) - Number(b.x));
+
+    return { key: k, thumbnailUrl: values?.[0]?.thumbnailUrl, data: d };
+  });
+
+  const xDomain = Array.from(new Set((data || []).map((d) => d[xKey] as number))).sort(
+    (a, b) => Number(a) - Number(b)
+  );
+
+  const margin = { top: 54, bottom: 40, left: 45, right: hoveredCircleWidth };
+  const dynamicWidth = Math.max(
+    Math.max(keys.length * tickWidth + margin.right, width - margin.left),
+    keys.length * 100 + (keys.length - 1) * 24
+  );
+  const footerHeight = includeThumbnail ? 102 : 65;
+  const dynamicHeight = height - footerHeight;
+
+  const xMax = dynamicWidth - margin.right;
+  const yMax = dynamicHeight - margin.top - margin.bottom;
+
+  const xScale = scaleTime<number>({
+    domain: [xDomain[0], xDomain[xDomain.length - 1]],
+    range: [0, xMax]
+  });
+
+  const numTicks = 6;
+  const yScale = createYScale({
+    valueKey: yKey,
+    data,
+    yMax,
+    numTicks,
+    leftAxisKeys: leftAxisSettings.keys,
+    leftAxisScaleType: leftAxisSettings.scale
+  });
+
+  const firstMeasurementLabel = measurementOptions?.find((it) => it.value === yKey)?.label || '';
+
+  const contextValue = {
+    data,
+    breakdown: loadedBreakdown,
+    includeThumbnail,
+    openData,
+    openMedia
+  };
+
+  return (
+    <LineChartContext.Provider value={contextValue}>
+      <div className={'flex w-full overflow-hidden'}>
+        {firstYLeftAxisKey ? (
+          <ChartYAxis
+            top={margin.top}
+            left={margin.left}
+            width={margin.left}
+            height={height}
+            scale={yScale}
+            axisKeys={leftAxisSettings.keys}
+            showPlaceholder={showPlaceholder}
+            modelFields={modelFields}
+            settingsModel={settingsModel}
+            tickFormat={
+              ((v) =>
+                axisTickFormat(
+                  yKey,
+                  v,
+                  modelFields,
+                  adsAccount?.currency
+                )) as TickFormatter<unknown>
+            }
+          />
+        ) : null}
+
+        <div className={'overflow-x-auto relative z-10'}>
+          <ChartAxisGuidelines
+            left={0}
+            top={margin.top}
+            width={xMax}
+            height={height}
+            yLeftScale={leftAxisSettings.guidelines && yScale}
+            xBottomScale={topAxisSettings.guidelines && xScale}
+          />
+          <LineChartBody
+            data={data}
+            xKey={xKey}
+            yKey={yKey}
+            series={series}
+            xScale={xScale}
+            yScale={yScale}
+            xDomain={xDomain}
+            margin={margin}
+            dynamicWidth={dynamicWidth}
+            dynamicHeight={dynamicHeight}
+            yMax={yMax}
+            showPlaceholder={showPlaceholder}
+            colorScale={colorScale}
+            modelFields={modelFields}
+            firstMeasurementLabel={firstMeasurementLabel}
+          />
+
+          <LineChartLegend
+            data={data}
+            keys={keys}
+            margin={margin}
+            dynamicWidth={dynamicWidth}
+            showPlaceholder={showPlaceholder}
+            colorScale={colorScale}
+          />
+        </div>
+      </div>
+    </LineChartContext.Provider>
+  );
+};

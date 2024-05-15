@@ -12,10 +12,12 @@ export const useBreakdownLabel = (props: { breakdown: string; adsAccountId: stri
 
   return label;
 };
+
 export const getFieldLabel = (field?: ModelField) =>
   field?.fieldType === ModelFieldType.DIMENSION
     ? labels[field.propertyName] || field.name.toLowerCase()
     : 'group';
+
 const labels: Record<string, string> = {
   [Breakdown.AD_ID]: 'ad',
   [Breakdown.AD_NAME]: 'ad',

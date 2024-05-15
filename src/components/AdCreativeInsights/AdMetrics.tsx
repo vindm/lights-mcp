@@ -1,12 +1,10 @@
 import React, { useMemo } from 'react';
+import { generatePlaceholderItems } from '#/src/components/AdCreativeInsights/generatePlaceholderItems';
+import { InsightsMetricsList } from '#/src/components/AdCreativeInsights/InsightsMetricsList';
 import { InsightsSection } from '#/src/components/AdCreativeInsights/InsightsSection';
-import {
-  generatePlaceholderItems,
-  InsightsMetricsList
-} from '#/src/components/AdCreativeInsights/InsightsMetricsList';
-import { AdCreative, AdCreativeAssetType } from '#/src/types/AdCreative';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
+import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import { AdCreative, AdCreativeAssetType } from '#/src/types/AdCreative';
 import { ModelFieldType } from '#/src/types/ModelField';
 
 export const AdMetrics: React.FC<{
@@ -16,6 +14,7 @@ export const AdMetrics: React.FC<{
 }> = (props) => {
   const { ad, model, isLoading } = props;
   const { data: modelFields } = useModelFieldsQuery(model.modelData.config.adsAccountId);
+  const currency = model.getAdsAccount()?.currency;
 
   const metricsKeys = useMemo(
     () =>
@@ -54,7 +53,12 @@ export const AdMetrics: React.FC<{
 
   return Object.keys(groups).map((group) => (
     <InsightsSection key={group} title={`${group} metrics`}>
-      <InsightsMetricsList items={groups[group]} modelFields={modelFields} loading={loading} />
+      <InsightsMetricsList
+        items={groups[group]}
+        modelFields={modelFields}
+        loading={loading}
+        currency={currency}
+      />
     </InsightsSection>
   ));
 };

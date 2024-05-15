@@ -1,15 +1,21 @@
 import React from 'react';
 import { Skeleton, classNames } from '#/packages/ui';
-import { getFullMetricValueLabel } from '#/src/components/metrics/utils';
+import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
+import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import { FieldRenderFormat, ModelField } from '#/src/types/ModelField';
+import { AdsAccount } from '#/src/types/Workspace';
+import { formatValueFull } from '#/src/utils/format/formatValueFull';
 
 export const MetricsList: React.FC<{
-  items: { key: string; value: any }[];
+  adsAccountId: AdsAccount['id'];
   loading?: boolean;
-  modelFields?: ModelField[];
+  items: { key: string; value: any }[];
   colorScale?: (key: string, index?: number) => string;
 }> = (props) => {
-  const { items, modelFields, colorScale, loading = false } = props;
+  const { items, adsAccountId, colorScale, loading = false } = props;
+
+  const { data: modelFields } = useModelFieldsQuery(adsAccountId);
+  const adsAccount = useWorkspaceAdsAccount(adsAccountId);
 
   return (
     <div className={'flex flex-col gap-y-2'}>
@@ -20,6 +26,7 @@ export const MetricsList: React.FC<{
           loading={loading}
           modelFields={modelFields}
           colorScale={colorScale}
+          currency={adsAccount?.currency}
         />
       ))}
     </div>
@@ -31,8 +38,9 @@ export const MetricsListItem: React.FC<{
   item: { key: string; value: any };
   modelFields?: ModelField[];
   colorScale?: (key: string) => string;
+  currency?: string;
 }> = (props) => {
-  const { item, modelFields, colorScale, loading = false } = props;
+  const { item, modelFields, colorScale, loading = false, currency } = props;
 
   const field = modelFields?.find((it) => it.propertyName === item.key);
 
@@ -50,9 +58,10 @@ export const MetricsListItem: React.FC<{
       />
       <Skeleton active={loading}>
         <span className={'ml-3 truncate font-medium text-gray-700'}>
-          {getFullMetricValueLabel(
+          {formatValueFull(
             item.value,
-            loading ? FieldRenderFormat.STRING : (field?.renderFormat as FieldRenderFormat)
+            loading ? FieldRenderFormat.STRING : (field?.renderFormat as FieldRenderFormat),
+            currency
           )}
         </span>
       </Skeleton>

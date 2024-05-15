@@ -34,8 +34,7 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
       <div
         className={classNames(
           'relative z-20 flex flex-1 flex-col w-full h-full sm:h-auto sm:justify-center mx-auto max-w-[1500px] sm:px-6 lg:px-8',
-          'min-h-full',
-          isDark ? 'bg-neutral-1' : 'bg-neutral-6/[.05]'
+          'min-h-full'
         )}
       >
         <div

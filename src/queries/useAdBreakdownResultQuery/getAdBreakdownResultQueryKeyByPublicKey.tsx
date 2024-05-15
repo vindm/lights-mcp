@@ -5,9 +5,8 @@ import type { AdBreakdownResultQueryKey } from './getAdBreakdownResultQueryKey';
 
 export const getAdBreakdownResultQueryKeyByPublicKey = (
   contentItemPublicKey: ContentItemPublicKey,
-  selectedVisualization: ChartType,
   requestData: DynamicAdBreakdownSpecs,
   hash: number
 ): AdBreakdownResultQueryKey => {
-  return ['getQueryResultByPublicKey', contentItemPublicKey, null, requestData, true, hash];
+  return ['getQueryResultByPublicKey', contentItemPublicKey, requestData, true, hash];
 };

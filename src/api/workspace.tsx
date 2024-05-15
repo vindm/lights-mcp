@@ -14,14 +14,16 @@ export function createWorkspace(data: any): Promise<any> {
 interface ReconnectAdAccountRequest {
   workspaceId: string;
   accountId: string;
-  accessToken: string;
+  accessToken?: string;
 }
 
 export interface ConnectAdAccountRequest {
   type: AdsAccount['type'];
   accountId: string;
   name: string;
+  currency: string;
   accessToken: string;
+  refreshToken?: string;
 }
 
 export const getAdAccountsImportStatusQueryKey = (workspaceId?: string) => [

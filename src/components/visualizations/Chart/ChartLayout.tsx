@@ -60,6 +60,8 @@ export const ChartLayout = React.memo((props: ChartLayoutProps) => {
     ...rest
   } = props;
 
+  const [view, setView] = useState<SideScreen | null>(null);
+
   const noRows =
     selectedChartType &&
     !isProcessing &&
@@ -67,13 +69,9 @@ export const ChartLayout = React.memo((props: ChartLayoutProps) => {
     !isDataEmpty &&
     !isDataLoading &&
     selectedRows?.length === 0;
-
   const noColumns =
     selectedChartType && !isProcessing && !isLoading && !isDataLoading && !selectedColumns?.length;
-
   const isFilteredOut = isDataEmpty && !isProcessing && !isDataLoading && isEmpty && !isLoading;
-
-  const [view, setView] = useState<SideScreen | null>(null);
 
   const isImporting = !isDataLoading && (isDataEmpty || isDataError) && !data?.completed;
   const [isImportAnimationReady, setIsImportAnimationReady] = useState(false);

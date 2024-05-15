@@ -1,9 +1,7 @@
 import { Group } from '@visx/group';
-import { Text } from '@visx/text';
 import { motion } from 'framer-motion';
 import React from 'react';
 import { classNames } from '#/packages/ui';
-import { getFieldLabel } from '#/src/components/visualizations/BarChart/utils';
 
 interface DrawPathProps {
   index: number;

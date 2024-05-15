@@ -1,11 +1,11 @@
 import React, { useMemo } from 'react';
+import { BarChartLayout } from '#/src/components/visualizations/BarChart/BarChartLayout';
 import { ChartLayout } from '#/src/components/visualizations/Chart/ChartLayout';
 import type { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { useChartSettingsModel } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
 import { AxisType, YAxisType } from '#/src/types/AdBreakdownChartSettingsModel';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { AxesSettings } from './AxisSettings';
-import { BarChartLayout } from './BarChartLayout';
 import { MeasurementsSelect } from './MeasurementsSelect';
 import { getKeyGroups } from './utils';
 import { useColumnsColorScale, useRowsColorScale } from '../useColorScale';
@@ -57,6 +57,7 @@ export const BarChart = (
 
   const selectedVisualization = model.modelData.config.selectedVisualization;
   const setChartType = model.setChartType;
+  const adsAccount = model.getAdsAccount();
 
   const selectedRowColorScale = useRowsColorScale({
     rows: selectedRows,
@@ -66,9 +67,6 @@ export const BarChart = (
     columns: selectedColumns,
     visualization: selectedVisualization
   });
-
-  const colorScale = showPlaceholder ? placeholderColorScale : selectedColumnColorScale;
-  const xColorScale = showPlaceholder ? placeholderColorScale : selectedRowColorScale;
 
   const settingsModel = useChartSettingsModel({ model });
   const leftAxisKeys = settingsModel.modelValue[AxisType.Y][YAxisType.LEFT]?.keys;
@@ -86,6 +84,9 @@ export const BarChart = (
     [stacked, yAxisColumns, leftAxisKeys, rightAxisKeys, modelFields]
   );
 
+  const colorScale = showPlaceholder ? placeholderColorScale : selectedColumnColorScale;
+  const xColorScale = showPlaceholder ? placeholderColorScale : selectedRowColorScale;
+
   return (
     <ChartLayout
       width={width}
@@ -96,7 +97,6 @@ export const BarChart = (
       isProcessing={isProcessing}
       isEmpty={isEmpty}
       isEmptyFiltered={isEmptyFiltered}
-      showPlaceholder={showPlaceholder}
       selectedRows={selectedRows}
       selectedColumns={selectedColumns}
       data={tableData}
@@ -123,6 +123,7 @@ export const BarChart = (
         keyGroups={keyGroups}
         settingsModel={settingsModel}
         modelFields={modelFields}
+        adsAccount={adsAccount}
         showPlaceholder={showPlaceholder}
         width={width}
         height={height}

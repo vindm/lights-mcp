@@ -20,17 +20,6 @@ export const useLineChartTooltip = (props) => {
     scroll: true
   });
 
-  console.log({
-    data,
-    margin,
-    dynamicWidth,
-    dynamicHeight,
-    xScale,
-    yScale,
-    xKey,
-    yKey
-  });
-
   const getVoronoiLayout = useMemo(
     () =>
       voronoi<Data>({

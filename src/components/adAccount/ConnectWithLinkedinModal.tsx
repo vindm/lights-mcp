@@ -53,6 +53,7 @@ export function ConnectWithLinkedinModal(props: ConnectWithLinkedinModalProps) {
       data?.map((account) => ({
         ...account,
         accessToken: adCreds.accessToken,
+        refreshToken: adCreds.refreshToken,
         type: Platform.LINKEDIN
       })) || []
     );

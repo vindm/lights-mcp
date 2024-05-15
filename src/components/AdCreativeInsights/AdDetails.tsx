@@ -1,10 +1,11 @@
 import React from 'react';
-import type { AdCreative } from '#/src/types/AdCreative';
-import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import { ModelFieldType, ModelField } from '#/src/types/ModelField';
+import { generatePlaceholderItems } from '#/src/components/AdCreativeInsights/generatePlaceholderItems';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
+import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import type { AdCreative } from '#/src/types/AdCreative';
+import { ModelField, ModelFieldType } from '#/src/types/ModelField';
+import { InsightsMetricsList } from './InsightsMetricsList';
 import { InsightsSection } from './InsightsSection';
-import { generatePlaceholderItems, InsightsMetricsList } from './InsightsMetricsList';
 
 export const AdDetails: React.FC<{
   ad?: AdCreative;

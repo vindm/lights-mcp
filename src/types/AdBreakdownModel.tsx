@@ -1,8 +1,10 @@
 import { AxisConfig } from '#/src/types/AdBreakdownChartSettingsModel';
 import { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
 import type { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import { AdsAccount } from '#/src/types/Workspace';
 import type { Breakdown } from './Breakdown';
 import { ChartType } from './ChartType';
+
 export interface AdBreakdownSpecs {
   pagination: Pagination;
   config: {
@@ -97,6 +99,8 @@ export interface AdBreakdownModel extends AdBreakdownModelSetters {
     modelData?: AdBreakdownSpecs
   ): DynamicAdBreakdownSpecs;
   compileModelConfigHash(viz: ChartType, modelData?: AdBreakdownSpecs): number;
+  compileModalConfigHash(viz: ChartType, modelData?: AdBreakdownSpecs): number;
+  getAdsAccount(): AdsAccount;
 
   configFiltersHash: number;
   tableConfigHash: number;

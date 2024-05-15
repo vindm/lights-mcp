@@ -12,11 +12,11 @@ export type ChartTooltipProps = TooltipProps & {
 };
 
 export const ChartTooltip: React.FC<ChartTooltipProps> = (props) => {
-  const { breakDown, thumbnailUrl, adsCount, includeThumbnail } = props;
+  const { isOpen, breakDown, thumbnailUrl, adsCount, includeThumbnail, children } = props;
 
   return (
     <Tooltip place={'right'} variant={'light'} {...props}>
-      {props.isOpen ? (
+      {isOpen ? (
         <div className={'flex flex-col gap-y-2 min-w-[180px] max-w-[280px]'}>
           <div className={'flex mb-2 gap-x-3'}>
             {includeThumbnail ? (
@@ -31,7 +31,7 @@ export const ChartTooltip: React.FC<ChartTooltipProps> = (props) => {
               ) : null}
             </div>
           </div>
-          {props.children}
+          {children}
         </div>
       ) : null}
     </Tooltip>

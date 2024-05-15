@@ -11,6 +11,7 @@ import { getFieldLabel } from '#/src/components/visualizations/BarChart/utils';
 import { SvgElementProps } from '#/src/components/visualizations/Chart/types';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import { ModelField } from '#/src/types/ModelField';
+import { AdsAccount } from '#/src/types/Workspace';
 
 export const BarChartHorizontal: React.FC<
   {
@@ -26,6 +27,7 @@ export const BarChartHorizontal: React.FC<
     yScale: Record<string, AnyScaleBand>;
     colorScale: (key: string, index: number) => string;
     modelFields?: ModelField[];
+    adsAccountId?: AdsAccount['id'];
     disableToolTip?: boolean;
     openData: ((item: any) => void) | undefined;
   } & Pick<IVisualizationData, 'data' | 'keys' | 'showPlaceholder' | 'includeThumbnail'>
@@ -46,6 +48,7 @@ export const BarChartHorizontal: React.FC<
     yScale,
     colorScale,
     modelFields,
+    adsAccountId,
     showPlaceholder,
     disableToolTip = showPlaceholder,
     includeThumbnail,
@@ -158,6 +161,7 @@ export const BarChartHorizontal: React.FC<
         tooltipData={tooltipData}
         position={{ x: tooltipLeft, y: tooltipTop }}
         modelFields={modelFields}
+        adsAccountId={adsAccountId}
       />
     </>
   );

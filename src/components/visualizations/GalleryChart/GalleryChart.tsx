@@ -1,8 +1,18 @@
 import React from 'react';
-import { classNames } from '#/packages/ui';
+import { FormField, classNames } from '#/packages/ui';
+import {
+  XAxisSettings,
+  YAxisSettings
+} from '#/src/components/visualizations/BarChart/AxisSettings';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { GallerySnippet } from '#/src/components/visualizations/GalleryChart/GallerySnippet';
 import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData';
+import { useChartSettingsModel } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
+import {
+  AdBreakdownChartSettingsModel,
+  XAxisType,
+  YAxisType
+} from '#/src/types/AdBreakdownChartSettingsModel';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import type { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
@@ -50,6 +60,8 @@ export const GalleryChart = (
     disabled
   });
 
+  const settingsModel = useChartSettingsModel({ model });
+
   const xKey = xAxisColumns?.[0] || loadedBreakdown;
   const yKeys = yAxisColumns || [];
 
@@ -82,6 +94,8 @@ export const GalleryChart = (
       isDataEmpty={isDataEmpty}
       isDataError={isDataError}
       isDataLoading={isDataLoading}
+      settingsModel={settingsModel}
+      settingsComponent={Settings}
       chartOptions={
         <MeasurementsSelect
           selectedColumns={selectedColumns}
@@ -102,6 +116,7 @@ export const GalleryChart = (
             item={item}
             keys={keys}
             xKey={xKey}
+            adsAccountId={model.modelData.config.adsAccountId}
             modelFields={modelFields}
             includeThumbnail={includeThumbnail}
             showPlaceholder={showPlaceholder}
@@ -111,5 +126,29 @@ export const GalleryChart = (
         ))}
       </div>
     </ChartLayout>
+  );
+};
+
+const Settings = (props: { settingsModel: AdBreakdownChartSettingsModel }) => {
+  const { settingsModel } = props;
+
+  return (
+    <>
+      <div className={'divide-y space-y-4'}>
+        <FormField
+          label={<span className={'text-sm font-medium text-gray-600'}>X-Axis</span>}
+          className={'pt-4 gap-y-4 font-bold'}
+        >
+          <XAxisSettings settingsModel={settingsModel} type={XAxisType.TOP} />
+        </FormField>
+
+        <FormField
+          label={<span className={'text-sm font-medium text-gray-600'}>Left Y-Axis</span>}
+          className={'pt-4 gap-y-4'}
+        >
+          <YAxisSettings settingsModel={settingsModel} type={YAxisType.LEFT} />
+        </FormField>
+      </div>
+    </>
   );
 };

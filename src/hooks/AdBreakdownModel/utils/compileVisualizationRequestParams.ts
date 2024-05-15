@@ -12,7 +12,7 @@ export const compileVisualizationRequestParams = (
   const columns = getVisualizationColumns(modelData, selectedChart);
   const config = modelData.config;
 
-  const compiledFields = compileRequestFields(columns, selectedChart, config?.breakdown);
+  const compiledFields = compileRequestFields(columns, selectedChart, config);
 
   return {
     fields: compiledFields,

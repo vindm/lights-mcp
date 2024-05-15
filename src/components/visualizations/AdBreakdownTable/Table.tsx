@@ -29,6 +29,7 @@ import { NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
 import { AdBreakdownModel, AdBreakdownSpecs, AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
 import { FieldGoalDirection } from '#/src/types/ModelField';
+import { AdsAccount } from '#/src/types/Workspace';
 import { AdBreakdownTableBar } from './AdBreakdownTableBar';
 import { CellSkeleton } from './CellSkeleton';
 import { ColResizer } from './ColResizer';
@@ -47,6 +48,7 @@ const EMPTY_DATA: any[] = [];
 
 export const Table = React.memo<{
   id: string;
+  adsAccount: AdsAccount;
   scrollToRef: RefObject<HTMLDivElement>;
   summary: TableSummary | null;
   width: number;
@@ -79,6 +81,7 @@ export const Table = React.memo<{
 }>((props) => {
   const {
     id,
+    adsAccount,
     scrollToRef,
     modelColumns,
     pagination,
@@ -409,6 +412,7 @@ export const Table = React.memo<{
                       cells={rowModel.rows[0].getVisibleCells()}
                       width={width}
                       summary={summary?.[cell.column.id]}
+                      currency={adsAccount?.currency}
                     />
                   );
                 })}

@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import httpClient from '#/src/api/backendHttpClient';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { getAdAccountsQueryKey } from '#/src/queries/useAdAccountsQuery';
 import { getMembersQueryKey } from '#/src/queries/useMembersQuery';
 import { getWorkspaceQueryKey } from '#/src/queries/useWorkspaceQuery';
 import { getWorkspacesQueryKey } from '#/src/queries/useWorkspacesQuery';

@@ -1,3 +1,4 @@
+import { getVisualizationColumns } from '#/src/hooks/AdBreakdownModel/utils';
 import type {
   AdBreakdownSpecs,
   AdBreakdownSpecsColumn,
@@ -8,8 +9,14 @@ import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import type { Workspace } from '#/src/types/Workspace';
-import { getVisualizationColumns } from './utils';
-import { appendColumn, createBaseColumn, createYAxisColumn } from './utils/columns';
+import { getTimeBucketByRangeType } from '#/src/utils/date/getTimeBucketByRangeType';
+import {
+  appendColumn,
+  createBaseColumn,
+  createSeriesAxisColumn,
+  createXAxisColumn,
+  createYAxisColumn
+} from './utils/columns';
 
 export function initModelSpecs(
   value?: Partial<AdBreakdownSpecs>,
@@ -96,6 +103,28 @@ const initSpecsVisualizations = (value: Partial<AdBreakdownSpecs>) => {
   //
   //   if (viz === ChartType.LINE || viz === ChartType.AREA) {
   //     appendColumn(columns, createXAxisColumn('dateStart'));
+  //     config?.breakdown && appendColumn(columns, createSeriesAxisColumn(config.breakdown));
+  //   } else {
+  //     config?.breakdown && appendColumn(columns, createXAxisColumn(config.breakdown));
+  //   }
+  //
+  //   ['countAdId'].forEach((field) => {
+  //     appendColumn(columns, createSeriesAxisColumn(field));
+  //   });
+  //
+  //   visualizations[viz].columns = compileVisualizationColumns(columns, viz, config?.breakdown);
+  // });
+  // (Object.keys(visualizations) as ChartType[]).forEach((viz) => {
+  //   const columns = visualizations[viz].columns;
+  //
+  //   if (viz === ChartType.LINE) {
+  //     appendColumn(
+  //       columns,
+  //       createXAxisColumn({
+  //         propertyName: 'dateStart',
+  //         timeBucket: getTimeBucketByRangeType(config?.period, config?.timeRangeType)
+  //       })
+  //     );
   //     config?.breakdown && appendColumn(columns, createSeriesAxisColumn(config.breakdown));
   //   } else {
   //     config?.breakdown && appendColumn(columns, createXAxisColumn(config.breakdown));

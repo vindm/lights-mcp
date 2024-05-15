@@ -1,6 +1,6 @@
 import { Dispatch, SetStateAction, useEffect, useMemo } from 'react';
+import { getSpecsHash } from '#/src/hooks/AdBreakdownModel/utils';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import { getSpecsHash } from './utils';
 
 export const useModalUpdater = (
   modelData: Partial<AdBreakdownSpecs> | undefined,
