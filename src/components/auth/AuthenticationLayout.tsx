@@ -1,8 +1,8 @@
 'use client';
-import { useFlag } from '@unleash/nextjs';
 import Link from 'next/link';
 import React from 'react';
 import { classNames } from '#/packages/ui';
+import { useFlagWithAnalytics } from '#/src/app/analytics';
 import { GirlIllurtartion } from '#/src/components/auth/assets/GirlIllurtartion';
 import { VlogIllustration } from '#/src/components/auth/assets/VlogIllustration';
 import { Logo } from '#/src/components/Page/Logo/Logo';
@@ -21,8 +21,8 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
   const { from, isModal, withTerms, withIllustrations } = props;
   const isFromLp = from === 'lp';
 
-  const illustrationsFlag = useFlag('superads.auth.illustrations');
-  const darkThemeFlag = useFlag('superads.auth.dark');
+  const illustrationsFlag = useFlagWithAnalytics('superads.auth.illustrations');
+  const darkThemeFlag = useFlagWithAnalytics('superads.auth.dark');
 
   const isDark = isFromLp || darkThemeFlag;
   const hasIllustrations = withIllustrations && illustrationsFlag;

@@ -1,12 +1,11 @@
 'use client';
 import { PlusIcon, UsersIcon } from '@heroicons/react/24/outline';
 import { SignalIcon } from '@heroicons/react/24/solid';
-import { useFlag } from '@unleash/nextjs';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React, { useEffect } from 'react';
 import { Skeleton, classNames } from '#/packages/ui';
-import { useAnalytics } from '#/src/app/analytics';
+import { useAnalytics, useFlagWithAnalytics } from '#/src/app/analytics';
 import { ActionButton, ActionButtonProps } from '#/src/components/ActionButton';
 import {
   AdAccountEmptyList,
@@ -107,12 +106,12 @@ export function DashboardHomeContent(props) {
 
 const EmptyScreen = () => {
   const analytics = useAnalytics();
-  const newEmptyScreenExp = useFlag('superads.new-empty-accounts-screen');
 
   useEffect(() => {
     analytics.track('home.no-accounts');
-    analytics.trackExperiment('superads.new-empty-accounts-screen', newEmptyScreenExp);
   }, []);
+
+  const newEmptyScreenExp = useFlagWithAnalytics('superads.new-empty-accounts-screen');
 
   return newEmptyScreenExp ? (
     <PageSection title={'Set up your workspace'}>
