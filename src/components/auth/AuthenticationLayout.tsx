@@ -2,10 +2,11 @@
 import Link from 'next/link';
 import React from 'react';
 import { classNames } from '#/packages/ui';
-import { GirlIllurtartion } from '#/src/components/auth/GirlIllurtartion';
+import { useFlagWithAnalytics } from '#/src/app/analytics';
+import { GirlIllurtartion } from '#/src/components/auth/assets/GirlIllurtartion';
+import { VlogIllustration } from '#/src/components/auth/assets/VlogIllustration';
 import { Logo } from '#/src/components/Page/Logo/Logo';
-import { MarketersIllustartion } from './MarketersIllustartion';
-import starsSvg from './stars.svg';
+import starsSvg from './assets/stars.svg';
 
 export interface AuthenticationLayoutProps {
   from?: string;
@@ -18,7 +19,13 @@ export interface AuthenticationLayoutProps {
 
 export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
   const { from, isModal, withTerms, withIllustrations } = props;
-  const isDark = from === 'lp';
+  const isFromLp = from === 'lp';
+
+  const illustrationsFlag = useFlagWithAnalytics('superads.auth.illustrations');
+  const darkThemeFlag = useFlagWithAnalytics('superads.auth.dark');
+
+  const isDark = isFromLp || darkThemeFlag;
+  const hasIllustrations = withIllustrations && illustrationsFlag;
 
   return (
     <div
@@ -67,7 +74,7 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
 
         {withTerms ? <Terms /> : null}
 
-        {withIllustrations ? (
+        {hasIllustrations ? (
           <div
             className={
               'absolute z-10 top-1/2 -translate-y-1/2 right-0 w-1/3 max-w-[400px] max-sm:hidden'
@@ -76,13 +83,13 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
             <GirlIllurtartion />
           </div>
         ) : null}
-        {withIllustrations ? (
+        {hasIllustrations ? (
           <div
             className={
               'absolute z-10 top-1/2 -translate-y-1/2 left-0 w-1/3 max-w-[400px] max-sm:hidden'
             }
           >
-            <MarketersIllustartion />
+            <VlogIllustration />
           </div>
         ) : null}
       </div>

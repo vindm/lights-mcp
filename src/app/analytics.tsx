@@ -3,6 +3,7 @@
 //import userflow from 'userflow.js';
 import { datadogRum } from '@datadog/browser-rum';
 import { AnalyticsBrowser } from '@segment/analytics-next';
+import { useFlag } from '@unleash/nextjs';
 import { FetchUserAttributesOutput, fetchUserAttributes } from 'aws-amplify/auth';
 import cookie from 'js-cookie';
 import { usePathname, useSearchParams } from 'next/navigation';
@@ -152,4 +153,16 @@ export const useTrackUserAuth = () => {
       throw e;
     }
   };
+};
+
+export const useFlagWithAnalytics = (flagName: string) => {
+  const analytics = useAnalytics();
+
+  const flag = useFlag(flagName);
+
+  useEffect(() => {
+    analytics.trackExperiment(flagName, flag);
+  }, [flag]);
+
+  return flag;
 };

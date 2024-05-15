@@ -1,6 +1,6 @@
 'use client';
-import React from 'react';
 import Link, { LinkProps } from 'next/link';
+import React from 'react';
 import { classNames } from '#/packages/ui/src/utils/classNames';
 
 export interface AnchorProps extends React.ComponentProps<'a'> {
@@ -23,7 +23,7 @@ export const Anchor = (props: AnchorProps) => {
           'text-md': size === 'md',
           'text-lg': size === 'lg'
         },
-        'text-primary-4 hover:text-primary-5',
+        'text-primary-6 hover:text-primary-8',
         'dark:text-[rgb(126,152,253)] dark:hover:text-[rgb(159,178,255)]',
         props.className
       )}

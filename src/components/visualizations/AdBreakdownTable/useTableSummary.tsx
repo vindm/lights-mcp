@@ -1,4 +1,3 @@
-import { useFlag } from '@unleash/nextjs';
 import { useMemo } from 'react';
 import { useSummaryQuery } from '#/src/components/visualizations/AdBreakdownTable/summary/useSummaryQuery';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
@@ -14,10 +13,8 @@ export const useTableSummary = (props: {
   const { model, dataFields, queryResult, isPublic } = props;
   const breakdown = model.modelData.config.breakdown;
 
-  const withSummary = useFlag('superads.table.summary');
   const { data: summary } = useSummaryQuery({
     model,
-    enabled: withSummary,
     isPublic
   });
 
