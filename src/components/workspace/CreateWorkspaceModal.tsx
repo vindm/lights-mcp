@@ -1,5 +1,5 @@
 'use client';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import React, { useEffect, useRef } from 'react';
 import { Modal } from '#/packages/ui';
 import { CreateWorkspaceForm } from './CreateWorkspaceForm';
@@ -12,6 +12,7 @@ interface CreateWorkspaceModalProps {
 export default function CreateWorkspaceModal(props: CreateWorkspaceModalProps) {
   const form = useRef<{ reset: any }>();
   const navigate = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
     if (form.current) {
@@ -25,7 +26,9 @@ export default function CreateWorkspaceModal(props: CreateWorkspaceModalProps) {
         <CreateWorkspaceForm
           onSuccess={() => {
             close();
-            navigate.replace('/');
+            if (pathname.startsWith('/report')) {
+              navigate.replace('/');
+            }
           }}
         />
       )}

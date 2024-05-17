@@ -44,7 +44,7 @@ export function useAdBreakdownResultQuery(
 
   const configFiltersHash = model.configFiltersHash;
   const lastConfigFiltersHash = useMemo(
-    () => report && objectHash(report.specs?.config?.filters),
+    () => report?.specs?.config && objectHash(report.specs.config.filters),
     [report?.specs?.config.filters]
   );
   const lastUpdatedAt = useRef<number | undefined>(report?.updatedAt);
