@@ -107,8 +107,9 @@ export default function AdvancedBarGroup<
         const groupValue = keyGroup.reduce((acc, key) => acc + group[key] || 0, 0);
 
         return keyGroup.map((key, k) => {
+          console.log(key, group[key], yScale);
           const value = group[key] || 0;
-          const scaledValue = yScale[key](value) || 0;
+          const scaledValue = yScale[key]?.(value) || 0;
           const minHeight = value === 0 ? 1 : 2;
 
           const barX = x1Scale(keyGroups[j][0]) || 0;

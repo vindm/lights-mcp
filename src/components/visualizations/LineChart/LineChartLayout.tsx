@@ -13,12 +13,8 @@ import { axisTickFormat } from '#/src/components/visualizations/LineChart/uitls'
 import { hoveredCircleWidth } from '#/src/components/visualizations/LineChart/useLineChartTooltip';
 import { usePlaceholder } from '#/src/components/visualizations/LineChart/usePlaceholder';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
-import {
-  AdBreakdownChartSettingsModel,
-  AxisType,
-  XAxisType,
-  YAxisType
-} from '#/src/types/AdBreakdownChartSettingsModel';
+import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
+import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/Workspace';
 
 export const LineChartLayout = (
@@ -62,8 +58,8 @@ export const LineChartLayout = (
     colorScale
   } = props;
 
-  const topAxisSettings = settingsModel.modelValue[AxisType.X][XAxisType.TOP] || {};
-  const leftAxisSettings = settingsModel.modelValue[AxisType.Y][YAxisType.LEFT] || {};
+  const topAxisSettings = settingsModel.modelValue[AxisAssignment.X][0] || {};
+  const leftAxisSettings = settingsModel.modelValue[AxisAssignment.Y][0] || {};
 
   const firstYLeftAxisKey = leftAxisSettings.keys?.[0];
 

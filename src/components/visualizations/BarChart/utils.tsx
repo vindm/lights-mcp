@@ -1,7 +1,7 @@
 import { ModelField } from '#/src/types/ModelField';
+import { formatValueShort } from '#/src/utils/format/formatValueShort';
 
 export const BAR_COLUMNS_LIMIT = 8;
-import { formatValueShort } from '#/src/utils/format/formatValueShort';
 
 const minBarWidth = 50;
 const maxBarWidth = 80;
@@ -30,36 +30,4 @@ export const getFieldLabel = (
   const format = modelFields?.find((it) => it.propertyName === propertyName)?.renderFormat;
 
   return formatValueShort(value, format, currency);
-};
-
-export const getKeyGroups = (props: {
-  keys?: string[];
-  axis1Keys?: string[];
-  axis2Keys?: string[];
-  modelFields?: ModelField[];
-  stacked?: boolean;
-}): string[][] => {
-  const { keys, axis1Keys, axis2Keys, modelFields, stacked } = props;
-
-  const keyGroupsByFormat: Record<string, string[]> = (keys || [])
-    .filter((key) => !axis1Keys?.includes(key) && !axis2Keys?.includes(key))
-    .reduce(
-      (acc, key) => {
-        const renderFormat = modelFields?.find((field) => field.propertyName === key)?.renderFormat;
-
-        return renderFormat
-          ? {
-              ...acc,
-              [renderFormat]: [...(acc[renderFormat] || []), key]
-            }
-          : acc;
-      },
-      {} as Record<string, string[]>
-    );
-
-  return stacked
-    ? [axis1Keys || [], axis2Keys || [], ...Object.values(keyGroupsByFormat)].filter(
-        (group) => group?.length
-      )
-    : (keys || []).map((key) => [key]);
 };

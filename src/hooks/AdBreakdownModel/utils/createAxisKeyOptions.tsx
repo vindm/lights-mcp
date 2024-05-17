@@ -9,6 +9,7 @@ export type IAxisKeyOption = {
   label: React.ReactNode;
   extra: React.ReactNode;
 };
+
 export const createAxisKeyOptions = (
   columns: AdBreakdownSpecsColumn[],
   modelFields?: ModelField[]

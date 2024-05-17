@@ -1,20 +1,21 @@
 import React, { useMemo } from 'react';
-import { createAxisKeyOptions } from '#/src/components/visualizations/Chart/settings/createAxisKeyOptions';
 import { scaleTypeOptions } from '#/src/components/visualizations/Chart/settings/scaleTypeOptions';
-import { initAxisSettingsModelValue } from '#/src/hooks/AdBreakdownModel/initAxisSettingsModelValue';
+import { initVisualizationConfig } from '#/src/hooks/AdBreakdownModel/initVisualizationConfig';
 import { getVisualizationConfig } from '#/src/hooks/AdBreakdownModel/utils';
-import { getAxisColumns } from '#/src/hooks/AdBreakdownModel/utils/axisColumns';
+import { getVisualizationAxisColumns } from '#/src/hooks/AdBreakdownModel/utils/axisColumns';
+import { createAxisKeyOptions } from '#/src/hooks/AdBreakdownModel/utils/createAxisKeyOptions';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import {
   AdBreakdownChartSettingsModel,
   AxisConfig,
-  AxisType,
   XAxisConfig,
-  XAxisType,
-  YAxisConfig,
-  YAxisType
+  YAxisConfig
 } from '#/src/types/AdBreakdownChartSettingsModel';
-import { AdBreakdownModel, AxisAssignment } from '#/src/types/AdBreakdownModel';
+import {
+  AdBreakdownModel,
+  AxisAssignment,
+  AxisAssignmentGroup
+} from '#/src/types/AdBreakdownModel';
 
 //
 // const createChartSettingsModel = (setValue) => {
@@ -109,16 +110,17 @@ export const useChartSettingsModel = (props: {
   const { data: modelFields } = useModelFieldsQuery(model.modelData.config?.adsAccountId);
 
   const { config = {} as AxisConfig, columns } = getVisualizationConfig(model.modelData);
+  const visualizationType = model.modelData.config.selectedVisualization;
 
   const includeThumbnail = model.includeThumbnail();
 
-  const yColumns = useMemo(() => getAxisColumns(columns, AxisAssignment.Y), [columns]);
+  const yColumns = useMemo(() => getVisualizationAxisColumns(columns, AxisAssignment.Y), [columns]);
   const yKeyOptions = useMemo(
     () => createAxisKeyOptions(yColumns, modelFields),
     [yColumns, modelFields]
   );
 
-  const xColumns = useMemo(() => getAxisColumns(columns, AxisAssignment.X), [columns]);
+  const xColumns = useMemo(() => getVisualizationAxisColumns(columns, AxisAssignment.X), [columns]);
   const xKeyOptions = useMemo(
     () => createAxisKeyOptions(xColumns, modelFields),
     [xColumns, modelFields]
@@ -126,17 +128,21 @@ export const useChartSettingsModel = (props: {
 
   const modelValue = useMemo(
     () =>
-      initAxisSettingsModelValue({
+      initVisualizationConfig({
         config,
-        yKeyOptions,
-        xKeyOptions,
-        includeThumbnail
+        columns,
+        includeThumbnail,
+        modelFields,
+        visualizationType
       }),
-    [config, yKeyOptions, xKeyOptions, includeThumbnail]
+    [config, columns, includeThumbnail, modelFields, visualizationType]
   );
 
-  const handleAxisConfigChange = (type: AxisType, visualizationsConfig: Partial<AxisConfig>) => {
-    model.setVisualizationsConfig({
+  const handleAxisConfigChange = (
+    type: AxisAssignment,
+    visualizationsConfig: Partial<AxisConfig>
+  ) => {
+    model.setVisualizationConfig({
       ...config,
       [type]: {
         ...(config[type] || {}),
@@ -145,16 +151,19 @@ export const useChartSettingsModel = (props: {
     });
   };
 
-  const handleYAxisConfigChange = (type: YAxisType, yAxisConfig: Partial<YAxisConfig>) => {
-    return handleAxisConfigChange(AxisType.Y, {
+  const handleYAxisConfigChange = (
+    type: AxisAssignmentGroup,
+    yAxisConfig: Partial<YAxisConfig>
+  ) => {
+    return handleAxisConfigChange(AxisAssignment.Y, {
       [type]: {
-        ...(config[AxisType.Y]?.[type] || {}),
+        ...(config[AxisAssignment.Y]?.[type] || {}),
         ...yAxisConfig
       }
     });
   };
 
-  const handleYAxisKeysChange = (type: YAxisType, keys: YAxisConfig['keys'] = []) => {
+  const handleYAxisKeysChange = (type: AxisAssignmentGroup, keys: YAxisConfig['keys'] = []) => {
     handleYAxisConfigChange(type, {
       keys: Array.from(keys).sort((a, b) =>
         yKeyOptions.findIndex((opt) => opt.value === a) >
@@ -162,47 +171,59 @@ export const useChartSettingsModel = (props: {
           ? 1
           : -1
       ),
-      guidelines: !keys.length ? false : config.yAxis[type].guidelines
+      guidelines: !keys.length ? false : config[AxisAssignment.Y][type].guidelines
     });
   };
 
-  const handleYAxisScaleChange = (type: YAxisType, scale: YAxisConfig['scale']) =>
+  const handleYAxisScaleChange = (type: AxisAssignmentGroup, scale: YAxisConfig['scale']) =>
     handleYAxisConfigChange(type, {
       scale
     });
 
-  const handleYAxisGuidelinesChange = (type: YAxisType, guidelines: YAxisConfig['guidelines']) =>
+  const handleYAxisGuidelinesChange = (
+    type: AxisAssignmentGroup,
+    guidelines: YAxisConfig['guidelines']
+  ) =>
     handleYAxisConfigChange(type, {
       guidelines
     });
 
-  const handleXAxisConfigChange = (type: XAxisType, xAxisConfig: Partial<XAxisConfig>) => {
-    return handleAxisConfigChange(AxisType.X, {
+  const handleXAxisConfigChange = (
+    type: AxisAssignmentGroup,
+    xAxisConfig: Partial<XAxisConfig>
+  ) => {
+    return handleAxisConfigChange(AxisAssignment.X, {
       [type]: {
-        ...(config[AxisType.X]?.[type] || {}),
+        ...(config[AxisAssignment.X]?.[type] || {}),
         ...xAxisConfig
       }
     });
   };
 
-  const handleXAxisKeysChange = (type: XAxisType, keys: XAxisConfig['keys'] = []) => {
+  const handleXAxisKeysChange = (type: AxisAssignmentGroup, keys: XAxisConfig['keys'] = []) => {
     handleXAxisConfigChange(type, {
       keys: Array.from(keys),
-      guidelines: !keys.length ? false : config.xAxis[type].guidelines
+      guidelines: !keys.length ? false : config[AxisAssignment.X]?.[type].guidelines
     });
   };
 
-  const handleXAxisScaleChange = (type: XAxisType, scale: XAxisConfig['scale']) =>
+  const handleXAxisScaleChange = (type: AxisAssignmentGroup, scale: XAxisConfig['scale']) =>
     handleXAxisConfigChange(type, {
       scale
     });
 
-  const handleXAxisGuidelinesChange = (type: XAxisType, guidelines: XAxisConfig['guidelines']) =>
+  const handleXAxisGuidelinesChange = (
+    type: AxisAssignmentGroup,
+    guidelines: XAxisConfig['guidelines']
+  ) =>
     handleXAxisConfigChange(type, {
       guidelines
     });
 
-  const handleXAxisThumbnailsChange = (type: XAxisType, thumbnails: XAxisConfig['thumbnails']) =>
+  const handleXAxisThumbnailsChange = (
+    type: AxisAssignmentGroup,
+    thumbnails: XAxisConfig['thumbnails']
+  ) =>
     handleXAxisConfigChange(type, {
       thumbnails
     });

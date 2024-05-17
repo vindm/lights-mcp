@@ -68,7 +68,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   const adsAccount = model.getAdsAccount();
 
   const setModelColumns = model.setColumns;
-  const setAxisColumns = model.setAxisColumns;
+  const setAxisColumns = model.setVisualizationColumns;
   const getAxisColumns = model.getAxisColumns;
   const setSelectedRows = model.setSelectedRows;
   const includeThumbnail = model.includeThumbnail();

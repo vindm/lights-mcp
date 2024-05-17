@@ -8,11 +8,7 @@ import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { GallerySnippet } from '#/src/components/visualizations/GalleryChart/GallerySnippet';
 import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import { useChartSettingsModel } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
-import {
-  AdBreakdownChartSettingsModel,
-  XAxisType,
-  YAxisType
-} from '#/src/types/AdBreakdownChartSettingsModel';
+import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import type { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
@@ -139,14 +135,14 @@ const Settings = (props: { settingsModel: AdBreakdownChartSettingsModel }) => {
           label={<span className={'text-sm font-medium text-gray-600'}>X-Axis</span>}
           className={'pt-4 gap-y-4 font-bold'}
         >
-          <XAxisSettings settingsModel={settingsModel} type={XAxisType.TOP} />
+          <XAxisSettings settingsModel={settingsModel} type={0} />
         </FormField>
 
         <FormField
           label={<span className={'text-sm font-medium text-gray-600'}>Left Y-Axis</span>}
           className={'pt-4 gap-y-4'}
         >
-          <YAxisSettings settingsModel={settingsModel} type={YAxisType.LEFT} />
+          <YAxisSettings settingsModel={settingsModel} type={0} />
         </FormField>
       </div>
     </>

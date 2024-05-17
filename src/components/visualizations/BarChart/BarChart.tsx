@@ -3,11 +3,11 @@ import { BarChartLayout } from '#/src/components/visualizations/BarChart/BarChar
 import { ChartLayout } from '#/src/components/visualizations/Chart/ChartLayout';
 import type { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { useChartSettingsModel } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
-import { AxisType, YAxisType } from '#/src/types/AdBreakdownChartSettingsModel';
+import { getVisualizationColumnKeyGroups } from '#/src/hooks/AdBreakdownModel/utils/axisColumns';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { AxesSettings } from './AxisSettings';
 import { MeasurementsSelect } from './MeasurementsSelect';
-import { getKeyGroups } from './utils';
 import { useColumnsColorScale, useRowsColorScale } from '../useColorScale';
 import { useVisualizationData } from '../useVisualizationData';
 import { placeholderColorScale } from '../utils';
@@ -69,12 +69,12 @@ export const BarChart = (
   });
 
   const settingsModel = useChartSettingsModel({ model });
-  const leftAxisKeys = settingsModel.modelValue[AxisType.Y][YAxisType.LEFT]?.keys;
-  const rightAxisKeys = settingsModel.modelValue[AxisType.Y][YAxisType.RIGHT]?.keys;
+  const leftAxisKeys = settingsModel.modelValue[AxisAssignment.Y][0]?.keys;
+  const rightAxisKeys = settingsModel.modelValue[AxisAssignment.Y][1]?.keys;
 
   const keyGroups = useMemo<string[][]>(
     () =>
-      getKeyGroups({
+      getVisualizationColumnKeyGroups({
         keys: yAxisColumns,
         axis1Keys: leftAxisKeys,
         axis2Keys: rightAxisKeys,

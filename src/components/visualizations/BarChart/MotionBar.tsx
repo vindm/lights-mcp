@@ -63,10 +63,9 @@ export function MotionBar(
         </Group>
       ) : null}
       <motion.path
-        initial={{ d: initialDraw, opacity: 1 }}
-        animate={{ d: drawBar(props), opacity: 1 }}
+        initial={{ d: drawBar(props), opacity: 1 }}
         exit={{ d: initialDraw, opacity: 0 }}
-        className={classNames(`fill-${props.color}`, props.className)}
+        className={classNames(props.color && `fill-${props.color}`, props.className)}
         layout
         transition={{
           layout: {
@@ -75,7 +74,9 @@ export function MotionBar(
           duration: 0.4,
           delay: props.index * 0.012
         }}
-      />
+      >
+        {props.children}
+      </motion.path>
     </Group>
   );
 }

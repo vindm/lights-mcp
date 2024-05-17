@@ -8,11 +8,7 @@ import {
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { LineChartLayout } from '#/src/components/visualizations/LineChart/LineChartLayout';
 import { useChartSettingsModel } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
-import {
-  AdBreakdownChartSettingsModel,
-  XAxisType,
-  YAxisType
-} from '#/src/types/AdBreakdownChartSettingsModel';
+import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 import { TimeBucketSelect } from './/TimeBucketSelect';
@@ -150,14 +146,14 @@ const Settings = (props: { settingsModel: AdBreakdownChartSettingsModel }) => {
           label={<span className={'text-sm font-medium text-gray-600'}>X-Axis</span>}
           className={'pt-4 gap-y-4 font-bold'}
         >
-          <XAxisSettings settingsModel={settingsModel} type={XAxisType.TOP} />
+          <XAxisSettings settingsModel={settingsModel} type={0} />
         </FormField>
 
         <FormField
           label={<span className={'text-sm font-medium text-gray-600'}>Left Y-Axis</span>}
           className={'pt-4 gap-y-4'}
         >
-          <YAxisSettings settingsModel={settingsModel} type={YAxisType.LEFT} />
+          <YAxisSettings settingsModel={settingsModel} type={0} />
         </FormField>
       </div>
     </>

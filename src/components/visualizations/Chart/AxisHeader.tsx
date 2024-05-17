@@ -1,24 +1,24 @@
 import classNames from 'classnames';
 import React from 'react';
-import { YAxisType } from '#/src/types/AdBreakdownChartSettingsModel';
+import { AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
 
 export const AxisHeader: React.FC<{
-  type?: YAxisType;
+  type?: AxisAssignmentGroup;
   top: number;
   label: React.ReactNode;
   align?: 'center' | 'side';
 }> = (props) => {
-  const { type = YAxisType.LEFT, top, label, align } = props;
+  const { type = 0, top, label, align } = props;
 
   return (
     <div
       className={classNames(
         'absolute z-10 top-0 flex items-center pb-1.5',
         align === 'side'
-          ? type === YAxisType.LEFT
+          ? type === 0
             ? 'left-1'
             : 'right-1'
-          : type === YAxisType.LEFT
+          : type === 0
             ? 'right-0 translate-x-1/2'
             : 'left-0 -translate-x-1/2'
       )}

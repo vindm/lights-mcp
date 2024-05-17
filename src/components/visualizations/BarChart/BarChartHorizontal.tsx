@@ -118,9 +118,20 @@ export const BarChartHorizontal: React.FC<
                       width={xBandwidth}
                       height={height + 2}
                     />
+                    {/*<MotionBar*/}
+                    {/*  key={`bar-group-${barGroupIndex}`}*/}
+                    {/*  x={0}*/}
+                    {/*  y={0}*/}
+                    {/*  width={xBandwidth}*/}
+                    {/*  height={height}*/}
+                    {/*  index={barGroup.index}*/}
+                    {/*  radius={16}*/}
+                    {/*>*/}
                     <AnimatePresence>
                       {barGroup.bars.map((bar, barIndex) => {
                         const index = barGroupIndex * keys.length + barIndex;
+
+                        console.log(bar, index);
 
                         return (
                           <MotionBar
@@ -142,11 +153,12 @@ export const BarChartHorizontal: React.FC<
                             color={bar.color}
                             width={bar.width}
                             height={bar.height}
-                            radius={typeof bar.groupValue === 'undefined' ? 0 : 16}
+                            radius={0}
                           />
                         );
                       })}
                     </AnimatePresence>
+                    {/*</MotionBar>*/}
                   </Group>
                 );
               })

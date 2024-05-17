@@ -2,11 +2,9 @@ import React from 'react';
 import { Checkbox, FormField, MenuKey, Select } from '#/packages/ui';
 import {
   AdBreakdownChartSettingsModel,
-  AxisScaleType,
-  AxisType,
-  XAxisType,
-  YAxisType
+  AxisScaleType
 } from '#/src/types/AdBreakdownChartSettingsModel';
+import { AxisAssignment, AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
 
 export const AxesSettings: React.FC<{
   settingsModel: AdBreakdownChartSettingsModel;
@@ -20,20 +18,20 @@ export const AxesSettings: React.FC<{
           label={<span className={'text-sm font-medium text-gray-600'}>X-Axis</span>}
           className={'pt-4 gap-y-4 font-bold'}
         >
-          <XAxisSettings settingsModel={settingsModel} type={XAxisType.TOP} />
+          <XAxisSettings settingsModel={settingsModel} type={0} />
         </FormField>
 
         <FormField
           label={<span className={'text-sm font-medium text-gray-600'}>Left Y-Axis</span>}
           className={'pt-4 gap-y-4'}
         >
-          <YAxisSettings settingsModel={settingsModel} type={YAxisType.LEFT} />
+          <YAxisSettings settingsModel={settingsModel} type={0} />
         </FormField>
         <FormField
           label={<span className={'text-sm font-medium text-gray-600'}>Right Y-Axis</span>}
           className={'pt-4 gap-y-4'}
         >
-          <YAxisSettings settingsModel={settingsModel} type={YAxisType.RIGHT} />
+          <YAxisSettings settingsModel={settingsModel} type={1} />
         </FormField>
       </div>
     </>
@@ -41,7 +39,7 @@ export const AxesSettings: React.FC<{
 };
 
 export const YAxisSettings: React.FC<{
-  type: YAxisType;
+  type: AxisAssignmentGroup;
   settingsModel: AdBreakdownChartSettingsModel;
 }> = (props) => {
   const { settingsModel, type } = props;
@@ -55,7 +53,7 @@ export const YAxisSettings: React.FC<{
     handleYAxisGuidelinesChange
   } = settingsModel;
 
-  const { keys = [], scale, guidelines } = modelValue[AxisType.Y][type];
+  const { keys = [], scale, guidelines } = modelValue[AxisAssignment.Y][type];
 
   const firstKeysOption = yAxisKeyOptions.find((option) => option.value === keys[0]);
   const disabledAxisKeys = yAxisKeyOptions
@@ -99,7 +97,7 @@ export const YAxisSettings: React.FC<{
 };
 
 export const XAxisSettings: React.FC<{
-  type: XAxisType;
+  type: AxisAssignmentGroup;
   settingsModel: AdBreakdownChartSettingsModel;
 }> = (props) => {
   const { settingsModel, type } = props;
@@ -114,7 +112,7 @@ export const XAxisSettings: React.FC<{
     handleXAxisThumbnailsChange
   } = settingsModel;
 
-  const { keys = [], scale, guidelines, thumbnails } = modelValue[AxisType.X][type];
+  const { keys = [], scale, guidelines, thumbnails } = modelValue[AxisAssignment.X][type];
 
   const firstKeysOption = xAxisKeyOptions.find((option) => option.value === keys[0]);
   const disabledAxisKeys = xAxisKeyOptions

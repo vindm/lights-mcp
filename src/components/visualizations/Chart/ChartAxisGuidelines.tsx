@@ -35,7 +35,6 @@ export const ChartAxisGuidelines = (props) => {
         {xBottomScale ? (
           <GridColumns
             scale={xBottomScale}
-            numTicks={xBottomScale.numTicks()}
             width={width}
             height={height - top}
             className={'stroke-gray-100'}

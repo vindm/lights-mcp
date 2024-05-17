@@ -17,7 +17,6 @@ import { usePlaceholder } from '#/src/components/visualizations/LineChart/usePla
 import { useRowsColorScale } from '#/src/components/visualizations/useColorScale';
 import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import { useChartSettingsModel } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
-import { XAxisType, YAxisType } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 
@@ -5138,20 +5137,20 @@ const Settings = (props) => {
           label={<span className={'text-sm font-medium text-gray-600'}>X-Axis</span>}
           className={'pt-4 gap-y-4 font-bold'}
         >
-          <XAxisSettings settingsModel={settingsModel} type={XAxisType.TOP} />
+          <XAxisSettings settingsModel={settingsModel} type={0} />
         </FormField>
 
         <FormField
           label={<span className={'text-sm font-medium text-gray-600'}>Left Y-Axis</span>}
           className={'pt-4 gap-y-4'}
         >
-          <YAxisSettings settingsModel={settingsModel} type={YAxisType.LEFT} />
+          <YAxisSettings settingsModel={settingsModel} type={0} />
         </FormField>
         <FormField
           label={<span className={'text-sm font-medium text-gray-600'}>Right Y-Axis</span>}
           className={'pt-4 gap-y-4'}
         >
-          <YAxisSettings settingsModel={settingsModel} type={YAxisType.RIGHT} />
+          <YAxisSettings settingsModel={settingsModel} type={1} />
         </FormField>
       </div>
     </>

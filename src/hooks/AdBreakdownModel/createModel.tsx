@@ -12,32 +12,37 @@ import {
   AxisAssignment,
   Pagination
 } from '#/src/types/AdBreakdownModel';
-import { Breakdown } from '#/src/types/Breakdown';
+import type { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
+import type { ModelField } from '#/src/types/ModelField';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
-import { updateAxisColumns } from './utils/axisColumns';
-import { createBaseColumn, createColumn } from './utils/columns';
+import { updateVisualizationAxisColumns, visualizationDeclarations } from './utils/axisColumns';
+import { createColumn, populateColumnsWithVisualizationColumns } from './utils/columns';
 
 export function createModel(
-  setValue: Dispatch<SetStateAction<AdBreakdownSpecs>>
+  setValue: Dispatch<SetStateAction<AdBreakdownSpecs>>,
+  modelFields?: ModelField[]
 ): AdBreakdownModelSetters {
   return {
     setChartType(chartType: ChartType) {
-      setValue((prev) => ({
-        ...prev,
-        config: { ...prev.config, selectedVisualization: chartType }
+      setValue((modelData) => ({
+        ...modelData,
+        config: {
+          ...modelData.config,
+          selectedVisualization: chartType
+        }
       }));
     },
 
     setAdsAccountId(adsAccountId: string) {
-      setValue((prev) => ({
-        ...prev,
-        pagination: resetPagination(prev.pagination),
+      setValue((modelData) => ({
+        ...modelData,
+        pagination: resetPagination(modelData.pagination),
         config: {
-          ...prev.config,
+          ...modelData.config,
           adsAccountId,
           selectedRows: undefined,
-          sort: clearSort(prev.config)
+          sort: clearSort(modelData.config)
         }
       }));
     },
@@ -46,151 +51,177 @@ export function createModel(
       period: AdBreakdownSpecsPeriod | null,
       timeRangeType: TIME_RANGE_TYPE = TIME_RANGE_TYPE.CUSTOM
     ) {
-      setValue((prev) => ({
-        ...prev,
-        pagination: resetPagination(prev.pagination),
-        config: { ...prev.config, period, timeRangeType, selectedRows: undefined }
+      setValue((modelData) => ({
+        ...modelData,
+        pagination: resetPagination(modelData.pagination),
+        config: {
+          ...modelData.config,
+          period,
+          timeRangeType,
+          selectedRows: undefined
+        }
       }));
     },
 
     setBreakdown(breakdown: Breakdown) {
-      setValue((prev) => ({
-        ...prev,
-        pagination: resetPagination(prev.pagination),
-        config: {
-          ...prev.config,
-          breakdown,
-          selectedRows: undefined,
-          sort: clearSort(prev.config, true)
-        },
-        columns: compileRequestFields(
+      setValue((modelData) => {
+        const nextColumns = compileRequestFields(
           [
-            createColumn(breakdown),
-            ...prev.columns.filter((column) => column.propertyName !== prev.config.breakdown)
+            createColumn(breakdown) as AdBreakdownSpecsColumn,
+            ...modelData.columns.filter(
+              (column) => column.propertyName !== modelData.config.breakdown
+            )
           ],
           ChartType.TABLE,
-          prev.config
-        ),
-        visualizations: (
-          Object.entries(prev.visualizations) as [ChartType, AdBreakdownSpecsVisualization][]
-        ).reduce(
-          (acc, [chartType, data]) => ({
+          modelData.config
+        );
+
+        const nextVisualizations = (Object.keys(modelData.visualizations) as ChartType[]).reduce(
+          (acc, visualizationType) => ({
             ...acc,
-            [chartType]: {
-              ...data,
-              columns: compileRequestFields(
-                [
-                  createColumn(
-                    breakdown,
-                    chartType === ChartType.LINE ? AxisAssignment.SERIES : AxisAssignment.X
-                  ),
-                  ...data.columns.filter((column) => column.propertyName !== prev.config.breakdown)
-                ],
-                chartType,
-                prev.config
-              )
-            }
+            [visualizationType]: updateVisualizationAxisColumns({
+              modelData,
+              modelFields,
+              visualizationType,
+              axis: visualizationDeclarations[visualizationType].breakdownAxis,
+              axisColumns: [
+                createColumn(
+                  breakdown,
+                  visualizationDeclarations[visualizationType].breakdownAxis
+                ) as AdBreakdownSpecsColumn
+              ]
+            })
           }),
           {} as AdBreakdownSpecs['visualizations']
-        )
-      }));
-    },
-
-    setFilters(filters: AdBreakdownSpecsFilter[]) {
-      setValue((prev) => ({
-        ...prev,
-        pagination: resetPagination(prev.pagination),
-        config: { ...prev.config, filters, selectedRows: undefined }
-      }));
-    },
-
-    setPagination(pagination: Pagination | ((pagination?: Pagination) => Pagination)) {
-      setValue((prev) => ({
-        ...prev,
-        pagination: typeof pagination === 'function' ? pagination(prev.pagination) : pagination
-      }));
-    },
-
-    setSorting(sort: AdBreakdownSpecsSort[]) {
-      setValue((prev) => ({ ...prev, config: { ...prev.config, sort } }));
-    },
-
-    setSelectedRows(items: string[]) {
-      setValue((prev) => ({ ...prev, config: { ...prev.config, selectedRows: items } }));
-    },
-
-    setColumns(columns: AdBreakdownSpecsColumn[]) {
-      setValue((prev) => ({ ...prev, columns }));
-    },
-
-    setVisualizations(visualizations: AdBreakdownSpecsVisualization, viz?: ChartType) {
-      setValue((prev) => {
-        viz || (viz = prev.config.selectedVisualization);
+        );
 
         return {
-          ...prev,
-          visualizations: { ...prev.visualizations, [viz]: visualizations }
+          ...modelData,
+          pagination: resetPagination(modelData.pagination),
+          config: {
+            ...modelData.config,
+            breakdown,
+            selectedRows: undefined,
+            sort: clearSort(modelData.config, true)
+          },
+          columns: nextColumns,
+          visualizations: nextVisualizations
         };
       });
     },
 
-    setVisualizationsConfig(
+    setFilters(filters: AdBreakdownSpecsFilter[]) {
+      setValue((modelData) => ({
+        ...modelData,
+        pagination: resetPagination(modelData.pagination),
+        config: {
+          ...modelData.config,
+          filters,
+          selectedRows: undefined
+        }
+      }));
+    },
+
+    setPagination(pagination: Pagination | ((pagination?: Pagination) => Pagination)) {
+      setValue((modelData) => ({
+        ...modelData,
+        pagination: typeof pagination === 'function' ? pagination(modelData.pagination) : pagination
+      }));
+    },
+
+    setSorting(sort: AdBreakdownSpecsSort[]) {
+      setValue((modelData) => ({
+        ...modelData,
+        config: {
+          ...modelData.config,
+          sort
+        }
+      }));
+    },
+
+    setSelectedRows(items: string[]) {
+      setValue((modelData) => ({
+        ...modelData,
+        config: {
+          ...modelData.config,
+          selectedRows: items
+        }
+      }));
+    },
+
+    setColumns(columns: AdBreakdownSpecsColumn[]) {
+      setValue((modelData) => ({
+        ...modelData,
+        columns
+      }));
+    },
+
+    setVisualization(visualization: AdBreakdownSpecsVisualization, visualizationType?: ChartType) {
+      setValue((modelData) => {
+        visualizationType || (visualizationType = modelData.config.selectedVisualization);
+
+        return {
+          ...modelData,
+          visualizations: {
+            ...modelData.visualizations,
+            [visualizationType]: visualization
+          }
+        };
+      });
+    },
+
+    setVisualizationConfig(
       config:
         | AdBreakdownSpecsVisualization['config']
         | ((
             prev: AdBreakdownSpecsVisualization['config']
           ) => AdBreakdownSpecsVisualization['config']),
-      viz?: ChartType
+      visualizationType?: ChartType
     ) {
-      setValue((prev) => {
-        viz || (viz = prev.config.selectedVisualization);
+      setValue((modelData) => {
+        visualizationType || (visualizationType = modelData.config.selectedVisualization);
 
         return {
-          ...prev,
+          ...modelData,
           visualizations: {
-            ...prev.visualizations,
-            [viz]: {
-              ...prev.visualizations[viz],
+            ...modelData.visualizations,
+            [visualizationType]: {
+              ...modelData.visualizations[visualizationType],
               config:
-                typeof config === 'function' ? config(prev.visualizations[viz].config) : config
+                typeof config === 'function'
+                  ? config(modelData.visualizations[visualizationType].config)
+                  : config
             }
           }
         };
       });
     },
 
-    setAxisColumns(
-      columns: (AdBreakdownSpecsColumn | string)[],
+    setVisualizationColumns(
+      axisColumns: (AdBreakdownSpecsColumn | string)[],
       axis: AxisAssignment,
-      viz?: ChartType
+      visualizationType?: ChartType
     ) {
-      setValue((prev) => {
-        viz || (viz = prev.config.selectedVisualization);
+      setValue((modelData) => {
+        visualizationType || (visualizationType = modelData.config.selectedVisualization);
 
         return {
-          ...prev,
+          ...modelData,
           visualizations: {
-            ...prev.visualizations,
-            [viz]: {
-              ...prev.visualizations[viz],
-              columns: updateAxisColumns(prev, columns, axis, viz)
-            }
+            ...modelData.visualizations,
+            [visualizationType]: updateVisualizationAxisColumns({
+              modelData,
+              axisColumns,
+              axis,
+              visualizationType,
+              modelFields
+            })
           },
-          // ensure selected visualization measurements are included in columns
           columns:
             axis === AxisAssignment.Y
-              ? [
-                  ...prev.columns,
-                  ...columns
-                    .map(createBaseColumn)
-                    .filter(
-                      (column) =>
-                        !prev.columns.some(
-                          (tableColumn) => tableColumn.propertyName === column.propertyName
-                        )
-                    )
-                ]
-              : prev.columns
+              ? // ensure selected visualization measurements are included in columns
+                populateColumnsWithVisualizationColumns(modelData.columns, axisColumns)
+              : modelData.columns
         };
       });
     }

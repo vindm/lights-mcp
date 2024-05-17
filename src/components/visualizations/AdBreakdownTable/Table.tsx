@@ -72,7 +72,7 @@ export const Table = React.memo<{
   selectedRowsLimit: number;
   selectedColumnsLimit: number;
   setModelColumns: AdBreakdownModel['setColumns'];
-  setAxisColumns: AdBreakdownModel['setAxisColumns'];
+  setAxisColumns: AdBreakdownModel['setVisualizationColumns'];
   getAxisColumns: AdBreakdownModel['getAxisColumns'];
   setSelectedRows: AdBreakdownModel['setSelectedRows'];
   includeThumbnail: boolean;

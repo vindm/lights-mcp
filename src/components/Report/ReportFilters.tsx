@@ -132,7 +132,7 @@ const useReportFilters = (props: { model: AdBreakdownModel }) => {
         ].columns.find((c) => c.propertyName === 'dateStart');
 
         dateColumn &&
-          model.setAxisColumns(
+          model.setVisualizationColumns(
             [
               {
                 ...dateColumn,

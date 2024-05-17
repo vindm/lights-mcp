@@ -1,4 +1,4 @@
-import { AxisLeft, AxisRendererProps, AxisRight } from '@visx/axis';
+import { AxisLeft, AxisRendererProps, AxisRight, SharedAxisProps } from '@visx/axis';
 import React, { useContext, useEffect, useRef } from 'react';
 import { Dropdown, DropdownProps, FormField, classNames } from '#/packages/ui';
 import { MetricLabelIcon } from '#/src/components/metrics/MetricsList';
@@ -10,20 +10,23 @@ import {
   tickLabelClassName,
   tickLineClassName
 } from '#/src/components/visualizations/utils';
-import {
-  AdBreakdownChartSettingsModel,
-  YAxisType
-} from '#/src/types/AdBreakdownChartSettingsModel';
+import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
+import { AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
 import { ModelField } from '#/src/types/ModelField';
 
-const yAxisComponentByType = {
-  [YAxisType.LEFT]: AxisLeft,
-  [YAxisType.RIGHT]: AxisRight
+const axisComponentByAxisGroup: Record<AxisAssignmentGroup, React.FC<SharedAxisProps<any>>> = {
+  [0]: AxisLeft,
+  [1]: AxisRight
+};
+
+const settingsFieldLabelByAxisGroup: Record<AxisAssignmentGroup, string> = {
+  [0]: 'Left Y-Axis',
+  [1]: 'Right Y-Axis'
 };
 
 export const ChartYAxis: React.FC<
   Partial<Omit<AxisRendererProps<any>, 'label'>> & {
-    type?: YAxisType;
+    type?: AxisAssignmentGroup;
     scale: AxisRendererProps<any>['scale'];
     axisKeys?: string[];
     modelFields?: ModelField[];
@@ -38,7 +41,7 @@ export const ChartYAxis: React.FC<
   }
 > = (props) => {
   const {
-    type = YAxisType.LEFT,
+    type = 0,
     axisKeys,
     modelFields,
     colorScale,
@@ -52,11 +55,11 @@ export const ChartYAxis: React.FC<
     ...rest
   } = props;
 
-  const AxisComponent = yAxisComponentByType[type] || AxisLeft;
+  const AxisComponent = axisComponentByAxisGroup[type] || AxisLeft;
 
   const fields = axisKeys
     ?.map((key) => modelFields?.find((field) => key === field.propertyName))
-    .filter(Boolean);
+    .filter(Boolean) as ModelField[];
 
   const firstFieldLabel = fields?.[0]?.name;
 
@@ -67,7 +70,7 @@ export const ChartYAxis: React.FC<
           key={field.propertyName}
           className={classNames(
             'flex gap-2 items-center',
-            fields.length === 1 && type === YAxisType.RIGHT ? 'flex-row-reverse' : ''
+            fields.length === 1 && type === 1 ? 'flex-row-reverse' : ''
           )}
         >
           {colorScale ? (
@@ -103,8 +106,8 @@ export const ChartYAxis: React.FC<
       />
       <svg
         className={classNames('sticky shrink-0', {
-          'right-0': type === YAxisType.RIGHT,
-          'left-0': type === YAxisType.LEFT
+          'right-0': type === 1,
+          'left-0': type === 0
         })}
         width={width}
         height={height}
@@ -126,15 +129,10 @@ export const ChartYAxis: React.FC<
   );
 };
 
-const settingsFieldLabelByType = {
-  [YAxisType.LEFT]: 'Left Y-Axis',
-  [YAxisType.RIGHT]: 'Right Y-Axis'
-};
-
 const YAxisSettingsDropdown = React.memo(
   (
     props: {
-      type: YAxisType;
+      type: AxisAssignmentGroup;
       settingsModel: AdBreakdownChartSettingsModel;
     } & Omit<DropdownProps, 'type' | 'children'>
   ) => {
@@ -167,7 +165,7 @@ const YAxisSettingsDropdown = React.memo(
         tip={{
           content: 'Axis settings',
           positionStrategy: 'fixed',
-          place: type === YAxisType.LEFT ? 'right' : 'left'
+          place: type === 0 ? 'right' : 'left'
         }}
         {...rest}
         label={
@@ -184,7 +182,7 @@ const YAxisSettingsDropdown = React.memo(
         <FormField
           label={
             <span className={'text-sm font-medium text-gray-600'}>
-              {settingsFieldLabelByType[type]}
+              {settingsFieldLabelByAxisGroup[type]}
             </span>
           }
           className={'p-4 gap-y-4'}

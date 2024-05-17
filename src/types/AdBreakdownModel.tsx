@@ -1,6 +1,7 @@
 import { AxisConfig } from '#/src/types/AdBreakdownChartSettingsModel';
 import { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
-import type { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import { ModelField } from '#/src/types/ModelField';
+import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { AdsAccount } from '#/src/types/Workspace';
 import type { Breakdown } from './Breakdown';
 import { ChartType } from './ChartType';
@@ -79,6 +80,8 @@ export enum AxisAssignment {
   SERIES = 'SERIES'
 }
 
+export type AxisAssignmentGroup = number;
+
 export type Pagination = {
   pageNumber?: number;
   pageSize: number;
@@ -92,6 +95,7 @@ export interface AdBreakdownSpecsVisualization {
 export interface AdBreakdownModel extends AdBreakdownModelSetters {
   id: ContentItem['id'] | ContentItemPublicKey;
   modelData: AdBreakdownSpecs;
+  modelFields?: ModelField[];
   includeThumbnail(): boolean;
   getAxisColumns(axis: AxisAssignment, viz?: ChartType): AdBreakdownSpecsColumn[];
   compileDynamicResultRequestBody(
@@ -128,11 +132,11 @@ export interface AdBreakdownModelSetters {
 
   setColumns(columns: AdBreakdownSpecsColumn[]): void;
 
-  setVisualizations(visualizations: AdBreakdownSpecsVisualization, viz: ChartType): void;
+  setVisualization(visualizations: AdBreakdownSpecsVisualization, viz: ChartType): void;
 
-  setVisualizationsConfig(config: AdBreakdownSpecsVisualization['config'], viz?: ChartType): void;
+  setVisualizationConfig(config: AdBreakdownSpecsVisualization['config'], viz?: ChartType): void;
 
-  setAxisColumns(
+  setVisualizationColumns(
     columns: (AdBreakdownSpecsColumn | string)[],
     axis: AxisAssignment,
     viz?: ChartType

@@ -98,9 +98,9 @@ export const useVisualizationData = (props: {
     (v: MenuKey[]) => {
       _setSelectedColumns(v as string[]);
 
-      model.setAxisColumns(v as string[], AxisAssignment.Y);
+      model.setVisualizationColumns(v as string[], AxisAssignment.Y);
     },
-    [model.setAxisColumns]
+    [model.setVisualizationColumns]
   );
 
   useEffect(() => {

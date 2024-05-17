@@ -6,7 +6,7 @@ import { ColoredCheckbox, ColoredCheckboxProps } from './ColoredCheckbox';
 export const MeasurementSelectionCheckbox: React.FC<
   ColoredCheckboxProps & {
     getAxisColumns: AdBreakdownModel['getAxisColumns'];
-    setAxisColumns: AdBreakdownModel['setAxisColumns'];
+    setAxisColumns: AdBreakdownModel['setVisualizationColumns'];
     selectedColumns: string[];
     isLoading?: boolean;
     itemId: string;

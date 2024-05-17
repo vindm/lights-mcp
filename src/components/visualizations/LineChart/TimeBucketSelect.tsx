@@ -41,7 +41,7 @@ export const TimeBucketSelect: React.FC<{
         setTimeBucket(timeBucket as TimeBucket);
 
         seriesColumn &&
-          model.setAxisColumns(
+          model.setVisualizationColumns(
             [
               {
                 ...seriesColumn,

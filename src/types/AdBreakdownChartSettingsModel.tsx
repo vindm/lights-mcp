@@ -1,6 +1,7 @@
-import { IAxisKeyOption } from '#/src/components/visualizations/Chart/settings/createAxisKeyOptions';
 import { IScaleTypeOption } from '#/src/components/visualizations/Chart/settings/scaleTypeOptions';
-import { AxisSettingsModelValue } from '#/src/hooks/AdBreakdownModel/initAxisSettingsModelValue';
+import { AxisSettingsModelValue } from '#/src/hooks/AdBreakdownModel/initVisualizationConfig';
+import { IAxisKeyOption } from '#/src/hooks/AdBreakdownModel/utils/createAxisKeyOptions';
+import { AxisAssignment, AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
 
 type AxisKey = string;
 
@@ -8,16 +9,6 @@ export enum AxisScaleType {
   LINEAR = 'linear',
   LOG = 'log',
   CLUSTERED = 'clustered'
-}
-
-export enum YAxisType {
-  LEFT = 'left',
-  RIGHT = 'right'
-}
-
-export enum XAxisType {
-  TOP = 'top',
-  BOTTOM = 'bottom'
 }
 
 export interface YAxisConfig {
@@ -33,14 +24,17 @@ export interface XAxisConfig {
   thumbnails: boolean | undefined;
 }
 
-export enum AxisType {
-  X = 'xAxis',
-  Y = 'yAxis'
+export interface SeriesAxisConfig {
+  keys: string[] | undefined;
+  scale: AxisScaleType;
+  guidelines: boolean | undefined;
+  thumbnails: boolean | undefined;
 }
 
 export interface AxisConfig {
-  [AxisType.Y]: Record<YAxisType, YAxisConfig>;
-  [AxisType.X]: Record<XAxisType, XAxisConfig>;
+  [AxisAssignment.Y]: Record<AxisAssignmentGroup, YAxisConfig>;
+  [AxisAssignment.X]: Record<AxisAssignmentGroup, XAxisConfig>;
+  [AxisAssignment.SERIES]: Record<AxisAssignmentGroup, SeriesAxisConfig>;
 }
 
 export interface AdBreakdownChartSettingsModel {
@@ -48,14 +42,14 @@ export interface AdBreakdownChartSettingsModel {
 
   yAxisKeyOptions: IAxisKeyOption[];
   yAxisScaleOptions: IScaleTypeOption[];
-  handleYAxisKeysChange: (type: YAxisType, val: AxisKey[]) => void;
-  handleYAxisScaleChange: (type: YAxisType, val: AxisScaleType) => void;
-  handleYAxisGuidelinesChange: (type: YAxisType, val: boolean) => void;
+  handleYAxisKeysChange: (type: AxisAssignmentGroup, val: AxisKey[]) => void;
+  handleYAxisScaleChange: (type: AxisAssignmentGroup, val: AxisScaleType) => void;
+  handleYAxisGuidelinesChange: (type: AxisAssignmentGroup, val: boolean) => void;
 
   xAxisKeyOptions: IAxisKeyOption[];
   xAxisScaleOptions: IScaleTypeOption[];
-  handleXAxisKeysChange: (type: XAxisType, val: AxisKey[]) => void;
-  handleXAxisScaleChange: (type: XAxisType, val: AxisScaleType) => void;
-  handleXAxisGuidelinesChange: (type: XAxisType, val: boolean) => void;
-  handleXAxisThumbnailsChange: (type: XAxisType, val: boolean) => void;
+  handleXAxisKeysChange: (type: AxisAssignmentGroup, val: AxisKey[]) => void;
+  handleXAxisScaleChange: (type: AxisAssignmentGroup, val: AxisScaleType) => void;
+  handleXAxisGuidelinesChange: (type: AxisAssignmentGroup, val: boolean) => void;
+  handleXAxisThumbnailsChange: (type: AxisAssignmentGroup, val: boolean) => void;
 }

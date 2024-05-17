@@ -15,12 +15,8 @@ import { ChartYAxis } from '#/src/components/visualizations/Chart/ChartYAxis';
 import { createYScale } from '#/src/components/visualizations/Chart/scale/createYScale';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
-import {
-  AdBreakdownChartSettingsModel,
-  AxisType,
-  XAxisType,
-  YAxisType
-} from '#/src/types/AdBreakdownChartSettingsModel';
+import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
+import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
 import { AdsAccount } from '#/src/types/Workspace';
 
@@ -87,14 +83,14 @@ export const BarChartLayout = React.memo(
       return null;
     }
 
-    const topAxisSettings = settingsModel.modelValue[AxisType.X][XAxisType.TOP] || {};
-    const leftAxisSettings = settingsModel.modelValue[AxisType.Y][YAxisType.LEFT] || {};
-    const rightAxisSettings = settingsModel.modelValue[AxisType.Y][YAxisType.RIGHT] || {};
+    const leftAxisSettings = settingsModel.modelValue[AxisAssignment.Y][0] || {};
+    const rightAxisSettings = settingsModel.modelValue[AxisAssignment.Y][1] || {};
+    const bottomAxisSettings = settingsModel.modelValue[AxisAssignment.X][0] || {};
 
     const firstYLeftAxisKey = leftAxisSettings.keys?.[0];
     const firstYRightAxisKey = rightAxisSettings.keys?.[0];
 
-    const includeThumbnail = initialIncludeThumbnail && Boolean(topAxisSettings.thumbnails);
+    const includeThumbnail = initialIncludeThumbnail && Boolean(bottomAxisSettings.thumbnails);
 
     const margin = {
       top: firstYLeftAxisKey || firstYRightAxisKey ? 54 : 42,
@@ -161,7 +157,7 @@ export const BarChartLayout = React.memo(
               left={margin.left}
               width={margin.left}
               height={height}
-              type={YAxisType.LEFT}
+              type={0}
               axisKeys={leftAxisSettings.keys}
               modelFields={modelFields}
               colorScale={colorScale}
@@ -195,8 +191,9 @@ export const BarChartLayout = React.memo(
                 yRightScale={
                   firstYRightAxisKey && rightAxisSettings.guidelines && yScale[firstYRightAxisKey]
                 }
-                xBottomScale={topAxisSettings.guidelines && xScale}
+                xBottomScale={bottomAxisSettings.guidelines && xScale}
               />
+
               <BarChartHorizontal
                 left={0}
                 top={margin.top}
@@ -235,7 +232,7 @@ export const BarChartLayout = React.memo(
               left={0}
               width={margin.right}
               height={height}
-              type={YAxisType.RIGHT}
+              type={1}
               axisKeys={rightAxisSettings.keys}
               modelFields={modelFields}
               colorScale={colorScale}
