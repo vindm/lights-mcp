@@ -1,15 +1,18 @@
 import { Group } from '@visx/group';
 import { AnyScaleBand } from '@visx/shape/lib/types';
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import React from 'react';
 import { classNames } from '#/packages/ui';
 import AdvancedBarGroup from '#/src/components/visualizations/BarChart/AdvancedBarGroup';
 import { BarGroupTooltip } from '#/src/components/visualizations/BarChart/BarGroupTooltip';
-import { MotionBar } from '#/src/components/visualizations/BarChart/MotionBar';
+import { BarLabel, MotionBar } from '#/src/components/visualizations/BarChart/MotionBar';
+import { MotionBarClipPath } from '#/src/components/visualizations/BarChart/MotionBarClipPath';
+import { MotionBarStack } from '#/src/components/visualizations/BarChart/MotionBarStack';
 import { useBarsTooltip } from '#/src/components/visualizations/BarChart/useBarsTooltip';
-import { getFieldLabel } from '#/src/components/visualizations/BarChart/utils';
+import { drawBar, getFieldLabel } from '#/src/components/visualizations/BarChart/utils';
 import { SvgElementProps } from '#/src/components/visualizations/Chart/types';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
+import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import { ModelField } from '#/src/types/ModelField';
 import { AdsAccount } from '#/src/types/Workspace';
 
@@ -65,6 +68,8 @@ export const BarChartHorizontal: React.FC<
     handleBarsPointerMove
   } = useBarsTooltip();
 
+  const adsAccount = useWorkspaceAdsAccount(adsAccountId);
+
   return (
     <>
       <svg
@@ -103,63 +108,50 @@ export const BarChartHorizontal: React.FC<
                 };
 
                 return (
-                  <Group
-                    key={`bar-group-${barGroup.index}-${xKey}`}
+                  <g
+                    key={barGroup.key}
+                    id={`bar-group-${barGroup.index}-${xKey}`}
                     className={'cursor-pointer group/bars'}
-                    left={barGroup.x0}
                     pointerEvents={'bounding-box'}
                     onPointerMove={handlePointerMove}
                     onPointerLeave={hideTooltip}
                     onClick={() => openData?.(data[barGroupIndex])}
                   >
                     <BarGroupOverlay
-                      left={0}
+                      left={barGroup.x0}
                       top={0 - top - 1}
                       width={xBandwidth}
                       height={height + 2}
                     />
-                    {/*<MotionBar*/}
-                    {/*  key={`bar-group-${barGroupIndex}`}*/}
-                    {/*  x={0}*/}
-                    {/*  y={0}*/}
-                    {/*  width={xBandwidth}*/}
-                    {/*  height={height}*/}
-                    {/*  index={barGroup.index}*/}
-                    {/*  radius={16}*/}
-                    {/*>*/}
-                    <AnimatePresence>
-                      {barGroup.bars.map((bar, barIndex) => {
-                        const index = barGroupIndex * keys.length + barIndex;
 
-                        console.log(bar, index);
+                    {barGroup.barStacks.map((stack, stackIndex) => {
+                      const index = barGroup.index * barGroup.barStacks.length + (stackIndex + 1);
 
-                        return (
-                          <MotionBar
-                            key={`bar-group-${barGroupIndex}-${barIndex}`}
-                            x={bar.x}
-                            y={bar.y}
-                            yMax={yMax}
-                            index={index}
-                            label={
-                              showPlaceholder || typeof bar.groupValue === 'undefined'
-                                ? undefined
-                                : getFieldLabel(bar.key, bar.groupValue, modelFields)
-                            }
-                            className={
-                              showPlaceholder
-                                ? `animate-pulse`
-                                : `group-hover/bars:drop-shadow-[0_1px_1px_rgba(0,0,0,0.15)]`
-                            }
-                            color={bar.color}
-                            width={bar.width}
-                            height={bar.height}
-                            radius={0}
-                          />
-                        );
-                      })}
-                    </AnimatePresence>
-                    {/*</MotionBar>*/}
-                  </Group>
+                      return (
+                        <MotionBarStack
+                          key={stack.key}
+                          index={index}
+                          yMax={yMax}
+                          x={stack.x}
+                          y={stack.y}
+                          width={stack.width}
+                          height={stack.height}
+                          bars={stack.bars}
+                          loading={showPlaceholder}
+                          label={
+                            showPlaceholder
+                              ? undefined
+                              : getFieldLabel(
+                                  stack.bars[0].key,
+                                  stack.value,
+                                  modelFields,
+                                  adsAccount?.currency
+                                )
+                          }
+                        />
+                      );
+                    })}
+                  </g>
                 );
               })
             }

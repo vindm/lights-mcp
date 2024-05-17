@@ -13,6 +13,8 @@ import {
 } from '#/src/types/AdBreakdownChartSettingsModel';
 import {
   AdBreakdownModel,
+  AdBreakdownSpecs,
+  AdBreakdownSpecsVisualization,
   AxisAssignment,
   AxisAssignmentGroup
 } from '#/src/types/AdBreakdownModel';
@@ -105,11 +107,12 @@ import {
 
 export const useChartSettingsModel = (props: {
   model: AdBreakdownModel;
+  visualization: AdBreakdownSpecsVisualization;
 }): AdBreakdownChartSettingsModel => {
-  const { model } = props;
+  const { model, visualization } = props;
   const { data: modelFields } = useModelFieldsQuery(model.modelData.config?.adsAccountId);
 
-  const { config = {} as AxisConfig, columns } = getVisualizationConfig(model.modelData);
+  const { config = {} as AxisConfig, columns } = visualization;
   const visualizationType = model.modelData.config.selectedVisualization;
 
   const includeThumbnail = model.includeThumbnail();

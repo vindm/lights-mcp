@@ -49,7 +49,8 @@ export const BarChart = (
     yAxisColumns,
     selectedRows,
     selectedColumns,
-    setSelectedColumns
+    setSelectedColumns,
+    visualization
   } = useVisualizationData({
     model,
     disabled
@@ -68,7 +69,7 @@ export const BarChart = (
     visualization: selectedVisualization
   });
 
-  const settingsModel = useChartSettingsModel({ model });
+  const settingsModel = useChartSettingsModel({ model, visualization });
   const leftAxisKeys = settingsModel.modelValue[AxisAssignment.Y][0]?.keys;
   const rightAxisKeys = settingsModel.modelValue[AxisAssignment.Y][1]?.keys;
 
@@ -86,6 +87,8 @@ export const BarChart = (
 
   const colorScale = showPlaceholder ? placeholderColorScale : selectedColumnColorScale;
   const xColorScale = showPlaceholder ? placeholderColorScale : selectedRowColorScale;
+
+  console.log(yAxisColumns, keyGroups, leftAxisKeys, rightAxisKeys);
 
   return (
     <ChartLayout

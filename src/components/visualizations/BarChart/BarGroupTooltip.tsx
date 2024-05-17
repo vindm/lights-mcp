@@ -30,7 +30,7 @@ export const BarGroupTooltip: React.FC<{
       thumbnailUrl={tooltipData?.thumbnailUrl}
     >
       <MetricsList
-        items={tooltipData?.barGroup.bars}
+        items={tooltipData?.barGroup?.barStacks?.map((stack) => stack.bars).flat()}
         adsAccountId={adsAccountId}
         colorScale={colorScale}
       />

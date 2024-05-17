@@ -31,3 +31,23 @@ export const getFieldLabel = (
 
   return formatValueShort(value, format, currency);
 };
+
+export interface DrawBarProps {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  radius: number;
+}
+
+export function drawBar(props: DrawBarProps) {
+  const { x, y, width, height, radius = 0 } = props;
+  const finalRadius = Math.min(Math.min(radius, height), width / 3);
+
+  return `M${x} ${y + finalRadius}
+           A${finalRadius} ${radius} 0 0 1 ${x + finalRadius} ${y}
+           H${x + width}
+           V${y + height}
+           H${x}
+           V${y + finalRadius}`;
+}

@@ -96,67 +96,67 @@ export default function AdvancedBarGroup<
   ...restProps
 }: AddSVGProps<BarGroupProps<Datum, Key, X0Scale, X1Scale>, SVGRectElement>) {
   const barWidth = getBandwidth(x1Scale);
+  const minScaledValue = 4;
 
   const barGroups: BarGroupType<Key>[] = data.map((group, i) => ({
     index: i,
+    key: x0(group),
     x0: x0Scale(x0(group))!,
+    width: barWidth,
+    barStacks: keyGroups.map((keyGroup, j) => {
+      let lastY = 0;
 
-    bars: keyGroups
-      .map((keyGroup, j) => {
-        let lastY = 0;
-        const groupValue = keyGroup.reduce((acc, key) => acc + group[key] || 0, 0);
+      const barX = x0Scale(x0(group)) + x1Scale(keyGroups[j][0]) || 0;
 
-        return keyGroup.map((key, k) => {
-          console.log(key, group[key], yScale);
-          const value = group[key] || 0;
-          const scaledValue = yScale[key]?.(value) || 0;
-          const minHeight = value === 0 ? 1 : 2;
+      const extra = keyGroup.reduce((acc, key) => {
+        const scaledValue = yScale[key]?.(group[key] || 0) || 0;
 
-          const barX = x1Scale(keyGroups[j][0]) || 0;
+        return acc + (scaledValue === 0 ? 1 : Math.max(0, minScaledValue - (height - scaledValue)));
+      }, 0);
 
-          const barY =
-            (height - scaledValue < minHeight ? height - minHeight : scaledValue) - lastY;
-          const barHeight = Math.max(height - scaledValue, minHeight);
+      const bars = keyGroup.map((key, k) => {
+        const scale = yScale[key];
+        const normalizedScale = scale?.copy().range([scale.range()[0] + extra, scale.range()[1]]);
 
-          lastY += barHeight;
+        const value = group[key] || 0;
+        const scaledY = scale?.(value) || 0;
 
-          return {
-            key,
-            value,
-            groupValue: k === keyGroup.length - 1 ? groupValue : undefined,
-            width: barWidth,
-            x: barX,
-            y: barY,
-            color: color(key, j),
-            height: barHeight
-          };
-        });
-      })
-      .flat()
+        const finalScaledY =
+          height - scaledY < minScaledValue
+            ? height - minScaledValue
+            : normalizedScale?.(value) || 0;
 
-    // bars: keyGroups.map((key, j) => {
-    //   const value = group[key] || 0;
-    //   const scaledValue = yScale[key](value) || 0;
-    //   const minHeight = 2;
-    //
-    //   const barX = x1Scale(keyGroups[j][0]) || 0;
-    //
-    //   const barY = height - scaledValue < minHeight ? height - minHeight : scaledValue;
-    //   const barHeight = Math.max(height - scaledValue, minHeight);
-    //
-    //   console.log({ value, scaledValue, height, barY, barHeight });
-    //
-    //   return {
-    //     index: j,
-    //     key,
-    //     value,
-    //     width: barWidth,
-    //     x: barX,
-    //     y: barY,
-    //     color: color(key, j),
-    //     height: barHeight
-    //   };
-    // })
+        const barHeight = Math.max(height - finalScaledY, minScaledValue);
+        const barExtraHeight = barHeight - (height - finalScaledY);
+
+        const barY = finalScaledY - barExtraHeight - lastY;
+
+        lastY += barHeight;
+
+        return {
+          key,
+          value,
+          x: barX,
+          y: barY,
+          width: barWidth,
+          height: barHeight,
+          color: color(key, j)
+        };
+      });
+
+      const stackHeight = height - Math.min(...bars.map((bar) => bar.y));
+      const stackValue = bars.reduce((acc, bar) => acc + bar.value, 0);
+
+      return {
+        x: barX,
+        y: height - stackHeight,
+        key: j,
+        width: barWidth,
+        height: stackHeight,
+        value: stackValue,
+        bars
+      };
+    })
   }));
 
   if (children) {

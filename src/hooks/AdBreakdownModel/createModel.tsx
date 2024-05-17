@@ -77,21 +77,23 @@ export function createModel(
         );
 
         const nextVisualizations = (Object.keys(modelData.visualizations) as ChartType[]).reduce(
-          (acc, visualizationType) => ({
-            ...acc,
-            [visualizationType]: updateVisualizationAxisColumns({
-              modelData,
-              modelFields,
-              visualizationType,
-              axis: visualizationDeclarations[visualizationType].breakdownAxis,
-              axisColumns: [
-                createColumn(
-                  breakdown,
-                  visualizationDeclarations[visualizationType].breakdownAxis
-                ) as AdBreakdownSpecsColumn
-              ]
-            })
-          }),
+          (acc, visualizationType) => {
+            return {
+              ...acc,
+              [visualizationType]: updateVisualizationAxisColumns({
+                modelData,
+                modelFields,
+                visualizationType,
+                axis: visualizationDeclarations[visualizationType].breakdownAxis,
+                axisColumns: [
+                  createColumn(
+                    breakdown,
+                    visualizationDeclarations[visualizationType].breakdownAxis
+                  ) as AdBreakdownSpecsColumn
+                ]
+              })
+            };
+          },
           {} as AdBreakdownSpecs['visualizations']
         );
 

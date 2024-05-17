@@ -1,5 +1,6 @@
 import { TickFormatter } from '@visx/axis';
 import { scaleTime } from '@visx/scale';
+import { setHours, setMinutes, setSeconds } from 'date-fns';
 import React from 'react';
 import { ChartAxisGuidelines } from '#/src/components/visualizations/Chart/ChartAxisGuidelines';
 import { ChartYAxis } from '#/src/components/visualizations/Chart/ChartYAxis';
@@ -58,8 +59,8 @@ export const LineChartLayout = (
     colorScale
   } = props;
 
-  const topAxisSettings = settingsModel.modelValue[AxisAssignment.X][0] || {};
   const leftAxisSettings = settingsModel.modelValue[AxisAssignment.Y][0] || {};
+  const bottomAxisSettings = settingsModel.modelValue[AxisAssignment.X][0] || {};
 
   const firstYLeftAxisKey = leftAxisSettings.keys?.[0];
 
@@ -76,7 +77,7 @@ export const LineChartLayout = (
   const keys = (showPlaceholder ? placeholder.keys : loadedKeys) as string[];
   const data: Data[] = (showPlaceholder ? placeholder.data : loadedData).map((item: Data) => ({
     ...item,
-    [xKey]: new Date(item[xKey]).getTime()
+    [xKey]: setSeconds(setMinutes(setHours(new Date(item[xKey]), 0), 0), 0).getTime()
   }));
 
   const series: Series[] = keys.map((k) => {
@@ -97,10 +98,12 @@ export const LineChartLayout = (
   );
 
   const margin = { top: 54, bottom: 40, left: 45, right: hoveredCircleWidth };
-  const dynamicWidth = Math.max(
-    Math.max(keys.length * tickWidth + margin.right, width - margin.left),
-    keys.length * 100 + (keys.length - 1) * 24
-  );
+  const dynamicWidth =
+    Math.max(
+      Math.max(keys.length * tickWidth + margin.right, width - margin.left),
+      keys.length * 100 + (keys.length - 1) * 24
+    ) +
+    hoveredCircleWidth / 2;
   const footerHeight = includeThumbnail ? 102 : 65;
   const dynamicHeight = height - footerHeight;
 
@@ -158,14 +161,18 @@ export const LineChartLayout = (
           />
         ) : null}
 
-        <div className={'overflow-x-auto relative z-10'}>
+        <div
+          className={'overflow-x-auto relative z-50'}
+          style={{ marginLeft: `-${hoveredCircleWidth / 2}px` }}
+        >
           <ChartAxisGuidelines
-            left={0}
+            left={hoveredCircleWidth / 2}
             top={margin.top}
-            width={xMax}
-            height={height}
+            width={dynamicWidth}
+            height={dynamicHeight - margin.bottom}
             yLeftScale={leftAxisSettings.guidelines && yScale}
-            xBottomScale={topAxisSettings.guidelines && xScale}
+            xBottomScale={bottomAxisSettings.guidelines && xScale}
+            xBottomNumTicks={xDomain}
           />
           <LineChartBody
             data={data}

@@ -75,7 +75,7 @@ export const LineChartBody = (props: { adsAccount: AdsAccount }) => {
       >
         <AxisBottom
           scale={xScale}
-          top={yMax + margin.top}
+          top={dynamicHeight - margin.bottom}
           left={hoveredCircleWidth / 2}
           axisLineClassName={axisLineClassName}
           tickLineProps={{ className: tickLineClassName }}
@@ -97,7 +97,7 @@ export const LineChartBody = (props: { adsAccount: AdsAccount }) => {
           }}
         />
 
-        <Group top={margin.top} left={8}>
+        <Group top={margin.top} left={hoveredCircleWidth / 2}>
           {series.map((s, i) => {
             return (
               <LinePath

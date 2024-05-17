@@ -71,7 +71,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel }) => {
 
   const colorScale = showPlaceholder ? placeholderColorScale : selectedRowColorScale;
 
-  const settingsModel = useChartSettingsModel({ model });
+  const settingsModel = useChartSettingsModel({ model, visualization });
 
   const xKey = xAxisColumns?.[0] || loadedBreakdown;
 
