@@ -1,14 +1,14 @@
+import { TrashIcon } from '@heroicons/react/24/outline';
 import React from 'react';
 import { Controller } from 'react-hook-form';
-import { TrashIcon } from '@heroicons/react/24/outline';
-import { Button, classNames, DropdownButtonProps } from '#/packages/ui';
-import type { AdsAccount } from '#/src/types/Workspace';
+import { Button, DropdownButtonProps, classNames } from '#/packages/ui';
 import type { AdBreakdownSpecsFilterCondition } from '#/src/types/AdBreakdownModel';
+import type { AdsAccount } from '#/src/types/Workspace';
 import {
   ComparisonOperatorControl,
   ConjunctionOperatorControl,
   PropertyControl,
-  ValueControl
+  ValueController
 } from './controls';
 
 export const AdBreakdownFilterCondition: React.FC<{
@@ -87,18 +87,12 @@ export const AdBreakdownFilterCondition: React.FC<{
         />
       </div>
 
-      <Controller
+      <ValueController
         name={`conditions.${index}.value`}
         control={control}
         rules={{ required: true }}
-        render={({ field }) => (
-          <ValueControl
-            className={'w-[132px] shrink-0 grow-0 font-medium'}
-            propertyName={propertyName}
-            adsAccountId={adsAccountId}
-            {...field}
-          />
-        )}
+        propertyName={propertyName}
+        adsAccountId={adsAccountId}
       />
 
       {conditions.length > 1 ? (

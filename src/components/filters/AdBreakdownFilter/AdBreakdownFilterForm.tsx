@@ -1,10 +1,10 @@
-import React, { useCallback, useEffect } from 'react';
 import { PlusIcon } from '@heroicons/react/20/solid';
+import React, { useCallback, useEffect } from 'react';
 import { Button } from '#/packages/ui';
-import { AdsAccount } from '#/src/types/Workspace';
 import { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
-import { useAdBreakdownFilters } from './useAdBreakdownFilters';
+import { AdsAccount } from '#/src/types/Workspace';
 import { AdBreakdownFilterCondition } from './AdBreakdownFilterCondition';
+import { useAdBreakdownFilters } from './useAdBreakdownFilters';
 
 export const AdBreakdownFilterForm: React.FC<{
   value?: AdBreakdownSpecsFilter;
@@ -27,10 +27,11 @@ export const AdBreakdownFilterForm: React.FC<{
     cancelChanges,
     applyChanges
   } = useAdBreakdownFilters({
+    adsAccountId,
     value,
     onChange: useCallback(
-      (...args) => {
-        onChange(...args);
+      (value) => {
+        onChange(value);
         setIsOpen(false);
       },
       [onChange]
@@ -46,18 +47,20 @@ export const AdBreakdownFilterForm: React.FC<{
   return (
     <form className='flex flex-col p-4 gap-y-4' onSubmit={applyChanges}>
       <div className={'flex flex-col gap-y-3'}>
-        {watch('conditions').map((it, index: number) => (
-          <AdBreakdownFilterCondition
-            key={[it.propertyName, it.operator, index].join('')}
-            index={index}
-            value={it.propertyName}
-            watch={watch}
-            control={control}
-            adsAccountId={adsAccountId}
-            removeCondition={removeCondition}
-            onSubOpenChange={setIsSubOpen}
-          />
-        ))}
+        {watch('conditions').map((it, index: number) => {
+          return (
+            <AdBreakdownFilterCondition
+              key={[it.propertyName, it.operator, index].join('')}
+              index={index}
+              value={it.propertyName}
+              watch={watch}
+              control={control}
+              adsAccountId={adsAccountId}
+              removeCondition={removeCondition}
+              onSubOpenChange={setIsSubOpen}
+            />
+          );
+        })}
       </div>
 
       <div className='flex justify-between items-center gap-3 content-baseline'>
