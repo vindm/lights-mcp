@@ -1,8 +1,8 @@
 'use client';
+import { XMarkIcon } from '@heroicons/react/24/outline';
 import React, { useEffect } from 'react';
 import { Button, Input, InputProps } from 'react-aria-components';
 import { mergeRefs } from 'react-merge-refs';
-import { XMarkIcon } from '@heroicons/react/24/outline';
 import { classNames } from '../../utils/classNames';
 
 export type TextInputProps = Omit<InputProps, 'size'> & {
