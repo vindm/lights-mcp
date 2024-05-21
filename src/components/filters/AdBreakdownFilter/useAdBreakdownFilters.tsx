@@ -1,9 +1,16 @@
 import { useCallback, useEffect, useMemo } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
+import {
+  formatPercentageValue,
+  parsePercentageValue
+} from '#/src/components/filters/AdBreakdownFilter/controls/PercentageValueController';
+import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownSpecsFilterCondition } from '#/src/types/AdBreakdownModel';
+import { FieldRenderFormat, ModelField } from '#/src/types/ModelField';
+import { AdsAccount } from '#/src/types/Workspace';
 import { BREAKDOWN_FIELDS } from './constants';
 import { STRING_COMPARISON } from './enums';
-import { AdBreakdownSpecsFilterCondition } from '#/src/types/AdBreakdownModel';
 
 const defaultValue: AdBreakdownSpecsFilter = {
   operator: 'AND',
@@ -15,12 +22,74 @@ const defaultValue: AdBreakdownSpecsFilter = {
     }
   ]
 };
+const parsersByRenderFormat: Partial<
+  Record<FieldRenderFormat, (value: AdBreakdownSpecsFilterCondition['value']) => any>
+> = {
+  [FieldRenderFormat.PERCENTAGE]: parsePercentageValue
+};
+const formattersByRenderFormat: Partial<
+  Record<FieldRenderFormat, (value: AdBreakdownSpecsFilterCondition['value']) => any>
+> = {
+  [FieldRenderFormat.PERCENTAGE]: formatPercentageValue
+};
+const parseValue = (props: { value?: AdBreakdownSpecsFilter; modelFields?: ModelField[] }) => {
+  const { value, modelFields = [] } = props;
+
+  return {
+    ...(value || {}),
+    conditions: (value?.conditions || []).map((condition) => {
+      const field = modelFields.find(
+        (modelField) => modelField.propertyName === condition.propertyName
+      );
+
+      const parse = field && parsersByRenderFormat[field.renderFormat];
+
+      return {
+        ...condition,
+        value: parse ? parse(condition.value) : condition.value
+      };
+    })
+  };
+};
+
+const formatValue = (props: { value: AdBreakdownSpecsFilter; modelFields?: ModelField[] }) => {
+  const { value, modelFields = [] } = props;
+
+  return {
+    ...value,
+    conditions: (value.conditions || []).map((condition) => {
+      const field = modelFields.find(
+        (modelField) => modelField.propertyName === condition.propertyName
+      );
+
+      const format = field && formattersByRenderFormat[field.renderFormat];
+
+      return {
+        ...condition,
+        value: format ? format(condition.value) : condition.value
+      };
+    })
+  };
+};
 
 export const useAdBreakdownFilters = (props: {
   value?: AdBreakdownSpecsFilter;
   onChange: (value: AdBreakdownSpecsFilter) => void;
+  adsAccountId?: AdsAccount['id'];
 }) => {
-  const { value, onChange } = props;
+  const { value, adsAccountId, onChange } = props;
+
+  const { data: modelFields } = useModelFieldsQuery(adsAccountId);
+
+  const normalizedValue = useMemo(
+    () =>
+      value &&
+      parseValue({
+        value,
+        modelFields
+      }),
+    [value, modelFields]
+  );
 
   const {
     control,
@@ -28,14 +97,14 @@ export const useAdBreakdownFilters = (props: {
     reset,
     watch,
     handleSubmit,
-    formState: { isValid, isSubmitting, isSubmitted }
+    formState: { isValid, isSubmitting, isSubmitted, errors }
   } = useForm<AdBreakdownSpecsFilter>({
     defaultValues: useMemo(
       () => ({
         ...defaultValue,
-        ...(value || {})
+        ...(normalizedValue || {})
       }),
-      [defaultValue, value]
+      [defaultValue, normalizedValue]
     )
   });
 
@@ -62,18 +131,26 @@ export const useAdBreakdownFilters = (props: {
     [remove]
   );
 
-  const applyChanges = useMemo(() => handleSubmit(onChange), [handleSubmit, onChange]);
+  const applyChanges = useMemo(
+    () =>
+      handleSubmit((value) => {
+        const formattedValue = formatValue({ value, modelFields });
+
+        onChange?.(formattedValue);
+      }),
+    [handleSubmit, onChange, modelFields]
+  );
 
   const cancelChanges = useCallback(() => {
     reset({
       ...defaultValue,
-      ...(value || {})
+      ...(normalizedValue || {})
     });
-  }, [value]);
+  }, [normalizedValue]);
 
   useEffect(() => {
     cancelChanges();
-  }, [value]);
+  }, [normalizedValue]);
 
   return {
     isValid,
@@ -82,6 +159,7 @@ export const useAdBreakdownFilters = (props: {
     watch,
     control,
     register,
+    errors,
     addCondition,
     removeCondition,
     applyChanges,
