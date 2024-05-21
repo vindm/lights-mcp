@@ -7,7 +7,7 @@ import {
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownSpecsFilterCondition } from '#/src/types/AdBreakdownModel';
-import { FieldRenderFormat } from '#/src/types/ModelField';
+import { FieldRenderFormat, ModelField } from '#/src/types/ModelField';
 import { AdsAccount } from '#/src/types/Workspace';
 import { BREAKDOWN_FIELDS } from './constants';
 import { STRING_COMPARISON } from './enums';
@@ -22,23 +22,27 @@ const defaultValue: AdBreakdownSpecsFilter = {
     }
   ]
 };
-const parsersByRenderFormat = {
+const parsersByRenderFormat: Partial<
+  Record<FieldRenderFormat, (value: AdBreakdownSpecsFilterCondition['value']) => any>
+> = {
   [FieldRenderFormat.PERCENTAGE]: parsePercentageValue
 };
-const formattersByRenderFormat = {
+const formattersByRenderFormat: Partial<
+  Record<FieldRenderFormat, (value: AdBreakdownSpecsFilterCondition['value']) => any>
+> = {
   [FieldRenderFormat.PERCENTAGE]: formatPercentageValue
 };
-const parseValue = (props) => {
-  const { value, modelFields } = props;
+const parseValue = (props: { value?: AdBreakdownSpecsFilter; modelFields?: ModelField[] }) => {
+  const { value, modelFields = [] } = props;
 
   return {
-    ...value,
-    conditions: value.conditions.map((condition) => {
+    ...(value || {}),
+    conditions: (value?.conditions || []).map((condition) => {
       const field = modelFields.find(
         (modelField) => modelField.propertyName === condition.propertyName
       );
 
-      const parse = parsersByRenderFormat[field.renderFormat];
+      const parse = field && parsersByRenderFormat[field.renderFormat];
 
       return {
         ...condition,
@@ -48,17 +52,17 @@ const parseValue = (props) => {
   };
 };
 
-const formatValue = (props) => {
-  const { value, modelFields } = props;
+const formatValue = (props: { value: AdBreakdownSpecsFilter; modelFields?: ModelField[] }) => {
+  const { value, modelFields = [] } = props;
 
   return {
     ...value,
-    conditions: value.conditions.map((condition) => {
+    conditions: (value.conditions || []).map((condition) => {
       const field = modelFields.find(
         (modelField) => modelField.propertyName === condition.propertyName
       );
 
-      const format = formattersByRenderFormat[field.renderFormat];
+      const format = field && formattersByRenderFormat[field.renderFormat];
 
       return {
         ...condition,

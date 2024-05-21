@@ -18,7 +18,7 @@ export const AdBreakdownFilterCondition: React.FC<{
   control: any;
   watch: any;
   removeCondition: (index: number) => void;
-  onSubOpenChange: (isOpen: boolean) => void;
+  onSubOpenChange?: (isOpen: boolean) => void;
 }> = (props) => {
   const {
     value: propertyName,

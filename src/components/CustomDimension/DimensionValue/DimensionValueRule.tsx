@@ -1,10 +1,10 @@
-import React from 'react';
-import { Button, classNames } from '#/packages/ui';
-import { Controller } from 'react-hook-form';
 import { PlusIcon } from '@heroicons/react/20/solid';
+import React from 'react';
+import { Controller } from 'react-hook-form';
+import { Button, ButtonProps, classNames } from '#/packages/ui';
 import { AdAccountSelect } from '#/src/components/filters/AdAccountSelect';
-import { RemoveFieldButton } from '../RemoveFieldButton';
 import { DimensionValueRuleFilters } from './DimensionValueRuleFilters';
+import { RemoveFieldButton } from '../RemoveFieldButton';
 
 export const DimensionValueRule = (props) => {
   const { name, index, control, watch, remove } = props;
@@ -69,7 +69,7 @@ export const DimensionValueRule = (props) => {
   );
 };
 
-export const AddRuleButton = (props) => (
+export const AddRuleButton = (props: ButtonProps) => (
   <Button
     color={'tertiary'}
     size='sm'

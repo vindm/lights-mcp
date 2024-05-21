@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
 import { PlusIcon } from '@heroicons/react/20/solid';
-import { Button, classNames, Dropdown, DropdownProps } from '#/packages/ui';
-import { AdsAccount } from '#/src/types/Workspace';
-import { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
-import { useAdBreakdownFilters } from '#/src/components/filters/AdBreakdownFilter/useAdBreakdownFilters';
-import { useFilterConditionsLabels } from '#/src/components/filters/AdBreakdownFilter/AdBreakdownFilterLabel';
+import React, { useState } from 'react';
+import { Button, Dropdown, DropdownProps, classNames } from '#/packages/ui';
 import { AdBreakdownFilterCondition } from '#/src/components/filters/AdBreakdownFilter/AdBreakdownFilterCondition';
+import { useFilterConditionsLabels } from '#/src/components/filters/AdBreakdownFilter/AdBreakdownFilterLabel';
+import { useAdBreakdownFilters } from '#/src/components/filters/AdBreakdownFilter/useAdBreakdownFilters';
+import { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
+import { AdsAccount } from '#/src/types/Workspace';
 import { DimensionValueRuleFilterConditionLabel } from './DimensionValueRuleFiltersLabel';
 
 export const DimensionValueRuleFilters: React.FC<
@@ -32,6 +32,7 @@ export const DimensionValueRuleFilters: React.FC<
     applyChanges,
     cancelChanges
   } = useAdBreakdownFilters({
+    adsAccountId,
     value,
     onChange: async (filter) => {
       await onChange({ ...filter, adAccountId: adsAccountId });
