@@ -78,7 +78,10 @@ const initXConfig = (
     (acc, axisGroup) => ({
       ...acc,
       [axisGroup]: {
-        keys: axisConfig?.[axisGroup]?.keys ?? (groupedKeys[axisGroup] || []),
+        keys:
+          visualizationType === ChartType.LINE
+            ? ['dateStart']
+            : axisConfig?.[axisGroup]?.keys ?? (groupedKeys[axisGroup] || []),
         scale: axisConfig?.[axisGroup]?.scale ?? AxisScaleType.LINEAR,
         guidelines: axisConfig?.[axisGroup]?.guidelines ?? true,
         thumbnails: axisConfig?.[axisGroup]?.thumbnails ?? includeThumbnail

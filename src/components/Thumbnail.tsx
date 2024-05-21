@@ -1,8 +1,8 @@
-import React from 'react';
 import { PhotoIcon } from '@heroicons/react/24/outline';
-import { Skeleton, Image, ImageProps, classNames } from '#/packages/ui';
+import React from 'react';
+import { Image, ImageProps, Skeleton, classNames } from '#/packages/ui';
 
-export const Thumbnail = (props: ImageProps & { onClick?: () => void }) => {
+export const Thumbnail = (props: ImageProps & { onClick?: (e: React.SyntheticEvent) => void }) => {
   return (
     <Image
       Loader={() => <Skeleton wFull hFull className={'absolute top-0 left-0'} />}

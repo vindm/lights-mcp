@@ -93,7 +93,7 @@ export const BarChartLayout = (
 
   const margin = {
     top: firstYLeftAxisKey || firstYRightAxisKey ? 54 : 42,
-    bottom: includeThumbnail ? 110 : 65,
+    bottom: includeThumbnail ? 83 : 65,
     left: firstYLeftAxisKey ? 45 : 0,
     right: firstYRightAxisKey ? 45 : 0
   };

@@ -28,7 +28,7 @@ export const ChartAxisGuidelines = (props) => {
           scale={xBottomScale}
           width={width}
           height={height}
-          tickValues={xBottomNumTicks.slice(1)}
+          tickValues={xBottomNumTicks?.slice(1)}
           className={'stroke-gray-100'}
         />
       ) : null}
@@ -39,6 +39,7 @@ export const ChartAxisGuidelines = (props) => {
           scale={yLeftScale}
           strokeDasharray={'4,4'}
           numTicks={6}
+          tickValues={yLeftScale.ticks()?.slice(1)}
           width={width}
           height={height}
           className={'stroke-gray-100'}
@@ -50,6 +51,7 @@ export const ChartAxisGuidelines = (props) => {
           top={top}
           scale={yRightScale}
           numTicks={6}
+          tickValues={yRightScale.ticks()?.slice(1)}
           width={width}
           height={height}
           className={'stroke-gray-100'}

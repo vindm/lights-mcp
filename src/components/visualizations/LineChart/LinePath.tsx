@@ -1,8 +1,8 @@
-import { AddSVGProps } from '@visx/shape/lib/types';
-import { LinePathProps } from '@visx/shape/lib/shapes/LinePath';
 import { line } from '@visx/shape';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { LinePathProps } from '@visx/shape/lib/shapes/LinePath';
+import { AddSVGProps } from '@visx/shape/lib/types';
 import debounce from 'lodash/debounce';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { animated, useSpring } from 'react-spring';
 import { classNames } from '#/packages/ui';
 
@@ -74,7 +74,7 @@ export function LinePath<Datum>({
           ref={innerRef}
           key={dataPath + ':drawing'}
           d={dataPath}
-          className={classNames(`visx-linepath stroke-2 stroke-${color}`, className)}
+          className={classNames(`visx-linepath transition-all stroke-2 stroke-${color}`, className)}
           strokeOpacity={0.8}
           strokeDashoffset={frame.to((v) => v * lineLength)}
           strokeDasharray={lineLength}

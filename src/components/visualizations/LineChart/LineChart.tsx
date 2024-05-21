@@ -73,7 +73,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel }) => {
 
   const settingsModel = useChartSettingsModel({ model, visualization });
 
-  const xKey = xAxisColumns?.[0] || loadedBreakdown;
+  const xKey = (xAxisColumns?.[0] || 'dateStart') as string;
 
   const seriesColumn = visualization.columns.find(
     (column) => column.propertyName === xKey

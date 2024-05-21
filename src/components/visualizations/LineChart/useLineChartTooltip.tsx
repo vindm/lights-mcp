@@ -10,7 +10,17 @@ import {
 
 export const hoveredCircleWidth = 16;
 export const useLineChartTooltip = (props) => {
-  const { data, xKey, yKey, xScale, yScale, margin, dynamicWidth, dynamicHeight } = props;
+  const {
+    data,
+    xKey,
+    yKey,
+    seriesKey,
+    xScale,
+    yScale,
+    dynamicWidth,
+    dynamicHeight,
+    setFocusedKey
+  } = props;
 
   const { tooltipData, tooltipLeft, tooltipTop, tooltipOpen, showTooltip, hideTooltip } =
     useTooltip() as UseTypedTooltipReturn;
@@ -27,10 +37,10 @@ export const useLineChartTooltip = (props) => {
         y: (d) => {
           return yScale(d[yKey]) ?? 0;
         },
-        width: dynamicWidth - margin.right,
-        height: dynamicHeight - margin.top - margin.bottom
+        width: dynamicWidth,
+        height: dynamicHeight
       }),
-    [xKey, yKey, xScale, yScale, dynamicWidth, margin]
+    [xKey, yKey, xScale, yScale, dynamicWidth]
   );
 
   const voronoiLayout = useMemo(() => getVoronoiLayout(data), [data, getVoronoiLayout]);
@@ -39,19 +49,21 @@ export const useLineChartTooltip = (props) => {
     const point = localPoint((event.target as SVGGElement)['ownerSVGElement'] as Element, event);
     const neighborRadius = 50;
 
-    if (!point) {
+    const closest = point && voronoiLayout.find(point.x, point.y, neighborRadius);
+
+    if (!closest) {
+      hideTooltip();
+      setFocusedKey(null);
+
       return;
     }
 
-    const closest = voronoiLayout.find(point.x, point.y - margin.top, neighborRadius);
-
-    if (closest) {
-      showTooltip({
-        tooltipLeft: (xScale(closest.data[xKey]) || 0) + containerBounds.left + hoveredCircleWidth,
-        tooltipTop: (yScale(closest.data[yKey]) || 0) + containerBounds.top + margin.top,
-        tooltipData: closest.data as TooltipData
-      });
-    }
+    setFocusedKey(closest.data[seriesKey]);
+    showTooltip({
+      tooltipLeft: (xScale(closest.data[xKey]) || 0) + containerBounds.left,
+      tooltipTop: (yScale(closest.data[yKey]) || 0) + containerBounds.top,
+      tooltipData: closest.data as TooltipData
+    });
   };
 
   return {

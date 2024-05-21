@@ -88,8 +88,6 @@ export const BarChart = (
   const colorScale = showPlaceholder ? placeholderColorScale : selectedColumnColorScale;
   const xColorScale = showPlaceholder ? placeholderColorScale : selectedRowColorScale;
 
-  console.log(yAxisColumns, keyGroups, leftAxisKeys, rightAxisKeys);
-
   return (
     <ChartLayout
       width={width}

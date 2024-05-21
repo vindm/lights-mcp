@@ -10,7 +10,7 @@ export const createYScale = (props: {
   rightAxisKeys?: string[];
   rightAxisScaleType?: AxisScaleType;
   yMax: number;
-  numTicks: number;
+  numTicks?: number;
   calcTotal?: boolean;
 }) => {
   const {

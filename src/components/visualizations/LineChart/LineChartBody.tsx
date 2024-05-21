@@ -1,21 +1,21 @@
 import { AxisBottom } from '@visx/axis';
 import { curveCatmullRom } from '@visx/curve';
 import { Group } from '@visx/group';
-import { Bar, Circle } from '@visx/shape';
+import { Circle } from '@visx/shape';
 import { format } from 'date-fns';
 import React, { useContext } from 'react';
-import { classNames, objectHash } from '#/packages/ui';
-import { ChartTooltip } from '#/src/components/visualizations/Chart/ChartTooltip';
+import { classNames } from '#/packages/ui';
 import { LineChartContext } from '#/src/components/visualizations/LineChart/LineChartContext';
+import { LineChartTooltip } from '#/src/components/visualizations/LineChart/LineChartTooltip';
 import { LinePath } from '#/src/components/visualizations/LineChart/LinePath';
 import { SeriesDatum } from '#/src/components/visualizations/LineChart/types';
-import { getFieldLabel } from '#/src/components/visualizations/LineChart/uitls';
 import {
   hoveredCircleWidth,
   useLineChartTooltip
 } from '#/src/components/visualizations/LineChart/useLineChartTooltip';
 import {
   axisLineClassName,
+  placeholderColorScale,
   tickLabelClassName,
   tickLineClassName
 } from '#/src/components/visualizations/utils';
@@ -27,23 +27,24 @@ export const LineChartBody = (props: { adsAccount: AdsAccount }) => {
   const {
     data,
     xKey,
-    yKey,
-    series,
     xScale,
+    yKey,
     yScale,
-    xDomain,
+    seriesKey,
+    series,
     margin,
+    width,
     dynamicWidth,
     dynamicHeight,
-    yMax,
-    showPlaceholder,
+    focusedKey,
+    setFocusedKey,
     colorScale,
     adsAccount,
     modelFields,
     firstMeasurementLabel
   } = props;
 
-  const { includeThumbnail, breakdown } = useContext(LineChartContext);
+  const { includeThumbnail, breakdown, openData } = useContext(LineChartContext);
 
   const {
     containerRef,
@@ -57,12 +58,16 @@ export const LineChartBody = (props: { adsAccount: AdsAccount }) => {
     data,
     xKey,
     yKey,
+    seriesKey,
     xScale,
     yScale,
     margin,
     dynamicWidth,
-    dynamicHeight
+    dynamicHeight,
+    setFocusedKey
   });
+
+  const finalFocusedKey = tooltipData?.[seriesKey] || focusedKey;
 
   return (
     <>
@@ -73,55 +78,38 @@ export const LineChartBody = (props: { adsAccount: AdsAccount }) => {
         viewBox={`0 0 ${dynamicWidth} ${dynamicHeight}`}
         className={'relative z-10'}
       >
-        <AxisBottom
-          scale={xScale}
-          top={dynamicHeight - margin.bottom}
-          left={hoveredCircleWidth / 2}
-          axisLineClassName={axisLineClassName}
-          tickLineProps={{ className: tickLineClassName }}
-          tickLabelProps={(v, i) => ({
-            className: tickLabelClassName,
-            textAnchor: i === 0 ? 'start' : i === xDomain.length - 1 ? 'end' : 'middle',
-            visibility: showPlaceholder ? 'hidden' : undefined
-          })}
-          tickValues={xDomain}
-          tickFormat={(v: any, i) => {
-            if (
-              dynamicWidth > xDomain.length * tickWidth ||
-              i % Math.ceil(tickWidth / (dynamicWidth / xDomain.length)) === 0
-            ) {
-              return format(v, 'MMM d');
-            }
-
-            return '';
-          }}
-        />
-
-        <Group top={margin.top} left={hoveredCircleWidth / 2}>
-          {series.map((s, i) => {
-            return (
-              <LinePath
-                key={s.key + ':' + i}
-                curve={curveCatmullRom}
-                strokeWidth={2}
-                data={s.data}
-                color={colorScale(s.key)}
-                x={(d: SeriesDatum) => xScale(d.x) ?? 0}
-                y={(d: SeriesDatum) => yScale(d.y) ?? 0}
-              />
-            );
-          })}
+        <Group top={0} left={hoveredCircleWidth / 2}>
+          {series.map((s, i) => (
+            <LinePath
+              key={s.key + ':' + i}
+              curve={curveCatmullRom}
+              strokeWidth={2}
+              data={s.data}
+              color={
+                !finalFocusedKey || s.key === finalFocusedKey
+                  ? colorScale(s.key)
+                  : placeholderColorScale(s.key)
+              }
+              x={(d: SeriesDatum) => xScale(d.x) ?? 0}
+              y={(d: SeriesDatum) => yScale(d.y) ?? 0}
+            />
+          ))}
 
           {data.map((point, i) => {
-            const selected = objectHash(tooltipData) == objectHash(point);
+            const selected = [xKey, seriesKey].every((key) => tooltipData?.[key] === point[key]);
+            const highlighted = !finalFocusedKey || finalFocusedKey === point[seriesKey];
+
+            const color = highlighted
+              ? colorScale(point[breakdown])
+              : placeholderColorScale(point[breakdown]);
 
             return (
               <Circle
                 key={`point-${point}-${i}`}
                 className={classNames(
-                  `dot`,
-                  `stroke-[3px] stroke-${colorScale(point[breakdown])}`,
-                  selected ? 'fill-white' : `fill-${colorScale(point[breakdown])}`
+                  `dot transition-all`,
+                  `stroke-[3px] stroke-${color}`,
+                  selected ? 'fill-white' : `fill-${color}`
                 )}
                 cx={xScale(point[xKey])}
                 cy={yScale(point[yKey])}
@@ -130,39 +118,71 @@ export const LineChartBody = (props: { adsAccount: AdsAccount }) => {
             );
           })}
         </Group>
-        <Bar
-          x={0}
+        <rect
+          x={hoveredCircleWidth / 2}
           y={0}
           width={dynamicWidth}
           height={dynamicHeight}
           fill='transparent'
-          rx={14}
           onPointerMove={handleMouseOver}
           onPointerLeave={hideTooltip}
+          onClick={() => (tooltipData ? openData(tooltipData) : null)}
+          className={tooltipData ? 'cursor-pointer' : ''}
         />
       </svg>
 
-      <ChartTooltip
-        isOpen={tooltipOpen}
-        position={{ x: tooltipLeft || 0, y: tooltipTop || 0 }}
-        breakDown={tooltipData?.[breakdown]}
-        adsCount={tooltipData?.countAdId}
-        thumbnailUrl={tooltipData?.thumbnailUrl}
+      <LineChartTooltip
+        tooltipOpen={tooltipOpen}
+        tooltipData={tooltipData}
+        tooltipLeft={tooltipLeft}
+        tooltipTop={tooltipTop}
+        width={width}
+        xKey={xKey}
+        yKey={yKey}
+        xScale={xScale}
+        breakdown={breakdown}
         includeThumbnail={includeThumbnail}
-      >
-        <div className={'flex items-center gap-x-1'}>
-          <div className={'grow'}>Date</div>
-          <div>{tooltipData?.[xKey] && format(tooltipData?.[xKey], 'MMM d')}</div>
-        </div>
-        <div className={'flex items-center gap-x-1'}>
-          <div className={'grow'}>{firstMeasurementLabel}</div>
-          <div>
-            {tooltipData &&
-              modelFields &&
-              getFieldLabel(yKey, tooltipData?.[yKey], modelFields, adsAccount?.currency)}
-          </div>
-        </div>
-      </ChartTooltip>
+        label={firstMeasurementLabel}
+        modelFields={modelFields}
+        adsAccount={adsAccount}
+      />
     </>
+  );
+};
+
+export const LineChartXAxisBottom = (props) => {
+  const { top = 0, left = 0, xScale, xDomain, width, height, showPlaceholder } = props;
+
+  return (
+    <svg
+      width={width}
+      height={height}
+      viewBox={`0 0 ${width} ${height}`}
+      className={'relative z-10'}
+    >
+      <AxisBottom
+        scale={xScale}
+        top={top}
+        left={left}
+        axisLineClassName={axisLineClassName}
+        tickLineProps={{ className: tickLineClassName }}
+        tickLabelProps={(v, i) => ({
+          className: tickLabelClassName,
+          textAnchor: i === 0 ? 'start' : i === xDomain.length - 1 ? 'end' : 'middle',
+          visibility: showPlaceholder ? 'hidden' : undefined
+        })}
+        tickValues={xDomain}
+        tickFormat={(v: any, i) => {
+          if (
+            width > xDomain.length * tickWidth ||
+            i % Math.ceil(tickWidth / (width / xDomain.length)) === 0
+          ) {
+            return format(v, 'MMM d');
+          }
+
+          return '';
+        }}
+      />
+    </svg>
   );
 };

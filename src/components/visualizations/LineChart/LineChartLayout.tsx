@@ -1,12 +1,16 @@
 import { TickFormatter } from '@visx/axis';
 import { scaleTime } from '@visx/scale';
 import { setHours, setMinutes, setSeconds } from 'date-fns';
-import React from 'react';
+import React, { useState } from 'react';
 import { ChartAxisGuidelines } from '#/src/components/visualizations/Chart/ChartAxisGuidelines';
 import { ChartYAxis } from '#/src/components/visualizations/Chart/ChartYAxis';
 import { createYScale } from '#/src/components/visualizations/Chart/scale/createYScale';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
-import { LineChartBody, tickWidth } from '#/src/components/visualizations/LineChart/LineChartBody';
+import {
+  LineChartBody,
+  LineChartXAxisBottom,
+  tickWidth
+} from '#/src/components/visualizations/LineChart/LineChartBody';
 import { LineChartContext } from '#/src/components/visualizations/LineChart/LineChartContext';
 import { LineChartLegend } from '#/src/components/visualizations/LineChart/LineChartLegend';
 import { Data, Series } from '#/src/components/visualizations/LineChart/types';
@@ -64,9 +68,9 @@ export const LineChartLayout = (
 
   const firstYLeftAxisKey = leftAxisSettings.keys?.[0];
 
-  const xKey = xAxisColumns?.[0] as string;
+  const xKey = (xAxisColumns?.[0] || 'dateStart') as string;
   const yKey = yAxisColumns?.[0] as string;
-  const seriesKey = seriesAxisColumns?.[0] as string;
+  const seriesKey = (seriesAxisColumns?.[0] || loadedBreakdown) as string;
 
   const placeholder = usePlaceholder({
     count: countAdId || selectedRows?.length || 8,
@@ -77,7 +81,7 @@ export const LineChartLayout = (
   const keys = (showPlaceholder ? placeholder.keys : loadedKeys) as string[];
   const data: Data[] = (showPlaceholder ? placeholder.data : loadedData).map((item: Data) => ({
     ...item,
-    [xKey]: setSeconds(setMinutes(setHours(new Date(item[xKey]), 0), 0), 0).getTime()
+    [xKey]: new Date(setSeconds(setMinutes(setHours(item[xKey], 0), 0), 0)).getTime()
   }));
 
   const series: Series[] = keys.map((k) => {
@@ -97,7 +101,7 @@ export const LineChartLayout = (
     (a, b) => Number(a) - Number(b)
   );
 
-  const margin = { top: 54, bottom: 40, left: 45, right: hoveredCircleWidth };
+  const margin = { top: 54, bottom: 30, left: 45, right: hoveredCircleWidth };
   const dynamicWidth =
     Math.max(
       Math.max(keys.length * tickWidth + margin.right, width - margin.left),
@@ -115,12 +119,10 @@ export const LineChartLayout = (
     range: [0, xMax]
   });
 
-  const numTicks = 6;
   const yScale = createYScale({
     valueKey: yKey,
     data,
     yMax,
-    numTicks,
     leftAxisKeys: leftAxisSettings.keys,
     leftAxisScaleType: leftAxisSettings.scale
   });
@@ -134,6 +136,8 @@ export const LineChartLayout = (
     openData,
     openMedia
   };
+
+  const [focusedKey, setFocusedKey] = useState(null);
 
   return (
     <LineChartContext.Provider value={contextValue}>
@@ -162,36 +166,56 @@ export const LineChartLayout = (
         ) : null}
 
         <div
-          className={'overflow-x-auto relative z-50'}
-          style={{ marginLeft: `-${hoveredCircleWidth / 2}px` }}
+          className={'overflow-x-auto'}
+          style={{
+            marginLeft: `-${hoveredCircleWidth / 2}px`
+          }}
         >
-          <ChartAxisGuidelines
-            left={hoveredCircleWidth / 2}
-            top={margin.top}
-            width={dynamicWidth}
-            height={dynamicHeight - margin.bottom}
-            yLeftScale={leftAxisSettings.guidelines && yScale}
-            xBottomScale={bottomAxisSettings.guidelines && xScale}
-            xBottomNumTicks={xDomain}
-          />
-          <LineChartBody
-            data={data}
-            xKey={xKey}
-            yKey={yKey}
-            series={series}
-            xScale={xScale}
-            yScale={yScale}
-            xDomain={xDomain}
-            margin={margin}
-            dynamicWidth={dynamicWidth}
-            dynamicHeight={dynamicHeight}
-            yMax={yMax}
-            showPlaceholder={showPlaceholder}
-            colorScale={colorScale}
-            modelFields={modelFields}
-            firstMeasurementLabel={firstMeasurementLabel}
-          />
+          <div
+            className={'relative z-40'}
+            style={{
+              marginBottom: `-${hoveredCircleWidth / 2}px`,
+              marginTop: `${margin.top}px`
+            }}
+          >
+            <ChartAxisGuidelines
+              left={hoveredCircleWidth / 2}
+              top={0}
+              width={dynamicWidth}
+              height={dynamicHeight - margin.bottom - margin.top + hoveredCircleWidth / 2}
+              yLeftScale={leftAxisSettings.guidelines && yScale}
+              xBottomScale={bottomAxisSettings.guidelines && xScale}
+              xBottomNumTicks={xDomain}
+            />
+            <LineChartBody
+              data={data}
+              xKey={xKey}
+              yKey={yKey}
+              seriesKey={seriesKey}
+              focusedKey={focusedKey}
+              setFocusedKey={setFocusedKey}
+              series={series}
+              xScale={xScale}
+              yScale={yScale}
+              margin={margin}
+              width={width - margin.left + hoveredCircleWidth / 2}
+              dynamicWidth={dynamicWidth}
+              dynamicHeight={dynamicHeight - margin.top - margin.bottom + hoveredCircleWidth / 2}
+              colorScale={colorScale}
+              modelFields={modelFields}
+              firstMeasurementLabel={firstMeasurementLabel}
+            />
+          </div>
 
+          <LineChartXAxisBottom
+            top={0}
+            left={hoveredCircleWidth / 2}
+            width={dynamicWidth}
+            height={margin.bottom}
+            xScale={xScale}
+            xDomain={xDomain}
+            showPlaceholder={showPlaceholder}
+          />
           <LineChartLegend
             data={data}
             keys={keys}
@@ -199,6 +223,8 @@ export const LineChartLayout = (
             dynamicWidth={dynamicWidth}
             showPlaceholder={showPlaceholder}
             colorScale={colorScale}
+            focusedKey={focusedKey}
+            setFocusedKey={setFocusedKey}
           />
         </div>
       </div>
