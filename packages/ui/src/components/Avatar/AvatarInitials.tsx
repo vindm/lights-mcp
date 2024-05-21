@@ -59,14 +59,14 @@ export const Avatar: React.FC<AvatarProps> = (props) => {
 
 export const AvatarInitials: React.FC<
   AvatarInitialsProps & {
-    picture?: string;
+    picture?: string | null;
   }
 > = (props) => {
   const { id, picture, size = 'md', name, className } = props;
 
   return (
     <Avatar size={size} id={id} className={className}>
-      {picture ? <img src={picture} width={24} /> : <Initials size={size} name={name} />}
+      {picture ? <img src={picture} alt={'Your picture'} /> : <Initials size={size} name={name} />}
     </Avatar>
   );
 };

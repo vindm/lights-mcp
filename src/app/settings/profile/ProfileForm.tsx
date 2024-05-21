@@ -1,25 +1,25 @@
 'use client';
 import React, { useMemo } from 'react';
 import { useForm } from 'react-hook-form';
-import { AvatarInitials, Button, FormField, TextInput, useWhyDidYouUpdate } from '#/packages/ui';
+import { AvatarInitials, Button, FormField, TextInput } from '#/packages/ui';
 import { IUserInfo } from '#/src/queries/useUserQuery';
 import { hashToId } from '#/src/utils/hashToId';
 
 export const ProfileForm = (props: {
-  userInfo: IUserInfo;
-  onSubmit: (user: IUserInfo) => Promise<any>;
+  userInfo: IUserInfo['user'];
+  onSubmit: (user: IUserInfo['user']) => Promise<any>;
 }) => {
   const { userInfo, onSubmit } = props;
 
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting, dirtyFields, touchedFields }
+    formState: { errors, isSubmitting, dirtyFields }
   } = useForm({
     defaultValues: useMemo(
       () => ({
-        given_name: userInfo.given_name,
-        family_name: userInfo.family_name,
+        firstName: userInfo.firstName,
+        lastName: userInfo.lastName,
         email: userInfo.email
       }),
       [userInfo]
@@ -38,9 +38,10 @@ export const ProfileForm = (props: {
       <div className={'flex flex-col gap-y-4 w-xl'}>
         <FormField label={'Picture'}>
           <AvatarInitials
-            id={hashToId(userInfo?.sub)}
+            id={hashToId(userInfo?.id)}
             size={'3xl'}
-            name={[userInfo.given_name, userInfo.family_name].filter(Boolean).join(' ')}
+            name={[userInfo.firstName, userInfo.lastName].filter(Boolean).join(' ')}
+            picture={userInfo.picture}
             className={'rounded outline outline-white'}
           />
         </FormField>
@@ -48,16 +49,16 @@ export const ProfileForm = (props: {
           <FormField
             className={'flex-1'}
             label={'First name'}
-            errors={[errors?.given_name ? 'Required' : '']}
+            errors={[errors?.firstName ? 'Required' : '']}
           >
-            <TextInput {...register('given_name', { required: true })} />
+            <TextInput {...register('firstName', { required: true })} />
           </FormField>
           <FormField
             className={'flex-1'}
             label={'Last name'}
-            errors={[errors?.family_name ? 'Required' : '']}
+            errors={[errors?.lastName ? 'Required' : '']}
           >
-            <TextInput {...register('family_name', { required: false })} />
+            <TextInput {...register('lastName', { required: false })} />
           </FormField>
         </div>
         <FormField label={'Email'} className={'w-128'} errors={[errors?.email ? 'Required' : '']}>

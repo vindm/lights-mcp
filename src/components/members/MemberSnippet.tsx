@@ -13,7 +13,7 @@ import {
 } from '#/packages/ui';
 import { useResendInvitation } from '#/src/api/invite';
 import { Snippet } from '#/src/components/List/Snippet';
-import { useUserQuery } from '#/src/queries/useUserQuery';
+import { IUserInfo, useUserQuery } from '#/src/queries/useUserQuery';
 import { WorkspaceMember } from '#/src/types/WorkspaceMember';
 import { hashToId } from '#/src/utils/hashToId';
 import { DeleteMemberModal } from './DeleteMemberModal';
@@ -135,7 +135,7 @@ export const MemberSnippet: React.FC<{
   );
 };
 
-const User = (props) => {
+const User = (props: { user: IUserInfo['user'] }) => {
   const { user, isLoading } = props;
   const name = [user?.firstName, user?.lastName].filter(Boolean).join(' ');
   const email = user?.email;
@@ -145,7 +145,7 @@ const User = (props) => {
   return (
     <div className={'flex flex-1 items-center gap-x-4 truncate'}>
       <Skeleton active={isLoading}>
-        <AvatarInitials id={id} size={'lg'} name={name || email} />
+        <AvatarInitials id={id} size={'lg'} name={name || email} picture={user?.picture} />
       </Skeleton>
       <div className={'flex flex-col gap-y-0.5 truncate items-start'}>
         <Skeleton active={isLoading}>
