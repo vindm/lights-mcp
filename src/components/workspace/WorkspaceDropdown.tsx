@@ -84,9 +84,12 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
         width={'212px'}
         wFull
         icon={
-          workspace?.logo || (
-            <AvatarInitials size={'sm'} id={hashToId(workspace?.id)} name={workspace?.name} />
-          )
+          <AvatarInitials
+            size={'sm'}
+            id={hashToId(workspace?.id)}
+            name={workspace?.name}
+            picture={workspace?.logo}
+          />
         }
         iconProps={{ className: 'rounded-full' }}
         label={workspace?.name || 'Select Workspace'}

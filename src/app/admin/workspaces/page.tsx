@@ -1,14 +1,13 @@
 'use client';
 
-import { useAllWorkspacesQuery } from '#/src/queries/useWorkspacesQuery';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { useRouter } from 'next/navigation';
-import React, { useEffect, useMemo, useState } from 'react';
-import { AvatarInitials, Button, classNames, LoaderOverlay } from '#/packages/ui';
-import AuthenticationLayout from '#/src/components/auth/AuthenticationLayout';
-import { ListBox, ListBoxItem } from 'react-aria-components';
 import { fetchAuthSession } from 'aws-amplify/auth';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ListBox, ListBoxItem } from 'react-aria-components';
+import { AvatarInitials, Button, LoaderOverlay, classNames } from '#/packages/ui';
+import AuthenticationLayout from '#/src/components/auth/AuthenticationLayout';
 import Navigate from '#/src/components/Navigate';
+import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { useAllWorkspacesQuery } from '#/src/queries/useWorkspacesQuery';
 
 export default function AdminWorkspaces() {
   const { data, isLoading } = useAllWorkspacesQuery();
@@ -28,11 +27,7 @@ export default function AdminWorkspaces() {
         ...(data?.map((it) => ({
           id: it.id,
           label: it.name,
-          icon: it.logo ? (
-            <img src={it.logo} className='h-5 w-5 rounded-full' />
-          ) : (
-            <AvatarInitials name={it?.name} className='bg-gray-400' />
-          )
+          icon: <AvatarInitials name={it?.name} picture={it.logo} className='bg-gray-400' />
         })) || [])
       ].filter(Boolean),
     [data]

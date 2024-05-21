@@ -58,17 +58,13 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
               <WorkspaceMembersStack hideName limit={3} workspace={invite.workspace} size={'md'} />
             </div>
           ),
-          icon: invite.workspace.logo ? (
-            <img
-              src={invite.workspace.logo}
-              className='h-8 w-8 rounded-full outline outline-white'
-            />
-          ) : (
+          icon: (
             <AvatarInitials
               size={'xl'}
               className={'outline outline-white'}
               id={hashToId(invite.workspace?.id)}
               name={invite.workspace?.name}
+              picture={invite.workspace.logo}
             />
           ),
           onClick: async () => {
@@ -101,13 +97,12 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
               </div>
             ),
             buttonProps: { className: 'px-2 py-2.5' },
-            icon: it.logo ? (
-              <img src={it.logo} className='h-8 w-8 rounded-full outline outline-white' />
-            ) : (
+            icon: (
               <AvatarInitials
                 size={'xl'}
                 id={hashToId(it?.id)}
                 name={it?.name}
+                picture={it.logo}
                 className={'outline outline-white'}
               />
             ),

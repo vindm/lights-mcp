@@ -1,26 +1,29 @@
-import { AuthUserAttributes } from '@aws-amplify/auth/src/types';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import {
-  FetchUserAttributesOutput,
-  UserAttributeKey,
-  fetchUserAttributes,
-  updateUserAttributes
-} from 'aws-amplify/auth';
+import httpClient from '#/src/api/backendHttpClient';
 
-export type IUserInfo = FetchUserAttributesOutput;
+export type IUserInfo = {
+  user: {
+    id: string;
+    email: string;
+    firstName: string;
+    lastName: string;
+    picture: string;
+    lastLogin: number;
+    createdAt: number;
+    updatedAt: number;
+    deletedAt?: number;
+  };
+  isNewUser?: boolean;
+};
+
 export const useUserQuery = () =>
   useQuery<IUserInfo>({
     queryKey: ['current-user'],
-    queryFn: () => fetchUserAttributes()
+    queryFn: () => httpClient.get<IUserInfo>('/user/me')
   });
+
 export const useUpdateUserMutation = () =>
   useMutation({
     mutationKey: ['current-user'],
-    mutationFn: async (uuserInfo: AuthUserAttributes<UserAttributeKey>) => {
-      const res = await updateUserAttributes({
-        userAttributes: uuserInfo
-      });
-
-      return res;
-    }
+    mutationFn: (userInfo: IUserInfo['user']) => httpClient.put<IUserInfo>('/user/me', userInfo)
   });
