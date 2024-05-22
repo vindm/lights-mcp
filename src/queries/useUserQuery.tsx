@@ -7,7 +7,7 @@ export type IUserInfo = {
     email: string;
     firstName: string;
     lastName: string;
-    picture: string;
+    profilePictureUrl?: string;
     lastLogin: number;
     createdAt: number;
     updatedAt: number;

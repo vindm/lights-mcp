@@ -27,7 +27,7 @@ export const WorkspaceMembersStack: React.FC<{
               .filter(Boolean)
               .join(' ') || acceptedMembers[0].email
           }
-          picture={acceptedMembers[0]?.picture}
+          picture={acceptedMembers[0]?.profilePictureUrl}
         />
         {hideName ? null : (
           <span className={'text-sm font-medium truncate'}>

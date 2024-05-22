@@ -145,7 +145,12 @@ const User = (props: { user: IUserInfo['user'] }) => {
   return (
     <div className={'flex flex-1 items-center gap-x-4 truncate'}>
       <Skeleton active={isLoading}>
-        <AvatarInitials id={id} size={'lg'} name={name || email} picture={user?.picture} />
+        <AvatarInitials
+          id={id}
+          size={'lg'}
+          name={name || email}
+          picture={user?.profilePictureUrl}
+        />
       </Skeleton>
       <div className={'flex flex-col gap-y-0.5 truncate items-start'}>
         <Skeleton active={isLoading}>
