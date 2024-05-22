@@ -83,6 +83,7 @@ export const useVisualizationData = (props: {
 
   const queryResult = data?.result;
 
+  const [focusedKey, setFocusedKey] = useState(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [state, setState] = useState<VisualizationState>(
     getState(model, type, queryResult, getKeys)
@@ -131,6 +132,8 @@ export const useVisualizationData = (props: {
     isLoading: isDataLoading || isWaiting,
     result: data,
     selectedColumns,
-    setSelectedColumns
+    setSelectedColumns,
+    focusedKey,
+    setFocusedKey
   };
 };

@@ -200,7 +200,7 @@ export const visualizationDeclarations: Record<
     }
   },
   [ChartType.AREA]: {
-    breakdownAxis: AxisAssignment.X,
+    breakdownAxis: AxisAssignment.SERIES,
     axes: {
       [AxisAssignment.Y]: [0],
       [AxisAssignment.X]: [0],

@@ -14,6 +14,7 @@ export function LinePath<Datum>({
   color,
   fill = 'transparent',
   stroke = 'transparent',
+  strokeWidth,
   className,
   curve,
   innerRef,
@@ -64,7 +65,7 @@ export function LinePath<Datum>({
         d={dataPath}
         key={dataPath}
         ref={lineRef}
-        strokeWidth={2}
+        strokeWidth={strokeWidth}
         strokeOpacity={0.8}
         strokeLinecap='round'
         fill='none'
@@ -74,7 +75,8 @@ export function LinePath<Datum>({
           ref={innerRef}
           key={dataPath + ':drawing'}
           d={dataPath}
-          className={classNames(`visx-linepath transition-all stroke-2 stroke-${color}`, className)}
+          className={classNames(`visx-linepath transition-all stroke-${color}`, className)}
+          strokeWidth={strokeWidth}
           strokeOpacity={0.8}
           strokeDashoffset={frame.to((v) => v * lineLength)}
           strokeDasharray={lineLength}

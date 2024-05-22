@@ -19,6 +19,7 @@ export const compileRequestFields = (
   const nextColumns = columns.filter(
     (col) =>
       ![
+        'dateStart',
         'thumbnailUrl',
         'largeThumbnailUrl',
         breakdown === 'assetType' && selectedChart !== ChartType.GALLERY ? null : 'assetType'

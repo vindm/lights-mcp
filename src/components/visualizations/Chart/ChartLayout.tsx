@@ -101,8 +101,6 @@ export const ChartLayout = React.memo((props: ChartLayoutProps) => {
             ...style
           }}
         >
-          <LoaderOverlay isLoading={showLoader} isInitialLoading={showInitialLoader} />
-
           {isImporting && !isDataLoading ? (
             <ChartNotReady
               key={'not-ready'}
@@ -120,6 +118,8 @@ export const ChartLayout = React.memo((props: ChartLayoutProps) => {
           ) : showInitialLoader ? null : (
             children
           )}
+
+          <LoaderOverlay isLoading={showLoader} isInitialLoading={showInitialLoader} />
         </div>
         <ChartLayoutSettings
           view={view}

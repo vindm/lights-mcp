@@ -1,9 +1,10 @@
 import { Group } from '@visx/group';
 import { AnyScaleBand } from '@visx/shape/lib/types';
 import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
-import React from 'react';
+import React, { Dispatch, SetStateAction, useContext } from 'react';
 import { classNames } from '#/packages/ui';
 import AdvancedBarGroup from '#/src/components/visualizations/BarChart/AdvancedBarGroup';
+import { BarChartContext } from '#/src/components/visualizations/BarChart/BarChartContext';
 import { BarGroupTooltip } from '#/src/components/visualizations/BarChart/BarGroupTooltip';
 import { BarLabel, MotionBar } from '#/src/components/visualizations/BarChart/MotionBar';
 import { MotionBarClipPath } from '#/src/components/visualizations/BarChart/MotionBarClipPath';
@@ -33,6 +34,8 @@ export const BarChartHorizontal: React.FC<
     adsAccountId?: AdsAccount['id'];
     disableToolTip?: boolean;
     openData: ((item: any) => void) | undefined;
+    focusedKey: string | null;
+    setFocusedKey: Dispatch<SetStateAction<string | null>>;
   } & Pick<IVisualizationData, 'data' | 'keys' | 'showPlaceholder' | 'includeThumbnail'>
 > = (props) => {
   const {
@@ -55,7 +58,9 @@ export const BarChartHorizontal: React.FC<
     showPlaceholder,
     disableToolTip = showPlaceholder,
     includeThumbnail,
-    openData
+    openData,
+    focusedKey,
+    setFocusedKey
   } = props;
 
   const {
@@ -114,7 +119,13 @@ export const BarChartHorizontal: React.FC<
                     className={'cursor-pointer group/bars'}
                     pointerEvents={'bounding-box'}
                     onPointerMove={handlePointerMove}
-                    onPointerLeave={hideTooltip}
+                    onPointerOver={() => {
+                      setFocusedKey(data[barGroupIndex][xKey]);
+                    }}
+                    onPointerLeave={() => {
+                      hideTooltip();
+                      setFocusedKey(null);
+                    }}
                     onClick={() => openData?.(data[barGroupIndex])}
                   >
                     <BarGroupOverlay
@@ -122,6 +133,7 @@ export const BarChartHorizontal: React.FC<
                       top={0 - top - 1}
                       width={xBandwidth}
                       height={height + 2}
+                      focused={focusedKey === barGroup.key}
                     />
 
                     {barGroup.barStacks.map((stack, stackIndex) => {
@@ -171,8 +183,14 @@ export const BarChartHorizontal: React.FC<
   );
 };
 
-const BarGroupOverlay: React.FC<SvgElementProps> = (props) => {
-  const { width, height, left, top } = props;
+const BarGroupOverlay: React.FC<
+  SvgElementProps & {
+    focused?: boolean;
+  }
+> = (props) => {
+  const { width, height, left, top, focused } = props;
+
+  console.log(focused);
 
   return (
     <rect
@@ -182,12 +200,13 @@ const BarGroupOverlay: React.FC<SvgElementProps> = (props) => {
       height={height}
       strokeLinecap={'round'}
       strokeLinejoin={'round'}
-      // className={'fill-transparent'}
       className={classNames(
         'fill-transparent opacity-60 transition-all pointer-events-none',
-        'group-hover/bars:fill-gray-100 group-hover/bars:drop-shadow-xl',
-        'group-hover/bars:stroke-neutral-2 group-hover/bars:stroke-[0_1px]',
-        'group-hover/bars:absolute'
+        focused ? 'fill-gray-100' : 'group-hover/bars:fill-gray-100',
+        focused
+          ? 'stroke-neutral-2 stroke-[0_1px]'
+          : 'group-hover/bars:stroke-neutral-2 group-hover/bars:stroke-[0_1px]',
+        focused ? 'absolute' : 'group-hover/bars:absolute'
       )}
     />
   );

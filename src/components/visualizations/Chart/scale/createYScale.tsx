@@ -46,24 +46,29 @@ export const createYScale = (props: {
       ? rightAxisScaleType
       : AxisScaleType.LINEAR;
 
-  let scale;
-  //
-  // console.log('createYScale', {
-  //   data,
-  //   valueKey,
-  //   leftAxisKeys,
-  //   leftAxisScaleType,
-  //   rightAxisKeys,
-  //   rightAxisScaleType,
-  //   yMax,
-  //   numTicks
-  // });
-
   const totals = calcTotal
     ? data.reduce((allTotals, item) => {
         return [...allTotals, groupedKeys?.reduce((total, k) => total + Number(item[k]), 0)];
       }, [] as number[])
     : values;
+
+  let scale;
+  T;
+  const getMaxValue = (data, keys) => {
+    const values = data
+      .map((item) => groupedKeys?.reduce((total, k) => total + Number(item[k]), 0))
+      .flat();
+
+    return Math.max(values);
+  };
+
+  console.log('createYScale', {
+    data,
+    values,
+    totals,
+    groupedKeys,
+    calcTotal
+  });
 
   if (scaleType === 'clustered') {
     scale = scaleCluster({

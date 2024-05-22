@@ -6,13 +6,10 @@ import { ChartAxisGuidelines } from '#/src/components/visualizations/Chart/Chart
 import { ChartYAxis } from '#/src/components/visualizations/Chart/ChartYAxis';
 import { createYScale } from '#/src/components/visualizations/Chart/scale/createYScale';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
-import {
-  LineChartBody,
-  LineChartXAxisBottom,
-  tickWidth
-} from '#/src/components/visualizations/LineChart/LineChartBody';
+import { LineChartBody, tickWidth } from '#/src/components/visualizations/LineChart/LineChartBody';
 import { LineChartContext } from '#/src/components/visualizations/LineChart/LineChartContext';
-import { LineChartLegend } from '#/src/components/visualizations/LineChart/LineChartLegend';
+import { LineChartSeriesAxis } from '#/src/components/visualizations/LineChart/LineChartSeriesAxis';
+import { LineChartXBottomAxis } from '#/src/components/visualizations/LineChart/LineChartXBottomAxis';
 import { Data, Series } from '#/src/components/visualizations/LineChart/types';
 import { axisTickFormat } from '#/src/components/visualizations/LineChart/uitls';
 import { hoveredCircleWidth } from '#/src/components/visualizations/LineChart/useLineChartTooltip';
@@ -96,6 +93,8 @@ export const LineChartLayout = (
 
     return { key: k, thumbnailUrl: values?.[0]?.thumbnailUrl, data: d };
   });
+
+  console.log(data, series);
 
   const xDomain = Array.from(new Set((data || []).map((d) => d[xKey] as number))).sort(
     (a, b) => Number(a) - Number(b)
@@ -207,7 +206,7 @@ export const LineChartLayout = (
             />
           </div>
 
-          <LineChartXAxisBottom
+          <LineChartXBottomAxis
             top={0}
             left={hoveredCircleWidth / 2}
             width={dynamicWidth}
@@ -216,7 +215,7 @@ export const LineChartLayout = (
             xDomain={xDomain}
             showPlaceholder={showPlaceholder}
           />
-          <LineChartLegend
+          <LineChartSeriesAxis
             data={data}
             keys={keys}
             margin={margin}

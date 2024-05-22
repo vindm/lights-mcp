@@ -66,6 +66,11 @@ export const useLineChartTooltip = (props) => {
     });
   };
 
+  const handleMouseLeave = () => {
+    hideTooltip();
+    setFocusedKey(null);
+  };
+
   return {
     containerRef,
     tooltipData,
@@ -73,6 +78,7 @@ export const useLineChartTooltip = (props) => {
     tooltipTop,
     tooltipOpen,
     hideTooltip,
-    handleMouseOver
+    handleMouseOver,
+    handleMouseLeave
   };
 };

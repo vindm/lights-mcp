@@ -96,6 +96,7 @@ export default function AdvancedBarGroup<
   ...restProps
 }: AddSVGProps<BarGroupProps<Datum, Key, X0Scale, X1Scale>, SVGRectElement>) {
   const barWidth = getBandwidth(x1Scale);
+  const emptyScaledValue = 2;
   const minScaledValue = 4;
 
   const barGroups: BarGroupType<Key>[] = data.map((group, i) => ({
@@ -109,9 +110,13 @@ export default function AdvancedBarGroup<
       const barX = x0Scale(x0(group)) + x1Scale(keyGroups[j][0]) || 0;
 
       const extra = keyGroup.reduce((acc, key) => {
-        const scaledValue = yScale[key]?.(group[key] || 0) || 0;
+        const value = group[key] || 0;
+        const scaledValue = yScale[key]?.(value) || 0;
 
-        return acc + (scaledValue === 0 ? 1 : Math.max(0, minScaledValue - (height - scaledValue)));
+        return (
+          acc +
+          (value === 0 ? emptyScaledValue : Math.max(0, minScaledValue - (height - scaledValue)))
+        );
       }, 0);
 
       const bars = keyGroup.map((key, k) => {
@@ -122,11 +127,14 @@ export default function AdvancedBarGroup<
         const scaledY = scale?.(value) || 0;
 
         const finalScaledY =
-          height - scaledY < minScaledValue
-            ? height - minScaledValue
+          height - scaledY < (value === 0 ? emptyScaledValue : minScaledValue)
+            ? height - (value === 0 ? emptyScaledValue : minScaledValue)
             : normalizedScale?.(value) || 0;
 
-        const barHeight = Math.max(height - finalScaledY, minScaledValue);
+        const barHeight = Math.max(
+          height - finalScaledY,
+          value === 0 ? emptyScaledValue : minScaledValue
+        );
         const barExtraHeight = barHeight - (height - finalScaledY);
 
         const barY = finalScaledY - barExtraHeight - lastY;

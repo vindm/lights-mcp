@@ -75,16 +75,18 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel }) => {
 
   const xKey = (xAxisColumns?.[0] || 'dateStart') as string;
 
-  const seriesColumn = visualization.columns.find(
+  const xColumn = visualization.columns.find(
     (column) => column.propertyName === xKey
   ) as AdBreakdownSpecsColumn;
+
+  console.log(xKey, xColumn);
 
   return (
     <ChartLayout
       width={width}
       height={height}
       className='overflow-x-auto overflow-y-hidden'
-      selectedChartType={ChartType.LINE}
+      selectedChartType={selectedVisualization}
       isLoading={isLoading}
       isProcessing={isProcessing}
       isEmpty={isEmpty}
@@ -106,7 +108,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel }) => {
             setSelectedColumns={setSelectedColumns}
             options={measurementOptions}
           />
-          <TimeBucketSelect model={model} seriesColumn={seriesColumn} />
+          <TimeBucketSelect model={model} seriesColumn={xColumn} />
         </div>
       }
     >

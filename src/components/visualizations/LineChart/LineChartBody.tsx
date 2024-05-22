@@ -1,8 +1,6 @@
-import { AxisBottom } from '@visx/axis';
 import { curveCatmullRom } from '@visx/curve';
 import { Group } from '@visx/group';
 import { Circle } from '@visx/shape';
-import { format } from 'date-fns';
 import React, { useContext } from 'react';
 import { classNames } from '#/packages/ui';
 import { LineChartContext } from '#/src/components/visualizations/LineChart/LineChartContext';
@@ -13,12 +11,7 @@ import {
   hoveredCircleWidth,
   useLineChartTooltip
 } from '#/src/components/visualizations/LineChart/useLineChartTooltip';
-import {
-  axisLineClassName,
-  placeholderColorScale,
-  tickLabelClassName,
-  tickLineClassName
-} from '#/src/components/visualizations/utils';
+import { placeholderColorScale } from '#/src/components/visualizations/utils';
 import { AdsAccount } from '#/src/types/Workspace';
 
 export const tickWidth = 70;
@@ -52,8 +45,8 @@ export const LineChartBody = (props: { adsAccount: AdsAccount }) => {
     tooltipLeft,
     tooltipTop,
     tooltipOpen,
-    hideTooltip,
-    handleMouseOver
+    handleMouseOver,
+    handleMouseLeave
   } = useLineChartTooltip({
     data,
     xKey,
@@ -79,21 +72,22 @@ export const LineChartBody = (props: { adsAccount: AdsAccount }) => {
         className={'relative z-10'}
       >
         <Group top={0} left={hoveredCircleWidth / 2}>
-          {series.map((s, i) => (
-            <LinePath
-              key={s.key + ':' + i}
-              curve={curveCatmullRom}
-              strokeWidth={2}
-              data={s.data}
-              color={
-                !finalFocusedKey || s.key === finalFocusedKey
-                  ? colorScale(s.key)
-                  : placeholderColorScale(s.key)
-              }
-              x={(d: SeriesDatum) => xScale(d.x) ?? 0}
-              y={(d: SeriesDatum) => yScale(d.y) ?? 0}
-            />
-          ))}
+          {series.map((s) => {
+            const focused = s.key === finalFocusedKey;
+            return (
+              <LinePath
+                key={s.key}
+                curve={curveCatmullRom}
+                strokeWidth={focused ? 4 : 2}
+                data={s.data}
+                color={
+                  !finalFocusedKey || focused ? colorScale(s.key) : placeholderColorScale(s.key)
+                }
+                x={(d: SeriesDatum) => xScale(d.x) ?? 0}
+                y={(d: SeriesDatum) => yScale(d.y) ?? 0}
+              />
+            );
+          })}
 
           {data.map((point, i) => {
             const selected = [xKey, seriesKey].every((key) => tooltipData?.[key] === point[key]);
@@ -125,7 +119,7 @@ export const LineChartBody = (props: { adsAccount: AdsAccount }) => {
           height={dynamicHeight}
           fill='transparent'
           onPointerMove={handleMouseOver}
-          onPointerLeave={hideTooltip}
+          onPointerLeave={handleMouseLeave}
           onClick={() => (tooltipData ? openData(tooltipData) : null)}
           className={tooltipData ? 'cursor-pointer' : ''}
         />
@@ -147,42 +141,5 @@ export const LineChartBody = (props: { adsAccount: AdsAccount }) => {
         adsAccount={adsAccount}
       />
     </>
-  );
-};
-
-export const LineChartXAxisBottom = (props) => {
-  const { top = 0, left = 0, xScale, xDomain, width, height, showPlaceholder } = props;
-
-  return (
-    <svg
-      width={width}
-      height={height}
-      viewBox={`0 0 ${width} ${height}`}
-      className={'relative z-10'}
-    >
-      <AxisBottom
-        scale={xScale}
-        top={top}
-        left={left}
-        axisLineClassName={axisLineClassName}
-        tickLineProps={{ className: tickLineClassName }}
-        tickLabelProps={(v, i) => ({
-          className: tickLabelClassName,
-          textAnchor: i === 0 ? 'start' : i === xDomain.length - 1 ? 'end' : 'middle',
-          visibility: showPlaceholder ? 'hidden' : undefined
-        })}
-        tickValues={xDomain}
-        tickFormat={(v: any, i) => {
-          if (
-            width > xDomain.length * tickWidth ||
-            i % Math.ceil(tickWidth / (width / xDomain.length)) === 0
-          ) {
-            return format(v, 'MMM d');
-          }
-
-          return '';
-        }}
-      />
-    </svg>
   );
 };

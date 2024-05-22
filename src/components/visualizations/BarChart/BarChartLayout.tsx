@@ -62,6 +62,7 @@ export const BarChartLayout = (
     openMedia
   } = props;
 
+  const [focusedKey, setFocusedKey] = useState<string | null>(null);
   const [disableToolTip, setDisableToolTip] = useState(false);
 
   const xKey = (xAxisColumns?.[0] || loadedBreakdown) as Breakdown;
@@ -93,7 +94,7 @@ export const BarChartLayout = (
 
   const margin = {
     top: firstYLeftAxisKey || firstYRightAxisKey ? 54 : 42,
-    bottom: includeThumbnail ? 83 : 65,
+    bottom: includeThumbnail ? 94 : 65,
     left: firstYLeftAxisKey ? 45 : 0,
     right: firstYRightAxisKey ? 45 : 0
   };
@@ -144,7 +145,9 @@ export const BarChartLayout = (
     includeThumbnail,
     setDisableToolTip,
     openData,
-    openMedia
+    openMedia,
+    focusedKey,
+    setFocusedKey
   };
 
   return (
@@ -215,6 +218,8 @@ export const BarChartLayout = (
               disableToolTip={showPlaceholder || disableToolTip}
               includeThumbnail={includeThumbnail}
               openData={openData}
+              focusedKey={focusedKey}
+              setFocusedKey={setFocusedKey}
             />
           </div>
 
@@ -223,6 +228,8 @@ export const BarChartLayout = (
             height={margin.bottom}
             numTicks={data.length}
             xScale={xScale}
+            focusedKey={focusedKey}
+            setFocusedKey={setFocusedKey}
           />
         </div>
 
