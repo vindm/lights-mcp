@@ -5,17 +5,19 @@ import { scaleCluster } from './scaleCluster';
 export const createYScale = (props: {
   data: Record<string, number>[];
   valueKey: string;
-  leftAxisKeys?: string[];
+  leftAxisKeys: string[];
   leftAxisScaleType?: AxisScaleType;
-  rightAxisKeys?: string[];
+  rightAxisKeys: string[];
   rightAxisScaleType?: AxisScaleType;
   yMax: number;
   numTicks?: number;
   calcTotal?: boolean;
+  keyGroups: string[][];
 }) => {
   const {
     data,
     valueKey,
+    seriesKey = 'dateStart',
     keyGroups,
     leftAxisKeys,
     leftAxisScaleType,
@@ -29,14 +31,14 @@ export const createYScale = (props: {
   const isLeftAxis = leftAxisKeys?.includes(valueKey);
   const isRightAxis = rightAxisKeys?.includes(valueKey);
 
-  const groupedKeys = isLeftAxis
+  const groupedKeys: string[] = isLeftAxis
     ? leftAxisKeys
     : isRightAxis
       ? rightAxisKeys
       : keyGroups?.find((group) => group.includes(valueKey)) || [valueKey];
 
   const values = (data || [])
-    .map((d) => groupedKeys?.map((key) => d[key] || 0))
+    .map((d) => groupedKeys.map((key) => d[key] || 0))
     .flat(1)
     .sort((a, b) => a - b);
 
@@ -46,29 +48,28 @@ export const createYScale = (props: {
       ? rightAxisScaleType
       : AxisScaleType.LINEAR;
 
+  const groupedValues: number[][] = seriesKey
+    ? Object.values(
+        data.reduce(
+          (acc, datum) => ({
+            ...acc,
+            [datum[seriesKey]]: [
+              ...(acc[datum[seriesKey]] || []),
+              ...groupedKeys.map((key) => datum[key] || 0)
+            ]
+          }),
+          {} as Record<any, number[]>
+        )
+      )
+    : [values];
+
   const totals = calcTotal
-    ? data.reduce((allTotals, item) => {
-        return [...allTotals, groupedKeys?.reduce((total, k) => total + Number(item[k]), 0)];
+    ? groupedValues.reduce((allTotals, item) => {
+        return [...allTotals, item?.reduce((total, k) => total + Number(k), 0)];
       }, [] as number[])
     : values;
 
   let scale;
-  T;
-  const getMaxValue = (data, keys) => {
-    const values = data
-      .map((item) => groupedKeys?.reduce((total, k) => total + Number(item[k]), 0))
-      .flat();
-
-    return Math.max(values);
-  };
-
-  console.log('createYScale', {
-    data,
-    values,
-    totals,
-    groupedKeys,
-    calcTotal
-  });
 
   if (scaleType === 'clustered') {
     scale = scaleCluster({
