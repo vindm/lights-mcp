@@ -7,7 +7,7 @@ import { useFlag } from '@unleash/nextjs';
 import { FetchUserAttributesOutput, fetchUserAttributes } from 'aws-amplify/auth';
 import cookie from 'js-cookie';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import React, { Suspense, createContext, useContext, useEffect, useMemo } from 'react';
+import React, { Suspense, createContext, useCallback, useContext, useEffect, useMemo } from 'react';
 import { SessionContext } from '#/src/context/session/SessionContext';
 
 const AnalyticsContext = createContext<
@@ -28,15 +28,18 @@ export const AnalyticsProvider = ({ children, writeKey }: Props) => {
   const client = useMemo(() => {
     return AnalyticsBrowser.load({ writeKey: writeKey || 'NO_KEY' });
   }, [writeKey]);
+  const track = useCallback(
+    (event: string, properties: any) => {
+      client.track(event, { ...(properties || {}), $groupId: workspaceId });
+    },
+    [client, workspaceId]
+  );
   const analytics = useMemo(() => {
     return {
       ...client,
-      track: (event: string, properties: any) => {
-        client.track(event, { ...properties, $groupId: workspaceId });
-      },
-
+      track,
       trackExperiment: (experimentName: string, enabled: boolean) =>
-        client.track('experiment.play', { experimentName, enabled, $groupId: workspaceId }),
+        track('experiment.play', { experimentName, enabled }),
 
       trackAuth: (
         event: AuthEvent,
@@ -47,8 +50,7 @@ export const AnalyticsProvider = ({ children, writeKey }: Props) => {
         client.track(event, {
           fbp: cookie.get('_fbp'),
           fbc: cookie.get('_fbc'),
-          ...params,
-          $groupId: workspaceId
+          ...params
         }),
 
       identifyUser: async (userAttributes: FetchUserAttributesOutput) => {
@@ -68,7 +70,7 @@ export const AnalyticsProvider = ({ children, writeKey }: Props) => {
         });
       }
     };
-  }, [client, workspaceId]);
+  }, [track, client, workspaceId]);
 
   useEffect(() => {
     (async function () {
