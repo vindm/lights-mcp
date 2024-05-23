@@ -18,7 +18,7 @@ import { useRowsColorScale } from '../useColorScale';
 import { useVisualizationData } from '../useVisualizationData';
 import { placeholderColorScale } from '../utils';
 
-export const LineChart = (props: ChartProps & { model: AdBreakdownModel }) => {
+export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked?: boolean }) => {
   const {
     id,
     model,
@@ -29,6 +29,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel }) => {
     openMedia,
     openData,
     countAdId,
+    stacked,
     disabled,
     data: tableData,
     isDataEmpty,
@@ -79,8 +80,6 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel }) => {
     (column) => column.propertyName === xKey
   ) as AdBreakdownSpecsColumn;
 
-  console.log(xKey, xColumn);
-
   return (
     <ChartLayout
       width={width}
@@ -116,6 +115,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel }) => {
         id={id}
         data={data}
         keys={keys}
+        stacked={stacked}
         settingsModel={settingsModel}
         adsAccount={adsAccount}
         modelFields={modelFields}

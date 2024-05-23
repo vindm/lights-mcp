@@ -8,6 +8,21 @@ import {
 } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 
+const timeBucketOptions = [
+  {
+    label: 'Daily',
+    value: TimeBucket.DAILY
+  },
+  {
+    label: 'Weekly',
+    value: TimeBucket.WEEKLY
+  },
+  {
+    label: 'Monthly',
+    value: TimeBucket.MONTHLY
+  }
+];
+
 export const TimeBucketSelect: React.FC<{
   model: AdBreakdownModel;
   seriesColumn?: AdBreakdownSpecsColumn;
@@ -16,41 +31,24 @@ export const TimeBucketSelect: React.FC<{
 
   const [timeBucket, setTimeBucket] = useState(seriesColumn?.timeBucket || TimeBucket.DAILY);
 
+  const handleChange = (timeBucket: TimeBucket) => {
+    setTimeBucket(timeBucket);
+
+    seriesColumn &&
+      model.setVisualizationColumns(
+        [
+          {
+            ...seriesColumn,
+            timeBucket: timeBucket
+          }
+        ],
+        AxisAssignment.X
+      );
+  };
+
   useEffect(() => {
     setTimeBucket(seriesColumn?.timeBucket || TimeBucket.DAILY);
   }, [seriesColumn?.timeBucket]);
 
-  return (
-    <Select
-      value={timeBucket}
-      options={[
-        {
-          label: 'Daily',
-          value: TimeBucket.DAILY
-        },
-        {
-          label: 'Weekly',
-          value: TimeBucket.WEEKLY
-        },
-        {
-          label: 'Monthly',
-          value: TimeBucket.MONTHLY
-        }
-      ]}
-      onChange={(timeBucket) => {
-        setTimeBucket(timeBucket as TimeBucket);
-
-        seriesColumn &&
-          model.setVisualizationColumns(
-            [
-              {
-                ...seriesColumn,
-                timeBucket: timeBucket as TimeBucket
-              }
-            ],
-            AxisAssignment.X
-          );
-      }}
-    />
-  );
+  return <Select value={timeBucket} options={timeBucketOptions} onChange={handleChange} />;
 };

@@ -6,7 +6,6 @@ import {
 } from '#/src/hooks/AdBreakdownModel/utils/columns';
 import { shouldIncludeThumbnail } from '#/src/hooks/AdBreakdownModel/utils/index';
 import { AdBreakdownSpecs, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
-import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 import { getTimeBucketByRangeType } from '#/src/utils/date/getTimeBucketByRangeType';
 
@@ -19,7 +18,6 @@ export const compileRequestFields = (
   const nextColumns = columns.filter(
     (col) =>
       ![
-        'dateStart',
         'thumbnailUrl',
         'largeThumbnailUrl',
         breakdown === 'assetType' && selectedChart !== ChartType.GALLERY ? null : 'assetType'
@@ -32,7 +30,8 @@ export const compileRequestFields = (
 
   // time bucket
   if (selectedChart !== ChartType.TABLE) {
-    const withDateStart = selectedChart === ChartType.LINE || selectedChart === ChartType.AREA;
+    const withDateStart =
+      selectedChart === ChartType.LINE || selectedChart === ChartType.LINE_STACKED;
 
     if (withDateStart) {
       append(

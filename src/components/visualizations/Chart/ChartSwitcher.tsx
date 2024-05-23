@@ -13,7 +13,8 @@ const VIEWS = [
   ChartType.BAR,
   ChartType.BAR_STACKED,
   ChartType.LINE,
-  ChartType.AREA,
+  ChartType.LINE_STACKED,
+  // ChartType.AREA,
   ChartType.GALLERY
 ];
 
@@ -28,6 +29,10 @@ export const VIEWS_DECL = {
   },
   [ChartType.LINE]: {
     title: 'Line',
+    Icon: ArrowTrendingUpIcon
+  },
+  [ChartType.LINE_STACKED]: {
+    title: 'Stacked Line',
     Icon: ArrowTrendingUpIcon
   },
   [ChartType.AREA]: {

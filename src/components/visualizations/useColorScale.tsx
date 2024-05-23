@@ -12,7 +12,7 @@ export const useRowsColorScale = (props: { rows?: string[]; visualization: Chart
   return scaleOrdinal<string, string>({
     domain: rows || [],
     range:
-      visualization === ChartType.LINE || visualization === ChartType.AREA
+      visualization === ChartType.LINE || visualization === ChartType.LINE_STACKED
         ? accentColorsScale
         : [baseColorScale]
   });
@@ -24,7 +24,7 @@ export const useColumnsColorScale = (props: { columns?: string[]; visualization:
   return scaleOrdinal<string, string>({
     domain: columns || [],
     range:
-      visualization === ChartType.LINE || visualization === ChartType.AREA
+      visualization === ChartType.LINE || visualization === ChartType.LINE_STACKED
         ? [baseColorScale]
         : accentColorsScale
   });

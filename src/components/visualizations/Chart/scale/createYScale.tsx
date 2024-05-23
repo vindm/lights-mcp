@@ -17,7 +17,7 @@ export const createYScale = (props: {
   const {
     data,
     valueKey,
-    seriesKey = 'dateStart',
+    seriesKey,
     keyGroups,
     leftAxisKeys,
     leftAxisScaleType,

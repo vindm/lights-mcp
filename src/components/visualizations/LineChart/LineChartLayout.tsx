@@ -33,6 +33,7 @@ export const LineChartLayout = (
       | 'yAxisColumns'
       | 'seriesAxisColumns'
     > & {
+      stacked?: boolean;
       adsAccount?: AdsAccount;
       settingsModel: AdBreakdownChartSettingsModel;
       colorScale: (key: string, index?: number) => string;
@@ -42,6 +43,7 @@ export const LineChartLayout = (
     data: loadedData,
     keys: loadedKeys,
     settingsModel,
+    stacked,
     width,
     height,
     adsAccount,
@@ -65,7 +67,7 @@ export const LineChartLayout = (
 
   const firstYLeftAxisKey = leftAxisSettings.keys?.[0];
 
-  const xKey = (xAxisColumns?.[0] || 'dateStart') as string;
+  const xKey = 'dateStart' as string;
   const yKey = yAxisColumns?.[0] as string;
   const seriesKey = (seriesAxisColumns?.[0] || loadedBreakdown) as string;
 
@@ -80,21 +82,6 @@ export const LineChartLayout = (
     ...item,
     [xKey]: new Date(setSeconds(setMinutes(setHours(item[xKey], 0), 0), 0)).getTime()
   }));
-
-  const series: Series[] = keys.map((k) => {
-    const values = data.filter((d) => d[seriesKey] === k);
-
-    const d: { x: Date; y: number }[] = values.map((d) => ({
-      x: d[xKey],
-      y: d[yKey]
-    }));
-
-    d.sort((a, b) => Number(a.x) - Number(b.x));
-
-    return { key: k, thumbnailUrl: values?.[0]?.thumbnailUrl, data: d };
-  });
-
-  console.log(data, series);
 
   const xDomain = Array.from(new Set((data || []).map((d) => d[xKey] as number))).sort(
     (a, b) => Number(a) - Number(b)
@@ -119,6 +106,8 @@ export const LineChartLayout = (
   });
 
   const yScale = createYScale({
+    calcTotal: stacked,
+    seriesKey: 'dateStart',
     valueKey: yKey,
     data,
     yMax,
@@ -187,13 +176,14 @@ export const LineChartLayout = (
               xBottomNumTicks={xDomain}
             />
             <LineChartBody
+              stacked={stacked}
+              keys={keys}
               data={data}
               xKey={xKey}
               yKey={yKey}
               seriesKey={seriesKey}
               focusedKey={focusedKey}
               setFocusedKey={setFocusedKey}
-              series={series}
               xScale={xScale}
               yScale={yScale}
               margin={margin}

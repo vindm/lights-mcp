@@ -5118,8 +5118,9 @@ export const AreaChartLayout = (
   });
 
   const yScale = createYScale({
-    calcTotal: true,
     valueKey: yKey,
+    calcTotal: true,
+    seriesKey: 'dateStart',
     data,
     yMax,
     leftAxisKeys: leftAxisSettings.keys,

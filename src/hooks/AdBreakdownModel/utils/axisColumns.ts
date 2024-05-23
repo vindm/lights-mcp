@@ -191,6 +191,14 @@ export const visualizationDeclarations: Record<
       [AxisAssignment.SERIES]: [0]
     }
   },
+  [ChartType.LINE_STACKED]: {
+    breakdownAxis: AxisAssignment.SERIES,
+    axes: {
+      [AxisAssignment.Y]: [0],
+      [AxisAssignment.X]: [0],
+      [AxisAssignment.SERIES]: [0]
+    }
+  },
   [ChartType.GALLERY]: {
     breakdownAxis: AxisAssignment.X,
     axes: {
