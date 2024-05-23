@@ -50,7 +50,7 @@ export const AnalyticsProvider = ({ children, writeKey }: Props) => {
           fbp: cookie.get('_fbp'),
           fbc: cookie.get('_fbc'),
           ...params,
-          groupId: workspaceId
+          $groupId: workspaceId
         }),
 
       identifyUser: async (userAttributes: FetchUserAttributesOutput) => {
