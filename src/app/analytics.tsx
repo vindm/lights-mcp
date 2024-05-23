@@ -6,8 +6,9 @@ import { AnalyticsBrowser } from '@segment/analytics-next';
 import { useFlag } from '@unleash/nextjs';
 import { FetchUserAttributesOutput, fetchUserAttributes } from 'aws-amplify/auth';
 import cookie from 'js-cookie';
-import { usePathname, useSearchParams } from 'next/navigation';
-import React, { Suspense, createContext, useEffect, useMemo } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import React, { Suspense, createContext, useContext, useEffect, useMemo } from 'react';
+import { SessionContext } from '#/src/context/session/SessionContext';
 
 const AnalyticsContext = createContext<
   AnalyticsBrowser & {
@@ -23,14 +24,21 @@ type Props = {
 };
 
 export const AnalyticsProvider = ({ children, writeKey }: Props) => {
+  const { workspaceId } = useContext(SessionContext);
+  const analyticsClient = useMemo(() => {
+    return AnalyticsBrowser.load({ writeKey: writeKey || 'NO_KEY' });
+  }, [writeKey]);
   const analytics = useMemo(() => {
     const client = AnalyticsBrowser.load({ writeKey: writeKey || 'NO_KEY' });
 
     return {
       ...client,
+      track: (event: string, properties: any) => {
+        client.track(event, { ...properties, $groupId: workspaceId });
+      },
 
       trackExperiment: (experimentName: string, enabled: boolean) =>
-        client.track('experiment.play', { experimentName, enabled }),
+        client.track('experiment.play', { experimentName, enabled, $groupId: workspaceId }),
 
       trackAuth: (
         event: AuthEvent,
@@ -38,11 +46,15 @@ export const AnalyticsProvider = ({ children, writeKey }: Props) => {
           provider: AuthProvider;
         }
       ) =>
-        client.track(event, {
-          fbp: cookie.get('_fbp'),
-          fbc: cookie.get('_fbc'),
-          ...params
-        }),
+        client.track(
+          event,
+          {
+            fbp: cookie.get('_fbp'),
+            fbc: cookie.get('_fbc'),
+            ...params
+          },
+          { groupId: workspaceId }
+        ),
 
       identifyUser: async (userAttributes: FetchUserAttributesOutput) => {
         if (!userAttributes.sub) {
@@ -61,7 +73,7 @@ export const AnalyticsProvider = ({ children, writeKey }: Props) => {
         });
       }
     };
-  }, [writeKey]);
+  }, [analyticsClient, workspaceId]);
 
   useEffect(() => {
     (async function () {
@@ -85,20 +97,22 @@ export const AnalyticsProvider = ({ children, writeKey }: Props) => {
   return (
     <AnalyticsContext.Provider value={analytics}>
       <Suspense>
-        <AnalyticsPageListener analytics={analytics} />
+        <AnalyticsPageListener analytics={analytics} workspaceId={workspaceId} />
       </Suspense>
       {children}
     </AnalyticsContext.Provider>
   );
 };
 
-function AnalyticsPageListener(props: { analytics: AnalyticsBrowser }) {
+function AnalyticsPageListener(props: { analytics: AnalyticsBrowser; workspaceId: string | null }) {
   const analytics = props.analytics;
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    analytics?.page();
+    analytics?.page('Superads app', 'Page', {
+      $groupId: props.workspaceId
+    });
   }, [analytics, pathname, searchParams]);
 
   return null;
@@ -117,6 +131,7 @@ export enum AuthEvent {
   SIGNUP = 'signup',
   LOGIN = 'login'
 }
+
 export enum AuthProvider {
   EMAIL = 'email',
   GOOGLE = 'google',
