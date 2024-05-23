@@ -1,8 +1,8 @@
 
 <img height="36" src="./public/logo.svg" />
 
-# Superads Front
-Welcome to Superads Front, the front-end repository for the Superads project.
+# SuperAds Front
+Welcome to SuperAds Front, the front-end repository for the Superads project.
 
 ## Getting Started
 Follow these steps to set up your development environment and start working on Superads Front.
@@ -30,4 +30,4 @@ $ yarn dev
 
 Open https://localhost:3000 to see the started project.
 
-Now you're all set to contribute to Superads Front! 🚀
+Now you're all set to contribute to SuperAds Front! 🚀

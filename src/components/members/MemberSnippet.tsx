@@ -135,12 +135,12 @@ export const MemberSnippet: React.FC<{
   );
 };
 
-const User = (props: { user: IUserInfo['user'] }) => {
-  const { user, isLoading } = props;
+export const User = (props: { user: IUserInfo['user'] }) => {
+  const { user, isLoading = false } = props;
   const name = [user?.firstName, user?.lastName].filter(Boolean).join(' ');
   const email = user?.email;
 
-  const id = hashToId(user?.userId || user?.inviteId);
+  const id = hashToId(user?.id || user?.userId || user?.inviteId);
 
   return (
     <div className={'flex flex-1 items-center gap-x-4 truncate'}>

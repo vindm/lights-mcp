@@ -8,7 +8,7 @@ import Providers from '#/src/app/providers';
 import '../styles/globals.css';
 
 export const metadata: Metadata = {
-  title: 'Superads',
+  title: 'SuperAds',
   description: 'Simple and powerful ad analytics that helps everyone make better decisions.'
 };
 

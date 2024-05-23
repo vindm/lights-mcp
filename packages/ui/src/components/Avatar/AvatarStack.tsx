@@ -1,5 +1,6 @@
-import React, { Children } from 'react';
-import { classNames } from '#/packages/ui';
+import { nanoid } from 'nanoid';
+import React, { Children, useState } from 'react';
+import { Tooltip, classNames } from '#/packages/ui';
 import { Avatar, AvatarProps } from '#/packages/ui/src/components/Avatar/AvatarInitials';
 
 export const AvatarStack: React.FC<{
@@ -43,21 +44,33 @@ export const AvatarStack: React.FC<{
       ) : null}
       {Children.map(limitedArrayChildren, (child, index) => {
         const id = child.props.id;
+        const tooltipId = nanoid();
 
         return (
-          <Component
-            id={id}
-            key={index}
-            size={size}
-            className={classNames(
-              avatarClassName,
-              'z-10 outline outline-white shadow-md',
-              index === limitedArrayChildren.length - 1 ? '' : '-ml-1'
-            )}
-            defaultColor={defaultColor}
-          >
-            {child}
-          </Component>
+          <>
+            <Component
+              id={id}
+              key={id || index}
+              size={size}
+              className={classNames(
+                avatarClassName,
+                'z-10 outline outline-white shadow-md',
+                index === limitedArrayChildren.length - 1 ? '' : '-ml-1'
+              )}
+              defaultColor={defaultColor}
+              data-tooltip-id={`avatar-${id || index}-${tooltipId}`}
+            >
+              {child}
+            </Component>
+
+            <Tooltip
+              id={`avatar-${id || index}-${tooltipId}`}
+              positionStrategy={'fixed'}
+              style={{ direction: 'ltr' }}
+            >
+              {child.props.tooltip}
+            </Tooltip>
+          </>
         );
       })}
     </div>
