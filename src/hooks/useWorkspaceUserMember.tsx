@@ -11,7 +11,7 @@ export const useWorkspaceUserMember = (props: {
   const userQuery = useUserQuery();
   const isLoading = userQuery.isLoading;
 
-  const member = findUserInMembers(userQuery.data, workspace?.members);
+  const member = findUserInMembers(userQuery.data?.user, workspace?.members);
 
   return {
     member,
