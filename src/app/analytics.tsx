@@ -46,15 +46,12 @@ export const AnalyticsProvider = ({ children, writeKey }: Props) => {
           provider: AuthProvider;
         }
       ) =>
-        client.track(
-          event,
-          {
-            fbp: cookie.get('_fbp'),
-            fbc: cookie.get('_fbc'),
-            ...params
-          },
-          { groupId: workspaceId }
-        ),
+        client.track(event, {
+          fbp: cookie.get('_fbp'),
+          fbc: cookie.get('_fbc'),
+          ...params,
+          groupId: workspaceId
+        }),
 
       identifyUser: async (userAttributes: FetchUserAttributesOutput) => {
         if (!userAttributes.sub) {
