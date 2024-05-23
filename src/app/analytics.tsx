@@ -25,12 +25,10 @@ type Props = {
 
 export const AnalyticsProvider = ({ children, writeKey }: Props) => {
   const { workspaceId } = useContext(SessionContext);
-  const analyticsClient = useMemo(() => {
+  const client = useMemo(() => {
     return AnalyticsBrowser.load({ writeKey: writeKey || 'NO_KEY' });
   }, [writeKey]);
   const analytics = useMemo(() => {
-    const client = AnalyticsBrowser.load({ writeKey: writeKey || 'NO_KEY' });
-
     return {
       ...client,
       track: (event: string, properties: any) => {
@@ -70,7 +68,7 @@ export const AnalyticsProvider = ({ children, writeKey }: Props) => {
         });
       }
     };
-  }, [analyticsClient, workspaceId]);
+  }, [client, workspaceId]);
 
   useEffect(() => {
     (async function () {
