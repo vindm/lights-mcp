@@ -1,6 +1,5 @@
 import React from 'react';
 import { AvatarInitials, Skeleton, classNames } from '#/packages/ui';
-import { Initials } from '#/packages/ui/src/components/Avatar/AvatarInitials';
 import { AvatarStack } from '#/packages/ui/src/components/Avatar/AvatarStack';
 import { WorkspaceWithMembers } from '#/src/types/Workspace';
 import { hashToId } from '#/src/utils/hashToId';
@@ -43,11 +42,7 @@ export const WorkspaceMembersStack: React.FC<{
   }
 
   return (
-    <AvatarStack
-      size={size}
-      total={isLoading ? undefined : workspace?.members?.length}
-      limit={limit}
-    >
+    <AvatarStack size={size} total={isLoading ? undefined : acceptedMembers?.length} limit={limit}>
       {isLoading
         ? new Array(3)
             .fill(0)
@@ -64,11 +59,13 @@ export const WorkspaceMembersStack: React.FC<{
         : acceptedMembers
             ?.reverse()
             .map((user) => (
-              <Initials
-                id={hashToId(user.userId || user.inviteId)}
+              <AvatarInitials
                 key={user.userId}
+                className={'outline outline-white shadow-md'}
                 size={size}
+                id={hashToId(user.userId || user.inviteId)}
                 name={[user?.firstName, user?.lastName].filter(Boolean).join(' ') || user.email}
+                picture={user?.profilePictureUrl}
               />
             ))}
     </AvatarStack>
