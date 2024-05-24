@@ -70,7 +70,7 @@ export const AnalyticsProvider = ({ children, writeKey }: Props) => {
         });
       }
     };
-  }, [track, client, workspaceId]);
+  }, [track, client]);
 
   useEffect(() => {
     (async function () {
