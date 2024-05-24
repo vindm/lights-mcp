@@ -46,11 +46,6 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
                     <span className={'truncate font-medium text-xs text-callout-8 italic'}>
                       Invite from <span className={'font-semibold'}>{invite?.fromName}</span>
                     </span>
-                    {/*<BellAlertIcon className={'w-3 h-3 text-accent-8 shrink-0'} />*/}
-                    {/*<span className={'hidden group-hover:inline truncate'}>*/}
-                    {/*  Accept invite from{' '}*/}
-                    {/*  <span className={'truncate font-semibold'}>{invite.fromName}</span>*/}
-                    {/*</span>*/}
                   </div>
                 </div>
               </div>

@@ -41,7 +41,7 @@ export const ProfileForm = (props: {
             id={hashToId(userInfo?.id)}
             size={'3xl'}
             name={[userInfo.firstName, userInfo.lastName].filter(Boolean).join(' ')}
-            picture={userInfo.picture}
+            picture={userInfo.profilePictureUrl}
             className={'rounded outline outline-white'}
           />
         </FormField>

@@ -143,7 +143,8 @@ export const useTrackUserAuth = () => {
 
   return async (params: Record<string, any>) => {
     try {
-      const resp = await fetch('/api/user/me');
+      const resp = await fetch('/api/user/me', { method: 'PUT' });
+
       const authData = await resp.json();
       const authEvent = authData.isNewUser ? AuthEvent.SIGNUP : AuthEvent.LOGIN;
 

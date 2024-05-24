@@ -29,13 +29,14 @@ export const Avatar: React.FC<AvatarProps> = (props) => {
     color = id ? generateBackgroundColor(id) : defaultColor,
     className,
     children,
-    Component = 'div'
+    Component = 'div',
+    ...rest
   } = props;
 
   return (
     <Component
       className={classNames(
-        'inline-flex shrink-0 items-center justify-center rounded-full overflow-hidden',
+        'inline-flex shrink-0 items-center justify-center rounded-full overflow-hidden cursor-default',
         color,
         {
           'h-4 w-4 text-[10px]': size === 'sm',
@@ -47,6 +48,7 @@ export const Avatar: React.FC<AvatarProps> = (props) => {
         },
         className
       )}
+      {...rest}
     >
       {typeof children === 'string' ? (
         <span className='font-medium leading-none text-white'>{children}</span>
@@ -66,14 +68,22 @@ export const AvatarInitials: React.FC<
 
   return (
     <Avatar size={size} id={id} className={className}>
-      {picture ? <img src={picture} alt={'Your picture'} /> : <Initials size={size} name={name} />}
+      <Initials size={size} picture={picture} name={name} />
     </Avatar>
   );
 };
 
-export const Initials: React.FC<AvatarInitialsProps> = (props) => {
-  const { name } = props;
+export const Initials: React.FC<
+  AvatarInitialsProps & {
+    picture?: string | null;
+  }
+> = (props) => {
+  const { picture, size = 'md', name } = props;
   const initial = name?.length ? name.substring(0, 1).toUpperCase() : '';
 
-  return <span className='font-medium leading-none text-white'>{initial}</span>;
+  return picture ? (
+    <img src={picture} alt={'Your picture'} />
+  ) : (
+    <span className='font-medium leading-none text-white'>{initial}</span>
+  );
 };

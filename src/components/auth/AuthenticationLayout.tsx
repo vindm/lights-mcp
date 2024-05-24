@@ -2,7 +2,6 @@
 import Link from 'next/link';
 import React from 'react';
 import { classNames } from '#/packages/ui';
-import { useFlagWithAnalytics } from '#/src/app/analytics';
 import { GirlIllurtartion } from '#/src/components/auth/assets/GirlIllurtartion';
 import { VlogIllustration } from '#/src/components/auth/assets/VlogIllustration';
 import { Logo } from '#/src/components/Page/Logo/Logo';
@@ -18,21 +17,14 @@ export interface AuthenticationLayoutProps {
 }
 
 export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
-  const { from, isModal, withTerms, withIllustrations } = props;
-  const isFromLp = from === 'lp';
-
-  const illustrationsFlag = useFlagWithAnalytics('superads.auth.illustrations');
-  const darkThemeFlag = useFlagWithAnalytics('superads.auth.dark');
-
-  const isDark = isFromLp || darkThemeFlag;
-  const hasIllustrations = withIllustrations && illustrationsFlag;
+  const { isModal, withTerms, withIllustrations } = props;
 
   return (
     <div
       id={props.id}
       className={classNames(
         'relative flex flex-col min-h-[100vh] sm:pt-10 pb-4',
-        isDark ? 'bg-[#0b1926]' : 'bg-neutral-1',
+        'bg-neutral-1',
         isModal ? 'h-screen overflow-hidden' : '',
         'text-black dark:text-gray-100'
       )}
@@ -49,10 +41,8 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
             'max-sm:flex max-sm:flex-col max-sm:flex-1 z-20 relative backdrop-blur-lg sm:mx-auto sm:w-full sm:max-w-[480px] sm:rounded-xl',
             'transition-all duration-1000',
             isModal ? 'max-sm:h-full' : '',
-            isDark ? 'bg-neutral-1' : 'bg-neutral-6/[.05]',
-            isDark
-              ? 'sm:shadow-[0_0_18px_0_rgba(255,255,255,0.01)]'
-              : 'sm:shadow-[0_0_118px_0_rgba(0,0,0,0.1)]'
+            'bg-neutral-6/[.05]',
+            'sm:shadow-[0_0_118px_0_rgba(0,0,0,0.1)]'
           )}
         >
           <div
@@ -74,7 +64,7 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
 
         {withTerms ? <Terms /> : null}
 
-        {hasIllustrations ? (
+        {withIllustrations ? (
           <div
             className={
               'absolute z-10 top-1/2 -translate-y-1/2 right-0 w-1/3 max-w-[400px] max-sm:hidden'
@@ -83,7 +73,7 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
             <GirlIllurtartion />
           </div>
         ) : null}
-        {hasIllustrations ? (
+        {withIllustrations ? (
           <div
             className={
               'absolute z-10 top-1/2 -translate-y-1/2 left-0 w-1/3 max-w-[400px] max-sm:hidden'
