@@ -64,7 +64,8 @@ const initXConfig = (
   config: AxisConfig | undefined,
   columns: AdBreakdownSpecsColumn[],
   modelFields: ModelField[] | undefined,
-  includeThumbnail?: boolean
+  includeThumbnail?: boolean,
+  breakdown
 ) => {
   const visualizationDeclaration = visualizationDeclarations[visualizationType];
   const groupedKeys = buildVisualizationAxisKeys({
@@ -80,7 +81,7 @@ const initXConfig = (
       [axisGroup]: {
         keys:
           visualizationType === ChartType.LINE
-            ? ['dateStart']
+            ? [breakdown, 'dateStart']
             : axisConfig?.[axisGroup]?.keys ?? (groupedKeys[axisGroup] || []),
         scale: axisConfig?.[axisGroup]?.scale ?? AxisScaleType.LINEAR,
         guidelines: axisConfig?.[axisGroup]?.guidelines ?? true,
@@ -131,8 +132,9 @@ export const initVisualizationConfig = (props: {
   includeThumbnail?: boolean;
   modelFields?: ModelField[];
   visualizationType: ChartType;
+  breakdown;
 }): AxisSettingsModelValue => {
-  const { config, columns, includeThumbnail, modelFields, visualizationType } = props;
+  const { config, columns, includeThumbnail, modelFields, visualizationType, breakdown } = props;
 
   return {
     [AxisAssignment.Y]: initYConfig(
@@ -147,7 +149,8 @@ export const initVisualizationConfig = (props: {
       config,
       columns,
       modelFields,
-      includeThumbnail
+      includeThumbnail,
+      breakdown
     ),
     [AxisAssignment.SERIES]: initSeriesConfig(
       visualizationType,

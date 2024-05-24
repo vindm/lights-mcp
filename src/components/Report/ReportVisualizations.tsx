@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react';
 import { getMeasurementOptions } from '#/src/components/metrics/utils';
 import { AdBreakdownTable } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTable';
-import { AreaChart } from '#/src/components/visualizations/AreaChart/AreaChart';
 import { BarChart } from '#/src/components/visualizations/BarChart/BarChart';
 import { BarChartStacked } from '#/src/components/visualizations/BarChart/BarChartStacked';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
@@ -96,7 +95,6 @@ const visualizationByType: Record<ChartType, any> = {
   [ChartType.LINE]: LineChart,
   [ChartType.LINE_STACKED]: LineChartStacked,
   [ChartType.GALLERY]: GalleryChart,
-  [ChartType.AREA]: AreaChart,
   [ChartType.TABLE]: undefined
 };
 

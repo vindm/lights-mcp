@@ -3,6 +3,7 @@ import { scaleTypeOptions } from '#/src/components/visualizations/Chart/settings
 import { initVisualizationConfig } from '#/src/hooks/AdBreakdownModel/initVisualizationConfig';
 import { getVisualizationConfig } from '#/src/hooks/AdBreakdownModel/utils';
 import { getVisualizationAxisColumns } from '#/src/hooks/AdBreakdownModel/utils/axisColumns';
+import { createXAxisColumn, createYAxisColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
 import { createAxisKeyOptions } from '#/src/hooks/AdBreakdownModel/utils/createAxisKeyOptions';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import {
@@ -18,92 +19,43 @@ import {
   AxisAssignment,
   AxisAssignmentGroup
 } from '#/src/types/AdBreakdownModel';
+import { getTimeBucketByRangeType } from '#/src/utils/date/getTimeBucketByRangeType';
 
-//
-// const createChartSettingsModel = (setValue) => {
-//   const handleAxisConfigChange = (
-//     type: AxisType,
-//     axesConfig:
-//       | Partial<XAxisConfig | YAxisConfig>
-//       | ((prev: AxisConfig[AxisType.X] | AxisConfig[AxisType.Y]) => Partial<XAxisConfig | YAxisConfig>)
-//   ) => {
-//     setValue((config) => ({
-//       ...config,
-//       [type]: {
-//         ...(config[type] || {}),
-//         ...(typeof axesConfig === 'function' ? axesConfig(config[type] || {}) : axesConfig)
-//       }
-//     }));
-//   };
-//
-//   const handleYAxisConfigChange = (type: YAxisType, yAxisConfig: Partial<YAxisConfig>) => {
-//     return handleAxisConfigChange(AxisType.Y, (config) => ({
-//       [type]: {
-//         ...(config[type] || {}),
-//         ...yAxisConfig
-//       }
-//     }));
-//   };
-//
-//   const handleYAxisKeysChange = (type: YAxisType, keys: YAxisConfig['keys'] = []) => {
-//     handleYAxisConfigChange(type, {
-//       keys: Array.from(keys),
-//       ...(!keys.length ? { guidelines: false } : {})
-//     });
-//   };
-//
-//   const handleYAxisScaleChange = (type: YAxisType, scale: YAxisConfig['scale']) =>
-//     handleYAxisConfigChange(type, {
-//       scale
-//     });
-//
-//   const handleYAxisGuidelinesChange = (type: YAxisType, guidelines: YAxisConfig['guidelines']) =>
-//     handleYAxisConfigChange(type, {
-//       guidelines
-//     });
-//
-//   const handleXAxisConfigChange = (type: XAxisType, xAxisConfig: Partial<XAxisConfig>) => {
-//     return handleAxisConfigChange(AxisType.X, {
-//       [type]: {
-//         ...(config[AxisType.X]?.[type] || {}),
-//         ...xAxisConfig
-//       }
-//     });
-//   };
-//
-//   const handleXAxisKeysChange = (type: XAxisType, keys: XAxisConfig['keys'] = []) => {
-//     handleXAxisConfigChange(type, {
-//       keys: Array.from(keys),
-//       guidelines: !keys.length ? false : config.xAxis[type].guidelines
-//     });
-//   };
-//
-//   const handleXAxisScaleChange = (type: XAxisType, scale: XAxisConfig['scale']) =>
-//     handleXAxisConfigChange(type, {
-//       scale
-//     });
-//
-//   const handleXAxisGuidelinesChange = (type: XAxisType, guidelines: XAxisConfig['guidelines']) =>
-//     handleXAxisConfigChange(type, {
-//       guidelines
-//     });
-//
-//   const handleXAxisThumbnailsChange = (type: XAxisType, thumbnails: XAxisConfig['thumbnails']) =>
-//     handleXAxisConfigChange(type, {
-//       thumbnails
-//     });
-//
-//   return {
-//     handleYAxisKeysChange,
-//     handleYAxisScaleChange,
-//     handleYAxisGuidelinesChange,
-//
-//     handleXAxisKeysChange,
-//     handleXAxisScaleChange,
-//     handleXAxisGuidelinesChange,
-//     handleXAxisThumbnailsChange
-//   };
-// };
+const buildVisualization = (props): AdBreakdownSpecsVisualization => {
+  const { modelData } = props;
+
+  const visualizationType = modelData.config.selectedVisualization;
+
+  const columns = [];
+  const config = {};
+
+  return {
+    columns,
+    config
+  };
+};
+
+const buildLineChartVisualization = (props): AdBreakdownSpecsVisualization => {
+  const { modelData } = props;
+  const config = modelData.config;
+  const current = modelData.visualizations.common;
+
+  const vizConfig = current.config || {};
+
+  const vizColumns = current?.columns || [
+    ...['spend'].map(createYAxisColumn),
+    createXAxisColumn({
+      propertyName: 'dateStart',
+      timeBucket: getTimeBucketByRangeType(config?.period, config?.timeRangeType)
+    }),
+    createXAxisColumn(config.breakdown)
+  ];
+
+  return {
+    columns: vizColumns,
+    config: vizConfig
+  };
+};
 
 export const useChartSettingsModel = (props: {
   model: AdBreakdownModel;
@@ -115,6 +67,7 @@ export const useChartSettingsModel = (props: {
   const { config = {} as AxisConfig, columns } = visualization;
   const visualizationType = model.modelData.config.selectedVisualization;
 
+  const breakdown = model.modelData.config.breakdown;
   const includeThumbnail = model.includeThumbnail();
 
   const yColumns = useMemo(() => getVisualizationAxisColumns(columns, AxisAssignment.Y), [columns]);
@@ -136,10 +89,13 @@ export const useChartSettingsModel = (props: {
         columns,
         includeThumbnail,
         modelFields,
-        visualizationType
+        visualizationType,
+        breakdown
       }),
-    [config, columns, includeThumbnail, modelFields, visualizationType]
+    [config, columns, includeThumbnail, modelFields, visualizationType, breakdown]
   );
+
+  console.log(modelValue);
 
   const handleAxisConfigChange = (
     type: AxisAssignment,

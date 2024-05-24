@@ -5,7 +5,7 @@ import { Thumbnail } from '#/src/components/Thumbnail';
 import { LineChartContext } from '#/src/components/visualizations/LineChart/LineChartContext';
 import { formatBreakdownLabel, placeholderColorScale } from '#/src/components/visualizations/utils';
 
-export const LineChartSeriesAxis = (props) => {
+export const LineChartSeriesHorizontalAxis = (props) => {
   const {
     data,
     keys,

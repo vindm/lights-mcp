@@ -129,7 +129,7 @@ export const ChartYAxis: React.FC<
   );
 };
 
-const YAxisSettingsDropdown = React.memo(
+export const YAxisSettingsDropdown = React.memo(
   (
     props: {
       type: AxisAssignmentGroup;

@@ -29,6 +29,7 @@ export interface SeriesAxisConfig {
   scale: AxisScaleType;
   guidelines: boolean | undefined;
   thumbnails: boolean | undefined;
+  breakdownAxisOrientation: 'vertical' | 'horizontal';
 }
 
 export interface AxisConfig {

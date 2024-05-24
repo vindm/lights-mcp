@@ -1,7 +1,8 @@
 import { localPoint } from '@visx/event';
+import { Point } from '@visx/point';
 import { useTooltip, useTooltipInPortal } from '@visx/tooltip';
 import { voronoi } from '@visx/voronoi';
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Data,
   TooltipData,
@@ -10,17 +11,7 @@ import {
 
 export const hoveredCircleWidth = 16;
 export const useLineChartTooltip = (props) => {
-  const {
-    data,
-    xKey,
-    yKey,
-    seriesKey,
-    xScale,
-    yScale,
-    dynamicWidth,
-    dynamicHeight,
-    setFocusedKey
-  } = props;
+  const { series, scales, dynamicWidth, dynamicHeight, setFocusedKey } = props;
 
   const { tooltipData, tooltipLeft, tooltipTop, tooltipOpen, showTooltip, hideTooltip } =
     useTooltip() as UseTypedTooltipReturn;
@@ -30,20 +21,16 @@ export const useLineChartTooltip = (props) => {
     scroll: true
   });
 
-  const getVoronoiLayout = useMemo(
-    () =>
-      voronoi<Data>({
-        x: (d) => xScale(d[xKey]) ?? 0,
-        y: (d) => {
-          return yScale(d[yKey]) ?? 0;
-        },
-        width: dynamicWidth,
-        height: dynamicHeight
-      }),
-    [xKey, yKey, xScale, yScale, dynamicWidth]
-  );
+  const [cursor, setCursor] = useState<{ x: number } | null>(null);
 
-  const voronoiLayout = useMemo(() => getVoronoiLayout(data), [data, getVoronoiLayout]);
+  console.log({ series, scales });
+
+  const voronoiLayout = voronoi<Data>({
+    x: scales.x,
+    y: scales.y,
+    width: dynamicWidth,
+    height: dynamicHeight
+  })(series.flat());
 
   const handleMouseOver = (event: React.PointerEvent<SVGGElement>) => {
     const point = localPoint((event.target as SVGGElement)['ownerSVGElement'] as Element, event);
@@ -58,10 +45,14 @@ export const useLineChartTooltip = (props) => {
       return;
     }
 
-    setFocusedKey(closest.data[seriesKey]);
+    setFocusedKey(closest.data.key);
+
+    setCursor({
+      x: scales.x(point)
+    });
     showTooltip({
-      tooltipLeft: (xScale(closest.data[xKey]) || 0) + containerBounds.left,
-      tooltipTop: (yScale(closest.data[yKey]) || 0) + containerBounds.top,
+      tooltipLeft: scales.x(closest.data) + containerBounds.left,
+      tooltipTop: scales.y(closest.data) + containerBounds.top,
       tooltipData: closest.data as TooltipData
     });
   };
@@ -79,6 +70,7 @@ export const useLineChartTooltip = (props) => {
     tooltipOpen,
     hideTooltip,
     handleMouseOver,
-    handleMouseLeave
+    handleMouseLeave,
+    cursor
   };
 };

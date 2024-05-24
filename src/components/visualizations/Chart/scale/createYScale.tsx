@@ -5,14 +5,15 @@ import { scaleCluster } from './scaleCluster';
 export const createYScale = (props: {
   data: Record<string, number>[];
   valueKey: string;
-  leftAxisKeys: string[];
+  seriesKey: string;
+  leftAxisKeys?: string[];
   leftAxisScaleType?: AxisScaleType;
-  rightAxisKeys: string[];
+  rightAxisKeys?: string[];
   rightAxisScaleType?: AxisScaleType;
   yMax: number;
   numTicks?: number;
   calcTotal?: boolean;
-  keyGroups: string[][];
+  keyGroups?: string[][];
 }) => {
   const {
     data,
@@ -24,7 +25,7 @@ export const createYScale = (props: {
     rightAxisKeys,
     rightAxisScaleType,
     yMax,
-    numTicks,
+    numTicks = 6,
     calcTotal
   } = props;
 
@@ -32,9 +33,9 @@ export const createYScale = (props: {
   const isRightAxis = rightAxisKeys?.includes(valueKey);
 
   const groupedKeys: string[] = isLeftAxis
-    ? leftAxisKeys
+    ? leftAxisKeys || []
     : isRightAxis
-      ? rightAxisKeys
+      ? rightAxisKeys || []
       : keyGroups?.find((group) => group.includes(valueKey)) || [valueKey];
 
   const values = (data || [])

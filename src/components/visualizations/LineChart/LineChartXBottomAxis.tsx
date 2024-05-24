@@ -1,7 +1,6 @@
 import { AxisBottom } from '@visx/axis';
 import { format } from 'date-fns';
 import React from 'react';
-import { tickWidth } from '#/src/components/visualizations/LineChart/LineChartBody';
 import {
   axisLineClassName,
   tickLabelClassName,
@@ -9,7 +8,28 @@ import {
 } from '#/src/components/visualizations/utils';
 
 export const LineChartXBottomAxis = (props) => {
-  const { top = 0, left = 0, xScale, xDomain, width, height, showPlaceholder } = props;
+  const {
+    top = 0,
+    left = 0,
+    xScale,
+    xDomain,
+    width,
+    height,
+    showPlaceholder,
+    tickWidth = 70
+  } = props;
+
+  const ticksWidth = xDomain.length * tickWidth;
+  const isOverflow = width > ticksWidth;
+  const widthRatio = Math.ceil(ticksWidth / width);
+
+  console.log({
+    count: xDomain.length,
+    tickWidth,
+    ticksWidth,
+    widthRatio,
+    width
+  });
 
   return (
     <svg
@@ -31,10 +51,7 @@ export const LineChartXBottomAxis = (props) => {
         })}
         tickValues={xDomain}
         tickFormat={(v: any, i) => {
-          if (
-            width > xDomain.length * tickWidth ||
-            i % Math.ceil(tickWidth / (width / xDomain.length)) === 0
-          ) {
+          if (isOverflow || i % widthRatio === 0) {
             return format(v, 'MMM d');
           }
 

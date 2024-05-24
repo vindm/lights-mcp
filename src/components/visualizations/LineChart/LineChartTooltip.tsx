@@ -1,24 +1,14 @@
 import { format } from 'date-fns';
-import React from 'react';
+import React, { useContext } from 'react';
 import { ChartTooltip } from '#/src/components/visualizations/Chart/ChartTooltip';
+import { LineChartContext } from '#/src/components/visualizations/LineChart/LineChartContext';
 import { getFieldLabel } from '#/src/components/visualizations/LineChart/uitls';
 
 export const LineChartTooltip = (props) => {
-  const {
-    tooltipOpen,
-    tooltipData,
-    tooltipLeft,
-    tooltipTop,
-    width,
-    xKey,
-    yKey,
-    xScale,
-    breakdown,
-    includeThumbnail,
-    label,
-    modelFields,
-    adsAccount
-  } = props;
+  const { tooltipOpen, tooltipData, tooltipLeft, tooltipTop, width, xKey, yKey, xScale, label } =
+    props;
+
+  const { currency, modelFields, breakdown, includeThumbnail } = useContext(LineChartContext);
 
   const isLeft = xScale(tooltipData?.[xKey]) > width / 2;
 
@@ -44,7 +34,7 @@ export const LineChartTooltip = (props) => {
         <div>
           {tooltipData &&
             modelFields &&
-            getFieldLabel(yKey, tooltipData?.[yKey], modelFields, adsAccount?.currency)}
+            getFieldLabel(yKey, tooltipData?.[yKey], modelFields, currency)}
         </div>
       </div>
     </ChartTooltip>
