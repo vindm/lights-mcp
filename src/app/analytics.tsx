@@ -1,21 +1,21 @@
 'use client';
 
-//import userflow from 'userflow.js';
 import { datadogRum } from '@datadog/browser-rum';
-import { AnalyticsBrowser } from '@segment/analytics-next';
+import { AnalyticsBrowser, EventProperties } from '@segment/analytics-next';
 import { useFlag } from '@unleash/nextjs';
 import { FetchUserAttributesOutput, fetchUserAttributes } from 'aws-amplify/auth';
 import cookie from 'js-cookie';
 import { usePathname, useSearchParams } from 'next/navigation';
-import React, { Suspense, createContext, useEffect, useMemo } from 'react';
+import React, { Suspense, createContext, useCallback, useContext, useEffect, useMemo } from 'react';
+import { SessionContext } from '#/src/context/session/SessionContext';
 
-const AnalyticsContext = createContext<
-  AnalyticsBrowser & {
-    trackExperiment: (experimentName: string, enabled: boolean) => void;
-    trackAuth: (event: AuthEvent, params: Record<string, any>) => void;
-    identifyUser: (userAttributes: FetchUserAttributesOutput) => void;
-  }
->(undefined!);
+interface AnalyticsClient extends AnalyticsBrowser {
+  trackExperiment: (experimentName: string, enabled: boolean) => Promise<any>;
+  trackAuth: (event: AuthEvent, params: { provider: AuthProvider }) => Promise<any>;
+  identifyUser: (userAttributes: FetchUserAttributesOutput) => Promise<any>;
+}
+
+const AnalyticsContext = createContext<AnalyticsClient>(undefined!);
 
 type Props = {
   writeKey: string | undefined;
@@ -23,22 +23,30 @@ type Props = {
 };
 
 export const AnalyticsProvider = ({ children, writeKey }: Props) => {
-  const analytics = useMemo(() => {
-    const client = AnalyticsBrowser.load({ writeKey: writeKey || 'NO_KEY' });
+  const { workspaceId } = useContext(SessionContext);
 
+  const client = useMemo<AnalyticsBrowser>(() => {
+    return AnalyticsBrowser.load({ writeKey: writeKey || 'NO_KEY' });
+  }, [writeKey]);
+
+  const track = useCallback(
+    (event: string, properties: EventProperties) => {
+      return client.track(event, { ...(properties || {}), $groupId: workspaceId });
+    },
+    [client, workspaceId]
+  );
+
+  const analytics = useMemo<AnalyticsClient>(() => {
     return {
       ...client,
 
-      trackExperiment: (experimentName: string, enabled: boolean) =>
-        client.track('experiment.play', { experimentName, enabled }),
+      track,
 
-      trackAuth: (
-        event: AuthEvent,
-        params: {
-          provider: AuthProvider;
-        }
-      ) =>
-        client.track(event, {
+      trackExperiment: (experimentName: string, enabled: boolean) =>
+        track('experiment.play', { experimentName, enabled }),
+
+      trackAuth: (event: AuthEvent, params: { provider: AuthProvider }) =>
+        track(event, {
           fbp: cookie.get('_fbp'),
           fbc: cookie.get('_fbc'),
           ...params
@@ -54,14 +62,15 @@ export const AnalyticsProvider = ({ children, writeKey }: Props) => {
           firstName: userAttributes.given_name,
           email: userAttributes.email
         });
+
         await datadogRum.setUser({
           id: userAttributes.email,
           name: `${userAttributes.given_name} ${userAttributes.family_name}`,
           email: userAttributes.email
         });
       }
-    };
-  }, [writeKey]);
+    } as AnalyticsClient;
+  }, [track, client]);
 
   useEffect(() => {
     (async function () {
@@ -85,20 +94,22 @@ export const AnalyticsProvider = ({ children, writeKey }: Props) => {
   return (
     <AnalyticsContext.Provider value={analytics}>
       <Suspense>
-        <AnalyticsPageListener analytics={analytics} />
+        <AnalyticsPageListener analytics={analytics} workspaceId={workspaceId} />
       </Suspense>
       {children}
     </AnalyticsContext.Provider>
   );
 };
 
-function AnalyticsPageListener(props: { analytics: AnalyticsBrowser }) {
+function AnalyticsPageListener(props: { analytics: AnalyticsClient; workspaceId: string | null }) {
   const analytics = props.analytics;
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    analytics?.page();
+    analytics?.page('Superads app', 'Page', {
+      $groupId: props.workspaceId
+    });
   }, [analytics, pathname, searchParams]);
 
   return null;
@@ -117,6 +128,7 @@ export enum AuthEvent {
   SIGNUP = 'signup',
   LOGIN = 'login'
 }
+
 export enum AuthProvider {
   EMAIL = 'email',
   GOOGLE = 'google',
