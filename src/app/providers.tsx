@@ -1,14 +1,14 @@
 'use client';
 
-import React, { useState } from 'react';
 import { datadogRum } from '@datadog/browser-rum';
-import { FlagProvider, type IMutableContext, type IToggle } from '@unleash/nextjs';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { FlagProvider, type IMutableContext, type IToggle } from '@unleash/nextjs';
 import { Amplify } from 'aws-amplify';
+import React, { useState } from 'react';
 import { ToastProvider } from '#/packages/ui';
+import { AnalyticsProvider } from '#/src/app/analytics';
 import amplifyConfig from '#/src/config/amplifyConfig';
 import { SessionProvider, SessionProviderProps } from '#/src/context/session/SessionContext';
-import { AnalyticsProvider } from '#/src/app/analytics';
 
 Amplify.configure(amplifyConfig, { ssr: true });
 
@@ -56,14 +56,14 @@ export default function Providers(props: {
   );
 
   return (
-    <AnalyticsProvider writeKey={process.env.NEXT_PUBLIC_SEGMENT_WRITE_KEY}>
-      <FlagProvider config={flagsConfig}>
-        <QueryClientProvider client={queryClient}>
-          <SessionProvider session={session}>
+    <FlagProvider config={flagsConfig}>
+      <QueryClientProvider client={queryClient}>
+        <SessionProvider session={session}>
+          <AnalyticsProvider writeKey={process.env.NEXT_PUBLIC_SEGMENT_WRITE_KEY}>
             <ToastProvider>{children}</ToastProvider>
-          </SessionProvider>
-        </QueryClientProvider>
-      </FlagProvider>
-    </AnalyticsProvider>
+          </AnalyticsProvider>
+        </SessionProvider>
+      </QueryClientProvider>
+    </FlagProvider>
   );
 }
