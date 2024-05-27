@@ -4,7 +4,8 @@ default:
 deploy_preview:
   stage: deploy
   tags:
-    - data
+    - cicd
+    - staging
 
   cache:
     - key:
@@ -47,7 +48,8 @@ deploy_preview:
 deploy_production:
   stage: deploy
   tags:
-    - data
+    - cicd
+    - staging
 
   cache:
     - key:
