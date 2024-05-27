@@ -34,7 +34,8 @@ async function fetchTiktokAdAccounts(
 
     return adAccountData.data.list.map((account: any) => ({
       accountId: account.advertiser_id,
-      name: account.advertiser_name
+      name: account.advertiser_name,
+      currency: account.currency
     }));
   } catch (error) {
     console.error('Error fetching Tiktok ad accounts:', error);
