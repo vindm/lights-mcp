@@ -103,8 +103,29 @@ export default function ReportMenu() {
   );
 
   useEffect(() => {
-    if (tree.length && selectedNodeId && !initialOpen) {
-      setInitialOpen(getInitialOpen(tree, selectedNodeId, contentItemsRootId));
+    if (!tree.length || initialOpen) {
+      return;
+    }
+
+    let nextInitialOpen = null;
+
+    if (selectedNodeId) {
+      nextInitialOpen = getInitialOpen(tree, selectedNodeId, contentItemsRootId);
+    } else {
+      // set first folder as open
+      const firstLevelItems = tree.filter((item) => item.parent === contentItemsRootId);
+      const firstLevelFirstFolderItemIndex = firstLevelItems.findIndex(
+        (item) => item.data.isFolder
+      );
+
+      if (firstLevelFirstFolderItemIndex >= 0 && firstLevelFirstFolderItemIndex < 5) {
+        const firstLevelFirstFolderItem = firstLevelItems[firstLevelFirstFolderItemIndex];
+        nextInitialOpen = [firstLevelFirstFolderItem.id];
+      }
+    }
+
+    if (nextInitialOpen) {
+      setInitialOpen(nextInitialOpen);
     }
   }, [tree, selectedNodeId, initialOpen, contentItemsRootId]);
 
