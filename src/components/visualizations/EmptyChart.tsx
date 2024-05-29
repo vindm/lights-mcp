@@ -53,5 +53,9 @@ export const FilteredOut: React.FC<EmptyChartProps> = (props) => (
 );
 
 export const Failed: React.FC<EmptyChartProps> = (props) => (
-  <EmptyChart {...props} title={'Something went wrong'} message={'Please try again later'} />
+  <EmptyChart
+    {...props}
+    title={'Something went wrong'}
+    message={"Please try to refresh the page. We're working on that problem."}
+  />
 );

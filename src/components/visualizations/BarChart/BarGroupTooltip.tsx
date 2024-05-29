@@ -9,7 +9,7 @@ export interface BarGroupTooltipData extends Omit<ChartTooltipProps, 'children'>
 }
 
 export const BarGroupTooltip: React.FC<{
-  adsAccountId: AdsAccount['adsAccountId'];
+  adsAccountId: AdsAccount['id'];
   isOpen: boolean;
   includeThumbnail?: boolean;
   colorScale: (key: string, index: number) => string;

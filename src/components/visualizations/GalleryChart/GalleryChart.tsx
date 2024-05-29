@@ -35,6 +35,7 @@ export const GalleryChart = (
     isLoading,
     isProcessing,
     data: loadedData,
+    isError,
     isEmpty,
     isEmptyFiltered,
     showPlaceholder,
@@ -73,6 +74,7 @@ export const GalleryChart = (
       selectedChartType={ChartType.GALLERY}
       isLoading={isLoading}
       isProcessing={isProcessing}
+      isError={isError}
       isEmpty={isEmpty}
       isEmptyFiltered={isEmptyFiltered}
       showPlaceholder={showPlaceholder}

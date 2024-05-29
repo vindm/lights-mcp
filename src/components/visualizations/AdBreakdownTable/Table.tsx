@@ -180,6 +180,7 @@ export const Table = React.memo<{
           setColumns={setModelColumns}
           table={table}
           measurementOptions={measurementOptions}
+          loading={showHeaderPlaceholder}
         />
       )}
       <div className='relative'>
@@ -237,7 +238,10 @@ export const Table = React.memo<{
                         >
                           {isFirstHeader ? (
                             <AllItemsSelectionCheckbox
-                              isLoading={isLoading && (!queryResult || !selectedRows?.length)}
+                              isLoading={
+                                (isLoading && (!queryResult || !selectedRows?.length)) ||
+                                showHeaderPlaceholder
+                              }
                               field={(header.column.columnDef.meta as ColumnMeta)?.field}
                               visualizedItems={selectedRows}
                               onChange={handleAllRowsSelection}

@@ -6,7 +6,7 @@ import { AdsAccount } from '#/src/types/Workspace';
 import { formatValueFull } from '#/src/utils/format/formatValueFull';
 
 export const MetricsList: React.FC<{
-  adsAccountId: AdsAccount['adsAccountId'];
+  adsAccountId: AdsAccount['id'];
   loading?: boolean;
   items: { key: string; value: any }[];
   modelFields?: ModelField[];

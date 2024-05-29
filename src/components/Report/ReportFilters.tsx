@@ -9,6 +9,7 @@ import { BreakdownSelect } from '#/src/components/filters/BreakdownSelect';
 import DateRangeFilter from '#/src/components/filters/DataRangeFilter/DateRangeFilter';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import type { AdBreakdownModel, AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownSpecsPeriod, AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
@@ -28,6 +29,9 @@ export const ReportFilters: React.FC<{
   const { model, disabled, adAccounts, loading = false } = props;
   const modelValue = model.modelData;
   const [workspace] = useWorkspace();
+  const { isLoading: isModelFieldsLoading } = useModelFieldsQuery(
+    model.modelData.config.adsAccountId
+  );
 
   const {
     dateRange,
@@ -58,7 +62,7 @@ export const ReportFilters: React.FC<{
         />
       </Skeleton>
 
-      <Skeleton active={loading} width={'162px'}>
+      <Skeleton active={loading || isModelFieldsLoading} width={'162px'}>
         <BreakdownSelect
           size={'sm'}
           label='Group by'

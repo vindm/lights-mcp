@@ -88,7 +88,7 @@ export const LineChartBody = (props: { adsAccount: AdsAccount }) => {
               dynamicWidth > xDomain.length * tickWidth ||
               i % Math.ceil(tickWidth / (dynamicWidth / xDomain.length)) === 0
             ) {
-              return format(v, 'MMM d');
+              return v && format(v, 'MMM d');
             }
 
             return '';
