@@ -44,6 +44,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel }) => {
     isProcessing,
     data: loadedData,
     keys: loadedKeys,
+    isError,
     isEmpty,
     isEmptyFiltered,
     showPlaceholder,
@@ -137,6 +138,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel }) => {
       selectedChartType={ChartType.LINE}
       isLoading={isLoading}
       isProcessing={isProcessing}
+      isError={isError}
       isEmpty={isEmpty}
       isEmptyFiltered={isEmptyFiltered}
       showPlaceholder={showPlaceholder}

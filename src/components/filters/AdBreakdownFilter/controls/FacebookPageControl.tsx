@@ -8,8 +8,7 @@ export interface FacebookPageControlProps extends Omit<SelectProps, 'options'> {
 }
 
 export const FacebookPageControl: React.FC<FacebookPageControlProps> = (props) => {
-  const { modelValue, ...rest } = props;
-  const adsAccountId = modelValue.config.adsAccountId;
+  const { adsAccountId, ...rest } = props;
   const findPromotedPages = usePromotedPagesQuery(adsAccountId);
 
   const options = (findPromotedPages.data || []).map((it) => ({

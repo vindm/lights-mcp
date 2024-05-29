@@ -1,6 +1,7 @@
 import { format } from 'date-fns';
 import { objectHash } from '#/packages/ui/src/utils/objectHash';
 import { modelDefaultSort } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
+import { ModelFieldsMap } from '#/src/hooks/AdBreakdownModel/useModel';
 import {
   appendColumn,
   createBaseColumn,
@@ -29,7 +30,8 @@ export const shouldIncludeThumbnail = (breakdown: Breakdown) =>
 export const compileVisualizationColumns = (
   columns: AdBreakdownSpecsColumn[],
   viz: ChartType,
-  breakdown?: Breakdown
+  breakdown?: Breakdown,
+  modelFieldsMap?: ModelFieldsMap
 ) => {
   const nextColumns = columns.filter(
     (col) =>
@@ -58,6 +60,12 @@ export const compileVisualizationColumns = (
   } else if (viz === ChartType.GALLERY && breakdown === 'assetType') {
     ['assetType'].filter(Boolean).forEach((field) => {
       appendColumn(nextColumns, createSeriesAxisColumn(field));
+    });
+  }
+
+  if (modelFieldsMap) {
+    return nextColumns.filter((column) => {
+      return modelFieldsMap.has(column.propertyName);
     });
   }
 
@@ -96,7 +104,7 @@ export const compileDynamicVizResultRequestBody = (
       adsAccountId: modelData.config.adsAccountId,
       filters: [
         ...(modelData.config.dynamicFilters || []),
-        modelData.config.selectedRows
+        modelData.config.selectedRows?.filter(Boolean).length
           ? {
               operator: 'AND',
               conditions: [

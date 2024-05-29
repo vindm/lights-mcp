@@ -1,5 +1,6 @@
 import type { Table } from '@tanstack/table-core';
 import React, { UIEventHandler, forwardRef } from 'react';
+import { Skeleton } from '#/packages/ui';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import type { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { MeasurementsSelect } from './MeasurementsSelect';
@@ -14,9 +15,10 @@ export const AdBreakdownTableBar = forwardRef<
     width: number;
     measurementOptions: MetricsDropdownOption[];
     onScroll: UIEventHandler<HTMLDivElement>;
+    loading?: boolean;
   }
 >((props, ref) => {
-  const { table, columns, setColumns, measurementOptions, width, onScroll } = props;
+  const { table, columns, setColumns, measurementOptions, width, onScroll, loading } = props;
   const headerGroups = table.getHeaderGroups();
 
   return (
@@ -37,11 +39,13 @@ export const AdBreakdownTableBar = forwardRef<
         }}
       >
         <div className={'sticky left-0 z-20 p-2 border-l rounded-t'}>
-          <MeasurementsSelect
-            columns={columns}
-            setColumns={setColumns}
-            options={measurementOptions}
-          />
+          <Skeleton active={loading}>
+            <MeasurementsSelect
+              columns={columns}
+              setColumns={setColumns}
+              options={measurementOptions}
+            />
+          </Skeleton>
         </div>
       </div>
     </div>

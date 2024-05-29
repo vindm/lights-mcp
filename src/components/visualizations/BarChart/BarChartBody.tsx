@@ -173,7 +173,7 @@ export const BarChartBody: React.FC<
         tooltipData={tooltipData}
         position={{ x: tooltipLeft, y: tooltipTop }}
         modelFields={modelFields}
-        adsAccountId={adsAccount.adsAccountId}
+        adsAccountId={adsAccount.id}
       />
     </>
   );

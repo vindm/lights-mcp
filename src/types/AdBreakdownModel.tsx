@@ -126,8 +126,6 @@ export interface AdBreakdownModelSetters {
 
   setColumns(columns: AdBreakdownSpecsColumn[]): void;
 
-  setVisualizations(visualizations: AdBreakdownSpecsVisualization, viz: ChartType): void;
-
   setAxisColumns(
     columns: (AdBreakdownSpecsColumn | string)[],
     axis: AxisAssignment,

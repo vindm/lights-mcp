@@ -1,4 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react';
+import { ModelFieldsMap } from '#/src/hooks/AdBreakdownModel/useModel';
 import {
   AdBreakdownModelSetters,
   AdBreakdownSpecs,
@@ -18,7 +19,8 @@ import { updateAxisColumns } from './utils/axisColumns';
 import { createBaseColumn, createColumn } from './utils/columns';
 
 export function createModel(
-  setValue: Dispatch<SetStateAction<AdBreakdownSpecs>>
+  setValue: Dispatch<SetStateAction<AdBreakdownSpecs>>,
+  modelFieldsMap?: ModelFieldsMap
 ): AdBreakdownModelSetters {
   return {
     setChartType(chartType: ChartType) {
@@ -53,46 +55,7 @@ export function createModel(
     },
 
     setBreakdown(breakdown: Breakdown) {
-      setValue((prev) => ({
-        ...prev,
-        pagination: resetPagination(prev.pagination),
-        config: {
-          ...prev.config,
-          breakdown,
-          selectedRows: undefined,
-          sort: clearSort(prev.config, true)
-        },
-        columns: compileVisualizationColumns(
-          [
-            createColumn(breakdown),
-            ...prev.columns.filter((column) => column.propertyName !== prev.config.breakdown)
-          ],
-          ChartType.TABLE,
-          breakdown
-        ),
-        visualizations: (
-          Object.entries(prev.visualizations) as [ChartType, AdBreakdownSpecsVisualization][]
-        ).reduce(
-          (acc, [chartType, data]) => ({
-            ...acc,
-            [chartType]: {
-              ...data,
-              columns: compileVisualizationColumns(
-                [
-                  createColumn(
-                    breakdown,
-                    chartType === ChartType.LINE ? AxisAssignment.SERIES : AxisAssignment.X
-                  ),
-                  ...data.columns.filter((column) => column.propertyName !== prev.config.breakdown)
-                ],
-                chartType,
-                breakdown
-              )
-            }
-          }),
-          {} as AdBreakdownSpecs['visualizations']
-        )
-      }));
+      setValue((prev) => updateBreakdown(prev, breakdown, modelFieldsMap));
     },
 
     setFilters(filters: AdBreakdownSpecsFilter[]) {
@@ -122,17 +85,6 @@ export function createModel(
       setValue((prev) => ({ ...prev, columns }));
     },
 
-    setVisualizations(visualizations: AdBreakdownSpecsVisualization, viz?: ChartType) {
-      setValue((prev) => {
-        viz || (viz = prev.config.selectedVisualization);
-
-        return {
-          ...prev,
-          visualizations: { ...prev.visualizations, [viz]: visualizations }
-        };
-      });
-    },
-
     setAxisColumns(
       columns: (AdBreakdownSpecsColumn | string)[],
       axis: AxisAssignment,
@@ -141,19 +93,18 @@ export function createModel(
       setValue((prev) => {
         viz || (viz = prev.config.selectedVisualization);
 
-        return {
-          ...prev,
-          visualizations: {
-            ...prev.visualizations,
-            [viz]: {
-              ...prev.visualizations[viz],
-              columns: updateAxisColumns(prev, columns, axis, viz)
-            }
-          },
-          // ensure selected visualization measurements are included in columns
-          columns:
-            axis === AxisAssignment.Y
-              ? [
+        const visualizationColumns = compileVisualizationColumns(
+          updateAxisColumns(prev, columns, axis, viz),
+          viz,
+          prev.config.breakdown,
+          modelFieldsMap
+        );
+
+        // ensure selected visualization measurements are included in columns
+        const tableColumns =
+          axis === AxisAssignment.Y
+            ? compileVisualizationColumns(
+                [
                   ...prev.columns,
                   ...columns
                     .map(createBaseColumn)
@@ -163,10 +114,74 @@ export function createModel(
                           (tableColumn) => tableColumn.propertyName === column.propertyName
                         )
                     )
-                ]
-              : prev.columns
+                ],
+                ChartType.TABLE,
+                prev.config.breakdown,
+                modelFieldsMap
+              )
+            : prev.columns;
+
+        return {
+          ...prev,
+          visualizations: {
+            ...prev.visualizations,
+            [viz]: {
+              ...prev.visualizations[viz],
+              columns: visualizationColumns
+            }
+          },
+          columns: tableColumns
         };
       });
     }
   };
 }
+
+const updateBreakdown = (
+  prev: AdBreakdownSpecs,
+  breakdown: Breakdown,
+  modelFieldsMap?: ModelFieldsMap
+) => {
+  return {
+    ...prev,
+    pagination: resetPagination(prev.pagination),
+    config: {
+      ...prev.config,
+      breakdown,
+      selectedRows: undefined,
+      sort: clearSort(prev.config, true)
+    },
+    columns: compileVisualizationColumns(
+      [
+        createColumn(breakdown),
+        ...prev.columns.filter((column) => column.propertyName !== prev.config.breakdown)
+      ],
+      ChartType.TABLE,
+      breakdown,
+      modelFieldsMap
+    ),
+    visualizations: (
+      Object.entries(prev.visualizations) as [ChartType, AdBreakdownSpecsVisualization][]
+    ).reduce(
+      (acc, [chartType, data]) => ({
+        ...acc,
+        [chartType]: {
+          ...data,
+          columns: compileVisualizationColumns(
+            [
+              createColumn(
+                breakdown,
+                chartType === ChartType.LINE ? AxisAssignment.SERIES : AxisAssignment.X
+              ),
+              ...data.columns.filter((column) => column.propertyName !== prev.config.breakdown)
+            ],
+            chartType,
+            breakdown,
+            modelFieldsMap
+          )
+        }
+      }),
+      {} as AdBreakdownSpecs['visualizations']
+    )
+  };
+};

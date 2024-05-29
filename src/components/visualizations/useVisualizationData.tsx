@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MenuKey } from '#/packages/ui';
-import { useAdAccountState } from '#/src/hooks/useAdAccountState';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import {
   AdBreakdownModel,
@@ -54,6 +53,7 @@ const getState = (
 
 export interface IVisualizationData extends VisualizationState {
   isEmpty: boolean;
+  isError: boolean;
   isEmptyFiltered: boolean;
   isLoading: boolean;
   isProcessing: boolean;
@@ -74,6 +74,7 @@ export const useVisualizationData = (props: {
   const {
     data,
     isLoading: isDataLoading,
+    isError,
     isWaiting
   } = useAdBreakdownResultQuery(model, type, {
     enabled: Boolean(model.modelData.config.selectedRows),
@@ -124,6 +125,7 @@ export const useVisualizationData = (props: {
 
   return {
     ...state,
+    isError,
     isEmpty,
     isEmptyFiltered,
     showPlaceholder,
