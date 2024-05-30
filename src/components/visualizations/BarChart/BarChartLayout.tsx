@@ -236,6 +236,8 @@ export const BarChartLayout = (
             height={margin.bottom}
             numTicks={data.length}
             xScale={xScale}
+            breakdown={loadedBreakdown}
+            includeThumbnail={includeThumbnail}
             focusedKey={focusedKey}
             setFocusedKey={setFocusedKey}
           />

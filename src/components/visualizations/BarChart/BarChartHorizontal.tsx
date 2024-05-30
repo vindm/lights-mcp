@@ -137,6 +137,7 @@ export const BarChartHorizontal: React.FC<
                       return (
                         <MotionBarStack
                           key={stackIndex}
+                          id={`${barGroup.key}-${index}`}
                           index={index}
                           yMax={yMax}
                           x={stack.x}

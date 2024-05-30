@@ -8,7 +8,7 @@ import { AreaSeries } from '#/src/components/visualizations/LineChart/series/Are
 import { buildAreaStackedSeries } from '#/src/components/visualizations/LineChart/series/buildAreaStackedSeries';
 import { buildLineSeries } from '#/src/components/visualizations/LineChart/series/buildLineSeries';
 import { LineSeries } from '#/src/components/visualizations/LineChart/series/LineSeries';
-import { Data } from '#/src/components/visualizations/LineChart/types';
+import { Data, Datum } from '#/src/components/visualizations/LineChart/types';
 import {
   hoveredCircleWidth,
   useLineChartTooltip
@@ -92,6 +92,8 @@ export const LineChartBody = (props: {
 
   const finalFocusedKey = (seriesKey && tooltipData?.[seriesKey]) || focusedKey;
 
+  console.log(tooltipData);
+
   return (
     <>
       <svg
@@ -127,8 +129,8 @@ export const LineChartBody = (props: {
           )}
           {tooltipData ? (
             <Line
-              x1={tooltipData ? xScale(tooltipData.x) : 0}
-              x2={tooltipData ? xScale(tooltipData.x) : 0}
+              x1={tooltipData ? scales.x(tooltipData as Datum) : 0}
+              x2={tooltipData ? scales.x(tooltipData as Datum) : 0}
               y1={0}
               y2={height - hoveredCircleWidth / 2}
               className={classNames('stroke-black/10', 'pointer-events-none')}
@@ -138,8 +140,8 @@ export const LineChartBody = (props: {
             <Line
               x1={0}
               x2={width - hoveredCircleWidth / 2}
-              y1={tooltipData ? yScale(tooltipData.y) : 0}
-              y2={tooltipData ? yScale(tooltipData.y) : 0}
+              y1={tooltipData ? scales.y(tooltipData as Datum) : 0}
+              y2={tooltipData ? scales.y(tooltipData as Datum) : 0}
               className={classNames('stroke-black/10', 'pointer-events-none')}
             />
           ) : null}

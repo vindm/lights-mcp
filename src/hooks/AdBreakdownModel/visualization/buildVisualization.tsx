@@ -101,9 +101,10 @@ export const buildVisualization = (
   ).reduce<AdBreakdownSpecsColumn[]>(
     (acc, [axis, axisDecl]) => [
       ...acc,
-      ...getVisualizationAxisColumns(columns, axis)
-        .filter((column) => column && (!modelFieldsMap || modelFieldsMap.has(column.propertyName)))
-        .slice(0, axisDecl.limit ?? Infinity)
+      ...getVisualizationAxisColumns(columns, axis).filter(
+        (column) => column && (!modelFieldsMap || modelFieldsMap.has(column.propertyName))
+      )
+      // .slice(0, axisDecl.limit ?? Infinity)
     ],
     []
   );

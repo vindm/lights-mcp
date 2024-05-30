@@ -23,13 +23,13 @@ interface MotionBarStackProps {
 }
 
 export const MotionBarStack: React.FC<MotionBarStackProps> = (props) => {
-  const { index, yMax, x, y, width, height, label, bars, loading } = props;
+  const { id, index, yMax, x, y, width, height, label, bars, loading } = props;
 
   return (
     <>
       <defs>
         <MotionBarClipPath
-          id={`clipPath${index}`}
+          id={`clipPath${id}`}
           x={x}
           y={y}
           width={width}
@@ -42,7 +42,7 @@ export const MotionBarStack: React.FC<MotionBarStackProps> = (props) => {
           {label}
         </BarLabel>
       ) : null}
-      <Group clipPath={`url(#clipPath${index})`}>
+      <Group clipPath={`url(#clipPath${id})`}>
         <AnimatePresence>
           {bars.map((bar, barIndex) => (
             <MotionBar

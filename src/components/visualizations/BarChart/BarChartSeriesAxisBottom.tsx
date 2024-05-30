@@ -12,16 +12,28 @@ import {
   tickLineClassName
 } from '#/src/components/visualizations/utils';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import { Breakdown } from '#/src/types/Breakdown';
 
 export const BarChartSeriesAxisBottom: React.FC<{
   width: number;
   height: number;
   xScale: AnyScaleBand;
   numTicks?: number;
+  breakdown: Breakdown;
+  includeThumbnail?: boolean;
   focusedKey: string | null;
   setFocusedKey: Dispatch<SetStateAction<string | null>>;
 }> = (props) => {
-  const { numTicks, height, width, xScale, focusedKey, setFocusedKey } = props;
+  const {
+    numTicks,
+    height,
+    width,
+    xScale,
+    breakdown,
+    includeThumbnail,
+    focusedKey,
+    setFocusedKey
+  } = props;
 
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
@@ -34,7 +46,13 @@ export const BarChartSeriesAxisBottom: React.FC<{
         tickLineProps={{ className: tickLineClassName }}
         tickLabelProps={{ className: tickLabelClassName }}
         tickComponent={(props) => (
-          <SeriesTick {...props} focusedKey={focusedKey} setFocusedKey={setFocusedKey} />
+          <SeriesTick
+            {...props}
+            focusedKey={focusedKey}
+            setFocusedKey={setFocusedKey}
+            breakdown={breakdown}
+            includeThumbnail={includeThumbnail}
+          />
         )}
       />
     </svg>
@@ -45,36 +63,38 @@ const SeriesTick = (
   props: TickRendererProps & {
     focusedKey: string | null;
     setFocusedKey: Dispatch<SetStateAction<string | null>>;
+    breakdown: Breakdown;
+    includeThumbnail?: boolean;
   }
 ) => {
-  const { focusedKey, setFocusedKey } = props;
+  const { breakdown, includeThumbnail, focusedKey, setFocusedKey } = props;
 
   const context = useContext(BarChartContext);
-  const item = context.data.find((it) => it[context.breakdown] === props.formattedValue);
+  const item = context.data.find((it) => it[breakdown] === props.formattedValue);
 
   if (!item) {
     return;
   }
 
-  const formatedText = formatBreakdownLabel(context.breakdown, props.formattedValue || '');
+  const formatedText = formatBreakdownLabel(breakdown, props.formattedValue || '');
   const truncatedText =
     formatedText.length > 15 ? formatedText.substring(0, 15) + '...' : formatedText;
 
   const loading = formatedText.startsWith('placeholder');
 
-  const focused = focusedKey === item[context.breakdown];
+  const focused = focusedKey === item[breakdown];
 
-  const withImage = item && context.includeThumbnail;
+  const withImage = item && includeThumbnail;
 
   return (
     <g
       className={'group/info cursor-pointer'}
       pointerEvents={'bounding-box'}
       onPointerOver={() => {
-        setFocusedKey(item[context.breakdown]);
+        setFocusedKey(item[breakdown]);
       }}
       onPointerLeave={() => {
-        setFocusedKey((prev) => (prev === item[context.breakdown] ? null : prev));
+        setFocusedKey((prev) => (prev === item[breakdown] ? null : prev));
       }}
       onClick={() => context.openData(item)}
     >
@@ -97,7 +117,7 @@ const SeriesTick = (
           y={props.y}
           size={48}
           loading={loading}
-          color={context.xColorScale(item[context.breakdown])}
+          color={context.xColorScale(item[breakdown])}
           href={item?.['thumbnailUrl']}
           clipPath='inset(0% round 2px)'
           xBandwidth={context.xBandwidth}
