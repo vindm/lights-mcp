@@ -36,6 +36,7 @@ export const BarChart = (
 
   const {
     data,
+    isError,
     isEmpty,
     isEmptyFiltered,
     isLoading,
@@ -95,6 +96,7 @@ export const BarChart = (
       selectedChartType={selectedVisualization}
       isLoading={isLoading}
       isProcessing={isProcessing}
+      isError={isError}
       isEmpty={isEmpty}
       isEmptyFiltered={isEmptyFiltered}
       selectedRows={selectedRows}

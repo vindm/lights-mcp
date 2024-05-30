@@ -5,13 +5,19 @@ import { ChartLayoutSettingButtons } from '#/src/components/visualizations/Chart
 import { ChartLayoutSettings } from '#/src/components/visualizations/Chart/ChartLayoutSettings';
 import { ChartNotReady } from '#/src/components/visualizations/Chart/ChartNotReady';
 import { SideScreen } from '#/src/components/visualizations/Chart/types';
+import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import type { ChartType } from '#/src/types/ChartType';
 import { Failed, FilteredOut, NoColumnsSelected, NoRowsSelected } from './EmptyChart';
 
-export interface ChartLayoutProps extends React.ComponentProps<'div'> {
+export interface ChartLayoutProps
+  extends Pick<
+      IVisualizationData,
+      'isEmptyFiltered' | 'isEmpty' | 'isError' | 'isLoading' | 'isProcessing'
+    >,
+    React.ComponentProps<'div'> {
   selectedRows?: AdBreakdownSpecs['config']['selectedRows'];
   selectedColumns?: string[];
   chartOptions?: React.ReactNode | React.ReactNode[];
@@ -20,10 +26,6 @@ export interface ChartLayoutProps extends React.ComponentProps<'div'> {
   isDataEmpty?: boolean;
   isDataError?: boolean;
   isDataLoading?: boolean;
-  isEmpty?: boolean;
-  isEmptyFiltered?: boolean;
-  isLoading?: boolean;
-  isProcessing?: boolean;
   isInitialLoading?: boolean;
   showPlaceholder?: boolean;
   width?: number;
@@ -45,6 +47,7 @@ export const ChartLayout = React.memo((props: ChartLayoutProps) => {
     style,
     width,
     height,
+    isError,
     isEmpty,
     isEmptyFiltered,
     isLoading,
@@ -78,9 +81,9 @@ export const ChartLayout = React.memo((props: ChartLayoutProps) => {
   const isImporting = !isDataLoading && (isDataEmpty || isDataError) && data && !data.completed;
   const [isImportAnimationReady, setIsImportAnimationReady] = useState(false);
 
-  const showStatusMsg = noRows || noColumns || isDataError;
+  const showStatusMsg = noRows || noColumns || isDataError || isError;
   const showLoader =
-    (isLoading || isProcessing) && !isImporting && (!(isEmpty || isEmptyFiltered) || showStatusMsg);
+    (isLoading || isProcessing) && !isImporting && !(isEmpty || isEmptyFiltered || showStatusMsg);
   const showInitialLoader = isImporting && !isImportAnimationReady;
 
   return (
@@ -123,6 +126,7 @@ export const ChartLayout = React.memo((props: ChartLayoutProps) => {
 
           <LoaderOverlay isLoading={showLoader} isInitialLoading={showInitialLoader} />
         </div>
+
         <ChartLayoutSettings
           view={view}
           setView={setView}

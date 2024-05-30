@@ -14,8 +14,8 @@ const titles = {
 export const ChartLayoutSettings: React.FC<{
   view: SideScreen | null;
   setView: Dispatch<SetStateAction<SideScreen | null>>;
-  settingsModel: AdBreakdownChartSettingsModel;
-  settingsComponent: React.FC<{ settingsModel: AdBreakdownChartSettingsModel }>;
+  settingsModel?: AdBreakdownChartSettingsModel;
+  settingsComponent?: React.FC<{ settingsModel: AdBreakdownChartSettingsModel }>;
   selectedChartType?: ChartType;
   setChartType?: (chartType: ChartType) => void;
 }> = (props) => {
@@ -55,7 +55,7 @@ export const ChartLayoutSettings: React.FC<{
             </Button>
           </div>
           <div className={'py-0 px-4'}>
-            {view === 'settings' ? <Settings settingsModel={settingsModel} /> : null}
+            {view === 'settings' && Settings ? <Settings settingsModel={settingsModel} /> : null}
             {view === 'chart' ? (
               <ChartSwitcher value={selectedChartType} onChange={setChartType} />
             ) : null}

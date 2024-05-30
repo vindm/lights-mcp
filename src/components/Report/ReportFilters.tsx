@@ -10,6 +10,7 @@ import DateRangeFilter from '#/src/components/filters/DataRangeFilter/DateRangeF
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { getVisualizationColumns } from '#/src/hooks/AdBreakdownModel/utils';
+import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import type { AdBreakdownModel, AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownSpecsPeriod, AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
@@ -29,6 +30,9 @@ export const ReportFilters: React.FC<{
   const { model, disabled, adAccounts, loading = false } = props;
   const modelValue = model.modelData;
   const [workspace] = useWorkspace();
+  const { isLoading: isModelFieldsLoading } = useModelFieldsQuery(
+    model.modelData.config.adsAccountId
+  );
 
   const {
     dateRange,
@@ -59,7 +63,7 @@ export const ReportFilters: React.FC<{
         />
       </Skeleton>
 
-      <Skeleton active={loading} width={'162px'}>
+      <Skeleton active={loading || isModelFieldsLoading} width={'162px'}>
         <BreakdownSelect
           size={'sm'}
           label='Group by'
@@ -71,7 +75,7 @@ export const ReportFilters: React.FC<{
       </Skeleton>
 
       {modelValue.config.filters.map((filter, index) => (
-        <Skeleton active={loading} key={index}>
+        <Skeleton active={loading || isModelFieldsLoading} key={index}>
           <ValuedAdBreakdownFilter
             size={'sm'}
             index={index}
@@ -86,7 +90,7 @@ export const ReportFilters: React.FC<{
         </Skeleton>
       ))}
       {disabled ? null : (
-        <Skeleton active={loading} width={'90px'}>
+        <Skeleton active={loading || isModelFieldsLoading} width={'90px'}>
           <AdBreakdownFilter
             size={'sm'}
             disabled={disabled}

@@ -32,7 +32,8 @@ async function fetchAdAccounts(accessToken: string): Promise<ConnectLinkedinAdAc
     const data = await response.json();
     return data.data.elements.map((account: any) => ({
       accountId: account.id,
-      name: account.name
+      name: account.name,
+      currency: account.currency
     }));
   } catch (error) {
     console.error('Error fetching LinkedIn ad accounts:', error);

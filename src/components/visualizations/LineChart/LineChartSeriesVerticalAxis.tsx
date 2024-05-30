@@ -24,7 +24,7 @@ export const LineChartSeriesVerticalAxis = (props) => {
   const { breakdown, adsAccount } = useContext(LineChartContext);
 
   const { modelFieldsMap } = useModelFields(adsAccount?.id);
-  const breakdownField = modelFieldsMap.get(breakdown);
+  const breakdownField = modelFieldsMap?.get(breakdown);
 
   return (
     <div

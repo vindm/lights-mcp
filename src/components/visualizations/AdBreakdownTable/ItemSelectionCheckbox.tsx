@@ -53,11 +53,11 @@ export const AllItemsSelectionCheckbox: React.FC<
   CheckboxProps & {
     field: ModelField;
     isLoading?: boolean;
-    visualizedItems?: string[];
+    itemsCount?: number;
     onChange: (isSelected: boolean) => void;
   }
 > = (props) => {
-  const { field, visualizedItems, isLoading, onChange, ...rest } = props;
+  const { field, itemsCount, isLoading, onChange, ...rest } = props;
   const label = getFieldLabel(field);
 
   return (
@@ -68,7 +68,7 @@ export const AllItemsSelectionCheckbox: React.FC<
         <Skeleton active={isLoading}>
           <Checkbox
             color={'secondary'}
-            isSelected={Boolean(visualizedItems?.length)}
+            isSelected={Boolean(itemsCount)}
             onChange={onChange}
             {...rest}
           />
@@ -77,8 +77,8 @@ export const AllItemsSelectionCheckbox: React.FC<
       {field && isLoading ? (
         `Loading ${label}s...`
       ) : field ? (
-        visualizedItems?.length ? (
-          [visualizedItems.length, pluralize(visualizedItems.length, label), 'selected'].join(' ')
+        itemsCount ? (
+          [itemsCount, pluralize(itemsCount, label), 'selected'].join(' ')
         ) : (
           `No ${label}s selected`
         )

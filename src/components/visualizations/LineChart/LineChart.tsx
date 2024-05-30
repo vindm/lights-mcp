@@ -42,6 +42,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     isProcessing,
     data,
     keys,
+    isError,
     isEmpty,
     isEmptyFiltered,
     showPlaceholder,
@@ -85,6 +86,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
       selectedChartType={selectedVisualization}
       isLoading={isLoading}
       isProcessing={isProcessing}
+      isError={isError}
       isEmpty={isEmpty}
       isEmptyFiltered={isEmptyFiltered}
       selectedRows={selectedRows}

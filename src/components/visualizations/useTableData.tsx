@@ -63,7 +63,7 @@ export const useTableData = (props: {
       lastResponseItems.current = nextSelectedRows?.join(' | ');
       model.setSelectedRows(nextSelectedRows);
     }
-  }, [data, isLoading]);
+  }, [data, isLoading, isError, model.modelData.pagination.pageNumber, selectedRows]);
 
   return {
     data,

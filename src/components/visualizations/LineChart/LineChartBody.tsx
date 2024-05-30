@@ -13,8 +13,6 @@ import {
   hoveredCircleWidth,
   useLineChartTooltip
 } from '#/src/components/visualizations/LineChart/useLineChartTooltip';
-import { ModelFieldsMap } from '#/src/hooks/useModelFields';
-import { ModelField } from '#/src/types/ModelField';
 
 export const LineChartBody = (props: {
   data: Data[];

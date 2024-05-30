@@ -1,9 +1,17 @@
 'use client';
 
+import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { fetchAuthSession } from 'aws-amplify/auth';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ListBox, ListBoxItem } from 'react-aria-components';
-import { AvatarInitials, Button, LoaderOverlay, classNames } from '#/packages/ui';
+import {
+  AvatarInitials,
+  Button,
+  LoaderOverlay,
+  TextInput,
+  classNames,
+  matchMenuItem
+} from '#/packages/ui';
 import AuthenticationLayout from '#/src/components/auth/AuthenticationLayout';
 import Navigate from '#/src/components/Navigate';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
@@ -14,6 +22,7 @@ export default function AdminWorkspaces() {
   const [workspace, setWorkspace] = useWorkspace();
   const [userSub, setUserSub] = useState<string>();
   const [redirecting, setRedirecting] = useState(Boolean(workspace));
+  const [filter, setFilter] = useState<string | null>(null);
 
   useEffect(() => {
     fetchAuthSession().then((session) => {
@@ -29,8 +38,8 @@ export default function AdminWorkspaces() {
           label: it.name,
           icon: <AvatarInitials name={it?.name} picture={it.logo} className='bg-gray-400' />
         })) || [])
-      ].filter(Boolean),
-    [data]
+      ].filter((item) => item && (!filter || matchMenuItem(`${item.id} ${item.label}`, filter))),
+    [data, filter]
   );
 
   function onSelectChange(selection: Set<string>) {
@@ -49,7 +58,16 @@ export default function AdminWorkspaces() {
 
   return (
     <AuthenticationLayout header='[ADMIN] Select your workspace'>
-      User id: {userSub}
+      <div className={'flex flex-col gap-2 mb-2'}>
+        User id: {userSub}
+        <TextInput
+          size={'small'}
+          icon={MagnifyingGlassIcon}
+          placeholder={'search by name or ID'}
+          value={filter || ''}
+          onChange={(e) => setFilter(e.target.value)}
+        />
+      </div>
       <div className={'relative'}>
         <LoaderOverlay isLoading={isLoading || redirecting} />
         {!isLoading && (

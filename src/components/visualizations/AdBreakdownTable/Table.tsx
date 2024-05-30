@@ -113,9 +113,10 @@ export const Table = React.memo<{
   } = props;
 
   const selectedColumns = getAxisColumns(AxisAssignment.Y).map((col) => col.propertyName);
+  const data = (showPlaceholder ? placeholderData : queryResult) || EMPTY_DATA;
 
   const table = useReactTable({
-    data: (showPlaceholder ? placeholderData : queryResult) || EMPTY_DATA,
+    data,
     columns,
     defaultColumn: {
       minSize: 50,
@@ -180,6 +181,7 @@ export const Table = React.memo<{
           setColumns={setModelColumns}
           table={table}
           measurementOptions={measurementOptions}
+          loading={showHeaderPlaceholder}
         />
       )}
       <div className='relative'>
@@ -237,9 +239,12 @@ export const Table = React.memo<{
                         >
                           {isFirstHeader ? (
                             <AllItemsSelectionCheckbox
-                              isLoading={isLoading && (!queryResult || !selectedRows?.length)}
+                              isLoading={
+                                (isLoading && (!queryResult || !selectedRows?.length)) ||
+                                showHeaderPlaceholder
+                              }
                               field={(header.column.columnDef.meta as ColumnMeta)?.field}
-                              visualizedItems={selectedRows}
+                              itemsCount={Math.min(data.length, selectedRows?.length || 0)}
                               onChange={handleAllRowsSelection}
                             />
                           ) : (
