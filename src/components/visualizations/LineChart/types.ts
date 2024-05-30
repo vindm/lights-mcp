@@ -17,8 +17,6 @@ export type SeriesPointWithKey = Datum[] & { key: string };
 export interface TooltipData {
   x?: number;
   y?: number;
-  dateStart: string;
-  thumbnailDataUrl?: string;
 
   [keys: string]: any;
 }
@@ -36,22 +34,22 @@ export interface UseTypedTooltipReturn extends TooltipArg {
   hideTooltip: () => void;
 }
 
-export interface SeriesConfig {
+export interface SeriesConfig<T = any> {
   series: SeriesPointWithKey[];
   ancestors: {
-    x: (d: Datum) => any;
-    x0?: (d: Datum) => any;
-    x1?: (d: Datum) => any;
-    y: (d: Datum) => any;
-    y0?: (d: Datum) => any;
-    y1?: (d: Datum) => any;
+    x: (d: Datum) => T;
+    x0?: (d: Datum) => T;
+    x1?: (d: Datum) => T;
+    y: (d: Datum) => T;
+    y0?: (d: Datum) => T;
+    y1?: (d: Datum) => T;
   };
   scales: {
-    x: (d: Datum) => any;
-    x0?: (d: Datum) => any;
-    x1?: (d: Datum) => any;
-    y: (d: Datum) => any;
-    y0?: (d: Datum) => any;
-    y1?: (d: Datum) => any;
+    x: (d: Datum) => T;
+    x0?: (d: Datum) => T;
+    x1?: (d: Datum) => T;
+    y: (d: Datum) => T;
+    y0?: (d: Datum) => T;
+    y1?: (d: Datum) => T;
   };
 }

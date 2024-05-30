@@ -12,15 +12,15 @@ export const LineChartTooltip = (props) => {
   const { modelFieldsMap } = useModelFields(adsAccount?.id);
   const currency = adsAccount?.currency || 'USD';
 
-  return tooltipLeft && tooltipTop ? (
+  return (
     <ChartTooltip
       isOpen={tooltipOpen}
       place={'bottom'}
+      positionStrategy={'fixed'}
       position={{
-        x: (tooltipLeft || 0) + 7,
+        x: (tooltipLeft || 0) + 4,
         y: (tooltipTop || 0) + 10
       }}
-      positionStrategy={'fixed'}
       breakDown={tooltipData?.key}
       adsCount={tooltipData?.countAdId}
       thumbnailUrl={tooltipData?.thumbnailUrl}
@@ -39,5 +39,5 @@ export const LineChartTooltip = (props) => {
         </div>
       </div>
     </ChartTooltip>
-  ) : null;
+  );
 };

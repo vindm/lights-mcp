@@ -1,14 +1,14 @@
 import { Group } from '@visx/group';
 import { Line } from '@visx/shape';
 import React, { Dispatch, SetStateAction, useContext, useMemo } from 'react';
-import { classNames, useWhyDidYouUpdate } from '#/packages/ui';
+import { classNames } from '#/packages/ui';
 import { LineChartContext } from '#/src/components/visualizations/LineChart/LineChartContext';
 import { LineChartTooltip } from '#/src/components/visualizations/LineChart/LineChartTooltip';
 import { AreaSeries } from '#/src/components/visualizations/LineChart/series/AreaSeries';
 import { buildAreaStackedSeries } from '#/src/components/visualizations/LineChart/series/buildAreaStackedSeries';
 import { buildLineSeries } from '#/src/components/visualizations/LineChart/series/buildLineSeries';
 import { LineSeries } from '#/src/components/visualizations/LineChart/series/LineSeries';
-import { Data, SeriesConfig } from '#/src/components/visualizations/LineChart/types';
+import { Data } from '#/src/components/visualizations/LineChart/types';
 import {
   hoveredCircleWidth,
   useLineChartTooltip
@@ -26,8 +26,7 @@ export const LineChartBody = (props: {
   yScale(key: any): number;
   colorScale(key: string): string;
   width: number;
-  dynamicWidth: number;
-  dynamicHeight: number;
+  height: number;
   firstMeasurementLabel?: string;
   showPlaceholder?: boolean;
   stacked?: boolean;
@@ -41,8 +40,7 @@ export const LineChartBody = (props: {
     yScale,
     seriesKey,
     width,
-    dynamicWidth,
-    dynamicHeight,
+    height,
     focusedKey,
     setFocusedKey,
     colorScale,
@@ -50,8 +48,6 @@ export const LineChartBody = (props: {
     stacked,
     showPlaceholder
   } = props;
-
-  useWhyDidYouUpdate('body', props);
 
   const { openData } = useContext(LineChartContext);
 
@@ -88,8 +84,8 @@ export const LineChartBody = (props: {
     seriesKey,
     xScale,
     yScale,
-    dynamicWidth,
-    dynamicHeight,
+    width,
+    height,
     focusedKey,
     setFocusedKey
   });
@@ -100,9 +96,9 @@ export const LineChartBody = (props: {
     <>
       <svg
         ref={containerRef}
-        width={dynamicWidth}
-        height={dynamicHeight}
-        viewBox={`0 0 ${dynamicWidth} ${dynamicHeight}`}
+        width={width}
+        height={height}
+        viewBox={`0 0 ${width + hoveredCircleWidth / 2} ${height}`}
         onPointerMove={handleMouseOver}
         onPointerLeave={handleMouseLeave}
         pointerEvents={'bounding-box'}
@@ -134,14 +130,14 @@ export const LineChartBody = (props: {
               x1={tooltipData ? xScale(tooltipData.x) : 0}
               x2={tooltipData ? xScale(tooltipData.x) : 0}
               y1={0}
-              y2={dynamicHeight - hoveredCircleWidth / 2}
+              y2={height - hoveredCircleWidth / 2}
               className={classNames('stroke-black/10', 'pointer-events-none')}
             />
           ) : null}
           {tooltipData ? (
             <Line
               x1={0}
-              x2={dynamicWidth - hoveredCircleWidth / 2}
+              x2={width - hoveredCircleWidth / 2}
               y1={tooltipData ? yScale(tooltipData.y) : 0}
               y2={tooltipData ? yScale(tooltipData.y) : 0}
               className={classNames('stroke-black/10', 'pointer-events-none')}
@@ -157,7 +153,6 @@ export const LineChartBody = (props: {
           tooltipData={tooltipData}
           tooltipLeft={tooltipLeft}
           tooltipTop={tooltipTop}
-          width={width}
           xKey={xKey}
           yKey={yKey}
           xScale={xScale}

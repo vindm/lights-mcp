@@ -13,7 +13,7 @@ export const buildLineSeries = (props: {
   seriesKey: string | null;
   xScale(key: any): number;
   yScale(key: any): number;
-}): SeriesConfig => {
+}): SeriesConfig<number> => {
   const { keys, data, xKey, xScale, yKey, yScale, seriesKey } = props;
 
   const series = keys.map<SeriesPointWithKey>((k) => {

@@ -13,7 +13,7 @@ export const AxisHeader: React.FC<{
   return (
     <div
       className={classNames(
-        'absolute z-10 top-0 flex items-center pb-1.5',
+        'absolute z-10 top-0 flex items-center pb-1.5 pl-2',
         align === 'side'
           ? type === 0
             ? 'left-1'

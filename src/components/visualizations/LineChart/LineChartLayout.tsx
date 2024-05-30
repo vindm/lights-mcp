@@ -87,13 +87,13 @@ export const LineChartLayout = (
   const data: Data[] = showPlaceholder ? normalizedLoadingData : normalizedLoadedData;
 
   const tickWidth = breakdownAxisOrientation === 'vertical' ? 50 : 70;
-  const sidebarWidth = breakdownAxisOrientation === 'vertical' ? 175 : 0;
+  const sidebarWidth = breakdownAxisOrientation === 'vertical' ? 150 : 0;
 
   const margin = {
     top: 54,
     bottom: 30,
     left: 45,
-    right: sidebarWidth + hoveredCircleWidth
+    right: sidebarWidth
   };
 
   const bodyWidth = width - margin.left - margin.right;
@@ -213,9 +213,8 @@ export const LineChartLayout = (
               setFocusedKey={setFocusedKey}
               xScale={xScale}
               yScale={yScale}
-              width={width - margin.left + hoveredCircleWidth / 2}
-              dynamicWidth={dynamicWidth + hoveredCircleWidth / 2}
-              dynamicHeight={dynamicHeight - margin.top - margin.bottom + hoveredCircleWidth / 2}
+              width={dynamicWidth}
+              height={dynamicHeight - margin.bottom - margin.top + hoveredCircleWidth / 2}
               colorScale={colorScale}
               firstMeasurementLabel={firstMeasurementLabel}
               showPlaceholder={showPlaceholder}
@@ -238,7 +237,7 @@ export const LineChartLayout = (
               data={data}
               keys={keys}
               margin={margin}
-              dynamicWidth={dynamicWidth}
+              width={dynamicWidth}
               showPlaceholder={showPlaceholder}
               colorScale={colorScale}
               focusedKey={focusedKey}
@@ -253,7 +252,8 @@ export const LineChartLayout = (
             keys={keys}
             margin={margin}
             top={margin.top}
-            width={margin.right - hoveredCircleWidth}
+            left={-hoveredCircleWidth / 2}
+            width={margin.right + hoveredCircleWidth}
             height={dynamicHeight - margin.bottom}
             showPlaceholder={showPlaceholder}
             colorScale={colorScale}

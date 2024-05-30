@@ -6,16 +6,8 @@ import { LineChartContext } from '#/src/components/visualizations/LineChart/Line
 import { formatBreakdownLabel, placeholderColorScale } from '#/src/components/visualizations/utils';
 
 export const LineChartSeriesHorizontalAxis = (props) => {
-  const {
-    data,
-    keys,
-    margin,
-    dynamicWidth,
-    showPlaceholder,
-    colorScale,
-    focusedKey,
-    setFocusedKey
-  } = props;
+  const { data, keys, margin, width, showPlaceholder, colorScale, focusedKey, setFocusedKey } =
+    props;
 
   const { openData, openMedia, includeThumbnail, breakdown } = useContext(LineChartContext);
 
@@ -23,7 +15,7 @@ export const LineChartSeriesHorizontalAxis = (props) => {
     <div
       className='w-full flex flex-1 justify-evenly'
       style={{
-        width: dynamicWidth,
+        width,
         paddingLeft: 0,
         paddingRight: margin.right
       }}
@@ -37,7 +29,7 @@ export const LineChartSeriesHorizontalAxis = (props) => {
           <div
             key={k}
             style={{
-              width: (dynamicWidth - margin.right - 24 * (keys.length - 1)) / keys.length
+              width: (width - margin.right - 24 * (keys.length - 1)) / keys.length
             }}
             className={classNames(
               'flex flex-col flex-1 justify-center items-center truncate cursor-pointer pt-2 px-2 rounded transition-all',
