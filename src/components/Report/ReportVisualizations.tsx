@@ -8,6 +8,7 @@ import { GalleryChart } from '#/src/components/visualizations/GalleryChart/Galle
 import { LineChart } from '#/src/components/visualizations/LineChart/LineChart';
 import { LineChartStacked } from '#/src/components/visualizations/LineChart/LineChartStacked';
 import { useTableData } from '#/src/components/visualizations/useTableData';
+import { useModelFields } from '#/src/hooks/useModelFields';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
@@ -22,7 +23,7 @@ export const ReportVisualizations: React.FC<{
   countAdId?: number;
   openData?: (data: any) => void;
   openMedia?: (data: any) => void;
-}> = (props) => {
+}> = React.memo((props) => {
   const {
     id,
     model,
@@ -36,7 +37,7 @@ export const ReportVisualizations: React.FC<{
   } = props;
 
   const modelValue = model.modelData;
-  const { data: modelFields } = useModelFieldsQuery(modelValue.config?.adsAccountId);
+  const { modelFields, modelFieldsMap } = useModelFields(modelValue.config?.adsAccountId);
   const measurementOptions = useMemo(() => getMeasurementOptions(modelFields), [modelFields]);
 
   const { data, isError, isLoading, selectedRowsLimit, selectedColumnsLimit } = useTableData({
@@ -52,7 +53,7 @@ export const ReportVisualizations: React.FC<{
         <AdBreakdownVisualization
           id={id}
           model={model}
-          modelFields={modelFields}
+          modelFieldsMap={modelFieldsMap}
           measurementOptions={measurementOptions}
           data={data}
           isDataEmpty={isEmpty}
@@ -67,11 +68,11 @@ export const ReportVisualizations: React.FC<{
         />
       )}
 
-      <div className='mt-6 sm:-mr-10'>
+      <div className='mt-6 -mr-4 lg:-mr-10 overflow-hidden'>
         <AdBreakdownTable
           id={id}
           model={model}
-          modelFields={modelFields}
+          modelFieldsMap={modelFieldsMap}
           measurementOptions={measurementOptions}
           data={data}
           isError={isError}
@@ -87,7 +88,7 @@ export const ReportVisualizations: React.FC<{
       </div>
     </div>
   );
-};
+});
 
 const visualizationByType: Record<ChartType, any> = {
   [ChartType.BAR]: BarChart,

@@ -10,6 +10,7 @@ import {
   tickLabelClassName,
   tickLineClassName
 } from '#/src/components/visualizations/utils';
+import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
 import { ModelField } from '#/src/types/ModelField';
@@ -29,7 +30,7 @@ export const ChartYAxis: React.FC<
     type?: AxisAssignmentGroup;
     scale: AxisRendererProps<any>['scale'];
     axisKeys?: string[];
-    modelFields?: ModelField[];
+    modelFieldsMap?: ModelFieldsMap;
     colorScale?: (key: string, index?: number) => string;
     settingsModel?: AdBreakdownChartSettingsModel;
     height: number;
@@ -43,7 +44,7 @@ export const ChartYAxis: React.FC<
   const {
     type = 0,
     axisKeys,
-    modelFields,
+    modelFieldsMap,
     colorScale,
     settingsModel,
     top,
@@ -57,10 +58,7 @@ export const ChartYAxis: React.FC<
 
   const AxisComponent = axisComponentByAxisGroup[type] || AxisLeft;
 
-  const fields = axisKeys
-    ?.map((key) => modelFields?.find((field) => key === field.propertyName))
-    .filter(Boolean) as ModelField[];
-
+  const fields = axisKeys?.map((key) => modelFieldsMap?.get(key)).filter(Boolean) as ModelField[];
   const firstFieldLabel = fields?.[0]?.name;
 
   const label = !fields ? null : (

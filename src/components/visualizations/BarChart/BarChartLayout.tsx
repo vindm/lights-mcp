@@ -6,7 +6,6 @@ import { BarChartHorizontal } from '#/src/components/visualizations/BarChart/Bar
 import { BarChartSeriesAxisBottom } from '#/src/components/visualizations/BarChart/BarChartSeriesAxisBottom';
 import { usePlaceholder } from '#/src/components/visualizations/BarChart/usePlaceholder';
 import {
-  BAR_COLUMNS_LIMIT,
   calculateDynamicWidth,
   getFieldLabel
 } from '#/src/components/visualizations/BarChart/utils';
@@ -15,9 +14,11 @@ import { ChartYAxis } from '#/src/components/visualizations/Chart/ChartYAxis';
 import { createYScale } from '#/src/components/visualizations/Chart/scale/createYScale';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
+import { visualizationDeclarations } from '#/src/hooks/AdBreakdownModel/visualization/visualizationDeclarations';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
+import { ChartType } from '#/src/types/ChartType';
 import { AdsAccount } from '#/src/types/Workspace';
 
 export const BarChartLayout = (
@@ -42,7 +43,7 @@ export const BarChartLayout = (
 ) => {
   const {
     data: loadedData,
-    modelFields,
+    modelFieldsMap,
     settingsModel,
     showPlaceholder,
     stacked,
@@ -69,15 +70,20 @@ export const BarChartLayout = (
   const yKeys = yAxisColumns || [];
 
   const placeholder = usePlaceholder({
-    count: selectedRows?.length || Math.min(countAdId || Infinity, BAR_COLUMNS_LIMIT),
+    count:
+      selectedRows?.length ||
+      Math.min(
+        countAdId || Infinity,
+        visualizationDeclarations[ChartType.BAR].axes[AxisAssignment.Y].limit ?? Infinity
+      ),
     breakdown: xKey,
     yAxisColumns
   });
 
   const data = (showPlaceholder ? placeholder.data : loadedData) as Record<string, any>[];
-  const keys = (showPlaceholder ? placeholder.keys : yKeys).filter((key) => {
-    return !modelFields || modelFields.some((field) => field.propertyName === key);
-  });
+  const keys = (showPlaceholder ? placeholder.keys : yKeys).filter(
+    (key) => !modelFieldsMap || modelFieldsMap.has(key)
+  );
 
   if (!data?.length || !keys.length) {
     return null;
@@ -124,6 +130,7 @@ export const BarChartLayout = (
       [k]: createYScale({
         calcTotal: stacked,
         valueKey: k,
+        seriesKey: k,
         data,
         yMax,
         numTicks,
@@ -161,7 +168,7 @@ export const BarChartLayout = (
             height={height}
             type={0}
             axisKeys={leftAxisSettings.keys}
-            modelFields={modelFields}
+            modelFieldsMap={modelFieldsMap}
             colorScale={colorScale}
             settingsModel={settingsModel}
             scale={yScale[firstYLeftAxisKey]}
@@ -173,7 +180,7 @@ export const BarChartLayout = (
                   : getFieldLabel(
                       firstYLeftAxisKey,
                       v,
-                      modelFields,
+                      modelFieldsMap,
                       adsAccount?.currency
                     )) as TickFormatter<unknown>
             }
@@ -195,6 +202,7 @@ export const BarChartLayout = (
               }
               xBottomScale={bottomAxisSettings.guidelines && xScale}
               xBottomLeft={xBandwidth / 2}
+              xBottomNumTicks={data.map((v) => v[xKey]).sort()}
             />
 
             <BarChartHorizontal
@@ -202,8 +210,8 @@ export const BarChartLayout = (
               top={margin.top}
               width={xMax}
               height={height - margin.bottom}
-              modelFields={modelFields}
               adsAccountId={adsAccount?.id}
+              modelFieldsMap={modelFieldsMap}
               data={data}
               keys={keys}
               keyGroups={keyGroups}
@@ -241,7 +249,7 @@ export const BarChartLayout = (
             height={height}
             type={1}
             axisKeys={rightAxisSettings.keys}
-            modelFields={modelFields}
+            modelFieldsMap={modelFieldsMap}
             colorScale={colorScale}
             settingsModel={settingsModel}
             scale={yScale[firstYRightAxisKey]}
@@ -253,7 +261,7 @@ export const BarChartLayout = (
                   : getFieldLabel(
                       firstYRightAxisKey,
                       v,
-                      modelFields,
+                      modelFieldsMap,
                       adsAccount?.currency
                     )) as TickFormatter<unknown>
             }

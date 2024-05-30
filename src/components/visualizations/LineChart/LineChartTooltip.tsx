@@ -3,24 +3,25 @@ import React, { useContext } from 'react';
 import { ChartTooltip } from '#/src/components/visualizations/Chart/ChartTooltip';
 import { LineChartContext } from '#/src/components/visualizations/LineChart/LineChartContext';
 import { getFieldLabel } from '#/src/components/visualizations/LineChart/uitls';
+import { useModelFields } from '#/src/hooks/useModelFields';
 
 export const LineChartTooltip = (props) => {
-  const { tooltipOpen, tooltipData, tooltipLeft, tooltipTop, width, xKey, yKey, xScale, label } =
-    props;
+  const { tooltipOpen, tooltipData, tooltipLeft, tooltipTop, xKey, yKey, label } = props;
 
-  const { currency, modelFields, breakdown, includeThumbnail } = useContext(LineChartContext);
+  const { adsAccount, includeThumbnail } = useContext(LineChartContext);
+  const { modelFieldsMap } = useModelFields(adsAccount?.id);
+  const currency = adsAccount?.currency || 'USD';
 
-  const isLeft = xScale(tooltipData?.[xKey]) > width / 2;
-
-  return (
+  return tooltipLeft && tooltipTop ? (
     <ChartTooltip
       isOpen={tooltipOpen}
-      place={isLeft ? 'left' : 'right'}
+      place={'bottom'}
       position={{
-        x: (tooltipLeft || 0) + (isLeft ? 5 : 12),
-        y: tooltipTop || 0
+        x: (tooltipLeft || 0) + 7,
+        y: (tooltipTop || 0) + 10
       }}
-      breakDown={tooltipData?.[breakdown]}
+      positionStrategy={'fixed'}
+      breakDown={tooltipData?.key}
       adsCount={tooltipData?.countAdId}
       thumbnailUrl={tooltipData?.thumbnailUrl}
       includeThumbnail={includeThumbnail}
@@ -33,10 +34,10 @@ export const LineChartTooltip = (props) => {
         <div className={'grow'}>{label}</div>
         <div>
           {tooltipData &&
-            modelFields &&
-            getFieldLabel(yKey, tooltipData?.[yKey], modelFields, currency)}
+            modelFieldsMap &&
+            getFieldLabel(yKey, tooltipData?.[yKey], modelFieldsMap, currency)}
         </div>
       </div>
     </ChartTooltip>
-  );
+  ) : null;
 };

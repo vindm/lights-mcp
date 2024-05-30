@@ -7,7 +7,6 @@ import {
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { GallerySnippet } from '#/src/components/visualizations/GalleryChart/GallerySnippet';
 import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData';
-import { useChartSettingsModel } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import type { Breakdown } from '#/src/types/Breakdown';
@@ -23,7 +22,6 @@ export const GalleryChart = (
 ) => {
   const {
     model,
-    modelFields,
     measurementOptions,
     countAdId,
     width,
@@ -50,13 +48,12 @@ export const GalleryChart = (
     yAxisColumns,
     selectedRows,
     selectedColumns,
-    setSelectedColumns
+    setSelectedColumns,
+    settingsModel
   } = useVisualizationData({
     model,
     disabled
   });
-
-  const settingsModel = useChartSettingsModel({ model });
 
   const xKey = xAxisColumns?.[0] || loadedBreakdown;
   const yKeys = yAxisColumns || [];
@@ -113,7 +110,6 @@ export const GalleryChart = (
             keys={keys}
             xKey={xKey}
             adsAccountId={model.modelData.config.adsAccountId}
-            modelFields={modelFields}
             includeThumbnail={includeThumbnail}
             showPlaceholder={showPlaceholder}
             openMedia={openMedia}

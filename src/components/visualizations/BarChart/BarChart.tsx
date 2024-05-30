@@ -1,9 +1,8 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { BarChartLayout } from '#/src/components/visualizations/BarChart/BarChartLayout';
 import { ChartLayout } from '#/src/components/visualizations/Chart/ChartLayout';
 import type { ChartProps } from '#/src/components/visualizations/Chart/types';
-import { useChartSettingsModel } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
-import { getVisualizationColumnKeyGroups } from '#/src/hooks/AdBreakdownModel/utils/axisColumns';
+import { getVisualizationColumnKeyGroups } from '#/src/hooks/AdBreakdownModel/visualization/axisColumns';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { AxesSettings } from './AxisSettings';
@@ -21,7 +20,6 @@ export const BarChart = (
   const {
     id,
     model,
-    modelFields,
     measurementOptions,
     data: tableData,
     isDataEmpty,
@@ -50,11 +48,13 @@ export const BarChart = (
     selectedRows,
     selectedColumns,
     setSelectedColumns,
-    visualization
+    settingsModel
   } = useVisualizationData({
     model,
     disabled
   });
+
+  const { modelFieldsMap } = model;
 
   const selectedVisualization = model.modelData.config.selectedVisualization;
   const setChartType = model.setChartType;
@@ -69,7 +69,6 @@ export const BarChart = (
     visualization: selectedVisualization
   });
 
-  const settingsModel = useChartSettingsModel({ model, visualization });
   const leftAxisKeys = settingsModel.modelValue[AxisAssignment.Y][0]?.keys;
   const rightAxisKeys = settingsModel.modelValue[AxisAssignment.Y][1]?.keys;
 
@@ -79,10 +78,10 @@ export const BarChart = (
         keys: yAxisColumns,
         axis1Keys: leftAxisKeys,
         axis2Keys: rightAxisKeys,
-        modelFields,
+        modelFieldsMap,
         stacked
       }),
-    [stacked, yAxisColumns, leftAxisKeys, rightAxisKeys, modelFields]
+    [yAxisColumns, leftAxisKeys, rightAxisKeys, modelFieldsMap, stacked]
   );
 
   const colorScale = showPlaceholder ? placeholderColorScale : selectedColumnColorScale;
@@ -123,7 +122,7 @@ export const BarChart = (
         stacked={stacked}
         keyGroups={keyGroups}
         settingsModel={settingsModel}
-        modelFields={modelFields}
+        modelFieldsMap={modelFieldsMap}
         adsAccount={adsAccount}
         showPlaceholder={showPlaceholder}
         width={width}

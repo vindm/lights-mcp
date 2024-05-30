@@ -13,6 +13,7 @@ export const createYScale = (props: {
   yMax: number;
   numTicks?: number;
   calcTotal?: boolean;
+  calcPercentage?: boolean;
   keyGroups?: string[][];
 }) => {
   const {
@@ -49,7 +50,7 @@ export const createYScale = (props: {
       ? rightAxisScaleType
       : AxisScaleType.LINEAR;
 
-  const groupedValues: number[][] = seriesKey
+  const seriesValues: number[][] = seriesKey
     ? Object.values(
         data.reduce(
           (acc, datum) => ({
@@ -65,8 +66,8 @@ export const createYScale = (props: {
     : [values];
 
   const totals = calcTotal
-    ? groupedValues.reduce((allTotals, item) => {
-        return [...allTotals, item?.reduce((total, k) => total + Number(k), 0)];
+    ? seriesValues.reduce((allTotals, item) => {
+        return [...allTotals, item?.reduce((total, k) => total + Math.max(k, 4), 0)];
       }, [] as number[])
     : values;
 

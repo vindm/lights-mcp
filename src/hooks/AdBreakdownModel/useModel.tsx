@@ -1,10 +1,10 @@
 import { Dispatch, SetStateAction, useMemo } from 'react';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useModelHashes } from '#/src/hooks/AdBreakdownModel/useModelHashes';
-import { getVisualizationAxisColumns } from '#/src/hooks/AdBreakdownModel/utils/axisColumns';
 import { compileRequestParams } from '#/src/hooks/AdBreakdownModel/utils/compileRequestParams';
+import { getVisualizationAxisColumns } from '#/src/hooks/AdBreakdownModel/visualization/axisColumns';
+import { useModelFields } from '#/src/hooks/useModelFields';
 import { getAdBreakdownResultQueryHash } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryHash';
-import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import {
   AdBreakdownModel,
   AdBreakdownModelSetters,
@@ -24,13 +24,13 @@ export const useModel = (props: {
   const { id, value, setValue } = props;
 
   const [workspace] = useWorkspace();
-
-  const { data: modelFields } = useModelFieldsQuery(value.config.adsAccountId);
+  const { modelFields, modelFieldsMap } = useModelFields(value.config.adsAccountId);
 
   const model = useMemo<AdBreakdownModelSetters>(
-    () => createModel(setValue, modelFields),
-    [setValue, modelFields]
+    () => createModel(setValue, modelFieldsMap),
+    [setValue, modelFieldsMap]
   );
+
   const hashes = useModelHashes(value);
 
   const includeThumbnail = () => shouldIncludeThumbnail(value.config.breakdown);
@@ -59,6 +59,7 @@ export const useModel = (props: {
       id,
       modelData: value,
       modelFields,
+      modelFieldsMap,
       ...model,
       ...hashes,
 
@@ -68,5 +69,5 @@ export const useModel = (props: {
       compileDynamicResultRequestBody: compileModelDynamicResultRequestBody,
       compileModelConfigHash
     };
-  }, [id, value, model]);
+  }, [id, value, model, hashes, modelFieldsMap]);
 };

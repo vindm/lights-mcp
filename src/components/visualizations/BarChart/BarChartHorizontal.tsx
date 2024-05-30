@@ -1,20 +1,16 @@
 import { Group } from '@visx/group';
 import { AnyScaleBand } from '@visx/shape/lib/types';
-import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
-import React, { Dispatch, SetStateAction, useContext } from 'react';
+import React, { Dispatch, SetStateAction } from 'react';
 import { classNames } from '#/packages/ui';
 import AdvancedBarGroup from '#/src/components/visualizations/BarChart/AdvancedBarGroup';
-import { BarChartContext } from '#/src/components/visualizations/BarChart/BarChartContext';
 import { BarGroupTooltip } from '#/src/components/visualizations/BarChart/BarGroupTooltip';
-import { BarLabel, MotionBar } from '#/src/components/visualizations/BarChart/MotionBar';
-import { MotionBarClipPath } from '#/src/components/visualizations/BarChart/MotionBarClipPath';
 import { MotionBarStack } from '#/src/components/visualizations/BarChart/MotionBarStack';
 import { useBarsTooltip } from '#/src/components/visualizations/BarChart/useBarsTooltip';
-import { drawBar, getFieldLabel } from '#/src/components/visualizations/BarChart/utils';
+import { getFieldLabel } from '#/src/components/visualizations/BarChart/utils';
 import { SvgElementProps } from '#/src/components/visualizations/Chart/types';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
+import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
-import { ModelField } from '#/src/types/ModelField';
 import { AdsAccount } from '#/src/types/Workspace';
 
 export const BarChartHorizontal: React.FC<
@@ -30,7 +26,7 @@ export const BarChartHorizontal: React.FC<
     seriesScale: AnyScaleBand;
     yScale: Record<string, AnyScaleBand>;
     colorScale: (key: string, index: number) => string;
-    modelFields?: ModelField[];
+    modelFieldsMap?: ModelFieldsMap;
     adsAccountId?: AdsAccount['id'];
     disableToolTip?: boolean;
     openData: ((item: any) => void) | undefined;
@@ -53,7 +49,7 @@ export const BarChartHorizontal: React.FC<
     seriesScale,
     yScale,
     colorScale,
-    modelFields,
+    modelFieldsMap,
     adsAccountId,
     showPlaceholder,
     disableToolTip = showPlaceholder,
@@ -89,7 +85,6 @@ export const BarChartHorizontal: React.FC<
             data={data}
             keys={keys}
             keyGroups={keyGroups}
-            modelFields={modelFields}
             height={yMax}
             x0={(d) => d[xKey as string]}
             x0Scale={xScale}
@@ -114,7 +109,7 @@ export const BarChartHorizontal: React.FC<
 
                 return (
                   <g
-                    key={barGroup.key}
+                    key={`bar-group-${barGroup.index}-${xKey}`}
                     id={`bar-group-${barGroup.index}-${xKey}`}
                     className={'cursor-pointer group/bars'}
                     pointerEvents={'bounding-box'}
@@ -141,7 +136,7 @@ export const BarChartHorizontal: React.FC<
 
                       return (
                         <MotionBarStack
-                          key={stack.key}
+                          key={stackIndex}
                           index={index}
                           yMax={yMax}
                           x={stack.x}
@@ -156,7 +151,7 @@ export const BarChartHorizontal: React.FC<
                               : getFieldLabel(
                                   stack.bars[0].key,
                                   stack.value,
-                                  modelFields,
+                                  modelFieldsMap,
                                   adsAccount?.currency
                                 )
                           }
@@ -176,7 +171,6 @@ export const BarChartHorizontal: React.FC<
         includeThumbnail={includeThumbnail}
         tooltipData={tooltipData}
         position={{ x: tooltipLeft, y: tooltipTop }}
-        modelFields={modelFields}
         adsAccountId={adsAccountId}
       />
     </>
@@ -189,8 +183,6 @@ const BarGroupOverlay: React.FC<
   }
 > = (props) => {
   const { width, height, left, top, focused } = props;
-
-  console.log(focused);
 
   return (
     <rect

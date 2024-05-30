@@ -1,8 +1,8 @@
 import { Group } from '@visx/group';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import React from 'react';
 import { classNames } from '#/packages/ui';
-import { DrawBarProps, drawBar } from '#/src/components/visualizations/BarChart/utils';
+import { DrawBarProps } from '#/src/components/visualizations/BarChart/utils';
 
 export interface MotionBarProps extends DrawBarProps {
   key: string;
@@ -15,7 +15,10 @@ export interface MotionBarProps extends DrawBarProps {
 export const MotionBar = (props: MotionBarProps) => {
   return (
     <motion.rect
-      className={classNames(props.color && `fill-${props.color}`, props.className)}
+      className={classNames(
+        props.color && `fill-${props.color} stroke-white stroke-[1px_0_0_0]`,
+        props.className
+      )}
       transition={{
         layout: {
           type: 'spring'

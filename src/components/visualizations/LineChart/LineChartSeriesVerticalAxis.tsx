@@ -4,8 +4,8 @@ import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getA
 import { Thumbnail } from '#/src/components/Thumbnail';
 import { AxisHeader } from '#/src/components/visualizations/Chart/AxisHeader';
 import { LineChartContext } from '#/src/components/visualizations/LineChart/LineChartContext';
-import { breakdownLabels } from '#/src/components/visualizations/useBreakdownLabel';
 import { formatBreakdownLabel, placeholderColorScale } from '#/src/components/visualizations/utils';
+import { useModelFields } from '#/src/hooks/useModelFields';
 
 export const LineChartSeriesVerticalAxis = (props) => {
   const {
@@ -21,16 +21,17 @@ export const LineChartSeriesVerticalAxis = (props) => {
     setFocusedKey
   } = props;
 
-  const { breakdown, modelFields } = useContext(LineChartContext);
+  const { breakdown, adsAccount } = useContext(LineChartContext);
 
-  const breakdownField = modelFields.find((field) => field.propertyName === breakdown);
+  const { modelFieldsMap } = useModelFields(adsAccount?.id);
+  const breakdownField = modelFieldsMap.get(breakdown);
 
   return (
     <div
       className='h-full flex flex-col shrink-0 pl-0 relative'
       style={{ width, height, marginLeft: left, paddingTop: top - 8 }}
     >
-      <AxisHeader top={top} label={breakdownField.name} align={'side'} type={0} />
+      <AxisHeader top={top} label={breakdownField?.name} align={'side'} type={0} />
       <div className={'flex flex-col flex-1 overflow-y-scroll shrink-0'}>
         {keys.map((k) => (
           <LineChartSeriesVerticalAxisTick
@@ -63,7 +64,7 @@ export const LineChartSeriesVerticalAxisTick = (props) => {
     if (focused) {
       ref.current?.scrollIntoView({
         block: 'nearest',
-        inline: 'center',
+        inline: 'nearest',
         behavior: 'smooth'
       });
     }
@@ -73,7 +74,7 @@ export const LineChartSeriesVerticalAxisTick = (props) => {
     <div
       ref={ref}
       className={classNames(
-        'flex shrink-0 items-center truncate cursor-pointer px-2 py-1 rounded transition-all gap-x-2',
+        'flex shrink-0 items-center truncate cursor-pointer px-2 py-1.5 rounded transition-all gap-x-2',
         focused ? 'bg-gray-100' : 'hover:bg-gray-100'
       )}
       onClick={() => openData?.(firstValue)}
@@ -103,27 +104,25 @@ export const LineChartSeriesVerticalAxisTick = (props) => {
       </div>
       {firstValue && (
         <div
-          className={
-            'flex flex-col truncate max-w-full cursor-pointer pt-2 pb-2 gap-y-1 items-center'
-          }
+          className={'flex flex-col truncate max-w-full cursor-pointer gap-y-0.5 justify-center'}
           onClick={includeThumbnail ? () => openData?.(firstValue) : undefined}
         >
           <Skeleton active={showPlaceholder}>
-            <span className='text-[11px] truncate text-center font-sans font-medium max-w-full leading-[13.5px]'>
+            <span className='text-[11px] truncate font-sans font-medium max-w-full leading-[14px]'>
               {includeThumbnail
                 ? firstValue[breakdown]
                 : formatBreakdownLabel(breakdown, firstValue[breakdown])}
             </span>
           </Skeleton>
-          {includeThumbnail ? null : (
-            <Skeleton active={showPlaceholder}>
-              <span className='text-xs truncate text-center font-sans font-medium text-gray-500 max-w-full leading-[13.5px]'>
-                {showPlaceholder
-                  ? '10 ads'
-                  : getAdBreakdownItemsCountLabel(firstValue as { countAdId: number })}
-              </span>
-            </Skeleton>
-          )}
+          <Skeleton active={showPlaceholder}>
+            <span className='text-xs truncate font-sans font-medium text-gray-500 max-w-full] leading-[14px]'>
+              {showPlaceholder
+                ? '10 ads'
+                : firstValue.countAdId > 1
+                  ? getAdBreakdownItemsCountLabel(firstValue as { countAdId: number })
+                  : ''}
+            </span>
+          </Skeleton>
         </div>
       )}
     </div>

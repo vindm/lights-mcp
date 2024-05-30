@@ -186,14 +186,14 @@ export const Table = React.memo<{
         <LoaderOverlay isLoading={isLoading && !showPlaceholder} />
         <div
           className={
-            'absolute z-20 right-0 top-0 bottom-0 w-10 bg-gradient-to-r from-transparent to-white'
+            'absolute z-20 right-0 top-0 bottom-0 w-4 sm:w-10 bg-gradient-to-r from-transparent to-white'
           }
         />
         <table className='block relative w-full border-spacing-0'>
           <thead
             ref={firstRef}
             onScroll={handleScrollFirst}
-            className={'block sticky top-0 w-full z-20 overflow-x-auto no-scrollbar pr-10'}
+            className={'block sticky top-0 w-full z-20 overflow-x-auto no-scrollbar pr-4 lg:pr-10'}
           >
             {headerGroups.map((headerGroup) => (
               <tr key={headerGroup.id} className={'flex w-fit '}>
@@ -311,7 +311,7 @@ export const Table = React.memo<{
           <tbody
             onScroll={handleScrollSecond}
             ref={secondRef}
-            className={'block overflow-x-auto pr-10'}
+            className={'block overflow-x-auto pr-4 lg:pr-10'}
           >
             {rowModel.rows.map((row, rowIndex) => {
               const isLastRow = rowIndex === rowsLength - 1;

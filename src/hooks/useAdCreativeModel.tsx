@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { DIMENSION_MODEL_FIELDS, NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
+import { useModelFields } from '#/src/hooks/useModelFields';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import type {
   AdBreakdownModel,
@@ -52,10 +53,7 @@ const createAdCreativeModelSpecs = (
         .map((item) => item.propertyName)
         .map(createBaseColumn),
       ...[Breakdown.AD_ID, ...DIMENSION_MODEL_FIELDS].filter(Boolean).map(createBaseColumn)
-    ],
-    visualizations: {
-      ...modelData.visualizations
-    }
+    ]
   });
 
 export const useAdCreativeModel = (props: {
@@ -65,7 +63,7 @@ export const useAdCreativeModel = (props: {
   assetType?: AdCreative['assetType'];
 }): AdBreakdownModel => {
   const { id, breakdown, modelData, assetType } = props;
-  const { data: modelFields } = useModelFieldsQuery(modelData?.config.adsAccountId);
+  const { modelFields } = useModelFields(modelData?.config.adsAccountId);
 
   const input = useMemo<AdBreakdownSpecs | undefined>(
     () =>

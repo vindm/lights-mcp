@@ -1,17 +1,16 @@
 import { format } from 'date-fns';
-import { compileRequestFields } from '#/src/hooks/AdBreakdownModel/utils/compileRequestFields';
-import { getTableColumns } from '#/src/hooks/AdBreakdownModel/utils/index';
+import { getTableColumns } from '#/src/hooks/AdBreakdownModel/utils';
 import { AdBreakdownSpecs, DynamicAdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
 
-export const compileTableRequestParams = (modelData: AdBreakdownSpecs): DynamicAdBreakdownSpecs => {
+export const compileColumnsRequestParams = (
+  modelData: AdBreakdownSpecs
+): DynamicAdBreakdownSpecs => {
   const currentDate = format(Date.now(), 'yyyy-MM-dd');
 
   const columns = getTableColumns(modelData);
-  const fields = compileRequestFields(columns, ChartType.TABLE, modelData.config);
 
   return {
-    fields,
+    fields: columns,
     config: {
       adsAccountId: modelData.config.adsAccountId,
       filters: modelData.config.dynamicFilters || [],

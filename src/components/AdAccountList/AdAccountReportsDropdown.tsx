@@ -3,8 +3,10 @@ import { useRouter } from 'next/navigation';
 import React from 'react';
 import { Dropdown, DropdownMenu, Skeleton, pluralize } from '#/packages/ui';
 import chartIcon from '#/src/assets/icons/chart-line.svg';
+import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { initModelSpecs } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
 import { useContentItems } from '#/src/hooks/useContentItems';
+import { useModelFields } from '#/src/hooks/useModelFields';
 import { useContentItemsQuery } from '#/src/queries/useContentItemsQuery';
 
 export const AdAccountReportsDropdownSkeleton = (props) => (
@@ -13,6 +15,8 @@ export const AdAccountReportsDropdownSkeleton = (props) => (
 export const AdAccountReportsDropdown = (props) => {
   const { adAccount, isLoading } = props;
 
+  const [workspace] = useWorkspace();
+  const { modelFieldsMap } = useModelFields(adAccount?.id);
   const { data: reports, isLoading: isReportsLoading } = useContentItemsQuery(
     adAccount?.workspaceId
   );
@@ -64,11 +68,17 @@ export const AdAccountReportsDropdown = (props) => {
                 icon: PlusIcon,
                 onClick: () =>
                   createContentItem({
-                    specs: initModelSpecs({
-                      config: {
-                        adsAccountId: adAccount?.id
+                    specs: initModelSpecs(
+                      {
+                        config: {
+                          adsAccountId: adAccount?.id
+                        }
+                      },
+                      {
+                        workspace,
+                        modelFieldsMap
                       }
-                    })
+                    )
                   })
               }
             ]

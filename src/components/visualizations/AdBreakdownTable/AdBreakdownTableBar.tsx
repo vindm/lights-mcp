@@ -20,7 +20,7 @@ export const AdBreakdownTableBar = forwardRef<
   const headerGroups = table.getHeaderGroups();
 
   return (
-    <div ref={ref} onScroll={onScroll} className={'overflow-x-auto no-scrollbar pr-10'}>
+    <div ref={ref} onScroll={onScroll} className={'overflow-x-auto no-scrollbar pr-4 lg:pr-10'}>
       <div
         className='flex gap-1 bg-gray-50 border border-b-0 border-l-0 border-neutral-2 rounded-t'
         style={{

@@ -23,14 +23,6 @@ export const LineChartXBottomAxis = (props) => {
   const isOverflow = width > ticksWidth;
   const widthRatio = Math.ceil(ticksWidth / width);
 
-  console.log({
-    count: xDomain.length,
-    tickWidth,
-    ticksWidth,
-    widthRatio,
-    width
-  });
-
   return (
     <svg
       width={width}
@@ -51,8 +43,8 @@ export const LineChartXBottomAxis = (props) => {
         })}
         tickValues={xDomain}
         tickFormat={(v: any, i) => {
-          if (isOverflow || i % widthRatio === 0) {
-            return format(v, 'MMM d');
+          if (v && (isOverflow || i % widthRatio === 0)) {
+            return v && format(v, 'MMM d');
           }
 
           return '';

@@ -1,6 +1,6 @@
 import { IScaleTypeOption } from '#/src/components/visualizations/Chart/settings/scaleTypeOptions';
-import { AxisSettingsModelValue } from '#/src/hooks/AdBreakdownModel/initVisualizationConfig';
-import { IAxisKeyOption } from '#/src/hooks/AdBreakdownModel/utils/createAxisKeyOptions';
+import { IAxisKeyOption } from '#/src/hooks/AdBreakdownModel/visualization/createAxisKeyOptions';
+import { AxisSettingsModelValue } from '#/src/hooks/AdBreakdownModel/visualization/initVisualizationConfig';
 import { AxisAssignment, AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
 
 type AxisKey = string;

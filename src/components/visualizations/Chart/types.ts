@@ -1,6 +1,6 @@
 import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
+import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
-import { ModelField } from '#/src/types/ModelField';
 
 export type ChartMargin = { left: number; top: number; right: number; bottom: number };
 
@@ -14,7 +14,7 @@ export type SvgElementProps = {
 export interface ChartProps {
   id: string;
   disabled?: boolean;
-  modelFields?: ModelField[];
+  modelFieldsMap?: ModelFieldsMap;
   measurementOptions?: MetricsDropdownOption[];
 
   data?: AdBreakdownResult;

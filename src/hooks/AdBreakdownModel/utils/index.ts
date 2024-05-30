@@ -1,5 +1,5 @@
 import { objectHash } from '#/packages/ui/src/utils/objectHash';
-import { modelDefaultSort } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
+import { modelDefaultSort } from '#/src/hooks/AdBreakdownModel/utils/modelDefaultSort';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
@@ -8,7 +8,8 @@ export const getSpecsHash = (specs: Partial<AdBreakdownSpecs>) =>
   objectHash({
     config: specs.config,
     columns: specs.columns,
-    visualizations: specs.visualizations
+    visualization: specs.visualization
+    // visualizations: specs.visualizations
   });
 
 export const shouldIncludeThumbnail = (breakdown: Breakdown) =>
@@ -41,7 +42,7 @@ export const getVisualizationConfig = (
   modelData: AdBreakdownSpecs,
   selectedChart: ChartType = modelData.config.selectedVisualization
 ) => {
-  return modelData.visualizations[selectedChart] || modelData.visualizations['common'];
+  return modelData.visualization;
 };
 
 export const getTableColumns = (modelData: AdBreakdownSpecs) => {

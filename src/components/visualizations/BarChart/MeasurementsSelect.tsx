@@ -2,8 +2,10 @@ import React from 'react';
 import type { MenuKey } from '#/packages/ui';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { MetricsTags, MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
+import { visualizationDeclarations } from '#/src/hooks/AdBreakdownModel/visualization/visualizationDeclarations';
 import type { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
-import { BAR_COLUMNS_LIMIT } from './utils';
+import { AxisAssignment } from '#/src/types/AdBreakdownModel';
+import { ChartType } from '#/src/types/ChartType';
 
 export const MeasurementsSelect: React.FC<{
   options?: MetricsDropdownOption[];
@@ -14,7 +16,8 @@ export const MeasurementsSelect: React.FC<{
   onChange: (v: MenuKey[]) => void;
 }> = (props) => {
   const { selectedColumns, value, onChange, options, readOnly, colorScale } = props;
-  const limited = selectedColumns.length >= BAR_COLUMNS_LIMIT;
+  const limit = visualizationDeclarations[ChartType.BAR].axes[AxisAssignment.Y].limit ?? Infinity;
+  const limited = selectedColumns.length >= limit;
 
   return options ? (
     <MetricsTags
@@ -23,7 +26,7 @@ export const MeasurementsSelect: React.FC<{
       options={options}
       readOnly={readOnly}
       disabled={limited}
-      tooltipMsg={limited ? `Bar chart is limited to ${BAR_COLUMNS_LIMIT} columns` : undefined}
+      tooltipMsg={limited ? `Bar chart is limited to ${limited} columns` : undefined}
       colorScale={colorScale}
       onChange={onChange}
     />

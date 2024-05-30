@@ -1,6 +1,7 @@
 'use client';
 import React, { useCallback, useState } from 'react';
 import { useIsSSR } from 'react-aria';
+import { useWhyDidYouUpdate } from '#/packages/ui';
 import { AdCreativesModal } from '#/src/components/AdCreative/AdCreativesModal';
 import { usePageMainSize } from '#/src/components/Page/PageLayout/usePageMainSize';
 import { ReportAccountInfo } from '#/src/components/Report/ReportAccountInfo';
@@ -24,10 +25,14 @@ interface ReportProps {
 
 const NOOP = () => null;
 
-export const Report: React.FC<ReportProps> = React.memo((props) => {
+export const Report: React.FC<ReportProps> = (props) => {
   const { id, block, loading, disabled, adAccounts, updateFunction = NOOP } = props;
 
+  useWhyDidYouUpdate('rep', props);
+  console.log('render');
+
   const model = useAdBreakdownModel(id, block, updateFunction);
+
   const modelData = model.modelData;
 
   const [breakdownModalData, setBreakdownModalData] = useState<any | null>(null);
@@ -98,4 +103,4 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
       ) : null}
     </div>
   );
-});
+};

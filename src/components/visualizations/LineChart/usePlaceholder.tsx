@@ -39,13 +39,14 @@ const getPlaceholderData = (count: number, loadedBreakdown: Breakdown, measureme
     new Date('01/08/2024')
   ].reduce(
     (acc, date, j) => {
+      const v = 0.1;
+
       return [
         ...acc,
         ...new Array(count).fill('').map((_, i) => ({
           [loadedBreakdown]: `placeholder${i}`,
           dateStart: date,
-          [measurements[0]]:
-            (i || 1) * 0.1 + (j || 1) * 0.1 + (j % 2 ? 1 : -1) * (i % 2 ? -1 : 1) * 0.1
+          [measurements[0]]: (i || 1) * v + (j || 1) * v + (j % 2 ? 1 : -1) * (i % 2 ? -1 : 1) * v
         }))
       ];
     },

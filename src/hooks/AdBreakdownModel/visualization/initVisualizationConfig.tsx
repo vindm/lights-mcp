@@ -1,27 +1,28 @@
 import {
   getVisualizationAxisColumns,
-  groupVisualizationColumnKeysByFormat,
-  visualizationDeclarations
-} from '#/src/hooks/AdBreakdownModel/utils/axisColumns';
+  groupVisualizationColumnKeysByFormat
+} from '#/src/hooks/AdBreakdownModel/visualization/axisColumns';
+import { visualizationDeclarations } from '#/src/hooks/AdBreakdownModel/visualization/visualizationDeclarations';
+import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { AxisConfig, AxisScaleType } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AdBreakdownSpecsColumn, AxisAssignment } from '#/src/types/AdBreakdownModel';
+import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
-import type { ModelField } from '#/src/types/ModelField';
 
 export type AxisSettingsModelValue = AxisConfig;
 
 export const buildVisualizationAxisKeys = (props: {
   axis: AxisAssignment;
   columns: AdBreakdownSpecsColumn[];
-  modelFields?: ModelField[];
+  modelFieldsMap?: ModelFieldsMap;
 }) => {
-  const { axis, columns, modelFields } = props;
+  const { axis, columns, modelFieldsMap } = props;
 
   const axisColumns = getVisualizationAxisColumns(columns, axis);
 
   const groupedAxis = groupVisualizationColumnKeysByFormat({
     keys: axisColumns.map((column) => column.propertyName),
-    modelFields
+    modelFieldsMap
   });
 
   const groupedAxisKeys = Object.values(groupedAxis);
@@ -33,18 +34,18 @@ const initYConfig = (
   visualizationType: ChartType,
   config: AxisConfig | undefined,
   columns: AdBreakdownSpecsColumn[],
-  modelFields: ModelField[] | undefined,
+  modelFieldsMap?: ModelFieldsMap,
   includeThumbnail?: boolean
 ) => {
   const visualizationDeclaration = visualizationDeclarations[visualizationType];
   const groupedKeys = buildVisualizationAxisKeys({
     axis: AxisAssignment.Y,
     columns,
-    modelFields
+    modelFieldsMap
   });
 
   const axisConfig = config?.[AxisAssignment.Y];
-  const finalConfig = visualizationDeclaration.axes[AxisAssignment.Y].reduce(
+  const finalConfig = visualizationDeclaration?.axes[AxisAssignment.Y].sides.reduce(
     (acc, axisGroup) => ({
       ...acc,
       [axisGroup]: {
@@ -63,26 +64,26 @@ const initXConfig = (
   visualizationType: ChartType,
   config: AxisConfig | undefined,
   columns: AdBreakdownSpecsColumn[],
-  modelFields: ModelField[] | undefined,
+  modelFieldsMap: ModelFieldsMap | undefined,
   includeThumbnail?: boolean,
-  breakdown
+  breakdown: Breakdown | undefined
 ) => {
   const visualizationDeclaration = visualizationDeclarations[visualizationType];
   const groupedKeys = buildVisualizationAxisKeys({
     axis: AxisAssignment.X,
     columns,
-    modelFields
+    modelFieldsMap
   });
 
   const axisConfig = config?.[AxisAssignment.X];
-  const finalConfig = visualizationDeclaration.axes[AxisAssignment.X].reduce(
+  const finalConfig = visualizationDeclaration?.axes[AxisAssignment.X].sides.reduce(
     (acc, axisGroup) => ({
       ...acc,
       [axisGroup]: {
-        keys:
-          visualizationType === ChartType.LINE
-            ? [breakdown, 'dateStart']
-            : axisConfig?.[axisGroup]?.keys ?? (groupedKeys[axisGroup] || []),
+        keys: axisConfig?.[axisGroup]?.keys ?? (groupedKeys[axisGroup] || []),
+        // visualizationType === ChartType.LINE
+        //   ? [breakdown, 'dateStart']
+        //   : axisConfig?.[axisGroup]?.keys ?? (groupedKeys[axisGroup] || []),
         scale: axisConfig?.[axisGroup]?.scale ?? AxisScaleType.LINEAR,
         guidelines: axisConfig?.[axisGroup]?.guidelines ?? true,
         thumbnails: axisConfig?.[axisGroup]?.thumbnails ?? includeThumbnail
@@ -98,19 +99,19 @@ const initSeriesConfig = (
   visualizationType: ChartType,
   config: AxisConfig | undefined,
   columns: AdBreakdownSpecsColumn[],
-  modelFields: ModelField[] | undefined,
+  modelFieldsMap: ModelFieldsMap | undefined,
   includeThumbnail?: boolean
 ) => {
   const visualizationDeclaration = visualizationDeclarations[visualizationType];
   const groupedKeys = buildVisualizationAxisKeys({
     axis: AxisAssignment.SERIES,
     columns,
-    modelFields
+    modelFieldsMap
   });
 
   const axisConfig = config?.[AxisAssignment.SERIES];
 
-  const finalConfig = visualizationDeclaration.axes[AxisAssignment.SERIES].reduce(
+  const finalConfig = visualizationDeclaration?.axes[AxisAssignment.SERIES].sides.reduce(
     (acc, axisGroup) => ({
       ...acc,
       [axisGroup]: {
@@ -130,25 +131,25 @@ export const initVisualizationConfig = (props: {
   config?: AxisConfig;
   columns: AdBreakdownSpecsColumn[];
   includeThumbnail?: boolean;
-  modelFields?: ModelField[];
+  modelFieldsMap?: ModelFieldsMap;
   visualizationType: ChartType;
-  breakdown;
+  breakdown: Breakdown | undefined;
 }): AxisSettingsModelValue => {
-  const { config, columns, includeThumbnail, modelFields, visualizationType, breakdown } = props;
+  const { config, columns, includeThumbnail, modelFieldsMap, visualizationType, breakdown } = props;
 
   return {
     [AxisAssignment.Y]: initYConfig(
       visualizationType,
       config,
       columns,
-      modelFields,
+      modelFieldsMap,
       includeThumbnail
     ),
     [AxisAssignment.X]: initXConfig(
       visualizationType,
       config,
       columns,
-      modelFields,
+      modelFieldsMap,
       includeThumbnail,
       breakdown
     ),
@@ -156,7 +157,7 @@ export const initVisualizationConfig = (props: {
       visualizationType,
       config,
       columns,
-      modelFields,
+      modelFieldsMap,
       includeThumbnail
     )
   };

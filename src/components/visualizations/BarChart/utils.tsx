@@ -1,10 +1,7 @@
-import { ModelField } from '#/src/types/ModelField';
+import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { formatValueShort } from '#/src/utils/format/formatValueShort';
 
-export const BAR_COLUMNS_LIMIT = 8;
-
 const minBarWidth = 50;
-const maxBarWidth = 80;
 const minBarGroupWidth = 140;
 
 export const calculateDynamicWidth = (
@@ -18,16 +15,13 @@ export const calculateDynamicWidth = (
   return Math.max(minGroupWidth * groupsCount, width - margin.left - margin.right);
 };
 
-export const calculateSpace = (bandwidth: number, barsCount: number): number => {
-  return Math.max((bandwidth - maxBarWidth * barsCount) / 2, 0);
-};
 export const getFieldLabel = (
   propertyName: string,
   value: any,
-  modelFields?: ModelField[],
+  modelFieldsMap?: ModelFieldsMap,
   currency?: string
 ) => {
-  const format = modelFields?.find((it) => it.propertyName === propertyName)?.renderFormat;
+  const format = modelFieldsMap?.get(propertyName)?.renderFormat;
 
   return formatValueShort(value, format, currency);
 };

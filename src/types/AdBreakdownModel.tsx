@@ -1,3 +1,4 @@
+import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { AxisConfig } from '#/src/types/AdBreakdownChartSettingsModel';
 import { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
 import { ModelField } from '#/src/types/ModelField';
@@ -21,6 +22,7 @@ export interface AdBreakdownSpecs {
     selectedRows?: AdBreakdownSpecsColumn['propertyName'][] | undefined;
   };
   columns: AdBreakdownSpecsColumn[];
+  visualization: AdBreakdownSpecsVisualization;
   visualizations: Record<ChartType, AdBreakdownSpecsVisualization>;
 }
 
@@ -96,6 +98,7 @@ export interface AdBreakdownModel extends AdBreakdownModelSetters {
   id: ContentItem['id'] | ContentItemPublicKey;
   modelData: AdBreakdownSpecs;
   modelFields?: ModelField[];
+  modelFieldsMap?: ModelFieldsMap;
   includeThumbnail(): boolean;
   getAxisColumns(axis: AxisAssignment, viz?: ChartType): AdBreakdownSpecsColumn[];
   compileDynamicResultRequestBody(
@@ -103,7 +106,6 @@ export interface AdBreakdownModel extends AdBreakdownModelSetters {
     modelData?: AdBreakdownSpecs
   ): DynamicAdBreakdownSpecs;
   compileModelConfigHash(viz: ChartType, modelData?: AdBreakdownSpecs): number;
-  compileModalConfigHash(viz: ChartType, modelData?: AdBreakdownSpecs): number;
   getAdsAccount(): AdsAccount;
 
   configFiltersHash: number;

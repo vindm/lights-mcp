@@ -7,10 +7,8 @@ import {
 } from '#/src/components/visualizations/BarChart/AxisSettings';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { LineChartLayout } from '#/src/components/visualizations/LineChart/LineChartLayout';
-import { useChartSettingsModel } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
 import { TimeBucketSelect } from './/TimeBucketSelect';
 import { MeasurementSelect } from './MeasurementSelect';
 import { ChartLayout } from '../Chart/ChartLayout';
@@ -24,7 +22,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     model,
     width,
     height,
-    modelFields,
+    modelFieldsMap,
     measurementOptions,
     openMedia,
     openData,
@@ -55,7 +53,8 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     visualization,
     selectedRows,
     selectedColumns,
-    setSelectedColumns
+    setSelectedColumns,
+    settingsModel
   } = useVisualizationData({
     model,
     disabled,
@@ -71,8 +70,6 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
   });
 
   const colorScale = showPlaceholder ? placeholderColorScale : selectedRowColorScale;
-
-  const settingsModel = useChartSettingsModel({ model, visualization });
 
   const xKey = (xAxisColumns?.[0] || 'dateStart') as string;
 
@@ -90,7 +87,6 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
       isProcessing={isProcessing}
       isEmpty={isEmpty}
       isEmptyFiltered={isEmptyFiltered}
-      showPlaceholder={showPlaceholder}
       selectedRows={selectedRows}
       selectedColumns={selectedColumns}
       data={tableData}
@@ -118,7 +114,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
         stacked={stacked}
         settingsModel={settingsModel}
         adsAccount={adsAccount}
-        modelFields={modelFields}
+        modelFieldsMap={modelFieldsMap}
         measurementOptions={measurementOptions}
         showPlaceholder={showPlaceholder}
         width={width}

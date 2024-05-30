@@ -9,6 +9,7 @@ import { BreakdownSelect } from '#/src/components/filters/BreakdownSelect';
 import DateRangeFilter from '#/src/components/filters/DataRangeFilter/DateRangeFilter';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { getVisualizationColumns } from '#/src/hooks/AdBreakdownModel/utils';
 import type { AdBreakdownModel, AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownSpecsPeriod, AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
@@ -127,9 +128,9 @@ const useReportFilters = (props: { model: AdBreakdownModel }) => {
 
       if (modelValue.config.selectedVisualization === ChartType.LINE) {
         const timeBucket = getTimeBucketByRangeType(period, timeRangeType);
-        const dateColumn = modelValue.visualizations[
-          modelValue.config.selectedVisualization
-        ].columns.find((c) => c.propertyName === 'dateStart');
+        const dateColumn = getVisualizationColumns(modelValue).find(
+          (c) => c.propertyName === 'dateStart'
+        );
 
         dateColumn &&
           model.setVisualizationColumns(

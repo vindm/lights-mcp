@@ -1,10 +1,12 @@
 import { MutableRefObject, useEffect, useRef } from 'react';
 import { useIsSSR } from 'react-aria';
+import { visualizationDeclarations } from '#/src/hooks/AdBreakdownModel/visualization/visualizationDeclarations';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import type { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { ChartType } from '#/src/types/ChartType';
-import { DEFAULT_SELECTED_ITEMS_COUNT, LimitByChartType } from './utils';
+import { DEFAULT_SELECTED_ITEMS_COUNT } from './utils';
 
 export const useTableData = (props: {
   model: AdBreakdownModel;
@@ -18,7 +20,8 @@ export const useTableData = (props: {
 
   const selectedRowsLimit = Infinity;
   const selectedVisualization = model.modelData.config?.selectedVisualization;
-  const selectedColumnsLimit = LimitByChartType[selectedVisualization] || Infinity;
+  const selectedColumnsLimit =
+    visualizationDeclarations[selectedVisualization].axes[AxisAssignment.Y].limit ?? Infinity;
 
   const prevData = useRef<AdBreakdownResult | undefined>(undefined);
 

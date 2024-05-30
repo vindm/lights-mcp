@@ -1,6 +1,5 @@
 import { format } from 'date-fns';
-import { compileRequestFields } from '#/src/hooks/AdBreakdownModel/utils/compileRequestFields';
-import { getVisualizationColumns } from '#/src/hooks/AdBreakdownModel/utils/index';
+import { getVisualizationColumns } from '#/src/hooks/AdBreakdownModel/utils';
 import { AdBreakdownSpecs, DynamicAdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 
@@ -12,10 +11,8 @@ export const compileVisualizationRequestParams = (
   const columns = getVisualizationColumns(modelData, selectedChart);
   const config = modelData.config;
 
-  const compiledFields = compileRequestFields(columns, selectedChart, config);
-
   return {
-    fields: compiledFields,
+    fields: columns,
     config: {
       adsAccountId: config.adsAccountId,
       filters: [

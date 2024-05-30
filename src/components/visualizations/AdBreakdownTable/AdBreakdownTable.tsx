@@ -4,6 +4,7 @@ import React, { useMemo } from 'react';
 import { getMetricCardDataFromField } from '#/src/components/metrics/MetricCard';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { useTablePagination } from '#/src/components/visualizations/AdBreakdownTable/useTablePagination';
+import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { Breakdown } from '#/src/types/Breakdown';
@@ -28,7 +29,7 @@ export interface AdBreakdownTableProps {
   id: string;
   disabled?: boolean;
   model: AdBreakdownModel;
-  modelFields?: ModelField[];
+  modelFieldsMap?: ModelFieldsMap;
   measurementOptions?: MetricsDropdownOption[];
   data?: AdBreakdownResult;
   isError: boolean;
@@ -45,7 +46,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   const {
     id,
     model,
-    modelFields,
+    modelFieldsMap,
     measurementOptions,
     data,
     isError,
@@ -86,13 +87,10 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
       .sort((propertyName) => (propertyName === modelData.config.breakdown ? -1 : 1));
 
     const dataFields =
-      modelFields &&
-      (fields
-        .map((k) => modelFields.find((it) => k == it.propertyName))
-        .filter(Boolean) as ModelField[]);
+      modelFieldsMap && (fields.map((k) => modelFieldsMap.get(k)).filter(Boolean) as ModelField[]);
 
     return dataFields?.length ? dataFields : (buildPlaceholderDataFields(fields) as ModelField[]);
-  }, [modelColumns, modelData.config.breakdown, modelFields]);
+  }, [modelColumns, modelData.config.breakdown, modelFieldsMap]);
 
   const columns = useMemo(
     () =>

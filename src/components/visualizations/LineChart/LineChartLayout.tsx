@@ -1,6 +1,5 @@
 import { TickFormatter } from '@visx/axis';
 import { scaleTime } from '@visx/scale';
-import { setHours, setMinutes, setSeconds } from 'date-fns';
 import React, { useMemo, useState } from 'react';
 import { ChartAxisGuidelines } from '#/src/components/visualizations/Chart/ChartAxisGuidelines';
 import { ChartYAxis } from '#/src/components/visualizations/Chart/ChartYAxis';
@@ -12,7 +11,7 @@ import { LineChartSeriesHorizontalAxis } from '#/src/components/visualizations/L
 import { LineChartSeriesVerticalAxis } from '#/src/components/visualizations/LineChart/LineChartSeriesVerticalAxis';
 import { LineChartXBottomAxis } from '#/src/components/visualizations/LineChart/LineChartXBottomAxis';
 import { Data } from '#/src/components/visualizations/LineChart/types';
-import { axisTickFormat } from '#/src/components/visualizations/LineChart/uitls';
+import { axisTickFormat, normalizeData } from '#/src/components/visualizations/LineChart/uitls';
 import { hoveredCircleWidth } from '#/src/components/visualizations/LineChart/useLineChartTooltip';
 import { usePlaceholder } from '#/src/components/visualizations/LineChart/usePlaceholder';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
@@ -48,7 +47,7 @@ export const LineChartLayout = (
     width,
     height,
     adsAccount,
-    modelFields,
+    modelFieldsMap,
     measurementOptions,
     openMedia,
     openData,
@@ -68,11 +67,12 @@ export const LineChartLayout = (
   const seriesAxisSettings = settingsModel.modelValue[AxisAssignment.SERIES][0] || {};
 
   const firstYLeftAxisKey = leftAxisSettings.keys?.[0];
-  const { breakdownAxisOrientation = 'vertical' } = seriesAxisSettings;
+  const { breakdownAxisOrientation = width < 640 ? 'horizontal' : 'vertical' } = seriesAxisSettings;
 
   const xKey = 'dateStart' || xAxisColumns?.[0] || 'dateStart';
   const yKey = yAxisColumns?.[0] as string;
   const seriesKey = loadedBreakdown || seriesAxisColumns?.[0] || loadedBreakdown;
+  const [focusedKey, setFocusedKey] = useState<string | null>(null);
 
   const placeholder = usePlaceholder({
     count: countAdId || selectedRows?.length || 8,
@@ -80,17 +80,11 @@ export const LineChartLayout = (
     yAxisColumns
   });
 
+  const normalizedLoadedData = useMemo(() => normalizeData(loadedData), [loadedData]);
+  const normalizedLoadingData = useMemo(() => normalizeData(placeholder.data), [placeholder.data]);
+
   const keys = (showPlaceholder ? placeholder.keys : loadedKeys) as string[];
-  const data: Data[] = useMemo(
-    () =>
-      (showPlaceholder ? placeholder.data : loadedData).map((item: Data) => ({
-        ...item,
-        ['dateStart']:
-          item['dateStart'] &&
-          new Date(setSeconds(setMinutes(setHours(item['dateStart'], 0), 0), 0)).getTime()
-      })),
-    [showPlaceholder, placeholder.data, loadedData, xKey]
-  );
+  const data: Data[] = showPlaceholder ? normalizedLoadingData : normalizedLoadedData;
 
   const tickWidth = breakdownAxisOrientation === 'vertical' ? 50 : 70;
   const sidebarWidth = breakdownAxisOrientation === 'vertical' ? 175 : 0;
@@ -151,16 +145,13 @@ export const LineChartLayout = (
   const firstMeasurementLabel = measurementOptions?.find((it) => it.value === yKey)?.label || '';
 
   const contextValue = {
-    currency: adsAccount?.currency,
-    modelFields,
     data,
     breakdown: loadedBreakdown,
     includeThumbnail,
+    adsAccount,
     openData,
     openMedia
   };
-
-  const [focusedKey, setFocusedKey] = useState<string | null>(null);
 
   return (
     <LineChartContext.Provider value={contextValue}>
@@ -174,14 +165,14 @@ export const LineChartLayout = (
             scale={yScale}
             axisKeys={leftAxisSettings.keys}
             showPlaceholder={showPlaceholder}
-            modelFields={modelFields}
+            modelFieldsMap={modelFieldsMap}
             settingsModel={settingsModel}
             tickFormat={
               ((v) =>
                 axisTickFormat(
                   yKey,
                   v,
-                  modelFields,
+                  modelFieldsMap,
                   adsAccount?.currency
                 )) as TickFormatter<unknown>
             }
@@ -210,6 +201,7 @@ export const LineChartLayout = (
               xBottomScale={bottomAxisSettings.guidelines && xScale}
               xBottomNumTicks={xDomain}
             />
+
             <LineChartBody
               stacked={stacked}
               keys={keys}

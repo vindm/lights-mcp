@@ -1,6 +1,5 @@
 import React from 'react';
 import { MetricsList } from '#/src/components/metrics/MetricsList';
-import { ModelField } from '#/src/types/ModelField';
 import { AdsAccount } from '#/src/types/Workspace';
 import { ChartTooltip, ChartTooltipProps } from '../Chart/ChartTooltip';
 
@@ -14,7 +13,6 @@ export const BarGroupTooltip: React.FC<{
   includeThumbnail?: boolean;
   colorScale: (key: string, index: number) => string;
   position: { x: number; y: number };
-  modelFields?: ModelField[];
   tooltipData?: BarGroupTooltipData;
 }> = (props) => {
   const { isOpen, position, tooltipData, adsAccountId, colorScale, includeThumbnail } = props;
@@ -22,6 +20,7 @@ export const BarGroupTooltip: React.FC<{
   return (
     <ChartTooltip
       noArrow
+      positionStrategy={'fixed'}
       isOpen={isOpen}
       position={position}
       includeThumbnail={includeThumbnail}

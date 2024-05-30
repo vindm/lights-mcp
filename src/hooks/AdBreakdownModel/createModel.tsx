@@ -1,6 +1,9 @@
 import type { Dispatch, SetStateAction } from 'react';
+import { populateColumnsWithVisualizationColumns } from '#/src/hooks/AdBreakdownModel/columns/populateColumnsWithVisualizationColumns';
 import { clearSort, resetPagination } from '#/src/hooks/AdBreakdownModel/utils';
-import { compileRequestFields } from '#/src/hooks/AdBreakdownModel/utils/compileRequestFields';
+import { buildVisualization } from '#/src/hooks/AdBreakdownModel/visualization/buildVisualization';
+import { visualizationDeclarations } from '#/src/hooks/AdBreakdownModel/visualization/visualizationDeclarations';
+import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import {
   AdBreakdownModelSetters,
   AdBreakdownSpecs,
@@ -14,24 +17,49 @@ import {
 } from '#/src/types/AdBreakdownModel';
 import type { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
-import type { ModelField } from '#/src/types/ModelField';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
-import { updateVisualizationAxisColumns, visualizationDeclarations } from './utils/axisColumns';
-import { createColumn, populateColumnsWithVisualizationColumns } from './utils/columns';
+import { createColumn } from './utils/columns';
+import { updateVisualizationAxisColumns } from './visualization/axisColumns';
 
 export function createModel(
   setValue: Dispatch<SetStateAction<AdBreakdownSpecs>>,
-  modelFields?: ModelField[]
+  modelFieldsMap?: ModelFieldsMap
 ): AdBreakdownModelSetters {
   return {
     setChartType(chartType: ChartType) {
-      setValue((modelData) => ({
-        ...modelData,
-        config: {
-          ...modelData.config,
-          selectedVisualization: chartType
-        }
-      }));
+      setValue((modelData) => {
+        console.log(
+          'setChart',
+          modelData,
+          buildVisualization(
+            {
+              ...modelData,
+              config: {
+                ...modelData.config,
+                selectedVisualization: chartType
+              }
+            },
+            { modelFieldsMap }
+          )
+        );
+        return {
+          ...modelData,
+          config: {
+            ...modelData.config,
+            selectedVisualization: chartType
+          },
+          visualization: buildVisualization(
+            {
+              ...modelData,
+              config: {
+                ...modelData.config,
+                selectedVisualization: chartType
+              }
+            },
+            { modelFieldsMap }
+          )
+        };
+      });
     },
 
     setAdsAccountId(adsAccountId: string) {
@@ -65,16 +93,25 @@ export function createModel(
 
     setBreakdown(breakdown: Breakdown) {
       setValue((modelData) => {
-        const nextColumns = compileRequestFields(
-          [
-            createColumn(breakdown) as AdBreakdownSpecsColumn,
-            ...modelData.columns.filter(
-              (column) => column.propertyName !== modelData.config.breakdown
-            )
-          ],
-          ChartType.TABLE,
-          modelData.config
-        );
+        const nextColumns = [
+          createColumn(breakdown) as AdBreakdownSpecsColumn,
+          ...modelData.columns.filter(
+            (column) => column.propertyName !== modelData.config.breakdown
+          )
+        ];
+
+        const nextVisualization = updateVisualizationAxisColumns({
+          modelData,
+          modelFieldsMap,
+          visualizationType: modelData.config.selectedVisualization,
+          axis: visualizationDeclarations[modelData.config.selectedVisualization].breakdownAxis,
+          axisColumns: [
+            createColumn(
+              breakdown,
+              visualizationDeclarations[modelData.config.selectedVisualization].breakdownAxis
+            ) as AdBreakdownSpecsColumn
+          ]
+        });
 
         const nextVisualizations = (Object.keys(modelData.visualizations) as ChartType[]).reduce(
           (acc, visualizationType) => {
@@ -82,7 +119,7 @@ export function createModel(
               ...acc,
               [visualizationType]: updateVisualizationAxisColumns({
                 modelData,
-                modelFields,
+                modelFieldsMap,
                 visualizationType,
                 axis: visualizationDeclarations[visualizationType].breakdownAxis,
                 axisColumns: [
@@ -107,6 +144,7 @@ export function createModel(
             sort: clearSort(modelData.config, true)
           },
           columns: nextColumns,
+          visualization: nextVisualization,
           visualizations: nextVisualizations
         };
       });
@@ -160,14 +198,9 @@ export function createModel(
 
     setVisualization(visualization: AdBreakdownSpecsVisualization, visualizationType?: ChartType) {
       setValue((modelData) => {
-        visualizationType || (visualizationType = modelData.config.selectedVisualization);
-
         return {
           ...modelData,
-          visualizations: {
-            ...modelData.visualizations,
-            [visualizationType]: visualization
-          }
+          visualization: visualization
         };
       });
     },
@@ -185,15 +218,10 @@ export function createModel(
 
         return {
           ...modelData,
-          visualizations: {
-            ...modelData.visualizations,
-            [visualizationType]: {
-              ...modelData.visualizations[visualizationType],
-              config:
-                typeof config === 'function'
-                  ? config(modelData.visualizations[visualizationType].config)
-                  : config
-            }
+          visualization: {
+            ...modelData.visualization,
+            config:
+              typeof config === 'function' ? config(modelData.visualization?.config || {}) : config
           }
         };
       });
@@ -207,23 +235,24 @@ export function createModel(
       setValue((modelData) => {
         visualizationType || (visualizationType = modelData.config.selectedVisualization);
 
+        const nextColumns =
+          axis === AxisAssignment.Y
+            ? // ensure selected visualization measurements are included in columns
+              populateColumnsWithVisualizationColumns(modelData.columns, axisColumns)
+            : modelData.columns;
+
+        const nextVisualization = updateVisualizationAxisColumns({
+          modelData,
+          axisColumns,
+          axis,
+          visualizationType,
+          modelFieldsMap
+        });
+
         return {
           ...modelData,
-          visualizations: {
-            ...modelData.visualizations,
-            [visualizationType]: updateVisualizationAxisColumns({
-              modelData,
-              axisColumns,
-              axis,
-              visualizationType,
-              modelFields
-            })
-          },
-          columns:
-            axis === AxisAssignment.Y
-              ? // ensure selected visualization measurements are included in columns
-                populateColumnsWithVisualizationColumns(modelData.columns, axisColumns)
-              : modelData.columns
+          columns: nextColumns,
+          visualization: nextVisualization
         };
       });
     }

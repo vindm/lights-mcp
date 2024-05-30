@@ -1,16 +1,16 @@
-import { buildVisualizationAxisKeys } from '#/src/hooks/AdBreakdownModel/initVisualizationConfig';
-import { compileRequestFields } from '#/src/hooks/AdBreakdownModel/utils/compileRequestFields';
-import { getVisualizationColumns } from '#/src/hooks/AdBreakdownModel/utils/index';
+import {
+  getVisualizationColumns,
+  getVisualizationConfig
+} from '#/src/hooks/AdBreakdownModel/utils';
+import { buildVisualizationAxisKeys } from '#/src/hooks/AdBreakdownModel/visualization/initVisualizationConfig';
+import { visualizationDeclarations } from '#/src/hooks/AdBreakdownModel/visualization/visualizationDeclarations';
+import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { AxisConfig, XAxisConfig, YAxisConfig } from '#/src/types/AdBreakdownChartSettingsModel';
-import type {
-  AdBreakdownSpecs,
-  AdBreakdownSpecsColumn,
-  AxisAssignmentGroup
-} from '#/src/types/AdBreakdownModel';
+import type { AdBreakdownSpecs, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 import { ModelField } from '#/src/types/ModelField';
-import { createColumn } from './columns';
+import { createColumn } from '../utils/columns';
 
 export const getVisualizationAxisColumns = (
   columns: AdBreakdownSpecsColumn[],
@@ -24,14 +24,14 @@ export const updateVisualizationAxisColumns = (props: {
   axisColumns: (AdBreakdownSpecsColumn | string)[];
   axis: AxisAssignment;
   visualizationType?: ChartType;
-  modelFields?: ModelField[];
+  modelFieldsMap?: ModelFieldsMap;
 }) => {
   const {
     modelData,
     axisColumns,
     axis,
     visualizationType = modelData.config.selectedVisualization,
-    modelFields
+    modelFieldsMap
   } = props;
 
   const nextVisualizationColumns = setVisualizationAxisColumns(
@@ -46,7 +46,7 @@ export const updateVisualizationAxisColumns = (props: {
     nextVisualizationColumns,
     axis,
     visualizationType,
-    modelFields
+    modelFieldsMap
   );
 
   return {
@@ -63,14 +63,10 @@ export const setVisualizationAxisColumns = (
 ): AdBreakdownSpecsColumn[] => {
   const visualizationColumns = getVisualizationColumns(modelData, visualizationType);
 
-  return compileRequestFields(
-    [
-      ...visualizationColumns.filter((column) => column.axisAssignment !== axis),
-      ...newAxisColumns.map((field) => createColumn(field, axis))
-    ].filter(Boolean) as AdBreakdownSpecsColumn[],
-    visualizationType,
-    modelData.config
-  );
+  return [
+    ...visualizationColumns.filter((column) => column.axisAssignment !== axis),
+    ...newAxisColumns.map((field) => createColumn(field, axis))
+  ].filter(Boolean) as AdBreakdownSpecsColumn[];
 };
 
 export const updateVisualizationAxisConfigKeys = (
@@ -78,23 +74,23 @@ export const updateVisualizationAxisConfigKeys = (
   columns: AdBreakdownSpecsColumn[],
   axis: AxisAssignment,
   viz: ChartType,
-  modelFields?: ModelField[]
+  modelFieldsMap?: ModelFieldsMap
 ) => {
-  const prevVisualizationConfig = (modelData.visualizations[viz]?.config || {}) as AxisConfig;
+  const prevVisualizationConfig = getVisualizationConfig(modelData, viz).config as AxisConfig;
   const prevVisualizationAxisConfig =
     prevVisualizationConfig[axis] || ({} as YAxisConfig | XAxisConfig);
 
   const groupedAxisKeys = buildVisualizationAxisKeys({
     axis,
     columns,
-    modelFields
+    modelFieldsMap
   });
 
   const nextVisualizationConfig = {
     ...prevVisualizationConfig,
     [axis]: {
       ...prevVisualizationAxisConfig,
-      ...(visualizationDeclarations[viz].axes[axis] || []).reduce(
+      ...(visualizationDeclarations[viz].axes[axis].sides || []).reduce(
         (acc, group) => ({
           ...acc,
           [group]: {
@@ -115,9 +111,10 @@ export const getVisualizationColumnKeyGroups = (props: {
   axis1Keys?: string[];
   axis2Keys?: string[];
   modelFields?: ModelField[];
+  modelFieldsMap?: ModelFieldsMap;
   stacked?: boolean;
 }): string[][] => {
-  const { keys, axis1Keys, axis2Keys, modelFields, stacked } = props;
+  const { keys, axis1Keys, axis2Keys, modelFieldsMap, stacked } = props;
 
   if (!stacked) {
     return (keys || []).map((key) => [key]);
@@ -129,7 +126,7 @@ export const getVisualizationColumnKeyGroups = (props: {
 
   const keyGroupsByFormat = groupVisualizationColumnKeysByFormat({
     keys: restKeys,
-    modelFields
+    modelFieldsMap
   });
 
   return [axis1Keys || [], axis2Keys || [], ...Object.values(keyGroupsByFormat)].filter(
@@ -139,13 +136,13 @@ export const getVisualizationColumnKeyGroups = (props: {
 
 export const groupVisualizationColumnKeysByFormat = (props: {
   keys?: string[];
-  modelFields?: ModelField[];
+  modelFieldsMap?: ModelFieldsMap;
 }) => {
-  const { keys, modelFields } = props;
+  const { keys, modelFieldsMap } = props;
 
   const keyGroupsByFormat: Record<string, string[]> = (keys || []).reduce(
     (acc, key) => {
-      const renderFormat = modelFields?.find((field) => field.propertyName === key)?.renderFormat;
+      const renderFormat = modelFieldsMap?.get(key)?.renderFormat;
 
       return renderFormat
         ? {
@@ -158,69 +155,4 @@ export const groupVisualizationColumnKeysByFormat = (props: {
   );
 
   return keyGroupsByFormat;
-};
-
-export const visualizationDeclarations: Record<
-  ChartType,
-  {
-    breakdownAxis: AxisAssignment;
-    axes: Record<AxisAssignment, AxisAssignmentGroup[]>;
-  }
-> = {
-  [ChartType.BAR]: {
-    breakdownAxis: AxisAssignment.X,
-    axes: {
-      [AxisAssignment.Y]: [0, 1],
-      [AxisAssignment.X]: [0],
-      [AxisAssignment.SERIES]: [0]
-    }
-  },
-  [ChartType.BAR_STACKED]: {
-    breakdownAxis: AxisAssignment.X,
-    axes: {
-      [AxisAssignment.Y]: [0, 1],
-      [AxisAssignment.X]: [0],
-      [AxisAssignment.SERIES]: [0]
-    }
-  },
-  [ChartType.LINE]: {
-    breakdownAxis: AxisAssignment.SERIES,
-    axes: {
-      [AxisAssignment.Y]: [0],
-      [AxisAssignment.X]: [0],
-      [AxisAssignment.SERIES]: [0]
-    }
-  },
-  [ChartType.LINE_STACKED]: {
-    breakdownAxis: AxisAssignment.SERIES,
-    axes: {
-      [AxisAssignment.Y]: [0],
-      [AxisAssignment.X]: [0],
-      [AxisAssignment.SERIES]: [0]
-    }
-  },
-  [ChartType.GALLERY]: {
-    breakdownAxis: AxisAssignment.X,
-    axes: {
-      [AxisAssignment.Y]: [0],
-      [AxisAssignment.X]: [0],
-      [AxisAssignment.SERIES]: [0]
-    }
-  },
-  [ChartType.AREA]: {
-    breakdownAxis: AxisAssignment.SERIES,
-    axes: {
-      [AxisAssignment.Y]: [0],
-      [AxisAssignment.X]: [0],
-      [AxisAssignment.SERIES]: [0]
-    }
-  },
-  [ChartType.TABLE]: {
-    breakdownAxis: AxisAssignment.X,
-    axes: {
-      [AxisAssignment.Y]: [0],
-      [AxisAssignment.X]: [0],
-      [AxisAssignment.SERIES]: [0]
-    }
-  }
 };

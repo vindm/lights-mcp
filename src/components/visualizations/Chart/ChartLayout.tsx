@@ -30,8 +30,8 @@ export interface ChartLayoutProps extends React.ComponentProps<'div'> {
   height?: number;
   setChartType?: (chart: ChartType) => void;
 
-  settingsModel: AdBreakdownChartSettingsModel;
-  settingsComponent: React.FC<{ settingsModel: AdBreakdownChartSettingsModel }>;
+  settingsModel?: AdBreakdownChartSettingsModel;
+  settingsComponent?: React.FC<{ settingsModel: AdBreakdownChartSettingsModel }>;
 }
 
 export const ChartLayout = React.memo((props: ChartLayoutProps) => {
@@ -69,8 +69,10 @@ export const ChartLayout = React.memo((props: ChartLayoutProps) => {
     !isDataEmpty &&
     !isDataLoading &&
     selectedRows?.length === 0;
+
   const noColumns =
     selectedChartType && !isProcessing && !isLoading && !isDataLoading && !selectedColumns?.length;
+
   const isFilteredOut = isDataEmpty && !isProcessing && !isDataLoading && isEmpty && !isLoading;
 
   const isImporting = !isDataLoading && (isDataEmpty || isDataError) && data && !data.completed;

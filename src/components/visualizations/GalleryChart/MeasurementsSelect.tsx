@@ -1,11 +1,12 @@
 import React from 'react';
 import type { MenuKey } from '#/packages/ui';
-import type { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { MetricsTags, MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
 import { useColumnsColorScale } from '#/src/components/visualizations/useColorScale';
-import { GALLERY_METRICS_LIMIT } from './utils';
+import { visualizationDeclarations } from '#/src/hooks/AdBreakdownModel/visualization/visualizationDeclarations';
+import type { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
+import { AxisAssignment } from '#/src/types/AdBreakdownModel';
+import { ChartType } from '#/src/types/ChartType';
 
 export const MeasurementsSelect: React.FC<{
   options?: MetricsDropdownOption[];
@@ -26,7 +27,7 @@ export const MeasurementsSelect: React.FC<{
       value={selectedColumns}
       options={options}
       disabled={disabled}
-      limit={GALLERY_METRICS_LIMIT}
+      limit={visualizationDeclarations[ChartType.GALLERY].axes[AxisAssignment.Y].limit ?? Infinity}
       colorScale={selectedColumnColorScale}
       onChange={setSelectedColumns}
     />

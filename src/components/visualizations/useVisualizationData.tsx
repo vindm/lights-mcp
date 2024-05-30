@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MenuKey } from '#/packages/ui';
+import { useChartSettingsModel } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
 import { getVisualizationConfig } from '#/src/hooks/AdBreakdownModel/utils';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
+import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import {
   AdBreakdownModel,
   AdBreakdownSpecsColumn,
@@ -25,6 +27,7 @@ type VisualizationState = {
   xAxisColumns?: AdBreakdownSpecsColumn['propertyName'][];
   yAxisColumns?: AdBreakdownSpecsColumn['propertyName'][];
   seriesAxisColumns?: AdBreakdownSpecsColumn['propertyName'][];
+  settingsModel: AdBreakdownChartSettingsModel;
 };
 
 const getState = (
@@ -95,6 +98,8 @@ export const useVisualizationData = (props: {
 
   const [selectedColumns, _setSelectedColumns] = useState(state.yAxisColumns);
 
+  const settingsModel = useChartSettingsModel({ visualization: state.visualization, model });
+
   const setSelectedColumns = useCallback(
     (v: MenuKey[]) => {
       _setSelectedColumns(v as string[]);
@@ -134,6 +139,7 @@ export const useVisualizationData = (props: {
     selectedColumns,
     setSelectedColumns,
     focusedKey,
-    setFocusedKey
+    setFocusedKey,
+    settingsModel
   };
 };

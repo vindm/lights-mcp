@@ -52,6 +52,10 @@ const SeriesTick = (
   const context = useContext(BarChartContext);
   const item = context.data.find((it) => it[context.breakdown] === props.formattedValue);
 
+  if (!item) {
+    return;
+  }
+
   const formatedText = formatBreakdownLabel(context.breakdown, props.formattedValue || '');
   const truncatedText =
     formatedText.length > 15 ? formatedText.substring(0, 15) + '...' : formatedText;
