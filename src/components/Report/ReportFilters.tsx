@@ -74,7 +74,7 @@ export const ReportFilters: React.FC<{
       </Skeleton>
 
       {modelValue.config.filters.map((filter, index) => (
-        <Skeleton active={loading} key={index}>
+        <Skeleton active={loading || isModelFieldsLoading} key={index}>
           <ValuedAdBreakdownFilter
             size={'sm'}
             index={index}
@@ -89,7 +89,7 @@ export const ReportFilters: React.FC<{
         </Skeleton>
       ))}
       {disabled ? null : (
-        <Skeleton active={loading} width={'90px'}>
+        <Skeleton active={loading || isModelFieldsLoading} width={'90px'}>
           <AdBreakdownFilter
             size={'sm'}
             disabled={disabled}
