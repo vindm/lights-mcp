@@ -9,16 +9,16 @@ export interface MotionBarProps extends DrawBarProps {
   index: number;
   yMax: number;
   color: string;
+  opacity: number;
   className?: string;
 }
 
 export const MotionBar = (props: MotionBarProps) => {
+  const { x, y, width, height, color, className, opacity = 1, ...rest } = props;
+
   return (
     <motion.rect
-      className={classNames(
-        props.color && `fill-${props.color} stroke-white stroke-[1px_0_0_0]`,
-        props.className
-      )}
+      className={classNames(color && `fill-${color} stroke-white stroke-[1px_0_0_0]`, className)}
       transition={{
         layout: {
           type: 'spring'
@@ -26,26 +26,27 @@ export const MotionBar = (props: MotionBarProps) => {
         duration: 0.2
       }}
       initial={{
-        x: props.x,
-        y: props.y + props.height,
-        width: props.width,
+        x: x,
+        y: y + height,
+        width: width,
         height: 0,
         opacity: 0
       }}
       animate={{
-        x: props.x,
-        y: props.y,
-        width: props.width,
-        height: props.height,
-        opacity: 1
+        x: x,
+        y: y,
+        width: width,
+        height: height,
+        opacity: opacity
       }}
       exit={{
-        x: props.x,
-        y: props.y + props.height,
-        width: props.width,
+        x: x,
+        y: y + height,
+        width: width,
         height: 0,
         opacity: 0
       }}
+      {...rest}
     />
   );
 };

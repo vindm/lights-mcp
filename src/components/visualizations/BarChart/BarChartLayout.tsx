@@ -1,8 +1,8 @@
 import { TickFormatter } from '@visx/axis';
 import { scaleBand } from '@visx/scale';
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
+import { BarChartBody } from '#/src/components/visualizations/BarChart/BarChartBody';
 import { BarChartContext } from '#/src/components/visualizations/BarChart/BarChartContext';
-import { BarChartHorizontal } from '#/src/components/visualizations/BarChart/BarChartHorizontal';
 import { BarChartSeriesAxisBottom } from '#/src/components/visualizations/BarChart/BarChartSeriesAxisBottom';
 import { usePlaceholder } from '#/src/components/visualizations/BarChart/usePlaceholder';
 import {
@@ -14,7 +14,7 @@ import { ChartYAxis } from '#/src/components/visualizations/Chart/ChartYAxis';
 import { createYScale } from '#/src/components/visualizations/Chart/scale/createYScale';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
-import { visualizationDeclarations } from '#/src/hooks/AdBreakdownModel/visualization/visualizationDeclarations';
+import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
@@ -33,8 +33,8 @@ export const BarChartLayout = (
       | 'xAxisColumns'
       | 'yAxisColumns'
     > & {
-      stacked;
-      keyGroups;
+      stacked?: boolean;
+      keyGroups: string[][];
       settingsModel: AdBreakdownChartSettingsModel;
       adsAccount: AdsAccount;
       colorScale: (key: string, index?: number) => string;
@@ -63,8 +63,7 @@ export const BarChartLayout = (
     openMedia
   } = props;
 
-  const [focusedKey, setFocusedKey] = useState<string | null>(null);
-  const [disableToolTip, setDisableToolTip] = useState(false);
+  const { disableToolTip, setDisableToolTip } = settingsModel;
 
   const xKey = (xAxisColumns?.[0] || loadedBreakdown) as Breakdown;
   const yKeys = yAxisColumns || [];
@@ -74,7 +73,7 @@ export const BarChartLayout = (
       selectedRows?.length ||
       Math.min(
         countAdId || Infinity,
-        visualizationDeclarations[ChartType.BAR].axes[AxisAssignment.Y].limit ?? Infinity
+        visualizationConfigs[ChartType.BAR].axes[AxisAssignment.Y].limit ?? Infinity
       ),
     breakdown: xKey,
     yAxisColumns
@@ -152,9 +151,7 @@ export const BarChartLayout = (
     includeThumbnail,
     setDisableToolTip,
     openData,
-    openMedia,
-    focusedKey,
-    setFocusedKey
+    openMedia
   };
 
   return (
@@ -205,13 +202,11 @@ export const BarChartLayout = (
               xBottomNumTicks={data.map((v) => v[xKey]).sort()}
             />
 
-            <BarChartHorizontal
+            <BarChartBody
               left={0}
               top={margin.top}
               width={xMax}
               height={height - margin.bottom}
-              adsAccountId={adsAccount?.id}
-              modelFieldsMap={modelFieldsMap}
               data={data}
               keys={keys}
               keyGroups={keyGroups}
@@ -223,11 +218,11 @@ export const BarChartLayout = (
               yScale={yScale}
               colorScale={colorScale}
               showPlaceholder={showPlaceholder}
-              disableToolTip={showPlaceholder || disableToolTip}
               includeThumbnail={includeThumbnail}
+              adsAccountId={adsAccount?.id}
+              settingsModel={settingsModel}
+              modelFieldsMap={modelFieldsMap}
               openData={openData}
-              focusedKey={focusedKey}
-              setFocusedKey={setFocusedKey}
             />
           </div>
 
@@ -238,8 +233,10 @@ export const BarChartLayout = (
             xScale={xScale}
             breakdown={loadedBreakdown}
             includeThumbnail={includeThumbnail}
-            focusedKey={focusedKey}
-            setFocusedKey={setFocusedKey}
+            focusedKey={settingsModel.getAxisFocusedKey(AxisAssignment.SERIES)}
+            setFocusedKey={(focusedKey) =>
+              settingsModel.setAxisFocusedKey(AxisAssignment.SERIES, focusedKey)
+            }
           />
         </div>
 

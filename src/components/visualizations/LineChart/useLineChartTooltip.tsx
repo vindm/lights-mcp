@@ -59,6 +59,10 @@ export const useLineChartTooltip = (props: {
       tooltipTop: closest[1] + containerBounds.top,
       tooltipData: closest.data as TooltipData
     });
+
+    const s = series.find((s) => s.key === closest.data.key);
+
+    console.log(s[closest.data.index - 1]);
   };
 
   const handleMouseLeave = useCallback(() => {

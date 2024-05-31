@@ -1,6 +1,6 @@
 import { MutableRefObject, useEffect, useRef } from 'react';
 import { useIsSSR } from 'react-aria';
-import { visualizationDeclarations } from '#/src/hooks/AdBreakdownModel/visualization/visualizationDeclarations';
+import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import type { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
@@ -21,7 +21,7 @@ export const useTableData = (props: {
   const selectedRowsLimit = Infinity;
   const selectedVisualization = model.modelData.config?.selectedVisualization;
   const selectedColumnsLimit =
-    visualizationDeclarations[selectedVisualization].axes[AxisAssignment.Y].limit ?? Infinity;
+    visualizationConfigs[selectedVisualization].axes[AxisAssignment.Y].limit ?? Infinity;
 
   const prevData = useRef<AdBreakdownResult | undefined>(undefined);
 

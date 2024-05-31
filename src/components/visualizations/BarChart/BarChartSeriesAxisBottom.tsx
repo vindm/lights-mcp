@@ -11,7 +11,6 @@ import {
   tickLabelClassName,
   tickLineClassName
 } from '#/src/components/visualizations/utils';
-import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
 
 export const BarChartSeriesAxisBottom: React.FC<{
@@ -67,22 +66,22 @@ const SeriesTick = (
     includeThumbnail?: boolean;
   }
 ) => {
-  const { breakdown, includeThumbnail, focusedKey, setFocusedKey } = props;
+  const { breakdown, includeThumbnail, focusedKey, setFocusedKey, formattedValue } = props;
 
   const context = useContext(BarChartContext);
-  const item = context.data.find((it) => it[breakdown] === props.formattedValue);
+  const item = context.data.find((it) => it[breakdown] === formattedValue);
 
   if (!item) {
     return;
   }
 
-  const formatedText = formatBreakdownLabel(breakdown, props.formattedValue || '');
+  const formattedText = formatBreakdownLabel(breakdown, formattedValue || '');
   const truncatedText =
-    formatedText.length > 15 ? formatedText.substring(0, 15) + '...' : formatedText;
+    formattedText.length > 15 ? formattedText.substring(0, 15) + '...' : formattedText;
 
-  const loading = formatedText.startsWith('placeholder');
+  const isBreakdownAxisFocused = focusedKey === item[breakdown];
 
-  const focused = focusedKey === item[breakdown];
+  const isLoading = formattedText.startsWith('placeholder');
 
   const withImage = item && includeThumbnail;
 
@@ -103,8 +102,8 @@ const SeriesTick = (
         y={props.y - 10 - 8}
         className={classNames(
           'fill-transparent opacity-60 transition-all pointer-events-none rounded',
-          focused ? 'fill-gray-100 ' : 'group-hover/info:fill-gray-100',
-          focused
+          isBreakdownAxisFocused ? 'fill-gray-100 ' : 'group-hover/info:fill-gray-100',
+          isBreakdownAxisFocused
             ? 'stroke-neutral-2 stroke-1'
             : 'group-hover/info:stroke-neutral-2 group-hover/info:stroke-1'
         )}
@@ -116,7 +115,7 @@ const SeriesTick = (
           x={props.x}
           y={props.y}
           size={48}
-          loading={loading}
+          loading={isLoading}
           color={context.xColorScale(item[breakdown])}
           href={item?.['thumbnailUrl']}
           clipPath='inset(0% round 2px)'
@@ -133,7 +132,7 @@ const SeriesTick = (
           y={props.y + (withImage ? 48 + 14 : 4)}
           width={context.xBandwidth}
           title={truncatedText}
-          loading={loading}
+          loading={isLoading}
           onClick={(e) => {
             e.stopPropagation();
             context.openData(item);
@@ -146,7 +145,7 @@ const SeriesTick = (
           y={props.y + 14 + 4 + 4}
           width={context.xBandwidth}
           title={item?.countAdId && getAdBreakdownItemsCountLabel(item)}
-          loading={loading}
+          loading={isLoading}
           className={'fill-gray-500'}
         />
       )}

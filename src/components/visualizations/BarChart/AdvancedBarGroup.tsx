@@ -99,15 +99,38 @@ export default function AdvancedBarGroup<
   const emptyScaledValue = 2;
   const minScaledValue = 4;
 
+  const totals = data.reduce<Record<Key, number>>((acc, d) => {
+    keys.forEach((key) => {
+      acc[key] = (acc[key] || 0) + d[key];
+    });
+
+    return acc;
+  }, {});
+
+  const averages = keys.reduce<Record<Key, number>>(
+    (acc, key) => ({
+      ...acc,
+      [key]: totals[key] / data.length
+    }),
+    {} as Record<Key, number>
+  );
+
   const barGroups: BarGroupType<Key>[] = data.map((group, i) => ({
     index: i,
     key: x0(group),
     x0: x0Scale(x0(group))!,
     width: barWidth,
+    summary: {
+      totals: keys.reduce((acc, key) => ({ ...acc, [key]: group[key] / totals[key] }), {}),
+      averages: keys.reduce((acc, key) => {
+        console.log(group[key], averages[key], group[key] - averages[key]);
+        return { ...acc, [key]: (group[key] - averages[key]) / averages[key] };
+      }, {})
+    },
     barStacks: keyGroups.map((keyGroup, j) => {
       let lastY = 0;
 
-      const barX = x0Scale(x0(group)) + x1Scale(keyGroups[j][0]) || 0;
+      const barX = x0Scale(x0(group)) + x1Scale(keyGroup[0]) || 0;
 
       const extra = keyGroup.reduce((acc, key) => {
         const value = group[key] || 0;
@@ -158,7 +181,8 @@ export default function AdvancedBarGroup<
       return {
         x: barX,
         y: height - stackHeight,
-        key: j,
+        key: keyGroup[0],
+        index: j,
         width: barWidth,
         height: stackHeight,
         value: stackValue,

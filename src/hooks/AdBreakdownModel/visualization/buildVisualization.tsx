@@ -10,8 +10,8 @@ import { getVisualizationAxisColumns } from '#/src/hooks/AdBreakdownModel/visual
 import { initVisualizationConfig } from '#/src/hooks/AdBreakdownModel/visualization/initVisualizationConfig';
 import {
   AxisDecl,
-  visualizationDeclarations
-} from '#/src/hooks/AdBreakdownModel/visualization/visualizationDeclarations';
+  visualizationConfigs
+} from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
 import {
   AdBreakdownSpecs,
   AdBreakdownSpecsColumn,
@@ -30,7 +30,7 @@ export const buildVisualization = (
   const visualizationType = specs.config?.selectedVisualization || ChartType.BAR;
 
   const visualization = specs.visualization || specs.visualizations?.[visualizationType];
-  const visualizationDeclaration = visualizationDeclarations[visualizationType];
+  const visualizationDeclaration = visualizationConfigs[visualizationType];
 
   const clearColumns = [
     'dateStart',

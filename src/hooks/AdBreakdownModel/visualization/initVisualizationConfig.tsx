@@ -2,7 +2,7 @@ import {
   getVisualizationAxisColumns,
   groupVisualizationColumnKeysByFormat
 } from '#/src/hooks/AdBreakdownModel/visualization/axisColumns';
-import { visualizationDeclarations } from '#/src/hooks/AdBreakdownModel/visualization/visualizationDeclarations';
+import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
 import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { AxisConfig, AxisScaleType } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AdBreakdownSpecsColumn, AxisAssignment } from '#/src/types/AdBreakdownModel';
@@ -37,7 +37,7 @@ const initYConfig = (
   modelFieldsMap?: ModelFieldsMap,
   includeThumbnail?: boolean
 ) => {
-  const visualizationDeclaration = visualizationDeclarations[visualizationType];
+  const visualizationDeclaration = visualizationConfigs[visualizationType];
   const groupedKeys = buildVisualizationAxisKeys({
     axis: AxisAssignment.Y,
     columns,
@@ -68,7 +68,7 @@ const initXConfig = (
   includeThumbnail?: boolean,
   breakdown: Breakdown | undefined
 ) => {
-  const visualizationDeclaration = visualizationDeclarations[visualizationType];
+  const visualizationDeclaration = visualizationConfigs[visualizationType];
   const groupedKeys = buildVisualizationAxisKeys({
     axis: AxisAssignment.X,
     columns,
@@ -102,7 +102,7 @@ const initSeriesConfig = (
   modelFieldsMap: ModelFieldsMap | undefined,
   includeThumbnail?: boolean
 ) => {
-  const visualizationDeclaration = visualizationDeclarations[visualizationType];
+  const visualizationDeclaration = visualizationConfigs[visualizationType];
   const groupedKeys = buildVisualizationAxisKeys({
     axis: AxisAssignment.SERIES,
     columns,

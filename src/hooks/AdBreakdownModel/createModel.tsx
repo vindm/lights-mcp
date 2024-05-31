@@ -2,7 +2,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import { populateColumnsWithVisualizationColumns } from '#/src/hooks/AdBreakdownModel/columns/populateColumnsWithVisualizationColumns';
 import { clearSort, resetPagination } from '#/src/hooks/AdBreakdownModel/utils';
 import { buildVisualization } from '#/src/hooks/AdBreakdownModel/visualization/buildVisualization';
-import { visualizationDeclarations } from '#/src/hooks/AdBreakdownModel/visualization/visualizationDeclarations';
+import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
 import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import {
   AdBreakdownModelSetters,
@@ -104,11 +104,11 @@ export function createModel(
           modelData,
           modelFieldsMap,
           visualizationType: modelData.config.selectedVisualization,
-          axis: visualizationDeclarations[modelData.config.selectedVisualization].breakdownAxis,
+          axis: visualizationConfigs[modelData.config.selectedVisualization].breakdownAxis,
           axisColumns: [
             createColumn(
               breakdown,
-              visualizationDeclarations[modelData.config.selectedVisualization].breakdownAxis
+              visualizationConfigs[modelData.config.selectedVisualization].breakdownAxis
             ) as AdBreakdownSpecsColumn
           ]
         });
@@ -121,11 +121,11 @@ export function createModel(
                 modelData,
                 modelFieldsMap,
                 visualizationType,
-                axis: visualizationDeclarations[visualizationType].breakdownAxis,
+                axis: visualizationConfigs[visualizationType].breakdownAxis,
                 axisColumns: [
                   createColumn(
                     breakdown,
-                    visualizationDeclarations[visualizationType].breakdownAxis
+                    visualizationConfigs[visualizationType].breakdownAxis
                   ) as AdBreakdownSpecsColumn
                 ]
               })

@@ -3,7 +3,7 @@ import {
   getVisualizationConfig
 } from '#/src/hooks/AdBreakdownModel/utils';
 import { buildVisualizationAxisKeys } from '#/src/hooks/AdBreakdownModel/visualization/initVisualizationConfig';
-import { visualizationDeclarations } from '#/src/hooks/AdBreakdownModel/visualization/visualizationDeclarations';
+import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
 import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { AxisConfig, XAxisConfig, YAxisConfig } from '#/src/types/AdBreakdownChartSettingsModel';
 import type { AdBreakdownSpecs, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
@@ -90,7 +90,7 @@ export const updateVisualizationAxisConfigKeys = (
     ...prevVisualizationConfig,
     [axis]: {
       ...prevVisualizationAxisConfig,
-      ...(visualizationDeclarations[viz].axes[axis].sides || []).reduce(
+      ...(visualizationConfigs[viz].axes[axis].sides || []).reduce(
         (acc, group) => ({
           ...acc,
           [group]: {

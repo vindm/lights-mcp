@@ -68,8 +68,6 @@ export function useAdBreakdownResultQuery(
     [hash, selectedChart]
   );
 
-  console.log(model.modelData, requestData);
-
   const queryKey = useMemo(() => {
     return opts?.public
       ? getAdBreakdownResultQueryKeyByPublicKey(model.id, requestData, hash)

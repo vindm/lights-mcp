@@ -3,7 +3,7 @@ import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useModelHashes } from '#/src/hooks/AdBreakdownModel/useModelHashes';
 import { compileRequestParams } from '#/src/hooks/AdBreakdownModel/utils/compileRequestParams';
 import { getVisualizationAxisColumns } from '#/src/hooks/AdBreakdownModel/visualization/axisColumns';
-import { visualizationDeclarations } from '#/src/hooks/AdBreakdownModel/visualization/visualizationDeclarations';
+import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
 import { useModelFields } from '#/src/hooks/useModelFields';
 import { getAdBreakdownResultQueryHash } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryHash';
 import {
@@ -40,7 +40,7 @@ export const useModel = (props: {
     axis: AxisAssignment,
     viz: ChartType = value.config.selectedVisualization
   ) => {
-    const limit = visualizationDeclarations[viz].axes[axis].limit;
+    const limit = visualizationConfigs[viz].axes[axis].limit;
 
     return getVisualizationAxisColumns(getVisualizationColumns(value, viz), axis).slice(
       0,

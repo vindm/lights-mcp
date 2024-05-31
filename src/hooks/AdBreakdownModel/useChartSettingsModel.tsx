@@ -1,7 +1,8 @@
-import React, { useMemo } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { scaleTypeOptions } from '#/src/components/visualizations/Chart/settings/scaleTypeOptions';
 import { getVisualizationAxisColumns } from '#/src/hooks/AdBreakdownModel/visualization/axisColumns';
 import { createAxisKeyOptions } from '#/src/hooks/AdBreakdownModel/visualization/createAxisKeyOptions';
+import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import {
   AdBreakdownChartSettingsModel,
@@ -24,6 +25,8 @@ export const useChartSettingsModel = (props: {
   const { config = {} as AxisConfig, columns } = visualization;
 
   const { data: modelFields } = useModelFieldsQuery(model.modelData.config?.adsAccountId);
+
+  const focusedAxisKeysApi = useVisualizationFocusedAxesState();
 
   const yColumns = useMemo(() => getVisualizationAxisColumns(columns, AxisAssignment.Y), [columns]);
   const yKeyOptions = useMemo(
@@ -129,6 +132,8 @@ export const useChartSettingsModel = (props: {
 
   return {
     modelValue: config,
+    config: visualizationConfigs[model.modelData.config.selectedVisualization],
+    ...focusedAxisKeysApi,
 
     yAxisKeyOptions: yKeyOptions,
     yAxisScaleOptions: scaleTypeOptions,
@@ -142,5 +147,42 @@ export const useChartSettingsModel = (props: {
     handleXAxisScaleChange,
     handleXAxisGuidelinesChange,
     handleXAxisThumbnailsChange
+  };
+};
+
+export type VisualizationFocusedAxesKey = any | null;
+export type VisualizationFocusedAxes = Partial<Record<AxisAssignment, VisualizationFocusedAxesKey>>;
+
+export interface VisualizationFocusedAxesState {
+  focusedAxisKeys: VisualizationFocusedAxes;
+  setFocusedAxisKeys: React.Dispatch<React.SetStateAction<VisualizationFocusedAxes>>;
+  getAxisFocusedKey(axis: AxisAssignment): VisualizationFocusedAxesKey;
+  setAxisFocusedKey(axis: AxisAssignment, focusedKey: any): void;
+  disableToolTip: boolean;
+  setDisableToolTip: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
+export const useVisualizationFocusedAxesState = (): VisualizationFocusedAxesState => {
+  const [disableToolTip, setDisableToolTip] = useState(false);
+  const [focusedAxisKeys, setFocusedAxisKeys] = useState<VisualizationFocusedAxes>({});
+
+  const setAxisFocusedKey = useCallback((axis: AxisAssignment, focusedKey: any) => {
+    setFocusedAxisKeys((prev) => ({ ...prev, [axis]: focusedKey }));
+  }, []);
+
+  const getAxisFocusedKey = useCallback(
+    (axis: AxisAssignment) => {
+      return focusedAxisKeys[axis];
+    },
+    [focusedAxisKeys]
+  );
+
+  return {
+    focusedAxisKeys,
+    setFocusedAxisKeys,
+    getAxisFocusedKey,
+    setAxisFocusedKey,
+    disableToolTip,
+    setDisableToolTip
   };
 };

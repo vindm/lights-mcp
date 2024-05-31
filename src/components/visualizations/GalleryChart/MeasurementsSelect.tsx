@@ -3,7 +3,7 @@ import type { MenuKey } from '#/packages/ui';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { MetricsTags, MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
 import { useColumnsColorScale } from '#/src/components/visualizations/useColorScale';
-import { visualizationDeclarations } from '#/src/hooks/AdBreakdownModel/visualization/visualizationDeclarations';
+import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
 import type { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
@@ -27,7 +27,7 @@ export const MeasurementsSelect: React.FC<{
       value={selectedColumns}
       options={options}
       disabled={disabled}
-      limit={visualizationDeclarations[ChartType.GALLERY].axes[AxisAssignment.Y].limit ?? Infinity}
+      limit={visualizationConfigs[ChartType.GALLERY].axes[AxisAssignment.Y].limit ?? Infinity}
       colorScale={selectedColumnColorScale}
       onChange={setSelectedColumns}
     />

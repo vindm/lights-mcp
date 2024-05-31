@@ -14,12 +14,12 @@ export type AxisDecl = {
   requiredColumns?: ColumnsDecl;
 };
 
-export type Decl = {
+export type VisualizationConfig = {
   breakdownAxis: AxisAssignment;
   axes: Record<AxisAssignment, AxisDecl>;
 };
 
-export const visualizationDeclarations: Record<ChartType, Decl> = {
+export const visualizationConfigs: Record<ChartType, VisualizationConfig> = {
   [ChartType.BAR]: {
     breakdownAxis: AxisAssignment.X,
     axes: {

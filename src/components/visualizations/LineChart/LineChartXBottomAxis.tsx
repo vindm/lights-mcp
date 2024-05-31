@@ -1,6 +1,7 @@
 import { AxisBottom } from '@visx/axis';
 import { format } from 'date-fns';
 import React from 'react';
+import { hoveredCircleWidth } from '#/src/components/visualizations/LineChart/useLineChartTooltip';
 import {
   axisLineClassName,
   tickLabelClassName,
@@ -27,7 +28,7 @@ export const LineChartXBottomAxis = (props) => {
     <svg
       width={width}
       height={height}
-      viewBox={`0 0 ${width} ${height}`}
+      viewBox={`0 0 ${width + hoveredCircleWidth / 2} ${height}`}
       className={'relative z-10'}
     >
       <AxisBottom

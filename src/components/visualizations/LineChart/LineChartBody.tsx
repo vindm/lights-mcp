@@ -13,6 +13,8 @@ import {
   hoveredCircleWidth,
   useLineChartTooltip
 } from '#/src/components/visualizations/LineChart/useLineChartTooltip';
+import { AdBreakdownSpecsPeriod, TimeBucket } from '#/src/types/AdBreakdownModel';
+import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 
 export const LineChartBody = (props: {
   data: Data[];
@@ -30,6 +32,7 @@ export const LineChartBody = (props: {
   firstMeasurementLabel?: string;
   showPlaceholder?: boolean;
   stacked?: boolean;
+  timeBucket?: TimeBucket;
 }) => {
   const {
     keys,
@@ -46,7 +49,8 @@ export const LineChartBody = (props: {
     colorScale,
     firstMeasurementLabel,
     stacked,
-    showPlaceholder
+    showPlaceholder,
+    timeBucket
   } = props;
 
   const { openData } = useContext(LineChartContext);
@@ -92,7 +96,8 @@ export const LineChartBody = (props: {
 
   const finalFocusedKey = (seriesKey && tooltipData?.[seriesKey]) || focusedKey;
 
-  console.log(tooltipData);
+  const s = series.find((s) => s.key === tooltipData?.key);
+  const prevData = s?.[tooltipData?.index - 1];
 
   return (
     <>
@@ -155,6 +160,8 @@ export const LineChartBody = (props: {
           tooltipData={tooltipData}
           tooltipLeft={tooltipLeft}
           tooltipTop={tooltipTop}
+          prevData={prevData}
+          timeBucket={timeBucket}
           xKey={xKey}
           yKey={yKey}
           xScale={xScale}

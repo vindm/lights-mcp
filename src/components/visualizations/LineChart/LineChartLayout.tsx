@@ -1,6 +1,6 @@
 import { TickFormatter } from '@visx/axis';
 import { scaleTime } from '@visx/scale';
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { ChartAxisGuidelines } from '#/src/components/visualizations/Chart/ChartAxisGuidelines';
 import { ChartYAxis } from '#/src/components/visualizations/Chart/ChartYAxis';
 import { createYScale } from '#/src/components/visualizations/Chart/scale/createYScale';
@@ -16,7 +16,12 @@ import { hoveredCircleWidth } from '#/src/components/visualizations/LineChart/us
 import { usePlaceholder } from '#/src/components/visualizations/LineChart/usePlaceholder';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
-import { AxisAssignment } from '#/src/types/AdBreakdownModel';
+import {
+  AdBreakdownModel,
+  AdBreakdownSpecsPeriod,
+  AxisAssignment,
+  TimeBucket
+} from '#/src/types/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/Workspace';
 
 export const LineChartLayout = (
@@ -33,6 +38,7 @@ export const LineChartLayout = (
       | 'yAxisColumns'
       | 'seriesAxisColumns'
     > & {
+      timeBucket?: TimeBucket;
       stacked?: boolean;
       adsAccount?: AdsAccount;
       settingsModel: AdBreakdownChartSettingsModel;
@@ -59,7 +65,8 @@ export const LineChartLayout = (
     yAxisColumns,
     seriesAxisColumns,
     selectedRows,
-    colorScale
+    colorScale,
+    timeBucket
   } = props;
 
   const leftAxisSettings = settingsModel.modelValue[AxisAssignment.Y][0] || {};
@@ -69,10 +76,15 @@ export const LineChartLayout = (
   const firstYLeftAxisKey = leftAxisSettings.keys?.[0];
   const { breakdownAxisOrientation = width < 640 ? 'horizontal' : 'vertical' } = seriesAxisSettings;
 
-  const xKey = 'dateStart' || xAxisColumns?.[0] || 'dateStart';
+  const xKey = xAxisColumns?.[0];
   const yKey = yAxisColumns?.[0] as string;
-  const seriesKey = loadedBreakdown || seriesAxisColumns?.[0] || loadedBreakdown;
-  const [focusedKey, setFocusedKey] = useState<string | null>(null);
+  const seriesKey = seriesAxisColumns?.[0];
+
+  const focusedSeriesKey = settingsModel.getAxisFocusedKey(AxisAssignment.SERIES);
+  const setFocusedSeriesKey = useCallback(
+    (focusedKey: any) => settingsModel.setAxisFocusedKey(AxisAssignment.SERIES, focusedKey),
+    [settingsModel.setAxisFocusedKey]
+  );
 
   const placeholder = usePlaceholder({
     count: countAdId || selectedRows?.length || 8,
@@ -188,7 +200,6 @@ export const LineChartLayout = (
           <div
             className={'relative z-40'}
             style={{
-              marginBottom: `-${hoveredCircleWidth / 2}px`,
               marginTop: `${margin.top}px`
             }}
           >
@@ -196,7 +207,7 @@ export const LineChartLayout = (
               left={hoveredCircleWidth / 2}
               top={0}
               width={dynamicWidth}
-              height={dynamicHeight - margin.bottom - margin.top + hoveredCircleWidth / 2}
+              height={dynamicHeight - margin.bottom - margin.top}
               yLeftScale={leftAxisSettings.guidelines && yScale}
               xBottomScale={bottomAxisSettings.guidelines && xScale}
               xBottomNumTicks={xDomain}
@@ -209,15 +220,16 @@ export const LineChartLayout = (
               xKey={xKey}
               yKey={yKey}
               seriesKey={seriesKey}
-              focusedKey={focusedKey}
-              setFocusedKey={setFocusedKey}
+              focusedKey={focusedSeriesKey}
+              setFocusedKey={setFocusedSeriesKey}
               xScale={xScale}
               yScale={yScale}
               width={dynamicWidth}
-              height={dynamicHeight - margin.bottom - margin.top + hoveredCircleWidth / 2}
+              height={dynamicHeight - margin.bottom - margin.top}
               colorScale={colorScale}
               firstMeasurementLabel={firstMeasurementLabel}
               showPlaceholder={showPlaceholder}
+              timeBucket={timeBucket}
             />
           </div>
 
@@ -240,8 +252,8 @@ export const LineChartLayout = (
               width={dynamicWidth}
               showPlaceholder={showPlaceholder}
               colorScale={colorScale}
-              focusedKey={focusedKey}
-              setFocusedKey={setFocusedKey}
+              focusedKey={focusedSeriesKey}
+              setFocusedKey={setFocusedSeriesKey}
             />
           ) : null}
         </div>
@@ -257,8 +269,8 @@ export const LineChartLayout = (
             height={dynamicHeight - margin.bottom}
             showPlaceholder={showPlaceholder}
             colorScale={colorScale}
-            focusedKey={focusedKey}
-            setFocusedKey={setFocusedKey}
+            focusedKey={focusedSeriesKey}
+            setFocusedKey={setFocusedSeriesKey}
           />
         ) : null}
       </div>

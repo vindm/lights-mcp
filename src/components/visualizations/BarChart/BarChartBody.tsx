@@ -1,9 +1,9 @@
 import { Group } from '@visx/group';
 import { AnyScaleBand } from '@visx/shape/lib/types';
-import React, { Dispatch, SetStateAction } from 'react';
+import React from 'react';
 import { classNames } from '#/packages/ui';
 import AdvancedBarGroup from '#/src/components/visualizations/BarChart/AdvancedBarGroup';
-import { BarGroupTooltip } from '#/src/components/visualizations/BarChart/BarGroupTooltip';
+import { BarChartTooltip } from '#/src/components/visualizations/BarChart/BarChartTooltip';
 import { MotionBarStack } from '#/src/components/visualizations/BarChart/MotionBarStack';
 import { useBarsTooltip } from '#/src/components/visualizations/BarChart/useBarsTooltip';
 import { getFieldLabel } from '#/src/components/visualizations/BarChart/utils';
@@ -11,16 +11,18 @@ import { SvgElementProps } from '#/src/components/visualizations/Chart/types';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
+import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/Workspace';
 
-export const BarChartHorizontal: React.FC<
+export const BarChartBody: React.FC<
   {
     top?: number;
     left?: number;
     width: number;
     height: number;
-    xKey: string;
     yMax: number;
+    keyGroups: string[][];
+    xKey: string;
     xBandwidth: number;
     xScale: AnyScaleBand;
     seriesScale: AnyScaleBand;
@@ -28,11 +30,11 @@ export const BarChartHorizontal: React.FC<
     colorScale: (key: string, index: number) => string;
     modelFieldsMap?: ModelFieldsMap;
     adsAccountId?: AdsAccount['id'];
-    disableToolTip?: boolean;
     openData: ((item: any) => void) | undefined;
-    focusedKey: string | null;
-    setFocusedKey: Dispatch<SetStateAction<string | null>>;
-  } & Pick<IVisualizationData, 'data' | 'keys' | 'showPlaceholder' | 'includeThumbnail'>
+  } & Pick<
+    IVisualizationData,
+    'data' | 'keys' | 'showPlaceholder' | 'includeThumbnail' | 'settingsModel'
+  >
 > = (props) => {
   const {
     width,
@@ -49,14 +51,12 @@ export const BarChartHorizontal: React.FC<
     seriesScale,
     yScale,
     colorScale,
+    settingsModel,
     modelFieldsMap,
     adsAccountId,
     showPlaceholder,
-    disableToolTip = showPlaceholder,
     includeThumbnail,
-    openData,
-    focusedKey,
-    setFocusedKey
+    openData
   } = props;
 
   const {
@@ -70,6 +70,16 @@ export const BarChartHorizontal: React.FC<
   } = useBarsTooltip();
 
   const adsAccount = useWorkspaceAdsAccount(adsAccountId);
+
+  const focusedSeriesAxisKey = settingsModel.getAxisFocusedKey(AxisAssignment.SERIES);
+  const setFocusedSeriesAxisKey = (focusedKey: any) =>
+    settingsModel.setAxisFocusedKey(AxisAssignment.SERIES, focusedKey);
+
+  const focusedXAxisKey = settingsModel.getAxisFocusedKey(AxisAssignment.X);
+  const setFocusedXAxisKey = (focusedKey: any) =>
+    settingsModel.setAxisFocusedKey(AxisAssignment.X, focusedKey);
+
+  console.log(settingsModel.focusedAxisKeys);
 
   return (
     <>
@@ -95,9 +105,11 @@ export const BarChartHorizontal: React.FC<
             {(barGroups) =>
               barGroups.map((barGroup, barGroupIndex) => {
                 const handlePointerMove = (e: React.PointerEvent<SVGGElement>) => {
-                  if (disableToolTip) {
+                  if (showPlaceholder || settingsModel.disableToolTip) {
                     return;
                   }
+
+                  console.log('data', barGroup);
 
                   handleBarsPointerMove(e, {
                     barGroup,
@@ -115,11 +127,11 @@ export const BarChartHorizontal: React.FC<
                     pointerEvents={'bounding-box'}
                     onPointerMove={handlePointerMove}
                     onPointerOver={() => {
-                      setFocusedKey(data[barGroupIndex][xKey]);
+                      setFocusedSeriesAxisKey(data[barGroupIndex][xKey]);
                     }}
                     onPointerLeave={() => {
                       hideTooltip();
-                      setFocusedKey(null);
+                      setFocusedSeriesAxisKey(null);
                     }}
                     onClick={() => openData?.(data[barGroupIndex])}
                   >
@@ -128,7 +140,7 @@ export const BarChartHorizontal: React.FC<
                       top={0 - top - 1}
                       width={xBandwidth}
                       height={height + 2}
-                      focused={focusedKey === barGroup.key}
+                      focused={focusedSeriesAxisKey === barGroup.key}
                     />
 
                     {barGroup.barStacks.map((stack, stackIndex) => {
@@ -146,6 +158,8 @@ export const BarChartHorizontal: React.FC<
                           height={stack.height}
                           bars={stack.bars}
                           loading={showPlaceholder}
+                          focusedXAxisKey={focusedXAxisKey}
+                          setFocusedXAxisKey={setFocusedXAxisKey}
                           label={
                             showPlaceholder
                               ? undefined
@@ -165,13 +179,33 @@ export const BarChartHorizontal: React.FC<
             }
           </AdvancedBarGroup>
         </Group>
+        {/*{tooltipData ? (*/}
+        {/*  <Line*/}
+        {/*    x1={tooltipData ? scales.x(tooltipData as Datum) : 0}*/}
+        {/*    x2={tooltipData ? scales.x(tooltipData as Datum) : 0}*/}
+        {/*    y1={0}*/}
+        {/*    y2={height - hoveredCircleWidth / 2}*/}
+        {/*    className={classNames('stroke-black/10', 'pointer-events-none')}*/}
+        {/*  />*/}
+        {/*) : null}*/}
+        {/*{tooltipData ? (*/}
+        {/*  <Line*/}
+        {/*    x1={0}*/}
+        {/*    x2={width - hoveredCircleWidth / 2}*/}
+        {/*    y1={tooltipData ? scales.y(tooltipData as Datum) : 0}*/}
+        {/*    y2={tooltipData ? scales.y(tooltipData as Datum) : 0}*/}
+        {/*    className={classNames('stroke-black/10', 'pointer-events-none')}*/}
+        {/*  />*/}
+        {/*) : null}*/}
       </svg>
-      <BarGroupTooltip
+      <BarChartTooltip
         colorScale={colorScale}
         isOpen={tooltipOpen}
         includeThumbnail={includeThumbnail}
         tooltipData={tooltipData}
-        position={{ x: tooltipLeft, y: tooltipTop }}
+        tooltipLeft={tooltipLeft}
+        tooltipTop={tooltipTop}
+        focusedKey={focusedXAxisKey}
         adsAccountId={adsAccountId}
       />
     </>

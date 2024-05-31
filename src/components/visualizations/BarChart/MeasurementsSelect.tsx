@@ -2,7 +2,7 @@ import React from 'react';
 import type { MenuKey } from '#/packages/ui';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { MetricsTags, MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
-import { visualizationDeclarations } from '#/src/hooks/AdBreakdownModel/visualization/visualizationDeclarations';
+import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
 import type { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
@@ -16,7 +16,7 @@ export const MeasurementsSelect: React.FC<{
   onChange: (v: MenuKey[]) => void;
 }> = (props) => {
   const { selectedColumns, value, onChange, options, readOnly, colorScale } = props;
-  const limit = visualizationDeclarations[ChartType.BAR].axes[AxisAssignment.Y].limit ?? Infinity;
+  const limit = visualizationConfigs[ChartType.BAR].axes[AxisAssignment.Y].limit ?? Infinity;
   const limited = selectedColumns.length >= limit;
 
   return options ? (

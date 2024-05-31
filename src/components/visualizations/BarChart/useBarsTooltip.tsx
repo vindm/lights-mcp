@@ -1,6 +1,6 @@
-import React, { useCallback } from 'react';
 import { useTooltip, useTooltipInPortal } from '@visx/tooltip';
-import { BarGroupTooltipData } from './BarGroupTooltip';
+import React, { useCallback } from 'react';
+import { BarChartTooltipData } from './BarChartTooltip';
 
 export const useBarsTooltip = () => {
   const { containerRef } = useTooltipInPortal({
@@ -15,12 +15,12 @@ export const useBarsTooltip = () => {
     tooltipData,
     tooltipLeft = 0,
     tooltipTop = 0
-  } = useTooltip<BarGroupTooltipData>({
+  } = useTooltip<BarChartTooltipData>({
     tooltipOpen: false
   });
 
   const handleBarsPointerMove = useCallback(
-    (event: React.PointerEvent<SVGGElement>, tooltipData: BarGroupTooltipData) => {
+    (event: React.PointerEvent<SVGGElement>, tooltipData: BarChartTooltipData) => {
       const tooltipLeft = 'clientX' in event ? event.clientX : 0;
       const tooltipTop = 'clientY' in event ? event.clientY : 0;
 

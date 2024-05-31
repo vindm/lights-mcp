@@ -129,6 +129,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
         seriesAxisColumns={seriesAxisColumns}
         selectedRows={selectedRows}
         colorScale={colorScale}
+        timeBucket={xColumn.timeBucket || undefined}
         openData={openData}
         openMedia={openMedia}
       />
