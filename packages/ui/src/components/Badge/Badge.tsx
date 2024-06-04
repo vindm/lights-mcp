@@ -1,8 +1,24 @@
-import React from 'react';
-import { classNames } from '#/packages/ui';
+import React, { ComponentProps } from 'react';
+import { classNames } from '../../utils';
 
-export const Badge = (props) => {
-  const { color, type = 'default', size = 'base', ...rest } = props;
+export interface BadgeProps extends ComponentProps<'div'> {
+  /**
+   * Classname for the badge
+   * @type string
+   * @optional
+   */
+  className?: string;
+  /**
+   * Color of the badge
+   * @type 'callout' | 'primary' | 'neutral'
+   * @default 'neutral'
+   * @optional
+   */
+  color?: 'callout' | 'primary' | 'neutral';
+}
+
+export const Badge: React.FC<BadgeProps> = (props) => {
+  const { color, ...rest } = props;
 
   return (
     <div

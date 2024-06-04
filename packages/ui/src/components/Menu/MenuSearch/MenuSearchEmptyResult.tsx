@@ -1,6 +1,6 @@
 import { ExclamationCircleIcon } from '@heroicons/react/24/outline';
 import React from 'react';
-import { classNames } from '#/packages/ui';
+import { classNames } from '../../../utils/classNames';
 
 export interface MenuSearchEmptyResultProps {
   className?: string;

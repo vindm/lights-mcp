@@ -1,5 +1,5 @@
 import React, { useId } from 'react';
-import { TooltipProps } from '#/packages/ui';
+import { TooltipProps } from './Tooltip';
 
 export type TooltipConfigProps = TooltipProps & { id?: string; content: React.ReactNode };
 

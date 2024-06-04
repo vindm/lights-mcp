@@ -1,5 +1,7 @@
 import React, { useMemo } from 'react';
-import { IMenuItem, SelectOption, classNames } from '#/packages/ui';
+import { SelectOption } from './types';
+import { classNames } from '../../utils';
+import { IMenuItem } from '../Menu';
 
 export const useSelectItems = (props: { options: SelectOption[] }): IMenuItem[] => {
   const { options } = props;

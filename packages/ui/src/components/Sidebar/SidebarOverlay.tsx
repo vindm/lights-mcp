@@ -1,5 +1,5 @@
 import React from 'react';
-import { ModalOverlay, ModalOverlayProps } from '#/packages/ui';
+import { ModalOverlay, ModalOverlayProps } from '../Modal';
 
 export type SidebarOverlayProps = ModalOverlayProps;
 

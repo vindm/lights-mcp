@@ -1,5 +1,6 @@
 import React from 'react';
-import { DropdownLabel, IMenuItem } from '#/packages/ui';
+import { DropdownLabel } from '../Dropdown';
+import { IMenuItem } from '../Menu';
 
 export interface SelectLabelProps {
   open?: boolean;

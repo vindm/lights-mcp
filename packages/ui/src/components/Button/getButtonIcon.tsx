@@ -1,7 +1,7 @@
 import React from 'react';
 import { ForwardRef } from 'react-is';
 import { ButtonLoader } from './ButtonLoader';
-import { Icon } from '../Icon';
+import { Icon } from '../Icon/Icon';
 
 export const getButtonIcon = (props: {
   isLoading?: boolean;

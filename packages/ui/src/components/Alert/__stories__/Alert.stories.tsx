@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { fn } from '@storybook/test';
 import { Alert } from '../Alert';
 
 const meta = {
@@ -8,19 +7,11 @@ const meta = {
   parameters: {
     layout: 'centered'
   },
-
   tags: ['autodocs'],
-
-  argTypes: {},
-
-  args: { onClick: fn() }
+  args: { size: 'sm', children: 'Alert Text', color: 'callout', weight: 'solid' }
 } satisfies Meta<typeof Alert>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Primary: Story = {
-  args: {
-    children: 'Hello World'
-  }
-};
+export const Default: Story = {};

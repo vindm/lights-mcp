@@ -1,6 +1,6 @@
 import React from 'react';
 import { ForwardRef, isValidElementType } from 'react-is';
-import { classNames } from '#/packages/ui';
+import { classNames } from '../../utils/classNames';
 
 export interface IconProps {
   icon?: React.ReactNode | React.FC<any> | typeof ForwardRef;

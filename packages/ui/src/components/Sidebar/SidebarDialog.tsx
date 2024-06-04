@@ -1,6 +1,6 @@
 import React from 'react';
 import { Dialog, DialogProps } from 'react-aria-components';
-import { classNames } from '#/packages/ui';
+import { classNames } from '../../utils/classNames';
 
 export type SidebarDialogProps = DialogProps;
 

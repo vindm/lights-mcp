@@ -3,10 +3,37 @@ import { classNames } from '../../utils/classNames';
 import { generateBackgroundColor } from '../../utils/generateBackgroundColor';
 
 export interface AvatarInitialsProps {
+  /**
+   * Classname for the avatar initials container
+   * @default 'bg-white'
+   * @type string
+   * @optional
+   */
   className?: string;
+  /**
+   * Classname for the text element
+   * @type string
+   * @optional
+   */
   textClassName?: string;
+  /**
+   * Unique identifier for the avatar. This is used to generate a background color
+   * @type number
+   * @optional
+   */
   id?: number;
+  /**
+   * Name of the user
+   * @type string
+   * @optional
+   */
   name?: string;
+  /**
+   * Size of the avatar
+   * @default 'md'
+   * @type 'sm' | 'md' | 'lg'
+   * @optional
+   */
   size?: 'sm' | 'md' | 'lg';
 }
 
@@ -61,6 +88,11 @@ export const Avatar: React.FC<AvatarProps> = (props) => {
 
 export const AvatarInitials: React.FC<
   AvatarInitialsProps & {
+    /**
+     * URL of the user's picture
+     * @type string
+     * @optional
+     */
     picture?: string | null;
   }
 > = (props) => {

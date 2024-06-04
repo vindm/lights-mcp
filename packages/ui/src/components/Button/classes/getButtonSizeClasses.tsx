@@ -1,5 +1,5 @@
-import { classNames } from '#/packages/ui';
 import { getButtonPaddingClasses } from './getButtonPaddingClasses';
+import { classNames } from '../../../utils/classNames';
 import { ButtonColor, ButtonSide, ButtonSize, ButtonWeight } from '../types';
 
 export const getButtonSizeClasses = (props: {

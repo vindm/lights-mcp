@@ -93,6 +93,7 @@ export const Dropdown = (props: DropdownProps) => {
 
   return (
     <TriggerComponent isOpen={isOpen && !disabled} onOpenChange={handleOpenChange}>
+      {/* @ts-expect-error  JSX element type 'Button' does not have any construct or call signatures. */}
       <Button
         ref={buttonRef}
         size={size}
