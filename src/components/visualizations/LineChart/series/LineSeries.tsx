@@ -4,7 +4,7 @@ import { Circle } from '@visx/shape';
 import { AnimatePresence, LayoutGroup } from 'framer-motion';
 import React from 'react';
 import { classNames, useWhyDidYouUpdate } from '#/packages/ui';
-import { LinePath } from '#/src/components/visualizations/LineChart/LinePath';
+import { MotionLinePath } from '#/src/components/visualizations/LineChart/MotionPath';
 import { SeriesConfig } from '#/src/components/visualizations/LineChart/types';
 import { placeholderColorScale } from '#/src/components/visualizations/utils';
 
@@ -17,9 +17,6 @@ export const LineSeries: React.FC<
 > = (props) => {
   const { series, ancestors, scales, focusedKey, focusedXValue, colorScale } = props;
 
-  console.log('render line');
-  useWhyDidYouUpdate('line', props);
-
   return (
     <LayoutGroup>
       {series.map((s, i) => {
@@ -30,7 +27,7 @@ export const LineSeries: React.FC<
         return (
           <Group key={i} id={s.key}>
             <AnimatePresence>
-              <LinePath
+              <MotionLinePath
                 curve={curveCatmullRom}
                 strokeWidth={focused ? 4 : 2}
                 data={s}

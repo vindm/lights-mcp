@@ -25,11 +25,11 @@ interface ReportProps {
 
 const NOOP = () => null;
 
-export const Report: React.FC<ReportProps> = (props) => {
-  const { id, block, loading, disabled, adAccounts, updateFunction = NOOP } = props;
+export const Report: React.FC<ReportProps> = React.memo((props) => {
+  console.log('render report');
+  useWhyDidYouUpdate('report', props);
 
-  useWhyDidYouUpdate('rep', props);
-  console.log('render');
+  const { id, block, loading, disabled, adAccounts, updateFunction = NOOP } = props;
 
   const model = useAdBreakdownModel(id, block, updateFunction);
 
@@ -103,4 +103,4 @@ export const Report: React.FC<ReportProps> = (props) => {
       ) : null}
     </div>
   );
-};
+});

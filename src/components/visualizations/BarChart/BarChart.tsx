@@ -1,15 +1,12 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { BarChartLayout } from '#/src/components/visualizations/BarChart/BarChartLayout';
 import { ChartLayout } from '#/src/components/visualizations/Chart/ChartLayout';
 import type { ChartProps } from '#/src/components/visualizations/Chart/types';
-import { getVisualizationColumnKeyGroups } from '#/src/hooks/AdBreakdownModel/visualization/axisColumns';
+import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { AxesSettings } from './AxisSettings';
 import { MeasurementsSelect } from './MeasurementsSelect';
-import { useColumnsColorScale, useRowsColorScale } from '../useColorScale';
 import { useVisualizationData } from '../useVisualizationData';
-import { placeholderColorScale } from '../utils';
 
 export const BarChart = (
   props: ChartProps & {
@@ -49,44 +46,26 @@ export const BarChart = (
     selectedRows,
     selectedColumns,
     setSelectedColumns,
-    settingsModel
+    settingsModel,
+    focusedAxes
   } = useVisualizationData({
     model,
     disabled
   });
 
-  const { modelFieldsMap } = model;
+  const { modelFieldsMap, setChartType } = model;
 
+  const modelColumns = model.modelData.columns;
   const selectedVisualization = model.modelData.config.selectedVisualization;
-  const setChartType = model.setChartType;
-  const adsAccount = model.getAdsAccount();
+  const adsAccount = model.adsAccount;
 
-  const selectedRowColorScale = useRowsColorScale({
-    rows: selectedRows,
-    visualization: selectedVisualization
+  const { rowColorScale, columnColorScale } = useVisualizationColorScales({
+    selectedRows,
+    modelColumns,
+    showPlaceholder,
+    getAxisFocusedKey: focusedAxes.getAxisFocusedKey,
+    selectedVisualization
   });
-  const selectedColumnColorScale = useColumnsColorScale({
-    columns: selectedColumns,
-    visualization: selectedVisualization
-  });
-
-  const leftAxisKeys = settingsModel.modelValue[AxisAssignment.Y][0]?.keys;
-  const rightAxisKeys = settingsModel.modelValue[AxisAssignment.Y][1]?.keys;
-
-  const keyGroups = useMemo<string[][]>(
-    () =>
-      getVisualizationColumnKeyGroups({
-        keys: yAxisColumns,
-        axis1Keys: leftAxisKeys,
-        axis2Keys: rightAxisKeys,
-        modelFieldsMap,
-        stacked
-      }),
-    [yAxisColumns, leftAxisKeys, rightAxisKeys, modelFieldsMap, stacked]
-  );
-
-  const colorScale = showPlaceholder ? placeholderColorScale : selectedColumnColorScale;
-  const xColorScale = showPlaceholder ? placeholderColorScale : selectedRowColorScale;
 
   return (
     <ChartLayout
@@ -110,11 +89,11 @@ export const BarChart = (
       settingsComponent={AxesSettings}
       chartOptions={
         <MeasurementsSelect
-          selectedColumns={keyGroups}
+          allColumns={model.modelData.columns}
           value={selectedColumns}
           options={measurementOptions}
           onChange={setSelectedColumns}
-          colorScale={colorScale}
+          colorScale={columnColorScale}
         />
       }
     >
@@ -122,7 +101,6 @@ export const BarChart = (
         id={id}
         data={data}
         stacked={stacked}
-        keyGroups={keyGroups}
         settingsModel={settingsModel}
         modelFieldsMap={modelFieldsMap}
         adsAccount={adsAccount}
@@ -135,10 +113,13 @@ export const BarChart = (
         xAxisColumns={xAxisColumns}
         yAxisColumns={yAxisColumns}
         selectedRows={selectedRows}
-        colorScale={colorScale}
-        xColorScale={xColorScale}
+        colorScale={columnColorScale}
+        xColorScale={rowColorScale}
         openData={openData}
         openMedia={openMedia}
+        getAxisFocusedKey={focusedAxes.getAxisFocusedKey}
+        setAxisFocusedKey={focusedAxes.setAxisFocusedKey}
+        disableToolTip={focusedAxes.disableToolTip}
       />
     </ChartLayout>
   );

@@ -1,9 +1,8 @@
 import { format } from 'date-fns';
-import React, { useContext } from 'react';
-import { classNames } from '#/packages/ui';
+import React from 'react';
+import { classNames, formatDateRange } from '#/packages/ui';
 import { MetricLabel } from '#/src/components/metrics/MetricsList';
 import { ChartTooltip } from '#/src/components/visualizations/Chart/ChartTooltip';
-import { LineChartContext } from '#/src/components/visualizations/LineChart/LineChartContext';
 import { getFieldLabel } from '#/src/components/visualizations/LineChart/uitls';
 import { useModelFields } from '#/src/hooks/useModelFields';
 import { TimeBucket } from '#/src/types/AdBreakdownModel';
@@ -16,23 +15,33 @@ export const LineChartTooltip = (props) => {
     tooltipData,
     tooltipLeft,
     tooltipTop,
-    prevData,
     xKey,
     yKey,
     label,
-    timeBucket
+    series,
+    timeBucket,
+    colorScale,
+    adsAccount,
+    includeThumbnail
   } = props;
 
-  const { adsAccount, includeThumbnail } = useContext(LineChartContext);
   const { modelFieldsMap } = useModelFields(adsAccount?.id);
   const currency = adsAccount?.currency || 'USD';
 
   const yField = modelFieldsMap?.get(yKey);
 
-  const diffFromPrevTime =
-    tooltipData?.[yKey] && prevData?.[yKey]
-      ? (tooltipData?.[yKey] - prevData?.[yKey]) / prevData?.[yKey]
-      : 0;
+  const { fromDayTotal, fromAdTotal, dayChange } = tooltipData?.summary || {};
+
+  const prevData = series.find((s) => s.key === tooltipData?.key)?.[tooltipData?.index - 1];
+
+  const dateLabel =
+    tooltipData?.[xKey] &&
+    (timeBucket !== TimeBucket.DAILY && prevData?.[xKey] && prevData?.[xKey] !== tooltipData?.[xKey]
+      ? formatDateRange(new Date(prevData?.[xKey]), new Date(tooltipData?.[xKey]), {
+          month: 'long',
+          day: 'numeric'
+        })
+      : format(tooltipData?.[xKey], 'EEE MMM dd, yyyy'));
 
   return (
     <ChartTooltip
@@ -40,53 +49,88 @@ export const LineChartTooltip = (props) => {
       place={'bottom'}
       positionStrategy={'fixed'}
       position={{
-        x: (tooltipLeft || 0) + 4,
+        x: tooltipLeft || 0,
         y: (tooltipTop || 0) + 10
       }}
       breakDown={tooltipData?.key}
       adsCount={tooltipData?.countAdId}
       thumbnailUrl={tooltipData?.thumbnailUrl}
       includeThumbnail={includeThumbnail}
+      colorScale={colorScale}
     >
-      <div className={'flex items-center gap-x-1'}>
-        <div className={'grow'}>Date</div>
-        <div>{tooltipData?.[xKey] && format(tooltipData?.[xKey], 'MMM d')}</div>
-      </div>
-      <div className={'flex items-center gap-x-1'}>
-        <div className={'grow'}>{label}</div>
-        <div>
-          {tooltipData &&
-            modelFieldsMap &&
-            getFieldLabel(yKey, tooltipData?.[yKey], modelFieldsMap, currency)}
+      <div className={'space-y-2'}>
+        <div className={'flex items-center gap-x-1'}>
+          <span className={'text-gray-500 text-sm'}>{dateLabel}</span>
         </div>
-      </div>
-      {prevData && diffFromPrevTime ? (
-        <div
-          className={classNames(
-            'flex items-center gap-x-4 justify-between truncate transition-all text-xs text-gray-800'
-          )}
-        >
-          <MetricLabel
-            className={'grow whitespace-nowrap font-medium'}
-            name={`From previous ${timeBucket === TimeBucket.DAILY ? 'day' : timeBucket === TimeBucket.WEEKLY ? 'week' : 'month'}`}
-          />
-          <span className={'ml-3 truncate font-semibold'}>
-            <span
-              className={
-                (yField?.name.startsWith('cost') ? diffFromPrevTime < 0 : diffFromPrevTime > 0)
-                  ? 'text-green-700'
-                  : 'text-red-700'
-              }
-            >
-              {diffFromPrevTime > 0 ? '+' : ''}
-              {formatValueShort(
-                (tooltipData?.[yKey] - prevData?.[yKey]) / prevData?.[yKey],
-                FieldRenderFormat.PERCENTAGE
+
+        <div className={'space-y-1'}>
+          <div className={'flex items-center gap-x-1'}>
+            <div className={'grow'}>{label}</div>
+            <div>
+              {tooltipData &&
+                modelFieldsMap &&
+                getFieldLabel(yKey, tooltipData?.[yKey], modelFieldsMap, currency)}
+            </div>
+          </div>
+
+          {dayChange ? (
+            <div
+              className={classNames(
+                'flex items-center gap-x-4 justify-between truncate transition-all text-xs text-gray-700'
               )}
-            </span>
-          </span>
+            >
+              <MetricLabel
+                className={'grow whitespace-nowrap font-medium'}
+                name={`${timeBucket === TimeBucket.DAILY ? 'Day' : timeBucket === TimeBucket.WEEKLY ? 'Week' : 'Month'} Change`}
+              />
+              <span className={'ml-3 truncate font-semibold text-gray-700'}>
+                <span
+                  className={
+                    (yField?.name.startsWith('cost') ? dayChange < 0 : dayChange > 0)
+                      ? 'text-green-600'
+                      : 'text-red-400'
+                  }
+                >
+                  {dayChange > 0 ? '+' : ''}
+                  {formatValueShort(dayChange, FieldRenderFormat.PERCENTAGE)}
+                </span>
+              </span>
+            </div>
+          ) : null}
+
+          {fromDayTotal ? (
+            <div
+              className={classNames(
+                'flex items-center gap-x-4 justify-between truncate transition-all text-xs text-gray-700'
+              )}
+            >
+              <MetricLabel
+                className={'grow whitespace-nowrap font-medium'}
+                name={'Of Daily Total'}
+              />
+              <span className={'ml-3 truncate font-semibold'}>
+                {formatValueShort(fromDayTotal, FieldRenderFormat.PERCENTAGE)}
+              </span>
+            </div>
+          ) : null}
+
+          {fromAdTotal ? (
+            <div
+              className={classNames(
+                'flex items-center gap-x-4 justify-between truncate transition-all text-xs text-gray-700'
+              )}
+            >
+              <MetricLabel
+                className={'grow whitespace-nowrap font-medium'}
+                name={"Of Group's Total"}
+              />
+              <span className={'ml-3 truncate font-semibold'}>
+                {formatValueShort(fromAdTotal, FieldRenderFormat.PERCENTAGE)}
+              </span>
+            </div>
+          ) : null}
         </div>
-      ) : null}
+      </div>
     </ChartTooltip>
   );
 };

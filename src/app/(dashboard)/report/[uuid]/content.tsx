@@ -2,7 +2,14 @@
 import { useQueryClient } from '@tanstack/react-query';
 import React, { ChangeEventHandler, useCallback, useEffect } from 'react';
 import ContentEditable, { ContentEditableEvent } from 'react-contenteditable';
-import { RelativeTimeStamp, Skeleton, Spinner, Tooltip, useDebouncedAsync } from '#/packages/ui';
+import {
+  RelativeTimeStamp,
+  Skeleton,
+  Spinner,
+  Tooltip,
+  useDebouncedAsync,
+  useWhyDidYouUpdate
+} from '#/packages/ui';
 import { useAnalytics } from '#/src/app/analytics';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { Report } from '#/src/components/Report/Report';
@@ -23,6 +30,9 @@ type PageProps = {
 };
 
 export function DashboardReport(props: PageProps) {
+  console.log('render DashboardReport');
+  useWhyDidYouUpdate('DashboardReport', props);
+
   const nameInputRef = React.useRef<HTMLInputElement>(null);
 
   const uuid = props.params?.uuid;
@@ -119,6 +129,9 @@ export function DashboardReportContent(props: {
     updateFunction
   } = props;
 
+  console.log('render DashboardReportContent');
+  useWhyDidYouUpdate('DashboardReportContent', props);
+
   const queryClient = useQueryClient();
   const isSaving = queryClient.isMutating({ mutationKey: getContentItemQueryKey(report?.id) });
 
@@ -190,6 +203,7 @@ export function DashboardReportContent(props: {
       />
 
       <Report
+        key={report?.id}
         id={report?.id as ContentItem['id']}
         loading={isLoading}
         block={isLoading ? undefined : data}

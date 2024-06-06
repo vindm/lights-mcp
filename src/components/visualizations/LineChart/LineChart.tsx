@@ -1,20 +1,19 @@
 'use client';
-import React from 'react';
-import { FormField } from '#/packages/ui';
+import React, { useCallback } from 'react';
+import { FormField, MenuKey } from '#/packages/ui';
 import {
   XAxisSettings,
   YAxisSettings
 } from '#/src/components/visualizations/BarChart/AxisSettings';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { LineChartLayout } from '#/src/components/visualizations/LineChart/LineChartLayout';
+import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { TimeBucketSelect } from './/TimeBucketSelect';
 import { MeasurementSelect } from './MeasurementSelect';
 import { ChartLayout } from '../Chart/ChartLayout';
-import { useRowsColorScale } from '../useColorScale';
 import { useVisualizationData } from '../useVisualizationData';
-import { placeholderColorScale } from '../utils';
 
 export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked?: boolean }) => {
   const {
@@ -35,13 +34,10 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     isDataLoading
   } = props;
 
-  const adsAccount = model.getAdsAccount();
-
   const {
     isLoading,
     isProcessing,
     data,
-    keys,
     isError,
     isEmpty,
     isEmptyFiltered,
@@ -55,28 +51,38 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     selectedRows,
     selectedColumns,
     setSelectedColumns,
-    settingsModel
+    settingsModel,
+    focusedAxes
   } = useVisualizationData({
     model,
-    disabled,
-    getKeys: ({ selectedRows }) => selectedRows || []
+    disabled
   });
 
   const selectedVisualization = model.modelData.config.selectedVisualization;
-  const setChartType = model.setChartType;
-
-  const selectedRowColorScale = useRowsColorScale({
-    rows: selectedRows,
-    visualization: selectedVisualization
-  });
-
-  const colorScale = showPlaceholder ? placeholderColorScale : selectedRowColorScale;
-
-  const xKey = (xAxisColumns?.[0] || 'dateStart') as string;
+  const { adsAccount, setChartType } = model;
 
   const xColumn = visualization.columns.find(
-    (column) => column.propertyName === xKey
+    (column) => column.propertyName === xAxisColumns?.[0]
   ) as AdBreakdownSpecsColumn;
+
+  const { rowColorScale } = useVisualizationColorScales({
+    selectedRows,
+    modelColumns: model.modelData.columns,
+    showPlaceholder,
+    getAxisFocusedKey: focusedAxes.getAxisFocusedKey,
+    selectedVisualization
+  });
+
+  const handleSelectMeasurement = useCallback(
+    (menuKey?: MenuKey) => {
+      setSelectedColumns((selectedColumns) =>
+        Array.from(
+          new Set([menuKey as AdBreakdownSpecsColumn['propertyName'], ...(selectedColumns || [])])
+        )
+      );
+    },
+    [selectedColumns, setSelectedColumns]
+  );
 
   return (
     <ChartLayout
@@ -101,8 +107,8 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
       chartOptions={
         <div className={'flex flex-1 items-center justify-start gap-x-2'}>
           <MeasurementSelect
-            selectedColumns={selectedColumns}
-            setSelectedColumns={setSelectedColumns}
+            selectedColumn={selectedColumns?.[0]}
+            setSelectedColumn={handleSelectMeasurement}
             options={measurementOptions}
           />
           <TimeBucketSelect model={model} seriesColumn={xColumn} />
@@ -112,7 +118,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
       <LineChartLayout
         id={id}
         data={data}
-        keys={keys}
+        keys={selectedRows || []}
         stacked={stacked}
         settingsModel={settingsModel}
         adsAccount={adsAccount}
@@ -128,10 +134,14 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
         yAxisColumns={yAxisColumns}
         seriesAxisColumns={seriesAxisColumns}
         selectedRows={selectedRows}
-        colorScale={colorScale}
-        timeBucket={xColumn.timeBucket || undefined}
+        selectedColumns={selectedColumns}
+        colorScale={rowColorScale}
+        timeBucket={xColumn?.timeBucket || undefined}
         openData={openData}
         openMedia={openMedia}
+        getAxisFocusedKey={focusedAxes.getAxisFocusedKey}
+        setAxisFocusedKey={focusedAxes.setAxisFocusedKey}
+        disableToolTip={focusedAxes.disableToolTip}
       />
     </ChartLayout>
   );

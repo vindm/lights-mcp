@@ -1,5 +1,7 @@
 import React from 'react';
 import { Tooltip, TooltipProps, pluralize } from '#/packages/ui';
+import { ChartSeriesSnippet } from '#/src/components/visualizations/Chart/ChartSeriesSnippet';
+import { ColorScale } from '#/src/components/visualizations/utils';
 import { Breakdown } from '#/src/types/Breakdown';
 import { Thumbnail } from '../../Thumbnail';
 
@@ -7,30 +9,24 @@ export type ChartTooltipProps = TooltipProps & {
   breakDown: Breakdown;
   adsCount?: number;
   thumbnailUrl?: string;
-  includeThumbnail?: boolean;
   children: React.ReactNode;
+  colorScale: ColorScale;
 };
 
 export const ChartTooltip: React.FC<ChartTooltipProps> = (props) => {
-  const { isOpen, breakDown, thumbnailUrl, adsCount, includeThumbnail, children } = props;
+  const { isOpen, breakDown, thumbnailUrl, adsCount, children, colorScale } = props;
 
   return (
-    <Tooltip place={'right'} variant={'light'} {...props}>
+    <Tooltip place={'right'} variant={'light'} className={'pointer-events-none'} {...props}>
       {isOpen ? (
         <div className={'flex flex-col gap-y-2 min-w-[180px] max-w-[280px]'}>
-          <div className={'flex mb-2 gap-x-3'}>
-            {includeThumbnail ? (
-              <Thumbnail src={thumbnailUrl} width={48} height={48} className='w-12 h-12 rounded' />
-            ) : null}
-            <div className={'truncate flex-1 flex flex-col justify-center pr-1'}>
-              <h3 className={'truncate text-sm font-semibold'}>{breakDown}</h3>
-              {adsCount ? (
-                <span className='text-gray-500'>
-                  {adsCount} {pluralize(adsCount, 'ad')}
-                </span>
-              ) : null}
-            </div>
-          </div>
+          <ChartSeriesSnippet
+            className={'border-b border-gray-100 pb-3'}
+            color={colorScale?.(breakDown)}
+            label={breakDown}
+            thumbnailUrl={thumbnailUrl}
+            countAdId={adsCount}
+          />
           {children}
         </div>
       ) : null}

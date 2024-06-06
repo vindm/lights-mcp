@@ -1,8 +1,4 @@
 import { IScaleTypeOption } from '#/src/components/visualizations/Chart/settings/scaleTypeOptions';
-import {
-  VisualizationFocusedAxes,
-  VisualizationFocusedAxesState
-} from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
 import { IAxisKeyOption } from '#/src/hooks/AdBreakdownModel/visualization/createAxisKeyOptions';
 import { AxisSettingsModelValue } from '#/src/hooks/AdBreakdownModel/visualization/initVisualizationConfig';
 import { VisualizationConfig } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
@@ -43,10 +39,11 @@ export interface AxisConfig {
   [AxisAssignment.SERIES]: Record<AxisAssignmentGroup, SeriesAxisConfig>;
 }
 
-export interface AdBreakdownChartSettingsModel extends VisualizationFocusedAxesState {
+export interface AdBreakdownChartSettingsModel {
   modelValue: AxisSettingsModelValue;
 
   config: VisualizationConfig;
+
   yAxisKeyOptions: IAxisKeyOption[];
   yAxisScaleOptions: IScaleTypeOption[];
   handleYAxisKeysChange: (type: AxisAssignmentGroup, val: AxisKey[]) => void;

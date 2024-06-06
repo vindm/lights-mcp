@@ -1,5 +1,6 @@
 import { objectHash } from '#/packages/ui/src/utils/objectHash';
 import { modelDefaultSort } from '#/src/hooks/AdBreakdownModel/utils/modelDefaultSort';
+import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';

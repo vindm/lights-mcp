@@ -9,6 +9,10 @@ export type Datum = {
   y?: number;
   y0?: number;
   y1?: number;
+  summary?: {
+    fromTotal?: number;
+    diffFromPrev?: number;
+  };
   [keys: string]: any;
 };
 

@@ -19,7 +19,7 @@ export const ChartAxisGuidelines = (props) => {
     <svg
       width={width}
       height={height}
-      viewBox={`0 0 ${width + hoveredCircleWidth / 2} ${height}`}
+      viewBox={`0 0 ${width} ${height}`}
       className={'absolute inset-0 z-0'}
     >
       {xBottomScale ? (

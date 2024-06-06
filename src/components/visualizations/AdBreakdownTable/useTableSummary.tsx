@@ -15,7 +15,8 @@ export const useTableSummary = (props: {
 
   const { data: summary } = useSummaryQuery({
     model,
-    isPublic
+    isPublic,
+    enabled: Boolean(queryResult?.length > 0)
   });
 
   return useMemo<TableSummary | null>(() => {

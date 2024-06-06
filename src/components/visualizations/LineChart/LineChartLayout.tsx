@@ -1,27 +1,22 @@
 import { TickFormatter } from '@visx/axis';
 import { scaleTime } from '@visx/scale';
 import React, { useCallback, useMemo } from 'react';
+import { BREAKDOWN_FIELDS } from '#/src/components/filters/AdBreakdownFilter/constants';
 import { ChartAxisGuidelines } from '#/src/components/visualizations/Chart/ChartAxisGuidelines';
 import { ChartYAxis } from '#/src/components/visualizations/Chart/ChartYAxis';
 import { createYScale } from '#/src/components/visualizations/Chart/scale/createYScale';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { LineChartBody } from '#/src/components/visualizations/LineChart/LineChartBody';
-import { LineChartContext } from '#/src/components/visualizations/LineChart/LineChartContext';
 import { LineChartSeriesHorizontalAxis } from '#/src/components/visualizations/LineChart/LineChartSeriesHorizontalAxis';
 import { LineChartSeriesVerticalAxis } from '#/src/components/visualizations/LineChart/LineChartSeriesVerticalAxis';
 import { LineChartXBottomAxis } from '#/src/components/visualizations/LineChart/LineChartXBottomAxis';
 import { Data } from '#/src/components/visualizations/LineChart/types';
 import { axisTickFormat, normalizeData } from '#/src/components/visualizations/LineChart/uitls';
-import { hoveredCircleWidth } from '#/src/components/visualizations/LineChart/useLineChartTooltip';
 import { usePlaceholder } from '#/src/components/visualizations/LineChart/usePlaceholder';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
+import { VisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
-import {
-  AdBreakdownModel,
-  AdBreakdownSpecsPeriod,
-  AxisAssignment,
-  TimeBucket
-} from '#/src/types/AdBreakdownModel';
+import { AxisAssignment, TimeBucket } from '#/src/types/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/Workspace';
 
 export const LineChartLayout = (
@@ -31,12 +26,17 @@ export const LineChartLayout = (
       | 'data'
       | 'keys'
       | 'selectedRows'
+      | 'selectedColumns'
       | 'loadedBreakdown'
       | 'showPlaceholder'
       | 'includeThumbnail'
       | 'xAxisColumns'
       | 'yAxisColumns'
       | 'seriesAxisColumns'
+    > &
+    Pick<
+      VisualizationFocusedAxesState,
+      'getAxisFocusedKey' | 'setAxisFocusedKey' | 'disableToolTip'
     > & {
       timeBucket?: TimeBucket;
       stacked?: boolean;
@@ -66,24 +66,26 @@ export const LineChartLayout = (
     seriesAxisColumns,
     selectedRows,
     colorScale,
-    timeBucket
+    timeBucket,
+    getAxisFocusedKey,
+    setAxisFocusedKey,
+    disableToolTip
   } = props;
 
   const leftAxisSettings = settingsModel.modelValue[AxisAssignment.Y][0] || {};
   const bottomAxisSettings = settingsModel.modelValue[AxisAssignment.X][0] || {};
   const seriesAxisSettings = settingsModel.modelValue[AxisAssignment.SERIES][0] || {};
 
-  const firstYLeftAxisKey = leftAxisSettings.keys?.[0];
   const { breakdownAxisOrientation = width < 640 ? 'horizontal' : 'vertical' } = seriesAxisSettings;
 
   const xKey = xAxisColumns?.[0];
-  const yKey = yAxisColumns?.[0] as string;
-  const seriesKey = seriesAxisColumns?.[0];
+  const yKey = yAxisColumns?.[0];
+  const seriesKey = seriesAxisColumns?.find((key) => BREAKDOWN_FIELDS.includes(key));
 
-  const focusedSeriesKey = settingsModel.getAxisFocusedKey(AxisAssignment.SERIES);
+  const focusedSeriesKey = getAxisFocusedKey(AxisAssignment.SERIES);
   const setFocusedSeriesKey = useCallback(
-    (focusedKey: any) => settingsModel.setAxisFocusedKey(AxisAssignment.SERIES, focusedKey),
-    [settingsModel.setAxisFocusedKey]
+    (focusedKey: any) => setAxisFocusedKey(AxisAssignment.SERIES, focusedKey),
+    [setAxisFocusedKey]
   );
 
   const placeholder = usePlaceholder({
@@ -92,14 +94,25 @@ export const LineChartLayout = (
     yAxisColumns
   });
 
-  const normalizedLoadedData = useMemo(() => normalizeData(loadedData), [loadedData]);
-  const normalizedLoadingData = useMemo(() => normalizeData(placeholder.data), [placeholder.data]);
+  const normalizedLoadedData = useMemo(() => normalizeData(loadedData || []), [loadedData]);
+  const normalizedLoadingData = useMemo(
+    () => normalizeData(placeholder.data || []),
+    [placeholder.data]
+  );
 
   const keys = (showPlaceholder ? placeholder.keys : loadedKeys) as string[];
   const data: Data[] = showPlaceholder ? normalizedLoadingData : normalizedLoadedData;
 
+  // console.log({
+  //   showPlaceholder,
+  //   selectedRows,
+  //   keys,
+  //   xKey,
+  //   yKey
+  // });
+
   const tickWidth = breakdownAxisOrientation === 'vertical' ? 50 : 70;
-  const sidebarWidth = breakdownAxisOrientation === 'vertical' ? 150 : 0;
+  const sidebarWidth = breakdownAxisOrientation === 'vertical' ? 158 : 0;
 
   const margin = {
     top: 54,
@@ -135,7 +148,7 @@ export const LineChartLayout = (
     () =>
       scaleTime<number>({
         domain: [xDomain[0], xDomain[xDomain.length - 1]],
-        range: [0, xMax - hoveredCircleWidth / 2]
+        range: [0, xMax]
       }),
     [xDomain, xMax]
   );
@@ -156,124 +169,147 @@ export const LineChartLayout = (
 
   const firstMeasurementLabel = measurementOptions?.find((it) => it.value === yKey)?.label || '';
 
-  const contextValue = {
-    data,
-    breakdown: loadedBreakdown,
-    includeThumbnail,
-    adsAccount,
-    openData,
-    openMedia
-  };
+  // let normalizedHeight;
+  // let normalizedWidth;
+  //
+  // if (width > height) {
+  //   normalizedHeight = height + hoveredCircleWidth;
+  //   normalizedWidth = normalizedHeight * (width / height);
+  // } else {
+  //   normalizedWidth = width + hoveredCircleWidth;
+  //   normalizedHeight = normalizedWidth * (height / width);
+  // }
+  //
+  // const wDiff = normalizedWidth - width;
+  // const hDiff = normalizedHeight - height;
 
   return (
-    <LineChartContext.Provider value={contextValue}>
-      <div className={'flex w-full h-full overflow-hidden'}>
-        {firstYLeftAxisKey ? (
-          <ChartYAxis
-            top={margin.top}
-            left={margin.left}
-            width={margin.left}
-            height={height}
-            scale={yScale}
-            axisKeys={leftAxisSettings.keys}
-            showPlaceholder={showPlaceholder}
-            modelFieldsMap={modelFieldsMap}
-            settingsModel={settingsModel}
-            tickFormat={
-              ((v) =>
-                axisTickFormat(
-                  yKey,
-                  v,
-                  modelFieldsMap,
-                  adsAccount?.currency
-                )) as TickFormatter<unknown>
-            }
-          />
-        ) : null}
+    <div className={'flex w-full h-full overflow-hidden'}>
+      {yKey ? (
+        <ChartYAxis
+          top={margin.top}
+          left={margin.left}
+          width={margin.left}
+          height={height}
+          scale={yScale}
+          axisKeys={[yKey]}
+          showPlaceholder={showPlaceholder}
+          modelFieldsMap={modelFieldsMap}
+          settingsModel={settingsModel}
+          tickFormat={
+            ((v) =>
+              axisTickFormat(
+                yKey,
+                v,
+                modelFieldsMap,
+                adsAccount?.currency
+              )) as TickFormatter<unknown>
+          }
+        />
+      ) : null}
 
+      <div
+        className={'overflow-x-auto'}
+        // style={{
+        //   marginLeft: `-${wDiff / 2}px`,
+        //   marginTop: `-${hDiff / 2}px`
+        // }}
+      >
         <div
-          className={'overflow-x-auto'}
+          className={'relative z-40'}
           style={{
-            marginLeft: `-${hoveredCircleWidth / 2}px`
+            marginTop: `${margin.top}px`
+            // width: `${dynamicWidth}px`,
+            // height: `${dynamicHeight - margin.bottom - margin.top}px`
           }}
         >
-          <div
-            className={'relative z-40'}
-            style={{
-              marginTop: `${margin.top}px`
-            }}
-          >
-            <ChartAxisGuidelines
-              left={hoveredCircleWidth / 2}
-              top={0}
-              width={dynamicWidth}
-              height={dynamicHeight - margin.bottom - margin.top}
-              yLeftScale={leftAxisSettings.guidelines && yScale}
-              xBottomScale={bottomAxisSettings.guidelines && xScale}
-              xBottomNumTicks={xDomain}
-            />
-
-            <LineChartBody
-              stacked={stacked}
-              keys={keys}
-              data={data}
-              xKey={xKey}
-              yKey={yKey}
-              seriesKey={seriesKey}
-              focusedKey={focusedSeriesKey}
-              setFocusedKey={setFocusedSeriesKey}
-              xScale={xScale}
-              yScale={yScale}
-              width={dynamicWidth}
-              height={dynamicHeight - margin.bottom - margin.top}
-              colorScale={colorScale}
-              firstMeasurementLabel={firstMeasurementLabel}
-              showPlaceholder={showPlaceholder}
-              timeBucket={timeBucket}
-            />
-          </div>
-
-          <LineChartXBottomAxis
+          <ChartAxisGuidelines
+            left={0}
             top={0}
-            left={hoveredCircleWidth / 2}
-            width={xMax}
-            height={margin.bottom}
-            xScale={xScale}
-            xDomain={xDomain}
-            showPlaceholder={showPlaceholder}
-            tickWidth={tickWidth}
+            width={dynamicWidth}
+            height={dynamicHeight - margin.bottom - margin.top}
+            yLeftScale={leftAxisSettings.guidelines && yScale}
+            xBottomScale={bottomAxisSettings.guidelines && xScale}
+            xBottomNumTicks={xDomain}
+            // offsetX={wDiff / 2}
+            // offsetY={hDiff / 2}
           />
 
-          {breakdownAxisOrientation === 'horizontal' ? (
-            <LineChartSeriesHorizontalAxis
-              data={data}
-              keys={keys}
-              margin={margin}
-              width={dynamicWidth}
-              showPlaceholder={showPlaceholder}
-              colorScale={colorScale}
-              focusedKey={focusedSeriesKey}
-              setFocusedKey={setFocusedSeriesKey}
-            />
-          ) : null}
+          <LineChartBody
+            stacked={stacked}
+            keys={keys}
+            data={data}
+            xKey={xKey}
+            yKey={yKey}
+            seriesKey={seriesKey}
+            focusedKey={focusedSeriesKey}
+            setFocusedKey={setFocusedSeriesKey}
+            xScale={xScale}
+            yScale={yScale}
+            width={dynamicWidth}
+            height={dynamicHeight - margin.bottom - margin.top}
+            offsetX={0}
+            offsetY={0}
+            colorScale={colorScale}
+            firstMeasurementLabel={firstMeasurementLabel}
+            showPlaceholder={showPlaceholder}
+            disableToolTip={disableToolTip}
+            timeBucket={timeBucket}
+            adsAccount={adsAccount}
+            includeThumbnail={includeThumbnail}
+            openData={openData}
+          />
         </div>
 
-        {breakdownAxisOrientation === 'vertical' ? (
-          <LineChartSeriesVerticalAxis
+        <LineChartXBottomAxis
+          top={0}
+          left={0}
+          width={dynamicWidth}
+          height={margin.bottom}
+          xScale={xScale}
+          xDomain={xDomain}
+          showPlaceholder={showPlaceholder}
+          tickWidth={tickWidth}
+        />
+
+        {breakdownAxisOrientation === 'horizontal' ? (
+          <LineChartSeriesHorizontalAxis
             data={data}
             keys={keys}
             margin={margin}
-            top={margin.top}
-            left={-hoveredCircleWidth / 2}
-            width={margin.right + hoveredCircleWidth}
-            height={dynamicHeight - margin.bottom}
+            width={dynamicWidth}
             showPlaceholder={showPlaceholder}
             colorScale={colorScale}
             focusedKey={focusedSeriesKey}
             setFocusedKey={setFocusedSeriesKey}
+            adsAccount={adsAccount}
+            includeThumbnail={includeThumbnail}
+            openMedia={openMedia}
+            openData={openData}
           />
         ) : null}
       </div>
-    </LineChartContext.Provider>
+
+      {breakdownAxisOrientation === 'vertical' ? (
+        <LineChartSeriesVerticalAxis
+          data={data}
+          keys={keys}
+          margin={margin}
+          top={margin.top}
+          left={0}
+          width={margin.right}
+          height={dynamicHeight - margin.bottom}
+          showPlaceholder={showPlaceholder}
+          colorScale={colorScale}
+          focusedKey={focusedSeriesKey}
+          setFocusedKey={setFocusedSeriesKey}
+          breakdown={loadedBreakdown}
+          adsAccount={adsAccount}
+          includeThumbnail={includeThumbnail}
+          openMedia={openMedia}
+          openData={openData}
+        />
+      ) : null}
+    </div>
   );
 };

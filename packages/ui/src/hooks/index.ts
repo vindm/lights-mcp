@@ -1,5 +1,6 @@
 export * from './useComponentInitialized';
 export * from './useCurrentTime';
+export * from './useDateRange';
 export * from './useDebouncedAsync';
 export * from './useLocalStorage';
 export * from './useResizableElement';

@@ -12,21 +12,23 @@ import {
 } from '#/src/types/AdBreakdownChartSettingsModel';
 import {
   AdBreakdownModel,
+  AdBreakdownSpecs,
   AdBreakdownSpecsVisualization,
   AxisAssignment,
   AxisAssignmentGroup
 } from '#/src/types/AdBreakdownModel';
+import { ChartType } from '#/src/types/ChartType';
 
 export const useChartSettingsModel = (props: {
-  model: AdBreakdownModel;
+  selectedVisualization: ChartType;
   visualization: AdBreakdownSpecsVisualization;
+  adsAccountId: AdBreakdownSpecs['config']['adsAccountId'];
+  setVisualizationConfig: AdBreakdownModel['setVisualizationConfig'];
 }): AdBreakdownChartSettingsModel => {
-  const { model, visualization = model.modelData.visualization } = props;
+  const { visualization, selectedVisualization, adsAccountId, setVisualizationConfig } = props;
   const { config = {} as AxisConfig, columns } = visualization;
 
-  const { data: modelFields } = useModelFieldsQuery(model.modelData.config?.adsAccountId);
-
-  const focusedAxisKeysApi = useVisualizationFocusedAxesState();
+  const { data: modelFields } = useModelFieldsQuery(adsAccountId);
 
   const yColumns = useMemo(() => getVisualizationAxisColumns(columns, AxisAssignment.Y), [columns]);
   const yKeyOptions = useMemo(
@@ -40,114 +42,140 @@ export const useChartSettingsModel = (props: {
     [xColumns, modelFields]
   );
 
-  const handleAxisConfigChange = (
-    type: AxisAssignment,
-    visualizationsConfig: Partial<AxisConfig>
-  ) => {
-    model.setVisualizationConfig({
-      ...config,
-      [type]: {
-        ...(config[type] || {}),
-        ...visualizationsConfig
-      }
-    });
-  };
+  const handleAxisConfigChange = useCallback(
+    (type: AxisAssignment, visualizationsConfig: Partial<AxisConfig>) => {
+      setVisualizationConfig({
+        ...config,
+        [type]: {
+          ...(config[type] || {}),
+          ...visualizationsConfig
+        }
+      });
+    },
+    [setVisualizationConfig, config]
+  );
 
-  const handleYAxisConfigChange = (
-    type: AxisAssignmentGroup,
-    yAxisConfig: Partial<YAxisConfig>
-  ) => {
-    return handleAxisConfigChange(AxisAssignment.Y, {
-      [type]: {
-        ...(config[AxisAssignment.Y]?.[type] || {}),
-        ...yAxisConfig
-      }
-    });
-  };
+  const handleYAxisConfigChange = useCallback(
+    (type: AxisAssignmentGroup, yAxisConfig: Partial<YAxisConfig>) => {
+      return handleAxisConfigChange(AxisAssignment.Y, {
+        [type]: {
+          ...(config[AxisAssignment.Y]?.[type] || {}),
+          ...yAxisConfig
+        }
+      });
+    },
+    [handleAxisConfigChange, config]
+  );
 
-  const handleYAxisKeysChange = (type: AxisAssignmentGroup, keys: YAxisConfig['keys'] = []) => {
-    handleYAxisConfigChange(type, {
-      keys: Array.from(keys).sort((a, b) =>
-        yKeyOptions.findIndex((opt) => opt.value === a) >
-        yKeyOptions.findIndex((opt) => opt.value === b)
-          ? 1
-          : -1
-      ),
-      guidelines: !keys.length ? false : config[AxisAssignment.Y][type].guidelines
-    });
-  };
+  const handleYAxisKeysChange = useCallback(
+    (type: AxisAssignmentGroup, keys: YAxisConfig['keys'] = []) => {
+      handleYAxisConfigChange(type, {
+        keys: Array.from(keys).sort((a, b) =>
+          yKeyOptions.findIndex((opt) => opt.value === a) >
+          yKeyOptions.findIndex((opt) => opt.value === b)
+            ? 1
+            : -1
+        ),
+        guidelines: !keys.length ? false : config[AxisAssignment.Y][type].guidelines
+      });
+    },
+    [handleYAxisConfigChange, yKeyOptions, config]
+  );
 
-  const handleYAxisScaleChange = (type: AxisAssignmentGroup, scale: YAxisConfig['scale']) =>
-    handleYAxisConfigChange(type, {
-      scale
-    });
+  const handleYAxisScaleChange = useCallback(
+    (type: AxisAssignmentGroup, scale: YAxisConfig['scale']) =>
+      handleYAxisConfigChange(type, {
+        scale
+      }),
+    [handleYAxisConfigChange]
+  );
 
-  const handleYAxisGuidelinesChange = (
-    type: AxisAssignmentGroup,
-    guidelines: YAxisConfig['guidelines']
-  ) =>
-    handleYAxisConfigChange(type, {
-      guidelines
-    });
+  const handleYAxisGuidelinesChange = useCallback(
+    (type: AxisAssignmentGroup, guidelines: YAxisConfig['guidelines']) =>
+      handleYAxisConfigChange(type, {
+        guidelines
+      }),
+    [handleYAxisConfigChange]
+  );
 
-  const handleXAxisConfigChange = (
-    type: AxisAssignmentGroup,
-    xAxisConfig: Partial<XAxisConfig>
-  ) => {
-    return handleAxisConfigChange(AxisAssignment.X, {
-      [type]: {
-        ...(config[AxisAssignment.X]?.[type] || {}),
-        ...xAxisConfig
-      }
-    });
-  };
+  const handleXAxisConfigChange = useCallback(
+    (type: AxisAssignmentGroup, xAxisConfig: Partial<XAxisConfig>) => {
+      return handleAxisConfigChange(AxisAssignment.X, {
+        [type]: {
+          ...(config[AxisAssignment.X]?.[type] || {}),
+          ...xAxisConfig
+        }
+      });
+    },
+    [handleAxisConfigChange, config]
+  );
 
-  const handleXAxisKeysChange = (type: AxisAssignmentGroup, keys: XAxisConfig['keys'] = []) => {
-    handleXAxisConfigChange(type, {
-      keys: Array.from(keys),
-      guidelines: !keys.length ? false : config[AxisAssignment.X]?.[type].guidelines
-    });
-  };
+  const handleXAxisKeysChange = useCallback(
+    (type: AxisAssignmentGroup, keys: XAxisConfig['keys'] = []) => {
+      handleXAxisConfigChange(type, {
+        keys: Array.from(keys),
+        guidelines: !keys.length ? false : config[AxisAssignment.X]?.[type].guidelines
+      });
+    },
+    [handleXAxisConfigChange, config]
+  );
 
-  const handleXAxisScaleChange = (type: AxisAssignmentGroup, scale: XAxisConfig['scale']) =>
-    handleXAxisConfigChange(type, {
-      scale
-    });
+  const handleXAxisScaleChange = useCallback(
+    (type: AxisAssignmentGroup, scale: XAxisConfig['scale']) =>
+      handleXAxisConfigChange(type, {
+        scale
+      }),
+    [handleXAxisConfigChange]
+  );
 
-  const handleXAxisGuidelinesChange = (
-    type: AxisAssignmentGroup,
-    guidelines: XAxisConfig['guidelines']
-  ) =>
-    handleXAxisConfigChange(type, {
-      guidelines
-    });
+  const handleXAxisGuidelinesChange = useCallback(
+    (type: AxisAssignmentGroup, guidelines: XAxisConfig['guidelines']) =>
+      handleXAxisConfigChange(type, {
+        guidelines
+      }),
+    [handleXAxisConfigChange]
+  );
 
-  const handleXAxisThumbnailsChange = (
-    type: AxisAssignmentGroup,
-    thumbnails: XAxisConfig['thumbnails']
-  ) =>
-    handleXAxisConfigChange(type, {
-      thumbnails
-    });
+  const handleXAxisThumbnailsChange = useCallback(
+    (type: AxisAssignmentGroup, thumbnails: XAxisConfig['thumbnails']) =>
+      handleXAxisConfigChange(type, {
+        thumbnails
+      }),
+    [handleXAxisConfigChange]
+  );
 
-  return {
-    modelValue: config,
-    config: visualizationConfigs[model.modelData.config.selectedVisualization],
-    ...focusedAxisKeysApi,
+  return useMemo(
+    () => ({
+      modelValue: config,
+      config: visualizationConfigs[selectedVisualization],
 
-    yAxisKeyOptions: yKeyOptions,
-    yAxisScaleOptions: scaleTypeOptions,
-    handleYAxisKeysChange,
-    handleYAxisScaleChange,
-    handleYAxisGuidelinesChange,
+      yAxisKeyOptions: yKeyOptions,
+      yAxisScaleOptions: scaleTypeOptions,
+      handleYAxisKeysChange,
+      handleYAxisScaleChange,
+      handleYAxisGuidelinesChange,
 
-    xAxisKeyOptions: xKeyOptions,
-    xAxisScaleOptions: scaleTypeOptions,
-    handleXAxisKeysChange,
-    handleXAxisScaleChange,
-    handleXAxisGuidelinesChange,
-    handleXAxisThumbnailsChange
-  };
+      xAxisKeyOptions: xKeyOptions,
+      xAxisScaleOptions: scaleTypeOptions,
+      handleXAxisKeysChange,
+      handleXAxisScaleChange,
+      handleXAxisGuidelinesChange,
+      handleXAxisThumbnailsChange
+    }),
+    [
+      config,
+      selectedVisualization,
+      yKeyOptions,
+      xKeyOptions,
+      handleYAxisKeysChange,
+      handleYAxisScaleChange,
+      handleYAxisGuidelinesChange,
+      handleXAxisKeysChange,
+      handleXAxisScaleChange,
+      handleXAxisGuidelinesChange,
+      handleXAxisThumbnailsChange
+    ]
+  );
 };
 
 export type VisualizationFocusedAxesKey = any | null;

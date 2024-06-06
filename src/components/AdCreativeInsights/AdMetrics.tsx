@@ -14,7 +14,7 @@ export const AdMetrics: React.FC<{
 }> = (props) => {
   const { ad, model, isLoading } = props;
   const { data: modelFields } = useModelFieldsQuery(model.modelData.config.adsAccountId);
-  const currency = model.getAdsAccount()?.currency;
+  const currency = model.adsAccount?.currency;
 
   const metricsKeys = useMemo(
     () =>

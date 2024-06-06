@@ -18,35 +18,31 @@ export const MotionBar = (props: MotionBarProps) => {
 
   return (
     <motion.rect
-      className={classNames(color && `fill-${color} stroke-white stroke-[1px_0_0_0]`, className)}
+      className={classNames(color && `fill-${color}`, className)}
+      {...rest}
       transition={{
-        layout: {
-          type: 'spring'
-        },
-        duration: 0.2
+        duration: 0.3
       }}
       initial={{
-        x: x,
+        x,
         y: y + height,
-        width: width,
+        width,
         height: 0,
         opacity: 0
       }}
       animate={{
-        x: x,
-        y: y,
-        width: width,
-        height: height,
-        opacity: opacity
+        x,
+        y,
+        width,
+        height,
+        opacity: 1
       }}
       exit={{
-        x: x,
+        x,
         y: y + height,
-        width: width,
         height: 0,
         opacity: 0
       }}
-      {...rest}
     />
   );
 };
@@ -55,30 +51,47 @@ export const BarLabel = (props) => {
   const { x, y, width } = props;
 
   return (
-    <Group left={x} top={y}>
+    <motion.g
+      height={20}
+      transition={{
+        duration: 0.3
+      }}
+      initial={{
+        x,
+        y,
+        width
+      }}
+      animate={{
+        x,
+        y,
+        width
+      }}
+      exit={{
+        x,
+        y,
+        width,
+        opacity: 0
+      }}
+    >
       <rect
-        // exit={{ x: props.x, y: props.yMax }}
         x={0}
         y={0 - 20}
         width={width}
         height={20}
         strokeLinecap={'round'}
-        className={'fill-white/60 group-hover/bars:fill-gray-100/60 transition-all'}
+        className={'fill-white/60 group-hover/bars:fill-gray-100/60 transition-[fill]'}
       />
       <text
         x={width / 2}
         y={0 - (20 - 14.5)}
-        // exit={{ x: props.x + props.width / 2, y: props.yMax }}
-        // initial={{ x: x + width / 2, y: y - 8 }}
         className={
           'fill-gray-500 group-hover/bars:fill-black stroke-white stroke-4 text-xs font-sans font-medium '
         }
         paintOrder={'stroke'}
-        width={width}
         textAnchor='middle'
       >
         {props.children}
       </text>
-    </Group>
+    </motion.g>
   );
 };

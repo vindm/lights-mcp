@@ -31,9 +31,7 @@ export const MeasurementSelectionCheckbox: React.FC<
 
     setAxisColumns(
       isSelected
-        ? limit === 1
-          ? [itemId]
-          : [...selected, itemId]
+        ? Array.from(new Set(limit === 1 ? [itemId, ...selected] : [...selected, itemId]))
         : selected.filter((it) => it.propertyName !== itemId),
       AxisAssignment.Y
     );

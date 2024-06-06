@@ -17,6 +17,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
   title || content ? (
     <BaseTooltip
       delayShow={300}
+      opacity={1}
       className={classNames(
         'rounded !p-3 !z-50 !text-sm !font-normal max-w-[80vw] sm:max-w-lg',
         {

@@ -1,20 +1,22 @@
 'use client';
 import { XMarkIcon } from '@heroicons/react/20/solid';
 import React from 'react';
-import { Tag, TagGroup, TagList } from 'react-aria-components';
+import { Tag, TagGroup, TagGroupProps, TagList } from 'react-aria-components';
 import { Button, MenuKey, Skeleton, Tooltip, classNames } from '#/packages/ui';
 import { MetricCard, getMetricCardDataFromField } from '#/src/components/metrics/MetricCard';
 import { MetricsDropdown, MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { MetricLabel } from '#/src/components/metrics/MetricsList';
 
-type MeasurementTagsProps = {
+export type MeasurementTagsProps = Pick<TagGroupProps, 'selectionMode' | 'onSelectionChange'> & {
   value?: Array<string>;
+  selected?: Array<string>;
   options: MetricsDropdownOption[];
   disabled?: boolean;
   readOnly?: boolean;
   colorScale?: (key: string) => string;
   tooltipMsg?: string;
   className?: string;
+  onSelect?: (value: Array<string>) => void;
   onChange: (value: Array<string>) => void;
 };
 
@@ -27,7 +29,17 @@ export const MetricsTagsPlaceholder = (props) => (
 );
 
 export const MetricsTags = (props: MeasurementTagsProps) => {
-  const { value, options, readOnly, disabled, colorScale, tooltipMsg, className } = props;
+  const {
+    value,
+    options,
+    readOnly,
+    disabled,
+    colorScale,
+    tooltipMsg,
+    className,
+    selectionMode,
+    onSelectionChange
+  } = props;
 
   const onChange = (v: any) => {
     props.onChange(Array.from(v));
@@ -35,7 +47,11 @@ export const MetricsTags = (props: MeasurementTagsProps) => {
 
   const valueAsSet = new Set<MenuKey>(props.value || []);
   const valueAsArray = (value || [])
-    .map((v) => options.find((it) => (typeof it === 'string' ? it === v : it.value === v))!)
+    .map((v) => {
+      const option = options.find((it) => (typeof it === 'string' ? it === v : it.value === v));
+
+      return option ? { ...option, id: option.value } : null;
+    })
     .filter(Boolean);
 
   const onRemove = (keys: Set<string | number>) => {
@@ -47,22 +63,17 @@ export const MetricsTags = (props: MeasurementTagsProps) => {
     <TagGroup
       onRemove={onRemove}
       className={classNames(className, 'flex flex-wrap items-start gap-2')}
+      selectionMode={selectionMode}
+      onSelectionChange={onSelectionChange}
     >
       <TagList
-        key={valueAsArray.map((item) => colorScale?.(item.value as string)).join('')}
+        // key={valueAsArray.map((item) => colorScale?.(item.value as string)).join('')}
         className='contents'
         items={valueAsArray}
       >
         {(item) => {
           return (
-            <Button
-              key={item.value}
-              size={'sm'}
-              color='tertiary'
-              id={item.value}
-              isStatic
-              component={Tag}
-            >
+            <Button key={item.value} size={'sm'} color='tertiary' id={item.value} component={Tag}>
               <MetricLabel
                 className={'text-black'}
                 data-tooltip-id={`metric-tag-tooltip-${item.value}`}

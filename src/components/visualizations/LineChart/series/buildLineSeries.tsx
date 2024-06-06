@@ -16,19 +16,6 @@ export const buildLineSeries = (props: {
 }): SeriesConfig<number> => {
   const { keys, data, xKey, xScale, yKey, yScale, seriesKey } = props;
 
-  const series = keys.map<SeriesPointWithKey>((k) => {
-    const values: Data[] = seriesKey ? data.filter((d) => d[seriesKey] === k) : data;
-
-    const res: Datum[] = values.reduce<Datum[]>((acc, d, index) => {
-      return [...(acc as SeriesPointWithKey), { ...d, x: d[xKey], y: d[yKey], key: k, index }];
-    }, []);
-
-    res.sort((a, b) => Number(a.x) - Number(b.x));
-    res.key = k;
-
-    return res as SeriesPointWithKey;
-  });
-
   const ancestors = {
     x: (d: Datum) => d.x,
     y: (d: Datum) => d.y
@@ -38,6 +25,32 @@ export const buildLineSeries = (props: {
     x: (d: Datum) => xScale(ancestors.x(d)) ?? 0,
     y: (d: Datum) => yScale(ancestors.y(d)) ?? 0
   };
+
+  const series = keys.map<SeriesPointWithKey>((key) => {
+    const values: Data[] = seriesKey ? data.filter((d) => d[seriesKey] === key) : data;
+    const sortedValues = values.sort((a, b) => Number(a[xKey]) - Number(b[xKey]));
+    const total = sortedValues.reduce((acc, d) => acc + d[yKey], 0);
+    const res: Datum[] = sortedValues.map<Datum>((d, index) => {
+      const prev = values[index - 1];
+      const prevY = prev && prev[yKey];
+
+      return {
+        ...d,
+        key,
+        index,
+        x: d[xKey],
+        y: d[yKey],
+        summary: {
+          dayChange: prevY ? (d[yKey] - prevY) / prevY : 0,
+          fromAdTotal: d[yKey] / total
+        }
+      };
+    });
+
+    res.key = key;
+
+    return res as SeriesPointWithKey;
+  });
 
   return {
     series,

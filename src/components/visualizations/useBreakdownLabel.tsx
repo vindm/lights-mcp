@@ -7,8 +7,8 @@ export const getFieldLabel = (field?: ModelField) =>
     : 'group';
 
 export const breakdownLabels: Record<string, string> = {
-  [Breakdown.AD_ID]: 'ad',
-  [Breakdown.AD_NAME]: 'ad',
-  [Breakdown.ADSET_NAME]: 'adset',
-  [Breakdown.CAMPAIGN_NAME]: 'campaign'
+  [Breakdown.AD_ID]: 'Ad',
+  [Breakdown.AD_NAME]: 'Ad Name',
+  [Breakdown.ADSET_NAME]: 'Adset',
+  [Breakdown.CAMPAIGN_NAME]: 'Campaign'
 };

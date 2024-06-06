@@ -6,7 +6,6 @@ import {
   AxisAssignment,
   TimeBucket
 } from '#/src/types/AdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
 
 const timeBucketOptions = [
   {

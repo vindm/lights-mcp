@@ -14,7 +14,7 @@ import {
 } from '@visx/shape/lib/types';
 import getBandwidth from '@visx/shape/lib/util/getBandwidth';
 import cx from 'classnames';
-import React from 'react';
+import React, { useMemo } from 'react';
 
 export type BarGroupProps<
   Datum extends DatumObject,
@@ -99,97 +99,112 @@ export default function AdvancedBarGroup<
   const emptyScaledValue = 2;
   const minScaledValue = 4;
 
-  const totals = data.reduce<Record<Key, number>>((acc, d) => {
-    keys.forEach((key) => {
-      acc[key] = (acc[key] || 0) + d[key];
-    });
+  const totals = useMemo(
+    () =>
+      data.reduce<Record<Key, number>>((acc, d) => {
+        keys.forEach((key) => {
+          acc[key] = (acc[key] || 0) + d[key];
+        });
 
-    return acc;
-  }, {});
-
-  const averages = keys.reduce<Record<Key, number>>(
-    (acc, key) => ({
-      ...acc,
-      [key]: totals[key] / data.length
-    }),
-    {} as Record<Key, number>
+        return acc;
+      }, {}),
+    [data, keys]
   );
 
-  const barGroups: BarGroupType<Key>[] = data.map((group, i) => ({
-    index: i,
-    key: x0(group),
-    x0: x0Scale(x0(group))!,
-    width: barWidth,
-    summary: {
-      totals: keys.reduce((acc, key) => ({ ...acc, [key]: group[key] / totals[key] }), {}),
-      averages: keys.reduce((acc, key) => {
-        console.log(group[key], averages[key], group[key] - averages[key]);
-        return { ...acc, [key]: (group[key] - averages[key]) / averages[key] };
-      }, {})
-    },
-    barStacks: keyGroups.map((keyGroup, j) => {
-      let lastY = 0;
+  const averages = useMemo(
+    () =>
+      keys.reduce<Record<Key, number>>(
+        (acc, key) => ({
+          ...acc,
+          [key]: totals[key] / data.length
+        }),
+        {} as Record<Key, number>
+      ),
+    [keys, totals, data.length]
+  );
 
-      const barX = x0Scale(x0(group)) + x1Scale(keyGroup[0]) || 0;
-
-      const extra = keyGroup.reduce((acc, key) => {
-        const value = group[key] || 0;
-        const scaledValue = yScale[key]?.(value) || 0;
-
-        return (
-          acc +
-          (value === 0 ? emptyScaledValue : Math.max(0, minScaledValue - (height - scaledValue)))
-        );
-      }, 0);
-
-      const bars = keyGroup.map((key, k) => {
-        const scale = yScale[key];
-        const normalizedScale = scale?.copy().range([scale.range()[0] + extra, scale.range()[1]]);
-
-        const value = group[key] || 0;
-        const scaledY = scale?.(value) || 0;
-
-        const finalScaledY =
-          height - scaledY < (value === 0 ? emptyScaledValue : minScaledValue)
-            ? height - (value === 0 ? emptyScaledValue : minScaledValue)
-            : normalizedScale?.(value) || 0;
-
-        const barHeight = Math.max(
-          height - finalScaledY,
-          value === 0 ? emptyScaledValue : minScaledValue
-        );
-        const barExtraHeight = barHeight - (height - finalScaledY);
-
-        const barY = finalScaledY - barExtraHeight - lastY;
-
-        lastY += barHeight;
-
-        return {
-          key,
-          value,
-          x: barX,
-          y: barY,
-          width: barWidth,
-          height: barHeight,
-          color: color(key, j)
-        };
-      });
-
-      const stackHeight = height - Math.min(...bars.map((bar) => bar.y));
-      const stackValue = bars.reduce((acc, bar) => acc + bar.value, 0);
-
-      return {
-        x: barX,
-        y: height - stackHeight,
-        key: keyGroup[0],
-        index: j,
+  const barGroups: BarGroupType<Key>[] = useMemo(
+    () =>
+      data.map((group, i) => ({
+        index: i,
+        key: x0(group).replaceAll(' ', '_'),
+        x0: x0Scale(x0(group))!,
         width: barWidth,
-        height: stackHeight,
-        value: stackValue,
-        bars
-      };
-    })
-  }));
+        summary: {
+          totals: keys.reduce((acc, key) => ({ ...acc, [key]: group[key] / totals[key] }), {}),
+          averages: keys.reduce((acc, key) => {
+            return { ...acc, [key]: (group[key] - averages[key]) / averages[key] };
+          }, {})
+        },
+        barStacks: keyGroups.map((keyGroup, j) => {
+          let lastY = 0;
+
+          const barX = x0Scale(x0(group)) + x1Scale(keyGroup[0]) || 0;
+
+          const extra = keyGroup.reduce((acc, key) => {
+            const value = group[key] || 0;
+            const scaledValue = yScale[key]?.(value) || 0;
+
+            return (
+              acc +
+              (value === 0
+                ? emptyScaledValue
+                : Math.max(0, minScaledValue - (height - scaledValue)))
+            );
+          }, 0);
+
+          const bars = keyGroup.map((key, k) => {
+            const scale = yScale[key];
+            const normalizedScale = scale
+              ?.copy()
+              .range([scale.range()[0] + extra, scale.range()[1]]);
+
+            const value = group[key] || 0;
+            const scaledY = scale?.(value) || 0;
+
+            const finalScaledY =
+              height - scaledY < (value === 0 ? emptyScaledValue : minScaledValue)
+                ? height - (value === 0 ? emptyScaledValue : minScaledValue)
+                : normalizedScale?.(value) || 0;
+
+            const barHeight = Math.max(
+              height - finalScaledY,
+              value === 0 ? emptyScaledValue : minScaledValue
+            );
+            const barExtraHeight = barHeight - (height - finalScaledY);
+
+            const barY = finalScaledY - barExtraHeight - lastY;
+
+            lastY += barHeight;
+
+            return {
+              key: key.replaceAll(' ', '_'),
+              value,
+              x: barX,
+              y: barY,
+              width: barWidth,
+              height: barHeight,
+              color: color(key, j)
+            };
+          });
+
+          const stackHeight = height - Math.min(...bars.map((bar) => bar.y));
+          const stackValue = bars.reduce((acc, bar) => acc + bar.value, 0);
+
+          return {
+            x: barX,
+            y: height - stackHeight,
+            key: keyGroup[0].replaceAll(' ', '_'),
+            index: j,
+            width: barWidth,
+            height: stackHeight,
+            value: stackValue,
+            bars
+          };
+        })
+      })),
+    [data, keys, keyGroups, x0, x0Scale, x1Scale, yScale, barWidth, averages, height]
+  );
 
   if (children) {
     return <>{children(barGroups)}</>;

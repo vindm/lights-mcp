@@ -22,8 +22,7 @@ export const useModalUpdater = (
     updateFunction({
       config: modelValue.config,
       columns: modelValue.columns,
-      visualizations: modelValue.visualizations,
-      visualization: modelValue.visualization
+      visualizations: { common: modelValue.visualization }
     } as AdBreakdownSpecs);
   }, [modelValue]);
 };

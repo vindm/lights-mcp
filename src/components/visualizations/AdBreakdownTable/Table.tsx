@@ -6,14 +6,15 @@ import {
   useReactTable
 } from '@tanstack/react-table';
 import { OnChangeFn, SortingState } from '@tanstack/table-core';
-import React, { RefObject, useRef } from 'react';
+import React, { RefObject, useMemo, useRef } from 'react';
 import {
   LoaderOverlay,
   Skeleton,
   Tooltip,
   classNames,
   pluralize,
-  useScrollSync
+  useScrollSync,
+  useWhyDidYouUpdate
 } from '#/packages/ui';
 import { MetricCard } from '#/src/components/metrics/MetricCard';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
@@ -21,11 +22,9 @@ import { Thumbnail } from '#/src/components/Thumbnail';
 import { PaginationMeta } from '#/src/components/visualizations/AdBreakdownTable/pagination/usePaginationMetaQuery';
 import { clusterClassNames } from '#/src/components/visualizations/AdBreakdownTable/summary/clusterClassNames';
 import { TablePaginationState } from '#/src/components/visualizations/AdBreakdownTable/useTablePagination';
-import {
-  useColumnsColorScale,
-  useRowsColorScale
-} from '#/src/components/visualizations/useColorScale';
+import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
 import { NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
+import { VisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
 import { AdBreakdownModel, AdBreakdownSpecs, AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
 import { FieldGoalDirection } from '#/src/types/ModelField';
@@ -57,6 +56,7 @@ export const Table = React.memo<{
   pagination: AdBreakdownSpecs['pagination'];
   breakdown: AdBreakdownSpecs['config']['breakdown'];
   selectedRows: AdBreakdownSpecs['config']['selectedRows'];
+  selectedColumns: string[];
   selectedVisualization: AdBreakdownSpecs['config']['selectedVisualization'];
   placeholderData: any[];
   paginationMeta?: PaginationMeta;
@@ -75,6 +75,8 @@ export const Table = React.memo<{
   setAxisColumns: AdBreakdownModel['setVisualizationColumns'];
   getAxisColumns: AdBreakdownModel['getAxisColumns'];
   setSelectedRows: AdBreakdownModel['setSelectedRows'];
+  getAxisFocusedKey?: VisualizationFocusedAxesState['getAxisFocusedKey'];
+  setAxisFocusedKey?: VisualizationFocusedAxesState['setAxisFocusedKey'];
   includeThumbnail: boolean;
   openData?: (item: any) => void;
   openMedia?: (item: any) => void;
@@ -87,6 +89,7 @@ export const Table = React.memo<{
     pagination,
     breakdown,
     selectedRows,
+    selectedColumns,
     selectedVisualization,
     columns,
     placeholderData,
@@ -109,11 +112,14 @@ export const Table = React.memo<{
     setSelectedRows,
     includeThumbnail,
     openData,
-    openMedia
+    openMedia,
+    getAxisFocusedKey,
+    setAxisFocusedKey
   } = props;
 
-  const selectedColumns = getAxisColumns(AxisAssignment.Y).map((col) => col.propertyName);
   const data = (showPlaceholder ? placeholderData : queryResult) || EMPTY_DATA;
+
+  useWhyDidYouUpdate('table', props);
 
   const table = useReactTable({
     data,
@@ -152,13 +158,12 @@ export const Table = React.memo<{
     table
   });
 
-  const selectedRowColorScale = useRowsColorScale({
-    rows: selectedRows,
-    visualization: selectedVisualization
-  });
-  const selectedColumnColorScale = useColumnsColorScale({
-    columns: selectedColumns,
-    visualization: selectedVisualization
+  const { rowColorScale, columnColorScale } = useVisualizationColorScales({
+    selectedRows,
+    modelColumns,
+    showPlaceholder,
+    selectedVisualization,
+    getAxisFocusedKey
   });
 
   const firstRef = useRef(null);
@@ -213,8 +218,8 @@ export const Table = React.memo<{
                       key={header.id}
                       style={{ width: getHeaderSize(i, headerGroup.headers, width) }}
                       className={classNames(
-                        'text-gray-500 hover:bg-gray-50',
-                        'bg-gray-50 text-left p-0 text-xs font-semibold',
+                        'text-gray-500',
+                        'text-left p-0 text-xs font-semibold',
                         isFirstHeader ? 'sticky left-0 z-20' : 'relative'
                       )}
                     >
@@ -263,7 +268,7 @@ export const Table = React.memo<{
                                   itemId={header.id}
                                   isLoading={showHeaderPlaceholder}
                                   limit={selectedColumnsLimit}
-                                  color={selectedColumnColorScale(header.id)}
+                                  color={columnColorScale(header.id)}
                                 />
                               )}
                               <div
@@ -325,6 +330,7 @@ export const Table = React.memo<{
               return (
                 <tr key={row.id} className={'flex w-fit border-b border-neutral-2'}>
                   {visibleCells.map((cell, cellIndex) => {
+                    const isFirstCell = cellIndex === 0;
                     const cellSummary = summary?.[cell.column.id];
                     const cluster =
                       cellSummary?.top.find(
@@ -340,7 +346,14 @@ export const Table = React.memo<{
                         cells={visibleCells}
                         width={width}
                         isLastRow={isLastRow}
-                        className={clusterClassNames[cluster]}
+                        className={classNames(
+                          clusterClassNames[cluster],
+                          isFirstCell &&
+                            getAxisFocusedKey?.(AxisAssignment.SERIES) ===
+                              cell.row.original[breakdown]
+                            ? 'bg-gray-100'
+                            : ''
+                        )}
                         tip={
                           cellSummary &&
                           !showPlaceholder && (
@@ -352,20 +365,34 @@ export const Table = React.memo<{
                             />
                           )
                         }
+                        onPointerOver={
+                          isFirstCell
+                            ? () => {
+                                setAxisFocusedKey?.(AxisAssignment.SERIES, row.original[breakdown]);
+                              }
+                            : undefined
+                        }
+                        onPointerOut={
+                          isFirstCell
+                            ? () => {
+                                setAxisFocusedKey?.(AxisAssignment.SERIES, null);
+                              }
+                            : undefined
+                        }
                       >
                         {showPlaceholder ? (
                           <CellSkeleton
-                            isFirstCell={cellIndex === 0}
+                            isFirstCell={isFirstCell}
                             includeThumbnail={includeThumbnail}
                           />
-                        ) : cellIndex === 0 ? (
-                          <>
+                        ) : isFirstCell ? (
+                          <div className={'flex flex-1 truncate items-center'}>
                             <div className={'mx-3 my-2'}>
                               <ItemSelectionCheckbox
                                 item={row.original}
                                 // isDisabled={disabled}
                                 limit={selectedRowsLimit}
-                                color={selectedRowColorScale(row.original[breakdown])}
+                                color={rowColorScale(row.original[breakdown])}
                                 breakdown={breakdown}
                                 visualizedItems={selectedRows}
                                 onVisualizedItemsChanged={handleRowsSelection}
@@ -394,7 +421,7 @@ export const Table = React.memo<{
                                 </span>
                               )}
                             </div>
-                          </>
+                          </div>
                         ) : (
                           <span className={'truncate text-gray-800'}>
                             {flexRender(cell.column.columnDef.cell, cell.getContext())}

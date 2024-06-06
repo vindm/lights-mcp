@@ -1,4 +1,4 @@
-import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
+import { LayoutGroup, motion } from 'framer-motion';
 import React from 'react';
 import { Skeleton, classNames } from '#/packages/ui';
 import { ModelFieldsMap, useModelFields } from '#/src/hooks/useModelFields';
@@ -6,7 +6,6 @@ import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import { FieldRenderFormat, ModelField } from '#/src/types/ModelField';
 import { AdsAccount } from '#/src/types/Workspace';
 import { formatValueFull } from '#/src/utils/format/formatValueFull';
-import { formatValueShort } from '#/src/utils/format/formatValueShort';
 
 export const MetricsList: React.FC<{
   adsAccountId: AdsAccount['id'];
@@ -15,8 +14,17 @@ export const MetricsList: React.FC<{
   colorScale?: (key: string, index?: number) => string;
   focusedKey: any;
   className?: string;
+  ListItem: React.FC<MetricsListItem>;
 }> = (props) => {
-  const { items, adsAccountId, colorScale, loading = false, focusedKey, className } = props;
+  const {
+    items,
+    adsAccountId,
+    colorScale,
+    loading = false,
+    focusedKey,
+    className,
+    ListItem = MetricsListItem
+  } = props;
 
   const { modelFieldsMap } = useModelFields(adsAccountId);
   const adsAccount = useWorkspaceAdsAccount(adsAccountId);
@@ -26,7 +34,7 @@ export const MetricsList: React.FC<{
       <LayoutGroup>
         {items.map((item) => {
           return (
-            <MetricsListItem
+            <ListItem
               key={item.key}
               focusedKey={focusedKey}
               item={item}
@@ -42,15 +50,17 @@ export const MetricsList: React.FC<{
   );
 };
 
-export const MetricsListItem: React.FC<{
+interface MetricsListItem {
   focusedKey?: any;
   loading?: boolean;
-  item: { key: string; value: any; relativeValue: number };
+  item: { key: string; value: any };
   modelFieldsMap?: ModelFieldsMap;
   colorScale?: (key: string) => string;
   currency?: string;
   className?: string;
-}> = (props) => {
+}
+
+export const MetricsListItem: React.FC<MetricsListItem> = (props) => {
   const {
     item,
     focusedKey,
@@ -70,17 +80,14 @@ export const MetricsListItem: React.FC<{
   }
 
   return (
-    <div
+    <motion.div
       className={classNames(
-        className,
-        // focused ? 'bg-gray-100' : '',
-        !focusedKey || focused ? 'opacity-100' : `opacity-30`,
-        'flex flex-col gap-y-1 p-1.5 -mx-1.5 transition-all rounded delay-300'
+        'flex flex-col px-3 -mx-3 transition-all border border-l border-r',
+        focused ? 'bg-gray-50 border-gray-100 py-2' : 'py-1 border-transparent',
+        className
       )}
     >
-      <div
-        className={classNames('flex items-center gap-x-4 justify-between truncate transition-all')}
-      >
+      <div className={classNames('flex items-center gap-x-4 justify-between truncate')}>
         <MetricLabel
           className={classNames(
             'grow whitespace-nowrap',
@@ -91,7 +98,12 @@ export const MetricsListItem: React.FC<{
           colorScale={colorScale}
         />
         <Skeleton active={loading}>
-          <span className={'ml-3 truncate font-semibold text-black'}>
+          <span
+            className={classNames(
+              'ml-3 truncate text-black',
+              focused ? 'font-semibold' : 'font-medium'
+            )}
+          >
             {formatValueFull(
               item.value,
               loading ? FieldRenderFormat.STRING : (field?.renderFormat as FieldRenderFormat),
@@ -100,7 +112,9 @@ export const MetricsListItem: React.FC<{
           </span>
         </Skeleton>
       </div>
-    </div>
+
+      {item.children}
+    </motion.div>
   );
 };
 
@@ -136,7 +150,7 @@ export const MetricLabelIcon: React.FC<{
   return colorScale ? (
     <div
       className={classNames(
-        'w-4 h-4 inline-block rounded-full',
+        'w-4 h-4 inline-block rounded-full transition-all duration-300 delay-200',
         `bg-${colorScale(propertyName)}`,
         className
       )}

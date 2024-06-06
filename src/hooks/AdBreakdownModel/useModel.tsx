@@ -1,9 +1,12 @@
-import { Dispatch, SetStateAction, useMemo } from 'react';
+import { Dispatch, SetStateAction, useCallback, useMemo } from 'react';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { useVisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
 import { useModelHashes } from '#/src/hooks/AdBreakdownModel/useModelHashes';
 import { compileRequestParams } from '#/src/hooks/AdBreakdownModel/utils/compileRequestParams';
-import { getVisualizationAxisColumns } from '#/src/hooks/AdBreakdownModel/visualization/axisColumns';
-import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
+import {
+  getLimitedVisualizationAxisColumns,
+  getVisualizationAxisColumns
+} from '#/src/hooks/AdBreakdownModel/visualization/axisColumns';
 import { useModelFields } from '#/src/hooks/useModelFields';
 import { getAdBreakdownResultQueryHash } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryHash';
 import {
@@ -14,6 +17,7 @@ import {
 } from '#/src/types/AdBreakdownModel';
 import type { ChartType } from '#/src/types/ChartType';
 import type { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
+import { AdsAccount } from '#/src/types/Workspace';
 import { createModel } from './createModel';
 import { getVisualizationColumns, shouldIncludeThumbnail } from './utils/index';
 
@@ -34,33 +38,39 @@ export const useModel = (props: {
 
   const hashes = useModelHashes(value);
 
-  const includeThumbnail = () => shouldIncludeThumbnail(value.config.breakdown);
+  const includeThumbnail = useCallback(
+    () => shouldIncludeThumbnail(value.config.breakdown),
+    [value.config.breakdown]
+  );
 
-  const getModelAxisColumns = (
-    axis: AxisAssignment,
-    viz: ChartType = value.config.selectedVisualization
-  ) => {
-    const limit = visualizationConfigs[viz].axes[axis].limit;
+  const getModelAxisColumns = useCallback(
+    (
+      axis: AxisAssignment,
+      viz: ChartType = value.config.selectedVisualization,
+      nolimit?: boolean
+    ) => {
+      return nolimit
+        ? getVisualizationAxisColumns(getVisualizationColumns(value, viz), axis)
+        : getLimitedVisualizationAxisColumns(value, axis, viz);
+    },
+    [value.visualization.columns, value.config.selectedVisualization]
+  );
 
-    return getVisualizationAxisColumns(getVisualizationColumns(value, viz), axis).slice(
-      0,
-      limit ?? Infinity
-    );
-  };
+  const compileModelDynamicResultRequestBody = useCallback(
+    (viz: ChartType = value.config.selectedVisualization, modelData: AdBreakdownSpecs = value) =>
+      compileRequestParams(modelData, viz),
+    [value]
+  );
 
-  const compileModelDynamicResultRequestBody = (
-    viz: ChartType = value.config.selectedVisualization,
-    modelData: AdBreakdownSpecs = value
-  ) => compileRequestParams(modelData, viz);
+  const compileModelConfigHash = useCallback(
+    (viz: ChartType = value.config.selectedVisualization, modelData = value) =>
+      getAdBreakdownResultQueryHash(modelData, viz),
+    [value]
+  );
 
-  const compileModelConfigHash = (
-    viz: ChartType = value.config.selectedVisualization,
-    modelData = value
-  ) => getAdBreakdownResultQueryHash(modelData, viz);
-
-  const getAdsAccount = () => {
-    return workspace?.adsAccount?.find((acc) => acc.id === value.config.adsAccountId);
-  };
+  const adsAccount = workspace?.adsAccount?.find(
+    (acc) => acc.id === value.config.adsAccountId
+  ) as AdsAccount;
 
   return useMemo<AdBreakdownModel>(() => {
     return {
@@ -71,11 +81,11 @@ export const useModel = (props: {
       ...model,
       ...hashes,
 
-      getAdsAccount,
+      adsAccount,
       includeThumbnail,
       getAxisColumns: getModelAxisColumns,
       compileDynamicResultRequestBody: compileModelDynamicResultRequestBody,
       compileModelConfigHash
     };
-  }, [id, value, model, hashes, modelFieldsMap]);
+  }, [id, value, model, hashes, modelFieldsMap, adsAccount]);
 };

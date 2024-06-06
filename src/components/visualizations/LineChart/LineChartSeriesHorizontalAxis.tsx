@@ -1,15 +1,24 @@
-import React, { useContext } from 'react';
+import React from 'react';
 import { Skeleton, classNames } from '#/packages/ui';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
 import { Thumbnail } from '#/src/components/Thumbnail';
-import { LineChartContext } from '#/src/components/visualizations/LineChart/LineChartContext';
 import { formatBreakdownLabel, placeholderColorScale } from '#/src/components/visualizations/utils';
 
 export const LineChartSeriesHorizontalAxis = (props) => {
-  const { data, keys, margin, width, showPlaceholder, colorScale, focusedKey, setFocusedKey } =
-    props;
-
-  const { openData, openMedia, includeThumbnail, breakdown } = useContext(LineChartContext);
+  const {
+    data,
+    keys,
+    margin,
+    width,
+    showPlaceholder,
+    colorScale,
+    focusedKey,
+    setFocusedKey,
+    openData,
+    openMedia,
+    includeThumbnail,
+    breakdown
+  } = props;
 
   return (
     <div

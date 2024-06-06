@@ -67,7 +67,7 @@ export const createYScale = (props: {
 
   const totals = calcTotal
     ? seriesValues.reduce((allTotals, item) => {
-        return [...allTotals, item?.reduce((total, k) => total + Math.max(k, 4), 0)];
+        return [...allTotals, item?.reduce((total, k) => total + k, 0)];
       }, [] as number[])
     : values;
 
@@ -83,14 +83,14 @@ export const createYScale = (props: {
     scale = scaleLog<number>({
       nice: true,
       round: true,
-      domain: values.every((val) => !val) ? [0, 0.01] : [Math.min(...values), Math.max(...totals)],
+      domain: [Math.min(...values), Math.max(...totals)],
       range: [yMax, 0]
     });
   } else {
     scale = scaleLinear<number>({
       nice: true,
       round: true,
-      domain: [0, values.every((val) => !val) ? 0.001 : Math.max(...totals, 0.001)],
+      domain: [0, Math.max(...totals, 0.00001)],
       range: [yMax, 0]
     });
   }

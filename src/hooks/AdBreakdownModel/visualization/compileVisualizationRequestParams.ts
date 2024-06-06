@@ -1,5 +1,5 @@
 import { format } from 'date-fns';
-import { getVisualizationColumns } from '#/src/hooks/AdBreakdownModel/utils';
+import { getLimitedVisualizationColumns } from '#/src/hooks/AdBreakdownModel/visualization/axisColumns';
 import { AdBreakdownSpecs, DynamicAdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 
@@ -8,7 +8,7 @@ export const compileVisualizationRequestParams = (
   selectedChart: ChartType = modelData.config.selectedVisualization
 ): DynamicAdBreakdownSpecs => {
   const currentDate = format(Date.now(), 'yyyy-MM-dd');
-  const columns = getVisualizationColumns(modelData, selectedChart);
+  const columns = getLimitedVisualizationColumns(modelData, selectedChart);
   const config = modelData.config;
 
   return {

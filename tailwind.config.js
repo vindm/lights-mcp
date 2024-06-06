@@ -110,13 +110,14 @@ module.exports = {
     'gray-200',
     {
       pattern:
-        /(bg|border|text|stroke|fill|outline)-(accent|primary|gray|black)((-(\d{1,3}))|(\/10))/
+        /(bg|border|text|stroke|fill|outline)-(accent|primary|gray|black)((-(\d{1,3}))|(\/\d{1-3}))/
     }
   ],
   plugins: [
     require('@tailwindcss/forms'),
     require('tailwindcss-react-aria-components'),
     require('tailwindcss-animate'),
+    require('@thoughtbot/tailwindcss-aria-attributes'),
     plugin(({ matchUtilities, theme }) => {
       matchUtilities(
         {

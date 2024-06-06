@@ -1,4 +1,5 @@
 import { Dispatch, SetStateAction, useEffect, useRef, useState } from 'react';
+import { useWhyDidYouUpdate } from '#/packages/ui';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { InitModelContext } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
 import { useModelFields } from '#/src/hooks/useModelFields';
@@ -19,7 +20,7 @@ export const useModelValue = (props: {
 
   const modelDataRef = useRef(modelData);
 
-  const [modelValue, setModelValue] = useState<AdBreakdownSpecs>(
+  const [modelValue, setModelValue] = useState<AdBreakdownSpecs>(() =>
     initSpecs(modelData, {
       workspace,
       modelFieldsMap

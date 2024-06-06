@@ -1,11 +1,12 @@
 import { AxisBottom, TickRendererProps } from '@visx/axis';
 import { AnyScaleBand } from '@visx/shape/lib/types';
-import React, { Dispatch, SetStateAction, useContext } from 'react';
+import React, { Dispatch, SetStateAction } from 'react';
 import { classNames } from '#/packages/ui';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
-import { BarChartContext } from '#/src/components/visualizations/BarChart/BarChartContext';
 import { SVGLabel, SVGThumbnail } from '#/src/components/visualizations/BarChart/SVGThumbnail';
+import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import {
+  ColorScale,
   axisLineClassName,
   formatBreakdownLabel,
   tickLabelClassName,
@@ -13,25 +14,35 @@ import {
 } from '#/src/components/visualizations/utils';
 import { Breakdown } from '#/src/types/Breakdown';
 
-export const BarChartSeriesAxisBottom: React.FC<{
-  width: number;
-  height: number;
-  xScale: AnyScaleBand;
-  numTicks?: number;
-  breakdown: Breakdown;
-  includeThumbnail?: boolean;
-  focusedKey: string | null;
-  setFocusedKey: Dispatch<SetStateAction<string | null>>;
-}> = (props) => {
+export const BarChartSeriesAxisBottom: React.FC<
+  Pick<ChartProps, 'openData' | 'openMedia'> & {
+    data: any[];
+    width: number;
+    height: number;
+    xScale: AnyScaleBand;
+    xColorScale: ColorScale;
+    xBandwidth: number;
+    numTicks?: number;
+    breakdown: Breakdown;
+    includeThumbnail?: boolean;
+    focusedKey: string | null;
+    setFocusedKey: Dispatch<SetStateAction<string | null>>;
+  }
+> = (props) => {
   const {
+    data,
     numTicks,
     height,
     width,
     xScale,
     breakdown,
+    xBandwidth,
+    xColorScale,
     includeThumbnail,
     focusedKey,
-    setFocusedKey
+    setFocusedKey,
+    openData,
+    openMedia
   } = props;
 
   return (
@@ -47,10 +58,15 @@ export const BarChartSeriesAxisBottom: React.FC<{
         tickComponent={(props) => (
           <SeriesTick
             {...props}
+            item={data.find((it) => it[breakdown] === props.formattedValue)}
             focusedKey={focusedKey}
             setFocusedKey={setFocusedKey}
             breakdown={breakdown}
+            xBandwidth={xBandwidth}
+            xColorScale={xColorScale}
             includeThumbnail={includeThumbnail}
+            openData={openData}
+            openMedia={openMedia}
           />
         )}
       />
@@ -59,17 +75,29 @@ export const BarChartSeriesAxisBottom: React.FC<{
 };
 
 const SeriesTick = (
-  props: TickRendererProps & {
-    focusedKey: string | null;
-    setFocusedKey: Dispatch<SetStateAction<string | null>>;
-    breakdown: Breakdown;
-    includeThumbnail?: boolean;
-  }
+  props: TickRendererProps &
+    Pick<ChartProps, 'openData' | 'openMedia'> & {
+      item: any;
+      focusedKey: string | null;
+      setFocusedKey: Dispatch<SetStateAction<string | null>>;
+      breakdown: Breakdown;
+      xColorScale: ColorScale;
+      xBandwidth: number;
+      includeThumbnail?: boolean;
+    }
 ) => {
-  const { breakdown, includeThumbnail, focusedKey, setFocusedKey, formattedValue } = props;
-
-  const context = useContext(BarChartContext);
-  const item = context.data.find((it) => it[breakdown] === formattedValue);
+  const {
+    item,
+    breakdown,
+    xBandwidth,
+    includeThumbnail,
+    focusedKey,
+    setFocusedKey,
+    formattedValue,
+    xColorScale,
+    openData,
+    openMedia
+  } = props;
 
   if (!item) {
     return;
@@ -93,12 +121,12 @@ const SeriesTick = (
         setFocusedKey(item[breakdown]);
       }}
       onPointerLeave={() => {
-        setFocusedKey((prev) => (prev === item[breakdown] ? null : prev));
+        setFocusedKey(focusedKey === item[breakdown] ? null : focusedKey);
       }}
-      onClick={() => context.openData(item)}
+      onClick={() => openData?.(item)}
     >
       <rect
-        x={props.x - context.xBandwidth / 2}
+        x={props.x - xBandwidth / 2}
         y={props.y - 10 - 8}
         className={classNames(
           'fill-transparent opacity-60 transition-all pointer-events-none rounded',
@@ -107,7 +135,7 @@ const SeriesTick = (
             ? 'stroke-neutral-2 stroke-1'
             : 'group-hover/info:stroke-neutral-2 group-hover/info:stroke-1'
         )}
-        width={context.xBandwidth}
+        width={xBandwidth}
         height={72 + 15 + 4}
       />
       {withImage ? (
@@ -116,13 +144,13 @@ const SeriesTick = (
           y={props.y}
           size={48}
           loading={isLoading}
-          color={context.xColorScale(item[breakdown])}
+          color={xColorScale(item[breakdown])}
           href={item?.['thumbnailUrl']}
           clipPath='inset(0% round 2px)'
-          xBandwidth={context.xBandwidth}
+          xBandwidth={xBandwidth}
           onClick={(e) => {
             e.stopPropagation();
-            context.openMedia(item);
+            openMedia?.(item);
           }}
         />
       ) : null}
@@ -130,20 +158,20 @@ const SeriesTick = (
         <SVGLabel
           x={props.x}
           y={props.y + (withImage ? 48 + 14 : 4)}
-          width={context.xBandwidth}
+          width={xBandwidth}
           title={truncatedText}
           loading={isLoading}
           onClick={(e) => {
             e.stopPropagation();
-            context.openData(item);
+            openData?.(item);
           }}
         />
       ) : null}
-      {context.includeThumbnail && item ? null : (
+      {includeThumbnail && item ? null : (
         <SVGLabel
           x={props.x}
           y={props.y + 14 + 4 + 4}
-          width={context.xBandwidth}
+          width={xBandwidth}
           title={item?.countAdId && getAdBreakdownItemsCountLabel(item)}
           loading={isLoading}
           className={'fill-gray-500'}

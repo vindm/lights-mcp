@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { useWhyDidYouUpdate } from '#/packages/ui';
 import { getMeasurementOptions } from '#/src/components/metrics/utils';
 import { AdBreakdownTable } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTable';
 import { BarChart } from '#/src/components/visualizations/BarChart/BarChart';
@@ -35,6 +36,9 @@ export const ReportVisualizations: React.FC<{
     openData,
     openMedia
   } = props;
+
+  console.log('render report viz');
+  useWhyDidYouUpdate('report-viz', props);
 
   const modelValue = model.modelData;
   const { modelFields, modelFieldsMap } = useModelFields(modelValue.config?.adsAccountId);

@@ -4,7 +4,7 @@ import { Circle } from '@visx/shape';
 import { AnimatePresence, LayoutGroup } from 'framer-motion';
 import React from 'react';
 import { classNames } from '#/packages/ui';
-import { AreaPath } from '#/src/components/visualizations/LineChart/LinePath';
+import { MotionAreaPath } from '#/src/components/visualizations/LineChart/MotionPath';
 import { SeriesConfig } from '#/src/components/visualizations/LineChart/types';
 
 export const AreaSeries: React.FC<
@@ -17,28 +17,30 @@ export const AreaSeries: React.FC<
   const { series, ancestors, scales, focusedKey, focusedXValue, colorScale } = props;
 
   return (
-    <LayoutGroup>
-      <Group>
+    <Group>
+      <AnimatePresence>
         {series.map((s, i) => {
           const focused = s.key === focusedKey;
-          const highlighted = !focusedKey || focused;
           const color = colorScale(s.key);
 
           return (
-            <Group key={i} id={s.key}>
-              <AnimatePresence>
-                <AreaPath
-                  data={s}
-                  x={scales.x}
-                  y0={scales.y0}
-                  y1={scales.y1}
-                  curve={curveCatmullRom}
-                  className={classNames(
-                    `transition-all fill-${color} stroke-${'white'}`,
-                    highlighted ? 'opacity-100' : 'opacity-30'
-                  )}
-                />
-              </AnimatePresence>
+            <Group key={s.key} id={s.key}>
+              <MotionAreaPath
+                key={`${s.key}_area`}
+                data={s}
+                x={scales.x}
+                y0={scales.y0}
+                y1={scales.y1}
+                curve={curveCatmullRom}
+                className={classNames(
+                  `transition-all fill-${color} duration-300 delay-0 stroke-1`,
+                  focused
+                    ? `stroke-2 stroke-${color}`
+                    : focusedKey
+                      ? 'stroke-1 stroke-white/20'
+                      : 'stroke-1 stroke-white'
+                )}
+              />
               {s.map((point, pointIndex) => {
                 const selected = focused && ancestors.x(point) === focusedXValue;
                 const radius = selected ? 6 : 0;
@@ -60,7 +62,7 @@ export const AreaSeries: React.FC<
             </Group>
           );
         })}
-      </Group>
-    </LayoutGroup>
+      </AnimatePresence>
+    </Group>
   );
 };

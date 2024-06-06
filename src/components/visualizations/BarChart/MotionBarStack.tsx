@@ -1,5 +1,5 @@
 import { Group } from '@visx/group';
-import { AnimatePresence, LayoutGroup } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import React from 'react';
 import { classNames } from '#/packages/ui';
 import {
@@ -42,37 +42,42 @@ export const MotionBarStack: React.FC<MotionBarStackProps> = (props) => {
   return (
     <g {...rest}>
       <defs>
-        <MotionBarClipPath
-          id={`clipPath${id}`}
-          x={x}
-          y={y}
-          width={width}
-          height={height}
-          radius={16}
-        />
-      </defs>
-      {label ? (
-        <BarLabel x={x} y={y} width={width}>
-          {label}
-        </BarLabel>
-      ) : null}
-      <Group clipPath={`url(#clipPath${id})`}>
         <AnimatePresence>
-          {bars.map((bar, barIndex) => {
-            const focused = focusedXAxisKey === bar.key;
+          <MotionBarClipPath
+            key={`${id}-clip`}
+            id={`clipPath${id}`}
+            x={x}
+            y={y}
+            width={width}
+            height={height}
+            radius={16}
+          />
+        </AnimatePresence>
+      </defs>
+      <AnimatePresence>
+        {label ? (
+          <BarLabel key={`${id}-label`} x={x} y={y} width={width}>
+            {label}
+          </BarLabel>
+        ) : null}
+      </AnimatePresence>
+      <Group clipPath={`url(#clipPath${id})`}>
+        {bars.map((bar, barIndex) => {
+          const focused = focusedXAxisKey === bar.key;
 
-            return (
+          return (
+            <g key={`${bar.key}-section-group`}>
               <MotionBar
-                key={bar.key}
+                key={`${bar.key}-section`}
                 x={bar.x}
                 y={bar.y}
                 yMax={yMax}
                 index={(index + 1) * (barIndex + 1)}
                 className={classNames(
-                  'transition-all duration-500',
                   loading
                     ? `animate-pulse`
-                    : `group-hover/bars:drop-shadow-[0_1px_1px_rgba(0,0,0,0.15)]`
+                    : `group-hover/bars:drop-shadow-[0_1px_1px_rgba(0,0,0,0.15)]`,
+                  'transition-[fill] delay-200 duration-300'
                 )}
                 color={bar.color}
                 width={bar.width}
@@ -87,9 +92,37 @@ export const MotionBarStack: React.FC<MotionBarStackProps> = (props) => {
                   setFocusedXAxisKey(null);
                 }}
               />
-            );
-          })}
-        </AnimatePresence>
+              <AnimatePresence>
+                {barIndex === 0 ? null : (
+                  <motion.line
+                    key={`${bar.key}-separator`}
+                    initial={{
+                      stroke: 'transparent',
+                      x1: bar.x,
+                      x2: bar.x + bar.width,
+                      y1: bar.y + bar.height,
+                      y2: bar.y + bar.height
+                    }}
+                    animate={{
+                      stroke: 'white',
+                      x1: bar.x,
+                      x2: bar.x + bar.width,
+                      y1: bar.y + bar.height,
+                      y2: bar.y + bar.height
+                    }}
+                    exit={{
+                      stroke: 'transparent',
+                      x1: bar.x,
+                      x2: bar.x + bar.width,
+                      y1: bar.y + bar.height,
+                      y2: bar.y + bar.height
+                    }}
+                  />
+                )}
+              </AnimatePresence>
+            </g>
+          );
+        })}
       </Group>
     </g>
   );

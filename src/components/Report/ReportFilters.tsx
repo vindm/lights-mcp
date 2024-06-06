@@ -9,16 +9,13 @@ import { BreakdownSelect } from '#/src/components/filters/BreakdownSelect';
 import DateRangeFilter from '#/src/components/filters/DataRangeFilter/DateRangeFilter';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { getVisualizationColumns } from '#/src/hooks/AdBreakdownModel/utils';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import type { AdBreakdownModel, AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
-import { AdBreakdownSpecsPeriod, AxisAssignment } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownSpecsPeriod } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
-import { ChartType } from '#/src/types/ChartType';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { AdsAccount } from '#/src/types/Workspace';
 import { createPeriod } from '#/src/utils/date/createPeriod';
-import { getTimeBucketByRangeType } from '#/src/utils/date/getTimeBucketByRangeType';
 
 export const ReportFilters: React.FC<{
   model: AdBreakdownModel;
@@ -129,26 +126,8 @@ const useReportFilters = (props: { model: AdBreakdownModel }) => {
         period?.start ? { start: period.start.toString(), end: period.end.toString() } : period,
         timeRangeType
       );
-
-      if (modelValue.config.selectedVisualization === ChartType.LINE) {
-        const timeBucket = getTimeBucketByRangeType(period, timeRangeType);
-        const dateColumn = getVisualizationColumns(modelValue).find(
-          (c) => c.propertyName === 'dateStart'
-        );
-
-        dateColumn &&
-          model.setVisualizationColumns(
-            [
-              {
-                ...dateColumn,
-                timeBucket
-              }
-            ],
-            AxisAssignment.X
-          );
-      }
     },
-    [model.setDateRange, modelValue.config.selectedVisualization, modelValue.visualizations]
+    [model.setDateRange]
   );
 
   const handleBreakdownChange = useCallback(

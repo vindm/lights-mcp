@@ -13,19 +13,11 @@ export const MotionBarClipPath = (
 
   return (
     <clipPath id={id}>
-      <AnimatePresence>
-        <motion.path
-          transition={{
-            layout: {
-              type: 'spring'
-            },
-            duration: 0.2
-          }}
-          initial={{ d: initialDraw, opacity: 0 }}
-          animate={{ d: drawBar(drawProps), opacity: 1 }}
-          exit={{ d: initialDraw, opacity: 0 }}
-        />
-      </AnimatePresence>
+      <motion.path
+        initial={{ d: initialDraw, opacity: 0 }}
+        animate={{ d: drawBar(drawProps), opacity: 1 }}
+        exit={{ d: initialDraw, opacity: 0 }}
+      />
     </clipPath>
   );
 };

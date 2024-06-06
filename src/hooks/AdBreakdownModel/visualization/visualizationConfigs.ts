@@ -16,12 +16,18 @@ export type AxisDecl = {
 
 export type VisualizationConfig = {
   breakdownAxis: AxisAssignment;
+  rowAxis: AxisAssignment;
+  columnAxis: AxisAssignment;
+  useColumnsBaseColor?: boolean;
   axes: Record<AxisAssignment, AxisDecl>;
 };
 
 export const visualizationConfigs: Record<ChartType, VisualizationConfig> = {
   [ChartType.BAR]: {
     breakdownAxis: AxisAssignment.X,
+    useColumnsBaseColor: false,
+    rowAxis: AxisAssignment.SERIES,
+    columnAxis: AxisAssignment.X,
     axes: {
       [AxisAssignment.Y]: {
         limit: 8,
@@ -40,6 +46,9 @@ export const visualizationConfigs: Record<ChartType, VisualizationConfig> = {
   },
   [ChartType.BAR_STACKED]: {
     breakdownAxis: AxisAssignment.X,
+    useColumnsBaseColor: false,
+    rowAxis: AxisAssignment.SERIES,
+    columnAxis: AxisAssignment.X,
     axes: {
       [AxisAssignment.Y]: {
         limit: 8,
@@ -58,6 +67,9 @@ export const visualizationConfigs: Record<ChartType, VisualizationConfig> = {
   },
   [ChartType.LINE]: {
     breakdownAxis: AxisAssignment.SERIES,
+    useColumnsBaseColor: true,
+    rowAxis: AxisAssignment.SERIES,
+    columnAxis: AxisAssignment.X,
     axes: {
       [AxisAssignment.Y]: {
         limit: 1,
@@ -77,6 +89,9 @@ export const visualizationConfigs: Record<ChartType, VisualizationConfig> = {
   },
   [ChartType.LINE_STACKED]: {
     breakdownAxis: AxisAssignment.SERIES,
+    useColumnsBaseColor: true,
+    rowAxis: AxisAssignment.SERIES,
+    columnAxis: AxisAssignment.X,
     axes: {
       [AxisAssignment.Y]: {
         limit: 1,
@@ -96,6 +111,9 @@ export const visualizationConfigs: Record<ChartType, VisualizationConfig> = {
   },
   [ChartType.GALLERY]: {
     breakdownAxis: AxisAssignment.X,
+    useColumnsBaseColor: false,
+    rowAxis: AxisAssignment.SERIES,
+    columnAxis: AxisAssignment.X,
     axes: {
       [AxisAssignment.Y]: {
         limit: 8,

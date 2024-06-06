@@ -29,7 +29,10 @@ export const buildVisualization = (
   const breakdown = specs.config?.breakdown;
   const visualizationType = specs.config?.selectedVisualization || ChartType.BAR;
 
-  const visualization = specs.visualization || specs.visualizations?.[visualizationType];
+  const visualization =
+    specs.visualization ||
+    specs.visualizations?.common ||
+    specs.visualizations?.[visualizationType];
   const visualizationDeclaration = visualizationConfigs[visualizationType];
 
   const clearColumns = [
@@ -99,12 +102,11 @@ export const buildVisualization = (
   columns = (
     Object.entries(visualizationDeclaration?.axes || {}) as [AxisAssignment, AxisDecl][]
   ).reduce<AdBreakdownSpecsColumn[]>(
-    (acc, [axis, axisDecl]) => [
+    (acc, [axis]) => [
       ...acc,
       ...getVisualizationAxisColumns(columns, axis).filter(
         (column) => column && (!modelFieldsMap || modelFieldsMap.has(column.propertyName))
       )
-      // .slice(0, axisDecl.limit ?? Infinity)
     ],
     []
   );
@@ -118,8 +120,7 @@ export const buildVisualization = (
 const createModelColumn = (
   column: string | Partial<AdBreakdownSpecsColumn>,
   axis: AxisAssignment,
-  specs: Partial<AdBreakdownSpecs>,
-  context?: InitModelContext
+  specs: Partial<AdBreakdownSpecs>
 ) => {
   return column === 'dateStart'
     ? createColumn(

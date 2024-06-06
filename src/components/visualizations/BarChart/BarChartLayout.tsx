@@ -1,8 +1,8 @@
 import { TickFormatter } from '@visx/axis';
 import { scaleBand } from '@visx/scale';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo } from 'react';
+import { useWhyDidYouUpdate } from '#/packages/ui';
 import { BarChartBody } from '#/src/components/visualizations/BarChart/BarChartBody';
-import { BarChartContext } from '#/src/components/visualizations/BarChart/BarChartContext';
 import { BarChartSeriesAxisBottom } from '#/src/components/visualizations/BarChart/BarChartSeriesAxisBottom';
 import { usePlaceholder } from '#/src/components/visualizations/BarChart/usePlaceholder';
 import {
@@ -14,6 +14,8 @@ import { ChartYAxis } from '#/src/components/visualizations/Chart/ChartYAxis';
 import { createYScale } from '#/src/components/visualizations/Chart/scale/createYScale';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
+import { VisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
+import { getVisualizationColumnKeyGroups } from '#/src/hooks/AdBreakdownModel/visualization/axisColumns';
 import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
@@ -32,9 +34,12 @@ export const BarChartLayout = (
       | 'includeThumbnail'
       | 'xAxisColumns'
       | 'yAxisColumns'
+    > &
+    Pick<
+      VisualizationFocusedAxesState,
+      'getAxisFocusedKey' | 'setAxisFocusedKey' | 'disableToolTip'
     > & {
       stacked?: boolean;
-      keyGroups: string[][];
       settingsModel: AdBreakdownChartSettingsModel;
       adsAccount: AdsAccount;
       colorScale: (key: string, index?: number) => string;
@@ -47,7 +52,6 @@ export const BarChartLayout = (
     settingsModel,
     showPlaceholder,
     stacked,
-    keyGroups,
     adsAccount,
     width,
     height,
@@ -60,13 +64,15 @@ export const BarChartLayout = (
     colorScale,
     xColorScale,
     openData,
-    openMedia
+    openMedia,
+    getAxisFocusedKey,
+    setAxisFocusedKey,
+    disableToolTip
   } = props;
 
-  const { disableToolTip, setDisableToolTip } = settingsModel;
+  // useWhyDidYouUpdate('bar layout', props);
 
   const xKey = (xAxisColumns?.[0] || loadedBreakdown) as Breakdown;
-  const yKeys = yAxisColumns || [];
 
   const placeholder = usePlaceholder({
     count:
@@ -80,17 +86,23 @@ export const BarChartLayout = (
   });
 
   const data = (showPlaceholder ? placeholder.data : loadedData) as Record<string, any>[];
-  const keys = (showPlaceholder ? placeholder.keys : yKeys).filter(
-    (key) => !modelFieldsMap || modelFieldsMap.has(key)
+  const keys = showPlaceholder ? placeholder.keys : yAxisColumns;
+
+  const leftAxisSettings = settingsModel.modelValue[AxisAssignment.Y][0];
+  const rightAxisSettings = settingsModel.modelValue[AxisAssignment.Y][1];
+  const bottomAxisSettings = settingsModel.modelValue[AxisAssignment.X][0];
+
+  const keyGroups = useMemo<string[][]>(
+    () =>
+      getVisualizationColumnKeyGroups({
+        keys,
+        axis1Keys: leftAxisSettings.keys,
+        axis2Keys: rightAxisSettings.keys,
+        modelFieldsMap,
+        stacked
+      }),
+    [keys, leftAxisSettings.keys, rightAxisSettings.keys, modelFieldsMap, stacked]
   );
-
-  if (!data?.length || !keys.length) {
-    return null;
-  }
-
-  const leftAxisSettings = settingsModel.modelValue[AxisAssignment.Y][0] || {};
-  const rightAxisSettings = settingsModel.modelValue[AxisAssignment.Y][1] || {};
-  const bottomAxisSettings = settingsModel.modelValue[AxisAssignment.X][0] || {};
 
   const firstYLeftAxisKey = leftAxisSettings.keys?.[0];
   const firstYRightAxisKey = rightAxisSettings.keys?.[0];
@@ -107,166 +119,197 @@ export const BarChartLayout = (
   const xMax = calculateDynamicWidth(data?.length, keyGroups.length, width, margin);
   const yMax = height - margin.top - margin.bottom;
 
-  const xScale = scaleBand<string>({
-    domain: (data || []).map((d) => (xKey && d[xKey]) || 'None'),
-    paddingOuter: 0.1,
-    range: [0, xMax]
-  });
+  const xScale = useMemo(
+    () =>
+      scaleBand<string>({
+        domain: (data || []).map((d) => (xKey && d[xKey]) || 'None'),
+        paddingOuter: 0.1,
+        range: [0, xMax]
+      }),
+    [data, xKey, xMax]
+  );
 
   const xBandwidth = xScale.bandwidth();
 
-  const xSeriesScale = scaleBand<string>({
-    domain: keyGroups.map((group) => group[0]),
-    paddingInner: 0.2,
-    range: [xBandwidth / 10, xBandwidth - xBandwidth / 10]
-  });
+  const xSeriesScale = useMemo(
+    () =>
+      scaleBand<string>({
+        domain: keyGroups.map((group) => group[0]),
+        paddingInner: 0.2,
+        range: [xBandwidth / 10, xBandwidth - xBandwidth / 10]
+      }),
+    [keyGroups, xBandwidth]
+  );
 
   const numTicks = 6;
 
-  const yScale = keys.reduce(
-    (acc: any, k: string) => ({
-      ...acc,
-      [k]: createYScale({
-        calcTotal: stacked,
-        valueKey: k,
-        seriesKey: k,
-        data,
-        yMax,
-        numTicks,
-        keyGroups,
-        leftAxisKeys: leftAxisSettings.keys,
-        leftAxisScaleType: leftAxisSettings.scale,
-        rightAxisKeys: rightAxisSettings.keys,
-        rightAxisScaleType: rightAxisSettings.scale
-      })
-    }),
-    {}
+  const yScale = useMemo(
+    () =>
+      keys.reduce(
+        (acc: any, k: string) => ({
+          ...acc,
+          [k]: createYScale({
+            calcTotal: stacked,
+            valueKey: k,
+            seriesKey: k,
+            data,
+            yMax,
+            numTicks,
+            keyGroups,
+            leftAxisKeys: leftAxisSettings.keys,
+            leftAxisScaleType: leftAxisSettings.scale,
+            rightAxisKeys: rightAxisSettings.keys,
+            rightAxisScaleType: rightAxisSettings.scale
+          })
+        }),
+        {}
+      ),
+    [
+      keys,
+      stacked,
+      data,
+      yMax,
+      numTicks,
+      keyGroups,
+      leftAxisSettings.keys,
+      leftAxisSettings.scale,
+      rightAxisSettings.keys,
+      rightAxisSettings.scale
+    ]
   );
 
-  const contextValue = {
-    data,
-    breakdown: xKey as Breakdown,
-    xBandwidth,
-    xColorScale,
-    includeThumbnail,
-    setDisableToolTip,
-    openData,
-    openMedia
-  };
+  const focusedSeriesAxisKey = getAxisFocusedKey(AxisAssignment.SERIES);
+  const setFocusedSeriesAxisKey = useCallback(
+    (focusedKey: any) => {
+      setAxisFocusedKey(AxisAssignment.SERIES, focusedKey);
+    },
+    [setAxisFocusedKey]
+  );
+
+  const focusedXAxisKey = getAxisFocusedKey(AxisAssignment.X);
+  const setFocusedXAxisKey = useCallback(
+    (focusedKey: any) => {
+      setAxisFocusedKey(AxisAssignment.X, focusedKey);
+    },
+    [setAxisFocusedKey]
+  );
 
   return (
-    <BarChartContext.Provider value={contextValue}>
-      <div className={'flex w-full overflow-hidden relative z-0'}>
-        {firstYLeftAxisKey && yScale[firstYLeftAxisKey] && (
-          <ChartYAxis
-            top={margin.top}
-            left={margin.left}
-            width={margin.left}
-            height={height}
-            type={0}
-            axisKeys={leftAxisSettings.keys}
-            modelFieldsMap={modelFieldsMap}
-            colorScale={colorScale}
-            settingsModel={settingsModel}
-            scale={yScale[firstYLeftAxisKey]}
-            numTicks={numTicks}
-            tickFormat={
-              ((v) =>
-                showPlaceholder
-                  ? ''
-                  : getFieldLabel(
-                      firstYLeftAxisKey,
-                      v,
-                      modelFieldsMap,
-                      adsAccount?.currency
-                    )) as TickFormatter<unknown>
-            }
-          />
-        )}
+    <div className={'flex w-full overflow-hidden relative z-0'}>
+      {firstYLeftAxisKey && yScale[firstYLeftAxisKey] && (
+        <ChartYAxis
+          top={margin.top}
+          left={margin.left}
+          width={margin.left}
+          height={height}
+          type={0}
+          axisKeys={leftAxisSettings.keys}
+          modelFieldsMap={modelFieldsMap}
+          colorScale={colorScale}
+          settingsModel={settingsModel}
+          scale={yScale[firstYLeftAxisKey]}
+          numTicks={numTicks}
+          tickFormat={
+            ((v) =>
+              showPlaceholder
+                ? ''
+                : getFieldLabel(
+                    firstYLeftAxisKey,
+                    v,
+                    modelFieldsMap,
+                    adsAccount?.currency
+                  )) as TickFormatter<unknown>
+          }
+        />
+      )}
 
-        <div className={'overflow-x-auto overflow-y-hidden'}>
-          <div className={'relative'}>
-            <ChartAxisGuidelines
-              left={0}
-              top={margin.top}
-              width={xMax}
-              height={height - margin.bottom}
-              yLeftScale={
-                firstYLeftAxisKey && leftAxisSettings.guidelines && yScale[firstYLeftAxisKey]
-              }
-              yRightScale={
-                firstYRightAxisKey && rightAxisSettings.guidelines && yScale[firstYRightAxisKey]
-              }
-              xBottomScale={bottomAxisSettings.guidelines && xScale}
-              xBottomLeft={xBandwidth / 2}
-              xBottomNumTicks={data.map((v) => v[xKey]).sort()}
-            />
+      <div className={'overflow-x-auto overflow-y-hidden relative'}>
+        <ChartAxisGuidelines
+          left={0}
+          top={margin.top}
+          width={xMax}
+          height={height - margin.bottom}
+          yLeftScale={firstYLeftAxisKey && leftAxisSettings.guidelines && yScale[firstYLeftAxisKey]}
+          yRightScale={
+            firstYRightAxisKey && rightAxisSettings.guidelines && yScale[firstYRightAxisKey]
+          }
+          xBottomScale={bottomAxisSettings.guidelines && xScale}
+          xBottomLeft={xBandwidth / 2}
+          xBottomNumTicks={data.map((v) => v[xKey]).sort()}
+        />
 
-            <BarChartBody
-              left={0}
-              top={margin.top}
-              width={xMax}
-              height={height - margin.bottom}
-              data={data}
-              keys={keys}
-              keyGroups={keyGroups}
-              xKey={xKey}
-              yMax={yMax}
-              xBandwidth={xBandwidth}
-              xScale={xScale}
-              seriesScale={xSeriesScale}
-              yScale={yScale}
-              colorScale={colorScale}
-              showPlaceholder={showPlaceholder}
-              includeThumbnail={includeThumbnail}
-              adsAccountId={adsAccount?.id}
-              settingsModel={settingsModel}
-              modelFieldsMap={modelFieldsMap}
-              openData={openData}
-            />
-          </div>
+        <BarChartBody
+          key={'bar-chart-body'}
+          left={0}
+          top={margin.top}
+          width={xMax}
+          height={height - margin.bottom}
+          data={data}
+          keys={keys}
+          keyGroups={keyGroups}
+          xKey={xKey}
+          yMax={yMax}
+          xBandwidth={xBandwidth}
+          xScale={xScale}
+          seriesScale={xSeriesScale}
+          yScale={yScale}
+          colorScale={colorScale}
+          xColorScale={xColorScale}
+          focusedSeriesAxisKey={focusedSeriesAxisKey}
+          setFocusedSeriesAxisKey={setFocusedSeriesAxisKey}
+          focusedXAxisKey={focusedXAxisKey}
+          setFocusedXAxisKey={setFocusedXAxisKey}
+          showPlaceholder={showPlaceholder}
+          includeThumbnail={includeThumbnail}
+          adsAccountId={adsAccount?.id}
+          disableToolTip={disableToolTip}
+          modelFieldsMap={modelFieldsMap}
+          openData={openData}
+        />
 
-          <BarChartSeriesAxisBottom
-            width={xMax}
-            height={margin.bottom}
-            numTicks={data.length}
-            xScale={xScale}
-            breakdown={loadedBreakdown}
-            includeThumbnail={includeThumbnail}
-            focusedKey={settingsModel.getAxisFocusedKey(AxisAssignment.SERIES)}
-            setFocusedKey={(focusedKey) =>
-              settingsModel.setAxisFocusedKey(AxisAssignment.SERIES, focusedKey)
-            }
-          />
-        </div>
-
-        {firstYRightAxisKey && yScale[firstYRightAxisKey] && (
-          <ChartYAxis
-            top={margin.top}
-            left={0}
-            width={margin.right}
-            height={height}
-            type={1}
-            axisKeys={rightAxisSettings.keys}
-            modelFieldsMap={modelFieldsMap}
-            colorScale={colorScale}
-            settingsModel={settingsModel}
-            scale={yScale[firstYRightAxisKey]}
-            numTicks={numTicks}
-            tickFormat={
-              ((v) =>
-                showPlaceholder
-                  ? ''
-                  : getFieldLabel(
-                      firstYRightAxisKey,
-                      v,
-                      modelFieldsMap,
-                      adsAccount?.currency
-                    )) as TickFormatter<unknown>
-            }
-          />
-        )}
+        <BarChartSeriesAxisBottom
+          data={data}
+          width={xMax}
+          height={margin.bottom}
+          numTicks={data.length}
+          xScale={xScale}
+          xBandwidth={xBandwidth}
+          xColorScale={xColorScale}
+          breakdown={loadedBreakdown}
+          includeThumbnail={includeThumbnail}
+          focusedKey={focusedSeriesAxisKey}
+          setFocusedKey={setFocusedSeriesAxisKey}
+          openData={openData}
+          openMedia={openMedia}
+        />
       </div>
-    </BarChartContext.Provider>
+
+      {firstYRightAxisKey && yScale[firstYRightAxisKey] && (
+        <ChartYAxis
+          top={margin.top}
+          left={0}
+          width={margin.right}
+          height={height}
+          type={1}
+          axisKeys={rightAxisSettings.keys}
+          modelFieldsMap={modelFieldsMap}
+          colorScale={colorScale}
+          settingsModel={settingsModel}
+          scale={yScale[firstYRightAxisKey]}
+          numTicks={numTicks}
+          tickFormat={
+            ((v) =>
+              showPlaceholder
+                ? ''
+                : getFieldLabel(
+                    firstYRightAxisKey,
+                    v,
+                    modelFieldsMap,
+                    adsAccount?.currency
+                  )) as TickFormatter<unknown>
+          }
+        />
+      )}
+    </div>
   );
 };

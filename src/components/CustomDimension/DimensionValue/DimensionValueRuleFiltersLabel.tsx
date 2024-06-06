@@ -3,6 +3,7 @@ import { classNames } from '#/packages/ui';
 
 export const DimensionValueRuleFilterConditionLabel = (props) => {
   const { rule, className } = props;
+  const { fieldLabel, operatorLabel, valuesLabel } = rule;
 
   return (
     <span
@@ -18,7 +19,7 @@ export const DimensionValueRuleFilterConditionLabel = (props) => {
         className
       )}
     >
-      {rule}
+      {[fieldLabel, operatorLabel, valuesLabel].join(' ')}
     </span>
   );
 };

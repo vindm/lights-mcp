@@ -28,7 +28,7 @@ export const LineChartXBottomAxis = (props) => {
     <svg
       width={width}
       height={height}
-      viewBox={`0 0 ${width + hoveredCircleWidth / 2} ${height}`}
+      viewBox={`0 0 ${width} ${height}`}
       className={'relative z-10'}
     >
       <AxisBottom

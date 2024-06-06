@@ -54,7 +54,7 @@ export const useFilterConditionsLabels = (props: {
         )
         .join(' or ');
 
-      return [fieldLabel, operatorLabel, valuesLabel].join(' ');
+      return { fieldLabel, operatorLabel, valuesLabel };
     });
 
   return {
@@ -71,7 +71,22 @@ export const AdBreakdownFilterLabel: React.FC<{
 
   const { operator, rules } = useFilterConditionsLabels({ value, adsAccountId });
 
-  const label = rules.join(`, ${operator} `);
+  const label = (
+    <span>
+      {rules.map((rule, i) => {
+        const { fieldLabel, operatorLabel, valuesLabel } = rule;
+
+        return (
+          <React.Fragment key={i}>
+            <span>
+              {fieldLabel} <span className={'text-gray-500'}>{operatorLabel}</span> {valuesLabel}
+            </span>
+            {i !== rules.length - 1 ? `, ${operator} ` : ''}
+          </React.Fragment>
+        );
+      })}
+    </span>
+  );
 
   return label;
 };

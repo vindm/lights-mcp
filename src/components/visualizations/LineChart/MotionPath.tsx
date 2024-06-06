@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 import React from 'react';
 import { classNames } from '#/packages/ui';
 
-export function LinePath<Datum>({
+export function MotionLinePath<Datum>({
   data = [],
   x,
   y,
@@ -20,7 +20,7 @@ export function LinePath<Datum>({
   return <MotionPath {...rest} d={dataPath} />;
 }
 
-export function AreaPath<Datum>({
+export function MotionAreaPath<Datum>({
   data = [],
   x,
   y0,
@@ -46,22 +46,25 @@ export function MotionPath<Datum>({
   color,
   strokeWidth,
   className,
-  innerRef,
-  initial = { pathLength: 0, d },
-  animate = { pathLength: 1, d },
+  initial = { pathLength: 0 },
+  animate = { pathLength: 1 },
   exit = initial,
   ...restProps
 }) {
   return (
     <motion.path
-      layout
       d={d}
+      transition={{
+        duration: 0.3
+      }}
       initial={initial}
       animate={animate}
       exit={exit}
-      className={classNames(`transition-all stroke-${color}`, className)}
+      className={classNames(
+        `stroke-${color} transition-[stroke] duration-300 delay-200`,
+        className
+      )}
       strokeWidth={strokeWidth}
-      strokeOpacity={0.8}
       strokeLinecap='round'
       fill='none'
       {...restProps}

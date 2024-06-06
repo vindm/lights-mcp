@@ -1,3 +1,4 @@
+import { VisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
 import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { AxisConfig } from '#/src/types/AdBreakdownChartSettingsModel';
 import { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
@@ -96,6 +97,7 @@ export interface AdBreakdownSpecsVisualization {
 
 export interface AdBreakdownModel extends AdBreakdownModelSetters {
   id: ContentItem['id'] | ContentItemPublicKey;
+  adsAccount: AdsAccount;
   modelData: AdBreakdownSpecs;
   modelFields?: ModelField[];
   modelFieldsMap?: ModelFieldsMap;
@@ -106,13 +108,14 @@ export interface AdBreakdownModel extends AdBreakdownModelSetters {
     modelData?: AdBreakdownSpecs
   ): DynamicAdBreakdownSpecs;
   compileModelConfigHash(viz: ChartType, modelData?: AdBreakdownSpecs): number;
-  getAdsAccount(): AdsAccount;
 
   configFiltersHash: number;
   tableConfigHash: number;
   tableConfigHashWithoutPageNumber: number;
   visualizationConfigHash: number;
   visualizationConfigHashWithoutSelectedRows: number;
+
+  focusedAxes: VisualizationFocusedAxesState;
 }
 
 export interface AdBreakdownModelSetters {

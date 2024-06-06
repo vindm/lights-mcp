@@ -19,6 +19,32 @@ export const getVisualizationAxisColumns = (
   return (columns || []).filter((column) => column.axisAssignment === axis);
 };
 
+export const getLimitedVisualizationAxisColumns = (
+  specs: AdBreakdownSpecs,
+  axis: AxisAssignment,
+  viz: ChartType = specs.config.selectedVisualization
+) => {
+  const limit = visualizationConfigs[viz].axes[axis].limit || Infinity;
+  const columns = getVisualizationAxisColumns(getVisualizationColumns(specs, viz), axis);
+
+  if (!limit || limit === Infinity) {
+    return columns;
+  }
+
+  return columns.slice(0, limit ?? Infinity);
+};
+
+export const getLimitedVisualizationColumns = (
+  specs: AdBreakdownSpecs,
+  viz: ChartType = specs.config.selectedVisualization
+) => {
+  return [
+    ...getLimitedVisualizationAxisColumns(specs, AxisAssignment.X, viz),
+    ...getLimitedVisualizationAxisColumns(specs, AxisAssignment.Y, viz),
+    ...getLimitedVisualizationAxisColumns(specs, AxisAssignment.SERIES, viz)
+  ];
+};
+
 export const updateVisualizationAxisColumns = (props: {
   modelData: AdBreakdownSpecs;
   axisColumns: (AdBreakdownSpecsColumn | string)[];
@@ -34,7 +60,7 @@ export const updateVisualizationAxisColumns = (props: {
     modelFieldsMap
   } = props;
 
-  const nextVisualizationColumns = setVisualizationAxisColumns(
+  const nextVisualizationColumns = addVisualizationAxisColumns(
     modelData,
     axisColumns,
     axis,
@@ -55,7 +81,7 @@ export const updateVisualizationAxisColumns = (props: {
   };
 };
 
-export const setVisualizationAxisColumns = (
+export const addVisualizationAxisColumns = (
   modelData: AdBreakdownSpecs,
   newAxisColumns: (AdBreakdownSpecsColumn | string)[],
   axis: AxisAssignment,
@@ -63,10 +89,12 @@ export const setVisualizationAxisColumns = (
 ): AdBreakdownSpecsColumn[] => {
   const visualizationColumns = getVisualizationColumns(modelData, visualizationType);
 
-  return [
+  const sortedColumns = [
     ...visualizationColumns.filter((column) => column.axisAssignment !== axis),
     ...newAxisColumns.map((field) => createColumn(field, axis))
   ].filter(Boolean) as AdBreakdownSpecsColumn[];
+
+  return sortedColumns;
 };
 
 export const updateVisualizationAxisConfigKeys = (
@@ -117,6 +145,10 @@ export const getVisualizationColumnKeyGroups = (props: {
   const { keys, axis1Keys, axis2Keys, modelFieldsMap, stacked } = props;
 
   if (!stacked) {
+    console.log(
+      'set keyGroups',
+      (keys || []).map((key) => [key])
+    );
     return (keys || []).map((key) => [key]);
   }
 
@@ -129,9 +161,13 @@ export const getVisualizationColumnKeyGroups = (props: {
     modelFieldsMap
   });
 
-  return [axis1Keys || [], axis2Keys || [], ...Object.values(keyGroupsByFormat)].filter(
+  const keyGroups = [axis1Keys || [], axis2Keys || [], ...Object.values(keyGroupsByFormat)].filter(
     (group) => group?.length
   );
+
+  console.log('set keyGroups', keyGroups);
+
+  return keyGroups;
 };
 
 export const groupVisualizationColumnKeysByFormat = (props: {
