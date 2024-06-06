@@ -1,15 +1,15 @@
+import { ExclamationCircleIcon, PlusIcon } from '@heroicons/react/20/solid';
 import React from 'react';
 import { Controller, FieldValues, useFieldArray, useForm } from 'react-hook-form';
-import { ExclamationCircleIcon, PlusIcon } from '@heroicons/react/20/solid';
 import { Button, FormField, Select, TextInput } from '#/packages/ui';
-import { DimensionValueDefinition } from './DimensionValue/DimensionValueDefinition';
-import { DimensionValueExtraction } from './DimensionValue/DimensionValueExtraction';
 import {
   CustomDimension,
   CustomDimensionType,
   DimensionFilterExpression,
   DimensionSqlExpression
 } from '#/src/types/CustomDimension';
+import { DimensionValueDefinition } from './DimensionValue/DimensionValueDefinition';
+import { DimensionValueExtraction } from './DimensionValue/DimensionValueExtraction';
 
 export type DimensionFormProps = {
   value?: Partial<CustomDimension>;
@@ -148,7 +148,7 @@ export const DimensionForm: React.FC<DimensionFormProps> = (props) => {
                 errors={errors}
                 invalidNames={(watchExpressions as DimensionFilterExpression[])
                   .filter((item, i) => i !== index)
-                  .map((item) => item.groupName.toLowerCase().trim())}
+                  .map((item) => item.groupName?.toLowerCase().trim())}
                 referenceValue={referenceValue}
                 register={register}
                 watch={watch}
@@ -164,7 +164,7 @@ export const DimensionForm: React.FC<DimensionFormProps> = (props) => {
                 errors={errors}
                 invalidNames={(watchExpressions as DimensionSqlExpression[])
                   ?.filter((item, i) => i !== index)
-                  .map((item) => item.expression.toLowerCase().trim())}
+                  .map((item) => item.expression?.toLowerCase().trim())}
                 referenceValue={referenceValue}
                 register={register}
                 watch={watch}
