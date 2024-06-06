@@ -1,4 +1,4 @@
-import { Dispatch, SetStateAction, useEffect, useMemo } from 'react';
+import { Dispatch, SetStateAction, useCallback, useEffect, useMemo } from 'react';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useModelHashes } from '#/src/hooks/AdBreakdownModel/useModelHashes';
 import { getAxisColumns } from '#/src/hooks/AdBreakdownModel/utils/axisColumns';
@@ -69,9 +69,9 @@ export const useModel = (props: {
   const compileModalConfigHash = (viz: ChartType, modelData = value) =>
     getAdBreakdownResultQueryHash(modelData, viz);
 
-  const getAdsAccount = () => {
+  const getAdsAccount = useCallback(() => {
     return workspace?.adsAccount?.find((acc) => acc.id === value.config.adsAccountId);
-  };
+  }, [workspace]);
 
   useEffect(() => {
     if (!modelFieldsMap) {
@@ -106,5 +106,5 @@ export const useModel = (props: {
 
       ...hashes
     };
-  }, [id, value, model]);
+  }, [id, value, model, getAdsAccount]);
 };

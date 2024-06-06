@@ -1,10 +1,10 @@
 'use client';
-import React, { useEffect } from 'react';
-import type { Workspace } from '#/src/types/Workspace';
-import { SessionContext } from '#/src/context/session/SessionContext';
 import { useQueryClient } from '@tanstack/react-query';
+import React, { useEffect } from 'react';
 import { useAnalytics } from '#/src/app/analytics';
+import { SessionContext } from '#/src/context/session/SessionContext';
 import { getWorkspaceQueryKey, useWorkspaceQuery } from '#/src/queries/useWorkspaceQuery';
+import type { Workspace } from '#/src/types/Workspace';
 
 const useWorkspace = (): [Workspace | null | undefined, (workspace: Workspace | null) => void] => {
   const context = React.useContext(SessionContext);
