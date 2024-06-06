@@ -37,7 +37,7 @@ const parseValue = (props: { value?: AdBreakdownSpecsFilter; modelFields?: Model
 
   return {
     ...(value || {}),
-    conditions: (value?.conditions || []).map((condition) => {
+    conditions: (value?.conditions || defaultValue.conditions).map((condition) => {
       const field = modelFields.find(
         (modelField) => modelField.propertyName === condition.propertyName
       );
@@ -108,13 +108,14 @@ export const useAdBreakdownFilters = (props: {
     )
   });
 
+  const fields: AdBreakdownSpecsFilterCondition[] = watch('conditions');
+
   const { append, remove } = useFieldArray({
     control,
     name: 'conditions'
   });
 
   const addCondition = useCallback(() => {
-    const fields: AdBreakdownSpecsFilterCondition[] = watch('conditions');
     const lastField = fields[fields.length - 1];
 
     append({
@@ -122,7 +123,7 @@ export const useAdBreakdownFilters = (props: {
       operator: lastField?.operator || STRING_COMPARISON.EQUALS,
       value: ''
     } as AdBreakdownSpecsFilterCondition);
-  }, []);
+  }, [fields]);
 
   const removeCondition = useCallback(
     (index: number) => {
