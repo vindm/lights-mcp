@@ -71,7 +71,7 @@ export const useModel = (props: {
 
   const getAdsAccount = useCallback(() => {
     return workspace?.adsAccount?.find((acc) => acc.id === value.config.adsAccountId);
-  }, [workspace]);
+  }, [workspace, value.config.adsAccountId]);
 
   useEffect(() => {
     if (!modelFieldsMap) {
