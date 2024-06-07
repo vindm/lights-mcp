@@ -1,11 +1,10 @@
 import React from 'react';
 import { Select, SelectProps } from '#/packages/ui';
+import { getDimensionFields } from '#/src/components/filters/AdBreakdownFilter/useAdBreakdownFilters';
+import { useModelFields } from '#/src/hooks/AdBreakdownModel/useModel';
 import { Breakdown } from '#/src/types/Breakdown';
-import {
-  BREAKDOWN_FIELDS,
-  NUMERIC_OPERATOR_MATH_LABELS,
-  STRING_OPERATOR_LABELS
-} from '../constants';
+import { AdsAccount } from '#/src/types/Workspace';
+import { NUMERIC_OPERATOR_MATH_LABELS, STRING_OPERATOR_LABELS } from '../constants';
 import { NUMERIC_COMPARISON, STRING_COMPARISON } from '../enums';
 
 const BASE_STRING_COMPARISON_OPERATORS_OPTIONS: SelectProps['options'] = [
@@ -35,11 +34,16 @@ const NUMBER_COMPARISON_OPERATORS_OPTIONS: SelectProps['options'] = [
 export const ComparisonOperatorControl: React.FC<
   Omit<SelectProps, 'options'> & {
     propertyName: string;
+    adsAccountId: AdsAccount['id'];
   }
 > = (props) => {
-  const { propertyName, ...rest } = props;
+  const { propertyName, adsAccountId, ...rest } = props;
 
-  const isMetricField = !BREAKDOWN_FIELDS.includes(propertyName as Breakdown);
+  const { modelFields } = useModelFields(adsAccountId);
+
+  const isMetricField = getDimensionFields(modelFields).some(
+    (field) => field.propertyName === propertyName
+  );
 
   const operatorOptions =
     propertyName == Breakdown.FACEBOOK_PAGE_ID

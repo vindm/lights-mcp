@@ -4,14 +4,6 @@ import {
 } from '#/src/components/filters/AdBreakdownFilter/enums';
 import { Breakdown } from '#/src/types/Breakdown';
 
-export const BREAKDOWN_FIELDS = [
-  Breakdown.AD_NAME,
-  Breakdown.AD_ID,
-  Breakdown.ADSET_NAME,
-  Breakdown.CAMPAIGN_NAME,
-  Breakdown.FACEBOOK_PAGE_ID
-];
-
 export const NUMERIC_OPERATOR_MATH_LABELS = {
   [NUMERIC_COMPARISON.EQUALS]: '=',
   [NUMERIC_COMPARISON.GREATER_THAN]: '>',

@@ -80,6 +80,7 @@ export const AdBreakdownFilterCondition: React.FC<{
           render={({ field }) => (
             <ComparisonOperatorControl
               propertyName={propertyName}
+              adsAccountId={adsAccountId}
               buttonProps={{ flex: true, side: 'right', className: 'w-[132px] shrink-0 -ml-px' }}
               {...field}
             />

@@ -7,7 +7,7 @@ import { DimensionValueRuleFilters } from './DimensionValueRuleFilters';
 import { RemoveFieldButton } from '../RemoveFieldButton';
 
 export const DimensionValueRule = (props) => {
-  const { name, index, control, watch, remove } = props;
+  const { name, index, control, watch, remove, setValue, resetField } = props;
 
   const watchAdAccount = watch(`${name}.adAccountId`);
 
@@ -31,10 +31,14 @@ export const DimensionValueRule = (props) => {
                 weight={'ghost'}
                 placeholder={'Select channel'}
                 buttonProps={{
-                  className: 'flex sm:w-1/3 py-2 font-medium'
+                  className: 'flex sm:w-1/3 py-[7px] font-medium [&>*]:leading-[14px]'
                 }}
                 withChevron={false}
                 {...field}
+                onChange={(...args) => {
+                  setValue(`${name}`, {});
+                  field.onChange(...args);
+                }}
               />
             )}
           />

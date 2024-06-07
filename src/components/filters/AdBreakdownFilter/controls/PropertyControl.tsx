@@ -4,17 +4,17 @@ import {
   DropdownMenu,
   DropdownMenuSearchField,
   DropdownProps,
-  matchMenuItem,
   MenuKey,
   SelectLabel,
   SelectOption,
   SelectProps,
+  matchMenuItem,
   useSelectItems
 } from '#/packages/ui';
-import type { AdsAccount } from '#/src/types/Workspace';
-import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
-import { useDimensionsOptions } from '#/src/hooks/useDimensionsOptions';
 import { getMeasurementOptions } from '#/src/components/metrics/utils';
+import { useModelFields } from '#/src/hooks/AdBreakdownModel/useModel';
+import { useDimensionsOptions } from '#/src/hooks/useDimensionsOptions';
+import type { AdsAccount } from '#/src/types/Workspace';
 
 export const PropertyControl: React.FC<
   Pick<SelectProps, 'label' | 'value' | 'onChange'> &
@@ -24,7 +24,7 @@ export const PropertyControl: React.FC<
 > = (props) => {
   const { label, value, adsAccountId, onChange, onOpenChange, ...rest } = props;
 
-  const { data: modelFields } = useModelFieldsQuery(adsAccountId);
+  const { modelFields } = useModelFields(adsAccountId);
   const metricItems = useMemo<SelectOption[]>(
     () =>
       (getMeasurementOptions(modelFields) || []).map(({ description, ...opt }) => ({
