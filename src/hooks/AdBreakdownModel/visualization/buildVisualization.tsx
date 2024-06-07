@@ -69,12 +69,15 @@ export const buildVisualization = (
   );
 
   if (breakdown) {
-    columns = columns.filter(
-      (column) =>
+    columns = columns.filter((column) => {
+      return (
+        column.propertyName === 'dateStart' ||
+        !modelFieldsMap ||
         ![ModelFieldType.DIMENSION, ModelFieldType.CUSTOM_DIMENSION].includes(
           modelFieldsMap?.get(column.propertyName)?.fieldType
         )
-    );
+      );
+    });
 
     visualizationDeclaration &&
       appendColumn(columns, createColumn(breakdown, visualizationDeclaration?.breakdownAxis));

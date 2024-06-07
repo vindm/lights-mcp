@@ -1,7 +1,6 @@
 import { TickFormatter } from '@visx/axis';
 import { scaleTime } from '@visx/scale';
 import React, { useCallback, useMemo } from 'react';
-import { BREAKDOWN_FIELDS } from '#/src/components/filters/AdBreakdownFilter/constants';
 import { ChartAxisGuidelines } from '#/src/components/visualizations/Chart/ChartAxisGuidelines';
 import { ChartYAxis } from '#/src/components/visualizations/Chart/ChartYAxis';
 import { createYScale } from '#/src/components/visualizations/Chart/scale/createYScale';
@@ -17,6 +16,7 @@ import { IVisualizationData } from '#/src/components/visualizations/useVisualiza
 import { VisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AxisAssignment, TimeBucket } from '#/src/types/AdBreakdownModel';
+import { ModelFieldType } from '#/src/types/ModelField';
 import { AdsAccount } from '#/src/types/Workspace';
 
 export const LineChartLayout = (
@@ -80,7 +80,15 @@ export const LineChartLayout = (
 
   const xKey = xAxisColumns?.[0];
   const yKey = yAxisColumns?.[0];
-  const seriesKey = seriesAxisColumns?.find((key) => BREAKDOWN_FIELDS.includes(key));
+  const seriesKey = seriesAxisColumns?.find(
+    (key) =>
+      !modelFieldsMap ||
+      [ModelFieldType.DIMENSION, ModelFieldType.CUSTOM_DIMENSION].includes(
+        modelFieldsMap?.get(key)?.fieldType
+      )
+  );
+
+  console.log({ seriesKey, xKey, yKey });
 
   const focusedSeriesKey = getAxisFocusedKey(AxisAssignment.SERIES);
   const setFocusedSeriesKey = useCallback(

@@ -78,7 +78,7 @@ export const buildAreaStackedSeries = (props: {
 
         return [...acc, datum];
       } catch (e) {
-        // debugger;
+        return acc;
       }
     }, []);
 

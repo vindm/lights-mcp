@@ -36,7 +36,6 @@ export const initSpecsColumns = (specs: Partial<AdBreakdownSpecs>, context: Init
 
   if (breakdown) {
     columns = columns.filter((column) => {
-      console.log('init inner', modelFieldsMap?.get(column.propertyName)?.fieldType);
       return ![ModelFieldType.DIMENSION, ModelFieldType.CUSTOM_DIMENSION].includes(
         modelFieldsMap?.get(column.propertyName)?.fieldType
       );
