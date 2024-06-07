@@ -48,13 +48,15 @@ export const BarChart = (
     selectedColumns,
     setSelectedColumns,
     settingsModel,
-    focusedAxes
+    focusedAxes,
+    adsAccount,
+    modelFieldsMap
   } = useVisualizationData({
     model,
     disabled
   });
 
-  const { modelData, adsAccount, modelFieldsMap, setChartType } = model;
+  const { modelData, setChartType } = model;
 
   const modelColumns = modelData.columns;
   const selectedVisualization = modelData.config.selectedVisualization;

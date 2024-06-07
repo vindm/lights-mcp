@@ -6,6 +6,7 @@ import {
   useVisualizationFocusedAxesState
 } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
 import { getVisualizationConfig } from '#/src/hooks/AdBreakdownModel/utils';
+import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import {
@@ -17,6 +18,7 @@ import {
 import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import type { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
+import { AdsAccount } from '#/src/types/Workspace';
 
 type VisualizationState = {
   data: Record<string, any>[];
@@ -32,6 +34,8 @@ type VisualizationState = {
   seriesAxisColumns?: AdBreakdownSpecsColumn['propertyName'][];
   settingsModel: AdBreakdownChartSettingsModel;
   focusedAxes: VisualizationFocusedAxesState;
+  adsAccount?: AdsAccount;
+  modelFieldsMap?: ModelFieldsMap;
 };
 
 const getState = (model: AdBreakdownModel, type: ChartType) => {
@@ -40,6 +44,8 @@ const getState = (model: AdBreakdownModel, type: ChartType) => {
   state.selectedRows = model.modelData.config.selectedRows || undefined;
   state.loadedBreakdown = model.modelData.config.breakdown;
   state.includeThumbnail = model.includeThumbnail;
+  state.adsAccount = model.adsAccount;
+  state.modelFieldsMap = model.modelFieldsMap;
 
   state.visualization = getVisualizationConfig(model.modelData, type);
 

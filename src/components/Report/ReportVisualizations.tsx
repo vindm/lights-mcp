@@ -1,5 +1,4 @@
 import React, { useMemo } from 'react';
-import { useWhyDidYouUpdate } from '#/packages/ui';
 import { getMeasurementOptions } from '#/src/components/metrics/utils';
 import { AdBreakdownTable } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTable';
 import { BarChart } from '#/src/components/visualizations/BarChart/BarChart';
@@ -9,8 +8,6 @@ import { GalleryChart } from '#/src/components/visualizations/GalleryChart/Galle
 import { LineChart } from '#/src/components/visualizations/LineChart/LineChart';
 import { LineChartStacked } from '#/src/components/visualizations/LineChart/LineChartStacked';
 import { useTableData } from '#/src/components/visualizations/useTableData';
-import { useModelFields } from '#/src/hooks/useModelFields';
-import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 
@@ -37,11 +34,7 @@ export const ReportVisualizations: React.FC<{
     openMedia
   } = props;
 
-  console.log('render report viz');
-  useWhyDidYouUpdate('report-viz', props);
-
-  const modelValue = model.modelData;
-  const { modelFields, modelFieldsMap } = useModelFields(modelValue.config?.adsAccountId);
+  const modelFields = model.modelFields;
   const measurementOptions = useMemo(() => getMeasurementOptions(modelFields), [modelFields]);
 
   const { data, isError, isLoading, selectedRowsLimit, selectedColumnsLimit } = useTableData({
@@ -57,7 +50,6 @@ export const ReportVisualizations: React.FC<{
         <AdBreakdownVisualization
           id={id}
           model={model}
-          modelFieldsMap={modelFieldsMap}
           measurementOptions={measurementOptions}
           data={data}
           isDataEmpty={isEmpty}
@@ -76,7 +68,6 @@ export const ReportVisualizations: React.FC<{
         <AdBreakdownTable
           id={id}
           model={model}
-          modelFieldsMap={modelFieldsMap}
           measurementOptions={measurementOptions}
           data={data}
           isError={isError}

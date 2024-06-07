@@ -47,7 +47,6 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
   const {
     id,
     model,
-    modelFieldsMap,
     measurementOptions,
     data,
     isError,
@@ -62,18 +61,19 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
   } = props;
 
   const modelData = model.modelData;
+  const modelFieldsMap = model.modelFieldsMap;
   const modelColumns = modelData.columns;
   const selectedRows = modelData.config.selectedRows;
   const selectedVisualization = modelData.config.selectedVisualization;
   const pagination = modelData.pagination;
   const breakdown = modelData.config.breakdown;
   const adsAccount = model.adsAccount;
+  const includeThumbnail = model.includeThumbnail;
 
   const setModelColumns = model.setColumns;
   const setAxisColumns = model.setVisualizationColumns;
   const getAxisColumns = model.getAxisColumns;
   const setSelectedRows = model.setSelectedRows;
-  const includeThumbnail = model.includeThumbnail;
 
   const selectedColumns = useMemo(
     () => getAxisColumns(AxisAssignment.Y).map((col) => col.propertyName),

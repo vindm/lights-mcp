@@ -98,7 +98,8 @@ export const LineChartSeriesVerticalAxisTick = (props) => {
       breakdown={breakdown}
       label={firstValue?.[breakdown]}
       countAdId={firstValue?.countAdId}
-      thumbnailUrl={includeThumbnail && firstValue?.thumbnailUrl}
+      thumbnailUrl={firstValue?.thumbnailUrl}
+      includeThumbnail={includeThumbnail}
       showPlaceholder={showPlaceholder}
       onClick={() => openData?.(firstValue)}
       onPointerOver={() => setFocusedKey(dataKey)}

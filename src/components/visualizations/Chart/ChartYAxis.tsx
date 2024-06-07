@@ -1,6 +1,6 @@
 import { AxisLeft, AxisRendererProps, AxisRight, SharedAxisProps } from '@visx/axis';
 import React, { useContext, useEffect, useRef } from 'react';
-import { Dropdown, DropdownProps, FormField, classNames } from '#/packages/ui';
+import { Dropdown, DropdownProps, FormField, classNames, firstLetterUp } from '#/packages/ui';
 import { MetricLabelIcon } from '#/src/components/metrics/MetricsList';
 import { YAxisSettings } from '#/src/components/visualizations/BarChart/AxisSettings';
 import { BarChartContext } from '#/src/components/visualizations/BarChart/BarChartContext';
@@ -173,7 +173,9 @@ export const YAxisSettingsDropdown = React.memo(
               disabledToolTip.current ? '' : 'text-gray-500'
             )}
           >
-            {rest.label}
+            {typeof rest.label === 'string'
+              ? rest.label?.split(' ').map(firstLetterUp).join(' ')
+              : rest.label}
           </span>
         }
       >

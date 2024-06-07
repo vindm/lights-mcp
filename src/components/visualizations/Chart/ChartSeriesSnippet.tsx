@@ -12,6 +12,7 @@ export const ChartSeriesSnippet = React.forwardRef<
     thumbnailUrl?: string;
     color?: string;
     showPlaceholder?: boolean;
+    includeThumbnail?: boolean;
     onPictureClick?(e: React.SyntheticEvent): void;
     onInfoClick?(e: React.SyntheticEvent): void;
   }
@@ -22,6 +23,7 @@ export const ChartSeriesSnippet = React.forwardRef<
     thumbnailUrl,
     countAdId,
     showPlaceholder = false,
+    includeThumbnail = Boolean(thumbnailUrl),
     className,
     onPictureClick,
     onInfoClick,
@@ -36,27 +38,29 @@ export const ChartSeriesSnippet = React.forwardRef<
       className={classNames(
         className,
         'flex shrink-0 items-center gap-2 truncate',
-        thumbnailUrl ? '' : 'flex-wrap'
+        includeThumbnail ? '' : 'flex-wrap'
       )}
     >
       <ChartSeriesSnippetThumbnail
         color={color}
         thumbnailUrl={thumbnailUrl}
+        includeThumbnail={includeThumbnail}
         showPlaceholder={showPlaceholder}
         onClick={onPictureClick}
       />
       <ChartSeriesSnippetInfo
         label={label}
         countAdId={countAdId}
-        breakdown={!thumbnailUrl ? breakdown : null}
+        includeThumbnail={includeThumbnail}
+        breakdown={breakdown}
         showPlaceholder={showPlaceholder}
-        onClick={thumbnailUrl ? onInfoClick : undefined}
+        onClick={includeThumbnail ? onInfoClick : undefined}
       />
     </div>
   );
 });
 export const ChartSeriesSnippetThumbnail = (props) => {
-  const { color, thumbnailUrl, showPlaceholder, className, onClick } = props;
+  const { color, includeThumbnail, thumbnailUrl, showPlaceholder, className, onClick } = props;
 
   return (
     <div
@@ -65,10 +69,10 @@ export const ChartSeriesSnippetThumbnail = (props) => {
         'inline-block relative rounded transition-all',
         `border-[2px] border-solid border-transparent`,
         color ? `border-${color}` : '',
-        !(thumbnailUrl || showPlaceholder) ? `w-full` : ''
+        !(includeThumbnail || showPlaceholder) ? `w-full` : ''
       )}
     >
-      {(thumbnailUrl || showPlaceholder) && (
+      {(includeThumbnail || showPlaceholder) && (
         <Thumbnail
           width={32}
           height={32}

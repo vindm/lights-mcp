@@ -1,5 +1,6 @@
 import classNames from 'classnames';
 import React from 'react';
+import { firstLetterUp } from '#/packages/ui/src/utils/firstLetterUp';
 import { AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
 
 export const AxisHeader: React.FC<{
@@ -25,7 +26,9 @@ export const AxisHeader: React.FC<{
       style={{ height: `${top}px` }}
     >
       {typeof label === 'string' ? (
-        <span className={'text-gray-600 text-[10px] font-medium whitespace-nowrap'}>{label}</span>
+        <span className={'text-gray-600 text-[10px] font-medium whitespace-nowrap'}>
+          {label.split(' ').map(firstLetterUp).join(' ')}
+        </span>
       ) : (
         label
       )}

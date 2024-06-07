@@ -1,5 +1,13 @@
 import React from 'react';
-import { Checkbox, CheckboxProps, Skeleton, Spinner, Tooltip, pluralize } from '#/packages/ui';
+import {
+  Checkbox,
+  CheckboxProps,
+  Skeleton,
+  Spinner,
+  Tooltip,
+  firstLetterUp,
+  pluralize
+} from '#/packages/ui';
 import { getFieldLabel } from '#/src/components/visualizations/useBreakdownLabel';
 import { ModelField } from '#/src/types/ModelField';
 import { ColoredCheckbox, ColoredCheckboxProps } from './ColoredCheckbox';
@@ -58,7 +66,7 @@ export const AllItemsSelectionCheckbox: React.FC<
   }
 > = (props) => {
   const { field, itemsCount, isLoading, onChange, ...rest } = props;
-  const label = getFieldLabel(field);
+  const label = getFieldLabel(field)?.split(' ').map(firstLetterUp).join(' ');
 
   return (
     <div className={'flex gap-x-3 items-center'}>

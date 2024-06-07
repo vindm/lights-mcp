@@ -21,7 +21,6 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     model,
     width,
     height,
-    modelFieldsMap,
     measurementOptions,
     openMedia,
     openData,
@@ -52,14 +51,16 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     selectedColumns,
     setSelectedColumns,
     settingsModel,
-    focusedAxes
+    focusedAxes,
+    adsAccount,
+    modelFieldsMap
   } = useVisualizationData({
     model,
     disabled
   });
 
   const selectedVisualization = model.modelData.config.selectedVisualization;
-  const { adsAccount, setChartType } = model;
+  const { setChartType } = model;
 
   const xColumn = visualization.columns.find(
     (column) => column.propertyName === xAxisColumns?.[0]
