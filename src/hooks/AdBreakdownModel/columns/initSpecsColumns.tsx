@@ -1,4 +1,3 @@
-import { BREAKDOWN_FIELDS } from '#/src/components/filters/AdBreakdownFilter/constants';
 import { columnsDeclaration } from '#/src/hooks/AdBreakdownModel/columns/columnsDeclaration';
 import { InitModelContext } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
 import {
@@ -11,7 +10,7 @@ import {
   AdBreakdownSpecsColumn,
   AxisAssignment
 } from '#/src/types/AdBreakdownModel';
-import { Breakdown } from '#/src/types/Breakdown';
+import { ModelFieldType } from '#/src/types/ModelField';
 
 const clearColumns = ['thumbnailUrl', 'largeThumbnailUrl'];
 
@@ -36,9 +35,13 @@ export const initSpecsColumns = (specs: Partial<AdBreakdownSpecs>, context: Init
     .forEach((column) => appendColumn(columns, column));
 
   if (breakdown) {
-    columns = columns.filter(
-      (column) => !BREAKDOWN_FIELDS.includes(column.propertyName as Breakdown)
-    );
+    columns = columns.filter((column) => {
+      console.log('init inner', modelFieldsMap?.get(column.propertyName)?.fieldType);
+      return ![ModelFieldType.DIMENSION, ModelFieldType.CUSTOM_DIMENSION].includes(
+        modelFieldsMap?.get(column.propertyName)?.fieldType
+      );
+    });
+    console.log('init', columns);
     appendColumn(columns, createBaseColumn(breakdown));
 
     if (shouldIncludeThumbnail(breakdown)) {

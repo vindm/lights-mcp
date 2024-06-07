@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import React, { useCallback, useMemo } from 'react';
 import { classNames } from '#/packages/ui';
 import { MetricLabel, MetricsList, MetricsListItem } from '#/src/components/metrics/MetricsList';
+import { ColorScale } from '#/src/components/visualizations/utils';
 import { useModelFields } from '#/src/hooks/useModelFields';
 import { FieldRenderFormat } from '#/src/types/ModelField';
 import { AdsAccount } from '#/src/types/Workspace';
@@ -61,11 +62,11 @@ const Summary = (props) => {
 };
 
 export const BarChartTooltip: React.FC<{
-  adsAccount: AdsAccount['id'];
+  adsAccountId?: AdsAccount['id'];
   isOpen: boolean;
   includeThumbnail?: boolean;
-  colorScale: (key: string, index: number) => string;
-  position: { x: number; y: number };
+  colorScale: ColorScale;
+  xColorScale: ColorScale;
   tooltipLeft: number;
   tooltipTop: number;
   tooltipData?: BarChartTooltipData;

@@ -28,6 +28,15 @@ export const useModelValue = (props: {
   );
 
   useEffect(() => {
+    setModelValue((prev) =>
+      initSpecs(prev, {
+        workspace,
+        modelFieldsMap
+      })
+    );
+  }, [workspace, modelFieldsMap]);
+
+  useEffect(() => {
     if (!modelDataRef.current && modelData) {
       modelDataRef.current = modelData;
       setModelValue(

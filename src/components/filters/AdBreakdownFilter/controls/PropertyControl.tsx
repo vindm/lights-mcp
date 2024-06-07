@@ -12,8 +12,8 @@ import {
   useSelectItems
 } from '#/packages/ui';
 import { getMeasurementOptions } from '#/src/components/metrics/utils';
-import { useModelFields } from '#/src/hooks/AdBreakdownModel/useModel';
 import { useDimensionsOptions } from '#/src/hooks/useDimensionsOptions';
+import { useModelFields } from '#/src/hooks/useModelFields';
 import type { AdsAccount } from '#/src/types/Workspace';
 
 export const PropertyControl: React.FC<

@@ -1,4 +1,8 @@
-import { Dispatch, SetStateAction, useCallback, useMemo } from 'react';
+import { Dispatch, SetStateAction, useCallback, useEffect, useMemo } from 'react';
+import {
+  getCustomDimensionFields,
+  getDimensionFields
+} from '#/src/components/filters/AdBreakdownFilter/useAdBreakdownFilters';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useModelHashes } from '#/src/hooks/AdBreakdownModel/useModelHashes';
 import { compileRequestParams } from '#/src/hooks/AdBreakdownModel/utils/compileRequestParams';
@@ -70,6 +74,23 @@ export const useModel = (props: {
   const adsAccount = workspace?.adsAccount?.find(
     (acc) => acc.id === value.config.adsAccountId
   ) as AdsAccount;
+
+  useEffect(() => {
+    if (!modelFields) {
+      return;
+    }
+
+    const dimensionFields = getDimensionFields(modelFields);
+
+    if (
+      !dimensionFields.some((field) => field.propertyName === value.config.breakdown) &&
+      !getCustomDimensionFields(modelFields).some(
+        (field) => field.propertyName === value.config.breakdown
+      )
+    ) {
+      model.setBreakdown(dimensionFields[0].propertyName);
+    }
+  }, [modelFields]);
 
   return useMemo<AdBreakdownModel>(() => {
     return {

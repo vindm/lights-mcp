@@ -1,4 +1,3 @@
-import { BREAKDOWN_FIELDS } from '#/src/components/filters/AdBreakdownFilter/constants';
 import { InitModelContext } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
 import { shouldIncludeThumbnail } from '#/src/hooks/AdBreakdownModel/utils';
 import {
@@ -17,8 +16,8 @@ import {
   AdBreakdownSpecsColumn,
   AxisAssignment
 } from '#/src/types/AdBreakdownModel';
-import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
+import { ModelFieldType } from '#/src/types/ModelField';
 import { getTimeBucketByRangeType } from '#/src/utils/date/getTimeBucketByRangeType';
 
 export const buildVisualization = (
@@ -71,7 +70,10 @@ export const buildVisualization = (
 
   if (breakdown) {
     columns = columns.filter(
-      (column) => !BREAKDOWN_FIELDS.includes(column.propertyName as Breakdown)
+      (column) =>
+        ![ModelFieldType.DIMENSION, ModelFieldType.CUSTOM_DIMENSION].includes(
+          modelFieldsMap?.get(column.propertyName)?.fieldType
+        )
     );
 
     visualizationDeclaration &&

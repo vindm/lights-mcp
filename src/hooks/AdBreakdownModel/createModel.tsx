@@ -61,7 +61,9 @@ export function createModel(
           ...modelData.config,
           adsAccountId,
           selectedRows: undefined,
-          sort: clearSort(modelData.config)
+          sort: clearSort(modelData.config),
+          filters: [],
+          breakdown: null
         }
       }));
     },
