@@ -1,5 +1,5 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Button, Dropdown, DropdownProps, classNames } from '#/packages/ui';
 import { AdBreakdownFilterCondition } from '#/src/components/filters/AdBreakdownFilter/AdBreakdownFilterCondition';
 import { useFilterConditionsLabels } from '#/src/components/filters/AdBreakdownFilter/AdBreakdownFilterLabel';
@@ -25,6 +25,7 @@ export const DimensionValueRuleFilters: React.FC<
     isValid,
     isSubmitted,
     isSubmitting,
+    isLoading,
     watch,
     control,
     addCondition,
@@ -34,10 +35,13 @@ export const DimensionValueRuleFilters: React.FC<
   } = useAdBreakdownFilters({
     adsAccountId,
     value,
-    onChange: async (filter) => {
-      await onChange({ ...filter, adAccountId: adsAccountId });
-      setIsOpen(false);
-    }
+    onChange: useCallback(
+      async (filter) => {
+        await onChange({ ...filter, adAccountId: adsAccountId });
+        setIsOpen(false);
+      },
+      [onChange, adsAccountId]
+    )
   });
 
   const { operator, rules } = useFilterConditionsLabels({ value, adsAccountId });
@@ -51,6 +55,8 @@ export const DimensionValueRuleFilters: React.FC<
       placement={'bottom start'}
       withChevron={false}
       open={isOpen}
+      isLoading={isLoading}
+      disabled={disabled || isLoading}
       onOpenChange={(isOpen) => {
         if (!isOpen) {
           cancelChanges();
@@ -61,7 +67,7 @@ export const DimensionValueRuleFilters: React.FC<
         appliedFilters === 0 ? (
           <span className={isOpen ? 'text-white' : 'text-gray-500'}>Select filters</span>
         ) : (
-          <div className={classNames('space-y-1.5 text-start')}>
+          <div className={classNames('space-y-1.5 text-start leading-[14px]')}>
             {rules.map((rule, i) => (
               <div key={i} className={'flex space-x-1'}>
                 <span className={'w-10 shrink-0 text-end'}>{i === 0 ? 'Where' : operator}</span>

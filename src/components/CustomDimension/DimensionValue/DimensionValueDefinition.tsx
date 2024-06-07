@@ -1,9 +1,10 @@
 import React from 'react';
 import { useFieldArray } from 'react-hook-form';
 import { FormField, TextInput } from '#/packages/ui';
-import { RemoveFieldButton } from '../RemoveFieldButton';
-import { AddRuleButton, DimensionValueRule } from './DimensionValueRule';
+import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { DimensionValueContainer } from './DimensionValueContainer';
+import { AddRuleButton, DimensionValueRule } from './DimensionValueRule';
+import { RemoveFieldButton } from '../RemoveFieldButton';
 
 const valueErrors = {
   required: 'Please type in a value',
@@ -11,7 +12,20 @@ const valueErrors = {
 };
 
 export function DimensionValueDefinition(props) {
-  const { control, index, errors, invalidNames, referenceValue, register, watch, remove } = props;
+  const {
+    control,
+    index,
+    errors,
+    invalidNames,
+    referenceValue,
+    setValue,
+    resetField,
+    register,
+    watch,
+    remove
+  } = props;
+
+  const [workspace] = useWorkspace();
 
   const {
     fields,
@@ -23,10 +37,7 @@ export function DimensionValueDefinition(props) {
   });
 
   const watchedName = watch(`expressions.${index}.groupName`);
-
-  const defaultRule = {
-    // adAccountId: workspace?.adsAccount?.[0]?.id
-  };
+  const rules = watch(`expressions.${index}.rules`);
 
   return (
     <DimensionValueContainer id={watchedName} referenceValue={referenceValue}>
@@ -62,7 +73,15 @@ export function DimensionValueDefinition(props) {
         label='Rules'
         id={'rules'}
         helpText={<DefinitionRulesTip />}
-        action={<AddRuleButton onClick={() => append(defaultRule)} />}
+        action={
+          <AddRuleButton
+            onClick={() => {
+              append({
+                adAccountId: rules[rules.length - 1]?.adAccountId || workspace?.adsAccount?.[0]?.id
+              });
+            }}
+          />
+        }
       >
         <div>
           {fields.map((it, ruleIndex) => {
@@ -80,6 +99,8 @@ export function DimensionValueDefinition(props) {
                   watch={watch}
                   control={control}
                   remove={removeRule}
+                  setValue={setValue}
+                  resetField={resetField}
                 />
               </FormField>
             );

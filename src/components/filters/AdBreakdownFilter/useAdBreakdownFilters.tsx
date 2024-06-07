@@ -7,21 +7,49 @@ import {
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownSpecsFilterCondition } from '#/src/types/AdBreakdownModel';
-import { FieldRenderFormat, ModelField } from '#/src/types/ModelField';
+import { FieldRenderFormat, ModelField, ModelFieldType } from '#/src/types/ModelField';
 import { AdsAccount } from '#/src/types/Workspace';
-import { BREAKDOWN_FIELDS } from './constants';
 import { STRING_COMPARISON } from './enums';
 
-const defaultValue: AdBreakdownSpecsFilter = {
-  operator: 'AND',
-  conditions: [
-    {
-      propertyName: BREAKDOWN_FIELDS[0],
-      operator: STRING_COMPARISON.EQUALS,
-      value: ''
-    }
-  ]
+export const getAdBreakdownFiltersDefaultValue = (
+  modelFields?: ModelField[]
+): AdBreakdownSpecsFilter => {
+  return {
+    operator: 'AND',
+    conditions: [
+      {
+        propertyName: getDimensionFields(modelFields)[0]?.propertyName || '',
+        operator: STRING_COMPARISON.EQUALS,
+        value: ''
+      }
+    ]
+  };
 };
+
+export const getDimensionFields = (modelFields?: ModelField[]) => {
+  return (
+    modelFields?.filter((field) => field.visible && field.fieldType === ModelFieldType.DIMENSION) ||
+    []
+  );
+};
+export const getCustomDimensionFields = (modelFields?: ModelField[]) => {
+  return (
+    modelFields?.filter(
+      (field) => field.visible && field.fieldType === ModelFieldType.CUSTOM_DIMENSION
+    ) || []
+  );
+};
+export const getMeasurementFields = (modelFields?: ModelField[]) => {
+  return (
+    modelFields?.filter(
+      (field) =>
+        field.visible &&
+        field.fieldType !== ModelFieldType.CUSTOM_DIMENSION &&
+        field.fieldType !== ModelFieldType.DIMENSION
+    ) || []
+  );
+};
+
 const parsersByRenderFormat: Partial<
   Record<FieldRenderFormat, (value: AdBreakdownSpecsFilterCondition['value']) => any>
 > = {
@@ -32,12 +60,16 @@ const formattersByRenderFormat: Partial<
 > = {
   [FieldRenderFormat.PERCENTAGE]: formatPercentageValue
 };
-const parseValue = (props: { value?: AdBreakdownSpecsFilter; modelFields?: ModelField[] }) => {
-  const { value, modelFields = [] } = props;
+const parseValue = (props: {
+  value?: AdBreakdownSpecsFilter;
+  modelFields?: ModelField[];
+  defaultValue?: AdBreakdownSpecsFilter;
+}) => {
+  const { value, modelFields = [], defaultValue } = props;
 
   return {
     ...(value || {}),
-    conditions: (value?.conditions || []).map((condition) => {
+    conditions: (value?.conditions || defaultValue?.conditions || []).map((condition) => {
       const field = modelFields.find(
         (modelField) => modelField.propertyName === condition.propertyName
       );
@@ -79,14 +111,17 @@ export const useAdBreakdownFilters = (props: {
 }) => {
   const { value, adsAccountId, onChange } = props;
 
-  const { data: modelFields } = useModelFieldsQuery(adsAccountId);
+  const { data: modelFields, isLoading } = useModelFieldsQuery(adsAccountId);
+
+  const adBreakdownFiltersDefaultValue = getAdBreakdownFiltersDefaultValue(modelFields);
 
   const normalizedValue = useMemo(
     () =>
       value &&
       parseValue({
         value,
-        modelFields
+        modelFields,
+        defaultValue: adBreakdownFiltersDefaultValue
       }),
     [value, modelFields]
   );
@@ -101,12 +136,14 @@ export const useAdBreakdownFilters = (props: {
   } = useForm<AdBreakdownSpecsFilter>({
     defaultValues: useMemo(
       () => ({
-        ...defaultValue,
+        ...adBreakdownFiltersDefaultValue,
         ...(normalizedValue || {})
       }),
-      [defaultValue, normalizedValue]
+      [adBreakdownFiltersDefaultValue, normalizedValue]
     )
   });
+
+  const fields: AdBreakdownSpecsFilterCondition[] = watch('conditions');
 
   const { append, remove } = useFieldArray({
     control,
@@ -114,15 +151,15 @@ export const useAdBreakdownFilters = (props: {
   });
 
   const addCondition = useCallback(() => {
-    const fields: AdBreakdownSpecsFilterCondition[] = watch('conditions');
     const lastField = fields[fields.length - 1];
 
     append({
-      propertyName: lastField?.propertyName || BREAKDOWN_FIELDS[0],
+      propertyName:
+        lastField?.propertyName || adBreakdownFiltersDefaultValue.conditions[0].propertyName,
       operator: lastField?.operator || STRING_COMPARISON.EQUALS,
       value: ''
     } as AdBreakdownSpecsFilterCondition);
-  }, []);
+  }, [fields, adBreakdownFiltersDefaultValue]);
 
   const removeCondition = useCallback(
     (index: number) => {
@@ -143,10 +180,10 @@ export const useAdBreakdownFilters = (props: {
 
   const cancelChanges = useCallback(() => {
     reset({
-      ...defaultValue,
+      ...adBreakdownFiltersDefaultValue,
       ...(normalizedValue || {})
     });
-  }, [normalizedValue]);
+  }, [normalizedValue, adBreakdownFiltersDefaultValue]);
 
   useEffect(() => {
     cancelChanges();
@@ -156,6 +193,7 @@ export const useAdBreakdownFilters = (props: {
     isValid,
     isSubmitted,
     isSubmitting,
+    isLoading,
     watch,
     control,
     register,

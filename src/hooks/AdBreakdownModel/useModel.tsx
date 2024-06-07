@@ -1,6 +1,5 @@
 import { Dispatch, SetStateAction, useCallback, useMemo } from 'react';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { useVisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
 import { useModelHashes } from '#/src/hooks/AdBreakdownModel/useModelHashes';
 import { compileRequestParams } from '#/src/hooks/AdBreakdownModel/utils/compileRequestParams';
 import {

@@ -1,20 +1,28 @@
-import React, { Suspense } from 'react';
+import { DefaultError, HydrationBoundary, dehydrate } from '@tanstack/react-query';
+import { AxiosError } from 'axios/index';
 import type { Metadata, ResolvingMetadata } from 'next';
-import { DefaultError, dehydrate, HydrationBoundary } from '@tanstack/react-query';
-import getQueryClient from '#/src/utils/getQueryClient';
+import React, { Suspense } from 'react';
 import { serverFetch } from '#/src/api/serverFetch';
+import { getSessionWorkspace } from '#/src/api/session/workspace';
 import {
-  getModelFieldsQueryKey,
-  getModelFieldsQueryUrl,
-  ModelFieldsQueryKey
-} from '#/src/queries/useModelFieldsQuery';
-import type { ModelField } from '#/src/types/ModelField';
-import type { ContentItemByPublicKey } from '#/src/types/ContentItem';
+  AdAccountsQueryKey,
+  getAdAccountsQueryKey,
+  getAdAccountsQueryUrl
+} from '#/src/queries/useAdAccountsQuery';
 import {
   ContentItemByPublicKeyQueryKey,
   getContentItemByPublicKeyQueryKey,
   getContentItemByPublicKeyQueryUrl
 } from '#/src/queries/useContentItemByPublicKeyQuery';
+import {
+  ModelFieldsQueryKey,
+  getModelFieldsQueryKey,
+  getModelFieldsQueryUrl
+} from '#/src/queries/useModelFieldsQuery';
+import type { ContentItemByPublicKey } from '#/src/types/ContentItem';
+import type { ModelField } from '#/src/types/ModelField';
+import { AdsAccount } from '#/src/types/Workspace';
+import getQueryClient from '#/src/utils/getQueryClient';
 import { PublicReport } from './report';
 
 type PageProps = {
@@ -44,6 +52,16 @@ export default async function PublicReportPage(props: PageProps) {
   const key = props.params.key;
 
   let publicReportData = null;
+
+  const { workspace } = await getSessionWorkspace(queryClient);
+
+  if (workspace) {
+    // ad accounts
+    await queryClient.prefetchQuery<AdsAccount[], AxiosError, AdsAccount[], AdAccountsQueryKey>({
+      queryKey: getAdAccountsQueryKey(workspace.id),
+      queryFn: ({ queryKey }) => serverFetch(getAdAccountsQueryUrl(queryKey[1]))
+    });
+  }
 
   try {
     publicReportData = await queryClient.fetchQuery<
