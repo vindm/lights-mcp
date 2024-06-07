@@ -42,7 +42,7 @@ export const ComparisonOperatorControl: React.FC<
   const { modelFields } = useModelFields(adsAccountId);
 
   const isMetricField = getDimensionFields(modelFields).some(
-    (field) => field.propertyName === propertyName
+    (field) => field.renderFormat != 'STRING'
   );
 
   const operatorOptions =
