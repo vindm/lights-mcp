@@ -32,7 +32,7 @@ const Summary = (props) => {
           'flex items-center gap-x-4 justify-between truncate transition-all text-xs text-gray-700'
         )}
       >
-        <MetricLabel className={'grow whitespace-nowrap font-medium'} name={'% of Total'} />
+        <MetricLabel className={'grow whitespace-nowrap font-medium'} name={'Of Total'} />
         <span className={'ml-3 truncate font-semibold'}>
           {formatValueShort(diffFromTotal, FieldRenderFormat.PERCENTAGE)}
         </span>
@@ -43,11 +43,11 @@ const Summary = (props) => {
           'flex items-center gap-x-4 justify-between truncate transition-all text-xs text-gray-700'
         )}
       >
-        <MetricLabel className={'grow whitespace-nowrap font-medium'} name={'Vs. Average'} />
+        <MetricLabel className={'grow whitespace-nowrap font-medium'} name={'From Average'} />
         <span className={'ml-3 truncate font-semibold'}>
           <span
             className={
-              (field?.name.startsWith('cost') ? diffFromAverage < 0 : diffFromAverage > 0)
+              (field?.name.startsWith('cost') ? diffFromAverage <= 0 : diffFromAverage > 0)
                 ? 'text-green-700'
                 : 'text-red-700'
             }

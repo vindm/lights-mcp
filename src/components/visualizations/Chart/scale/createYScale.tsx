@@ -73,13 +73,14 @@ export const createYScale = (props: {
 
   let scale;
 
-  if (scaleType === 'clustered') {
-    scale = scaleCluster({
-      numTicks,
-      domain: [0, ...values],
-      range: [yMax, 0]
-    });
-  } else if (scaleType === 'log') {
+  // if (false && scaleType === 'clustered') {
+  //   scale = scaleCluster({
+  //     numTicks,
+  //     domain: [0, ...values],
+  //     range: [yMax, 0]
+  //   });
+  // } else
+  if (scaleType === 'log') {
     scale = scaleLog<number>({
       nice: true,
       round: true,

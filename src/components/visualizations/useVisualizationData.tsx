@@ -39,7 +39,8 @@ const getState = (model: AdBreakdownModel, type: ChartType) => {
 
   state.selectedRows = model.modelData.config.selectedRows || undefined;
   state.loadedBreakdown = model.modelData.config.breakdown;
-  state.includeThumbnail = model.includeThumbnail();
+  state.includeThumbnail = model.includeThumbnail;
+
   state.visualization = getVisualizationConfig(model.modelData, type);
 
   const tableColumns = model.modelData.columns.map((column) => column.propertyName);
@@ -108,7 +109,7 @@ export const useVisualizationData = (props: {
     selectedVisualization: type,
     visualization: state.visualization,
     setVisualizationConfig: model.setVisualizationConfig,
-    adsAccountId: model.modelData.config?.adsAccountId
+    modelFields: model.modelFields
   });
 
   useEffect(() => {

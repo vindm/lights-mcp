@@ -131,9 +131,12 @@ export default function AdvancedBarGroup<
         x0: x0Scale(x0(group))!,
         width: barWidth,
         summary: {
-          totals: keys.reduce((acc, key) => ({ ...acc, [key]: group[key] / totals[key] }), {}),
+          totals: keys.reduce(
+            (acc, key) => ({ ...acc, [key]: totals[key] && group[key] / totals[key] }),
+            {}
+          ),
           averages: keys.reduce((acc, key) => {
-            return { ...acc, [key]: (group[key] - averages[key]) / averages[key] };
+            return { ...acc, [key]: averages[key] && (group[key] - averages[key]) / averages[key] };
           }, {})
         },
         barStacks: keyGroups.map((keyGroup, j) => {
@@ -155,9 +158,8 @@ export default function AdvancedBarGroup<
 
           const bars = keyGroup.map((key, k) => {
             const scale = yScale[key];
-            const normalizedScale = scale
-              ?.copy()
-              .range([scale.range()[0] + extra, scale.range()[1]]);
+            const normalizedScale =
+              scale?.copy?.().range([scale.range()[0] + extra, scale.range()[1]]) || scale;
 
             const value = group[key] || 0;
             const scaledY = scale?.(value) || 0;

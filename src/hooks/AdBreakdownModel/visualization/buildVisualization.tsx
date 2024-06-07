@@ -35,11 +35,13 @@ export const buildVisualization = (
   const visualizationDeclaration = visualizationConfigs[visualizationType];
 
   const clearColumns = [
-    'dateStart',
+    visualizationType === ChartType.LINE || visualizationType === ChartType.LINE_STACKED
+      ? ''
+      : 'dateStart',
     'thumbnailUrl',
     'largeThumbnailUrl',
     breakdown === 'assetType' && visualizationType !== ChartType.GALLERY ? null : 'assetType'
-  ];
+  ].filter(Boolean);
 
   let columns = (
     visualization?.columns ||
@@ -72,6 +74,7 @@ export const buildVisualization = (
     columns = columns.filter((column) => {
       return (
         column.propertyName === 'dateStart' ||
+        column.propertyName === 'countAdId' ||
         !modelFieldsMap ||
         ![ModelFieldType.DIMENSION, ModelFieldType.CUSTOM_DIMENSION].includes(
           modelFieldsMap?.get(column.propertyName)?.fieldType
@@ -82,7 +85,7 @@ export const buildVisualization = (
     visualizationDeclaration &&
       appendColumn(columns, createColumn(breakdown, visualizationDeclaration?.breakdownAxis));
 
-    if (shouldIncludeThumbnail(breakdown)) {
+    if (shouldIncludeThumbnail(breakdown, modelFieldsMap)) {
       appendColumn(columns, createSeriesAxisColumn('thumbnailUrl'));
 
       if (visualizationType === ChartType.GALLERY) {
@@ -95,6 +98,12 @@ export const buildVisualization = (
     }
   }
 
+  columns = (Object.entries(visualizationDeclaration?.axes || {}) as [AxisAssignment, AxisDecl][])
+    .reduce<
+      AdBreakdownSpecsColumn[]
+    >((acc, [axis]) => [...acc, ...getVisualizationAxisColumns(columns, axis)], [])
+    .filter((column) => column && (!modelFieldsMap || modelFieldsMap.has(column.propertyName)));
+
   const config = initVisualizationConfig({
     config: visualization?.config,
     columns,
@@ -103,18 +112,6 @@ export const buildVisualization = (
     modelFieldsMap,
     visualizationType
   });
-
-  columns = (
-    Object.entries(visualizationDeclaration?.axes || {}) as [AxisAssignment, AxisDecl][]
-  ).reduce<AdBreakdownSpecsColumn[]>(
-    (acc, [axis]) => [
-      ...acc,
-      ...getVisualizationAxisColumns(columns, axis).filter(
-        (column) => column && (!modelFieldsMap || modelFieldsMap.has(column.propertyName))
-      )
-    ],
-    []
-  );
 
   return {
     columns,

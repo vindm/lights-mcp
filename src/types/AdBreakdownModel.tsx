@@ -101,7 +101,7 @@ export interface AdBreakdownModel extends AdBreakdownModelSetters {
   modelData: AdBreakdownSpecs;
   modelFields?: ModelField[];
   modelFieldsMap?: ModelFieldsMap;
-  includeThumbnail(): boolean;
+  includeThumbnail: boolean;
   getAxisColumns(axis: AxisAssignment, viz?: ChartType): AdBreakdownSpecsColumn[];
   compileDynamicResultRequestBody(
     viz: ChartType,
@@ -114,8 +114,6 @@ export interface AdBreakdownModel extends AdBreakdownModelSetters {
   tableConfigHashWithoutPageNumber: number;
   visualizationConfigHash: number;
   visualizationConfigHashWithoutSelectedRows: number;
-
-  focusedAxes: VisualizationFocusedAxesState;
 }
 
 export interface AdBreakdownModelSetters {

@@ -3,7 +3,6 @@ import { scaleTypeOptions } from '#/src/components/visualizations/Chart/settings
 import { getVisualizationAxisColumns } from '#/src/hooks/AdBreakdownModel/visualization/axisColumns';
 import { createAxisKeyOptions } from '#/src/hooks/AdBreakdownModel/visualization/createAxisKeyOptions';
 import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
-import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import {
   AdBreakdownChartSettingsModel,
   AxisConfig,
@@ -12,23 +11,21 @@ import {
 } from '#/src/types/AdBreakdownChartSettingsModel';
 import {
   AdBreakdownModel,
-  AdBreakdownSpecs,
   AdBreakdownSpecsVisualization,
   AxisAssignment,
   AxisAssignmentGroup
 } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
+import { ModelField } from '#/src/types/ModelField';
 
 export const useChartSettingsModel = (props: {
   selectedVisualization: ChartType;
   visualization: AdBreakdownSpecsVisualization;
-  adsAccountId: AdBreakdownSpecs['config']['adsAccountId'];
+  modelFields?: ModelField[];
   setVisualizationConfig: AdBreakdownModel['setVisualizationConfig'];
 }): AdBreakdownChartSettingsModel => {
-  const { visualization, selectedVisualization, adsAccountId, setVisualizationConfig } = props;
+  const { visualization, selectedVisualization, modelFields, setVisualizationConfig } = props;
   const { config = {} as AxisConfig, columns } = visualization;
-
-  const { data: modelFields } = useModelFieldsQuery(adsAccountId);
 
   const yColumns = useMemo(() => getVisualizationAxisColumns(columns, AxisAssignment.Y), [columns]);
   const yKeyOptions = useMemo(

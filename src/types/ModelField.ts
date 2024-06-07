@@ -26,6 +26,8 @@ export interface ModelField {
   sql: string;
   visible: boolean;
   renderFormat: FieldRenderFormat;
+
+  includeThumbnail?: boolean;
 }
 
 export enum ModelFieldType {

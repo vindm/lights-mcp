@@ -30,6 +30,12 @@ export const buildVisualizationAxisKeys = (props: {
   return groupedAxisKeys;
 };
 
+const filterKeys = (keys?: string[], modelFieldsMap?: ModelFieldsMap) => {
+  const filtered = keys?.filter((key) => !modelFieldsMap || modelFieldsMap?.has(key));
+
+  return filtered?.length ? filtered : null;
+};
+
 const initYConfig = (
   visualizationType: ChartType,
   config: AxisConfig | undefined,
@@ -46,14 +52,18 @@ const initYConfig = (
 
   const axisConfig = config?.[AxisAssignment.Y];
   const finalConfig = visualizationDeclaration?.axes[AxisAssignment.Y].sides.reduce(
-    (acc, axisGroup) => ({
-      ...acc,
-      [axisGroup]: {
-        keys: axisConfig?.[axisGroup]?.keys ?? (groupedKeys[axisGroup] || []),
-        scale: axisConfig?.[axisGroup]?.scale ?? AxisScaleType.LINEAR,
-        guidelines: axisConfig?.[axisGroup]?.guidelines ?? true
-      }
-    }),
+    (acc, axisGroup) => {
+      return {
+        ...acc,
+        [axisGroup]: {
+          keys:
+            filterKeys(axisConfig?.[axisGroup]?.keys, modelFieldsMap) ??
+            (groupedKeys[axisGroup] || []),
+          scale: axisConfig?.[axisGroup]?.scale ?? AxisScaleType.LINEAR,
+          guidelines: axisConfig?.[axisGroup]?.guidelines ?? true
+        }
+      };
+    },
     {}
   );
 
@@ -80,7 +90,9 @@ const initXConfig = (
     (acc, axisGroup) => ({
       ...acc,
       [axisGroup]: {
-        keys: axisConfig?.[axisGroup]?.keys ?? (groupedKeys[axisGroup] || []),
+        keys:
+          filterKeys(axisConfig?.[axisGroup]?.keys, modelFieldsMap) ??
+          (groupedKeys[axisGroup] || []),
         // visualizationType === ChartType.LINE
         //   ? [breakdown, 'dateStart']
         //   : axisConfig?.[axisGroup]?.keys ?? (groupedKeys[axisGroup] || []),
@@ -115,7 +127,9 @@ const initSeriesConfig = (
     (acc, axisGroup) => ({
       ...acc,
       [axisGroup]: {
-        keys: axisConfig?.[axisGroup]?.keys ?? (groupedKeys[axisGroup] || []),
+        keys:
+          filterKeys(axisConfig?.[axisGroup]?.keys, modelFieldsMap) ??
+          (groupedKeys[axisGroup] || []),
         scale: axisConfig?.[axisGroup]?.scale ?? AxisScaleType.LINEAR,
         guidelines: axisConfig?.[axisGroup]?.guidelines ?? false,
         thumbnails: axisConfig?.[axisGroup]?.thumbnails ?? includeThumbnail

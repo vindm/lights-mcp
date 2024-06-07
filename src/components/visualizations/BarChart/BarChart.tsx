@@ -4,6 +4,7 @@ import { ChartLayout } from '#/src/components/visualizations/Chart/ChartLayout';
 import type { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import { ChartType } from '#/src/types/ChartType';
 import { AxesSettings } from './AxisSettings';
 import { MeasurementsSelect } from './MeasurementsSelect';
 import { useVisualizationData } from '../useVisualizationData';
@@ -53,11 +54,10 @@ export const BarChart = (
     disabled
   });
 
-  const { modelFieldsMap, setChartType } = model;
+  const { modelData, adsAccount, modelFieldsMap, setChartType } = model;
 
-  const modelColumns = model.modelData.columns;
-  const selectedVisualization = model.modelData.config.selectedVisualization;
-  const adsAccount = model.adsAccount;
+  const modelColumns = modelData.columns;
+  const selectedVisualization = modelData.config.selectedVisualization;
 
   const { rowColorScale, columnColorScale } = useVisualizationColorScales({
     selectedRows,
@@ -89,10 +89,10 @@ export const BarChart = (
       settingsComponent={AxesSettings}
       chartOptions={
         <MeasurementsSelect
-          allColumns={model.modelData.columns}
+          allColumns={modelColumns}
           value={selectedColumns}
           options={measurementOptions}
-          onChange={setSelectedColumns}
+          onChange={(v) => setSelectedColumns(v)}
           colorScale={columnColorScale}
         />
       }

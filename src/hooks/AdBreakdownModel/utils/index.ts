@@ -1,6 +1,6 @@
 import { objectHash } from '#/packages/ui/src/utils/objectHash';
 import { modelDefaultSort } from '#/src/hooks/AdBreakdownModel/utils/modelDefaultSort';
-import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
+import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
@@ -9,14 +9,12 @@ export const getSpecsHash = (specs: Partial<AdBreakdownSpecs>) =>
   objectHash({
     config: specs.config,
     columns: specs.columns,
-    visualization: specs.visualization
-    // visualizations: specs.visualizations
+    visualization: specs.visualization,
+    visualizations: specs.visualizations
   });
 
-export const shouldIncludeThumbnail = (breakdown: Breakdown) =>
-  [Breakdown.AD_ID, Breakdown.AD_NAME, Breakdown.VIDEO_ASSET, Breakdown.IMAGE_ASSET].includes(
-    breakdown
-  );
+export const shouldIncludeThumbnail = (breakdown: Breakdown, modelFieldsMap?: ModelFieldsMap) =>
+  modelFieldsMap?.get(breakdown)?.includeThumbnail || false;
 
 export const clearSort = (
   config: AdBreakdownSpecs['config'],

@@ -40,10 +40,9 @@ export const initSpecsColumns = (specs: Partial<AdBreakdownSpecs>, context: Init
         modelFieldsMap?.get(column.propertyName)?.fieldType
       );
     });
-    console.log('init', columns);
     appendColumn(columns, createBaseColumn(breakdown));
 
-    if (shouldIncludeThumbnail(breakdown)) {
+    if (shouldIncludeThumbnail(breakdown, modelFieldsMap)) {
       appendColumn(columns, createBaseColumn('thumbnailUrl'));
     }
   }

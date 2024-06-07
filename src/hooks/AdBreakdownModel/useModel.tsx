@@ -41,10 +41,7 @@ export const useModel = (props: {
 
   const hashes = useModelHashes(value);
 
-  const includeThumbnail = useCallback(
-    () => shouldIncludeThumbnail(value.config.breakdown),
-    [value.config.breakdown]
-  );
+  const includeThumbnail = shouldIncludeThumbnail(value.config.breakdown, modelFieldsMap);
 
   const getModelAxisColumns = useCallback(
     (

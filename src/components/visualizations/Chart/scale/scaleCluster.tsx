@@ -6,6 +6,8 @@ export const scaleCluster = (props: { domain: number[]; numTicks: number; range:
 
   const domain = [...initialDomain].sort((a, b) => a - b).filter((tick) => tick !== 0);
 
+  console.log({ initialDomain, domain });
+
   const clustersConfig = new Array(numTicks).fill(0).map((v, i) => i);
   const breakpointScale = d3ScaleCluster().domain(domain).range(clustersConfig);
   const breakpoints: number[] = breakpointScale.clusters();

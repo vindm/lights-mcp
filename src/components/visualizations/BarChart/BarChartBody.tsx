@@ -118,6 +118,8 @@ export const BarChartBody: React.FC<
                   });
                 };
 
+                console.log({ barGroups });
+
                 return (
                   <g
                     key={barGroup.key}

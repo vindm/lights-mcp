@@ -73,7 +73,7 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
   const setAxisColumns = model.setVisualizationColumns;
   const getAxisColumns = model.getAxisColumns;
   const setSelectedRows = model.setSelectedRows;
-  const includeThumbnail = model.includeThumbnail();
+  const includeThumbnail = model.includeThumbnail;
 
   const selectedColumns = useMemo(
     () => getAxisColumns(AxisAssignment.Y).map((col) => col.propertyName),
