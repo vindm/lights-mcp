@@ -13,6 +13,7 @@ export const DateRangeLabel: React.FC<{
   timeRangeType: TIME_RANGE_TYPE;
 }> = (props) => {
   const { start, end, timeRangeType } = props;
+  console.log('START', start);
 
   const { locale } = useLocale();
   const inited = useComponentInitialized();

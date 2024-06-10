@@ -3,17 +3,17 @@ import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 
 export const PERIOD_CONFIG_BY_RANGE_TYPE = {
   [TIME_RANGE_TYPE.CUSTOM]: null,
-  [TIME_RANGE_TYPE.LAST_7_DAYS]: { target: 'now', days: 7 },
-  [TIME_RANGE_TYPE.LAST_14_DAYS]: { target: 'now', days: 14 },
-  [TIME_RANGE_TYPE.LAST_30_DAYS]: { target: 'now', days: 30 },
-  [TIME_RANGE_TYPE.LAST_90_DAYS]: { target: 'now', days: 90 },
-  [TIME_RANGE_TYPE.PREVIOUS_WEEK]: { target: 'week', days: 7 },
-  [TIME_RANGE_TYPE.PREVIOUS_MONTH]: { target: 'month', days: 30 }
+  [TIME_RANGE_TYPE.LAST_7_DAYS]: { target: 'now', days: 6 },
+  [TIME_RANGE_TYPE.LAST_14_DAYS]: { target: 'now', days: 13 },
+  [TIME_RANGE_TYPE.LAST_30_DAYS]: { target: 'now', days: 29 },
+  [TIME_RANGE_TYPE.LAST_90_DAYS]: { target: 'now', days: 89 },
+  [TIME_RANGE_TYPE.PREVIOUS_WEEK]: { target: 'week', days: 6 },
+  [TIME_RANGE_TYPE.PREVIOUS_MONTH]: { target: 'month', days: -1 }
 };
 
 export const createPeriodFromRangeType = (timeRangeType: TIME_RANGE_TYPE) => {
-  const now = today(getLocalTimeZone());
-  const lastWeek = startOfWeek(now, 'en-US');
+  const now = today(getLocalTimeZone()).subtract({ days: 1 });
+  const lastWeek = startOfWeek(now, 'en-US').subtract({ days: 1 });
   const lastMonth = startOfMonth(now).subtract({ days: 1 });
 
   const config = PERIOD_CONFIG_BY_RANGE_TYPE[timeRangeType];
@@ -26,6 +26,16 @@ export const createPeriodFromRangeType = (timeRangeType: TIME_RANGE_TYPE) => {
         : config?.target === 'month'
           ? lastMonth
           : null;
+
+  if (config?.target == 'month') {
+    // special case. Month needs to go from start to stop
+    return (
+      target && {
+        start: startOfMonth(target).toString(),
+        end: target.toString()
+      }
+    );
+  }
 
   return (
     target && {
