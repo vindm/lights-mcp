@@ -1,5 +1,5 @@
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import type { AdsAccount } from '#/src/types/Workspace';
+import { AdsAccount } from '#/src/types/AdsAccount';
 
 export interface ContentItem {
   id: string;

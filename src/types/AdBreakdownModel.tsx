@@ -1,10 +1,10 @@
 import { VisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
 import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { AxisConfig } from '#/src/types/AdBreakdownChartSettingsModel';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
 import { ModelField } from '#/src/types/ModelField';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
-import { AdsAccount } from '#/src/types/Workspace';
 import type { Breakdown } from './Breakdown';
 import { ChartType } from './ChartType';
 

@@ -43,6 +43,8 @@ export const LineChartTooltip = (props) => {
         })
       : format(tooltipData?.[xKey], 'EEE MMM dd, yyyy'));
 
+  console.log(tooltipData?.thumbnailUrl);
+
   return (
     <ChartTooltip
       isOpen={tooltipOpen}

@@ -3,7 +3,7 @@ import React from 'react';
 import { Alert, AlertProps } from '#/packages/ui';
 import { ReauthenticateButton } from '#/src/components/DataSources/DataSourceExpired';
 import { useAdAccountsQuery } from '#/src/queries/useAdAccountsQuery';
-import { AdsAccount } from '#/src/types/Workspace';
+import { AdsAccount } from '#/src/types/AdsAccount';
 
 export const ReportAccountSessionExpiredAlert: React.FC<
   Omit<AlertProps, 'children'> & {

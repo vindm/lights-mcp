@@ -7,8 +7,8 @@ import {
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownSpecsFilterCondition } from '#/src/types/AdBreakdownModel';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import { FieldRenderFormat, ModelField, ModelFieldType } from '#/src/types/ModelField';
-import { AdsAccount } from '#/src/types/Workspace';
 import { STRING_COMPARISON } from './enums';
 
 export const getAdBreakdownFiltersDefaultValue = (

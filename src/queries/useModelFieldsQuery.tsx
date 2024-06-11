@@ -1,8 +1,8 @@
 import { UseQueryResult, useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import httpClient from '#/src/api/backendHttpClient';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import { ModelField } from '#/src/types/ModelField';
-import { AdsAccount } from '#/src/types/Workspace';
 
 export type ModelFieldsQueryKey = [string, AdsAccount['id'] | undefined];
 

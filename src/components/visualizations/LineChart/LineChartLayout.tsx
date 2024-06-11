@@ -1,6 +1,6 @@
 import { TickFormatter } from '@visx/axis';
 import { scaleTime } from '@visx/scale';
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useDeferredValue, useMemo } from 'react';
 import { ChartAxisGuidelines } from '#/src/components/visualizations/Chart/ChartAxisGuidelines';
 import { ChartYAxis } from '#/src/components/visualizations/Chart/ChartYAxis';
 import { createYScale } from '#/src/components/visualizations/Chart/scale/createYScale';
@@ -11,13 +11,14 @@ import { LineChartSeriesVerticalAxis } from '#/src/components/visualizations/Lin
 import { LineChartXBottomAxis } from '#/src/components/visualizations/LineChart/LineChartXBottomAxis';
 import { Data } from '#/src/components/visualizations/LineChart/types';
 import { axisTickFormat, normalizeData } from '#/src/components/visualizations/LineChart/uitls';
+import { hoveredCircleWidth } from '#/src/components/visualizations/LineChart/useLineChartTooltip';
 import { usePlaceholder } from '#/src/components/visualizations/LineChart/usePlaceholder';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import { VisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AxisAssignment, TimeBucket } from '#/src/types/AdBreakdownModel';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import { ModelFieldType } from '#/src/types/ModelField';
-import { AdsAccount } from '#/src/types/Workspace';
 
 export const LineChartLayout = (
   props: Omit<ChartProps, 'data'> &
@@ -88,9 +89,7 @@ export const LineChartLayout = (
       )
   );
 
-  console.log({ seriesKey, xKey, yKey });
-
-  const focusedSeriesKey = getAxisFocusedKey(AxisAssignment.SERIES);
+  const focusedSeriesKey = useDeferredValue(getAxisFocusedKey(AxisAssignment.SERIES));
   const setFocusedSeriesKey = useCallback(
     (focusedKey: any) => setAxisFocusedKey(AxisAssignment.SERIES, focusedKey),
     [setAxisFocusedKey]
@@ -129,7 +128,7 @@ export const LineChartLayout = (
     right: sidebarWidth
   };
 
-  const bodyWidth = width - margin.left - margin.right;
+  const bodyWidth = width - margin.left - margin.right + hoveredCircleWidth;
 
   const seriesAxisWidth = Math.max(
     Math.max(keys.length * tickWidth + margin.right, bodyWidth),
@@ -142,7 +141,7 @@ export const LineChartLayout = (
   const dynamicHeight = height - footerHeight;
 
   const xMax = dynamicWidth;
-  const yMax = dynamicHeight - margin.top - margin.bottom;
+  const yMax = dynamicHeight - margin.top - margin.bottom + hoveredCircleWidth;
 
   const xDomain = useMemo(
     () =>
@@ -156,7 +155,7 @@ export const LineChartLayout = (
     () =>
       scaleTime<number>({
         domain: [xDomain[0], xDomain[xDomain.length - 1]],
-        range: [0, xMax]
+        range: [hoveredCircleWidth, xMax - hoveredCircleWidth]
       }),
     [xDomain, xMax]
   );
@@ -168,7 +167,8 @@ export const LineChartLayout = (
         seriesKey: xKey,
         valueKey: yKey,
         data,
-        yMax,
+        yMin: hoveredCircleWidth,
+        yMax: yMax - hoveredCircleWidth,
         leftAxisKeys: leftAxisSettings.keys,
         leftAxisScaleType: leftAxisSettings.scale
       }),
@@ -218,18 +218,21 @@ export const LineChartLayout = (
 
       <div
         className={'overflow-x-auto'}
-        // style={{
-        //   marginLeft: `-${wDiff / 2}px`,
-        //   marginTop: `-${hDiff / 2}px`
-        // }}
+        style={{
+          marginTop: `${margin.top}px`,
+          marginLeft: `-${hoveredCircleWidth}px`,
+          marginRight: `-${hoveredCircleWidth}px`
+        }}
       >
         <div
-          className={'relative z-40'}
-          style={{
-            marginTop: `${margin.top}px`
-            // width: `${dynamicWidth}px`,
-            // height: `${dynamicHeight - margin.bottom - margin.top}px`
-          }}
+          className={'relative z-30'}
+          style={
+            {
+              // marginBottom: `${0 - hoveredCircleWidth}px`
+              // width: `${dynamicWidth}px`,
+              // height: `${dynamicHeight - margin.bottom - margin.top}px`
+            }
+          }
         >
           <ChartAxisGuidelines
             left={0}

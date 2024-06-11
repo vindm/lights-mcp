@@ -12,9 +12,9 @@ import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import type { AdBreakdownModel, AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownSpecsPeriod } from '#/src/types/AdBreakdownModel';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import { Breakdown } from '#/src/types/Breakdown';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
-import { AdsAccount } from '#/src/types/Workspace';
 import { createPeriod } from '#/src/utils/date/createPeriod';
 
 export const ReportFilters: React.FC<{

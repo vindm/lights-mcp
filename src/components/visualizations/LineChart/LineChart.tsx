@@ -4,7 +4,7 @@ import { FormField, MenuKey } from '#/packages/ui';
 import {
   XAxisSettings,
   YAxisSettings
-} from '#/src/components/visualizations/BarChart/AxisSettings';
+} from '#/src/components/visualizations/Chart/settings/AxisSettings';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { LineChartLayout } from '#/src/components/visualizations/LineChart/LineChartLayout';
 import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
@@ -21,7 +21,6 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     model,
     width,
     height,
-    measurementOptions,
     openMedia,
     openData,
     countAdId,
@@ -53,7 +52,8 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     settingsModel,
     focusedAxes,
     adsAccount,
-    modelFieldsMap
+    modelFieldsMap,
+    measurementOptions
   } = useVisualizationData({
     model,
     disabled

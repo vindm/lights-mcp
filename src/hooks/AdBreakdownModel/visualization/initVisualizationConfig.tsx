@@ -27,6 +27,11 @@ export const buildVisualizationAxisKeys = (props: {
 
   const groupedAxisKeys = Object.values(groupedAxis);
 
+  console.log('columns', {
+    groupedAxis,
+    groupedAxisKeys
+  });
+
   return groupedAxisKeys;
 };
 
@@ -65,6 +70,13 @@ const initYConfig = (
       };
     },
     {}
+  );
+
+  console.log(
+    'columns',
+    visualizationDeclaration?.axes[AxisAssignment.Y].sides,
+    groupedKeys,
+    finalConfig
   );
 
   return finalConfig;

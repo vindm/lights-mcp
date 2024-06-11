@@ -1,21 +1,23 @@
 import React from 'react';
+import { firstLetterUp } from '#/packages/ui';
 import { MetricLabel } from '#/src/components/metrics/MetricsList';
+import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
-import { FieldRenderFormat, ModelField } from '#/src/types/ModelField';
+import { FieldRenderFormat } from '#/src/types/ModelField';
 
 export type IAxisKeyOption = {
   value: string;
-  renderFormat?: FieldRenderFormat;
   label: React.ReactNode;
-  extra: React.ReactNode;
+  group: string;
+  renderFormat?: FieldRenderFormat;
 };
 
 export const createAxisKeyOptions = (
   columns: AdBreakdownSpecsColumn[],
-  modelFields?: ModelField[]
+  modelFieldsMap?: ModelFieldsMap
 ): IAxisKeyOption[] =>
   columns.map((column) => {
-    const field = (modelFields || []).find((field) => field.propertyName === column.propertyName);
+    const field = modelFieldsMap?.get(column.propertyName);
     const label = (
       <div className={'flex items-center justify-between'}>
         <MetricLabel propertyName={column.propertyName} name={field?.name} />
@@ -23,8 +25,8 @@ export const createAxisKeyOptions = (
     );
     return {
       value: column.propertyName,
-      renderFormat: field?.renderFormat,
       label,
-      extra: field?.renderFormat
+      group: firstLetterUp(field?.renderFormat?.toLowerCase() || ''),
+      renderFormat: field?.renderFormat
     };
   });

@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import type { SelectProps } from '#/packages/ui';
-import { ModelFieldType } from '#/src/types/ModelField';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
-import { AdsAccount } from '#/src/types/Workspace';
+import { AdsAccount } from '#/src/types/AdsAccount';
+import { ModelFieldType } from '#/src/types/ModelField';
 
 const groupHeaders: Record<string, string> = {
   [ModelFieldType.DIMENSION]: 'Channel dimensions',

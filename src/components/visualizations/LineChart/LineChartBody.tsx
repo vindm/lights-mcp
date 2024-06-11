@@ -109,7 +109,8 @@ export const LineChartBody = React.memo(
           ref={containerRef}
           style={{
             marginLeft: `-${offsetX}px`,
-            marginTop: `-${offsetY}px`
+            marginRight: `-${offsetX}px`
+            // marginTop: `-${offsetX}px`
           }}
           width={width}
           height={height}

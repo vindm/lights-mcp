@@ -29,12 +29,12 @@ export const LineChartSeriesVerticalAxis = (props) => {
 
   return (
     <div
-      className='bg-white h-full flex flex-col shrink-0 pl-0 relative'
+      className='bg-white h-full flex flex-col shrink-0 pl-0 relative z-20'
       style={{ width, height, marginLeft: left, paddingTop: top - 10 }}
     >
       <AxisHeader top={top} label={getFieldLabel(breakdownField)} align={'side'} type={0} />
       <div
-        className={'flex flex-col flex-1 overflow-y-scroll shrink-0 pl-1.5'}
+        className={'flex flex-col-reverse flex-1 overflow-y-scroll shrink-0 pl-1.5'}
         onMouseLeave={() => setFocusedKey(null)}
       >
         {keys.map((k) => (

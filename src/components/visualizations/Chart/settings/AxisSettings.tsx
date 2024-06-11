@@ -15,23 +15,22 @@ export const AxesSettings: React.FC<{
     <>
       <div className={'divide-y space-y-4'}>
         <FormField
-          label={<span className={'text-sm font-medium text-gray-600'}>X-Axis</span>}
-          className={'pt-4 gap-y-4 font-bold'}
-        >
-          <XAxisSettings settingsModel={settingsModel} type={0} />
-        </FormField>
-
-        <FormField
-          label={<span className={'text-sm font-medium text-gray-600'}>Left Y-Axis</span>}
+          label={<span className={'text-sm font-medium text-gray-600'}>Left Axis</span>}
           className={'pt-4 gap-y-4'}
         >
           <YAxisSettings settingsModel={settingsModel} type={0} />
         </FormField>
         <FormField
-          label={<span className={'text-sm font-medium text-gray-600'}>Right Y-Axis</span>}
+          label={<span className={'text-sm font-medium text-gray-600'}>Right Axis</span>}
           className={'pt-4 gap-y-4'}
         >
           <YAxisSettings settingsModel={settingsModel} type={1} />
+        </FormField>
+        <FormField
+          label={<span className={'text-sm font-medium text-gray-600'}>Bottom Axis</span>}
+          className={'pt-4 gap-y-4 font-bold'}
+        >
+          <XAxisSettings settingsModel={settingsModel} type={0} />
         </FormField>
       </div>
     </>
@@ -113,6 +112,12 @@ export const XAxisSettings: React.FC<{
   } = settingsModel;
 
   const { keys = [], scale, guidelines, thumbnails } = modelValue[AxisAssignment.X][type];
+
+  console.log({
+    keys,
+    xAxisKeyOptions,
+    m: modelValue
+  });
 
   const firstKeysOption = xAxisKeyOptions.find((option) => option.value === keys[0]);
   const disabledAxisKeys = xAxisKeyOptions

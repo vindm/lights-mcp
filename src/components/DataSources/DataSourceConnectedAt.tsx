@@ -5,7 +5,7 @@ import {
   Tooltip,
   useRelativeTimeTooltipTimeStamp
 } from '#/packages/ui';
-import { AdsAccount } from '#/src/types/Workspace';
+import { AdsAccount } from '#/src/types/AdsAccount';
 
 export const DataSourceConnectedAt: React.FC<{
   adAccount?: AdsAccount;

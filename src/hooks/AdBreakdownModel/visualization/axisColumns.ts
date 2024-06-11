@@ -9,7 +9,7 @@ import { AxisConfig, XAxisConfig, YAxisConfig } from '#/src/types/AdBreakdownCha
 import type { AdBreakdownSpecs, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
-import { ModelField } from '#/src/types/ModelField';
+import { FieldRenderFormat, ModelField } from '#/src/types/ModelField';
 import { createColumn } from '../utils/columns';
 
 export const getVisualizationAxisColumns = (
@@ -178,7 +178,13 @@ export const groupVisualizationColumnKeysByFormat = (props: {
 
   const keyGroupsByFormat: Record<string, string[]> = (keys || []).reduce(
     (acc, key) => {
-      const renderFormat = modelFieldsMap?.get(key)?.renderFormat;
+      const field = modelFieldsMap?.get(key);
+
+      let renderFormat = field?.renderFormat || '';
+
+      if (renderFormat === FieldRenderFormat.MONEY && field?.name.startsWith('Cost')) {
+        renderFormat = renderFormat + '_cost';
+      }
 
       return renderFormat
         ? {

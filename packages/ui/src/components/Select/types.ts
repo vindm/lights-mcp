@@ -1,12 +1,8 @@
 import React from 'react';
+import { IMenuItem } from '#/packages/ui';
 import type { ButtonProps } from '../Button';
 
-export type SelectOption = {
+export type SelectOption = IMenuItem & {
   value: string | number;
   imgSrc?: string | React.FC<{ className?: string }>;
-  label: React.ReactNode;
-  disabled?: boolean;
-  tooltip?: string;
-  group?: string;
-  buttonProps?: Partial<ButtonProps>;
 };

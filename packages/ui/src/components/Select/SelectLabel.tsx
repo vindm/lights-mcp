@@ -16,9 +16,14 @@ export const SelectLabel: React.FC<SelectLabelProps> = (props) => {
     placeholder && !selectedProperties.length ? (
       <span className={open ? 'inherit' : 'text-gray-500'}>{placeholder}</span>
     ) : multiple ? (
-      <div className={'flex items-center truncate'}>
+      <div className={'flex items-center truncate gap-x-0.5'}>
         <span className={'truncate'}>{selectedProperties[0].label}</span>
-        {selectedProperties.length > 1 ? <span>+ {selectedProperties.length - 1}</span> : null}
+        {selectedProperties.length > 1 ? (
+          <span>
+            {' + '}
+            {selectedProperties.length - 1}
+          </span>
+        ) : null}
       </div>
     ) : (
       selectedProperties[0]?.label

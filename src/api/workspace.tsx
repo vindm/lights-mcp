@@ -3,9 +3,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useListenForAdAccountImportStatus } from '#/src/hooks/useListenForAdAccountImportStatus';
 import { getAdAccountsQueryKey } from '#/src/queries/useAdAccountsQuery';
 import { getContentItemsQueryKey } from '#/src/queries/useContentItemsQuery';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import httpClient from './backendHttpClient';
 import { useWorkspace } from '../context/session/hooks/useWorkspace';
-import { AdsAccount, Workspace } from '../types/Workspace';
+import { Workspace } from '../types/Workspace';
 
 export function createWorkspace(data: any): Promise<any> {
   return httpClient.post('/workspace', data);

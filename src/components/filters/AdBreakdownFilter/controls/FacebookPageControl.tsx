@@ -1,7 +1,7 @@
 import React from 'react';
 import { Select, SelectProps } from '#/packages/ui';
 import { usePromotedPagesQuery } from '#/src/queries/usePromotedPagesQuery';
-import { AdsAccount } from '#/src/types/Workspace';
+import { AdsAccount } from '#/src/types/AdsAccount';
 
 export interface FacebookPageControlProps extends Omit<SelectProps, 'options'> {
   adsAccountId?: AdsAccount['id'];

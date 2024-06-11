@@ -31,8 +31,6 @@ export const MeasurementsSelect: React.FC<{
       : value;
   }, [allColumns, value]);
 
-  console.log('metrics', finalValue);
-
   return options ? (
     <MetricsTags
       className='flex-1'

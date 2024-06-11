@@ -1,6 +1,11 @@
 import React from 'react';
 import { Skeleton, Tooltip } from '#/packages/ui';
-import { AdBreakdownModel, AxisAssignment } from '#/src/types/AdBreakdownModel';
+import { useSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
+import {
+  AdBreakdownModel,
+  AdBreakdownSpecsColumn,
+  AxisAssignment
+} from '#/src/types/AdBreakdownModel';
 import { ColoredCheckbox, ColoredCheckboxProps } from './ColoredCheckbox';
 
 export const MeasurementSelectionCheckbox: React.FC<
@@ -13,10 +18,23 @@ export const MeasurementSelectionCheckbox: React.FC<
     limit: number;
   }
 > = (props) => {
-  const { getAxisColumns, setAxisColumns, selectedColumns, limit, itemId, isLoading, ...rest } =
-    props;
+  const {
+    getAxisColumns,
+    setAxisColumns,
+    selectedColumns: initialSelectedColumns,
+    limit,
+    itemId,
+    isLoading,
+    ...rest
+  } = props;
 
   const selectionLimit = limit === 1 ? Infinity : limit;
+
+  const [selectedColumns, setSelectedColumns] = useSelectedColumnsState(
+    initialSelectedColumns,
+    (selectedColumns: AdBreakdownSpecsColumn['propertyName'][]) =>
+      setAxisColumns(selectedColumns, AxisAssignment.Y)
+  );
 
   const selectionIndex = selectedColumns.indexOf(itemId);
   const isSelected = selectionIndex >= 0;
@@ -29,11 +47,10 @@ export const MeasurementSelectionCheckbox: React.FC<
   const handleChange = (isSelected: boolean) => {
     const selected = getAxisColumns(AxisAssignment.Y);
 
-    setAxisColumns(
+    setSelectedColumns(
       isSelected
         ? Array.from(new Set(limit === 1 ? [itemId, ...selected] : [...selected, itemId]))
-        : selected.filter((it) => it.propertyName !== itemId),
-      AxisAssignment.Y
+        : selected.filter((it) => it.propertyName !== itemId)
     );
   };
 

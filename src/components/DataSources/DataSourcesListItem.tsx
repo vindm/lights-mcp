@@ -9,7 +9,7 @@ import { DataSourceSynced } from '#/src/components/DataSources/DataSourceSynced'
 import { DataSourceSyncing } from '#/src/components/DataSources/DataSourceSyncing';
 import { Snippet } from '#/src/components/List/Snippet';
 import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
-import type { AdsAccount } from '#/src/types/Workspace';
+import { AdsAccount } from '#/src/types/AdsAccount';
 
 export const DataSourcesListItem: React.FC<{
   adAccount?: AdsAccount;

@@ -4,8 +4,8 @@ import { classNames } from '#/packages/ui';
 import { MetricLabel, MetricsList, MetricsListItem } from '#/src/components/metrics/MetricsList';
 import { ColorScale } from '#/src/components/visualizations/utils';
 import { useModelFields } from '#/src/hooks/useModelFields';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import { FieldRenderFormat } from '#/src/types/ModelField';
-import { AdsAccount } from '#/src/types/Workspace';
 import { formatValueShort } from '#/src/utils/format/formatValueShort';
 import { ChartTooltip, ChartTooltipProps } from '../Chart/ChartTooltip';
 

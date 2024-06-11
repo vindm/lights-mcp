@@ -1,6 +1,6 @@
 import { createContext } from 'react';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import { ModelField } from '#/src/types/ModelField';
-import { AdsAccount } from '#/src/types/Workspace';
 import type { Data } from './types';
 
 export const LineChartContext = createContext<{

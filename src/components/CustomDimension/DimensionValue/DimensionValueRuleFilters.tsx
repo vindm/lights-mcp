@@ -5,7 +5,7 @@ import { AdBreakdownFilterCondition } from '#/src/components/filters/AdBreakdown
 import { useFilterConditionsLabels } from '#/src/components/filters/AdBreakdownFilter/AdBreakdownFilterLabel';
 import { useAdBreakdownFilters } from '#/src/components/filters/AdBreakdownFilter/useAdBreakdownFilters';
 import { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
-import { AdsAccount } from '#/src/types/Workspace';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import { DimensionValueRuleFilterConditionLabel } from './DimensionValueRuleFiltersLabel';
 
 export const DimensionValueRuleFilters: React.FC<

@@ -1,6 +1,6 @@
-import React, { useMemo, useState } from 'react';
-import { PencilIcon } from '@heroicons/react/24/outline';
 import { PlusIcon } from '@heroicons/react/20/solid';
+import { PencilIcon } from '@heroicons/react/24/outline';
+import React, { useMemo, useState } from 'react';
 import {
   Dropdown,
   DropdownMenu,
@@ -9,18 +9,16 @@ import {
   DropdownProps,
   IMenuItem,
   IMenuItemsGroup,
-  matchMenuItem,
   MenuKey,
   MenuSearchEmptyResult
 } from '#/packages/ui';
-import { getMetricCardDataFromField, MetricCard } from './MetricCard';
+import { useMenuSearch } from '#/packages/ui/src/components/Menu/MenuSearch/useMenuSearch';
+import { MetricCard, getMetricCardDataFromField } from './MetricCard';
 
-export type MetricsDropdownOption = {
+export type MetricsDropdownOption = IMenuItem & {
   value: MenuKey;
   label: string;
-  disabled?: boolean;
   description?: string;
-  group?: string;
   display: string;
 };
 
@@ -50,19 +48,13 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
   } = props;
 
   const [open, setOpen] = useState(false);
-  const [filter, setFilter] = useState('');
 
   const disabledKeys = useMemo(
     () => options.filter((it) => it.disabled).map((it) => it.value) as MenuKey[],
     [options]
   );
-  const hiddenKeys = useMemo(
-    () =>
-      options.filter((it) => !matchMenuItem(it.label, filter)).map((it) => it.value) as MenuKey[],
-    [options, filter]
-  );
 
-  const items = useMemo(
+  const items = useMemo<MetricsDropdownOption[]>(
     () =>
       options.map(({ description, ...option }) => {
         const metricData =
@@ -81,7 +73,7 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
     [options]
   );
 
-  const groups: IMenuItemsGroup[] = useMemo(() => {
+  const groups = useMemo<IMenuItemsGroup[]>(() => {
     const grouped = items.reduce(
       (groups, { group, ...item }) => ({
         ...groups,
@@ -95,6 +87,12 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
       items: grouped[header].items
     }));
   }, [items]);
+
+  const {
+    filter,
+    filteredKeys: hiddenKeys,
+    onFilterChange
+  } = useMenuSearch<MetricsDropdownOption>(items);
 
   const icon = useMemo(() => {
     if (display == 'edit') {
@@ -116,7 +114,7 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
         toggleIconProps: display === 'edit' ? { className: 'w-3 h-3 mr-0 ml-2' } : {}
       }}
       onOpenChange={(isOpen) => {
-        setFilter('');
+        onFilterChange('');
         setOpen(isOpen);
       }}
       ToggleIcon={icon}
@@ -126,7 +124,7 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
       <DropdownMenuSearchField
         autoFocus={open}
         value={filter}
-        onChange={(e) => setFilter(e.target.value)}
+        onChange={(e) => onFilterChange(e.target.value)}
       />
       <DropdownMenu
         groups={groups}

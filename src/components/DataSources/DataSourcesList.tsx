@@ -17,7 +17,7 @@ import { Platform } from '#/src/constants/Platform';
 import { useAdAccountConnect } from '#/src/hooks/useAdAccountConnect';
 import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
 import { useAdAccountsQuery } from '#/src/queries/useAdAccountsQuery';
-import { AdsAccount } from '#/src/types/Workspace';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import { DataSourcesListItem } from './DataSourcesListItem';
 
 export const DataSourcesList = () => {

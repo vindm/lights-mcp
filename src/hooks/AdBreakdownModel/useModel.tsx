@@ -18,9 +18,10 @@ import {
   AdBreakdownSpecs,
   AxisAssignment
 } from '#/src/types/AdBreakdownModel';
+import { AdsAccount } from '#/src/types/AdsAccount';
+import { Breakdown } from '#/src/types/Breakdown';
 import type { ChartType } from '#/src/types/ChartType';
 import type { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
-import { AdsAccount } from '#/src/types/Workspace';
 import { createModel } from './createModel';
 import { getVisualizationColumns, shouldIncludeThumbnail } from './utils/index';
 

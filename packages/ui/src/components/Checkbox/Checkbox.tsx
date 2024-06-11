@@ -18,16 +18,16 @@ export const Checkbox: React.FC<CheckboxProps> = (props) => {
   return (
     <Label
       className={classNames(
-        'flex items-center gap-x-1.5 cursor-pointer',
-        props.isDisabled ? 'opacity-50' : ''
+        'flex items-center gap-x-1.5',
+        props.isDisabled ? 'opacity-50' : 'cursor-pointer'
       )}
     >
       <BasicCheckbox {...rest}>
         {({ isSelected, isDisabled }) => (
           <div
             className={classNames(
-              isDisabled && 'pointer-events-none',
-              'border rounded flex justify-center items-center text-white cursor-pointer transition',
+              isDisabled ? 'pointer-events-none' : 'cursor-pointer',
+              'border rounded flex justify-center items-center text-white transition',
               {
                 'w-4 h-4': size === 'sm',
                 'w-5 h-5': size === 'md'

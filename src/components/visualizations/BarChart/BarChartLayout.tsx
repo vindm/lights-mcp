@@ -1,7 +1,6 @@
 import { TickFormatter } from '@visx/axis';
 import { scaleBand } from '@visx/scale';
-import React, { useCallback, useMemo } from 'react';
-import { useWhyDidYouUpdate } from '#/packages/ui';
+import React, { useCallback, useDeferredValue, useMemo } from 'react';
 import { BarChartBody } from '#/src/components/visualizations/BarChart/BarChartBody';
 import { BarChartSeriesAxisBottom } from '#/src/components/visualizations/BarChart/BarChartSeriesAxisBottom';
 import { usePlaceholder } from '#/src/components/visualizations/BarChart/usePlaceholder';
@@ -19,9 +18,9 @@ import { getVisualizationColumnKeyGroups } from '#/src/hooks/AdBreakdownModel/vi
 import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
-import { AdsAccount } from '#/src/types/Workspace';
 
 export const BarChartLayout = (
   props: Omit<ChartProps, 'data'> &
@@ -69,8 +68,6 @@ export const BarChartLayout = (
     setAxisFocusedKey,
     disableToolTip
   } = props;
-
-  // useWhyDidYouUpdate('bar layout', props);
 
   const xKey = (xAxisColumns?.[0] || loadedBreakdown) as Breakdown;
 
@@ -178,7 +175,7 @@ export const BarChartLayout = (
     ]
   );
 
-  const focusedSeriesAxisKey = getAxisFocusedKey(AxisAssignment.SERIES);
+  const focusedSeriesAxisKey = useDeferredValue(getAxisFocusedKey(AxisAssignment.SERIES));
   const setFocusedSeriesAxisKey = useCallback(
     (focusedKey: any) => {
       setAxisFocusedKey(AxisAssignment.SERIES, focusedKey);

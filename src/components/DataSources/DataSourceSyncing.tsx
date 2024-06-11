@@ -1,7 +1,7 @@
 import { ArrowPathIcon } from '@heroicons/react/24/outline';
 import React, { useId } from 'react';
 import { Progressbar, Skeleton, Tooltip } from '#/packages/ui';
-import { AdsAccount } from '#/src/types/Workspace';
+import { AdsAccount } from '#/src/types/AdsAccount';
 
 export const DataSourceSyncing: React.FC<{
   importResult?: AdsAccount['importResult'];

@@ -3,7 +3,7 @@ import { Button, Modal } from '#/packages/ui';
 import { useDeleteAdAccounts } from '#/src/api/workspace';
 import { useAnalytics } from '#/src/app/analytics';
 import { useAdAccountsQuery } from '#/src/queries/useAdAccountsQuery';
-import { AdsAccount } from '#/src/types/Workspace';
+import { AdsAccount } from '#/src/types/AdsAccount';
 
 export const DeleteDataSourceModal: React.FC<{
   adsAccount: AdsAccount;

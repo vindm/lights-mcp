@@ -13,7 +13,7 @@ export const useModalUpdater = (
   }, [modelData]);
 
   useEffect(() => {
-    if (!updateFunction || !modelValue || !modelData || lastHash === getSpecsHash(modelValue)) {
+    if (!updateFunction || !modelData || !modelValue || lastHash === getSpecsHash(modelValue)) {
       return;
     }
 

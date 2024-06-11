@@ -4,7 +4,7 @@ import { Button, classNames } from '#/packages/ui';
 import { AdModalProps, AdModals } from '#/src/components/adAccount/AdModals';
 import { useAdAccountConnect } from '#/src/hooks/useAdAccountConnect';
 import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
-import type { AdsAccount } from '#/src/types/Workspace';
+import { AdsAccount } from '#/src/types/AdsAccount';
 
 type ConnectDataSourcesListProps = {
   className?: string;

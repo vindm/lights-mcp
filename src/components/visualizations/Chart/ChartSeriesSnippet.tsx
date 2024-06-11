@@ -74,6 +74,7 @@ export const ChartSeriesSnippetThumbnail = (props) => {
     >
       {(includeThumbnail || showPlaceholder) && (
         <Thumbnail
+          key={thumbnailUrl}
           width={32}
           height={32}
           loading={showPlaceholder}

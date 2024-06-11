@@ -2,16 +2,19 @@ import { AxisLeft, AxisRendererProps, AxisRight, SharedAxisProps } from '@visx/a
 import React, { useContext, useEffect, useRef } from 'react';
 import { Dropdown, DropdownProps, FormField, classNames, firstLetterUp } from '#/packages/ui';
 import { MetricLabelIcon } from '#/src/components/metrics/MetricsList';
-import { YAxisSettings } from '#/src/components/visualizations/BarChart/AxisSettings';
 import { BarChartContext } from '#/src/components/visualizations/BarChart/BarChartContext';
 import { AxisHeader } from '#/src/components/visualizations/Chart/AxisHeader';
+import { YAxisSettings } from '#/src/components/visualizations/Chart/settings/AxisSettings';
 import {
   axisLineClassName,
   tickLabelClassName,
   tickLineClassName
 } from '#/src/components/visualizations/utils';
 import { ModelFieldsMap } from '#/src/hooks/useModelFields';
-import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
+import {
+  AdBreakdownChartSettingsModel,
+  AxisScaleType
+} from '#/src/types/AdBreakdownChartSettingsModel';
 import { AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
 import { ModelField } from '#/src/types/ModelField';
 
@@ -21,8 +24,8 @@ const axisComponentByAxisGroup: Record<AxisAssignmentGroup, React.FC<SharedAxisP
 };
 
 const settingsFieldLabelByAxisGroup: Record<AxisAssignmentGroup, string> = {
-  [0]: 'Left Y-Axis',
-  [1]: 'Right Y-Axis'
+  [0]: 'Left Axis',
+  [1]: 'Right Axis'
 };
 
 export const ChartYAxis: React.FC<
@@ -85,7 +88,7 @@ export const ChartYAxis: React.FC<
   );
 
   return (
-    <div className={classNames('relative z-40', className)}>
+    <div className={classNames('relative z-30', className)}>
       <AxisHeader
         top={top}
         type={type}
@@ -149,6 +152,8 @@ export const YAxisSettingsDropdown = React.memo(
       []
     );
 
+    console.log(type === 1 ? 'right' : 'left');
+
     return (
       <Dropdown
         size={'xs'}
@@ -160,6 +165,7 @@ export const YAxisSettingsDropdown = React.memo(
           setDisableToolTip(isOpen);
           disabledToolTip.current = isOpen;
         }}
+        placement={type === 1 ? 'bottom right' : 'bottom left'}
         tip={{
           content: 'Axis settings',
           positionStrategy: 'fixed',

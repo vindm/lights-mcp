@@ -3,7 +3,7 @@ import { FormField, classNames } from '#/packages/ui';
 import {
   XAxisSettings,
   YAxisSettings
-} from '#/src/components/visualizations/BarChart/AxisSettings';
+} from '#/src/components/visualizations/Chart/settings/AxisSettings';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { GallerySnippet } from '#/src/components/visualizations/GalleryChart/GallerySnippet';
 import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData';
@@ -22,7 +22,6 @@ export const GalleryChart = (
 ) => {
   const {
     model,
-    measurementOptions,
     countAdId,
     width,
     height,
@@ -50,7 +49,8 @@ export const GalleryChart = (
     selectedRows,
     selectedColumns,
     setSelectedColumns,
-    settingsModel
+    settingsModel,
+    measurementOptions
   } = useVisualizationData({
     model,
     disabled

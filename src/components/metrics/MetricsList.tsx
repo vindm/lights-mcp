@@ -3,8 +3,8 @@ import React from 'react';
 import { Skeleton, classNames } from '#/packages/ui';
 import { ModelFieldsMap, useModelFields } from '#/src/hooks/useModelFields';
 import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import { FieldRenderFormat, ModelField } from '#/src/types/ModelField';
-import { AdsAccount } from '#/src/types/Workspace';
 import { formatValueFull } from '#/src/utils/format/formatValueFull';
 
 export const MetricsList: React.FC<{

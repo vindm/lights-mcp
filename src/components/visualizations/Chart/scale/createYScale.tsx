@@ -6,11 +6,12 @@ export const createYScale = (props: {
   data: Record<string, number>[];
   valueKey: string;
   seriesKey: string;
+  yMin: number;
+  yMax: number;
   leftAxisKeys?: string[];
   leftAxisScaleType?: AxisScaleType;
   rightAxisKeys?: string[];
   rightAxisScaleType?: AxisScaleType;
-  yMax: number;
   numTicks?: number;
   calcTotal?: boolean;
   calcPercentage?: boolean;
@@ -25,6 +26,7 @@ export const createYScale = (props: {
     leftAxisScaleType,
     rightAxisKeys,
     rightAxisScaleType,
+    yMin = 0,
     yMax,
     numTicks = 6,
     calcTotal
@@ -85,14 +87,14 @@ export const createYScale = (props: {
       nice: true,
       round: true,
       domain: [Math.min(...values), Math.max(...totals)],
-      range: [yMax, 0]
+      range: [yMax, yMin]
     });
   } else {
     scale = scaleLinear<number>({
       nice: true,
       round: true,
       domain: [0, Math.max(...totals, 0.00001)],
-      range: [yMax, 0]
+      range: [yMax, yMin]
     });
   }
 

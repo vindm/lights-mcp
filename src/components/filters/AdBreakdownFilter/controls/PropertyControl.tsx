@@ -11,10 +11,12 @@ import {
   matchMenuItem,
   useSelectItems
 } from '#/packages/ui';
+import { useMenuSearch } from '#/packages/ui/src/components/Menu/MenuSearch/useMenuSearch';
+import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { getMeasurementOptions } from '#/src/components/metrics/utils';
 import { useDimensionsOptions } from '#/src/hooks/useDimensionsOptions';
 import { useModelFields } from '#/src/hooks/useModelFields';
-import type { AdsAccount } from '#/src/types/Workspace';
+import { AdsAccount } from '#/src/types/AdsAccount';
 
 export const PropertyControl: React.FC<
   Pick<SelectProps, 'label' | 'value' | 'onChange'> &
@@ -35,32 +37,27 @@ export const PropertyControl: React.FC<
   );
   const fieldItems = useDimensionsOptions({ adsAccountId });
 
-  const fieldOptions = useSelectItems({ options: [...fieldItems, ...metricItems] });
+  const allItems = useMemo(() => [...fieldItems, ...metricItems], [fieldItems, metricItems]);
+
+  const fieldOptions = useSelectItems({ options: allItems });
 
   const [open, setOpen] = useState(false);
-  const [filter, setFilter] = useState<string | undefined>(undefined);
 
   const selectedKeys: MenuKey[] = (Array.isArray(value) ? value : [value]).filter(Boolean);
-  const hiddenFieldKeys = useMemo(
-    () =>
-      filter
-        ? [...fieldItems, ...metricItems]
-            .filter((option) => !matchMenuItem(option.label, filter))
-            .map((it) => it.value)
-            .filter(Boolean)
-        : [],
-    [filter, fieldOptions]
-  );
 
   const selected = fieldOptions?.find((it) => it.id === value);
+
+  const { filter, filteredKeys: hiddenFieldKeys, onFilterChange } = useMenuSearch(fieldOptions);
+
+  const handleFilterChange = useCallback((e) => onFilterChange(e.target.value), []);
 
   const handleOpenChange = useCallback(
     (isOpen: boolean) => {
       setOpen(isOpen);
       onOpenChange?.(isOpen);
-      setFilter(undefined);
+      onFilterChange('');
     },
-    [onOpenChange]
+    [onOpenChange, onFilterChange]
   );
 
   const handleChange = useCallback(
@@ -70,8 +67,6 @@ export const PropertyControl: React.FC<
     },
     [onChange, handleOpenChange]
   );
-
-  const handleFilterChange = useCallback((e) => setFilter(e.target.value), []);
 
   const dropLabel = useMemo(
     () => <SelectLabel prefix={label} selectedProperties={selected ? [selected] : []} />,

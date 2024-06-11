@@ -5,7 +5,7 @@ import React, { useMemo, useState } from 'react';
 import { Button, Dropdown, DropdownProps, classNames } from '#/packages/ui';
 import { Formula } from '#/src/components/Formula';
 import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
-import type { AdsAccount } from '#/src/types/Workspace';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import { AdBreakdownFilterForm } from './AdBreakdownFilterForm';
 import { AdBreakdownFilterLabel } from './AdBreakdownFilterLabel';
 

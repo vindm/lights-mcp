@@ -5,8 +5,8 @@ import type { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
-import { AxesSettings } from './AxisSettings';
 import { MeasurementsSelect } from './MeasurementsSelect';
+import { AxesSettings } from '../Chart/settings/AxisSettings';
 import { useVisualizationData } from '../useVisualizationData';
 
 export const BarChart = (
@@ -18,7 +18,6 @@ export const BarChart = (
   const {
     id,
     model,
-    measurementOptions,
     data: tableData,
     isDataEmpty,
     isDataError,
@@ -39,8 +38,8 @@ export const BarChart = (
     isEmptyFiltered,
     isLoading,
     isProcessing,
-    showPlaceholder,
     loadedBreakdown,
+    showPlaceholder,
     includeThumbnail,
     xAxisColumns,
     yAxisColumns,
@@ -50,7 +49,8 @@ export const BarChart = (
     settingsModel,
     focusedAxes,
     adsAccount,
-    modelFieldsMap
+    modelFieldsMap,
+    measurementOptions
   } = useVisualizationData({
     model,
     disabled

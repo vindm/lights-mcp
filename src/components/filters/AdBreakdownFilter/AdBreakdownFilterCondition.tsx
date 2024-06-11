@@ -3,7 +3,7 @@ import React from 'react';
 import { Controller } from 'react-hook-form';
 import { Button, DropdownButtonProps, classNames } from '#/packages/ui';
 import type { AdBreakdownSpecsFilterCondition } from '#/src/types/AdBreakdownModel';
-import type { AdsAccount } from '#/src/types/Workspace';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import {
   ComparisonOperatorControl,
   ConjunctionOperatorControl,

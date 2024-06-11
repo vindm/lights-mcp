@@ -1,20 +1,21 @@
 import React from 'react';
-import { Tooltip, TooltipProps, pluralize } from '#/packages/ui';
+import { Tooltip, TooltipProps } from '#/packages/ui';
 import { ChartSeriesSnippet } from '#/src/components/visualizations/Chart/ChartSeriesSnippet';
 import { ColorScale } from '#/src/components/visualizations/utils';
 import { Breakdown } from '#/src/types/Breakdown';
-import { Thumbnail } from '../../Thumbnail';
 
 export type ChartTooltipProps = TooltipProps & {
   breakDown: Breakdown;
   adsCount?: number;
   thumbnailUrl?: string;
+  includeThumbnail?: boolean;
   children: React.ReactNode;
   colorScale: ColorScale;
 };
 
 export const ChartTooltip: React.FC<ChartTooltipProps> = (props) => {
-  const { isOpen, breakDown, thumbnailUrl, adsCount, children, colorScale } = props;
+  const { isOpen, breakDown, includeThumbnail, thumbnailUrl, adsCount, children, colorScale } =
+    props;
 
   return (
     <Tooltip place={'right'} variant={'light'} className={'pointer-events-none'} {...props}>
@@ -24,8 +25,9 @@ export const ChartTooltip: React.FC<ChartTooltipProps> = (props) => {
             className={'border-b border-gray-100 pb-3'}
             color={colorScale?.(breakDown)}
             label={breakDown}
-            thumbnailUrl={thumbnailUrl}
             countAdId={adsCount}
+            thumbnailUrl={thumbnailUrl}
+            includeThumbnail={includeThumbnail}
           />
           {children}
         </div>

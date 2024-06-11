@@ -9,6 +9,7 @@ export interface IMenuItem {
   group?: string;
   label?: React.ReactNode;
   extra?: React.ReactNode;
+  searchKey?: string;
   icon?: React.ReactNode | React.FC<{ className?: string }>;
   tooltip?: React.ReactNode;
   current?: boolean;

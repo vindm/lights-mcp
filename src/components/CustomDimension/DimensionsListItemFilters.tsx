@@ -1,7 +1,7 @@
 import React from 'react';
-import { AdsAccount } from '#/src/types/Workspace';
-import { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { useFilterConditionsLabels } from '#/src/components/filters/AdBreakdownFilter/AdBreakdownFilterLabel';
+import { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import { DimensionValueRuleFilterConditionLabel } from './DimensionValue/DimensionValueRuleFiltersLabel';
 
 export const DimensionsListItemFilters: React.FC<{

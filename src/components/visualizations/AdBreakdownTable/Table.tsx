@@ -26,9 +26,9 @@ import { useVisualizationColorScales } from '#/src/components/visualizations/use
 import { NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
 import { VisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
 import { AdBreakdownModel, AdBreakdownSpecs, AxisAssignment } from '#/src/types/AdBreakdownModel';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import { Breakdown } from '#/src/types/Breakdown';
 import { FieldGoalDirection } from '#/src/types/ModelField';
-import { AdsAccount } from '#/src/types/Workspace';
 import { AdBreakdownTableBar } from './AdBreakdownTableBar';
 import { CellSkeleton } from './CellSkeleton';
 import { ColResizer } from './ColResizer';
@@ -118,8 +118,6 @@ export const Table = React.memo<{
   } = props;
 
   const data = (showPlaceholder ? placeholderData : queryResult) || EMPTY_DATA;
-
-  useWhyDidYouUpdate('table', props);
 
   const table = useReactTable({
     data,
@@ -218,7 +216,7 @@ export const Table = React.memo<{
                       key={header.id}
                       style={{ width: getHeaderSize(i, headerGroup.headers, width) }}
                       className={classNames(
-                        'text-gray-500',
+                        'bg-gray-50 text-gray-500',
                         'text-left p-0 text-xs font-semibold',
                         isFirstHeader ? 'sticky left-0 z-20' : 'relative'
                       )}

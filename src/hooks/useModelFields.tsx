@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import { ModelField } from '#/src/types/ModelField';
-import { AdsAccount } from '#/src/types/Workspace';
 
 export type ModelFieldsMap = Map<ModelField['propertyName'], ModelField>;
 export const useModelFields = (

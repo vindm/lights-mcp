@@ -2,7 +2,7 @@ import { PlusIcon } from '@heroicons/react/20/solid';
 import React, { useCallback, useEffect } from 'react';
 import { Button } from '#/packages/ui';
 import { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
-import { AdsAccount } from '#/src/types/Workspace';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import { AdBreakdownFilterCondition } from './AdBreakdownFilterCondition';
 import { useAdBreakdownFilters } from './useAdBreakdownFilters';
 
