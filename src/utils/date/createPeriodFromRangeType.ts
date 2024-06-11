@@ -8,7 +8,7 @@ export const PERIOD_CONFIG_BY_RANGE_TYPE = {
   [TIME_RANGE_TYPE.LAST_30_DAYS]: { target: 'now', days: 29 },
   [TIME_RANGE_TYPE.LAST_90_DAYS]: { target: 'now', days: 89 },
   [TIME_RANGE_TYPE.PREVIOUS_WEEK]: { target: 'week', days: 6 },
-  [TIME_RANGE_TYPE.PREVIOUS_MONTH]: { target: 'month', days: -1 }
+  [TIME_RANGE_TYPE.PREVIOUS_MONTH]: { target: 'month', days: 30 }
 };
 
 export const createPeriodFromRangeType = (timeRangeType: TIME_RANGE_TYPE) => {
