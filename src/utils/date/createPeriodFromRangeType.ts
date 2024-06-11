@@ -12,15 +12,16 @@ export const PERIOD_CONFIG_BY_RANGE_TYPE = {
 };
 
 export const createPeriodFromRangeType = (timeRangeType: TIME_RANGE_TYPE) => {
-  const now = today(getLocalTimeZone()).subtract({ days: 1 });
-  const lastWeek = startOfWeek(now, 'en-US').subtract({ days: 1 });
+  const now = today(getLocalTimeZone());
+  const yesterday = now.subtract({ days: 1 });
+  const lastWeek = startOfWeek(now, 'en-US');
   const lastMonth = startOfMonth(now).subtract({ days: 1 });
 
   const config = PERIOD_CONFIG_BY_RANGE_TYPE[timeRangeType];
 
   const target =
     config?.target === 'now'
-      ? now
+      ? yesterday
       : config?.target === 'week'
         ? lastWeek
         : config?.target === 'month'
