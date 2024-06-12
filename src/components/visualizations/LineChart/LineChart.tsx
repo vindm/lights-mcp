@@ -162,7 +162,7 @@ const Settings = (props: { settingsModel: AdBreakdownChartSettingsModel }) => {
         </FormField>
 
         <FormField
-          label={<span className={'text-sm font-medium text-gray-600'}>Left Y-Axis</span>}
+          label={<span className={'text-sm font-medium text-gray-600'}>Y-Axis</span>}
           className={'pt-4 gap-y-4'}
         >
           <YAxisSettings settingsModel={settingsModel} type={0} />

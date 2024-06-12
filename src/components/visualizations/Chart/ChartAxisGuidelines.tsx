@@ -30,7 +30,6 @@ export const ChartAxisGuidelines = (props) => {
           width={width}
           height={height}
           tickValues={xBottomNumTicks}
-          className={'stroke-gray-100'}
         />
       ) : null}
       {yLeftScale ? (
@@ -43,7 +42,6 @@ export const ChartAxisGuidelines = (props) => {
           tickValues={yLeftScale.ticks()}
           width={width}
           height={height}
-          className={'stroke-gray-100'}
         />
       ) : null}
       {yRightScale ? (
@@ -55,7 +53,6 @@ export const ChartAxisGuidelines = (props) => {
           tickValues={yRightScale.ticks()}
           width={width}
           height={height}
-          className={'stroke-gray-100'}
         />
       ) : null}
     </svg>

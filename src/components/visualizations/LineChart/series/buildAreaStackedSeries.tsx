@@ -3,6 +3,7 @@ import {
   SeriesConfig,
   SeriesPointWithKey
 } from '#/src/components/visualizations/LineChart/types';
+import { buildSummary } from '#/src/components/visualizations/LineChart/utils';
 import { FieldRenderFormat } from '#/src/types/ModelField';
 
 export const buildAreaStackedSeries = (props: {
@@ -60,7 +61,6 @@ export const buildAreaStackedSeries = (props: {
 
       try {
         const prevByX = series[index - 1];
-        const prevY = prevByX && prevByX[key][yKey];
 
         const datum: Datum = {
           key,
@@ -68,11 +68,13 @@ export const buildAreaStackedSeries = (props: {
           x: stack[xKey],
           y0: start,
           y1: start + Math.max(stack[key][yKey], (2 * yScale.domain()[1]) / yScale.range()[0]),
-          summary: {
-            fromDayTotal: stack[key][yKey] / yTotalByX[stack[xKey]],
-            fromAdTotal: stack[key][yKey] / yTotalBySeries[stack[key][seriesKey]],
-            dayChange: prevY ? (stack[key][yKey] - prevY) / prevY : 0
-          },
+          summary: buildSummary({
+            datum: stack[key],
+            frameTotal: yTotalByX[stack[xKey]],
+            groupTotal: yTotalBySeries[stack[key][seriesKey]],
+            prevY: prevByX && prevByX[key][yKey],
+            yKey
+          }),
           ...stack[key]
         };
 
@@ -107,26 +109,4 @@ export const buildAreaStackedSeries = (props: {
     ancestors,
     scales
   };
-};
-
-enum SummaryField {
-  DAY_CHANGE = 'dayChange',
-  FROM_DAY_TOTAL = 'fromDayTotal',
-  FROM_AD_TOTAL = 'fromAdTotal',
-  FROM_AVG = 'fromAverage'
-}
-
-const SUMMARY_FIELDS_DECL = {
-  [SummaryField.DAY_CHANGE]: {
-    renderFormat: FieldRenderFormat.PERCENTAGE
-  },
-  [SummaryField.FROM_DAY_TOTAL]: {
-    renderFormat: FieldRenderFormat.PERCENTAGE
-  },
-  [SummaryField.FROM_AD_TOTAL]: {
-    renderFormat: FieldRenderFormat.PERCENTAGE
-  },
-  [SummaryField.FROM_AVG]: {
-    renderFormat: FieldRenderFormat.PERCENTAGE
-  }
 };

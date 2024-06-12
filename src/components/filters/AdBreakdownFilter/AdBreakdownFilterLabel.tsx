@@ -1,4 +1,7 @@
+import { scaleOrdinal } from '@visx/scale';
 import React from 'react';
+import { getDimensionFields } from '#/src/components/filters/AdBreakdownFilter/useAdBreakdownFilters';
+import { accentColorsRange } from '#/src/components/visualizations/useColorScale';
 import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
@@ -28,6 +31,11 @@ export const useFilterConditionsLabels = (props: {
     }),
     {} as Record<string, string[]>
   );
+
+  const colorScale = scaleOrdinal<string, string>({
+    domain: getDimensionFields(modelFields).map((f) => f.name),
+    range: accentColorsRange.slice(1).map((c) => `${c}/20`)
+  });
 
   const rules = Object.keys(data || {})
     .sort()
@@ -59,7 +67,8 @@ export const useFilterConditionsLabels = (props: {
 
   return {
     operator: value?.operator?.toLowerCase(),
-    rules
+    rules,
+    colorScale
   };
 };
 

@@ -10,14 +10,20 @@ export const DimensionsListItemFilters: React.FC<{
 }> = (props) => {
   const { filters, adsAccountId } = props;
 
-  const { operator, rules } = useFilterConditionsLabels({ value: filters, adsAccountId });
+  const { operator, rules, colorScale } = useFilterConditionsLabels({
+    value: filters,
+    adsAccountId
+  });
 
   return (
     <span className={'truncate'}>
       {rules.map((rule, i) => (
         <span key={i} className={'space-x-1 '}>
-          {i === 0 ? 'Where' : ` ${operator}`}{' '}
-          <DimensionValueRuleFilterConditionLabel rule={rule} className={''} />
+          <DimensionValueRuleFilterConditionLabel
+            rule={rule}
+            colorScale={colorScale}
+            className={''}
+          />
         </span>
       ))}
     </span>

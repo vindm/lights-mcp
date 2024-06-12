@@ -1,13 +1,17 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import React, { useCallback, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { classNames } from '#/packages/ui';
-import { MetricLabel, MetricsList, MetricsListItem } from '#/src/components/metrics/MetricsList';
+import { MetricsList, MetricsListItem } from '#/src/components/metrics/MetricsList';
 import { ColorScale } from '#/src/components/visualizations/utils';
 import { useModelFields } from '#/src/hooks/useModelFields';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import { FieldRenderFormat } from '#/src/types/ModelField';
-import { formatValueShort } from '#/src/utils/format/formatValueShort';
-import { ChartTooltip, ChartTooltipProps } from '../Chart/ChartTooltip';
+import {
+  ChartTooltip,
+  ChartTooltipProps,
+  SummaryItem,
+  SummaryItemDiff
+} from '../Chart/ChartTooltip';
 
 export interface BarChartTooltipData extends Omit<ChartTooltipProps, 'children'> {
   barGroup: { bars: { key: string }[] };
@@ -20,43 +24,28 @@ const Summary = (props) => {
     <motion.div
       className={'pl-6 space-y-1'}
       transition={{
-        delay: 0.1,
+        delay: 0.05,
         duration: 0.3
       }}
       initial={{ height: 0, opacity: 0, marginTop: 0 }}
       exit={{ height: 0, opacity: 0, marginTop: 0 }}
       animate={{ height: 'auto', opacity: 1, marginTop: '4px' }}
     >
-      <div
-        className={classNames(
-          'flex items-center gap-x-4 justify-between truncate transition-all text-xs text-gray-700'
-        )}
-      >
-        <MetricLabel className={'grow whitespace-nowrap font-medium'} name={'Of Total'} />
-        <span className={'ml-3 truncate font-semibold'}>
-          {formatValueShort(diffFromTotal, FieldRenderFormat.PERCENTAGE)}
-        </span>
-      </div>
-
-      <div
-        className={classNames(
-          'flex items-center gap-x-4 justify-between truncate transition-all text-xs text-gray-700'
-        )}
-      >
-        <MetricLabel className={'grow whitespace-nowrap font-medium'} name={'From Average'} />
-        <span className={'ml-3 truncate font-semibold'}>
-          <span
-            className={
-              (field?.name.startsWith('cost') ? diffFromAverage <= 0 : diffFromAverage > 0)
-                ? 'text-green-700'
-                : 'text-red-700'
-            }
-          >
-            {diffFromAverage > 0 ? '+' : ''}
-            {formatValueShort(diffFromAverage, FieldRenderFormat.PERCENTAGE)}
-          </span>
-        </span>
-      </div>
+      {diffFromAverage ? (
+        <SummaryItemDiff
+          label={'From Average'}
+          value={diffFromAverage}
+          format={FieldRenderFormat.PERCENTAGE}
+          shouldBePositive={!field?.name.startsWith('cost')}
+        />
+      ) : null}
+      {diffFromTotal ? (
+        <SummaryItem
+          label={'Of Total'}
+          value={diffFromTotal}
+          format={FieldRenderFormat.PERCENTAGE}
+        />
+      ) : null}
     </motion.div>
   );
 };
@@ -65,6 +54,7 @@ export const BarChartTooltip: React.FC<{
   adsAccountId?: AdsAccount['id'];
   isOpen: boolean;
   includeThumbnail?: boolean;
+  shouldIncludeThumbnail?: boolean;
   colorScale: ColorScale;
   xColorScale: ColorScale;
   tooltipLeft: number;
@@ -81,6 +71,7 @@ export const BarChartTooltip: React.FC<{
     colorScale,
     xColorScale,
     includeThumbnail,
+    shouldIncludeThumbnail,
     focusedKey
   } = props;
 
@@ -97,6 +88,7 @@ export const BarChartTooltip: React.FC<{
             <AnimatePresence>
               {arr.length < 3 || focusedKey === bar.key ? (
                 <Summary
+                  key={`${bar.key}-summary`}
                   bar={bar}
                   field={modelFieldsMap?.get(bar.key)}
                   focusedKey={focusedKey}
@@ -107,24 +99,25 @@ export const BarChartTooltip: React.FC<{
             </AnimatePresence>
           )
         })),
-    [tooltipData?.barGroup, modelFieldsMap]
+    [tooltipData?.barGroup, modelFieldsMap, focusedKey]
   );
 
   return (
     <ChartTooltip
       noArrow
       positionStrategy={'fixed'}
-      // place={'bottom'}
+      place={'bottom'}
       isOpen={isOpen}
       position={{ x: tooltipLeft, y: tooltipTop }}
       includeThumbnail={includeThumbnail}
+      shouldIncludeThumbnail={shouldIncludeThumbnail}
       breakDown={tooltipData?.breakDown}
       adsCount={tooltipData?.adsCount}
       thumbnailUrl={tooltipData?.thumbnailUrl}
       colorScale={xColorScale}
     >
       <MetricsList
-        className={classNames('-mt-1')}
+        className={classNames('-mt-2 -mb-3', '[&>*:first-child]:pt-2 [&>*:last-child]:pb-2')}
         items={items}
         focusedKey={focusedKey}
         adsAccountId={adsAccountId}

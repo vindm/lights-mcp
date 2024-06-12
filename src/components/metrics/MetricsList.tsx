@@ -32,10 +32,11 @@ export const MetricsList: React.FC<{
   return (
     <div className={classNames(className, 'flex flex-col')}>
       <LayoutGroup>
-        {items.map((item) => {
+        {items.map((item, i) => {
           return (
             <ListItem
               key={item.key}
+              index={i}
               focusedKey={focusedKey}
               item={item}
               loading={loading}
@@ -57,6 +58,7 @@ interface MetricsListItem {
   modelFieldsMap?: ModelFieldsMap;
   colorScale?: (key: string) => string;
   currency?: string;
+  index: number;
   className?: string;
 }
 
@@ -82,15 +84,15 @@ export const MetricsListItem: React.FC<MetricsListItem> = (props) => {
   return (
     <motion.div
       className={classNames(
-        'flex flex-col px-3 -mx-3 transition-all border border-l border-r',
-        focused ? 'bg-gray-50 border-gray-100 py-2' : 'py-1 border-transparent',
+        'flex flex-col px-3 -mx-3 transition-all border border-l-0 border-r-0 border-gray-50',
+        focused ? 'bg-gray-50 py-2' : 'py-1',
         className
       )}
     >
       <div className={classNames('flex items-center gap-x-4 justify-between truncate')}>
         <MetricLabel
           className={classNames(
-            'grow whitespace-nowrap',
+            'grow whitespace-nowrap text-gray-700',
             focused ? 'font-semibold' : 'font-medium'
           )}
           propertyName={field.propertyName}
@@ -100,7 +102,7 @@ export const MetricsListItem: React.FC<MetricsListItem> = (props) => {
         <Skeleton active={loading}>
           <span
             className={classNames(
-              'ml-3 truncate text-black',
+              'ml-3 truncate text-gray-700',
               focused ? 'font-semibold' : 'font-medium'
             )}
           >
@@ -150,7 +152,7 @@ export const MetricLabelIcon: React.FC<{
   return colorScale ? (
     <div
       className={classNames(
-        'w-4 h-4 inline-block rounded-full transition-all duration-300 delay-200',
+        'w-4 h-4 inline-block rounded-full transition-all duration-300 delay-50',
         `bg-${colorScale(propertyName)}`,
         className
       )}

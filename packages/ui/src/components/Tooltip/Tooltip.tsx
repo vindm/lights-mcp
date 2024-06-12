@@ -1,10 +1,20 @@
 import React from 'react';
+import ReactDOM from 'react-dom';
 import { Tooltip as BaseTooltip, ITooltip } from 'react-tooltip';
 import { classNames } from '../../utils/classNames';
 
 export type TooltipProps = ITooltip & {
   title?: React.ReactNode;
 };
+
+// Create root level element for react-tooltips
+const domNode = document.createElement('div');
+document.body.appendChild(domNode);
+
+// Wrapper component to portal react-tooltips
+export function BodyPortal({ children }) {
+  return ReactDOM.createPortal(children, domNode);
+}
 
 export const Tooltip: React.FC<TooltipProps> = ({
   variant = 'dark',

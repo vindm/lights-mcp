@@ -53,8 +53,6 @@ export const LineChartBody = React.memo(
       showPlaceholder,
       disableToolTip,
       timeBucket,
-      offsetX,
-      offsetY,
       openData,
       adsAccount,
       includeThumbnail
@@ -107,69 +105,62 @@ export const LineChartBody = React.memo(
       <>
         <svg
           ref={containerRef}
-          style={{
-            marginLeft: `-${offsetX}px`,
-            marginRight: `-${offsetX}px`
-            // marginTop: `-${offsetX}px`
-          }}
           width={width}
           height={height}
-          viewBox={`0 0 ${width + offsetX * 2} ${height + offsetY * 2}`}
+          viewBox={`0 0 ${width} ${height}`}
           onPointerMove={disableToolTip || showPlaceholder ? undefined : handleMouseOver}
           onPointerLeave={handleMouseLeave}
           pointerEvents={'bounding-box'}
           onClick={tooltipData ? () => openData?.(tooltipData) : undefined}
-          className={classNames('relative z-10', tooltipData ? 'cursor-pointer' : '')}
+          className={classNames('relative z-30', tooltipData ? 'cursor-pointer' : '')}
         >
-          <Group transform={`translate(${offsetX},${offsetY})`}>
-            {stacked ? (
-              <AreaSeries
-                series={series}
-                ancestors={ancestors}
-                scales={scales}
-                focusedKey={finalFocusedKey}
-                focusedXValue={tooltipData?.[xKey]}
-                colorScale={colorScale}
-              />
-            ) : (
-              <LineSeries
-                series={series}
-                ancestors={ancestors}
-                scales={scales}
-                focusedKey={finalFocusedKey}
-                focusedXValue={tooltipData?.[xKey]}
-                colorScale={colorScale}
-              />
-            )}
-            {tooltipData ? (
-              <Line
-                x1={tooltipData ? scales.x(tooltipData as Datum) : 0}
-                x2={tooltipData ? scales.x(tooltipData as Datum) : 0}
-                y1={0}
-                y2={height - hoveredCircleWidth / 2}
-                className={classNames('stroke-black/10', 'pointer-events-none')}
+          {stacked ? (
+            <AreaSeries
+              series={series}
+              ancestors={ancestors}
+              scales={scales}
+              focusedKey={finalFocusedKey}
+              focusedXValue={tooltipData?.[xKey]}
+              colorScale={colorScale}
+            />
+          ) : (
+            <LineSeries
+              series={series}
+              ancestors={ancestors}
+              scales={scales}
+              focusedKey={finalFocusedKey}
+              focusedXValue={tooltipData?.[xKey]}
+              colorScale={colorScale}
+            />
+          )}
+          {tooltipData ? (
+            <Line
+              x1={tooltipData ? scales.x(tooltipData as Datum) : 0}
+              x2={tooltipData ? scales.x(tooltipData as Datum) : 0}
+              y1={0}
+              y2={height - hoveredCircleWidth / 2}
+              className={classNames('stroke-black/10', 'pointer-events-none')}
+            />
+          ) : null}
+          {tooltipData ? (
+            <Line
+              x1={0}
+              x2={width - hoveredCircleWidth / 2}
+              y1={tooltipData ? scales.y(tooltipData as Datum) : 0}
+              y2={tooltipData ? scales.y(tooltipData as Datum) : 0}
+              className={classNames('stroke-black/10', 'pointer-events-none')}
+            />
+          ) : null}
+          <AnimatePresence>
+            {focusedKey ? (
+              <motion.use
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                xlinkHref={`#${focusedKey}`}
               />
             ) : null}
-            {tooltipData ? (
-              <Line
-                x1={0}
-                x2={width - hoveredCircleWidth / 2}
-                y1={tooltipData ? scales.y(tooltipData as Datum) : 0}
-                y2={tooltipData ? scales.y(tooltipData as Datum) : 0}
-                className={classNames('stroke-black/10', 'pointer-events-none')}
-              />
-            ) : null}
-            <AnimatePresence>
-              {focusedKey ? (
-                <motion.use
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  xlinkHref={`#${focusedKey}`}
-                />
-              ) : null}
-            </AnimatePresence>
-          </Group>
+          </AnimatePresence>
         </svg>
 
         {showPlaceholder ? null : (

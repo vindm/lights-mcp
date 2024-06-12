@@ -86,7 +86,7 @@ export const createYScale = (props: {
     scale = scaleLog<number>({
       nice: true,
       round: true,
-      domain: [Math.min(...values), Math.max(...totals)],
+      domain: [0, Math.max(...totals, 0.00001)],
       range: [yMax, yMin]
     });
   } else {

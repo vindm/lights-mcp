@@ -10,9 +10,9 @@ import { LineChartSeriesHorizontalAxis } from '#/src/components/visualizations/L
 import { LineChartSeriesVerticalAxis } from '#/src/components/visualizations/LineChart/LineChartSeriesVerticalAxis';
 import { LineChartXBottomAxis } from '#/src/components/visualizations/LineChart/LineChartXBottomAxis';
 import { Data } from '#/src/components/visualizations/LineChart/types';
-import { axisTickFormat, normalizeData } from '#/src/components/visualizations/LineChart/uitls';
 import { hoveredCircleWidth } from '#/src/components/visualizations/LineChart/useLineChartTooltip';
 import { usePlaceholder } from '#/src/components/visualizations/LineChart/usePlaceholder';
+import { axisTickFormat, normalizeData } from '#/src/components/visualizations/LineChart/utils';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import { VisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
@@ -217,23 +217,14 @@ export const LineChartLayout = (
       ) : null}
 
       <div
-        className={'overflow-x-auto'}
+        className={'overflow-x-auto relative z-30'}
         style={{
           marginTop: `${margin.top}px`,
           marginLeft: `-${hoveredCircleWidth}px`,
           marginRight: `-${hoveredCircleWidth}px`
         }}
       >
-        <div
-          className={'relative z-30'}
-          style={
-            {
-              // marginBottom: `${0 - hoveredCircleWidth}px`
-              // width: `${dynamicWidth}px`,
-              // height: `${dynamicHeight - margin.bottom - margin.top}px`
-            }
-          }
-        >
+        <div>
           <ChartAxisGuidelines
             left={0}
             top={0}
@@ -242,8 +233,6 @@ export const LineChartLayout = (
             yLeftScale={leftAxisSettings.guidelines && yScale}
             xBottomScale={bottomAxisSettings.guidelines && xScale}
             xBottomNumTicks={xDomain}
-            // offsetX={wDiff / 2}
-            // offsetY={hDiff / 2}
           />
 
           <LineChartBody
@@ -259,8 +248,6 @@ export const LineChartLayout = (
             yScale={yScale}
             width={dynamicWidth}
             height={dynamicHeight - margin.bottom - margin.top}
-            offsetX={0}
-            offsetY={0}
             colorScale={colorScale}
             firstMeasurementLabel={firstMeasurementLabel}
             showPlaceholder={showPlaceholder}

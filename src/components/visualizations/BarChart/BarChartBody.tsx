@@ -1,4 +1,5 @@
 import { Group } from '@visx/group';
+import { Line } from '@visx/shape';
 import { AnyScaleBand } from '@visx/shape/lib/types';
 import { AnimatePresence } from 'framer-motion';
 import React from 'react';
@@ -57,6 +58,7 @@ export const BarChartBody: React.FC<
     yMax,
     xBandwidth,
     xScale,
+    seriesKey,
     seriesScale,
     yScale,
     colorScale,
@@ -80,6 +82,7 @@ export const BarChartBody: React.FC<
   } = useBarsTooltip();
 
   const adsAccount = useWorkspaceAdsAccount(adsAccountId);
+  const shouldIncludeThumbnail = modelFieldsMap?.get(seriesKey)?.includeThumbnail;
 
   return (
     <>
@@ -118,8 +121,6 @@ export const BarChartBody: React.FC<
                       thumbnailUrl: data[barGroupIndex].thumbnailUrl
                     });
                   };
-
-                  console.log({ barGroups });
 
                   return (
                     <g
@@ -181,30 +182,28 @@ export const BarChartBody: React.FC<
             )}
           </AdvancedBarGroup>
         </Group>
-        {/*{tooltipData ? (*/}
-        {/*  <Line*/}
-        {/*    x1={tooltipData ? scales.x(tooltipData as Datum) : 0}*/}
-        {/*    x2={tooltipData ? scales.x(tooltipData as Datum) : 0}*/}
-        {/*    y1={0}*/}
-        {/*    y2={height - hoveredCircleWidth / 2}*/}
-        {/*    className={classNames('stroke-black/10', 'pointer-events-none')}*/}
-        {/*  />*/}
-        {/*) : null}*/}
-        {/*{tooltipData ? (*/}
-        {/*  <Line*/}
-        {/*    x1={0}*/}
-        {/*    x2={width - hoveredCircleWidth / 2}*/}
-        {/*    y1={tooltipData ? scales.y(tooltipData as Datum) : 0}*/}
-        {/*    y2={tooltipData ? scales.y(tooltipData as Datum) : 0}*/}
-        {/*    className={classNames('stroke-black/10', 'pointer-events-none')}*/}
-        {/*  />*/}
-        {/*) : null}*/}
+        {tooltipData ? (
+          <Line
+            x1={0}
+            x2={width}
+            y1={
+              height -
+              tooltipData.barGroup.barStacks.find((stack) => stack.key === focusedXAxisKey)?.height
+            }
+            y2={
+              height -
+              tooltipData.barGroup.barStacks.find((stack) => stack.key === focusedXAxisKey)?.height
+            }
+            className={classNames('stroke-black/5', 'pointer-events-none')}
+          />
+        ) : null}
       </svg>
       <BarChartTooltip
         colorScale={colorScale}
         xColorScale={xColorScale}
         isOpen={tooltipOpen}
         includeThumbnail={includeThumbnail}
+        shouldIncludeThumbnail={shouldIncludeThumbnail}
         tooltipData={tooltipData}
         tooltipLeft={tooltipLeft}
         tooltipTop={tooltipTop}

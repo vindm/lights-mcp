@@ -32,3 +32,18 @@ export const normalizeData = (data: Data[]) =>
       item['dateStart'] &&
       new Date(setSeconds(setMinutes(setHours(item['dateStart'], 0), 0), 0)).getTime()
   }));
+
+export enum SummaryField {
+  FROM_PREV_FRAME = 'fromPrevPeriod',
+  OF_FRAME_TOTAL = 'ofFrameTotal',
+  OF_GROUP_TOTAL = 'ofGroupTotal',
+  FROM_AVERAGE = 'fromAverage'
+}
+
+export const buildSummary = ({ datum, groupTotal, frameTotal, prevY, yKey, average }) => {
+  return {
+    [SummaryField.FROM_PREV_FRAME]: prevY ? (datum[yKey] - prevY) / prevY : 0,
+    [SummaryField.OF_FRAME_TOTAL]: datum[yKey] / frameTotal,
+    [SummaryField.OF_GROUP_TOTAL]: datum[yKey] / groupTotal
+  };
+};

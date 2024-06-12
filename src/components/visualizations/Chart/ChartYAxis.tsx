@@ -34,6 +34,7 @@ export const ChartYAxis: React.FC<
     scale: AxisRendererProps<any>['scale'];
     axisKeys?: string[];
     modelFieldsMap?: ModelFieldsMap;
+    focusedXAxisKey?: string;
     colorScale?: (key: string, index?: number) => string;
     settingsModel?: AdBreakdownChartSettingsModel;
     height: number;
@@ -54,6 +55,7 @@ export const ChartYAxis: React.FC<
     left,
     width,
     height,
+    focusedXAxisKey,
     showPlaceholder,
     className,
     ...rest
@@ -118,9 +120,15 @@ export const ChartYAxis: React.FC<
           top={top}
           left={left}
           axisLineClassName={axisLineClassName}
+          numTicks={5}
+          tickValues={rest.scale.ticks()}
           tickLineProps={{ className: tickLineClassName }}
           tickLabelProps={{
-            className: tickLabelClassName,
+            className: classNames(
+              'transition-opacity',
+              tickLabelClassName,
+              focusedXAxisKey && !axisKeys?.includes(focusedXAxisKey) ? `opacity-20` : ''
+            ),
             visibility: showPlaceholder ? 'hidden' : undefined
           }}
           {...rest}

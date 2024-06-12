@@ -73,15 +73,15 @@ export const YAxisSettings: React.FC<{
           disabledKeys={disabledAxisKeys}
           onSelectionChange={(val) => handleYAxisKeysChange(type, val as string[])}
         />
-        <Select
-          wFull
-          useButtonWidth
-          size={'sm'}
-          value={scale}
-          options={yAxisScaleOptions}
-          disabled={!keys.length}
-          onChange={(val) => handleYAxisScaleChange(type, val as AxisScaleType)}
-        />
+        {/*<Select*/}
+        {/*  wFull*/}
+        {/*  useButtonWidth*/}
+        {/*  size={'sm'}*/}
+        {/*  value={scale}*/}
+        {/*  options={yAxisScaleOptions}*/}
+        {/*  disabled={!keys.length}*/}
+        {/*  onChange={(val) => handleYAxisScaleChange(type, val as AxisScaleType)}*/}
+        {/*/>*/}
       </div>
       <Checkbox
         size={'sm'}
@@ -138,15 +138,15 @@ export const XAxisSettings: React.FC<{
           disabledKeys={disabledAxisKeys}
           onSelectionChange={(val) => handleXAxisKeysChange(type, val as string[])}
         />
-        <Select
-          wFull
-          useButtonWidth
-          size={'sm'}
-          value={scale}
-          options={xAxisScaleOptions}
-          disabled={!keys.length}
-          onChange={(val) => handleXAxisScaleChange(type, val as AxisScaleType)}
-        />
+        {/*<Select*/}
+        {/*  wFull*/}
+        {/*  useButtonWidth*/}
+        {/*  size={'sm'}*/}
+        {/*  value={scale}*/}
+        {/*  options={xAxisScaleOptions}*/}
+        {/*  disabled={!keys.length}*/}
+        {/*  onChange={(val) => handleXAxisScaleChange(type, val as AxisScaleType)}*/}
+        {/*/>*/}
       </div>
       <Checkbox
         size={'sm'}

@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
-import { DocumentDuplicateIcon, PencilIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { ChevronDownIcon, EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
-import { Button, classNames, Dropdown, DropdownMenu, IMenuItem } from '#/packages/ui';
+import { DocumentDuplicateIcon, PencilIcon, TrashIcon } from '@heroicons/react/24/outline';
+import React, { useState } from 'react';
+import { Button, Dropdown, DropdownMenu, IMenuItem, classNames } from '#/packages/ui';
 import type {
   CustomDimension,
   DimensionFilterExpression,
@@ -168,11 +168,14 @@ export const CustomDimensionsListItem: React.FC<{
                   <div className={'flex flex-1 text-sm truncate pr-4 shrink-[4]'}>
                     <div className={'pl-3 py-3 truncate'}>
                       {filters.map((filter, i) => (
-                        <DimensionsListItemFilters
-                          key={i}
-                          filters={filter}
-                          adsAccountId={filter.adAccountId}
-                        />
+                        <span>
+                          {i === 0 ? '' : ' or '}
+                          <DimensionsListItemFilters
+                            key={i}
+                            filters={filter}
+                            adsAccountId={filter.adAccountId}
+                          />
+                        </span>
                       ))}
                     </div>
                   </div>

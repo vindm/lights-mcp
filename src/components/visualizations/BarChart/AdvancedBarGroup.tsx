@@ -125,21 +125,8 @@ export default function AdvancedBarGroup<
 
   const barGroups: BarGroupType<Key>[] = useMemo(
     () =>
-      data.map((group, i) => ({
-        index: i,
-        key: x0(group).replaceAll(' ', '_'),
-        x0: x0Scale(x0(group))!,
-        width: barWidth,
-        summary: {
-          totals: keys.reduce(
-            (acc, key) => ({ ...acc, [key]: totals[key] && group[key] / totals[key] }),
-            {}
-          ),
-          averages: keys.reduce((acc, key) => {
-            return { ...acc, [key]: averages[key] && (group[key] - averages[key]) / averages[key] };
-          }, {})
-        },
-        barStacks: keyGroups.map((keyGroup, j) => {
+      data.map((group, i) => {
+        const barStacks = keyGroups.map((keyGroup, j) => {
           let lastY = 0;
 
           const barX = x0Scale(x0(group)) + x1Scale(keyGroup[0]) || 0;
@@ -203,8 +190,30 @@ export default function AdvancedBarGroup<
             value: stackValue,
             bars
           };
-        })
-      })),
+        });
+
+        const summary = {
+          totals: keys.reduce(
+            (acc, key) => ({ ...acc, [key]: totals[key] && group[key] / totals[key] }),
+            {}
+          ),
+          averages: keys.reduce((acc, key) => {
+            return {
+              ...acc,
+              [key]: averages[key] && (group[key] - averages[key]) / averages[key]
+            };
+          }, {})
+        };
+
+        return {
+          index: i,
+          key: x0(group).replaceAll(' ', '_'),
+          x0: x0Scale(x0(group))!,
+          width: barWidth,
+          summary,
+          barStacks
+        };
+      }),
     [data, keys, keyGroups, x0, x0Scale, x1Scale, yScale, barWidth, averages, height]
   );
 

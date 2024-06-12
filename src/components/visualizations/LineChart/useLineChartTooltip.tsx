@@ -43,8 +43,13 @@ export const useLineChartTooltip = (props: {
   const handleMouseOver = (event: React.PointerEvent<SVGGElement>) => {
     const point = localPoint((event.target as SVGGElement)['ownerSVGElement'] as Element, event);
 
-    const neighborRadius = width;
+    const neighborRadius = height;
     const closest = point && voronoiLayout.find(point.x, point.y, neighborRadius);
+
+    console.log({
+      point,
+      closest
+    });
 
     if (!closest) {
       hideTooltip();

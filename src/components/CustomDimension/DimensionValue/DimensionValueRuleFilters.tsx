@@ -44,7 +44,7 @@ export const DimensionValueRuleFilters: React.FC<
     )
   });
 
-  const { operator, rules } = useFilterConditionsLabels({ value, adsAccountId });
+  const { operator, rules, colorScale } = useFilterConditionsLabels({ value, adsAccountId });
 
   return (
     <Dropdown
@@ -73,6 +73,7 @@ export const DimensionValueRuleFilters: React.FC<
                 <span className={'w-10 shrink-0 text-end'}>{i === 0 ? 'Where' : operator}</span>
                 <DimensionValueRuleFilterConditionLabel
                   rule={rule}
+                  colorScale={colorScale}
                   className={classNames('-my-0.5')}
                 />
               </div>

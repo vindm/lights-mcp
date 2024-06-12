@@ -191,8 +191,16 @@ export const BarChartLayout = (
     [setAxisFocusedKey]
   );
 
+  console.log({
+    xKey,
+    focusedXAxisKey,
+    focusedSeriesAxisKey
+  });
+
+  const focusedY = data.find((d) => d[xKey] === focusedSeriesAxisKey)?.[focusedXAxisKey];
+
   return (
-    <div className={'flex w-full overflow-hidden relative z-0'}>
+    <div className={'flex w-full overflow-hidden relative z-30'}>
       {firstYLeftAxisKey && yScale[firstYLeftAxisKey] && (
         <ChartYAxis
           top={margin.top}
@@ -200,7 +208,9 @@ export const BarChartLayout = (
           width={margin.left}
           height={height}
           type={0}
+          focusedTick={focusedY}
           axisKeys={leftAxisSettings.keys}
+          focusedXAxisKey={focusedXAxisKey}
           modelFieldsMap={modelFieldsMap}
           colorScale={colorScale}
           settingsModel={settingsModel}
@@ -225,10 +235,21 @@ export const BarChartLayout = (
           left={0}
           top={margin.top}
           width={xMax}
+          focusedXAxisKey={focusedXAxisKey}
           height={height - margin.bottom}
-          yLeftScale={firstYLeftAxisKey && leftAxisSettings.guidelines && yScale[firstYLeftAxisKey]}
+          yLeftScale={
+            firstYLeftAxisKey &&
+            leftAxisSettings.guidelines &&
+            (!focusedXAxisKey || leftAxisSettings.keys?.includes(focusedXAxisKey))
+              ? yScale[firstYLeftAxisKey]
+              : null
+          }
           yRightScale={
-            firstYRightAxisKey && rightAxisSettings.guidelines && yScale[firstYRightAxisKey]
+            firstYRightAxisKey &&
+            rightAxisSettings.guidelines &&
+            (!focusedXAxisKey || rightAxisSettings.keys?.includes(focusedXAxisKey))
+              ? yScale[firstYRightAxisKey]
+              : null
           }
           xBottomScale={bottomAxisSettings.guidelines && xScale}
           xBottomLeft={xBandwidth / 2}
@@ -246,6 +267,7 @@ export const BarChartLayout = (
           keyGroups={keyGroups}
           xKey={xKey}
           yMax={yMax}
+          seriesKey={loadedBreakdown}
           xBandwidth={xBandwidth}
           xScale={xScale}
           seriesScale={xSeriesScale}
@@ -289,10 +311,12 @@ export const BarChartLayout = (
           height={height}
           type={1}
           axisKeys={rightAxisSettings.keys}
+          focusedXAxisKey={focusedXAxisKey}
           modelFieldsMap={modelFieldsMap}
           colorScale={colorScale}
           settingsModel={settingsModel}
           scale={yScale[firstYRightAxisKey]}
+          focusedTick={focusedY}
           numTicks={numTicks}
           tickFormat={
             ((v) =>

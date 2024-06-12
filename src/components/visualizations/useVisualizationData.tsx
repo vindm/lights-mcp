@@ -106,7 +106,7 @@ export const useVisualizationData = (props: {
     isWaiting
   } = useAdBreakdownResultQuery(model, type, {
     enabled: Boolean(model.modelData.config.selectedRows),
-    refetchInterval: !prevData.current || prevData.current.completed ? 60000 : 10000,
+    refetchInterval: !prevData.current || prevData.current.completed ? undefined : 10000,
     public: disabled
   });
 

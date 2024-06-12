@@ -4,6 +4,7 @@ import {
   SeriesConfig,
   SeriesPointWithKey
 } from '#/src/components/visualizations/LineChart/types';
+import { buildSummary } from '#/src/components/visualizations/LineChart/utils';
 
 export const buildLineSeries = (props: {
   data: Data[];
@@ -26,24 +27,32 @@ export const buildLineSeries = (props: {
     y: (d: Datum) => yScale(ancestors.y(d)) ?? 0
   };
 
+  const frameTotals = data.reduce((acc, d) => {
+    return { ...acc, [d[xKey]]: (acc[d[xKey]] || 0) + d[yKey] };
+  }, {});
+
+  const groupTotals = data.reduce((acc, d) => {
+    return { ...acc, [d[seriesKey]]: (acc[d[seriesKey]] || 0) + d[yKey] };
+  }, {});
+
   const series = keys.map<SeriesPointWithKey>((key) => {
     const values: Data[] = seriesKey ? data.filter((d) => d[seriesKey] === key) : data;
     const sortedValues = values.sort((a, b) => Number(a[xKey]) - Number(b[xKey]));
-    const total = sortedValues.reduce((acc, d) => acc + d[yKey], 0);
-    const res: Datum[] = sortedValues.map<Datum>((d, index) => {
-      const prev = values[index - 1];
-      const prevY = prev && prev[yKey];
 
+    const res: Datum[] = sortedValues.map<Datum>((d, index) => {
       return {
         ...d,
         key,
         index,
         x: d[xKey],
         y: d[yKey],
-        summary: {
-          dayChange: prevY ? (d[yKey] - prevY) / prevY : 0,
-          fromAdTotal: d[yKey] / total
-        }
+        summary: buildSummary({
+          datum: d,
+          frameTotal: frameTotals[d[xKey]],
+          groupTotal: groupTotals[d[seriesKey]],
+          prevY: values[index - 1]?.[yKey],
+          yKey
+        })
       };
     });
 
