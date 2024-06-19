@@ -31,12 +31,23 @@ export const visualizationConfigs: Record<ChartType, VisualizationConfig> = {
     columnAxis: AxisAssignment.X,
     axes: {
       [AxisAssignment.Y]: {
+        settings: {
+          keys: true,
+          scale: true,
+          gridlines: true,
+          thumbnails: true
+        },
         min: 0,
         limit: 8,
         sides: [0, 1],
         defaultColumns: ['spend', 'clicks', 'reach']
       },
       [AxisAssignment.X]: {
+        settings: {
+          keys: true,
+          gridlines: true,
+          thumbnails: true
+        },
         min: 1,
         limit: 1,
         sides: [0]
@@ -55,12 +66,23 @@ export const visualizationConfigs: Record<ChartType, VisualizationConfig> = {
     columnAxis: AxisAssignment.X,
     axes: {
       [AxisAssignment.Y]: {
+        settings: {
+          keys: true,
+          scale: true,
+          gridlines: true,
+          thumbnails: true
+        },
         min: 0,
         limit: 8,
         sides: [0, 1],
         defaultColumns: ['spend', 'clicks', 'reach']
       },
       [AxisAssignment.X]: {
+        settings: {
+          keys: true,
+          gridlines: true,
+          thumbnails: true
+        },
         min: 1,
         limit: 1,
         sides: [0]
@@ -79,18 +101,36 @@ export const visualizationConfigs: Record<ChartType, VisualizationConfig> = {
     columnAxis: AxisAssignment.X,
     axes: {
       [AxisAssignment.Y]: {
+        settings: {
+          keys: true,
+          scale: true,
+          gridlines: true,
+          thumbnails: true
+        },
         min: 0,
         limit: 1,
         sides: [0],
         defaultColumns: ['spend']
       },
       [AxisAssignment.X]: {
+        settings: {
+          keys: {
+            value: 'Date Start'
+          },
+          gridlines: true
+        },
         min: 1,
         limit: 1,
         sides: [0],
         requiredColumns: ['dateStart']
       },
       [AxisAssignment.SERIES]: {
+        settings: {
+          keys: {
+            value: 'Ad Group'
+          },
+          thumbnails: true
+        },
         min: 0,
         sides: [0],
         requiredColumns: ['countAdId']
@@ -104,18 +144,36 @@ export const visualizationConfigs: Record<ChartType, VisualizationConfig> = {
     columnAxis: AxisAssignment.X,
     axes: {
       [AxisAssignment.Y]: {
+        settings: {
+          keys: true,
+          scale: true,
+          gridlines: true,
+          thumbnails: true
+        },
         min: 0,
         limit: 1,
         sides: [0],
         defaultColumns: ['spend']
       },
       [AxisAssignment.X]: {
+        settings: {
+          keys: {
+            value: 'Date Start'
+          },
+          gridlines: true
+        },
         min: 1,
         limit: 1,
         sides: [0],
         requiredColumns: ['dateStart']
       },
       [AxisAssignment.SERIES]: {
+        settings: {
+          keys: {
+            value: 'Ad Group'
+          },
+          thumbnails: true
+        },
         min: 0,
         sides: [0],
         requiredColumns: ['countAdId']

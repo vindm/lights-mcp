@@ -294,7 +294,7 @@ export const LineChartLayout = (
           setFocusedKey={setFocusedSeriesKey}
           breakdown={loadedBreakdown}
           adsAccount={adsAccount}
-          includeThumbnail={includeThumbnail}
+          includeThumbnail={includeThumbnail && seriesAxisSettings.thumbnails}
           openMedia={openMedia}
           openData={openData}
         />

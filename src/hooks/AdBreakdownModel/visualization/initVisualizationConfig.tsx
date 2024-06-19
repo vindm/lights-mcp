@@ -60,8 +60,6 @@ export const buildAxisConfig = <T extends AxisConfig[AxisAssignment]>(props: {
   const sides = visualizationConfigs[visualizationType]?.axes[axis].sides;
   const sidesCount = sides?.length || 0;
 
-  console.log('visualizationType', visualizationType, visualizationConfigs[visualizationType]);
-
   const selectedAxes = axes.slice(0, sidesCount).map((group) => ({
     ...group,
     keys:

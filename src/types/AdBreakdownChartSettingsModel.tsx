@@ -56,4 +56,7 @@ export interface AdBreakdownChartSettingsModel {
   handleXAxisScaleChange: (type: AxisAssignmentGroup, val: AxisScaleType) => void;
   handleXAxisGuidelinesChange: (type: AxisAssignmentGroup, val: boolean) => void;
   handleXAxisThumbnailsChange: (type: AxisAssignmentGroup, val: boolean) => void;
+
+  handleSeriesAxisKeysChange: (type: AxisAssignmentGroup, val: boolean) => void;
+  handleSeriesAxisThumbnailsChange: (type: AxisAssignmentGroup, val: boolean) => void;
 }

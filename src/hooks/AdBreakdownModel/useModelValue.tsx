@@ -36,7 +36,7 @@ export const useModelValue = (props: {
   }, [workspace, modelFieldsMap]);
 
   useEffect(() => {
-    if (!modelDataRef.current && modelData) {
+    if (!modelDataRef.current && modelData && modelFieldsMap) {
       modelDataRef.current = modelData;
       setModelValue(
         initSpecs(modelData, {

@@ -27,6 +27,10 @@ export const LineChartSeriesVerticalAxis = (props) => {
   const { modelFieldsMap } = useModelFields(adsAccount?.id);
   const breakdownField = modelFieldsMap?.get(breakdown);
 
+  console.log({
+    includeThumbnail
+  });
+
   return (
     <div
       className='bg-white h-full flex flex-col shrink-0 pl-0 relative z-20'

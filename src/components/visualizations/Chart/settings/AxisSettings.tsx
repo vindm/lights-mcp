@@ -99,6 +99,12 @@ export const YAxisSettings: React.FC<{
     yAxisKeyOptions
   });
 
+  const settingsDecl = config.axes[AxisAssignment.Y]?.settings;
+
+  if (!settingsDecl) {
+    return null;
+  }
+
   return (
     <div className={'space-y-3'}>
       {/*/!*<AxisKeysDroppable*!/*/}
@@ -106,38 +112,48 @@ export const YAxisSettings: React.FC<{
       {/*//   droppableId={[AxisAssignment.Y, type].join('_')}*/}
       {/*//   keys={keys}*/}
       {/*// />*/}
-      <Select
-        wFull
-        multiple
-        useButtonWidth
-        size={'sm'}
-        value={value as MenuKey[]}
-        disabled={config.axes[AxisAssignment.Y].limit < 2}
-        options={yAxisKeyOptions}
-        placeholder={'No fields'}
-        disabledKeys={disabledAxisKeys}
-        onSelectionChange={(val) => {
-          handleYAxisKeysChange(type, Array.from(val) as string[]);
-        }}
-      />
-      <Checkbox
-        size={'sm'}
-        isDisabled={!keys.length}
-        isSelected={scale === AxisScaleType.LOG}
-        onChange={(val) =>
-          handleYAxisScaleChange(type, val ? AxisScaleType.LOG : AxisScaleType.LINEAR)
-        }
-      >
-        Logarithmic axis
-      </Checkbox>
-      <Checkbox
-        size={'sm'}
-        isDisabled={!keys.length}
-        isSelected={Boolean(keys.length) && !guidelines}
-        onChange={(val) => handleYAxisGuidelinesChange(type, !val)}
-      >
-        Hide grid lines
-      </Checkbox>
+      {settingsDecl.keys ? (
+        <Select
+          wFull
+          multiple
+          useButtonWidth
+          size={'sm'}
+          disabled={config.axes[AxisAssignment.Y].limit < 2}
+          value={settingsDecl.keys.value || (value as MenuKey[])}
+          options={
+            settingsDecl.keys?.value
+              ? [{ id: settingsDecl.keys.value, label: settingsDecl.keys.value }]
+              : yAxisKeyOptions
+          }
+          placeholder={'No fields'}
+          disabledKeys={disabledAxisKeys}
+          onSelectionChange={(val) => {
+            handleYAxisKeysChange(type, Array.from(val) as string[]);
+          }}
+        />
+      ) : null}
+      {settingsDecl.scale ? (
+        <Checkbox
+          size={'sm'}
+          isDisabled={!keys.length}
+          isSelected={scale === AxisScaleType.LOG}
+          onChange={(val) =>
+            handleYAxisScaleChange(type, val ? AxisScaleType.LOG : AxisScaleType.LINEAR)
+          }
+        >
+          Logarithmic axis
+        </Checkbox>
+      ) : null}
+      {settingsDecl.gridlines ? (
+        <Checkbox
+          size={'sm'}
+          isDisabled={!keys.length}
+          isSelected={Boolean(keys.length) && !guidelines}
+          onChange={(val) => handleYAxisGuidelinesChange(type, !val)}
+        >
+          Hide grid lines
+        </Checkbox>
+      ) : null}
     </div>
   );
 };
@@ -172,36 +188,52 @@ export const XAxisSettings: React.FC<{
     modelValue
   });
 
+  const settingsDecl = config.axes[AxisAssignment.X]?.settings;
+
+  if (!settingsDecl) {
+    return null;
+  }
+
   return (
     <div className={'space-y-3'}>
-      <Select
-        wFull
-        multiple
-        useButtonWidth
-        size={'sm'}
-        value={keys as MenuKey[]}
-        disabled={config.axes[AxisAssignment.X].limit < 2}
-        options={xAxisKeyOptions}
-        placeholder={'No fields'}
-        disabledKeys={disabledAxisKeys}
-        onSelectionChange={(val) => handleXAxisKeysChange(type, val as string[])}
-      />
-      <Checkbox
-        size={'sm'}
-        isDisabled={!keys.length}
-        isSelected={Boolean(keys.length) && !guidelines}
-        onChange={(val) => handleXAxisGuidelinesChange(type, !val)}
-      >
-        Hide grid lines
-      </Checkbox>
-      <Checkbox
-        size={'sm'}
-        isDisabled={!keys.length}
-        isSelected={Boolean(keys.length) && !thumbnails}
-        onChange={(val) => handleXAxisThumbnailsChange(type, !val)}
-      >
-        Hide thumbnails
-      </Checkbox>
+      {settingsDecl.keys ? (
+        <Select
+          wFull
+          multiple
+          useButtonWidth
+          size={'sm'}
+          value={settingsDecl.keys.value || (keys as MenuKey[])}
+          disabled
+          options={
+            settingsDecl.keys?.value
+              ? [{ id: settingsDecl.keys.value, label: settingsDecl.keys.value }]
+              : xAxisKeyOptions
+          }
+          placeholder={'No fields'}
+          disabledKeys={disabledAxisKeys}
+          onSelectionChange={(val) => handleXAxisKeysChange(type, val as string[])}
+        />
+      ) : null}
+      {settingsDecl.gridlines ? (
+        <Checkbox
+          size={'sm'}
+          isDisabled={!keys.length}
+          isSelected={Boolean(keys.length) && !guidelines}
+          onChange={(val) => handleXAxisGuidelinesChange(type, !val)}
+        >
+          Hide grid lines
+        </Checkbox>
+      ) : null}
+      {settingsDecl.thumbnails ? (
+        <Checkbox
+          size={'sm'}
+          isDisabled={!keys.length}
+          isSelected={Boolean(keys.length) && !thumbnails}
+          onChange={(val) => handleXAxisThumbnailsChange(type, !val)}
+        >
+          Hide thumbnails
+        </Checkbox>
+      ) : null}
     </div>
   );
 };
@@ -215,51 +247,54 @@ export const SeriesAxisSettings: React.FC<{
   const {
     config,
     modelValue,
-    xAxisKeyOptions,
-    xAxisScaleOptions,
-    handleXAxisKeysChange,
-    handleXAxisScaleChange,
-    handleXAxisGuidelinesChange,
-    handleXAxisThumbnailsChange
+    seriesAxisKeyOptions,
+    handleSeriesAxisKeysChange,
+    handleSeriesAxisThumbnailsChange
   } = settingsModel;
 
   const { keys = [], scale, guidelines, thumbnails } = modelValue[AxisAssignment.SERIES][type];
 
-  const firstKeysOption = xAxisKeyOptions.find((option) => option.value === keys[0]);
-  const disabledAxisKeys = xAxisKeyOptions
+  const firstKeysOption = seriesAxisKeyOptions.find((option) => option.value === keys[0]);
+  const disabledAxisKeys = seriesAxisKeyOptions
     .filter((option) => firstKeysOption && option.renderFormat !== firstKeysOption.renderFormat)
     .map((option) => option.value);
 
+  const settingsDecl = config.axes[AxisAssignment.SERIES]?.settings;
+
+  if (!settingsDecl) {
+    return null;
+  }
+
   return (
     <div className={'space-y-3'}>
-      <Select
-        wFull
-        multiple
-        useButtonWidth
-        size={'sm'}
-        value={keys as MenuKey[]}
-        disabled={config.axes[AxisAssignment.SERIES].limit < 2}
-        options={xAxisKeyOptions}
-        placeholder={'No fields'}
-        disabledKeys={disabledAxisKeys}
-        onSelectionChange={(val) => handleXAxisKeysChange(type, val as string[])}
-      />
-      <Checkbox
-        size={'sm'}
-        isDisabled={!keys.length}
-        isSelected={Boolean(keys.length) && !guidelines}
-        onChange={(val) => handleXAxisGuidelinesChange(type, !val)}
-      >
-        Hide grid lines
-      </Checkbox>
-      <Checkbox
-        size={'sm'}
-        isDisabled={!keys.length}
-        isSelected={Boolean(keys.length) && !thumbnails}
-        onChange={(val) => handleXAxisThumbnailsChange(type, !val)}
-      >
-        Hide thumbnails
-      </Checkbox>
+      {settingsDecl.keys ? (
+        <Select
+          wFull
+          multiple
+          useButtonWidth
+          size={'sm'}
+          value={settingsDecl.keys.value || (keys as MenuKey[])}
+          disabled
+          options={
+            settingsDecl.keys?.value
+              ? [{ id: settingsDecl.keys.value, label: settingsDecl.keys.value }]
+              : seriesAxisKeyOptions
+          }
+          placeholder={'No fields'}
+          disabledKeys={disabledAxisKeys}
+          onSelectionChange={(val) => handleSeriesAxisKeysChange(type, val as string[])}
+        />
+      ) : null}
+      {settingsDecl.thumbnails ? (
+        <Checkbox
+          size={'sm'}
+          isDisabled={!keys.length}
+          isSelected={Boolean(keys.length) && !thumbnails}
+          onChange={(val) => handleSeriesAxisThumbnailsChange(type, !val)}
+        >
+          Hide thumbnails
+        </Checkbox>
+      ) : null}
     </div>
   );
 };

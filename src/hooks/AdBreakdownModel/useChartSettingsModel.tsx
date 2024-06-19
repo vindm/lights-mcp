@@ -84,6 +84,41 @@ export const useChartSettingsModel = (props: {
     [handleVisualizationConfigChange]
   );
 
+  const handleSeriesAxisConfigChange = useCallback(
+    (type: AxisAssignmentGroup, axisConfig: Partial<SeriesAxisConfig>) => {
+      return handleAxisConfigChange(AxisAssignment.SERIES, {
+        [type]: {
+          ...(config[AxisAssignment.SERIES]?.[type] || {}),
+          ...axisConfig
+        }
+      });
+    },
+    [handleAxisConfigChange, config]
+  );
+
+  const handleSeriesAxisKeysChange = useCallback(
+    (type: AxisAssignmentGroup, keys: SeriesAxisConfig['keys'] = []) => {
+      handleSeriesAxisConfigChange(type, {
+        keys: Array.from(keys).sort((a, b) =>
+          seriesKeyOptions.findIndex((opt) => opt.value === a) >
+          seriesKeyOptions.findIndex((opt) => opt.value === b)
+            ? 1
+            : -1
+        ),
+        guidelines: !keys.length ? false : config[AxisAssignment.SERIES][type].guidelines
+      });
+    },
+    [handleSeriesAxisConfigChange, seriesKeyOptions, config]
+  );
+
+  const handleSeriesAxisThumbnailsChange = useCallback(
+    (type: AxisAssignmentGroup, thumbnails: SeriesAxisConfig['thumbnails']) =>
+      handleSeriesAxisConfigChange(type, {
+        thumbnails
+      }),
+    [handleSeriesAxisConfigChange]
+  );
+
   const handleYAxisConfigChange = useCallback(
     (type: AxisAssignmentGroup, yAxisConfig: Partial<YAxisConfig>) => {
       return handleAxisConfigChange(AxisAssignment.Y, {
@@ -155,33 +190,6 @@ export const useChartSettingsModel = (props: {
     [handleYAxisConfigChange]
   );
 
-  const handleSeriesAxisConfigChange = useCallback(
-    (type: AxisAssignmentGroup, axisConfig: Partial<YAxisConfig>) => {
-      return handleAxisConfigChange(AxisAssignment.SERIES, {
-        [type]: {
-          ...(config[AxisAssignment.SERIES]?.[type] || {}),
-          ...axisConfig
-        }
-      });
-    },
-    [handleAxisConfigChange, config]
-  );
-
-  const handleSeriesAxisKeysChange = useCallback(
-    (type: AxisAssignmentGroup, keys: SeriesAxisConfig['keys'] = []) => {
-      handleSeriesAxisConfigChange(type, {
-        keys: Array.from(keys).sort((a, b) =>
-          seriesKeyOptions.findIndex((opt) => opt.value === a) >
-          seriesKeyOptions.findIndex((opt) => opt.value === b)
-            ? 1
-            : -1
-        ),
-        guidelines: !keys.length ? false : config[AxisAssignment.SERIES][type].guidelines
-      });
-    },
-    [handleSeriesAxisConfigChange, seriesKeyOptions, config]
-  );
-
   const handleXAxisConfigChange = useCallback(
     (type: AxisAssignmentGroup, xAxisConfig: Partial<XAxisConfig>) => {
       return handleAxisConfigChange(AxisAssignment.X, {
@@ -250,6 +258,7 @@ export const useChartSettingsModel = (props: {
 
       seriesAxisKeyOptions: seriesKeyOptions,
       handleSeriesAxisKeysChange,
+      handleSeriesAxisThumbnailsChange,
 
       handleAxisConfigChange,
       handleVisualizationConfigChange
@@ -259,6 +268,7 @@ export const useChartSettingsModel = (props: {
       selectedVisualization,
       yKeyOptions,
       xKeyOptions,
+      seriesKeyOptions,
       handleYAxisKeysChange,
       handleYAxisScaleChange,
       handleYAxisGuidelinesChange,
@@ -267,6 +277,8 @@ export const useChartSettingsModel = (props: {
       handleXAxisScaleChange,
       handleXAxisGuidelinesChange,
       handleXAxisThumbnailsChange,
+      handleSeriesAxisKeysChange,
+      handleSeriesAxisThumbnailsChange,
       handleXAxisConfigChange,
       handleAxisConfigChange
     ]
