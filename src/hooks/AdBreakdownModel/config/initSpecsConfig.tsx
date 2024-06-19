@@ -3,6 +3,7 @@ import { modelDefaultSort } from '#/src/hooks/AdBreakdownModel/utils/modelDefaul
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
+import { ModelField, ModelFieldType } from '#/src/types/ModelField';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 
 export const initSpecsConfig = (
@@ -14,9 +15,12 @@ export const initSpecsConfig = (
 
   config.breakdown =
     ((!modelFieldsMap || modelFieldsMap.has(config.breakdown)) && config.breakdown) ||
+    (Array.from(modelFieldsMap || []) as [Breakdown, ModelField][]).find(
+      ([propertyName, field]) => field.fieldType === ModelFieldType.DIMENSION && field.visible
+    )?.[0] ||
     Breakdown.AD_NAME;
 
-  config.selectedRows = config.selectedRows || undefined;
+  config.selectedRows = config.selectedRows?.filter(Boolean) || undefined;
   config.selectedVisualization = config.selectedVisualization || (value ? ChartType.BAR : null);
 
   config.filters = (config.filters || []).filter((filter) =>

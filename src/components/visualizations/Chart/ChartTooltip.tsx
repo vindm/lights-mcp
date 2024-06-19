@@ -3,11 +3,12 @@ import { Tooltip, TooltipProps, classNames } from '#/packages/ui';
 import { MetricLabel } from '#/src/components/metrics/MetricsList';
 import { ChartSeriesSnippet } from '#/src/components/visualizations/Chart/ChartSeriesSnippet';
 import { ColorScale } from '#/src/components/visualizations/utils';
-import { Breakdown } from '#/src/types/Breakdown';
+import { ModelField } from '#/src/types/ModelField';
 import { formatValueShort } from '#/src/utils/format/formatValueShort';
 
 export type ChartTooltipProps = TooltipProps & {
-  breakDown: Breakdown;
+  breakdownField: ModelField;
+  breakDown: string;
   adsCount?: number;
   thumbnailUrl?: string;
   includeThumbnail?: boolean;
@@ -16,19 +17,39 @@ export type ChartTooltipProps = TooltipProps & {
 };
 
 export const ChartTooltip: React.FC<ChartTooltipProps> = (props) => {
-  const { isOpen, breakDown, thumbnailUrl, adsCount, children, colorScale } = props;
+  const {
+    isOpen,
+    breakDown,
+    breakdownField,
+    thumbnailUrl,
+    includeThumbnail,
+    adsCount,
+    children,
+    colorScale,
+    ...rest
+  } = props;
 
   return (
-    <Tooltip place={'right'} variant={'light'} className={'pointer-events-none z-50'} {...props}>
+    <Tooltip
+      isOpen={isOpen}
+      place={'right'}
+      variant={'light'}
+      className={'pointer-events-none z-50 p-0'}
+      {...rest}
+    >
       {isOpen ? (
-        <div className={'flex flex-col gap-y-2 min-w-[180px] max-w-[280px]'}>
+        <div className={'flex flex-col gap-y-2 min-w-[200px] max-w-[250px]'}>
           <ChartSeriesSnippet
-            className={'border-b border-gray-100 pb-3'}
+            className={classNames(
+              'bg-gray-100 border-b border-gray-100 -m-3 mb-0 rounded-t flex-row flex-wrap relative z-20',
+              includeThumbnail && thumbnailUrl ? 'p-2' : 'p-3'
+            )}
             color={colorScale?.(breakDown)}
             label={breakDown}
+            breakdownField={breakdownField}
             countAdId={adsCount}
             thumbnailUrl={thumbnailUrl}
-            includeThumbnail
+            includeThumbnail={includeThumbnail}
           />
           {children}
         </div>
@@ -49,7 +70,13 @@ export const SummaryItemDiff = (props) => {
       <MetricLabel className={'grow whitespace-nowrap font-medium'} name={label} />
       <span className={'ml-3 truncate font-semibold text-gray-700'}>
         <span
-          className={(shouldBePositive ? value > 0 : value < 0) ? 'text-green-600' : 'text-red-400'}
+          className={
+            value === 0
+              ? 'text-gray-700'
+              : (shouldBePositive ? value > 0 : value < 0)
+                ? 'text-green-600'
+                : 'text-red-400'
+          }
         >
           {value > 0 ? '+' : ''}
           {formatValueShort(value, format)}

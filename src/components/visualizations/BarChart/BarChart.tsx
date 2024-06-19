@@ -1,10 +1,9 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { BarChartLayout } from '#/src/components/visualizations/BarChart/BarChartLayout';
 import { ChartLayout } from '#/src/components/visualizations/Chart/ChartLayout';
 import type { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
 import { MeasurementsSelect } from './MeasurementsSelect';
 import { AxesSettings } from '../Chart/settings/AxisSettings';
 import { useVisualizationData } from '../useVisualizationData';

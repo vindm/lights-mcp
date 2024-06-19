@@ -3,7 +3,8 @@ import { shouldIncludeThumbnail } from '#/src/hooks/AdBreakdownModel/utils';
 import {
   appendColumn,
   createColumn,
-  createSeriesAxisColumn
+  createSeriesAxisColumn,
+  sortColumnsByColumns
 } from '#/src/hooks/AdBreakdownModel/utils/columns';
 import { getVisualizationAxisColumns } from '#/src/hooks/AdBreakdownModel/visualization/axisColumns';
 import { initVisualizationConfig } from '#/src/hooks/AdBreakdownModel/visualization/initVisualizationConfig';
@@ -32,6 +33,7 @@ export const buildVisualization = (
     specs.visualization ||
     specs.visualizations?.common ||
     specs.visualizations?.[visualizationType];
+
   const visualizationDeclaration = visualizationConfigs[visualizationType];
 
   const clearColumns = [
@@ -58,7 +60,9 @@ export const buildVisualization = (
       []
     ) ||
     []
-  ).filter((column) => column && !clearColumns.includes(column.propertyName));
+  ).filter(
+    (column) => column && !clearColumns.includes(column.propertyName)
+  ) as AdBreakdownSpecsColumn[];
 
   (Object.entries(visualizationDeclaration?.axes || {}) as [AxisAssignment, AxisDecl][]).forEach(
     ([axis, axisDecl]) => {
@@ -98,19 +102,14 @@ export const buildVisualization = (
     }
   }
 
-  columns = (Object.entries(visualizationDeclaration?.axes || {}) as [AxisAssignment, AxisDecl][])
-    .reduce<AdBreakdownSpecsColumn[]>(
-      (acc, [axis]) => [...acc, ...getVisualizationAxisColumns(columns, axis)],
-      []
-    )
-    .filter((column) => column && (!modelFieldsMap || modelFieldsMap.has(column.propertyName)))
-    .sort((a, b) =>
-      specs.columns?.findIndex((c) => c.propertyName === a.propertyName) -
-        specs.columns?.findIndex((c) => c.propertyName === b.propertyName) >
-      0
-        ? 1
-        : -1
-    );
+  columns = sortColumnsByColumns(
+    (Object.entries(visualizationDeclaration?.axes || {}) as [AxisAssignment, AxisDecl][])
+      .reduce<
+        AdBreakdownSpecsColumn[]
+      >((acc, [axis]) => [...acc, ...getVisualizationAxisColumns(columns, axis)], [])
+      .filter((column) => column && (!modelFieldsMap || modelFieldsMap.has(column.propertyName))),
+    specs.columns
+  );
 
   const config = initVisualizationConfig({
     config: visualization?.config,

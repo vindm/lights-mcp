@@ -106,3 +106,16 @@ export const createYAxisColumn = (
     aggregationType: baseColumn.aggregationType ?? null
   };
 };
+
+export const sortColumnsByColumns = (
+  columns: AdBreakdownSpecsColumn[],
+  targetColumns: AdBreakdownSpecsColumn[]
+) => {
+  return columns.sort((a, b) =>
+    targetColumns?.findIndex((c) => c.propertyName === a.propertyName) -
+      targetColumns?.findIndex((c) => c.propertyName === b.propertyName) >
+    0
+      ? 1
+      : -1
+  );
+};

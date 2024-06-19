@@ -9,11 +9,26 @@ export const ChartLayoutSettingButtons: React.FC<{
   view: SideScreen | null;
   setView: Dispatch<SetStateAction<SideScreen | null>>;
   selectedChartType?: ChartType;
+  withSettings?: boolean;
 }> = (props) => {
-  const { view, setView, selectedChartType } = props;
+  const { view, setView, selectedChartType, withSettings } = props;
 
   return (
     <div className={'flex items-center gap-x-2'}>
+      {withSettings ? (
+        <Skeleton active={!selectedChartType}>
+          <Button
+            size={'sm'}
+            color={'secondary'}
+            weight={view === 'settings' ? 'solid' : 'outline'}
+            isActive={view === 'settings'}
+            icon={Cog8ToothIcon}
+            onClick={() =>
+              setView((prev) => (prev === SideScreen.SETTINGS ? null : SideScreen.SETTINGS))
+            }
+          />
+        </Skeleton>
+      ) : null}
       <Skeleton active={!selectedChartType}>
         <Button
           size={'sm'}
@@ -25,18 +40,6 @@ export const ChartLayoutSettingButtons: React.FC<{
         >
           {selectedChartType ? VIEWS_DECL[selectedChartType]?.title : 'placeholder'}
         </Button>
-      </Skeleton>
-      <Skeleton active={!selectedChartType}>
-        <Button
-          size={'sm'}
-          color={'secondary'}
-          weight={view === 'settings' ? 'solid' : 'outline'}
-          isActive={view === 'settings'}
-          icon={Cog8ToothIcon}
-          onClick={() =>
-            setView((prev) => (prev === SideScreen.SETTINGS ? null : SideScreen.SETTINGS))
-          }
-        />
       </Skeleton>
     </div>
   );

@@ -12,7 +12,9 @@ export const ChartAxisGuidelines = (props) => {
     yRightScale,
     xBottomScale,
     xBottomNumTicks,
-    xBottomLeft = 0
+    xBottomLeft = 0,
+    rowsWidth = width,
+    rowsLeft = left
   } = props;
 
   return (
@@ -34,26 +36,16 @@ export const ChartAxisGuidelines = (props) => {
       ) : null}
       {yLeftScale ? (
         <GridRows
-          left={left}
+          left={rowsLeft}
           top={top}
           scale={yLeftScale}
           strokeDasharray={'4,4'}
-          numTicks={6}
-          tickValues={yLeftScale.ticks()}
-          width={width}
+          width={rowsWidth}
           height={height}
         />
       ) : null}
       {yRightScale ? (
-        <GridRows
-          left={left}
-          top={top}
-          scale={yRightScale}
-          numTicks={6}
-          tickValues={yRightScale.ticks()}
-          width={width}
-          height={height}
-        />
+        <GridRows left={rowsLeft} top={top} scale={yRightScale} width={rowsWidth} height={height} />
       ) : null}
     </svg>
   );

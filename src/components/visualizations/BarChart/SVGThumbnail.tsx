@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { classNames } from '#/packages/ui';
 
 export function SVGThumbnail(
@@ -47,7 +47,7 @@ export function SVGThumbnail(
         height={size}
         rx='4'
         ry='4'
-        className={classNames(loading ? 'fill-black/10 animate-pulse' : 'fill-gray-100/50')}
+        className={classNames(loading ? 'fill-gray-200 animate-pulse' : 'fill-gray-100/50')}
       />
       {failed ? (
         <svg
@@ -86,7 +86,17 @@ export function SVGThumbnail(
 export const SVGLabel = (props) => {
   const { title, className, loading, ...rest } = props;
 
-  const width = title ? Math.min((rest.width * 3) / 4, 96) : 38;
+  const width = title ? rest.width * 0.85 : rest.width * 0.65;
+
+  const ref = useRef<SVGTextElement>(null);
+
+  const [ready, setReady] = useState<string>('');
+
+  useEffect(() => {
+    if (ref.current && title) {
+      setReady(textEllipsis(ref.current, title, width));
+    }
+  }, [ref.current, title, width]);
 
   return !title || loading ? (
     <rect
@@ -95,21 +105,48 @@ export const SVGLabel = (props) => {
       width={width}
       rx='4'
       ry='4'
-      className={'fill-black/10 animate-pulse'}
+      className={'fill-gray-200 animate-pulse'}
       x={rest.x - width / 2}
       y={rest.y - 10.5}
     />
   ) : (
     <text
+      ref={ref}
       textAnchor={'middle'}
       className={classNames(
-        'text-xs leading-4 font-medium font-sans truncate cursor-pointer',
-        className
+        'text-xs leading-4 font-medium font-sans  cursor-pointer',
+        className,
+        ready ? '' : 'opacity-0'
       )}
       {...rest}
       height={16}
     >
-      {title}
+      {ready || title}
     </text>
   );
 };
+
+function textEllipsis(el: SVGTextElement, text: string, width: number): string {
+  let truncated = text;
+
+  if (typeof el.getSubStringLength !== 'undefined') {
+    let len = text.length;
+    while (el.getSubStringLength(0, len--) > width) {
+      truncated = text.slice(0, len) + '...';
+    }
+  } else if (typeof el.getComputedTextLength !== 'undefined') {
+    while (el.getComputedTextLength() > width) {
+      text = text.slice(0, -1);
+      truncated = text + '...';
+    }
+  } else {
+    // the last fallback
+    while (el.getBBox().width > width) {
+      text = text.slice(0, -1);
+      // we need to update the textContent to update the boundary width
+      truncated = text + '...';
+    }
+  }
+
+  return truncated;
+}

@@ -40,11 +40,10 @@ export const MotionBarStack: React.FC<MotionBarStackProps> = (props) => {
   } = props;
 
   return (
-    <g {...rest}>
+    <g {...rest} id={id}>
       <defs>
         <AnimatePresence>
           <MotionBarClipPath
-            key={`${id}-clip`}
             id={`clipPath${id}`}
             x={x}
             y={y}
@@ -56,7 +55,7 @@ export const MotionBarStack: React.FC<MotionBarStackProps> = (props) => {
       </defs>
       <AnimatePresence>
         {label ? (
-          <BarLabel key={`${id}-label`} x={x} y={y} width={width}>
+          <BarLabel x={x} y={y} width={width}>
             {label}
           </BarLabel>
         ) : null}
@@ -69,7 +68,7 @@ export const MotionBarStack: React.FC<MotionBarStackProps> = (props) => {
             return (
               <g key={`${bar.key}-section-group`} className={loading ? `animate-pulse` : ''}>
                 <MotionBar
-                  key={`${bar.key}-section`}
+                  key={`${barIndex}-section`}
                   x={bar.x}
                   y={bar.y}
                   yMax={yMax}
@@ -94,7 +93,7 @@ export const MotionBarStack: React.FC<MotionBarStackProps> = (props) => {
                 <AnimatePresence>
                   {barIndex === 0 ? null : (
                     <motion.line
-                      key={`${bar.key}-separator`}
+                      key={`${bar.index}-separator`}
                       initial={{
                         stroke: 'transparent',
                         x1: bar.x,

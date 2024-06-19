@@ -1,7 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import React, { useMemo } from 'react';
+import React, { useContext, useMemo } from 'react';
 import { classNames } from '#/packages/ui';
 import { MetricsList, MetricsListItem } from '#/src/components/metrics/MetricsList';
+import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ColorScale } from '#/src/components/visualizations/utils';
 import { useModelFields } from '#/src/hooks/useModelFields';
 import { AdsAccount } from '#/src/types/AdsAccount';
@@ -22,7 +23,7 @@ const Summary = (props) => {
 
   return (
     <motion.div
-      className={'pl-6 space-y-1'}
+      className={'pl-4 space-y-1'}
       transition={{
         delay: 0.05,
         duration: 0.3
@@ -31,7 +32,7 @@ const Summary = (props) => {
       exit={{ height: 0, opacity: 0, marginTop: 0 }}
       animate={{ height: 'auto', opacity: 1, marginTop: '4px' }}
     >
-      {diffFromAverage ? (
+      {typeof diffFromAverage === 'number' ? (
         <SummaryItemDiff
           label={'From Average'}
           value={diffFromAverage}
@@ -39,7 +40,7 @@ const Summary = (props) => {
           shouldBePositive={!field?.name.startsWith('cost')}
         />
       ) : null}
-      {diffFromTotal ? (
+      {typeof diffFromTotal === 'number' ? (
         <SummaryItem
           label={'Of Total'}
           value={diffFromTotal}
@@ -51,7 +52,7 @@ const Summary = (props) => {
 };
 
 export const BarChartTooltip: React.FC<{
-  adsAccountId?: AdsAccount['id'];
+  adsAccount?: AdsAccount;
   isOpen: boolean;
   includeThumbnail?: boolean;
   shouldIncludeThumbnail?: boolean;
@@ -67,7 +68,7 @@ export const BarChartTooltip: React.FC<{
     tooltipLeft,
     tooltipTop,
     tooltipData,
-    adsAccountId,
+    adsAccount,
     colorScale,
     xColorScale,
     includeThumbnail,
@@ -75,7 +76,7 @@ export const BarChartTooltip: React.FC<{
     focusedKey
   } = props;
 
-  const { modelFieldsMap } = useModelFields(adsAccountId);
+  const { modelFieldsMap } = useModelFields(adsAccount?.id);
 
   const items = useMemo(
     () =>
@@ -83,7 +84,8 @@ export const BarChartTooltip: React.FC<{
         ?.map((stack) => stack.bars)
         .flat()
         .map((bar, i, arr) => ({
-          ...bar,
+          key: bar.key,
+          value: bar.value,
           children: (
             <AnimatePresence>
               {arr.length < 3 || focusedKey === bar.key ? (
@@ -109,8 +111,7 @@ export const BarChartTooltip: React.FC<{
       place={'bottom'}
       isOpen={isOpen}
       position={{ x: tooltipLeft, y: tooltipTop }}
-      includeThumbnail={includeThumbnail}
-      shouldIncludeThumbnail={shouldIncludeThumbnail}
+      includeThumbnail={shouldIncludeThumbnail}
       breakDown={tooltipData?.breakDown}
       adsCount={tooltipData?.adsCount}
       thumbnailUrl={tooltipData?.thumbnailUrl}
@@ -119,8 +120,9 @@ export const BarChartTooltip: React.FC<{
       <MetricsList
         className={classNames('-mt-2 -mb-3', '[&>*:first-child]:pt-2 [&>*:last-child]:pb-2')}
         items={items}
+        size={'xs'}
         focusedKey={focusedKey}
-        adsAccountId={adsAccountId}
+        adsAccount={adsAccount}
         colorScale={colorScale}
       />
     </ChartTooltip>

@@ -13,7 +13,9 @@ import {
   hoveredCircleWidth,
   useLineChartTooltip
 } from '#/src/components/visualizations/LineChart/useLineChartTooltip';
+import { ColorScale } from '#/src/components/visualizations/utils';
 import { TimeBucket } from '#/src/types/AdBreakdownModel';
+import { Breakdown } from '#/src/types/Breakdown';
 
 export const LineChartBody = React.memo(
   (props: {
@@ -26,7 +28,8 @@ export const LineChartBody = React.memo(
     setFocusedKey: Dispatch<SetStateAction<string | null>>;
     xScale(key: any): number;
     yScale(key: any): number;
-    colorScale(key: string): string;
+    colorScale: ColorScale;
+    xColorScale: ColorScale;
     width: number;
     height: number;
     firstMeasurementLabel?: string;
@@ -34,6 +37,7 @@ export const LineChartBody = React.memo(
     disableToolTip?: boolean;
     stacked?: boolean;
     timeBucket?: TimeBucket;
+    breakdown: Breakdown;
   }) => {
     const {
       keys,
@@ -48,6 +52,7 @@ export const LineChartBody = React.memo(
       focusedKey,
       setFocusedKey,
       colorScale,
+      xColorScale,
       firstMeasurementLabel,
       stacked,
       showPlaceholder,
@@ -55,7 +60,8 @@ export const LineChartBody = React.memo(
       timeBucket,
       openData,
       adsAccount,
-      includeThumbnail
+      includeThumbnail,
+      breakdown
     } = props;
 
     const buildSeries = stacked ? buildAreaStackedSeries : buildLineSeries;
@@ -133,24 +139,6 @@ export const LineChartBody = React.memo(
               colorScale={colorScale}
             />
           )}
-          {tooltipData ? (
-            <Line
-              x1={tooltipData ? scales.x(tooltipData as Datum) : 0}
-              x2={tooltipData ? scales.x(tooltipData as Datum) : 0}
-              y1={0}
-              y2={height - hoveredCircleWidth / 2}
-              className={classNames('stroke-black/10', 'pointer-events-none')}
-            />
-          ) : null}
-          {tooltipData ? (
-            <Line
-              x1={0}
-              x2={width - hoveredCircleWidth / 2}
-              y1={tooltipData ? scales.y(tooltipData as Datum) : 0}
-              y2={tooltipData ? scales.y(tooltipData as Datum) : 0}
-              className={classNames('stroke-black/10', 'pointer-events-none')}
-            />
-          ) : null}
           <AnimatePresence>
             {focusedKey ? (
               <motion.use
@@ -161,6 +149,24 @@ export const LineChartBody = React.memo(
               />
             ) : null}
           </AnimatePresence>
+          {tooltipData ? (
+            <Line
+              x1={tooltipData ? scales.x(tooltipData as Datum) : 0}
+              x2={tooltipData ? scales.x(tooltipData as Datum) : 0}
+              y1={0}
+              y2={height}
+              className={classNames('stroke-black/10', 'pointer-events-none')}
+            />
+          ) : null}
+          {tooltipData ? (
+            <Line
+              x1={hoveredCircleWidth / 2}
+              x2={width - hoveredCircleWidth / 2}
+              y1={tooltipData ? scales.y(tooltipData as Datum) : 0}
+              y2={tooltipData ? scales.y(tooltipData as Datum) : 0}
+              className={classNames('stroke-black/10', 'pointer-events-none')}
+            />
+          ) : null}
         </svg>
 
         {showPlaceholder ? null : (
@@ -170,12 +176,14 @@ export const LineChartBody = React.memo(
             tooltipLeft={tooltipLeft}
             tooltipTop={tooltipTop}
             timeBucket={timeBucket}
+            breakdown={breakdown}
             xKey={xKey}
             yKey={yKey}
             xScale={xScale}
             series={series}
             label={firstMeasurementLabel}
             colorScale={colorScale}
+            xColorScale={xColorScale}
             adsAccount={adsAccount}
             includeThumbnail={includeThumbnail}
           />

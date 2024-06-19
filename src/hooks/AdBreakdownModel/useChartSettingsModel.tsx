@@ -2,11 +2,13 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { scaleTypeOptions } from '#/src/components/visualizations/Chart/settings/scaleTypeOptions';
 import { getVisualizationAxisColumns } from '#/src/hooks/AdBreakdownModel/visualization/axisColumns';
 import { createAxisKeyOptions } from '#/src/hooks/AdBreakdownModel/visualization/createAxisKeyOptions';
+import { buildAxisConfig } from '#/src/hooks/AdBreakdownModel/visualization/initVisualizationConfig';
 import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
 import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import {
   AdBreakdownChartSettingsModel,
   AxisConfig,
+  SeriesAxisConfig,
   XAxisConfig,
   YAxisConfig
 } from '#/src/types/AdBreakdownChartSettingsModel';
@@ -23,6 +25,7 @@ export const useChartSettingsModel = (props: {
   visualization: AdBreakdownSpecsVisualization;
   modelFieldsMap?: ModelFieldsMap;
   setVisualizationConfig: AdBreakdownModel['setVisualizationConfig'];
+  setVisualizationColumns: AdBreakdownModel['setVisualizationColumns'];
 }): AdBreakdownChartSettingsModel => {
   const { visualization, selectedVisualization, modelFieldsMap, setVisualizationConfig } = props;
   const { config = {} as AxisConfig, columns } = visualization;
@@ -39,17 +42,46 @@ export const useChartSettingsModel = (props: {
     [xColumns, modelFieldsMap]
   );
 
-  const handleAxisConfigChange = useCallback(
-    (type: AxisAssignment, visualizationsConfig: Partial<AxisConfig>) => {
-      setVisualizationConfig({
-        ...config,
-        [type]: {
-          ...(config[type] || {}),
-          ...visualizationsConfig
-        }
-      });
+  const seriesColumns = useMemo(
+    () => getVisualizationAxisColumns(columns, AxisAssignment.SERIES),
+    [columns]
+  );
+  const seriesKeyOptions = useMemo(
+    () => createAxisKeyOptions(seriesColumns, modelFieldsMap),
+    [seriesColumns, modelFieldsMap]
+  );
+
+  const handleVisualizationConfigChange = useCallback(
+    (
+      visualizationConfig:
+        | Partial<AdBreakdownSpecsVisualization['config']>
+        | ((
+            prev: AdBreakdownSpecsVisualization['config']
+          ) => AdBreakdownSpecsVisualization['config'])
+    ) => {
+      setVisualizationConfig(
+        typeof visualizationConfig === 'function'
+          ? visualizationConfig(config)
+          : {
+              ...config,
+              ...visualizationConfig
+            }
+      );
     },
     [setVisualizationConfig, config]
+  );
+
+  const handleAxisConfigChange = useCallback(
+    (type: AxisAssignment, visualizationsConfig: Partial<AxisConfig>) => {
+      handleVisualizationConfigChange((prev) => ({
+        ...prev,
+        [type]: {
+          ...(prev[type] || {}),
+          ...visualizationsConfig
+        }
+      }));
+    },
+    [handleVisualizationConfigChange]
   );
 
   const handleYAxisConfigChange = useCallback(
@@ -66,17 +98,45 @@ export const useChartSettingsModel = (props: {
 
   const handleYAxisKeysChange = useCallback(
     (type: AxisAssignmentGroup, keys: YAxisConfig['keys'] = []) => {
-      handleYAxisConfigChange(type, {
-        keys: Array.from(keys).sort((a, b) =>
-          yKeyOptions.findIndex((opt) => opt.value === a) >
-          yKeyOptions.findIndex((opt) => opt.value === b)
-            ? 1
-            : -1
-        ),
-        guidelines: !keys.length ? false : config[AxisAssignment.Y][type].guidelines
+      const nextConfig = Object.entries(config[AxisAssignment.Y]).reduce<
+        AxisConfig[AxisAssignment.Y]
+      >((acc, [axisAssignment, axisConfig]) => {
+        const updatedKeys =
+          Number(axisAssignment) === type
+            ? Array.from(keys).sort((a, b) =>
+                yKeyOptions.findIndex((opt) => opt.value === a) >
+                yKeyOptions.findIndex((opt) => opt.value === b)
+                  ? 1
+                  : -1
+              )
+            : axisConfig.keys?.filter((key) => !keys?.includes(key));
+
+        return Number(axisAssignment) === type || Number(axisAssignment) < 2 || updatedKeys?.length
+          ? {
+              ...acc,
+              [Number(axisAssignment)]: {
+                ...axisConfig,
+                keys: updatedKeys,
+                guidelines: !updatedKeys?.length ? false : axisConfig.guidelines
+              }
+            }
+          : acc;
+      }, {});
+
+      const yAxisConfig = buildAxisConfig({
+        axis: AxisAssignment.Y,
+        axisConfig: nextConfig,
+        columns: yColumns,
+        modelFieldsMap,
+        visualizationType: selectedVisualization
       });
+
+      handleVisualizationConfigChange((prev) => ({
+        ...prev,
+        [AxisAssignment.Y]: yAxisConfig
+      }));
     },
-    [handleYAxisConfigChange, yKeyOptions, config]
+    [handleVisualizationConfigChange, yColumns, config, modelFieldsMap, selectedVisualization]
   );
 
   const handleYAxisScaleChange = useCallback(
@@ -93,6 +153,33 @@ export const useChartSettingsModel = (props: {
         guidelines
       }),
     [handleYAxisConfigChange]
+  );
+
+  const handleSeriesAxisConfigChange = useCallback(
+    (type: AxisAssignmentGroup, axisConfig: Partial<YAxisConfig>) => {
+      return handleAxisConfigChange(AxisAssignment.SERIES, {
+        [type]: {
+          ...(config[AxisAssignment.SERIES]?.[type] || {}),
+          ...axisConfig
+        }
+      });
+    },
+    [handleAxisConfigChange, config]
+  );
+
+  const handleSeriesAxisKeysChange = useCallback(
+    (type: AxisAssignmentGroup, keys: SeriesAxisConfig['keys'] = []) => {
+      handleSeriesAxisConfigChange(type, {
+        keys: Array.from(keys).sort((a, b) =>
+          seriesKeyOptions.findIndex((opt) => opt.value === a) >
+          seriesKeyOptions.findIndex((opt) => opt.value === b)
+            ? 1
+            : -1
+        ),
+        guidelines: !keys.length ? false : config[AxisAssignment.SERIES][type].guidelines
+      });
+    },
+    [handleSeriesAxisConfigChange, seriesKeyOptions, config]
   );
 
   const handleXAxisConfigChange = useCallback(
@@ -151,13 +238,21 @@ export const useChartSettingsModel = (props: {
       handleYAxisKeysChange,
       handleYAxisScaleChange,
       handleYAxisGuidelinesChange,
+      handleYAxisConfigChange,
 
       xAxisKeyOptions: xKeyOptions,
       xAxisScaleOptions: scaleTypeOptions,
       handleXAxisKeysChange,
       handleXAxisScaleChange,
       handleXAxisGuidelinesChange,
-      handleXAxisThumbnailsChange
+      handleXAxisThumbnailsChange,
+      handleXAxisConfigChange,
+
+      seriesAxisKeyOptions: seriesKeyOptions,
+      handleSeriesAxisKeysChange,
+
+      handleAxisConfigChange,
+      handleVisualizationConfigChange
     }),
     [
       config,
@@ -167,10 +262,13 @@ export const useChartSettingsModel = (props: {
       handleYAxisKeysChange,
       handleYAxisScaleChange,
       handleYAxisGuidelinesChange,
+      handleYAxisConfigChange,
       handleXAxisKeysChange,
       handleXAxisScaleChange,
       handleXAxisGuidelinesChange,
-      handleXAxisThumbnailsChange
+      handleXAxisThumbnailsChange,
+      handleXAxisConfigChange,
+      handleAxisConfigChange
     ]
   );
 };

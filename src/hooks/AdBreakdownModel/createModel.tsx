@@ -24,7 +24,10 @@ import { ChartType } from '#/src/types/ChartType';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { getTimeBucketByRangeType } from '#/src/utils/date/getTimeBucketByRangeType';
 import { createColumn } from './utils/columns';
-import { updateVisualizationAxisColumns } from './visualization/axisColumns';
+import {
+  getVisualizationAxisColumns,
+  updateVisualizationAxisColumns
+} from './visualization/axisColumns';
 
 export function createModel(
   setValue: Dispatch<SetStateAction<AdBreakdownSpecs>>,
@@ -62,8 +65,7 @@ export function createModel(
           adsAccountId,
           selectedRows: undefined,
           sort: clearSort(modelData.config),
-          filters: [],
-          breakdown: null
+          filters: []
         }
       }));
     },
@@ -102,7 +104,7 @@ export function createModel(
               timeBucket
             }
           ],
-          dateColumn.axisAssignment,
+          dateColumn.axisAssignment || AxisAssignment.X,
           modelFieldsMap
         );
       });
@@ -110,46 +112,37 @@ export function createModel(
 
     setBreakdown(breakdown: Breakdown) {
       setValue((modelData) => {
-        const nextColumns = [
-          createColumn(breakdown) as AdBreakdownSpecsColumn,
-          ...modelData.columns.filter(
-            (column) => column.propertyName !== modelData.config.breakdown
-          )
-        ];
+        const nextColumns = modelData.columns.some((c) => c.propertyName === breakdown)
+          ? modelData.columns
+          : [
+              createColumn(breakdown) as AdBreakdownSpecsColumn,
+              ...modelData.columns.filter(
+                (column) =>
+                  column.propertyName !== breakdown &&
+                  column.propertyName !== modelData.config.breakdown
+              )
+            ];
+
+        const visualizationConfig = visualizationConfigs[modelData.config.selectedVisualization];
 
         const nextVisualization = updateVisualizationAxisColumns({
           modelData,
           modelFieldsMap,
           visualizationType: modelData.config.selectedVisualization,
-          axis: visualizationConfigs[modelData.config.selectedVisualization].breakdownAxis,
+          axis: visualizationConfig.breakdownAxis,
+          columns: nextColumns,
           axisColumns: [
-            createColumn(
-              breakdown,
-              visualizationConfigs[modelData.config.selectedVisualization].breakdownAxis
-            ) as AdBreakdownSpecsColumn
+            createColumn(breakdown, visualizationConfig.breakdownAxis) as AdBreakdownSpecsColumn,
+            ...(getVisualizationAxisColumns(
+              modelData.visualization.columns,
+              visualizationConfig.breakdownAxis
+            ).filter(
+              (column) =>
+                column.propertyName !== breakdown &&
+                column.propertyName !== modelData.config.breakdown
+            ) as AdBreakdownSpecsColumn[])
           ]
         });
-
-        const nextVisualizations = (Object.keys(modelData.visualizations) as ChartType[]).reduce(
-          (acc, visualizationType) => {
-            return {
-              ...acc,
-              [visualizationType]: updateVisualizationAxisColumns({
-                modelData,
-                modelFieldsMap,
-                visualizationType,
-                axis: visualizationConfigs[visualizationType].breakdownAxis,
-                axisColumns: [
-                  createColumn(
-                    breakdown,
-                    visualizationConfigs[visualizationType].breakdownAxis
-                  ) as AdBreakdownSpecsColumn
-                ]
-              })
-            };
-          },
-          {} as AdBreakdownSpecs['visualizations']
-        );
 
         return {
           ...modelData,
@@ -162,7 +155,7 @@ export function createModel(
           },
           columns: nextColumns,
           visualization: nextVisualization,
-          visualizations: nextVisualizations
+          visualizations: null
         };
       });
     },
@@ -260,7 +253,7 @@ const setVisualizationAxisColumns = (
   modelData: AdBreakdownSpecs,
   axisColumns: (AdBreakdownSpecsColumn | string)[],
   axis: AxisAssignment,
-  modelFieldsMap: ModelFieldsMap,
+  modelFieldsMap?: ModelFieldsMap,
   visualizationType: ChartType = modelData.config.selectedVisualization
 ) => {
   const nextColumns =
@@ -274,7 +267,8 @@ const setVisualizationAxisColumns = (
     axisColumns,
     axis,
     visualizationType,
-    modelFieldsMap
+    modelFieldsMap,
+    columns: nextColumns
   });
 
   return {

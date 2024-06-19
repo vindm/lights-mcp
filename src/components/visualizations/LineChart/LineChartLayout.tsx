@@ -14,10 +14,13 @@ import { hoveredCircleWidth } from '#/src/components/visualizations/LineChart/us
 import { usePlaceholder } from '#/src/components/visualizations/LineChart/usePlaceholder';
 import { axisTickFormat, normalizeData } from '#/src/components/visualizations/LineChart/utils';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
+import { ColorScale } from '#/src/components/visualizations/utils';
 import { VisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
+import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AxisAssignment, TimeBucket } from '#/src/types/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/AdsAccount';
+import { ChartType } from '#/src/types/ChartType';
 import { ModelFieldType } from '#/src/types/ModelField';
 
 export const LineChartLayout = (
@@ -43,7 +46,8 @@ export const LineChartLayout = (
       stacked?: boolean;
       adsAccount?: AdsAccount;
       settingsModel: AdBreakdownChartSettingsModel;
-      colorScale: (key: string, index?: number) => string;
+      colorScale: ColorScale;
+      xColorScale: ColorScale;
     }
 ) => {
   const {
@@ -67,6 +71,7 @@ export const LineChartLayout = (
     seriesAxisColumns,
     selectedRows,
     colorScale,
+    xColorScale,
     timeBucket,
     getAxisFocusedKey,
     setAxisFocusedKey,
@@ -101,7 +106,7 @@ export const LineChartLayout = (
     yAxisColumns
   });
 
-  const normalizedLoadedData = useMemo(() => normalizeData(loadedData || []), [loadedData]);
+  const normalizedLoadedData = useMemo(() => normalizeData(loadedData || [], yKey), [loadedData]);
   const normalizedLoadingData = useMemo(
     () => normalizeData(placeholder.data || []),
     [placeholder.data]
@@ -110,16 +115,8 @@ export const LineChartLayout = (
   const keys = (showPlaceholder ? placeholder.keys : loadedKeys) as string[];
   const data: Data[] = showPlaceholder ? normalizedLoadingData : normalizedLoadedData;
 
-  // console.log({
-  //   showPlaceholder,
-  //   selectedRows,
-  //   keys,
-  //   xKey,
-  //   yKey
-  // });
-
   const tickWidth = breakdownAxisOrientation === 'vertical' ? 50 : 70;
-  const sidebarWidth = breakdownAxisOrientation === 'vertical' ? 158 : 0;
+  const sidebarWidth = breakdownAxisOrientation === 'vertical' ? 180 : 0;
 
   const margin = {
     top: 54,
@@ -155,52 +152,36 @@ export const LineChartLayout = (
     () =>
       scaleTime<number>({
         domain: [xDomain[0], xDomain[xDomain.length - 1]],
-        range: [hoveredCircleWidth, xMax - hoveredCircleWidth]
+        range: [hoveredCircleWidth / 2, xMax - hoveredCircleWidth / 2]
       }),
     [xDomain, xMax]
   );
 
-  const yScale = useMemo(
-    () =>
-      createYScale({
-        calcTotal: stacked,
-        seriesKey: xKey,
-        valueKey: yKey,
-        data,
-        yMin: hoveredCircleWidth,
-        yMax: yMax - hoveredCircleWidth,
-        leftAxisKeys: leftAxisSettings.keys,
-        leftAxisScaleType: leftAxisSettings.scale
-      }),
-    [stacked, xKey, yKey, data, yMax, leftAxisSettings.keys, leftAxisSettings.scale]
-  );
+  const yScale = useMemo(() => {
+    return createYScale({
+      calcTotal: stacked,
+      seriesKey: xKey,
+      valueKey: yKey,
+      data,
+      yMin: hoveredCircleWidth / 2,
+      yMax: yMax - hoveredCircleWidth / 2,
+      axisConfigs: settingsModel.modelValue[AxisAssignment.Y]
+    });
+  }, [stacked, xKey, yKey, data, yMax, leftAxisSettings.keys, leftAxisSettings.scale]);
 
   const firstMeasurementLabel = measurementOptions?.find((it) => it.value === yKey)?.label || '';
-
-  // let normalizedHeight;
-  // let normalizedWidth;
-  //
-  // if (width > height) {
-  //   normalizedHeight = height + hoveredCircleWidth;
-  //   normalizedWidth = normalizedHeight * (width / height);
-  // } else {
-  //   normalizedWidth = width + hoveredCircleWidth;
-  //   normalizedHeight = normalizedWidth * (height / width);
-  // }
-  //
-  // const wDiff = normalizedWidth - width;
-  // const hDiff = normalizedHeight - height;
 
   return (
     <div className={'flex w-full h-full overflow-hidden'}>
       {yKey ? (
         <ChartYAxis
-          top={margin.top}
+          top={margin.top - hoveredCircleWidth / 2}
           left={margin.left}
           width={margin.left}
           height={height}
           scale={yScale}
           axisKeys={[yKey]}
+          colorScale={xColorScale}
           showPlaceholder={showPlaceholder}
           modelFieldsMap={modelFieldsMap}
           settingsModel={settingsModel}
@@ -219,17 +200,24 @@ export const LineChartLayout = (
       <div
         className={'overflow-x-auto relative z-30'}
         style={{
-          marginTop: `${margin.top}px`,
-          marginLeft: `-${hoveredCircleWidth}px`,
-          marginRight: `-${hoveredCircleWidth}px`
+          marginTop: `${margin.top - hoveredCircleWidth / 2}px`,
+          marginLeft: `-${hoveredCircleWidth / 2}px`,
+          marginRight: `-${hoveredCircleWidth / 2}px`
         }}
       >
-        <div>
+        <div
+          className={'relative z-10'}
+          style={{
+            marginBottom: `-${hoveredCircleWidth / 2}px`
+          }}
+        >
           <ChartAxisGuidelines
             left={0}
             top={0}
             width={dynamicWidth}
-            height={dynamicHeight - margin.bottom - margin.top}
+            height={yMax}
+            rowsWidth={dynamicWidth - hoveredCircleWidth}
+            rowsLeft={hoveredCircleWidth / 2}
             yLeftScale={leftAxisSettings.guidelines && yScale}
             xBottomScale={bottomAxisSettings.guidelines && xScale}
             xBottomNumTicks={xDomain}
@@ -247,8 +235,9 @@ export const LineChartLayout = (
             xScale={xScale}
             yScale={yScale}
             width={dynamicWidth}
-            height={dynamicHeight - margin.bottom - margin.top}
+            height={yMax}
             colorScale={colorScale}
+            xColorScale={xColorScale}
             firstMeasurementLabel={firstMeasurementLabel}
             showPlaceholder={showPlaceholder}
             disableToolTip={disableToolTip}
@@ -256,6 +245,7 @@ export const LineChartLayout = (
             adsAccount={adsAccount}
             includeThumbnail={includeThumbnail}
             openData={openData}
+            breakdown={loadedBreakdown}
           />
         </div>
 
@@ -276,6 +266,7 @@ export const LineChartLayout = (
             keys={keys}
             margin={margin}
             width={dynamicWidth}
+            breakdown={loadedBreakdown}
             showPlaceholder={showPlaceholder}
             colorScale={colorScale}
             focusedKey={focusedSeriesKey}

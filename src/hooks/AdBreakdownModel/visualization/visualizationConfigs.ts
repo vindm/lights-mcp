@@ -8,6 +8,7 @@ import { ChartType } from '#/src/types/ChartType';
 type ColumnsDecl = (Partial<AdBreakdownSpecsColumn> | AdBreakdownSpecsColumn['propertyName'])[];
 
 export type AxisDecl = {
+  min?: number;
   limit?: number;
   sides: AxisAssignmentGroup[];
   defaultColumns?: ColumnsDecl;
@@ -30,15 +31,18 @@ export const visualizationConfigs: Record<ChartType, VisualizationConfig> = {
     columnAxis: AxisAssignment.X,
     axes: {
       [AxisAssignment.Y]: {
+        min: 0,
         limit: 8,
         sides: [0, 1],
         defaultColumns: ['spend', 'clicks', 'reach']
       },
       [AxisAssignment.X]: {
+        min: 1,
         limit: 1,
         sides: [0]
       },
       [AxisAssignment.SERIES]: {
+        min: 0,
         sides: [0],
         requiredColumns: ['countAdId']
       }
@@ -51,15 +55,18 @@ export const visualizationConfigs: Record<ChartType, VisualizationConfig> = {
     columnAxis: AxisAssignment.X,
     axes: {
       [AxisAssignment.Y]: {
+        min: 0,
         limit: 8,
         sides: [0, 1],
         defaultColumns: ['spend', 'clicks', 'reach']
       },
       [AxisAssignment.X]: {
+        min: 1,
         limit: 1,
         sides: [0]
       },
       [AxisAssignment.SERIES]: {
+        min: 0,
         sides: [0],
         requiredColumns: ['countAdId']
       }
@@ -72,16 +79,19 @@ export const visualizationConfigs: Record<ChartType, VisualizationConfig> = {
     columnAxis: AxisAssignment.X,
     axes: {
       [AxisAssignment.Y]: {
+        min: 0,
         limit: 1,
         sides: [0],
         defaultColumns: ['spend']
       },
       [AxisAssignment.X]: {
+        min: 1,
         limit: 1,
         sides: [0],
         requiredColumns: ['dateStart']
       },
       [AxisAssignment.SERIES]: {
+        min: 0,
         sides: [0],
         requiredColumns: ['countAdId']
       }
@@ -94,16 +104,19 @@ export const visualizationConfigs: Record<ChartType, VisualizationConfig> = {
     columnAxis: AxisAssignment.X,
     axes: {
       [AxisAssignment.Y]: {
+        min: 0,
         limit: 1,
         sides: [0],
         defaultColumns: ['spend']
       },
       [AxisAssignment.X]: {
+        min: 1,
         limit: 1,
         sides: [0],
         requiredColumns: ['dateStart']
       },
       [AxisAssignment.SERIES]: {
+        min: 0,
         sides: [0],
         requiredColumns: ['countAdId']
       }
@@ -116,15 +129,18 @@ export const visualizationConfigs: Record<ChartType, VisualizationConfig> = {
     columnAxis: AxisAssignment.X,
     axes: {
       [AxisAssignment.Y]: {
+        min: 0,
         limit: 8,
         sides: [0],
         defaultColumns: ['spend', 'clicks', 'reach']
       },
       [AxisAssignment.X]: {
+        min: 1,
         limit: 1,
         sides: [0]
       },
       [AxisAssignment.SERIES]: {
+        min: 0,
         sides: [0],
         requiredColumns: ['countAdId']
       }

@@ -59,6 +59,7 @@ export const BarChartSeriesAxisBottom: React.FC<
           <SeriesTick
             {...props}
             item={data.find((it) => it[breakdown] === props.formattedValue)}
+            height={height}
             focusedKey={focusedKey}
             setFocusedKey={setFocusedKey}
             breakdown={breakdown}
@@ -95,6 +96,7 @@ const SeriesTick = (
     setFocusedKey,
     formattedValue,
     xColorScale,
+    height,
     openData,
     openMedia
   } = props;
@@ -104,14 +106,17 @@ const SeriesTick = (
   }
 
   const formattedText = formatBreakdownLabel(breakdown, formattedValue || '');
-  const truncatedText =
-    formattedText.length > 15 ? formattedText.substring(0, 15) + '...' : formattedText;
+  const truncatedText = formattedText;
 
   const isBreakdownAxisFocused = focusedKey === item[breakdown];
 
   const isLoading = formattedText.startsWith('placeholder');
 
   const withImage = item && includeThumbnail;
+  const imageSize = 36;
+  const imageFinalSize = 40;
+
+  const textHeight = 16;
 
   return (
     <g
@@ -136,13 +141,13 @@ const SeriesTick = (
             : 'group-hover/info:stroke-neutral-2 group-hover/info:stroke-1'
         )}
         width={xBandwidth}
-        height={72 + 15 + 4}
+        height={height}
       />
       {withImage ? (
         <SVGThumbnail
           x={props.x}
           y={props.y}
-          size={48}
+          size={imageSize}
           loading={isLoading}
           color={xColorScale(item[breakdown])}
           href={item?.['thumbnailUrl']}
@@ -157,7 +162,7 @@ const SeriesTick = (
       {truncatedText ? (
         <SVGLabel
           x={props.x}
-          y={props.y + (withImage ? 48 + 14 : 4)}
+          y={props.y + (withImage ? imageFinalSize + textHeight / 2 : 0) + 4}
           width={xBandwidth}
           title={truncatedText}
           loading={isLoading}
@@ -167,16 +172,16 @@ const SeriesTick = (
           }}
         />
       ) : null}
-      {includeThumbnail && item ? null : (
+      {item ? (
         <SVGLabel
           x={props.x}
-          y={props.y + 14 + 4 + 4}
-          width={xBandwidth}
+          y={props.y + (withImage ? imageFinalSize + textHeight / 2 : 0) + 4 + textHeight + 1}
+          width={75}
           title={item?.countAdId && getAdBreakdownItemsCountLabel(item)}
           loading={isLoading}
           className={'fill-gray-500'}
         />
-      )}
+      ) : null}
     </g>
   );
 };

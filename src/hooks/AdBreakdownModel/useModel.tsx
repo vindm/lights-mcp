@@ -19,7 +19,6 @@ import {
   AxisAssignment
 } from '#/src/types/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/AdsAccount';
-import { Breakdown } from '#/src/types/Breakdown';
 import type { ChartType } from '#/src/types/ChartType';
 import type { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
 import { createModel } from './createModel';
@@ -78,7 +77,7 @@ export const useModel = (props: {
       return;
     }
 
-    const dimensionFields = getDimensionFields(modelFields);
+    const dimensionFields = getDimensionFields(modelFields, true);
 
     if (
       !dimensionFields.some((field) => field.propertyName === value.config.breakdown) &&
@@ -86,7 +85,7 @@ export const useModel = (props: {
         (field) => field.propertyName === value.config.breakdown
       )
     ) {
-      model.setBreakdown(dimensionFields[0].propertyName);
+      model.setBreakdown(dimensionFields.find((field) => field.visible)?.propertyName);
     }
   }, [modelFields]);
 

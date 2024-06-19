@@ -1,56 +1,30 @@
 import { scaleLinear, scaleLog } from '@visx/scale';
-import { AxisScaleType } from '#/src/types/AdBreakdownChartSettingsModel';
-import { scaleCluster } from './scaleCluster';
+import { AxisConfig, AxisScaleType } from '#/src/types/AdBreakdownChartSettingsModel';
+import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 
 export const createYScale = (props: {
   data: Record<string, number>[];
   valueKey: string;
   seriesKey: string;
-  yMin: number;
+  yMin?: number;
   yMax: number;
-  leftAxisKeys?: string[];
-  leftAxisScaleType?: AxisScaleType;
-  rightAxisKeys?: string[];
-  rightAxisScaleType?: AxisScaleType;
+  axisConfigs?: AxisConfig[AxisAssignment.Y];
   numTicks?: number;
   calcTotal?: boolean;
   calcPercentage?: boolean;
-  keyGroups?: string[][];
 }) => {
-  const {
-    data,
-    valueKey,
-    seriesKey,
-    keyGroups,
-    leftAxisKeys,
-    leftAxisScaleType,
-    rightAxisKeys,
-    rightAxisScaleType,
-    yMin = 0,
-    yMax,
-    numTicks = 6,
-    calcTotal
-  } = props;
+  const { data, valueKey, seriesKey, axisConfigs, yMin = 0, yMax, calcTotal } = props;
 
-  const isLeftAxis = leftAxisKeys?.includes(valueKey);
-  const isRightAxis = rightAxisKeys?.includes(valueKey);
-
-  const groupedKeys: string[] = isLeftAxis
-    ? leftAxisKeys || []
-    : isRightAxis
-      ? rightAxisKeys || []
-      : keyGroups?.find((group) => group.includes(valueKey)) || [valueKey];
+  const group = Object.values(axisConfigs || {})
+    .filter(Boolean)
+    .find((axisConfig) => axisConfig?.keys?.includes(valueKey));
+  const groupedKeys: string[] = group?.keys || [valueKey];
+  const scaleType = group?.scale || AxisScaleType.LINEAR;
 
   const values = (data || [])
     .map((d) => groupedKeys.map((key) => d[key] || 0))
     .flat(1)
     .sort((a, b) => a - b);
-
-  const scaleType = isLeftAxis
-    ? leftAxisScaleType
-    : isRightAxis
-      ? rightAxisScaleType
-      : AxisScaleType.LINEAR;
 
   const seriesValues: number[][] = seriesKey
     ? Object.values(
@@ -75,25 +49,60 @@ export const createYScale = (props: {
 
   let scale;
 
-  // if (false && scaleType === 'clustered') {
-  //   scale = scaleCluster({
-  //     numTicks,
-  //     domain: [0, ...values],
-  //     range: [yMax, 0]
-  //   });
-  // } else
   if (scaleType === 'log') {
+    const minTotal = Math.max(Math.min(...values), 0.000000001);
+    const maxTotal = Math.max(...totals);
+
+    const maxTotalDigits =
+      maxTotal >= 1
+        ? String(Math.ceil(maxTotal)).length
+        : String(maxTotal).match(/^0.0+/)?.[0]?.slice(2).length || 0;
+
+    const minTotalDigits =
+      minTotal >= 1
+        ? String(Math.floor(minTotal)).length
+        : String(minTotal).match(/^0.0+/)?.[0]?.slice(2).length || 0;
+
+    const finalMaxTotal =
+      maxTotal > 1 ? Math.pow(10, maxTotalDigits) : 1 / Math.pow(10, maxTotalDigits);
+
+    const finalMinTotal =
+      minTotal >= 1 ? Math.pow(10, minTotalDigits - 1) : 1 / Math.pow(10, minTotalDigits + 1);
+
     scale = scaleLog<number>({
       nice: true,
+      clamp: true,
       round: true,
-      domain: [0, Math.max(...totals, 0.00001)],
+      domain: [finalMinTotal, finalMaxTotal],
       range: [yMax, yMin]
     });
+    let ticks: number[] = [];
+
+    for (let i = finalMinTotal; i <= finalMaxTotal; i *= 10) {
+      ticks.push(i);
+    }
+
+    const numTicks = 10;
+
+    if (ticks.length === 2) {
+      const step = (yMax - yMin) / (numTicks - 1);
+      const newTicks: number[] = [];
+      for (let cur = 0; cur < numTicks; cur++) {
+        const val = yMin + step * cur;
+        const scaled = scale.invert(val);
+
+        newTicks.push(Number(scaled >= 1 ? scaled : scaled.toFixed(minTotalDigits + 5)));
+      }
+      ticks = newTicks;
+    }
+
+    scale.ticks = () => ticks;
   } else {
     scale = scaleLinear<number>({
       nice: true,
       round: true,
-      domain: [0, Math.max(...totals, 0.00001)],
+      clamp: true,
+      domain: [0, Math.max(...totals, 0.01)],
       range: [yMax, yMin]
     });
   }

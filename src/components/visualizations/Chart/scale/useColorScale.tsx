@@ -1,7 +1,6 @@
 import { scaleOrdinal } from '@visx/scale';
 import { useMemo } from 'react';
 import { placeholderColorScale } from '#/src/components/visualizations/utils';
-import { ChartType } from '#/src/types/ChartType';
 
 const baseColorRange = ['primary-5'];
 export const accentColorsRange = Array(8)

@@ -34,6 +34,8 @@ export const LineChartSeriesHorizontalAxis = (props) => {
         const focused = focusedKey === k;
         const color = !focusedKey || focused ? colorScale(k) : placeholderColorScale(k);
 
+        console.log(k, breakdown, firstValue);
+
         return (
           <div
             key={k}
@@ -61,6 +63,7 @@ export const LineChartSeriesHorizontalAxis = (props) => {
                 <Thumbnail
                   width={48}
                   height={48}
+                  key={`${k}_thumb`}
                   loading={showPlaceholder}
                   className={classNames('m-px w-12 h-12 rounded')}
                   src={firstValue?.thumbnailUrl}

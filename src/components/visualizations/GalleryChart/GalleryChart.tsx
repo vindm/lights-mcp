@@ -90,7 +90,6 @@ export const GalleryChart = (
       isDataError={isDataError}
       isDataLoading={isDataLoading}
       settingsModel={settingsModel}
-      settingsComponent={Settings}
       chartOptions={
         <MeasurementsSelect
           selectedColumns={selectedColumns}
@@ -111,7 +110,7 @@ export const GalleryChart = (
             item={item}
             keys={keys}
             xKey={xKey}
-            adsAccountId={model.modelData.config.adsAccountId}
+            adsAccount={model.adsAccount}
             includeThumbnail={includeThumbnail}
             showPlaceholder={showPlaceholder}
             openMedia={openMedia}
@@ -120,29 +119,5 @@ export const GalleryChart = (
         ))}
       </div>
     </ChartLayout>
-  );
-};
-
-const Settings = (props: { settingsModel: AdBreakdownChartSettingsModel }) => {
-  const { settingsModel } = props;
-
-  return (
-    <>
-      <div className={'divide-y space-y-4'}>
-        <FormField
-          label={<span className={'text-sm font-medium text-gray-600'}>X-Axis</span>}
-          className={'pt-4 gap-y-4 font-bold'}
-        >
-          <XAxisSettings settingsModel={settingsModel} type={0} />
-        </FormField>
-
-        <FormField
-          label={<span className={'text-sm font-medium text-gray-600'}>Left Y-Axis</span>}
-          className={'pt-4 gap-y-4'}
-        >
-          <YAxisSettings settingsModel={settingsModel} type={0} />
-        </FormField>
-      </div>
-    </>
   );
 };

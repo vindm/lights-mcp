@@ -1,6 +1,7 @@
 import { format } from 'date-fns';
-import React from 'react';
-import { formatDateRange } from '#/packages/ui';
+import React, { useMemo } from 'react';
+import { classNames, formatDateRange } from '#/packages/ui';
+import { MetricsList } from '#/src/components/metrics/MetricsList';
 import {
   ChartTooltip,
   SummaryItem,
@@ -23,16 +24,13 @@ export const LineChartTooltip = (props) => {
     series,
     timeBucket,
     colorScale,
+    xColorScale,
     adsAccount,
     includeThumbnail
   } = props;
 
   const { modelFieldsMap } = useModelFields(adsAccount?.id);
   const currency = adsAccount?.currency || 'USD';
-
-  const yField = modelFieldsMap?.get(yKey);
-
-  const summary = tooltipData?.summary || {};
 
   const prevData = series.find((s) => s.key === tooltipData?.key)?.[tooltipData?.index - 1];
 
@@ -44,6 +42,26 @@ export const LineChartTooltip = (props) => {
           day: 'numeric'
         })
       : format(tooltipData?.[xKey], 'EEE MMM dd, yyyy'));
+
+  const items = useMemo(
+    () =>
+      tooltipData
+        ? [
+            {
+              key: yKey,
+              value: tooltipData[yKey],
+              children: (
+                <Summary
+                  field={modelFieldsMap?.get(yKey)}
+                  summary={tooltipData.summary}
+                  timeBucket={timeBucket}
+                />
+              )
+            }
+          ]
+        : [],
+    [tooltipData, modelFieldsMap, yKey, timeBucket]
+  );
 
   return (
     <ChartTooltip
@@ -60,47 +78,53 @@ export const LineChartTooltip = (props) => {
       includeThumbnail={includeThumbnail}
       colorScale={colorScale}
     >
-      <div className={'space-y-2'}>
+      <div className={'pt-1'}>
         <div className={'flex items-center gap-x-1'}>
-          <span className={'text-gray-500 text-sm'}>{dateLabel}</span>
+          <span className={'text-gray-500 text-xs'}>{dateLabel}</span>
         </div>
 
-        <div className={'space-y-1'}>
-          <div className={'flex items-center gap-x-1'}>
-            <div className={'grow'}>{label}</div>
-            <div>
-              {tooltipData &&
-                modelFieldsMap &&
-                getFieldLabel(yKey, tooltipData?.[yKey], modelFieldsMap, currency)}
-            </div>
-          </div>
-
-          {summary?.[SummaryField.FROM_PREV_FRAME] ? (
-            <SummaryItemDiff
-              label={`${timeBucket === TimeBucket.DAILY ? 'Day' : timeBucket === TimeBucket.WEEKLY ? 'Week' : 'Month'} Change`}
-              value={summary[SummaryField.FROM_PREV_FRAME]}
-              format={FieldRenderFormat.PERCENTAGE}
-              shouldBePositive={!yField?.name.startsWith('cost')}
-            />
-          ) : null}
-
-          {summary?.[SummaryField.OF_FRAME_TOTAL] ? (
-            <SummaryItem
-              label={`Of ${timeBucket === TimeBucket.DAILY ? 'Daily' : timeBucket === TimeBucket.WEEKLY ? 'Weekly' : 'Monthly'}'s Total`}
-              value={summary[SummaryField.OF_FRAME_TOTAL]}
-              format={FieldRenderFormat.PERCENTAGE}
-            />
-          ) : null}
-
-          {summary?.[SummaryField.OF_GROUP_TOTAL] ? (
-            <SummaryItem
-              label={`Of Group's Total`}
-              value={summary[SummaryField.OF_GROUP_TOTAL]}
-              format={FieldRenderFormat.PERCENTAGE}
-            />
-          ) : null}
-        </div>
+        <MetricsList
+          className={classNames('-mb-2', '[&>*:first-child]:pt-2')}
+          items={items}
+          focusedKey={items[0]?.key}
+          adsAccount={adsAccount}
+          colorScale={xColorScale}
+          size={'xs'}
+        />
       </div>
     </ChartTooltip>
+  );
+};
+
+const Summary = (props) => {
+  const { field, summary, timeBucket } = props;
+
+  return (
+    <div className={'pl-4 space-y-1 mt-1'}>
+      {typeof summary?.[SummaryField.FROM_PREV_FRAME] === 'number' ? (
+        <SummaryItemDiff
+          label={`${timeBucket === TimeBucket.DAILY ? 'Day' : timeBucket === TimeBucket.WEEKLY ? 'Week' : 'Month'} Change`}
+          value={summary[SummaryField.FROM_PREV_FRAME]}
+          format={FieldRenderFormat.PERCENTAGE}
+          shouldBePositive={!field?.name.startsWith('cost')}
+        />
+      ) : null}
+
+      {typeof summary?.[SummaryField.OF_FRAME_TOTAL] === 'number' ? (
+        <SummaryItem
+          label={`Of ${timeBucket === TimeBucket.DAILY ? 'Daily' : timeBucket === TimeBucket.WEEKLY ? 'Weekly' : 'Monthly'}'s Total`}
+          value={summary[SummaryField.OF_FRAME_TOTAL]}
+          format={FieldRenderFormat.PERCENTAGE}
+        />
+      ) : null}
+
+      {typeof summary?.[SummaryField.OF_GROUP_TOTAL] === 'number' ? (
+        <SummaryItem
+          label={`Of Group's Total`}
+          value={summary[SummaryField.OF_GROUP_TOTAL]}
+          format={FieldRenderFormat.PERCENTAGE}
+        />
+      ) : null}
+    </div>
   );
 };

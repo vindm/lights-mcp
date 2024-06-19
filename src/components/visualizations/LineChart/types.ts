@@ -1,3 +1,5 @@
+import { DatumSummary } from '#/src/components/visualizations/LineChart/utils';
+
 export type Data = Record<string, any>;
 
 export type Datum = {
@@ -9,10 +11,7 @@ export type Datum = {
   y?: number;
   y0?: number;
   y1?: number;
-  summary?: {
-    fromTotal?: number;
-    diffFromPrev?: number;
-  };
+  summary?: DatumSummary;
   [keys: string]: any;
 };
 

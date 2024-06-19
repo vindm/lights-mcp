@@ -72,6 +72,7 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
       {width ? (
         <AdBreakdownReportSidebar
           id={id}
+          model={model}
           modelValue={modelData}
           disabled={disabled}
           data={breakdownModalData}

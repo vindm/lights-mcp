@@ -6,15 +6,14 @@ import {
   useReactTable
 } from '@tanstack/react-table';
 import { OnChangeFn, SortingState } from '@tanstack/table-core';
-import React, { RefObject, useMemo, useRef } from 'react';
+import React, { RefObject, useRef } from 'react';
 import {
   LoaderOverlay,
   Skeleton,
   Tooltip,
   classNames,
   pluralize,
-  useScrollSync,
-  useWhyDidYouUpdate
+  useScrollSync
 } from '#/packages/ui';
 import { MetricCard } from '#/src/components/metrics/MetricCard';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
@@ -398,6 +397,7 @@ export const Table = React.memo<{
                             </div>
                             {includeThumbnail ? (
                               <Thumbnail
+                                key={row.original.thumbnailUrl}
                                 className={'w-12 h-12 mr-2 my-2 rounded'}
                                 src={row.original.thumbnailUrl}
                                 width={48}

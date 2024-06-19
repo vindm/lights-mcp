@@ -1,5 +1,5 @@
 import { setHours, setMinutes, setSeconds } from 'date-fns';
-import { Data } from '#/src/components/visualizations/LineChart/types';
+import { Data, Datum } from '#/src/components/visualizations/LineChart/types';
 import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { formatValueFull } from '#/src/utils/format/formatValueFull';
 import { formatValueShort } from '#/src/utils/format/formatValueShort';
@@ -25,9 +25,10 @@ export const getFieldLabel = (
   return formatValueFull(value, format, currency);
 };
 
-export const normalizeData = (data: Data[]) =>
+export const normalizeData = (data: Data[], key) =>
   data.map((item: Data) => ({
     ...item,
+    [key]: item[key] || 0,
     ['dateStart']:
       item['dateStart'] &&
       new Date(setSeconds(setMinutes(setHours(item['dateStart'], 0), 0), 0)).getTime()
@@ -40,10 +41,21 @@ export enum SummaryField {
   FROM_AVERAGE = 'fromAverage'
 }
 
-export const buildSummary = ({ datum, groupTotal, frameTotal, prevY, yKey, average }) => {
+export type DatumSummary = Partial<Record<SummaryField, number>>;
+
+export const buildSummary = (props: {
+  datum: Datum;
+  average?: number;
+  frameTotal: number;
+  groupTotal: number;
+  prevY: number;
+  yKey: string;
+}): DatumSummary => {
+  const { datum, groupTotal, frameTotal, prevY, yKey, average } = props;
+
   return {
     [SummaryField.FROM_PREV_FRAME]: prevY ? (datum[yKey] - prevY) / prevY : 0,
-    [SummaryField.OF_FRAME_TOTAL]: datum[yKey] / frameTotal,
-    [SummaryField.OF_GROUP_TOTAL]: datum[yKey] / groupTotal
+    [SummaryField.OF_FRAME_TOTAL]: frameTotal ? datum[yKey] / frameTotal : 0,
+    [SummaryField.OF_GROUP_TOTAL]: groupTotal ? datum[yKey] / groupTotal : 0
   };
 };

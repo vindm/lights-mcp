@@ -1,20 +1,10 @@
 import React from 'react';
-import ReactDOM from 'react-dom';
 import { Tooltip as BaseTooltip, ITooltip } from 'react-tooltip';
 import { classNames } from '../../utils/classNames';
 
 export type TooltipProps = ITooltip & {
   title?: React.ReactNode;
 };
-
-// Create root level element for react-tooltips
-const domNode = document.createElement('div');
-document.body.appendChild(domNode);
-
-// Wrapper component to portal react-tooltips
-export function BodyPortal({ children }) {
-  return ReactDOM.createPortal(children, domNode);
-}
 
 export const Tooltip: React.FC<TooltipProps> = ({
   variant = 'dark',
@@ -27,7 +17,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
   title || content ? (
     <BaseTooltip
       delayShow={300}
-      opacity={0.95}
+      opacity={0.96}
       className={classNames(
         'rounded !p-3 !z-50 !text-sm !font-normal max-w-[80vw] sm:max-w-lg',
         {

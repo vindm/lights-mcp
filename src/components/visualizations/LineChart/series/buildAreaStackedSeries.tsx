@@ -3,6 +3,7 @@ import {
   SeriesConfig,
   SeriesPointWithKey
 } from '#/src/components/visualizations/LineChart/types';
+import { hoveredCircleWidth } from '#/src/components/visualizations/LineChart/useLineChartTooltip';
 import { buildSummary } from '#/src/components/visualizations/LineChart/utils';
 import { FieldRenderFormat } from '#/src/types/ModelField';
 
@@ -55,33 +56,31 @@ export const buildAreaStackedSeries = (props: {
   );
 
   let prev: Datum[] | null = null;
-  const stackedSeries = keys.map<SeriesPointWithKey>((key) => {
+  const stackedSeries = [...keys].reverse().map<SeriesPointWithKey>((key) => {
     const res: SeriesPointWithKey = series.reduce((acc, stack, index) => {
       const start = prev?.[index]?.y1 || 0;
+      const prevByX = series[index - 1];
 
-      try {
-        const prevByX = series[index - 1];
+      const datum: Datum = {
+        key,
+        index,
+        x: stack[xKey],
+        y0: parseValue(start),
+        y1: Math.max(
+          start + stack[key][yKey],
+          parseValue(yScale.invert(yScale(parseValue(start)) - 2))
+        ),
+        summary: buildSummary({
+          datum: stack[key] as Datum,
+          frameTotal: yTotalByX[stack[xKey]] as number,
+          groupTotal: yTotalBySeries[stack[key][seriesKey]] as number,
+          prevY: prevByX && (prevByX[key][yKey] as number),
+          yKey: yKey as string
+        }),
+        ...stack[key]
+      };
 
-        const datum: Datum = {
-          key,
-          index,
-          x: stack[xKey],
-          y0: start,
-          y1: start + Math.max(stack[key][yKey], (2 * yScale.domain()[1]) / yScale.range()[0]),
-          summary: buildSummary({
-            datum: stack[key],
-            frameTotal: yTotalByX[stack[xKey]],
-            groupTotal: yTotalBySeries[stack[key][seriesKey]],
-            prevY: prevByX && prevByX[key][yKey],
-            yKey
-          }),
-          ...stack[key]
-        };
-
-        return [...acc, datum];
-      } catch (e) {
-        return acc;
-      }
+      return [...acc, datum];
     }, []);
 
     res.key = key;
@@ -110,3 +109,5 @@ export const buildAreaStackedSeries = (props: {
     scales
   };
 };
+
+const parseValue = (value) => Math.max(0.0000000000001, value);

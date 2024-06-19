@@ -1,7 +1,7 @@
 import { scaleOrdinal } from '@visx/scale';
 import React from 'react';
 import { getDimensionFields } from '#/src/components/filters/AdBreakdownFilter/useAdBreakdownFilters';
-import { accentColorsRange } from '#/src/components/visualizations/useColorScale';
+import { accentColorsRange } from '#/src/components/visualizations/Chart/scale/useColorScale';
 import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';

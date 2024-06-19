@@ -2,6 +2,7 @@
 import React, { useCallback } from 'react';
 import { FormField, MenuKey } from '#/packages/ui';
 import {
+  SeriesAxisSettings,
   XAxisSettings,
   YAxisSettings
 } from '#/src/components/visualizations/Chart/settings/AxisSettings';
@@ -66,7 +67,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     (column) => column.propertyName === xAxisColumns?.[0]
   ) as AdBreakdownSpecsColumn;
 
-  const { rowColorScale } = useVisualizationColorScales({
+  const { rowColorScale, columnColorScale } = useVisualizationColorScales({
     selectedRows,
     modelColumns: model.modelData.columns,
     showPlaceholder,
@@ -137,6 +138,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
         selectedRows={selectedRows}
         selectedColumns={selectedColumns}
         colorScale={rowColorScale}
+        xColorScale={columnColorScale}
         timeBucket={xColumn?.timeBucket || undefined}
         openData={openData}
         openMedia={openMedia}
@@ -152,22 +154,25 @@ const Settings = (props: { settingsModel: AdBreakdownChartSettingsModel }) => {
   const { settingsModel } = props;
 
   return (
-    <>
-      <div className={'divide-y space-y-4'}>
-        <FormField
-          label={<span className={'text-sm font-medium text-gray-600'}>X-Axis</span>}
-          className={'pt-4 gap-y-4 font-bold'}
-        >
-          <XAxisSettings settingsModel={settingsModel} type={0} />
-        </FormField>
-
-        <FormField
-          label={<span className={'text-sm font-medium text-gray-600'}>Y-Axis</span>}
-          className={'pt-4 gap-y-4'}
-        >
-          <YAxisSettings settingsModel={settingsModel} type={0} />
-        </FormField>
-      </div>
-    </>
+    <div className={'divide-y space-y-4'}>
+      <FormField
+        label={<span className={'text-sm font-medium text-gray-600'}>Left Axis</span>}
+        className={'pt-4 gap-y-4'}
+      >
+        <YAxisSettings settingsModel={settingsModel} type={0} />
+      </FormField>
+      <FormField
+        label={<span className={'text-sm font-medium text-gray-600'}>Bottom Axis</span>}
+        className={'pt-4 gap-y-4 font-bold'}
+      >
+        <XAxisSettings settingsModel={settingsModel} type={0} />
+      </FormField>
+      <FormField
+        label={<span className={'text-sm font-medium text-gray-600'}>Series Axis</span>}
+        className={'pt-4 gap-y-4 font-bold'}
+      >
+        <SeriesAxisSettings settingsModel={settingsModel} type={0} />
+      </FormField>
+    </div>
   );
 };

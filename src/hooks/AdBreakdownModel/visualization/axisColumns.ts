@@ -2,15 +2,15 @@ import {
   getVisualizationColumns,
   getVisualizationConfig
 } from '#/src/hooks/AdBreakdownModel/utils';
-import { buildVisualizationAxisKeys } from '#/src/hooks/AdBreakdownModel/visualization/initVisualizationConfig';
+import { buildAxisConfig } from '#/src/hooks/AdBreakdownModel/visualization/initVisualizationConfig';
 import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
 import { ModelFieldsMap } from '#/src/hooks/useModelFields';
-import { AxisConfig, XAxisConfig, YAxisConfig } from '#/src/types/AdBreakdownChartSettingsModel';
+import { AxisConfig } from '#/src/types/AdBreakdownChartSettingsModel';
 import type { AdBreakdownSpecs, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
-import { FieldRenderFormat, ModelField } from '#/src/types/ModelField';
-import { createColumn } from '../utils/columns';
+import { FieldRenderFormat } from '#/src/types/ModelField';
+import { createColumn, sortColumnsByColumns } from '../utils/columns';
 
 export const getVisualizationAxisColumns = (
   columns: AdBreakdownSpecsColumn[],
@@ -26,6 +26,8 @@ export const getLimitedVisualizationAxisColumns = (
 ) => {
   const limit = visualizationConfigs[viz].axes[axis].limit || Infinity;
   const columns = getVisualizationAxisColumns(getVisualizationColumns(specs, viz), axis);
+
+  console.log(axis, limit, columns);
 
   if (!limit || limit === Infinity) {
     return columns;
@@ -51,28 +53,32 @@ export const updateVisualizationAxisColumns = (props: {
   axis: AxisAssignment;
   visualizationType?: ChartType;
   modelFieldsMap?: ModelFieldsMap;
+  columns?: AdBreakdownSpecsColumn[];
 }) => {
   const {
     modelData,
     axisColumns,
     axis,
     visualizationType = modelData.config.selectedVisualization,
-    modelFieldsMap
+    modelFieldsMap,
+    columns = modelData.columns
   } = props;
 
   const nextVisualizationColumns = addVisualizationAxisColumns(
     modelData,
     axisColumns,
     axis,
-    visualizationType
+    visualizationType,
+    columns
   );
 
-  const nextVisualizationConfig = updateVisualizationAxisConfigKeys(
+  const nextVisualizationConfig = updateVisualizationAxisConfig(
     modelData,
     nextVisualizationColumns,
     axis,
     visualizationType,
-    modelFieldsMap
+    modelFieldsMap,
+    columns
   );
 
   return {
@@ -85,19 +91,21 @@ export const addVisualizationAxisColumns = (
   modelData: AdBreakdownSpecs,
   newAxisColumns: (AdBreakdownSpecsColumn | string)[],
   axis: AxisAssignment,
-  visualizationType: ChartType
+  visualizationType: ChartType,
+  columns: AdBreakdownSpecsColumn[]
 ): AdBreakdownSpecsColumn[] => {
   const visualizationColumns = getVisualizationColumns(modelData, visualizationType);
-
-  const sortedColumns = [
+  const updatedColumns = [
     ...visualizationColumns.filter((column) => column.axisAssignment !== axis),
-    ...newAxisColumns.map((field) => createColumn(field, axis))
-  ].filter(Boolean) as AdBreakdownSpecsColumn[];
+    ...(newAxisColumns.map((field) => createColumn(field, axis)) as AdBreakdownSpecsColumn[])
+  ].filter(Boolean);
+
+  const sortedColumns = sortColumnsByColumns(updatedColumns, columns) as AdBreakdownSpecsColumn[];
 
   return sortedColumns;
 };
 
-export const updateVisualizationAxisConfigKeys = (
+export const updateVisualizationAxisConfig = (
   modelData: AdBreakdownSpecs,
   columns: AdBreakdownSpecsColumn[],
   axis: AxisAssignment,
@@ -105,96 +113,61 @@ export const updateVisualizationAxisConfigKeys = (
   modelFieldsMap?: ModelFieldsMap
 ) => {
   const prevVisualizationConfig = getVisualizationConfig(modelData, viz).config as AxisConfig;
-  const prevVisualizationAxisConfig =
-    prevVisualizationConfig[axis] || ({} as YAxisConfig | XAxisConfig);
 
-  const groupedAxisKeys = buildVisualizationAxisKeys({
+  const nextConfig = buildAxisConfig({
     axis,
+    axisConfig: {},
     columns,
-    modelFieldsMap
+    modelFieldsMap,
+    visualizationType: viz
   });
 
   const nextVisualizationConfig = {
     ...prevVisualizationConfig,
-    [axis]: {
-      ...prevVisualizationAxisConfig,
-      ...(visualizationConfigs[viz].axes[axis].sides || []).reduce(
-        (acc, group) => ({
-          ...acc,
-          [group]: {
-            ...prevVisualizationAxisConfig[group],
-            keys: groupedAxisKeys[group]
-          }
-        }),
-        {}
-      )
-    }
+    [axis]: nextConfig
   };
 
   return nextVisualizationConfig;
 };
 
-export const getVisualizationColumnKeyGroups = (props: {
-  keys?: string[];
-  axis1Keys?: string[];
-  axis2Keys?: string[];
-  modelFields?: ModelField[];
-  modelFieldsMap?: ModelFieldsMap;
-  stacked?: boolean;
-}): string[][] => {
-  const { keys, axis1Keys, axis2Keys, modelFieldsMap, stacked } = props;
-
-  if (!stacked) {
-    console.log(
-      'set keyGroups',
-      (keys || []).map((key) => [key])
-    );
-    return (keys || []).map((key) => [key]);
-  }
-
-  const restKeys = (keys || []).filter(
-    (key) => !axis1Keys?.includes(key) && !axis2Keys?.includes(key)
-  );
-
-  const keyGroupsByFormat = groupVisualizationColumnKeysByFormat({
-    keys: restKeys,
-    modelFieldsMap
-  });
-
-  const keyGroups = [axis1Keys || [], axis2Keys || [], ...Object.values(keyGroupsByFormat)].filter(
-    (group) => group?.length
-  );
-
-  console.log('set keyGroups', keyGroups);
-
-  return keyGroups;
-};
-
 export const groupVisualizationColumnKeysByFormat = (props: {
   keys?: string[];
   modelFieldsMap?: ModelFieldsMap;
-}) => {
+}): {
+  groupId: string;
+  keys: string[];
+  firstKey: string;
+}[] => {
   const { keys, modelFieldsMap } = props;
 
-  const keyGroupsByFormat: Record<string, string[]> = (keys || []).reduce(
-    (acc, key) => {
-      const field = modelFieldsMap?.get(key);
+  const order = new Set();
 
-      let renderFormat = field?.renderFormat || '';
+  const keyGroupsByFormat = (keys || []).reduce<Record<string, string[]>>((acc, key) => {
+    const field = modelFieldsMap?.get(key);
 
-      if (renderFormat === FieldRenderFormat.MONEY && field?.name.startsWith('Cost')) {
-        renderFormat = renderFormat + '_cost';
-      }
+    let groupId: string = field?.renderFormat || '';
 
-      return renderFormat
-        ? {
-            ...acc,
-            [renderFormat]: [...(acc[renderFormat] || []), key]
-          }
-        : acc;
-    },
-    {} as Record<string, string[]>
-  );
+    if (groupId === FieldRenderFormat.MONEY && field?.name.startsWith('Cost')) {
+      groupId = groupId + '_cost';
+    }
 
-  return keyGroupsByFormat;
+    order.add(groupId);
+
+    return groupId
+      ? {
+          ...acc,
+          [groupId]: [...(acc[groupId] || []), key]
+        }
+      : acc;
+  }, {});
+
+  const orderArr = Array.from(order);
+
+  return Object.keys(keyGroupsByFormat)
+    .sort((a, b) => (orderArr.indexOf(a) > orderArr.indexOf(b) ? 1 : -1))
+    .map((groupId) => ({
+      groupId,
+      keys: keyGroupsByFormat[groupId],
+      firstKey: keyGroupsByFormat[groupId][0]
+    }));
 };

@@ -1,9 +1,11 @@
-import { AxisLeft, AxisRendererProps, AxisRight, SharedAxisProps } from '@visx/axis';
-import React, { useContext, useEffect, useRef } from 'react';
+import { AxisLeft, AxisRendererProps, AxisRight, SharedAxisProps, TickFormatter } from '@visx/axis';
+import React, { useCallback, useContext, useEffect, useRef } from 'react';
 import { Dropdown, DropdownProps, FormField, classNames, firstLetterUp } from '#/packages/ui';
 import { MetricLabelIcon } from '#/src/components/metrics/MetricsList';
 import { BarChartContext } from '#/src/components/visualizations/BarChart/BarChartContext';
+import { getFieldLabel } from '#/src/components/visualizations/BarChart/utils';
 import { AxisHeader } from '#/src/components/visualizations/Chart/AxisHeader';
+import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { YAxisSettings } from '#/src/components/visualizations/Chart/settings/AxisSettings';
 import {
   axisLineClassName,
@@ -11,10 +13,7 @@ import {
   tickLineClassName
 } from '#/src/components/visualizations/utils';
 import { ModelFieldsMap } from '#/src/hooks/useModelFields';
-import {
-  AdBreakdownChartSettingsModel,
-  AxisScaleType
-} from '#/src/types/AdBreakdownChartSettingsModel';
+import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
 import { ModelField } from '#/src/types/ModelField';
 
@@ -63,8 +62,19 @@ export const ChartYAxis: React.FC<
 
   const AxisComponent = axisComponentByAxisGroup[type] || AxisLeft;
 
+  const { adsAccount } = useContext(ChartContext);
+
   const fields = axisKeys?.map((key) => modelFieldsMap?.get(key)).filter(Boolean) as ModelField[];
+  const firstFieldKey = fields?.[0]?.propertyName;
   const firstFieldLabel = fields?.[0]?.name;
+
+  const tickFormat = useCallback(
+    (v) =>
+      showPlaceholder || !firstFieldKey
+        ? ''
+        : getFieldLabel(firstFieldKey, v, modelFieldsMap, adsAccount?.currency),
+    [firstFieldKey, modelFieldsMap, adsAccount?.currency]
+  ) as TickFormatter<unknown>;
 
   const label = !fields ? null : (
     <div className={'flex gap-x-1 min-h-4'}>
@@ -120,17 +130,16 @@ export const ChartYAxis: React.FC<
           top={top}
           left={left}
           axisLineClassName={axisLineClassName}
-          numTicks={5}
-          tickValues={rest.scale.ticks()}
           tickLineProps={{ className: tickLineClassName }}
           tickLabelProps={{
             className: classNames(
-              'transition-opacity',
+              'transition-opacity delay-100 duration-300',
               tickLabelClassName,
               focusedXAxisKey && !axisKeys?.includes(focusedXAxisKey) ? `opacity-20` : ''
             ),
             visibility: showPlaceholder ? 'hidden' : undefined
           }}
+          tickFormat={tickFormat}
           {...rest}
         />
       </svg>
@@ -159,8 +168,6 @@ export const YAxisSettingsDropdown = React.memo(
       },
       []
     );
-
-    console.log(type === 1 ? 'right' : 'left');
 
     return (
       <Dropdown

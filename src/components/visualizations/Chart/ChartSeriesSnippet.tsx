@@ -3,6 +3,7 @@ import { Skeleton, classNames } from '#/packages/ui';
 import { formatItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
 import { Thumbnail } from '#/src/components/Thumbnail';
 import { formatBreakdownLabel } from '#/src/components/visualizations/utils';
+import { ModelField } from '#/src/types/ModelField';
 
 export const ChartSeriesSnippet = React.forwardRef<
   HTMLDivElement,
@@ -11,6 +12,8 @@ export const ChartSeriesSnippet = React.forwardRef<
     countAdId?: number;
     thumbnailUrl?: string;
     color?: string;
+    truncate?: boolean;
+    breakdownField?: ModelField;
     showPlaceholder?: boolean;
     includeThumbnail?: boolean;
     onPictureClick?(e: React.SyntheticEvent): void;
@@ -22,12 +25,13 @@ export const ChartSeriesSnippet = React.forwardRef<
     color,
     thumbnailUrl,
     countAdId,
+    truncate,
     showPlaceholder = false,
     includeThumbnail = Boolean(thumbnailUrl),
     className,
     onPictureClick,
     onInfoClick,
-    breakdown,
+    breakdownField,
     ...rest
   } = props;
 
@@ -37,8 +41,8 @@ export const ChartSeriesSnippet = React.forwardRef<
       {...rest}
       className={classNames(
         className,
-        'flex shrink-0 items-center gap-2 truncate',
-        includeThumbnail ? '' : 'flex-wrap'
+        'flex items-center gap-2 '
+        // includeThumbnail ? '' : 'flex-wrap'
       )}
     >
       <ChartSeriesSnippetThumbnail
@@ -50,9 +54,9 @@ export const ChartSeriesSnippet = React.forwardRef<
       />
       <ChartSeriesSnippetInfo
         label={label}
+        truncate={truncate}
         countAdId={countAdId}
-        includeThumbnail={includeThumbnail}
-        breakdown={breakdown}
+        breakdownField={breakdownField}
         showPlaceholder={showPlaceholder}
         onClick={includeThumbnail ? onInfoClick : undefined}
       />
@@ -86,31 +90,58 @@ export const ChartSeriesSnippetThumbnail = (props) => {
     </div>
   );
 };
-export const ChartSeriesSnippetInfo = (props) => {
-  const { label, countAdId, breakdown, showPlaceholder, className, ...rest } = props;
+export const ChartSeriesSnippetInfo = (
+  props: React.ComponentProps<'div'> & {
+    label: string;
+    truncate?: boolean;
+    countAdId?: number;
+    breakdownField?: ModelField;
+    showPlaceholder?: boolean;
+  }
+) => {
+  const { label, truncate, countAdId, breakdownField, showPlaceholder, className, ...rest } = props;
 
   return (
     <div
       className={classNames(
         className,
-        'flex flex-1 flex-col truncate w-full cursor-pointer gap-y-0.5 justify-center'
+        'flex flex-1 w-full cursor-pointer gap-y-0.5 max-w-full',
+        'break-words overflow-hidden',
+        truncate ? 'truncate' : ''
       )}
       {...rest}
     >
-      <Skeleton active={showPlaceholder} width={'100%'}>
-        <span className='text-xs truncate font-sans font-medium w-full leading-[14px]'>
-          {showPlaceholder
-            ? 'Some long title'
-            : breakdown
-              ? formatBreakdownLabel(breakdown, label)
-              : label}
-        </span>
-      </Skeleton>
-      <Skeleton active={showPlaceholder} width={'33%'}>
-        <span className='text-xs truncate font-sans font-medium text-gray-500 max-w-full leading-[14px]'>
-          {showPlaceholder ? '10 ads' : formatItemsCountLabel(countAdId)}
-        </span>
-      </Skeleton>
+      <div className={truncate ? 'truncate flex flex-col gap-0.5' : 'grid gap-0.5'}>
+        <Skeleton active={showPlaceholder} width={'100%'}>
+          <span
+            className={classNames(
+              'text-xs font-sans font-medium w-full leading-[14px] min-w-full ',
+              truncate ? 'truncate' : 'text-wrap inline-block'
+            )}
+          >
+            {showPlaceholder
+              ? 'Some long title'
+              : breakdownField
+                ? formatBreakdownLabel(breakdownField.propertyName, label)
+                : label}
+          </span>
+        </Skeleton>
+        <div className={'flex flex-wrap text-gray-500 text-xs font-medium gap-1'}>
+          {/*{showPlaceholder || breakdownField ? (*/}
+          {/*  <Skeleton active={showPlaceholder} width={'33%'}>*/}
+          {/*    <span className='truncate font-sans max-w-full leading-[14px]'>*/}
+          {/*      {showPlaceholder ? 'Placeholder group' : `${breakdownField?.name} group`}*/}
+          {/*    </span>*/}
+          {/*    <span className={''}>{' | '}</span>*/}
+          {/*  </Skeleton>*/}
+          {/*) : null}*/}
+          <Skeleton active={showPlaceholder} width={'33%'}>
+            <span className='truncate font-sans max-w-full leading-[14px]'>
+              {showPlaceholder ? '10 ads' : formatItemsCountLabel(countAdId)}
+            </span>
+          </Skeleton>
+        </div>
+      </div>
     </div>
   );
 };

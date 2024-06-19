@@ -24,7 +24,7 @@ export const AreaSeries: React.FC<
           const color = colorScale(s.key);
 
           return (
-            <Group key={i} id={s.key}>
+            <Group key={i} id={i}>
               <MotionAreaPath
                 key={`${s.key}_area`}
                 data={s}

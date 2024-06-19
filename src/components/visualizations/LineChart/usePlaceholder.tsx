@@ -13,8 +13,6 @@ export const usePlaceholder = (props: {
     [yAxisColumns]
   );
 
-  console.log(placeholderMeasurements);
-
   const placeholderData: Record<string, any>[] = useMemo(
     () => getPlaceholderData(count, breakdown, placeholderMeasurements),
     [count, breakdown, placeholderMeasurements]

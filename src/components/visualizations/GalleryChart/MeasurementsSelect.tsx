@@ -2,7 +2,7 @@ import React from 'react';
 import type { MenuKey } from '#/packages/ui';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { MetricsTags, MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
-import { useColumnsColorScale } from '#/src/components/visualizations/useColorScale';
+import { useColumnsColorScale } from '#/src/components/visualizations/Chart/scale/useColorScale';
 import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
 import type { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';

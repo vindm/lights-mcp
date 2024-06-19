@@ -84,6 +84,13 @@ export const BarChartBody: React.FC<
   const adsAccount = useWorkspaceAdsAccount(adsAccountId);
   const shouldIncludeThumbnail = modelFieldsMap?.get(seriesKey)?.includeThumbnail;
 
+  const focusedBarStack = tooltipData?.barGroup.barStacks.find((stack) =>
+    stack.bars
+      ? stack.bars.some((bar) => bar.key === focusedXAxisKey)
+      : stack.key === focusedXAxisKey
+  );
+  const focusedBar = focusedBarStack?.bars.find((bar) => bar.key === focusedXAxisKey);
+
   return (
     <>
       <svg
@@ -150,8 +157,8 @@ export const BarChartBody: React.FC<
 
                         return (
                           <MotionBarStack
-                            key={`${stackIndex}`}
-                            id={`${barGroup.key}-${stackIndex}`}
+                            key={`${barGroup.index}-${stackIndex}`}
+                            id={`${barGroup.index}-${stackIndex}-${xKey}`}
                             index={index}
                             yMax={yMax}
                             x={stack.x}
@@ -182,18 +189,12 @@ export const BarChartBody: React.FC<
             )}
           </AdvancedBarGroup>
         </Group>
-        {tooltipData ? (
+        {focusedBar ? (
           <Line
             x1={0}
             x2={width}
-            y1={
-              height -
-              tooltipData.barGroup.barStacks.find((stack) => stack.key === focusedXAxisKey)?.height
-            }
-            y2={
-              height -
-              tooltipData.barGroup.barStacks.find((stack) => stack.key === focusedXAxisKey)?.height
-            }
+            y1={focusedBar.y + top}
+            y2={focusedBar.y + top}
             className={classNames('stroke-black/5', 'pointer-events-none')}
           />
         ) : null}
@@ -208,7 +209,7 @@ export const BarChartBody: React.FC<
         tooltipLeft={tooltipLeft}
         tooltipTop={tooltipTop}
         focusedKey={focusedXAxisKey}
-        adsAccountId={adsAccountId}
+        adsAccount={adsAccount}
       />
     </>
   );

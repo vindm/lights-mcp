@@ -1,4 +1,3 @@
-import { VisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
 import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { AxisConfig } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AdsAccount } from '#/src/types/AdsAccount';
@@ -15,7 +14,7 @@ export interface AdBreakdownSpecs {
     adsAccountId?: string;
     period: AdBreakdownSpecsPeriod | null;
     timeRangeType?: TIME_RANGE_TYPE;
-    breakdown: Breakdown;
+    breakdown: Breakdown | null;
     sort: AdBreakdownSpecsSort[];
     filters: AdBreakdownSpecsFilter[];
     dynamicFilters?: AdBreakdownSpecsFilter[];
@@ -24,7 +23,7 @@ export interface AdBreakdownSpecs {
   };
   columns: AdBreakdownSpecsColumn[];
   visualization: AdBreakdownSpecsVisualization;
-  visualizations: Record<ChartType, AdBreakdownSpecsVisualization>;
+  visualizations: Record<ChartType, AdBreakdownSpecsVisualization> | null;
 }
 
 export interface DynamicAdBreakdownSpecs {

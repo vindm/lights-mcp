@@ -26,10 +26,12 @@ export const getAdBreakdownFiltersDefaultValue = (
   };
 };
 
-export const getDimensionFields = (modelFields?: ModelField[]) => {
+export const getDimensionFields = (modelFields?: ModelField[], includeNotVisible?: boolean) => {
   return (
-    modelFields?.filter((field) => field.visible && field.fieldType === ModelFieldType.DIMENSION) ||
-    []
+    modelFields?.filter(
+      (field) =>
+        (includeNotVisible || field.visible) && field.fieldType === ModelFieldType.DIMENSION
+    ) || []
   );
 };
 export const getCustomDimensionFields = (modelFields?: ModelField[]) => {

@@ -2,7 +2,7 @@ import { useCallback, useMemo } from 'react';
 import {
   useColumnsColorScale,
   useRowsColorScale
-} from '#/src/components/visualizations/useColorScale';
+} from '#/src/components/visualizations/Chart/scale/useColorScale';
 import { ColorScale } from '#/src/components/visualizations/utils';
 import { NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
 import { VisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
@@ -62,7 +62,7 @@ export const useVisualizationColorScales = (props: {
         return color;
       }
 
-      return `${color}/20`;
+      return `${color}/30`;
     },
     [rowColorScale, focusedRowAxisKey]
   );

@@ -20,7 +20,7 @@ export const initSpecsColumns = (specs: Partial<AdBreakdownSpecs>, context: Init
   const selectedVisualization = specs.config?.selectedVisualization;
   const decl = columnsDeclaration;
 
-  let columns = (specs.columns || decl.defaultColumns)
+  const columns = (specs.columns || decl.defaultColumns)
     .map((field) => createBaseColumn(field || ''))
     .filter(
       (column) =>
@@ -35,11 +35,6 @@ export const initSpecsColumns = (specs: Partial<AdBreakdownSpecs>, context: Init
     .forEach((column) => appendColumn(columns, column));
 
   if (breakdown) {
-    columns = columns.filter((column) => {
-      return ![ModelFieldType.DIMENSION, ModelFieldType.CUSTOM_DIMENSION].includes(
-        modelFieldsMap?.get(column.propertyName)?.fieldType
-      );
-    });
     appendColumn(columns, createBaseColumn(breakdown));
 
     if (shouldIncludeThumbnail(breakdown, modelFieldsMap)) {

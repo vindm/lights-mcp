@@ -25,12 +25,7 @@ export const LineChartXBottomAxis = (props) => {
   const widthRatio = Math.ceil(ticksWidth / width);
 
   return (
-    <svg
-      width={width}
-      height={height}
-      viewBox={`0 0 ${width} ${height}`}
-      className={'relative z-10'}
-    >
+    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className={'relative'}>
       <AxisBottom
         scale={xScale}
         top={top}
