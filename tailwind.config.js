@@ -15,6 +15,7 @@ module.exports = {
     colors: {
       ...colors,
       transparent: 'transparent',
+      loader: '#e5e5e5',
       gray: {
         ...colors.gray,
         50: 'rgb(252, 252, 252)',
@@ -107,10 +108,10 @@ module.exports = {
     }
   },
   safelist: [
-    'gray-200',
+    'stroke-loader',
     {
       pattern:
-        /(bg|border|text|stroke|fill|outline)-(accent|primary|gray|black)((-(\d{1,3}))|(\/\d{1-3}))/
+        /(bg|border|text|stroke|fill|outline)-(accent|primary|gray|black|loader)((-(\d{1,3}))|(\/\d{1-3}))/
     }
   ],
   plugins: [

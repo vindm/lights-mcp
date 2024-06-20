@@ -7,7 +7,7 @@ export const axisLineClassName = 'stroke-neutral-2';
 export const tickLineClassName = 'stroke-neutral-2';
 export const tickLabelClassName = 'fill-gray-600 text-[10px] font-sans';
 
-export const placeholderColorScale = () => 'gray-200';
+export const placeholderColorScale = () => 'loader';
 export type ColorScale = (key: string, index?: number) => string;
 
 export const formatBreakdownLabel = (breakdown: string, label: string) =>

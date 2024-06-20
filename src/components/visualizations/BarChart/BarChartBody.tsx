@@ -3,7 +3,7 @@ import { Line } from '@visx/shape';
 import { AnyScaleBand } from '@visx/shape/lib/types';
 import { AnimatePresence } from 'framer-motion';
 import React from 'react';
-import { classNames, useWhyDidYouUpdate } from '#/packages/ui';
+import { classNames } from '#/packages/ui';
 import AdvancedBarGroup from '#/src/components/visualizations/BarChart/AdvancedBarGroup';
 import { BarChartTooltip } from '#/src/components/visualizations/BarChart/BarChartTooltip';
 import { MotionBarStack } from '#/src/components/visualizations/BarChart/MotionBarStack';
@@ -113,79 +113,100 @@ export const BarChartBody: React.FC<
             color={colorScale}
           >
             {(barGroups) => (
-              <AnimatePresence>
-                {barGroups.map((barGroup, barGroupIndex) => {
-                  const handlePointerMove = (e: React.PointerEvent<SVGGElement>) => {
-                    if (showPlaceholder || disableToolTip) {
-                      return;
-                    }
+              <g
+                pointerEvents={'bounding-box'}
+                onPointerMove={
+                  showPlaceholder || disableToolTip
+                    ? undefined
+                    : (e) => {
+                        const barGroupElem = e.target.closest('.bars-group');
+                        const barGroupIndex = barGroupElem.dataset.groupIndex;
+                        const barGroup = barGroups[barGroupIndex];
+                        const barGroupData = data[barGroupIndex];
 
-                    handleBarsPointerMove(e, {
-                      barGroup,
-                      colorScale,
-                      adsCount: data[barGroupIndex].countAdId,
-                      breakDown: data[barGroupIndex][xKey as string],
-                      thumbnailUrl: data[barGroupIndex].thumbnailUrl
-                    });
-                  };
+                        const barElem = e.target.closest('.bar');
+                        const barIndex = barElem?.dataset.groupKey;
 
-                  return (
-                    <g
-                      key={barGroup.index}
-                      id={`bar-group-${barGroup.index}-${xKey}`}
-                      className={'cursor-pointer group/bars'}
-                      pointerEvents={'bounding-box'}
-                      onPointerMove={handlePointerMove}
-                      onPointerOver={() => {
-                        setFocusedSeriesAxisKey(data[barGroupIndex][xKey]);
-                      }}
-                      onPointerLeave={() => {
-                        hideTooltip();
-                        setFocusedSeriesAxisKey(null);
-                      }}
-                      onClick={() => openData?.(data[barGroupIndex])}
-                    >
-                      <BarGroupOverlay
-                        left={barGroup.x0}
-                        top={0 - top - 1}
-                        width={xBandwidth}
-                        height={height + 2}
-                        focused={focusedSeriesAxisKey === barGroup.key}
-                      />
-                      {barGroup.barStacks.map((stack, stackIndex) => {
-                        const index = barGroup.index * barGroup.barStacks.length + (stackIndex + 1);
+                        setFocusedXAxisKey(barIndex ?? null);
+                        setFocusedSeriesAxisKey(barGroupData?.[xKey] ?? null);
 
-                        return (
-                          <MotionBarStack
-                            key={`${barGroup.index}-${stackIndex}`}
-                            id={`${barGroup.index}-${stackIndex}-${xKey}`}
-                            index={index}
-                            yMax={yMax}
-                            x={stack.x}
-                            y={stack.y}
-                            width={stack.width}
-                            height={stack.height}
-                            bars={stack.bars}
-                            loading={showPlaceholder}
-                            focusedXAxisKey={focusedXAxisKey}
-                            setFocusedXAxisKey={setFocusedXAxisKey}
-                            label={
-                              showPlaceholder
-                                ? undefined
-                                : getFieldLabel(
-                                    stack.bars[0].key,
-                                    stack.value,
-                                    modelFieldsMap,
-                                    adsAccount?.currency
-                                  )
-                            }
-                          />
-                        );
-                      })}
-                    </g>
-                  );
-                })}
-              </AnimatePresence>
+                        if (barGroup) {
+                          handleBarsPointerMove(e, {
+                            barGroup: barGroup,
+                            colorScale,
+                            adsCount: barGroupData.countAdId,
+                            breakDown: barGroupData[xKey as string],
+                            breakdownField: modelFieldsMap?.get(xKey),
+                            thumbnailUrl: barGroupData.thumbnailUrl
+                          });
+                        } else {
+                          hideTooltip();
+                        }
+                      }
+                }
+                onPointerLeave={() => {
+                  hideTooltip();
+                  setFocusedSeriesAxisKey(null);
+                }}
+                onClick={(e) => {
+                  const barGroupElem = e.target.closest('.bars-group');
+                  const barGroupIndex = barGroupElem.dataset.groupIndex;
+
+                  openData?.(data[barGroupIndex]);
+                }}
+              >
+                <AnimatePresence>
+                  {barGroups.map((barGroup, barGroupIndex) => {
+                    return (
+                      <g
+                        key={barGroup.index}
+                        id={`bar-group-${barGroup.index}-${xKey}`}
+                        className={'bars-group cursor-pointer group/bars'}
+                        data-group-index={barGroup.index}
+                      >
+                        <BarGroupOverlay
+                          left={barGroup.x0}
+                          top={0 - top - 1}
+                          width={xBandwidth}
+                          height={height + 2}
+                          focused={focusedSeriesAxisKey === barGroup.key}
+                        />
+                        {barGroup.barStacks.map((stack, stackIndex) => {
+                          const index =
+                            barGroup.index * barGroup.barStacks.length + (stackIndex + 1);
+
+                          return (
+                            <MotionBarStack
+                              key={`${barGroup.index}-${stackIndex}`}
+                              id={`${barGroup.index}-${stackIndex}-${xKey}`}
+                              index={index}
+                              yMax={yMax}
+                              x={stack.x}
+                              y={stack.y}
+                              width={stack.width}
+                              height={stack.height}
+                              bars={stack.bars}
+                              loading={showPlaceholder}
+                              focusedXAxisKey={focusedXAxisKey}
+                              setFocusedXAxisKey={setFocusedXAxisKey}
+                              label={
+                                showPlaceholder
+                                  ? undefined
+                                  : getFieldLabel(
+                                      stack.bars[0].key,
+                                      stack.value,
+                                      modelFieldsMap,
+                                      adsAccount?.currency
+                                    )
+                              }
+                            />
+                          );
+                        })}
+                      </g>
+                    );
+                  })}
+                </AnimatePresence>
+              </g>
             )}
           </AdvancedBarGroup>
         </Group>

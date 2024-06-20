@@ -108,7 +108,7 @@ export const LineChartLayout = (
 
   const normalizedLoadedData = useMemo(() => normalizeData(loadedData || [], yKey), [loadedData]);
   const normalizedLoadingData = useMemo(
-    () => normalizeData(placeholder.data || []),
+    () => normalizeData(placeholder.data || [], yKey),
     [placeholder.data]
   );
 
@@ -170,6 +170,16 @@ export const LineChartLayout = (
   }, [stacked, xKey, yKey, data, yMax, leftAxisSettings.keys, leftAxisSettings.scale]);
 
   const firstMeasurementLabel = measurementOptions?.find((it) => it.value === yKey)?.label || '';
+
+  console.log({
+    calcTotal: stacked,
+    seriesKey: xKey,
+    valueKey: yKey,
+    data,
+    yMin: hoveredCircleWidth / 2,
+    yMax: yMax - hoveredCircleWidth / 2,
+    axisConfigs: settingsModel.modelValue[AxisAssignment.Y]
+  });
 
   return (
     <div className={'flex w-full h-full overflow-hidden'}>

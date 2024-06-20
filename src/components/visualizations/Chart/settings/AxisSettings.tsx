@@ -11,6 +11,8 @@ export const AxesSettings: React.FC<{
 }> = (props) => {
   const { settingsModel } = props;
 
+  console.log('settingsModel', settingsModel.modelValue[AxisAssignment.Y]);
+
   return (
     <div className={'divide-y space-y-4'}>
       {Object.keys(settingsModel.modelValue[AxisAssignment.Y])
@@ -92,13 +94,6 @@ export const YAxisSettings: React.FC<{
     .filter((option) => firstKeysOption && option.renderFormat !== firstKeysOption.renderFormat)
     .map((option) => option.value);
 
-  console.log('axis sett', {
-    model: modelValue[AxisAssignment.Y][type],
-    type,
-    keys: value,
-    yAxisKeyOptions
-  });
-
   const settingsDecl = config.axes[AxisAssignment.Y]?.settings;
 
   if (!settingsDecl) {
@@ -107,11 +102,6 @@ export const YAxisSettings: React.FC<{
 
   return (
     <div className={'space-y-3'}>
-      {/*/!*<AxisKeysDroppable*!/*/}
-      {/*//   key={[AxisAssignment.Y, type].join('_')}*/}
-      {/*//   droppableId={[AxisAssignment.Y, type].join('_')}*/}
-      {/*//   keys={keys}*/}
-      {/*// />*/}
       {settingsDecl.keys ? (
         <Select
           wFull
@@ -182,12 +172,6 @@ export const XAxisSettings: React.FC<{
     .filter((option) => firstKeysOption && option.renderFormat !== firstKeysOption.renderFormat)
     .map((option) => option.value);
 
-  console.log({
-    xAxisKeyOptions,
-    keys,
-    modelValue
-  });
-
   const settingsDecl = config.axes[AxisAssignment.X]?.settings;
 
   if (!settingsDecl) {
@@ -252,7 +236,7 @@ export const SeriesAxisSettings: React.FC<{
     handleSeriesAxisThumbnailsChange
   } = settingsModel;
 
-  const { keys = [], scale, guidelines, thumbnails } = modelValue[AxisAssignment.SERIES][type];
+  const { keys = [], thumbnails } = modelValue[AxisAssignment.SERIES][type];
 
   const firstKeysOption = seriesAxisKeyOptions.find((option) => option.value === keys[0]);
   const disabledAxisKeys = seriesAxisKeyOptions

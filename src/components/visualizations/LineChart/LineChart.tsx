@@ -60,6 +60,10 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     disabled
   });
 
+  console.log({
+    selectedColumns
+  });
+
   const selectedVisualization = model.modelData.config.selectedVisualization;
   const { setChartType } = model;
 

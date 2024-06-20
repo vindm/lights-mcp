@@ -102,17 +102,14 @@ export const ReportFilters: React.FC<{
 
 const useReportFilters = (props: { model: AdBreakdownModel }) => {
   const { model } = props;
-  const modelValue = model.modelData;
+  const config = model.modelData.config;
 
   const dateRange = useMemo(
     () => ({
-      period: createPeriod(
-        modelValue.config.period as AdBreakdownSpecsPeriod,
-        modelValue.config.timeRangeType
-      ),
-      timeRangeType: modelValue.config.timeRangeType
+      period: createPeriod(config.period as AdBreakdownSpecsPeriod, config.timeRangeType),
+      timeRangeType: config.timeRangeType
     }),
-    [modelValue.config.period, modelValue.config.timeRangeType]
+    [config.period, config.timeRangeType]
   );
 
   const handleAdAccountChange = useCallback(
@@ -137,22 +134,18 @@ const useReportFilters = (props: { model: AdBreakdownModel }) => {
 
   const handleValuedFiltersChange = useCallback(
     (index: number, filter?: AdBreakdownSpecsFilter) => {
-      const nextFilters = modelValue.config.filters
-        .map((f, i) => (i === index ? filter : f))
-        .filter(Boolean);
+      const nextFilters = config.filters.map((f, i) => (i === index ? filter : f)).filter(Boolean);
 
       model.setFilters(nextFilters as AdBreakdownSpecsFilter[]);
     },
-    [model.setFilters, modelValue.config.filters]
+    [model.setFilters, config.filters]
   );
 
   const handleFiltersChange = useCallback(
     (filter?: AdBreakdownSpecsFilter) => {
-      model.setFilters(
-        [...modelValue.config.filters, filter].filter(Boolean) as AdBreakdownSpecsFilter[]
-      );
+      model.setFilters([...config.filters, filter].filter(Boolean) as AdBreakdownSpecsFilter[]);
     },
-    [model.setFilters, modelValue.config.filters]
+    [model.setFilters, config.filters]
   );
 
   return {

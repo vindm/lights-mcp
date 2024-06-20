@@ -6,8 +6,6 @@ import { ChartLayoutSettingButtons } from '#/src/components/visualizations/Chart
 import { ChartLayoutSettings } from '#/src/components/visualizations/Chart/ChartLayoutSettings';
 import { ChartNotReady } from '#/src/components/visualizations/Chart/ChartNotReady';
 import { SideScreen } from '#/src/components/visualizations/Chart/types';
-import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
-import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
@@ -15,16 +13,16 @@ import { AdsAccount } from '#/src/types/AdsAccount';
 import type { ChartType } from '#/src/types/ChartType';
 import { Failed, FilteredOut, NoColumnsSelected, NoRowsSelected } from './EmptyChart';
 
-export interface ChartLayoutProps
-  extends Pick<
-      IVisualizationData,
-      'isEmptyFiltered' | 'isEmpty' | 'isError' | 'isLoading' | 'isProcessing'
-    >,
-    React.ComponentProps<'div'> {
+export interface ChartLayoutProps extends React.ComponentProps<'div'> {
   selectedRows?: AdBreakdownSpecs['config']['selectedRows'];
   selectedColumns?: string[];
   chartOptions?: React.ReactNode | React.ReactNode[];
   selectedChartType?: ChartType;
+  isEmptyFiltered?: boolean;
+  isEmpty?: boolean;
+  isError?: boolean;
+  isLoading?: boolean;
+  isProcessing?: boolean;
   data?: AdBreakdownResult;
   isDataEmpty?: boolean;
   isDataError?: boolean;

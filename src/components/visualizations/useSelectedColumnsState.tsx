@@ -27,7 +27,7 @@ export const useSelectedColumnsState = (
   useEffect(() => {
     if (
       [...(initialSelectedColumns || [])].sort().join('_') !==
-      [...(defSelectedColumns || [])].sort().join('_')
+      [...(selectedColumns || [])].sort().join('_')
     ) {
       startTransition(() => onChange(defSelectedColumns));
     }

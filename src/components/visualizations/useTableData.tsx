@@ -28,9 +28,11 @@ export const useTableData = (props: {
   const { data, isLoading, isError } = useAdBreakdownResultQuery(model, ChartType.TABLE, {
     enabled: Boolean(selectedVisualization),
     public: disabled,
-    refetchInterval: !prevData.current || prevData.current.completed ? 60000 : 10000,
+    refetchInterval: !prevData.current || prevData.current.completed ? undefined : 10000,
     keepPreviousData: true
   });
+
+  console.log('refetch table', !prevData.current || prevData.current.completed ? undefined : 10000);
 
   useEffect(() => {
     if (isLoading || (!data && !isError) || (model.modelData.pagination.pageNumber || 0) > 0) {

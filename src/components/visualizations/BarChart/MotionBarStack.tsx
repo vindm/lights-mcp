@@ -69,26 +69,17 @@ export const MotionBarStack: React.FC<MotionBarStackProps> = (props) => {
               <g key={`${bar.key}-section-group`} className={loading ? `animate-pulse` : ''}>
                 <MotionBar
                   key={`${barIndex}-section`}
+                  data-group-key={bar.key}
                   x={bar.x}
                   y={bar.y}
                   yMax={yMax}
                   index={(index + 1) * (barIndex + 1)}
-                  className={classNames(
-                    `group-hover/bars:drop-shadow-[0_1px_1px_rgba(0,0,0,0.15)]`,
-                    'transition-[fill] delay-200 duration-300'
-                  )}
+                  className={`bar group-hover/bars:drop-shadow-[0_1px_1px_rgba(0,0,0,0.15)]`}
                   color={bar.color}
                   width={bar.width}
                   height={bar.height}
                   radius={0}
                   opacity={!focusedXAxisKey || focused ? 1 : 0.2}
-                  pointerEvents={'bounding-box'}
-                  onPointerMove={() => {
-                    setFocusedXAxisKey(bar.key);
-                  }}
-                  onPointerLeave={() => {
-                    setFocusedXAxisKey(null);
-                  }}
                 />
                 <AnimatePresence>
                   {barIndex === 0 ? null : (

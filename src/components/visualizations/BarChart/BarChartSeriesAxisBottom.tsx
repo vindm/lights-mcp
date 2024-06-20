@@ -13,6 +13,7 @@ import {
   tickLineClassName
 } from '#/src/components/visualizations/utils';
 import { Breakdown } from '#/src/types/Breakdown';
+import { ModelField } from '#/src/types/ModelField';
 
 export const BarChartSeriesAxisBottom: React.FC<
   Pick<ChartProps, 'openData' | 'openMedia'> & {
@@ -23,7 +24,7 @@ export const BarChartSeriesAxisBottom: React.FC<
     xColorScale: ColorScale;
     xBandwidth: number;
     numTicks?: number;
-    breakdown: Breakdown;
+    breakdownField?: ModelField;
     includeThumbnail?: boolean;
     focusedKey: string | null;
     setFocusedKey: Dispatch<SetStateAction<string | null>>;
@@ -35,7 +36,7 @@ export const BarChartSeriesAxisBottom: React.FC<
     height,
     width,
     xScale,
-    breakdown,
+    breakdownField,
     xBandwidth,
     xColorScale,
     includeThumbnail,
@@ -58,11 +59,11 @@ export const BarChartSeriesAxisBottom: React.FC<
         tickComponent={(props) => (
           <SeriesTick
             {...props}
-            item={data.find((it) => it[breakdown] === props.formattedValue)}
+            item={data.find((it) => it[breakdownField?.propertyName] === props.formattedValue)}
             height={height}
             focusedKey={focusedKey}
             setFocusedKey={setFocusedKey}
-            breakdown={breakdown}
+            breakdownField={breakdownField}
             xBandwidth={xBandwidth}
             xColorScale={xColorScale}
             includeThumbnail={includeThumbnail}
@@ -81,7 +82,7 @@ const SeriesTick = (
       item: any;
       focusedKey: string | null;
       setFocusedKey: Dispatch<SetStateAction<string | null>>;
-      breakdown: Breakdown;
+      breakdownField?: ModelField;
       xColorScale: ColorScale;
       xBandwidth: number;
       includeThumbnail?: boolean;
@@ -89,7 +90,7 @@ const SeriesTick = (
 ) => {
   const {
     item,
-    breakdown,
+    breakdownField,
     xBandwidth,
     includeThumbnail,
     focusedKey,
@@ -104,6 +105,8 @@ const SeriesTick = (
   if (!item) {
     return;
   }
+
+  const breakdown = breakdownField?.propertyName;
 
   const formattedText = formatBreakdownLabel(breakdown, formattedValue || '');
   const truncatedText = formattedText;
@@ -149,7 +152,7 @@ const SeriesTick = (
           y={props.y}
           size={imageSize}
           loading={isLoading}
-          color={xColorScale(item[breakdown])}
+          color={breakdown && xColorScale(item[breakdown])}
           href={item?.['thumbnailUrl']}
           clipPath='inset(0% round 2px)'
           xBandwidth={xBandwidth}
@@ -161,6 +164,7 @@ const SeriesTick = (
       ) : null}
       {truncatedText ? (
         <SVGLabel
+          key={xBandwidth}
           x={props.x}
           y={props.y + (withImage ? imageFinalSize + textHeight / 2 : 0) + 4}
           width={xBandwidth}
@@ -172,7 +176,7 @@ const SeriesTick = (
           }}
         />
       ) : null}
-      {item ? (
+      {![Breakdown.AD_ID, Breakdown.CREATIVE_ID].includes(breakdown) && item ? (
         <SVGLabel
           x={props.x}
           y={props.y + (withImage ? imageFinalSize + textHeight / 2 : 0) + 4 + textHeight + 1}

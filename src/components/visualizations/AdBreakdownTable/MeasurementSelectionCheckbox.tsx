@@ -32,8 +32,9 @@ export const MeasurementSelectionCheckbox: React.FC<
 
   const [selectedColumns, setSelectedColumns] = useSelectedColumnsState(
     initialSelectedColumns,
-    (selectedColumns: AdBreakdownSpecsColumn['propertyName'][]) =>
-      setAxisColumns(selectedColumns, AxisAssignment.Y)
+    (selectedColumns: AdBreakdownSpecsColumn['propertyName'][]) => {
+      setAxisColumns(selectedColumns, AxisAssignment.Y);
+    }
   );
 
   const selectionIndex = selectedColumns.indexOf(itemId);

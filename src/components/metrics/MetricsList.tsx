@@ -97,7 +97,7 @@ export const MetricsListItem: React.FC<MetricsListItem> = (props) => {
           className={classNames(
             'grow whitespace-nowrap truncate',
             focused ? 'font-semibold' : 'font-medium',
-            !focusedKey || focused ? 'text-gray-700' : 'text-gray-500'
+            'text-gray-700'
           )}
           propertyName={field.propertyName}
           name={field.name}

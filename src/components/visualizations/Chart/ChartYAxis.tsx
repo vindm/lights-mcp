@@ -180,7 +180,7 @@ export const YAxisSettingsDropdown = React.memo(
           setDisableToolTip(isOpen);
           disabledToolTip.current = isOpen;
         }}
-        placement={type === 1 ? 'bottom right' : 'bottom left'}
+        placement={type === 1 ? 'left top' : 'right top'}
         tip={{
           content: 'Axis settings',
           positionStrategy: 'fixed',

@@ -19,18 +19,19 @@ export interface BarChartTooltipData extends Omit<ChartTooltipProps, 'children'>
 }
 
 const Summary = (props) => {
-  const { field, diffFromTotal, diffFromAverage, collapsible } = props;
+  const { field, diffFromTotal, diffFromAverage, focusedKey, className } = props;
+  const focused = focusedKey === field.propertyName;
 
   return (
     <motion.div
-      className={'pl-4 space-y-1'}
+      className={classNames('pl-4 space-y-1', className)}
       transition={{
         delay: 0.05,
         duration: 0.3
       }}
       initial={{ height: 0, opacity: 0, marginTop: 0 }}
       exit={{ height: 0, opacity: 0, marginTop: 0 }}
-      animate={{ height: 'auto', opacity: 1, marginTop: '4px' }}
+      animate={{ height: 'auto', opacity: !focusedKey || focused ? 1 : 0.7, marginTop: '4px' }}
     >
       {typeof diffFromAverage === 'number' ? (
         <SummaryItemDiff

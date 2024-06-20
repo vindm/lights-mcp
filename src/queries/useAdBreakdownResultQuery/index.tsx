@@ -98,7 +98,7 @@ export function useAdBreakdownResultQuery(
 
           return res;
         }),
-    refetchInterval: opts?.refetchInterval || 60000,
+    refetchInterval: opts?.refetchInterval || 300000,
     refetchOnWindowFocus: opts?.refetchOnWindowFocus
   });
 

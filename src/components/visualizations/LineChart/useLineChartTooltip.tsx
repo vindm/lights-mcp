@@ -46,11 +46,6 @@ export const useLineChartTooltip = (props: {
     const neighborRadius = height;
     const closest = point && voronoiLayout.find(point.x, point.y, neighborRadius);
 
-    console.log({
-      point,
-      closest
-    });
-
     if (!closest) {
       hideTooltip();
       setFocusedKey(null);

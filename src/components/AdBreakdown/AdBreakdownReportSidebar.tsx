@@ -13,8 +13,6 @@ import {
 } from '#/packages/ui';
 import { createDetailedBreakdownModelSpecs } from '#/src/components/AdBreakdown/createDetailedBreakdownModelSpecs';
 import { useAdDetailedBreakdownModel } from '#/src/hooks/useAdDetailedBreakdownModel';
-import { useModelFields } from '#/src/hooks/useModelFields';
-import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { ContentItem } from '#/src/types/ContentItem';
 import { AdBreakdownReport } from './AdBreakdownReport';
@@ -26,18 +24,17 @@ interface AdBreakdownSidbarProps {
   model: AdBreakdownModel;
   disabled?: boolean;
   closeModal: () => void;
-  modelValue: AdBreakdownSpecs;
   maxWidth: number;
   countAdId?: number;
 }
 
 export default function AdBreakdownReportSidebar(props: AdBreakdownSidbarProps) {
-  const { id, data, model, modelValue, closeModal, disabled } = props;
+  const { id, data, model, closeModal, disabled, maxWidth } = props;
 
   const { width, isResizing, handleHandlerMouseDown } = useResizableElement({
     minWidth: 300,
     defaultWidth: 1000,
-    maxWidth: props.maxWidth,
+    maxWidth,
     storageKey: 'breakdown-sidebar-width'
   });
 
@@ -51,12 +48,11 @@ export default function AdBreakdownReportSidebar(props: AdBreakdownSidbarProps) 
         <SidebarDialog>
           {data ? (
             <>
-              <AdBreakdownReportSidebarContent
+              <AdBreakdownReportSidebarBody
                 id={id}
                 data={data}
                 disabled={disabled}
                 model={model}
-                modelValue={modelValue}
                 isResizing={isResizing}
                 onClose={closeModal}
               />
@@ -68,8 +64,7 @@ export default function AdBreakdownReportSidebar(props: AdBreakdownSidbarProps) 
     </SidebarOverlay>
   );
 }
-
-const AdBreakdownReportSidebarContent = (props: {
+const AdBreakdownReportSidebarBody = (props: {
   id: ContentItem['id'];
   data: any[];
   model: AdBreakdownModel;
@@ -92,8 +87,6 @@ const AdBreakdownReportSidebarContent = (props: {
   }, [data, model.adsAccount, model.modelData, model.modelFields, model.modelFieldsMap]);
 
   const subModel = useAdDetailedBreakdownModel(id, input);
-
-  console.log('break', input?.config.breakdown, subModel.modelData.config.breakdown, subModel);
 
   return (
     <>

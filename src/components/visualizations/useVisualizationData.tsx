@@ -111,7 +111,7 @@ export const useVisualizationData = (props: {
   });
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [state, setState] = useState<VisualizationState>(getState(model, type));
+  const [state, setState] = useState<VisualizationState>(() => getState(model, type));
 
   const isEmpty = !prevData?.current?.result?.length;
   const isEmptyFiltered = isEmpty && model.modelData.config.filters?.length > 0;

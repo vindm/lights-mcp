@@ -13,7 +13,8 @@ import {
   Tooltip,
   classNames,
   pluralize,
-  useScrollSync
+  useScrollSync,
+  useWhyDidYouUpdate
 } from '#/packages/ui';
 import { MetricCard } from '#/src/components/metrics/MetricCard';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';

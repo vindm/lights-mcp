@@ -47,7 +47,7 @@ export function SVGThumbnail(
         height={size}
         rx='4'
         ry='4'
-        className={classNames(loading ? 'fill-gray-200 animate-pulse' : 'fill-gray-100/50')}
+        className={classNames(loading ? 'fill-loader animate-pulse' : 'fill-gray-100/50')}
       />
       {failed ? (
         <svg
@@ -105,7 +105,7 @@ export const SVGLabel = (props) => {
       width={width}
       rx='4'
       ry='4'
-      className={'fill-gray-200 animate-pulse'}
+      className={'fill-loader animate-pulse'}
       x={rest.x - width / 2}
       y={rest.y - 10.5}
     />

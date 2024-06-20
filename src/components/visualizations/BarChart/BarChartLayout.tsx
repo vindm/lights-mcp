@@ -108,7 +108,9 @@ export const BarChartLayout = (
 
   const margin = {
     top: firstYLeftAxisKey || firstYRightAxisKey ? 54 : 42,
-    bottom: includeThumbnail ? 96 : 50,
+    bottom: includeThumbnail
+      ? 96 - ([Breakdown.AD_ID, Breakdown.CREATIVE_ID].includes(loadedBreakdown) ? 15 : 0)
+      : 50,
     left: firstYLeftAxisKey ? 45 : 0,
     right: firstYRightAxisKey ? 45 : 0
   };
@@ -160,6 +162,15 @@ export const BarChartLayout = (
         {}
       ),
     [keys, stacked, data, yMax, yAxesSettings]
+  );
+
+  const xBottomNumTicks = useMemo(
+    () =>
+      data
+        .map((v) => v[xKey])
+        .slice(0, -1)
+        .sort(),
+    [data, xKey]
   );
 
   const focusedSeriesAxisKey = useDeferredValue(getAxisFocusedKey(AxisAssignment.SERIES));
@@ -222,10 +233,7 @@ export const BarChartLayout = (
           }
           xBottomScale={xAxisSettings?.guidelines && xScale}
           xBottomLeft={xBandwidth / 2}
-          xBottomNumTicks={data
-            .map((v) => v[xKey])
-            .slice(0, -1)
-            .sort()}
+          xBottomNumTicks={xBottomNumTicks}
         />
 
         <BarChartBody
@@ -266,7 +274,7 @@ export const BarChartLayout = (
           xScale={xScale}
           xBandwidth={xBandwidth}
           xColorScale={xColorScale}
-          breakdown={loadedBreakdown}
+          breakdownField={modelFieldsMap?.get(loadedBreakdown)}
           includeThumbnail={includeThumbnail}
           focusedKey={focusedSeriesAxisKey}
           setFocusedKey={setFocusedSeriesAxisKey}

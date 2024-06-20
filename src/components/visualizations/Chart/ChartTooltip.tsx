@@ -7,7 +7,7 @@ import { ModelField } from '#/src/types/ModelField';
 import { formatValueShort } from '#/src/utils/format/formatValueShort';
 
 export type ChartTooltipProps = TooltipProps & {
-  breakdownField: ModelField;
+  breakdownField?: ModelField;
   breakDown: string;
   adsCount?: number;
   thumbnailUrl?: string;
@@ -64,18 +64,19 @@ export const SummaryItemDiff = (props) => {
   return (
     <div
       className={classNames(
-        'flex items-center gap-x-4 justify-between truncate transition-all text-xs text-gray-700'
+        'flex items-center gap-x-4 justify-between truncate transition-all text-xs text-gray-700',
+        props.className
       )}
     >
       <MetricLabel className={'grow whitespace-nowrap font-medium'} name={label} />
-      <span className={'ml-3 truncate font-semibold text-gray-700'}>
+      <span className={'ml-3 truncate font-semibold'}>
         <span
           className={
             value === 0
               ? 'text-gray-700'
               : (shouldBePositive ? value > 0 : value < 0)
                 ? 'text-green-600'
-                : 'text-red-400'
+                : 'text-red-600'
           }
         >
           {value > 0 ? '+' : ''}

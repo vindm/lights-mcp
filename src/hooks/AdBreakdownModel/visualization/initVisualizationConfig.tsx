@@ -83,36 +83,39 @@ export const buildAxisConfig = <T extends AxisConfig[AxisAssignment]>(props: {
   const groupedKeys: T[number][] = [...selectedAxes, ...notSelectedAxes];
 
   let index = 0;
-  const nextAxesConfig = groupedKeys.reduce<T>((acc, axisGroup, i) => {
-    const usedKeys: string[] =
-      i > 0
-        ? groupedKeys
-            ?.slice(0, i)
-            .map<string[]>((g) => g.keys || [])
-            .flat()
-            .filter(Boolean)
-        : [];
+  const nextAxesConfig = groupedKeys.reduce<T>(
+    (acc, axisGroup, i) => {
+      const usedKeys: string[] =
+        i > 0
+          ? groupedKeys
+              ?.slice(0, i)
+              .map<string[]>((g) => g.keys || [])
+              .flat()
+              .filter(Boolean)
+          : [];
 
-    const keys: string[] = getKeys(axisGroup.keys, modelFieldsMap, usedKeys);
+      const keys: string[] = getKeys(axisGroup.keys, modelFieldsMap, usedKeys);
 
-    if (!keys.length && (index >= sidesCount || min > 0)) {
-      return acc;
-    }
+      if (!keys.length && (index >= sidesCount || min > 0)) {
+        return acc;
+      }
 
-    const groupConfig = axisGroup as T[number] & { thumbnails?: boolean };
+      const groupConfig = axisGroup as T[number] & { thumbnails?: boolean };
 
-    const axisConfig: T[number] = {
-      keys,
-      scale: groupConfig?.scale ?? AxisScaleType.LINEAR,
-      guidelines: groupConfig?.guidelines ?? i < 2,
-      thumbnails: groupConfig?.thumbnails ?? true
-    };
+      const axisConfig: T[number] = {
+        keys,
+        scale: groupConfig?.scale ?? AxisScaleType.LINEAR,
+        guidelines: groupConfig?.guidelines ?? i < 2,
+        thumbnails: groupConfig?.thumbnails ?? true
+      };
 
-    return {
-      ...acc,
-      [index++]: axisConfig
-    };
-  }, {} as T);
+      return {
+        ...acc,
+        [index++]: axisConfig
+      };
+    },
+    sides?.reduce((acc, side) => ({ [side]: {} }), {}) as T
+  );
 
   return nextAxesConfig;
 };

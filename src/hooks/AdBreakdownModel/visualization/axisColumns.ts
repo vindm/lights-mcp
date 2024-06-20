@@ -27,8 +27,6 @@ export const getLimitedVisualizationAxisColumns = (
   const limit = visualizationConfigs[viz].axes[axis].limit || Infinity;
   const columns = getVisualizationAxisColumns(getVisualizationColumns(specs, viz), axis);
 
-  console.log(axis, limit, columns);
-
   if (!limit || limit === Infinity) {
     return columns;
   }
@@ -100,9 +98,9 @@ export const addVisualizationAxisColumns = (
     ...(newAxisColumns.map((field) => createColumn(field, axis)) as AdBreakdownSpecsColumn[])
   ].filter(Boolean);
 
-  const sortedColumns = sortColumnsByColumns(updatedColumns, columns) as AdBreakdownSpecsColumn[];
+  // const sortedColumns = sortColumnsByColumns(updatedColumns, columns) as AdBreakdownSpecsColumn[];
 
-  return sortedColumns;
+  return updatedColumns;
 };
 
 export const updateVisualizationAxisConfig = (
