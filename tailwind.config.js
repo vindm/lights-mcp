@@ -108,6 +108,8 @@ module.exports = {
     }
   },
   safelist: [
+    'bg-loader',
+    'fill-loader',
     'stroke-loader',
     {
       pattern:

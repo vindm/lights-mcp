@@ -121,8 +121,8 @@ export const BarChartBody: React.FC<
                     : (e) => {
                         const barGroupElem = e.target.closest('.bars-group');
                         const barGroupIndex = barGroupElem.dataset.groupIndex;
-                        const barGroup = barGroups[barGroupIndex];
-                        const barGroupData = data[barGroupIndex];
+                        const barGroup = barGroups?.[barGroupIndex];
+                        const barGroupData = data?.[barGroupIndex];
 
                         const barElem = e.target.closest('.bar');
                         const barIndex = barElem?.dataset.groupKey;
@@ -146,6 +146,7 @@ export const BarChartBody: React.FC<
                 }
                 onPointerLeave={() => {
                   hideTooltip();
+                  setFocusedXAxisKey(null);
                   setFocusedSeriesAxisKey(null);
                 }}
                 onClick={(e) => {
