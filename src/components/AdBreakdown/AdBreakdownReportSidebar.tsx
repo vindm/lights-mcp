@@ -29,14 +29,7 @@ interface AdBreakdownSidbarProps {
 }
 
 export default function AdBreakdownReportSidebar(props: AdBreakdownSidbarProps) {
-  const { id, data, model, closeModal, disabled, maxWidth } = props;
-
-  const { width, isResizing, handleHandlerMouseDown } = useResizableElement({
-    minWidth: 300,
-    defaultWidth: 1000,
-    maxWidth,
-    storageKey: 'breakdown-sidebar-width'
-  });
+  const { data, closeModal } = props;
 
   return (
     <SidebarOverlay
@@ -44,26 +37,41 @@ export default function AdBreakdownReportSidebar(props: AdBreakdownSidbarProps) 
       isDismissable
       onOpenChange={(isOpen) => !isOpen && closeModal()}
     >
-      <SidebarContainer width={`${width}px`} position={'right'}>
-        <SidebarDialog>
-          {data ? (
-            <>
-              <AdBreakdownReportSidebarBody
-                id={id}
-                data={data}
-                disabled={disabled}
-                model={model}
-                isResizing={isResizing}
-                onClose={closeModal}
-              />
-              <SidebarResizeHandler isResizing={isResizing} onResize={handleHandlerMouseDown} />
-            </>
-          ) : null}
-        </SidebarDialog>
-      </SidebarContainer>
+      <AdBreakdownReportSidebarContainer {...props} />
     </SidebarOverlay>
   );
 }
+
+export const AdBreakdownReportSidebarContainer = (props: AdBreakdownSidbarProps) => {
+  const { id, data, model, closeModal, disabled, maxWidth } = props;
+
+  const { width, isResizing, handleHandlerMouseDown } = useResizableElement({
+    minWidth: 300,
+    defaultWidth: 1000,
+    maxWidth,
+    storageKey: maxWidth > 600 ? 'breakdown-sidebar-width' : ''
+  });
+
+  return (
+    <SidebarContainer width={`${width}px`} position={'right'}>
+      <SidebarDialog>
+        {data ? (
+          <>
+            <AdBreakdownReportSidebarBody
+              id={id}
+              data={data}
+              disabled={disabled}
+              model={model}
+              isResizing={isResizing}
+              onClose={closeModal}
+            />
+            <SidebarResizeHandler isResizing={isResizing} onResize={handleHandlerMouseDown} />
+          </>
+        ) : null}
+      </SidebarDialog>
+    </SidebarContainer>
+  );
+};
 const AdBreakdownReportSidebarBody = (props: {
   id: ContentItem['id'];
   data: any[];

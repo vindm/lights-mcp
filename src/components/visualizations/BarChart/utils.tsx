@@ -9,12 +9,11 @@ const minBarGroupWidth = 140;
 export const calculateDynamicWidth = (
   groupsCount: number,
   barsCount: number,
-  width: number,
-  margin: { left: number; right: number }
+  width: number
 ): number => {
   const minGroupWidth = Math.max(minBarGroupWidth, barsCount * minBarWidth);
 
-  return Math.max(minGroupWidth * groupsCount, width - margin.left - margin.right);
+  return Math.max(minGroupWidth * groupsCount, width);
 };
 
 export const getFieldLabel = (

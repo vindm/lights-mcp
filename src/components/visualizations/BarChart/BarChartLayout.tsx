@@ -105,14 +105,22 @@ export const BarChartLayout = (
 
   const margin = {
     top: firstYLeftAxisKey || firstYRightAxisKey ? 54 : 42,
-    bottom: includeThumbnail
-      ? 96 - ([Breakdown.AD_ID, Breakdown.CREATIVE_ID].includes(loadedBreakdown) ? 15 : 0)
-      : 50,
     left: firstYLeftAxisKey ? 45 : 0,
     right: firstYRightAxisKey ? 45 : 0
   };
 
-  const xMax = calculateDynamicWidth(data?.length, barKeyGroups.length, width, margin);
+  const xMax = calculateDynamicWidth(
+    data?.length,
+    barKeyGroups.length,
+    width - margin.left - margin.right
+  );
+
+  margin.bottom = includeThumbnail
+    ? 96 -
+      ([Breakdown.AD_ID, Breakdown.CREATIVE_ID].includes(loadedBreakdown) ? 15 : 0) +
+      (xMax > width ? 20 : 0)
+    : 50;
+
   const yMax = height - margin.top - margin.bottom;
 
   const xScale = useMemo(
