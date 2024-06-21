@@ -56,7 +56,12 @@ export function DimensionValueExtraction(props) {
         />
       </FormField>
 
-      <FormField label='Rule' id={'rule'} helpText={<ExtractionRuleTip />}>
+      <FormField
+        label='Rule'
+        id={'rule'}
+        helpText={<ExtractionRuleTip />}
+        errors={[errors.expressions?.[index]?.rule && 'Please choose channel and filters']}
+      >
         <DimensionValueRule
           key={`expressions.${index}.rule`}
           name={`expressions.${index}.rule`}
