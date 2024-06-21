@@ -1,13 +1,12 @@
 'use client';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useIsSSR } from 'react-aria';
-import { useWhyDidYouUpdate } from '#/packages/ui';
 import { AdCreativesModal } from '#/src/components/AdCreative/AdCreativesModal';
 import { usePageMainSize } from '#/src/components/Page/PageLayout/usePageMainSize';
 import { ReportAccountInfo } from '#/src/components/Report/ReportAccountInfo';
 import { ChartLayout } from '#/src/components/visualizations/Chart/ChartLayout';
 import { useAdBreakdownModel } from '#/src/hooks/AdBreakdownModel/useAdBreakdownModel';
-import type { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import type { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
 import { ReportFilters } from './ReportFilters';
@@ -26,9 +25,6 @@ interface ReportProps {
 const NOOP = () => null;
 
 export const Report: React.FC<ReportProps> = React.memo((props) => {
-  console.log('render Report Content');
-  useWhyDidYouUpdate('Report Content', props);
-
   const { id, block, loading, disabled, adAccounts, updateFunction = NOOP } = props;
 
   const isSSR = useIsSSR();
