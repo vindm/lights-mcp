@@ -17,7 +17,9 @@ import { IMenuItem } from '../Menu';
 export interface SelectProps extends Omit<DropdownProps, 'children' | 'label'> {
   multiple?: boolean;
   withSearch?: boolean;
-  label?: React.ReactNode | ((selectedProperties: IMenuItem[]) => React.ReactNode);
+  label?:
+    | React.ReactNode
+    | ((selectedProperties: IMenuItem[], state: { open: boolean }) => React.ReactNode);
   placeholder?: React.ReactNode;
   value?: MenuKey | MenuKey[];
   options: SelectOption[];
@@ -68,7 +70,7 @@ export const Select: React.FC<SelectProps & { hiddenKeys?: MenuKey[] }> = (props
       className={'!max-h-[50vh]'}
       label={
         typeof label === 'function' ? (
-          label(selectedProperties)
+          label(selectedProperties, { open })
         ) : (
           <SelectLabel
             open={open}

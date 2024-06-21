@@ -43,17 +43,20 @@ export const AxisKeysControl: React.FC<{
     <Select
       wFull
       multiple
-      label={(selectedItems) => (
-        <div className={'flex flex-wrap items-center [&>*]:overflow-visible gap-2'}>
-          {selectedItems.map((item) => item.label)}
-        </div>
-      )}
+      label={(selectedItems, { open }) =>
+        selectedItems?.length ? (
+          <div className={'flex flex-wrap items-center [&>*]:overflow-visible gap-2'}>
+            {selectedItems.map((item) => item.label)}
+          </div>
+        ) : (
+          <span className={open ? 'inherit' : 'text-gray-500'}>{'No fields'}</span>
+        )
+      }
       useButtonWidth
       size={'sm'}
       disabled={(vizConfig?.limit || Infinity) < 2 || finalOptions.length < 2}
       value={settingKeys.value || (value as MenuKey[])}
       options={finalOptions}
-      placeholder={'No fields'}
       disabledKeys={disabledAxisKeys}
       onSelectionChange={(val) => {
         settingsModel.handleAxisSettingsChange(axis, type, { keys: Array.from(val) as string[] });
