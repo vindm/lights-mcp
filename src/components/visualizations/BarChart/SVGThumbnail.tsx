@@ -90,12 +90,15 @@ export const SVGLabel = (props) => {
 
   const ref = useRef<SVGTextElement>(null);
 
-  const [ready, setReady] = useState<string>('');
+  const [ready, setReady] = useState<boolean>(false);
 
   useEffect(() => {
     if (ref.current && title) {
-      setReady(textEllipsis(ref.current, title, width));
+      textEllipsis(ref.current, title, width);
+      setReady(true);
     }
+
+    return () => setReady(false);
   }, [ref.current, title, width]);
 
   return !title || loading ? (
@@ -121,30 +124,30 @@ export const SVGLabel = (props) => {
       {...rest}
       height={16}
     >
-      {ready || title}
+      {title}
     </text>
   );
 };
 
 function textEllipsis(el: SVGTextElement, text: string, width: number): string {
-  let truncated = text;
+  const truncated = text;
 
   if (typeof el.getSubStringLength !== 'undefined') {
     let len = text.length;
     while (el.getSubStringLength(0, len--) > width) {
-      truncated = text.slice(0, len) + '...';
+      el.textContent = text.slice(0, len - 3) + '...';
     }
   } else if (typeof el.getComputedTextLength !== 'undefined') {
     while (el.getComputedTextLength() > width) {
-      text = text.slice(0, -1);
-      truncated = text + '...';
+      text = text.slice(0, -3);
+      el.textContent = text + '...';
     }
   } else {
     // the last fallback
     while (el.getBBox().width > width) {
-      text = text.slice(0, -1);
+      text = text.slice(0, -3);
       // we need to update the textContent to update the boundary width
-      truncated = text + '...';
+      el.textContent = text + '...';
     }
   }
 

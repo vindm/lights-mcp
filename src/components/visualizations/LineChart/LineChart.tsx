@@ -1,16 +1,13 @@
 'use client';
 import React, { useCallback } from 'react';
 import { FormField, MenuKey } from '#/packages/ui';
-import {
-  SeriesAxisSettings,
-  XAxisSettings,
-  YAxisSettings
-} from '#/src/components/visualizations/Chart/settings/AxisSettings';
+import { AxisSettingsSection } from '#/src/components/visualizations/Chart/settings/AxisSettings';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { LineChartLayout } from '#/src/components/visualizations/LineChart/LineChartLayout';
 import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
+import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { TimeBucketSelect } from './/TimeBucketSelect';
 import { MeasurementSelect } from './MeasurementSelect';
 import { ChartLayout } from '../Chart/ChartLayout';
@@ -163,19 +160,19 @@ const Settings = (props: { settingsModel: AdBreakdownChartSettingsModel }) => {
         label={<span className={'text-sm font-medium text-gray-600'}>Left Axis</span>}
         className={'pt-4 gap-y-4'}
       >
-        <YAxisSettings settingsModel={settingsModel} type={0} />
+        <AxisSettingsSection axis={AxisAssignment.Y} settingsModel={settingsModel} type={0} />
       </FormField>
       <FormField
         label={<span className={'text-sm font-medium text-gray-600'}>Bottom Axis</span>}
         className={'pt-4 gap-y-4 font-bold'}
       >
-        <XAxisSettings settingsModel={settingsModel} type={0} />
+        <AxisSettingsSection axis={AxisAssignment.X} settingsModel={settingsModel} type={0} />
       </FormField>
       <FormField
         label={<span className={'text-sm font-medium text-gray-600'}>Series Axis</span>}
         className={'pt-4 gap-y-4 font-bold'}
       >
-        <SeriesAxisSettings settingsModel={settingsModel} type={0} />
+        <AxisSettingsSection axis={AxisAssignment.SERIES} settingsModel={settingsModel} type={0} />
       </FormField>
     </div>
   );

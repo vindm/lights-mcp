@@ -1,17 +1,16 @@
 import React from 'react';
-import { Checkbox, FormField, MenuKey, Select } from '#/packages/ui';
-import {
-  AdBreakdownChartSettingsModel,
-  AxisScaleType
-} from '#/src/types/AdBreakdownChartSettingsModel';
+import { FormField } from '#/packages/ui';
+import { AxisGridlinesControl } from '#/src/components/visualizations/Chart/settings/AxisGridlinesControl';
+import { AxisKeysControl } from '#/src/components/visualizations/Chart/settings/AxisKeysControl';
+import { AxisScaleControl } from '#/src/components/visualizations/Chart/settings/AxisScaleControl';
+import { AxisThumbnailsControl } from '#/src/components/visualizations/Chart/settings/AxisThumbnailsControl';
+import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AxisAssignment, AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
 
 export const AxesSettings: React.FC<{
   settingsModel: AdBreakdownChartSettingsModel;
 }> = (props) => {
   const { settingsModel } = props;
-
-  console.log('settingsModel', settingsModel.modelValue[AxisAssignment.Y]);
 
   return (
     <div className={'divide-y space-y-4'}>
@@ -26,9 +25,13 @@ export const AxesSettings: React.FC<{
                   {Number(group) === 0 ? 'Left Axis' : 'Right Axis'}
                 </span>
               }
-              className={'pt-4 gap-y-4'}
+              className={'pt-3 gap-y-2'}
             >
-              <YAxisSettings settingsModel={settingsModel} type={Number(group)} />
+              <AxisSettingsSection
+                axis={AxisAssignment.Y}
+                settingsModel={settingsModel}
+                type={Number(group)}
+              />
             </FormField>
           );
         })}
@@ -45,7 +48,11 @@ export const AxesSettings: React.FC<{
               }
               className={'pt-4 gap-y-4'}
             >
-              <XAxisSettings settingsModel={settingsModel} type={Number(group)} />
+              <AxisSettingsSection
+                axis={AxisAssignment.X}
+                settingsModel={settingsModel}
+                type={Number(group)}
+              />
             </FormField>
           );
         })}
@@ -62,7 +69,11 @@ export const AxesSettings: React.FC<{
               }
               className={'pt-4 gap-y-4'}
             >
-              <SeriesAxisSettings settingsModel={settingsModel} type={Number(group)} />
+              <AxisSettingsSection
+                axis={AxisAssignment.SERIES}
+                settingsModel={settingsModel}
+                type={Number(group)}
+              />
             </FormField>
           );
         })}
@@ -70,215 +81,23 @@ export const AxesSettings: React.FC<{
   );
 };
 
-export const YAxisSettings: React.FC<{
+export const AxisSettingsSection: React.FC<{
+  axis: AxisAssignment;
   type: AxisAssignmentGroup;
   settingsModel: AdBreakdownChartSettingsModel;
 }> = (props) => {
-  const { settingsModel, type } = props;
+  const { axis, type, settingsModel } = props;
 
-  const {
-    modelValue,
-    config,
-    yAxisKeyOptions,
-    handleYAxisKeysChange,
-    handleYAxisScaleChange,
-    handleYAxisGuidelinesChange
-  } = settingsModel;
-
-  const { keys = [], scale, guidelines } = modelValue[AxisAssignment.Y][type];
-
-  const value = keys.slice(0, config.axes[AxisAssignment.Y].limit);
-
-  const firstKeysOption = yAxisKeyOptions.find((option) => option.value === value[0]);
-  const disabledAxisKeys = yAxisKeyOptions
-    .filter((option) => firstKeysOption && option.renderFormat !== firstKeysOption.renderFormat)
-    .map((option) => option.value);
-
-  const settingsDecl = config.axes[AxisAssignment.Y]?.settings;
-
-  if (!settingsDecl) {
+  if (!settingsModel.config.axes[axis]?.settings) {
     return null;
   }
 
   return (
-    <div className={'space-y-3'}>
-      {settingsDecl.keys ? (
-        <Select
-          wFull
-          multiple
-          useButtonWidth
-          size={'sm'}
-          disabled={config.axes[AxisAssignment.Y].limit < 2}
-          value={settingsDecl.keys.value || (value as MenuKey[])}
-          options={
-            settingsDecl.keys?.value
-              ? [{ id: settingsDecl.keys.value, label: settingsDecl.keys.value }]
-              : yAxisKeyOptions
-          }
-          placeholder={'No fields'}
-          disabledKeys={disabledAxisKeys}
-          onSelectionChange={(val) => {
-            handleYAxisKeysChange(type, Array.from(val) as string[]);
-          }}
-        />
-      ) : null}
-      {settingsDecl.scale ? (
-        <Checkbox
-          size={'sm'}
-          isDisabled={!keys.length}
-          isSelected={scale === AxisScaleType.LOG}
-          onChange={(val) =>
-            handleYAxisScaleChange(type, val ? AxisScaleType.LOG : AxisScaleType.LINEAR)
-          }
-        >
-          Logarithmic axis
-        </Checkbox>
-      ) : null}
-      {settingsDecl.gridlines ? (
-        <Checkbox
-          size={'sm'}
-          isDisabled={!keys.length}
-          isSelected={Boolean(keys.length) && !guidelines}
-          onChange={(val) => handleYAxisGuidelinesChange(type, !val)}
-        >
-          Hide grid lines
-        </Checkbox>
-      ) : null}
-    </div>
-  );
-};
-
-export const XAxisSettings: React.FC<{
-  type: AxisAssignmentGroup;
-  settingsModel: AdBreakdownChartSettingsModel;
-}> = (props) => {
-  const { settingsModel, type } = props;
-
-  const {
-    config,
-    modelValue,
-    xAxisKeyOptions,
-    xAxisScaleOptions,
-    handleXAxisKeysChange,
-    handleXAxisScaleChange,
-    handleXAxisGuidelinesChange,
-    handleXAxisThumbnailsChange
-  } = settingsModel;
-
-  const { keys = [], guidelines, thumbnails } = modelValue[AxisAssignment.X][type];
-
-  const firstKeysOption = xAxisKeyOptions.find((option) => option.value === keys[0]);
-  const disabledAxisKeys = xAxisKeyOptions
-    .filter((option) => firstKeysOption && option.renderFormat !== firstKeysOption.renderFormat)
-    .map((option) => option.value);
-
-  const settingsDecl = config.axes[AxisAssignment.X]?.settings;
-
-  if (!settingsDecl) {
-    return null;
-  }
-
-  return (
-    <div className={'space-y-3'}>
-      {settingsDecl.keys ? (
-        <Select
-          wFull
-          multiple
-          useButtonWidth
-          size={'sm'}
-          value={settingsDecl.keys.value || (keys as MenuKey[])}
-          disabled
-          options={
-            settingsDecl.keys?.value
-              ? [{ id: settingsDecl.keys.value, label: settingsDecl.keys.value }]
-              : xAxisKeyOptions
-          }
-          placeholder={'No fields'}
-          disabledKeys={disabledAxisKeys}
-          onSelectionChange={(val) => handleXAxisKeysChange(type, val as string[])}
-        />
-      ) : null}
-      {settingsDecl.gridlines ? (
-        <Checkbox
-          size={'sm'}
-          isDisabled={!keys.length}
-          isSelected={Boolean(keys.length) && !guidelines}
-          onChange={(val) => handleXAxisGuidelinesChange(type, !val)}
-        >
-          Hide grid lines
-        </Checkbox>
-      ) : null}
-      {settingsDecl.thumbnails ? (
-        <Checkbox
-          size={'sm'}
-          isDisabled={!keys.length}
-          isSelected={Boolean(keys.length) && !thumbnails}
-          onChange={(val) => handleXAxisThumbnailsChange(type, !val)}
-        >
-          Hide thumbnails
-        </Checkbox>
-      ) : null}
-    </div>
-  );
-};
-
-export const SeriesAxisSettings: React.FC<{
-  type: AxisAssignmentGroup;
-  settingsModel: AdBreakdownChartSettingsModel;
-}> = (props) => {
-  const { settingsModel, type } = props;
-
-  const {
-    config,
-    modelValue,
-    seriesAxisKeyOptions,
-    handleSeriesAxisKeysChange,
-    handleSeriesAxisThumbnailsChange
-  } = settingsModel;
-
-  const { keys = [], thumbnails } = modelValue[AxisAssignment.SERIES][type];
-
-  const firstKeysOption = seriesAxisKeyOptions.find((option) => option.value === keys[0]);
-  const disabledAxisKeys = seriesAxisKeyOptions
-    .filter((option) => firstKeysOption && option.renderFormat !== firstKeysOption.renderFormat)
-    .map((option) => option.value);
-
-  const settingsDecl = config.axes[AxisAssignment.SERIES]?.settings;
-
-  if (!settingsDecl) {
-    return null;
-  }
-
-  return (
-    <div className={'space-y-3'}>
-      {settingsDecl.keys ? (
-        <Select
-          wFull
-          multiple
-          useButtonWidth
-          size={'sm'}
-          value={settingsDecl.keys.value || (keys as MenuKey[])}
-          disabled
-          options={
-            settingsDecl.keys?.value
-              ? [{ id: settingsDecl.keys.value, label: settingsDecl.keys.value }]
-              : seriesAxisKeyOptions
-          }
-          placeholder={'No fields'}
-          disabledKeys={disabledAxisKeys}
-          onSelectionChange={(val) => handleSeriesAxisKeysChange(type, val as string[])}
-        />
-      ) : null}
-      {settingsDecl.thumbnails ? (
-        <Checkbox
-          size={'sm'}
-          isDisabled={!keys.length}
-          isSelected={Boolean(keys.length) && !thumbnails}
-          onChange={(val) => handleSeriesAxisThumbnailsChange(type, !val)}
-        >
-          Hide thumbnails
-        </Checkbox>
-      ) : null}
+    <div className={'space-y-3 flex flex-col flex-1 items-start'}>
+      <AxisKeysControl axis={axis} type={type} settingsModel={settingsModel} />
+      <AxisScaleControl axis={axis} type={type} settingsModel={settingsModel} />
+      <AxisThumbnailsControl axis={axis} type={type} settingsModel={settingsModel} />
+      <AxisGridlinesControl axis={axis} type={type} settingsModel={settingsModel} />
     </div>
   );
 };

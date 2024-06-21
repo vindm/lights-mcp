@@ -4,18 +4,16 @@ import {
 } from '#/src/hooks/AdBreakdownModel/visualization/axisColumns';
 import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
 import { ModelFieldsMap } from '#/src/hooks/useModelFields';
-import { AxisConfig, AxisScaleType, YAxisConfig } from '#/src/types/AdBreakdownChartSettingsModel';
-import { AdBreakdownSpecsColumn, AxisAssignment } from '#/src/types/AdBreakdownModel';
+import { AxisConfig, AxisScaleType } from '#/src/types/AdBreakdownChartSettingsModel';
+import {
+  AdBreakdownSpecsColumn,
+  AxisAssignment,
+  AxisAssignmentGroup
+} from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 
 export type AxisSettingsModelValue = AxisConfig;
-
-type AxisKeysGroup = {
-  groupId: string;
-  keys: string[];
-  key: string;
-};
 
 export const buildVisualizationAxisGroups = (props: {
   axis: AxisAssignment;
@@ -52,8 +50,13 @@ export const buildAxisConfig = <T extends AxisConfig[AxisAssignment]>(props: {
   axisConfig: T;
   modelFieldsMap?: ModelFieldsMap;
   visualizationType: ChartType;
-}) => {
+}): T => {
   const { visualizationType, axis = AxisAssignment.Y, axisConfig, columns, modelFieldsMap } = props;
+
+  if (!modelFieldsMap) {
+    return axisConfig;
+  }
+
   const axes = Object.values(axisConfig);
 
   const min = visualizationConfigs[visualizationType]?.axes[axis].min;
@@ -76,11 +79,14 @@ export const buildAxisConfig = <T extends AxisConfig[AxisAssignment]>(props: {
         c.axisAssignment === axis &&
         selectedAxes.every((group) => !(group.keys || []).includes(c.propertyName))
     )
-  }).map((group) => ({
-    keys: group.keys
-  })) as YAxisConfig[];
+  }).map(
+    (group) =>
+      ({
+        keys: group.keys
+      }) as Partial<T[AxisAssignmentGroup]>
+  );
 
-  const groupedKeys: T[number][] = [...selectedAxes, ...notSelectedAxes];
+  const groupedKeys: Partial<T[AxisAssignmentGroup]>[] = [...selectedAxes, ...notSelectedAxes];
 
   let index = 0;
   const nextAxesConfig = groupedKeys.reduce<T>(
@@ -96,13 +102,13 @@ export const buildAxisConfig = <T extends AxisConfig[AxisAssignment]>(props: {
 
       const keys: string[] = getKeys(axisGroup.keys, modelFieldsMap, usedKeys);
 
-      if (!keys.length && (index >= sidesCount || min > 0)) {
+      if (!keys.length && (index >= sidesCount || (min || 0) > 0)) {
         return acc;
       }
 
-      const groupConfig = axisGroup as T[number] & { thumbnails?: boolean };
+      const groupConfig = axisGroup as T[AxisAssignmentGroup] & { thumbnails?: boolean };
 
-      const axisConfig: T[number] = {
+      const axisConfig: T[AxisAssignmentGroup] = {
         keys,
         scale: groupConfig?.scale ?? AxisScaleType.LINEAR,
         guidelines: groupConfig?.guidelines ?? i < 2,
@@ -120,32 +126,17 @@ export const buildAxisConfig = <T extends AxisConfig[AxisAssignment]>(props: {
   return nextAxesConfig;
 };
 
-const initYConfig = (
-  visualizationType: ChartType,
-  config: AxisConfig | undefined,
-  columns: AdBreakdownSpecsColumn[],
-  modelFieldsMap?: ModelFieldsMap
-): AxisConfig[AxisAssignment.Y] => {
-  const finalConfig = buildAxisConfig<AxisConfig[AxisAssignment.Y]>({
-    axis: AxisAssignment.Y,
-    axisConfig: config?.[AxisAssignment.Y] || {},
-    columns,
-    modelFieldsMap,
-    visualizationType
-  });
+export const initVisualizationConfig = (props: {
+  config?: AxisConfig;
+  columns: AdBreakdownSpecsColumn[];
+  includeThumbnail?: boolean;
+  modelFieldsMap?: ModelFieldsMap;
+  visualizationType: ChartType;
+  breakdown: Breakdown | undefined | null;
+}): AxisSettingsModelValue => {
+  const { config, columns, modelFieldsMap, visualizationType } = props;
 
-  return finalConfig;
-};
-
-const initXConfig = (
-  visualizationType: ChartType,
-  config: AxisConfig | undefined,
-  columns: AdBreakdownSpecsColumn[],
-  modelFieldsMap: ModelFieldsMap | undefined,
-  includeThumbnail?: boolean,
-  breakdown: Breakdown | undefined
-) => {
-  const finalConfig = buildAxisConfig<AxisConfig[AxisAssignment.X]>({
+  const xConfig = buildAxisConfig<AxisConfig[AxisAssignment.X]>({
     visualizationType,
     axis: AxisAssignment.X,
     axisConfig: config?.[AxisAssignment.X] || {},
@@ -153,17 +144,15 @@ const initXConfig = (
     modelFieldsMap
   });
 
-  return finalConfig;
-};
+  const yConfig = buildAxisConfig<AxisConfig[AxisAssignment.Y]>({
+    axis: AxisAssignment.Y,
+    axisConfig: config?.[AxisAssignment.Y] || {},
+    columns,
+    modelFieldsMap,
+    visualizationType
+  });
 
-const initSeriesConfig = (
-  visualizationType: ChartType,
-  config: AxisConfig | undefined,
-  columns: AdBreakdownSpecsColumn[],
-  modelFieldsMap: ModelFieldsMap | undefined,
-  includeThumbnail?: boolean
-) => {
-  const finalConfig = buildAxisConfig<AxisConfig[AxisAssignment.SERIES]>({
+  const seriesConfig = buildAxisConfig<AxisConfig[AxisAssignment.SERIES]>({
     visualizationType,
     axis: AxisAssignment.SERIES,
     axisConfig: config?.[AxisAssignment.SERIES] || {},
@@ -171,41 +160,9 @@ const initSeriesConfig = (
     modelFieldsMap
   });
 
-  return finalConfig;
-};
-
-export const initVisualizationConfig = (props: {
-  config?: AxisConfig;
-  columns: AdBreakdownSpecsColumn[];
-  includeThumbnail?: boolean;
-  modelFieldsMap?: ModelFieldsMap;
-  visualizationType: ChartType;
-  breakdown: Breakdown | undefined;
-}): AxisSettingsModelValue => {
-  const { config, columns, includeThumbnail, modelFieldsMap, visualizationType, breakdown } = props;
-
   return {
-    [AxisAssignment.Y]: initYConfig(
-      visualizationType,
-      config,
-      columns,
-      modelFieldsMap,
-      includeThumbnail
-    ),
-    [AxisAssignment.X]: initXConfig(
-      visualizationType,
-      config,
-      columns,
-      modelFieldsMap,
-      includeThumbnail,
-      breakdown
-    ),
-    [AxisAssignment.SERIES]: initSeriesConfig(
-      visualizationType,
-      config,
-      columns,
-      modelFieldsMap,
-      includeThumbnail
-    )
+    [AxisAssignment.Y]: yConfig,
+    [AxisAssignment.X]: xConfig,
+    [AxisAssignment.SERIES]: seriesConfig
   };
 };

@@ -44,7 +44,7 @@ export const MenuItem: React.FC<MenuItemProps> = (props) => {
             selectionMode !== 'multiple' ? (
               icon
             ) : (
-              <Checkbox groupHover id={`check-${id}`} isSelected={isSelected} />
+              <Checkbox color={'tertiary'} groupHover id={`check-${id}`} isSelected={isSelected} />
             )
           }
         >

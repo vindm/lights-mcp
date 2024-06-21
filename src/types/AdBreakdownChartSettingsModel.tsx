@@ -2,7 +2,11 @@ import { IScaleTypeOption } from '#/src/components/visualizations/Chart/settings
 import { IAxisKeyOption } from '#/src/hooks/AdBreakdownModel/visualization/createAxisKeyOptions';
 import { AxisSettingsModelValue } from '#/src/hooks/AdBreakdownModel/visualization/initVisualizationConfig';
 import { VisualizationConfig } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
-import { AxisAssignment, AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
+import {
+  AdBreakdownSpecsColumn,
+  AxisAssignment,
+  AxisAssignmentGroup
+} from '#/src/types/AdBreakdownModel';
 
 type AxisKey = string;
 
@@ -44,19 +48,21 @@ export interface AdBreakdownChartSettingsModel {
 
   config: VisualizationConfig;
 
-  yAxisKeyOptions: IAxisKeyOption[];
-  yAxisScaleOptions: IScaleTypeOption[];
-  handleYAxisKeysChange: (type: AxisAssignmentGroup, val: AxisKey[]) => void;
-  handleYAxisScaleChange: (type: AxisAssignmentGroup, val: AxisScaleType) => void;
-  handleYAxisGuidelinesChange: (type: AxisAssignmentGroup, val: boolean) => void;
+  axesSettings: Record<
+    AxisAssignment,
+    {
+      columns: AdBreakdownSpecsColumn[];
+      keyOptions: {
+        label: string;
+        value: string;
+        renderFormat: string;
+      }[];
+    }
+  >;
 
-  xAxisKeyOptions: IAxisKeyOption[];
-  xAxisScaleOptions: IScaleTypeOption[];
-  handleXAxisKeysChange: (type: AxisAssignmentGroup, val: AxisKey[]) => void;
-  handleXAxisScaleChange: (type: AxisAssignmentGroup, val: AxisScaleType) => void;
-  handleXAxisGuidelinesChange: (type: AxisAssignmentGroup, val: boolean) => void;
-  handleXAxisThumbnailsChange: (type: AxisAssignmentGroup, val: boolean) => void;
-
-  handleSeriesAxisKeysChange: (type: AxisAssignmentGroup, val: boolean) => void;
-  handleSeriesAxisThumbnailsChange: (type: AxisAssignmentGroup, val: boolean) => void;
+  handleAxisSettingsChange: (
+    axis: AxisAssignment,
+    type: AxisAssignmentGroup,
+    val: Partial<AxisConfig[AxisAssignment][AxisAssignmentGroup]>
+  ) => void;
 }

@@ -6,7 +6,7 @@ import { BarChartContext } from '#/src/components/visualizations/BarChart/BarCha
 import { getFieldLabel } from '#/src/components/visualizations/BarChart/utils';
 import { AxisHeader } from '#/src/components/visualizations/Chart/AxisHeader';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
-import { YAxisSettings } from '#/src/components/visualizations/Chart/settings/AxisSettings';
+import { AxisSettingsSection } from '#/src/components/visualizations/Chart/settings/AxisSettings';
 import {
   axisLineClassName,
   tickLabelClassName,
@@ -14,7 +14,7 @@ import {
 } from '#/src/components/visualizations/utils';
 import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
-import { AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
+import { AxisAssignment, AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
 import { ModelField } from '#/src/types/ModelField';
 
 const axisComponentByAxisGroup: Record<AxisAssignmentGroup, React.FC<SharedAxisProps<any>>> = {
@@ -208,7 +208,7 @@ export const YAxisSettingsDropdown = React.memo(
           }
           className={'p-4 gap-y-4'}
         >
-          <YAxisSettings settingsModel={settingsModel} type={type} />
+          <AxisSettingsSection axis={AxisAssignment.Y} settingsModel={settingsModel} type={type} />
         </FormField>
       </Dropdown>
     );

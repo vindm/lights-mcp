@@ -1,13 +1,8 @@
 import React from 'react';
-import { FormField, classNames } from '#/packages/ui';
-import {
-  XAxisSettings,
-  YAxisSettings
-} from '#/src/components/visualizations/Chart/settings/AxisSettings';
+import { classNames } from '#/packages/ui';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { GallerySnippet } from '#/src/components/visualizations/GalleryChart/GallerySnippet';
 import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData';
-import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import type { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';

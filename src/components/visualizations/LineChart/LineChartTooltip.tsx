@@ -1,3 +1,4 @@
+import { CalendarIcon } from '@heroicons/react/24/outline';
 import { format } from 'date-fns';
 import React, { useMemo } from 'react';
 import { classNames, formatDateRange } from '#/packages/ui';

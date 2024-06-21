@@ -11,9 +11,19 @@ export type AxisDecl = {
   min?: number;
   limit?: number;
   sides: AxisAssignmentGroup[];
+  settings?: AxisDeclSettings;
   defaultColumns?: ColumnsDecl;
   requiredColumns?: ColumnsDecl;
 };
+
+export type AxisDeclSettings = {
+  keys?: boolean | AxisDeclSettingsControlConfig;
+  scale?: boolean;
+  gridlines?: boolean;
+  thumbnails?: boolean;
+};
+
+export type AxisDeclSettingsControlConfig = { value: string };
 
 export type VisualizationConfig = {
   breakdownAxis: AxisAssignment;
@@ -34,8 +44,7 @@ export const visualizationConfigs: Record<ChartType, VisualizationConfig> = {
         settings: {
           keys: true,
           scale: true,
-          gridlines: true,
-          thumbnails: true
+          gridlines: true
         },
         min: 0,
         limit: 8,
@@ -44,7 +53,9 @@ export const visualizationConfigs: Record<ChartType, VisualizationConfig> = {
       },
       [AxisAssignment.X]: {
         settings: {
-          keys: true,
+          keys: {
+            value: 'Ad Group'
+          },
           gridlines: true,
           thumbnails: true
         },
@@ -69,8 +80,7 @@ export const visualizationConfigs: Record<ChartType, VisualizationConfig> = {
         settings: {
           keys: true,
           scale: true,
-          gridlines: true,
-          thumbnails: true
+          gridlines: true
         },
         min: 0,
         limit: 8,
@@ -79,7 +89,9 @@ export const visualizationConfigs: Record<ChartType, VisualizationConfig> = {
       },
       [AxisAssignment.X]: {
         settings: {
-          keys: true,
+          keys: {
+            value: 'Ad Group'
+          },
           gridlines: true,
           thumbnails: true
         },
@@ -104,8 +116,7 @@ export const visualizationConfigs: Record<ChartType, VisualizationConfig> = {
         settings: {
           keys: true,
           scale: true,
-          gridlines: true,
-          thumbnails: true
+          gridlines: true
         },
         min: 0,
         limit: 1,
@@ -147,8 +158,7 @@ export const visualizationConfigs: Record<ChartType, VisualizationConfig> = {
         settings: {
           keys: true,
           scale: true,
-          gridlines: true,
-          thumbnails: true
+          gridlines: true
         },
         min: 0,
         limit: 1,

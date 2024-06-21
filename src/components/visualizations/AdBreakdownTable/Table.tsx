@@ -216,7 +216,7 @@ export const Table = React.memo<{
                       key={header.id}
                       style={{ width: getHeaderSize(i, headerGroup.headers, width) }}
                       className={classNames(
-                        'bg-gray-50 text-gray-500',
+                        'bg-gray-50 text-gray-700',
                         'text-left p-0 text-xs font-semibold',
                         isFirstHeader ? 'sticky left-0 z-20' : 'relative'
                       )}

@@ -67,7 +67,7 @@ export const AllItemsSelectionCheckbox: React.FC<
       ) : props.isDisabled ? null : (
         <Skeleton active={isLoading}>
           <Checkbox
-            color={'secondary'}
+            color={'tertiary'}
             isSelected={Boolean(itemsCount)}
             onChange={onChange}
             {...rest}

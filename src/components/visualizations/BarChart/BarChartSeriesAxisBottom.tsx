@@ -164,7 +164,7 @@ const SeriesTick = (
       ) : null}
       {truncatedText ? (
         <SVGLabel
-          key={xBandwidth}
+          key={xBandwidth + '10000'}
           x={props.x}
           y={props.y + (withImage ? imageFinalSize + textHeight / 2 : 0) + 4}
           width={xBandwidth}

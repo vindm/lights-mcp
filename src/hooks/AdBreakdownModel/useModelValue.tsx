@@ -18,6 +18,8 @@ export const useModelValue = (props: {
   const { modelFieldsMap } = useModelFields(modelData?.config?.adsAccountId);
 
   const modelDataRef = useRef(modelData);
+  const workspaceRef = useRef(workspace);
+  const modelFieldsMapRef = useRef(modelFieldsMap);
 
   const [modelValue, setModelValue] = useState<AdBreakdownSpecs>(() =>
     initSpecs(modelData, {
@@ -27,14 +29,16 @@ export const useModelValue = (props: {
   );
 
   useEffect(() => {
-    setModelValue((prev) =>
-      initSpecs(prev, {
-        workspace,
-        modelFieldsMap
-      })
-    );
+    if (workspaceRef.current !== workspace || modelFieldsMapRef.current !== modelFieldsMap)
+      setModelValue((prev) =>
+        initSpecs(prev, {
+          workspace,
+          modelFieldsMap
+        })
+      );
   }, [workspace, modelFieldsMap]);
 
+  // call once if initial modelData is null
   useEffect(() => {
     if (!modelDataRef.current && modelData && modelFieldsMap) {
       modelDataRef.current = modelData;
