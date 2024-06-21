@@ -16,11 +16,7 @@ import { axisTickFormat, normalizeData } from '#/src/components/visualizations/L
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import { ColorScale } from '#/src/components/visualizations/utils';
 import { VisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
-import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
-import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AxisAssignment, TimeBucket } from '#/src/types/AdBreakdownModel';
-import { AdsAccount } from '#/src/types/AdsAccount';
-import { ChartType } from '#/src/types/ChartType';
 import { ModelFieldType } from '#/src/types/ModelField';
 
 export const LineChartLayout = (
@@ -37,15 +33,15 @@ export const LineChartLayout = (
       | 'xAxisColumns'
       | 'yAxisColumns'
       | 'seriesAxisColumns'
+      | 'settingsModel'
+      | 'adsAccount'
     > &
     Pick<
       VisualizationFocusedAxesState,
       'getAxisFocusedKey' | 'setAxisFocusedKey' | 'disableToolTip'
     > & {
-      timeBucket?: TimeBucket;
       stacked?: boolean;
-      adsAccount?: AdsAccount;
-      settingsModel: AdBreakdownChartSettingsModel;
+      timeBucket?: TimeBucket;
       colorScale: ColorScale;
       xColorScale: ColorScale;
     }

@@ -22,16 +22,14 @@ export const useSelectedColumnsState = (
   const [selectedColumns, setSelectedColumns] =
     useState<AdBreakdownSpecsColumn['propertyName'][]>(initialSelectedColumns);
 
-  const defSelectedColumns = useDeferredValue(selectedColumns);
-
   useEffect(() => {
     if (
       [...(initialSelectedColumns || [])].sort().join('_') !==
       [...(selectedColumns || [])].sort().join('_')
     ) {
-      startTransition(() => onChange(defSelectedColumns));
+      startTransition(() => onChange(selectedColumns));
     }
-  }, [defSelectedColumns]);
+  }, [selectedColumns]);
 
   useEffect(() => {
     if (

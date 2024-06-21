@@ -43,6 +43,11 @@ export const AxisKeysControl: React.FC<{
     <Select
       wFull
       multiple
+      label={(selectedItems) => (
+        <div className={'flex flex-wrap items-center [&>*]:overflow-visible gap-2'}>
+          {selectedItems.map((item) => item.label)}
+        </div>
+      )}
       useButtonWidth
       size={'sm'}
       disabled={(vizConfig?.limit || Infinity) < 2 || finalOptions.length < 2}

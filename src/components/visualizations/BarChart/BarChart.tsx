@@ -82,6 +82,7 @@ export const BarChart = (
       selectedRows={selectedRows}
       selectedColumns={selectedColumns}
       data={tableData}
+      adsAccount={adsAccount}
       isDataEmpty={isDataEmpty}
       isDataError={isDataError}
       isDataLoading={isDataLoading}
@@ -93,7 +94,7 @@ export const BarChart = (
           allColumns={modelColumns}
           value={selectedColumns}
           options={measurementOptions}
-          onChange={(v) => setSelectedColumns(v)}
+          onChange={(v) => setSelectedColumns(v as string[])}
           colorScale={columnColorScale}
         />
       }

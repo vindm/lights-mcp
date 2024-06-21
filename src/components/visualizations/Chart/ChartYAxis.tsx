@@ -1,6 +1,6 @@
 import { AxisLeft, AxisRendererProps, AxisRight, SharedAxisProps, TickFormatter } from '@visx/axis';
 import React, { useCallback, useContext, useEffect, useRef } from 'react';
-import { Dropdown, DropdownProps, FormField, classNames, firstLetterUp } from '#/packages/ui';
+import { Dropdown, DropdownProps, classNames, firstLetterUp } from '#/packages/ui';
 import { MetricLabelIcon } from '#/src/components/metrics/MetricsList';
 import { BarChartContext } from '#/src/components/visualizations/BarChart/BarChartContext';
 import { getFieldLabel } from '#/src/components/visualizations/BarChart/utils';
@@ -20,11 +20,6 @@ import { ModelField } from '#/src/types/ModelField';
 const axisComponentByAxisGroup: Record<AxisAssignmentGroup, React.FC<SharedAxisProps<any>>> = {
   [0]: AxisLeft,
   [1]: AxisRight
-};
-
-const settingsFieldLabelByAxisGroup: Record<AxisAssignmentGroup, string> = {
-  [0]: 'Left Axis',
-  [1]: 'Right Axis'
 };
 
 export const ChartYAxis: React.FC<
@@ -62,7 +57,7 @@ export const ChartYAxis: React.FC<
 
   const AxisComponent = axisComponentByAxisGroup[type] || AxisLeft;
 
-  const { adsAccount } = useContext(ChartContext);
+  const { adsAccount, selectedChartType } = useContext(ChartContext);
 
   const fields = axisKeys?.map((key) => modelFieldsMap?.get(key)).filter(Boolean) as ModelField[];
   const firstFieldKey = fields?.[0]?.propertyName;
@@ -200,16 +195,12 @@ export const YAxisSettingsDropdown = React.memo(
           </span>
         }
       >
-        <FormField
-          label={
-            <span className={'text-sm font-medium text-gray-600'}>
-              {settingsFieldLabelByAxisGroup[type]}
-            </span>
-          }
-          className={'p-4 gap-y-4'}
-        >
-          <AxisSettingsSection axis={AxisAssignment.Y} settingsModel={settingsModel} type={type} />
-        </FormField>
+        <AxisSettingsSection
+          axis={AxisAssignment.Y}
+          settingsModel={settingsModel}
+          type={type}
+          className={'p-4'}
+        />
       </Dropdown>
     );
   }

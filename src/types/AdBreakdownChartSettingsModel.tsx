@@ -1,4 +1,3 @@
-import { IScaleTypeOption } from '#/src/components/visualizations/Chart/settings/scaleTypeOptions';
 import { IAxisKeyOption } from '#/src/hooks/AdBreakdownModel/visualization/createAxisKeyOptions';
 import { AxisSettingsModelValue } from '#/src/hooks/AdBreakdownModel/visualization/initVisualizationConfig';
 import { VisualizationConfig } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
@@ -7,8 +6,6 @@ import {
   AxisAssignment,
   AxisAssignmentGroup
 } from '#/src/types/AdBreakdownModel';
-
-type AxisKey = string;
 
 export enum AxisScaleType {
   LINEAR = 'linear',
@@ -52,11 +49,7 @@ export interface AdBreakdownChartSettingsModel {
     AxisAssignment,
     {
       columns: AdBreakdownSpecsColumn[];
-      keyOptions: {
-        label: string;
-        value: string;
-        renderFormat: string;
-      }[];
+      keyOptions: IAxisKeyOption[];
     }
   >;
 

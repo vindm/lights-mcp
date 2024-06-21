@@ -29,7 +29,7 @@ export interface ChartLayoutProps extends React.ComponentProps<'div'> {
   isDataLoading?: boolean;
   isInitialLoading?: boolean;
   showPlaceholder?: boolean;
-  adsAccount: AdsAccount;
+  adsAccount?: AdsAccount;
   width?: number;
   height?: number;
   setChartType?: (chart: ChartType) => void;

@@ -21,7 +21,6 @@ export const useChartSettingsModel = (props: {
   visualization: AdBreakdownSpecsVisualization;
   modelFieldsMap?: ModelFieldsMap;
   setVisualizationConfig: AdBreakdownModel['setVisualizationConfig'];
-  setVisualizationColumns: AdBreakdownModel['setVisualizationColumns'];
 }): AdBreakdownChartSettingsModel => {
   const { visualization, selectedVisualization, modelFieldsMap, setVisualizationConfig } = props;
   const { config = {} as AxisConfig, columns } = visualization;

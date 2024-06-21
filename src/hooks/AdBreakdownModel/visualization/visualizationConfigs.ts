@@ -11,6 +11,7 @@ export type AxisDecl = {
   min?: number;
   limit?: number;
   sides: AxisAssignmentGroup[];
+  sideLabels?: string[];
   settings?: AxisDeclSettings;
   defaultColumns?: ColumnsDecl;
   requiredColumns?: ColumnsDecl;
@@ -33,7 +34,7 @@ export type VisualizationConfig = {
   axes: Record<AxisAssignment, AxisDecl>;
 };
 
-export const visualizationConfigs: Record<ChartType, VisualizationConfig> = {
+export const visualizationConfigs: Partial<Record<ChartType, VisualizationConfig>> = {
   [ChartType.BAR]: {
     breakdownAxis: AxisAssignment.X,
     useColumnsBaseColor: false,
@@ -49,6 +50,7 @@ export const visualizationConfigs: Record<ChartType, VisualizationConfig> = {
         min: 0,
         limit: 8,
         sides: [0, 1],
+        sideLabels: ['Metrics axis 1', 'Metrics axis 2'],
         defaultColumns: ['spend', 'clicks', 'reach']
       },
       [AxisAssignment.X]: {
@@ -61,7 +63,8 @@ export const visualizationConfigs: Record<ChartType, VisualizationConfig> = {
         },
         min: 1,
         limit: 1,
-        sides: [0]
+        sides: [0],
+        sideLabels: ['Dimensions axis']
       },
       [AxisAssignment.SERIES]: {
         min: 0,
@@ -85,6 +88,7 @@ export const visualizationConfigs: Record<ChartType, VisualizationConfig> = {
         min: 0,
         limit: 8,
         sides: [0, 1],
+        sideLabels: ['Metrics axis 1', 'Metrics axis 2'],
         defaultColumns: ['spend', 'clicks', 'reach']
       },
       [AxisAssignment.X]: {
@@ -97,7 +101,8 @@ export const visualizationConfigs: Record<ChartType, VisualizationConfig> = {
         },
         min: 1,
         limit: 1,
-        sides: [0]
+        sides: [0],
+        sideLabels: ['Dimensions axis']
       },
       [AxisAssignment.SERIES]: {
         min: 0,
@@ -121,6 +126,7 @@ export const visualizationConfigs: Record<ChartType, VisualizationConfig> = {
         min: 0,
         limit: 1,
         sides: [0],
+        sideLabels: ['Metrics axis', 'Metrics axis 2'],
         defaultColumns: ['spend']
       },
       [AxisAssignment.X]: {
@@ -133,6 +139,7 @@ export const visualizationConfigs: Record<ChartType, VisualizationConfig> = {
         min: 1,
         limit: 1,
         sides: [0],
+        sideLabels: ['Dimensions axis'],
         requiredColumns: ['dateStart']
       },
       [AxisAssignment.SERIES]: {
@@ -142,8 +149,9 @@ export const visualizationConfigs: Record<ChartType, VisualizationConfig> = {
           },
           thumbnails: true
         },
-        min: 0,
+        min: 1,
         sides: [0],
+        sideLabels: ['Series axis'],
         requiredColumns: ['countAdId']
       }
     }
@@ -163,6 +171,7 @@ export const visualizationConfigs: Record<ChartType, VisualizationConfig> = {
         min: 0,
         limit: 1,
         sides: [0],
+        sideLabels: ['Metrics axis', 'Metrics axis 2'],
         defaultColumns: ['spend']
       },
       [AxisAssignment.X]: {
@@ -175,6 +184,7 @@ export const visualizationConfigs: Record<ChartType, VisualizationConfig> = {
         min: 1,
         limit: 1,
         sides: [0],
+        sideLabels: ['Dimensions axis'],
         requiredColumns: ['dateStart']
       },
       [AxisAssignment.SERIES]: {
@@ -186,6 +196,7 @@ export const visualizationConfigs: Record<ChartType, VisualizationConfig> = {
         },
         min: 0,
         sides: [0],
+        sideLabels: ['Series axis'],
         requiredColumns: ['countAdId']
       }
     }

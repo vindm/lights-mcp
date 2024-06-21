@@ -1,13 +1,11 @@
 'use client';
 import React, { useCallback } from 'react';
-import { FormField, MenuKey } from '#/packages/ui';
-import { AxisSettingsSection } from '#/src/components/visualizations/Chart/settings/AxisSettings';
+import { MenuKey } from '#/packages/ui';
+import { AxesSettings } from '#/src/components/visualizations/Chart/settings/AxisSettings';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { LineChartLayout } from '#/src/components/visualizations/LineChart/LineChartLayout';
 import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
-import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
-import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { TimeBucketSelect } from './/TimeBucketSelect';
 import { MeasurementSelect } from './MeasurementSelect';
 import { ChartLayout } from '../Chart/ChartLayout';
@@ -57,10 +55,6 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     disabled
   });
 
-  console.log({
-    selectedColumns
-  });
-
   const selectedVisualization = model.modelData.config.selectedVisualization;
   const { setChartType } = model;
 
@@ -101,12 +95,13 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
       selectedRows={selectedRows}
       selectedColumns={selectedColumns}
       data={tableData}
+      adsAccount={adsAccount}
       isDataEmpty={isDataEmpty}
       isDataError={isDataError}
       isDataLoading={isDataLoading}
       setChartType={setChartType}
       settingsModel={settingsModel}
-      settingsComponent={Settings}
+      settingsComponent={AxesSettings}
       chartOptions={
         <div className={'flex flex-1 items-center justify-start gap-x-2'}>
           <MeasurementSelect
@@ -148,32 +143,5 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
         disableToolTip={focusedAxes.disableToolTip}
       />
     </ChartLayout>
-  );
-};
-
-const Settings = (props: { settingsModel: AdBreakdownChartSettingsModel }) => {
-  const { settingsModel } = props;
-
-  return (
-    <div className={'divide-y space-y-4'}>
-      <FormField
-        label={<span className={'text-sm font-medium text-gray-600'}>Left Axis</span>}
-        className={'pt-4 gap-y-4'}
-      >
-        <AxisSettingsSection axis={AxisAssignment.Y} settingsModel={settingsModel} type={0} />
-      </FormField>
-      <FormField
-        label={<span className={'text-sm font-medium text-gray-600'}>Bottom Axis</span>}
-        className={'pt-4 gap-y-4 font-bold'}
-      >
-        <AxisSettingsSection axis={AxisAssignment.X} settingsModel={settingsModel} type={0} />
-      </FormField>
-      <FormField
-        label={<span className={'text-sm font-medium text-gray-600'}>Series Axis</span>}
-        className={'pt-4 gap-y-4 font-bold'}
-      >
-        <AxisSettingsSection axis={AxisAssignment.SERIES} settingsModel={settingsModel} type={0} />
-      </FormField>
-    </div>
   );
 };

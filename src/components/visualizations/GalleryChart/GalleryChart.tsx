@@ -44,6 +44,7 @@ export const GalleryChart = (
     selectedRows,
     selectedColumns,
     setSelectedColumns,
+    adsAccount,
     settingsModel,
     measurementOptions
   } = useVisualizationData({
@@ -81,6 +82,7 @@ export const GalleryChart = (
       selectedRows={selectedRows}
       selectedColumns={selectedColumns}
       data={tableData}
+      adsAccount={adsAccount}
       isDataEmpty={isDataEmpty}
       isDataError={isDataError}
       isDataLoading={isDataLoading}
@@ -99,19 +101,20 @@ export const GalleryChart = (
           gridTemplateColumns: `repeat(${itemsPerRow}, minmax(0, 1fr))`
         }}
       >
-        {data?.map((item) => (
-          <GallerySnippet
-            key={item[xKey]}
-            item={item}
-            keys={keys}
-            xKey={xKey}
-            adsAccount={model.adsAccount}
-            includeThumbnail={includeThumbnail}
-            showPlaceholder={showPlaceholder}
-            openMedia={openMedia}
-            openData={openData}
-          />
-        ))}
+        {xKey &&
+          data?.map((item) => (
+            <GallerySnippet
+              key={item[xKey]}
+              item={item}
+              keys={keys}
+              xKey={xKey}
+              adsAccount={model.adsAccount}
+              includeThumbnail={includeThumbnail}
+              showPlaceholder={showPlaceholder}
+              openMedia={openMedia}
+              openData={openData}
+            />
+          ))}
       </div>
     </ChartLayout>
   );

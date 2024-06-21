@@ -16,9 +16,7 @@ import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import { VisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
 import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
-import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
-import { AdsAccount } from '#/src/types/AdsAccount';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 
@@ -33,14 +31,14 @@ export const BarChartLayout = (
       | 'includeThumbnail'
       | 'xAxisColumns'
       | 'yAxisColumns'
+      | 'adsAccount'
+      | 'settingsModel'
     > &
     Pick<
       VisualizationFocusedAxesState,
       'getAxisFocusedKey' | 'setAxisFocusedKey' | 'disableToolTip'
     > & {
       stacked?: boolean;
-      settingsModel: AdBreakdownChartSettingsModel;
-      adsAccount: AdsAccount;
       colorScale: (key: string, index?: number) => string;
       xColorScale: (key: string, index?: number) => string;
     }

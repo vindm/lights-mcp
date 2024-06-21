@@ -4,21 +4,28 @@ import { useMenuSearch } from '#/packages/ui/src/components/Menu/MenuSearch/useM
 import { SelectLabel } from './SelectLabel';
 import type { SelectOption } from './types';
 import { useSelectItems } from './useSelectItems';
-import { Dropdown, DropdownMenu, DropdownMenuSearchField, DropdownProps } from '../Dropdown';
+import {
+  Dropdown,
+  DropdownMenu,
+  DropdownMenuProps,
+  DropdownMenuSearchField,
+  DropdownProps
+} from '../Dropdown';
 import type { MenuKey } from '../Menu';
+import { IMenuItem } from '../Menu';
 
-export interface SelectProps extends Omit<DropdownProps, 'children'> {
+export interface SelectProps extends Omit<DropdownProps, 'children' | 'label'> {
   multiple?: boolean;
   withSearch?: boolean;
-  label?: React.ReactNode;
+  label?: React.ReactNode | ((selectedProperties: IMenuItem[]) => React.ReactNode);
   placeholder?: React.ReactNode;
   value?: MenuKey | MenuKey[];
   options: SelectOption[];
   disabledKeys?: MenuKey[];
   optionsFooter?: React.ReactNode;
   matchOptions?: (option: SelectOption[], filter: string) => MenuKey[];
-  onChange?: (value: MenuKey) => void;
-  onSelectionChange?: (values: MenuKey[]) => void;
+  onChange?: DropdownMenuProps['onAction'];
+  onSelectionChange?: DropdownMenuProps['onSelectionChange'];
 }
 
 export const Select: React.FC<SelectProps & { hiddenKeys?: MenuKey[] }> = (props) => {
@@ -60,13 +67,17 @@ export const Select: React.FC<SelectProps & { hiddenKeys?: MenuKey[] }> = (props
       color={'tertiary'}
       className={'!max-h-[50vh]'}
       label={
-        <SelectLabel
-          open={open}
-          prefix={label}
-          selectedProperties={selectedProperties}
-          multiple={multiple}
-          placeholder={placeholder}
-        />
+        typeof label === 'function' ? (
+          label(selectedProperties)
+        ) : (
+          <SelectLabel
+            open={open}
+            prefix={label}
+            selectedProperties={selectedProperties}
+            multiple={multiple}
+            placeholder={placeholder}
+          />
+        )
       }
       {...rest}
       onOpenChange={setOpen}

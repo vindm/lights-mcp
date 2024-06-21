@@ -29,7 +29,7 @@ type VisualizationState = {
   data: Record<string, any>[];
   keys: string[];
   measurements: string[];
-  loadedBreakdown: Breakdown;
+  loadedBreakdown: Breakdown | null;
   includeThumbnail: boolean;
   selectedRows?: string[];
   visualization: AdBreakdownSpecsVisualization;
