@@ -1,9 +1,9 @@
 import React from 'react';
 import { FormField, TextInput } from '#/packages/ui';
 import { FormulaText } from '#/src/components/Formula';
-import { RemoveFieldButton } from '../RemoveFieldButton';
 import { DimensionValueContainer } from './DimensionValueContainer';
 import { DimensionValueRule } from './DimensionValueRule';
+import { RemoveFieldButton } from '../RemoveFieldButton';
 
 const valueErrors = {
   required: 'Please type in an extractor expression',
@@ -11,7 +11,18 @@ const valueErrors = {
 };
 
 export function DimensionValueExtraction(props) {
-  const { control, index, errors, invalidNames, referenceValue, register, watch, remove } = props;
+  const {
+    control,
+    index,
+    errors,
+    invalidNames,
+    referenceValue,
+    register,
+    watch,
+    remove,
+    setValue,
+    resetField
+  } = props;
 
   const watchedName = watch(`expressions.${index}.expression`);
 
@@ -52,6 +63,8 @@ export function DimensionValueExtraction(props) {
           index={0}
           watch={watch}
           control={control}
+          setValue={setValue}
+          resetField={resetField}
         />
       </FormField>
     </DimensionValueContainer>
