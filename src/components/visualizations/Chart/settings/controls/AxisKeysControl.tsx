@@ -45,8 +45,13 @@ export const AxisKeysControl: React.FC<{
       multiple
       label={(selectedItems, { open }) =>
         selectedItems?.length ? (
-          <div className={'flex flex-wrap items-center [&>*]:overflow-visible gap-2'}>
-            {selectedItems.map((item) => item.label)}
+          <div className={'flex flex-wrap items-center [& *]:overflow-visible gap-1'}>
+            {selectedItems.map((item, i) => (
+              <span key={item.id} className={'inline-flex'}>
+                {item.label}
+                {i === selectedItems.length - 1 ? null : ','}
+              </span>
+            ))}
           </div>
         ) : (
           <span className={open ? 'inherit' : 'text-gray-500'}>{'No fields'}</span>

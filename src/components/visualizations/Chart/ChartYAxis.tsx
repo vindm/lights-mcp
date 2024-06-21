@@ -170,6 +170,7 @@ export const YAxisSettingsDropdown = React.memo(
         type={'menu'}
         color={'neutral'}
         weight={'ghost'}
+        width={'300px'}
         buttonProps={{ noBorder: true }}
         onOpenChange={(isOpen) => {
           setDisableToolTip(isOpen);
