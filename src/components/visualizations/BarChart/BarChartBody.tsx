@@ -2,17 +2,17 @@ import { Group } from '@visx/group';
 import { Line } from '@visx/shape';
 import { AnyScaleBand } from '@visx/shape/lib/types';
 import { AnimatePresence } from 'framer-motion';
-import React from 'react';
+import React, { useContext } from 'react';
 import { classNames } from '#/packages/ui';
 import AdvancedBarGroup from '#/src/components/visualizations/BarChart/AdvancedBarGroup';
 import { BarChartTooltip } from '#/src/components/visualizations/BarChart/BarChartTooltip';
 import { MotionBarStack } from '#/src/components/visualizations/BarChart/MotionBarStack';
 import { useBarsTooltip } from '#/src/components/visualizations/BarChart/useBarsTooltip';
 import { getFieldLabel } from '#/src/components/visualizations/BarChart/utils';
+import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { SvgElementProps } from '#/src/components/visualizations/Chart/types';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import { ColorScale } from '#/src/components/visualizations/utils';
-import { VisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
 import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import { AdsAccount } from '#/src/types/AdsAccount';
@@ -39,8 +39,7 @@ export const BarChartBody: React.FC<
     focusedSeriesAxisKey?: any;
     setFocusedSeriesAxisKey(focusedKey: any): void;
     setFocusedXAxisKey(focusedKey: any): void;
-  } & Pick<VisualizationFocusedAxesState, 'disableToolTip'> &
-    Pick<IVisualizationData, 'data' | 'keys' | 'showPlaceholder' | 'includeThumbnail'>
+  } & Pick<IVisualizationData, 'data' | 'keys' | 'showPlaceholder' | 'includeThumbnail'>
 > = React.memo((props) => {
   const {
     width,
@@ -63,11 +62,11 @@ export const BarChartBody: React.FC<
     yScale,
     colorScale,
     xColorScale,
-    disableToolTip,
     modelFieldsMap,
     adsAccountId,
     showPlaceholder,
     includeThumbnail,
+    disableToolTip,
     openData
   } = props;
 

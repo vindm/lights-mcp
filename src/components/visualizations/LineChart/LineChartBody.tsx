@@ -1,7 +1,8 @@
 import { Circle, Line } from '@visx/shape';
 import { AnimatePresence, motion } from 'framer-motion';
-import React, { Dispatch, SetStateAction, useMemo } from 'react';
+import React, { Dispatch, SetStateAction, useContext, useMemo } from 'react';
 import { classNames } from '#/packages/ui';
+import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { LineChartTooltip } from '#/src/components/visualizations/LineChart/LineChartTooltip';
 import { AreaSeries } from '#/src/components/visualizations/LineChart/series/AreaSeries';
 import { buildAreaStackedSeries } from '#/src/components/visualizations/LineChart/series/buildAreaStackedSeries';
@@ -32,7 +33,6 @@ export const LineChartBody = (props: {
   height: number;
   firstMeasurementLabel?: string;
   showPlaceholder?: boolean;
-  disableToolTip?: boolean;
   stacked?: boolean;
   timeBucket?: TimeBucket;
   breakdown: Breakdown;
@@ -54,13 +54,14 @@ export const LineChartBody = (props: {
     firstMeasurementLabel,
     stacked,
     showPlaceholder,
-    disableToolTip,
     timeBucket,
     openData,
     adsAccount,
     includeThumbnail,
     breakdown
   } = props;
+
+  const { disableToolTip } = useContext(ChartContext);
 
   const buildSeries = stacked ? buildAreaStackedSeries : buildLineSeries;
   const { series, ancestors, scales } = useMemo(
@@ -93,15 +94,6 @@ export const LineChartBody = (props: {
     focusedKey,
     setFocusedKey
   });
-  //
-  // console.log({
-  //   series,
-  //   scales,
-  //   width,
-  //   height,
-  //   focusedKey,
-  //   setFocusedKey
-  // });
 
   const finalFocusedKey = (seriesKey && tooltipData?.[seriesKey]) || focusedKey;
 
@@ -124,7 +116,6 @@ export const LineChartBody = (props: {
             ancestors={ancestors}
             scales={scales}
             focusedKey={finalFocusedKey}
-            focusedXValue={tooltipData?.[xKey]}
             colorScale={colorScale}
           />
         ) : (
@@ -133,7 +124,6 @@ export const LineChartBody = (props: {
             ancestors={ancestors}
             scales={scales}
             focusedKey={finalFocusedKey}
-            focusedXValue={tooltipData?.[xKey]}
             colorScale={colorScale}
           />
         )}

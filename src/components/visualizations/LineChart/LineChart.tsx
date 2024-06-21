@@ -102,6 +102,8 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
       setChartType={setChartType}
       settingsModel={settingsModel}
       settingsComponent={AxesSettings}
+      disableToolTip={focusedAxes.disableToolTip}
+      setDisableToolTip={focusedAxes.setDisableToolTip}
       chartOptions={
         <div className={'flex flex-1 items-center justify-start gap-x-2'}>
           <MeasurementSelect
@@ -140,7 +142,6 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
         openMedia={openMedia}
         getAxisFocusedKey={focusedAxes.getAxisFocusedKey}
         setAxisFocusedKey={focusedAxes.setAxisFocusedKey}
-        disableToolTip={focusedAxes.disableToolTip}
       />
     </ChartLayout>
   );

@@ -11,11 +11,10 @@ import { placeholderColorScale } from '#/src/components/visualizations/utils';
 export const LineSeries: React.FC<
   SeriesConfig & {
     focusedKey?: string | null;
-    focusedXValue?: string | null;
     colorScale(key: string): string;
   }
 > = (props) => {
-  const { series, ancestors, scales, focusedKey, focusedXValue, colorScale } = props;
+  const { series, scales, focusedKey, colorScale } = props;
 
   return (
     <AnimatePresence>
@@ -23,8 +22,6 @@ export const LineSeries: React.FC<
         const focused = s.key === focusedKey;
         const highlighted = !focusedKey || focused;
         const color = highlighted ? colorScale(s.key) : placeholderColorScale();
-
-        console.log('render', s, color);
 
         return (
           <Group key={i} id={s.key}>

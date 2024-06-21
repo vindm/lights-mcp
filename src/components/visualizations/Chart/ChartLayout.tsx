@@ -34,6 +34,9 @@ export interface ChartLayoutProps extends React.ComponentProps<'div'> {
   height?: number;
   setChartType?: (chart: ChartType) => void;
 
+  disableToolTip?: boolean;
+  setDisableToolTip: (isDisabled?: boolean) => void;
+
   settingsModel?: AdBreakdownChartSettingsModel;
   settingsComponent?: React.FC<{ settingsModel: AdBreakdownChartSettingsModel }>;
 }
@@ -61,6 +64,8 @@ export const ChartLayout = (props: ChartLayoutProps) => {
     isDataError,
     isDataEmpty,
     isInitialLoading = (isLoading || isDataLoading) && !isEmpty,
+    disableToolTip,
+    setDisableToolTip,
     className,
     children,
     ...rest
@@ -93,7 +98,9 @@ export const ChartLayout = (props: ChartLayoutProps) => {
     <ChartContext.Provider
       value={{
         adsAccount,
-        selectedChartType
+        selectedChartType,
+        disableToolTip,
+        setDisableToolTip
       }}
     >
       <div className={classNames('mt-6')} {...rest}>

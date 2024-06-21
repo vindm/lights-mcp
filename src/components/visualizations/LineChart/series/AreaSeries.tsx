@@ -10,11 +10,10 @@ import { SeriesConfig } from '#/src/components/visualizations/LineChart/types';
 export const AreaSeries: React.FC<
   SeriesConfig & {
     focusedKey?: string | null;
-    focusedXValue?: string | null;
     colorScale(key: string): string;
   }
 > = (props) => {
-  const { series, ancestors, scales, focusedKey, focusedXValue, colorScale } = props;
+  const { series, scales, focusedKey, colorScale } = props;
 
   return (
     <AnimatePresence>

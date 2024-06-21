@@ -89,6 +89,8 @@ export const BarChart = (
       setChartType={setChartType}
       settingsModel={settingsModel}
       settingsComponent={AxesSettings}
+      disableToolTip={focusedAxes.disableToolTip}
+      setDisableToolTip={focusedAxes.setDisableToolTip}
       chartOptions={
         <MeasurementsSelect
           allColumns={modelColumns}
@@ -121,7 +123,6 @@ export const BarChart = (
         openMedia={openMedia}
         getAxisFocusedKey={focusedAxes.getAxisFocusedKey}
         setAxisFocusedKey={focusedAxes.setAxisFocusedKey}
-        disableToolTip={focusedAxes.disableToolTip}
       />
     </ChartLayout>
   );

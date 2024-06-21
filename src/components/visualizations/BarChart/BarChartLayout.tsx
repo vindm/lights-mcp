@@ -1,6 +1,6 @@
 import { scaleBand } from '@visx/scale';
 import { ScaleLinear, ScaleLogarithmic } from 'd3-scale';
-import React, { useCallback, useDeferredValue, useMemo } from 'react';
+import React, { useCallback, useContext, useDeferredValue, useMemo } from 'react';
 import { BarChartBody } from '#/src/components/visualizations/BarChart/BarChartBody';
 import { BarChartSeriesAxisBottom } from '#/src/components/visualizations/BarChart/BarChartSeriesAxisBottom';
 import { usePlaceholder } from '#/src/components/visualizations/BarChart/usePlaceholder';
@@ -10,6 +10,7 @@ import {
   getKeysBySide
 } from '#/src/components/visualizations/BarChart/utils';
 import { ChartAxisGuidelines } from '#/src/components/visualizations/Chart/ChartAxisGuidelines';
+import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartYAxis } from '#/src/components/visualizations/Chart/ChartYAxis';
 import { createYScale } from '#/src/components/visualizations/Chart/scale/createYScale';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
@@ -34,10 +35,7 @@ export const BarChartLayout = (
       | 'adsAccount'
       | 'settingsModel'
     > &
-    Pick<
-      VisualizationFocusedAxesState,
-      'getAxisFocusedKey' | 'setAxisFocusedKey' | 'disableToolTip'
-    > & {
+    Pick<VisualizationFocusedAxesState, 'getAxisFocusedKey' | 'setAxisFocusedKey'> & {
       stacked?: boolean;
       colorScale: (key: string, index?: number) => string;
       xColorScale: (key: string, index?: number) => string;
@@ -63,11 +61,12 @@ export const BarChartLayout = (
     openData,
     openMedia,
     getAxisFocusedKey,
-    setAxisFocusedKey,
-    disableToolTip
+    setAxisFocusedKey
   } = props;
 
   const xKey = (xAxisColumns?.[0] || loadedBreakdown) as Breakdown;
+
+  const { disableToolTip } = useContext(ChartContext);
 
   const placeholder = usePlaceholder({
     count:
@@ -258,8 +257,8 @@ export const BarChartLayout = (
           setFocusedXAxisKey={setFocusedXAxisKey}
           showPlaceholder={showPlaceholder}
           includeThumbnail={includeThumbnail}
-          adsAccountId={adsAccount?.id}
           disableToolTip={disableToolTip}
+          adsAccountId={adsAccount?.id}
           modelFieldsMap={modelFieldsMap}
           openData={openData}
         />
@@ -272,7 +271,7 @@ export const BarChartLayout = (
           xScale={xScale}
           xBandwidth={xBandwidth}
           xColorScale={xColorScale}
-          breakdownField={modelFieldsMap?.get(loadedBreakdown)}
+          breakdownField={loadedBreakdown ? modelFieldsMap?.get(loadedBreakdown) : undefined}
           includeThumbnail={includeThumbnail}
           focusedKey={focusedSeriesAxisKey}
           setFocusedKey={setFocusedSeriesAxisKey}

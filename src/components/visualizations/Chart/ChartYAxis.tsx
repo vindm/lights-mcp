@@ -2,7 +2,6 @@ import { AxisLeft, AxisRendererProps, AxisRight, SharedAxisProps, TickFormatter 
 import React, { useCallback, useContext, useEffect, useRef } from 'react';
 import { Dropdown, DropdownProps, classNames, firstLetterUp } from '#/packages/ui';
 import { MetricLabelIcon } from '#/src/components/metrics/MetricsList';
-import { BarChartContext } from '#/src/components/visualizations/BarChart/BarChartContext';
 import { getFieldLabel } from '#/src/components/visualizations/BarChart/utils';
 import { AxisHeader } from '#/src/components/visualizations/Chart/AxisHeader';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
@@ -57,7 +56,7 @@ export const ChartYAxis: React.FC<
 
   const AxisComponent = axisComponentByAxisGroup[type] || AxisLeft;
 
-  const { adsAccount, selectedChartType } = useContext(ChartContext);
+  const { adsAccount, setDisableToolTip } = useContext(ChartContext);
 
   const fields = axisKeys?.map((key) => modelFieldsMap?.get(key)).filter(Boolean) as ModelField[];
   const firstFieldKey = fields?.[0]?.propertyName;
@@ -106,7 +105,12 @@ export const ChartYAxis: React.FC<
         }
         label={
           settingsModel ? (
-            <YAxisSettingsDropdown label={label} type={type} settingsModel={settingsModel} />
+            <YAxisSettingsDropdown
+              label={label}
+              type={type}
+              settingsModel={settingsModel}
+              setDisableToolTip={setDisableToolTip}
+            />
           ) : (
             label
           )
@@ -147,11 +151,10 @@ export const YAxisSettingsDropdown = React.memo(
     props: {
       type: AxisAssignmentGroup;
       settingsModel: AdBreakdownChartSettingsModel;
+      setDisableToolTip: (isDisabled: boolean) => void;
     } & Omit<DropdownProps, 'type' | 'children'>
   ) => {
-    const { type, settingsModel, ...rest } = props;
-
-    const { setDisableToolTip } = useContext(BarChartContext);
+    const { type, settingsModel, setDisableToolTip, ...rest } = props;
     const disabledToolTip = useRef(false);
 
     useEffect(

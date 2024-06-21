@@ -36,10 +36,7 @@ export const LineChartLayout = (
       | 'settingsModel'
       | 'adsAccount'
     > &
-    Pick<
-      VisualizationFocusedAxesState,
-      'getAxisFocusedKey' | 'setAxisFocusedKey' | 'disableToolTip'
-    > & {
+    Pick<VisualizationFocusedAxesState, 'getAxisFocusedKey' | 'setAxisFocusedKey'> & {
       stacked?: boolean;
       timeBucket?: TimeBucket;
       colorScale: ColorScale;
@@ -70,8 +67,7 @@ export const LineChartLayout = (
     xColorScale,
     timeBucket,
     getAxisFocusedKey,
-    setAxisFocusedKey,
-    disableToolTip
+    setAxisFocusedKey
   } = props;
 
   const leftAxisSettings = settingsModel.modelValue[AxisAssignment.Y][0] || {};
@@ -246,7 +242,6 @@ export const LineChartLayout = (
             xColorScale={xColorScale}
             firstMeasurementLabel={firstMeasurementLabel}
             showPlaceholder={showPlaceholder}
-            disableToolTip={disableToolTip}
             timeBucket={timeBucket}
             adsAccount={adsAccount}
             includeThumbnail={includeThumbnail}
