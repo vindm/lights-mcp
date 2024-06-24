@@ -185,15 +185,15 @@ export type VisualizationFocusedAxes = Partial<Record<AxisAssignment, Visualizat
 
 export interface VisualizationFocusedAxesState {
   focusedAxisKeys: VisualizationFocusedAxes;
+  focusedXAxisKey?: any;
+  focusedYAxisKey?: any;
+  focusedSeriesAxisKey?: any;
   setFocusedAxisKeys: React.Dispatch<React.SetStateAction<VisualizationFocusedAxes>>;
   getAxisFocusedKey(axis: AxisAssignment): VisualizationFocusedAxesKey;
   setAxisFocusedKey(axis: AxisAssignment, focusedKey: any): void;
-  disableToolTip: boolean;
-  setDisableToolTip: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const useVisualizationFocusedAxesState = (): VisualizationFocusedAxesState => {
-  const [disableToolTip, setDisableToolTip] = useState(false);
   const [focusedAxisKeys, setFocusedAxisKeys] = useState<VisualizationFocusedAxes>({});
 
   const setAxisFocusedKey = useCallback((axis: AxisAssignment, focusedKey: any) => {
@@ -207,12 +207,17 @@ export const useVisualizationFocusedAxesState = (): VisualizationFocusedAxesStat
     [focusedAxisKeys]
   );
 
+  const focusedXAxisKey = getAxisFocusedKey(AxisAssignment.X);
+  const focusedYAxisKey = getAxisFocusedKey(AxisAssignment.Y);
+  const focusedSeriesAxisKey = getAxisFocusedKey(AxisAssignment.SERIES);
+
   return {
     focusedAxisKeys,
+    focusedXAxisKey,
+    focusedYAxisKey,
+    focusedSeriesAxisKey,
     setFocusedAxisKeys,
     getAxisFocusedKey,
-    setAxisFocusedKey,
-    disableToolTip,
-    setDisableToolTip
+    setAxisFocusedKey
   };
 };

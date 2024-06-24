@@ -1,12 +1,9 @@
 import React from 'react';
 import { Controller } from 'react-hook-form';
 import { NumericValueControl } from '#/src/components/filters/AdBreakdownFilter/controls/NumericValueControl';
-import {
-  PercentageValueControl,
-  PercentageValueController
-} from '#/src/components/filters/AdBreakdownFilter/controls/PercentageValueController';
+import { PercentageValueController } from '#/src/components/filters/AdBreakdownFilter/controls/PercentageValueController';
+import { useModelFields } from '#/src/hooks/useModelFields';
 import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
-import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import { Breakdown } from '#/src/types/Breakdown';
 import { FieldRenderFormat } from '#/src/types/ModelField';
 import { NUMERIC_FORMATS } from '#/src/utils/format/types';
@@ -16,9 +13,9 @@ import { StringValueControl } from './StringValueControl';
 export const ValueController = (props) => {
   const { propertyName, adsAccountId, ...rest } = props;
 
-  const { data: modelFields, isLoading } = useModelFieldsQuery(adsAccountId);
+  const { modelFieldsMap } = useModelFields(adsAccountId);
   const currency = useWorkspaceAdsAccount(adsAccountId)?.currency;
-  const field = modelFields?.find((field) => field.propertyName === propertyName);
+  const field = modelFieldsMap?.get(propertyName);
   const format = field?.renderFormat as FieldRenderFormat;
 
   if (format === FieldRenderFormat.PERCENTAGE) {

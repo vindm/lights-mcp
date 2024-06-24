@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useWhyDidYouUpdate } from '#/packages/ui';
 import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { getMeasurementOptions } from '#/src/components/metrics/utils';
 import {
@@ -11,7 +12,6 @@ import {
   useVisualizationFocusedAxesState
 } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
 import { getVisualizationConfig } from '#/src/hooks/AdBreakdownModel/utils';
-import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import {
@@ -26,7 +26,7 @@ import type { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 
 type VisualizationState = {
-  data: Record<string, any>[];
+  data: AdBreakdownResult['result'];
   keys: string[];
   measurements: string[];
   loadedBreakdown: Breakdown | null;
@@ -38,11 +38,11 @@ type VisualizationState = {
   yAxisColumns?: AdBreakdownSpecsColumn['propertyName'][];
   seriesAxisColumns?: AdBreakdownSpecsColumn['propertyName'][];
   settingsModel: AdBreakdownChartSettingsModel;
-  focusedAxes: VisualizationFocusedAxesState;
   adsAccount?: AdsAccount;
-  modelFieldsMap?: ModelFieldsMap;
   measurementOptions?: MetricsDropdownOption[];
 };
+
+const EMPTY_DATA: AdBreakdownResult['result'] = [];
 
 // intermediate state
 const getState = (model: AdBreakdownModel, type: ChartType) => {
@@ -126,8 +126,11 @@ export const useVisualizationData = (props: {
 
   const [selectedColumns, setSelectedColumns] = useSelectedColumnsState(
     state.yAxisColumns as AdBreakdownSpecsColumn['propertyName'][],
-    (selectedColumns: AdBreakdownSpecsColumn['propertyName'][]) =>
-      model.setVisualizationColumns(selectedColumns, AxisAssignment.Y)
+    useCallback(
+      (selectedColumns: AdBreakdownSpecsColumn['propertyName'][]) =>
+        model.setVisualizationColumns(selectedColumns, AxisAssignment.Y),
+      [model.setVisualizationColumns]
+    )
   );
 
   useEffect(() => {
@@ -145,11 +148,9 @@ export const useVisualizationData = (props: {
     }
   }, [data, model.modelData, type]);
 
-  const focusedAxes = useVisualizationFocusedAxesState();
-
   return {
     ...state,
-    data: prevData.current?.result || [],
+    data: prevData.current?.result || EMPTY_DATA,
     isError,
     isEmpty,
     isEmptyFiltered,
@@ -159,7 +160,6 @@ export const useVisualizationData = (props: {
     result: data,
     selectedColumns,
     setSelectedColumns,
-    settingsModel,
-    focusedAxes
+    settingsModel
   };
 };

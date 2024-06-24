@@ -1,4 +1,3 @@
-import { CalendarIcon } from '@heroicons/react/24/outline';
 import { format } from 'date-fns';
 import React, { useMemo } from 'react';
 import { classNames, formatDateRange } from '#/packages/ui';
@@ -8,7 +7,7 @@ import {
   SummaryItem,
   SummaryItemDiff
 } from '#/src/components/visualizations/Chart/ChartTooltip';
-import { SummaryField, getFieldLabel } from '#/src/components/visualizations/LineChart/utils';
+import { SummaryField } from '#/src/components/visualizations/LineChart/utils';
 import { useModelFields } from '#/src/hooks/useModelFields';
 import { TimeBucket } from '#/src/types/AdBreakdownModel';
 import { FieldRenderFormat } from '#/src/types/ModelField';
@@ -21,7 +20,6 @@ export const LineChartTooltip = (props) => {
     tooltipTop,
     xKey,
     yKey,
-    label,
     series,
     timeBucket,
     colorScale,
@@ -31,7 +29,6 @@ export const LineChartTooltip = (props) => {
   } = props;
 
   const { modelFieldsMap } = useModelFields(adsAccount?.id);
-  const currency = adsAccount?.currency || 'USD';
 
   const prevData = series.find((s) => s.key === tooltipData?.key)?.[tooltipData?.index - 1];
 

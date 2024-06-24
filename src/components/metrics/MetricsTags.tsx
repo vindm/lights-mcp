@@ -1,12 +1,11 @@
 'use client';
 import { XMarkIcon } from '@heroicons/react/20/solid';
-import React from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { Tag, TagGroup, TagGroupProps, TagList } from 'react-aria-components';
 import { Button, MenuKey, Skeleton, Tooltip, classNames } from '#/packages/ui';
 import { MetricCard, getMetricCardDataFromField } from '#/src/components/metrics/MetricCard';
 import { MetricsDropdown, MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { MetricLabel } from '#/src/components/metrics/MetricsList';
-
 export type MeasurementTagsProps = Pick<TagGroupProps, 'selectionMode' | 'onSelectionChange'> & {
   value?: Array<string>;
   selected?: Array<string>;
@@ -28,9 +27,9 @@ export const MetricsTagsPlaceholder = (props) => (
   </div>
 );
 
-export const MetricsTags = (props: MeasurementTagsProps) => {
+export const MetricsTags = React.memo((props: MeasurementTagsProps) => {
   const {
-    value,
+    value: initialValue,
     options,
     readOnly,
     disabled,
@@ -41,23 +40,53 @@ export const MetricsTags = (props: MeasurementTagsProps) => {
     onSelectionChange
   } = props;
 
-  const onChange = (v: any) => {
-    props.onChange(Array.from(v));
-  };
+  const [value, setValue] = useState(initialValue);
 
-  const valueAsSet = new Set<MenuKey>(props.value || []);
-  const valueAsArray = (value || [])
-    .map((v) => {
-      const option = options.find((it) => (typeof it === 'string' ? it === v : it.value === v));
+  if (initialValue !== value) {
+    setValue(initialValue);
+  }
 
-      return option ? { ...option, id: option.value } : null;
-    })
-    .filter(Boolean);
+  const onChange = useCallback(
+    (v: any) => {
+      const value = Array.from(v) as string[];
 
-  const onRemove = (keys: Set<string | number>) => {
-    keys.forEach((key) => valueAsSet.delete(key as string));
-    onChange(Array.from(valueAsSet));
-  };
+      setValue(value);
+      props.onChange(value);
+    },
+    [props.onChange]
+  );
+
+  const valueAsSet = useMemo(() => new Set<MenuKey>(value || []), [value]);
+  const valueAsArray = useMemo(
+    () =>
+      (value || [])
+        .map((v) => {
+          const option = options.find((it) => (typeof it === 'string' ? it === v : it.value === v));
+
+          return option ? { ...option, id: option.value } : null;
+        })
+        .filter(Boolean),
+    [value, options]
+  );
+
+  const onRemove = useCallback(
+    (keys: Set<string | number>) => {
+      keys.forEach((key) => valueAsSet.delete(key as string));
+      onChange(Array.from(valueAsSet));
+    },
+    [valueAsSet, onChange]
+  );
+  //
+  // const onDragEnd = (result) => {
+  //   // dropped outside the list
+  //   if (!result.destination) {
+  //     return;
+  //   }
+  //
+  //   const items = reorder(valueAsArray, result.source.index, result.destination.index);
+  //
+  //   onChange(items);
+  // };
 
   return (
     <TagGroup
@@ -66,14 +95,17 @@ export const MetricsTags = (props: MeasurementTagsProps) => {
       selectionMode={selectionMode}
       onSelectionChange={onSelectionChange}
     >
-      <TagList
-        // key={valueAsArray.map((item) => colorScale?.(item.value as string)).join('')}
-        className='contents'
-        items={valueAsArray}
-      >
+      <TagList className='contents' items={valueAsArray}>
         {(item) => {
           return (
-            <Button key={item.value} size={'sm'} color='tertiary' id={item.value} component={Tag}>
+            <Button
+              key={item.value}
+              size={'sm'}
+              color='tertiary'
+              id={item.value}
+              component={Tag}
+              className={'cursor-default'}
+            >
               <MetricLabel
                 className={'text-black'}
                 data-tooltip-id={`metric-tag-tooltip-${item.value}`}
@@ -98,7 +130,6 @@ export const MetricsTags = (props: MeasurementTagsProps) => {
           );
         }}
       </TagList>
-
       {valueAsArray.map((item) => {
         const metricData =
           item.description &&
@@ -118,7 +149,6 @@ export const MetricsTags = (props: MeasurementTagsProps) => {
           </Tooltip>
         );
       })}
-
       {readOnly ? null : (
         <>
           <MetricsDropdown
@@ -143,6 +173,6 @@ export const MetricsTags = (props: MeasurementTagsProps) => {
       )}
     </TagGroup>
   );
-};
+});
 
 export default MetricsTags;

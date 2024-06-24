@@ -8,18 +8,18 @@ export const compareModelsValue = (modelValue1, modelValue2) => {
       console.log(
         'changed specs',
         key,
-        key === 'visualizations'
+        key === 'visualization'
           ? modelValue1[key].BAR.columns
               .filter(
                 (col, key2) =>
-                  objectHash(modelValue1[key].BAR.columns[key2]) !==
-                  objectHash(modelValue2[key].BAR.columns[key2])
+                  objectHash(modelValue1[key].columns[key2]) !==
+                  objectHash(modelValue2[key].columns[key2])
               )
               .map((col, key2) => [
-                objectHash(modelValue1[key].BAR.columns[key2]),
-                objectHash(modelValue2[key].BAR.columns[key2]),
-                modelValue1[key].BAR.columns[key2],
-                modelValue2[key].BAR.columns[key2]
+                objectHash(modelValue1[key].columns[key2]),
+                objectHash(modelValue2[key].columns[key2]),
+                modelValue1[key].columns[key2],
+                modelValue2[key].columns[key2]
               ])
           : Array.isArray(modelValue1[key])
             ? modelValue1[key]

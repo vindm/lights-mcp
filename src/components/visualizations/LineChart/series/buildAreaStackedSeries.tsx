@@ -3,9 +3,7 @@ import {
   SeriesConfig,
   SeriesPointWithKey
 } from '#/src/components/visualizations/LineChart/types';
-import { hoveredCircleWidth } from '#/src/components/visualizations/LineChart/useLineChartTooltip';
 import { buildSummary } from '#/src/components/visualizations/LineChart/utils';
-import { FieldRenderFormat } from '#/src/types/ModelField';
 
 export const buildAreaStackedSeries = (props: {
   data: any[];

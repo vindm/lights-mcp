@@ -34,9 +34,13 @@ export function ShareReportButton(props: ShareReportButtonProps) {
   useEffect(() => {
     if (copied) {
       // set it back to default state after a while
-      setTimeout(() => {
+      const timeout = setTimeout(() => {
         setCopied(false);
       }, 3000);
+
+      return () => {
+        clearTimeout(timeout);
+      };
     }
   }, [copied]);
 

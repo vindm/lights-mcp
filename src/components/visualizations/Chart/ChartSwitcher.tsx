@@ -29,9 +29,9 @@ export const VIEWS_DECL = {
             <path
               fill='currentColor'
               strokeWidth={3}
-              fill-rule='evenodd'
+              fillRule='evenodd'
               d='M3.75 3a.75.75 0 0 0-1.5 0v14.22a2.53 2.53 0 0 0 2.53 2.53H19a.75.75 0 0 0 0-1.5H4.78a1.03 1.03 0 0 1-1.03-1.03V3Zm4 3a.75.75 0 0 0-1.5 0v9a.75.75 0 0 0 1.5 0V6ZM11 2.25a.75.75 0 0 1 .75.75v12a.75.75 0 0 1-1.5 0V3a.75.75 0 0 1 .75-.75ZM15.75 11a.75.75 0 0 0-1.5 0v4a.75.75 0 0 0 1.5 0v-4Z'
-              clip-rule='evenodd'
+              clipRule='evenodd'
             ></path>
           </svg>
         }
@@ -47,9 +47,9 @@ export const VIEWS_DECL = {
             <path
               strokeWidth={'2'}
               fill='currentColor'
-              fill-rule='evenodd'
+              fillRule='evenodd'
               d='M3 2.25a.75.75 0 0 1 .75.75v14.22a1.03 1.03 0 0 0 1.03 1.03H19a.75.75 0 0 1 0 1.5H4.78a2.53 2.53 0 0 1-2.53-2.53V3A.75.75 0 0 1 3 2.25Zm4 7a.75.75 0 0 1 .75.75v5a.75.75 0 0 1-1.5 0v-5A.75.75 0 0 1 7 9.25ZM7.75 6a.75.75 0 0 0-1.5 0v1a.75.75 0 0 0 1.5 0V6ZM11 8.25a.75.75 0 0 1 .75.75v6a.75.75 0 0 1-1.5 0V9a.75.75 0 0 1 .75-.75ZM11.75 3a.75.75 0 0 0-1.5 0v3a.75.75 0 0 0 1.5 0V3ZM15 13.25a.75.75 0 0 1 .75.75v1a.75.75 0 0 1-1.5 0v-1a.75.75 0 0 1 .75-.75ZM15.75 8a.75.75 0 0 0-1.5 0v3a.75.75 0 0 0 1.5 0V8Z'
-              clip-rule='evenodd'
+              clipRule='evenodd'
             ></path>
           </svg>
         }

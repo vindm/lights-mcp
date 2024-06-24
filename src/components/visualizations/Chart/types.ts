@@ -17,10 +17,11 @@ export interface ChartProps {
   modelFieldsMap?: ModelFieldsMap;
   measurementOptions?: MetricsDropdownOption[];
 
-  data?: AdBreakdownResult;
   isDataEmpty?: boolean;
   isDataError?: boolean;
   isDataLoading?: boolean;
+  isDataSyncCompleted?: boolean;
+  dataSyncPercentage?: number;
 
   width: number;
   height: number;

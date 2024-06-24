@@ -1,8 +1,7 @@
 import React from 'react';
 import { Modal } from '#/packages/ui';
-import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import { AdBreakdownTitle } from '#/src/components/AdBreakdown/AdBreakdownTitle';
+import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { AdCreatives } from './AdCreatives';
 
 export const AdCreativesModal: React.FC<{
@@ -13,9 +12,7 @@ export const AdCreativesModal: React.FC<{
   onClose: () => void;
 }> = (props) => {
   const { disabled, show, model, adBreakdownData, onClose } = props;
-  const modelData = model.modelData;
-
-  const { data: modelFields } = useModelFieldsQuery(modelData.config.adsAccountId);
+  const { modelData, modelFieldsMap } = model;
 
   return (
     <Modal
@@ -27,9 +24,7 @@ export const AdCreativesModal: React.FC<{
         adBreakdownData ? (
           <AdBreakdownTitle
             data={adBreakdownData}
-            breakDownField={modelFields?.find(
-              (field) => field.propertyName === modelData.config.breakdown
-            )}
+            breakDownField={modelFieldsMap?.get(modelData.config.breakdown)}
           />
         ) : null
       }

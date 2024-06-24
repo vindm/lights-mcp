@@ -2,8 +2,8 @@ import { scaleOrdinal } from '@visx/scale';
 import React from 'react';
 import { getDimensionFields } from '#/src/components/filters/AdBreakdownFilter/useAdBreakdownFilters';
 import { accentColorsRange } from '#/src/components/visualizations/Chart/scale/useColorScale';
+import { useModelFields } from '#/src/hooks/useModelFields';
 import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
-import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import { FieldRenderFormat } from '#/src/types/ModelField';
@@ -18,7 +18,7 @@ export const useFilterConditionsLabels = (props: {
 }) => {
   const { value, adsAccountId } = props;
 
-  const { data: modelFields } = useModelFieldsQuery(adsAccountId);
+  const { modelFields } = useModelFields(adsAccountId);
   const currency = useWorkspaceAdsAccount(adsAccountId)?.currency;
 
   const data = value?.conditions?.reduce(

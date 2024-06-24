@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { SelectProps } from '#/packages/ui';
-import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
+import { useModelFields } from '#/src/hooks/useModelFields';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import { ModelFieldType } from '#/src/types/ModelField';
 
@@ -10,7 +10,7 @@ const groupHeaders: Record<string, string> = {
 };
 
 export const useDimensionsOptions = (props: { adsAccountId?: AdsAccount['id'] }) => {
-  const { data: modelFields } = useModelFieldsQuery(props.adsAccountId);
+  const { modelFields } = useModelFields(props.adsAccountId);
 
   const dimensionOptions = useMemo<SelectProps['options']>(() => {
     return (modelFields || [])

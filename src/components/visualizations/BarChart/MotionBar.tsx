@@ -1,4 +1,3 @@
-import { Group } from '@visx/group';
 import { motion } from 'framer-motion';
 import React from 'react';
 import { classNames } from '#/packages/ui';
@@ -19,7 +18,7 @@ export const MotionBar = (props: MotionBarProps) => {
   return (
     <motion.rect
       className={classNames(
-        'transition-[fill] delay-200 duration-300',
+        'transition-[fill] delay-100 duration-300',
         color && `fill-${color}`,
         className
       )}

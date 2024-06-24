@@ -34,10 +34,10 @@ export const useModel = (props: {
   const [workspace] = useWorkspace();
   const { modelFields, modelFieldsMap } = useModelFields(value.config.adsAccountId);
 
-  const model = useMemo<AdBreakdownModelSetters>(
-    () => createModel(setValue, modelFieldsMap),
-    [setValue, modelFieldsMap]
-  );
+  const model = useMemo<AdBreakdownModelSetters>(() => {
+    console.log('createModel');
+    return createModel(setValue, modelFieldsMap);
+  }, [setValue, modelFieldsMap]);
 
   const hashes = useModelHashes(value);
 
@@ -85,7 +85,10 @@ export const useModel = (props: {
         (field) => field.propertyName === value.config.breakdown
       )
     ) {
-      model.setBreakdown(dimensionFields.find((field) => field.visible)?.propertyName);
+      model.setBreakdown(
+        dimensionFields.find((field) => field.visible)?.propertyName ||
+          dimensionFields[0].propertyName
+      );
     }
   }, [modelFields]);
 

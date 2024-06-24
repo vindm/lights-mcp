@@ -21,10 +21,11 @@ export const GalleryChart = (
     width,
     height,
     disabled,
-    data: tableData,
     isDataError,
     isDataEmpty,
     isDataLoading,
+    isDataSyncCompleted,
+    dataSyncPercentage,
     openData,
     openMedia
   } = props;
@@ -81,11 +82,12 @@ export const GalleryChart = (
       showPlaceholder={showPlaceholder}
       selectedRows={selectedRows}
       selectedColumns={selectedColumns}
-      data={tableData}
       adsAccount={adsAccount}
       isDataEmpty={isDataEmpty}
       isDataError={isDataError}
       isDataLoading={isDataLoading}
+      isDataSyncCompleted={isDataSyncCompleted}
+      dataSyncPercentage={dataSyncPercentage}
       settingsModel={settingsModel}
       chartOptions={
         <MeasurementsSelect

@@ -82,8 +82,9 @@ export function useAdBreakdownResultQuery(
   >({
     enabled,
     queryKey,
-    queryFn: ({ queryKey, signal }) =>
-      httpClient
+    queryFn: ({ queryKey, signal }) => {
+      console.log('refetch table', selectedChart);
+      return httpClient
         .post(
           queryKey[3]
             ? getAdBreakdownResultQueryUrlByPublicKey(queryKey[1])
@@ -97,10 +98,13 @@ export function useAdBreakdownResultQuery(
           }
 
           return res;
-        }),
+        });
+    },
     refetchInterval: opts?.refetchInterval || 300000,
     refetchOnWindowFocus: opts?.refetchOnWindowFocus
   });
+
+  console.log('refetchInterval table', selectedChart, opts?.refetchInterval || 300000);
 
   const lastData = useRef(query.data);
 

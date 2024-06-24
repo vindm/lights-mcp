@@ -1,6 +1,6 @@
 import { scaleBand } from '@visx/scale';
 import { ScaleLinear, ScaleLogarithmic } from 'd3-scale';
-import React, { useCallback, useContext, useDeferredValue, useMemo } from 'react';
+import React, { useContext, useMemo } from 'react';
 import { BarChartBody } from '#/src/components/visualizations/BarChart/BarChartBody';
 import { BarChartSeriesAxisBottom } from '#/src/components/visualizations/BarChart/BarChartSeriesAxisBottom';
 import { usePlaceholder } from '#/src/components/visualizations/BarChart/usePlaceholder';
@@ -15,9 +15,10 @@ import { ChartYAxis } from '#/src/components/visualizations/Chart/ChartYAxis';
 import { createYScale } from '#/src/components/visualizations/Chart/scale/createYScale';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
-import { VisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
 import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
+import { useModelFields } from '#/src/hooks/useModelFields';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 
@@ -34,16 +35,18 @@ export const BarChartLayout = (
       | 'yAxisColumns'
       | 'adsAccount'
       | 'settingsModel'
-    > &
-    Pick<VisualizationFocusedAxesState, 'getAxisFocusedKey' | 'setAxisFocusedKey'> & {
+    > & {
       stacked?: boolean;
       colorScale: (key: string, index?: number) => string;
       xColorScale: (key: string, index?: number) => string;
+      focusedSeriesAxisKey?: string;
+      setFocusedSeriesAxisKey(key?: string | null): void;
+      focusedXAxisKey?: string;
+      setFocusedXAxisKey(key?: string | null): void;
     }
 ) => {
   const {
     data: loadedData,
-    modelFieldsMap,
     settingsModel,
     showPlaceholder,
     stacked,
@@ -60,26 +63,30 @@ export const BarChartLayout = (
     xColorScale,
     openData,
     openMedia,
-    getAxisFocusedKey,
-    setAxisFocusedKey
+
+    focusedSeriesAxisKey,
+    setFocusedSeriesAxisKey,
+    focusedXAxisKey,
+    setFocusedXAxisKey
   } = props;
 
-  const xKey = (xAxisColumns?.[0] || loadedBreakdown) as Breakdown;
-
   const { disableToolTip } = useContext(ChartContext);
+
+  const { modelFieldsMap } = useModelFields(adsAccount?.id);
+  const xKey = (xAxisColumns?.[0] || loadedBreakdown) as Breakdown;
 
   const placeholder = usePlaceholder({
     count:
       selectedRows?.length ||
       Math.min(
         countAdId || Infinity,
-        visualizationConfigs[ChartType.BAR].axes[AxisAssignment.Y].limit ?? Infinity
+        visualizationConfigs[ChartType.BAR]?.axes[AxisAssignment.Y].limit ?? Infinity
       ),
     breakdown: xKey,
     yAxisColumns
   });
 
-  const data = (showPlaceholder ? placeholder.data : loadedData) as Record<string, any>[];
+  const data = (showPlaceholder ? placeholder.data : loadedData) as AdBreakdownResult['result'];
   const keys = showPlaceholder ? placeholder.keys : yAxisColumns;
 
   const yAxesSettings = settingsModel.modelValue[AxisAssignment.Y];
@@ -89,7 +96,10 @@ export const BarChartLayout = (
   const y2AxisSettings = settingsModel.modelValue[AxisAssignment.Y]?.[1];
 
   const barKeyGroups = useMemo<string[][]>(
-    () => (yAxesSettings?.[0] ? getKeyGroups(yAxesSettings, stacked) : keys.map((k) => [k])),
+    () =>
+      yAxesSettings?.[0]
+        ? (getKeyGroups(yAxesSettings, stacked) as string[][])
+        : keys?.map((k) => [k]) || [],
     [stacked, yAxesSettings, keys]
   );
 
@@ -105,6 +115,7 @@ export const BarChartLayout = (
 
   const margin = {
     top: firstYLeftAxisKey || firstYRightAxisKey ? 54 : 42,
+    bottom: 0,
     left: firstYLeftAxisKey ? 45 : 0,
     right: firstYRightAxisKey ? 45 : 0
   };
@@ -115,11 +126,13 @@ export const BarChartLayout = (
     width - margin.left - margin.right
   );
 
-  margin.bottom = includeThumbnail
-    ? 96 -
-      ([Breakdown.AD_ID, Breakdown.CREATIVE_ID].includes(loadedBreakdown) ? 15 : 0) +
-      (xMax > width ? 20 : 0)
-    : 50;
+  margin.bottom =
+    (includeThumbnail
+      ? 96 -
+        (loadedBreakdown && [Breakdown.AD_ID, Breakdown.CREATIVE_ID].includes(loadedBreakdown)
+          ? 15
+          : 0)
+      : 50) + (xMax > width ? 20 : 0);
 
   const yMax = height - margin.top - margin.bottom;
 
@@ -178,22 +191,6 @@ export const BarChartLayout = (
     [data, xKey]
   );
 
-  const focusedSeriesAxisKey = useDeferredValue(getAxisFocusedKey(AxisAssignment.SERIES));
-  const setFocusedSeriesAxisKey = useCallback(
-    (focusedKey: any) => {
-      setAxisFocusedKey(AxisAssignment.SERIES, focusedKey);
-    },
-    [setAxisFocusedKey]
-  );
-
-  const focusedXAxisKey = getAxisFocusedKey(AxisAssignment.X);
-  const setFocusedXAxisKey = useCallback(
-    (focusedKey: any) => {
-      setAxisFocusedKey(AxisAssignment.X, focusedKey);
-    },
-    [setAxisFocusedKey]
-  );
-
   return (
     <div className={'flex w-full overflow-hidden relative z-30'}>
       {leftAxisConfigs.slice(0, 1).map((keyGroup) => {
@@ -247,8 +244,9 @@ export const BarChartLayout = (
           top={margin.top}
           width={xMax}
           height={height - margin.bottom}
+          adsAccountId={adsAccount?.id}
           data={data}
-          keys={keys}
+          keys={keys as string[]}
           keyGroups={barKeyGroups}
           xKey={xKey}
           yMax={yMax}
@@ -265,9 +263,6 @@ export const BarChartLayout = (
           setFocusedXAxisKey={setFocusedXAxisKey}
           showPlaceholder={showPlaceholder}
           includeThumbnail={includeThumbnail}
-          disableToolTip={disableToolTip}
-          adsAccountId={adsAccount?.id}
-          modelFieldsMap={modelFieldsMap}
           openData={openData}
         />
 

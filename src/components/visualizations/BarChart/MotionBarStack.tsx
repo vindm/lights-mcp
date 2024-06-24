@@ -1,13 +1,10 @@
 import { Group } from '@visx/group';
 import { AnimatePresence, motion } from 'framer-motion';
 import React from 'react';
-import { classNames } from '#/packages/ui';
-import {
-  BarLabel,
-  MotionBar,
-  MotionBarProps
-} from '#/src/components/visualizations/BarChart/MotionBar';
+import { BarLabel, MotionBar } from '#/src/components/visualizations/BarChart/MotionBar';
 import { MotionBarClipPath } from '#/src/components/visualizations/BarChart/MotionBarClipPath';
+import { Bar } from '#/src/components/visualizations/BarChart/series/useBarGroups';
+import { ColorScale } from '#/src/components/visualizations/utils';
 
 interface MotionBarStackProps {
   index: number;
@@ -18,7 +15,8 @@ interface MotionBarStackProps {
   height: number;
   label?: string | number;
   loading?: boolean;
-  bars: MotionBarProps[];
+  bars: Bar[];
+  colorScale: ColorScale;
   className?: string;
 }
 
@@ -34,6 +32,7 @@ export const MotionBarStack: React.FC<MotionBarStackProps> = (props) => {
     label,
     bars,
     loading,
+    colorScale,
     focusedXAxisKey,
     setFocusedXAxisKey,
     ...rest
@@ -75,7 +74,7 @@ export const MotionBarStack: React.FC<MotionBarStackProps> = (props) => {
                   yMax={yMax}
                   index={(index + 1) * (barIndex + 1)}
                   className={`bar group-hover/bars:drop-shadow-[0_1px_1px_rgba(0,0,0,0.15)]`}
-                  color={bar.color}
+                  color={colorScale(bar.key, barIndex)}
                   width={bar.width}
                   height={bar.height}
                   radius={0}
@@ -86,11 +85,7 @@ export const MotionBarStack: React.FC<MotionBarStackProps> = (props) => {
                     <motion.line
                       key={`${bar.index}-separator`}
                       initial={{
-                        stroke: 'transparent',
-                        x1: bar.x,
-                        x2: bar.x + bar.width,
-                        y1: bar.y + bar.height,
-                        y2: bar.y + bar.height
+                        stroke: 'transparent'
                       }}
                       animate={{
                         stroke: 'white',
@@ -100,11 +95,7 @@ export const MotionBarStack: React.FC<MotionBarStackProps> = (props) => {
                         y2: bar.y + bar.height
                       }}
                       exit={{
-                        stroke: 'transparent',
-                        x1: bar.x,
-                        x2: bar.x + bar.width,
-                        y1: bar.y + bar.height,
-                        y2: bar.y + bar.height
+                        stroke: 'transparent'
                       }}
                     />
                   )}

@@ -60,7 +60,7 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
         />
       </div>
 
-      {width && !loading ? null : (
+      {!width || loading ? (
         <ChartLayout
           isLoading={true}
           isInitialLoading={isSSR}
@@ -69,7 +69,7 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
           style={{ width: '100%' }}
           adsAccount={model.adsAccount}
         />
-      )}
+      ) : null}
 
       {width ? (
         <AdBreakdownReportSidebar

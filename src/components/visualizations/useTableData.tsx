@@ -32,8 +32,6 @@ export const useTableData = (props: {
     keepPreviousData: true
   });
 
-  console.log('refetch table', !prevData.current || prevData.current.completed ? undefined : 10000);
-
   useEffect(() => {
     if (isLoading || (!data && !isError) || (model.modelData.pagination.pageNumber || 0) > 0) {
       return;
@@ -60,7 +58,10 @@ export const useTableData = (props: {
 
     if (
       !(model.modelData.config?.selectedRows?.length === 0 && nextSelectedRows.length === 0) &&
-      !(nextSelectedRows.join(' | ') === model.modelData.config?.selectedRows?.join(' | '))
+      !(
+        [...nextSelectedRows].sort().join(' | ') ===
+        [...(model.modelData.config?.selectedRows || [])].sort()?.join(' | ')
+      )
     ) {
       lastResponseItems.current = nextSelectedRows?.join(' | ');
       model.setSelectedRows(nextSelectedRows);

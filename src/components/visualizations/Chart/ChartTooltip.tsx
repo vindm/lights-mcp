@@ -8,7 +8,7 @@ import { formatValueShort } from '#/src/utils/format/formatValueShort';
 
 export type ChartTooltipProps = TooltipProps & {
   breakdownField?: ModelField;
-  breakDown: string;
+  breakDown?: string;
   adsCount?: number;
   thumbnailUrl?: string;
   includeThumbnail?: boolean;

@@ -1,11 +1,7 @@
 import React from 'react';
-import { BarChartLayout } from '#/src/components/visualizations/BarChart/BarChartLayout';
-import { ChartLayout } from '#/src/components/visualizations/Chart/ChartLayout';
+import { BarChartWrapper } from '#/src/components/visualizations/BarChart/BarChartWrapper';
 import type { ChartProps } from '#/src/components/visualizations/Chart/types';
-import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import { MeasurementsSelect } from './MeasurementsSelect';
-import { AxesSettings } from '../Chart/settings/AxisSettings';
 import { useVisualizationData } from '../useVisualizationData';
 
 export const BarChart = (
@@ -17,10 +13,11 @@ export const BarChart = (
   const {
     id,
     model,
-    data: tableData,
     isDataEmpty,
     isDataError,
     isDataLoading,
+    isDataSyncCompleted,
+    dataSyncPercentage,
     countAdId,
     width,
     height,
@@ -46,9 +43,7 @@ export const BarChart = (
     selectedColumns,
     setSelectedColumns,
     settingsModel,
-    focusedAxes,
     adsAccount,
-    modelFieldsMap,
     measurementOptions
   } = useVisualizationData({
     model,
@@ -56,74 +51,42 @@ export const BarChart = (
   });
 
   const { modelData, setChartType } = model;
-
-  const modelColumns = modelData.columns;
   const selectedVisualization = modelData.config.selectedVisualization;
 
-  const { rowColorScale, columnColorScale } = useVisualizationColorScales({
-    selectedRows,
-    modelColumns,
-    showPlaceholder,
-    getAxisFocusedKey: focusedAxes.getAxisFocusedKey,
-    selectedVisualization
-  });
-
   return (
-    <ChartLayout
+    <BarChartWrapper
+      id={id}
       width={width}
       height={height}
-      className='flex overflow-x-hidden overflow-y-hidden'
-      selectedChartType={selectedVisualization}
-      isLoading={isLoading}
-      isProcessing={isProcessing}
+      countAdId={countAdId}
+      stacked={stacked}
+      adsAccount={adsAccount}
+      settingsModel={settingsModel}
+      allColumns={modelData.columns}
+      data={data}
       isError={isError}
       isEmpty={isEmpty}
       isEmptyFiltered={isEmptyFiltered}
-      selectedRows={selectedRows}
-      selectedColumns={selectedColumns}
-      data={tableData}
-      adsAccount={adsAccount}
+      isLoading={isLoading}
+      isProcessing={isProcessing}
       isDataEmpty={isDataEmpty}
       isDataError={isDataError}
       isDataLoading={isDataLoading}
+      isDataSyncCompleted={isDataSyncCompleted}
+      dataSyncPercentage={dataSyncPercentage}
+      loadedBreakdown={loadedBreakdown}
+      showPlaceholder={showPlaceholder}
+      includeThumbnail={includeThumbnail}
+      xAxisColumns={xAxisColumns}
+      yAxisColumns={yAxisColumns}
+      selectedRows={selectedRows}
+      selectedColumns={selectedColumns}
+      setSelectedColumns={setSelectedColumns}
       setChartType={setChartType}
-      settingsModel={settingsModel}
-      settingsComponent={AxesSettings}
-      disableToolTip={focusedAxes.disableToolTip}
-      setDisableToolTip={focusedAxes.setDisableToolTip}
-      chartOptions={
-        <MeasurementsSelect
-          allColumns={modelColumns}
-          value={selectedColumns}
-          options={measurementOptions}
-          onChange={(v) => setSelectedColumns(v as string[])}
-          colorScale={columnColorScale}
-        />
-      }
-    >
-      <BarChartLayout
-        id={id}
-        data={data}
-        stacked={stacked}
-        settingsModel={settingsModel}
-        modelFieldsMap={modelFieldsMap}
-        adsAccount={adsAccount}
-        showPlaceholder={showPlaceholder}
-        width={width}
-        height={height}
-        countAdId={countAdId}
-        loadedBreakdown={loadedBreakdown}
-        includeThumbnail={includeThumbnail}
-        xAxisColumns={xAxisColumns}
-        yAxisColumns={yAxisColumns}
-        selectedRows={selectedRows}
-        colorScale={columnColorScale}
-        xColorScale={rowColorScale}
-        openData={openData}
-        openMedia={openMedia}
-        getAxisFocusedKey={focusedAxes.getAxisFocusedKey}
-        setAxisFocusedKey={focusedAxes.setAxisFocusedKey}
-      />
-    </ChartLayout>
+      selectedVisualization={selectedVisualization}
+      measurementOptions={measurementOptions}
+      openData={openData}
+      openMedia={openMedia}
+    />
   );
 };

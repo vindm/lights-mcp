@@ -1,5 +1,4 @@
-import React, { useMemo } from 'react';
-import { getMeasurementOptions } from '#/src/components/metrics/utils';
+import React from 'react';
 import { AdBreakdownTable } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTable';
 import { BarChart } from '#/src/components/visualizations/BarChart/BarChart';
 import { BarChartStacked } from '#/src/components/visualizations/BarChart/BarChartStacked';
@@ -21,7 +20,7 @@ export const ReportVisualizations: React.FC<{
   countAdId?: number;
   openData?: (data: any) => void;
   openMedia?: (data: any) => void;
-}> = React.memo((props) => {
+}> = (props) => {
   const {
     id,
     model,
@@ -33,9 +32,6 @@ export const ReportVisualizations: React.FC<{
     openData,
     openMedia
   } = props;
-
-  const modelFields = model.modelFields;
-  const measurementOptions = useMemo(() => getMeasurementOptions(modelFields), [modelFields]);
 
   const { data, isError, isLoading, selectedRowsLimit, selectedColumnsLimit } = useTableData({
     model,
@@ -50,11 +46,12 @@ export const ReportVisualizations: React.FC<{
         <AdBreakdownVisualization
           id={id}
           model={model}
-          measurementOptions={measurementOptions}
           data={data}
           isDataEmpty={isEmpty}
           isDataError={isError}
           isDataLoading={isLoading}
+          isDataSyncCompleted={data?.completed}
+          dataSyncPercentage={data?.percentage}
           width={width}
           height={height}
           disabled={disabled}
@@ -64,11 +61,10 @@ export const ReportVisualizations: React.FC<{
         />
       )}
 
-      <div className='mt-6 -mr-4 lg:-mr-10 overflow-hidden'>
+      <div className='mt-6 -mr-4 lg:-mr-10 overflow-hidden hover:relative z-40'>
         <AdBreakdownTable
           id={id}
           model={model}
-          measurementOptions={measurementOptions}
           data={data}
           isError={isError}
           isLoading={isLoading}
@@ -83,7 +79,7 @@ export const ReportVisualizations: React.FC<{
       </div>
     </div>
   );
-});
+};
 
 const visualizationByType: Record<ChartType, any> = {
   [ChartType.BAR]: BarChart,

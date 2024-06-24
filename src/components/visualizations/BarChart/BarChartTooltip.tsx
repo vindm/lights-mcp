@@ -1,21 +1,17 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useContext, useMemo } from 'react';
 import { classNames } from '#/packages/ui';
-import { MetricsList, MetricsListItem } from '#/src/components/metrics/MetricsList';
-import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
+import { MetricsList } from '#/src/components/metrics/MetricsList';
+import { BarGroup } from '#/src/components/visualizations/BarChart/series/useBarGroups';
 import { ColorScale } from '#/src/components/visualizations/utils';
 import { useModelFields } from '#/src/hooks/useModelFields';
+import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import { FieldRenderFormat } from '#/src/types/ModelField';
-import {
-  ChartTooltip,
-  ChartTooltipProps,
-  SummaryItem,
-  SummaryItemDiff
-} from '../Chart/ChartTooltip';
+import { ChartTooltip, SummaryItem, SummaryItemDiff } from '../Chart/ChartTooltip';
 
-export interface BarChartTooltipData extends Omit<ChartTooltipProps, 'children'> {
-  barGroup: { bars: { key: string }[] };
+export interface BarChartTooltipData {
+  barGroup: BarGroup;
 }
 
 const Summary = (props) => {
@@ -54,6 +50,8 @@ const Summary = (props) => {
 
 export const BarChartTooltip: React.FC<{
   adsAccount?: AdsAccount;
+  data: AdBreakdownResult['result'];
+  xKey: string;
   isOpen: boolean;
   includeThumbnail?: boolean;
   shouldIncludeThumbnail?: boolean;
@@ -61,27 +59,33 @@ export const BarChartTooltip: React.FC<{
   xColorScale: ColorScale;
   tooltipLeft: number;
   tooltipTop: number;
-  tooltipData?: BarChartTooltipData;
+  barGroup?: BarChartTooltipData['barGroup'];
   focusedKey?: any;
 }> = (props) => {
   const {
     isOpen,
     tooltipLeft,
     tooltipTop,
-    tooltipData,
+    data,
+    barGroup = {} as BarGroup,
     adsAccount,
     colorScale,
     xColorScale,
-    includeThumbnail,
     shouldIncludeThumbnail,
+    xKey,
     focusedKey
   } = props;
 
   const { modelFieldsMap } = useModelFields(adsAccount?.id);
 
+  const { countAdId, thumbnailUrl } = data?.[barGroup?.index] || {};
+
+  const breakDown = data[barGroup?.index]?.[xKey];
+  const breakdownField = modelFieldsMap?.get(xKey);
+
   const items = useMemo(
     () =>
-      tooltipData?.barGroup?.barStacks
+      barGroup?.barStacks
         ?.map((stack) => stack.bars)
         .flat()
         .map((bar, i, arr) => ({
@@ -95,14 +99,14 @@ export const BarChartTooltip: React.FC<{
                   bar={bar}
                   field={modelFieldsMap?.get(bar.key)}
                   focusedKey={focusedKey}
-                  diffFromTotal={tooltipData?.barGroup.summary.totals[bar.key]}
-                  diffFromAverage={tooltipData?.barGroup.summary.averages[bar.key]}
+                  diffFromTotal={barGroup.summary.totals[bar.key]}
+                  diffFromAverage={barGroup.summary.averages[bar.key]}
                 />
               ) : null}
             </AnimatePresence>
           )
         })),
-    [tooltipData?.barGroup, modelFieldsMap, focusedKey]
+    [barGroup, modelFieldsMap, focusedKey]
   );
 
   return (
@@ -113,9 +117,10 @@ export const BarChartTooltip: React.FC<{
       isOpen={isOpen}
       position={{ x: tooltipLeft, y: tooltipTop }}
       includeThumbnail={shouldIncludeThumbnail}
-      breakDown={tooltipData?.breakDown}
-      adsCount={tooltipData?.adsCount}
-      thumbnailUrl={tooltipData?.thumbnailUrl}
+      breakDown={breakDown}
+      breakdownField={breakdownField}
+      adsCount={countAdId}
+      thumbnailUrl={thumbnailUrl}
       colorScale={xColorScale}
     >
       <MetricsList

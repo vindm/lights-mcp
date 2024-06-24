@@ -1,11 +1,13 @@
 import {
   Dispatch,
   SetStateAction,
+  useCallback,
   useDeferredValue,
   useEffect,
   useState,
   useTransition
 } from 'react';
+import { useWhyDidYouUpdate } from '#/packages/ui';
 import { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 
 export type UseSelectedColumnsState = [
@@ -27,7 +29,9 @@ export const useSelectedColumnsState = (
       [...(initialSelectedColumns || [])].sort().join('_') !==
       [...(selectedColumns || [])].sort().join('_')
     ) {
-      startTransition(() => onChange(selectedColumns));
+      console.log('useSelectedColumnsState', 'startTransition');
+      // startTransition(() => onChange(selectedColumns));
+      onChange(selectedColumns);
     }
   }, [selectedColumns]);
 
@@ -36,6 +40,7 @@ export const useSelectedColumnsState = (
       [...(initialSelectedColumns || [])].sort().join('_') !==
       [...(selectedColumns || [])].sort().join('_')
     ) {
+      console.log('useSelectedColumnsState', 'initial', initialSelectedColumns, selectedColumns);
       setSelectedColumns(initialSelectedColumns);
     }
   }, [initialSelectedColumns]);

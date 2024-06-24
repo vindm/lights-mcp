@@ -4,7 +4,7 @@ import {
   formatPercentageValue,
   parsePercentageValue
 } from '#/src/components/filters/AdBreakdownFilter/controls/PercentageValueController';
-import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
+import { useModelFields } from '#/src/hooks/useModelFields';
 import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownSpecsFilterCondition } from '#/src/types/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/AdsAccount';
@@ -113,7 +113,7 @@ export const useAdBreakdownFilters = (props: {
 }) => {
   const { value, adsAccountId, onChange } = props;
 
-  const { data: modelFields, isLoading } = useModelFieldsQuery(adsAccountId);
+  const { modelFields, isLoading } = useModelFields(adsAccountId);
 
   const adBreakdownFiltersDefaultValue = getAdBreakdownFiltersDefaultValue(modelFields);
 

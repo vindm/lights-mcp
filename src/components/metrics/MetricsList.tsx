@@ -1,15 +1,14 @@
 import { LayoutGroup, motion } from 'framer-motion';
 import React from 'react';
 import { Skeleton, classNames } from '#/packages/ui';
-import { ModelFieldsMap, useModelFields } from '#/src/hooks/useModelFields';
-import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
+import { useModelFields } from '#/src/hooks/useModelFields';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import { FieldRenderFormat, ModelField } from '#/src/types/ModelField';
 import { formatValueFull } from '#/src/utils/format/formatValueFull';
 
 export const MetricsList: React.FC<{
   size?: MetricsListItem['size'];
-  adsAccount: AdsAccount;
+  adsAccount?: AdsAccount;
   loading?: boolean;
   items: { key: string; value: any }[];
   colorScale?: (key: string, index?: number) => string;
@@ -28,7 +27,7 @@ export const MetricsList: React.FC<{
     ListItem = MetricsListItem
   } = props;
 
-  const { modelFieldsMap } = useModelFields(adsAccount.id);
+  const { modelFieldsMap } = useModelFields(adsAccount?.id);
 
   return (
     <div className={classNames(className, 'flex flex-col')}>
@@ -95,7 +94,7 @@ export const MetricsListItem: React.FC<MetricsListItem> = (props) => {
         <MetricLabel
           size={size}
           className={classNames(
-            'grow whitespace-nowrap truncate',
+            'grow whitespace-nowrap truncate transition-all delay-50 duration-200',
             focused ? 'font-semibold' : 'font-medium',
             !focusedKey || focused ? 'text-gray-900' : 'text-gray-400'
           )}

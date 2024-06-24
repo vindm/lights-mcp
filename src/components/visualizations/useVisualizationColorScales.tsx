@@ -1,19 +1,17 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback } from 'react';
 import {
   useColumnsColorScale,
   useRowsColorScale
 } from '#/src/components/visualizations/Chart/scale/useColorScale';
 import { ColorScale } from '#/src/components/visualizations/utils';
-import { NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
 import { VisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
 import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
 import { AdBreakdownSpecsColumn, AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 
 export const useVisualizationColorScales = (props: {
-  modelColumns: AdBreakdownSpecsColumn[];
   selectedRows?: string[];
-  // selectedColumns?: string[];
+  selectedColumns?: string[];
   selectedVisualization: ChartType;
   showPlaceholder?: boolean;
   useColumnsBaseColor?: boolean;
@@ -24,21 +22,21 @@ export const useVisualizationColorScales = (props: {
   const config = visualizationConfigs[props.selectedVisualization];
 
   const {
-    modelColumns,
     selectedRows,
+    selectedColumns,
     showPlaceholder,
     rowAxis = config.rowAxis || AxisAssignment.SERIES,
     columnAxis = config.columnAxis || AxisAssignment.X,
     getAxisFocusedKey
   } = props;
 
-  const selectedColumns = useMemo(
-    () =>
-      modelColumns
-        .filter((c) => !NOT_MEASURABLE_MODEL_FIELDS.includes(c.propertyName))
-        .map((c) => c.propertyName),
-    [modelColumns]
-  );
+  // const selectedColumns = useMemo(
+  //   () =>
+  //     modelColumns
+  //       .filter((c) => !NOT_MEASURABLE_MODEL_FIELDS.includes(c.propertyName))
+  //       .map((c) => c.propertyName),
+  //   [modelColumns]
+  // );
 
   const rowColorScale = useRowsColorScale({
     rows: selectedRows,
@@ -75,7 +73,7 @@ export const useVisualizationColorScales = (props: {
         return color;
       }
 
-      return `${color}/20`;
+      return `${color}/30`;
     },
     [columnColorScale, focusedColumnKey, config.useColumnsBaseColor]
   );

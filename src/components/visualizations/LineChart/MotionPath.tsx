@@ -41,22 +41,22 @@ export function MotionAreaPath<Datum>({
   return <MotionPath {...rest} d={dataPath} />;
 }
 
+const defaultInitial = { pathLength: 0 };
+const defaultAnimate = { pathLength: 1 };
+
 export function MotionPath<Datum>({
   d,
   color,
   strokeWidth,
   className,
-  initial = { pathLength: 0 },
-  animate = { pathLength: 1 },
+  initial = defaultInitial,
+  animate = defaultAnimate,
   exit = initial,
   ...restProps
 }) {
   return (
     <motion.path
       d={d}
-      transition={{
-        duration: 0.3
-      }}
       initial={initial}
       animate={animate}
       exit={exit}

@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useTransition } from 'react';
+import { Key } from 'react-aria-components';
 import { Select } from '#/packages/ui';
 import {
   AdBreakdownModel,
@@ -23,31 +24,22 @@ const timeBucketOptions = [
 ];
 
 export const TimeBucketSelect: React.FC<{
-  model: AdBreakdownModel;
-  seriesColumn?: AdBreakdownSpecsColumn;
+  value?: TimeBucket | null;
+  onChange: (value: TimeBucket | null) => void;
 }> = (props) => {
-  const { model, seriesColumn } = props;
+  const { value, onChange } = props;
+  const [_, startTransition] = useTransition();
 
-  const [timeBucket, setTimeBucket] = useState(seriesColumn?.timeBucket || TimeBucket.DAILY);
+  const [timeBucket, setTimeBucket] = useState(value || TimeBucket.DAILY);
 
-  const handleChange = (timeBucket: TimeBucket) => {
-    setTimeBucket(timeBucket);
+  if (timeBucket !== value) {
+    setTimeBucket(value || TimeBucket.DAILY);
+  }
 
-    seriesColumn &&
-      model.setVisualizationColumns(
-        [
-          {
-            ...seriesColumn,
-            timeBucket: timeBucket
-          }
-        ],
-        AxisAssignment.X
-      );
+  const handleChange = (timeBucket: Key) => {
+    setTimeBucket(timeBucket as TimeBucket);
+    startTransition(() => onChange(timeBucket as TimeBucket));
   };
-
-  useEffect(() => {
-    setTimeBucket(seriesColumn?.timeBucket || TimeBucket.DAILY);
-  }, [seriesColumn?.timeBucket]);
 
   return <Select value={timeBucket} options={timeBucketOptions} onChange={handleChange} />;
 };

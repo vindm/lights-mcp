@@ -1,11 +1,10 @@
 'use client';
 import { useSearchParams } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { classNames, useResizableElement } from '#/packages/ui';
 import { MobileHeader } from '#/src/components/Page/PageLayout/MobileHeader';
 import { PageMain } from '#/src/components/Page/PageLayout/PageMain';
 import { DesktopSidebar } from '../Sidebar/DesktopSidebar';
-import { MobileSidebar } from '../Sidebar/MobileSidebar';
 
 interface PageLayoutProps {
   children: React.ReactNode;
@@ -45,6 +44,15 @@ export default function PageLayout(props: PageLayoutProps) {
     cookieKey: 'nav-sidebar-width'
   });
 
+  const contextValue = useMemo(
+    () => ({
+      sidebarWidth: width,
+      sidebarOpen,
+      setSidebarOpen
+    }),
+    [width, sidebarOpen, setSidebarOpen]
+  );
+
   useEffect(() => {
     if (sidebarOpen) {
       document.body.classList.add('no-scroll');
@@ -54,13 +62,7 @@ export default function PageLayout(props: PageLayoutProps) {
   }, [sidebarOpen]);
 
   return (
-    <LayoutContext.Provider
-      value={{
-        sidebarWidth: width,
-        sidebarOpen,
-        setSidebarOpen
-      }}
-    >
+    <LayoutContext.Provider value={contextValue}>
       <div className={'h-screen'}>
         {desktopSidebar ? (
           <div

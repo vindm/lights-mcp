@@ -1,14 +1,10 @@
 'use client';
 import React, { useCallback } from 'react';
 import { MenuKey } from '#/packages/ui';
-import { AxesSettings } from '#/src/components/visualizations/Chart/settings/AxisSettings';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
-import { LineChartLayout } from '#/src/components/visualizations/LineChart/LineChartLayout';
-import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
+import { LineChartWrapper } from '#/src/components/visualizations/LineChart/LineChartWrapper';
 import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
-import { TimeBucketSelect } from './/TimeBucketSelect';
-import { MeasurementSelect } from './MeasurementSelect';
-import { ChartLayout } from '../Chart/ChartLayout';
+import { AxisAssignment, TimeBucket } from '#/src/types/AdBreakdownModel';
 import { useVisualizationData } from '../useVisualizationData';
 
 export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked?: boolean }) => {
@@ -22,10 +18,11 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     countAdId,
     stacked,
     disabled,
-    data: tableData,
     isDataEmpty,
     isDataError,
-    isDataLoading
+    isDataLoading,
+    isDataSyncCompleted,
+    dataSyncPercentage
   } = props;
 
   const {
@@ -46,9 +43,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     selectedColumns,
     setSelectedColumns,
     settingsModel,
-    focusedAxes,
     adsAccount,
-    modelFieldsMap,
     measurementOptions
   } = useVisualizationData({
     model,
@@ -61,16 +56,9 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
   const xColumn = visualization.columns.find(
     (column) => column.propertyName === xAxisColumns?.[0]
   ) as AdBreakdownSpecsColumn;
+  const timeBucket = xColumn?.timeBucket;
 
-  const { rowColorScale, columnColorScale } = useVisualizationColorScales({
-    selectedRows,
-    modelColumns: model.modelData.columns,
-    showPlaceholder,
-    getAxisFocusedKey: focusedAxes.getAxisFocusedKey,
-    selectedVisualization
-  });
-
-  const handleSelectMeasurement = useCallback(
+  const handleMeasurementChange = useCallback(
     (menuKey?: MenuKey) => {
       setSelectedColumns((selectedColumns) =>
         Array.from(
@@ -81,68 +69,57 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     [selectedColumns, setSelectedColumns]
   );
 
+  const handleTimeBucketChange = useCallback(
+    (timeBucket: TimeBucket | null) =>
+      xColumn &&
+      model.setVisualizationColumns(
+        [
+          {
+            ...xColumn,
+            timeBucket
+          }
+        ],
+        AxisAssignment.X
+      ),
+    [model.setVisualizationColumns]
+  );
+
   return (
-    <ChartLayout
+    <LineChartWrapper
+      id={id}
       width={width}
       height={height}
-      className='overflow-x-auto overflow-y-hidden'
-      selectedChartType={selectedVisualization}
+      countAdId={countAdId}
+      stacked={stacked}
+      data={data}
       isLoading={isLoading}
       isProcessing={isProcessing}
       isError={isError}
       isEmpty={isEmpty}
       isEmptyFiltered={isEmptyFiltered}
-      selectedRows={selectedRows}
-      selectedColumns={selectedColumns}
-      data={tableData}
-      adsAccount={adsAccount}
       isDataEmpty={isDataEmpty}
       isDataError={isDataError}
       isDataLoading={isDataLoading}
-      setChartType={setChartType}
+      isDataSyncCompleted={isDataSyncCompleted}
+      dataSyncPercentage={dataSyncPercentage}
+      showPlaceholder={showPlaceholder}
+      loadedBreakdown={loadedBreakdown}
+      includeThumbnail={includeThumbnail}
+      xAxisColumns={xAxisColumns}
+      yAxisColumns={yAxisColumns}
+      seriesAxisColumns={seriesAxisColumns}
+      selectedRows={selectedRows}
+      selectedColumns={selectedColumns}
+      selectedVisualization={selectedVisualization}
       settingsModel={settingsModel}
-      settingsComponent={AxesSettings}
-      disableToolTip={focusedAxes.disableToolTip}
-      setDisableToolTip={focusedAxes.setDisableToolTip}
-      chartOptions={
-        <div className={'flex flex-1 items-center justify-start gap-x-2'}>
-          <MeasurementSelect
-            selectedColumn={selectedColumns?.[0]}
-            setSelectedColumn={handleSelectMeasurement}
-            options={measurementOptions}
-          />
-          <TimeBucketSelect model={model} seriesColumn={xColumn} />
-        </div>
-      }
-    >
-      <LineChartLayout
-        id={id}
-        data={data}
-        keys={selectedRows || []}
-        stacked={stacked}
-        settingsModel={settingsModel}
-        adsAccount={adsAccount}
-        modelFieldsMap={modelFieldsMap}
-        measurementOptions={measurementOptions}
-        showPlaceholder={showPlaceholder}
-        width={width}
-        height={height}
-        countAdId={countAdId}
-        loadedBreakdown={loadedBreakdown}
-        includeThumbnail={includeThumbnail}
-        xAxisColumns={xAxisColumns}
-        yAxisColumns={yAxisColumns}
-        seriesAxisColumns={seriesAxisColumns}
-        selectedRows={selectedRows}
-        selectedColumns={selectedColumns}
-        colorScale={rowColorScale}
-        xColorScale={columnColorScale}
-        timeBucket={xColumn?.timeBucket || undefined}
-        openData={openData}
-        openMedia={openMedia}
-        getAxisFocusedKey={focusedAxes.getAxisFocusedKey}
-        setAxisFocusedKey={focusedAxes.setAxisFocusedKey}
-      />
-    </ChartLayout>
+      adsAccount={adsAccount}
+      measurementOptions={measurementOptions}
+      timeBucket={timeBucket}
+      setChartType={setChartType}
+      openMedia={openMedia}
+      openData={openData}
+      onTimeBucketChange={handleTimeBucketChange}
+      onMeasurementChange={handleMeasurementChange}
+    />
   );
 };

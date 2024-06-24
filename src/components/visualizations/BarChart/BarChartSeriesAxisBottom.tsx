@@ -12,12 +12,13 @@ import {
   tickLabelClassName,
   tickLineClassName
 } from '#/src/components/visualizations/utils';
+import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ModelField } from '#/src/types/ModelField';
 
 export const BarChartSeriesAxisBottom: React.FC<
   Pick<ChartProps, 'openData' | 'openMedia'> & {
-    data: any[];
+    data: AdBreakdownResult['result'];
     width: number;
     height: number;
     xScale: AnyScaleBand;
@@ -26,8 +27,8 @@ export const BarChartSeriesAxisBottom: React.FC<
     numTicks?: number;
     breakdownField?: ModelField;
     includeThumbnail?: boolean;
-    focusedKey: string | null;
-    setFocusedKey: Dispatch<SetStateAction<string | null>>;
+    focusedKey?: string | null;
+    setFocusedKey(key?: string | null): void;
   }
 > = (props) => {
   const {
@@ -80,8 +81,8 @@ const SeriesTick = (
   props: TickRendererProps &
     Pick<ChartProps, 'openData' | 'openMedia'> & {
       item: any;
-      focusedKey: string | null;
-      setFocusedKey: Dispatch<SetStateAction<string | null>>;
+      focusedKey?: string | null;
+      setFocusedKey(key?: string | null): void;
       breakdownField?: ModelField;
       xColorScale: ColorScale;
       xBandwidth: number;
@@ -152,7 +153,7 @@ const SeriesTick = (
           y={props.y}
           size={imageSize}
           loading={isLoading}
-          color={breakdown && xColorScale(item[breakdown])}
+          color={breakdown && xColorScale?.(item[breakdown])}
           href={item?.['thumbnailUrl']}
           clipPath='inset(0% round 2px)'
           xBandwidth={xBandwidth}

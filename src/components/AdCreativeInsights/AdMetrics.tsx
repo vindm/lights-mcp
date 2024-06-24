@@ -2,7 +2,6 @@ import React, { useMemo } from 'react';
 import { generatePlaceholderItems } from '#/src/components/AdCreativeInsights/generatePlaceholderItems';
 import { InsightsMetricsList } from '#/src/components/AdCreativeInsights/InsightsMetricsList';
 import { InsightsSection } from '#/src/components/AdCreativeInsights/InsightsSection';
-import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { AdCreative, AdCreativeAssetType } from '#/src/types/AdCreative';
 import { ModelFieldType } from '#/src/types/ModelField';
@@ -13,7 +12,7 @@ export const AdMetrics: React.FC<{
   isLoading?: boolean;
 }> = (props) => {
   const { ad, model, isLoading } = props;
-  const { data: modelFields } = useModelFieldsQuery(model.modelData.config.adsAccountId);
+  const { modelFields } = model;
   const currency = model.adsAccount?.currency;
 
   const metricsKeys = useMemo(

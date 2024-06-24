@@ -1,5 +1,5 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { LoaderOverlay, Skeleton, classNames } from '#/packages/ui';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartLayoutSettingButtons } from '#/src/components/visualizations/Chart/ChartLayoutSettingButtons';
@@ -8,7 +8,6 @@ import { ChartNotReady } from '#/src/components/visualizations/Chart/ChartNotRea
 import { SideScreen } from '#/src/components/visualizations/Chart/types';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import type { ChartType } from '#/src/types/ChartType';
 import { Failed, FilteredOut, NoColumnsSelected, NoRowsSelected } from './EmptyChart';
@@ -23,10 +22,11 @@ export interface ChartLayoutProps extends React.ComponentProps<'div'> {
   isError?: boolean;
   isLoading?: boolean;
   isProcessing?: boolean;
-  data?: AdBreakdownResult;
   isDataEmpty?: boolean;
   isDataError?: boolean;
   isDataLoading?: boolean;
+  isDataSyncCompleted?: boolean;
+  dataSyncPercentage?: number;
   isInitialLoading?: boolean;
   showPlaceholder?: boolean;
   adsAccount?: AdsAccount;
@@ -34,16 +34,12 @@ export interface ChartLayoutProps extends React.ComponentProps<'div'> {
   height?: number;
   setChartType?: (chart: ChartType) => void;
 
-  disableToolTip?: boolean;
-  setDisableToolTip: (isDisabled?: boolean) => void;
-
   settingsModel?: AdBreakdownChartSettingsModel;
   settingsComponent?: React.FC<{ settingsModel: AdBreakdownChartSettingsModel }>;
 }
 
 export const ChartLayout = (props: ChartLayoutProps) => {
   const {
-    data,
     adsAccount,
     settingsModel,
     settingsComponent,
@@ -63,9 +59,9 @@ export const ChartLayout = (props: ChartLayoutProps) => {
     isDataLoading,
     isDataError,
     isDataEmpty,
+    isDataSyncCompleted,
+    dataSyncPercentage,
     isInitialLoading = (isLoading || isDataLoading) && !isEmpty,
-    disableToolTip,
-    setDisableToolTip,
     className,
     children,
     ...rest
@@ -86,7 +82,8 @@ export const ChartLayout = (props: ChartLayoutProps) => {
 
   const isFilteredOut = isDataEmpty && !isProcessing && !isDataLoading && isEmpty && !isLoading;
 
-  const isImporting = !isDataLoading && (isDataEmpty || isDataError) && data && !data.completed;
+  const isImporting =
+    !isDataLoading && isDataSyncCompleted === false && (isDataEmpty || isDataError);
   const [isImportAnimationReady, setIsImportAnimationReady] = useState(false);
 
   const showStatusMsg = noRows || noColumns || isDataError || isError;
@@ -94,15 +91,19 @@ export const ChartLayout = (props: ChartLayoutProps) => {
     (isLoading || isProcessing) && !isImporting && !(isEmpty || isEmptyFiltered || showStatusMsg);
   const showInitialLoader = isImporting && !isImportAnimationReady;
 
+  const [disableToolTip, setDisableToolTip] = useState(false);
+  const contextValue = useMemo(
+    () => ({
+      adsAccount,
+      selectedChartType,
+      disableToolTip,
+      setDisableToolTip
+    }),
+    [adsAccount, selectedChartType, disableToolTip, setDisableToolTip]
+  );
+
   return (
-    <ChartContext.Provider
-      value={{
-        adsAccount,
-        selectedChartType,
-        disableToolTip,
-        setDisableToolTip
-      }}
-    >
+    <ChartContext.Provider value={contextValue}>
       <div className={classNames('mt-6')} {...rest}>
         <div className='flex items-start p-2 gap-6 border border-neutral-2 bg-gray-50 rounded justify-between max-sm:flex-col-reverse'>
           {chartOptions || <Skeleton size={'sm'} width={'150px'} />}
@@ -126,7 +127,7 @@ export const ChartLayout = (props: ChartLayoutProps) => {
             {isImporting && !isDataLoading ? (
               <ChartNotReady
                 key={'not-ready'}
-                percentage={data?.percentage}
+                percentage={dataSyncPercentage}
                 onReady={setIsImportAnimationReady}
               />
             ) : isDataError ? (
@@ -157,5 +158,3 @@ export const ChartLayout = (props: ChartLayoutProps) => {
     </ChartContext.Provider>
   );
 };
-
-export default ChartLayout;

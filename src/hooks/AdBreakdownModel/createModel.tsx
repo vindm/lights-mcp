@@ -242,6 +242,7 @@ export function createModel(
       axis: AxisAssignment,
       visualizationType?: ChartType
     ) {
+      console.log('model setVisualizationColumns', axisColumns);
       setValue((modelData) =>
         setVisualizationAxisColumns(modelData, axisColumns, axis, modelFieldsMap, visualizationType)
       );

@@ -1,7 +1,6 @@
 import { curveCatmullRom } from '@visx/curve';
 import { Group } from '@visx/group';
-import { Circle } from '@visx/shape';
-import { AnimatePresence, LayoutGroup } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
 import React from 'react';
 import { classNames } from '#/packages/ui';
 import { MotionAreaPath } from '#/src/components/visualizations/LineChart/MotionPath';
@@ -39,24 +38,6 @@ export const AreaSeries: React.FC<
                     : 'stroke-1 stroke-white'
               )}
             />
-            {/*{s.map((point, pointIndex) => {*/}
-            {/*  const selected = focused && ancestors.x(point) === focusedXValue;*/}
-            {/*  const radius = selected ? 6 : 0;*/}
-
-            {/*  return (*/}
-            {/*    <Circle*/}
-            {/*      key={`point-${pointIndex}`}*/}
-            {/*      cx={scales.x(point)}*/}
-            {/*      cy={scales.y(point)}*/}
-            {/*      r={radius}*/}
-            {/*      className={classNames(*/}
-            {/*        `dot transition-all`,*/}
-            {/*        `stroke-[3px] stroke-${color}`,*/}
-            {/*        selected ? 'fill-white' : `fill-${color}`*/}
-            {/*      )}*/}
-            {/*    />*/}
-            {/*  );*/}
-            {/*})}*/}
           </Group>
         );
       })}

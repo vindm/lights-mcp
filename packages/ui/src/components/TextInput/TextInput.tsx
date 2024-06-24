@@ -39,9 +39,11 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
 
   useEffect(() => {
     if (autoFocusDelay) {
-      setTimeout(() => {
+      const timeout = setTimeout(() => {
         localRef.current?.focus();
       }, autoFocusDelay);
+
+      return () => clearTimeout(timeout);
     }
   }, [localRef.current, autoFocusDelay]);
 
