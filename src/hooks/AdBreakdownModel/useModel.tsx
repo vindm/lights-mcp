@@ -34,7 +34,6 @@ export const useModel = (props: {
   const { modelFields, modelFieldsMap } = useModelFields(value.config.adsAccountId);
 
   const model = useMemo<AdBreakdownModelSetters>(() => {
-    console.log('createModel');
     return createModel(setValue, modelFieldsMap);
   }, [setValue, modelFieldsMap]);
 

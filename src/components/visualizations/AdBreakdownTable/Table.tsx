@@ -181,8 +181,6 @@ export const Table = React.memo<{
     useMemo(() => [firstRef, secondRef, thirdRef], [firstRef, secondRef, thirdRef])
   );
 
-  console.log(table.getTotalSize());
-
   return (
     <div className='inline-block w-full align-middle rounded' ref={scrollToRef}>
       {measurementOptions && (

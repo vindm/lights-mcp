@@ -61,14 +61,6 @@ export const AdCreatives: React.FC<{
     accountId: model?.modelData.config.adsAccountId || ''
   });
 
-  console.log({
-    isAdsError,
-    isAdsFetching,
-    loadedAds,
-    assets,
-    isAssetsLoading
-  });
-
   useEffect(() => {
     if (ads && !adId) {
       setAdId(ads[0]?.adId);

@@ -174,6 +174,7 @@ export const BarChartBody: React.FC<
                         loading={showPlaceholder}
                         selected={focusedSeriesAxisKey === barGroup.key}
                         focusedXAxisKey={focusedXAxisKey}
+                        focusedSeriesAxisKey={focusedSeriesAxisKey}
                         label={
                           showPlaceholder
                             ? undefined

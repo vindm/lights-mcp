@@ -126,8 +126,6 @@ const useReportFilters = (props: { model: AdBreakdownModel }) => {
 
   const handleDateRangeChange = useCallback(
     (period: any, timeRangeType: TIME_RANGE_TYPE = TIME_RANGE_TYPE.CUSTOM) => {
-      console.log('setDateRange');
-
       setState((prev) => ({
         ...prev,
         period: period?.start

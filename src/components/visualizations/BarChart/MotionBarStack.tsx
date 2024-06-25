@@ -36,6 +36,7 @@ export const MotionBarStack: React.FC<MotionBarStackProps> = (props) => {
     loading,
     colorScale,
     focusedXAxisKey,
+    focusedSeriesAxisKey,
     selected,
     ...rest
   } = props;
@@ -81,7 +82,7 @@ export const MotionBarStack: React.FC<MotionBarStackProps> = (props) => {
                   )}
                   color={colorScale(bar.key, barIndex)}
                   transition={{
-                    duration: focused && selected ? 0.1 : focusedXAxisKey ? 1 : 0.3
+                    duration: focused && selected ? 0.1 : focusedSeriesAxisKey ? 1 : 0.3
                   }}
                   width={bar.width}
                   height={bar.height}

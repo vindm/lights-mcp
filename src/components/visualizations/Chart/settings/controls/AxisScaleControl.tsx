@@ -30,8 +30,6 @@ export const AxisScaleControl: React.FC<{
 
   const { keys = [], scale } = modelValue[axis][type];
 
-  console.log(modelValue[axis][type]);
-
   return (
     <Checkbox
       size={'sm'}
