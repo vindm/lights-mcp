@@ -70,7 +70,7 @@ export const useLineChartTooltip = (props: {
             setFocusedKey(null);
           }
         }
-      }, 50),
+      }, 30),
     [voronoiLayout, tooltipData?.key, tooltipData?.index, containerBounds, setFocusedKey]
   );
 

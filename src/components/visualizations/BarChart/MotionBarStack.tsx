@@ -75,15 +75,14 @@ export const MotionBarStack: React.FC<MotionBarStackProps> = (props) => {
                   y={bar.y}
                   yMax={yMax}
                   index={(index + 1) * (barIndex + 1)}
+                  opacity={loading || !focusedXAxisKey || focused ? 1 : 0.2}
                   className={classNames(
-                    `bar group-hover/bars:drop-shadow-[0_1px_1px_rgba(0,0,0,0.15)]`,
-                    loading
-                      ? null
-                      : focused && selected
-                        ? 'group-hover/chart:duration-100'
-                        : 'group-hover/chart:duration-500'
+                    `bar group-hover/bars:drop-shadow-[0_1px_1px_rgba(0,0,0,0.15)]`
                   )}
                   color={colorScale(bar.key, barIndex)}
+                  transition={{
+                    duration: focused && selected ? 0.1 : focusedXAxisKey ? 1 : 0.3
+                  }}
                   width={bar.width}
                   height={bar.height}
                   radius={0}

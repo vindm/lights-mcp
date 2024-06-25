@@ -14,6 +14,7 @@ export const MotionBarClipPath = (
   return (
     <clipPath id={id}>
       <motion.path
+        transition={{ duration: 0.3 }}
         initial={{ d: initialDraw, opacity: 0 }}
         animate={{ d: drawBar(drawProps), opacity: 1 }}
         exit={{ d: initialDraw, opacity: 0 }}

@@ -32,6 +32,7 @@ export const ChartSeriesSnippet = React.forwardRef<
     onPictureClick,
     onInfoClick,
     breakdownField,
+    colorOpacity,
     ...rest
   } = props;
 
@@ -41,13 +42,14 @@ export const ChartSeriesSnippet = React.forwardRef<
       {...rest}
       className={classNames(
         className,
-        'flex items-center',
+        'flex items-center transition-all duration-250',
         showPlaceholder || (includeThumbnail && thumbnailUrl) ? 'gap-2' : 'gap-1'
         // includeThumbnail ? '' : 'flex-wrap'
       )}
     >
       <ChartSeriesSnippetThumbnail
         color={color}
+        colorOpacity={colorOpacity}
         thumbnailUrl={thumbnailUrl}
         includeThumbnail={includeThumbnail}
         showPlaceholder={showPlaceholder}
@@ -65,15 +67,23 @@ export const ChartSeriesSnippet = React.forwardRef<
   );
 });
 export const ChartSeriesSnippetThumbnail = React.memo((props) => {
-  const { color, includeThumbnail, thumbnailUrl, showPlaceholder, className, onClick } = props;
+  const {
+    color,
+    colorOpacity,
+    includeThumbnail,
+    thumbnailUrl,
+    showPlaceholder,
+    className,
+    onClick
+  } = props;
 
   return (
     <div
       className={classNames(
         className,
-        'inline-block relative rounded transition-all',
+        'inline-block relative rounded transition-all delay-50 duration-250',
         `border-[2px] border-solid border-transparent`,
-        color ? `border-${color}` : '',
+        color ? `border-${color}/${colorOpacity * 100}` : '',
         !(showPlaceholder || (includeThumbnail && thumbnailUrl)) ? `w-full` : ''
       )}
     >

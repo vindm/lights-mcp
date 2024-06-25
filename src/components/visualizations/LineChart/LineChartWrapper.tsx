@@ -67,7 +67,6 @@ export const LineChartWrapper = React.memo(
       selectedRows,
       selectedColumns,
       showPlaceholder,
-      getAxisFocusedKey: focusedAxes.getAxisFocusedKey,
       selectedVisualization
     });
 

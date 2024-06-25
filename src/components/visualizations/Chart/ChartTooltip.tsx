@@ -41,7 +41,6 @@ export const ChartTooltip: React.FC<ChartTooltipProps> = (props) => {
       {isOpen ? (
         <div className={'flex flex-col gap-y-2 w-[250px]'}>
           <ChartSeriesSnippet
-            key={dataKey}
             className={classNames(
               'bg-gray-100 border-b border-gray-100 -m-3 mb-0 rounded-t flex-row flex-wrap relative z-20',
               includeThumbnail && thumbnailUrl ? 'p-2' : 'p-3'

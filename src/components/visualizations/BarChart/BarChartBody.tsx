@@ -1,5 +1,4 @@
 import { Group } from '@visx/group';
-import { Line } from '@visx/shape';
 import { AnyScaleBand } from '@visx/shape/lib/types';
 import { ScaleLinear, ScaleLogarithmic } from 'd3-scale';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -200,13 +199,13 @@ export const BarChartBody: React.FC<
               x2={width}
               transition={{ delay: 0.3, duration: 0.25 }}
               initial={{
-                y1: yMax + top,
-                y2: yMax + top,
+                y1: focusedBar.y + top,
+                y2: focusedBar.y + top,
                 opacity: 0
               }}
               exit={{
-                y1: yMax + top,
-                y2: yMax + top,
+                y1: focusedBar.y + top + 50,
+                y2: focusedBar.y + top + 50,
                 opacity: 0
               }}
               animate={{

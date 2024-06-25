@@ -25,6 +25,7 @@ export const LineSeries: React.FC<
               strokeWidth={focused ? 4 : 2}
               data={s}
               color={colorScale(s.key)}
+              opacity={!focusedKey || focused ? 1 : 0.2}
               x={scales.x}
               y={scales.y}
             />

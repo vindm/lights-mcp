@@ -170,8 +170,7 @@ export const Table = React.memo<{
     selectedColumns,
     modelColumns,
     showPlaceholder,
-    selectedVisualization,
-    getAxisFocusedKey
+    selectedVisualization
   });
 
   const firstRef = useRef(null);

@@ -1,12 +1,8 @@
-import { useCallback } from 'react';
 import {
   useColumnsColorScale,
   useRowsColorScale
 } from '#/src/components/visualizations/Chart/scale/useColorScale';
-import { ColorScale } from '#/src/components/visualizations/utils';
-import { VisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
 import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
-import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 
 export const useVisualizationColorScales = (props: {
@@ -15,20 +11,10 @@ export const useVisualizationColorScales = (props: {
   selectedVisualization: ChartType;
   showPlaceholder?: boolean;
   useColumnsBaseColor?: boolean;
-  rowAxis?: AxisAssignment;
-  columnAxis?: AxisAssignment;
-  getAxisFocusedKey?: VisualizationFocusedAxesState['getAxisFocusedKey'];
 }) => {
   const config = visualizationConfigs[props.selectedVisualization];
 
-  const {
-    selectedRows,
-    selectedColumns,
-    showPlaceholder,
-    rowAxis = config.rowAxis || AxisAssignment.SERIES,
-    columnAxis = config.columnAxis || AxisAssignment.X,
-    getAxisFocusedKey
-  } = props;
+  const { selectedRows, selectedColumns, showPlaceholder } = props;
 
   const rowColorScale = useRowsColorScale({
     rows: selectedRows,
@@ -41,37 +27,8 @@ export const useVisualizationColorScales = (props: {
     showPlaceholder
   });
 
-  const focusedRowAxisKey = rowAxis && getAxisFocusedKey?.(rowAxis);
-  const focusedColumnKey = columnAxis && getAxisFocusedKey?.(columnAxis);
-
-  const rowColorScaleWithFocus: ColorScale = useCallback(
-    (key, ...rest) => {
-      const color = rowColorScale(key, ...rest);
-
-      if (!config.useColumnsBaseColor || !focusedRowAxisKey || key === focusedRowAxisKey) {
-        return color;
-      }
-
-      return `${color}/30`;
-    },
-    [rowColorScale, focusedRowAxisKey]
-  );
-
-  const columnColorScaleWithFocus: ColorScale = useCallback(
-    (key, ...rest) => {
-      const color = columnColorScale(key, ...rest);
-
-      if (config.useColumnsBaseColor || !focusedColumnKey || key === focusedColumnKey) {
-        return color;
-      }
-
-      return `${color}/30`;
-    },
-    [columnColorScale, focusedColumnKey, config.useColumnsBaseColor]
-  );
-
   return {
-    rowColorScale: rowColorScaleWithFocus,
-    columnColorScale: columnColorScaleWithFocus
+    rowColorScale,
+    columnColorScale
   };
 };

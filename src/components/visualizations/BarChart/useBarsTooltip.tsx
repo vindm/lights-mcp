@@ -63,7 +63,7 @@ export const useBarsTooltip = (props) => {
         if (focusedSeriesAxisKey !== nextSeriesAxisKey) {
           setFocusedSeriesAxisKey(nextSeriesAxisKey);
         }
-      }, 50),
+      }, 30),
     [
       showTooltip,
       barGroups,

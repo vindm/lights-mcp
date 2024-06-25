@@ -34,7 +34,7 @@ export const LineChartSeriesVerticalAxis = (props) => {
     >
       <AxisHeader top={top} label={getFieldLabel(breakdownField)} align={'side'} type={0} />
       <div
-        className={'flex flex-col flex-1 overflow-y-scroll shrink-0 pl-2.5'}
+        className={'flex flex-col flex-1 overflow-y-auto shrink-0 pl-2.5'}
         onMouseLeave={() => setFocusedKey(null)}
       >
         {keys.map((k) => (
@@ -98,6 +98,7 @@ export const LineChartSeriesVerticalAxisTick = (props) => {
       )}
       truncate
       color={color}
+      colorOpacity={!focusedKey || focused ? 1 : 0.2}
       breakdownField={breakdownField}
       label={firstValue?.[breakdown]}
       countAdId={firstValue?.countAdId}

@@ -6,7 +6,6 @@ import {
   useSelectedColumnsState
 } from '#/src/components/visualizations/useSelectedColumnsState';
 import { useChartSettingsModel } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
-import { getVisualizationConfig } from '#/src/hooks/AdBreakdownModel/utils';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import {
@@ -110,8 +109,6 @@ export const useVisualizationData = (props: {
   const isEmptyFiltered = isEmpty && model.modelData.config.filters?.length > 0;
   const showPlaceholder =
     (loadingRef.current || isDataLoading || !state.selectedRows?.length) && isEmpty;
-
-  console.log('visualization', state.visualization);
 
   const settingsModel = useChartSettingsModel({
     selectedVisualization: type,
