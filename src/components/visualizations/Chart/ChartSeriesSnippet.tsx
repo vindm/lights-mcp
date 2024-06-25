@@ -45,7 +45,6 @@ export const ChartSeriesSnippet = React.forwardRef<
         className,
         'flex items-center transition-all duration-250',
         showPlaceholder || includeThumbnail ? 'gap-2' : 'gap-1'
-        // includeThumbnail ? '' : 'flex-wrap'
       )}
     >
       <ChartSeriesSnippetThumbnail
@@ -140,14 +139,6 @@ export const ChartSeriesSnippetInfo = (
           </span>
         </Skeleton>
         <div className={'flex flex-wrap text-gray-500 text-xs font-medium gap-1'}>
-          {/*{showPlaceholder || breakdownField ? (*/}
-          {/*  <Skeleton active={showPlaceholder} width={'33%'}>*/}
-          {/*    <span className='truncate font-sans max-w-full leading-[14px]'>*/}
-          {/*      {showPlaceholder ? 'Placeholder group' : `${breakdownField?.name} group`}*/}
-          {/*    </span>*/}
-          {/*    <span className={''}>{' | '}</span>*/}
-          {/*  </Skeleton>*/}
-          {/*) : null}*/}
           <Skeleton active={showPlaceholder} width={'33%'}>
             <span className='truncate font-sans max-w-full leading-[14px]'>
               {showPlaceholder ? '10 ads' : formatItemsCountLabel(countAdId)}
