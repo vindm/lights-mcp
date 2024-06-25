@@ -20,7 +20,7 @@ export type MeasurementTagsProps = Pick<TagGroupProps, 'selectionMode' | 'onSele
 };
 
 export const MetricsTagsPlaceholder = (props) => (
-  <div className={'flex flex-1 gap-2 flex-wrap'}>
+  <div className={'flex gap-2 flex-wrap'}>
     {new Array(props.count || 3).fill('').map((v, i) => (
       <Skeleton key={i} size={'sm'} width={'96px'} />
     ))}
