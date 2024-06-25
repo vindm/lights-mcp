@@ -119,7 +119,7 @@ const AdBreakdownReportSidebarBody = (props: {
       </SidebarHeader>
 
       <SidebarBody>
-        <div className='mt-6 sm:mt-8 flex items-start p-2m'>
+        <div className='mt-4 flex items-start p-2m'>
           <DateRangeFilter
             size={'xs'}
             value={{
