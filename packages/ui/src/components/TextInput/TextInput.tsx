@@ -54,7 +54,7 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
         disabled={disabled}
         {...rest}
         className={classNames(
-          'w-full appearance-none focus:outline-none focus:ring-1 focus:ring-inset focus:ring-primary-5 transition-all ease-in-out duration-150',
+          'w-full appearance-none focus:outline-[0] focus:ring-1 focus:ring-inset focus:ring-primary-5 transition-all ease-in-out duration-150',
           {
             rounded: !side,
             'rounded-l': side === 'left',
