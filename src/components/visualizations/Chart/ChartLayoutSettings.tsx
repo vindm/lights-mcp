@@ -32,9 +32,7 @@ export const ChartLayoutSettings: React.FC<{
     <div
       className={classNames(
         'relative shrink-0 overflow-hidden transition-all bg-white border-neutral-2 rounded-b',
-        view ? 'w-64' : 'w-0',
-        view ? 'shadow-[-4px_0_8px_0_rgba(0,0,0,0.05)]' : null,
-        view ? 'border-l border-b border-r' : null,
+        view ? 'w-64 border-l border-b border-r shadow-[-4px_0_8px_0_rgba(0,0,0,0.05)]' : 'w-0',
         'entering:animate-in entering:fade-in entering:slide-in-from-right',
         'exiting:animate-out exiting:fade-out exiting:slide-out-to-right'
       )}
