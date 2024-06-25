@@ -41,6 +41,9 @@ export type Bar = {
   color: string;
 };
 
+const emptyScaledValue = 2;
+const minScaledValue = 4;
+
 export const useBarGroups = <Key extends undefined>(props: {
   data: AdBreakdownResult['result'];
   xKey: string;
@@ -57,9 +60,6 @@ export const useBarGroups = <Key extends undefined>(props: {
   const { data, keys, keyGroups, xKey, x0Scale, x1Scale, yScale, height } = props;
 
   const barWidth = getBandwidth(x1Scale);
-  const emptyScaledValue = 2;
-  const minScaledValue = 4;
-
   const totals = useMemo(
     () =>
       data.reduce<Record<Key, number>>((acc, d) => {

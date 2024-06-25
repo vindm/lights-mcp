@@ -17,12 +17,10 @@ export const DateRangeLabel: React.FC<
   const timeRangeLabel =
     props.timeRangeType === TIME_RANGE_TYPE.CUSTOM ? '' : TIME_RANGE_LABELS[props.timeRangeType];
 
-  return (
-    label && (
-      <div className={'flex items-center truncate gap-x-1'}>
-        {timeRangeLabel ? <span className={'text-gray-500'}>{timeRangeLabel}:</span> : null}
-        <span>{label}</span>
-      </div>
-    )
-  );
+  return label ? (
+    <div className={'flex items-center truncate gap-x-1'}>
+      {timeRangeLabel ? <span className={'text-gray-500'}>{timeRangeLabel}:</span> : null}
+      <span>{label}</span>
+    </div>
+  ) : null;
 };
