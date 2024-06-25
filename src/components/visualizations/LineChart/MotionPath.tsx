@@ -61,7 +61,7 @@ export function MotionPath<Datum>({
       initial={initial}
       animate={animate}
       exit={exit}
-      className={classNames(`stroke-${color} transition-stroke `, className)}
+      className={classNames(`stroke-${color} transition-stroke duration-100`, className)}
       strokeWidth={strokeWidth}
       strokeLinecap='round'
       fill='none'
