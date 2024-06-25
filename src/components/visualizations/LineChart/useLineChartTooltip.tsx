@@ -53,8 +53,6 @@ export const useLineChartTooltip = (props: {
         const closest = point && voronoiLayout.find(point.x, point.y, neighborRadius);
 
         if (closest) {
-          setFocusedKey(closest.data.key);
-
           if (tooltipData?.key !== closest.data.key || tooltipData?.index !== closest.data.index) {
             showTooltip({
               tooltipLeft: closest[0] + containerBounds.left,
@@ -62,6 +60,7 @@ export const useLineChartTooltip = (props: {
               tooltipData: closest.data as TooltipData
             });
           }
+          setFocusedKey(closest.data.key);
         } else {
           if (tooltipOpen) {
             hideTooltip();
@@ -71,7 +70,14 @@ export const useLineChartTooltip = (props: {
           }
         }
       }, 30),
-    [voronoiLayout, tooltipData?.key, tooltipData?.index, containerBounds, setFocusedKey]
+    [
+      voronoiLayout,
+      tooltipData?.key,
+      tooltipData?.index,
+      containerBounds.left,
+      containerBounds.top,
+      setFocusedKey
+    ]
   );
 
   const handleMouseLeave = useCallback(() => {

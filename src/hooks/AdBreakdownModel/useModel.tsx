@@ -70,15 +70,17 @@ export const useModel = (props: {
     }
 
     const dimensionFields = getDimensionFields(modelFields, true);
-    const visible = dimensionFields.filter((field) => field.visible);
 
     if (
-      !visible.some((field) => field.propertyName === value.config.breakdown) &&
+      !dimensionFields.some((field) => field.propertyName === value.config.breakdown) &&
       !getCustomDimensionFields(modelFields).some(
-        (field) => field.visible && field.propertyName === value.config.breakdown
+        (field) => field.propertyName === value.config.breakdown
       )
     ) {
-      model.setBreakdown(visible[0]?.propertyName || dimensionFields[0].propertyName);
+      model.setBreakdown(
+        dimensionFields.filter((field) => field.visible)[0]?.propertyName ||
+          dimensionFields[0].propertyName
+      );
     }
   }, [modelFields]);
 

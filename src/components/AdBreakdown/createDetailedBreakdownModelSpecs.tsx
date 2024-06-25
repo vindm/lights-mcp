@@ -3,7 +3,7 @@ import {
   STRING_COMPARISON
 } from '#/src/components/filters/AdBreakdownFilter/enums';
 import { getDimensionFields } from '#/src/components/filters/AdBreakdownFilter/useAdBreakdownFilters';
-import { AD_ID_BY_PLATFORM, Platform } from '#/src/constants/Platform';
+import { AD_ID_BY_PLATFORM } from '#/src/constants/Platform';
 import { createBaseColumn, createColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
 import {
   getVisualizationAxisColumns,
