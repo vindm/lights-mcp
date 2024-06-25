@@ -113,7 +113,19 @@ export const useVisualizationData = (props: {
   const settingsModel = useChartSettingsModel({
     selectedVisualization: type,
     visualization: state.visualization,
-    setVisualizationConfig: model.setVisualizationConfig,
+    setVisualizationConfig: useCallback(
+      (config) => {
+        setState((prev) => ({
+          ...prev,
+          visualization: {
+            ...prev.visualization,
+            config: typeof config === 'function' ? config(prev.visualization?.config || {}) : config
+          }
+        }));
+        model.setVisualizationConfig(config);
+      },
+      [model.setVisualizationConfig]
+    ),
     modelFieldsMap: model.modelFieldsMap
   });
 
