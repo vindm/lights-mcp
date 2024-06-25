@@ -113,7 +113,6 @@ export const BarChartTooltip: React.FC<{
 
   return (
     <ChartTooltip
-      dataKey={`$${barGroup.key}-tooltip`}
       noArrow
       positionStrategy={'fixed'}
       place={'bottom'}

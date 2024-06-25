@@ -16,6 +16,7 @@ export const ChartSeriesSnippet = React.forwardRef<
     breakdownField?: ModelField;
     showPlaceholder?: boolean;
     includeThumbnail?: boolean;
+    colorOpacity?: number;
     onPictureClick?(e: React.SyntheticEvent): void;
     onInfoClick?(e: React.SyntheticEvent): void;
   }
@@ -32,7 +33,7 @@ export const ChartSeriesSnippet = React.forwardRef<
     onPictureClick,
     onInfoClick,
     breakdownField,
-    colorOpacity,
+    colorOpacity = 1,
     ...rest
   } = props;
 
@@ -43,7 +44,7 @@ export const ChartSeriesSnippet = React.forwardRef<
       className={classNames(
         className,
         'flex items-center transition-all duration-250',
-        showPlaceholder || (includeThumbnail && thumbnailUrl) ? 'gap-2' : 'gap-1'
+        showPlaceholder || includeThumbnail ? 'gap-2' : 'gap-1'
         // includeThumbnail ? '' : 'flex-wrap'
       )}
     >
@@ -84,11 +85,12 @@ export const ChartSeriesSnippetThumbnail = React.memo((props) => {
         'inline-block relative rounded transition-all delay-50 duration-250',
         `border-[2px] border-solid border-transparent`,
         color ? `border-${color}/${colorOpacity * 100}` : '',
-        !(showPlaceholder || (includeThumbnail && thumbnailUrl)) ? `w-full` : ''
+        !(showPlaceholder || includeThumbnail) ? `w-full` : ''
       )}
     >
-      {(showPlaceholder || (includeThumbnail && thumbnailUrl)) && (
+      {(showPlaceholder || includeThumbnail) && (
         <Thumbnail
+          key={thumbnailUrl}
           width={36}
           height={36}
           loading={showPlaceholder}

@@ -14,6 +14,7 @@ export type ChartTooltipProps = TooltipProps & {
   includeThumbnail?: boolean;
   children: React.ReactNode;
   colorScale: ColorScale;
+  colorOpacity?: number;
 };
 
 export const ChartTooltip: React.FC<ChartTooltipProps> = (props) => {
@@ -27,6 +28,7 @@ export const ChartTooltip: React.FC<ChartTooltipProps> = (props) => {
     adsCount,
     children,
     colorScale,
+    colorOpacity,
     ...rest
   } = props;
 
@@ -43,9 +45,10 @@ export const ChartTooltip: React.FC<ChartTooltipProps> = (props) => {
           <ChartSeriesSnippet
             className={classNames(
               'bg-gray-100 border-b border-gray-100 -m-3 mb-0 rounded-t flex-row flex-wrap relative z-20',
-              includeThumbnail && thumbnailUrl ? 'p-2' : 'p-3'
+              includeThumbnail ? 'p-2' : 'p-3'
             )}
             color={colorScale?.(breakDown)}
+            colorOpacity={colorOpacity}
             label={breakDown}
             breakdownField={breakdownField}
             countAdId={adsCount}
