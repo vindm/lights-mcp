@@ -55,13 +55,13 @@ export const ReportVisualizations: React.FC<{
           width={width}
           height={height}
           disabled={disabled}
-          countAdId={model.modelData.config.selectedRows?.length || countAdId}
+          countAdId={countAdId}
           openData={openData || openMedia}
           openMedia={openMedia}
         />
       )}
 
-      <div className='mt-6 -mr-4 lg:-mr-10 overflow-hidden hover:relative z-40'>
+      <div className='mt-6 -mr-4 lg:-mr-10 hover:relative z-40'>
         <AdBreakdownTable
           id={id}
           model={model}

@@ -63,6 +63,7 @@ export const LineChartTooltip = (props) => {
 
   return (
     <ChartTooltip
+      dataKey={`${tooltipData?.key}-${tooltipData?.xKey}-tooltip`}
       isOpen={tooltipOpen}
       place={'bottom'}
       positionStrategy={'fixed'}
@@ -82,7 +83,7 @@ export const LineChartTooltip = (props) => {
         </div>
 
         <MetricsList
-          className={classNames('-mb-2', '[&>*:first-child]:pt-2')}
+          className={classNames('-mb-3', '[&>*:first-child]:pt-2 [&>*:first-child]:border-0')}
           items={items}
           focusedKey={items[0]?.key}
           adsAccount={adsAccount}

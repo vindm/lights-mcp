@@ -1,16 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useWhyDidYouUpdate } from '#/packages/ui';
 import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { getMeasurementOptions } from '#/src/components/metrics/utils';
 import {
   UseSelectedColumnsState,
   useSelectedColumnsState
 } from '#/src/components/visualizations/useSelectedColumnsState';
-import {
-  VisualizationFocusedAxesState,
-  useChartSettingsModel,
-  useVisualizationFocusedAxesState
-} from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
+import { useChartSettingsModel } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
 import { getVisualizationConfig } from '#/src/hooks/AdBreakdownModel/utils';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
@@ -48,14 +43,12 @@ const EMPTY_DATA: AdBreakdownResult['result'] = [];
 const getState = (model: AdBreakdownModel, type: ChartType) => {
   const state = {} as VisualizationState;
 
+  state.adsAccount = model.adsAccount;
+  state.includeThumbnail = model.includeThumbnail;
   state.selectedRows = model.modelData.config.selectedRows || undefined;
   state.loadedBreakdown = model.modelData.config.breakdown;
-  state.includeThumbnail = model.includeThumbnail;
-  state.adsAccount = model.adsAccount;
-  state.modelFieldsMap = model.modelFieldsMap;
+  state.visualization = model.modelData.visualization;
   state.measurementOptions = getMeasurementOptions(model.modelFields);
-
-  state.visualization = getVisualizationConfig(model.modelData, type);
 
   const tableColumns = model.modelData.columns.map((column) => column.propertyName);
 
@@ -110,16 +103,19 @@ export const useVisualizationData = (props: {
     public: disabled
   });
 
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const loadingRef = useRef(true);
   const [state, setState] = useState<VisualizationState>(() => getState(model, type));
 
   const isEmpty = !prevData?.current?.result?.length;
   const isEmptyFiltered = isEmpty && model.modelData.config.filters?.length > 0;
-  const showPlaceholder = (isLoading || isDataLoading || !state.selectedRows?.length) && isEmpty;
+  const showPlaceholder =
+    (loadingRef.current || isDataLoading || !state.selectedRows?.length) && isEmpty;
+
+  console.log('visualization', state.visualization);
 
   const settingsModel = useChartSettingsModel({
     selectedVisualization: type,
-    visualization: state.visualization,
+    visualization: model.modelData.visualization,
     setVisualizationConfig: model.setVisualizationConfig,
     modelFieldsMap: model.modelFieldsMap
   });
@@ -134,19 +130,17 @@ export const useVisualizationData = (props: {
   );
 
   useEffect(() => {
-    setIsLoading(true);
-
-    if (data) {
-      prevData.current = data;
-    }
+    loadingRef.current = true;
 
     if (data?.result) {
+      prevData.current = data;
+
       const state = getState(model, type);
 
       setState(state);
-      setIsLoading(false);
+      loadingRef.current = false;
     }
-  }, [data, model.modelData, type]);
+  }, [data, model.visualizationConfigHash, type]);
 
   return {
     ...state,
@@ -155,7 +149,7 @@ export const useVisualizationData = (props: {
     isEmpty,
     isEmptyFiltered,
     showPlaceholder,
-    isProcessing: isLoading,
+    isProcessing: loadingRef.current,
     isLoading: isDataLoading || isWaiting,
     result: data,
     selectedColumns,

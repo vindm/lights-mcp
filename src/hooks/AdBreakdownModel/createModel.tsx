@@ -17,7 +17,8 @@ import {
   AdBreakdownSpecsSort,
   AdBreakdownSpecsVisualization,
   AxisAssignment,
-  Pagination
+  Pagination,
+  TimeBucket
 } from '#/src/types/AdBreakdownModel';
 import type { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
@@ -72,7 +73,8 @@ export function createModel(
 
     setDateRange(
       period: AdBreakdownSpecsPeriod | null,
-      timeRangeType: TIME_RANGE_TYPE = TIME_RANGE_TYPE.CUSTOM
+      timeRangeType: TIME_RANGE_TYPE = TIME_RANGE_TYPE.CUSTOM,
+      timeBucket?: TimeBucket
     ) {
       setValue((modelData) => {
         const nextModelData = {
@@ -94,19 +96,21 @@ export function createModel(
           return nextModelData;
         }
 
-        const timeBucket = getTimeBucketByRangeType(period, timeRangeType);
+        const finalTimeBucket = timeBucket || getTimeBucketByRangeType(period, timeRangeType);
 
-        return setVisualizationAxisColumns(
+        const nextModelValue = setVisualizationAxisColumns(
           nextModelData,
           [
             {
               ...dateColumn,
-              timeBucket
+              timeBucket: finalTimeBucket
             }
           ],
           dateColumn.axisAssignment || AxisAssignment.X,
           modelFieldsMap
         );
+
+        return nextModelValue;
       });
     },
 

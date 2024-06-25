@@ -1,6 +1,5 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import type { MenuKey } from '#/packages/ui';
-import { useWhyDidYouUpdate } from '#/packages/ui';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { MetricsTags, MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
 import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';

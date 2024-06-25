@@ -83,7 +83,6 @@ export function useAdBreakdownResultQuery(
     enabled,
     queryKey,
     queryFn: ({ queryKey, signal }) => {
-      console.log('refetch table', selectedChart);
       return httpClient
         .post(
           queryKey[3]
@@ -103,8 +102,6 @@ export function useAdBreakdownResultQuery(
     refetchInterval: opts?.refetchInterval || 300000,
     refetchOnWindowFocus: opts?.refetchOnWindowFocus
   });
-
-  console.log('refetchInterval table', selectedChart, opts?.refetchInterval || 300000);
 
   const lastData = useRef(query.data);
 

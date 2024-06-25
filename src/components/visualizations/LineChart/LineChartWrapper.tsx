@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import { MenuKey, useWhyDidYouUpdate } from '#/packages/ui';
+import { MenuKey } from '#/packages/ui';
 import { ChartLayout } from '#/src/components/visualizations/Chart/ChartLayout';
 import { AxesSettings } from '#/src/components/visualizations/Chart/settings/AxisSettings';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
@@ -60,8 +60,6 @@ export const LineChartWrapper = React.memo(
       timeBucket,
       onTimeBucketChange
     } = props;
-
-    useWhyDidYouUpdate('LineChartWrapper', props);
 
     const focusedAxes = useVisualizationFocusedAxesState();
 

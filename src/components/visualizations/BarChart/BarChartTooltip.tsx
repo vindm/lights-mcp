@@ -61,6 +61,7 @@ export const BarChartTooltip: React.FC<{
   tooltipTop: number;
   barGroup?: BarChartTooltipData['barGroup'];
   focusedKey?: any;
+  focusedSeriesAxisKey?: any;
 }> = (props) => {
   const {
     isOpen,
@@ -73,7 +74,8 @@ export const BarChartTooltip: React.FC<{
     xColorScale,
     shouldIncludeThumbnail,
     xKey,
-    focusedKey
+    focusedKey,
+    focusedSeriesAxisKey
   } = props;
 
   const { modelFieldsMap } = useModelFields(adsAccount?.id);
@@ -111,6 +113,7 @@ export const BarChartTooltip: React.FC<{
 
   return (
     <ChartTooltip
+      dataKey={`$${barGroup.key}-tooltip`}
       noArrow
       positionStrategy={'fixed'}
       place={'bottom'}

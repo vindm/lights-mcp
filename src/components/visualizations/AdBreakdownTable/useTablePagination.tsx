@@ -40,7 +40,7 @@ export const useTablePagination = (props: {
         pageSize: newPagination.pageSize
       });
     },
-    [modelPagination]
+    [model.setPagination, modelPagination.pageNumber, modelPagination.pageSize]
   );
 
   useEffect(() => {
@@ -52,7 +52,7 @@ export const useTablePagination = (props: {
       scrollToRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       prevPagination.current = modelPagination;
     }
-  }, [scrollToRef.current, modelPagination]);
+  }, [modelPagination.pageNumber, modelPagination.pageSize]);
 
   return {
     scrollToRef: scrollToRef,

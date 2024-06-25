@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { classNames } from '#/packages/ui';
 
 export function SVGThumbnail(
@@ -86,20 +86,7 @@ export function SVGThumbnail(
 export const SVGLabel = (props) => {
   const { title, className, loading, ...rest } = props;
 
-  const width = title ? rest.width * 0.85 : rest.width * 0.65;
-
-  const ref = useRef<SVGTextElement>(null);
-
-  const [ready, setReady] = useState<boolean>(false);
-
-  useEffect(() => {
-    if (ref.current && title) {
-      textEllipsis(ref.current, title, width);
-      setReady(true);
-    }
-
-    return () => setReady(false);
-  }, [ref.current, title, width]);
+  const width = title && !loading ? rest.width * 0.85 : Math.min(rest.width * 0.65, 150);
 
   return !title || loading ? (
     <rect
@@ -114,14 +101,11 @@ export const SVGLabel = (props) => {
     />
   ) : (
     <text
-      ref={ref}
+      data-title={title}
       textAnchor={'middle'}
-      className={classNames(
-        'text-xs leading-4 font-medium font-sans  cursor-pointer',
-        className,
-        ready ? '' : 'opacity-0'
-      )}
+      className={classNames('text-xs leading-4 font-medium font-sans  cursor-pointer', className)}
       {...rest}
+      width={width}
       height={16}
     >
       {title}
@@ -129,7 +113,7 @@ export const SVGLabel = (props) => {
   );
 };
 
-function textEllipsis(el: SVGTextElement, text: string, width: number): string {
+export function textEllipsis(el: SVGTextElement, text: string, width: number): string {
   const truncated = text;
 
   if (typeof el.getSubStringLength !== 'undefined') {

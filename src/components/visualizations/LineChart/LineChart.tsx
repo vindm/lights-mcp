@@ -5,6 +5,7 @@ import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { LineChartWrapper } from '#/src/components/visualizations/LineChart/LineChartWrapper';
 import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { AxisAssignment, TimeBucket } from '#/src/types/AdBreakdownModel';
+import { getRangeTypeByTimeBucket } from '#/src/utils/date/getTimeBucketByRangeType';
 import { useVisualizationData } from '../useVisualizationData';
 
 export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked?: boolean }) => {
@@ -70,17 +71,31 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
   );
 
   const handleTimeBucketChange = useCallback(
-    (timeBucket: TimeBucket | null) =>
-      xColumn &&
-      model.setVisualizationColumns(
-        [
-          {
-            ...xColumn,
-            timeBucket
-          }
-        ],
-        AxisAssignment.X
-      ),
+    (timeBucket: TimeBucket | null) => {
+      const config = model.modelData.config;
+
+      const { period, timeRangeType } = config;
+      const dateRange = getRangeTypeByTimeBucket(period, timeRangeType, timeBucket);
+
+      if (dateRange) {
+        model.setDateRange(dateRange.period, dateRange.timeRangeType, timeBucket);
+
+        return;
+      }
+
+      return (
+        xColumn &&
+        model.setVisualizationColumns(
+          [
+            {
+              ...xColumn,
+              timeBucket
+            }
+          ],
+          AxisAssignment.X
+        )
+      );
+    },
     [model.setVisualizationColumns]
   );
 

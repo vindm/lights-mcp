@@ -6,7 +6,7 @@ import {
 import { ColorScale } from '#/src/components/visualizations/utils';
 import { VisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
 import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
-import { AdBreakdownSpecsColumn, AxisAssignment } from '#/src/types/AdBreakdownModel';
+import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 
 export const useVisualizationColorScales = (props: {
@@ -29,14 +29,6 @@ export const useVisualizationColorScales = (props: {
     columnAxis = config.columnAxis || AxisAssignment.X,
     getAxisFocusedKey
   } = props;
-
-  // const selectedColumns = useMemo(
-  //   () =>
-  //     modelColumns
-  //       .filter((c) => !NOT_MEASURABLE_MODEL_FIELDS.includes(c.propertyName))
-  //       .map((c) => c.propertyName),
-  //   [modelColumns]
-  // );
 
   const rowColorScale = useRowsColorScale({
     rows: selectedRows,

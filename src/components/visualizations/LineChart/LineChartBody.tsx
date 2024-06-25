@@ -67,8 +67,6 @@ export const LineChartBody = React.memo(
       breakdown
     } = props;
 
-    // useWhyDidYouUpdate('LineChartBody', props);
-
     const { disableToolTip } = useContext(ChartContext);
 
     const buildSeries = stacked ? buildAreaStackedSeries : buildLineSeries;
@@ -159,7 +157,7 @@ export const LineChartBody = React.memo(
               x2={tooltipData ? scales.x(tooltipData as Datum) : 0}
               y1={0}
               y2={height}
-              className={classNames('stroke-black/10', 'pointer-events-none')}
+              className={classNames('stroke-primary-5/30', 'pointer-events-none')}
             />
           ) : null}
           {tooltipData ? (
@@ -168,7 +166,7 @@ export const LineChartBody = React.memo(
               x2={width - hoveredCircleWidth / 2}
               y1={tooltipData ? scales.y(tooltipData as Datum) : 0}
               y2={tooltipData ? scales.y(tooltipData as Datum) : 0}
-              className={classNames('stroke-black/10', 'pointer-events-none')}
+              className={classNames('stroke-primary-5/30', 'pointer-events-none')}
             />
           ) : null}
         </svg>

@@ -106,7 +106,6 @@ export interface AdBreakdownModel extends AdBreakdownModelSetters {
     viz: ChartType,
     modelData?: AdBreakdownSpecs
   ): DynamicAdBreakdownSpecs;
-  compileModelConfigHash(viz: ChartType, modelData?: AdBreakdownSpecs): number;
 
   configFiltersHash: number;
   tableConfigHash: number;

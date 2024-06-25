@@ -9,8 +9,7 @@ import {
   RangeCalendar,
   Skeleton,
   classNames,
-  useComponentInitialized,
-  useWhyDidYouUpdate
+  useComponentInitialized
 } from '#/packages/ui';
 import { DataRangePresets } from '#/src/components/filters/DataRangeFilter/DataRangePresets';
 import { DateRangeLabel } from '#/src/components/filters/DataRangeFilter/DateRangeLabel';

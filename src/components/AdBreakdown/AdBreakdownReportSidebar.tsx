@@ -12,9 +12,17 @@ import {
   useResizableElement
 } from '#/packages/ui';
 import { createDetailedBreakdownModelSpecs } from '#/src/components/AdBreakdown/createDetailedBreakdownModelSpecs';
+import DateRangeFilter from '#/src/components/filters/DataRangeFilter/DateRangeFilter';
+import { ReportFilters } from '#/src/components/Report/ReportFilters';
 import { useAdDetailedBreakdownModel } from '#/src/hooks/useAdDetailedBreakdownModel';
-import { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import {
+  AdBreakdownModel,
+  AdBreakdownSpecs,
+  AdBreakdownSpecsPeriod
+} from '#/src/types/AdBreakdownModel';
 import { ContentItem } from '#/src/types/ContentItem';
+import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import { createPeriod } from '#/src/utils/date/createPeriod';
 import { AdBreakdownReport } from './AdBreakdownReport';
 import { AdBreakdownTitle } from './AdBreakdownTitle';
 
@@ -111,6 +119,26 @@ const AdBreakdownReportSidebarBody = (props: {
       </SidebarHeader>
 
       <SidebarBody>
+        <div className='mt-6 sm:mt-8 flex items-start p-2m'>
+          <DateRangeFilter
+            size={'xs'}
+            value={{
+              period: createPeriod(
+                subModel.modelData.config.period as AdBreakdownSpecsPeriod,
+                subModel.modelData.config.timeRangeType
+              ),
+              timeRangeType: subModel.modelData.config.timeRangeType
+            }}
+            onChange={(period: any, timeRangeType: TIME_RANGE_TYPE = TIME_RANGE_TYPE.CUSTOM) =>
+              subModel.setDateRange(
+                period?.start
+                  ? { start: period.start.toString(), end: period.end.toString() }
+                  : period,
+                timeRangeType
+              )
+            }
+          />
+        </div>
         <AdBreakdownReport model={subModel} disabled={disabled} countAdId={data?.countAdId} />
       </SidebarBody>
     </>

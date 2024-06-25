@@ -1,9 +1,13 @@
 import { AxisBottom, TickRendererProps } from '@visx/axis';
 import { AnyScaleBand } from '@visx/shape/lib/types';
-import React, { Dispatch, SetStateAction } from 'react';
+import React, { useEffect, useLayoutEffect } from 'react';
 import { classNames } from '#/packages/ui';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
-import { SVGLabel, SVGThumbnail } from '#/src/components/visualizations/BarChart/SVGThumbnail';
+import {
+  SVGLabel,
+  SVGThumbnail,
+  textEllipsis
+} from '#/src/components/visualizations/BarChart/SVGThumbnail';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import {
   ColorScale,
@@ -16,6 +20,8 @@ import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ModelField } from '#/src/types/ModelField';
 
+const tickLabelClassname = 'series-tick-label';
+
 export const BarChartSeriesAxisBottom: React.FC<
   Pick<ChartProps, 'openData' | 'openMedia'> & {
     data: AdBreakdownResult['result'];
@@ -26,6 +32,7 @@ export const BarChartSeriesAxisBottom: React.FC<
     xBandwidth: number;
     numTicks?: number;
     breakdownField?: ModelField;
+    showPlaceholder?: boolean;
     includeThumbnail?: boolean;
     focusedKey?: string | null;
     setFocusedKey(key?: string | null): void;
@@ -40,12 +47,21 @@ export const BarChartSeriesAxisBottom: React.FC<
     breakdownField,
     xBandwidth,
     xColorScale,
+    showPlaceholder,
     includeThumbnail,
     focusedKey,
     setFocusedKey,
     openData,
     openMedia
   } = props;
+
+  useLayoutEffect(() => {
+    const labels = document.querySelectorAll<SVGTextElement>(`.${tickLabelClassname}`);
+
+    labels.forEach((elem) => {
+      textEllipsis(elem, elem.dataset.title || '', xBandwidth * 0.85);
+    });
+  }, [data, xBandwidth]);
 
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
@@ -60,6 +76,7 @@ export const BarChartSeriesAxisBottom: React.FC<
         tickComponent={(props) => (
           <SeriesTick
             {...props}
+            loading={Boolean(showPlaceholder || props.formattedValue?.startsWith('placeholder'))}
             item={data.find((it) => it[breakdownField?.propertyName] === props.formattedValue)}
             height={height}
             focusedKey={focusedKey}
@@ -86,11 +103,13 @@ const SeriesTick = (
       breakdownField?: ModelField;
       xColorScale: ColorScale;
       xBandwidth: number;
+      loading?: boolean;
       includeThumbnail?: boolean;
     }
 ) => {
   const {
     item,
+    loading,
     breakdownField,
     xBandwidth,
     includeThumbnail,
@@ -113,8 +132,6 @@ const SeriesTick = (
   const truncatedText = formattedText;
 
   const isBreakdownAxisFocused = focusedKey === item[breakdown];
-
-  const isLoading = formattedText.startsWith('placeholder');
 
   const withImage = item && includeThumbnail;
   const imageSize = 36;
@@ -152,7 +169,7 @@ const SeriesTick = (
           x={props.x}
           y={props.y}
           size={imageSize}
-          loading={isLoading}
+          loading={loading}
           color={breakdown && xColorScale?.(item[breakdown])}
           href={item?.['thumbnailUrl']}
           clipPath='inset(0% round 2px)'
@@ -165,12 +182,13 @@ const SeriesTick = (
       ) : null}
       {truncatedText ? (
         <SVGLabel
-          key={xBandwidth + '10000'}
+          className={tickLabelClassname}
+          key={xBandwidth}
           x={props.x}
           y={props.y + (withImage ? imageFinalSize + textHeight / 2 : 0) + 4}
           width={xBandwidth}
           title={truncatedText}
-          loading={isLoading}
+          loading={loading}
           onClick={(e) => {
             e.stopPropagation();
             openData?.(item);
@@ -183,7 +201,7 @@ const SeriesTick = (
           y={props.y + (withImage ? imageFinalSize + textHeight / 2 : 0) + 4 + textHeight + 1}
           width={75}
           title={item?.countAdId && getAdBreakdownItemsCountLabel(item)}
-          loading={isLoading}
+          loading={loading}
           className={'fill-gray-500'}
         />
       ) : null}

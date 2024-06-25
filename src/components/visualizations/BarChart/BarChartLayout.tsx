@@ -70,8 +70,6 @@ export const BarChartLayout = (
     setFocusedXAxisKey
   } = props;
 
-  const { disableToolTip } = useContext(ChartContext);
-
   const { modelFieldsMap } = useModelFields(adsAccount?.id);
   const xKey = (xAxisColumns?.[0] || loadedBreakdown) as Breakdown;
 
@@ -98,7 +96,7 @@ export const BarChartLayout = (
   const barKeyGroups = useMemo<string[][]>(
     () =>
       yAxesSettings?.[0]
-        ? (getKeyGroups(yAxesSettings, stacked) as string[][])
+        ? (getKeyGroups(yAxesSettings, keys, stacked) as string[][])
         : keys?.map((k) => [k]) || [],
     [stacked, yAxesSettings, keys]
   );
@@ -132,7 +130,7 @@ export const BarChartLayout = (
         (loadedBreakdown && [Breakdown.AD_ID, Breakdown.CREATIVE_ID].includes(loadedBreakdown)
           ? 15
           : 0)
-      : 50) + (xMax > width ? 20 : 0);
+      : 48) + (xMax > width - margin.left - margin.right ? 20 : 0);
 
   const yMax = height - margin.top - margin.bottom;
 
@@ -219,19 +217,21 @@ export const BarChartLayout = (
           width={xMax}
           focusedXAxisKey={focusedXAxisKey}
           height={height - margin.bottom}
+          yLeftClassName={
+            !focusedXAxisKey || leftAxisConfigs[0].keys?.includes(focusedXAxisKey)
+              ? 'opacity-100'
+              : 'opacity-0'
+          }
           yLeftScale={
-            firstYLeftAxisKey &&
-            leftAxisConfigs[0]?.guidelines &&
-            (!focusedXAxisKey || leftAxisConfigs[0].keys?.includes(focusedXAxisKey))
-              ? yScale[firstYLeftAxisKey]
-              : null
+            firstYLeftAxisKey && leftAxisConfigs[0]?.guidelines && yScale[firstYLeftAxisKey]
+          }
+          yRightClassName={
+            !focusedXAxisKey || rightAxisConfigs[0].keys?.includes(focusedXAxisKey)
+              ? 'opacity-100'
+              : 'opacity-0'
           }
           yRightScale={
-            firstYRightAxisKey &&
-            rightAxisConfigs[0]?.guidelines &&
-            (!focusedXAxisKey || rightAxisConfigs[0].keys?.includes(focusedXAxisKey))
-              ? yScale[firstYRightAxisKey]
-              : null
+            firstYRightAxisKey && rightAxisConfigs[0]?.guidelines && yScale[firstYRightAxisKey]
           }
           xBottomScale={xAxisSettings?.guidelines && xScale}
           xBottomLeft={xBandwidth / 2}
@@ -276,6 +276,7 @@ export const BarChartLayout = (
           xColorScale={xColorScale}
           breakdownField={loadedBreakdown ? modelFieldsMap?.get(loadedBreakdown) : undefined}
           includeThumbnail={includeThumbnail}
+          showPlaceholder={showPlaceholder}
           focusedKey={focusedSeriesAxisKey}
           setFocusedKey={setFocusedSeriesAxisKey}
           openData={openData}

@@ -11,7 +11,6 @@ import {
   getVisualizationAxisColumns
 } from '#/src/hooks/AdBreakdownModel/visualization/axisColumns';
 import { useModelFields } from '#/src/hooks/useModelFields';
-import { getAdBreakdownResultQueryHash } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryHash';
 import {
   AdBreakdownModel,
   AdBreakdownModelSetters,
@@ -62,12 +61,6 @@ export const useModel = (props: {
     [value]
   );
 
-  const compileModelConfigHash = useCallback(
-    (viz: ChartType = value.config.selectedVisualization, modelData = value) =>
-      getAdBreakdownResultQueryHash(modelData, viz),
-    [value]
-  );
-
   const adsAccount = workspace?.adsAccount?.find(
     (acc) => acc.id === value.config.adsAccountId
   ) as AdsAccount;
@@ -104,8 +97,7 @@ export const useModel = (props: {
       adsAccount,
       includeThumbnail,
       getAxisColumns: getModelAxisColumns,
-      compileDynamicResultRequestBody: compileModelDynamicResultRequestBody,
-      compileModelConfigHash
+      compileDynamicResultRequestBody: compileModelDynamicResultRequestBody
     };
-  }, [id, value, model, hashes, modelFieldsMap, adsAccount]);
+  }, [id, value, model, modelFieldsMap, adsAccount]);
 };

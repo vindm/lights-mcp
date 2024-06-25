@@ -17,11 +17,7 @@ export const MotionBar = (props: MotionBarProps) => {
 
   return (
     <motion.rect
-      className={classNames(
-        'transition-[fill] delay-100 duration-300',
-        color && `fill-${color}`,
-        className
-      )}
+      className={classNames('', color && `fill-${color}`, className)}
       {...rest}
       transition={{
         duration: 0.3
@@ -31,7 +27,7 @@ export const MotionBar = (props: MotionBarProps) => {
         y: y + height,
         width,
         height: 0,
-        opacity: 0
+        opacity: 1
       }}
       animate={{
         x,

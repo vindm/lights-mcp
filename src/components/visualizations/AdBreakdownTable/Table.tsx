@@ -13,8 +13,7 @@ import {
   Tooltip,
   classNames,
   pluralize,
-  useScrollSync,
-  useWhyDidYouUpdate
+  useScrollSync
 } from '#/packages/ui';
 import { MetricCard } from '#/src/components/metrics/MetricCard';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
@@ -183,6 +182,8 @@ export const Table = React.memo<{
     useMemo(() => [firstRef, secondRef, thirdRef], [firstRef, secondRef, thirdRef])
   );
 
+  console.log(table.getTotalSize());
+
   return (
     <div className='inline-block w-full align-middle rounded' ref={scrollToRef}>
       {measurementOptions && (
@@ -209,6 +210,7 @@ export const Table = React.memo<{
             id={id}
             ref={firstRef}
             width={width}
+            totalSize={table.getTotalSize()}
             dataLength={data.length}
             headerGroups={headerGroups}
             isLoading={isLoading && (!queryResult || !selectedRows?.length)}
@@ -230,6 +232,7 @@ export const Table = React.memo<{
             rows={rowModel.rows}
             summary={summary}
             width={width}
+            totalSize={table.getTotalSize()}
             breakdown={breakdown}
             showPlaceholder={showPlaceholder}
             getAxisFocusedKey={getAxisFocusedKey}
@@ -284,7 +287,11 @@ const TableHeader = React.memo(
     );
 
     return (
-      <thead {...rest} ref={ref}>
+      <thead
+        {...rest}
+        ref={ref}
+        className={'block sticky top-0 w-full z-20 overflow-x-auto no-scrollbar pr-4 lg:pr-10'}
+      >
         {headerGroups.map((headerGroup) => (
           <tr key={headerGroup.id} className={'flex w-fit '}>
             {headerGroup.headers.map((header, i) => {

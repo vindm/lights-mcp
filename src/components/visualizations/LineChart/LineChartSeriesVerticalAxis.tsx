@@ -93,7 +93,7 @@ export const LineChartSeriesVerticalAxisTick = (props) => {
     <ChartSeriesSnippet
       ref={ref}
       className={classNames(
-        'rounded p-1 transition-bg flex-row flex-wrap',
+        'rounded p-1 transition-bg flex-row flex-wrap cursor-pointer',
         focused ? 'bg-gray-100' : 'hover:bg-gray-100'
       )}
       truncate
@@ -104,17 +104,29 @@ export const LineChartSeriesVerticalAxisTick = (props) => {
       thumbnailUrl={firstValue?.thumbnailUrl}
       includeThumbnail={includeThumbnail}
       showPlaceholder={showPlaceholder}
-      onClick={() => openData?.(firstValue)}
-      onPointerOver={() => setFocusedKey(dataKey)}
-      onPointerOut={() => setFocusedKey(dataKey === focusedKey ? null : focusedKey)}
-      onPictureClick={(e) => {
-        e.stopPropagation();
-        openMedia?.(firstValue);
-      }}
-      onInfoClick={(e) => {
-        e.stopPropagation();
-        openData?.(firstValue);
-      }}
+      onClick={showPlaceholder ? undefined : () => openData?.(firstValue)}
+      onPointerOver={showPlaceholder ? undefined : () => setFocusedKey(dataKey)}
+      onPointerOut={
+        showPlaceholder
+          ? undefined
+          : () => setFocusedKey(dataKey === focusedKey ? null : focusedKey)
+      }
+      onPictureClick={
+        showPlaceholder
+          ? undefined
+          : (e) => {
+              e.stopPropagation();
+              openMedia?.(firstValue);
+            }
+      }
+      onInfoClick={
+        showPlaceholder
+          ? undefined
+          : (e) => {
+              e.stopPropagation();
+              openData?.(firstValue);
+            }
+      }
     />
   );
 };

@@ -30,17 +30,20 @@ export const AxisScaleControl: React.FC<{
 
   const { keys = [], scale } = modelValue[axis][type];
 
+  console.log(modelValue[axis][type]);
+
   return (
     <Checkbox
       size={'sm'}
       color={'tertiary'}
-      isDisabled={!settingDecl?.keys?.value && !keys.length}
+      groupHover
       isSelected={scale === AxisScaleType.LOG}
-      onChange={(val) =>
+      isDisabled={!settingDecl?.keys?.value && !keys.length}
+      onChange={(val) => {
         settingsModel.handleAxisSettingsChange(axis, type, {
           scale: val ? AxisScaleType.LOG : AxisScaleType.LINEAR
-        })
-      }
+        });
+      }}
     >
       Logarithmic scale
     </Checkbox>

@@ -2,7 +2,7 @@ import { Group } from '@visx/group';
 import { Line } from '@visx/shape';
 import { AnyScaleBand } from '@visx/shape/lib/types';
 import { ScaleLinear, ScaleLogarithmic } from 'd3-scale';
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import React, { useCallback, useContext } from 'react';
 import { classNames } from '#/packages/ui';
 import { BarChartTooltip } from '#/src/components/visualizations/BarChart/BarChartTooltip';
@@ -122,9 +122,6 @@ export const BarChartBody: React.FC<
     [openData, data]
   );
 
-  // useWhyDidYouUpdate('BarChartBody', props);
-  // console.log('render BarChartBody');
-
   return (
     <>
       <svg
@@ -137,6 +134,7 @@ export const BarChartBody: React.FC<
         <Group
           left={left}
           top={top}
+          className={'group/chart'}
           pointerEvents={'bounding-box'}
           onPointerMove={showPlaceholder || disableToolTip ? undefined : handleBarsPointerMove}
           onPointerLeave={handlePointerLeave}
@@ -175,8 +173,8 @@ export const BarChartBody: React.FC<
                         bars={stack.bars}
                         colorScale={colorScale}
                         loading={showPlaceholder}
+                        selected={focusedSeriesAxisKey === barGroup.key}
                         focusedXAxisKey={focusedXAxisKey}
-                        setFocusedXAxisKey={setFocusedXAxisKey}
                         label={
                           showPlaceholder
                             ? undefined
@@ -195,15 +193,31 @@ export const BarChartBody: React.FC<
             })}
           </AnimatePresence>
         </Group>
-        {focusedBar ? (
-          <Line
-            x1={0}
-            x2={width}
-            y1={focusedBar.y + top}
-            y2={focusedBar.y + top}
-            className={classNames('stroke-black/5', 'pointer-events-none')}
-          />
-        ) : null}
+        <AnimatePresence>
+          {focusedBar ? (
+            <motion.line
+              x1={0}
+              x2={width}
+              transition={{ delay: 0.3, duration: 0.25 }}
+              initial={{
+                y1: yMax + top,
+                y2: yMax + top,
+                opacity: 0
+              }}
+              exit={{
+                y1: yMax + top,
+                y2: yMax + top,
+                opacity: 0
+              }}
+              animate={{
+                y1: focusedBar.y + top,
+                y2: focusedBar.y + top,
+                opacity: 1
+              }}
+              className={classNames('stroke-primary-5/30', 'pointer-events-none')}
+            />
+          ) : null}
+        </AnimatePresence>
       </svg>
       <BarChartTooltip
         xKey={xKey}
@@ -217,6 +231,7 @@ export const BarChartBody: React.FC<
         tooltipLeft={tooltipLeft}
         tooltipTop={tooltipTop}
         focusedKey={focusedXAxisKey}
+        focusedSeriesAxisKey={focusedSeriesAxisKey}
         adsAccount={adsAccount}
       />
     </>

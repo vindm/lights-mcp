@@ -1,6 +1,6 @@
 import { GridColumns, GridRows } from '@visx/grid';
 import React from 'react';
-import { hoveredCircleWidth } from '#/src/components/visualizations/LineChart/useLineChartTooltip';
+import { classNames } from '#/packages/ui';
 
 export const ChartAxisGuidelines = (props) => {
   const {
@@ -9,7 +9,9 @@ export const ChartAxisGuidelines = (props) => {
     left,
     top,
     yLeftScale,
+    yLeftClassName,
     yRightScale,
+    yRightClassName,
     xBottomScale,
     xBottomNumTicks,
     xBottomLeft = 0,
@@ -39,13 +41,23 @@ export const ChartAxisGuidelines = (props) => {
           left={rowsLeft}
           top={top}
           scale={yLeftScale}
+          tickValues={yLeftScale.ticks().slice(1)}
           strokeDasharray={'4,4'}
           width={rowsWidth}
           height={height}
+          className={classNames('transition-opacity delay-100 duration-300', yLeftClassName)}
         />
       ) : null}
       {yRightScale ? (
-        <GridRows left={rowsLeft} top={top} scale={yRightScale} width={rowsWidth} height={height} />
+        <GridRows
+          left={rowsLeft}
+          top={top}
+          scale={yRightScale}
+          tickValues={yRightScale.ticks().slice(1)}
+          width={rowsWidth}
+          height={height}
+          className={classNames('transition-opacity delay-100 duration-300', yRightClassName)}
+        />
       ) : null}
     </svg>
   );

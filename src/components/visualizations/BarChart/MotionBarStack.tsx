@@ -1,6 +1,7 @@
 import { Group } from '@visx/group';
 import { AnimatePresence, motion } from 'framer-motion';
 import React from 'react';
+import { classNames } from '#/packages/ui';
 import { BarLabel, MotionBar } from '#/src/components/visualizations/BarChart/MotionBar';
 import { MotionBarClipPath } from '#/src/components/visualizations/BarChart/MotionBarClipPath';
 import { Bar } from '#/src/components/visualizations/BarChart/series/useBarGroups';
@@ -24,6 +25,7 @@ export const MotionBarStack: React.FC<MotionBarStackProps> = (props) => {
   const {
     id,
     index,
+    barGroupKey,
     yMax,
     x,
     y,
@@ -34,7 +36,7 @@ export const MotionBarStack: React.FC<MotionBarStackProps> = (props) => {
     loading,
     colorScale,
     focusedXAxisKey,
-    setFocusedXAxisKey,
+    selected,
     ...rest
   } = props;
 
@@ -73,12 +75,18 @@ export const MotionBarStack: React.FC<MotionBarStackProps> = (props) => {
                   y={bar.y}
                   yMax={yMax}
                   index={(index + 1) * (barIndex + 1)}
-                  className={`bar group-hover/bars:drop-shadow-[0_1px_1px_rgba(0,0,0,0.15)]`}
+                  className={classNames(
+                    `bar group-hover/bars:drop-shadow-[0_1px_1px_rgba(0,0,0,0.15)]`,
+                    loading
+                      ? null
+                      : focused && selected
+                        ? 'group-hover/chart:duration-100'
+                        : 'group-hover/chart:duration-500'
+                  )}
                   color={colorScale(bar.key, barIndex)}
                   width={bar.width}
                   height={bar.height}
                   radius={0}
-                  opacity={!focusedXAxisKey || focused ? 1 : 0.2}
                 />
                 <AnimatePresence>
                   {barIndex === 0 ? null : (

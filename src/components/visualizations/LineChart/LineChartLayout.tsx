@@ -1,7 +1,6 @@
 import { TickFormatter } from '@visx/axis';
 import { scaleTime } from '@visx/scale';
 import React, { useCallback, useMemo } from 'react';
-import { useWhyDidYouUpdate } from '#/packages/ui';
 import { ChartAxisGuidelines } from '#/src/components/visualizations/Chart/ChartAxisGuidelines';
 import { ChartYAxis } from '#/src/components/visualizations/Chart/ChartYAxis';
 import { createYScale } from '#/src/components/visualizations/Chart/scale/createYScale';
@@ -72,8 +71,6 @@ export const LineChartLayout = (
     setFocusedSeriesAxisKey
   } = props;
 
-  // useWhyDidYouUpdate('LineChartLayout', props);
-
   const { modelFieldsMap } = useModelFields(adsAccount?.id);
 
   const leftAxisSettings = settingsModel.modelValue[AxisAssignment.Y][0] || {};
@@ -109,7 +106,7 @@ export const LineChartLayout = (
   const data: Data[] = showPlaceholder ? normalizedLoadingData : normalizedLoadedData;
 
   const tickWidth = breakdownAxisOrientation === 'vertical' ? 50 : 70;
-  const sidebarWidth = breakdownAxisOrientation === 'vertical' ? 180 : 0;
+  const sidebarWidth = breakdownAxisOrientation === 'vertical' ? Math.max(width / 5.5, 180) : 0;
 
   const margin = {
     top: 54,
@@ -278,7 +275,7 @@ export const LineChartLayout = (
           top={margin.top}
           left={0}
           width={margin.right}
-          height={dynamicHeight - margin.bottom}
+          height={dynamicHeight}
           showPlaceholder={showPlaceholder}
           colorScale={colorScale}
           focusedKey={focusedSeriesAxisKey}

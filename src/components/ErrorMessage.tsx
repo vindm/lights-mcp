@@ -1,0 +1,38 @@
+import { ExclamationTriangleIcon } from '@heroicons/react/24/outline';
+import { MotionProps, motion } from 'framer-motion';
+import React from 'react';
+import { classNames } from '#/packages/ui';
+
+export interface ErrorMessageProps extends MotionProps {
+  title?: string;
+  message?: string;
+  className?: string;
+}
+
+export const ErrorMessage: React.FC<ErrorMessageProps> = (props) => {
+  const {
+    title = 'Something went wrong',
+    message = "Please try to refresh the page. We're working on that problem.",
+    className,
+    ...rest
+  } = props;
+
+  return (
+    <motion.div
+      className={classNames(
+        'flex flex-col justify-center items-center h-full w-full gap-y-2 min-h-[inherit]',
+        className
+      )}
+      initial={{ opacity: 0, y: 30 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: 30 }}
+      {...(rest as MotionProps)}
+    >
+      <ExclamationTriangleIcon className={'w-6 h-6 text-gray-400'} />
+      <div className={'flex flex-col gap-y-1 justify-center items-center'}>
+        <span className={'font-medium'}>{title}</span>
+        <span className={'text-sm text-gray-500'}>{message}</span>
+      </div>
+    </motion.div>
+  );
+};

@@ -47,19 +47,19 @@ export function drawBar(props: DrawBarProps) {
            V${y + finalRadius}`;
 }
 
-export const getKeyGroups = (axisSettings: AxisConfig[AxisAssignment] = {}, stacked?: boolean) => {
+export const getKeyGroups = (
+  axisSettings: AxisConfig[AxisAssignment] = {},
+  keys?: string[],
+  stacked?: boolean
+) => {
   const configs = Object.values(axisSettings);
+  const configKeys = configs.map((config) => config.keys || []);
 
-  if (!stacked) {
-    return (
-      configs
-        .map((config) => config.keys || [])
-        .flat()
-        .map((k) => [k]) || []
-    );
-  }
+  const keyGroups = stacked
+    ? configKeys.filter((keys) => keys?.length)
+    : configKeys.flat().map((k) => [k]);
 
-  return configs.map((config) => config.keys).filter((keys) => keys?.length) || [];
+  return keyGroups.sort((a, b) => (keys?.indexOf(a[0]) - keys?.indexOf(b[0]) > 0 ? 1 : -1));
 };
 export const getKeysBySide = (axisSettings: AxisConfig[AxisAssignment]) => {
   const { left, right } = Object.values(axisSettings || {}).reduce<{
