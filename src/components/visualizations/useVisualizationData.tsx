@@ -112,7 +112,7 @@ export const useVisualizationData = (props: {
 
   const settingsModel = useChartSettingsModel({
     selectedVisualization: type,
-    visualization: model.modelData.visualization,
+    visualization: state.visualization,
     setVisualizationConfig: model.setVisualizationConfig,
     modelFieldsMap: model.modelFieldsMap
   });
