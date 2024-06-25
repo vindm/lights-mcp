@@ -57,7 +57,7 @@ export const AdDetails: React.FC<{
           loading={isLoading}
         />
       </InsightsSection>
-      {customDimensionFields?.length ? (
+      {customDimensionItems?.length ? (
         <InsightsSection title={'Custom dimensions'}>
           <InsightsMetricsList
             items={customDimensionItems}
