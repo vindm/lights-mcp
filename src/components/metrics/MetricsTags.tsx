@@ -1,56 +1,90 @@
 'use client';
 import { XMarkIcon } from '@heroicons/react/20/solid';
-import React from 'react';
-import { Tag, TagGroup, TagList } from 'react-aria-components';
+import React, { useCallback, useMemo, useState } from 'react';
+import { Tag, TagGroup, TagGroupProps, TagList } from 'react-aria-components';
 import { Button, MenuKey, Skeleton, Tooltip, classNames } from '#/packages/ui';
 import { MetricCard, getMetricCardDataFromField } from '#/src/components/metrics/MetricCard';
 import { MetricsDropdown, MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
-
-type MeasurementTagsProps = {
+import { MetricLabel } from '#/src/components/metrics/MetricsList';
+export type MeasurementTagsProps = Pick<TagGroupProps, 'selectionMode' | 'onSelectionChange'> & {
   value?: Array<string>;
-  onChange: (value: Array<string>) => void;
-  className?: string;
+  selected?: Array<string>;
   options: MetricsDropdownOption[];
-  colorScale?: (key: string) => string;
-  limit?: number;
   disabled?: boolean;
+  readOnly?: boolean;
+  colorScale?: (key: string) => string;
+  tooltipMsg?: string;
+  className?: string;
+  onSelect?: (value: Array<string>) => void;
+  onChange: (value: Array<string>) => void;
 };
 
 export const MetricsTagsPlaceholder = (props) => (
-  <div className={'flex flex-1 gap-2 flex-wrap'}>
+  <div className={'flex gap-2 flex-wrap'}>
     {new Array(props.count || 3).fill('').map((v, i) => (
       <Skeleton key={i} size={'sm'} width={'96px'} />
     ))}
   </div>
 );
 
-export const MetricsTags = (props: MeasurementTagsProps) => {
-  const { disabled, colorScale, limit = Infinity } = props;
+export const MetricsTags = React.memo((props: MeasurementTagsProps) => {
+  const {
+    value: initialValue,
+    options,
+    readOnly,
+    disabled,
+    colorScale,
+    tooltipMsg,
+    className,
+    selectionMode,
+    onSelectionChange
+  } = props;
 
-  const onChange = (v: any) => {
-    props.onChange(Array.from(v));
-  };
+  const [value, setValue] = useState(initialValue);
 
-  const valueAsSet = new Set<MenuKey>(props.value || []);
-  const valueAsArray = (props.value || [])
-    .map((v) => props.options.find((it) => (typeof it === 'string' ? it === v : it.value === v))!)
-    .filter(Boolean);
+  if (initialValue !== value) {
+    setValue(initialValue);
+  }
 
-  const onRemove = (keys: Set<string | number>) => {
-    keys.forEach((key) => valueAsSet.delete(key as string));
-    onChange(Array.from(valueAsSet));
-  };
+  const onChange = useCallback(
+    (v: any) => {
+      const value = Array.from(v) as string[];
+
+      setValue(value);
+      props.onChange(value);
+    },
+    [props.onChange]
+  );
+
+  const valueAsSet = useMemo(() => new Set<MenuKey>(value || []), [value]);
+  const valueAsArray = useMemo(
+    () =>
+      (value || [])
+        .map((v) => {
+          const option = options.find((it) => (typeof it === 'string' ? it === v : it.value === v));
+
+          return option ? { ...option, id: option.value } : null;
+        })
+        .filter(Boolean),
+    [value, options]
+  );
+
+  const onRemove = useCallback(
+    (keys: Set<string | number>) => {
+      keys.forEach((key) => valueAsSet.delete(key as string));
+      onChange(Array.from(valueAsSet));
+    },
+    [valueAsSet, onChange]
+  );
 
   return (
     <TagGroup
       onRemove={onRemove}
-      className={classNames(props.className, 'flex flex-wrap items-start gap-2')}
+      className={classNames(className, 'flex flex-wrap items-start gap-2')}
+      selectionMode={selectionMode}
+      onSelectionChange={onSelectionChange}
     >
-      <TagList
-        key={valueAsArray.map((item) => colorScale?.(item.value as string)).join('')}
-        className='contents'
-        items={valueAsArray}
-      >
+      <TagList className='contents' items={valueAsArray}>
         {(item) => {
           return (
             <Button
@@ -58,21 +92,17 @@ export const MetricsTags = (props: MeasurementTagsProps) => {
               size={'sm'}
               color='tertiary'
               id={item.value}
-              isStatic
               component={Tag}
+              className={'cursor-default'}
             >
-              <div
-                className={'flex items-center gap-2'}
+              <MetricLabel
+                className={'text-black'}
                 data-tooltip-id={`metric-tag-tooltip-${item.value}`}
-              >
-                {colorScale ? (
-                  <div
-                    className={`w-4 h-4 inline-block rounded-full bg-${colorScale(item.value)}`}
-                  />
-                ) : null}
-                {item.label}
-              </div>
-              {disabled ? null : (
+                propertyName={item.value}
+                name={item.label}
+                colorScale={colorScale}
+              />
+              {readOnly ? null : (
                 <Button
                   slot={'remove'}
                   size={'sm'}
@@ -89,7 +119,6 @@ export const MetricsTags = (props: MeasurementTagsProps) => {
           );
         }}
       </TagList>
-
       {valueAsArray.map((item) => {
         const metricData =
           item.description &&
@@ -109,27 +138,30 @@ export const MetricsTags = (props: MeasurementTagsProps) => {
           </Tooltip>
         );
       })}
-
-      {!props.disabled && (
+      {readOnly ? null : (
         <>
           <MetricsDropdown
             size={'sm'}
-            buttonProps={{
-              'data-tooltip-id': 'metrics-menu',
-              'data-tooltip-content': `Bar chart limited to ${limit} metrics`
-            }}
-            disabled={valueAsArray.length >= limit}
+            buttonProps={
+              tooltipMsg
+                ? {
+                    'data-tooltip-id': 'metrics-menu',
+                    'data-tooltip-content': tooltipMsg
+                  }
+                : undefined
+            }
+            disabled={disabled}
             selectedKeys={valueAsSet}
             onSelectionChange={onChange}
-            options={props.options}
+            options={options}
           />
-          {valueAsArray.length >= limit ? (
+          {tooltipMsg ? (
             <Tooltip id={'metrics-menu'} place={'bottom'} positionStrategy={'fixed'} />
           ) : null}
         </>
       )}
     </TagGroup>
   );
-};
+});
 
 export default MetricsTags;

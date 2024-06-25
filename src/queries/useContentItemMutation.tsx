@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
 import httpClient from '#/src/api/backendHttpClient';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { getContentItemQueryKey } from '#/src/queries/useContentItemQuery';
@@ -30,19 +31,21 @@ export function useUpdateContentItemChildren() {
 export function useUpdateContentItemNameMutation(id: string | undefined) {
   const queryClient = useQueryClient();
   const workspaceId = useWorkspace()[0]?.id;
-  return useMutation({
-    mutationFn: (data: { name: string }): Promise<ContentItem> => {
+
+  return useMutation<ContentItem, AxiosError, { name: string }>({
+    mutationFn: (data) => {
       if (id == null) return Promise.reject('No report uuid');
       return httpClient.post(`/content-item/${id}/name`, data);
     },
-    onMutate: async (data: { name: string }) => {
+    onMutate: async (data) => {
       await queryClient.setQueryData<ContentItem>(getContentItemQueryKey(id!), (input) => {
         if (input) {
           return { ...input, ...data };
         }
       });
     },
-    onSuccess: async () => {
+    onSuccess: async (report) => {
+      queryClient.setQueryData<ContentItem>(getContentItemQueryKey(id!), report);
       await queryClient.invalidateQueries({ queryKey: getContentItemsQueryKey(workspaceId!) });
     }
   });
@@ -158,19 +161,20 @@ export const getUpdateContentItemSpecsMutationQueryKey = (id?: ContentItem['id']
 
 export function useUpdateContentItemSpecsMutation(id: string | undefined) {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useMutation<ContentItem, AxiosError, AdBreakdownSpecs>({
     mutationKey: getUpdateContentItemSpecsMutationQueryKey(id),
-    mutationFn: (specs: any) => {
+    mutationFn: (specs) => {
       if (id == null) return Promise.reject('No report uuid');
-      return httpClient.post(`/content-item/${id}/specs`, { specs: specs });
+
+      return httpClient.post(`/content-item/${id}/specs`, { specs });
     },
-    // onMutate: (specs) => {
-    //   queryClient.setQueryData<ContentItem>(getContentItemQueryKey(id!), (old) => {
-    //     if (old) {
-    //       return { ...old, specs: specs };
-    //     }
-    //   });
-    // },
+    onMutate: (specs) => {
+      queryClient.setQueryData<ContentItem>(getContentItemQueryKey(id!), (old) => {
+        if (old) {
+          return { ...old, specs: specs };
+        }
+      });
+    },
     onSuccess: (report) => {
       queryClient.setQueryData<ContentItem>(getContentItemQueryKey(id!), report);
     }

@@ -5,7 +5,8 @@ import { Button, ButtonProps } from '#/packages/ui';
 import { reauthenticateAdAccount } from '#/src/api/workspace';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useAdsAccountReAuthMutation } from '#/src/queries/useAdAccountsQuery';
-import { AdsAccount, Workspace } from '#/src/types/Workspace';
+import { AdsAccount } from '#/src/types/AdsAccount';
+import { Workspace } from '#/src/types/Workspace';
 import { fbLogin } from '#/src/utils/loginToFacebook';
 
 export const DataSourceExpired: React.FC<{

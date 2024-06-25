@@ -1,6 +1,5 @@
 import React from 'react';
 import { generatePlaceholderItems } from '#/src/components/AdCreativeInsights/generatePlaceholderItems';
-import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import type { AdCreative } from '#/src/types/AdCreative';
 import { ModelField, ModelFieldType } from '#/src/types/ModelField';
@@ -13,7 +12,7 @@ export const AdDetails: React.FC<{
   isLoading?: boolean;
 }> = (props) => {
   const { ad, model } = props;
-  const { data: modelFields } = useModelFieldsQuery(model.modelData.config.adsAccountId);
+  const { modelFields } = model;
 
   const isLoading = !(modelFields && ad);
 
@@ -58,7 +57,7 @@ export const AdDetails: React.FC<{
           loading={isLoading}
         />
       </InsightsSection>
-      {customDimensionFields?.length ? (
+      {customDimensionItems?.length ? (
         <InsightsSection title={'Custom dimensions'}>
           <InsightsMetricsList
             items={customDimensionItems}

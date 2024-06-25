@@ -1,7 +1,10 @@
+import { ModelFieldsMap } from '#/src/hooks/useModelFields';
+import { AxisConfig } from '#/src/types/AdBreakdownChartSettingsModel';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
+import { ModelField } from '#/src/types/ModelField';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
-import { AdsAccount } from '#/src/types/Workspace';
-import { Breakdown } from './Breakdown';
+import type { Breakdown } from './Breakdown';
 import { ChartType } from './ChartType';
 
 export interface AdBreakdownSpecs {
@@ -11,7 +14,7 @@ export interface AdBreakdownSpecs {
     adsAccountId?: string;
     period: AdBreakdownSpecsPeriod | null;
     timeRangeType?: TIME_RANGE_TYPE;
-    breakdown: Breakdown;
+    breakdown: Breakdown | null;
     sort: AdBreakdownSpecsSort[];
     filters: AdBreakdownSpecsFilter[];
     dynamicFilters?: AdBreakdownSpecsFilter[];
@@ -19,7 +22,8 @@ export interface AdBreakdownSpecs {
     selectedRows?: AdBreakdownSpecsColumn['propertyName'][] | undefined;
   };
   columns: AdBreakdownSpecsColumn[];
-  visualizations: Record<ChartType, AdBreakdownSpecsVisualization>;
+  visualization: AdBreakdownSpecsVisualization;
+  visualizations: Record<ChartType, AdBreakdownSpecsVisualization> | null;
 }
 
 export interface DynamicAdBreakdownSpecs {
@@ -78,27 +82,30 @@ export enum AxisAssignment {
   SERIES = 'SERIES'
 }
 
+export type AxisAssignmentGroup = number;
+
 export type Pagination = {
   pageNumber?: number;
   pageSize: number;
 };
 
 export interface AdBreakdownSpecsVisualization {
-  config: Record<string, any>;
+  config: AxisConfig;
   columns: AdBreakdownSpecsColumn[];
 }
 
 export interface AdBreakdownModel extends AdBreakdownModelSetters {
   id: ContentItem['id'] | ContentItemPublicKey;
+  adsAccount: AdsAccount;
   modelData: AdBreakdownSpecs;
-  includeThumbnail(): boolean;
+  modelFields?: ModelField[];
+  modelFieldsMap?: ModelFieldsMap;
+  includeThumbnail: boolean;
   getAxisColumns(axis: AxisAssignment, viz?: ChartType): AdBreakdownSpecsColumn[];
   compileDynamicResultRequestBody(
     viz: ChartType,
     modelData?: AdBreakdownSpecs
   ): DynamicAdBreakdownSpecs;
-  compileModalConfigHash(viz: ChartType, modelData?: AdBreakdownSpecs): number;
-  getAdsAccount(): AdsAccount;
 
   configFiltersHash: number;
   tableConfigHash: number;
@@ -126,7 +133,11 @@ export interface AdBreakdownModelSetters {
 
   setColumns(columns: AdBreakdownSpecsColumn[]): void;
 
-  setAxisColumns(
+  setVisualization(visualizations: AdBreakdownSpecsVisualization, viz: ChartType): void;
+
+  setVisualizationConfig(config: AdBreakdownSpecsVisualization['config'], viz?: ChartType): void;
+
+  setVisualizationColumns(
     columns: (AdBreakdownSpecsColumn | string)[],
     axis: AxisAssignment,
     viz?: ChartType

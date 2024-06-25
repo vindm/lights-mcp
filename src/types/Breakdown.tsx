@@ -1,5 +1,7 @@
 export enum Breakdown {
   AD_ID = 'adId',
+  CREATIVE_ID = 'creativeId',
+
   AD_NAME = 'adName',
   ADSET_NAME = 'adsetName',
   CAMPAIGN_NAME = 'campaignName',

@@ -5,7 +5,7 @@ import { AdBreakdownFilterCondition } from '#/src/components/filters/AdBreakdown
 import { useFilterConditionsLabels } from '#/src/components/filters/AdBreakdownFilter/AdBreakdownFilterLabel';
 import { useAdBreakdownFilters } from '#/src/components/filters/AdBreakdownFilter/useAdBreakdownFilters';
 import { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
-import { AdsAccount } from '#/src/types/Workspace';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import { DimensionValueRuleFilterConditionLabel } from './DimensionValueRuleFiltersLabel';
 
 export const DimensionValueRuleFilters: React.FC<
@@ -44,7 +44,7 @@ export const DimensionValueRuleFilters: React.FC<
     )
   });
 
-  const { operator, rules } = useFilterConditionsLabels({ value, adsAccountId });
+  const { operator, rules, colorScale } = useFilterConditionsLabels({ value, adsAccountId });
 
   return (
     <Dropdown
@@ -73,6 +73,7 @@ export const DimensionValueRuleFilters: React.FC<
                 <span className={'w-10 shrink-0 text-end'}>{i === 0 ? 'Where' : operator}</span>
                 <DimensionValueRuleFilterConditionLabel
                   rule={rule}
+                  colorScale={colorScale}
                   className={classNames('-my-0.5')}
                 />
               </div>

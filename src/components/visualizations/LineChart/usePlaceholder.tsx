@@ -1,28 +1,23 @@
 import { useMemo } from 'react';
 import type { Breakdown } from '#/src/types/Breakdown';
-import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import { AxisAssignment } from '#/src/types/AdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
 
 export const usePlaceholder = (props: {
   count: number;
   breakdown: Breakdown;
-  model: AdBreakdownModel;
+  yAxisColumns?: string[];
 }) => {
-  const { count, breakdown, model } = props;
+  const { count, breakdown, yAxisColumns } = props;
 
-  const placeholderMeasurements = useMemo(
-    () =>
-      model
-        ? model.getAxisColumns(AxisAssignment.Y, ChartType.LINE).map((it) => it.propertyName)
-        : ['key-1'],
-    [model?.getAxisColumns, breakdown]
+  const placeholderMeasurements = useMemo<string[]>(
+    () => yAxisColumns || ['key-1'],
+    [yAxisColumns]
   );
 
   const placeholderData: Record<string, any>[] = useMemo(
     () => getPlaceholderData(count, breakdown, placeholderMeasurements),
-    [placeholderMeasurements, count, breakdown]
+    [count, breakdown, placeholderMeasurements]
   );
+
   const placeholderKeys = useMemo(
     () => Array.from(new Set(placeholderData.map((p) => p[breakdown]))),
     [placeholderData, breakdown]
@@ -40,17 +35,22 @@ const getPlaceholderData = (count: number, loadedBreakdown: Breakdown, measureme
     new Date('01/04/2024'),
     new Date('01/05/2024'),
     new Date('01/06/2024'),
-    new Date('01/07/2024'),
-    new Date('01/08/2024')
+    new Date('01/07/2024')
   ].reduce(
-    (acc, date, j) => {
+    (acc, date, j, dates) => {
+      const v = 0.1;
+
       return [
         ...acc,
-        ...new Array(count).fill('').map((_, i) => ({
-          [loadedBreakdown]: 'placeholder' + i,
+        ...new Array(Math.min(count, 8)).fill('').map((_, i, datums) => ({
+          [loadedBreakdown]: `placeholder${i}`,
           dateStart: date,
           [measurements[0]]:
-            (i || 1) * 0.1 + (j || 1) * 0.1 + (j % 2 ? 1 : -1) * (i % 2 ? -1 : 1) * 0.1
+            (j === 0
+              ? 0
+              : j === dates.length - 1
+                ? datums.length + 1
+                : i + j + (j % 2 ? 0.5 : -i * 1.2)) * v
         }))
       ];
     },

@@ -1,16 +1,17 @@
 'use client';
-import React, { RefObject, useRef } from 'react';
+import React, { RefObject, useCallback, useRef } from 'react';
 
 export function useScrollSync(refs: RefObject<HTMLElement>[]) {
-  return refs.map((ref) => {
-    return (e: React.UIEvent<HTMLElement>) => {
+  return useCallback(
+    (e: React.UIEvent<HTMLElement>) => {
       refs
-        .filter((otherRef) => otherRef.current !== ref.current)
+        .filter((otherRef) => otherRef.current !== e.currentTarget)
         .forEach((otherRef) => {
           if (otherRef.current) {
-            otherRef.current.scrollLeft = (e.target as HTMLElement).scrollLeft;
+            otherRef.current.scrollLeft = (e.currentTarget as HTMLElement).scrollLeft;
           }
         });
-    };
-  });
+    },
+    [refs]
+  );
 }

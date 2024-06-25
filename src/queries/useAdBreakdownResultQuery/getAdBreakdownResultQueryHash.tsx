@@ -1,4 +1,5 @@
 import { objectHash } from '#/packages/ui/src/utils/objectHash';
+import { getLimitedVisualizationColumns } from '#/src/hooks/AdBreakdownModel/visualization/axisColumns';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 
@@ -22,7 +23,7 @@ export const getAdBreakdownResultQueryHash = (
             ...specs.config,
             selectedVisualization: undefined
           },
-          visualization: specs.visualizations[selectedVisualization]
+          visualization: getLimitedVisualizationColumns(specs, selectedVisualization)
         };
 
   return objectHash(data);

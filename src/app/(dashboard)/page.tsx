@@ -1,15 +1,15 @@
-import React from 'react';
+import { HydrationBoundary, dehydrate } from '@tanstack/react-query';
 import type { AxiosError } from 'axios';
-import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
-import getQueryClient from '#/src/utils/getQueryClient';
+import React from 'react';
 import { serverFetch } from '#/src/api/serverFetch';
-import type { AdsAccount } from '#/src/types/Workspace';
+import { getSessionWorkspaceId } from '#/src/api/session/workspace';
 import {
   AdAccountsQueryKey,
   getAdAccountsQueryKey,
   getAdAccountsQueryUrl
 } from '#/src/queries/useAdAccountsQuery';
-import { getSessionWorkspaceId } from '#/src/api/session/workspace';
+import { AdsAccount } from '#/src/types/AdsAccount';
+import getQueryClient from '#/src/utils/getQueryClient';
 import { DashboardHome } from './content';
 
 export const dynamic = 'force-dynamic';

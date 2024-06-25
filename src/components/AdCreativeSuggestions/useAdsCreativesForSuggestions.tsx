@@ -1,14 +1,13 @@
 import { useEffect, useMemo } from 'react';
-import { ChartType } from '#/src/types/ChartType';
-import { AdCreative } from '#/src/types/AdCreative';
-import { Breakdown } from '#/src/types/Breakdown';
+import { useAdCreativeModel } from '#/src/hooks/useAdCreativeModel';
+import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import {
   AdBreakdownModel,
   AdBreakdownSpecs,
   AdBreakdownSpecsSort
 } from '#/src/types/AdBreakdownModel';
-import { useAdCreativeModel } from '#/src/hooks/useAdCreativeModel';
-import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
+import { AdCreative } from '#/src/types/AdCreative';
+import { ChartType } from '#/src/types/ChartType';
 
 export const useAdsCreativesForSuggestions = (props: {
   model: AdBreakdownModel;

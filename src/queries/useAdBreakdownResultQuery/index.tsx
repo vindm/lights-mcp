@@ -70,9 +70,9 @@ export function useAdBreakdownResultQuery(
 
   const queryKey = useMemo(() => {
     return opts?.public
-      ? getAdBreakdownResultQueryKeyByPublicKey(model.id, selectedChart, requestData, hash)
-      : getAdBreakdownResultQueryKey(model.id, selectedChart, requestData, hash);
-  }, [opts?.public, model.id, selectedChart, requestData, hash]);
+      ? getAdBreakdownResultQueryKeyByPublicKey(model.id, requestData, hash)
+      : getAdBreakdownResultQueryKey(model.id, requestData, hash);
+  }, [opts?.public, model.id, requestData, hash]);
 
   const query = useQuery<
     AdBreakdownResult,
@@ -82,13 +82,13 @@ export function useAdBreakdownResultQuery(
   >({
     enabled,
     queryKey,
-    queryFn: ({ queryKey, signal }) =>
-      httpClient
+    queryFn: ({ queryKey, signal }) => {
+      return httpClient
         .post(
-          queryKey[4]
-            ? getAdBreakdownResultQueryUrlByPublicKey(queryKey[1], queryKey[2])
-            : getAdBreakdownResultQueryUrl(queryKey[1], queryKey[2]),
-          queryKey[3],
+          queryKey[3]
+            ? getAdBreakdownResultQueryUrlByPublicKey(queryKey[1])
+            : getAdBreakdownResultQueryUrl(queryKey[1]),
+          queryKey[2],
           { signal }
         )
         .then((res) => {
@@ -97,8 +97,9 @@ export function useAdBreakdownResultQuery(
           }
 
           return res;
-        }),
-    refetchInterval: opts?.refetchInterval || 60000,
+        });
+    },
+    refetchInterval: opts?.refetchInterval || 300000,
     refetchOnWindowFocus: opts?.refetchOnWindowFocus
   });
 

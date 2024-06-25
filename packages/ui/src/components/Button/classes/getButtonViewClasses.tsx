@@ -24,15 +24,14 @@ export function getButtonViewClasses(props: {
   if (color === 'primary') {
     return classNames(
       baseClasses,
-      isActive
-        ? 'bg-primary-3 border-primary-3 text-black'
-        : {
-            'bg-primary-2 text-black': weight === 'solid',
-            'border-primary-2': weight === 'solid' || weight === 'outline',
-            'bg-white text-black': weight === 'outline' || weight === 'ghost',
-            'hover:bg-primary-3 hover:border-primary-3 hover:text-black':
-              weight !== 'inline' && !isDisabled
-          }
+      '[aria-selected="true"]:bg-primary-3 data-[aria-selected="true"]:border-primary-3 data-[aria-selected="true"]:text-black',
+      {
+        'bg-primary-2 text-black': weight === 'solid',
+        'border-primary-2': weight === 'solid' || weight === 'outline',
+        'bg-white text-black': weight === 'outline' || weight === 'ghost',
+        'hover:bg-primary-3 hover:border-primary-3 hover:text-black':
+          weight !== 'inline' && !isDisabled
+      }
     );
   }
 
@@ -59,6 +58,7 @@ export function getButtonViewClasses(props: {
   if (color === 'tertiary') {
     return classNames(
       baseClasses,
+      'aria-selected:bg-black/80 aria-selected:border-black/10 aria-selected:text-white',
       isActive
         ? 'bg-black/80 border-black/10 text-white'
         : {

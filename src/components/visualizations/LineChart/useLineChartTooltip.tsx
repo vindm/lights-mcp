@@ -1,57 +1,75 @@
 import { localPoint } from '@visx/event';
 import { useTooltip, useTooltipInPortal } from '@visx/tooltip';
 import { voronoi } from '@visx/voronoi';
-import { format } from 'date-fns';
-import React, { useMemo } from 'react';
-import { ChartTooltip } from '#/src/components/visualizations/ChartTooltip';
-import {
-  Data,
-  TooltipData,
-  UseTypedTooltipReturn
-} from '#/src/components/visualizations/LineChart/types';
-import { getFieldLabel } from '#/src/components/visualizations/LineChart/uitls';
+import throttle from 'lodash/throttle';
+import React, { useCallback, useMemo, useTransition } from 'react';
+import { Datum, SeriesConfig, TooltipData } from '#/src/components/visualizations/LineChart/types';
 
-export const hoveredCircleWidth = 16;
-export const useLineChartTooltip = (props) => {
-  const { data, xKey, yKey, xScale, yScale, margin, dynamicWidth, dynamicHeight } = props;
+export const hoveredCircleWidth = 20;
+export const useLineChartTooltip = (props: {
+  series: SeriesConfig<number>['series'];
+  scales: SeriesConfig<number>['scales'];
+  width: number;
+  height: number;
+  focusedKey: any;
+  setFocusedKey(focusedKey: string | null): void;
+}) => {
+  const { series, scales, width, height, focusedKey, setFocusedKey } = props;
 
   const { tooltipData, tooltipLeft, tooltipTop, tooltipOpen, showTooltip, hideTooltip } =
-    useTooltip() as UseTypedTooltipReturn;
+    useTooltip<TooltipData>();
 
   const { containerRef, containerBounds } = useTooltipInPortal({
     detectBounds: true,
     scroll: true
   });
 
-  const voronoiLayout = useMemo(
+  const getVoronoy = useMemo(
     () =>
-      voronoi<Data>({
-        x: (d) => xScale(d[xKey]) ?? 0,
-        y: (d) => yScale(d[yKey]) ?? 0,
-        width: dynamicWidth - margin.right,
-        height: dynamicHeight - margin.top - margin.bottom
-      })(data),
-    [dynamicWidth, dynamicHeight, xScale, yScale, xKey, yKey]
+      scales &&
+      voronoi<Datum>({
+        x: scales.x,
+        y: scales.y,
+        width,
+        height
+      }),
+    [scales, width, height]
   );
 
-  const handleMouseOver = (event: React.PointerEvent<SVGGElement>) => {
+  const voronoiLayout = useMemo(
+    () => getVoronoy && series && getVoronoy(series.flat()),
+    [getVoronoy, series]
+  );
+
+  const handleMouseOver = throttle((event: React.PointerEvent<SVGGElement>) => {
     const point = localPoint((event.target as SVGGElement)['ownerSVGElement'] as Element, event);
-    const neighborRadius = 50;
 
-    if (!point) {
-      return;
-    }
-
-    const closest = voronoiLayout.find(point.x, point.y - margin.top, neighborRadius);
+    const neighborRadius = height;
+    const closest = point && voronoiLayout.find(point.x, point.y, neighborRadius);
 
     if (closest) {
-      showTooltip({
-        tooltipLeft: (xScale(closest.data[xKey]) || 0) + containerBounds.left + hoveredCircleWidth,
-        tooltipTop: (yScale(closest.data[yKey]) || 0) + containerBounds.top + margin.top,
-        tooltipData: closest.data as TooltipData
-      });
+      if (tooltipData?.key !== closest.data.key || tooltipData?.index !== closest.data.index) {
+        showTooltip({
+          tooltipLeft: closest[0] + containerBounds.left,
+          tooltipTop: closest[1] + containerBounds.top,
+          tooltipData: closest.data as TooltipData
+        });
+      }
+      setFocusedKey(closest.data.key);
+    } else {
+      if (tooltipOpen) {
+        hideTooltip();
+      }
+      if (focusedKey) {
+        setFocusedKey(null);
+      }
     }
-  };
+  }, 30);
+
+  const handleMouseLeave = useCallback(() => {
+    hideTooltip();
+    setFocusedKey(null);
+  }, [setFocusedKey]);
 
   return {
     containerRef,
@@ -60,6 +78,7 @@ export const useLineChartTooltip = (props) => {
     tooltipTop,
     tooltipOpen,
     hideTooltip,
-    handleMouseOver
+    handleMouseOver,
+    handleMouseLeave
   };
 };

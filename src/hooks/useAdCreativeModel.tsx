@@ -1,9 +1,15 @@
 import { useMemo } from 'react';
-import { DIMENSION_MODEL_FIELDS, NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
-import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
+import {
+  getDimensionFields,
+  getMeasurementFields
+} from '#/src/components/filters/AdBreakdownFilter/useAdBreakdownFilters';
+import { AD_ID_BY_PLATFORM } from '#/src/constants/Platform';
+import { useModelFields } from '#/src/hooks/useModelFields';
+import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import type {
   AdBreakdownModel,
   AdBreakdownSpecs,
+  AdBreakdownSpecsColumn,
   AdBreakdownSpecsFilter
 } from '#/src/types/AdBreakdownModel';
 import type { AdCreative } from '#/src/types/AdCreative';
@@ -12,11 +18,11 @@ import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 import type { ContentItem } from '#/src/types/ContentItem';
 import type { ModelField } from '#/src/types/ModelField';
-import { ModelFieldType } from '#/src/types/ModelField';
 import { useAdBreakdownModel } from './AdBreakdownModel/useAdBreakdownModel';
 import { createBaseColumn } from './AdBreakdownModel/utils/columns';
 
 const createAdCreativeModelSpecs = (
+  adsAccount: AdBreakdownModel['adsAccount'],
   breakdown: Breakdown | undefined,
   modelData: AdBreakdownSpecs,
   modelFields: ModelField[],
@@ -26,7 +32,7 @@ const createAdCreativeModelSpecs = (
     ...modelData,
     config: {
       ...modelData.config,
-      breakdown: Breakdown.AD_ID,
+      breakdown: AD_ID_BY_PLATFORM[adsAccount?.type] || Breakdown.AD_ID,
       selectedVisualization: ChartType.TABLE,
       dynamicFilters: [
         breakdown && {
@@ -42,20 +48,11 @@ const createAdCreativeModelSpecs = (
       ].filter(Boolean) as AdBreakdownSpecsFilter[]
     },
     columns: [
-      ...modelFields
-        .filter((item) => {
-          return (
-            (assetType !== AdCreativeAssetType.VIDEO || item.groupName !== 'Video') &&
-            !NOT_MEASURABLE_MODEL_FIELDS.includes(item.propertyName)
-          );
-        })
-        .map((item) => item.propertyName)
-        .map(createBaseColumn),
-      ...[Breakdown.AD_ID, ...DIMENSION_MODEL_FIELDS].filter(Boolean).map(createBaseColumn)
-    ],
-    visualizations: {
-      ...modelData.visualizations
-    }
+      ...getMeasurementFields(modelFields)
+        .filter((field) => assetType !== AdCreativeAssetType.VIDEO || field.groupName !== 'Video')
+        .map((field) => createBaseColumn(field.propertyName)),
+      ...getDimensionFields(modelFields).map((field) => createBaseColumn(field.propertyName))
+    ] as AdBreakdownSpecsColumn[]
   });
 
 export const useAdCreativeModel = (props: {
@@ -65,12 +62,13 @@ export const useAdCreativeModel = (props: {
   assetType?: AdCreative['assetType'];
 }): AdBreakdownModel => {
   const { id, breakdown, modelData, assetType } = props;
-  const { data: modelFields } = useModelFieldsQuery(modelData?.config.adsAccountId);
+  const adsAccount = useWorkspaceAdsAccount(modelData?.config.adsAccountId);
+  const { modelFields } = useModelFields(modelData?.config.adsAccountId);
 
   const input = useMemo<AdBreakdownSpecs | undefined>(
     () =>
-      modelData && modelFields?.length
-        ? createAdCreativeModelSpecs(breakdown, modelData, modelFields, assetType)
+      modelData && modelFields?.length && adsAccount
+        ? createAdCreativeModelSpecs(adsAccount, breakdown, modelData, modelFields, assetType)
         : undefined,
     [breakdown, modelData, modelFields]
   );

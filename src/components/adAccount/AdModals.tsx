@@ -8,7 +8,7 @@ import {
   AdAccountsCredentialsMap,
   AdModals as AdModalsType
 } from '#/src/hooks/useAdAccountConnect';
-import { AdsAccount } from '#/src/types/Workspace';
+import { AdsAccount } from '#/src/types/AdsAccount';
 
 export interface AdModalProps {
   adModals: AdModalsType;

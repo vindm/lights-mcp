@@ -1,5 +1,3 @@
-import React, { useEffect, useState } from 'react';
-import { CopyToClipboard } from 'react-copy-to-clipboard';
 import { SparklesIcon } from '@heroicons/react/20/solid';
 import {
   ClipboardDocumentCheckIcon,
@@ -7,14 +5,16 @@ import {
   ClipboardIcon,
   ShareIcon
 } from '@heroicons/react/24/outline';
-import { Button, classNames, Dropdown, TextInput, Tooltip } from '#/packages/ui';
+import React, { useEffect, useState } from 'react';
+import { CopyToClipboard } from 'react-copy-to-clipboard';
+import { Button, Dropdown, TextInput, Tooltip, classNames } from '#/packages/ui';
+import { useAnalytics } from '#/src/app/analytics';
 import environmentConfig from '#/src/config/environmentConfig';
-import { ContentItem } from '#/src/types/ContentItem';
 import {
   usePublishReportMutation,
   useUnpublishReportMutation
 } from '#/src/queries/usePublishReportMutation';
-import { useAnalytics } from '#/src/app/analytics';
+import { ContentItem } from '#/src/types/ContentItem';
 
 interface ShareReportButtonProps {
   report?: ContentItem;
@@ -34,9 +34,13 @@ export function ShareReportButton(props: ShareReportButtonProps) {
   useEffect(() => {
     if (copied) {
       // set it back to default state after a while
-      setTimeout(() => {
+      const timeout = setTimeout(() => {
         setCopied(false);
       }, 3000);
+
+      return () => {
+        clearTimeout(timeout);
+      };
     }
   }, [copied]);
 
@@ -115,7 +119,6 @@ export function ShareReportButton(props: ShareReportButtonProps) {
               {copied ? 'Copied!' : 'Copy link'}
             </Tooltip>
           </div>
-
           <Button
             className={'mt-3'}
             onClick={() => unpublishReport.mutate()}

@@ -26,6 +26,8 @@ export const Image: React.FC<ImageProps> = (props) => {
     Loader = ImageLoader,
     loading: initialLoading,
     lowSrc,
+    onLoad,
+    onError,
     ...rest
   } = props;
 
@@ -51,7 +53,6 @@ export const Image: React.FC<ImageProps> = (props) => {
           {(loading || failed) && props.lowSrc ? (
             <div className={'absolute inset-0'}>
               <img
-                src={lowSrc}
                 className={classNames(
                   'max-w-none w-full object-cover transition-opacity duration-750',
                   lowLoading ? 'opacity-0' : 'opacity-1'
@@ -62,12 +63,12 @@ export const Image: React.FC<ImageProps> = (props) => {
                 onError={() => {
                   setLowFailed(true);
                 }}
+                src={lowSrc}
               />
               <div className={'absolute inset-0 backdrop-blur-md'} />
             </div>
           ) : null}
           <img
-            {...rest}
             className={classNames(
               'max-w-none w-full object-cover transition-opacity ',
               lowLoading ? 'duration-750' : 'duration-0',
@@ -75,12 +76,13 @@ export const Image: React.FC<ImageProps> = (props) => {
             )}
             onLoad={(e) => {
               setLoading(false);
-              props.onLoad?.(e);
+              onLoad?.(e);
             }}
             onError={(e) => {
               setFailed(true);
-              props.onError?.(e);
+              onError?.(e);
             }}
+            {...rest}
           />
         </>
       )}

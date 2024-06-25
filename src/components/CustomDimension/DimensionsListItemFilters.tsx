@@ -1,7 +1,7 @@
 import React from 'react';
-import { AdsAccount } from '#/src/types/Workspace';
-import { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { useFilterConditionsLabels } from '#/src/components/filters/AdBreakdownFilter/AdBreakdownFilterLabel';
+import { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import { DimensionValueRuleFilterConditionLabel } from './DimensionValue/DimensionValueRuleFiltersLabel';
 
 export const DimensionsListItemFilters: React.FC<{
@@ -10,14 +10,20 @@ export const DimensionsListItemFilters: React.FC<{
 }> = (props) => {
   const { filters, adsAccountId } = props;
 
-  const { operator, rules } = useFilterConditionsLabels({ value: filters, adsAccountId });
+  const { operator, rules, colorScale } = useFilterConditionsLabels({
+    value: filters,
+    adsAccountId
+  });
 
   return (
     <span className={'truncate'}>
       {rules.map((rule, i) => (
         <span key={i} className={'space-x-1 '}>
-          {i === 0 ? 'Where' : ` ${operator}`}{' '}
-          <DimensionValueRuleFilterConditionLabel rule={rule} className={''} />
+          <DimensionValueRuleFilterConditionLabel
+            rule={rule}
+            colorScale={colorScale}
+            className={''}
+          />
         </span>
       ))}
     </span>

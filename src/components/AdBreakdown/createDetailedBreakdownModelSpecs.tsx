@@ -2,59 +2,78 @@ import {
   LOGICAL_OPERATOR,
   STRING_COMPARISON
 } from '#/src/components/filters/AdBreakdownFilter/enums';
+import { getDimensionFields } from '#/src/components/filters/AdBreakdownFilter/useAdBreakdownFilters';
+import { AD_ID_BY_PLATFORM } from '#/src/constants/Platform';
+import { createBaseColumn, createColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
 import {
-  createBaseColumn,
-  createSeriesAxisColumn
-} from '#/src/hooks/AdBreakdownModel/utils/columns';
-import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+  getVisualizationAxisColumns,
+  updateVisualizationAxisColumns
+} from '#/src/hooks/AdBreakdownModel/visualization/axisColumns';
+import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
+import {
+  AdBreakdownModel,
+  AdBreakdownSpecs,
+  AdBreakdownSpecsColumn
+} from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
-import { ChartType } from '#/src/types/ChartType';
 
 export const createDetailedBreakdownModelSpecs = (
-  data: any,
-  modelValue: AdBreakdownSpecs
-): AdBreakdownSpecs =>
-  structuredClone({
-    pagination: {
-      pageNumber: 0,
-      pageSize: 10
-    },
-    config: {
-      ...modelValue.config,
-      selectedRows: undefined,
-      selectedVisualization: ChartType.BAR,
-      breakdown: Breakdown.AD_ID,
-      dynamicFilters: [
-        {
-          operator: LOGICAL_OPERATOR.AND,
-          conditions: [
-            {
-              propertyName: modelValue.config.breakdown,
-              operator: STRING_COMPARISON.EQUALS,
-              value: data[modelValue.config.breakdown]
-            }
-          ]
-        }
-      ]
-    },
-    columns: [
-      ...[
-        Breakdown.AD_ID,
-        Breakdown.AD_NAME,
-        Breakdown.ADSET_NAME,
-        Breakdown.CAMPAIGN_NAME,
-        Breakdown.FACEBOOK_PAGE_NAME
-      ].map(createBaseColumn),
-      ...modelValue.columns.filter((col) => col.propertyName !== modelValue.config.breakdown)
-    ],
-    visualizations: Object.entries(modelValue.visualizations).reduce(
-      (acc, [chartType, data]) => ({
-        ...acc,
-        [chartType]: {
-          ...data,
-          columns: data.columns.filter((col) => col.propertyName !== modelValue.config.breakdown)
-        }
-      }),
-      {} as AdBreakdownSpecs['visualizations']
-    )
+  props: {
+    data: any;
+  } & Pick<AdBreakdownModel, 'adsAccount' | 'modelData' | 'modelFields' | 'modelFieldsMap'>
+): AdBreakdownSpecs => {
+  const { data, adsAccount, modelData: initialModelData, modelFields, modelFieldsMap } = props;
+
+  const modelData = structuredClone(initialModelData);
+  const dimensionFields = getDimensionFields(modelFields);
+
+  const currentSelectedVisualization = modelData.config.selectedVisualization;
+  const currentBreakdown = modelData.config.breakdown;
+  const nextBreakdown = AD_ID_BY_PLATFORM[adsAccount.type] || Breakdown.AD_ID;
+  const visualizationConfig = visualizationConfigs[currentSelectedVisualization];
+
+  modelData.config = {
+    ...modelData.config,
+    selectedRows: undefined,
+    breakdown: nextBreakdown,
+    dynamicFilters: [
+      {
+        operator: LOGICAL_OPERATOR.AND,
+        conditions: [
+          {
+            propertyName: modelData.config.breakdown,
+            operator: STRING_COMPARISON.EQUALS,
+            value: data[currentBreakdown]
+          }
+        ]
+      }
+    ]
+  };
+
+  modelData.columns = [
+    createBaseColumn(nextBreakdown) as AdBreakdownSpecsColumn,
+    ...dimensionFields.map((field) => createBaseColumn(field.propertyName)),
+    ...modelData.columns.filter((col) => col.propertyName !== currentBreakdown)
+  ] as AdBreakdownSpecsColumn[];
+
+  modelData.visualization = updateVisualizationAxisColumns({
+    modelData: modelData,
+    modelFieldsMap,
+    visualizationType: currentSelectedVisualization,
+    axis: visualizationConfig.breakdownAxis,
+    axisColumns: [
+      createColumn(nextBreakdown, visualizationConfig.breakdownAxis) as AdBreakdownSpecsColumn,
+      ...(getVisualizationAxisColumns(
+        modelData.visualization.columns,
+        visualizationConfig.breakdownAxis
+      ).filter((column) => column.propertyName !== currentBreakdown) as AdBreakdownSpecsColumn[])
+    ]
   });
+
+  modelData.pagination = {
+    pageNumber: 0,
+    pageSize: 10
+  };
+
+  return modelData;
+};

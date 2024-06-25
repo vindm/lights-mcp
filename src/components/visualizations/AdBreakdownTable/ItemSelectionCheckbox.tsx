@@ -67,7 +67,7 @@ export const AllItemsSelectionCheckbox: React.FC<
       ) : props.isDisabled ? null : (
         <Skeleton active={isLoading}>
           <Checkbox
-            color={'secondary'}
+            color={'tertiary'}
             isSelected={Boolean(itemsCount)}
             onChange={onChange}
             {...rest}
@@ -75,12 +75,12 @@ export const AllItemsSelectionCheckbox: React.FC<
         </Skeleton>
       )}
       {field && isLoading ? (
-        `Loading ${label}s...`
+        `Loading ${pluralize(2, label)}...`
       ) : field ? (
         itemsCount ? (
           [itemsCount, pluralize(itemsCount, label), 'selected'].join(' ')
         ) : (
-          `No ${label}s selected`
+          `No ${pluralize(0, label)} selected`
         )
       ) : (
         <Skeleton width={'120px'} size={'2xs'} />

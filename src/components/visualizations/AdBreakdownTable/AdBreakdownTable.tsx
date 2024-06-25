@@ -2,9 +2,12 @@
 import { createColumnHelper } from '@tanstack/react-table';
 import React, { useMemo } from 'react';
 import { getMetricCardDataFromField } from '#/src/components/metrics/MetricCard';
-import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
+import { getMeasurementOptions } from '#/src/components/metrics/utils';
 import { useTablePagination } from '#/src/components/visualizations/AdBreakdownTable/useTablePagination';
+import { useSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
+import { useModelFields } from '#/src/hooks/useModelFields';
 import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
+import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { Breakdown } from '#/src/types/Breakdown';
 import type { ModelField } from '#/src/types/ModelField';
@@ -28,8 +31,6 @@ export interface AdBreakdownTableProps {
   id: string;
   disabled?: boolean;
   model: AdBreakdownModel;
-  modelFields?: ModelField[];
-  measurementOptions?: MetricsDropdownOption[];
   data?: AdBreakdownResult;
   isError: boolean;
   isLoading: boolean;
@@ -41,12 +42,10 @@ export interface AdBreakdownTableProps {
   openMedia?: (item: any) => void;
 }
 
-export function AdBreakdownTable(props: AdBreakdownTableProps) {
+export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
   const {
     id,
     model,
-    modelFields,
-    measurementOptions,
     data,
     isError,
     isLoading,
@@ -65,13 +64,31 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   const selectedVisualization = modelData.config.selectedVisualization;
   const pagination = modelData.pagination;
   const breakdown = modelData.config.breakdown;
-  const adsAccount = model.getAdsAccount();
+  const adsAccount = model.adsAccount;
+  const includeThumbnail = model.includeThumbnail;
+
+  const { modelFields, modelFieldsMap } = useModelFields(modelData.config.adsAccountId);
+  const measurementOptions = useMemo(() => getMeasurementOptions(modelFields), [modelFields]);
 
   const setModelColumns = model.setColumns;
-  const setAxisColumns = model.setAxisColumns;
+  const setAxisColumns = model.setVisualizationColumns;
   const getAxisColumns = model.getAxisColumns;
   const setSelectedRows = model.setSelectedRows;
-  const includeThumbnail = model.includeThumbnail();
+
+  const initialSelectedColumns = useMemo(() => {
+    const axis = getAxisColumns(AxisAssignment.Y)?.map((col) => col.propertyName);
+
+    return (modelColumns || [])
+      .filter((c) => axis?.includes(c.propertyName))
+      .map((column) => column.propertyName);
+  }, [modelColumns, getAxisColumns]);
+
+  const [selectedColumns, setSelectedColumns] = useSelectedColumnsState(
+    initialSelectedColumns,
+    (selectedColumns: AdBreakdownSpecsColumn['propertyName'][]) => {
+      setAxisColumns(selectedColumns, AxisAssignment.Y);
+    }
+  );
 
   const dataFields = useMemo<ModelField[]>(() => {
     const fields: AdBreakdownSpecsColumn['propertyName'][] = modelColumns
@@ -79,20 +96,17 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
         (column) =>
           ![
             ...excludedDimensions,
-            modelData.config.breakdown === Breakdown.ASSET_TYPE ? null : Breakdown.ASSET_TYPE
+            breakdown === Breakdown.ASSET_TYPE ? null : Breakdown.ASSET_TYPE
           ].includes(column.propertyName)
       )
       .map((column) => column.propertyName)
-      .sort((propertyName) => (propertyName === modelData.config.breakdown ? -1 : 1));
+      .sort((propertyName) => (propertyName === breakdown ? -1 : 1));
 
     const dataFields =
-      modelFields &&
-      (fields
-        .map((k) => modelFields.find((it) => k == it.propertyName))
-        .filter(Boolean) as ModelField[]);
+      modelFieldsMap && (fields.map((k) => modelFieldsMap.get(k)).filter(Boolean) as ModelField[]);
 
     return dataFields?.length ? dataFields : (buildPlaceholderDataFields(fields) as ModelField[]);
-  }, [modelColumns, modelData.config.breakdown, modelFields]);
+  }, [modelColumns, modelFieldsMap, breakdown]);
 
   const columns = useMemo(
     () =>
@@ -128,7 +142,8 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   const { sortConfig, handleSortChange } = useTableSort({ model });
   const { scrollToRef, paginationMeta, handlePaginationChange } = useTablePagination({
     model,
-    isPublic: disabled
+    isPublic: disabled,
+    enabled: Boolean(data?.result?.length > 0)
   });
   const summary = useTableSummary({
     model,
@@ -144,6 +159,7 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
   return (
     <Table
       id={id}
+      key={model.id}
       scrollToRef={scrollToRef}
       breakdown={breakdown}
       adsAccount={adsAccount}
@@ -151,10 +167,8 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
       queryResult={data?.result}
       placeholderData={placeholderData}
       sortConfig={sortConfig}
-      onSortChange={handleSortChange}
       pagination={pagination}
       paginationMeta={paginationMeta}
-      onPaginationChange={handlePaginationChange}
       columns={columns}
       summary={summary}
       width={width}
@@ -164,16 +178,20 @@ export function AdBreakdownTable(props: AdBreakdownTableProps) {
       showHeaderPlaceholder={showHeaderPlaceholder}
       measurementOptions={measurementOptions}
       selectedRows={selectedRows}
+      selectedColumns={selectedColumns}
       selectedRowsLimit={selectedRowsLimit}
       selectedColumnsLimit={selectedColumnsLimit}
       selectedVisualization={selectedVisualization}
+      setSelectedRows={setSelectedRows}
+      setSelectedColumns={setSelectedColumns}
       setModelColumns={setModelColumns}
       setAxisColumns={setAxisColumns}
       getAxisColumns={getAxisColumns}
-      setSelectedRows={setSelectedRows}
       includeThumbnail={includeThumbnail}
       openData={openData}
       openMedia={openMedia}
+      onSortChange={handleSortChange}
+      onPaginationChange={handlePaginationChange}
     />
   );
-}
+};

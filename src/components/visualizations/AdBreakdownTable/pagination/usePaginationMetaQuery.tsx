@@ -9,8 +9,12 @@ export type PaginationMeta = {
   count: number;
 };
 
-export const usePaginationMetaQuery = (props: { model: AdBreakdownModel; isPublic?: boolean }) => {
-  const { model, isPublic } = props;
+export const usePaginationMetaQuery = (props: {
+  model: AdBreakdownModel;
+  isPublic?: boolean;
+  enabled?: boolean;
+}) => {
+  const { model, isPublic, enabled = true } = props;
 
   const requestData = useMemo(
     () => model.compileDynamicResultRequestBody(ChartType.TABLE, model.modelData),
@@ -27,7 +31,7 @@ export const usePaginationMetaQuery = (props: { model: AdBreakdownModel; isPubli
         queryKey[2]
       );
     },
-    enabled: Boolean(model.id),
+    enabled: Boolean(model.id) && enabled,
     placeholderData: keepPreviousData
   });
 };

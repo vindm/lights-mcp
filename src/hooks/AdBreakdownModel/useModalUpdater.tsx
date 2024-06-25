@@ -1,6 +1,14 @@
-import { Dispatch, SetStateAction, useEffect, useMemo } from 'react';
+import {
+  Dispatch,
+  SetStateAction,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useTransition
+} from 'react';
+// import { compareModelsValue } from '#/src/hooks/AdBreakdownModel/compareModelsValue';
+import { getSpecsHash } from '#/src/hooks/AdBreakdownModel/utils';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import { getSpecsHash } from './utils';
 
 export const useModalUpdater = (
   modelData: Partial<AdBreakdownSpecs> | undefined,
@@ -8,21 +16,26 @@ export const useModalUpdater = (
   setModelValue: Dispatch<SetStateAction<AdBreakdownSpecs>>,
   updateFunction?: (model: AdBreakdownSpecs) => void
 ) => {
+  const [transitioning, startTransition] = useTransition();
+  // const defModelValue = useDeferredValue(modelValue);
+
   const lastHash = useMemo(() => {
     return modelData && getSpecsHash(modelData);
   }, [modelData]);
 
   useEffect(() => {
-    if (!updateFunction || !modelValue || !modelData || lastHash === getSpecsHash(modelValue)) {
+    if (!updateFunction || !modelData || !modelValue || lastHash === getSpecsHash(modelValue)) {
       return;
     }
 
     // compareModelsValue(modelData, modelValue);
 
+    // startTransition(() =>
     updateFunction({
       config: modelValue.config,
       columns: modelValue.columns,
-      visualizations: modelValue.visualizations
-    } as AdBreakdownSpecs);
+      visualizations: { common: modelValue.visualization }
+    });
+    // );
   }, [modelValue]);
 };

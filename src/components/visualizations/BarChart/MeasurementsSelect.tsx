@@ -2,27 +2,36 @@ import React from 'react';
 import type { MenuKey } from '#/packages/ui';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { MetricsTags, MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
+import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
 import type { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
-import { BAR_METRICS_LIMIT } from './utils';
+import { AxisAssignment } from '#/src/types/AdBreakdownModel';
+import { ChartType } from '#/src/types/ChartType';
 
 export const MeasurementsSelect: React.FC<{
   options?: MetricsDropdownOption[];
-  disabled?: boolean;
+  value?: AdBreakdownSpecsColumn['propertyName'][];
+  readOnly?: boolean;
   colorScale: (key: string) => string;
-  selectedColumns?: AdBreakdownSpecsColumn['propertyName'][];
-  setSelectedColumns?: (v: MenuKey[]) => void;
+  allColumns?: AdBreakdownSpecsColumn[];
+  onChange: (v: MenuKey[]) => void;
 }> = (props) => {
-  const { selectedColumns, setSelectedColumns, options, disabled, colorScale } = props;
+  const { value, onChange, options, readOnly, colorScale, allColumns } = props;
+
+  const limit = visualizationConfigs[ChartType.BAR].axes[AxisAssignment.Y].limit ?? Infinity;
+  const limited = value?.length >= limit;
+
+  const finalValue = value;
 
   return options ? (
     <MetricsTags
       className='flex-1'
-      value={selectedColumns}
+      value={finalValue}
       options={options}
-      disabled={disabled}
-      limit={BAR_METRICS_LIMIT}
+      readOnly={readOnly}
+      disabled={limited}
+      tooltipMsg={limited ? `Bar chart is limited to ${limited} columns` : undefined}
       colorScale={colorScale}
-      onChange={setSelectedColumns}
+      onChange={onChange}
     />
   ) : (
     <MetricsTagsPlaceholder />

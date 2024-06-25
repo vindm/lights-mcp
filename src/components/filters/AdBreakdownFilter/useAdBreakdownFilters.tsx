@@ -4,11 +4,11 @@ import {
   formatPercentageValue,
   parsePercentageValue
 } from '#/src/components/filters/AdBreakdownFilter/controls/PercentageValueController';
-import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
+import { useModelFields } from '#/src/hooks/useModelFields';
 import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownSpecsFilterCondition } from '#/src/types/AdBreakdownModel';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import { FieldRenderFormat, ModelField, ModelFieldType } from '#/src/types/ModelField';
-import { AdsAccount } from '#/src/types/Workspace';
 import { STRING_COMPARISON } from './enums';
 
 export const getAdBreakdownFiltersDefaultValue = (
@@ -26,10 +26,12 @@ export const getAdBreakdownFiltersDefaultValue = (
   };
 };
 
-export const getDimensionFields = (modelFields?: ModelField[]) => {
+export const getDimensionFields = (modelFields?: ModelField[], includeNotVisible?: boolean) => {
   return (
-    modelFields?.filter((field) => field.visible && field.fieldType === ModelFieldType.DIMENSION) ||
-    []
+    modelFields?.filter(
+      (field) =>
+        (includeNotVisible || field.visible) && field.fieldType === ModelFieldType.DIMENSION
+    ) || []
   );
 };
 export const getCustomDimensionFields = (modelFields?: ModelField[]) => {
@@ -111,7 +113,7 @@ export const useAdBreakdownFilters = (props: {
 }) => {
   const { value, adsAccountId, onChange } = props;
 
-  const { data: modelFields, isLoading } = useModelFieldsQuery(adsAccountId);
+  const { modelFields, isLoading } = useModelFields(adsAccountId);
 
   const adBreakdownFiltersDefaultValue = getAdBreakdownFiltersDefaultValue(modelFields);
 

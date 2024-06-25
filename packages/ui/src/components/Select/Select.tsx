@@ -1,26 +1,34 @@
 'use client';
-import React, { useMemo, useState } from 'react';
-import type { MenuKey } from '../Menu';
-import { matchMenuItem } from '../Menu';
-import { Dropdown, DropdownMenu, DropdownMenuSearchField, DropdownProps } from '../Dropdown';
+import React, { useState } from 'react';
+import { useMenuSearch } from '#/packages/ui/src/components/Menu/MenuSearch/useMenuSearch';
+import { SelectLabel } from './SelectLabel';
 import type { SelectOption } from './types';
 import { useSelectItems } from './useSelectItems';
-import { SelectLabel } from './SelectLabel';
+import {
+  Dropdown,
+  DropdownMenu,
+  DropdownMenuProps,
+  DropdownMenuSearchField,
+  DropdownProps
+} from '../Dropdown';
+import type { MenuKey } from '../Menu';
+import { IMenuItem } from '../Menu';
 
-export interface SelectProps extends Omit<DropdownProps, 'children'> {
+export interface SelectProps extends Omit<DropdownProps, 'children' | 'label'> {
   multiple?: boolean;
   withSearch?: boolean;
-  label?: React.ReactNode;
+  label?:
+    | React.ReactNode
+    | ((selectedProperties: IMenuItem[], state: { open: boolean }) => React.ReactNode);
   placeholder?: React.ReactNode;
-  value?: MenuKey;
+  value?: MenuKey | MenuKey[];
   options: SelectOption[];
+  disabledKeys?: MenuKey[];
   optionsFooter?: React.ReactNode;
-  matchOption?: (option: SelectOption, filter: string) => boolean;
-  onChange: (value: MenuKey) => void;
+  matchOptions?: (option: SelectOption[], filter: string) => MenuKey[];
+  onChange?: DropdownMenuProps['onAction'];
+  onSelectionChange?: DropdownMenuProps['onSelectionChange'];
 }
-
-const defaultMatchOption = (option: SelectOption, filter: string) =>
-  typeof option.label === 'string' ? matchMenuItem(option.label, filter) : false;
 
 export const Select: React.FC<SelectProps & { hiddenKeys?: MenuKey[] }> = (props) => {
   const {
@@ -32,27 +40,24 @@ export const Select: React.FC<SelectProps & { hiddenKeys?: MenuKey[] }> = (props
     withSearch,
     placeholder,
     optionsFooter,
-    matchOption = defaultMatchOption,
+    disabledKeys: initialDisabledKeys,
+    matchOptions,
     onChange,
+    onSelectionChange,
     ...rest
   } = props;
 
   const items = useSelectItems({ options });
   const [open, setOpen] = useState(props.open);
-  const [filter, setFilter] = useState<string | undefined>(undefined);
 
-  const selectedKeys: MenuKey[] = (Array.isArray(value) ? value : [value]).filter(Boolean);
-  const disabledKeys: MenuKey[] = options.filter((it) => it.disabled).map((it) => it.value);
+  const { filter, filteredKeys, onFilterChange } = useMenuSearch<SelectOption>(options, {
+    hiddenKeys,
+    matchOptions
+  });
 
-  const filteredKeys: MenuKey[] = useMemo(
-    () => [
-      ...(hiddenKeys || []),
-      ...(filter
-        ? options.filter((option) => !matchOption(option, filter)).map((it) => it.value)
-        : [])
-    ],
-    [options, filter, hiddenKeys]
-  );
+  const selectedKeys = (Array.isArray(value) ? value : [value]).filter(Boolean) as MenuKey[];
+  const disabledKeys: MenuKey[] =
+    initialDisabledKeys || options.filter((it) => it.disabled).map((it) => it.value);
 
   const selectedProperties = items?.filter((it) => it.id && selectedKeys.includes(it.id));
 
@@ -64,13 +69,17 @@ export const Select: React.FC<SelectProps & { hiddenKeys?: MenuKey[] }> = (props
       color={'tertiary'}
       className={'!max-h-[50vh]'}
       label={
-        <SelectLabel
-          open={open}
-          prefix={label}
-          selectedProperties={selectedProperties}
-          multiple={multiple}
-          placeholder={placeholder}
-        />
+        typeof label === 'function' ? (
+          label(selectedProperties, { open })
+        ) : (
+          <SelectLabel
+            open={open}
+            prefix={label}
+            selectedProperties={selectedProperties}
+            multiple={multiple}
+            placeholder={placeholder}
+          />
+        )
       }
       {...rest}
       onOpenChange={setOpen}
@@ -80,17 +89,18 @@ export const Select: React.FC<SelectProps & { hiddenKeys?: MenuKey[] }> = (props
         <DropdownMenuSearchField
           autoFocus={open}
           value={filter}
-          onChange={(e) => setFilter(e.target.value)}
+          onChange={(e) => onFilterChange(e.target.value)}
         />
       ) : null}
       <DropdownMenu
-        selectionMode={'single'}
+        selectionMode={multiple ? 'multiple' : 'single'}
         selectedKeys={selectedKeys}
         disabledKeys={disabledKeys}
         hiddenKeys={filteredKeys}
         withCheckMark={false}
         items={items}
         onAction={onChange}
+        onSelectionChange={onSelectionChange}
         className={'max-h-[auto]'}
       />
       {optionsFooter}

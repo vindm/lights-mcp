@@ -1,8 +1,9 @@
 'use client';
+import { useRouter } from 'next/navigation';
 import { useCallback } from 'react';
 import { useForm } from 'react-hook-form';
-import { Modal, Button } from 'packages/ui';
 import { useDeleteContentItemMutation } from '#/src/queries/useContentItemMutation';
+import { Button, Modal } from 'packages/ui';
 
 interface ContentItemDeleteModalProps {
   item: {
@@ -22,13 +23,14 @@ export function ContentItemDeleteModal(props: ContentItemDeleteModalProps) {
     defaultValues: { id: props.item.index }
   });
 
+  const navigate = useRouter();
   const deleteItem = useDeleteContentItemMutation();
 
   const formHandler = useCallback(
     (form: any) => {
-      console.log(form);
       deleteItem.mutateAsync(props.item.index).then(() => {
         props.onClose();
+        navigate.replace('/');
       });
     },
     [props.item]

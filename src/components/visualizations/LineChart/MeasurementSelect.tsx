@@ -7,22 +7,21 @@ import type { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 export const MeasurementSelect: React.FC<{
   options?: MetricsDropdownOption[];
   disabled?: boolean;
-  selectedColumns?: AdBreakdownSpecsColumn['propertyName'][];
-  setSelectedColumns: (v: MenuKey[]) => void;
+  selectedColumn?: AdBreakdownSpecsColumn['propertyName'] | null;
+  setSelectedColumn: (v: MenuKey) => void;
 }> = (props) => {
-  const { selectedColumns, setSelectedColumns, options, disabled } = props;
+  const { selectedColumn, setSelectedColumn, options, disabled } = props;
+  const selectedOption = options?.find((it) => it.value === selectedColumn);
 
   return options ? (
     <MetricsDropdown
       withChevron
       buttonProps={{ isStatic: disabled }}
       selectionMode={'single'}
-      selectedKeys={selectedColumns as MenuKey[]}
+      selectedKeys={[selectedColumn] as MenuKey[]}
       options={options}
-      label={
-        <DropdownLabel label={options?.find((it) => it.value === selectedColumns?.[0])?.label} />
-      }
-      onAction={(v) => setSelectedColumns([v])}
+      label={<DropdownLabel label={selectedOption?.label} />}
+      onAction={setSelectedColumn}
     />
   ) : (
     <MetricsTagsPlaceholder count={1} />

@@ -1,0 +1,28 @@
+import React from 'react';
+import { ErrorMessage, ErrorMessageProps } from '#/src/components/ErrorMessage';
+
+export const NoColumnsSelected: React.FC<ErrorMessageProps> = (props) => (
+  <ErrorMessage
+    {...props}
+    title={'No metrics selected'}
+    message={'Add metrics to analyze your ads performance'}
+  />
+);
+
+export const NoRowsSelected: React.FC<ErrorMessageProps> = (props) => (
+  <ErrorMessage
+    {...props}
+    title={'No rows selected'}
+    message={'Select rows in the table below to analyze your ads performance'}
+  />
+);
+
+export const FilteredOut: React.FC<ErrorMessageProps> = (props) => (
+  <ErrorMessage
+    {...props}
+    title={'No ads found for your search'}
+    message={'Try another search term'}
+  />
+);
+
+export const Failed: React.FC<ErrorMessageProps> = (props) => <ErrorMessage {...props} />;

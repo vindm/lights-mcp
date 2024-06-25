@@ -19,9 +19,9 @@ import {
   getModelFieldsQueryKey,
   getModelFieldsQueryUrl
 } from '#/src/queries/useModelFieldsQuery';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import type { ContentItemByPublicKey } from '#/src/types/ContentItem';
 import type { ModelField } from '#/src/types/ModelField';
-import { AdsAccount } from '#/src/types/Workspace';
 import getQueryClient from '#/src/utils/getQueryClient';
 import { PublicReport } from './report';
 

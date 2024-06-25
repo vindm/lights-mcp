@@ -1,8 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
+import { useModelFields } from '#/src/hooks/useModelFields';
 import useStreamQueryFn from '#/src/hooks/useStreamQuery';
 import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
-import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import type { AdCreative } from '#/src/types/AdCreative';
 import { ModelField } from '#/src/types/ModelField';
@@ -42,10 +42,10 @@ export const useAdCreativeSuggestionStreamQuery = (props: {
 }) => {
   const { modelData, metric, ad, refAds, isLoading } = props;
 
-  const { data: modelFields } = useModelFieldsQuery(modelData.config.adsAccountId);
+  const { modelFields, modelFieldsMap } = useModelFields(modelData.config.adsAccountId);
   const currency = useWorkspaceAdsAccount(modelData.config.adsAccountId)?.currency;
 
-  const selectedField = modelFields?.find((f) => f.propertyName === metric);
+  const selectedField = metric && modelFieldsMap?.get(metric);
 
   const queryClient = useQueryClient();
   const queryKey = [

@@ -1,9 +1,13 @@
 import { AdBreakdownSpecsColumn, AxisAssignment } from '#/src/types/AdBreakdownModel';
 
 export const createColumn = (
-  field: Partial<AdBreakdownSpecsColumn> | AdBreakdownSpecsColumn['propertyName'],
+  field?: Partial<AdBreakdownSpecsColumn> | AdBreakdownSpecsColumn['propertyName'],
   axis?: AxisAssignment
-): AdBreakdownSpecsColumn => {
+): AdBreakdownSpecsColumn | null => {
+  if (!field) {
+    return null;
+  }
+
   if (axis === AxisAssignment.X) {
     return createXAxisColumn(field);
   }
@@ -16,15 +20,22 @@ export const createColumn = (
   return createBaseColumn(field);
 };
 
-export const appendColumn = (columns: AdBreakdownSpecsColumn[], column: AdBreakdownSpecsColumn) => {
-  if (!columns.some((c) => c.propertyName === column.propertyName)) {
+export const appendColumn = (
+  columns: AdBreakdownSpecsColumn[],
+  column?: AdBreakdownSpecsColumn | null
+) => {
+  if (column && !columns.some((c) => c.propertyName === column.propertyName)) {
     columns.push(column);
   }
 };
 
 export const createBaseColumn = (
-  field: Partial<AdBreakdownSpecsColumn> | AdBreakdownSpecsColumn['propertyName']
-): AdBreakdownSpecsColumn => {
+  field?: Partial<AdBreakdownSpecsColumn> | AdBreakdownSpecsColumn['propertyName']
+): AdBreakdownSpecsColumn | null => {
+  if (!field) {
+    return null;
+  }
+
   if (typeof field === 'string') {
     field = {
       propertyName: field
@@ -40,43 +51,71 @@ export const createBaseColumn = (
 };
 
 export const createSeriesAxisColumn = (
-  field: Partial<AdBreakdownSpecsColumn> | AdBreakdownSpecsColumn['propertyName']
-): AdBreakdownSpecsColumn => {
-  field = createBaseColumn(field);
+  field?: Partial<AdBreakdownSpecsColumn> | AdBreakdownSpecsColumn['propertyName']
+): AdBreakdownSpecsColumn | null => {
+  const baseColumn = createBaseColumn(field);
+
+  if (!baseColumn) {
+    return null;
+  }
+
   return {
-    propertyName: field.propertyName ?? '',
-    name: field.name ?? null,
-    timeBucket: field.timeBucket ?? null,
+    propertyName: baseColumn.propertyName ?? '',
+    name: baseColumn.name ?? null,
+    timeBucket: baseColumn.timeBucket ?? null,
     axisAssignment: AxisAssignment.SERIES,
     fromTableColumns: true,
-    aggregationType: field.aggregationType ?? null
+    aggregationType: baseColumn.aggregationType ?? null
   };
 };
 
 export const createXAxisColumn = (
-  field: Partial<AdBreakdownSpecsColumn> | AdBreakdownSpecsColumn['propertyName']
-): AdBreakdownSpecsColumn => {
-  field = createBaseColumn(field);
+  field?: Partial<AdBreakdownSpecsColumn> | AdBreakdownSpecsColumn['propertyName']
+): AdBreakdownSpecsColumn | null => {
+  const baseColumn = createBaseColumn(field);
+
+  if (!baseColumn) {
+    return null;
+  }
+
   return {
-    propertyName: field.propertyName ?? '',
-    name: field.name ?? null,
-    timeBucket: field.timeBucket ?? null,
+    propertyName: baseColumn.propertyName ?? '',
+    name: baseColumn.name ?? null,
+    timeBucket: baseColumn.timeBucket ?? null,
     axisAssignment: AxisAssignment.X,
     fromTableColumns: true,
-    aggregationType: field.aggregationType ?? null
+    aggregationType: baseColumn.aggregationType ?? null
   };
 };
 
 export const createYAxisColumn = (
-  field: Partial<AdBreakdownSpecsColumn> | AdBreakdownSpecsColumn['propertyName']
-): AdBreakdownSpecsColumn => {
-  field = createBaseColumn(field);
+  field?: Partial<AdBreakdownSpecsColumn> | AdBreakdownSpecsColumn['propertyName']
+): AdBreakdownSpecsColumn | null => {
+  const baseColumn = createBaseColumn(field);
+
+  if (!baseColumn) {
+    return null;
+  }
+
   return {
-    propertyName: field.propertyName ?? '',
-    name: field.name ?? null,
-    timeBucket: field.timeBucket ?? null,
+    propertyName: baseColumn.propertyName ?? '',
+    name: baseColumn.name ?? null,
+    timeBucket: baseColumn.timeBucket ?? null,
     axisAssignment: AxisAssignment.Y,
     fromTableColumns: true,
-    aggregationType: field.aggregationType ?? null
+    aggregationType: baseColumn.aggregationType ?? null
   };
+};
+
+export const sortColumnsByColumns = (
+  columns: AdBreakdownSpecsColumn[],
+  targetColumns: AdBreakdownSpecsColumn[]
+) => {
+  return columns.sort((a, b) =>
+    targetColumns?.findIndex((c) => c.propertyName === a.propertyName) -
+      targetColumns?.findIndex((c) => c.propertyName === b.propertyName) >
+    0
+      ? 1
+      : -1
+  );
 };

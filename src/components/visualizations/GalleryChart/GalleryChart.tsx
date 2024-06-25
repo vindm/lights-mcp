@@ -1,14 +1,14 @@
 import React from 'react';
 import { classNames } from '#/packages/ui';
+import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { GallerySnippet } from '#/src/components/visualizations/GalleryChart/GallerySnippet';
-import { ChartProps } from '#/src/components/visualizations/types';
 import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import type { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 import { MeasurementsSelect } from './MeasurementsSelect';
 import { usePlaceholder } from './usePlaceholder';
-import { ChartLayout } from '../ChartLayout';
+import { ChartLayout } from '../Chart/ChartLayout';
 
 export const GalleryChart = (
   props: ChartProps & {
@@ -17,16 +17,15 @@ export const GalleryChart = (
 ) => {
   const {
     model,
-    modelFields,
-    measurementOptions,
     countAdId,
     width,
     height,
     disabled,
-    data: tableData,
     isDataError,
     isDataEmpty,
     isDataLoading,
+    isDataSyncCompleted,
+    dataSyncPercentage,
     openData,
     openMedia
   } = props;
@@ -45,7 +44,10 @@ export const GalleryChart = (
     yAxisColumns,
     selectedRows,
     selectedColumns,
-    setSelectedColumns
+    setSelectedColumns,
+    adsAccount,
+    settingsModel,
+    measurementOptions
   } = useVisualizationData({
     model,
     disabled
@@ -80,10 +82,13 @@ export const GalleryChart = (
       showPlaceholder={showPlaceholder}
       selectedRows={selectedRows}
       selectedColumns={selectedColumns}
-      data={tableData}
+      adsAccount={adsAccount}
       isDataEmpty={isDataEmpty}
       isDataError={isDataError}
       isDataLoading={isDataLoading}
+      isDataSyncCompleted={isDataSyncCompleted}
+      dataSyncPercentage={dataSyncPercentage}
+      settingsModel={settingsModel}
       chartOptions={
         <MeasurementsSelect
           selectedColumns={selectedColumns}
@@ -98,20 +103,20 @@ export const GalleryChart = (
           gridTemplateColumns: `repeat(${itemsPerRow}, minmax(0, 1fr))`
         }}
       >
-        {data?.map((item) => (
-          <GallerySnippet
-            key={item[xKey]}
-            item={item}
-            keys={keys}
-            xKey={xKey}
-            adsAccountId={model.modelData.config.adsAccountId}
-            modelFields={modelFields}
-            includeThumbnail={includeThumbnail}
-            showPlaceholder={showPlaceholder}
-            openMedia={openMedia}
-            openData={openData}
-          />
-        ))}
+        {xKey &&
+          data?.map((item) => (
+            <GallerySnippet
+              key={item[xKey]}
+              item={item}
+              keys={keys}
+              xKey={xKey}
+              adsAccount={model.adsAccount}
+              includeThumbnail={includeThumbnail}
+              showPlaceholder={showPlaceholder}
+              openMedia={openMedia}
+              openData={openData}
+            />
+          ))}
       </div>
     </ChartLayout>
   );

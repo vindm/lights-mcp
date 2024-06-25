@@ -1,26 +1,5 @@
-import { Platform } from '#/src/constants/Platform';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import { WorkspaceMember } from '#/src/types/WorkspaceMember';
-
-export type AdsAccount = {
-  id: string;
-  createdAt: number;
-  updatedAt: number;
-  deletedAt: number | null;
-  type: Platform;
-  adsAccountId: string;
-  adsAccountName: string;
-  airbyteSourceId: string;
-  workspaceId: string;
-  userId?: string;
-  accessToken: string;
-  expiredSession: boolean;
-  lastSync: number;
-  currency: string;
-  importResult: {
-    percentage: number;
-    completed: boolean;
-  };
-};
 
 export type Workspace = {
   id: string;

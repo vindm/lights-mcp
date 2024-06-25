@@ -1,7 +1,7 @@
 'use client';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import debounce from 'lodash/debounce';
 import cookie from 'js-cookie';
+import debounce from 'lodash/debounce';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocalStorage } from './useLocalStorage';
 
 export type UseResizableElementProps = {

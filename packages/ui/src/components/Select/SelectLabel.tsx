@@ -12,19 +12,22 @@ export interface SelectLabelProps {
 export const SelectLabel: React.FC<SelectLabelProps> = (props) => {
   const { open, placeholder, prefix, selectedProperties, multiple } = props;
 
-  if (placeholder && !selectedProperties.length) {
-    return <span className={open ? 'inherit' : 'text-gray-500'}>{placeholder}</span>;
-  }
-
-  const label = multiple ? (
-    <div className={''}>
-      {selectedProperties.map((prop) => (
-        <span key={prop.id}>{prop.label}</span>
-      ))}
-    </div>
-  ) : (
-    selectedProperties[0]?.label
-  );
+  const label =
+    placeholder && !selectedProperties.length ? (
+      <span className={open ? 'inherit' : 'text-gray-500'}>{placeholder}</span>
+    ) : multiple ? (
+      <div className={'flex items-center truncate gap-x-0.5'}>
+        <span className={'truncate'}>{selectedProperties[0].label}</span>
+        {selectedProperties.length > 1 ? (
+          <span>
+            {' + '}
+            {selectedProperties.length - 1}
+          </span>
+        ) : null}
+      </div>
+    ) : (
+      selectedProperties[0]?.label
+    );
 
   return <DropdownLabel prefix={prefix} label={label} />;
 };

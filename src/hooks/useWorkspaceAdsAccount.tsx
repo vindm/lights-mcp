@@ -1,5 +1,5 @@
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { AdsAccount } from '#/src/types/Workspace';
+import { AdsAccount } from '#/src/types/AdsAccount';
 
 export const useWorkspaceAdsAccount = (
   adsAccountId?: AdsAccount['adsAccountId']

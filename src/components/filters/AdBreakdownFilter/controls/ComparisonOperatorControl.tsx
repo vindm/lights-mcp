@@ -1,9 +1,9 @@
 import React from 'react';
 import { Select, SelectProps } from '#/packages/ui';
 import { getDimensionFields } from '#/src/components/filters/AdBreakdownFilter/useAdBreakdownFilters';
-import { useModelFields } from '#/src/hooks/AdBreakdownModel/useModel';
+import { useModelFields } from '#/src/hooks/useModelFields';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import { Breakdown } from '#/src/types/Breakdown';
-import { AdsAccount } from '#/src/types/Workspace';
 import { NUMERIC_OPERATOR_MATH_LABELS, STRING_OPERATOR_LABELS } from '../constants';
 import { NUMERIC_COMPARISON, STRING_COMPARISON } from '../enums';
 

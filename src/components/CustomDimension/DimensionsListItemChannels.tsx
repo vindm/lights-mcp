@@ -1,8 +1,8 @@
-import React from 'react';
 import Image from 'next/image';
-import { AdsAccount } from '#/src/types/Workspace';
-import { useAdAccountsQuery } from '#/src/queries/useAdAccountsQuery';
+import React from 'react';
 import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
+import { useAdAccountsQuery } from '#/src/queries/useAdAccountsQuery';
+import { AdsAccount } from '#/src/types/AdsAccount';
 
 export const DimensionsListItemChannels: React.FC<{
   adAccountIds: AdsAccount['id'][];
@@ -16,7 +16,7 @@ export const DimensionsListItemChannels: React.FC<{
   ) as AdsAccount[];
 
   return (
-    <>
+    <div className={'flex gap-2'}>
       {selectedAdAccounts.map((adAccount) => {
         const platform = adAccount.type;
         const config = platformOptions.find((config) => config.value === platform);
@@ -28,6 +28,6 @@ export const DimensionsListItemChannels: React.FC<{
           </div>
         ) : null;
       })}
-    </>
+    </div>
   );
 };

@@ -12,7 +12,7 @@ export const GallerySnippet = (props) => {
     item,
     keys = [],
     xKey,
-    adsAccountId,
+    adsAccount,
     includeThumbnail,
     showPlaceholder,
     openMedia,
@@ -71,14 +71,27 @@ export const GallerySnippet = (props) => {
         onClick={() => openData?.(item)}
       >
         {includeThumbnail ? (
-          <Skeleton active={showPlaceholder} width={'75%'}>
-            <h3 className={'truncate text-sm font-semibold'}>{item[xKey]}</h3>
-          </Skeleton>
+          <div className={'flex items-center justify-between truncate'}>
+            <Skeleton active={showPlaceholder} width={'75%'}>
+              <h3 className={'truncate text-sm font-semibold'}>{item[xKey]}</h3>
+            </Skeleton>
+            <Skeleton active={showPlaceholder}>
+              <span className='text-xs text-center font-sans font-medium text-gray-500 max-w-full'>
+                {showPlaceholder ? (
+                  '10 ads'
+                ) : item.countAdId > 1 ? (
+                  <span className={'ml-2'}>{getAdBreakdownItemsCountLabel(item)}</span>
+                ) : (
+                  ''
+                )}
+              </span>
+            </Skeleton>
+          </div>
         ) : null}
         <MetricsList
           loading={showPlaceholder}
           items={keys.map((key: string) => ({ key, value: item[key] }))}
-          adsAccountId={adsAccountId}
+          adsAccount={adsAccount}
         />
       </div>
     </div>

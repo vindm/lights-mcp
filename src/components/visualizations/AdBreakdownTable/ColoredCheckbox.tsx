@@ -13,14 +13,9 @@ export const ColoredCheckbox: React.FC<ColoredCheckboxProps> = ({
   return (
     <Checkbox
       {...props}
+      color={'tertiary'}
       isSelected={isSelected}
-      className={
-        isSelected
-          ? `bg-${color} border-${color}`
-          : props.isDisabled
-            ? ''
-            : 'bg-white hover:border-primary-5'
-      }
+      className={isSelected ? `bg-${color} border-${color}` : `hover:border-${color}`}
     />
   );
 };

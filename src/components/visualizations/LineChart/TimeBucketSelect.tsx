@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useTransition } from 'react';
+import { Key } from 'react-aria-components';
 import { Select } from '#/packages/ui';
 import {
   AdBreakdownModel,
@@ -6,51 +7,39 @@ import {
   AxisAssignment,
   TimeBucket
 } from '#/src/types/AdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
+
+const timeBucketOptions = [
+  {
+    label: 'Daily',
+    value: TimeBucket.DAILY
+  },
+  {
+    label: 'Weekly',
+    value: TimeBucket.WEEKLY
+  },
+  {
+    label: 'Monthly',
+    value: TimeBucket.MONTHLY
+  }
+];
 
 export const TimeBucketSelect: React.FC<{
-  model: AdBreakdownModel;
-  seriesColumn?: AdBreakdownSpecsColumn;
+  value?: TimeBucket | null;
+  onChange: (value: TimeBucket | null) => void;
 }> = (props) => {
-  const { model, seriesColumn } = props;
+  const { value, onChange } = props;
+  const [_, startTransition] = useTransition();
 
-  const [timeBucket, setTimeBucket] = useState(seriesColumn?.timeBucket || TimeBucket.DAILY);
+  const [timeBucket, setTimeBucket] = useState(value || TimeBucket.DAILY);
 
-  useEffect(() => {
-    setTimeBucket(seriesColumn?.timeBucket || TimeBucket.DAILY);
-  }, [seriesColumn?.timeBucket]);
+  if (timeBucket !== value) {
+    setTimeBucket(value || TimeBucket.DAILY);
+  }
 
-  return (
-    <Select
-      value={timeBucket}
-      options={[
-        {
-          label: 'Daily',
-          value: TimeBucket.DAILY
-        },
-        {
-          label: 'Weekly',
-          value: TimeBucket.WEEKLY
-        },
-        {
-          label: 'Monthly',
-          value: TimeBucket.MONTHLY
-        }
-      ]}
-      onChange={(timeBucket) => {
-        setTimeBucket(timeBucket as TimeBucket);
+  const handleChange = (timeBucket: Key) => {
+    setTimeBucket(timeBucket as TimeBucket);
+    startTransition(() => onChange(timeBucket as TimeBucket));
+  };
 
-        seriesColumn &&
-          model.setAxisColumns(
-            [
-              {
-                ...seriesColumn,
-                timeBucket: timeBucket as TimeBucket
-              }
-            ],
-            AxisAssignment.X
-          );
-      }}
-    />
-  );
+  return <Select value={timeBucket} options={timeBucketOptions} onChange={handleChange} />;
 };

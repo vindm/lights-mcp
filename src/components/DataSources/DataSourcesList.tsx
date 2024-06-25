@@ -17,7 +17,7 @@ import { Platform } from '#/src/constants/Platform';
 import { useAdAccountConnect } from '#/src/hooks/useAdAccountConnect';
 import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
 import { useAdAccountsQuery } from '#/src/queries/useAdAccountsQuery';
-import { AdsAccount } from '#/src/types/Workspace';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import { DataSourcesListItem } from './DataSourcesListItem';
 
 export const DataSourcesList = () => {
@@ -40,7 +40,6 @@ export const DataSourcesList = () => {
   const analytics = useAnalytics();
   const handleSubmit = useCallback(async (adAccounts: ConnectAdAccountRequest[]) => {
     if (adAccounts?.length) {
-      console.log('connect', adAccounts);
       await syncAdAccount.mutateAsync(adAccounts);
       adAccounts.forEach((adAccount) => {
         analytics.track('adAccount.create', {

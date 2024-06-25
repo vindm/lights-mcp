@@ -4,7 +4,9 @@ import { BriefStream } from '#/src/components/AdCreativeBrief/BriefStream';
 import { AdCreativeInsights } from '#/src/components/AdCreativeInsights/AdCreativeInsights';
 import { AdCreativePreview } from '#/src/components/AdCreativePreview/AdCreativePreview';
 import { AdCreativeSuggestions } from '#/src/components/AdCreativeSuggestions/AdCreativeSuggestions';
+import { ErrorMessage } from '#/src/components/ErrorMessage';
 import DateRangeFilter from '#/src/components/filters/DataRangeFilter/DateRangeFilter';
+import { Failed } from '#/src/components/visualizations/Chart/EmptyChart';
 import { useAdCreativeModel } from '#/src/hooks/useAdCreativeModel';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import { useMetaAssetsQuery } from '#/src/queries/useMetaAssetsQuery';
@@ -34,15 +36,15 @@ export const AdCreatives: React.FC<{
     assetType: adBreakdownData?.assetType
   });
 
-  const { data: loadedAds, isFetching: isAdsFetching } = useAdBreakdownResultQuery(
-    model,
-    ChartType.TABLE,
-    {
-      public: disabled,
-      keepPreviousData: true,
-      refetchOnWindowFocus: false
-    }
-  );
+  const {
+    data: loadedAds,
+    isFetching: isAdsFetching,
+    isError: isAdsError
+  } = useAdBreakdownResultQuery(model, ChartType.TABLE, {
+    public: disabled,
+    keepPreviousData: true,
+    refetchOnWindowFocus: false
+  });
 
   const ads = loadedAds?.result as AdCreative[];
 
@@ -64,6 +66,10 @@ export const AdCreatives: React.FC<{
       setAdId(ads[0]?.adId);
     }
   }, [ads]);
+
+  if (isAdsError) {
+    return <ErrorMessage className={'sm:min-h-[720px]'} />;
+  }
 
   return (
     <div className={'flex flex-col flex-1 sm:overflow-hidden'}>
@@ -122,6 +128,7 @@ export const AdCreatives: React.FC<{
                 <AdCreativePreview
                   ad={ad}
                   assets={assets}
+                  isError={isAdsError}
                   isLoading={isAdsFetching || isAssetsLoading}
                   onAssetChange={setAsset}
                 />

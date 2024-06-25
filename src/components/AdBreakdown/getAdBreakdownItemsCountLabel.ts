@@ -1,5 +1,8 @@
 import { pluralize } from '#/packages/ui';
 
 export const getAdBreakdownItemsCountLabel = (data: Record<string, any>): string => {
-  return `${data?.countAdId} ${pluralize(data?.countAdId, 'ad')}`;
+  return formatItemsCountLabel(data?.countAdId);
+};
+export const formatItemsCountLabel = (count: number, label = 'ad'): string => {
+  return `${count} ${pluralize(count, label)}`;
 };

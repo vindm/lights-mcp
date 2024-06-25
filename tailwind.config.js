@@ -15,6 +15,7 @@ module.exports = {
     colors: {
       ...colors,
       transparent: 'transparent',
+      loader: '#e5e5e5',
       gray: {
         ...colors.gray,
         50: 'rgb(252, 252, 252)',
@@ -107,14 +108,19 @@ module.exports = {
     }
   },
   safelist: [
+    'bg-loader',
+    'fill-loader',
+    'stroke-loader',
     {
-      pattern: /(bg|border|text|stroke|fill)-(accent|primary|grey|black)((-(\d{1,3}))|(\/10))/
+      pattern:
+        /(bg|border|text|stroke|fill|outline)-(accent|primary|gray|black|loader)((-(\d{1,3}))|(\/\d{1-3}))/
     }
   ],
   plugins: [
     require('@tailwindcss/forms'),
     require('tailwindcss-react-aria-components'),
     require('tailwindcss-animate'),
+    require('@thoughtbot/tailwindcss-aria-attributes'),
     plugin(({ matchUtilities, theme }) => {
       matchUtilities(
         {

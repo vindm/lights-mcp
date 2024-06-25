@@ -47,7 +47,7 @@ export function SVGThumbnail(
         height={size}
         rx='4'
         ry='4'
-        className={classNames(loading ? 'fill-black/10 animate-pulse' : 'fill-gray-100/50')}
+        className={classNames(loading ? 'fill-loader animate-pulse' : 'fill-gray-100/50')}
       />
       {failed ? (
         <svg
@@ -86,7 +86,7 @@ export function SVGThumbnail(
 export const SVGLabel = (props) => {
   const { title, className, loading, ...rest } = props;
 
-  const width = title ? Math.min((rest.width * 3) / 4, 96) : 38;
+  const width = title && !loading ? rest.width * 0.85 : Math.min(rest.width * 0.65, 150);
 
   return !title || loading ? (
     <rect
@@ -95,21 +95,45 @@ export const SVGLabel = (props) => {
       width={width}
       rx='4'
       ry='4'
-      className={'fill-black/10 animate-pulse'}
+      className={'fill-loader animate-pulse'}
       x={rest.x - width / 2}
       y={rest.y - 10.5}
     />
   ) : (
     <text
+      data-title={title}
       textAnchor={'middle'}
-      className={classNames(
-        'text-xs leading-4 font-medium font-sans truncate cursor-pointer',
-        className
-      )}
+      className={classNames('text-xs leading-4 font-medium font-sans  cursor-pointer', className)}
       {...rest}
+      width={width}
       height={16}
     >
       {title}
     </text>
   );
 };
+
+export function textEllipsis(el: SVGTextElement, text: string, width: number): string {
+  const truncated = text;
+
+  if (typeof el.getSubStringLength !== 'undefined') {
+    let len = text.length;
+    while (el.getSubStringLength(0, len--) > width) {
+      el.textContent = text.slice(0, len - 3) + '...';
+    }
+  } else if (typeof el.getComputedTextLength !== 'undefined') {
+    while (el.getComputedTextLength() > width) {
+      text = text.slice(0, -3);
+      el.textContent = text + '...';
+    }
+  } else {
+    // the last fallback
+    while (el.getBBox().width > width) {
+      text = text.slice(0, -3);
+      // we need to update the textContent to update the boundary width
+      el.textContent = text + '...';
+    }
+  }
+
+  return truncated;
+}

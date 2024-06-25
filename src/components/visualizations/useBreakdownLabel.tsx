@@ -2,13 +2,9 @@ import { Breakdown } from '#/src/types/Breakdown';
 import { ModelField, ModelFieldType } from '#/src/types/ModelField';
 
 export const getFieldLabel = (field?: ModelField) =>
-  field?.fieldType === ModelFieldType.DIMENSION
-    ? labels[field.propertyName] || field.name.toLowerCase()
-    : 'group';
+  field?.fieldType === ModelFieldType.DIMENSION ? (field.visible ? 'ad group' : 'ad') : 'ad group';
 
-const labels: Record<string, string> = {
-  [Breakdown.AD_ID]: 'ad',
-  [Breakdown.AD_NAME]: 'ad',
-  [Breakdown.ADSET_NAME]: 'adset',
-  [Breakdown.CAMPAIGN_NAME]: 'campaign'
+export const breakdownLabels: Record<string, string> = {
+  [Breakdown.AD_ID]: 'Ad',
+  [Breakdown.CREATIVE_ID]: 'Ad'
 };

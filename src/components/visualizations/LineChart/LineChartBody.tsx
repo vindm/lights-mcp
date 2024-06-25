@@ -1,164 +1,196 @@
-import { AxisBottom } from '@visx/axis';
-import { curveCatmullRom } from '@visx/curve';
-import { Group } from '@visx/group';
-import { Bar, Circle } from '@visx/shape';
-import { format } from 'date-fns';
-import React, { useContext } from 'react';
-import { classNames, objectHash } from '#/packages/ui';
-import { ChartTooltip } from '#/src/components/visualizations/ChartTooltip';
-import { LineChartContext } from '#/src/components/visualizations/LineChart/LineChartContext';
-import { LinePath } from '#/src/components/visualizations/LineChart/LinePath';
-import { SeriesDatum } from '#/src/components/visualizations/LineChart/types';
-import { getFieldLabel } from '#/src/components/visualizations/LineChart/uitls';
+import { Line } from '@visx/shape';
+import { AnimatePresence, motion } from 'framer-motion';
+import React, { useContext, useMemo } from 'react';
+import { classNames } from '#/packages/ui';
+import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
+import { ChartProps } from '#/src/components/visualizations/Chart/types';
+import { LineChartTooltip } from '#/src/components/visualizations/LineChart/LineChartTooltip';
+import { AreaSeries } from '#/src/components/visualizations/LineChart/series/AreaSeries';
+import { buildAreaStackedSeries } from '#/src/components/visualizations/LineChart/series/buildAreaStackedSeries';
+import { buildLineSeries } from '#/src/components/visualizations/LineChart/series/buildLineSeries';
+import { LineSeries } from '#/src/components/visualizations/LineChart/series/LineSeries';
+import { Data, Datum } from '#/src/components/visualizations/LineChart/types';
 import {
   hoveredCircleWidth,
   useLineChartTooltip
 } from '#/src/components/visualizations/LineChart/useLineChartTooltip';
-import {
-  axisLineClassName,
-  tickLabelClassName,
-  tickLineClassName
-} from '#/src/components/visualizations/utils';
-import { AdsAccount } from '#/src/types/Workspace';
+import { ColorScale } from '#/src/components/visualizations/utils';
+import { TimeBucket } from '#/src/types/AdBreakdownModel';
+import { AdsAccount } from '#/src/types/AdsAccount';
+import { Breakdown } from '#/src/types/Breakdown';
 
-export const tickWidth = 70;
-export const LineChartBody = (props: { adsAccount: AdsAccount }) => {
-  const {
-    data,
-    xKey,
-    yKey,
-    series,
-    xScale,
-    yScale,
-    xDomain,
-    margin,
-    dynamicWidth,
-    dynamicHeight,
-    yMax,
-    showPlaceholder,
-    colorScale,
-    adsAccount,
-    modelFields,
-    firstMeasurementLabel
-  } = props;
+export const LineChartBody = React.memo(
+  (props: {
+    data: Data[];
+    keys: string[];
+    xKey?: string;
+    yKey?: string;
+    seriesKey?: string | null;
+    focusedKey?: string;
+    setFocusedKey(key?: string | null): void;
+    xScale(key: any): number;
+    yScale(key: any): number;
+    colorScale: ColorScale;
+    xColorScale: ColorScale;
+    width: number;
+    height: number;
+    firstMeasurementLabel?: string;
+    showPlaceholder?: boolean;
+    stacked?: boolean;
+    timeBucket?: TimeBucket;
+    breakdown: Breakdown | null;
+    openData: ChartProps['openData'];
+    adsAccount?: AdsAccount;
+    includeThumbnail: boolean;
+  }) => {
+    const {
+      keys,
+      data,
+      xKey,
+      xScale,
+      yKey,
+      yScale,
+      seriesKey,
+      width,
+      height,
+      focusedKey,
+      setFocusedKey,
+      colorScale,
+      xColorScale,
+      firstMeasurementLabel,
+      stacked,
+      showPlaceholder,
+      timeBucket,
+      openData,
+      adsAccount,
+      includeThumbnail,
+      breakdown
+    } = props;
 
-  const { includeThumbnail, breakdown } = useContext(LineChartContext);
+    const { disableToolTip } = useContext(ChartContext);
 
-  const {
-    containerRef,
-    tooltipData,
-    tooltipLeft,
-    tooltipTop,
-    tooltipOpen,
-    hideTooltip,
-    handleMouseOver
-  } = useLineChartTooltip({
-    data,
-    xKey,
-    yKey,
-    xScale,
-    yScale,
-    margin,
-    dynamicWidth,
-    dynamicHeight
-  });
+    const buildSeries = stacked ? buildAreaStackedSeries : buildLineSeries;
+    const { series, ancestors, scales } = useMemo(
+      () =>
+        buildSeries({
+          keys,
+          data,
+          xKey,
+          xScale,
+          yKey,
+          yScale,
+          seriesKey
+        }),
+      [keys, data, xKey, xScale, yKey, yScale, seriesKey]
+    );
 
-  return (
-    <>
-      <svg
-        ref={containerRef}
-        width={dynamicWidth}
-        height={dynamicHeight}
-        viewBox={`0 0 ${dynamicWidth} ${dynamicHeight}`}
-      >
-        <AxisBottom
-          scale={xScale}
-          top={yMax + margin.top}
-          left={hoveredCircleWidth / 2}
-          axisLineClassName={axisLineClassName}
-          tickLineProps={{ className: tickLineClassName }}
-          tickLabelProps={(v, i) => ({
-            className: tickLabelClassName,
-            textAnchor: i === 0 ? 'start' : i === xDomain.length - 1 ? 'end' : 'middle',
-            visibility: showPlaceholder ? 'hidden' : undefined
-          })}
-          tickValues={xDomain}
-          tickFormat={(v: any, i) => {
-            if (
-              dynamicWidth > xDomain.length * tickWidth ||
-              i % Math.ceil(tickWidth / (dynamicWidth / xDomain.length)) === 0
-            ) {
-              return v && format(v, 'MMM d');
-            }
+    const {
+      containerRef,
+      tooltipData,
+      tooltipLeft,
+      tooltipTop,
+      tooltipOpen,
+      handleMouseOver,
+      handleMouseLeave
+    } = useLineChartTooltip({
+      series,
+      scales,
+      width,
+      height,
+      focusedKey,
+      setFocusedKey
+    });
 
-            return '';
-          }}
-        />
+    const finalFocusedKey = (seriesKey && tooltipData?.[seriesKey]) || focusedKey;
 
-        <Group top={margin.top} left={8}>
-          {series.map((s, i) => (
-            <LinePath
-              key={s.key + ':' + i}
-              curve={curveCatmullRom}
-              strokeWidth={2}
-              data={s.data}
-              color={colorScale(s.key)}
-              x={(d: SeriesDatum) => xScale(d.x) ?? 0}
-              y={(d: SeriesDatum) => yScale(d.y) ?? 0}
+    return (
+      <>
+        <svg
+          ref={containerRef}
+          width={width}
+          height={height}
+          viewBox={`0 0 ${width} ${height}`}
+          onPointerMove={disableToolTip || showPlaceholder ? undefined : handleMouseOver}
+          onPointerLeave={handleMouseLeave}
+          pointerEvents={'bounding-box'}
+          onClick={tooltipData ? () => openData?.(tooltipData) : undefined}
+          className={classNames('relative z-30', tooltipData ? 'cursor-pointer' : '')}
+        >
+          {stacked ? (
+            <AreaSeries
+              series={series}
+              ancestors={ancestors}
+              scales={scales}
+              focusedKey={finalFocusedKey}
+              colorScale={colorScale}
             />
-          ))}
-
-          {data.map((point, i) => {
-            const selected = objectHash(tooltipData) == objectHash(point);
-
-            return (
-              <Circle
-                key={`point-${point}-${i}`}
+          ) : (
+            <LineSeries
+              series={series}
+              ancestors={ancestors}
+              scales={scales}
+              focusedKey={finalFocusedKey}
+              colorScale={colorScale}
+            />
+          )}
+          {focusedKey ? <use xlinkHref={`#${focusedKey}`} /> : null}
+          <AnimatePresence>
+            {tooltipData ? (
+              <motion.circle
+                key={`point-${finalFocusedKey}-${tooltipData?.[xKey]}`}
+                cx={scales.x(tooltipData as Datum)}
+                cy={scales.y(tooltipData as Datum)}
+                initial={{ r: 0 }}
+                animate={{ r: 6 }}
+                exit={{ r: 0 }}
                 className={classNames(
-                  `dot`,
-                  `stroke-[3px] stroke-${colorScale(point[breakdown])}`,
-                  selected ? 'fill-white' : `fill-${colorScale(point[breakdown])}`
+                  `transition-stroke`,
+                  `stroke-[3px] stroke-${colorScale(finalFocusedKey)}`,
+                  `fill-white`
                 )}
-                cx={xScale(point[xKey])}
-                cy={yScale(point[yKey])}
-                r={selected ? 6 : 2}
               />
-            );
-          })}
-        </Group>
-        <Bar
-          x={0}
-          y={0}
-          width={dynamicWidth}
-          height={dynamicHeight}
-          fill='transparent'
-          rx={14}
-          onPointerMove={handleMouseOver}
-          onPointerLeave={hideTooltip}
-        />
-      </svg>
+            ) : null}
+          </AnimatePresence>
+          {tooltipData ? (
+            <Line
+              x1={tooltipData ? scales.x(tooltipData as Datum) : 0}
+              x2={tooltipData ? scales.x(tooltipData as Datum) : 0}
+              y1={0}
+              y2={height}
+              className={classNames('stroke-primary-5/30', 'pointer-events-none')}
+            />
+          ) : null}
+          {tooltipData ? (
+            <Line
+              x1={hoveredCircleWidth / 2}
+              x2={width - hoveredCircleWidth / 2}
+              y1={tooltipData ? scales.y(tooltipData as Datum) : 0}
+              y2={tooltipData ? scales.y(tooltipData as Datum) : 0}
+              className={classNames('stroke-primary-5/30', 'pointer-events-none')}
+            />
+          ) : null}
+        </svg>
 
-      <ChartTooltip
-        isOpen={tooltipOpen}
-        position={{ x: tooltipLeft || 0, y: tooltipTop || 0 }}
-        breakDown={tooltipData?.[breakdown]}
-        adsCount={tooltipData?.countAdId}
-        thumbnailUrl={tooltipData?.thumbnailUrl}
-        includeThumbnail={includeThumbnail}
-      >
-        <div className={'flex items-center gap-x-1'}>
-          <div className={'grow'}>Date</div>
-          <div>{tooltipData?.[xKey] && format(tooltipData?.[xKey], 'MMM d')}</div>
-        </div>
-        <div className={'flex items-center gap-x-1'}>
-          <div className={'grow'}>{firstMeasurementLabel}</div>
-          <div>
-            {tooltipData &&
-              modelFields &&
-              getFieldLabel(yKey, tooltipData?.[yKey], modelFields, adsAccount?.currency)}
-          </div>
-        </div>
-      </ChartTooltip>
-    </>
-  );
-};
+        {showPlaceholder ? null : (
+          <LineChartTooltip
+            tooltipOpen={tooltipOpen}
+            tooltipData={tooltipData}
+            tooltipLeft={tooltipLeft}
+            tooltipTop={tooltipTop}
+            timeBucket={timeBucket}
+            breakdown={breakdown}
+            xKey={xKey}
+            yKey={yKey}
+            xScale={xScale}
+            series={series}
+            label={firstMeasurementLabel}
+            colorScale={colorScale}
+            xColorScale={xColorScale}
+            adsAccount={adsAccount}
+            includeThumbnail={includeThumbnail}
+          />
+        )}
+      </>
+    );
+  }
+);

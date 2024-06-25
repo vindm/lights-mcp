@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { getMeasurementOptions } from '#/src/components/metrics/utils';
-import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
+import { useModelFields } from '#/src/hooks/useModelFields';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { AdCreativeAsset, AdCreativeAssetType } from '#/src/types/AdCreative';
 import { FieldRenderFormat, ModelField } from '#/src/types/ModelField';
@@ -11,7 +11,7 @@ export const useOptimizationMetrics = (props: {
 }) => {
   const { modelData, asset } = props;
 
-  const { data: modelFields } = useModelFieldsQuery(modelData.config.adsAccountId);
+  const { modelFields, modelFieldsMap } = useModelFields(modelData.config.adsAccountId);
 
   const optimizableFields = modelFields?.filter(
     (field) =>
@@ -30,7 +30,7 @@ export const useOptimizationMetrics = (props: {
 
   const [metric, setMetric] = useState<ModelField['propertyName'] | undefined>(initialMetric);
 
-  const selectedField = modelFields?.find((f) => f.propertyName === metric);
+  const selectedField = metric && modelFieldsMap?.get(metric);
 
   return {
     metric,

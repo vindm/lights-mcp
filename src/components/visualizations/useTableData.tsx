@@ -1,10 +1,12 @@
 import { MutableRefObject, useEffect, useRef } from 'react';
 import { useIsSSR } from 'react-aria';
+import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import type { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { ChartType } from '#/src/types/ChartType';
-import { DEFAULT_SELECTED_ITEMS_COUNT, LimitByChartType } from './utils';
+import { DEFAULT_SELECTED_ITEMS_COUNT } from './utils';
 
 export const useTableData = (props: {
   model: AdBreakdownModel;
@@ -18,14 +20,15 @@ export const useTableData = (props: {
 
   const selectedRowsLimit = Infinity;
   const selectedVisualization = model.modelData.config?.selectedVisualization;
-  const selectedColumnsLimit = LimitByChartType[selectedVisualization] || Infinity;
+  const selectedColumnsLimit =
+    visualizationConfigs[selectedVisualization].axes[AxisAssignment.Y].limit ?? Infinity;
 
   const prevData = useRef<AdBreakdownResult | undefined>(undefined);
 
   const { data, isLoading, isError } = useAdBreakdownResultQuery(model, ChartType.TABLE, {
     enabled: Boolean(selectedVisualization),
     public: disabled,
-    refetchInterval: !prevData.current || prevData.current.completed ? 60000 : 10000,
+    refetchInterval: !prevData.current || prevData.current.completed ? undefined : 10000,
     keepPreviousData: true
   });
 
@@ -55,12 +58,15 @@ export const useTableData = (props: {
 
     if (
       !(model.modelData.config?.selectedRows?.length === 0 && nextSelectedRows.length === 0) &&
-      !(nextSelectedRows.join(' | ') === model.modelData.config?.selectedRows?.join(' | '))
+      !(
+        [...nextSelectedRows].sort().join(' | ') ===
+        [...(model.modelData.config?.selectedRows || [])].sort()?.join(' | ')
+      )
     ) {
       lastResponseItems.current = nextSelectedRows?.join(' | ');
       model.setSelectedRows(nextSelectedRows);
     }
-  }, [data, isLoading, isError, model.modelData.pagination.pageNumber, selectedRows]);
+  }, [data, model.modelData.pagination.pageNumber, selectedRows]);
 
   return {
     data,

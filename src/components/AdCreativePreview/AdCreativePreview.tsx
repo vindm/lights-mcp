@@ -1,13 +1,13 @@
 'use client';
-import React, { useState } from 'react';
 import { ParentSize } from '@visx/responsive';
+import React, { useState } from 'react';
 import { LoaderOverlay, Skeleton } from '#/packages/ui';
 import type { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
+import { AdCreativeFormatSelector } from './AdCreativeFormatSelector';
+import { Creative } from './formats/Creative';
+import { FacebookFeed } from './formats/FacebookFeed';
 import { AdFormat } from './types';
 import { useAdCreativePreview } from './useAdCreativePreview';
-import { AdCreativeFormatSelector } from './AdCreativeFormatSelector';
-import { FacebookFeed } from './formats/FacebookFeed';
-import { Creative } from './formats/Creative';
 
 interface AdCreativeProps {
   ad?: AdCreative;
@@ -17,7 +17,7 @@ interface AdCreativeProps {
 }
 
 export const AdCreativePreview: React.FC<AdCreativeProps> = (props) => {
-  const { ad, assets, isLoading, onAssetChange } = props;
+  const { ad, assets, isLoading, isError, onAssetChange } = props;
 
   const [format, setFormat] = useState<AdFormat>(AdFormat.META_FEED);
 
@@ -37,7 +37,7 @@ export const AdCreativePreview: React.FC<AdCreativeProps> = (props) => {
             <LoaderOverlay
               size={'medium'}
               isInitialLoading={isLoading}
-              isLoading={isLoading || isMediaLoading}
+              isLoading={(isLoading || isMediaLoading) && !isError}
               className={'rounded-lg'}
             />
 
@@ -46,14 +46,16 @@ export const AdCreativePreview: React.FC<AdCreativeProps> = (props) => {
                 ad={ad}
                 asset={isLoading ? undefined : asset}
                 width={parent.width}
-                isLoading={isLoading || isMediaLoading}
+                isError={isError}
+                isLoading={isLoading || (assets && isMediaLoading)}
                 onLoad={() => setIsMediaLoading(false)}
               />
             ) : format === AdFormat.CREATIVE ? (
               <Creative
                 asset={isLoading ? undefined : asset}
                 width={parent.width}
-                isLoading={isLoading || isMediaLoading}
+                isError={isError}
+                isLoading={isLoading || (assets && isMediaLoading)}
                 onLoad={() => setIsMediaLoading(false)}
               />
             ) : null}

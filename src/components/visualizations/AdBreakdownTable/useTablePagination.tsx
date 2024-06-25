@@ -7,14 +7,18 @@ export type TablePaginationState = {
   pageSize: number;
 };
 
-export const useTablePagination = (props: { model: AdBreakdownModel; isPublic?: boolean }) => {
-  const { model, isPublic } = props;
+export const useTablePagination = (props: {
+  model: AdBreakdownModel;
+  isPublic?: boolean;
+  enabled?: boolean;
+}) => {
+  const { model, isPublic, enabled } = props;
   const modelPagination = model.modelData.pagination;
 
   const prevPagination = useRef(modelPagination);
   const scrollToRef = useRef<HTMLDivElement>(null);
 
-  const { data: paginationMeta } = usePaginationMetaQuery({ model, isPublic });
+  const { data: paginationMeta } = usePaginationMetaQuery({ model, isPublic, enabled });
 
   const handlePaginationChange = useCallback(
     (
@@ -36,7 +40,7 @@ export const useTablePagination = (props: { model: AdBreakdownModel; isPublic?: 
         pageSize: newPagination.pageSize
       });
     },
-    [modelPagination]
+    [model.setPagination, modelPagination.pageNumber, modelPagination.pageSize]
   );
 
   useEffect(() => {
@@ -48,7 +52,7 @@ export const useTablePagination = (props: { model: AdBreakdownModel; isPublic?: 
       scrollToRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       prevPagination.current = modelPagination;
     }
-  }, [scrollToRef.current, modelPagination]);
+  }, [modelPagination.pageNumber, modelPagination.pageSize]);
 
   return {
     scrollToRef: scrollToRef,

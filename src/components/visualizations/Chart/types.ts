@@ -1,0 +1,36 @@
+import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
+import { ModelFieldsMap } from '#/src/hooks/useModelFields';
+import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
+
+export type ChartMargin = { left: number; top: number; right: number; bottom: number };
+
+export type SvgElementProps = {
+  width?: number;
+  height?: number;
+  left?: number;
+  top?: number;
+};
+
+export interface ChartProps {
+  id: string;
+  disabled?: boolean;
+  modelFieldsMap?: ModelFieldsMap;
+  measurementOptions?: MetricsDropdownOption[];
+
+  isDataEmpty?: boolean;
+  isDataError?: boolean;
+  isDataLoading?: boolean;
+  isDataSyncCompleted?: boolean;
+  dataSyncPercentage?: number;
+
+  width: number;
+  height: number;
+  countAdId?: number;
+  openData?: (item: any) => void;
+  openMedia?: (item: any) => void;
+}
+
+export enum SideScreen {
+  CHART = 'chart',
+  SETTINGS = 'settings'
+}

@@ -1,12 +1,12 @@
-import React, { useMemo } from 'react';
-import { getMeasurementOptions } from '#/src/components/metrics/utils';
+import React from 'react';
 import { AdBreakdownTable } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTable';
 import { BarChart } from '#/src/components/visualizations/BarChart/BarChart';
+import { BarChartStacked } from '#/src/components/visualizations/BarChart/BarChartStacked';
+import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { GalleryChart } from '#/src/components/visualizations/GalleryChart/GalleryChart';
 import { LineChart } from '#/src/components/visualizations/LineChart/LineChart';
-import { ChartProps } from '#/src/components/visualizations/types';
+import { LineChartStacked } from '#/src/components/visualizations/LineChart/LineChartStacked';
 import { useTableData } from '#/src/components/visualizations/useTableData';
-import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 
@@ -33,10 +33,6 @@ export const ReportVisualizations: React.FC<{
     openMedia
   } = props;
 
-  const modelValue = model.modelData;
-  const { data: modelFields } = useModelFieldsQuery(modelValue.config?.adsAccountId);
-  const measurementOptions = useMemo(() => getMeasurementOptions(modelFields), [modelFields]);
-
   const { data, isError, isLoading, selectedRowsLimit, selectedColumnsLimit } = useTableData({
     model,
     disabled
@@ -50,27 +46,25 @@ export const ReportVisualizations: React.FC<{
         <AdBreakdownVisualization
           id={id}
           model={model}
-          modelFields={modelFields}
-          measurementOptions={measurementOptions}
           data={data}
           isDataEmpty={isEmpty}
           isDataError={isError}
           isDataLoading={isLoading}
+          isDataSyncCompleted={data?.completed}
+          dataSyncPercentage={data?.percentage}
           width={width}
           height={height}
           disabled={disabled}
-          countAdId={model.modelData.config.selectedRows?.length || countAdId}
+          countAdId={countAdId}
           openData={openData || openMedia}
           openMedia={openMedia}
         />
       )}
 
-      <div className='mt-6 sm:-mr-10'>
+      <div className='mt-6 -mr-4 lg:-mr-10 hover:relative z-40'>
         <AdBreakdownTable
           id={id}
           model={model}
-          modelFields={modelFields}
-          measurementOptions={measurementOptions}
           data={data}
           isError={isError}
           isLoading={isLoading}
@@ -89,7 +83,9 @@ export const ReportVisualizations: React.FC<{
 
 const visualizationByType: Record<ChartType, any> = {
   [ChartType.BAR]: BarChart,
+  [ChartType.BAR_STACKED]: BarChartStacked,
   [ChartType.LINE]: LineChart,
+  [ChartType.LINE_STACKED]: LineChartStacked,
   [ChartType.GALLERY]: GalleryChart,
   [ChartType.TABLE]: undefined
 };

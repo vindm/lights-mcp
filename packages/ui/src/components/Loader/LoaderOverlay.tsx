@@ -1,9 +1,9 @@
 'use client';
 
-import React from 'react';
 import { motion } from 'framer-motion';
-import { classNames } from '../../utils/classNames';
+import React from 'react';
 import { Loader } from './Loader';
+import { classNames } from '../../utils/classNames';
 
 export interface LoaderOverlayProps {
   size?: 'small' | 'medium' | 'large';
@@ -28,7 +28,7 @@ export const LoaderOverlay: React.FC<LoaderOverlayProps> = (props) => {
 
   return isLoading || isInitialLoading ? (
     <motion.div
-      className={classNames('bg-white bg-opacity-75 opacity-0 absolute z-20 inset-0', className)}
+      className={classNames('bg-white bg-opacity-75 opacity-0 absolute z-40 inset-0', className)}
       transition={{
         duration,
         delay: finalDelay,

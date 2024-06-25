@@ -1,6 +1,6 @@
 'use client';
 import { useQueryClient } from '@tanstack/react-query';
-import React, { ChangeEventHandler, useEffect } from 'react';
+import React, { ChangeEventHandler, useCallback, useEffect } from 'react';
 import ContentEditable, { ContentEditableEvent } from 'react-contenteditable';
 import { RelativeTimeStamp, Skeleton, Spinner, Tooltip, useDebouncedAsync } from '#/packages/ui';
 import { useAnalytics } from '#/src/app/analytics';
@@ -51,18 +51,31 @@ export function DashboardReport(props: PageProps) {
     }
   }, [report?.name]);
 
-  const debouncedNameOnChange = useDebouncedAsync(async (e: ContentEditableEvent) => {
-    analytics.track('contentItem.updateName');
-    updateReportInfo.mutate({ name: e.target.value });
-  });
-  const debouncedUpdateDescription = useDebouncedAsync(async (e: ContentEditableEvent) => {
-    analytics.track('contentItem.updateDescription');
-    updateDescription.mutate(e.target.value);
-  });
-  const updateDataWithAnalytics = (data: AdBreakdownSpecs) =>
-    updateData.mutateAsync(data).then(() => {
-      analytics.track('contentItem.updateData');
-    });
+  const debouncedNameOnChange = useDebouncedAsync(
+    useCallback(
+      async (e: ContentEditableEvent) => {
+        analytics.track('contentItem.updateName');
+        updateReportInfo.mutate({ name: e.target.value });
+      },
+      [updateReportInfo.mutate]
+    )
+  );
+  const debouncedUpdateDescription = useDebouncedAsync(
+    useCallback(
+      async (e: ContentEditableEvent) => {
+        analytics.track('contentItem.updateDescription');
+        updateDescription.mutate(e.target.value);
+      },
+      [updateDescription.mutate]
+    )
+  );
+  const updateDataWithAnalytics = useCallback(
+    (data: AdBreakdownSpecs) =>
+      updateData.mutateAsync(data).then(() => {
+        analytics.track('contentItem.updateData');
+      }),
+    [updateData.mutateAsync]
+  );
 
   if (isError || error) {
     return (

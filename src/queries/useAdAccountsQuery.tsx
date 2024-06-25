@@ -3,7 +3,8 @@ import type { AxiosError } from 'axios';
 import httpClient from '#/src/api/backendHttpClient';
 import { reauthenticateAdAccount } from '#/src/api/workspace';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import type { AdsAccount, Workspace } from '#/src/types/Workspace';
+import { AdsAccount } from '#/src/types/AdsAccount';
+import type { Workspace } from '#/src/types/Workspace';
 import { fbLogin } from '#/src/utils/loginToFacebook';
 
 export type AdAccountsQueryKey = [string, Workspace['id'] | undefined];

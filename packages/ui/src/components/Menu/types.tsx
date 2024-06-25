@@ -1,13 +1,15 @@
 import React from 'react';
 import type { Key } from 'react-aria-components';
-import type { ButtonProps } from '../Button';
 import { MenuSeparatorPlaceholder } from './MenuSeparator';
+import type { ButtonProps } from '../Button';
 
 export type MenuKey = Key;
 export interface IMenuItem {
   id?: MenuKey;
   group?: string;
   label?: React.ReactNode;
+  extra?: React.ReactNode;
+  searchKey?: string;
   icon?: React.ReactNode | React.FC<{ className?: string }>;
   tooltip?: React.ReactNode;
   current?: boolean;

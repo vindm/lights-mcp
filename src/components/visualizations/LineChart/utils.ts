@@ -1,0 +1,61 @@
+import { setHours, setMinutes, setSeconds } from 'date-fns';
+import { Data, Datum } from '#/src/components/visualizations/LineChart/types';
+import { ModelFieldsMap } from '#/src/hooks/useModelFields';
+import { formatValueFull } from '#/src/utils/format/formatValueFull';
+import { formatValueShort } from '#/src/utils/format/formatValueShort';
+
+export const axisTickFormat = (
+  propertyName: string,
+  value: any,
+  modelFieldsMap?: ModelFieldsMap,
+  currency?: string
+) => {
+  const renderFormat = modelFieldsMap?.get(propertyName)?.renderFormat;
+
+  return formatValueShort(value, renderFormat, currency);
+};
+export const getFieldLabel = (
+  propertyName: string,
+  value: any,
+  modelFieldsMap: ModelFieldsMap,
+  currency?: string
+) => {
+  const format = modelFieldsMap?.get(propertyName)?.renderFormat;
+
+  return formatValueFull(value, format, currency);
+};
+
+export const normalizeData = (data: Data[], key) =>
+  data.map((item: Data) => ({
+    ...item,
+    [key]: item[key] || 0,
+    ['dateStart']:
+      item['dateStart'] &&
+      new Date(setSeconds(setMinutes(setHours(item['dateStart'], 0), 0), 0)).getTime()
+  }));
+
+export enum SummaryField {
+  FROM_PREV_FRAME = 'fromPrevPeriod',
+  OF_FRAME_TOTAL = 'ofFrameTotal',
+  OF_GROUP_TOTAL = 'ofGroupTotal',
+  FROM_AVERAGE = 'fromAverage'
+}
+
+export type DatumSummary = Partial<Record<SummaryField, number>>;
+
+export const buildSummary = (props: {
+  datum: Datum;
+  average?: number;
+  frameTotal: number;
+  groupTotal: number;
+  prevY: number;
+  yKey: string;
+}): DatumSummary => {
+  const { datum, groupTotal, frameTotal, prevY, yKey, average } = props;
+
+  return {
+    [SummaryField.FROM_PREV_FRAME]: prevY ? (datum[yKey] - prevY) / prevY : 0,
+    [SummaryField.OF_FRAME_TOTAL]: frameTotal ? datum[yKey] / frameTotal : 0,
+    [SummaryField.OF_GROUP_TOTAL]: groupTotal ? datum[yKey] / groupTotal : 0
+  };
+};

@@ -1,9 +1,12 @@
+import { scaleOrdinal } from '@visx/scale';
 import React from 'react';
+import { getDimensionFields } from '#/src/components/filters/AdBreakdownFilter/useAdBreakdownFilters';
+import { accentColorsRange } from '#/src/components/visualizations/Chart/scale/useColorScale';
+import { useModelFields } from '#/src/hooks/useModelFields';
 import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
-import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
 import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import { FieldRenderFormat } from '#/src/types/ModelField';
-import type { AdsAccount } from '#/src/types/Workspace';
 import { formatValueFull } from '#/src/utils/format/formatValueFull';
 import { NUMERIC_FORMATS } from '#/src/utils/format/types';
 import { NUMERIC_OPERATOR_MATH_LABELS, STRING_OPERATOR_LABELS } from './constants';
@@ -15,7 +18,7 @@ export const useFilterConditionsLabels = (props: {
 }) => {
   const { value, adsAccountId } = props;
 
-  const { data: modelFields } = useModelFieldsQuery(adsAccountId);
+  const { modelFields } = useModelFields(adsAccountId);
   const currency = useWorkspaceAdsAccount(adsAccountId)?.currency;
 
   const data = value?.conditions?.reduce(
@@ -28,6 +31,11 @@ export const useFilterConditionsLabels = (props: {
     }),
     {} as Record<string, string[]>
   );
+
+  const colorScale = scaleOrdinal<string, string>({
+    domain: getDimensionFields(modelFields).map((f) => f.name),
+    range: accentColorsRange.slice(1).map((c) => `${c}/20`)
+  });
 
   const rules = Object.keys(data || {})
     .sort()
@@ -54,12 +62,13 @@ export const useFilterConditionsLabels = (props: {
         )
         .join(' or ');
 
-      return [fieldLabel, operatorLabel, valuesLabel].join(' ');
+      return { fieldLabel, operatorLabel, valuesLabel };
     });
 
   return {
     operator: value?.operator?.toLowerCase(),
-    rules
+    rules,
+    colorScale
   };
 };
 
@@ -71,7 +80,22 @@ export const AdBreakdownFilterLabel: React.FC<{
 
   const { operator, rules } = useFilterConditionsLabels({ value, adsAccountId });
 
-  const label = rules.join(`, ${operator} `);
+  const label = (
+    <span>
+      {rules.map((rule, i) => {
+        const { fieldLabel, operatorLabel, valuesLabel } = rule;
+
+        return (
+          <React.Fragment key={i}>
+            <span>
+              {fieldLabel} <span className={'text-gray-500'}>{operatorLabel}</span> {valuesLabel}
+            </span>
+            {i !== rules.length - 1 ? `, ${operator} ` : ''}
+          </React.Fragment>
+        );
+      })}
+    </span>
+  );
 
   return label;
 };

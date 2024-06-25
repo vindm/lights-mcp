@@ -1,7 +1,17 @@
-import { differenceInDays } from 'date-fns';
+import {
+  addDays,
+  differenceInDays,
+  differenceInMonths,
+  formatISO,
+  startOfYesterday,
+  subDays
+} from 'date-fns';
 import { AdBreakdownSpecsPeriod, TimeBucket } from '#/src/types/AdBreakdownModel';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
-import { PERIOD_CONFIG_BY_RANGE_TYPE } from '#/src/utils/date/createPeriodFromRangeType';
+import {
+  PERIOD_CONFIG_BY_RANGE_TYPE,
+  createPeriodFromRangeType
+} from '#/src/utils/date/createPeriodFromRangeType';
 
 export const getTimeBucketByRangeType = (
   period: AdBreakdownSpecsPeriod | null | undefined,
@@ -20,4 +30,45 @@ export const getTimeBucketByRangeType = (
   }
 
   return TimeBucket.MONTHLY;
+};
+
+export const getRangeTypeByTimeBucket = (
+  period: AdBreakdownSpecsPeriod | null | undefined,
+  timeRangeType: TIME_RANGE_TYPE | null | undefined,
+  timeBucket: TimeBucket | null | undefined
+):
+  | {
+      period: AdBreakdownSpecsPeriod | null | undefined;
+      timeRangeType: TIME_RANGE_TYPE | null | undefined;
+    }
+  | undefined => {
+  if (!period && !timeRangeType) {
+    return;
+  }
+
+  const finalPeriod = period || createPeriodFromRangeType(timeRangeType);
+
+  if (
+    timeBucket === TimeBucket.MONTHLY &&
+    differenceInMonths(new Date(finalPeriod?.end), new Date(finalPeriod?.start)) < 1
+  ) {
+    const diffInDays = differenceInDays(new Date(finalPeriod?.end), new Date(finalPeriod?.start));
+    const rightDays = Math.min(
+      (60 - diffInDays) / 2,
+      Math.abs(differenceInDays(new Date(finalPeriod?.end), startOfYesterday()))
+    );
+    const leftDays = 60 - diffInDays - rightDays;
+
+    return {
+      period: {
+        start: formatISO(subDays(new Date(finalPeriod?.start), leftDays), {
+          representation: 'date'
+        }),
+        end: formatISO(addDays(new Date(finalPeriod?.end), rightDays), {
+          representation: 'date'
+        })
+      },
+      timeRangeType: TIME_RANGE_TYPE.CUSTOM
+    };
+  }
 };

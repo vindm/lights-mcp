@@ -12,32 +12,32 @@ import {
   useResizableElement
 } from '#/packages/ui';
 import { createDetailedBreakdownModelSpecs } from '#/src/components/AdBreakdown/createDetailedBreakdownModelSpecs';
+import DateRangeFilter from '#/src/components/filters/DataRangeFilter/DateRangeFilter';
+import { ReportFilters } from '#/src/components/Report/ReportFilters';
 import { useAdDetailedBreakdownModel } from '#/src/hooks/useAdDetailedBreakdownModel';
-import { useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
-import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import {
+  AdBreakdownModel,
+  AdBreakdownSpecs,
+  AdBreakdownSpecsPeriod
+} from '#/src/types/AdBreakdownModel';
 import { ContentItem } from '#/src/types/ContentItem';
+import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import { createPeriod } from '#/src/utils/date/createPeriod';
 import { AdBreakdownReport } from './AdBreakdownReport';
 import { AdBreakdownTitle } from './AdBreakdownTitle';
 
 interface AdBreakdownSidbarProps {
   id?: ContentItem['id'];
   data: any;
+  model: AdBreakdownModel;
   disabled?: boolean;
   closeModal: () => void;
-  modelValue: AdBreakdownSpecs;
   maxWidth: number;
   countAdId?: number;
 }
 
 export default function AdBreakdownReportSidebar(props: AdBreakdownSidbarProps) {
-  const { id, data, modelValue, closeModal, disabled } = props;
-
-  const { width, isResizing, handleHandlerMouseDown } = useResizableElement({
-    minWidth: 300,
-    defaultWidth: 1000,
-    maxWidth: props.maxWidth,
-    storageKey: 'breakdown-sidebar-width'
-  });
+  const { data, closeModal } = props;
 
   return (
     <SidebarOverlay
@@ -45,34 +45,64 @@ export default function AdBreakdownReportSidebar(props: AdBreakdownSidbarProps) 
       isDismissable
       onOpenChange={(isOpen) => !isOpen && closeModal()}
     >
-      <SidebarContainer width={`${width}px`} position={'right'}>
-        <SidebarDialog>
-          {data ? (
-            <AdBreakdownReportSidebarContent
-              id={id}
-              data={data}
-              disabled={disabled}
-              modelValue={modelValue}
-              isResizing={isResizing}
-              onClose={closeModal}
-            />
-          ) : null}
-          <SidebarResizeHandler isResizing={isResizing} onResize={handleHandlerMouseDown} />
-        </SidebarDialog>
-      </SidebarContainer>
+      <AdBreakdownReportSidebarContainer {...props} />
     </SidebarOverlay>
   );
 }
 
-const AdBreakdownReportSidebarContent = (props) => {
-  const { id, disabled, data, modelValue, onClose } = props;
+export const AdBreakdownReportSidebarContainer = (props: AdBreakdownSidbarProps) => {
+  const { id, data, model, closeModal, disabled, maxWidth } = props;
+
+  const { width, isResizing, handleHandlerMouseDown } = useResizableElement({
+    minWidth: 300,
+    defaultWidth: 1000,
+    maxWidth,
+    storageKey: maxWidth > 600 ? 'breakdown-sidebar-width' : ''
+  });
+
+  return (
+    <SidebarContainer width={`${width}px`} position={'right'}>
+      <SidebarDialog>
+        {data ? (
+          <>
+            <AdBreakdownReportSidebarBody
+              id={id}
+              data={data}
+              disabled={disabled}
+              model={model}
+              isResizing={isResizing}
+              onClose={closeModal}
+            />
+            <SidebarResizeHandler isResizing={isResizing} onResize={handleHandlerMouseDown} />
+          </>
+        ) : null}
+      </SidebarDialog>
+    </SidebarContainer>
+  );
+};
+const AdBreakdownReportSidebarBody = (props: {
+  id: ContentItem['id'];
+  data: any[];
+  model: AdBreakdownModel;
+  disabled?: boolean;
+  onClose?(): void;
+}) => {
+  const { id, disabled, data, model, onClose } = props;
+  const { modelFields } = model;
 
   const input = useMemo<AdBreakdownSpecs | null>(() => {
-    return data && modelValue ? createDetailedBreakdownModelSpecs(data, modelValue) : null;
-  }, [data, modelValue]);
+    return data && model.modelData
+      ? createDetailedBreakdownModelSpecs({
+          data,
+          adsAccount: model.adsAccount,
+          modelData: model.modelData,
+          modelFields: model.modelFields,
+          modelFieldsMap: model.modelFieldsMap
+        })
+      : null;
+  }, [data, model.adsAccount, model.modelData, model.modelFields, model.modelFieldsMap]);
 
-  const model = useAdDetailedBreakdownModel(id, input);
-  const { data: modelFields } = useModelFieldsQuery(modelValue.config.adsAccountId);
+  const subModel = useAdDetailedBreakdownModel(id, input);
 
   return (
     <>
@@ -80,7 +110,7 @@ const AdBreakdownReportSidebarContent = (props) => {
         <SidebarHeading>
           <AdBreakdownTitle
             breakDownField={modelFields?.find(
-              (field) => field.propertyName === modelValue?.config.breakdown
+              (field) => field.propertyName === model.modelData?.config.breakdown
             )}
             data={data}
           />
@@ -89,7 +119,27 @@ const AdBreakdownReportSidebarContent = (props) => {
       </SidebarHeader>
 
       <SidebarBody>
-        <AdBreakdownReport model={model} disabled={disabled} countAdId={data?.countAdId} />
+        <div className='mt-6 sm:mt-8 flex items-start p-2m'>
+          <DateRangeFilter
+            size={'xs'}
+            value={{
+              period: createPeriod(
+                subModel.modelData.config.period as AdBreakdownSpecsPeriod,
+                subModel.modelData.config.timeRangeType
+              ),
+              timeRangeType: subModel.modelData.config.timeRangeType
+            }}
+            onChange={(period: any, timeRangeType: TIME_RANGE_TYPE = TIME_RANGE_TYPE.CUSTOM) =>
+              subModel.setDateRange(
+                period?.start
+                  ? { start: period.start.toString(), end: period.end.toString() }
+                  : period,
+                timeRangeType
+              )
+            }
+          />
+        </div>
+        <AdBreakdownReport model={subModel} disabled={disabled} countAdId={data?.countAdId} />
       </SidebarBody>
     </>
   );

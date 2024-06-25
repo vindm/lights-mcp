@@ -1,48 +1,96 @@
-import React from 'react';
 import { motion } from 'framer-motion';
+import React from 'react';
 import { classNames } from '#/packages/ui';
+import { DrawBarProps } from '#/src/components/visualizations/BarChart/utils';
 
-interface DrawPathProps {
+export interface MotionBarProps extends DrawBarProps {
+  key: string;
   index: number;
   yMax: number;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  radius: number;
   color: string;
+  opacity: number;
   className?: string;
 }
 
-function drawBar(props: DrawPathProps) {
-  const { x, y, width, height } = props;
-  const radius = Math.min(Math.min(props.radius, height), width / 3);
-
-  return `M${x} ${y + radius}
-           A${radius} ${radius} 0 0 1 ${x + radius} ${y}
-           H${x + width}
-           V${y + height}
-           H${x}
-           V${y + radius}`;
-}
-
-export function MotionBar(props: DrawPathProps) {
-  const initialDraw = drawBar({ ...props, height: 0, y: props.yMax });
+export const MotionBar = (props: MotionBarProps) => {
+  const { x, y, width, height, color, className, opacity = 1, ...rest } = props;
 
   return (
-    <motion.path
-      initial={{ d: initialDraw, opacity: 1 }}
-      animate={{ d: drawBar(props), opacity: 1 }}
-      exit={{ d: initialDraw, opacity: 0 }}
-      className={classNames(`fill-${props.color}`, props.className)}
-      layout
+    <motion.rect
+      className={classNames('', color && `fill-${color}`, className)}
       transition={{
-        layout: {
-          type: 'spring'
-        },
-        duration: 0.4,
-        delay: props.index * 0.012
+        duration: 0.3
+      }}
+      {...rest}
+      initial={{
+        x,
+        y: y + height,
+        width,
+        height: 0,
+        opacity: 1
+      }}
+      animate={{
+        x,
+        y,
+        width,
+        height,
+        opacity
+      }}
+      exit={{
+        x,
+        y: y + height,
+        height: 0,
+        opacity: 0
       }}
     />
   );
-}
+};
+
+export const BarLabel = (props) => {
+  const { x, y, width } = props;
+
+  return (
+    <motion.g
+      height={20}
+      transition={{
+        duration: 0.3
+      }}
+      initial={{
+        x,
+        y,
+        width
+      }}
+      animate={{
+        x,
+        y,
+        width
+      }}
+      exit={{
+        x,
+        y,
+        width,
+        opacity: 0
+      }}
+    >
+      <rect
+        x={0}
+        y={0 - 20}
+        width={width}
+        height={20}
+        strokeLinecap={'round'}
+        className={'fill-white/60 group-hover/bars:fill-gray-100/60 transition-[fill]'}
+      />
+      <text
+        x={width / 2}
+        y={0 - (20 - 14.5)}
+        className={
+          'fill-gray-500 group-hover/bars:fill-black stroke-white stroke-4 text-xs font-sans font-medium '
+        }
+        paintOrder={'stroke'}
+        textAnchor='middle'
+      >
+        {props.children}
+      </text>
+    </motion.g>
+  );
+};

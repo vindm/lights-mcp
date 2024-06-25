@@ -4,7 +4,8 @@ import { Skeleton, classNames } from '#/packages/ui';
 import { Avatar } from '#/packages/ui/src/components/Avatar/AvatarInitials';
 import { AvatarStack } from '#/packages/ui/src/components/Avatar/AvatarStack';
 import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
-import { AdsAccount, Workspace } from '#/src/types/Workspace';
+import { AdsAccount } from '#/src/types/AdsAccount';
+import { Workspace } from '#/src/types/Workspace';
 
 export const WorkspaceAdsAccountsStack: React.FC<{ workspace?: Workspace; isLoading: boolean }> = (
   props

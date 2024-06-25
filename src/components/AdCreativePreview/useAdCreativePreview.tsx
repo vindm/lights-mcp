@@ -1,8 +1,8 @@
-import { AdCreativeAsset } from '#/src/types/AdCreative';
 import { useEffect, useState } from 'react';
+import { AdCreativeAsset } from '#/src/types/AdCreative';
 
 export const useAdCreativePreview = (props: {
-  assets: AdCreativeAsset[];
+  assets?: AdCreativeAsset[];
   isLoading: boolean;
   onAssetChange: (asset: any) => void;
 }) => {
