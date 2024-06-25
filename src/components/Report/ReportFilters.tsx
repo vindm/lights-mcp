@@ -98,15 +98,13 @@ const useReportFilters = (props: { model: AdBreakdownModel }) => {
   const { model } = props;
   const config = model.modelData.config;
 
-  const [_, startTransition] = useTransition();
-
-  const [state, setState] = useState(() => ({
+  const state = {
     adsAccountId: config.adsAccountId,
     breakdown: config.breakdown,
     filters: config.filters,
     period: createPeriod(config.period as AdBreakdownSpecsPeriod, config.timeRangeType),
     timeRangeType: config.timeRangeType
-  }));
+  };
 
   const dateRange = useMemo(
     () => ({
@@ -118,27 +116,16 @@ const useReportFilters = (props: { model: AdBreakdownModel }) => {
 
   const handleAdAccountChange = useCallback(
     (adsAccountId: MenuKey) => {
-      setState((prev) => ({ ...prev, adsAccountId: adsAccountId as string }));
-      startTransition(() => model.setAdsAccountId(adsAccountId as string));
+      model.setAdsAccountId(adsAccountId as string);
     },
     [model.setAdsAccountId]
   );
 
   const handleDateRangeChange = useCallback(
     (period: any, timeRangeType: TIME_RANGE_TYPE = TIME_RANGE_TYPE.CUSTOM) => {
-      setState((prev) => ({
-        ...prev,
-        period: period?.start
-          ? { start: period.start.toString(), end: period.end.toString() }
-          : period,
+      model.setDateRange(
+        period?.start ? { start: period.start.toString(), end: period.end.toString() } : period,
         timeRangeType
-      }));
-
-      startTransition(() =>
-        model.setDateRange(
-          period?.start ? { start: period.start.toString(), end: period.end.toString() } : period,
-          timeRangeType
-        )
       );
     },
     [model.setDateRange]

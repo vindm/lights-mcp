@@ -76,17 +76,6 @@ export const MetricsTags = React.memo((props: MeasurementTagsProps) => {
     },
     [valueAsSet, onChange]
   );
-  //
-  // const onDragEnd = (result) => {
-  //   // dropped outside the list
-  //   if (!result.destination) {
-  //     return;
-  //   }
-  //
-  //   const items = reorder(valueAsArray, result.source.index, result.destination.index);
-  //
-  //   onChange(items);
-  // };
 
   return (
     <TagGroup

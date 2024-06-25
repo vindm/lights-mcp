@@ -29,8 +29,12 @@ export const AreaSeries: React.FC<
               y0={scales.y0}
               y1={scales.y1}
               curve={curveCatmullRom}
+              opacity={!focusedKey || focused ? 1 : 0.2}
+              transition={{
+                duration: focused ? 0.1 : focusedKey ? 1 : 0.3
+              }}
               className={classNames(
-                `transition-all fill-${color} duration-300 delay-0 stroke-1`,
+                `fill-${color} stroke-1`,
                 focused
                   ? `stroke-2 stroke-${color}`
                   : focusedKey
