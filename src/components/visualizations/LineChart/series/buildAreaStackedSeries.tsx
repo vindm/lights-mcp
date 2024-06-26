@@ -59,14 +59,18 @@ export const buildAreaStackedSeries = (props: {
       const start = prev?.[index]?.y1 || 0;
       const prevByX = series[index - 1];
 
+      if (!stack[key]) {
+        return [...acc];
+      }
+
       const datum: Datum = {
         key,
         index,
         x: stack[xKey],
         y0: parseValue(start),
         y1: Math.max(
-          start + stack[key][yKey],
-          parseValue(yScale.invert(yScale(parseValue(start)) - 2))
+          start + stack?.[key]?.[yKey],
+          parseValue(yScale?.invert(yScale(parseValue(start)) - 2))
         ),
         summary: buildSummary({
           datum: stack[key] as Datum,
@@ -108,4 +112,4 @@ export const buildAreaStackedSeries = (props: {
   };
 };
 
-const parseValue = (value) => Math.max(0.0000000000001, value);
+const parseValue = (value: number) => Math.max(0.0000000000001, value);
