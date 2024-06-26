@@ -37,6 +37,10 @@ export const ChartSeriesSnippet = React.forwardRef<
     ...rest
   } = props;
 
+  if (!label) {
+    return null;
+  }
+
   return (
     <div
       ref={ref}
