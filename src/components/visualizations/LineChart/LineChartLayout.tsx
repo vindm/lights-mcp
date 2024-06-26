@@ -106,7 +106,7 @@ export const LineChartLayout = (
   const data: Data[] = showPlaceholder ? normalizedLoadingData : normalizedLoadedData;
 
   const tickWidth = breakdownAxisOrientation === 'vertical' ? 50 : 70;
-  const sidebarWidth = breakdownAxisOrientation === 'vertical' ? Math.max(width / 5.5, 180) : 0;
+  const sidebarWidth = breakdownAxisOrientation === 'vertical' ? Math.max(width / 6, 180) : 0;
 
   const margin = {
     top: 54,
@@ -275,7 +275,7 @@ export const LineChartLayout = (
           top={margin.top}
           left={0}
           width={margin.right}
-          height={dynamicHeight}
+          height={dynamicHeight - 5}
           showPlaceholder={showPlaceholder}
           colorScale={colorScale}
           focusedKey={focusedSeriesAxisKey}

@@ -42,9 +42,9 @@ export const ChartSeriesSnippet = React.forwardRef<
       ref={ref}
       {...rest}
       className={classNames(
-        className,
-        'flex items-center transition-all duration-250',
-        showPlaceholder || includeThumbnail ? 'gap-2' : 'gap-1'
+        'flex transition-all duration-250',
+        showPlaceholder || includeThumbnail ? 'items-center gap-2' : 'gap-2 py-1.5 items-stretch',
+        className
       )}
     >
       <ChartSeriesSnippetThumbnail
@@ -81,10 +81,10 @@ export const ChartSeriesSnippetThumbnail = React.memo((props) => {
     <div
       className={classNames(
         className,
-        'inline-block relative rounded transition-all delay-50 duration-250',
-        `border-[2px] border-solid border-transparent`,
+        'flex relative rounded transition-all delay-50 duration-250',
+        `border-solid border-transparent`,
         color ? `border-${color}/${colorOpacity * 100}` : '',
-        !(showPlaceholder || includeThumbnail) ? `w-full` : ''
+        !(showPlaceholder || includeThumbnail) ? `border-[2px] h-auto` : 'border-[2px] inline-block'
       )}
     >
       {(showPlaceholder || includeThumbnail) && (

@@ -1,8 +1,7 @@
 import React from 'react';
 import {
   Checkbox as BasicCheckbox,
-  CheckboxProps as BasicCheckboxProps,
-  Label
+  CheckboxProps as BasicCheckboxProps
 } from 'react-aria-components';
 import { tv } from 'tailwind-variants';
 import { classNames } from '../../utils';
@@ -12,6 +11,7 @@ export type CheckboxProps = BasicCheckboxProps & {
   size?: 'sm' | 'md';
   groupHover?: boolean;
   wrapperClassName?: string;
+  tickClassName?: string;
   children?: string | React.ReactNode;
 };
 
@@ -49,13 +49,7 @@ const checkStyles = tv({
     {
       color: 'primary',
       isSelected: false,
-      className: 'bg-white hover:border-primary-5'
-    },
-    {
-      color: 'primary',
-      isSelected: false,
-      isGroupHover: true,
-      className: 'bg-white group-hover:border-primary-5'
+      className: 'bg-white hover:border-primary-5 group-hover/checkbox:border-primary-5'
     },
     {
       color: 'secondary',
@@ -65,13 +59,7 @@ const checkStyles = tv({
     {
       color: 'secondary',
       isSelected: false,
-      className: 'bg-white hover:border-black'
-    },
-    {
-      color: 'secondary',
-      isSelected: false,
-      isGroupHover: true,
-      className: 'bg-white group-hover:border-black'
+      className: 'bg-white hover:border-black group-hover/checkbox:border-black'
     },
     {
       color: 'tertiary',
@@ -81,13 +69,7 @@ const checkStyles = tv({
     {
       color: 'tertiary',
       isSelected: false,
-      className: 'bg-neutral-1 hover:border-black/10 hover:bg-neutral-2'
-    },
-    {
-      color: 'tertiary',
-      isSelected: false,
-      isGroupHover: true,
-      className: 'bg-neutral-1 group-hover:border-black/10 group-hover:bg-neutral-2'
+      className: 'bg-neutral-1 border-black/10 hover:bg-neutral-2 group-hover/checkbox:bg-neutral-2'
     }
   ]
 });
@@ -95,34 +77,34 @@ const checkStyles = tv({
 export const Checkbox: React.FC<CheckboxProps> = (props) => {
   const {
     wrapperClassName,
-    className,
+    tickClassName,
     color = 'secondary',
     size = 'md',
-    groupHover,
+    groupHover = Boolean(props.children),
     ...rest
   } = props;
 
   return (
-    <Label
-      className={classNames(
-        'flex items-center gap-x-1.5',
-        props.isDisabled ? 'opacity-50' : 'cursor-pointer',
-        wrapperClassName
-      )}
-    >
-      <BasicCheckbox {...rest}>
-        {({ isSelected, isDisabled }) => {
-          return (
+    <BasicCheckbox {...rest}>
+      {({ isSelected, isDisabled }) => {
+        return (
+          <div
+            className={classNames(
+              ' flex items-center gap-x-1.5',
+              props.isDisabled ? 'opacity-50' : 'cursor-pointer',
+              groupHover ? 'group/checkbox' : '',
+              wrapperClassName
+            )}
+          >
             <div
               className={classNames(
                 checkStyles({
                   size,
                   color,
                   isSelected,
-                  isDisabled,
-                  isGroupHover: groupHover
+                  isDisabled
                 }),
-                className
+                tickClassName
               )}
             >
               {isSelected ? (
@@ -137,22 +119,22 @@ export const Checkbox: React.FC<CheckboxProps> = (props) => {
                 </svg>
               ) : null}
             </div>
-          );
-        }}
-      </BasicCheckbox>
 
-      {typeof props.children === 'string' ? (
-        <span
-          className={classNames('font-medium', {
-            'text-xs': size === 'sm',
-            'text-sm': size === 'md'
-          })}
-        >
-          {props.children}
-        </span>
-      ) : (
-        props.children
-      )}
-    </Label>
+            {typeof props.children === 'string' ? (
+              <span
+                className={classNames('font-medium', {
+                  'text-xs': size === 'sm',
+                  'text-sm': size === 'md'
+                })}
+              >
+                {props.children}
+              </span>
+            ) : (
+              props.children
+            )}
+          </div>
+        );
+      }}
+    </BasicCheckbox>
   );
 };

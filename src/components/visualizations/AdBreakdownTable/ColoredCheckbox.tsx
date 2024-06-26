@@ -1,5 +1,5 @@
 import React from 'react';
-import { Checkbox, CheckboxProps } from '#/packages/ui';
+import { Checkbox, CheckboxProps, classNames } from '#/packages/ui';
 
 export interface ColoredCheckboxProps extends Omit<CheckboxProps, 'color'> {
   color: string;
@@ -15,7 +15,12 @@ export const ColoredCheckbox: React.FC<ColoredCheckboxProps> = ({
       {...props}
       color={'tertiary'}
       isSelected={isSelected}
-      className={isSelected ? `bg-${color} border-${color}` : `hover:border-${color}`}
+      tickClassName={classNames(
+        props.tickClassName,
+        isSelected
+          ? `bg-${color} border-${color}`
+          : `group-hover/checkbox:border-${color} hover:border-${color}`
+      )}
     />
   );
 };

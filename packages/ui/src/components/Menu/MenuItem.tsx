@@ -39,12 +39,12 @@ export const MenuItem: React.FC<MenuItemProps> = (props) => {
           selected={isSelected}
           disabled={isDisabled || disabled}
           selectionMode={selectionMode}
-          className={classNames(buttonProps?.className, 'group')}
+          className={classNames(buttonProps?.className, 'group/checkbox')}
           icon={
             selectionMode !== 'multiple' ? (
               icon
             ) : (
-              <Checkbox color={'tertiary'} groupHover id={`check-${id}`} isSelected={isSelected} />
+              <Checkbox color={'tertiary'} id={`check-${id}`} isSelected={isSelected} />
             )
           }
         >

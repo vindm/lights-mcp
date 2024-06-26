@@ -1,5 +1,5 @@
 import React from 'react';
-import { Skeleton, Tooltip } from '#/packages/ui';
+import { Skeleton, Tooltip, classNames } from '#/packages/ui';
 import {
   UseSelectedColumnsState,
   useSelectedColumnsState
@@ -59,6 +59,7 @@ export const MeasurementSelectionCheckbox: React.FC<
         <ColoredCheckbox
           data-tooltip-id={tooltipId}
           {...rest}
+          className={classNames(rest.className, 'truncate')}
           color={measurementColor}
           isSelected={isSelected}
           isDisabled={isDisabled}

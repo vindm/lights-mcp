@@ -85,7 +85,7 @@ export const MetricsListItem: React.FC<MetricsListItem> = (props) => {
   return (
     <motion.div
       className={classNames(
-        'flex flex-col px-3 -mx-3 transition-all border border-l-0 border-r-0 border-gray-50',
+        'flex flex-col px-3 -mx-3 transition-all border border-l-0 border-r-0 border-transparent',
         focused ? 'py-2' : 'py-1',
         className
       )}

@@ -34,7 +34,6 @@ export const AxisScaleControl: React.FC<{
     <Checkbox
       size={'sm'}
       color={'tertiary'}
-      groupHover
       isSelected={scale === AxisScaleType.LOG}
       isDisabled={!settingDecl?.keys?.value && !keys.length}
       onChange={(val) => {

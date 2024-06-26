@@ -5,12 +5,13 @@ import {
   shouldIncludeThumbnail
 } from '#/src/hooks/AdBreakdownModel/utils';
 import { appendColumn, createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
+import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import {
   AdBreakdownSpecs,
   AdBreakdownSpecsColumn,
   AxisAssignment
 } from '#/src/types/AdBreakdownModel';
-import { ModelFieldType } from '#/src/types/ModelField';
+import { Breakdown } from '#/src/types/Breakdown';
 
 const clearColumns = ['thumbnailUrl', 'largeThumbnailUrl'];
 
@@ -20,13 +21,10 @@ export const initSpecsColumns = (specs: Partial<AdBreakdownSpecs>, context: Init
   const selectedVisualization = specs.config?.selectedVisualization;
   const decl = columnsDeclaration;
 
-  const columns = (specs.columns || decl.defaultColumns)
+  let columns = (specs.columns || decl.defaultColumns)
     .map((field) => createBaseColumn(field || ''))
     .filter(
-      (column) =>
-        column &&
-        !clearColumns.includes(column.propertyName) &&
-        (!modelFieldsMap || modelFieldsMap.has(column.propertyName))
+      (column) => column && (!modelFieldsMap || modelFieldsMap.has(column.propertyName))
     ) as AdBreakdownSpecsColumn[];
 
   decl.requiredColumns
@@ -34,13 +32,7 @@ export const initSpecsColumns = (specs: Partial<AdBreakdownSpecs>, context: Init
     .filter((column) => column && (!modelFieldsMap || modelFieldsMap.has(column.propertyName)))
     .forEach((column) => appendColumn(columns, column));
 
-  if (breakdown) {
-    appendColumn(columns, createBaseColumn(breakdown));
-
-    if (shouldIncludeThumbnail(breakdown, modelFieldsMap)) {
-      appendColumn(columns, createBaseColumn('thumbnailUrl'));
-    }
-  }
+  columns = updateSpecsColumnsByBreakdown(breakdown, columns, modelFieldsMap);
 
   if (selectedVisualization) {
     getVisualizationColumns(specs as AdBreakdownSpecs)
@@ -51,4 +43,22 @@ export const initSpecsColumns = (specs: Partial<AdBreakdownSpecs>, context: Init
   }
 
   specs.columns = columns;
+};
+
+export const updateSpecsColumnsByBreakdown = (
+  breakdown: Breakdown,
+  columns: AdBreakdownSpecsColumn[],
+  modelFieldsMap?: ModelFieldsMap
+) => {
+  columns = columns.filter((column) => !clearColumns.includes(column.propertyName));
+
+  if (breakdown) {
+    appendColumn(columns, createBaseColumn(breakdown));
+
+    if (shouldIncludeThumbnail(breakdown, modelFieldsMap)) {
+      appendColumn(columns, createBaseColumn('thumbnailUrl'));
+    }
+  }
+
+  return columns;
 };

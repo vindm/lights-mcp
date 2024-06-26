@@ -8,6 +8,7 @@ import { MeasurementSelect } from '#/src/components/visualizations/LineChart/Mea
 import { TimeBucketSelect } from '#/src/components/visualizations/LineChart/TimeBucketSelect';
 import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
+import { ColorScale } from '#/src/components/visualizations/utils';
 import { useVisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
 import { AdBreakdownModel, AxisAssignment, TimeBucket } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
@@ -22,6 +23,8 @@ export const LineChartWrapper = React.memo(
         onMeasurementChange: (menuKey?: MenuKey) => void;
         timeBucket?: TimeBucket | null;
         onTimeBucketChange: (timeBucket: TimeBucket | null) => void;
+        rowColorScale: ColorScale;
+        columnColorScale: ColorScale;
       }
   ) => {
     const {
@@ -46,6 +49,8 @@ export const LineChartWrapper = React.memo(
       showPlaceholder,
       loadedBreakdown,
       includeThumbnail,
+      rowColorScale,
+      columnColorScale,
       xAxisColumns,
       yAxisColumns,
       seriesAxisColumns,
@@ -62,13 +67,6 @@ export const LineChartWrapper = React.memo(
     } = props;
 
     const focusedAxes = useVisualizationFocusedAxesState();
-
-    const { rowColorScale, columnColorScale } = useVisualizationColorScales({
-      selectedRows,
-      selectedColumns,
-      showPlaceholder,
-      selectedVisualization
-    });
 
     const focusedSeriesAxisKey = focusedAxes.focusedSeriesAxisKey;
     const setFocusedSeriesAxisKey = useCallback(

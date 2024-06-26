@@ -1,16 +1,22 @@
+import { populateColumnsWithVisualizationColumns } from '#/src/hooks/AdBreakdownModel/columns/populateColumnsWithVisualizationColumns';
 import {
   getVisualizationColumns,
-  getVisualizationConfig
+  getVisualizationConfig,
+  shouldIncludeThumbnail
 } from '#/src/hooks/AdBreakdownModel/utils';
 import { buildAxisConfig } from '#/src/hooks/AdBreakdownModel/visualization/initVisualizationConfig';
 import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
 import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { AxisConfig } from '#/src/types/AdBreakdownChartSettingsModel';
-import type { AdBreakdownSpecs, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
-import { AxisAssignment } from '#/src/types/AdBreakdownModel';
+import {
+  AdBreakdownSpecs,
+  AdBreakdownSpecsColumn,
+  AxisAssignment
+} from '#/src/types/AdBreakdownModel';
+import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
-import { FieldRenderFormat } from '#/src/types/ModelField';
-import { createColumn, sortColumnsByColumns } from '../utils/columns';
+import { FieldRenderFormat, ModelFieldType } from '#/src/types/ModelField';
+import { appendColumn, createColumn, createSeriesAxisColumn } from '../utils/columns';
 
 export const getVisualizationAxisColumns = (
   columns: AdBreakdownSpecsColumn[],
@@ -24,7 +30,7 @@ export const getLimitedVisualizationAxisColumns = (
   axis: AxisAssignment,
   viz: ChartType = specs.config.selectedVisualization
 ) => {
-  const limit = visualizationConfigs[viz].axes[axis].limit || Infinity;
+  const limit = visualizationConfigs[viz]?.axes[axis].limit || Infinity;
   const columns = getVisualizationAxisColumns(getVisualizationColumns(specs, viz), axis);
 
   if (!limit || limit === Infinity) {
@@ -45,29 +51,54 @@ export const getLimitedVisualizationColumns = (
   ];
 };
 
+export const setVisualizationAxisColumns = (
+  modelData: AdBreakdownSpecs,
+  axisColumns: (AdBreakdownSpecsColumn | string)[],
+  axis: AxisAssignment,
+  modelFieldsMap?: ModelFieldsMap,
+  visualizationType: ChartType = modelData.config.selectedVisualization
+) => {
+  const nextColumns =
+    axis === AxisAssignment.Y
+      ? // ensure selected visualization measurements are included in columns
+        populateColumnsWithVisualizationColumns(modelData.columns, axisColumns)
+      : modelData.columns;
+
+  const nextVisualization = updateVisualizationAxisColumns({
+    modelData,
+    axisColumns,
+    axis,
+    visualizationType,
+    modelFieldsMap
+  });
+
+  return {
+    ...modelData,
+    columns: nextColumns,
+    visualization: nextVisualization
+  };
+};
+
 export const updateVisualizationAxisColumns = (props: {
   modelData: AdBreakdownSpecs;
   axisColumns: (AdBreakdownSpecsColumn | string)[];
   axis: AxisAssignment;
   visualizationType?: ChartType;
   modelFieldsMap?: ModelFieldsMap;
-  columns?: AdBreakdownSpecsColumn[];
 }) => {
   const {
     modelData,
     axisColumns,
     axis,
     visualizationType = modelData.config.selectedVisualization,
-    modelFieldsMap,
-    columns = modelData.columns
+    modelFieldsMap
   } = props;
 
   const nextVisualizationColumns = addVisualizationAxisColumns(
     modelData,
     axisColumns,
     axis,
-    visualizationType,
-    columns
+    visualizationType
   );
 
   const nextVisualizationConfig = updateVisualizationAxisConfig(
@@ -75,8 +106,7 @@ export const updateVisualizationAxisColumns = (props: {
     nextVisualizationColumns,
     axis,
     visualizationType,
-    modelFieldsMap,
-    columns
+    modelFieldsMap
   );
 
   return {
@@ -89,16 +119,13 @@ export const addVisualizationAxisColumns = (
   modelData: AdBreakdownSpecs,
   newAxisColumns: (AdBreakdownSpecsColumn | string)[],
   axis: AxisAssignment,
-  visualizationType: ChartType,
-  columns: AdBreakdownSpecsColumn[]
+  visualizationType: ChartType
 ): AdBreakdownSpecsColumn[] => {
   const visualizationColumns = getVisualizationColumns(modelData, visualizationType);
   const updatedColumns = [
     ...visualizationColumns.filter((column) => column.axisAssignment !== axis),
     ...(newAxisColumns.map((field) => createColumn(field, axis)) as AdBreakdownSpecsColumn[])
   ].filter(Boolean);
-
-  // const sortedColumns = sortColumnsByColumns(updatedColumns, columns) as AdBreakdownSpecsColumn[];
 
   return updatedColumns;
 };
@@ -168,4 +195,42 @@ export const groupVisualizationColumnKeysByFormat = (props: {
       keys: keyGroupsByFormat[groupId],
       firstKey: keyGroupsByFormat[groupId][0]
     }));
+};
+
+export const updateSpecsVisualizationColumnsByBreakdown = (
+  visualizationType: ChartType,
+  breakdown: Breakdown,
+  columns: AdBreakdownSpecsColumn[],
+  modelFieldsMap?: ModelFieldsMap
+) => {
+  columns = columns.filter((column) => {
+    return (
+      column.propertyName === 'dateStart' ||
+      column.propertyName === 'countAdId' ||
+      !modelFieldsMap ||
+      ![ModelFieldType.DIMENSION, ModelFieldType.CUSTOM_DIMENSION].includes(
+        modelFieldsMap.get(column.propertyName)?.fieldType
+      )
+    );
+  });
+
+  visualizationConfigs[visualizationType] &&
+    appendColumn(
+      columns,
+      createColumn(breakdown, visualizationConfigs[visualizationType]?.breakdownAxis)
+    );
+
+  if (shouldIncludeThumbnail(breakdown, modelFieldsMap)) {
+    appendColumn(columns, createSeriesAxisColumn('thumbnailUrl'));
+
+    if (visualizationType === ChartType.GALLERY) {
+      ['assetType', 'largeThumbnailUrl'].filter(Boolean).forEach((field) => {
+        appendColumn(columns, createSeriesAxisColumn(field));
+      });
+    }
+  } else if (visualizationType === ChartType.GALLERY && breakdown === 'assetType') {
+    appendColumn(columns, createSeriesAxisColumn('assetType'));
+  }
+
+  return columns;
 };

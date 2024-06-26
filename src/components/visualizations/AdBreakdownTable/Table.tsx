@@ -342,7 +342,23 @@ const TableHeader = React.memo(
                           className={'flex grow shrink truncate items-center gap-x-2 h-full'}
                           data-tooltip-id={isSelectionAllowed ? tipId : undefined}
                         >
-                          {NOT_MEASURABLE_MODEL_FIELDS.includes(header.id) ? null : (
+                          {NOT_MEASURABLE_MODEL_FIELDS.includes(header.id) ? (
+                            <div
+                              key={
+                                selectedColumns.includes(header.id) ? 'selected' : 'not-selected'
+                              }
+                              className={'flex flex-1 h-full items-center truncate'}
+                              data-tooltip-id={!isSelectionAllowed ? tipId : undefined}
+                            >
+                              {showHeaderPlaceholder ? (
+                                <Skeleton width={'75%'} size={'2xs'} />
+                              ) : (
+                                <span className={'truncate'}>
+                                  {flexRender(header.column.columnDef.header, header.getContext())}
+                                </span>
+                              )}
+                            </div>
+                          ) : (
                             <MeasurementSelectionCheckbox
                               setAxisColumns={setAxisColumns}
                               getAxisColumns={getAxisColumns}
@@ -352,21 +368,21 @@ const TableHeader = React.memo(
                               isLoading={showHeaderPlaceholder}
                               limit={selectedColumnsLimit}
                               color={columnColorScale(header.id)}
-                            />
+                            >
+                              <div
+                                key={
+                                  selectedColumns.includes(header.id) ? 'selected' : 'not-selected'
+                                }
+                                className={'flex flex-1 h-full items-center truncate'}
+                                data-tooltip-id={!isSelectionAllowed ? tipId : undefined}
+                              >
+                                <span className={'truncate'}>
+                                  {flexRender(header.column.columnDef.header, header.getContext())}
+                                </span>
+                              </div>
+                            </MeasurementSelectionCheckbox>
                           )}
-                          <div
-                            key={selectedColumns.includes(header.id) ? 'selected' : 'not-selected'}
-                            className={'flex flex-1 h-full items-center truncate'}
-                            data-tooltip-id={!isSelectionAllowed ? tipId : undefined}
-                          >
-                            {showHeaderPlaceholder ? (
-                              <Skeleton width={'75%'} size={'2xs'} />
-                            ) : (
-                              <span className={'truncate'}>
-                                {flexRender(header.column.columnDef.header, header.getContext())}
-                              </span>
-                            )}
-                          </div>
+
                           {tipId ? (
                             <Tooltip
                               key={header.id}

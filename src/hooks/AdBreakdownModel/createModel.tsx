@@ -1,12 +1,15 @@
 import type { Dispatch, SetStateAction } from 'react';
-import { populateColumnsWithVisualizationColumns } from '#/src/hooks/AdBreakdownModel/columns/populateColumnsWithVisualizationColumns';
+import { updateSpecsColumnsByBreakdown } from '#/src/hooks/AdBreakdownModel/columns/initSpecsColumns';
 import {
   clearSort,
   getVisualizationColumns,
   resetPagination
 } from '#/src/hooks/AdBreakdownModel/utils';
 import { buildVisualization } from '#/src/hooks/AdBreakdownModel/visualization/buildVisualization';
-import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
+import {
+  VisualizationConfig,
+  visualizationConfigs
+} from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
 import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import {
   AdBreakdownModelSetters,
@@ -27,6 +30,8 @@ import { getTimeBucketByRangeType } from '#/src/utils/date/getTimeBucketByRangeT
 import { createColumn } from './utils/columns';
 import {
   getVisualizationAxisColumns,
+  setVisualizationAxisColumns,
+  updateSpecsVisualizationColumnsByBreakdown,
   updateVisualizationAxisColumns
 } from './visualization/axisColumns';
 
@@ -116,25 +121,25 @@ export function createModel(
 
     setBreakdown(breakdown: Breakdown) {
       setValue((modelData) => {
-        const nextColumns = modelData.columns.some((c) => c.propertyName === breakdown)
-          ? modelData.columns
-          : [
-              createColumn(breakdown) as AdBreakdownSpecsColumn,
-              ...modelData.columns.filter(
-                (column) =>
-                  column.propertyName !== breakdown &&
-                  column.propertyName !== modelData.config.breakdown
-              )
-            ];
+        const nextColumns = updateSpecsColumnsByBreakdown(
+          breakdown,
+          modelData.columns.filter(
+            (column) =>
+              column.propertyName !== breakdown &&
+              column.propertyName !== modelData.config.breakdown
+          ),
+          modelFieldsMap
+        );
 
-        const visualizationConfig = visualizationConfigs[modelData.config.selectedVisualization];
+        const visualizationConfig = visualizationConfigs[
+          modelData.config.selectedVisualization
+        ] as VisualizationConfig;
 
         const nextVisualization = updateVisualizationAxisColumns({
           modelData,
           modelFieldsMap,
           visualizationType: modelData.config.selectedVisualization,
           axis: visualizationConfig.breakdownAxis,
-          columns: nextColumns,
           axisColumns: [
             createColumn(breakdown, visualizationConfig.breakdownAxis) as AdBreakdownSpecsColumn,
             ...(getVisualizationAxisColumns(
@@ -147,6 +152,13 @@ export function createModel(
             ) as AdBreakdownSpecsColumn[])
           ]
         });
+
+        nextVisualization.columns = updateSpecsVisualizationColumnsByBreakdown(
+          modelData.config.selectedVisualization,
+          breakdown,
+          nextVisualization.columns,
+          modelFieldsMap
+        );
 
         return {
           ...modelData,
@@ -246,39 +258,9 @@ export function createModel(
       axis: AxisAssignment,
       visualizationType?: ChartType
     ) {
-      console.log('model setVisualizationColumns', axisColumns);
       setValue((modelData) =>
         setVisualizationAxisColumns(modelData, axisColumns, axis, modelFieldsMap, visualizationType)
       );
     }
   };
 }
-
-const setVisualizationAxisColumns = (
-  modelData: AdBreakdownSpecs,
-  axisColumns: (AdBreakdownSpecsColumn | string)[],
-  axis: AxisAssignment,
-  modelFieldsMap?: ModelFieldsMap,
-  visualizationType: ChartType = modelData.config.selectedVisualization
-) => {
-  const nextColumns =
-    axis === AxisAssignment.Y
-      ? // ensure selected visualization measurements are included in columns
-        populateColumnsWithVisualizationColumns(modelData.columns, axisColumns)
-      : modelData.columns;
-
-  const nextVisualization = updateVisualizationAxisColumns({
-    modelData,
-    axisColumns,
-    axis,
-    visualizationType,
-    modelFieldsMap,
-    columns: nextColumns
-  });
-
-  return {
-    ...modelData,
-    columns: nextColumns,
-    visualization: nextVisualization
-  };
-};

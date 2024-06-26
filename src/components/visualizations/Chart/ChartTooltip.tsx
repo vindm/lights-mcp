@@ -44,8 +44,8 @@ export const ChartTooltip: React.FC<ChartTooltipProps> = (props) => {
         <div className={'flex flex-col gap-y-2 w-[250px]'}>
           <ChartSeriesSnippet
             className={classNames(
-              'bg-gray-100 border-b border-gray-100 -m-3 mb-0 rounded-t flex-row flex-wrap relative z-20',
-              includeThumbnail ? 'p-2' : 'p-3'
+              'bg-gray-100 border-b border-gray-100 -m-3 mb-0 rounded-t',
+              includeThumbnail ? 'p-2' : 'py-3 px-3.5 gap-2.5'
             )}
             color={colorScale?.(breakDown)}
             colorOpacity={colorOpacity}

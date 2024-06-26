@@ -3,6 +3,7 @@ import React, { useCallback } from 'react';
 import { MenuKey } from '#/packages/ui';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { LineChartWrapper } from '#/src/components/visualizations/LineChart/LineChartWrapper';
+import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
 import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { AxisAssignment, TimeBucket } from '#/src/types/AdBreakdownModel';
 import { getRangeTypeByTimeBucket } from '#/src/utils/date/getTimeBucketByRangeType';
@@ -58,6 +59,13 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     (column) => column.propertyName === xAxisColumns?.[0]
   ) as AdBreakdownSpecsColumn;
   const timeBucket = xColumn?.timeBucket;
+
+  const { rowColorScale, columnColorScale } = useVisualizationColorScales({
+    selectedRows,
+    selectedColumns,
+    showPlaceholder,
+    selectedVisualization
+  });
 
   const handleMeasurementChange = useCallback(
     (menuKey?: MenuKey) => {
@@ -120,6 +128,8 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
       showPlaceholder={showPlaceholder}
       loadedBreakdown={loadedBreakdown}
       includeThumbnail={includeThumbnail}
+      rowColorScale={rowColorScale}
+      columnColorScale={columnColorScale}
       xAxisColumns={xAxisColumns}
       yAxisColumns={yAxisColumns}
       seriesAxisColumns={seriesAxisColumns}
