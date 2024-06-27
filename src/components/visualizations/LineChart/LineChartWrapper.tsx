@@ -6,7 +6,6 @@ import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { LineChartLayout } from '#/src/components/visualizations/LineChart/LineChartLayout';
 import { MeasurementSelect } from '#/src/components/visualizations/LineChart/MeasurementSelect';
 import { TimeBucketSelect } from '#/src/components/visualizations/LineChart/TimeBucketSelect';
-import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import { ColorScale } from '#/src/components/visualizations/utils';
 import { useVisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';

@@ -32,9 +32,11 @@ export const TimeBucketSelect: React.FC<{
 
   const [timeBucket, setTimeBucket] = useState(value || TimeBucket.DAILY);
 
-  if (timeBucket !== value) {
-    setTimeBucket(value || TimeBucket.DAILY);
-  }
+  useEffect(() => {
+    if (timeBucket !== value) {
+      setTimeBucket(value || TimeBucket.DAILY);
+    }
+  }, [value]);
 
   const handleChange = (timeBucket: Key) => {
     setTimeBucket(timeBucket as TimeBucket);
