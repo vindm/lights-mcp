@@ -8,19 +8,10 @@ const UNITS = {
 
 export type NumericValueControlProps = TextInputProps & {
   format: FieldRenderFormat;
-  input?: (value: any) => TextInputProps['value'];
-  output?: (e: React.SyntheticEvent) => any;
 };
 
 export const NumericValueControl: React.FC<NumericValueControlProps> = (props) => {
-  const {
-    format,
-    unit = UNITS[format as FieldRenderFormat.USD],
-    control,
-    rules,
-    currency,
-    ...rest
-  } = props;
+  const { format, unit = UNITS[format as FieldRenderFormat.USD], ...rest } = props;
 
   return (
     <TextInput

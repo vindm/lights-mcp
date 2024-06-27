@@ -27,7 +27,7 @@ export const ValueController = (props) => {
       {...rest}
       render={({ field }) =>
         propertyName === Breakdown.FACEBOOK_PAGE_ID ? (
-          <FacebookPageControl adsAccountId={adsAccountId} {...rest} />
+          <FacebookPageControl adsAccountId={adsAccountId} {...rest} {...field} />
         ) : NUMERIC_FORMATS.includes(format) ? (
           <NumericValueControl format={format} currency={currency} {...rest} {...field} />
         ) : (
