@@ -39,7 +39,11 @@ export const MenuItem: React.FC<MenuItemProps> = (props) => {
           selected={isSelected}
           disabled={isDisabled || disabled}
           selectionMode={selectionMode}
-          className={classNames(buttonProps?.className, 'group/checkbox')}
+          className={
+            selectionMode === 'multiple'
+              ? classNames(buttonProps?.className, 'group/checkbox')
+              : buttonProps?.className
+          }
           icon={
             selectionMode !== 'multiple' ? (
               icon
@@ -142,22 +146,32 @@ export const MenuItemLabel: React.FC<MenuItemProps> = (props) => {
   const { item } = props;
 
   return (
-    <div className={'flex flex-1 justify-between items-center overflow-x-hidden'}>
-      {item.label}
-      <div className={'flex items-center gap-x-2'}>
-        {item.extra}
-        {item.tooltip ? (
-          <>
-            <InformationCircleIcon
-              data-tooltip-id={`menu-item-tooltip-${item.id}`}
-              className={'w-4 h-4 ml-6 text-gray-400 hover:text-gray-900'}
-            />
-            <Tooltip id={`menu-item-tooltip-${item.id}`} place={'right'} positionStrategy={'fixed'}>
-              {item.tooltip}
-            </Tooltip>
-          </>
-        ) : null}
-      </div>
+    <div className={'flex flex-1 justify-between items-center overflow-x-hidden '}>
+      {typeof item.label === 'string' ? (
+        <span className={'truncate'}>{item.label}</span>
+      ) : (
+        item.label
+      )}
+      {item.extra || item.tooltip ? (
+        <div className={'flex items-center gap-x-2'}>
+          {item.extra}
+          {item.tooltip ? (
+            <>
+              <InformationCircleIcon
+                data-tooltip-id={`menu-item-tooltip-${item.id}`}
+                className={'w-4 h-4 ml-6 text-gray-400 hover:text-gray-900'}
+              />
+              <Tooltip
+                id={`menu-item-tooltip-${item.id}`}
+                place={'right'}
+                positionStrategy={'fixed'}
+              >
+                {item.tooltip}
+              </Tooltip>
+            </>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 };

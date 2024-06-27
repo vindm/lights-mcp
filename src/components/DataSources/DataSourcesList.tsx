@@ -1,16 +1,15 @@
 'use client';
 import { ChevronDownIcon, PlusIcon } from '@heroicons/react/20/solid';
-import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
 import React, { useCallback, useState } from 'react';
-import { Button, Skeleton, classNames, pluralize } from '#/packages/ui';
-import { Badge } from '#/packages/ui/src/components/Badge/Badge';
+import { Badge, Button, Collapsible, Skeleton, classNames, pluralize } from '#/packages/ui';
 import {
   ConnectAdAccountRequest,
   useCreateAdAccounts,
   useGetAdAccountsImportStatus
 } from '#/src/api/workspace';
 import { useAnalytics } from '#/src/app/analytics';
-import AdModals from '#/src/components/adAccount/AdModals';
+import { AdModals } from '#/src/components/adAccount/AdModals';
 import { DeleteDataSourceModal } from '#/src/components/DataSources/DeleteDataSourceModal';
 import { Snippet } from '#/src/components/List/Snippet';
 import { Platform } from '#/src/constants/Platform';
@@ -218,25 +217,3 @@ const DataSourcesGroup = (props) => {
     </Snippet>
   );
 };
-
-const Collapsible: React.FC<React.ComponentProps<'div'> & { expanded?: boolean; id?: string }> = ({
-  id,
-  children,
-  expanded = Boolean(children),
-  ...props
-}) => (
-  <AnimatePresence initial={false}>
-    {expanded ? (
-      <motion.div
-        animate={{ height: 'fit-content' }}
-        initial={{ height: 0 }}
-        exit={{ height: 0 }}
-        transition={{ duration: 0.15 }}
-        key={id}
-        {...props}
-      >
-        {children}
-      </motion.div>
-    ) : null}
-  </AnimatePresence>
-);

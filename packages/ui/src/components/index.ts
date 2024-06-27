@@ -5,6 +5,7 @@ export * from './Button';
 export * from './ButtonGroup';
 export * from './Calendar';
 export * from './Checkbox';
+export * from './Collapsible';
 export * from './Dropdown';
 export * from './FormField';
 export * from './Image';

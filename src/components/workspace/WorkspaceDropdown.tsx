@@ -6,6 +6,7 @@ import {
   AvatarInitials,
   Dropdown,
   DropdownMenu,
+  DropdownMenuProps,
   DropdownProps,
   IMenuItemsGroup
 } from '#/packages/ui';
@@ -28,7 +29,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
   const [workspace, setWorkspace] = useWorkspace();
   const { setSidebarOpen } = useContext(LayoutContext);
 
-  const menuItems = useMemo(
+  const menuItems = useMemo<DropdownMenuProps['groups']>(
     () =>
       [
         {
