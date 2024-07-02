@@ -12,7 +12,8 @@
     "test:w": "jest --watch --maxWorkers=25%",
     "prepare": "husky install",
     "storybook": "storybook dev -p 6006 -c .storybook",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "chromatic": "chromatic --exit-zero-on-changes"
   },
   "dependencies": {
     "@aws-amplify/adapter-nextjs": "^1.0.19",
@@ -113,6 +114,7 @@
     "@visx/xychart": "^3.10.2",
     "autoprefixer": "^10.4.18",
     "babel-jest": "^29.7.0",
+    "chromatic": "^11.5.4",
     "cssnano": "^6.0.5",
     "cssnano-preset-advanced": "^6.0.5",
     "eslint": "^8.38.0",

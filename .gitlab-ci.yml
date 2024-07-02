@@ -1,6 +1,10 @@
 default:
   image: node:21-alpine3.18
 
+stages:
+  - chromatic
+  - deploy
+
 deploy_preview:
   stage: deploy
   tags:
@@ -85,3 +89,5 @@ deploy_production:
         --minified-path-prefix https://$CDN_DOMAIN/ \
         --disable-git
 
+include:
+  - .gitlab-ci/chromatic.yml

@@ -1,0 +1,59 @@
+.chromatic:
+  cache:
+  - key:
+      files:
+      - yarn.lock
+    paths:
+    - .yarn/cache
+
+  variables:
+    NODE_OPTIONS: "--max_old_space_size=8000"
+
+  before_script:
+    - export CHROMATIC_PROJECT_TOKEN=$CHROMATIC_PROJECT_TOKEN
+    - yarn install
+
+  # Do not download artifacts
+  dependencies: []
+
+  retry:
+    max: 2
+    when:
+      - unknown_failure
+      - runner_system_failure
+      - scheduler_failure
+
+chromatic-staging:
+  extends: .chromatic
+
+  stage: chromatic
+
+  tags:
+    - cicd
+    - staging
+
+  rules:
+    - if: $CI_COMMIT_REF_NAME =~ $TEST_BRANCH_NAME_RX
+      when: never
+    - if: $CI_COMMIT_REF_NAME != $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: false
+
+  script:
+    - yarn chromatic --exit-zero-on-changes --only-changed
+
+chromatic-prod:
+  extends: .chromatic
+
+  stage: deploy
+
+  rules:
+    - if: $CI_COMMIT_TITLE =~ $RELEASE_COMMIT_TITLE_RX && $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+      when: always
+
+  tags:
+    - cicd
+    - staging
+
+  script:
+    - yarn chromatic --auto-accept-changes --only-changed

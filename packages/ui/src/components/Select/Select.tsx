@@ -1,6 +1,5 @@
 'use client';
 import React, { useState } from 'react';
-import { useMenuSearch } from '#/packages/ui/src/components/Menu/MenuSearch/useMenuSearch';
 import { SelectLabel } from './SelectLabel';
 import type { SelectOption } from './types';
 import { useSelectItems } from './useSelectItems';
@@ -13,6 +12,7 @@ import {
 } from '../Dropdown';
 import type { MenuKey } from '../Menu';
 import { IMenuItem } from '../Menu';
+import { useMenuSearch } from '../Menu/MenuSearch/useMenuSearch';
 
 export interface SelectProps extends Omit<DropdownProps, 'children' | 'label'> {
   multiple?: boolean;
