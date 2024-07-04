@@ -24,6 +24,8 @@
       - scheduler_failure
 
 chromatic-staging:
+  image: node:latest
+
   extends: .chromatic
 
   stage: chromatic
