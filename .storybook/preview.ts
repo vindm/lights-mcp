@@ -11,6 +11,11 @@ if (isChromatic()) {
   });
 }
 
+// https://www.chromatic.com/docs/resource-loading#loading-custom-fonts
+const fontLoader = async () => ({
+  fonts: await document.fonts.ready
+});
+
 const preview: Preview = {
   parameters: {
     controls: {
@@ -19,7 +24,8 @@ const preview: Preview = {
         date: /Date$/i
       }
     }
-  }
+  },
+  loaders: isChromatic() && document.fonts ? [fontLoader] : []
 };
 
 export default preview;
