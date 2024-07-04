@@ -1,15 +1,16 @@
 .chromatic:
   cache:
-  - key:
-      files:
-      - yarn.lock
-    paths:
-    - .yarn/cache
+    - key:
+        files:
+          - yarn.lock
+      paths:
+        - .yarn/cache
 
   variables:
-    NODE_OPTIONS: "--max_old_space_size=8000"
+    NODE_OPTIONS: '--max_old_space_size=8000'
 
   before_script:
+    - echo "Chromatic Project Token is '$CHROMATIC_PROJECT_TOKEN'"
     - export CHROMATIC_PROJECT_TOKEN=$CHROMATIC_PROJECT_TOKEN
     - yarn install
 
