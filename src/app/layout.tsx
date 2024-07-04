@@ -34,14 +34,26 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang='en'>
       <body>
-        <link rel='icon' href='/favicon.ico' sizes='any' />
-        {/*<link rel='icon' href='/icon?<generated>' type='image/<generated>' sizes='<generated>' />*/}
+        <link rel='apple-touch-icon' sizes='180x180' href='/apple-touch-icon.png' />
+        <link rel='icon' type='image/png' sizes='32x32' href='/favicon-32x32.png' />
+        <link rel='icon' type='image/png' sizes='16x16' href='/favicon-16x16.png' />
+        <link rel='apple-touch-startup-image' href='/apple-touch-icon.png'></link>
+        <link rel='manifest' href='/site.webmanifest' />
+        <link rel='mask-icon' href='/safari-pinned-tab.svg' color='#766af0' />
         <link rel='preconnect' href='https://fonts.googleapis.com' />
         <link rel='preconnect' href='https://fonts.gstatic.com' />
         <link
           href='https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap'
           rel='stylesheet'
         />
+
+        <meta name='apple-mobile-web-app-title' content='SuperAds' />
+        <meta name='application-name' content='SuperAds' />
+        <meta name='msapplication-TileColor' content='#fcf9ef' />
+        <meta name='theme-color' content='#fcf9ef' />
+        <meta name='apple-mobile-web-app-capable' content='yes' />
+        <meta name='apple-mobile-web-app-status-bar-style' content='black' />
+
         <Providers session={session} flagsConfig={flagsConfig}>
           {children}
         </Providers>
