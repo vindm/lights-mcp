@@ -23,7 +23,7 @@
       - runner_system_failure
       - scheduler_failure
 
-chromatic-staging:
+Chromatic review:
   image: node:latest
 
   extends: .chromatic
