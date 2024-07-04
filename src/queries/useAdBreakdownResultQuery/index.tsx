@@ -3,6 +3,7 @@ import { AxiosError } from 'axios';
 import { useEffect, useMemo, useRef } from 'react';
 import { objectHash } from '#/packages/ui';
 import httpClient from '#/src/api/backendHttpClient';
+import { compileRequestParams } from '#/src/hooks/AdBreakdownModel/utils/compileRequestParams';
 import { getContentItemByPublicKeyQueryKey } from '#/src/queries/useContentItemByPublicKeyQuery';
 import { getContentItemQueryKey } from '#/src/queries/useContentItemQuery';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
@@ -31,18 +32,20 @@ export function useAdBreakdownResultQuery(
     refetchOnWindowFocus?: boolean;
   }
 ): UseQueryResult<AdBreakdownResult> & { isWaiting: boolean } {
+  const { id, modelData, configFiltersHash, tableConfigHash, visualizationConfigHash } = model;
+  const { breakdown, selectedVisualization } = modelData.config;
+
   if (!selectedChart) {
-    selectedChart = model.modelData?.config.selectedVisualization;
+    selectedChart = selectedVisualization;
   }
-  const hasModalData = Boolean(model.modelData);
+
+  const hasModalData = Boolean(modelData);
 
   const queryClient = useQueryClient();
   const report = opts?.public
-    ? queryClient.getQueryData<ContentItemByPublicKey>(getContentItemByPublicKeyQueryKey(model.id))
-        ?.item
-    : queryClient.getQueryData<ContentItem>(getContentItemQueryKey(model.id));
+    ? queryClient.getQueryData<ContentItemByPublicKey>(getContentItemByPublicKeyQueryKey(id))?.item
+    : queryClient.getQueryData<ContentItem>(getContentItemQueryKey(id));
 
-  const configFiltersHash = model.configFiltersHash;
   const lastConfigFiltersHash = useMemo(
     () => report?.specs?.config && objectHash(report.specs.config.filters),
     [report?.specs?.config.filters]
@@ -52,10 +55,9 @@ export function useAdBreakdownResultQuery(
     !opts?.public &&
     configFiltersHash !== lastConfigFiltersHash &&
     lastUpdatedAt.current === report?.updatedAt;
-  const needToWaitForReportUpdate = model.modelData.config.breakdown !== Breakdown.AD_ID;
+  const needToWaitForReportUpdate = breakdown !== Breakdown.AD_ID;
 
-  const hash =
-    selectedChart === ChartType.TABLE ? model.tableConfigHash : model.visualizationConfigHash;
+  const hash = selectedChart === ChartType.TABLE ? tableConfigHash : visualizationConfigHash;
 
   const enabled =
     hasModalData &&
@@ -64,15 +66,15 @@ export function useAdBreakdownResultQuery(
     !(needToWaitForReportUpdate && isWaitingForReportUpdate);
 
   const requestData = useMemo<DynamicAdBreakdownSpecs>(
-    () => model.compileDynamicResultRequestBody(selectedChart, model.modelData),
+    () => compileRequestParams(modelData, selectedChart),
     [hash, selectedChart]
   );
 
   const queryKey = useMemo(() => {
     return opts?.public
-      ? getAdBreakdownResultQueryKeyByPublicKey(model.id, requestData, hash)
-      : getAdBreakdownResultQueryKey(model.id, requestData, hash);
-  }, [opts?.public, model.id, requestData, hash]);
+      ? getAdBreakdownResultQueryKeyByPublicKey(id, requestData)
+      : getAdBreakdownResultQueryKey(id, requestData);
+  }, [opts?.public, id, requestData]);
 
   const query = useQuery<
     AdBreakdownResult,

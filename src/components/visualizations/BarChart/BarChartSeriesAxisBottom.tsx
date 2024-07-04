@@ -1,7 +1,8 @@
 import { AxisBottom, TickRendererProps } from '@visx/axis';
+import { Group } from '@visx/group';
 import { AnyScaleBand } from '@visx/shape/lib/types';
-import React, { useEffect, useLayoutEffect } from 'react';
-import { classNames } from '#/packages/ui';
+import React, { useDeferredValue, useEffect, useLayoutEffect, useState } from 'react';
+import { classNames, useWhyDidYouUpdate } from '#/packages/ui';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
 import {
   SVGLabel,
@@ -39,6 +40,8 @@ export const BarChartSeriesAxisBottom: React.FC<
   }
 > = (props) => {
   const {
+    left = 0,
+    top = 0,
     data,
     numTicks,
     height,
@@ -52,31 +55,56 @@ export const BarChartSeriesAxisBottom: React.FC<
     focusedKey,
     setFocusedKey,
     openData,
-    openMedia
+    openMedia,
+    onPointerMove,
+    onPointerLeave
   } = props;
 
+  const [updating, setUpdating] = useState(true);
+
   useLayoutEffect(() => {
+    setUpdating(true);
+
+    if (!xBandwidth) {
+      return;
+    }
+
     const labels = document.querySelectorAll<SVGTextElement>(`.${tickLabelClassname}`);
+    const width = xBandwidth < 50 ? 80 : xBandwidth * 0.9;
 
     labels.forEach((elem) => {
-      textEllipsis(elem, elem.dataset.title || '', xBandwidth * 0.85);
+      textEllipsis(elem, elem.dataset.title || '', width);
     });
-  }, [data, xBandwidth]);
+
+    setUpdating(false);
+  });
+
+  useWhyDidYouUpdate('axis', props);
 
   return (
-    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
+    <svg
+      width={width}
+      height={height}
+      viewBox={`0 0 ${width} ${height}`}
+      onPointerMove={onPointerMove}
+      onPointerLeave={onPointerLeave}
+    >
       <AxisBottom
-        left={0}
-        top={0}
+        left={left}
+        top={top}
         scale={xScale}
         numTicks={numTicks}
         axisLineClassName={axisLineClassName}
         tickLineProps={{ className: tickLineClassName }}
-        tickLabelProps={{ className: tickLabelClassName }}
+        tickLabelProps={{ className: tickLabelClassName, transform: 'rotate(45deg)' }}
         tickComponent={(props) => (
           <SeriesTick
             {...props}
+            index={data.findIndex(
+              (it) => it[breakdownField?.propertyName] === props.formattedValue
+            )}
             loading={Boolean(showPlaceholder || props.formattedValue?.startsWith('placeholder'))}
+            updating={updating}
             item={data.find((it) => it[breakdownField?.propertyName] === props.formattedValue)}
             height={height}
             focusedKey={focusedKey}
@@ -103,13 +131,16 @@ const SeriesTick = (
       breakdownField?: ModelField;
       xColorScale: ColorScale;
       xBandwidth: number;
+      updating?: boolean;
       loading?: boolean;
       includeThumbnail?: boolean;
     }
 ) => {
   const {
     item,
+    index,
     loading,
+    updating,
     breakdownField,
     xBandwidth,
     includeThumbnail,
@@ -133,41 +164,44 @@ const SeriesTick = (
 
   const isBreakdownAxisFocused = focusedKey === item[breakdown];
 
-  const withImage = item && includeThumbnail;
-  const imageSize = 36;
-  const imageFinalSize = 40;
+  const isVertical = xBandwidth < 50;
 
-  const textHeight = 16;
+  const textSize = 15;
+  const spaceSize = 0;
+  const withImage = item && includeThumbnail && !isVertical;
+  const imageSize = withImage ? Math.min(36, xBandwidth * 0.75) : 0;
+
+  const imageY = props.y - 5;
+  const labelY = imageY + (withImage ? imageSize + 10 + spaceSize : 0);
+  const subLabelY = labelY + (truncatedText ? textSize : 0) + (isVertical ? 0 : spaceSize);
 
   return (
-    <g
-      className={'group/info cursor-pointer'}
+    <Group
+      y={props.y - 8}
+      className={classNames('bars-group-trigger group/info cursor-pointer')}
       pointerEvents={'bounding-box'}
-      onPointerOver={() => {
-        setFocusedKey(item[breakdown]);
-      }}
-      onPointerLeave={() => {
-        setFocusedKey(focusedKey === item[breakdown] ? null : focusedKey);
-      }}
-      onClick={() => openData?.(item)}
+      data-group-index={index}
+      data-group-key={item[breakdown]}
     >
-      <rect
-        x={props.x - xBandwidth / 2}
-        y={props.y - 10 - 8}
-        className={classNames(
-          'fill-transparent opacity-60 transition-all pointer-events-none rounded',
-          isBreakdownAxisFocused ? 'fill-gray-100 ' : 'group-hover/info:fill-gray-100',
-          isBreakdownAxisFocused
-            ? 'stroke-neutral-2 stroke-1'
-            : 'group-hover/info:stroke-neutral-2 group-hover/info:stroke-1'
-        )}
-        width={xBandwidth}
-        height={height}
-      />
+      {isVertical ? null : (
+        <rect
+          y={0}
+          x={props.x - xBandwidth / 2}
+          className={classNames(
+            'fill-transparent opacity-60 transition-all pointer-events-none rounded',
+            isBreakdownAxisFocused ? 'fill-gray-100 ' : 'group-hover/info:fill-gray-100',
+            isBreakdownAxisFocused
+              ? 'stroke-neutral-2 stroke-1'
+              : 'group-hover/info:stroke-neutral-2 group-hover/info:stroke-1'
+          )}
+          width={xBandwidth}
+          height={height}
+        />
+      )}
       {withImage ? (
         <SVGThumbnail
           x={props.x}
-          y={props.y}
+          y={imageY}
           size={imageSize}
           loading={loading}
           color={breakdown && xColorScale?.(item[breakdown])}
@@ -180,31 +214,45 @@ const SeriesTick = (
           }}
         />
       ) : null}
-      {truncatedText ? (
-        <SVGLabel
-          className={tickLabelClassname}
-          key={xBandwidth}
-          x={props.x}
-          y={props.y + (withImage ? imageFinalSize + textHeight / 2 : 0) + 4}
-          width={xBandwidth}
-          title={truncatedText}
-          loading={loading}
-          onClick={(e) => {
-            e.stopPropagation();
-            openData?.(item);
-          }}
-        />
-      ) : null}
-      {![Breakdown.AD_ID, Breakdown.CREATIVE_ID].includes(breakdown) && item ? (
-        <SVGLabel
-          x={props.x}
-          y={props.y + (withImage ? imageFinalSize + textHeight / 2 : 0) + 4 + textHeight + 1}
-          width={75}
-          title={item?.countAdId && getAdBreakdownItemsCountLabel(item)}
-          loading={loading}
-          className={'fill-gray-500'}
-        />
-      ) : null}
-    </g>
+      <Group
+        transformOrigin={isVertical ? `${props.x}px ${labelY}px` : ''}
+        className={classNames(isVertical ? '-rotate-[50deg]' : '', '')}
+      >
+        {truncatedText ? (
+          <SVGLabel
+            className={classNames(tickLabelClassname, isVertical ? '-translate-x-full' : '')}
+            key={[props.x, labelY, isVertical, xBandwidth, truncatedText].join('')}
+            textAnchor={isVertical ? 'start' : 'middle'}
+            alignmentBaseline='hanging'
+            x={props.x}
+            y={labelY + (isVertical ? -10 : 0)}
+            style={{
+              transformBox: 'fill-box',
+              fontWeight: isVertical && isBreakdownAxisFocused ? 'bold' : '500'
+            }}
+            title={truncatedText}
+            loading={loading}
+            updating={updating}
+            onClick={(e) => {
+              e.stopPropagation();
+              openData?.(item);
+            }}
+          />
+        ) : null}
+        {!isVertical && ![Breakdown.AD_ID, Breakdown.CREATIVE_ID].includes(breakdown) && item ? (
+          <SVGLabel
+            x={props.x + (isVertical ? 4 : 0)}
+            y={subLabelY + (isVertical ? 10 : 0)}
+            textAnchor={isVertical ? 'start' : 'middle'}
+            style={{ transformBox: 'fill-box' }}
+            alignmentBaseline='hanging'
+            width={xBandwidth}
+            title={item?.countAdId && getAdBreakdownItemsCountLabel(item)}
+            loading={loading}
+            className={classNames('fill-gray-500', isVertical ? '-translate-x-full' : '')}
+          />
+        ) : null}
+      </Group>
+    </Group>
   );
 };

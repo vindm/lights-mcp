@@ -1,23 +1,27 @@
 import { GridColumns, GridRows } from '@visx/grid';
-import React from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import React, { useMemo } from 'react';
 import { classNames } from '#/packages/ui';
 
-export const ChartAxisGuidelines = (props) => {
+export const ChartAxisGuidelines = React.memo((props) => {
   const {
     width,
     height,
     left,
     top,
+    yLeftScaleOpacity = 1,
+    yRightScaleOpacity = 1,
     yLeftScale,
-    yLeftClassName,
     yRightScale,
-    yRightClassName,
     xBottomScale,
     xBottomNumTicks,
     xBottomLeft = 0,
     rowsWidth = width,
     rowsLeft = left
   } = props;
+
+  const yLeftTicks = useMemo(() => yLeftScale?.ticks().slice(1), [yLeftScale]);
+  const yRightTicks = useMemo(() => yRightScale?.ticks().slice(1), [yRightScale]);
 
   return (
     <svg
@@ -37,28 +41,30 @@ export const ChartAxisGuidelines = (props) => {
         />
       ) : null}
       {yLeftScale ? (
-        <GridRows
-          left={rowsLeft}
-          top={top}
-          scale={yLeftScale}
-          tickValues={yLeftScale.ticks().slice(1)}
-          strokeDasharray={'4,4'}
-          width={rowsWidth}
-          height={height}
-          className={classNames('transition-opacity delay-100 duration-300', yLeftClassName)}
-        />
+        <g opacity={yLeftScaleOpacity} className={'transition-opacity duration-300 delay-500'}>
+          <GridRows
+            left={rowsLeft}
+            top={top}
+            scale={yLeftScale}
+            tickValues={yLeftTicks}
+            strokeDasharray={'4,4'}
+            width={rowsWidth}
+            height={height}
+          />
+        </g>
       ) : null}
       {yRightScale ? (
-        <GridRows
-          left={rowsLeft}
-          top={top}
-          scale={yRightScale}
-          tickValues={yRightScale.ticks().slice(1)}
-          width={rowsWidth}
-          height={height}
-          className={classNames('transition-opacity delay-100 duration-300', yRightClassName)}
-        />
+        <g opacity={yRightScaleOpacity} className={'transition-opacity duration-300 delay-500'}>
+          <GridRows
+            left={rowsLeft}
+            top={top}
+            scale={yRightScale}
+            tickValues={yRightTicks}
+            width={rowsWidth}
+            height={height}
+          />
+        </g>
       ) : null}
     </svg>
   );
-};
+});

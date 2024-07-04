@@ -17,13 +17,14 @@ export const MeasurementsSelect: React.FC<{
 }> = (props) => {
   const { value, onChange, options, readOnly, colorScale, allColumns } = props;
 
-  const limit = visualizationConfigs[ChartType.BAR].axes[AxisAssignment.Y].limit ?? Infinity;
+  const limit = visualizationConfigs[ChartType.BAR].axes[AxisAssignment.Y].max ?? Infinity;
   const limited = value?.length >= limit;
 
   const finalValue = value;
 
   return options ? (
     <MetricsTags
+      aria-label={'Selected Measurements'}
       className='flex-1'
       value={finalValue}
       options={options}

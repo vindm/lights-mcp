@@ -9,11 +9,12 @@ export const AxisHeader: React.FC<{
   label: React.ReactNode;
   align?: 'center' | 'side';
 }> = (props) => {
-  const { type = 0, top, label, align } = props;
+  const { type = 0, top, label, align, className } = props;
 
   return (
     <div
       className={classNames(
+        className,
         'absolute z-10 top-0 flex items-center pb-1.5 pl-2',
         align === 'side'
           ? type === 0

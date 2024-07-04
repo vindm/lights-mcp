@@ -16,6 +16,7 @@ export const ColoredCheckbox: React.FC<ColoredCheckboxProps> = ({
       color={'tertiary'}
       isSelected={isSelected}
       tickClassName={classNames(
+        'transition-all',
         props.tickClassName,
         isSelected
           ? `bg-${color} border-${color}`

@@ -30,15 +30,15 @@ export const useBarsTooltip = (props) => {
 
   const handleBarsPointerMove = useMemo(
     () =>
-      throttle((event: React.PointerEvent<SVGGElement>) => {
+      throttle((event) => {
         const tooltipLeft = 'clientX' in event ? event.clientX : 0;
         const tooltipTop = 'clientY' in event ? event.clientY : 0;
 
-        const barGroupElem = event.target.closest('.bars-group');
-        const barElem = event.target.closest('.bar');
+        const barGroupElem = event.target.closest('.bars-group-trigger');
+        const barElem = event.target.closest('.bar-trigger');
 
-        const barGroupIndex = barGroupElem.dataset.groupIndex;
-        const barGroupSeriesAxisKey = barGroupElem.dataset.groupKey;
+        const barGroupIndex = barGroupElem?.dataset.groupIndex;
+        const barGroupSeriesAxisKey = barGroupElem?.dataset.groupKey;
         const barXAxisKey = barElem?.dataset.groupKey;
 
         const barGroup = barGroups?.[barGroupIndex];
@@ -46,43 +46,27 @@ export const useBarsTooltip = (props) => {
         const nextXAxisKey = barXAxisKey ?? null;
         const nextSeriesAxisKey = barGroupSeriesAxisKey ?? null;
 
+        setFocusedXAxisKey(nextXAxisKey);
+        setFocusedSeriesAxisKey(nextSeriesAxisKey);
+
         if (barGroup) {
           showTooltip({
-            tooltipData: { barGroup },
+            tooltipData: barGroup,
             tooltipLeft,
             tooltipTop
           });
         } else if (tooltipOpen) {
           hideTooltip();
         }
-
-        if (focusedXAxisKey !== nextXAxisKey) {
-          setFocusedXAxisKey(nextXAxisKey);
-        }
-
-        if (focusedSeriesAxisKey !== nextSeriesAxisKey) {
-          setFocusedSeriesAxisKey(nextSeriesAxisKey);
-        }
-      }, 30),
-    [
-      showTooltip,
-      barGroups,
-      tooltipOpen,
-      hideTooltip,
-      focusedXAxisKey,
-      focusedSeriesAxisKey,
-      setFocusedXAxisKey,
-      setFocusedSeriesAxisKey
-    ]
+      }, 50),
+    [barGroups]
   );
 
-  const handlePointerLeave = useCallback(() => {
-    handleBarsPointerMove.cancel();
-
+  const handlePointerLeave = () => {
     hideTooltip();
     setFocusedXAxisKey(null);
     setFocusedSeriesAxisKey(null);
-  }, [hideTooltip, setFocusedXAxisKey, setFocusedSeriesAxisKey, handleBarsPointerMove]);
+  };
 
   return {
     containerRef,

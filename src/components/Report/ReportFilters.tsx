@@ -47,6 +47,7 @@ export const ReportFilters: React.FC<{
           isStatic={Boolean(disabled)}
           adAccounts={adAccounts || workspace?.adsAccount}
           value={state.adsAccountId}
+          tip={'Data Source: Superside Ads'}
           onChange={handleAdAccountChange}
         />
       </Skeleton>

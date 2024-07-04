@@ -13,8 +13,9 @@ import {
 } from '#/packages/ui';
 import { createDetailedBreakdownModelSpecs } from '#/src/components/AdBreakdown/createDetailedBreakdownModelSpecs';
 import DateRangeFilter from '#/src/components/filters/DataRangeFilter/DateRangeFilter';
-import { ReportFilters } from '#/src/components/Report/ReportFilters';
 import { useAdDetailedBreakdownModel } from '#/src/hooks/useAdDetailedBreakdownModel';
+import { useModelFields } from '#/src/hooks/useModelFields';
+import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import {
   AdBreakdownModel,
   AdBreakdownSpecs,
@@ -88,19 +89,21 @@ const AdBreakdownReportSidebarBody = (props: {
   onClose?(): void;
 }) => {
   const { id, disabled, data, model, onClose } = props;
-  const { modelFields } = model;
+
+  const adsAccount = useWorkspaceAdsAccount(model.modelData.config.adsAccountId);
+  const { modelFields, modelFieldsMap } = useModelFields(adsAccount?.id);
 
   const input = useMemo<AdBreakdownSpecs | null>(() => {
     return data && model.modelData
       ? createDetailedBreakdownModelSpecs({
           data,
-          adsAccount: model.adsAccount,
+          adsAccount,
           modelData: model.modelData,
-          modelFields: model.modelFields,
-          modelFieldsMap: model.modelFieldsMap
+          modelFields,
+          modelFieldsMap
         })
       : null;
-  }, [data, model.adsAccount, model.modelData, model.modelFields, model.modelFieldsMap]);
+  }, [data, model.modelData, adsAccount, modelFields, modelFieldsMap]);
 
   const subModel = useAdDetailedBreakdownModel(id, input);
 
@@ -109,9 +112,7 @@ const AdBreakdownReportSidebarBody = (props: {
       <SidebarHeader>
         <SidebarHeading>
           <AdBreakdownTitle
-            breakDownField={modelFields?.find(
-              (field) => field.propertyName === model.modelData?.config.breakdown
-            )}
+            breakDownField={modelFieldsMap?.get(model.modelData?.config.breakdown)}
             data={data}
           />
         </SidebarHeading>

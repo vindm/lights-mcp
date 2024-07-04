@@ -10,6 +10,7 @@ import {
   updateVisualizationAxisColumns
 } from '#/src/hooks/AdBreakdownModel/visualization/axisColumns';
 import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
+import { ModelField, ModelFieldsMap } from '#/src/hooks/useModelFields';
 import {
   AdBreakdownModel,
   AdBreakdownSpecs,
@@ -20,7 +21,9 @@ import { Breakdown } from '#/src/types/Breakdown';
 export const createDetailedBreakdownModelSpecs = (
   props: {
     data: any;
-  } & Pick<AdBreakdownModel, 'adsAccount' | 'modelData' | 'modelFields' | 'modelFieldsMap'>
+    modelFields?: ModelField[];
+    modelFieldsMap?: ModelFieldsMap;
+  } & Pick<AdBreakdownModel, 'adsAccount' | 'modelData'>
 ): AdBreakdownSpecs => {
   const { data, adsAccount, modelData: initialModelData, modelFields, modelFieldsMap } = props;
 

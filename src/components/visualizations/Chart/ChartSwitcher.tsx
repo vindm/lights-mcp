@@ -83,7 +83,7 @@ export const VIEWS_DECL = {
     )
   },
   [ChartType.LINE_STACKED]: {
-    title: 'Stacked Line',
+    title: 'Area',
     Icon: (props) => (
       <Icon
         icon={

@@ -1,7 +1,6 @@
 import { populateColumnsWithVisualizationColumns } from '#/src/hooks/AdBreakdownModel/columns/populateColumnsWithVisualizationColumns';
 import {
   getVisualizationColumns,
-  getVisualizationConfig,
   shouldIncludeThumbnail
 } from '#/src/hooks/AdBreakdownModel/utils';
 import { buildAxisConfig } from '#/src/hooks/AdBreakdownModel/visualization/initVisualizationConfig';
@@ -25,13 +24,12 @@ export const getVisualizationAxisColumns = (
   return (columns || []).filter((column) => column.axisAssignment === axis);
 };
 
-export const getLimitedVisualizationAxisColumns = (
-  specs: AdBreakdownSpecs,
-  axis: AxisAssignment,
-  viz: ChartType = specs.config.selectedVisualization
-) => {
-  const limit = visualizationConfigs[viz]?.axes[axis].limit || Infinity;
-  const columns = getVisualizationAxisColumns(getVisualizationColumns(specs, viz), axis);
+export const limitAxisColumns = (
+  columns: AdBreakdownSpecsColumn[],
+  viz: ChartType,
+  axis: AxisAssignment
+): AdBreakdownSpecsColumn[] => {
+  const limit = visualizationConfigs[viz]?.axes[axis].max || Infinity;
 
   if (!limit || limit === Infinity) {
     return columns;
@@ -40,10 +38,20 @@ export const getLimitedVisualizationAxisColumns = (
   return columns.slice(0, limit ?? Infinity);
 };
 
+export const getLimitedVisualizationAxisColumns = (
+  specs: AdBreakdownSpecs,
+  axis: AxisAssignment,
+  viz: ChartType = specs.config.selectedVisualization
+): AdBreakdownSpecsColumn[] => {
+  const columns = getVisualizationAxisColumns(getVisualizationColumns(specs, viz), axis);
+
+  return limitAxisColumns(columns, viz, axis);
+};
+
 export const getLimitedVisualizationColumns = (
   specs: AdBreakdownSpecs,
   viz: ChartType = specs.config.selectedVisualization
-) => {
+): AdBreakdownSpecsColumn[] => {
   return [
     ...getLimitedVisualizationAxisColumns(specs, AxisAssignment.X, viz),
     ...getLimitedVisualizationAxisColumns(specs, AxisAssignment.Y, viz),
@@ -137,7 +145,7 @@ export const updateVisualizationAxisConfig = (
   viz: ChartType,
   modelFieldsMap?: ModelFieldsMap
 ) => {
-  const prevVisualizationConfig = getVisualizationConfig(modelData, viz).config as AxisConfig;
+  const prevVisualizationConfig = modelData.visualization.config as AxisConfig;
 
   const nextConfig = buildAxisConfig({
     axis,

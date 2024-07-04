@@ -7,14 +7,15 @@ import { buildSummary } from '#/src/components/visualizations/LineChart/utils';
 
 export const buildAreaStackedSeries = (props: {
   data: any[];
+  relative: boolean;
   keys: string[];
   xKey: string;
   yKey: string;
   seriesKey: string | null;
   xScale(key: any): number;
-  yScale(key: any): number;
+  yScale: Record<number, (key: any) => number>;
 }): SeriesConfig => {
-  const { keys, data, xKey, xScale, yKey, yScale, seriesKey } = props;
+  const { keys, data, xKey, xScale, yKey, yScale, seriesKey, relative } = props;
 
   const series: any[] = Object.values(
     data
@@ -63,15 +64,21 @@ export const buildAreaStackedSeries = (props: {
         return [...acc];
       }
 
+      const strokeWidth = 1;
+      const x = stack[xKey];
+      const multiplier = relative ? yScale[x].domain()[1] / yTotalByX[x] : 1;
+      const y0 = parseValue(start);
+      const y1 = Math.max(
+        start + stack?.[key]?.[yKey] * multiplier,
+        parseValue(yScale[x]?.invert(yScale[x](parseValue(start)) - strokeWidth * 2))
+      );
+
       const datum: Datum = {
         key,
         index,
-        x: stack[xKey],
-        y0: parseValue(start),
-        y1: Math.max(
-          start + stack?.[key]?.[yKey],
-          parseValue(yScale?.invert(yScale(parseValue(start)) - 2))
-        ),
+        x,
+        y0,
+        y1,
         summary: buildSummary({
           datum: stack[key] as Datum,
           frameTotal: yTotalByX[stack[xKey]] as number,
@@ -100,9 +107,9 @@ export const buildAreaStackedSeries = (props: {
 
   const scales = {
     x: (d: Datum) => xScale(ancestors.x(d)) ?? 0,
-    y: (d: Datum) => yScale(ancestors.y(d)) ?? 0,
-    y0: (d: Datum) => yScale(ancestors.y0(d)) ?? 0,
-    y1: (d: Datum) => yScale(ancestors.y1(d)) ?? 0
+    y: (d: Datum) => yScale[ancestors.x(d)](ancestors.y(d)) ?? 0,
+    y0: (d: Datum) => yScale[ancestors.x(d)](ancestors.y0(d)) ?? 0,
+    y1: (d: Datum) => yScale[ancestors.x(d)](ancestors.y1(d)) ?? 0
   };
 
   return {

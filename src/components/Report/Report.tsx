@@ -6,6 +6,7 @@ import { usePageMainSize } from '#/src/components/Page/PageLayout/usePageMainSiz
 import { ReportAccountInfo } from '#/src/components/Report/ReportAccountInfo';
 import { ChartLayout } from '#/src/components/visualizations/Chart/ChartLayout';
 import { useAdBreakdownModel } from '#/src/hooks/AdBreakdownModel/useAdBreakdownModel';
+import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import type { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
@@ -24,6 +25,8 @@ interface ReportProps {
 
 const NOOP = () => null;
 
+const chartLayoutStyle = { width: '100%' };
+
 export const Report: React.FC<ReportProps> = React.memo((props) => {
   const { id, block, loading, disabled, adAccounts, updateFunction = NOOP } = props;
 
@@ -35,6 +38,8 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
   const modelData = model.modelData;
   const breakdown = modelData.config.breakdown;
   const adsAccountId = modelData.config.adsAccountId;
+
+  const adsAccount = useWorkspaceAdsAccount(adsAccountId);
 
   const [breakdownModalData, setBreakdownModalData] = useState<any | null>(null);
 
@@ -66,8 +71,8 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
           isInitialLoading={isSSR}
           width={width}
           height={450}
-          style={{ width: '100%' }}
-          adsAccount={model.adsAccount}
+          style={chartLayoutStyle}
+          adsAccount={adsAccount}
         />
       ) : null}
 

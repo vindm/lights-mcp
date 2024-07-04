@@ -25,7 +25,7 @@ export const MeasurementsSelect: React.FC<{
       value={selectedColumns}
       options={options}
       disabled={disabled}
-      limit={visualizationConfigs[ChartType.GALLERY].axes[AxisAssignment.Y].limit ?? Infinity}
+      limit={visualizationConfigs[ChartType.GALLERY].axes[AxisAssignment.Y].max ?? Infinity}
       colorScale={selectedColumnColorScale}
       onChange={setSelectedColumns}
     />

@@ -9,8 +9,8 @@ export const ModalHeading: React.FC<ModalHeadingProps> = (props) => (
     slot='title'
     {...props}
     className={classNames(
-      props.className,
-      'text-base font-semibold leading-6 text-gray-900 truncate'
+      'text-base font-semibold leading-6 text-gray-900 truncate',
+      props.className
     )}
   />
 );

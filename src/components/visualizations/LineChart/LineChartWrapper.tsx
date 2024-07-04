@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { MenuKey } from '#/packages/ui';
 import { ChartLayout } from '#/src/components/visualizations/Chart/ChartLayout';
 import { AxesSettings } from '#/src/components/visualizations/Chart/settings/AxisSettings';
@@ -6,11 +6,14 @@ import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { LineChartLayout } from '#/src/components/visualizations/LineChart/LineChartLayout';
 import { MeasurementSelect } from '#/src/components/visualizations/LineChart/MeasurementSelect';
 import { TimeBucketSelect } from '#/src/components/visualizations/LineChart/TimeBucketSelect';
+import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import { ColorScale } from '#/src/components/visualizations/utils';
 import { useVisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
+import { useModelFields } from '#/src/hooks/useModelFields';
 import { AdBreakdownModel, AxisAssignment, TimeBucket } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
+import { ModelFieldType } from '#/src/types/ModelField';
 
 export const LineChartWrapper = React.memo(
   (
@@ -48,8 +51,6 @@ export const LineChartWrapper = React.memo(
       showPlaceholder,
       loadedBreakdown,
       includeThumbnail,
-      rowColorScale,
-      columnColorScale,
       xAxisColumns,
       yAxisColumns,
       seriesAxisColumns,
@@ -65,6 +66,8 @@ export const LineChartWrapper = React.memo(
       onTimeBucketChange
     } = props;
 
+    const { modelFieldsMap } = useModelFields(adsAccount?.id);
+
     const focusedAxes = useVisualizationFocusedAxesState();
 
     const focusedSeriesAxisKey = focusedAxes.focusedSeriesAxisKey;
@@ -74,6 +77,14 @@ export const LineChartWrapper = React.memo(
       },
       [focusedAxes.setAxisFocusedKey]
     );
+
+    const { rowColorScale, columnColorScale } = useVisualizationColorScales({
+      rows: selectedRows,
+      columns: selectedColumns,
+      showPlaceholder,
+      selectedVisualization,
+      modelFieldsMap
+    });
 
     return (
       <ChartLayout
@@ -88,6 +99,8 @@ export const LineChartWrapper = React.memo(
         isEmptyFiltered={isEmptyFiltered}
         selectedRows={selectedRows}
         selectedColumns={selectedColumns}
+        rowColorScale={rowColorScale}
+        columnColorScale={columnColorScale}
         adsAccount={adsAccount}
         isDataEmpty={isDataEmpty}
         isDataError={isDataError}

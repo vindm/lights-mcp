@@ -124,6 +124,7 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
       <DropdownMenuSearchField
         autoFocus={open}
         value={filter}
+        aria-label={'Search metric'}
         onChange={(e) => onFilterChange(e.target.value)}
       />
       <DropdownMenu

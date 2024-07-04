@@ -1,7 +1,8 @@
 'use client';
 import cookie from 'js-cookie';
 import debounce from 'lodash/debounce';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { num } from 'video.js';
 import { useLocalStorage } from './useLocalStorage';
 
 export type UseResizableElementProps = {
@@ -25,33 +26,36 @@ export const useResizableElement = (props: UseResizableElementProps) => {
   const [storageWidth, setStorageWidth] = useLocalStorage(storageKey || '', null);
   const cookieWidth = cookie.get(cookieKey || '');
 
-  const [width, setWidth] = useState(cookieWidth || storageWidth || defaultWidth);
+  const [width, setWidth] = useState<number | null>(cookieWidth || storageWidth || defaultWidth);
   const resizable = useRef(false);
   const [isResizing, setIsResizing] = useState(false);
 
-  const handleWindowMouseMove = (e: MouseEvent) => {
-    if (!resizable.current) {
-      return;
-    }
+  const handleWindowMouseMove = useCallback(
+    (e: MouseEvent) => {
+      if (!resizable.current) {
+        return;
+      }
 
-    setWidth((previousWidth) => {
-      const newWidth = direction === 'left' ? window.innerWidth - e.clientX : e.clientX;
+      setWidth((previousWidth) => {
+        const newWidth = direction === 'left' ? window.innerWidth - e.clientX : e.clientX;
 
-      const isWidthInRange = newWidth >= minWidth && newWidth <= maxWidth;
+        const isWidthInRange = newWidth >= minWidth && newWidth <= maxWidth;
 
-      return isWidthInRange ? newWidth : previousWidth;
-    });
-  };
+        return isWidthInRange ? newWidth : previousWidth;
+      });
+    },
+    [direction]
+  );
 
-  const handleWindowMouseUp = () => {
+  const handleWindowMouseUp = useCallback(() => {
     setIsResizing(false);
     resizable.current = false;
-  };
+  }, []);
 
-  const handleHandlerMouseDown = () => {
+  const handleHandlerMouseDown = useCallback(() => {
     setIsResizing(true);
     resizable.current = true;
-  };
+  }, []);
 
   useEffect(() => {
     if (isResizing) {

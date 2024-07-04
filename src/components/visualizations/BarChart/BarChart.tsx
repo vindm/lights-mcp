@@ -13,6 +13,7 @@ export const BarChart = (
   const {
     id,
     model,
+    data: initialData,
     isDataEmpty,
     isDataError,
     isDataLoading,
@@ -46,6 +47,7 @@ export const BarChart = (
     adsAccount,
     measurementOptions
   } = useVisualizationData({
+    data: initialData,
     model,
     disabled
   });

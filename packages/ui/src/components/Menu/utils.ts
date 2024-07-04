@@ -8,10 +8,12 @@ export const matchMenuItem = (label: any, filter: string) =>
 export const buildMenuItemGroups = (options: MenuItems): IMenuItemsGroup[] =>
   Object.entries(
     options.reduce(
-      (groups, option) => ({
-        ...groups,
-        [option.group || '']: [...(groups[option.group || ''] || []), option]
-      }),
+      (groups, option) => {
+        return {
+          ...groups,
+          [option.group || '']: [...(groups[option.group || ''] || []), option]
+        };
+      },
       {} as Record<string, MenuItems>
     )
   ).map(([header, items]) => ({ items, header: header || null }));

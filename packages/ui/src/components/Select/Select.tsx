@@ -21,6 +21,7 @@ export interface SelectProps extends Omit<DropdownProps, 'children' | 'label'> {
     | React.ReactNode
     | ((selectedProperties: IMenuItem[], state: { open: boolean }) => React.ReactNode);
   placeholder?: React.ReactNode;
+  searchPlaceholder?: React.ReactNode;
   value?: MenuKey | MenuKey[];
   options: SelectOption[];
   disabledKeys?: MenuKey[];
@@ -28,6 +29,7 @@ export interface SelectProps extends Omit<DropdownProps, 'children' | 'label'> {
   matchOptions?: (option: SelectOption[], filter: string) => MenuKey[];
   onChange?: DropdownMenuProps['onAction'];
   onSelectionChange?: DropdownMenuProps['onSelectionChange'];
+  MenuSectionHeaderComponent?: DropdownMenuProps['MenuSectionHeaderComponent'];
 }
 
 export const Select: React.FC<SelectProps & { hiddenKeys?: MenuKey[] }> = (props) => {
@@ -44,6 +46,8 @@ export const Select: React.FC<SelectProps & { hiddenKeys?: MenuKey[] }> = (props
     matchOptions,
     onChange,
     onSelectionChange,
+    searchPlaceholder,
+    MenuSectionHeaderComponent,
     ...rest
   } = props;
 
@@ -89,19 +93,21 @@ export const Select: React.FC<SelectProps & { hiddenKeys?: MenuKey[] }> = (props
         <DropdownMenuSearchField
           autoFocus={open}
           value={filter}
+          placeholder={searchPlaceholder}
           onChange={(e) => onFilterChange(e.target.value)}
         />
       ) : null}
       <DropdownMenu
+        className={'max-h-[auto]'}
         selectionMode={multiple ? 'multiple' : 'single'}
         selectedKeys={selectedKeys}
         disabledKeys={disabledKeys}
         hiddenKeys={filteredKeys}
         withCheckMark={false}
         items={items}
+        MenuSectionHeaderComponent={MenuSectionHeaderComponent}
         onAction={onChange}
         onSelectionChange={onSelectionChange}
-        className={'max-h-[auto]'}
       />
       {optionsFooter}
     </Dropdown>

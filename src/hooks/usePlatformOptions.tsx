@@ -1,39 +1,26 @@
-import { useFlag } from '@unleash/nextjs';
 import { useMemo } from 'react';
-
-import linkedinIcon from '#/src/assets/platforms/linkedin.svg';
-import youtubeIcon from '#/src/assets/platforms/youtube.svg';
 import { Platform } from '#/src/constants/Platform';
-
-import metaLogo from '../assets/platforms/meta.svg';
-import tiktokLogo from '../assets/platforms/tiktok.svg';
+import { usePlatforms } from '#/src/hooks/usePlatforms';
 
 export const usePlatformOptions = () => {
-  const isLinkedInEnabled = useFlag('superads.connect.linkedin');
-  const isTiktokEnabled = useFlag('superads.connect.tiktok');
+  const platforms = usePlatforms();
 
   return useMemo(
-    () => [
-      { label: 'Meta', imgSrc: metaLogo.src, value: Platform.META },
-      {
-        label: 'TikTok',
-        imgSrc: tiktokLogo.src,
-        value: Platform.TIKTOK,
-        disabled: !isTiktokEnabled
-      },
-      {
-        label: 'LinkedIn',
-        value: Platform.LINKEDIN,
-        imgSrc: linkedinIcon.src,
-        disabled: !isLinkedInEnabled
-      },
-      {
-        label: 'YouTube',
-        value: Platform.YOUTUBE,
-        imgSrc: youtubeIcon.src,
-        disabled: true
-      }
-    ],
-    [isLinkedInEnabled, isTiktokEnabled]
+    () =>
+      [Platform.META, Platform.TIKTOK, Platform.LINKEDIN, Platform.YOUTUBE]
+        .map((platform) => {
+          const item = platforms.get(platform);
+
+          return (
+            item && {
+              value: item.id,
+              label: item.name,
+              imgSrc: item.logo,
+              disabled: !item.enabled
+            }
+          );
+        })
+        .filter(Boolean),
+    [platforms]
   );
 };

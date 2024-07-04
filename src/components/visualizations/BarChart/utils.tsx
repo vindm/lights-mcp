@@ -3,8 +3,8 @@ import { AxisConfig, YAxisConfig } from '#/src/types/AdBreakdownChartSettingsMod
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { formatValueShort } from '#/src/utils/format/formatValueShort';
 
-const minBarWidth = 50;
-const minBarGroupWidth = 140;
+const minBarWidth = 4;
+const minBarGroupWidth = 32;
 
 export const calculateDynamicWidth = (
   groupsCount: number,

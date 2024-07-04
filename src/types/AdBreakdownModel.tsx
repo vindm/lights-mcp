@@ -96,16 +96,10 @@ export interface AdBreakdownSpecsVisualization {
 
 export interface AdBreakdownModel extends AdBreakdownModelSetters {
   id: ContentItem['id'] | ContentItemPublicKey;
-  adsAccount: AdsAccount;
+  adsAccount?: AdsAccount;
   modelData: AdBreakdownSpecs;
-  modelFields?: ModelField[];
-  modelFieldsMap?: ModelFieldsMap;
   includeThumbnail: boolean;
   getAxisColumns(axis: AxisAssignment, viz?: ChartType): AdBreakdownSpecsColumn[];
-  compileDynamicResultRequestBody(
-    viz: ChartType,
-    modelData?: AdBreakdownSpecs
-  ): DynamicAdBreakdownSpecs;
 
   configFiltersHash: number;
   tableConfigHash: number;

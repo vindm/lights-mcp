@@ -19,7 +19,7 @@ export const MobileHeader = (props) => {
       )}
     >
       <div className='relative flex flex-1'>
-        <LinkLogo width={32} />
+        <LinkLogo height={32} />
       </div>
 
       <div className={'flex justify-end'}>

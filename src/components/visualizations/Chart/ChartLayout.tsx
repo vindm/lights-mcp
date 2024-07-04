@@ -1,11 +1,12 @@
 'use client';
 import React, { useMemo, useState } from 'react';
-import { LoaderOverlay, Skeleton, classNames } from '#/packages/ui';
+import { LoaderOverlay, Skeleton, classNames, useWhyDidYouUpdate } from '#/packages/ui';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartLayoutSettingButtons } from '#/src/components/visualizations/Chart/ChartLayoutSettingButtons';
 import { ChartLayoutSettings } from '#/src/components/visualizations/Chart/ChartLayoutSettings';
 import { ChartNotReady } from '#/src/components/visualizations/Chart/ChartNotReady';
 import { SideScreen } from '#/src/components/visualizations/Chart/types';
+import { ColorScale } from '#/src/components/visualizations/utils';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/AdsAccount';
@@ -13,6 +14,8 @@ import type { ChartType } from '#/src/types/ChartType';
 import { Failed, FilteredOut, NoColumnsSelected, NoRowsSelected } from './EmptyChart';
 
 export interface ChartLayoutProps extends React.ComponentProps<'div'> {
+  width?: number;
+  height?: number;
   selectedRows?: AdBreakdownSpecs['config']['selectedRows'];
   selectedColumns?: string[];
   chartOptions?: React.ReactNode | React.ReactNode[];
@@ -30,15 +33,15 @@ export interface ChartLayoutProps extends React.ComponentProps<'div'> {
   isInitialLoading?: boolean;
   showPlaceholder?: boolean;
   adsAccount?: AdsAccount;
-  width?: number;
-  height?: number;
+  columnColorScale?: ColorScale;
+  rowColorScale?: ColorScale;
   setChartType?: (chart: ChartType) => void;
 
   settingsModel?: AdBreakdownChartSettingsModel;
   settingsComponent?: React.FC<{ settingsModel: AdBreakdownChartSettingsModel }>;
 }
 
-export const ChartLayout = (props: ChartLayoutProps) => {
+export const ChartLayout = React.memo((props: ChartLayoutProps) => {
   const {
     adsAccount,
     settingsModel,
@@ -47,6 +50,8 @@ export const ChartLayout = (props: ChartLayoutProps) => {
     selectedRows,
     selectedColumns,
     selectedChartType,
+    columnColorScale,
+    rowColorScale,
     setChartType,
     style,
     width,
@@ -66,6 +71,8 @@ export const ChartLayout = (props: ChartLayoutProps) => {
     children,
     ...rest
   } = props;
+
+  useWhyDidYouUpdate('chatlayout', props);
 
   const [view, setView] = useState<SideScreen | null>(null);
 
@@ -148,6 +155,8 @@ export const ChartLayout = (props: ChartLayoutProps) => {
           <ChartLayoutSettings
             view={view}
             setView={setView}
+            columnColorScale={columnColorScale}
+            rowColorScale={rowColorScale}
             settingsModel={settingsModel}
             settingsComponent={settingsComponent}
             selectedChartType={selectedChartType}
@@ -157,4 +166,4 @@ export const ChartLayout = (props: ChartLayoutProps) => {
       </div>
     </ChartContext.Provider>
   );
-};
+});

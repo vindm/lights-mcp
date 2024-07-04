@@ -1,17 +1,24 @@
 'use client';
 import { ChevronDownIcon, PlusIcon } from '@heroicons/react/20/solid';
 import { AnimatePresence } from 'framer-motion';
+import Image from 'next/image';
 import React, { useCallback, useState } from 'react';
-import { Badge, Button, Collapsible, Skeleton, classNames, pluralize } from '#/packages/ui';
+import { Badge, Button, Collapsible, Modal, Skeleton, classNames, pluralize } from '#/packages/ui';
 import {
   ConnectAdAccountRequest,
   useCreateAdAccounts,
   useGetAdAccountsImportStatus
 } from '#/src/api/workspace';
 import { useAnalytics } from '#/src/app/analytics';
+import DabSVG from '#/src/assets/illustartions/dab.svg';
 import { AdModals } from '#/src/components/adAccount/AdModals';
 import { DeleteDataSourceModal } from '#/src/components/DataSources/DeleteDataSourceModal';
 import { Snippet } from '#/src/components/List/Snippet';
+import {
+  ChartNotReady,
+  ChartNotReadyAnimation,
+  ChartNotReadyBody
+} from '#/src/components/visualizations/Chart/ChartNotReady';
 import { Platform } from '#/src/constants/Platform';
 import { useAdAccountConnect } from '#/src/hooks/useAdAccountConnect';
 import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
@@ -37,16 +44,33 @@ export const DataSourcesList = () => {
 
   const syncAdAccount = useCreateAdAccounts();
   const analytics = useAnalytics();
-  const handleSubmit = useCallback(async (adAccounts: ConnectAdAccountRequest[]) => {
-    if (adAccounts?.length) {
-      await syncAdAccount.mutateAsync(adAccounts);
-      adAccounts.forEach((adAccount) => {
-        analytics.track('adAccount.create', {
-          type: adAccount.type
+
+  const [firstAccModalShown, setFirstAccModalShown] = useState(true);
+
+  const handleSubmit = useCallback(
+    async (adAccounts: ConnectAdAccountRequest[]) => {
+      if (adAccounts?.length) {
+        const isFirst = !connectedAccounts?.length;
+
+        await syncAdAccount.mutateAsync(adAccounts);
+
+        adAccounts.forEach((adAccount) => {
+          analytics.track('adAccount.create', {
+            type: adAccount.type
+          });
         });
-      });
-    }
-  }, []);
+
+        if (isFirst) {
+          setFirstAccModalShown(true);
+        }
+      }
+    },
+    [connectedAccounts]
+  );
+
+  const { data: firstAccSync } = useGetAdAccountsImportStatus(connectedAccounts?.[0].id);
+
+  console.log(firstAccModalShown);
 
   return (
     <div className={'flex flex-col gap-y-2'}>
@@ -62,6 +86,24 @@ export const DataSourcesList = () => {
         connect={connect}
         connectedAccounts={connectedAccounts}
       />
+
+      {firstAccModalShown && firstAccSync?.[0] ? (
+        <Modal
+          title={'First Ad Account Connected!'}
+          type={'announcement'}
+          withClose={false}
+          subtitle={`You've add your first ad account.`}
+          show={true}
+          onClose={() => setFirstAccModalShown(false)}
+          beforeHeader={
+            <div className={'flex justify-center mt-8'}>
+              <img src={DabSVG.src} width={100} alt={'Congrats image'} />
+            </div>
+          }
+        >
+          {/*<ChartNotReadyBody percentage={firstAccSync[0].importResult.percentage} />*/}
+        </Modal>
+      ) : null}
 
       <AnimatePresence initial={false}>
         <div className={'flex flex-col gap-y-4'}>

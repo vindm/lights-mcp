@@ -1,15 +1,23 @@
 'use client';
 import { createColumnHelper } from '@tanstack/react-table';
-import React, { useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
+import { useWhyDidYouUpdate } from '#/packages/ui';
 import { getMetricCardDataFromField } from '#/src/components/metrics/MetricCard';
 import { getMeasurementOptions } from '#/src/components/metrics/utils';
 import { useTablePagination } from '#/src/components/visualizations/AdBreakdownTable/useTablePagination';
 import { useSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
+import { getVisualizationColumns } from '#/src/hooks/AdBreakdownModel/utils';
+import {
+  getLimitedVisualizationAxisColumns,
+  getVisualizationAxisColumns
+} from '#/src/hooks/AdBreakdownModel/visualization/axisColumns';
 import { useModelFields } from '#/src/hooks/useModelFields';
+import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { Breakdown } from '#/src/types/Breakdown';
+import { ChartType } from '#/src/types/ChartType';
 import type { ModelField } from '#/src/types/ModelField';
 import { formatValueFull } from '#/src/utils/format/formatValueFull';
 import { Table } from './Table';
@@ -58,21 +66,36 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
     openMedia
   } = props;
 
+  useWhyDidYouUpdate('AdBreakdownTable', props);
+  console.time('prepare-AdBreakdownTable');
+
   const modelData = model.modelData;
   const modelColumns = modelData.columns;
   const selectedRows = modelData.config.selectedRows;
   const selectedVisualization = modelData.config.selectedVisualization;
   const pagination = modelData.pagination;
   const breakdown = modelData.config.breakdown;
-  const adsAccount = model.adsAccount;
   const includeThumbnail = model.includeThumbnail;
+
+  const adsAccount = useWorkspaceAdsAccount(modelData.config.adsAccountId);
 
   const { modelFields, modelFieldsMap } = useModelFields(modelData.config.adsAccountId);
   const measurementOptions = useMemo(() => getMeasurementOptions(modelFields), [modelFields]);
 
   const setModelColumns = model.setColumns;
   const setAxisColumns = model.setVisualizationColumns;
-  const getAxisColumns = model.getAxisColumns;
+  const getAxisColumns = useCallback(
+    (
+      axis: AxisAssignment,
+      viz: ChartType = model.modelData.config.selectedVisualization,
+      nolimit?: boolean
+    ) => {
+      return nolimit
+        ? getVisualizationAxisColumns(getVisualizationColumns(model.modelData), axis)
+        : getLimitedVisualizationAxisColumns(model.modelData, axis, viz);
+    },
+    [model.modelData]
+  );
   const setSelectedRows = model.setSelectedRows;
 
   const initialSelectedColumns = useMemo(() => {
@@ -151,6 +174,7 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
     queryResult: data?.result,
     isPublic: disabled
   });
+  console.timeEnd('prepare-AdBreakdownTable');
 
   if (!isLoading && !data?.result && Boolean(selectedRows)) {
     return null;

@@ -4,13 +4,16 @@ import { AxisGridlinesControl } from '#/src/components/visualizations/Chart/sett
 import { AxisKeysControl } from '#/src/components/visualizations/Chart/settings/controls/AxisKeysControl';
 import { AxisScaleControl } from '#/src/components/visualizations/Chart/settings/controls/AxisScaleControl';
 import { AxisThumbnailsControl } from '#/src/components/visualizations/Chart/settings/controls/AxisThumbnailsControl';
+import { ColorScale } from '#/src/components/visualizations/utils';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AxisAssignment, AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
 
 export const AxesSettings: React.FC<{
   settingsModel: AdBreakdownChartSettingsModel;
+  columnColorScale?: ColorScale;
+  rowColorScale?: ColorScale;
 }> = (props) => {
-  const { settingsModel } = props;
+  const { settingsModel, columnColorScale, rowColorScale } = props;
 
   return (
     <div className={'divide-y space-y-4'}>
@@ -21,13 +24,15 @@ export const AxesSettings: React.FC<{
           return null;
         }
 
-        return axisDecl.sides.slice(0, axisDecl.limit ?? Infinity).map((group) => {
+        return axisDecl.sides.slice(0, axisDecl.max ?? Infinity).map((group) => {
           return (
             <AxisSettingsSection
               key={group}
               axis={axis}
               settingsModel={settingsModel}
               type={Number(group)}
+              rowColorScale={rowColorScale}
+              columnColorScale={columnColorScale}
             />
           );
         });
@@ -39,15 +44,16 @@ export const AxesSettings: React.FC<{
 export const AxisSettingsSection: React.FC<{
   axis: AxisAssignment;
   type: AxisAssignmentGroup;
+  columnColorScale?: ColorScale;
+  rowColorScale?: ColorScale;
   settingsModel: AdBreakdownChartSettingsModel;
   className?: string;
 }> = (props) => {
-  const { axis, type, settingsModel, className } = props;
+  const { axis, type, settingsModel, className, columnColorScale, rowColorScale } = props;
 
   if (!settingsModel.config.axes[axis]?.settings) {
     return null;
   }
-
   return (
     <FormField
       label={
@@ -58,7 +64,13 @@ export const AxisSettingsSection: React.FC<{
       className={classNames('pt-3 gap-y-3', className)}
     >
       <div className={'space-y-3 flex flex-col flex-1 items-start'}>
-        <AxisKeysControl axis={axis} type={type} settingsModel={settingsModel} />
+        <AxisKeysControl
+          axis={axis}
+          type={type}
+          settingsModel={settingsModel}
+          columnColorScale={columnColorScale}
+          rowColorScale={rowColorScale}
+        />
         <AxisScaleControl axis={axis} type={type} settingsModel={settingsModel} />
         <AxisThumbnailsControl axis={axis} type={type} settingsModel={settingsModel} />
         <AxisGridlinesControl axis={axis} type={type} settingsModel={settingsModel} />

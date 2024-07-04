@@ -14,6 +14,7 @@ import type {
 } from '#/src/types/AdBreakdownModel';
 import type { AdCreative } from '#/src/types/AdCreative';
 import { AdCreativeAssetType } from '#/src/types/AdCreative';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 import type { ContentItem } from '#/src/types/ContentItem';
@@ -22,7 +23,7 @@ import { useAdBreakdownModel } from './AdBreakdownModel/useAdBreakdownModel';
 import { createBaseColumn } from './AdBreakdownModel/utils/columns';
 
 const createAdCreativeModelSpecs = (
-  adsAccount: AdBreakdownModel['adsAccount'],
+  adsAccount: AdsAccount,
   breakdown: Breakdown | undefined,
   modelData: AdBreakdownSpecs,
   modelFields: ModelField[],

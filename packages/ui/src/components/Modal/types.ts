@@ -6,6 +6,7 @@ export type ModalAnimate = 'zoom' | 'slide';
 
 export interface ModalProps {
   show: boolean;
+  type: 'announcement';
   size?: ModalSize;
   position?: ModalPosition;
   animate?: ModalAnimate;

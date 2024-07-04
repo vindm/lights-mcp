@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import httpClient from '#/src/api/backendHttpClient';
+import { compileRequestParams } from '#/src/hooks/AdBreakdownModel/utils/compileRequestParams';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 import { ModelField } from '#/src/types/ModelField';
@@ -20,7 +21,7 @@ export const useSummaryQuery = (props: {
   const { model, enabled = true, isPublic } = props;
 
   const requestData = useMemo(
-    () => model.compileDynamicResultRequestBody(ChartType.TABLE, model.modelData),
+    () => compileRequestParams(model.modelData, ChartType.TABLE),
     [model.tableConfigHashWithoutPageNumber]
   );
 

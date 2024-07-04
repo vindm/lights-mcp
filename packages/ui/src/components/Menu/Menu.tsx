@@ -1,13 +1,14 @@
 import React, { useMemo } from 'react';
 import type { Selection } from 'react-aria-components';
 import { Menu as BaseMenu } from 'react-aria-components';
-import { MenuSection } from './MenuSection';
+import { MenuSection, MenuSectionProps } from './MenuSection';
 import { MenuSeparator, MenuSeparatorPlaceholder } from './MenuSeparator';
-import { IMenuItemsGroup, MenuItems, MenuKey, MenuSelectionMode } from './types';
+import { IMenuItem, IMenuItemsGroup, MenuItems, MenuKey, MenuSelectionMode } from './types';
 import { buildMenuItemGroups } from './utils';
 import { classNames } from '../../utils/classNames';
 
-export interface MenuProps {
+export interface MenuProps
+  extends Pick<MenuSectionProps, 'withCheckMark' | 'MenuSectionHeaderComponent'> {
   size?: 'sm' | 'md' | 'lg';
   items?: MenuItems;
   groups?: IMenuItemsGroup[];
@@ -16,7 +17,6 @@ export interface MenuProps {
   disabledKeys?: MenuKey[] | Set<MenuKey>;
   hiddenKeys?: MenuKey[] | Set<MenuKey>;
   autoFocus?: boolean;
-  withCheckMark?: boolean;
   className?: string;
   emptyList?: React.ReactNode;
   children?: React.ReactNode;
@@ -35,6 +35,7 @@ export const Menu: React.FC<MenuProps> = (props) => {
     emptyList = 'No items',
     withCheckMark,
     sectionClassName,
+    MenuSectionHeaderComponent,
     ...rest
   } = props;
 
@@ -99,6 +100,7 @@ export const Menu: React.FC<MenuProps> = (props) => {
                     hiddenKeys={hiddenKeys}
                     selectionMode={rest.selectionMode}
                     withCheckMark={withCheckMark}
+                    MenuSectionHeaderComponent={MenuSectionHeaderComponent}
                     className={classNames(
                       sectionClassName,
                       group.className,

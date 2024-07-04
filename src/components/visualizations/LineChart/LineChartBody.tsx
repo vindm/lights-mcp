@@ -42,6 +42,7 @@ export const LineChartBody = React.memo(
     openData: ChartProps['openData'];
     adsAccount?: AdsAccount;
     includeThumbnail: boolean;
+    relative: boolean;
   }) => {
     const {
       keys,
@@ -49,7 +50,8 @@ export const LineChartBody = React.memo(
       xKey,
       xScale,
       yKey,
-      yScale,
+      yScaleBySeries,
+      relative,
       seriesKey,
       width,
       height,
@@ -78,10 +80,11 @@ export const LineChartBody = React.memo(
           xKey,
           xScale,
           yKey,
-          yScale,
-          seriesKey
+          yScale: yScaleBySeries,
+          seriesKey,
+          relative
         }),
-      [keys, data, xKey, xScale, yKey, yScale, seriesKey]
+      [keys, data, xKey, xScale, yKey, yScaleBySeries, seriesKey, relative]
     );
 
     const {

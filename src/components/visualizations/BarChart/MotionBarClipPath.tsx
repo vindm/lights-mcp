@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import React from 'react';
 import { DrawBarProps, drawBar } from '#/src/components/visualizations/BarChart/utils';
 
@@ -12,12 +12,14 @@ export const MotionBarClipPath = (
   const initialDraw = drawBar({ ...drawProps, height: 0, y: props.y + props.height });
 
   return (
-    <clipPath id={id}>
+    <clipPath id={id} pointerEvents={'none'}>
       <motion.path
-        transition={{ duration: 0.3 }}
-        initial={{ d: initialDraw, opacity: 0 }}
-        animate={{ d: drawBar(drawProps), opacity: 1 }}
-        exit={{ d: initialDraw, opacity: 0 }}
+        transition={{
+          duration: 0.5
+        }}
+        initial={{ d: initialDraw }}
+        animate={{ d: drawBar(drawProps) }}
+        exit={{ d: initialDraw }}
       />
     </clipPath>
   );

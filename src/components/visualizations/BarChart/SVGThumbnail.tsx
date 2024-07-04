@@ -18,7 +18,7 @@ export function SVGThumbnail(
   const [hoverState, setHoverState] = useState(false);
 
   const x = props.x - size / 2;
-  const y = props.y - 6;
+  const y = props.y - 2;
 
   return (
     <g
@@ -84,15 +84,15 @@ export function SVGThumbnail(
 }
 
 export const SVGLabel = (props) => {
-  const { title, className, loading, ...rest } = props;
+  const { title, className, loading, updating, width = 0, ...rest } = props;
 
-  const width = title && !loading ? rest.width * 0.85 : Math.min(rest.width * 0.65, 150);
+  const finalWidth = title && !loading ? width * 0.85 : Math.min(width * 0.65, 150);
 
   return !title || loading ? (
     <rect
       {...rest}
       height={16}
-      width={width}
+      width={finalWidth}
       rx='4'
       ry='4'
       className={'fill-loader animate-pulse'}
@@ -103,9 +103,13 @@ export const SVGLabel = (props) => {
     <text
       data-title={title}
       textAnchor={'middle'}
-      className={classNames('text-xs leading-4 font-medium font-sans  cursor-pointer', className)}
+      className={classNames(
+        'text-xs leading-4 font-medium font-sans  cursor-pointer',
+        className,
+        updating ? 'opacity-0' : ''
+      )}
       {...rest}
-      width={width}
+      width={finalWidth}
       height={16}
     >
       {title}
@@ -114,12 +118,11 @@ export const SVGLabel = (props) => {
 };
 
 export function textEllipsis(el: SVGTextElement, text: string, width: number): string {
-  const truncated = text;
-
   if (typeof el.getSubStringLength !== 'undefined') {
     let len = text.length;
     while (el.getSubStringLength(0, len--) > width) {
-      el.textContent = text.slice(0, len - 3) + '...';
+      text = text.slice(0, len - 3);
+      el.textContent = text + '...';
     }
   } else if (typeof el.getComputedTextLength !== 'undefined') {
     while (el.getComputedTextLength() > width) {
@@ -135,5 +138,5 @@ export function textEllipsis(el: SVGTextElement, text: string, width: number): s
     }
   }
 
-  return truncated;
+  return text;
 }

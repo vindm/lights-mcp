@@ -1,4 +1,3 @@
-import { LayoutGroup, motion } from 'framer-motion';
 import React from 'react';
 import { Skeleton, classNames } from '#/packages/ui';
 import { useModelFields } from '#/src/hooks/useModelFields';
@@ -31,23 +30,21 @@ export const MetricsList: React.FC<{
 
   return (
     <div className={classNames(className, 'flex flex-col')}>
-      <LayoutGroup>
-        {items.map((item, i) => {
-          return (
-            <ListItem
-              key={item.key}
-              index={i}
-              focusedKey={focusedKey}
-              item={item}
-              size={size}
-              field={modelFieldsMap?.get(item.key)}
-              loading={loading}
-              colorScale={colorScale}
-              currency={adsAccount?.currency}
-            />
-          );
-        })}
-      </LayoutGroup>
+      {items.map((item, i) => {
+        return (
+          <ListItem
+            key={item.key}
+            index={i}
+            focusedKey={focusedKey}
+            item={item}
+            size={size}
+            field={modelFieldsMap?.get(item.key)}
+            loading={loading}
+            colorScale={colorScale}
+            currency={adsAccount?.currency}
+          />
+        );
+      })}
     </div>
   );
 };
@@ -83,33 +80,31 @@ export const MetricsListItem: React.FC<MetricsListItem> = (props) => {
   }
 
   return (
-    <motion.div
+    <div
       className={classNames(
         'flex flex-col px-3 -mx-3 transition-all border border-l-0 border-r-0 border-transparent',
         focused ? 'py-2' : 'py-1',
         className
       )}
     >
-      <div className={classNames('flex items-center gap-x-4 justify-between truncate')}>
+      <div
+        className={classNames(
+          'flex items-center gap-x-4 justify-between truncate transition-opacity text-gray-900',
+          !focusedKey || focused ? 'opacity-100' : 'opacity-50'
+        )}
+      >
         <MetricLabel
           size={size}
           className={classNames(
             'grow whitespace-nowrap truncate transition-all delay-50 duration-200',
-            focused ? 'font-semibold' : 'font-medium',
-            !focusedKey || focused ? 'text-gray-900' : 'text-gray-400'
+            focused ? 'font-semibold' : 'font-medium'
           )}
           propertyName={field.propertyName}
           name={field.name}
           colorScale={colorScale}
         />
         <Skeleton active={loading} className={'shrink-0'}>
-          <span
-            className={classNames(
-              'ml-3 shrink-0',
-              focused ? 'font-semibold' : 'font-medium',
-              !focusedKey || focused ? 'text-gray-900' : 'text-gray-400'
-            )}
-          >
+          <span className={classNames('ml-3 shrink-0', focused ? 'font-semibold' : 'font-medium')}>
             {formatValueFull(
               item.value,
               loading ? FieldRenderFormat.STRING : (field?.renderFormat as FieldRenderFormat),
@@ -120,7 +115,7 @@ export const MetricsListItem: React.FC<MetricsListItem> = (props) => {
       </div>
 
       {item.children}
-    </motion.div>
+    </div>
   );
 };
 

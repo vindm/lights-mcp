@@ -3,8 +3,10 @@ import { AnyScaleBand } from '@visx/shape/lib/types';
 import { ScaleLinear, ScaleLogarithmic } from 'd3-scale';
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useCallback, useContext } from 'react';
-import { classNames } from '#/packages/ui';
+import { classNames, useWhyDidYouUpdate } from '#/packages/ui';
+import { BarChartSeriesAxisBottom } from '#/src/components/visualizations/BarChart/BarChartSeriesAxisBottom';
 import { BarChartTooltip } from '#/src/components/visualizations/BarChart/BarChartTooltip';
+import { BarLabel } from '#/src/components/visualizations/BarChart/MotionBar';
 import { MotionBarStack } from '#/src/components/visualizations/BarChart/MotionBarStack';
 import { useBarGroups } from '#/src/components/visualizations/BarChart/series/useBarGroups';
 import { useBarsTooltip } from '#/src/components/visualizations/BarChart/useBarsTooltip';
@@ -23,6 +25,7 @@ export const BarChartBody: React.FC<
     left?: number;
     width: number;
     height: number;
+    seriesAxisHeight: number;
     yMax: number;
     keyGroups: string[][];
     xKey: string;
@@ -38,6 +41,7 @@ export const BarChartBody: React.FC<
     xColorScale: ColorScale;
     adsAccountId?: AdsAccount['id'];
     openData: ((item: any) => void) | undefined;
+    openMedia: ((item: any) => void) | undefined;
     focusedSeriesAxisKey?: string;
     setFocusedSeriesAxisKey(key?: string | null): void;
     focusedXAxisKey?: string;
@@ -47,11 +51,13 @@ export const BarChartBody: React.FC<
   const {
     width,
     height,
+    seriesAxisHeight,
     left = 0,
     top = 0,
     data,
     keys,
     keyGroups,
+    percentage,
     xKey,
     focusedXAxisKey,
     focusedSeriesAxisKey,
@@ -68,7 +74,8 @@ export const BarChartBody: React.FC<
     adsAccountId,
     showPlaceholder,
     includeThumbnail,
-    openData
+    openData,
+    openMedia
   } = props;
 
   const { disableToolTip } = useContext(ChartContext);
@@ -82,7 +89,9 @@ export const BarChartBody: React.FC<
     xKey,
     x0Scale: xScale,
     x1Scale: seriesScale,
-    yScale
+    colorScale,
+    yScale,
+    relative: percentage
   });
 
   const {
@@ -104,7 +113,7 @@ export const BarChartBody: React.FC<
   const adsAccount = useWorkspaceAdsAccount(adsAccountId);
   const shouldIncludeThumbnail = seriesKey && modelFieldsMap?.get(seriesKey)?.includeThumbnail;
 
-  const focusedBarStack = tooltipData?.barGroup.barStacks.find((stack) =>
+  const focusedBarStack = tooltipData?.barStacks.find((stack) =>
     stack.bars
       ? stack.bars.some((bar) => bar.key === focusedXAxisKey)
       : stack.key === focusedXAxisKey
@@ -113,7 +122,7 @@ export const BarChartBody: React.FC<
 
   const handlePointerClick = useCallback(
     (e: React.SyntheticEvent) => {
-      const barGroupElem = e.target.closest('.bars-group');
+      const barGroupElem = e.target.closest('.bars-group-trigger');
       const barGroupIndex = barGroupElem.dataset.groupIndex;
 
       openData?.(data[barGroupIndex]);
@@ -122,103 +131,43 @@ export const BarChartBody: React.FC<
   );
 
   return (
-    <>
-      <svg
-        ref={containerRef}
+    <div
+      ref={containerRef}
+      onPointerMove={showPlaceholder || disableToolTip ? undefined : handleBarsPointerMove}
+      onPointerLeave={handlePointerLeave}
+      onClick={handlePointerClick}
+    >
+      <BarChartSeries
+        top={top}
+        left={left}
         width={width}
         height={height}
-        viewBox={`0 0 ${width} ${height}`}
-        className={'relative z-10'}
-      >
-        <Group
-          left={left}
-          top={top}
-          className={'group/chart'}
-          pointerEvents={'bounding-box'}
-          onPointerMove={showPlaceholder || disableToolTip ? undefined : handleBarsPointerMove}
-          onPointerLeave={handlePointerLeave}
-          onClick={handlePointerClick}
-        >
-          <AnimatePresence>
-            {barGroups.map((barGroup) => {
-              return (
-                <g
-                  key={barGroup.index}
-                  id={`bar-group-${barGroup.index}`}
-                  className={'bars-group cursor-pointer group/bars'}
-                  data-group-index={barGroup.index}
-                  data-group-key={barGroup.xKey}
-                >
-                  <BarGroupOverlay
-                    left={barGroup.x0}
-                    top={0 - top - 1}
-                    width={xBandwidth}
-                    height={height + 2}
-                    focused={focusedSeriesAxisKey === barGroup.key}
-                  />
-                  {barGroup.barStacks.map((stack) => {
-                    const index = barGroup.index * barGroup.barStacks.length + (stack.index + 1);
-
-                    return (
-                      <MotionBarStack
-                        key={`${barGroup.index}-${stack.index}`}
-                        id={`${barGroup.index}-${stack.index}-${xKey}`}
-                        index={index}
-                        yMax={yMax}
-                        x={stack.x}
-                        y={stack.y}
-                        width={stack.width}
-                        height={stack.height}
-                        bars={stack.bars}
-                        colorScale={colorScale}
-                        loading={showPlaceholder}
-                        selected={focusedSeriesAxisKey === barGroup.key}
-                        focusedXAxisKey={focusedXAxisKey}
-                        focusedSeriesAxisKey={focusedSeriesAxisKey}
-                        label={
-                          showPlaceholder
-                            ? undefined
-                            : getFieldLabel(
-                                stack.bars[0].key,
-                                stack.value,
-                                modelFieldsMap,
-                                adsAccount?.currency
-                              )
-                        }
-                      />
-                    );
-                  })}
-                </g>
-              );
-            })}
-          </AnimatePresence>
-        </Group>
-        <AnimatePresence>
-          {focusedBar ? (
-            <motion.line
-              x1={0}
-              x2={width}
-              transition={{ delay: 0.3, duration: 0.25 }}
-              initial={{
-                y1: focusedBar.y + top,
-                y2: focusedBar.y + top,
-                opacity: 0
-              }}
-              exit={{
-                y1: focusedBar.y + top + 50,
-                y2: focusedBar.y + top + 50,
-                opacity: 0
-              }}
-              animate={{
-                y1: focusedBar.y + top,
-                y2: focusedBar.y + top,
-                opacity: 1
-              }}
-              className={classNames('stroke-primary-5/30', 'pointer-events-none')}
-            />
-          ) : null}
-        </AnimatePresence>
-      </svg>
+        xBandwidth={xBandwidth}
+        yMax={yMax}
+        barGroups={barGroups}
+        focusedBar={focusedBar}
+        showPlaceholder={showPlaceholder}
+        focusedXAxisKey={focusedXAxisKey}
+        focusedSeriesAxisKey={focusedSeriesAxisKey}
+        modelFieldsMap={modelFieldsMap}
+        adsAccount={adsAccount}
+      />
+      <BarChartSeriesAxisBottom
+        data={data}
+        width={width}
+        height={seriesAxisHeight}
+        numTicks={data.length}
+        xScale={xScale}
+        xBandwidth={xBandwidth}
+        xColorScale={xColorScale}
+        breakdownField={seriesKey ? modelFieldsMap?.get(seriesKey) : undefined}
+        includeThumbnail={includeThumbnail}
+        showPlaceholder={showPlaceholder}
+        focusedKey={focusedSeriesAxisKey}
+        setFocusedKey={setFocusedSeriesAxisKey}
+        openData={openData}
+        openMedia={openMedia}
+      />
       <BarChartTooltip
         xKey={xKey}
         data={data}
@@ -227,22 +176,165 @@ export const BarChartBody: React.FC<
         isOpen={tooltipOpen}
         includeThumbnail={includeThumbnail}
         shouldIncludeThumbnail={shouldIncludeThumbnail || false}
-        barGroup={tooltipData?.barGroup}
+        barGroup={tooltipData}
         tooltipLeft={tooltipLeft}
         tooltipTop={tooltipTop}
         focusedKey={focusedXAxisKey}
         focusedSeriesAxisKey={focusedSeriesAxisKey}
         adsAccount={adsAccount}
       />
-    </>
+    </div>
   );
 });
+
+const BarChartSeries = React.memo((props) => {
+  const {
+    left,
+    top,
+    width,
+    height,
+    xBandwidth,
+    yMax,
+    barGroups,
+    focusedBar,
+    showPlaceholder,
+    focusedXAxisKey,
+    focusedSeriesAxisKey,
+    modelFieldsMap,
+    adsAccount
+  } = props;
+  useWhyDidYouUpdate('BarChartSeries', props);
+
+  return (
+    <svg
+      width={width}
+      height={height}
+      viewBox={`0 0 ${width} ${height}`}
+      className={'relative z-10'}
+    >
+      <Group left={left} top={top} className={'group/chart'} pointerEvents={'bounding-box'}>
+        <AnimatePresence>
+          {barGroups.map((barGroup) => {
+            return (
+              <g key={barGroup.index} pointerEvents={'none'}>
+                <Group
+                  id={`bar-group-${barGroup.key}`}
+                  className={classNames(
+                    'bar-group',
+                    'bars-group-trigger cursor-pointer group/bars',
+                    !focusedSeriesAxisKey || focusedSeriesAxisKey === barGroup.key
+                      ? 'opacity-100'
+                      : 'opacity-70'
+                  )}
+                  data-group-index={barGroup.index}
+                  data-group-key={barGroup.xKey}
+                  pointerEvents={'bounding-box'}
+                >
+                  <BarGroupOverlay
+                    left={barGroup.x0}
+                    top={0 - 1}
+                    width={xBandwidth}
+                    height={height - top + 2}
+                    focused={focusedSeriesAxisKey === barGroup.key}
+                  />
+                  <AnimatePresence>
+                    {barGroup.barStacks.map((stack) => (
+                      <MotionBarStack
+                        key={`${barGroup.index}-${stack.index}-stack`}
+                        id={`${barGroup.index}-${stack.index}`}
+                        index={barGroup.index * barGroup.barStacks.length + (stack.index + 1)}
+                        yMax={yMax}
+                        x={stack.x}
+                        y={stack.y}
+                        width={stack.width}
+                        height={stack.height}
+                        bars={stack.bars}
+                        loading={showPlaceholder}
+                        selected={focusedSeriesAxisKey === barGroup.key}
+                        focusedXAxisKey={focusedXAxisKey}
+                      />
+                    ))}
+                  </AnimatePresence>
+                </Group>
+                <g pointerEvents={'none'}>
+                  {showPlaceholder
+                    ? null
+                    : barGroup.barStacks.map((stack) => (
+                        <BarLabel
+                          key={`${barGroup.index}-${stack.index}-label`}
+                          x={stack.x}
+                          y={stack.y}
+                          width={stack.width}
+                          opacity={
+                            (
+                              !focusedXAxisKey
+                                ? stack.width > 40
+                                : stack.bars.some((bar) => focusedXAxisKey === bar.key)
+                            )
+                              ? 1
+                              : 0
+                          }
+                        >
+                          {getFieldLabel(
+                            stack.key,
+                            stack.value,
+                            modelFieldsMap,
+                            adsAccount?.currency
+                          )}
+                        </BarLabel>
+                      ))}
+                </g>
+              </g>
+            );
+          })}
+        </AnimatePresence>
+      </Group>
+      <AnimatePresence>
+        {focusedBar ? <BarChartLine top={top} width={width} focusedBar={focusedBar} /> : null}
+      </AnimatePresence>
+    </svg>
+  );
+});
+
+const BarChartLine = React.memo(
+  (props: { top: number; width: number; focusedBar: { x: number; y: number } }) => {
+    const { top, width, focusedBar } = props;
+
+    return (
+      <motion.line
+        x1={0}
+        x2={width}
+        pointerEvents={'none'}
+        className={classNames('stroke-primary-5/30', 'pointer-events-none')}
+        transition={{
+          duration: 0.5,
+          delay: 0.3
+        }}
+        initial={{
+          y1: focusedBar.y + top,
+          y2: focusedBar.y + top,
+          opacity: 0
+        }}
+        exit={{
+          y1: focusedBar.y + top + 50,
+          y2: focusedBar.y + top + 50,
+          opacity: 0
+        }}
+        animate={{
+          y1: focusedBar.y + top,
+          y2: focusedBar.y + top,
+          opacity: 1
+        }}
+      />
+    );
+  }
+);
 
 const BarGroupOverlay: React.FC<
   SvgElementProps & {
     focused?: boolean;
   }
-> = (props) => {
+> = React.memo((props) => {
   const { width, height, left, top, focused } = props;
 
   return (
@@ -253,14 +345,12 @@ const BarGroupOverlay: React.FC<
       height={height}
       strokeLinecap={'round'}
       strokeLinejoin={'round'}
+      pointerEvents={'none'}
       className={classNames(
         'fill-transparent opacity-60 transition-all pointer-events-none',
-        focused ? 'fill-gray-100' : 'group-hover/bars:fill-gray-100',
-        focused
-          ? 'stroke-neutral-2 stroke-[0_1px]'
-          : 'group-hover/bars:stroke-neutral-2 group-hover/bars:stroke-[0_1px]',
-        focused ? 'absolute' : 'group-hover/bars:absolute'
+        focused ? 'fill-gray-100' : 'hover:fill-gray-100',
+        focused ? 'stroke-neutral-2 stroke-[0_1px]' : 'hover:stroke-neutral-2 hover:stroke-[0_1px]'
       )}
     />
   );
-};
+});

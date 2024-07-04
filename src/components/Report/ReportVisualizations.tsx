@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useContext, useDeferredValue } from 'react';
+import { PageMainSizeContext } from '#/src/components/Page/PageLayout/PageMain';
 import { AdBreakdownTable } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTable';
 import { BarChart } from '#/src/components/visualizations/BarChart/BarChart';
 import { BarChartStacked } from '#/src/components/visualizations/BarChart/BarChartStacked';
@@ -40,6 +41,8 @@ export const ReportVisualizations: React.FC<{
 
   const isEmpty = !data?.result?.length;
 
+  const defWidth = useDeferredValue(width);
+
   return (
     <div>
       {!isReportLoading && (
@@ -52,7 +55,7 @@ export const ReportVisualizations: React.FC<{
           isDataLoading={isLoading}
           isDataSyncCompleted={data?.completed}
           dataSyncPercentage={data?.percentage}
-          width={width}
+          width={defWidth}
           height={height}
           disabled={disabled}
           countAdId={countAdId}
@@ -61,22 +64,22 @@ export const ReportVisualizations: React.FC<{
         />
       )}
 
-      <div className='mt-6 -mr-4 lg:-mr-10 hover:relative z-40'>
-        <AdBreakdownTable
-          id={id}
-          model={model}
-          data={data}
-          isError={isError}
-          isLoading={isLoading}
-          selectedRowsLimit={selectedRowsLimit}
-          selectedColumnsLimit={selectedColumnsLimit}
-          width={width}
-          disabled={disabled}
-          countAdId={countAdId}
-          openData={openData || openMedia}
-          openMedia={openMedia}
-        />
-      </div>
+      {/*<div className='mt-6 -mr-4 lg:-mr-10 hover:relative z-40'>*/}
+      {/*  <AdBreakdownTable*/}
+      {/*    id={id}*/}
+      {/*    model={model}*/}
+      {/*    data={data}*/}
+      {/*    isError={isError}*/}
+      {/*    isLoading={isLoading}*/}
+      {/*    selectedRowsLimit={selectedRowsLimit}*/}
+      {/*    selectedColumnsLimit={selectedColumnsLimit}*/}
+      {/*    width={defWidth}*/}
+      {/*    disabled={disabled}*/}
+      {/*    countAdId={countAdId}*/}
+      {/*    openData={openData || openMedia}*/}
+      {/*    openMedia={openMedia}*/}
+      {/*  />*/}
+      {/*</div>*/}
     </div>
   );
 };

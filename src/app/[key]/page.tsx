@@ -17,6 +17,7 @@ import {
 import {
   ModelFieldsQueryKey,
   getModelFieldsQueryKey,
+  getModelFieldsQueryResult,
   getModelFieldsQueryUrl
 } from '#/src/queries/useModelFieldsQuery';
 import { AdsAccount } from '#/src/types/AdsAccount';
@@ -85,7 +86,10 @@ export default async function PublicReportPage(props: PageProps) {
       adAccount &&
         queryClient.prefetchQuery<ModelField[], DefaultError, ModelField[], ModelFieldsQueryKey>({
           queryKey: getModelFieldsQueryKey(adAccount.id),
-          queryFn: ({ queryKey }) => serverFetch(getModelFieldsQueryUrl(queryKey[1]))
+          queryFn: ({ queryKey }) =>
+            serverFetch(getModelFieldsQueryUrl(queryKey[1]), {
+              onSuccess: getModelFieldsQueryResult
+            })
         })
     ]);
   }

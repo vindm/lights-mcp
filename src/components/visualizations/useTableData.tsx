@@ -1,5 +1,6 @@
 import { MutableRefObject, useEffect, useRef } from 'react';
 import { useIsSSR } from 'react-aria';
+import { useWhyDidYouUpdate } from '#/packages/ui';
 import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import type { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
@@ -21,7 +22,7 @@ export const useTableData = (props: {
   const selectedRowsLimit = Infinity;
   const selectedVisualization = model.modelData.config?.selectedVisualization;
   const selectedColumnsLimit =
-    visualizationConfigs[selectedVisualization].axes[AxisAssignment.Y].limit ?? Infinity;
+    visualizationConfigs[selectedVisualization].axes[AxisAssignment.Y].max ?? Infinity;
 
   const prevData = useRef<AdBreakdownResult | undefined>(undefined);
 
@@ -67,6 +68,11 @@ export const useTableData = (props: {
       model.setSelectedRows(nextSelectedRows);
     }
   }, [data, model.modelData.pagination.pageNumber, selectedRows]);
+
+  useWhyDidYouUpdate('tableD', {
+    data,
+    ...props.model
+  });
 
   return {
     data,

@@ -1,5 +1,6 @@
 'use client';
 import React from 'react';
+import { classNames } from '#/packages/ui';
 import { ModalBody } from './ModalBody';
 import { ModalCloseButton } from './ModalCloseButton';
 import { ModalContainer } from './ModalContainer';
@@ -17,15 +18,11 @@ export const Modal: React.FC<ModalProps> = (props) => {
     position = 'center',
     wFull = true,
     hFull,
-    title,
-    subtitle,
-    absoluteHeader,
     isDismissable = true,
-    withClose = true,
     overflowHidden = false,
-    noPadding,
     children,
-    onClose
+    onClose,
+    ...rest
   } = props;
 
   return (
@@ -39,22 +36,91 @@ export const Modal: React.FC<ModalProps> = (props) => {
       <ModalContainer size={size} wFull={wFull} hFull={hFull} animate={animate} position={position}>
         <ModalDialog position={position} overflowHidden={overflowHidden}>
           {({ close }) => (
-            <>
-              <ModalHeader absolute={absoluteHeader}>
-                <div className={'flex flex-col gap-y-1'}>
-                  {title ? <ModalHeading>{title}</ModalHeading> : null}
-                  {subtitle ? <ModalSubHeading>{subtitle}</ModalSubHeading> : null}
-                </div>
-                {withClose ? <ModalCloseButton onPress={close} /> : null}
-              </ModalHeader>
-
-              <ModalBody overflowHidden={overflowHidden} noPadding={noPadding}>
-                {typeof children === 'function' ? children({ close }) : children}
-              </ModalBody>
-            </>
+            <ModelContent {...rest} close={close} size={size}>
+              {children}
+            </ModelContent>
           )}
         </ModalDialog>
       </ModalContainer>
     </ModalOverlay>
+  );
+};
+
+const ModelContent = (
+  props: Omit<
+    ModalProps,
+    'show' | 'animate' | 'position' | 'wFull' | 'hFull' | 'isDismissable' | 'onClose'
+  > & {
+    close: () => void;
+  }
+) => {
+  const {
+    absoluteHeader,
+    type,
+    title,
+    subtitle,
+    withClose,
+    overflowHidden,
+    noPadding,
+    children,
+    close
+  } = props;
+
+  if (type === 'announcement') {
+    return <AnnouncementModelContent {...props} />;
+  }
+
+  return (
+    <>
+      <ModalHeader absolute={absoluteHeader}>
+        <div className={classNames('flex flex-col gap-y-1')}>
+          {title ? <ModalHeading>{title}</ModalHeading> : null}
+          {subtitle ? <ModalSubHeading>{subtitle}</ModalSubHeading> : null}
+        </div>
+        {withClose ? <ModalCloseButton onPress={close} /> : null}
+      </ModalHeader>
+
+      <ModalBody overflowHidden={overflowHidden} noPadding={noPadding}>
+        {typeof children === 'function' ? children({ close }) : children}
+      </ModalBody>
+    </>
+  );
+};
+
+const AnnouncementModelContent = (
+  props: Omit<
+    ModalProps,
+    'show' | 'animate' | 'position' | 'wFull' | 'hFull' | 'isDismissable' | 'onClose'
+  > & {
+    close: () => void;
+  }
+) => {
+  const {
+    absoluteHeader,
+    title,
+    subtitle,
+    withClose,
+    overflowHidden,
+    noPadding,
+    children,
+    beforeHeader,
+    close
+  } = props;
+
+  return (
+    <>
+      {beforeHeader}
+      <ModalHeader absolute={absoluteHeader}>
+        <div className={classNames('flex flex-col gap-y-4', 'w-full text-center')}>
+          {title ? <ModalHeading className={'text-3xl'}>{title}</ModalHeading> : null}
+          {subtitle ? <ModalSubHeading>{subtitle}</ModalSubHeading> : null}
+        </div>
+        {withClose ? <ModalCloseButton onPress={close} /> : null}
+      </ModalHeader>
+
+      <ModalBody overflowHidden={overflowHidden} noPadding={noPadding}>
+        {typeof children === 'function' ? children({ close }) : children}
+      </ModalBody>
+    </>
   );
 };

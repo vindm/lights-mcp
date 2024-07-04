@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
-import type { Breakdown } from '#/src/types/Breakdown';
+import { getLimitedVisualizationAxisColumns } from '#/src/hooks/AdBreakdownModel/visualization/axisColumns';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
+import type { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 
 export const usePlaceholder = (props: {
@@ -14,9 +15,13 @@ export const usePlaceholder = (props: {
   const placeholderKeys = useMemo(
     () =>
       model
-        ? model.getAxisColumns(AxisAssignment.Y, ChartType.GALLERY).map((it) => it.propertyName)
+        ? getLimitedVisualizationAxisColumns(
+            model.modelData,
+            AxisAssignment.Y,
+            ChartType.GALLERY
+          ).map((it) => it.propertyName)
         : ['key-1', 'key-2'],
-    [model?.getAxisColumns, breakdown]
+    [model.modelData, breakdown]
   );
 
   const placeholderData = useMemo(

@@ -1,6 +1,6 @@
-import { ParentSize } from '@visx/responsive';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useContext, useState } from 'react';
 import { AdCreativesModal } from '#/src/components/AdCreative/AdCreativesModal';
+import { PageMainSizeContext } from '#/src/components/Page/PageLayout/PageMain';
 import { ReportVisualizations } from '#/src/components/Report/ReportVisualizations';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 
@@ -11,6 +11,8 @@ export const AdBreakdownReport: React.FC<{
 }> = (props) => {
   const { model, disabled, countAdId } = props;
   const modelData = model.modelData;
+
+  const { width } = useContext(PageMainSizeContext);
 
   const [isMediaModalShown, setIsMediaModalShown] = useState(false);
   const [mediaModalData, setMediaModalData] = useState<any>(null);
@@ -30,19 +32,15 @@ export const AdBreakdownReport: React.FC<{
         onClose={() => setIsMediaModalShown(false)}
       />
 
-      <ParentSize>
-        {(parent) => (
-          <ReportVisualizations
-            id={'breakdown-report'}
-            model={model}
-            disabled={disabled}
-            countAdId={countAdId}
-            width={parent.width}
-            height={450}
-            openMedia={openMediaModal}
-          />
-        )}
-      </ParentSize>
+      <ReportVisualizations
+        id={'breakdown-report'}
+        model={model}
+        disabled={disabled}
+        countAdId={countAdId}
+        width={width}
+        height={450}
+        openMedia={openMediaModal}
+      />
     </div>
   );
 };

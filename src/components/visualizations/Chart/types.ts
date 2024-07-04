@@ -17,6 +17,8 @@ export interface ChartProps {
   modelFieldsMap?: ModelFieldsMap;
   measurementOptions?: MetricsDropdownOption[];
 
+  data?: AdBreakdownResult;
+
   isDataEmpty?: boolean;
   isDataError?: boolean;
   isDataLoading?: boolean;

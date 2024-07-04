@@ -1,5 +1,7 @@
 import React from 'react';
 import { MenuKey, Select } from '#/packages/ui';
+import { MetricLabelIcon } from '#/src/components/metrics/MetricsList';
+import { ColorScale } from '#/src/components/visualizations/utils';
 import {
   AxisDecl,
   AxisDeclSettingsControlConfig
@@ -7,12 +9,16 @@ import {
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AxisAssignment, AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
 
+const defaultColorScale = () => 'gray-200';
+
 export const AxisKeysControl: React.FC<{
   axis: AxisAssignment;
   type: AxisAssignmentGroup;
+  columnColorScale?: ColorScale;
+  rowColorScale?: ColorScale;
   settingsModel: AdBreakdownChartSettingsModel;
 }> = (props) => {
-  const { axis, type, settingsModel } = props;
+  const { axis, type, settingsModel, columnColorScale, rowColorScale } = props;
   const { modelValue, config, axesSettings } = settingsModel;
 
   const vizConfig: AxisDecl = config.axes[axis] ?? {};
@@ -28,16 +34,27 @@ export const AxisKeysControl: React.FC<{
   const { keys = [] } = modelValue[axis][type];
   const options = axesSettings[axis].keyOptions || [];
 
-  const value = keys.slice(0, vizConfig.limit);
+  const value = keys.slice(0, vizConfig.max);
 
   const firstKeysOption = options.find((option) => option.value === value[0]);
   const disabledAxisKeys = options
     .filter((option) => firstKeysOption && option.renderFormat !== firstKeysOption.renderFormat)
     .map((option) => option.value);
 
-  const finalOptions = settingKeys?.value
-    ? [{ value: settingKeys.value, label: settingKeys.value }]
-    : options;
+  const finalOptions = (
+    settingKeys?.value ? [{ value: settingKeys.value, label: settingKeys.value }] : options
+  ).map((item) => ({
+    ...item,
+    icon: (
+      <MetricLabelIcon
+        size={'xs'}
+        propertyName={item.value}
+        colorScale={
+          (axis === AxisAssignment.Y ? columnColorScale : defaultColorScale) || defaultColorScale
+        }
+      />
+    )
+  }));
 
   return (
     <Select
@@ -45,10 +62,12 @@ export const AxisKeysControl: React.FC<{
       multiple
       label={(selectedItems, { open }) =>
         selectedItems?.length ? (
-          <div className={'flex flex-wrap items-center [& *]:overflow-visible gap-1'}>
+          <div className={'flex flex-wrap items-center [&_*]:overflow-visible gap-x-1.5 gap-y-0.5'}>
             {selectedItems.map((item, i) => (
-              <span key={item.id} className={'inline-flex'}>
-                {item.label}
+              <span key={item.id} className={'inline-flex items-center truncate [&_*]:truncate'}>
+                <span className={'no-wrap inline-flex items-center gap-x-1.5'}>
+                  {item.icon} {item.label}
+                </span>
                 {i === selectedItems.length - 1 ? null : ','}
               </span>
             ))}
@@ -57,9 +76,10 @@ export const AxisKeysControl: React.FC<{
           <span className={open ? 'inherit' : 'text-gray-500'}>{'No fields'}</span>
         )
       }
+      buttonClassName={'pl-2'}
       useButtonWidth
       size={'sm'}
-      disabled={(vizConfig?.limit || Infinity) < 2 || finalOptions.length < 2}
+      disabled={(vizConfig?.max || Infinity) < 2 || finalOptions.length < 2}
       value={settingKeys.value || (value as MenuKey[])}
       options={finalOptions}
       disabledKeys={disabledAxisKeys}

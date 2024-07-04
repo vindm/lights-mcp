@@ -18,7 +18,7 @@ export const useModelHashes = (value: AdBreakdownSpecs) =>
     );
     const tableConfigHash = objectHash({
       tableConfigHashWithoutPageNumber,
-      pageNumber: value.pagination.pageNumber || 0
+      pageNumber: value.pagination?.pageNumber || 0
     });
 
     const configFiltersHash = objectHash(value.config.filters);

@@ -3,6 +3,7 @@ import React, { Dispatch, SetStateAction } from 'react';
 import { Button, classNames } from '#/packages/ui';
 import { ChartSwitcher } from '#/src/components/visualizations/Chart/ChartSwitcher';
 import { SideScreen } from '#/src/components/visualizations/Chart/types';
+import { ColorScale } from '#/src/components/visualizations/utils';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import { ChartType } from '#/src/types/ChartType';
 
@@ -13,6 +14,8 @@ const titles = {
 
 export const ChartLayoutSettings: React.FC<{
   view: SideScreen | null;
+  columnColorScale?: ColorScale;
+  rowColorScale?: ColorScale;
   setView: Dispatch<SetStateAction<SideScreen | null>>;
   settingsModel?: AdBreakdownChartSettingsModel;
   settingsComponent?: React.FC<{ settingsModel: AdBreakdownChartSettingsModel }>;
@@ -22,11 +25,19 @@ export const ChartLayoutSettings: React.FC<{
   const {
     view,
     setView,
+    columnColorScale,
+    rowColorScale,
     settingsModel,
     settingsComponent: Settings,
     selectedChartType,
     setChartType
   } = props;
+
+  console.log({
+    settingsModel,
+    columnColorScale,
+    rowColorScale
+  });
 
   return (
     <div
@@ -53,7 +64,13 @@ export const ChartLayoutSettings: React.FC<{
             </Button>
           </div>
           <div className={'py-0 px-4'}>
-            {view === 'settings' && Settings ? <Settings settingsModel={settingsModel} /> : null}
+            {view === 'settings' && Settings ? (
+              <Settings
+                settingsModel={settingsModel}
+                rowColorScale={rowColorScale}
+                columnColorScale={columnColorScale}
+              />
+            ) : null}
             {view === 'chart' ? (
               <ChartSwitcher value={selectedChartType} onChange={setChartType} />
             ) : null}

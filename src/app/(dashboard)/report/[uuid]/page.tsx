@@ -10,6 +10,7 @@ import {
 import {
   ModelFieldsQueryKey,
   getModelFieldsQueryKey,
+  getModelFieldsQueryResult,
   getModelFieldsQueryUrl
 } from '#/src/queries/useModelFieldsQuery';
 import type { ContentItem } from '#/src/types/ContentItem';
@@ -73,7 +74,10 @@ export default async function DashboardReportPage(props: PageProps) {
       adsAccountId &&
         queryClient.prefetchQuery<ModelField[], DefaultError, ModelField[], ModelFieldsQueryKey>({
           queryKey: getModelFieldsQueryKey(adsAccountId),
-          queryFn: ({ queryKey }) => serverFetch(getModelFieldsQueryUrl(queryKey[1]))
+          queryFn: ({ queryKey }) =>
+            serverFetch(getModelFieldsQueryUrl(queryKey[1]), {
+              onSuccess: getModelFieldsQueryResult
+            })
         })
     ]);
   }

@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useMemo } from 'react';
 import { BarChartLayout } from '#/src/components/visualizations/BarChart/BarChartLayout';
 import { MeasurementsSelect } from '#/src/components/visualizations/BarChart/MeasurementsSelect';
 import { ChartLayout } from '#/src/components/visualizations/Chart/ChartLayout';
@@ -6,12 +6,8 @@ import { AxesSettings } from '#/src/components/visualizations/Chart/settings/Axi
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
-import { useVisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
-import {
-  AdBreakdownModel,
-  AdBreakdownSpecsColumn,
-  AxisAssignment
-} from '#/src/types/AdBreakdownModel';
+import { useModelFields } from '#/src/hooks/useModelFields';
+import { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 
 export const BarChartWrapper = React.memo(
@@ -59,30 +55,27 @@ export const BarChartWrapper = React.memo(
       openMedia
     } = props;
 
-    const focusedAxes = useVisualizationFocusedAxesState();
+    const { modelFieldsMap } = useModelFields(adsAccount?.id);
 
-    const focusedSeriesAxisKey = focusedAxes.focusedSeriesAxisKey;
-    const focusedXAxisKey = focusedAxes.focusedXAxisKey;
-
-    const { rowColorScale, columnColorScale } = useVisualizationColorScales({
-      selectedRows,
-      selectedColumns,
+    const { rowColorScale, columnColorScale, placeholderColorScale } = useVisualizationColorScales({
+      rows: selectedRows,
+      columns: selectedColumns,
       showPlaceholder,
-      selectedVisualization
+      selectedVisualization,
+      modelFieldsMap
     });
 
-    const setFocusedSeriesAxisKey = useCallback(
-      (focusedKey: any) => {
-        focusedAxes.setAxisFocusedKey(AxisAssignment.SERIES, focusedKey);
-      },
-      [focusedAxes.setAxisFocusedKey]
-    );
-
-    const setFocusedXAxisKey = useCallback(
-      (focusedKey: any) => {
-        focusedAxes.setAxisFocusedKey(AxisAssignment.X, focusedKey);
-      },
-      [focusedAxes.setAxisFocusedKey]
+    const chartOptions = useMemo(
+      () => (
+        <MeasurementsSelect
+          colorScale={columnColorScale}
+          allColumns={allColumns}
+          value={selectedColumns}
+          options={measurementOptions}
+          onChange={setSelectedColumns}
+        />
+      ),
+      [columnColorScale, allColumns, selectedColumns, measurementOptions, setSelectedColumns]
     );
 
     return (
@@ -107,15 +100,9 @@ export const BarChartWrapper = React.memo(
         setChartType={setChartType}
         settingsModel={settingsModel}
         settingsComponent={AxesSettings}
-        chartOptions={
-          <MeasurementsSelect
-            colorScale={columnColorScale}
-            allColumns={allColumns}
-            value={selectedColumns}
-            options={measurementOptions}
-            onChange={setSelectedColumns}
-          />
-        }
+        chartOptions={chartOptions}
+        columnColorScale={columnColorScale}
+        rowColorScale={rowColorScale}
       >
         <BarChartLayout
           id={id}
@@ -136,10 +123,6 @@ export const BarChartWrapper = React.memo(
           xColorScale={rowColorScale}
           openData={openData}
           openMedia={openMedia}
-          focusedSeriesAxisKey={focusedSeriesAxisKey}
-          setFocusedSeriesAxisKey={setFocusedSeriesAxisKey}
-          focusedXAxisKey={focusedXAxisKey}
-          setFocusedXAxisKey={setFocusedXAxisKey}
         />
       </ChartLayout>
     );

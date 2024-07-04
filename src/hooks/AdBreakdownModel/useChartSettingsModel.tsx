@@ -23,7 +23,7 @@ export const useChartSettingsModel = (props: {
   setVisualizationConfig: AdBreakdownModel['setVisualizationConfig'];
 }): AdBreakdownChartSettingsModel => {
   const { visualization, selectedVisualization, modelFieldsMap, setVisualizationConfig } = props;
-  const { config = {} as AxisConfig, columns } = visualization;
+  const { config = {} as AxisConfig, columns = [] } = visualization || {};
 
   const yColumns = useMemo(() => getVisualizationAxisColumns(columns, AxisAssignment.Y), [columns]);
   const yKeyOptions = useMemo(
@@ -131,9 +131,9 @@ export const useChartSettingsModel = (props: {
 
       const nextAxisConfig = buildAxisConfig({
         axis,
+        axisConfig: nextConfig,
         columns,
         modelFieldsMap,
-        axisConfig: nextConfig,
         visualizationType: selectedVisualization
       });
 
@@ -202,7 +202,7 @@ export const useVisualizationFocusedAxesState = (): VisualizationFocusedAxesStat
 
   const getAxisFocusedKey = useCallback(
     (axis: AxisAssignment) => {
-      return focusedAxisKeys[axis];
+      return focusedAxisKeys[axis] || null;
     },
     [focusedAxisKeys]
   );

@@ -24,7 +24,7 @@ export const buildLineSeries = (props: {
 
   const scales = {
     x: (d: Datum) => xScale(ancestors.x(d)) ?? 0,
-    y: (d: Datum) => yScale(ancestors.y(d)) ?? 0
+    y: (d: Datum) => yScale[ancestors.x(d)](ancestors.y(d)) ?? 0
   };
 
   const frameTotals = data.reduce((acc, d) => {

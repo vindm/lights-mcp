@@ -5,6 +5,7 @@ import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 export const createYScale = (props: {
   data: Record<string, number>[];
   valueKey: string;
+  xKey: string;
   seriesKey: string;
   yMin?: number;
   yMax: number;
@@ -13,7 +14,7 @@ export const createYScale = (props: {
   calcTotal?: boolean;
   calcPercentage?: boolean;
 }) => {
-  const { data, valueKey, seriesKey, axisConfigs, yMin = 0, yMax, calcTotal } = props;
+  const { data, valueKey, xKey, seriesKey, axisConfigs, yMin = 0, yMax, calcTotal } = props;
 
   const group = Object.values(axisConfigs || {})
     .filter(Boolean)
@@ -42,9 +43,9 @@ export const createYScale = (props: {
     : [values];
 
   const totals = calcTotal
-    ? seriesValues.reduce((allTotals, item) => {
+    ? seriesValues.reduce<number[]>((allTotals, item) => {
         return [...allTotals, item?.reduce((total, k) => total + k, 0)];
-      }, [] as number[])
+      }, [])
     : values;
 
   let scale;
@@ -76,6 +77,20 @@ export const createYScale = (props: {
       domain: [finalMinTotal, finalMaxTotal],
       range: [yMax, yMin]
     });
+
+    console.log(
+      'log',
+      data[0][xKey],
+      data,
+      values,
+      { minTotal, maxTotal },
+      { maxTotalDigits, minTotalDigits },
+      {
+        finalMinTotal,
+        finalMaxTotal
+      }
+    );
+
     let ticks: number[] = [];
 
     for (let i = finalMinTotal; i <= finalMaxTotal; i *= 10) {
@@ -97,6 +112,15 @@ export const createYScale = (props: {
     }
 
     scale.ticks = () => ticks;
+  } else if (scaleType === 'percentage') {
+    const pScale = scaleLinear<number>({
+      nice: true,
+      round: true,
+      clamp: true,
+      domain: [0, 100],
+      range: [yMax, yMin]
+    });
+    // scale =
   } else {
     scale = scaleLinear<number>({
       nice: true,

@@ -13,7 +13,8 @@ import {
   Tooltip,
   classNames,
   pluralize,
-  useScrollSync
+  useScrollSync,
+  useWhyDidYouUpdate
 } from '#/packages/ui';
 import { MetricCard } from '#/src/components/metrics/MetricCard';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
@@ -28,6 +29,7 @@ import {
 import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
 import { NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
 import { VisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
+import { useModelFields } from '#/src/hooks/useModelFields';
 import {
   AdBreakdownModel,
   AdBreakdownSpecs,
@@ -37,7 +39,7 @@ import {
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import { Breakdown } from '#/src/types/Breakdown';
-import { FieldGoalDirection } from '#/src/types/ModelField';
+import { FieldGoalDirection, ModelFieldType } from '#/src/types/ModelField';
 import { AdBreakdownTableBar } from './AdBreakdownTableBar';
 import { CellSkeleton } from './CellSkeleton';
 import { ColResizer } from './ColResizer';
@@ -54,7 +56,7 @@ import { ColumnMeta, getHeaderSize } from './utils';
 
 const EMPTY_DATA: AdBreakdownResult['result'] = [];
 
-export const Table = React.memo<{
+export const Table: React.FC<{
   id: string;
   adsAccount: AdsAccount;
   scrollToRef: RefObject<HTMLDivElement>;
@@ -90,7 +92,7 @@ export const Table = React.memo<{
   includeThumbnail: boolean;
   openData?: (item: any) => void;
   openMedia?: (item: any) => void;
-}>((props) => {
+}> = React.memo((props) => {
   const {
     id,
     adsAccount,
@@ -126,6 +128,9 @@ export const Table = React.memo<{
     getAxisFocusedKey,
     setAxisFocusedKey
   } = props;
+  console.time('prepare-Table');
+
+  useWhyDidYouUpdate('Table', props);
 
   const data = (showPlaceholder ? placeholderData : queryResult) || EMPTY_DATA;
 
@@ -165,12 +170,13 @@ export const Table = React.memo<{
     table
   });
 
+  const { modelFieldsMap } = useModelFields(adsAccount?.id);
   const { rowColorScale, columnColorScale } = useVisualizationColorScales({
-    selectedRows,
-    selectedColumns,
-    modelColumns,
+    rows: selectedRows,
+    columns: selectedColumns,
     showPlaceholder,
-    selectedVisualization
+    selectedVisualization,
+    modelFieldsMap
   });
 
   const firstRef = useRef(null);
@@ -180,6 +186,7 @@ export const Table = React.memo<{
   const handleScroll = useScrollSync(
     useMemo(() => [firstRef, secondRef, thirdRef], [firstRef, secondRef, thirdRef])
   );
+  console.timeEnd('prepare-Table');
 
   return (
     <div className='inline-block w-full align-middle rounded' ref={scrollToRef}>
@@ -207,7 +214,6 @@ export const Table = React.memo<{
             id={id}
             ref={firstRef}
             width={width}
-            totalSize={table.getTotalSize()}
             dataLength={data.length}
             headerGroups={headerGroups}
             isLoading={isLoading && (!queryResult || !selectedRows?.length)}
@@ -229,7 +235,6 @@ export const Table = React.memo<{
             rows={rowModel.rows}
             summary={summary}
             width={width}
-            totalSize={table.getTotalSize()}
             breakdown={breakdown}
             showPlaceholder={showPlaceholder}
             getAxisFocusedKey={getAxisFocusedKey}
@@ -254,95 +259,118 @@ export const Table = React.memo<{
   );
 });
 
-const TableHeader = React.memo(
-  React.forwardRef((props, ref) => {
-    const {
-      id,
-      width,
-      isLoading,
-      headerGroups,
-      selectedColumns: initialSelectedColumns,
-      selectedColumnsLimit,
-      setAxisColumns,
-      getAxisColumns,
-      showHeaderPlaceholder,
-      handleAllRowsSelection,
-      columnColorScale,
-      selectedRowsCount,
-      dataLength,
-      ...rest
-    } = props;
+const TableHeader = React.forwardRef((props, ref) => {
+  const {
+    id,
+    width,
+    isLoading,
+    headerGroups,
+    selectedColumns: initialSelectedColumns,
+    selectedColumnsLimit,
+    setAxisColumns,
+    getAxisColumns,
+    showHeaderPlaceholder,
+    handleAllRowsSelection,
+    columnColorScale,
+    selectedRowsCount,
+    dataLength,
+    ...rest
+  } = props;
 
-    const [selectedColumns, setSelectedColumns] = useSelectedColumnsState(
-      initialSelectedColumns,
-      useCallback(
-        (selectedColumns: AdBreakdownSpecsColumn['propertyName'][]) => {
-          setAxisColumns(selectedColumns, AxisAssignment.Y);
-        },
-        [setAxisColumns]
-      )
-    );
+  const [selectedColumns, setSelectedColumns] = useSelectedColumnsState(
+    initialSelectedColumns,
+    useCallback(
+      (selectedColumns: AdBreakdownSpecsColumn['propertyName'][]) => {
+        setAxisColumns(selectedColumns, AxisAssignment.Y);
+      },
+      [setAxisColumns]
+    )
+  );
 
-    return (
-      <thead
-        {...rest}
-        ref={ref}
-        className={'block sticky top-0 w-full z-20 overflow-x-auto no-scrollbar pr-4 lg:pr-10'}
-      >
-        {headerGroups.map((headerGroup) => (
-          <tr key={headerGroup.id} className={'flex w-fit '}>
-            {headerGroup.headers.map((header, i) => {
-              const isFirstHeader = i === 0;
-              const isLastHeader = i === headerGroup.headers.length - 1;
-              const tip = (header.column.columnDef.meta as ColumnMeta)?.tip;
-              const tipId = tip && `${id}-th-tooltip-${header.id}`;
-              const isSelectionAllowed =
-                selectedColumns.length <
-                (selectedColumnsLimit === 1 ? Infinity : selectedColumnsLimit);
+  return (
+    <thead
+      {...rest}
+      ref={ref}
+      className={'block sticky top-0 w-full z-20 overflow-x-auto no-scrollbar pr-4 lg:pr-10'}
+    >
+      {headerGroups.map((headerGroup) => (
+        <tr key={headerGroup.id} className={'flex w-fit '}>
+          {headerGroup.headers.map((header, i) => {
+            const isFirstHeader = i === 0;
+            const isLastHeader = i === headerGroup.headers.length - 1;
+            const tip = (header.column.columnDef.meta as ColumnMeta)?.tip;
+            const tipId = tip && `${id}-th-tooltip-${header.id}`;
+            const isSelectionAllowed =
+              selectedColumns.length <
+              (selectedColumnsLimit === 1 ? Infinity : selectedColumnsLimit);
 
-              return (
-                <th
-                  key={header.id}
-                  style={{ width: getHeaderSize(i, headerGroup.headers, width) }}
+            return (
+              <th
+                key={header.id}
+                style={{ width: getHeaderSize(i, headerGroup.headers, width) }}
+                className={classNames(
+                  'bg-gray-50 text-gray-700',
+                  'text-left p-0 text-xs font-semibold',
+                  isFirstHeader ? 'sticky left-0 z-20' : 'relative'
+                )}
+              >
+                <div
                   className={classNames(
-                    'bg-gray-50 text-gray-700',
-                    'text-left p-0 text-xs font-semibold',
-                    isFirstHeader ? 'sticky left-0 z-20' : 'relative'
+                    'group flex shrink h-10 items-center',
+                    'border-b border-t border-r border-neutral-2',
+                    isLastHeader ? 'rounded-br' : '',
+                    isFirstHeader ? 'border-l rounded-bl' : ''
                   )}
                 >
                   <div
                     className={classNames(
-                      'group flex shrink h-10 items-center',
-                      'border-b border-t border-r border-neutral-2',
-                      isLastHeader ? 'rounded-br' : '',
-                      isFirstHeader ? 'border-l rounded-bl' : ''
+                      'flex items-center w-full truncate gap-1 h-full px-3',
+                      header.column.getCanSort() && 'cursor-pointer select-none'
                     )}
+                    onClick={
+                      header.column.getCanSort()
+                        ? header.column.getToggleSortingHandler()
+                        : undefined
+                    }
                   >
-                    <div
-                      className={classNames(
-                        'flex items-center w-full truncate gap-1 h-full px-3',
-                        header.column.getCanSort() && 'cursor-pointer select-none'
-                      )}
-                      onClick={
-                        header.column.getCanSort()
-                          ? header.column.getToggleSortingHandler()
-                          : undefined
-                      }
-                    >
-                      {isFirstHeader ? (
-                        <AllItemsSelectionCheckbox
-                          isLoading={isLoading || showHeaderPlaceholder}
-                          field={(header.column.columnDef.meta as ColumnMeta)?.field}
-                          itemsCount={Math.min(dataLength, selectedRowsCount || 0)}
-                          onChange={handleAllRowsSelection}
-                        />
-                      ) : (
-                        <div
-                          key={selectedColumns.includes(header.id) ? 'selected' : 'not-selected'}
-                          className={'flex grow shrink truncate items-center gap-x-2 h-full'}
-                          data-tooltip-id={isSelectionAllowed ? tipId : undefined}
-                        >
-                          {NOT_MEASURABLE_MODEL_FIELDS.includes(header.id) ? (
+                    {isFirstHeader ? (
+                      <AllItemsSelectionCheckbox
+                        isLoading={isLoading || showHeaderPlaceholder}
+                        field={(header.column.columnDef.meta as ColumnMeta)?.field}
+                        itemsCount={Math.min(dataLength, selectedRowsCount || 0)}
+                        onChange={handleAllRowsSelection}
+                      />
+                    ) : (
+                      <div
+                        key={selectedColumns.includes(header.id) ? 'selected' : 'not-selected'}
+                        className={'flex grow shrink truncate items-center gap-x-2 h-full'}
+                        data-tooltip-id={isSelectionAllowed ? tipId : undefined}
+                      >
+                        {NOT_MEASURABLE_MODEL_FIELDS.includes(header.id) ? (
+                          <div
+                            key={selectedColumns.includes(header.id) ? 'selected' : 'not-selected'}
+                            className={'flex flex-1 h-full items-center truncate'}
+                            data-tooltip-id={!isSelectionAllowed ? tipId : undefined}
+                          >
+                            {showHeaderPlaceholder ? (
+                              <Skeleton width={'75%'} size={'2xs'} />
+                            ) : (
+                              <span className={'truncate'}>
+                                {flexRender(header.column.columnDef.header, header.getContext())}
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <MeasurementSelectionCheckbox
+                            setAxisColumns={setAxisColumns}
+                            getAxisColumns={getAxisColumns}
+                            selectedColumns={selectedColumns}
+                            setSelectedColumns={setSelectedColumns}
+                            itemId={header.id}
+                            isLoading={showHeaderPlaceholder}
+                            limit={selectedColumnsLimit}
+                            color={columnColorScale(header.id)}
+                          >
                             <div
                               key={
                                 selectedColumns.includes(header.id) ? 'selected' : 'not-selected'
@@ -350,222 +378,193 @@ const TableHeader = React.memo(
                               className={'flex flex-1 h-full items-center truncate'}
                               data-tooltip-id={!isSelectionAllowed ? tipId : undefined}
                             >
-                              {showHeaderPlaceholder ? (
-                                <Skeleton width={'75%'} size={'2xs'} />
-                              ) : (
-                                <span className={'truncate'}>
-                                  {flexRender(header.column.columnDef.header, header.getContext())}
-                                </span>
-                              )}
+                              <span className={'truncate'}>
+                                {flexRender(header.column.columnDef.header, header.getContext())}
+                              </span>
                             </div>
-                          ) : (
-                            <MeasurementSelectionCheckbox
-                              setAxisColumns={setAxisColumns}
-                              getAxisColumns={getAxisColumns}
-                              selectedColumns={selectedColumns}
-                              setSelectedColumns={setSelectedColumns}
-                              itemId={header.id}
-                              isLoading={showHeaderPlaceholder}
-                              limit={selectedColumnsLimit}
-                              color={columnColorScale(header.id)}
-                            >
-                              <div
-                                key={
-                                  selectedColumns.includes(header.id) ? 'selected' : 'not-selected'
-                                }
-                                className={'flex flex-1 h-full items-center truncate'}
-                                data-tooltip-id={!isSelectionAllowed ? tipId : undefined}
-                              >
-                                <span className={'truncate'}>
-                                  {flexRender(header.column.columnDef.header, header.getContext())}
-                                </span>
-                              </div>
-                            </MeasurementSelectionCheckbox>
-                          )}
+                          </MeasurementSelectionCheckbox>
+                        )}
 
-                          {tipId ? (
-                            <Tooltip
-                              key={header.id}
-                              id={tipId}
-                              place={'top'}
-                              positionStrategy={'fixed'}
-                            >
-                              <MetricCard {...tip} />
-                            </Tooltip>
-                          ) : null}
-                        </div>
-                      )}
-                      {showHeaderPlaceholder ? null : (
-                        <ColSorter sortDir={header.column.getIsSorted()} />
-                      )}
-                    </div>
-                    {isLastHeader ? null : (
-                      <ColResizer
-                        isResizing={header.column.getIsResizing()}
-                        onResize={header.getResizeHandler()}
-                      />
+                        {tipId ? (
+                          <Tooltip
+                            key={header.id}
+                            id={tipId}
+                            place={'top'}
+                            positionStrategy={'fixed'}
+                          >
+                            <MetricCard {...tip} />
+                          </Tooltip>
+                        ) : null}
+                      </div>
+                    )}
+                    {showHeaderPlaceholder ? null : (
+                      <ColSorter sortDir={header.column.getIsSorted()} />
                     )}
                   </div>
-                </th>
-              );
-            })}
-          </tr>
-        ))}
-      </thead>
-    );
-  })
-);
+                  {isLastHeader ? null : (
+                    <ColResizer
+                      isResizing={header.column.getIsResizing()}
+                      onResize={header.getResizeHandler()}
+                    />
+                  )}
+                </div>
+              </th>
+            );
+          })}
+        </tr>
+      ))}
+    </thead>
+  );
+});
 
-const TableBody = React.memo(
-  React.forwardRef((props, ref) => {
-    const {
-      id,
-      width,
-      rows,
-      summary,
-      breakdown,
-      showPlaceholder,
-      getAxisFocusedKey,
-      setAxisFocusedKey,
-      includeThumbnail,
-      adsAccount,
-      selectedRows,
-      selectedRowsLimit,
-      rowColorScale,
-      onRowsSelection,
-      openMedia,
-      openData,
-      ...rest
-    } = props;
+const TableBody = React.forwardRef((props, ref) => {
+  const {
+    id,
+    width,
+    rows,
+    summary,
+    breakdown,
+    showPlaceholder,
+    getAxisFocusedKey,
+    setAxisFocusedKey,
+    includeThumbnail,
+    adsAccount,
+    selectedRows,
+    selectedRowsLimit,
+    rowColorScale,
+    onRowsSelection,
+    openMedia,
+    openData,
+    ...rest
+  } = props;
 
-    const rowsLength = rows.length;
+  const rowsLength = rows.length;
 
-    return (
-      <tbody {...rest} ref={ref}>
-        {rows.map((row, rowIndex) => {
-          const isLastRow = rowIndex === rowsLength - 1;
-          const visibleCells = row.getVisibleCells();
+  return (
+    <tbody {...rest} ref={ref}>
+      {rows.map((row, rowIndex) => {
+        const isLastRow = rowIndex === rowsLength - 1;
+        const visibleCells = row.getVisibleCells();
 
-          return (
-            <tr key={row.id} className={'flex w-fit border-b border-neutral-2'}>
-              {visibleCells.map((cell, cellIndex) => {
-                const isFirstCell = cellIndex === 0;
-                const cellSummary = summary?.[cell.column.id];
-                const cluster =
-                  cellSummary?.top.find((item) => item[breakdown] === cell.row.original[breakdown])
-                    ?.cluster ?? -1;
+        return (
+          <tr key={row.id} className={'flex w-fit border-b border-neutral-2'}>
+            {visibleCells.map((cell, cellIndex) => {
+              const isFirstCell = cellIndex === 0;
+              const cellSummary = summary?.[cell.column.id];
+              const cluster =
+                cellSummary?.top.find((item) => item[breakdown] === cell.row.original[breakdown])
+                  ?.cluster ?? -1;
 
-                return (
-                  <TableCell
-                    key={cell.id}
-                    tableId={id}
-                    cell={cell}
-                    cellIndex={cellIndex}
-                    cells={visibleCells}
-                    width={width}
-                    isLastRow={isLastRow}
-                    className={classNames(
-                      clusterClassNames[cluster],
-                      isFirstCell &&
-                        getAxisFocusedKey?.(AxisAssignment.SERIES) === cell.row.original[breakdown]
-                        ? 'bg-gray-100'
-                        : ''
-                    )}
-                    tip={
-                      cellSummary &&
-                      !showPlaceholder && (
-                        <TableCellSummaryTip
-                          value={cell.getValue() as number}
-                          breakdown={breakdown}
-                          avg={cellSummary.avg}
-                          shouldBeMore={cellSummary.goalDirection === FieldGoalDirection.HIGHER}
-                        />
-                      )
-                    }
-                    onPointerOver={
-                      isFirstCell
-                        ? () => {
-                            setAxisFocusedKey?.(AxisAssignment.SERIES, row.original[breakdown]);
-                          }
-                        : undefined
-                    }
-                    onPointerOut={
-                      isFirstCell
-                        ? () => {
-                            setAxisFocusedKey?.(AxisAssignment.SERIES, null);
-                          }
-                        : undefined
-                    }
-                  >
-                    {showPlaceholder ? (
-                      <CellSkeleton isFirstCell={isFirstCell} includeThumbnail={includeThumbnail} />
-                    ) : isFirstCell ? (
-                      <div className={'flex flex-1 truncate items-center'}>
-                        <div className={'mx-3 my-2'}>
-                          <ItemSelectionCheckbox
-                            item={row.original}
-                            // isDisabled={disabled}
-                            limit={selectedRowsLimit}
-                            color={rowColorScale(row.original[breakdown])}
-                            breakdown={breakdown}
-                            visualizedItems={selectedRows}
-                            onVisualizedItemsChanged={onRowsSelection}
-                          />
-                        </div>
-                        {includeThumbnail ? (
-                          <Thumbnail
-                            key={row.original.thumbnailUrl}
-                            className={'w-12 h-12 mr-2 my-2 rounded'}
-                            src={row.original.thumbnailUrl}
-                            width={48}
-                            height={48}
-                            loading={showPlaceholder}
-                            onClick={() => openMedia?.(row.original)}
-                          />
-                        ) : null}
-                        <div
-                          className='truncate cursor-pointer flex-1 flex flex-col justify-center mr-3 py-3'
-                          onClick={() => openData?.(row.original)}
-                        >
-                          <span className={'truncate font-medium'}>
-                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                          </span>
-                          {breakdown !== Breakdown.AD_ID && row.original.countAdId && (
-                            <span className='text-gray-500'>
-                              {row.original.countAdId} {pluralize(row.original.countAdId, 'ad')}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    ) : (
-                      <span className={'truncate text-gray-800'}>
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                      </span>
-                    )}
-                  </TableCell>
-                );
-              })}
-            </tr>
-          );
-        })}
-        {summary ? (
-          <tr className={'flex w-fit border-b border-neutral-2'}>
-            {rows[0]?.getVisibleCells().map((cell, cellIndex, cells) => {
               return (
-                <TableSummaryCell
+                <TableCell
                   key={cell.id}
+                  tableId={id}
                   cell={cell}
                   cellIndex={cellIndex}
-                  cells={cells}
+                  cells={visibleCells}
                   width={width}
-                  summary={summary?.[cell.column.id]}
-                  currency={adsAccount?.currency}
-                />
+                  isLastRow={isLastRow}
+                  className={classNames(
+                    clusterClassNames[cluster],
+                    isFirstCell &&
+                      getAxisFocusedKey?.(AxisAssignment.SERIES) === cell.row.original[breakdown]
+                      ? 'bg-gray-100'
+                      : ''
+                  )}
+                  tip={
+                    cellSummary &&
+                    !showPlaceholder && (
+                      <TableCellSummaryTip
+                        value={cell.getValue() as number}
+                        breakdown={breakdown}
+                        avg={cellSummary.avg}
+                        shouldBeMore={cellSummary.goalDirection === FieldGoalDirection.HIGHER}
+                      />
+                    )
+                  }
+                  onPointerOver={
+                    isFirstCell
+                      ? () => {
+                          setAxisFocusedKey?.(AxisAssignment.SERIES, row.original[breakdown]);
+                        }
+                      : undefined
+                  }
+                  onPointerOut={
+                    isFirstCell
+                      ? () => {
+                          setAxisFocusedKey?.(AxisAssignment.SERIES, null);
+                        }
+                      : undefined
+                  }
+                >
+                  {showPlaceholder ? (
+                    <CellSkeleton isFirstCell={isFirstCell} includeThumbnail={includeThumbnail} />
+                  ) : isFirstCell ? (
+                    <div className={'flex flex-1 truncate items-center'}>
+                      <div className={'mx-3 my-2'}>
+                        <ItemSelectionCheckbox
+                          item={row.original}
+                          // isDisabled={disabled}
+                          limit={selectedRowsLimit}
+                          color={rowColorScale(row.original[breakdown])}
+                          breakdown={breakdown}
+                          visualizedItems={selectedRows}
+                          onVisualizedItemsChanged={onRowsSelection}
+                        />
+                      </div>
+                      {includeThumbnail ? (
+                        <Thumbnail
+                          key={row.original.thumbnailUrl}
+                          className={'w-12 h-12 mr-2 my-2 rounded'}
+                          src={row.original.thumbnailUrl}
+                          width={48}
+                          height={48}
+                          loading={showPlaceholder}
+                          onClick={() => openMedia?.(row.original)}
+                        />
+                      ) : null}
+                      <div
+                        className='truncate cursor-pointer flex-1 flex flex-col justify-center mr-3 py-3'
+                        onClick={() => openData?.(row.original)}
+                      >
+                        <span className={'truncate font-medium'}>
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        </span>
+                        {breakdown !== Breakdown.AD_ID && row.original.countAdId && (
+                          <span className='text-gray-500'>
+                            {row.original.countAdId} {pluralize(row.original.countAdId, 'ad')}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  ) : (
+                    <span className={'truncate text-gray-800'}>
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </span>
+                  )}
+                </TableCell>
               );
             })}
           </tr>
-        ) : null}
-      </tbody>
-    );
-  })
-);
+        );
+      })}
+      {summary ? (
+        <tr className={'flex w-fit border-b border-neutral-2'}>
+          {rows[0]?.getVisibleCells().map((cell, cellIndex, cells) => {
+            return (
+              <TableSummaryCell
+                key={cell.id}
+                cell={cell}
+                cellIndex={cellIndex}
+                cells={cells}
+                width={width}
+                summary={summary?.[cell.column.id]}
+                currency={adsAccount?.currency}
+              />
+            );
+          })}
+        </tr>
+      ) : null}
+    </tbody>
+  );
+});

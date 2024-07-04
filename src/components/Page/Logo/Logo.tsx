@@ -9,7 +9,7 @@ export const Logo = (props: { isDark?: boolean }) => {
   return (
     <div className={'text-center relative'}>
       <div className='flex justify-center items-center gap-2 h-12'>
-        <LogoImg isDark={isDark} width={48} />
+        <LogoImg isDark={isDark} height={48} />
         <BetaLabel />
       </div>
       <Anchor

@@ -1,8 +1,10 @@
-import { scaleBand } from '@visx/scale';
+import { scaleBand, scaleLinear, scaleLog } from '@visx/scale';
 import { ScaleLinear, ScaleLogarithmic } from 'd3-scale';
-import React, { useContext, useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
+import { classNames, useWhyDidYouUpdate } from '#/packages/ui';
 import { BarChartBody } from '#/src/components/visualizations/BarChart/BarChartBody';
 import { BarChartSeriesAxisBottom } from '#/src/components/visualizations/BarChart/BarChartSeriesAxisBottom';
+import { useBarsTooltip } from '#/src/components/visualizations/BarChart/useBarsTooltip';
 import { usePlaceholder } from '#/src/components/visualizations/BarChart/usePlaceholder';
 import {
   calculateDynamicWidth,
@@ -10,17 +12,21 @@ import {
   getKeysBySide
 } from '#/src/components/visualizations/BarChart/utils';
 import { ChartAxisGuidelines } from '#/src/components/visualizations/Chart/ChartAxisGuidelines';
-import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartYAxis } from '#/src/components/visualizations/Chart/ChartYAxis';
 import { createYScale } from '#/src/components/visualizations/Chart/scale/createYScale';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
+import { hoveredCircleWidth } from '#/src/components/visualizations/LineChart/useLineChartTooltip';
+import { axisTickFormat } from '#/src/components/visualizations/LineChart/utils';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
+import { useVisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
 import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
 import { useModelFields } from '#/src/hooks/useModelFields';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
+import { FieldRenderFormat } from '#/src/types/ModelField';
+import { formatValueShort } from '#/src/utils/format/formatValueShort';
 
 export const BarChartLayout = (
   props: Omit<ChartProps, 'data'> &
@@ -39,10 +45,6 @@ export const BarChartLayout = (
       stacked?: boolean;
       colorScale: (key: string, index?: number) => string;
       xColorScale: (key: string, index?: number) => string;
-      focusedSeriesAxisKey?: string;
-      setFocusedSeriesAxisKey(key?: string | null): void;
-      focusedXAxisKey?: string;
-      setFocusedXAxisKey(key?: string | null): void;
     }
 ) => {
   const {
@@ -62,15 +64,11 @@ export const BarChartLayout = (
     colorScale,
     xColorScale,
     openData,
-    openMedia,
-
-    focusedSeriesAxisKey,
-    setFocusedSeriesAxisKey,
-    focusedXAxisKey,
-    setFocusedXAxisKey
+    openMedia
   } = props;
 
   const { modelFieldsMap } = useModelFields(adsAccount?.id);
+
   const xKey = (xAxisColumns?.[0] || loadedBreakdown) as Breakdown;
 
   const placeholder = usePlaceholder({
@@ -78,7 +76,7 @@ export const BarChartLayout = (
       selectedRows?.length ||
       Math.min(
         countAdId || Infinity,
-        visualizationConfigs[ChartType.BAR]?.axes[AxisAssignment.Y].limit ?? Infinity
+        visualizationConfigs[ChartType.BAR]?.axes[AxisAssignment.Y].max ?? Infinity
       ),
     breakdown: xKey,
     yAxisColumns
@@ -89,7 +87,7 @@ export const BarChartLayout = (
 
   const yAxesSettings = settingsModel.modelValue[AxisAssignment.Y];
 
-  const xAxisSettings = settingsModel.modelValue[AxisAssignment.X][0];
+  const xAxisSettings = settingsModel.modelValue[AxisAssignment.X]?.[0];
   const y1AxisSettings = settingsModel.modelValue[AxisAssignment.Y]?.[0];
   const y2AxisSettings = settingsModel.modelValue[AxisAssignment.Y]?.[1];
 
@@ -109,49 +107,71 @@ export const BarChartLayout = (
   const firstYLeftAxisKey = y1AxisSettings?.keys?.[0];
   const firstYRightAxisKey = y2AxisSettings?.keys?.[0];
 
+  const focusedAxes = useVisualizationFocusedAxesState();
+
+  const focusedSeriesAxisKey = focusedAxes.focusedSeriesAxisKey;
+  const focusedXAxisKey = focusedAxes.focusedXAxisKey;
+
+  const focusedLeftAxisKeyGroup =
+    focusedXAxisKey && leftAxisConfigs.find((group) => group.keys?.includes(focusedXAxisKey));
+  const focusedRightAxisKeyGroup =
+    focusedXAxisKey && rightAxisConfigs.find((group) => group.keys?.includes(focusedXAxisKey));
+
   const includeThumbnail = initialIncludeThumbnail && Boolean(xAxisSettings?.thumbnails);
 
   const margin = {
     top: firstYLeftAxisKey || firstYRightAxisKey ? 54 : 42,
     bottom: 0,
-    left: firstYLeftAxisKey ? 45 : 0,
-    right: firstYRightAxisKey ? 45 : 0
+    left: firstYLeftAxisKey ? 55 : 0,
+    right: firstYRightAxisKey ? 55 : 0
   };
 
-  const xMax = calculateDynamicWidth(
-    data?.length,
-    barKeyGroups.length,
-    width - margin.left - margin.right
-  );
+  const offset = 55;
+  const xMax =
+    calculateDynamicWidth(data?.length, barKeyGroups.length, width - margin.left - margin.right) +
+    offset * 2;
 
-  margin.bottom =
-    (includeThumbnail
-      ? 96 -
-        (loadedBreakdown && [Breakdown.AD_ID, Breakdown.CREATIVE_ID].includes(loadedBreakdown)
-          ? 15
-          : 0)
-      : 48) + (xMax > width - margin.left - margin.right ? 20 : 0);
-
-  const yMax = height - margin.top - margin.bottom;
+  console.log({
+    xMax,
+    width
+  });
 
   const xScale = useMemo(
     () =>
       scaleBand<string>({
         domain: (data || []).map((d) => (xKey && d[xKey]) || 'None'),
-        paddingOuter: 0.1,
-        range: [0, xMax]
+        paddingOuter: 0.2,
+        range: [offset, xMax - offset]
       }),
     [data, xKey, xMax]
   );
 
   const xBandwidth = xScale.bandwidth();
 
+  const textSize = 15;
+  const spaceSize = 0;
+  const scrollSize = 30;
+  const thumbnailSize = Math.min(36, xBandwidth * 0.75);
+
+  const isVertical = xBandwidth < 50 || !includeThumbnail;
+  const hasScroll = xMax > width;
+
+  console.log(xMax, width, thumbnailSize);
+
+  margin.bottom =
+    8 +
+    (!isVertical && includeThumbnail ? thumbnailSize + 10 + spaceSize : 0) +
+    (isVertical ? 85 : (textSize + spaceSize) * 2 + 8) +
+    (hasScroll ? scrollSize : 0);
+
+  const yMax = height - margin.top - margin.bottom;
+
   const xSeriesScale = useMemo(
     () =>
       scaleBand<string>({
         domain: barKeyGroups.map((group) => group[0]),
-        paddingInner: 0.2,
-        range: [xBandwidth / 10, xBandwidth - xBandwidth / 10]
+        paddingInner: 0,
+        range: [xBandwidth / 12, xBandwidth - xBandwidth / 12]
       }),
     [barKeyGroups, xBandwidth]
   );
@@ -189,49 +209,79 @@ export const BarChartLayout = (
     [data, xKey]
   );
 
+  const setFocusedSeriesAxisKey = useCallback(
+    (focusedKey: any) => {
+      focusedAxes.setAxisFocusedKey(AxisAssignment.SERIES, focusedKey);
+    },
+    [focusedAxes.setAxisFocusedKey]
+  );
+
+  const setFocusedXAxisKey = useCallback(
+    (focusedKey: any) => {
+      focusedAxes.setAxisFocusedKey(AxisAssignment.X, focusedKey);
+    },
+    [focusedAxes.setAxisFocusedKey]
+  );
+
+  const percentage = true;
+
   return (
-    <div className={'flex w-full overflow-hidden relative z-30'}>
-      {leftAxisConfigs.slice(0, 1).map((keyGroup) => {
-        return keyGroup.keys?.[0] && yScale[keyGroup.keys[0]] ? (
+    <div
+      className={'flex relative z-30 overflow-hidden'}
+      style={{
+        paddingLeft: `${margin.left}px`,
+        paddingRight: `${margin.right}px`
+      }}
+    >
+      {leftAxisConfigs.map((group, index) =>
+        group?.keys?.[0] && yScale[group.keys[0]] ? (
           <ChartYAxis
-            key={keyGroup.keys[0]}
+            key={group.keys[0]}
+            className={classNames(
+              'absolute left-0 transition-opacity duration-300 delay-300 bg-white',
+              (!focusedLeftAxisKeyGroup ? index === 0 : focusedLeftAxisKeyGroup === group)
+                ? 'opacity-100'
+                : 'opacity-0'
+            )}
             top={margin.top}
             left={margin.left}
             width={margin.left}
-            height={height}
+            height={height - (isVertical ? margin.bottom : 0) + 10}
             type={0}
-            axisKeys={keyGroup.keys}
+            axisKeys={group.keys}
             focusedXAxisKey={focusedXAxisKey}
             modelFieldsMap={modelFieldsMap}
-            colorScale={colorScale}
+            columnColorScale={colorScale}
+            rowColorScale={xColorScale}
             settingsModel={settingsModel}
-            scale={yScale[keyGroup.keys[0]]}
+            percentage={percentage}
+            scale={yScale[group.keys[0]]}
           />
-        ) : null;
-      })}
+        ) : null
+      )}
 
-      <div className={'overflow-x-auto overflow-y-hidden relative'}>
+      <div
+        className={'overflow-x-auto overflow-y-hidden relative'}
+        style={{
+          marginLeft: `-${offset}px`,
+          marginRight: `-${offset}px`
+        }}
+      >
         <ChartAxisGuidelines
           left={0}
           top={margin.top}
           width={xMax}
           focusedXAxisKey={focusedXAxisKey}
           height={height - margin.bottom}
-          yLeftClassName={
-            !focusedXAxisKey || leftAxisConfigs[0].keys?.includes(focusedXAxisKey)
-              ? 'opacity-100'
-              : 'opacity-0'
-          }
+          yLeftScaleOpacity={!focusedXAxisKey || focusedLeftAxisKeyGroup ? 1 : 0}
           yLeftScale={
-            firstYLeftAxisKey && leftAxisConfigs[0]?.guidelines && yScale[firstYLeftAxisKey]
+            leftAxisConfigs[0]?.guidelines &&
+            yScale[focusedLeftAxisKeyGroup?.keys[0] || firstYLeftAxisKey]
           }
-          yRightClassName={
-            !focusedXAxisKey || rightAxisConfigs[0].keys?.includes(focusedXAxisKey)
-              ? 'opacity-100'
-              : 'opacity-0'
-          }
+          yRightScaleOpacity={!focusedXAxisKey || focusedRightAxisKeyGroup ? 1 : 0}
           yRightScale={
-            firstYRightAxisKey && rightAxisConfigs[0]?.guidelines && yScale[firstYRightAxisKey]
+            rightAxisConfigs[0]?.guidelines &&
+            yScale[focusedRightAxisKeyGroup?.keys[0] || firstYRightAxisKey]
           }
           xBottomScale={xAxisSettings?.guidelines && xScale}
           xBottomLeft={xBandwidth / 2}
@@ -239,11 +289,12 @@ export const BarChartLayout = (
         />
 
         <BarChartBody
-          key={'bar-chart-body'}
           left={0}
           top={margin.top}
           width={xMax}
+          percentage={percentage}
           height={height - margin.bottom}
+          seriesAxisHeight={margin.bottom}
           adsAccountId={adsAccount?.id}
           data={data}
           keys={keys as string[]}
@@ -264,44 +315,36 @@ export const BarChartLayout = (
           showPlaceholder={showPlaceholder}
           includeThumbnail={includeThumbnail}
           openData={openData}
-        />
-
-        <BarChartSeriesAxisBottom
-          data={data}
-          width={xMax}
-          height={margin.bottom}
-          numTicks={data.length}
-          xScale={xScale}
-          xBandwidth={xBandwidth}
-          xColorScale={xColorScale}
-          breakdownField={loadedBreakdown ? modelFieldsMap?.get(loadedBreakdown) : undefined}
-          includeThumbnail={includeThumbnail}
-          showPlaceholder={showPlaceholder}
-          focusedKey={focusedSeriesAxisKey}
-          setFocusedKey={setFocusedSeriesAxisKey}
-          openData={openData}
           openMedia={openMedia}
         />
       </div>
 
-      {rightAxisConfigs.slice(0, 1).map((keyGroup) => {
-        return keyGroup.keys?.[0] && yScale[keyGroup.keys?.[0]] ? (
-          <ChartYAxis
-            type={1}
-            key={keyGroup.keys[0]}
-            top={margin.top}
-            left={0}
-            width={margin.right}
-            height={height}
-            axisKeys={keyGroup.keys}
-            focusedXAxisKey={focusedXAxisKey}
-            modelFieldsMap={modelFieldsMap}
-            colorScale={colorScale}
-            settingsModel={settingsModel}
-            scale={yScale[keyGroup.keys[0]]}
-          />
-        ) : null;
-      })}
+      {firstYRightAxisKey &&
+        rightAxisConfigs.map((keyGroup, index) => {
+          return keyGroup.keys?.[0] && yScale[keyGroup.keys?.[0]] ? (
+            <ChartYAxis
+              className={classNames(
+                'absolute right-0 transition-opacity duration-500 delay-100 bg-white',
+                (!focusedRightAxisKeyGroup ? index === 0 : focusedRightAxisKeyGroup === keyGroup)
+                  ? 'opacity-100'
+                  : 'opacity-0'
+              )}
+              type={1}
+              key={keyGroup.keys[0]}
+              top={margin.top}
+              left={0}
+              width={margin.right}
+              height={height - (hasScroll ? scrollSize : 0)}
+              axisKeys={keyGroup.keys}
+              focusedXAxisKey={focusedXAxisKey}
+              modelFieldsMap={modelFieldsMap}
+              colorScale={colorScale}
+              settingsModel={settingsModel}
+              percentage={percentage}
+              scale={yScale[keyGroup.keys[0]]}
+            />
+          ) : null;
+        })}
     </div>
   );
 };

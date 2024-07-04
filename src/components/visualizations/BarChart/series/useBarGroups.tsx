@@ -3,6 +3,7 @@ import { AnyScaleBand } from '@visx/shape/lib/types';
 import getBandwidth from '@visx/shape/lib/util/getBandwidth';
 import { ScaleLinear, ScaleLogarithmic } from 'd3-scale';
 import React, { useMemo } from 'react';
+import { Datum } from '#/src/components/visualizations/LineChart/types';
 import { ColorScale } from '#/src/components/visualizations/utils';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
@@ -32,6 +33,7 @@ export type BarStack = {
 };
 
 export type Bar = {
+  index: number;
   key: string;
   value: number;
   x: number;
@@ -44,6 +46,57 @@ export type Bar = {
 const emptyScaledValue = 2;
 const minScaledValue = 4;
 
+const lineSize = 1;
+
+const scaleValues = (datum: Datum, keys: string[], scale: (val: any) => number, multiplier = 1) => {
+  let lastTotalValue = 0;
+  let lastScaledTotalValue = 0;
+
+  const maxRange = scale.range()[0];
+
+  const scaledValues = keys.reduce<Record<string, { scaledValue: number; diff: number }>>(
+    (acc, key, i) => {
+      const value = datum[key] || 0;
+      const totalValue = lastTotalValue + value * multiplier;
+      const scaledTotalValue = scale(totalValue) || 0;
+      const scaledValue = lastScaledTotalValue - scaledTotalValue;
+
+      const normalizedScaledValue =
+        scaledValue >= maxRange
+          ? maxRange - emptyScaledValue
+          : Math.min(scaledValue, maxRange - minScaledValue);
+
+      const normalizedScaledTotalValue = lastScaledTotalValue + normalizedScaledValue;
+
+      const diff = normalizedScaledValue - scaledValue;
+
+      console.log('bars norm', {
+        scaledValue,
+        maxRange,
+        scaledTotalValue,
+        lastScaledTotalValue,
+        normalizedScaledValue
+      });
+
+      lastTotalValue = totalValue;
+      lastScaledTotalValue = normalizedScaledTotalValue;
+
+      return {
+        ...acc,
+        [key]: {
+          diff,
+          totalValue,
+          scaledValue: normalizedScaledValue,
+          scaledTotalValue: normalizedScaledTotalValue
+        }
+      };
+    },
+    {}
+  );
+
+  return scaledValues;
+};
+
 export const useBarGroups = <Key extends undefined>(props: {
   data: AdBreakdownResult['result'];
   xKey: string;
@@ -55,9 +108,12 @@ export const useBarGroups = <Key extends undefined>(props: {
     string,
     ScaleLinear<string | number, number> | ScaleLogarithmic<string | number, number>
   >;
+  colorScale: ColorScale;
   height: number;
+  relative: boolean;
 }): BarGroup[] => {
-  const { data, keys, keyGroups, xKey, x0Scale, x1Scale, yScale, height } = props;
+  const { data, keys, keyGroups, xKey, x0Scale, x1Scale, yScale, colorScale, height, relative } =
+    props;
 
   const barWidth = getBandwidth(x1Scale);
   const totals = useMemo(
@@ -83,64 +139,63 @@ export const useBarGroups = <Key extends undefined>(props: {
       ),
     [keys, totals, data.length]
   );
-
   const barGroups = useMemo<BarGroup[]>(() => {
-    return data.map((group, i) => {
+    return data.map((datum, i) => {
       const barStacks = keyGroups
         .map((keyGroup, j) => {
-          const barX = x0Scale(group[xKey]) + x1Scale(keyGroup[0]) || 0;
-
           if (!keyGroup[0]) {
             return;
           }
 
-          const extra = keyGroup.reduce((acc, key) => {
-            const value = group[key] || 0;
-            const scaledValue = yScale[key]?.(value) || 0;
+          const barX = x0Scale(datum[xKey]) + x1Scale(keyGroup[0]) || 0;
 
-            return (
-              acc +
-              (value === 0
-                ? emptyScaledValue
-                : Math.max(0, minScaledValue - (height - scaledValue)))
-            );
+          const yTotal = keyGroup.reduce<number>((acc, key) => {
+            const value = datum[key] || 0;
+
+            return acc + value;
           }, 0);
 
+          const scale = yScale[keyGroup[0]];
+          const multiplier = yTotal && relative ? scale.domain()[1] / yTotal : 1;
+
+          const scaledValues = scaleValues(datum, keyGroup, scale, multiplier);
+          const extra = keyGroup.reduce<number>(
+            (acc, key, i) => acc + (scaledValues[key].diff || 0),
+            0
+          );
+          const normalizedScale = scale;
+
+          console.log('bars', datum[xKey], extra, scaledValues);
+
+          const normalizedScaledValues = scaleValues(datum, keyGroup, normalizedScale, multiplier);
+
           let lastY = 0;
-          let lastValue = 0;
-
+          let start = 0;
           const bars = keyGroup.map((key, k) => {
-            const scale = yScale[key];
-            const normalizedScale =
-              scale?.copy?.().range([scale.range()[0] + extra, scale.range()[1]]) || scale;
+            const scaledY = normalizedScaledValues[key].scaledTotalValue || 0;
+            const barHeight = height - normalizedScaledValues[key].scaledValue;
 
-            const value = group[key] || 0;
-            const totalValue = lastValue + value;
-            const scaledY = scale?.(totalValue) || 0;
+            console.log('bars data', {
+              key,
+              prev: scale((start += datum[key] * multiplier)),
+              value: normalizedScaledValues[key],
+              height,
+              lastY,
+              scaledY,
+              barHeight
+            });
 
-            const finalScaledY =
-              height - scaledY < (totalValue === 0 ? emptyScaledValue : minScaledValue)
-                ? height - (totalValue === 0 ? emptyScaledValue : minScaledValue)
-                : normalizedScale?.(totalValue) || 0;
-
-            const barHeight = Math.max(
-              height - finalScaledY - lastY,
-              value === 0 ? emptyScaledValue : minScaledValue
-            );
-            const barExtraHeight = barHeight - (height - finalScaledY);
-
-            const barY = finalScaledY - barExtraHeight - lastY;
-
-            lastY += barHeight;
-            lastValue = totalValue;
+            lastY = scaledY;
 
             return {
-              key: key.replaceAll(' ', '_'),
-              value: group[key] || 0,
+              key: key,
               x: barX,
-              y: barY,
+              y: scaledY,
               width: barWidth,
-              height: barHeight
+              height: barHeight,
+              index: k,
+              value: datum[key] || 0,
+              color: colorScale(key)
             } as Bar;
           });
 
@@ -151,7 +206,7 @@ export const useBarGroups = <Key extends undefined>(props: {
             x: barX,
             y: height - stackHeight,
             key: keyGroup[0].replaceAll(' ', '_'),
-            xKey: group[xKey],
+            xKey: datum[xKey],
             index: j,
             width: barWidth,
             height: stackHeight,
@@ -163,28 +218,40 @@ export const useBarGroups = <Key extends undefined>(props: {
 
       const summary = {
         totals: keys.reduce(
-          (acc, key) => ({ ...acc, [key]: totals[key] && group[key] / totals[key] }),
+          (acc, key) => ({ ...acc, [key]: totals[key] && datum[key] / totals[key] }),
           {}
         ),
         averages: keys.reduce((acc, key) => {
           return {
             ...acc,
-            [key]: averages[key] && (group[key] - averages[key]) / averages[key]
+            [key]: averages[key] && (datum[key] - averages[key]) / averages[key]
           };
         }, {})
       };
 
       return {
         index: i,
-        xKey: group[xKey],
-        key: group[xKey].replaceAll(' ', '_'),
-        x0: x0Scale(group[xKey])!,
+        xKey: datum[xKey],
+        key: datum[xKey],
+        x0: x0Scale(datum[xKey])!,
         width: barWidth,
         summary,
         barStacks
       } as BarGroup;
     });
-  }, [data, keys, keyGroups, xKey, x0Scale, x1Scale, yScale, barWidth, averages, height]);
+  }, [
+    data,
+    keys,
+    keyGroups,
+    xKey,
+    x0Scale,
+    x1Scale,
+    yScale,
+    barWidth,
+    averages,
+    height,
+    colorScale
+  ]);
 
   return barGroups;
 };

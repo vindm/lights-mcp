@@ -1,5 +1,7 @@
 import { TickFormatter } from '@visx/axis';
-import { scaleTime } from '@visx/scale';
+import { scaleLinear, scaleLog, scaleTime } from '@visx/scale';
+import createLinearScale from '@visx/scale/lib/scales/linear';
+import createLogScale from '@visx/scale/lib/scales/log';
 import React, { useCallback, useMemo } from 'react';
 import { ChartAxisGuidelines } from '#/src/components/visualizations/Chart/ChartAxisGuidelines';
 import { ChartYAxis } from '#/src/components/visualizations/Chart/ChartYAxis';
@@ -18,7 +20,8 @@ import { ColorScale } from '#/src/components/visualizations/utils';
 import { useModelFields } from '#/src/hooks/useModelFields';
 import { AxisAssignment, TimeBucket } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
-import { ModelField, ModelFieldType } from '#/src/types/ModelField';
+import { FieldRenderFormat, ModelField, ModelFieldType } from '#/src/types/ModelField';
+import { formatValueShort } from '#/src/utils/format/formatValueShort';
 
 export const LineChartLayout = (
   props: Omit<ChartProps, 'data'> &
@@ -147,26 +150,84 @@ export const LineChartLayout = (
     [xDomain, xMax]
   );
 
-  const yScale = useMemo(() => {
+  const totalByX = data.reduce<Record<string, number>>(
+    (acc, item) => ({
+      ...acc,
+      [item[xKey]]: (acc[item[xKey]] || 0) + item[yKey]
+    }),
+    {}
+  );
+
+  const percentage = true;
+
+  const yScaleBySeries = useMemo<Record<number, any>>(() => {
+    return xDomain.reduce<Record<string, number>>((acc, series) => {
+      const scale = createYScale({
+        calcTotal: stacked,
+        seriesKey: xKey as string,
+        valueKey: yKey as string,
+        xKey: seriesKey,
+        data: data,
+        yMin: hoveredCircleWidth / 2,
+        yMax: yMax - hoveredCircleWidth / 2,
+        axisConfigs: settingsModel.modelValue[AxisAssignment.Y]
+      });
+
+      console.log(
+        'yScaleBySeries',
+        scale.domain(),
+        scale.range(),
+        series,
+        data.filter((d) => d[xKey] === series),
+        data.filter((d) => d[xKey] === series).map((d) => [d[yKey], scale(d[yKey])])
+      );
+
+      // scale.tickFormat((d) => (d / totalByX) * 100);
+
+      return {
+        ...acc,
+        [series]: scale
+      };
+    }, {});
+
     return createYScale({
       calcTotal: stacked,
       seriesKey: xKey as string,
       valueKey: yKey as string,
+      xKey: seriesKey,
       data,
       yMin: hoveredCircleWidth / 2,
       yMax: yMax - hoveredCircleWidth / 2,
       axisConfigs: settingsModel.modelValue[AxisAssignment.Y]
     });
-  }, [stacked, xKey, yKey, data, yMax, leftAxisSettings.keys, leftAxisSettings.scale]);
+  }, [stacked, xDomain, xKey, yKey, data, yMax, leftAxisSettings.keys, leftAxisSettings.scale]);
 
   const firstMeasurementLabel = measurementOptions?.find((it) => it.value === yKey)?.label || '';
 
   const tickFormat = useCallback(
-    ((v) =>
-      yKey &&
-      axisTickFormat(yKey, v, modelFieldsMap, adsAccount?.currency)) as TickFormatter<unknown>,
+    (v) => {
+      return (
+        yKey &&
+        (percentage
+          ? formatValueShort(v / 100, FieldRenderFormat.PERCENTAGE, adsAccount?.currency)
+          : axisTickFormat(yKey, v, modelFieldsMap, adsAccount?.currency))
+      );
+    },
     [yKey, modelFieldsMap, adsAccount?.currency]
   );
+
+  const logAxisScale = scaleLog({
+    nice: true,
+    round: true,
+    clamp: true,
+    domain: [0.1, 100],
+    range: [yMax - hoveredCircleWidth / 2, hoveredCircleWidth / 2]
+  });
+
+  const axisScale = scaleLinear({
+    domain: [0, 100],
+    range: [yMax - hoveredCircleWidth / 2, hoveredCircleWidth / 2]
+  });
 
   return (
     <div className={'flex w-full h-full overflow-hidden'}>
@@ -176,7 +237,13 @@ export const LineChartLayout = (
           left={margin.left}
           width={margin.left}
           height={height}
-          scale={yScale}
+          scale={
+            percentage
+              ? settingsModel.modelValue[AxisAssignment.Y][0].scale === 'log'
+                ? logAxisScale
+                : axisScale
+              : yScaleBySeries[xDomain[0]]
+          }
           axisKeys={yAxisColumns}
           colorScale={xColorScale}
           showPlaceholder={showPlaceholder}
@@ -207,7 +274,7 @@ export const LineChartLayout = (
             height={yMax}
             rowsWidth={dynamicWidth - hoveredCircleWidth}
             rowsLeft={hoveredCircleWidth / 2}
-            yLeftScale={leftAxisSettings.guidelines && yScale}
+            yLeftScale={leftAxisSettings.guidelines && yScaleBySeries[xDomain[0]]}
             xBottomScale={bottomAxisSettings.guidelines && xScale}
             xBottomNumTicks={xDomain}
           />
@@ -222,7 +289,8 @@ export const LineChartLayout = (
             focusedKey={focusedSeriesAxisKey}
             setFocusedKey={setFocusedSeriesAxisKey}
             xScale={xScale}
-            yScale={yScale}
+            yScaleBySeries={yScaleBySeries}
+            relative={percentage}
             width={dynamicWidth}
             height={yMax}
             colorScale={colorScale}

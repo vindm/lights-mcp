@@ -1,5 +1,6 @@
 import React from 'react';
 import { generatePlaceholderItems } from '#/src/components/AdCreativeInsights/generatePlaceholderItems';
+import { useModelFields } from '#/src/hooks/useModelFields';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import type { AdCreative } from '#/src/types/AdCreative';
 import { ModelField, ModelFieldType } from '#/src/types/ModelField';
@@ -12,7 +13,7 @@ export const AdDetails: React.FC<{
   isLoading?: boolean;
 }> = (props) => {
   const { ad, model } = props;
-  const { modelFields } = model;
+  const { modelFields } = useModelFields(model.modelData.config.adsAccountId);
 
   const isLoading = !(modelFields && ad);
 

@@ -27,7 +27,7 @@ export const MetricsTagsPlaceholder = (props) => (
   </div>
 );
 
-export const MetricsTags = React.memo((props: MeasurementTagsProps) => {
+export const MetricsTags = React.memo((props: TagGroupProps & MeasurementTagsProps) => {
   const {
     value: initialValue,
     options,
@@ -37,7 +37,7 @@ export const MetricsTags = React.memo((props: MeasurementTagsProps) => {
     tooltipMsg,
     className,
     selectionMode,
-    onSelectionChange
+    ...rest
   } = props;
 
   const [value, setValue] = useState(initialValue);
@@ -82,7 +82,7 @@ export const MetricsTags = React.memo((props: MeasurementTagsProps) => {
       onRemove={onRemove}
       className={classNames(className, 'flex flex-wrap items-start gap-2')}
       selectionMode={selectionMode}
-      onSelectionChange={onSelectionChange}
+      {...rest}
     >
       <TagList className='contents' items={valueAsArray}>
         {(item) => {
@@ -93,6 +93,7 @@ export const MetricsTags = React.memo((props: MeasurementTagsProps) => {
               color='tertiary'
               id={item.value}
               component={Tag}
+              textValue={item.label}
               className={'cursor-default'}
             >
               <MetricLabel
