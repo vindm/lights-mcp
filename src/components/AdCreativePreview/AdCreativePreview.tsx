@@ -37,7 +37,7 @@ export const AdCreativePreview: React.FC<AdCreativeProps> = (props) => {
             <LoaderOverlay
               size={'medium'}
               isInitialLoading={isLoading}
-              isLoading={(isLoading || isMediaLoading) && !isError}
+              isLoading={(isLoading || (assets?.length && isMediaLoading)) && !isError}
               className={'rounded-lg'}
             />
 
@@ -47,7 +47,7 @@ export const AdCreativePreview: React.FC<AdCreativeProps> = (props) => {
                 asset={isLoading ? undefined : asset}
                 width={parent.width}
                 isError={isError}
-                isLoading={isLoading || (assets && isMediaLoading)}
+                isLoading={isLoading || (assets?.length && isMediaLoading)}
                 onLoad={() => setIsMediaLoading(false)}
               />
             ) : format === AdFormat.CREATIVE ? (
@@ -55,7 +55,7 @@ export const AdCreativePreview: React.FC<AdCreativeProps> = (props) => {
                 asset={isLoading ? undefined : asset}
                 width={parent.width}
                 isError={isError}
-                isLoading={isLoading || (assets && isMediaLoading)}
+                isLoading={isLoading || (assets?.length && isMediaLoading)}
                 onLoad={() => setIsMediaLoading(false)}
               />
             ) : null}

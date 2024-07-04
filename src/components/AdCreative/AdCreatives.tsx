@@ -7,7 +7,9 @@ import { AdCreativeSuggestions } from '#/src/components/AdCreativeSuggestions/Ad
 import { ErrorMessage } from '#/src/components/ErrorMessage';
 import DateRangeFilter from '#/src/components/filters/DataRangeFilter/DateRangeFilter';
 import { Failed } from '#/src/components/visualizations/Chart/EmptyChart';
+import { AD_ID_BY_PLATFORM } from '#/src/constants/Platform';
 import { useAdCreativeModel } from '#/src/hooks/useAdCreativeModel';
+import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import { useMetaAssetsQuery } from '#/src/queries/useMetaAssetsQuery';
 import { AdBreakdownSpecs, AdBreakdownSpecsPeriod } from '#/src/types/AdBreakdownModel';
@@ -29,6 +31,9 @@ export const AdCreatives: React.FC<{
 }> = (props) => {
   const { id, disabled, adBreakdownData, modelData, countAdId } = props;
 
+  const adsAccount = useWorkspaceAdsAccount(modelData?.config.adsAccountId);
+  const idAttr = AD_ID_BY_PLATFORM[adsAccount?.type];
+
   const model = useAdCreativeModel({
     id,
     breakdown: modelData?.config.breakdown && adBreakdownData[modelData.config.breakdown],
@@ -48,11 +53,11 @@ export const AdCreatives: React.FC<{
 
   const ads = loadedAds?.result as AdCreative[];
 
-  const [adId, setAdId] = useState<AdCreative['adId'] | undefined>(ads?.[0]?.adId);
+  const [adId, setAdId] = useState<string | undefined>(ads?.[0]?.[idAttr]);
   const [asset, setAsset] = useState<AdCreativeAsset | undefined>(undefined);
   const [view, setView] = useState(AdCreativeInsightType.INSIGHTS);
 
-  const ad = ads?.find((item) => item.adId === adId);
+  const ad = ads?.find((item) => item[idAttr] === adId);
 
   const { data: assets, isFetching: isAssetsLoading } = useMetaAssetsQuery({
     id,
@@ -63,7 +68,7 @@ export const AdCreatives: React.FC<{
 
   useEffect(() => {
     if (ads && !adId) {
-      setAdId(ads[0]?.adId);
+      setAdId(ads[0]?.[idAttr]);
     }
   }, [ads]);
 
@@ -81,7 +86,7 @@ export const AdCreatives: React.FC<{
         <div className={'flex gap-2 items-center flex-wrap'}>
           {countAdId > 1 ? (
             <Skeleton active={!ads?.length || !adId} width={'192px'}>
-              <AdsSelector items={ads} selected={adId} setSelected={setAdId} />
+              <AdsSelector idAttr={idAttr} items={ads} selected={adId} setSelected={setAdId} />
             </Skeleton>
           ) : null}
 
