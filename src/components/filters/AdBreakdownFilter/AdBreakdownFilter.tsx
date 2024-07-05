@@ -11,21 +11,22 @@ import { AdBreakdownFilterLabel } from './AdBreakdownFilterLabel';
 
 export interface AdBreakdownFilterProps extends Omit<DropdownProps, 'children'> {
   disabled?: boolean;
+  adsAccount: AdsAccount;
   adsAccountId?: AdsAccount['id'];
   value?: AdBreakdownSpecsFilter;
   onChange: (value?: AdBreakdownSpecsFilter) => void;
 }
 
 export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = (props) => {
-  const { adsAccountId, disabled, value, onChange, buttonClassName, ...rest } = props;
+  const { adsAccount, disabled, value, onChange, buttonClassName, ...rest } = props;
   const appliedFilters = value?.conditions?.length || 0;
 
   const [isOpen, setIsOpen] = useState(false);
   const [isSubOpen, setIsSubOpen] = useState(false);
 
   const selectedLabel = useMemo(
-    () => <AdBreakdownFilterLabel adsAccountId={adsAccountId} value={value} />,
-    [adsAccountId, value]
+    () => <AdBreakdownFilterLabel adsAccount={adsAccount} value={value} />,
+    [adsAccount, value]
   );
   const withResetBtn = appliedFilters > 0 && !disabled;
 
@@ -61,7 +62,7 @@ export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = (props) => {
       >
         <AdBreakdownFilterForm
           value={value}
-          adsAccountId={adsAccountId}
+          adsAccountId={adsAccount.id}
           isOpen={isOpen}
           setIsOpen={setIsOpen}
           setIsSubOpen={setIsSubOpen}

@@ -1,5 +1,6 @@
 import React from 'react';
 import { useFilterConditionsLabels } from '#/src/components/filters/AdBreakdownFilter/AdBreakdownFilterLabel';
+import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import { DimensionValueRuleFilterConditionLabel } from './DimensionValue/DimensionValueRuleFiltersLabel';
@@ -10,9 +11,10 @@ export const DimensionsListItemFilters: React.FC<{
 }> = (props) => {
   const { filters, adsAccountId } = props;
 
-  const { operator, rules, colorScale } = useFilterConditionsLabels({
+  const adsAccount = useWorkspaceAdsAccount(adsAccountId) as AdsAccount;
+  const { rules, colorScale } = useFilterConditionsLabels({
     value: filters,
-    adsAccountId
+    adsAccount
   });
 
   return (
