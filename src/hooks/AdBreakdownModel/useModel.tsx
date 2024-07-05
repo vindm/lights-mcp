@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { Dispatch, SetStateAction, useCallback, useEffect, useMemo } from 'react';
 import {
   getCustomDimensionFields,
@@ -11,6 +12,7 @@ import {
   getVisualizationAxisColumns
 } from '#/src/hooks/AdBreakdownModel/visualization/axisColumns';
 import { useModelFields } from '#/src/hooks/useModelFields';
+import { getContentItemByPublicKeyQueryKey } from '#/src/queries/useContentItemByPublicKeyQuery';
 import {
   AdBreakdownModel,
   AdBreakdownModelSetters,
@@ -20,6 +22,7 @@ import {
 import { AdsAccount } from '#/src/types/AdsAccount';
 import type { ChartType } from '#/src/types/ChartType';
 import type { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
+import { ContentItemByPublicKey } from '#/src/types/ContentItem';
 import { createModel } from './createModel';
 import { getVisualizationColumns, shouldIncludeThumbnail } from './utils/index';
 
@@ -60,9 +63,14 @@ export const useModel = (props: {
     [value]
   );
 
-  const adsAccount = workspace?.adsAccount?.find(
-    (acc) => acc.id === value.config.adsAccountId
-  ) as AdsAccount;
+  const queryClient = useQueryClient();
+  const publicReport = queryClient.getQueryData<ContentItemByPublicKey>(
+    getContentItemByPublicKeyQueryKey(id)
+  );
+
+  const adsAccount =
+    publicReport?.adAccount ||
+    (workspace?.adsAccount?.find((acc) => acc.id === value.config.adsAccountId) as AdsAccount);
 
   useEffect(() => {
     if (!modelFields) {
