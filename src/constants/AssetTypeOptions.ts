@@ -17,7 +17,7 @@ export const AssetTypeOptions: Record<AdCreativeAssetType, { label: string; icon
     [AdCreativeAssetType.VIDEO]: { label: 'Video', icon: VideoCameraIcon },
     [AdCreativeAssetType.CAROUSEL]: { label: 'Carousel', icon: ViewColumnsIcon },
     [AdCreativeAssetType.MIXED]: { label: 'Mixed', icon: Square3Stack3DIcon },
-    [AdCreativeAssetType.ARTICLE]: { label: 'Mixed', icon: NewspaperIcon },
+    [AdCreativeAssetType.ARTICLE]: { label: 'Article', icon: NewspaperIcon },
     [AdCreativeAssetType.AD_INMAIL]: { label: 'Ad In-mail', icon: ChatBubbleBottomCenterIcon },
     [AdCreativeAssetType.POLL]: { label: 'Poll', icon: ChartBarIcon },
     [AdCreativeAssetType.UNKNOWN]: { label: 'Unknown', icon: QueueListIcon }
