@@ -2,7 +2,15 @@
 import { ChevronDownIcon, PlusIcon } from '@heroicons/react/20/solid';
 import { AnimatePresence } from 'framer-motion';
 import React, { useCallback, useState } from 'react';
-import { Badge, Button, Collapsible, Skeleton, classNames, pluralize } from '#/packages/ui';
+import {
+  Badge,
+  Button,
+  Collapsible,
+  Skeleton,
+  Tooltip,
+  classNames,
+  pluralize
+} from '#/packages/ui';
 import {
   ConnectAdAccountRequest,
   useCreateAdAccounts,
@@ -19,17 +27,22 @@ import { useAdAccountsQuery } from '#/src/queries/useAdAccountsQuery';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import { DataSourcesListItem } from './DataSourcesListItem';
 
+type GroupedAccounts = {
+  [key in Platform]?: AdsAccount[];
+};
+
 export const DataSourcesList = () => {
   const { data: connectedAccounts, isLoading } = useAdAccountsQuery();
   const [deleteModal, setDeleteModal] = useState<AdsAccount | null>(null);
 
-  const groupedAccounts = connectedAccounts?.reduce(
-    (acc, account) => ({
-      ...acc,
-      [account.type]: [...(acc[account.type] || []), account]
-    }),
-    {}
-  );
+  const groupedAccounts: GroupedAccounts =
+    connectedAccounts?.reduce(
+      (acc: GroupedAccounts, account: AdsAccount) => ({
+        ...acc,
+        [account.type]: [...(acc[account.type] || []), account]
+      }),
+      {}
+    ) || {};
 
   const { adModals, setAdModal, adCredsMap, connect } = useAdAccountConnect({
     source: 'data-sources'
@@ -67,7 +80,7 @@ export const DataSourcesList = () => {
         <div className={'flex flex-col gap-y-4'}>
           {[Platform.META, Platform.TIKTOK, Platform.LINKEDIN, Platform.YOUTUBE].map(
             (type, index) => {
-              const group = groupedAccounts?.[type];
+              const group = groupedAccounts?.[type] || [];
 
               return (
                 <DataSourcesGroup
@@ -88,66 +101,100 @@ export const DataSourcesList = () => {
   );
 };
 
-const DataSourcesGroup = (props) => {
+type DataSourcesGroupProps = {
+  index: number;
+  type: Platform;
+  group: AdsAccount[];
+  onConnect: (type: Platform) => void;
+  onDisconnect: (account: AdsAccount) => void;
+  isLoading: boolean;
+};
+
+const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
   const { index, type, group, onConnect, onDisconnect, isLoading } = props;
 
   const [expanded, setExpanded] = useState(true);
-
   const workAdAccountImportQuery = useGetAdAccountsImportStatus();
-
   const platformOptions = usePlatformOptions();
-  const platform = platformOptions.find((platformOption) => platformOption.value === type);
 
+  const platform = platformOptions.find((platformOption) => platformOption.value === type);
   const accountsCount = group?.length || 0;
+  const expandedGroup = accountsCount && expanded;
 
   return (
     <Snippet itemID={type} index={index} className={classNames('border-none overflow-hidden')}>
       <div
         className={classNames(
           'border relative flex justify-between rounded-t rounded-b',
-          group ? 'hover:bg-gray-50' : '',
-          expanded && group ? 'bg-gray-50 rounded-b-none border-b-0' : ''
+          accountsCount ? 'hover:bg-gray-50' : '',
+          expandedGroup ? 'bg-gray-50 rounded-b-none border-b-0' : '',
+          platform?.alpha && platform?.disabled && 'flex-col sm:flex-row'
         )}
       >
-        <div className={'flex sm:flex-1 items-center sm:gap-x-2 md:gap-x-4 py-4 px-2 md:px-4 '}>
+        <div
+          className={'flex sm:flex-1 items-center sm:gap-x-2 md:gap-x-4 py-4 px-2 md:px-4 min-w-48'}
+        >
           <Button
             plain
             color={'neutral'}
             weight={'inline'}
             noBorder
             clickArea
-            isStatic={!group}
+            isStatic={!accountsCount}
             onClick={() => setExpanded((prev) => !prev)}
+            tip={
+              platform?.alpha
+                ? 'You might encounter some bugs. Please use with care and share any feedback!'
+                : undefined
+            }
+            tipProps={
+              platform?.alpha
+                ? {
+                    title: 'Unstable feature',
+                    className: '!max-w-[340px]',
+                    positionStrategy: 'fixed'
+                  }
+                : undefined
+            }
           >
             <div
               className={classNames(
-                expanded && group ? 'mr-4 ml-3 md:ml-1 md:mr-5' : 'mr-3 md:mr-4 ml-2 md:ml-0',
-                'flex items-center justify-center'
+                expandedGroup ? 'mr-4 ml-3 md:ml-1 md:mr-5' : 'mr-3 md:mr-4 ml-2 md:ml-0',
+                'flex items-center justify-center min-w-4'
               )}
             >
-              {expanded && group ? (
+              {expandedGroup ? (
                 <ChevronDownIcon className={'w-4 h-4'} />
               ) : (
                 <img src={platform?.imgSrc} className={'w-6 h-6'} />
               )}
             </div>
-            <span
-              className={'text-sm text-gray-900 font-semibold text-center tracking-wider truncate'}
-            >
+            <span className={'text-sm text-gray-900 font-semibold text-center tracking-wider'}>
               {platform?.label || 'placeholder'}
             </span>
+
+            {platform?.alpha && (
+              <Badge
+                color={'neutral'}
+                type={'rounded'}
+                size={'sm'}
+                className='ml-3 tracking-widest font-bold shadow-none min-w-fit'
+                data-tooltip-id={'alpha-notification'}
+              >
+                ALPHA
+              </Badge>
+            )}
           </Button>
         </div>
 
         <div
           className={classNames(
-            'flex items-center gap-x-4 p-4 border-r border-transparent truncate min-w-20 sm:w-auto flex-0 sm:flex-1',
-            expanded && group ? 'hidden md:inline' : ''
+            'flex items-center gap-x-4 px-4 border-r border-transparent truncate min-w-20 sm:w-auto flex-0 sm:flex-1',
+            expandedGroup ? 'hidden md:inline' : ''
           )}
         >
-          {expanded && group ? null : (
-            // <span className={'text-sm text-gray-500 max-md:hidden'}>Connected</span>
-            <div className={''}>
+          {expandedGroup ? null : (
+            <div>
               <Skeleton active={isLoading}>
                 <span
                   className={classNames(
@@ -167,16 +214,15 @@ const DataSourcesGroup = (props) => {
 
         <div
           className={classNames(
-            'flex  items-center p-4 justify-between w-28 md:w-auto md:basis-2/5 min-w-[330px]',
-            expanded && group ? '' : 'pl-0'
+            'flex items-center flex-wrap p-4 justify-between w-28 md:w-auto md:basis-2/5 sm:min-w-[330px]',
+            expandedGroup ? '' : 'pl-4'
           )}
         >
-          <div />
-
+          <div className={classNames(platform?.alpha && platform?.disabled && 'hidden sm:block')} />
           <Skeleton active={isLoading}>
             {platform?.disabled ? (
               <Badge color={'neutral'}>
-                <span className={'text-xs font-medium '}>Coming soon</span>
+                <span className={'text-xs font-medium'}>Coming soon</span>
               </Badge>
             ) : (
               <Button
