@@ -20,7 +20,7 @@ export const GalleryChart = (
     countAdId,
     width,
     height,
-    disabled,
+    publicMode,
     isDataError,
     isDataEmpty,
     isDataLoading,
@@ -50,7 +50,8 @@ export const GalleryChart = (
     measurementOptions
   } = useVisualizationData({
     model,
-    disabled
+    publicMode,
+    disabled: isDataEmpty || isDataError
   });
 
   const xKey = xAxisColumns?.[0] || loadedBreakdown;
