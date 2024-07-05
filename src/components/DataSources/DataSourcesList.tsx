@@ -1,7 +1,7 @@
 'use client';
 import { ChevronDownIcon, PlusIcon } from '@heroicons/react/20/solid';
 import { AnimatePresence } from 'framer-motion';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import {
   Badge,
   Button,
@@ -121,6 +121,10 @@ const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
   const accountsCount = group?.length || 0;
   const expandedGroup = accountsCount && expanded;
 
+  const [buttonHover, setButtonHover] = useState();
+  const alphaTooltipRef = useRef(null);
+  const soonTooltipRef = useRef(null);
+
   return (
     <Snippet itemID={type} index={index} className={classNames('border-none overflow-hidden')}>
       <div
@@ -158,83 +162,93 @@ const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
             <span className={'text-sm text-gray-900 font-semibold text-center tracking-wider'}>
               {platform?.label || 'placeholder'}
             </span>
-
-            {platform?.alpha && (
-              <>
-                <Tooltip
-                  id={`alpha-notification-${type}`}
-                  title='Unstable data source'
-                  content='You might encounter some bugs while using this data source. Please use with care and share any feedback.'
-                  positionStrategy='fixed'
-                  className='!max-w-[320px] text-left'
-                />
-
-                <Badge
-                  color={'neutral'}
-                  type={'rounded'}
-                  size={'sm'}
-                  className='ml-3 tracking-widest font-bold shadow-none min-w-fit relative z-10'
-                  data-tooltip-id={`alpha-notification-${type}`}
-                  id={`alpha-origin-${type}`}
-                >
-                  ALPHA
-                </Badge>
-              </>
-            )}
           </Button>
         </div>
 
         <div
           className={classNames(
-            'flex items-center gap-x-4 px-4 border-r border-transparent truncate min-w-20 sm:w-auto flex-0 sm:flex-1',
-            expandedGroup ? 'hidden md:inline' : ''
-          )}
-        >
-          {expandedGroup ? null : (
-            <div>
-              <Skeleton active={isLoading}>
-                <span
-                  className={classNames(
-                    'text-xs text-gray-500 font-medium whitespace-nowrap truncate',
-                    accountsCount ? '' : 'italic'
-                  )}
-                >
-                  {accountsCount
-                    ? `${accountsCount} ${pluralize(accountsCount, 'account')}`
-                    : 'No accounts'}
-                  <span className={'hidden md:inline'}> connected</span>
-                </span>
-              </Skeleton>
-            </div>
-          )}
-        </div>
-
-        <div
-          className={classNames(
-            'flex items-center flex-wrap p-4 justify-between w-28 md:w-auto md:basis-2/5 sm:min-w-[330px]',
+            'flex items-center flex-wrap p-4 w-28 md:w-auto md:basis-2/5 sm:min-w-[350px]',
             expandedGroup ? '' : 'pl-4'
           )}
         >
-          <div className={classNames(platform?.alpha && platform?.disabled && 'hidden sm:block')} />
-          <Skeleton active={isLoading}>
-            {platform?.disabled ? (
-              <Badge color={'neutral'}>
-                <span className={'text-xs font-medium'}>Coming soon</span>
+          <div
+            className={classNames(!platform?.alpha && !platform?.disabled && 'hidden sm:block')}
+          />
+          <div
+            className={classNames(
+              'relative flex flex-1 items-center gap-x-8',
+              !platform?.alpha && !platform?.disabled ? 'justify-end' : 'justify-between'
+            )}
+          >
+            {platform?.alpha && (
+              <Badge
+                data-tooltip-id={'alpha-notification-' + type}
+                color={'primary'}
+                type={'rounded'}
+                size={'sm'}
+                className={classNames(
+                  'tracking-widest font-bold shadow-none min-w-fit ',
+                  buttonHover ? 'animate-pulse' : ''
+                )}
+              >
+                ALPHA
               </Badge>
-            ) : (
+            )}
+            {platform?.disabled && (
+              <Badge
+                data-tooltip-id={'soon-notification-' + type}
+                color={'neutral'}
+                type={'rounded'}
+                size={'sm'}
+                className='tracking-widest font-bold shadow-none min-w-fit'
+              >
+                COMING SOON
+              </Badge>
+            )}
+            <Skeleton active={isLoading}>
               <Button
                 color={'secondary'}
                 icon={PlusIcon}
                 onClick={() => onConnect(type)}
+                isDisabled={platform?.disabled}
                 className={'relative z-10'}
-                data-tooltip-id={`alpha-notification-${type}`}
+                onHoverChange={(isHovering) => {
+                  setButtonHover(isHovering);
+
+                  const ref = platform?.alpha
+                    ? alphaTooltipRef
+                    : platform?.disabled
+                      ? soonTooltipRef
+                      : null;
+
+                  isHovering ? ref?.current?.open() : ref?.current?.close();
+                }}
               >
                 <span>
                   Add<span className={'hidden md:inline'}> account</span>
                 </span>
               </Button>
-            )}
-          </Skeleton>
+            </Skeleton>
+          </div>
+          <Tooltip
+            ref={alphaTooltipRef}
+            id={'alpha-notification-' + type}
+            title={'Unstable data source'}
+            className={'!max-w-[340px]'}
+            positionStrategy={'fixed'}
+          >
+            You might encounter some bugs. Please use with care and share any feedback!
+          </Tooltip>
+          <Tooltip
+            ref={soonTooltipRef}
+            id={'soon-notification-' + type}
+            title={'Coming soon'}
+            className={'!max-w-[340px]'}
+            positionStrategy={'fixed'}
+          >
+            We are working hard to bring this feature to you. Implementation is on the way. Stay
+            tuned for updates!
+          </Tooltip>
         </div>
       </div>
 

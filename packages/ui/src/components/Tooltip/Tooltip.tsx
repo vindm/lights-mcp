@@ -6,16 +6,12 @@ export type TooltipProps = ITooltip & {
   title?: React.ReactNode;
 };
 
-export const Tooltip: React.FC<TooltipProps> = ({
-  variant = 'dark',
-  className,
-  children,
-  title,
-  content = children,
-  ...props
-}) =>
-  title || content ? (
+export const Tooltip: React.FC<TooltipProps> = React.forwardRef((props, ref) => {
+  const { variant = 'dark', className, children, title, content = children, ...rest } = props;
+
+  return title || content ? (
     <BaseTooltip
+      ref={ref}
       delayShow={300}
       opacity={0.96}
       className={classNames(
@@ -25,7 +21,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
         },
         className
       )}
-      {...props}
+      {...rest}
     >
       <div className={'space-y-1 max-w-full font-medium'}>
         {typeof title === 'string' ? <TooltipTitle>{title}</TooltipTitle> : title}
@@ -33,6 +29,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
       </div>
     </BaseTooltip>
   ) : null;
+});
 
 export const TooltipTitle: React.FC<React.ComponentProps<'h3'>> = (props) => (
   <h3 className={classNames('truncate text-sm font-semibold text-white', props.className)}>
