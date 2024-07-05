@@ -34,6 +34,7 @@ export const AdCreativesModal: React.FC<{
         <AdCreatives
           id={model.id}
           disabled={disabled}
+          adsAccount={model.adsAccount}
           modelData={modelData}
           adBreakdownData={adBreakdownData}
           countAdId={adBreakdownData?.countAdId || 0}

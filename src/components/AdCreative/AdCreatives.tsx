@@ -6,14 +6,13 @@ import { AdCreativePreview } from '#/src/components/AdCreativePreview/AdCreative
 import { AdCreativeSuggestions } from '#/src/components/AdCreativeSuggestions/AdCreativeSuggestions';
 import { ErrorMessage } from '#/src/components/ErrorMessage';
 import DateRangeFilter from '#/src/components/filters/DataRangeFilter/DateRangeFilter';
-import { Failed } from '#/src/components/visualizations/Chart/EmptyChart';
 import { AD_ID_BY_PLATFORM } from '#/src/constants/Platform';
 import { useAdCreativeModel } from '#/src/hooks/useAdCreativeModel';
-import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import { useMetaAssetsQuery } from '#/src/queries/useMetaAssetsQuery';
 import { AdBreakdownSpecs, AdBreakdownSpecsPeriod } from '#/src/types/AdBreakdownModel';
 import { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import { ChartType } from '#/src/types/ChartType';
 import type { ContentItem } from '#/src/types/ContentItem';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
@@ -26,20 +25,21 @@ export const AdCreatives: React.FC<{
   id: ContentItem['id'];
   disabled?: boolean;
   adBreakdownData: any;
+  adsAccount: AdsAccount;
   modelData: AdBreakdownSpecs;
   countAdId: number;
 }> = (props) => {
-  const { id, disabled, adBreakdownData, modelData, countAdId } = props;
-
-  const adsAccount = useWorkspaceAdsAccount(modelData?.config.adsAccountId);
-  const idAttr = AD_ID_BY_PLATFORM[adsAccount?.type];
+  const { id, disabled, adsAccount, adBreakdownData, modelData, countAdId } = props;
 
   const model = useAdCreativeModel({
     id,
+    adsAccount,
     breakdown: modelData?.config.breakdown && adBreakdownData[modelData.config.breakdown],
     modelData,
     assetType: adBreakdownData?.assetType
   });
+
+  const idAttr = AD_ID_BY_PLATFORM[adsAccount?.type];
 
   const {
     data: loadedAds,

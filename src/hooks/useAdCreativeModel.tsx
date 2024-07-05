@@ -5,7 +5,6 @@ import {
 } from '#/src/components/filters/AdBreakdownFilter/useAdBreakdownFilters';
 import { AD_ID_BY_PLATFORM } from '#/src/constants/Platform';
 import { useModelFields } from '#/src/hooks/useModelFields';
-import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import type {
   AdBreakdownModel,
   AdBreakdownSpecs,
@@ -14,6 +13,7 @@ import type {
 } from '#/src/types/AdBreakdownModel';
 import type { AdCreative } from '#/src/types/AdCreative';
 import { AdCreativeAssetType } from '#/src/types/AdCreative';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 import type { ContentItem } from '#/src/types/ContentItem';
@@ -57,12 +57,13 @@ const createAdCreativeModelSpecs = (
 
 export const useAdCreativeModel = (props: {
   id: ContentItem['id'];
+  adsAccount: AdsAccount;
   breakdown?: Breakdown;
   modelData?: AdBreakdownSpecs;
   assetType?: AdCreative['assetType'];
 }): AdBreakdownModel => {
-  const { id, breakdown, modelData, assetType } = props;
-  const adsAccount = useWorkspaceAdsAccount(modelData?.config.adsAccountId);
+  const { id, adsAccount, breakdown, modelData, assetType } = props;
+
   const { modelFields } = useModelFields(modelData?.config.adsAccountId);
 
   const input = useMemo<AdBreakdownSpecs | undefined>(

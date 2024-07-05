@@ -1,13 +1,13 @@
 import React, { useMemo, useRef } from 'react';
-import { classNames, MenuKey } from '#/packages/ui';
-import type { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
-import type { ModelField } from '#/src/types/ModelField';
-import type { AdBreakdownModel, AdBreakdownSpecsSort } from '#/src/types/AdBreakdownModel';
-import { AdCreativeAssetType } from '#/src/types/AdCreative';
+import { MenuKey, classNames } from '#/packages/ui';
 import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
+import type { AdBreakdownModel, AdBreakdownSpecsSort } from '#/src/types/AdBreakdownModel';
+import type { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
+import { AdCreativeAssetType } from '#/src/types/AdCreative';
+import type { ModelField } from '#/src/types/ModelField';
+import { Result } from './Result';
 import { useAdsCreativesForSuggestions } from './useAdsCreativesForSuggestions';
 import { useOptimizationMetrics } from './useOptimizationMetrics';
-import { Result } from './Result';
 
 export const AdCreativeSuggestions: React.FC<{
   ad?: AdCreative;
@@ -73,6 +73,7 @@ export const AdCreativeSuggestions: React.FC<{
           isLoading={isAdsFetching}
           metric={metric}
           modelData={model.modelData}
+          adsAccount={model.adsAccount}
           ad={{
             ...ad,
             imageUrl: asset?.type === AdCreativeAssetType.IMAGE ? asset?.source : ad.thumbnailUrl

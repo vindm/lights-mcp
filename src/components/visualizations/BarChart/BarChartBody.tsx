@@ -14,7 +14,6 @@ import { SvgElementProps } from '#/src/components/visualizations/Chart/types';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import { ColorScale } from '#/src/components/visualizations/utils';
 import { useModelFields } from '#/src/hooks/useModelFields';
-import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import { AdsAccount } from '#/src/types/AdsAccount';
 
 export const BarChartBody: React.FC<
@@ -71,7 +70,7 @@ export const BarChartBody: React.FC<
     openData
   } = props;
 
-  const { disableToolTip } = useContext(ChartContext);
+  const { adsAccount, disableToolTip } = useContext(ChartContext);
   const { modelFieldsMap } = useModelFields(adsAccountId);
 
   const barGroups = useBarGroups({
@@ -101,7 +100,6 @@ export const BarChartBody: React.FC<
     setFocusedSeriesAxisKey
   });
 
-  const adsAccount = useWorkspaceAdsAccount(adsAccountId);
   const shouldIncludeThumbnail = seriesKey && modelFieldsMap?.get(seriesKey)?.includeThumbnail;
 
   const focusedBarStack = tooltipData?.barGroup.barStacks.find((stack) =>

@@ -2,9 +2,9 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
 import { useModelFields } from '#/src/hooks/useModelFields';
 import useStreamQueryFn from '#/src/hooks/useStreamQuery';
-import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import type { AdCreative } from '#/src/types/AdCreative';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import { ModelField } from '#/src/types/ModelField';
 import { formatValueFull } from '#/src/utils/format/formatValueFull';
 
@@ -35,15 +35,16 @@ const normalizeAdData = (
 
 export const useAdCreativeSuggestionStreamQuery = (props: {
   modelData: AdBreakdownSpecs;
+  adsAccount: AdsAccount;
   metric?: string;
   ad: AdCreative & { imageUrl?: string };
   refAds: (AdCreative & { imageUrl?: string })[];
   isLoading?: boolean;
 }) => {
-  const { modelData, metric, ad, refAds, isLoading } = props;
+  const { adsAccount, modelData, metric, ad, refAds, isLoading } = props;
 
   const { modelFields, modelFieldsMap } = useModelFields(modelData.config.adsAccountId);
-  const currency = useWorkspaceAdsAccount(modelData.config.adsAccountId)?.currency;
+  const currency = adsAccount.currency;
 
   const selectedField = metric && modelFieldsMap?.get(metric);
 
