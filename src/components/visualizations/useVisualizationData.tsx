@@ -83,11 +83,17 @@ export interface IVisualizationData extends VisualizationState {
 }
 
 export const useVisualizationData = (props: {
-  model: AdBreakdownModel;
   type?: ChartType;
+  model: AdBreakdownModel;
+  publicMode?: boolean;
   disabled?: boolean;
 }): IVisualizationData => {
-  const { model, type = model.modelData.config.selectedVisualization, disabled } = props;
+  const {
+    model,
+    type = model.modelData.config.selectedVisualization,
+    publicMode,
+    disabled
+  } = props;
 
   const prevData = useRef<AdBreakdownResult | undefined>(undefined);
 
@@ -99,16 +105,15 @@ export const useVisualizationData = (props: {
   } = useAdBreakdownResultQuery(model, type, {
     enabled: Boolean(model.modelData.config.selectedRows),
     refetchInterval: !prevData.current || prevData.current.completed ? undefined : 10000,
-    public: disabled
+    public: publicMode
   });
 
-  const loadingRef = useRef(true);
+  const [isProcessing, setIsProcessing] = useState<boolean>(!disabled);
   const [state, setState] = useState<VisualizationState>(() => getState(model, type));
 
   const isEmpty = !prevData?.current?.result?.length;
   const isEmptyFiltered = isEmpty && model.modelData.config.filters?.length > 0;
-  const showPlaceholder =
-    (loadingRef.current || isDataLoading || !state.selectedRows?.length) && isEmpty;
+  const showPlaceholder = (isProcessing || isDataLoading || !state.selectedRows?.length) && isEmpty;
 
   const settingsModel = useChartSettingsModel({
     selectedVisualization: type,
@@ -139,7 +144,7 @@ export const useVisualizationData = (props: {
   );
 
   useEffect(() => {
-    loadingRef.current = true;
+    setIsProcessing(!disabled);
 
     if (data?.result) {
       prevData.current = data;
@@ -147,9 +152,9 @@ export const useVisualizationData = (props: {
       const state = getState(model, type);
 
       setState(state);
-      loadingRef.current = false;
+      setIsProcessing(false);
     }
-  }, [data, model.visualizationConfigHash, type]);
+  }, [data, model.visualizationConfigHash, type, disabled]);
 
   return {
     ...state,
@@ -158,7 +163,7 @@ export const useVisualizationData = (props: {
     isEmpty,
     isEmptyFiltered,
     showPlaceholder,
-    isProcessing: loadingRef.current,
+    isProcessing,
     isLoading: isDataLoading || isWaiting,
     result: data,
     selectedColumns,

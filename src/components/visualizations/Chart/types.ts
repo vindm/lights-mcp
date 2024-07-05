@@ -13,7 +13,7 @@ export type SvgElementProps = {
 
 export interface ChartProps {
   id: string;
-  disabled?: boolean;
+  publicMode?: boolean;
   modelFieldsMap?: ModelFieldsMap;
   measurementOptions?: MetricsDropdownOption[];
 
