@@ -17,6 +17,9 @@ export enum AdCreativeAssetType {
   VIDEO = 'VIDEO',
   CAROUSEL = 'CAROUSEL',
   MIXED = 'MIXED',
+  ARTICLE = 'ARTICLE',
+  AD_INMAIL = 'AD_INMAIL',
+  POLL = 'POLL',
   UNKNOWN = 'UNKNOWN'
 }
 
