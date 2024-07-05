@@ -10,5 +10,6 @@ export enum Platform {
 
 export const AD_ID_BY_PLATFORM = {
   [Platform.META]: Breakdown.AD_ID,
-  [Platform.LINKEDIN]: 'creativeId'
+  [Platform.LINKEDIN]: 'creativeFullId',
+  [Platform.TIKTOK]: Breakdown.AD_ID
 };
