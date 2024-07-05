@@ -11,6 +11,8 @@ import tiktokLogo from '../assets/platforms/tiktok.svg';
 export const usePlatformOptions = () => {
   const isLinkedInEnabled = useFlag('superads.connect.linkedin');
   const isTiktokEnabled = useFlag('superads.connect.tiktok');
+  const isTiktokAlpha = useFlag('superads.connect.tiktok.alpha');
+  const isLinkedInAlpha = useFlag('superads.connect.linkedin.alpha');
 
   return useMemo(
     () => [
@@ -19,13 +21,15 @@ export const usePlatformOptions = () => {
         label: 'TikTok',
         imgSrc: tiktokLogo.src,
         value: Platform.TIKTOK,
-        disabled: !isTiktokEnabled
+        disabled: !isTiktokEnabled,
+        alpha: isTiktokAlpha
       },
       {
         label: 'LinkedIn',
         value: Platform.LINKEDIN,
         imgSrc: linkedinIcon.src,
-        disabled: !isLinkedInEnabled
+        disabled: !isLinkedInEnabled,
+        alpha: isLinkedInAlpha
       },
       {
         label: 'YouTube',
@@ -34,6 +38,6 @@ export const usePlatformOptions = () => {
         disabled: true
       }
     ],
-    [isLinkedInEnabled, isTiktokEnabled]
+    [isLinkedInAlpha, isLinkedInEnabled, isTiktokAlpha, isTiktokEnabled]
   );
 };
