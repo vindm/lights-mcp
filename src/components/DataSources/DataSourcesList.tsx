@@ -211,10 +211,7 @@ const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
                 color={'primary'}
                 type={'rounded'}
                 size={'sm'}
-                className={classNames(
-                  'tracking-widest font-bold shadow-none min-w-fit ',
-                  buttonHover ? 'animate-pulse' : ''
-                )}
+                className={'tracking-widest font-bold shadow-none min-w-fit'}
               >
                 ALPHA
               </Badge>
@@ -225,10 +222,7 @@ const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
                 color={'neutral'}
                 type={'rounded'}
                 size={'sm'}
-                className={classNames(
-                  'tracking-widest font-bold shadow-none min-w-fit ',
-                  buttonHover ? 'animate-pulse' : ''
-                )}
+                className={'tracking-widest font-bold shadow-none min-w-fit'}
               >
                 COMING SOON
               </Badge>
