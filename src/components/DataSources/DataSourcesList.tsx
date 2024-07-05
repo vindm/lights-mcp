@@ -142,20 +142,6 @@ const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
             clickArea
             isStatic={!accountsCount}
             onClick={() => setExpanded((prev) => !prev)}
-            tip={
-              platform?.alpha
-                ? 'You might encounter some bugs. Please use with care and share any feedback!'
-                : undefined
-            }
-            tipProps={
-              platform?.alpha
-                ? {
-                    title: 'Unstable feature',
-                    className: '!max-w-[340px]',
-                    positionStrategy: 'fixed'
-                  }
-                : undefined
-            }
           >
             <div
               className={classNames(
@@ -174,15 +160,26 @@ const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
             </span>
 
             {platform?.alpha && (
-              <Badge
-                color={'neutral'}
-                type={'rounded'}
-                size={'sm'}
-                className='ml-3 tracking-widest font-bold shadow-none min-w-fit'
-                data-tooltip-id={'alpha-notification'}
-              >
-                ALPHA
-              </Badge>
+              <>
+                <Tooltip
+                  id={`alpha-notification-${type}`}
+                  title='Unstable data source'
+                  content='You might encounter some bugs while using this data source. Please use with care and share any feedback.'
+                  positionStrategy='fixed'
+                  className='!max-w-[320px] text-left'
+                />
+
+                <Badge
+                  color={'neutral'}
+                  type={'rounded'}
+                  size={'sm'}
+                  className='ml-3 tracking-widest font-bold shadow-none min-w-fit relative z-10'
+                  data-tooltip-id={`alpha-notification-${type}`}
+                  id={`alpha-origin-${type}`}
+                >
+                  ALPHA
+                </Badge>
+              </>
             )}
           </Button>
         </div>
@@ -230,6 +227,7 @@ const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
                 icon={PlusIcon}
                 onClick={() => onConnect(type)}
                 className={'relative z-10'}
+                data-tooltip-id={`alpha-notification-${type}`}
               >
                 <span>
                   Add<span className={'hidden md:inline'}> account</span>
