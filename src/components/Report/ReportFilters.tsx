@@ -85,7 +85,7 @@ export const ReportFilters: React.FC<{
           <AdBreakdownFilter
             size={'sm'}
             disabled={disabled}
-            adsAccountId={model.modelData.config.adsAccountId}
+            adsAccount={model.adsAccount}
             onChange={handleFiltersChange}
           />
         </Skeleton>
