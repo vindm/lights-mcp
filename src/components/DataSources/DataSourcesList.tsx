@@ -167,6 +167,31 @@ const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
 
         <div
           className={classNames(
+            'flex items-center gap-x-4 px-4 border-r border-transparent truncate min-w-20 sm:w-auto flex-0 sm:flex-1',
+            expandedGroup ? 'hidden md:inline' : ''
+          )}
+        >
+          {expandedGroup ? null : (
+            <div>
+              <Skeleton active={isLoading}>
+                <span
+                  className={classNames(
+                    'text-xs text-gray-500 font-medium whitespace-nowrap truncate',
+                    accountsCount ? '' : 'italic'
+                  )}
+                >
+                  {accountsCount
+                    ? `${accountsCount} ${pluralize(accountsCount, 'account')}`
+                    : 'No accounts'}
+                  <span className={'hidden md:inline'}> connected</span>
+                </span>
+              </Skeleton>
+            </div>
+          )}
+        </div>
+
+        <div
+          className={classNames(
             'flex items-center flex-wrap p-4 w-28 md:w-auto md:basis-2/5 sm:min-w-[350px]',
             expandedGroup ? '' : 'pl-4'
           )}
@@ -200,7 +225,10 @@ const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
                 color={'neutral'}
                 type={'rounded'}
                 size={'sm'}
-                className='tracking-widest font-bold shadow-none min-w-fit'
+                className={classNames(
+                  'tracking-widest font-bold shadow-none min-w-fit ',
+                  buttonHover ? 'animate-pulse' : ''
+                )}
               >
                 COMING SOON
               </Badge>
