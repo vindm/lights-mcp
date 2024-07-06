@@ -69,13 +69,13 @@ export const Table: React.FC<{
   selectedColumns: UseSelectedColumnsState[0];
   setSelectedColumns: UseSelectedColumnsState[1];
   selectedVisualization: AdBreakdownSpecs['config']['selectedVisualization'];
-  placeholderData: AdBreakdownResult['result'];
   paginationMeta?: PaginationMeta;
   onPaginationChange: OnChangeFn<TablePaginationState>;
   sortConfig: SortingState;
   onSortChange: OnChangeFn<SortingState>;
   disabled?: boolean;
   isLoading: boolean;
+  data?: AdBreakdownResult['result'];
   queryResult?: AdBreakdownResult['result'];
   showPlaceholder: boolean;
   showHeaderPlaceholder: boolean;
@@ -97,6 +97,7 @@ export const Table: React.FC<{
     adsAccount,
     scrollToRef,
     modelColumns,
+    data,
     pagination,
     breakdown,
     selectedRows,
@@ -105,7 +106,6 @@ export const Table: React.FC<{
     selectedColumnsLimit,
     selectedVisualization,
     columns,
-    placeholderData,
     sortConfig,
     onSortChange,
     paginationMeta,
@@ -127,8 +127,6 @@ export const Table: React.FC<{
     getAxisFocusedKey,
     setAxisFocusedKey
   } = props;
-
-  const data = (showPlaceholder ? placeholderData : queryResult) || EMPTY_DATA;
 
   const table = useReactTable({
     data,

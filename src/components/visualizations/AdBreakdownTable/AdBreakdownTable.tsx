@@ -150,7 +150,7 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
 
   const isImporting = !isLoading && !isError && !data?.completed;
 
-  const showPlaceholder = !selectedRows || ((isLoading || isImporting) && !data?.result?.length);
+  const showPlaceholder = data?.result?.length ? !selectedRows : isLoading || isImporting;
   const showHeaderPlaceholder = isImporting || (isLoading && !data?.result);
 
   const placeholderData = useMemo(
@@ -176,6 +176,8 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
     return null;
   }
 
+  const finalData = showPlaceholder ? placeholderData : data?.result;
+
   return (
     <Table
       id={id}
@@ -184,8 +186,7 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
       breakdown={breakdown}
       adsAccount={adsAccount}
       modelColumns={modelColumns}
-      queryResult={data?.result}
-      placeholderData={placeholderData}
+      data={finalData}
       sortConfig={sortConfig}
       pagination={pagination}
       paginationMeta={paginationMeta}

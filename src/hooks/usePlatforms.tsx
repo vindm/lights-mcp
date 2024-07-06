@@ -5,6 +5,8 @@ import { PLATFORM_DECL, Platform } from '#/src/constants/Platform';
 export const usePlatforms = () => {
   const isLinkedInEnabled = useFlag('superads.connect.linkedin');
   const isTiktokEnabled = useFlag('superads.connect.tiktok');
+  const isTiktokAlpha = useFlag('superads.connect.tiktok.alpha');
+  const isLinkedInAlpha = useFlag('superads.connect.linkedin.alpha');
 
   return useMemo(
     () =>
@@ -12,22 +14,26 @@ export const usePlatforms = () => {
         [
           {
             ...PLATFORM_DECL[Platform.META],
-            enabled: true
+            enabled: true,
+            alpha: false
           },
           {
             ...PLATFORM_DECL[Platform.TIKTOK],
-            enabled: isTiktokEnabled
+            enabled: isTiktokEnabled,
+            alpha: isTiktokAlpha
           },
           {
             ...PLATFORM_DECL[Platform.LINKEDIN],
-            enabled: isLinkedInEnabled
+            enabled: isLinkedInEnabled,
+            alpha: isLinkedInAlpha
           },
           {
             ...PLATFORM_DECL[Platform.YOUTUBE],
-            enabled: false
+            enabled: false,
+            alpha: false
           }
         ].map((p) => [p.id, p])
       ),
-    [isLinkedInEnabled, isTiktokEnabled]
+    [isLinkedInEnabled, isLinkedInAlpha, isTiktokEnabled, isTiktokAlpha]
   );
 };

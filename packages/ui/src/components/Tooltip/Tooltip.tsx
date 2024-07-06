@@ -35,7 +35,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
   ) : null;
 
 export const TooltipTitle: React.FC<React.ComponentProps<'h3'>> = (props) => (
-  <h3 className={classNames('truncate text-sm font-semibold', props.className)}>
+  <h3 className={classNames('truncate text-sm font-semibold text-white', props.className)}>
     {props.children}
   </h3>
 );

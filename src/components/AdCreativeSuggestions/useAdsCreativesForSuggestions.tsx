@@ -31,6 +31,7 @@ export const useAdsCreativesForSuggestions = (props: {
 
   const model = useAdCreativeModel({
     id: baseModel.id,
+    adsAccount: baseModel.adsAccount,
     modelData: finalModelData
   });
 

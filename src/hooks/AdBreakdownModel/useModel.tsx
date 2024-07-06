@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { Dispatch, SetStateAction, useEffect, useMemo } from 'react';
 import {
   getCustomDimensionFields,
@@ -5,12 +6,15 @@ import {
 } from '#/src/components/filters/AdBreakdownFilter/useAdBreakdownFilters';
 import { useModelHashes } from '#/src/hooks/AdBreakdownModel/useModelHashes';
 import { useModelFields } from '#/src/hooks/useModelFields';
+import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
+import { getContentItemByPublicKeyQueryKey } from '#/src/queries/useContentItemByPublicKeyQuery';
 import {
   AdBreakdownModel,
   AdBreakdownModelSetters,
   AdBreakdownSpecs
 } from '#/src/types/AdBreakdownModel';
 import type { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
+import { ContentItemByPublicKey } from '#/src/types/ContentItem';
 import { createModel } from './createModel';
 import { shouldIncludeThumbnail } from './utils/index';
 
@@ -33,6 +37,15 @@ export const useModel = (props: {
     value.config.breakdown && shouldIncludeThumbnail(value.config.breakdown, modelFieldsMap)
   );
 
+  const queryClient = useQueryClient();
+  const publicReport = queryClient.getQueryData<ContentItemByPublicKey>(
+    getContentItemByPublicKeyQueryKey(id)
+  );
+
+  const workspaceAdsAccount = useWorkspaceAdsAccount(value.config.adsAccountId);
+  const adsAccount = publicReport?.adAccount || workspaceAdsAccount;
+
+  // Updates breakdown if it's empty once ads account model fields are ready
   useEffect(() => {
     if (!modelFields) {
       return;
@@ -58,8 +71,9 @@ export const useModel = (props: {
       id,
       ...model,
       ...hashes,
+      adsAccount,
       modelData: value,
       includeThumbnail
     };
-  }, [id, model, value]);
+  }, [id, model, value, adsAccount]);
 };

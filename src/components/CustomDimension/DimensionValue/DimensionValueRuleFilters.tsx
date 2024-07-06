@@ -4,6 +4,7 @@ import { Button, Dropdown, DropdownProps, classNames } from '#/packages/ui';
 import { AdBreakdownFilterCondition } from '#/src/components/filters/AdBreakdownFilter/AdBreakdownFilterCondition';
 import { useFilterConditionsLabels } from '#/src/components/filters/AdBreakdownFilter/AdBreakdownFilterLabel';
 import { useAdBreakdownFilters } from '#/src/components/filters/AdBreakdownFilter/useAdBreakdownFilters';
+import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import { DimensionValueRuleFilterConditionLabel } from './DimensionValueRuleFiltersLabel';
@@ -44,7 +45,8 @@ export const DimensionValueRuleFilters: React.FC<
     )
   });
 
-  const { operator, rules, colorScale } = useFilterConditionsLabels({ value, adsAccountId });
+  const adsAccount = useWorkspaceAdsAccount(adsAccountId) as AdsAccount;
+  const { operator, rules, colorScale } = useFilterConditionsLabels({ value, adsAccount });
 
   return (
     <Dropdown

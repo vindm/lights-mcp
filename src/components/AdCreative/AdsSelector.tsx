@@ -12,25 +12,26 @@ import { Thumbnail } from '#/src/components/Thumbnail';
 import { AdCreative } from '#/src/types/AdCreative';
 
 export const AdsSelector: React.FC<{
+  idAttr: string;
   items?: AdCreative[];
   selected?: AdCreative['adId'];
   setSelected: (selected: AdCreative['adId']) => void;
 }> = (props) => {
-  const { items = [], selected, setSelected } = props;
+  const { items = [], idAttr = 'adId', selected, setSelected } = props;
 
   const [open, setOpen] = useState(false);
 
   const options = useMemo(
     () =>
       items.map((item) => ({
-        id: item.adId,
-        searchKey: [item.adName, item.adId].join(' '),
+        id: item[idAttr],
+        searchKey: [item.adName, item[idAttr]].join(' '),
         label: (
           <div className={'flex items-center gap-x-2 pr-8'}>
             <Thumbnail className='h-8 w-8 rounded' src={item.thumbnailUrl} />
             <div className={'flex flex-col gap-y-px py-0.5 items-start'}>
               <span>{item.adName}</span>
-              <span className={'text-xs text-gray-500'}>{item.adId}</span>
+              <span className={'text-xs text-gray-500'}>{item[idAttr]}</span>
             </div>
           </div>
         )
@@ -40,12 +41,12 @@ export const AdsSelector: React.FC<{
 
   const { filter, filteredKeys, onFilterChange } = useMenuSearch(options);
 
-  const selectedItemIndex = items.findIndex((it) => it.adId === selected);
+  const selectedItemIndex = items.findIndex((it) => it[idAttr] === selected);
   const selectedKeys = [selected] as MenuKey[];
 
   useEffect(() => {
     if (!selected) {
-      setSelected(items[0]?.adId);
+      setSelected(items[0]?.[idAttr]);
     }
   }, [items[0]]);
 
@@ -56,7 +57,7 @@ export const AdsSelector: React.FC<{
       color={'tertiary'}
       open={open}
       withChevron
-      label={<DropdownLabel prefix={'Ad id'} label={items?.[selectedItemIndex]?.adId} />}
+      label={<DropdownLabel prefix={'Ad id'} label={items?.[selectedItemIndex]?.[idAttr]} />}
       onOpenChange={setOpen}
     >
       <DropdownMenuSearchField

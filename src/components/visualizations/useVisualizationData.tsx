@@ -97,12 +97,14 @@ export const useVisualizationData = (props: {
   data?: AdBreakdownResult;
   model: AdBreakdownModel;
   type?: ChartType;
+  publicMode?: boolean;
   disabled?: boolean;
 }): IVisualizationData => {
   const {
     data: initialData,
     model,
     type = model.modelData.config.selectedVisualization,
+    publicMode,
     disabled
   } = props;
 
@@ -116,13 +118,11 @@ export const useVisualizationData = (props: {
   } = useAdBreakdownResultQuery(model, type, {
     enabled: Boolean(!initialData && model.modelData.config.selectedRows),
     refetchInterval: !prevDataRef.current || prevDataRef.current.completed ? undefined : 10000,
-    public: disabled
+    public: publicMode
   });
 
-  const loadingRef = useRef<boolean>(true);
-  const [state, setState] = useState<VisualizationState>(() =>
-    getState(model, type, initialData || loadedData)
-  );
+  const [isProcessing, setIsProcessing] = useState<boolean>(!disabled);
+  const [state, setState] = useState<VisualizationState>(() => getState(model, type));
 
   const adsAccount = useWorkspaceAdsAccount(state.adsAccountId);
   const { modelFields, modelFieldsMap } = useModelFields(state.adsAccountId);
@@ -130,8 +130,7 @@ export const useVisualizationData = (props: {
 
   const isEmpty = !prevDataRef?.current?.result?.length;
   const isEmptyFiltered = isEmpty && model.modelData.config.filters?.length > 0;
-  const showPlaceholder =
-    (loadingRef.current || isDataLoading || !state.selectedRows?.length) && isEmpty;
+  const showPlaceholder = (isProcessing || isDataLoading || !state.selectedRows?.length) && isEmpty;
 
   const settingsModel = useChartSettingsModel({
     selectedVisualization: type,
@@ -164,17 +163,17 @@ export const useVisualizationData = (props: {
   useEffect(() => {
     const data = initialData || loadedData;
 
-    loadingRef.current = true;
+    setIsProcessing(!disabled);
 
     if (data?.result) {
       const state = getState(model, type, data);
 
       prevDataRef.current = data;
-      loadingRef.current = false;
 
       setState(state);
+      setIsProcessing(false);
     }
-  }, [initialData, loadedData, model.visualizationConfigHash, type]);
+  }, [initialData, loadedData, model.visualizationConfigHash, type, disabled]);
 
   return {
     ...state,
@@ -182,7 +181,7 @@ export const useVisualizationData = (props: {
     isEmpty,
     isEmptyFiltered,
     showPlaceholder,
-    isProcessing: loadingRef.current,
+    isProcessing,
     isLoading: isDataLoading || isWaiting,
     adsAccount,
     measurementOptions,

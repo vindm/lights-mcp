@@ -3,7 +3,6 @@ import React from 'react';
 import { getDimensionFields } from '#/src/components/filters/AdBreakdownFilter/useAdBreakdownFilters';
 import { accentColorsRange } from '#/src/components/visualizations/Chart/scale/useColorScale';
 import { useModelFields } from '#/src/hooks/useModelFields';
-import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import { FieldRenderFormat } from '#/src/types/ModelField';
@@ -14,12 +13,12 @@ import { NUMERIC_COMPARISON, STRING_COMPARISON } from './enums';
 
 export const useFilterConditionsLabels = (props: {
   value?: AdBreakdownSpecsFilter;
-  adsAccountId?: AdsAccount['id'];
+  adsAccount: AdsAccount;
 }) => {
-  const { value, adsAccountId } = props;
+  const { value, adsAccount } = props;
 
-  const { modelFields } = useModelFields(adsAccountId);
-  const currency = useWorkspaceAdsAccount(adsAccountId)?.currency;
+  const { modelFields } = useModelFields(adsAccount.id);
+  const currency = adsAccount.currency;
 
   const data = value?.conditions?.reduce(
     (acc, condition) => ({
@@ -74,11 +73,11 @@ export const useFilterConditionsLabels = (props: {
 
 export const AdBreakdownFilterLabel: React.FC<{
   value?: AdBreakdownSpecsFilter;
-  adsAccountId?: AdsAccount['id'];
+  adsAccount: AdsAccount;
 }> = (props) => {
-  const { value, adsAccountId } = props;
+  const { value, adsAccount } = props;
 
-  const { operator, rules } = useFilterConditionsLabels({ value, adsAccountId });
+  const { operator, rules } = useFilterConditionsLabels({ value, adsAccount });
 
   const label = (
     <span>

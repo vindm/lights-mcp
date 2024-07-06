@@ -56,7 +56,7 @@ export const ReportVisualizations: React.FC<{
           dataSyncPercentage={data?.percentage}
           width={defWidth}
           height={height}
-          disabled={disabled}
+          publicMode={disabled}
           countAdId={countAdId}
           openData={openData || openMedia}
           openMedia={openMedia}

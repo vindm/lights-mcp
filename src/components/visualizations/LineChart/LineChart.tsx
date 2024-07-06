@@ -21,7 +21,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     openData,
     countAdId,
     stacked,
-    disabled,
+    publicMode,
     isDataEmpty,
     isDataError,
     isDataLoading,
@@ -51,7 +51,8 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     measurementOptions
   } = useVisualizationData({
     model,
-    disabled
+    publicMode,
+    disabled: isDataEmpty || isDataError
   });
 
   const selectedVisualization = model.modelData.config.selectedVisualization;

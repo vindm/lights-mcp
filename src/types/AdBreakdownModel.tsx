@@ -99,7 +99,7 @@ export interface AdBreakdownModel extends AdBreakdownModelSetters {
   adsAccount?: AdsAccount;
   modelData: AdBreakdownSpecs;
   includeThumbnail: boolean;
-  getAxisColumns(axis: AxisAssignment, viz?: ChartType): AdBreakdownSpecsColumn[];
+  // getAxisColumns(axis: AxisAssignment, viz?: ChartType): AdBreakdownSpecsColumn[];
 
   configFiltersHash: number;
   tableConfigHash: number;

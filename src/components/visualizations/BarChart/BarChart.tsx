@@ -23,7 +23,7 @@ export const BarChart = (
     width,
     height,
     stacked,
-    disabled,
+    publicMode,
     openData,
     openMedia
   } = props;
@@ -49,7 +49,8 @@ export const BarChart = (
   } = useVisualizationData({
     data: initialData,
     model,
-    disabled
+    publicMode,
+    disabled: isDataEmpty || isDataError
   });
 
   const { modelData, setChartType } = model;

@@ -71,7 +71,7 @@ export const ReportFilters: React.FC<{
             size={'sm'}
             index={index}
             disabled={disabled}
-            adsAccountId={model.modelData.config.adsAccountId}
+            adsAccount={model.adsAccount}
             value={filter}
             buttonClassName={
               modelValue.config.filters.length === 1 ? 'max-w-[360px]' : 'max-w-[240px]'
@@ -85,7 +85,7 @@ export const ReportFilters: React.FC<{
           <AdBreakdownFilter
             size={'sm'}
             disabled={disabled}
-            adsAccountId={model.modelData.config.adsAccountId}
+            adsAccount={model.adsAccount}
             onChange={handleFiltersChange}
           />
         </Skeleton>
