@@ -1,18 +1,19 @@
 import { Group } from '@visx/group';
 import { AnyScaleBand } from '@visx/shape/lib/types';
 import { ScaleLinear, ScaleLogarithmic } from 'd3-scale';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
 import React, { useCallback, useContext } from 'react';
 import { classNames } from '#/packages/ui';
+import { BarChartLine } from '#/src/components/visualizations/BarChart/BarChartLine';
 import { BarChartSeriesAxisBottom } from '#/src/components/visualizations/BarChart/BarChartSeriesAxisBottom';
 import { BarChartTooltip } from '#/src/components/visualizations/BarChart/BarChartTooltip';
+import { BarGroupOverlay } from '#/src/components/visualizations/BarChart/BarGroupOverlay';
 import { BarLabel } from '#/src/components/visualizations/BarChart/MotionBar';
 import { MotionBarStack } from '#/src/components/visualizations/BarChart/MotionBarStack';
 import { useBarGroups } from '#/src/components/visualizations/BarChart/series/useBarGroups';
 import { useBarsTooltip } from '#/src/components/visualizations/BarChart/useBarsTooltip';
 import { getFieldLabel } from '#/src/components/visualizations/BarChart/utils';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
-import { SvgElementProps } from '#/src/components/visualizations/Chart/types';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import { ColorScale } from '#/src/components/visualizations/utils';
 import { useModelFields } from '#/src/hooks/useModelFields';
@@ -290,64 +291,5 @@ const BarChartSeries = React.memo((props) => {
         {focusedBar ? <BarChartLine top={top} width={width} focusedBar={focusedBar} /> : null}
       </AnimatePresence>
     </svg>
-  );
-});
-
-const BarChartLine = React.memo(
-  (props: { top: number; width: number; focusedBar: { x: number; y: number } }) => {
-    const { top, width, focusedBar } = props;
-
-    return (
-      <motion.line
-        x1={0}
-        x2={width}
-        pointerEvents={'none'}
-        className={classNames('stroke-primary-5/30', 'pointer-events-none')}
-        transition={{
-          duration: 0.5,
-          delay: 0.3
-        }}
-        initial={{
-          y1: focusedBar.y + top,
-          y2: focusedBar.y + top,
-          opacity: 0
-        }}
-        exit={{
-          y1: focusedBar.y + top + 50,
-          y2: focusedBar.y + top + 50,
-          opacity: 0
-        }}
-        animate={{
-          y1: focusedBar.y + top,
-          y2: focusedBar.y + top,
-          opacity: 1
-        }}
-      />
-    );
-  }
-);
-
-const BarGroupOverlay: React.FC<
-  SvgElementProps & {
-    focused?: boolean;
-  }
-> = React.memo((props) => {
-  const { width, height, left, top, focused } = props;
-
-  return (
-    <rect
-      x={left}
-      y={top}
-      width={width}
-      height={height}
-      strokeLinecap={'round'}
-      strokeLinejoin={'round'}
-      pointerEvents={'none'}
-      className={classNames(
-        'fill-transparent opacity-60 transition-all pointer-events-none',
-        focused ? 'fill-gray-100' : 'hover:fill-gray-100',
-        focused ? 'stroke-neutral-2 stroke-[0_1px]' : 'hover:stroke-neutral-2 hover:stroke-[0_1px]'
-      )}
-    />
   );
 });

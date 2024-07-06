@@ -3,7 +3,6 @@ import { generatePlaceholderItems } from '#/src/components/AdCreativeInsights/ge
 import { InsightsMetricsList } from '#/src/components/AdCreativeInsights/InsightsMetricsList';
 import { InsightsSection } from '#/src/components/AdCreativeInsights/InsightsSection';
 import { useModelFields } from '#/src/hooks/useModelFields';
-import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { AdCreative, AdCreativeAssetType } from '#/src/types/AdCreative';
 import { ModelFieldType } from '#/src/types/ModelField';
@@ -14,13 +13,14 @@ export const AdMetrics: React.FC<{
   isLoading?: boolean;
 }> = (props) => {
   const { ad, model, isLoading } = props;
-  const { modelFields } = useModelFields(model.modelData.config.adsAccountId);
-  const adsAccount = useWorkspaceAdsAccount(model.modelData.config.adsAccountId);
+
+  const { adsAccount, modelData } = model;
+  const { modelFields } = useModelFields(modelData.config.adsAccountId);
   const currency = adsAccount?.currency;
 
   const metricsKeys = useMemo(
     () =>
-      model.modelData.columns
+      modelData.columns
         .map((column) => {
           const field = modelFields?.find((field) => field.propertyName === column.propertyName);
 
@@ -41,7 +41,7 @@ export const AdMetrics: React.FC<{
           };
         })
         .filter(Boolean),
-    [ad, model.modelData.columns, modelFields]
+    [ad, modelData.columns, modelFields]
   );
 
   const loading = !(modelFields && ad) || isLoading;

@@ -3,6 +3,7 @@ import { ScaleLinear, ScaleLogarithmic } from 'd3-scale';
 import React, { useCallback, useMemo } from 'react';
 import { classNames } from '#/packages/ui';
 import { BarChartBody } from '#/src/components/visualizations/BarChart/BarChartBody';
+import { calcBottomBarLayout } from '#/src/components/visualizations/BarChart/BarChartSeriesAxisBottom';
 import { usePlaceholder } from '#/src/components/visualizations/BarChart/usePlaceholder';
 import {
   calculateDynamicWidth,
@@ -125,11 +126,6 @@ export const BarChartLayout = (
     calculateDynamicWidth(data?.length, barKeyGroups.length, width - margin.left - margin.right) +
     offset * 2;
 
-  console.log({
-    xMax,
-    width
-  });
-
   const xScale = useMemo(
     () =>
       scaleBand<string>({
@@ -142,21 +138,19 @@ export const BarChartLayout = (
 
   const xBandwidth = xScale.bandwidth();
 
-  const textSize = 15;
-  const spaceSize = 0;
-  const scrollSize = 30;
-  const thumbnailSize = Math.min(36, xBandwidth * 0.75);
-
   const isVertical = xBandwidth < 50 || !includeThumbnail;
-  const hasScroll = xMax > width;
+  const hasScroll = xMax - margin.left - margin.right > width;
 
-  console.log(xMax, width, thumbnailSize);
+  console.log(hasScroll);
 
-  margin.bottom =
-    8 +
-    (!isVertical && includeThumbnail ? thumbnailSize + 10 + spaceSize : 0) +
-    (isVertical ? 85 : (textSize + spaceSize) * 2 + 8) +
-    (hasScroll ? scrollSize : 0);
+  margin.bottom = calcBottomBarLayout({
+    xBandwidth,
+    isVertical,
+    hasImage: includeThumbnail,
+    hasTitle: true,
+    hasSubTitle: ![Breakdown.AD_ID, Breakdown.CREATIVE_ID].includes(loadedBreakdown),
+    hasScroll
+  }).barSize;
 
   const yMax = height - margin.top - margin.bottom;
 
@@ -175,7 +169,9 @@ export const BarChartLayout = (
       (keys || []).reduce<
         Record<
           string,
-          ScaleLinear<string | number, number> | ScaleLogarithmic<string | number, number>
+          | ScaleLinear<string | number, number>
+          | ScaleLogarithmic<string | number, number>
+          | undefined
         >
       >(
         (acc, k: string) => ({
@@ -328,7 +324,7 @@ export const BarChartLayout = (
               top={margin.top}
               left={0}
               width={margin.right}
-              height={height - (hasScroll ? scrollSize : 0)}
+              height={height}
               axisKeys={keyGroup.keys}
               focusedXAxisKey={focusedXAxisKey}
               modelFieldsMap={modelFieldsMap}

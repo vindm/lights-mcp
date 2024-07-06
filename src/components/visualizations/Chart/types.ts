@@ -1,3 +1,4 @@
+import { ScaleLinear, ScaleLogarithmic } from 'd3-scale';
 import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
@@ -36,3 +37,7 @@ export enum SideScreen {
   CHART = 'chart',
   SETTINGS = 'settings'
 }
+
+export type AnyYScale =
+  | ScaleLinear<string | number, number>
+  | ScaleLogarithmic<string | number, number>;

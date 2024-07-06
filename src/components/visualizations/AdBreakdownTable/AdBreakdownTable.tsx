@@ -11,7 +11,6 @@ import {
   getVisualizationAxisColumns
 } from '#/src/hooks/AdBreakdownModel/visualization/axisColumns';
 import { useModelFields } from '#/src/hooks/useModelFields';
-import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
@@ -65,15 +64,13 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
     openMedia
   } = props;
 
-  const modelData = model.modelData;
+  const { adsAccount, modelData } = model;
   const modelColumns = modelData.columns;
   const selectedRows = modelData.config.selectedRows;
   const selectedVisualization = modelData.config.selectedVisualization;
   const pagination = modelData.pagination;
   const breakdown = modelData.config.breakdown;
   const includeThumbnail = model.includeThumbnail;
-
-  const adsAccount = useWorkspaceAdsAccount(modelData.config.adsAccountId);
 
   const { modelFields, modelFieldsMap } = useModelFields(modelData.config.adsAccountId);
   const measurementOptions = useMemo(() => getMeasurementOptions(modelFields), [modelFields]);

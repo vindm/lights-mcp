@@ -15,7 +15,6 @@ import { createDetailedBreakdownModelSpecs } from '#/src/components/AdBreakdown/
 import DateRangeFilter from '#/src/components/filters/DataRangeFilter/DateRangeFilter';
 import { useAdDetailedBreakdownModel } from '#/src/hooks/useAdDetailedBreakdownModel';
 import { useModelFields } from '#/src/hooks/useModelFields';
-import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import {
   AdBreakdownModel,
   AdBreakdownSpecs,
@@ -90,20 +89,20 @@ const AdBreakdownReportSidebarBody = (props: {
 }) => {
   const { id, disabled, data, model, onClose } = props;
 
-  const adsAccount = useWorkspaceAdsAccount(model.modelData.config.adsAccountId);
+  const { adsAccount, modelData } = model;
   const { modelFields, modelFieldsMap } = useModelFields(adsAccount?.id);
 
   const input = useMemo<AdBreakdownSpecs | null>(() => {
-    return data && model.modelData
+    return data && modelData
       ? createDetailedBreakdownModelSpecs({
           data,
           adsAccount,
-          modelData: model.modelData,
+          modelData,
           modelFields,
           modelFieldsMap
         })
       : null;
-  }, [data, model.modelData, adsAccount, modelFields, modelFieldsMap]);
+  }, [data, modelData, adsAccount, modelFields, modelFieldsMap]);
 
   const subModel = useAdDetailedBreakdownModel(id, input);
 
@@ -112,7 +111,7 @@ const AdBreakdownReportSidebarBody = (props: {
       <SidebarHeader>
         <SidebarHeading>
           <AdBreakdownTitle
-            breakDownField={modelFieldsMap?.get(model.modelData?.config.breakdown)}
+            breakDownField={modelFieldsMap?.get(modelData?.config.breakdown)}
             data={data}
           />
         </SidebarHeading>
