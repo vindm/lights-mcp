@@ -1,7 +1,6 @@
 'use client';
 import { createColumnHelper } from '@tanstack/react-table';
 import React, { useCallback, useMemo } from 'react';
-import { useWhyDidYouUpdate } from '#/packages/ui';
 import { getMetricCardDataFromField } from '#/src/components/metrics/MetricCard';
 import { getMeasurementOptions } from '#/src/components/metrics/utils';
 import { useTablePagination } from '#/src/components/visualizations/AdBreakdownTable/useTablePagination';
@@ -65,9 +64,6 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
     openData,
     openMedia
   } = props;
-
-  useWhyDidYouUpdate('AdBreakdownTable', props);
-  console.time('prepare-AdBreakdownTable');
 
   const modelData = model.modelData;
   const modelColumns = modelData.columns;

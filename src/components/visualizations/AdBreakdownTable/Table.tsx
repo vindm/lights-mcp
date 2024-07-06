@@ -13,8 +13,7 @@ import {
   Tooltip,
   classNames,
   pluralize,
-  useScrollSync,
-  useWhyDidYouUpdate
+  useScrollSync
 } from '#/packages/ui';
 import { MetricCard } from '#/src/components/metrics/MetricCard';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
@@ -128,9 +127,6 @@ export const Table: React.FC<{
     getAxisFocusedKey,
     setAxisFocusedKey
   } = props;
-  console.time('prepare-Table');
-
-  useWhyDidYouUpdate('Table', props);
 
   const data = (showPlaceholder ? placeholderData : queryResult) || EMPTY_DATA;
 

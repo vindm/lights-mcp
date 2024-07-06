@@ -1,10 +1,8 @@
-import { scaleBand, scaleLinear, scaleLog } from '@visx/scale';
+import { scaleBand } from '@visx/scale';
 import { ScaleLinear, ScaleLogarithmic } from 'd3-scale';
 import React, { useCallback, useMemo } from 'react';
-import { classNames, useWhyDidYouUpdate } from '#/packages/ui';
+import { classNames } from '#/packages/ui';
 import { BarChartBody } from '#/src/components/visualizations/BarChart/BarChartBody';
-import { BarChartSeriesAxisBottom } from '#/src/components/visualizations/BarChart/BarChartSeriesAxisBottom';
-import { useBarsTooltip } from '#/src/components/visualizations/BarChart/useBarsTooltip';
 import { usePlaceholder } from '#/src/components/visualizations/BarChart/usePlaceholder';
 import {
   calculateDynamicWidth,
@@ -15,8 +13,6 @@ import { ChartAxisGuidelines } from '#/src/components/visualizations/Chart/Chart
 import { ChartYAxis } from '#/src/components/visualizations/Chart/ChartYAxis';
 import { createYScale } from '#/src/components/visualizations/Chart/scale/createYScale';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
-import { hoveredCircleWidth } from '#/src/components/visualizations/LineChart/useLineChartTooltip';
-import { axisTickFormat } from '#/src/components/visualizations/LineChart/utils';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import { useVisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
 import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
@@ -25,8 +21,6 @@ import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
-import { FieldRenderFormat } from '#/src/types/ModelField';
-import { formatValueShort } from '#/src/utils/format/formatValueShort';
 
 export const BarChartLayout = (
   props: Omit<ChartProps, 'data'> &

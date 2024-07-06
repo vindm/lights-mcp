@@ -4,7 +4,6 @@ import {
   MenuItem as BaseMenuItem,
   MenuItemProps as BaseMenuItemProps
 } from 'react-aria-components';
-import { useWhyDidYouUpdate } from '#/packages/ui';
 import { IMenuItem, MenuSelectionMode } from './types';
 import { classNames } from '../../utils/classNames';
 import { Button, ButtonProps } from '../Button';
@@ -23,9 +22,6 @@ export interface MenuItemProps {
 export const MenuItem: React.FC<MenuItemProps> = (props) => {
   const { item, hidden, selectionMode, size, className } = props;
   const { id, disabled, icon, buttonProps, ...rest } = item;
-
-  console.log('MenuItem');
-  useWhyDidYouUpdate('MenuItem', props);
 
   return (
     <MenuItemContainer

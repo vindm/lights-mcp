@@ -1,11 +1,10 @@
 import { Group } from '@visx/group';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import React from 'react';
-import { classNames, useWhyDidYouUpdate } from '#/packages/ui';
-import { BarLabel, MotionBar } from '#/src/components/visualizations/BarChart/MotionBar';
+import { classNames } from '#/packages/ui';
+import { MotionBar } from '#/src/components/visualizations/BarChart/MotionBar';
 import { MotionBarClipPath } from '#/src/components/visualizations/BarChart/MotionBarClipPath';
 import { Bar } from '#/src/components/visualizations/BarChart/series/useBarGroups';
-import { ColorScale } from '#/src/components/visualizations/utils';
 
 interface MotionBarStackProps {
   id: string;

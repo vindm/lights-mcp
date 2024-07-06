@@ -6,7 +6,6 @@ import { usePageMainSize } from '#/src/components/Page/PageLayout/usePageMainSiz
 import { ReportAccountInfo } from '#/src/components/Report/ReportAccountInfo';
 import { ChartLayout } from '#/src/components/visualizations/Chart/ChartLayout';
 import { useAdBreakdownModel } from '#/src/hooks/AdBreakdownModel/useAdBreakdownModel';
-import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import type { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
@@ -35,11 +34,9 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
 
   const model = useAdBreakdownModel(id, block, updateFunction);
 
-  const modelData = model.modelData;
+  const { adsAccount, modelData } = model;
   const breakdown = modelData.config.breakdown;
   const adsAccountId = modelData.config.adsAccountId;
-
-  const adsAccount = useWorkspaceAdsAccount(adsAccountId);
 
   const [breakdownModalData, setBreakdownModalData] = useState<any | null>(null);
 

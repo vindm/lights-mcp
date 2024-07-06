@@ -1,5 +1,4 @@
-import React, { useContext, useDeferredValue } from 'react';
-import { PageMainSizeContext } from '#/src/components/Page/PageLayout/PageMain';
+import React, { useDeferredValue } from 'react';
 import { AdBreakdownTable } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTable';
 import { BarChart } from '#/src/components/visualizations/BarChart/BarChart';
 import { BarChartStacked } from '#/src/components/visualizations/BarChart/BarChartStacked';
@@ -64,22 +63,22 @@ export const ReportVisualizations: React.FC<{
         />
       )}
 
-      {/*<div className='mt-6 -mr-4 lg:-mr-10 hover:relative z-40'>*/}
-      {/*  <AdBreakdownTable*/}
-      {/*    id={id}*/}
-      {/*    model={model}*/}
-      {/*    data={data}*/}
-      {/*    isError={isError}*/}
-      {/*    isLoading={isLoading}*/}
-      {/*    selectedRowsLimit={selectedRowsLimit}*/}
-      {/*    selectedColumnsLimit={selectedColumnsLimit}*/}
-      {/*    width={defWidth}*/}
-      {/*    disabled={disabled}*/}
-      {/*    countAdId={countAdId}*/}
-      {/*    openData={openData || openMedia}*/}
-      {/*    openMedia={openMedia}*/}
-      {/*  />*/}
-      {/*</div>*/}
+      <div className='mt-6 -mr-4 lg:-mr-10 hover:relative z-40'>
+        <AdBreakdownTable
+          id={id}
+          model={model}
+          data={data}
+          isError={isError}
+          isLoading={isLoading}
+          selectedRowsLimit={selectedRowsLimit}
+          selectedColumnsLimit={selectedColumnsLimit}
+          width={defWidth}
+          disabled={disabled}
+          countAdId={countAdId}
+          openData={openData || openMedia}
+          openMedia={openMedia}
+        />
+      </div>
     </div>
   );
 };

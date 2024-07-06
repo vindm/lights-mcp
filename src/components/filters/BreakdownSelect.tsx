@@ -6,25 +6,27 @@ import { MenuSectionHeader } from '#/packages/ui/src/components/Menu/MenuSection
 import { NavButton } from '#/src/components/NavButton';
 import { useDimensionsOptions } from '#/src/hooks/useDimensionsOptions';
 import { usePlatforms } from '#/src/hooks/usePlatforms';
-import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import { ModelFieldType } from '#/src/types/ModelField';
 
 export const BreakdownSelect = (
-  props: Omit<SelectProps, 'options'> & { adsAccountId?: string }
+  props: Omit<SelectProps, 'options'> & { adsAccount: AdsAccount }
 ) => {
-  const adsAccount = useWorkspaceAdsAccount(props.adsAccountId);
+  const { adsAccount, ...rest } = props;
+
   const platforms = usePlatforms();
-  const dimensionOptions = useDimensionsOptions({ adsAccountId: props.adsAccountId });
+  const adsAccountPlatform = adsAccount?.type;
+  const dimensionOptions = useDimensionsOptions({ adsAccountId: adsAccount.id });
 
   return (
     <Select
       withSearch
       searchPlaceholder={'Search Dimensions'}
       options={dimensionOptions}
-      MenuSectionHeaderComponent={(props) => {
-        const platform = platforms.get(adsAccount?.type);
+      MenuSectionHeaderComponent={(menuSectionHeaderComponentProps) => {
+        const platform = platforms.get(adsAccountPlatform);
 
-        return props.group === ModelFieldType.DIMENSION ? (
+        return menuSectionHeaderComponentProps.group === ModelFieldType.DIMENSION ? (
           <MenuSectionHeader
             group={
               <div className={'flex items-center gap-x-2'}>
@@ -33,7 +35,7 @@ export const BreakdownSelect = (
               </div>
             }
           />
-        ) : props.group === ModelFieldType.CUSTOM_DIMENSION ? (
+        ) : menuSectionHeaderComponentProps.group === ModelFieldType.CUSTOM_DIMENSION ? (
           <MenuSectionHeader
             group={
               <div className={'flex items-center gap-x-2'}>
@@ -43,7 +45,7 @@ export const BreakdownSelect = (
             }
           />
         ) : (
-          <MenuSectionHeader group={props.group} />
+          <MenuSectionHeader group={menuSectionHeaderComponentProps.group} />
         );
       }}
       optionsFooter={
@@ -64,7 +66,7 @@ export const BreakdownSelect = (
           </NavButton>
         </div>
       }
-      {...props}
+      {...rest}
     />
   );
 };

@@ -1,8 +1,8 @@
 import { AxisBottom, TickRendererProps } from '@visx/axis';
 import { Group } from '@visx/group';
 import { AnyScaleBand } from '@visx/shape/lib/types';
-import React, { useDeferredValue, useEffect, useLayoutEffect, useState } from 'react';
-import { classNames, useWhyDidYouUpdate } from '#/packages/ui';
+import React, { useLayoutEffect, useState } from 'react';
+import { classNames } from '#/packages/ui';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
 import {
   SVGLabel,
@@ -78,8 +78,6 @@ export const BarChartSeriesAxisBottom: React.FC<
 
     setUpdating(false);
   });
-
-  useWhyDidYouUpdate('axis', props);
 
   return (
     <svg

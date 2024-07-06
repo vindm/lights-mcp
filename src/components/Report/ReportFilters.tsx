@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState, useTransition } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { MenuKey, Skeleton } from '#/packages/ui';
 import { AdAccountSelect } from '#/src/components/filters/AdAccountSelect';
 import {
@@ -47,7 +47,6 @@ export const ReportFilters: React.FC<{
           isStatic={Boolean(disabled)}
           adAccounts={adAccounts || workspace?.adsAccount}
           value={state.adsAccountId}
-          tip={'Data Source: Superside Ads'}
           onChange={handleAdAccountChange}
         />
       </Skeleton>
@@ -61,7 +60,7 @@ export const ReportFilters: React.FC<{
           label='Group by'
           isStatic={Boolean(disabled)}
           value={state.breakdown}
-          adsAccountId={modelValue.config.adsAccountId}
+          adsAccount={model.adsAccount}
           onChange={handleBreakdownChange}
         />
       </Skeleton>

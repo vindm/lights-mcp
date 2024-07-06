@@ -3,7 +3,7 @@ import { AnyScaleBand } from '@visx/shape/lib/types';
 import { ScaleLinear, ScaleLogarithmic } from 'd3-scale';
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useCallback, useContext } from 'react';
-import { classNames, useWhyDidYouUpdate } from '#/packages/ui';
+import { classNames } from '#/packages/ui';
 import { BarChartSeriesAxisBottom } from '#/src/components/visualizations/BarChart/BarChartSeriesAxisBottom';
 import { BarChartTooltip } from '#/src/components/visualizations/BarChart/BarChartTooltip';
 import { BarLabel } from '#/src/components/visualizations/BarChart/MotionBar';
@@ -203,7 +203,6 @@ const BarChartSeries = React.memo((props) => {
     modelFieldsMap,
     adsAccount
   } = props;
-  useWhyDidYouUpdate('BarChartSeries', props);
 
   return (
     <svg
