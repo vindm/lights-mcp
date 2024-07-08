@@ -1,17 +1,17 @@
-import React from 'react';
-import { Tooltip as BaseTooltip, ITooltip } from 'react-tooltip';
+import React, { LegacyRef, forwardRef } from 'react';
+import { Tooltip as BaseTooltip, ITooltip, TooltipRefProps } from 'react-tooltip';
 import { classNames } from '../../utils/classNames';
 
 export type TooltipProps = ITooltip & {
   title?: React.ReactNode;
 };
 
-export const Tooltip: React.FC<TooltipProps> = React.forwardRef((props, ref) => {
+export const Tooltip: React.FC<TooltipProps> = forwardRef((props, ref) => {
   const { variant = 'dark', className, children, title, content = children, ...rest } = props;
 
   return title || content ? (
     <BaseTooltip
-      ref={ref}
+      ref={ref as LegacyRef<TooltipRefProps>}
       delayShow={300}
       opacity={0.96}
       className={classNames(
@@ -25,7 +25,7 @@ export const Tooltip: React.FC<TooltipProps> = React.forwardRef((props, ref) => 
     >
       <div className={'space-y-1 max-w-full font-medium'}>
         {typeof title === 'string' ? <TooltipTitle>{title}</TooltipTitle> : title}
-        {typeof content === 'string' ? <TooltipBody>{content}</TooltipBody> : content}
+        {typeof content === 'string' ? <TooltipBody>{content}</TooltipBody> : <>{content}</>}
       </div>
     </BaseTooltip>
   ) : null;

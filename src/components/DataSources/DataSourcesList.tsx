@@ -121,7 +121,6 @@ const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
   const accountsCount = group?.length || 0;
   const expandedGroup = accountsCount && expanded;
 
-  const [buttonHover, setButtonHover] = useState();
   const alphaTooltipRef = useRef(null);
   const soonTooltipRef = useRef(null);
 
@@ -129,14 +128,16 @@ const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
     <Snippet itemID={type} index={index} className={classNames('border-none overflow-hidden')}>
       <div
         className={classNames(
-          'border relative flex justify-between rounded-t rounded-b',
+          'border relative flex sm:justify-between rounded-t rounded-b',
           accountsCount ? 'hover:bg-gray-50' : '',
           expandedGroup ? 'bg-gray-50 rounded-b-none border-b-0' : '',
-          platform?.alpha && platform?.disabled && 'flex-col sm:flex-row'
+          platform?.disabled && 'flex-col sm:flex-row'
         )}
       >
         <div
-          className={'flex sm:flex-1 items-center sm:gap-x-2 md:gap-x-4 py-4 px-2 md:px-4 min-w-48'}
+          className={
+            'flex sm:flex-1 items-center sm:gap-x-2 md:gap-x-4 py-4 px-2 md:px-4 sm:min-w-48'
+          }
         >
           <Button
             plain
@@ -192,8 +193,9 @@ const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
 
         <div
           className={classNames(
-            'flex items-center flex-wrap p-4 w-28 md:w-auto md:basis-2/5 sm:min-w-[350px]',
-            expandedGroup ? '' : 'pl-4'
+            'flex items-center flex-wrap p-4 sm:w-28 md:w-auto md:basis-2/5 sm:min-w-[300px]',
+            !expandedGroup && 'pl-4',
+            !platform?.disabled && 'ml-auto'
           )}
         >
           <div
@@ -235,15 +237,14 @@ const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
                 isDisabled={platform?.disabled}
                 className={'relative z-10'}
                 onHoverChange={(isHovering) => {
-                  setButtonHover(isHovering);
-
                   const ref = platform?.alpha
                     ? alphaTooltipRef
                     : platform?.disabled
                       ? soonTooltipRef
                       : null;
+                  const alphaBadge = ref?.current as any;
 
-                  isHovering ? ref?.current?.open() : ref?.current?.close();
+                  isHovering ? alphaBadge?.open() : alphaBadge?.close();
                 }}
               >
                 <span>
