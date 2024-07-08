@@ -2,6 +2,7 @@
 import { ParentSize } from '@visx/responsive';
 import React, { useState } from 'react';
 import { LoaderOverlay, Skeleton } from '#/packages/ui';
+import { Platform } from '#/src/constants/Platform';
 import type { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
 import { AdCreativeFormatSelector } from './AdCreativeFormatSelector';
 import { Creative } from './formats/Creative';
@@ -14,12 +15,17 @@ interface AdCreativeProps {
   assets: AdCreativeAsset[];
   isLoading: boolean;
   onAssetChange: (asset: AdCreativeAsset) => void;
+  platform: Platform;
+  isError?: boolean;
 }
 
 export const AdCreativePreview: React.FC<AdCreativeProps> = (props) => {
-  const { ad, assets, isLoading, isError, onAssetChange } = props;
+  const { ad, assets, isLoading, isError, onAssetChange, platform } = props;
 
-  const [format, setFormat] = useState<AdFormat>(AdFormat.META_FEED);
+  // TODO: Temporary solution, ASAP create previews for other platforms
+  const isMeta = platform === Platform.META;
+
+  const [format, setFormat] = useState<AdFormat>(isMeta ? AdFormat.META_FEED : AdFormat.CREATIVE);
 
   const { asset, isMediaLoading, setIsMediaLoading } = useAdCreativePreview({
     assets,
@@ -61,11 +67,13 @@ export const AdCreativePreview: React.FC<AdCreativeProps> = (props) => {
             ) : null}
           </div>
 
-          <div className={'flex gap-x-2 max-w-full truncate'}>
-            <Skeleton active={isLoading}>
-              <AdCreativeFormatSelector format={format} setFormat={setFormat} />
-            </Skeleton>
-          </div>
+          {isMeta && (
+            <div className={'flex gap-x-2 max-w-full truncate'}>
+              <Skeleton active={isLoading}>
+                <AdCreativeFormatSelector format={format} setFormat={setFormat} />
+              </Skeleton>
+            </div>
+          )}
         </>
       )}
     </ParentSize>
