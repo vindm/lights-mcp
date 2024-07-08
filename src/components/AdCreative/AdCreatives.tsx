@@ -136,6 +136,7 @@ export const AdCreatives: React.FC<{
                   isError={isAdsError}
                   isLoading={isAdsFetching || isAssetsLoading}
                   onAssetChange={setAsset}
+                  platform={adsAccount?.type}
                 />
               </div>
             </div>
