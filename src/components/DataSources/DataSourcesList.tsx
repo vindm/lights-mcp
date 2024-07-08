@@ -215,7 +215,7 @@ const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
                 size={'sm'}
                 className={'tracking-widest font-bold shadow-none min-w-fit'}
               >
-                ALPHA
+                EXPERIMENTAL
               </Badge>
             )}
             {platform?.disabled && (
