@@ -4,7 +4,7 @@ import React from 'react';
 import { classNames } from '#/packages/ui';
 import { MotionBar } from '#/src/components/visualizations/BarChart/MotionBar';
 import { MotionBarClipPath } from '#/src/components/visualizations/BarChart/MotionBarClipPath';
-import { Bar } from '#/src/components/visualizations/BarChart/series/useBarGroups';
+import { Bar } from '#/src/components/visualizations/BarChart/series/types';
 
 interface MotionBarStackProps {
   id: string;
@@ -63,7 +63,11 @@ export const MotionBarStack: React.FC<MotionBarStackProps> = React.memo((props) 
               className={classNames(
                 'transition-opacity',
                 loading ? `animate-pulse` : '',
-                loading || !focusedXAxisKey || focused ? 'opacity-100' : 'opacity-30',
+                loading || !focusedXAxisKey || focused
+                  ? 'opacity-100'
+                  : selected
+                    ? 'opacity-80'
+                    : 'opacity-30',
                 focused ? '[&>:first-child]:stroke-black/20' : '',
                 loading
                   ? null
@@ -72,21 +76,25 @@ export const MotionBarStack: React.FC<MotionBarStackProps> = React.memo((props) 
                     : 'duration-300 delay-300'
               )}
             >
+              {barIndex === 0 ? null : (
+                <MotionBarLine
+                  key={`${id}-${bar.index}-separator`}
+                  bar={bar}
+                  offset={offset}
+                  yMax={yMax}
+                />
+              )}
               <MotionBar
                 key={`${id}-${bar.index}-group-bar`}
                 x={bar.x + offset}
-                y={bar.y}
+                y={bar.y + (barIndex === 0 ? 0 : 1)}
                 width={bar.width - offset * 2}
-                height={bar.height}
+                height={bar.height - (barIndex === 0 ? 0 : 1)}
                 yMax={yMax}
                 index={(index + 1) * (barIndex + 1)}
                 color={bar.color}
                 radius={0}
               />
-
-              {barIndex === 0 ? null : (
-                <MotionBarLine key={`${id}-${bar.index}-separator`} bar={bar} offset={offset} />
-              )}
             </Group>
           );
         })}
@@ -111,7 +119,7 @@ export const MotionBarStack: React.FC<MotionBarStackProps> = React.memo((props) 
 });
 
 const MotionBarLine = React.memo((props) => {
-  const { bar, offset } = props;
+  const { bar, offset, yMax } = props;
 
   return (
     <motion.line
@@ -123,22 +131,22 @@ const MotionBarLine = React.memo((props) => {
         stroke: 'transparent',
         x1: bar.x + offset,
         x2: bar.x + offset + bar.width,
-        y1: bar.y + bar.height,
-        y2: bar.y + bar.height
+        y1: yMax,
+        y2: yMax
       }}
       animate={{
         stroke: 'white',
         x1: bar.x + offset,
         x2: bar.x + offset + bar.width,
-        y1: bar.y + bar.height,
-        y2: bar.y + bar.height
+        y1: bar.y,
+        y2: bar.y
       }}
       exit={{
         stroke: 'transparent',
         x1: bar.x + offset,
         x2: bar.x + offset + bar.width,
-        y1: bar.y + bar.height,
-        y2: bar.y + bar.height
+        y1: yMax,
+        y2: yMax
       }}
     />
   );

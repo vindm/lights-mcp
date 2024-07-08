@@ -2,11 +2,14 @@
 import { AnyScaleBand } from '@visx/shape/lib/types';
 import getBandwidth from '@visx/shape/lib/util/getBandwidth';
 import React, { useMemo } from 'react';
+import { useWhyDidYouUpdate } from '#/packages/ui';
 import { buildBarSeries } from '#/src/components/visualizations/BarChart/series/buildBarSeries';
 import { BarGroup, BarStack } from '#/src/components/visualizations/BarChart/series/types';
 import { useBarsSummary } from '#/src/components/visualizations/BarChart/series/useBarsSummary';
 import { AnyYScale } from '#/src/components/visualizations/Chart/types';
 import { ColorScale } from '#/src/components/visualizations/utils';
+import { AxisConfig } from '#/src/types/AdBreakdownChartSettingsModel';
+import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
 export const useBarGroups = <Key extends undefined>(props: {
@@ -14,14 +17,14 @@ export const useBarGroups = <Key extends undefined>(props: {
   xKey: string;
   keys: string[];
   keyGroups: string[][];
+  relative: boolean;
   x0Scale: AnyScaleBand;
   x1Scale: AnyScaleBand;
   yScale: Record<string, AnyYScale>;
   colorScale: ColorScale;
   height: number;
-  relative: boolean;
 }): BarGroup[] => {
-  const { data, keys, keyGroups, xKey, x0Scale, x1Scale, yScale, colorScale, height, relative } =
+  const { data, keys, keyGroups, relative, xKey, x0Scale, x1Scale, yScale, colorScale, height } =
     props;
 
   const barGroupWidth = getBandwidth(x1Scale);
@@ -42,15 +45,11 @@ export const useBarGroups = <Key extends undefined>(props: {
         x0Scale,
         x1Scale,
         keyGroups,
+        relative,
         width: barGroupWidth,
         height,
         breakdownKey: xKey,
-        colorScale,
-        relative
-      });
-
-      console.log({
-        barStacks
+        colorScale
       });
 
       return {
@@ -67,6 +66,7 @@ export const useBarGroups = <Key extends undefined>(props: {
     data,
     keys,
     keyGroups,
+    relative,
     xKey,
     x0Scale,
     x1Scale,
@@ -76,6 +76,21 @@ export const useBarGroups = <Key extends undefined>(props: {
     height,
     colorScale
   ]);
+
+  useWhyDidYouUpdate('useBArs', {
+    data,
+    keys,
+    keyGroups,
+    relative,
+    xKey,
+    x0Scale,
+    x1Scale,
+    yScale,
+    barGroupWidth,
+    getSummary,
+    height,
+    colorScale
+  });
 
   return barGroups;
 };

@@ -153,7 +153,7 @@ export const MetricLabelIcon: React.FC<{
   return colorScale ? (
     <div
       className={classNames(
-        'inline-block rounded-full transition-all duration-300 delay-50 shrink-0',
+        'inline-block rounded-full transition-all duration-300 delay-50 shrink-0 ',
         `bg-${colorScale(propertyName)}`,
         {
           'w-2 h-2': size === 'xs',

@@ -174,9 +174,16 @@ export const useChartSettingsModel = (props: {
       modelValue: config,
       config: visualizationConfigs[selectedVisualization],
       axesSettings,
-      handleAxisSettingsChange: handleAxisGroupConfigChange
+      handleAxisSettingsChange: handleAxisGroupConfigChange,
+      handleVisualizationConfigChange
     }),
-    [config, selectedVisualization, axesSettings, handleAxisGroupConfigChange]
+    [
+      config,
+      selectedVisualization,
+      axesSettings,
+      handleAxisGroupConfigChange,
+      handleVisualizationConfigChange
+    ]
   );
 };
 

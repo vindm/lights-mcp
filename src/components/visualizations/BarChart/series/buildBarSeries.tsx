@@ -3,6 +3,8 @@ import { scaleSeries } from '#/src/components/visualizations/BarChart/series/sca
 import { Bar, BarStack } from '#/src/components/visualizations/BarChart/series/types';
 import { AnyYScale } from '#/src/components/visualizations/Chart/types';
 import { ColorScale } from '#/src/components/visualizations/utils';
+import { AxisConfig } from '#/src/types/AdBreakdownChartSettingsModel';
+import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
 export const buildBarSeries = (props: {
@@ -13,8 +15,8 @@ export const buildBarSeries = (props: {
   keyGroups: string[][];
   width: number;
   height: number;
-  breakdownKey: string;
   relative: boolean;
+  breakdownKey: string;
   colorScale: ColorScale;
 }) => {
   const {
@@ -23,10 +25,10 @@ export const buildBarSeries = (props: {
     x1Scale,
     yScale,
     keyGroups,
+    relative,
     breakdownKey,
     width,
     height,
-    relative,
     colorScale
   } = props;
 
@@ -45,10 +47,10 @@ export const buildBarSeries = (props: {
       const x: number = (x0Scale(datum[breakdownKey] || 0) || 0) + (x1Scale(keyGroup[0] || 0) || 0);
 
       const bars: Bar[] = keyGroup.map<Bar>((key, keyIndex) => ({
-        key: key,
-        index: keyIndex,
+        key,
         x,
         y: series[key].position,
+        index: keyIndex,
         width,
         height: series[key].size,
         value: datum[key] || 0,
@@ -56,7 +58,7 @@ export const buildBarSeries = (props: {
       }));
 
       const stackHeight: number = bars.reduce((acc, bar) => acc + bar.height, 0);
-      const y: number = height - stackHeight;
+      const y = height - stackHeight;
 
       const barStack: BarStack = {
         key: keyGroup[0].replaceAll(' ', '_'),
@@ -67,8 +69,16 @@ export const buildBarSeries = (props: {
         height: stackHeight,
         xKey: datum[breakdownKey],
         value: totalValue,
-        bars
+        bars: bars.map((bar) => ({
+          ...bar,
+          y: bar.y + y
+        }))
       };
+
+      console.log({
+        series,
+        barStack
+      });
 
       return barStack;
     })

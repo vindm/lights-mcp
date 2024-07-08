@@ -17,8 +17,8 @@ export function SVGThumbnail(
   const [loading, setLoading] = useState(Boolean(props.href) || initialLoading);
   const [hoverState, setHoverState] = useState(false);
 
-  const x = props.x - size / 2;
-  const y = props.y - 2;
+  const x = (props.x || 0) - size / 2;
+  const y = props.y || 0;
 
   return (
     <g
@@ -84,33 +84,30 @@ export function SVGThumbnail(
 }
 
 export const SVGLabel = (props) => {
-  const { title, className, loading, updating, width = 0, ...rest } = props;
-
-  const finalWidth = title && !loading ? width * 0.85 : Math.min(width * 0.65, 150);
+  const { title, className, loading, updating, width = 0, textAnchor = 'middle', ...rest } = props;
 
   return !title || loading ? (
     <rect
       {...rest}
-      height={16}
-      width={finalWidth}
+      width={width}
       rx='4'
       ry='4'
-      className={'fill-loader animate-pulse'}
+      className={classNames(className, 'fill-loader animate-pulse')}
       x={rest.x - width / 2}
-      y={rest.y - 10.5}
+      y={rest.y + 1}
     />
   ) : (
     <text
       data-title={title}
-      textAnchor={'middle'}
+      alignmentBaseline='hanging'
       className={classNames(
         'text-xs leading-4 font-medium font-sans  cursor-pointer',
         className,
         updating ? 'opacity-0' : ''
       )}
+      textAnchor={textAnchor}
       {...rest}
-      width={finalWidth}
-      height={16}
+      width={width}
     >
       {title}
     </text>

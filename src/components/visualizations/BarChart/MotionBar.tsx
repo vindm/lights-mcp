@@ -13,7 +13,7 @@ export interface MotionBarProps extends DrawBarProps {
 }
 
 export const MotionBar = React.memo((props: MotionBarProps) => {
-  const { x, y, width, height, color, className, opacity = 1, ...rest } = props;
+  const { x, y, yMax, width, height, color, className, opacity = 1, ...rest } = props;
 
   return (
     <motion.rect
@@ -25,9 +25,9 @@ export const MotionBar = React.memo((props: MotionBarProps) => {
       {...rest}
       initial={{
         x,
-        y: y + height,
+        y: yMax,
         width,
-        height: 0
+        height
       }}
       animate={{
         x,
@@ -37,9 +37,9 @@ export const MotionBar = React.memo((props: MotionBarProps) => {
       }}
       exit={{
         x,
-        y: y + height,
+        y: yMax,
         width: 0,
-        height: 0,
+        height,
         opacity: 0
       }}
     />
@@ -47,7 +47,7 @@ export const MotionBar = React.memo((props: MotionBarProps) => {
 });
 
 export const BarLabel = React.memo(
-  (props: { x: number; y: number; width: number; opacity: number }) => {
+  (props: { x: number; y: number; width: number; opacity: number; children?: React.ReactNode }) => {
     const { x, y, width, opacity = 1 } = props;
 
     return (
@@ -61,7 +61,8 @@ export const BarLabel = React.memo(
         textAnchor='middle'
         pointerEvents={'none'}
         transition={{
-          duration: 0.5
+          duration: 0.5,
+          delay: 0.3
         }}
         initial={{
           x,

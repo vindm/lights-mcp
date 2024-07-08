@@ -1,14 +1,10 @@
+import { TimeoutId } from '@datadog/browser-core';
 import { useTooltip, useTooltipInPortal } from '@visx/tooltip';
 import throttle from 'lodash/throttle';
-import React, { useCallback, useEffect, useMemo, useTransition } from 'react';
-import { BarChartTooltipData } from './BarChartTooltip';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import { BarGroup } from '#/src/components/visualizations/BarChart/series/types';
 
 export const useBarsTooltip = (props) => {
-  const { containerRef } = useTooltipInPortal({
-    scroll: true,
-    detectBounds: true
-  });
-
   const {
     barGroups,
     focusedXAxisKey,
@@ -17,6 +13,17 @@ export const useBarsTooltip = (props) => {
     setFocusedSeriesAxisKey
   } = props;
 
+  const { containerRef } = useTooltipInPortal({
+    scroll: true,
+    detectBounds: true
+  });
+
+  const ref = useRef<HTMLDivElement | null>();
+  const finalContainerRef = (node: HTMLDivElement | null) => {
+    ref.current = node;
+    containerRef(node);
+  };
+
   const {
     showTooltip,
     hideTooltip,
@@ -24,7 +31,7 @@ export const useBarsTooltip = (props) => {
     tooltipData,
     tooltipLeft = 0,
     tooltipTop = 0
-  } = useTooltip<BarChartTooltipData>({
+  } = useTooltip<BarGroup>({
     tooltipOpen: false
   });
 
@@ -55,21 +62,43 @@ export const useBarsTooltip = (props) => {
             tooltipLeft,
             tooltipTop
           });
-        } else if (tooltipOpen) {
+        } else {
           hideTooltip();
         }
       }, 50),
-    [barGroups]
+    [barGroups, hideTooltip]
   );
 
-  const handlePointerLeave = () => {
+  const handlePointerLeave = useCallback(() => {
     hideTooltip();
     setFocusedXAxisKey(null);
     setFocusedSeriesAxisKey(null);
-  };
+  }, [hideTooltip, setFocusedXAxisKey, setFocusedSeriesAxisKey]);
+
+  useEffect(() => {
+    let timer: TimeoutId;
+
+    const check = () => {
+      if (ref?.current?.matches(':hover')) {
+        timer = setTimeout(check, 500);
+      } else {
+        handlePointerLeave();
+      }
+    };
+
+    if (tooltipOpen) {
+      check();
+    }
+
+    return () => {
+      if (timer) {
+        clearTimeout(timer);
+      }
+    };
+  }, [tooltipOpen]);
 
   return {
-    containerRef,
+    containerRef: finalContainerRef,
     showTooltip,
     hideTooltip,
     tooltipOpen,

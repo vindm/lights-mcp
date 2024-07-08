@@ -8,7 +8,6 @@ import { getFieldLabel } from '#/src/components/visualizations/BarChart/utils';
 import { AxisHeader } from '#/src/components/visualizations/Chart/AxisHeader';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { AxisSettingsSection } from '#/src/components/visualizations/Chart/settings/AxisSettings';
-import { hoveredCircleWidth } from '#/src/components/visualizations/LineChart/useLineChartTooltip';
 import {
   ColorScale,
   axisLineClassName,
@@ -77,12 +76,12 @@ export const ChartYAxis: React.FC<
     round: true,
     clamp: true,
     domain: [0.1, 100],
-    range: scale.range()
+    range: scale?.range()
   });
 
   const axisScale = scaleLinear({
     domain: [0, 100],
-    range: scale.range()
+    range: scale?.range()
   });
 
   const finalScale = percentage
@@ -101,60 +100,76 @@ export const ChartYAxis: React.FC<
     [firstFieldKey, modelFieldsMap, adsAccount?.currency, showPlaceholder, percentage]
   ) as TickFormatter<unknown>;
 
-  console.log();
+  const items = (
+    focusedXAxisKey ? [fields.find((field) => field.propertyName === focusedXAxisKey)] : fields
+  ).filter(Boolean);
+
+  const shownItems = items.slice(0, 2);
+  const hiddenItems = items.slice(2);
 
   const label = !fields ? null : (
     // <span className={'min-h-4 truncate'}>{fields.map((field) => field.name).join(', ')}</span>
 
-    <div className={'flex items-center'}>
-      <AnimatePresence>
+    <div className={classNames('flex items-center gap-x-2', type === 1 ? 'flex-row-reverse' : '')}>
+      <div className={'flex flex-1 items-center'}>
         {fields.map((field, i) => (
           <div
             key={field.propertyName}
             className={classNames(
-              'flex items-center transition-all delay-300 duration-300',
+              'flex items-center transition-opacity delay-300 duration-300 relative',
               type === 1 ? 'flex-row-reverse' : '',
               focusedXAxisKey && field.propertyName !== focusedXAxisKey
-                ? 'opacity-30'
-                : 'opacity-100'
+                ? 'opacity-50 z-0'
+                : 'opacity-100 z-10'
             )}
           >
             {columnColorScale ? (
               <MetricLabelIcon
+                size={'xs'}
                 propertyName={field.propertyName}
                 colorScale={columnColorScale}
-                className={classNames('w-2 h-2 border border-white', i === 0 ? '' : '-ml-1')}
+                className={classNames(
+                  'outline outline-white',
+                  type === 0 ? '-mr-[2px]' : '-ml-[2px]'
+                )}
               />
             ) : null}
-
-            <motion.div
-              layout
-              initial={{ width: 0, margin: 0, opacity: 0 }}
-              animate={{
-                width: field.propertyName === focusedXAxisKey ? 'fit-content' : 0,
-                marginLeft: field.propertyName === focusedXAxisKey && type === 0 ? '8px' : 0,
-                marginRight: field.propertyName === focusedXAxisKey && type === 1 ? '8px' : 0,
-                opacity: field.propertyName === focusedXAxisKey ? 100 : 0
-              }}
-              exit={{ width: 0, margin: 0, opacity: 0 }}
-              transition={{
-                delay: 0.3,
-                duration: 0.3
-              }}
-              className={classNames(
-                `truncate group-hover/header:w-fit group-hover/header:${type === 0 ? 'ml-2' : 'mr-2'} group-hover/header:opacity-100`
-              )}
-            >
-              <span className={'text-black'}>{field.name}</span>
-            </motion.div>
           </div>
         ))}
-      </AnimatePresence>
+      </div>
+      <motion.div
+        layout
+        key={[focusedXAxisKey || type, 'label']}
+        initial={{ opacity: 0 }}
+        animate={{
+          opacity: 1
+        }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.5, delay: 0.3 }}
+        className={classNames(
+          `truncate group-hover/header:w-fit group-hover/header:${type === 0 ? 'ml-2' : 'mr-2'} group-hover/header:opacity-100`
+        )}
+      >
+        <span>
+          {[
+            ...shownItems.reduce<string[]>((acc, field) => [...acc, field.name], []),
+            hiddenItems.length ? `and ${hiddenItems.length} more` : ''
+          ]
+            .filter(Boolean)
+            .join(', ')}
+        </span>
+      </motion.div>
     </div>
   );
 
   return (
-    <div className={classNames('relative z-30', className)}>
+    <motion.div
+      className={classNames('relative z-30', className)}
+      transition={{ duration: 0.5, delay: 0.3 }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+    >
       <AxisHeader
         top={top}
         type={type}
@@ -202,7 +217,7 @@ export const ChartYAxis: React.FC<
           {...rest}
         />
       </svg>
-    </div>
+    </motion.div>
   );
 };
 

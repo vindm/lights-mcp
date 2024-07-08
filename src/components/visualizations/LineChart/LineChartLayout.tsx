@@ -1,7 +1,4 @@
-import { TickFormatter } from '@visx/axis';
 import { scaleLinear, scaleLog, scaleTime } from '@visx/scale';
-import createLinearScale from '@visx/scale/lib/scales/linear';
-import createLogScale from '@visx/scale/lib/scales/log';
 import React, { useCallback, useMemo } from 'react';
 import { ChartAxisGuidelines } from '#/src/components/visualizations/Chart/ChartAxisGuidelines';
 import { ChartYAxis } from '#/src/components/visualizations/Chart/ChartYAxis';
@@ -76,9 +73,11 @@ export const LineChartLayout = (
 
   const { modelFieldsMap } = useModelFields(adsAccount?.id);
 
-  const leftAxisSettings = settingsModel.modelValue[AxisAssignment.Y][0] || {};
-  const bottomAxisSettings = settingsModel.modelValue[AxisAssignment.X][0] || {};
-  const seriesAxisSettings = settingsModel.modelValue[AxisAssignment.SERIES][0] || {};
+  const yAxesSettings = settingsModel.modelValue[AxisAssignment.Y];
+
+  const leftAxisSettings = yAxesSettings?.[0] || {};
+  const bottomAxisSettings = settingsModel.modelValue[AxisAssignment.X]?.[0] || {};
+  const seriesAxisSettings = settingsModel.modelValue[AxisAssignment.SERIES]?.[0] || {};
 
   const { breakdownAxisOrientation = width < 640 ? 'horizontal' : 'vertical' } = seriesAxisSettings;
 
@@ -150,16 +149,6 @@ export const LineChartLayout = (
     [xDomain, xMax]
   );
 
-  const totalByX = data.reduce<Record<string, number>>(
-    (acc, item) => ({
-      ...acc,
-      [item[xKey]]: (acc[item[xKey]] || 0) + item[yKey]
-    }),
-    {}
-  );
-
-  const percentage = true;
-
   const yScaleBySeries = useMemo<Record<number, any>>(() => {
     return xDomain.reduce<Record<string, number>>((acc, series) => {
       const scale = createYScale({
@@ -208,12 +197,12 @@ export const LineChartLayout = (
     (v) => {
       return (
         yKey &&
-        (percentage
+        (leftAxisSettings.relative
           ? formatValueShort(v / 100, FieldRenderFormat.PERCENTAGE, adsAccount?.currency)
           : axisTickFormat(yKey, v, modelFieldsMap, adsAccount?.currency))
       );
     },
-    [yKey, modelFieldsMap, adsAccount?.currency]
+    [yKey, modelFieldsMap, adsAccount?.currency, leftAxisSettings.relative]
   );
 
   const logAxisScale = scaleLog({
@@ -238,7 +227,7 @@ export const LineChartLayout = (
           width={margin.left}
           height={height}
           scale={
-            percentage
+            leftAxisSettings.relative
               ? settingsModel.modelValue[AxisAssignment.Y][0].scale === 'log'
                 ? logAxisScale
                 : axisScale
@@ -290,7 +279,7 @@ export const LineChartLayout = (
             setFocusedKey={setFocusedSeriesAxisKey}
             xScale={xScale}
             yScaleBySeries={yScaleBySeries}
-            relative={percentage}
+            relative={leftAxisSettings.relative}
             width={dynamicWidth}
             height={yMax}
             colorScale={colorScale}

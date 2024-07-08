@@ -3,8 +3,8 @@ import React from 'react';
 import { classNames } from '#/packages/ui';
 
 export const BarChartLine = React.memo(
-  (props: { top: number; width: number; focusedBar: { x: number; y: number } }) => {
-    const { top, width, focusedBar } = props;
+  (props: { top?: number; width: number; focusedBar: { x: number; y: number } }) => {
+    const { top = 0, width, focusedBar } = props;
 
     return (
       <motion.line
@@ -27,8 +27,8 @@ export const BarChartLine = React.memo(
           opacity: 0
         }}
         animate={{
-          y1: focusedBar.y + top,
-          y2: focusedBar.y + top,
+          y1: focusedBar.y + top + 1,
+          y2: focusedBar.y + top + 1,
           opacity: 1
         }}
       />

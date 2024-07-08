@@ -40,7 +40,7 @@ export function drawBar(props: DrawBarProps) {
   const finalRadius = Math.min(Math.min(radius, height), width / 3);
 
   return `M${x} ${y + finalRadius}
-           A${finalRadius} ${radius} 0 0 1 ${x + finalRadius} ${y}
+           A${finalRadius} ${finalRadius} 0 0 1 ${x + finalRadius} ${y}
            H${x + width}
            V${y + height}
            H${x}
@@ -53,6 +53,7 @@ export const getKeyGroups = (
   stacked?: boolean
 ) => {
   const configs = Object.values(axisSettings);
+
   const configKeys = configs.map((config) => config.keys || []);
 
   const keyGroups = stacked

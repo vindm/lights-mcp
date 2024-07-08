@@ -2,7 +2,7 @@ import { ScaleLinear, ScaleLogarithmic } from 'd3-scale';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
 const emptyScaledValue = 3;
-const minScaledValue = 5;
+const minScaledValue = 4;
 
 export const scaleSeries = (
   datum: AdBreakdownResult['result'][number],
@@ -15,17 +15,19 @@ export const scaleSeries = (
 
   const scaledValues = keys.reduce<
     Record<string, { size: number; diff: number; position: number }>
-  >((acc, key) => {
+  >((acc, key, index) => {
     const value = datum[key] || 0;
 
     const totalValue = lastTotalValue + value * multiplier;
     const scaledTotalValue = scale(totalValue);
     const scaledValue = lastScaledTotalValue - scaledTotalValue;
-    const size = value <= 0 ? emptyScaledValue : Math.max(scaledValue, minScaledValue);
-    const position = lastScaledTotalValue - size;
+    const size =
+      (value <= 0 ? emptyScaledValue : Math.max(scaledValue, minScaledValue)) +
+      (index === 0 ? 0 : 1);
+    const position = lastScaledTotalValue;
 
     lastTotalValue = totalValue;
-    lastScaledTotalValue = position;
+    lastScaledTotalValue -= size;
 
     return {
       ...acc,
@@ -43,10 +45,11 @@ export const scaleSeries = (
   const finalScaledValues = keys.reduce<
     Record<string, { size: number; diff: number; position: number }>
   >((acc, key, i, keys) => {
-    const finalDiff = diff * (scaledValues[key].size / total);
+    const prev = acc[keys[i - 1]];
+    const finalDiff = scaledValues[key].diff > 0 ? 0 : diff * (scaledValues[key].size / total);
 
-    const size = scaledValues[key].size + finalDiff;
-    const position = (acc[keys[i - 1]]?.position || total + diff) - size;
+    const size = scaledValues[key].size - finalDiff;
+    const position = (prev?.position || 0) + (prev?.size || 0);
 
     return {
       ...acc,

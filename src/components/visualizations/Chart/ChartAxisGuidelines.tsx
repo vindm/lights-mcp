@@ -1,14 +1,27 @@
 import { GridColumns, GridRows } from '@visx/grid';
-import { AnimatePresence, motion } from 'framer-motion';
+import { ScaleBand, ScaleLinear, ScaleLogarithmic } from 'd3-scale';
 import React, { useMemo } from 'react';
-import { classNames } from '#/packages/ui';
 
-export const ChartAxisGuidelines = React.memo((props) => {
+export const ChartAxisGuidelines: React.FC<{
+  width: number;
+  height: number;
+  left?: number;
+  top?: number;
+  yLeftScaleOpacity?: number;
+  yRightScaleOpacity?: number;
+  yLeftScale: ScaleLinear<any, number> | ScaleLogarithmic<any, number>;
+  yRightScale: ScaleLinear<any, number> | ScaleLogarithmic<any, number>;
+  xBottomScale: ScaleBand<string>;
+  xBottomNumTicks?: number;
+  xBottomLeft?: number;
+  rowsWidth?: number;
+  rowsLeft?: number;
+}> = React.memo((props) => {
   const {
     width,
     height,
-    left,
-    top,
+    left = 0,
+    top = 0,
     yLeftScaleOpacity = 1,
     yRightScaleOpacity = 1,
     yLeftScale,
@@ -20,8 +33,8 @@ export const ChartAxisGuidelines = React.memo((props) => {
     rowsLeft = left
   } = props;
 
-  const yLeftTicks = useMemo(() => yLeftScale?.ticks().slice(1), [yLeftScale]);
-  const yRightTicks = useMemo(() => yRightScale?.ticks().slice(1), [yRightScale]);
+  const yLeftTicks = useMemo(() => yLeftScale?.ticks?.().slice(1) || [], [yLeftScale]);
+  const yRightTicks = useMemo(() => yRightScale?.ticks?.().slice(1) || [], [yRightScale]);
 
   return (
     <svg

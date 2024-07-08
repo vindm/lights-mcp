@@ -1,6 +1,6 @@
 'use client';
 import React, { useMemo, useState } from 'react';
-import { LoaderOverlay, Skeleton, classNames } from '#/packages/ui';
+import { LoaderOverlay, Skeleton, classNames, useWhyDidYouUpdate } from '#/packages/ui';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartLayoutSettingButtons } from '#/src/components/visualizations/Chart/ChartLayoutSettingButtons';
 import { ChartLayoutSettings } from '#/src/components/visualizations/Chart/ChartLayoutSettings';
@@ -71,6 +71,8 @@ export const ChartLayout = React.memo((props: ChartLayoutProps) => {
     children,
     ...rest
   } = props;
+
+  useWhyDidYouUpdate('ChartLayout', props);
 
   const [view, setView] = useState<SideScreen | null>(null);
 

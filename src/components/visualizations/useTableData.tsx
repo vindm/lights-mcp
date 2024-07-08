@@ -57,16 +57,13 @@ export const useTableData = (props: {
     );
 
     if (
-      !(model.modelData.config?.selectedRows?.length === 0 && nextSelectedRows.length === 0) &&
-      !(
-        [...nextSelectedRows].sort().join(' | ') ===
-        [...(model.modelData.config?.selectedRows || [])].sort()?.join(' | ')
-      )
+      !(selectedRows?.length === 0 && nextSelectedRows.length === 0) &&
+      !([...nextSelectedRows].sort().join(' | ') === [...(selectedRows || [])].sort()?.join(' | '))
     ) {
       lastResponseItems.current = nextSelectedRows?.join(' | ');
       model.setSelectedRows(nextSelectedRows);
     }
-  }, [data, model.modelData.pagination.pageNumber, selectedRows]);
+  }, [data, model.modelData.pagination.pageNumber]);
 
   return {
     data,

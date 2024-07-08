@@ -1,7 +1,7 @@
 'use client';
-import React from 'react';
-import { usePathname } from 'next/navigation';
 import { Cog8ToothIcon, HomeIcon } from '@heroicons/react/24/outline';
+import { usePathname } from 'next/navigation';
+import React from 'react';
 import MenuItem from '#/src/components/Page/MenuItem';
 import ReportMenu from '#/src/components/ReportMenu/ReportMenu';
 import WorkspaceDropdown from '#/src/components/workspace/WorkspaceDropdown';
@@ -22,9 +22,7 @@ export const SidebarMenu = () => {
         </ul>
         <hr className={'mx-6 mt-6'} />
         <div className={'overflow-hidden flex flex-col'}>
-          <div className={'mt-6 overflow-hidden'}>
-            <ReportMenu />
-          </div>
+          <div className={'mt-6 overflow-hidden'}>{<ReportMenu />}</div>
         </div>
       </nav>
       <div className={'m-6'}>

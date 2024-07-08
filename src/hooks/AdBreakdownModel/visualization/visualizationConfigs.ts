@@ -20,6 +20,7 @@ export type AxisDecl = {
 export type AxisDeclSettings = {
   keys?: boolean | AxisDeclSettingsControlConfig;
   scale?: boolean;
+  relative?: boolean;
   gridlines?: boolean;
   thumbnails?: boolean;
 };
@@ -45,7 +46,8 @@ export const visualizationConfigs: Partial<Record<ChartType, VisualizationConfig
         settings: {
           keys: true,
           scale: true,
-          gridlines: true
+          gridlines: true,
+          relative: true
         },
         min: 0,
         max: 8,
@@ -83,7 +85,8 @@ export const visualizationConfigs: Partial<Record<ChartType, VisualizationConfig
         settings: {
           keys: true,
           scale: true,
-          gridlines: true
+          gridlines: true,
+          relative: true
         },
         min: 0,
         max: 8,
@@ -121,7 +124,8 @@ export const visualizationConfigs: Partial<Record<ChartType, VisualizationConfig
         settings: {
           keys: true,
           scale: true,
-          gridlines: true
+          gridlines: true,
+          relative: true
         },
         min: 0,
         max: 1,
@@ -166,7 +170,8 @@ export const visualizationConfigs: Partial<Record<ChartType, VisualizationConfig
         settings: {
           keys: true,
           scale: true,
-          gridlines: true
+          gridlines: true,
+          relative: true
         },
         min: 0,
         max: 1,

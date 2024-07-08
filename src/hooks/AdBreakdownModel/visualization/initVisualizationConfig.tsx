@@ -120,7 +120,7 @@ export const buildAxisConfig = <T extends AxisConfig[AxisAssignment]>(props: {
         [index++]: axisConfig
       };
     },
-    sides?.reduce((acc, side) => ({ [side]: {} }), {}) as T
+    sides?.reduce((acc, side) => ({ ...acc, [side]: {} }), {}) as T
   );
 
   return nextAxesConfig;

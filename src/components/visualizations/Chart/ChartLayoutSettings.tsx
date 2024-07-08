@@ -1,6 +1,6 @@
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import React, { Dispatch, SetStateAction } from 'react';
-import { Button, classNames } from '#/packages/ui';
+import { Button, classNames, useWhyDidYouUpdate } from '#/packages/ui';
 import { ChartSwitcher } from '#/src/components/visualizations/Chart/ChartSwitcher';
 import { SideScreen } from '#/src/components/visualizations/Chart/types';
 import { ColorScale } from '#/src/components/visualizations/utils';
@@ -33,11 +33,7 @@ export const ChartLayoutSettings: React.FC<{
     setChartType
   } = props;
 
-  console.log({
-    settingsModel,
-    columnColorScale,
-    rowColorScale
-  });
+  useWhyDidYouUpdate('ChartLayoutSettings', props);
 
   return (
     <div

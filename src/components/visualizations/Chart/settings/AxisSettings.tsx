@@ -2,6 +2,7 @@ import React from 'react';
 import { FormField, classNames } from '#/packages/ui';
 import { AxisGridlinesControl } from '#/src/components/visualizations/Chart/settings/controls/AxisGridlinesControl';
 import { AxisKeysControl } from '#/src/components/visualizations/Chart/settings/controls/AxisKeysControl';
+import { AxisRelativeControl } from '#/src/components/visualizations/Chart/settings/controls/AxisRelativeControl';
 import { AxisScaleControl } from '#/src/components/visualizations/Chart/settings/controls/AxisScaleControl';
 import { AxisThumbnailsControl } from '#/src/components/visualizations/Chart/settings/controls/AxisThumbnailsControl';
 import { ColorScale } from '#/src/components/visualizations/utils';
@@ -17,6 +18,7 @@ export const AxesSettings: React.FC<{
 
   return (
     <div className={'divide-y space-y-4'}>
+      <AxisRelativeControl settingsModel={settingsModel} />
       {[AxisAssignment.Y, AxisAssignment.X, AxisAssignment.SERIES].map((axis) => {
         const axisDecl = settingsModel.config.axes[axis];
 

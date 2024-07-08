@@ -65,7 +65,7 @@ export const AxisKeysControl: React.FC<{
           <div className={'flex flex-wrap items-center [&_*]:overflow-visible gap-x-1.5 gap-y-0.5'}>
             {selectedItems.map((item, i) => (
               <span key={item.id} className={'inline-flex items-center truncate [&_*]:truncate'}>
-                <span className={'no-wrap inline-flex items-center gap-x-1.5'}>
+                <span className={'no-wrap inline-flex items-center gap-x-[7px]'}>
                   {item.icon} {item.label}
                 </span>
                 {i === selectedItems.length - 1 ? null : ','}
@@ -76,7 +76,7 @@ export const AxisKeysControl: React.FC<{
           <span className={open ? 'inherit' : 'text-gray-500'}>{'No fields'}</span>
         )
       }
-      buttonClassName={'pl-2'}
+      buttonClassName={'pl-[7px]'}
       useButtonWidth
       size={'sm'}
       disabled={(vizConfig?.max || Infinity) < 2 || finalOptions.length < 2}
