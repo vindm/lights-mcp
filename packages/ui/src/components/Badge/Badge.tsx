@@ -15,10 +15,14 @@ export interface BadgeProps extends ComponentProps<'div'> {
    * @optional
    */
   color?: 'callout' | 'primary' | 'neutral';
+  // TODO: Need types
+  type?: string;
+  // TODO: Need types
+  size?: string;
 }
 
 export const Badge: React.FC<BadgeProps> = (props) => {
-  const { color, ...rest } = props;
+  const { color, type = 'default', size = 'base', ...rest } = props;
 
   return (
     <div
