@@ -113,13 +113,12 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
         <Controller
           name='industryType'
           control={control}
-          defaultValue={'none'}
           render={({ field }) => (
             <Select
               wFull
               color={'default'}
+              placeholder='Please choose the industry'
               options={[
-                { label: 'Please choose the industry', value: 'none', disabled: true },
                 ...Object.entries(IndustryType).map(([key, value]) => ({
                   label: value,
                   value: key
