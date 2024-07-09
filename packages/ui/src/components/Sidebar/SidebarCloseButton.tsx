@@ -1,5 +1,5 @@
 import React from 'react';
-import { ModalCloseButton, ModalCloseButtonProps } from '#/packages/ui';
+import { ModalCloseButton, ModalCloseButtonProps } from '../Modal';
 
 export type SidebarCloseButtonProps = ModalCloseButtonProps;
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { classNames } from '#/packages/ui';
+import { classNames } from '../../utils/classNames';
 
 export interface DropdownLabelProps {
   label: React.ReactNode;

@@ -68,6 +68,7 @@ export const Image: React.FC<ImageProps> = (props) => {
               <div className={'absolute inset-0 backdrop-blur-md'} />
             </div>
           ) : null}
+          {/* @ts-expect-error Types of property 'crossOrigin' are incompatible. */}
           <img
             className={classNames(
               'max-w-none w-full object-cover transition-opacity ',

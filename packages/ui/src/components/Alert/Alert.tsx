@@ -1,14 +1,38 @@
 'use client';
 import { NoSymbolIcon } from '@heroicons/react/20/solid';
 import { motion } from 'framer-motion';
-import React from 'react';
+import React, { ComponentProps } from 'react';
 import { tv } from 'tailwind-variants';
 
-export interface AlertProps extends React.ComponentProps<'div'> {
+export interface AlertProps extends ComponentProps<'div'> {
+  /**
+   * The size of the alert.
+   * @default 'sm'
+   * @optional
+   */
   size?: 'sm' | 'md' | 'lg';
+  /**
+   * The color of the alert.
+   * @default 'callout'
+   * @optional
+   */
   color?: 'neutral' | 'callout';
+  /**
+   * The weight of the alert.
+   * @default 'solid'
+   * @optional
+   */
   weight?: 'outline' | 'ghost' | 'solid';
+  /**
+   * The symbol to display in the alert.
+   * @optional
+   * @default NoSymbolIcon
+   */
   symbol?: React.FC<{ className?: string }>;
+  /**
+   * The content of the alert.
+   * @optional
+   */
   children: React.ReactNode | React.ReactNode[] | string;
 }
 

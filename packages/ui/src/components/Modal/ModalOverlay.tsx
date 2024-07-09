@@ -3,7 +3,7 @@ import {
   ModalOverlay as BaseModalOverlay,
   ModalOverlayProps as BaseModalOverlayProps
 } from 'react-aria-components';
-import { ModalPosition } from '#/packages/ui';
+import { ModalPosition } from './types';
 import { classNames } from '../../utils/classNames';
 
 export type ModalOverlayProps = BaseModalOverlayProps & {

@@ -1,5 +1,5 @@
-import { ButtonJustify } from '#/packages/ui/src/components/Button/types';
-import { classNames } from '#/packages/ui';
+import { classNames } from '../../../utils/classNames';
+import { ButtonJustify } from '../types';
 
 export const getButtonLayoutClasses = (props: {
   wFull?: boolean;

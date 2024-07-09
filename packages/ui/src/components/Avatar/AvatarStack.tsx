@@ -1,17 +1,59 @@
 import { nanoid } from 'nanoid';
 import React, { Children, useState } from 'react';
-import { Tooltip, classNames } from '#/packages/ui';
-import { Avatar, AvatarProps } from '#/packages/ui/src/components/Avatar/AvatarInitials';
+import { Avatar, AvatarProps } from './AvatarInitials';
+import { classNames } from '../../utils/classNames';
+import { Tooltip } from '../Tooltip';
 
-export const AvatarStack: React.FC<{
+export type AvatarStackProps = {
+  /**
+   * Size of the avatar
+   * @default 'lg'
+   * @type 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl'
+   * @optional
+   */
   size?: AvatarProps['size'];
+  /**
+   * Total number of avatars
+   * @type number
+   * @optional
+   */
   total?: number;
+  /**
+   * Maximum number of avatars to display
+   * @type number
+   * @optional
+   * @default 5
+   */
   limit?: number;
+  /**
+   * Classname for the avatar
+   * @type string
+   * @optional
+   */
   avatarClassName?: string;
+  /**
+   * Default color for the avatar
+   * @type string
+   * @optional
+   * @default 'bg-neutral-1'
+   */
   defaultColor?: string;
+  /**
+   * Component to use for the avatar
+   * @type React.FC<Partial<AvatarProps>>
+   * @optional
+   * @default Avatar
+   */
   Component?: React.FC<Partial<AvatarProps>>;
+  /**
+   * Children to render
+   * @type React.ReactNode
+   * @optional
+   */
   children: any;
-}> = (props) => {
+};
+
+export const AvatarStack: React.FC<AvatarStackProps> = (props) => {
   const {
     size = 'lg',
     avatarClassName,
@@ -43,6 +85,7 @@ export const AvatarStack: React.FC<{
         </Component>
       ) : null}
       {Children.map(limitedArrayChildren, (child, index) => {
+        // @ts-expect-error Property 'props' does not exist on type 'string'.
         const id = child.props.id;
         const tooltipId = nanoid();
 
@@ -68,6 +111,7 @@ export const AvatarStack: React.FC<{
               positionStrategy={'fixed'}
               style={{ direction: 'ltr' }}
             >
+              {/* @ts-expect-error Property 'props' does not exist on type 'string'. */}
               {child.props.tooltip}
             </Tooltip>
           </>

@@ -1,4 +1,4 @@
-import { classNames } from '#/packages/ui';
+import { classNames } from '../../../utils/classNames';
 import { ButtonColor, ButtonWeight } from '../types';
 
 export function getButtonViewClasses(props: {
