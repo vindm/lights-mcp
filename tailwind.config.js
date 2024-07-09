@@ -104,6 +104,9 @@ module.exports = {
         float: 'float 2s ease-in-out infinite alternate ',
         'float-top': 'float-top 2s ease-in-out infinite alternate both',
         'float-bottom': 'float-bottom 2s ease-in-out infinite alternate both'
+      },
+      fontSize: {
+        '2.5xl': '1.75rem'
       }
     }
   },
