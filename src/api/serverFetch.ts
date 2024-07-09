@@ -1,7 +1,7 @@
 'use server';
-import { runWithAmplifyServerContext } from '#/src/utils/amplifyServerUtils';
-import { cookies } from 'next/headers';
 import { fetchAuthSession, fetchUserAttributes } from 'aws-amplify/auth/server';
+import { cookies } from 'next/headers';
+import { runWithAmplifyServerContext } from '#/src/utils/amplifyServerUtils';
 
 const API_URL = process.env.BACKEND_BASE_URL || '';
 
@@ -71,7 +71,7 @@ export async function serverFetch(
       return onSuccess(data);
     })
     .catch((response) => {
-      throw {
+      console.error({
         request: {
           url: request.url
         },
@@ -80,7 +80,9 @@ export async function serverFetch(
           statusText: response.statusText,
           cacheState: response.cacheState
         }
-      };
+      });
+
+      return null;
     });
 }
 

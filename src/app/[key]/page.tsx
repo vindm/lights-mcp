@@ -1,7 +1,8 @@
 import { DefaultError, HydrationBoundary, dehydrate } from '@tanstack/react-query';
 import { AxiosError } from 'axios/index';
 import type { Metadata, ResolvingMetadata } from 'next';
-import React, { Suspense } from 'react';
+import { notFound } from 'next/navigation';
+import React from 'react';
 import { serverFetch } from '#/src/api/serverFetch';
 import { getSessionWorkspace } from '#/src/api/session/workspace';
 import {
@@ -43,7 +44,7 @@ export async function generateMetadata(
   const res: ContentItemByPublicKey = await serverFetch(getContentItemByPublicKeyQueryUrl(id));
 
   return {
-    title: [res.item.name, previousTitle].filter(Boolean).join(' | ')
+    title: [res?.item?.name, previousTitle].filter(Boolean).join(' | ')
   };
 }
 
@@ -75,6 +76,10 @@ export default async function PublicReportPage(props: PageProps) {
     });
   } catch (e) {
     console.error('[ERROR] Failed to fetch public report data');
+  }
+
+  if (!publicReportData) {
+    notFound();
   }
 
   if (publicReportData) {
