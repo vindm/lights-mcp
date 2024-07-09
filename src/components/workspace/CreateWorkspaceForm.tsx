@@ -2,16 +2,17 @@
 import { ExclamationCircleIcon } from '@heroicons/react/20/solid';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import React, { forwardRef, useCallback, useImperativeHandle } from 'react';
-import { FieldValues, useForm } from 'react-hook-form';
-import { FormField, TextInput } from '#/packages/ui';
+import { Controller, FieldValues, useForm } from 'react-hook-form';
+import { FormField, Select, TextInput } from '#/packages/ui';
 import { createWorkspace } from '#/src/api/workspace';
 import { useAnalytics } from '#/src/app/analytics';
 import { SubmitButton } from '#/src/components/auth/SubmitButton';
 import { getWorkspacesQueryKey } from '#/src/queries/useWorkspacesQuery';
 import { Workspace } from '#/src/types/Workspace';
+import { IndustryType } from './IndustryType';
 import { useWorkspace } from '../../context/session/hooks/useWorkspace';
 
-const cleanFormState = { name: '', adAccounts: [], website: '' };
+const cleanFormState = { name: '', adAccounts: [], website: '', industryType: '' };
 
 interface CreateWorkspaceFormProps {
   onSuccess?: () => void;
@@ -22,6 +23,7 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
     register,
     handleSubmit,
     reset,
+    control,
     formState: { errors, isSubmitting }
   } = useForm();
 
@@ -70,7 +72,7 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
       >
         <TextInput
           id='name'
-          color={'neutral'}
+          color={'default'}
           placeholder='E.g. Coca Cola'
           invalid={Boolean(errors.name)}
           aria-invalid='true'
@@ -90,7 +92,7 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
       >
         <TextInput
           id='website'
-          color={'neutral'}
+          color={'default'}
           invalid={Boolean(errors.website)}
           placeholder='E.g. www.coca-cola.com'
           aria-invalid='true'
@@ -98,6 +100,38 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
           {...register('website', { required: false })}
         />
         {errors.website && (
+          <div className='pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3'>
+            <ExclamationCircleIcon className='h-5 w-5 text-red-500' aria-hidden='true' />
+          </div>
+        )}
+      </FormField>
+      <FormField
+        label={'Industry'}
+        id={'industryType'}
+        errors={[errors.industry && 'Please choose the industry']}
+      >
+        <Controller
+          name='industryType'
+          control={control}
+          defaultValue={'none'}
+          render={({ field }) => (
+            <Select
+              wFull
+              color={'default'}
+              options={[
+                { label: 'Please choose the industry', value: 'none', disabled: true },
+                ...Object.entries(IndustryType).map(([key, value]) => ({
+                  label: value,
+                  value: key
+                }))
+              ]}
+              size={'xl'}
+              buttonClassName='px-3 py-[10px] font-normal ring-neutral-3'
+              {...field}
+            />
+          )}
+        />
+        {errors.industry && (
           <div className='pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3'>
             <ExclamationCircleIcon className='h-5 w-5 text-red-500' aria-hidden='true' />
           </div>

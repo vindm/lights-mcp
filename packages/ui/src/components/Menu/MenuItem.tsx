@@ -113,7 +113,7 @@ export const MenuItemButton: React.FC<
         { 'py-4 px-4': size === 'lg' },
         { 'hover:bg-black/5': !selected || selectionMode === 'multiple' },
         selected ? 'font-medium' : 'font-normal',
-        disabled && 'text-gray-300',
+        disabled && 'text-gray-400',
         className
       )}
       {...rest}
