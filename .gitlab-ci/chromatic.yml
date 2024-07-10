@@ -1,4 +1,6 @@
 .chromatic:
+  image: node:latest
+
   cache:
     - key:
         files:
@@ -24,8 +26,6 @@
       - scheduler_failure
 
 Chromatic review:
-  image: node:latest
-
   extends: .chromatic
 
   stage: chromatic
