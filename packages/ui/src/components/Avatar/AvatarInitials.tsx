@@ -1,4 +1,6 @@
 import React from 'react';
+import { classNameByAvatarSize } from './consts';
+import { AvatarInitialsSize, AvatarSize } from './types';
 import { classNames } from '../../utils/classNames';
 import { generateBackgroundColor } from '../../utils/generateBackgroundColor';
 
@@ -34,7 +36,7 @@ export interface AvatarInitialsProps {
    * @type 'sm' | 'md' | 'lg'
    * @optional
    */
-  size?: 'sm' | 'md' | 'lg';
+  size?: AvatarInitialsSize;
 }
 
 export interface AvatarProps {
@@ -43,7 +45,7 @@ export interface AvatarProps {
   name?: string;
   color?: string;
   defaultColor?: string;
-  size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
+  size?: AvatarSize;
   Component?: string | React.FC<AvatarProps>;
   children?: React.ReactNode;
 }
@@ -65,14 +67,7 @@ export const Avatar: React.FC<AvatarProps> = (props) => {
       className={classNames(
         'inline-flex shrink-0 items-center justify-center rounded-full overflow-hidden cursor-default',
         color,
-        {
-          'h-4 w-4 text-[10px]': size === 'sm',
-          'h-5 w-5 text-xs': size === 'md',
-          'h-6 w-6 text-xs': size === 'lg',
-          'h-8 w-8 text-sm': size === 'xl',
-          'h-10 w-10 text-sm': size === '2xl',
-          'h-16 w-16 text-sm': size === '3xl'
-        },
+        classNameByAvatarSize[size],
         className
       )}
       {...rest}
