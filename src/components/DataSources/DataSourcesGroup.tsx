@@ -125,7 +125,7 @@ export const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
 
         <div
           className={classNames(
-            'flex items-center flex-wrap p-4 sm:w-28 md:w-auto md:basis-2/5 sm:min-w-[300px] ml-auto',
+            'flex items-center flex-wrap p-4 pl-0 xs:pl-4 sm:w-28 md:w-auto md:basis-2/5 sm:min-w-[300px] ml-auto',
             !expandedGroup && 'pl-4'
           )}
         >
@@ -134,35 +134,33 @@ export const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
           />
           <div
             className={classNames(
-              'relative flex flex-1 items-center gap-x-8',
+              'relative flex flex-1 items-center gap-x-3 xs:gap-x-8',
               !platform?.alpha && !platform?.disabled ? 'justify-end' : 'justify-between'
             )}
           >
             <Skeleton active={isLoading}>
-              <div className='hidden xs:block'>
-                {platform?.alpha && (
-                  <Badge
-                    data-tooltip-id={'alpha-notification-' + type}
-                    color={'primary'}
-                    type={'rounded'}
-                    size={'sm'}
-                    className={'font-semibold shadow-none min-w-fit text-[11px] py-px px-1.5'}
-                  >
-                    Experimental
-                  </Badge>
-                )}
-                {platform?.disabled && (
-                  <Badge
-                    data-tooltip-id={'soon-notification-' + type}
-                    color={'neutral'}
-                    type={'rounded'}
-                    size={'sm'}
-                    className={'font-semibold shadow-none min-w-fit text-[11px] py-px px-1.5'}
-                  >
-                    Coming soon
-                  </Badge>
-                )}
-              </div>
+              {platform?.alpha && (
+                <Badge
+                  data-tooltip-id={'alpha-notification-' + type}
+                  color={'primary'}
+                  type={'rounded'}
+                  size={'sm'}
+                  className={'font-semibold shadow-none text-[11px] py-px px-1.5'}
+                >
+                  Experimental
+                </Badge>
+              )}
+              {platform?.disabled && (
+                <Badge
+                  data-tooltip-id={'soon-notification-' + type}
+                  color={'neutral'}
+                  type={'rounded'}
+                  size={'sm'}
+                  className={'font-semibold shadow-none text-[11px] py-px px-1.5'}
+                >
+                  Coming soon
+                </Badge>
+              )}
             </Skeleton>
             <div className='flex flex-col items-end justify-end'>
               <Skeleton active={isLoading}>
@@ -183,18 +181,18 @@ export const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
                     isHovering ? alphaBadge?.open() : alphaBadge?.close();
                   }}
                 >
-                  <span>
+                  <span className={'hidden xs:block'}>
                     Add<span className={'hidden md:inline'}> account</span>
                   </span>
                 </Button>
               </Skeleton>
 
-              {(platform?.alpha || platform?.disabled) && (
+              {/* {(platform?.alpha || platform?.disabled) && (
                 <div className='xs:hidden text-xs mt-[8px] text-gray-500 font-medium sm:hidden max-w-full text-wrap text-left'>
                   {platform?.alpha && <>Experimental</>}
                   {platform?.disabled && <>Coming soon</>}
                 </div>
-              )}
+              )} */}
             </div>
           </div>
           <Tooltip
