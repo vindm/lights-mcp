@@ -64,7 +64,7 @@ export const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
             isStatic={!accountsCount}
             onClick={() => setExpanded((prev) => !prev)}
           >
-            <div className='flex'>
+            <div className='flex items-center justify-center'>
               <div
                 className={classNames(
                   expandedGroup ? 'mr-4 ml-3 md:ml-1 md:mr-5' : 'mr-3 md:mr-4 ml-2 md:ml-0',
@@ -93,13 +93,6 @@ export const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
                     : 'No accounts'}
                   <span className={'hidden md:inline'}> connected</span>
                 </span>
-
-                {(platform?.alpha || platform?.disabled) && (
-                  <div className='xs:hidden text-xs text-gray-500 font-medium sm:hidden max-w-full text-wrap text-left'>
-                    {platform?.alpha && <>Experimental source</>}
-                    {platform?.disabled && <>Coming soon</>}
-                  </div>
-                )}
               </div>
             </div>
           </Button>
@@ -153,9 +146,9 @@ export const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
                     color={'primary'}
                     type={'rounded'}
                     size={'sm'}
-                    className={'tracking-widest font-bold shadow-none min-w-fit'}
+                    className={'font-semibold shadow-none min-w-fit text-[11px] py-px px-1.5'}
                   >
-                    EXPERIMENTAL
+                    Experimental
                   </Badge>
                 )}
                 {platform?.disabled && (
@@ -164,36 +157,45 @@ export const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
                     color={'neutral'}
                     type={'rounded'}
                     size={'sm'}
-                    className={'tracking-widest font-bold shadow-none min-w-fit'}
+                    className={'font-semibold shadow-none min-w-fit text-[11px] py-px px-1.5'}
                   >
-                    COMING SOON
+                    Coming soon
                   </Badge>
                 )}
               </div>
             </Skeleton>
-            <Skeleton active={isLoading}>
-              <Button
-                color={'secondary'}
-                icon={PlusIcon}
-                onClick={() => onConnect(type)}
-                isDisabled={platform?.disabled}
-                className={'relative z-10'}
-                onHoverChange={(isHovering) => {
-                  const ref = platform?.alpha
-                    ? alphaTooltipRef
-                    : platform?.disabled
-                      ? soonTooltipRef
-                      : null;
-                  const alphaBadge = ref?.current as any;
+            <div className='flex flex-col items-end justify-end'>
+              <Skeleton active={isLoading}>
+                <Button
+                  color={'secondary'}
+                  icon={PlusIcon}
+                  onClick={() => onConnect(type)}
+                  isDisabled={platform?.disabled}
+                  className={'relative z-10 w-fit'}
+                  onHoverChange={(isHovering) => {
+                    const ref = platform?.alpha
+                      ? alphaTooltipRef
+                      : platform?.disabled
+                        ? soonTooltipRef
+                        : null;
+                    const alphaBadge = ref?.current as any;
 
-                  isHovering ? alphaBadge?.open() : alphaBadge?.close();
-                }}
-              >
-                <span>
-                  Add<span className={'hidden md:inline'}> account</span>
-                </span>
-              </Button>
-            </Skeleton>
+                    isHovering ? alphaBadge?.open() : alphaBadge?.close();
+                  }}
+                >
+                  <span>
+                    Add<span className={'hidden md:inline'}> account</span>
+                  </span>
+                </Button>
+              </Skeleton>
+
+              {(platform?.alpha || platform?.disabled) && (
+                <div className='xs:hidden text-xs mt-[8px] text-gray-500 font-medium sm:hidden max-w-full text-wrap text-left'>
+                  {platform?.alpha && <>Experimental</>}
+                  {platform?.disabled && <>Coming soon</>}
+                </div>
+              )}
+            </div>
           </div>
           <Tooltip
             ref={alphaTooltipRef}
@@ -201,6 +203,7 @@ export const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
             title={'Unstable data source'}
             className={'!max-w-[340px]'}
             positionStrategy={'fixed'}
+            place={'left'}
           >
             You might encounter some bugs. Please use with care and share any feedback!
           </Tooltip>
@@ -210,6 +213,7 @@ export const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
             title={'Coming soon'}
             className={'!max-w-[340px]'}
             positionStrategy={'fixed'}
+            place={'left'}
           >
             We are working hard to bring this feature to you. Implementation is on the way. Stay
             tuned for updates!
