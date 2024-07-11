@@ -1,12 +1,18 @@
+import Link from 'next/link';
 import React from 'react';
 import { Anchor } from '#/src/components/NavAnchor';
 import { BetaLabel } from '#/src/components/Page/Logo/BetaLabel';
 import { LogoImg } from '#/src/components/Page/Logo/LogoImg';
 
-export const Logo = (props: { isDark?: boolean; width?: number; disableBy?: boolean }) => {
-  const { isDark, width, disableBy } = props;
+export const Logo = (props: {
+  isDark?: boolean;
+  width?: number;
+  disableBy?: boolean;
+  withLink?: boolean;
+}) => {
+  const { isDark, width, disableBy, withLink } = props;
 
-  return (
+  const logoElement = (
     <div className={'text-center relative'}>
       <div className='flex justify-center items-center gap-2 h-12'>
         <LogoImg isDark={isDark} width={width || 48} />
@@ -26,4 +32,10 @@ export const Logo = (props: { isDark?: boolean; width?: number; disableBy?: bool
       )}
     </div>
   );
+
+  if (withLink) {
+    return <Link href={'/'}>{logoElement}</Link>;
+  }
+
+  return logoElement;
 };

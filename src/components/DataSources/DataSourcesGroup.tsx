@@ -46,9 +46,8 @@ export const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
       <div
         className={classNames(
           'border relative flex sm:justify-between rounded-t rounded-b',
-          accountsCount ? 'hover:bg-gray-50' : '',
-          expandedGroup ? 'bg-gray-50 rounded-b-none border-b-0' : '',
-          platform?.disabled && 'flex-col sm:flex-row'
+          !!accountsCount && 'hover:bg-gray-50',
+          !!expandedGroup && 'bg-gray-50 rounded-b-none border-b-0'
         )}
       >
         <div
@@ -65,28 +64,51 @@ export const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
             isStatic={!accountsCount}
             onClick={() => setExpanded((prev) => !prev)}
           >
-            <div
-              className={classNames(
-                expandedGroup ? 'mr-4 ml-3 md:ml-1 md:mr-5' : 'mr-3 md:mr-4 ml-2 md:ml-0',
-                'flex items-center justify-center min-w-4'
-              )}
-            >
-              {expandedGroup ? (
-                <ChevronDownIcon className={'w-4 h-4'} />
-              ) : (
-                <img src={platform?.imgSrc} className={'w-6 h-6'} />
-              )}
+            <div className='flex'>
+              <div
+                className={classNames(
+                  expandedGroup ? 'mr-4 ml-3 md:ml-1 md:mr-5' : 'mr-3 md:mr-4 ml-2 md:ml-0',
+                  'flex items-center justify-center min-w-4'
+                )}
+              >
+                {expandedGroup ? (
+                  <ChevronDownIcon className={'w-4 h-4'} />
+                ) : (
+                  <img src={platform?.imgSrc} className={'w-6 h-6'} />
+                )}
+              </div>
+              <div className='flex flex-col justify-start items-start'>
+                <span className={'text-sm text-gray-900 font-semibold text-center tracking-wider'}>
+                  {platform?.label || 'placeholder'}
+                </span>
+                <span
+                  className={classNames(
+                    'text-xs text-gray-500 font-medium whitespace-nowrap truncate sm:hidden',
+                    accountsCount ? '' : 'italic',
+                    !!expandedGroup && 'hidden'
+                  )}
+                >
+                  {accountsCount
+                    ? `${accountsCount} ${pluralize(accountsCount, 'account')}`
+                    : 'No accounts'}
+                  <span className={'hidden md:inline'}> connected</span>
+                </span>
+
+                {(platform?.alpha || platform?.disabled) && (
+                  <div className='xs:hidden text-xs text-gray-500 font-medium sm:hidden max-w-full text-wrap text-left'>
+                    {platform?.alpha && <>Experimental source</>}
+                    {platform?.disabled && <>Coming soon</>}
+                  </div>
+                )}
+              </div>
             </div>
-            <span className={'text-sm text-gray-900 font-semibold text-center tracking-wider'}>
-              {platform?.label || 'placeholder'}
-            </span>
           </Button>
         </div>
 
         <div
           className={classNames(
-            'flex items-center gap-x-4 px-4 border-r border-transparent truncate min-w-20 sm:w-auto flex-0 sm:flex-1',
-            expandedGroup ? 'hidden md:inline' : ''
+            'sm:flex hidden items-center gap-x-4 px-4 border-r border-transparent truncate min-w-20 sm:w-auto flex-0 sm:flex-1',
+            !!expandedGroup && 'hidden md:inline'
           )}
         >
           {expandedGroup ? null : (
@@ -110,9 +132,8 @@ export const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
 
         <div
           className={classNames(
-            'flex items-center flex-wrap p-4 sm:w-28 md:w-auto md:basis-2/5 sm:min-w-[300px]',
-            !expandedGroup && 'pl-4',
-            !platform?.disabled && 'ml-auto'
+            'flex items-center flex-wrap p-4 sm:w-28 md:w-auto md:basis-2/5 sm:min-w-[300px] ml-auto',
+            !expandedGroup && 'pl-4'
           )}
         >
           <div
@@ -124,28 +145,32 @@ export const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
               !platform?.alpha && !platform?.disabled ? 'justify-end' : 'justify-between'
             )}
           >
-            {platform?.alpha && (
-              <Badge
-                data-tooltip-id={'alpha-notification-' + type}
-                color={'primary'}
-                type={'rounded'}
-                size={'sm'}
-                className={'tracking-widest font-bold shadow-none min-w-fit'}
-              >
-                EXPERIMENTAL
-              </Badge>
-            )}
-            {platform?.disabled && (
-              <Badge
-                data-tooltip-id={'soon-notification-' + type}
-                color={'neutral'}
-                type={'rounded'}
-                size={'sm'}
-                className={'tracking-widest font-bold shadow-none min-w-fit'}
-              >
-                COMING SOON
-              </Badge>
-            )}
+            <Skeleton active={isLoading}>
+              <div className='hidden xs:block'>
+                {platform?.alpha && (
+                  <Badge
+                    data-tooltip-id={'alpha-notification-' + type}
+                    color={'primary'}
+                    type={'rounded'}
+                    size={'sm'}
+                    className={'tracking-widest font-bold shadow-none min-w-fit'}
+                  >
+                    EXPERIMENTAL
+                  </Badge>
+                )}
+                {platform?.disabled && (
+                  <Badge
+                    data-tooltip-id={'soon-notification-' + type}
+                    color={'neutral'}
+                    type={'rounded'}
+                    size={'sm'}
+                    className={'tracking-widest font-bold shadow-none min-w-fit'}
+                  >
+                    COMING SOON
+                  </Badge>
+                )}
+              </div>
+            </Skeleton>
             <Skeleton active={isLoading}>
               <Button
                 color={'secondary'}
