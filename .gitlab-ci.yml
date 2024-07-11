@@ -2,9 +2,11 @@ default:
   image: node:21-alpine3.18
 
 stages:
+  - unit_tests
   - deploy
   - chromatic
 
 include:
+  - .gitlab-ci/unit-tests.yml
   - .gitlab-ci/vercel.yml
   - .gitlab-ci/chromatic.yml
