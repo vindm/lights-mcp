@@ -62,43 +62,43 @@ export const MotionBarStack: React.FC<MotionBarStackProps> = React.memo((props) 
         {/*  height={height}*/}
         {/*  radius={bars[0].width / 3}*/}
         {/*/>*/}
-        {/*<linearGradient id={`${id}-stack-gradient`} x1='0' y1='0' x2='0' y2='1'>*/}
-        {/*  {bars.map((bar, barIndex) => {*/}
-        {/*    const withSeparator = index !== 0 && bars.length > 1;*/}
+        <linearGradient id={`${id}-stack-gradient`} x1='0' y1='0' x2='0' y2='1'>
+          {bars.map((bar, barIndex) => {
+            const withSeparator = index !== 0 && bars.length > 1;
 
-        {/*    return (*/}
-        {/*      <React.Fragment key={bar.key}>*/}
-        {/*        {withSeparator ? (*/}
-        {/*          <stop*/}
-        {/*            offset={`${(bar.y / height) * 100}%`}*/}
-        {/*            style={{ stopColor: `white`, stopOpacity: 1 }}*/}
-        {/*          />*/}
-        {/*        ) : null}*/}
-        {/*        {withSeparator ? (*/}
-        {/*          <stop*/}
-        {/*            offset={`${((bar.y + 1) / height) * 100}%`}*/}
-        {/*            style={{ stopColor: `white`, stopOpacity: 1 }}*/}
-        {/*          />*/}
-        {/*        ) : null}*/}
+            return (
+              <React.Fragment key={bar.key}>
+                {withSeparator ? (
+                  <stop
+                    offset={`${(bar.y / height) * 100}%`}
+                    style={{ stopColor: `white`, stopOpacity: 1 }}
+                  />
+                ) : null}
+                {withSeparator ? (
+                  <stop
+                    offset={`${((bar.y + 1) / height) * 100}%`}
+                    style={{ stopColor: `white`, stopOpacity: 1 }}
+                  />
+                ) : null}
 
-        {/*        <stop*/}
-        {/*          offset={`${((bar.y + (withSeparator ? 1 : 0)) / height) * 100}%`}*/}
-        {/*          style={{*/}
-        {/*            stopColor: `var(--color-${bar.color || 'loader'})`,*/}
-        {/*            stopOpacity: 1*/}
-        {/*          }}*/}
-        {/*        />*/}
-        {/*        <stop*/}
-        {/*          offset={`${((bar.y + bar.height) / height) * 100}%`}*/}
-        {/*          style={{*/}
-        {/*            stopColor: `var(--color-${bar.color || 'loader'})`,*/}
-        {/*            stopOpacity: 1*/}
-        {/*          }}*/}
-        {/*        />*/}
-        {/*      </React.Fragment>*/}
-        {/*    );*/}
-        {/*  })}*/}
-        {/*</linearGradient>*/}
+                <stop
+                  offset={`${((bar.y + (withSeparator ? 1 : 0)) / height) * 100}%`}
+                  style={{
+                    stopColor: `var(--color-${bar.color || 'loader'})`,
+                    stopOpacity: 1
+                  }}
+                />
+                <stop
+                  offset={`${((bar.y + bar.height) / height) * 100}%`}
+                  style={{
+                    stopColor: `var(--color-${bar.color || 'loader'})`,
+                    stopOpacity: 1
+                  }}
+                />
+              </React.Fragment>
+            );
+          })}
+        </linearGradient>
       </defs>
       {/*<g clipPath={`url(#clipPath${id})`}>*/}
       {/*  {bars.map((bar, barIndex) => {*/}
@@ -154,16 +154,16 @@ export const MotionBarStack: React.FC<MotionBarStackProps> = React.memo((props) 
         //   })
         // }}
         className={loading ? 'animate-pulse' : ''}
-        fill={'black'}
+        fill={`url(#${id}-stack-gradient)`}
       />
-      {/*<BarStackTriggers*/}
-      {/*  id={id}*/}
-      {/*  bars={bars}*/}
-      {/*  y={y}*/}
-      {/*  focused={focused}*/}
-      {/*  selected={selected}*/}
-      {/*  focusedXAxisKey={focusedXAxisKey}*/}
-      {/*/>*/}
+      <BarStackTriggers
+        id={id}
+        bars={bars}
+        y={y}
+        focused={focused}
+        selected={selected}
+        focusedXAxisKey={focusedXAxisKey}
+      />
     </g>
   );
 });

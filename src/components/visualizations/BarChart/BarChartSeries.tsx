@@ -125,40 +125,40 @@ export const BarChartSeries: React.FC<{
                     ))}
                   </AnimatePresence>
                 </g>
-                {/*<g pointerEvents={'none'}>*/}
-                {/*  <AnimatePresence>*/}
-                {/*    {showPlaceholder*/}
-                {/*      ? null*/}
-                {/*      : barGroup.barStacks.map((stack) => (*/}
-                {/*          <MotionBarStackLabel*/}
-                {/*            key={`${barGroup.index}-${stack.index}-label`}*/}
-                {/*            stack={stack}*/}
-                {/*            top={top}*/}
-                {/*            height={height}*/}
-                {/*            visible={*/}
-                {/*              !focusedXAxisKey*/}
-                {/*                ? stack.width > 40*/}
-                {/*                : stack.bars.some((bar) => focusedXAxisKey === bar.key)*/}
-                {/*            }*/}
-                {/*          />*/}
-                {/*        ))}*/}
-                {/*  </AnimatePresence>*/}
-                {/*</g>*/}
+                <g pointerEvents={'none'}>
+                  <AnimatePresence>
+                    {showPlaceholder
+                      ? null
+                      : barGroup.barStacks.map((stack) => (
+                          <MotionBarStackLabel
+                            key={`${barGroup.index}-${stack.index}-label`}
+                            stack={stack}
+                            top={top}
+                            height={height}
+                            visible={
+                              !focusedXAxisKey
+                                ? stack.width > 40
+                                : stack.bars.some((bar) => focusedXAxisKey === bar.key)
+                            }
+                          />
+                        ))}
+                  </AnimatePresence>
+                </g>
               </g>
             );
           })}
         </AnimatePresence>
       </Group>
-      {/*<AnimatePresence>*/}
-      {/*  {focusedBarStack && focusedBar ? (*/}
-      {/*    <BarChartLine*/}
-      {/*      top={top}*/}
-      {/*      width={width}*/}
-      {/*      focusedBarStack={focusedBarStack}*/}
-      {/*      focusedBar={focusedBar}*/}
-      {/*    />*/}
-      {/*  ) : null}*/}
-      {/*</AnimatePresence>*/}
+      <AnimatePresence>
+        {focusedBarStack && focusedBar ? (
+          <BarChartLine
+            top={top}
+            width={width}
+            focusedBarStack={focusedBarStack}
+            focusedBar={focusedBar}
+          />
+        ) : null}
+      </AnimatePresence>
     </svg>
   );
 });
