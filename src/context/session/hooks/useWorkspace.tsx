@@ -8,7 +8,6 @@ import type { Workspace } from '#/src/types/Workspace';
 
 const useWorkspace = (): [Workspace | null | undefined, (workspace: Workspace | null) => void] => {
   const context = React.useContext(SessionContext);
-  const analytics = useAnalytics();
   const queryClient = useQueryClient();
 
   const { workspaceId, setWorkspaceId } = context;
@@ -21,12 +20,6 @@ const useWorkspace = (): [Workspace | null | undefined, (workspace: Workspace | 
 
     setWorkspaceId(workspace?.id || null);
   };
-
-  useEffect(() => {
-    if (workspace) {
-      analytics.group(workspace.id, { name: workspace.name, website: workspace.website });
-    }
-  }, [workspace]);
 
   if (context === null) {
     throw new Error('useWorkspace must be used within a SessionProvider');
