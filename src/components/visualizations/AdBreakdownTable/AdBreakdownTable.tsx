@@ -5,10 +5,9 @@ import { getMetricCardDataFromField } from '#/src/components/metrics/MetricCard'
 import { getMeasurementOptions } from '#/src/components/metrics/utils';
 import { useTablePagination } from '#/src/components/visualizations/AdBreakdownTable/useTablePagination';
 import { useSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
-import { getVisualizationColumns } from '#/src/hooks/AdBreakdownModel/utils';
 import {
-  getLimitedVisualizationAxisColumns,
-  getVisualizationAxisColumns
+  getVisualizationAxisColumns,
+  limitAxisColumns
 } from '#/src/hooks/AdBreakdownModel/visualization/axisColumns';
 import { useModelFields } from '#/src/hooks/useModelFields';
 import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
@@ -84,10 +83,14 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
       nolimit?: boolean
     ) => {
       return nolimit
-        ? getVisualizationAxisColumns(getVisualizationColumns(model.modelData), axis)
-        : getLimitedVisualizationAxisColumns(model.modelData, axis, viz);
+        ? getVisualizationAxisColumns(modelData.visualization?.columns, axis)
+        : limitAxisColumns(
+            getVisualizationAxisColumns(modelData.visualization?.columns, axis),
+            viz,
+            axis
+          );
     },
-    [model.modelData]
+    [modelData.config.selectedVisualization, modelData.visualization?.columns]
   );
   const setSelectedRows = model.setSelectedRows;
 

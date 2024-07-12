@@ -43,7 +43,7 @@ export const getLimitedVisualizationAxisColumns = (
   axis: AxisAssignment,
   viz: ChartType = specs.config.selectedVisualization
 ): AdBreakdownSpecsColumn[] => {
-  const columns = getVisualizationAxisColumns(getVisualizationColumns(specs, viz), axis);
+  const columns = getVisualizationAxisColumns(specs.visualization?.columns, axis);
 
   return limitAxisColumns(columns, viz, axis);
 };

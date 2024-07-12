@@ -8,10 +8,9 @@ import { AllItemsSelectionCheckbox } from '#/src/components/visualizations/AdBre
 import { MeasurementSelectionCheckbox } from '#/src/components/visualizations/AdBreakdownTable/MeasurementSelectionCheckbox';
 import { TableProps } from '#/src/components/visualizations/AdBreakdownTable/types';
 import { ColumnMeta, getHeaderSize } from '#/src/components/visualizations/AdBreakdownTable/utils';
-import { useSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
 import { ColorScale } from '#/src/components/visualizations/utils';
 import { NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
-import { AdBreakdownSpecsColumn, AxisAssignment } from '#/src/types/AdBreakdownModel';
+import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
 export const TableHeader: React.FC<
@@ -83,8 +82,6 @@ export const TableHeader: React.FC<
       {headerGroups.map((headerGroup) => (
         <tr key={headerGroup.id} className={'flex w-fit '}>
           {headerGroup.headers.map((header, i) => {
-            console.log(header.column.columnDef.header);
-
             return (
               <TH
                 key={header.id}
@@ -111,7 +108,7 @@ export const TableHeader: React.FC<
                 onSort={showHeaderPlaceholder ? undefined : header.column.getToggleSortingHandler()}
                 onResize={showHeaderPlaceholder ? undefined : header.getResizeHandler()}
               >
-                {header.column.columnDef.header}
+                {header.column.columnDef.header as string}
               </TH>
             );
           })}

@@ -91,13 +91,10 @@ export const BarChartSeries: React.FC<{
             const selected = barGroup === focusedBarGroup;
 
             return (
-              <g key={barGroup.index} pointerEvents={'none'}>
-                <motion.g
+              <g key={barGroup.key} pointerEvents={'none'}>
+                <g
                   data-group-key={barGroup.xKey}
                   data-group-index={barGroup.index}
-                  initial={{ y: yMax }}
-                  animate={{ y: 0 }}
-                  exit={{ y: yMax }}
                   className={'bar-group bars-group-trigger cursor-pointer group/bars'}
                   pointerEvents={'bounding-box'}
                 >
@@ -112,7 +109,7 @@ export const BarChartSeries: React.FC<{
                   <AnimatePresence>
                     {barGroup.barStacks.map((stack) => (
                       <MotionBarStack
-                        key={`${barGroup.index}-${stack.index}-stack`}
+                        key={`${barGroup.key}-${stack.key}-stack`}
                         id={`${barGroup.index}-${stack.index}`}
                         index={barGroup.index * barGroup.barStacks.length + (stack.index + 1)}
                         bars={stack.bars}
@@ -127,41 +124,41 @@ export const BarChartSeries: React.FC<{
                       />
                     ))}
                   </AnimatePresence>
-                </motion.g>
-                <g pointerEvents={'none'}>
-                  <AnimatePresence>
-                    {showPlaceholder
-                      ? null
-                      : barGroup.barStacks.map((stack) => (
-                          <MotionBarStackLabel
-                            key={`${barGroup.index}-${stack.index}-label`}
-                            stack={stack}
-                            top={top}
-                            height={height}
-                            visible={
-                              !focusedXAxisKey
-                                ? stack.width > 40
-                                : stack.bars.some((bar) => focusedXAxisKey === bar.key)
-                            }
-                          />
-                        ))}
-                  </AnimatePresence>
                 </g>
+                {/*<g pointerEvents={'none'}>*/}
+                {/*  <AnimatePresence>*/}
+                {/*    {showPlaceholder*/}
+                {/*      ? null*/}
+                {/*      : barGroup.barStacks.map((stack) => (*/}
+                {/*          <MotionBarStackLabel*/}
+                {/*            key={`${barGroup.index}-${stack.index}-label`}*/}
+                {/*            stack={stack}*/}
+                {/*            top={top}*/}
+                {/*            height={height}*/}
+                {/*            visible={*/}
+                {/*              !focusedXAxisKey*/}
+                {/*                ? stack.width > 40*/}
+                {/*                : stack.bars.some((bar) => focusedXAxisKey === bar.key)*/}
+                {/*            }*/}
+                {/*          />*/}
+                {/*        ))}*/}
+                {/*  </AnimatePresence>*/}
+                {/*</g>*/}
               </g>
             );
           })}
         </AnimatePresence>
       </Group>
-      <AnimatePresence>
-        {focusedBarStack && focusedBar ? (
-          <BarChartLine
-            top={top}
-            width={width}
-            focusedBarStack={focusedBarStack}
-            focusedBar={focusedBar}
-          />
-        ) : null}
-      </AnimatePresence>
+      {/*<AnimatePresence>*/}
+      {/*  {focusedBarStack && focusedBar ? (*/}
+      {/*    <BarChartLine*/}
+      {/*      top={top}*/}
+      {/*      width={width}*/}
+      {/*      focusedBarStack={focusedBarStack}*/}
+      {/*      focusedBar={focusedBar}*/}
+      {/*    />*/}
+      {/*  ) : null}*/}
+      {/*</AnimatePresence>*/}
     </svg>
   );
 });
