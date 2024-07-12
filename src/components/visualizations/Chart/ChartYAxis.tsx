@@ -107,9 +107,12 @@ export const ChartYAxis: React.FC<
   const shownItems = items.slice(0, 2);
   const hiddenItems = items.slice(2);
 
-  const label = !fields ? null : (
-    // <span className={'min-h-4 truncate'}>{fields.map((field) => field.name).join(', ')}</span>
+  const labelItems = [
+    ...shownItems.reduce<string[]>((acc, field) => [...acc, field.name], []),
+    hiddenItems.length ? `and ${hiddenItems.length} more` : ''
+  ].filter(Boolean);
 
+  const label = !fields ? null : (
     <div className={classNames('flex items-center gap-x-2', type === 1 ? 'flex-row-reverse' : '')}>
       <div className={'flex flex-1 items-center'}>
         {fields.map((field, i) => (
@@ -137,28 +140,26 @@ export const ChartYAxis: React.FC<
           </div>
         ))}
       </div>
-      <motion.div
-        layout
-        key={[focusedXAxisKey || type, 'label']}
-        initial={{ opacity: 0 }}
-        animate={{
-          opacity: 1
-        }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.5, delay: 0.3 }}
-        className={classNames(
-          `truncate group-hover/header:w-fit group-hover/header:${type === 0 ? 'ml-2' : 'mr-2'} group-hover/header:opacity-100`
-        )}
-      >
-        <span>
-          {[
-            ...shownItems.reduce<string[]>((acc, field) => [...acc, field.name], []),
-            hiddenItems.length ? `and ${hiddenItems.length} more` : ''
-          ]
-            .filter(Boolean)
-            .join(', ')}
-        </span>
-      </motion.div>
+      {labelItems?.length ? (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.5, delay: 0.3 }}
+          className={classNames(
+            `truncate group-hover/header:w-fit group-hover/header:${type === 0 ? 'ml-2' : 'mr-2'} group-hover/header:opacity-100`
+          )}
+        >
+          <span>
+            {[
+              ...shownItems.reduce<string[]>((acc, field) => [...acc, field.name], []),
+              hiddenItems.length ? `and ${hiddenItems.length} more` : ''
+            ]
+              .filter(Boolean)
+              .join(', ')}
+          </span>
+        </motion.div>
+      ) : null}
     </div>
   );
 

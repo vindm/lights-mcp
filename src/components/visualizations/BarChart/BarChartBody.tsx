@@ -1,6 +1,6 @@
 import { AnyScaleBand } from '@visx/shape/lib/types';
-import { ScaleLinear, ScaleLogarithmic } from 'd3-scale';
 import React, { useCallback, useContext } from 'react';
+import { useWhyDidYouUpdate } from '#/packages/ui';
 import { BarChartSeries } from '#/src/components/visualizations/BarChart/BarChartSeries';
 import { BarChartSeriesAxisBottom } from '#/src/components/visualizations/BarChart/BarChartSeriesAxisBottom';
 import { BarChartTooltip } from '#/src/components/visualizations/BarChart/BarChartTooltip';
@@ -11,7 +11,6 @@ import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext
 import { AnyYScale } from '#/src/components/visualizations/Chart/types';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import { ColorScale } from '#/src/components/visualizations/utils';
-import { useModelFields } from '#/src/hooks/useModelFields';
 import { AxisConfig } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 
@@ -32,7 +31,6 @@ export const BarChartBody: React.FC<
     yScale: Record<string, AnyYScale>;
     colorScale: ColorScale;
     xColorScale: ColorScale;
-    percentage: boolean;
     openData: ((item: any) => void) | undefined;
     openMedia: ((item: any) => void) | undefined;
     yAxesSettings: AxisConfig[AxisAssignment.Y];
@@ -71,8 +69,9 @@ export const BarChartBody: React.FC<
     openMedia
   } = props;
 
-  const { adsAccount, disableToolTip } = useContext(ChartContext);
-  const { modelFieldsMap } = useModelFields(adsAccount?.id);
+  const { modelFieldsMap, disableToolTip } = useContext(ChartContext);
+
+  // useWhyDidYouUpdate('BarChartBody', props);
 
   const barGroups = useBarGroups({
     data,
@@ -147,7 +146,6 @@ export const BarChartBody: React.FC<
         showPlaceholder={showPlaceholder}
         focusedXAxisKey={focusedXAxisKey}
         focusedSeriesAxisKey={focusedSeriesAxisKey}
-        modelFieldsMap={modelFieldsMap}
       />
       <BarChartSeriesAxisBottom
         data={data}

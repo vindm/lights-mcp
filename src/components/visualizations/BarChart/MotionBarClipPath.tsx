@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import React from 'react';
+import { useWhyDidYouUpdate } from '#/packages/ui';
 import { DrawBarProps, drawBar } from '#/src/components/visualizations/BarChart/utils';
 
 export const MotionBarClipPath = (
@@ -9,11 +10,12 @@ export const MotionBarClipPath = (
 ) => {
   const { id, ...drawProps } = props;
 
-  const initialDraw = drawBar({ ...drawProps, height: 0, y: props.y + props.height });
+  const initialDraw = drawBar({ ...drawProps });
 
   return (
     <clipPath id={id} pointerEvents={'none'}>
       <motion.path
+        layout
         transition={{
           duration: 0.5
         }}

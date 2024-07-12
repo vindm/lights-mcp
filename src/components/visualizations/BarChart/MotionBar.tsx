@@ -3,8 +3,7 @@ import React from 'react';
 import { classNames } from '#/packages/ui';
 import { DrawBarProps } from '#/src/components/visualizations/BarChart/utils';
 
-export interface MotionBarProps extends DrawBarProps {
-  key: string;
+export interface MotionBarProps extends Omit<DrawBarProps, 'radius'> {
   index: number;
   yMax: number;
   color: string;
@@ -61,12 +60,12 @@ export const BarLabel = React.memo(
         textAnchor='middle'
         pointerEvents={'none'}
         transition={{
-          duration: 0.5,
+          duration: 0.3,
           delay: 0.3
         }}
         initial={{
           x,
-          y,
+          y: y,
           width,
           opacity: 0
         }}
@@ -78,7 +77,7 @@ export const BarLabel = React.memo(
         }}
         exit={{
           x,
-          y,
+          y: y,
           width,
           opacity: 0
         }}

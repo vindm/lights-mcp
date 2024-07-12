@@ -6,7 +6,7 @@ export const useWhyDidYouUpdate = (name, props) => {
   // ... for comparison next time this hook runs.
   const previousProps = useRef(null);
 
-  console.log('[update]', name);
+  // console.log('[update]', name);
 
   useEffect(() => {
     if (previousProps.current) {

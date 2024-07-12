@@ -297,6 +297,7 @@ const SeriesTick = React.memo(
               )}
               key={[props.x, labelY, isVertical, xBandwidth, truncatedText].join('')}
               textAnchor={'middle'}
+              x={0}
               y={labelY}
               width={labelWidth}
               style={{
@@ -314,6 +315,7 @@ const SeriesTick = React.memo(
           {withSubTitle ? (
             <SVGLabel
               className={classNames('fill-gray-500', isVertical ? '-translate-x-full' : '')}
+              x={0}
               y={subLabelY}
               width={60}
               textAnchor={isVertical ? 'start' : 'middle'}

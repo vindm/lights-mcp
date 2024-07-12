@@ -49,7 +49,7 @@ export function drawBar(props: DrawBarProps) {
 
 export const getKeyGroups = (
   axisSettings: AxisConfig[AxisAssignment] = {},
-  keys?: string[],
+  keys: string[],
   stacked?: boolean
 ) => {
   const configs = Object.values(axisSettings);
@@ -60,7 +60,9 @@ export const getKeyGroups = (
     ? configKeys.filter((keys) => keys?.length)
     : configKeys.flat().map((k) => [k]);
 
-  return keyGroups.sort((a, b) => (keys?.indexOf(a[0]) - keys?.indexOf(b[0]) > 0 ? 1 : -1));
+  return keyGroups
+    .map((g) => [...g].sort((a, b) => (keys?.indexOf(a) - keys?.indexOf(b) > 0 ? 1 : -1)))
+    .sort((a, b) => (keys?.indexOf(a[0]) - keys?.indexOf(b[0]) > 0 ? 1 : -1));
 };
 export const getKeysBySide = (axisSettings: AxisConfig[AxisAssignment]) => {
   const { left, right } = Object.values(axisSettings || {}).reduce<{

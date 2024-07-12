@@ -1,30 +1,19 @@
 import React from 'react';
 import { Skeleton, Tooltip, classNames } from '#/packages/ui';
 import { UseSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
-import { AdBreakdownModel, AxisAssignment } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { ColoredCheckbox, ColoredCheckboxProps } from './ColoredCheckbox';
 
 export const MeasurementSelectionCheckbox: React.FC<
   ColoredCheckboxProps & {
-    getAxisColumns: AdBreakdownModel['getAxisColumns'];
-    setAxisColumns: AdBreakdownModel['setVisualizationColumns'];
     selectedColumns: UseSelectedColumnsState[0];
-    setSelectedColumns: UseSelectedColumnsState[1];
     isLoading?: boolean;
     itemId: string;
     limit: number;
+    onChange: (id: AdBreakdownSpecsColumn['propertyName'], isSelected: boolean) => void;
   }
 > = (props) => {
-  const {
-    getAxisColumns,
-    setAxisColumns,
-    selectedColumns,
-    setSelectedColumns,
-    limit,
-    itemId,
-    isLoading,
-    ...rest
-  } = props;
+  const { selectedColumns, limit, itemId, isLoading, onChange, ...rest } = props;
 
   const selectionLimit = limit === 1 ? Infinity : limit;
 
@@ -36,16 +25,6 @@ export const MeasurementSelectionCheckbox: React.FC<
   const measurementColor = isSelected ? rest.color : 'primary-5';
   const tooltipId = `item-selection-checkbox-${itemId}`;
 
-  const handleChange = (isSelected: boolean) => {
-    const selected = getAxisColumns(AxisAssignment.Y).map((c) => c.propertyName);
-
-    setSelectedColumns(
-      isSelected
-        ? Array.from(new Set(limit === 1 ? [itemId, ...selected] : [...selected, itemId]))
-        : selected.filter((it) => it !== itemId)
-    );
-  };
-
   return (
     <>
       <Skeleton active={isLoading}>
@@ -56,7 +35,7 @@ export const MeasurementSelectionCheckbox: React.FC<
           color={measurementColor}
           isSelected={isSelected}
           isDisabled={isDisabled}
-          onChange={handleChange}
+          onChange={(isSelected) => onChange(itemId, isSelected)}
         />
       </Skeleton>
       {isNotAllowed ? (

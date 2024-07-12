@@ -1,6 +1,5 @@
 import { scaleBand } from '@visx/scale';
 import React, { useCallback, useMemo } from 'react';
-import { classNames } from '#/packages/ui';
 import { BarChartBody } from '#/src/components/visualizations/BarChart/BarChartBody';
 import { calcBottomBarLayout } from '#/src/components/visualizations/BarChart/BarChartSeriesAxisBottom';
 import { usePlaceholder } from '#/src/components/visualizations/BarChart/usePlaceholder';
@@ -109,25 +108,32 @@ export const BarChartLayout = (
   const rightAxisKeyGroup = focusedRightAxisKeyGroup || rightAxisConfigs[0];
 
   const includeThumbnail = initialIncludeThumbnail && Boolean(xAxisSettings?.thumbnails);
+  const withLeftYAxis = Boolean(leftAxisKeyGroup?.keys?.length);
+  const withRightYAxis = Boolean(rightAxisKeyGroup?.keys?.length);
 
-  const margin = {
-    top: leftAxisKeyGroup || rightAxisKeyGroup ? 54 : 42,
-    bottom: 0,
-    left: leftAxisKeyGroup ? 55 : 0,
-    right: rightAxisKeyGroup ? 55 : 0
+  const offset = {
+    left: withLeftYAxis ? 55 : 0,
+    right: withRightYAxis ? 55 : 0
   };
 
-  const offset = 55;
+  const margin = {
+    top: withLeftYAxis || withRightYAxis ? 54 : 42,
+    bottom: 0,
+    left: withLeftYAxis ? 55 : 0,
+    right: withRightYAxis ? 55 : 0
+  };
+
   const xMax =
     calculateDynamicWidth(data?.length, barKeyGroups.length, width - margin.left - margin.right) +
-    offset * 2;
+    (leftAxisKeyGroup ? offset.left : 0) +
+    (rightAxisKeyGroup ? offset.right : 0);
 
   const xScale = useMemo(
     () =>
       scaleBand<string>({
         domain: (data || []).map((d) => (xKey && d[xKey]) || 'None'),
         paddingOuter: 0.2,
-        range: [offset, xMax - offset]
+        range: [offset.left, xMax - offset.right]
       }),
     [data, xKey, xMax]
   );
@@ -135,12 +141,6 @@ export const BarChartLayout = (
   const xBandwidth = xScale.bandwidth();
   const isVertical = xBandwidth < 50 || !includeThumbnail;
   const hasScroll = xMax > width;
-
-  console.log({
-    xMax,
-    width,
-    margin
-  });
 
   const { barSize, scrollBarSize } = calcBottomBarLayout({
     xBandwidth,
@@ -207,8 +207,6 @@ export const BarChartLayout = (
     [focusedAxes.setAxisFocusedKey]
   );
 
-  const percentage = true;
-
   return (
     <div
       className={'flex relative z-30 overflow-hidden'}
@@ -217,7 +215,7 @@ export const BarChartLayout = (
         paddingRight: `${margin.right}px`
       }}
     >
-      {leftAxisKeyGroup && yScale[leftAxisKeyGroup.keys[0]] ? (
+      {leftAxisKeyGroup && yScale[leftAxisKeyGroup.keys?.[0]] ? (
         <ChartYAxis
           className={'absolute left-0 bg-white'}
           top={margin.top}
@@ -239,8 +237,8 @@ export const BarChartLayout = (
       <div
         className={'overflow-x-auto overflow-y-hidden relative'}
         style={{
-          marginLeft: `-${offset}px`,
-          marginRight: `-${offset}px`
+          marginLeft: `-${offset.left}px`,
+          marginRight: `-${offset.right}px`
         }}
       >
         <ChartAxisGuidelines
@@ -268,7 +266,6 @@ export const BarChartLayout = (
           left={0}
           top={margin.top}
           width={xMax}
-          percentage={percentage}
           height={height - margin.bottom}
           seriesAxisHeight={margin.bottom}
           yAxesSettings={yAxesSettings}

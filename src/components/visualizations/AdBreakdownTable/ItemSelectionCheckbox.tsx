@@ -51,7 +51,7 @@ export const ItemSelectionCheckbox: React.FC<
 
 export const AllItemsSelectionCheckbox: React.FC<
   CheckboxProps & {
-    field: ModelField;
+    field?: ModelField;
     isLoading?: boolean;
     itemsCount?: number;
     onChange: (isSelected: boolean) => void;

@@ -8,8 +8,6 @@ import { BarGroup, BarStack } from '#/src/components/visualizations/BarChart/ser
 import { useBarsSummary } from '#/src/components/visualizations/BarChart/series/useBarsSummary';
 import { AnyYScale } from '#/src/components/visualizations/Chart/types';
 import { ColorScale } from '#/src/components/visualizations/utils';
-import { AxisConfig } from '#/src/types/AdBreakdownChartSettingsModel';
-import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
 export const useBarGroups = <Key extends undefined>(props: {
@@ -27,7 +25,7 @@ export const useBarGroups = <Key extends undefined>(props: {
   const { data, keys, keyGroups, relative, xKey, x0Scale, x1Scale, yScale, colorScale, height } =
     props;
 
-  const barGroupWidth = getBandwidth(x1Scale);
+  const barStackWidth = getBandwidth(x1Scale);
 
   const { getSummary } = useBarsSummary({
     data,
@@ -46,7 +44,7 @@ export const useBarGroups = <Key extends undefined>(props: {
         x1Scale,
         keyGroups,
         relative,
-        width: barGroupWidth,
+        width: barStackWidth,
         height,
         breakdownKey: xKey,
         colorScale
@@ -57,7 +55,7 @@ export const useBarGroups = <Key extends undefined>(props: {
         xKey: datum[xKey],
         key: datum[xKey],
         x0: x0Scale(datum[xKey])!,
-        width: barGroupWidth,
+        width: barStackWidth,
         summary,
         barStacks
       } as BarGroup;
@@ -71,7 +69,7 @@ export const useBarGroups = <Key extends undefined>(props: {
     x0Scale,
     x1Scale,
     yScale,
-    barGroupWidth,
+    barStackWidth,
     getSummary,
     height,
     colorScale
@@ -86,7 +84,7 @@ export const useBarGroups = <Key extends undefined>(props: {
     x0Scale,
     x1Scale,
     yScale,
-    barGroupWidth,
+    barStackWidth,
     getSummary,
     height,
     colorScale

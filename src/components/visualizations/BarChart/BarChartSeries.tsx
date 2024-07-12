@@ -5,10 +5,46 @@ import { BarChartLine } from '#/src/components/visualizations/BarChart/BarChartL
 import { BarGroupOverlay } from '#/src/components/visualizations/BarChart/BarGroupOverlay';
 import { BarLabel } from '#/src/components/visualizations/BarChart/MotionBar';
 import { MotionBarStack } from '#/src/components/visualizations/BarChart/MotionBarStack';
-import { Bar, BarGroup } from '#/src/components/visualizations/BarChart/series/types';
+import { Bar, BarGroup, BarStack } from '#/src/components/visualizations/BarChart/series/types';
 import { getFieldLabel } from '#/src/components/visualizations/BarChart/utils';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
-import { ModelFieldsMap } from '#/src/hooks/useModelFields';
+
+const useFocusedItems = (props: {
+  barGroups: BarGroup[];
+  focusedXAxisKey?: string;
+  focusedSeriesAxisKey?: string;
+}) => {
+  const { barGroups, focusedSeriesAxisKey, focusedXAxisKey } = props;
+
+  let focusedBar: Bar | undefined;
+  let focusedBarStack: BarStack | undefined;
+  let focusedBarGroup: BarGroup | undefined;
+
+  barGroups.some((barGroup) => {
+    if (barGroup.xKey === focusedSeriesAxisKey) {
+      focusedBarGroup = barGroup;
+
+      barGroup?.barStacks?.some((barStack) => {
+        const bar = barStack.bars.find((bar) => focusedXAxisKey === bar.key);
+
+        if (bar) {
+          focusedBar = bar;
+          focusedBarStack = barStack;
+
+          return true;
+        }
+      });
+
+      return true;
+    }
+  });
+
+  return {
+    focusedBar,
+    focusedBarStack,
+    focusedBarGroup
+  };
+};
 
 export const BarChartSeries: React.FC<{
   top?: number;
@@ -22,7 +58,6 @@ export const BarChartSeries: React.FC<{
   focusedXAxisKey?: string;
   focusedSeriesAxisKey?: string;
   showPlaceholder?: boolean;
-  modelFieldsMap?: ModelFieldsMap;
 }> = React.memo((props) => {
   const {
     left,
@@ -32,14 +67,16 @@ export const BarChartSeries: React.FC<{
     xBandwidth,
     yMax,
     barGroups,
-    focusedBar,
     focusedXAxisKey,
     focusedSeriesAxisKey,
-    showPlaceholder,
-    modelFieldsMap
+    showPlaceholder
   } = props;
 
-  const { adsAccount } = useContext(ChartContext);
+  const { focusedBar, focusedBarStack, focusedBarGroup } = useFocusedItems({
+    barGroups,
+    focusedXAxisKey,
+    focusedSeriesAxisKey
+  });
 
   return (
     <svg
@@ -51,22 +88,26 @@ export const BarChartSeries: React.FC<{
       <Group left={left} top={top} className={'group/chart'} pointerEvents={'bounding-box'}>
         <AnimatePresence>
           {barGroups.map((barGroup) => {
+            const selected = barGroup === focusedBarGroup;
+
             return (
               <g key={barGroup.index} pointerEvents={'none'}>
                 <motion.g
-                  id={`bar-group-${barGroup.key}`}
+                  data-group-key={barGroup.xKey}
+                  data-group-index={barGroup.index}
+                  initial={{ y: yMax }}
+                  animate={{ y: 0 }}
                   exit={{ y: yMax }}
                   className={'bar-group bars-group-trigger cursor-pointer group/bars'}
-                  data-group-index={barGroup.index}
-                  data-group-key={barGroup.xKey}
                   pointerEvents={'bounding-box'}
                 >
                   <BarGroupOverlay
+                    key={`${barGroup.index}-overlay`}
                     left={barGroup.x0}
                     top={0}
                     width={xBandwidth}
                     height={height - top + 2}
-                    focused={focusedSeriesAxisKey === barGroup.key}
+                    focused={selected}
                   />
                   <AnimatePresence>
                     {barGroup.barStacks.map((stack) => (
@@ -74,15 +115,15 @@ export const BarChartSeries: React.FC<{
                         key={`${barGroup.index}-${stack.index}-stack`}
                         id={`${barGroup.index}-${stack.index}`}
                         index={barGroup.index * barGroup.barStacks.length + (stack.index + 1)}
-                        yMax={yMax}
+                        bars={stack.bars}
                         x={stack.x}
                         y={stack.y}
-                        width={stack.width}
-                        height={stack.height}
-                        bars={stack.bars}
+                        yMax={yMax}
+                        offset={Math.max(0.5, stack.width / 10)}
                         loading={showPlaceholder}
-                        selected={focusedSeriesAxisKey === barGroup.key}
+                        selected={selected}
                         focusedXAxisKey={focusedXAxisKey}
+                        focused={focusedBarStack === stack}
                       />
                     ))}
                   </AnimatePresence>
@@ -92,28 +133,17 @@ export const BarChartSeries: React.FC<{
                     {showPlaceholder
                       ? null
                       : barGroup.barStacks.map((stack) => (
-                          <BarLabel
+                          <MotionBarStackLabel
                             key={`${barGroup.index}-${stack.index}-label`}
-                            x={stack.x}
-                            y={height - top - stack.height}
-                            width={stack.width}
-                            opacity={
-                              (
-                                !focusedXAxisKey
-                                  ? stack.width > 40
-                                  : stack.bars.some((bar) => focusedXAxisKey === bar.key)
-                              )
-                                ? 1
-                                : 0
+                            stack={stack}
+                            top={top}
+                            height={height}
+                            visible={
+                              !focusedXAxisKey
+                                ? stack.width > 40
+                                : stack.bars.some((bar) => focusedXAxisKey === bar.key)
                             }
-                          >
-                            {getFieldLabel(
-                              stack.key,
-                              stack.value,
-                              modelFieldsMap,
-                              adsAccount?.currency
-                            )}
-                          </BarLabel>
+                          />
                         ))}
                   </AnimatePresence>
                 </g>
@@ -123,8 +153,37 @@ export const BarChartSeries: React.FC<{
         </AnimatePresence>
       </Group>
       <AnimatePresence>
-        {focusedBar ? <BarChartLine top={top} width={width} focusedBar={focusedBar} /> : null}
+        {focusedBarStack && focusedBar ? (
+          <BarChartLine
+            top={top}
+            width={width}
+            focusedBarStack={focusedBarStack}
+            focusedBar={focusedBar}
+          />
+        ) : null}
       </AnimatePresence>
     </svg>
   );
 });
+
+export const MotionBarStackLabel = (props: {
+  stack: BarStack;
+  top: number;
+  height: number;
+  visible: boolean;
+}) => {
+  const { stack, top, height, visible } = props;
+
+  const { modelFieldsMap, adsAccount } = useContext(ChartContext);
+
+  return (
+    <BarLabel
+      x={stack.x}
+      y={height - top - stack.height}
+      width={stack.width}
+      opacity={visible ? 1 : 0}
+    >
+      {getFieldLabel(stack.key, stack.value, modelFieldsMap, adsAccount?.currency)}
+    </BarLabel>
+  );
+};

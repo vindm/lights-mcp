@@ -1,10 +1,11 @@
 import { motion } from 'framer-motion';
 import React from 'react';
 import { classNames } from '#/packages/ui';
+import { Bar, BarStack } from '#/src/components/visualizations/BarChart/series/types';
 
 export const BarChartLine = React.memo(
-  (props: { top?: number; width: number; focusedBar: { x: number; y: number } }) => {
-    const { top = 0, width, focusedBar } = props;
+  (props: { top?: number; width: number; focusedBar: Bar; focusedBarStack: BarStack }) => {
+    const { top = 0, width, focusedBar, focusedBarStack } = props;
 
     return (
       <motion.line
@@ -27,8 +28,8 @@ export const BarChartLine = React.memo(
           opacity: 0
         }}
         animate={{
-          y1: focusedBar.y + top + 1,
-          y2: focusedBar.y + top + 1,
+          y1: focusedBarStack.y + focusedBar.y + top,
+          y2: focusedBarStack.y + focusedBar.y + top,
           opacity: 1
         }}
       />

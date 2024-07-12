@@ -135,9 +135,7 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
             tip: getMetricCardDataFromField(it)
           } as ColumnMeta,
           header: it.name,
-          cell: (info) => {
-            const value = info.getValue();
-
+          cell: (value) => {
             return formatValueFull(value, it.renderFormat, adsAccount?.currency);
           }
         })
@@ -167,7 +165,6 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
     queryResult: data?.result,
     isPublic: disabled
   });
-  console.timeEnd('prepare-AdBreakdownTable');
 
   if (!isLoading && !data?.result && Boolean(selectedRows)) {
     return null;

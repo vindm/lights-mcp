@@ -7,6 +7,7 @@ import { ChartLayoutSettings } from '#/src/components/visualizations/Chart/Chart
 import { ChartNotReady } from '#/src/components/visualizations/Chart/ChartNotReady';
 import { SideScreen } from '#/src/components/visualizations/Chart/types';
 import { ColorScale } from '#/src/components/visualizations/utils';
+import { useModelFields } from '#/src/hooks/useModelFields';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/AdsAccount';
@@ -98,15 +99,19 @@ export const ChartLayout = React.memo((props: ChartLayoutProps) => {
     (isLoading || isProcessing) && !isImporting && !(isEmpty || isEmptyFiltered || showStatusMsg);
   const showInitialLoader = isImporting && !isImportAnimationReady;
 
+  const { modelFields, modelFieldsMap } = useModelFields(adsAccount?.id);
+
   const [disableToolTip, setDisableToolTip] = useState(false);
   const contextValue = useMemo(
     () => ({
       adsAccount,
+      modelFields,
+      modelFieldsMap,
       selectedChartType,
       disableToolTip,
       setDisableToolTip
     }),
-    [adsAccount, selectedChartType, disableToolTip, setDisableToolTip]
+    [adsAccount, modelFields, modelFieldsMap, selectedChartType, disableToolTip, setDisableToolTip]
   );
 
   return (

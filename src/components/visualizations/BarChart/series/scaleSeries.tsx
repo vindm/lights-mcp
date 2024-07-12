@@ -14,49 +14,94 @@ export const scaleSeries = (
   let lastScaledTotalValue = scale(lastTotalValue);
 
   const scaledValues = keys.reduce<
-    Record<string, { size: number; diff: number; position: number }>
+    Record<string, { size: number; diff: number; isNeedAdjustment: boolean }>
   >((acc, key, index) => {
-    const value = datum[key] || 0;
+    const value = (datum[key] || 0) * multiplier;
 
-    const totalValue = lastTotalValue + value * multiplier;
+    const totalValue = Math.min(lastTotalValue + value, scale.domain()[1]);
     const scaledTotalValue = scale(totalValue);
+
     const scaledValue = lastScaledTotalValue - scaledTotalValue;
-    const size =
-      (value <= 0 ? emptyScaledValue : Math.max(scaledValue, minScaledValue)) +
-      (index === 0 ? 0 : 1);
-    const position = lastScaledTotalValue;
+    const size = value <= 0 ? emptyScaledValue : Math.max(scaledValue, minScaledValue);
+    const finalSize = size + (index === 0 ? 0 : 1);
+
+    console.log('scaleSeries1', {
+      key,
+      value,
+      size,
+      totalValue,
+      scaledTotalValue
+      // scaledValue,
+      // diff: size - scaledValue,
+      // totalValue,
+      // lastTotalValue,
+      // scaledTotalValue,
+      // lastScaledTotalValue
+    });
 
     lastTotalValue = totalValue;
-    lastScaledTotalValue -= size;
+    lastScaledTotalValue = scaledTotalValue;
 
     return {
       ...acc,
       [key]: {
-        position,
-        size,
-        diff: size - scaledValue
+        ogSize: scaledValue,
+        size: finalSize,
+        diff: finalSize - scaledValue,
+        isNeedAdjustment: size === scaledValue && size > 1
       }
     };
   }, {});
 
-  const diff = keys.reduce<number>((acc, key, i) => acc + (scaledValues[key].diff || 0), 0);
-  const total = keys.reduce<number>((acc, key, i) => acc + (scaledValues[key].size || 0), 0);
+  console.log('lastTotalValue', lastTotalValue);
+  console.log('totalScale', scale.domain()[1]);
 
+  console.log(
+    'totalSize',
+    keys.reduce<number>((acc, key, i) => acc + (scaledValues[key].size || 0), 0)
+  );
+
+  console.log(
+    'ogTotalSize',
+    keys.reduce<number>((acc, key, i) => acc + (scaledValues[key].ogSize || 0), 0)
+  );
+
+  const diff = keys.reduce<number>((acc, key, i) => acc + (scaledValues[key].diff || 0), 0);
+
+  console.log('totalDiff', diff);
+  const total = keys.reduce<number>(
+    (acc, key, i) => acc + (scaledValues[key].isNeedAdjustment ? scaledValues[key].size || 0 : 0),
+    0
+  );
+
+  let lastPosition = scale(0);
   const finalScaledValues = keys.reduce<
-    Record<string, { size: number; diff: number; position: number }>
+    Record<string, { size: number; diff: number; position?: number }>
   >((acc, key, i, keys) => {
-    const prev = acc[keys[i - 1]];
-    const finalDiff = scaledValues[key].diff > 0 ? 0 : diff * (scaledValues[key].size / total);
+    const finalDiff = scaledValues[key].isNeedAdjustment
+      ? diff * (scaledValues[key].size / total)
+      : 0;
 
     const size = scaledValues[key].size - finalDiff;
-    const position = (prev?.position || 0) + (prev?.size || 0);
+    // const position = lastPosition;
+
+    lastPosition -= size;
+
+    console.log({
+      key,
+      size,
+      // position,
+      finalDiff,
+      item: scaledValues[key],
+      value: datum[key]
+    });
 
     return {
       ...acc,
       [key]: {
         ...scaledValues[key],
-        size,
-        position
+        size
+        // position
       }
     };
   }, {});
