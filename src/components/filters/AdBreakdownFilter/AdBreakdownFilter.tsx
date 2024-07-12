@@ -62,7 +62,7 @@ export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = (props) => {
       >
         <AdBreakdownFilterForm
           value={value}
-          adsAccountId={adsAccount.id}
+          adsAccountId={adsAccount?.id}
           isOpen={isOpen}
           setIsOpen={setIsOpen}
           setIsSubOpen={setIsSubOpen}

@@ -1,9 +1,9 @@
-import React from 'react';
-import { usePathname } from 'next/navigation';
-import { Select, SelectProps } from '#/packages/ui';
 import { CubeIcon } from '@heroicons/react/24/outline';
-import { useDimensionsOptions } from '#/src/hooks/useDimensionsOptions';
+import { usePathname } from 'next/navigation';
+import React from 'react';
+import { Select, SelectProps } from '#/packages/ui';
 import { NavButton } from '#/src/components/NavButton';
+import { useDimensionsOptions } from '#/src/hooks/useDimensionsOptions';
 
 export const BreakdownSelect = (
   props: Omit<SelectProps, 'options'> & { adsAccountId?: string }

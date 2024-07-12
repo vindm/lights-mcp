@@ -43,9 +43,7 @@ export const initSpecsConfig = (
     config.period = config.timeRangeType === TIME_RANGE_TYPE.CUSTOM ? config.period : null;
   }
 
-  const adsAccountId = workspace?.adsAccount
-    ? workspace?.adsAccount.find((adsAccount) => adsAccount.id === config.adsAccountId)?.id
-    : config.adsAccountId;
+  const adsAccountId = config.adsAccountId;
 
   config.adsAccountId =
     adsAccountId || (workspace?.adsAccount.length ? workspace.adsAccount[0].id : undefined);
