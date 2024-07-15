@@ -89,7 +89,7 @@ export const AdAccountList: React.FC<{ isLoading?: boolean }> = (props) => {
       </div>
 
       {withPaging ? (
-        <div className='flex items-center gap-y-4 gap-x-12 sm:gap-x-8 justify-center sm:justify-between flex-wrap-reverse mt-.5'>
+        <div className='flex items-center gap-y-4 gap-x-12 sm:gap-x-8 justify-center sm:justify-between flex-wrap-reverse mt-4'>
           <div className={'flex items-center gap-3'}>
             <Select
               value={pageSize as MenuKey}
