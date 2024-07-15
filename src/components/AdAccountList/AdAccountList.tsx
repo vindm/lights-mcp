@@ -14,17 +14,19 @@ export const AdAccountListLoader = () => (
   </div>
 );
 
+const PAGE_SIZE = 20;
+
 export const AdAccountList: React.FC<{ isLoading?: boolean }> = (props) => {
   const { isLoading } = props;
   const { data, isLoading: isAdAccountsLading } = useAdAccountsQuery();
 
   const workAdAccountImportQuery = useGetAdAccountsImportStatus();
 
-  const withPaging = data?.length > 20;
+  const withPaging = data?.length > PAGE_SIZE;
 
   const [page, setPage] = useState(0);
   const [filter, setFilter] = useState('');
-  const [pageSize, setPageSize] = useState<number>(20);
+  const [pageSize, setPageSize] = useState<number>(PAGE_SIZE);
 
   const defFilter = useDeferredValue(filter);
 
