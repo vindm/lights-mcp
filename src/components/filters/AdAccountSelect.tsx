@@ -15,22 +15,27 @@ export const AdAccountSelect: React.FC<
 
   const accountOptions = useMemo(() => {
     return (
-      (adAccounts || workspace?.adsAccount || []).filter(Boolean).map((a) => {
-        const platform = platformOptions.find((v) => v.value == a.type);
-        return {
-          value: a.id,
-          label: `${a.adsAccountName}`,
-          imgSrc: platform?.imgSrc,
-          group: platform?.label
-        };
-      }) || []
+      (adAccounts || workspace?.adsAccount || [])
+        .filter(Boolean)
+        .sort((a, b) => {
+          return a.adsAccountName > b.adsAccountName ? 1 : -1;
+        })
+        .map((a) => {
+          const platform = platformOptions.find((v) => v.value == a.type);
+          return {
+            value: a.id,
+            label: `${a.adsAccountName}`,
+            imgSrc: platform?.imgSrc,
+            group: platform?.label
+          };
+        }) || []
     );
   }, [adAccounts, platformOptions, workspace?.adsAccount]);
 
   return (
     <Select
       options={accountOptions}
-      withSearch={accountOptions?.length > 2}
+      withSearch={accountOptions?.length > 10}
       searchPlaceholder={'Search by name or id...'}
       emptyList={'No ad accounts found'}
       {...rest}

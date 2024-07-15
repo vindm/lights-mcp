@@ -34,7 +34,7 @@ export const AdAccountList: React.FC<{ isLoading?: boolean }> = (props) => {
   }, []);
 
   const filteredData = useMemo(() => {
-    return data?.filter((acc) =>
+    return (data || []).filter((acc) =>
       matchMenuItem([acc.adsAccountName, acc.adsAccountId].join(' '), defFilter)
     );
   }, [data, defFilter]);

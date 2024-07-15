@@ -80,8 +80,6 @@ export const Select: React.FC<
     [items, selectedKeys]
   );
 
-  console.log(filteredKeys);
-
   return (
     <Dropdown
       withChevron

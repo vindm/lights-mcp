@@ -46,5 +46,10 @@ export const initSpecsConfig = (
   const adsAccountId = config.adsAccountId;
 
   config.adsAccountId =
-    adsAccountId || (workspace?.adsAccount.length ? workspace.adsAccount[0].id : undefined);
+    adsAccountId ||
+    (workspace?.adsAccount.length
+      ? [...workspace.adsAccount].sort((a, b) => {
+          return a.adsAccountName > b.adsAccountName ? 1 : -1;
+        })[0].id
+      : undefined);
 };
