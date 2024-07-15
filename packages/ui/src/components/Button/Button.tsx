@@ -8,7 +8,6 @@ import {
   getButtonSizeClasses,
   getButtonViewClasses
 } from './classes';
-import { getButtonIcon } from './getButtonIcon';
 import {
   ButtonColor,
   ButtonJustify,
@@ -18,6 +17,7 @@ import {
   ButtonWeight
 } from './types';
 import { classNames } from '../../utils/classNames';
+import { getIcon } from '../Icon';
 import { Tooltip, useToolTip } from '../Tooltip';
 
 export interface ButtonProps extends AriaButtonProps {
@@ -126,7 +126,7 @@ export const Button = React.forwardRef(
 
     const tooltip = useToolTip(tip, tipProps);
 
-    const icon = getButtonIcon({
+    const icon = getIcon({
       icon: initialIcon,
       iconProps,
       loader,

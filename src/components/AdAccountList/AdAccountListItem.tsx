@@ -1,8 +1,7 @@
 import { EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
 import { useFlag } from '@unleash/nextjs';
 import React from 'react';
-import { Dropdown, DropdownMenu, Skeleton, classNames } from '#/packages/ui';
-import { getButtonIcon } from '#/packages/ui/src/components/Button/getButtonIcon';
+import { Dropdown, DropdownMenu, Skeleton, classNames, getIcon } from '#/packages/ui';
 import { useTriggerAdAccountsJob } from '#/src/api/workspace';
 import { AdAccountReportsDropdown } from '#/src/components/AdAccountList/AdAccountReportsDropdown';
 import { DataSourceExpired } from '#/src/components/DataSources/DataSourceExpired';
@@ -37,7 +36,7 @@ export const AdAccountListItem: React.FC<{
       : null
   ].filter(Boolean);
 
-  const icon = getButtonIcon({
+  const icon = getIcon({
     icon: platform?.element || platform?.imgSrc,
     iconProps: {
       className: 'w-6 h-6 mx-1'
