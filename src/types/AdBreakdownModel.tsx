@@ -7,20 +7,26 @@ import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import type { Breakdown } from './Breakdown';
 import { ChartType } from './ChartType';
 
+export interface InitialAdBreakdownSpecsConfig {
+  adsAccountId: string;
+}
+
+interface AdBreakdownSpecsConfig {
+  workspaceId: string;
+  period: AdBreakdownSpecsPeriod | null;
+  timeRangeType: TIME_RANGE_TYPE;
+  breakdown: Breakdown | null;
+  sort: AdBreakdownSpecsSort[];
+  filters: AdBreakdownSpecsFilter[];
+  selectedVisualization: ChartType;
+  adsAccountId?: string;
+  dynamicFilters?: AdBreakdownSpecsFilter[];
+  selectedRows?: AdBreakdownSpecsColumn['propertyName'][];
+}
+
 export interface AdBreakdownSpecs {
   pagination: Pagination;
-  config: {
-    workspaceId: string;
-    adsAccountId?: string;
-    period: AdBreakdownSpecsPeriod | null;
-    timeRangeType?: TIME_RANGE_TYPE;
-    breakdown: Breakdown | null;
-    sort: AdBreakdownSpecsSort[];
-    filters: AdBreakdownSpecsFilter[];
-    dynamicFilters?: AdBreakdownSpecsFilter[];
-    selectedVisualization: ChartType;
-    selectedRows?: AdBreakdownSpecsColumn['propertyName'][] | undefined;
-  };
+  config: AdBreakdownSpecsConfig | InitialAdBreakdownSpecsConfig;
   columns: AdBreakdownSpecsColumn[];
   visualization: AdBreakdownSpecsVisualization;
   visualizations: Record<ChartType, AdBreakdownSpecsVisualization> | null;
