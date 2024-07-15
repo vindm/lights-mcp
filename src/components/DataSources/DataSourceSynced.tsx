@@ -23,7 +23,7 @@ export const DataSourceSynced: React.FC<{
     <Skeleton active={!adAccount}>
       <div
         data-tooltip-id={id}
-        className={'flex flex-1 gap-2.5 items-center justify-start relative max-md:mx-1'}
+        className={'flex flex-1 gap-2.5 items-center justify-start relative'}
       >
         <CheckCircleIcon className={'w-5 h-5 text-accent-7'} />
         <span className='text-xs font-medium text-gray-800'>

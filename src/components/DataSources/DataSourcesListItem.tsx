@@ -98,7 +98,7 @@ export const DataSourcesListItem: React.FC<{
           adAccount?.expiredSession ? 'md:pl-2' : ''
         )}
       >
-        <div className={'flex flex-1 md:max-w-[340px] min-h-6'}>
+        <div className={'flex flex-1 md:max-w-[340px] min-h-6 max-md:ml-1'}>
           {adAccount?.expiredSession ? (
             <DataSourceExpired adAccount={adAccount} />
           ) : triggerJob.isPending || (importResult && !importResult?.completed) ? (
