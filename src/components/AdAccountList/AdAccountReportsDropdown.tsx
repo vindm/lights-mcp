@@ -8,6 +8,7 @@ import { initModelSpecs } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
 import { useContentItems } from '#/src/hooks/useContentItems';
 import { useModelFields } from '#/src/hooks/useModelFields';
 import { useContentItemsQuery } from '#/src/queries/useContentItemsQuery';
+import { InitialAdBreakdownSpecsConfig } from '#/src/types/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import { ContentItem } from '#/src/types/ContentItem';
 
@@ -55,7 +56,7 @@ const AdAccountReportsDropdownMenu: React.FC<{
                           {
                             config: {
                               adsAccountId: adAccount?.id
-                            }
+                            } as InitialAdBreakdownSpecsConfig
                           },
                           {
                             workspace,

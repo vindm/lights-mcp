@@ -7,6 +7,10 @@ import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import type { Breakdown } from './Breakdown';
 import { ChartType } from './ChartType';
 
+export interface InitialAdBreakdownSpecsConfig {
+  adsAccountId?: string;
+}
+
 interface AdBreakdownSpecsConfig {
   workspaceId: string;
   period: AdBreakdownSpecsPeriod | null;
@@ -22,7 +26,7 @@ interface AdBreakdownSpecsConfig {
 
 export interface AdBreakdownSpecs {
   pagination: Pagination;
-  config: Partial<AdBreakdownSpecsConfig>;
+  config: AdBreakdownSpecsConfig | InitialAdBreakdownSpecsConfig;
   columns: AdBreakdownSpecsColumn[];
   visualization: AdBreakdownSpecsVisualization;
   visualizations: Record<ChartType, AdBreakdownSpecsVisualization> | null;
