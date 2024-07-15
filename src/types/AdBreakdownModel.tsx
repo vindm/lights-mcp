@@ -8,7 +8,7 @@ import type { Breakdown } from './Breakdown';
 import { ChartType } from './ChartType';
 
 export interface InitialAdBreakdownSpecsConfig {
-  adsAccountId?: string;
+  adsAccountId: string;
 }
 
 interface AdBreakdownSpecsConfig {
