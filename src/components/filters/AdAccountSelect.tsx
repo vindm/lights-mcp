@@ -17,10 +17,23 @@ export const AdAccountSelect: React.FC<
     return (
       (adAccounts || workspace?.adsAccount || []).filter(Boolean).map((a) => {
         const platform = platformOptions.find((v) => v.value == a.type);
-        return { value: a.id, label: `${a.adsAccountName}`, imgSrc: platform?.imgSrc };
+        return {
+          value: a.id,
+          label: `${a.adsAccountName}`,
+          imgSrc: platform?.imgSrc,
+          group: platform?.label
+        };
       }) || []
     );
   }, [adAccounts, platformOptions, workspace?.adsAccount]);
 
-  return <Select options={accountOptions} {...rest} />;
+  return (
+    <Select
+      options={accountOptions}
+      withSearch={accountOptions?.length > 2}
+      searchPlaceholder={'Search by name or id...'}
+      emptyList={'No ad accounts found'}
+      {...rest}
+    />
+  );
 };

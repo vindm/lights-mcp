@@ -10,7 +10,7 @@ export const useSelectItems = (props: { options: SelectOption[] }): IMenuItem[] 
     () =>
       options.map(({ value, label, imgSrc: Icon, ...rest }) => ({
         id: value,
-        searchKey: typeof label === 'string' ? label : '',
+        searchKey: [typeof label === 'string' ? label : '', value].join(''),
         label: (
           <div className={'flex flex-1 gap-x-2 items-center truncate max-w-full'}>
             {typeof Icon === 'string' ? (
