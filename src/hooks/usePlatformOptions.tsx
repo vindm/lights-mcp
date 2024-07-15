@@ -7,7 +7,10 @@ import { Platform } from '#/src/constants/Platform';
 
 import metaLogo from '../assets/platforms/meta.svg';
 import tiktokLogo from '../assets/platforms/tiktok.svg';
+import { LinkedInLogo } from '../components/icons/LinkedInLogo';
 import { MetaLogo } from '../components/icons/MetaLogo';
+import { TikTokLogo } from '../components/icons/TikTokLogo';
+import { YouTubeLogo } from '../components/icons/YouTubeLogo';
 
 export const usePlatformOptions = () => {
   const isLinkedInEnabled = useFlag('superads.connect.linkedin');
@@ -21,6 +24,7 @@ export const usePlatformOptions = () => {
       {
         label: 'TikTok',
         imgSrc: tiktokLogo.src,
+        element: TikTokLogo,
         value: Platform.TIKTOK,
         disabled: !isTiktokEnabled,
         alpha: isTiktokAlpha
@@ -29,12 +33,14 @@ export const usePlatformOptions = () => {
         label: 'LinkedIn',
         value: Platform.LINKEDIN,
         imgSrc: linkedinIcon.src,
+        element: LinkedInLogo,
         disabled: !isLinkedInEnabled,
         alpha: isLinkedInAlpha
       },
       {
         label: 'YouTube',
         value: Platform.YOUTUBE,
+        element: YouTubeLogo,
         imgSrc: youtubeIcon.src,
         disabled: true
       }
