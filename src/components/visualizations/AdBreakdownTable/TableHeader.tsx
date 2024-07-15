@@ -23,7 +23,6 @@ export const TableHeader: React.FC<
       | 'selectedColumns'
       | 'setSelectedColumns'
       | 'selectedColumnsLimit'
-      | 'setAxisColumns'
       | 'getAxisColumns'
       | 'showHeaderPlaceholder'
     > & {
@@ -203,7 +202,6 @@ const TH: React.FC<THProps> = React.memo((props) => {
             'flex items-center w-full truncate gap-1 h-full px-3',
             canSort && 'cursor-pointer select-none'
           )}
-          // onClick={onSort}
         >
           {isFirstHeader ? (
             <AllItemsSelectionCheckbox
@@ -230,23 +228,22 @@ const TH: React.FC<THProps> = React.memo((props) => {
                   )}
                 </div>
               ) : (
-                <div className={'flex items-center gap-x-2 truncate'}>
-                  <MeasurementSelectionCheckbox
-                    selectedColumns={selectedColumns}
-                    itemId={id}
-                    isLoading={showHeaderPlaceholder}
-                    limit={selectedColumnsLimit}
-                    color={columnColorScale(id)}
-                    onChange={onColumnSelection}
-                  />
+                <MeasurementSelectionCheckbox
+                  data-tooltip-id={!isSelectionAllowed ? tipId : undefined}
+                  selectedColumns={selectedColumns}
+                  itemId={id}
+                  isLoading={showHeaderPlaceholder}
+                  limit={selectedColumnsLimit}
+                  color={columnColorScale(id)}
+                  onChange={onColumnSelection}
+                >
                   <div
                     key={selectedColumns.includes(id) ? 'selected' : 'not-selected'}
                     className={'flex flex-1 h-full items-center truncate'}
-                    data-tooltip-id={!isSelectionAllowed ? tipId : undefined}
                   >
                     <span className={'truncate'}>{props.children}</span>
                   </div>
-                </div>
+                </MeasurementSelectionCheckbox>
               )}
 
               {tipId && !showHeaderPlaceholder ? (
@@ -256,7 +253,7 @@ const TH: React.FC<THProps> = React.memo((props) => {
               ) : null}
             </div>
           )}
-          {showHeaderPlaceholder ? null : <ColSorter sortDir={isSorted} />}
+          {showHeaderPlaceholder ? null : <ColSorter sortDir={isSorted} onClick={onSort} />}
         </div>
         {isLastHeader ? null : <ColResizer isResizing={isResizing} onResize={onResize} />}
       </div>

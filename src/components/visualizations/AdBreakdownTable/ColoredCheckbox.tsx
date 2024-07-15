@@ -19,7 +19,7 @@ export const ColoredCheckbox: React.FC<ColoredCheckboxProps> = ({
         'transition-all',
         props.tickClassName,
         isSelected
-          ? `bg-${color} border-${color}`
+          ? `bg-${color} border-${color} group-hover/checkbox:border-black/20 hover:border-black/20`
           : `group-hover/checkbox:border-${color} hover:border-${color}`
       )}
     />

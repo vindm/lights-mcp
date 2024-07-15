@@ -1,7 +1,7 @@
 import { Breakdown } from '#/src/types/Breakdown';
 import { formatURLLabel } from '#/src/utils/format/formatURLLabel';
 
-export const DEFAULT_SELECTED_ITEMS_COUNT = 20;
+export const DEFAULT_SELECTED_ITEMS_COUNT = 10;
 
 export const axisLineClassName = 'stroke-neutral-2';
 export const tickLineClassName = 'stroke-neutral-2';

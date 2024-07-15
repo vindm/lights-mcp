@@ -16,6 +16,7 @@ export const TableCell: React.FC<TableCellProps> = (props) => {
     id,
     tableId,
     isFirst,
+    isFirstRow,
     isLast,
     isLastRow,
     tip,

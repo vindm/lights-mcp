@@ -1,7 +1,7 @@
 import { AxisLeft, AxisRendererProps, AxisRight, SharedAxisProps, TickFormatter } from '@visx/axis';
 import { scaleLinear, scaleLog } from '@visx/scale';
 import { AnimatePresence, motion } from 'framer-motion';
-import React, { useCallback, useContext, useEffect, useRef } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useRef } from 'react';
 import { Dropdown, DropdownProps, classNames, firstLetterUp } from '#/packages/ui';
 import { MetricLabelIcon } from '#/src/components/metrics/MetricsList';
 import { getFieldLabel } from '#/src/components/visualizations/BarChart/utils';
@@ -37,6 +37,7 @@ export const ChartYAxis: React.FC<
     settingsModel?: AdBreakdownChartSettingsModel;
     height: number;
     width: number;
+    parentWidth?: number;
     top: number;
     left: number;
     percentage?: boolean;
@@ -56,6 +57,7 @@ export const ChartYAxis: React.FC<
     left,
     width,
     height,
+    parentWidth,
     focusedXAxisKey,
     showPlaceholder,
     percentage,
@@ -69,20 +71,27 @@ export const ChartYAxis: React.FC<
 
   const fields = axisKeys?.map((key) => modelFieldsMap?.get(key)).filter(Boolean) as ModelField[];
   const firstFieldKey = fields?.[0]?.propertyName;
-  const firstFieldLabel = fields?.[0]?.name;
 
-  const logAxisScale = scaleLog({
-    nice: true,
-    round: true,
-    clamp: true,
-    domain: [0.1, 100],
-    range: scale?.range()
-  });
+  const logAxisScale = useMemo(
+    () =>
+      scaleLog({
+        nice: true,
+        round: true,
+        clamp: true,
+        domain: [0.1, 100],
+        range: scale?.range()
+      }),
+    [scale]
+  );
 
-  const axisScale = scaleLinear({
-    domain: [0, 100],
-    range: scale?.range()
-  });
+  const axisScale = useMemo(
+    () =>
+      scaleLinear({
+        domain: [0, 100],
+        range: scale?.range()
+      }),
+    [scale]
+  );
 
   const finalScale = percentage
     ? settingsModel?.modelValue[AxisAssignment.Y][type].scale === 'log'
@@ -100,76 +109,23 @@ export const ChartYAxis: React.FC<
     [firstFieldKey, modelFieldsMap, adsAccount?.currency, showPlaceholder, percentage]
   ) as TickFormatter<unknown>;
 
-  const items = (
-    focusedXAxisKey ? [fields.find((field) => field.propertyName === focusedXAxisKey)] : fields
-  ).filter(Boolean);
-
-  const shownItems = items.slice(0, 2);
-  const hiddenItems = items.slice(2);
-
-  const labelItems = [
-    ...shownItems.reduce<string[]>((acc, field) => [...acc, field.name], []),
-    hiddenItems.length ? `and ${hiddenItems.length} more` : ''
-  ].filter(Boolean);
-
   const label = !fields ? null : (
-    <div className={classNames('flex items-center gap-x-2', type === 1 ? 'flex-row-reverse' : '')}>
-      <div className={'flex flex-1 items-center'}>
-        {fields.map((field, i) => (
-          <div
-            key={field.propertyName}
-            className={classNames(
-              'flex items-center transition-opacity delay-300 duration-300 relative',
-              type === 1 ? 'flex-row-reverse' : '',
-              focusedXAxisKey && field.propertyName !== focusedXAxisKey
-                ? 'opacity-50 z-0'
-                : 'opacity-100 z-10'
-            )}
-          >
-            {columnColorScale ? (
-              <MetricLabelIcon
-                size={'xs'}
-                propertyName={field.propertyName}
-                colorScale={columnColorScale}
-                className={classNames(
-                  'outline outline-white',
-                  type === 0 ? '-mr-[2px]' : '-ml-[2px]'
-                )}
-              />
-            ) : null}
-          </div>
-        ))}
-      </div>
-      {labelItems?.length ? (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.5, delay: 0.3 }}
-          className={classNames(
-            `truncate group-hover/header:w-fit group-hover/header:${type === 0 ? 'ml-2' : 'mr-2'} group-hover/header:opacity-100`
-          )}
-        >
-          <span>
-            {[
-              ...shownItems.reduce<string[]>((acc, field) => [...acc, field.name], []),
-              hiddenItems.length ? `and ${hiddenItems.length} more` : ''
-            ]
-              .filter(Boolean)
-              .join(', ')}
-          </span>
-        </motion.div>
-      ) : null}
-    </div>
+    <Label
+      type={type}
+      fields={fields}
+      parentWidth={parentWidth}
+      focusedXAxisKey={focusedXAxisKey}
+      columnColorScale={columnColorScale}
+    />
   );
 
   return (
     <motion.div
       className={classNames('relative z-30', className)}
-      transition={{ duration: 0.5, delay: 0.3 }}
-      initial={{ opacity: 0 }}
+      transition={{ duration: 0.3, delay: 0.3 }}
+      initial={{ opacity: 1 }}
       animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
+      exit={{ opacity: 0, transition: { delay: 0 } }}
     >
       <AxisHeader
         top={top}
@@ -209,9 +165,12 @@ export const ChartYAxis: React.FC<
             className: classNames(
               'transition-opacity delay-100 duration-300',
               tickLabelClassName,
-              focusedXAxisKey && !axisKeys?.includes(focusedXAxisKey) ? `opacity-30` : ''
-            ),
-            visibility: showPlaceholder ? 'hidden' : undefined
+              showPlaceholder
+                ? 'opacity-0'
+                : focusedXAxisKey && !axisKeys?.includes(focusedXAxisKey)
+                  ? `opacity-30`
+                  : ''
+            )
           }}
           scale={finalScale}
           tickFormat={tickFormat}
@@ -289,3 +248,85 @@ export const YAxisSettingsDropdown = React.memo(
     );
   }
 );
+
+const Label: React.FC<{
+  type: AxisAssignmentGroup;
+  fields: ModelField[];
+  parentWidth: number;
+  focusedXAxisKey: string;
+  columnColorScale: ColorScale;
+}> = (props) => {
+  const { type, fields, parentWidth, focusedXAxisKey, columnColorScale } = props;
+
+  const focusedField = fields.find((field) => field.propertyName === focusedXAxisKey);
+
+  const limit = parentWidth > 600 ? 2 : 1;
+  const shownItems = fields.slice(0, limit);
+  const hiddenItems = fields.slice(limit);
+
+  const labelItems = [
+    ...shownItems.reduce<string[]>((acc, field) => [...acc, field.name], []),
+    hiddenItems.length ? `and ${hiddenItems.length} more` : ''
+  ].filter(Boolean);
+
+  return (
+    <div
+      className={classNames(
+        'flex items-center gap-x-2 truncate',
+        'max-w-[40vw]',
+        type === 1 ? 'flex-row-reverse' : ''
+      )}
+    >
+      <div className={'flex flex-1 items-center'}>
+        {fields.map((field, i) => (
+          <div
+            key={field.propertyName}
+            className={classNames(
+              'flex items-center transition-opacity delay-300 duration-300 relative',
+              type === 1 ? 'flex-row-reverse' : '',
+              !focusedXAxisKey || field.propertyName === focusedXAxisKey
+                ? 'opacity-100 z-10'
+                : focusedField
+                  ? 'opacity-80 z-0'
+                  : focusedXAxisKey
+                    ? 'opacity-50 z-0'
+                    : ''
+            )}
+          >
+            {columnColorScale ? (
+              <MetricLabelIcon
+                size={'xs'}
+                propertyName={field.propertyName}
+                colorScale={columnColorScale}
+                className={classNames(
+                  'outline outline-white',
+                  type === 0 ? '-mr-[2px]' : '-ml-[2px]'
+                )}
+              />
+            ) : null}
+          </div>
+        ))}
+      </div>
+      {labelItems?.length ? (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: !focusedXAxisKey || focusedField ? 1 : 0.5 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.5, delay: 0.3 }}
+          className={classNames(
+            `truncate group-hover/header:w-fit group-hover/header:${type === 0 ? 'ml-2' : 'mr-2'} group-hover/header:opacity-100`
+          )}
+        >
+          <span>
+            {[
+              ...shownItems.reduce<string[]>((acc, field) => [...acc, field.name], []),
+              hiddenItems.length ? `and ${hiddenItems.length} more` : ''
+            ]
+              .filter(Boolean)
+              .join(', ')}
+          </span>
+        </motion.div>
+      ) : null}
+    </div>
+  );
+};

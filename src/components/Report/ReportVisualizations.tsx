@@ -46,7 +46,7 @@ export const ReportVisualizations: React.FC<{
     <div>
       {!isReportLoading && (
         <AdBreakdownVisualization
-          id={id}
+          id={`${id}-${model.modelData.config.breakdown}`}
           model={model}
           data={data}
           isDataEmpty={isEmpty}
@@ -65,7 +65,7 @@ export const ReportVisualizations: React.FC<{
 
       <div className='mt-6 -mr-4 lg:-mr-10 hover:relative z-40'>
         <AdBreakdownTable
-          id={id}
+          id={`${id}-${model.modelData.config.breakdown}`}
           model={model}
           data={data}
           isError={isError}

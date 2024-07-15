@@ -77,7 +77,7 @@ export const SummaryItemDiff = (props) => {
         <span
           className={
             value === 0
-              ? 'text-gray-700'
+              ? 'text-gray-600'
               : (shouldBePositive ? value > 0 : value < 0)
                 ? 'text-green-600'
                 : 'text-red-600'
@@ -101,7 +101,9 @@ export const SummaryItem = (props) => {
       )}
     >
       <MetricLabel className={'grow whitespace-nowrap font-medium'} name={label} />
-      <span className={'ml-3 truncate font-semibold'}>{formatValueShort(value, format)}</span>
+      <span className={'ml-3 truncate font-semibold text-gray-600'}>
+        {formatValueShort(value, format)}
+      </span>
     </div>
   );
 };

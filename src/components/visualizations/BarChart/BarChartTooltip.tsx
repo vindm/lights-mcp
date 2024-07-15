@@ -89,7 +89,7 @@ export const BarChartTooltip: React.FC<{
       colorScale={xColorScale}
     >
       <MetricsList
-        key={barGroup.key}
+        key={barGroup.xKey}
         className={classNames('-mt-2 -mb-3', '[&>*:first-child]:pt-2 [&>*:last-child]:pb-2')}
         items={items}
         size={'xs'}
@@ -119,15 +119,17 @@ const Summary = (props) => {
         delay: 0.5,
         duration: 0.3
       }}
-      initial={
-        collapsible ? { height: collapsible ? 0 : 'auto', opacity: 0, marginTop: 0 } : undefined
-      }
+      initial={{
+        height: collapsible ? 0 : 'auto',
+        opacity: collapsible ? 0 : 'auto',
+        marginTop: collapsible ? 0 : '4px'
+      }}
       exit={collapsible ? { height: 0, opacity: 0, marginTop: 0 } : undefined}
-      animate={
-        collapsible
-          ? { height: 'auto', opacity: !focusedKey || focused ? 1 : 0.7, marginTop: '4px' }
-          : undefined
-      }
+      animate={{
+        height: collapsible ? 'auto' : undefined,
+        opacity: !focusedKey || focused ? 1 : 0.7,
+        marginTop: '4px'
+      }}
     >
       {typeof diffFromAverage === 'number' ? (
         <SummaryItemDiff

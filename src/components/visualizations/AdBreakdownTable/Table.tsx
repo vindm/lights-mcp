@@ -92,7 +92,7 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
   const { modelFieldsMap } = useModelFields(adsAccount?.id);
   const { rowColorScale, columnColorScale } = useVisualizationColorScales({
     rows: selectedRows,
-    columns: selectedColumns,
+    columns: modelColumns,
     showPlaceholder,
     selectedVisualization,
     modelFieldsMap
@@ -141,7 +141,6 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
             setSelectedColumns={setSelectedColumns}
             selectedColumnsLimit={selectedColumnsLimit}
             selectedRowsCount={selectedRows?.length || 0}
-            setAxisColumns={setAxisColumns}
             getAxisColumns={getAxisColumns}
             columnColorScale={columnColorScale}
             onAllRowsSelection={handleAllRowsSelection}

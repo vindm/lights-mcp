@@ -15,7 +15,7 @@ export const useBarGroups = <Key extends undefined>(props: {
   xKey: string;
   keys: string[];
   keyGroups: string[][];
-  relative: boolean;
+  relative?: boolean;
   x0Scale: AnyScaleBand;
   x1Scale: AnyScaleBand;
   yScale: Record<string, AnyYScale>;

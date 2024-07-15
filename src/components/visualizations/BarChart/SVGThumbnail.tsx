@@ -90,6 +90,7 @@ export const SVGLabel = (props) => {
     <rect
       {...rest}
       width={width}
+      height={8}
       rx='4'
       ry='4'
       className={classNames(className, 'fill-loader animate-pulse')}

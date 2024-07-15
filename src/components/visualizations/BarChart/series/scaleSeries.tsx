@@ -25,20 +25,6 @@ export const scaleSeries = (
     const size = value <= 0 ? emptyScaledValue : Math.max(scaledValue, minScaledValue);
     const finalSize = size + (index === 0 ? 0 : 1);
 
-    console.log('scaleSeries1', {
-      key,
-      value,
-      size,
-      totalValue,
-      scaledTotalValue
-      // scaledValue,
-      // diff: size - scaledValue,
-      // totalValue,
-      // lastTotalValue,
-      // scaledTotalValue,
-      // lastScaledTotalValue
-    });
-
     lastTotalValue = totalValue;
     lastScaledTotalValue = scaledTotalValue;
 
@@ -53,28 +39,13 @@ export const scaleSeries = (
     };
   }, {});
 
-  console.log('lastTotalValue', lastTotalValue);
-  console.log('totalScale', scale.domain()[1]);
-
-  console.log(
-    'totalSize',
-    keys.reduce<number>((acc, key, i) => acc + (scaledValues[key].size || 0), 0)
-  );
-
-  console.log(
-    'ogTotalSize',
-    keys.reduce<number>((acc, key, i) => acc + (scaledValues[key].ogSize || 0), 0)
-  );
-
   const diff = keys.reduce<number>((acc, key, i) => acc + (scaledValues[key].diff || 0), 0);
 
-  console.log('totalDiff', diff);
   const total = keys.reduce<number>(
     (acc, key, i) => acc + (scaledValues[key].isNeedAdjustment ? scaledValues[key].size || 0 : 0),
     0
   );
 
-  let lastPosition = scale(0);
   const finalScaledValues = keys.reduce<
     Record<string, { size: number; diff: number; position?: number }>
   >((acc, key, i, keys) => {
@@ -82,26 +53,13 @@ export const scaleSeries = (
       ? diff * (scaledValues[key].size / total)
       : 0;
 
-    const size = scaledValues[key].size - finalDiff;
-    // const position = lastPosition;
-
-    lastPosition -= size;
-
-    console.log({
-      key,
-      size,
-      // position,
-      finalDiff,
-      item: scaledValues[key],
-      value: datum[key]
-    });
+    const size = Math.max(scaledValues[key].size - finalDiff, minScaledValue);
 
     return {
       ...acc,
       [key]: {
         ...scaledValues[key],
         size
-        // position
       }
     };
   }, {});

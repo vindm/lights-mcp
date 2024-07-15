@@ -51,8 +51,6 @@ export const BarLabel = React.memo(
 
     return (
       <motion.text
-        x={width / 2}
-        y={0 - (20 - 14.5)}
         className={
           'fill-gray-500 group-hover/bars:fill-black stroke-white stroke-[4px] text-xs font-sans font-medium '
         }
@@ -60,24 +58,26 @@ export const BarLabel = React.memo(
         textAnchor='middle'
         pointerEvents={'none'}
         transition={{
-          duration: 0.3,
-          delay: 0.3
+          opacity: {
+            duration: 0.3,
+            delay: 0.3
+          }
         }}
         initial={{
-          x,
-          y: y,
+          x: x + width / 2,
+          y: y - (20 - 14.5),
           width,
           opacity: 0
         }}
         animate={{
-          x,
-          y,
+          x: x + width / 2,
+          y: y - (20 - 14.5),
           width,
           opacity
         }}
         exit={{
-          x,
-          y: y,
+          x: x + width / 2,
+          y: y - (20 - 14.5),
           width,
           opacity: 0
         }}

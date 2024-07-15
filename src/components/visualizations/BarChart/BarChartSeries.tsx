@@ -1,52 +1,13 @@
 import { Group } from '@visx/group';
-import { AnimatePresence, motion } from 'framer-motion';
-import React, { useContext } from 'react';
+import { AnimatePresence } from 'framer-motion';
+import React from 'react';
 import { BarChartLine } from '#/src/components/visualizations/BarChart/BarChartLine';
-import { BarGroupOverlay } from '#/src/components/visualizations/BarChart/BarGroupOverlay';
-import { BarLabel } from '#/src/components/visualizations/BarChart/MotionBar';
-import { MotionBarStack } from '#/src/components/visualizations/BarChart/MotionBarStack';
-import { Bar, BarGroup, BarStack } from '#/src/components/visualizations/BarChart/series/types';
-import { getFieldLabel } from '#/src/components/visualizations/BarChart/utils';
-import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
-
-const useFocusedItems = (props: {
-  barGroups: BarGroup[];
-  focusedXAxisKey?: string;
-  focusedSeriesAxisKey?: string;
-}) => {
-  const { barGroups, focusedSeriesAxisKey, focusedXAxisKey } = props;
-
-  let focusedBar: Bar | undefined;
-  let focusedBarStack: BarStack | undefined;
-  let focusedBarGroup: BarGroup | undefined;
-
-  barGroups.some((barGroup) => {
-    if (barGroup.xKey === focusedSeriesAxisKey) {
-      focusedBarGroup = barGroup;
-
-      barGroup?.barStacks?.some((barStack) => {
-        const bar = barStack.bars.find((bar) => focusedXAxisKey === bar.key);
-
-        if (bar) {
-          focusedBar = bar;
-          focusedBarStack = barStack;
-
-          return true;
-        }
-      });
-
-      return true;
-    }
-  });
-
-  return {
-    focusedBar,
-    focusedBarStack,
-    focusedBarGroup
-  };
-};
+import { BarChartSeriesGroup } from '#/src/components/visualizations/BarChart/BarChartSeriesGroup';
+import { Bar, BarGroup } from '#/src/components/visualizations/BarChart/series/types';
+import { useFocusedItems } from '#/src/components/visualizations/BarChart/useFocusedItems';
 
 export const BarChartSeries: React.FC<{
+  id: string;
   top?: number;
   left?: number;
   width: number;
@@ -60,6 +21,7 @@ export const BarChartSeries: React.FC<{
   showPlaceholder?: boolean;
 }> = React.memo((props) => {
   const {
+    id,
     left,
     top = 0,
     width,
@@ -88,63 +50,21 @@ export const BarChartSeries: React.FC<{
       <Group left={left} top={top} className={'group/chart'} pointerEvents={'bounding-box'}>
         <AnimatePresence>
           {barGroups.map((barGroup) => {
-            const selected = barGroup === focusedBarGroup;
-
             return (
-              <g key={barGroup.key} pointerEvents={'none'}>
-                <g
-                  data-group-key={barGroup.xKey}
-                  data-group-index={barGroup.index}
-                  className={'bar-group bars-group-trigger cursor-pointer group/bars'}
-                  pointerEvents={'bounding-box'}
-                >
-                  <BarGroupOverlay
-                    key={`${barGroup.index}-overlay`}
-                    left={barGroup.x0}
-                    top={0}
-                    width={xBandwidth}
-                    height={height - top + 2}
-                    focused={selected}
-                  />
-                  <AnimatePresence>
-                    {barGroup.barStacks.map((stack) => (
-                      <MotionBarStack
-                        key={`${barGroup.key}-${stack.key}-stack`}
-                        id={`${barGroup.index}-${stack.index}`}
-                        index={barGroup.index * barGroup.barStacks.length + (stack.index + 1)}
-                        bars={stack.bars}
-                        x={stack.x}
-                        y={stack.y}
-                        yMax={yMax}
-                        offset={Math.max(0.5, stack.width / 10)}
-                        loading={showPlaceholder}
-                        selected={selected}
-                        focusedXAxisKey={focusedXAxisKey}
-                        focused={focusedBarStack === stack}
-                      />
-                    ))}
-                  </AnimatePresence>
-                </g>
-                <g pointerEvents={'none'}>
-                  <AnimatePresence>
-                    {showPlaceholder
-                      ? null
-                      : barGroup.barStacks.map((stack) => (
-                          <MotionBarStackLabel
-                            key={`${barGroup.index}-${stack.index}-label`}
-                            stack={stack}
-                            top={top}
-                            height={height}
-                            visible={
-                              !focusedXAxisKey
-                                ? stack.width > 40
-                                : stack.bars.some((bar) => focusedXAxisKey === bar.key)
-                            }
-                          />
-                        ))}
-                  </AnimatePresence>
-                </g>
-              </g>
+              <BarChartSeriesGroup
+                key={barGroup.index}
+                id={id}
+                barGroup={barGroup}
+                top={top}
+                height={height}
+                xBandwidth={xBandwidth}
+                yMax={yMax}
+                focusedXAxisKey={focusedXAxisKey}
+                hasSelected={Boolean(focusedSeriesAxisKey)}
+                showPlaceholder={showPlaceholder}
+                selected={barGroup === focusedBarGroup}
+                focusedBarStack={focusedBarStack}
+              />
             );
           })}
         </AnimatePresence>
@@ -162,25 +82,3 @@ export const BarChartSeries: React.FC<{
     </svg>
   );
 });
-
-export const MotionBarStackLabel = (props: {
-  stack: BarStack;
-  top: number;
-  height: number;
-  visible: boolean;
-}) => {
-  const { stack, top, height, visible } = props;
-
-  const { modelFieldsMap, adsAccount } = useContext(ChartContext);
-
-  return (
-    <BarLabel
-      x={stack.x}
-      y={height - top - stack.height}
-      width={stack.width}
-      opacity={visible ? 1 : 0}
-    >
-      {getFieldLabel(stack.key, stack.value, modelFieldsMap, adsAccount?.currency)}
-    </BarLabel>
-  );
-};

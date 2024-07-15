@@ -11,7 +11,12 @@ import { IVisualizationData } from '#/src/components/visualizations/useVisualiza
 import { ColorScale } from '#/src/components/visualizations/utils';
 import { useVisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
 import { useModelFields } from '#/src/hooks/useModelFields';
-import { AdBreakdownModel, AxisAssignment, TimeBucket } from '#/src/types/AdBreakdownModel';
+import {
+  AdBreakdownModel,
+  AdBreakdownSpecsColumn,
+  AxisAssignment,
+  TimeBucket
+} from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 import { ModelFieldType } from '#/src/types/ModelField';
 
@@ -27,6 +32,7 @@ export const LineChartWrapper = React.memo(
         onTimeBucketChange: (timeBucket: TimeBucket | null) => void;
         rowColorScale: ColorScale;
         columnColorScale: ColorScale;
+        allColumns: AdBreakdownSpecsColumn[];
       }
   ) => {
     const {
@@ -51,6 +57,7 @@ export const LineChartWrapper = React.memo(
       showPlaceholder,
       loadedBreakdown,
       includeThumbnail,
+      allColumns,
       xAxisColumns,
       yAxisColumns,
       seriesAxisColumns,
@@ -80,7 +87,7 @@ export const LineChartWrapper = React.memo(
 
     const { rowColorScale, columnColorScale } = useVisualizationColorScales({
       rows: selectedRows,
-      columns: selectedColumns,
+      columns: allColumns,
       showPlaceholder,
       selectedVisualization,
       modelFieldsMap

@@ -123,7 +123,7 @@ export const BarChartSeriesAxisBottom: React.FC<
 
   const [updating, setUpdating] = useState(true);
 
-  const isVertical = xBandwidth < 50;
+  const isVertical = xBandwidth < 55;
 
   useEffect(() => {
     setUpdating(true);
@@ -133,7 +133,7 @@ export const BarChartSeriesAxisBottom: React.FC<
     }
 
     const labels = document.querySelectorAll<SVGTextElement>(`.${tickLabelClassname}`);
-    const width = isVertical ? 100 : xBandwidth - 8;
+    const width = isVertical ? 100 : xBandwidth - (xBandwidth > 100 ? 16 : 8);
 
     labels.forEach((elem) => {
       textEllipsis(elem, elem.dataset.title || '', width);
@@ -158,27 +158,31 @@ export const BarChartSeriesAxisBottom: React.FC<
         axisLineClassName={axisLineClassName}
         tickLineProps={{ className: tickLineClassName }}
         tickLabelProps={{ className: tickLabelClassName, transform: 'rotate(45deg)' }}
-        tickComponent={(props) => (
-          <SeriesTick
-            {...props}
-            index={data.findIndex(
-              (it) => it[breakdownField?.propertyName] === props.formattedValue
-            )}
-            loading={Boolean(showPlaceholder || props.formattedValue?.startsWith('placeholder'))}
-            updating={updating}
-            isVertical={isVertical}
-            item={data.find((it) => it[breakdownField?.propertyName] === props.formattedValue)}
-            height={height}
-            focusedKey={focusedKey}
-            setFocusedKey={setFocusedKey}
-            breakdownField={breakdownField}
-            xBandwidth={xBandwidth}
-            xColorScale={xColorScale}
-            includeThumbnail={includeThumbnail}
-            openData={openData}
-            openMedia={openMedia}
-          />
-        )}
+        tickComponent={(props) => {
+          const item = data?.find(
+            (it) => it[breakdownField?.propertyName] === props.formattedValue
+          );
+
+          return (
+            <SeriesTick
+              {...props}
+              index={data?.indexOf(item)}
+              loading={Boolean(showPlaceholder || props.formattedValue?.startsWith('placeholder'))}
+              updating={updating}
+              isVertical={isVertical}
+              item={item}
+              height={height}
+              setFocusedKey={setFocusedKey}
+              breakdownField={breakdownField}
+              xBandwidth={xBandwidth}
+              xColorScale={xColorScale}
+              includeThumbnail={includeThumbnail}
+              isBreakdownAxisFocused={focusedKey === item?.[breakdownField?.propertyName]}
+              openData={openData}
+              openMedia={openMedia}
+            />
+          );
+        }}
       />
     </svg>
   );
@@ -189,15 +193,16 @@ const SeriesTick = React.memo(
     props: TickRendererProps &
       Pick<ChartProps, 'openData' | 'openMedia'> & {
         item: any;
-        focusedKey?: string | null;
+        index: number;
         setFocusedKey(key?: string | null): void;
         breakdownField?: ModelField;
         xColorScale: ColorScale;
         xBandwidth: number;
         updating?: boolean;
         loading?: boolean;
-        isVertical?: boolean;
         includeThumbnail?: boolean;
+        isVertical?: boolean;
+        isBreakdownAxisFocused?: boolean;
       }
   ) => {
     const {
@@ -209,7 +214,7 @@ const SeriesTick = React.memo(
       xBandwidth,
       isVertical,
       includeThumbnail,
-      focusedKey,
+      isBreakdownAxisFocused,
       formattedValue,
       xColorScale,
       height,
@@ -222,7 +227,6 @@ const SeriesTick = React.memo(
     }
 
     const breakdown = breakdownField?.propertyName;
-    const isBreakdownAxisFocused = focusedKey === item[breakdown];
 
     const formattedText = formatBreakdownLabel(breakdown, formattedValue || '');
     const truncatedText = formattedText;
@@ -233,14 +237,15 @@ const SeriesTick = React.memo(
         isVertical,
         xBandwidth,
         hasImage: loading || (item && includeThumbnail),
-        hasTitle: Boolean(truncatedText),
-        hasSubTitle: ![Breakdown.AD_ID, Breakdown.CREATIVE_ID].includes(breakdown) && item
+        hasTitle: loading || Boolean(truncatedText),
+        hasSubTitle:
+          loading || (![Breakdown.AD_ID, Breakdown.CREATIVE_ID].includes(breakdown) && item)
       });
 
     const labelWidth = isVertical
       ? 80
       : truncatedText && !loading
-        ? xBandwidth - 8
+        ? xBandwidth - (xBandwidth > 100 ? 16 : 8)
         : Math.min(xBandwidth * 0.65, 150);
 
     return (
@@ -285,7 +290,7 @@ const SeriesTick = React.memo(
 
         <g
           transformOrigin={isVertical ? `${0} ${labelY}` : ''}
-          className={classNames(isVertical ? '-rotate-[50deg]' : '')}
+          className={classNames(isVertical ? '-rotate-[45deg]' : '')}
         >
           {withTitle ? (
             <SVGLabel

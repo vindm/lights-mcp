@@ -1,4 +1,5 @@
-import { scaleBand } from '@visx/scale';
+import { scaleBand, scaleLinear } from '@visx/scale';
+import { AnimatePresence } from 'framer-motion';
 import React, { useCallback, useMemo } from 'react';
 import { BarChartBody } from '#/src/components/visualizations/BarChart/BarChartBody';
 import { calcBottomBarLayout } from '#/src/components/visualizations/BarChart/BarChartSeriesAxisBottom';
@@ -41,6 +42,7 @@ export const BarChartLayout = (
     }
 ) => {
   const {
+    id,
     data: loadedData,
     settingsModel,
     showPlaceholder,
@@ -81,10 +83,12 @@ export const BarChartLayout = (
   const yAxesSettings = settingsModel.modelValue[AxisAssignment.Y];
   const xAxisSettings = settingsModel.modelValue[AxisAssignment.X]?.[0];
 
+  const includeThumbnail = initialIncludeThumbnail && Boolean(xAxisSettings?.thumbnails);
+
   const barKeyGroups = useMemo<string[][]>(
     () =>
       yAxesSettings?.[0]
-        ? (getKeyGroups(yAxesSettings, keys, stacked) as string[][])
+        ? (getKeyGroups(yAxesSettings, keys || [], stacked) as string[][])
         : keys?.map((k) => [k]) || [],
     [stacked, yAxesSettings, keys]
   );
@@ -93,6 +97,9 @@ export const BarChartLayout = (
     () => getKeysBySide(yAxesSettings),
     [yAxesSettings]
   );
+
+  const withLeftYAxis = Boolean(leftAxisConfigs[0]?.keys?.length);
+  const withRightYAxis = Boolean(rightAxisConfigs[0]?.keys?.length);
 
   const focusedAxes = useVisualizationFocusedAxesState();
 
@@ -107,10 +114,6 @@ export const BarChartLayout = (
   const leftAxisKeyGroup = focusedLeftAxisKeyGroup || leftAxisConfigs[0];
   const rightAxisKeyGroup = focusedRightAxisKeyGroup || rightAxisConfigs[0];
 
-  const includeThumbnail = initialIncludeThumbnail && Boolean(xAxisSettings?.thumbnails);
-  const withLeftYAxis = Boolean(leftAxisKeyGroup?.keys?.length);
-  const withRightYAxis = Boolean(rightAxisKeyGroup?.keys?.length);
-
   const offset = {
     left: withLeftYAxis ? 55 : 0,
     right: withRightYAxis ? 55 : 0
@@ -123,47 +126,71 @@ export const BarChartLayout = (
     right: withRightYAxis ? 55 : 0
   };
 
-  const xMax =
-    calculateDynamicWidth(data?.length, barKeyGroups.length, width - margin.left - margin.right) +
-    (leftAxisKeyGroup ? offset.left : 0) +
-    (rightAxisKeyGroup ? offset.right : 0);
+  const xMax = calculateDynamicWidth(
+    data?.length,
+    barKeyGroups.length,
+    width - margin.left - margin.right
+  );
+
+  const xMaxWithOffset =
+    xMax + (withLeftYAxis ? offset.left : 0) + (withRightYAxis ? offset.right : 0);
+
+  const paddingScale = scaleLinear({
+    clamp: true,
+    domain: [1, 20],
+    range: [2 / (4000 / width), 0.1]
+  });
 
   const xScale = useMemo(
     () =>
       scaleBand<string>({
         domain: (data || []).map((d) => (xKey && d[xKey]) || 'None'),
-        paddingOuter: 0.2,
-        range: [offset.left, xMax - offset.right]
+        paddingOuter: paddingScale(data.length * barKeyGroups.length),
+        range: [
+          withLeftYAxis ? offset.left : 0,
+          xMaxWithOffset - (withRightYAxis ? offset.right : 0)
+        ]
       }),
-    [data, xKey, xMax]
+    [data, xKey, xMaxWithOffset, withLeftYAxis, withRightYAxis]
   );
 
   const xBandwidth = xScale.bandwidth();
   const isVertical = xBandwidth < 50 || !includeThumbnail;
-  const hasScroll = xMax > width;
+  const hasScroll = xMax > width - margin.left - margin.right;
 
   const { barSize, scrollBarSize } = calcBottomBarLayout({
     xBandwidth,
     isVertical,
     hasImage: includeThumbnail,
     hasTitle: true,
-    hasSubTitle: ![Breakdown.AD_ID, Breakdown.CREATIVE_ID].includes(loadedBreakdown),
+    hasSubTitle:
+      loadedBreakdown !== null &&
+      ![Breakdown.AD_ID, Breakdown.CREATIVE_ID].includes(loadedBreakdown),
     hasScroll
   });
 
   margin.bottom = barSize;
-
-  const yMax = height - margin.top - margin.bottom;
 
   const xSeriesScale = useMemo(
     () =>
       scaleBand<string>({
         domain: barKeyGroups.map((group) => group[0]),
         paddingInner: 0,
-        range: [xBandwidth / 12, xBandwidth - xBandwidth / 12]
+        range: [xBandwidth / 10, xBandwidth - xBandwidth / 10]
       }),
     [barKeyGroups, xBandwidth]
   );
+
+  const xBottomNumTicks = useMemo<string[]>(
+    () =>
+      data
+        .map((v) => v[xKey])
+        .slice(0, -1)
+        .sort(),
+    [data, xKey]
+  );
+
+  const yMax = height - margin.top - margin.bottom;
 
   const yScale = useMemo<Record<string, AnyYScale>>(
     () =>
@@ -184,24 +211,15 @@ export const BarChartLayout = (
     [keys, stacked, data, yMax, yAxesSettings]
   );
 
-  const xBottomNumTicks = useMemo(
-    () =>
-      data
-        .map((v) => v[xKey])
-        .slice(0, -1)
-        .sort(),
-    [data, xKey]
-  );
-
   const setFocusedSeriesAxisKey = useCallback(
-    (focusedKey: any) => {
+    (focusedKey: string) => {
       focusedAxes.setAxisFocusedKey(AxisAssignment.SERIES, focusedKey);
     },
     [focusedAxes.setAxisFocusedKey]
   );
 
   const setFocusedXAxisKey = useCallback(
-    (focusedKey: any) => {
+    (focusedKey: string) => {
       focusedAxes.setAxisFocusedKey(AxisAssignment.X, focusedKey);
     },
     [focusedAxes.setAxisFocusedKey]
@@ -215,25 +233,27 @@ export const BarChartLayout = (
         paddingRight: `${margin.right}px`
       }}
     >
-      {leftAxisKeyGroup && yScale[leftAxisKeyGroup.keys?.[0]] ? (
-        <ChartYAxis
-          className={'absolute left-0 bg-white'}
-          top={margin.top}
-          left={margin.left}
-          width={margin.left}
-          height={height - (isVertical ? margin.bottom : 0) + 10}
-          type={0}
-          axisKeys={leftAxisKeyGroup.keys}
-          focusedXAxisKey={focusedXAxisKey}
-          modelFieldsMap={modelFieldsMap}
-          columnColorScale={colorScale}
-          rowColorScale={xColorScale}
-          settingsModel={settingsModel}
-          percentage={leftAxisKeyGroup.relative}
-          scale={yScale[leftAxisKeyGroup.keys[0]]}
-        />
-      ) : null}
-
+      <AnimatePresence>
+        {leftAxisConfigs[0]?.keys?.[0] && leftAxisKeyGroup && yScale[leftAxisKeyGroup.keys?.[0]] ? (
+          <ChartYAxis
+            className={'absolute left-0 bg-white'}
+            top={margin.top}
+            left={margin.left}
+            width={margin.left}
+            height={height - (isVertical ? margin.bottom : 0) + 10}
+            parentWidth={width}
+            type={0}
+            axisKeys={leftAxisKeyGroup.keys}
+            focusedXAxisKey={focusedXAxisKey}
+            modelFieldsMap={modelFieldsMap}
+            columnColorScale={colorScale}
+            rowColorScale={xColorScale}
+            settingsModel={settingsModel}
+            percentage={leftAxisKeyGroup.relative}
+            scale={yScale[leftAxisKeyGroup.keys[0]]}
+          />
+        ) : null}
+      </AnimatePresence>
       <div
         className={'overflow-x-auto overflow-y-hidden relative'}
         style={{
@@ -244,28 +264,30 @@ export const BarChartLayout = (
         <ChartAxisGuidelines
           left={0}
           top={margin.top}
-          width={xMax}
-          focusedXAxisKey={focusedXAxisKey}
+          width={xMaxWithOffset}
           height={height - margin.bottom}
           yLeftScaleOpacity={!focusedXAxisKey || focusedLeftAxisKeyGroup ? 1 : 0}
           yLeftScale={
-            leftAxisConfigs[0]?.guidelines &&
-            yScale[focusedLeftAxisKeyGroup?.keys[0] || leftAxisKeyGroup?.keys?.[0]]
+            leftAxisConfigs[0]?.guidelines
+              ? yScale[focusedLeftAxisKeyGroup?.keys[0] || leftAxisKeyGroup?.keys?.[0]]
+              : undefined
           }
           yRightScaleOpacity={!focusedXAxisKey || focusedRightAxisKeyGroup ? 1 : 0}
           yRightScale={
-            rightAxisConfigs[0]?.guidelines &&
-            yScale[focusedRightAxisKeyGroup?.keys[0] || rightAxisKeyGroup?.keys?.[0]]
+            rightAxisConfigs[0]?.guidelines
+              ? yScale[focusedRightAxisKeyGroup?.keys[0] || rightAxisKeyGroup?.keys?.[0]]
+              : undefined
           }
-          xBottomScale={xAxisSettings?.guidelines && xScale}
+          xBottomScale={xAxisSettings?.guidelines ? xScale : undefined}
           xBottomLeft={xBandwidth / 2}
           xBottomNumTicks={xBottomNumTicks}
         />
 
         <BarChartBody
+          id={id}
           left={0}
           top={margin.top}
-          width={xMax}
+          width={xMaxWithOffset}
           height={height - margin.bottom}
           seriesAxisHeight={margin.bottom}
           yAxesSettings={yAxesSettings}
@@ -291,25 +313,30 @@ export const BarChartLayout = (
           openMedia={openMedia}
         />
       </div>
-
-      {rightAxisKeyGroup && yScale[rightAxisKeyGroup.keys?.[0]] ? (
-        <ChartYAxis
-          className={'absolute right-0 bg-white'}
-          type={1}
-          top={margin.top}
-          left={0}
-          width={margin.right}
-          height={height - scrollBarSize}
-          axisKeys={rightAxisKeyGroup.keys}
-          focusedXAxisKey={focusedXAxisKey}
-          modelFieldsMap={modelFieldsMap}
-          columnColorScale={colorScale}
-          rowColorScale={xColorScale}
-          settingsModel={settingsModel}
-          percentage={leftAxisKeyGroup.relative}
-          scale={yScale[rightAxisKeyGroup.keys[0]]}
-        />
-      ) : null}
+      <AnimatePresence>
+        {rightAxisConfigs[0]?.keys?.[0] &&
+        rightAxisKeyGroup &&
+        yScale[rightAxisKeyGroup.keys?.[0]] ? (
+          <ChartYAxis
+            key={`ChartYAxis-${1}-${rightAxisKeyGroup.keys[0]}`}
+            className={'absolute right-0 bg-white'}
+            type={1}
+            top={margin.top}
+            left={0}
+            width={margin.right}
+            height={height - scrollBarSize}
+            parentWidth={width}
+            axisKeys={rightAxisKeyGroup.keys}
+            focusedXAxisKey={focusedXAxisKey}
+            modelFieldsMap={modelFieldsMap}
+            columnColorScale={colorScale}
+            rowColorScale={xColorScale}
+            settingsModel={settingsModel}
+            percentage={leftAxisKeyGroup.relative} // use left scale's relativity
+            scale={yScale[rightAxisKeyGroup.keys[0]]}
+          />
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 };

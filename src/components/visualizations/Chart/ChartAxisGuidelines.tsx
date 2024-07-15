@@ -9,10 +9,10 @@ export const ChartAxisGuidelines: React.FC<{
   top?: number;
   yLeftScaleOpacity?: number;
   yRightScaleOpacity?: number;
-  yLeftScale: ScaleLinear<any, number> | ScaleLogarithmic<any, number>;
-  yRightScale: ScaleLinear<any, number> | ScaleLogarithmic<any, number>;
-  xBottomScale: ScaleBand<string>;
-  xBottomNumTicks?: number;
+  yLeftScale?: ScaleLinear<any, number> | ScaleLogarithmic<any, number>;
+  yRightScale?: ScaleLinear<any, number> | ScaleLogarithmic<any, number>;
+  xBottomScale?: ScaleBand<string>;
+  xBottomNumTicks?: string[];
   xBottomLeft?: number;
   rowsWidth?: number;
   rowsLeft?: number;

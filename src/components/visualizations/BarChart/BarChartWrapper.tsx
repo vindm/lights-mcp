@@ -57,9 +57,9 @@ export const BarChartWrapper = React.memo(
 
     const { modelFieldsMap } = useModelFields(adsAccount?.id);
 
-    const { rowColorScale, columnColorScale, placeholderColorScale } = useVisualizationColorScales({
+    const { rowColorScale, columnColorScale } = useVisualizationColorScales({
       rows: selectedRows,
-      columns: selectedColumns,
+      columns: allColumns,
       showPlaceholder,
       selectedVisualization,
       modelFieldsMap

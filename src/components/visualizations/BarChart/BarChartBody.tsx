@@ -1,6 +1,5 @@
 import { AnyScaleBand } from '@visx/shape/lib/types';
 import React, { useCallback, useContext } from 'react';
-import { useWhyDidYouUpdate } from '#/packages/ui';
 import { BarChartSeries } from '#/src/components/visualizations/BarChart/BarChartSeries';
 import { BarChartSeriesAxisBottom } from '#/src/components/visualizations/BarChart/BarChartSeriesAxisBottom';
 import { BarChartTooltip } from '#/src/components/visualizations/BarChart/BarChartTooltip';
@@ -16,6 +15,7 @@ import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 
 export const BarChartBody: React.FC<
   {
+    id: string;
     top?: number;
     left?: number;
     width: number;
@@ -41,6 +41,7 @@ export const BarChartBody: React.FC<
   } & Pick<IVisualizationData, 'data' | 'keys' | 'showPlaceholder' | 'includeThumbnail'>
 > = React.memo((props) => {
   const {
+    id,
     width,
     height,
     seriesAxisHeight,
@@ -71,8 +72,6 @@ export const BarChartBody: React.FC<
 
   const { modelFieldsMap, disableToolTip } = useContext(ChartContext);
 
-  // useWhyDidYouUpdate('BarChartBody', props);
-
   const barGroups = useBarGroups({
     data,
     keys,
@@ -102,7 +101,8 @@ export const BarChartBody: React.FC<
     setFocusedSeriesAxisKey
   });
 
-  const shouldIncludeThumbnail = seriesKey && modelFieldsMap?.get(seriesKey)?.includeThumbnail;
+  const breakdownField = seriesKey ? modelFieldsMap?.get(seriesKey) : undefined;
+  const shouldIncludeThumbnail = breakdownField?.includeThumbnail;
 
   const focusedBarStack: BarStack | undefined = tooltipData?.barStacks.find((stack) =>
     stack.bars
@@ -135,6 +135,7 @@ export const BarChartBody: React.FC<
       onClick={handlePointerClick}
     >
       <BarChartSeries
+        id={id}
         top={top}
         left={left}
         width={width}
@@ -155,7 +156,7 @@ export const BarChartBody: React.FC<
         xScale={xScale}
         xBandwidth={xBandwidth}
         xColorScale={xColorScale}
-        breakdownField={seriesKey ? modelFieldsMap?.get(seriesKey) : undefined}
+        breakdownField={breakdownField}
         includeThumbnail={includeThumbnail}
         showPlaceholder={showPlaceholder}
         focusedKey={focusedSeriesAxisKey}

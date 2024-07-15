@@ -31,7 +31,7 @@ export const MeasurementSelectionCheckbox: React.FC<
         <ColoredCheckbox
           data-tooltip-id={tooltipId}
           {...rest}
-          className={classNames(rest.className, 'truncate')}
+          className={classNames(rest.className, 'truncate gap-2')}
           color={measurementColor}
           isSelected={isSelected}
           isDisabled={isDisabled}
