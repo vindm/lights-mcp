@@ -2,6 +2,7 @@ import { EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
 import { useFlag } from '@unleash/nextjs';
 import React from 'react';
 import { Dropdown, DropdownMenu, Skeleton, classNames } from '#/packages/ui';
+import { getButtonIcon } from '#/packages/ui/src/components/Button/getButtonIcon';
 import { useTriggerAdAccountsJob } from '#/src/api/workspace';
 import { AdAccountReportsDropdown } from '#/src/components/AdAccountList/AdAccountReportsDropdown';
 import { DataSourceExpired } from '#/src/components/DataSources/DataSourceExpired';
@@ -36,6 +37,13 @@ export const AdAccountListItem: React.FC<{
       : null
   ].filter(Boolean);
 
+  const icon = getButtonIcon({
+    icon: platform?.element || platform?.imgSrc,
+    iconProps: {
+      className: 'w-6 h-6 mx-1'
+    }
+  });
+
   return (
     <Snippet
       index={index}
@@ -48,9 +56,7 @@ export const AdAccountListItem: React.FC<{
           ''
         )}
       >
-        <Skeleton active={!adAccount}>
-          <img className='w-6 h-6 mx-1' src={platform?.imgSrc} />
-        </Skeleton>
+        <Skeleton active={!adAccount}>{icon}</Skeleton>
         <div className={'flex flex-col flex-1 gap-0.5 sm:gap-1 items-start truncate '}>
           <Skeleton active={!adAccount}>
             <span className={'text-sm font-semibold truncate max-w-full'}>

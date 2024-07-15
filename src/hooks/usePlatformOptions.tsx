@@ -7,6 +7,7 @@ import { Platform } from '#/src/constants/Platform';
 
 import metaLogo from '../assets/platforms/meta.svg';
 import tiktokLogo from '../assets/platforms/tiktok.svg';
+import { MetaLogo } from '../components/icons/MetaLogo';
 
 export const usePlatformOptions = () => {
   const isLinkedInEnabled = useFlag('superads.connect.linkedin');
@@ -16,7 +17,7 @@ export const usePlatformOptions = () => {
 
   return useMemo(
     () => [
-      { label: 'Meta', imgSrc: metaLogo.src, value: Platform.META },
+      { label: 'Meta', imgSrc: metaLogo.src, element: MetaLogo, value: Platform.META },
       {
         label: 'TikTok',
         imgSrc: tiktokLogo.src,
