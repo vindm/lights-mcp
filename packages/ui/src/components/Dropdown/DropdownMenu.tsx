@@ -4,6 +4,6 @@ import { Menu, MenuProps } from '../Menu';
 
 export type DropdownMenuProps = MenuProps;
 
-export const DropdownMenu: React.FC<DropdownMenuProps> = (props) => {
+export const DropdownMenu: React.FC<DropdownMenuProps> = React.memo((props) => {
   return <Menu {...props} className={classNames('max-h-[50vh] outline-0', props.className)} />;
-};
+});
