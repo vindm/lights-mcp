@@ -25,3 +25,4 @@ export * from './TextInput';
 export * from './Toast';
 export * from './Tooltip';
 export * from './Video';
+export * from './Icon';
