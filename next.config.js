@@ -31,7 +31,8 @@ const nextConfig = withBundleAnalyzer({
     fetches: {
       fullUrl: true
     }
-  }
+  },
+  transpilePackages: ['nanoid', 'react-merge-refs']
 });
 
 module.exports = nextConfig;
