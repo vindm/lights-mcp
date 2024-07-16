@@ -1,13 +1,13 @@
 import React, { ComponentType, ElementType, ForwardedRef, SyntheticEvent } from 'react';
 import { Button as AriaButton, ButtonProps as AriaButtonProps } from 'react-aria-components';
 import { ForwardRef } from 'react-is';
+
 import {
   getButtonBaseClasses,
   getButtonLayoutClasses,
   getButtonSizeClasses,
   getButtonViewClasses
 } from './classes';
-import { getButtonIcon } from './getButtonIcon';
 import {
   ButtonColor,
   ButtonJustify,
@@ -17,16 +17,58 @@ import {
   ButtonWeight
 } from './types';
 import { classNames } from '../../utils/classNames';
+import { getIcon } from '../Icon';
 import { Tooltip, useToolTip } from '../Tooltip';
 
 export interface ButtonProps extends AriaButtonProps {
+  /**
+   * Button size
+   * @default 'sm'
+   * @type ButtonSize
+   * @optional
+   */
   size?: ButtonSize;
+  /**
+   * Button color
+   * @type ButtonColor
+   * @optional
+   */
   color?: ButtonColor;
+  /**
+   * Button weight
+   * @default 'solid'
+   * @type ButtonWeight
+   */
   weight?: ButtonWeight;
+  /**
+   * Button type
+   * @default 'button'
+   * @type 'button' | 'submit' | 'reset'
+   */
   type?: 'button' | 'submit' | 'reset';
+  /**
+   * Button is static
+   * @type boolean
+   * @optional
+   */
   isStatic?: boolean;
+  /**
+   * Button is active
+   * @type boolean
+   * @optional
+   */
   isActive?: boolean;
+  /**
+   * Button is loading
+   * @type boolean
+   * @optional
+   */
   isLoading?: boolean;
+  /**
+   * Button is disabled
+   * @type boolean
+   * @optional
+   */
   isDisabled?: boolean;
   gap?: number;
   href?: string;
@@ -46,6 +88,7 @@ export interface ButtonProps extends AriaButtonProps {
   icon?: React.ReactNode | React.FC<any> | typeof ForwardRef;
   iconProps?: { className?: string };
   onClick?: (e: SyntheticEvent) => void;
+  disableExtraIconPadding?: boolean;
 }
 
 export const Button = React.forwardRef(
@@ -83,7 +126,7 @@ export const Button = React.forwardRef(
 
     const tooltip = useToolTip(tip, tipProps);
 
-    const icon = getButtonIcon({
+    const icon = getIcon({
       icon: initialIcon,
       iconProps,
       loader,

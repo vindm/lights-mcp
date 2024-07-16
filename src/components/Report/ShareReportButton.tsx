@@ -1,13 +1,8 @@
 import { SparklesIcon } from '@heroicons/react/20/solid';
-import {
-  ClipboardDocumentCheckIcon,
-  ClipboardDocumentIcon,
-  ClipboardIcon,
-  ShareIcon
-} from '@heroicons/react/24/outline';
+import { ClipboardDocumentCheckIcon, ClipboardDocumentIcon } from '@heroicons/react/24/outline';
 import React, { useEffect, useState } from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
-import { Button, Dropdown, TextInput, Tooltip, classNames } from '#/packages/ui';
+import { Button, Dropdown, TextInput, Tooltip } from '#/packages/ui';
 import { useAnalytics } from '#/src/app/analytics';
 import environmentConfig from '#/src/config/environmentConfig';
 import {
@@ -21,14 +16,13 @@ interface ShareReportButtonProps {
   className?: string;
 }
 
-export function ShareReportButton(props: ShareReportButtonProps) {
-  const report = props.report;
-
+export const ShareReportButton: React.FC<ShareReportButtonProps> = ({ report }) => {
   const analytics = useAnalytics();
   const publishReport = usePublishReportMutation(report?.id);
   const unpublishReport = useUnpublishReportMutation(report?.id);
 
   const url = environmentConfig.domain + '/' + report?.publicKey;
+
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -52,14 +46,6 @@ export function ShareReportButton(props: ShareReportButtonProps) {
       width={'400px'}
       placement={'bottom end'}
       withChevron
-      // icon={
-      //   <div
-      //     className={classNames(
-      //       'w-3 h-3 rounded-full',
-      //       report?.published ? 'bg-green-500' : 'bg-gray-500'
-      //     )}
-      //   />
-      // }
       label={report?.published ? 'Published' : 'Unpublished'}
     >
       {!report?.published && (
@@ -101,7 +87,13 @@ export function ShareReportButton(props: ShareReportButtonProps) {
               className={'flex-1 truncate border-r-1 border-r-black'}
               truncate
             />
-            <CopyToClipboard text={url} onCopy={() => setCopied(true)}>
+            <CopyToClipboard
+              text={url}
+              onCopy={() => {
+                setCopied(true);
+                analytics.track('contentItem.copyLink');
+              }}
+            >
               <Button
                 side={'right'}
                 size={'md'}
@@ -110,9 +102,7 @@ export function ShareReportButton(props: ShareReportButtonProps) {
                 clickArea
                 icon={copied ? ClipboardDocumentCheckIcon : ClipboardDocumentIcon}
                 onClick={() => publishReport.mutate()}
-              >
-                {/*{copied ? 'Copied!' : 'Copy link'}*/}
-              </Button>
+              />
             </CopyToClipboard>
 
             <Tooltip id={'copy-report-link'} place={'bottom'} positionStrategy={'fixed'}>
@@ -132,4 +122,4 @@ export function ShareReportButton(props: ShareReportButtonProps) {
       )}
     </Dropdown>
   );
-}
+};

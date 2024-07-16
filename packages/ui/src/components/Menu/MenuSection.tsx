@@ -1,9 +1,9 @@
 import React from 'react';
 import { Header, Section } from 'react-aria-components';
-import { classNames } from '#/packages/ui';
 import { MenuButtonItem, MenuItem } from './MenuItem';
 import { MenuSeparator, MenuSeparatorPlaceholder } from './MenuSeparator';
 import { MenuItems, MenuKey, MenuSelectionMode } from './types';
+import { classNames } from '../../utils/classNames';
 
 export interface MenuSectionProps {
   size?: 'sm' | 'md' | 'lg';

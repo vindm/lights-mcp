@@ -1,9 +1,10 @@
-import React from 'react';
+import { XMarkIcon } from '@heroicons/react/20/solid';
 import type { AriaToastProps } from '@react-aria/toast';
 import { useToast } from '@react-aria/toast';
 import { ToastState } from '@react-stately/toast';
-import { Button, classNames } from '#/packages/ui';
-import { XMarkIcon } from '@heroicons/react/20/solid';
+import React from 'react';
+import { classNames } from '../../utils/classNames';
+import { Button } from '../Button';
 
 export type IToast = {
   title: string;

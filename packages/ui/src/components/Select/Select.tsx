@@ -1,6 +1,5 @@
 'use client';
-import React, { useState } from 'react';
-import { useMenuSearch } from '#/packages/ui/src/components/Menu/MenuSearch/useMenuSearch';
+import React, { useMemo, useState } from 'react';
 import { SelectLabel } from './SelectLabel';
 import type { SelectOption } from './types';
 import { useSelectItems } from './useSelectItems';
@@ -13,6 +12,7 @@ import {
 } from '../Dropdown';
 import type { MenuKey } from '../Menu';
 import { IMenuItem } from '../Menu';
+import { useMenuSearch } from '../Menu/MenuSearch/useMenuSearch';
 
 export interface SelectProps extends Omit<DropdownProps, 'children' | 'label'> {
   multiple?: boolean;
@@ -32,7 +32,9 @@ export interface SelectProps extends Omit<DropdownProps, 'children' | 'label'> {
   MenuSectionHeaderComponent?: DropdownMenuProps['MenuSectionHeaderComponent'];
 }
 
-export const Select: React.FC<SelectProps & { hiddenKeys?: MenuKey[] }> = (props) => {
+export const Select: React.FC<
+  SelectProps & Pick<DropdownMenuProps, 'emptyList'> & { hiddenKeys?: MenuKey[] }
+> = (props) => {
   const {
     label,
     value,
@@ -46,8 +48,9 @@ export const Select: React.FC<SelectProps & { hiddenKeys?: MenuKey[] }> = (props
     matchOptions,
     onChange,
     onSelectionChange,
-    searchPlaceholder,
     MenuSectionHeaderComponent,
+    emptyList,
+    searchPlaceholder,
     ...rest
   } = props;
 
@@ -59,11 +62,25 @@ export const Select: React.FC<SelectProps & { hiddenKeys?: MenuKey[] }> = (props
     matchOptions
   });
 
-  const selectedKeys = (Array.isArray(value) ? value : [value]).filter(Boolean) as MenuKey[];
-  const disabledKeys: MenuKey[] =
-    initialDisabledKeys || options.filter((it) => it.disabled).map((it) => it.value);
+  const handleOpenChange = (isOpen: boolean) => {
+    setOpen(isOpen);
+    if (!isOpen) {
+      onFilterChange('');
+    }
+  };
 
-  const selectedProperties = items?.filter((it) => it.id && selectedKeys.includes(it.id));
+  const selectedKeys = useMemo<MenuKey[]>(
+    () => (Array.isArray(value) ? value : [value]).filter(Boolean) as MenuKey[],
+    [value]
+  );
+  const disabledKeys = useMemo<MenuKey[]>(
+    () => initialDisabledKeys || options.filter((it) => it.disabled).map((it) => it.value),
+    [initialDisabledKeys, options]
+  );
+  const selectedProperties = useMemo(
+    () => items?.filter((it) => it.id && selectedKeys.includes(it.id)),
+    [items, selectedKeys]
+  );
 
   return (
     <Dropdown
@@ -86,7 +103,7 @@ export const Select: React.FC<SelectProps & { hiddenKeys?: MenuKey[] }> = (props
         )
       }
       {...rest}
-      onOpenChange={setOpen}
+      onOpenChange={handleOpenChange}
       open={open}
     >
       {withSearch ? (
@@ -99,6 +116,7 @@ export const Select: React.FC<SelectProps & { hiddenKeys?: MenuKey[] }> = (props
       ) : null}
       <DropdownMenu
         className={'max-h-[auto]'}
+        emptyList={emptyList}
         selectionMode={multiple ? 'multiple' : 'single'}
         selectedKeys={selectedKeys}
         disabledKeys={disabledKeys}

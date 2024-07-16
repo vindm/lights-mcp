@@ -1,4 +1,5 @@
 export { Tooltip } from './Tooltip';
 export type { TooltipProps } from './Tooltip';
 
-export { useToolTip, TooltipConfigProps } from './useToolTip';
+export { useToolTip } from './useToolTip';
+export type { TooltipConfigProps } from './useToolTip';

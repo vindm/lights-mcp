@@ -1,5 +1,5 @@
 import React from 'react';
-import { classNames } from '#/packages/ui';
+import { classNames } from '../../utils/classNames';
 
 export const ButtonLoader: React.FC<{ className?: string }> = (props) => {
   return (

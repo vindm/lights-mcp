@@ -1,5 +1,6 @@
 import React from 'react';
-import { MenuSearchField, MenuSearchFieldProps, classNames } from '#/packages/ui';
+import { classNames } from '../../utils/classNames';
+import { MenuSearchField, MenuSearchFieldProps } from '../Menu';
 
 export type DropdownMenuSearchFieldProps = MenuSearchFieldProps;
 

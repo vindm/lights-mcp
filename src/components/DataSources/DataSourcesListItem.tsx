@@ -53,7 +53,7 @@ export const DataSourcesListItem: React.FC<{
         props.className
       )}
     >
-      <div className='flex flex-1 items-center gap-x-3 md:gap-x-4 p-4 pb-2 sm:pb-4 w-full truncate'>
+      <div className='flex flex-1 items-center gap-x-3 md:gap-x-4 p-4 pb-2 sm:pb-4 w-full truncate  min-w-48'>
         <Skeleton active={!adAccount}>
           <img className='w-6 h-6' src={platform?.imgSrc} />
         </Skeleton>
@@ -94,11 +94,11 @@ export const DataSourcesListItem: React.FC<{
       <div
         className={classNames(
           'flex basis-auto sm:basis-2/5 items-center justify-between gap-x-4',
-          'p-4 pt-0 md:pt-4 min-w-[350px]',
+          'p-4 pt-0 md:pt-4 min-w-[300px]',
           adAccount?.expiredSession ? 'md:pl-2' : ''
         )}
       >
-        <div className={'flex flex-1 md:max-w-[340px] min-h-6'}>
+        <div className={'flex flex-1 md:max-w-[340px] min-h-6 max-md:ml-1'}>
           {adAccount?.expiredSession ? (
             <DataSourceExpired adAccount={adAccount} />
           ) : triggerJob.isPending || (importResult && !importResult?.completed) ? (

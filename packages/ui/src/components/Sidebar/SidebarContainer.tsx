@@ -1,5 +1,5 @@
 import React from 'react';
-import { ModalContainer, ModalContainerProps } from '#/packages/ui';
+import { ModalContainer, ModalContainerProps } from '../Modal';
 
 export type SidebarContainerProps = ModalContainerProps;
 

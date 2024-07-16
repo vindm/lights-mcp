@@ -1,6 +1,6 @@
 import React, { ReactNode } from 'react';
+import { ModalProps } from './types';
 import { classNames } from '../../utils/classNames';
-import { ModalProps } from '#/packages/ui';
 
 export interface ModalBodyProps {
   noPadding?: ModalProps['noPadding'];

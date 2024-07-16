@@ -1,0 +1,21 @@
+import type { Meta, StoryObj } from '@storybook/react';
+import { AvatarInitials } from '../AvatarInitials';
+
+const meta = {
+  title: 'Components/Avatar/AvatarInitials',
+  component: AvatarInitials,
+  parameters: {
+    layout: 'centered'
+  },
+  tags: ['autodocs'],
+  args: {
+    name: 'John Doe',
+    size: 'md',
+    id: 123
+  }
+} satisfies Meta<typeof AvatarInitials>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {};

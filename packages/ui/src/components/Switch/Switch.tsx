@@ -2,7 +2,7 @@ import React from 'react';
 import { Switch as AriaSwitch, SwitchProps as AriaSwitchProps } from 'react-aria-components';
 import { tv } from 'tailwind-variants';
 import { composeTailwindRenderProps, focusRing } from '../../utils';
-import { Tooltip, useToolTip, TooltipConfigProps } from '#/packages/ui';
+import { Tooltip, TooltipConfigProps, useToolTip } from '../Tooltip';
 
 export interface SwitchProps extends Omit<AriaSwitchProps, 'children'> {
   children: React.ReactNode;

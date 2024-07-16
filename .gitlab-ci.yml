@@ -1,87 +1,10 @@
 default:
   image: node:21-alpine3.18
 
-deploy_preview:
-  stage: deploy
-  tags:
-    - cicd
-    - staging
+stages:
+  - deploy
+  - chromatic
 
-  cache:
-    - key:
-        files:
-          - yarn.lock
-      paths:
-        - .yarn/cache
-
-  variables:
-    APP_NAME: superads
-    ENV: preview
-    VERCEL_DOMAIN: superads-$CI_COMMIT_REF_SLUG.superside.dev
-    CDN_DOMAIN: $VERCEL_DOMAIN/
-    APP_VERSION: $CI_COMMIT_REF_SLUG-$CI_COMMIT_SHORT_SHA
-
-  environment:
-    name: preview-$CI_COMMIT_REF_SLUG
-    auto_stop_in: 7 days
-    url: https://$VERCEL_DOMAIN
-
-  except:
-    - main
-  script:
-    - corepack enable
-    - yarn install
-    - yarn vercel pull --yes --environment=preview --token=$VERCEL_TOKEN
-    - echo NEXT_PUBLIC_DD_SERVICE=$APP_NAME >> .vercel/.env.preview.local
-    - echo NEXT_PUBLIC_APP_VERSION=$APP_VERSION >> .vercel/.env.preview.local
-    - echo NEXT_PUBLIC_VERCEL_ENV=$ENV >> .vercel/.env.preview.local
-    - yarn vercel build --token=$VERCEL_TOKEN
-    - DEPLOYMENT_URL=$(yarn vercel deploy --prebuilt --token=$VERCEL_TOKEN | grep -o 'https://[^"]*' | sed 's/Done.*//')
-    - |
-      yarn datadog-ci sourcemaps upload ./.next \
-        --service $APP_NAME \
-        --release-version $APP_VERSION \
-        --minified-path-prefix https://$CDN_DOMAIN/ \
-        --disable-git
-    - yarn vercel alias set $DEPLOYMENT_URL $VERCEL_DOMAIN -t $VERCEL_TOKEN --scope superside
-
-deploy_production:
-  stage: deploy
-  tags:
-    - cicd
-    - staging
-
-  cache:
-    - key:
-        files:
-          - yarn.lock
-      paths:
-        - .yarn/cache
-
-  environment:
-    name: superads-prod
-
-  variables:
-    APP_NAME: superads
-    ENV: production
-    APP_VERSION: $CI_COMMIT_SHORT_SHA
-    VERCEL_DOMAIN: app.superads.ai
-    CDN_DOMAIN: $VERCEL_DOMAIN/
-  only:
-    - main
-  script:
-    - corepack enable
-    - yarn install
-    - yarn vercel pull --yes --environment=production --token=$VERCEL_TOKEN
-    - echo NEXT_PUBLIC_DD_SERVICE=$APP_NAME >> .vercel/.env.production.local
-    - echo NEXT_PUBLIC_APP_VERSION=$APP_VERSION >> .vercel/.env.production.local
-    - echo NEXT_PUBLIC_VERCEL_ENV=$ENV >> .vercel/.env.production.local
-    - yarn vercel build --prod --token=$VERCEL_TOKEN
-    - DEPLOYMENT_URL=$(yarn vercel deploy --prebuilt --prod --token=$VERCEL_TOKEN | grep -o 'https://[^"]*' | sed 's/Done.*//')
-    - |
-      yarn datadog-ci sourcemaps upload ./.next \
-        --service $APP_NAME \
-        --release-version $APP_VERSION \
-        --minified-path-prefix https://$CDN_DOMAIN/ \
-        --disable-git
-
+include:
+  - .gitlab-ci/vercel.yml
+  - .gitlab-ci/chromatic.yml

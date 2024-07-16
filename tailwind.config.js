@@ -7,6 +7,10 @@ module.exports = {
   darkMode: 'selector',
   content: ['./src/**/*.{js,ts,jsx,tsx}', './packages/ui/src/**/*.{js,ts,jsx,tsx}'],
   theme: {
+    screens: {
+      xs: '390px',
+      ...defaultTheme.screens
+    },
     fontFamily: {
       sans: ['Raleway', ...defaultTheme.fontFamily.sans],
       serif: [...defaultTheme.fontFamily.serif],
@@ -104,6 +108,9 @@ module.exports = {
         float: 'float 2s ease-in-out infinite alternate ',
         'float-top': 'float-top 2s ease-in-out infinite alternate both',
         'float-bottom': 'float-bottom 2s ease-in-out infinite alternate both'
+      },
+      fontSize: {
+        '2.5xl': '1.75rem'
       }
     }
   },

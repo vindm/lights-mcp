@@ -2,8 +2,8 @@ import { Bars3Icon } from '@heroicons/react/24/outline';
 import React from 'react';
 import { DialogTrigger } from 'react-aria-components';
 import { Button, classNames, useScrollDirection } from '#/packages/ui';
-import { LinkLogo } from '#/src/components/Page/Logo/LinkLogo';
 import { MobileSidebar } from '#/src/components/Page/Sidebar/MobileSidebar';
+import { Logo } from '../Logo/Logo';
 
 export const MobileHeader = (props) => {
   const { mobileSidebar, sidebarOpen, setSidebarOpen, from } = props;
@@ -19,7 +19,7 @@ export const MobileHeader = (props) => {
       )}
     >
       <div className='relative flex flex-1'>
-        <LinkLogo height={32} />
+        <Logo width={32} disableBy withLink />
       </div>
 
       <div className={'flex justify-end'}>

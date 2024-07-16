@@ -17,8 +17,8 @@ export const useFilterConditionsLabels = (props: {
 }) => {
   const { value, adsAccount } = props;
 
-  const { modelFields } = useModelFields(adsAccount.id);
-  const currency = adsAccount.currency;
+  const { modelFields } = useModelFields(adsAccount?.id);
+  const currency = adsAccount?.currency;
 
   const data = value?.conditions?.reduce(
     (acc, condition) => ({
