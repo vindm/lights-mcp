@@ -32,10 +32,23 @@ async function fetchTiktokAdAccounts(
 
     const adAccountData = await adAccountDataResponse.json();
 
-    return adAccountData.data.list.map((account: any) => ({
+    const advertiser_ids = JSON.stringify(adAccountData.data.list.map((i) => i.advertiser_id));
+    const fields = JSON.stringify(['timezone', 'currency', 'create_time']);
+    const accountsExtraRequest = await fetch(
+      `/api/tiktok/open_api/v1.3/advertiser/info/?advertiser_ids=${advertiser_ids}&fields=${fields}`,
+      {
+        method: 'GET',
+        headers: {
+          Authorization: accessToken
+        }
+      }
+    );
+    const accountsExtra = await accountsExtraRequest.json();
+
+    return adAccountData.data.list.map((account: any, i) => ({
       accountId: account.advertiser_id,
       name: account.advertiser_name,
-      currency: account.currency
+      ...accountsExtra.data.list[i]
     }));
   } catch (error) {
     console.error('Error fetching Tiktok ad accounts:', error);
