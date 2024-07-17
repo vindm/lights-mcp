@@ -5,7 +5,7 @@ import { Toast } from '../Toast';
 import { ToastProvider } from '../ToastProvider';
 
 const meta = {
-  title: 'Components/Toast',
+  title: 'Overlays/Toast',
   component: Toast,
   decorators: [
     (Story) => (

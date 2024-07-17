@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { TimeStamp } from '../TimeStamp';
 
 const meta = {
-  title: 'Components/TimeStamp',
+  title: 'Data Display/TimeStamp',
   component: TimeStamp,
   parameters: {
     layout: 'centered'

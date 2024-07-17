@@ -5,7 +5,7 @@ import { DropdownMenu } from '../DropdownMenu';
 import { DropdownMenuSearchField } from '../DropdownMenuSearchField';
 
 const meta = {
-  title: 'Components/Dropdown',
+  title: 'Navigation/Dropdown',
   component: Dropdown,
   parameters: {
     layout: 'centered'

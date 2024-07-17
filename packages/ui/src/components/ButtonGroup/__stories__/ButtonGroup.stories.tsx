@@ -3,7 +3,7 @@ import { fn } from '@storybook/test';
 import { ButtonGroup } from '../ButtonGroup';
 
 const meta = {
-  title: 'Components/ButtonGroup',
+  title: 'Buttons/ButtonGroup',
   component: ButtonGroup,
   parameters: {
     layout: 'centered'

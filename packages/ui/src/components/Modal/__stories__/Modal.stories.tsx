@@ -4,7 +4,7 @@ import React from 'react';
 import { Modal } from '../Modal';
 
 const meta = {
-  title: 'Components/Modal',
+  title: 'Overlays/Modal',
   component: Modal,
   decorators: [
     (Story) => (

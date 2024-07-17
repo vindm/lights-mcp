@@ -23,6 +23,23 @@ const preview: Preview = {
         color: /(background|color)$/i,
         date: /Date$/i
       }
+    },
+    options: {
+      storySort: {
+        method: 'alphabetical',
+        includeName: true,
+        order: [
+          'Layout',
+          'Inputs',
+          'Buttons',
+          'Navigation',
+          'Feedback',
+          'Overlays',
+          'Data Display',
+          'Typography',
+          'Misc'
+        ]
+      }
     }
   },
   loaders: isChromatic() && document.fonts ? [fontLoader] : []

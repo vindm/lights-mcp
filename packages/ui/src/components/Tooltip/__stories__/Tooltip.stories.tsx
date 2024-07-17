@@ -3,7 +3,7 @@ import React from 'react';
 import { Tooltip } from '../Tooltip';
 
 const meta = {
-  title: 'Components/Tooltip',
+  title: 'Overlays/Tooltip',
   component: Tooltip,
   parameters: {
     layout: 'centered'

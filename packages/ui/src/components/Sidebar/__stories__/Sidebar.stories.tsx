@@ -4,7 +4,7 @@ import React from 'react';
 import { Sidebar } from '../Sidebar';
 
 const meta = {
-  title: 'Components/Sidebar',
+  title: 'Overlays/Sidebar',
   component: Sidebar,
   decorators: [
     (Story) => (

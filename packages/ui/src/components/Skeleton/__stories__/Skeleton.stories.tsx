@@ -3,7 +3,7 @@ import React from 'react';
 import { Skeleton } from '../Skeleton';
 
 const meta = {
-  title: 'Components/Skeleton',
+  title: 'Feedback/Skeleton',
   component: Skeleton,
   decorators: [(Story) => <div style={{ height: '20px', width: '200px' }}>{Story()}</div>],
   parameters: {
