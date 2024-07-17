@@ -72,7 +72,11 @@ export const AvatarStack: React.FC<AvatarStackProps> = (props) => {
   const left = total ? total - limit : 0;
 
   return (
-    <div className={classNames('relative inline-flex', {})} style={{ direction: 'rtl' }}>
+    <div
+      data-testid='avatar-stack'
+      className={classNames('relative inline-flex', {})}
+      style={{ direction: 'rtl' }}
+    >
       {left > 0 ? (
         <Component
           size={size}
@@ -101,6 +105,7 @@ export const AvatarStack: React.FC<AvatarStackProps> = (props) => {
                 index === limitedArrayChildren.length - 1 ? '' : '-ml-1'
               )}
               defaultColor={defaultColor}
+              data-testid={`avatar-${id || index}`}
               data-tooltip-id={`avatar-${id || index}-${tooltipId}`}
             >
               {child}

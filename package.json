@@ -10,6 +10,7 @@
     "start": "next start",
     "test": "jest",
     "test:w": "jest --watch --maxWorkers=25%",
+    "test:ci": "jest --silent --coverage",
     "prepare": "husky install",
     "storybook": "storybook dev -p 6006 -c .storybook",
     "build-storybook": "storybook build",

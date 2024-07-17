@@ -33,6 +33,7 @@ Chromatic review:
   tags:
     - cicd
     - staging
+    - superads
 
   rules:
     - if: $CI_COMMIT_REF_NAME =~ $TEST_BRANCH_NAME_RX
@@ -61,6 +62,7 @@ chromatic-prod:
   tags:
     - cicd
     - staging
+    - superads
 
   script:
     - yarn chromatic --auto-accept-changes --only-changed
