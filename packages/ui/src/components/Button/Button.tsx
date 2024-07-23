@@ -133,6 +133,7 @@ export const Button = React.forwardRef(
       isLoading
     });
     const withIcon = Boolean(icon);
+
     const iconOnly = Boolean(icon && !children);
 
     const flex = Boolean(

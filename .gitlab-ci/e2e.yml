@@ -1,0 +1,28 @@
+E2E Test:
+  stage: e2e_test
+  image: mcr.microsoft.com/playwright:v1.45.2-jammy
+  needs: ["deploy_preview"]
+
+  script:
+    - cd packages/playwright
+    - yarn install
+    - export PREVIEW_URL="https://superads-$CI_COMMIT_REF_SLUG.superside.dev"
+    - echo "PREVIEW_URL=$PREVIEW_URL" >> .env
+    - yarn playwright test --reporter=html
+
+  tags:
+    - cicd
+    - staging
+    - superads
+
+  variables:
+    MAILGUN_API_KEY: $MAILGUN_API_KEY
+
+  artifacts:
+    when: always
+    paths:
+      - packages/playwright/playwright-report
+    expire_in: 1 week
+
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_COMMIT_REF_SLUG !~ /^(main)$/'
