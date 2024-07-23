@@ -1,0 +1,34 @@
+import { defineConfig, devices } from '@playwright/test';
+import { config } from './src/utils/config';
+
+export default defineConfig({
+  testDir: './src/tests',
+  timeout: config.defaultTimeout,
+  retries: config.rerunTimes,
+  use: {
+    headless: config.headless,
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
+    baseURL: config.previewURL
+  },
+  reporter: [
+    ['list'],
+    ['html', { open: 'never' }], 
+  ],
+  globalSetup: './src/utils/globalSetup.ts',
+  globalTeardown: './src/utils/globalTeardown.ts',
+  projects: [
+    {
+      name: 'Chromium',
+      use: { ...devices['Desktop Chrome'] }
+    }
+    // {
+    //   name: 'Firefox',
+    //   use: { ...devices['Desktop Firefox'] },
+    // },
+    // {
+    //   name: 'WebKit',
+    //   use: { ...devices['Desktop Safari'] },
+    // },
+  ]
+});

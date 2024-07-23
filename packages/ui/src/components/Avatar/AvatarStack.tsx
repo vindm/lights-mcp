@@ -69,6 +69,7 @@ export const AvatarStack: React.FC<AvatarStackProps> = (props) => {
     arrayChildren.length > limit ? arrayChildren.slice(0, limit) : arrayChildren;
 
   const { total = arrayChildren.length } = props;
+
   const left = total ? total - limit : 0;
 
   return (

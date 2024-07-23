@@ -1,0 +1,3 @@
+export const errors = {
+  incorrectUsernameOrPassword: 'Incorrect username or password.',
+};

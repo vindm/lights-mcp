@@ -3,6 +3,7 @@ deploy_preview:
   tags:
     - cicd
     - staging
+    - superads
 
   rules:
     - if: '$CI_COMMIT_REF_SLUG =~ /^(hotfix|revert)[-\/].+/'
@@ -54,6 +55,7 @@ deploy_production:
   tags:
     - cicd
     - staging
+    - superads
 
   rules:
     - if: '$CI_COMMIT_REF_SLUG == "main"'
