@@ -39,7 +39,7 @@ export function formatValueShort(
 
   if (format === FieldRenderFormat.USD || format === FieldRenderFormat.MONEY) {
     return numeral(
-      `$${numericValue > 999 ? '.3~s' : numericValue > 99 ? '.0~f' : numericValue >= 1 ? '.1~f' : '.2~f'}`
+      `$${numericValue > 999 ? '.2~s' : numericValue > 99 ? '.0~f' : numericValue >= 1 ? '.1~f' : '.2~f'}`
     )(numericValue === 0 ? 0 : Math.max(0.01, numericValue));
   }
 
