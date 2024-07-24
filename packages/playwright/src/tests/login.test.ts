@@ -94,5 +94,19 @@ test.beforeEach(async ({page}) => {
     await settingsAndMembersSteps.openAcceptInviteLink(invitationURL);
     await settingsAndMembersSteps.waitForMiliseconds(2000);
     await settingsAndMembersSteps.waitUntilLoadingSpinnerIsDisplayed(true);
+    await signUpSteps.fillSignUpForm(
+      inviteUser.userEmail,
+      inviteUser.userFirstName + " " + inviteUser.userLastName,
+      inviteUser.userPassword
+    );
+    await signUpSteps.clickOnUIButton(buttons.CreateAccount);
+    const verificationCode = await loginSteps.getVerificationCode(inviteUser.userEmail);
+    await signUpSteps.fillEmailVerificationCodeField(verificationCode);
+    await signUpSteps.clickOnUIButton(buttons.Submit);
+    await signUpSteps.shouldHaveH1Label('Home');
+    await signUpSteps.singOut(inviteUser.userWebsite);
+    await loginSteps.fillLoginForm(inviteUser.userEmail, inviteUser.userPassword);
+    await loginSteps.clickOnUIButton(buttons.SignIn);
+    await signUpSteps.shouldHaveH1Label('Home');
   });
 });
