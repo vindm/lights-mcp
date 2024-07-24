@@ -52,7 +52,7 @@ export class BaseSteps {
 
   async singOut(workspaceName: string) {
     await this.page.click(await this.basePage.getworkspaceDropdownButtonLocator(workspaceName));
-    await this.page.click(await this.basePage.getworkspaceDropdownItemLocator(buttons.SignOut));
+    await this.clickOnUIButton(buttons.SignOut);
   }
 
   // verifications
