@@ -32,7 +32,7 @@ const nextConfig = withBundleAnalyzer({
       fullUrl: true
     }
   },
-  transpilePackages: ['nanoid', 'react-merge-refs']
+  transpilePackages: ['nanoid', 'react-merge-refs', 'd3-format']
 });
 
 module.exports = nextConfig;
