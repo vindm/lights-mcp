@@ -23,16 +23,28 @@ export function formatValueShort(
 
   const numericValue = value as number;
 
-  if (format == FieldRenderFormat.PERCENTAGE) {
-    return numeral(numericValue < 1 ? '.2~%' : '.2~%')(numericValue);
+  if (format === FieldRenderFormat.NUMBER) {
+    return numeral(
+      numericValue > 999 ? '.3~s' : numericValue > 99 ? '.1~f' : numericValue >= 1 ? '.2~f' : '.3~f'
+    )(numericValue === 0 ? 0 : Math.max(0.01, numericValue));
   }
 
-  if (format == FieldRenderFormat.USD || format === FieldRenderFormat.MONEY) {
-    return numeral(numericValue < 1 ? '$.2~f' : '$.2~s')(numericValue);
+  if (format === FieldRenderFormat.FLOAT) {
+    const val = numeral(numericValue > 999 ? '.3~s' : numericValue >= 1 ? '.2~f' : '.3~f')(
+      numericValue === 0 ? 0 : Math.max(0.01, numericValue)
+    );
+
+    return numericValue > 999 || val.includes('.') ? val : val + '.0';
   }
 
-  if (format === FieldRenderFormat.NUMBER || format === FieldRenderFormat.FLOAT) {
-    return numeral(numericValue < 1 ? '.3~f' : '.2~s')(numericValue);
+  if (format === FieldRenderFormat.USD || format === FieldRenderFormat.MONEY) {
+    return numeral(
+      `$${numericValue > 999 ? '.2~s' : numericValue > 99 ? '.0~f' : numericValue >= 1 ? '.1~f' : '.2~f'}`
+    )(numericValue === 0 ? 0 : Math.max(0.01, numericValue));
+  }
+
+  if (format === FieldRenderFormat.PERCENTAGE) {
+    return numeral('.2~%')(numericValue === 0 ? 0 : Math.max(0.0001, numericValue));
   }
 
   return value;
