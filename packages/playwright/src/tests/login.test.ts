@@ -104,9 +104,9 @@ test.beforeEach(async ({page}) => {
     await signUpSteps.fillEmailVerificationCodeField(verificationCode);
     await signUpSteps.clickOnUIButton(buttons.Submit);
     await signUpSteps.shouldHaveH1Label('Home');
-    await signUpSteps.singOut(inviteUser.userWebsite);
+    await signUpSteps.singOut(loginUser.userWebsite);
     await loginSteps.fillLoginForm(inviteUser.userEmail, inviteUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
-    await signUpSteps.shouldHaveH1Label('Home');
+    await loginSteps.shouldHaveH1Label('Home');
   });
 });
