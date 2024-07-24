@@ -57,6 +57,8 @@ export default async function PublicReportPage(props: PageProps) {
 
   const { workspace } = await getSessionWorkspace(queryClient);
 
+  console.log('PublicReportPage', workspace);
+
   if (workspace) {
     // ad accounts
     await queryClient.prefetchQuery<AdsAccount[], AxiosError, AdsAccount[], AdAccountsQueryKey>({

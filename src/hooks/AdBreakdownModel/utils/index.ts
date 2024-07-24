@@ -9,8 +9,8 @@ export const getSpecsHash = (specs: Partial<AdBreakdownSpecs>) =>
   objectHash({
     config: specs.config,
     columns: specs.columns,
-    visualization: specs.visualization,
-    visualizations: specs.visualizations
+    visualization: specs.visualization
+    // visualizations: specs.visualizations
   });
 
 export const shouldIncludeThumbnail = (breakdown: Breakdown, modelFieldsMap?: ModelFieldsMap) =>

@@ -1,6 +1,7 @@
+import { ChevronRightIcon } from '@heroicons/react/20/solid';
 import { AdjustmentsHorizontalIcon, Cog8ToothIcon } from '@heroicons/react/24/solid';
 import React, { Dispatch, SetStateAction } from 'react';
-import { Button, Skeleton } from '#/packages/ui';
+import { Button, Skeleton, classNames } from '#/packages/ui';
 import { VIEWS_DECL } from '#/src/components/visualizations/Chart/ChartSwitcher';
 import { SideScreen } from '#/src/components/visualizations/Chart/types';
 import { ChartType } from '#/src/types/ChartType';
@@ -10,7 +11,7 @@ export const ChartLayoutSettingButtons: React.FC<{
   setView: Dispatch<SetStateAction<SideScreen | null>>;
   selectedChartType?: ChartType;
   withSettings?: boolean;
-}> = (props) => {
+}> = React.memo((props) => {
   const { view, setView, selectedChartType, withSettings } = props;
 
   return (
@@ -39,8 +40,15 @@ export const ChartLayoutSettingButtons: React.FC<{
           onClick={() => setView((prev) => (prev === SideScreen.CHART ? null : SideScreen.CHART))}
         >
           {selectedChartType ? VIEWS_DECL[selectedChartType]?.title : 'placeholder'}
+
+          <ChevronRightIcon
+            className={classNames(
+              'w-4 h-4 text-inherit -mx-0.5 transition-all',
+              view === 'chart' ? '-rotate-90' : 'rotate-90'
+            )}
+          />
         </Button>
       </Skeleton>
     </div>
   );
-};
+});

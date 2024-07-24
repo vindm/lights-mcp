@@ -1,8 +1,7 @@
 'use client';
 import { AnyScaleBand } from '@visx/shape/lib/types';
 import getBandwidth from '@visx/shape/lib/util/getBandwidth';
-import React, { useMemo } from 'react';
-import { useWhyDidYouUpdate } from '#/packages/ui';
+import { useMemo } from 'react';
 import { buildBarSeries } from '#/src/components/visualizations/BarChart/series/buildBarSeries';
 import { BarGroup, BarStack } from '#/src/components/visualizations/BarChart/series/types';
 import { useBarsSummary } from '#/src/components/visualizations/BarChart/series/useBarsSummary';
@@ -15,7 +14,7 @@ export const useBarGroups = <Key extends undefined>(props: {
   xKey: string;
   keys: string[];
   keyGroups: string[][];
-  relative?: boolean;
+  relative: boolean;
   x0Scale: AnyScaleBand;
   x1Scale: AnyScaleBand;
   yScale: Record<string, AnyYScale>;
@@ -74,21 +73,6 @@ export const useBarGroups = <Key extends undefined>(props: {
     height,
     colorScale
   ]);
-
-  useWhyDidYouUpdate('useBArs', {
-    data,
-    keys,
-    keyGroups,
-    relative,
-    xKey,
-    x0Scale,
-    x1Scale,
-    yScale,
-    barStackWidth,
-    getSummary,
-    height,
-    colorScale
-  });
 
   return barGroups;
 };

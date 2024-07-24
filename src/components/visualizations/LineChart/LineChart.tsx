@@ -1,13 +1,10 @@
 'use client';
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback } from 'react';
 import { MenuKey } from '#/packages/ui';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { LineChartWrapper } from '#/src/components/visualizations/LineChart/LineChartWrapper';
-import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
-import { useModelFields } from '#/src/hooks/useModelFields';
 import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { AxisAssignment, TimeBucket } from '#/src/types/AdBreakdownModel';
-import { ModelFieldType } from '#/src/types/ModelField';
 import { getRangeTypeByTimeBucket } from '#/src/utils/date/getTimeBucketByRangeType';
 import { useVisualizationData } from '../useVisualizationData';
 
@@ -26,7 +23,9 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     isDataError,
     isDataLoading,
     isDataSyncCompleted,
-    dataSyncPercentage
+    dataSyncPercentage,
+    selectedColumns: initialSelectedColumns,
+    setSelectedColumns
   } = props;
 
   const {
@@ -45,18 +44,17 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     visualization,
     selectedRows,
     selectedColumns,
-    setSelectedColumns,
     settingsModel,
-    adsAccount,
-    measurementOptions
+    adsAccountId
   } = useVisualizationData({
     model,
     publicMode,
-    disabled: isDataEmpty || isDataError
+    disabled: isDataEmpty || isDataError,
+    selectedColumns: initialSelectedColumns
   });
 
   const selectedVisualization = model.modelData.config.selectedVisualization;
-  const { modelData, setChartType } = model;
+  const { setChartType } = model;
 
   const xColumn = visualization.columns.find(
     (column) => column.propertyName === xAxisColumns?.[0]
@@ -111,7 +109,6 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
       countAdId={countAdId}
       stacked={stacked}
       data={data}
-      allColumns={modelData.columns}
       isLoading={isLoading}
       isProcessing={isProcessing}
       isError={isError}
@@ -132,8 +129,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
       selectedColumns={selectedColumns}
       selectedVisualization={selectedVisualization}
       settingsModel={settingsModel}
-      adsAccount={adsAccount}
-      measurementOptions={measurementOptions}
+      adsAccountId={adsAccountId}
       timeBucket={timeBucket}
       setChartType={setChartType}
       openMedia={openMedia}

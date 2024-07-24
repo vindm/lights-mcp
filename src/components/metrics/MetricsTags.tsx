@@ -6,6 +6,7 @@ import { Button, MenuKey, Skeleton, Tooltip, classNames } from '#/packages/ui';
 import { MetricCard, getMetricCardDataFromField } from '#/src/components/metrics/MetricCard';
 import { MetricsDropdown, MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { MetricLabel } from '#/src/components/metrics/MetricsList';
+import { useImmediateItemState } from '#/src/hooks/useImmediateItemState';
 export type MeasurementTagsProps = Pick<TagGroupProps, 'selectionMode' | 'onSelectionChange'> & {
   value?: Array<string>;
   selected?: Array<string>;
@@ -40,26 +41,15 @@ export const MetricsTags = React.memo((props: TagGroupProps & MeasurementTagsPro
     ...rest
   } = props;
 
-  const [value, setValue] = useState(initialValue);
-
-  if (initialValue !== value) {
-    setValue(initialValue);
-  }
-
-  const onChange = useCallback(
-    (v: any) => {
-      const value = Array.from(v) as string[];
-
-      setValue(value);
-      props.onChange(value);
-    },
-    [props.onChange]
+  const [value, setValue] = useImmediateItemState<Set<string | number> | undefined>(
+    initialValue,
+    (v) => props.onChange(Array.from(v) as string[])
   );
 
   const valueAsSet = useMemo(() => new Set<MenuKey>(value || []), [value]);
   const valueAsArray = useMemo(
     () =>
-      (value || [])
+      ((value && Array.from(value)) || [])
         .map((v) => {
           const option = options.find((it) => (typeof it === 'string' ? it === v : it.value === v));
 
@@ -70,11 +60,11 @@ export const MetricsTags = React.memo((props: TagGroupProps & MeasurementTagsPro
   );
 
   const onRemove = useCallback(
-    (keys: Set<string | number>) => {
+    (keys: Selection) => {
       keys.forEach((key) => valueAsSet.delete(key as string));
-      onChange(Array.from(valueAsSet));
+      setValue(valueAsSet);
     },
-    [valueAsSet, onChange]
+    [valueAsSet, setValue]
   );
 
   return (
@@ -153,7 +143,7 @@ export const MetricsTags = React.memo((props: TagGroupProps & MeasurementTagsPro
             }
             disabled={disabled}
             selectedKeys={valueAsSet}
-            onSelectionChange={onChange}
+            onSelectionChange={setValue}
             options={options}
           />
           {tooltipMsg ? (

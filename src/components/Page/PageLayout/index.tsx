@@ -1,5 +1,5 @@
-import React from 'react';
 import { cookies } from 'next/headers';
+import React from 'react';
 import PageLayout from './PageLayout';
 
 export default async function PageLayoutAsync(props: any) {

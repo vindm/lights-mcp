@@ -1,0 +1,27 @@
+import React from 'react';
+import { Icon, IconProps } from '#/packages/ui';
+
+const AreaChartIconSvg = (props: React.ComponentProps<'svg'>) => (
+  <svg data-name='Layer 1' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' {...props}>
+    <path
+      d='M19 19H4.78A1.78 1.78 0 0 1 3 17.22V3'
+      fill='none'
+      stroke='currentColor'
+      strokeLinecap='round'
+      strokeLinejoin='round'
+      strokeWidth='1.5'
+    ></path>
+    <path
+      fill='none'
+      stroke='currentColor'
+      strokeLinecap='round'
+      strokeLinejoin='round'
+      strokeWidth='1.5'
+      d='M5.59 15.45l5.37-5.2 3.6 2.97L19 8.33M5.59 10.12l4.92-4.76 3.6 2.97L19 3'
+    ></path>
+  </svg>
+);
+
+export const AreaChartIcon = (props: IconProps['iconProps']) => (
+  <Icon iconProps={props} icon={AreaChartIconSvg} />
+);

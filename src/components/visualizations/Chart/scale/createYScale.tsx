@@ -15,11 +15,12 @@ export const createYScale = (props: {
 }) => {
   const { data, valueKey, seriesKey, axisConfigs, yMin = 0, yMax, calcTotal } = props;
 
-  const group = Object.values(axisConfigs || {})
-    .filter(Boolean)
-    .find((axisConfig) => axisConfig?.keys?.includes(valueKey));
+  const group = Object.values(axisConfigs || {}).find((axisConfig) =>
+    axisConfig?.keys?.includes(valueKey)
+  );
+
   const groupedKeys: string[] = group?.keys || [valueKey];
-  const scaleType = group?.scale || AxisScaleType.LINEAR;
+  const scaleType = (axisConfigs[0].scale ?? group?.scale) || AxisScaleType.LINEAR;
 
   const values = (data || [])
     .map((d) => groupedKeys.map((key) => d[key] || 0))

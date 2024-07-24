@@ -1,23 +1,25 @@
+import { LayoutGroup } from 'framer-motion';
 import React from 'react';
 import { Skeleton, classNames } from '#/packages/ui';
 import { useModelFields } from '#/src/hooks/useModelFields';
+import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import { FieldRenderFormat, ModelField } from '#/src/types/ModelField';
 import { formatValueFull } from '#/src/utils/format/formatValueFull';
 
 export const MetricsList: React.FC<{
   size?: MetricsListItem['size'];
-  adsAccount?: AdsAccount;
+  adsAccountId?: AdsAccount['id'];
   loading?: boolean;
   items: { key: string; value: any }[];
   colorScale?: (key: string, index?: number) => string;
   focusedKey?: any;
   className?: string;
   ListItem?: React.FC<MetricsListItem>;
-}> = (props) => {
+}> = React.memo((props) => {
   const {
     items,
-    adsAccount,
+    adsAccountId,
     colorScale,
     loading = false,
     focusedKey,
@@ -26,28 +28,31 @@ export const MetricsList: React.FC<{
     ListItem = MetricsListItem
   } = props;
 
-  const { modelFieldsMap } = useModelFields(adsAccount?.id);
+  const { modelFieldsMap } = useModelFields(adsAccountId);
+  const adsAccount = useWorkspaceAdsAccount(adsAccountId);
 
   return (
-    <div className={classNames(className, 'flex flex-col')}>
-      {items.map((item, i) => {
-        return (
-          <ListItem
-            key={item.key}
-            index={i}
-            focusedKey={focusedKey}
-            item={item}
-            size={size}
-            field={modelFieldsMap?.get(item.key)}
-            loading={loading}
-            colorScale={colorScale}
-            currency={adsAccount?.currency}
-          />
-        );
-      })}
-    </div>
+    <LayoutGroup>
+      <div className={classNames(className, 'flex flex-col')}>
+        {items.map((item, i) => {
+          return (
+            <ListItem
+              key={item.key}
+              index={i}
+              focusedKey={focusedKey}
+              item={item}
+              size={size}
+              field={modelFieldsMap?.get(item.key)}
+              loading={loading}
+              colorScale={colorScale}
+              currency={adsAccount?.currency}
+            />
+          );
+        })}
+      </div>
+    </LayoutGroup>
   );
-};
+});
 
 interface MetricsListItem {
   size?: 'xs' | 'sm' | 'md';
@@ -61,7 +66,7 @@ interface MetricsListItem {
   className?: string;
 }
 
-export const MetricsListItem: React.FC<MetricsListItem> = (props) => {
+export const MetricsListItem: React.FC<MetricsListItem> = React.memo((props) => {
   const {
     item,
     size = 'md',
@@ -117,7 +122,7 @@ export const MetricsListItem: React.FC<MetricsListItem> = (props) => {
       {item.children}
     </div>
   );
-};
+});
 
 export const MetricLabel: React.FC<{
   size?: MetricsListItem['size'];

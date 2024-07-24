@@ -1,3 +1,4 @@
+import { AnyYScale } from '#/src/components/visualizations/Chart/types';
 import {
   Data,
   Datum,
@@ -11,9 +12,9 @@ export const buildLineSeries = (props: {
   keys: string[];
   xKey: string;
   yKey: string;
-  seriesKey: string | null;
+  seriesKey: string;
   xScale(key: any): number;
-  yScale(key: any): number;
+  yScale: Record<string, AnyYScale>;
 }): SeriesConfig<number> => {
   const { keys, data, xKey, xScale, yKey, yScale, seriesKey } = props;
 
@@ -24,7 +25,7 @@ export const buildLineSeries = (props: {
 
   const scales = {
     x: (d: Datum) => xScale(ancestors.x(d)) ?? 0,
-    y: (d: Datum) => yScale[ancestors.x(d)](ancestors.y(d)) ?? 0
+    y: (d: Datum) => yScale[ancestors.x(d) || '']?.(ancestors.y(d) || 0) ?? 0
   };
 
   const frameTotals = data.reduce((acc, d) => {
@@ -47,7 +48,7 @@ export const buildLineSeries = (props: {
         x: d[xKey],
         y: d[yKey],
         summary: buildSummary({
-          datum: d,
+          datum: d as Datum,
           frameTotal: frameTotals[d[xKey]],
           groupTotal: groupTotals[d[seriesKey]],
           prevY: values[index - 1]?.[yKey],

@@ -5,18 +5,19 @@ import { CubeIcon, UserCircleIcon, UserGroupIcon, UsersIcon } from '@heroicons/r
 import React from 'react';
 import MenuItem, { MenuItemCounterBadge } from '#/src/components/Page/MenuItem';
 import WorkspaceDropdown from '#/src/components/workspace/WorkspaceDropdown';
-import { useAdAccountsQuery } from '#/src/queries/useAdAccountsQuery';
+import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useMembersQuery } from '#/src/queries/useMembersQuery';
 import { usePendingWorkspacesQuery } from '#/src/queries/useWorkspacesQuery';
 
 export const SettingsSidebarMenu = () => {
+  const [workspace] = useWorkspace();
   const pendingWorkspacesQuery = usePendingWorkspacesQuery();
-  const connectedAccountsQuery = useAdAccountsQuery();
   const membersQuery = useMembersQuery();
+  const connectedAccounts = workspace?.adsAccount;
 
   const pendingMembers = membersQuery.data?.filter((member) => member.inviteId && !member.accepted);
   const pendingWorkspaces = pendingWorkspacesQuery.data;
-  const expiredDataSources = connectedAccountsQuery.data?.filter((acc) => acc.expiredSession);
+  const expiredDataSources = connectedAccounts?.filter((acc) => acc.expiredSession);
 
   return (
     <nav className='flex flex-1 flex-col overflow-hidden'>

@@ -17,8 +17,10 @@ import { ReportMenuItem } from './ReportMenuItem';
 import { findChangedParent, findChangedParents, getInitialOpen, mapToTree } from './utils';
 import { ContentItemTreeItem } from '../../types/ContentItemTreeItem';
 
-export default function ReportMenu() {
+export default function ReportMenu(props) {
   const [workspace] = useWorkspace();
+  const { adAccountsCount = workspace?.adsAccount.length } = props;
+
   const navigate = useRouter();
   const pathname = usePathname();
   const analytics = useAnalytics();
@@ -51,7 +53,7 @@ export default function ReportMenu() {
         analytics.track('contentItem.create', data);
       }
     },
-    enabled: Boolean(workspace?.adsAccount.length > 0)
+    enabled: Boolean(adAccountsCount > 0)
   });
 
   const treeMap = useMemo(
@@ -171,14 +173,14 @@ export default function ReportMenu() {
           size={'md'}
           type={'menu'}
           color={'secondary'}
-          disabled={!workspace?.adsAccount?.length}
+          disabled={!adAccountsCount}
           isStatic={isContentItemCreating}
           isLoading={isContentItemCreating}
           width={'212px'}
           icon={PlusIcon}
           label={'New report'}
           tip={
-            !workspace?.adsAccount?.length
+            !adAccountsCount
               ? {
                   content: 'You need to connect your ad accounts first',
                   place: 'bottom'
@@ -190,9 +192,7 @@ export default function ReportMenu() {
         </Dropdown>
       </div>
       <div className='overflow-y-auto pb-2 px-6'>
-        {!workspace?.adsAccount.length ? null : !inited ||
-          isContentItemsLoading ||
-          !contentItemsRootId ? (
+        {!adAccountsCount ? null : !inited || isContentItemsLoading || !contentItemsRootId ? (
           <div className={'flex flex-col gap-y-2 mt-2'}>
             {new Array(3).fill('').map((_, i) => (
               <Skeleton key={i} wFull />

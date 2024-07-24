@@ -18,7 +18,7 @@ export const AxisKeysControl: React.FC<{
   rowColorScale?: ColorScale;
   settingsModel: AdBreakdownChartSettingsModel;
 }> = (props) => {
-  const { axis, type, settingsModel, columnColorScale, rowColorScale } = props;
+  const { axis, type, settingsModel, columnColorScale } = props;
   const { modelValue, config, axesSettings } = settingsModel;
 
   const vizConfig: AxisDecl = config.axes[axis] ?? {};
@@ -36,14 +36,30 @@ export const AxisKeysControl: React.FC<{
 
   const value = keys.slice(0, vizConfig.max);
 
+  console.log({
+    keys,
+    value,
+    type,
+    axesSettings: axesSettings[axis],
+    modelValue: modelValue[axis]
+  });
+
   const firstKeysOption = options.find((option) => option.value === value[0]);
   const disabledAxisKeys = options
     .filter((option) => firstKeysOption && option.renderFormat !== firstKeysOption.renderFormat)
     .map((option) => option.value);
 
-  const finalOptions = (
-    settingKeys?.value ? [{ value: settingKeys.value, label: settingKeys.value }] : options
-  ).map((item) => ({
+  const settingsValue = (
+    (settingKeys?.value &&
+      (Array.isArray(settingKeys?.value) ? settingKeys?.value : [settingKeys.value])) ||
+    []
+  )
+    .map((opt) => (typeof opt === 'string' ? { value: opt, label: opt } : opt))
+    .filter(Boolean);
+
+  const finalValue = settingsValue.length ? settingsValue : options;
+
+  const finalOptions = finalValue.map((item) => ({
     ...item,
     icon: (
       <MetricLabelIcon

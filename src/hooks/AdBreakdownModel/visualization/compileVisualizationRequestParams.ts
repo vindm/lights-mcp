@@ -7,9 +7,9 @@ export const compileVisualizationRequestParams = (
   modelData: AdBreakdownSpecs,
   selectedChart: ChartType = modelData.config.selectedVisualization
 ): DynamicAdBreakdownSpecs => {
-  const currentDate = format(Date.now(), 'yyyy-MM-dd');
-  const columns = getLimitedVisualizationColumns(modelData, selectedChart);
   const config = modelData.config;
+  const columns = getLimitedVisualizationColumns(modelData, selectedChart);
+  const currentDate = format(Date.now(), 'yyyy-MM-dd');
 
   return {
     fields: columns,

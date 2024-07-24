@@ -45,6 +45,7 @@ export const useModelFieldsMapQuery = (
 
       return getModelFieldsQueryResult(res);
     },
+    refetchOnMount: false,
     enabled: Boolean(accountId)
   });
 };

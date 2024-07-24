@@ -1,10 +1,8 @@
 import { AnimatePresence, SVGMotionProps, motion } from 'framer-motion';
-import React, { useContext } from 'react';
+import React from 'react';
 import { classNames } from '#/packages/ui';
-import { BarLabel } from '#/src/components/visualizations/BarChart/MotionBar';
-import { Bar, BarStack } from '#/src/components/visualizations/BarChart/series/types';
-import { drawBar, getFieldLabel } from '#/src/components/visualizations/BarChart/utils';
-import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
+import { Bar } from '#/src/components/visualizations/BarChart/series/types';
+import { drawBar } from '#/src/components/visualizations/BarChart/utils';
 
 interface MotionBarStackProps extends React.ComponentProps<'g'> {
   id: string;
@@ -46,6 +44,8 @@ export const StackedBars: React.FC<MotionBarStackProps> = React.memo((props) => 
           id={id}
           bars={bars}
           selected={selected}
+          hasSelected={hasSelected}
+          isStackFocused={focused}
           focusedBarKey={focusedBarKey}
         />
       </defs>
@@ -55,8 +55,7 @@ export const StackedBars: React.FC<MotionBarStackProps> = React.memo((props) => 
         bars={bars}
         offset={offset}
         fill={`url(#${id}-stack-gradient)`}
-        className={loading ? 'animate-pulse' : selected ? 'stroke-black/20' : 'stroke-black/5'}
-        pointerEvents={'none'}
+        className={loading ? 'animate-pulse' : focused ? 'stroke-black/20' : 'stroke-black/5'}
       />
       <StackedBarsTriggers id={id} bars={bars} top={y} />
     </g>
@@ -97,21 +96,36 @@ export const StackedBarsPath: React.FC<
       initial={{ d: initialDraw }}
       animate={{ d: finalDraw }}
       exit={{ d: initialDraw }}
-      transition={{ duration: 5 }}
+      transition={{ duration: 0.3 }}
       {...rest}
     />
   );
 };
 
+const gradientProps = {
+  initial: {
+    x1: 0,
+    y1: 0,
+    x2: 0,
+    y2: 1
+  },
+  animate: {
+    x1: 0,
+    y1: 0,
+    x2: 0,
+    y2: 1
+  }
+};
 const StackedBarsGradient: React.FC<
   React.ComponentProps<'linearGradient'> & {
     id: string;
     bars: Bar[];
     selected?: boolean;
+    hasSelected?: boolean;
     focusedBarKey?: string;
   }
-> = React.memo((props) => {
-  const { id, bars, selected, focusedBarKey, ...rest } = props;
+> = (props) => {
+  const { id, bars, selected, hasSelected, focusedBarKey, ...rest } = props;
   const height = bars.reduce((acc, bar) => acc + bar.height, 0);
 
   const offsets = bars.map((bar) => {
@@ -129,42 +143,23 @@ const StackedBarsGradient: React.FC<
   });
 
   return (
-    <motion.linearGradient
-      id={`${id}-stack-gradient`}
-      {...rest}
-      initial={{
-        x1: 0,
-        y1: 0,
-        x2: 0,
-        y2: 0
-      }}
-      animate={{
-        x1: 0,
-        y1: 0,
-        x2: 0,
-        y2: 1
-      }}
-      exit={{
-        x1: 0,
-        y1: 0,
-        x2: 0,
-        y2: 0
-      }}
-    >
+    <motion.linearGradient id={`${id}-stack-gradient`} {...rest} {...gradientProps}>
       <AnimatePresence>
         {bars.map((bar, barIndex) => {
           const color = bar.color || 'loader';
           const focused = focusedBarKey === bar.key;
 
           const stopColor = `var(--color-${color})`;
-          const stopOpacity = !focusedBarKey || focused ? 1 : selected ? 0.8 : 0.3;
+          const stopOpacity =
+            !focusedBarKey && !hasSelected ? 1 : selected ? 0.8 : focused ? 0.45 : 0.3;
+          const duration = 0.5;
+          const opacityDuration = selected ? 0.1 : 0.5;
+          const opacityDelay = 0;
 
           const barOffset = offsets[barIndex];
-          // const prevBarOffset = offsets[barIndex - 1];
-          // const nextBarOffset = offsets[barIndex + 1];
 
           return (
-            <React.Fragment key={bar.key}>
+            <React.Fragment key={bar.index}>
               {barOffset.withSeparator ? (
                 <motion.stop
                   initial={{
@@ -177,13 +172,8 @@ const StackedBarsGradient: React.FC<
                     stopColor: `white`,
                     offset: `${barOffset.start}%`
                   }}
-                  exit={{
-                    stopOpacity: 1,
-                    stopColor: `white`,
-                    offset: `${barOffset.end}%`
-                  }}
                   transition={{
-                    duration: 5
+                    duration
                   }}
                 />
               ) : null}
@@ -199,13 +189,8 @@ const StackedBarsGradient: React.FC<
                     stopColor: `white`,
                     offset: `${barOffset.start}%`
                   }}
-                  exit={{
-                    stopOpacity: 1,
-                    stopColor: `white`,
-                    offset: `${barOffset.end}%`
-                  }}
                   transition={{
-                    duration: 5
+                    duration
                   }}
                 />
               ) : null}
@@ -221,28 +206,32 @@ const StackedBarsGradient: React.FC<
                   stopOpacity,
                   offset: `${barOffset.startWithSeparator}%`
                 }}
-                exit={{
-                  stopColor,
-                  stopOpacity,
-                  offset: `${barOffset.end}%`
-                }}
                 transition={{
-                  duration: 5,
+                  duration,
                   stopOpacity: {
-                    delay: 0.3
+                    duration: opacityDuration,
+                    delay: opacityDelay,
+                    ease: 'easeOut'
                   }
                 }}
               />
               <motion.stop
+                initial={{
+                  stopColor,
+                  stopOpacity,
+                  offset: `${barOffset.end}%`
+                }}
                 animate={{
                   stopColor,
                   stopOpacity,
                   offset: `${barOffset.end}%`
                 }}
                 transition={{
-                  duration: 5,
+                  duration,
                   stopOpacity: {
-                    delay: 0.3
+                    duration: opacityDuration,
+                    delay: opacityDelay,
+                    ease: 'easeOut'
                   }
                 }}
               />
@@ -252,7 +241,7 @@ const StackedBarsGradient: React.FC<
       </AnimatePresence>
     </motion.linearGradient>
   );
-});
+};
 
 const StackedBarsTriggers: React.FC<{
   id: string;
@@ -267,37 +256,15 @@ const StackedBarsTriggers: React.FC<{
         <rect
           key={`${id}-${bar.index}-section-group-trigger`}
           data-group-key={bar.key}
-          className={classNames('bar-trigger')}
+          className={'bar-trigger'}
           fill={'none'}
           x={bar.x}
           y={bar.y + top}
           width={bar.width}
           height={bar.height}
-          pointerEvents={'bounding-box'}
+          pointerEvents={'all'}
         />
       ))}
     </g>
   );
 });
-
-export const StackedBarsLabel = (props: {
-  stack: BarStack;
-  top: number;
-  height: number;
-  visible: boolean;
-}) => {
-  const { stack, top, height, visible } = props;
-
-  const { modelFieldsMap, adsAccount } = useContext(ChartContext);
-
-  return (
-    <BarLabel
-      x={stack.x}
-      y={height - top - stack.height}
-      width={stack.width}
-      opacity={visible ? 1 : 0}
-    >
-      {getFieldLabel(stack.key, stack.value, modelFieldsMap, adsAccount?.currency)}
-    </BarLabel>
-  );
-};

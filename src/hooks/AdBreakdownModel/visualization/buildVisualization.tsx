@@ -25,6 +25,7 @@ export const buildVisualization = (
   specs: Partial<AdBreakdownSpecs>,
   context: Pick<InitModelContext, 'modelFieldsMap'>
 ) => {
+  console.time('buildVisualization');
   const { modelFieldsMap } = context;
   const breakdown = specs.config?.breakdown;
   const visualizationType = specs.config?.selectedVisualization || ChartType.BAR;
@@ -83,14 +84,24 @@ export const buildVisualization = (
     );
   }
 
-  columns = sortColumnsByColumns(
-    (Object.entries(visualizationDeclaration?.axes || {}) as [AxisAssignment, AxisDecl][])
-      .reduce<
-        AdBreakdownSpecsColumn[]
-      >((acc, [axis]) => [...acc, ...getVisualizationAxisColumns(columns, axis)], [])
-      .filter((column) => column && (!modelFieldsMap || modelFieldsMap.has(column.propertyName))),
-    specs.columns || []
-  );
+  const settingsColumns = (
+    Object.entries(visualizationDeclaration?.axes || {}) as [AxisAssignment, AxisDecl][]
+  )
+    .reduce<AdBreakdownSpecsColumn[]>(
+      (acc, [axis]) => [...acc, ...getVisualizationAxisColumns(columns, axis)],
+      []
+    )
+    .filter((column) => column && (!modelFieldsMap || modelFieldsMap.has(column.propertyName)));
+
+  const sortedColumns = sortColumnsByColumns(settingsColumns, specs.columns || []);
+
+  console.log({
+    columns,
+    settingsColumns,
+    sortedColumns
+  });
+
+  columns = sortedColumns;
 
   const config = initVisualizationConfig({
     config: visualization?.config,
@@ -100,6 +111,8 @@ export const buildVisualization = (
     modelFieldsMap,
     visualizationType
   });
+
+  console.timeEnd('buildVisualization');
 
   return {
     columns,

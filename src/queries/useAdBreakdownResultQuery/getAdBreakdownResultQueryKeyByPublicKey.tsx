@@ -5,7 +5,7 @@ import type { AdBreakdownResultQueryKey } from './getAdBreakdownResultQueryKey';
 
 export const getAdBreakdownResultQueryKeyByPublicKey = (
   contentItemPublicKey: ContentItemPublicKey,
-  requestData: DynamicAdBreakdownSpecs
+  requestData: DynamicAdBreakdownSpecs | null
 ): AdBreakdownResultQueryKey => {
   return ['getQueryResultByPublicKey', contentItemPublicKey, requestData, true];
 };

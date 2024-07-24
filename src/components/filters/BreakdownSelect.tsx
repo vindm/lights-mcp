@@ -16,7 +16,7 @@ export const BreakdownSelect = (
 
   const platforms = usePlatforms();
   const adsAccountPlatform = adsAccount?.type;
-  const dimensionOptions = useDimensionsOptions({ adsAccountId: adsAccount.id });
+  const dimensionOptions = useDimensionsOptions({ adsAccountId: adsAccount?.id });
 
   return (
     <Select

@@ -1,10 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
-import { getMeasurementOptions } from '#/src/components/metrics/utils';
-import {
-  UseSelectedColumnsState,
-  useSelectedColumnsState
-} from '#/src/components/visualizations/useSelectedColumnsState';
+import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
+import { UseSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
 import { useChartSettingsModel } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
 import { getLimitedVisualizationAxisColumns } from '#/src/hooks/AdBreakdownModel/visualization/axisColumns';
 import { useModelFields } from '#/src/hooks/useModelFields';
@@ -37,13 +32,13 @@ type VisualizationState = {
   settingsModel: AdBreakdownChartSettingsModel;
   adsAccount?: AdsAccount;
   adsAccountId?: string;
-  measurementOptions?: MetricsDropdownOption[];
 };
 
 const EMPTY_DATA: AdBreakdownResult['result'] = [];
 
 // intermediate state
-const getState = (model: AdBreakdownModel, type: ChartType, data?: AdBreakdownResult) => {
+const getState = (model: AdBreakdownModel, type: ChartType) => {
+  console.time('getVizState');
   const state = {} as VisualizationState;
 
   const { includeThumbnail, modelData } = model;
@@ -56,6 +51,7 @@ const getState = (model: AdBreakdownModel, type: ChartType, data?: AdBreakdownRe
   state.visualization = modelData.visualization;
 
   const tableColumns = modelData.columns.map((column) => column.propertyName);
+
   const xAxisColumns = getLimitedVisualizationAxisColumns(modelData, AxisAssignment.X, type).map(
     (column) => column.propertyName
   );
@@ -74,10 +70,7 @@ const getState = (model: AdBreakdownModel, type: ChartType, data?: AdBreakdownRe
   state.yAxisColumns = tableColumns.filter((c) => yAxisColumns.includes(c));
   state.seriesAxisColumns = seriesAxisColumns;
 
-  state.data =
-    (state.selectedRows
-      ? data?.result.filter((datum) => state.selectedRows.includes(datum[state.loadedBreakdown]))
-      : data?.result) || EMPTY_DATA;
+  console.timeEnd('getVizState');
 
   return state;
 };
@@ -90,7 +83,6 @@ export interface IVisualizationData extends VisualizationState {
   isProcessing: boolean;
   showPlaceholder: boolean;
   selectedColumns: UseSelectedColumnsState[0];
-  setSelectedColumns: UseSelectedColumnsState[1];
 }
 
 export const useVisualizationData = (props: {
@@ -99,14 +91,27 @@ export const useVisualizationData = (props: {
   type?: ChartType;
   publicMode?: boolean;
   disabled?: boolean;
+  enabled?: boolean;
+  selectedColumns: UseSelectedColumnsState[0];
 }): IVisualizationData => {
   const {
+    enabled = true,
     data: initialData,
+    isDataLoading: isInitialLoading = !enabled && !initialData,
+    selectedColumns: initialSelectedColumns,
     model,
     type = model.modelData.config.selectedVisualization,
     publicMode,
     disabled
   } = props;
+
+  const [state, setState] = useState<VisualizationState>(() => getState(model, type));
+  const [data, setData] = useState<AdBreakdownResult['result']>(EMPTY_DATA);
+  const [selectedColumns, setSelectedColumns] = useState(initialSelectedColumns);
+  const [isProcessing, setIsProcessing] = useState<boolean>(!disabled);
+
+  const adsAccount = useWorkspaceAdsAccount(state.adsAccountId);
+  const { modelFieldsMap } = useModelFields(state.adsAccountId);
 
   const prevDataRef = useRef<AdBreakdownResult | undefined>(initialData);
 
@@ -116,22 +121,28 @@ export const useVisualizationData = (props: {
     isError,
     isWaiting
   } = useAdBreakdownResultQuery(model, type, {
-    enabled: Boolean(!initialData && model.modelData.config.selectedRows),
+    enabled: Boolean(enabled && model.modelData.config.selectedRows),
     refetchInterval: !prevDataRef.current || prevDataRef.current.completed ? undefined : 10000,
     public: publicMode
   });
 
-  const [isProcessing, setIsProcessing] = useState<boolean>(!disabled);
-  const [state, setState] = useState<VisualizationState>(() => getState(model, type));
-
-  const adsAccount = useWorkspaceAdsAccount(state.adsAccountId);
-  const { modelFields, modelFieldsMap } = useModelFields(state.adsAccountId);
-  const measurementOptions = getMeasurementOptions(modelFields);
-
+  const isFinalLoading = enabled ? isDataLoading : isInitialLoading;
   const isEmpty = !prevDataRef?.current?.result?.length;
   const isEmptyFiltered = isEmpty && model.modelData.config.filters?.length > 0;
-  const showPlaceholder = (isProcessing || isDataLoading || !state.selectedRows?.length) && isEmpty;
+  const showPlaceholder =
+    (isProcessing || isFinalLoading || !state.selectedRows?.length) && isEmpty;
 
+  // console.log({
+  //   eabled: enabled && !initialData && model.modelData.config.selectedRows,
+  //   initialData,
+  //   loadedData,
+  //   isDataLoading,
+  //   isFinalLoading,
+  //   isWaiting,
+  //   selectedColumns
+  // });
+
+  const [_, startTransition] = useTransition();
   const settingsModel = useChartSettingsModel({
     selectedVisualization: type,
     visualization: state.visualization,
@@ -144,49 +155,49 @@ export const useVisualizationData = (props: {
             config: typeof config === 'function' ? config(prev.visualization?.config || {}) : config
           }
         }));
-        model.setVisualizationConfig(config);
+        startTransition(() => model.setVisualizationConfig(config));
       },
       [model.setVisualizationConfig]
     ),
     modelFieldsMap
   });
 
-  const [selectedColumns, setSelectedColumns] = useSelectedColumnsState(
-    state.yAxisColumns as AdBreakdownSpecsColumn['propertyName'][],
-    useCallback(
-      (selectedColumns: AdBreakdownSpecsColumn['propertyName'][]) =>
-        model.setVisualizationColumns(selectedColumns, AxisAssignment.Y),
-      [model.setVisualizationColumns]
-    )
-  );
-
-  useEffect(() => {
-    const data = initialData || loadedData;
-
+  const update = (data) => {
     setIsProcessing(!disabled);
 
     if (data?.result) {
-      const state = getState(model, type, data);
+      const state = getState(model, type);
 
       prevDataRef.current = data;
 
       setState(state);
+      setSelectedColumns(initialSelectedColumns);
+      setData(
+        (state.selectedRows
+          ? data?.result.filter((datum) =>
+              state.selectedRows.includes(datum[state.loadedBreakdown])
+            )
+          : data?.result) || EMPTY_DATA
+      );
       setIsProcessing(false);
     }
-  }, [initialData, loadedData, model.visualizationConfigHash, type, disabled]);
+  };
+
+  useEffect(() => update(loadedData), [loadedData, type, disabled]);
+  useEffect(() => update(initialData), [initialData, model, disabled]);
 
   return {
     ...state,
+    selectedColumns,
+    data,
     isError,
     isEmpty,
     isEmptyFiltered,
     showPlaceholder,
     isProcessing,
-    isLoading: isDataLoading || isWaiting,
+    isLoading: isFinalLoading || isWaiting,
     adsAccount,
-    measurementOptions,
-    settingsModel,
-    selectedColumns,
-    setSelectedColumns
+    adsAccountId: adsAccount?.id,
+    settingsModel
   };
 };

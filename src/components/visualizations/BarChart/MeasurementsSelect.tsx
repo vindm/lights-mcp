@@ -3,6 +3,7 @@ import type { MenuKey } from '#/packages/ui';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { MetricsTags, MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
 import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
+import { useImmediateItemState } from '#/src/hooks/useImmediateItemState';
 import type { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
@@ -12,21 +13,23 @@ export const MeasurementsSelect: React.FC<{
   value?: AdBreakdownSpecsColumn['propertyName'][];
   readOnly?: boolean;
   colorScale: (key: string) => string;
-  allColumns?: AdBreakdownSpecsColumn[];
   onChange: (v: MenuKey[]) => void;
-}> = (props) => {
-  const { value, onChange, options, readOnly, colorScale, allColumns } = props;
+}> = React.memo((props) => {
+  const { value: initialValue, onChange: initialOnChange, options, readOnly, colorScale } = props;
+
+  const [value, onChange] = useImmediateItemState<AdBreakdownSpecsColumn['propertyName'][]>(
+    initialValue,
+    initialOnChange
+  );
 
   const limit = visualizationConfigs[ChartType.BAR].axes[AxisAssignment.Y].max ?? Infinity;
   const limited = value?.length >= limit;
-
-  const finalValue = value;
 
   return options ? (
     <MetricsTags
       aria-label={'Selected Measurements'}
       className='flex-1'
-      value={finalValue}
+      value={value}
       options={options}
       readOnly={readOnly}
       disabled={limited}
@@ -37,4 +40,4 @@ export const MeasurementsSelect: React.FC<{
   ) : (
     <MetricsTagsPlaceholder />
   );
-};
+});

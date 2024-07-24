@@ -1,14 +1,14 @@
 import Image from 'next/image';
 import React from 'react';
+import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
-import { useAdAccountsQuery } from '#/src/queries/useAdAccountsQuery';
 import { AdsAccount } from '#/src/types/AdsAccount';
 
 export const DimensionsListItemChannels: React.FC<{
   adAccountIds: AdsAccount['id'][];
 }> = (props) => {
   const { adAccountIds } = props;
-  const { data: adAccounts } = useAdAccountsQuery();
+  const adAccounts = useWorkspace()[0]?.adsAccount;
   const platformOptions = usePlatformOptions();
 
   const selectedAdAccounts = Array.from(

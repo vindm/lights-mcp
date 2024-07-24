@@ -1,15 +1,14 @@
 'use client';
 import React, { useMemo, useState } from 'react';
-import { LoaderOverlay, Skeleton, classNames, useWhyDidYouUpdate } from '#/packages/ui';
+import { LoaderOverlay, Skeleton, classNames } from '#/packages/ui';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartLayoutSettingButtons } from '#/src/components/visualizations/Chart/ChartLayoutSettingButtons';
 import { ChartLayoutSettings } from '#/src/components/visualizations/Chart/ChartLayoutSettings';
 import { ChartNotReady } from '#/src/components/visualizations/Chart/ChartNotReady';
 import { SideScreen } from '#/src/components/visualizations/Chart/types';
 import { ColorScale } from '#/src/components/visualizations/utils';
-import { useModelFields } from '#/src/hooks/useModelFields';
+import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
-import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import type { ChartType } from '#/src/types/ChartType';
 import { Failed, FilteredOut, NoColumnsSelected, NoRowsSelected } from './EmptyChart';
@@ -17,8 +16,8 @@ import { Failed, FilteredOut, NoColumnsSelected, NoRowsSelected } from './EmptyC
 export interface ChartLayoutProps extends React.ComponentProps<'div'> {
   width?: number;
   height?: number;
-  selectedRows?: AdBreakdownSpecs['config']['selectedRows'];
-  selectedColumns?: string[];
+  noRows: boolean;
+  noColumns: boolean;
   chartOptions?: React.ReactNode | React.ReactNode[];
   selectedChartType?: ChartType;
   isEmptyFiltered?: boolean;
@@ -33,7 +32,7 @@ export interface ChartLayoutProps extends React.ComponentProps<'div'> {
   dataSyncPercentage?: number;
   isInitialLoading?: boolean;
   showPlaceholder?: boolean;
-  adsAccount?: AdsAccount;
+  adsAccountId?: AdsAccount['id'];
   columnColorScale?: ColorScale;
   rowColorScale?: ColorScale;
   setChartType?: (chart: ChartType) => void;
@@ -42,14 +41,14 @@ export interface ChartLayoutProps extends React.ComponentProps<'div'> {
   settingsComponent?: React.FC<{ settingsModel: AdBreakdownChartSettingsModel }>;
 }
 
-export const ChartLayout = React.memo((props: ChartLayoutProps) => {
+export const ChartLayout = (props: ChartLayoutProps) => {
   const {
-    adsAccount,
+    adsAccountId,
     settingsModel,
     settingsComponent,
     chartOptions,
-    selectedRows,
-    selectedColumns,
+    noRows: noSelectedRows,
+    noColumns: noSelectedColumns,
     selectedChartType,
     columnColorScale,
     rowColorScale,
@@ -73,9 +72,9 @@ export const ChartLayout = React.memo((props: ChartLayoutProps) => {
     ...rest
   } = props;
 
-  useWhyDidYouUpdate('ChartLayout', props);
-
   const [view, setView] = useState<SideScreen | null>(null);
+
+  const adsAccount = useWorkspaceAdsAccount(adsAccountId);
 
   const noRows =
     selectedChartType &&
@@ -83,10 +82,15 @@ export const ChartLayout = React.memo((props: ChartLayoutProps) => {
     !isLoading &&
     !isDataEmpty &&
     !isDataLoading &&
-    selectedRows?.length === 0;
+    noSelectedRows;
+
+  console.log({
+    noRows,
+    noSelectedRows
+  });
 
   const noColumns =
-    selectedChartType && !isProcessing && !isLoading && !isDataLoading && !selectedColumns?.length;
+    selectedChartType && !isProcessing && !isLoading && !isDataLoading && noSelectedColumns;
 
   const isFilteredOut = isDataEmpty && !isProcessing && !isDataLoading && isEmpty && !isLoading;
 
@@ -97,21 +101,29 @@ export const ChartLayout = React.memo((props: ChartLayoutProps) => {
   const showStatusMsg = noRows || noColumns || isDataError || isError;
   const showLoader =
     (isLoading || isProcessing) && !isImporting && !(isEmpty || isEmptyFiltered || showStatusMsg);
-  const showInitialLoader = isImporting && !isImportAnimationReady;
+  const showInitialLoader = isInitialLoading || (isImporting && !isImportAnimationReady);
 
-  const { modelFields, modelFieldsMap } = useModelFields(adsAccount?.id);
+  if (showLoader) {
+    console.log({
+      isLoading,
+      isProcessing,
+      isImporting,
+      isEmpty,
+      isEmptyFiltered,
+      showStatusMsg
+    });
+  }
 
   const [disableToolTip, setDisableToolTip] = useState(false);
   const contextValue = useMemo(
     () => ({
-      adsAccount,
-      modelFields,
-      modelFieldsMap,
+      adsAccountId,
+      currency: adsAccount?.currency,
       selectedChartType,
       disableToolTip,
       setDisableToolTip
     }),
-    [adsAccount, modelFields, modelFieldsMap, selectedChartType, disableToolTip, setDisableToolTip]
+    [adsAccountId, adsAccount?.currency, selectedChartType, disableToolTip, setDisableToolTip]
   );
 
   return (
@@ -136,13 +148,7 @@ export const ChartLayout = React.memo((props: ChartLayoutProps) => {
               ...style
             }}
           >
-            {isImporting && !isDataLoading ? (
-              <ChartNotReady
-                key={'not-ready'}
-                percentage={dataSyncPercentage}
-                onReady={setIsImportAnimationReady}
-              />
-            ) : isDataError ? (
+            {isImporting && !isDataLoading ? null : isDataError ? (
               <Failed />
             ) : isFilteredOut ? (
               <FilteredOut />
@@ -171,4 +177,4 @@ export const ChartLayout = React.memo((props: ChartLayoutProps) => {
       </div>
     </ChartContext.Provider>
   );
-});
+};

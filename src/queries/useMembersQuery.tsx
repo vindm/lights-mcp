@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import httpClient from '#/src/api/backendHttpClient';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
 import type { Workspace } from '#/src/types/Workspace';
 import type { WorkspaceMember } from '#/src/types/WorkspaceMember';
 
@@ -12,7 +12,7 @@ export const getMembersQueryUrl = (workspaceId?: Workspace['id'] | null) =>
   `/workspace/${workspaceId}/member`;
 
 export function useMembersQuery(workspaceId?: Workspace['id']) {
-  const currentWorkspaceId = useWorkspace()[0]?.id;
+  const currentWorkspaceId = useSessionWorkspaceId();
   const finalWorkspaceId = workspaceId || currentWorkspaceId;
 
   return useQuery<WorkspaceMember[]>({

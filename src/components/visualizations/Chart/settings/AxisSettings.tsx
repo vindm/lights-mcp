@@ -18,8 +18,11 @@ export const AxesSettings: React.FC<{
 
   return (
     <div className={'divide-y space-y-4'}>
-      <AxisRelativeControl settingsModel={settingsModel} />
-      {[AxisAssignment.Y, AxisAssignment.X, AxisAssignment.SERIES].map((axis) => {
+      <div className={'flex flex-col gap-y-3 mt-4 items-start'}>
+        <AxisRelativeControl settingsModel={settingsModel} />
+        {/*<AxisThumbnailsControl settingsModel={settingsModel} />*/}
+      </div>
+      {[AxisAssignment.Y, AxisAssignment.X].map((axis) => {
         const axisDecl = settingsModel.config.axes[axis];
 
         if (!axisDecl.settings) {

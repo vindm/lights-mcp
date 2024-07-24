@@ -4,27 +4,23 @@ import logoSvg from '#/src/assets/logo.svg';
 import logoLightSvg from '#/src/assets/logo_light.svg';
 
 export interface LogoImgProps extends Omit<ImageProps, 'height' | 'src' | 'alt'> {
-  height: number;
+  width: number;
   isDark?: boolean;
   alt?: string;
 }
 
 export const LogoImg: React.FC<LogoImgProps> = (props) => {
-  const { height, isDark, alt = 'Your Company', ...rest } = props;
+  const { width, isDark, alt = 'Your Company', ...rest } = props;
   const Img = isDark ? logoLightSvg : logoSvg;
 
   return (
     <Image
       {...rest}
       priority
-      alt={alt}
-      src={Img.src}
-      width={Img.width}
+      width={(width / Img.height) * Img.width}
       height={Img.height}
-      style={{
-        width: 'auto',
-        height: height
-      }}
+      src={Img.src}
+      alt={alt}
     />
   );
 };

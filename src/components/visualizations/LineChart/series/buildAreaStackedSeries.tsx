@@ -1,3 +1,4 @@
+import { AnyYScale } from '#/src/components/visualizations/Chart/types';
 import {
   Datum,
   SeriesConfig,
@@ -11,9 +12,9 @@ export const buildAreaStackedSeries = (props: {
   keys: string[];
   xKey: string;
   yKey: string;
-  seriesKey: string | null;
+  seriesKey: string;
   xScale(key: any): number;
-  yScale: Record<number, (key: any) => number>;
+  yScale: Record<string, AnyYScale>;
 }): SeriesConfig => {
   const { keys, data, xKey, xScale, yKey, yScale, seriesKey, relative } = props;
 

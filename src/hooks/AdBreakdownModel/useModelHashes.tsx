@@ -21,8 +21,6 @@ export const useModelHashes = (value: AdBreakdownSpecs) =>
       pageNumber: value.pagination?.pageNumber || 0
     });
 
-    const configFiltersHash = objectHash(value.config.filters);
-
     const visualizationConfigHashWithoutSelectedRows = getAdBreakdownResultQueryHash(
       {
         ...value,
@@ -39,7 +37,6 @@ export const useModelHashes = (value: AdBreakdownSpecs) =>
     });
 
     return {
-      configFiltersHash,
       tableConfigHash,
       tableConfigHashWithoutPageNumber,
       visualizationConfigHash,

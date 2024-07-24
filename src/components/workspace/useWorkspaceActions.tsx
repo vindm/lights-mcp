@@ -1,6 +1,6 @@
 import { TrashIcon } from '@heroicons/react/24/outline';
 import { MenuItems } from '#/packages/ui';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
 import { Workspace } from '#/src/types/Workspace';
 import { WorkspaceInvite } from '#/src/types/workspaceInvite';
 
@@ -10,7 +10,7 @@ export const useWorkspaceActions = (props: {
   onDelete: () => void;
 }): MenuItems => {
   const { workspace, workspaceInvite, onDelete } = props;
-  const [currentWorkspace] = useWorkspace();
+  const currentWorkspaceId = useSessionWorkspaceId();
 
   return [
     workspaceInvite
@@ -24,10 +24,10 @@ export const useWorkspaceActions = (props: {
           id: 'leave',
           label: 'Leave workspace',
           icon: TrashIcon,
-          disabled: workspace?.id === currentWorkspace?.id,
+          disabled: workspace?.id === currentWorkspaceId,
           buttonProps: {
             tip:
-              workspace?.id === currentWorkspace?.id
+              workspace?.id === currentWorkspaceId
                 ? {
                     content: `You can't leave Current workspace`,
                     positionStrategy: 'fixed'

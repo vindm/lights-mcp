@@ -65,7 +65,7 @@ export const BarLabel = React.memo(
         }}
         initial={{
           x: x + width / 2,
-          y: y - (20 - 14.5),
+          y: y - (20 - 14.5 - 10),
           width,
           opacity: 0
         }}
@@ -77,7 +77,7 @@ export const BarLabel = React.memo(
         }}
         exit={{
           x: x + width / 2,
-          y: y - (20 - 14.5),
+          y: y - (20 - 14.5 - 10),
           width,
           opacity: 0
         }}

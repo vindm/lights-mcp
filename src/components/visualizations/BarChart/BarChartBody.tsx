@@ -10,6 +10,7 @@ import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext
 import { AnyYScale } from '#/src/components/visualizations/Chart/types';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import { ColorScale } from '#/src/components/visualizations/utils';
+import { useModelFields } from '#/src/hooks/useModelFields';
 import { AxisConfig } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 
@@ -39,7 +40,7 @@ export const BarChartBody: React.FC<
     focusedXAxisKey?: string;
     setFocusedXAxisKey(key?: string | null): void;
   } & Pick<IVisualizationData, 'data' | 'keys' | 'showPlaceholder' | 'includeThumbnail'>
-> = React.memo((props) => {
+> = (props) => {
   const {
     id,
     width,
@@ -70,7 +71,8 @@ export const BarChartBody: React.FC<
     openMedia
   } = props;
 
-  const { modelFieldsMap, disableToolTip } = useContext(ChartContext);
+  const { adsAccountId, disableToolTip } = useContext(ChartContext);
+  const { modelFieldsMap } = useModelFields(adsAccountId);
 
   const barGroups = useBarGroups({
     data,
@@ -128,42 +130,46 @@ export const BarChartBody: React.FC<
   );
 
   return (
-    <div
-      ref={containerRef}
-      onPointerMove={showPlaceholder || disableToolTip ? undefined : handleBarsPointerMove}
-      onPointerLeave={handlePointerLeave}
-      onClick={handlePointerClick}
-    >
-      <BarChartSeries
-        id={id}
-        top={top}
-        left={left}
-        width={width}
-        height={height}
-        xBandwidth={xBandwidth}
-        yMax={yMax}
-        barGroups={barGroups}
-        focusedBar={focusedBar}
-        showPlaceholder={showPlaceholder}
-        focusedXAxisKey={focusedXAxisKey}
-        focusedSeriesAxisKey={focusedSeriesAxisKey}
-      />
-      <BarChartSeriesAxisBottom
-        data={data}
-        width={width}
-        height={seriesAxisHeight}
-        numTicks={data.length}
-        xScale={xScale}
-        xBandwidth={xBandwidth}
-        xColorScale={xColorScale}
-        breakdownField={breakdownField}
-        includeThumbnail={includeThumbnail}
-        showPlaceholder={showPlaceholder}
-        focusedKey={focusedSeriesAxisKey}
-        setFocusedKey={setFocusedSeriesAxisKey}
-        openData={openData}
-        openMedia={openMedia}
-      />
+    <div>
+      <div
+        ref={containerRef}
+        onPointerMove={showPlaceholder || disableToolTip ? undefined : handleBarsPointerMove}
+        onPointerLeave={handlePointerLeave}
+        onClick={handlePointerClick}
+        className={'relative z-10'}
+      >
+        <BarChartSeries
+          id={id}
+          top={top}
+          left={left}
+          width={width}
+          height={height}
+          xBandwidth={xBandwidth}
+          yMax={yMax}
+          barGroups={barGroups}
+          focusedBar={focusedBar}
+          showPlaceholder={showPlaceholder}
+          focusedXAxisKey={focusedXAxisKey}
+          focusedSeriesAxisKey={focusedSeriesAxisKey}
+        />
+        <BarChartSeriesAxisBottom
+          data={data}
+          width={width}
+          left={left}
+          height={seriesAxisHeight}
+          numTicks={data.length}
+          xScale={xScale}
+          xBandwidth={xBandwidth}
+          xColorScale={xColorScale}
+          breakdownField={breakdownField}
+          includeThumbnail={includeThumbnail}
+          showPlaceholder={showPlaceholder}
+          focusedKey={focusedSeriesAxisKey}
+          setFocusedKey={setFocusedSeriesAxisKey}
+          openData={openData}
+          openMedia={openMedia}
+        />
+      </div>
       <BarChartTooltip
         xKey={xKey}
         data={data}
@@ -180,4 +186,4 @@ export const BarChartBody: React.FC<
       />
     </div>
   );
-});
+};

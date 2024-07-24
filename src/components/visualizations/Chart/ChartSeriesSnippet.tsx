@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import React from 'react';
 import { Skeleton, classNames } from '#/packages/ui';
 import { formatItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
@@ -52,9 +53,10 @@ export const ChartSeriesSnippet = React.forwardRef<
       )}
     >
       <ChartSeriesSnippetThumbnail
+        alt={`${label} thumbnail`}
+        src={thumbnailUrl}
         color={color}
         colorOpacity={colorOpacity}
-        thumbnailUrl={thumbnailUrl}
         includeThumbnail={includeThumbnail}
         showPlaceholder={showPlaceholder}
         onClick={onPictureClick}
@@ -71,15 +73,7 @@ export const ChartSeriesSnippet = React.forwardRef<
   );
 });
 export const ChartSeriesSnippetThumbnail = React.memo((props) => {
-  const {
-    color,
-    colorOpacity,
-    includeThumbnail,
-    thumbnailUrl,
-    showPlaceholder,
-    className,
-    onClick
-  } = props;
+  const { color, colorOpacity, includeThumbnail, showPlaceholder, className, ...rest } = props;
 
   return (
     <div
@@ -93,13 +87,12 @@ export const ChartSeriesSnippetThumbnail = React.memo((props) => {
     >
       {(showPlaceholder || includeThumbnail) && (
         <Thumbnail
-          key={thumbnailUrl}
+          key={rest.src}
           width={36}
           height={36}
           loading={showPlaceholder}
-          className={classNames('m-px w-9 h-9 rounded ')}
-          src={thumbnailUrl}
-          onClick={onClick}
+          className={'m-px w-9 h-9 rounded '}
+          {...rest}
         />
       )}
     </div>

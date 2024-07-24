@@ -11,22 +11,25 @@ import { TableHeader } from '#/src/components/visualizations/AdBreakdownTable/Ta
 import { TableProps } from '#/src/components/visualizations/AdBreakdownTable/types';
 import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
 import { useModelFields } from '#/src/hooks/useModelFields';
+import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
+import { Breakdown } from '#/src/types/Breakdown';
 import { AdBreakdownTableBar } from './AdBreakdownTableBar';
 import { TablePagination } from './pagination/TablePagination';
 import { useTableRowsSelection } from './useTableRowsSelection';
 
+const EMPTY_DATA: AdBreakdownResult['result'] = [];
+
 export const Table: React.FC<TableProps> = React.memo((props) => {
   const {
     id,
-    adsAccount,
+    adsAccountId,
     scrollToRef,
     modelColumns,
-    data,
+    data = EMPTY_DATA,
     pagination,
     breakdown,
     selectedRows,
     selectedRowsLimit,
-    selectedColumns,
     selectedColumnsLimit,
     selectedVisualization,
     columns,
@@ -42,15 +45,14 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
     showHeaderPlaceholder,
     measurementOptions,
     setModelColumns,
-    setAxisColumns,
-    getAxisColumns,
     setSelectedRows,
-    setSelectedColumns,
     includeThumbnail,
     openData,
     openMedia,
     getAxisFocusedKey,
-    setAxisFocusedKey
+    setAxisFocusedKey,
+    selectedColumns,
+    setSelectedColumns
   } = props;
 
   const table = useReactTable({
@@ -84,15 +86,15 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
   const rowModel = table.getRowModel();
 
   const { handleRowsSelection, handleAllRowsSelection } = useTableRowsSelection({
-    breakdown,
+    breakdown: breakdown as Breakdown,
     setSelectedRows,
     table
   });
 
-  const { modelFieldsMap } = useModelFields(adsAccount?.id);
+  const { modelFieldsMap } = useModelFields(adsAccountId);
   const { rowColorScale, columnColorScale } = useVisualizationColorScales({
     rows: selectedRows,
-    columns: modelColumns,
+    columns: selectedColumns,
     showPlaceholder,
     selectedVisualization,
     modelFieldsMap
@@ -137,11 +139,10 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
             isLoading={isLoading && (!queryResult || !selectedRows?.length)}
             showHeaderPlaceholder={showHeaderPlaceholder}
             onScroll={handleScroll}
-            selectedColumns={selectedColumns}
-            setSelectedColumns={setSelectedColumns}
             selectedColumnsLimit={selectedColumnsLimit}
             selectedRowsCount={selectedRows?.length || 0}
-            getAxisColumns={getAxisColumns}
+            selectedColumns={selectedColumns}
+            setSelectedColumns={setSelectedColumns}
             columnColorScale={columnColorScale}
             onAllRowsSelection={handleAllRowsSelection}
             className={'block sticky top-0 w-full z-20 overflow-x-auto no-scrollbar pr-4 lg:pr-10'}
@@ -158,7 +159,7 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
             getAxisFocusedKey={getAxisFocusedKey}
             setAxisFocusedKey={setAxisFocusedKey}
             includeThumbnail={includeThumbnail}
-            adsAccount={adsAccount}
+            adsAccountId={adsAccountId}
             selectedRows={selectedRows}
             selectedRowsLimit={selectedRowsLimit}
             rowColorScale={rowColorScale}

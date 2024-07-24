@@ -1,6 +1,6 @@
-import { HeaderGroup } from '@tanstack/react-table';
+import { Header, HeaderGroup } from '@tanstack/react-table';
 import React, { useCallback } from 'react';
-import { Skeleton, Tooltip, classNames, useWhyDidYouUpdate } from '#/packages/ui';
+import { Skeleton, Tooltip, classNames } from '#/packages/ui';
 import { MetricCard } from '#/src/components/metrics/MetricCard';
 import { ColResizer } from '#/src/components/visualizations/AdBreakdownTable/ColResizer';
 import { ColSorter } from '#/src/components/visualizations/AdBreakdownTable/ColSorter';
@@ -8,26 +8,21 @@ import { AllItemsSelectionCheckbox } from '#/src/components/visualizations/AdBre
 import { MeasurementSelectionCheckbox } from '#/src/components/visualizations/AdBreakdownTable/MeasurementSelectionCheckbox';
 import { TableProps } from '#/src/components/visualizations/AdBreakdownTable/types';
 import { ColumnMeta, getHeaderSize } from '#/src/components/visualizations/AdBreakdownTable/utils';
+import { UseSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
 import { ColorScale } from '#/src/components/visualizations/utils';
 import { NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
-import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
 export const TableHeader: React.FC<
   React.ComponentProps<'thead'> &
     Pick<
       TableProps,
-      | 'id'
-      | 'width'
-      | 'isLoading'
-      | 'selectedColumns'
-      | 'setSelectedColumns'
-      | 'selectedColumnsLimit'
-      | 'getAxisColumns'
-      | 'showHeaderPlaceholder'
+      'id' | 'width' | 'isLoading' | 'selectedColumnsLimit' | 'showHeaderPlaceholder'
     > & {
+      selectedColumns: UseSelectedColumnsState[0];
+      setSelectedColumns: UseSelectedColumnsState[1];
       headerGroups: HeaderGroup<AdBreakdownResult['result']>[];
-      onAllRowsSelection;
+      onAllRowsSelection: (isSelected: boolean) => void;
       columnColorScale: ColorScale;
       selectedRowsCount: number;
       dataLength: number;
@@ -41,7 +36,6 @@ export const TableHeader: React.FC<
     selectedColumns,
     setSelectedColumns,
     selectedColumnsLimit,
-    getAxisColumns,
     showHeaderPlaceholder,
     onAllRowsSelection,
     columnColorScale,
@@ -52,25 +46,17 @@ export const TableHeader: React.FC<
 
   const handleMeasurementSelection = useCallback(
     (id: string, isSelected: boolean) => {
-      const selected = getAxisColumns(AxisAssignment.Y).map((c) => c.propertyName);
-
-      setSelectedColumns(
+      setSelectedColumns((prev) =>
         isSelected
-          ? Array.from(new Set(selectedColumnsLimit === 1 ? [id, ...selected] : [...selected, id]))
-          : selected.filter((it) => it !== id)
+          ? Array.from(new Set(selectedColumnsLimit === 1 ? [id, ...prev] : [...prev, id]))
+          : prev.filter((it) => it !== id)
       );
     },
-    [selectedColumnsLimit, getAxisColumns, setSelectedColumns]
+    [selectedColumnsLimit, setSelectedColumns]
   );
 
   const isSelectionAllowed =
     selectedColumns.length < (selectedColumnsLimit === 1 ? Infinity : selectedColumnsLimit);
-
-  useWhyDidYouUpdate('TableHeader', {
-    ...props,
-    selectedColumns,
-    setSelectedColumns
-  });
 
   return (
     <thead
@@ -84,14 +70,11 @@ export const TableHeader: React.FC<
             return (
               <TH
                 key={header.id}
-                id={header.id}
                 tableId={id}
+                header={showHeaderPlaceholder ? undefined : header}
                 width={getHeaderSize(i, headerGroup.headers, width)}
                 field={(header.column.columnDef.meta as ColumnMeta)?.field}
                 tip={(header.column.columnDef.meta as ColumnMeta)?.tip}
-                canSort={!showHeaderPlaceholder && header.column.getCanSort()}
-                isSorted={!showHeaderPlaceholder && header.column.getIsSorted()}
-                isResizing={!showHeaderPlaceholder && header.column.getIsResizing()}
                 isFirst={i === 0}
                 isLast={i === headerGroup.headers.length - 1}
                 isLoading={isLoading}
@@ -104,8 +87,6 @@ export const TableHeader: React.FC<
                 selectedColumns={selectedColumns}
                 onColumnSelection={handleMeasurementSelection}
                 onAllRowsSelection={onAllRowsSelection}
-                onSort={showHeaderPlaceholder ? undefined : header.column.getToggleSortingHandler()}
-                onResize={showHeaderPlaceholder ? undefined : header.getResizeHandler()}
               >
                 {header.column.columnDef.header as string}
               </TH>
@@ -122,13 +103,10 @@ type THProps = React.ComponentProps<'th'> &
     TableProps,
     'isLoading' | 'selectedColumns' | 'selectedColumnsLimit' | 'showHeaderPlaceholder'
   > & {
-    id: string;
+    header?: Header<AdBreakdownResult['result'], unknown>;
     tableId: string;
     field?: ColumnMeta['field'];
     tip?: ColumnMeta['tip'];
-    canSort: boolean;
-    isSorted: string | boolean;
-    isResizing: string | boolean;
     isLast: boolean;
     isFirst: boolean;
     isSelectionAllowed: boolean;
@@ -136,23 +114,16 @@ type THProps = React.ComponentProps<'th'> &
     dataLength: number;
     columnColorScale: ColorScale;
     selectedRowsCount: number;
-    onColumnSelection;
-    onAllRowsSelection;
-    onSort?: ((event: unknown) => void) | undefined;
-    onResize?: (width: number) => void;
+    onColumnSelection: (id: string, isSelected: boolean) => void;
+    onAllRowsSelection: (isSelected: boolean) => void;
   };
 
 const TH: React.FC<THProps> = React.memo((props) => {
   const {
-    id,
     tableId,
     field,
     tip,
-    canSort,
-    onSort,
-    isSorted,
-    isResizing,
-    onResize,
+    header,
     width,
     isLast,
     isFirst,
@@ -169,14 +140,16 @@ const TH: React.FC<THProps> = React.memo((props) => {
     ...rest
   } = props;
 
+  const id = header?.id;
+
+  const canSort = header?.column.getCanSort();
+  const isSorted = header?.column.getIsSorted();
+  const isResizing = header?.column.getIsResizing();
+
   const isFirstHeader = isFirst;
   const isLastHeader = isLast;
 
-  const tipId = tip && `${tableId}-th-tooltip-${id}`;
-
-  useWhyDidYouUpdate('TH', {
-    ...props
-  });
+  const tipId = id && tip && `${tableId}-th-tooltip-${id}`;
 
   return (
     <th
@@ -215,9 +188,9 @@ const TH: React.FC<THProps> = React.memo((props) => {
               className={'flex grow shrink truncate items-center gap-x-2 h-full'}
               data-tooltip-id={isSelectionAllowed ? tipId : undefined}
             >
-              {NOT_MEASURABLE_MODEL_FIELDS.includes(id) ? (
+              {!id || NOT_MEASURABLE_MODEL_FIELDS.includes(id) ? (
                 <div
-                  key={selectedColumns.includes(id) ? 'selected' : 'not-selected'}
+                  key={selectedColumns.includes(id as string) ? 'selected' : 'not-selected'}
                   className={'flex flex-1 h-full items-center truncate'}
                   data-tooltip-id={!isSelectionAllowed ? tipId : undefined}
                 >
@@ -237,25 +210,31 @@ const TH: React.FC<THProps> = React.memo((props) => {
                   color={columnColorScale(id)}
                   onChange={onColumnSelection}
                 >
-                  <div
-                    key={selectedColumns.includes(id) ? 'selected' : 'not-selected'}
-                    className={'flex flex-1 h-full items-center truncate'}
-                  >
+                  <div className={'flex flex-1 h-full items-center truncate'}>
                     <span className={'truncate'}>{props.children}</span>
                   </div>
                 </MeasurementSelectionCheckbox>
               )}
 
               {tipId && !showHeaderPlaceholder ? (
-                <Tooltip key={id} id={tipId} place={'top'} positionStrategy={'fixed'}>
+                <Tooltip
+                  key={id + (selectedColumns.includes(id) ? 'selected' : 'not-selected')}
+                  id={tipId}
+                  place={'top'}
+                  positionStrategy={'fixed'}
+                >
                   <MetricCard {...tip} />
                 </Tooltip>
               ) : null}
             </div>
           )}
-          {showHeaderPlaceholder ? null : <ColSorter sortDir={isSorted} onClick={onSort} />}
+          {showHeaderPlaceholder || !header ? null : (
+            <ColSorter sortDir={isSorted} onClick={header.column.getToggleSortingHandler()} />
+          )}
         </div>
-        {isLastHeader ? null : <ColResizer isResizing={isResizing} onResize={onResize} />}
+        {isLastHeader || !header ? null : (
+          <ColResizer isResizing={isResizing} onResize={header.getResizeHandler()} />
+        )}
       </div>
     </th>
   );

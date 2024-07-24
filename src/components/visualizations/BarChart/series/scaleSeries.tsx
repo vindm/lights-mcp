@@ -1,4 +1,5 @@
 import { ScaleLinear, ScaleLogarithmic } from 'd3-scale';
+import { AnyYScale } from '#/src/components/visualizations/Chart/types';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
 const emptyScaledValue = 3;
@@ -7,7 +8,7 @@ const minScaledValue = 4;
 export const scaleSeries = (
   datum: AdBreakdownResult['result'][number],
   keys: string[],
-  scale: ScaleLinear<any, number> | ScaleLogarithmic<any, number>,
+  scale: AnyYScale,
   multiplier = 1
 ) => {
   let lastTotalValue = 0;

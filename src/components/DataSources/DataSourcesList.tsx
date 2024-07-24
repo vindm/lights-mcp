@@ -6,8 +6,8 @@ import { useAnalytics } from '#/src/app/analytics';
 import { AdModals } from '#/src/components/adAccount/AdModals';
 import { DeleteDataSourceModal } from '#/src/components/DataSources/DeleteDataSourceModal';
 import { Platform } from '#/src/constants/Platform';
+import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useAdAccountConnect } from '#/src/hooks/useAdAccountConnect';
-import { useAdAccountsQuery } from '#/src/queries/useAdAccountsQuery';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import { DataSourcesGroup } from './DataSourcesGroup';
 
@@ -16,7 +16,9 @@ type GroupedAccounts = {
 };
 
 export const DataSourcesList = () => {
-  const { data: connectedAccounts, isLoading } = useAdAccountsQuery();
+  const connectedAccounts = useWorkspace()[0]?.adsAccount;
+  const isLoading = !connectedAccounts;
+
   const [deleteModal, setDeleteModal] = useState<AdsAccount | null>(null);
 
   const groupedAccounts: GroupedAccounts =

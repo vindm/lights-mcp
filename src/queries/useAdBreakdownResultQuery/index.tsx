@@ -1,7 +1,8 @@
 import { UseQueryResult, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
+import isEqual from 'lodash.isequal';
 import { useEffect, useMemo, useRef } from 'react';
-import { objectHash } from '#/packages/ui';
+import { useWhyDidYouUpdate } from '#/packages/ui';
 import httpClient from '#/src/api/backendHttpClient';
 import { compileRequestParams } from '#/src/hooks/AdBreakdownModel/utils/compileRequestParams';
 import { getContentItemByPublicKeyQueryKey } from '#/src/queries/useContentItemByPublicKeyQuery';
@@ -32,7 +33,7 @@ export function useAdBreakdownResultQuery(
     refetchOnWindowFocus?: boolean;
   }
 ): UseQueryResult<AdBreakdownResult> & { isWaiting: boolean } {
-  const { id, modelData, configFiltersHash, tableConfigHash, visualizationConfigHash } = model;
+  const { id, modelData } = model;
   const { breakdown, selectedVisualization } = modelData.config;
 
   if (!selectedChart) {
@@ -46,18 +47,15 @@ export function useAdBreakdownResultQuery(
     ? queryClient.getQueryData<ContentItemByPublicKey>(getContentItemByPublicKeyQueryKey(id))?.item
     : queryClient.getQueryData<ContentItem>(getContentItemQueryKey(id));
 
-  const lastConfigFiltersHash = useMemo(
-    () => report?.specs?.config && objectHash(report.specs.config.filters),
-    [report?.specs?.config.filters]
+  const isFiltersChanged = useMemo(
+    () => !isEqual(modelData.config.filters, report?.specs?.config?.filters),
+    [modelData.config.filters, report?.specs?.config?.filters]
   );
+
   const lastUpdatedAt = useRef<number | undefined>(report?.updatedAt);
   const isWaitingForReportUpdate =
-    !opts?.public &&
-    configFiltersHash !== lastConfigFiltersHash &&
-    lastUpdatedAt.current === report?.updatedAt;
+    !opts?.public && isFiltersChanged && lastUpdatedAt.current === report?.updatedAt;
   const needToWaitForReportUpdate = breakdown !== Breakdown.AD_ID;
-
-  const hash = selectedChart === ChartType.TABLE ? tableConfigHash : visualizationConfigHash;
 
   const enabled =
     hasModalData &&
@@ -65,16 +63,24 @@ export function useAdBreakdownResultQuery(
     Boolean(report?.specs) &&
     !(needToWaitForReportUpdate && isWaitingForReportUpdate);
 
-  const requestData = useMemo<DynamicAdBreakdownSpecs>(
-    () => compileRequestParams(modelData, selectedChart),
-    [hash, selectedChart]
-  );
+  const requestData = useMemo<DynamicAdBreakdownSpecs | null>(() => {
+    return !enabled ? null : compileRequestParams(modelData, selectedChart);
+  }, [enabled, modelData, selectedChart]);
 
   const queryKey = useMemo(() => {
     return opts?.public
       ? getAdBreakdownResultQueryKeyByPublicKey(id, requestData)
       : getAdBreakdownResultQueryKey(id, requestData);
   }, [opts?.public, id, requestData]);
+
+  useWhyDidYouUpdate(
+    `useAdBreakdownResultQuery-${selectedChart}-${enabled ? 'enabled' : 'disabled'}`,
+    {
+      enabled,
+      queryKey,
+      requestData
+    }
+  );
 
   const query = useQuery<
     AdBreakdownResult,
@@ -85,6 +91,7 @@ export function useAdBreakdownResultQuery(
     enabled,
     queryKey,
     queryFn: ({ queryKey, signal }) => {
+      console.log(`useAdBreakdownResultQuery-${selectedChart}`, 'REQUEST');
       return httpClient
         .post(
           queryKey[3]

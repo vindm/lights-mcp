@@ -1,6 +1,7 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useContext, useEffect, useRef } from 'react';
 import { classNames } from '#/packages/ui';
 import { AxisHeader } from '#/src/components/visualizations/Chart/AxisHeader';
+import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartSeriesSnippet } from '#/src/components/visualizations/Chart/ChartSeriesSnippet';
 import { getFieldLabel } from '#/src/components/visualizations/useBreakdownLabel';
 import { useModelFields } from '#/src/hooks/useModelFields';
@@ -18,13 +19,13 @@ export const LineChartSeriesVerticalAxis = (props) => {
     focusedKey,
     setFocusedKey,
     breakdown,
-    adsAccount,
     includeThumbnail,
     openData,
     openMedia
   } = props;
 
-  const { modelFieldsMap } = useModelFields(adsAccount?.id);
+  const { adsAccountId } = useContext(ChartContext);
+  const { modelFieldsMap } = useModelFields(adsAccountId);
   const breakdownField = modelFieldsMap?.get(breakdown);
 
   return (

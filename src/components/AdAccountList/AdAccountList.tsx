@@ -1,24 +1,22 @@
+'use client';
+
 import { InformationCircleIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import React, { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { SearchField } from 'react-aria-components';
 import { Alert, MenuKey, Pagination, Select, TextInput, matchMenuItem } from '#/packages/ui';
 import { useGetAdAccountsImportStatus } from '#/src/api/workspace';
-import { useAdAccountsQuery } from '#/src/queries/useAdAccountsQuery';
+import { AdAccountListLoader } from '#/src/components/AdAccountList/AdAccountListLoader';
+import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import { AdAccountListItem } from './AdAccountListItem';
-
-export const AdAccountListLoader = () => (
-  <div className={'flex flex-col gap-y-2'}>
-    <AdAccountListItem />
-    <AdAccountListItem />
-  </div>
-);
 
 const PAGE_SIZE = 20;
 
 export const AdAccountList: React.FC<{ isLoading?: boolean }> = (props) => {
   const { isLoading } = props;
-  const { data, isLoading: isAdAccountsLading } = useAdAccountsQuery();
+
+  const workspace = useWorkspace()[0];
+  const data = workspace?.adsAccount;
 
   const workAdAccountImportQuery = useGetAdAccountsImportStatus();
 
@@ -59,7 +57,7 @@ export const AdAccountList: React.FC<{ isLoading?: boolean }> = (props) => {
 
   const isAllReady = workAdAccountImportQuery.data?.every((acc) => acc.importResult?.completed);
 
-  return isLoading || isAdAccountsLading ? (
+  return isLoading ? (
     <AdAccountListLoader />
   ) : (
     <div className={'gap-y-4 flex flex-col justify-start'}>

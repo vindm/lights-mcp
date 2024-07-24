@@ -1,16 +1,17 @@
 import { format } from 'date-fns';
-import React, { useMemo } from 'react';
+import React, { useContext, useMemo } from 'react';
 import { classNames, formatDateRange } from '#/packages/ui';
 import { MetricsList } from '#/src/components/metrics/MetricsList';
+import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import {
   ChartTooltip,
   SummaryItem,
   SummaryItemDiff
 } from '#/src/components/visualizations/Chart/ChartTooltip';
-import { SummaryField } from '#/src/components/visualizations/LineChart/utils';
+import { DatumSummary, SummaryField } from '#/src/components/visualizations/LineChart/utils';
 import { useModelFields } from '#/src/hooks/useModelFields';
 import { TimeBucket } from '#/src/types/AdBreakdownModel';
-import { FieldRenderFormat } from '#/src/types/ModelField';
+import { FieldRenderFormat, ModelField } from '#/src/types/ModelField';
 
 export const LineChartTooltip = (props) => {
   const {
@@ -24,11 +25,11 @@ export const LineChartTooltip = (props) => {
     timeBucket,
     colorScale,
     xColorScale,
-    adsAccount,
     includeThumbnail
   } = props;
 
-  const { modelFieldsMap } = useModelFields(adsAccount?.id);
+  const { adsAccountId } = useContext(ChartContext);
+  const { modelFieldsMap } = useModelFields(adsAccountId);
 
   const prevData = series.find((s) => s.key === tooltipData?.key)?.[tooltipData?.index - 1];
 
@@ -86,7 +87,7 @@ export const LineChartTooltip = (props) => {
           className={classNames('-mb-3', '[&>*:first-child]:pt-2 [&>*:first-child]:border-0')}
           items={items}
           focusedKey={items[0]?.key}
-          adsAccount={adsAccount}
+          adsAccountId={adsAccountId}
           colorScale={xColorScale}
           size={'xs'}
         />
@@ -95,7 +96,11 @@ export const LineChartTooltip = (props) => {
   );
 };
 
-const Summary = (props) => {
+const Summary: React.FC<{
+  field?: ModelField;
+  summary: DatumSummary;
+  timeBucket: TimeBucket;
+}> = React.memo((props) => {
   const { field, summary, timeBucket } = props;
 
   return (
@@ -126,4 +131,4 @@ const Summary = (props) => {
       ) : null}
     </div>
   );
-};
+});

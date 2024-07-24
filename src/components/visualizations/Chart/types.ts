@@ -1,5 +1,6 @@
 import { ScaleLinear, ScaleLogarithmic } from 'd3-scale';
 import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
+import { UseSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
 import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
@@ -19,6 +20,9 @@ export interface ChartProps {
   measurementOptions?: MetricsDropdownOption[];
 
   data?: AdBreakdownResult;
+
+  selectedColumns: UseSelectedColumnsState[0];
+  setSelectedColumns: UseSelectedColumnsState[1];
 
   isDataEmpty?: boolean;
   isDataError?: boolean;

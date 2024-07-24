@@ -4,9 +4,8 @@ import React from 'react';
 import { WithUserAuthRequired } from '#/src/api/session/user';
 import { getSessionWorkspace } from '#/src/api/session/workspace';
 import SelectWorkspaceScreen from '#/src/components/auth/steps/SelectWorkspaceScreen';
-import PageLayout from '#/src/components/Page/PageLayout';
+import { DashboardPageLayout } from '#/src/components/Page/PageLayout/DashboardSidebar/DashboardLayout';
 import getQueryClient from '#/src/utils/getQueryClient';
-import { SidebarMenu } from './menu';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -16,14 +15,15 @@ export const dynamic = 'force-dynamic';
 
 const DashboardLayout = WithUserAuthRequired(async (props: LayoutProps) => {
   const queryClient = getQueryClient();
-  const { workspace } = await getSessionWorkspace(queryClient);
 
   const from = cookies().get('utm_from')?.value;
+
+  const { workspace } = await getSessionWorkspace(queryClient);
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       {workspace ? (
-        <PageLayout desktopSidebar={<SidebarMenu />}>{props.children}</PageLayout>
+        <DashboardPageLayout>{props.children}</DashboardPageLayout>
       ) : (
         <SelectWorkspaceScreen from={from} />
       )}

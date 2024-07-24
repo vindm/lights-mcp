@@ -1,3 +1,4 @@
+import Script from 'next/script';
 import React from 'react';
 
 import { DataSourcesList } from '#/src/components/DataSources/DataSourcesList';
@@ -13,6 +14,15 @@ function DataSourcesPage() {
         subtitle={'Connect and manage your ad data sources to unlock insights into your ads data.'}
       />
       <DataSourcesList />
+      <Script
+        async
+        defer
+        crossOrigin='anonymous'
+        src={`https://connect.facebook.net/nb_NO/sdk.js#xfbml=1&version=v16.0&appId=${
+          process.env.NEXT_PUBLIC_FB_APP_ID || '188012497406477'
+        }&autoLogAppEvents=1`}
+        nonce='XrwMQcwR'
+      ></Script>
     </div>
   );
 }

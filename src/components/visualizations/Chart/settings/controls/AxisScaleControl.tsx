@@ -11,11 +11,11 @@ import {
 import { AxisAssignment, AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
 
 export const AxisScaleControl: React.FC<{
-  axis: AxisAssignment;
-  type: AxisAssignmentGroup;
+  axis?: AxisAssignment;
+  type?: AxisAssignmentGroup;
   settingsModel: AdBreakdownChartSettingsModel;
 }> = (props) => {
-  const { axis, type, settingsModel } = props;
+  const { axis = AxisAssignment.Y, type = 0, settingsModel } = props;
   const { modelValue, config } = settingsModel;
 
   const vizConfig: AxisDecl = config.axes[axis] ?? {};
@@ -42,7 +42,7 @@ export const AxisScaleControl: React.FC<{
         });
       }}
     >
-      Logarithmic scale
+      Use logarithmic scale
     </Checkbox>
   );
 };

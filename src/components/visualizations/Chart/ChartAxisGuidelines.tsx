@@ -1,5 +1,5 @@
 import { GridColumns, GridRows } from '@visx/grid';
-import { ScaleBand, ScaleLinear, ScaleLogarithmic } from 'd3-scale';
+import { AnyD3Scale } from '@visx/scale';
 import React, { useMemo } from 'react';
 
 export const ChartAxisGuidelines: React.FC<{
@@ -7,12 +7,14 @@ export const ChartAxisGuidelines: React.FC<{
   height: number;
   left?: number;
   top?: number;
+  yLeftScaleTicks?: number[];
+  yRightScaleTicks?: number[];
   yLeftScaleOpacity?: number;
   yRightScaleOpacity?: number;
-  yLeftScale?: ScaleLinear<any, number> | ScaleLogarithmic<any, number>;
-  yRightScale?: ScaleLinear<any, number> | ScaleLogarithmic<any, number>;
-  xBottomScale?: ScaleBand<string>;
-  xBottomNumTicks?: string[];
+  yLeftScale?: AnyD3Scale;
+  yRightScale?: AnyD3Scale;
+  xBottomScale?: AnyD3Scale;
+  xBottomNumTicks?: number[];
   xBottomLeft?: number;
   rowsWidth?: number;
   rowsLeft?: number;
@@ -22,6 +24,8 @@ export const ChartAxisGuidelines: React.FC<{
     height,
     left = 0,
     top = 0,
+    yLeftScaleTicks,
+    yRightScaleTicks,
     yLeftScaleOpacity = 1,
     yRightScaleOpacity = 1,
     yLeftScale,
@@ -33,8 +37,14 @@ export const ChartAxisGuidelines: React.FC<{
     rowsLeft = left
   } = props;
 
-  const yLeftTicks = useMemo(() => yLeftScale?.ticks?.().slice(1) || [], [yLeftScale]);
-  const yRightTicks = useMemo(() => yRightScale?.ticks?.().slice(1) || [], [yRightScale]);
+  const yLeftTicks = useMemo(
+    () => yLeftScaleTicks || yLeftScale?.ticks?.().slice(1) || [],
+    [yLeftScale, yLeftScaleTicks]
+  );
+  const yRightTicks = useMemo(
+    () => yRightScaleTicks || yRightScale?.ticks?.().slice(1) || [],
+    [yRightScale, yRightScaleTicks]
+  );
 
   return (
     <svg

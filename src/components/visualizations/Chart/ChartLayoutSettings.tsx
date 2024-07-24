@@ -21,7 +21,7 @@ export const ChartLayoutSettings: React.FC<{
   settingsComponent?: React.FC<{ settingsModel: AdBreakdownChartSettingsModel }>;
   selectedChartType?: ChartType;
   setChartType?: (chartType: ChartType) => void;
-}> = (props) => {
+}> = React.memo((props) => {
   const {
     view,
     setView,
@@ -75,4 +75,4 @@ export const ChartLayoutSettings: React.FC<{
       </div>
     </div>
   );
-};
+});

@@ -37,8 +37,8 @@ export const BarChartTooltip: React.FC<{
     focusedKey
   } = props;
 
-  const { adsAccount } = useContext(ChartContext);
-  const { modelFieldsMap } = useModelFields(adsAccount?.id);
+  const { adsAccountId } = useContext(ChartContext);
+  const { modelFieldsMap } = useModelFields(adsAccountId);
 
   const { countAdId, thumbnailUrl } = data?.[barGroup?.index] || {};
 
@@ -59,7 +59,6 @@ export const BarChartTooltip: React.FC<{
             <AnimatePresence>
               {arr.length < 3 || defFocusedKey === bar.key ? (
                 <Summary
-                  key={`${bar.key}-summary`}
                   bar={bar}
                   collapsible={arr.length >= 3}
                   field={modelFieldsMap?.get(bar.key)}
@@ -81,20 +80,20 @@ export const BarChartTooltip: React.FC<{
       place={'bottom'}
       isOpen={isOpen}
       position={{ x: tooltipLeft, y: tooltipTop }}
-      includeThumbnail={shouldIncludeThumbnail}
       breakDown={breakDown}
       breakdownField={breakdownField}
       adsCount={countAdId}
-      thumbnailUrl={thumbnailUrl}
       colorScale={xColorScale}
+      thumbnailUrl={thumbnailUrl}
+      includeThumbnail={shouldIncludeThumbnail}
     >
       <MetricsList
         key={barGroup.xKey}
-        className={classNames('-mt-2 -mb-3', '[&>*:first-child]:pt-2 [&>*:last-child]:pb-2')}
+        className={'-mt-2 -mb-3 [&>*:first-child]:pt-2 [&>*:last-child]:pb-2'}
         items={items}
         size={'xs'}
         focusedKey={defFocusedKey}
-        adsAccount={adsAccount}
+        adsAccountId={adsAccountId}
         colorScale={colorScale}
       />
     </ChartTooltip>
@@ -121,7 +120,7 @@ const Summary = (props) => {
       }}
       initial={{
         height: collapsible ? 0 : 'auto',
-        opacity: collapsible ? 0 : 'auto',
+        opacity: collapsible ? 0 : 1,
         marginTop: collapsible ? 0 : '4px'
       }}
       exit={collapsible ? { height: 0, opacity: 0, marginTop: 0 } : undefined}

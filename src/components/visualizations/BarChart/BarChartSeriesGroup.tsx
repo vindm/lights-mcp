@@ -1,11 +1,12 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import React from 'react';
+import React, { useCallback, useContext } from 'react';
 import { BarGroupOverlay } from '#/src/components/visualizations/BarChart/BarGroupOverlay';
-import {
-  StackedBars,
-  StackedBarsLabel
-} from '#/src/components/visualizations/BarChart/MotionBarStack';
+import { BarLabel } from '#/src/components/visualizations/BarChart/MotionBar';
+import { StackedBars } from '#/src/components/visualizations/BarChart/MotionBarStack';
 import { BarGroup, BarStack } from '#/src/components/visualizations/BarChart/series/types';
+import { getFieldLabel } from '#/src/components/visualizations/BarChart/utils';
+import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
+import { useModelFields } from '#/src/hooks/useModelFields';
 
 export const BarChartSeriesGroup: React.FC<
   React.ComponentProps<'g'> & {
@@ -20,7 +21,7 @@ export const BarChartSeriesGroup: React.FC<
     focusedXAxisKey?: string;
     focusedBarStack?: BarStack;
   }
-> = React.memo((props) => {
+> = (props) => {
   const {
     id,
     barGroup,
@@ -28,25 +29,36 @@ export const BarChartSeriesGroup: React.FC<
     height,
     xBandwidth,
     yMax,
-    focusedXAxisKey,
-    showPlaceholder,
     selected,
     hasSelected,
+    focusedXAxisKey,
     focusedBarStack,
+    showPlaceholder,
     ...rest
   } = props;
 
+  const { adsAccountId, currency } = useContext(ChartContext);
+  const { modelFieldsMap } = useModelFields(adsAccountId);
+  const getStackLabel = useCallback(
+    (stack: BarStack) => getFieldLabel(stack.key, stack.value, modelFieldsMap, currency),
+    [currency, modelFieldsMap]
+  );
+
   return (
-    <g pointerEvents={'none'} {...rest}>
+    <g
+      {...rest}
+      fill={'red'}
+      data-group-key={barGroup.xKey}
+      data-group-index={barGroup.index}
+      pointerEvents={'all'}
+      className={'bar-group bars-group-trigger cursor-pointer'}
+    >
       <motion.g
-        data-group-key={barGroup.xKey}
-        data-group-index={barGroup.index}
         initial={{ y: yMax }}
         animate={{ y: 0 }}
         exit={{ y: yMax }}
         transition={{ duration: 0.5 }}
-        className={'bar-group bars-group-trigger cursor-pointer group/bars'}
-        pointerEvents={'bounding-box'}
+        className={'group/bars'}
       >
         <BarGroupOverlay
           key={`${barGroup.index}-overlay`}
@@ -59,7 +71,7 @@ export const BarChartSeriesGroup: React.FC<
         <AnimatePresence>
           {barGroup.barStacks.map((stack) => (
             <StackedBars
-              key={`${barGroup.index}-${stack.bars[0].key}-stack`}
+              key={`${barGroup.xKey}-${stack.index}-stack`}
               id={`${id}-${barGroup.index}-${stack.index}`}
               index={barGroup.index * barGroup.barStacks.length + (stack.index + 1)}
               bars={stack.bars}
@@ -75,25 +87,29 @@ export const BarChartSeriesGroup: React.FC<
           ))}
         </AnimatePresence>
       </motion.g>
-      <g pointerEvents={'none'}>
-        <AnimatePresence>
-          {showPlaceholder
-            ? null
-            : barGroup.barStacks.map((stack) => (
-                <StackedBarsLabel
-                  key={`${barGroup.index}-${stack.index}-label`}
-                  stack={stack}
-                  top={top}
-                  height={height}
-                  visible={
+      <AnimatePresence>
+        {showPlaceholder
+          ? null
+          : barGroup.barStacks.map((stack) => (
+              <BarLabel
+                key={`${barGroup.index}-${stack.index}-label`}
+                x={stack.x}
+                y={height - top - stack.height}
+                width={stack.width}
+                opacity={
+                  (
                     !focusedXAxisKey
-                      ? stack.width > 40
+                      ? stack.width > 30
                       : stack.bars.some((bar) => focusedXAxisKey === bar.key)
-                  }
-                />
-              ))}
-        </AnimatePresence>
-      </g>
+                  )
+                    ? 1
+                    : 0
+                }
+              >
+                {getStackLabel(stack)}
+              </BarLabel>
+            ))}
+      </AnimatePresence>
     </g>
   );
-});
+};

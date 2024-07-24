@@ -46,8 +46,7 @@ export const visualizationConfigs: Partial<Record<ChartType, VisualizationConfig
         settings: {
           keys: true,
           scale: true,
-          gridlines: true,
-          relative: true
+          gridlines: true
         },
         min: 0,
         max: 8,
@@ -124,8 +123,7 @@ export const visualizationConfigs: Partial<Record<ChartType, VisualizationConfig
         settings: {
           keys: true,
           scale: true,
-          gridlines: true,
-          relative: true
+          gridlines: true
         },
         min: 0,
         max: 1,
@@ -136,9 +134,10 @@ export const visualizationConfigs: Partial<Record<ChartType, VisualizationConfig
       [AxisAssignment.X]: {
         settings: {
           keys: {
-            value: 'Date Start'
+            value: ['Date Start', 'Ad Group']
           },
-          gridlines: true
+          gridlines: true,
+          thumbnails: true
         },
         min: 1,
         max: 1,
@@ -147,12 +146,7 @@ export const visualizationConfigs: Partial<Record<ChartType, VisualizationConfig
         requiredColumns: ['dateStart']
       },
       [AxisAssignment.SERIES]: {
-        settings: {
-          keys: {
-            value: 'Ad Group'
-          },
-          thumbnails: true
-        },
+        settings: false,
         min: 1,
         sides: [0],
         sideLabels: ['Series axis'],
@@ -182,9 +176,10 @@ export const visualizationConfigs: Partial<Record<ChartType, VisualizationConfig
       [AxisAssignment.X]: {
         settings: {
           keys: {
-            value: 'Date Start'
+            value: ['Date Start', 'Ad Group']
           },
-          gridlines: true
+          gridlines: true,
+          thumbnails: true
         },
         min: 1,
         max: 1,
@@ -193,12 +188,7 @@ export const visualizationConfigs: Partial<Record<ChartType, VisualizationConfig
         requiredColumns: ['dateStart']
       },
       [AxisAssignment.SERIES]: {
-        settings: {
-          keys: {
-            value: 'Ad Group'
-          },
-          thumbnails: true
-        },
+        settings: false,
         min: 0,
         sides: [0],
         sideLabels: ['Series axis'],

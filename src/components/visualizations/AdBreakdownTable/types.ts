@@ -18,7 +18,7 @@ import { ChartType } from '#/src/types/ChartType';
 
 export interface TableProps {
   id: string;
-  adsAccount: AdsAccount;
+  adsAccountId?: AdsAccount['id'];
   scrollToRef: RefObject<HTMLDivElement>;
   summary: TableSummary | null;
   width: number;
@@ -27,8 +27,6 @@ export interface TableProps {
   pagination: AdBreakdownSpecs['pagination'];
   breakdown: AdBreakdownSpecs['config']['breakdown'];
   selectedRows: AdBreakdownSpecs['config']['selectedRows'];
-  selectedColumns: UseSelectedColumnsState[0];
-  setSelectedColumns: UseSelectedColumnsState[1];
   selectedVisualization: AdBreakdownSpecs['config']['selectedVisualization'];
   paginationMeta?: PaginationMeta;
   onPaginationChange: OnChangeFn<TablePaginationState>;
@@ -44,12 +42,8 @@ export interface TableProps {
   selectedRowsLimit: number;
   selectedColumnsLimit: number;
   setModelColumns: AdBreakdownModel['setColumns'];
-  setAxisColumns: AdBreakdownModel['setVisualizationColumns'];
-  getAxisColumns: (
-    axis: AxisAssignment,
-    viz?: ChartType,
-    nolimit?: boolean
-  ) => AdBreakdownSpecsColumn[];
+  selectedColumns: UseSelectedColumnsState[0];
+  setSelectedColumns: UseSelectedColumnsState[1];
   setSelectedRows: AdBreakdownModel['setSelectedRows'];
   getAxisFocusedKey?: VisualizationFocusedAxesState['getAxisFocusedKey'];
   setAxisFocusedKey?: VisualizationFocusedAxesState['setAxisFocusedKey'];

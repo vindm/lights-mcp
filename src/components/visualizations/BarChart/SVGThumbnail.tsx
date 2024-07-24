@@ -27,7 +27,7 @@ export function SVGThumbnail(
       })}
       onMouseEnter={() => setHoverState(true)}
       onMouseLeave={() => setHoverState(false)}
-      pointerEvents={'bounding-box'}
+      pointerEvents={'all'}
       onClick={onClick}
       width={xBandwidth}
     >
@@ -95,14 +95,13 @@ export const SVGLabel = (props) => {
       ry='4'
       className={classNames(className, 'fill-loader animate-pulse')}
       x={(rest.x || 0) - width / 2}
-      y={(rest.y || 0) + 1}
+      y={(rest.y || 0) - 8 / 2}
     />
   ) : (
     <text
       data-title={title}
-      alignmentBaseline='hanging'
       className={classNames(
-        'text-xs leading-4 font-medium font-sans  cursor-pointer',
+        'text-xs leading-4 font-sans  cursor-pointer',
         className,
         updating ? 'opacity-0' : ''
       )}
@@ -116,16 +115,26 @@ export const SVGLabel = (props) => {
 };
 
 export function textEllipsis(el: SVGTextElement, text: string, width: number): string {
+  let maxIter = 100;
+
   if (typeof el.getSubStringLength !== 'undefined') {
     let len = text.length;
     while (el.getSubStringLength(0, len--) > width) {
       text = text.slice(0, len - 3);
       el.textContent = text + '...';
+
+      if (maxIter-- < 0) {
+        break;
+      }
     }
   } else if (typeof el.getComputedTextLength !== 'undefined') {
     while (el.getComputedTextLength() > width) {
       text = text.slice(0, -3);
       el.textContent = text + '...';
+
+      if (maxIter-- < 0) {
+        break;
+      }
     }
   } else {
     // the last fallback
@@ -133,6 +142,10 @@ export function textEllipsis(el: SVGTextElement, text: string, width: number): s
       text = text.slice(0, -3);
       // we need to update the textContent to update the boundary width
       el.textContent = text + '...';
+
+      if (maxIter-- < 0) {
+        break;
+      }
     }
   }
 

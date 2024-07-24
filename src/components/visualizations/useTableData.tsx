@@ -1,3 +1,4 @@
+import isEqual from 'lodash.isequal';
 import { MutableRefObject, useEffect, useRef } from 'react';
 import { useIsSSR } from 'react-aria';
 import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
@@ -57,8 +58,9 @@ export const useTableData = (props: {
     );
 
     if (
-      !(selectedRows?.length === 0 && nextSelectedRows.length === 0) &&
-      !([...nextSelectedRows].sort().join(' | ') === [...(selectedRows || [])].sort()?.join(' | '))
+      !isEqual(nextSelectedRows, selectedRows)
+      // !(selectedRows?.length === 0 && nextSelectedRows.length === 0) &&
+      // !([...nextSelectedRows].sort().join(' | ') === [...(selectedRows || [])].sort()?.join(' | '))
     ) {
       lastResponseItems.current = nextSelectedRows?.join(' | ');
       model.setSelectedRows(nextSelectedRows);

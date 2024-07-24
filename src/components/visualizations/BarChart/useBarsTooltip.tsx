@@ -1,12 +1,11 @@
-import { TimeoutId } from '@datadog/browser-core';
 import { useTooltip } from '@visx/tooltip';
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useCallback, useRef } from 'react';
 import { BarGroup } from '#/src/components/visualizations/BarChart/series/types';
 
 export const useBarsTooltip = (props) => {
   const { barGroups, setFocusedXAxisKey, setFocusedSeriesAxisKey } = props;
 
-  const containerRef = useRef<HTMLDivElement | null>();
+  const containerRef = useRef<HTMLDivElement | null>(null);
 
   const {
     showTooltip,
@@ -57,28 +56,6 @@ export const useBarsTooltip = (props) => {
     setFocusedXAxisKey(null);
     setFocusedSeriesAxisKey(null);
   }, [hideTooltip, setFocusedXAxisKey, setFocusedSeriesAxisKey]);
-
-  useEffect(() => {
-    let timer: TimeoutId;
-
-    const check = () => {
-      if (containerRef?.current?.matches(':hover')) {
-        timer = setTimeout(check, 500);
-      } else {
-        handlePointerLeave();
-      }
-    };
-
-    if (tooltipOpen) {
-      check();
-    }
-
-    return () => {
-      if (timer) {
-        clearTimeout(timer);
-      }
-    };
-  }, [tooltipOpen]);
 
   return {
     containerRef,

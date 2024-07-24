@@ -1,34 +1,123 @@
-import { HydrationBoundary, dehydrate } from '@tanstack/react-query';
-import type { AxiosError } from 'axios';
-import React from 'react';
-import { serverFetch } from '#/src/api/serverFetch';
-import { getSessionWorkspaceId } from '#/src/api/session/workspace';
-import {
-  AdAccountsQueryKey,
-  getAdAccountsQueryKey,
-  getAdAccountsQueryUrl
-} from '#/src/queries/useAdAccountsQuery';
-import { AdsAccount } from '#/src/types/AdsAccount';
-import getQueryClient from '#/src/utils/getQueryClient';
-import { DashboardHome } from './content';
+'use client';
+import { PlusIcon, UsersIcon } from '@heroicons/react/24/outline';
+import { SignalIcon } from '@heroicons/react/24/solid';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import React, { useEffect } from 'react';
+import { Skeleton, classNames } from '#/packages/ui';
+import { useAnalytics } from '#/src/app/analytics';
+import { ActionButton, ActionButtonProps } from '#/src/components/ActionButton';
+import { OldAdAccountEmptyList } from '#/src/components/AdAccountList/AdAccountEmptyList';
+import { AdAccountList } from '#/src/components/AdAccountList/AdAccountList';
+import { PageHeader } from '#/src/components/Page/PageHeader';
+import { PageSection } from '#/src/components/Page/PageSection';
+import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { useContentItems } from '#/src/hooks/useContentItems';
 
-export const dynamic = 'force-dynamic';
+export default function DashboardHome(props) {
+  const workspace = useWorkspace()[0];
+  const data = workspace?.adsAccount;
 
-export default async function DashboardHomePage() {
-  const queryClient = getQueryClient();
-  const workspaceId = await getSessionWorkspaceId();
-
-  if (workspaceId) {
-    // ad accounts
-    await queryClient.prefetchQuery<AdsAccount[], AxiosError, AdsAccount[], AdAccountsQueryKey>({
-      queryKey: getAdAccountsQueryKey(workspaceId),
-      queryFn: ({ queryKey }) => serverFetch(getAdAccountsQueryUrl(queryKey[1]))
-    });
-  }
+  const isLoading = !data?.length;
 
   return (
-    <HydrationBoundary state={dehydrate(queryClient)}>
-      <DashboardHome />
-    </HydrationBoundary>
+    <div id={'home-page'}>
+      <PageHeader
+        title={'Home'}
+        subtitle={
+          'Welcome to SuperAds, simple and powerful ad analytics that helps everyone make better decisions.'
+        }
+      />
+
+      <div
+        className={classNames(
+          'flex flex-col flex-1 gap-y-4 sm:gap-y-8 md:flex-col',
+          data?.length ? '' : 'flex-col-reverse'
+        )}
+      >
+        {isLoading || data?.length ? (
+          <div
+            className={
+              'flex flex-col md:flex-row gap-2 md:gap-4 max-md:items-start max-md:items-stretch'
+            }
+          >
+            <Skeleton active={isLoading}>
+              <NewReportActionButton
+                icon={PlusIcon}
+                isDisabled={isLoading || !data?.length}
+                color={'primary'}
+                iconColor={'primary-5'}
+                tip={
+                  isLoading || !data?.length
+                    ? {
+                        content: 'You need to connect your ad accounts first',
+                        place: 'bottom'
+                      }
+                    : null
+                }
+                iconProps={{ className: 'w-5 h-5 m-1.5' }}
+                label={'Create new report'}
+                message={'Build a report and grab insights into your creative performance'}
+              />
+            </Skeleton>
+            <Skeleton active={isLoading}>
+              <ActionButton
+                label={'Manage team members'}
+                message={'Collaborate with your team members and build reports together'}
+                icon={UsersIcon}
+                iconColor={'accent-3'}
+                component={Link}
+                href={'/settings/members'}
+                prefetch
+              />
+            </Skeleton>
+            <Skeleton active={isLoading} className={'w-fit'}>
+              <ActionButton
+                label={'Manage ad accounts'}
+                message={'Connect your accounts to perform queries in less than a second'}
+                icon={SignalIcon}
+                iconColor={'accent-7'}
+                iconProps={{ className: 'w-5 h-5 m-1.5' }}
+                component={Link}
+                href={'/settings/datasources'}
+                prefetch
+              />
+            </Skeleton>
+          </div>
+        ) : null}
+        {data?.length ? (
+          <PageSection title={'Connected ad accounts'}>
+            <AdAccountList />
+          </PageSection>
+        ) : (
+          <EmptyScreen />
+        )}
+      </div>
+    </div>
   );
 }
+
+const EmptyScreen = () => {
+  const analytics = useAnalytics();
+
+  useEffect(() => {
+    analytics.track('home.no-accounts');
+  }, []);
+
+  return <OldAdAccountEmptyList />;
+};
+
+const NewReportActionButton: React.FC<ActionButtonProps> = (props) => {
+  const navigate = useRouter();
+  const { createContentItem, isContentItemCreating } = useContentItems({
+    onCreated: (data) => navigate.push('/report/' + data.id)
+  });
+
+  return (
+    <ActionButton
+      {...props}
+      isLoading={isContentItemCreating}
+      onClick={() => createContentItem()}
+    />
+  );
+};

@@ -121,7 +121,7 @@ export const useChartSettingsModel = (props: {
                   ...axisConfig,
                   ...restValue,
                   keys: updatedKeys,
-                  guidelines: !updatedKeys?.length ? false : guidelines ?? axisConfig.guidelines
+                  guidelines: !updatedKeys?.length ? false : (guidelines ?? axisConfig.guidelines)
                 }
               }
             : acc;

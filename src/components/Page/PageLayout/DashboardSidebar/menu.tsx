@@ -1,14 +1,11 @@
 'use client';
 import { Cog8ToothIcon, HomeIcon } from '@heroicons/react/24/outline';
-import { usePathname } from 'next/navigation';
 import React from 'react';
 import MenuItem from '#/src/components/Page/MenuItem';
 import ReportMenu from '#/src/components/ReportMenu/ReportMenu';
 import WorkspaceDropdown from '#/src/components/workspace/WorkspaceDropdown';
 
-export const SidebarMenu = () => {
-  const pathname = usePathname();
-
+export const SidebarMenu = (props) => {
   return (
     <div className={'flex flex-1 flex-col overflow-hidden'}>
       <nav className='flex flex-1 flex-col overflow-hidden'>
@@ -16,13 +13,16 @@ export const SidebarMenu = () => {
           <MenuItem name='Home' href='/' icon={HomeIcon} />
           <MenuItem
             name='Settings & members'
-            href={`/settings/members?from=${pathname}`}
+            href={`/settings/members`}
+            withFrom
             icon={Cog8ToothIcon}
           />
         </ul>
         <hr className={'mx-6 mt-6'} />
         <div className={'overflow-hidden flex flex-col'}>
-          <div className={'mt-6 overflow-hidden'}>{<ReportMenu />}</div>
+          <div className={'mt-6 overflow-hidden'}>
+            <ReportMenu />
+          </div>
         </div>
       </nav>
       <div className={'m-6'}>

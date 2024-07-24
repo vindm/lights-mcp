@@ -6,13 +6,12 @@ import {
 import { placeholderColorScale } from '#/src/components/visualizations/utils';
 import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
 import { ModelFieldsMap } from '#/src/hooks/useModelFields';
-import { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 import { ModelFieldType } from '#/src/types/ModelField';
 
 export const useVisualizationColorScales = (props: {
   rows?: string[];
-  columns: AdBreakdownSpecsColumn[];
+  columns: string[];
   selectedVisualization: ChartType;
   showPlaceholder?: boolean;
   modelFieldsMap?: ModelFieldsMap;
@@ -25,13 +24,13 @@ export const useVisualizationColorScales = (props: {
     () =>
       columns
         .map((c) => {
-          const field = modelFieldsMap?.get(c.propertyName);
+          const field = modelFieldsMap?.get(c);
 
           if (
             field?.visible &&
             [ModelFieldType.MEASUREMENT, ModelFieldType.CALCULATED].includes(field?.fieldType)
           ) {
-            return c.propertyName;
+            return c;
           }
         })
         .filter(Boolean) as string[],

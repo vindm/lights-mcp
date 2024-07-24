@@ -7,17 +7,16 @@ import { Spinner } from '../Spinner';
 const ImageLoader = () => (
   <Spinner className={'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'} />
 );
+import NextImage, { ImageProps as NextImageProps } from 'next/image';
 
-export interface ImageProps extends Partial<Omit<HTMLImageElement, 'loading'>> {
+export interface ImageProps extends NextImageProps {
   lowSrc?: string;
-  loading?: boolean;
   Loader?: React.FC<any> | null;
   Fallback?: React.FC<any>;
   onClick?: (e: React.SyntheticEvent) => void;
   onLoad?: (e: React.SyntheticEvent) => void;
   onError?: (e: React.SyntheticEvent) => void;
 }
-
 export const Image: React.FC<ImageProps> = (props) => {
   const {
     className,
@@ -50,41 +49,45 @@ export const Image: React.FC<ImageProps> = (props) => {
       ) : (
         <>
           {loading && Loader ? <Loader /> : null}
-          {(loading || failed) && props.lowSrc ? (
+          {(loading || failed) && lowSrc ? (
             <div className={'absolute inset-0'}>
-              <img
+              <NextImage
+                {...rest}
                 className={classNames(
                   'max-w-none w-full object-cover transition-opacity duration-750',
                   lowLoading ? 'opacity-0' : 'opacity-1'
                 )}
-                onLoad={(e) => {
+                onLoad={() => {
                   setLowLoading(false);
                 }}
                 onError={() => {
                   setLowFailed(true);
                 }}
                 src={lowSrc}
+                alt={`${rest.alt} low quality version`}
               />
               <div className={'absolute inset-0 backdrop-blur-md'} />
             </div>
           ) : null}
-          {/* @ts-expect-error Types of property 'crossOrigin' are incompatible. */}
-          <img
-            className={classNames(
-              'max-w-none w-full object-cover transition-opacity ',
-              lowLoading ? 'duration-750' : 'duration-0',
-              loading || failed ? 'opacity-0' : 'opacity-1'
-            )}
-            onLoad={(e) => {
-              setLoading(false);
-              onLoad?.(e);
-            }}
-            onError={(e) => {
-              setFailed(true);
-              onError?.(e);
-            }}
-            {...rest}
-          />
+          {rest.src ? (
+            /* @ts-expect-error Types of property 'crossOrigin' are incompatible. */
+            <NextImage
+              className={classNames(
+                'max-w-none w-full object-cover transition-opacity ',
+                lowLoading ? 'duration-750' : 'duration-0',
+                loading || failed ? 'opacity-0' : 'opacity-1'
+              )}
+              onLoad={(e) => {
+                setLoading(false);
+                onLoad?.(e);
+              }}
+              onError={(e) => {
+                setFailed(true);
+                onError?.(e);
+              }}
+              {...rest}
+            />
+          ) : null}
         </>
       )}
     </div>

@@ -24,6 +24,8 @@ export const BarChart = (
     height,
     stacked,
     publicMode,
+    selectedColumns: initialSelectedColumns,
+    setSelectedColumns,
     openData,
     openMedia
   } = props;
@@ -33,7 +35,6 @@ export const BarChart = (
     isError,
     isEmpty,
     isEmptyFiltered,
-    isLoading,
     isProcessing,
     loadedBreakdown,
     showPlaceholder,
@@ -42,15 +43,15 @@ export const BarChart = (
     yAxisColumns,
     selectedRows,
     selectedColumns,
-    setSelectedColumns,
     settingsModel,
-    adsAccount,
-    measurementOptions
+    adsAccountId
   } = useVisualizationData({
     data: initialData,
     model,
     publicMode,
-    disabled: isDataEmpty || isDataError
+    enabled: false,
+    disabled: isDataEmpty || isDataError,
+    selectedColumns: initialSelectedColumns
   });
 
   const { modelData, setChartType } = model;
@@ -63,14 +64,14 @@ export const BarChart = (
       height={height}
       countAdId={countAdId}
       stacked={stacked}
-      adsAccount={adsAccount}
+      adsAccountId={adsAccountId}
       settingsModel={settingsModel}
       allColumns={modelData.columns}
       data={data}
       isError={isError}
       isEmpty={isEmpty}
       isEmptyFiltered={isEmptyFiltered}
-      isLoading={isLoading}
+      isLoading={isDataLoading}
       isProcessing={isProcessing}
       isDataEmpty={isDataEmpty}
       isDataError={isDataError}
@@ -87,7 +88,6 @@ export const BarChart = (
       setSelectedColumns={setSelectedColumns}
       setChartType={setChartType}
       selectedVisualization={selectedVisualization}
-      measurementOptions={measurementOptions}
       openData={openData}
       openMedia={openMedia}
     />

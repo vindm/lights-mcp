@@ -40,6 +40,7 @@ export const buildBarSeries = (props: {
 
       const scale: AnyYScale = yScale[keyGroup[0]];
       const multiplier: number = totalValue && relative ? scale.domain()[1] / totalValue : 1;
+
       const series = scaleSeries(datum, [...keyGroup].reverse(), scale, multiplier);
 
       const x: number = (x0Scale(datum[breakdownKey] || 0) || 0) + (x1Scale(keyGroup[0] || 0) || 0);

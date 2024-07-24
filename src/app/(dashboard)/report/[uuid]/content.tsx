@@ -1,6 +1,6 @@
 'use client';
 import { useQueryClient } from '@tanstack/react-query';
-import React, { ChangeEventHandler, useCallback, useEffect } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import ContentEditable, { ContentEditableEvent } from 'react-contenteditable';
 import { RelativeTimeStamp, Skeleton, Spinner, Tooltip, useDebouncedAsync } from '#/packages/ui';
 import { useAnalytics } from '#/src/app/analytics';
@@ -29,6 +29,8 @@ export function DashboardReport(props: PageProps) {
 
   const { data: report, isError, error } = useContentItemQuery(uuid);
 
+  console.log('DashboardReport', report);
+
   const updateReportInfo = useUpdateContentItemNameMutation(uuid);
   const updateDescription = useUpdateContentItemDescriptionMutation(uuid);
   const updateData = useUpdateContentItemSpecsMutation(uuid);
@@ -38,6 +40,12 @@ export function DashboardReport(props: PageProps) {
   const data = (
     !report?.specs || Array.isArray(report?.specs) ? {} : report?.specs
   ) as AdBreakdownSpecs;
+
+  const queryClient = useQueryClient();
+  const isSaving =
+    queryClient.isMutating({ mutationKey: getContentItemQueryKey(report?.id) }) !== 0;
+
+  const updatedAt = report?.updatedAt ? Number(`${report?.updatedAt}000`) : null;
 
   useEffect(() => {
     if (report?.id && document.activeElement != nameInputRef.current && report?.name == '') {
@@ -88,43 +96,6 @@ export function DashboardReport(props: PageProps) {
   }
 
   return (
-    <DashboardReportContent
-      isLoading={isLoading}
-      report={report}
-      nameInputRef={nameInputRef}
-      onNameChange={debouncedNameOnChange}
-      onDescriptionChange={debouncedUpdateDescription}
-      data={data}
-      updateFunction={updateDataWithAnalytics}
-    />
-  );
-}
-
-export function DashboardReportContent(props: {
-  isLoading: boolean;
-  report?: ContentItem;
-  nameInputRef?: React.RefObject<HTMLInputElement>;
-  onNameChange?: ChangeEventHandler<HTMLInputElement>;
-  onDescriptionChange?: (event: ContentEditableEvent) => void;
-  data?: AdBreakdownSpecs;
-  updateFunction?: (data: AdBreakdownSpecs) => void;
-}) {
-  const {
-    isLoading,
-    report,
-    nameInputRef,
-    onNameChange,
-    onDescriptionChange,
-    data,
-    updateFunction
-  } = props;
-
-  const queryClient = useQueryClient();
-  const isSaving = queryClient.isMutating({ mutationKey: getContentItemQueryKey(report?.id) });
-
-  const updatedAt = report?.updatedAt ? Number(`${report?.updatedAt}000`) : null;
-
-  return (
     <div className='relative'>
       <PageHeader
         title={
@@ -134,7 +105,7 @@ export function DashboardReportContent(props: {
                 className='flex-1 w-full bg-transparent text-2xl md:text-3xl lg:text-4xl border-0 p-0 font-bold leading-none tracking-tight text-gray-900 outline-none focus:ring-0 truncate'
                 ref={nameInputRef}
                 placeholder={report?.name == '' ? 'Untitled' : undefined}
-                onChange={onNameChange}
+                onChange={debouncedNameOnChange}
                 defaultValue={report?.name}
               />
             </div>
@@ -145,7 +116,7 @@ export function DashboardReportContent(props: {
             <ContentEditable
               html={report?.description || ''}
               placeholder={'Add description...'}
-              onChange={onDescriptionChange}
+              onChange={debouncedUpdateDescription}
               className='outline-none [&>span]:!font-sans [&>span]:!text-sm [&>span]:!text-gray-500 cursor-text leading-6'
             />
           </Skeleton>
@@ -194,7 +165,7 @@ export function DashboardReportContent(props: {
         id={report?.id as ContentItem['id']}
         loading={isLoading}
         block={isLoading ? undefined : data}
-        updateFunction={updateFunction}
+        updateFunction={updateDataWithAnalytics}
       />
     </div>
   );

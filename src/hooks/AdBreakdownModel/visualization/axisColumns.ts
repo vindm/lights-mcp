@@ -35,7 +35,7 @@ export const limitAxisColumns = (
     return columns;
   }
 
-  return columns.slice(0, limit ?? Infinity);
+  return columns.slice(0, limit);
 };
 
 export const getLimitedVisualizationAxisColumns = (
@@ -43,7 +43,14 @@ export const getLimitedVisualizationAxisColumns = (
   axis: AxisAssignment,
   viz: ChartType = specs.config.selectedVisualization
 ): AdBreakdownSpecsColumn[] => {
-  const columns = getVisualizationAxisColumns(specs.visualization?.columns, axis);
+  const keys = Object.values(specs.visualization.config[axis])
+    .map((group) => group.keys)
+    .flat()
+    .filter(Boolean);
+
+  const columns = specs.visualization.columns.filter((c) =>
+    keys.includes(c.propertyName)
+  ) as AdBreakdownSpecsColumn[];
 
   return limitAxisColumns(columns, viz, axis);
 };
@@ -66,6 +73,7 @@ export const setVisualizationAxisColumns = (
   modelFieldsMap?: ModelFieldsMap,
   visualizationType: ChartType = modelData.config.selectedVisualization
 ) => {
+  console.time('setVisualizationAxisColumns');
   const nextColumns =
     axis === AxisAssignment.Y
       ? // ensure selected visualization measurements are included in columns
@@ -80,11 +88,15 @@ export const setVisualizationAxisColumns = (
     modelFieldsMap
   });
 
-  return {
+  const nextModelData = {
     ...modelData,
     columns: nextColumns,
     visualization: nextVisualization
   };
+
+  console.timeEnd('setVisualizationAxisColumns');
+
+  return nextModelData;
 };
 
 export const updateVisualizationAxisColumns = (props: {
@@ -94,6 +106,7 @@ export const updateVisualizationAxisColumns = (props: {
   visualizationType?: ChartType;
   modelFieldsMap?: ModelFieldsMap;
 }) => {
+  console.time('updateVisualizationAxisColumns');
   const {
     modelData,
     axisColumns,
@@ -102,12 +115,7 @@ export const updateVisualizationAxisColumns = (props: {
     modelFieldsMap
   } = props;
 
-  const nextVisualizationColumns = addVisualizationAxisColumns(
-    modelData,
-    axisColumns,
-    axis,
-    visualizationType
-  );
+  const nextVisualizationColumns = addVisualizationAxisColumns(modelData, axisColumns, axis);
 
   const nextVisualizationConfig = updateVisualizationAxisConfig(
     modelData,
@@ -116,6 +124,8 @@ export const updateVisualizationAxisColumns = (props: {
     visualizationType,
     modelFieldsMap
   );
+
+  console.timeEnd('updateVisualizationAxisColumns');
 
   return {
     columns: nextVisualizationColumns,
@@ -126,10 +136,10 @@ export const updateVisualizationAxisColumns = (props: {
 export const addVisualizationAxisColumns = (
   modelData: AdBreakdownSpecs,
   newAxisColumns: (AdBreakdownSpecsColumn | string)[],
-  axis: AxisAssignment,
-  visualizationType: ChartType
+  axis: AxisAssignment
 ): AdBreakdownSpecsColumn[] => {
-  const visualizationColumns = getVisualizationColumns(modelData, visualizationType);
+  const visualizationColumns = getVisualizationColumns(modelData);
+
   const updatedColumns = [
     ...visualizationColumns.filter((column) => column.axisAssignment !== axis),
     ...(newAxisColumns.map((field) => createColumn(field, axis)) as AdBreakdownSpecsColumn[])
@@ -145,6 +155,7 @@ export const updateVisualizationAxisConfig = (
   viz: ChartType,
   modelFieldsMap?: ModelFieldsMap
 ) => {
+  console.time('updateVisualizationAxisConfig');
   const prevVisualizationConfig = modelData.visualization.config as AxisConfig;
 
   const nextConfig = buildAxisConfig({
@@ -160,6 +171,8 @@ export const updateVisualizationAxisConfig = (
     [axis]: nextConfig
   };
 
+  console.timeEnd('updateVisualizationAxisConfig');
+
   return nextVisualizationConfig;
 };
 
@@ -171,6 +184,7 @@ export const groupVisualizationColumnKeysByFormat = (props: {
   keys: string[];
   firstKey: string;
 }[] => {
+  console.time('groupVisualizationColumnKeysByFormat');
   const { keys, modelFieldsMap } = props;
 
   const order = new Set();
@@ -196,13 +210,17 @@ export const groupVisualizationColumnKeysByFormat = (props: {
 
   const orderArr = Array.from(order);
 
-  return Object.keys(keyGroupsByFormat)
+  const result = Object.keys(keyGroupsByFormat)
     .sort((a, b) => (orderArr.indexOf(a) > orderArr.indexOf(b) ? 1 : -1))
     .map((groupId) => ({
       groupId,
       keys: keyGroupsByFormat[groupId],
       firstKey: keyGroupsByFormat[groupId][0]
     }));
+
+  console.timeEnd('groupVisualizationColumnKeysByFormat');
+
+  return result;
 };
 
 export const updateSpecsVisualizationColumnsByBreakdown = (
@@ -211,6 +229,7 @@ export const updateSpecsVisualizationColumnsByBreakdown = (
   columns: AdBreakdownSpecsColumn[],
   modelFieldsMap?: ModelFieldsMap
 ) => {
+  console.time('updateSpecsVisualizationColumnsByBreakdown');
   columns = columns.filter((column) => {
     return (
       column.propertyName === 'dateStart' ||
@@ -239,6 +258,7 @@ export const updateSpecsVisualizationColumnsByBreakdown = (
   } else if (visualizationType === ChartType.GALLERY && breakdown === 'assetType') {
     appendColumn(columns, createSeriesAxisColumn('assetType'));
   }
+  console.timeEnd('updateSpecsVisualizationColumnsByBreakdown');
 
   return columns;
 };

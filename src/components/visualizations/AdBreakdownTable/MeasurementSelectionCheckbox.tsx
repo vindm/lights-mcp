@@ -1,28 +1,31 @@
 import React from 'react';
 import { Skeleton, Tooltip, classNames } from '#/packages/ui';
 import { UseSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
+import { useImmediateItemState } from '#/src/hooks/useImmediateItemState';
 import { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { ColoredCheckbox, ColoredCheckboxProps } from './ColoredCheckbox';
 
 export const MeasurementSelectionCheckbox: React.FC<
-  ColoredCheckboxProps & {
+  Omit<ColoredCheckboxProps, 'onChange'> & {
     selectedColumns: UseSelectedColumnsState[0];
     isLoading?: boolean;
     itemId: string;
     limit: number;
     onChange: (id: AdBreakdownSpecsColumn['propertyName'], isSelected: boolean) => void;
   }
-> = (props) => {
+> = React.memo((props) => {
   const { selectedColumns, limit, itemId, isLoading, onChange, ...rest } = props;
 
-  const selectionLimit = limit === 1 ? Infinity : limit;
+  const [selected, setSelected] = useImmediateItemState<boolean>(
+    selectedColumns.includes(itemId),
+    (isSelected: boolean) => onChange(itemId, isSelected)
+  );
 
-  const selectionIndex = selectedColumns.indexOf(itemId);
-  const isSelected = selectionIndex >= 0;
-  const isNotAllowed = !isSelected && selectedColumns.length >= selectionLimit;
+  const selectionLimit = limit === 1 ? Infinity : limit;
+  const isNotAllowed = !selected && selectedColumns.length >= selectionLimit;
   const isDisabled = props.isDisabled || isNotAllowed;
 
-  const measurementColor = isSelected ? rest.color : 'primary-5';
+  const measurementColor = selected ? rest.color : 'primary-5';
   const tooltipId = `item-selection-checkbox-${itemId}`;
 
   return (
@@ -32,10 +35,10 @@ export const MeasurementSelectionCheckbox: React.FC<
           data-tooltip-id={tooltipId}
           {...rest}
           className={classNames(rest.className, 'truncate gap-2')}
-          color={measurementColor}
-          isSelected={isSelected}
+          color={selected ? measurementColor || 'gray-500' : 'gray-500'}
+          isSelected={selected}
           isDisabled={isDisabled}
-          onChange={(isSelected) => onChange(itemId, isSelected)}
+          onChange={setSelected}
         />
       </Skeleton>
       {isNotAllowed ? (
@@ -46,4 +49,4 @@ export const MeasurementSelectionCheckbox: React.FC<
       ) : null}
     </>
   );
-};
+});

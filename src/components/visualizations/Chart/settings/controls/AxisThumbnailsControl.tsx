@@ -4,19 +4,17 @@ import {
   AxisDecl,
   AxisDeclSettingsControlConfig
 } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
-import {
-  AdBreakdownChartSettingsModel,
-  AxisScaleType
-} from '#/src/types/AdBreakdownChartSettingsModel';
+import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AxisAssignment, AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
 
 export const AxisThumbnailsControl: React.FC<{
-  axis: AxisAssignment;
-  type: AxisAssignmentGroup;
+  axis?: AxisAssignment;
+  type?: AxisAssignmentGroup;
   settingsModel: AdBreakdownChartSettingsModel;
 }> = (props) => {
-  const { axis, type, settingsModel } = props;
+  const { settingsModel } = props;
   const { modelValue, config } = settingsModel;
+  const { axis = config.breakdownAxis, type = 0 } = props;
 
   const vizConfig: AxisDecl = config.axes[axis] ?? {};
   const settingDecl = vizConfig?.settings;

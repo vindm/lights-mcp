@@ -106,11 +106,15 @@ export const buildAxisConfig = <T extends AxisConfig[AxisAssignment]>(props: {
         return acc;
       }
 
-      const groupConfig = axisGroup as T[AxisAssignmentGroup] & { thumbnails?: boolean };
+      const groupConfig = axisGroup as T[AxisAssignmentGroup] & {
+        thumbnails?: boolean;
+        relative?: boolean;
+      };
 
       const axisConfig: T[AxisAssignmentGroup] = {
         keys,
         scale: groupConfig?.scale ?? AxisScaleType.LINEAR,
+        relative: groupConfig?.relative ?? false,
         guidelines: groupConfig?.guidelines ?? i < 2,
         thumbnails: groupConfig?.thumbnails ?? true
       };

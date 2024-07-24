@@ -12,7 +12,7 @@ export const GallerySnippet = (props) => {
     item,
     keys = [],
     xKey,
-    adsAccount,
+    adsAccountId,
     includeThumbnail,
     showPlaceholder,
     openMedia,
@@ -34,6 +34,8 @@ export const GallerySnippet = (props) => {
             loading={showPlaceholder}
             className={'rounded-t w-full h-full'}
             Loader={null}
+            objectFit='cover'
+            fill
             onClick={() => openMedia?.(item)}
           />
           <div className={'absolute bottom-3 left-3'}>
@@ -91,7 +93,7 @@ export const GallerySnippet = (props) => {
         <MetricsList
           loading={showPlaceholder}
           items={keys.map((key: string) => ({ key, value: item[key] }))}
-          adsAccount={adsAccount}
+          adsAccountId={adsAccountId}
         />
       </div>
     </div>

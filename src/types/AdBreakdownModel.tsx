@@ -26,7 +26,7 @@ interface AdBreakdownSpecsConfig {
 
 export interface AdBreakdownSpecs {
   pagination: Pagination;
-  config: AdBreakdownSpecsConfig | InitialAdBreakdownSpecsConfig;
+  config: AdBreakdownSpecsConfig;
   columns: AdBreakdownSpecsColumn[];
   visualization: AdBreakdownSpecsVisualization;
   visualizations: Record<ChartType, AdBreakdownSpecsVisualization> | null;
@@ -107,7 +107,6 @@ export interface AdBreakdownModel extends AdBreakdownModelSetters {
   includeThumbnail: boolean;
   // getAxisColumns(axis: AxisAssignment, viz?: ChartType): AdBreakdownSpecsColumn[];
 
-  configFiltersHash: number;
   tableConfigHash: number;
   tableConfigHashWithoutPageNumber: number;
   visualizationConfigHash: number;
@@ -119,7 +118,11 @@ export interface AdBreakdownModelSetters {
 
   setAdsAccountId(accountId: string): void;
 
-  setDateRange(period: AdBreakdownSpecsPeriod | null, timeRangeType?: TIME_RANGE_TYPE): void;
+  setDateRange(
+    period?: AdBreakdownSpecsPeriod | null,
+    timeRangeType?: TIME_RANGE_TYPE | null,
+    timeBucket?: TimeBucket | null
+  ): void;
 
   setBreakdown(breakdown: string): void;
 
@@ -138,7 +141,9 @@ export interface AdBreakdownModelSetters {
   setVisualizationConfig(config: AdBreakdownSpecsVisualization['config'], viz?: ChartType): void;
 
   setVisualizationColumns(
-    columns: (AdBreakdownSpecsColumn | string)[],
+    columns:
+      | (AdBreakdownSpecsColumn | string)[]
+      | ((columns: (AdBreakdownSpecsColumn | string)[]) => (AdBreakdownSpecsColumn | string)[]),
     axis: AxisAssignment,
     viz?: ChartType
   ): void;

@@ -5,7 +5,7 @@ import {
   AxisDeclSettingsControlConfig
 } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
-import { AxisAssignment, AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
+import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 
 export const AxisRelativeControl: React.FC<{
   settingsModel: AdBreakdownChartSettingsModel;
@@ -36,7 +36,7 @@ export const AxisRelativeControl: React.FC<{
         })
       }
     >
-      100% column view
+      Normalize to 100% view
     </Checkbox>
   );
 };

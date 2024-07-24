@@ -1,8 +1,10 @@
 import React from 'react';
 import { classNames } from '#/packages/ui';
+import { getMeasurementOptions } from '#/src/components/metrics/utils';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { GallerySnippet } from '#/src/components/visualizations/GalleryChart/GallerySnippet';
 import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData';
+import { useModelFields } from '#/src/hooks/useModelFields';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import type { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
@@ -45,14 +47,16 @@ export const GalleryChart = (
     selectedRows,
     selectedColumns,
     setSelectedColumns,
-    adsAccount,
-    settingsModel,
-    measurementOptions
+    adsAccountId,
+    settingsModel
   } = useVisualizationData({
     model,
     publicMode,
     disabled: isDataEmpty || isDataError
   });
+
+  const { modelFields } = useModelFields(adsAccountId);
+  const measurementOptions = getMeasurementOptions(modelFields);
 
   const xKey = xAxisColumns?.[0] || loadedBreakdown;
   const yKeys = yAxisColumns || [];
@@ -81,9 +85,9 @@ export const GalleryChart = (
       isEmpty={isEmpty}
       isEmptyFiltered={isEmptyFiltered}
       showPlaceholder={showPlaceholder}
-      selectedRows={selectedRows}
-      selectedColumns={selectedColumns}
-      adsAccount={adsAccount}
+      noColumns={selectedColumns?.length === 0}
+      noRows={selectedRows?.length === 0}
+      adsAccountId={adsAccountId}
       isDataEmpty={isDataEmpty}
       isDataError={isDataError}
       isDataLoading={isDataLoading}
@@ -111,7 +115,7 @@ export const GalleryChart = (
               item={item}
               keys={keys}
               xKey={xKey}
-              adsAccount={adsAccount}
+              adsAccountId={adsAccountId}
               includeThumbnail={includeThumbnail}
               showPlaceholder={showPlaceholder}
               openMedia={openMedia}

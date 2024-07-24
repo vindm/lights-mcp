@@ -41,6 +41,7 @@ export function createModel(
 ): AdBreakdownModelSetters {
   return {
     setChartType(chartType: ChartType) {
+      console.time('setChartType');
       setValue((modelData) => {
         return {
           ...modelData,
@@ -60,9 +61,11 @@ export function createModel(
           )
         };
       });
+      console.timeEnd('setChartType');
     },
 
     setAdsAccountId(adsAccountId: string) {
+      console.time('setAdsAccountId');
       setValue((modelData) => ({
         ...modelData,
         pagination: resetPagination(modelData.pagination),
@@ -74,6 +77,7 @@ export function createModel(
           filters: []
         }
       }));
+      console.timeEnd('setAdsAccountId');
     },
 
     setDateRange(
@@ -81,6 +85,7 @@ export function createModel(
       timeRangeType: TIME_RANGE_TYPE = TIME_RANGE_TYPE.CUSTOM,
       timeBucket?: TimeBucket
     ) {
+      console.time('setDateRange');
       setValue((modelData) => {
         const nextModelData = {
           ...modelData,
@@ -117,9 +122,11 @@ export function createModel(
 
         return nextModelValue;
       });
+      console.timeEnd('setDateRange');
     },
 
     setBreakdown(breakdown: Breakdown) {
+      console.time('setBreakdown');
       setValue((modelData) => {
         const nextColumns = updateSpecsColumnsByBreakdown(
           breakdown,
@@ -174,6 +181,7 @@ export function createModel(
           visualizations: null
         };
       });
+      console.timeEnd('setBreakdown');
     },
 
     setFilters(filters: AdBreakdownSpecsFilter[]) {
@@ -254,13 +262,25 @@ export function createModel(
     },
 
     setVisualizationColumns(
-      axisColumns: (AdBreakdownSpecsColumn | string)[],
+      axisColumns:
+        | (AdBreakdownSpecsColumn | string)[]
+        | ((columns: (AdBreakdownSpecsColumn | string)[]) => (AdBreakdownSpecsColumn | string)[]),
       axis: AxisAssignment,
       visualizationType?: ChartType
     ) {
+      console.time('setVisualizationColumns');
       setValue((modelData) =>
-        setVisualizationAxisColumns(modelData, axisColumns, axis, modelFieldsMap, visualizationType)
+        setVisualizationAxisColumns(
+          modelData,
+          typeof axisColumns === 'function'
+            ? axisColumns(getVisualizationAxisColumns(modelData.visualization.columns, axis))
+            : axisColumns,
+          axis,
+          modelFieldsMap,
+          visualizationType
+        )
       );
+      console.timeEnd('setVisualizationColumns');
     }
   };
 }

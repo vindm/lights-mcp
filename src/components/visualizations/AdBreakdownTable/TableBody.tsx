@@ -1,6 +1,6 @@
 import { Row } from '@tanstack/react-table';
 import React, { useMemo } from 'react';
-import { classNames, pluralize, useWhyDidYouUpdate } from '#/packages/ui';
+import { classNames, pluralize } from '#/packages/ui';
 import { Thumbnail } from '#/src/components/Thumbnail';
 import { CellSkeleton } from '#/src/components/visualizations/AdBreakdownTable/CellSkeleton';
 import { ItemSelectionCheckbox } from '#/src/components/visualizations/AdBreakdownTable/ItemSelectionCheckbox';
@@ -12,6 +12,7 @@ import { TableCell } from '#/src/components/visualizations/AdBreakdownTable/Tabl
 import { TableProps } from '#/src/components/visualizations/AdBreakdownTable/types';
 import { ColumnMeta, getCellSize } from '#/src/components/visualizations/AdBreakdownTable/utils';
 import { ColorScale } from '#/src/components/visualizations/utils';
+import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
 import { FieldGoalDirection, ModelField } from '#/src/types/ModelField';
@@ -25,7 +26,7 @@ export const TableBody: React.FC<
       | 'summary'
       | 'breakdown'
       | 'showPlaceholder'
-      | 'adsAccount'
+      | 'adsAccountId'
       | 'getAxisFocusedKey'
       | 'setAxisFocusedKey'
       | 'includeThumbnail'
@@ -37,7 +38,7 @@ export const TableBody: React.FC<
       id: string;
       rows: Row<any>[];
       rowColorScale: ColorScale;
-      onRowsSelection;
+      onRowsSelection: (items: string[]) => void;
     }
 > = React.forwardRef((props, ref) => {
   const {
@@ -46,7 +47,7 @@ export const TableBody: React.FC<
     rows,
     summary,
     breakdown,
-    adsAccount,
+    adsAccountId,
     showPlaceholder,
     getAxisFocusedKey,
     setAxisFocusedKey,
@@ -60,7 +61,7 @@ export const TableBody: React.FC<
     ...rest
   } = props;
 
-  useWhyDidYouUpdate('TableBody', props);
+  const adsAccount = useWorkspaceAdsAccount(adsAccountId);
 
   return (
     <tbody {...rest} ref={ref}>
@@ -70,7 +71,6 @@ export const TableBody: React.FC<
             {row.getVisibleCells().map((cell, cellIndex, cells) => {
               const value = cell.getValue() as string | number;
               const data = cell.row.original;
-              const field = (cell.column.columnDef.meta as ColumnMeta)?.field;
 
               return (
                 <TD
@@ -84,7 +84,6 @@ export const TableBody: React.FC<
                   isLastRow={rowIndex === rows.length - 1}
                   data={data}
                   summary={summary?.[cell.column.id]}
-                  field={field}
                   value={value}
                   breakdown={breakdown}
                   showPlaceholder={showPlaceholder}
@@ -104,7 +103,13 @@ export const TableBody: React.FC<
                   openData={openData}
                   openMedia={openMedia}
                 >
-                  {formatValueFull(value, field?.renderFormat, adsAccount?.currency)}
+                  {showPlaceholder
+                    ? undefined
+                    : formatValueFull(
+                        value,
+                        (cell.column.columnDef.meta as ColumnMeta)?.field?.renderFormat,
+                        adsAccount?.currency
+                      )}
                 </TD>
               );
             })}
@@ -119,7 +124,7 @@ export const TableBody: React.FC<
                 key={cell.id}
                 tableId={id}
                 id={cell.column.id}
-                field={(cell.column.columnDef.meta as ColumnMeta)?.field}
+                renderFormat={(cell.column.columnDef.meta as ColumnMeta)?.field?.renderFormat}
                 width={getCellSize(cellIndex, cells, width)}
                 isFirst={cellIndex === 0}
                 isLast={cellIndex === cells.length - 1}
@@ -150,7 +155,6 @@ const TD: React.FC<
     > & {
       id: string;
       tableId: TableProps['id'];
-      field?: ColumnMeta['field'];
       data: any;
       value: any;
       summary?: TableSummary[ModelField['propertyName']];
@@ -160,7 +164,7 @@ const TD: React.FC<
       isFirstRow: boolean;
       isLastRow: boolean;
       rowColorScale: ColorScale;
-      onRowsSelection;
+      onRowsSelection: (items: string[]) => void;
     }
 > = (props) => {
   const {
@@ -168,7 +172,6 @@ const TD: React.FC<
     tableId,
     data,
     value,
-    field,
     summary,
     breakdown,
     showPlaceholder,
@@ -188,8 +191,6 @@ const TD: React.FC<
     openData,
     ...rest
   } = props;
-
-  useWhyDidYouUpdate('TD', props);
 
   const cluster =
     (breakdown && summary?.top.find((item) => item[breakdown] === data[breakdown])?.cluster) ?? -1;
@@ -223,7 +224,6 @@ const TD: React.FC<
         width={width}
         tip={tip}
         data={data}
-        value={value}
         isLast={isLast}
         isFirstRow={isFirstRow}
         isLastRow={isLastRow}
@@ -276,8 +276,6 @@ const SecondaryTD: React.FC<
     ...rest
   } = props;
 
-  useWhyDidYouUpdate('SecondaryTD', props);
-
   return (
     <TableCell
       key={id}
@@ -290,7 +288,7 @@ const SecondaryTD: React.FC<
       {...rest}
     >
       {showPlaceholder ? (
-        <CellSkeleton />
+        <CellSkeleton isFirstCell={false} includeThumbnail={false} />
       ) : (
         <span className={'truncate text-gray-800'}>{props.children}</span>
       )}
@@ -316,12 +314,12 @@ const FirstTD: React.FC<
       tip?: any;
       cluster?: number;
       data: any;
-      width?: number;
+      width?: number | string;
       isLast: boolean;
       isFirstRow: boolean;
       isLastRow: boolean;
       rowColorScale: ColorScale;
-      onRowsSelection;
+      onRowsSelection: (items: string[]) => void;
     }
 > = React.memo((props) => {
   const {
@@ -345,8 +343,6 @@ const FirstTD: React.FC<
     openData,
     ...rest
   } = props;
-
-  useWhyDidYouUpdate('FirstTD', props);
 
   return (
     <TableCell
@@ -395,6 +391,7 @@ const FirstTD: React.FC<
               key={data.thumbnailUrl}
               className={'w-12 h-12 mr-2 my-2 rounded'}
               src={data.thumbnailUrl}
+              alt={`${data[breakdown]} group's thumbnail`}
               width={48}
               height={48}
               loading={showPlaceholder}

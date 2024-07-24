@@ -2,7 +2,10 @@ import { Squares2X2Icon, TableCellsIcon } from '@heroicons/react/24/outline';
 import React from 'react';
 import { ListBox, ListBoxItem, Text } from 'react-aria-components';
 import { Button } from '#/packages/ui';
-import { Icon } from '#/packages/ui/src/components/Icon';
+import { AreaChartIcon } from '#/src/components/icons/AreaChartIcon';
+import { BarChartIcon } from '#/src/components/icons/BarChartIcon';
+import { LineChartIcon } from '#/src/components/icons/LineChartIcon';
+import { StackedBarChartIcon } from '#/src/components/icons/StackedBarChartIcon';
 import { ChartType } from '#/src/types/ChartType';
 
 const VIEWS = [
@@ -16,103 +19,19 @@ const VIEWS = [
 export const VIEWS_DECL = {
   [ChartType.BAR]: {
     title: 'Bar',
-    Icon: (props) => (
-      <Icon
-        icon={
-          <svg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 22 22' {...props}>
-            <path
-              fill='currentColor'
-              strokeWidth={3}
-              fillRule='evenodd'
-              d='M3.75 3a.75.75 0 0 0-1.5 0v14.22a2.53 2.53 0 0 0 2.53 2.53H19a.75.75 0 0 0 0-1.5H4.78a1.03 1.03 0 0 1-1.03-1.03V3Zm4 3a.75.75 0 0 0-1.5 0v9a.75.75 0 0 0 1.5 0V6ZM11 2.25a.75.75 0 0 1 .75.75v12a.75.75 0 0 1-1.5 0V3a.75.75 0 0 1 .75-.75ZM15.75 11a.75.75 0 0 0-1.5 0v4a.75.75 0 0 0 1.5 0v-4Z'
-              clipRule='evenodd'
-            ></path>
-          </svg>
-        }
-      />
-    )
+    Icon: BarChartIcon
   },
   [ChartType.BAR_STACKED]: {
     title: 'Stacked Bar',
-    Icon: (props) => (
-      <Icon
-        icon={
-          <svg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 22 22' {...props}>
-            <path
-              strokeWidth={'2'}
-              fill='currentColor'
-              fillRule='evenodd'
-              d='M3 2.25a.75.75 0 0 1 .75.75v14.22a1.03 1.03 0 0 0 1.03 1.03H19a.75.75 0 0 1 0 1.5H4.78a2.53 2.53 0 0 1-2.53-2.53V3A.75.75 0 0 1 3 2.25Zm4 7a.75.75 0 0 1 .75.75v5a.75.75 0 0 1-1.5 0v-5A.75.75 0 0 1 7 9.25ZM7.75 6a.75.75 0 0 0-1.5 0v1a.75.75 0 0 0 1.5 0V6ZM11 8.25a.75.75 0 0 1 .75.75v6a.75.75 0 0 1-1.5 0V9a.75.75 0 0 1 .75-.75ZM11.75 3a.75.75 0 0 0-1.5 0v3a.75.75 0 0 0 1.5 0V3ZM15 13.25a.75.75 0 0 1 .75.75v1a.75.75 0 0 1-1.5 0v-1a.75.75 0 0 1 .75-.75ZM15.75 8a.75.75 0 0 0-1.5 0v3a.75.75 0 0 0 1.5 0V8Z'
-              clipRule='evenodd'
-            ></path>
-          </svg>
-        }
-      />
-    )
+    Icon: StackedBarChartIcon
   },
   [ChartType.LINE]: {
     title: 'Line',
-    Icon: (props) => (
-      <Icon
-        icon={
-          <svg
-            data-name='Layer 1'
-            xmlns='http://www.w3.org/2000/svg'
-            viewBox='0 0 22 22'
-            {...props}
-          >
-            <path
-              fill='none'
-              stroke='currentColor'
-              strokeLinecap='round'
-              strokeLinejoin='round'
-              strokeWidth='1.5'
-              d='M5.59 15.46l4.92-5.66 4.05 2.98L19 8.33'
-            ></path>
-            <path
-              d='M19 19H4.78A1.78 1.78 0 0 1 3 17.22V3'
-              fill='none'
-              stroke='currentColor'
-              strokeLinecap='round'
-              strokeLinejoin='round'
-              strokeWidth='1.5'
-            ></path>
-          </svg>
-        }
-      />
-    )
+    Icon: LineChartIcon
   },
   [ChartType.LINE_STACKED]: {
     title: 'Area',
-    Icon: (props) => (
-      <Icon
-        icon={
-          <svg
-            data-name='Layer 1'
-            xmlns='http://www.w3.org/2000/svg'
-            viewBox='0 0 22 22'
-            {...props}
-          >
-            <path
-              d='M19 19H4.78A1.78 1.78 0 0 1 3 17.22V3'
-              fill='none'
-              stroke='currentColor'
-              strokeLinecap='round'
-              strokeLinejoin='round'
-              strokeWidth='1.5'
-            ></path>
-            <path
-              fill='none'
-              stroke='currentColor'
-              strokeLinecap='round'
-              strokeLinejoin='round'
-              strokeWidth='1.5'
-              d='M5.59 15.45l5.37-5.2 3.6 2.97L19 8.33M5.59 10.12l4.92-4.76 3.6 2.97L19 3'
-            ></path>
-          </svg>
-        }
-      />
-    )
+    Icon: AreaChartIcon
   },
   [ChartType.TABLE]: {
     title: 'Table',

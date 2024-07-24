@@ -41,32 +41,25 @@ export const BarChartSeries: React.FC<{
   });
 
   return (
-    <svg
-      width={width}
-      height={height}
-      viewBox={`0 0 ${width} ${height}`}
-      className={'relative z-10'}
-    >
-      <Group left={left} top={top} className={'group/chart'} pointerEvents={'bounding-box'}>
+    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
+      <Group left={left} top={top} className={'group/chart'}>
         <AnimatePresence>
-          {barGroups.map((barGroup) => {
-            return (
-              <BarChartSeriesGroup
-                key={barGroup.index}
-                id={id}
-                barGroup={barGroup}
-                top={top}
-                height={height}
-                xBandwidth={xBandwidth}
-                yMax={yMax}
-                focusedXAxisKey={focusedXAxisKey}
-                hasSelected={Boolean(focusedSeriesAxisKey)}
-                showPlaceholder={showPlaceholder}
-                selected={barGroup === focusedBarGroup}
-                focusedBarStack={focusedBarStack}
-              />
-            );
-          })}
+          {barGroups.map((barGroup) => (
+            <BarChartSeriesGroup
+              key={barGroup.xKey}
+              id={id}
+              barGroup={barGroup}
+              top={top}
+              height={height}
+              xBandwidth={xBandwidth}
+              yMax={yMax}
+              focusedXAxisKey={focusedXAxisKey}
+              hasSelected={Boolean(focusedSeriesAxisKey)}
+              showPlaceholder={showPlaceholder}
+              selected={barGroup === focusedBarGroup}
+              focusedBarStack={focusedBarStack}
+            />
+          ))}
         </AnimatePresence>
       </Group>
       <AnimatePresence>

@@ -2,7 +2,7 @@ import { PlusIcon } from '@heroicons/react/20/solid';
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
 import { Dropdown, DropdownMenu, IMenuItemsGroup, Skeleton, pluralize } from '#/packages/ui';
-import chartIcon from '#/src/assets/icons/chart-line.svg';
+import { LineChartIcon } from '#/src/components/icons/LineChartIcon';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { initModelSpecs } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
 import { useContentItems } from '#/src/hooks/useContentItems';
@@ -35,10 +35,13 @@ const AdAccountReportsDropdownMenu: React.FC<{
             ? {
                 header: '',
                 items: (accountReports || []).map((rep) => ({
+                  value: rep.id,
                   label: rep.name || 'Untitled',
                   buttonProps: { size: 'md' },
-                  icon: <img src={chartIcon.src} className='w-3' />,
-                  onClick: () => navigate.push('/report/' + rep.id)
+                  icon: <LineChartIcon className='w-3' />,
+                  onClick: () => {
+                    navigate.push('/report/' + rep.id);
+                  }
                 }))
               }
             : null,
@@ -99,7 +102,7 @@ export const AdAccountReportsDropdown: React.FC<{ adAccount: AdsAccount; isLoadi
       buttonProps={{ noBorder: true, className: 'truncate' }}
       label={
         <span className={'flex gap-x-3 text-xs text-gray-900 font-medium truncate items-center'}>
-          <img src={chartIcon.src} className='w-4 h-4 text-gray-600 opacity-90' />
+          <LineChartIcon className='w-4 h-4 text-gray-600 opacity-90' />
           <span className={'truncate'}>
             {accountReports?.length || 0} {pluralize(accountReports?.length || 0, 'report')}
           </span>

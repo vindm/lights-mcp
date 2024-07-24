@@ -24,7 +24,7 @@ export const Snippet: React.FC<
 
   return (
     <motion.div
-      initial={{ opacity: 0, height: 0 }}
+      initial={false}
       animate={{ opacity: 1, height: 'fit-content' }}
       exit={{ opacity: 0, height: 0 }}
       transition={withAnimation ? { ease: 'easeIn', duration, delay } : { duration: 0 }}

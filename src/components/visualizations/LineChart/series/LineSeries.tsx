@@ -7,11 +7,12 @@ import { SeriesConfig } from '#/src/components/visualizations/LineChart/types';
 
 export const LineSeries: React.FC<
   SeriesConfig & {
+    id: string;
     focusedKey?: string | null;
     colorScale(key: string): string;
   }
 > = (props) => {
-  const { series, scales, focusedKey, colorScale } = props;
+  const { id, series, scales, focusedKey, colorScale } = props;
 
   return (
     <AnimatePresence>
@@ -19,7 +20,7 @@ export const LineSeries: React.FC<
         const focused = s.key === focusedKey;
 
         return (
-          <Group key={i} id={s.key}>
+          <Group key={i} id={`${id}-${s.key}`}>
             <MotionLinePath
               curve={curveCatmullRom}
               strokeWidth={focused ? 4 : 2}
