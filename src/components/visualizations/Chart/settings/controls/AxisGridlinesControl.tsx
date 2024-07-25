@@ -30,7 +30,6 @@ export const AxisGridlinesControl: React.FC<{
   return (
     <Checkbox
       size={'sm'}
-      color={'tertiary'}
       isDisabled={!settingDecl?.keys?.value && !keys.length}
       isSelected={!guidelines}
       onChange={(val) =>

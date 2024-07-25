@@ -1,6 +1,5 @@
 import { scaleTime } from '@visx/scale';
 import React, { useContext, useMemo } from 'react';
-import { getKeyGroups } from '#/src/components/visualizations/BarChart/utils';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { createYScale } from '#/src/components/visualizations/Chart/scale/createYScale';
 import { useAxisScale } from '#/src/components/visualizations/Chart/scale/useAxisScale';

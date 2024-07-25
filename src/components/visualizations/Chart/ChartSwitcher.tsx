@@ -6,6 +6,7 @@ import { AreaChartIcon } from '#/src/components/icons/AreaChartIcon';
 import { BarChartIcon } from '#/src/components/icons/BarChartIcon';
 import { LineChartIcon } from '#/src/components/icons/LineChartIcon';
 import { StackedBarChartIcon } from '#/src/components/icons/StackedBarChartIcon';
+import { useImmediateItemState } from '#/src/hooks/useImmediateItemState';
 import { ChartType } from '#/src/types/ChartType';
 
 const VIEWS = [
@@ -44,16 +45,18 @@ export const VIEWS_DECL = {
 };
 
 export const ChartSwitcher: React.FC<{
-  value?: ChartType;
-  onChange?: (value: ChartType) => void;
-}> = (props) => {
-  const { value, onChange } = props;
+  value: ChartType;
+  onChange: (value: ChartType) => void;
+}> = React.memo((props) => {
+  const { value: initialValue, onChange } = props;
 
   const options = VIEWS.map((view, i) => {
     const { Icon, title } = VIEWS_DECL[view];
 
     return { id: view, Icon, title };
   });
+
+  const [value, setValue] = useImmediateItemState<ChartType>(initialValue, onChange);
 
   return (
     <ListBox
@@ -62,7 +65,7 @@ export const ChartSwitcher: React.FC<{
       selectionMode='single'
       layout='grid'
       className='pt-4 overflow-auto outline-none rounded w-full grid grid-cols-2 gap-2 empty:flex'
-      onAction={(value) => onChange(value as ChartType)}
+      onAction={setValue}
     >
       {(option) => (
         <Button
@@ -84,4 +87,4 @@ export const ChartSwitcher: React.FC<{
       )}
     </ListBox>
   );
-};
+});

@@ -8,8 +8,8 @@ import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSetti
 import { ChartType } from '#/src/types/ChartType';
 
 const titles = {
-  [SideScreen.SETTINGS]: 'Style',
-  [SideScreen.CHART]: 'Chart'
+  [SideScreen.SETTINGS]: 'Chart settings',
+  [SideScreen.CHART]: 'Chart style'
 };
 
 export const ChartLayoutSettings: React.FC<{
@@ -46,18 +46,18 @@ export const ChartLayoutSettings: React.FC<{
     >
       <div className={'w-64 absolute inset-0 bg-gray-50 overflow-y-auto'}>
         <div className={'divide-y pb-4'}>
-          <div className={'flex w-full justify-between items-center py-2 px-4'}>
+          <div className={'flex w-full justify-between items-center py-4 px-4'}>
             <h3 className={'text-sm font-semibold'}>{titles[view]}</h3>
-            <Button
-              type='button'
-              className='-mr-2 rounded-md bg-white text-gray-400 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2'
-              onClick={() => {
-                setView(null);
-              }}
-            >
-              <span className='sr-only'>Close</span>
-              <XMarkIcon className='h-5 w-5' aria-hidden='true' />
-            </Button>
+            {/*<Button*/}
+            {/*  type='button'*/}
+            {/*  className='-mr-2 rounded-md bg-white text-gray-400 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2'*/}
+            {/*  onClick={() => {*/}
+            {/*    setView(null);*/}
+            {/*  }}*/}
+            {/*>*/}
+            {/*  <span className='sr-only'>Close</span>*/}
+            {/*  <XMarkIcon className='h-5 w-5' aria-hidden='true' />*/}
+            {/*</Button>*/}
           </div>
           <div className={'py-0 px-4'}>
             {view === 'settings' && Settings ? (

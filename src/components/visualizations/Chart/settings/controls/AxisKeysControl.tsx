@@ -65,6 +65,7 @@ export const AxisKeysControl: React.FC<{
       <MetricLabelIcon
         size={'xs'}
         propertyName={item.value}
+        withBorder
         colorScale={
           (axis === AxisAssignment.Y ? columnColorScale : defaultColorScale) || defaultColorScale
         }
@@ -76,11 +77,16 @@ export const AxisKeysControl: React.FC<{
     <Select
       wFull
       multiple
+      color={'neutral'}
+      buttonProps={{ noBorder: true }}
       label={(selectedItems, { open }) =>
         selectedItems?.length ? (
           <div className={'flex flex-wrap items-center [&_*]:overflow-visible gap-x-1.5 gap-y-0.5'}>
             {selectedItems.map((item, i) => (
-              <span key={item.id} className={'inline-flex items-center truncate [&_*]:truncate'}>
+              <span
+                key={item.id}
+                className={'inline-flex items-center truncate [&_*]:truncate font-medium'}
+              >
                 <span className={'no-wrap inline-flex items-center gap-x-[7px]'}>
                   {item.icon} {item.label}
                 </span>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Checkbox } from '#/packages/ui';
+import { AxisSettingsCheckbox } from '#/src/components/visualizations/Chart/settings/AxisSettingsCheckbox';
 import {
   AxisDecl,
   AxisDeclSettingsControlConfig
@@ -26,9 +26,12 @@ export const AxisRelativeControl: React.FC<{
   const { relative } = modelValue[AxisAssignment.Y][0];
 
   return (
-    <Checkbox
+    <AxisSettingsCheckbox
       size={'sm'}
-      color={'tertiary'}
+      tip={[
+        'Adjust the chart to display each segment as a percentage of the total values for each group.',
+        'This allows for easy comparison of the relative contributions of different metrics within each group, making it easier to see the distribution of metrics as percentages.'
+      ]}
       isSelected={relative}
       onChange={(val) =>
         settingsModel.handleAxisSettingsChange(AxisAssignment.Y, 0, {
@@ -36,7 +39,7 @@ export const AxisRelativeControl: React.FC<{
         })
       }
     >
-      Normalize to 100% view
-    </Checkbox>
+      Show as percentages
+    </AxisSettingsCheckbox>
   );
 };

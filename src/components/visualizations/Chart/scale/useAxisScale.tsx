@@ -8,7 +8,12 @@ import { useModelFields } from '#/src/hooks/useModelFields';
 import { FieldRenderFormat } from '#/src/types/ModelField';
 import { formatValueShort } from '#/src/utils/format/formatValueShort';
 
-export const useAxisScale = (props) => {
+export const useAxisScale = (props: {
+  key: string;
+  relative: boolean;
+  scale: AnyYScale;
+  scaleType: 'linear' | 'log';
+}) => {
   const { relative, scale, scaleType, key } = props;
   const { adsAccountId, currency } = useContext(ChartContext);
   const { modelFieldsMap } = useModelFields(adsAccountId);
@@ -46,6 +51,12 @@ export const useAxisScale = (props) => {
     },
     [key, modelFieldsMap, currency, relative]
   );
+
+  console.log({
+    relative,
+    scaleType,
+    tickValues: relative && scaleType === 'log' ? relativeLogTickValues : undefined
+  });
 
   return {
     scale: finalScale,

@@ -110,6 +110,10 @@ export const BarChartContent = React.memo(
     const defLeftAxisKeyGroup = useDeferredValue(leftAxisKeyGroup);
     const defRightAxisKeyGroup = useDeferredValue(rightAxisKeyGroup);
 
+    console.log({
+      defLeftAxisKeyGroup
+    });
+
     const {
       scale: leftAxisScale,
       tickValues: leftAxisTickValues,
@@ -117,8 +121,8 @@ export const BarChartContent = React.memo(
     } = useAxisScale({
       key: !showPlaceholder && defLeftAxisKeyGroup?.keys?.[0],
       scale: yScale[defLeftAxisKeyGroup?.keys?.[0]],
-      saleType: settingsModel?.modelValue[AxisAssignment.Y][0].scale,
-      relative: defLeftAxisKeyGroup.relative
+      scaleType: defLeftAxisKeyGroup?.scale,
+      relative: defLeftAxisKeyGroup?.relative
     });
 
     const {
@@ -128,8 +132,8 @@ export const BarChartContent = React.memo(
     } = useAxisScale({
       key: !showPlaceholder && defRightAxisKeyGroup?.keys?.[0],
       scale: yScale[defRightAxisKeyGroup?.keys?.[0]],
-      saleType: settingsModel?.modelValue[AxisAssignment.Y][1].scale,
-      relative: defLeftAxisKeyGroup.relative
+      scaleType: defLeftAxisKeyGroup?.scale,
+      relative: defLeftAxisKeyGroup?.relative
     });
 
     return (

@@ -18,10 +18,13 @@ export const AxesSettings: React.FC<{
 
   return (
     <div className={'divide-y space-y-4'}>
-      <div className={'flex flex-col gap-y-3 mt-4 items-start'}>
-        <AxisRelativeControl settingsModel={settingsModel} />
-        {/*<AxisThumbnailsControl settingsModel={settingsModel} />*/}
-      </div>
+      <AxisSettingsFormField label={'General'}>
+        <div className={'flex flex-col gap-y-2'}>
+          <AxisScaleControl settingsModel={settingsModel} />
+          <AxisRelativeControl settingsModel={settingsModel} />
+          <AxisThumbnailsControl settingsModel={settingsModel} />
+        </div>
+      </AxisSettingsFormField>
       {[AxisAssignment.Y, AxisAssignment.X].map((axis) => {
         const axisDecl = settingsModel.config.axes[axis];
 
@@ -46,6 +49,18 @@ export const AxesSettings: React.FC<{
   );
 };
 
+const AxisSettingsFormField = (props) => {
+  const { label, className, ...rest } = props;
+
+  return (
+    <FormField
+      label={<span className={'text-xs font-semibold text-gray-500 tracking-wide'}>{label}</span>}
+      className={classNames('pt-3 gap-y-3', className)}
+      {...rest}
+    />
+  );
+};
+
 export const AxisSettingsSection: React.FC<{
   axis: AxisAssignment;
   type: AxisAssignmentGroup;
@@ -60,13 +75,9 @@ export const AxisSettingsSection: React.FC<{
     return null;
   }
   return (
-    <FormField
-      label={
-        <span className={'text-xs font-semibold text-gray-500'}>
-          {settingsModel.config.axes[axis].sideLabels?.[type]}
-        </span>
-      }
-      className={classNames('pt-3 gap-y-3', className)}
+    <AxisSettingsFormField
+      label={settingsModel.config.axes[axis].sideLabels?.[type]}
+      className={className}
     >
       <div className={'space-y-3 flex flex-col flex-1 items-start'}>
         <AxisKeysControl
@@ -76,10 +87,8 @@ export const AxisSettingsSection: React.FC<{
           columnColorScale={columnColorScale}
           rowColorScale={rowColorScale}
         />
-        <AxisScaleControl axis={axis} type={type} settingsModel={settingsModel} />
-        <AxisThumbnailsControl axis={axis} type={type} settingsModel={settingsModel} />
         <AxisGridlinesControl axis={axis} type={type} settingsModel={settingsModel} />
       </div>
-    </FormField>
+    </AxisSettingsFormField>
   );
 };

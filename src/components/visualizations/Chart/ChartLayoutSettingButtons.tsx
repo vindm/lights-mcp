@@ -23,7 +23,7 @@ export const ChartLayoutSettingButtons: React.FC<{
             color={'secondary'}
             weight={view === 'settings' ? 'solid' : 'outline'}
             isActive={view === 'settings'}
-            icon={AdjustmentsHorizontalIcon}
+            icon={Cog8ToothIcon}
             onClick={() =>
               setView((prev) => (prev === SideScreen.SETTINGS ? null : SideScreen.SETTINGS))
             }

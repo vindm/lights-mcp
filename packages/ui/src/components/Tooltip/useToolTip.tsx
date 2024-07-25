@@ -5,7 +5,7 @@ export type TooltipConfigProps = TooltipProps & { id?: string; content: React.Re
 
 export const composeTooltipRenderProps = (props: {
   id: string;
-  tip?: React.ReactNode | Partial<TooltipConfigProps>;
+  tip?: React.ReactNode | React.ReactNode[] | Partial<TooltipConfigProps>;
   tipProps?: Partial<TooltipConfigProps>;
 }): TooltipConfigProps | null => {
   const { tip, tipProps, id } = props;
@@ -13,9 +13,19 @@ export const composeTooltipRenderProps = (props: {
   return tip
     ? {
         id,
-        ...((typeof tip === 'object' && tip?.content
+        ...(typeof tip === 'object' && tip?.content
           ? tip
-          : { content: tip }) as TooltipConfigProps),
+          : ({
+              content: Array.isArray(tip) ? (
+                <>
+                  {tip.map((p, i) => (
+                    <p key={i}>{p}</p>
+                  ))}
+                </>
+              ) : (
+                tip
+              )
+            } as TooltipConfigProps)),
         ...(tipProps || {})
       }
     : null;

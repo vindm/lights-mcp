@@ -51,21 +51,19 @@ export const visualizationConfigs: Partial<Record<ChartType, VisualizationConfig
         min: 0,
         max: 8,
         sides: [0, 1],
-        sideLabels: ['Metrics axis 1', 'Metrics axis 2'],
+        sideLabels: ['Y axis (left side)', 'Y axis (right side)'],
         defaultColumns: ['spend', 'clicks', 'reach']
       },
       [AxisAssignment.X]: {
         settings: {
-          keys: {
-            value: 'Ad Group'
-          },
+          keys: false,
           gridlines: true,
           thumbnails: true
         },
         min: 1,
         max: 1,
         sides: [0],
-        sideLabels: ['Dimensions axis']
+        sideLabels: ['X axis']
       },
       [AxisAssignment.SERIES]: {
         min: 0,
@@ -90,21 +88,19 @@ export const visualizationConfigs: Partial<Record<ChartType, VisualizationConfig
         min: 0,
         max: 8,
         sides: [0, 1],
-        sideLabels: ['Metrics axis 1', 'Metrics axis 2'],
+        sideLabels: ['Y axis (left side)', 'Y axis (right side)'],
         defaultColumns: ['spend', 'clicks', 'reach']
       },
       [AxisAssignment.X]: {
         settings: {
-          keys: {
-            value: 'Ad Group'
-          },
+          keys: false,
           gridlines: true,
           thumbnails: true
         },
         min: 1,
         max: 1,
         sides: [0],
-        sideLabels: ['Dimensions axis']
+        sideLabels: ['X axis']
       },
       [AxisAssignment.SERIES]: {
         min: 0,
@@ -128,28 +124,25 @@ export const visualizationConfigs: Partial<Record<ChartType, VisualizationConfig
         min: 0,
         max: 1,
         sides: [0],
-        sideLabels: ['Metrics axis'],
+        sideLabels: ['Y axis'],
         defaultColumns: ['spend']
       },
       [AxisAssignment.X]: {
         settings: {
-          keys: {
-            value: ['Date Start', 'Ad Group']
-          },
+          keys: false,
           gridlines: true,
           thumbnails: true
         },
         min: 1,
         max: 1,
         sides: [0],
-        sideLabels: ['Dimensions axis'],
+        sideLabels: ['X axis'],
         requiredColumns: ['dateStart']
       },
       [AxisAssignment.SERIES]: {
         settings: false,
         min: 1,
         sides: [0],
-        sideLabels: ['Series axis'],
         requiredColumns: ['countAdId']
       }
     }
@@ -170,21 +163,19 @@ export const visualizationConfigs: Partial<Record<ChartType, VisualizationConfig
         min: 0,
         max: 1,
         sides: [0],
-        sideLabels: ['Metrics axis'],
+        sideLabels: ['Y axis'],
         defaultColumns: ['spend']
       },
       [AxisAssignment.X]: {
         settings: {
-          keys: {
-            value: ['Date Start', 'Ad Group']
-          },
+          keys: false,
           gridlines: true,
           thumbnails: true
         },
         min: 1,
         max: 1,
         sides: [0],
-        sideLabels: ['Dimensions axis'],
+        sideLabels: ['X axis'],
         requiredColumns: ['dateStart']
       },
       [AxisAssignment.SERIES]: {

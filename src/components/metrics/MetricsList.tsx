@@ -151,15 +151,17 @@ export const MetricLabelIcon: React.FC<{
   size?: MetricsListItem['size'];
   propertyName: ModelField['propertyName'];
   colorScale?: (key: string) => string;
+  withBorder?: boolean;
   className?: string;
 }> = (props) => {
-  const { size = 'md', propertyName, colorScale, className } = props;
+  const { size = 'md', propertyName, colorScale, withBorder, className } = props;
 
   return colorScale ? (
     <div
       className={classNames(
         'inline-block rounded-full transition-all duration-300 delay-50 shrink-0 ',
         `bg-${colorScale(propertyName)}`,
+        withBorder ? `border border-black/10` : '',
         {
           'w-2 h-2': size === 'xs',
           'w-3 h-3': size === 'sm',

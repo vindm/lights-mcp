@@ -1,5 +1,5 @@
 import React from 'react';
-import { Checkbox } from '#/packages/ui';
+import { AxisSettingsCheckbox } from '#/src/components/visualizations/Chart/settings/AxisSettingsCheckbox';
 import {
   AxisDecl,
   AxisDeclSettingsControlConfig
@@ -31,9 +31,12 @@ export const AxisScaleControl: React.FC<{
   const { keys = [], scale } = modelValue[axis][type];
 
   return (
-    <Checkbox
+    <AxisSettingsCheckbox
       size={'sm'}
-      color={'tertiary'}
+      tip={[
+        "Change the chart's scale to logarithmic, which is useful for visualizing data with a wide range of values.",
+        'This helps in better understanding the relative differences between smaller and larger values.'
+      ]}
       isSelected={scale === AxisScaleType.LOG}
       isDisabled={!settingDecl?.keys?.value && !keys.length}
       onChange={(val) => {
@@ -43,6 +46,6 @@ export const AxisScaleControl: React.FC<{
       }}
     >
       Use logarithmic scale
-    </Checkbox>
+    </AxisSettingsCheckbox>
   );
 };

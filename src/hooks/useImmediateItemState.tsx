@@ -1,12 +1,12 @@
 import { useEffect, useState, useTransition } from 'react';
 
 export const useImmediateItemState = <T extends any | undefined>(
-  initialState: T,
+  initialState: T | undefined,
   onChange: (state: T) => void
-): [T, (state: T) => void] => {
+): [T | undefined, (state: T) => void] => {
   const [_, startTransition] = useTransition();
 
-  const [selected, setSelected] = useState<T>(initialState);
+  const [selected, setSelected] = useState<T | undefined>(initialState);
 
   const handleChange = (state: T) => {
     setSelected(state);

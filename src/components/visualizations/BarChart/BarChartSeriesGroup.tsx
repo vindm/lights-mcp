@@ -1,12 +1,14 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useCallback, useContext } from 'react';
 import { BarGroupOverlay } from '#/src/components/visualizations/BarChart/BarGroupOverlay';
-import { BarLabel } from '#/src/components/visualizations/BarChart/MotionBar';
+import { MotionBarLabel } from '#/src/components/visualizations/BarChart/MotionBarLabel';
 import { StackedBars } from '#/src/components/visualizations/BarChart/MotionBarStack';
 import { BarGroup, BarStack } from '#/src/components/visualizations/BarChart/series/types';
 import { getFieldLabel } from '#/src/components/visualizations/BarChart/utils';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { useModelFields } from '#/src/hooks/useModelFields';
+
+const minBarWidthForLabel = 28;
 
 export const BarChartSeriesGroup: React.FC<
   React.ComponentProps<'g'> & {
@@ -90,25 +92,35 @@ export const BarChartSeriesGroup: React.FC<
       <AnimatePresence>
         {showPlaceholder
           ? null
-          : barGroup.barStacks.map((stack) => (
-              <BarLabel
-                key={`${barGroup.index}-${stack.index}-label`}
-                x={stack.x}
-                y={height - top - stack.height}
-                width={stack.width}
-                opacity={
-                  (
-                    !focusedXAxisKey
-                      ? stack.width > 30
-                      : stack.bars.some((bar) => focusedXAxisKey === bar.key)
-                  )
+          : barGroup.barStacks.map((stack) => {
+              const focusedStack = stack.bars.some((bar) => focusedXAxisKey === bar.key);
+
+              const opacity = !focusedXAxisKey
+                ? stack.width > minBarWidthForLabel
+                  ? 1
+                  : 0
+                : selected
+                  ? stack.width > minBarWidthForLabel
                     ? 1
-                    : 0
-                }
-              >
-                {getStackLabel(stack)}
-              </BarLabel>
-            ))}
+                    : focusedStack
+                      ? 1
+                      : 0
+                  : focusedStack
+                    ? 0.7
+                    : 0;
+
+              return (
+                <MotionBarLabel
+                  key={`${barGroup.xKey}-${stack.key}-label`}
+                  x={stack.x}
+                  y={height - top - stack.height}
+                  width={stack.width}
+                  opacity={opacity}
+                >
+                  {getStackLabel(stack)}
+                </MotionBarLabel>
+              );
+            })}
       </AnimatePresence>
     </g>
   );
