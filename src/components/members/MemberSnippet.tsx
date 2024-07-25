@@ -80,6 +80,7 @@ export const MemberSnippet: React.FC<{
       <div className={'flex flex-1 shrink-1 py-4 px-5 items-center truncate min-w-56 min-h-[70px]'}>
         <User user={user} isLoading={isLoading} />
         <Dropdown
+          data-test-id={'sm-action-btn'}
           size={'md'}
           type={'menu'}
           color={'neutral'}
@@ -123,6 +124,7 @@ export const MemberSnippet: React.FC<{
               type={'menu'}
               color={'neutral'}
               weight={'ghost'}
+              data-test-id={'action-btn'}
               buttonProps={{ noBorder: true, className: 'max-sm:hidden' }}
               icon={EllipsisHorizontalIcon}
             >
