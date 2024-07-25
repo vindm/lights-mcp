@@ -55,11 +55,13 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
           separator: null,
           items: [
             {
+              id: 'create-workspace',
               icon: <PlusIcon className='h-4 w-4 text-gray-400 group-hover:text-gray-500' />,
               label: 'Create workspace',
               onClick: () => setCreateWorkspaceModalOpen(true)
             },
             {
+              id: 'sign-out',
               icon: (
                 <ArrowRightOnRectangleIcon className='h-4 w-4 text-gray-400 group-hover:text-gray-500' />
               ),
@@ -79,6 +81,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
       <CreateWorkspaceModal show={createWorkspaceModalOpen} setOpen={setCreateWorkspaceModalOpen} />
       <Dropdown
         {...rest}
+        buttonProps={{ 'data-test-id': 'user-menu-btn' }}
         withChevron
         type={'menu'}
         color={'tertiary'}
