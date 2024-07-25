@@ -108,6 +108,7 @@
     "@testing-library/react": "^14.1.2",
     "@types/jest": "^29.5.11",
     "@types/lodash.isequal": "^4.5.8",
+    "@types/lodash.throttle": "^4.1.9",
     "@types/node": "^20.11.5",
     "@types/react": "^18.0.28",
     "@types/react-copy-to-clipboard": "^5.0.6",
@@ -173,9 +174,5 @@
       "eslint --fix",
       "prettier --write"
     ]
-  },
-  "resolutions": {
-    "wrap-ansi": "7.0.0",
-    "string-width": "4.2.3"
   }
 }
