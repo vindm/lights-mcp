@@ -57,14 +57,14 @@ export class BaseSteps {
 
   // verifications
   async shouldHaveH1Label(label: string) {
-    await this.page.isVisible(this.basePage.h1labelLocator, { timeout: config.defaultTimeout });
+    await this.page.isVisible(this.basePage.h1labelLocator, { timeout: config.defaultActionTimeout });
     await this.waitForTextChange(this.basePage.h1labelLocator, label)
     const actualLabel = await this.page.textContent(this.basePage.h1labelLocator);
     expect(actualLabel).toEqual(label);
   }
 
   async shouldHaveH2Label(label: string) {
-    await this.page.isVisible(this.basePage.h2labelLocator, { timeout: config.defaultTimeout });
+    await this.page.isVisible(this.basePage.h2labelLocator, { timeout: config.defaultActionTimeout });
     await this.waitForTextChange(this.basePage.h2labelLocator, label)
     const actualLabel = await this.page.textContent(this.basePage.h2labelLocator);
     expect(actualLabel).toEqual(label);
@@ -72,9 +72,9 @@ export class BaseSteps {
 
   async waitUntilLoadingSpinnerIsDisplayed(displayed: boolean = true) {
     if (displayed){
-      await this.page.isVisible(this.basePage.loadingSpinner, { timeout: config.defaultTimeout });
+      await this.page.isVisible(this.basePage.loadingSpinner, { timeout: config.defaultActionTimeout });
     }else {
-      await this.page.isHidden(this.basePage.loadingSpinner, { timeout: config.defaultTimeout });
+      await this.page.isHidden(this.basePage.loadingSpinner, { timeout: config.defaultActionTimeout });
     }
   }
 
@@ -109,7 +109,7 @@ export class BaseSteps {
   }
 
   async waitForTextChange(locator: string, expectedText: string): Promise<boolean> {
-    const timeout = config.defaultTimeout;
+    const timeout = config.defaultNavigationTimeout;
     const delay = 500; // 0.5 seconds
   
     for (let timeWaited = 0; timeWaited < timeout; timeWaited+=delay) {

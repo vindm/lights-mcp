@@ -9,7 +9,9 @@ export const config = {
   mailgunAPIKey: `${process.env.MAILGUN_API_KEY}`,
   mailgunDomain: 'email.superads.ai',
 
-  defaultTimeout: 60000,
+  defaultActionTimeout: 20000,
+  defaultNavigationTimeout: 30000,
+  defaultTestTime: 360000,
   headless: true,
   rerunTimes: 0
 };

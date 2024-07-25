@@ -1,13 +1,10 @@
 import { Page } from '@playwright/test';
-import { config } from '../utils/config';
 
 export class BasePage {
   protected page: Page;
-  protected timeout: number;
 
   constructor(page: Page) {
     this.page = page;
-    this.timeout = config.defaultTimeout;
   }
   // locators
   
