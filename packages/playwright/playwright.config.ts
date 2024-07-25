@@ -3,9 +3,11 @@ import { config } from './src/utils/config';
 
 export default defineConfig({
   testDir: './src/tests',
-  timeout: config.defaultTimeout,
+  timeout: config.defaultTestTime,
   retries: config.rerunTimes,
   use: {
+    actionTimeout: config.defaultActionTimeout, 
+    navigationTimeout: config.defaultNavigationTimeout, 
     headless: config.headless,
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
