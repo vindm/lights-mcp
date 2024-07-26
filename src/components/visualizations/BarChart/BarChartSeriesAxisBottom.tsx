@@ -296,7 +296,6 @@ const SeriesTick = React.memo(
               width={104}
               height={xBandwidth * Math.cos((Math.PI / 180) * 45)}
               fill={'none'}
-              // className={'fill-black/10'}
             />
           ) : null}
         </g>

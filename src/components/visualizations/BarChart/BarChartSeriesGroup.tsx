@@ -108,21 +108,6 @@ export const BarChartSeriesGroup: React.FC<
               opacity = selected ? 1 : 0.75;
             }
 
-            // const opacity =
-            //   !focusedXAxisKey && !selected
-            //     ? stack.width > minBarWidthForLabel
-            //       ? 1
-            //       : 0
-            //     : selected
-            //       ? stack.width > minBarWidthForLabel
-            //         ? 1
-            //         : focusedStack
-            //           ? 1
-            //           : 0
-            //       : focusedStack
-            //         ? 0.7
-            //         : 0;
-
             return (
               <MotionBarLabel
                 key={`${barGroup.xKey}-${stack.key}-label`}

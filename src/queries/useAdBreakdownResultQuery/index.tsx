@@ -2,7 +2,6 @@ import { UseQueryResult, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AxiosError } from 'axios';
 import isEqual from 'lodash.isequal';
 import { useEffect, useMemo, useRef } from 'react';
-import { useWhyDidYouUpdate } from '#/packages/ui';
 import httpClient from '#/src/api/backendHttpClient';
 import { compileRequestParams } from '#/src/hooks/AdBreakdownModel/utils/compileRequestParams';
 import { getContentItemByPublicKeyQueryKey } from '#/src/queries/useContentItemByPublicKeyQuery';
@@ -72,15 +71,6 @@ export function useAdBreakdownResultQuery(
       ? getAdBreakdownResultQueryKeyByPublicKey(id, requestData)
       : getAdBreakdownResultQueryKey(id, requestData);
   }, [opts?.public, id, requestData]);
-
-  useWhyDidYouUpdate(
-    `useAdBreakdownResultQuery-${selectedChart}-${enabled ? 'enabled' : 'disabled'}`,
-    {
-      enabled,
-      queryKey,
-      requestData
-    }
-  );
 
   const query = useQuery<
     AdBreakdownResult,

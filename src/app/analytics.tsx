@@ -8,6 +8,7 @@ import cookie from 'js-cookie';
 import { usePathname, useSearchParams } from 'next/navigation';
 import React, { Suspense, createContext, useCallback, useEffect, useMemo } from 'react';
 import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
+import { useWorkspaceQuery } from '#/src/queries/useWorkspaceQuery';
 
 interface AnalyticsClient extends AnalyticsBrowser {
   trackExperiment: (experimentName: string, enabled: boolean) => Promise<any>;
@@ -105,7 +106,7 @@ function AnalyticsPageListener(props: { analytics: AnalyticsClient; workspaceId:
   const analytics = props.analytics;
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  // const { data: workspace } = useWorkspaceQuery(props.workspaceId, {});
+  const { data: workspace } = useWorkspaceQuery(props.workspaceId, {});
 
   useEffect(() => {
     analytics?.page('Superads app', 'Page', {
@@ -113,11 +114,11 @@ function AnalyticsPageListener(props: { analytics: AnalyticsClient; workspaceId:
     });
   }, [analytics, pathname, searchParams]);
 
-  // useEffect(() => {
-  //   if (workspace) {
-  //     analytics.group(workspace.id, { name: workspace.name, website: workspace.website });
-  //   }
-  // }, [analytics, workspace]);
+  useEffect(() => {
+    if (workspace) {
+      analytics.group(workspace.id, { name: workspace.name, website: workspace.website });
+    }
+  }, [analytics, workspace]);
 
   return null;
 }

@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef } from 'react';
+import React from 'react';
 import { AdBreakdownTable } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTable';
 import { BarChart } from '#/src/components/visualizations/BarChart/BarChart';
 import { BarChartStacked } from '#/src/components/visualizations/BarChart/BarChartStacked';
@@ -6,48 +6,10 @@ import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { GalleryChart } from '#/src/components/visualizations/GalleryChart/GalleryChart';
 import { LineChart } from '#/src/components/visualizations/LineChart/LineChart';
 import { LineChartStacked } from '#/src/components/visualizations/LineChart/LineChartStacked';
-import { UseSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
+import { useSelectedColumns } from '#/src/components/visualizations/useSelectedColumnsState';
 import { useTableData } from '#/src/components/visualizations/useTableData';
-import {
-  getLimitedVisualizationColumns,
-  getLimitedVisualizationConfigColumns
-} from '#/src/hooks/AdBreakdownModel/visualization/columns/getVisualizationColumns';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import { AdBreakdownSpecsColumn, AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
-
-const useModelSelectedColumns = (props: { model: AdBreakdownModel }): UseSelectedColumnsState => {
-  const { model } = props;
-  const { modelData } = model;
-
-  const selectedColumns = useMemo(
-    () =>
-      getLimitedVisualizationColumns(
-        modelData,
-        AxisAssignment.Y,
-        modelData.config.selectedVisualization
-      ).map((column) => column.propertyName),
-    [modelData.visualization.columns, modelData.config.selectedVisualization]
-  );
-
-  const setSelectedColumns = useCallback(
-    (
-      selectedColumns:
-        | (AdBreakdownSpecsColumn | string)[]
-        | ((columns: (AdBreakdownSpecsColumn | string)[]) => (AdBreakdownSpecsColumn | string)[])
-    ) => {
-      model.setVisualizationColumns(
-        typeof selectedColumns === 'function'
-          ? (prev) => selectedColumns(prev.map((c) => c.propertyName))
-          : selectedColumns,
-        AxisAssignment.Y
-      );
-    },
-    [model.setVisualizationColumns]
-  );
-
-  return [selectedColumns, setSelectedColumns];
-};
 
 export const ReportVisualizations: React.FC<{
   id: string;
@@ -77,11 +39,9 @@ export const ReportVisualizations: React.FC<{
     disabled
   });
 
-  const [selectedColumns, setSelectedColumns] = useModelSelectedColumns({ model });
+  const [selectedColumns, setSelectedColumns] = useSelectedColumns({ model });
 
   const isEmpty = !data?.result?.length;
-
-  const defWidth = width;
 
   return (
     <div>
@@ -90,7 +50,7 @@ export const ReportVisualizations: React.FC<{
           id={`${id}-${model.modelData.config.breakdown}`}
           model={model}
           data={data}
-          width={defWidth}
+          width={width}
           height={height}
           isDataEmpty={isEmpty}
           isDataError={isError}
@@ -111,7 +71,7 @@ export const ReportVisualizations: React.FC<{
           id={`${id}-${model.modelData.config.breakdown}`}
           model={model}
           data={data}
-          width={defWidth}
+          width={width}
           disabled={disabled}
           isError={isError}
           isLoading={isLoading}

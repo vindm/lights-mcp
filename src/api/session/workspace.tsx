@@ -31,7 +31,7 @@ export async function getSessionWorkspace(queryClient: QueryClient) {
         // workspace data
         queryClient.fetchQuery<Workspace, DefaultError, Workspace, WorkspaceQueryKey>({
           queryKey: getWorkspaceQueryKey(workspaceId),
-          queryFn: ({ queryKey }) => serverFetch(getWorkspaceQueryUrl(queryKey[0]))
+          queryFn: ({ queryKey }) => serverFetch(getWorkspaceQueryUrl(queryKey[1]))
         }),
       // workspaces data
       queryClient.fetchQuery<Workspace[], DefaultError, Workspace[], WorkspacesQueryKey>({
@@ -43,14 +43,6 @@ export async function getSessionWorkspace(queryClient: QueryClient) {
     console.error('[ERROR] Failed to fetch server session data');
     res = [];
   }
-
-  console.log('getSessionWorkspace after');
-  console.dir(
-    queryClient
-      .getQueryCache()
-      .getAll()
-      .map((o) => [o.state.status, o])
-  );
 
   const [workspace, workspaces] = res as [
     Workspace | null | undefined,

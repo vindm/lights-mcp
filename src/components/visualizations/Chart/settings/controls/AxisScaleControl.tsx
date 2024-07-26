@@ -25,7 +25,7 @@ export const AxisScaleControl: React.FC<{
     return null;
   }
 
-  const { keys = [], scale } = modelValue[axis][type];
+  const { scale } = modelValue[axis][type];
 
   return (
     <AxisSettingsCheckbox
@@ -35,7 +35,6 @@ export const AxisScaleControl: React.FC<{
         'This helps in better understanding the relative differences between smaller and larger values.'
       ]}
       isSelected={scale === AxisScaleType.LOG}
-      // isDisabled={!settingDecl?.keys?.value && !keys.length}
       onChange={(val) => {
         settingsModel.handleAxisSettingsChange(axis, type, {
           scale: val ? AxisScaleType.LOG : AxisScaleType.LINEAR

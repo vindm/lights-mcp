@@ -1,4 +1,3 @@
-import { AnimatePresence, motion } from 'framer-motion';
 import React from 'react';
 import { classNames } from '#/packages/ui';
 import { MetricLabelIcon } from '#/src/components/metrics/MetricsList';
@@ -64,28 +63,22 @@ export const ChartYAxisLabel: React.FC<{
           ))}
         </div>
       ) : null}
-      <AnimatePresence>
-        {labelItems?.length ? (
-          <motion.div
-            // initial={{ opacity: 0 }}
-            // animate={{ opacity: !focusedXAxisKey || focusedField ? 1 : 0.5 }}
-            // exit={{ opacity: 0 }}
-            // transition={{ duration: 0.5, delay: 0.3 }}
-            className={classNames(
-              `truncate group-hover/header:w-fit group-hover/header:${type === 0 ? 'ml-2' : 'mr-2'} group-hover/header:opacity-100`
-            )}
-          >
-            <span>
-              {[
-                ...shownItems.reduce<string[]>((acc, field) => [...acc, field.name], []),
-                hiddenItems.length ? `and ${hiddenItems.length} more` : ''
-              ]
-                .filter(Boolean)
-                .join(', ')}
-            </span>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+      {labelItems?.length ? (
+        <div
+          className={classNames(
+            `truncate group-hover/header:w-fit group-hover/header:${type === 0 ? 'ml-2' : 'mr-2'} group-hover/header:opacity-100`
+          )}
+        >
+          <span>
+            {[
+              ...shownItems.reduce<string[]>((acc, field) => [...acc, field.name], []),
+              hiddenItems.length ? `and ${hiddenItems.length} more` : ''
+            ]
+              .filter(Boolean)
+              .join(', ')}
+          </span>
+        </div>
+      ) : null}
     </div>
   );
 };

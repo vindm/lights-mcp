@@ -1,6 +1,5 @@
-import { XMarkIcon } from '@heroicons/react/24/outline';
 import React, { Dispatch, SetStateAction } from 'react';
-import { Button, classNames, useWhyDidYouUpdate } from '#/packages/ui';
+import { classNames } from '#/packages/ui';
 import { ChartSwitcher } from '#/src/components/visualizations/Chart/ChartSwitcher';
 import { SideScreen } from '#/src/components/visualizations/Chart/types';
 import { ColorScale } from '#/src/components/visualizations/utils';
@@ -33,8 +32,6 @@ export const ChartLayoutSettings: React.FC<{
     setChartType
   } = props;
 
-  useWhyDidYouUpdate('ChartLayoutSettings', props);
-
   return (
     <div
       className={classNames(
@@ -48,16 +45,6 @@ export const ChartLayoutSettings: React.FC<{
         <div className={'divide-y pb-4'}>
           <div className={'flex w-full justify-between items-center py-4 px-4'}>
             <h3 className={'text-sm font-semibold'}>{titles[view]}</h3>
-            {/*<Button*/}
-            {/*  type='button'*/}
-            {/*  className='-mr-2 rounded-md bg-white text-gray-400 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2'*/}
-            {/*  onClick={() => {*/}
-            {/*    setView(null);*/}
-            {/*  }}*/}
-            {/*>*/}
-            {/*  <span className='sr-only'>Close</span>*/}
-            {/*  <XMarkIcon className='h-5 w-5' aria-hidden='true' />*/}
-            {/*</Button>*/}
           </div>
           <div className={'py-0 px-4'}>
             {view === 'settings' && Settings ? (

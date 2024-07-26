@@ -45,8 +45,6 @@ export const BarChartTooltip: React.FC<{
   const breakDown = data[barGroup?.index]?.[xKey];
   const breakdownField = modelFieldsMap?.get(xKey);
 
-  const defFocusedKey = focusedKey;
-
   const items = useMemo(
     () =>
       barGroup?.barStacks
@@ -57,12 +55,12 @@ export const BarChartTooltip: React.FC<{
           value: bar.value,
           children: (
             <AnimatePresence>
-              {arr.length < 3 || defFocusedKey === bar.key ? (
+              {arr.length < 3 || focusedKey === bar.key ? (
                 <Summary
                   bar={bar}
                   collapsible={arr.length >= 3}
                   field={modelFieldsMap?.get(bar.key)}
-                  focusedKey={defFocusedKey}
+                  focusedKey={focusedKey}
                   diffFromTotal={barGroup.summary.totals[bar.key]}
                   diffFromAverage={barGroup.summary.averages[bar.key]}
                 />
@@ -70,7 +68,7 @@ export const BarChartTooltip: React.FC<{
             </AnimatePresence>
           )
         })),
-    [barGroup, modelFieldsMap, defFocusedKey]
+    [barGroup, modelFieldsMap, focusedKey]
   );
 
   return (
@@ -92,7 +90,7 @@ export const BarChartTooltip: React.FC<{
         className={'-mt-2 -mb-3 [&>*:first-child]:pt-2 [&>*:last-child]:pb-2'}
         items={items}
         size={'xs'}
-        focusedKey={defFocusedKey}
+        focusedKey={focusedKey}
         adsAccountId={adsAccountId}
         colorScale={colorScale}
       />
