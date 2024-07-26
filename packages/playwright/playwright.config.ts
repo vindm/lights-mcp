@@ -5,6 +5,7 @@ export default defineConfig({
   testDir: './src/tests',
   timeout: config.defaultTestTime,
   retries: config.rerunTimes,
+  workers: config.parallelExecutions,
   use: {
     actionTimeout: config.defaultActionTimeout, 
     navigationTimeout: config.defaultNavigationTimeout, 
