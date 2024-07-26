@@ -28,7 +28,7 @@ import { ChartType } from '#/src/types/ChartType';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { getTimeBucketByRangeType } from '#/src/utils/date/getTimeBucketByRangeType';
 import { createColumn } from './utils/columns';
-import { getVisualizationColumns } from './visualization/columns/getVisualizationColumns';
+import { getVisualizationAxisColumns } from './visualization/columns/getVisualizationAxisColumns';
 
 export function createModel(
   setValue: Dispatch<SetStateAction<AdBreakdownSpecs>>,
@@ -149,7 +149,7 @@ export function createModel(
           axis: visualizationConfig.breakdownAxis,
           axisColumns: [
             createColumn(breakdown, visualizationConfig.breakdownAxis) as AdBreakdownSpecsColumn,
-            ...(getVisualizationColumns(
+            ...(getVisualizationAxisColumns(
               modelData.visualization.columns,
               visualizationConfig.breakdownAxis
             ).filter(
@@ -273,7 +273,7 @@ export function createModel(
         setVisualizationColumns(
           modelData,
           typeof axisColumns === 'function'
-            ? axisColumns(getVisualizationColumns(modelData.visualization.columns, axis))
+            ? axisColumns(getVisualizationAxisColumns(modelData.visualization.columns, axis))
             : axisColumns,
           axis,
           modelFieldsMap,

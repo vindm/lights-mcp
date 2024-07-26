@@ -6,7 +6,7 @@ import { getDimensionFields } from '#/src/components/filters/AdBreakdownFilter/u
 import { visualizationsConfig } from '#/src/config/visualizationsConfig';
 import { AD_ID_BY_PLATFORM } from '#/src/constants/Platform';
 import { createBaseColumn, createColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
-import { getVisualizationColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/getVisualizationColumns';
+import { getVisualizationAxisColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/getVisualizationAxisColumns';
 import { updateVisualizationColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/updateVisualizationColumns';
 import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import {
@@ -65,7 +65,7 @@ export const createDetailedBreakdownModelSpecs = (
     axis: visualizationConfig.breakdownAxis,
     axisColumns: [
       createColumn(nextBreakdown, visualizationConfig.breakdownAxis) as AdBreakdownSpecsColumn,
-      ...(getVisualizationColumns(
+      ...(getVisualizationAxisColumns(
         modelData.visualization.columns,
         visualizationConfig.breakdownAxis
       ).filter((column) => column.propertyName !== currentBreakdown) as AdBreakdownSpecsColumn[])

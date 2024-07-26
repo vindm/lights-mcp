@@ -1,5 +1,5 @@
 import { objectHash } from '#/packages/ui/src/utils/objectHash';
-import { getAllLimitedVisualizationColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/getVisualizationColumns';
+import { getAllLimitedVisualizationColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/getVisualizationAxisColumns';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 

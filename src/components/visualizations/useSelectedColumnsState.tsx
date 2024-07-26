@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import { getLimitedVisualizationColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/getVisualizationColumns';
+import { getLimitedVisualizationColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/getLimitedVisualizationAxisColumns';
 import {
   AdBreakdownModel,
   AdBreakdownSpecsColumn,

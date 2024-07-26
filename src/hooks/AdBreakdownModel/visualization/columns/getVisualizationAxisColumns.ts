@@ -6,27 +6,11 @@ import {
 } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 
-export const getVisualizationColumns = (
+export const getVisualizationAxisColumns = (
   columns: AdBreakdownSpecsColumn[],
   axis: AxisAssignment
 ) => {
   return (columns || []).filter((column) => column.axisAssignment === axis);
-};
-
-export const getLimitedVisualizationColumns = (
-  specs: AdBreakdownSpecs,
-  axis: AxisAssignment,
-  viz: ChartType = specs.config.selectedVisualization
-): AdBreakdownSpecsColumn[] => {
-  const axisColumns = getVisualizationColumns(specs.visualization.columns, axis);
-
-  const limitedAxisColumns = limitVisualizationColumns<AdBreakdownSpecsColumn>(
-    axisColumns,
-    viz,
-    axis
-  );
-
-  return limitedAxisColumns;
 };
 
 export const getLimitedVisualizationConfigColumns = (

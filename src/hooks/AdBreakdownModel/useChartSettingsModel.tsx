@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo } from 'react';
 import { VisualizationConfig, visualizationsConfig } from '#/src/config/visualizationsConfig';
-import { getVisualizationColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/getVisualizationColumns';
+import { getVisualizationAxisColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/getVisualizationAxisColumns';
 import { buildVisualizationConfig } from '#/src/hooks/AdBreakdownModel/visualization/config/buildVisualizationConfig';
 import { createAxisKeyOptions } from '#/src/hooks/AdBreakdownModel/visualization/config/createAxisKeyOptions';
 import { ModelFieldsMap } from '#/src/hooks/useModelFields';
@@ -27,20 +27,20 @@ export const useChartSettingsModel = (props: {
 
   const vizConfig = visualizationsConfig[selectedVisualization] as VisualizationConfig;
 
-  const yColumns = useMemo(() => getVisualizationColumns(columns, AxisAssignment.Y), [columns]);
+  const yColumns = useMemo(() => getVisualizationAxisColumns(columns, AxisAssignment.Y), [columns]);
   const yKeyOptions = useMemo(
     () => createAxisKeyOptions(yColumns, modelFieldsMap, vizConfig.axes[AxisAssignment.Y].max),
     [yColumns, modelFieldsMap, vizConfig]
   );
 
-  const xColumns = useMemo(() => getVisualizationColumns(columns, AxisAssignment.X), [columns]);
+  const xColumns = useMemo(() => getVisualizationAxisColumns(columns, AxisAssignment.X), [columns]);
   const xKeyOptions = useMemo(
     () => createAxisKeyOptions(xColumns, modelFieldsMap, vizConfig.axes[AxisAssignment.X].max),
     [xColumns, modelFieldsMap, vizConfig]
   );
 
   const seriesColumns = useMemo(
-    () => getVisualizationColumns(columns, AxisAssignment.SERIES),
+    () => getVisualizationAxisColumns(columns, AxisAssignment.SERIES),
     [columns]
   );
   const seriesKeyOptions = useMemo(
