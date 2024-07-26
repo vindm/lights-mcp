@@ -94,7 +94,7 @@ export const buildVisualizationConfig = <T extends AxisConfig[AxisAssignment]>(p
         keys,
         scale: groupConfig?.scale ?? AxisScaleType.LINEAR,
         relative: groupConfig?.relative ?? false,
-        guidelines: groupConfig?.guidelines ?? false,
+        guidelines: groupConfig?.guidelines ?? true,
         thumbnails: groupConfig?.thumbnails ?? true
       };
 
