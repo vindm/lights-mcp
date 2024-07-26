@@ -10,9 +10,6 @@ export class SignUpPage extends BasePage {
 
   public firstAndLastNameField = '#name';
   public enterCodeField = '#code';
-  public workspaceNameField = '#name';
-  public websiteField = '#website';
-
   
   // dynamic locators
 }

@@ -12,4 +12,8 @@ export const buttons = {
   Delete: 'Delete',
   Cancel: 'Cancel',
   Back: 'Back',
+  Workspaces: 'Workspaces',
+  AddWorkspace: 'Add workspace',
+  LeaveWorkspace: 'Leave workspace',
+  Leave: 'Leave',
 };

@@ -38,7 +38,7 @@ test.beforeEach(async ({page}) => {
   test.afterAll(async () => {
   });
 
-  test('Create login user', async () => {
+  test('Create loginUser and inviteUser', async () => {
     loginSteps.printPreviewURL();
     await loginSteps.clickOnUIButton(buttons.StartAFreeAccountHere);
     await signUpSteps.shouldHaveH2Label(labels.SignUp);
@@ -48,13 +48,24 @@ test.beforeEach(async ({page}) => {
       loginUser.userPassword
     );
     await signUpSteps.clickOnUIButton(buttons.CreateAccount);
-    const verificationCode = await loginSteps.getVerificationCode(loginUser.userEmail);
-
-    await signUpSteps.fillEmailVerificationCodeField(verificationCode);
+    const verificationCodeForLoginUser = await loginSteps.getVerificationCode(loginUser.userEmail);
+    await signUpSteps.fillEmailVerificationCodeField(verificationCodeForLoginUser);
     await signUpSteps.clickOnUIButton(buttons.Submit);
     await signUpSteps.fillCreateYourWorkspaceForm(loginUser.userWebsite, loginUser.userWorkspaceName);
     await signUpSteps.clickOnUIButton(buttons.Create);
-    await signUpSteps.singOut(loginUser.userWebsite);
+    await signUpSteps.singOut();
+
+    await loginSteps.clickOnUIButton(buttons.StartAFreeAccountHere);
+    await signUpSteps.shouldHaveH2Label(labels.SignUp);
+    await signUpSteps.fillSignUpForm(
+      inviteUser.userEmail,
+      inviteUser.userFirstName + " " + inviteUser.userLastName,
+      inviteUser.userPassword
+    );
+    await signUpSteps.clickOnUIButton(buttons.CreateAccount);
+    const verificationCodeForInviteUser = await loginSteps.getVerificationCode(inviteUser.userEmail);
+    await signUpSteps.fillEmailVerificationCodeField(verificationCodeForInviteUser);
+    await signUpSteps.clickOnUIButton(buttons.Submit);
   });
 
   test('User should be able to sign up a new user with valid credentials', async () => {
@@ -79,13 +90,65 @@ test.beforeEach(async ({page}) => {
     await signUpSteps.clickOnUIButton(buttons.Create);
 
     await signUpSteps.shouldHaveH1Label(labels.Home);
-    await signUpSteps.singOut(signUpUser.userWebsite);
+    await signUpSteps.userMenuShouldHaveText(signUpUser.userWebsite);
+    await signUpSteps.singOut();
     await loginSteps.fillLoginForm(signUpUser.userEmail, signUpUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
     await signUpSteps.shouldHaveH1Label(labels.Home);
   });
 
-  test('User should be able to invite another user to workspace and remove it', async () => {
+  test('User should be able to invite a new user to workspace and remove it', async () => {
+    const newInviteUser = await BaseSteps.createUser('newInviteuser');
+    await loginSteps.fillLoginForm(loginUser.userEmail, loginUser.userPassword);
+    await loginSteps.clickOnUIButton(buttons.SignIn);
+    await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.openSettingsAndMembersPage();
+    await settingsAndMembersSteps.shouldHaveH1Label(labels.Members);
+    await settingsAndMembersSteps.fillEmailField(newInviteUser.userEmail);
+    await settingsAndMembersSteps.clickOnUIButton(buttons.Invite);
+    await settingsAndMembersSteps.memberItemShouldBeDisplayed(newInviteUser.userEmail);    
+    await settingsAndMembersSteps.memberItemShouldHaveStatus(newInviteUser.userEmail, statuses.Pendind);    
+    const invitationURL = await settingsAndMembersSteps.getAcceptInviteLinkFromEmail(newInviteUser.userEmail);
+    await settingsAndMembersSteps.openAcceptInviteLink(invitationURL);
+    await settingsAndMembersSteps.waitForMiliseconds(2000);
+    await settingsAndMembersSteps.waitUntilLoadingSpinnerIsDisplayed(true);
+    await signUpSteps.fillSignUpForm(
+      newInviteUser.userEmail,
+      newInviteUser.userFirstName + " " + newInviteUser.userLastName,
+      newInviteUser.userPassword
+    );
+    await signUpSteps.clickOnUIButton(buttons.CreateAccount);
+    const verificationCode = await loginSteps.getVerificationCode(newInviteUser.userEmail);
+    await signUpSteps.fillEmailVerificationCodeField(verificationCode);
+    await signUpSteps.clickOnUIButton(buttons.Submit);
+    await signUpSteps.shouldHaveH1Label(labels.Home);
+    await signUpSteps.userMenuShouldHaveText(loginUser.userWebsite);
+    await signUpSteps.singOut();
+    await loginSteps.fillLoginForm(newInviteUser.userEmail, newInviteUser.userPassword);
+    await loginSteps.clickOnUIButton(buttons.SignIn);
+    await loginSteps.shouldHaveH1Label(labels.Home);
+    await signUpSteps.userMenuShouldHaveText(loginUser.userWebsite);
+    await signUpSteps.singOut();
+    await loginSteps.fillLoginForm(loginUser.userEmail, loginUser.userPassword);
+    await loginSteps.clickOnUIButton(buttons.SignIn);
+    await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.openSettingsAndMembersPage();
+    await settingsAndMembersSteps.memberItemShouldBeDisplayed(newInviteUser.userEmail);    
+    await settingsAndMembersSteps.memberItemShouldHaveStatus(newInviteUser.userEmail, statuses.Active); 
+    await settingsAndMembersSteps.clickOnActionButtonForMember(newInviteUser.userEmail);    
+    await settingsAndMembersSteps.clickOnUIButton(buttons.RemoveUser);
+    await settingsAndMembersSteps.clickOnUIButton(buttons.Delete);
+    await settingsAndMembersSteps.memberItemShouldBeDisplayed(newInviteUser.userEmail, false);  
+    await settingsAndMembersSteps.clickOnUIButton(buttons.Back);  
+    await settingsAndMembersSteps.memberItemShouldBeDisplayed(loginUser.userWebsite);
+    await settingsAndMembersSteps.singOut();
+    await loginSteps.waitForMiliseconds(2000);
+    await loginSteps.fillLoginForm(newInviteUser.userEmail, newInviteUser.userPassword);
+    await loginSteps.clickOnUIButton(buttons.SignIn);
+    await signUpSteps.shouldHaveH2Label(labels.CreateYourWorkspace);
+  });
+
+  test('User should be able to be invited to a new workspace and leave it', async () => {
     await loginSteps.fillLoginForm(loginUser.userEmail, loginUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
     await loginSteps.shouldHaveH1Label(labels.Home);
@@ -99,36 +162,33 @@ test.beforeEach(async ({page}) => {
     await settingsAndMembersSteps.openAcceptInviteLink(invitationURL);
     await settingsAndMembersSteps.waitForMiliseconds(2000);
     await settingsAndMembersSteps.waitUntilLoadingSpinnerIsDisplayed(true);
-    await signUpSteps.fillSignUpForm(
-      inviteUser.userEmail,
-      inviteUser.userFirstName + " " + inviteUser.userLastName,
-      inviteUser.userPassword
-    );
-    await signUpSteps.clickOnUIButton(buttons.CreateAccount);
-    const verificationCode = await loginSteps.getVerificationCode(inviteUser.userEmail);
-    await signUpSteps.fillEmailVerificationCodeField(verificationCode);
-    await signUpSteps.clickOnUIButton(buttons.Submit);
-    await signUpSteps.shouldHaveH1Label(labels.Home);
-    await signUpSteps.singOut(loginUser.userWebsite);
     await loginSteps.fillLoginForm(inviteUser.userEmail, inviteUser.userPassword);
-    await loginSteps.clickOnUIButton(buttons.SignIn);
-    await loginSteps.shouldHaveH1Label(labels.Home);
-    await signUpSteps.singOut(loginUser.userWebsite);
-    await loginSteps.fillLoginForm(loginUser.userEmail, loginUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
     await loginSteps.shouldHaveH1Label(labels.Home);
     await loginSteps.openSettingsAndMembersPage();
+    await settingsAndMembersSteps.shouldHaveH1Label(labels.Members);
+    await settingsAndMembersSteps.memberItemShouldBeDisplayed(loginUser.userEmail);    
+    await settingsAndMembersSteps.memberItemShouldHaveStatus(loginUser.userEmail, statuses.Active);
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(inviteUser.userEmail);    
-    await settingsAndMembersSteps.memberItemShouldHaveStatus(inviteUser.userEmail, statuses.Active); 
-    await settingsAndMembersSteps.clickOnActionButtonForMember(inviteUser.userEmail);    
-    await settingsAndMembersSteps.clickOnUIButton(buttons.RemoveUser);
-    await settingsAndMembersSteps.clickOnUIButton(buttons.Delete);
-    await settingsAndMembersSteps.memberItemShouldBeDisplayed(inviteUser.userEmail, false);  
-    await settingsAndMembersSteps.clickOnUIButton(buttons.Back);  
-    await settingsAndMembersSteps.singOut(loginUser.userWebsite);
-    await loginSteps.waitForMiliseconds(2000);
-    await loginSteps.fillLoginForm(inviteUser.userEmail, inviteUser.userPassword);
-    await loginSteps.clickOnUIButton(buttons.SignIn);
-    await signUpSteps.shouldHaveH2Label(labels.CreateYourWorkspace);
+    await settingsAndMembersSteps.memberItemShouldHaveStatus(inviteUser.userEmail, statuses.Active);
+    await settingsAndMembersSteps.clickOnUIButton(buttons.Workspaces);
+    await settingsAndMembersSteps.workspaceItemShouldBeDisplayed(loginUser.userWorkspaceName);    
+    await settingsAndMembersSteps.workspaceItemShouldHaveStatus(loginUser.userWorkspaceName, statuses.Active);
+    await settingsAndMembersSteps.workspaceItemShouldBeDisplayed(inviteUser.userWorkspaceName, false);
+    await settingsAndMembersSteps.clickOnUIButton(buttons.AddWorkspace);
+    await settingsAndMembersSteps.fillCreateYourWorkspaceForm(inviteUser.userWebsite, inviteUser.userWorkspaceName);
+    await settingsAndMembersSteps.clickOnUIButton(buttons.Create);
+    await settingsAndMembersSteps.waitUntilLoadingSpinnerIsDisplayed();
+    await settingsAndMembersSteps.waitUntilLoadingSpinnerIsDisplayed(false);
+    await settingsAndMembersSteps.waitForMiliseconds(2000);
+    await settingsAndMembersSteps.workspaceItemShouldBeDisplayed(inviteUser.userWorkspaceName);    
+    await settingsAndMembersSteps.workspaceItemShouldHaveStatus(inviteUser.userWorkspaceName, statuses.Active);
+    await settingsAndMembersSteps.workspaceItemShouldBeDisplayed(loginUser.userWorkspaceName);
+    await settingsAndMembersSteps.clickOnActionButtonForWorkspace(loginUser.userWorkspaceName);    
+    await settingsAndMembersSteps.clickOnUIButton(buttons.LeaveWorkspace);
+    await settingsAndMembersSteps.clickOnUIButton(buttons.Leave);
+    await settingsAndMembersSteps.workspaceItemShouldBeDisplayed(inviteUser.userWorkspaceName);    
+    await settingsAndMembersSteps.workspaceItemShouldHaveStatus(inviteUser.userWorkspaceName, statuses.Active);
+    await settingsAndMembersSteps.workspaceItemShouldBeDisplayed(loginUser.userWorkspaceName, false);
   });
 });

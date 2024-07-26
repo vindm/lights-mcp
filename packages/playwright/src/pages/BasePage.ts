@@ -17,19 +17,16 @@ export class BasePage {
   public homeButton = '//span[text()="Home"]';
   public settingsAndMembersButton = '//span[text()="Settings & members"]';
   public newReportButton = '//div[text()="New report"]';
-  public loadingSpinner = '//span[text()="Loading..."]';
+  public loadingSpinner = '//*[text()="Loading..." or text()="Creating..."]';
+  public userMenuButton = '[data-test-id="user-menu-btn"]';
+  public userMenuSignOutButton = '#check-sign-out';
+  public userMenuCreateWorkspaceButton = '#check-create-workspace';
+  public workspaceNameField = '#name';
+  public websiteField = '#website';
 
 
   // dynamic locators
   async getUiButtonLocator(buttonName: string) {
     return `(//div//*[contains(text(),"${buttonName}")])[last()]`;
-  }
-
-  async getworkspaceDropdownButtonLocator(workspace: string) {
-    return `//div[text()="${workspace}"]`;
-  }
-
-  async getworkspaceDropdownItemLocator(dropdownItem: string) {
-    return `//span[text()="${dropdownItem}"]`;
   }
 }
