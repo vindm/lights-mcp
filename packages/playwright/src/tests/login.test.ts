@@ -72,7 +72,7 @@ test.beforeEach(async ({page}) => {
     const signUpUser = await BaseSteps.createUser('signupuser');
     await loginSteps.fillLoginForm(signUpUser.userEmail, signUpUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
-    await loginSteps.waitForMiliseconds(5000);
+    await loginSteps.waitForMiliseconds(2000);
     await loginSteps.errorShouldBeDisplayed(errors.incorrectUsernameOrPassword);
     await loginSteps.clickOnUIButton(buttons.StartAFreeAccountHere);
     await signUpSteps.shouldHaveH2Label(labels.SignUp);

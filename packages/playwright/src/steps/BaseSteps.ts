@@ -64,7 +64,8 @@ export class BaseSteps {
   // verifications
 
   async userMenuShouldHaveText(workspaceName: string) {
-    const actualText = await this.page.textContent(this.basePage.userMenuButton);
+    const userMenu = this.page.locator(this.basePage.userMenuButton);
+    const actualText = await userMenu.locator('.truncate').textContent();
     expect(actualText).toEqual(workspaceName);
   }
 
