@@ -24,14 +24,6 @@ export async function getSessionWorkspace(queryClient: QueryClient) {
 
   let res: any[];
 
-  console.log('getSessionWorkspace before');
-  console.dir(
-    queryClient
-      .getQueryCache()
-      .getAll()
-      .map((o) => [o.state.status, o])
-  );
-
   try {
     // fetchQuery throws errors (as opposed to prefetchQuery, which does not)
     res = await Promise.all([
@@ -39,7 +31,7 @@ export async function getSessionWorkspace(queryClient: QueryClient) {
         // workspace data
         queryClient.fetchQuery<Workspace, DefaultError, Workspace, WorkspaceQueryKey>({
           queryKey: getWorkspaceQueryKey(workspaceId),
-          queryFn: ({ queryKey }) => serverFetch(getWorkspaceQueryUrl(workspaceId))
+          queryFn: ({ queryKey }) => serverFetch(getWorkspaceQueryUrl(queryKey[0]))
         }),
       // workspaces data
       queryClient.fetchQuery<Workspace[], DefaultError, Workspace[], WorkspacesQueryKey>({

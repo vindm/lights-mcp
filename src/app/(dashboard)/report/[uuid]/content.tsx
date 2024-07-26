@@ -29,8 +29,6 @@ export function DashboardReport(props: PageProps) {
 
   const { data: report, isError, error } = useContentItemQuery(uuid);
 
-  console.log('DashboardReport', report);
-
   const updateReportInfo = useUpdateContentItemNameMutation(uuid);
   const updateDescription = useUpdateContentItemDescriptionMutation(uuid);
   const updateData = useUpdateContentItemSpecsMutation(uuid);

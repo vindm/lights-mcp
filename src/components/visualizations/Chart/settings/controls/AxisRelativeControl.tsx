@@ -1,9 +1,6 @@
 import React from 'react';
 import { AxisSettingsCheckbox } from '#/src/components/visualizations/Chart/settings/AxisSettingsCheckbox';
-import {
-  AxisDecl,
-  AxisDeclSettingsControlConfig
-} from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
+import { AxisDecl, AxisDeclSettingsControlConfig } from '#/src/config/visualizationsConfig';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 

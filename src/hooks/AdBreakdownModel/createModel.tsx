@@ -1,15 +1,15 @@
 import type { Dispatch, SetStateAction } from 'react';
-import { updateSpecsColumnsByBreakdown } from '#/src/hooks/AdBreakdownModel/columns/initSpecsColumns';
+import { VisualizationConfig, visualizationsConfig } from '#/src/config/visualizationsConfig';
+import { updateSpecsColumnsByBreakdown } from '#/src/hooks/AdBreakdownModel/columns/initColumns';
 import {
   clearSort,
   getVisualizationColumns,
   resetPagination
 } from '#/src/hooks/AdBreakdownModel/utils';
 import { buildVisualization } from '#/src/hooks/AdBreakdownModel/visualization/buildVisualization';
-import {
-  VisualizationConfig,
-  visualizationConfigs
-} from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
+import { setVisualizationColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/setVisualizationColumns';
+import { updateVisualizationColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/updateVisualizationColumns';
+import { updateVisualizationColumnsByBreakdown } from '#/src/hooks/AdBreakdownModel/visualization/columns/updateVisualizationColumnsByBreakdown';
 import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import {
   AdBreakdownModelSetters,
@@ -28,12 +28,7 @@ import { ChartType } from '#/src/types/ChartType';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { getTimeBucketByRangeType } from '#/src/utils/date/getTimeBucketByRangeType';
 import { createColumn } from './utils/columns';
-import {
-  getVisualizationAxisColumns,
-  setVisualizationAxisColumns,
-  updateSpecsVisualizationColumnsByBreakdown,
-  updateVisualizationAxisColumns
-} from './visualization/axisColumns';
+import { getVisualizationColumns } from './visualization/columns/getVisualizationColumns';
 
 export function createModel(
   setValue: Dispatch<SetStateAction<AdBreakdownSpecs>>,
@@ -43,22 +38,27 @@ export function createModel(
     setChartType(chartType: ChartType) {
       console.time('setChartType');
       setValue((modelData) => {
+        const nextVisualizationInput = {
+          ...modelData,
+          config: {
+            ...modelData.config,
+            selectedVisualization: chartType
+          },
+          visualization: {
+            ...modelData.visualization,
+            config: undefined
+          }
+        };
+
+        const nextVisualization = buildVisualization(nextVisualizationInput, { modelFieldsMap });
+
         return {
           ...modelData,
           config: {
             ...modelData.config,
             selectedVisualization: chartType
           },
-          visualization: buildVisualization(
-            {
-              ...modelData,
-              config: {
-                ...modelData.config,
-                selectedVisualization: chartType
-              }
-            },
-            { modelFieldsMap }
-          )
+          visualization: nextVisualization
         };
       });
       console.timeEnd('setChartType');
@@ -108,7 +108,7 @@ export function createModel(
 
         const finalTimeBucket = timeBucket || getTimeBucketByRangeType(period, timeRangeType);
 
-        const nextModelValue = setVisualizationAxisColumns(
+        const nextModelValue = setVisualizationColumns(
           nextModelData,
           [
             {
@@ -138,18 +138,18 @@ export function createModel(
           modelFieldsMap
         );
 
-        const visualizationConfig = visualizationConfigs[
+        const visualizationConfig = visualizationsConfig[
           modelData.config.selectedVisualization
         ] as VisualizationConfig;
 
-        const nextVisualization = updateVisualizationAxisColumns({
+        const nextVisualization = updateVisualizationColumns({
           modelData,
           modelFieldsMap,
           visualizationType: modelData.config.selectedVisualization,
           axis: visualizationConfig.breakdownAxis,
           axisColumns: [
             createColumn(breakdown, visualizationConfig.breakdownAxis) as AdBreakdownSpecsColumn,
-            ...(getVisualizationAxisColumns(
+            ...(getVisualizationColumns(
               modelData.visualization.columns,
               visualizationConfig.breakdownAxis
             ).filter(
@@ -160,7 +160,7 @@ export function createModel(
           ]
         });
 
-        nextVisualization.columns = updateSpecsVisualizationColumnsByBreakdown(
+        nextVisualization.columns = updateVisualizationColumnsByBreakdown(
           modelData.config.selectedVisualization,
           breakdown,
           nextVisualization.columns,
@@ -231,12 +231,10 @@ export function createModel(
     },
 
     setVisualization(visualization: AdBreakdownSpecsVisualization) {
-      setValue((modelData) => {
-        return {
-          ...modelData,
-          visualization: visualization
-        };
-      });
+      setValue((modelData) => ({
+        ...modelData,
+        visualization: visualization
+      }));
     },
 
     setVisualizationConfig(
@@ -247,6 +245,7 @@ export function createModel(
           ) => AdBreakdownSpecsVisualization['config']),
       visualizationType?: ChartType
     ) {
+      console.time('setVisualizationConfig');
       setValue((modelData) => {
         visualizationType || (visualizationType = modelData.config.selectedVisualization);
 
@@ -259,6 +258,7 @@ export function createModel(
           }
         };
       });
+      console.timeEnd('setVisualizationConfig');
     },
 
     setVisualizationColumns(
@@ -270,10 +270,10 @@ export function createModel(
     ) {
       console.time('setVisualizationColumns');
       setValue((modelData) =>
-        setVisualizationAxisColumns(
+        setVisualizationColumns(
           modelData,
           typeof axisColumns === 'function'
-            ? axisColumns(getVisualizationAxisColumns(modelData.visualization.columns, axis))
+            ? axisColumns(getVisualizationColumns(modelData.visualization.columns, axis))
             : axisColumns,
           axis,
           modelFieldsMap,

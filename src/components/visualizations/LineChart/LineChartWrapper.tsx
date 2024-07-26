@@ -1,11 +1,10 @@
 import React from 'react';
-import { MenuKey } from '#/packages/ui';
 import { getMeasurementOptions } from '#/src/components/metrics/utils';
 import { ChartLayout } from '#/src/components/visualizations/Chart/ChartLayout';
 import { AxesSettings } from '#/src/components/visualizations/Chart/settings/AxisSettings';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { LineChartLayout } from '#/src/components/visualizations/LineChart/LineChartLayout';
-import { MeasurementSelect } from '#/src/components/visualizations/LineChart/MeasurementSelect';
+import { LineChartMeasurementSelect } from '#/src/components/visualizations/LineChart/LineChartMeasurementSelect';
 import { TimeBucketSelect } from '#/src/components/visualizations/LineChart/TimeBucketSelect';
 import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
@@ -16,13 +15,12 @@ import { ChartType } from '#/src/types/ChartType';
 
 export const LineChartWrapper = React.memo(
   (
-    props: Omit<ChartProps, 'data' | 'setSelectedColumns'> &
-      Omit<IVisualizationData, 'visualization' | 'setSelectedColumns' | 'keys' | 'measurements'> & {
+    props: Omit<ChartProps, 'data'> &
+      Omit<IVisualizationData, 'visualization' | 'keys' | 'measurements'> & {
         adsAccountId?: AdsAccount['id'];
         stacked?: boolean;
         selectedVisualization: ChartType;
         setChartType: AdBreakdownModel['setChartType'];
-        onMeasurementChange: (menuKey?: MenuKey) => void;
         timeBucket?: TimeBucket | null;
         onTimeBucketChange: (timeBucket: TimeBucket | null) => void;
       }
@@ -59,7 +57,7 @@ export const LineChartWrapper = React.memo(
       settingsModel,
       adsAccountId,
       timeBucket,
-      onMeasurementChange,
+      setSelectedColumns,
       onTimeBucketChange
     } = props;
 
@@ -100,9 +98,9 @@ export const LineChartWrapper = React.memo(
         settingsComponent={AxesSettings}
         chartOptions={
           <div className={'flex flex-1 items-center justify-start gap-x-2'}>
-            <MeasurementSelect
-              selectedColumn={yAxisColumns?.[0]}
-              setSelectedColumn={onMeasurementChange}
+            <LineChartMeasurementSelect
+              selectedColumns={selectedColumns}
+              setSelectedColumns={setSelectedColumns}
               options={measurementOptions}
             />
             <TimeBucketSelect value={timeBucket} onChange={onTimeBucketChange} />

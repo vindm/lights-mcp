@@ -4,7 +4,7 @@ import {
   useRowsColorScale
 } from '#/src/components/visualizations/Chart/scale/useColorScale';
 import { placeholderColorScale } from '#/src/components/visualizations/utils';
-import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
+import { visualizationsConfig } from '#/src/config/visualizationsConfig';
 import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { ChartType } from '#/src/types/ChartType';
 import { ModelFieldType } from '#/src/types/ModelField';
@@ -18,7 +18,7 @@ export const useVisualizationColorScales = (props: {
 }) => {
   const { rows, columns, showPlaceholder, selectedVisualization, modelFieldsMap } = props;
 
-  const config = visualizationConfigs[selectedVisualization];
+  const config = visualizationsConfig[selectedVisualization];
 
   const finalColumns = useMemo<string[]>(
     () =>

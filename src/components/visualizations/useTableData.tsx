@@ -1,7 +1,7 @@
 import isEqual from 'lodash.isequal';
 import { MutableRefObject, useEffect, useRef } from 'react';
 import { useIsSSR } from 'react-aria';
-import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
+import { visualizationsConfig } from '#/src/config/visualizationsConfig';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import type { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
@@ -22,7 +22,7 @@ export const useTableData = (props: {
   const selectedRowsLimit = Infinity;
   const selectedVisualization = model.modelData.config?.selectedVisualization;
   const selectedColumnsLimit =
-    visualizationConfigs[selectedVisualization].axes[AxisAssignment.Y].max ?? Infinity;
+    visualizationsConfig[selectedVisualization].axes[AxisAssignment.Y].max ?? Infinity;
 
   const prevData = useRef<AdBreakdownResult | undefined>(undefined);
 

@@ -10,22 +10,27 @@ export const composeTooltipRenderProps = (props: {
 }): TooltipConfigProps | null => {
   const { tip, tipProps, id } = props;
 
+  const finalTip =
+    typeof tip === 'object' && tip?.content
+      ? tip
+      : ({
+          content: tip
+        } as TooltipConfigProps);
+
+  finalTip.content = Array.isArray(finalTip.content) ? (
+    <>
+      {finalTip.content.map((p, i) => (
+        <p key={i}>{p}</p>
+      ))}
+    </>
+  ) : (
+    finalTip.content
+  );
+
   return tip
     ? {
         id,
-        ...(typeof tip === 'object' && tip?.content
-          ? tip
-          : ({
-              content: Array.isArray(tip) ? (
-                <>
-                  {tip.map((p, i) => (
-                    <p key={i}>{p}</p>
-                  ))}
-                </>
-              ) : (
-                tip
-              )
-            } as TooltipConfigProps)),
+        ...finalTip,
         ...(tipProps || {})
       }
     : null;

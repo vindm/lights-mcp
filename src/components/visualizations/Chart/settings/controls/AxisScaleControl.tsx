@@ -1,9 +1,6 @@
 import React from 'react';
 import { AxisSettingsCheckbox } from '#/src/components/visualizations/Chart/settings/AxisSettingsCheckbox';
-import {
-  AxisDecl,
-  AxisDeclSettingsControlConfig
-} from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
+import { AxisDecl, AxisDeclSettingsControlConfig } from '#/src/config/visualizationsConfig';
 import {
   AdBreakdownChartSettingsModel,
   AxisScaleType
@@ -38,7 +35,7 @@ export const AxisScaleControl: React.FC<{
         'This helps in better understanding the relative differences between smaller and larger values.'
       ]}
       isSelected={scale === AxisScaleType.LOG}
-      isDisabled={!settingDecl?.keys?.value && !keys.length}
+      // isDisabled={!settingDecl?.keys?.value && !keys.length}
       onChange={(val) => {
         settingsModel.handleAxisSettingsChange(axis, type, {
           scale: val ? AxisScaleType.LOG : AxisScaleType.LINEAR

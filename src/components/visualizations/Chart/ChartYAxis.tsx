@@ -73,8 +73,6 @@ export const ChartYAxis: React.FC<
 
   const [open, setOpen] = useState(false);
 
-  console.log(axisKeys);
-
   const fields = axisKeys?.map((key) => modelFieldsMap?.get(key)).filter(Boolean) as ModelField[];
 
   const label = !fields?.length ? (

@@ -1,6 +1,6 @@
-import { initSpecsColumns } from '#/src/hooks/AdBreakdownModel/columns/initSpecsColumns';
-import { initSpecsConfig } from '#/src/hooks/AdBreakdownModel/config/initSpecsConfig';
-import { initSpecsVisualizations } from '#/src/hooks/AdBreakdownModel/visualization/initSpecsVisualizations';
+import { initColumns } from '#/src/hooks/AdBreakdownModel/columns/initColumns';
+import { initConfig } from '#/src/hooks/AdBreakdownModel/config/initConfig';
+import { initVisualization } from '#/src/hooks/AdBreakdownModel/visualization/initVisualization';
 import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import type { Workspace } from '#/src/types/Workspace';
@@ -18,9 +18,9 @@ export function initModelSpecs(
   value = structuredClone(value || {});
 
   initPagination(value, context);
-  initSpecsConfig(value, context);
-  initSpecsVisualizations(value, context);
-  initSpecsColumns(value, context);
+  initConfig(value, context);
+  initVisualization(value, context);
+  initColumns(value, context);
 
   console.timeEnd('initModelSpecs');
   return value as AdBreakdownSpecs;

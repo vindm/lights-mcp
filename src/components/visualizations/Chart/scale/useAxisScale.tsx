@@ -52,12 +52,6 @@ export const useAxisScale = (props: {
     [key, modelFieldsMap, currency, relative]
   );
 
-  console.log({
-    relative,
-    scaleType,
-    tickValues: relative && scaleType === 'log' ? relativeLogTickValues : undefined
-  });
-
   return {
     scale: finalScale,
     tickFormat,

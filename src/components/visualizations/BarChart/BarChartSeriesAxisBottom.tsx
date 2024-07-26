@@ -45,7 +45,7 @@ export const BarChartSeriesAxisBottom: React.FC<
     focusedKey?: string | null;
     setFocusedKey(key?: string | null): void;
   }
-> = (props) => {
+> = React.memo((props) => {
   const {
     left = 0,
     top = 0,
@@ -60,7 +60,6 @@ export const BarChartSeriesAxisBottom: React.FC<
     showPlaceholder,
     includeThumbnail,
     focusedKey,
-    setFocusedKey,
     openData,
     openMedia
   } = props;
@@ -86,7 +85,7 @@ export const BarChartSeriesAxisBottom: React.FC<
     });
 
     setUpdating(false);
-  }, [isVertical, xBandwidth, showPlaceholder]);
+  }, [isVertical, xBandwidth, showPlaceholder, includeThumbnail]);
 
   return (
     <svg ref={ref} width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
@@ -112,7 +111,6 @@ export const BarChartSeriesAxisBottom: React.FC<
               isVertical={isVertical}
               item={item}
               height={height}
-              setFocusedKey={setFocusedKey}
               breakdownField={breakdownField}
               xBandwidth={xBandwidth}
               xColorScale={xColorScale}
@@ -126,7 +124,7 @@ export const BarChartSeriesAxisBottom: React.FC<
       />
     </svg>
   );
-};
+});
 
 const SeriesTick = React.memo(
   (

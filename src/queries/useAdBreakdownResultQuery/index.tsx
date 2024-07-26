@@ -91,7 +91,6 @@ export function useAdBreakdownResultQuery(
     enabled,
     queryKey,
     queryFn: ({ queryKey, signal }) => {
-      console.log(`useAdBreakdownResultQuery-${selectedChart}`, 'REQUEST');
       return httpClient
         .post(
           queryKey[3]

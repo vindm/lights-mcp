@@ -5,7 +5,7 @@ import { PaginationMeta } from '#/src/components/visualizations/AdBreakdownTable
 import { TableSummary } from '#/src/components/visualizations/AdBreakdownTable/summary/calcSummary';
 import { TablePaginationState } from '#/src/components/visualizations/AdBreakdownTable/useTablePagination';
 import { UseSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
-import { VisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
+import { VisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
 import {
   AdBreakdownModel,
   AdBreakdownSpecs,

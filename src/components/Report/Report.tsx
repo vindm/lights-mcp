@@ -1,14 +1,11 @@
 'use client';
-import { useQueryClient } from '@tanstack/react-query';
 import React, { useCallback, useMemo, useState } from 'react';
 import { useIsSSR } from 'react-aria';
 import { AdCreativesModal } from '#/src/components/AdCreative/AdCreativesModal';
 import { usePageMainSize } from '#/src/components/Page/PageLayout/usePageMainSize';
 import { ReportAccountInfo } from '#/src/components/Report/ReportAccountInfo';
 import { ChartLayout } from '#/src/components/visualizations/Chart/ChartLayout';
-import { useSessionWorkspaceId, useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useAdBreakdownModel } from '#/src/hooks/AdBreakdownModel/useAdBreakdownModel';
-import { getWorkspaceQueryKey } from '#/src/queries/useWorkspaceQuery';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import type { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
@@ -47,7 +44,7 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
 
   const model = useAdBreakdownModel(id, finalBlock, updateFunction);
 
-  const { adsAccount, modelData } = model;
+  const { modelData } = model;
   const breakdown = modelData.config.breakdown;
   const adsAccountId = modelData.config.adsAccountId;
 
@@ -62,11 +59,6 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
 
   const hideCreativeModal = useCallback(() => setIsMediaModalShown(false), []);
   const hideBreakdownModal = useCallback(() => setBreakdownModalData(null), []);
-
-  console.log({
-    width,
-    loading
-  });
 
   return (
     <div>

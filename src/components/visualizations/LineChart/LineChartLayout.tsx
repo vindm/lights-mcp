@@ -14,6 +14,7 @@ import { normalizeData } from '#/src/components/visualizations/LineChart/utils';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import { ColorScale } from '#/src/components/visualizations/utils';
 import { useModelFields } from '#/src/hooks/useModelFields';
+import { AxisScaleType } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AxisAssignment, TimeBucket } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ModelField, ModelFieldType } from '#/src/types/ModelField';
@@ -57,7 +58,6 @@ export const LineChartLayout = React.memo(
       loadedBreakdown,
       includeThumbnail,
       xAxisColumns,
-      yAxisColumns,
       seriesAxisColumns,
       selectedRows,
       selectedColumns,
@@ -69,17 +69,22 @@ export const LineChartLayout = React.memo(
     const { adsAccountId } = useContext(ChartContext);
     const { modelFieldsMap } = useModelFields(adsAccountId);
 
+    const xKey = xAxisColumns?.[0];
+    const yKey = selectedColumns[0];
+
     const yAxesSettings = settingsModel.modelValue[AxisAssignment.Y];
 
-    const leftAxisSettings = yAxesSettings?.[0] || {};
+    const leftAxisKeyGroupIndex = 0;
+    const leftAxisSettings = yAxesSettings[leftAxisKeyGroupIndex];
+    const relative = yAxesSettings[0]?.relative as boolean;
+    const scaleType = yAxesSettings[0]?.scale as AxisScaleType;
+
     const bottomAxisSettings = settingsModel.modelValue[AxisAssignment.X]?.[0] || {};
     const seriesAxisSettings = settingsModel.modelValue[AxisAssignment.SERIES]?.[0] || {};
 
     const { breakdownAxisOrientation = width < 640 ? 'horizontal' : 'vertical' } =
       seriesAxisSettings;
 
-    const xKey = xAxisColumns?.[0];
-    const yKey = selectedColumns?.[0];
     const seriesKey = seriesAxisColumns?.find(
       (key) =>
         !modelFieldsMap ||
@@ -92,7 +97,7 @@ export const LineChartLayout = React.memo(
     const placeholder = usePlaceholder({
       count: countAdId || selectedRows?.length || 8,
       breakdown: loadedBreakdown as Breakdown,
-      yAxisColumns: leftAxisSettings?.keys || yAxisColumns
+      yAxisColumns: selectedColumns
     });
 
     const normalizedLoadedData = useMemo(() => normalizeData(loadedData || [], yKey), [loadedData]);
@@ -152,13 +157,13 @@ export const LineChartLayout = React.memo(
     const yScaleBySeries = useMemo<Record<number, any>>(() => {
       return xDomain.reduce<Record<string, number>>((acc, series) => {
         const scale = createYScale({
-          calcTotal: stacked,
-          seriesKey: xKey as string,
-          valueKey: yKey as string,
           data: data,
+          keys: [yKey],
+          type: scaleType,
           yMin: hoveredCircleWidth / 2,
           yMax: yMax - hoveredCircleWidth / 2,
-          axisConfigs: settingsModel.modelValue[AxisAssignment.Y]
+          calcTotal: stacked,
+          seriesKey: xKey as string
         });
 
         return {
@@ -166,7 +171,7 @@ export const LineChartLayout = React.memo(
           [series]: scale
         };
       }, {});
-    }, [stacked, xDomain, xKey, yKey, data, yMax, leftAxisSettings.keys, leftAxisSettings.scale]);
+    }, [stacked, xDomain, xKey, yKey, data, yMax, scaleType]);
 
     const firstMeasurementLabel = measurementOptions?.find((it) => it.value === yKey)?.label || '';
 
@@ -177,8 +182,8 @@ export const LineChartLayout = React.memo(
     } = useAxisScale({
       key: !showPlaceholder && yKey,
       scale: yScaleBySeries[xDomain[0]],
-      scaleType: settingsModel.modelValue[AxisAssignment.Y][0].scale,
-      relative: leftAxisSettings.relative
+      scaleType,
+      relative
     });
 
     const buildSeries = stacked ? buildAreaStackedSeries : buildLineSeries;
@@ -188,13 +193,13 @@ export const LineChartLayout = React.memo(
           keys,
           data,
           xKey: xKey as string,
-          xScale,
           yKey: yKey as string,
-          yScale: yScaleBySeries,
           seriesKey: seriesKey as string,
-          relative: leftAxisSettings.relative as boolean
+          xScale,
+          yScale: yScaleBySeries,
+          relative
         }),
-      [keys, data, xKey, xScale, yKey, yScaleBySeries, seriesKey, leftAxisSettings.relative]
+      [keys, data, xKey, xScale, yKey, yScaleBySeries, seriesKey, relative]
     );
 
     return (
@@ -218,6 +223,7 @@ export const LineChartLayout = React.memo(
         dynamicHeight={dynamicHeight}
         settingsModel={settingsModel}
         leftAxisSettings={leftAxisSettings}
+        leftAxisKeyGroupIndex={leftAxisKeyGroupIndex}
         seriesAxisSettings={seriesAxisSettings}
         bottomAxisSettings={bottomAxisSettings}
         firstMeasurementLabel={firstMeasurementLabel}

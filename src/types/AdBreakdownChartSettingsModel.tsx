@@ -1,6 +1,6 @@
-import { IAxisKeyOption } from '#/src/hooks/AdBreakdownModel/visualization/createAxisKeyOptions';
-import { AxisSettingsModelValue } from '#/src/hooks/AdBreakdownModel/visualization/initVisualizationConfig';
-import { VisualizationConfig } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
+import { VisualizationConfig } from '#/src/config/visualizationsConfig';
+import { IAxisKeyOption } from '#/src/hooks/AdBreakdownModel/visualization/config/createAxisKeyOptions';
+import { AxisSettingsModelValue } from '#/src/hooks/AdBreakdownModel/visualization/config/initVisualizationConfig';
 import {
   AdBreakdownSpecsColumn,
   AdBreakdownSpecsVisualization,
@@ -37,7 +37,7 @@ export interface SeriesAxisConfig {
 }
 
 export interface AxisConfig {
-  [AxisAssignment.Y]: Record<AxisAssignmentGroup, YAxisConfig> & { relative: boolean };
+  [AxisAssignment.Y]: Record<AxisAssignmentGroup, YAxisConfig>;
   [AxisAssignment.X]: Record<AxisAssignmentGroup, XAxisConfig>;
   [AxisAssignment.SERIES]: Record<AxisAssignmentGroup, SeriesAxisConfig>;
 }

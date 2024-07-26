@@ -1,4 +1,3 @@
-import isEqual from 'lodash.isequal';
 import React, { useCallback, useMemo, useRef } from 'react';
 import { AdBreakdownTable } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTable';
 import { BarChart } from '#/src/components/visualizations/BarChart/BarChart';
@@ -9,8 +8,10 @@ import { LineChart } from '#/src/components/visualizations/LineChart/LineChart';
 import { LineChartStacked } from '#/src/components/visualizations/LineChart/LineChartStacked';
 import { UseSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
 import { useTableData } from '#/src/components/visualizations/useTableData';
-import { getLimitedVisualizationAxisColumns } from '#/src/hooks/AdBreakdownModel/visualization/axisColumns';
-import { useModelFields } from '#/src/hooks/useModelFields';
+import {
+  getLimitedVisualizationColumns,
+  getLimitedVisualizationConfigColumns
+} from '#/src/hooks/AdBreakdownModel/visualization/columns/getVisualizationColumns';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownSpecsColumn, AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
@@ -21,7 +22,7 @@ const useModelSelectedColumns = (props: { model: AdBreakdownModel }): UseSelecte
 
   const selectedColumns = useMemo(
     () =>
-      getLimitedVisualizationAxisColumns(
+      getLimitedVisualizationColumns(
         modelData,
         AxisAssignment.Y,
         modelData.config.selectedVisualization
@@ -35,7 +36,6 @@ const useModelSelectedColumns = (props: { model: AdBreakdownModel }): UseSelecte
         | (AdBreakdownSpecsColumn | string)[]
         | ((columns: (AdBreakdownSpecsColumn | string)[]) => (AdBreakdownSpecsColumn | string)[])
     ) => {
-      console.log('selectedColumns set', selectedColumns);
       model.setVisualizationColumns(
         typeof selectedColumns === 'function'
           ? (prev) => selectedColumns(prev.map((c) => c.propertyName))
@@ -45,8 +45,6 @@ const useModelSelectedColumns = (props: { model: AdBreakdownModel }): UseSelecte
     },
     [model.setVisualizationColumns]
   );
-
-  console.log('selectedColumns', selectedColumns, modelData.visualization.columns);
 
   return [selectedColumns, setSelectedColumns];
 };

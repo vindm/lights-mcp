@@ -6,6 +6,7 @@ import { AxisRelativeControl } from '#/src/components/visualizations/Chart/setti
 import { AxisScaleControl } from '#/src/components/visualizations/Chart/settings/controls/AxisScaleControl';
 import { AxisThumbnailsControl } from '#/src/components/visualizations/Chart/settings/controls/AxisThumbnailsControl';
 import { ColorScale } from '#/src/components/visualizations/utils';
+import { labelByAxis } from '#/src/config/visualizationsConfig';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AxisAssignment, AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
 
@@ -55,7 +56,7 @@ const AxisSettingsFormField = (props) => {
   return (
     <FormField
       label={<span className={'text-xs font-semibold text-gray-500 tracking-wide'}>{label}</span>}
-      className={classNames('pt-3 gap-y-3', className)}
+      className={classNames('pt-2.5 gap-y-3', className)}
       {...rest}
     />
   );
@@ -76,10 +77,12 @@ export const AxisSettingsSection: React.FC<{
   }
   return (
     <AxisSettingsFormField
-      label={settingsModel.config.axes[axis].sideLabels?.[type]}
+      label={[labelByAxis[axis], settingsModel.config.axes[axis].sideLabels?.[type]]
+        .filter(Boolean)
+        .join(' ')}
       className={className}
     >
-      <div className={'space-y-3 flex flex-col flex-1 items-start'}>
+      <div className={'gap-y-2 flex flex-col flex-1 items-start'}>
         <AxisKeysControl
           axis={axis}
           type={type}

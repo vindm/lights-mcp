@@ -14,9 +14,10 @@ export type IAxisKeyOption = {
 
 export const createAxisKeyOptions = (
   columns: AdBreakdownSpecsColumn[],
-  modelFieldsMap?: ModelFieldsMap
+  modelFieldsMap: ModelFieldsMap | undefined,
+  limit = Infinity
 ): IAxisKeyOption[] =>
-  columns.map((column) => {
+  columns.slice(0, limit).map((column) => {
     const field = modelFieldsMap?.get(column.propertyName);
     const label = (
       <div className={'flex items-center justify-between'}>
@@ -26,7 +27,18 @@ export const createAxisKeyOptions = (
     return {
       value: column.propertyName,
       label,
-      group: firstLetterUp(field?.renderFormat?.toLowerCase() || ''),
+      group: groupLabelByFieldRenderFormat[field?.renderFormat as FieldRenderFormat] || '',
       renderFormat: field?.renderFormat
     };
   });
+
+const groupLabelByFieldRenderFormat: Partial<Record<FieldRenderFormat, string>> = {
+  [FieldRenderFormat.USD]: 'Monetary',
+  [FieldRenderFormat.MONEY]: 'Monetary',
+  [FieldRenderFormat.NUMBER]: 'Numbers',
+  [FieldRenderFormat.FLOAT]: 'Float numbers',
+  [FieldRenderFormat.PERCENTAGE]: 'Percents',
+  [FieldRenderFormat.STRING]: 'Strings',
+  [FieldRenderFormat.URL]: 'URLs',
+  [FieldRenderFormat.BOOLEAN]: 'Booleans'
+};

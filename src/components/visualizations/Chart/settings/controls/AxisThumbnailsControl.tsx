@@ -1,10 +1,7 @@
 import React from 'react';
 import { Checkbox } from '#/packages/ui';
 import { AxisSettingsCheckbox } from '#/src/components/visualizations/Chart/settings/AxisSettingsCheckbox';
-import {
-  AxisDecl,
-  AxisDeclSettingsControlConfig
-} from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
+import { AxisDecl, AxisDeclSettingsControlConfig } from '#/src/config/visualizationsConfig';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AxisAssignment, AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
 
@@ -36,7 +33,7 @@ export const AxisThumbnailsControl: React.FC<{
         'Remove the thumbnails from the chart to simplify the view.',
         'This can help reduce visual clutter and make the data easier to analyze.'
       ]}
-      isDisabled={!settingDecl?.keys?.value && !keys.length}
+      // isDisabled={!settingDecl?.keys?.value && !keys.length}
       isSelected={!thumbnails}
       onChange={(val) =>
         settingsModel.handleAxisSettingsChange(axis, type, {

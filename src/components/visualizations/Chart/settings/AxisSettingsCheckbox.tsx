@@ -1,13 +1,5 @@
-import { QuestionMarkCircleIcon } from '@heroicons/react/24/outline';
 import React from 'react';
-import {
-  Button,
-  Checkbox,
-  CheckboxProps,
-  Tooltip,
-  TooltipConfigProps,
-  useToolTip
-} from '#/packages/ui';
+import { Checkbox, CheckboxProps, Tooltip, TooltipConfigProps, useToolTip } from '#/packages/ui';
 
 export const AxisSettingsCheckbox: React.FC<
   CheckboxProps & {
@@ -26,7 +18,13 @@ export const AxisSettingsCheckbox: React.FC<
         {/*<Button className={'p-0'} size={'xs'} icon={QuestionMarkCircleIcon} />*/}
       </div>
       {tooltip ? (
-        <Tooltip positionStrategy={'fixed'} place='left' offset={16} {...tooltip}>
+        <Tooltip
+          key={props.isSelected ? 'active' : 'inactive'}
+          positionStrategy={'fixed'}
+          place='left'
+          offset={16}
+          {...tooltip}
+        >
           {tooltip.content}
         </Tooltip>
       ) : null}

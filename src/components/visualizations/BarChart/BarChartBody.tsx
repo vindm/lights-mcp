@@ -21,6 +21,7 @@ export const BarChartBody: React.FC<
     left?: number;
     width: number;
     height: number;
+    stacked?: boolean;
     seriesAxisHeight: number;
     yMax: number;
     keyGroups: string[][];
@@ -45,6 +46,7 @@ export const BarChartBody: React.FC<
     id,
     width,
     height,
+    stacked,
     seriesAxisHeight,
     left = 0,
     top = 0,
@@ -78,7 +80,7 @@ export const BarChartBody: React.FC<
     data,
     keys,
     keyGroups,
-    relative: yAxesSettings[0]?.relative,
+    relative: stacked && yAxesSettings[0]?.relative,
     height: yMax,
     xKey,
     x0Scale: xScale,

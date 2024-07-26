@@ -2,10 +2,7 @@ import React from 'react';
 import { MenuKey, Select } from '#/packages/ui';
 import { MetricLabelIcon } from '#/src/components/metrics/MetricsList';
 import { ColorScale } from '#/src/components/visualizations/utils';
-import {
-  AxisDecl,
-  AxisDeclSettingsControlConfig
-} from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
+import { AxisDecl, AxisDeclSettingsControlConfig } from '#/src/config/visualizationsConfig';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AxisAssignment, AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
 
@@ -35,14 +32,6 @@ export const AxisKeysControl: React.FC<{
   const options = axesSettings[axis].keyOptions || [];
 
   const value = keys.slice(0, vizConfig.max);
-
-  console.log({
-    keys,
-    value,
-    type,
-    axesSettings: axesSettings[axis],
-    modelValue: modelValue[axis]
-  });
 
   const firstKeysOption = options.find((option) => option.value === value[0]);
   const disabledAxisKeys = options
@@ -79,6 +68,15 @@ export const AxisKeysControl: React.FC<{
       multiple
       color={'neutral'}
       buttonProps={{ noBorder: true }}
+      tip={{
+        place: 'left',
+        positionStrategy: 'fixed',
+        offset: 16,
+        content: [
+          'Select metrics to display on the Y axis.',
+          'Only metrics of the same data type can be selected together, as different types (e.g., numbers, monetary values, float values) require different scales and cannot be mixed.'
+        ]
+      }}
       label={(selectedItems, { open }) =>
         selectedItems?.length ? (
           <div className={'flex flex-wrap items-center [&_*]:overflow-visible gap-x-1.5 gap-y-0.5'}>
@@ -95,13 +93,12 @@ export const AxisKeysControl: React.FC<{
             ))}
           </div>
         ) : (
-          <span className={open ? 'inherit' : 'text-gray-500'}>{'No fields'}</span>
+          <span className={open ? 'inherit' : 'text-gray-500'}>{'No metrics'}</span>
         )
       }
       buttonClassName={'pl-[7px]'}
       useButtonWidth
       size={'sm'}
-      disabled={(vizConfig?.max || Infinity) < 2 || finalOptions.length < 2}
       value={settingKeys.value || (value as MenuKey[])}
       options={finalOptions}
       disabledKeys={disabledAxisKeys}

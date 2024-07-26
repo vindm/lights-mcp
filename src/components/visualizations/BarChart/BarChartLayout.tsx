@@ -14,7 +14,6 @@ import {
 import { createYScale } from '#/src/components/visualizations/Chart/scale/createYScale';
 import { AnyYScale, ChartProps } from '#/src/components/visualizations/Chart/types';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
-import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { Breakdown } from '#/src/types/Breakdown';
@@ -22,7 +21,7 @@ import { ChartType } from '#/src/types/ChartType';
 
 export const BarChartLayout = React.memo(
   (
-    props: Omit<ChartProps, 'data'> &
+    props: Omit<ChartProps, 'data' | 'selectedColumns' | 'setSelectedColumns'> &
       Pick<
         IVisualizationData,
         | 'data'
@@ -32,7 +31,6 @@ export const BarChartLayout = React.memo(
         | 'showPlaceholder'
         | 'includeThumbnail'
         | 'xAxisColumns'
-        | 'yAxisColumns'
         | 'settingsModel'
       > & {
         stacked?: boolean;
@@ -52,7 +50,6 @@ export const BarChartLayout = React.memo(
       loadedBreakdown,
       includeThumbnail: initialIncludeThumbnail,
       xAxisColumns,
-      yAxisColumns,
       selectedColumns,
       selectedRows,
       colorScale,
@@ -68,7 +65,7 @@ export const BarChartLayout = React.memo(
         selectedRows?.length ||
         Math.min(
           countAdId || Infinity,
-          visualizationConfigs[ChartType.BAR]?.axes[AxisAssignment.Y].max ?? Infinity
+          settingsModel.config?.axes[AxisAssignment.Y].max ?? Infinity
         ),
       breakdown: xKey,
       yAxisColumns: selectedColumns
@@ -178,13 +175,19 @@ export const BarChartLayout = React.memo(
     const yScale = useMemo<Record<string, AnyYScale>>(
       () =>
         (keys || []).reduce<Record<string, AnyYScale>>((acc, k: string) => {
+          const group = Object.values(yAxesSettings || {}).find((axisConfig) =>
+            axisConfig?.keys?.includes(k)
+          );
+          const type = yAxesSettings[0].scale;
+          const keys = group?.keys || [k];
+
           const scale = createYScale({
-            calcTotal: stacked,
-            valueKey: k,
-            seriesKey: k,
+            type,
+            keys,
             data,
             yMax,
-            axisConfigs: yAxesSettings
+            seriesKey: k,
+            calcTotal: stacked
           });
 
           return {
@@ -194,11 +197,6 @@ export const BarChartLayout = React.memo(
         }, {}),
       [keys, stacked, data, yMax, yAxesSettings]
     );
-    console.log('barchartlayout', {
-      yScale,
-      keys,
-      yAxesSettings
-    });
 
     return (
       <BarChartContent
@@ -207,6 +205,7 @@ export const BarChartLayout = React.memo(
         showPlaceholder={showPlaceholder}
         width={width}
         height={height}
+        stacked={stacked}
         loadedBreakdown={loadedBreakdown}
         includeThumbnail={includeThumbnail}
         barKeyGroups={barKeyGroups}

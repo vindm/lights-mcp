@@ -1,5 +1,5 @@
 import { DefaultError, HydrationBoundary, dehydrate } from '@tanstack/react-query';
-import { AxiosError } from 'axios/index';
+import { AxiosError } from 'axios';
 import type { Metadata, ResolvingMetadata } from 'next';
 import { notFound } from 'next/navigation';
 import React from 'react';
@@ -56,8 +56,6 @@ export default async function PublicReportPage(props: PageProps) {
   let publicReportData = null;
 
   const { workspace } = await getSessionWorkspace(queryClient);
-
-  console.log('PublicReportPage', workspace);
 
   if (workspace) {
     // ad accounts

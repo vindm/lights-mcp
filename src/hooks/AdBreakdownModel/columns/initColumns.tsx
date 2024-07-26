@@ -15,7 +15,7 @@ import { Breakdown } from '#/src/types/Breakdown';
 
 const clearColumns = ['thumbnailUrl', 'largeThumbnailUrl'];
 
-export const initSpecsColumns = (specs: Partial<AdBreakdownSpecs>, context: InitModelContext) => {
+export const initColumns = (specs: Partial<AdBreakdownSpecs>, context: InitModelContext) => {
   console.time('initSpecsColumns');
   const { modelFieldsMap } = context;
   const breakdown = specs.config?.breakdown;

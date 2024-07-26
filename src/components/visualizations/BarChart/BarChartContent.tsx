@@ -1,15 +1,13 @@
 import { ScaleBand } from 'd3-scale';
-import React, { useCallback, useContext, useDeferredValue, useMemo } from 'react';
+import React, { useCallback, useDeferredValue, useMemo } from 'react';
 import { BarChartBody } from '#/src/components/visualizations/BarChart/BarChartBody';
 import { getKeysBySide } from '#/src/components/visualizations/BarChart/utils';
 import { ChartAxisGuidelines } from '#/src/components/visualizations/Chart/ChartAxisGuidelines';
-import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartYAxis } from '#/src/components/visualizations/Chart/ChartYAxis';
 import { useAxisScale } from '#/src/components/visualizations/Chart/scale/useAxisScale';
 import { AnyYScale, ChartProps } from '#/src/components/visualizations/Chart/types';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
-import { useVisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
-import { useModelFields } from '#/src/hooks/useModelFields';
+import { useVisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
@@ -20,6 +18,7 @@ export const BarChartContent = React.memo(
         IVisualizationData,
         'loadedBreakdown' | 'showPlaceholder' | 'includeThumbnail' | 'settingsModel'
       > & {
+        stacked?: boolean;
         data: AdBreakdownResult['result'];
         keys?: string[];
         barKeyGroups: string[][];
@@ -44,6 +43,7 @@ export const BarChartContent = React.memo(
       showPlaceholder,
       width,
       height,
+      stacked,
       loadedBreakdown,
       includeThumbnail: initialIncludeThumbnail,
       barKeyGroups,
@@ -64,9 +64,6 @@ export const BarChartContent = React.memo(
       openData,
       openMedia
     } = props;
-
-    const { adsAccountId } = useContext(ChartContext);
-    const { modelFieldsMap } = useModelFields(adsAccountId);
 
     const yAxesSettings = settingsModel.modelValue[AxisAssignment.Y];
     const xAxisSettings = settingsModel.modelValue[AxisAssignment.X]?.[0];
@@ -106,13 +103,9 @@ export const BarChartContent = React.memo(
       [focusedAxes.setAxisFocusedKey]
     );
 
-    const defFocusedXAxisKey = useDeferredValue(focusedXAxisKey);
-    const defLeftAxisKeyGroup = useDeferredValue(leftAxisKeyGroup);
-    const defRightAxisKeyGroup = useDeferredValue(rightAxisKeyGroup);
-
-    console.log({
-      defLeftAxisKeyGroup
-    });
+    const defFocusedXAxisKey = focusedXAxisKey;
+    const defLeftAxisKeyGroup = leftAxisKeyGroup;
+    const defRightAxisKeyGroup = rightAxisKeyGroup;
 
     const {
       scale: leftAxisScale,
@@ -122,7 +115,7 @@ export const BarChartContent = React.memo(
       key: !showPlaceholder && defLeftAxisKeyGroup?.keys?.[0],
       scale: yScale[defLeftAxisKeyGroup?.keys?.[0]],
       scaleType: defLeftAxisKeyGroup?.scale,
-      relative: defLeftAxisKeyGroup?.relative
+      relative: stacked && defLeftAxisKeyGroup?.relative
     });
 
     const {
@@ -133,7 +126,7 @@ export const BarChartContent = React.memo(
       key: !showPlaceholder && defRightAxisKeyGroup?.keys?.[0],
       scale: yScale[defRightAxisKeyGroup?.keys?.[0]],
       scaleType: defLeftAxisKeyGroup?.scale,
-      relative: defLeftAxisKeyGroup?.relative
+      relative: stacked && defLeftAxisKeyGroup?.relative
     });
 
     return (
@@ -153,7 +146,7 @@ export const BarChartContent = React.memo(
           bottom={margin.bottom}
           parentWidth={width}
           type={0}
-          axisKeys={defLeftAxisKeyGroup.keys}
+          axisKeys={defLeftAxisKeyGroup?.keys}
           focusedXAxisKey={defFocusedXAxisKey}
           columnColorScale={colorScale}
           rowColorScale={xColorScale}
@@ -191,6 +184,7 @@ export const BarChartContent = React.memo(
             top={margin.top}
             width={xMax}
             height={height - margin.bottom}
+            stacked={stacked}
             seriesAxisHeight={margin.bottom}
             yAxesSettings={yAxesSettings}
             data={data}
@@ -224,7 +218,7 @@ export const BarChartContent = React.memo(
           width={margin.right}
           height={height}
           parentWidth={width}
-          axisKeys={rightAxisKeyGroup.keys}
+          axisKeys={rightAxisKeyGroup?.keys}
           focusedXAxisKey={defFocusedXAxisKey}
           columnColorScale={colorScale}
           rowColorScale={xColorScale}

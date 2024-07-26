@@ -1,26 +1,28 @@
 import { scaleLinear, scaleLog } from '@visx/scale';
-import { AxisConfig, AxisScaleType } from '#/src/types/AdBreakdownChartSettingsModel';
-import { AxisAssignment } from '#/src/types/AdBreakdownModel';
+import { AxisScaleType } from '#/src/types/AdBreakdownChartSettingsModel';
 
 export const createYScale = (props: {
+  type: AxisScaleType;
+  keys: string[];
   data: Record<string, number>[];
-  valueKey: string;
   seriesKey: string;
   yMin?: number;
   yMax: number;
-  axisConfigs?: AxisConfig[AxisAssignment.Y];
   numTicks?: number;
   calcTotal?: boolean;
   calcPercentage?: boolean;
 }) => {
-  const { data, valueKey, seriesKey, axisConfigs, yMin = 0, yMax, calcTotal } = props;
+  const {
+    type: scaleType = AxisScaleType.LINEAR,
+    data,
+    seriesKey,
+    keys,
+    yMin = 0,
+    yMax,
+    calcTotal
+  } = props;
 
-  const group = Object.values(axisConfigs || {}).find((axisConfig) =>
-    axisConfig?.keys?.includes(valueKey)
-  );
-
-  const groupedKeys: string[] = group?.keys || [valueKey];
-  const scaleType = (axisConfigs[0].scale ?? group?.scale) || AxisScaleType.LINEAR;
+  const groupedKeys: string[] = keys;
 
   const values = (data || [])
     .map((d) => groupedKeys.map((key) => d[key] || 0))

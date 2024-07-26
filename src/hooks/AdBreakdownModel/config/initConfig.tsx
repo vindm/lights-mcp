@@ -6,7 +6,7 @@ import { ChartType } from '#/src/types/ChartType';
 import { ModelField, ModelFieldType } from '#/src/types/ModelField';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 
-export const initSpecsConfig = (
+export const initConfig = (
   value: Partial<AdBreakdownSpecs>,
   context: InitModelContext | undefined
 ) => {

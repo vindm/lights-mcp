@@ -18,7 +18,7 @@ import {
 } from '#/src/components/visualizations/LineChart/useLineChartTooltip';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import { ColorScale } from '#/src/components/visualizations/utils';
-import { useVisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
+import { useVisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
 import {
   SeriesAxisConfig,
   XAxisConfig,
@@ -54,6 +54,7 @@ export const LineChartContent = memo(
         colorScale: ColorScale;
         xColorScale: ColorScale;
         leftAxisSettings: YAxisConfig;
+        leftAxisKeyGroupIndex: number;
         bottomAxisSettings: XAxisConfig;
         seriesAxisSettings: SeriesAxisConfig;
         firstMeasurementLabel?: string;
@@ -73,7 +74,7 @@ export const LineChartContent = memo(
       xDomain,
       bottomAxisSettings,
       yKey,
-      leftAxisSettings,
+      leftAxisKeyGroupIndex,
       seriesKey,
       seriesAxisSettings,
       stacked,
@@ -102,6 +103,8 @@ export const LineChartContent = memo(
       tickFormat,
       tickValues
     } = props;
+
+    const leftAxisSettings = settingsModel.modelValue[AxisAssignment.Y][leftAxisKeyGroupIndex];
 
     const { disableToolTip } = useContext(ChartContext);
 
@@ -134,23 +137,22 @@ export const LineChartContent = memo(
 
     return (
       <div className={'flex w-full h-full overflow-hidden'}>
-        {yKey ? (
-          <ChartYAxis
-            top={margin.top - hoveredCircleWidth / 2}
-            left={margin.left}
-            width={margin.left}
-            height={height}
-            parentWidth={width}
-            scale={axisScale}
-            axisKeys={leftAxisSettings.keys}
-            columnColorScale={xColorScale}
-            rowColorScale={colorScale}
-            showPlaceholder={showPlaceholder}
-            settingsModel={settingsModel}
-            tickFormat={tickFormat}
-            tickValues={tickValues}
-          />
-        ) : null}
+        <ChartYAxis
+          type={leftAxisKeyGroupIndex}
+          top={margin.top - hoveredCircleWidth / 2}
+          left={margin.left}
+          width={margin.left}
+          height={height}
+          parentWidth={width}
+          axisKeys={[yKey]}
+          scale={leftAxisSettings.keys?.length ? axisScale : null}
+          settingsModel={settingsModel}
+          tickFormat={tickFormat}
+          tickValues={tickValues}
+          columnColorScale={xColorScale}
+          rowColorScale={colorScale}
+          showPlaceholder={showPlaceholder}
+        />
 
         <div
           className={'overflow-x-auto overflow-y-hidden relative z-30'}

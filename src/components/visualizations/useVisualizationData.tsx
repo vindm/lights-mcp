@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
 import { UseSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
 import { useChartSettingsModel } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
-import { getLimitedVisualizationAxisColumns } from '#/src/hooks/AdBreakdownModel/visualization/axisColumns';
+import { getLimitedVisualizationConfigColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/getVisualizationColumns';
 import { useModelFields } from '#/src/hooks/useModelFields';
 import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
@@ -52,15 +52,15 @@ const getState = (model: AdBreakdownModel, type: ChartType) => {
 
   const tableColumns = modelData.columns.map((column) => column.propertyName);
 
-  const xAxisColumns = getLimitedVisualizationAxisColumns(modelData, AxisAssignment.X, type).map(
+  const xAxisColumns = getLimitedVisualizationConfigColumns(modelData, AxisAssignment.X, type).map(
     (column) => column.propertyName
   );
 
-  const yAxisColumns = getLimitedVisualizationAxisColumns(modelData, AxisAssignment.Y, type).map(
+  const yAxisColumns = getLimitedVisualizationConfigColumns(modelData, AxisAssignment.Y, type).map(
     (column) => column.propertyName
   );
 
-  const seriesAxisColumns = getLimitedVisualizationAxisColumns(
+  const seriesAxisColumns = getLimitedVisualizationConfigColumns(
     modelData,
     AxisAssignment.SERIES,
     type
@@ -132,16 +132,6 @@ export const useVisualizationData = (props: {
   const showPlaceholder =
     (isProcessing || isFinalLoading || !state.selectedRows?.length) && isEmpty;
 
-  // console.log({
-  //   eabled: enabled && !initialData && model.modelData.config.selectedRows,
-  //   initialData,
-  //   loadedData,
-  //   isDataLoading,
-  //   isFinalLoading,
-  //   isWaiting,
-  //   selectedColumns
-  // });
-
   const [_, startTransition] = useTransition();
   const settingsModel = useChartSettingsModel({
     selectedVisualization: type,
@@ -162,8 +152,10 @@ export const useVisualizationData = (props: {
     modelFieldsMap
   });
 
-  const update = (data) => {
+  useEffect(() => {
     setIsProcessing(!disabled);
+
+    const data = initialData || loadedData;
 
     if (data?.result) {
       const state = getState(model, type);
@@ -181,10 +173,22 @@ export const useVisualizationData = (props: {
       );
       setIsProcessing(false);
     }
-  };
+  }, [initialData, loadedData, type, model.modelData, disabled]);
 
-  useEffect(() => update(loadedData), [loadedData, type, disabled]);
-  useEffect(() => update(initialData), [initialData, model, disabled]);
+  // console.log('\n --> Visualization State', {
+  //   ...state,
+  //   selectedColumns,
+  //   data,
+  //   isError,
+  //   isEmpty,
+  //   isEmptyFiltered,
+  //   showPlaceholder,
+  //   isProcessing,
+  //   isLoading: isFinalLoading || isWaiting,
+  //   adsAccount,
+  //   adsAccountId: adsAccount?.id,
+  //   settingsModel
+  // });
 
   return {
     ...state,
@@ -196,7 +200,6 @@ export const useVisualizationData = (props: {
     showPlaceholder,
     isProcessing,
     isLoading: isFinalLoading || isWaiting,
-    adsAccount,
     adsAccountId: adsAccount?.id,
     settingsModel
   };

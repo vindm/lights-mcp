@@ -12,7 +12,7 @@ export type AxisDecl = {
   max?: number;
   sides: AxisAssignmentGroup[];
   sideLabels?: string[];
-  settings?: AxisDeclSettings;
+  settings?: AxisDeclSettings | false;
   defaultColumns?: ColumnsDecl;
   requiredColumns?: ColumnsDecl;
 };
@@ -27,6 +27,12 @@ export type AxisDeclSettings = {
 
 export type AxisDeclSettingsControlConfig = { value: string };
 
+export const labelByAxis = {
+  [AxisAssignment.Y]: 'Y axis',
+  [AxisAssignment.X]: 'X axis',
+  [AxisAssignment.SERIES]: 'Series axis'
+};
+
 export type VisualizationConfig = {
   breakdownAxis: AxisAssignment;
   rowAxis: AxisAssignment;
@@ -35,7 +41,7 @@ export type VisualizationConfig = {
   axes: Record<AxisAssignment, AxisDecl>;
 };
 
-export const visualizationConfigs: Partial<Record<ChartType, VisualizationConfig>> = {
+export const visualizationsConfig: Partial<Record<ChartType, VisualizationConfig>> = {
   [ChartType.BAR]: {
     breakdownAxis: AxisAssignment.X,
     rowAxis: AxisAssignment.SERIES,
@@ -51,7 +57,7 @@ export const visualizationConfigs: Partial<Record<ChartType, VisualizationConfig
         min: 0,
         max: 8,
         sides: [0, 1],
-        sideLabels: ['Y axis (left side)', 'Y axis (right side)'],
+        sideLabels: ['(left side)', '(right side)'],
         defaultColumns: ['spend', 'clicks', 'reach']
       },
       [AxisAssignment.X]: {
@@ -62,8 +68,7 @@ export const visualizationConfigs: Partial<Record<ChartType, VisualizationConfig
         },
         min: 1,
         max: 1,
-        sides: [0],
-        sideLabels: ['X axis']
+        sides: [0]
       },
       [AxisAssignment.SERIES]: {
         min: 0,
@@ -88,7 +93,7 @@ export const visualizationConfigs: Partial<Record<ChartType, VisualizationConfig
         min: 0,
         max: 8,
         sides: [0, 1],
-        sideLabels: ['Y axis (left side)', 'Y axis (right side)'],
+        sideLabels: ['(left side)', '(right side)'],
         defaultColumns: ['spend', 'clicks', 'reach']
       },
       [AxisAssignment.X]: {
@@ -99,8 +104,7 @@ export const visualizationConfigs: Partial<Record<ChartType, VisualizationConfig
         },
         min: 1,
         max: 1,
-        sides: [0],
-        sideLabels: ['X axis']
+        sides: [0]
       },
       [AxisAssignment.SERIES]: {
         min: 0,
@@ -124,7 +128,6 @@ export const visualizationConfigs: Partial<Record<ChartType, VisualizationConfig
         min: 0,
         max: 1,
         sides: [0],
-        sideLabels: ['Y axis'],
         defaultColumns: ['spend']
       },
       [AxisAssignment.X]: {
@@ -136,11 +139,12 @@ export const visualizationConfigs: Partial<Record<ChartType, VisualizationConfig
         min: 1,
         max: 1,
         sides: [0],
-        sideLabels: ['X axis'],
         requiredColumns: ['dateStart']
       },
       [AxisAssignment.SERIES]: {
-        settings: false,
+        settings: {
+          thumbnails: true
+        },
         min: 1,
         sides: [0],
         requiredColumns: ['countAdId']
@@ -163,7 +167,6 @@ export const visualizationConfigs: Partial<Record<ChartType, VisualizationConfig
         min: 0,
         max: 1,
         sides: [0],
-        sideLabels: ['Y axis'],
         defaultColumns: ['spend']
       },
       [AxisAssignment.X]: {
@@ -175,14 +178,14 @@ export const visualizationConfigs: Partial<Record<ChartType, VisualizationConfig
         min: 1,
         max: 1,
         sides: [0],
-        sideLabels: ['X axis'],
         requiredColumns: ['dateStart']
       },
       [AxisAssignment.SERIES]: {
-        settings: false,
+        settings: {
+          thumbnails: true
+        },
         min: 0,
         sides: [0],
-        sideLabels: ['Series axis'],
         requiredColumns: ['countAdId']
       }
     }

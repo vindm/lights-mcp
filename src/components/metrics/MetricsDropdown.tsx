@@ -23,7 +23,7 @@ export type MetricsDropdownOption = IMenuItem & {
 };
 
 export type MetricsDropdownProps = Omit<DropdownProps, 'children'> & {
-  display: 'edit' | 'add';
+  display?: 'edit' | 'add';
   options: MetricsDropdownOption[];
   selectedKeys?: DropdownMenuProps['selectedKeys'];
   selectionMode?: DropdownMenuProps['selectionMode'];

@@ -8,12 +8,12 @@ import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import { useModelFields } from '#/src/hooks/useModelFields';
-import { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 
 export const BarChartWrapper = React.memo(
   (
-    props: ChartProps &
+    props: Omit<ChartProps, 'data'> &
       Omit<IVisualizationData, 'visualization' | 'keys' | 'measurements'> & {
         stacked?: boolean;
         selectedVisualization: ChartType;
@@ -43,7 +43,6 @@ export const BarChartWrapper = React.memo(
       showPlaceholder,
       includeThumbnail,
       xAxisColumns,
-      yAxisColumns,
       selectedRows,
       selectedColumns,
       setSelectedColumns,
@@ -110,7 +109,6 @@ export const BarChartWrapper = React.memo(
           loadedBreakdown={loadedBreakdown}
           includeThumbnail={includeThumbnail}
           xAxisColumns={xAxisColumns}
-          yAxisColumns={yAxisColumns}
           selectedRows={selectedRows}
           selectedColumns={selectedColumns}
           colorScale={columnColorScale}

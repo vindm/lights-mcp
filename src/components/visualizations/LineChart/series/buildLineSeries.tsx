@@ -19,8 +19,8 @@ export const buildLineSeries = (props: {
   const { keys, data, xKey, xScale, yKey, yScale, seriesKey } = props;
 
   const ancestors = {
-    x: (d: Datum) => d.x,
-    y: (d: Datum) => d.y
+    x: (d: Datum) => d.x as number,
+    y: (d: Datum) => d.y as number
   };
 
   const scales = {

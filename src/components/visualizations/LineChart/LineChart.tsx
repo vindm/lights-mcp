@@ -1,6 +1,5 @@
 'use client';
 import React, { useCallback } from 'react';
-import { MenuKey } from '#/packages/ui';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { LineChartWrapper } from '#/src/components/visualizations/LineChart/LineChartWrapper';
 import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
@@ -61,17 +60,6 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
   ) as AdBreakdownSpecsColumn;
   const timeBucket = xColumn?.timeBucket;
 
-  const handleMeasurementChange = useCallback(
-    (menuKey?: MenuKey) => {
-      setSelectedColumns((selectedColumns) =>
-        Array.from(
-          new Set([menuKey as AdBreakdownSpecsColumn['propertyName'], ...(selectedColumns || [])])
-        )
-      );
-    },
-    [selectedColumns, setSelectedColumns]
-  );
-
   const handleTimeBucketChange = useCallback(
     (timeBucket: TimeBucket | null) => {
       const config = model.modelData.config;
@@ -127,6 +115,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
       seriesAxisColumns={seriesAxisColumns}
       selectedRows={selectedRows}
       selectedColumns={selectedColumns}
+      setSelectedColumns={setSelectedColumns}
       selectedVisualization={selectedVisualization}
       settingsModel={settingsModel}
       adsAccountId={adsAccountId}
@@ -135,7 +124,6 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
       openMedia={openMedia}
       openData={openData}
       onTimeBucketChange={handleTimeBucketChange}
-      onMeasurementChange={handleMeasurementChange}
     />
   );
 };
