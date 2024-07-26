@@ -28,7 +28,7 @@ export class BaseSteps {
     console.log(`User email: ${useremail}`);
     const userPassword = `TestPass+${randomValue}`;
     console.log(`User password: ${userPassword}`);
-    const userWorkspace = `Warkspace+${randomValue}`;
+    const userWorkspace = `Workspace+${randomValue}`;
     console.log(`User workspace: ${userWorkspace}`);
     const userWebsite = `www.website+${randomValue}.com`;
     console.log(`User website: ${userWebsite}`);
@@ -39,6 +39,7 @@ export class BaseSteps {
 
   // interractions
   async clickOnUIButton(buttonName: string) {  
+    await this.page.isVisible(await this.basePage.getUiButtonLocator(buttonName), { timeout: config.defaultActionTimeout });
     await this.page.click(await this.basePage.getUiButtonLocator(buttonName));
   }
 
@@ -50,21 +51,33 @@ export class BaseSteps {
     await this.page.waitForTimeout(duration);
   }
 
-  async singOut(workspaceName: string) {
-    await this.page.click(await this.basePage.getworkspaceDropdownButtonLocator(workspaceName));
-    await this.page.click(await this.basePage.getworkspaceDropdownItemLocator(buttons.SignOut));
+  async singOut() {
+    await this.page.click(this.basePage.userMenuButton);
+    await this.page.click(this.basePage.userMenuSignOutButton);
+  }
+
+  async fillCreateYourWorkspaceForm(workspaceName: string, website: string) {    
+    await this.page.fill(this.basePage.workspaceNameField, workspaceName);
+    await this.page.fill(this.basePage.websiteField, website);
   }
 
   // verifications
+
+  async userMenuShouldHaveText(workspaceName: string) {
+    const userMenu = this.page.locator(this.basePage.userMenuButton);
+    const actualText = await userMenu.locator('.truncate').textContent();
+    expect(actualText).toEqual(workspaceName);
+  }
+
   async shouldHaveH1Label(label: string) {
-    await this.page.isVisible(this.basePage.h1labelLocator, { timeout: config.defaultTimeout });
+    await this.page.isVisible(this.basePage.h1labelLocator, { timeout: config.defaultActionTimeout });
     await this.waitForTextChange(this.basePage.h1labelLocator, label)
     const actualLabel = await this.page.textContent(this.basePage.h1labelLocator);
     expect(actualLabel).toEqual(label);
   }
 
   async shouldHaveH2Label(label: string) {
-    await this.page.isVisible(this.basePage.h2labelLocator, { timeout: config.defaultTimeout });
+    await this.page.isVisible(this.basePage.h2labelLocator, { timeout: config.defaultActionTimeout });
     await this.waitForTextChange(this.basePage.h2labelLocator, label)
     const actualLabel = await this.page.textContent(this.basePage.h2labelLocator);
     expect(actualLabel).toEqual(label);
@@ -72,9 +85,9 @@ export class BaseSteps {
 
   async waitUntilLoadingSpinnerIsDisplayed(displayed: boolean = true) {
     if (displayed){
-      await this.page.isVisible(this.basePage.loadingSpinner, { timeout: config.defaultTimeout });
+      await this.page.isVisible(this.basePage.loadingSpinner, { timeout: config.defaultActionTimeout });
     }else {
-      await this.page.isHidden(this.basePage.loadingSpinner, { timeout: config.defaultTimeout });
+      await this.page.isHidden(this.basePage.loadingSpinner, { timeout: config.defaultActionTimeout });
     }
   }
 
@@ -109,7 +122,7 @@ export class BaseSteps {
   }
 
   async waitForTextChange(locator: string, expectedText: string): Promise<boolean> {
-    const timeout = config.defaultTimeout;
+    const timeout = config.defaultNavigationTimeout;
     const delay = 500; // 0.5 seconds
   
     for (let timeWaited = 0; timeWaited < timeout; timeWaited+=delay) {

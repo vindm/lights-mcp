@@ -8,4 +8,12 @@ export const buttons = {
   SignOut: 'Sign out',
   CreateWorkspace: 'Create workspace',
   Invite: 'Invite',
+  RemoveUser: 'Remove user',
+  Delete: 'Delete',
+  Cancel: 'Cancel',
+  Back: 'Back',
+  Workspaces: 'Workspaces',
+  AddWorkspace: 'Add workspace',
+  LeaveWorkspace: 'Leave workspace',
+  Leave: 'Leave',
 };

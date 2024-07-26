@@ -16,11 +16,6 @@ export class SignUpSteps extends BaseSteps {
     await this.page.fill(this.signUpPage.passwordInputField, password);
   }
 
-  async fillCreateYourWorkspaceForm(workspaceName: string, website: string) {    
-    await this.page.fill(this.signUpPage.workspaceNameField, workspaceName);
-    await this.page.fill(this.signUpPage.websiteField, website);
-  }
-
   async fillEmailVerificationCodeField(code: string) {
     await this.page.fill(this.signUpPage.enterCodeField, code);
   }
