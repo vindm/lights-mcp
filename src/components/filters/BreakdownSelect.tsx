@@ -1,4 +1,4 @@
-import { CubeIcon } from '@heroicons/react/24/outline';
+import { CubeIcon, PencilIcon } from '@heroicons/react/24/outline';
 import { usePathname } from 'next/navigation';
 import React from 'react';
 import { Select, SelectProps } from '#/packages/ui';
@@ -14,6 +14,7 @@ export const BreakdownSelect = (
 ) => {
   const { adsAccount, ...rest } = props;
 
+  const pathName = usePathname();
   const platforms = usePlatforms();
   const adsAccountPlatform = adsAccount?.type;
   const dimensionOptions = useDimensionsOptions({ adsAccountId: adsAccount?.id });
@@ -21,7 +22,7 @@ export const BreakdownSelect = (
   return (
     <Select
       withSearch
-      searchPlaceholder={'Search Dimensions'}
+      searchPlaceholder={'Search dimension'}
       options={dimensionOptions}
       MenuSectionHeaderComponent={(menuSectionHeaderComponentProps) => {
         const platform = platforms.get(adsAccountPlatform);
@@ -30,17 +31,34 @@ export const BreakdownSelect = (
           <MenuSectionHeader
             group={
               <div className={'flex items-center gap-x-2'}>
-                <img src={platform?.logo} className={'w-4 h-4'} />
-                <span>{platform?.name}</span>
+                <img src={platform?.logo} className={'w-3.5 h-3.5'} />
+                <span>{platform?.name} dimensions</span>
               </div>
             }
           />
         ) : menuSectionHeaderComponentProps.group === ModelFieldType.CUSTOM_DIMENSION ? (
           <MenuSectionHeader
             group={
-              <div className={'flex items-center gap-x-2'}>
-                <CubeIcon className={'w-4 h-4'} />
-                <span>Custom Dimensions</span>
+              <div className={'flex items-center gap-x-2 justify-between'}>
+                <div className={'flex items-center gap-x-2 '}>
+                  <CubeIcon className={'w-3.5 h-3.5'} />
+                  <span>Custom dimensions</span>
+                </div>
+                <div>
+                  <NavButton
+                    size={'xs'}
+                    iconProps={{ className: 'w-2 h-2' }}
+                    color={'neutral'}
+                    noBorder
+                    flex
+                    wFull
+                    justify={'between'}
+                    target={'_blank'}
+                    to={`/settings/custom-dimensions?from=${pathName}`}
+                  >
+                    Edit
+                  </NavButton>
+                </div>
               </div>
             }
           />
@@ -48,24 +66,6 @@ export const BreakdownSelect = (
           <MenuSectionHeader group={menuSectionHeaderComponentProps.group} />
         );
       }}
-      optionsFooter={
-        <div className={'border-t bg-white sticky bottom-0 z-10'}>
-          <NavButton
-            size={'xs'}
-            color={'tertiary'}
-            weight={'outline'}
-            className={'px-4 py-2.5 rounded-none'}
-            noBorder
-            flex
-            wFull
-            justify={'between'}
-            to={`/settings/custom-dimensions?from=${usePathname()}`}
-          >
-            <span>Manage dimensions</span>
-            <CubeIcon className={'w-4 h-4'} />
-          </NavButton>
-        </div>
-      }
       {...rest}
     />
   );

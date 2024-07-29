@@ -115,6 +115,7 @@ export const Select: React.FC<
         />
       ) : null}
       <DropdownMenu
+        collapsible
         className={'max-h-[auto]'}
         emptyList={emptyList}
         selectionMode={multiple ? 'multiple' : 'single'}
