@@ -3,6 +3,7 @@ import { classNames } from '#/packages/ui';
 import { getMeasurementOptions } from '#/src/components/metrics/utils';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { GallerySnippet } from '#/src/components/visualizations/GalleryChart/GallerySnippet';
+import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
 import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import { useModelFields } from '#/src/hooks/useModelFields';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
@@ -19,6 +20,7 @@ export const GalleryChart = (
 ) => {
   const {
     model,
+    // data: initialData,
     countAdId,
     width,
     height,
@@ -28,6 +30,8 @@ export const GalleryChart = (
     isDataLoading,
     isDataSyncCompleted,
     dataSyncPercentage,
+    selectedColumns: initialSelectedColumns,
+    setSelectedColumns,
     openData,
     openMedia
   } = props;
@@ -46,17 +50,19 @@ export const GalleryChart = (
     yAxisColumns,
     selectedRows,
     selectedColumns,
-    setSelectedColumns,
     adsAccountId,
     settingsModel
   } = useVisualizationData({
+    // data: initialData,
     model,
     publicMode,
-    disabled: isDataEmpty || isDataError
+    disabled: isDataEmpty || isDataError,
+    selectedColumns: initialSelectedColumns
   });
 
-  const { modelFields } = useModelFields(adsAccountId);
+  const { modelFields, modelFieldsMap } = useModelFields(adsAccountId);
   const measurementOptions = getMeasurementOptions(modelFields);
+  const selectedVisualization = model.modelData.config.selectedVisualization;
 
   const xKey = xAxisColumns?.[0] || loadedBreakdown;
   const yKeys = yAxisColumns || [];
@@ -72,6 +78,14 @@ export const GalleryChart = (
   const keys = showPlaceholder ? placeholder.keys : yKeys;
   const data = (showPlaceholder ? placeholder.data : loadedData) as Record<string, any>[];
 
+  const { rowColorScale, columnColorScale } = useVisualizationColorScales({
+    rows: selectedRows,
+    columns: selectedColumns,
+    showPlaceholder,
+    selectedVisualization,
+    modelFieldsMap
+  });
+
   return (
     <ChartLayout
       width={width}
@@ -79,7 +93,7 @@ export const GalleryChart = (
       style={data?.length ? { height: 'auto', minHeight: height } : undefined}
       setChartType={model.setChartType}
       selectedChartType={ChartType.GALLERY}
-      isLoading={isLoading}
+      isLoading={Boolean(isDataLoading)}
       isProcessing={isProcessing}
       isError={isError}
       isEmpty={isEmpty}
@@ -118,6 +132,7 @@ export const GalleryChart = (
               adsAccountId={adsAccountId}
               includeThumbnail={includeThumbnail}
               showPlaceholder={showPlaceholder}
+              colorScale={columnColorScale}
               openMedia={openMedia}
               openData={openData}
             />

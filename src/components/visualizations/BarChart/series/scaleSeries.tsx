@@ -1,9 +1,9 @@
-import { ScaleLinear, ScaleLogarithmic } from 'd3-scale';
 import { AnyYScale } from '#/src/components/visualizations/Chart/types';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
 const emptyScaledValue = 3;
-const minScaledValue = 4;
+const minScaledValue = 5;
+export const STACK_BAR_SEPARATOR = 2;
 
 export const scaleSeries = (
   datum: AdBreakdownResult['result'][number],
@@ -24,7 +24,7 @@ export const scaleSeries = (
 
     const scaledValue = lastScaledTotalValue - scaledTotalValue;
     const size = value <= 0 ? emptyScaledValue : Math.max(scaledValue, minScaledValue);
-    const finalSize = size + (index === 0 ? 0 : 1);
+    const finalSize = size + (index === -1 ? 0 : STACK_BAR_SEPARATOR);
 
     lastTotalValue = totalValue;
     lastScaledTotalValue = scaledTotalValue;

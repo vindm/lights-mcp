@@ -54,8 +54,9 @@ export const AdBreakdownReportSidebarContainer = (props: AdBreakdownSidbarProps)
   const { id, data, model, closeModal, disabled, maxWidth } = props;
 
   const { width, isResizing, handleHandlerMouseDown } = useResizableElement({
+    generation: 2,
     minWidth: 300,
-    defaultWidth: maxWidth * 0.75,
+    defaultWidth: maxWidth * 0.9,
     maxWidth,
     storageKey: maxWidth > 600 ? 'breakdown-sidebar-width' : ''
   });

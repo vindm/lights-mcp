@@ -60,7 +60,7 @@ export const useBarsSummary = (props: {
       averages: keys.reduce<Record<string, number>>((acc, key) => {
         return {
           ...acc,
-          [key]: averages[key] ? (datum[key] - averages[key]) / averages[key] : 0
+          [key]: averages[key] && datum[key] ? (datum[key] - averages[key]) / averages[key] : 0
         };
       }, {})
     }),

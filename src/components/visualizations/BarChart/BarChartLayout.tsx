@@ -3,7 +3,9 @@ import React, { useMemo } from 'react';
 import { BarChartContent } from '#/src/components/visualizations/BarChart/BarChartContent';
 import {
   isBottomBarVertical,
-  useBottomBarLayout
+  useBottomBarLayout,
+  verticalTextSize,
+  verticalTextWidth
 } from '#/src/components/visualizations/BarChart/useBottomBarLayout';
 import { usePlaceholder } from '#/src/components/visualizations/BarChart/usePlaceholder';
 import {
@@ -17,7 +19,97 @@ import { IVisualizationData } from '#/src/components/visualizations/useVisualiza
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { Breakdown } from '#/src/types/Breakdown';
-import { ChartType } from '#/src/types/ChartType';
+
+const Y_AXIS_WIDTH = 55;
+
+const useXAxis = (props) => {
+  const { xKey, data, barKeyGroups, width, withLeftYAxis, withRightYAxis, includeThumbnail } =
+    props;
+
+  const firstKey = data?.[0]?.[xKey];
+
+  const marginLeft = withLeftYAxis ? Y_AXIS_WIDTH : 0;
+  const marginRight = withRightYAxis ? Y_AXIS_WIDTH : 0;
+
+  const bodyWidth = width - marginLeft - marginRight;
+  const offset = useMemo(
+    () => ({
+      left: withLeftYAxis ? Y_AXIS_WIDTH : 0,
+      right: withRightYAxis ? Y_AXIS_WIDTH : 0
+    }),
+    [withLeftYAxis, withRightYAxis]
+  );
+  const paddingScale = useMemo(
+    () =>
+      scaleLinear({
+        clamp: true,
+        domain: [1, 20],
+        range: [(2 * width) / 4000, 0.1]
+      }),
+    [width]
+  );
+
+  const xMax = calculateDynamicWidth(data?.length, barKeyGroups.length, bodyWidth);
+
+  const xScale = useMemo(
+    () =>
+      scaleBand<string>({
+        domain: (data || []).map((d) => (xKey && d[xKey]) || 'None'),
+        paddingOuter: paddingScale(data.length * barKeyGroups.length),
+        range: [0, xMax]
+      }),
+    [data, xKey, xMax, barKeyGroups.length, paddingScale]
+  );
+
+  const xBandwidth = xScale.bandwidth();
+  const isVertical = isBottomBarVertical(xBandwidth) || (!includeThumbnail && xBandwidth < 117);
+
+  const finalXScale = useMemo(() => {
+    if (!isVertical) {
+      return xScale;
+    }
+
+    const xMin = Math.max(0, verticalTextWidth - xScale(firstKey) - xBandwidth / 2 - marginLeft);
+    const xMax = calculateDynamicWidth(
+      data?.length,
+      barKeyGroups.length,
+      width - Math.max(marginLeft, xMin) - marginRight
+    );
+
+    console.log('calllc', {
+      xKey,
+      key: data?.[0]?.[xKey],
+      xMin,
+      xMax,
+      xBandwidth,
+      finalMArginLeft: Math.max(marginLeft, xMin),
+      sc: xScale(data?.[0]?.[xKey]),
+      base: xBandwidth * data.length,
+      extra: marginLeft
+    });
+
+    const newXScale = xScale.copy();
+
+    newXScale.range([xMin, xMax]);
+
+    return newXScale;
+  }, [isVertical, xScale, firstKey, data, barKeyGroups.length, marginLeft, marginRight, width]);
+
+  const [finalXMin, finalXMax] = finalXScale.range();
+  const finalXBandwidth = finalXScale.bandwidth();
+  const xMaxWithOffset = finalXMax + offset.left + offset.right;
+  const hasScroll = finalXMax > bodyWidth;
+
+  return {
+    xMax: xMaxWithOffset,
+    xBandwidth: finalXBandwidth,
+    hasScroll,
+    offset,
+    margin: { left: marginLeft, right: marginRight },
+    xScale: finalXScale,
+    isVertical
+  };
+};
 
 export const BarChartLayout = React.memo(
   (
@@ -95,60 +187,43 @@ export const BarChartLayout = React.memo(
     const withLeftYAxis = Boolean(leftAxisConfigs[0]?.keys?.length);
     const withRightYAxis = Boolean(rightAxisConfigs[0]?.keys?.length);
 
-    const offset = useMemo(
-      () => ({
-        left: withLeftYAxis ? 55 : 0,
-        right: withRightYAxis ? 55 : 0
-      }),
-      [withLeftYAxis, withRightYAxis]
-    );
-
-    const marginLeft = withLeftYAxis ? 55 : 0;
-    const marginRight = withRightYAxis ? 55 : 0;
-
-    const bodyWidth = width - marginLeft - marginRight;
-
-    const xMax = calculateDynamicWidth(data?.length, barKeyGroups.length, bodyWidth);
-
-    const xMaxWithOffset = xMax + offset.left + offset.right;
-
-    const paddingScale = scaleLinear({
-      clamp: true,
-      domain: [1, 20],
-      range: [2 / (4000 / width), 0.1]
+    const {
+      xMax,
+      hasScroll,
+      xBandwidth,
+      offset,
+      margin: xAxisMargin,
+      xScale,
+      isVertical
+    } = useXAxis({
+      xKey,
+      data,
+      barKeyGroups,
+      width,
+      withLeftYAxis,
+      withRightYAxis,
+      includeThumbnail
     });
-
-    const xScale = useMemo(
-      () =>
-        scaleBand<string>({
-          domain: (data || []).map((d) => (xKey && d[xKey]) || 'None'),
-          paddingOuter: paddingScale(data.length * barKeyGroups.length),
-          range: [0, xMax]
-        }),
-      [data, xKey, xMax, withLeftYAxis, withRightYAxis]
-    );
-
-    const xBandwidth = xScale.bandwidth();
 
     const { barSize, scrollBarSize } = useBottomBarLayout({
       xBandwidth,
-      isVertical: isBottomBarVertical(xBandwidth) || !includeThumbnail,
+      isVertical,
       hasImage: includeThumbnail,
       hasTitle: true,
       hasSubTitle:
         loadedBreakdown !== null &&
         ![Breakdown.AD_ID, Breakdown.CREATIVE_ID].includes(loadedBreakdown),
-      hasScroll: xMax > bodyWidth
+      hasScroll
     });
 
     const margin = useMemo(
       () => ({
         top: withLeftYAxis || withRightYAxis ? 54 : 42,
-        left: marginLeft,
-        right: marginRight,
+        left: xAxisMargin.left,
+        right: xAxisMargin.right,
         bottom: barSize
       }),
-      [withLeftYAxis, withRightYAxis, marginLeft, marginRight, barSize]
+      [withLeftYAxis, withRightYAxis, xAxisMargin, xAxisMargin, barSize]
     );
 
     const xSeriesScale = useMemo(
@@ -165,9 +240,9 @@ export const BarChartLayout = React.memo(
       () =>
         data
           .map((v) => v[xKey])
-          .slice(0, -1)
+          .slice(1)
           .sort(),
-      [data, xKey]
+      [data, xKey, withLeftYAxis]
     );
 
     const yMax = height - margin.top - margin.bottom;
@@ -210,7 +285,8 @@ export const BarChartLayout = React.memo(
         includeThumbnail={includeThumbnail}
         barKeyGroups={barKeyGroups}
         xBandwidth={xBandwidth}
-        xMax={xMaxWithOffset}
+        xAxisOrientation={isVertical ? 'vertical' : 'horizontal'}
+        xMax={xMax}
         yMax={yMax}
         xScale={xScale}
         yScale={yScale}

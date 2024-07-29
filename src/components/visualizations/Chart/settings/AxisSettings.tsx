@@ -82,7 +82,7 @@ export const AxisSettingsSection: React.FC<{
         .join(' ')}
       className={className}
     >
-      <div className={'gap-y-2 flex flex-col flex-1 items-start'}>
+      <div className={'gap-y-2 flex flex-col flex-1'}>
         <AxisKeysControl
           axis={axis}
           type={type}

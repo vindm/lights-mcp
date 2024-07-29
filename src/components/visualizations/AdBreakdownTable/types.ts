@@ -6,15 +6,9 @@ import { TableSummary } from '#/src/components/visualizations/AdBreakdownTable/s
 import { TablePaginationState } from '#/src/components/visualizations/AdBreakdownTable/useTablePagination';
 import { UseSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
 import { VisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
-import {
-  AdBreakdownModel,
-  AdBreakdownSpecs,
-  AdBreakdownSpecsColumn,
-  AxisAssignment
-} from '#/src/types/AdBreakdownModel';
+import { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { AdsAccount } from '#/src/types/AdsAccount';
-import { ChartType } from '#/src/types/ChartType';
 
 export interface TableProps {
   id: string;

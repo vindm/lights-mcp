@@ -86,7 +86,6 @@ export const BarChartTooltip: React.FC<{
       includeThumbnail={shouldIncludeThumbnail}
     >
       <MetricsList
-        key={barGroup.xKey}
         className={'-mt-2 -mb-3 [&>*:first-child]:pt-2 [&>*:last-child]:pb-2'}
         items={items}
         size={'xs'}

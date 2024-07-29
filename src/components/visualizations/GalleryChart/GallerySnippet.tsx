@@ -15,6 +15,7 @@ export const GallerySnippet = (props) => {
     adsAccountId,
     includeThumbnail,
     showPlaceholder,
+    colorScale,
     openMedia,
     openData
   } = props;
@@ -91,9 +92,11 @@ export const GallerySnippet = (props) => {
           </div>
         ) : null}
         <MetricsList
+          size={'xs'}
           loading={showPlaceholder}
           items={keys.map((key: string) => ({ key, value: item[key] }))}
           adsAccountId={adsAccountId}
+          colorScale={colorScale}
         />
       </div>
     </div>

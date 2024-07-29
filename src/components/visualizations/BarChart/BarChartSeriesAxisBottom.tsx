@@ -2,7 +2,8 @@ import { useLayoutEffect } from '@react-aria/utils';
 import { AxisBottom, TickRendererProps } from '@visx/axis';
 import { Group } from '@visx/group';
 import { AnyScaleBand } from '@visx/shape/lib/types';
-import React, { useRef, useState } from 'react';
+import { AnimatePresence, motion, useAnimate, usePresence } from 'framer-motion';
+import React, { useEffect, useRef, useState } from 'react';
 import { classNames } from '#/packages/ui';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
 import {
@@ -66,7 +67,7 @@ export const BarChartSeriesAxisBottom: React.FC<
 
   const [updating, setUpdating] = useState(false);
 
-  const isVertical = xBandwidth < 60 || (!includeThumbnail && xBandwidth < 100);
+  const isVertical = xBandwidth < 60 || (!includeThumbnail && xBandwidth < 117);
 
   const ref = useRef<SVGElement>(null);
 
@@ -85,43 +86,47 @@ export const BarChartSeriesAxisBottom: React.FC<
     });
 
     setUpdating(false);
-  }, [isVertical, xBandwidth, showPlaceholder, includeThumbnail]);
+  });
 
   return (
     <svg ref={ref} width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
-      <AxisBottom
-        left={left}
-        top={top}
-        scale={xScale}
-        numTicks={numTicks}
-        axisLineClassName={axisLineClassName}
-        tickLineProps={{ className: tickLineClassName, pointerEvents: 'none' }}
-        tickLabelProps={{ className: tickLabelClassName, transform: 'rotate(45deg)' }}
-        tickComponent={(props) => {
-          const item = data?.find(
-            (it) => it[breakdownField?.propertyName] === props.formattedValue
-          );
+      <AnimatePresence>
+        <AxisBottom
+          left={left}
+          top={top}
+          scale={xScale}
+          numTicks={numTicks}
+          axisLineClassName={axisLineClassName}
+          tickLineProps={{ className: tickLineClassName, pointerEvents: 'none' }}
+          tickLabelProps={{ className: tickLabelClassName, transform: 'rotate(45deg)' }}
+          tickComponent={(props) => {
+            const item = data?.find(
+              (it) => it[breakdownField?.propertyName] === props.formattedValue
+            );
 
-          return (
-            <SeriesTick
-              {...props}
-              index={data?.indexOf(item)}
-              loading={Boolean(showPlaceholder || props.formattedValue?.startsWith('placeholder'))}
-              updating={updating}
-              isVertical={isVertical}
-              item={item}
-              height={height}
-              breakdownField={breakdownField}
-              xBandwidth={xBandwidth}
-              xColorScale={xColorScale}
-              includeThumbnail={includeThumbnail}
-              isBreakdownAxisFocused={focusedKey === item?.[breakdownField?.propertyName]}
-              openData={openData}
-              openMedia={openMedia}
-            />
-          );
-        }}
-      />
+            return (
+              <SeriesTick
+                {...props}
+                index={data?.indexOf(item)}
+                loading={Boolean(
+                  showPlaceholder || props.formattedValue?.startsWith('placeholder')
+                )}
+                updating={updating}
+                isVertical={isVertical}
+                item={item}
+                height={height}
+                breakdownField={breakdownField}
+                xBandwidth={xBandwidth}
+                xColorScale={xColorScale}
+                includeThumbnail={includeThumbnail}
+                isBreakdownAxisFocused={focusedKey === item?.[breakdownField?.propertyName]}
+                openData={openData}
+                openMedia={openMedia}
+              />
+            );
+          }}
+        />
+      </AnimatePresence>
     </svg>
   );
 });
@@ -187,12 +192,12 @@ const SeriesTick = React.memo(
 
     return (
       <Group
-        top={-19}
-        left={props.x}
         className={classNames('group/info cursor-pointer', isVertical ? '' : 'bars-group-trigger')}
         pointerEvents={isVertical ? undefined : 'all'}
         data-group-index={isVertical ? undefined : index}
         data-group-key={isVertical ? undefined : item[breakdown]}
+        top={-19}
+        left={props.x}
       >
         {isVertical ? null : (
           <rect

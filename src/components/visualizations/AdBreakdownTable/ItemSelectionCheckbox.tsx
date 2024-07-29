@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { Checkbox, CheckboxProps, Skeleton, Spinner, Tooltip, pluralize } from '#/packages/ui';
 import { getFieldLabel } from '#/src/components/visualizations/useBreakdownLabel';
+import { useImmediateItemState } from '#/src/hooks/useImmediateItemState';
 import { ModelField } from '#/src/types/ModelField';
 import { ColoredCheckbox, ColoredCheckboxProps } from './ColoredCheckbox';
 
@@ -16,18 +17,24 @@ export const ItemSelectionCheckbox: React.FC<
 > = (props) => {
   const { visualizedItems, onVisualizedItemsChanged, item, color, breakdown, limit, ...rest } =
     props;
-  const isSelected = visualizedItems?.some((it) => it === item[breakdown]);
+  const [isSelected, handleChange] = useImmediateItemState<boolean>(
+    visualizedItems?.some((it) => it === item[breakdown]),
+    useCallback(
+      (isSelected) => {
+        onVisualizedItemsChanged(
+          isSelected
+            ? [...(visualizedItems || []), item[breakdown]]
+            : (visualizedItems || []).filter((it) => it !== item[breakdown])
+        );
+      },
+      [visualizedItems, breakdown]
+    )
+  );
+
   const isDisabled =
     props.isDisabled || !visualizedItems || (!isSelected && visualizedItems?.length >= limit);
-  const tooltipId = `item-selection-checkbox-${item[breakdown]}`;
 
-  const handleChange = (isSelected: boolean) => {
-    onVisualizedItemsChanged(
-      isSelected
-        ? [...(visualizedItems || []), item[breakdown]]
-        : (visualizedItems || []).filter((it) => it !== item[breakdown])
-    );
-  };
+  const tooltipId = `item-selection-checkbox-${item[breakdown]}`;
 
   return (
     <>

@@ -132,13 +132,13 @@ export const BarChartBody: React.FC<
   );
 
   return (
-    <div>
+    <>
       <div
         ref={containerRef}
         onPointerMove={showPlaceholder || disableToolTip ? undefined : handleBarsPointerMove}
         onPointerLeave={handlePointerLeave}
         onClick={handlePointerClick}
-        className={'relative z-10'}
+        className={'relative z-10 h-full'}
       >
         <BarChartSeries
           id={id}
@@ -186,6 +186,6 @@ export const BarChartBody: React.FC<
         focusedKey={focusedXAxisKey}
         focusedSeriesAxisKey={focusedSeriesAxisKey}
       />
-    </div>
+    </>
   );
 };

@@ -1,4 +1,4 @@
-import { Header, HeaderGroup } from '@tanstack/react-table';
+import { Header, HeaderGroup, SortDirection } from '@tanstack/react-table';
 import React, { useCallback } from 'react';
 import { Skeleton, Tooltip, classNames } from '#/packages/ui';
 import { MetricCard } from '#/src/components/metrics/MetricCard';
@@ -87,6 +87,9 @@ export const TableHeader: React.FC<
                 selectedColumns={selectedColumns}
                 onColumnSelection={handleMeasurementSelection}
                 onAllRowsSelection={onAllRowsSelection}
+                isResizing={header?.column.getIsResizing()}
+                canSort={header?.column.getCanSort()}
+                isSorted={header?.column.getIsSorted()}
               >
                 {header.column.columnDef.header as string}
               </TH>
@@ -104,6 +107,9 @@ type THProps = React.ComponentProps<'th'> &
     'isLoading' | 'selectedColumns' | 'selectedColumnsLimit' | 'showHeaderPlaceholder'
   > & {
     header?: Header<AdBreakdownResult['result'], unknown>;
+    isResizing: boolean;
+    canSort: boolean;
+    isSorted: false | SortDirection;
     tableId: string;
     field?: ColumnMeta['field'];
     tip?: ColumnMeta['tip'];
@@ -137,14 +143,13 @@ const TH: React.FC<THProps> = React.memo((props) => {
     selectedColumns,
     onColumnSelection,
     onAllRowsSelection,
+    isResizing,
+    canSort,
+    isSorted,
     ...rest
   } = props;
 
   const id = header?.id;
-
-  const canSort = header?.column.getCanSort();
-  const isSorted = header?.column.getIsSorted();
-  const isResizing = header?.column.getIsResizing();
 
   const isFirstHeader = isFirst;
   const isLastHeader = isLast;
@@ -228,7 +233,7 @@ const TH: React.FC<THProps> = React.memo((props) => {
               ) : null}
             </div>
           )}
-          {showHeaderPlaceholder || !header ? null : (
+          {showHeaderPlaceholder || !header || isResizing ? null : (
             <ColSorter sortDir={isSorted} onClick={header.column.getToggleSortingHandler()} />
           )}
         </div>

@@ -62,6 +62,7 @@ export const ChartYAxis: React.FC<
     parentWidth,
     focusedXAxisKey,
     showPlaceholder,
+    cover,
     className,
     ...rest
   } = props;
@@ -87,6 +88,8 @@ export const ChartYAxis: React.FC<
     />
   );
 
+  console.log('calllc', axisKeys?.[0]);
+
   return (
     <AnimatePresence>
       {scale || open ? (
@@ -96,11 +99,11 @@ export const ChartYAxis: React.FC<
             type === 0 ? 'items-start' : 'items-end',
             className
           )}
-          transition={{ duration: 0.3 }}
-          initial={{ opacity: 0 }}
+          transition={{ duration: 0.3, delay: 0.3 }}
+          initial={{ opacity: 0, transition: { delay: 0 } }}
           animate={{
             opacity: showPlaceholder
-              ? 0
+              ? 0.3
               : focusedXAxisKey && !axisKeys?.includes(focusedXAxisKey)
                 ? 0.3
                 : 1
@@ -131,45 +134,38 @@ export const ChartYAxis: React.FC<
               )
             }
           />
-          <div className={'relative bg-white'} style={{ width, height: height - bottom + 10 }}>
-            <AnimatePresence>
-              {scale ? (
-                <motion.svg
-                  className={classNames('absolute top-0 bottom-0 shrink-0', {
-                    'right-0': type === 1,
-                    'left-0': type === 0
-                  })}
-                  width={width}
-                  height={height}
-                  viewBox={`0 0 ${width} ${height}`}
-                  transition={{ duration: 0.3 }}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                >
-                  <AxisComponent
-                    top={top}
-                    left={left}
-                    scale={scale}
-                    tickValues={tickValues}
-                    tickFormat={tickFormat}
-                    axisLineClassName={axisLineClassName}
-                    tickLineProps={tickLineProps}
-                    tickLabelProps={tickLabelProps}
-                    {...rest}
-                  />
-                </motion.svg>
-              ) : null}
-            </AnimatePresence>
+          <div className={'relative bg-white'} style={{ width, height: height - bottom + 4 }}>
+            {scale ? (
+              <svg
+                className={classNames('shrink-0', {
+                  'right-0': type === 1,
+                  'left-0': type === 0
+                })}
+                width={width}
+                height={height}
+                viewBox={`0 0 ${width} ${height}`}
+              >
+                <AxisComponent
+                  top={top}
+                  left={left}
+                  scale={scale}
+                  tickValues={tickValues}
+                  tickFormat={tickFormat}
+                  axisLineClassName={axisLineClassName}
+                  tickLineProps={tickLineProps}
+                  tickLabelProps={tickLabelProps}
+                  {...rest}
+                />
+              </svg>
+            ) : null}
           </div>
           <div
             className={classNames(
-              'from-white via-white to-transparent',
-              type === 0
-                ? 'w-3 bg-gradient-to-r from-0% via-0% to-100%'
-                : 'w-full bg-gradient-to-l from-0% via-50% to-100%'
+              'left-0 from-white via-white to-transparent from-0% via-50% to-100%',
+              type === 0 ? 'bg-gradient-to-r' : 'bg-gradient-to-l',
+              !cover ? 'w-3' : 'w-full'
             )}
-            style={{ height: bottom - 10 }}
+            style={{ height: bottom - 30 }}
           />
         </motion.div>
       ) : null}

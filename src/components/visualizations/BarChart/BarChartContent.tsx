@@ -1,6 +1,7 @@
 import { ScaleBand } from 'd3-scale';
 import React, { useCallback, useDeferredValue, useMemo } from 'react';
 import { BarChartBody } from '#/src/components/visualizations/BarChart/BarChartBody';
+import { isBottomBarVertical } from '#/src/components/visualizations/BarChart/useBottomBarLayout';
 import { getKeysBySide } from '#/src/components/visualizations/BarChart/utils';
 import { ChartAxisGuidelines } from '#/src/components/visualizations/Chart/ChartAxisGuidelines';
 import { ChartYAxis } from '#/src/components/visualizations/Chart/ChartYAxis';
@@ -35,6 +36,7 @@ export const BarChartContent = React.memo(
         scrollBarSize: number;
         colorScale: (key: string, index?: number) => string;
         xColorScale: (key: string, index?: number) => string;
+        xAxisOrientation: 'vertical' | 'horizontal';
       }
   ) => {
     const {
@@ -59,6 +61,7 @@ export const BarChartContent = React.memo(
       keys,
       xSeriesScale,
       xBottomNumTicks,
+      xAxisOrientation,
       colorScale,
       xColorScale,
       openData,
@@ -77,8 +80,8 @@ export const BarChartContent = React.memo(
 
     const focusedAxes = useVisualizationFocusedAxesState();
 
-    const focusedSeriesAxisKey = focusedAxes.focusedSeriesAxisKey;
-    const focusedXAxisKey = focusedAxes.focusedXAxisKey;
+    const focusedSeriesAxisKey = useDeferredValue(focusedAxes.focusedSeriesAxisKey);
+    const focusedXAxisKey = useDeferredValue(focusedAxes.focusedXAxisKey);
 
     const focusedLeftAxisKeyGroup =
       focusedXAxisKey && leftAxisConfigs.find((group) => group.keys?.includes(focusedXAxisKey));
@@ -103,19 +106,15 @@ export const BarChartContent = React.memo(
       [focusedAxes.setAxisFocusedKey]
     );
 
-    const defFocusedXAxisKey = focusedXAxisKey;
-    const defLeftAxisKeyGroup = leftAxisKeyGroup;
-    const defRightAxisKeyGroup = rightAxisKeyGroup;
-
     const {
       scale: leftAxisScale,
       tickValues: leftAxisTickValues,
       tickFormat: leftAxisTickFormat
     } = useAxisScale({
-      key: !showPlaceholder && defLeftAxisKeyGroup?.keys?.[0],
-      scale: yScale[defLeftAxisKeyGroup?.keys?.[0]],
-      scaleType: defLeftAxisKeyGroup?.scale,
-      relative: stacked && defLeftAxisKeyGroup?.relative
+      key: !showPlaceholder && leftAxisKeyGroup?.keys?.[0],
+      scale: yScale[leftAxisKeyGroup?.keys?.[0]],
+      scaleType: leftAxisKeyGroup?.scale,
+      relative: stacked && leftAxisKeyGroup?.relative
     });
 
     const {
@@ -123,15 +122,15 @@ export const BarChartContent = React.memo(
       tickValues: rightAxisTickValues,
       tickFormat: rightAxisTickFormat
     } = useAxisScale({
-      key: !showPlaceholder && defRightAxisKeyGroup?.keys?.[0],
-      scale: yScale[defRightAxisKeyGroup?.keys?.[0]],
-      scaleType: defLeftAxisKeyGroup?.scale,
-      relative: stacked && defLeftAxisKeyGroup?.relative
+      key: !showPlaceholder && rightAxisKeyGroup?.keys?.[0],
+      scale: yScale[rightAxisKeyGroup?.keys?.[0]],
+      scaleType: leftAxisKeyGroup?.scale,
+      relative: stacked && leftAxisKeyGroup?.relative
     });
 
     return (
       <div
-        className={'flex relative z-30 overflow-hidden'}
+        className={'flex relative z-30 overflow-hidden transition-all'}
         style={{
           paddingLeft: `${margin.left}px`,
           paddingRight: `${margin.right}px`
@@ -145,9 +144,10 @@ export const BarChartContent = React.memo(
           height={height}
           bottom={margin.bottom}
           parentWidth={width}
+          cover={xAxisOrientation !== 'vertical'}
           type={0}
-          axisKeys={defLeftAxisKeyGroup?.keys}
-          focusedXAxisKey={defFocusedXAxisKey}
+          axisKeys={leftAxisKeyGroup?.keys}
+          focusedXAxisKey={focusedXAxisKey}
           columnColorScale={colorScale}
           rowColorScale={xColorScale}
           settingsModel={settingsModel}
@@ -156,7 +156,7 @@ export const BarChartContent = React.memo(
           tickFormat={leftAxisTickFormat}
         />
         <div
-          className={'overflow-x-auto overflow-y-hidden relative'}
+          className={'overflow-x-auto overflow-y-hidden relative transition-all'}
           style={{
             marginLeft: `-${offset.left}px`,
             marginRight: `-${offset.right}px`
@@ -174,7 +174,7 @@ export const BarChartContent = React.memo(
             yRightScale={rightAxisConfigs[0]?.guidelines ? rightAxisScale : undefined}
             yRightScaleTicks={rightAxisTickValues}
             xBottomScale={xAxisSettings?.guidelines ? xScale : undefined}
-            xBottomLeft={xBandwidth / 2}
+            xBottomLeft={-xBandwidth / 2}
             xBottomNumTicks={xBottomNumTicks}
           />
 
@@ -216,10 +216,11 @@ export const BarChartContent = React.memo(
           bottom={margin.bottom}
           left={0}
           width={margin.right}
+          cover
           height={height}
           parentWidth={width}
           axisKeys={rightAxisKeyGroup?.keys}
-          focusedXAxisKey={defFocusedXAxisKey}
+          focusedXAxisKey={focusedXAxisKey}
           columnColorScale={colorScale}
           rowColorScale={xColorScale}
           settingsModel={settingsModel}

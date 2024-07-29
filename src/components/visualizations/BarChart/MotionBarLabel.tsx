@@ -8,7 +8,7 @@ export const MotionBarLabel = React.memo(
     return (
       <motion.text
         className={
-          'fill-gray-500 group-hover/bars:fill-black stroke-white stroke-[4px] text-xs font-sans font-medium '
+          'fill-gray-800 group-hover/bars:fill-black stroke-white stroke-[4px] text-xs font-sans font-medium '
         }
         paintOrder={'stroke'}
         textAnchor='middle'

@@ -12,7 +12,8 @@ export const BarChartLine = React.memo(
         x1={0}
         x2={width}
         pointerEvents={'none'}
-        className={classNames('stroke-primary-5/30', 'pointer-events-none')}
+        className={classNames('stroke-primary-5/50', 'pointer-events-none')}
+        strokeDasharray={'4,4'}
         transition={{
           duration: 0.5,
           delay: 0.3
@@ -28,8 +29,16 @@ export const BarChartLine = React.memo(
           opacity: 0
         }}
         animate={{
-          y1: focusedBarStack.y + focusedBar.y + top,
-          y2: focusedBarStack.y + focusedBar.y + top,
+          y1:
+            focusedBarStack.y +
+            focusedBar.y +
+            top +
+            (focusedBarStack.bars.indexOf(focusedBar) === 0 ? 0 : 2),
+          y2:
+            focusedBarStack.y +
+            focusedBar.y +
+            top +
+            (focusedBarStack.bars.indexOf(focusedBar) === 0 ? 0 : 2),
           opacity: 1
         }}
       />

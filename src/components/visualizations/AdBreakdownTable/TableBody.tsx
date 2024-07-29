@@ -12,6 +12,7 @@ import { TableCell } from '#/src/components/visualizations/AdBreakdownTable/Tabl
 import { TableProps } from '#/src/components/visualizations/AdBreakdownTable/types';
 import { ColumnMeta, getCellSize } from '#/src/components/visualizations/AdBreakdownTable/utils';
 import { ColorScale } from '#/src/components/visualizations/utils';
+import { useImmediateItemState } from '#/src/hooks/useImmediateItemState';
 import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';

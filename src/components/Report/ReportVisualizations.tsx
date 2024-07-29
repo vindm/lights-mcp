@@ -43,6 +43,10 @@ export const ReportVisualizations: React.FC<{
 
   const isEmpty = !data?.result?.length;
 
+  console.log({
+    breakdown: model.modelData.config.breakdown
+  });
+
   return (
     <div>
       {!isReportLoading && (

@@ -1,8 +1,9 @@
 const padSize = 8;
 const textSize = 14.5;
 const textSpaceSize = 1;
-const scrollBarSize = 30;
+const scrollBarSize = 20;
 export const verticalTextSize = 90;
+export const verticalTextWidth = 78.84702970297029;
 
 export const isBottomBarVertical = (xBandwidth: number, width?: number) => xBandwidth < 60;
 

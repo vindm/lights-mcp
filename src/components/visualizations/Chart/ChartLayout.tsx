@@ -4,6 +4,7 @@ import { LoaderOverlay, Skeleton, classNames } from '#/packages/ui';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartLayoutSettingButtons } from '#/src/components/visualizations/Chart/ChartLayoutSettingButtons';
 import { ChartLayoutSettings } from '#/src/components/visualizations/Chart/ChartLayoutSettings';
+import { ChartNotReady } from '#/src/components/visualizations/Chart/ChartNotReady';
 import { SideScreen } from '#/src/components/visualizations/Chart/types';
 import { ColorScale } from '#/src/components/visualizations/utils';
 import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
@@ -65,7 +66,7 @@ export const ChartLayout = (props: ChartLayoutProps) => {
     isDataEmpty,
     isDataSyncCompleted,
     dataSyncPercentage,
-    isInitialLoading = (isLoading || isDataLoading) && !isEmpty,
+    isInitialLoading = !width,
     className,
     children,
     ...rest
@@ -131,7 +132,9 @@ export const ChartLayout = (props: ChartLayoutProps) => {
               ...style
             }}
           >
-            {isImporting && !isDataLoading ? null : isDataError ? (
+            {isImporting && !isDataLoading ? (
+              <ChartNotReady percentage={dataSyncPercentage} onReady={setIsImportAnimationReady} />
+            ) : isDataError ? (
               <Failed />
             ) : isFilteredOut ? (
               <FilteredOut />

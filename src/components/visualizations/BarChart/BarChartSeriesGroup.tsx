@@ -101,11 +101,11 @@ export const BarChartSeriesGroup: React.FC<
             }
 
             if (selected) {
-              opacity = focusedXAxisKey ? 0.75 : 1;
+              opacity = stack.width > minBarWidthForLabel ? (focusedXAxisKey ? 0.85 : 1) : 0;
             }
 
             if (focusedStack) {
-              opacity = selected ? 1 : 0.75;
+              opacity = selected ? 1 : 0.85;
             }
 
             return (

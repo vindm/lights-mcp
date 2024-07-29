@@ -16,7 +16,7 @@ export const BarChart = (
     data: initialData,
     isDataEmpty,
     isDataError,
-    isDataLoading,
+    isDataLoading: isInitialDataLoading,
     isDataSyncCompleted,
     dataSyncPercentage,
     countAdId,
@@ -32,6 +32,7 @@ export const BarChart = (
 
   const {
     data,
+    isLoading,
     isError,
     isEmpty,
     isEmptyFiltered,
@@ -47,6 +48,7 @@ export const BarChart = (
     adsAccountId
   } = useVisualizationData({
     data: initialData,
+    isDataLoading: isInitialDataLoading,
     model,
     publicMode,
     enabled: false,
@@ -70,11 +72,11 @@ export const BarChart = (
       isError={isError}
       isEmpty={isEmpty}
       isEmptyFiltered={isEmptyFiltered}
-      isLoading={Boolean(isDataLoading)}
+      isLoading={Boolean(isLoading)}
       isProcessing={isProcessing}
       isDataEmpty={isDataEmpty}
       isDataError={isDataError}
-      isDataLoading={isDataLoading}
+      isDataLoading={isLoading}
       isDataSyncCompleted={isDataSyncCompleted}
       dataSyncPercentage={dataSyncPercentage}
       loadedBreakdown={loadedBreakdown}

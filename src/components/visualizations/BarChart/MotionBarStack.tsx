@@ -1,6 +1,6 @@
 import { AnimatePresence, SVGMotionProps, motion } from 'framer-motion';
 import React from 'react';
-import { classNames } from '#/packages/ui';
+import { STACK_BAR_SEPARATOR } from '#/src/components/visualizations/BarChart/series/scaleSeries';
 import { Bar } from '#/src/components/visualizations/BarChart/series/types';
 import { drawBar } from '#/src/components/visualizations/BarChart/utils';
 
@@ -38,14 +38,20 @@ export const StackedBars: React.FC<MotionBarStackProps> = React.memo((props) => 
   } = props;
 
   return (
-    <g {...rest}>
+    <motion.g
+      {...rest}
+      pointerEvents={'all'}
+      initial={'hidden'}
+      animate={'visible'}
+      whileHover='hover'
+      className={'group/stacked-bar-group'}
+    >
       <defs>
         <StackedBarsGradient
           id={id}
           bars={bars}
           selected={selected}
           hasSelected={hasSelected}
-          isStackFocused={focused}
           focusedBarKey={focusedBarKey}
         />
       </defs>
@@ -55,10 +61,12 @@ export const StackedBars: React.FC<MotionBarStackProps> = React.memo((props) => 
         bars={bars}
         offset={offset}
         fill={`url(#${id}-stack-gradient)`}
-        className={loading ? 'animate-pulse' : focused ? 'stroke-black/20' : 'stroke-black/5'}
+        className={
+          loading ? 'animate-pulse' : 'transition-all group-hover/stacked-bar-group:stroke-black/50'
+        }
       />
       <StackedBarsTriggers id={id} bars={bars} top={y} />
-    </g>
+    </motion.g>
   );
 });
 
@@ -69,7 +77,7 @@ export const StackedBarsPath: React.FC<
     y: number;
     offset?: number;
   }
-> = (props) => {
+> = React.memo((props) => {
   const { x, y, offset = 0, bars, ...rest } = props;
 
   const width = bars[0].width;
@@ -91,16 +99,27 @@ export const StackedBarsPath: React.FC<
     radius: parse(width / 3)
   });
 
+  const variants = {
+    hidden: { d: initialDraw, stroke: 'white', strokeWidth: 0 },
+    visible: { d: finalDraw, stroke: 'white', strokeWidth: 1 },
+    hover: {
+      d: finalDraw,
+      strokeWidth: 1,
+      stroke: 'rgba(0,0,0,.5)'
+    }
+  };
+
   return (
     <motion.path
-      initial={{ d: initialDraw }}
-      animate={{ d: finalDraw }}
-      exit={{ d: initialDraw }}
+      initial={'hidden'}
+      animate={'visible'}
+      exit={'hidden'}
+      variants={variants}
       transition={{ duration: 0.3 }}
       {...rest}
     />
   );
-};
+});
 
 const gradientProps = {
   initial: {
@@ -132,7 +151,7 @@ const StackedBarsGradient: React.FC<
     const withSeparator = bars.indexOf(bar) !== 0 && bars.length > 1;
 
     const start = (bar.y / height) * 100;
-    const startWithSeparator = ((bar.y + (withSeparator ? 1 : 0)) / height) * 100;
+    const startWithSeparator = ((bar.y + (withSeparator ? STACK_BAR_SEPARATOR : 0)) / height) * 100;
     const end = ((bar.y + bar.height) / height) * 100;
     return {
       start,
@@ -150,90 +169,63 @@ const StackedBarsGradient: React.FC<
           const focused = focusedBarKey === bar.key;
 
           const stopColor = `var(--color-${color})`;
-          const stopOpacity =
-            !focusedBarKey && !hasSelected ? 1 : selected ? 0.8 : focused ? 0.45 : 0.3;
+          const stopOpacity = !focusedBarKey && !hasSelected ? 1 : selected ? 1 : focused ? 1 : 0.8;
           const duration = 0.5;
           const opacityDuration = selected ? 0.1 : 0.5;
           const opacityDelay = 0;
 
           const barOffset = offsets[barIndex];
 
+          const draw = (start, color = stopColor) => ({
+            visible: () => ({
+              stopColor: color,
+              stopOpacity,
+              offset: `${start}%`,
+              transition: {
+                delay,
+                duration,
+                type: 'spring',
+                bounce: 0,
+                opacity: { duration: opacityDuration, delay: opacityDelay }
+              }
+            }),
+            hidden: () => ({
+              stopColor: color,
+              stopOpacity,
+              offset: `${start + 20}%`
+            })
+          });
+
+          const delay = 0;
+
           return (
             <React.Fragment key={bar.index}>
               {barOffset.withSeparator ? (
                 <motion.stop
-                  initial={{
-                    stopOpacity: 1,
-                    stopColor: `white`,
-                    offset: `${barOffset.start}%`
-                  }}
-                  animate={{
-                    stopOpacity: 1,
-                    stopColor: `white`,
-                    offset: `${barOffset.start}%`
-                  }}
-                  transition={{
-                    duration
-                  }}
+                  variants={draw(barOffset.start, 'white')}
+                  initial={'visible'}
+                  animate={'visible'}
                 />
               ) : null}
               {barOffset.withSeparator ? (
                 <motion.stop
-                  initial={{
-                    stopOpacity: 1,
-                    stopColor: `white`,
-                    offset: `${barOffset.start}%`
-                  }}
-                  animate={{
-                    stopOpacity: 1,
-                    stopColor: `white`,
-                    offset: `${barOffset.start}%`
-                  }}
-                  transition={{
-                    duration
-                  }}
+                  variants={draw(barOffset.startWithSeparator, 'white')}
+                  initial={'visible'}
+                  animate={'visible'}
                 />
               ) : null}
 
               <motion.stop
-                initial={{
-                  stopColor,
-                  stopOpacity,
-                  offset: `${barOffset.startWithSeparator}%`
-                }}
-                animate={{
-                  stopColor,
-                  stopOpacity,
-                  offset: `${barOffset.startWithSeparator}%`
-                }}
-                transition={{
-                  duration,
-                  stopOpacity: {
-                    duration: opacityDuration,
-                    delay: opacityDelay,
-                    ease: 'easeOut'
-                  }
-                }}
+                variants={draw(barOffset.startWithSeparator)}
+                initial={'visible'}
+                animate={'visible'}
+                exit={'hidden'}
               />
               <motion.stop
-                initial={{
-                  stopColor,
-                  stopOpacity,
-                  offset: `${barOffset.end}%`
-                }}
-                animate={{
-                  stopColor,
-                  stopOpacity,
-                  offset: `${barOffset.end}%`
-                }}
-                transition={{
-                  duration,
-                  stopOpacity: {
-                    duration: opacityDuration,
-                    delay: opacityDelay,
-                    ease: 'easeOut'
-                  }
-                }}
+                variants={draw(barOffset.end)}
+                initial={'visible'}
+                animate={'visible'}
+                exit={'hidden'}
               />
             </React.Fragment>
           );
@@ -257,12 +249,12 @@ const StackedBarsTriggers: React.FC<{
           key={`${id}-${bar.index}-section-group-trigger`}
           data-group-key={bar.key}
           className={'bar-trigger'}
+          pointerEvents={'all'}
           fill={'none'}
           x={bar.x}
           y={bar.y + top}
           width={bar.width}
           height={bar.height}
-          pointerEvents={'all'}
         />
       ))}
     </g>

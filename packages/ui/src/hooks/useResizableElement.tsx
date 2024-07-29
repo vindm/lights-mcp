@@ -12,6 +12,7 @@ export type UseResizableElementProps = {
   direction?: 'left' | 'right';
   storageKey?: string;
   cookieKey?: string;
+  generation?: number;
 };
 export const useResizableElement = (props: UseResizableElementProps) => {
   const {
@@ -20,10 +21,11 @@ export const useResizableElement = (props: UseResizableElementProps) => {
     maxWidth = 1500,
     direction = 'left',
     storageKey,
-    cookieKey
+    cookieKey,
+    generation
   } = props;
 
-  const [storageWidth, setStorageWidth] = useLocalStorage(storageKey || '', null);
+  const [storageWidth, setStorageWidth] = useLocalStorage(storageKey || '', null, { generation });
   const cookieWidth = cookie.get(cookieKey || '');
 
   const [width, setWidth] = useState<number | null>(cookieWidth || storageWidth || defaultWidth);

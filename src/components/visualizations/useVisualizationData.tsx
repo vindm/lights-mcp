@@ -157,7 +157,7 @@ export const useVisualizationData = (props: {
 
     const data = initialData || loadedData;
 
-    if (data?.result) {
+    if (data?.result && !isFinalLoading) {
       const state = getState(model, type);
 
       prevDataRef.current = data;
@@ -173,22 +173,22 @@ export const useVisualizationData = (props: {
       );
       setIsProcessing(false);
     }
-  }, [initialData, loadedData, type, model.modelData, disabled]);
+  }, [initialData, loadedData, type, model.modelData, disabled, isFinalLoading]);
 
-  // console.log('\n --> Visualization State', {
-  //   ...state,
-  //   selectedColumns,
-  //   data,
-  //   isError,
-  //   isEmpty,
-  //   isEmptyFiltered,
-  //   showPlaceholder,
-  //   isProcessing,
-  //   isLoading: isFinalLoading || isWaiting,
-  //   adsAccount,
-  //   adsAccountId: adsAccount?.id,
-  //   settingsModel
-  // });
+  console.log('\n --> Visualization State', {
+    ...state,
+    selectedColumns,
+    data,
+    isError,
+    isEmpty,
+    isEmptyFiltered,
+    showPlaceholder,
+    isProcessing,
+    isLoading: isFinalLoading || isWaiting,
+    adsAccount,
+    adsAccountId: adsAccount?.id,
+    settingsModel
+  });
 
   return {
     ...state,
