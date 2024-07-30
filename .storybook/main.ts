@@ -17,7 +17,10 @@ const config: StorybookConfig = {
     name: '@storybook/nextjs',
     options: {}
   },
-  staticDirs: ['../src/assets']
+  features: {
+    experimentalRSC: true
+  },
+  staticDirs: ['../src/assets', '../public']
 };
 
 export default config;
