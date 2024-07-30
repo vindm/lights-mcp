@@ -1,7 +1,8 @@
 'use client';
-import React, { ReactNode, useState } from 'react';
 import cookie from 'js-cookie';
+import React, { ReactNode, useState } from 'react';
 import type { Workspace } from '#/src/types/Workspace';
+import { useWorkspaceTimezone } from './hooks/useWorkspaceTimezone';
 
 interface SessionContextType {
   workspaceId: Workspace['id'] | null;
@@ -29,6 +30,8 @@ const SessionProvider: React.FC<{
   const [workspaceId, _setWorkspaceId] = useState<Workspace['id'] | null>(
     session?.workspaceId || null
   );
+
+  useWorkspaceTimezone(workspaceId);
 
   const setWorkspaceId = (workspaceId: Workspace['id'] | null) => {
     _setWorkspaceId(workspaceId);
