@@ -21,7 +21,17 @@ export class ReportsSteps extends BaseSteps {
 
   async getPublishedReportUrl(): Promise<string> {
     const attributeValue = await this.page.locator(this.reportsPage.publishedReportURLLocator).getAttribute('value');
-    return attributeValue?.includes('https://') ? attributeValue : `https://${attributeValue}`;
+    
+    if (attributeValue) {
+      const baseUrl = 'https://localhost:3000/';
+      
+      const replacedUrl = attributeValue.startsWith(baseUrl) 
+        ? attributeValue.replace(baseUrl, config.previewURL) 
+        : attributeValue;
+      return replacedUrl.startsWith('https://') ? replacedUrl : `https://${replacedUrl}`;
+    } else {
+      throw new Error('Failed to get the published report URL.');
+    }
   }
 
 
