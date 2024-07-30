@@ -175,20 +175,20 @@ export const useVisualizationData = (props: {
     }
   }, [initialData, loadedData, type, model.modelData, disabled, isFinalLoading]);
 
-  console.log('\n --> Visualization State', {
-    ...state,
-    selectedColumns,
-    data,
-    isError,
-    isEmpty,
-    isEmptyFiltered,
-    showPlaceholder,
-    isProcessing,
-    isLoading: isFinalLoading || isWaiting,
-    adsAccount,
-    adsAccountId: adsAccount?.id,
-    settingsModel
-  });
+  // console.log('\n --> Visualization State', {
+  //   ...state,
+  //   selectedColumns,
+  //   data,
+  //   isError,
+  //   isEmpty,
+  //   isEmptyFiltered,
+  //   showPlaceholder,
+  //   isProcessing,
+  //   isLoading: isFinalLoading || isWaiting,
+  //   adsAccount,
+  //   adsAccountId: adsAccount?.id,
+  //   settingsModel
+  // });
 
   return {
     ...state,

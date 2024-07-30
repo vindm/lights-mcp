@@ -1,7 +1,6 @@
 import { Header, HeaderGroup, SortDirection } from '@tanstack/react-table';
 import React, { useCallback } from 'react';
-import { Skeleton, Tooltip, classNames } from '#/packages/ui';
-import { MetricCard } from '#/src/components/metrics/MetricCard';
+import { Skeleton, classNames } from '#/packages/ui';
 import { ColResizer } from '#/src/components/visualizations/AdBreakdownTable/ColResizer';
 import { ColSorter } from '#/src/components/visualizations/AdBreakdownTable/ColSorter';
 import { AllItemsSelectionCheckbox } from '#/src/components/visualizations/AdBreakdownTable/ItemSelectionCheckbox';
@@ -195,7 +194,6 @@ const TH: React.FC<THProps> = React.memo((props) => {
             >
               {!id || NOT_MEASURABLE_MODEL_FIELDS.includes(id) ? (
                 <div
-                  key={selectedColumns.includes(id as string) ? 'selected' : 'not-selected'}
                   className={'flex flex-1 h-full items-center truncate'}
                   data-tooltip-id={!isSelectionAllowed ? tipId : undefined}
                 >
@@ -207,7 +205,12 @@ const TH: React.FC<THProps> = React.memo((props) => {
                 </div>
               ) : (
                 <MeasurementSelectionCheckbox
-                  data-tooltip-id={!isSelectionAllowed ? tipId : undefined}
+                  tipId={!showHeaderPlaceholder ? tipId : undefined}
+                  tip={
+                    !isSelectionAllowed
+                      ? `Only ${selectedColumnsLimit} metrics can be selected`
+                      : tip
+                  }
                   selectedColumns={selectedColumns}
                   itemId={id}
                   isLoading={showHeaderPlaceholder}
@@ -220,21 +223,14 @@ const TH: React.FC<THProps> = React.memo((props) => {
                   </div>
                 </MeasurementSelectionCheckbox>
               )}
-
-              {tipId && !showHeaderPlaceholder ? (
-                <Tooltip
-                  key={id + (selectedColumns.includes(id) ? 'selected' : 'not-selected')}
-                  id={tipId}
-                  place={'top'}
-                  positionStrategy={'fixed'}
-                >
-                  <MetricCard {...tip} />
-                </Tooltip>
-              ) : null}
             </div>
           )}
           {showHeaderPlaceholder || !header || isResizing ? null : (
-            <ColSorter sortDir={isSorted} onClick={header.column.getToggleSortingHandler()} />
+            <ColSorter
+              isDisabled={isLoading}
+              sortDir={isSorted}
+              onClick={header.column.getToggleSortingHandler()}
+            />
           )}
         </div>
         {isLastHeader || !header ? null : (

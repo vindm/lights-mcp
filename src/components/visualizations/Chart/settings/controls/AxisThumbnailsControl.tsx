@@ -28,10 +28,7 @@ export const AxisThumbnailsControl: React.FC<{
   return (
     <AxisSettingsCheckbox
       size={'sm'}
-      tip={[
-        'Remove the thumbnails from the chart to simplify the view.',
-        'This can help reduce visual clutter and make the data easier to analyze.'
-      ]}
+      tip={['Remove the thumbnails from the chart to simplify the view.']}
       isSelected={!thumbnails}
       onChange={(val) =>
         settingsModel.handleAxisSettingsChange(axis, type, {

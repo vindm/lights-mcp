@@ -13,8 +13,8 @@ import {
   ButtonJustify,
   ButtonSide,
   ButtonSize,
-  ButtonTooltipProps,
-  ButtonWeight
+  ButtonWeight,
+  ControlTooltipProps
 } from './types';
 import { classNames } from '../../utils/classNames';
 import { getIcon } from '../Icon';
@@ -82,8 +82,8 @@ export interface ButtonProps extends AriaButtonProps {
   flex?: boolean;
   justify?: ButtonJustify;
   component?: ComponentType<any> | ElementType<any>;
-  tip?: React.ReactNode | Partial<ButtonTooltipProps>;
-  tipProps?: Partial<ButtonTooltipProps>;
+  tip?: React.ReactNode | Partial<ControlTooltipProps>;
+  tipProps?: Partial<ControlTooltipProps>;
   loader?: React.FC<any>;
   icon?: React.ReactNode | React.FC<any> | typeof ForwardRef;
   iconProps?: { className?: string };
@@ -172,7 +172,11 @@ export const Button = React.forwardRef(
           {children}
         </Component>
 
-        {tooltip ? <Tooltip {...tooltip}>{tooltip.content}</Tooltip> : null}
+        {tooltip ? (
+          <Tooltip key={isActive ? 'checked' : 'unchecked'} {...tooltip}>
+            {tooltip.content}
+          </Tooltip>
+        ) : null}
       </>
     );
   }

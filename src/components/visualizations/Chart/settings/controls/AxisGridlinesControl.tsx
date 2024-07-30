@@ -26,10 +26,7 @@ export const AxisGridlinesControl: React.FC<{
 
   return (
     <AxisSettingsCheckbox
-      tip={[
-        'Toggle the visibility of the grid lines on the chart.',
-        'Hiding the grid lines can create a cleaner and less cluttered view.'
-      ]}
+      tip={['Toggle the visibility of the grid lines on the chart.']}
       size={'sm'}
       isSelected={!guidelines}
       onChange={(val) =>

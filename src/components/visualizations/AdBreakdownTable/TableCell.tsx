@@ -2,6 +2,7 @@ import React from 'react';
 import { Tooltip, classNames } from '#/packages/ui';
 
 export interface TableCellProps extends React.ComponentProps<'td'> {
+  rowId?: string;
   tableId?: string;
   isFirst?: boolean;
   isLast?: boolean;
@@ -14,6 +15,7 @@ export interface TableCellProps extends React.ComponentProps<'td'> {
 export const TableCell: React.FC<TableCellProps> = (props) => {
   const {
     id,
+    rowId,
     tableId,
     isFirst,
     isFirstRow,
@@ -25,16 +27,13 @@ export const TableCell: React.FC<TableCellProps> = (props) => {
     ...rest
   } = props;
 
-  const tooltipId = tip ? `${tableId}-cell-tooltip-${id}` : undefined;
+  const tooltipId = tip ? `${tableId}-${rowId}-cell-tooltip-${id}` : undefined;
 
   return (
     <td
       className={classNames(
         'truncate p-0 text-sm text-gray-900',
-        isFirst
-          ? 'sticky left-0 z-10 bg-white border-l border-l-transparent'
-          : 'border-r border-r-transparent',
-        interactive && isFirst ? 'hover:bg-gray-100 hover:border-l-neutral-2' : '',
+        isFirst ? 'border-l border-l-transparent' : 'border-r border-r-transparent',
         isLastRow ? (isFirst ? 'rounded-bl' : isLast ? 'rounded-br' : '') : '',
         className
       )}
@@ -45,11 +44,9 @@ export const TableCell: React.FC<TableCellProps> = (props) => {
           {props.children}
         </div>
       ) : tooltipId ? (
-        <div className={'px-3 py-1 flex shrink h-full items-center'}>
-          <span className={'w-fit'} data-tooltip-id={tooltipId}>
-            {props.children}
-          </span>
-          <Tooltip key={id} id={tooltipId} place={'top'} positionStrategy={'fixed'}>
+        <div className={'px-3 py-1 flex shrink h-full items-center'} data-tooltip-id={tooltipId}>
+          <span className={'w-fit'}>{props.children}</span>
+          <Tooltip id={tooltipId} place={'top'} positionStrategy={'fixed'}>
             {tip}
           </Tooltip>
         </div>

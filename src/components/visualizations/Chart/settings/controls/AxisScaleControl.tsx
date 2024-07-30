@@ -31,8 +31,7 @@ export const AxisScaleControl: React.FC<{
     <AxisSettingsCheckbox
       size={'sm'}
       tip={[
-        "Change the chart's scale to logarithmic, which is useful for visualizing data with a wide range of values.",
-        'This helps in better understanding the relative differences between smaller and larger values.'
+        "Change the chart's scale to logarithmic, which is useful for visualizing data with a wide range of values."
       ]}
       isSelected={scale === AxisScaleType.LOG}
       onChange={(val) => {

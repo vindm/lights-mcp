@@ -1,7 +1,8 @@
-import { CubeIcon, PencilIcon } from '@heroicons/react/24/outline';
+import { Cog6ToothIcon, CubeIcon, PencilIcon } from '@heroicons/react/24/outline';
+import { CogIcon } from '@heroicons/react/24/solid';
 import { usePathname } from 'next/navigation';
 import React from 'react';
-import { Select, SelectProps } from '#/packages/ui';
+import { Button, Select, SelectProps } from '#/packages/ui';
 import { MenuSectionHeader } from '#/packages/ui/src/components/Menu/MenuSection';
 import { NavButton } from '#/src/components/NavButton';
 import { useDimensionsOptions } from '#/src/hooks/useDimensionsOptions';
@@ -47,17 +48,16 @@ export const BreakdownSelect = (
                 <div>
                   <NavButton
                     size={'xs'}
-                    iconProps={{ className: 'w-2 h-2' }}
                     color={'neutral'}
+                    weight={'ghost'}
                     noBorder
                     flex
                     wFull
                     justify={'between'}
                     target={'_blank'}
                     to={`/settings/custom-dimensions?from=${pathName}`}
-                  >
-                    Edit
-                  </NavButton>
+                    icon={Cog6ToothIcon}
+                  />
                 </div>
               </div>
             }

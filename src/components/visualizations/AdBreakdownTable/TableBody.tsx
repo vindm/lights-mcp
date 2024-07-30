@@ -12,7 +12,6 @@ import { TableCell } from '#/src/components/visualizations/AdBreakdownTable/Tabl
 import { TableProps } from '#/src/components/visualizations/AdBreakdownTable/types';
 import { ColumnMeta, getCellSize } from '#/src/components/visualizations/AdBreakdownTable/utils';
 import { ColorScale } from '#/src/components/visualizations/utils';
-import { useImmediateItemState } from '#/src/hooks/useImmediateItemState';
 import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
@@ -77,6 +76,7 @@ export const TableBody: React.FC<
                 <TD
                   key={cell.id}
                   id={cell.column.id}
+                  rowId={row.id}
                   tableId={id}
                   width={getCellSize(cellIndex, cells, width)}
                   isFirst={cellIndex === 0}
@@ -155,6 +155,7 @@ const TD: React.FC<
       | 'openData'
     > & {
       id: string;
+      rowId: string;
       tableId: TableProps['id'];
       data: any;
       value: any;
@@ -170,6 +171,7 @@ const TD: React.FC<
 > = (props) => {
   const {
     id,
+    rowId,
     tableId,
     data,
     value,
@@ -196,25 +198,21 @@ const TD: React.FC<
   const cluster =
     (breakdown && summary?.top.find((item) => item[breakdown] === data[breakdown])?.cluster) ?? -1;
 
-  const tip = useMemo(
-    () =>
-      summary &&
-      breakdown &&
-      !showPlaceholder && (
-        <TableCellSummaryTip
-          value={value}
-          breakdown={breakdown}
-          avg={summary.avg}
-          shouldBeMore={summary.goalDirection === FieldGoalDirection.HIGHER}
-        />
-      ),
-    [value, summary, breakdown, showPlaceholder]
+  const tip = summary && breakdown && !showPlaceholder && (
+    <TableCellSummaryTip
+      key={value}
+      value={value}
+      breakdown={breakdown}
+      avg={summary.avg}
+      shouldBeMore={summary.goalDirection === FieldGoalDirection.HIGHER}
+    />
   );
 
   if (isFirst) {
     return (
       <FirstTD
         id={id}
+        rowId={rowId}
         tableId={tableId}
         breakdown={breakdown}
         selectedRows={selectedRows}
@@ -223,7 +221,6 @@ const TD: React.FC<
         setAxisFocusedKey={setAxisFocusedKey}
         includeThumbnail={includeThumbnail}
         width={width}
-        tip={tip}
         data={data}
         isLast={isLast}
         isFirstRow={isFirstRow}
@@ -241,6 +238,7 @@ const TD: React.FC<
   return (
     <SecondaryTD
       id={id}
+      rowId={rowId}
       tableId={tableId}
       isLast={isLast}
       isFirstRow={isFirstRow}
@@ -257,6 +255,7 @@ const TD: React.FC<
 const SecondaryTD: React.FC<
   React.ComponentProps<'td'> & {
     id: string;
+    rowId: string;
     tableId: TableProps['id'];
     tip?: any;
     width?: string | number;
@@ -268,6 +267,7 @@ const SecondaryTD: React.FC<
 > = React.memo((props) => {
   const {
     id,
+    rowId,
     tableId,
     showPlaceholder,
     isLast,
@@ -279,8 +279,8 @@ const SecondaryTD: React.FC<
 
   return (
     <TableCell
-      key={id}
       id={id}
+      rowId={rowId}
       tableId={tableId}
       isLast={isLast}
       isFirstRow={isFirstRow}
@@ -311,6 +311,7 @@ const FirstTD: React.FC<
       | 'openData'
     > & {
       id: string;
+      rowId: string;
       tableId: TableProps['id'];
       tip?: any;
       cluster?: number;
@@ -325,6 +326,7 @@ const FirstTD: React.FC<
 > = React.memo((props) => {
   const {
     id,
+    rowId,
     tableId,
     data,
     tip,
@@ -347,8 +349,8 @@ const FirstTD: React.FC<
 
   return (
     <TableCell
-      key={id}
       id={id}
+      rowId={rowId}
       tableId={tableId}
       isFirst
       isLast={isLast}
@@ -356,6 +358,11 @@ const FirstTD: React.FC<
       isLastRow={isLastRow}
       style={{ width }}
       tip={tip}
+      {...rest}
+      className={classNames(
+        'sticky left-0 z-10 bg-white hover:bg-gray-100 hover:border-l-neutral-2',
+        rest.className
+      )}
       onPointerOver={
         breakdown
           ? () => {
@@ -370,7 +377,6 @@ const FirstTD: React.FC<
             }
           : undefined
       }
-      {...rest}
     >
       {showPlaceholder || !breakdown ? (
         <CellSkeleton isFirstCell includeThumbnail={includeThumbnail} />

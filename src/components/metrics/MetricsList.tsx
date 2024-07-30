@@ -105,7 +105,7 @@ export const MetricsListItem: React.FC<MetricsListItem> = React.memo((props) => 
           size={size}
           className={classNames(
             'grow whitespace-nowrap truncate transition-all delay-50 duration-200',
-            focused ? 'font-semibold' : 'font-normal'
+            focused ? 'font-medium' : 'font-normal'
           )}
           propertyName={field.propertyName}
           name={field.name}

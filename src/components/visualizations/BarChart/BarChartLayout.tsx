@@ -76,18 +76,6 @@ const useXAxis = (props) => {
       width - Math.max(marginLeft, xMin) - marginRight
     );
 
-    console.log('calllc', {
-      xKey,
-      key: data?.[0]?.[xKey],
-      xMin,
-      xMax,
-      xBandwidth,
-      finalMArginLeft: Math.max(marginLeft, xMin),
-      sc: xScale(data?.[0]?.[xKey]),
-      base: xBandwidth * data.length,
-      extra: marginLeft
-    });
-
     const newXScale = xScale.copy();
 
     newXScale.range([xMin, xMax]);

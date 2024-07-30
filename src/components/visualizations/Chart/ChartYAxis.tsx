@@ -88,8 +88,6 @@ export const ChartYAxis: React.FC<
     />
   );
 
-  console.log('calllc', axisKeys?.[0]);
-
   return (
     <AnimatePresence>
       {scale || open ? (

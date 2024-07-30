@@ -1,5 +1,5 @@
 import { ChevronRightIcon } from '@heroicons/react/20/solid';
-import { AdjustmentsHorizontalIcon, Cog8ToothIcon } from '@heroicons/react/24/solid';
+import { AdjustmentsHorizontalIcon } from '@heroicons/react/24/solid';
 import React, { Dispatch, SetStateAction } from 'react';
 import { Button, Skeleton, classNames } from '#/packages/ui';
 import { VIEWS_DECL } from '#/src/components/visualizations/Chart/ChartSwitcher';
@@ -23,7 +23,8 @@ export const ChartLayoutSettingButtons: React.FC<{
             color={'secondary'}
             weight={view === 'settings' ? 'solid' : 'outline'}
             isActive={view === 'settings'}
-            icon={Cog8ToothIcon}
+            icon={AdjustmentsHorizontalIcon}
+            tip={'Chart settings'}
             onClick={() =>
               setView((prev) => (prev === SideScreen.SETTINGS ? null : SideScreen.SETTINGS))
             }
@@ -36,6 +37,7 @@ export const ChartLayoutSettingButtons: React.FC<{
           color={'secondary'}
           weight={view === 'chart' ? 'solid' : 'outline'}
           isActive={view === 'chart'}
+          tip={'Chart style'}
           icon={selectedChartType && VIEWS_DECL[selectedChartType]?.Icon}
           onClick={() => setView((prev) => (prev === SideScreen.CHART ? null : SideScreen.CHART))}
         >

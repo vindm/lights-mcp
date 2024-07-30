@@ -26,8 +26,7 @@ export const AxisRelativeControl: React.FC<{
     <AxisSettingsCheckbox
       size={'sm'}
       tip={[
-        'Adjust the chart to display each segment as a percentage of the total values for each group.',
-        'This allows for easy comparison of the relative contributions of different metrics within each group, making it easier to see the distribution of metrics as percentages.'
+        'Adjust the chart to display each segment as a percentage of the total values for each group.'
       ]}
       isSelected={relative}
       onChange={(val) =>

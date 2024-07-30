@@ -6,6 +6,15 @@ export type TooltipProps = ITooltip & {
   title?: React.ReactNode;
 };
 
+const closeEvents = {
+  mouseout: true,
+  blur: true,
+  mouseleave: true,
+  click: true,
+  dblclick: false,
+  mouseup: false
+};
+
 export const Tooltip: React.FC<TooltipProps> = forwardRef((props, ref) => {
   const { variant = 'dark', className, children, title, content = children, ...rest } = props;
 
@@ -14,6 +23,7 @@ export const Tooltip: React.FC<TooltipProps> = forwardRef((props, ref) => {
       ref={ref as LegacyRef<TooltipRefProps>}
       delayShow={300}
       opacity={0.96}
+      closeEvents={closeEvents}
       className={classNames(
         'rounded !p-3 !z-50 !text-sm !font-normal max-w-[80vw] sm:max-w-lg',
         {

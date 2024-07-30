@@ -208,7 +208,8 @@ export function createModel(
         ...modelData,
         config: {
           ...modelData.config,
-          sort
+          sort,
+          selectedRows: undefined
         }
       }));
     },

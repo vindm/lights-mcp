@@ -41,7 +41,7 @@ export const useToolTip = (
   tipProps?: Partial<TooltipConfigProps>
 ) => {
   const id = useId();
-  const tooltip = composeTooltipRenderProps({ id, tip, tipProps });
+  const tooltip = composeTooltipRenderProps({ id: tip?.id || tipProps?.id || id, tip, tipProps });
 
   return tooltip;
 };

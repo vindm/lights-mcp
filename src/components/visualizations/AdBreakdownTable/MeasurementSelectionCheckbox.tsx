@@ -1,5 +1,6 @@
 import React from 'react';
-import { Skeleton, Tooltip, classNames } from '#/packages/ui';
+import { Skeleton, TooltipProps, classNames } from '#/packages/ui';
+import { MetricCard, MetricCardProps } from '#/src/components/metrics/MetricCard';
 import { UseSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
 import { useImmediateItemState } from '#/src/hooks/useImmediateItemState';
 import { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
@@ -11,10 +12,12 @@ export const MeasurementSelectionCheckbox: React.FC<
     isLoading?: boolean;
     itemId: string;
     limit: number;
+    tipId?: string;
+    tip?: Partial<MetricCardProps>;
     onChange: (id: AdBreakdownSpecsColumn['propertyName'], isSelected: boolean) => void;
   }
 > = React.memo((props) => {
-  const { selectedColumns, limit, itemId, isLoading, onChange, ...rest } = props;
+  const { selectedColumns, limit, itemId, isLoading, onChange, tip, ...rest } = props;
 
   const [selected, setSelected] = useImmediateItemState<boolean>(
     selectedColumns.includes(itemId),
@@ -26,27 +29,21 @@ export const MeasurementSelectionCheckbox: React.FC<
   const isDisabled = props.isDisabled || isNotAllowed;
 
   const measurementColor = selected ? rest.color : 'primary-5';
-  const tooltipId = `item-selection-checkbox-${itemId}`;
 
   return (
-    <>
-      <Skeleton active={isLoading}>
-        <ColoredCheckbox
-          data-tooltip-id={tooltipId}
-          {...rest}
-          className={classNames(rest.className, 'truncate gap-2')}
-          color={selected ? measurementColor || 'gray-500' : 'gray-500'}
-          isSelected={selected}
-          isDisabled={isDisabled}
-          onChange={setSelected}
-        />
-      </Skeleton>
-      {isNotAllowed ? (
-        <Tooltip place={'top'} positionStrategy={'fixed'} id={tooltipId}>
-          {/*{isSelected ? 'Uncheck to remove from visualizations' : 'Check to add to visualizations'}*/}
-          Only {limit} metrics can be selected
-        </Tooltip>
-      ) : null}
-    </>
+    <Skeleton active={isLoading}>
+      <ColoredCheckbox
+        tip={typeof tip === 'string' ? tip : <MetricCard {...tip} />}
+        tipProps={tipProps}
+        {...rest}
+        className={classNames(rest.className, 'truncate gap-2')}
+        color={selected ? measurementColor || 'gray-500' : 'gray-500'}
+        isSelected={selected}
+        isDisabled={isDisabled}
+        onChange={setSelected}
+      />
+    </Skeleton>
   );
 });
+
+const tipProps: TooltipProps = { positionStrategy: 'fixed', place: 'top' };

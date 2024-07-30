@@ -14,22 +14,29 @@ const tipByDir = {
   nodir: 'Not sorted'
 };
 
-export const ColSorter: React.FC<ButtonProps & { sortDir?: SortDirection | false }> = (props) => {
-  const { sortDir, ...rest } = props;
+const tip = { content: 'Sort', positionStrategy: 'fixed' };
 
-  const Icon = iconByDir[sortDir || 'nodir'];
+export const ColSorter: React.FC<ButtonProps & { sortDir?: SortDirection | false }> = React.memo(
+  (props) => {
+    const { sortDir, ...rest } = props;
 
-  return (
-    <Button
-      className={classNames(
-        rest.className,
-        'shrink-0 p-0 transition-all',
-        sortDir ? 'opacity-50' : 'w-0 opacity-0 group-hover:opacity-50 group-hover:w-fit ',
-        'hover:!opacity-100'
-      )}
-      tip={{ content: 'Sort', positionStrategy: 'fixed' }}
-      icon={Icon}
-      {...rest}
-    />
-  );
-};
+    const Icon = iconByDir[sortDir || 'nodir'];
+
+    return (
+      <Button
+        key={(sortDir || 'nodir') + '_sort'}
+        className={classNames(
+          rest.className,
+          'shrink-0 p-0 transition-all',
+          sortDir
+            ? 'opacity-50'
+            : 'w-0 m-0 p-0 opacity-0 group-hover:opacity-50 group-hover:w-fit group-hover:w-fit group-hover:m-1 group-hover:p-1',
+          'hover:!opacity-100'
+        )}
+        tip={tip}
+        icon={Icon}
+        {...rest}
+      />
+    );
+  }
+);
