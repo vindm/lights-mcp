@@ -1,8 +1,10 @@
-export const config = {
-  baseURL: 'https://app.superads.ai/',
-  previewURL: `${process.env.PREVIEW_URL}`,
+import dotenv from 'dotenv';
 
-  devURL: 'https://superads-vsual.superside.dev/',
+dotenv.config();
+
+export const config = {
+  previewURL: process.env.PREVIEW_URL || 'https://app.superads.ai/',
+
   devUsername: 'oleksii.marianchenko+superads@devico.io',
   devPassword: 'Superads123',
 

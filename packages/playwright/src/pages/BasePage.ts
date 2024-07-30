@@ -1,4 +1,5 @@
 import { Page } from '@playwright/test';
+import { loadingSpinnerValues } from '../utils/enum/loadingSpinnerValues';
 
 export class BasePage {
   protected page: Page;
@@ -7,7 +8,11 @@ export class BasePage {
     this.page = page;
   }
   // locators
-  
+  public loadingSpinner = `//*[
+    text()="${loadingSpinnerValues.Loading}" or 
+    text()="${loadingSpinnerValues.Creating}"
+    ]`;
+
   public h1labelLocator = 'h1';
   public h2labelLocator = 'h2';
   public emailInputField = '#email';
@@ -17,7 +22,6 @@ export class BasePage {
   public homeButton = '//span[text()="Home"]';
   public settingsAndMembersButton = '//span[text()="Settings & members"]';
   public newReportButton = '//div[text()="New report"]';
-  public loadingSpinner = '//*[text()="Loading..." or text()="Creating..."]';
   public userMenuButton = '[data-test-id="user-menu-btn"]';
   public userMenuSignOutButton = '#check-sign-out';
   public userMenuCreateWorkspaceButton = '#check-create-workspace';
