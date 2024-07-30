@@ -241,7 +241,7 @@ export const BarChartLayout = React.memo(
           const group = Object.values(yAxesSettings || {}).find((axisConfig) =>
             axisConfig?.keys?.includes(k)
           );
-          const type = yAxesSettings[0].scale;
+          const type = yAxesSettings[0]?.scale;
           const keys = group?.keys || [k];
 
           const scale = createYScale({
