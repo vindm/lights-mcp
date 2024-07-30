@@ -57,11 +57,7 @@ export const useTableData = (props: {
       lastResponseItems
     );
 
-    if (
-      !isEqual(nextSelectedRows, selectedRows)
-      // !(selectedRows?.length === 0 && nextSelectedRows.length === 0) &&
-      // !([...nextSelectedRows].sort().join(' | ') === [...(selectedRows || [])].sort()?.join(' | '))
-    ) {
+    if (!isEqual(nextSelectedRows, selectedRows)) {
       lastResponseItems.current = nextSelectedRows?.join(' | ');
       model.setSelectedRows(nextSelectedRows);
     }

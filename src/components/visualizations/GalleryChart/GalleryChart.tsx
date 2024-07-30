@@ -20,7 +20,6 @@ export const GalleryChart = (
 ) => {
   const {
     model,
-    // data: initialData,
     countAdId,
     width,
     height,
@@ -37,7 +36,6 @@ export const GalleryChart = (
   } = props;
 
   const {
-    isLoading,
     isProcessing,
     data: loadedData,
     isError,
