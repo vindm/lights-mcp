@@ -47,7 +47,7 @@ export function SVGThumbnail(
         height={size}
         rx='4'
         ry='4'
-        className={classNames(loading ? 'fill-loader animate-pulse' : 'fill-gray-100/50')}
+        className={loading ? 'fill-loader animate-pulse' : 'fill-gray-100/50'}
       />
       {failed ? (
         <svg

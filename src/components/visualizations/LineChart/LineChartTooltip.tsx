@@ -1,6 +1,6 @@
 import { format } from 'date-fns';
 import React, { useContext, useMemo } from 'react';
-import { classNames, formatDateRange } from '#/packages/ui';
+import { formatDateRange } from '#/packages/ui';
 import { MetricsList } from '#/src/components/metrics/MetricsList';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import {
@@ -84,7 +84,7 @@ export const LineChartTooltip = (props) => {
         </div>
 
         <MetricsList
-          className={classNames('-mb-3', '[&>*:first-child]:pt-2 [&>*:first-child]:border-0')}
+          className={'-mb-3 [&>*:first-child]:pt-2 [&>*:first-child]:border-0'}
           items={items}
           focusedKey={items[0]?.key}
           adsAccountId={adsAccountId}

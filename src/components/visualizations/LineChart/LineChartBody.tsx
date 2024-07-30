@@ -88,7 +88,7 @@ export const LineChartBody = React.memo(
             x2={tooltipData ? scales.x(tooltipData as Datum) : 0}
             y1={0}
             y2={height}
-            className={classNames('stroke-primary-5/50', 'pointer-events-none')}
+            className={'stroke-primary-5/50 pointer-events-none'}
             strokeDasharray={'4,4'}
           />
         ) : null}
@@ -98,7 +98,7 @@ export const LineChartBody = React.memo(
             x2={width - hoveredCircleWidth / 2}
             y1={tooltipData ? scales.y(tooltipData as Datum) : 0}
             y2={tooltipData ? scales.y(tooltipData as Datum) : 0}
-            className={classNames('stroke-primary-5/50', 'pointer-events-none')}
+            className={'stroke-primary-5/50 pointer-events-none'}
             strokeDasharray={'4,4'}
           />
         ) : null}

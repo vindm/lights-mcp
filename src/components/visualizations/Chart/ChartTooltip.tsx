@@ -96,9 +96,9 @@ export const SummaryItem = (props) => {
 
   return (
     <div
-      className={classNames(
+      className={
         'flex items-center gap-x-4 justify-between truncate transition-all text-xs text-gray-700'
-      )}
+      }
     >
       <MetricLabel className={'grow whitespace-nowrap font-medium'} name={label} />
       <span className={'ml-3 truncate font-semibold text-gray-600'}>

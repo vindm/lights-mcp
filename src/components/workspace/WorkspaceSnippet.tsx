@@ -54,9 +54,7 @@ export const WorkspaceSnippet: React.FC<{
               ? 'neutral'
               : undefined
       }
-      className={classNames(
-        'relative flex flex-col md:flex-row md:items-center relative rounded border'
-      )}
+      className={'relative flex flex-col md:flex-row md:items-center relative rounded border'}
     >
       {deleteModal && (
         <DeleteWorkspaceModal

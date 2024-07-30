@@ -2,8 +2,8 @@ import { useLayoutEffect } from '@react-aria/utils';
 import { AxisBottom, TickRendererProps } from '@visx/axis';
 import { Group } from '@visx/group';
 import { AnyScaleBand } from '@visx/shape/lib/types';
-import { AnimatePresence, motion, useAnimate, usePresence } from 'framer-motion';
-import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence } from 'framer-motion';
+import React, { useRef, useState } from 'react';
 import { classNames } from '#/packages/ui';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
 import {
@@ -284,7 +284,7 @@ const SeriesTick = React.memo(
           ) : null}
           {withSubTitle ? (
             <SVGLabel
-              className={classNames('fill-gray-500')}
+              className={'fill-gray-500'}
               x={0}
               y={subLabelY}
               textAnchor={'middle'}

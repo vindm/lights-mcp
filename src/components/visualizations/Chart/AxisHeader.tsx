@@ -1,6 +1,5 @@
-import classNames from 'classnames';
 import React from 'react';
-import { firstLetterUp } from '#/packages/ui/src/utils/firstLetterUp';
+import { classNames, firstLetterUp } from '#/packages/ui';
 import { AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
 
 export const AxisHeader: React.FC<{

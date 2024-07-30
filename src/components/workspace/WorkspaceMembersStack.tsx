@@ -74,7 +74,7 @@ export const WorkspaceMembersStack: React.FC<{
                 wFull
                 hFull
                 active
-                className={classNames('rounded-full bg-gray-300')}
+                className={'rounded-full bg-gray-300'}
               />
             ))
         : acceptedMembers
