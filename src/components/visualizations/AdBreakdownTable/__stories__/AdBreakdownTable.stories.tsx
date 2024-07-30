@@ -1,7 +1,10 @@
 import type { Meta, StoryFn, StoryObj } from '@storybook/react';
-import { useTableData } from '../../useTableData';
+import {
+  mockAdBreakdownTableModel,
+  mockData
+} from '#/packages/ui/src/utils/test-utils/mocks/adBreakdownTableMocks';
 import { AdBreakdownTable } from '../AdBreakdownTable';
-import { mockAdBreakdownTableModel, mockData } from '../mock';
+
 const meta = {
   title: 'Data Display/Ad Breakdown Table',
   component: AdBreakdownTable,

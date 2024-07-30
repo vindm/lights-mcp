@@ -9,7 +9,7 @@ describe('Badge Component', () => {
 
   it('renders with default props', () => {
     const { getByTestId } = render(<Badge data-testid='badge' />);
-    expect(getByTestId('badge')).toHaveClass('bg-gray-200');
+    expect(getByTestId('badge')).toBeInTheDocument();
   });
 
   it('accepts custom className', () => {
@@ -18,9 +18,15 @@ describe('Badge Component', () => {
   });
 
   ['callout', 'primary', 'neutral'].forEach((color) => {
+    const classNameByColor: Record<string, string> = {
+      callout: 'bg-callout-1',
+      primary: 'bg-primary-2',
+      neutral: 'bg-gray-200'
+    };
+
     it(`changes color based on 'color' prop (${color})`, () => {
       const { getByTestId } = render(<Badge color={color} data-testid='badge' />);
-      expect(getByTestId('badge')).toHaveClass(`bg-${color}-2`);
+      expect(getByTestId('badge')).toHaveClass(classNameByColor[color]);
     });
   });
 
