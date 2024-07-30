@@ -47,7 +47,7 @@ export const ReportVisualizations: React.FC<{
     <div>
       {!isReportLoading && (
         <AdBreakdownVisualization
-          id={`${id}-${model.modelData.config.breakdown}`}
+          id={`${id}-${model.modelData.config.breakdown?.replace(/[^a-zA-Z]+/g, '')}`}
           model={model}
           data={data}
           width={width}
@@ -68,7 +68,7 @@ export const ReportVisualizations: React.FC<{
 
       <div className='mt-6 -mr-4 lg:-mr-10 hover:relative z-40'>
         <AdBreakdownTable
-          id={`${id}-${model.modelData.config.breakdown}`}
+          id={`${id}-${model.modelData.config.breakdown?.replace(/[^a-zA-Z]+/g, '')}`}
           model={model}
           data={data}
           width={width}
