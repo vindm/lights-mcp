@@ -14,7 +14,6 @@ export function initModelSpecs(
   value: Partial<AdBreakdownSpecs>,
   context: InitModelContext
 ): AdBreakdownSpecs {
-  console.time('initModelSpecs');
   value = structuredClone(value || {});
 
   initPagination(value, context);
@@ -22,7 +21,6 @@ export function initModelSpecs(
   initVisualization(value, context);
   initColumns(value, context);
 
-  console.timeEnd('initModelSpecs');
   return value as AdBreakdownSpecs;
 }
 

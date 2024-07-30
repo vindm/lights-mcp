@@ -79,7 +79,6 @@ export const useChartSettingsModel = (props: {
             prev: AdBreakdownSpecsVisualization['config']
           ) => AdBreakdownSpecsVisualization['config'])
     ) => {
-      console.time('handleVisualizationConfigChange');
       setVisualizationConfig(
         typeof visualizationConfig === 'function'
           ? visualizationConfig(config)
@@ -88,7 +87,6 @@ export const useChartSettingsModel = (props: {
               ...visualizationConfig
             }
       );
-      console.timeEnd('handleVisualizationConfigChange');
     },
     [setVisualizationConfig, config]
   );
@@ -99,7 +97,6 @@ export const useChartSettingsModel = (props: {
       type: AxisAssignmentGroup,
       value: Partial<AxisConfig[AxisAssignment][AxisAssignmentGroup]>
     ) => {
-      console.time('handleAxisGroupConfigKeysChange');
       const axisConfig = config[axis];
       const { columns, keyOptions } = axesSettings[axis];
 
@@ -150,7 +147,6 @@ export const useChartSettingsModel = (props: {
         ...prev,
         [axis]: nextAxisConfig
       }));
-      console.timeEnd('handleAxisGroupConfigKeysChange');
     },
     [axesSettings, config, modelFieldsMap, selectedVisualization, handleVisualizationConfigChange]
   );
@@ -165,7 +161,6 @@ export const useChartSettingsModel = (props: {
         return handleAxisGroupConfigKeysChange(axis, type, value);
       }
 
-      console.time('handleAxisGroupConfigChange');
       handleVisualizationConfigChange((prev) => ({
         ...prev,
         [axis]: {
@@ -176,7 +171,6 @@ export const useChartSettingsModel = (props: {
           }
         }
       }));
-      console.timeEnd('handleAxisGroupConfigChange');
     },
     [handleVisualizationConfigChange]
   );

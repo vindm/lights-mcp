@@ -15,7 +15,6 @@ export const updateVisualizationConfig = (
   viz: ChartType,
   modelFieldsMap?: ModelFieldsMap
 ) => {
-  console.time('updateVisualizationAxisConfig');
   const prevVisualizationConfig = modelData.visualization.config as AxisConfig;
 
   const nextConfig = buildVisualizationConfig({
@@ -30,8 +29,6 @@ export const updateVisualizationConfig = (
     ...prevVisualizationConfig,
     [axis]: nextConfig
   };
-
-  console.timeEnd('updateVisualizationAxisConfig');
 
   return nextVisualizationConfig;
 };

@@ -6,8 +6,6 @@ export const initVisualization = (
   specs: Partial<AdBreakdownSpecs>,
   context: Pick<InitModelContext, 'modelFieldsMap'>
 ) => {
-  console.time('initVisualization');
   specs.visualization = buildVisualization(specs, context);
   specs.visualizations = {} as AdBreakdownSpecs['visualizations'];
-  console.timeEnd('initVisualization');
 };

@@ -15,7 +15,6 @@ export const updateVisualizationColumns = (props: {
   visualizationType?: ChartType;
   modelFieldsMap?: ModelFieldsMap;
 }) => {
-  console.time('updateVisualizationAxisColumns');
   const {
     modelData,
     axisColumns,
@@ -47,8 +46,6 @@ export const updateVisualizationColumns = (props: {
     visualizationType,
     modelFieldsMap
   );
-
-  console.timeEnd('updateVisualizationAxisColumns');
 
   return {
     columns: nextVisualizationColumns,

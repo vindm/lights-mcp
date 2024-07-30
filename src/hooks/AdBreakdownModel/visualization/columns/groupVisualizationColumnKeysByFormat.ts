@@ -9,7 +9,6 @@ export const groupVisualizationColumnKeysByFormat = (props: {
   keys: string[];
   firstKey: string;
 }[] => {
-  console.time('groupVisualizationColumnKeysByFormat');
   const { keys, modelFieldsMap } = props;
 
   const order = new Set();
@@ -42,8 +41,6 @@ export const groupVisualizationColumnKeysByFormat = (props: {
       keys: keyGroupsByFormat[groupId],
       firstKey: keyGroupsByFormat[groupId][0]
     }));
-
-  console.timeEnd('groupVisualizationColumnKeysByFormat');
 
   return result;
 };

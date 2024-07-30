@@ -17,7 +17,6 @@ export const updateVisualizationColumnsByBreakdown = (
   columns: AdBreakdownSpecsColumn[],
   modelFieldsMap?: ModelFieldsMap
 ) => {
-  console.time('updateSpecsVisualizationColumnsByBreakdown');
   columns = columns.filter((column) => {
     return (
       column.propertyName === 'dateStart' ||
@@ -46,7 +45,6 @@ export const updateVisualizationColumnsByBreakdown = (
   } else if (visualizationType === ChartType.GALLERY && breakdown === 'assetType') {
     appendColumn(columns, createSeriesAxisColumn('assetType'));
   }
-  console.timeEnd('updateSpecsVisualizationColumnsByBreakdown');
 
   return columns;
 };

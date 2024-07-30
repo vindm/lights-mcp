@@ -10,8 +10,6 @@ export const useModalUpdater = (
   updateFunction?: (model: AdBreakdownSpecs) => void
 ) => {
   useEffect(() => {
-    console.time('useModalUpdater');
-
     const isSame =
       !updateFunction ||
       !modelData ||
@@ -28,7 +26,6 @@ export const useModalUpdater = (
           visualizations: undefined
         }
       );
-    console.timeEnd('useModalUpdater');
 
     if (isSame) {
       return;

@@ -10,7 +10,6 @@ export const initConfig = (
   value: Partial<AdBreakdownSpecs>,
   context: InitModelContext | undefined
 ) => {
-  console.time('initSpecsConfig');
   const { workspace, modelFieldsMap } = context || {};
   const config = value.config || (value.config = {} as AdBreakdownSpecs['config']);
 
@@ -53,5 +52,4 @@ export const initConfig = (
           return a.adsAccountName > b.adsAccountName ? 1 : -1;
         })[0].id
       : undefined);
-  console.timeEnd('initSpecsConfig');
 };

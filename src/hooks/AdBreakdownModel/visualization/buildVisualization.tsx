@@ -15,7 +15,6 @@ export const buildVisualization = (
   specs: Partial<AdBreakdownSpecs>,
   context: Pick<InitModelContext, 'modelFieldsMap'>
 ) => {
-  console.time('buildVisualization');
   const { modelFieldsMap } = context;
   const breakdown = specs.config?.breakdown;
   const visualizationType = specs.config?.selectedVisualization || ChartType.BAR;
@@ -82,8 +81,6 @@ export const buildVisualization = (
     modelFieldsMap,
     visualizationType
   });
-
-  console.timeEnd('buildVisualization');
 
   return {
     columns,

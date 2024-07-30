@@ -38,7 +38,6 @@ const EMPTY_DATA: AdBreakdownResult['result'] = [];
 
 // intermediate state
 const getState = (model: AdBreakdownModel, type: ChartType) => {
-  console.time('getVizState');
   const state = {} as VisualizationState;
 
   const { includeThumbnail, modelData } = model;
@@ -69,8 +68,6 @@ const getState = (model: AdBreakdownModel, type: ChartType) => {
   state.xAxisColumns = xAxisColumns;
   state.yAxisColumns = tableColumns.filter((c) => yAxisColumns.includes(c));
   state.seriesAxisColumns = seriesAxisColumns;
-
-  console.timeEnd('getVizState');
 
   return state;
 };
