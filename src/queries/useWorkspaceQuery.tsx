@@ -1,6 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
-import type { Workspace } from '#/src/types/Workspace';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import backendHttpClient from '#/src/api/backendHttpClient';
+import type { Workspace } from '#/src/types/Workspace';
 
 export type WorkspaceQueryKey = [string, Workspace['id'] | null];
 
@@ -21,3 +21,14 @@ export const useWorkspaceQuery = (workspaceId: Workspace['id'] | null, opts?: an
     ...opts
   });
 };
+
+export const useWorkspaceMutation = () =>
+  useMutation({
+    mutationFn: ({
+      workspaceId,
+      workspaceData
+    }: {
+      workspaceId: string;
+      workspaceData: Partial<Workspace>;
+    }) => backendHttpClient.put<Workspace>(`/workspace/${workspaceId}`, workspaceData)
+  });

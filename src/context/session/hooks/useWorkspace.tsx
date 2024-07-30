@@ -1,7 +1,6 @@
 'use client';
 import { useQueryClient } from '@tanstack/react-query';
-import React, { useEffect } from 'react';
-import { useAnalytics } from '#/src/app/analytics';
+import React from 'react';
 import { SessionContext } from '#/src/context/session/SessionContext';
 import { getWorkspaceQueryKey, useWorkspaceQuery } from '#/src/queries/useWorkspaceQuery';
 import type { Workspace } from '#/src/types/Workspace';
