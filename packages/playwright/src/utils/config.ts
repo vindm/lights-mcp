@@ -3,7 +3,11 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 export const config = {
-  previewURL: process.env.PREVIEW_URL || 'https://app.superads.ai/',
+  previewURL: process.env.PREVIEW_URL
+    ? process.env.PREVIEW_URL.endsWith('/') 
+      ? process.env.PREVIEW_URL 
+      : `${process.env.PREVIEW_URL}/`
+    : 'https://app.superads.ai/',
 
   devEmail: 'oleksii.marianchenko+superads@devico.io',
   devFirstName: 'Oleksii',
