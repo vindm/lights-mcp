@@ -21,7 +21,7 @@ export class ReportsSteps extends BaseSteps {
 
   async getPublishedReportUrl(): Promise<string> {
     const attributeValue = await this.page.locator(this.reportsPage.publishedReportURLLocator).getAttribute('value');
-    return `https://${attributeValue}`;
+    return attributeValue?.includes('https://') ? attributeValue : `https://${attributeValue}`;
   }
 
 
