@@ -1,7 +1,6 @@
 import { ScaleBand } from 'd3-scale';
 import React, { useCallback, useDeferredValue, useMemo } from 'react';
 import { BarChartBody } from '#/src/components/visualizations/BarChart/BarChartBody';
-import { isBottomBarVertical } from '#/src/components/visualizations/BarChart/useBottomBarLayout';
 import { getKeysBySide } from '#/src/components/visualizations/BarChart/utils';
 import { ChartAxisGuidelines } from '#/src/components/visualizations/Chart/ChartAxisGuidelines';
 import { ChartYAxis } from '#/src/components/visualizations/Chart/ChartYAxis';

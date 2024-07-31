@@ -2,7 +2,6 @@ import { useLayoutEffect } from '@react-aria/utils';
 import { AxisBottom, TickRendererProps } from '@visx/axis';
 import { Group } from '@visx/group';
 import { AnyScaleBand } from '@visx/shape/lib/types';
-import { AnimatePresence } from 'framer-motion';
 import React, { useRef, useState } from 'react';
 import { classNames } from '#/packages/ui';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
@@ -90,43 +89,39 @@ export const BarChartSeriesAxisBottom: React.FC<
 
   return (
     <svg ref={ref} width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
-      <AnimatePresence>
-        <AxisBottom
-          left={left}
-          top={top}
-          scale={xScale}
-          numTicks={numTicks}
-          axisLineClassName={axisLineClassName}
-          tickLineProps={{ className: tickLineClassName, pointerEvents: 'none' }}
-          tickLabelProps={{ className: tickLabelClassName, transform: 'rotate(45deg)' }}
-          tickComponent={(props) => {
-            const item = data?.find(
-              (it) => it[breakdownField?.propertyName] === props.formattedValue
-            );
+      <AxisBottom
+        left={left}
+        top={top}
+        scale={xScale}
+        numTicks={numTicks}
+        axisLineClassName={axisLineClassName}
+        tickLineProps={{ className: tickLineClassName, pointerEvents: 'none' }}
+        tickLabelProps={{ className: tickLabelClassName, transform: 'rotate(45deg)' }}
+        tickComponent={(props) => {
+          const item = data?.find(
+            (it) => it[breakdownField?.propertyName] === props.formattedValue
+          );
 
-            return (
-              <SeriesTick
-                {...props}
-                index={data?.indexOf(item)}
-                loading={Boolean(
-                  showPlaceholder || props.formattedValue?.startsWith('placeholder')
-                )}
-                updating={updating}
-                isVertical={isVertical}
-                item={item}
-                height={height}
-                breakdownField={breakdownField}
-                xBandwidth={xBandwidth}
-                xColorScale={xColorScale}
-                includeThumbnail={includeThumbnail}
-                isBreakdownAxisFocused={focusedKey === item?.[breakdownField?.propertyName]}
-                openData={openData}
-                openMedia={openMedia}
-              />
-            );
-          }}
-        />
-      </AnimatePresence>
+          return (
+            <SeriesTick
+              {...props}
+              index={data?.indexOf(item)}
+              loading={Boolean(showPlaceholder || props.formattedValue?.startsWith('placeholder'))}
+              updating={updating}
+              isVertical={isVertical}
+              item={item}
+              height={height}
+              breakdownField={breakdownField}
+              xBandwidth={xBandwidth}
+              xColorScale={xColorScale}
+              includeThumbnail={includeThumbnail}
+              isBreakdownAxisFocused={focusedKey === item?.[breakdownField?.propertyName]}
+              openData={openData}
+              openMedia={openMedia}
+            />
+          );
+        }}
+      />
     </svg>
   );
 });
@@ -174,15 +169,11 @@ const SeriesTick = React.memo(
         top: props.y,
         isVertical,
         xBandwidth,
-        hasImage: loading || (item && includeThumbnail),
+        hasImage: loading || (item && (includeThumbnail ?? true)),
         hasTitle: loading || Boolean(formattedText),
         hasSubTitle:
           loading || Boolean(![Breakdown.AD_ID, Breakdown.CREATIVE_ID].includes(breakdown) && item)
       });
-
-    if (!item) {
-      return;
-    }
 
     const labelWidth = isVertical
       ? 80
@@ -195,7 +186,7 @@ const SeriesTick = React.memo(
         className={classNames('group/info cursor-pointer', isVertical ? '' : 'bars-group-trigger')}
         pointerEvents={isVertical ? undefined : 'all'}
         data-group-index={isVertical ? undefined : index}
-        data-group-key={isVertical ? undefined : item[breakdown]}
+        data-group-key={isVertical ? undefined : item?.[breakdown]}
         top={-19}
         left={props.x}
       >
@@ -214,7 +205,7 @@ const SeriesTick = React.memo(
             height={height}
             pointerEvents={'all'}
             data-group-index={index}
-            data-group-key={item[breakdown]}
+            data-group-key={item?.[breakdown]}
           />
         )}
         {withImage ? (
@@ -222,7 +213,7 @@ const SeriesTick = React.memo(
             y={imageY}
             size={imageSize}
             loading={loading}
-            color={breakdown && xColorScale?.(item[breakdown])}
+            color={breakdown && xColorScale?.(item?.[breakdown])}
             href={item?.['thumbnailUrl']}
             clipPath='inset(0% round 2px)'
             xBandwidth={xBandwidth}
@@ -243,7 +234,7 @@ const SeriesTick = React.memo(
             className={'bars-group-trigger cursor-pointer'}
             pointerEvents={'all'}
             data-group-index={index}
-            data-group-key={item[breakdown]}
+            data-group-key={item?.[breakdown]}
           />
         ) : null}
 
@@ -254,7 +245,7 @@ const SeriesTick = React.memo(
           )}
           pointerEvents={isVertical ? 'all' : undefined}
           data-group-index={isVertical ? index : undefined}
-          data-group-key={isVertical ? item[breakdown] : undefined}
+          data-group-key={isVertical ? item?.[breakdown] : undefined}
         >
           {withTitle ? (
             <SVGLabel

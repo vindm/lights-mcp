@@ -196,11 +196,12 @@ export const BarChartLayout = React.memo(
     const { barSize, scrollBarSize } = useBottomBarLayout({
       xBandwidth,
       isVertical,
-      hasImage: includeThumbnail,
+      hasImage: showPlaceholder || includeThumbnail,
       hasTitle: true,
       hasSubTitle:
-        loadedBreakdown !== null &&
-        ![Breakdown.AD_ID, Breakdown.CREATIVE_ID].includes(loadedBreakdown),
+        showPlaceholder ||
+        (loadedBreakdown !== null &&
+          ![Breakdown.AD_ID, Breakdown.CREATIVE_ID].includes(loadedBreakdown)),
       hasScroll
     });
 
