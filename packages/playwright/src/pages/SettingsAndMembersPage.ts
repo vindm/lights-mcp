@@ -8,8 +8,7 @@ export class SettingsAndMembersPage extends BasePage {
 
   // locators
   public actionButtonLocator = '(//button[@type="button"])[last()]';
-  
-  
+
   // dynamic locators
   async getMemberItemLocatorByEmail(memberEmail: string) {
     return `[data-email="${memberEmail}"]`;
@@ -23,4 +22,3 @@ export class SettingsAndMembersPage extends BasePage {
     return `//div[text()="${status}"]`;
   }
 }
-
