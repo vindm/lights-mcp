@@ -1,9 +1,13 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import dynamic from 'next/dynamic';
 import React from 'react';
 import { Progressbar, classNames } from '#/packages/ui';
-import { DataSourceSyncingillustration } from '#/src/components/DataSources/DataSourceSyncingillustration';
+
+const DataSourceSyncingillustration = dynamic(
+  () => import('#/src/components/DataSources/DataSourceSyncingillustration')
+);
 
 export const ChartNotReady = React.memo<{
   percentage?: number;
