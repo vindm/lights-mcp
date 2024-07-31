@@ -193,7 +193,6 @@ test.describe('Login Tests', () => {
     );
     await settingsAndMembersSteps.openAcceptInviteLink(invitationURL);
     await settingsAndMembersSteps.waitForMiliseconds(2000);
-    await settingsAndMembersSteps.waitUntilLoadingSpinnerIsDisplayed(true);
     await loginSteps.fillLoginForm(inviteUser.userEmail, inviteUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(false);
