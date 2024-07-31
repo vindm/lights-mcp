@@ -1,6 +1,7 @@
 import React from 'react';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
-import { MetricsTags, MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
+import { MetricsTags } from '#/src/components/metrics/MetricsTags';
+import { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTagsPlaceholder';
 import { useColumnsColorScale } from '#/src/components/visualizations/Chart/scale/useColorScale';
 import { UseSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
 import { visualizationsConfig } from '#/src/config/visualizationsConfig';

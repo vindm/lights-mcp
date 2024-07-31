@@ -1,7 +1,8 @@
 import React from 'react';
 import type { MenuKey } from '#/packages/ui';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
-import { MetricsTags, MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
+import { MetricsTags } from '#/src/components/metrics/MetricsTags';
+import { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTagsPlaceholder';
 import { visualizationsConfig } from '#/src/config/visualizationsConfig';
 import { useImmediateItemState } from '#/src/hooks/useImmediateItemState';
 import type { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
