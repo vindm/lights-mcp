@@ -50,6 +50,10 @@ export const updateSpecsColumnsByBreakdown = (
   columns: AdBreakdownSpecsColumn[],
   modelFieldsMap?: ModelFieldsMap
 ) => {
+  if (!modelFieldsMap) {
+    return columns;
+  }
+
   columns = columns.filter((column) => !clearColumns.includes(column.propertyName));
 
   if (breakdown) {

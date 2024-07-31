@@ -51,7 +51,7 @@ export const buildVisualization = (
       ) ||
       []) as AdBreakdownSpecsColumn[]
   ).filter(
-    (column) => column && !clearColumns.includes(column.propertyName)
+    (column) => !modelFieldsMap || (column && !clearColumns.includes(column.propertyName))
   ) as AdBreakdownSpecsColumn[];
 
   (Object.entries(visualizationDeclaration?.axes || {}) as [AxisAssignment, AxisDecl][]).forEach(
