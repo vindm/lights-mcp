@@ -47,44 +47,44 @@ export async function generateMetadata(
 }
 
 export default async function DashboardReportPage(props: PageProps) {
-  const queryClient = getQueryClient();
+  // const queryClient = getQueryClient();
 
-  let report;
+  // let report;
 
-  try {
-    // report data
-    report = await queryClient.fetchQuery<
-      ContentItem,
-      DefaultError,
-      ContentItem,
-      ContentItemQueryKey
-    >({
-      queryKey: getContentItemQueryKey(props.params.uuid),
-      queryFn: ({ queryKey }) => serverFetch(getContentItemQueryUrl(queryKey[1]))
-    });
-  } catch (e) {
-    console.error('[ERROR] Failed to fetch server session data');
-  }
-
-  if (report) {
-    const adsAccountId = report.specs?.config.adsAccountId;
-
-    await Promise.all([
-      // model fields
-      adsAccountId &&
-        queryClient.prefetchQuery<ModelField[], DefaultError, ModelField[], ModelFieldsQueryKey>({
-          queryKey: getModelFieldsQueryKey(adsAccountId),
-          queryFn: ({ queryKey }) =>
-            serverFetch(getModelFieldsQueryUrl(queryKey[1]), {
-              onSuccess: getModelFieldsQueryResult
-            })
-        })
-    ]);
-  }
+  // try {
+  //   // report data
+  //   report = await queryClient.fetchQuery<
+  //     ContentItem,
+  //     DefaultError,
+  //     ContentItem,
+  //     ContentItemQueryKey
+  //   >({
+  //     queryKey: getContentItemQueryKey(props.params.uuid),
+  //     queryFn: ({ queryKey }) => serverFetch(getContentItemQueryUrl(queryKey[1]))
+  //   });
+  // } catch (e) {
+  //   console.error('[ERROR] Failed to fetch server session data');
+  // }
+  //
+  // if (report) {
+  //   const adsAccountId = report.specs?.config.adsAccountId;
+  //
+  //   await Promise.all([
+  //     // model fields
+  //     adsAccountId &&
+  //       queryClient.prefetchQuery<ModelField[], DefaultError, ModelField[], ModelFieldsQueryKey>({
+  //         queryKey: getModelFieldsQueryKey(adsAccountId),
+  //         queryFn: ({ queryKey }) =>
+  //           serverFetch(getModelFieldsQueryUrl(queryKey[1]), {
+  //             onSuccess: getModelFieldsQueryResult
+  //           })
+  //       })
+  //   ]);
+  // }
 
   return (
-    <HydrationBoundary state={dehydrate(queryClient)}>
-      <DashboardReport {...props} />
-    </HydrationBoundary>
+    // <HydrationBoundary state={dehydrate(queryClient)}>
+    <DashboardReport {...props} />
+    // </HydrationBoundary>
   );
 }
