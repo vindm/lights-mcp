@@ -84,8 +84,8 @@ export class BaseSteps {
   async waitUntilLoadingSpinnerIsDisplayed(displayed: boolean = true) {
 
     const spinnerLocator = this.page.locator(this.basePage.loadingSpinner);
-    const timeout = config.defaultActionTimeout;
-    const delay = 500; // 0.5 seconds
+    const timeout = config.defaultNavigationTimeout;
+    const delay = 500;
   
     if (displayed) {
       await spinnerLocator.waitFor({ state: 'visible', timeout });

@@ -97,7 +97,9 @@ test.describe('Login Tests', () => {
     );
     await signUpSteps.clickOnUIButton(buttons.Create);
 
-    await signUpSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(false);
+    await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(false);
     await signUpSteps.userMenuShouldHaveText(signUpUser.userWebsite);
     await signUpSteps.singOut();
     await loginSteps.fillLoginForm(signUpUser.userEmail, signUpUser.userPassword);
@@ -109,7 +111,9 @@ test.describe('Login Tests', () => {
     const newInviteUser = await BaseSteps.createUser('newInviteuser');
     await loginSteps.fillLoginForm(loginUser.userEmail, loginUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(false);
     await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(false);
     await loginSteps.openSettingsAndMembersPage();
     await settingsAndMembersSteps.shouldHaveH1Label(labels.Members);
     await settingsAndMembersSteps.fillEmailField(newInviteUser.userEmail);
@@ -134,17 +138,23 @@ test.describe('Login Tests', () => {
     const verificationCode = await loginSteps.getVerificationCode(newInviteUser.userEmail);
     await signUpSteps.fillEmailVerificationCodeField(verificationCode);
     await signUpSteps.clickOnUIButton(buttons.Submit);
-    await signUpSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(false);
+    await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(false);
     await signUpSteps.userMenuShouldHaveText(loginUser.userWebsite);
     await signUpSteps.singOut();
     await loginSteps.fillLoginForm(newInviteUser.userEmail, newInviteUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(false);
     await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(false);
     await signUpSteps.userMenuShouldHaveText(loginUser.userWebsite);
     await signUpSteps.singOut();
     await loginSteps.fillLoginForm(loginUser.userEmail, loginUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(false);
     await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(false);
     await loginSteps.openSettingsAndMembersPage();
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(newInviteUser.userEmail);
     await settingsAndMembersSteps.memberItemShouldHaveStatus(
@@ -167,7 +177,9 @@ test.describe('Login Tests', () => {
   test('User should be able to be invited to a new workspace and leave it', async () => {
     await loginSteps.fillLoginForm(loginUser.userEmail, loginUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(false);
     await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(false);
     await loginSteps.openSettingsAndMembersPage();
     await settingsAndMembersSteps.shouldHaveH1Label(labels.Members);
     await settingsAndMembersSteps.fillEmailField(inviteUser.userEmail);
@@ -185,7 +197,9 @@ test.describe('Login Tests', () => {
     await settingsAndMembersSteps.waitUntilLoadingSpinnerIsDisplayed(true);
     await loginSteps.fillLoginForm(inviteUser.userEmail, inviteUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(false);
     await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(false);
     await loginSteps.openSettingsAndMembersPage();
     await settingsAndMembersSteps.shouldHaveH1Label(labels.Members);
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(loginUser.userEmail);

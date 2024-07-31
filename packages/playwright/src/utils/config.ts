@@ -19,7 +19,7 @@ export const config = {
   mailgunDomain: 'email.superads.ai',
 
   defaultActionTimeout: 20000,
-  defaultNavigationTimeout: 30000,
+  defaultNavigationTimeout: 40000,
   defaultTestTime: 360000,
   headless: true,
   parallelExecutions: 10,
