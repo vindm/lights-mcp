@@ -74,7 +74,8 @@ export default function PageLayout(props: PageLayoutProps) {
     <LayoutContext.Provider value={contextValue}>
       <div className={'h-screen'}>
         {desktopSidebar ? (
-          <div
+          <aside
+            data-test-id={'page-sidebar'}
             className='hidden lg:fixed lg:inset-y-0 lg:z-10 lg:flex lg:flex-col'
             style={{ width: `${width}px` }}
           >
@@ -86,10 +87,14 @@ export default function PageLayout(props: PageLayoutProps) {
               )}
               onMouseDown={handleHandlerMouseDown}
             />
-          </div>
+          </aside>
         ) : null}
 
-        <div className='max-lg:!pl-0 min-h-full' style={{ paddingLeft: `${width}px` }}>
+        <div
+          data-test-id={'page-main'}
+          className='max-lg:!pl-0 min-h-full'
+          style={{ paddingLeft: `${width}px` }}
+        >
           <MobileHeader
             mobileSidebar={mobileSidebar}
             from={from}
