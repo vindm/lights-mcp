@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
-import type { Workspace } from '#/src/types/Workspace';
+import { AxiosError } from 'axios';
 import backendHttpClient from '#/src/api/backendHttpClient';
+import type { Workspace } from '#/src/types/Workspace';
 
 export type WorkspaceQueryKey = [string, Workspace['id'] | null];
 
@@ -13,7 +14,7 @@ export const getWorkspaceQueryUrl = (workspaceId: Workspace['id'] | null) =>
   `/workspace/${workspaceId}`;
 
 export const useWorkspaceQuery = (workspaceId: Workspace['id'] | null, opts?: any) => {
-  return useQuery<Workspace | null>({
+  return useQuery<Workspace | null, AxiosError, Workspace | null, WorkspaceQueryKey>({
     queryKey: getWorkspaceQueryKey(workspaceId),
     queryFn: ({ queryKey }) =>
       backendHttpClient.get(getWorkspaceQueryUrl(queryKey[1] as Workspace['id'] | null)),

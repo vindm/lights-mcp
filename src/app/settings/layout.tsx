@@ -4,7 +4,7 @@ import { WithUserAuthRequired } from '#/src/api/session/user';
 import { getSessionWorkspace } from '#/src/api/session/workspace';
 import SelectWorkspaceScreen from '#/src/components/auth/steps/SelectWorkspaceScreen';
 import PageLayout from '#/src/components/Page/PageLayout';
-import getQueryClient from '#/src/utils/getQueryClient';
+import { getQueryClient } from '#/src/utils/getQueryClient';
 import { SettingsSidebarMenu } from './menu';
 
 interface LayoutProps {

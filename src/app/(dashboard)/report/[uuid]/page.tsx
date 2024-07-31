@@ -15,7 +15,7 @@ import {
 } from '#/src/queries/useModelFieldsQuery';
 import type { ContentItem } from '#/src/types/ContentItem';
 import type { ModelField } from '#/src/types/ModelField';
-import getQueryClient from '#/src/utils/getQueryClient';
+import { getQueryClient } from '#/src/utils/getQueryClient';
 import { DashboardReport } from './content';
 
 type PageProps = {

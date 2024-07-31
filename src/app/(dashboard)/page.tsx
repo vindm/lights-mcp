@@ -14,7 +14,7 @@ import { PageSection } from '#/src/components/Page/PageSection';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useContentItems } from '#/src/hooks/useContentItems';
 
-export default function DashboardHome(props) {
+export default function DashboardHome() {
   const workspace = useWorkspace()[0];
   const data = workspace?.adsAccount;
 

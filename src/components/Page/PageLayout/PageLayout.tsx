@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { classNames, useResizableElement } from '#/packages/ui';
 import { MobileHeader } from '#/src/components/Page/PageLayout/MobileHeader';
 import { PageMain } from '#/src/components/Page/PageLayout/PageMain';
+import { useWorkspaceAnalyticsListener } from '#/src/hooks/useWorkspaceAnalyticsListener';
 import { DesktopSidebar } from '../Sidebar/DesktopSidebar';
 
 interface PageLayoutProps {
@@ -18,8 +19,17 @@ interface PageLayoutProps {
 export const LayoutContext = React.createContext<{
   sidebarWidth: number;
   sidebarOpen?: boolean;
-  setSidebarOpen: (sidebarOpen: boolean) => void;
+  setSidebarOpen(sidebarOpen: boolean): void;
+  toggleScroll(enabled: boolean): void;
 }>(null);
+
+const toggleScroll = (enabled: boolean) => {
+  if (!enabled) {
+    document.body.classList.add('no-scroll');
+  } else {
+    document.body.classList.remove('no-scroll');
+  }
+};
 
 export default function PageLayout(props: PageLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -46,6 +56,7 @@ export default function PageLayout(props: PageLayoutProps) {
 
   const contextValue = useMemo(
     () => ({
+      toggleScroll,
       sidebarWidth: width,
       sidebarOpen,
       setSidebarOpen
@@ -54,12 +65,10 @@ export default function PageLayout(props: PageLayoutProps) {
   );
 
   useEffect(() => {
-    if (sidebarOpen) {
-      document.body.classList.add('no-scroll');
-    } else {
-      document.body.classList.remove('no-scroll');
-    }
+    toggleScroll(!sidebarOpen);
   }, [sidebarOpen]);
+
+  useWorkspaceAnalyticsListener();
 
   return (
     <LayoutContext.Provider value={contextValue}>

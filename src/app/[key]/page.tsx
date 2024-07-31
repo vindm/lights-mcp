@@ -24,7 +24,7 @@ import {
 import { AdsAccount } from '#/src/types/AdsAccount';
 import type { ContentItemByPublicKey } from '#/src/types/ContentItem';
 import type { ModelField } from '#/src/types/ModelField';
-import getQueryClient from '#/src/utils/getQueryClient';
+import { getQueryClient } from '#/src/utils/getQueryClient';
 import { PublicReport } from './report';
 
 type PageProps = {
