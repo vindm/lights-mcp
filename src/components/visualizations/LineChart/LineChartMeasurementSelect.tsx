@@ -1,7 +1,7 @@
 import React, { useCallback } from 'react';
 import { DropdownLabel, MenuKey } from '#/packages/ui';
 import { MetricsDropdown, MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
-import { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTags';
+import { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTagsPlaceholder';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { useImmediateItemState } from '#/src/hooks/useImmediateItemState';
 import type { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
