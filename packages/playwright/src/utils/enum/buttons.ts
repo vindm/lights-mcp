@@ -16,4 +16,11 @@ export const buttons = {
   AddWorkspace: 'Add workspace',
   LeaveWorkspace: 'Leave workspace',
   Leave: 'Leave',
-};
+  NewReport: 'New report',
+  Unpublished: 'Unpublished',
+  Unpublish: 'Unpublish',
+  Published: 'Published',
+  Publish: 'Publish',
+  SuperAdsAdAccount1: 'SuperAds AdAccount1',
+  SupersideBySuperside: 'Superside by Superside',
+  };

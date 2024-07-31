@@ -12,10 +12,6 @@ export class LoginSteps extends BaseSteps {
   }
 
   // interractions
-  async fillLoginFormAsDefaultUser() {
-    await this.page.fill(this.loginPage.emailInputField, config.devUsername);
-    await this.page.fill(this.loginPage.passwordInputField, config.devPassword);
-  }
 
   async fillLoginForm(userName:string, userPassword:string) {
     await this.page.fill(this.loginPage.emailInputField, userName);
