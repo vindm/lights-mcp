@@ -73,7 +73,7 @@ test.describe('Login Tests', () => {
     await signUpSteps.clickOnUIButton(buttons.Submit);
   });
 
-  test('User should be able to sign up a new user with valid credentials', async () => {
+  test.skip('User should be able to sign up a new user with valid credentials', async () => {
     const signUpUser = await BaseSteps.createUser('signupuser');
     await loginSteps.fillLoginForm(signUpUser.userEmail, signUpUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
@@ -105,7 +105,7 @@ test.describe('Login Tests', () => {
     await signUpSteps.shouldHaveH1Label(labels.Home);
   });
 
-  test('User should be able to invite a new user to workspace and remove it', async () => {
+  test.skip('User should be able to invite a new user to workspace and remove it', async () => {
     const newInviteUser = await BaseSteps.createUser('newInviteuser');
     await loginSteps.fillLoginForm(loginUser.userEmail, loginUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);

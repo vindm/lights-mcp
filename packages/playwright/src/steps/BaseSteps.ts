@@ -68,7 +68,7 @@ export class BaseSteps {
   }
 
   async waitForMiliseconds(duration: number) {
-    await this.page.waitForTimeout(duration);
+    await new Promise(resolve => setTimeout(resolve, duration));
   }
 
   async singOut() {
@@ -80,6 +80,41 @@ export class BaseSteps {
     await this.page.fill(this.basePage.workspaceNameField, workspaceName);
     await this.page.fill(this.basePage.websiteField, website);
   }
+
+  async waitUntilLoadingSpinnerIsDisplayed(displayed: boolean = true) {
+
+    const spinnerLocator = this.page.locator(this.basePage.loadingSpinner);
+    const timeout = config.defaultActionTimeout;
+    const delay = 500; // 0.5 seconds
+  
+    if (displayed) {
+      await spinnerLocator.waitFor({ state: 'visible', timeout });
+    } else {
+      const startTime = Date.now();
+      
+      while (Date.now() - startTime < timeout) {
+        const elementsCount = await spinnerLocator.count();
+        let anyVisible = false;
+        
+        for (let i = 0; i < elementsCount; i++) {
+          const element = spinnerLocator.nth(i);
+          const isVisible = await element.isVisible();
+          
+          if (isVisible) {
+            anyVisible = true;
+            break;
+          }
+        }
+        
+        if (!anyVisible) {
+          return;
+        }
+        await new Promise(resolve => setTimeout(resolve, delay));
+      }
+      throw new Error('Timeout exceeded while waiting for elements to disappear.');
+    }
+  }
+  
 
   // verifications
 
@@ -105,18 +140,6 @@ export class BaseSteps {
     await this.waitForTextChange(this.basePage.h2labelLocator, label);
     const actualLabel = await this.page.textContent(this.basePage.h2labelLocator);
     expect(actualLabel).toEqual(label);
-  }
-
-  async waitUntilLoadingSpinnerIsDisplayed(displayed = true) {
-    if (displayed) {
-      await this.page.isVisible(this.basePage.loadingSpinner, {
-        timeout: config.defaultActionTimeout
-      });
-    } else {
-      await this.page.isHidden(this.basePage.loadingSpinner, {
-        timeout: config.defaultActionTimeout
-      });
-    }
   }
 
   async UIElementShouldBeDisplayed(elmentText: string, displayed = true) {

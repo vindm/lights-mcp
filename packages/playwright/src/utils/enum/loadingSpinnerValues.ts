@@ -1,4 +1,6 @@
 export const loadingSpinnerValues = {
   Loading: 'Loading...',
-  Creating: 'Creating...'
+  Creating: 'Creating...',
+  SigningIn: 'Signing in...',
+  Redirecting: 'Redirecting...',
 };

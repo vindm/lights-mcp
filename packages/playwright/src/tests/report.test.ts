@@ -39,11 +39,13 @@ test.describe('Reports Tests', () => {
       devReportsPublishUser.userPassword
     );
     await loginSteps.clickOnUIButton(buttons.SignIn);
-    await loginSteps.waitForMiliseconds(2000);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(false);
     await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(false);
     await loginSteps.userMenuShouldHaveText(devReportsPublishUser.userWebsite);
     await loginSteps.clickOnUIButton(buttons.NewReport);
     await loginSteps.clickOnUIButton(buttons.NewReport);
+    await reportsSteps.reportShouldBeDisplayedInTable(labels.Untitled);
     await reportsSteps.reportNameInputFieldShouldBeDisplayed();
     await reportsSteps.editReportNameAndDescription(
       devReportsPublishUser.reportName,
@@ -57,8 +59,9 @@ test.describe('Reports Tests', () => {
     await reportsSteps.UIElementShouldBeDisplayed(devReportsPublishUser.reportDescription);
     await reportsSteps.UIElementShouldBeDisplayed(buttons.SupersideBySuperside);
     await reportsSteps.goToUrl(config.previewURL);
+    await reportsSteps.waitUntilLoadingSpinnerIsDisplayed(false);
     await loginSteps.shouldHaveH1Label(labels.Home);
-    await reportsSteps.waitForMiliseconds(1000);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(false);
     await loginSteps.userMenuShouldHaveText(devReportsPublishUser.userWebsite);
     await reportsSteps.reportShouldBeDisplayedInTable(devReportsPublishUser.reportName);
     await reportsSteps.deleteReport(devReportsPublishUser.reportName);
@@ -72,11 +75,13 @@ test.describe('Reports Tests', () => {
       devReportsPublishUser.userPassword
     );
     await loginSteps.clickOnUIButton(buttons.SignIn);
-    await loginSteps.waitForMiliseconds(2000);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(false);
     await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(false);
     await loginSteps.userMenuShouldHaveText(devReportsPublishUser.userWebsite);
     await loginSteps.clickOnUIButton(buttons.NewReport);
     await loginSteps.clickOnUIButton(buttons.NewReport);
+    await reportsSteps.reportShouldBeDisplayedInTable(labels.Untitled);
     await reportsSteps.reportNameInputFieldShouldBeDisplayed();
     await reportsSteps.editReportNameAndDescription(
       devReportsPublishUser.reportName,
@@ -90,8 +95,9 @@ test.describe('Reports Tests', () => {
     await reportsSteps.goToUrl(reportUrl);
     await reportsSteps.UIElementShouldBeDisplayed(errors.pageNotFound);
     await reportsSteps.goToUrl(config.previewURL);
+    await reportsSteps.waitUntilLoadingSpinnerIsDisplayed(false);
     await loginSteps.shouldHaveH1Label(labels.Home);
-    await reportsSteps.waitForMiliseconds(1000);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(false);
     await loginSteps.userMenuShouldHaveText(devReportsPublishUser.userWebsite);
     await reportsSteps.reportShouldBeDisplayedInTable(devReportsPublishUser.reportName);
     await reportsSteps.deleteReport(devReportsPublishUser.reportName);
