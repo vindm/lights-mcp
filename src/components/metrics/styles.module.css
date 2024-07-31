@@ -1,0 +1,9 @@
+.listBox div div[data-drop-target] {
+  outline: 1px solid theme(colors.primary.5);
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+.listBoxItem[data-dragging] {
+  opacity: 0.6;
+}
