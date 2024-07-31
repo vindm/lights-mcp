@@ -7,7 +7,18 @@ export class SettingsAndMembersPage extends BasePage {
   }
 
   // locators
-  
-  // dynamic locators
-}
+  public actionButtonLocator = '(//button[@type="button"])[last()]';
 
+  // dynamic locators
+  async getMemberItemLocatorByEmail(memberEmail: string) {
+    return `[data-email="${memberEmail}"]`;
+  }
+
+  async getWorkspaceItemLocatorByName(workspaceName: string) {
+    return `//span[text()="${workspaceName}"]/../../../..`;
+  }
+
+  async getStatusBarByValue(status: string) {
+    return `//div[text()="${status}"]`;
+  }
+}

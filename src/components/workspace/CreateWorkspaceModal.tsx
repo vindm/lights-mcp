@@ -21,7 +21,11 @@ export default function CreateWorkspaceModal(props: CreateWorkspaceModalProps) {
   }, [props.show]);
 
   return (
-    <Modal show={props.show} onClose={() => props.setOpen?.(false)} title={'Create workspace'}>
+    <Modal
+      show={Boolean(props.show)}
+      onClose={() => props.setOpen?.(false)}
+      title={'Create workspace'}
+    >
       {({ close }) => (
         <CreateWorkspaceForm
           onSuccess={() => {

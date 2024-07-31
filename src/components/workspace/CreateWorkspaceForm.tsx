@@ -1,5 +1,6 @@
 'use client';
 import { ExclamationCircleIcon } from '@heroicons/react/20/solid';
+import { getLocalTimeZone } from '@internationalized/date';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import React, { forwardRef, useCallback, useImperativeHandle } from 'react';
 import { Controller, FieldValues, useForm } from 'react-hook-form';
@@ -58,7 +59,7 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
 
   const formHandler = useCallback(
     (form: FieldValues) => {
-      return createWorkspaceMutation.mutateAsync(form);
+      return createWorkspaceMutation.mutateAsync({ ...form, timezone: getLocalTimeZone() });
     },
     [createWorkspaceMutation]
   );

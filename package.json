@@ -93,6 +93,7 @@
     "@chromatic-com/storybook": "^1.5.0",
     "@datadog/datadog-ci": "^2.30.1",
     "@lottiefiles/react-lottie-player": "^3.5.3",
+    "@playwright/test": "^1.45.3",
     "@storybook/addon-essentials": "^8.1.5",
     "@storybook/addon-interactions": "^8.1.5",
     "@storybook/addon-links": "^8.1.5",

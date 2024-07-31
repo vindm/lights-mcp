@@ -8,7 +8,7 @@ import httpClient from './backendHttpClient';
 import { useSessionWorkspaceId } from '../context/session/hooks/useWorkspace';
 import { Workspace } from '../types/Workspace';
 
-export function createWorkspace(data: any): Promise<any> {
+export function createWorkspace(data: Partial<Workspace>): Promise<Workspace> {
   return httpClient.post('/workspace', data);
 }
 
@@ -19,6 +19,7 @@ interface ReconnectAdAccountRequest {
 }
 
 export interface ConnectAdAccountRequest {
+  id: string;
   type: AdsAccount['type'];
   accountId: string;
   name: string;

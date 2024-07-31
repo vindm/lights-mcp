@@ -3,18 +3,18 @@ import { config } from './src/utils/config';
 
 export default defineConfig({
   testDir: './src/tests',
-  timeout: config.defaultTimeout,
+  timeout: config.defaultTestTime,
   retries: config.rerunTimes,
+  workers: config.parallelExecutions,
   use: {
+    actionTimeout: config.defaultActionTimeout,
+    navigationTimeout: config.defaultNavigationTimeout,
     headless: config.headless,
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
     baseURL: config.previewURL
   },
-  reporter: [
-    ['list'],
-    ['html', { open: 'never' }], 
-  ],
+  reporter: [['list'], ['html', { open: 'never' }]],
   globalSetup: './src/utils/globalSetup.ts',
   globalTeardown: './src/utils/globalTeardown.ts',
   projects: [

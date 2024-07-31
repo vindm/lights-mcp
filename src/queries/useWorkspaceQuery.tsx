@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import backendHttpClient from '#/src/api/backendHttpClient';
 import type { Workspace } from '#/src/types/Workspace';
@@ -22,3 +22,14 @@ export const useWorkspaceQuery = (workspaceId: Workspace['id'] | null, opts?: an
     ...opts
   });
 };
+
+export const useWorkspaceMutation = () =>
+  useMutation({
+    mutationFn: ({
+      workspaceId,
+      workspaceData
+    }: {
+      workspaceId: string;
+      workspaceData: Partial<Workspace>;
+    }) => backendHttpClient.put<Workspace>(`/workspace/${workspaceId}`, workspaceData)
+  });
