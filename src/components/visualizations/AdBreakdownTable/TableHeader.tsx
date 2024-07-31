@@ -207,7 +207,7 @@ const TH: React.FC<THProps> = React.memo((props) => {
                 <MeasurementSelectionCheckbox
                   tipId={!showHeaderPlaceholder ? tipId : undefined}
                   tip={
-                    !isSelectionAllowed
+                    !isSelectionAllowed && !selectedColumns.includes(id)
                       ? `Only ${selectedColumnsLimit} metrics can be selected`
                       : tip
                   }
