@@ -3,4 +3,5 @@ export const labels = {
   Home: 'Home',
   Members: 'Members',
   SignUp: 'Sign up',
+  Untitled: 'Untitled',
 };

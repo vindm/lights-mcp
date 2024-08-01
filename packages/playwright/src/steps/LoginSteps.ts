@@ -13,11 +13,10 @@ export class LoginSteps extends BaseSteps {
 
   // interractions
 
-  async fillLoginForm(userName:string, userPassword:string) {
+  async fillLoginForm(userName: string, userPassword: string) {
     await this.page.fill(this.loginPage.emailInputField, userName);
     await this.page.fill(this.loginPage.passwordInputField, userPassword);
   }
-
 
   // verifications
 }

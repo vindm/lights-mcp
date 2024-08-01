@@ -17,19 +17,19 @@ export class EmailHelper {
     const delay = 5000; // 5 seconds between retries
 
     const eventTypes = [
-      'stored', 
-      'delivered', 
-      'accepted', 
-      'failed', 
-      'opened', 
-      'clicked', 
-      'unsubscribed', 
+      'stored',
+      'delivered',
+      'accepted',
+      'failed',
+      'opened',
+      'clicked',
+      'unsubscribed',
       'complained'
     ];
 
     // Initial delay to ensure email reaches Mailgun
     console.log('Waiting for emails to arrive...');
-    await new Promise(resolve => setTimeout(resolve, initialDelay));
+    await new Promise((resolve) => setTimeout(resolve, initialDelay));
 
     const now = new Date();
     for (let attempt = 0; attempt < maxRetries; attempt++) {
@@ -44,7 +44,7 @@ export class EmailHelper {
             event,
             recipient: email,
             limit: 10,
-            'begin': now.toUTCString() // Fetch emails only from this point in time
+            begin: now.toUTCString() // Fetch emails only from this point in time
           }
         });
 
@@ -62,28 +62,28 @@ export class EmailHelper {
               });
 
               const bodyPlain = emailContent.data['body-plain'];
-              console.log("Email has an event type: " + event);
+              console.log('Email has an event type: ' + event);
 
               // Mark email as processed
               this.processedEmails.add(emailId);
 
               // Delete the email after reading it
               await this.deleteEmail(emailDataUrl, apiKey);
-              
+
               return bodyPlain;
             }
           }
         }
       }
       // Wait before retrying
-      await new Promise(resolve => setTimeout(resolve, delay));
+      await new Promise((resolve) => setTimeout(resolve, delay));
     }
     throw new Error('No stored emails found after multiple attempts.');
   }
 
   extractVerificationCode(bodyPlain: string): string | null {
     const codeRegex = /\b\d{6}\b/;
-    const codeMatch = bodyPlain.match(codeRegex); 
+    const codeMatch = bodyPlain.match(codeRegex);
     return codeMatch ? codeMatch[0] : null;
   }
 

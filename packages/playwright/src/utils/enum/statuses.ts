@@ -1,4 +1,4 @@
 export const statuses = {
   Pendind: 'Pending',
-  Active: 'Active',
+  Active: 'Active'
 };

@@ -22,5 +22,5 @@ export const buttons = {
   Published: 'Published',
   Publish: 'Publish',
   SuperAdsAdAccount1: 'SuperAds AdAccount1',
-  SupersideBySuperside: 'Superside by Superside',
-  };
+  SupersideBySuperside: 'Superside by Superside'
+};

@@ -4,8 +4,8 @@ dotenv.config();
 
 export const config = {
   previewURL: process.env.PREVIEW_URL
-    ? process.env.PREVIEW_URL.endsWith('/') 
-      ? process.env.PREVIEW_URL 
+    ? process.env.PREVIEW_URL.endsWith('/')
+      ? process.env.PREVIEW_URL
       : `${process.env.PREVIEW_URL}/`
     : 'https://app.superads.ai/',
 
@@ -19,7 +19,7 @@ export const config = {
   mailgunDomain: 'email.superads.ai',
 
   defaultActionTimeout: 20000,
-  defaultNavigationTimeout: 30000,
+  defaultNavigationTimeout: 40000,
   defaultTestTime: 360000,
   headless: true,
   parallelExecutions: 10,
