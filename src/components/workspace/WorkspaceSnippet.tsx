@@ -73,6 +73,7 @@ export const WorkspaceSnippet: React.FC<{
       >
         <WorkspaceInfo workspace={workspace} isLoading={isLoading} />
         <Dropdown
+          data-test-id={'workspace-actions-menu'}
           size={'md'}
           type={'menu'}
           color={'neutral'}
