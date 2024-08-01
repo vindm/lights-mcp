@@ -73,12 +73,15 @@ export const WorkspaceSnippet: React.FC<{
       >
         <WorkspaceInfo workspace={workspace} isLoading={isLoading} />
         <Dropdown
-          data-test-id={'workspace-actions-menu'}
           size={'md'}
           type={'menu'}
           color={'neutral'}
           weight={'ghost'}
-          buttonProps={{ noBorder: true, className: 'md:hidden' }}
+          buttonProps={{
+            noBorder: true,
+            className: 'md:hidden',
+            ['data-test-id']: 'workspace-action-btn'
+          }}
           icon={EllipsisHorizontalIcon}
         >
           <DropdownMenu items={dropdown} />
