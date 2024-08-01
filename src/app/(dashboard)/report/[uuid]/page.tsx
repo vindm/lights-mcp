@@ -1,7 +1,9 @@
 import { DefaultError, HydrationBoundary, dehydrate } from '@tanstack/react-query';
 import type { Metadata, ResolvingMetadata } from 'next';
+import { redirect } from 'next/navigation';
 import React from 'react';
 import { serverFetch } from '#/src/api/serverFetch';
+import { getSessionWorkspace } from '#/src/api/session/workspace';
 import {
   ContentItemQueryKey,
   getContentItemQueryKey,
@@ -47,6 +49,7 @@ export async function generateMetadata(
 
 export default async function DashboardReportPage(props: PageProps) {
   const queryClient = getQueryClient();
+  const { workspace } = await getSessionWorkspace(queryClient);
 
   let report;
 
@@ -67,6 +70,10 @@ export default async function DashboardReportPage(props: PageProps) {
 
   if (report) {
     const adsAccountId = report.specs?.config.adsAccountId;
+
+    if (!adsAccountId || workspace?.adsAccount.every((acc) => acc.id !== adsAccountId)) {
+      return redirect('/');
+    }
 
     await Promise.all([
       // model fields
