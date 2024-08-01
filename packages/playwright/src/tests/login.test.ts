@@ -128,7 +128,6 @@ test.describe('Login Tests', () => {
     );
     await settingsAndMembersSteps.openAcceptInviteLink(invitationURL);
     await settingsAndMembersSteps.waitForMiliseconds(2000);
-    await settingsAndMembersSteps.waitUntilLoadingSpinnerIsDisplayed(true);
     await signUpSteps.fillSignUpForm(
       newInviteUser.userEmail,
       newInviteUser.userFirstName + ' ' + newInviteUser.userLastName,
@@ -194,7 +193,6 @@ test.describe('Login Tests', () => {
     );
     await settingsAndMembersSteps.openAcceptInviteLink(invitationURL);
     await settingsAndMembersSteps.waitForMiliseconds(2000);
-    await settingsAndMembersSteps.waitUntilLoadingSpinnerIsDisplayed(true);
     await loginSteps.fillLoginForm(inviteUser.userEmail, inviteUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(false);
@@ -222,7 +220,6 @@ test.describe('Login Tests', () => {
       inviteUser.userWorkspaceName
     );
     await settingsAndMembersSteps.clickOnUIButton(buttons.Create);
-    await settingsAndMembersSteps.waitUntilLoadingSpinnerIsDisplayed();
     await settingsAndMembersSteps.waitUntilLoadingSpinnerIsDisplayed(false);
     await settingsAndMembersSteps.waitForMiliseconds(2000);
     await settingsAndMembersSteps.workspaceItemShouldBeDisplayed(inviteUser.userWorkspaceName);

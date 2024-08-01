@@ -14,10 +14,10 @@ export class ReportsPage extends BasePage {
   // dynamic locators
 
   async getReportItTableLocatorNyName(reportName: string) {
-    return `(${this.pageSidearLocator}//li/div//*[contains(text(),"${reportName}")])[last()]`;
+    return `(${this.pageSidebarLocator}//li/div//*[contains(text(),"${reportName}")])[last()]`;
   }
 
   async getReportActionButtonItTableLocatorNyName(reportName: string) {
-    return `(${this.pageSidearLocator}//li/div//*[contains(text(),"${reportName}")]/../../button)[last()]`;
+    return `(${this.pageSidebarLocator}//li/div//*[contains(text(),"${reportName}")]/../../button)[last()]`;
   }
 }

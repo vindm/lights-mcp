@@ -9,16 +9,14 @@ export class BasePage {
   }
   // locators
 
-  public pageSidearLocator = '//*[@data-test-id="page-sidebar"]';
+  public pageSidebarLocator = '//*[@data-test-id="page-sidebar"]';
 
-  public loadingSpinner = `${this.pageSidearLocator}//*[contains(@class, 'animate-pulse') 
-    or text()="${loadingSpinnerValues.Loading}" 
+  public loadingSpinner = `${this.pageSidebarLocator}//*[contains(@class, 'animate-pulse')
+    or text()="${loadingSpinnerValues.Loading}"
     or text()="${loadingSpinnerValues.Creating}"
     or text()="${loadingSpinnerValues.SigningIn}"
     or text()="${loadingSpinnerValues.Redirecting}"
   ]`;
-
-
 
   public h1labelLocator = 'h1';
   public h2labelLocator = 'h2';
