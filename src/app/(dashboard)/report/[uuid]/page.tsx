@@ -1,7 +1,9 @@
 import { DefaultError, HydrationBoundary, dehydrate } from '@tanstack/react-query';
 import type { Metadata, ResolvingMetadata } from 'next';
+import { redirect } from 'next/navigation';
 import React from 'react';
 import { serverFetch } from '#/src/api/serverFetch';
+import { getSessionWorkspace } from '#/src/api/session/workspace';
 import {
   ContentItemQueryKey,
   getContentItemQueryKey,
@@ -10,7 +12,6 @@ import {
 import {
   ModelFieldsQueryKey,
   getModelFieldsQueryKey,
-  getModelFieldsQueryResult,
   getModelFieldsQueryUrl
 } from '#/src/queries/useModelFieldsQuery';
 import type { ContentItem } from '#/src/types/ContentItem';
@@ -47,44 +48,46 @@ export async function generateMetadata(
 }
 
 export default async function DashboardReportPage(props: PageProps) {
-  // const queryClient = getQueryClient();
+  const queryClient = getQueryClient();
+  const { workspace } = await getSessionWorkspace(queryClient);
 
-  // let report;
+  let report;
 
-  // try {
-  //   // report data
-  //   report = await queryClient.fetchQuery<
-  //     ContentItem,
-  //     DefaultError,
-  //     ContentItem,
-  //     ContentItemQueryKey
-  //   >({
-  //     queryKey: getContentItemQueryKey(props.params.uuid),
-  //     queryFn: ({ queryKey }) => serverFetch(getContentItemQueryUrl(queryKey[1]))
-  //   });
-  // } catch (e) {
-  //   console.error('[ERROR] Failed to fetch server session data');
-  // }
-  //
-  // if (report) {
-  //   const adsAccountId = report.specs?.config.adsAccountId;
-  //
-  //   await Promise.all([
-  //     // model fields
-  //     adsAccountId &&
-  //       queryClient.prefetchQuery<ModelField[], DefaultError, ModelField[], ModelFieldsQueryKey>({
-  //         queryKey: getModelFieldsQueryKey(adsAccountId),
-  //         queryFn: ({ queryKey }) =>
-  //           serverFetch(getModelFieldsQueryUrl(queryKey[1]), {
-  //             onSuccess: getModelFieldsQueryResult
-  //           })
-  //       })
-  //   ]);
-  // }
+  try {
+    // report data
+    report = await queryClient.fetchQuery<
+      ContentItem,
+      DefaultError,
+      ContentItem,
+      ContentItemQueryKey
+    >({
+      queryKey: getContentItemQueryKey(props.params.uuid),
+      queryFn: ({ queryKey }) => serverFetch(getContentItemQueryUrl(queryKey[1]))
+    });
+  } catch (e) {
+    console.error('[ERROR] Failed to fetch server session data');
+  }
+
+  if (report) {
+    const adsAccountId = report.specs?.config.adsAccountId;
+
+    if (!adsAccountId || workspace?.adsAccount.every((acc) => acc.id !== adsAccountId)) {
+      return redirect('/');
+    }
+
+    await Promise.all([
+      // model fields
+      adsAccountId &&
+        queryClient.prefetchQuery<ModelField[], DefaultError, ModelField[], ModelFieldsQueryKey>({
+          queryKey: getModelFieldsQueryKey(adsAccountId),
+          queryFn: ({ queryKey }) => serverFetch(getModelFieldsQueryUrl(queryKey[1]))
+        })
+    ]);
+  }
 
   return (
-    // <HydrationBoundary state={dehydrate(queryClient)}>
-    <DashboardReport {...props} />
-    // </HydrationBoundary>
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <DashboardReport {...props} />
+    </HydrationBoundary>
   );
 }

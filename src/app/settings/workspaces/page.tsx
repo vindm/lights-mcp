@@ -1,6 +1,6 @@
 'use client';
 import { AnimatePresence } from 'framer-motion';
-import React from 'react';
+import React, { useState } from 'react';
 import { DialogTrigger } from 'react-aria-components';
 import { Button } from '#/packages/ui';
 import { PageHeader } from '#/src/components/Page/PageHeader';
@@ -11,6 +11,8 @@ import { useUserWorkspaces } from '#/src/hooks/useUserWorkspaces';
 export default function Page() {
   const { workspaces, isLoading } = useUserWorkspaces();
 
+  const [createWorkspaceModalOpen, setCreateWorkspaceModalOpen] = useState(false);
+
   return (
     <div>
       <PageHeader
@@ -20,10 +22,18 @@ export default function Page() {
         }
         actions={
           <DialogTrigger>
-            <Button color={'secondary'} size={'md'} id={'create-workspace-btn'}>
+            <Button
+              color={'secondary'}
+              size={'md'}
+              id={'create-workspace-btn'}
+              onClick={() => setCreateWorkspaceModalOpen(true)}
+            >
               Add workspace
             </Button>
-            <CreateWorkspaceModal />
+            <CreateWorkspaceModal
+              show={createWorkspaceModalOpen}
+              setOpen={setCreateWorkspaceModalOpen}
+            />
           </DialogTrigger>
         }
       />
