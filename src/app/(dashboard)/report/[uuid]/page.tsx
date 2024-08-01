@@ -12,6 +12,7 @@ import {
 import {
   ModelFieldsQueryKey,
   getModelFieldsQueryKey,
+  getModelFieldsQueryResult,
   getModelFieldsQueryUrl
 } from '#/src/queries/useModelFieldsQuery';
 import type { ContentItem } from '#/src/types/ContentItem';
@@ -71,7 +72,10 @@ export default async function DashboardReportPage(props: PageProps) {
   if (report) {
     const adsAccountId = report.specs?.config.adsAccountId;
 
-    if (!adsAccountId || workspace?.adsAccount.every((acc) => acc.id !== adsAccountId)) {
+    if (
+      report.specs?.config &&
+      (!adsAccountId || workspace?.adsAccount.every((acc) => acc.id !== adsAccountId))
+    ) {
       return redirect('/');
     }
 
@@ -80,7 +84,10 @@ export default async function DashboardReportPage(props: PageProps) {
       adsAccountId &&
         queryClient.prefetchQuery<ModelField[], DefaultError, ModelField[], ModelFieldsQueryKey>({
           queryKey: getModelFieldsQueryKey(adsAccountId),
-          queryFn: ({ queryKey }) => serverFetch(getModelFieldsQueryUrl(queryKey[1]))
+          queryFn: ({ queryKey }) =>
+            serverFetch(getModelFieldsQueryUrl(queryKey[1]), {
+              onSuccess: getModelFieldsQueryResult
+            })
         })
     ]);
   }
