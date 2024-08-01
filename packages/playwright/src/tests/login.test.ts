@@ -220,7 +220,6 @@ test.describe('Login Tests', () => {
       inviteUser.userWorkspaceName
     );
     await settingsAndMembersSteps.clickOnUIButton(buttons.Create);
-    await settingsAndMembersSteps.waitUntilLoadingSpinnerIsDisplayed();
     await settingsAndMembersSteps.waitUntilLoadingSpinnerIsDisplayed(false);
     await settingsAndMembersSteps.waitForMiliseconds(2000);
     await settingsAndMembersSteps.workspaceItemShouldBeDisplayed(inviteUser.userWorkspaceName);
