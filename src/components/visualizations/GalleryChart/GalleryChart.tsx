@@ -76,7 +76,7 @@ export const GalleryChart = (
   const keys = showPlaceholder ? placeholder.keys : yKeys;
   const data = (showPlaceholder ? placeholder.data : loadedData) as Record<string, any>[];
 
-  const { rowColorScale, columnColorScale } = useVisualizationColorScales({
+  const { columnColorScale } = useVisualizationColorScales({
     rows: selectedRows,
     columns: selectedColumns,
     showPlaceholder,
@@ -96,7 +96,6 @@ export const GalleryChart = (
       isError={isError}
       isEmpty={isEmpty}
       isEmptyFiltered={isEmptyFiltered}
-      showPlaceholder={showPlaceholder}
       noColumns={selectedColumns?.length === 0}
       noRows={selectedRows?.length === 0}
       adsAccountId={adsAccountId}
@@ -127,6 +126,7 @@ export const GalleryChart = (
               item={item}
               keys={keys}
               xKey={xKey}
+              selectedColumns={selectedColumns}
               adsAccountId={adsAccountId}
               includeThumbnail={includeThumbnail}
               showPlaceholder={showPlaceholder}

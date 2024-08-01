@@ -6,65 +6,58 @@ export const useBarsSummary = (props: {
   data: AdBreakdownResult['result'];
   keys: string[];
   xKey: string;
+  keyGroups: string[][];
 }) => {
-  const { data, keys, xKey } = props;
+  const { data, keys, xKey, keyGroups } = props;
 
-  const totals = useMemo(
-    () =>
-      data.reduce<Record<string, number>>((acc, d) => {
-        keys.forEach((key) => {
-          acc[key] = (acc[key] || 0) + d[key];
-        });
+  const store = useMemo(() => {
+    const totals = {};
+    const totalsByGroup = {};
+    const averages = {};
 
-        return acc;
-      }, {}),
-    [data, keys]
-  );
-  const totalsByXKey = useMemo(
-    () =>
-      data.reduce<Record<string, number>>((acc, d) => {
-        keys.forEach((key) => {
-          acc[xKey] = (acc[xKey] || 0) + d[key];
-        });
+    data.forEach((d) => {
+      keys.forEach((key) => {
+        totals[key] = (totals[key] || 0) + d[key];
+        averages[key] = totals[key] / data.length;
+      });
+      totalsByGroup[d[xKey]] = keyGroups.map((group) =>
+        group.reduce((acc, key) => acc + d[key], 0)
+      );
+    });
 
-        return acc;
-      }, {}),
-    [data, keys, xKey]
-  );
-
-  const averages = useMemo<Record<string, number>>(
-    () =>
-      keys.reduce<Record<string, number>>(
-        (acc, key) => ({
-          ...acc,
-          [key]: totals[key] / data.length
-        }),
-        {} as Record<string, number>
-      ),
-    [keys, totals, data.length]
-  );
+    return {
+      totals,
+      totalsByGroup,
+      averages
+    };
+  }, [data, keys, keyGroups, xKey]);
 
   const getSummary = useCallback(
     (datum: AdBreakdownResult['result'][number]): BarGroupSummary => ({
       totals: keys.reduce<Record<string, number>>(
-        (acc, key) => ({ ...acc, [key]: totals[key] ? datum[key] / totals[key] : 0 }),
+        (acc, key) => ({ ...acc, [key]: store.totals[key] ? datum[key] / store.totals[key] : 0 }),
         {}
       ),
-      totalsBySeries: keys.reduce<Record<string, number>>(
-        (acc, key) => ({
+      totalsByGroup: keys.reduce<Record<string, number>>((acc, key) => {
+        const groupIndex = keyGroups.findIndex((group) => group.includes(key));
+        return {
           ...acc,
-          [key]: totalsByXKey[xKey] ? datum[key] / totalsByXKey[xKey] : 0
-        }),
-        {}
-      ),
+          [key]: store.totalsByGroup[datum[xKey]]?.[groupIndex]
+            ? datum[key] / store.totalsByGroup[datum[xKey]][groupIndex]
+            : 0
+        };
+      }, {}),
       averages: keys.reduce<Record<string, number>>((acc, key) => {
         return {
           ...acc,
-          [key]: averages[key] && datum[key] ? (datum[key] - averages[key]) / averages[key] : 0
+          [key]:
+            store.averages[key] && datum[key]
+              ? (datum[key] - store.averages[key]) / store.averages[key]
+              : 0
         };
       }, {})
     }),
-    [averages, totals, totalsByXKey]
+    [store]
   );
 
   return {

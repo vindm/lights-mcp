@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import React, { useContext, useMemo } from 'react';
+import React, { useCallback, useContext, useMemo } from 'react';
 import { classNames } from '#/packages/ui';
-import { MetricsList } from '#/src/components/metrics/MetricsList';
+import { MetricsList, MetricsListItem } from '#/src/components/metrics/MetricsList';
 import { BarGroup } from '#/src/components/visualizations/BarChart/series/types';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ColorScale } from '#/src/components/visualizations/utils';
@@ -14,6 +14,7 @@ export const BarChartTooltip: React.FC<{
   data: AdBreakdownResult['result'];
   xKey: string;
   isOpen: boolean;
+  stacked: boolean;
   includeThumbnail?: boolean;
   shouldIncludeThumbnail?: boolean;
   colorScale: ColorScale;
@@ -26,6 +27,7 @@ export const BarChartTooltip: React.FC<{
 }> = (props) => {
   const {
     isOpen,
+    stacked,
     tooltipLeft,
     tooltipTop,
     data,
@@ -45,30 +47,34 @@ export const BarChartTooltip: React.FC<{
   const breakDown = data[barGroup?.index]?.[xKey];
   const breakdownField = modelFieldsMap?.get(xKey);
 
+  const metrics = useMemo(
+    () => barGroup?.barStacks?.map((stack) => stack.bars).flat() || [],
+    [barGroup?.barStacks]
+  );
+  const summary = barGroup.summary;
+  const collapsible = metrics.length >= 3;
+
   const items = useMemo(
     () =>
-      barGroup?.barStacks
-        ?.map((stack) => stack.bars)
-        .flat()
-        .map((bar, i, arr) => ({
-          key: bar.key,
-          value: bar.value,
-          children: (
-            <AnimatePresence>
-              {arr.length < 3 || focusedKey === bar.key ? (
-                <Summary
-                  bar={bar}
-                  collapsible={arr.length >= 3}
-                  field={modelFieldsMap?.get(bar.key)}
-                  focusedKey={focusedKey}
-                  diffFromTotal={barGroup.summary.totals[bar.key]}
-                  diffFromAverage={barGroup.summary.averages[bar.key]}
-                />
-              ) : null}
-            </AnimatePresence>
-          )
-        })),
-    [barGroup, modelFieldsMap, focusedKey]
+      metrics.map((item) => ({
+        key: item.key,
+        value: item.value,
+        children: (
+          <AnimatePresence>
+            {!collapsible || item.key === focusedKey ? (
+              <Summary
+                bar={item}
+                field={modelFieldsMap?.get(item.key)}
+                collapsible={collapsible}
+                diffFromTotal={summary.totals[item.key]}
+                diffFromStack={stacked ? summary.totalsByGroup[item.key] : null}
+                diffFromAverage={summary.averages[item.key]}
+              />
+            ) : null}
+          </AnimatePresence>
+        )
+      })),
+    [collapsible, focusedKey, modelFieldsMap, summary]
   );
 
   return (
@@ -86,11 +92,15 @@ export const BarChartTooltip: React.FC<{
       includeThumbnail={shouldIncludeThumbnail}
     >
       <MetricsList
-        className={'-mt-2 -mb-3 [&>*:first-child]:pt-2 [&>*:last-child]:pb-2'}
+        className={classNames(
+          '-mt-2 -mb-2 [&>*:first-child]:pt-2 [&>*:last-child]:pb-2',
+          !collapsible ? 'gap-y-2.5' : 'gap-y-1'
+        )}
         items={items}
         size={'xs'}
-        focusedKey={focusedKey}
         adsAccountId={adsAccountId}
+        focusedKey={focusedKey}
+        collapsible={collapsible}
         colorScale={colorScale}
       />
     </ChartTooltip>
@@ -101,16 +111,15 @@ const Summary = (props) => {
   const {
     field,
     diffFromTotal,
+    diffFromStack,
     diffFromAverage,
-    focusedKey,
     className,
     collapsible = false
   } = props;
-  const focused = focusedKey === field.propertyName;
 
   return (
     <motion.div
-      className={classNames('pl-4 space-y-1', className)}
+      className={classNames('pl-4 my-1 space-y-1 overflow-hidden', className)}
       transition={{
         delay: 0.5,
         duration: 0.3
@@ -118,13 +127,14 @@ const Summary = (props) => {
       initial={{
         height: collapsible ? 0 : 'auto',
         opacity: collapsible ? 0 : 1,
-        marginTop: collapsible ? 0 : '4px'
+        margin: 0
       }}
-      exit={collapsible ? { height: 0, opacity: 0, marginTop: 0 } : undefined}
+      exit={collapsible ? { height: 0, opacity: 0, margin: 0 } : undefined}
       animate={{
         height: collapsible ? 'auto' : undefined,
-        opacity: !focusedKey || focused ? 1 : 0.7,
-        marginTop: '4px'
+        opacity: 1,
+        marginTop: '4px',
+        marginBottom: '4px'
       }}
     >
       {typeof diffFromAverage === 'number' ? (
@@ -139,6 +149,13 @@ const Summary = (props) => {
         <SummaryItem
           label={'Of Total'}
           value={diffFromTotal}
+          format={FieldRenderFormat.PERCENTAGE}
+        />
+      ) : null}
+      {typeof diffFromStack === 'number' ? (
+        <SummaryItem
+          label={'Of Stack'}
+          value={diffFromStack}
           format={FieldRenderFormat.PERCENTAGE}
         />
       ) : null}

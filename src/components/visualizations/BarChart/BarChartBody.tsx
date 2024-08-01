@@ -175,6 +175,7 @@ export const BarChartBody: React.FC<
       <BarChartTooltip
         xKey={xKey}
         data={data}
+        stacked={stacked}
         colorScale={colorScale}
         xColorScale={xColorScale}
         isOpen={tooltipOpen}

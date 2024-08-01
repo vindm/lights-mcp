@@ -68,7 +68,7 @@ export const SummaryItemDiff = (props) => {
   return (
     <div
       className={classNames(
-        'flex items-center gap-x-4 justify-between truncate transition-all text-xs text-gray-700',
+        'flex items-center gap-x-4 justify-between truncate transition-all text-xs text-gray-600',
         props.className
       )}
     >
@@ -77,7 +77,7 @@ export const SummaryItemDiff = (props) => {
         <span
           className={
             value === 0
-              ? 'text-gray-600'
+              ? ''
               : (shouldBePositive ? value > 0 : value < 0)
                 ? 'text-green-600'
                 : 'text-red-600'
@@ -97,13 +97,11 @@ export const SummaryItem = (props) => {
   return (
     <div
       className={
-        'flex items-center gap-x-4 justify-between truncate transition-all text-xs text-gray-700'
+        'flex items-center gap-x-4 justify-between truncate transition-all text-xs text-gray-600'
       }
     >
       <MetricLabel className={'grow whitespace-nowrap font-medium'} name={label} />
-      <span className={'ml-3 truncate font-semibold text-gray-600'}>
-        {formatValueShort(value, format)}
-      </span>
+      <span className={'ml-3 truncate font-semibold'}>{formatValueShort(value, format)}</span>
     </div>
   );
 };

@@ -84,7 +84,7 @@ export const LineChartTooltip = (props) => {
         </div>
 
         <MetricsList
-          className={'-mb-3 [&>*:first-child]:pt-2 [&>*:first-child]:border-0'}
+          className={'[&>*:first-child]:pt-2'}
           items={items}
           focusedKey={items[0]?.key}
           adsAccountId={adsAccountId}

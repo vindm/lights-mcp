@@ -31,7 +31,6 @@ export interface ChartLayoutProps extends React.ComponentProps<'div'> {
   isDataSyncCompleted?: boolean;
   dataSyncPercentage?: number;
   isInitialLoading?: boolean;
-  showPlaceholder?: boolean;
   adsAccountId?: AdsAccount['id'];
   columnColorScale?: ColorScale;
   rowColorScale?: ColorScale;
@@ -41,7 +40,7 @@ export interface ChartLayoutProps extends React.ComponentProps<'div'> {
   settingsComponent?: React.FC<{ settingsModel: AdBreakdownChartSettingsModel }>;
 }
 
-export const ChartLayout = (props: ChartLayoutProps) => {
+export const ChartLayout: React.FC<ChartLayoutProps> = (props) => {
   const {
     adsAccountId,
     settingsModel,

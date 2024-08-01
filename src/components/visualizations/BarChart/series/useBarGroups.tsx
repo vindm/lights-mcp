@@ -29,7 +29,8 @@ export const useBarGroups = <Key extends undefined>(props: {
   const { getSummary } = useBarsSummary({
     data,
     keys,
-    xKey
+    xKey,
+    keyGroups
   });
 
   const barGroups = useMemo<BarGroup[]>(() => {
