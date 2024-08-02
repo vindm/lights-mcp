@@ -31,7 +31,7 @@ export const ValueController = (props) => {
         ) : NUMERIC_FORMATS.includes(format) ? (
           <NumericValueControl format={format} currency={currency} {...rest} {...field} />
         ) : (
-          <StringValueControl {...field} />
+          <StringValueControl data-testid={rest['data-testid']} {...field} />
         )
       }
     />

@@ -45,7 +45,7 @@ export const DateRangeFilter = React.memo((props: DateRangeFilterProps) => {
         open={state.isOpen}
         disabled={props.disabled}
         isStatic={props.isStatic}
-        buttonProps={props.buttonProps}
+        buttonProps={{ 'data-testid': 'date-picker-dropdown', ...props.buttonProps }}
         icon={CalendarIcon}
         iconProps={{
           className: classNames('w-4 h-4 group-focus-within:text-violet-700', 'text-gray-400')

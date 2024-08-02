@@ -22,6 +22,7 @@ export const BreakdownSelect = (
 
   return (
     <Select
+      buttonProps={{ 'data-testid': 'select-breakdown-dropdown', ...props.buttonProps }}
       withSearch
       searchPlaceholder={'Search dimension'}
       options={dimensionOptions}
