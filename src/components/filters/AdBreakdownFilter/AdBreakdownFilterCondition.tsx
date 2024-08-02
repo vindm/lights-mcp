@@ -65,7 +65,10 @@ export const AdBreakdownFilterCondition: React.FC<{
           control={control}
           render={({ field }) => (
             <PropertyControl
-              buttonProps={propertyControlButtonProps}
+              buttonProps={{
+                'data-testid': `select-filter-type-dropdown`,
+                ...propertyControlButtonProps
+              }}
               adsAccountId={adsAccountId}
               value={field.value}
               onChange={field.onChange}
@@ -81,7 +84,12 @@ export const AdBreakdownFilterCondition: React.FC<{
             <ComparisonOperatorControl
               propertyName={propertyName}
               adsAccountId={adsAccountId}
-              buttonProps={{ flex: true, side: 'right', className: 'w-[132px] shrink-0 -ml-px' }}
+              buttonProps={{
+                'data-testid': `select-filter-condition-dropdown`,
+                flex: true,
+                side: 'right',
+                className: 'w-[132px] shrink-0 -ml-px'
+              }}
               {...field}
             />
           )}
@@ -94,6 +102,7 @@ export const AdBreakdownFilterCondition: React.FC<{
         rules={{ required: true }}
         propertyName={propertyName}
         adsAccountId={adsAccountId}
+        data-testid={`select-filter-value-dropdown`}
       />
 
       {conditions.length > 1 ? (

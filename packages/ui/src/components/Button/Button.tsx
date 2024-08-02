@@ -89,6 +89,7 @@ export interface ButtonProps extends AriaButtonProps {
   iconProps?: { className?: string };
   onClick?: (e: SyntheticEvent) => void;
   disableExtraIconPadding?: boolean;
+  'data-testid'?: string;
 }
 
 export const Button = React.forwardRef(
