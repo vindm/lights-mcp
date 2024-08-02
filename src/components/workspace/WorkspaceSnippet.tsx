@@ -75,7 +75,11 @@ export const WorkspaceSnippet: React.FC<{
           type={'menu'}
           color={'neutral'}
           weight={'ghost'}
-          buttonProps={{ noBorder: true, className: 'md:hidden' }}
+          buttonProps={{
+            noBorder: true,
+            className: 'md:hidden',
+            ['data-test-id']: 'workspace-action-btn-sm'
+          }}
           icon={EllipsisHorizontalIcon}
         >
           <DropdownMenu items={dropdown} />
@@ -122,7 +126,7 @@ export const WorkspaceSnippet: React.FC<{
             type={'menu'}
             color={'neutral'}
             weight={'ghost'}
-            buttonProps={{ noBorder: true }}
+            buttonProps={{ noBorder: true, ['data-test-id']: 'workspace-action-btn' }}
             icon={EllipsisHorizontalIcon}
           >
             <DropdownMenu items={dropdown} />
