@@ -34,6 +34,7 @@ export const AdAccountSelect: React.FC<
 
   return (
     <Select
+      buttonProps={{ 'data-testid': 'select-ad-account-dropdown' }}
       options={accountOptions}
       withSearch={accountOptions?.length > 10}
       searchPlaceholder={'Search by name or id...'}
