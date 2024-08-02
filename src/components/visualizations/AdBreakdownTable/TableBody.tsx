@@ -360,7 +360,7 @@ const FirstTD: React.FC<
       tip={tip}
       {...rest}
       className={classNames(
-        'sticky left-0 z-10 bg-white hover:bg-gray-100 hover:border-l-neutral-2',
+        'sm:sticky left-0 z-10 bg-white hover:bg-gray-100 hover:border-l-neutral-2',
         rest.className
       )}
       onPointerOver={

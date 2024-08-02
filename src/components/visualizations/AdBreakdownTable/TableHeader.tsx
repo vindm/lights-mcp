@@ -163,7 +163,7 @@ const TH: React.FC<THProps> = React.memo((props) => {
         rest.className,
         'bg-gray-50 text-gray-700',
         'text-left p-0 text-xs font-semibold',
-        isFirstHeader ? 'sticky left-0 z-20' : 'relative'
+        isFirstHeader ? 'sm:sticky left-0 z-20' : 'relative'
       )}
     >
       <div
