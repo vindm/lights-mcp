@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { classNames, useResizableElement } from '#/packages/ui';
 import { MobileHeader } from '#/src/components/Page/PageLayout/MobileHeader';
 import { PageMain } from '#/src/components/Page/PageLayout/PageMain';
-import { useWorkspaceAnalyticsListener } from '#/src/hooks/useWorkspaceAnalyticsListener';
+import { useWorkspaceListener } from '#/src/hooks/useWorkspaceListener';
 import { DesktopSidebar } from '../Sidebar/DesktopSidebar';
 
 interface PageLayoutProps {
@@ -68,7 +68,7 @@ export default function PageLayout(props: PageLayoutProps) {
     toggleScroll(!sidebarOpen);
   }, [sidebarOpen]);
 
-  useWorkspaceAnalyticsListener();
+  useWorkspaceListener();
 
   return (
     <LayoutContext.Provider value={contextValue}>

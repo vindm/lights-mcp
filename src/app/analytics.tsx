@@ -6,9 +6,8 @@ import { useFlag } from '@unleash/nextjs';
 import { FetchUserAttributesOutput, fetchUserAttributes } from 'aws-amplify/auth';
 import cookie from 'js-cookie';
 import { usePathname, useSearchParams } from 'next/navigation';
-import React, { Suspense, createContext, useCallback, useEffect, useMemo } from 'react';
-import { useSessionWorkspaceId, useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { useWorkspaceQuery } from '#/src/queries/useWorkspaceQuery';
+import React, { createContext, useCallback, useEffect, useMemo } from 'react';
+import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
 
 interface AnalyticsClient extends AnalyticsBrowser {
   trackExperiment: (experimentName: string, enabled: boolean) => Promise<any>;
