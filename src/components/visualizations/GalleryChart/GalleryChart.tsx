@@ -36,8 +36,9 @@ export const GalleryChart = (
   } = props;
 
   const {
-    isProcessing,
     data: loadedData,
+    isProcessing,
+    isLoading,
     isError,
     isEmpty,
     isEmptyFiltered,
@@ -91,7 +92,7 @@ export const GalleryChart = (
       style={data?.length ? { height: 'auto', minHeight: height } : undefined}
       setChartType={model.setChartType}
       selectedChartType={ChartType.GALLERY}
-      isLoading={Boolean(isDataLoading)}
+      isLoading={Boolean(isLoading)}
       isProcessing={isProcessing}
       isError={isError}
       isEmpty={isEmpty}

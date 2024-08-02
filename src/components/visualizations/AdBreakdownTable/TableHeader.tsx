@@ -45,11 +45,11 @@ export const TableHeader: React.FC<
 
   const handleMeasurementSelection = useCallback(
     (id: string, isSelected: boolean) => {
-      setSelectedColumns((prev) =>
-        isSelected
+      setSelectedColumns((prev) => {
+        return isSelected
           ? Array.from(new Set(selectedColumnsLimit === 1 ? [id, ...prev] : [...prev, id]))
-          : prev.filter((it) => it !== id)
-      );
+          : prev.filter((it) => it !== id);
+      });
     },
     [selectedColumnsLimit, setSelectedColumns]
   );

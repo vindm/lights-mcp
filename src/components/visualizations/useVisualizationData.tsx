@@ -118,7 +118,7 @@ export const useVisualizationData = (props: {
     isError,
     isWaiting
   } = useAdBreakdownResultQuery(model, type, {
-    enabled: Boolean(enabled && model.modelData.config.selectedRows),
+    enabled: Boolean(enabled),
     refetchInterval: !prevDataRef.current || prevDataRef.current.completed ? undefined : 10000,
     public: publicMode
   });
@@ -150,9 +150,13 @@ export const useVisualizationData = (props: {
   });
 
   useEffect(() => {
-    setIsProcessing(!disabled);
+    const data = loadedData;
 
-    const data = initialData || loadedData;
+    if (!data) {
+      return;
+    }
+
+    setIsProcessing(!disabled);
 
     if (data?.result && !isFinalLoading) {
       const state = getState(model, type);
@@ -170,7 +174,34 @@ export const useVisualizationData = (props: {
       );
       setIsProcessing(false);
     }
-  }, [initialData, loadedData, type, model.modelData, disabled, isFinalLoading]);
+  }, [loadedData, type, disabled, isFinalLoading, initialSelectedColumns]);
+
+  useEffect(() => {
+    const data = initialData;
+
+    if (!data) {
+      return;
+    }
+
+    setIsProcessing(!disabled);
+
+    if (data?.result && !isFinalLoading) {
+      const state = getState(model, type);
+
+      prevDataRef.current = data;
+
+      setState(state);
+      setSelectedColumns(initialSelectedColumns);
+      setData(
+        (state.selectedRows
+          ? data?.result.filter((datum) =>
+              state.selectedRows.includes(datum[state.loadedBreakdown])
+            )
+          : data?.result) || EMPTY_DATA
+      );
+      setIsProcessing(false);
+    }
+  }, [initialData, type, model.modelData, disabled, isFinalLoading]);
 
   // console.log('\n --> Visualization State', {
   //   ...state,

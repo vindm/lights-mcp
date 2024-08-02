@@ -168,13 +168,6 @@ export function useUpdateContentItemSpecsMutation(id: string | undefined) {
 
       return httpClient.post(`/content-item/${id}/specs`, { specs });
     },
-    onMutate: (specs) => {
-      queryClient.setQueryData<ContentItem>(getContentItemQueryKey(id!), (old) => {
-        if (old) {
-          return { ...old, specs: specs };
-        }
-      });
-    },
     onSuccess: (report) => {
       queryClient.setQueryData<ContentItem>(getContentItemQueryKey(id!), report);
     }

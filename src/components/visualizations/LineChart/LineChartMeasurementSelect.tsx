@@ -23,7 +23,7 @@ export const LineChartMeasurementSelect: React.FC<{
         )
       );
     },
-    [selectedColumns, setSelectedColumns]
+    [setSelectedColumns]
   );
 
   const [selectedKey, onAction] = useImmediateItemState<MenuKey>(

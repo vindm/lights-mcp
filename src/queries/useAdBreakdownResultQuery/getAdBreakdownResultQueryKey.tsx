@@ -11,7 +11,8 @@ export type AdBreakdownResultQueryKey = [
 
 export const getAdBreakdownResultQueryKey = (
   contentItemId: ContentItem['id'],
-  requestData: DynamicAdBreakdownSpecs | null
+  requestData: DynamicAdBreakdownSpecs | null,
+  requestDataHash: string
 ): AdBreakdownResultQueryKey => {
-  return ['getQueryResult', contentItemId, requestData, false];
+  return ['getQueryResult', contentItemId, requestData, false, requestDataHash];
 };

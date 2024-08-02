@@ -86,7 +86,16 @@ export const ChartLayout: React.FC<ChartLayoutProps> = (props) => {
   const noColumns =
     selectedChartType && !isProcessing && !isLoading && !isDataLoading && noSelectedColumns;
 
-  const isFilteredOut = isDataEmpty && !isProcessing && !isDataLoading && isEmpty && !isLoading;
+  const isFilteredOut =
+    (isDataEmpty || isEmpty) && !isProcessing && !isDataLoading && isEmpty && !isLoading;
+
+  // console.log({
+  //   isEmpty,
+  //   isLoading,
+  //   isDataEmpty,
+  //   isProcessing,
+  //   isDataLoading
+  // });
 
   const isImporting =
     !isDataLoading && isDataSyncCompleted === false && (isDataEmpty || isDataError);

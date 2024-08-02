@@ -26,15 +26,24 @@ export const useTableData = (props: {
 
   const prevData = useRef<AdBreakdownResult | undefined>(undefined);
 
-  const { data, isLoading, isError } = useAdBreakdownResultQuery(model, ChartType.TABLE, {
-    enabled: Boolean(selectedVisualization),
-    public: disabled,
-    refetchInterval: !prevData.current || prevData.current.completed ? undefined : 10000,
-    keepPreviousData: true
-  });
+  const { data, isLoading, isWaiting, isError } = useAdBreakdownResultQuery(
+    model,
+    ChartType.TABLE,
+    {
+      enabled: Boolean(selectedVisualization),
+      public: disabled,
+      refetchInterval: !prevData.current || prevData.current.completed ? undefined : 10000,
+      keepPreviousData: true
+    }
+  );
 
   useEffect(() => {
-    if (isLoading || (!data && !isError) || (model.modelData.pagination.pageNumber || 0) > 0) {
+    if (
+      isLoading ||
+      isWaiting ||
+      (!data && !isError) ||
+      (model.modelData.pagination.pageNumber || 0) > 0
+    ) {
       return;
     }
 
@@ -66,7 +75,7 @@ export const useTableData = (props: {
   return {
     data,
     isError,
-    isLoading: useIsSSR() || isLoading || !model.id,
+    isLoading: useIsSSR() || isLoading || isWaiting || !model.id,
     selectedRowsLimit,
     selectedColumnsLimit
   };
