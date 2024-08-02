@@ -2,14 +2,27 @@ import type { Config } from 'jest';
 import nextJest from 'next/jest.js';
 
 const createJestConfig = nextJest({
-  dir: './',
+  dir: './'
 });
+
+const esModules = ['d3-format', 'cliui', 'wrap-ansi'];
 
 const config: Config = {
   coverageProvider: 'v8',
   testEnvironment: 'jsdom',
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
   testPathIgnorePatterns: ['<rootDir>/packages/playwright/'],
+  transformIgnorePatterns: [`/node_modules/(?!(${esModules.join('|')})/)`]
 };
 
-export default createJestConfig(config);
+export default async () => ({
+  ...(await createJestConfig(config)()),
+  /**
+   * Swiper uses ECMAScript Modules (ESM) and Jest provides some experimental support for it
+   * but "node_modules" are not transpiled by next/jest yet.
+   *
+   * @link https://github.com/vercel/next.js/issues/36077#issuecomment-1096698456
+   * @link https://jestjs.io/docs/ecmascript-modules
+   */
+  transformIgnorePatterns: [`<rootDir>/node_modules/(?!${esModules.join('|')})/`]
+});
