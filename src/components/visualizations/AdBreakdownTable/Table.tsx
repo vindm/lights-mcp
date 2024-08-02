@@ -463,6 +463,7 @@ const TableBody = React.memo(
                     width={width}
                     isLastRow={isLastRow}
                     className={classNames(
+                      'select-none',
                       clusterClassNames[cluster],
                       isFirstCell &&
                         getAxisFocusedKey?.(AxisAssignment.SERIES) === cell.row.original[breakdown]
