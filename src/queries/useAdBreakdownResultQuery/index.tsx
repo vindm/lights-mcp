@@ -43,7 +43,7 @@ export function useAdBreakdownResultQuery(
 
   const { data: internalReport } = useContentItemQuery(opts?.public ? null : id);
   const { data: publicReport } = useContentItemByPublicKeyQuery(opts?.public ? id : null);
-  const report = internalReport || publicReport;
+  const report = internalReport || publicReport?.item;
 
   const lastFilters = useRef<AdBreakdownSpecsFilter | undefined>(report?.specs?.config?.filters);
   const lastUpdatedAt = useRef<number | undefined>(report?.updatedAt);
