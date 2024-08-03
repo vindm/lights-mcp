@@ -12,3 +12,6 @@ export type ColorScale = (key: string, index?: number) => string;
 
 export const formatBreakdownLabel = (breakdown: string, label: string) =>
   breakdown === Breakdown.LANDING_PAGE ? formatURLLabel(label) : label;
+export const normalizeKey = (key?: string | null): string => {
+  return String(key || '')?.replace(/[^a-zA-Z0-9]+/g, '') || '';
+};

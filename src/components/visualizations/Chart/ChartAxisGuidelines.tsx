@@ -18,12 +18,14 @@ export const ChartAxisGuidelines: React.FC<{
   xBottomLeft?: number;
   rowsWidth?: number;
   rowsLeft?: number;
+  offset: { top: number; bottom: number; left: number; right: number };
 }> = React.memo((props) => {
   const {
     width,
     height,
     left = 0,
     top = 0,
+    offset = {},
     yLeftScaleTicks,
     yRightScaleTicks,
     yLeftScaleOpacity = 1,
@@ -32,9 +34,7 @@ export const ChartAxisGuidelines: React.FC<{
     yRightScale,
     xBottomScale,
     xBottomNumTicks,
-    xBottomLeft = 0,
-    rowsWidth = width,
-    rowsLeft = left
+    xBottomLeft = 0
   } = props;
 
   const yLeftTicks = useMemo(
@@ -56,22 +56,22 @@ export const ChartAxisGuidelines: React.FC<{
       {xBottomScale ? (
         <GridColumns
           left={left + xBottomLeft}
-          top={top}
+          top={top + (offset?.top || 0)}
           scale={xBottomScale}
           width={width}
-          height={height}
+          height={height - (offset?.top || 0) - (offset?.bottom || 0)}
           tickValues={xBottomNumTicks}
         />
       ) : null}
       {yLeftScale ? (
         <g opacity={yLeftScaleOpacity} className={'transition-opacity duration-300 delay-500'}>
           <GridRows
-            left={rowsLeft}
+            left={offset?.left || left}
             top={top}
             scale={yLeftScale}
             tickValues={yLeftTicks}
             strokeDasharray={'4,4'}
-            width={rowsWidth}
+            width={width + (offset?.left || 0) + (offset?.right || 0)}
             height={height}
           />
         </g>
@@ -79,11 +79,11 @@ export const ChartAxisGuidelines: React.FC<{
       {yRightScale ? (
         <g opacity={yRightScaleOpacity} className={'transition-opacity duration-300 delay-500'}>
           <GridRows
-            left={rowsLeft}
+            left={offset?.left || left}
             top={top}
             scale={yRightScale}
             tickValues={yRightTicks}
-            width={rowsWidth}
+            width={width + (offset?.left || 0) + (offset?.right || 0)}
             height={height}
           />
         </g>

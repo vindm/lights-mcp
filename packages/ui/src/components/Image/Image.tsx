@@ -9,8 +9,9 @@ const ImageLoader = () => (
 );
 import NextImage, { ImageProps as NextImageProps } from 'next/image';
 
-export interface ImageProps extends NextImageProps {
+export interface ImageProps extends Omit<NextImageProps, 'loading'> {
   lowSrc?: string;
+  loading?: boolean;
   Loader?: React.FC<any> | null;
   Fallback?: React.FC<any>;
   onClick?: (e: React.SyntheticEvent) => void;

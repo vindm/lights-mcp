@@ -30,8 +30,8 @@ export const ErrorMessage: React.FC<ErrorMessageProps> = (props) => {
     >
       <ExclamationTriangleIcon className={'w-6 h-6 text-gray-400'} />
       <div className={'flex flex-col gap-y-1 justify-center items-center'}>
-        <span className={'font-medium'}>{title}</span>
-        <span className={'text-sm text-gray-500'}>{message}</span>
+        <span className={'font-medium text-center'}>{title}</span>
+        <span className={'text-sm text-gray-500 text-center'}>{message}</span>
       </div>
     </motion.div>
   );

@@ -1,3 +1,7 @@
+import {
+  STACK_BAR_SEPARATOR,
+  scaleSeries
+} from '#/src/components/visualizations/Chart/scale/scaleSeries';
 import { AnyYScale } from '#/src/components/visualizations/Chart/types';
 import {
   Datum,
@@ -56,23 +60,30 @@ export const buildAreaStackedSeries = (props: {
   );
 
   let prev: Datum[] | null = null;
-  const stackedSeries = [...keys].reverse().map<SeriesPointWithKey>((key) => {
+  const stackedSeries = [...keys].reverse().map<SeriesPointWithKey>((key, keyIndex) => {
     const res: SeriesPointWithKey = series.reduce((acc, stack, index) => {
-      const start = prev?.[index]?.y1 || 0;
+      const x = stack[xKey];
+      const start = prev?.[index]?.y1 || yScale[x].range()[0];
       const prevByX = series[index - 1];
 
       if (!stack[key]) {
         return [...acc];
       }
 
-      const strokeWidth = 1;
-      const x = stack[xKey];
-      const multiplier = relative ? yScale[x].domain()[1] / yTotalByX[x] : 1;
-      const y0 = parseValue(start);
-      const y1 = Math.max(
-        start + stack?.[key]?.[yKey] * multiplier,
-        parseValue(yScale[x]?.invert(yScale[x](parseValue(start)) - strokeWidth * 2))
-      );
+      const d = keys.reduce((acc, okey) => ({ ...acc, [okey]: stack[okey][yKey] }), {});
+      const multiplier = relative && yTotalByX[x] ? yScale[x].domain()[1] / yTotalByX[x] : 1;
+      const scaledValues = scaleSeries(d, keys, yScale[x], multiplier);
+
+      const y0 = parseValue(start) - (keyIndex === 0 ? 0 : 1);
+      const y1 = parseValue(start) - (scaledValues[key].size || 0);
+
+      const summary = buildSummary({
+        datum: stack[key] as Datum,
+        frameTotal: yTotalByX[stack[xKey]] as number,
+        groupTotal: yTotalBySeries[stack[key][seriesKey]] as number,
+        prevY: prevByX && (prevByX[key][yKey] as number),
+        yKey: yKey as string
+      });
 
       const datum: Datum = {
         key,
@@ -80,13 +91,7 @@ export const buildAreaStackedSeries = (props: {
         x,
         y0,
         y1,
-        summary: buildSummary({
-          datum: stack[key] as Datum,
-          frameTotal: yTotalByX[stack[xKey]] as number,
-          groupTotal: yTotalBySeries[stack[key][seriesKey]] as number,
-          prevY: prevByX && (prevByX[key][yKey] as number),
-          yKey: yKey as string
-        }),
+        summary,
         ...stack[key]
       };
 
@@ -108,9 +113,9 @@ export const buildAreaStackedSeries = (props: {
 
   const scales = {
     x: (d: Datum) => xScale(ancestors.x(d)) ?? 0,
-    y: (d: Datum) => yScale[ancestors.x(d)](ancestors.y(d)) ?? 0,
-    y0: (d: Datum) => yScale[ancestors.x(d)](ancestors.y0(d)) ?? 0,
-    y1: (d: Datum) => yScale[ancestors.x(d)](ancestors.y1(d)) ?? 0
+    y: (d: Datum) => ancestors.y(d) ?? 0,
+    y0: (d: Datum) => ancestors.y0(d) ?? 0,
+    y1: (d: Datum) => ancestors.y1(d) ?? 0
   };
 
   return {

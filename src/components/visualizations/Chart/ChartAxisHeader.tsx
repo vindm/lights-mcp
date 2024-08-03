@@ -2,7 +2,7 @@ import React from 'react';
 import { classNames, firstLetterUp } from '#/packages/ui';
 import { AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
 
-export const AxisHeader: React.FC<{
+export const ChartAxisHeader: React.FC<{
   type?: AxisAssignmentGroup;
   top: number;
   label: React.ReactNode;

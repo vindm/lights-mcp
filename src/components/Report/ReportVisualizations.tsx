@@ -8,6 +8,7 @@ import { LineChart } from '#/src/components/visualizations/LineChart/LineChart';
 import { LineChartStacked } from '#/src/components/visualizations/LineChart/LineChartStacked';
 import { useSelectedColumns } from '#/src/components/visualizations/useSelectedColumnsState';
 import { useTableData } from '#/src/components/visualizations/useTableData';
+import { normalizeKey } from '#/src/components/visualizations/utils';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 
@@ -47,7 +48,7 @@ export const ReportVisualizations: React.FC<{
     <div>
       {!isReportLoading && (
         <AdBreakdownVisualization
-          id={`${id}-${model.modelData.config.breakdown?.replace(/[^a-zA-Z]+/g, '')}`}
+          id={`${id}-${normalizeKey(model.modelData.config.breakdown)}`}
           model={model}
           data={data}
           width={width}
@@ -68,7 +69,7 @@ export const ReportVisualizations: React.FC<{
 
       <div className='mt-6 -mr-4 lg:-mr-10 hover:relative z-40'>
         <AdBreakdownTable
-          id={`${id}-${model.modelData.config.breakdown?.replace(/[^a-zA-Z]+/g, '')}`}
+          id={`${id}-${normalizeKey(model.modelData.config.breakdown)}`}
           model={model}
           data={data}
           width={width}

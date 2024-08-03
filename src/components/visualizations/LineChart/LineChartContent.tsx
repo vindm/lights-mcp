@@ -12,10 +12,7 @@ import { LineChartSeriesVerticalAxis } from '#/src/components/visualizations/Lin
 import { LineChartTooltip } from '#/src/components/visualizations/LineChart/LineChartTooltip';
 import { LineChartXBottomAxis } from '#/src/components/visualizations/LineChart/LineChartXBottomAxis';
 import { SeriesConfig } from '#/src/components/visualizations/LineChart/types';
-import {
-  hoveredCircleWidth,
-  useLineChartTooltip
-} from '#/src/components/visualizations/LineChart/useLineChartTooltip';
+import { useLineChartTooltip } from '#/src/components/visualizations/LineChart/useLineChartTooltip';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import { ColorScale } from '#/src/components/visualizations/utils';
 import { useVisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
@@ -60,6 +57,7 @@ export const LineChartContent = memo(
         firstMeasurementLabel?: string;
         breakdownAxisOrientation?: string;
         margin: { top: number; bottom: number; left: number; right: number };
+        offset: { top: number; bottom: number; left: number; right: number };
         axisScale: AnyYScale;
         tickFormat: TickFormatter<unknown>;
         tickValues?: number[];
@@ -81,6 +79,7 @@ export const LineChartContent = memo(
       width,
       height,
       margin,
+      offset,
       yMax,
       dynamicHeight,
       settingsModel,
@@ -139,9 +138,10 @@ export const LineChartContent = memo(
       <div className={'flex w-full h-full overflow-hidden'}>
         <ChartYAxis
           type={leftAxisKeyGroupIndex}
-          top={margin.top - hoveredCircleWidth / 2}
+          top={margin.top}
           left={margin.left}
           width={margin.left}
+          offset={offset}
           height={height}
           parentWidth={width}
           axisKeys={[yKey]}
@@ -157,24 +157,20 @@ export const LineChartContent = memo(
         <div
           className={'overflow-x-auto overflow-y-hidden relative z-30'}
           style={{
-            marginTop: `${margin.top - hoveredCircleWidth / 2}px`,
-            marginLeft: `-${hoveredCircleWidth / 2}px`,
-            marginRight: `-${hoveredCircleWidth / 2}px`
+            marginTop: `${margin.top - offset.top}px`,
+            marginLeft: `-${offset.left}px`,
+            marginRight: `-${offset.right}px`
           }}
         >
           <div
-            ref={showPlaceholder ? undefined : containerRef}
             key={id}
+            ref={showPlaceholder ? undefined : containerRef}
             className={classNames(
               'overflow-hidden relative z-10',
-              tooltipData ? 'cursor-pointer' : '',
-              'pointer-events-auto'
+              tooltipData ? 'cursor-pointer' : ''
             )}
-            onPointerMove={disableToolTip || showPlaceholder ? undefined : handleMouseOver}
-            onPointerLeave={handleMouseLeave}
-            onClick={tooltipData ? () => openData?.(tooltipData) : undefined}
             style={{
-              marginBottom: `-${hoveredCircleWidth / 2}px`
+              marginBottom: `-${offset.bottom}px`
             }}
           >
             <ChartAxisGuidelines
@@ -182,8 +178,9 @@ export const LineChartContent = memo(
               top={0}
               width={dynamicWidth}
               height={yMax}
-              rowsWidth={dynamicWidth - hoveredCircleWidth}
-              rowsLeft={hoveredCircleWidth / 2}
+              rowsWidth={dynamicWidth - offset.left - offset.right}
+              rowsLeft={offset.left}
+              offset={offset}
               yLeftScale={leftAxisSettings.guidelines ? axisScale : undefined}
               xBottomScale={bottomAxisSettings.guidelines ? xScale : undefined}
               xBottomNumTicks={xDomain}
@@ -193,8 +190,10 @@ export const LineChartContent = memo(
               id={id}
               width={dynamicWidth}
               height={yMax}
+              offset={offset}
               stacked={stacked}
               xKey={xKey}
+              yKey={yKey}
               seriesKey={seriesKey}
               focusedKey={focusedSeriesAxisKey}
               colorScale={colorScale}
@@ -202,6 +201,9 @@ export const LineChartContent = memo(
               series={series}
               ancestors={ancestors}
               scales={scales}
+              onPointerMove={disableToolTip || showPlaceholder ? undefined : handleMouseOver}
+              onPointerLeave={handleMouseLeave}
+              onClick={tooltipData ? () => openData?.(tooltipData) : undefined}
             />
           </div>
 

@@ -19,7 +19,7 @@ export const TableSummaryCell: React.FC<
   const { isFirst } = props;
 
   return (
-    <TableCell isLastRow interactive={false} {...rest}>
+    <TableCell isLastRow {...rest}>
       <div className={classNames('flex h-12 items-center truncate', isFirst ? 'my-2 px-4' : '')}>
         {isFirst ? (
           <span className={'font-semibold truncate'}>Net results</span>

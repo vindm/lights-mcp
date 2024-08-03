@@ -45,7 +45,7 @@ export function useAdBreakdownResultQuery(
   const { data: publicReport } = useContentItemByPublicKeyQuery(opts?.public ? id : null);
   const report = internalReport || publicReport?.item;
 
-  const lastFilters = useRef<AdBreakdownSpecsFilter | undefined>(report?.specs?.config?.filters);
+  const lastFilters = useRef<AdBreakdownSpecsFilter[] | undefined>(report?.specs?.config?.filters);
   const lastUpdatedAt = useRef<number | undefined>(report?.updatedAt);
 
   const isFiltersChanged = useMemo(
@@ -134,13 +134,6 @@ export function useAdBreakdownResultQuery(
   }, [query.data]);
 
   useQueryResultPusher(query.data?.workflowId, enabled ? queryKey : undefined);
-
-  // console.log(selectedChart, {
-  //   enabled,
-  //   isWaiting: Boolean(needToWaitForReportUpdate && (isWaitingForReportUpdate || filtersApplying)),
-  //   filtersApplying,
-  //   isLoading: query.isLoading
-  // });
 
   return {
     ...query,

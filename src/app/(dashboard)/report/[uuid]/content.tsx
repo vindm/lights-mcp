@@ -2,7 +2,14 @@
 import { useQueryClient } from '@tanstack/react-query';
 import React, { useCallback, useEffect } from 'react';
 import ContentEditable, { ContentEditableEvent } from 'react-contenteditable';
-import { RelativeTimeStamp, Skeleton, Spinner, Tooltip, useDebouncedAsync } from '#/packages/ui';
+import {
+  RelativeTimeStamp,
+  Skeleton,
+  Spinner,
+  Tooltip,
+  useComponentInitialized,
+  useDebouncedAsync
+} from '#/packages/ui';
 import { useAnalytics } from '#/src/app/analytics';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { Report } from '#/src/components/Report/Report';
@@ -27,6 +34,7 @@ export function DashboardReport(props: PageProps) {
 
   const uuid = props.params?.uuid;
 
+  const inited = useComponentInitialized();
   const { data: report, isError, error } = useContentItemQuery(uuid);
 
   const updateReportInfo = useUpdateContentItemNameMutation(uuid);
@@ -131,7 +139,7 @@ export function DashboardReport(props: PageProps) {
                     <div className={'flex items-center gap-x-1'}>
                       <Spinner size={'xsmall'} /> Saving...
                     </div>
-                  ) : updatedAt ? (
+                  ) : updatedAt && inited ? (
                     <>
                       Edited{' '}
                       <RelativeTimeStamp time={updatedAt} format={'helpers'} live suffix={'ago'} />

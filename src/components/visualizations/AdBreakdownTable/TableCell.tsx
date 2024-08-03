@@ -9,7 +9,6 @@ export interface TableCellProps extends React.ComponentProps<'td'> {
   isFirstRow?: boolean;
   isLastRow?: boolean;
   tip?: any;
-  interactive?: boolean;
 }
 
 export const TableCell: React.FC<TableCellProps> = (props) => {
@@ -23,7 +22,7 @@ export const TableCell: React.FC<TableCellProps> = (props) => {
     isLastRow,
     tip,
     className,
-    interactive = true,
+    width = 'auto',
     ...rest
   } = props;
 
@@ -37,6 +36,7 @@ export const TableCell: React.FC<TableCellProps> = (props) => {
         isLastRow ? (isFirst ? 'rounded-bl' : isLast ? 'rounded-br' : '') : '',
         className
       )}
+      style={{ width }}
       {...rest}
     >
       {isFirst ? (

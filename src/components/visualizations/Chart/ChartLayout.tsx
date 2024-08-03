@@ -89,14 +89,6 @@ export const ChartLayout: React.FC<ChartLayoutProps> = (props) => {
   const isFilteredOut =
     (isDataEmpty || isEmpty) && !isProcessing && !isDataLoading && isEmpty && !isLoading;
 
-  // console.log({
-  //   isEmpty,
-  //   isLoading,
-  //   isDataEmpty,
-  //   isProcessing,
-  //   isDataLoading
-  // });
-
   const isImporting =
     !isDataLoading && isDataSyncCompleted === false && (isDataEmpty || isDataError);
   const [isImportAnimationReady, setIsImportAnimationReady] = useState(false);

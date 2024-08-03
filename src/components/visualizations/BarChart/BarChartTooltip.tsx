@@ -14,7 +14,7 @@ export const BarChartTooltip: React.FC<{
   data: AdBreakdownResult['result'];
   xKey: string;
   isOpen: boolean;
-  stacked: boolean;
+  stacked?: boolean;
   includeThumbnail?: boolean;
   shouldIncludeThumbnail?: boolean;
   colorScale: ColorScale;

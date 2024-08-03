@@ -1,11 +1,12 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useCallback, useContext } from 'react';
 import { BarGroupOverlay } from '#/src/components/visualizations/BarChart/BarGroupOverlay';
-import { MotionBarLabel } from '#/src/components/visualizations/BarChart/MotionBarLabel';
 import { StackedBars } from '#/src/components/visualizations/BarChart/MotionBarStack';
 import { BarGroup, BarStack } from '#/src/components/visualizations/BarChart/series/types';
 import { getFieldLabel } from '#/src/components/visualizations/BarChart/utils';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
+import { ChartLabel } from '#/src/components/visualizations/Chart/ChartLabel';
+import { normalizeKey } from '#/src/components/visualizations/utils';
 import { useModelFields } from '#/src/hooks/useModelFields';
 
 const minBarWidthForLabel = 28;
@@ -73,7 +74,7 @@ export const BarChartSeriesGroup: React.FC<
         <AnimatePresence>
           {barGroup.barStacks.map((stack) => (
             <StackedBars
-              key={`${barGroup.xKey}-${stack.index}-stack`}
+              key={`${normalizeKey(barGroup.xKey)}-${stack.index}-stack`}
               id={`${id}-${barGroup.index}-${stack.index}`}
               index={barGroup.index * barGroup.barStacks.length + (stack.index + 1)}
               bars={stack.bars}
@@ -109,15 +110,15 @@ export const BarChartSeriesGroup: React.FC<
             }
 
             return (
-              <MotionBarLabel
-                key={`${barGroup.xKey}-${stack.key}-label`}
+              <ChartLabel
+                key={`${normalizeKey(barGroup.xKey)}-${normalizeKey(stack.key)}-label`}
                 x={stack.x}
                 y={height - top - stack.height}
                 width={stack.width}
                 opacity={opacity}
               >
                 {getStackLabel(stack)}
-              </MotionBarLabel>
+              </ChartLabel>
             );
           })}
     </g>

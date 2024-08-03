@@ -12,9 +12,9 @@ import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 export const useBarGroups = <Key extends undefined>(props: {
   data: AdBreakdownResult['result'];
   xKey: string;
-  keys: string[];
+  keys?: string[];
   keyGroups: string[][];
-  relative: boolean;
+  relative?: boolean;
   x0Scale: AnyScaleBand;
   x1Scale: AnyScaleBand;
   yScale: Record<string, AnyYScale>;

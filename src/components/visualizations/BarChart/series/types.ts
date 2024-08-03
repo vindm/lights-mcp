@@ -22,7 +22,7 @@ export type BarGroup = {
 export type BarGroupSummary = {
   totals: Record<string, number>;
 
-  totalsBySeries: Record<string, number>;
+  totalsByGroup: Record<string, number>;
   averages: Record<string, number>;
 };
 

@@ -1,13 +1,18 @@
 import { ScaleBand } from 'd3-scale';
-import React, { useCallback, useDeferredValue, useMemo } from 'react';
+import React, { useCallback, useContext, useDeferredValue, useMemo } from 'react';
 import { BarChartBody } from '#/src/components/visualizations/BarChart/BarChartBody';
+import { BarChartTooltip } from '#/src/components/visualizations/BarChart/BarChartTooltip';
+import { useBarGroups } from '#/src/components/visualizations/BarChart/series/useBarGroups';
+import { useBarsTooltip } from '#/src/components/visualizations/BarChart/useBarsTooltip';
 import { getKeysBySide } from '#/src/components/visualizations/BarChart/utils';
 import { ChartAxisGuidelines } from '#/src/components/visualizations/Chart/ChartAxisGuidelines';
+import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartYAxis } from '#/src/components/visualizations/Chart/ChartYAxis';
 import { useAxisScale } from '#/src/components/visualizations/Chart/scale/useAxisScale';
 import { AnyYScale, ChartProps } from '#/src/components/visualizations/Chart/types';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import { useVisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
+import { useModelFields } from '#/src/hooks/useModelFields';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
@@ -67,10 +72,29 @@ export const BarChartContent = React.memo(
       openMedia
     } = props;
 
+    const { disableToolTip, adsAccountId } = useContext(ChartContext);
+    const { modelFieldsMap } = useModelFields(adsAccountId);
+
+    const breakdownField = loadedBreakdown ? modelFieldsMap?.get(loadedBreakdown) : undefined;
+    const shouldIncludeThumbnail = breakdownField?.includeThumbnail;
+
     const yAxesSettings = settingsModel.modelValue[AxisAssignment.Y];
     const xAxisSettings = settingsModel.modelValue[AxisAssignment.X]?.[0];
 
     const includeThumbnail = initialIncludeThumbnail && Boolean(xAxisSettings?.thumbnails);
+
+    const barGroups = useBarGroups({
+      data,
+      keys,
+      keyGroups: barKeyGroups,
+      relative: stacked && yAxesSettings[0]?.relative,
+      height: yMax,
+      xKey,
+      x0Scale: xScale,
+      x1Scale: xSeriesScale,
+      colorScale,
+      yScale
+    });
 
     const [leftAxisConfigs, rightAxisConfigs] = useMemo(
       () => getKeysBySide(yAxesSettings),
@@ -106,6 +130,22 @@ export const BarChartContent = React.memo(
     );
 
     const {
+      containerRef,
+      tooltipOpen,
+      tooltipData,
+      tooltipLeft,
+      tooltipTop,
+      handlePointerLeave,
+      handleBarsPointerMove
+    } = useBarsTooltip({
+      barGroups,
+      focusedXAxisKey,
+      focusedSeriesAxisKey,
+      setFocusedXAxisKey,
+      setFocusedSeriesAxisKey
+    });
+
+    const {
       scale: leftAxisScale,
       tickValues: leftAxisTickValues,
       tickFormat: leftAxisTickFormat
@@ -126,6 +166,20 @@ export const BarChartContent = React.memo(
       scaleType: leftAxisKeyGroup?.scale,
       relative: stacked && leftAxisKeyGroup?.relative
     });
+
+    const handlePointerClick = useCallback(
+      (e: React.SyntheticEvent) => {
+        const barGroupElem: HTMLDivElement | null = (e.target as HTMLDivElement).closest(
+          '.bars-group-trigger'
+        );
+        const barGroupIndex: string | undefined = barGroupElem?.dataset.groupIndex;
+
+        if (typeof barGroupIndex !== 'undefined') {
+          openData?.(data[Number(barGroupIndex)]);
+        }
+      },
+      [openData, data]
+    );
 
     return (
       <div
@@ -155,11 +209,15 @@ export const BarChartContent = React.memo(
           tickFormat={leftAxisTickFormat}
         />
         <div
-          className={'overflow-x-auto overflow-y-hidden relative transition-all'}
+          ref={containerRef}
+          className={'overflow-x-auto overflow-y-hidden relative transition-all touch-auto'}
           style={{
             marginLeft: `-${offset.left}px`,
             marginRight: `-${offset.right}px`
           }}
+          onPointerMove={showPlaceholder || disableToolTip ? undefined : handleBarsPointerMove}
+          onPointerOut={handlePointerLeave}
+          onClick={handlePointerClick}
         >
           <ChartAxisGuidelines
             left={offset.left}
@@ -183,27 +241,19 @@ export const BarChartContent = React.memo(
             top={margin.top}
             width={xMax}
             height={height - margin.bottom}
-            stacked={stacked}
             seriesAxisHeight={margin.bottom}
-            yAxesSettings={yAxesSettings}
             data={data}
-            keys={keys as string[]}
-            keyGroups={barKeyGroups}
-            xKey={xKey}
             yMax={yMax}
-            seriesKey={loadedBreakdown}
             xBandwidth={xBandwidth}
             xScale={xScale}
-            seriesScale={xSeriesScale}
-            yScale={yScale}
-            colorScale={colorScale}
             xColorScale={xColorScale}
             focusedSeriesAxisKey={focusedSeriesAxisKey}
             setFocusedSeriesAxisKey={setFocusedSeriesAxisKey}
             focusedXAxisKey={focusedXAxisKey}
-            setFocusedXAxisKey={setFocusedXAxisKey}
             showPlaceholder={showPlaceholder}
             includeThumbnail={includeThumbnail}
+            breakdownField={breakdownField}
+            barGroups={barGroups}
             openData={openData}
             openMedia={openMedia}
           />
@@ -226,6 +276,21 @@ export const BarChartContent = React.memo(
           scale={rightAxisScale}
           tickValues={rightAxisTickValues}
           tickFormat={rightAxisTickFormat}
+        />
+        <BarChartTooltip
+          xKey={xKey}
+          data={data}
+          stacked={stacked}
+          colorScale={colorScale}
+          xColorScale={xColorScale}
+          isOpen={tooltipOpen}
+          includeThumbnail={includeThumbnail}
+          shouldIncludeThumbnail={shouldIncludeThumbnail || false}
+          barGroup={tooltipData}
+          tooltipLeft={tooltipLeft}
+          tooltipTop={tooltipTop}
+          focusedKey={focusedXAxisKey}
+          focusedSeriesAxisKey={focusedSeriesAxisKey}
         />
       </div>
     );

@@ -4,6 +4,7 @@ import { AnimatePresence } from 'framer-motion';
 import React from 'react';
 import { MotionLinePath } from '#/src/components/visualizations/LineChart/MotionPath';
 import { SeriesConfig } from '#/src/components/visualizations/LineChart/types';
+import { normalizeKey } from '#/src/components/visualizations/utils';
 
 export const LineSeries: React.FC<
   SeriesConfig & {
@@ -20,7 +21,7 @@ export const LineSeries: React.FC<
         const focused = s.key === focusedKey;
 
         return (
-          <Group key={i} id={`${id}-${s.key}`}>
+          <Group key={i} id={`${id}-${normalizeKey(s.key)}`}>
             <MotionLinePath
               curve={curveCatmullRom}
               strokeWidth={focused ? 4 : 2}

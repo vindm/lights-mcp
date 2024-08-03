@@ -1,12 +1,11 @@
 import { AnyYScale } from '#/src/components/visualizations/Chart/types';
-import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
 const emptyScaledValue = 3;
 const minScaledValue = 5;
 export const STACK_BAR_SEPARATOR = 2;
 
 export const scaleSeries = (
-  datum: AdBreakdownResult['result'][number],
+  data: Record<string, any>,
   keys: string[],
   scale: AnyYScale,
   multiplier = 1
@@ -17,7 +16,7 @@ export const scaleSeries = (
   const scaledValues = keys.reduce<
     Record<string, { size: number; diff: number; isNeedAdjustment: boolean }>
   >((acc, key, index) => {
-    const value = (datum[key] || 0) * multiplier;
+    const value = (data[key] || 0) * multiplier;
 
     const totalValue = Math.min(lastTotalValue + value, scale.domain()[1]);
     const scaledTotalValue = scale(totalValue);

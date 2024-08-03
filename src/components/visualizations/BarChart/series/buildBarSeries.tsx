@@ -1,6 +1,6 @@
 import { AnyScaleBand } from '@visx/shape/lib/types';
-import { scaleSeries } from '#/src/components/visualizations/BarChart/series/scaleSeries';
 import { Bar, BarStack } from '#/src/components/visualizations/BarChart/series/types';
+import { scaleSeries } from '#/src/components/visualizations/Chart/scale/scaleSeries';
 import { AnyYScale } from '#/src/components/visualizations/Chart/types';
 import { ColorScale } from '#/src/components/visualizations/utils';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';

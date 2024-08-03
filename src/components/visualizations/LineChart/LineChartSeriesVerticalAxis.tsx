@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useRef } from 'react';
 import { classNames } from '#/packages/ui';
-import { AxisHeader } from '#/src/components/visualizations/Chart/AxisHeader';
+import { ChartAxisHeader } from '#/src/components/visualizations/Chart/ChartAxisHeader';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartSeriesSnippet } from '#/src/components/visualizations/Chart/ChartSeriesSnippet';
 import { getFieldLabel } from '#/src/components/visualizations/useBreakdownLabel';
@@ -33,7 +33,7 @@ export const LineChartSeriesVerticalAxis = (props) => {
       className='bg-white h-full flex flex-col shrink-0 pl-0 relative z-20'
       style={{ width, height, marginLeft: left, paddingTop: top - 10 }}
     >
-      <AxisHeader top={top} label={getFieldLabel(breakdownField)} align={'side'} type={0} />
+      <ChartAxisHeader top={top} label={getFieldLabel(breakdownField)} align={'side'} type={0} />
       <div
         className={'flex flex-col flex-1 overflow-y-auto shrink-0 px-2.5'}
         onMouseLeave={() => setFocusedKey(null)}

@@ -12,7 +12,7 @@ export const useLineChartTooltip = (props: {
   focusedKey: any;
   setFocusedKey(focusedKey: string | null): void;
 }) => {
-  const { series, scales, width, height, setFocusedKey } = props;
+  const { series, scales, width, height, focusedKey, setFocusedKey } = props;
 
   const { tooltipData, tooltipLeft, tooltipTop, tooltipOpen, showTooltip, hideTooltip } =
     useTooltip<TooltipData>();
@@ -31,33 +31,37 @@ export const useLineChartTooltip = (props: {
     [scales, width, height]
   );
 
-  const voronoiLayout = useMemo(
+  const voronoiByKey = useMemo(
+    () => getVoronoy && new Map(series.map((s) => [s.key, getVoronoy(s?.flat() || [])])),
+    [getVoronoy, series]
+  );
+  const voronoiCommon = useMemo(
     () => getVoronoy && series && getVoronoy(series.flat()),
     [getVoronoy, series]
   );
 
   const handleMouseOver = useCallback(
-    (event: React.PointerEvent<HTMLDivElement>) => {
+    (event: React.PointerEvent<SVGElement>) => {
       const x = 'clientX' in event ? event.clientX - containerBounds.left : 0;
       const y = 'clientY' in event ? event.clientY - containerBounds.top : 0;
 
-      const closest = voronoiLayout.find(x, y, height);
+      const key = event.target.dataset?.['groupId'];
+      const focusedVoronoiLayout = key && voronoiByKey.get(key);
+      const closest = focusedVoronoiLayout?.find(x, y, height) || voronoiCommon.find(x, y, height);
 
       if (closest) {
-        if (tooltipData?.key !== closest.data.key || tooltipData?.index !== closest.data.index) {
-          showTooltip({
-            tooltipLeft: closest[0] + containerBounds.left,
-            tooltipTop: closest[1] + containerBounds.top,
-            tooltipData: closest.data as TooltipData
-          });
-        }
+        showTooltip({
+          tooltipLeft: closest[0] + containerBounds.left,
+          tooltipTop: closest[1] + containerBounds.top,
+          tooltipData: closest.data as TooltipData
+        });
         setFocusedKey(closest.data.key);
       } else {
         hideTooltip();
         setFocusedKey(null);
       }
     },
-    [containerBounds.left, containerBounds.top, height, voronoiLayout, setFocusedKey]
+    [voronoiByKey, voronoiCommon, height, containerBounds]
   );
 
   const handleMouseLeave = useCallback(() => {

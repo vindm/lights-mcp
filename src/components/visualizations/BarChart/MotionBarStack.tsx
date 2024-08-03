@@ -1,8 +1,8 @@
 import { AnimatePresence, SVGMotionProps, motion } from 'framer-motion';
 import React from 'react';
-import { STACK_BAR_SEPARATOR } from '#/src/components/visualizations/BarChart/series/scaleSeries';
 import { Bar } from '#/src/components/visualizations/BarChart/series/types';
 import { drawBar } from '#/src/components/visualizations/BarChart/utils';
+import { STACK_BAR_SEPARATOR } from '#/src/components/visualizations/Chart/scale/scaleSeries';
 
 interface MotionBarStackProps extends React.ComponentProps<'g'> {
   id: string;

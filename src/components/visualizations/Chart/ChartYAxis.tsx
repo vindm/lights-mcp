@@ -2,7 +2,7 @@ import { AxisLeft, AxisRendererProps, AxisRight, SharedAxisProps } from '@visx/a
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useContext, useState } from 'react';
 import { classNames } from '#/packages/ui';
-import { AxisHeader } from '#/src/components/visualizations/Chart/AxisHeader';
+import { ChartAxisHeader } from '#/src/components/visualizations/Chart/ChartAxisHeader';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartYAxisLabel } from '#/src/components/visualizations/Chart/ChartYAxisLabel';
 import { ChartYAxisSettingsDropdown } from '#/src/components/visualizations/Chart/settings/ChartYAxisSettingsDropdown';
@@ -42,7 +42,9 @@ export const ChartYAxis: React.FC<
     left?: number;
     bottom?: number;
     showPlaceholder?: boolean;
+    cover?: boolean;
     className?: string;
+    offset: { top: number; bottom: number; left: number; right: number };
   }
 > = (props) => {
   const {
@@ -64,6 +66,7 @@ export const ChartYAxis: React.FC<
     showPlaceholder,
     cover,
     className,
+    offset = {},
     ...rest
   } = props;
 
@@ -108,7 +111,7 @@ export const ChartYAxis: React.FC<
           }}
           exit={{ opacity: 0 }}
         >
-          <AxisHeader
+          <ChartAxisHeader
             top={top}
             type={type}
             align={'side'}
@@ -144,7 +147,7 @@ export const ChartYAxis: React.FC<
                 viewBox={`0 0 ${width} ${height}`}
               >
                 <AxisComponent
-                  top={top}
+                  top={top - (offset.top || 0)}
                   left={left}
                   scale={scale}
                   tickValues={tickValues}

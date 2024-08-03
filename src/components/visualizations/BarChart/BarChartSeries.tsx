@@ -5,6 +5,7 @@ import { BarChartLine } from '#/src/components/visualizations/BarChart/BarChartL
 import { BarChartSeriesGroup } from '#/src/components/visualizations/BarChart/BarChartSeriesGroup';
 import { Bar, BarGroup } from '#/src/components/visualizations/BarChart/series/types';
 import { useFocusedItems } from '#/src/components/visualizations/BarChart/useFocusedItems';
+import { normalizeKey } from '#/src/components/visualizations/utils';
 
 export const BarChartSeries: React.FC<{
   id: string;
@@ -15,7 +16,6 @@ export const BarChartSeries: React.FC<{
   xBandwidth: number;
   yMax: number;
   barGroups: BarGroup[];
-  focusedBar?: Bar;
   focusedXAxisKey?: string;
   focusedSeriesAxisKey?: string;
   showPlaceholder?: boolean;
@@ -46,7 +46,7 @@ export const BarChartSeries: React.FC<{
         <AnimatePresence>
           {barGroups.map((barGroup) => (
             <BarChartSeriesGroup
-              key={barGroup.xKey}
+              key={normalizeKey(barGroup.xKey)}
               id={id}
               barGroup={barGroup}
               top={top}

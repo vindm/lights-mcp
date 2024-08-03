@@ -19,6 +19,7 @@ import {
   ColorScale,
   axisLineClassName,
   formatBreakdownLabel,
+  normalizeKey,
   tickLabelClassName,
   tickLineClassName
 } from '#/src/components/visualizations/utils';
@@ -255,7 +256,7 @@ const SeriesTick = React.memo(
                 isBreakdownAxisFocused ? 'fill-black' : 'fill-gray-600',
                 isVertical ? '-translate-x-1/2' : ''
               )}
-              key={[props.x, labelY, isVertical, xBandwidth, formattedText].join('')}
+              key={normalizeKey([props.x, labelY, isVertical, xBandwidth, formattedText].join(''))}
               textAnchor={'middle'}
               x={0}
               y={labelY}

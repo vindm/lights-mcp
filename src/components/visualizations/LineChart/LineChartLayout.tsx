@@ -122,7 +122,17 @@ export const LineChartLayout = React.memo(
       [sidebarWidth]
     );
 
-    const bodyWidth = width - margin.left - margin.right + hoveredCircleWidth;
+    const offset = useMemo(
+      () => ({
+        top: hoveredCircleWidth / 2 + 16,
+        right: hoveredCircleWidth / 2,
+        bottom: hoveredCircleWidth / 2,
+        left: hoveredCircleWidth / 2
+      }),
+      []
+    );
+
+    const bodyWidth = width - margin.left - margin.right + offset.left + offset.right;
 
     const seriesAxisWidth = Math.max(
       Math.max(keys.length * tickWidth + margin.right, bodyWidth),
@@ -135,7 +145,7 @@ export const LineChartLayout = React.memo(
     const dynamicHeight = height - footerHeight;
 
     const xMax = dynamicWidth;
-    const yMax = dynamicHeight - margin.top - margin.bottom + hoveredCircleWidth;
+    const yMax = dynamicHeight - margin.top - margin.bottom + offset.top + offset.bottom;
 
     const xDomain = useMemo(
       () =>
@@ -149,9 +159,9 @@ export const LineChartLayout = React.memo(
       () =>
         scaleTime<number>({
           domain: [xDomain[0], xDomain[xDomain.length - 1]],
-          range: [hoveredCircleWidth / 2, xMax - hoveredCircleWidth / 2]
+          range: [offset.left, xMax - offset.right]
         }),
-      [xDomain, xMax]
+      [xDomain, xMax, offset]
     );
 
     const yScaleBySeries = useMemo<Record<number, any>>(() => {
@@ -160,8 +170,8 @@ export const LineChartLayout = React.memo(
           data: data,
           keys: [yKey],
           type: scaleType,
-          yMin: hoveredCircleWidth / 2,
-          yMax: yMax - hoveredCircleWidth / 2,
+          yMin: offset.top,
+          yMax: yMax - offset.bottom,
           calcTotal: stacked,
           seriesKey: xKey as string
         });
@@ -171,7 +181,7 @@ export const LineChartLayout = React.memo(
           [series]: scale
         };
       }, {});
-    }, [stacked, xDomain, xKey, yKey, data, yMax, scaleType]);
+    }, [stacked, xDomain, xKey, yKey, data, yMax, scaleType, offset]);
 
     const firstMeasurementLabel = measurementOptions?.find((it) => it.value === yKey)?.label || '';
 
@@ -216,6 +226,7 @@ export const LineChartLayout = React.memo(
         xScale={xScale}
         xDomain={xDomain}
         margin={margin}
+        offset={offset}
         width={width}
         height={height}
         tickWidth={tickWidth}
