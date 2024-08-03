@@ -141,8 +141,8 @@ export const LineChartBody = React.memo(
                   cx={x}
                   cy={y}
                   initial={{ r: 0 }}
-                  animate={{ r: focused ? 5 : 3 }}
-                  strokeWidth={focused ? 1 : 1}
+                  animate={{ r: focused ? 5 : 1 }}
+                  strokeWidth={focused ? 1 : 4}
                   className={classNames(
                     `stroke-white`,
                     focused ? 'fill-primary-5' : 'fill-primary-5'

@@ -1,7 +1,4 @@
-import {
-  STACK_BAR_SEPARATOR,
-  scaleSeries
-} from '#/src/components/visualizations/Chart/scale/scaleSeries';
+import { scaleSeries } from '#/src/components/visualizations/Chart/scale/scaleSeries';
 import { AnyYScale } from '#/src/components/visualizations/Chart/types';
 import {
   Datum,
@@ -64,7 +61,7 @@ export const buildAreaStackedSeries = (props: {
     const res: SeriesPointWithKey = series.reduce((acc, stack, index) => {
       const x = stack[xKey];
       const start = prev?.[index]?.y1 || yScale[x].range()[0];
-      const prevByX = series[index - 1];
+      const prevStack = series[index - 1];
 
       if (!stack[key]) {
         return [...acc];
@@ -81,7 +78,7 @@ export const buildAreaStackedSeries = (props: {
         datum: stack[key] as Datum,
         frameTotal: yTotalByX[stack[xKey]] as number,
         groupTotal: yTotalBySeries[stack[key][seriesKey]] as number,
-        prevY: prevByX && (prevByX[key][yKey] as number),
+        prevY: prevStack && (prevStack[key][yKey] as number),
         yKey: yKey as string
       });
 
