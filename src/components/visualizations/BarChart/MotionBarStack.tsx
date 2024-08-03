@@ -61,7 +61,11 @@ export const StackedBars: React.FC<MotionBarStackProps> = React.memo((props) => 
         bars={bars}
         offset={offset}
         fill={`url(#${id}-stack-gradient)`}
-        className={loading ? 'animate-pulse' : 'group-hover/stacked-bar-group:stroke-black/50'}
+        className={
+          loading
+            ? 'animate-pulse'
+            : 'transition-stroke group-hover/stacked-bar-group:stroke-black/50'
+        }
       />
       <StackedBarsTriggers id={id} bars={bars} top={y} />
     </motion.g>

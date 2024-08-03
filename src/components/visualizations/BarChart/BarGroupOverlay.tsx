@@ -21,7 +21,7 @@ export const BarGroupOverlay: React.FC<
       className={classNames(
         className,
         'fill-transparent transition-fill duration-100',
-        focused ? 'fill-gray-100/80' : 'hover:fill-gray-100/80'
+        focused ? 'fill-gray-100/80' : ''
       )}
       {...rest}
     />
