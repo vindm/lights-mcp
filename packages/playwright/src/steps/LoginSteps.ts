@@ -14,6 +14,7 @@ export class LoginSteps extends BaseSteps {
   // interractions
 
   async fillLoginForm(userName: string, userPassword: string) {
+    console.log(`Filling login form with username: '${userName}' and password: '${userPassword}'`);
     await this.page.fill(this.loginPage.emailInputField, userName);
     await this.page.fill(this.loginPage.passwordInputField, userPassword);
   }

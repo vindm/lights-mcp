@@ -7,7 +7,7 @@ export class SettingsAndMembersPage extends BasePage {
   }
 
   // locators
-  public actionButtonLocator = '(//button[@type="button"])[last()]';
+  public actionButtonLocator = '[data-test-id="action-btn"], [data-test-id="workspace-action-btn"]';
 
   // dynamic locators
   async getMemberItemLocatorByEmail(memberEmail: string) {

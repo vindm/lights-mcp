@@ -57,55 +57,69 @@ export class BaseSteps {
 
   // interractions
   async clickOnUIButton(buttonName: string) {
-    await this.page.isVisible(await this.basePage.getUiButtonLocator(buttonName), {
-      timeout: config.defaultActionTimeout
-    });
-    await this.page.click(await this.basePage.getUiButtonLocator(buttonName));
+    console.log(`Clicking on UI button '${buttonName}'`);
+    const timeout = config.defaultActionTimeout;
+    const delay = 500; // 0.5 seconds
+    const buttonLocator = await this.basePage.getUiButtonLocator(buttonName);
+
+    for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
+      if (await this.page.isVisible(buttonLocator)) {
+        await this.page.hover(buttonLocator);
+        await this.page.click(buttonLocator);
+        return;
+      }
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+    throw new Error(`Button with name '${buttonName}' was not visible within ${timeout / 1000} seconds`);
   }
 
   async openSettingsAndMembersPage() {
+    console.log('Opening settings and members page');
     await this.page.click(this.basePage.settingsAndMembersButton);
   }
 
   async waitForMiliseconds(duration: number) {
+    // console.log(`Waiting for ${duration} milliseconds`);
     await new Promise(resolve => setTimeout(resolve, duration));
   }
 
   async singOut() {
+    console.log('Signing out');
     await this.page.click(this.basePage.userMenuButton);
     await this.page.click(this.basePage.userMenuSignOutButton);
   }
 
   async fillCreateYourWorkspaceForm(workspaceName: string, website: string) {
+    console.log(`Filling create your workspace form with workspace name '${workspaceName}' and website '${website}'`);
     await this.page.fill(this.basePage.workspaceNameField, workspaceName);
     await this.page.fill(this.basePage.websiteField, website);
   }
 
   async waitUntilLoadingSpinnerIsDisplayed(displayed: boolean = true) {
-
+    console.log(`Waiting until loading spinner is displayed: ${displayed}`);
     const spinnerLocator = this.page.locator(this.basePage.loadingSpinner);
     const timeout = config.defaultNavigationTimeout;
     const delay = 500;
-  
+
     if (displayed) {
       await spinnerLocator.waitFor({ state: 'visible', timeout });
     } else {
       const startTime = Date.now();
-      
+
       while (Date.now() - startTime < timeout) {
         const elementsCount = await spinnerLocator.count();
         let anyVisible = false;
-        
+
         for (let i = 0; i < elementsCount; i++) {
           const element = spinnerLocator.nth(i);
           const isVisible = await element.isVisible();
-          
+
           if (isVisible) {
             anyVisible = true;
             break;
           }
         }
-        
+
         if (!anyVisible) {
           return;
         }
@@ -114,76 +128,126 @@ export class BaseSteps {
       throw new Error('Timeout exceeded while waiting for elements to disappear.');
     }
   }
-  
 
   // verifications
 
   async userMenuShouldHaveText(workspaceName: string) {
+    console.log(`Verifying user menu should have text '${workspaceName}'`);
+    const timeout = config.defaultActionTimeout;
+    const delay = 500;
     const userMenu = this.page.locator(this.basePage.userMenuButton);
-    const actualText = await userMenu.locator('.truncate').textContent();
-    expect(actualText).toEqual(workspaceName);
+
+    for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
+      const actualText = await userMenu.locator('.truncate').textContent();
+      if (actualText === workspaceName) {
+        expect(actualText).toEqual(workspaceName);
+        return;
+      }
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+    throw new Error(`Expected user menu text '${workspaceName}' to be displayed within ${timeout / 1000} seconds`);
   }
 
   async shouldHaveH1Label(label: string) {
-    await this.page.isVisible(this.basePage.h1labelLocator, {
-      timeout: config.defaultActionTimeout
-    });
-    await this.waitForTextChange(this.basePage.h1labelLocator, label);
-    const actualLabel = await this.page.textContent(this.basePage.h1labelLocator);
-    expect(actualLabel).toEqual(label);
+    console.log(`Verifying page should have H1 label '${label}'`);
+    const timeout = config.defaultActionTimeout;
+    const delay = 500;
+    const locator = this.basePage.h1labelLocator;
+
+    await this.page.isVisible(locator, { timeout });
+    for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
+      const actualLabel = await this.page.textContent(locator);
+      if (actualLabel === label) {
+        expect(actualLabel).toEqual(label);
+        return;
+      }
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+    throw new Error(`Expected H1 label '${label}' to be displayed within ${timeout / 1000} seconds`);
   }
 
   async shouldHaveH2Label(label: string) {
-    await this.page.isVisible(this.basePage.h2labelLocator, {
-      timeout: config.defaultActionTimeout
-    });
-    await this.waitForTextChange(this.basePage.h2labelLocator, label);
-    const actualLabel = await this.page.textContent(this.basePage.h2labelLocator);
-    expect(actualLabel).toEqual(label);
+    console.log(`Verifying page should have H2 label '${label}'`);
+    const timeout = config.defaultActionTimeout;
+    const delay = 500;
+    const locator = this.basePage.h2labelLocator;
+
+    await this.page.isVisible(locator, { timeout });
+    for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
+      const actualLabel = await this.page.textContent(locator);
+      if (actualLabel === label) {
+        expect(actualLabel).toEqual(label);
+        return;
+      }
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+    throw new Error(`Expected H2 label '${label}' to be displayed within ${timeout / 1000} seconds`);
   }
 
   async UIElementShouldBeDisplayed(elmentText: string, displayed = true) {
-    if (displayed) {
-      await this.page.isVisible(await this.basePage.getUiButtonLocator(elmentText), {
-        timeout: config.defaultActionTimeout
-      });
-    } else {
-      await this.page.isHidden(await this.basePage.getUiButtonLocator(elmentText), {
-        timeout: config.defaultActionTimeout
-      });
+    console.log(`Verifying UI element with text '${elmentText}' should be displayed: ${displayed}`);
+    const timeout = config.defaultActionTimeout;
+    const delay = 500;
+    const locator = await this.basePage.getUiButtonLocator(elmentText);
+
+    for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
+      const isVisible = await this.page.isVisible(locator);
+
+      if (isVisible === displayed) {
+        return;
+      }
+      await new Promise(resolve => setTimeout(resolve, delay));
     }
+    throw new Error(`Expected element with text '${elmentText}' to be ${displayed ? 'visible' : 'hidden'} within ${timeout / 1000} seconds`);
   }
 
   async errorShouldBeDisplayed(error: string, displayed = true) {
-    const errorElements = await this.page.locator(this.basePage.errorMessage).all();
-    let isDisplayed = false;
-    for (const element of errorElements) {
-      const textContent = await element.textContent();
-      if (textContent && textContent.includes(error)) {
-        isDisplayed = true;
+    console.log(`Verifying error message '${error}' should be displayed: ${displayed}`);
+    const timeout = config.defaultActionTimeout;
+    const delay = 500;
+
+    for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
+      const errorElements = await this.page.locator(this.basePage.errorMessage).all();
+      let isDisplayed = false;
+
+      for (const element of errorElements) {
+        const textContent = await element.textContent();
+        if (textContent && textContent.includes(error)) {
+          isDisplayed = true;
+          break;
+        }
       }
-      expect(isDisplayed).toEqual(displayed);
+      if (isDisplayed === displayed) {
+        expect(isDisplayed).toEqual(displayed);
+        return;
+      }
+      await new Promise(resolve => setTimeout(resolve, delay));
     }
+    throw new Error(`Expected error message '${error}' to be ${displayed ? 'displayed' : 'hidden'} within ${timeout / 1000} seconds`);
   }
 
   //other
   async getVerificationCode(email: string) {
+    console.log(`Getting verification code from email '${email}'`);
     const plainBody = await this.emailHelper.fetchEmail(email);
     const code = this.emailHelper.extractVerificationCode(plainBody);
     return typeof code == 'string' ? code : '';
   }
 
   async getAcceptInviteLinkFromEmail(email: string) {
+    console.log(`Getting accept invite link from email '${email}'`);
     const plainBody = await this.emailHelper.fetchEmail(email);
     const code = this.emailHelper.extractAcceptInviteButton(plainBody);
     return typeof code == 'string' ? code : '';
   }
 
   async openAcceptInviteLink(url: string) {
+    console.log(`Opening accept invite link '${url}'`);
     this.page.goto(url);
   }
 
   async waitForTextChange(locator: string, expectedText: string): Promise<boolean> {
+    console.log(`Waiting for text change on locator '${locator}' to expected text '${expectedText}'`);
     const timeout = config.defaultNavigationTimeout;
     const delay = 500; // 0.5 seconds
 
@@ -199,10 +263,12 @@ export class BaseSteps {
   }
 
   async goToUrl(url: string) {
+    console.log(`Navigating to URL '${url}'`);
     await this.page.goto(url);
   }
 
   async printPreviewURL() {
+    console.log('Printing preview URL');
     for (let index = 0; index < 10; index++) {
       console.log(
         '+++++++++++++++++++++++++++++++++++++++ PREVIEW URL ++++++++++++++++++++++++++++++++++++++++++++'

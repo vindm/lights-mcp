@@ -18,6 +18,7 @@ let settingsAndMembersSteps: SettingsAndMembersSteps;
 
 test.describe('Login Tests', () => {
   test.beforeAll(async () => {
+    console.log(`Starting test file: ${__filename}`);
     loginUser = await BaseSteps.createUser('loginuser');
     inviteUser = await BaseSteps.createUser('inviteuser');
   });
@@ -35,10 +36,11 @@ test.describe('Login Tests', () => {
   });
 
   test.afterAll(async () => {
-    console.log('After all tests in the login test');
+    console.log(`Ending test file: ${__filename}`);
   });
 
-  test('Create loginUser and inviteUser', async () => {
+  test('Create loginUser and inviteUser', async ({ page }) => {
+    console.log(`\n\nStarting test: Create loginUser and inviteUser`);
     loginSteps.printPreviewURL();
     await loginSteps.clickOnUIButton(buttons.StartAFreeAccountHere);
     await signUpSteps.shouldHaveH2Label(labels.SignUp);
@@ -73,7 +75,8 @@ test.describe('Login Tests', () => {
     await signUpSteps.clickOnUIButton(buttons.Submit);
   });
 
-  test('User should be able to sign up a new user with valid credentials', async () => {
+  test('User should be able to sign up a new user with valid credentials', async ({ page }) => {
+    console.log(`\n\nStarting test: User should be able to sign up a new user with valid credentials`);
     const signUpUser = await BaseSteps.createUser('signupuser');
     await loginSteps.fillLoginForm(signUpUser.userEmail, signUpUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
@@ -107,7 +110,8 @@ test.describe('Login Tests', () => {
     await signUpSteps.shouldHaveH1Label(labels.Home);
   });
 
-  test('User should be able to invite a new user to workspace and remove it', async () => {
+  test('User should be able to invite a new user to workspace and remove it', async ({ page }) => {
+    console.log(`\n\nStarting test: User should be able to invite a new user to workspace and remove it`);
     const newInviteUser = await BaseSteps.createUser('newInviteuser');
     await loginSteps.fillLoginForm(loginUser.userEmail, loginUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
@@ -173,7 +177,8 @@ test.describe('Login Tests', () => {
     await signUpSteps.shouldHaveH2Label(labels.CreateYourWorkspace);
   });
 
-  test('User should be able to be invited to a new workspace and leave it', async () => {
+  test('User should be able to be invited to a new workspace and leave it', async ({ page }) => {
+    console.log(`\n\nStarting test: User should be able to be invited to a new workspace and leave it`);
     await loginSteps.fillLoginForm(loginUser.userEmail, loginUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(false);
