@@ -77,7 +77,7 @@ export const useModel = (props: {
       return;
     }
 
-    const dimensionFields = getDimensionFields(modelFields, true);
+    const dimensionFields = getDimensionFields(modelFields, { includeNotVisible: true });
 
     if (
       !dimensionFields.some((field) => field.propertyName === value.config.breakdown) &&
