@@ -201,7 +201,7 @@ export const useVisualizationData = (props: {
       );
       setIsProcessing(false);
     }
-  }, [initialData, type, model.modelData, disabled, isFinalLoading]);
+  }, [initialData, type, model.modelData, disabled, isFinalLoading, initialSelectedColumns]);
 
   // console.log('\n --> Visualization State', {
   //   ...state,

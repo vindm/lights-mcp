@@ -12,7 +12,7 @@ export const AreaSeries: React.FC<
     focusedKey?: string | null;
     colorScale(key: string): string;
   }
-> = (props) => {
+> = React.memo((props) => {
   const { id, series, scales, focusedKey, colorScale } = props;
 
   return (
@@ -44,4 +44,4 @@ export const AreaSeries: React.FC<
       })}
     </AnimatePresence>
   );
-};
+});

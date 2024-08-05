@@ -18,11 +18,7 @@ export const BarGroupOverlay: React.FC<
       height={height}
       strokeLinecap={'round'}
       strokeLinejoin={'round'}
-      className={classNames(
-        className,
-        'fill-transparent transition-fill duration-100',
-        focused ? 'fill-gray-100/80' : ''
-      )}
+      className={classNames(className, focused ? 'fill-gray-200/50' : 'fill-transparent')}
       {...rest}
     />
   );

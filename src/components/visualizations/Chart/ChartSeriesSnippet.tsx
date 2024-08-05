@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import React from 'react';
 import { Skeleton, classNames } from '#/packages/ui';
 import { formatItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
@@ -6,74 +5,82 @@ import { Thumbnail } from '#/src/components/Thumbnail';
 import { formatBreakdownLabel } from '#/src/components/visualizations/utils';
 import { ModelField } from '#/src/types/ModelField';
 
-export const ChartSeriesSnippet = React.forwardRef<
-  HTMLDivElement,
-  React.ComponentProps<'div'> & {
-    label: string;
-    countAdId?: number;
-    thumbnailUrl?: string;
-    color?: string;
-    truncate?: boolean;
-    breakdownField?: ModelField;
-    showPlaceholder?: boolean;
-    includeThumbnail?: boolean;
-    colorOpacity?: number;
-    onPictureClick?(e: React.SyntheticEvent): void;
-    onInfoClick?(e: React.SyntheticEvent): void;
-  }
->((props, ref) => {
-  const {
-    label,
-    color,
-    thumbnailUrl,
-    countAdId,
-    truncate,
-    showPlaceholder = false,
-    includeThumbnail = Boolean(thumbnailUrl),
-    className,
-    onPictureClick,
-    onInfoClick,
-    breakdownField,
-    colorOpacity = 1,
-    ...rest
-  } = props;
+export const ChartSeriesSnippet = React.memo(
+  React.forwardRef<
+    HTMLDivElement,
+    React.ComponentProps<'div'> & {
+      label: string;
+      countAdId?: number;
+      thumbnailUrl?: string;
+      color?: string;
+      truncate?: boolean;
+      breakdownField?: ModelField | null;
+      showPlaceholder?: boolean;
+      includeThumbnail?: boolean;
+      colorOpacity?: number;
+      onPictureClick?(e: React.SyntheticEvent): void;
+      onInfoClick?(e: React.SyntheticEvent): void;
+    }
+  >((props, ref) => {
+    const {
+      label,
+      color,
+      thumbnailUrl,
+      countAdId,
+      truncate,
+      showPlaceholder = false,
+      includeThumbnail = Boolean(thumbnailUrl),
+      className,
+      onPictureClick,
+      onInfoClick,
+      breakdownField,
+      colorOpacity = 1,
+      focused,
+      ...rest
+    } = props;
 
-  if (!label) {
-    return null;
-  }
+    if (!label) {
+      return null;
+    }
 
-  return (
-    <div
-      ref={ref}
-      {...rest}
-      className={classNames(
-        'flex transition-all duration-250',
-        showPlaceholder || includeThumbnail ? 'items-center gap-2' : 'gap-2 py-1.5 items-stretch',
-        className
-      )}
-    >
-      <ChartSeriesSnippetThumbnail
-        alt={`${label} thumbnail`}
-        src={thumbnailUrl}
-        color={color}
-        colorOpacity={colorOpacity}
-        includeThumbnail={includeThumbnail}
-        showPlaceholder={showPlaceholder}
-        onClick={onPictureClick}
-      />
-      <ChartSeriesSnippetInfo
-        label={label}
-        truncate={truncate}
-        countAdId={countAdId}
-        breakdownField={breakdownField}
-        showPlaceholder={showPlaceholder}
-        onClick={includeThumbnail ? onInfoClick : undefined}
-      />
-    </div>
-  );
-});
+    return (
+      <div
+        ref={ref}
+        {...rest}
+        className={classNames(
+          'flex transition-all duration-250',
+          showPlaceholder || includeThumbnail ? 'items-center gap-2' : 'gap-2 py-1.5 items-stretch',
+          className
+        )}
+      >
+        <ChartSeriesSnippetThumbnail
+          data-picture-group-id={props['data-group-id']}
+          alt={`${label} thumbnail`}
+          focused={focused}
+          src={thumbnailUrl}
+          color={color}
+          colorOpacity={colorOpacity}
+          includeThumbnail={includeThumbnail}
+          showPlaceholder={showPlaceholder}
+          onClick={onPictureClick}
+        />
+        <ChartSeriesSnippetInfo
+          data-info-group-id={props['data-group-id']}
+          label={label}
+          truncate={truncate}
+          countAdId={countAdId}
+          breakdownField={breakdownField}
+          showPlaceholder={showPlaceholder}
+          onClick={includeThumbnail ? onInfoClick : undefined}
+        />
+      </div>
+    );
+  })
+);
+
 export const ChartSeriesSnippetThumbnail = React.memo((props) => {
-  const { color, colorOpacity, includeThumbnail, showPlaceholder, className, ...rest } = props;
+  const { color, colorOpacity, includeThumbnail, showPlaceholder, className, focused, ...rest } =
+    props;
 
   return (
     <div
@@ -81,6 +88,7 @@ export const ChartSeriesSnippetThumbnail = React.memo((props) => {
         className,
         'flex relative rounded transition-all delay-50 duration-250',
         `border-solid border-transparent`,
+        focused ? 'outline outline-1 outline-black' : '',
         color ? `border-${color}/${colorOpacity * 100}` : '',
         !(showPlaceholder || includeThumbnail) ? `border-[2px] h-auto` : 'border-[2px] inline-block'
       )}
@@ -91,7 +99,7 @@ export const ChartSeriesSnippetThumbnail = React.memo((props) => {
           width={36}
           height={36}
           loading={showPlaceholder}
-          className={'m-px w-9 h-9 rounded '}
+          className={'m-px w-9 h-9 rounded hover:opacity-80 cursor-zoom-in transition'}
           {...rest}
         />
       )}
@@ -99,50 +107,53 @@ export const ChartSeriesSnippetThumbnail = React.memo((props) => {
   );
 });
 
-export const ChartSeriesSnippetInfo = (
-  props: React.ComponentProps<'div'> & {
-    label: string;
-    truncate?: boolean;
-    countAdId?: number;
-    breakdownField?: ModelField;
-    showPlaceholder?: boolean;
-  }
-) => {
-  const { label, truncate, countAdId, breakdownField, showPlaceholder, className, ...rest } = props;
+export const ChartSeriesSnippetInfo = React.memo(
+  (
+    props: React.ComponentProps<'div'> & {
+      label: string;
+      truncate?: boolean;
+      countAdId?: number;
+      breakdownField?: ModelField;
+      showPlaceholder?: boolean;
+    }
+  ) => {
+    const { label, truncate, countAdId, breakdownField, showPlaceholder, className, ...rest } =
+      props;
 
-  return (
-    <div
-      className={classNames(
-        className,
-        'flex flex-1 w-full cursor-pointer gap-y-0.5 max-w-full',
-        'break-words overflow-hidden',
-        truncate ? 'truncate' : ''
-      )}
-      {...rest}
-    >
-      <div className={truncate ? 'truncate flex flex-col gap-0.5' : 'grid gap-0.5'}>
-        <Skeleton active={showPlaceholder} width={'100%'}>
-          <span
-            className={classNames(
-              'text-xs font-sans font-medium w-full leading-[14px] min-w-full ',
-              truncate ? 'truncate' : 'text-wrap inline-block'
-            )}
-          >
-            {showPlaceholder
-              ? 'Some long title'
-              : breakdownField
-                ? formatBreakdownLabel(breakdownField.propertyName, label)
-                : label}
-          </span>
-        </Skeleton>
-        <div className={'flex flex-wrap text-gray-500 text-xs font-medium gap-1'}>
-          <Skeleton active={showPlaceholder} width={'33%'}>
-            <span className='truncate font-sans max-w-full leading-[14px]'>
-              {showPlaceholder ? '10 ads' : formatItemsCountLabel(countAdId)}
+    return (
+      <div
+        className={classNames(
+          className,
+          'flex flex-1 w-full cursor-pointer gap-y-0.5 max-w-full',
+          'break-words overflow-hidden',
+          truncate ? 'truncate' : ''
+        )}
+        {...rest}
+      >
+        <div className={truncate ? 'truncate flex flex-1 flex-col gap-0.5' : 'grid gap-0.5'}>
+          <Skeleton active={showPlaceholder} wFull className={'max-w-72'}>
+            <span
+              className={classNames(
+                'text-xs font-sans font-medium w-full leading-[14px] min-w-full ',
+                truncate ? 'truncate' : 'text-wrap inline-block'
+              )}
+            >
+              {showPlaceholder
+                ? 'Some long title'
+                : breakdownField
+                  ? formatBreakdownLabel(breakdownField.propertyName, label)
+                  : label}
             </span>
           </Skeleton>
+          <div className={'flex flex-wrap text-gray-500 text-xs font-medium gap-1'}>
+            <Skeleton active={showPlaceholder} width={'33%'}>
+              <span className='truncate font-sans max-w-full leading-[14px]'>
+                {showPlaceholder ? '10 ads' : formatItemsCountLabel(countAdId)}
+              </span>
+            </Skeleton>
+          </div>
         </div>
       </div>
-    </div>
-  );
-};
+    );
+  }
+);

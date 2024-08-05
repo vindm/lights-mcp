@@ -1,3 +1,4 @@
+import { CalendarIcon } from '@heroicons/react/24/outline';
 import { format } from 'date-fns';
 import React, { useContext, useMemo } from 'react';
 import { formatDateRange } from '#/packages/ui';
@@ -79,7 +80,8 @@ export const LineChartTooltip = (props) => {
       colorScale={colorScale}
     >
       <div className={'pt-1'}>
-        <div className={'flex items-center gap-x-1'}>
+        <div className={'flex items-center gap-x-1.5'}>
+          <CalendarIcon className={'w-3 h-3 -ml-0.5 text-gray-500'} />
           <span className={'text-gray-500 text-xs'}>{dateLabel}</span>
         </div>
 

@@ -6,6 +6,7 @@ import { ChartAxisHeader } from '#/src/components/visualizations/Chart/ChartAxis
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartYAxisLabel } from '#/src/components/visualizations/Chart/ChartYAxisLabel';
 import { ChartYAxisSettingsDropdown } from '#/src/components/visualizations/Chart/settings/ChartYAxisSettingsDropdown';
+import { OffsetConfig } from '#/src/components/visualizations/Chart/types';
 import {
   ColorScale,
   axisLineClassName,
@@ -44,7 +45,7 @@ export const ChartYAxis: React.FC<
     showPlaceholder?: boolean;
     cover?: boolean;
     className?: string;
-    offset: { top: number; bottom: number; left: number; right: number };
+    offset?: OffsetConfig;
   }
 > = (props) => {
   const {

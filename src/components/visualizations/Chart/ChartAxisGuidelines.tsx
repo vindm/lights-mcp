@@ -1,6 +1,7 @@
 import { GridColumns, GridRows } from '@visx/grid';
 import { AnyD3Scale } from '@visx/scale';
 import React, { useMemo } from 'react';
+import { OffsetConfig } from '#/src/components/visualizations/Chart/types';
 
 export const ChartAxisGuidelines: React.FC<{
   width: number;
@@ -18,7 +19,7 @@ export const ChartAxisGuidelines: React.FC<{
   xBottomLeft?: number;
   rowsWidth?: number;
   rowsLeft?: number;
-  offset: { top: number; bottom: number; left: number; right: number };
+  offset?: OffsetConfig;
 }> = React.memo((props) => {
   const {
     width,
@@ -71,7 +72,7 @@ export const ChartAxisGuidelines: React.FC<{
             scale={yLeftScale}
             tickValues={yLeftTicks}
             strokeDasharray={'4,4'}
-            width={width + (offset?.left || 0) + (offset?.right || 0)}
+            width={width - (offset?.left || 0) - (offset?.right || 0)}
             height={height}
           />
         </g>

@@ -4,8 +4,6 @@ import { UseSelectedColumnsState } from '#/src/components/visualizations/useSele
 import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
-export type ChartMargin = { left: number; top: number; right: number; bottom: number };
-
 export type SvgElementProps = {
   width?: number;
   height?: number;
@@ -45,3 +43,4 @@ export enum SideScreen {
 export type AnyYScale =
   | ScaleLinear<string | number, number>
   | ScaleLogarithmic<string | number, number>;
+export type OffsetConfig = { top: number; bottom: number; left: number; right: number };

@@ -8,12 +8,11 @@ export const ChartAxisHeader: React.FC<{
   label: React.ReactNode;
   align?: 'center' | 'side';
 }> = (props) => {
-  const { type = 0, top, label, align, className } = props;
+  const { type = 0, top, label, align, style = {}, className } = props;
 
   return (
     <div
       className={classNames(
-        className,
         'absolute z-10 top-0 flex items-center pb-1.5 pl-2',
         align === 'side'
           ? type === 0
@@ -21,9 +20,10 @@ export const ChartAxisHeader: React.FC<{
             : 'right-1'
           : type === 0
             ? 'right-0 translate-x-1/2'
-            : 'left-0 -translate-x-1/2'
+            : 'left-0 -translate-x-1/2',
+        className
       )}
-      style={{ height: `${top}px` }}
+      style={{ height: `${top}px`, ...style }}
     >
       {typeof label === 'string' ? (
         <span className={'text-gray-600 text-[10px] font-medium whitespace-nowrap'}>

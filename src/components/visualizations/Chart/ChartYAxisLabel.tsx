@@ -54,6 +54,7 @@ export const ChartYAxisLabel: React.FC<{
                 size={'xs'}
                 propertyName={field.propertyName}
                 colorScale={columnColorScale}
+                withBorder={field.propertyName === focusedXAxisKey}
                 className={classNames(
                   'outline outline-white',
                   type === 0 ? '-mr-[2px]' : '-ml-[2px]'

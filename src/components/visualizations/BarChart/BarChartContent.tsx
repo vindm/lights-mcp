@@ -247,7 +247,7 @@ export const BarChartContent = React.memo(
             xBandwidth={xBandwidth}
             xScale={xScale}
             xColorScale={xColorScale}
-            focusedSeriesAxisKey={focusedSeriesAxisKey}
+            focusedSeriesAxisKey={focusedAxes.focusedSeriesAxisKey}
             setFocusedSeriesAxisKey={setFocusedSeriesAxisKey}
             focusedXAxisKey={focusedXAxisKey}
             showPlaceholder={showPlaceholder}
@@ -277,21 +277,23 @@ export const BarChartContent = React.memo(
           tickValues={rightAxisTickValues}
           tickFormat={rightAxisTickFormat}
         />
-        <BarChartTooltip
-          xKey={xKey}
-          data={data}
-          stacked={stacked}
-          colorScale={colorScale}
-          xColorScale={xColorScale}
-          isOpen={tooltipOpen}
-          includeThumbnail={includeThumbnail}
-          shouldIncludeThumbnail={shouldIncludeThumbnail || false}
-          barGroup={tooltipData}
-          tooltipLeft={tooltipLeft}
-          tooltipTop={tooltipTop}
-          focusedKey={focusedXAxisKey}
-          focusedSeriesAxisKey={focusedSeriesAxisKey}
-        />
+        {showPlaceholder ? null : (
+          <BarChartTooltip
+            xKey={xKey}
+            data={data}
+            stacked={stacked}
+            colorScale={colorScale}
+            xColorScale={xColorScale}
+            isOpen={tooltipOpen}
+            includeThumbnail={includeThumbnail}
+            shouldIncludeThumbnail={shouldIncludeThumbnail || false}
+            barGroup={tooltipData}
+            tooltipLeft={tooltipLeft}
+            tooltipTop={tooltipTop}
+            focusedKey={focusedXAxisKey}
+            focusedSeriesAxisKey={focusedSeriesAxisKey}
+          />
+        )}
       </div>
     );
   }

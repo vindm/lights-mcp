@@ -1,4 +1,4 @@
-const deepDiffMapper = (function () {
+export const deepDiffMapper = (function () {
   return {
     VALUE_CREATED: 'created',
     VALUE_UPDATED: 'updated',

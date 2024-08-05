@@ -44,28 +44,30 @@ export function MotionAreaPath<Datum>({
 const defaultInitial = { opacity: 0, pathLength: 0 };
 const defaultAnimate = { opacity: 1, pathLength: 1 };
 
-export function MotionPath<Datum>({
-  d,
-  color,
-  strokeWidth,
-  className,
-  opacity = 1,
-  initial = { ...defaultInitial, opacity: 0 },
-  animate = { ...defaultAnimate, opacity },
-  exit = initial,
-  ...restProps
-}) {
+export const MotionPath = (props) => {
+  const {
+    d,
+    color,
+    strokeWidth,
+    className,
+    opacity = 1,
+    initial = { ...defaultInitial, opacity: 0 },
+    animate = { ...defaultAnimate, opacity },
+    exit = initial,
+    ...restProps
+  } = props;
+
   return (
     <motion.path
       d={d}
-      initial={initial}
-      animate={animate}
-      exit={exit}
-      className={classNames(`stroke-${color} transition-stroke duration-300`, className)}
+      initial={{ ...initial, d }}
+      animate={{ ...animate, d }}
+      exit={{ ...exit, d }}
+      className={classNames(`stroke-${color} transition-stroke`, className)}
       strokeWidth={strokeWidth}
       strokeLinecap='round'
       fill='none'
       {...restProps}
     />
   );
-}
+};

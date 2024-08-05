@@ -1,5 +1,6 @@
 import { scaleTime } from '@visx/scale';
-import React, { useContext, useMemo } from 'react';
+import React, { useContext, useDeferredValue, useMemo } from 'react';
+import { useResizableElement } from '#/packages/ui';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { createYScale } from '#/src/components/visualizations/Chart/scale/createYScale';
 import { useAxisScale } from '#/src/components/visualizations/Chart/scale/useAxisScale';
@@ -66,7 +67,7 @@ export const LineChartLayout = React.memo(
       timeBucket
     } = props;
 
-    const { adsAccountId } = useContext(ChartContext);
+    const { adsAccountId, setDisableToolTip } = useContext(ChartContext);
     const { modelFieldsMap } = useModelFields(adsAccountId);
 
     const xKey = xAxisColumns?.[0];
@@ -110,23 +111,39 @@ export const LineChartLayout = React.memo(
     const data: Data[] = showPlaceholder ? normalizedLoadingData : normalizedLoadedData;
 
     const tickWidth = breakdownAxisOrientation === 'vertical' ? 50 : 70;
-    const sidebarWidth = breakdownAxisOrientation === 'vertical' ? Math.max(width / 6, 180) : 0;
+
+    const {
+      ref,
+      width: sidebarWidth,
+      staticWidth: staticSidebarWidth,
+      isResizing,
+      handleHandlerMouseDown
+    } = useResizableElement({
+      generation: 1,
+      minWidth: 81,
+      defaultWidth: breakdownAxisOrientation === 'vertical' ? Math.max(width / 6, 180) : 0,
+      maxWidth: width / 2,
+      storageKey:
+        width > 600 && breakdownAxisOrientation === 'vertical' ? 'line-chart-sidebar-width' : '',
+      onStart: () => setDisableToolTip(true),
+      onEnd: () => setDisableToolTip(false)
+    });
 
     const margin = useMemo(
       () => ({
         top: 54,
         bottom: 30,
         left: 45,
-        right: sidebarWidth
+        right: staticSidebarWidth || 0
       }),
-      [sidebarWidth]
+      [staticSidebarWidth]
     );
 
     const offset = useMemo(
       () => ({
         top: hoveredCircleWidth / 2 + 16,
         right: hoveredCircleWidth / 2,
-        bottom: hoveredCircleWidth / 2,
+        bottom: hoveredCircleWidth / 2 + 16,
         left: hoveredCircleWidth / 2
       }),
       []
@@ -190,7 +207,7 @@ export const LineChartLayout = React.memo(
       tickFormat,
       tickValues
     } = useAxisScale({
-      key: !showPlaceholder && yKey,
+      key: !showPlaceholder ? yKey : '',
       scale: yScaleBySeries[xDomain[0]],
       scaleType,
       relative
@@ -215,6 +232,7 @@ export const LineChartLayout = React.memo(
     return (
       <LineChartContent
         key={`${id}-line-chart-content`}
+        ref={ref}
         id={id}
         data={data}
         keys={keys}
@@ -253,6 +271,9 @@ export const LineChartLayout = React.memo(
         axisScale={axisScale}
         tickFormat={tickFormat}
         tickValues={tickValues}
+        sidebarWidth={sidebarWidth}
+        isSidebarResizing={isResizing}
+        onSidebarHandlerMouseDown={handleHandlerMouseDown}
       />
     );
   }

@@ -1,7 +1,7 @@
+import { UseQueryResult, useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { useQuery, UseQueryResult } from '@tanstack/react-query';
-import type { ContentItemByPublicKey, ContentItemPublicKey } from '#/src/types/ContentItem';
 import httpClient from '#/src/api/backendHttpClient';
+import type { ContentItemByPublicKey, ContentItemPublicKey } from '#/src/types/ContentItem';
 
 export type ContentItemByPublicKeyQueryKey = [string, ContentItemPublicKey | undefined];
 
@@ -13,7 +13,7 @@ export const getContentItemByPublicKeyQueryUrl = (id?: ContentItemPublicKey) =>
   `/content-item/public-key/${id}`;
 
 export const useContentItemByPublicKeyQuery = (
-  key: ContentItemPublicKey
+  key?: ContentItemPublicKey
 ): UseQueryResult<ContentItemByPublicKey> => {
   return useQuery<
     ContentItemByPublicKey,

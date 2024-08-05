@@ -67,7 +67,7 @@ export const buildAreaStackedSeries = (props: {
         return [...acc];
       }
 
-      const d = keys.reduce((acc, okey) => ({ ...acc, [okey]: stack[okey][yKey] }), {});
+      const d = keys.reduce((acc, okey) => ({ ...acc, [okey]: stack[okey]?.[yKey] || 0 }), {});
       const multiplier = relative && yTotalByX[x] ? yScale[x].domain()[1] / yTotalByX[x] : 1;
       const scaledValues = scaleSeries(d, keys, yScale[x], multiplier);
 

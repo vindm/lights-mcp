@@ -1,8 +1,8 @@
 import { scaleBand, scaleLinear } from '@visx/scale';
 import { useMemo } from 'react';
 import {
-  isBottomBarVertical,
-  verticalTextWidth
+  VERTICAL_TEXT_WIDTH,
+  isBottomBarVertical
 } from '#/src/components/visualizations/BarChart/useBottomBarLayout';
 import { calculateDynamicWidth } from '#/src/components/visualizations/BarChart/utils';
 
@@ -54,7 +54,7 @@ export const useXAxis = (props) => {
       return xScale;
     }
 
-    const xMin = Math.max(0, verticalTextWidth - xScale(firstKey) - xBandwidth / 2 - marginLeft);
+    const xMin = Math.max(0, VERTICAL_TEXT_WIDTH - xScale(firstKey) - xBandwidth / 2 - marginLeft);
     const xMax = calculateDynamicWidth(
       data?.length,
       barKeyGroups.length,

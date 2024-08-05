@@ -53,6 +53,8 @@ export const BarChartSeries: React.FC<{
               height={height}
               xBandwidth={xBandwidth}
               yMax={yMax}
+              xMax={width}
+              width={width}
               focusedXAxisKey={focusedXAxisKey}
               hasSelected={Boolean(focusedSeriesAxisKey)}
               showPlaceholder={showPlaceholder}

@@ -11,8 +11,8 @@ import {
   textEllipsis
 } from '#/src/components/visualizations/BarChart/SVGThumbnail';
 import {
-  useBottomBarLayout,
-  verticalTextSize
+  VERTICAL_TEXT_SIZE,
+  useBottomBarLayout
 } from '#/src/components/visualizations/BarChart/useBottomBarLayout';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import {
@@ -79,7 +79,7 @@ export const BarChartSeriesAxisBottom: React.FC<
     }
 
     const labels = ref.current.querySelectorAll<SVGTextElement>(`.${tickLabelClassname}`);
-    const width = isVertical ? verticalTextSize : xBandwidth - (xBandwidth > 100 ? 16 : 8);
+    const width = isVertical ? VERTICAL_TEXT_SIZE : xBandwidth - (xBandwidth > 100 ? 16 : 8);
 
     labels.forEach((elem) => {
       textEllipsis(elem, elem.dataset.title || '', width);

@@ -22,41 +22,54 @@ export const useResizableElement = (props: UseResizableElementProps) => {
     direction = 'left',
     storageKey,
     cookieKey,
-    generation
+    generation,
+    onStart,
+    onEnd
   } = props;
 
   const [storageWidth, setStorageWidth] = useLocalStorage(storageKey || '', null, { generation });
   const cookieWidth = cookie.get(cookieKey || '');
 
+  const saveWidth = useMemo(() => debounce(setStorageWidth, 1000), []);
+
+  const ref = useRef<HTMLElement>(null);
   const [width, setWidth] = useState<number | null>(cookieWidth || storageWidth || defaultWidth);
-  const resizable = useRef(false);
+  const resizable = useRef<number | null>(width);
   const [isResizing, setIsResizing] = useState(false);
+  const [staticWidth, setStaticWidth] = useState<number | null>(width);
+
+  const [offset, setOffset] = useState(0);
 
   const handleWindowMouseMove = useCallback(
     (e: MouseEvent) => {
-      if (!resizable.current) {
+      if (!isResizing) {
         return;
       }
 
       setWidth((previousWidth) => {
-        const newWidth = direction === 'left' ? window.innerWidth - e.clientX : e.clientX;
+        const newWidth = direction === 'left' ? offset - e.clientX : e.clientX;
 
         const isWidthInRange = newWidth >= minWidth && newWidth <= maxWidth;
 
-        return isWidthInRange ? newWidth : previousWidth;
+        const finalWidth = isWidthInRange ? newWidth : previousWidth;
+
+        resizable.current = finalWidth;
+
+        return finalWidth;
       });
     },
-    [direction]
+    [direction, isResizing, offset]
   );
-
-  const handleWindowMouseUp = useCallback(() => {
-    setIsResizing(false);
-    resizable.current = false;
-  }, []);
 
   const handleHandlerMouseDown = useCallback(() => {
     setIsResizing(true);
-    resizable.current = true;
+    setOffset(ref.current?.getBoundingClientRect()[direction === 'left' ? 'right' : 'left'] || 0);
+    onStart?.();
+  }, []);
+
+  const handleWindowMouseUp = useCallback(() => {
+    setIsResizing(false);
+    onEnd?.();
   }, []);
 
   useEffect(() => {
@@ -69,25 +82,35 @@ export const useResizableElement = (props: UseResizableElementProps) => {
       window.removeEventListener('mousemove', handleWindowMouseMove);
       window.removeEventListener('mouseup', handleWindowMouseUp);
     };
-  }, [isResizing]);
-
-  const saveWidth = useMemo(() => debounce(setStorageWidth, 1000), []);
+  }, [isResizing, handleWindowMouseMove, handleWindowMouseUp]);
 
   useEffect(() => {
+    if (staticWidth === null) {
+      return;
+    }
+
     if (storageKey) {
-      saveWidth(width);
+      saveWidth(staticWidth);
     }
     if (cookieKey) {
-      cookie.set(cookieKey, width);
+      cookie.set(cookieKey, staticWidth);
     }
-  }, [width]);
+  }, [staticWidth]);
 
   useEffect(() => {
     setWidth((prev) => Math.min(prev, maxWidth));
   }, [maxWidth]);
 
+  useEffect(() => {
+    if (!isResizing) {
+      setStaticWidth(width);
+    }
+  }, [isResizing, width]);
+
   return {
+    ref,
     width,
+    staticWidth,
     isResizing,
     handleHandlerMouseDown
   };

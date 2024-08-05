@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import React, { useCallback, useContext } from 'react';
+import React, { useCallback, useContext, useMemo } from 'react';
 import { BarGroupOverlay } from '#/src/components/visualizations/BarChart/BarGroupOverlay';
 import { StackedBars } from '#/src/components/visualizations/BarChart/MotionBarStack';
 import { BarGroup, BarStack } from '#/src/components/visualizations/BarChart/series/types';
@@ -16,6 +16,7 @@ export const BarChartSeriesGroup: React.FC<
     barGroup: BarGroup;
     top: number;
     height: number;
+    xMax: number;
     yMax: number;
     xBandwidth: number;
     showPlaceholder?: boolean;
@@ -31,6 +32,7 @@ export const BarChartSeriesGroup: React.FC<
     top = 0,
     height,
     xBandwidth,
+    xMax,
     yMax,
     selected,
     hasSelected,
@@ -47,24 +49,31 @@ export const BarChartSeriesGroup: React.FC<
     [currency, modelFieldsMap]
   );
 
+  const variants = useMemo(
+    () => ({
+      hidden: { y: yMax },
+      visible: { y: 0 }
+    }),
+    [yMax]
+  );
+
   return (
     <g
       {...rest}
-      fill={'red'}
       data-group-key={barGroup.xKey}
       data-group-index={barGroup.index}
       pointerEvents={'all'}
       className={'bar-group bars-group-trigger cursor-pointer'}
     >
       <motion.g
-        initial={{ y: yMax }}
-        animate={{ y: 0 }}
-        exit={{ y: yMax }}
+        exit={'hidden'}
+        initial={'hidden'}
+        animate={'visible'}
+        variants={variants}
         transition={{ duration: 0.5 }}
         className={'group/bars'}
       >
         <BarGroupOverlay
-          key={`${barGroup.index}-overlay`}
           left={barGroup.x0}
           top={0}
           width={xBandwidth}
@@ -112,8 +121,12 @@ export const BarChartSeriesGroup: React.FC<
             return (
               <ChartLabel
                 key={`${normalizeKey(barGroup.xKey)}-${normalizeKey(stack.key)}-label`}
+                className={selected ? 'font-bold' : ''}
                 x={stack.x}
                 y={height - top - stack.height}
+                xMax={xMax}
+                yMin={-top}
+                yMax={height + top}
                 width={stack.width}
                 opacity={opacity}
               >

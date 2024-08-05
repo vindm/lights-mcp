@@ -5,6 +5,7 @@ import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext
 import { AnyYScale } from '#/src/components/visualizations/Chart/types';
 import { axisTickFormat } from '#/src/components/visualizations/LineChart/utils';
 import { useModelFields } from '#/src/hooks/useModelFields';
+import { AxisScaleType } from '#/src/types/AdBreakdownChartSettingsModel';
 import { FieldRenderFormat } from '#/src/types/ModelField';
 import { formatValueShort } from '#/src/utils/format/formatValueShort';
 
@@ -12,7 +13,7 @@ export const useAxisScale = (props: {
   key: string;
   relative: boolean;
   scale: AnyYScale;
-  scaleType: 'linear' | 'log';
+  scaleType: AxisScaleType;
 }) => {
   const { relative, scale, scaleType, key } = props;
   const { adsAccountId, currency } = useContext(ChartContext);
