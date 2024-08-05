@@ -86,7 +86,7 @@ test.describe('Login Tests', () => {
     const signUpUser = await BaseSteps.createUser('signupuser');
     await loginSteps.fillLoginForm(signUpUser.userEmail, signUpUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
-    await loginSteps.waitForMiliseconds(2000);
+    await BaseSteps.waitForMiliseconds(2000);
     await loginSteps.errorShouldBeDisplayed(errors.incorrectUsernameOrPassword);
     await loginSteps.clickOnUIButton(buttons.StartAFreeAccountHere);
     await signUpSteps.shouldHaveH2Label(labels.SignUp);
@@ -138,7 +138,7 @@ test.describe('Login Tests', () => {
       newInviteUser.userEmail
     );
     await settingsAndMembersSteps.openAcceptInviteLink(invitationURL);
-    await settingsAndMembersSteps.waitForMiliseconds(2000);
+    await BaseSteps.waitForMiliseconds(2000);
     await signUpSteps.fillSignUpForm(
       newInviteUser.userEmail,
       newInviteUser.userFirstName + ' ' + newInviteUser.userLastName,
@@ -198,7 +198,7 @@ test.describe('Login Tests', () => {
       inviteUser.userEmail
     );
     await settingsAndMembersSteps.openAcceptInviteLink(invitationURL);
-    await settingsAndMembersSteps.waitForMiliseconds(2000);
+    await BaseSteps.waitForMiliseconds(2000);
     await loginSteps.fillLoginForm(inviteUser.userEmail, inviteUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(false);
@@ -227,7 +227,7 @@ test.describe('Login Tests', () => {
     );
     await settingsAndMembersSteps.clickOnUIButton(buttons.Create);
     await settingsAndMembersSteps.waitUntilLoadingSpinnerIsDisplayed(false);
-    await settingsAndMembersSteps.waitForMiliseconds(2000);
+    await BaseSteps.waitForMiliseconds(2000);
     await settingsAndMembersSteps.workspaceItemShouldBeDisplayed(inviteUser.userWorkspaceName);
     await settingsAndMembersSteps.workspaceItemShouldHaveStatus(
       inviteUser.userWorkspaceName,

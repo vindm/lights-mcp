@@ -55,16 +55,16 @@ export class ReportsSteps extends BaseSteps {
 
   async addFilter(filterType: string, filterCondition: string, filterValue: string) {
     Logger.log(`Adding filter with type '${filterType}', condition '${filterCondition}', and value '${filterValue}'`);
-    await this.waitForMiliseconds(500);
+    await BaseSteps.waitForMiliseconds(500);
     await this.clickOnUIButton(buttons.AddFilter);
-    await this.waitForMiliseconds(500);
+    await BaseSteps.waitForMiliseconds(500);
     if (filterType !== addFilterType.Default) {
       const filterTypeLocator = await this.reportsPage.getDropdownItemLocatorNyName(filterType);
       await this.page.locator(this.reportsPage.selectFilterTypeLocator)
         .hover();
       await this.page.locator(this.reportsPage.selectFilterTypeLocator)
         .click();
-      await this.waitForMiliseconds(500);
+      await BaseSteps.waitForMiliseconds(500);
       await this.page.evaluate((xpath) => {
         const result = document.evaluate(xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
         const element = result.singleNodeValue as HTMLElement;
@@ -74,7 +74,7 @@ export class ReportsSteps extends BaseSteps {
           throw new Error(`Element with XPath ${xpath} not found`);
         }
       }, filterTypeLocator);
-      await this.waitForMiliseconds(500);
+      await BaseSteps.waitForMiliseconds(500);
     }
     if (filterCondition !== addFilterConditions.Default) {
       const filterConditionLocator = await this.reportsPage.getDropdownItemLocatorNyName(filterCondition);
@@ -82,7 +82,7 @@ export class ReportsSteps extends BaseSteps {
         .hover();
       await this.page.locator(this.reportsPage.selectFilterConditionDroprownLocator)
         .click();
-      await this.waitForMiliseconds(500);
+      await BaseSteps.waitForMiliseconds(500);
       await this.page.evaluate((xpath) => {
         const result = document.evaluate(xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
         const element = result.singleNodeValue as HTMLElement;
@@ -92,18 +92,18 @@ export class ReportsSteps extends BaseSteps {
           throw new Error(`Element with XPath ${xpath} not found`);
         }
       }, filterConditionLocator);
-      await this.waitForMiliseconds(500);
+      await BaseSteps.waitForMiliseconds(500);
     }
-    await this.waitForMiliseconds(500);
+    await BaseSteps.waitForMiliseconds(500);
     await this.page.fill(this.reportsPage.filterValueInputFieldLocator, filterValue);
-    await this.waitForMiliseconds(500);
+    await BaseSteps.waitForMiliseconds(500);
     await this.clickOnUIButton(buttons.Apply);
-    await this.waitForMiliseconds(500);  
+    await BaseSteps.waitForMiliseconds(500);  
   }
 
   async deleteFilter(filterType: string, filterCondition: string, filterValue: string) {
     Logger.log(`Deleting filter with type '${filterType}', condition '${filterCondition}', and value '${filterValue}'`);
-    await this.waitForMiliseconds(500);  
+    await BaseSteps.waitForMiliseconds(500);  
     const deleteButtonLocator = await this.reportsPage.getDeleteFilterButtonLocatorByValue(filterType, filterCondition, filterValue);
     await this.page.evaluate((xpath) => {
       const result = document.evaluate(xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
@@ -114,17 +114,17 @@ export class ReportsSteps extends BaseSteps {
         throw new Error(`Element with XPath ${xpath} not found`);
       }
     }, deleteButtonLocator);
-    await this.waitForMiliseconds(500);  
+    await BaseSteps.waitForMiliseconds(500);  
   }
 
   async selectAdAccount(accountName: string) {
     Logger.log(`Selecting ad account '${accountName}'`);
     const dropdownLocator = this.reportsPage.selectAdAccountDropdownLocator;
     const accountItemLocator = await this.reportsPage.getDropdownItemLocatorNyName(accountName);
-    await this.waitForMiliseconds(500);
+    await BaseSteps.waitForMiliseconds(500);
     await this.page.locator(dropdownLocator).hover();
     await this.page.locator(dropdownLocator).click();
-    await this.waitForMiliseconds(500);
+    await BaseSteps.waitForMiliseconds(500);
     await this.page.evaluate((xpath) => {
       const result = document.evaluate(xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
       const element = result.singleNodeValue as HTMLElement;
@@ -134,7 +134,7 @@ export class ReportsSteps extends BaseSteps {
         throw new Error(`Element with XPath ${xpath} not found`);
       }
     }, accountItemLocator);
-    await this.waitForMiliseconds(500);
+    await BaseSteps.waitForMiliseconds(500);
   }
 
   // verifications
