@@ -6,11 +6,11 @@ export class EmailHelper {
   private processedEmails: Set<string>;
 
   constructor() {
-    console.log('Receive email from Mailgun');
     this.processedEmails = new Set();
   }
 
   async fetchEmail(email: string) {
+    Logger.log('Receive email from Mailgun');
     const apiKey = config.mailgunAPIKey;
     const domain = config.mailgunDomain;
     const maxRetries = 5;
