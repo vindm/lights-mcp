@@ -1,6 +1,7 @@
 import { Page } from '@playwright/test';
 import { BaseSteps } from './BaseSteps';
 import { SettingsAndMembersPage } from '../pages/SettingsAndMembersPage';
+import { Logger } from '../utils/logger';
 
 export class SettingsAndMembersSteps extends BaseSteps {
   private settingsAndMembersPage: SettingsAndMembersPage;
@@ -11,12 +12,12 @@ export class SettingsAndMembersSteps extends BaseSteps {
 
   // interractions
   async fillEmailField(userEmail: string) {
-    console.log(`Filling email field with '${userEmail}'`);
+    Logger.log(`Filling email field with '${userEmail}'`);
     await this.page.fill(this.settingsAndMembersPage.emailInputField, userEmail);
   }
 
   async clickOnActionButtonForMember(memberEmail: string) {
-    console.log(`Clicking on action button for member with email '${memberEmail}'`);
+    Logger.log(`Clicking on action button for member with email '${memberEmail}'`);
     const memberItem = this.page.locator(
       await this.settingsAndMembersPage.getMemberItemLocatorByEmail(memberEmail)
     );
@@ -25,7 +26,7 @@ export class SettingsAndMembersSteps extends BaseSteps {
   }
 
   async clickOnActionButtonForWorkspace(workspaceName: string) {
-    console.log(`Clicking on action button for workspace with name '${workspaceName}'`);
+    Logger.log(`Clicking on action button for workspace with name '${workspaceName}'`);
     const memberItem = this.page.locator(
       await this.settingsAndMembersPage.getWorkspaceItemLocatorByName(workspaceName)
     );
@@ -35,7 +36,7 @@ export class SettingsAndMembersSteps extends BaseSteps {
 
   // verifications
   async memberItemShouldBeDisplayed(memberEmail: string, displayed = true) {
-    console.log(`Verifying member item with email '${memberEmail}' should be displayed: ${displayed}`);
+    Logger.log(`Verifying member item with email '${memberEmail}' should be displayed: ${displayed}`);
     if (displayed) {
       await this.page.isVisible(
         await this.settingsAndMembersPage.getMemberItemLocatorByEmail(memberEmail)
@@ -48,7 +49,7 @@ export class SettingsAndMembersSteps extends BaseSteps {
   }
 
   async memberItemShouldHaveStatus(memberEmail: string, status: string) {
-    console.log(`Verifying member item with email '${memberEmail}' should have status '${status}'`);
+    Logger.log(`Verifying member item with email '${memberEmail}' should have status '${status}'`);
     await this.page.isVisible(
       await this.settingsAndMembersPage.getMemberItemLocatorByEmail(memberEmail)
     );
@@ -62,7 +63,7 @@ export class SettingsAndMembersSteps extends BaseSteps {
   }
 
   async workspaceItemShouldBeDisplayed(workspaceName: string, displayed = true) {
-    console.log(`Verifying workspace item with name '${workspaceName}' should be displayed: ${displayed}`);
+    Logger.log(`Verifying workspace item with name '${workspaceName}' should be displayed: ${displayed}`);
     if (displayed) {
       await this.page.isVisible(
         await this.settingsAndMembersPage.getWorkspaceItemLocatorByName(workspaceName)
@@ -75,7 +76,7 @@ export class SettingsAndMembersSteps extends BaseSteps {
   }
 
   async workspaceItemShouldHaveStatus(workspaceName: string, status: string) {
-    console.log(`Verifying workspace item with name '${workspaceName}' should have status '${status}'`);
+    Logger.log(`Verifying workspace item with name '${workspaceName}' should have status '${status}'`);
     await this.page.isVisible(
       await this.settingsAndMembersPage.getWorkspaceItemLocatorByName(workspaceName)
     );

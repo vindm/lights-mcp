@@ -5,7 +5,7 @@ import { config } from '../utils/config';
 import { buttons } from '../utils/enum/buttons';
 import { addFilterConditions } from '../utils/enum/addFilterConditions';
 import { addFilterType } from '../utils/enum/addFilterType';
-import { addAccounts } from '../utils/enum/addAccounts';
+import { Logger } from '../utils/logger';
 
 export class ReportsSteps extends BaseSteps {
   private reportsPage: ReportsPage;
@@ -18,13 +18,13 @@ export class ReportsSteps extends BaseSteps {
   // interractions
 
   async editReportNameAndDescription(newName: string, newDescription: string) {
-    console.log(`Editing report name to '${newName}' and description to '${newDescription}'`);
+    Logger.log(`Editing report name to '${newName}' and description to '${newDescription}'`);
     await this.page.fill(this.reportsPage.reportNameInputFieldLocator, newName);
     await this.page.fill(this.reportsPage.reportDescriptionInputFieldLocator, newDescription);
   }
 
   async getPublishedReportUrl(): Promise<string> {
-    console.log("Getting the published report URL");
+    Logger.log("Getting the published report URL");
     const attributeValue = await this.page
       .locator(this.reportsPage.publishedReportURLLocator)
       .getAttribute('value');
@@ -42,7 +42,7 @@ export class ReportsSteps extends BaseSteps {
   }
 
   async deleteReport(reportName: string) {
-    console.log(`Deleting report with name '${reportName}'`);
+    Logger.log(`Deleting report with name '${reportName}'`);
     await this.page
       .locator(await this.reportsPage.getReportItTableLocatorNyName(reportName))
       .hover();
@@ -54,7 +54,7 @@ export class ReportsSteps extends BaseSteps {
   }
 
   async addFilter(filterType: string, filterCondition: string, filterValue: string) {
-    console.log(`Adding filter with type '${filterType}', condition '${filterCondition}', and value '${filterValue}'`);
+    Logger.log(`Adding filter with type '${filterType}', condition '${filterCondition}', and value '${filterValue}'`);
     await this.waitForMiliseconds(500);
     await this.clickOnUIButton(buttons.AddFilter);
     await this.waitForMiliseconds(500);
@@ -102,7 +102,7 @@ export class ReportsSteps extends BaseSteps {
   }
 
   async deleteFilter(filterType: string, filterCondition: string, filterValue: string) {
-    console.log(`Deleting filter with type '${filterType}', condition '${filterCondition}', and value '${filterValue}'`);
+    Logger.log(`Deleting filter with type '${filterType}', condition '${filterCondition}', and value '${filterValue}'`);
     await this.waitForMiliseconds(500);  
     const deleteButtonLocator = await this.reportsPage.getDeleteFilterButtonLocatorByValue(filterType, filterCondition, filterValue);
     await this.page.evaluate((xpath) => {
@@ -118,7 +118,7 @@ export class ReportsSteps extends BaseSteps {
   }
 
   async selectAdAccount(accountName: string) {
-    console.log(`Selecting ad account '${accountName}'`);
+    Logger.log(`Selecting ad account '${accountName}'`);
     const dropdownLocator = this.reportsPage.selectAdAccountDropdownLocator;
     const accountItemLocator = await this.reportsPage.getDropdownItemLocatorNyName(accountName);
     await this.waitForMiliseconds(500);
@@ -140,7 +140,7 @@ export class ReportsSteps extends BaseSteps {
   // verifications
 
   async reportNameInputFieldShouldBeDisplayed(displayed = true) {
-    console.log(`Checking if report name input field should be displayed: ${displayed}`);
+    Logger.log(`Checking if report name input field should be displayed: ${displayed}`);
     const timeout = config.defaultActionTimeout;
     const delay = 500; // 0.5 seconds
     const locator = this.reportsPage.reportNameInputFieldLocator;
@@ -155,7 +155,7 @@ export class ReportsSteps extends BaseSteps {
   }
 
   async reportShouldBeDisplayedInTable(reportName: string, displayed = true) {
-    console.log(`Checking if report with name '${reportName}' should be displayed in table: ${displayed}`);
+    Logger.log(`Checking if report with name '${reportName}' should be displayed in table: ${displayed}`);
     const timeout = config.defaultActionTimeout;
     const delay = 500; // 0.5 seconds
     const locator = await this.reportsPage.getReportItTableLocatorNyName(reportName);
@@ -173,7 +173,7 @@ export class ReportsSteps extends BaseSteps {
   }
 
   async selectAddAccountDropdownShouldHaveValue(accountName: string) {
-    console.log(`Checking if add account dropdown should have value '${accountName}'`);
+    Logger.log(`Checking if add account dropdown should have value '${accountName}'`);
     const timeout = config.defaultNavigationTimeout;
     const delay = 500;
     for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
@@ -189,7 +189,7 @@ export class ReportsSteps extends BaseSteps {
   }
 
   async filterShouldBeDisplayed(filterType: string, filterCondition: string, filterValue: string, displayed = true) {
-    console.log(`Verifying filter with text '${filterType} ${filterCondition} ${filterValue}' should be displayed: ${displayed}`);
+    Logger.log(`Verifying filter with text '${filterType} ${filterCondition} ${filterValue}' should be displayed: ${displayed}`);
     const timeout = config.defaultActionTimeout;
     const delay = 500;
     const locator = await this.reportsPage.getFilterLocatorByValue(filterType, filterCondition, filterValue);
