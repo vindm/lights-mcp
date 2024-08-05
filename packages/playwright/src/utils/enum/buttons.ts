@@ -21,6 +21,6 @@ export const buttons = {
   Unpublish: 'Unpublish',
   Published: 'Published',
   Publish: 'Publish',
-  SuperAdsAdAccount1: 'SuperAds AdAccount1',
-  SupersideBySuperside: 'Superside by Superside'
+  Apply: 'Apply',
+  AddFilter: 'Add filter',
 };

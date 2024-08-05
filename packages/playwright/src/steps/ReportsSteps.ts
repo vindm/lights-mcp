@@ -1,8 +1,11 @@
-import { Page } from '@playwright/test';
+import { expect, Page } from '@playwright/test';
 import { BaseSteps } from './BaseSteps';
 import { ReportsPage } from '../pages/ReportsPage';
 import { config } from '../utils/config';
 import { buttons } from '../utils/enum/buttons';
+import { addFilterConditions } from '../utils/enum/addFilterConditions';
+import { addFilterType } from '../utils/enum/addFilterType';
+import { Logger } from '../utils/logger';
 
 export class ReportsSteps extends BaseSteps {
   private reportsPage: ReportsPage;
@@ -15,11 +18,13 @@ export class ReportsSteps extends BaseSteps {
   // interractions
 
   async editReportNameAndDescription(newName: string, newDescription: string) {
+    Logger.log(`Editing report name to '${newName}' and description to '${newDescription}'`);
     await this.page.fill(this.reportsPage.reportNameInputFieldLocator, newName);
     await this.page.fill(this.reportsPage.reportDescriptionInputFieldLocator, newDescription);
   }
 
   async getPublishedReportUrl(): Promise<string> {
+    Logger.log("Getting the published report URL");
     const attributeValue = await this.page
       .locator(this.reportsPage.publishedReportURLLocator)
       .getAttribute('value');
@@ -37,6 +42,7 @@ export class ReportsSteps extends BaseSteps {
   }
 
   async deleteReport(reportName: string) {
+    Logger.log(`Deleting report with name '${reportName}'`);
     await this.page
       .locator(await this.reportsPage.getReportItTableLocatorNyName(reportName))
       .hover();
@@ -47,29 +53,155 @@ export class ReportsSteps extends BaseSteps {
     await this.clickOnUIButton(buttons.Delete);
   }
 
+  async addFilter(filterType: string, filterCondition: string, filterValue: string) {
+    Logger.log(`Adding filter with type '${filterType}', condition '${filterCondition}', and value '${filterValue}'`);
+    await BaseSteps.waitForMiliseconds(500);
+    await this.clickOnUIButton(buttons.AddFilter);
+    await BaseSteps.waitForMiliseconds(500);
+    if (filterType !== addFilterType.Default) {
+      const filterTypeLocator = await this.reportsPage.getDropdownItemLocatorNyName(filterType);
+      await this.page.locator(this.reportsPage.selectFilterTypeLocator)
+        .hover();
+      await this.page.locator(this.reportsPage.selectFilterTypeLocator)
+        .click();
+      await BaseSteps.waitForMiliseconds(500);
+      await this.page.evaluate((xpath) => {
+        const result = document.evaluate(xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
+        const element = result.singleNodeValue as HTMLElement;
+        if (element) {
+          element.click();
+        } else {
+          throw new Error(`Element with XPath ${xpath} not found`);
+        }
+      }, filterTypeLocator);
+      await BaseSteps.waitForMiliseconds(500);
+    }
+    if (filterCondition !== addFilterConditions.Default) {
+      const filterConditionLocator = await this.reportsPage.getDropdownItemLocatorNyName(filterCondition);
+      await this.page.locator(this.reportsPage.selectFilterConditionDroprownLocator)
+        .hover();
+      await this.page.locator(this.reportsPage.selectFilterConditionDroprownLocator)
+        .click();
+      await BaseSteps.waitForMiliseconds(500);
+      await this.page.evaluate((xpath) => {
+        const result = document.evaluate(xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
+        const element = result.singleNodeValue as HTMLElement;
+        if (element) {
+          element.click();
+        } else {
+          throw new Error(`Element with XPath ${xpath} not found`);
+        }
+      }, filterConditionLocator);
+      await BaseSteps.waitForMiliseconds(500);
+    }
+    await BaseSteps.waitForMiliseconds(500);
+    await this.page.fill(this.reportsPage.filterValueInputFieldLocator, filterValue);
+    await BaseSteps.waitForMiliseconds(500);
+    await this.clickOnUIButton(buttons.Apply);
+    await BaseSteps.waitForMiliseconds(500);  
+  }
+
+  async deleteFilter(filterType: string, filterCondition: string, filterValue: string) {
+    Logger.log(`Deleting filter with type '${filterType}', condition '${filterCondition}', and value '${filterValue}'`);
+    await BaseSteps.waitForMiliseconds(500);  
+    const deleteButtonLocator = await this.reportsPage.getDeleteFilterButtonLocatorByValue(filterType, filterCondition, filterValue);
+    await this.page.evaluate((xpath) => {
+      const result = document.evaluate(xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
+      const element = result.singleNodeValue as HTMLElement;
+      if (element) {
+        element.click();
+      } else {
+        throw new Error(`Element with XPath ${xpath} not found`);
+      }
+    }, deleteButtonLocator);
+    await BaseSteps.waitForMiliseconds(500);  
+  }
+
+  async selectAdAccount(accountName: string) {
+    Logger.log(`Selecting ad account '${accountName}'`);
+    const dropdownLocator = this.reportsPage.selectAdAccountDropdownLocator;
+    const accountItemLocator = await this.reportsPage.getDropdownItemLocatorNyName(accountName);
+    await BaseSteps.waitForMiliseconds(500);
+    await this.page.locator(dropdownLocator).hover();
+    await this.page.locator(dropdownLocator).click();
+    await BaseSteps.waitForMiliseconds(500);
+    await this.page.evaluate((xpath) => {
+      const result = document.evaluate(xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
+      const element = result.singleNodeValue as HTMLElement;
+      if (element) {
+        element.click();
+      } else {
+        throw new Error(`Element with XPath ${xpath} not found`);
+      }
+    }, accountItemLocator);
+    await BaseSteps.waitForMiliseconds(500);
+  }
+
   // verifications
 
   async reportNameInputFieldShouldBeDisplayed(displayed = true) {
-    if (displayed) {
-      await this.page.isVisible(this.reportsPage.reportNameInputFieldLocator, {
-        timeout: config.defaultActionTimeout
-      });
-    } else {
-      await this.page.isHidden(this.reportsPage.reportNameInputFieldLocator, {
-        timeout: config.defaultActionTimeout
-      });
+    Logger.log(`Checking if report name input field should be displayed: ${displayed}`);
+    const timeout = config.defaultActionTimeout;
+    const delay = 500; // 0.5 seconds
+    const locator = this.reportsPage.reportNameInputFieldLocator;
+    for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
+      const isVisible = await this.page.isVisible(locator);
+      if (isVisible === displayed) {
+        return;
+      }
+      await new Promise(resolve => setTimeout(resolve, delay));
     }
+    throw new Error(`Expected report name input field to be ${displayed ? 'visible' : 'hidden'} within ${timeout / 1000} seconds`);
   }
 
   async reportShouldBeDisplayedInTable(reportName: string, displayed = true) {
-    if (displayed) {
-      await this.page.isVisible(await this.reportsPage.getReportItTableLocatorNyName(reportName), {
-        timeout: config.defaultActionTimeout
-      });
-    } else {
-      await this.page.isHidden(await this.reportsPage.getReportItTableLocatorNyName(reportName), {
-        timeout: config.defaultActionTimeout
-      });
+    Logger.log(`Checking if report with name '${reportName}' should be displayed in table: ${displayed}`);
+    const timeout = config.defaultActionTimeout;
+    const delay = 500; // 0.5 seconds
+    const locator = await this.reportsPage.getReportItTableLocatorNyName(reportName);
+
+    for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
+      const isVisible = await this.page.isVisible(locator);
+
+      if (isVisible === displayed) {
+        return;
+      }
+      await new Promise(resolve => setTimeout(resolve, delay));
     }
+
+    throw new Error(`Expected report with name '${reportName}' to be ${displayed ? 'visible' : 'hidden'} within ${timeout / 1000} seconds`);
+  }
+
+  async selectAddAccountDropdownShouldHaveValue(accountName: string) {
+    Logger.log(`Checking if add account dropdown should have value '${accountName}'`);
+    const timeout = config.defaultNavigationTimeout;
+    const delay = 500;
+    for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
+      const actualAddAccount = await this.page.textContent(this.reportsPage.selectAdAccountDropdownLocator);
+
+      if (actualAddAccount === accountName) {
+        expect(actualAddAccount).toEqual(accountName);
+        return;
+      }
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+    throw new Error(`Expected account name '${accountName}' not found in dropdown within ${timeout / 1000} seconds`);
+  }
+
+  async filterShouldBeDisplayed(filterType: string, filterCondition: string, filterValue: string, displayed = true) {
+    Logger.log(`Verifying filter with text '${filterType} ${filterCondition} ${filterValue}' should be displayed: ${displayed}`);
+    const timeout = config.defaultActionTimeout;
+    const delay = 500;
+    const locator = await this.reportsPage.getFilterLocatorByValue(filterType, filterCondition, filterValue);
+
+    for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
+      const isVisible = await this.page.isVisible(locator);
+
+      if (isVisible === displayed) {
+        return;
+      }
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+    throw new Error(`Expected filter with text '${filterType} ${filterCondition} ${filterValue}' to be ${displayed ? 'visible' : 'hidden'} within ${timeout / 1000} seconds`);
   }
 }
