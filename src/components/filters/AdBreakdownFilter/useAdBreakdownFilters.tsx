@@ -26,11 +26,18 @@ export const getAdBreakdownFiltersDefaultValue = (
   };
 };
 
-export const getDimensionFields = (modelFields?: ModelField[], includeNotVisible?: boolean) => {
+export const getDimensionFields = (
+  modelFields?: ModelField[],
+  opts: { includeNotVisible?: boolean; includeDynamic?: boolean } = {}
+) => {
+  const { includeNotVisible = false, includeDynamic = false } = opts;
+
   return (
     modelFields?.filter(
       (field) =>
-        (includeNotVisible || field.visible) && field.fieldType === ModelFieldType.DIMENSION
+        field.fieldType === ModelFieldType.DIMENSION &&
+        (includeNotVisible || field.visible) &&
+        (includeDynamic || !field.propertyName.startsWith('dynamic'))
     ) || []
   );
 };

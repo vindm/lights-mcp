@@ -19,6 +19,7 @@ export enum AdCreativeAssetType {
   MIXED = 'MIXED',
   ARTICLE = 'ARTICLE',
   AD_INMAIL = 'AD_INMAIL',
+  DYNAMIC_CREATIVE = 'DYNAMIC_CREATIVE',
   POLL = 'POLL',
   UNKNOWN = 'UNKNOWN'
 }

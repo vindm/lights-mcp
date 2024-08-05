@@ -139,12 +139,12 @@ export function createModel(
           modelData,
           modelFieldsMap,
           visualizationType: modelData.config.selectedVisualization,
-          axis: visualizationConfig.breakdownAxis,
+          axis: visualizationConfig?.breakdownAxis,
           axisColumns: [
-            createColumn(breakdown, visualizationConfig.breakdownAxis) as AdBreakdownSpecsColumn,
+            createColumn(breakdown, visualizationConfig?.breakdownAxis) as AdBreakdownSpecsColumn,
             ...(getVisualizationAxisColumns(
               modelData.visualization.columns,
-              visualizationConfig.breakdownAxis
+              visualizationConfig?.breakdownAxis
             ).filter(
               (column) =>
                 column.propertyName !== breakdown &&
