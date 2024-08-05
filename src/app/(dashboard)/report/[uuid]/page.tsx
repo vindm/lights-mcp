@@ -71,13 +71,13 @@ export default async function DashboardReportPage(props: PageProps) {
   if (report) {
     const adsAccountId = report.specs?.config.adsAccountId;
 
-    // redirect to homepage if workspace's and report's adsAccountId do not match
-    if (
-      report.specs?.config &&
-      (!adsAccountId || workspace?.adsAccount.every((acc) => acc.id !== adsAccountId))
-    ) {
-      return redirect('/');
-    }
+    // // redirect to homepage if workspace's and report's adsAccountId do not match
+    // if (
+    //   report.specs?.config &&
+    //   (!adsAccountId || workspace?.adsAccount.every((acc) => acc.id !== adsAccountId))
+    // ) {
+    //   return redirect('/');
+    // }
 
     await Promise.all([
       // model fields
