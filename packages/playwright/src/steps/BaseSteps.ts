@@ -271,7 +271,7 @@ export class BaseSteps {
   async printPreviewURL() {
     Logger.log('Printing preview URL');
     for (let index = 0; index < 10; index++) {
-      console.log(
+      Logger.log(
         '+++++++++++++++++++++++++++++++++++++++ PREVIEW URL ++++++++++++++++++++++++++++++++++++++++++++'
       );
     }

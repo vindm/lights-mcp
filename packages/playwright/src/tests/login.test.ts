@@ -19,12 +19,14 @@ let settingsAndMembersSteps: SettingsAndMembersSteps;
 
 test.describe('Login Tests', () => {
   test.beforeAll(async () => {
+    Logger.log('================================================================');
+    Logger.log(`Starting test file: ${__filename}`);
     loginUser = await BaseSteps.createUser('loginuser');
     inviteUser = await BaseSteps.createUser('inviteuser');
   });
 
   test.beforeEach(async ({ page }) => {
-    Logger.log('Before each test in the login test');
+    Logger.log('++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++');
     loginSteps = new LoginSteps(page);
     signUpSteps = new SignUpSteps(page);
     settingsAndMembersSteps = new SettingsAndMembersSteps(page);
@@ -32,11 +34,12 @@ test.describe('Login Tests', () => {
   });
 
   test.afterEach(async () => {
-    Logger.log('After each test in the login test');
+    Logger.log('++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++');
   });
 
   test.afterAll(async () => {
-    Logger.log('After all tests in the login test');
+    Logger.log(`Ending test file: ${__filename}`);
+    Logger.log('================================================================');
     Logger.printLogs();
     Logger.clearLogs();
   });

@@ -18,23 +18,25 @@ let reportsSteps: ReportsSteps;
 
 test.describe('Reports Tests', () => {
   test.beforeAll(async () => {
+    Logger.log('================================================================');
     Logger.log(`Starting test file: ${__filename}`);
     devReportsUser = await BaseSteps.createUser('devReportUser');
   });
 
   test.beforeEach(async ({ page }) => {
-    Logger.log('Before each test in the reports test');
+    Logger.log('++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++');
     loginSteps = new LoginSteps(page);
     reportsSteps = new ReportsSteps(page);
     await page.goto(config.previewURL);
   });
 
   test.afterEach(async () => {
-    Logger.log('After each test in the reports test');
+    Logger.log('++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++');
   });
 
   test.afterAll(async () => {
     Logger.log(`Ending test file: ${__filename}`);
+    Logger.log('================================================================');
     Logger.printLogs();
     Logger.clearLogs();
   });
