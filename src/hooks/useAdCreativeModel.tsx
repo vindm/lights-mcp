@@ -51,7 +51,9 @@ const createAdCreativeModelSpecs = (
       ...getMeasurementFields(modelFields)
         .filter((field) => assetType !== AdCreativeAssetType.VIDEO || field.groupName !== 'Video')
         .map((field) => createBaseColumn(field.propertyName)),
-      ...getDimensionFields(modelFields).map((field) => createBaseColumn(field.propertyName))
+      ...getDimensionFields(modelFields, {
+        includeDynamic: assetType === AdCreativeAssetType.DYNAMIC_CREATIVE
+      }).map((field) => createBaseColumn(field.propertyName))
     ] as AdBreakdownSpecsColumn[]
   });
 
