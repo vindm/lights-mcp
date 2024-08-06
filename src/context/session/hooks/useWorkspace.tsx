@@ -5,12 +5,16 @@ import { SessionContext } from '#/src/context/session/SessionContext';
 import { getWorkspaceQueryKey, useWorkspaceQuery } from '#/src/queries/useWorkspaceQuery';
 import type { Workspace } from '#/src/types/Workspace';
 
-const useWorkspace = (): [Workspace | null | undefined, (workspace: Workspace | null) => void] => {
+const useWorkspace = (): [
+  Workspace | null | undefined,
+  (workspace: Workspace | null) => void,
+  boolean
+] => {
   const context = React.useContext(SessionContext);
   const queryClient = useQueryClient();
 
   const { workspaceId, setWorkspaceId } = context;
-  const { data: workspace } = useWorkspaceQuery(workspaceId);
+  const { data: workspace, isLoading } = useWorkspaceQuery(workspaceId);
 
   const setWorkspace = useCallback((workspace: Workspace | null) => {
     if (workspace) {
@@ -24,7 +28,7 @@ const useWorkspace = (): [Workspace | null | undefined, (workspace: Workspace | 
     throw new Error('useWorkspace must be used within a SessionProvider');
   }
 
-  return [workspace, setWorkspace];
+  return [workspace, setWorkspace, isLoading];
 };
 
 export const useWorkspaceId = (): Workspace['id'] => {

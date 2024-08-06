@@ -14,10 +14,8 @@ import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useContentItems } from '#/src/hooks/useContentItems';
 
 export default function DashboardHome() {
-  const workspace = useWorkspace()[0];
+  const [workspace, , isLoading] = useWorkspace();
   const data = workspace?.adsAccount;
-
-  const isLoading = !data?.length;
 
   return (
     <div
