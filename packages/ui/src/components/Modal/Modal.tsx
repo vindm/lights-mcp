@@ -36,7 +36,7 @@ export const Modal: React.FC<ModalProps> = (props) => {
       <ModalContainer size={size} wFull={wFull} hFull={hFull} animate={animate} position={position}>
         <ModalDialog position={position} overflowHidden={overflowHidden}>
           {({ close }) => (
-            <ModelContent {...rest} close={close} size={size}>
+            <ModelContent {...rest} overflowHidden={overflowHidden} close={close} size={size}>
               {children}
             </ModelContent>
           )}
