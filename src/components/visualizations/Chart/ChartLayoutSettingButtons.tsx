@@ -14,7 +14,7 @@ export const ChartLayoutSettingButtons: React.FC<{
   const { view, setView, selectedChartType, withSettings } = props;
 
   return (
-    <div className={'flex items-center gap-x-2'}>
+    <div className={'flex items-center gap-x-2'} data-userflow-id={'change-vizualization'}>
       {withSettings ? (
         <Skeleton active={!selectedChartType}>
           <Button

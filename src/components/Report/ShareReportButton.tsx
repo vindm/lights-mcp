@@ -47,6 +47,7 @@ export const ShareReportButton: React.FC<ShareReportButtonProps> = ({ report }) 
       placement={'bottom end'}
       withChevron
       label={report?.published ? 'Published' : 'Unpublished'}
+      buttonProps={{ 'data-userflow-id': 'share-report' }}
     >
       {!report?.published && (
         <div className='p-4 flex flex-col justify-start items-start'>
