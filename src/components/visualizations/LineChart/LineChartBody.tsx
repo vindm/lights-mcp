@@ -1,7 +1,8 @@
 import { Line } from '@visx/shape';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import React, { useCallback, useContext } from 'react';
 import { classNames } from '#/packages/ui';
+import { TEXT_SIZE } from '#/src/components/visualizations/BarChart/useBottomBarLayout';
 import { getFieldLabel } from '#/src/components/visualizations/BarChart/utils';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartLabel } from '#/src/components/visualizations/Chart/ChartLabel';
@@ -25,6 +26,7 @@ export const LineChartBody = React.memo(
         offset: OffsetConfig;
         width: number;
         height: number;
+        xBandwidth: number;
         stacked?: boolean;
         tooltipData?: TooltipData;
       }
@@ -38,6 +40,7 @@ export const LineChartBody = React.memo(
       height,
       focusedKey,
       colorScale,
+      xBandwidth,
       stacked,
       tooltipData,
       series,
@@ -103,6 +106,7 @@ export const LineChartBody = React.memo(
           height={height}
           offset={offset}
           xKey={xKey}
+          xBandwidth={xBandwidth}
           series={series}
           scales={scales}
           ancestors={ancestors}
@@ -149,6 +153,7 @@ const Cursor: React.FC<{
 const Labels: React.FC<
   SeriesConfig<number> & {
     xKey?: string;
+    xBandwidth: number;
     focusedYKey?: string | null;
     focusedXKey?: string | null;
     width: number;
@@ -157,39 +162,76 @@ const Labels: React.FC<
     getPointLabel: (datum: Datum) => string | number;
   }
 > = React.memo((props) => {
-  const { series, scales, xKey, focusedYKey, focusedXKey, width, height, offset, getPointLabel } =
-    props;
+  const {
+    series,
+    scales,
+    xKey,
+    xBandwidth,
+    focusedYKey,
+    focusedXKey,
+    width,
+    height,
+    offset,
+    getPointLabel
+  } = props;
 
-  return series.map((s) => {
-    return s.map((datum, index) => {
-      const x = scales.x(datum as Datum);
-      const y = scales.y(datum as Datum);
+  const focusedIndex = series[0]?.findIndex((datum) => xKey && focusedXKey === datum?.[xKey]);
+  let lastLabel = null;
 
-      const xFocused = Boolean(xKey && focusedXKey === datum?.[xKey]);
-      const yFocused = focusedYKey === s.key;
+  return (
+    <AnimatePresence>
+      {series.map((s) => {
+        const data = s.map((datum) => ({
+          x: scales.x(datum as Datum),
+          y: scales.y(datum as Datum)
+        }));
 
-      const label = getPointLabel(datum);
+        return s.map((datum, index) => {
+          const { x, y } = data[index];
+          const { y: prevY } = lastLabel || {};
 
-      return (
-        <React.Fragment key={`${normalizeKey(s.key)}-${normalizeKey(datum?.[xKey])}-group`}>
-          <ChartLabel
-            x={x}
-            y={y - 6}
-            width={0}
-            yMin={-(offset?.top || 0)}
-            xMax={width}
-            yMax={height}
-            opacity={yFocused ? 1 : 0}
-            className={xFocused ? 'font-bold' : ''}
-            delay={!yFocused || xFocused ? 0.3 : 0.6}
-          >
-            {label}
-          </ChartLabel>
-          <Circle x={x} y={y} xFocused={xFocused} yFocused={yFocused} />
-        </React.Fragment>
-      );
-    });
-  });
+          const xFocused = Boolean(xKey && focusedXKey === datum?.[xKey]);
+          const yFocused = focusedYKey === s.key;
+
+          const withoutLabel =
+            (!xFocused || !yFocused) &&
+            xBandwidth <= 50 &&
+            (index - focusedIndex) % Math.ceil(25 / xBandwidth) !== 0;
+
+          const label = !withoutLabel && getPointLabel(datum);
+
+          const side = prevY && y > prevY && y - prevY < 18 ? 'bottom' : 'top';
+          const yOffset = side === 'bottom' ? TEXT_SIZE + 10 : -6;
+
+          lastLabel = {
+            y: y + yOffset
+          };
+
+          return (
+            <React.Fragment key={`${normalizeKey(s.key)}-${normalizeKey(datum?.[xKey])}-group`}>
+              {label ? (
+                <ChartLabel
+                  x={x}
+                  y={y + yOffset}
+                  width={0}
+                  yMin={-(offset?.top || 0)}
+                  xMax={width}
+                  yMax={height}
+                  opacity={yFocused ? 1 : 0}
+                  className={xFocused ? 'font-bold' : ''}
+                  delay={!yFocused || xFocused ? 0.3 : 0.6}
+                  pointerEvents={'none'}
+                >
+                  {label}
+                </ChartLabel>
+              ) : null}
+              <Circle x={x} y={y} xFocused={xFocused} yFocused={yFocused} />
+            </React.Fragment>
+          );
+        });
+      })}
+    </AnimatePresence>
+  );
 });
 
 const Circle: React.FC<{
@@ -208,6 +250,7 @@ const Circle: React.FC<{
         fill={'white'}
         stroke={'black'}
         strokeWidth={1}
+        pointerEvents={'none'}
         initial={{ r: 0 }}
         animate={{ r: yFocused ? (xFocused ? 6 : 3) : 0 }}
         exit={{
@@ -221,10 +264,11 @@ const Circle: React.FC<{
         cy={y}
         strokeWidth={1}
         className={`fill-primary-5 stroke-black/50`}
+        pointerEvents={'none'}
         initial={{ r: 0 }}
         animate={{
-          r: yFocused ? (xFocused ? 3 : 0) : 0,
-          strokeWidth: yFocused ? (xFocused ? 1 : 0) : 0
+          r: yFocused && xFocused ? 3 : 0,
+          strokeWidth: yFocused && xFocused ? 1 : 0
         }}
         exit={{
           r: 0,

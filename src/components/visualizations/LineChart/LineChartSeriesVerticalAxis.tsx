@@ -24,6 +24,7 @@ export const LineChartSeriesVerticalAxis: React.FC<
     includeThumbnail: boolean;
     isResizing: boolean;
     colorScale: ColorScale;
+    xBandwidth: number;
     focusedKey: string | null;
     setFocusedKey(focusedKey?: string | null): void;
     onHandlerMouseDown(e: React.SyntheticEvent): void;
@@ -154,14 +155,14 @@ const Resizer = (props) => {
 
 export const LineChartSeriesVerticalAxisTick: React.FC<{
   data: AdBreakdownResult['result'];
-  focused?: boolean;
   dataKey: string;
+  colorScale: ColorScale;
+  showPlaceholder: boolean;
   breakdown: Breakdown | null;
   breakdownField?: ModelField | null;
-  showPlaceholder: boolean;
   includeThumbnail: boolean;
-  colorScale: ColorScale;
   colorOpacity?: number;
+  focused?: boolean;
   className?: string;
 }> = React.memo((props) => {
   const {

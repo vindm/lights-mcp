@@ -100,6 +100,7 @@ export function useAdBreakdownResultQuery(
           return res;
         });
     },
+    retry: 5,
     refetchInterval: opts?.refetchInterval || 300000,
     refetchOnWindowFocus: opts?.refetchOnWindowFocus
   });
