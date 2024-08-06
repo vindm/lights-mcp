@@ -14,6 +14,7 @@ export type DropdownButtonProps = ButtonProps & {
   ToggleIcon?: React.FC<any>;
   onClick?: () => void;
   onOpen?: (isOpen: boolean) => void;
+  'data-userflow-id'?: string;
 };
 
 export const DropdownButton = React.forwardRef<HTMLButtonElement, DropdownButtonProps>(

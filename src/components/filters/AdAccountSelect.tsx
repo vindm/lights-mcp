@@ -39,6 +39,7 @@ export const AdAccountSelect: React.FC<
       withSearch={accountOptions?.length > 10}
       searchPlaceholder={'Search by name or id...'}
       emptyList={'No ad accounts found'}
+      buttonProps={{ 'data-userflow-id': 'ad-accounts-select' }}
       {...rest}
     />
   );

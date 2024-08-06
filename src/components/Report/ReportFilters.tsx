@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState, useTransition } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { MenuKey, Skeleton } from '#/packages/ui';
 import { AdAccountSelect } from '#/src/components/filters/AdAccountSelect';
 import {
@@ -62,6 +62,7 @@ export const ReportFilters: React.FC<{
           value={state.breakdown}
           adsAccountId={modelValue.config.adsAccountId}
           onChange={handleBreakdownChange}
+          buttonProps={{ 'data-userflow-id': 'group-by' }}
         />
       </Skeleton>
 
