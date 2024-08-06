@@ -108,7 +108,7 @@ export const Menu: React.FC<MenuProps> = (props) => {
                       sectionClassName,
                       group.className,
                       i === firstNonHiddenGroupIndex ? '' : 'border-t border-gray-100',
-                      i === firstNonHiddenGroupIndex ? 'pt-2' : '',
+                      i === firstNonHiddenGroupIndex ? 'pt-2 [&>header]:mt-0' : '',
                       i === lastNonHiddenGroupIndex ? 'pb-2' : ''
                     )}
                   />

@@ -86,7 +86,7 @@ export const ChartLayout: React.FC<ChartLayoutProps> = (props) => {
   const noColumns =
     selectedChartType && !isProcessing && !isLoading && !isDataLoading && noSelectedColumns;
 
-  const isFilteredOut =
+  const noResults =
     (isDataEmpty || isEmpty) && !isProcessing && !isDataLoading && isEmpty && !isLoading;
 
   const isImporting =
@@ -136,7 +136,7 @@ export const ChartLayout: React.FC<ChartLayoutProps> = (props) => {
               <ChartNotReady percentage={dataSyncPercentage} onReady={setIsImportAnimationReady} />
             ) : isDataError ? (
               <Failed />
-            ) : isFilteredOut ? (
+            ) : noResults ? (
               <FilteredOut />
             ) : noColumns ? (
               <NoColumnsSelected />

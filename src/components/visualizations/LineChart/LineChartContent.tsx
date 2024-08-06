@@ -115,7 +115,7 @@ export const LineChartContent = memo(
       const { disableToolTip } = useContext(ChartContext);
 
       const focusedAxes = useVisualizationFocusedAxesState();
-      const focusedSeriesAxisKey = useDeferredValue(focusedAxes.focusedSeriesAxisKey);
+      const focusedSeriesAxisKey = focusedAxes.focusedSeriesAxisKey;
       const setFocusedSeriesAxisKey = useCallback(
         (focusedKey: string | null) =>
           focusedAxes.setAxisFocusedKey(AxisAssignment.SERIES, focusedKey),

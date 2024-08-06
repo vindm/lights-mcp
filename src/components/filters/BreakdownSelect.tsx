@@ -41,25 +41,27 @@ export const BreakdownSelect = (
         ) : menuSectionHeaderComponentProps.group === ModelFieldType.CUSTOM_DIMENSION ? (
           <MenuSectionHeader
             group={
-              <div className={'flex items-center gap-x-2 justify-between'}>
-                <div className={'flex items-center gap-x-2 '}>
+              <div className={'flex flex-1 items-center gap-x-2 w-full'}>
+                <div className={'flex flex-1 items-center gap-x-2 '}>
                   <CubeIcon className={'w-3.5 h-3.5'} />
                   <span>Custom dimensions</span>
                 </div>
-                <div>
-                  <NavButton
-                    size={'xs'}
-                    color={'neutral'}
-                    weight={'ghost'}
-                    noBorder
-                    flex
-                    wFull
-                    justify={'between'}
-                    target={'_blank'}
-                    to={`/settings/custom-dimensions?from=${pathName}`}
-                    icon={Cog6ToothIcon}
-                  />
-                </div>
+                <NavButton
+                  size={'xs'}
+                  color={'neutral'}
+                  weight={'inline'}
+                  className={'p-0 '}
+                  noBorder
+                  tip={{
+                    content: 'Manage custom dimensions',
+                    positionStrategy: 'fixed',
+                    place: 'right'
+                  }}
+                  justify={'between'}
+                  target={'_blank'}
+                  to={`/settings/custom-dimensions?from=${pathName}`}
+                  icon={Cog6ToothIcon}
+                />
               </div>
             }
           />

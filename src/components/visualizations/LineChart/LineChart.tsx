@@ -48,7 +48,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
   } = useVisualizationData({
     model,
     publicMode,
-    disabled: isDataEmpty || isDataError,
+    disabled: !isDataLoading && (isDataEmpty || isDataError),
     selectedColumns: initialSelectedColumns
   });
 

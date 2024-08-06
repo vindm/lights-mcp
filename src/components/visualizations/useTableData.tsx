@@ -26,7 +26,7 @@ export const useTableData = (props: {
 
   const prevData = useRef<AdBreakdownResult | undefined>(undefined);
 
-  const { data, isLoading, isWaiting, isError } = useAdBreakdownResultQuery(
+  const { data, isNew, isLoading, isWaiting, isError } = useAdBreakdownResultQuery(
     model,
     ChartType.TABLE,
     {
@@ -70,7 +70,7 @@ export const useTableData = (props: {
       lastResponseItems.current = nextSelectedRows?.join(' | ');
       model.setSelectedRows(nextSelectedRows);
     }
-  }, [data, model.modelData.pagination.pageNumber]);
+  }, [data, model.modelData.pagination.pageNumber, isError, isLoading, isWaiting]);
 
   return {
     data,

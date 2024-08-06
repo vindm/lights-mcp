@@ -99,13 +99,12 @@ export const useVisualizationData = (props: {
     model,
     type = model.modelData.config.selectedVisualization,
     publicMode,
-    disabled
+    disabled = false
   } = props;
 
   const [state, setState] = useState<VisualizationState>(() => getState(model, type));
   const [data, setData] = useState<AdBreakdownResult['result']>(EMPTY_DATA);
   const [selectedColumns, setSelectedColumns] = useState(initialSelectedColumns);
-  const [isProcessing, setIsProcessing] = useState<boolean>(!disabled);
 
   const adsAccount = useWorkspaceAdsAccount(state.adsAccountId);
   const { modelFieldsMap } = useModelFields(state.adsAccountId);
@@ -122,6 +121,7 @@ export const useVisualizationData = (props: {
     refetchInterval: !prevDataRef.current || prevDataRef.current.completed ? undefined : 10000,
     public: publicMode
   });
+  const [isProcessing, setIsProcessing] = useState<boolean>(!disabled && !loadedData);
 
   const isFinalLoading = enabled ? isDataLoading : isInitialLoading;
   const isEmpty = !prevDataRef?.current?.result?.length;

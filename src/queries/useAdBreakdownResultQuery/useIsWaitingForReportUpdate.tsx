@@ -1,18 +1,20 @@
 import isEqual from 'lodash.isequal';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
 
 export const useIsWaitingForReportUpdate = (props) => {
   const { report, modelData, enabled, isPublic, onFiltersChange } = props;
 
-  const lastFilters = useRef<AdBreakdownSpecsFilter[] | undefined>(report?.specs?.config?.filters);
   const lastUpdatedAt = useRef<number | undefined>(report?.updatedAt);
 
-  const isFiltersChanged = useMemo(
-    () => enabled && !isEqual(modelData.config.filters, lastFilters.current),
-    [enabled, modelData.config.filters, lastFilters.current]
+  const [lastFilters, setLastFilters] = useState<AdBreakdownSpecsFilter[] | undefined>(
+    report?.specs?.config?.filters
   );
+
+  const isFiltersChanged = useMemo(() => {
+    return enabled && !isEqual(modelData.config.filters || [], lastFilters || []);
+  }, [enabled, modelData.config.filters, lastFilters]);
 
   const isWaitingForReportUpdate =
     !isPublic && isFiltersChanged && lastUpdatedAt.current === report?.updatedAt;
@@ -21,10 +23,9 @@ export const useIsWaitingForReportUpdate = (props) => {
 
   useEffect(() => {
     lastUpdatedAt.current = report?.updatedAt;
-
-    if (enabled !== false && !isEqual(lastFilters.current, report?.specs?.config?.filters)) {
-      lastFilters.current = report?.specs?.config?.filters;
-      onFiltersChange?.(lastFilters.current);
+    if (enabled !== false && !isEqual(lastFilters || [], report?.specs?.config?.filters || [])) {
+      setLastFilters(report?.specs?.config?.filters);
+      onFiltersChange?.(lastFilters);
     }
   }, [report?.updatedAt, onFiltersChange]);
 

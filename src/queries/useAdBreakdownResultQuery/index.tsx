@@ -1,6 +1,6 @@
 import { UseQueryResult, useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { objectHash } from '#/packages/ui';
 import httpClient from '#/src/api/backendHttpClient';
 import { compileRequestParams } from '#/src/hooks/AdBreakdownModel/utils/compileRequestParams';
@@ -51,9 +51,9 @@ export function useAdBreakdownResultQuery(
     modelData,
     enabled: opts?.enabled,
     isPublic: opts?.public,
-    onFiltersChange: () => {
+    onFiltersChange: useCallback(() => {
       setIsFiltersApplying(true);
-    }
+    }, [])
   });
 
   const enabled =
@@ -68,12 +68,12 @@ export function useAdBreakdownResultQuery(
   );
 
   const queryKey = useMemo(() => {
-    const reportFiltersHash = String(objectHash(report?.specs.config.filters));
+    const reportFiltersHash = String(objectHash(report?.specs?.config?.filters));
 
     return opts?.public
       ? getAdBreakdownResultQueryKeyByPublicKey(id, requestData, reportFiltersHash)
       : getAdBreakdownResultQueryKey(id, requestData, reportFiltersHash);
-  }, [opts?.public, id, requestData, report?.specs.config.filters]);
+  }, [opts?.public, id, requestData, report?.specs?.config?.filters]);
 
   const query = useQuery<
     AdBreakdownResult,
@@ -119,6 +119,7 @@ export function useAdBreakdownResultQuery(
   return {
     ...query,
     data: query.data || (opts?.keepPreviousData ? lastData.current : undefined),
+    isNew: !report?.specs,
     isWaiting: Boolean(needToWaitForReportUpdate && (isWaitingForReportUpdate || isFiltersApplying))
   };
 }
