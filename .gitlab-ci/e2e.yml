@@ -4,11 +4,15 @@ E2E Test:
   needs: ["deploy_preview"]
 
   script:
-    - cd packages/playwright
-    - yarn install
-    - export PREVIEW_URL="https://superads-$CI_COMMIT_REF_SLUG.superside.dev"
-    - echo "PREVIEW_URL=$PREVIEW_URL" >> .env
-    - yarn playwright test --reporter=html
+    - |
+      cd packages/playwright
+      git config --global user.email mr-bot
+      git config --global user.name mr-bot@superads.ai
+      git pull origin $CI_DEFAULT_BRANCH --rebase
+      yarn install --immutable
+      export PREVIEW_URL="https://superads-$CI_COMMIT_REF_SLUG.superside.dev"
+      echo "PREVIEW_URL=$PREVIEW_URL" >> .env
+      yarn playwright test --reporter=html
 
   tags:
     - cicd
@@ -19,10 +23,14 @@ E2E Test:
     MAILGUN_API_KEY: $MAILGUN_API_KEY
 
   artifacts:
-    when: always
     paths:
       - packages/playwright/playwright-report
     expire_in: 1 week
+
+  after_script:
+    - |
+      REPORT_URL="$CI_JOB_URL/artifacts/file/packages/playwright/playwright-report/index.html"
+      echo "Playwright report is available at: $REPORT_URL"
 
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_COMMIT_REF_SLUG !~ /^(main)$/'
