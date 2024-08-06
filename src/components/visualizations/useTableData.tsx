@@ -16,17 +16,20 @@ export const useTableData = (props: {
 }) => {
   const { model, disabled, defaultSelectedCount = DEFAULT_SELECTED_ITEMS_COUNT } = props;
 
-  const selectedRows = model.modelData.config?.selectedRows;
+  const config = model.modelData.config;
+  const pageNumber = model.modelData.pagination.pageNumber;
+
+  const selectedRows = config?.selectedRows;
   const lastResponseItems = useRef<string>(selectedRows?.join(' | ') || '');
 
   const selectedRowsLimit = Infinity;
-  const selectedVisualization = model.modelData.config?.selectedVisualization;
+  const selectedVisualization = config?.selectedVisualization;
   const selectedColumnsLimit =
     visualizationsConfig[selectedVisualization].axes[AxisAssignment.Y].max ?? Infinity;
 
   const prevData = useRef<AdBreakdownResult | undefined>(undefined);
 
-  const { data, isNew, isLoading, isWaiting, isError } = useAdBreakdownResultQuery(
+  const { data, isLoading, isWaiting, isError } = useAdBreakdownResultQuery(
     model,
     ChartType.TABLE,
     {
@@ -38,12 +41,7 @@ export const useTableData = (props: {
   );
 
   useEffect(() => {
-    if (
-      isLoading ||
-      isWaiting ||
-      (!data && !isError) ||
-      (model.modelData.pagination.pageNumber || 0) > 0
-    ) {
+    if (isLoading || isWaiting || (!data && !isError) || (pageNumber || 0) > 0) {
       return;
     }
 
@@ -60,8 +58,8 @@ export const useTableData = (props: {
 
     const nextSelectedRows = getSelectedRows(
       data?.result || [],
-      model.modelData.config.breakdown,
-      model.modelData.config.sort[0],
+      config?.breakdown,
+      config?.sort[0],
       defaultSelectedCount,
       lastResponseItems
     );
@@ -70,7 +68,7 @@ export const useTableData = (props: {
       lastResponseItems.current = nextSelectedRows?.join(' | ');
       model.setSelectedRows(nextSelectedRows);
     }
-  }, [data, model.modelData.pagination.pageNumber, isError, isLoading, isWaiting]);
+  }, [data, pageNumber, isError, isLoading, isWaiting]);
 
   return {
     data,
