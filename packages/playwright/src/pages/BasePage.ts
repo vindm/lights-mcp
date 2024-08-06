@@ -18,8 +18,6 @@ export class BasePage {
     or text()="${loadingSpinnerValues.Redirecting}"
   ]`;
 
-
-
   public h1labelLocator = 'h1';
   public h2labelLocator = 'h2';
   public emailInputField = '#email';
