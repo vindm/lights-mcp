@@ -15,7 +15,7 @@ interface AnalyticsClient extends AnalyticsBrowser {
   identifyUser: (userAttributes: FetchUserAttributesOutput) => Promise<any>;
 }
 
-const AnalyticsContext = createContext<AnalyticsClient>(undefined!);
+const AnalyticsContext = createContext<AnalyticsClient | undefined>(undefined);
 
 type Props = {
   writeKey: string | undefined;
@@ -74,17 +74,10 @@ export const AnalyticsProvider = ({ children, writeKey }: Props) => {
 
   useEffect(() => {
     (async function () {
-      // set authentication header
-      //userflow.init(process.env.NEXT_PUBLIC_USERFLOW_TOKEN);
       try {
         const userAttributes = await fetchUserAttributes();
 
         await analytics.identifyUser(userAttributes);
-
-        //userflow.identify(userAttributes.sub, {
-        //  name: [userAttributes.given_name, userAttributes.family_name].join(' '),
-        //  email: userAttributes.email
-        //});
       } catch (e) {
         console.log(e);
       }

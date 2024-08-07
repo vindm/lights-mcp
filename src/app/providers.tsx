@@ -9,6 +9,7 @@ import { ToastProvider } from '#/packages/ui';
 import { AnalyticsProvider } from '#/src/app/analytics';
 import amplifyConfig from '#/src/config/amplifyConfig';
 import { SessionProvider, SessionProviderProps } from '#/src/context/session/SessionContext';
+import { UserflowProvider } from '#/src/context/userflow';
 import { getQueryClient } from '#/src/utils/getQueryClient';
 
 Amplify.configure(amplifyConfig, { ssr: true });
@@ -56,7 +57,9 @@ export default function Providers(props: {
       <QueryClientProvider client={queryClient}>
         <SessionProvider session={session}>
           <AnalyticsProvider writeKey={process.env.NEXT_PUBLIC_SEGMENT_WRITE_KEY}>
-            <ToastProvider>{children}</ToastProvider>
+            <UserflowProvider>
+              <ToastProvider>{children}</ToastProvider>
+            </UserflowProvider>
           </AnalyticsProvider>
         </SessionProvider>
       </QueryClientProvider>
