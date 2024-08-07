@@ -463,7 +463,6 @@ const TableBody = React.memo(
                     width={width}
                     isLastRow={isLastRow}
                     className={classNames(
-                      'select-none',
                       clusterClassNames[cluster],
                       isFirstCell &&
                         getAxisFocusedKey?.(AxisAssignment.SERIES) === cell.row.original[breakdown]
@@ -514,7 +513,7 @@ const TableBody = React.memo(
                         {includeThumbnail ? (
                           <Thumbnail
                             key={row.original.thumbnailUrl}
-                            className={'w-12 h-12 mr-2 my-2 rounded'}
+                            className={'w-12 h-12 mr-2 my-2 rounded select-none'}
                             src={row.original.thumbnailUrl}
                             width={48}
                             height={48}
