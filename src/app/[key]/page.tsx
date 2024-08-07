@@ -89,7 +89,7 @@ export default async function PublicReportPage(props: PageProps) {
     await Promise.all([
       // model fields
       adAccount &&
-        queryClient.prefetchQuery<ModelField[], DefaultError, ModelField[], ModelFieldsQueryKey>({
+        queryClient.fetchQuery<ModelField[], DefaultError, ModelField[], ModelFieldsQueryKey>({
           queryKey: getModelFieldsQueryKey(adAccount.id),
           queryFn: ({ queryKey }) =>
             serverFetch(getModelFieldsQueryUrl(queryKey[1]), {

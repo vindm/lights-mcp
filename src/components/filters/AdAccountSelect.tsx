@@ -34,12 +34,14 @@ export const AdAccountSelect: React.FC<
 
   return (
     <Select
-      buttonProps={{ 'data-testid': 'select-ad-account-dropdown' }}
+      buttonProps={{
+        'data-testid': 'select-ad-account-dropdown',
+        'data-userflow-id': 'ad-accounts-select'
+      }}
       options={accountOptions}
       withSearch={accountOptions?.length > 10}
       searchPlaceholder={'Search by name or id...'}
       emptyList={'No ad accounts found'}
-      buttonProps={{ 'data-userflow-id': 'ad-accounts-select' }}
       {...rest}
     />
   );
