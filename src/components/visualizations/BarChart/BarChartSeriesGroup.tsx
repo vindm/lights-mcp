@@ -121,7 +121,7 @@ export const BarChartSeriesGroup: React.FC<
             return (
               <ChartLabel
                 key={`${normalizeKey(barGroup.xKey)}-${normalizeKey(stack.key)}-label`}
-                className={selected ? 'font-bold' : ''}
+                className={selected ? 'font-semibold' : ''}
                 x={stack.x}
                 y={height - top - stack.height}
                 xMax={xMax}

@@ -22,24 +22,26 @@ export const AreaSeries: React.FC<
         const color = colorScale(s.key);
 
         return (
-          <MotionAreaPath
-            data={s}
-            key={`${id}-${normalizeKey(s.key)}-${s.x}_area`}
-            pointerEvents={'all'}
-            data-group-id={s.key}
-            x={scales.x}
-            y0={scales.y0}
-            y1={scales.y1}
-            curve={curveCatmullRom}
-            opacity={!focusedKey || focused ? 1 : 0.7}
-            transition={{
-              duration: focused ? 0.1 : focusedKey ? 1 : 0.3
-            }}
-            className={classNames(
-              `fill-${color}`,
-              focused ? `stroke-1 stroke-black/70` : 'stroke-0 stroke-white'
-            )}
-          />
+          <g key={i} id={`${id}-${normalizeKey(s.key)}`}>
+            <MotionAreaPath
+              data={s}
+              key={`${id}-${normalizeKey(s.key)}-${s.x}_area`}
+              pointerEvents={'fill'}
+              data-group-id={s.key}
+              x={scales.x}
+              y0={scales.y0}
+              y1={scales.y1}
+              curve={curveCatmullRom}
+              opacity={!focusedKey || focused ? 1 : 0.5}
+              transition={{
+                duration: focused ? 0.1 : focusedKey ? 1 : 0.3
+              }}
+              className={classNames(
+                `fill-${color}`,
+                focused ? `stroke-1 stroke-black/80` : 'stroke-1 stroke-white'
+              )}
+            />
+          </g>
         );
       })}
     </AnimatePresence>

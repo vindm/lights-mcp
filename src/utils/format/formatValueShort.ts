@@ -44,7 +44,19 @@ export function formatValueShort(
   }
 
   if (format === FieldRenderFormat.PERCENTAGE) {
-    return numeral('.2~%')(Math.max(numericValue === 0 ? 0 : numericValue, 0.0001));
+    console.log(
+      numericValue,
+      Math.max(Math.abs(numericValue === 0 ? 0 : numericValue), 0.0001) *
+        (numericValue < 0 ? -1 : 1),
+      numeral('.2~%')(
+        Math.max(Math.abs(numericValue === 0 ? 0 : numericValue), 0.0001) *
+          (numericValue < 0 ? -1 : 1)
+      )
+    );
+    return numeral('.2~%')(
+      Math.max(Math.abs(numericValue === 0 ? 0 : numericValue), 0.0001) *
+        (numericValue < 0 ? -1 : 1)
+    );
   }
 
   return value;

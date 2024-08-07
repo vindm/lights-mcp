@@ -97,7 +97,13 @@ export const LineChartBody = React.memo(
         )}
 
         {/* clone focused figure to show on top of the rest */}
-        {focusedKey && !stacked ? <use xlinkHref={`#${id}-${focusedKey}`} /> : null}
+        {focusedKey ? (
+          <use
+            data-group-id={focusedKey}
+            pointerEvents={'none'}
+            xlinkHref={`#${id}-${normalizeKey(focusedKey)}`}
+          />
+        ) : null}
 
         {tooltipData ? <Cursor x={x} y={y} width={width} height={height} offset={offset} /> : null}
 
@@ -201,7 +207,7 @@ const Labels: React.FC<
           const label = !withoutLabel && getPointLabel(datum);
 
           const side = prevY && y > prevY && y - prevY < 18 ? 'bottom' : 'top';
-          const yOffset = side === 'bottom' ? TEXT_SIZE + 10 : -6;
+          const yOffset = xBandwidth <= 50 && side === 'bottom' ? TEXT_SIZE + 10 : -6;
 
           lastLabel = {
             y: y + yOffset
@@ -218,7 +224,7 @@ const Labels: React.FC<
                   xMax={width}
                   yMax={height}
                   opacity={yFocused ? 1 : 0}
-                  className={xFocused ? 'font-bold' : ''}
+                  className={xFocused ? 'font-semibold' : ''}
                   delay={!yFocused || xFocused ? 0.3 : 0.6}
                   pointerEvents={'none'}
                 >

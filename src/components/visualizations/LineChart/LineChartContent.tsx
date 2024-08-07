@@ -1,6 +1,6 @@
 import { TickFormatter } from '@visx/axis';
 import { ScaleTime } from 'd3-scale';
-import React, { memo, useCallback, useContext, useDeferredValue } from 'react';
+import React, { memo, useCallback, useContext } from 'react';
 import { ChartAxisGuidelines } from '#/src/components/visualizations/Chart/ChartAxisGuidelines';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartYAxis } from '#/src/components/visualizations/Chart/ChartYAxis';

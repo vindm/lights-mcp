@@ -74,7 +74,7 @@ export const ChartLabel = React.memo(
       <motion.text
         className={classNames(
           'fill-gray-800 group-hover/bars:fill-black stroke-white stroke-2',
-          'text-xs font-sans font-semibold [text-shadow:0_0_4px_white]',
+          'text-xs font-sans font-medium [text-shadow:0_0_4px_white]',
           className
         )}
         textAnchor={textAnchor}

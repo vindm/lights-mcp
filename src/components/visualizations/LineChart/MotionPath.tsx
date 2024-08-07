@@ -44,7 +44,7 @@ export function MotionAreaPath<Datum>({
 const defaultInitial = { opacity: 0, pathLength: 0 };
 const defaultAnimate = { opacity: 1, pathLength: 1 };
 
-export const MotionPath = (props) => {
+export const MotionPath = React.memo((props) => {
   const {
     d,
     color,
@@ -70,4 +70,4 @@ export const MotionPath = (props) => {
       {...restProps}
     />
   );
-};
+});

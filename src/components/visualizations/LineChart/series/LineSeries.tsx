@@ -1,5 +1,4 @@
 import { curveCatmullRom } from '@visx/curve';
-import { Group } from '@visx/group';
 import { AnimatePresence } from 'framer-motion';
 import React from 'react';
 import { MotionLinePath } from '#/src/components/visualizations/LineChart/MotionPath';
@@ -20,8 +19,10 @@ export const LineSeries: React.FC<
       {series.map((s, i) => {
         const focused = s.key === focusedKey;
 
+        console.log(s.key, s);
+
         return (
-          <Group key={i} id={`${id}-${normalizeKey(s.key)}`}>
+          <g key={i} id={`${id}-${normalizeKey(s.key)}`}>
             <MotionLinePath
               curve={curveCatmullRom}
               strokeWidth={focused ? 4 : 2}
@@ -30,11 +31,13 @@ export const LineSeries: React.FC<
               transition={{
                 duration: focused ? 0.1 : focusedKey ? 1 : 0.3
               }}
-              opacity={!focusedKey || focused ? 1 : 0.2}
+              opacity={!focusedKey || focused ? 1 : 0.5}
+              pointerEvents={'stroke'}
+              data-group-id={s.key}
               x={scales.x}
               y={scales.y}
             />
-          </Group>
+          </g>
         );
       })}
     </AnimatePresence>

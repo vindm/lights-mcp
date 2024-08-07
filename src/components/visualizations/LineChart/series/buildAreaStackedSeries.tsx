@@ -40,7 +40,7 @@ export const buildAreaStackedSeries = (props: {
       }, {})
   );
 
-  const yTotalByX = data.reduce<Record<string, number>>(
+  const frameTotals = data.reduce<Record<string, number>>(
     (acc, s) => ({
       ...acc,
       [s[xKey]]: (acc[s[xKey]] || 0) + s[yKey]
@@ -48,7 +48,7 @@ export const buildAreaStackedSeries = (props: {
     {}
   );
 
-  const yTotalBySeries = data.reduce(
+  const groupTotals = data.reduce(
     (acc, s) => ({
       ...acc,
       [s[seriesKey]]: (acc[s[seriesKey]] || 0) + s[yKey]
@@ -68,16 +68,16 @@ export const buildAreaStackedSeries = (props: {
       }
 
       const d = keys.reduce((acc, okey) => ({ ...acc, [okey]: stack[okey]?.[yKey] || 0 }), {});
-      const multiplier = relative && yTotalByX[x] ? yScale[x].domain()[1] / yTotalByX[x] : 1;
+      const multiplier = relative && frameTotals[x] ? yScale[x].domain()[1] / frameTotals[x] : 1;
       const scaledValues = scaleSeries(d, keys, yScale[x], multiplier);
 
-      const y0 = parseValue(start) - (keyIndex === 0 ? 0 : 1);
+      const y0 = parseValue(start);
       const y1 = parseValue(start) - (scaledValues[key].size || 0);
 
       const summary = buildSummary({
         datum: stack[key] as Datum,
-        frameTotal: yTotalByX[stack[xKey]] as number,
-        groupTotal: yTotalBySeries[stack[key][seriesKey]] as number,
+        frameTotal: frameTotals[stack[xKey]] as number,
+        groupTotal: groupTotals[stack[key][seriesKey]] as number,
         prevY: prevStack && (prevStack[key][yKey] as number),
         yKey: yKey as string
       });
