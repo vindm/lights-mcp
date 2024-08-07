@@ -44,50 +44,54 @@ export const ChartLabel = React.memo(
 
     const textAnchor = isLeft ? 'start' : isRight ? 'end' : 'middle';
 
-    const variants = useMemo(
-      () => ({
-        hidden: {
-          x: finalX,
-          y: finalY + 4,
-          width,
-          opacity: 0,
-          transition: {
-            duration: 0.3,
-            delay: 0.1
-          }
-        },
-        visible: {
-          x: finalX,
-          y: finalY,
-          width,
-          opacity,
-          transition: {
-            duration: 0.3,
-            delay
-          }
-        }
-      }),
-      [finalX, finalY, opacity, width]
-    );
+    // const variants = useMemo(
+    //   () => ({
+    //     hidden: {
+    //       x: finalX,
+    //       y: finalY,
+    //       width,
+    //       opacity: 0,
+    //       transition: {
+    //         duration: 0.3,
+    //         delay: 0.1
+    //       }
+    //     },
+    //     visible: {
+    //       x: finalX,
+    //       y: finalY,
+    //       width,
+    //       opacity,
+    //       transition: {
+    //         duration: 0.3,
+    //         delay
+    //       }
+    //     }
+    //   }),
+    //   [finalX, finalY, opacity, width]
+    // );
 
     return (
-      <motion.text
+      <text
+        x={finalX}
+        y={finalY}
+        width={width}
         className={classNames(
           'fill-gray-800 group-hover/bars:fill-black stroke-white stroke-2',
-          'text-xs font-sans font-medium [text-shadow:0_0_4px_white]',
+          'text-xs font-sans font-medium [text-shadow:0_0_4px_white] transition-all duration-300',
+          opacity === 0 ? 'translate-y-1 opacity-0' : 'translate-y-0 opacity-100',
           className
         )}
         textAnchor={textAnchor}
         paintOrder={'stroke'}
-        pointerEvents={'none'}
-        variants={variants}
-        exit={'hidden'}
-        initial={'hidden'}
-        animate={opacity === 0 ? 'hidden' : 'visible'}
+        // pointerEvents={'none'}
+        // variants={variants}
+        // exit={'hidden'}
+        // initial={'hidden'}
+        // animate={opacity === 0 ? 'hidden' : 'visible'}
         {...rest}
       >
         {props.children}
-      </motion.text>
+      </text>
     );
   }
 );

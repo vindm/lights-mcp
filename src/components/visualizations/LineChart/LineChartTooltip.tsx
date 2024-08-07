@@ -65,6 +65,7 @@ export const LineChartTooltip = (props) => {
 
   return (
     <ChartTooltip
+      noArrow
       dataKey={`${tooltipData?.key}-${tooltipData?.xKey}-tooltip`}
       isOpen={tooltipOpen}
       place={'bottom'}

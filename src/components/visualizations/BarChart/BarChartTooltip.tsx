@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import React, { useCallback, useContext, useMemo } from 'react';
+import React, { useContext, useMemo } from 'react';
 import { classNames } from '#/packages/ui';
-import { MetricsList, MetricsListItem } from '#/src/components/metrics/MetricsList';
+import { MetricsList } from '#/src/components/metrics/MetricsList';
 import { BarGroup } from '#/src/components/visualizations/BarChart/series/types';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ColorScale } from '#/src/components/visualizations/utils';
@@ -107,7 +107,7 @@ export const BarChartTooltip: React.FC<{
   );
 };
 
-const Summary = (props) => {
+const Summary = React.memo((props) => {
   const {
     field,
     diffFromTotal,
@@ -161,4 +161,4 @@ const Summary = (props) => {
       ) : null}
     </motion.div>
   );
-};
+});

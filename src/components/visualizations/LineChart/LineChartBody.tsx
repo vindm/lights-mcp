@@ -184,60 +184,57 @@ const Labels: React.FC<
   const focusedIndex = series[0]?.findIndex((datum) => xKey && focusedXKey === datum?.[xKey]);
   let lastLabel = null;
 
-  return (
-    <AnimatePresence>
-      {series.map((s) => {
-        const data = s.map((datum) => ({
-          x: scales.x(datum as Datum),
-          y: scales.y(datum as Datum)
-        }));
+  return series.map((s) => {
+    const data = s.map((datum) => ({
+      x: scales.x(datum as Datum),
+      y: scales.y(datum as Datum)
+    }));
 
-        return s.map((datum, index) => {
-          const { x, y } = data[index];
-          const { y: prevY } = lastLabel || {};
+    return s.map((datum, index) => {
+      const { x, y } = data[index];
+      const { y: prevY } = lastLabel || {};
 
-          const xFocused = Boolean(xKey && focusedXKey === datum?.[xKey]);
-          const yFocused = focusedYKey === s.key;
+      const xFocused = Boolean(xKey && focusedXKey === datum?.[xKey]);
+      const yFocused = focusedYKey === s.key;
 
-          const withoutLabel =
-            (!xFocused || !yFocused) &&
-            xBandwidth <= 50 &&
-            (index - focusedIndex) % Math.ceil(25 / xBandwidth) !== 0;
+      const withoutLabel =
+        (!xFocused || !yFocused) &&
+        xBandwidth <= 50 &&
+        index % Math.ceil(50 / 2 / xBandwidth) !== 0;
 
-          const label = !withoutLabel && getPointLabel(datum);
+      const label = !withoutLabel && getPointLabel(datum);
 
-          const side = prevY && y > prevY && y - prevY < 18 ? 'bottom' : 'top';
-          const yOffset = xBandwidth <= 50 && side === 'bottom' ? TEXT_SIZE + 10 : -6;
+      const side = prevY && y > prevY && y - prevY < 18 ? 'bottom' : 'top';
+      const yOffset = xBandwidth <= 50 && side === 'bottom' ? TEXT_SIZE + 10 : -6;
 
-          lastLabel = {
-            y: y + yOffset
-          };
+      lastLabel = {
+        y: y + yOffset
+      };
 
-          return (
-            <React.Fragment key={`${normalizeKey(s.key)}-${normalizeKey(datum?.[xKey])}-group`}>
-              {label ? (
-                <ChartLabel
-                  x={x}
-                  y={y + yOffset}
-                  width={0}
-                  yMin={-(offset?.top || 0)}
-                  xMax={width}
-                  yMax={height}
-                  opacity={yFocused ? 1 : 0}
-                  className={xFocused ? 'font-semibold' : ''}
-                  delay={!yFocused || xFocused ? 0.3 : 0.6}
-                  pointerEvents={'none'}
-                >
-                  {label}
-                </ChartLabel>
-              ) : null}
-              <Circle x={x} y={y} xFocused={xFocused} yFocused={yFocused} />
-            </React.Fragment>
-          );
-        });
-      })}
-    </AnimatePresence>
-  );
+      return (
+        <React.Fragment key={`${normalizeKey(s.key)}-${normalizeKey(datum?.[xKey])}-group`}>
+          <Circle x={x} y={y} xFocused={xFocused} yFocused={yFocused} />
+          <ChartLabel
+            x={x}
+            y={y + yOffset}
+            width={0}
+            yMin={-(offset?.top || 0)}
+            xMax={width}
+            yMax={height}
+            opacity={label && yFocused ? 1 : 0}
+            className={classNames(
+              xFocused ? 'font-semibold' : '',
+              xFocused ? 'delay-0' : !yFocused ? 'delay-50' : 'delay-500',
+              !(label && yFocused) && side === 'bottom' ? '-translate-y-1' : ''
+            )}
+            pointerEvents={'none'}
+          >
+            {label}
+          </ChartLabel>
+        </React.Fragment>
+      );
+    });
+  });
 });
 
 const Circle: React.FC<{
@@ -250,37 +247,29 @@ const Circle: React.FC<{
 
   return (
     <>
-      <motion.circle
+      <circle
         cx={x}
         cy={y}
+        r={yFocused ? (xFocused ? 6 : 3) : 0}
         fill={'white'}
         stroke={'black'}
         strokeWidth={1}
         pointerEvents={'none'}
-        initial={{ r: 0 }}
-        animate={{ r: yFocused ? (xFocused ? 6 : 3) : 0 }}
-        exit={{
-          r: 0,
-          transition: { delay: 0 }
-        }}
-        transition={{ delay: xFocused ? 0 : 0.3, duration: 0.3 }}
+        className={classNames(
+          'transition-all duration-300',
+          xFocused ? 'delay-0' : !yFocused ? 'delay-50' : 'delay-300'
+        )}
       />
-      <motion.circle
+      <circle
         cx={x}
         cy={y}
-        strokeWidth={1}
-        className={`fill-primary-5 stroke-black/50`}
+        className={classNames(
+          `fill-primary-5 stroke-black/50 transition-all duration-300`,
+          xFocused ? 'delay-0' : !yFocused ? 'delay-50' : 'delay-300'
+        )}
+        r={yFocused && xFocused ? 3 : 0}
+        strokeWidth={yFocused && xFocused ? 1 : 0}
         pointerEvents={'none'}
-        initial={{ r: 0 }}
-        animate={{
-          r: yFocused && xFocused ? 3 : 0,
-          strokeWidth: yFocused && xFocused ? 1 : 0
-        }}
-        exit={{
-          r: 0,
-          transition: { delay: 0 }
-        }}
-        transition={{ delay: xFocused ? 0 : 0.3, duration: 0.3 }}
       />
     </>
   );
