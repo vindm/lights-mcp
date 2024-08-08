@@ -109,7 +109,7 @@ test.describe('Login Tests', () => {
 
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveH1Label(labels.Home);
-    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await signUpSteps.userMenuShouldHaveText(signUpUser.userWebsite);
     await signUpSteps.signOut();
     await loginSteps.fillLoginForm(signUpUser.userEmail, signUpUser.userPassword);
@@ -125,7 +125,7 @@ test.describe('Login Tests', () => {
     await loginSteps.clickOnUIButton(buttons.SignIn);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveH1Label(labels.Home);
-    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.openSettingsAndMembersPage();
     await settingsAndMembersSteps.shouldHaveH1Label(labels.Members);
     await settingsAndMembersSteps.fillEmailField(newInviteUser.userEmail);
@@ -151,21 +151,21 @@ test.describe('Login Tests', () => {
     await signUpSteps.clickOnUIButton(buttons.Submit);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveH1Label(labels.Home);
-    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await signUpSteps.userMenuShouldHaveText(loginUser.userWebsite);
     await signUpSteps.signOut();
     await loginSteps.fillLoginForm(newInviteUser.userEmail, newInviteUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveH1Label(labels.Home);
-    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await signUpSteps.userMenuShouldHaveText(loginUser.userWebsite);
     await signUpSteps.signOut();
     await loginSteps.fillLoginForm(loginUser.userEmail, loginUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveH1Label(labels.Home);
-    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.openSettingsAndMembersPage();
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(newInviteUser.userEmail);
     await settingsAndMembersSteps.memberItemShouldHaveStatus(
@@ -185,7 +185,7 @@ test.describe('Login Tests', () => {
     await loginSteps.clickOnUIButton(buttons.SignIn);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveH1Label(labels.Home);
-    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.openSettingsAndMembersPage();
     await settingsAndMembersSteps.shouldHaveH1Label(labels.Members);
     await settingsAndMembersSteps.fillEmailField(inviteUser.userEmail);
@@ -204,7 +204,7 @@ test.describe('Login Tests', () => {
     await loginSteps.clickOnUIButton(buttons.SignIn);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveH1Label(labels.Home);
-    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.openSettingsAndMembersPage();
     await settingsAndMembersSteps.shouldHaveH1Label(labels.Members);
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(loginUser.userEmail);
