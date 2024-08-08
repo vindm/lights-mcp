@@ -44,8 +44,11 @@ export class BaseSteps {
 
   async signOut() {
     Logger.log('Signing out');
+    await BaseSteps.waitForMiliseconds(500);
     await this.page.click(this.basePage.userMenuButton);
+    await BaseSteps.waitForMiliseconds(500);
     await this.page.click(this.basePage.userMenuSignOutButton);
+    await BaseSteps.waitForMiliseconds(500);
   }
 
   async fillCreateYourWorkspaceForm(workspaceName: string, website: string) {
@@ -288,7 +291,6 @@ export class BaseSteps {
 
     while (timeWaited < config.defaultNavigationTimeout) {
       const elements = this.page.locator(locator);
-      console.log(locator);
       
       count = await elements.count();
       
