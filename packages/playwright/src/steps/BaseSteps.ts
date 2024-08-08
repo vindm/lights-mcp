@@ -56,40 +56,60 @@ export class BaseSteps {
     await this.page.fill(this.basePage.websiteField, website);
   }
 
-  async waitUntilLoadingSpinnerIsDisplayed(locator: string , displayed = true) {
-    // Logger.log(`Waiting until loading spinner is displayed: ${displayed}`);
-    if (locator===loadingSpinnerValues.default){
+  async waitUntilLoadingSpinnerIsDisplayed(locator: string, displayed = true) {
+    if (locator === loadingSpinnerValues.default) {
       locator = this.basePage.loadingSpinner;
     }
+  
     let spinnerLocator = this.page.locator(locator);
     const timeout = config.defaultNavigationTimeout;
     const delay = 500;
-
+  
     if (displayed) {
-      await spinnerLocator.waitFor({ state: 'visible', timeout });
+      try {
+        await spinnerLocator.waitFor({ state: 'visible', timeout });
+      } catch (error) {
+        if (error instanceof Error && error.message.includes('Execution context was destroyed')) {
+          await this.page.waitForLoadState('load');
+          spinnerLocator = this.page.locator(locator);
+          await spinnerLocator.waitFor({ state: 'visible', timeout });
+        } else {
+          throw error;
+        }
+      }
     } else {
       const startTime = Date.now();
-
+  
       while (Date.now() - startTime < timeout) {
-        spinnerLocator = this.page.locator(locator);
-        const elementsCount = await spinnerLocator.count();
-        let anyVisible = false;
-
-        for (let i = 0; i < elementsCount; i++) {
-          const element = spinnerLocator.nth(i);
-          const isVisible = await element.isVisible();
-
-          if (isVisible) {
-            anyVisible = true;
-            break;
+        try {
+          spinnerLocator = this.page.locator(locator);
+          const elementsCount = await spinnerLocator.count();
+          let anyVisible = false;
+  
+          for (let i = 0; i < elementsCount; i++) {
+            const element = spinnerLocator.nth(i);
+            const isVisible = await element.isVisible();
+  
+            if (isVisible) {
+              anyVisible = true;
+              break;
+            }
+          }
+  
+          if (!anyVisible) {
+            return;
+          }
+          await new Promise((resolve) => setTimeout(resolve, delay));
+        } catch (error) {
+          if (error instanceof Error && error.message.includes('Execution context was destroyed')) {
+            await this.page.waitForLoadState('load');
+            continue;
+          } else {
+            throw error;
           }
         }
-
-        if (!anyVisible) {
-          return;
-        }
-        await new Promise((resolve) => setTimeout(resolve, delay));
       }
+  
       throw new Error('Timeout exceeded while waiting for elements to disappear.');
     }
   }

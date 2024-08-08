@@ -37,8 +37,13 @@ test.describe('Reports Tests', () => {
     Logger.log('++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++');
   });
 
-  test.afterAll(async () => {
+  test.afterAll(async ({ page }) => {
     Logger.log(`Starting cleanup process in afterAll hook`);
+    await page.goto(config.previewURL);
+    await loginSteps.clickOnUIButton(buttons.SignIn);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
+    await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await reportsSteps.deleteReportsWithNamePattern(['Untitled', 'report+']);
     Logger.log(`Cleanup process completed in afterAll hook`);
     Logger.log(`Ending test file: ${__filename}`);
