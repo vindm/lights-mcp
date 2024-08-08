@@ -9,6 +9,16 @@ const esModules = ['d3-format', 'cliui', 'wrap-ansi'];
 
 const config: Config = {
   coverageProvider: 'v8',
+  collectCoverageFrom: ['<rootDir>/src/**/*.{ts,tsx}', '<rootDir>/packages/ui/**/*.{ts,tsx}'],
+  coveragePathIgnorePatterns: [
+    '.storybook',
+    '.stories.(jsx|js|tsx|ts)',
+    'src/utils/styles/',
+    'src/utils/story-utils/',
+    'jest.test.js',
+    '.scripts/*.sh'
+  ],
+  coverageReporters: ['html', 'json', 'text-summary', 'cobertura'],
   testEnvironment: 'jsdom',
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
   testPathIgnorePatterns: ['<rootDir>/packages/playwright/'],

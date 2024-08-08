@@ -92,6 +92,7 @@ export const AvatarStack: React.FC<AvatarStackProps> = (props) => {
       {Children.map(limitedArrayChildren, (child, index) => {
         // @ts-expect-error Property 'props' does not exist on type 'string'.
         const id = child.props.id;
+
         const tooltipId = nanoid();
 
         return (
