@@ -37,7 +37,7 @@ export const PublicReport = (props: { params: { key: ContentItem['publicKey'] } 
   const updatedAt = report?.updatedAt ? Number(`${report?.updatedAt}000`) : null;
 
   return (
-    <PageMain key={publicKey} className='mx-auto max-w-7xl'>
+    <PageMain key={publicKey} className='mx-auto max-w-7xl' data-updated-at={updatedAt}>
       <PageHeader
         title={report?.name}
         subtitle={

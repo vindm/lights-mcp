@@ -1,15 +1,8 @@
 'use client';
 import { useQueryClient } from '@tanstack/react-query';
-import React, { useCallback, useEffect } from 'react';
+import React, { ChangeEventHandler, useCallback, useEffect } from 'react';
 import ContentEditable, { ContentEditableEvent } from 'react-contenteditable';
-import {
-  RelativeTimeStamp,
-  Skeleton,
-  Spinner,
-  Tooltip,
-  useComponentInitialized,
-  useDebouncedAsync
-} from '#/packages/ui';
+import { RelativeTimeStamp, Skeleton, Spinner, Tooltip, useDebouncedAsync } from '#/packages/ui';
 import { useAnalytics } from '#/src/app/analytics';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { Report } from '#/src/components/Report/Report';
@@ -34,7 +27,6 @@ export function DashboardReport(props: PageProps) {
 
   const uuid = props.params?.uuid;
 
-  const inited = useComponentInitialized();
   const { data: report, isError, error } = useContentItemQuery(uuid);
 
   const updateReportInfo = useUpdateContentItemNameMutation(uuid);
@@ -46,12 +38,6 @@ export function DashboardReport(props: PageProps) {
   const data = (
     !report?.specs || Array.isArray(report?.specs) ? {} : report?.specs
   ) as AdBreakdownSpecs;
-
-  const queryClient = useQueryClient();
-  const isSaving =
-    queryClient.isMutating({ mutationKey: getContentItemQueryKey(report?.id) }) !== 0;
-
-  const updatedAt = report?.updatedAt ? Number(`${report?.updatedAt}000`) : null;
 
   useEffect(() => {
     if (report?.id && document.activeElement != nameInputRef.current && report?.name == '') {
@@ -102,7 +88,44 @@ export function DashboardReport(props: PageProps) {
   }
 
   return (
-    <div className='relative'>
+    <DashboardReportContent
+      isLoading={isLoading}
+      report={report}
+      nameInputRef={nameInputRef}
+      onNameChange={debouncedNameOnChange}
+      onDescriptionChange={debouncedUpdateDescription}
+      data={data}
+      updateFunction={updateDataWithAnalytics}
+    />
+  );
+}
+
+export function DashboardReportContent(props: {
+  isLoading: boolean;
+  report?: ContentItem;
+  nameInputRef?: React.RefObject<HTMLInputElement>;
+  onNameChange?: ChangeEventHandler<HTMLInputElement>;
+  onDescriptionChange?: (event: ContentEditableEvent) => void;
+  data?: AdBreakdownSpecs;
+  updateFunction?: (data: AdBreakdownSpecs) => void;
+}) {
+  const {
+    isLoading,
+    report,
+    nameInputRef,
+    onNameChange,
+    onDescriptionChange,
+    data,
+    updateFunction
+  } = props;
+
+  const queryClient = useQueryClient();
+  const isSaving = queryClient.isMutating({ mutationKey: getContentItemQueryKey(report?.id) });
+
+  const updatedAt = report?.updatedAt ? Number(`${report?.updatedAt}000`) : null;
+
+  return (
+    <div className='relative' data-updated-at={updatedAt}>
       <PageHeader
         title={
           <Skeleton active={isLoading} width={'250px'}>
@@ -111,7 +134,7 @@ export function DashboardReport(props: PageProps) {
                 className='flex-1 w-full bg-transparent text-2xl md:text-3xl lg:text-4xl border-0 p-0 font-bold leading-none tracking-tight text-gray-900 outline-none focus:ring-0 truncate'
                 ref={nameInputRef}
                 placeholder={report?.name == '' ? 'Untitled' : undefined}
-                onChange={debouncedNameOnChange}
+                onChange={onNameChange}
                 defaultValue={report?.name}
               />
             </div>
@@ -122,7 +145,7 @@ export function DashboardReport(props: PageProps) {
             <ContentEditable
               html={report?.description || ''}
               placeholder={'Add description...'}
-              onChange={debouncedUpdateDescription}
+              onChange={onDescriptionChange}
               className='outline-none [&>span]:!font-sans [&>span]:!text-sm [&>span]:!text-gray-500 cursor-text leading-6'
             />
           </Skeleton>
@@ -139,7 +162,7 @@ export function DashboardReport(props: PageProps) {
                     <div className={'flex items-center gap-x-1'}>
                       <Spinner size={'xsmall'} /> Saving...
                     </div>
-                  ) : updatedAt && inited ? (
+                  ) : updatedAt ? (
                     <>
                       Edited{' '}
                       <RelativeTimeStamp time={updatedAt} format={'helpers'} live suffix={'ago'} />
@@ -171,7 +194,7 @@ export function DashboardReport(props: PageProps) {
         id={report?.id as ContentItem['id']}
         loading={isLoading}
         block={isLoading ? undefined : data}
-        updateFunction={updateDataWithAnalytics}
+        updateFunction={updateFunction}
       />
     </div>
   );
