@@ -98,7 +98,7 @@ export const FirstTD: React.FC<
           {includeThumbnail ? (
             <Thumbnail
               key={data.thumbnailUrl}
-              className={'w-12 h-12 mr-2 my-2 rounded'}
+              className={'w-12 h-12 mr-2 my-2 rounded select-none'}
               src={data.thumbnailUrl}
               alt={`${data[breakdown]} group's thumbnail`}
               width={48}

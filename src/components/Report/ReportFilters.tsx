@@ -63,7 +63,10 @@ export const ReportFilters: React.FC<{
           value={state.breakdown}
           adsAccount={model.adsAccount}
           onChange={handleBreakdownChange}
-          buttonProps={{ 'data-userflow-id': 'group-by' }}
+          buttonProps={{
+            'data-userflow-id': 'group-by',
+            'data-testid': 'select-breakdown-dropdown'
+          }}
         />
       </Skeleton>
 
