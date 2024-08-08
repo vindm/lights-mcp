@@ -26,6 +26,7 @@ E2E Test:
     paths:
       - packages/playwright/playwright-report
     expire_in: 1 week
+    when: always
 
   after_script:
     - |
