@@ -11,8 +11,7 @@ export class BasePage {
 
   public pageSidebarLocator = '//*[@data-test-id="page-sidebar"]';
 
-  public loadingSpinner = `${this.pageSidebarLocator}//*[contains(@class, 'animate-pulse')
-    or text()="${loadingSpinnerValues.Loading}"
+  public loadingSpinner = `//*[contains(text()="${loadingSpinnerValues.Loading}"
     or text()="${loadingSpinnerValues.Creating}"
     or text()="${loadingSpinnerValues.SigningIn}"
     or text()="${loadingSpinnerValues.Redirecting}"
