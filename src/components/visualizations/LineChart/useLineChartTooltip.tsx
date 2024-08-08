@@ -54,6 +54,10 @@ export const useLineChartTooltip = (props: {
       const x = 'clientX' in event ? event.clientX - rect.left : 0;
       const y = 'clientY' in event ? event.clientY - rect.top : 0;
 
+      if (x < offset.left || width + offset.left - x < 0) {
+        return;
+      }
+
       const radius = height;
       const key = event.target.dataset?.['groupId'];
       const focusedVoronoiLayout = key && voronoiByKey.get(key);

@@ -64,7 +64,7 @@ export const StackedBars: React.FC<MotionBarStackProps> = React.memo((props) => 
         className={
           loading
             ? 'animate-pulse'
-            : 'transition-stroke group-hover/stacked-bar-group:stroke-black/50'
+            : 'transition-[stroke] duration-100 group-hover/stacked-bar-group:stroke-black/50'
         }
       />
       <StackedBarsTriggers id={id} bars={bars} top={y} />

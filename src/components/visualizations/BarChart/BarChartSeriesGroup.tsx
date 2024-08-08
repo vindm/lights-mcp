@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useCallback, useContext, useMemo } from 'react';
+import { classNames } from '#/packages/ui';
 import { BarGroupOverlay } from '#/src/components/visualizations/BarChart/BarGroupOverlay';
 import { StackedBars } from '#/src/components/visualizations/BarChart/MotionBarStack';
 import { BarGroup, BarStack } from '#/src/components/visualizations/BarChart/series/types';
@@ -121,7 +122,7 @@ export const BarChartSeriesGroup: React.FC<
             return (
               <ChartLabel
                 key={`${normalizeKey(barGroup.xKey)}-${normalizeKey(stack.key)}-label`}
-                className={selected ? 'font-semibold delay-50' : ''}
+                className={classNames('delay-300', selected ? 'font-semibold delay-10' : '')}
                 x={stack.x}
                 y={height - top - stack.height}
                 xMax={xMax}

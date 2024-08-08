@@ -59,7 +59,7 @@ const ModelContent = (
     type,
     title,
     subtitle,
-    withClose,
+    withClose = true,
     overflowHidden,
     noPadding,
     children,
