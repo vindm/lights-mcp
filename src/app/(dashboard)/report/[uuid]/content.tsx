@@ -125,7 +125,7 @@ export function DashboardReportContent(props: {
   const updatedAt = report?.updatedAt ? Number(`${report?.updatedAt}000`) : null;
 
   return (
-    <div className='relative'>
+    <div className='relative' data-updated-at={updatedAt}>
       <PageHeader
         title={
           <Skeleton active={isLoading} width={'250px'}>
