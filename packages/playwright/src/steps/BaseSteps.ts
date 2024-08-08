@@ -41,7 +41,7 @@ export class BaseSteps {
     await this.page.click(this.basePage.settingsAndMembersButton);
   }
 
-  async singOut() {
+  async signOut() {
     Logger.log('Signing out');
     await this.page.click(this.basePage.userMenuButton);
     await this.page.click(this.basePage.userMenuSignOutButton);

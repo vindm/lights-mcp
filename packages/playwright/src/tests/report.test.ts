@@ -35,6 +35,9 @@ test.describe('Reports Tests', () => {
   });
 
   test.afterAll(async () => {
+    Logger.log(`Starting cleanup process in afterAll hook`);
+    await reportsSteps.deleteReportsWithNamePattern(['Untitled', 'report+']);
+    Logger.log(`Cleanup process completed in afterAll hook`);
     Logger.log(`Ending test file: ${__filename}`);
     Logger.log('================================================================');
     Logger.printLogs();

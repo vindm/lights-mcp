@@ -20,7 +20,7 @@ export class ReportsPage extends BasePage {
 
   // dynamic locators
 
-  async getReportItTableLocatorNyName(reportName: string) {
+  async getReportInTableLocatorNyName(reportName: string) {
     return `(${this.pageSidebarLocator}//li/div//*[contains(text(),"${reportName}")])[last()]`;
   }
 

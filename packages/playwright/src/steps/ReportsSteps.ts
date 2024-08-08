@@ -47,13 +47,15 @@ export class ReportsSteps extends BaseSteps {
   async deleteReport(reportName: string) {
     Logger.log(`Deleting report with name '${reportName}'`);
     await this.page
-      .locator(await this.reportsPage.getReportItTableLocatorNyName(reportName))
+      .locator(await this.reportsPage.getReportInTableLocatorNyName(reportName))
       .hover();
     await this.page
       .locator(await this.reportsPage.getReportActionButtonItTableLocatorNyName(reportName))
       .click();
     await this.clickOnUIButton(buttons.Delete);
     await this.clickOnUIButton(buttons.Delete);
+    await this.page.locator(await this.reportsPage.getReportInTableLocatorNyName(reportName))
+      .waitFor({ state: 'detached', timeout: config.defaultActionTimeout });
   }
 
   async addFilter(filterType: string, filterCondition: string, filterValue: string) {
@@ -137,7 +139,27 @@ export class ReportsSteps extends BaseSteps {
         throw new Error(`Element with XPath ${xpath} not found`);
       }
     }, accountItemLocator);
-    await BaseSteps.waitForMiliseconds(500);
+    await BaseSteps.waitForMiliseconds(1000);
+  }
+
+
+  async deleteReportsWithNamePattern(patterns: string[]) {
+    for (const pattern of patterns) {
+      const reportLocators = this.page.locator(await this.reportsPage.getReportInTableLocatorNyName(pattern));
+      const reportCount = await reportLocators.count();
+      
+      for (let i = 0; i < reportCount; i++) {
+        const reportName = await reportLocators.nth(i).textContent();
+        if (reportName) {
+          await this.deleteReport(reportName);
+        }
+      }
+    }
+  }
+
+  async waitForReportToDisappear(reportName: string) {
+    const reportLocator = this.page.locator(await this.reportsPage.getReportInTableLocatorNyName(reportName));
+    await reportLocator.waitFor({ state: 'detached', timeout: config.defaultActionTimeout });
   }
 
   // verifications
@@ -161,7 +183,7 @@ export class ReportsSteps extends BaseSteps {
     Logger.log(`Checking if report with name '${reportName}' should be displayed in table: ${displayed}`);
     const timeout = config.defaultActionTimeout;
     const delay = 500; // 0.5 seconds
-    const locator = await this.reportsPage.getReportItTableLocatorNyName(reportName);
+    const locator = await this.reportsPage.getReportInTableLocatorNyName(reportName);
 
     for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
       const isVisible = await this.page.isVisible(locator);

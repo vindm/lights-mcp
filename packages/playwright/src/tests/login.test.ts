@@ -63,7 +63,7 @@ test.describe('Login Tests', () => {
       loginUser.userWorkspaceName
     );
     await signUpSteps.clickOnUIButton(buttons.Create);
-    await signUpSteps.singOut();
+    await signUpSteps.signOut();
 
     await loginSteps.clickOnUIButton(buttons.StartAFreeAccountHere);
     await signUpSteps.shouldHaveH2Label(labels.SignUp);
@@ -110,7 +110,7 @@ test.describe('Login Tests', () => {
     await loginSteps.shouldHaveH1Label(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(false);
     await signUpSteps.userMenuShouldHaveText(signUpUser.userWebsite);
-    await signUpSteps.singOut();
+    await signUpSteps.signOut();
     await loginSteps.fillLoginForm(signUpUser.userEmail, signUpUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
     await signUpSteps.shouldHaveH1Label(labels.Home);
@@ -152,14 +152,14 @@ test.describe('Login Tests', () => {
     await loginSteps.shouldHaveH1Label(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(false);
     await signUpSteps.userMenuShouldHaveText(loginUser.userWebsite);
-    await signUpSteps.singOut();
+    await signUpSteps.signOut();
     await loginSteps.fillLoginForm(newInviteUser.userEmail, newInviteUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(false);
     await loginSteps.shouldHaveH1Label(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(false);
     await signUpSteps.userMenuShouldHaveText(loginUser.userWebsite);
-    await signUpSteps.singOut();
+    await signUpSteps.signOut();
     await loginSteps.fillLoginForm(loginUser.userEmail, loginUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(false);
