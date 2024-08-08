@@ -1,5 +1,5 @@
 export const buttons = {
-  SignIn: 'Sign inp',
+  SignIn: 'Sign in',
   CreateAccount: 'Create account',
   StartAFreeAccountHere: 'Start a free account here',
   Submit: 'Submit',
