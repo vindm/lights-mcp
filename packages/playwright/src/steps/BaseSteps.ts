@@ -284,10 +284,13 @@ export class BaseSteps {
     
     const interval = 500;
     let timeWaited = 0;
+    let count = 0;
 
     while (timeWaited < config.defaultNavigationTimeout) {
-      const elements = await this.page.locator(locator);
-      const count = await elements.count();
+      const elements = this.page.locator(locator);
+      console.log(locator);
+      
+      count = await elements.count();
       
       if (count === expectedCount) {
         Logger.log(`Found ${count} elements as expected.`);
@@ -299,7 +302,7 @@ export class BaseSteps {
       timeWaited += interval;
     }
 
-    throw new Error(`Expected ${expectedCount} elements but found different number within ${config.defaultNavigationTimeout / 1000} seconds.`);
+    throw new Error(`Expected ${expectedCount} elements but found ${count} within ${config.defaultNavigationTimeout / 1000} seconds.`);
   }
 
   //Common functionality

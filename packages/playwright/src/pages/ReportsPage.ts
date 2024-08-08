@@ -25,21 +25,15 @@ export class ReportsPage extends BasePage {
   // dynamic locators
 
   async getReportPipeLocatorNyName(reportPipeName: string) {
-    let locator = '';
-    switch (reportPipeName) {
-      case reportPipes.reach:
-        locator = '[data-group-key="reach"]';
-        break;
-      case reportPipes.click:
-        locator = '[data-group-key="click"]';
-        break;
-      case reportPipes.spend:
-        locator = '[data-group-key="spend"]';
-        break;
-      default:
-        break;
+    if (reportPipeName===reportPipes.reach) {
+      return '[data-group-key="reach"]';
+    } else if (reportPipeName===reportPipes.clicks) {
+      return '[data-group-key="clicks"]';
+    } else if (reportPipeName===reportPipes.spend) {
+      return '[data-group-key="spend"]';
+    } else {
+      return '';
     }
-    return locator;
   }
 
   async getReportInTableLocatorNyName(reportName: string) {

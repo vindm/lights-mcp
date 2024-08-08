@@ -33,19 +33,15 @@ test.describe('Reports Tests', () => {
     await page.goto(config.previewURL);
   });
 
-  test.afterEach(async () => {
+  test.afterEach(async ({ page }) => {
+    Logger.log(`Starting cleanup process in afterEach hook`);
+    await page.goto(config.previewURL);
+    await reportsSteps.deleteReportsWithNamePattern(['Untitled', 'report+']);
+    Logger.log(`Cleanup process completed in afterEach hook`);
     Logger.log('++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++');
   });
 
-  test.afterAll(async ({ page }) => {
-    Logger.log(`Starting cleanup process in afterAll hook`);
-    await page.goto(config.previewURL);
-    await loginSteps.clickOnUIButton(buttons.SignIn);
-    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
-    await loginSteps.shouldHaveH1Label(labels.Home);
-    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
-    await reportsSteps.deleteReportsWithNamePattern(['Untitled', 'report+']);
-    Logger.log(`Cleanup process completed in afterAll hook`);
+  test.afterAll(async () => {
     Logger.log(`Ending test file: ${__filename}`);
     Logger.log('================================================================');
     Logger.printLogs();
@@ -64,6 +60,7 @@ test.describe('Reports Tests', () => {
     await loginSteps.shouldHaveH1Label(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.userMenuShouldHaveText(devReportsPublishUser.userWebsite);
+    await reportsSteps.deleteReportsWithNamePattern(['Untitled', 'report+']);
     await loginSteps.clickOnUIButton(buttons.NewReport);
     await loginSteps.clickOnUIButton(buttons.NewReport);
     await reportsSteps.reportShouldBeDisplayedInTable(labels.Untitled);
@@ -151,14 +148,14 @@ test.describe('Reports Tests', () => {
     await reportsSteps.selectAddAccountDropdownShouldHaveValue(addAccounts.SupersideBySuperside);
     await reportsSteps.verifyPipesCount({
       [reportPipes.reach]: 10,
-      [reportPipes.click]: 10,
+      [reportPipes.clicks]: 10,
       [reportPipes.spend]: 10,
     })
     await reportsSteps.addFilter(addFilterType.Default, addFilterConditions.Contains, reportFilterValues.arm);
     await reportsSteps.filterShouldBeDisplayed(addFilterType.AdName, addFilterConditions.Contains, reportFilterValues.arm);
     await reportsSteps.verifyPipesCount({
       [reportPipes.reach]: 3,
-      [reportPipes.click]: 3,
+      [reportPipes.clicks]: 3,
       [reportPipes.spend]: 3,
     })
     await reportsSteps.clickOnUIButton(buttons.Unpublished);
@@ -170,7 +167,7 @@ test.describe('Reports Tests', () => {
     await reportsSteps.filterShouldBeDisplayed(addFilterType.AdName, addFilterConditions.Contains, reportFilterValues.arm);
     await reportsSteps.verifyPipesCount({
       [reportPipes.reach]: 3,
-      [reportPipes.click]: 3,
+      [reportPipes.clicks]: 3,
       [reportPipes.spend]: 3,
     })
     await reportsSteps.goToUrl(config.previewURL);
@@ -208,21 +205,21 @@ test.describe('Reports Tests', () => {
     await reportsSteps.selectAddAccountDropdownShouldHaveValue(addAccounts.SupersideBySuperside);
     await reportsSteps.verifyPipesCount({
       [reportPipes.reach]: 10,
-      [reportPipes.click]: 10,
+      [reportPipes.clicks]: 10,
       [reportPipes.spend]: 10,
     })
     await reportsSteps.addFilter(addFilterType.Default, addFilterConditions.Contains, reportFilterValues.arm);
     await reportsSteps.filterShouldBeDisplayed(addFilterType.AdName, addFilterConditions.Contains, reportFilterValues.arm);
     await reportsSteps.verifyPipesCount({
       [reportPipes.reach]: 3,
-      [reportPipes.click]: 3,
+      [reportPipes.clicks]: 3,
       [reportPipes.spend]: 3,
     })
     await reportsSteps.deleteFilter(addFilterType.AdName, addFilterConditions.Contains, reportFilterValues.arm);
     await reportsSteps.filterShouldBeDisplayed(addFilterType.AdName, addFilterConditions.Contains, reportFilterValues.arm, false);
     await reportsSteps.verifyPipesCount({
       [reportPipes.reach]: 10,
-      [reportPipes.click]: 10,
+      [reportPipes.clicks]: 10,
       [reportPipes.spend]: 10,
     })
     await reportsSteps.clickOnUIButton(buttons.Unpublished);
@@ -234,7 +231,7 @@ test.describe('Reports Tests', () => {
     await reportsSteps.filterShouldBeDisplayed(addFilterType.AdName, addFilterConditions.Contains, reportFilterValues.arm, false);
     await reportsSteps.verifyPipesCount({
       [reportPipes.reach]: 10,
-      [reportPipes.click]: 10,
+      [reportPipes.clicks]: 10,
       [reportPipes.spend]: 10,
     })
     await reportsSteps.goToUrl(config.previewURL);

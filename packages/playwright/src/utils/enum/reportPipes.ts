@@ -1,5 +1,5 @@
 export const reportPipes = {
   reach: 'reach',
-  click: 'click',
+  clicks: 'clicks',
   spend: 'spend',
 };
