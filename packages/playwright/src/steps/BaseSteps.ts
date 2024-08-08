@@ -254,7 +254,31 @@ export class BaseSteps {
     }
   }
 
+  async waitForElementCount(locator: string, expectedCount: number) {
+    Logger.log(`Waiting for the number of elements found by locator '${locator}' to be equal to ${expectedCount}`);
+    
+    const interval = 500;
+    let timeWaited = 0;
+
+    while (timeWaited < config.defaultNavigationTimeout) {
+      const elements = await this.page.locator(locator);
+      const count = await elements.count();
+      
+      if (count === expectedCount) {
+        Logger.log(`Found ${count} elements as expected.`);
+        return;
+      }
+
+      Logger.log(`Found ${count} elements, expected ${expectedCount}. Waiting for ${interval}ms before retrying...`);
+      await new Promise(resolve => setTimeout(resolve, interval));
+      timeWaited += interval;
+    }
+
+    throw new Error(`Expected ${expectedCount} elements but found different number within ${config.defaultNavigationTimeout / 1000} seconds.`);
+  }
+
   //Common functionality
+
 
   static async waitForMiliseconds(duration: number) {
     await new Promise((resolve) => setTimeout(resolve, duration));

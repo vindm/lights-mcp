@@ -1,5 +1,6 @@
 import { Page } from '@playwright/test';
 import { BasePage } from './BasePage';
+import { reportPipes } from '../utils/enum/reportPipes';
 
 export class ReportsPage extends BasePage {
   constructor(page: Page) {
@@ -17,8 +18,29 @@ export class ReportsPage extends BasePage {
   public selectFilterTypeLocator = '[data-testid="select-filter-type-dropdown"]';
   public selectFilterConditionDroprownLocator = '[data-testid="select-filter-condition-dropdown"]';
   public filterValueInputFieldLocator = '[data-testid="select-filter-value-dropdown"]';
+  public reachPipeLocator = '[data-group-key="reach"]';
+  public clicksPipeLocator = '[data-group-key="clicks"]';
+  public spendPipeLocator = '[data-group-key="spend"]';
 
   // dynamic locators
+
+  async getReportPipeLocatorNyName(reportPipeName: string) {
+    let locator = '';
+    switch (reportPipeName) {
+      case reportPipes.reach:
+        locator = '[data-group-key="reach"]';
+        break;
+      case reportPipes.click:
+        locator = '[data-group-key="click"]';
+        break;
+      case reportPipes.spend:
+        locator = '[data-group-key="spend"]';
+        break;
+      default:
+        break;
+    }
+    return locator;
+  }
 
   async getReportInTableLocatorNyName(reportName: string) {
     return `(${this.pageSidebarLocator}//li/div//*[contains(text(),"${reportName}")])[last()]`;

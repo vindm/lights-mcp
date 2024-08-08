@@ -229,4 +229,16 @@ export class ReportsSteps extends BaseSteps {
     }
     throw new Error(`Expected filter with text '${filterType} ${filterCondition} ${filterValue}' to be ${displayed ? 'visible' : 'hidden'} within ${timeout / 1000} seconds`);
   }
+
+  async verifyPipesCount(elements: Object) {   
+    for (const [pipeName, expectedCount] of Object.entries(elements)) {
+      Logger.log(`Verifying count for pipes '${pipeName}' with expected count: ${expectedCount}`);
+      try {
+        await this.waitForElementCount(await this.reportsPage.getReportPipeLocatorNyName(pipeName), expectedCount);
+      } catch (error) {
+        Logger.log(`Verification failed for pipe '${pipeName}': ${error}`);
+        throw error;
+      }
+    }
+  }
 }
