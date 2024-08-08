@@ -17,8 +17,8 @@ export function SVGThumbnail(
   const [loading, setLoading] = useState(Boolean(props.href) || initialLoading);
   const [hoverState, setHoverState] = useState(false);
 
-  const x = props.x - size / 2;
-  const y = props.y - 6;
+  const x = (props.x || 0) - size / 2;
+  const y = props.y || 0;
 
   return (
     <g
@@ -27,7 +27,7 @@ export function SVGThumbnail(
       })}
       onMouseEnter={() => setHoverState(true)}
       onMouseLeave={() => setHoverState(false)}
-      pointerEvents={'bounding-box'}
+      pointerEvents={'all'}
       onClick={onClick}
       width={xBandwidth}
     >
@@ -47,7 +47,7 @@ export function SVGThumbnail(
         height={size}
         rx='4'
         ry='4'
-        className={classNames(loading ? 'fill-loader animate-pulse' : 'fill-gray-100/50')}
+        className={loading ? 'fill-loader animate-pulse' : 'fill-gray-100/50'}
       />
       {failed ? (
         <svg
@@ -84,29 +84,30 @@ export function SVGThumbnail(
 }
 
 export const SVGLabel = (props) => {
-  const { title, className, loading, ...rest } = props;
-
-  const width = title && !loading ? rest.width * 0.85 : Math.min(rest.width * 0.65, 150);
+  const { title, className, loading, updating, width = 0, textAnchor = 'middle', ...rest } = props;
 
   return !title || loading ? (
     <rect
       {...rest}
-      height={16}
       width={width}
+      height={8}
       rx='4'
       ry='4'
-      className={'fill-loader animate-pulse'}
-      x={rest.x - width / 2}
-      y={rest.y - 10.5}
+      className={classNames(className, 'fill-loader animate-pulse')}
+      x={(rest.x || 0) - width / 2}
+      y={(rest.y || 0) - 8}
     />
   ) : (
     <text
       data-title={title}
-      textAnchor={'middle'}
-      className={classNames('text-xs leading-4 font-medium font-sans  cursor-pointer', className)}
+      className={classNames(
+        'text-xs leading-4 font-sans  cursor-pointer',
+        className,
+        updating ? 'opacity-0' : ''
+      )}
+      textAnchor={textAnchor}
       {...rest}
       width={width}
-      height={16}
     >
       {title}
     </text>
@@ -114,17 +115,26 @@ export const SVGLabel = (props) => {
 };
 
 export function textEllipsis(el: SVGTextElement, text: string, width: number): string {
-  const truncated = text;
+  let maxIter = 100;
 
   if (typeof el.getSubStringLength !== 'undefined') {
     let len = text.length;
     while (el.getSubStringLength(0, len--) > width) {
-      el.textContent = text.slice(0, len - 3) + '...';
+      text = text.slice(0, len - 3);
+      el.textContent = text + '...';
+
+      if (maxIter-- < 0) {
+        break;
+      }
     }
   } else if (typeof el.getComputedTextLength !== 'undefined') {
     while (el.getComputedTextLength() > width) {
       text = text.slice(0, -3);
       el.textContent = text + '...';
+
+      if (maxIter-- < 0) {
+        break;
+      }
     }
   } else {
     // the last fallback
@@ -132,8 +142,12 @@ export function textEllipsis(el: SVGTextElement, text: string, width: number): s
       text = text.slice(0, -3);
       // we need to update the textContent to update the boundary width
       el.textContent = text + '...';
+
+      if (maxIter-- < 0) {
+        break;
+      }
     }
   }
 
-  return truncated;
+  return text;
 }

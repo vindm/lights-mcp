@@ -1,9 +1,6 @@
 import React from 'react';
-import { Checkbox } from '#/packages/ui';
-import {
-  AxisDecl,
-  AxisDeclSettingsControlConfig
-} from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
+import { AxisSettingsCheckbox } from '#/src/components/visualizations/Chart/settings/AxisSettingsCheckbox';
+import { AxisDecl, AxisDeclSettingsControlConfig } from '#/src/config/visualizationsConfig';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AxisAssignment, AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
 
@@ -25,13 +22,12 @@ export const AxisGridlinesControl: React.FC<{
     return null;
   }
 
-  const { keys = [], guidelines } = modelValue[axis][type];
+  const { guidelines } = modelValue[axis][type];
 
   return (
-    <Checkbox
+    <AxisSettingsCheckbox
+      tip={['Toggle the visibility of the grid lines on the chart.']}
       size={'sm'}
-      color={'tertiary'}
-      isDisabled={!settingDecl?.keys?.value && !keys.length}
       isSelected={!guidelines}
       onChange={(val) =>
         settingsModel.handleAxisSettingsChange(axis, type, {
@@ -40,6 +36,6 @@ export const AxisGridlinesControl: React.FC<{
       }
     >
       Hide grid lines
-    </Checkbox>
+    </AxisSettingsCheckbox>
   );
 };

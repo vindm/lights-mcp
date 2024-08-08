@@ -1,6 +1,5 @@
 import { getFrontendFlags } from '@unleash/nextjs';
 import type { Metadata } from 'next';
-import Script from 'next/script';
 import React from 'react';
 import { getUserId, getUserSid } from '#/src/api/session/user';
 import { getSessionWorkspaceId } from '#/src/api/session/workspace';
@@ -57,15 +56,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Providers session={session} flagsConfig={flagsConfig}>
           {children}
         </Providers>
-        <Script
-          async
-          defer
-          crossOrigin='anonymous'
-          src={`https://connect.facebook.net/nb_NO/sdk.js#xfbml=1&version=v16.0&appId=${
-            process.env.NEXT_PUBLIC_FB_APP_ID || '188012497406477'
-          }&autoLogAppEvents=1`}
-          nonce='XrwMQcwR'
-        ></Script>
       </body>
     </html>
   );

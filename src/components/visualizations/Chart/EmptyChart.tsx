@@ -12,7 +12,7 @@ export const NoColumnsSelected: React.FC<ErrorMessageProps> = (props) => (
 export const NoRowsSelected: React.FC<ErrorMessageProps> = (props) => (
   <ErrorMessage
     {...props}
-    title={'No rows selected'}
+    title={'No ad groups selected'}
     message={'Select rows in the table below to analyze your ads performance'}
   />
 );

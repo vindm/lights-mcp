@@ -1,34 +1,57 @@
+import { useMemo } from 'react';
 import {
   useColumnsColorScale,
   useRowsColorScale
 } from '#/src/components/visualizations/Chart/scale/useColorScale';
-import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
+import { placeholderColorScale } from '#/src/components/visualizations/utils';
+import { visualizationsConfig } from '#/src/config/visualizationsConfig';
+import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { ChartType } from '#/src/types/ChartType';
+import { ModelFieldType } from '#/src/types/ModelField';
 
 export const useVisualizationColorScales = (props: {
-  selectedRows?: string[];
-  selectedColumns?: string[];
+  rows?: string[];
+  columns: string[];
   selectedVisualization: ChartType;
   showPlaceholder?: boolean;
-  useColumnsBaseColor?: boolean;
+  modelFieldsMap?: ModelFieldsMap;
 }) => {
-  const config = visualizationConfigs[props.selectedVisualization];
+  const { rows, columns, showPlaceholder, selectedVisualization, modelFieldsMap } = props;
 
-  const { selectedRows, selectedColumns, showPlaceholder } = props;
+  const config = visualizationsConfig[selectedVisualization];
+
+  const finalColumns = useMemo<string[]>(
+    () =>
+      columns
+        .map((c) => {
+          const field = modelFieldsMap?.get(c);
+
+          if (
+            field?.visible &&
+            [ModelFieldType.MEASUREMENT, ModelFieldType.CALCULATED].includes(field?.fieldType)
+          ) {
+            return c;
+          }
+        })
+        .filter(Boolean) as string[],
+    [columns, modelFieldsMap]
+  );
 
   const rowColorScale = useRowsColorScale({
-    rows: selectedRows,
-    useBaseColor: !config.useColumnsBaseColor,
-    showPlaceholder
+    rows,
+    showPlaceholder,
+    useBaseColor: !config?.useColumnsBaseColor
   });
+
   const columnColorScale = useColumnsColorScale({
-    columns: selectedColumns,
-    useBaseColor: config.useColumnsBaseColor,
-    showPlaceholder
+    columns: finalColumns,
+    showPlaceholder,
+    useBaseColor: Boolean(config?.useColumnsBaseColor)
   });
 
   return {
     rowColorScale,
-    columnColorScale
+    columnColorScale,
+    placeholderColorScale
   };
 };

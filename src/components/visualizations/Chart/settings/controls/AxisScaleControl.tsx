@@ -1,9 +1,6 @@
 import React from 'react';
-import { Checkbox } from '#/packages/ui';
-import {
-  AxisDecl,
-  AxisDeclSettingsControlConfig
-} from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
+import { AxisSettingsCheckbox } from '#/src/components/visualizations/Chart/settings/AxisSettingsCheckbox';
+import { AxisDecl, AxisDeclSettingsControlConfig } from '#/src/config/visualizationsConfig';
 import {
   AdBreakdownChartSettingsModel,
   AxisScaleType
@@ -11,11 +8,11 @@ import {
 import { AxisAssignment, AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
 
 export const AxisScaleControl: React.FC<{
-  axis: AxisAssignment;
-  type: AxisAssignmentGroup;
+  axis?: AxisAssignment;
+  type?: AxisAssignmentGroup;
   settingsModel: AdBreakdownChartSettingsModel;
 }> = (props) => {
-  const { axis, type, settingsModel } = props;
+  const { axis = AxisAssignment.Y, type = 0, settingsModel } = props;
   const { modelValue, config } = settingsModel;
 
   const vizConfig: AxisDecl = config.axes[axis] ?? {};
@@ -28,21 +25,22 @@ export const AxisScaleControl: React.FC<{
     return null;
   }
 
-  const { keys = [], scale } = modelValue[axis][type];
+  const { scale } = modelValue[axis][type];
 
   return (
-    <Checkbox
+    <AxisSettingsCheckbox
       size={'sm'}
-      color={'tertiary'}
+      tip={[
+        "Change the chart's scale to logarithmic, which is useful for visualizing data with a wide range of values."
+      ]}
       isSelected={scale === AxisScaleType.LOG}
-      isDisabled={!settingDecl?.keys?.value && !keys.length}
       onChange={(val) => {
         settingsModel.handleAxisSettingsChange(axis, type, {
           scale: val ? AxisScaleType.LOG : AxisScaleType.LINEAR
         });
       }}
     >
-      Logarithmic scale
-    </Checkbox>
+      Use logarithmic scale
+    </AxisSettingsCheckbox>
   );
 };

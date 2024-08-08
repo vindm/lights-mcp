@@ -1,77 +1,49 @@
 import React from 'react';
-import { Skeleton, Tooltip, classNames } from '#/packages/ui';
-import {
-  UseSelectedColumnsState,
-  useSelectedColumnsState
-} from '#/src/components/visualizations/useSelectedColumnsState';
-import {
-  AdBreakdownModel,
-  AdBreakdownSpecsColumn,
-  AxisAssignment
-} from '#/src/types/AdBreakdownModel';
+import { Skeleton, TooltipProps, classNames } from '#/packages/ui';
+import { MetricCard, MetricCardProps } from '#/src/components/metrics/MetricCard';
+import { UseSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
+import { useImmediateItemState } from '#/src/hooks/useImmediateItemState';
+import { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { ColoredCheckbox, ColoredCheckboxProps } from './ColoredCheckbox';
 
 export const MeasurementSelectionCheckbox: React.FC<
-  ColoredCheckboxProps & {
-    getAxisColumns: AdBreakdownModel['getAxisColumns'];
-    setAxisColumns: AdBreakdownModel['setVisualizationColumns'];
+  Omit<ColoredCheckboxProps, 'onChange'> & {
     selectedColumns: UseSelectedColumnsState[0];
-    setSelectedColumns: UseSelectedColumnsState[1];
     isLoading?: boolean;
     itemId: string;
     limit: number;
+    tipId?: string;
+    tip?: Partial<MetricCardProps>;
+    onChange: (id: AdBreakdownSpecsColumn['propertyName'], isSelected: boolean) => void;
   }
-> = (props) => {
-  const {
-    getAxisColumns,
-    setAxisColumns,
-    selectedColumns,
-    setSelectedColumns,
-    limit,
-    itemId,
-    isLoading,
-    ...rest
-  } = props;
+> = React.memo((props) => {
+  const { selectedColumns, limit, itemId, isLoading, onChange, tip, ...rest } = props;
+
+  const [selected, setSelected] = useImmediateItemState<boolean>(
+    selectedColumns.includes(itemId),
+    (isSelected: boolean) => onChange(itemId, isSelected)
+  );
 
   const selectionLimit = limit === 1 ? Infinity : limit;
-
-  const selectionIndex = selectedColumns.indexOf(itemId);
-  const isSelected = selectionIndex >= 0;
-  const isNotAllowed = !isSelected && selectedColumns.length >= selectionLimit;
+  const isNotAllowed = !selected && selectedColumns.length >= selectionLimit;
   const isDisabled = props.isDisabled || isNotAllowed;
 
-  const measurementColor = isSelected ? rest.color : 'primary-5';
-  const tooltipId = `item-selection-checkbox-${itemId}`;
-
-  const handleChange = (isSelected: boolean) => {
-    const selected = getAxisColumns(AxisAssignment.Y);
-
-    setSelectedColumns(
-      isSelected
-        ? Array.from(new Set(limit === 1 ? [itemId, ...selected] : [...selected, itemId]))
-        : selected.filter((it) => it.propertyName !== itemId)
-    );
-  };
+  const measurementColor = selected ? rest.color : 'primary-5';
 
   return (
-    <>
-      <Skeleton active={isLoading}>
-        <ColoredCheckbox
-          data-tooltip-id={tooltipId}
-          {...rest}
-          className={classNames(rest.className, 'truncate')}
-          color={measurementColor}
-          isSelected={isSelected}
-          isDisabled={isDisabled}
-          onChange={handleChange}
-        />
-      </Skeleton>
-      {isNotAllowed ? (
-        <Tooltip place={'top'} positionStrategy={'fixed'} id={tooltipId}>
-          {/*{isSelected ? 'Uncheck to remove from visualizations' : 'Check to add to visualizations'}*/}
-          Only {limit} metrics can be selected
-        </Tooltip>
-      ) : null}
-    </>
+    <Skeleton active={isLoading}>
+      <ColoredCheckbox
+        tip={typeof tip === 'string' ? tip : <MetricCard {...tip} />}
+        tipProps={tipProps}
+        {...rest}
+        className={classNames(rest.className, 'truncate gap-2')}
+        color={selected ? measurementColor || 'gray-500' : 'gray-500'}
+        isSelected={selected}
+        isDisabled={isDisabled}
+        onChange={setSelected}
+      />
+    </Skeleton>
   );
-};
+});
+
+const tipProps: TooltipProps = { positionStrategy: 'fixed', place: 'top' };

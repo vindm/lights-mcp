@@ -13,9 +13,10 @@ export const BarChart = (
   const {
     id,
     model,
+    data: initialData,
     isDataEmpty,
     isDataError,
-    isDataLoading,
+    isDataLoading: isInitialDataLoading,
     isDataSyncCompleted,
     dataSyncPercentage,
     countAdId,
@@ -23,16 +24,18 @@ export const BarChart = (
     height,
     stacked,
     publicMode,
+    selectedColumns: initialSelectedColumns,
+    setSelectedColumns,
     openData,
     openMedia
   } = props;
 
   const {
     data,
+    isLoading,
     isError,
     isEmpty,
     isEmptyFiltered,
-    isLoading,
     isProcessing,
     loadedBreakdown,
     showPlaceholder,
@@ -41,14 +44,16 @@ export const BarChart = (
     yAxisColumns,
     selectedRows,
     selectedColumns,
-    setSelectedColumns,
     settingsModel,
-    adsAccount,
-    measurementOptions
+    adsAccountId
   } = useVisualizationData({
+    data: initialData,
+    isDataLoading: isInitialDataLoading,
     model,
     publicMode,
-    disabled: isDataEmpty || isDataError
+    enabled: false,
+    disabled: isDataEmpty || isDataError,
+    selectedColumns: initialSelectedColumns
   });
 
   const { modelData, setChartType } = model;
@@ -61,18 +66,17 @@ export const BarChart = (
       height={height}
       countAdId={countAdId}
       stacked={stacked}
-      adsAccount={adsAccount}
+      adsAccountId={adsAccountId}
       settingsModel={settingsModel}
-      allColumns={modelData.columns}
       data={data}
       isError={isError}
       isEmpty={isEmpty}
       isEmptyFiltered={isEmptyFiltered}
-      isLoading={isLoading}
+      isLoading={Boolean(isLoading)}
       isProcessing={isProcessing}
       isDataEmpty={isDataEmpty}
       isDataError={isDataError}
-      isDataLoading={isDataLoading}
+      isDataLoading={isLoading}
       isDataSyncCompleted={isDataSyncCompleted}
       dataSyncPercentage={dataSyncPercentage}
       loadedBreakdown={loadedBreakdown}
@@ -85,7 +89,6 @@ export const BarChart = (
       setSelectedColumns={setSelectedColumns}
       setChartType={setChartType}
       selectedVisualization={selectedVisualization}
-      measurementOptions={measurementOptions}
       openData={openData}
       openMedia={openMedia}
     />

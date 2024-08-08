@@ -44,7 +44,10 @@ export function formatValueShort(
   }
 
   if (format === FieldRenderFormat.PERCENTAGE) {
-    return numeral('.2~%')(numericValue === 0 ? 0 : Math.max(0.0001, numericValue));
+    return numeral('.2~%')(
+      Math.max(Math.abs(numericValue === 0 ? 0 : numericValue), 0.0001) *
+        (numericValue < 0 ? -1 : 1)
+    );
   }
 
   return value;

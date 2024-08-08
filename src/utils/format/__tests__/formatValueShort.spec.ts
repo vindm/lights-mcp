@@ -18,16 +18,17 @@ describe('formatValueShort', () => {
   });
 
   test.each([
-    [538, 538],
-    [10, 10],
-    [5.84, 5.84],
-    [0.5, 0.5],
-    [0.009, 0.01],
-    [0.0091, 0.01],
-    [0.0099, 0.01],
-    [0.0001, 0.01]
+    [538, '538%'],
+    [10, '10%'],
+    [5.84, '5.84%'],
+    [0.5, '0.5%'],
+    [0.009, '0.01%'],
+    [0.0091, '0.01%'],
+    [0.0099, '0.01%'],
+    [0.0001, '0.01%'],
+    [-0.0001, '−0.01%']
   ])('should format value as percentage for PERCENTAGE format', (value, expected) => {
-    expect(formatValueShort(value / 100, FieldRenderFormat.PERCENTAGE)).toEqual(`${expected}%`);
+    expect(formatValueShort(value / 100, FieldRenderFormat.PERCENTAGE)).toEqual(expected);
   });
 
   test.each([

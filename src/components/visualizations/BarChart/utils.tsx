@@ -3,8 +3,8 @@ import { AxisConfig, YAxisConfig } from '#/src/types/AdBreakdownChartSettingsMod
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { formatValueShort } from '#/src/utils/format/formatValueShort';
 
-const minBarWidth = 50;
-const minBarGroupWidth = 140;
+const minBarWidth = 12;
+const minBarGroupWidth = 8;
 
 export const calculateDynamicWidth = (
   groupsCount: number,
@@ -40,7 +40,7 @@ export function drawBar(props: DrawBarProps) {
   const finalRadius = Math.min(Math.min(radius, height), width / 3);
 
   return `M${x} ${y + finalRadius}
-           A${finalRadius} ${radius} 0 0 1 ${x + finalRadius} ${y}
+           A${finalRadius} ${finalRadius} 0 0 1 ${x + finalRadius} ${y}
            H${x + width}
            V${y + height}
            H${x}
@@ -49,17 +49,20 @@ export function drawBar(props: DrawBarProps) {
 
 export const getKeyGroups = (
   axisSettings: AxisConfig[AxisAssignment] = {},
-  keys?: string[],
+  keys: string[],
   stacked?: boolean
 ) => {
   const configs = Object.values(axisSettings);
+
   const configKeys = configs.map((config) => config.keys || []);
 
   const keyGroups = stacked
     ? configKeys.filter((keys) => keys?.length)
     : configKeys.flat().map((k) => [k]);
 
-  return keyGroups.sort((a, b) => (keys?.indexOf(a[0]) - keys?.indexOf(b[0]) > 0 ? 1 : -1));
+  return keyGroups
+    .map((g) => [...g].sort((a, b) => (keys?.indexOf(a) - keys?.indexOf(b) > 0 ? 1 : -1)))
+    .sort((a, b) => (keys?.indexOf(a[0]) - keys?.indexOf(b[0]) > 0 ? 1 : -1));
 };
 export const getKeysBySide = (axisSettings: AxisConfig[AxisAssignment]) => {
   const { left, right } = Object.values(axisSettings || {}).reduce<{

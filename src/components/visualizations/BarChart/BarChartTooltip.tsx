@@ -2,32 +2,141 @@ import { AnimatePresence, motion } from 'framer-motion';
 import React, { useContext, useMemo } from 'react';
 import { classNames } from '#/packages/ui';
 import { MetricsList } from '#/src/components/metrics/MetricsList';
-import { BarGroup } from '#/src/components/visualizations/BarChart/series/useBarGroups';
+import { BarGroup } from '#/src/components/visualizations/BarChart/series/types';
+import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ColorScale } from '#/src/components/visualizations/utils';
 import { useModelFields } from '#/src/hooks/useModelFields';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
-import { AdsAccount } from '#/src/types/AdsAccount';
 import { FieldRenderFormat } from '#/src/types/ModelField';
 import { ChartTooltip, SummaryItem, SummaryItemDiff } from '../Chart/ChartTooltip';
 
-export interface BarChartTooltipData {
-  barGroup: BarGroup;
-}
+export const BarChartTooltip: React.FC<{
+  data: AdBreakdownResult['result'];
+  xKey: string;
+  isOpen: boolean;
+  stacked?: boolean;
+  includeThumbnail?: boolean;
+  shouldIncludeThumbnail?: boolean;
+  colorScale: ColorScale;
+  xColorScale: ColorScale;
+  tooltipLeft: number;
+  tooltipTop: number;
+  barGroup?: BarGroup;
+  focusedKey?: any;
+  focusedSeriesAxisKey?: any;
+}> = (props) => {
+  const {
+    isOpen,
+    stacked,
+    tooltipLeft,
+    tooltipTop,
+    data,
+    barGroup = {} as BarGroup,
+    colorScale,
+    xColorScale,
+    shouldIncludeThumbnail,
+    xKey,
+    focusedKey
+  } = props;
 
-const Summary = (props) => {
-  const { field, diffFromTotal, diffFromAverage, focusedKey, className } = props;
-  const focused = focusedKey === field.propertyName;
+  const { adsAccountId, currency } = useContext(ChartContext);
+  const { modelFieldsMap } = useModelFields(adsAccountId);
+
+  const { countAdId, thumbnailUrl } = data?.[barGroup?.index] || {};
+
+  const breakDown = data[barGroup?.index]?.[xKey];
+  const breakdownField = modelFieldsMap?.get(xKey);
+
+  const metrics = useMemo(
+    () => barGroup?.barStacks?.map((stack) => stack.bars).flat() || [],
+    [barGroup?.barStacks]
+  );
+  const summary = barGroup.summary;
+  const collapsible = metrics.length >= 3;
+
+  const items = useMemo(
+    () =>
+      metrics.map((item) => ({
+        key: item.key,
+        value: item.value,
+        children: (
+          <AnimatePresence>
+            {!collapsible || item.key === focusedKey ? (
+              <Summary
+                bar={item}
+                field={modelFieldsMap?.get(item.key)}
+                collapsible={collapsible}
+                diffFromTotal={summary.totals[item.key]}
+                diffFromStack={stacked ? summary.totalsByGroup[item.key] : null}
+                diffFromAverage={summary.averages[item.key]}
+              />
+            ) : null}
+          </AnimatePresence>
+        )
+      })),
+    [collapsible, focusedKey, modelFieldsMap, summary]
+  );
+
+  return (
+    <ChartTooltip
+      noArrow
+      positionStrategy={'fixed'}
+      place={'bottom'}
+      isOpen={isOpen}
+      position={{ x: tooltipLeft, y: tooltipTop }}
+      breakDown={breakDown}
+      breakdownField={breakdownField}
+      adsCount={countAdId}
+      colorScale={xColorScale}
+      thumbnailUrl={thumbnailUrl}
+      includeThumbnail={shouldIncludeThumbnail}
+    >
+      <MetricsList
+        className={classNames(
+          '-mt-2 -mb-2 [&>*:first-child]:pt-2 [&>*:last-child]:pb-2',
+          !collapsible ? 'gap-y-2.5' : 'gap-y-1'
+        )}
+        items={items}
+        size={'xs'}
+        currency={currency}
+        modelFieldsMap={modelFieldsMap}
+        focusedKey={focusedKey}
+        collapsible={collapsible}
+        colorScale={colorScale}
+      />
+    </ChartTooltip>
+  );
+};
+
+const Summary = React.memo((props) => {
+  const {
+    field,
+    diffFromTotal,
+    diffFromStack,
+    diffFromAverage,
+    className,
+    collapsible = false
+  } = props;
 
   return (
     <motion.div
-      className={classNames('pl-4 space-y-1', className)}
+      className={classNames('pl-4 my-1 space-y-1 overflow-hidden', className)}
       transition={{
-        delay: 0.05,
+        delay: 0.5,
         duration: 0.3
       }}
-      initial={{ height: 0, opacity: 0, marginTop: 0 }}
-      exit={{ height: 0, opacity: 0, marginTop: 0 }}
-      animate={{ height: 'auto', opacity: !focusedKey || focused ? 1 : 0.7, marginTop: '4px' }}
+      initial={{
+        height: collapsible ? 0 : 'auto',
+        opacity: collapsible ? 0 : 1,
+        margin: 0
+      }}
+      exit={collapsible ? { height: 0, opacity: 0, margin: 0 } : undefined}
+      animate={{
+        height: collapsible ? 'auto' : undefined,
+        opacity: 1,
+        marginTop: '4px',
+        marginBottom: '4px'
+      }}
     >
       {typeof diffFromAverage === 'number' ? (
         <SummaryItemDiff
@@ -44,95 +153,13 @@ const Summary = (props) => {
           format={FieldRenderFormat.PERCENTAGE}
         />
       ) : null}
+      {typeof diffFromStack === 'number' ? (
+        <SummaryItem
+          label={'Of Stack'}
+          value={diffFromStack}
+          format={FieldRenderFormat.PERCENTAGE}
+        />
+      ) : null}
     </motion.div>
   );
-};
-
-export const BarChartTooltip: React.FC<{
-  adsAccount?: AdsAccount;
-  data: AdBreakdownResult['result'];
-  xKey: string;
-  isOpen: boolean;
-  includeThumbnail?: boolean;
-  shouldIncludeThumbnail?: boolean;
-  colorScale: ColorScale;
-  xColorScale: ColorScale;
-  tooltipLeft: number;
-  tooltipTop: number;
-  barGroup?: BarChartTooltipData['barGroup'];
-  focusedKey?: any;
-  focusedSeriesAxisKey?: any;
-}> = (props) => {
-  const {
-    isOpen,
-    tooltipLeft,
-    tooltipTop,
-    data,
-    barGroup = {} as BarGroup,
-    adsAccount,
-    colorScale,
-    xColorScale,
-    shouldIncludeThumbnail,
-    xKey,
-    focusedKey,
-    focusedSeriesAxisKey
-  } = props;
-
-  const { modelFieldsMap } = useModelFields(adsAccount?.id);
-
-  const { countAdId, thumbnailUrl } = data?.[barGroup?.index] || {};
-
-  const breakDown = data[barGroup?.index]?.[xKey];
-  const breakdownField = modelFieldsMap?.get(xKey);
-
-  const items = useMemo(
-    () =>
-      barGroup?.barStacks
-        ?.map((stack) => stack.bars)
-        .flat()
-        .map((bar, i, arr) => ({
-          key: bar.key,
-          value: bar.value,
-          children: (
-            <AnimatePresence>
-              {arr.length < 3 || focusedKey === bar.key ? (
-                <Summary
-                  key={`${bar.key}-summary`}
-                  bar={bar}
-                  field={modelFieldsMap?.get(bar.key)}
-                  focusedKey={focusedKey}
-                  diffFromTotal={barGroup.summary.totals[bar.key]}
-                  diffFromAverage={barGroup.summary.averages[bar.key]}
-                />
-              ) : null}
-            </AnimatePresence>
-          )
-        })),
-    [barGroup, modelFieldsMap, focusedKey]
-  );
-
-  return (
-    <ChartTooltip
-      noArrow
-      positionStrategy={'fixed'}
-      place={'bottom'}
-      isOpen={isOpen}
-      position={{ x: tooltipLeft, y: tooltipTop }}
-      includeThumbnail={shouldIncludeThumbnail}
-      breakDown={breakDown}
-      breakdownField={breakdownField}
-      adsCount={countAdId}
-      thumbnailUrl={thumbnailUrl}
-      colorScale={xColorScale}
-    >
-      <MetricsList
-        className={classNames('-mt-2 -mb-3', '[&>*:first-child]:pt-2 [&>*:last-child]:pb-2')}
-        items={items}
-        size={'xs'}
-        focusedKey={focusedKey}
-        adsAccount={adsAccount}
-        colorScale={colorScale}
-      />
-    </ChartTooltip>
-  );
-};
+});

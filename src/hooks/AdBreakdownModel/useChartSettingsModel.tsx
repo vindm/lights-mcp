@@ -1,8 +1,8 @@
-import React, { useCallback, useMemo, useState } from 'react';
-import { getVisualizationAxisColumns } from '#/src/hooks/AdBreakdownModel/visualization/axisColumns';
-import { createAxisKeyOptions } from '#/src/hooks/AdBreakdownModel/visualization/createAxisKeyOptions';
-import { buildAxisConfig } from '#/src/hooks/AdBreakdownModel/visualization/initVisualizationConfig';
-import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
+import React, { useCallback, useMemo } from 'react';
+import { VisualizationConfig, visualizationsConfig } from '#/src/config/visualizationsConfig';
+import { getVisualizationAxisColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/getVisualizationAxisColumns';
+import { buildVisualizationConfig } from '#/src/hooks/AdBreakdownModel/visualization/config/buildVisualizationConfig';
+import { createAxisKeyOptions } from '#/src/hooks/AdBreakdownModel/visualization/config/createAxisKeyOptions';
 import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import {
   AdBreakdownChartSettingsModel,
@@ -23,18 +23,20 @@ export const useChartSettingsModel = (props: {
   setVisualizationConfig: AdBreakdownModel['setVisualizationConfig'];
 }): AdBreakdownChartSettingsModel => {
   const { visualization, selectedVisualization, modelFieldsMap, setVisualizationConfig } = props;
-  const { config = {} as AxisConfig, columns } = visualization;
+  const { config = {} as AxisConfig, columns = [] } = visualization || {};
+
+  const vizConfig = visualizationsConfig[selectedVisualization] as VisualizationConfig;
 
   const yColumns = useMemo(() => getVisualizationAxisColumns(columns, AxisAssignment.Y), [columns]);
   const yKeyOptions = useMemo(
-    () => createAxisKeyOptions(yColumns, modelFieldsMap),
-    [yColumns, modelFieldsMap]
+    () => createAxisKeyOptions(yColumns, modelFieldsMap, vizConfig.axes[AxisAssignment.Y].max),
+    [yColumns, modelFieldsMap, vizConfig]
   );
 
   const xColumns = useMemo(() => getVisualizationAxisColumns(columns, AxisAssignment.X), [columns]);
   const xKeyOptions = useMemo(
-    () => createAxisKeyOptions(xColumns, modelFieldsMap),
-    [xColumns, modelFieldsMap]
+    () => createAxisKeyOptions(xColumns, modelFieldsMap, vizConfig.axes[AxisAssignment.X].max),
+    [xColumns, modelFieldsMap, vizConfig]
   );
 
   const seriesColumns = useMemo(
@@ -42,8 +44,13 @@ export const useChartSettingsModel = (props: {
     [columns]
   );
   const seriesKeyOptions = useMemo(
-    () => createAxisKeyOptions(seriesColumns, modelFieldsMap),
-    [seriesColumns, modelFieldsMap]
+    () =>
+      createAxisKeyOptions(
+        seriesColumns,
+        modelFieldsMap,
+        vizConfig.axes[AxisAssignment.SERIES].max
+      ),
+    [seriesColumns, modelFieldsMap, vizConfig]
   );
 
   const axesSettings = useMemo(
@@ -120,8 +127,7 @@ export const useChartSettingsModel = (props: {
                 [axisAssignmentGroup]: {
                   ...axisConfig,
                   ...restValue,
-                  keys: updatedKeys,
-                  guidelines: !updatedKeys?.length ? false : guidelines ?? axisConfig.guidelines
+                  keys: updatedKeys
                 }
               }
             : acc;
@@ -129,11 +135,11 @@ export const useChartSettingsModel = (props: {
         {}
       );
 
-      const nextAxisConfig = buildAxisConfig({
+      const nextAxisConfig = buildVisualizationConfig({
         axis,
+        axisConfig: nextConfig,
         columns,
         modelFieldsMap,
-        axisConfig: nextConfig,
         visualizationType: selectedVisualization
       });
 
@@ -172,52 +178,17 @@ export const useChartSettingsModel = (props: {
   return useMemo<AdBreakdownChartSettingsModel>(
     () => ({
       modelValue: config,
-      config: visualizationConfigs[selectedVisualization],
       axesSettings,
-      handleAxisSettingsChange: handleAxisGroupConfigChange
+      config: vizConfig,
+      handleAxisSettingsChange: handleAxisGroupConfigChange,
+      handleVisualizationConfigChange
     }),
-    [config, selectedVisualization, axesSettings, handleAxisGroupConfigChange]
+    [
+      config,
+      selectedVisualization,
+      axesSettings,
+      handleAxisGroupConfigChange,
+      handleVisualizationConfigChange
+    ]
   );
-};
-
-export type VisualizationFocusedAxesKey = any | null;
-export type VisualizationFocusedAxes = Partial<Record<AxisAssignment, VisualizationFocusedAxesKey>>;
-
-export interface VisualizationFocusedAxesState {
-  focusedAxisKeys: VisualizationFocusedAxes;
-  focusedXAxisKey?: any;
-  focusedYAxisKey?: any;
-  focusedSeriesAxisKey?: any;
-  setFocusedAxisKeys: React.Dispatch<React.SetStateAction<VisualizationFocusedAxes>>;
-  getAxisFocusedKey(axis: AxisAssignment): VisualizationFocusedAxesKey;
-  setAxisFocusedKey(axis: AxisAssignment, focusedKey: any): void;
-}
-
-export const useVisualizationFocusedAxesState = (): VisualizationFocusedAxesState => {
-  const [focusedAxisKeys, setFocusedAxisKeys] = useState<VisualizationFocusedAxes>({});
-
-  const setAxisFocusedKey = useCallback((axis: AxisAssignment, focusedKey: any) => {
-    setFocusedAxisKeys((prev) => ({ ...prev, [axis]: focusedKey }));
-  }, []);
-
-  const getAxisFocusedKey = useCallback(
-    (axis: AxisAssignment) => {
-      return focusedAxisKeys[axis];
-    },
-    [focusedAxisKeys]
-  );
-
-  const focusedXAxisKey = getAxisFocusedKey(AxisAssignment.X);
-  const focusedYAxisKey = getAxisFocusedKey(AxisAssignment.Y);
-  const focusedSeriesAxisKey = getAxisFocusedKey(AxisAssignment.SERIES);
-
-  return {
-    focusedAxisKeys,
-    focusedXAxisKey,
-    focusedYAxisKey,
-    focusedSeriesAxisKey,
-    setFocusedAxisKeys,
-    getAxisFocusedKey,
-    setAxisFocusedKey
-  };
 };

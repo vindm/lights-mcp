@@ -1,6 +1,7 @@
+import isEqual from 'lodash.isequal';
 import { MutableRefObject, useEffect, useRef } from 'react';
 import { useIsSSR } from 'react-aria';
-import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
+import { visualizationsConfig } from '#/src/config/visualizationsConfig';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import type { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
@@ -15,25 +16,32 @@ export const useTableData = (props: {
 }) => {
   const { model, disabled, defaultSelectedCount = DEFAULT_SELECTED_ITEMS_COUNT } = props;
 
-  const selectedRows = model.modelData.config?.selectedRows;
+  const config = model.modelData.config;
+  const pageNumber = model.modelData.pagination.pageNumber;
+
+  const selectedRows = config?.selectedRows;
   const lastResponseItems = useRef<string>(selectedRows?.join(' | ') || '');
 
   const selectedRowsLimit = Infinity;
-  const selectedVisualization = model.modelData.config?.selectedVisualization;
+  const selectedVisualization = config?.selectedVisualization;
   const selectedColumnsLimit =
-    visualizationConfigs[selectedVisualization].axes[AxisAssignment.Y].limit ?? Infinity;
+    visualizationsConfig[selectedVisualization].axes[AxisAssignment.Y].max ?? Infinity;
 
   const prevData = useRef<AdBreakdownResult | undefined>(undefined);
 
-  const { data, isLoading, isError } = useAdBreakdownResultQuery(model, ChartType.TABLE, {
-    enabled: Boolean(selectedVisualization),
-    public: disabled,
-    refetchInterval: !prevData.current || prevData.current.completed ? undefined : 10000,
-    keepPreviousData: true
-  });
+  const { data, isLoading, isWaiting, isError } = useAdBreakdownResultQuery(
+    model,
+    ChartType.TABLE,
+    {
+      enabled: Boolean(selectedVisualization),
+      public: disabled,
+      refetchInterval: !prevData.current || prevData.current.completed ? undefined : 10000,
+      keepPreviousData: true
+    }
+  );
 
   useEffect(() => {
-    if (isLoading || (!data && !isError) || (model.modelData.pagination.pageNumber || 0) > 0) {
+    if (isLoading || isWaiting || (!data && !isError) || (pageNumber || 0) > 0) {
       return;
     }
 
@@ -50,28 +58,22 @@ export const useTableData = (props: {
 
     const nextSelectedRows = getSelectedRows(
       data?.result || [],
-      model.modelData.config.breakdown,
-      model.modelData.config.sort[0],
+      config?.breakdown,
+      config?.sort[0],
       defaultSelectedCount,
       lastResponseItems
     );
 
-    if (
-      !(model.modelData.config?.selectedRows?.length === 0 && nextSelectedRows.length === 0) &&
-      !(
-        [...nextSelectedRows].sort().join(' | ') ===
-        [...(model.modelData.config?.selectedRows || [])].sort()?.join(' | ')
-      )
-    ) {
+    if (!isEqual(nextSelectedRows, selectedRows)) {
       lastResponseItems.current = nextSelectedRows?.join(' | ');
       model.setSelectedRows(nextSelectedRows);
     }
-  }, [data, model.modelData.pagination.pageNumber, selectedRows]);
+  }, [data, pageNumber, isError, isLoading, isWaiting]);
 
   return {
     data,
     isError,
-    isLoading: useIsSSR() || isLoading || !model.id,
+    isLoading: useIsSSR() || isLoading || isWaiting || !model.id,
     selectedRowsLimit,
     selectedColumnsLimit
   };

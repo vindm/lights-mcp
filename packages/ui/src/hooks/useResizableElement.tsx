@@ -1,7 +1,7 @@
 'use client';
 import cookie from 'js-cookie';
 import debounce from 'lodash/debounce';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocalStorage } from './useLocalStorage';
 
 export type UseResizableElementProps = {
@@ -11,6 +11,9 @@ export type UseResizableElementProps = {
   direction?: 'left' | 'right';
   storageKey?: string;
   cookieKey?: string;
+  generation?: number;
+  onStart?(): void;
+  onEnd?(): void;
 };
 export const useResizableElement = (props: UseResizableElementProps) => {
   const {
@@ -19,39 +22,56 @@ export const useResizableElement = (props: UseResizableElementProps) => {
     maxWidth = 1500,
     direction = 'left',
     storageKey,
-    cookieKey
+    cookieKey,
+    generation,
+    onStart,
+    onEnd
   } = props;
 
-  const [storageWidth, setStorageWidth] = useLocalStorage(storageKey || '', null);
+  const [storageWidth, setStorageWidth] = useLocalStorage(storageKey || '', null, { generation });
   const cookieWidth = cookie.get(cookieKey || '');
 
-  const [width, setWidth] = useState(cookieWidth || storageWidth || defaultWidth);
-  const resizable = useRef(false);
+  const saveWidth = useMemo(() => debounce(setStorageWidth, 1000), []);
+
+  const ref = useRef<HTMLElement>(null);
+  const [width, setWidth] = useState<number | null>(cookieWidth || storageWidth || defaultWidth);
+  const resizable = useRef<number | null>(width);
   const [isResizing, setIsResizing] = useState(false);
+  const [staticWidth, setStaticWidth] = useState<number | null>(width);
 
-  const handleWindowMouseMove = (e: MouseEvent) => {
-    if (!resizable.current) {
-      return;
-    }
+  const [offset, setOffset] = useState(0);
 
-    setWidth((previousWidth) => {
-      const newWidth = direction === 'left' ? window.innerWidth - e.clientX : e.clientX;
+  const handleWindowMouseMove = useCallback(
+    (e: MouseEvent) => {
+      if (!isResizing) {
+        return;
+      }
 
-      const isWidthInRange = newWidth >= minWidth && newWidth <= maxWidth;
+      setWidth((previousWidth) => {
+        const newWidth = direction === 'left' ? offset - e.clientX : e.clientX;
 
-      return isWidthInRange ? newWidth : previousWidth;
-    });
-  };
+        const isWidthInRange = newWidth >= minWidth && newWidth <= maxWidth;
 
-  const handleWindowMouseUp = () => {
-    setIsResizing(false);
-    resizable.current = false;
-  };
+        const finalWidth = isWidthInRange ? newWidth : previousWidth;
 
-  const handleHandlerMouseDown = () => {
+        resizable.current = finalWidth;
+
+        return finalWidth;
+      });
+    },
+    [direction, isResizing, offset]
+  );
+
+  const handleHandlerMouseDown = useCallback(() => {
     setIsResizing(true);
-    resizable.current = true;
-  };
+    setOffset(ref.current?.getBoundingClientRect()[direction === 'left' ? 'right' : 'left'] || 0);
+    onStart?.();
+  }, []);
+
+  const handleWindowMouseUp = useCallback(() => {
+    setIsResizing(false);
+    onEnd?.();
+  }, []);
 
   useEffect(() => {
     if (isResizing) {
@@ -63,25 +83,35 @@ export const useResizableElement = (props: UseResizableElementProps) => {
       window.removeEventListener('mousemove', handleWindowMouseMove);
       window.removeEventListener('mouseup', handleWindowMouseUp);
     };
-  }, [isResizing]);
-
-  const saveWidth = useMemo(() => debounce(setStorageWidth, 1000), []);
+  }, [isResizing, handleWindowMouseMove, handleWindowMouseUp]);
 
   useEffect(() => {
+    if (staticWidth === null) {
+      return;
+    }
+
     if (storageKey) {
-      saveWidth(width);
+      saveWidth(staticWidth);
     }
     if (cookieKey) {
-      cookie.set(cookieKey, width);
+      cookie.set(cookieKey, staticWidth);
     }
-  }, [width]);
+  }, [staticWidth]);
 
   useEffect(() => {
     setWidth((prev) => Math.min(prev, maxWidth));
   }, [maxWidth]);
 
+  useEffect(() => {
+    if (!isResizing) {
+      setStaticWidth(width);
+    }
+  }, [isResizing, width]);
+
   return {
+    ref,
     width,
+    staticWidth,
     isResizing,
     handleHandlerMouseDown
   };

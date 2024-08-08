@@ -1,28 +1,24 @@
-import { localPoint } from '@visx/event';
-import { useTooltip, useTooltipInPortal } from '@visx/tooltip';
+import { useTooltip } from '@visx/tooltip';
 import { voronoi } from '@visx/voronoi';
-import throttle from 'lodash/throttle';
-import React, { useCallback, useMemo, useTransition } from 'react';
+import React, { useCallback, useMemo, useRef } from 'react';
+import { OffsetConfig } from '#/src/components/visualizations/Chart/types';
 import { Datum, SeriesConfig, TooltipData } from '#/src/components/visualizations/LineChart/types';
 
 export const hoveredCircleWidth = 20;
 export const useLineChartTooltip = (props: {
   series: SeriesConfig<number>['series'];
   scales: SeriesConfig<number>['scales'];
+  offset: OffsetConfig;
   width: number;
   height: number;
-  focusedKey: any;
   setFocusedKey(focusedKey: string | null): void;
 }) => {
-  const { series, scales, width, height, focusedKey, setFocusedKey } = props;
+  const { series, scales, width, height, offset, setFocusedKey } = props;
 
   const { tooltipData, tooltipLeft, tooltipTop, tooltipOpen, showTooltip, hideTooltip } =
     useTooltip<TooltipData>();
 
-  const { containerRef, containerBounds } = useTooltipInPortal({
-    detectBounds: true,
-    scroll: true
-  });
+  const containerRef = useRef<HTMLElement | null>(null);
 
   const getVoronoy = useMemo(
     () =>
@@ -30,41 +26,57 @@ export const useLineChartTooltip = (props: {
       voronoi<Datum>({
         x: scales.x,
         y: scales.y,
-        width,
-        height
+        width: width + offset.left,
+        height: height + offset.top
       }),
-    [scales, width, height]
+    [scales, width, height, offset]
   );
 
-  const voronoiLayout = useMemo(
+  const voronoiByKey = useMemo(
+    () => getVoronoy && new Map(series.map((s) => [s.key, getVoronoy(s?.flat() || [])])),
+    [getVoronoy, series]
+  );
+  const voronoiCommon = useMemo(
     () => getVoronoy && series && getVoronoy(series.flat()),
     [getVoronoy, series]
   );
 
-  const handleMouseOver = throttle((event: React.PointerEvent<SVGGElement>) => {
-    const point = localPoint((event.target as SVGGElement)['ownerSVGElement'] as Element, event);
+  const bounds = useRef<DOMRect | null>(null);
 
-    const neighborRadius = height;
-    const closest = point && voronoiLayout.find(point.x, point.y, neighborRadius);
+  const handleMouseOver = useCallback((event: React.PointerEvent<SVGElement>) => {
+    bounds.current = event.currentTarget.getBoundingClientRect();
+  }, []);
 
-    if (closest) {
-      if (tooltipData?.key !== closest.data.key || tooltipData?.index !== closest.data.index) {
+  const handleMouseMove = useCallback(
+    (event: React.PointerEvent<SVGElement>) => {
+      const rect = bounds.current as DOMRect;
+
+      const x = 'clientX' in event ? event.clientX - rect.left : 0;
+      const y = 'clientY' in event ? event.clientY - rect.top : 0;
+
+      if (x < offset.left || width + offset.left - x < 0) {
+        return;
+      }
+
+      const radius = height;
+      const key = event.target.dataset?.['groupId'];
+      const focusedVoronoiLayout = key && voronoiByKey.get(key);
+      const closest = focusedVoronoiLayout?.find(x, y, radius) || voronoiCommon.find(x, y, radius);
+
+      if (closest) {
         showTooltip({
-          tooltipLeft: closest[0] + containerBounds.left,
-          tooltipTop: closest[1] + containerBounds.top,
+          tooltipLeft: closest[0] + rect.left,
+          tooltipTop: closest[1] + rect.top,
           tooltipData: closest.data as TooltipData
         });
-      }
-      setFocusedKey(closest.data.key);
-    } else {
-      if (tooltipOpen) {
+        setFocusedKey(closest.data.key);
+      } else {
         hideTooltip();
-      }
-      if (focusedKey) {
         setFocusedKey(null);
       }
-    }
-  }, 30);
+    },
+    [voronoiByKey, voronoiCommon, width, height, offset]
+  );
 
   const handleMouseLeave = useCallback(() => {
     hideTooltip();
@@ -79,6 +91,7 @@ export const useLineChartTooltip = (props: {
     tooltipOpen,
     hideTooltip,
     handleMouseOver,
+    handleMouseMove,
     handleMouseLeave
   };
 };

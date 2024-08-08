@@ -4,29 +4,24 @@ import { useModelFields } from '#/src/hooks/useModelFields';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import { ModelFieldType } from '#/src/types/ModelField';
 
-const groupHeaders: Record<string, string> = {
-  [ModelFieldType.DIMENSION]: 'Channel dimensions',
-  [ModelFieldType.CUSTOM_DIMENSION]: 'Custom dimensions'
-};
-
 export const useDimensionsOptions = (props: { adsAccountId?: AdsAccount['id'] }) => {
   const { modelFields } = useModelFields(props.adsAccountId);
 
   const dimensionOptions = useMemo<SelectProps['options']>(() => {
-    return (modelFields || [])
-      .filter(
+    return [
+      ...(modelFields || []).filter(
         (it) =>
-          it.visible &&
-          [ModelFieldType.DIMENSION, ModelFieldType.CUSTOM_DIMENSION]
-            .filter(Boolean)
-            .includes(it.fieldType)
+          it.visible && [ModelFieldType.CUSTOM_DIMENSION].filter(Boolean).includes(it.fieldType)
+      ),
+      ...(modelFields || []).filter(
+        (it) => it.visible && [ModelFieldType.DIMENSION].filter(Boolean).includes(it.fieldType)
       )
-      .map((it) => ({
-        value: it.propertyName,
-        label: it.name,
-        tooltip: it.description,
-        group: groupHeaders[it.fieldType]
-      }));
+    ].map((it) => ({
+      value: it.propertyName,
+      label: it.name,
+      tooltip: it.description,
+      group: it.fieldType
+    }));
   }, [modelFields]);
 
   return dimensionOptions;

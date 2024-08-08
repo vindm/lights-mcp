@@ -49,7 +49,6 @@ export const config = {
      * - api (API routes)
      * - _next/static (static files)
      * - _next/image (image optimization files)
-     * - _next/image (image optimization files)
      * - __nextjs_original-stack-frame (?)
      * - favicon.ico (favicon file)
      * - connect-callback (OAuth callback routes)

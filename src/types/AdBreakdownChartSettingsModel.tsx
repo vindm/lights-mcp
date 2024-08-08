@@ -1,8 +1,9 @@
-import { IAxisKeyOption } from '#/src/hooks/AdBreakdownModel/visualization/createAxisKeyOptions';
-import { AxisSettingsModelValue } from '#/src/hooks/AdBreakdownModel/visualization/initVisualizationConfig';
-import { VisualizationConfig } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
+import { VisualizationConfig } from '#/src/config/visualizationsConfig';
+import { IAxisKeyOption } from '#/src/hooks/AdBreakdownModel/visualization/config/createAxisKeyOptions';
+import { AxisSettingsModelValue } from '#/src/hooks/AdBreakdownModel/visualization/config/initVisualizationConfig';
 import {
   AdBreakdownSpecsColumn,
+  AdBreakdownSpecsVisualization,
   AxisAssignment,
   AxisAssignmentGroup
 } from '#/src/types/AdBreakdownModel';
@@ -16,6 +17,7 @@ export enum AxisScaleType {
 export interface YAxisConfig {
   keys: string[] | undefined;
   scale: AxisScaleType;
+  relative: boolean | undefined;
   guidelines: boolean | undefined;
 }
 
@@ -57,5 +59,11 @@ export interface AdBreakdownChartSettingsModel {
     axis: AxisAssignment,
     type: AxisAssignmentGroup,
     val: Partial<AxisConfig[AxisAssignment][AxisAssignmentGroup]>
+  ) => void;
+
+  handleVisualizationConfigChange: (
+    visualizationConfig:
+      | Partial<AdBreakdownSpecsVisualization['config']>
+      | ((prev: AdBreakdownSpecsVisualization['config']) => AdBreakdownSpecsVisualization['config'])
   ) => void;
 }

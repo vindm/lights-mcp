@@ -1,3 +1,4 @@
+'use client';
 import { EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
 import { useFlag } from '@unleash/nextjs';
 import React from 'react';
@@ -16,7 +17,7 @@ export const AdAccountListItem: React.FC<{
   adAccount?: AdsAccount;
   importResult?: AdsAccount['importResult'];
 }> = (props) => {
-  const { index, adAccount, importResult } = props;
+  const { adAccount } = props;
   const triggerJob = useTriggerAdAccountsJob();
   const platformOptions = usePlatformOptions();
   const platform = platformOptions.find((it) => it.value == adAccount?.type);
@@ -44,18 +45,34 @@ export const AdAccountListItem: React.FC<{
   });
 
   return (
+    <AdAccountListItemContent {...props} triggerJob={triggerJob} dropdown={dropdown} icon={icon} />
+  );
+};
+
+export const AdAccountListItemContent: React.FC<{
+  index?: number;
+  adAccount?: AdsAccount;
+  importResult?: AdsAccount['importResult'];
+  triggerJob;
+  dropdown;
+  icon;
+}> = (props) => {
+  const { index, adAccount, importResult, triggerJob, dropdown, icon } = props;
+
+  return (
     <Snippet
       index={index}
       color={adAccount?.expiredSession ? 'callout' : undefined}
       className='flex flex-col sm:flex-row sm:items-center relative rounded'
     >
       <div
-        className={classNames(
-          'flex basis-1/3 min-w-[33%] gap-2 sm:gap-x-4 p-2 pt-4 sm:p-4 items-center truncate',
-          ''
-        )}
+        className={
+          'flex basis-1/3 min-w-[33%] gap-2 sm:gap-x-4 p-2 pt-4 sm:p-4 items-center truncate'
+        }
       >
-        <Skeleton active={!adAccount}>{icon}</Skeleton>
+        <Skeleton active={!adAccount} className={'min-w-8 min-h-8'}>
+          {icon}
+        </Skeleton>
         <div className={'flex flex-col flex-1 gap-0.5 sm:gap-1 items-start truncate '}>
           <Skeleton active={!adAccount}>
             <span className={'text-sm font-semibold truncate max-w-full'}>
@@ -68,7 +85,7 @@ export const AdAccountListItem: React.FC<{
             </span>
           </Skeleton>
         </div>
-        {dropdown.length ? (
+        {dropdown?.length ? (
           <Skeleton active={!adAccount} size={'2xs'}>
             <Dropdown
               size={'md'}
@@ -96,7 +113,7 @@ export const AdAccountListItem: React.FC<{
       >
         {adAccount?.expiredSession ? (
           <DataSourceExpired adAccount={adAccount} weight={'solid'} />
-        ) : triggerJob.isPending || (importResult && !importResult?.completed) ? (
+        ) : triggerJob?.isPending || (importResult && !importResult?.completed) ? (
           <DataSourceSyncing importResult={importResult} />
         ) : importResult ? (
           <DataSourceSynced adAccount={adAccount} />
@@ -106,7 +123,7 @@ export const AdAccountListItem: React.FC<{
           </div>
         )}
 
-        {dropdown.length ? (
+        {dropdown?.length ? (
           <Dropdown
             size={'md'}
             type={'menu'}

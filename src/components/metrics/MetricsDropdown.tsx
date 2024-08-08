@@ -23,7 +23,7 @@ export type MetricsDropdownOption = IMenuItem & {
 };
 
 export type MetricsDropdownProps = Omit<DropdownProps, 'children'> & {
-  display: 'edit' | 'add';
+  display?: 'edit' | 'add';
   options: MetricsDropdownOption[];
   selectedKeys?: DropdownMenuProps['selectedKeys'];
   selectionMode?: DropdownMenuProps['selectionMode'];
@@ -124,6 +124,7 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
       <DropdownMenuSearchField
         autoFocus={open}
         value={filter}
+        aria-label={'Search metric'}
         onChange={(e) => onFilterChange(e.target.value)}
       />
       <DropdownMenu

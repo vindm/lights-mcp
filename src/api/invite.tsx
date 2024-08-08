@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import httpClient from '#/src/api/backendHttpClient';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { useSessionWorkspaceId, useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { getMembersQueryKey } from '#/src/queries/useMembersQuery';
 import { getWorkspaceQueryKey } from '#/src/queries/useWorkspaceQuery';
 import { getWorkspacesQueryKey } from '#/src/queries/useWorkspacesQuery';
@@ -15,14 +15,14 @@ export interface InviteMemberRequest {
 }
 
 export function useInviteMember(onSuccess?: (m: WorkspaceInvite) => void) {
-  const workspace = useWorkspace()[0];
+  const workspaceId = useSessionWorkspaceId();
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (req: InviteMemberRequest) =>
-      httpClient.post<WorkspaceInvite>(`/invite`, { ...req, workspaceId: workspace?.id }),
+      httpClient.post<WorkspaceInvite>(`/invite`, { ...req, workspaceId }),
     onSuccess: (m) => {
       if (onSuccess) onSuccess(m);
-      queryClient.invalidateQueries({ queryKey: ['getMembers', workspace!.id] });
+      queryClient.invalidateQueries({ queryKey: ['getMembers', workspaceId] });
     }
   });
 }
@@ -36,17 +36,19 @@ export function useResendInvitation(inviteId?: string) {
 }
 
 export function useDeleteInvitationOrMember() {
-  const currentWorkspace = useWorkspace()[0]!;
+  const currentWorkspaceId = useSessionWorkspaceId();
   const queryClient = useQueryClient();
 
   return useMutation<any, any, { workspace: Workspace; workspaceMember: WorkspaceMember }>({
     mutationFn: (params) => {
-      const { workspace = currentWorkspace, workspaceMember: member } = params;
+      const { workspace, workspaceMember: member } = params;
 
       if (member?.inviteId) {
         return httpClient.del<void>(`/invite/${member.inviteId}`);
       } else {
-        return httpClient.del<void>(`/workspace/${workspace.id}/member/${member.memberId}`);
+        return httpClient.del<void>(
+          `/workspace/${workspace?.id || currentWorkspaceId}/member/${member.memberId}`
+        );
       }
     },
     onSuccess: (data, variables, context) => {

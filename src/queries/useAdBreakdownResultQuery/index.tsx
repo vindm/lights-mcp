@@ -1,15 +1,15 @@
 import { UseQueryResult, useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import isEqual from 'lodash.isequal';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { objectHash } from '#/packages/ui';
 import httpClient from '#/src/api/backendHttpClient';
+import { compileRequestParams } from '#/src/hooks/AdBreakdownModel/utils/compileRequestParams';
+import { useIsWaitingForReportUpdate } from '#/src/queries/useAdBreakdownResultQuery/useIsWaitingForReportUpdate';
 import { useContentItemByPublicKeyQuery } from '#/src/queries/useContentItemByPublicKeyQuery';
 import { useContentItemQuery } from '#/src/queries/useContentItemQuery';
-import type { AdBreakdownModel, AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
+import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { DynamicAdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
-import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 import {
   AdBreakdownResultQueryKey,
@@ -32,7 +32,7 @@ export function useAdBreakdownResultQuery(
   }
 ): UseQueryResult<AdBreakdownResult> & { isWaiting: boolean } {
   const { id, modelData } = model;
-  const { breakdown, selectedVisualization } = modelData.config;
+  const { selectedVisualization } = modelData.config;
 
   if (!selectedChart) {
     selectedChart = selectedVisualization;
@@ -40,21 +40,21 @@ export function useAdBreakdownResultQuery(
 
   const hasModalData = Boolean(modelData);
 
-  const { data: internalReport } = useContentItemQuery(opts?.public ? null : id);
-  const { data: publicReport } = useContentItemByPublicKeyQuery(opts?.public ? id : null);
+  const { data: internalReport } = useContentItemQuery(opts?.public ? undefined : id);
+  const { data: publicReport } = useContentItemByPublicKeyQuery(opts?.public ? id : undefined);
   const report = internalReport || publicReport?.item;
 
-  const lastFilters = useRef<AdBreakdownSpecsFilter | undefined>(report?.specs?.config?.filters);
-  const lastUpdatedAt = useRef<number | undefined>(report?.updatedAt);
+  const [isFiltersApplying, setIsFiltersApplying] = useState(false);
 
-  const isFiltersChanged = useMemo(
-    () => opts?.enabled && !isEqual(modelData.config.filters, lastFilters.current),
-    [opts?.enabled, modelData.config.filters, lastFilters.current]
-  );
-
-  const isWaitingForReportUpdate =
-    !opts?.public && isFiltersChanged && lastUpdatedAt.current === report?.updatedAt;
-  const needToWaitForReportUpdate = breakdown !== Breakdown.AD_ID;
+  const { needToWaitForReportUpdate, isWaitingForReportUpdate } = useIsWaitingForReportUpdate({
+    report,
+    modelData,
+    enabled: opts?.enabled,
+    isPublic: opts?.public,
+    onFiltersChange: useCallback(() => {
+      setIsFiltersApplying(true);
+    }, [])
+  });
 
   const enabled =
     hasModalData &&
@@ -62,28 +62,18 @@ export function useAdBreakdownResultQuery(
     Boolean(report?.specs) &&
     !(needToWaitForReportUpdate && isWaitingForReportUpdate);
 
-  const requestData = useMemo<DynamicAdBreakdownSpecs>(
-    () => (!enabled ? null : model.compileDynamicResultRequestBody(selectedChart, model.modelData)),
+  const requestData = useMemo<DynamicAdBreakdownSpecs | null>(
+    () => (enabled ? compileRequestParams(modelData, selectedChart) : null),
     [enabled, modelData, selectedChart]
   );
 
-  const requestDataHash = useMemo(
-    () =>
-      objectHash({
-        ...(requestData || {}),
-        config: {
-          ...(requestData?.config || {}),
-          filters: [...(lastFilters.current || []), ...(requestData?.config?.filters || [])]
-        }
-      }),
-    [requestData, lastFilters.current]
-  );
-
   const queryKey = useMemo(() => {
+    const reportFiltersHash = String(objectHash(report?.specs?.config?.filters));
+
     return opts?.public
-      ? getAdBreakdownResultQueryKeyByPublicKey(model.id, requestData, requestDataHash)
-      : getAdBreakdownResultQueryKey(model.id, requestData, requestDataHash);
-  }, [opts?.public, model.id, requestData, requestDataHash]);
+      ? getAdBreakdownResultQueryKeyByPublicKey(id, requestData, reportFiltersHash)
+      : getAdBreakdownResultQueryKey(id, requestData, reportFiltersHash);
+  }, [opts?.public, id, requestData, report?.specs?.config?.filters]);
 
   const query = useQuery<
     AdBreakdownResult,
@@ -110,26 +100,17 @@ export function useAdBreakdownResultQuery(
           return res;
         });
     },
+    retry: 5,
     refetchInterval: opts?.refetchInterval || 300000,
     refetchOnWindowFocus: opts?.refetchOnWindowFocus
   });
 
   const lastData = useRef(query.data);
 
-  const [filtersApplying, setFiltersApplying] = useState(false);
-
-  useEffect(() => {
-    lastUpdatedAt.current = report?.updatedAt;
-    if (opts?.enabled !== false && !isEqual(lastFilters.current, report?.specs?.config?.filters)) {
-      setFiltersApplying(true);
-      lastFilters.current = report?.specs?.config?.filters;
-    }
-  }, [report?.updatedAt]);
-
   useEffect(() => {
     if (query.data) {
       lastData.current = query.data;
-      setFiltersApplying(false);
+      setIsFiltersApplying(false);
     }
   }, [query.data]);
 
@@ -138,6 +119,7 @@ export function useAdBreakdownResultQuery(
   return {
     ...query,
     data: query.data || (opts?.keepPreviousData ? lastData.current : undefined),
-    isWaiting: Boolean(needToWaitForReportUpdate && (isWaitingForReportUpdate || filtersApplying))
+    isNew: !report?.specs,
+    isWaiting: Boolean(needToWaitForReportUpdate && (isWaitingForReportUpdate || isFiltersApplying))
   };
 }

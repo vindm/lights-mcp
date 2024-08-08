@@ -9,5 +9,5 @@ export const compileRequestParams = (
 ): DynamicAdBreakdownSpecs => {
   return selectedChart === ChartType.TABLE
     ? compileColumnsRequestParams(modelData)
-    : compileVisualizationRequestParams(modelData, selectedChart);
+    : compileVisualizationRequestParams(modelData);
 };

@@ -6,15 +6,18 @@ import { ChartLayoutSettingButtons } from '#/src/components/visualizations/Chart
 import { ChartLayoutSettings } from '#/src/components/visualizations/Chart/ChartLayoutSettings';
 import { ChartNotReady } from '#/src/components/visualizations/Chart/ChartNotReady';
 import { SideScreen } from '#/src/components/visualizations/Chart/types';
+import { ColorScale } from '#/src/components/visualizations/utils';
+import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
-import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import type { ChartType } from '#/src/types/ChartType';
 import { Failed, FilteredOut, NoColumnsSelected, NoRowsSelected } from './EmptyChart';
 
 export interface ChartLayoutProps extends React.ComponentProps<'div'> {
-  selectedRows?: AdBreakdownSpecs['config']['selectedRows'];
-  selectedColumns?: string[];
+  width?: number;
+  height?: number;
+  noRows: boolean;
+  noColumns: boolean;
   chartOptions?: React.ReactNode | React.ReactNode[];
   selectedChartType?: ChartType;
   isEmptyFiltered?: boolean;
@@ -28,25 +31,26 @@ export interface ChartLayoutProps extends React.ComponentProps<'div'> {
   isDataSyncCompleted?: boolean;
   dataSyncPercentage?: number;
   isInitialLoading?: boolean;
-  showPlaceholder?: boolean;
-  adsAccount?: AdsAccount;
-  width?: number;
-  height?: number;
+  adsAccountId?: AdsAccount['id'];
+  columnColorScale?: ColorScale;
+  rowColorScale?: ColorScale;
   setChartType?: (chart: ChartType) => void;
 
   settingsModel?: AdBreakdownChartSettingsModel;
   settingsComponent?: React.FC<{ settingsModel: AdBreakdownChartSettingsModel }>;
 }
 
-export const ChartLayout = (props: ChartLayoutProps) => {
+export const ChartLayout: React.FC<ChartLayoutProps> = (props) => {
   const {
-    adsAccount,
+    adsAccountId,
     settingsModel,
     settingsComponent,
     chartOptions,
-    selectedRows,
-    selectedColumns,
+    noRows: noSelectedRows,
+    noColumns: noSelectedColumns,
     selectedChartType,
+    columnColorScale,
+    rowColorScale,
     setChartType,
     style,
     width,
@@ -61,7 +65,7 @@ export const ChartLayout = (props: ChartLayoutProps) => {
     isDataEmpty,
     isDataSyncCompleted,
     dataSyncPercentage,
-    isInitialLoading = (isLoading || isDataLoading) && !isEmpty,
+    isInitialLoading = !width,
     className,
     children,
     ...rest
@@ -69,18 +73,21 @@ export const ChartLayout = (props: ChartLayoutProps) => {
 
   const [view, setView] = useState<SideScreen | null>(null);
 
+  const adsAccount = useWorkspaceAdsAccount(adsAccountId);
+
   const noRows =
     selectedChartType &&
     !isProcessing &&
     !isLoading &&
     !isDataEmpty &&
     !isDataLoading &&
-    selectedRows?.length === 0;
+    noSelectedRows;
 
   const noColumns =
-    selectedChartType && !isProcessing && !isLoading && !isDataLoading && !selectedColumns?.length;
+    selectedChartType && !isProcessing && !isLoading && !isDataLoading && noSelectedColumns;
 
-  const isFilteredOut = isDataEmpty && !isProcessing && !isDataLoading && isEmpty && !isLoading;
+  const noResults =
+    (isDataEmpty || isEmpty) && !isProcessing && !isDataLoading && isEmpty && !isLoading;
 
   const isImporting =
     !isDataLoading && isDataSyncCompleted === false && (isDataEmpty || isDataError);
@@ -89,22 +96,23 @@ export const ChartLayout = (props: ChartLayoutProps) => {
   const showStatusMsg = noRows || noColumns || isDataError || isError;
   const showLoader =
     (isLoading || isProcessing) && !isImporting && !(isEmpty || isEmptyFiltered || showStatusMsg);
-  const showInitialLoader = isImporting && !isImportAnimationReady;
+  const showInitialLoader = isInitialLoading || (isImporting && !isImportAnimationReady);
 
   const [disableToolTip, setDisableToolTip] = useState(false);
   const contextValue = useMemo(
     () => ({
-      adsAccount,
+      adsAccountId,
+      currency: adsAccount?.currency,
       selectedChartType,
       disableToolTip,
       setDisableToolTip
     }),
-    [adsAccount, selectedChartType, disableToolTip, setDisableToolTip]
+    [adsAccountId, adsAccount?.currency, selectedChartType, disableToolTip, setDisableToolTip]
   );
 
   return (
     <ChartContext.Provider value={contextValue}>
-      <div className={classNames('mt-6')} {...rest}>
+      <div className={'mt-6'} {...rest}>
         <div className='flex items-start p-2 gap-6 border border-neutral-2 bg-gray-50 rounded justify-between max-sm:flex-col-reverse'>
           {chartOptions || <Skeleton size={'sm'} width={'150px'} />}
           <ChartLayoutSettingButtons
@@ -125,14 +133,10 @@ export const ChartLayout = (props: ChartLayoutProps) => {
             }}
           >
             {isImporting && !isDataLoading ? (
-              <ChartNotReady
-                key={'not-ready'}
-                percentage={dataSyncPercentage}
-                onReady={setIsImportAnimationReady}
-              />
+              <ChartNotReady percentage={dataSyncPercentage} onReady={setIsImportAnimationReady} />
             ) : isDataError ? (
               <Failed />
-            ) : isFilteredOut ? (
+            ) : noResults ? (
               <FilteredOut />
             ) : noColumns ? (
               <NoColumnsSelected />
@@ -148,6 +152,8 @@ export const ChartLayout = (props: ChartLayoutProps) => {
           <ChartLayoutSettings
             view={view}
             setView={setView}
+            columnColorScale={columnColorScale}
+            rowColorScale={rowColorScale}
             settingsModel={settingsModel}
             settingsComponent={settingsComponent}
             selectedChartType={selectedChartType}

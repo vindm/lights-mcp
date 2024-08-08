@@ -2,7 +2,7 @@ import React, { useCallback } from 'react';
 import { Button, Modal } from '#/packages/ui';
 import { useDeleteAdAccounts } from '#/src/api/workspace';
 import { useAnalytics } from '#/src/app/analytics';
-import { useAdAccountsQuery } from '#/src/queries/useAdAccountsQuery';
+import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { AdsAccount } from '#/src/types/AdsAccount';
 
 export const DeleteDataSourceModal: React.FC<{
@@ -11,7 +11,7 @@ export const DeleteDataSourceModal: React.FC<{
 }> = (props) => {
   const { adsAccount, onClose } = props;
 
-  const { data: connectedAccounts } = useAdAccountsQuery();
+  const connectedAccounts = useWorkspace()[0]?.adsAccount;
   const syncAdAccount = useDeleteAdAccounts();
   const analytics = useAnalytics();
 

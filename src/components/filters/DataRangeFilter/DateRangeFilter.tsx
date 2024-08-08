@@ -1,6 +1,6 @@
 'use client';
 import { CalendarIcon } from '@heroicons/react/24/outline';
-import React, { useRef } from 'react';
+import React, { useId, useRef } from 'react';
 import { DateRange, useDateRangePicker } from 'react-aria';
 import { useDateRangePickerState } from 'react-stately';
 import {
@@ -27,10 +27,11 @@ type DateRangeFilterProps = Pick<
 export const DateRangeFilter = React.memo((props: DateRangeFilterProps) => {
   const ref = useRef(null);
 
+  const labelId = useId();
   const inited = useComponentInitialized();
   const state = useDateRangePickerState({ ...props, value: props.value?.period });
   const { startFieldProps, endFieldProps, calendarProps } = useDateRangePicker(
-    { ...props, value: props.value?.period },
+    { ...props, value: props.value?.period, 'aria-labelledby': labelId },
     state,
     ref
   );
@@ -52,6 +53,7 @@ export const DateRangeFilter = React.memo((props: DateRangeFilterProps) => {
         label={
           inited ? (
             <DateRangeLabel
+              id={labelId}
               start={startFieldProps}
               end={endFieldProps}
               timeRangeType={props.value?.timeRangeType}

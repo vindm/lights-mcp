@@ -10,7 +10,7 @@ import { WorkspaceInviteBadge } from '#/src/components/workspace/WorkspaceInvite
 import { WorkspaceInviteButton } from '#/src/components/workspace/WorkspaceInviteButton';
 import { WorkspaceMembersStack } from '#/src/components/workspace/WorkspaceMembersStack';
 import { WorkspaceSelectButton } from '#/src/components/workspace/WorkspaceSelectButton';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { useSessionWorkspaceId, useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useWorkspaceUserMember } from '#/src/hooks/useWorkspaceUserMember';
 import { WorkspaceWithMembers } from '#/src/types/Workspace';
 import { WorkspaceInvite } from '#/src/types/workspaceInvite';
@@ -29,9 +29,9 @@ export const WorkspaceSnippet: React.FC<{
     Component = isLoading ? 'div' : Snippet
   } = props;
   const [deleteModal, setDeleteModal] = useState(false);
-  const [currentWorkspace] = useWorkspace();
+  const workspaceId = useSessionWorkspaceId();
 
-  const isActiveWorkspace = currentWorkspace?.id === workspace?.id;
+  const isActiveWorkspace = workspaceId === workspace?.id;
   const { member } = useWorkspaceUserMember({ workspace });
 
   const dropdown = useWorkspaceActions({
@@ -54,9 +54,7 @@ export const WorkspaceSnippet: React.FC<{
               ? 'neutral'
               : undefined
       }
-      className={classNames(
-        'relative flex flex-col md:flex-row md:items-center relative rounded border'
-      )}
+      className={'relative flex flex-col md:flex-row md:items-center relative rounded border'}
     >
       {deleteModal && (
         <DeleteWorkspaceModal

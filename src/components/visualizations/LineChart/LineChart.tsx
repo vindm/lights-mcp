@@ -1,9 +1,7 @@
 'use client';
 import React, { useCallback } from 'react';
-import { MenuKey } from '#/packages/ui';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { LineChartWrapper } from '#/src/components/visualizations/LineChart/LineChartWrapper';
-import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
 import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { AxisAssignment, TimeBucket } from '#/src/types/AdBreakdownModel';
 import { getRangeTypeByTimeBucket } from '#/src/utils/date/getTimeBucketByRangeType';
@@ -24,7 +22,9 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     isDataError,
     isDataLoading,
     isDataSyncCompleted,
-    dataSyncPercentage
+    dataSyncPercentage,
+    selectedColumns: initialSelectedColumns,
+    setSelectedColumns
   } = props;
 
   const {
@@ -43,14 +43,13 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     visualization,
     selectedRows,
     selectedColumns,
-    setSelectedColumns,
     settingsModel,
-    adsAccount,
-    measurementOptions
+    adsAccountId
   } = useVisualizationData({
     model,
     publicMode,
-    disabled: isDataEmpty || isDataError
+    disabled: !isDataLoading && (isDataEmpty || isDataError),
+    selectedColumns: initialSelectedColumns
   });
 
   const selectedVisualization = model.modelData.config.selectedVisualization;
@@ -60,24 +59,6 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     (column) => column.propertyName === xAxisColumns?.[0]
   ) as AdBreakdownSpecsColumn;
   const timeBucket = xColumn?.timeBucket;
-
-  const { rowColorScale, columnColorScale } = useVisualizationColorScales({
-    selectedRows,
-    selectedColumns,
-    showPlaceholder,
-    selectedVisualization
-  });
-
-  const handleMeasurementChange = useCallback(
-    (menuKey?: MenuKey) => {
-      setSelectedColumns((selectedColumns) =>
-        Array.from(
-          new Set([menuKey as AdBreakdownSpecsColumn['propertyName'], ...(selectedColumns || [])])
-        )
-      );
-    },
-    [selectedColumns, setSelectedColumns]
-  );
 
   const handleTimeBucketChange = useCallback(
     (timeBucket: TimeBucket | null) => {
@@ -129,23 +110,20 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
       showPlaceholder={showPlaceholder}
       loadedBreakdown={loadedBreakdown}
       includeThumbnail={includeThumbnail}
-      rowColorScale={rowColorScale}
-      columnColorScale={columnColorScale}
       xAxisColumns={xAxisColumns}
       yAxisColumns={yAxisColumns}
       seriesAxisColumns={seriesAxisColumns}
       selectedRows={selectedRows}
       selectedColumns={selectedColumns}
+      setSelectedColumns={setSelectedColumns}
       selectedVisualization={selectedVisualization}
       settingsModel={settingsModel}
-      adsAccount={adsAccount}
-      measurementOptions={measurementOptions}
+      adsAccountId={adsAccountId}
       timeBucket={timeBucket}
       setChartType={setChartType}
       openMedia={openMedia}
       openData={openData}
       onTimeBucketChange={handleTimeBucketChange}
-      onMeasurementChange={handleMeasurementChange}
     />
   );
 };

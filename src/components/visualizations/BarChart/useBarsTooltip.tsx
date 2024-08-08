@@ -1,21 +1,11 @@
-import { useTooltip, useTooltipInPortal } from '@visx/tooltip';
-import throttle from 'lodash/throttle';
-import React, { useCallback, useEffect, useMemo, useTransition } from 'react';
-import { BarChartTooltipData } from './BarChartTooltip';
+import { useTooltip } from '@visx/tooltip';
+import React, { useCallback, useRef } from 'react';
+import { BarGroup } from '#/src/components/visualizations/BarChart/series/types';
 
 export const useBarsTooltip = (props) => {
-  const { containerRef } = useTooltipInPortal({
-    scroll: true,
-    detectBounds: true
-  });
+  const { barGroups, setFocusedXAxisKey, setFocusedSeriesAxisKey } = props;
 
-  const {
-    barGroups,
-    focusedXAxisKey,
-    focusedSeriesAxisKey,
-    setFocusedXAxisKey,
-    setFocusedSeriesAxisKey
-  } = props;
+  const containerRef = useRef<HTMLDivElement | null>(null);
 
   const {
     showTooltip,
@@ -24,65 +14,48 @@ export const useBarsTooltip = (props) => {
     tooltipData,
     tooltipLeft = 0,
     tooltipTop = 0
-  } = useTooltip<BarChartTooltipData>({
+  } = useTooltip<BarGroup>({
     tooltipOpen: false
   });
 
-  const handleBarsPointerMove = useMemo(
-    () =>
-      throttle((event: React.PointerEvent<SVGGElement>) => {
-        const tooltipLeft = 'clientX' in event ? event.clientX : 0;
-        const tooltipTop = 'clientY' in event ? event.clientY : 0;
+  const handleBarsPointerMove = useCallback(
+    (event: React.PointerEvent) => {
+      const tooltipLeft = 'clientX' in event ? event.clientX : 0;
+      const tooltipTop = 'clientY' in event ? event.clientY : 0;
 
-        const barGroupElem = event.target.closest('.bars-group');
-        const barElem = event.target.closest('.bar');
+      const barGroupElem = event.target.closest('.bars-group-trigger');
+      const barElem = event.target.closest('.bar-trigger');
 
-        const barGroupIndex = barGroupElem.dataset.groupIndex;
-        const barGroupSeriesAxisKey = barGroupElem.dataset.groupKey;
-        const barXAxisKey = barElem?.dataset.groupKey;
+      const barGroupIndex = barGroupElem?.dataset.groupIndex;
+      const barGroupSeriesAxisKey = barGroupElem?.dataset.groupKey;
+      const barXAxisKey = barElem?.dataset.groupKey;
 
-        const barGroup = barGroups?.[barGroupIndex];
+      const barGroup = barGroups?.[barGroupIndex];
 
-        const nextXAxisKey = barXAxisKey ?? null;
-        const nextSeriesAxisKey = barGroupSeriesAxisKey ?? null;
+      const nextXAxisKey = barXAxisKey ?? null;
+      const nextSeriesAxisKey = barGroupSeriesAxisKey ?? null;
 
-        if (barGroup) {
-          showTooltip({
-            tooltipData: { barGroup },
-            tooltipLeft,
-            tooltipTop
-          });
-        } else if (tooltipOpen) {
-          hideTooltip();
-        }
+      setFocusedXAxisKey(nextXAxisKey);
+      setFocusedSeriesAxisKey(nextSeriesAxisKey);
 
-        if (focusedXAxisKey !== nextXAxisKey) {
-          setFocusedXAxisKey(nextXAxisKey);
-        }
-
-        if (focusedSeriesAxisKey !== nextSeriesAxisKey) {
-          setFocusedSeriesAxisKey(nextSeriesAxisKey);
-        }
-      }, 30),
-    [
-      showTooltip,
-      barGroups,
-      tooltipOpen,
-      hideTooltip,
-      focusedXAxisKey,
-      focusedSeriesAxisKey,
-      setFocusedXAxisKey,
-      setFocusedSeriesAxisKey
-    ]
+      if (barGroup) {
+        showTooltip({
+          tooltipData: barGroup,
+          tooltipLeft,
+          tooltipTop
+        });
+      } else {
+        hideTooltip();
+      }
+    },
+    [barGroups, hideTooltip]
   );
 
   const handlePointerLeave = useCallback(() => {
-    handleBarsPointerMove.cancel();
-
     hideTooltip();
     setFocusedXAxisKey(null);
     setFocusedSeriesAxisKey(null);
-  }, [hideTooltip, setFocusedXAxisKey, setFocusedSeriesAxisKey, handleBarsPointerMove]);
+  }, [hideTooltip, setFocusedXAxisKey, setFocusedSeriesAxisKey]);
 
   return {
     containerRef,

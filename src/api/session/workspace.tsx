@@ -1,5 +1,3 @@
-'use server';
-
 import type { DefaultError, QueryClient } from '@tanstack/react-query';
 import { cookies } from 'next/headers';
 import { serverFetch } from '#/src/api/serverFetch';

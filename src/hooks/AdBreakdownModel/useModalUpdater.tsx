@@ -1,13 +1,7 @@
-import {
-  Dispatch,
-  SetStateAction,
-  useDeferredValue,
-  useEffect,
-  useMemo,
-  useTransition
-} from 'react';
+import isEqual from 'lodash.isequal';
+import { Dispatch, SetStateAction, useEffect } from 'react';
 // import { compareModelsValue } from '#/src/hooks/AdBreakdownModel/compareModelsValue';
-import { getSpecsHash } from '#/src/hooks/AdBreakdownModel/utils';
+import { compareModelsValue } from '#/src/hooks/AdBreakdownModel/compareModelsValue';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 
 export const useModalUpdater = (
@@ -16,26 +10,45 @@ export const useModalUpdater = (
   setModelValue: Dispatch<SetStateAction<AdBreakdownSpecs>>,
   updateFunction?: (model: AdBreakdownSpecs) => void
 ) => {
-  const [transitioning, startTransition] = useTransition();
-  // const defModelValue = useDeferredValue(modelValue);
-
-  const lastHash = useMemo(() => {
-    return modelData && getSpecsHash(modelData);
-  }, [modelData]);
-
   useEffect(() => {
-    if (!updateFunction || !modelData || !modelValue || lastHash === getSpecsHash(modelValue)) {
+    const isSame =
+      !updateFunction ||
+      !modelData ||
+      !modelValue ||
+      isEqual(
+        {
+          ...modelData,
+          pagination: undefined,
+          visualizations: undefined
+        },
+        {
+          ...modelValue,
+          pagination: undefined,
+          visualizations: undefined
+        }
+      );
+
+    if (isSame) {
       return;
     }
 
-    // compareModelsValue(modelData, modelValue);
+    // compareModelsValue(
+    //   {
+    //     ...modelData,
+    //     pagination: undefined,
+    //     visualizations: undefined
+    //   },
+    //   {
+    //     ...modelValue,
+    //     pagination: undefined,
+    //     visualizations: undefined
+    //   }
+    // );
 
-    // startTransition(() =>
     updateFunction({
       config: modelValue.config,
       columns: modelValue.columns,
       visualizations: { common: modelValue.visualization }
     });
-    // );
   }, [modelValue]);
 };

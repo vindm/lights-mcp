@@ -1,12 +1,45 @@
-import { ArrowSmallDownIcon, ArrowSmallUpIcon } from '@heroicons/react/20/solid';
+import { ArrowDownIcon, ArrowUpIcon, ArrowsUpDownIcon } from '@heroicons/react/20/solid';
 import { SortDirection } from '@tanstack/react-table';
 import React from 'react';
+import { Button, ButtonProps, classNames } from '#/packages/ui';
 
-export const ColSorter: React.FC<{ sortDir?: SortDirection | false }> = (props) => (
-  <div className={'shrink-0'}>
-    {{
-      asc: <ArrowSmallUpIcon className='w-5 h-5 inline-block' />,
-      desc: <ArrowSmallDownIcon className='w-5 h-5 inline-block' />
-    }[props.sortDir as string] ?? null}
-  </div>
+const iconByDir = {
+  asc: ArrowUpIcon,
+  desc: ArrowDownIcon,
+  nodir: ArrowsUpDownIcon
+};
+const tipByDir = {
+  asc: 'Sorted in ascending order',
+  desc: 'Sorted in descending order',
+  nodir: 'Not sorted'
+};
+
+const tip = { content: 'Sort', positionStrategy: 'fixed' };
+
+export const ColSorter: React.FC<ButtonProps & { sortDir?: SortDirection | false }> = React.memo(
+  (props) => {
+    const { sortDir, ...rest } = props;
+
+    const Icon = iconByDir[sortDir || 'nodir'];
+
+    return (
+      <Button
+        key={(sortDir || 'nodir') + '_sort'}
+        color={'neutral'}
+        weight={'ghost'}
+        noBorder
+        className={classNames(
+          rest.className,
+          'shrink-0 p-0 transition-none',
+          sortDir
+            ? 'opacity-50 w-fit m-1 -mr-0.5 p-1'
+            : 'w-0 m-0 p-0 opacity-0 group-hover:opacity-50 group-hover:w-fit group-hover:m-1 group-hover:-mr-0.5 group-hover:p-1',
+          'hover:!opacity-100'
+        )}
+        tip={tip}
+        icon={Icon}
+        {...rest}
+      />
+    );
+  }
 );

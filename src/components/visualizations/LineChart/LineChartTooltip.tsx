@@ -1,16 +1,18 @@
+import { CalendarIcon } from '@heroicons/react/24/outline';
 import { format } from 'date-fns';
-import React, { useMemo } from 'react';
-import { classNames, formatDateRange } from '#/packages/ui';
+import React, { useContext, useMemo } from 'react';
+import { formatDateRange } from '#/packages/ui';
 import { MetricsList } from '#/src/components/metrics/MetricsList';
+import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import {
   ChartTooltip,
   SummaryItem,
   SummaryItemDiff
 } from '#/src/components/visualizations/Chart/ChartTooltip';
-import { SummaryField } from '#/src/components/visualizations/LineChart/utils';
+import { DatumSummary, SummaryField } from '#/src/components/visualizations/LineChart/utils';
 import { useModelFields } from '#/src/hooks/useModelFields';
 import { TimeBucket } from '#/src/types/AdBreakdownModel';
-import { FieldRenderFormat } from '#/src/types/ModelField';
+import { FieldRenderFormat, ModelField } from '#/src/types/ModelField';
 
 export const LineChartTooltip = (props) => {
   const {
@@ -24,11 +26,11 @@ export const LineChartTooltip = (props) => {
     timeBucket,
     colorScale,
     xColorScale,
-    adsAccount,
     includeThumbnail
   } = props;
 
-  const { modelFieldsMap } = useModelFields(adsAccount?.id);
+  const { adsAccountId, currency } = useContext(ChartContext);
+  const { modelFieldsMap } = useModelFields(adsAccountId);
 
   const prevData = series.find((s) => s.key === tooltipData?.key)?.[tooltipData?.index - 1];
 
@@ -63,6 +65,7 @@ export const LineChartTooltip = (props) => {
 
   return (
     <ChartTooltip
+      noArrow
       dataKey={`${tooltipData?.key}-${tooltipData?.xKey}-tooltip`}
       isOpen={tooltipOpen}
       place={'bottom'}
@@ -78,15 +81,17 @@ export const LineChartTooltip = (props) => {
       colorScale={colorScale}
     >
       <div className={'pt-1'}>
-        <div className={'flex items-center gap-x-1'}>
+        <div className={'flex items-center gap-x-1.5'}>
+          <CalendarIcon className={'w-3 h-3 -ml-0.5 text-gray-500'} />
           <span className={'text-gray-500 text-xs'}>{dateLabel}</span>
         </div>
 
         <MetricsList
-          className={classNames('-mb-3', '[&>*:first-child]:pt-2 [&>*:first-child]:border-0')}
+          className={'[&>*:first-child]:pt-2'}
           items={items}
           focusedKey={items[0]?.key}
-          adsAccount={adsAccount}
+          currency={currency}
+          modelFieldsMap={modelFieldsMap}
           colorScale={xColorScale}
           size={'xs'}
         />
@@ -95,7 +100,11 @@ export const LineChartTooltip = (props) => {
   );
 };
 
-const Summary = (props) => {
+const Summary: React.FC<{
+  field?: ModelField;
+  summary: DatumSummary;
+  timeBucket: TimeBucket;
+}> = React.memo((props) => {
   const { field, summary, timeBucket } = props;
 
   return (
@@ -126,4 +135,4 @@ const Summary = (props) => {
       ) : null}
     </div>
   );
-};
+});

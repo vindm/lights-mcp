@@ -6,7 +6,9 @@ import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { GalleryChart } from '#/src/components/visualizations/GalleryChart/GalleryChart';
 import { LineChart } from '#/src/components/visualizations/LineChart/LineChart';
 import { LineChartStacked } from '#/src/components/visualizations/LineChart/LineChartStacked';
+import { useSelectedColumns } from '#/src/components/visualizations/useSelectedColumnsState';
 import { useTableData } from '#/src/components/visualizations/useTableData';
+import { normalizeKey } from '#/src/components/visualizations/utils';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 
@@ -38,22 +40,26 @@ export const ReportVisualizations: React.FC<{
     disabled
   });
 
+  const [selectedColumns, setSelectedColumns] = useSelectedColumns({ model });
+
   const isEmpty = !data?.result?.length;
 
   return (
     <div>
       {!isReportLoading && (
         <AdBreakdownVisualization
-          id={id}
+          id={`${id}-${normalizeKey(model.modelData.config.breakdown)}`}
           model={model}
           data={data}
+          width={width}
+          height={height}
           isDataEmpty={isEmpty}
           isDataError={isError}
           isDataLoading={isLoading}
           isDataSyncCompleted={data?.completed}
           dataSyncPercentage={data?.percentage}
-          width={width}
-          height={height}
+          selectedColumns={selectedColumns}
+          setSelectedColumns={setSelectedColumns}
           publicMode={disabled}
           countAdId={countAdId}
           openData={openData || openMedia}
@@ -63,15 +69,17 @@ export const ReportVisualizations: React.FC<{
 
       <div className='mt-6 -mr-4 lg:-mr-10 hover:relative z-40'>
         <AdBreakdownTable
-          id={id}
+          id={`${id}-${normalizeKey(model.modelData.config.breakdown)}`}
           model={model}
           data={data}
+          width={width}
+          disabled={disabled}
           isError={isError}
           isLoading={isLoading}
           selectedRowsLimit={selectedRowsLimit}
           selectedColumnsLimit={selectedColumnsLimit}
-          width={width}
-          disabled={disabled}
+          selectedColumns={selectedColumns}
+          setSelectedColumns={setSelectedColumns}
           countAdId={countAdId}
           openData={openData || openMedia}
           openMedia={openMedia}

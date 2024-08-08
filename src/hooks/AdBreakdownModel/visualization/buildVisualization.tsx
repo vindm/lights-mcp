@@ -1,18 +1,8 @@
+import { AxisDecl, visualizationsConfig } from '#/src/config/visualizationsConfig';
 import { InitModelContext } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
-import {
-  appendColumn,
-  createColumn,
-  sortColumnsByColumns
-} from '#/src/hooks/AdBreakdownModel/utils/columns';
-import {
-  getVisualizationAxisColumns,
-  updateSpecsVisualizationColumnsByBreakdown
-} from '#/src/hooks/AdBreakdownModel/visualization/axisColumns';
-import { initVisualizationConfig } from '#/src/hooks/AdBreakdownModel/visualization/initVisualizationConfig';
-import {
-  AxisDecl,
-  visualizationConfigs
-} from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
+import { appendColumn, createColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
+import { updateVisualizationColumnsByBreakdown } from '#/src/hooks/AdBreakdownModel/visualization/columns/updateVisualizationColumnsByBreakdown';
+import { initVisualizationConfig } from '#/src/hooks/AdBreakdownModel/visualization/config/initVisualizationConfig';
 import {
   AdBreakdownSpecs,
   AdBreakdownSpecsColumn,
@@ -34,7 +24,7 @@ export const buildVisualization = (
     specs.visualizations?.common ||
     specs.visualizations?.[visualizationType];
 
-  const visualizationDeclaration = visualizationConfigs[visualizationType];
+  const visualizationDeclaration = visualizationsConfig[visualizationType];
 
   const clearColumns = [
     visualizationType === ChartType.LINE || visualizationType === ChartType.LINE_STACKED
@@ -61,7 +51,7 @@ export const buildVisualization = (
       ) ||
       []) as AdBreakdownSpecsColumn[]
   ).filter(
-    (column) => column && !clearColumns.includes(column.propertyName)
+    (column) => !modelFieldsMap || (column && !clearColumns.includes(column.propertyName))
   ) as AdBreakdownSpecsColumn[];
 
   (Object.entries(visualizationDeclaration?.axes || {}) as [AxisAssignment, AxisDecl][]).forEach(
@@ -75,22 +65,13 @@ export const buildVisualization = (
   );
 
   if (breakdown) {
-    columns = updateSpecsVisualizationColumnsByBreakdown(
+    columns = updateVisualizationColumnsByBreakdown(
       visualizationType,
       breakdown,
       columns,
       modelFieldsMap
     );
   }
-
-  columns = sortColumnsByColumns(
-    (Object.entries(visualizationDeclaration?.axes || {}) as [AxisAssignment, AxisDecl][])
-      .reduce<
-        AdBreakdownSpecsColumn[]
-      >((acc, [axis]) => [...acc, ...getVisualizationAxisColumns(columns, axis)], [])
-      .filter((column) => column && (!modelFieldsMap || modelFieldsMap.has(column.propertyName))),
-    specs.columns || []
-  );
 
   const config = initVisualizationConfig({
     config: visualization?.config,

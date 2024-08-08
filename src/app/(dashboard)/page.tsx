@@ -1,34 +1,17 @@
-import { HydrationBoundary, dehydrate } from '@tanstack/react-query';
-import type { AxiosError } from 'axios';
 import React from 'react';
-import { serverFetch } from '#/src/api/serverFetch';
-import { getSessionWorkspaceId } from '#/src/api/session/workspace';
-import {
-  AdAccountsQueryKey,
-  getAdAccountsQueryKey,
-  getAdAccountsQueryUrl
-} from '#/src/queries/useAdAccountsQuery';
-import { AdsAccount } from '#/src/types/AdsAccount';
-import getQueryClient from '#/src/utils/getQueryClient';
-import { DashboardHome } from './content';
-
-export const dynamic = 'force-dynamic';
+import DashboardHome from '#/src/app/(dashboard)/content';
+import { PageHeader } from '#/src/components/Page/PageHeader';
 
 export default async function DashboardHomePage() {
-  const queryClient = getQueryClient();
-  const workspaceId = await getSessionWorkspaceId();
-
-  if (workspaceId) {
-    // ad accounts
-    await queryClient.prefetchQuery<AdsAccount[], AxiosError, AdsAccount[], AdAccountsQueryKey>({
-      queryKey: getAdAccountsQueryKey(workspaceId),
-      queryFn: ({ queryKey }) => serverFetch(getAdAccountsQueryUrl(queryKey[1]))
-    });
-  }
-
   return (
-    <HydrationBoundary state={dehydrate(queryClient)}>
+    <div id={'home-page'}>
+      <PageHeader
+        title={'Home'}
+        subtitle={
+          'Welcome to SuperAds, simple and powerful ad analytics that helps everyone make better decisions.'
+        }
+      />
       <DashboardHome />
-    </HydrationBoundary>
+    </div>
   );
 }

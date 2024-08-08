@@ -30,18 +30,20 @@ export const AdBreakdownReport: React.FC<{
         onClose={() => setIsMediaModalShown(false)}
       />
 
-      <ParentSize>
-        {(parent) => (
-          <ReportVisualizations
-            id={'breakdown-report'}
-            model={model}
-            disabled={disabled}
-            countAdId={countAdId}
-            width={parent.width}
-            height={450}
-            openMedia={openMediaModal}
-          />
-        )}
+      <ParentSize className={'w-full'}>
+        {({ width }) => {
+          return (
+            <ReportVisualizations
+              id={'breakdown-report'}
+              model={model}
+              disabled={disabled}
+              countAdId={countAdId}
+              width={width}
+              height={450}
+              openMedia={openMediaModal}
+            />
+          );
+        }}
       </ParentSize>
     </div>
   );

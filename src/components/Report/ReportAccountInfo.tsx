@@ -2,7 +2,7 @@ import { ExclamationCircleIcon } from '@heroicons/react/24/outline';
 import React from 'react';
 import { Alert, AlertProps } from '#/packages/ui';
 import { ReauthenticateButton } from '#/src/components/DataSources/DataSourceExpired';
-import { useAdAccountsQuery } from '#/src/queries/useAdAccountsQuery';
+import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { AdsAccount } from '#/src/types/AdsAccount';
 
 export const ReportAccountSessionExpiredAlert: React.FC<
@@ -31,7 +31,7 @@ export const ReportAccountInfo: React.FC<{
 }> = (props) => {
   const { adsAccountId } = props;
 
-  const { data: accounts } = useAdAccountsQuery();
+  const accounts = useWorkspace()[0]?.adsAccount;
   const adAccount = accounts?.find((acc) => acc.id === adsAccountId);
 
   if (adAccount?.expiredSession) {

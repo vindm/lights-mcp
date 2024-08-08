@@ -1,6 +1,7 @@
 import React from 'react';
 import { Modal } from '#/packages/ui';
 import { AdBreakdownTitle } from '#/src/components/AdBreakdown/AdBreakdownTitle';
+import { useModelFields } from '#/src/hooks/useModelFields';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { AdCreatives } from './AdCreatives';
 
@@ -12,7 +13,9 @@ export const AdCreativesModal: React.FC<{
   onClose: () => void;
 }> = (props) => {
   const { disabled, show, model, adBreakdownData, onClose } = props;
-  const { modelData, modelFieldsMap } = model;
+  const { modelData } = model;
+
+  const { modelFieldsMap } = useModelFields(modelData.config.adsAccountId);
 
   return (
     <Modal

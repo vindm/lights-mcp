@@ -22,7 +22,7 @@ import { useAdBreakdownModel } from './AdBreakdownModel/useAdBreakdownModel';
 import { createBaseColumn } from './AdBreakdownModel/utils/columns';
 
 const createAdCreativeModelSpecs = (
-  adsAccount: AdBreakdownModel['adsAccount'],
+  adsAccount: AdsAccount,
   breakdown: Breakdown | undefined,
   modelData: AdBreakdownSpecs,
   modelFields: ModelField[],

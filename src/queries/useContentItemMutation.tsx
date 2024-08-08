@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import httpClient from '#/src/api/backendHttpClient';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
 import { getContentItemQueryKey } from '#/src/queries/useContentItemQuery';
 import { getContentItemsQueryKey } from '#/src/queries/useContentItemsQuery';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
@@ -30,7 +30,7 @@ export function useUpdateContentItemChildren() {
 
 export function useUpdateContentItemNameMutation(id: string | undefined) {
   const queryClient = useQueryClient();
-  const workspaceId = useWorkspace()[0]?.id;
+  const workspaceId = useSessionWorkspaceId();
 
   return useMutation<ContentItem, AxiosError, { name: string }>({
     mutationFn: (data) => {
@@ -53,7 +53,7 @@ export function useUpdateContentItemNameMutation(id: string | undefined) {
 
 export function useUpdateContentItemNameAndIconMutation(id: string | undefined) {
   const queryClient = useQueryClient();
-  const workspaceId = useWorkspace()[0]?.id;
+  const workspaceId = useSessionWorkspaceId();
   return useMutation({
     mutationFn: (data: { name: string; icon: string }): Promise<ContentItem> => {
       if (id == null) return Promise.reject('No report uuid');
@@ -74,7 +74,7 @@ export function useUpdateContentItemNameAndIconMutation(id: string | undefined) 
 }
 
 export function useCreateContentItem(onSuccess?: (data: ContentItemWithParentId) => void) {
-  const workspaceId = useWorkspace()[0]?.id;
+  const workspaceId = useSessionWorkspaceId();
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (data: {
@@ -111,7 +111,7 @@ export function useCreateContentItem(onSuccess?: (data: ContentItemWithParentId)
 
 export function useUpdateContentItemIconMutation(id: string | undefined) {
   const queryClient = useQueryClient();
-  const workspaceId = useWorkspace()[0]?.id;
+  const workspaceId = useSessionWorkspaceId();
   return useMutation({
     mutationFn: (data: { icon: string }): Promise<ContentItem> => {
       if (id == null) return Promise.reject('No report uuid');
@@ -168,13 +168,6 @@ export function useUpdateContentItemSpecsMutation(id: string | undefined) {
 
       return httpClient.post(`/content-item/${id}/specs`, { specs });
     },
-    onMutate: (specs) => {
-      queryClient.setQueryData<ContentItem>(getContentItemQueryKey(id!), (old) => {
-        if (old) {
-          return { ...old, specs: specs };
-        }
-      });
-    },
     onSuccess: (report) => {
       queryClient.setQueryData<ContentItem>(getContentItemQueryKey(id!), report);
     }
@@ -183,7 +176,7 @@ export function useUpdateContentItemSpecsMutation(id: string | undefined) {
 
 export function useDeleteContentItemMutation() {
   const queryClient = useQueryClient();
-  const workspaceId = useWorkspace()[0]?.id;
+  const workspaceId = useSessionWorkspaceId();
   return useMutation({
     mutationFn: (id: string) => {
       return httpClient.del<void>(`/content-item/${id}`).then(() => id);

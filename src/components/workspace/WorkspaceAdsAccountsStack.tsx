@@ -69,7 +69,7 @@ export const WorkspaceAdsAccountsStack: React.FC<{ workspace?: Workspace; isLoad
                 wFull
                 hFull
                 active
-                className={classNames('rounded-full bg-gray-300')}
+                className={'rounded-full bg-gray-300'}
               />
             ))
         : firstPlatformAdsAccounts.map((adsAccount) => (

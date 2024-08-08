@@ -3,24 +3,26 @@ import {
   STRING_COMPARISON
 } from '#/src/components/filters/AdBreakdownFilter/enums';
 import { getDimensionFields } from '#/src/components/filters/AdBreakdownFilter/useAdBreakdownFilters';
+import { visualizationsConfig } from '#/src/config/visualizationsConfig';
 import { AD_ID_BY_PLATFORM } from '#/src/constants/Platform';
 import { createBaseColumn, createColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
-import {
-  getVisualizationAxisColumns,
-  updateVisualizationAxisColumns
-} from '#/src/hooks/AdBreakdownModel/visualization/axisColumns';
-import { visualizationConfigs } from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
+import { getVisualizationAxisColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/getVisualizationAxisColumns';
+import { updateVisualizationColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/updateVisualizationColumns';
+import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import {
   AdBreakdownModel,
   AdBreakdownSpecs,
   AdBreakdownSpecsColumn
 } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
+import { ModelField } from '#/src/types/ModelField';
 
 export const createDetailedBreakdownModelSpecs = (
   props: {
     data: any;
-  } & Pick<AdBreakdownModel, 'adsAccount' | 'modelData' | 'modelFields' | 'modelFieldsMap'>
+    modelFields?: ModelField[];
+    modelFieldsMap?: ModelFieldsMap;
+  } & Pick<AdBreakdownModel, 'adsAccount' | 'modelData'>
 ): AdBreakdownSpecs => {
   const { data, adsAccount, modelData: initialModelData, modelFields, modelFieldsMap } = props;
 
@@ -30,7 +32,7 @@ export const createDetailedBreakdownModelSpecs = (
   const currentSelectedVisualization = modelData.config.selectedVisualization;
   const currentBreakdown = modelData.config.breakdown;
   const nextBreakdown = AD_ID_BY_PLATFORM[adsAccount.type] || Breakdown.AD_ID;
-  const visualizationConfig = visualizationConfigs[currentSelectedVisualization];
+  const visualizationConfig = visualizationsConfig[currentSelectedVisualization];
 
   modelData.config = {
     ...modelData.config,
@@ -56,7 +58,7 @@ export const createDetailedBreakdownModelSpecs = (
     ...modelData.columns.filter((col) => col.propertyName !== currentBreakdown)
   ] as AdBreakdownSpecsColumn[];
 
-  modelData.visualization = updateVisualizationAxisColumns({
+  modelData.visualization = updateVisualizationColumns({
     modelData: modelData,
     modelFieldsMap,
     visualizationType: currentSelectedVisualization,

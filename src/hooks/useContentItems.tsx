@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useMemo } from 'react';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
 import { useCreateContentItem } from '#/src/queries/useContentItemMutation';
 import { useContentItemsQuery } from '#/src/queries/useContentItemsQuery';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
@@ -10,13 +10,13 @@ export const useContentItems = (props: {
   enabled?: boolean;
   onCreated: (data: ContentItemWithParentId) => void;
 }) => {
-  const [workspace] = useWorkspace();
+  const workspaceId = useSessionWorkspaceId();
 
   const {
     data: contentItems = [],
     isLoading: isContentItemsLoading,
     isSuccess: isContentItemsLoaded
-  } = useContentItemsQuery(workspace?.id, { enabled: props.enabled });
+  } = useContentItemsQuery(workspaceId, { enabled: props.enabled });
 
   const { mutateAsync, isPending } = useCreateContentItem(props.onCreated);
 

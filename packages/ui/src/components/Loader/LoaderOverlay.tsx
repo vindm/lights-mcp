@@ -14,7 +14,7 @@ export interface LoaderOverlayProps {
   className?: string;
 }
 
-export const LoaderOverlay: React.FC<LoaderOverlayProps> = (props) => {
+export const LoaderOverlay: React.FC<LoaderOverlayProps> = React.memo((props) => {
   const {
     size = 'large',
     duration = 0.35,
@@ -31,10 +31,7 @@ export const LoaderOverlay: React.FC<LoaderOverlayProps> = (props) => {
       className={classNames('bg-white bg-opacity-75 opacity-0 absolute z-40 inset-0', className)}
       transition={{
         duration,
-        delay: finalDelay,
-        layout: {
-          type: 'spring'
-        }
+        delay: finalDelay
       }}
       initial={{ opacity: isInitialLoading ? 1 : 0 }}
       animate={{ opacity: 1 }}
@@ -47,7 +44,7 @@ export const LoaderOverlay: React.FC<LoaderOverlayProps> = (props) => {
       </div>
     </motion.div>
   ) : null;
-};
+});
 
 function parseToNaturalLanguage(s: string) {
   // Split by underscore

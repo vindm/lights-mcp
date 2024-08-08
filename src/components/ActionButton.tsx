@@ -20,11 +20,7 @@ export const ActionButton: React.FC<ActionButtonProps> = (props) => {
       )}
       {...rest}
       icon={(props) => (
-        <div
-          className={classNames(
-            'shrink-0 rounded-full bg-white border border-black/15 max-lg:hidden'
-          )}
-        >
+        <div className={'shrink-0 rounded-full bg-white border border-black/15 max-lg:hidden'}>
           <Icon
             {...props}
             className={classNames(
@@ -38,12 +34,7 @@ export const ActionButton: React.FC<ActionButtonProps> = (props) => {
     >
       <div className={'flex flex-col items-start text-left gap-y-1.5'}>
         <div className={'flex items-center gap-2.5 sm:gap-3'}>
-          <div
-            className={classNames(
-              'shrink-0 rounded-full bg-white border border-black/10 lg:hidden'
-              // `border-${iconColor}/40`
-            )}
-          >
+          <div className={'shrink-0 rounded-full bg-white border border-black/10 lg:hidden'}>
             <Icon className={classNames('w-4 h-4 m-1 text-black stroke-2', `text-${iconColor}`)} />
           </div>
           <span className={'text-sm text-black'}>{label}</span>

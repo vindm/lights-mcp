@@ -1,8 +1,8 @@
+import { ScaleLinear, ScaleLogarithmic } from 'd3-scale';
 import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
+import { UseSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
 import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
-
-export type ChartMargin = { left: number; top: number; right: number; bottom: number };
 
 export type SvgElementProps = {
   width?: number;
@@ -16,6 +16,11 @@ export interface ChartProps {
   publicMode?: boolean;
   modelFieldsMap?: ModelFieldsMap;
   measurementOptions?: MetricsDropdownOption[];
+
+  data?: AdBreakdownResult;
+
+  selectedColumns: UseSelectedColumnsState[0];
+  setSelectedColumns: UseSelectedColumnsState[1];
 
   isDataEmpty?: boolean;
   isDataError?: boolean;
@@ -34,3 +39,8 @@ export enum SideScreen {
   CHART = 'chart',
   SETTINGS = 'settings'
 }
+
+export type AnyYScale =
+  | ScaleLinear<string | number, number>
+  | ScaleLogarithmic<string | number, number>;
+export type OffsetConfig = { top: number; bottom: number; left: number; right: number };

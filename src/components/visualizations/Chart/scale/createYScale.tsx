@@ -1,25 +1,28 @@
 import { scaleLinear, scaleLog } from '@visx/scale';
-import { AxisConfig, AxisScaleType } from '#/src/types/AdBreakdownChartSettingsModel';
-import { AxisAssignment } from '#/src/types/AdBreakdownModel';
+import { AxisScaleType } from '#/src/types/AdBreakdownChartSettingsModel';
 
 export const createYScale = (props: {
+  type: AxisScaleType;
+  keys: string[];
   data: Record<string, number>[];
-  valueKey: string;
   seriesKey: string;
   yMin?: number;
   yMax: number;
-  axisConfigs?: AxisConfig[AxisAssignment.Y];
   numTicks?: number;
   calcTotal?: boolean;
   calcPercentage?: boolean;
 }) => {
-  const { data, valueKey, seriesKey, axisConfigs, yMin = 0, yMax, calcTotal } = props;
+  const {
+    type: scaleType = AxisScaleType.LINEAR,
+    data,
+    seriesKey,
+    keys,
+    yMin = 0,
+    yMax,
+    calcTotal
+  } = props;
 
-  const group = Object.values(axisConfigs || {})
-    .filter(Boolean)
-    .find((axisConfig) => axisConfig?.keys?.includes(valueKey));
-  const groupedKeys: string[] = group?.keys || [valueKey];
-  const scaleType = group?.scale || AxisScaleType.LINEAR;
+  const groupedKeys: string[] = keys;
 
   const values = (data || [])
     .map((d) => groupedKeys.map((key) => d[key] || 0))
@@ -42,15 +45,15 @@ export const createYScale = (props: {
     : [values];
 
   const totals = calcTotal
-    ? seriesValues.reduce((allTotals, item) => {
+    ? seriesValues.reduce<number[]>((allTotals, item) => {
         return [...allTotals, item?.reduce((total, k) => total + k, 0)];
-      }, [] as number[])
+      }, [])
     : values;
 
   let scale;
 
   if (scaleType === 'log') {
-    const minTotal = Math.max(Math.min(...values), 0.000000001);
+    const minTotal = Math.max(Math.min(...values), 0.001);
     const maxTotal = Math.max(...totals);
 
     const maxTotalDigits =
@@ -76,6 +79,7 @@ export const createYScale = (props: {
       domain: [finalMinTotal, finalMaxTotal],
       range: [yMax, yMin]
     });
+
     let ticks: number[] = [];
 
     for (let i = finalMinTotal; i <= finalMaxTotal; i *= 10) {
@@ -84,7 +88,7 @@ export const createYScale = (props: {
 
     const numTicks = 10;
 
-    if (ticks.length === 2) {
+    if (ticks.length < 4) {
       const step = (yMax - yMin) / (numTicks - 1);
       const newTicks: number[] = [];
       for (let cur = 0; cur < numTicks; cur++) {
@@ -100,7 +104,7 @@ export const createYScale = (props: {
   } else {
     scale = scaleLinear<number>({
       nice: true,
-      round: true,
+      // round: true,
       clamp: true,
       domain: [0, Math.max(...totals, 0.01)],
       range: [yMax, yMin]

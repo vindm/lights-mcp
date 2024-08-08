@@ -1,0 +1,11 @@
+:root {
+    --color-accent-1: theme('colors.accent.1');
+    --color-accent-2: theme('colors.accent.2');
+    --color-accent-3: theme('colors.accent.3');
+    --color-accent-4: theme('colors.accent.4');
+    --color-accent-5: theme('colors.accent.5');
+    --color-accent-6: theme('colors.accent.6');
+    --color-accent-7: theme('colors.accent.7');
+    --color-accent-8: theme('colors.accent.8');
+    --color-loader: theme('colors.loader');
+}

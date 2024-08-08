@@ -1,3 +1,4 @@
+'use client';
 import React, { useCallback, useMemo } from 'react';
 import { MenuKey, Skeleton } from '#/packages/ui';
 import { AdAccountSelect } from '#/src/components/filters/AdAccountSelect';
@@ -6,7 +7,7 @@ import {
   AdBreakdownFilterProps
 } from '#/src/components/filters/AdBreakdownFilter/AdBreakdownFilter';
 import { BreakdownSelect } from '#/src/components/filters/BreakdownSelect';
-import DateRangeFilter from '#/src/components/filters/DataRangeFilter/DateRangeFilter';
+import { DateRangeFilter } from '#/src/components/filters/DataRangeFilter/DateRangeFilter';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useModelFields } from '#/src/hooks/useModelFields';
@@ -60,7 +61,7 @@ export const ReportFilters: React.FC<{
           label='Group by'
           isStatic={Boolean(disabled)}
           value={state.breakdown}
-          adsAccountId={modelValue.config.adsAccountId}
+          adsAccount={model.adsAccount}
           onChange={handleBreakdownChange}
           buttonProps={{
             'data-userflow-id': 'group-by',

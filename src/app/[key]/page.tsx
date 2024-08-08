@@ -1,5 +1,5 @@
 import { DefaultError, HydrationBoundary, dehydrate } from '@tanstack/react-query';
-import { AxiosError } from 'axios/index';
+import { AxiosError } from 'axios';
 import type { Metadata, ResolvingMetadata } from 'next';
 import { notFound } from 'next/navigation';
 import React from 'react';
@@ -18,12 +18,13 @@ import {
 import {
   ModelFieldsQueryKey,
   getModelFieldsQueryKey,
+  getModelFieldsQueryResult,
   getModelFieldsQueryUrl
 } from '#/src/queries/useModelFieldsQuery';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import type { ContentItemByPublicKey } from '#/src/types/ContentItem';
 import type { ModelField } from '#/src/types/ModelField';
-import getQueryClient from '#/src/utils/getQueryClient';
+import { getQueryClient } from '#/src/utils/getQueryClient';
 import { PublicReport } from './report';
 
 type PageProps = {
@@ -88,9 +89,12 @@ export default async function PublicReportPage(props: PageProps) {
     await Promise.all([
       // model fields
       adAccount &&
-        queryClient.prefetchQuery<ModelField[], DefaultError, ModelField[], ModelFieldsQueryKey>({
+        queryClient.fetchQuery<ModelField[], DefaultError, ModelField[], ModelFieldsQueryKey>({
           queryKey: getModelFieldsQueryKey(adAccount.id),
-          queryFn: ({ queryKey }) => serverFetch(getModelFieldsQueryUrl(queryKey[1]))
+          queryFn: ({ queryKey }) =>
+            serverFetch(getModelFieldsQueryUrl(queryKey[1]), {
+              onSuccess: getModelFieldsQueryResult
+            })
         })
     ]);
   }

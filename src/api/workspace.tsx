@@ -5,7 +5,7 @@ import { getAdAccountsQueryKey } from '#/src/queries/useAdAccountsQuery';
 import { getContentItemsQueryKey } from '#/src/queries/useContentItemsQuery';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import httpClient from './backendHttpClient';
-import { useWorkspace } from '../context/session/hooks/useWorkspace';
+import { useSessionWorkspaceId } from '../context/session/hooks/useWorkspace';
 import { Workspace } from '../types/Workspace';
 
 export function createWorkspace(data: Partial<Workspace>): Promise<Workspace> {
@@ -38,7 +38,7 @@ export function reauthenticateAdAccount(req: ReconnectAdAccountRequest): Promise
 }
 
 export function useGetAdAccountsImportStatus() {
-  const workspaceId = useWorkspace()[0]?.id;
+  const workspaceId = useSessionWorkspaceId();
   const queryKey = ['getAdAccountsWithImportStatus', workspaceId];
   const query = useQuery({
     queryKey,
@@ -51,7 +51,7 @@ export function useGetAdAccountsImportStatus() {
 }
 
 export function useSyncAdAccounts() {
-  const workspaceId = useWorkspace()[0]?.id;
+  const workspaceId = useSessionWorkspaceId();
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (adAccounts: Array<ConnectAdAccountRequest>): Promise<Array<any>> => {
@@ -64,7 +64,7 @@ export function useSyncAdAccounts() {
 }
 
 export function useCreateAdAccounts() {
-  const workspaceId = useWorkspace()[0]?.id;
+  const workspaceId = useSessionWorkspaceId();
 
   const queryClient = useQueryClient();
 
@@ -81,7 +81,7 @@ export function useCreateAdAccounts() {
 }
 
 export function useDeleteAdAccounts() {
-  const workspaceId = useWorkspace()[0]?.id;
+  const workspaceId = useSessionWorkspaceId();
 
   const queryClient = useQueryClient();
 
@@ -98,7 +98,7 @@ export function useDeleteAdAccounts() {
 }
 
 export function useTriggerAdAccountsJob() {
-  const workspaceId = useWorkspace()[0]?.id;
+  const workspaceId = useSessionWorkspaceId();
 
   return useMutation({
     mutationFn: (adAccount: AdsAccount): Promise<Array<any>> => {

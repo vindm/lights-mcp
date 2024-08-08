@@ -1,4 +1,5 @@
-import React, { useCallback } from 'react';
+import React from 'react';
+import { getMeasurementOptions } from '#/src/components/metrics/utils';
 import { BarChartLayout } from '#/src/components/visualizations/BarChart/BarChartLayout';
 import { MeasurementsSelect } from '#/src/components/visualizations/BarChart/MeasurementsSelect';
 import { ChartLayout } from '#/src/components/visualizations/Chart/ChartLayout';
@@ -6,22 +7,17 @@ import { AxesSettings } from '#/src/components/visualizations/Chart/settings/Axi
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
-import { useVisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
-import {
-  AdBreakdownModel,
-  AdBreakdownSpecsColumn,
-  AxisAssignment
-} from '#/src/types/AdBreakdownModel';
+import { useModelFields } from '#/src/hooks/useModelFields';
+import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 
 export const BarChartWrapper = React.memo(
   (
-    props: ChartProps &
+    props: Omit<ChartProps, 'data'> &
       Omit<IVisualizationData, 'visualization' | 'keys' | 'measurements'> & {
         stacked?: boolean;
         selectedVisualization: ChartType;
         setChartType: AdBreakdownModel['setChartType'];
-        allColumns: AdBreakdownSpecsColumn[];
       }
   ) => {
     const {
@@ -30,9 +26,8 @@ export const BarChartWrapper = React.memo(
       height,
       countAdId,
       stacked,
-      adsAccount,
+      adsAccountId,
       settingsModel,
-      allColumns,
       data,
       isError,
       isEmpty,
@@ -48,42 +43,26 @@ export const BarChartWrapper = React.memo(
       showPlaceholder,
       includeThumbnail,
       xAxisColumns,
-      yAxisColumns,
       selectedRows,
       selectedColumns,
       setSelectedColumns,
       setChartType,
       selectedVisualization,
-      measurementOptions,
       openData,
       openMedia
     } = props;
 
-    const focusedAxes = useVisualizationFocusedAxesState();
+    const { modelFields, modelFieldsMap } = useModelFields(adsAccountId);
 
-    const focusedSeriesAxisKey = focusedAxes.focusedSeriesAxisKey;
-    const focusedXAxisKey = focusedAxes.focusedXAxisKey;
+    const measurementOptions = getMeasurementOptions(modelFields);
 
     const { rowColorScale, columnColorScale } = useVisualizationColorScales({
-      selectedRows,
-      selectedColumns,
+      rows: selectedRows,
+      columns: selectedColumns,
       showPlaceholder,
-      selectedVisualization
+      selectedVisualization,
+      modelFieldsMap
     });
-
-    const setFocusedSeriesAxisKey = useCallback(
-      (focusedKey: any) => {
-        focusedAxes.setAxisFocusedKey(AxisAssignment.SERIES, focusedKey);
-      },
-      [focusedAxes.setAxisFocusedKey]
-    );
-
-    const setFocusedXAxisKey = useCallback(
-      (focusedKey: any) => {
-        focusedAxes.setAxisFocusedKey(AxisAssignment.X, focusedKey);
-      },
-      [focusedAxes.setAxisFocusedKey]
-    );
 
     return (
       <ChartLayout
@@ -96,9 +75,9 @@ export const BarChartWrapper = React.memo(
         isError={isError}
         isEmpty={isEmpty}
         isEmptyFiltered={isEmptyFiltered}
-        selectedRows={selectedRows}
-        selectedColumns={selectedColumns}
-        adsAccount={adsAccount}
+        noColumns={selectedColumns?.length === 0}
+        noRows={selectedRows?.length === 0}
+        adsAccountId={adsAccountId}
         isDataEmpty={isDataEmpty}
         isDataError={isDataError}
         isDataLoading={isDataLoading}
@@ -106,11 +85,12 @@ export const BarChartWrapper = React.memo(
         dataSyncPercentage={dataSyncPercentage}
         setChartType={setChartType}
         settingsModel={settingsModel}
+        columnColorScale={columnColorScale}
+        rowColorScale={rowColorScale}
         settingsComponent={AxesSettings}
         chartOptions={
           <MeasurementsSelect
             colorScale={columnColorScale}
-            allColumns={allColumns}
             value={selectedColumns}
             options={measurementOptions}
             onChange={setSelectedColumns}
@@ -122,7 +102,6 @@ export const BarChartWrapper = React.memo(
           data={data}
           stacked={stacked}
           settingsModel={settingsModel}
-          adsAccount={adsAccount}
           showPlaceholder={showPlaceholder}
           width={width}
           height={height}
@@ -130,16 +109,12 @@ export const BarChartWrapper = React.memo(
           loadedBreakdown={loadedBreakdown}
           includeThumbnail={includeThumbnail}
           xAxisColumns={xAxisColumns}
-          yAxisColumns={yAxisColumns}
           selectedRows={selectedRows}
+          selectedColumns={selectedColumns}
           colorScale={columnColorScale}
           xColorScale={rowColorScale}
           openData={openData}
           openMedia={openMedia}
-          focusedSeriesAxisKey={focusedSeriesAxisKey}
-          setFocusedSeriesAxisKey={setFocusedSeriesAxisKey}
-          focusedXAxisKey={focusedXAxisKey}
-          setFocusedXAxisKey={setFocusedXAxisKey}
         />
       </ChartLayout>
     );

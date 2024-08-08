@@ -26,6 +26,7 @@ export default function MenuItem(props: {
   href: string;
   icon?: any;
   current?: boolean;
+  withFrom?: boolean;
   innerRef?: React.Ref<any>;
   badge?: React.ReactNode;
   notification?: boolean;
@@ -38,6 +39,7 @@ export default function MenuItem(props: {
     href,
     icon,
     current = pathname === href,
+    withFrom,
     innerRef,
     notification,
     badge,
@@ -53,7 +55,7 @@ export default function MenuItem(props: {
         isActive={current}
         noBorder
         wFull
-        to={href}
+        to={withFrom ? `${href}?from=${pathname}` : href}
         icon={icon}
         onClick={() => setSidebarOpen(false)}
       >

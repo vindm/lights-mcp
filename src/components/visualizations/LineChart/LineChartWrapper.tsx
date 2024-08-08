@@ -1,29 +1,28 @@
-import React, { useCallback } from 'react';
-import { MenuKey } from '#/packages/ui';
+import React from 'react';
+import { getMeasurementOptions } from '#/src/components/metrics/utils';
 import { ChartLayout } from '#/src/components/visualizations/Chart/ChartLayout';
 import { AxesSettings } from '#/src/components/visualizations/Chart/settings/AxisSettings';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { LineChartLayout } from '#/src/components/visualizations/LineChart/LineChartLayout';
-import { MeasurementSelect } from '#/src/components/visualizations/LineChart/MeasurementSelect';
+import { LineChartMeasurementSelect } from '#/src/components/visualizations/LineChart/LineChartMeasurementSelect';
 import { TimeBucketSelect } from '#/src/components/visualizations/LineChart/TimeBucketSelect';
+import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
-import { ColorScale } from '#/src/components/visualizations/utils';
-import { useVisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
-import { AdBreakdownModel, AxisAssignment, TimeBucket } from '#/src/types/AdBreakdownModel';
+import { useModelFields } from '#/src/hooks/useModelFields';
+import { AdBreakdownModel, TimeBucket } from '#/src/types/AdBreakdownModel';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import { ChartType } from '#/src/types/ChartType';
 
 export const LineChartWrapper = React.memo(
   (
-    props: ChartProps &
-      Omit<IVisualizationData, 'visualization' | 'setSelectedColumns' | 'keys' | 'measurements'> & {
+    props: Omit<ChartProps, 'data'> &
+      Omit<IVisualizationData, 'visualization' | 'keys' | 'measurements'> & {
+        adsAccountId?: AdsAccount['id'];
         stacked?: boolean;
         selectedVisualization: ChartType;
         setChartType: AdBreakdownModel['setChartType'];
-        onMeasurementChange: (menuKey?: MenuKey) => void;
         timeBucket?: TimeBucket | null;
         onTimeBucketChange: (timeBucket: TimeBucket | null) => void;
-        rowColorScale: ColorScale;
-        columnColorScale: ColorScale;
       }
   ) => {
     const {
@@ -48,8 +47,6 @@ export const LineChartWrapper = React.memo(
       showPlaceholder,
       loadedBreakdown,
       includeThumbnail,
-      rowColorScale,
-      columnColorScale,
       xAxisColumns,
       yAxisColumns,
       seriesAxisColumns,
@@ -58,37 +55,39 @@ export const LineChartWrapper = React.memo(
       selectedVisualization,
       setChartType,
       settingsModel,
-      adsAccount,
-      measurementOptions,
-      onMeasurementChange,
+      adsAccountId,
       timeBucket,
+      setSelectedColumns,
       onTimeBucketChange
     } = props;
 
-    const focusedAxes = useVisualizationFocusedAxesState();
+    const { modelFields, modelFieldsMap } = useModelFields(adsAccountId);
+    const measurementOptions = getMeasurementOptions(modelFields);
 
-    const focusedSeriesAxisKey = focusedAxes.focusedSeriesAxisKey;
-    const setFocusedSeriesAxisKey = useCallback(
-      (focusedKey: any) => {
-        focusedAxes.setAxisFocusedKey(AxisAssignment.SERIES, focusedKey);
-      },
-      [focusedAxes.setAxisFocusedKey]
-    );
+    const { rowColorScale, columnColorScale } = useVisualizationColorScales({
+      rows: selectedRows,
+      columns: selectedColumns,
+      showPlaceholder,
+      selectedVisualization,
+      modelFieldsMap
+    });
 
     return (
       <ChartLayout
         width={width}
         height={height}
-        className='overflow-x-auto overflow-y-hidden'
+        className='overflow-x-auto'
         selectedChartType={selectedVisualization}
         isLoading={isLoading}
         isProcessing={isProcessing}
         isError={isError}
         isEmpty={isEmpty}
         isEmptyFiltered={isEmptyFiltered}
-        selectedRows={selectedRows}
-        selectedColumns={selectedColumns}
-        adsAccount={adsAccount}
+        noColumns={selectedColumns?.length === 0}
+        noRows={selectedRows?.length === 0}
+        rowColorScale={rowColorScale}
+        columnColorScale={columnColorScale}
+        adsAccountId={adsAccountId}
         isDataEmpty={isDataEmpty}
         isDataError={isDataError}
         isDataLoading={isDataLoading}
@@ -99,9 +98,9 @@ export const LineChartWrapper = React.memo(
         settingsComponent={AxesSettings}
         chartOptions={
           <div className={'flex flex-1 items-center justify-start gap-x-2'}>
-            <MeasurementSelect
-              selectedColumn={selectedColumns?.[0]}
-              setSelectedColumn={onMeasurementChange}
+            <LineChartMeasurementSelect
+              selectedColumns={selectedColumns}
+              setSelectedColumns={setSelectedColumns}
               options={measurementOptions}
             />
             <TimeBucketSelect value={timeBucket} onChange={onTimeBucketChange} />
@@ -114,7 +113,6 @@ export const LineChartWrapper = React.memo(
           keys={selectedRows || []}
           stacked={stacked}
           settingsModel={settingsModel}
-          adsAccount={adsAccount}
           measurementOptions={measurementOptions}
           showPlaceholder={showPlaceholder}
           width={width}
@@ -132,8 +130,6 @@ export const LineChartWrapper = React.memo(
           timeBucket={timeBucket || undefined}
           openData={openData}
           openMedia={openMedia}
-          focusedSeriesAxisKey={focusedSeriesAxisKey}
-          setFocusedSeriesAxisKey={setFocusedSeriesAxisKey}
         />
       </ChartLayout>
     );

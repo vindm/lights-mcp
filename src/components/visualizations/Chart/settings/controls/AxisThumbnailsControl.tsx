@@ -1,22 +1,17 @@
 import React from 'react';
-import { Checkbox } from '#/packages/ui';
-import {
-  AxisDecl,
-  AxisDeclSettingsControlConfig
-} from '#/src/hooks/AdBreakdownModel/visualization/visualizationConfigs';
-import {
-  AdBreakdownChartSettingsModel,
-  AxisScaleType
-} from '#/src/types/AdBreakdownChartSettingsModel';
+import { AxisSettingsCheckbox } from '#/src/components/visualizations/Chart/settings/AxisSettingsCheckbox';
+import { AxisDecl, AxisDeclSettingsControlConfig } from '#/src/config/visualizationsConfig';
+import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AxisAssignment, AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
 
 export const AxisThumbnailsControl: React.FC<{
-  axis: AxisAssignment;
-  type: AxisAssignmentGroup;
+  axis?: AxisAssignment;
+  type?: AxisAssignmentGroup;
   settingsModel: AdBreakdownChartSettingsModel;
 }> = (props) => {
-  const { axis, type, settingsModel } = props;
+  const { settingsModel } = props;
   const { modelValue, config } = settingsModel;
+  const { axis = config.breakdownAxis, type = 0 } = props;
 
   const vizConfig: AxisDecl = config.axes[axis] ?? {};
   const settingDecl = vizConfig?.settings;
@@ -28,13 +23,12 @@ export const AxisThumbnailsControl: React.FC<{
     return null;
   }
 
-  const { keys = [], thumbnails } = modelValue[axis][type];
+  const { thumbnails } = modelValue[axis][type];
 
   return (
-    <Checkbox
+    <AxisSettingsCheckbox
       size={'sm'}
-      color={'tertiary'}
-      isDisabled={!settingDecl?.keys?.value && !keys.length}
+      tip={['Remove the thumbnails from the chart to simplify the view.']}
       isSelected={!thumbnails}
       onChange={(val) =>
         settingsModel.handleAxisSettingsChange(axis, type, {
@@ -43,6 +37,6 @@ export const AxisThumbnailsControl: React.FC<{
       }
     >
       Hide thumbnails
-    </Checkbox>
+    </AxisSettingsCheckbox>
   );
 };

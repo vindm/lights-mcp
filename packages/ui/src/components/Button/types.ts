@@ -8,4 +8,5 @@ export type ButtonColor = 'primary' | 'secondary' | 'tertiary' | 'callout' | 'ne
 export type ButtonWeight = 'solid' | 'outline' | 'ghost' | 'inline';
 export type ButtonSide = 'left' | 'middle' | 'right';
 export type ButtonJustify = 'start' | 'center' | 'end' | 'between';
-export type ButtonTooltipProps = TooltipProps & { id?: string; content: React.ReactNode };
+
+export type ControlTooltipProps = TooltipProps & { id?: string; content: React.ReactNode };

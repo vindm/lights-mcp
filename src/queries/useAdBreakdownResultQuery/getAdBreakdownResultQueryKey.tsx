@@ -5,15 +5,14 @@ import type { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem'
 export type AdBreakdownResultQueryKey = [
   string,
   ContentItem['id'] | ContentItemPublicKey,
-  DynamicAdBreakdownSpecs,
-  boolean,
-  number
+  DynamicAdBreakdownSpecs | null,
+  boolean
 ];
 
 export const getAdBreakdownResultQueryKey = (
   contentItemId: ContentItem['id'],
-  requestData: DynamicAdBreakdownSpecs,
-  hash: number
+  requestData: DynamicAdBreakdownSpecs | null,
+  requestDataHash: string
 ): AdBreakdownResultQueryKey => {
-  return ['getQueryResult', contentItemId, requestData, false, hash];
+  return ['getQueryResult', contentItemId, requestData, false, requestDataHash];
 };

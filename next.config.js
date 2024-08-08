@@ -15,7 +15,7 @@ const nextConfig = withBundleAnalyzer({
     ignoreDuringBuilds: true
   },
   images: {
-    domains: ['superads-etl-prod.s3-accelerate.amazonaws.com']
+    domains: ['storage.superads.ai', 'superads-etl-prod.s3-accelerate.amazonaws.com']
   },
   webpack: (config, { isServer }) => {
     if (!isServer) {

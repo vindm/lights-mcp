@@ -1,5 +1,4 @@
-import { useMemo } from 'react';
-import { useModelFieldsMapQuery, useModelFieldsQuery } from '#/src/queries/useModelFieldsQuery';
+import { useModelFieldsMapQuery } from '#/src/queries/useModelFieldsQuery';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import { ModelField } from '#/src/types/ModelField';
 
@@ -11,15 +10,11 @@ export const useModelFields = (
   modelFields?: ModelField[];
   modelFieldsMap?: ModelFieldsMap;
 } => {
-  const { data: modelFields, isLoading } = useModelFieldsQuery(adsAccountId);
-  const modelFieldsMap = useMemo(
-    () => modelFields && new Map(modelFields?.map((field) => [field.propertyName, field])),
-    [modelFields]
-  );
+  const { data, isLoading } = useModelFieldsMapQuery(adsAccountId);
 
   return {
     isLoading,
-    modelFields,
-    modelFieldsMap
+    modelFields: data?.list,
+    modelFieldsMap: data?.map
   };
 };

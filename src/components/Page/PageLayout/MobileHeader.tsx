@@ -2,7 +2,6 @@ import { Bars3Icon } from '@heroicons/react/24/outline';
 import React from 'react';
 import { DialogTrigger } from 'react-aria-components';
 import { Button, classNames, useScrollDirection } from '#/packages/ui';
-import { LinkLogo } from '#/src/components/Page/Logo/LinkLogo';
 import { MobileSidebar } from '#/src/components/Page/Sidebar/MobileSidebar';
 import { Logo } from '../Logo/Logo';
 
@@ -13,7 +12,7 @@ export const MobileHeader = (props) => {
   return (
     <div
       className={classNames(
-        'lg:hidden sticky z-30 transition-all',
+        'lg:hidden sticky z-40 transition-all',
         scrollDirection === 'down' ? '-top-24' : 'top-0',
         'flex h-16 mb-1 px-4 gap-x-4 shrink-0 items-center',
         'bg-neutral-1'

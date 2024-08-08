@@ -7,9 +7,9 @@ import {
 import { NodeModel } from '@minoru/react-dnd-treeview';
 import React, { useState } from 'react';
 import { Button, Dropdown, DropdownMenu, classNames } from '#/packages/ui';
+import { LineChartIcon } from '#/src/components/icons/LineChartIcon';
 import { NavButton } from '#/src/components/NavButton';
 import { useReportDropMenu } from '#/src/components/ReportMenu/useReportDropMenu';
-import chartIcon from '../../assets/icons/chart-line.svg';
 import { ContentItemTreeItem } from '../../types/ContentItemTreeItem';
 
 type Props = {
@@ -55,7 +55,9 @@ export const ReportMenuItem: React.FC<Props> = React.forwardRef<HTMLButtonElemen
                   className={classNames('shrink-0 h-4 w-4 transition-all', isOpen && 'rotate-90')}
                 />
               )}
-              {!data?.isFolder && <img src={chartIcon.src} className='w-3' />}
+              {!data?.isFolder && (
+                <LineChartIcon className='w-3 [&>path]:stroke-[2px] text-gray-800' />
+              )}
             </div>
           </div>
           <div className={'flex-1 text-black text-sm truncate'}>{text}</div>

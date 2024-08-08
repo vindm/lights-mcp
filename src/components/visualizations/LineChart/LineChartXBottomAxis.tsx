@@ -1,7 +1,6 @@
 import { AxisBottom } from '@visx/axis';
 import { format } from 'date-fns';
 import React from 'react';
-import { hoveredCircleWidth } from '#/src/components/visualizations/LineChart/useLineChartTooltip';
 import {
   axisLineClassName,
   tickLabelClassName,

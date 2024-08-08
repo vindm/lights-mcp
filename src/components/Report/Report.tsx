@@ -1,5 +1,5 @@
 'use client';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { useIsSSR } from 'react-aria';
 import { AdCreativesModal } from '#/src/components/AdCreative/AdCreativesModal';
 import { usePageMainSize } from '#/src/components/Page/PageLayout/usePageMainSize';
@@ -24,15 +24,27 @@ interface ReportProps {
 
 const NOOP = () => null;
 
+const chartLayoutStyle = { width: '100%' };
+
 export const Report: React.FC<ReportProps> = React.memo((props) => {
   const { id, block, loading, disabled, adAccounts, updateFunction = NOOP } = props;
 
   const isSSR = useIsSSR();
   const { width } = usePageMainSize();
 
-  const model = useAdBreakdownModel(id, block, updateFunction);
+  const finalBlock = useMemo(() => {
+    return (
+      block && {
+        ...block,
+        visualizations: undefined,
+        visualization: block?.visualizations?.common || block?.visualization
+      }
+    );
+  }, [block]);
 
-  const modelData = model.modelData;
+  const model = useAdBreakdownModel(id, finalBlock, updateFunction);
+
+  const { modelData } = model;
   const breakdown = modelData.config.breakdown;
   const adsAccountId = modelData.config.adsAccountId;
 
@@ -66,8 +78,8 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
           isInitialLoading={isSSR}
           width={width}
           height={450}
-          style={{ width: '100%' }}
-          adsAccount={model.adsAccount}
+          style={chartLayoutStyle}
+          adsAccountId={adsAccountId}
         />
       ) : null}
 

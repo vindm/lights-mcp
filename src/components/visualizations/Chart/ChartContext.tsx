@@ -6,10 +6,12 @@ export const ChartContext = createContext<{
   disableToolTip: boolean;
   setDisableToolTip: React.Dispatch<React.SetStateAction<boolean>>;
   selectedChartType?: ChartType;
-  adsAccount?: AdsAccount;
+  adsAccountId?: AdsAccount['id'];
+  currency?: string;
 }>({
   selectedChartType: ChartType.BAR,
-  adsAccount: undefined,
+  adsAccountId: undefined,
+  currency: 'USD',
   disableToolTip: true,
   setDisableToolTip: () => {
     console.log('setDisableToolTip');

@@ -1,35 +1,49 @@
-import { Dispatch, SetStateAction, useEffect, useState, useTransition } from 'react';
-import { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
+import { useCallback, useMemo } from 'react';
+import { getLimitedVisualizationColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/getLimitedVisualizationAxisColumns';
+import {
+  AdBreakdownModel,
+  AdBreakdownSpecsColumn,
+  AxisAssignment
+} from '#/src/types/AdBreakdownModel';
 
 export type UseSelectedColumnsState = [
   AdBreakdownSpecsColumn['propertyName'][],
-  Dispatch<SetStateAction<AdBreakdownSpecsColumn['propertyName'][]>>
+  (
+    columns:
+      | (AdBreakdownSpecsColumn | string)[]
+      | ((columns: (AdBreakdownSpecsColumn | string)[]) => (AdBreakdownSpecsColumn | string)[])
+  ) => void
 ];
 
-export const useSelectedColumnsState = (
-  initialSelectedColumns: AdBreakdownSpecsColumn['propertyName'][],
-  onChange: (selectedColumns: AdBreakdownSpecsColumn['propertyName'][]) => void
-): UseSelectedColumnsState => {
-  const [selectedColumns, setSelectedColumns] =
-    useState<AdBreakdownSpecsColumn['propertyName'][]>(initialSelectedColumns);
+export const useSelectedColumns = (props: { model: AdBreakdownModel }): UseSelectedColumnsState => {
+  const { model } = props;
+  const { modelData } = model;
 
-  useEffect(() => {
-    if (
-      [...(initialSelectedColumns || [])].sort().join('_') !==
-      [...(selectedColumns || [])].sort().join('_')
-    ) {
-      onChange(selectedColumns);
-    }
-  }, [selectedColumns]);
+  const selectedColumns = useMemo(
+    () =>
+      getLimitedVisualizationColumns(
+        modelData,
+        AxisAssignment.Y,
+        modelData.config.selectedVisualization
+      ).map((column) => column.propertyName),
+    [modelData.visualization.columns, modelData.config.selectedVisualization]
+  );
 
-  useEffect(() => {
-    if (
-      [...(initialSelectedColumns || [])].sort().join('_') !==
-      [...(selectedColumns || [])].sort().join('_')
-    ) {
-      setSelectedColumns(initialSelectedColumns);
-    }
-  }, [initialSelectedColumns]);
+  const setSelectedColumns = useCallback(
+    (
+      selectedColumns:
+        | (AdBreakdownSpecsColumn | string)[]
+        | ((columns: (AdBreakdownSpecsColumn | string)[]) => (AdBreakdownSpecsColumn | string)[])
+    ) => {
+      model.setVisualizationColumns(
+        typeof selectedColumns === 'function'
+          ? (prev) => selectedColumns(prev.map((c) => c.propertyName))
+          : selectedColumns,
+        AxisAssignment.Y
+      );
+    },
+    [model.setVisualizationColumns]
+  );
 
   return [selectedColumns, setSelectedColumns];
 };

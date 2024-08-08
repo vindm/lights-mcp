@@ -9,8 +9,8 @@ export const getSpecsHash = (specs: Partial<AdBreakdownSpecs>) =>
   objectHash({
     config: specs.config,
     columns: specs.columns,
-    visualization: specs.visualization,
-    visualizations: specs.visualizations
+    visualization: specs.visualization
+    // visualizations: specs.visualizations
   });
 
 export const shouldIncludeThumbnail = (breakdown: Breakdown, modelFieldsMap?: ModelFieldsMap) =>
@@ -37,20 +37,10 @@ export const resetPagination = (
   pageSize: pagination.pageSize | 20
 });
 
-export const getVisualizationConfig = (
-  modelData: AdBreakdownSpecs,
-  selectedChart: ChartType = modelData.config.selectedVisualization
-) => {
-  return modelData.visualization;
-};
-
 export const getTableColumns = (modelData: AdBreakdownSpecs) => {
   return modelData.columns;
 };
 
-export const getVisualizationColumns = (
-  modelData: AdBreakdownSpecs,
-  selectedChart: ChartType = modelData.config.selectedVisualization
-) => {
-  return getVisualizationConfig(modelData, selectedChart)?.columns;
+export const getVisualizationColumns = (modelData: AdBreakdownSpecs) => {
+  return modelData.visualization?.columns;
 };

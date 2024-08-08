@@ -29,6 +29,7 @@ export interface SelectProps extends Omit<DropdownProps, 'children' | 'label'> {
   matchOptions?: (option: SelectOption[], filter: string) => MenuKey[];
   onChange?: DropdownMenuProps['onAction'];
   onSelectionChange?: DropdownMenuProps['onSelectionChange'];
+  MenuSectionHeaderComponent?: DropdownMenuProps['MenuSectionHeaderComponent'];
 }
 
 export const Select: React.FC<
@@ -47,6 +48,7 @@ export const Select: React.FC<
     matchOptions,
     onChange,
     onSelectionChange,
+    MenuSectionHeaderComponent,
     emptyList,
     searchPlaceholder,
     ...rest
@@ -113,6 +115,8 @@ export const Select: React.FC<
         />
       ) : null}
       <DropdownMenu
+        collapsible
+        className={'max-h-[auto]'}
         emptyList={emptyList}
         selectionMode={multiple ? 'multiple' : 'single'}
         selectedKeys={selectedKeys}
@@ -120,9 +124,9 @@ export const Select: React.FC<
         hiddenKeys={filteredKeys}
         withCheckMark={false}
         items={items}
+        MenuSectionHeaderComponent={MenuSectionHeaderComponent}
         onAction={onChange}
         onSelectionChange={onSelectionChange}
-        className={'max-h-[auto]'}
       />
       {optionsFooter}
     </Dropdown>

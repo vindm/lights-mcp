@@ -23,24 +23,29 @@ export const useModelFieldsQuery = (accountId?: AdsAccount['id']): UseQueryResul
   });
 };
 
+export const getModelFieldsQueryResult = (
+  res: ModelField[]
+): { list: ModelField[]; map: ModelFieldsMap } => ({
+  list: res,
+  map: res && new Map(res?.map((field) => [field.propertyName, field]))
+});
+
 export const useModelFieldsMapQuery = (
   accountId?: AdsAccount['id']
-): UseQueryResult<{ data: ModelField[]; list: ModelFieldsMap }> => {
+): UseQueryResult<{ list: ModelField[]; map: ModelFieldsMap }> => {
   return useQuery<
-    any,
+    { list: ModelField[]; map: ModelFieldsMap },
     AxiosError,
-    { data: ModelField[]; list: ModelFieldsMap },
+    { list: ModelField[]; map: ModelFieldsMap },
     ModelFieldsQueryKey
   >({
     queryKey: getModelFieldsQueryKey(accountId),
     queryFn: async ({ queryKey }) => {
       const res = await httpClient.get<ModelField[]>(getModelFieldsQueryUrl(queryKey[1]));
 
-      return {
-        data: res,
-        list: res && new Map(res?.map((field) => [field.propertyName, field]))
-      };
+      return getModelFieldsQueryResult(res);
     },
+    refetchOnMount: false,
     enabled: Boolean(accountId)
   });
 };

@@ -16,6 +16,7 @@ export const LogoImg: React.FC<LogoImgProps> = (props) => {
   return (
     <Image
       {...rest}
+      priority
       width={(width / Img.height) * Img.width}
       height={Img.height}
       src={Img.src}
