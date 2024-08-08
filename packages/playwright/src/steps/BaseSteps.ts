@@ -61,7 +61,7 @@ export class BaseSteps {
     if (locator===loadingSpinnerValues.default){
       locator = this.basePage.loadingSpinner;
     }
-    const spinnerLocator = this.page.locator(locator);
+    let spinnerLocator = this.page.locator(locator);
     const timeout = config.defaultNavigationTimeout;
     const delay = 500;
 
@@ -71,6 +71,7 @@ export class BaseSteps {
       const startTime = Date.now();
 
       while (Date.now() - startTime < timeout) {
+        spinnerLocator = this.page.locator(locator);
         const elementsCount = await spinnerLocator.count();
         let anyVisible = false;
 
