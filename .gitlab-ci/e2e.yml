@@ -8,7 +8,7 @@ E2E Test:
       cd packages/playwright
       git config --global user.email mr-bot
       git config --global user.name mr-bot@superads.ai
-      git pull origin $CI_DEFAULT_BRANCH --rebase
+      git pull origin $CI_DEFAULT_BRANCH --rebase || git rebase --abort
       yarn install --immutable
       export PREVIEW_URL="https://superads-$CI_COMMIT_REF_SLUG.superside.dev"
       echo "PREVIEW_URL=$PREVIEW_URL" >> .env
