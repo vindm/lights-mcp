@@ -1,5 +1,6 @@
 import { Row } from '@tanstack/react-table';
-import React from 'react';
+import React, { useContext } from 'react';
+import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
 import { TableSummaryCell } from '#/src/components/visualizations/AdBreakdownTable/summary/TableSummaryCell';
 import { TableCellProps } from '#/src/components/visualizations/AdBreakdownTable/TableCell';
 import { FirstTD } from '#/src/components/visualizations/AdBreakdownTable/td/FirstTD';
@@ -7,7 +8,6 @@ import { SecondaryTD } from '#/src/components/visualizations/AdBreakdownTable/td
 import { TableProps } from '#/src/components/visualizations/AdBreakdownTable/types';
 import { ColumnMeta, getCellSize } from '#/src/components/visualizations/AdBreakdownTable/utils';
 import { ColorScale } from '#/src/components/visualizations/utils';
-import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { formatValueFull } from '#/src/utils/format/formatValueFull';
 
@@ -19,7 +19,6 @@ export const TableBody: React.FC<
       | 'summary'
       | 'breakdown'
       | 'showPlaceholder'
-      | 'adsAccountId'
       | 'getAxisFocusedKey'
       | 'setAxisFocusedKey'
       | 'includeThumbnail'
@@ -40,7 +39,6 @@ export const TableBody: React.FC<
     rows,
     summary,
     breakdown,
-    adsAccountId,
     showPlaceholder,
     getAxisFocusedKey,
     setAxisFocusedKey,
@@ -54,7 +52,7 @@ export const TableBody: React.FC<
     ...rest
   } = props;
 
-  const adsAccount = useWorkspaceAdsAccount(adsAccountId);
+  const { currency } = useContext(AdBreakdownTableContext);
 
   return (
     <tbody {...rest} ref={ref}>
@@ -70,7 +68,7 @@ export const TableBody: React.FC<
                 : formatValueFull(
                     value,
                     (cell.column.columnDef.meta as ColumnMeta)?.field?.renderFormat,
-                    adsAccount?.currency
+                    currency
                   );
 
               const cellProps: TableCellProps = {
@@ -138,7 +136,7 @@ export const TableBody: React.FC<
                 isLast={cellIndex === cells.length - 1}
                 isLastRow={true}
                 summary={summary?.[cell.column.id]}
-                currency={adsAccount?.currency}
+                currency={currency}
               />
             );
           })}

@@ -19,8 +19,6 @@ export const LineSeries: React.FC<
       {series.map((s, i) => {
         const focused = s.key === focusedKey;
 
-        console.log(s.key, s);
-
         return (
           <g key={i} id={`${id}-${normalizeKey(s.key)}`}>
             <MotionLinePath

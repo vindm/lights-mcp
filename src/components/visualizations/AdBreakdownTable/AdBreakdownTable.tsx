@@ -3,6 +3,7 @@ import { createColumnHelper } from '@tanstack/react-table';
 import React, { useMemo } from 'react';
 import { getMetricCardDataFromField } from '#/src/components/metrics/MetricCard';
 import { getMeasurementOptions } from '#/src/components/metrics/utils';
+import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
 import { useTablePagination } from '#/src/components/visualizations/AdBreakdownTable/useTablePagination';
 import { UseSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
 import { useModelFields } from '#/src/hooks/useModelFields';
@@ -72,7 +73,7 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
   const includeThumbnail = model.includeThumbnail;
 
   const { modelFields, modelFieldsMap } = useModelFields(adsAccountId);
-  const adsAccount = useWorkspaceAdsAccount(adsAccountId);
+  const adsAccount = useWorkspaceAdsAccount(adsAccountId) || model.adsAccount;
   const currency = adsAccount?.currency;
   const measurementOptions = useMemo(() => getMeasurementOptions(modelFields), [modelFields]);
 
@@ -157,38 +158,44 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
   const finalData = showPlaceholder ? placeholderData : data?.result;
 
   return (
-    <Table
-      id={id}
-      key={model.id}
-      scrollToRef={scrollToRef}
-      breakdown={breakdown}
-      adsAccountId={adsAccountId}
-      modelColumns={modelColumns}
-      data={finalData}
-      sortConfig={sortConfig}
-      pagination={pagination}
-      paginationMeta={paginationMeta}
-      columns={columns}
-      summary={summary}
-      width={width}
-      disabled={disabled}
-      isLoading={isLoading}
-      showPlaceholder={showPlaceholder}
-      showHeaderPlaceholder={showHeaderPlaceholder}
-      measurementOptions={measurementOptions}
-      selectedRows={selectedRows}
-      selectedRowsLimit={selectedRowsLimit}
-      selectedColumns={selectedColumns}
-      selectedColumnsLimit={selectedColumnsLimit}
-      selectedVisualization={selectedVisualization}
-      setSelectedRows={setSelectedRows}
-      setSelectedColumns={setSelectedColumns}
-      setModelColumns={setModelColumns}
-      includeThumbnail={includeThumbnail}
-      openData={openData}
-      openMedia={openMedia}
-      onSortChange={handleSortChange}
-      onPaginationChange={handlePaginationChange}
-    />
+    <AdBreakdownTableContext.Provider
+      value={{
+        currency: adsAccount?.currency
+      }}
+    >
+      <Table
+        id={id}
+        key={model.id}
+        scrollToRef={scrollToRef}
+        breakdown={breakdown}
+        adsAccountId={adsAccountId}
+        modelColumns={modelColumns}
+        data={finalData}
+        sortConfig={sortConfig}
+        pagination={pagination}
+        paginationMeta={paginationMeta}
+        columns={columns}
+        summary={summary}
+        width={width}
+        disabled={disabled}
+        isLoading={isLoading}
+        showPlaceholder={showPlaceholder}
+        showHeaderPlaceholder={showHeaderPlaceholder}
+        measurementOptions={measurementOptions}
+        selectedRows={selectedRows}
+        selectedRowsLimit={selectedRowsLimit}
+        selectedColumns={selectedColumns}
+        selectedColumnsLimit={selectedColumnsLimit}
+        selectedVisualization={selectedVisualization}
+        setSelectedRows={setSelectedRows}
+        setSelectedColumns={setSelectedColumns}
+        setModelColumns={setModelColumns}
+        includeThumbnail={includeThumbnail}
+        openData={openData}
+        openMedia={openMedia}
+        onSortChange={handleSortChange}
+        onPaginationChange={handlePaginationChange}
+      />
+    </AdBreakdownTableContext.Provider>
   );
 };

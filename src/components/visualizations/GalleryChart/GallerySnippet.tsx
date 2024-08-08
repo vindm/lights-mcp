@@ -1,18 +1,18 @@
 import { QueueListIcon } from '@heroicons/react/24/outline';
-import React from 'react';
+import React, { useContext } from 'react';
 import { Skeleton, truncateText } from '#/packages/ui';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
 import { MetricsList } from '#/src/components/metrics/MetricsList';
 import { Thumbnail } from '#/src/components/Thumbnail';
+import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { AssetTypeOptions } from '#/src/constants/AssetTypeOptions';
+import { useModelFields } from '#/src/hooks/useModelFields';
 import { AdCreativeAssetType } from '#/src/types/AdCreative';
 
 export const GallerySnippet = (props) => {
   const {
     item,
-    keys = [],
     xKey,
-    adsAccountId,
     includeThumbnail,
     showPlaceholder,
     selectedColumns,
@@ -20,6 +20,9 @@ export const GallerySnippet = (props) => {
     openMedia,
     openData
   } = props;
+
+  const { currency, adsAccountId } = useContext(ChartContext);
+  const { modelFieldsMap } = useModelFields(adsAccountId);
 
   const assetTypeConfig = AssetTypeOptions[item?.assetType as AdCreativeAssetType] || {
     label: 'Image',
@@ -96,7 +99,8 @@ export const GallerySnippet = (props) => {
           size={'xs'}
           loading={showPlaceholder}
           items={selectedColumns.map((key: string) => ({ key, value: item[key] }))}
-          adsAccountId={adsAccountId}
+          currency={currency}
+          modelFieldsMap={modelFieldsMap}
           colorScale={colorScale}
         />
       </div>

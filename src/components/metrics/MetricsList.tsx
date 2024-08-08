@@ -1,24 +1,25 @@
 import { LayoutGroup } from 'framer-motion';
 import React from 'react';
 import { Skeleton, classNames } from '#/packages/ui';
-import { useModelFields } from '#/src/hooks/useModelFields';
-import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
+import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import { FieldRenderFormat, ModelField } from '#/src/types/ModelField';
 import { formatValueFull } from '#/src/utils/format/formatValueFull';
 
 export const MetricsList: React.FC<{
-  size?: MetricsListItem['size'];
-  adsAccountId?: AdsAccount['id'];
-  loading?: boolean;
   items: { key: string; value: any }[];
+  currency?: AdsAccount['currency'];
+  modelFieldsMap?: ModelFieldsMap;
   colorScale?: (key: string, index?: number) => string;
+  size?: MetricsListItem['size'];
+  loading?: boolean;
   className?: string;
   ListItem?: React.FC<MetricsListItem>;
 }> = React.memo((props) => {
   const {
     items,
-    adsAccountId,
+    currency,
+    modelFieldsMap,
     colorScale,
     loading = false,
     focusedKey,
@@ -27,9 +28,6 @@ export const MetricsList: React.FC<{
     size,
     ListItem = MetricsListItem
   } = props;
-
-  const { modelFieldsMap } = useModelFields(adsAccountId);
-  const adsAccount = useWorkspaceAdsAccount(adsAccountId);
 
   const Component = typeof props.children === 'function' ? props.children : ListItem;
 
@@ -49,7 +47,7 @@ export const MetricsList: React.FC<{
               field={modelFieldsMap?.get(item.key)}
               loading={loading}
               colorScale={colorScale}
-              currency={adsAccount?.currency}
+              currency={currency}
             />
           );
         })}
@@ -79,7 +77,6 @@ export const MetricsListItem: React.FC<MetricsListItem> = React.memo<MetricsList
     field,
     focused,
     active,
-    visible,
     colorScale,
     loading = false,
     currency,
@@ -115,9 +112,7 @@ export const MetricsListItem: React.FC<MetricsListItem> = React.memo<MetricsList
           colorScale={colorScale}
         />
         <Skeleton active={loading} className={'shrink-0'}>
-          <span
-            className={classNames('ml-3 shrink-0', focused ? 'font-semibold' : 'font-semibold')}
-          >
+          <span className={classNames('ml-3 shrink-0', focused ? 'font-semibold' : 'font-medium')}>
             {formatValueFull(
               item.value,
               loading ? FieldRenderFormat.STRING : (field?.renderFormat as FieldRenderFormat),
@@ -139,7 +134,7 @@ export const MetricLabel: React.FC<{
   propertyName?: ModelField['propertyName'];
   colorScale?: (key: string) => string;
   className?: string;
-}> = (props) => {
+}> = React.memo((props) => {
   const { name, size, propertyName, colorScale, withBorder } = props;
 
   return (
@@ -159,7 +154,7 @@ export const MetricLabel: React.FC<{
       </div>
     </div>
   );
-};
+});
 
 export const MetricLabelIcon: React.FC<{
   size?: MetricsListItem['size'];
@@ -173,7 +168,7 @@ export const MetricLabelIcon: React.FC<{
   return colorScale ? (
     <div
       className={classNames(
-        'inline-block rounded-full transition-all duration-300 delay-50 shrink-0 ',
+        'inline-block rounded-full transition-all duration-300 delay-50 shrink-0',
         `bg-${colorScale(propertyName)}`,
         withBorder ? `border border-black/50` : '',
         {

@@ -15,32 +15,28 @@ export const useAxisScale = (props: {
   scale: AnyYScale;
   scaleType: AxisScaleType;
 }) => {
-  const { relative, scale, scaleType, key } = props;
+  const { relative, scale: initialScale, scaleType, key } = props;
   const { adsAccountId, currency } = useContext(ChartContext);
   const { modelFieldsMap } = useModelFields(adsAccountId);
 
-  const logAxisScale = useMemo(
+  const scale: AnyYScale = useMemo(
     () =>
-      scaleLog({
-        nice: true,
-        round: true,
-        clamp: true,
-        domain: [0.1, 100],
-        range: scale?.range()
-      }),
-    [scale]
+      relative
+        ? scaleType === 'log'
+          ? scaleLog({
+              nice: true,
+              round: true,
+              clamp: true,
+              domain: [0.1, 100],
+              range: initialScale?.range()
+            })
+          : scaleLinear({
+              domain: [0, 100],
+              range: initialScale?.range()
+            })
+        : initialScale,
+    [relative, initialScale, scaleType]
   );
-
-  const axisScale = useMemo(
-    () =>
-      scaleLinear({
-        domain: [0, 100],
-        range: scale?.range()
-      }),
-    [scale]
-  );
-
-  const finalScale: AnyYScale = relative ? (scaleType === 'log' ? logAxisScale : axisScale) : scale;
 
   const tickFormat: TickFormatter<unknown> = useCallback(
     (v) => {
@@ -53,10 +49,12 @@ export const useAxisScale = (props: {
     [key, modelFieldsMap, currency, relative]
   );
 
+  const tickValues = relative && scaleType === 'log' ? relativeLogTickValues : undefined;
+
   return {
-    scale: finalScale,
+    scale,
     tickFormat,
-    tickValues: relative && scaleType === 'log' ? relativeLogTickValues : undefined
+    tickValues
   };
 };
 

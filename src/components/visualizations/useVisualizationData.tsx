@@ -106,8 +106,7 @@ export const useVisualizationData = (props: {
   const [data, setData] = useState<AdBreakdownResult['result']>(EMPTY_DATA);
   const [selectedColumns, setSelectedColumns] = useState(initialSelectedColumns);
 
-  const workspaceAdsAccount = useWorkspaceAdsAccount(state.adsAccountId);
-  const adsAccount = workspaceAdsAccount || model.adsAccount;
+  const adsAccount = useWorkspaceAdsAccount(state.adsAccountId) || model.adsAccount;
   const { modelFieldsMap } = useModelFields(state.adsAccountId);
 
   const prevDataRef = useRef<AdBreakdownResult | undefined>(initialData);

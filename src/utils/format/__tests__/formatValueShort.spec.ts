@@ -28,11 +28,6 @@ describe('formatValueShort', () => {
     [0.0001, '0.01%'],
     [-0.0001, '−0.01%']
   ])('should format value as percentage for PERCENTAGE format', (value, expected) => {
-    console.log(
-      formatValueShort(value / 100, FieldRenderFormat.PERCENTAGE),
-      `${expected}%`,
-      `${expected}%` === formatValueShort(value / 100, FieldRenderFormat.PERCENTAGE)
-    );
     expect(formatValueShort(value / 100, FieldRenderFormat.PERCENTAGE)).toEqual(expected);
   });
 

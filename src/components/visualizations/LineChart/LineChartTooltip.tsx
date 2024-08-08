@@ -29,7 +29,7 @@ export const LineChartTooltip = (props) => {
     includeThumbnail
   } = props;
 
-  const { adsAccountId } = useContext(ChartContext);
+  const { adsAccountId, currency } = useContext(ChartContext);
   const { modelFieldsMap } = useModelFields(adsAccountId);
 
   const prevData = series.find((s) => s.key === tooltipData?.key)?.[tooltipData?.index - 1];
@@ -90,7 +90,8 @@ export const LineChartTooltip = (props) => {
           className={'[&>*:first-child]:pt-2'}
           items={items}
           focusedKey={items[0]?.key}
-          adsAccountId={adsAccountId}
+          currency={currency}
+          modelFieldsMap={modelFieldsMap}
           colorScale={xColorScale}
           size={'xs'}
         />

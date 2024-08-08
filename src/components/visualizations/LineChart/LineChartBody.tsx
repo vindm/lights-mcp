@@ -98,11 +98,7 @@ export const LineChartBody = React.memo(
 
         {/* clone focused figure to show on top of the rest */}
         {focusedKey ? (
-          <use
-            data-group-id={focusedKey}
-            pointerEvents={'none'}
-            xlinkHref={`#${id}-${normalizeKey(focusedKey)}`}
-          />
+          <use data-group-id={focusedKey} xlinkHref={`#${id}-${normalizeKey(focusedKey)}`} />
         ) : null}
 
         {tooltipData ? <Cursor x={x} y={y} width={width} height={height} offset={offset} /> : null}
@@ -181,7 +177,6 @@ const Labels: React.FC<
     getPointLabel
   } = props;
 
-  const focusedIndex = series[0]?.findIndex((datum) => xKey && focusedXKey === datum?.[xKey]);
   let lastLabel = null;
 
   return series.map((s) => {
@@ -257,7 +252,7 @@ const Circle: React.FC<{
         pointerEvents={'none'}
         className={classNames(
           'transition-all duration-300',
-          xFocused ? 'delay-0' : !yFocused ? 'delay-50' : 'delay-300'
+          xFocused || yFocused ? 'delay-0' : !yFocused ? 'delay-50' : 'delay-300'
         )}
       />
       <circle

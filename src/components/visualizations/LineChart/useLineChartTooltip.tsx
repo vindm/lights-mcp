@@ -26,8 +26,8 @@ export const useLineChartTooltip = (props: {
       voronoi<Datum>({
         x: scales.x,
         y: scales.y,
-        width: width,
-        height: height
+        width: width + offset.left,
+        height: height + offset.top
       }),
     [scales, width, height, offset]
   );
@@ -51,12 +51,8 @@ export const useLineChartTooltip = (props: {
     (event: React.PointerEvent<SVGElement>) => {
       const rect = bounds.current as DOMRect;
 
-      const x = 'clientX' in event ? event.clientX - rect.left - offset.left : 0;
-      const y = 'clientY' in event ? event.clientY - rect.top - offset.top : 0;
-
-      if (x < 0 || y < 0 || width - x < 0 || height - y < 0) {
-        return;
-      }
+      const x = 'clientX' in event ? event.clientX - rect.left : 0;
+      const y = 'clientY' in event ? event.clientY - rect.top : 0;
 
       const radius = height;
       const key = event.target.dataset?.['groupId'];

@@ -1,5 +1,4 @@
-import { motion } from 'framer-motion';
-import React, { useMemo } from 'react';
+import React from 'react';
 import { classNames } from '#/packages/ui';
 
 export const ChartLabel = React.memo(
@@ -10,7 +9,6 @@ export const ChartLabel = React.memo(
     xMax: number;
     yMin?: number;
     yMax: number;
-    delay?: number;
     width: number;
     opacity: number;
     className?: string;
@@ -26,7 +24,6 @@ export const ChartLabel = React.memo(
       yMax,
       width = 50,
       opacity = 1,
-      delay = 0.3,
       className,
       ...rest
     } = props;
@@ -44,32 +41,6 @@ export const ChartLabel = React.memo(
 
     const textAnchor = isLeft ? 'start' : isRight ? 'end' : 'middle';
 
-    // const variants = useMemo(
-    //   () => ({
-    //     hidden: {
-    //       x: finalX,
-    //       y: finalY,
-    //       width,
-    //       opacity: 0,
-    //       transition: {
-    //         duration: 0.3,
-    //         delay: 0.1
-    //       }
-    //     },
-    //     visible: {
-    //       x: finalX,
-    //       y: finalY,
-    //       width,
-    //       opacity,
-    //       transition: {
-    //         duration: 0.3,
-    //         delay
-    //       }
-    //     }
-    //   }),
-    //   [finalX, finalY, opacity, width]
-    // );
-
     return (
       <text
         x={finalX}
@@ -83,11 +54,6 @@ export const ChartLabel = React.memo(
         )}
         textAnchor={textAnchor}
         paintOrder={'stroke'}
-        // pointerEvents={'none'}
-        // variants={variants}
-        // exit={'hidden'}
-        // initial={'hidden'}
-        // animate={opacity === 0 ? 'hidden' : 'visible'}
         {...rest}
       >
         {props.children}

@@ -1,9 +1,9 @@
 import React, { useMemo } from 'react';
 import type { Selection } from 'react-aria-components';
 import { Menu as BaseMenu } from 'react-aria-components';
-import { MenuSection, MenuSectionCollapsible, MenuSectionProps } from './MenuSection';
+import { MenuSection, MenuSectionProps } from './MenuSection';
 import { MenuSeparator, MenuSeparatorPlaceholder } from './MenuSeparator';
-import { IMenuItem, IMenuItemsGroup, MenuItems, MenuKey, MenuSelectionMode } from './types';
+import { IMenuItemsGroup, MenuItems, MenuKey, MenuSelectionMode } from './types';
 import { buildMenuItemGroups } from './utils';
 import { classNames } from '../../utils/classNames';
 
@@ -17,7 +17,6 @@ export interface MenuProps
   disabledKeys?: MenuKey[] | Set<MenuKey>;
   hiddenKeys?: MenuKey[] | Set<MenuKey>;
   autoFocus?: boolean;
-  collapsible?: boolean;
   className?: string;
   emptyList?: React.ReactNode;
   children?: React.ReactNode;
@@ -34,7 +33,6 @@ export const Menu: React.FC<MenuProps> = (props) => {
     children,
     hiddenKeys = [],
     emptyList = 'No items',
-    collapsible,
     withCheckMark,
     sectionClassName,
     MenuSectionComponent = MenuSection,

@@ -55,6 +55,8 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
     setSelectedColumns
   } = props;
 
+  const { modelFieldsMap } = useModelFields(adsAccountId);
+
   const table = useReactTable({
     data,
     columns,
@@ -91,7 +93,6 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
     table
   });
 
-  const { modelFieldsMap } = useModelFields(adsAccountId);
   const { rowColorScale, columnColorScale } = useVisualizationColorScales({
     rows: selectedRows,
     columns: selectedColumns,
@@ -159,7 +160,6 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
             getAxisFocusedKey={getAxisFocusedKey}
             setAxisFocusedKey={setAxisFocusedKey}
             includeThumbnail={includeThumbnail}
-            adsAccountId={adsAccountId}
             selectedRows={selectedRows}
             selectedRowsLimit={selectedRowsLimit}
             rowColorScale={rowColorScale}

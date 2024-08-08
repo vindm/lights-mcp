@@ -39,7 +39,7 @@ export const BarChartTooltip: React.FC<{
     focusedKey
   } = props;
 
-  const { adsAccountId } = useContext(ChartContext);
+  const { adsAccountId, currency } = useContext(ChartContext);
   const { modelFieldsMap } = useModelFields(adsAccountId);
 
   const { countAdId, thumbnailUrl } = data?.[barGroup?.index] || {};
@@ -98,7 +98,8 @@ export const BarChartTooltip: React.FC<{
         )}
         items={items}
         size={'xs'}
-        adsAccountId={adsAccountId}
+        currency={currency}
+        modelFieldsMap={modelFieldsMap}
         focusedKey={focusedKey}
         collapsible={collapsible}
         colorScale={colorScale}

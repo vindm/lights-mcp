@@ -2,7 +2,6 @@
 import cookie from 'js-cookie';
 import debounce from 'lodash/debounce';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { num } from 'video.js';
 import { useLocalStorage } from './useLocalStorage';
 
 export type UseResizableElementProps = {
@@ -13,6 +12,8 @@ export type UseResizableElementProps = {
   storageKey?: string;
   cookieKey?: string;
   generation?: number;
+  onStart?(): void;
+  onEnd?(): void;
 };
 export const useResizableElement = (props: UseResizableElementProps) => {
   const {
