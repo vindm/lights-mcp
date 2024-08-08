@@ -19,8 +19,11 @@ export class ReportsSteps extends BaseSteps {
 
   async editReportNameAndDescription(newName: string, newDescription: string) {
     Logger.log(`Editing report name to '${newName}' and description to '${newDescription}'`);
+    await BaseSteps.waitForMiliseconds(1000);
     await this.page.fill(this.reportsPage.reportNameInputFieldLocator, newName);
+    await BaseSteps.waitForMiliseconds(1000);
     await this.page.fill(this.reportsPage.reportDescriptionInputFieldLocator, newDescription);
+    await BaseSteps.waitForMiliseconds(1000);
   }
 
   async getPublishedReportUrl(): Promise<string> {
