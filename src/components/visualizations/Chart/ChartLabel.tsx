@@ -54,6 +54,7 @@ export const ChartLabel = React.memo(
         )}
         textAnchor={textAnchor}
         paintOrder={'stroke'}
+        pointerEvents={'none'}
         {...rest}
       >
         {props.children}
