@@ -113,9 +113,7 @@ export const AdAccountReportsDropdown: React.FC<{ adAccount: AdsAccount; isLoadi
       }}
       open={isDropdownOpened}
     >
-      {isDropdownOpened && (
-        <AdAccountReportsDropdownMenu adAccount={adAccount} accountReports={accountReports} />
-      )}
+      <AdAccountReportsDropdownMenu adAccount={adAccount} accountReports={accountReports} />
     </Dropdown>
   );
 };
