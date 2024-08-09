@@ -1,4 +1,11 @@
 export const loadingSpinnerValues = {
+  default: 'default',
+
+// locators
+  reportsPage: '.visx-group .animate-pulse',
+  sideBar: '[data-test-id="page-sidebar"] .animate-pulse',
+
+// text values
   Loading: 'Loading...',
   Creating: 'Creating...',
   SigningIn: 'Signing in...',
