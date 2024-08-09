@@ -107,7 +107,7 @@ export const ChartYAxis: React.FC<
             opacity: showPlaceholder
               ? 0.3
               : focusedXAxisKey && !axisKeys?.includes(focusedXAxisKey)
-                ? 0.3
+                ? 0
                 : 1
           }}
           exit={{ opacity: 0 }}

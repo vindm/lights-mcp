@@ -4,7 +4,7 @@ import { Bar } from '#/src/components/visualizations/BarChart/series/types';
 import { drawBar } from '#/src/components/visualizations/BarChart/utils';
 import { STACK_BAR_SEPARATOR } from '#/src/components/visualizations/Chart/scale/scaleSeries';
 
-interface MotionBarStackProps extends React.ComponentProps<'g'> {
+interface StackedBarsProps extends React.ComponentProps<'g'> {
   id: string;
   index: number;
   x: number;
@@ -22,7 +22,7 @@ interface MotionBarStackProps extends React.ComponentProps<'g'> {
 
 const parse = (x) => Number(x.toFixed(2));
 
-export const StackedBars: React.FC<MotionBarStackProps> = React.memo((props) => {
+export const StackedBars: React.FC<StackedBarsProps> = React.memo((props) => {
   const {
     id,
     x,
@@ -102,8 +102,8 @@ export const StackedBarsPath: React.FC<
   });
 
   const variants = {
-    hidden: { d: initialDraw, stroke: 'white', strokeWidth: 0 },
-    visible: { d: finalDraw, stroke: 'white', strokeWidth: 1 },
+    hidden: { d: initialDraw, stroke: 'transparent', strokeWidth: 1 },
+    visible: { d: finalDraw, stroke: 'transparent', strokeWidth: 1 },
     hover: {
       d: finalDraw,
       strokeWidth: 1,
