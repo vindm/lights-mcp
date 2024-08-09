@@ -18,13 +18,16 @@ export const updateVisualizationColumnsByBreakdown = (
   modelFieldsMap?: ModelFieldsMap
 ) => {
   columns = columns.filter((column) => {
+    const field = modelFieldsMap?.get(column.propertyName);
+
     return (
       column.propertyName === 'dateStart' ||
       column.propertyName === 'countAdId' ||
       !modelFieldsMap ||
-      ![ModelFieldType.DIMENSION, ModelFieldType.CUSTOM_DIMENSION].includes(
-        modelFieldsMap.get(column.propertyName)?.fieldType as ModelFieldType
-      )
+      (field &&
+        ![ModelFieldType.DIMENSION, ModelFieldType.CUSTOM_DIMENSION].includes(
+          field.fieldType as ModelFieldType
+        ))
     );
   });
 
