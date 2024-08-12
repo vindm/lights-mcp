@@ -1,7 +1,7 @@
-import { useAdBreakdownModel } from '/Users/aminroslan/Projects/Superside/superads-front/src/hooks/AdBreakdownModel/useAdBreakdownModel';
-import { useModel } from '/Users/aminroslan/Projects/Superside/superads-front/src/hooks/AdBreakdownModel/useModel';
 import { mock } from '#/src/utils/test-utils/mocks/mockFactory';
 import { renderHook } from '#/src/utils/test-utils/renderHook';
+import { useAdBreakdownModel } from '../useAdBreakdownModel';
+import { useModel } from '../useModel';
 
 jest.mock('../useModel');
 
