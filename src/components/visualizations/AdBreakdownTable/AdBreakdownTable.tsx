@@ -122,7 +122,7 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
           size: columnSizes[i],
           meta: columnMetas[i],
           header: it.name,
-          cell: (value) => formatValueFull(value, it.renderFormat, currency)
+          cell: (value) => formatValueFull(value.getValue(), it.renderFormat, currency)
         })
       ),
     [dataFields, columnSizes, columnMetas, currency]
@@ -144,6 +144,7 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
     isPublic: disabled,
     enabled: Boolean(data?.result?.length)
   });
+
   const summary = useTableSummary({
     model,
     dataFields: dataFields,

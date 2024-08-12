@@ -9,14 +9,15 @@ export interface ContentItem {
   children: string[];
   workspaceId: string;
   description: string;
-  data: AdBreakdownSpecs;
+  data?: AdBreakdownSpecs;
   specs: AdBreakdownSpecs;
   isRoot: boolean;
   isFolder: boolean;
   name: string;
-  icon: string | null;
+  icon?: string | null;
   publicKey: ContentItemPublicKey | null;
   published: boolean;
+  parentId: string | null;
 }
 
 export type ContentItemPublicKey = string;

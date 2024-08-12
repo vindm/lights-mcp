@@ -32,6 +32,7 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
   const isSSR = useIsSSR();
   const { width } = usePageMainSize();
 
+  // TODO: This should be its own hook to be testable.
   const finalBlock = useMemo(() => {
     return (
       block && {

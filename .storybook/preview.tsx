@@ -5,12 +5,6 @@ import type { Preview } from '@storybook/react';
 import '../src/styles/globals.css';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { initialize, mswLoader } from 'msw-storybook-addon';
-import { http, HttpResponse } from 'msw';
-import {
-  mockContentItemPaginationMeta,
-  mockContentItemSummary,
-  mockModalFields
-} from '../packages/ui/src/utils/test-utils/mocks/adBreakdownTableMocks';
 
 initialize();
 
@@ -62,19 +56,6 @@ const preview: Preview = {
           'Misc'
         ]
       }
-    },
-    msw: {
-      handlers: [
-        http.get('/api/data/fields', () => {
-          return HttpResponse.json(mockModalFields);
-        }),
-        http.post('/api/content-item/*/pagination-meta', () => {
-          return HttpResponse.json(mockContentItemPaginationMeta);
-        }),
-        http.post('/api/content-item/*/summary', () => {
-          return HttpResponse.json(mockContentItemSummary);
-        })
-      ]
     }
   },
   loaders: isChromatic() && document.fonts ? [fontLoader, mswLoader] : [mswLoader],

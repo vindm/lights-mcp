@@ -19,11 +19,13 @@ export interface YAxisConfig {
   scale: AxisScaleType;
   relative: boolean | undefined;
   guidelines: boolean | undefined;
+  thumbnails: boolean | undefined;
 }
 
 export interface XAxisConfig {
   keys: string[] | undefined;
   scale: AxisScaleType;
+  relative: boolean | undefined;
   guidelines: boolean | undefined;
   thumbnails: boolean | undefined;
 }
@@ -31,9 +33,10 @@ export interface XAxisConfig {
 export interface SeriesAxisConfig {
   keys: string[] | undefined;
   scale: AxisScaleType;
+  relative: boolean | undefined;
   guidelines: boolean | undefined;
   thumbnails: boolean | undefined;
-  breakdownAxisOrientation: 'vertical' | 'horizontal';
+  breakdownAxisOrientation?: 'vertical' | 'horizontal';
 }
 
 export interface AxisConfig {

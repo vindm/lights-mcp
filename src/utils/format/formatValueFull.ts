@@ -3,7 +3,7 @@ import { formatURLLabel } from '#/src/utils/format/formatURLLabel';
 import { getNumberFormatter } from '#/src/utils/format/getNumberFormatter';
 
 export function formatValueFull(
-  value: string | number,
+  value: string | number | null,
   format?: FieldRenderFormat,
   currency?: string
 ) {

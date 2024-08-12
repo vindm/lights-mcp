@@ -1,8 +1,6 @@
-import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { AxisConfig } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
-import { ModelField } from '#/src/types/ModelField';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import type { Breakdown } from './Breakdown';
 import { ChartType } from './ChartType';
@@ -12,7 +10,7 @@ export interface InitialAdBreakdownSpecsConfig {
 }
 
 interface AdBreakdownSpecsConfig {
-  workspaceId: string;
+  workspaceId?: string;
   period: AdBreakdownSpecsPeriod | null;
   timeRangeType: TIME_RANGE_TYPE;
   breakdown: Breakdown | null;
@@ -25,11 +23,11 @@ interface AdBreakdownSpecsConfig {
 }
 
 export interface AdBreakdownSpecs {
-  pagination: Pagination;
+  pagination?: Pagination;
   config: AdBreakdownSpecsConfig;
   columns: AdBreakdownSpecsColumn[];
-  visualization: AdBreakdownSpecsVisualization;
-  visualizations: Record<ChartType, AdBreakdownSpecsVisualization> | null;
+  visualization?: AdBreakdownSpecsVisualization;
+  visualizations: Partial<Record<ChartType | 'common', AdBreakdownSpecsVisualization>> | null;
 }
 
 export interface DynamicAdBreakdownSpecs {
