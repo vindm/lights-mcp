@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Skeleton } from '#/packages/ui';
-import { BriefStream } from '#/src/components/AdCreativeBrief/BriefStream';
 import { AdCreativeInsights } from '#/src/components/AdCreativeInsights/AdCreativeInsights';
 import { AdCreativePreview } from '#/src/components/AdCreativePreview/AdCreativePreview';
 import { AdCreativeSuggestions } from '#/src/components/AdCreativeSuggestions/AdCreativeSuggestions';
 import { ErrorMessage } from '#/src/components/ErrorMessage';
-import DateRangeFilter from '#/src/components/filters/DataRangeFilter/DateRangeFilter';
+import { DateRangeFilter } from '#/src/components/filters/DataRangeFilter/DateRangeFilter';
 import { AD_ID_BY_PLATFORM } from '#/src/constants/Platform';
 import { useAdCreativeModel } from '#/src/hooks/useAdCreativeModel';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
@@ -156,9 +155,6 @@ export const AdCreatives: React.FC<{
                     model={model}
                     isLoading={isAdsFetching || isAssetsLoading}
                   />
-                ) : null}
-                {view === AdCreativeInsightType.BRIEF ? (
-                  <BriefStream ad={ad} asset={asset} isAssetLoading={isAssetsLoading} />
                 ) : null}
                 {view === AdCreativeInsightType.SUGGESTIONS ? (
                   <AdCreativeSuggestions
