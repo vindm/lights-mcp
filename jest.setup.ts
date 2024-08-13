@@ -1,7 +1,10 @@
-import "@testing-library/jest-dom";
+import '@testing-library/jest-dom';
+
+// Mock pusher context.
+jest.mock('./src/context/pusher');
 
 beforeEach(() => {
-  const storageMock = (function () {
+  const storageMock = function () {
     let store: { [key: string]: string } = {};
 
     return {
@@ -22,10 +25,10 @@ beforeEach(() => {
       },
       length: Object.keys(store).length,
       key(): string | null {
-        return "";
-      },
+        return '';
+      }
     };
-  });
+  };
   window.localStorage = storageMock();
   window.sessionStorage = storageMock();
 });

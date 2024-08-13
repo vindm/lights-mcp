@@ -1,5 +1,5 @@
-import { renderHook, act } from '@testing-library/react';
-import useSessionStorage from '../useSessionStorage';
+import { act, renderHook } from '@testing-library/react';
+import { useSessionStorage } from '../useSessionStorage';
 
 const key = 'testKey';
 const initialValue = 'testValue';
@@ -56,6 +56,7 @@ describe('useSessionStorage hook', () => {
   it('handles errors gracefully when the sessionStorage is not available', () => {
     const originalWindow = window;
 
+    // @ts-expect-error - window is read-only
     // eslint-disable-next-line no-global-assign
     window = undefined;
     const { result } = renderHook(() => useSessionStorage(key, initialValue));

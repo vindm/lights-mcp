@@ -3,7 +3,9 @@ import { formatValueShort } from '../formatValueShort';
 
 describe('formatValueShort', () => {
   it('should return "None" for null or undefined value', () => {
+    // @ts-expect-error Testing invalid input
     expect(formatValueShort(null)).toBe('None');
+    // @ts-expect-error Testing invalid input
     expect(formatValueShort(undefined)).toBe('None');
   });
 
@@ -90,6 +92,7 @@ describe('formatValueShort', () => {
   });
 
   it('should return value as is for unrecognized format', () => {
+    // @ts-expect-error Testing invalid input
     expect(formatValueShort('test', 999)).toBe('test');
   });
 });

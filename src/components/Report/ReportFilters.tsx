@@ -26,6 +26,7 @@ export const ReportFilters: React.FC<{
   disabled?: boolean;
 }> = (props) => {
   const { model, disabled, adAccounts, loading = false } = props;
+
   const modelValue = model.modelData;
   const [workspace] = useWorkspace();
   const { isLoading: isModelFieldsLoading } = useModelFields(model.modelData.config.adsAccountId);
@@ -70,7 +71,7 @@ export const ReportFilters: React.FC<{
         />
       </Skeleton>
 
-      {state.filters.map((filter, index) => (
+      {state.filters?.map((filter, index) => (
         <Skeleton active={loading || isModelFieldsLoading} key={index}>
           <ValuedAdBreakdownFilter
             size={'sm'}
@@ -79,9 +80,10 @@ export const ReportFilters: React.FC<{
             adsAccount={model.adsAccount}
             value={filter}
             buttonClassName={
-              modelValue.config.filters.length === 1 ? 'max-w-[360px]' : 'max-w-[240px]'
+              modelValue.config.filters?.length === 1 ? 'max-w-[360px]' : 'max-w-[240px]'
             }
             onChange={handleValuedFiltersChange}
+            buttonProps={{ 'data-testid': `valued-filter-${index}-dropdown` }}
           />
         </Skeleton>
       ))}
@@ -92,6 +94,7 @@ export const ReportFilters: React.FC<{
             disabled={disabled}
             adsAccount={model.adsAccount}
             onChange={handleFiltersChange}
+            buttonProps={{ 'data-testid': 'add-filter-dropdown' }}
           />
         </Skeleton>
       )}
@@ -143,7 +146,7 @@ const useReportFilters = (props: { model: AdBreakdownModel }) => {
 
   const handleValuedFiltersChange = useCallback(
     (index: number, filter?: AdBreakdownSpecsFilter) => {
-      const nextFilters = config.filters.map((f, i) => (i === index ? filter : f)).filter(Boolean);
+      const nextFilters = config.filters?.map((f, i) => (i === index ? filter : f)).filter(Boolean);
 
       model.setFilters(nextFilters as AdBreakdownSpecsFilter[]);
     },
@@ -152,7 +155,9 @@ const useReportFilters = (props: { model: AdBreakdownModel }) => {
 
   const handleFiltersChange = useCallback(
     (filter?: AdBreakdownSpecsFilter) => {
-      model.setFilters([...config.filters, filter].filter(Boolean) as AdBreakdownSpecsFilter[]);
+      model.setFilters(
+        [...(config.filters || []), filter].filter(Boolean) as AdBreakdownSpecsFilter[]
+      );
     },
     [model.setFilters, config.filters]
   );

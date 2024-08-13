@@ -14,7 +14,7 @@ export const getCurrencyConfig = (
   const [_, postfixLabel, prefixLabel] = rx.exec(label) || [];
 
   const prefix = prefixLabel?.replace(/\d/g, '');
-  const postfix = postfixLabel?.replace(/\d/g, '');
+  const postfix = postfixLabel?.replace(/\d\s*/g, '');
   const sign = label.replace(/\d/g, '').trim();
 
   return {

@@ -13,7 +13,12 @@ export const ReportAccountSessionExpiredAlert: React.FC<
   const { adAccount, ...rest } = props;
 
   return (
-    <Alert symbol={ExclamationCircleIcon} color={'callout'} {...rest}>
+    <Alert
+      symbol={ExclamationCircleIcon}
+      color={'callout'}
+      data-testid={'session-expired-alert'}
+      {...rest}
+    >
       <div className={'w-full flex flex-wrap gap-2 items-center justify-between'}>
         <p className={'text-sm'}>
           The <span className={'font-medium'}>{adAccount.adsAccountName}</span> ad account has an

@@ -79,6 +79,7 @@ export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = (props) => {
           className={
             'absolute top-1/2 -right-1 -translate-x-1/2 -translate-y-1/2 text-gray-500 hover:text-black'
           }
+          data-testid={'remove-filter-button'}
           icon={XMarkIcon}
           onClick={() => onChange()}
         />
