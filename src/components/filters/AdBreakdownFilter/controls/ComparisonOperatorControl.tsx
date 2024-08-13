@@ -40,7 +40,10 @@ export const ComparisonOperatorControl: React.FC<
   const { propertyName, adsAccountId, ...rest } = props;
 
   const { modelFieldsMap } = useModelFields(adsAccountId);
-  const isMetricField = modelFieldsMap?.get(propertyName)?.renderFormat != FieldRenderFormat.STRING;
+  const isMetricField =
+    modelFieldsMap?.get(propertyName)?.renderFormat != FieldRenderFormat.STRING &&
+    modelFieldsMap?.get(propertyName)?.renderFormat != FieldRenderFormat.URL &&
+    modelFieldsMap?.get(propertyName)?.renderFormat != FieldRenderFormat.FACEBOOK_PAGE;
 
   const operatorOptions =
     propertyName == Breakdown.FACEBOOK_PAGE_ID

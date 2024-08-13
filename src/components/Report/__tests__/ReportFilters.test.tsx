@@ -1,0 +1,509 @@
+import { userEvent } from '@storybook/test';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import React from 'react';
+import { useDimensionsOptions } from '#/src/hooks/useDimensionsOptions';
+import { mockUseDimensionsOptionsReturnValue } from '#/src/utils/test-utils/mocks/mockUseDimensionsOptionsReturnValue';
+import { mockUseModelFieldsReturnValue } from '#/src/utils/test-utils/mocks/mockUseModelFieldsReturnValue';
+import { mockWorkspaceData } from '#/src/utils/test-utils/mocks/mockWorkspaceData';
+import { withMockedProviders } from '#/src/utils/test-utils/withMockedProviders';
+import { useWorkspace } from '../../../context/session/hooks/useWorkspace';
+import { useModelFields } from '../../../hooks/useModelFields';
+import { AdBreakdownModel } from '../../../types/AdBreakdownModel';
+import { TIME_RANGE_TYPE } from '../../../types/TimeRangeType';
+import { mockAdBreakdownModelData } from '../../../utils/test-utils/mocks/mockAdBreakdownModelData';
+import { ReportFilters } from '../ReportFilters';
+
+// Missing tests to be tested in the future with low priority
+// USD
+// FACEBOOK_PAGE_ID
+// BOOLEAN
+
+jest.setTimeout(30000);
+
+// Mock hooks
+jest.mock('../../../context/session/hooks/useWorkspace');
+jest.mock('../../../hooks/useModelFields');
+jest.mock('../../../hooks/useDimensionsOptions');
+
+const renderFormatMatchers = {
+  string: ['equals', 'not equals', 'contains', 'not contains'],
+  metric: ['=', '>', '>=', '<', '<='],
+  base_string: ['equals', 'not equals']
+};
+
+const mockUseWorkspace = useWorkspace as jest.Mock;
+const mockUseModelFields = useModelFields as jest.Mock;
+const mockUseDimensionsOptions = useDimensionsOptions as jest.Mock;
+
+const TestComponent = (props: any) => withMockedProviders(<ReportFilters {...props} />);
+
+describe('ReportFilters', () => {
+  // @ts-expect-error mock data
+  const mockModel: AdBreakdownModel = {
+    ...mockAdBreakdownModelData,
+    setAdsAccountId: jest.fn(),
+    setDateRange: jest.fn(),
+    setBreakdown: jest.fn(),
+    setFilters: jest.fn()
+  };
+
+  beforeEach(() => {
+    mockUseWorkspace.mockReturnValue([mockWorkspaceData]);
+    mockUseModelFields.mockReturnValue(mockUseModelFieldsReturnValue);
+    mockUseDimensionsOptions.mockReturnValue(mockUseDimensionsOptionsReturnValue);
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('should render AdAccountSelect with correct props', () => {
+    render(<TestComponent model={mockModel} />);
+    expect(screen.getByText('Superside by Superside')).toBeInTheDocument();
+  });
+
+  it('should render DateRangeFilter with correct props', () => {
+    render(<TestComponent model={mockModel} />);
+    expect(screen.getByTestId('date-picker-dropdown')).toBeInTheDocument();
+  });
+
+  it('should render BreakdownSelect with correct props', () => {
+    render(<TestComponent model={mockModel} />);
+    waitFor(() => {
+      expect(screen.getByTestId('select-breakdown-dropdown')).toBeInTheDocument();
+    });
+  });
+
+  it('should render ValuedAdBreakdownFilter for each filter', async () => {
+    render(<TestComponent model={mockModel} />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('valued-filter-0-dropdown')).toHaveTextContent(
+        'Campaign name contains Superads'
+      );
+    });
+  });
+
+  it('should call setAdsAccountId on AdAccountSelect change', async () => {
+    mockUseWorkspace.mockReturnValue([
+      {
+        ...mockWorkspaceData,
+        adsAccount: [
+          ...mockWorkspaceData.adsAccount,
+          {
+            id: 'Abc123',
+            createdAt: 1699343601,
+            updatedAt: 1723048780,
+            deletedAt: null,
+            type: 'META',
+            adsAccountId: '356222349028771',
+            lastSync: 1723048780,
+            adsAccountName: 'SuperAds by Superside',
+            workspaceId: 'a095f8d4-d4a7-425a-9c74-70577e6adac3',
+            currency: 'USD',
+            failedSync: 0,
+            expiredSession: false
+          }
+        ]
+      }
+    ]);
+
+    render(<TestComponent model={mockModel} />);
+
+    await userEvent.click(screen.getByTestId('select-ad-account-dropdown'));
+
+    await waitFor(() => {
+      expect(screen.getAllByRole('menuitemradio').length).toBe(2);
+    });
+
+    const options = screen.getAllByRole('menuitemradio');
+    expect(options[0]).toHaveTextContent('SuperAds by Superside');
+    expect(options[1]).toHaveTextContent('Superside by Superside');
+
+    await userEvent.click(screen.getByRole('menuitemradio', { name: 'SuperAds by Superside' }));
+
+    await waitFor(() => {
+      expect(mockModel.setAdsAccountId).toHaveBeenCalledWith('Abc123');
+    });
+  });
+
+  it('should call setDateRange on DateRangeFilter change', async () => {
+    render(<TestComponent model={mockModel} />);
+
+    await userEvent.click(screen.getByTestId('date-picker-dropdown'));
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Last 30 days' })).toBeInTheDocument();
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Last 30 days' }));
+
+    await waitFor(() => {
+      expect(mockModel.setDateRange).toHaveBeenCalledWith(null, TIME_RANGE_TYPE.LAST_30_DAYS);
+    });
+  });
+
+  it('should call setBreakdown on BreakdownSelect change', async () => {
+    render(<TestComponent model={mockModel} />);
+
+    await userEvent.click(screen.getByTestId('select-breakdown-dropdown'));
+
+    await waitFor(() => {
+      expect(screen.getByRole('menuitemradio', { name: 'Creative' })).toBeInTheDocument();
+    });
+
+    await userEvent.click(screen.getByRole('menuitemradio', { name: 'Creative' }));
+
+    await waitFor(() => {
+      expect(mockModel.setBreakdown).toHaveBeenCalledWith('creative');
+    });
+  });
+
+  it('unable to add filter when it is disabled', async () => {
+    render(<TestComponent model={mockModel} disabled={true} />);
+
+    expect(screen.queryByTestId('add-filter-dropdown')).not.toBeInTheDocument();
+  });
+
+  it('should call setFilters on ValuedAdBreakdownFilter change', async () => {
+    render(<TestComponent model={mockModel} />);
+
+    expect(screen.getByTestId('valued-filter-0-dropdown')).toHaveTextContent(
+      'Campaign name contains Superads'
+    );
+
+    await userEvent.click(screen.getByTestId('valued-filter-0-dropdown'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('select-filter-type-dropdown')).toHaveTextContent('Campaign name');
+      expect(screen.getByTestId('select-filter-condition-dropdown')).toHaveTextContent('contains');
+      expect(screen.getByTestId('select-filter-value-dropdown')).toHaveValue('Superads');
+    });
+
+    // Filter type
+
+    await userEvent.click(screen.getByTestId('select-filter-type-dropdown'));
+
+    await waitFor(() => {
+      expect(screen.getByRole('menuitemradio', { name: 'Ad name' })).toBeInTheDocument();
+    });
+
+    await userEvent.click(screen.getByRole('menuitemradio', { name: 'Ad name' }));
+
+    // Filter condition
+
+    await userEvent.click(screen.getByTestId('select-filter-condition-dropdown'));
+
+    await waitFor(() => {
+      expect(screen.getByRole('menuitemradio', { name: 'equals' })).toBeInTheDocument();
+    });
+
+    await userEvent.click(screen.getByRole('menuitemradio', { name: 'equals' }));
+
+    // Filter value
+
+    // Userevent does not properly trigger change event on input for this scenario
+    fireEvent.change(screen.getByTestId('select-filter-value-dropdown'), {
+      target: { value: 'Superside' }
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('select-filter-value-dropdown')).toHaveValue('Superside');
+    });
+
+    await userEvent.click(screen.getByText('Apply'));
+
+    await waitFor(() => {
+      expect(mockModel.setFilters).toHaveBeenCalledWith([
+        {
+          conditions: [{ operator: 'EQUALS', propertyName: 'adName', value: 'Superside' }],
+          operator: 'AND'
+        }
+      ]);
+    });
+  });
+
+  it('should be able to remove a ValuedAdBreakdownFilter', async () => {
+    render(<TestComponent model={mockModel} />);
+
+    expect(screen.getByTestId('valued-filter-0-dropdown')).toHaveTextContent(
+      'Campaign name contains Superads'
+    );
+
+    await userEvent.click(screen.getByTestId('remove-filter-button'));
+
+    await waitFor(() => {
+      expect(mockModel.setFilters).toHaveBeenCalledWith([]);
+    });
+  });
+
+  it('should call setFilters on new AdBreakdownFilter change', async () => {
+    render(<TestComponent model={mockModel} />);
+
+    expect(screen.getByTestId('valued-filter-0-dropdown')).toHaveTextContent(
+      'Campaign name contains Superads'
+    );
+
+    expect(screen.queryByTestId('valued-filter-1-dropdown')).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByText('Add filter'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('select-filter-type-dropdown')).toHaveTextContent('Ad name');
+      expect(screen.getByTestId('select-filter-condition-dropdown')).toHaveTextContent('equals');
+      expect(screen.getByTestId('select-filter-value-dropdown')).not.toHaveValue();
+    });
+
+    // Filter type
+
+    await userEvent.click(screen.getByTestId('select-filter-type-dropdown'));
+
+    await waitFor(() => {
+      expect(screen.getByRole('menuitemradio', { name: 'Copy' })).toBeInTheDocument();
+    });
+
+    await userEvent.click(screen.getByRole('menuitemradio', { name: 'Copy' }));
+
+    // Filter condition
+
+    await userEvent.click(screen.getByTestId('select-filter-condition-dropdown'));
+
+    await waitFor(() => {
+      expect(screen.getByRole('menuitemradio', { name: 'contains' })).toBeInTheDocument();
+    });
+
+    await userEvent.click(screen.getByRole('menuitemradio', { name: 'contains' }));
+
+    // Filter value
+
+    // Userevent does not properly trigger change event on input for this scenario
+    fireEvent.change(screen.getByTestId('select-filter-value-dropdown'), {
+      target: { value: 'Superside' }
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('select-filter-value-dropdown')).toHaveValue('Superside');
+    });
+
+    await userEvent.click(screen.getByText('Apply'));
+
+    await waitFor(() => {
+      expect(mockModel.setFilters).toHaveBeenCalledWith([
+        {
+          conditions: [{ operator: 'CONTAINS', propertyName: 'campaignName', value: 'Superads' }],
+          operator: 'AND'
+        },
+        {
+          conditions: [{ operator: 'CONTAINS', propertyName: 'body', value: 'Superside' }],
+          operator: 'AND'
+        }
+      ]);
+    });
+  });
+
+  it('should be able to see all filters for format STRING', async () => {
+    render(<TestComponent model={mockModel} />);
+
+    await userEvent.click(screen.getByText('Add filter'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('select-filter-type-dropdown')).toHaveTextContent('Ad name');
+    });
+
+    // Filter type
+
+    await userEvent.click(screen.getByTestId('select-filter-type-dropdown'));
+
+    await waitFor(() => {
+      expect(screen.getByRole('menuitemradio', { name: 'Ad name' })).toBeInTheDocument();
+    });
+
+    await userEvent.click(screen.getByRole('menuitemradio', { name: 'Ad name' }));
+
+    // Filter condition
+
+    await userEvent.click(screen.getByTestId('select-filter-condition-dropdown'));
+
+    await waitFor(() => {
+      renderFormatMatchers.string.forEach((matcher) => {
+        expect(screen.getByRole('menuitemradio', { name: matcher })).toBeInTheDocument();
+      });
+    });
+  });
+  it('should be able to see all filters for format URL', async () => {
+    render(<TestComponent model={mockModel} />);
+
+    await userEvent.click(screen.getByText('Add filter'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('select-filter-type-dropdown')).toHaveTextContent('Ad name');
+    });
+
+    // Filter type
+
+    await userEvent.click(screen.getByTestId('select-filter-type-dropdown'));
+
+    await waitFor(() => {
+      expect(screen.getByRole('menuitemradio', { name: 'Landing page' })).toBeInTheDocument();
+    });
+
+    await userEvent.click(screen.getByRole('menuitemradio', { name: 'Landing page' }));
+
+    // Filter condition
+
+    await userEvent.click(screen.getByTestId('select-filter-condition-dropdown'));
+
+    await waitFor(() => {
+      renderFormatMatchers.string.forEach((matcher) => {
+        expect(screen.getByRole('menuitemradio', { name: matcher })).toBeInTheDocument();
+      });
+    });
+  });
+  it('should be able to see all filters for format FACEBOOK_PAGE', async () => {
+    render(<TestComponent model={mockModel} />);
+
+    await userEvent.click(screen.getByText('Add filter'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('select-filter-type-dropdown')).toHaveTextContent('Ad name');
+    });
+
+    // Filter type
+
+    await userEvent.click(screen.getByTestId('select-filter-type-dropdown'));
+
+    await waitFor(() => {
+      expect(screen.getByRole('menuitemradio', { name: 'Ad name' })).toBeInTheDocument();
+    });
+
+    await userEvent.click(screen.getByRole('menuitemradio', { name: 'Facebook page' }));
+
+    // Filter condition
+
+    await userEvent.click(screen.getByTestId('select-filter-condition-dropdown'));
+
+    await waitFor(() => {
+      renderFormatMatchers.string.forEach((matcher) => {
+        expect(screen.getByRole('menuitemradio', { name: matcher })).toBeInTheDocument();
+      });
+    });
+  });
+
+  it('should be able to see all filters for format PERCENTAGE', async () => {
+    render(<TestComponent model={mockModel} />);
+
+    await userEvent.click(screen.getByText('Add filter'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('select-filter-type-dropdown')).toHaveTextContent('Ad name');
+    });
+
+    // Filter type
+
+    await userEvent.click(screen.getByTestId('select-filter-type-dropdown'));
+
+    await waitFor(() => {
+      expect(screen.getByRole('menuitemradio', { name: 'Ad name' })).toBeInTheDocument();
+    });
+
+    await userEvent.click(screen.getByRole('menuitemradio', { name: 'Thumbstop' }));
+
+    // Filter condition
+
+    await userEvent.click(screen.getByTestId('select-filter-condition-dropdown'));
+
+    await waitFor(() => {
+      renderFormatMatchers.metric.forEach((matcher) => {
+        expect(screen.getByRole('menuitemradio', { name: matcher })).toBeInTheDocument();
+      });
+    });
+  });
+
+  it('should be able to see all filters for format MONEY', async () => {
+    render(<TestComponent model={mockModel} />);
+
+    await userEvent.click(screen.getByText('Add filter'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('select-filter-type-dropdown')).toHaveTextContent('Ad name');
+    });
+
+    // Filter type
+
+    await userEvent.click(screen.getByTestId('select-filter-type-dropdown'));
+
+    await waitFor(() => {
+      expect(screen.getByRole('menuitemradio', { name: 'Ad name' })).toBeInTheDocument();
+    });
+
+    await userEvent.click(screen.getByRole('menuitemradio', { name: 'Cost per Video 25 watched' }));
+
+    // Filter condition
+
+    await userEvent.click(screen.getByTestId('select-filter-condition-dropdown'));
+
+    await waitFor(() => {
+      renderFormatMatchers.metric.forEach((matcher) => {
+        expect(screen.getByRole('menuitemradio', { name: matcher })).toBeInTheDocument();
+      });
+    });
+  });
+  it('should be able to see all filters for format NUMBER', async () => {
+    render(<TestComponent model={mockModel} />);
+
+    await userEvent.click(screen.getByText('Add filter'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('select-filter-type-dropdown')).toHaveTextContent('Ad name');
+    });
+
+    // Filter type
+
+    await userEvent.click(screen.getByTestId('select-filter-type-dropdown'));
+
+    await waitFor(() => {
+      expect(screen.getByRole('menuitemradio', { name: 'Ad name' })).toBeInTheDocument();
+    });
+
+    await userEvent.click(screen.getByRole('menuitemradio', { name: 'Reach' }));
+
+    // Filter condition
+
+    await userEvent.click(screen.getByTestId('select-filter-condition-dropdown'));
+
+    await waitFor(() => {
+      renderFormatMatchers.metric.forEach((matcher) => {
+        expect(screen.getByRole('menuitemradio', { name: matcher })).toBeInTheDocument();
+      });
+    });
+  });
+  it('should be able to see all filters for format FLOAT', async () => {
+    render(<TestComponent model={mockModel} />);
+
+    await userEvent.click(screen.getByText('Add filter'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('select-filter-type-dropdown')).toHaveTextContent('Ad name');
+    });
+
+    // Filter type
+
+    await userEvent.click(screen.getByTestId('select-filter-type-dropdown'));
+
+    await waitFor(() => {
+      expect(screen.getByRole('menuitemradio', { name: 'Ad name' })).toBeInTheDocument();
+    });
+
+    await userEvent.click(screen.getByRole('menuitemradio', { name: 'Frequency' }));
+
+    // Filter condition
+
+    await userEvent.click(screen.getByTestId('select-filter-condition-dropdown'));
+
+    await waitFor(() => {
+      renderFormatMatchers.metric.forEach((matcher) => {
+        expect(screen.getByRole('menuitemradio', { name: matcher })).toBeInTheDocument();
+      });
+    });
+  });
+});

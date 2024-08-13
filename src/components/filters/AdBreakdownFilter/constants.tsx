@@ -2,7 +2,6 @@ import {
   NUMERIC_COMPARISON,
   STRING_COMPARISON
 } from '#/src/components/filters/AdBreakdownFilter/enums';
-import { Breakdown } from '#/src/types/Breakdown';
 
 export const NUMERIC_OPERATOR_MATH_LABELS = {
   [NUMERIC_COMPARISON.EQUALS]: '=',

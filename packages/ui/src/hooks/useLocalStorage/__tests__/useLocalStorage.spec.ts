@@ -1,5 +1,5 @@
-import { renderHook, act } from '@testing-library/react';
-import useLocalStorage from '../useLocalStorage';
+import { act, renderHook } from '@testing-library/react';
+import { useLocalStorage } from '../useLocalStorage';
 
 const key = 'testKey';
 const initialValue = 'testValue';
@@ -63,6 +63,7 @@ describe('useLocalStorage hook', () => {
   it('handles errors gracefully when the localStorage is not available', () => {
     const originalWindow = window;
 
+    // @ts-expect-error - window is read-only
     // eslint-disable-next-line no-global-assign
     window = undefined;
     const { result } = renderHook(() => useLocalStorage(key, initialValue));
