@@ -1,27 +1,15 @@
+import { LightBulbIcon } from '@heroicons/react/24/outline';
 import React from 'react';
 import { ButtonGroup } from '#/packages/ui';
 import { AdCreativeInsightType } from '#/src/components/AdCreative/enums';
-import { LightBulbIcon } from '@heroicons/react/24/outline';
 
-const VIEWS = [
-  AdCreativeInsightType.INSIGHTS,
-  AdCreativeInsightType.BRIEF,
-  AdCreativeInsightType.SUGGESTIONS
-];
+const VIEWS = [AdCreativeInsightType.INSIGHTS, AdCreativeInsightType.SUGGESTIONS];
 
 const VIEWS_DECL = {
   [AdCreativeInsightType.INSIGHTS]: {
-    // title: 'Insights',
     label: 'Insights'
-    // Icon: ChartBarIcon
-  },
-  [AdCreativeInsightType.BRIEF]: {
-    // title: 'Brief',
-    label: 'Description'
-    // Icon: ArrowTrendingUpIcon
   },
   [AdCreativeInsightType.SUGGESTIONS]: {
-    // title: 'Brief',
     label: 'AI Suggestions',
     Icon: LightBulbIcon
   }
@@ -33,11 +21,19 @@ export const AdCreativeInsightsSwitcher: React.FC<{
 }> = (props) => {
   const { value, onChange } = props;
 
-  const options = VIEWS.map((view, i) => {
-    const { Icon, title, label } = VIEWS_DECL[view];
+  const options = VIEWS.map((view) => {
+    const typeView = VIEWS_DECL[view];
+    const label = typeView.label;
+    const Icon = 'Icon' in typeView ? typeView.Icon : undefined;
 
-    return { id: view, Icon, title, label };
+    return { id: view, Icon, label };
   });
 
-  return <ButtonGroup options={options} value={value} onChange={onChange} />;
+  return (
+    <ButtonGroup
+      options={options}
+      value={value}
+      onChange={(value: string) => onChange(value as AdCreativeInsightType)}
+    />
+  );
 };
