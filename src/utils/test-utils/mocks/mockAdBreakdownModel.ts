@@ -18,16 +18,16 @@ export const mockAdBreakdownModelWithoutSetters: Omit<
 };
 
 export const mockAdBreakdownSetters: AdBreakdownModelSetters = {
-  setChartType: jest.fn(),
-  setAdsAccountId: jest.fn(),
-  setDateRange: jest.fn(),
-  setBreakdown: jest.fn(),
-  setSorting: jest.fn(),
-  setFilters: jest.fn(),
-  setPagination: jest.fn(),
-  setSelectedRows: jest.fn(),
-  setColumns: jest.fn(),
-  setVisualization: jest.fn(),
-  setVisualizationConfig: jest.fn(),
-  setVisualizationColumns: jest.fn()
+  setChartType: () => null,
+  setAdsAccountId: () => null,
+  setDateRange: () => null,
+  setBreakdown: () => null,
+  setSorting: () => null,
+  setFilters: () => null,
+  setPagination: () => null,
+  setSelectedRows: () => null,
+  setColumns: () => null,
+  setVisualization: () => null,
+  setVisualizationConfig: () => null,
+  setVisualizationColumns: () => null
 };

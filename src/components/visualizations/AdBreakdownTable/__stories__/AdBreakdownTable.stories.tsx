@@ -3,7 +3,7 @@ import { HttpResponse, http } from 'msw';
 import React from 'react';
 import { useAdBreakdownModel } from '#/src/hooks/AdBreakdownModel/useAdBreakdownModel';
 import { mockAdBreakdownResultQueryRes } from '#/src/utils/test-utils/mocks/mockAdBreakdownResultQueryRes';
-import { mockContentItemQueryRes } from '#/src/utils/test-utils/mocks/mockContentItemQueryRes';
+import { mockContentItem } from '#/src/utils/test-utils/mocks/mockContentItemQueryRes';
 import { mock } from '#/src/utils/test-utils/mocks/mockFactory';
 import { mockGetModelFieldsQueryRes } from '#/src/utils/test-utils/mocks/mockGetModelFieldsQueryRes';
 import { useSelectedColumns } from '../../useSelectedColumnsState';
@@ -22,7 +22,7 @@ const meta = {
           return HttpResponse.json(mockGetModelFieldsQueryRes);
         }),
         http.get('/api/content-item/:id', () => {
-          return HttpResponse.json(mockContentItemQueryRes);
+          return HttpResponse.json(mockContentItem);
         }),
         http.post('/api/content-item/:id/answer', () => {
           return HttpResponse.json(mockAdBreakdownResultQueryRes);
