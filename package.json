@@ -12,7 +12,7 @@
     "test:w": "jest --watch --maxWorkers=25%",
     "test:ci": "jest --silent --coverage",
     "prepare": "husky install",
-    "storybook": "storybook dev -p 6006 -c .storybook",
+    "storybook": "storybook dev -p 6006 -c .storybook ",
     "build-storybook": "storybook build",
     "chromatic": "chromatic"
   },
@@ -141,6 +141,8 @@
     "jest-environment-jsdom": "^29.7.0",
     "lint-staged": "^15.2.0",
     "local-ssl-proxy": "^2.0.5",
+    "msw": "^2.3.4",
+    "msw-storybook-addon": "^2.0.3",
     "postcss": "^8.4.35",
     "postcss-import": "^16.0.1",
     "prettier": "^3.3.3",
@@ -179,5 +181,10 @@
   "resolutions": {
     "wrap-ansi": "7.0.0",
     "string-width": "4.2.3"
+  },
+  "msw": {
+    "workerDirectory": [
+      "public"
+    ]
   }
 }

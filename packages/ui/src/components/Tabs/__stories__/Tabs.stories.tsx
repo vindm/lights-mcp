@@ -3,7 +3,7 @@ import React from 'react';
 import { Tab, TabList, Tabs } from '../Tabs';
 
 const meta = {
-  title: 'Components/Tabs',
+  title: 'Navigation/Tabs',
   component: Tabs,
   parameters: {
     layout: 'centered'

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { AvatarInitials } from '../AvatarInitials';
 
 const meta = {
-  title: 'Components/Avatar/AvatarInitials',
+  title: 'Data Display/Avatar/AvatarInitials',
   component: AvatarInitials,
   parameters: {
     layout: 'centered'

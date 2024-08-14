@@ -3,7 +3,7 @@ import React from 'react';
 import { Progressbar } from '../Progressbar';
 
 const meta = {
-  title: 'Components/Progressbar',
+  title: 'Feedback/Progressbar',
   component: Progressbar,
   decorators: [(Story) => <div style={{ width: 300 }}>{Story()}</div>],
   parameters: {

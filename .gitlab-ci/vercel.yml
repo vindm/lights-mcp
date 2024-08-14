@@ -1,5 +1,6 @@
 deploy_preview:
   stage: deploy
+  needs: ['Unit tests']
   tags:
     - cicd
     - staging
@@ -80,7 +81,7 @@ deploy_production:
     APP_VERSION: $CI_COMMIT_SHORT_SHA
     VERCEL_DOMAIN: app.superads.ai
     CDN_DOMAIN: $VERCEL_DOMAIN/
-  
+
   script:
     - corepack enable
     - yarn install

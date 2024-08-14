@@ -8,15 +8,16 @@ export type AdsAccount = {
   type: Platform;
   adsAccountId: string;
   adsAccountName: string;
-  airbyteSourceId: string;
+  airbyteSourceId?: string;
   workspaceId: string;
   userId?: string;
-  accessToken: string;
+  accessToken?: string;
   expiredSession: boolean;
   lastSync: number;
   currency: string;
-  importResult: {
+  importResult?: {
     percentage: number;
     completed: boolean;
   };
+  failedSync?: number;
 };

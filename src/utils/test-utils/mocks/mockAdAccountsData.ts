@@ -1,10 +1,13 @@
-export const mockAdAccountsData = [
+import { Platform } from '#/src/constants/Platform';
+import { AdsAccount } from '#/src/types/AdsAccount';
+
+export const mockAdAccountsData: AdsAccount[] = [
   {
     id: '76f447be-fa93-499e-adfe-7d7760fe708a',
     createdAt: 1699343601,
     updatedAt: 1723048780,
     deletedAt: null,
-    type: 'META',
+    type: Platform.META,
     adsAccountId: '356222349028771',
     lastSync: 1723048780,
     adsAccountName: 'Superside by Superside',

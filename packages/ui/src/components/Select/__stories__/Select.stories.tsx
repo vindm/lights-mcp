@@ -3,7 +3,7 @@ import { fn } from '@storybook/test';
 import { Select } from '../Select';
 
 const meta = {
-  title: 'Components/Select',
+  title: 'Inputs/Select',
   component: Select,
 
   parameters: {

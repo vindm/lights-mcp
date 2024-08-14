@@ -4,7 +4,7 @@ import { Initials } from '../AvatarInitials';
 import { AvatarStack } from '../AvatarStack';
 
 const meta = {
-  title: 'Components/Avatar/AvatarStack',
+  title: 'Data Display/Avatar/AvatarStack',
   component: AvatarStack,
   parameters: {
     layout: 'centered'

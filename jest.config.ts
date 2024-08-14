@@ -19,7 +19,7 @@ const config: Config = {
     '.scripts/*.sh'
   ],
   coverageReporters: ['html', 'json', 'text-summary', 'cobertura'],
-  testEnvironment: 'jsdom',
+  testEnvironment: './jsdom-env.ts',
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
   testPathIgnorePatterns: ['<rootDir>/packages/playwright/'],
   transformIgnorePatterns: [`/node_modules/(?!(${esModules.join('|')})/)`]

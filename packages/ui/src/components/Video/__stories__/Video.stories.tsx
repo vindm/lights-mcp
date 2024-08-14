@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { Video } from '../Video';
 
 const meta = {
-  title: 'Components/Video',
+  title: 'Data Display/Video',
   component: Video,
   parameters: {
     layout: 'centered'

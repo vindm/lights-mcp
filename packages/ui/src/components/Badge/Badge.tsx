@@ -18,7 +18,7 @@ export interface BadgeProps extends ComponentProps<'div'> {
   // TODO: Need types
   type?: string;
   // TODO: Need types
-  size?: string;
+  size?: 'sm' | 'base' | string;
 }
 
 export const Badge: React.FC<BadgeProps> = (props) => {

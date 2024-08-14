@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { RangeCalendar } from '../RangeCalendar';
 
 const meta = {
-  title: 'Components/Calendar/RangeCalendar',
+  title: 'Data Display/Calendar/RangeCalendar',
   component: RangeCalendar,
   parameters: {
     layout: 'centered'

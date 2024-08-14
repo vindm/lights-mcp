@@ -4,7 +4,7 @@ import { TextInput } from '../../TextInput';
 import { FormField } from '../FormField';
 
 const meta = {
-  title: 'Components/FormField',
+  title: 'Layout/FormField',
   component: FormField,
   parameters: {
     layout: 'centered'
