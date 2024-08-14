@@ -24,7 +24,8 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     isDataSyncCompleted,
     dataSyncPercentage,
     selectedColumns: initialSelectedColumns,
-    setSelectedColumns
+    setSelectedColumns,
+    disableUI
   } = props;
 
   const {
@@ -124,6 +125,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
       openMedia={openMedia}
       openData={openData}
       onTimeBucketChange={handleTimeBucketChange}
+      disableUI={disableUI}
     />
   );
 };

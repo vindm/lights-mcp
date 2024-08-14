@@ -38,6 +38,7 @@ export interface ChartLayoutProps extends React.ComponentProps<'div'> {
 
   settingsModel?: AdBreakdownChartSettingsModel;
   settingsComponent?: React.FC<{ settingsModel: AdBreakdownChartSettingsModel }>;
+  disableUI?: boolean;
 }
 
 export const ChartLayout: React.FC<ChartLayoutProps> = (props) => {
@@ -66,6 +67,7 @@ export const ChartLayout: React.FC<ChartLayoutProps> = (props) => {
     isDataSyncCompleted,
     dataSyncPercentage,
     isInitialLoading = !width,
+    disableUI,
     className,
     children,
     ...rest
@@ -112,16 +114,18 @@ export const ChartLayout: React.FC<ChartLayoutProps> = (props) => {
 
   return (
     <ChartContext.Provider value={contextValue}>
-      <div className={'mt-6'} {...rest}>
-        <div className='flex items-start p-2 gap-6 border border-neutral-2 bg-gray-50 rounded justify-between max-sm:flex-col-reverse'>
-          {chartOptions || <Skeleton size={'sm'} width={'150px'} />}
-          <ChartLayoutSettingButtons
-            view={view}
-            setView={setView}
-            selectedChartType={selectedChartType}
-            withSettings={Boolean(settingsComponent)}
-          />
-        </div>
+      <div className={classNames(!disableUI && 'mt-6')} {...rest}>
+        {!disableUI && (
+          <div className='flex items-start p-2 gap-6 border border-neutral-2 bg-gray-50 rounded justify-between max-sm:flex-col-reverse'>
+            {chartOptions || <Skeleton size={'sm'} width={'150px'} />}
+            <ChartLayoutSettingButtons
+              view={view}
+              setView={setView}
+              selectedChartType={selectedChartType}
+              withSettings={Boolean(settingsComponent)}
+            />
+          </div>
+        )}
 
         <div className={classNames('flex', view ? 'space-x-2' : '')}>
           <div

@@ -58,7 +58,8 @@ export const LineChartWrapper = React.memo(
       adsAccountId,
       timeBucket,
       setSelectedColumns,
-      onTimeBucketChange
+      onTimeBucketChange,
+      disableUI
     } = props;
 
     const { modelFields, modelFieldsMap } = useModelFields(adsAccountId);
@@ -106,6 +107,7 @@ export const LineChartWrapper = React.memo(
             <TimeBucketSelect value={timeBucket} onChange={onTimeBucketChange} />
           </div>
         }
+        disableUI={disableUI}
       >
         <LineChartLayout
           id={id}

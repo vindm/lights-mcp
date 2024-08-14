@@ -49,7 +49,8 @@ export const BarChartWrapper = React.memo(
       setChartType,
       selectedVisualization,
       openData,
-      openMedia
+      openMedia,
+      disableUI
     } = props;
 
     const { modelFields, modelFieldsMap } = useModelFields(adsAccountId);
@@ -96,6 +97,7 @@ export const BarChartWrapper = React.memo(
             onChange={setSelectedColumns}
           />
         }
+        disableUI={disableUI}
       >
         <BarChartLayout
           id={id}
