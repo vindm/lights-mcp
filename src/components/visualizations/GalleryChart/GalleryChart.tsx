@@ -32,7 +32,8 @@ export const GalleryChart = (
     selectedColumns: initialSelectedColumns,
     setSelectedColumns,
     openData,
-    openMedia
+    openMedia,
+    disableUI
   } = props;
 
   const {
@@ -113,6 +114,7 @@ export const GalleryChart = (
           options={measurementOptions}
         />
       }
+      disableUI={disableUI}
     >
       <div
         className={classNames('grid gap-4 py-4')}

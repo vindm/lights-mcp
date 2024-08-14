@@ -27,7 +27,8 @@ export const BarChart = (
     selectedColumns: initialSelectedColumns,
     setSelectedColumns,
     openData,
-    openMedia
+    openMedia,
+    disableUI
   } = props;
 
   const {
@@ -91,6 +92,7 @@ export const BarChart = (
       selectedVisualization={selectedVisualization}
       openData={openData}
       openMedia={openMedia}
+      disableUI={disableUI}
     />
   );
 };

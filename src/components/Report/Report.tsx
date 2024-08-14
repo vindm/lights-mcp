@@ -10,16 +10,17 @@ import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import type { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
 import { ReportFilters } from './ReportFilters';
-import { ReportVisualizations } from './ReportVisualizations';
+import { ReportVisualizations, ReportVisualizationsProps } from './ReportVisualizations';
 import AdBreakdownReportSidebar from '../AdBreakdown/AdBreakdownReportSidebar';
 
-interface ReportProps {
+export interface ReportProps {
   id: ContentItem['id'] | ContentItemPublicKey;
   block: AdBreakdownSpecs | undefined;
   updateFunction?: (data: any) => void;
   adAccounts?: AdsAccount[];
   disabled?: boolean;
   loading?: boolean;
+  disableUI?: boolean;
 }
 
 const NOOP = () => null;
@@ -27,7 +28,7 @@ const NOOP = () => null;
 const chartLayoutStyle = { width: '100%' };
 
 export const Report: React.FC<ReportProps> = React.memo((props) => {
-  const { id, block, loading, disabled, adAccounts, updateFunction = NOOP } = props;
+  const { id, block, loading, disabled, adAccounts, updateFunction = NOOP, disableUI } = props;
 
   const isSSR = useIsSSR();
   const { width } = usePageMainSize();
@@ -60,6 +61,25 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
 
   const hideCreativeModal = useCallback(() => setIsMediaModalShown(false), []);
   const hideBreakdownModal = useCallback(() => setBreakdownModalData(null), []);
+
+  const reportVisualizationsComponent = (props?: Partial<ReportVisualizationsProps>) => (
+    <ReportVisualizations
+      id={'report'}
+      key={model.id}
+      model={model}
+      loading={loading}
+      disabled={disabled}
+      width={width}
+      height={props?.disableUI ? 530 : 450}
+      openData={setBreakdownModalData}
+      openMedia={openMediaModal}
+      {...props}
+    />
+  );
+
+  if (disableUI) {
+    return <div>{width ? reportVisualizationsComponent({ disableUI: true }) : null}</div>;
+  }
 
   return (
     <div>
@@ -105,19 +125,7 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
           onClose={hideCreativeModal}
         />
       ) : null}
-      {width ? (
-        <ReportVisualizations
-          id={'report'}
-          key={model.id}
-          model={model}
-          loading={loading}
-          disabled={disabled}
-          width={width}
-          height={450}
-          openData={setBreakdownModalData}
-          openMedia={openMediaModal}
-        />
-      ) : null}
+      {width ? reportVisualizationsComponent() : null}
     </div>
   );
 });

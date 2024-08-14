@@ -1,17 +1,22 @@
 'use client';
 import { LockClosedIcon } from '@heroicons/react/24/outline';
+import { useSearchParams } from 'next/navigation';
 import React from 'react';
 import { Button, RelativeTimeStamp } from '#/packages/ui';
 import { AuthLoading } from '#/src/components/auth/AuthLoading';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { PageMain } from '#/src/components/Page/PageLayout/PageMain';
-import { Report } from '#/src/components/Report/Report';
+import { Report, ReportProps } from '#/src/components/Report/Report';
 import { useContentItemByPublicKeyQuery } from '#/src/queries/useContentItemByPublicKeyQuery';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import type { ContentItem, ContentItemByPublicKey } from '#/src/types/ContentItem';
 
 export const PublicReport = (props: { params: { key: ContentItem['publicKey'] } }) => {
   const publicKey = props.params.key as string;
+
+  const searchParams = useSearchParams();
+  const noui = searchParams.get('noui');
+  const disableUI = noui === '1';
 
   const { data, isLoading, isError, error } = useContentItemByPublicKeyQuery(publicKey);
 
@@ -35,6 +40,23 @@ export const PublicReport = (props: { params: { key: ContentItem['publicKey'] } 
     !report?.specs || Array.isArray(report?.specs) ? ({} as AdBreakdownSpecs) : report?.specs;
 
   const updatedAt = report?.updatedAt ? Number(`${report?.updatedAt}000`) : null;
+
+  const reportComponent = (props?: Partial<ReportProps>) => (
+    <Report id={publicKey} block={reportData} adAccounts={[adAccount]} disabled={true} {...props} />
+  );
+
+  if (disableUI) {
+    return (
+      <PageMain key={publicKey} className='mx-auto max-w-7xl !px-2 !py-0'>
+        <style global jsx>{`
+          .intercom-lightweight-app {
+            display: none;
+          }
+        `}</style>
+        {reportComponent({ disableUI: true })}
+      </PageMain>
+    );
+  }
 
   return (
     <PageMain key={publicKey} className='mx-auto max-w-7xl' data-updated-at={updatedAt}>
@@ -76,7 +98,7 @@ export const PublicReport = (props: { params: { key: ContentItem['publicKey'] } 
           </div>
         }
       />
-      <Report id={publicKey} block={reportData} adAccounts={[adAccount]} disabled={true} />
+      {reportComponent()}
     </PageMain>
   );
 };

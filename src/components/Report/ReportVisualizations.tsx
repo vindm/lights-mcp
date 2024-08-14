@@ -11,8 +11,7 @@ import { useTableData } from '#/src/components/visualizations/useTableData';
 import { normalizeKey } from '#/src/components/visualizations/utils';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
-
-export const ReportVisualizations: React.FC<{
+export interface ReportVisualizationsProps {
   id: string;
   model: AdBreakdownModel;
   loading?: boolean;
@@ -22,7 +21,15 @@ export const ReportVisualizations: React.FC<{
   countAdId?: number;
   openData?: (data: any) => void;
   openMedia?: (data: any) => void;
-}> = (props) => {
+  disableUI?: boolean;
+}
+
+export interface AdBreakdownVisualizationProps extends ChartProps {
+  model: AdBreakdownModel;
+  disableUI?: boolean;
+}
+
+export const ReportVisualizations: React.FC<ReportVisualizationsProps> = (props) => {
   const {
     id,
     model,
@@ -32,7 +39,8 @@ export const ReportVisualizations: React.FC<{
     height = 450,
     countAdId,
     openData,
-    openMedia
+    openMedia,
+    disableUI
   } = props;
 
   const { data, isError, isLoading, selectedRowsLimit, selectedColumnsLimit } = useTableData({
@@ -44,28 +52,35 @@ export const ReportVisualizations: React.FC<{
 
   const isEmpty = !data?.result?.length;
 
+  const adBreakdownVisualizationComponent = (props?: Partial<AdBreakdownVisualizationProps>) => (
+    <AdBreakdownVisualization
+      id={`${id}-${normalizeKey(model.modelData.config.breakdown)}`}
+      model={model}
+      data={data}
+      width={width}
+      height={height}
+      isDataEmpty={isEmpty}
+      isDataError={isError}
+      isDataLoading={isLoading}
+      isDataSyncCompleted={data?.completed}
+      dataSyncPercentage={data?.percentage}
+      selectedColumns={selectedColumns}
+      setSelectedColumns={setSelectedColumns}
+      publicMode={disabled}
+      countAdId={countAdId}
+      openData={openData || openMedia}
+      openMedia={openMedia}
+      {...props}
+    />
+  );
+
+  if (disableUI) {
+    return <div>{!isReportLoading && adBreakdownVisualizationComponent({ disableUI: true })}</div>;
+  }
+
   return (
     <div>
-      {!isReportLoading && (
-        <AdBreakdownVisualization
-          id={`${id}-${normalizeKey(model.modelData.config.breakdown)}`}
-          model={model}
-          data={data}
-          width={width}
-          height={height}
-          isDataEmpty={isEmpty}
-          isDataError={isError}
-          isDataLoading={isLoading}
-          isDataSyncCompleted={data?.completed}
-          dataSyncPercentage={data?.percentage}
-          selectedColumns={selectedColumns}
-          setSelectedColumns={setSelectedColumns}
-          publicMode={disabled}
-          countAdId={countAdId}
-          openData={openData || openMedia}
-          openMedia={openMedia}
-        />
-      )}
+      {!isReportLoading && adBreakdownVisualizationComponent()}
 
       <div className='mt-6 -mr-4 lg:-mr-10 hover:relative z-40'>
         <AdBreakdownTable
@@ -98,7 +113,7 @@ const visualizationByType: Record<ChartType, any> = {
   [ChartType.TABLE]: undefined
 };
 
-const AdBreakdownVisualization: React.FC<ChartProps & { model: AdBreakdownModel }> = (props) => {
+const AdBreakdownVisualization: React.FC<AdBreakdownVisualizationProps> = (props) => {
   const modelValue = props.model.modelData;
   const selectedVisualization = modelValue.config?.selectedVisualization;
 

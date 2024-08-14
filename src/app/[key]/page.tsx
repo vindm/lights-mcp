@@ -45,7 +45,8 @@ export async function generateMetadata(
   const res: ContentItemByPublicKey = await serverFetch(getContentItemByPublicKeyQueryUrl(id));
 
   return {
-    title: [res?.item?.name, previousTitle].filter(Boolean).join(' | ')
+    title: [res?.item?.name, previousTitle].filter(Boolean).join(' | '),
+    openGraph: { images: `/api/og/${id}/${res?.item?.updatedAt}` }
   };
 }
 
