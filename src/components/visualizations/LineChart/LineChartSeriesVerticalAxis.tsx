@@ -80,10 +80,15 @@ export const LineChartSeriesVerticalAxis: React.FC<
 
     useEffect(() => {
       if (focusedKey) {
-        contentRef.current?.querySelector(`[data-group-id="${focusedKey}"]`)?.scrollIntoView({
-          block: 'nearest',
-          inline: 'nearest',
-          behavior: 'smooth'
+        const elements = contentRef.current?.querySelectorAll('[data-group-id]');
+        elements?.forEach((element) => {
+          if (element.getAttribute('data-group-id') === focusedKey) {
+            element.scrollIntoView({
+              block: 'nearest',
+              inline: 'nearest',
+              behavior: 'smooth'
+            });
+          }
         });
       }
     }, [focusedKey]);
