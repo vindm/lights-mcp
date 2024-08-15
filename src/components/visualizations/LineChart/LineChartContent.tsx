@@ -141,7 +141,10 @@ export const LineChartContent = memo(
       });
 
       return (
-        <div className={'flex w-full h-full overflow-hidden items-start'}>
+        <div
+          className={'flex w-full h-full overflow-hidden items-start'}
+          data-testid={stacked ? 'chart-stacked-line-chart' : 'chart-line-chart'}
+        >
           <ChartYAxis
             type={leftAxisKeyGroupIndex}
             top={margin.top}

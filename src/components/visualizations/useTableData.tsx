@@ -17,7 +17,7 @@ export const useTableData = (props: {
   const { model, disabled, defaultSelectedCount = DEFAULT_SELECTED_ITEMS_COUNT } = props;
 
   const config = model.modelData.config;
-  const pageNumber = model.modelData.pagination.pageNumber;
+  const pageNumber = model.modelData.pagination?.pageNumber || 0;
 
   const selectedRows = config?.selectedRows;
   const lastResponseItems = useRef<string>(selectedRows?.join(' | ') || '');
@@ -25,7 +25,7 @@ export const useTableData = (props: {
   const selectedRowsLimit = Infinity;
   const selectedVisualization = config?.selectedVisualization;
   const selectedColumnsLimit =
-    visualizationsConfig[selectedVisualization].axes[AxisAssignment.Y].max ?? Infinity;
+    visualizationsConfig[selectedVisualization]?.axes[AxisAssignment.Y].max ?? Infinity;
 
   const prevData = useRef<AdBreakdownResult | undefined>(undefined);
 
@@ -41,7 +41,7 @@ export const useTableData = (props: {
   );
 
   useEffect(() => {
-    if (isLoading || isWaiting || (!data && !isError) || (pageNumber || 0) > 0) {
+    if (isLoading || isWaiting || (!data && !isError) || pageNumber > 0) {
       return;
     }
 

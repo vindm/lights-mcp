@@ -26,7 +26,7 @@ export const useSelectedColumns = (props: { model: AdBreakdownModel }): UseSelec
         AxisAssignment.Y,
         modelData.config.selectedVisualization
       ).map((column) => column.propertyName),
-    [modelData.visualization.columns, modelData.config.selectedVisualization]
+    [modelData.visualization?.columns, modelData.config.selectedVisualization]
   );
 
   const setSelectedColumns = useCallback(

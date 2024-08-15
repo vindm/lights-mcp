@@ -82,7 +82,7 @@ export const ReportVisualizations: React.FC<ReportVisualizationsProps> = (props)
     <div>
       {!isReportLoading && adBreakdownVisualizationComponent()}
 
-      <div className='mt-6 -mr-4 lg:-mr-10 hover:relative z-40'>
+      <div className='mt-6 -mr-4 lg:-mr-10 hover:relative z-40' data-testid={'ad-breakdown-table'}>
         <AdBreakdownTable
           id={`${id}-${normalizeKey(model.modelData.config.breakdown)}`}
           model={model}

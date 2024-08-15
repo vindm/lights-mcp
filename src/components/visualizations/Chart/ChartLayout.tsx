@@ -114,7 +114,7 @@ export const ChartLayout: React.FC<ChartLayoutProps> = (props) => {
 
   return (
     <ChartContext.Provider value={contextValue}>
-      <div className={classNames(!disableUI && 'mt-6')} {...rest}>
+      <div className={classNames(!disableUI && 'mt-6')} data-testid={'chart'} {...rest}>
         {!disableUI && (
           <div className='flex items-start p-2 gap-6 border border-neutral-2 bg-gray-50 rounded justify-between max-sm:flex-col-reverse'>
             {chartOptions || <Skeleton size={'sm'} width={'150px'} />}

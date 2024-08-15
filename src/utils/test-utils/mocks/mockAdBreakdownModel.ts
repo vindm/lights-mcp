@@ -1,6 +1,6 @@
 import { AdBreakdownModel, AdBreakdownModelSetters } from '#/src/types/AdBreakdownModel';
 import { mockAdAccountsData } from './mockAdAccountsData';
-import { mockAdBreakdownSpecs } from './mockAdBreakdownSpecs';
+import { mockInitiatedAdBreakdownSpecs } from './mockAdBreakdownSpecs';
 
 export const mockAdBreakdownModelWithoutSetters: Omit<
   AdBreakdownModel,
@@ -11,9 +11,8 @@ export const mockAdBreakdownModelWithoutSetters: Omit<
   tableConfigHashWithoutPageNumber: 493890405,
   visualizationConfigHash: 2989802281,
   visualizationConfigHashWithoutSelectedRows: 3744810560,
-  // TODO: Make this non-array
   adsAccount: mockAdAccountsData[0],
-  modelData: mockAdBreakdownSpecs,
+  modelData: mockInitiatedAdBreakdownSpecs,
   includeThumbnail: true
 };
 
