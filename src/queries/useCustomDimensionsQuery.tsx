@@ -38,7 +38,11 @@ export function useCreateCustomBreakdownMutation() {
       data.workspaceId = workspaceId;
       data.expressions = data.expressions.map((it) => ({
         ...it,
-        rule: { ...it.rule, conditions: it.rule.conditions || [] },
+        rule: {
+          ...it.rule,
+          conditions: it.rule.conditions || [],
+          operator: it.rule.operator || 'AND'
+        },
         type: data.breakdownType
       }));
 
