@@ -1,5 +1,6 @@
 import React, { useCallback } from 'react';
 import { FieldValues } from 'react-hook-form';
+import { useAnalytics } from '#/src/app/analytics';
 import { useCreateCustomBreakdownMutation } from '#/src/queries/useCustomDimensionsQuery';
 import { DimensionForm, DimensionFormProps } from './DimensionForm';
 
@@ -10,14 +11,16 @@ export const CreateDimensionForm: React.FC<
 > = (props) => {
   const { onSuccess, ...rest } = props;
   const createCustomBreakdown = useCreateCustomBreakdownMutation();
+  const analytics = useAnalytics();
 
   const formHandler = useCallback(
     async (form: FieldValues) => {
       const res = await createCustomBreakdown.mutateAsync(form);
+      analytics.track('customMetric.create');
       await onSuccess?.();
       return res;
     },
-    [createCustomBreakdown, onSuccess]
+    [analytics, createCustomBreakdown, onSuccess]
   );
 
   const invalidNames = props.dimensions?.map((dimension) => dimension.name.toLowerCase().trim());

@@ -1,6 +1,7 @@
 'use client';
 import React, { useCallback, useMemo } from 'react';
 import { MenuKey, Skeleton } from '#/packages/ui';
+import { useAnalytics } from '#/src/app/analytics';
 import { AdAccountSelect } from '#/src/components/filters/AdAccountSelect';
 import {
   AdBreakdownFilter,
@@ -105,6 +106,7 @@ export const ReportFilters: React.FC<{
 const useReportFilters = (props: { model: AdBreakdownModel }) => {
   const { model } = props;
   const config = model.modelData.config;
+  const analytics = useAnalytics();
 
   const state = {
     adsAccountId: config.adsAccountId,
@@ -155,11 +157,19 @@ const useReportFilters = (props: { model: AdBreakdownModel }) => {
 
   const handleFiltersChange = useCallback(
     (filter?: AdBreakdownSpecsFilter) => {
+      const filtersUsage = filter?.conditions
+        ?.map(({ propertyName }) => propertyName?.startsWith('custom'))
+        ?.some(Boolean);
+
+      if (filtersUsage) {
+        analytics.track('customMetric.use');
+      }
+
       model.setFilters(
         [...(config.filters || []), filter].filter(Boolean) as AdBreakdownSpecsFilter[]
       );
     },
-    [model.setFilters, config.filters]
+    [model.setFilters, config.filters, analytics]
   );
 
   return {

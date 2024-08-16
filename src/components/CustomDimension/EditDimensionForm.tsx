@@ -1,7 +1,8 @@
 import React, { useCallback } from 'react';
 import type { FieldValues } from 'react-hook-form';
-import type { CustomDimension } from '#/src/types/CustomDimension';
+import { useAnalytics } from '#/src/app/analytics';
 import { useUpdateCustomBreakdownMutation } from '#/src/queries/useCustomDimensionsQuery';
+import type { CustomDimension } from '#/src/types/CustomDimension';
 import { DimensionForm, DimensionFormProps } from './DimensionForm';
 
 export const EditDimensionForm: React.FC<
@@ -11,15 +12,17 @@ export const EditDimensionForm: React.FC<
 > = (props) => {
   const { onSuccess, ...rest } = props;
   const updateCustomBreakdown = useUpdateCustomBreakdownMutation();
+  const analytics = useAnalytics();
 
   const formHandler = useCallback(
     async (form: FieldValues) => {
       const res = await updateCustomBreakdown.mutateAsync(form as CustomDimension);
+      analytics.track('customMetric.update');
       await onSuccess?.();
 
       return res;
     },
-    [updateCustomBreakdown, onSuccess]
+    [updateCustomBreakdown, analytics, onSuccess]
   );
 
   return <DimensionForm {...rest} onSubmit={formHandler} mode={'edit'} />;
