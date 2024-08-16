@@ -46,12 +46,12 @@ export const DimensionValueRule = (props) => {
             name={`${name}`}
             control={control}
             rules={{
-              required: true,
-              validate: (value) => {
-                if (!value?.conditions?.length) {
-                  return false;
-                }
-              }
+              required: false
+              // validate: (value) => {
+              //   if (!value?.conditions?.length) {
+              //     return false;
+              //   }
+              // }
             }}
             render={({ field }) => (
               <DimensionValueRuleFilters
