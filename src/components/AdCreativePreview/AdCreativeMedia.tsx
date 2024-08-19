@@ -1,5 +1,5 @@
-import React from 'react';
 import dynamic from 'next/dynamic';
+import React from 'react';
 import { Image } from '#/packages/ui';
 import type { AdCreativeAsset } from '#/src/types/AdCreative';
 import { AdCreativeAssetType } from '#/src/types/AdCreative';
@@ -13,14 +13,14 @@ interface AdCreativeMediaProps {
 }
 
 export function AdCreativeMedia(props: AdCreativeMediaProps) {
-  const { asset, width, onLoad } = props;
+  const { asset, width, onLoad, options } = props;
 
   if (asset.type === AdCreativeAssetType.VIDEO) {
     if (asset.source) {
       // if source is downloaded, render that
       return (
         <div key={asset.id} className={'flex overflow-hidden w-full min-h-[300px]'}>
-          <VideoPlayer src={asset.source} onLoad={onLoad} />
+          <VideoPlayer src={asset.source} onLoad={onLoad} options={options} />
         </div>
       );
     }

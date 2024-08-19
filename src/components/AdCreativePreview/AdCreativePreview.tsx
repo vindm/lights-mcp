@@ -4,10 +4,11 @@ import React, { useState } from 'react';
 import { LoaderOverlay, Skeleton } from '#/packages/ui';
 import { Platform } from '#/src/constants/Platform';
 import type { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import { AdCreativeFormatSelector } from './AdCreativeFormatSelector';
 import { Creative } from './formats/Creative';
 import { FacebookFeed } from './formats/FacebookFeed';
-import { AdFormat } from './types';
+import { TikTokFeed } from './formats/TikTokFeed';
 import { useAdCreativePreview } from './useAdCreativePreview';
 
 interface AdCreativeProps {
@@ -15,23 +16,37 @@ interface AdCreativeProps {
   assets: AdCreativeAsset[];
   isLoading: boolean;
   onAssetChange: (asset: AdCreativeAsset) => void;
-  platform: Platform;
+  adsAccount: AdsAccount;
   isError?: boolean;
 }
 
+export enum AdCreativeFormat {
+  CREATIVE = 'CREATIVE'
+}
+
+const AdCreativePreviewComponents = {
+  [Platform.META]: FacebookFeed,
+  [Platform.TIKTOK]: TikTokFeed,
+  [Platform.LINKEDIN]: undefined,
+  [Platform.YOUTUBE]: undefined,
+  [Platform.ALL]: undefined,
+  [AdCreativeFormat.CREATIVE]: Creative
+};
+
 export const AdCreativePreview: React.FC<AdCreativeProps> = (props) => {
-  const { ad, assets, isLoading, isError, onAssetChange, platform } = props;
+  const { ad, assets, isLoading, isError, onAssetChange, adsAccount } = props;
 
-  // TODO: Temporary solution, ASAP create previews for other platforms
-  const isMeta = platform === Platform.META;
-
-  const [format, setFormat] = useState<AdFormat>(isMeta ? AdFormat.META_FEED : AdFormat.CREATIVE);
+  const [format, setFormat] = useState<Platform | AdCreativeFormat>(
+    AdCreativePreviewComponents[adsAccount?.type] ? adsAccount?.type : AdCreativeFormat.CREATIVE
+  );
 
   const { asset, isMediaLoading, setIsMediaLoading } = useAdCreativePreview({
     assets,
     isLoading,
     onAssetChange
   });
+
+  const AdCreativePreviewComponent = AdCreativePreviewComponents[format] || Creative;
 
   return (
     <ParentSize
@@ -43,37 +58,31 @@ export const AdCreativePreview: React.FC<AdCreativeProps> = (props) => {
             <LoaderOverlay
               size={'medium'}
               isInitialLoading={isLoading}
-              isLoading={(isLoading || (assets?.length && isMediaLoading)) && !isError}
+              isLoading={(isLoading || (Boolean(assets?.length) && isMediaLoading)) && !isError}
               className={'rounded-lg'}
             />
 
-            {format === AdFormat.META_FEED ? (
-              <FacebookFeed
-                ad={ad}
-                asset={isLoading ? undefined : asset}
-                width={parent.width}
-                isError={isError}
-                isLoading={isLoading || (assets?.length && isMediaLoading)}
-                onLoad={() => setIsMediaLoading(false)}
-              />
-            ) : format === AdFormat.CREATIVE ? (
-              <Creative
-                asset={isLoading ? undefined : asset}
-                width={parent.width}
-                isError={isError}
-                isLoading={isLoading || (assets?.length && isMediaLoading)}
-                onLoad={() => setIsMediaLoading(false)}
-              />
-            ) : null}
+            <AdCreativePreviewComponent
+              ad={ad}
+              asset={isLoading ? undefined : asset}
+              width={parent.width}
+              isLoading={isLoading || (Boolean(assets?.length) && isMediaLoading)}
+              onLoad={() => setIsMediaLoading(false)}
+              adsAccount={adsAccount}
+            />
           </div>
 
-          {isMeta && (
+          {AdCreativePreviewComponents[adsAccount?.type] ? (
             <div className={'flex gap-x-2 max-w-full truncate'}>
               <Skeleton active={isLoading}>
-                <AdCreativeFormatSelector format={format} setFormat={setFormat} />
+                <AdCreativeFormatSelector
+                  format={format}
+                  setFormat={setFormat}
+                  platform={adsAccount?.type}
+                />
               </Skeleton>
             </div>
-          )}
+          ) : null}
         </>
       )}
     </ParentSize>

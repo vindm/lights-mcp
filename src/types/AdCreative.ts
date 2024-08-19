@@ -11,6 +11,11 @@ export type AdCreative = {
   ctaUrl?: string;
   thumbnailUrl: string;
   [Breakdown.CREATIVE_ID]: string;
+
+  comments?: number;
+  shares?: number;
+  likes?: number;
+  callToActionType?: 'LEARN_MORE';
 };
 
 export enum AdCreativeAssetType {
