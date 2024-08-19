@@ -19,6 +19,6 @@ export class SettingsAndMembersPage extends BasePage {
   }
 
   async getStatusBarByValue(status: string) {
-    return `//div[text()="${status}"]`;
+    return `//*[text()="${status}"]`;
   }
 }

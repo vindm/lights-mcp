@@ -3,6 +3,7 @@ export const loadingSpinnerValues = {
 
 // locators
   reportsPage: '.visx-group .animate-pulse',
+  animatePulse: '.animate-pulse',
   sideBar: '[data-test-id="page-sidebar"] .animate-pulse',
 
 // text values
