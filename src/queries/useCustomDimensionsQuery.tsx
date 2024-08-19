@@ -4,6 +4,7 @@ import httpClient from '#/src/api/backendHttpClient';
 import { useWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
 import type { CustomDimension } from '#/src/types/CustomDimension';
 import type { Workspace } from '#/src/types/Workspace';
+import { LOGICAL_OPERATOR } from '../components/filters/AdBreakdownFilter/enums';
 
 export const customBreakdownApiUrl = '/custom-dimension';
 
@@ -36,12 +37,12 @@ export function useCreateCustomBreakdownMutation() {
   return useMutation({
     mutationFn: (data: Partial<CustomDimension>): Promise<CustomDimension> => {
       data.workspaceId = workspaceId;
-      data.expressions = data.expressions.map((it) => ({
+      data.expressions = data?.expressions?.map((it) => ({
         ...it,
         rule: {
           ...it.rule,
           conditions: it.rule.conditions || [],
-          operator: it.rule.operator || 'AND'
+          operator: it.rule.operator || LOGICAL_OPERATOR.AND
         },
         type: data.breakdownType
       }));

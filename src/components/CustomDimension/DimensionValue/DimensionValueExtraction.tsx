@@ -24,8 +24,6 @@ export function DimensionValueExtraction(props) {
     resetField
   } = props;
 
-  console.log({ errors });
-
   const watchedName = watch(`expressions.${index}.expression`);
 
   return (
