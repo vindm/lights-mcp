@@ -28,25 +28,30 @@ export const PLATFORM_DECL = {
   [Platform.META]: {
     id: Platform.META,
     name: 'Meta',
+    alternativeName: 'Facebook',
     logo: metaLogo.src,
     element: MetaLogo
   },
   [Platform.TIKTOK]: {
     id: Platform.TIKTOK,
     name: 'TikTok',
+    alternativeName: undefined,
     logo: tiktokLogo.src,
     element: TikTokLogo
   },
   [Platform.LINKEDIN]: {
     id: Platform.LINKEDIN,
     name: 'LinkedIn',
+    alternativeName: undefined,
     logo: linkedinIcon.src,
     element: LinkedInLogo
   },
   [Platform.YOUTUBE]: {
     id: Platform.YOUTUBE,
     name: 'YouTube',
+    alternativeName: undefined,
     logo: youtubeIcon.src,
     element: YouTubeLogo
-  }
+  },
+  [Platform.ALL]: undefined
 };

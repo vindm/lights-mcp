@@ -2,7 +2,7 @@ import React, { useCallback, useMemo } from 'react';
 import { Video, VideoProps } from '#/packages/ui';
 
 export default function VideoPlayer(props: { src: string; onLoad?: () => void }) {
-  const { src, onLoad } = props;
+  const { src, onLoad, options } = props;
 
   const videoJsOptions = useMemo(
     () =>
@@ -16,7 +16,8 @@ export default function VideoPlayer(props: { src: string; onLoad?: () => void })
             src,
             type: 'video/mp4'
           }
-        ]
+        ],
+        ...options
       }) as VideoProps['options'],
     [src]
   );

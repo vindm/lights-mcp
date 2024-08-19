@@ -1,32 +1,42 @@
-import React from 'react';
 import { PhotoIcon } from '@heroicons/react/24/outline';
-import { classNames, Select, SelectProps } from '#/packages/ui';
-import FacebookImg from '#/src/assets/platforms/meta.svg';
-import { AdFormat } from './types';
+import React from 'react';
+import { Select, SelectOption, SelectProps, classNames } from '#/packages/ui';
+import { PLATFORM_DECL, Platform } from '#/src/constants/Platform';
+import { AdCreativeFormat } from './AdCreativePreview';
 
 export const AdCreativeFormatSelector: React.FC<{
-  format: AdFormat;
-  setFormat: (format: AdFormat) => void;
+  format: Platform | AdCreativeFormat;
+  setFormat: (format: Platform | AdCreativeFormat) => void;
+  platform?: Platform;
 }> = (props) => {
-  const { format, setFormat } = props;
+  const { format, setFormat, platform } = props;
+  const platformData = platform ? PLATFORM_DECL[platform] : undefined;
+
+  const defaultOption = platformData
+    ? {
+        label: `${platformData?.alternativeName || platformData?.name} Feed`,
+        imgSrc: platformData?.logo,
+        value: platform
+      }
+    : undefined;
 
   const options: SelectProps['options'] = [
-    { imgSrc: FacebookImg.src, label: 'Feed', value: AdFormat.META_FEED },
+    defaultOption,
     {
       imgSrc: (props) => (
         <PhotoIcon {...props} className={classNames(props.className, 'text-gray-500')} />
       ),
       label: 'Creative',
-      value: AdFormat.CREATIVE
+      value: AdCreativeFormat.CREATIVE
     }
-  ];
+  ].filter(Boolean) as SelectOption[];
 
   return (
     <Select
       value={format}
       options={options}
       onChange={(format) => {
-        setFormat(format as AdFormat);
+        setFormat(format as Platform | AdCreativeFormat);
       }}
     />
   );
