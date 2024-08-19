@@ -23,5 +23,5 @@ export const config = {
   defaultTestTime: 360000,
   headless: true,
   parallelExecutions: 10,
-  rerunTimes: 0
+  rerunTimes: 0,
 };

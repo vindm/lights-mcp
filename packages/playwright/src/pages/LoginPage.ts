@@ -9,5 +9,9 @@ export class LoginPage extends BasePage {
   // locators
 
   // dynamic locators
+
+  async getInvitationMessageLocatorByValue(message: string, whoInvitedName: string) {
+    return `(//span[contains(., "${message}") and contains(., "${whoInvitedName}")])[last()]`;
+  }
 }
 

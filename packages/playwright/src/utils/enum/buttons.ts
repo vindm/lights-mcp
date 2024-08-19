@@ -1,26 +1,54 @@
 export const buttons = {
-  SignIn: 'Sign in',
-  CreateAccount: 'Create account',
-  StartAFreeAccountHere: 'Start a free account here',
-  Submit: 'Submit',
-  Create: 'Create',
-  InviteMember: 'Invite member',
-  SignOut: 'Sign out',
-  CreateWorkspace: 'Create workspace',
-  Invite: 'Invite',
-  RemoveUser: 'Remove user',
-  Delete: 'Delete',
-  Cancel: 'Cancel',
-  Back: 'Back',
-  Workspaces: 'Workspaces',
+  // A
+  Apply: 'Apply',
+  AcceptInvite: 'Accept invite',
+  AddFilter: 'Add filter',
   AddWorkspace: 'Add workspace',
+  // B
+  Back: 'Back',
+  // C
+  Create: 'Create',
+  Cancel: 'Cancel',
+  CreateAccount: 'Create account',
+  CreateWorkspace: 'Create workspace',
+  // D
+  Delete: 'Delete',
+  // E
+  // F
+  // G
+  // H
+  // I
+  InviteMember: 'Invite member',
+  Invite: 'Invite',
+  // J
+  // K
+  // L
   LeaveWorkspace: 'Leave workspace',
   Leave: 'Leave',
+  // M
+  // N
   NewReport: 'New report',
-  Unpublished: 'Unpublished',
-  Unpublish: 'Unpublish',
+  // O
+  // P
   Published: 'Published',
   Publish: 'Publish',
-  Apply: 'Apply',
-  AddFilter: 'Add filter',
+  // Q
+  // R
+  RemoveUser: 'Remove user',
+  // S
+  SignIn: 'Sign in',
+  StartAFreeAccountHere: 'Start a free account here',
+  Submit: 'Submit',
+  SignOut: 'Sign out',
+  Select: 'Select',
+  // T
+  // U
+  Unpublished: 'Unpublished',
+  Unpublish: 'Unpublish',
+  // V
+  // W
+  Workspaces: 'Workspaces',
+  // X
+  // Y
+  // Z
 };
