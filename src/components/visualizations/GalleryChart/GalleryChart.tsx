@@ -118,6 +118,7 @@ export const GalleryChart = (
     >
       <div
         className={classNames('grid gap-4 py-4')}
+        data-testid='chart-gallery-chart'
         style={{
           gridTemplateColumns: `repeat(${itemsPerRow}, minmax(0, 1fr))`
         }}

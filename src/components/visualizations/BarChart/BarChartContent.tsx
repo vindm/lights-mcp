@@ -184,6 +184,7 @@ export const BarChartContent = React.memo(
     return (
       <div
         className={'flex relative z-30 overflow-hidden transition-all'}
+        data-testid={stacked ? 'chart-stacked-bar-chart' : 'chart-bar-chart'}
         style={{
           paddingLeft: `${margin.left}px`,
           paddingRight: `${margin.right}px`

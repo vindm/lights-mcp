@@ -3,6 +3,9 @@ import { ContentItem } from '#/src/types/ContentItem';
 import { mockAdBreakdownModelWithoutSetters, mockAdBreakdownSetters } from './mockAdBreakdownModel';
 import { mockAdBreakdownSpecs, mockInitiatedAdBreakdownSpecs } from './mockAdBreakdownSpecs';
 import { mockContentItem } from './mockContentItemQueryRes';
+import { mockUseBarGroupsData } from './mockUseBarGroupsData';
+import { mockUseTableData } from './mockUseTableData';
+import { mockVisualizationData } from './mockVisualizationData';
 
 class MockFactory {
   adBreakdownModel(withSetters = false): Partial<AdBreakdownModel> {
@@ -27,6 +30,15 @@ class MockFactory {
     }
 
     return mockAdBreakdownSpecs;
+  }
+  visualizationData(): any {
+    return mockVisualizationData;
+  }
+  useBarGroupsData(): any {
+    return mockUseBarGroupsData;
+  }
+  useTableData(): any {
+    return mockUseTableData;
   }
 }
 
