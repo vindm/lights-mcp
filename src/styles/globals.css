@@ -87,6 +87,15 @@
   .scrollbar::-webkit-scrollbar-thumb:hover {
     background: rgba(0, 0, 0, 0.15);
   }
+
+  .has-sidebar .intercom-app > div + div {
+    right: 424px;
+      display: none;
+  }
+
+  .has-sidebar .intercom-app:not(:hover) > div + div {
+    filter: grayscale(1);
+  }
 }
 
 ::-webkit-scrollbar {

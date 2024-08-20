@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import type { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { getMeasurementOptions } from '#/packages/model-field/utils/getMeasurementOptions';
 import { classNames } from '#/packages/ui';
+import { useChatWithDataContext } from '#/src/components/ChatWithData/hooks/useChatWithDataContext';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { GallerySnippet } from '#/src/components/visualizations/GalleryChart/GallerySnippet';
 import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
@@ -68,9 +69,22 @@ export const GalleryChart = (
     selectedColumns: initialSelectedColumns,
     disableLoaderWithoutTable: disableScales || isWidget
   });
+
+  const { setVisualizationData, setModelFields } = useChatWithDataContext();
+
+  useEffect(() => {
+    if (loadedData && !isLoading) {
+      setVisualizationData(loadedData);
+    }
+  }, [loadedData, isLoading, setVisualizationData]);
+
   const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
   const measurementOptions = getMeasurementOptions(modelFields);
   const selectedVisualization = model.modelData.config.selectedVisualization;
+
+  useEffect(() => {
+    setModelFields(modelFields);
+  }, [modelFields, setModelFields]);
 
   const xKey = xAxisColumns?.[0] || loadedBreakdown;
   const yKeys = yAxisColumns || [];

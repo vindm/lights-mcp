@@ -1,7 +1,8 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { getMeasurementOptions } from '#/packages/model-field/utils/getMeasurementOptions';
+import { useChatWithDataContext } from '#/src/components/ChatWithData/hooks/useChatWithDataContext';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartLayout } from '#/src/components/visualizations/Chart/ChartLayout';
 import { AxesSettings } from '#/src/components/visualizations/Chart/settings/AxisSettings';
@@ -70,7 +71,12 @@ export const LineChartWrapper = React.memo(
     } = props;
 
     const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
+    const { setModelFields } = useChatWithDataContext();
     const measurementOptions = getMeasurementOptions(modelFields);
+
+    useEffect(() => {
+      setModelFields(modelFields);
+    }, [modelFields, setModelFields]);
 
     const { rowColorScale, columnColorScale } = useVisualizationColorScales({
       rows: selectedRows,

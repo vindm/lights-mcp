@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useChatWithDataContext } from '#/src/components/ChatWithData/hooks/useChatWithDataContext';
 import { BarChartWrapper } from '#/src/components/visualizations/BarChart/BarChartWrapper';
 import type { ChartProps } from '#/src/components/visualizations/Chart/types';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
@@ -64,6 +65,14 @@ export const BarChart = (
 
   const { modelData, setChartType } = model;
   const selectedVisualization = modelData.config.selectedVisualization;
+
+  const { setVisualizationData } = useChatWithDataContext();
+
+  useEffect(() => {
+    if (data && !isLoading) {
+      setVisualizationData(data);
+    }
+  }, [data, isLoading, setVisualizationData]);
 
   return (
     <BarChartWrapper

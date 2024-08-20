@@ -11,5 +11,6 @@ export * from './useScrollDirection';
 export * from './useSessionStorage';
 export * from './useScrollSync';
 export * from './useStreamQuery';
+export * from './useTextAreaAutoSizer';
 export * from './useTimeStamp';
 export * from './useWhyDidYouUpdate';

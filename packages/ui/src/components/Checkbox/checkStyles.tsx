@@ -10,7 +10,8 @@ export const checkStyles = tv({
     color: {
       primary: '',
       secondary: '',
-      tertiary: ''
+      tertiary: '',
+      neutral: ''
     },
     isSelected: {
       true: '',

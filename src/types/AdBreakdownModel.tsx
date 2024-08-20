@@ -1,5 +1,10 @@
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { ContentItem, ContentItemPublicKey } from '#/packages/content-item/types/ContentItem';
+import {
+  LOGICAL_OPERATOR,
+  NUMERIC_COMPARISON,
+  STRING_COMPARISON
+} from '#/src/components/filters/AdBreakdownFilter/enums';
 import { AxisConfig } from '#/src/types/AdBreakdownChartSettingsModel';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { ChartType } from './ChartType';
@@ -57,14 +62,14 @@ export interface AdBreakdownSpecsSort {
 }
 
 export interface AdBreakdownSpecsFilter {
-  operator: string;
+  operator: LOGICAL_OPERATOR;
   conditions: AdBreakdownSpecsFilterCondition[];
 }
 
 export interface AdBreakdownSpecsFilterCondition {
   propertyName: string;
   value: string | string[];
-  operator: string;
+  operator: STRING_COMPARISON | NUMERIC_COMPARISON;
 }
 
 export interface AdBreakdownSpecsColumn {
@@ -140,6 +145,10 @@ export interface AdBreakdownModelSetters {
 
   setColumns(columns: AdBreakdownSpecsColumn[]): void;
 
+  addColumns(propertyNames: string[]): void;
+
+  removeColumns(propertyNames: string[]): void;
+
   setVisualization(visualizations: AdBreakdownSpecsVisualization, viz: ChartType): void;
 
   setVisualizationConfig(config: AdBreakdownSpecsVisualization['config'], viz?: ChartType): void;
@@ -151,4 +160,10 @@ export interface AdBreakdownModelSetters {
     axis: AxisAssignment,
     viz?: ChartType
   ): void;
+
+  addVisualizationYColumns(propertyNames: string[]): void;
+
+  removeVisualizationYColumns(propertyNames: string[]): void;
+
+  revertToState(previousState: AdBreakdownSpecs): void;
 }

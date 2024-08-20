@@ -242,6 +242,32 @@ export function createModel(
       }));
     },
 
+    addColumns(propertyNames: string[]) {
+      setValue((modelData) => {
+        const existingColumnNames = new Set(modelData.columns.map((col) => col.propertyName));
+        const uniqueNewColumnNames = propertyNames.filter(
+          (propertyName) => !existingColumnNames.has(propertyName)
+        );
+
+        return {
+          ...modelData,
+          columns: [
+            ...modelData.columns,
+            ...uniqueNewColumnNames.map((propertyName) => {
+              return { propertyName, name: null, aggregationType: null, timeBucket: null };
+            })
+          ]
+        };
+      });
+    },
+
+    removeColumns(propertyNames: string[]) {
+      setValue((modelData) => ({
+        ...modelData,
+        columns: modelData.columns.filter((column) => !propertyNames.includes(column.propertyName))
+      }));
+    },
+
     setVisualization(visualization: AdBreakdownSpecsVisualization) {
       setValue((modelData) => ({
         ...modelData,
@@ -289,6 +315,42 @@ export function createModel(
           visualizationType
         )
       );
+    },
+
+    addVisualizationYColumns(propertyNames: string[]) {
+      setValue((modelData) => {
+        const axis = AxisAssignment.Y;
+        const currentAxisColumns = getVisualizationAxisColumns(
+          modelData.visualization.columns,
+          axis
+        );
+        const currentAxisColumnNames = currentAxisColumns.map((c) => c.propertyName);
+        const uniqueNewColumnNames = propertyNames.filter(
+          (propertyName) => !currentAxisColumnNames.includes(propertyName)
+        );
+        const combinedColumns = [...currentAxisColumns, ...uniqueNewColumnNames];
+
+        return setVisualizationColumns(modelData, combinedColumns, axis, modelFieldsMap);
+      });
+    },
+
+    removeVisualizationYColumns(propertyNames: string[]) {
+      setValue((modelData) => {
+        const axis = AxisAssignment.Y;
+        const currentAxisColumns = getVisualizationAxisColumns(
+          modelData.visualization.columns,
+          axis
+        );
+        const nextAxisColumns = currentAxisColumns.filter(
+          (column) => !propertyNames.includes(column.propertyName)
+        );
+
+        return setVisualizationColumns(modelData, nextAxisColumns, axis, modelFieldsMap);
+      });
+    },
+
+    revertToState(previousState: AdBreakdownSpecs) {
+      setValue(previousState);
     }
   };
 }

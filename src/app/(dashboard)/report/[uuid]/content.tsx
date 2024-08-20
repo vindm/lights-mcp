@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback, useContext, useEffect } from 'react';
 import { useAnalytics } from '#/packages/analytics';
 import { ContentItemBreadcrumbs } from '#/packages/content-item/components/ContentItemBreadcrumbs';
 import { ContentItemDescriptionInput } from '#/packages/content-item/components/ContentItemDescriptionInput';
@@ -9,8 +9,10 @@ import { ContentItemTopBar } from '#/packages/content-item/components/ContentIte
 import { useUpdateContentItemSpecsMutation } from '#/packages/content-item/queries/useContentItemMutation';
 import { useContentItemQuery } from '#/packages/content-item/queries/useContentItemQuery';
 import type { ContentItem } from '#/packages/content-item/types/ContentItem';
-import { Skeleton } from '#/packages/ui';
+import { Button, Skeleton } from '#/packages/ui';
+import { ChatWithDataWidget } from '#/src/components/ChatWithData/ChatWithData';
 import { PageHeader } from '#/src/components/Page/PageHeader';
+import { AICopilotContext } from '#/src/components/Page/PageLayout/PageLayout';
 import { Report } from '#/src/components/Report/Report';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 

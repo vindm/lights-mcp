@@ -5,6 +5,7 @@ import { isFolderContentItem } from '#/packages/content-item';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { ResizeHandler, useResizableElement } from '#/packages/ui';
 import { useWorkspaceListener } from '#/packages/workspace/hooks/useWorkspaceListener';
+import { ChatWithDataWidget } from '#/src/components/ChatWithData/ChatWithData';
 import { MobileHeader } from '#/src/components/Page/PageLayout/MobileHeader';
 import { PageMain } from '#/src/components/Page/PageLayout/PageMain';
 import layoutStyles from './layout.module.css';
@@ -26,6 +27,12 @@ export const LayoutContext = createContext<{
   toggleScroll(enabled: boolean): void;
   openedFolders: Record<string, boolean>;
   setOpenedFolders: Dispatch<React.SetStateAction<Record<string, boolean>>>;
+}>(null);
+
+export const AICopilotContext = createContext<{
+  isChatOpen?: boolean;
+  toggleChat: (isOpen: boolean) => void;
+  init: (opts: any) => void;
 }>(null);
 
 const toggleScroll = (enabled: boolean) => {
@@ -53,7 +60,7 @@ export default function PageLayout(props: PageLayoutProps) {
 
   const {
     children,
-    sidebarWidth,
+    sidebarWidth: defaultSidebarWidth,
     withFrom,
     from = withFrom ? fromParam : undefined,
     desktopSidebar,
@@ -62,28 +69,61 @@ export default function PageLayout(props: PageLayoutProps) {
 
   const {
     handlerRef,
-    value: width,
+    value: sidebarWidth,
     isResizing,
     handleHandlerPointerDown
   } = useResizableElement({
     minValue: 180,
-    defaultValue: (sidebarWidth && Number(sidebarWidth)) || 260,
+    defaultValue: (defaultSidebarWidth && Number(defaultSidebarWidth)) || 260,
     maxValue: 550,
     direction: 'right',
     cookieKey: 'nav-sidebar-width'
   });
 
-  const contextValue = useMemo(
+  const {
+    ref: rightSidebarRef,
+    handlerRef: rightSidebarHandlerRef,
+    value: rightSidebarWidth,
+    isResizing: isRightSidebarResizing,
+    handleHandlerPointerDown: handleRightSidebarHandlerPointerDown
+  } = useResizableElement({
+    minValue: 400,
+    defaultValue: (defaultSidebarWidth && Number(defaultSidebarWidth)) || 450,
+    maxValue: 800,
+    direction: 'left',
+    storageKey: 'right-sidebar-width'
+  });
+
+  const layoutContextValue = useMemo(
     () => ({
       toggleScroll,
-      sidebarWidth: width,
+      sidebarWidth,
       sidebarOpen,
       setSidebarOpen,
       openedFolders,
       setOpenedFolders
     }),
-    [width, sidebarOpen, openedFolders]
+    [sidebarWidth, sidebarOpen, openedFolders]
   );
+
+  const [chatOpen, setChatOpen] = useState(false);
+  const aiCopilotContextValue = useMemo(
+    () => ({
+      toggleChat: setChatOpen,
+      isChatOpen: chatOpen,
+      init: (opts: any) => {
+        console.log('init', opts);
+      }
+    }),
+    [chatOpen, setChatOpen]
+  );
+  useEffect(() => {
+    if (chatOpen) {
+      document.body.classList.add('has-sidebar');
+    } else {
+      document.body.classList.remove('has-sidebar');
+    }
+  }, [chatOpen]);
 
   useEffect(() => {
     toggleScroll(!sidebarOpen);
@@ -92,40 +132,60 @@ export default function PageLayout(props: PageLayoutProps) {
   useWorkspaceListener();
 
   return (
-    <LayoutContext.Provider value={contextValue}>
-      <div className={'h-screen'}>
-        {desktopSidebar ? (
-          <aside
-            data-test-id={'page-sidebar'}
-            className='hidden lg:fixed lg:inset-y-0 lg:z-10 lg:flex lg:flex-col'
-            style={{ width: `${width}px` }}
+    <LayoutContext.Provider value={layoutContextValue}>
+      <AICopilotContext.Provider value={aiCopilotContextValue}>
+        <div className={'h-screen'}>
+          {desktopSidebar ? (
+            <aside
+              data-test-id={'page-sidebar'}
+              className='hidden lg:fixed lg:inset-y-0 lg:z-10 lg:flex lg:flex-col'
+              style={{ width: `${sidebarWidth}px` }}
+            >
+              <DesktopSidebar from={from}>{desktopSidebar}</DesktopSidebar>
+              <ResizeHandler
+                ref={handlerRef}
+                className={layoutStyles.pageLayout__resizer}
+                isResizing={isResizing}
+                orientation={'horizontal'}
+                onPointerDown={handleHandlerPointerDown}
+              />
+            </aside>
+          ) : null}
+          <div
+            data-test-id={'page-main'}
+            className='max-lg:!pl-0 h-screen flex-1 overflow-y-auto'
+            style={{
+              paddingLeft: `${sidebarWidth}px`,
+              paddingRight: chatOpen ? `${rightSidebarWidth}px` : '0px'
+            }}
           >
-            <DesktopSidebar from={from}>{desktopSidebar}</DesktopSidebar>
-            <ResizeHandler
-              ref={handlerRef}
-              className={layoutStyles.pageLayout__resizer}
-              isResizing={isResizing}
-              orientation={'horizontal'}
-              onPointerDown={handleHandlerPointerDown}
+            <MobileHeader
+              mobileSidebar={mobileSidebar}
+              from={from}
+              sidebarOpen={sidebarOpen}
+              setSidebarOpen={setSidebarOpen}
             />
-          </aside>
-        ) : null}
 
-        <div
-          data-test-id={'page-main'}
-          className='max-lg:!pl-0 min-h-full'
-          style={{ paddingLeft: `${width}px` }}
-        >
-          <MobileHeader
-            mobileSidebar={mobileSidebar}
-            from={from}
-            sidebarOpen={sidebarOpen}
-            setSidebarOpen={setSidebarOpen}
-          />
-
-          <PageMain>{children}</PageMain>
+            <PageMain>{children}</PageMain>
+          </div>
+          {chatOpen ? (
+            <aside
+              ref={rightSidebarRef}
+              className={'hidden md:flex md:fixed inset-y-0 right-0 z-20'}
+              style={{ width: `${rightSidebarWidth}px` }}
+            >
+              <ChatWithDataWidget onClose={() => setChatOpen(false)} />
+              <ResizeHandler
+                ref={rightSidebarHandlerRef}
+                className={layoutStyles.pageLayout__right_sidebar_resizer}
+                isResizing={isRightSidebarResizing}
+                orientation={'horizontal'}
+                onPointerDown={handleRightSidebarHandlerPointerDown}
+              />
+            </aside>
+          ) : null}
         </div>
-      </div>
+      </AICopilotContext.Provider>
     </LayoutContext.Provider>
   );
 }

@@ -1,10 +1,19 @@
+import { SparklesIcon } from '@heroicons/react/16/solid';
 import { useQueryClient } from '@tanstack/react-query';
-import React from 'react';
+import React, { useContext } from 'react';
+import { useFlagWithAnalytics } from '#/packages/analytics';
 import { ActionsMenu } from '#/packages/content-item/components/ActionsMenu';
 import { ContentItemShareButton } from '#/packages/content-item/components/ContentItemShareButton';
 import { getContentItemQueryKey } from '#/packages/content-item/queries/useContentItemQuery';
 import { isFolderContentItem } from '#/packages/content-item/utils/type';
-import { RelativeTimeStamp, Skeleton, Spinner, useComponentInitialized } from '#/packages/ui';
+import {
+  Button,
+  RelativeTimeStamp,
+  Skeleton,
+  Spinner,
+  useComponentInitialized
+} from '#/packages/ui';
+import { AICopilotContext } from '#/src/components/Page/PageLayout/PageLayout';
 
 export const ContentItemTopBar = (props) => {
   const { contentItem, isLoading } = props;
@@ -14,6 +23,10 @@ export const ContentItemTopBar = (props) => {
   const updatedAt = contentItem?.updatedAt ? Number(`${contentItem?.updatedAt}000`) : null;
 
   const inited = useComponentInitialized();
+  const { isChatOpen, toggleChat } = useContext(AICopilotContext);
+
+  const withAICopilot =
+    useFlagWithAnalytics('superads.aicopilot.enabled') && !isFolderContentItem(contentItem);
 
   return inited ? (
     <div className={'flex gap-x-3 items-center'}>
@@ -34,6 +47,20 @@ export const ContentItemTopBar = (props) => {
       <div className='flex gap-x-2'>
         <Skeleton active={isLoading}>
           {contentItem ? <ContentItemShareButton id={contentItem?.id} /> : null}
+        </Skeleton>
+
+        <Skeleton active={isLoading}>
+          {!isChatOpen && withAICopilot && (
+            <Button
+              color='primary'
+              size='md'
+              onClick={() => toggleChat((prev) => !prev)}
+              className={'text-primary-6'}
+              icon={SparklesIcon}
+            >
+              AI Copilot
+            </Button>
+          )}
         </Skeleton>
 
         {contentItem ? (

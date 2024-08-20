@@ -1,0 +1,203 @@
+import {
+  BeakerIcon,
+  LightBulbIcon,
+  ListBulletIcon,
+  PresentationChartBarIcon
+} from '@heroicons/react/24/outline';
+import { useMutation } from '@tanstack/react-query';
+import { useState } from 'react';
+import { uuidv7 } from 'uuidv7';
+import backendHttpClient from '#/src/api/backendHttpClient';
+import { ISuggestion } from '#/src/components/ChatWithData/ChatSuggestions';
+import { useChatWithDataContext } from '#/src/components/ChatWithData/hooks/useChatWithDataContext';
+import { usePusherChatMessages } from '#/src/components/ChatWithData/hooks/usePusherChatMessages';
+import {
+  IChatAction,
+  IChatMessage,
+  IChatMessageRole,
+  IChatState
+} from '#/src/components/ChatWithData/types';
+import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
+
+export const useChatMessages = (props) => {
+  const { chatId } = props;
+
+  const { visualizationData, tableData, model, modelFields, templates } = useChatWithDataContext();
+
+  const allAdsAccounts = useModelAdsAccounts(model?.id);
+
+  const [messages, setMessages] = useState<IChatMessage[]>([]);
+  const [inputMessage, setInputMessage] = useState('');
+  const [isMessageComplete, setIsMessageComplete] = useState(true);
+  const [suggestions, setSuggestions] = useState<ISuggestion[]>([
+    { name: 'Analyze performance metrics and trends', icon: LightBulbIcon },
+    { name: 'Refine report settings for better insights', icon: PresentationChartBarIcon },
+    { name: 'Summarize key insights from report data', icon: ListBulletIcon },
+    { name: 'Optimize with tailored recommendations', icon: BeakerIcon }
+  ]);
+  const [chatState, setChatState] = useState<IChatState>({ status: null });
+  const [modelStateHistory, setModelStateHistory] = useState<Map<string, any>>(new Map());
+
+  const handleSendMessage = () => {
+    if (!inputMessage.trim()) return;
+
+    const newMessages = [
+      ...messages,
+      { id: uuidv7(), role: IChatMessageRole.USER, content: inputMessage }
+    ];
+    console.log('New messages:', newMessages);
+    setMessages(newMessages);
+    setInputMessage('');
+    sendChatMessage(newMessages);
+  };
+
+  const handleSuggestionSelect = (suggestion: string) => {
+    const newMessages = [
+      ...messages,
+      { id: uuidv7(), role: IChatMessageRole.USER, content: suggestion }
+    ];
+    console.log('New messages:', newMessages);
+    setMessages(newMessages);
+    setInputMessage('');
+    sendChatMessage(newMessages);
+  };
+
+  const handleActionsApply = (message: IChatMessage, actions: IChatAction[]) => {
+    setModelStateHistory((prev) => new Map(prev).set(message.id, structuredClone(model.modelData)));
+
+    console.log('Applying actions:', actions);
+    actions.forEach((action) => {
+      model[action.name](...action.args);
+    });
+
+    // If not all actions were applied, we need to summarize the changes,
+    // because the default summary includes all actions.
+    // Also, if the message is empty (which can sometimes happen), we need to summarize the changes as well.
+    const isSummaryRequired = actions.length !== message.actions?.length || message.content === '';
+
+    // Send the actions to the backend to summarize the changes
+    if (isSummaryRequired) {
+      sendAppliedActions({ messageId: message.id, actions });
+
+      setMessages((prevMessages) =>
+        prevMessages.map((msg) =>
+          msg.id === message.id
+            ? { ...msg, isUpdating: true, hasAppliedActions: true, status: 'Summarizing changes' }
+            : msg
+        )
+      );
+    } else {
+      setMessages((prevMessages) =>
+        prevMessages.map((msg) =>
+          msg.id === message.id ? { ...msg, hasAppliedActions: true } : msg
+        )
+      );
+    }
+  };
+
+  const handleActionsRevert = (message: IChatMessage) => {
+    const previousState = modelStateHistory.get(message.id);
+    if (previousState) {
+      model.revertToState(previousState);
+
+      // Update message state to remove hasAppliedActions
+      setMessages((prevMessages) =>
+        prevMessages.map((msg) =>
+          msg.id === message.id ? { ...msg, hasAppliedActions: false } : msg
+        )
+      );
+
+      // Remove the stored state
+      setModelStateHistory((prev) => {
+        const next = new Map(prev);
+        next.delete(message.id);
+        return next;
+      });
+    }
+  };
+
+  const { mutate: sendAppliedActions } = useMutation({
+    mutationFn: ({ messageId, actions }: { messageId: string; actions: IChatAction[] }) => {
+      return backendHttpClient.post(`/adgen/chat-with-data/${chatId}/messages/${messageId}`, {
+        actions: actions.map((action) => ({
+          name: action.name,
+          args: action.args
+        })),
+        ads_accounts: allAdsAccounts
+          ?.filter((acc) => !acc.deletedAt)
+          .map((acc) => ({
+            id: acc.id,
+            name: acc.adsAccountName,
+            type: acc.type,
+            currency: acc.currency
+          })),
+        model,
+        fields: modelFields,
+        messages: messages.map((message) => {
+          return { id: message.id, role: message.role, content: message.content };
+        })
+      });
+    },
+    onError: (error) => {
+      console.error('Error sending applied actions:', error);
+    }
+  });
+
+  const { mutate: sendChatMessage } = useMutation({
+    onMutate: () => {
+      setIsMessageComplete(false);
+    },
+    mutationFn: (newMessages: typeof messages) => {
+      return backendHttpClient.post('/adgen/chat-with-data', {
+        chat_id: chatId,
+        vis_data: visualizationData,
+        table_data: tableData?.result,
+        ads_accounts: allAdsAccounts
+          ?.filter((acc) => !acc.deletedAt)
+          .map((acc) => ({
+            id: acc.id,
+            name: acc.adsAccountName,
+            type: acc.type,
+            currency: acc.currency
+          })),
+        model,
+        fields: modelFields,
+        templates,
+        messages: newMessages.map((message) => {
+          return { id: message.id, role: message.role, content: message.content };
+        })
+      });
+    },
+    onError: (error) => {
+      console.error('Error sending message:', error);
+      setIsMessageComplete(true);
+    }
+  });
+
+  usePusherChatMessages({
+    chatId,
+    setMessages,
+    setIsMessageComplete,
+    setSuggestions,
+    setChatState,
+    onActionsApply: handleActionsApply
+  });
+
+  return {
+    messages,
+    suggestions,
+    chatState,
+    inputMessage,
+    isMessageComplete,
+    setMessages,
+    setSuggestions,
+    setInputMessage,
+    setIsMessageComplete,
+    sendChatMessage,
+    applyAction: handleActionsApply,
+    revertAction: handleActionsRevert,
+    canRevert: (messageId: string) => modelStateHistory.has(messageId),
+    selectSuggestion: handleSuggestionSelect,
+    sendMessage: handleSendMessage
+  };
+};

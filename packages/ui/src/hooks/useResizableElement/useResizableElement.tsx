@@ -124,7 +124,7 @@ export const useResizableElement = (props: UseResizableElementProps) => {
       setIsResizing(true);
       onStart?.();
     },
-    [orientation, direction, onStart]
+    [orientation, direction, onStart, isDynamicPosition]
   );
 
   const handlePointerMove = useCallback(
@@ -149,7 +149,7 @@ export const useResizableElement = (props: UseResizableElementProps) => {
         }
       });
     },
-    [orientation, direction, offset, minValue, maxValue]
+    [orientation, direction, offset, minValue, maxValue, isDynamicPosition]
   );
 
   const handlePointerUp = useCallback(() => {

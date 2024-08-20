@@ -5,3 +5,11 @@
   width: theme(spacing.1);
   margin-right: -2px;
 }
+
+.pageLayout__right_sidebar_resizer {
+  right: auto;
+  left: 0;
+  transform: translateX(-50%);
+  width: theme(spacing.1);
+  margin-left: -2px;
+}

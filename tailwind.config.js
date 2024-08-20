@@ -44,6 +44,7 @@ module.exports = {
         },
 
         primary: {
+          50: '#fbfbfe',
           1: '#f1f0fe',
           2: '#d3d3f1',
           3: '#bbbbec',

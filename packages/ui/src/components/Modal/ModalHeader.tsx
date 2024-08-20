@@ -12,7 +12,7 @@ export const ModalHeader: React.FC<ModalHeaderProps> = (props) => {
     <div
       className={classNames(
         { 'absolute right-0 top-0': absolute },
-        'flex pt-4 px-4 sm:pt-6 sm:px-6 justify-between items-start',
+        'flex pt-4 px-4 sm:pt-5 sm:px-5 justify-between items-start',
         className
       )}
       {...rest}

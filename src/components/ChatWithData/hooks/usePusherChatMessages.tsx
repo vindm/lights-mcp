@@ -1,0 +1,104 @@
+import { Dispatch, SetStateAction, useEffect } from 'react';
+import { ISuggestion } from '#/src/components/ChatWithData/ChatSuggestions';
+import { IChatAction, IChatMessage, IChatState } from '#/src/components/ChatWithData/types';
+import pusher from '#/src/context/pusher';
+
+export const usePusherChatMessages = (props: {
+  chatId?: string;
+  setMessages: Dispatch<SetStateAction<IChatMessage[]>>;
+  setIsMessageComplete: Dispatch<SetStateAction<boolean>>;
+  setSuggestions: Dispatch<SetStateAction<ISuggestion[]>>;
+  setChatState: Dispatch<SetStateAction<IChatState>>;
+  onActionsApply: (message: IChatMessage, actions: IChatAction[]) => void;
+}) => {
+  const {
+    chatId,
+    setMessages,
+    setIsMessageComplete,
+    setSuggestions,
+    setChatState,
+    onActionsApply
+  } = props;
+
+  const handleMessageReceived = (data: any) => {
+    console.log('Channel message:', data);
+
+    // Process messages and collect any that need immediate action application
+    const immediateActionMessages: IChatMessage[] = [];
+
+    const processedMessages = data.messages.map((message: any) => {
+      const processedMessage = message.tool_calls
+        ? {
+            ...message,
+            tool_calls: undefined,
+            actions: message.tool_calls
+          }
+        : message;
+
+      if (processedMessage.apply_immediately && processedMessage.actions) {
+        immediateActionMessages.push(processedMessage);
+        processedMessage.hasAppliedActions = true;
+      }
+
+      return processedMessage;
+    });
+
+    // Update messages state
+    setMessages((prevMessages) => [...prevMessages, ...processedMessages]);
+
+    // Apply immediate actions after state update
+    immediateActionMessages.forEach((message) => {
+      onActionsApply(message, message.actions!);
+    });
+  };
+
+  const handleComplete = () => {
+    console.log('Channel message complete');
+    setIsMessageComplete(true);
+    setChatState((prevState) => ({ ...prevState, status: null }));
+  };
+
+  const handleSuggestions = (data: any) => {
+    setSuggestions(data.hints);
+  };
+
+  const handleChatStateUpdated = (data: any) => {
+    setChatState((prevState) => ({ ...prevState, ...data.state }));
+  };
+
+  const handleMessageUpdate = (data: any) => {
+    setMessages((prevMessages) => {
+      return prevMessages.map((message) => {
+        if (message.id === data.message_id) {
+          return { ...message, ...data.message, isUpdating: false, status: null };
+        }
+        return message;
+      });
+    });
+  };
+
+  useEffect(() => {
+    if (!chatId) {
+      return;
+    }
+
+    const channelName = `chatwdata.${chatId}`;
+    console.log('Subscribing to channel:', channelName);
+
+    const channel = pusher.subscribe(channelName);
+    channel.bind('chatwdata_message', handleMessageReceived);
+    channel.bind('chatwdata_complete', handleComplete);
+    channel.bind('chatwdata_state', handleChatStateUpdated);
+    channel.bind('chatwdata_hints', handleSuggestions);
+    channel.bind('chatwdata_message_update', handleMessageUpdate);
+
+    return () => {
+      channel.unbind('chatwdata_message', handleMessageReceived);
+      channel.unbind('chatwdata_complete', handleComplete);
+      channel.unbind('chatwdata_hints', handleSuggestions);
+      channel.unbind('chatwdata_state', handleChatStateUpdated);
+      channel.unbind('chatwdata_message_update', handleMessageUpdate);
+      pusher.unsubscribe(channelName);
+    };
+  }, [chatId]);
+};

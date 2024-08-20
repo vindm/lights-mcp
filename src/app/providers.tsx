@@ -6,6 +6,7 @@ import { FlagProvider, type IMutableContext, type IToggle } from '@unleash/nextj
 import { Amplify } from 'aws-amplify';
 import React from 'react';
 import { AnalyticsProvider } from '#/packages/analytics';
+import { ChatWithDataProvider } from '#/src/components/ChatWithData/ChatWithDataContext';
 import amplifyConfig from '#/src/config/amplifyConfig';
 import { SessionProvider, SessionProviderProps } from '#/src/context/session/SessionContext';
 import { UserflowProvider } from '#/src/context/userflow';
@@ -62,7 +63,9 @@ export default function Providers(props: {
           <AnalyticsProvider writeKey={process.env.NEXT_PUBLIC_SEGMENT_WRITE_KEY}>
             <UserflowProvider enabled={Boolean(session?.workspaceId)}>
               <ToastifyProvider>
-                <ContentItemActionsProvider>{children}</ContentItemActionsProvider>
+                <ChatWithDataProvider>
+                  <ContentItemActionsProvider>{children}</ContentItemActionsProvider>
+                </ChatWithDataProvider>
               </ToastifyProvider>
             </UserflowProvider>
           </AnalyticsProvider>

@@ -24,6 +24,7 @@ export * from './Skeleton';
 export * from './Spinner';
 export * from './Switch';
 export * from './Tabs';
+export * from './TextArea';
 export * from './TextInput';
 export * from './Tooltip';
 export * from './Video';

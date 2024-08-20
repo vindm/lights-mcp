@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
+import { useChatWithDataContext } from '#/src/components/ChatWithData/hooks/useChatWithDataContext';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { LineChartWrapper } from '#/src/components/visualizations/LineChart/LineChartWrapper';
 import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
@@ -63,6 +64,14 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     selectedColumns: initialSelectedColumns,
     disableLoaderWithoutTable: disableScales || isWidget
   });
+
+  const { setVisualizationData } = useChatWithDataContext();
+
+  useEffect(() => {
+    if (data && !isLoading) {
+      setVisualizationData(data);
+    }
+  }, [data, isLoading, setVisualizationData]);
 
   const selectedVisualization = model.modelData.config.selectedVisualization;
   const { setChartType } = model;

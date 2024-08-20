@@ -1,0 +1,107 @@
+import { AnimatePresence, motion } from 'framer-motion';
+import React from 'react';
+import ReactMarkdown from 'react-markdown';
+import gfm from 'remark-gfm';
+import { Button, Skeleton, classNames } from '#/packages/ui';
+import { UiSize } from '#/packages/ui/src/types';
+import { mdComponents } from '#/src/components/ChatWithData/MessageMarkdown';
+
+export type ISuggestion = {
+  name: string;
+  icon: any;
+  command?: string;
+};
+
+interface SuggestionsProps {
+  size: UiSize;
+  title?: React.ReactNode;
+  onSelect: (command: string) => void;
+  suggestions: ISuggestion[];
+  isLoading?: boolean;
+}
+
+export const ChatSuggestions: React.FC<SuggestionsProps> = ({
+  size = 'md',
+  title,
+  onSelect,
+  suggestions
+}) => {
+  return (
+    <motion.div
+      className={classNames('flex flex-col gap-4', {
+        'gap-4': size === 'md',
+        'gap-2': size === 'sm'
+      })}
+      initial={{ translateY: '10%', opacity: 0 }}
+      animate={{ translateY: 0, opacity: 1, transition: { delay: 0.5, duration: 0.15 } }}
+      exit={{ translateY: '20%', opacity: 0, transition: { delay: 0 } }}
+    >
+      {typeof title === 'string' ? (
+        <h3 className={'text-center text-gray-500 text-sm'}>{title}</h3>
+      ) : (
+        title
+      )}
+      <div
+        className={classNames('flex flex-col items-center gap-2', {
+          'gap-2': size === 'md',
+          'gap-1': size === 'sm'
+        })}
+      >
+        <AnimatePresence>
+          {suggestions.map((suggestion, index) => (
+            <Suggestion
+              size={size}
+              key={suggestion.command || suggestion.name}
+              hint={suggestion.command || suggestion.name}
+              icon={suggestion.icon}
+              onSelect={onSelect}
+              initial={{ translateY: '10%', opacity: 0 }}
+              className={'max-w-[90%]'}
+              buttonClassName={'min-w-[330px]'}
+              animate={{
+                translateY: '0%',
+                opacity: 1,
+                transition: {
+                  ease: 'easeIn',
+                  delay: 0.65 + index * 0.2,
+                  duration: 0.35
+                }
+              }}
+            />
+          ))}
+        </AnimatePresence>
+      </div>
+    </motion.div>
+  );
+};
+
+export const Suggestion = (props: {
+  size?: UiSize;
+  hint: string;
+  icon?: any;
+  onSelect: (hint: string) => void;
+  className?: string;
+  buttonClassName?: string;
+}) => {
+  const { hint, icon, size = 'md', onSelect, buttonClassName, ...rest } = props;
+
+  return (
+    <motion.div key={hint} {...rest}>
+      <Button
+        size={'md'}
+        className={classNames(
+          'text-sm font-medium rounded-3xl px-4 py-1.5 text-black/80 whitespace-normal bg-primary-1 hover:bg-primary-2 border border-primary-2/30 hover:border-primary-2 break-words',
+          icon ? 'px-3.5 pr-5 py-3' : '',
+          buttonClassName
+        )}
+        onClick={() => onSelect(hint)}
+        icon={icon}
+        iconProps={{ className: 'text-primary-6/60 group-hover/button:text-primary-6' }}
+      >
+        <ReactMarkdown remarkPlugins={[gfm]} components={mdComponents}>
+          {hint}
+        </ReactMarkdown>
+      </Button>
+    </motion.div>
+  );
+};
