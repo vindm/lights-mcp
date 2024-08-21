@@ -1,6 +1,6 @@
 /* eslint-disable no-irregular-whitespace */
-import { GlobeAltIcon, LinkIcon, LockClosedIcon, UsersIcon } from '@heroicons/react/24/outline';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { GlobeAltIcon, LinkIcon, LockClosedIcon } from '@heroicons/react/24/outline';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import { Button, Dropdown, DropdownMenu } from '#/packages/ui';
 import { ButtonLoader } from '#/packages/ui/src/components/Button/ButtonLoader';
@@ -26,7 +26,6 @@ export const ShareReportButton: React.FC<ShareReportButtonProps> = ({ report }) 
   const analytics = useAnalytics();
   const publishReport = usePublishReportMutation(report?.id);
   const unpublishReport = useUnpublishReportMutation(report?.id);
-  const copyToClipboardButton = useRef<HTMLButtonElement>(null);
 
   const url = `${environmentConfig.domain}/${report?.publicKey}`;
   const currentUrl = `${environmentConfig.domain}/report/${report?.id}`;
@@ -57,7 +56,6 @@ export const ShareReportButton: React.FC<ShareReportButtonProps> = ({ report }) 
         publishReport.mutateAsync().then(({ publicKey, updatedAt }) => {
           fetch(`/api/og/${publicKey}/${updatedAt}`);
           analytics.track('contentItem.publish');
-          copyToClipboardButton?.current?.click();
         });
       } else if (action === ShareActions.UNPUBLISH && report?.published) {
         setCopied(false);
@@ -152,7 +150,7 @@ export const ShareReportButton: React.FC<ShareReportButtonProps> = ({ report }) 
         </div>
         <div className='flex flex-row gap-2 ml-auto mt-6'>
           <CopyToClipboard text={copyText} onCopy={handleCopy}>
-            <Button ref={copyToClipboardButton} size='md' color='secondary' icon={LinkIcon}>
+            <Button size='md' color='secondary' icon={LinkIcon}>
               {copied ? 'Copied!' : 'Copy link'}
             </Button>
           </CopyToClipboard>
