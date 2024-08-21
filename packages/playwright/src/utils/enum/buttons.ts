@@ -11,6 +11,7 @@ export const buttons = {
   Cancel: 'Cancel',
   CreateAccount: 'Create account',
   CreateWorkspace: 'Create workspace',
+  CopyLink: 'Copy link',
   // D
   Delete: 'Delete',
   // E
@@ -41,6 +42,7 @@ export const buttons = {
   Submit: 'Submit',
   SignOut: 'Sign out',
   Select: 'Select',
+  ShareReport: 'Share report',
   // T
   // U
   Unpublished: 'Unpublished',

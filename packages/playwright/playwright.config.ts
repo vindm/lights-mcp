@@ -7,6 +7,9 @@ export default defineConfig({
   retries: config.rerunTimes,
   workers: config.parallelExecutions,
   use: {
+    contextOptions: {
+      permissions: ['clipboard-read', 'clipboard-write'],
+    },
     actionTimeout: config.defaultActionTimeout,
     navigationTimeout: config.defaultNavigationTimeout,
     headless: config.headless,

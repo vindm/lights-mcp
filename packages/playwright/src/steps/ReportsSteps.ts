@@ -7,6 +7,7 @@ import { addFilterConditions } from '../utils/enum/addFilterConditions';
 import { addFilterType } from '../utils/enum/addFilterType';
 import { Logger } from '../utils/logger';
 import { loadingSpinnerValues } from '../utils/enum/loadingSpinnerValues';
+import { messages } from '../utils/enum/messages';
 
 export class ReportsSteps extends BaseSteps {
   private reportsPage: ReportsPage;
@@ -58,7 +59,7 @@ export class ReportsSteps extends BaseSteps {
       .click();
     await this.clickOnUIButton(buttons.Delete);
     await this.clickOnUIButton(buttons.Delete);
-    const locator = await this.page.locator(await this.reportsPage.getReportInTableLocatorNyName(reportName));
+    const locator = this.page.locator(await this.reportsPage.getReportInTableLocatorNyName(reportName));
     await locator.waitFor({ state: 'hidden', timeout: config.defaultActionTimeout });
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
   }
@@ -76,6 +77,7 @@ export class ReportsSteps extends BaseSteps {
       await this.page.locator(this.reportsPage.selectFilterTypeLocator)
         .click();
       await BaseSteps.waitForMiliseconds(500);
+      // todo: replace this
       await this.page.evaluate((xpath) => {
         const result = document.evaluate(xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
         const element = result.singleNodeValue as HTMLElement;
@@ -85,6 +87,8 @@ export class ReportsSteps extends BaseSteps {
           throw new Error(`Element with XPath ${xpath} not found`);
         }
       }, filterTypeLocator);
+      // todo: with this
+      // await this.enhancedClick(filterTypeLocator);
       await BaseSteps.waitForMiliseconds(500);
     }
     if (filterCondition !== addFilterConditions.Default) {
@@ -94,6 +98,7 @@ export class ReportsSteps extends BaseSteps {
       await this.page.locator(this.reportsPage.selectFilterConditionDroprownLocator)
         .click();
       await BaseSteps.waitForMiliseconds(500);
+      // todo: replace this
       await this.page.evaluate((xpath) => {
         const result = document.evaluate(xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
         const element = result.singleNodeValue as HTMLElement;
@@ -103,6 +108,8 @@ export class ReportsSteps extends BaseSteps {
           throw new Error(`Element with XPath ${xpath} not found`);
         }
       }, filterConditionLocator);
+      // todo: with this
+      // await this.enhancedClick(filterConditionLocator);
       await BaseSteps.waitForMiliseconds(500);
     }
     await BaseSteps.waitForMiliseconds(500);
@@ -118,6 +125,7 @@ export class ReportsSteps extends BaseSteps {
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
     await BaseSteps.waitForMiliseconds(500);  
     const deleteButtonLocator = await this.reportsPage.getDeleteFilterButtonLocatorByValue(filterType, filterCondition, filterValue);
+    // todo: replace this
     await this.page.evaluate((xpath) => {
       const result = document.evaluate(xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
       const element = result.singleNodeValue as HTMLElement;
@@ -127,6 +135,8 @@ export class ReportsSteps extends BaseSteps {
         throw new Error(`Element with XPath ${xpath} not found`);
       }
     }, deleteButtonLocator);
+    // todo: with this
+    // await this.enhancedClick(deleteButtonLocator);
     await BaseSteps.waitForMiliseconds(500);  
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
   }
@@ -140,6 +150,7 @@ export class ReportsSteps extends BaseSteps {
     await this.page.locator(dropdownLocator).hover();
     await this.page.locator(dropdownLocator).click();
     await BaseSteps.waitForMiliseconds(500);
+    // todo: replace this
     await this.page.evaluate((xpath) => {
       const result = document.evaluate(xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
       const element = result.singleNodeValue as HTMLElement;
@@ -149,8 +160,52 @@ export class ReportsSteps extends BaseSteps {
         throw new Error(`Element with XPath ${xpath} not found`);
       }
     }, accountItemLocator);
+    // todo: with this
+    // await this.enhancedClick(accountItemLocator);
     await BaseSteps.waitForMiliseconds(1000);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
+  }
+
+  async SwitchReportToPublicAndReturnLink(): Promise<string> {
+    Logger.log(`Switch active report to public`);
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
+    await this.clickOnUIButton(buttons.ShareReport);
+    const currentPrivacySetting = await this.page.locator(this.reportsPage.changeReportPrivacyButton).textContent();
+    if (currentPrivacySetting !== `${messages.Public}`) {
+        await this.page.click(this.reportsPage.changeReportPrivacyButton);
+        await this.page.click(this.reportsPage.switchReportToPublicButton);
+    }
+    await this.UIElementShouldBeDisplayed(buttons.CopyLink);
+    await BaseSteps.waitForMiliseconds(1000);
+    if (!(await this.page.isVisible(await this.basePage.getUiButtonLocator(buttons.CopyLink)))){
+      await this.clickOnUIButton(buttons.ShareReport);
+    }
+    await this.UIElementShouldBeDisplayed(messages.Public);
+    await this.clickOnUIButton(buttons.CopyLink);
+    const copiedLink = await this.page.evaluate(() => navigator.clipboard.readText());
+    Logger.log(`Copied link: ${copiedLink}`);
+    return copiedLink;
+  }
+
+  async SwitchReportToPrivateAndReturnLink(): Promise<string> {
+    Logger.log(`Switch active report to public`);
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
+    await this.clickOnUIButton(buttons.ShareReport);
+    const currentPrivacySetting = await this.page.locator(this.reportsPage.changeReportPrivacyButton).textContent();
+    if (currentPrivacySetting !== `${messages.Private}`) {
+        await this.page.click(this.reportsPage.changeReportPrivacyButton);
+        await this.page.click(this.reportsPage.switchReportToPrivateButton);
+    }
+    await this.UIElementShouldBeDisplayed(buttons.CopyLink);
+    await BaseSteps.waitForMiliseconds(1000);
+    if (!(await this.page.isVisible(await this.basePage.getUiButtonLocator(buttons.CopyLink)))){
+      await this.clickOnUIButton(buttons.ShareReport);
+    }
+    await this.UIElementShouldBeDisplayed(messages.Private);
+    await this.clickOnUIButton(buttons.CopyLink);
+    const copiedLink = await this.page.evaluate(() => navigator.clipboard.readText());
+    Logger.log(`Copied link: ${copiedLink}`);
+    return copiedLink;
   }
 
 

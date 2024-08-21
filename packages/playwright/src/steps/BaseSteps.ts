@@ -209,6 +209,7 @@ export class BaseSteps {
 
   async UIElementShouldBeDisplayed(elmentText: string, displayed = true) {
     Logger.log(`Verifying UI element with text '${elmentText}' should be displayed: ${displayed}`);
+    await BaseSteps.waitForMiliseconds(200);
     const timeout = config.defaultActionTimeout;
     const delay = 500;
     const locator = await this.basePage.getUiButtonLocator(elmentText);
@@ -217,6 +218,7 @@ export class BaseSteps {
       const isVisible = await this.page.isVisible(locator);
 
       if (isVisible === displayed) {
+        await BaseSteps.waitForMiliseconds(200);
         return;
       }
       await new Promise((resolve) => setTimeout(resolve, delay));
@@ -309,6 +311,10 @@ export class BaseSteps {
   }
 
   async goToUrl(url: string) {
+    if (url.includes('https://localhost:3000/')){
+      url = url.replace('https://localhost:3000/',  `${config.previewURL}`)
+      Logger.log(`Update url to ${url}`);
+    }
     Logger.log(`Navigating to URL '${url}'`);
     await this.page.goto(url);
   }
