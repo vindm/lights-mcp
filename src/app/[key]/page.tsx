@@ -46,7 +46,8 @@ export async function generateMetadata(
 
   return {
     title: [res?.item?.name, previousTitle].filter(Boolean).join(' | '),
-    openGraph: { images: `/api/og/${id}/${res?.item?.updatedAt}` }
+    description: undefined,
+    openGraph: { images: `https://app.superads.ai/api/og/${id}/${res?.item?.updatedAt}` }
   };
 }
 

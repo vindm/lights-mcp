@@ -74,9 +74,7 @@ test.describe('Reports Tests', () => {
       devReportsPublishUser.reportName,
       devReportsPublishUser.reportDescription
     );
-    await reportsSteps.clickOnUIButton(buttons.Unpublished);
-    await reportsSteps.clickOnUIButton(buttons.Publish);
-    const reportUrl = await reportsSteps.getPublishedReportUrl();
+    const reportUrl = await reportsSteps.SwitchReportToPublicAndReturnLink();
     await reportsSteps.goToUrl(reportUrl);
     await reportsSteps.shouldHaveH1Label(devReportsPublishUser.reportName);
     await reportsSteps.UIElementShouldBeDisplayed(devReportsPublishUser.reportDescription);
@@ -111,11 +109,8 @@ test.describe('Reports Tests', () => {
       devReportsPublishUser.reportName,
       devReportsPublishUser.reportDescription
     );
-    await reportsSteps.clickOnUIButton(buttons.Unpublished);
-    await reportsSteps.clickOnUIButton(buttons.Publish);
-    const reportUrl = await reportsSteps.getPublishedReportUrl();
-    await reportsSteps.clickOnUIButton(buttons.Unpublish);
-    await reportsSteps.UIElementShouldBeDisplayed(buttons.Unpublished);
+    const reportUrl = await reportsSteps.SwitchReportToPublicAndReturnLink();
+    await reportsSteps.SwitchReportToPrivateAndReturnLink();
     await reportsSteps.goToUrl(reportUrl);
     await reportsSteps.UIElementShouldBeDisplayed(errors.pageNotFound);
     await reportsSteps.goToUrl(config.previewURL);
@@ -163,9 +158,7 @@ test.describe('Reports Tests', () => {
       [reportPipes.clicks]: 3,
       [reportPipes.spend]: 3,
     })
-    await reportsSteps.clickOnUIButton(buttons.Unpublished);
-    await reportsSteps.clickOnUIButton(buttons.Publish);
-    const reportUrl = await reportsSteps.getPublishedReportUrl();
+    const reportUrl = await reportsSteps.SwitchReportToPublicAndReturnLink();
     await reportsSteps.goToUrl(reportUrl);
     await reportsSteps.shouldHaveH1Label(devReportsFilterUser.reportName);
     await reportsSteps.UIElementShouldBeDisplayed(devReportsFilterUser.reportDescription);
@@ -227,9 +220,7 @@ test.describe('Reports Tests', () => {
       [reportPipes.clicks]: 10,
       [reportPipes.spend]: 10,
     })
-    await reportsSteps.clickOnUIButton(buttons.Unpublished);
-    await reportsSteps.clickOnUIButton(buttons.Publish);
-    const reportUrl = await reportsSteps.getPublishedReportUrl();
+    const reportUrl = await reportsSteps.SwitchReportToPublicAndReturnLink();
     await reportsSteps.goToUrl(reportUrl);
     await reportsSteps.shouldHaveH1Label(devReportsFilterUser.reportName);
     await reportsSteps.UIElementShouldBeDisplayed(devReportsFilterUser.reportDescription);

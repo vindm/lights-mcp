@@ -1,8 +1,9 @@
-import { SparklesIcon } from '@heroicons/react/20/solid';
-import { ClipboardDocumentCheckIcon, ClipboardDocumentIcon } from '@heroicons/react/24/outline';
-import React, { useEffect, useState } from 'react';
+/* eslint-disable no-irregular-whitespace */
+import { GlobeAltIcon, LinkIcon, LockClosedIcon, UsersIcon } from '@heroicons/react/24/outline';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
-import { Button, Dropdown, TextInput, Tooltip } from '#/packages/ui';
+import { Button, Dropdown, DropdownMenu } from '#/packages/ui';
+import { ButtonLoader } from '#/packages/ui/src/components/Button/ButtonLoader';
 import { useAnalytics } from '#/src/app/analytics';
 import environmentConfig from '#/src/config/environmentConfig';
 import {
@@ -16,14 +17,24 @@ interface ShareReportButtonProps {
   className?: string;
 }
 
+enum ShareActions {
+  PUBLISH = 'publish',
+  UNPUBLISH = 'unpublish'
+}
+
 export const ShareReportButton: React.FC<ShareReportButtonProps> = ({ report }) => {
   const analytics = useAnalytics();
   const publishReport = usePublishReportMutation(report?.id);
   const unpublishReport = useUnpublishReportMutation(report?.id);
+  const copyToClipboardButton = useRef<HTMLButtonElement>(null);
 
-  const url = environmentConfig.domain + '/' + report?.publicKey;
+  const url = `${environmentConfig.domain}/${report?.publicKey}`;
+  const currentUrl = `${environmentConfig.domain}/report/${report?.id}`;
+  const finalUrl = report?.published ? url : currentUrl;
+  const copyText = finalUrl.startsWith('https://') ? finalUrl : `https://${finalUrl}`;
 
   const [copied, setCopied] = useState(false);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     if (copied) {
@@ -38,89 +49,115 @@ export const ShareReportButton: React.FC<ShareReportButtonProps> = ({ report }) 
     }
   }, [copied]);
 
+  const handleMenuClick = useCallback(
+    (action: ShareActions) => {
+      setOpen(false);
+
+      if (action === ShareActions.PUBLISH && !report?.published) {
+        publishReport.mutateAsync().then(({ publicKey, updatedAt }) => {
+          fetch(`/api/og/${publicKey}/${updatedAt}`);
+          analytics.track('contentItem.publish');
+          copyToClipboardButton?.current?.click();
+        });
+      } else if (action === ShareActions.UNPUBLISH && report?.published) {
+        setCopied(false);
+
+        unpublishReport.mutateAsync().then(() => {
+          analytics.track('contentItem.unpublish');
+        });
+      }
+    },
+    [analytics, publishReport, report?.published, unpublishReport]
+  );
+
+  const handleCopy = useCallback(() => {
+    if (report?.published) {
+      fetch(`/api/og/${report?.publicKey}/${report?.updatedAt}`);
+    }
+
+    setCopied(true);
+    analytics.track('contentItem.copyLink');
+  }, [analytics, report?.publicKey, report?.published, report?.updatedAt]);
+
+  const menuOptions = useMemo(
+    () => ({
+      private: {
+        id: 'private',
+        'data-test-id': 'share-option-private',
+        label: 'Restricted (only people in your workspace can view)',
+        icon: LockClosedIcon,
+        onClick: () => handleMenuClick(ShareActions.UNPUBLISH)
+      },
+      public: {
+        id: 'public',
+        'data-test-id': 'share-option-public',
+        label: 'Anyone with the link can view (no login needed)',
+        icon: GlobeAltIcon,
+        onClick: () => handleMenuClick(ShareActions.PUBLISH)
+      }
+    }),
+    [handleMenuClick]
+  );
+
+  const loader = <ButtonLoader className='text-black' />;
+
+  const isPublishing = publishReport.isPending || unpublishReport.isPending;
+  const currentMenuOption = report?.published ? menuOptions.public : menuOptions.private;
+
   return (
     <Dropdown
       size={'md'}
-      color={report?.published ? 'primary' : 'secondary'}
-      weight={report?.published ? 'solid' : 'outline'}
-      width={'400px'}
+      color={'secondary'}
+      weight={'outline'}
+      width={'467px'}
       placement={'bottom end'}
-      withChevron
-      label={report?.published ? 'Published' : 'Unpublished'}
+      icon={report?.published ? GlobeAltIcon : LockClosedIcon}
+      label={'Share report'}
       buttonProps={{ 'data-userflow-id': 'share-report' }}
+      tip={
+        report?.published
+          ? 'Anyone with the link can view this report (no login needed)'
+          : 'Only people in your workspace can view this report.'
+      }
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          setCopied(false);
+        }
+      }}
     >
-      {!report?.published && (
-        <div className='p-4 flex flex-col justify-start items-start'>
-          <h4 className={'font-semibold'}>Publish to web</h4>
-          <span className='text-sm mt-2 mb-4'>
-            Generate a link to easily share the report with colleagues for effortless access.
-          </span>
-          <Button
-            onClick={() =>
-              publishReport.mutateAsync().then(() => analytics.track('contentItem.publish'))
-            }
-            size='md'
-            color='secondary'
-            isLoading={publishReport.isPending}
+      <div className='p-4 flex flex-col justify-start items-start'>
+        <h4 className={'font-semibold'}>Share report</h4>
+        <span className='text-sm mt-2 mb-4'>
+          Share this report with members of your workspace, or create a public link that your team
+          or clients can access without login.
+        </span>
+        <div className='flex gap-2 flex-col w-full'>
+          <span className='text-xs font-semibold'>Who can view this report?</span>
+          <Dropdown
+            icon={isPublishing ? loader : currentMenuOption.icon}
+            label={currentMenuOption.label}
+            buttonClassName='font-normal text-xs bg-gray-100'
+            wFull
+            open={open}
+            onOpenChange={setOpen}
+            buttonProps={{ 'data-test-id': 'share-button' }}
           >
-            {publishReport.isPending ? 'Publishing...' : 'Publish'}
-          </Button>
-        </div>
-      )}
-      {report?.published && (
-        <div className='p-4'>
-          <div className='flex items-center justify-between gap-x-6'>
-            <span className='flex text-sm font-semibold gap-x-2 items-center'>
-              This report is live
-              <SparklesIcon className='inline-block h-5 w-5 -mt-2 text-primary-5' />
+            <DropdownMenu items={Object.values(menuOptions)} className='w-full' />
+          </Dropdown>
+          {report?.published ? (
+            <span className='text-[11px] text-gray-500'>
+              Any updates made will be reflected in the live version accessible via the shared URL.
             </span>
-          </div>
-
-          <div
-            className={'mt-3 flex items-center w-full relative'}
-            data-tooltip-id={'copy-report-link'}
-          >
-            <TextInput
-              side={'left'}
-              color={'neutral'}
-              value={url}
-              size={'small'}
-              className={'flex-1 truncate border-r-1 border-r-black'}
-              truncate
-            />
-            <CopyToClipboard
-              text={url}
-              onCopy={() => {
-                setCopied(true);
-                analytics.track('contentItem.copyLink');
-              }}
-            >
-              <Button
-                side={'right'}
-                size={'md'}
-                color={'secondary'}
-                className={'bg-neutral-3 border-neutral-3 text-black'}
-                clickArea
-                icon={copied ? ClipboardDocumentCheckIcon : ClipboardDocumentIcon}
-                onClick={() => publishReport.mutate()}
-              />
-            </CopyToClipboard>
-
-            <Tooltip id={'copy-report-link'} place={'bottom'} positionStrategy={'fixed'}>
-              {copied ? 'Copied!' : 'Copy link'}
-            </Tooltip>
-          </div>
-          <Button
-            className={'mt-3'}
-            onClick={() => unpublishReport.mutate()}
-            size='md'
-            color='default'
-            isLoading={unpublishReport.isPending}
-          >
-            {unpublishReport.isPending ? 'Unpublishing...' : 'Unpublish'}
-          </Button>
+          ) : null}
         </div>
-      )}
+        <div className='flex flex-row gap-2 ml-auto mt-6'>
+          <CopyToClipboard text={copyText} onCopy={handleCopy}>
+            <Button ref={copyToClipboardButton} size='md' color='secondary' icon={LinkIcon}>
+              {copied ? 'Copied!' : 'Copy link'}
+            </Button>
+          </CopyToClipboard>
+        </div>
+      </div>
     </Dropdown>
   );
 };

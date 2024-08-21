@@ -17,6 +17,7 @@ export type DropdownButtonProps = ButtonProps & {
   'data-tooltip-id'?: string;
   'data-tooltip-content'?: string;
   'data-userflow-id'?: string;
+  'data-test-id'?: string;
 };
 
 export const DropdownButton = React.forwardRef<HTMLButtonElement, DropdownButtonProps>(

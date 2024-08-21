@@ -1,3 +1,5 @@
 export const messages = {
   inviteFrom: 'Invite from ',
+  Public: 'Anyone with the link can view (no login needed)',
+  Private: 'Restricted (only people in your workspace can view)',
 };

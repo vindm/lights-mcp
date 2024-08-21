@@ -11,7 +11,6 @@ export class ReportsPage extends BasePage {
   public reportNameInputFieldLocator = 'input[placeholder="Untitled"]';
   public reportDescriptionInputFieldLocator = 'div[placeholder="Add description..."]';
   public publishedReportURLLocator = '[data-tooltip-id="copy-report-link"] input';
-  // public publishedReportURLLocator = '[data-testid="copy-report-link"]';
   public selectAdAccountDropdownLocator = '[data-testid="select-ad-account-dropdown"]';
   public datapickerDropdownLocator = '[data-testid="data-picker-dropdown"]';
   public groupByDropdownLocator = '[data-testid="select-breakdown-dropdown"]';
@@ -21,6 +20,9 @@ export class ReportsPage extends BasePage {
   public reachPipeLocator = '[data-group-key="reach"]';
   public clicksPipeLocator = '[data-group-key="clicks"]';
   public spendPipeLocator = '[data-group-key="spend"]';
+  public changeReportPrivacyButton = '[data-test-id="share-button"]';
+  public switchReportToPrivateButton = '[data-test-id="share-option-private"]';
+  public switchReportToPublicButton = '[data-test-id="share-option-public"]';
 
   // dynamic locators
 
