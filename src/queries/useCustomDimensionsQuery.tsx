@@ -66,6 +66,12 @@ export function useUpdateCustomBreakdownMutation() {
       data.workspaceId = workspaceId;
       data.expressions = data.expressions.map((it) => {
         it.type = data.breakdownType;
+        it.rule = {
+          ...it.rule,
+          conditions: it.rule.conditions || [],
+          operator: it.rule.operator || LOGICAL_OPERATOR.AND
+        };
+
         return it;
       });
 
