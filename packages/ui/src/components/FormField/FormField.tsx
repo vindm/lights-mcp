@@ -39,18 +39,18 @@ export const FormField: React.FC<FormFieldProps> = ({ Header = FormFieldHeader, 
 );
 
 type FormFieldHeaderProps = React.ComponentProps<'div'>;
-export const FormFieldHeader: React.FC<FormFieldHeaderProps> = (props) => (
+const FormFieldHeader: React.FC<FormFieldHeaderProps> = (props) => (
   <div
     {...props}
     className={classNames(props.className, 'flex gap-x-1.5 items-center justify-between')}
   />
 );
-export const FormFieldHeading: React.FC<FormFieldHeaderProps> = (props) => (
+const FormFieldHeading: React.FC<FormFieldHeaderProps> = (props) => (
   <div {...props} className={classNames(props.className, 'flex gap-x-1.5 items-center')} />
 );
 
 type FormFieldErrorProps = TextProps;
-export const FormFieldError: React.FC<FormFieldErrorProps> = (props) => (
+const FormFieldError: React.FC<FormFieldErrorProps> = (props) => (
   <Text
     slot='errorMessage'
     {...props}
@@ -59,7 +59,7 @@ export const FormFieldError: React.FC<FormFieldErrorProps> = (props) => (
 );
 
 type FormFieldLabelProps = LabelProps;
-export const FormFieldLabel: React.FC<FormFieldLabelProps> = (props) => (
+const FormFieldLabel: React.FC<FormFieldLabelProps> = (props) => (
   <Label
     {...props}
     className={classNames(

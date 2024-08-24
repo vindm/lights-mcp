@@ -1,16 +1,10 @@
 'use client';
+
 import React from 'react';
 import { Tab, TabList, Tabs } from '#/packages/ui';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 
-const PAGES = {
-  account: {
-    id: 'account',
-    path: '/account'
-  }
-};
-
-export default function Content(props) {
+const Content: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
     <div>
       <PageHeader title={'Settings'} />
@@ -21,7 +15,9 @@ export default function Content(props) {
           <Tab>Workspaces</Tab>
         </TabList>
       </Tabs>
-      {props.children}
+      {children}
     </div>
   );
-}
+};
+
+export default Content;
