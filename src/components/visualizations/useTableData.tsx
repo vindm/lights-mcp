@@ -51,6 +51,8 @@ export const useTableData = (props: {
       return;
     }
 
+    console.log(selectedRows);
+
     if (selectedRows) {
       lastResponseItems.current = selectedRows?.join(' | ');
       return;
