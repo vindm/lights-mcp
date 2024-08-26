@@ -3,7 +3,15 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
 
-export const useIsWaitingForReportUpdate = (props) => {
+type UseIsWaitingForReportUpdateProps = {
+  report: any;
+  modelData: any;
+  enabled: boolean;
+  isPublic: boolean;
+  onFiltersChange: (d: any) => void;
+};
+
+export const useIsWaitingForReportUpdate = (props: UseIsWaitingForReportUpdateProps) => {
   const { report, modelData, enabled, isPublic, onFiltersChange } = props;
 
   const lastUpdatedAt = useRef<number | undefined>(report?.updatedAt);

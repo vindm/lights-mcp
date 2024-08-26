@@ -1,0 +1,120 @@
+import { useQuery } from '@tanstack/react-query';
+import { renderHook } from '#/src/utils/test-utils/renderHook';
+import { useAdBreakdownResultQuery } from '..';
+import { useContentItemByPublicKeyQuery } from '../../useContentItemByPublicKeyQuery';
+import { useContentItemQuery } from '../../useContentItemQuery';
+import { useIsWaitingForReportUpdate } from '../useIsWaitingForReportUpdate';
+
+jest.mock('@tanstack/react-query', () => ({
+  ...jest.requireActual('@tanstack/react-query'),
+  useQuery: jest.fn()
+}));
+jest.mock('axios', () => ({
+  post: jest.fn(),
+  create: jest.fn()
+}));
+jest.mock('../../../queries/useContentItemQuery');
+jest.mock('../../../queries/useContentItemByPublicKeyQuery');
+jest.mock('../../../queries/useAdBreakdownResultQuery/useIsWaitingForReportUpdate');
+
+const mockUseQueryMock = useQuery as jest.Mock;
+const mockUseContentItemQueryMock = useContentItemQuery as jest.Mock;
+const mockUseContentItemByPublicKeyQueryMock = useContentItemByPublicKeyQuery as jest.Mock;
+const mockUseIsWaitingForReportUpdateMock = useIsWaitingForReportUpdate as jest.Mock;
+
+describe('useAdBreakdownResultQuery', () => {
+  afterEach(() => {
+    jest.resetAllMocks();
+  });
+
+  const model = {
+    id: 'test-id',
+    modelData: {
+      config: {
+        selectedVisualization: 'chart-type'
+      }
+    }
+  };
+
+  it('should fetch public report data', () => {
+    mockUseContentItemByPublicKeyQueryMock.mockReturnValue({ data: { item: 'public-report' } });
+    mockUseIsWaitingForReportUpdateMock.mockReturnValue({
+      needToWaitForReportUpdate: false,
+      isWaitingForReportUpdate: false
+    });
+    mockUseQueryMock.mockReturnValue({ data: 'query-data' });
+    mockUseContentItemQueryMock.mockReturnValue({ data: undefined });
+
+    const { result } = renderHook(() =>
+      // @ts-expect-error - we don't need to provide all properties
+      useAdBreakdownResultQuery(model, 'chart-type', { public: true, enabled: true })
+    );
+
+    expect(mockUseContentItemByPublicKeyQueryMock).toHaveBeenCalledWith('test-id');
+    expect(mockUseContentItemQueryMock).toHaveBeenCalledWith(undefined);
+    expect(result.current.data).toBe('query-data');
+  });
+
+  it('should fetch internal report data', () => {
+    mockUseContentItemQueryMock.mockReturnValue({ data: 'internal-report' });
+    mockUseIsWaitingForReportUpdateMock.mockReturnValue({
+      needToWaitForReportUpdate: false,
+      isWaitingForReportUpdate: false
+    });
+    mockUseQueryMock.mockReturnValue({ data: 'query-data' });
+    mockUseContentItemByPublicKeyQueryMock.mockReturnValue({ data: undefined });
+
+    const { result } = renderHook(() =>
+      // @ts-expect-error - we don't need to provide all properties
+      useAdBreakdownResultQuery(model, 'chart-type', { public: false, enabled: true })
+    );
+
+    expect(mockUseContentItemQueryMock).toHaveBeenCalledWith('test-id');
+    expect(mockUseContentItemByPublicKeyQueryMock).toHaveBeenCalledWith(undefined);
+    expect(result.current.data).toBe('query-data');
+  });
+
+  it('should handle waiting for report update', () => {
+    mockUseContentItemQueryMock.mockReturnValue({ data: 'internal-report' });
+    mockUseIsWaitingForReportUpdateMock.mockReturnValue({
+      needToWaitForReportUpdate: true,
+      isWaitingForReportUpdate: true
+    });
+    mockUseQueryMock.mockReturnValue({ data: 'query-data' });
+    mockUseContentItemByPublicKeyQueryMock.mockReturnValue({ data: undefined });
+
+    const { result } = renderHook(() =>
+      // @ts-expect-error - we don't need to provide all properties
+      useAdBreakdownResultQuery(model, 'chart-type', { public: false, enabled: true })
+    );
+
+    expect(result.current.isWaiting).toBe(true);
+  });
+
+  it('should keep previous data when specified', () => {
+    mockUseContentItemQueryMock.mockReturnValue({ data: 'internal-report' });
+    mockUseIsWaitingForReportUpdateMock.mockReturnValue({
+      needToWaitForReportUpdate: false,
+      isWaitingForReportUpdate: false
+    });
+    mockUseQueryMock
+      .mockReturnValueOnce({ data: 'old-data' })
+      .mockReturnValueOnce({ data: undefined });
+    mockUseContentItemByPublicKeyQueryMock.mockReturnValue({ data: undefined });
+
+    const { result, rerender } = renderHook(
+      ({ enabled }) =>
+        // @ts-expect-error - we don't need to provide all properties
+        useAdBreakdownResultQuery(model, 'chart-type', {
+          public: false,
+          enabled,
+          keepPreviousData: true
+        }),
+      { initialProps: { enabled: true } }
+    );
+
+    rerender({ enabled: false });
+
+    expect(result.current.data).toBe('old-data');
+  });
+});

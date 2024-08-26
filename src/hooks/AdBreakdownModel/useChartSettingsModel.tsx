@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { VisualizationConfig, visualizationsConfig } from '#/src/config/visualizationsConfig';
 import { getVisualizationAxisColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/getVisualizationAxisColumns';
 import { buildVisualizationConfig } from '#/src/hooks/AdBreakdownModel/visualization/config/buildVisualizationConfig';
@@ -18,16 +18,17 @@ import { ChartType } from '#/src/types/ChartType';
 
 export const useChartSettingsModel = (props: {
   selectedVisualization: ChartType;
-  visualization: AdBreakdownSpecsVisualization;
+  visualization?: AdBreakdownSpecsVisualization;
   modelFieldsMap?: ModelFieldsMap;
   setVisualizationConfig: AdBreakdownModel['setVisualizationConfig'];
 }): AdBreakdownChartSettingsModel => {
   const { visualization, selectedVisualization, modelFieldsMap, setVisualizationConfig } = props;
-  const { config = {} as AxisConfig, columns = [] } = visualization || {};
+  const { config = {}, columns = [] } = visualization || {};
 
   const vizConfig = visualizationsConfig[selectedVisualization] as VisualizationConfig;
 
   const yColumns = useMemo(() => getVisualizationAxisColumns(columns, AxisAssignment.Y), [columns]);
+
   const yKeyOptions = useMemo(
     () => createAxisKeyOptions(yColumns, modelFieldsMap, vizConfig.axes[AxisAssignment.Y].max),
     [yColumns, modelFieldsMap, vizConfig]
@@ -81,9 +82,10 @@ export const useChartSettingsModel = (props: {
     ) => {
       setVisualizationConfig(
         typeof visualizationConfig === 'function'
-          ? visualizationConfig(config)
+          ? // Suppressing error that config could be an empty object
+            visualizationConfig(config as AxisConfig)
           : {
-              ...config,
+              ...(config as AxisConfig),
               ...visualizationConfig
             }
       );
@@ -97,7 +99,7 @@ export const useChartSettingsModel = (props: {
       type: AxisAssignmentGroup,
       value: Partial<AxisConfig[AxisAssignment][AxisAssignmentGroup]>
     ) => {
-      const axisConfig = config[axis];
+      const axisConfig = (config as unknown as AxisConfig)[axis] || {};
       const { columns, keyOptions } = axesSettings[axis];
 
       const { keys = [], guidelines, ...restValue } = value;
@@ -177,7 +179,7 @@ export const useChartSettingsModel = (props: {
 
   return useMemo<AdBreakdownChartSettingsModel>(
     () => ({
-      modelValue: config,
+      modelValue: config as unknown as AxisConfig,
       axesSettings,
       config: vizConfig,
       handleAxisSettingsChange: handleAxisGroupConfigChange,
