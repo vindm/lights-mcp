@@ -19,7 +19,9 @@ export function useContentItemQuery(id?: ContentItem['id']): UseQueryResult<Cont
   const workspaceId = useSessionWorkspaceId();
 
   const initialData = workspaceId
-    ? queryClient.getQueryData(getContentItemsQueryKey(workspaceId))?.find((item) => item.id === id)
+    ? (queryClient.getQueryData(getContentItemsQueryKey(workspaceId)) as ContentItem[])?.find(
+        (item) => item.id === id
+      )
     : undefined;
 
   return useQuery<ContentItem, AxiosError, ContentItem, ContentItemQueryKey>({
@@ -27,6 +29,6 @@ export function useContentItemQuery(id?: ContentItem['id']): UseQueryResult<Cont
     queryFn: ({ queryKey }) => httpClient.get(getContentItemQueryUrl(queryKey[1])),
     enabled: Boolean(id),
     retry: defaultAxiosRetry,
-    initialData: initialData
+    initialData
   });
 }

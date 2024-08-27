@@ -1,6 +1,6 @@
 'use client';
 import { useQueryClient } from '@tanstack/react-query';
-import React, { useCallback } from 'react';
+import { useCallback, useContext } from 'react';
 import { SessionContext } from '#/src/context/session/SessionContext';
 import { getWorkspaceQueryKey, useWorkspaceQuery } from '#/src/queries/useWorkspaceQuery';
 import type { Workspace } from '#/src/types/Workspace';
@@ -10,8 +10,13 @@ const useWorkspace = (): [
   (workspace: Workspace | null) => void,
   boolean
 ] => {
-  const context = React.useContext(SessionContext);
+  const context = useContext(SessionContext);
   const queryClient = useQueryClient();
+
+  if (context === null) {
+    console.error('useWorkspace must be used within a SessionProvider');
+    throw new Error('useWorkspace must be used within a SessionProvider');
+  }
 
   const { workspaceId, setWorkspaceId } = context;
   const { data: workspace, isLoading } = useWorkspaceQuery(workspaceId);
@@ -24,22 +29,18 @@ const useWorkspace = (): [
     setWorkspaceId(workspace?.id || null);
   }, []);
 
-  if (context === null) {
-    throw new Error('useWorkspace must be used within a SessionProvider');
-  }
-
   return [workspace, setWorkspace, isLoading];
 };
 
-export const useWorkspaceId = (): Workspace['id'] => {
-  const contextId: Workspace['id'] = useSessionWorkspaceId();
-  const workspaceId: Workspace['id'] = useWorkspace()[0]?.id;
+export const useWorkspaceId = (): Workspace['id'] | null => {
+  const contextId: Workspace['id'] | null = useSessionWorkspaceId();
+  const workspaceId: Workspace['id'] | undefined = useWorkspace()[0]?.id;
 
   return workspaceId || contextId;
 };
 
 export const useSessionWorkspaceId = () => {
-  const context = React.useContext(SessionContext);
+  const context = useContext(SessionContext);
 
   const { workspaceId } = context;
 

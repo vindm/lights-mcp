@@ -6,5 +6,9 @@ export const useWorkspaceAdsAccount = (
 ): AdsAccount | undefined => {
   const [workspace] = useWorkspace();
 
-  return adsAccountId && workspace?.adsAccount?.find((acc) => acc.id === adsAccountId);
+  if (!adsAccountId) {
+    return undefined;
+  }
+
+  return workspace?.adsAccount?.find((acc) => acc.id === adsAccountId);
 };

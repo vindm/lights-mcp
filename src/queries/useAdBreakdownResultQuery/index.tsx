@@ -30,7 +30,10 @@ export function useAdBreakdownResultQuery(
     refetchInterval?: number;
     refetchOnWindowFocus?: boolean;
   }
-): UseQueryResult<AdBreakdownResult> & { isWaiting: boolean } {
+): UseQueryResult<AdBreakdownResult | undefined, AxiosError<unknown, any>> & {
+  isWaiting: boolean;
+  isNew: boolean;
+} {
   const { id, modelData } = model;
   const { selectedVisualization } = modelData.config;
 
@@ -49,8 +52,8 @@ export function useAdBreakdownResultQuery(
   const { needToWaitForReportUpdate, isWaitingForReportUpdate } = useIsWaitingForReportUpdate({
     report,
     modelData,
-    enabled: opts?.enabled,
-    isPublic: opts?.public,
+    enabled: Boolean(opts?.enabled),
+    isPublic: Boolean(opts?.public),
     onFiltersChange: useCallback(() => {
       setIsFiltersApplying(true);
     }, [])
@@ -116,6 +119,7 @@ export function useAdBreakdownResultQuery(
 
   useQueryResultPusher(query.data?.workflowId, enabled ? queryKey : undefined);
 
+  // @ts-expect-error - isLoadingError type mismatch
   return {
     ...query,
     data: query.data || (opts?.keepPreviousData ? lastData.current : undefined),

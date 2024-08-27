@@ -1,5 +1,4 @@
 import React from 'react';
-import { firstLetterUp } from '#/packages/ui';
 import { MetricLabel } from '#/src/components/metrics/MetricsList';
 import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
