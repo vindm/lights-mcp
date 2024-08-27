@@ -128,7 +128,7 @@ export const ShareReportButton: React.FC<ShareReportButtonProps> = ({ report }) 
       <div className='p-4 flex flex-col justify-start items-start'>
         <h4 className={'font-semibold'}>Share report</h4>
         <span className='text-sm mt-2 mb-4'>
-          Share this report with members of your workspace, or create a public link that your team
+          Share this report with members of your workspace, or create a private link that your team
           or clients can access without login.
         </span>
         <div className='flex gap-2 flex-col w-full'>
