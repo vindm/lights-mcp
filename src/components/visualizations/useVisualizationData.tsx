@@ -114,6 +114,26 @@ export const useVisualizationData = (props: IUseVisualizationDataProps): IVisual
 
   const prevDataRef = useRef<AdBreakdownResult | undefined>(initialData);
 
+  // console.log('state.visualization.columns', state.visualization?.columns);
+  // console.log('model.modelData.columns', model.modelData.columns);
+  // console.log(
+  //   'do they match?1',
+  //   state.visualization?.columns.every((c) =>
+  //     model.modelData.columns.some((cc) => cc.propertyName === c.propertyName)
+  //   )
+  // );
+
+  // console.log('state.selectedRows', state.selectedRows);
+  // console.log('initialData.results', initialData?.result);
+  // console.log(
+  //   'do they match?2',
+  //   state.selectedRows?.every((key) =>
+  //     initialData?.result?.some((d) => d[state.loadedBreakdown] === key)
+  //   )
+  // );
+
+  // console.log('state.loadedBreakdown', state.loadedBreakdown);
+
   const canUseTableData = useMemo(
     () =>
       state.visualization?.columns.every((c) =>
@@ -131,6 +151,8 @@ export const useVisualizationData = (props: IUseVisualizationDataProps): IVisual
     ]
   );
 
+  console.log('canUseTableData', canUseTableData);
+
   const {
     data: loadedData,
     isLoading: isDataLoading,
@@ -141,6 +163,8 @@ export const useVisualizationData = (props: IUseVisualizationDataProps): IVisual
     refetchInterval: !prevDataRef.current || prevDataRef.current.completed ? undefined : 10000,
     public: publicMode
   });
+
+  console.log('loadedData', loadedData);
   const [isProcessing, setIsProcessing] = useState<boolean>(!disabled && !loadedData);
 
   const isFinalLoading = enabled ? isDataLoading : isInitialLoading;
