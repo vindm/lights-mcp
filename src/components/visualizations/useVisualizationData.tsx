@@ -114,32 +114,13 @@ export const useVisualizationData = (props: IUseVisualizationDataProps): IVisual
 
   const prevDataRef = useRef<AdBreakdownResult | undefined>(initialData);
 
-  // console.log('state.visualization.columns', state.visualization?.columns);
-  // console.log('model.modelData.columns', model.modelData.columns);
-  // console.log(
-  //   'do they match?1',
-  //   state.visualization?.columns.every((c) =>
-  //     model.modelData.columns.some((cc) => cc.propertyName === c.propertyName)
-  //   )
-  // );
-
-  // console.log('state.selectedRows', state.selectedRows);
-  // console.log('initialData.results', initialData?.result);
-  // console.log(
-  //   'do they match?2',
-  //   state.selectedRows?.every((key) =>
-  //     initialData?.result?.some((d) => d[state.loadedBreakdown] === key)
-  //   )
-  // );
-
-  // console.log('state.loadedBreakdown', state.loadedBreakdown);
-
-  const canUseTableData = useMemo(
+  const needToLoadData = useMemo(
     () =>
-      state.visualization?.columns.every((c) =>
+      !initialData ||
+      !state.visualization?.columns.every((c) =>
         model.modelData.columns.some((cc) => cc.propertyName === c.propertyName)
-      ) &&
-      state.selectedRows?.every((key) =>
+      ) ||
+      !state.selectedRows?.every((key) =>
         initialData?.result?.some((d) => d[state.loadedBreakdown] === key)
       ),
     [
@@ -151,20 +132,17 @@ export const useVisualizationData = (props: IUseVisualizationDataProps): IVisual
     ]
   );
 
-  console.log('canUseTableData', canUseTableData);
-
   const {
     data: loadedData,
     isLoading: isDataLoading,
     isError,
     isWaiting
   } = useAdBreakdownResultQuery(model, type, {
-    enabled: Boolean(enabled && !canUseTableData),
+    enabled: Boolean(enabled && needToLoadData),
     refetchInterval: !prevDataRef.current || prevDataRef.current.completed ? undefined : 10000,
     public: publicMode
   });
 
-  console.log('loadedData', loadedData);
   const [isProcessing, setIsProcessing] = useState<boolean>(!disabled && !loadedData);
 
   const isFinalLoading = enabled ? isDataLoading : isInitialLoading;
@@ -197,9 +175,7 @@ export const useVisualizationData = (props: IUseVisualizationDataProps): IVisual
     modelFieldsMap
   });
 
-  useEffect(() => {
-    const data = loadedData;
-
+  const updateState = (data) => {
     if (!data) {
       return;
     }
@@ -225,39 +201,23 @@ export const useVisualizationData = (props: IUseVisualizationDataProps): IVisual
       );
       setIsProcessing(false);
     }
-  }, [loadedData, type, disabled, isFinalLoading, initialSelectedColumns]);
+  };
 
+  // update state once loaded data is ready
   useEffect(() => {
-    const data = initialData;
-
-    if (!data || !canUseTableData) {
-      return;
+    if (needToLoadData && loadedData) {
+      updateState(loadedData);
     }
+  }, [loadedData, needToLoadData, type, disabled, isFinalLoading, initialSelectedColumns]);
 
-    setIsProcessing(!disabled);
-
-    if (data?.result && !isFinalLoading) {
-      const state = getState(model, type);
-
-      prevDataRef.current = data;
-
-      setState(state);
-      setSelectedColumns(initialSelectedColumns);
-
-      setData(
-        (state.selectedRows
-          ? data?.result.filter((datum) =>
-              state.loadedBreakdown
-                ? state.selectedRows?.includes(datum[state.loadedBreakdown])
-                : false
-            )
-          : data?.result) || EMPTY_DATA
-      );
-      setIsProcessing(false);
+  // update state once initial data is ready
+  useEffect(() => {
+    if (initialData && !needToLoadData) {
+      updateState(initialData);
     }
   }, [
     initialData,
-    canUseTableData,
+    needToLoadData,
     type,
     model.modelData,
     disabled,

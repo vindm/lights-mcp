@@ -68,8 +68,7 @@ describe('useVisualizationData', () => {
     );
   });
 
-  // TODO: To fix
-  it('should set data to initialData when initialData is passed & canUseTableData is true', () => {
+  it('should reuse table data when initialData is passed & canUseTableData is true', () => {
     const mockInitialData = { result: mockAdBreakdownResultQueryRes.result };
     const mockLoadedData = { result: [{ id: '2', name: 'Loaded Test' }] };
 
@@ -86,12 +85,18 @@ describe('useVisualizationData', () => {
       useVisualizationData({ ...mockProps, data: mockInitialData })
     );
 
-    // Check if data is equal to initialData
-    expect(result.current.data).toEqual(mockInitialData.result);
+    // Check if initialData is used
+    expect(result.current.data).toEqual(
+      // @todo add tests for loadedBreakdown & selectedRows used to filter data
+      mockInitialData.result.filter((datum) =>
+        result.current.loadedBreakdown
+          ? result.current.selectedRows?.includes(datum[result.current.loadedBreakdown])
+          : false
+      )
+    );
   });
 
-  // TODO: To fix
-  it('should set data to loadedData when initialData is passed & canUseTableData is false', () => {
+  it('should load chart data when initialData is passed & canUseTableData is false', () => {
     const mockInitialData = { result: mockAdBreakdownResultQueryRes.result };
     const mockLoadedData = { result: [{ id: '2', name: 'Loaded Test' }] };
 
@@ -110,12 +115,8 @@ describe('useVisualizationData', () => {
         ...mockProps.model.modelData,
         config: {
           ...mockProps.model.modelData.config,
-          selectedRows: [
-            'MadeForXMarble_Static_BoFu_Illustration_Serious_AIC_FCreativeLeader',
-            'SpeakersDate',
-            'NewAds_Free',
-            'UGC_Kyle'
-          ]
+          breakdown: 'id',
+          selectedRows: ['2']
         }
       }
     };
@@ -125,11 +126,10 @@ describe('useVisualizationData', () => {
       useVisualizationData({ ...mockProps, data: mockInitialData, model: mockModel })
     );
 
-    // Check if data is equal to loadedData
+    // Check if loadedData is used
     expect(result.current.data).toEqual(mockLoadedData.result);
   });
 
-  // TODO: To fix
   it('should set data to loadedData when initialData is undefined & canUseTableData is false', () => {
     const mockLoadedData = { result: [{ id: '2', name: 'Loaded Test' }] };
 
@@ -141,9 +141,25 @@ describe('useVisualizationData', () => {
       isWaiting: false
     });
 
-    const { result } = renderHook(() => useVisualizationData({ ...mockProps, data: undefined }));
+    // Mock a scenario where canUseTableData would be false
+    const mockModel = {
+      ...mockProps.model,
+      modelData: {
+        ...mockProps.model.modelData,
+        config: {
+          ...mockProps.model.modelData.config,
+          breakdown: 'id',
+          selectedRows: ['2']
+        }
+      }
+    };
 
-    // Check if data is equal to loadedData
+    const { result } = renderHook(() =>
+      // @ts-expect-error - mock
+      useVisualizationData({ ...mockProps, model: mockModel })
+    );
+
+    // Check if loadedData is used
     expect(result.current.data).toEqual(mockLoadedData.result);
   });
 });
