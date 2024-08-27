@@ -52,14 +52,16 @@ export const DimensionForm: React.FC<DimensionFormProps> = (props) => {
     handleSubmit,
     setValue,
     watch,
-    formState: { errors, isSubmitting }
+    formState: { errors, isSubmitting, isDirty }
   } = useForm<Partial<CustomDimension>>({
     values: value,
     defaultValues: {
       name: '',
       description: '',
       breakdownType: CustomDimensionType.GROUP_EXPRESSION,
-      expressions: [defaultFilterExpression, defaultFilterExpression]
+      expressions: value?.expressions?.length
+        ? value.expressions
+        : [defaultFilterExpression, defaultFilterExpression]
     }
   });
 
@@ -210,6 +212,7 @@ export const DimensionForm: React.FC<DimensionFormProps> = (props) => {
           color='secondary'
           isLoading={isSubmitting}
           className={'mt-2'}
+          isDisabled={!isDirty}
         >
           {mode === 'create' && (isSubmitting ? 'Creating...' : 'Create dimension')}
           {mode === 'edit' && (isSubmitting ? 'Saving...' : 'Save dimension')}

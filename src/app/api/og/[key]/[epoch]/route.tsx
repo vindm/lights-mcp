@@ -3,8 +3,9 @@ import { ImageResponse } from 'next/og';
 import { NextRequest, NextResponse } from 'next/server';
 import { CreatedWithSuperads } from '#/src/api/openGraphImage/CreatedWithSuperads';
 import { SCR_HEIGHT, SCR_WIDTH, screenshotURL } from '#/src/api/openGraphImage/screenshotURL';
+import environmentConfig from '#/src/config/environmentConfig';
 
-const BASE_URL = 'https://superads-feat-og-image.superside.dev';
+const BASE_URL = 'https://' + environmentConfig.domain;
 
 const analytics = new Analytics({
   writeKey: process.env.NEXT_PUBLIC_SEGMENT_WRITE_KEY || 'NO_KEY',

@@ -20,6 +20,7 @@ const getKeys = (
 
   return finalKeys?.filter((key) => !usedKeys?.includes(key)) || [];
 };
+
 export const buildVisualizationConfig = <T extends AxisConfig[AxisAssignment]>(props: {
   axis?: AxisAssignment;
   columns: AdBreakdownSpecsColumn[];

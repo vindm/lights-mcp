@@ -24,7 +24,7 @@ type VisualizationState = {
   loadedBreakdown: Breakdown | null;
   includeThumbnail: boolean;
   selectedRows?: string[];
-  visualization: AdBreakdownSpecsVisualization;
+  visualization?: AdBreakdownSpecsVisualization;
   selectedColumns?: AdBreakdownSpecsColumn['propertyName'][];
   xAxisColumns?: AdBreakdownSpecsColumn['propertyName'][];
   yAxisColumns?: AdBreakdownSpecsColumn['propertyName'][];
@@ -79,18 +79,21 @@ export interface IVisualizationData extends VisualizationState {
   isLoading: boolean;
   isProcessing: boolean;
   showPlaceholder: boolean;
-  selectedColumns: UseSelectedColumnsState[0];
+  selectedColumns?: UseSelectedColumnsState[0];
 }
 
-export const useVisualizationData = (props: {
+export interface IUseVisualizationDataProps {
+  enabled?: boolean;
   data?: AdBreakdownResult;
+  isDataLoading?: boolean;
+  selectedColumns?: AdBreakdownSpecsColumn['propertyName'][];
   model: AdBreakdownModel;
   type?: ChartType;
-  publicMode?: boolean;
+  publicMode: boolean;
   disabled?: boolean;
-  enabled?: boolean;
-  selectedColumns: UseSelectedColumnsState[0];
-}): IVisualizationData => {
+}
+
+export const useVisualizationData = (props: IUseVisualizationDataProps): IVisualizationData => {
   const {
     enabled = true,
     data: initialData,
@@ -139,7 +142,11 @@ export const useVisualizationData = (props: {
           ...prev,
           visualization: {
             ...prev.visualization,
-            config: typeof config === 'function' ? config(prev.visualization?.config || {}) : config
+            columns: prev.visualization?.columns || [],
+            config:
+              typeof config === 'function'
+                ? (config as unknown as any)(prev.visualization?.config || {})
+                : config
           }
         }));
         startTransition(() => model.setVisualizationConfig(config));
@@ -168,7 +175,9 @@ export const useVisualizationData = (props: {
       setData(
         (state.selectedRows
           ? data?.result.filter((datum) =>
-              state.selectedRows.includes(datum[state.loadedBreakdown])
+              state.loadedBreakdown
+                ? state.selectedRows?.includes(datum[state.loadedBreakdown])
+                : false
             )
           : data?.result) || EMPTY_DATA
       );
@@ -195,28 +204,15 @@ export const useVisualizationData = (props: {
       setData(
         (state.selectedRows
           ? data?.result.filter((datum) =>
-              state.selectedRows.includes(datum[state.loadedBreakdown])
+              state.loadedBreakdown
+                ? state.selectedRows?.includes(datum[state.loadedBreakdown])
+                : false
             )
           : data?.result) || EMPTY_DATA
       );
       setIsProcessing(false);
     }
   }, [initialData, type, model.modelData, disabled, isFinalLoading, initialSelectedColumns]);
-
-  // console.log('\n --> Visualization State', {
-  //   ...state,
-  //   selectedColumns,
-  //   data,
-  //   isError,
-  //   isEmpty,
-  //   isEmptyFiltered,
-  //   showPlaceholder,
-  //   isProcessing,
-  //   isLoading: isFinalLoading || isWaiting,
-  //   adsAccount,
-  //   adsAccountId: adsAccount?.id,
-  //   settingsModel
-  // });
 
   return {
     ...state,

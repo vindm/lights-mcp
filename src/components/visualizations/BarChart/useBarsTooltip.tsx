@@ -18,8 +18,14 @@ export const useBarsTooltip = (props) => {
     tooltipOpen: false
   });
 
+  const isTouchDevice = useRef(
+    typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
+  ).current;
+
   const handleBarsPointerMove = useCallback(
     (event: React.PointerEvent) => {
+      if (isTouchDevice) return;
+
       const tooltipLeft = 'clientX' in event ? event.clientX : 0;
       const tooltipTop = 'clientY' in event ? event.clientY : 0;
 
@@ -52,6 +58,8 @@ export const useBarsTooltip = (props) => {
   );
 
   const handlePointerLeave = useCallback(() => {
+    if (isTouchDevice) return;
+
     hideTooltip();
     setFocusedXAxisKey(null);
     setFocusedSeriesAxisKey(null);

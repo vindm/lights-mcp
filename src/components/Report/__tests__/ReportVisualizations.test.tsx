@@ -13,6 +13,22 @@ jest.mock('../../visualizations/useTableData');
 jest.mock('../../visualizations/useVisualizationData');
 jest.mock('../../visualizations/BarChart/series/useBarGroups.tsx');
 
+beforeAll(() => {
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: jest.fn().mockImplementation((query) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: jest.fn(),
+      removeListener: jest.fn(),
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+      dispatchEvent: jest.fn()
+    }))
+  });
+});
+
 describe('ReportVisualizations', () => {
   const mockUseTableData = useTableData as jest.Mock;
   const mockUseVisualizationData = useVisualizationData as jest.Mock;
