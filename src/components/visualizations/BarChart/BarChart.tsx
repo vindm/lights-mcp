@@ -16,7 +16,7 @@ export const BarChart = (
     data: initialData,
     isDataEmpty,
     isDataError,
-    isDataLoading: isInitialDataLoading,
+    isDataLoading,
     isDataSyncCompleted,
     dataSyncPercentage,
     countAdId,
@@ -48,11 +48,10 @@ export const BarChart = (
     settingsModel,
     adsAccountId
   } = useVisualizationData({
-    data: initialData,
-    isDataLoading: isInitialDataLoading,
     model,
     publicMode,
-    enabled: false,
+    data: initialData,
+    isDataLoading,
     disabled: isDataEmpty || isDataError,
     selectedColumns: initialSelectedColumns
   });

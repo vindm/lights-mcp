@@ -24,6 +24,7 @@ export const GalleryChart = (
     width,
     height,
     publicMode,
+    data: initialData,
     isDataError,
     isDataEmpty,
     isDataLoading,
@@ -53,7 +54,8 @@ export const GalleryChart = (
     adsAccountId,
     settingsModel
   } = useVisualizationData({
-    // data: initialData,
+    data: initialData,
+    isDataLoading: isDataLoading,
     model,
     publicMode,
     disabled: isDataEmpty || isDataError,

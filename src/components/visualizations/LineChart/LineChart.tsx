@@ -18,6 +18,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     countAdId,
     stacked,
     publicMode,
+    data: initialData,
     isDataEmpty,
     isDataError,
     isDataLoading,
@@ -49,6 +50,8 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
   } = useVisualizationData({
     model,
     publicMode,
+    data: initialData,
+    isDataLoading: isDataLoading,
     disabled: !isDataLoading && (isDataEmpty || isDataError),
     selectedColumns: initialSelectedColumns
   });
@@ -59,6 +62,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
   const xColumn = visualization.columns.find(
     (column) => column.propertyName === xAxisColumns?.[0]
   ) as AdBreakdownSpecsColumn;
+
   const timeBucket = xColumn?.timeBucket;
 
   const handleTimeBucketChange = useCallback(

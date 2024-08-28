@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { UseSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
 import { useChartSettingsModel } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
 import { getLimitedVisualizationConfigColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/getVisualizationAxisColumns';
@@ -95,14 +95,14 @@ export interface IUseVisualizationDataProps {
 
 export const useVisualizationData = (props: IUseVisualizationDataProps): IVisualizationData => {
   const {
-    enabled = true,
-    data: initialData,
-    isDataLoading: isInitialLoading = !enabled && !initialData,
-    selectedColumns: initialSelectedColumns,
     model,
     type = model.modelData.config.selectedVisualization,
     publicMode,
-    disabled = false
+    enabled = true,
+    disabled = false,
+    data: initialData,
+    isDataLoading: isInitialLoading = !enabled && !initialData,
+    selectedColumns: initialSelectedColumns
   } = props;
 
   const [state, setState] = useState<VisualizationState>(() => getState(model, type));
@@ -114,16 +114,35 @@ export const useVisualizationData = (props: IUseVisualizationDataProps): IVisual
 
   const prevDataRef = useRef<AdBreakdownResult | undefined>(initialData);
 
+  const needToLoadData = useMemo(
+    () =>
+      !initialData ||
+      !state.visualization?.columns.every((c) =>
+        model.modelData.columns.some((cc) => cc.propertyName === c.propertyName)
+      ) ||
+      !state.selectedRows?.every((key) =>
+        initialData?.result?.some((d) => d[state.loadedBreakdown] === key)
+      ),
+    [
+      initialData,
+      state.visualization?.columns,
+      state.selectedRows,
+      state.loadedBreakdown,
+      model.modelData.columns
+    ]
+  );
+
   const {
     data: loadedData,
     isLoading: isDataLoading,
     isError,
     isWaiting
   } = useAdBreakdownResultQuery(model, type, {
-    enabled: Boolean(enabled),
+    enabled: Boolean(enabled && needToLoadData),
     refetchInterval: !prevDataRef.current || prevDataRef.current.completed ? undefined : 10000,
     public: publicMode
   });
+
   const [isProcessing, setIsProcessing] = useState<boolean>(!disabled && !loadedData);
 
   const isFinalLoading = enabled ? isDataLoading : isInitialLoading;
@@ -156,9 +175,7 @@ export const useVisualizationData = (props: IUseVisualizationDataProps): IVisual
     modelFieldsMap
   });
 
-  useEffect(() => {
-    const data = loadedData;
-
+  const updateState = (data) => {
     if (!data) {
       return;
     }
@@ -172,6 +189,7 @@ export const useVisualizationData = (props: IUseVisualizationDataProps): IVisual
 
       setState(state);
       setSelectedColumns(initialSelectedColumns);
+
       setData(
         (state.selectedRows
           ? data?.result.filter((datum) =>
@@ -183,36 +201,29 @@ export const useVisualizationData = (props: IUseVisualizationDataProps): IVisual
       );
       setIsProcessing(false);
     }
-  }, [loadedData, type, disabled, isFinalLoading, initialSelectedColumns]);
+  };
 
+  // update state once loaded data is ready
   useEffect(() => {
-    const data = initialData;
-
-    if (!data) {
-      return;
+    if (needToLoadData && loadedData) {
+      updateState(loadedData);
     }
+  }, [loadedData, needToLoadData, type, disabled, isFinalLoading, initialSelectedColumns]);
 
-    setIsProcessing(!disabled);
-
-    if (data?.result && !isFinalLoading) {
-      const state = getState(model, type);
-
-      prevDataRef.current = data;
-
-      setState(state);
-      setSelectedColumns(initialSelectedColumns);
-      setData(
-        (state.selectedRows
-          ? data?.result.filter((datum) =>
-              state.loadedBreakdown
-                ? state.selectedRows?.includes(datum[state.loadedBreakdown])
-                : false
-            )
-          : data?.result) || EMPTY_DATA
-      );
-      setIsProcessing(false);
+  // update state once initial data is ready
+  useEffect(() => {
+    if (initialData && !needToLoadData) {
+      updateState(initialData);
     }
-  }, [initialData, type, model.modelData, disabled, isFinalLoading, initialSelectedColumns]);
+  }, [
+    initialData,
+    needToLoadData,
+    type,
+    model.modelData,
+    disabled,
+    isFinalLoading,
+    initialSelectedColumns
+  ]);
 
   return {
     ...state,

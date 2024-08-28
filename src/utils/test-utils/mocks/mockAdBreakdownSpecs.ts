@@ -230,8 +230,6 @@ export const mockInitiatedAdBreakdownSpecs: AdBreakdownSpecs = {
       'UGC_Kyle',
       'Static',
       'DonutBribery_Video_BoFu_Video_Comedy_AddCapacity_AICVersion',
-      'SelfieStatue_AIC',
-      'AnimalPlanet_Video_BoFu_Commercial_Comedy_Efficiency_NA',
       'MartyEnhancedHimself_Video_BoFu_Video_Comedy_AIC_NA',
       'Static_V6_Testimonial',
       'CreativeBottleneckBlues_SongPreview'
