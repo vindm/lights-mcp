@@ -41,3 +41,7 @@ E2E Test:
 
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_COMMIT_REF_SLUG !~ /^(main)$/'
+      changes:
+        - src/**/*
+        - packages/**/*
+        - yarn.lock
