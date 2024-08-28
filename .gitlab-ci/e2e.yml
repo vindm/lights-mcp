@@ -1,7 +1,8 @@
 E2E Test:
   stage: e2e_test
   image: mcr.microsoft.com/playwright:v1.45.2-jammy
-  needs: ["deploy_preview"]
+  needs:
+    - deploy_preview
   retry: 2
 
   script:
@@ -39,3 +40,7 @@ E2E Test:
 
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_COMMIT_REF_SLUG !~ /^(main)$/'
+      changes:
+        - src/**/*
+        - packages/**/*
+        - yarn.lock
