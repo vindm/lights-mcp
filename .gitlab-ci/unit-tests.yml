@@ -22,8 +22,11 @@ Unit tests:
     key: ${CI_COMMIT_REF_SLUG}
     paths:
       - .yarn/
+      - coverage/
 
   artifacts:
+    paths:
+      - coverage/
     when: always
     reports:
       junit:

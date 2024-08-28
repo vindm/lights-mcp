@@ -12,3 +12,4 @@ include:
   - .gitlab-ci/vercel.yml
   - .gitlab-ci/e2e.yml
   - .gitlab-ci/chromatic.yml
+  - .gitlab-ci/pages.yml
