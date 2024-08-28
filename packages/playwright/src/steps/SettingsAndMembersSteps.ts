@@ -152,8 +152,8 @@ export class SettingsAndMembersSteps extends BaseSteps {
     Logger.log(`Click on ${button} for ${adDataSource} ad data source row`);
     const buttonLocator = `${await this.settingsAndMembersPage.getAdDataSourseRowLocatorByType(adDataSource)}//div//*[contains(text(),"${button}")]`;
     const [newPage] = await Promise.all([
-      this.page.context().waitForEvent('page'),
-      this.page.evaluate((xpath) => {
+      await this.page.context().waitForEvent('page'),
+      await this.page.evaluate((xpath) => {
         const result = document.evaluate(
           xpath,
           document,
