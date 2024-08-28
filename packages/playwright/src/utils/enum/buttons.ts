@@ -4,6 +4,7 @@ export const buttons = {
   AcceptInvite: 'Accept invite',
   AddFilter: 'Add filter',
   AddWorkspace: 'Add workspace',
+  AddAccount: 'Add',
   // B
   Back: 'Back',
   // C
@@ -12,6 +13,9 @@ export const buttons = {
   CreateAccount: 'Create account',
   CreateWorkspace: 'Create workspace',
   CopyLink: 'Copy link',
+  ContinueAsSuperadsTestUser: 'Continue as Superads TestUser',
+  Connect: 'Connect',
+  ConnectYourAdAccounts: 'Connect your Ad Accounts',
   // D
   Delete: 'Delete',
   // E
@@ -49,7 +53,7 @@ export const buttons = {
   Unpublish: 'Unpublish',
   // V
   // W
-  Workspaces: 'Workspaces',
+  Workspaces: 'Workspaces'
   // X
   // Y
   // Z

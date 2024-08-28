@@ -14,6 +14,8 @@ export const config = {
   devLastName: 'Marianchenko',
   devPassword: 'Superads123',
   devWebsite: `Dima's Workspace`,
+  facebookTestAccEmail: `superads_ggvzdts_testuser@tfbnw.net`,
+  facebookTestAccPass: `Superads123`,
 
   mailgunAPIKey: `${process.env.MAILGUN_API_KEY}`,
   mailgunDomain: 'email.superads.ai',
@@ -23,5 +25,5 @@ export const config = {
   defaultTestTime: 360000,
   headless: true,
   parallelExecutions: 10,
-  rerunTimes: 0,
+  rerunTimes: 0
 };
