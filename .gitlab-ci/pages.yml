@@ -10,9 +10,9 @@ Pages:
       when: always
 
   script:
-    - rm -rf public/*
+    - rm -rf public
     - mkdir public
-    - cp -r packages/ui/coverage/* public/
+    - cp -r coverage/* public/
 
   artifacts:
     paths:
