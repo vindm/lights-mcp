@@ -128,18 +128,21 @@ export class SettingsAndMembersSteps extends BaseSteps {
   async addFacebookAdAccount(userName: string, userPassword: string) {
     const newPage = await this.clickOnButtonForAdDataSource(adDataSources.Meta, buttons.AddAccount);
     Logger.log(
-      `Filling facebook login form with username: '${userName}' and password: '${userPassword}'`
+      `Filling Facebook login form with username: '${userName}' and password: '${userPassword}'`
     );
+
     // Wait for the new page to load
     await newPage.waitForLoadState();
-    await BaseSteps.waitForMiliseconds(1000);
-    if (
-      await newPage
-        .locator(await this.basePage.getUiButtonLocator(buttons.DeclineOptionalCookies))
-        .isVisible()
-    ) {
-      await this.clickOnUIButton(buttons.DeclineOptionalCookies, newPage);
+    await BaseSteps.waitForMiliseconds(5000);
+
+    const allowCookiesButton = await newPage.locator(
+      await this.basePage.getUiButtonLocator(buttons.AllowAllCookies)
+    );
+
+    if (await allowCookiesButton.isVisible()) {
+      await this.clickOnUIButton(buttons.AllowAllCookies, newPage);
     }
+
     // Fill the form in the new window
     await newPage.fill(this.settingsAndMembersPage.facebookLoginEmailLocator, userName);
     await newPage.fill(this.settingsAndMembersPage.facebookLoginPasswordLocator, userPassword);
@@ -176,7 +179,7 @@ export class SettingsAndMembersSteps extends BaseSteps {
   }
 
   async submitFacebookLoginForm(newPage = this.page) {
-    Logger.log(`Submit facebook login form`);
+    Logger.log(`Submit Facebook login form`);
     await newPage.click(this.settingsAndMembersPage.facebookLoginButtonLocator);
   }
 }

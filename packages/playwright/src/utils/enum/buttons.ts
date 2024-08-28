@@ -5,6 +5,7 @@ export const buttons = {
   AddFilter: 'Add filter',
   AddWorkspace: 'Add workspace',
   AddAccount: 'Add',
+  AllowAllCookies: 'Allow all cookies',
   // B
   Back: 'Back',
   // C
