@@ -30,4 +30,3 @@ dist-ssr
 *storybook.log
 
 **/coverage
-junit.xml

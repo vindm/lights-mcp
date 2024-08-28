@@ -18,7 +18,7 @@ const config: Config = {
     'jest.test.js',
     '.scripts/*.sh'
   ],
-  coverageReporters: ['html', 'text', 'text-summary', 'cobertura'],
+  coverageReporters: ['html', 'json', 'text-summary', 'cobertura'],
   testEnvironment: './jsdom-env.ts',
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
   testPathIgnorePatterns: ['<rootDir>/packages/playwright/'],
