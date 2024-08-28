@@ -7,12 +7,15 @@ Pages:
 
   dependencies:
     - 'Unit tests'
+
   script:
     - mkdir .public
     - cp -r coverage/* .public
     - mv .public public
+
   artifacts:
     paths:
       - public
+
   only:
     - main
