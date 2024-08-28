@@ -1,6 +1,9 @@
 default:
   image: node:21-alpine3.18
 
+variables:
+  RELEASE_COMMIT_TITLE_RX: '/^chore: releasing.+/'
+
 stages:
   - unit_tests
   - deploy

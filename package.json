@@ -10,7 +10,7 @@
     "start": "next start",
     "test": "jest",
     "test:w": "jest --watch --maxWorkers=25%",
-    "test:ci": "jest --collectCoverage --coverageDirectory=\\\"./coverage\\\" --ci --reporters=default --reporters=jest-junit --watchAll=false",
+    "test:ci": "jest --coverage --ci --reporters=default --reporters=jest-junit --watchAll=false",
     "prepare": "husky install",
     "storybook": "storybook dev -p 6006 -c .storybook ",
     "build-storybook": "storybook build",
