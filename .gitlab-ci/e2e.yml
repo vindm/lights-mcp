@@ -1,7 +1,9 @@
 E2E Test:
   stage: e2e_test
   image: mcr.microsoft.com/playwright:v1.45.2-jammy
-  needs: ["deploy_preview"]
+  needs:
+    - 'Unit tests'
+    - deploy_preview
   retry: 2
 
   script:
