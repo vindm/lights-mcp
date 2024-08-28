@@ -2,11 +2,13 @@ Pages:
   stage: deploy
   allow_failure: true
 
+  needs:
+    - 'Unit tests'
   dependencies:
     - 'Unit tests'
 
   rules:
-    - if: '$CI_COMMIT_REF_SLUG == "main"'
+    - if: '$CI_COMMIT_REF_NAME == "main"'
       changes:
         - src/**/*
         - packages/**/*

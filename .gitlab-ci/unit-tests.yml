@@ -7,7 +7,7 @@ Unit tests:
       when: never
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       when: always
-    - if: '$CI_COMMIT_REF_SLUG == "main"'
+    - if: '$CI_COMMIT_REF_NAME == "main"'
       changes:
         - src/**/*
         - packages/**/*
