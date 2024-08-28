@@ -12,7 +12,7 @@ export class SettingsAndMembersPage extends BasePage {
   // facebook login modal
   public facebookLoginEmailLocator = 'input#email';
   public facebookLoginPasswordLocator = 'input#pass';
-  public facebookLoginButtonLocator = `input[value='Log In']`;
+  public facebookLoginButtonLocator = `//input[@value='Log In']`;
 
   // dynamic locators
   async getMemberItemLocatorByEmail(memberEmail: string) {
