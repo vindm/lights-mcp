@@ -22,18 +22,20 @@ Unit tests:
     key: ${CI_COMMIT_REF_SLUG}
     paths:
       - .yarn/
+      - coverage/
 
   artifacts:
     paths:
-      - coverage/cobertura-coverage.xml
+      - coverage/
     when: always
-    expire_in: 10 days
     reports:
+      junit:
+        - junit.xml
       coverage_report:
         coverage_format: cobertura
         path: coverage/cobertura-coverage.xml
 
-  coverage: '/Lines\s*:\s(\d+.?\d*)%/'
+  coverage: /All files[^|]*\|[^|]*\s+([\d\.]+)/
 
   tags:
     - cicd
