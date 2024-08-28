@@ -178,6 +178,6 @@ export class SettingsAndMembersSteps extends BaseSteps {
 
   async submitFacebookLoginForm(newPage = this.page) {
     Logger.log(`Submit Facebook login form`);
-    await newPage.click(this.settingsAndMembersPage.facebookLoginButtonLocator);
+    await newPage.locator(this.settingsAndMembersPage.facebookLoginButtonLocator).click();
   }
 }
