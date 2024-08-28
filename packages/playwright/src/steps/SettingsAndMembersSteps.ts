@@ -132,6 +132,14 @@ export class SettingsAndMembersSteps extends BaseSteps {
     );
     // Wait for the new page to load
     await newPage.waitForLoadState();
+    await BaseSteps.waitForMiliseconds(1000);
+    if (
+      await newPage
+        .locator(await this.basePage.getUiButtonLocator(buttons.DeclineOptionalCookies))
+        .isVisible()
+    ) {
+      await this.clickOnUIButton(buttons.DeclineOptionalCookies, newPage);
+    }
     // Fill the form in the new window
     await newPage.fill(this.settingsAndMembersPage.facebookLoginEmailLocator, userName);
     await newPage.fill(this.settingsAndMembersPage.facebookLoginPasswordLocator, userPassword);

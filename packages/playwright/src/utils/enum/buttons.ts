@@ -18,6 +18,7 @@ export const buttons = {
   ConnectYourAdAccounts: 'Connect your Ad Accounts',
   // D
   Delete: 'Delete',
+  DeclineOptionalCookies: 'Decline optional cookies',
   // E
   // F
   // G
