@@ -145,6 +145,7 @@ export class SettingsAndMembersSteps extends BaseSteps {
     await newPage.fill(this.settingsAndMembersPage.facebookLoginPasswordLocator, userPassword);
     await BaseSteps.waitForMiliseconds(3000);
     await this.submitFacebookLoginForm(newPage);
+    await this.clickOnUIButton(buttons.OK, newPage);
     await this.clickOnUIButton(buttons.ContinueAsSuperadsTestUser, newPage);
   }
 

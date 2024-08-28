@@ -36,6 +36,7 @@ export const buttons = {
   // N
   NewReport: 'New report',
   // O
+  OK: 'OK',
   // P
   Published: 'Published',
   Publish: 'Publish',
