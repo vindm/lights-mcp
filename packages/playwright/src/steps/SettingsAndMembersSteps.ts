@@ -140,11 +140,11 @@ export class SettingsAndMembersSteps extends BaseSteps {
   }
 
   async clickOnButtonForAdDataSource(adDataSource: string, button: string) {
-    Logger.log(`Click on ${button} for ${adDataSource} ad data source row'`);
+    Logger.log(`Click on ${button} for ${adDataSource} ad data source row`);
     const buttonLocator = `${await this.settingsAndMembersPage.getAdDataSourseRowByType(adDataSource)}//div//*[contains(text(),"${button}")]`;
     const [newPage] = await Promise.all([
       this.page.context().waitForEvent('page'),
-      await this.page.evaluate((xpath) => {
+      this.page.evaluate((xpath) => {
         const result = document.evaluate(
           xpath,
           document,
@@ -160,6 +160,10 @@ export class SettingsAndMembersSteps extends BaseSteps {
         }
       }, buttonLocator)
     ]);
+    await newPage.waitForLoadState();
+    // Allow all cookies for the new page
+    const cookies = await this.page.context().cookies();
+    await newPage.context().addCookies(cookies);
     return newPage;
   }
 
