@@ -27,7 +27,7 @@ export class SettingsAndMembersPage extends BasePage {
     return `//*[text()="${status}"]`;
   }
 
-  async getAdDataSourseRowByType(type: string) {
+  async getAdDataSourseRowLocatorByType(type: string) {
     return `//*[@itemid="${type}"]`;
   }
 }
