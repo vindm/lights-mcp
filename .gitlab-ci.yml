@@ -7,7 +7,6 @@ variables:
 stages:
   - unit_tests
   - deploy
-  - e2e_test
   - chromatic
 
 include:
