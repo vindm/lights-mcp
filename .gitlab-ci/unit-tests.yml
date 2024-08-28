@@ -26,8 +26,11 @@ Unit tests:
   artifacts:
     when: always
     reports:
-      junit: junit.xml
-      cobertura: coverage/cobertura-coverage.xml
+      junit:
+        - junit.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage/cobertura-coverage.xml
 
   coverage: /All files[^|]*\|[^|]*\s+([\d\.]+)/
 
