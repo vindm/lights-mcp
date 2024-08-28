@@ -12,7 +12,7 @@ stages:
 
 include:
   - .gitlab-ci/unit-tests.yml
+  - .gitlab-ci/pages.yml
   - .gitlab-ci/vercel.yml
   - .gitlab-ci/e2e.yml
   - .gitlab-ci/chromatic.yml
-  - .gitlab-ci/pages.yml

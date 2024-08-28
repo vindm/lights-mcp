@@ -6,8 +6,7 @@ Pages:
     - 'Unit tests'
 
   rules:
-    - if: $CI_COMMIT_TITLE =~ $RELEASE_COMMIT_TITLE_RX && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-      when: always
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
   script:
     - rm -rf public
