@@ -133,26 +133,24 @@ export class SettingsAndMembersSteps extends BaseSteps {
 
     // Wait for the new page to load
     await newPage.waitForLoadState();
-    await BaseSteps.waitForMiliseconds(5000);
-
+    await BaseSteps.waitForMiliseconds(3000);
     const allowCookiesButton = await newPage.locator(
       await this.basePage.getUiButtonLocator(buttons.AllowAllCookies)
     );
-
     if (await allowCookiesButton.isVisible()) {
       await this.clickOnUIButton(buttons.AllowAllCookies, newPage);
     }
-
     // Fill the form in the new window
     await newPage.fill(this.settingsAndMembersPage.facebookLoginEmailLocator, userName);
     await newPage.fill(this.settingsAndMembersPage.facebookLoginPasswordLocator, userPassword);
+    await BaseSteps.waitForMiliseconds(3000);
     await this.submitFacebookLoginForm(newPage);
     await this.clickOnUIButton(buttons.ContinueAsSuperadsTestUser, newPage);
   }
 
   async clickOnButtonForAdDataSource(adDataSource: string, button: string) {
     Logger.log(`Click on ${button} for ${adDataSource} ad data source row`);
-    const buttonLocator = `${await this.settingsAndMembersPage.getAdDataSourseRowByType(adDataSource)}//div//*[contains(text(),"${button}")]`;
+    const buttonLocator = `${await this.settingsAndMembersPage.getAdDataSourseRowLocatorByType(adDataSource)}//div//*[contains(text(),"${button}")]`;
     const [newPage] = await Promise.all([
       this.page.context().waitForEvent('page'),
       this.page.evaluate((xpath) => {
