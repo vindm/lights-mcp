@@ -373,11 +373,6 @@ export class BaseSteps {
 
   //Common functionality
 
-  async refreshPage() {
-    Logger.log(`Refreshing page`);
-    await this.page.reload();
-  }
-
   async enhancedClick(locator: Locator | string): Promise<void> {
     let stringLocator: string;
     const timeout = config.defaultActionTimeout;
@@ -399,6 +394,34 @@ export class BaseSteps {
       stringLocator = this.getLocatorFromCssSelector(stringLocator);
     }
 
+    if (stringLocator.startsWith('//') || stringLocator.startsWith('(')) {
+      // Handle XPath locator
+      await this.page.evaluate((xpath) => {
+        const result = document.evaluate(
+          xpath,
+          document,
+          null,
+          XPathResult.FIRST_ORDERED_NODE_TYPE,
+          null
+        );
+        const element = result.singleNodeValue as HTMLElement;
+        if (element) {
+          element.click();
+        } else {
+          throw new Error(`Element with XPath ${xpath} not found`);
+        }
+      }, stringLocator);
+    } else {
+      // Handle CSS selector locator using JavaScript click
+      await this.page.evaluate((selector) => {
+        const element = document.querySelector(selector) as HTMLElement;
+        if (element) {
+          element.click();
+        } else {
+          throw new Error(`Element with CSS selector ${selector} not found`);
+        }
+      }, stringLocator);
+    }
     if (stringLocator.startsWith('//') || stringLocator.startsWith('(')) {
       // Handle XPath locator
       await this.page.evaluate((xpath) => {
@@ -449,6 +472,26 @@ export class BaseSteps {
   }
 
   // static methods
+
+  static async disableAnalytics(newPage: Page) {
+    // Disable analytics requests
+    await newPage.route('**/*', (route) => {
+      const request = route.request();
+      const url = request.url();
+      if (
+        url.includes('analytics') ||
+        url.includes('tracking') ||
+        url.includes('google-analytics.com/g/collect') ||
+        url.includes('api.segment.io/v1/t') ||
+        url.includes('api-iam.intercom.io/messenger/web/events')
+      ) {
+        Logger.log(`Blocking analytics request: ${url}`);
+        route.abort();
+      } else {
+        route.continue();
+      }
+    });
+  }
 
   static async waitForMiliseconds(duration: number) {
     await new Promise((resolve) => setTimeout(resolve, duration));
