@@ -435,7 +435,6 @@ export class BaseSteps {
   }
 
   public async getLocatorFromCssSelector(selector: string) {
-    console.log(selector);
     const extractedId = await this.extractIdFromCssSelector(selector);
     if (extractedId) {
       return await this.generateLocatorFromId(extractedId);

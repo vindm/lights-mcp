@@ -368,7 +368,8 @@ test.describe(`${specName}`, () => {
     );
     await settingsAndMembersSteps.clickOnButtonForWorkspace(
       inviteUserWithWorkspace.userWorkspaceName,
-      buttons.Select
+      buttons.Select,
+      true
     );
     await settingsAndMembersSteps.workspaceItemShouldBeDisplayed(loginUser.userWorkspaceName);
     await settingsAndMembersSteps.workspaceItemShouldHaveStatus(

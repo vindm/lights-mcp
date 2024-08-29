@@ -41,7 +41,7 @@ export class SettingsAndMembersSteps extends BaseSteps {
     }
   }
 
-  async clickOnButtonForWorkspace(workspaceName: string, buttonName: string) {
+  async clickOnButtonForWorkspace(workspaceName: string, buttonName: string, enhanced = false) {
     Logger.log(`Clicking on action button for workspace with name '${workspaceName}'`);
     const memberItem = this.page.locator(
       await this.settingsAndMembersPage.getWorkspaceItemLocatorByName(workspaceName)
@@ -49,7 +49,11 @@ export class SettingsAndMembersSteps extends BaseSteps {
     const button = memberItem.locator(
       await this.settingsAndMembersPage.getUiButtonLocator(buttonName)
     );
-    await button.click();
+    if (enhanced) {
+      await this.enhancedClick(button);
+    } else {
+      await button.click();
+    }
     await BaseSteps.waitForMiliseconds(500);
   }
 
@@ -58,28 +62,25 @@ export class SettingsAndMembersSteps extends BaseSteps {
     Logger.log(
       `Verifying member item with email '${memberEmail}' should be displayed: ${displayed}`
     );
-
     if (displayed) {
-      await this.UIElementByLocatorShouldBeDisplayed(
-        this.page.locator(
-          await this.settingsAndMembersPage.getMemberItemLocatorByEmail(memberEmail)
-        )
+      const memberItemLocator = this.page.locator(
+        await this.settingsAndMembersPage.getMemberItemLocatorByEmail(memberEmail)
       );
+      await this.UIElementByLocatorShouldBeDisplayed(memberItemLocator);
     } else {
-      await this.UIElementByLocatorShouldBeDisplayed(
-        this.page.locator(
-          await this.settingsAndMembersPage.getMemberItemLocatorByEmail(memberEmail)
-        ),
-        false
+      const memberItemLocator = this.page.locator(
+        await this.settingsAndMembersPage.getMemberItemLocatorByEmail(memberEmail)
       );
+      await this.UIElementByLocatorShouldBeDisplayed(memberItemLocator, false);
     }
   }
 
   async memberItemShouldHaveStatus(memberEmail: string, status: string) {
     Logger.log(`Verifying member item with email '${memberEmail}' should have status '${status}'`);
-    await this.UIElementByLocatorShouldBeDisplayed(
-      this.page.locator(await this.settingsAndMembersPage.getMemberItemLocatorByEmail(memberEmail))
+    const memberLocator = this.page.locator(
+      await this.settingsAndMembersPage.getMemberItemLocatorByEmail(memberEmail)
     );
+    await this.UIElementByLocatorShouldBeDisplayed(memberLocator);
     const memberItem = this.page.locator(
       await this.settingsAndMembersPage.getMemberItemLocatorByEmail(memberEmail)
     );
@@ -94,18 +95,15 @@ export class SettingsAndMembersSteps extends BaseSteps {
       `Verifying workspace item with name '${workspaceName}' should be displayed: ${displayed}`
     );
     if (displayed) {
-      await this.UIElementByLocatorShouldBeDisplayed(
-        this.page.locator(
-          await this.settingsAndMembersPage.getWorkspaceItemLocatorByName(workspaceName)
-        )
+      const workspaceLocator = this.page.locator(
+        await this.settingsAndMembersPage.getWorkspaceItemLocatorByName(workspaceName)
       );
+      await this.UIElementByLocatorShouldBeDisplayed(workspaceLocator);
     } else {
-      await this.UIElementByLocatorShouldBeDisplayed(
-        this.page.locator(
-          await this.settingsAndMembersPage.getWorkspaceItemLocatorByName(workspaceName)
-        ),
-        false
+      const workspaceLocator = this.page.locator(
+        await this.settingsAndMembersPage.getWorkspaceItemLocatorByName(workspaceName)
       );
+      await this.UIElementByLocatorShouldBeDisplayed(workspaceLocator, false);
     }
   }
 
@@ -114,11 +112,10 @@ export class SettingsAndMembersSteps extends BaseSteps {
       `Verifying workspace item with name '${workspaceName}' should have status '${status}'`
     );
     await BaseSteps.waitForMiliseconds(200);
-    await this.UIElementByLocatorShouldBeDisplayed(
-      this.page.locator(
-        await this.settingsAndMembersPage.getWorkspaceItemLocatorByName(workspaceName)
-      )
+    const workspaceLocator = this.page.locator(
+      await this.settingsAndMembersPage.getWorkspaceItemLocatorByName(workspaceName)
     );
+    await this.UIElementByLocatorShouldBeDisplayed(workspaceLocator);
     const memberItem = this.page.locator(
       await this.settingsAndMembersPage.getWorkspaceItemLocatorByName(workspaceName)
     );
