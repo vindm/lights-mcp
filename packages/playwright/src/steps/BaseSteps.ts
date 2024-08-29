@@ -422,34 +422,6 @@ export class BaseSteps {
         }
       }, stringLocator);
     }
-    if (stringLocator.startsWith('//') || stringLocator.startsWith('(')) {
-      // Handle XPath locator
-      await this.page.evaluate((xpath) => {
-        const result = document.evaluate(
-          xpath,
-          document,
-          null,
-          XPathResult.FIRST_ORDERED_NODE_TYPE,
-          null
-        );
-        const element = result.singleNodeValue as HTMLElement;
-        if (element) {
-          element.click();
-        } else {
-          throw new Error(`Element with XPath ${xpath} not found`);
-        }
-      }, stringLocator);
-    } else {
-      // Handle CSS selector locator using JavaScript click
-      await this.page.evaluate((selector) => {
-        const element = document.querySelector(selector) as HTMLElement;
-        if (element) {
-          element.click();
-        } else {
-          throw new Error(`Element with CSS selector ${selector} not found`);
-        }
-      }, stringLocator);
-    }
     return;
   }
 
