@@ -1,4 +1,4 @@
-Pages:
+pages:
   stage: deploy
   allow_failure: true
 
@@ -12,6 +12,8 @@ Pages:
       changes:
         - src/**/*
         - packages/**/*
+        - .gitlab-ci/*
+        - .gitlab-ci.yml
         - yarn.lock
 
   script:
@@ -22,6 +24,7 @@ Pages:
   artifacts:
     paths:
       - public
+    expire_in: 30 days
 
   tags:
     - cicd
