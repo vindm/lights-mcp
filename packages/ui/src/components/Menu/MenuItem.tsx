@@ -90,7 +90,7 @@ export const MenuButtonItem: React.FC<MenuItemProps> = (props) => {
   );
 };
 
-export const MenuItemButton: React.FC<
+const MenuItemButton: React.FC<
   ButtonProps & {
     selected?: boolean;
     disabled?: boolean;
