@@ -28,46 +28,46 @@ type PageProps = {
 
 export const dynamic = 'force-dynamic';
 
-export async function generateMetadata(
-  { params }: PageProps,
-  parent: ResolvingMetadata
-): Promise<Metadata> {
-  const id = params.uuid;
-
-  const previousTitle = (await parent).title?.absolute || '';
-  let report;
-
-  try {
-    report = await serverFetch(getContentItemQueryUrl(id));
-  } catch (e) {
-    console.error(e);
-  }
-
-  return {
-    title: [report?.name, previousTitle].filter(Boolean).join(' | ')
-  };
-}
+// export async function generateMetadata(
+//   { params }: PageProps,
+//   parent: ResolvingMetadata
+// ): Promise<Metadata> {
+//   const id = params.uuid;
+//
+//   const previousTitle = (await parent).title?.absolute || '';
+//   let report;
+//
+//   try {
+//     report = await serverFetch(getContentItemQueryUrl(id));
+//   } catch (e) {
+//     console.error(e);
+//   }
+//
+//   return {
+//     title: [report?.name, previousTitle].filter(Boolean).join(' | ')
+//   };
+// }
 
 export default async function DashboardReportPage(props: PageProps) {
   const queryClient = getQueryClient();
-  const { workspace } = await getSessionWorkspace(queryClient);
+  // const { workspace } = await getSessionWorkspace(queryClient);
 
   let report;
 
-  try {
-    // report data
-    report = await queryClient.fetchQuery<
-      ContentItem,
-      DefaultError,
-      ContentItem,
-      ContentItemQueryKey
-    >({
-      queryKey: getContentItemQueryKey(props.params.uuid),
-      queryFn: ({ queryKey }) => serverFetch(getContentItemQueryUrl(queryKey[1]))
-    });
-  } catch (e) {
-    console.error('[ERROR] Failed to fetch server session data');
-  }
+  // try {
+  //   // report data
+  //   report = await queryClient.fetchQuery<
+  //     ContentItem,
+  //     DefaultError,
+  //     ContentItem,
+  //     ContentItemQueryKey
+  //   >({
+  //     queryKey: getContentItemQueryKey(props.params.uuid),
+  //     queryFn: ({ queryKey }) => serverFetch(getContentItemQueryUrl(queryKey[1]))
+  //   });
+  // } catch (e) {
+  //   console.error('[ERROR] Failed to fetch server session data');
+  // }
 
   if (report) {
     const adsAccountId = report.specs?.config.adsAccountId;
