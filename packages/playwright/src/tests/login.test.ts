@@ -614,6 +614,9 @@ test.describe(`${specName}`, () => {
 
   test(`${UserShouldBeAbleToConnectMetaAdAccount}`, async () => {
     Logger.log(`Start test: ${UserShouldBeAbleToConnectMetaAdAccount}`);
+
+    // Login to app using priveiwURL and just verify the facebook login page is possible to open
+
     await loginSteps.fillLoginForm(loginUser.userEmail, loginUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
@@ -623,7 +626,26 @@ test.describe(`${specName}`, () => {
     await loginSteps.shouldHaveH1Label(labels.DataSources);
     await settingsAndMembersSteps.addFacebookAdAccount(
       config.facebookTestAccEmail,
-      config.facebookTestAccPass
+      config.facebookTestAccPass,
+      false
+    );
+    await settingsAndMembersSteps.signOut();
+
+    // Login to app using prodURL and connect ad facebook account because we can't do it from previewURL
+    // But it doesn't matter because facebook api can't be affected by uor changes
+
+    await loginSteps.goToUrl(config.prodUrl);
+    await loginSteps.fillLoginForm(loginUser.userEmail, loginUser.userPassword);
+    await loginSteps.clickOnUIButton(buttons.SignIn);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
+    await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
+    await settingsAndMembersSteps.clickOnUIButton(buttons.ConnectYourAdAccounts);
+    await loginSteps.shouldHaveH1Label(labels.DataSources);
+    await settingsAndMembersSteps.addFacebookAdAccount(
+      config.facebookTestAccEmail,
+      config.facebookTestAccPass,
+      true
     );
     await settingsAndMembersSteps.UIElementShouldBeDisplayed(addAccounts.SuperAdsAdAccount1);
     await settingsAndMembersSteps.UIElementShouldBeDisplayed(addAccounts.SuperadsTestUser);
@@ -633,6 +655,22 @@ test.describe(`${specName}`, () => {
       false
     );
     await settingsAndMembersSteps.refreshPage();
+    await settingsAndMembersSteps.UIElementShouldBeDisplayed(addAccounts.SuperAdsAdAccount1);
+    await settingsAndMembersSteps.UIElementShouldBeDisplayed(addAccounts.SuperadsTestUser);
+    await settingsAndMembersSteps.signOut();
+
+    // Login to app using previewURL and verify ad facebook account was connected successfully
+
+    await loginSteps.goToUrl(config.previewURL);
+    await loginSteps.fillLoginForm(loginUser.userEmail, loginUser.userPassword);
+    await loginSteps.clickOnUIButton(buttons.SignIn);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
+    await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
+    await loginSteps.openSettingsAndMembersPage();
+    await settingsAndMembersSteps.shouldHaveH1Label(labels.Members);
+    await settingsAndMembersSteps.clickOnUIButton(buttons.DataSources);
+    await loginSteps.shouldHaveH1Label(labels.DataSources);
     await settingsAndMembersSteps.UIElementShouldBeDisplayed(addAccounts.SuperAdsAdAccount1);
     await settingsAndMembersSteps.UIElementShouldBeDisplayed(addAccounts.SuperadsTestUser);
     Logger.log(`End test: ${UserShouldBeAbleToConnectMetaAdAccount}`);

@@ -3,6 +3,7 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 export const config = {
+  prodUrl: 'https://app.superads.ai/',
   previewURL: process.env.PREVIEW_URL
     ? process.env.PREVIEW_URL.endsWith('/')
       ? process.env.PREVIEW_URL
