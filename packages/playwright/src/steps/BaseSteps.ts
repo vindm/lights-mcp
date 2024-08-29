@@ -374,7 +374,7 @@ export class BaseSteps {
   //Common functionality
 
   async refreshPage() {
-    Logger.log(`Refreshong page`);
+    Logger.log(`Refreshing page`);
     await this.page.reload();
   }
 
