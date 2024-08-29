@@ -379,7 +379,7 @@ export class BaseSteps {
     const delay = 500; // 0.5 seconds
 
     if (typeof locator === 'string') {
-      stringLocator = this.getLocatorFromCssSelector(locator);
+      stringLocator = await this.getLocatorFromCssSelector(locator);
     } else {
       // Convert Locator to string (XPath or CSS)
       stringLocator = await locator.evaluate((node) => {
@@ -391,7 +391,7 @@ export class BaseSteps {
         }
         return ''; // Fallback if not an HTMLElement
       });
-      stringLocator = this.getLocatorFromCssSelector(stringLocator);
+      stringLocator = await this.getLocatorFromCssSelector(stringLocator);
     }
 
     if (stringLocator.startsWith('//') || stringLocator.startsWith('(')) {
@@ -453,20 +453,20 @@ export class BaseSteps {
     return;
   }
 
-  private extractIdFromCssSelector(selector: string): string | null {
+  private async extractIdFromCssSelector(selector: string): Promise<string> {
     const match = selector.match(/#([\w-]+(:[\w-]+)*)/);
-    return match ? match[1] + ':' : null;
+    return match ? match[1] + ':' : '';
   }
 
-  private generateLocatorFromId(id: string): string {
+  private async generateLocatorFromId(id: string) {
     return `[id="${id}"]`;
   }
 
-  public getLocatorFromCssSelector(selector: string): string {
+  public async getLocatorFromCssSelector(selector: string) {
     console.log(selector);
-    const extractedId = this.extractIdFromCssSelector(selector);
+    const extractedId = await this.extractIdFromCssSelector(selector);
     if (extractedId) {
-      return this.generateLocatorFromId(extractedId);
+      return await this.generateLocatorFromId(extractedId);
     }
     throw new Error('Invalid selector format: unable to extract ID');
   }
