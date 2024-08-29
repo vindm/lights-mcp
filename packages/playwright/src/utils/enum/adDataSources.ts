@@ -1,6 +1,8 @@
+import { Platform } from '../../../../../src/constants/Platform.tsx';
+
 export const adDataSources = {
-  Meta: 'META',
-  TikTok: 'TIKTOK_ADS',
-  LinkedIn: 'LINKEDIN_ADS',
-  YouTube: 'YOUTUBE_ADS'
+  Meta: Platform.META,
+  TikTok: Platform.TIKTOK,
+  LinkedIn: Platform.LINKEDIN,
+  YouTube: Platform.YOUTUBE
 };
