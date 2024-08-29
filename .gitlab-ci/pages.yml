@@ -12,6 +12,8 @@ Pages:
       changes:
         - src/**/*
         - packages/**/*
+        - .gitlab-ci/*
+        - .gitlab-ci.yml
         - yarn.lock
 
   script:
