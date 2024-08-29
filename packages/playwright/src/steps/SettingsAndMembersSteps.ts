@@ -50,6 +50,7 @@ export class SettingsAndMembersSteps extends BaseSteps {
       await this.settingsAndMembersPage.getUiButtonLocator(buttonName)
     );
     await button.click();
+    await BaseSteps.waitForMiliseconds(500);
   }
 
   // verifications
@@ -112,6 +113,7 @@ export class SettingsAndMembersSteps extends BaseSteps {
     Logger.log(
       `Verifying workspace item with name '${workspaceName}' should have status '${status}'`
     );
+    await BaseSteps.waitForMiliseconds(200);
     await this.UIElementByLocatorShouldBeDisplayed(
       this.page.locator(
         await this.settingsAndMembersPage.getWorkspaceItemLocatorByName(workspaceName)
