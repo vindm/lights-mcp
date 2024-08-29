@@ -51,6 +51,12 @@ export function DashboardReport(props: PageProps) {
     }
   }, [report?.name]);
 
+  useEffect(() => {
+    if (report) {
+      document.title = [report?.name || 'Untitled', 'SuperAds'].filter(Boolean).join(' | ');
+    }
+  }, [report?.name]);
+
   const debouncedNameOnChange = useDebouncedAsync(
     useCallback(
       async (e: ContentEditableEvent) => {
