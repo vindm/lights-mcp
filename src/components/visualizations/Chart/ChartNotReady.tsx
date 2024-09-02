@@ -23,6 +23,7 @@ export const ChartNotReady = React.memo<{
       initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 30 }}
+      data-userflow-id={'chart-not-ready'}
     >
       <ChartNotReadyAnimation key={'not-ready-animation'} onReady={onReady} />
       <ChartNotReadyBody percentage={percentage} />

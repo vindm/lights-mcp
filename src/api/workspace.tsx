@@ -6,6 +6,8 @@ import { getContentItemsQueryKey } from '#/src/queries/useContentItemsQuery';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import httpClient from './backendHttpClient';
 import { useSessionWorkspaceId } from '../context/session/hooks/useWorkspace';
+import { getWorkspaceQueryKey } from '../queries/useWorkspaceQuery';
+import { META_ACCOUNT_STATUSES } from '../types/metaAccountStatuses';
 import { Workspace } from '../types/Workspace';
 
 export function createWorkspace(data: Partial<Workspace>): Promise<Workspace> {
@@ -26,6 +28,10 @@ export interface ConnectAdAccountRequest {
   currency: string;
   accessToken: string;
   refreshToken?: string;
+
+  amountSpent: number;
+  age: number;
+  accountStatus: keyof typeof META_ACCOUNT_STATUSES;
 }
 
 export const getAdAccountsImportStatusQueryKey = (workspaceId?: string) => [
@@ -75,6 +81,7 @@ export function useCreateAdAccounts() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: getAdAccountsQueryKey(workspaceId!) });
       queryClient.invalidateQueries({ queryKey: getContentItemsQueryKey(workspaceId!) });
+      queryClient.invalidateQueries({ queryKey: getWorkspaceQueryKey(workspaceId!) });
       queryClient.invalidateQueries({ queryKey: ['getAdAccountsWithImportStatus', workspaceId] });
     }
   });

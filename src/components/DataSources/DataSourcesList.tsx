@@ -1,10 +1,12 @@
 'use client';
 import { AnimatePresence } from 'framer-motion';
 import React, { useCallback, useState } from 'react';
+import userflow from 'userflow.js';
 import { ConnectAdAccountRequest, useCreateAdAccounts } from '#/src/api/workspace';
 import { useAnalytics } from '#/src/app/analytics';
 import { AdModals } from '#/src/components/adAccount/AdModals';
 import { DeleteDataSourceModal } from '#/src/components/DataSources/DeleteDataSourceModal';
+import { WE_STARTED_SYNCING_YOUR_DATA } from '#/src/config/userflowConfig';
 import { Platform } from '#/src/constants/Platform';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useAdAccountConnect } from '#/src/hooks/useAdAccountConnect';
@@ -44,6 +46,10 @@ export const DataSourcesList = () => {
           type: adAccount.type
         });
       });
+
+      if (connectedAccounts?.length === 0) {
+        userflow.start(WE_STARTED_SYNCING_YOUR_DATA);
+      }
     }
   }, []);
 

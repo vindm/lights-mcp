@@ -34,6 +34,7 @@ export type DropdownProps = Pick<
     buttonClassName?: DropdownButtonProps['className'];
     children: React.ReactNode;
     onOpenChange?: (isOpen: boolean) => void;
+    'data-userflow-id'?: string;
   };
 
 export const Dropdown = (props: DropdownProps) => {
@@ -127,6 +128,7 @@ export const Dropdown = (props: DropdownProps) => {
           'overflow-y-auto bg-white rounded shadow-lg ring-1 ring-black ring-opacity-5 max-w-[calc(100vw-2rem)]',
           'entering:animate-in entering:fade-in entering:zoom-in-95 exiting:animate-out exiting:fade-out exiting:zoom-out-95 fill-mode-forwards'
         )}
+        data-userflow-id={props['data-userflow-id']}
       >
         {children}
       </Popover>
