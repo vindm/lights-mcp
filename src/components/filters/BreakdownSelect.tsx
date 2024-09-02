@@ -23,6 +23,7 @@ export const BreakdownSelect = (
   return (
     <Select
       buttonProps={{ 'data-testid': 'select-breakdown-dropdown', ...props.buttonProps }}
+      data-userflow-id={'group-by-popover'}
       withSearch
       searchPlaceholder={'Search dimension'}
       options={dimensionOptions}
