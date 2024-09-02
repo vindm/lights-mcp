@@ -13,6 +13,8 @@ export class SettingsAndMembersSteps extends BaseSteps {
     this.settingsAndMembersPage = new SettingsAndMembersPage(page);
   }
 
+  async getSettingsAndMembersPage(){return this.settingsAndMembersPage};
+  
   // interractions
   async fillEmailField(userEmail: string) {
     Logger.log(`Filling email field with '${userEmail}'`);

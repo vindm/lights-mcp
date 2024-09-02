@@ -77,16 +77,17 @@ export class ReportsSteps extends BaseSteps {
       await this.page.locator(this.reportsPage.selectFilterTypeLocator)
         .click();
       await BaseSteps.waitForMiliseconds(500);
+      await this.page.click(filterTypeLocator, { force: true });
       // todo: replace this
-      await this.page.evaluate((xpath) => {
-        const result = document.evaluate(xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
-        const element = result.singleNodeValue as HTMLElement;
-        if (element) {
-          element.click();
-        } else {
-          throw new Error(`Element with XPath ${xpath} not found`);
-        }
-      }, filterTypeLocator);
+      // await this.page.evaluate((xpath) => {
+      //   const result = document.evaluate(xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
+      //   const element = result.singleNodeValue as HTMLElement;
+      //   if (element) {
+      //     element.click();
+      //   } else {
+      //     throw new Error(`Element with XPath ${xpath} not found`);
+      //   }
+      // }, filterTypeLocator);
       // todo: with this
       // await this.enhancedClick(filterTypeLocator);
       await BaseSteps.waitForMiliseconds(500);
@@ -98,16 +99,17 @@ export class ReportsSteps extends BaseSteps {
       await this.page.locator(this.reportsPage.selectFilterConditionDroprownLocator)
         .click();
       await BaseSteps.waitForMiliseconds(500);
+      await this.page.click(filterConditionLocator, { force: true });
       // todo: replace this
-      await this.page.evaluate((xpath) => {
-        const result = document.evaluate(xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
-        const element = result.singleNodeValue as HTMLElement;
-        if (element) {
-          element.click();
-        } else {
-          throw new Error(`Element with XPath ${xpath} not found`);
-        }
-      }, filterConditionLocator);
+      // await this.page.evaluate((xpath) => {
+      //   const result = document.evaluate(xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
+      //   const element = result.singleNodeValue as HTMLElement;
+      //   if (element) {
+      //     element.click();
+      //   } else {
+      //     throw new Error(`Element with XPath ${xpath} not found`);
+      //   }
+      // }, filterConditionLocator);
       // todo: with this
       // await this.enhancedClick(filterConditionLocator);
       await BaseSteps.waitForMiliseconds(500);
@@ -125,16 +127,17 @@ export class ReportsSteps extends BaseSteps {
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
     await BaseSteps.waitForMiliseconds(500);  
     const deleteButtonLocator = await this.reportsPage.getDeleteFilterButtonLocatorByValue(filterType, filterCondition, filterValue);
+    await this.page.click(deleteButtonLocator, { force: true });
     // todo: replace this
-    await this.page.evaluate((xpath) => {
-      const result = document.evaluate(xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
-      const element = result.singleNodeValue as HTMLElement;
-      if (element) {
-        element.click();
-      } else {
-        throw new Error(`Element with XPath ${xpath} not found`);
-      }
-    }, deleteButtonLocator);
+    // await this.page.evaluate((xpath) => {
+    //   const result = document.evaluate(xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
+    //   const element = result.singleNodeValue as HTMLElement;
+    //   if (element) {
+    //     element.click();
+    //   } else {
+    //     throw new Error(`Element with XPath ${xpath} not found`);
+    //   }
+    // }, deleteButtonLocator);
     // todo: with this
     // await this.enhancedClick(deleteButtonLocator);
     await BaseSteps.waitForMiliseconds(500);  
@@ -150,16 +153,17 @@ export class ReportsSteps extends BaseSteps {
     await this.page.locator(dropdownLocator).hover();
     await this.page.locator(dropdownLocator).click();
     await BaseSteps.waitForMiliseconds(500);
+    await this.page.click(accountItemLocator, { force: true });
     // todo: replace this
-    await this.page.evaluate((xpath) => {
-      const result = document.evaluate(xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
-      const element = result.singleNodeValue as HTMLElement;
-      if (element) {
-        element.click();
-      } else {
-        throw new Error(`Element with XPath ${xpath} not found`);
-      }
-    }, accountItemLocator);
+    // await this.page.evaluate((xpath) => {
+    //   const result = document.evaluate(xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
+    //   const element = result.singleNodeValue as HTMLElement;
+    //   if (element) {
+    //     element.click();
+    //   } else {
+    //     throw new Error(`Element with XPath ${xpath} not found`);
+    //   }
+    // }, accountItemLocator);
     // todo: with this
     // await this.enhancedClick(accountItemLocator);
     await BaseSteps.waitForMiliseconds(1000);

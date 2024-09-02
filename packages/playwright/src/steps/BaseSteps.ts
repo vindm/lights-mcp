@@ -20,6 +20,28 @@ export class BaseSteps {
   }
 
   // interractions
+
+  async closeGuide() {
+    Logger.log(`Closing guide`);
+    const closeGuideButtonLocator = this.page.locator(this.basePage.closeGuideButton);
+    await this.UIElementByLocatorShouldBeDisplayed(closeGuideButtonLocator);    
+    await this.page.click(this.basePage.closeGuideButton);
+    await this.UIElementByLocatorShouldBeDisplayed(closeGuideButtonLocator, false);    
+  }
+
+  async forceClickOnUIButton(buttonName: string, newPage = this.page) {
+    Logger.log(`Force clicking on UI button '${buttonName}'`);
+    const buttonLocator = await this.basePage.getUiButtonLocator(buttonName);
+    try {
+      await newPage.hover(buttonLocator, { force: true });
+      await newPage.click(buttonLocator, { force: true });
+    } catch (error) {
+      throw new Error(
+        `Button with name '${buttonName}' was not clickable even with force`
+      );
+    }
+  }
+
   async clickOnUIButton(buttonName: string, newPage = this.page) {
     Logger.log(`Clicking on UI button '${buttonName}'`);
     const timeout = config.defaultActionTimeout;
@@ -130,7 +152,56 @@ export class BaseSteps {
     }
   }
 
+  async checkCheckbox(checkboxLocator: string, shouldCheck = true) {
+    if (shouldCheck){
+      Logger.log(`Checking checkbox with locator '${checkboxLocator}'`);
+    } else {
+      Logger.log(`Unchecking checkbox with locator '${checkboxLocator}'`);
+    }
+    const timeout = config.defaultActionTimeout;
+    const delay = 500; // 0.5 seconds
+  
+    for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
+      if (await this.page.isVisible(checkboxLocator)) {
+        if (shouldCheck){
+          if (!(await this.page.isChecked(checkboxLocator))) {
+          await this.page.click(checkboxLocator, { force: true });
+          }
+          return;
+        } else {
+          if (await this.page.isChecked(checkboxLocator)) {
+            await this.page.click(checkboxLocator, { force: true });
+          }
+          return;
+        }
+
+      }
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  
+    throw new Error(
+      `Checkbox with locator '${checkboxLocator}' was not visible within ${timeout / 1000} seconds`
+    );
+  }
+
   // verifications
+
+  async verifyCheckboxChecked(checkboxLocator: string, shouldBeChecked = true) {
+    Logger.log(`Verifying checkbox with locator '${checkboxLocator}' should be checked: ${shouldBeChecked}`);
+    const timeout = config.defaultActionTimeout;
+    const delay = 500; // 0.5 seconds
+  
+    for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
+      const isChecked = await this.page.isChecked(checkboxLocator);
+  
+      if (isChecked === shouldBeChecked) {
+        return;
+      }
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  
+    throw new Error(`Expected checkbox with locator '${checkboxLocator}' to be ${shouldBeChecked ? 'checked' : 'unchecked'} within ${timeout / 1000} seconds`);
+  }  
 
   async verifyUIButtonState(buttonName: string, expectedState: string) {
     Logger.log(`Verifying that UI button '${buttonName}' is ${expectedState}`);
@@ -173,11 +244,11 @@ export class BaseSteps {
     );
   }
 
-  async shouldHaveH1Label(label: string) {
+  async shouldHaveLabel(label: string) {
     Logger.log(`Verifying page should have H1 label '${label}'`);
     const timeout = config.defaultActionTimeout;
     const delay = 500;
-    const locator = this.basePage.h1labelLocator;
+    const locator = this.basePage.labelLocator;
 
     await this.page.isVisible(locator, { timeout });
     for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
@@ -190,26 +261,6 @@ export class BaseSteps {
     }
     throw new Error(
       `Expected H1 label '${label}' to be displayed within ${timeout / 1000} seconds`
-    );
-  }
-
-  async shouldHaveH2Label(label: string) {
-    Logger.log(`Verifying page should have H2 label '${label}'`);
-    const timeout = config.defaultActionTimeout;
-    const delay = 500;
-    const locator = this.basePage.h2labelLocator;
-
-    await this.page.isVisible(locator, { timeout });
-    for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
-      const actualLabel = await this.page.textContent(locator);
-      if (actualLabel === label) {
-        expect(actualLabel).toEqual(label);
-        return;
-      }
-      await new Promise((resolve) => setTimeout(resolve, delay));
-    }
-    throw new Error(
-      `Expected H2 label '${label}' to be displayed within ${timeout / 1000} seconds`
     );
   }
 
@@ -374,14 +425,12 @@ export class BaseSteps {
   //Common functionality
 
   async refreshPage() {
-    Logger.log(`Refreshong page`);
+    Logger.log(`Refreshing page`);
     await this.page.reload();
   }
 
   async enhancedClick(locator: Locator | string): Promise<void> {
     let stringLocator: string;
-    const timeout = config.defaultActionTimeout;
-    const delay = 500; // 0.5 seconds
 
     if (typeof locator === 'string') {
       stringLocator = await this.getLocatorFromCssSelector(locator);
@@ -461,7 +510,7 @@ export class BaseSteps {
         url.includes('api.segment.io/v1/t') ||
         url.includes('api-iam.intercom.io/messenger/web/events')
       ) {
-        Logger.log(`Blocking analytics request: ${url}`);
+        // Logger.log(`Blocking analytics request: ${url}`);
         route.abort();
       } else {
         route.continue();

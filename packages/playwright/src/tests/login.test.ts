@@ -70,7 +70,7 @@ test.describe(`${specName}`, () => {
     Logger.log(`Start test: ${CreateLoginUserAndInviteUser}`);
     loginSteps.printPreviewURL();
     await loginSteps.clickOnUIButton(buttons.StartAFreeAccountHere);
-    await signUpSteps.shouldHaveH2Label(labels.SignUp);
+    await signUpSteps.shouldHaveLabel(labels.SignUp);
     await signUpSteps.fillSignUpForm(
       loginUser.userEmail,
       loginUser.userFirstName + ' ' + loginUser.userLastName,
@@ -88,7 +88,7 @@ test.describe(`${specName}`, () => {
     await signUpSteps.signOut();
 
     await loginSteps.clickOnUIButton(buttons.StartAFreeAccountHere);
-    await signUpSteps.shouldHaveH2Label(labels.SignUp);
+    await signUpSteps.shouldHaveLabel(labels.SignUp);
     await signUpSteps.fillSignUpForm(
       inviteUserWithWorkspace.userEmail,
       inviteUserWithWorkspace.userFirstName + ' ' + inviteUserWithWorkspace.userLastName,
@@ -108,7 +108,7 @@ test.describe(`${specName}`, () => {
     await signUpSteps.signOut();
 
     await loginSteps.clickOnUIButton(buttons.StartAFreeAccountHere);
-    await signUpSteps.shouldHaveH2Label(labels.SignUp);
+    await signUpSteps.shouldHaveLabel(labels.SignUp);
     await signUpSteps.fillSignUpForm(
       inviteUserWithoutWorkspace.userEmail,
       inviteUserWithoutWorkspace.userFirstName + ' ' + inviteUserWithoutWorkspace.userLastName,
@@ -131,7 +131,7 @@ test.describe(`${specName}`, () => {
     await BaseSteps.waitForMiliseconds(2000);
     await loginSteps.errorShouldBeDisplayed(errors.incorrectUsernameOrPassword);
     await loginSteps.clickOnUIButton(buttons.StartAFreeAccountHere);
-    await signUpSteps.shouldHaveH2Label(labels.SignUp);
+    await signUpSteps.shouldHaveLabel(labels.SignUp);
     await signUpSteps.fillSignUpForm(
       signUpUser.userEmail,
       signUpUser.userFirstName + ' ' + signUpUser.userLastName,
@@ -149,13 +149,13 @@ test.describe(`${specName}`, () => {
     await signUpSteps.clickOnUIButton(buttons.Create);
 
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
-    await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await signUpSteps.userMenuShouldHaveText(signUpUser.userWebsite);
     await signUpSteps.signOut();
     await loginSteps.fillLoginForm(signUpUser.userEmail, signUpUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
-    await signUpSteps.shouldHaveH1Label(labels.Home);
+    await signUpSteps.shouldHaveLabel(labels.Home);
     Logger.log(`End test: ${UserShouldBeAbleToSignUpANewUserWithValidCredentials}`);
   });
 
@@ -165,10 +165,10 @@ test.describe(`${specName}`, () => {
     await loginSteps.fillLoginForm(loginUser.userEmail, loginUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
-    await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.openSettingsAndMembersPage();
-    await settingsAndMembersSteps.shouldHaveH1Label(labels.Members);
+    await settingsAndMembersSteps.shouldHaveLabel(labels.Members);
     await settingsAndMembersSteps.fillEmailField(newInviteUser.userEmail);
     await settingsAndMembersSteps.clickOnUIButton(buttons.Invite);
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(newInviteUser.userEmail);
@@ -191,21 +191,21 @@ test.describe(`${specName}`, () => {
     await signUpSteps.fillEmailVerificationCodeField(verificationCode);
     await signUpSteps.clickOnUIButton(buttons.Submit);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
-    await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await signUpSteps.userMenuShouldHaveText(loginUser.userWebsite);
     await signUpSteps.signOut();
     await loginSteps.fillLoginForm(newInviteUser.userEmail, newInviteUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
-    await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await signUpSteps.userMenuShouldHaveText(loginUser.userWebsite);
     await signUpSteps.signOut();
     await loginSteps.fillLoginForm(loginUser.userEmail, loginUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
-    await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.openSettingsAndMembersPage();
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(newInviteUser.userEmail);
@@ -227,10 +227,10 @@ test.describe(`${specName}`, () => {
     await loginSteps.fillLoginForm(loginUser.userEmail, loginUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
-    await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.openSettingsAndMembersPage();
-    await settingsAndMembersSteps.shouldHaveH1Label(labels.Members);
+    await settingsAndMembersSteps.shouldHaveLabel(labels.Members);
     await settingsAndMembersSteps.fillEmailField(inviteUserWithoutWorkspace.userEmail);
     await settingsAndMembersSteps.clickOnUIButton(buttons.Invite);
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(inviteUserWithoutWorkspace.userEmail);
@@ -249,10 +249,10 @@ test.describe(`${specName}`, () => {
     );
     await loginSteps.clickOnUIButton(buttons.SignIn);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
-    await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.openSettingsAndMembersPage();
-    await settingsAndMembersSteps.shouldHaveH1Label(labels.Members);
+    await settingsAndMembersSteps.shouldHaveLabel(labels.Members);
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(loginUser.userEmail);
     await settingsAndMembersSteps.memberItemShouldHaveStatus(loginUser.userEmail, statuses.Active);
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(inviteUserWithoutWorkspace.userEmail);
@@ -315,10 +315,10 @@ test.describe(`${specName}`, () => {
     await loginSteps.fillLoginForm(loginUser.userEmail, loginUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
-    await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.openSettingsAndMembersPage();
-    await settingsAndMembersSteps.shouldHaveH1Label(labels.Members);
+    await settingsAndMembersSteps.shouldHaveLabel(labels.Members);
     await settingsAndMembersSteps.fillEmailField(inviteUserWithWorkspace.userEmail);
     await settingsAndMembersSteps.clickOnUIButton(buttons.Invite);
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(inviteUserWithWorkspace.userEmail);
@@ -337,10 +337,10 @@ test.describe(`${specName}`, () => {
     );
     await loginSteps.clickOnUIButton(buttons.SignIn);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
-    await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.openSettingsAndMembersPage();
-    await settingsAndMembersSteps.shouldHaveH1Label(labels.Members);
+    await settingsAndMembersSteps.shouldHaveLabel(labels.Members);
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(loginUser.userEmail);
     await settingsAndMembersSteps.memberItemShouldHaveStatus(loginUser.userEmail, statuses.Active);
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(inviteUserWithWorkspace.userEmail);
@@ -410,10 +410,10 @@ test.describe(`${specName}`, () => {
     await loginSteps.fillLoginForm(loginUser.userEmail, loginUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
-    await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.openSettingsAndMembersPage();
-    await settingsAndMembersSteps.shouldHaveH1Label(labels.Members);
+    await settingsAndMembersSteps.shouldHaveLabel(labels.Members);
     await settingsAndMembersSteps.fillEmailField(inviteUserWithWorkspace.userEmail);
     await settingsAndMembersSteps.clickOnUIButton(buttons.Invite);
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(inviteUserWithWorkspace.userEmail);
@@ -436,10 +436,10 @@ test.describe(`${specName}`, () => {
     await loginSteps.UIElementShouldBeDisplayed(loginUser.userWebsite);
     await loginSteps.clickOnUIButton(loginUser.userWebsite);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
-    await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.openSettingsAndMembersPage();
-    await settingsAndMembersSteps.shouldHaveH1Label(labels.Members);
+    await settingsAndMembersSteps.shouldHaveLabel(labels.Members);
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(loginUser.userEmail);
     await settingsAndMembersSteps.memberItemShouldHaveStatus(loginUser.userEmail, statuses.Active);
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(inviteUserWithWorkspace.userEmail);
@@ -508,10 +508,10 @@ test.describe(`${specName}`, () => {
     await loginSteps.fillLoginForm(loginUser.userEmail, loginUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
-    await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.openSettingsAndMembersPage();
-    await settingsAndMembersSteps.shouldHaveH1Label(labels.Members);
+    await settingsAndMembersSteps.shouldHaveLabel(labels.Members);
     await settingsAndMembersSteps.fillEmailField(inviteUserWithWorkspace.userEmail);
     await settingsAndMembersSteps.clickOnUIButton(buttons.Invite);
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(inviteUserWithWorkspace.userEmail);
@@ -534,10 +534,10 @@ test.describe(`${specName}`, () => {
     await loginSteps.UIElementShouldBeDisplayed(loginUser.userWebsite);
     await loginSteps.clickOnUIButton(inviteUserWithWorkspace.userWebsite);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
-    await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.openSettingsAndMembersPage();
-    await settingsAndMembersSteps.shouldHaveH1Label(labels.Members);
+    await settingsAndMembersSteps.shouldHaveLabel(labels.Members);
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(loginUser.userEmail, false);
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(inviteUserWithWorkspace.userEmail);
     await settingsAndMembersSteps.memberItemShouldHaveStatus(
@@ -622,10 +622,10 @@ test.describe(`${specName}`, () => {
     await loginSteps.fillLoginForm(loginUser.userEmail, loginUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
-    await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await settingsAndMembersSteps.clickOnUIButton(buttons.ConnectYourAdAccounts);
-    await loginSteps.shouldHaveH1Label(labels.DataSources);
+    await loginSteps.shouldHaveLabel(labels.DataSources);
     await settingsAndMembersSteps.addFacebookAdAccount(
       config.facebookTestAccEmail,
       config.facebookTestAccPass,
@@ -640,10 +640,10 @@ test.describe(`${specName}`, () => {
     await loginSteps.fillLoginForm(loginUser.userEmail, loginUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
-    await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await settingsAndMembersSteps.clickOnUIButton(buttons.ConnectYourAdAccounts);
-    await loginSteps.shouldHaveH1Label(labels.DataSources);
+    await loginSteps.shouldHaveLabel(labels.DataSources);
     await settingsAndMembersSteps.addFacebookAdAccount(
       config.facebookTestAccEmail,
       config.facebookTestAccPass,
@@ -651,6 +651,18 @@ test.describe(`${specName}`, () => {
     );
     await settingsAndMembersSteps.UIElementShouldBeDisplayed(addAccounts.SuperAdsAdAccount1);
     await settingsAndMembersSteps.UIElementShouldBeDisplayed(addAccounts.SuperadsTestUser);
+
+    const addAccount1 = await (await settingsAndMembersSteps.getSettingsAndMembersPage())
+    .getAdAccountCheckboxLocatorByName(addAccounts.SuperAdsAdAccount1)
+    const addAccount2 = await (await settingsAndMembersSteps.getSettingsAndMembersPage())
+    .getAdAccountCheckboxLocatorByName(addAccounts.SuperadsTestUser)
+
+    await settingsAndMembersSteps.verifyCheckboxChecked(addAccount1, false);
+    await settingsAndMembersSteps.verifyCheckboxChecked(addAccount2, false);
+    await settingsAndMembersSteps.checkCheckbox(addAccount1);
+    await settingsAndMembersSteps.checkCheckbox(addAccount2);
+    await settingsAndMembersSteps.verifyCheckboxChecked(addAccount1);
+    await settingsAndMembersSteps.verifyCheckboxChecked(addAccount2);
     await settingsAndMembersSteps.clickOnUIButton(buttons.Connect);
     await settingsAndMembersSteps.UIElementShouldBeDisplayed(
       loadingSpinnerValues.Connecting,
@@ -667,12 +679,13 @@ test.describe(`${specName}`, () => {
     await loginSteps.fillLoginForm(loginUser.userEmail, loginUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
-    await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.openSettingsAndMembersPage();
-    await settingsAndMembersSteps.shouldHaveH1Label(labels.Members);
+    await settingsAndMembersSteps.closeGuide();
+    await settingsAndMembersSteps.shouldHaveLabel(labels.Members);
     await settingsAndMembersSteps.clickOnUIButton(buttons.DataSources);
-    await loginSteps.shouldHaveH1Label(labels.DataSources);
+    await loginSteps.shouldHaveLabel(labels.DataSources);
     await settingsAndMembersSteps.UIElementShouldBeDisplayed(addAccounts.SuperAdsAdAccount1);
     await settingsAndMembersSteps.UIElementShouldBeDisplayed(addAccounts.SuperadsTestUser);
     Logger.log(`End test: ${UserShouldBeAbleToConnectMetaAdAccount}`);
