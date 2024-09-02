@@ -68,7 +68,7 @@ test.describe('Reports Tests', () => {
     );
     await loginSteps.clickOnUIButton(buttons.SignIn);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
-    await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.userMenuShouldHaveText(devReportsPublishUser.userWebsite);
     await loginSteps.clickOnUIButton(buttons.NewReport);
@@ -81,11 +81,11 @@ test.describe('Reports Tests', () => {
     );
     const reportUrl = await reportsSteps.SwitchReportToPublicAndReturnLink();
     await reportsSteps.goToUrl(reportUrl);
-    await reportsSteps.shouldHaveH1Label(devReportsPublishUser.reportName);
+    await reportsSteps.shouldHaveLabel(devReportsPublishUser.reportName);
     await reportsSteps.UIElementShouldBeDisplayed(devReportsPublishUser.reportDescription);
     await reportsSteps.goToUrl(config.previewURL);
     await reportsSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
-    await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.userMenuShouldHaveText(devReportsPublishUser.userWebsite);
     await reportsSteps.reportShouldBeDisplayedInTable(devReportsPublishUser.reportName);
@@ -103,7 +103,7 @@ test.describe('Reports Tests', () => {
     );
     await loginSteps.clickOnUIButton(buttons.SignIn);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
-    await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.userMenuShouldHaveText(devReportsPublishUser.userWebsite);
     await loginSteps.clickOnUIButton(buttons.NewReport);
@@ -120,7 +120,7 @@ test.describe('Reports Tests', () => {
     await reportsSteps.UIElementShouldBeDisplayed(errors.pageNotFound);
     await reportsSteps.goToUrl(config.previewURL);
     await reportsSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
-    await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.userMenuShouldHaveText(devReportsPublishUser.userWebsite);
     await reportsSteps.reportShouldBeDisplayedInTable(devReportsPublishUser.reportName);
@@ -138,7 +138,7 @@ test.describe('Reports Tests', () => {
     );
     await loginSteps.clickOnUIButton(buttons.SignIn);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
-    await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.userMenuShouldHaveText(devReportsFilterUser.userWebsite);
     await loginSteps.clickOnUIButton(buttons.NewReport);
@@ -173,7 +173,7 @@ test.describe('Reports Tests', () => {
     });
     const reportUrl = await reportsSteps.SwitchReportToPublicAndReturnLink();
     await reportsSteps.goToUrl(reportUrl);
-    await reportsSteps.shouldHaveH1Label(devReportsFilterUser.reportName);
+    await reportsSteps.shouldHaveLabel(devReportsFilterUser.reportName);
     await reportsSteps.UIElementShouldBeDisplayed(devReportsFilterUser.reportDescription);
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
@@ -187,7 +187,7 @@ test.describe('Reports Tests', () => {
     });
     await reportsSteps.goToUrl(config.previewURL);
     await reportsSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
-    await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.userMenuShouldHaveText(devReportsFilterUser.userWebsite);
     await reportsSteps.reportShouldBeDisplayedInTable(devReportsFilterUser.reportName);
@@ -207,7 +207,7 @@ test.describe('Reports Tests', () => {
     );
     await loginSteps.clickOnUIButton(buttons.SignIn);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
-    await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.userMenuShouldHaveText(devReportsFilterUser.userWebsite);
     await loginSteps.clickOnUIButton(buttons.NewReport);
@@ -258,7 +258,7 @@ test.describe('Reports Tests', () => {
     });
     const reportUrl = await reportsSteps.SwitchReportToPublicAndReturnLink();
     await reportsSteps.goToUrl(reportUrl);
-    await reportsSteps.shouldHaveH1Label(devReportsFilterUser.reportName);
+    await reportsSteps.shouldHaveLabel(devReportsFilterUser.reportName);
     await reportsSteps.UIElementShouldBeDisplayed(devReportsFilterUser.reportDescription);
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
@@ -273,7 +273,7 @@ test.describe('Reports Tests', () => {
     });
     await reportsSteps.goToUrl(config.previewURL);
     await reportsSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
-    await loginSteps.shouldHaveH1Label(labels.Home);
+    await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.userMenuShouldHaveText(devReportsFilterUser.userWebsite);
     await reportsSteps.reportShouldBeDisplayedInTable(devReportsFilterUser.reportName);
