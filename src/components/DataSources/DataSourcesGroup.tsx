@@ -34,11 +34,10 @@ export const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
   const workAdAccountImportQuery = useGetAdAccountsImportStatus();
   const platformOptions = usePlatformOptions();
 
-  const platform = platformOptions.find((platformOption) => platformOption.value === type);
+  const platform = platformOptions.find((platformOption) => platformOption?.value === type);
   const accountsCount = group?.length || 0;
   const expandedGroup = accountsCount && expanded;
 
-  const alphaTooltipRef = useRef(null);
   const soonTooltipRef = useRef(null);
 
   return (
@@ -141,13 +140,12 @@ export const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
             <Skeleton active={isLoading}>
               {platform?.alpha && (
                 <Badge
-                  data-tooltip-id={'alpha-notification-' + type}
                   color={'primary'}
                   type={'rounded'}
                   size={'sm'}
                   className={'font-semibold shadow-none text-[11px] py-px px-1.5'}
                 >
-                  Experimental
+                  Beta
                 </Badge>
               )}
               {platform?.disabled && (
@@ -171,11 +169,7 @@ export const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
                   isDisabled={platform?.disabled}
                   className={'relative z-10 w-fit'}
                   onHoverChange={(isHovering) => {
-                    const ref = platform?.alpha
-                      ? alphaTooltipRef
-                      : platform?.disabled
-                        ? soonTooltipRef
-                        : null;
+                    const ref = platform?.disabled ? soonTooltipRef : null;
                     const alphaBadge = ref?.current as any;
 
                     isHovering ? alphaBadge?.open() : alphaBadge?.close();
@@ -186,25 +180,8 @@ export const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
                   </span>
                 </Button>
               </Skeleton>
-
-              {/* {(platform?.alpha || platform?.disabled) && (
-                <div className='xs:hidden text-xs mt-[8px] text-gray-500 font-medium sm:hidden max-w-full text-wrap text-left'>
-                  {platform?.alpha && <>Experimental</>}
-                  {platform?.disabled && <>Coming soon</>}
-                </div>
-              )} */}
             </div>
           </div>
-          <Tooltip
-            ref={alphaTooltipRef}
-            id={'alpha-notification-' + type}
-            title={'Unstable data source'}
-            className={'!max-w-[340px]'}
-            positionStrategy={'fixed'}
-            place={'left'}
-          >
-            You might encounter some bugs. Please use with care and share any feedback!
-          </Tooltip>
           <Tooltip
             ref={soonTooltipRef}
             id={'soon-notification-' + type}
