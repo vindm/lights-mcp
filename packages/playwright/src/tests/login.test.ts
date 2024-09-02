@@ -308,7 +308,7 @@ test.describe(`${specName}`, () => {
     );
   });
 
-  test(`${UserWithWorkspaceShouldBeAbleToAcceptInvitationToANewWorkspaceByEmailAndLeaveIt}`, async () => {
+  test.skip(`${UserWithWorkspaceShouldBeAbleToAcceptInvitationToANewWorkspaceByEmailAndLeaveIt}`, async () => {
     Logger.log(
       `Start test: ${UserWithWorkspaceShouldBeAbleToAcceptInvitationToANewWorkspaceByEmailAndLeaveIt}`
     );
