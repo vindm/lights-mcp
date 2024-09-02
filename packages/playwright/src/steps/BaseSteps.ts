@@ -444,7 +444,7 @@ export class BaseSteps {
     if (extractedId) {
       return await this.generateLocatorFromId(extractedId);
     }
-    throw new Error('Invalid selector format: unable to extract ID');
+    throw new Error(`Invalid selector format: unable to extract ID. Selector: ${selector}`);
   }
 
   // static methods
