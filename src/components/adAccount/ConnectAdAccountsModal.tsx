@@ -2,6 +2,7 @@ import React from 'react';
 import { Alert, Button, Loader, Modal } from '#/packages/ui';
 import { ConnectAdAccountRequest } from '#/src/api/workspace';
 import { AdAccountsTable, AdAccountsTableProps } from '#/src/components/adAccount/AdAccountsTable';
+import { Platform } from '#/src/constants/Platform';
 
 export interface ConnectAdAccountsModalProps {
   adAccounts?: ConnectAdAccountRequest[];
@@ -12,6 +13,7 @@ export interface ConnectAdAccountsModalProps {
   setOpen: (isOpen: boolean) => void;
   submit: AdAccountsTableProps['submit'];
   reconnect: () => void;
+  platform?: Platform;
 }
 
 export function ConnectAdAccountsModal(props: ConnectAdAccountsModalProps) {
@@ -23,11 +25,18 @@ export function ConnectAdAccountsModal(props: ConnectAdAccountsModalProps) {
     subtitle = 'Choose accounts you want SuperAds to access.',
     setOpen,
     reconnect,
-    isLoading
+    isLoading,
+    platform
   } = props;
 
   return (
-    <Modal size={'xl'} show={show} title={title} subtitle={subtitle} onClose={() => setOpen(false)}>
+    <Modal
+      size={'4xl'}
+      show={show}
+      title={title}
+      subtitle={subtitle}
+      onClose={() => setOpen(false)}
+    >
       <div className='mt-2'>
         {isLoading && (
           <div className={'flex justify-center items-center p-6'}>
@@ -53,7 +62,12 @@ export function ConnectAdAccountsModal(props: ConnectAdAccountsModalProps) {
           </div>
         ) : null}
         {adAccounts?.length ? (
-          <AdAccountsTable adAccounts={adAccounts} setOpen={setOpen} submit={submit} />
+          <AdAccountsTable
+            adAccounts={adAccounts}
+            setOpen={setOpen}
+            submit={submit}
+            platform={platform}
+          />
         ) : null}
       </div>
     </Modal>

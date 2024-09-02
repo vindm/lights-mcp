@@ -29,7 +29,11 @@ function fetchAdAccounts(): Promise<ConnectMetaAdAccountRequest[]> {
       ...(response.data?.map((data: any) => ({
         accountId: data.account_id,
         name: data.name,
-        currency: data.currency
+        currency: data.currency,
+        accountStatus: data.account_status,
+        amountSpent: parseFloat(data.amount_spent),
+        age: data.age,
+        otherFields: data
       })) || [])
     ];
 
@@ -46,6 +50,7 @@ function fetchAdAccounts(): Promise<ConnectMetaAdAccountRequest[]> {
   };
 
   return new Promise((resolve, reject) =>
+    // Docs: https://developers.facebook.com/docs/marketing-api/reference/ad-account/#fields
     FB.api(
       '/me/adaccounts?fields=account_id,account_status,age,amount_spent,name,currency',
       async (response: any) => {
@@ -84,6 +89,7 @@ export function ConnectWithFacebookModal(props: ConnectWithFacebookModalProps) {
       title={'Connect with Facebook'}
       adAccounts={adAccounts}
       isLoading={isLoading}
+      platform={Platform.META}
       {...rest}
     />
   );

@@ -187,11 +187,14 @@ export default function ReportMenu(props) {
                 }
               : null
           }
+          buttonProps={{
+            'data-userflow-id': 'new-report-button'
+          }}
         >
           <DropdownMenu items={createOptions} />
         </Dropdown>
       </div>
-      <div className='overflow-y-auto pb-2 px-6'>
+      <div className='overflow-y-auto pb-2 px-6' data-userflow-id='sidebar-reports'>
         {!adAccountsCount ? null : !inited || isContentItemsLoading || !contentItemsRootId ? (
           <div className={'flex flex-col gap-y-2 mt-2'}>
             {new Array(3).fill('').map((_, i) => (
