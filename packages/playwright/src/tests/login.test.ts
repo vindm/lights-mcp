@@ -652,10 +652,12 @@ test.describe(`${specName}`, () => {
     await settingsAndMembersSteps.UIElementShouldBeDisplayed(addAccounts.SuperAdsAdAccount1);
     await settingsAndMembersSteps.UIElementShouldBeDisplayed(addAccounts.SuperadsTestUser);
 
-    const addAccount1 = await (await settingsAndMembersSteps.getSettingsAndMembersPage())
-    .getAdAccountCheckboxLocatorByName(addAccounts.SuperAdsAdAccount1)
-    const addAccount2 = await (await settingsAndMembersSteps.getSettingsAndMembersPage())
-    .getAdAccountCheckboxLocatorByName(addAccounts.SuperadsTestUser)
+    const addAccount1 = await (
+      await settingsAndMembersSteps.getSettingsAndMembersPage()
+    ).getAdAccountCheckboxLocatorByName(addAccounts.SuperAdsAdAccount1);
+    const addAccount2 = await (
+      await settingsAndMembersSteps.getSettingsAndMembersPage()
+    ).getAdAccountCheckboxLocatorByName(addAccounts.SuperadsTestUser);
 
     await settingsAndMembersSteps.verifyCheckboxChecked(addAccount1, false);
     await settingsAndMembersSteps.verifyCheckboxChecked(addAccount2, false);
@@ -671,6 +673,7 @@ test.describe(`${specName}`, () => {
     await settingsAndMembersSteps.refreshPage();
     await settingsAndMembersSteps.UIElementShouldBeDisplayed(addAccounts.SuperAdsAdAccount1);
     await settingsAndMembersSteps.UIElementShouldBeDisplayed(addAccounts.SuperadsTestUser);
+    await settingsAndMembersSteps.closeGuide();
     await settingsAndMembersSteps.signOut();
 
     // Login to app using previewURL and verify ad facebook account was connected successfully
@@ -685,7 +688,7 @@ test.describe(`${specName}`, () => {
     await settingsAndMembersSteps.closeGuide();
     await settingsAndMembersSteps.shouldHaveLabel(labels.Members);
     await settingsAndMembersSteps.clickOnUIButton(buttons.DataSources);
-    await loginSteps.shouldHaveLabel(labels.DataSources);
+    await settingsAndMembersSteps.shouldHaveLabel(labels.DataSources);
     await settingsAndMembersSteps.UIElementShouldBeDisplayed(addAccounts.SuperAdsAdAccount1);
     await settingsAndMembersSteps.UIElementShouldBeDisplayed(addAccounts.SuperadsTestUser);
     Logger.log(`End test: ${UserShouldBeAbleToConnectMetaAdAccount}`);
