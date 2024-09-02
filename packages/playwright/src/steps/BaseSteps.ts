@@ -23,6 +23,7 @@ export class BaseSteps {
 
   async closeGuide() {
     Logger.log(`Closing guide`);
+    await BaseSteps.waitForMiliseconds(1000);
     const closeGuideButtonLocator = this.page.locator(this.basePage.closeGuideButton);
     await this.UIElementByLocatorShouldBeDisplayed(closeGuideButtonLocator);    
     await this.page.click(this.basePage.closeGuideButton);
