@@ -373,6 +373,11 @@ export class BaseSteps {
 
   //Common functionality
 
+  async refreshPage() {
+    Logger.log(`Refreshong page`);
+    await this.page.reload();
+  }
+
   async enhancedClick(locator: Locator | string): Promise<void> {
     let stringLocator: string;
     const timeout = config.defaultActionTimeout;
