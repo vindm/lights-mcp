@@ -4,7 +4,7 @@ import { SignUpPage } from '../pages/SignUpPage';
 import { Logger } from '../utils/logger';
 
 export class SignUpSteps extends BaseSteps {
-  private signUpPage: SignUpPage;
+  protected signUpPage: SignUpPage;
   constructor(page: Page) {
     super(page);
     this.signUpPage = new SignUpPage(page);

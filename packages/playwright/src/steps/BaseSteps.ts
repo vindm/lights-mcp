@@ -21,23 +21,25 @@ export class BaseSteps {
 
   // interractions
 
-  async closeGuide() {
-    Logger.log(`Closing guide`);
-    await BaseSteps.waitForMiliseconds(1000);
-    const closeGuideButtonLocator = this.page.locator(this.basePage.closeGuideButton);
-    // await closeGuideButtonLocator.click()
-    await this.enhancedClick(closeGuideButtonLocator);
-  }
-
-  async forceClickOnUIButton(buttonName: string, newPage = this.page) {
+  async forceClickOnUIButton(buttonName: string) {
+    await BaseSteps.waitForMiliseconds(5000);
     Logger.log(`Force clicking on UI button '${buttonName}'`);
     const buttonLocator = await this.basePage.getUiButtonLocator(buttonName);
-    try {
-      await newPage.hover(buttonLocator, { force: true });
-      await newPage.click(buttonLocator, { force: true });
-    } catch (error) {
-      throw new Error(`Button with name '${buttonName}' was not clickable even with force`);
-    }
+    await this.page.evaluate((xpath) => {
+      const result = document.evaluate(
+        xpath,
+        document,
+        null,
+        XPathResult.FIRST_ORDERED_NODE_TYPE,
+        null
+      );
+      const element = result.singleNodeValue as HTMLElement;
+      if (element) {
+        element.click();
+      } else {
+        throw new Error(`Button with name '${buttonName}' was not visible`);
+      }
+    }, buttonLocator);
   }
 
   async clickOnUIButton(buttonName: string, newPage = this.page) {
@@ -69,7 +71,7 @@ export class BaseSteps {
     await BaseSteps.waitForMiliseconds(500);
     await this.page.click(this.basePage.userMenuButton);
     await BaseSteps.waitForMiliseconds(500);
-    await this.page.click(this.basePage.userMenuSignOutButton);
+    await this.page.click(this.basePage.userMenuSignOutButton, { force: true });
     await BaseSteps.waitForMiliseconds(2000);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.animatePulse, false);
@@ -498,26 +500,6 @@ export class BaseSteps {
   }
 
   // static methods
-
-  static async disableAnalytics(newPage: Page) {
-    // Disable analytics requests
-    await newPage.route('**/*', (route) => {
-      const request = route.request();
-      const url = request.url();
-      if (
-        url.includes('analytics') ||
-        url.includes('tracking') ||
-        url.includes('google-analytics.com/g/collect') ||
-        url.includes('api.segment.io/v1/t') ||
-        url.includes('api-iam.intercom.io/messenger/web/events')
-      ) {
-        // Logger.log(`Blocking analytics request: ${url}`);
-        route.abort();
-      } else {
-        route.continue();
-      }
-    });
-  }
 
   static async waitForMiliseconds(duration: number) {
     await new Promise((resolve) => setTimeout(resolve, duration));

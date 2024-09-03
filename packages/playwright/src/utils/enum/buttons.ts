@@ -6,6 +6,7 @@ export const buttons = {
   AddWorkspace: 'Add workspace',
   AddAccount: 'Add',
   AllowAllCookies: 'Allow all cookies',
+  AddMoreAdAccounts: 'Add more ad accounts',
   // B
   Back: 'Back',
   // C
@@ -22,8 +23,10 @@ export const buttons = {
   Delete: 'Delete',
   DeclineOptionalCookies: 'Decline optional cookies',
   // E
+  ExploreSuperAds: 'Explore SuperAds',
   // F
   // G
+  GotIt: 'Got it!',
   // H
   // I
   InviteMember: 'Invite member',
@@ -36,6 +39,7 @@ export const buttons = {
   // M
   // N
   NewReport: 'New report',
+  Next: 'Next',
   // O
   OK: 'OK',
   // P

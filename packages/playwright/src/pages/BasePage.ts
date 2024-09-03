@@ -22,7 +22,6 @@ export class BasePage {
   public passwordInputField = '#password';
   public errorMessage = 'p';
 
-  
   public closeGuideButton = '[aria-label="Close guide"]';
   public homeButton = '//span[text()="Home"]';
   public settingsAndMembersButton = '//span[text()="Settings & members"]';
@@ -32,6 +31,7 @@ export class BasePage {
   public userMenuCreateWorkspaceButton = '#check-create-workspace';
   public workspaceNameField = '#name';
   public websiteField = '#website';
+  public userFlowPBubbleIframe = 'iframe.userflowjs-bubble__frame';
 
   // dynamic locators
   async getUiButtonLocator(buttonName: string) {
