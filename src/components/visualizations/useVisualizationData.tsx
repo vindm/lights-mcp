@@ -1,40 +1,20 @@
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
-import { UseSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
+import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
 import { useChartSettingsModel } from '#/src/hooks/AdBreakdownModel/useChartSettingsModel';
 import { getLimitedVisualizationConfigColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/getVisualizationAxisColumns';
 import { useModelFields } from '#/src/hooks/useModelFields';
 import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
-import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
-import {
-  AdBreakdownModel,
-  AdBreakdownSpecsColumn,
-  AdBreakdownSpecsVisualization,
-  AxisAssignment
-} from '#/src/types/AdBreakdownModel';
+import { AdBreakdownModel, AxisAssignment } from '#/src/types/AdBreakdownModel';
 import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
-import { AdsAccount } from '#/src/types/AdsAccount';
-import type { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
-
-type VisualizationState = {
-  data: AdBreakdownResult['result'];
-  keys: string[];
-  measurements: string[];
-  loadedBreakdown: Breakdown | null;
-  includeThumbnail: boolean;
-  selectedRows?: string[];
-  visualization?: AdBreakdownSpecsVisualization;
-  selectedColumns?: AdBreakdownSpecsColumn['propertyName'][];
-  xAxisColumns?: AdBreakdownSpecsColumn['propertyName'][];
-  yAxisColumns?: AdBreakdownSpecsColumn['propertyName'][];
-  seriesAxisColumns?: AdBreakdownSpecsColumn['propertyName'][];
-  settingsModel: AdBreakdownChartSettingsModel;
-  adsAccount?: AdsAccount;
-  adsAccountId?: string;
-};
-
-const EMPTY_DATA: AdBreakdownResult['result'] = [];
+import { filterVisualizationDataBySelectedRows } from './filterVisualizationDataBySelectedRows';
+import {
+  EMPTY_DATA,
+  IUseVisualizationDataProps,
+  IVisualizationData,
+  VisualizationState
+} from './types';
+import { useNeedToLoadData } from './useNeedToLoadData';
 
 // intermediate state
 const getState = (model: AdBreakdownModel, type: ChartType) => {
@@ -72,27 +52,6 @@ const getState = (model: AdBreakdownModel, type: ChartType) => {
   return state;
 };
 
-export interface IVisualizationData extends VisualizationState {
-  isEmpty: boolean;
-  isError: boolean;
-  isEmptyFiltered: boolean;
-  isLoading: boolean;
-  isProcessing: boolean;
-  showPlaceholder: boolean;
-  selectedColumns?: UseSelectedColumnsState[0];
-}
-
-export interface IUseVisualizationDataProps {
-  enabled?: boolean;
-  data?: AdBreakdownResult;
-  isDataLoading?: boolean;
-  selectedColumns?: AdBreakdownSpecsColumn['propertyName'][];
-  model: AdBreakdownModel;
-  type?: ChartType;
-  publicMode: boolean;
-  disabled?: boolean;
-}
-
 export const useVisualizationData = (props: IUseVisualizationDataProps): IVisualizationData => {
   const {
     model,
@@ -114,23 +73,7 @@ export const useVisualizationData = (props: IUseVisualizationDataProps): IVisual
 
   const prevDataRef = useRef<AdBreakdownResult | undefined>(initialData);
 
-  const needToLoadData = useMemo(
-    () =>
-      !initialData ||
-      !state.visualization?.columns.every((c) =>
-        model.modelData.columns.some((cc) => cc.propertyName === c.propertyName)
-      ) ||
-      !state.selectedRows?.every((key) =>
-        initialData?.result?.some((d) => d[state.loadedBreakdown] === key)
-      ),
-    [
-      initialData,
-      state.visualization?.columns,
-      state.selectedRows,
-      state.loadedBreakdown,
-      model.modelData.columns
-    ]
-  );
+  const needToLoadData = useNeedToLoadData(initialData, state, model);
 
   const {
     data: loadedData,
@@ -175,7 +118,7 @@ export const useVisualizationData = (props: IUseVisualizationDataProps): IVisual
     modelFieldsMap
   });
 
-  const updateState = (data) => {
+  const updateState = (data: AdBreakdownResult) => {
     if (!data) {
       return;
     }
@@ -190,15 +133,7 @@ export const useVisualizationData = (props: IUseVisualizationDataProps): IVisual
       setState(state);
       setSelectedColumns(initialSelectedColumns);
 
-      setData(
-        (state.selectedRows
-          ? data?.result.filter((datum) =>
-              state.loadedBreakdown
-                ? state.selectedRows?.includes(datum[state.loadedBreakdown])
-                : false
-            )
-          : data?.result) || EMPTY_DATA
-      );
+      setData(filterVisualizationDataBySelectedRows(data, state));
       setIsProcessing(false);
     }
   };
