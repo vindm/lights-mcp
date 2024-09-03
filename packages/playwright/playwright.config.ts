@@ -8,7 +8,7 @@ export default defineConfig({
   workers: config.parallelExecutions,
   use: {
     contextOptions: {
-      permissions: ['clipboard-read', 'clipboard-write'],
+      permissions: ['clipboard-read', 'clipboard-write']
     },
     actionTimeout: config.defaultActionTimeout,
     navigationTimeout: config.defaultNavigationTimeout,
@@ -22,8 +22,11 @@ export default defineConfig({
   globalTeardown: './src/utils/globalTeardown.ts',
   projects: [
     {
-      name: 'Chromium',
-      use: { ...devices['Desktop Chrome'] }
+      name: 'Chrome',
+      use: {
+        ...devices['Desktop Chrome'],
+        channel: 'chrome'
+      }
     }
     // {
     //   name: 'Firefox',
