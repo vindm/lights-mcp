@@ -40,7 +40,6 @@ test.describe('Reports Tests', () => {
     Logger.log('++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++');
     loginSteps = new LoginSteps(page);
     reportsSteps = new ReportsSteps(page);
-    await BaseSteps.disableAnalytics(page);
     await page.goto(config.previewURL);
   });
 
