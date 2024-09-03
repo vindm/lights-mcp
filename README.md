@@ -48,4 +48,40 @@ $ yarn dev
 
 Open https://localhost:3000 to see the started project.
 
+### Testing
+
+#### Unit tests
+
+Run the following command to run unit tests:
+
+```shell
+$ yarn test
+```
+
+To see coverage, run:
+
+```shell
+$ yarn test --coverage
+```
+
+To view production coverage report, [go here](https://superside.gitlab.io/superads/superads-front/)
+
+#### E2E tests
+
+Run the following command to run E2E tests:
+
+```shell
+$ yarn test:e2e
+```
+
+### Storybook
+
+Run the following command to start Storybook:
+
+```shell
+$ yarn storybook
+```
+
+To view production Storybook, [go here](https://ui.superads.ai)
+
 Now you're all set to contribute to SuperAds Front! 🚀
