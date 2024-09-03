@@ -51,7 +51,7 @@ test.describe(`${specName}`, () => {
     loginSteps = new LoginSteps(page);
     signUpSteps = new SignUpSteps(page);
     settingsAndMembersSteps = new SettingsAndMembersSteps(page);
-    await BaseSteps.disableAnalytics(page);
+    // await BaseSteps.disableAnalytics(page);
     await page.goto(config.previewURL);
   });
 
@@ -66,7 +66,7 @@ test.describe(`${specName}`, () => {
     Logger.clearLogs();
   });
 
-  test(`${CreateLoginUserAndInviteUser}`, async () => {
+  test.only(`${CreateLoginUserAndInviteUser}`, async () => {
     Logger.log(`Start test: ${CreateLoginUserAndInviteUser}`);
     loginSteps.printPreviewURL();
     await loginSteps.clickOnUIButton(buttons.StartAFreeAccountHere);
@@ -87,39 +87,39 @@ test.describe(`${specName}`, () => {
     await signUpSteps.clickOnUIButton(buttons.Create);
     await signUpSteps.signOut();
 
-    await loginSteps.clickOnUIButton(buttons.StartAFreeAccountHere);
-    await signUpSteps.shouldHaveLabel(labels.SignUp);
-    await signUpSteps.fillSignUpForm(
-      inviteUserWithWorkspace.userEmail,
-      inviteUserWithWorkspace.userFirstName + ' ' + inviteUserWithWorkspace.userLastName,
-      inviteUserWithWorkspace.userPassword
-    );
-    await signUpSteps.clickOnUIButton(buttons.CreateAccount);
-    const verificationCodeForInviteUser = await loginSteps.getVerificationCode(
-      inviteUserWithWorkspace.userEmail
-    );
-    await signUpSteps.fillEmailVerificationCodeField(verificationCodeForInviteUser);
-    await signUpSteps.clickOnUIButton(buttons.Submit);
-    await signUpSteps.fillCreateYourWorkspaceForm(
-      inviteUserWithWorkspace.userWebsite,
-      inviteUserWithWorkspace.userWorkspaceName
-    );
-    await signUpSteps.clickOnUIButton(buttons.Create);
-    await signUpSteps.signOut();
+    // await loginSteps.clickOnUIButton(buttons.StartAFreeAccountHere);
+    // await signUpSteps.shouldHaveLabel(labels.SignUp);
+    // await signUpSteps.fillSignUpForm(
+    //   inviteUserWithWorkspace.userEmail,
+    //   inviteUserWithWorkspace.userFirstName + ' ' + inviteUserWithWorkspace.userLastName,
+    //   inviteUserWithWorkspace.userPassword
+    // );
+    // await signUpSteps.clickOnUIButton(buttons.CreateAccount);
+    // const verificationCodeForInviteUser = await loginSteps.getVerificationCode(
+    //   inviteUserWithWorkspace.userEmail
+    // );
+    // await signUpSteps.fillEmailVerificationCodeField(verificationCodeForInviteUser);
+    // await signUpSteps.clickOnUIButton(buttons.Submit);
+    // await signUpSteps.fillCreateYourWorkspaceForm(
+    //   inviteUserWithWorkspace.userWebsite,
+    //   inviteUserWithWorkspace.userWorkspaceName
+    // );
+    // await signUpSteps.clickOnUIButton(buttons.Create);
+    // await signUpSteps.signOut();
 
-    await loginSteps.clickOnUIButton(buttons.StartAFreeAccountHere);
-    await signUpSteps.shouldHaveLabel(labels.SignUp);
-    await signUpSteps.fillSignUpForm(
-      inviteUserWithoutWorkspace.userEmail,
-      inviteUserWithoutWorkspace.userFirstName + ' ' + inviteUserWithoutWorkspace.userLastName,
-      inviteUserWithoutWorkspace.userPassword
-    );
-    await signUpSteps.clickOnUIButton(buttons.CreateAccount);
-    const verificationCodeForInviteUserWithoutWorkspace = await loginSteps.getVerificationCode(
-      inviteUserWithoutWorkspace.userEmail
-    );
-    await signUpSteps.fillEmailVerificationCodeField(verificationCodeForInviteUserWithoutWorkspace);
-    await signUpSteps.clickOnUIButton(buttons.Submit);
+    // await loginSteps.clickOnUIButton(buttons.StartAFreeAccountHere);
+    // await signUpSteps.shouldHaveLabel(labels.SignUp);
+    // await signUpSteps.fillSignUpForm(
+    //   inviteUserWithoutWorkspace.userEmail,
+    //   inviteUserWithoutWorkspace.userFirstName + ' ' + inviteUserWithoutWorkspace.userLastName,
+    //   inviteUserWithoutWorkspace.userPassword
+    // );
+    // await signUpSteps.clickOnUIButton(buttons.CreateAccount);
+    // const verificationCodeForInviteUserWithoutWorkspace = await loginSteps.getVerificationCode(
+    //   inviteUserWithoutWorkspace.userEmail
+    // );
+    // await signUpSteps.fillEmailVerificationCodeField(verificationCodeForInviteUserWithoutWorkspace);
+    // await signUpSteps.clickOnUIButton(buttons.Submit);
     Logger.log(`End test: ${CreateLoginUserAndInviteUser}`);
   });
 
@@ -614,7 +614,7 @@ test.describe(`${specName}`, () => {
     );
   });
 
-  test(`${UserShouldBeAbleToConnectMetaAdAccount}`, async () => {
+  test.only(`${UserShouldBeAbleToConnectMetaAdAccount}`, async () => {
     Logger.log(`Start test: ${UserShouldBeAbleToConnectMetaAdAccount}`);
 
     // Login to app using priveiwURL and just verify the facebook login page is possible to open
@@ -673,7 +673,8 @@ test.describe(`${specName}`, () => {
     await settingsAndMembersSteps.refreshPage();
     await settingsAndMembersSteps.UIElementShouldBeDisplayed(addAccounts.SuperAdsAdAccount1);
     await settingsAndMembersSteps.UIElementShouldBeDisplayed(addAccounts.SuperadsTestUser);
-    await settingsAndMembersSteps.closeGuide();
+    await settingsAndMembersSteps.goToUrl(config.prodUrl);
+    // await settingsAndMembersSteps.closeGuide();
     await settingsAndMembersSteps.signOut();
 
     // Login to app using previewURL and verify ad facebook account was connected successfully

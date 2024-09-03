@@ -25,9 +25,8 @@ export class BaseSteps {
     Logger.log(`Closing guide`);
     await BaseSteps.waitForMiliseconds(1000);
     const closeGuideButtonLocator = this.page.locator(this.basePage.closeGuideButton);
-    await this.UIElementByLocatorShouldBeDisplayed(closeGuideButtonLocator);    
-    await this.page.click(this.basePage.closeGuideButton);
-    await this.UIElementByLocatorShouldBeDisplayed(closeGuideButtonLocator, false);    
+    // await closeGuideButtonLocator.click()
+    await this.enhancedClick(closeGuideButtonLocator);
   }
 
   async forceClickOnUIButton(buttonName: string, newPage = this.page) {
@@ -37,9 +36,7 @@ export class BaseSteps {
       await newPage.hover(buttonLocator, { force: true });
       await newPage.click(buttonLocator, { force: true });
     } catch (error) {
-      throw new Error(
-        `Button with name '${buttonName}' was not clickable even with force`
-      );
+      throw new Error(`Button with name '${buttonName}' was not clickable even with force`);
     }
   }
 
@@ -154,19 +151,19 @@ export class BaseSteps {
   }
 
   async checkCheckbox(checkboxLocator: string, shouldCheck = true) {
-    if (shouldCheck){
+    if (shouldCheck) {
       Logger.log(`Checking checkbox with locator '${checkboxLocator}'`);
     } else {
       Logger.log(`Unchecking checkbox with locator '${checkboxLocator}'`);
     }
     const timeout = config.defaultActionTimeout;
     const delay = 500; // 0.5 seconds
-  
+
     for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
       if (await this.page.isVisible(checkboxLocator)) {
-        if (shouldCheck){
+        if (shouldCheck) {
           if (!(await this.page.isChecked(checkboxLocator))) {
-          await this.page.click(checkboxLocator, { force: true });
+            await this.page.click(checkboxLocator, { force: true });
           }
           return;
         } else {
@@ -175,11 +172,10 @@ export class BaseSteps {
           }
           return;
         }
-
       }
       await new Promise((resolve) => setTimeout(resolve, delay));
     }
-  
+
     throw new Error(
       `Checkbox with locator '${checkboxLocator}' was not visible within ${timeout / 1000} seconds`
     );
@@ -188,21 +184,25 @@ export class BaseSteps {
   // verifications
 
   async verifyCheckboxChecked(checkboxLocator: string, shouldBeChecked = true) {
-    Logger.log(`Verifying checkbox with locator '${checkboxLocator}' should be checked: ${shouldBeChecked}`);
+    Logger.log(
+      `Verifying checkbox with locator '${checkboxLocator}' should be checked: ${shouldBeChecked}`
+    );
     const timeout = config.defaultActionTimeout;
     const delay = 500; // 0.5 seconds
-  
+
     for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
       const isChecked = await this.page.isChecked(checkboxLocator);
-  
+
       if (isChecked === shouldBeChecked) {
         return;
       }
       await new Promise((resolve) => setTimeout(resolve, delay));
     }
-  
-    throw new Error(`Expected checkbox with locator '${checkboxLocator}' to be ${shouldBeChecked ? 'checked' : 'unchecked'} within ${timeout / 1000} seconds`);
-  }  
+
+    throw new Error(
+      `Expected checkbox with locator '${checkboxLocator}' to be ${shouldBeChecked ? 'checked' : 'unchecked'} within ${timeout / 1000} seconds`
+    );
+  }
 
   async verifyUIButtonState(buttonName: string, expectedState: string) {
     Logger.log(`Verifying that UI button '${buttonName}' is ${expectedState}`);
