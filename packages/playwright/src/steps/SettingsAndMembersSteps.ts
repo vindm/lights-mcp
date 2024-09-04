@@ -1,8 +1,10 @@
 import { Page } from '@playwright/test';
 import { BaseSteps } from './BaseSteps';
 import { SettingsAndMembersPage } from '../pages/SettingsAndMembersPage';
-import { Logger } from '../utils/logger';
+import { config } from '../utils/config';
+import { adDataSources } from '../utils/enum/adDataSources';
 import { buttons } from '../utils/enum/buttons';
+import { Logger } from '../utils/logger';
 
 export class SettingsAndMembersSteps extends BaseSteps {
   private settingsAndMembersPage: SettingsAndMembersPage;
@@ -11,6 +13,8 @@ export class SettingsAndMembersSteps extends BaseSteps {
     this.settingsAndMembersPage = new SettingsAndMembersPage(page);
   }
 
+  async getSettingsAndMembersPage(){return this.settingsAndMembersPage};
+  
   // interractions
   async fillEmailField(userEmail: string) {
     Logger.log(`Filling email field with '${userEmail}'`);
@@ -32,49 +36,53 @@ export class SettingsAndMembersSteps extends BaseSteps {
       await this.settingsAndMembersPage.getWorkspaceItemLocatorByName(workspaceName)
     );
     const actionButton = memberItem.locator(this.settingsAndMembersPage.actionButtonLocator);
-    if (enhanced){
+    if (enhanced) {
       await this.enhancedClick(actionButton);
-    }
-    else{
+    } else {
       await actionButton.click();
     }
   }
 
-  async clickOnButtonForWorkspace(workspaceName: string, buttonName: string) {
+  async clickOnButtonForWorkspace(workspaceName: string, buttonName: string, enhanced = false) {
     Logger.log(`Clicking on action button for workspace with name '${workspaceName}'`);
     const memberItem = this.page.locator(
       await this.settingsAndMembersPage.getWorkspaceItemLocatorByName(workspaceName)
     );
-    const button = memberItem.locator(await this.settingsAndMembersPage.getUiButtonLocator(buttonName));
-    await button.click();
+    const button = memberItem.locator(
+      await this.settingsAndMembersPage.getUiButtonLocator(buttonName)
+    );
+    if (enhanced) {
+      await this.enhancedClick(button);
+    } else {
+      await button.click();
+    }
+    await BaseSteps.waitForMiliseconds(500);
   }
 
   // verifications
   async memberItemShouldBeDisplayed(memberEmail: string, displayed = true) {
-    Logger.log(`Verifying member item with email '${memberEmail}' should be displayed: ${displayed}`);
-
+    Logger.log(
+      `Verifying member item with email '${memberEmail}' should be displayed: ${displayed}`
+    );
     if (displayed) {
-      await this.UIElementByLocatorShouldBeDisplayed(
-        this.page.locator(
-          await this.settingsAndMembersPage.getMemberItemLocatorByEmail(memberEmail)
-        )
-      );   
+      const memberItemLocator = this.page.locator(
+        await this.settingsAndMembersPage.getMemberItemLocatorByEmail(memberEmail)
+      );
+      await this.UIElementByLocatorShouldBeDisplayed(memberItemLocator);
     } else {
-      await this.UIElementByLocatorShouldBeDisplayed(
-        this.page.locator(
-          await this.settingsAndMembersPage.getMemberItemLocatorByEmail(memberEmail)
-        ), 
-      false);   
+      const memberItemLocator = this.page.locator(
+        await this.settingsAndMembersPage.getMemberItemLocatorByEmail(memberEmail)
+      );
+      await this.UIElementByLocatorShouldBeDisplayed(memberItemLocator, false);
     }
   }
 
   async memberItemShouldHaveStatus(memberEmail: string, status: string) {
     Logger.log(`Verifying member item with email '${memberEmail}' should have status '${status}'`);
-    await this.UIElementByLocatorShouldBeDisplayed(
-      this.page.locator(
-        await this.settingsAndMembersPage.getMemberItemLocatorByEmail(memberEmail)
-      )
-    );   
+    const memberLocator = this.page.locator(
+      await this.settingsAndMembersPage.getMemberItemLocatorByEmail(memberEmail)
+    );
+    await this.UIElementByLocatorShouldBeDisplayed(memberLocator);
     const memberItem = this.page.locator(
       await this.settingsAndMembersPage.getMemberItemLocatorByEmail(memberEmail)
     );
@@ -85,27 +93,31 @@ export class SettingsAndMembersSteps extends BaseSteps {
   }
 
   async workspaceItemShouldBeDisplayed(workspaceName: string, displayed = true) {
-    Logger.log(`Verifying workspace item with name '${workspaceName}' should be displayed: ${displayed}`);
+    Logger.log(
+      `Verifying workspace item with name '${workspaceName}' should be displayed: ${displayed}`
+    );
     if (displayed) {
-      await this.UIElementByLocatorShouldBeDisplayed(
-        this.page.locator(await this.settingsAndMembersPage.getWorkspaceItemLocatorByName(workspaceName)
-      )
-    );   
+      const workspaceLocator = this.page.locator(
+        await this.settingsAndMembersPage.getWorkspaceItemLocatorByName(workspaceName)
+      );
+      await this.UIElementByLocatorShouldBeDisplayed(workspaceLocator);
     } else {
-      await this.UIElementByLocatorShouldBeDisplayed(
-        this.page.locator(await this.settingsAndMembersPage.getWorkspaceItemLocatorByName(workspaceName)
-      ), 
-    false);   
+      const workspaceLocator = this.page.locator(
+        await this.settingsAndMembersPage.getWorkspaceItemLocatorByName(workspaceName)
+      );
+      await this.UIElementByLocatorShouldBeDisplayed(workspaceLocator, false);
     }
   }
 
   async workspaceItemShouldHaveStatus(workspaceName: string, status: string) {
-    Logger.log(`Verifying workspace item with name '${workspaceName}' should have status '${status}'`);
-    await this.UIElementByLocatorShouldBeDisplayed(
-      this.page.locator(
-        await this.settingsAndMembersPage.getWorkspaceItemLocatorByName(workspaceName)
-      )
-    );   
+    Logger.log(
+      `Verifying workspace item with name '${workspaceName}' should have status '${status}'`
+    );
+    await BaseSteps.waitForMiliseconds(200);
+    const workspaceLocator = this.page.locator(
+      await this.settingsAndMembersPage.getWorkspaceItemLocatorByName(workspaceName)
+    );
+    await this.UIElementByLocatorShouldBeDisplayed(workspaceLocator);
     const memberItem = this.page.locator(
       await this.settingsAndMembersPage.getWorkspaceItemLocatorByName(workspaceName)
     );
@@ -113,5 +125,82 @@ export class SettingsAndMembersSteps extends BaseSteps {
       await this.settingsAndMembersPage.getStatusBarByValue(status)
     );
     await this.UIElementByLocatorShouldBeDisplayed(statusBar);
+  }
+
+  async addFacebookAdAccount(userName: string, userPassword: string, shouldAddAccount: boolean) {
+    const newPage = await this.clickOnButtonForAdDataSource(adDataSources.Meta, buttons.AddAccount);
+    Logger.log(
+      `Filling Facebook login form with username: '${userName}' and password: '${userPassword}'`
+    );
+    // Wait for the new page to load
+    await newPage.waitForLoadState();
+    await BaseSteps.waitForMiliseconds(3000);
+
+    // we are unable to login to facebook from our previewURL so we need this workaround:
+    // - from previewURL we just check that we are able to open facebook login page
+    // - then we open login to facebook from prodURL
+    // - from previewURL check that add account successfully added
+
+    if (!shouldAddAccount) {
+      // this if statement we need for debugging purposes
+      // (when test is running locally and previewURL===prodUrl, AllowAllCookies button is not displayed)
+      if (config.previewURL !== config.prodUrl) {
+        await this.clickOnUIButton(buttons.AllowAllCookies, newPage);
+      }
+    } else {
+      const allowCookiesButton = newPage.locator(
+        await this.basePage.getUiButtonLocator(buttons.AllowAllCookies)
+      );
+      if (await allowCookiesButton.isVisible()) {
+        await this.clickOnUIButton(buttons.AllowAllCookies, newPage);
+      }
+      // Fill the form in the new window
+      await newPage.fill(this.settingsAndMembersPage.facebookLoginEmailLocator, userName);
+      await newPage.fill(this.settingsAndMembersPage.facebookLoginPasswordLocator, userPassword);
+      await BaseSteps.waitForMiliseconds(3000);
+      await this.submitFacebookLoginForm(newPage);
+      const OkButton = newPage.locator(await this.basePage.getUiButtonLocator(buttons.OK));
+      await BaseSteps.waitForMiliseconds(1000);
+      if (await OkButton.isVisible()) {
+        await this.clickOnUIButton(buttons.OK, newPage);
+      }
+      await this.clickOnUIButton(buttons.ContinueAsSuperadsTestUser, newPage);
+    }
+    if (newPage) {
+      await newPage.close();
+    }
+  }
+
+  async clickOnButtonForAdDataSource(adDataSource: string, button: string) {
+    Logger.log(`Click on ${button} for ${adDataSource} ad data source row`);
+    const buttonLocator = `${await this.settingsAndMembersPage.getAdDataSourseRowLocatorByType(adDataSource)}//div//*[contains(text(),"${button}")]`;
+    const [newPage] = await Promise.all([
+      this.page.context().waitForEvent('page'),
+      await this.page.evaluate((xpath) => {
+        const result = document.evaluate(
+          xpath,
+          document,
+          null,
+          XPathResult.FIRST_ORDERED_NODE_TYPE,
+          null
+        );
+        const element = result.singleNodeValue as HTMLElement;
+        if (element) {
+          element.click();
+        } else {
+          throw new Error(`Element with XPath ${xpath} not found`);
+        }
+      }, buttonLocator)
+    ]);
+    await newPage.waitForLoadState();
+    // Allow all cookies for the new page
+    const cookies = await this.page.context().cookies();
+    await newPage.context().addCookies(cookies);
+    return newPage;
+  }
+
+  async submitFacebookLoginForm(newPage = this.page) {
+    Logger.log(`Submit Facebook login form`);
+    await newPage.locator(this.settingsAndMembersPage.facebookLoginButtonLocator).click();
   }
 }

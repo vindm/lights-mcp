@@ -77,6 +77,7 @@ export class ReportsSteps extends BaseSteps {
       await this.page.locator(this.reportsPage.selectFilterTypeLocator)
         .click();
       await BaseSteps.waitForMiliseconds(500);
+      // await this.page.click(filterTypeLocator, { force: true });
       // todo: replace this
       await this.page.evaluate((xpath) => {
         const result = document.evaluate(xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
@@ -98,6 +99,7 @@ export class ReportsSteps extends BaseSteps {
       await this.page.locator(this.reportsPage.selectFilterConditionDroprownLocator)
         .click();
       await BaseSteps.waitForMiliseconds(500);
+      // await this.page.click(filterConditionLocator, { force: true });
       // todo: replace this
       await this.page.evaluate((xpath) => {
         const result = document.evaluate(xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
@@ -125,6 +127,7 @@ export class ReportsSteps extends BaseSteps {
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
     await BaseSteps.waitForMiliseconds(500);  
     const deleteButtonLocator = await this.reportsPage.getDeleteFilterButtonLocatorByValue(filterType, filterCondition, filterValue);
+    // await this.page.click(deleteButtonLocator, { force: true });
     // todo: replace this
     await this.page.evaluate((xpath) => {
       const result = document.evaluate(xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
@@ -150,6 +153,7 @@ export class ReportsSteps extends BaseSteps {
     await this.page.locator(dropdownLocator).hover();
     await this.page.locator(dropdownLocator).click();
     await BaseSteps.waitForMiliseconds(500);
+    // await this.page.click(accountItemLocator, { force: true });
     // todo: replace this
     await this.page.evaluate((xpath) => {
       const result = document.evaluate(xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
@@ -170,10 +174,10 @@ export class ReportsSteps extends BaseSteps {
     Logger.log(`Switch active report to public`);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
     await this.clickOnUIButton(buttons.ShareReport);
-    const currentPrivacySetting = await this.page.locator(this.reportsPage.changeReportPrivacyButton).textContent();
+    const currentPrivacySetting = await this.page.textContent(this.reportsPage.changeReportPrivacyButtonLocator);
     if (currentPrivacySetting !== `${messages.Public}`) {
-        await this.page.click(this.reportsPage.changeReportPrivacyButton);
-        await this.page.click(this.reportsPage.switchReportToPublicButton);
+        await this.page.click(this.reportsPage.changeReportPrivacyButtonLocator);
+        await this.page.click(this.reportsPage.switchReportToPublicButtonLocator);
     }
     await this.UIElementShouldBeDisplayed(buttons.CopyLink);
     await BaseSteps.waitForMiliseconds(1000);
@@ -191,10 +195,10 @@ export class ReportsSteps extends BaseSteps {
     Logger.log(`Switch active report to public`);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
     await this.clickOnUIButton(buttons.ShareReport);
-    const currentPrivacySetting = await this.page.locator(this.reportsPage.changeReportPrivacyButton).textContent();
+    const currentPrivacySetting = await this.page.textContent(this.reportsPage.changeReportPrivacyButtonLocator);
     if (currentPrivacySetting !== `${messages.Private}`) {
-        await this.page.click(this.reportsPage.changeReportPrivacyButton);
-        await this.page.click(this.reportsPage.switchReportToPrivateButton);
+        await this.page.click(this.reportsPage.changeReportPrivacyButtonLocator);
+        await this.page.click(this.reportsPage.switchReportToPrivateButtonLocator);
     }
     await this.UIElementShouldBeDisplayed(buttons.CopyLink);
     await BaseSteps.waitForMiliseconds(1000);

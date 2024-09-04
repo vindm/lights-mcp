@@ -20,16 +20,38 @@ export class BaseSteps {
   }
 
   // interractions
-  async clickOnUIButton(buttonName: string) {
+
+  async forceClickOnUIButton(buttonName: string) {
+    await BaseSteps.waitForMiliseconds(5000);
+    Logger.log(`Force clicking on UI button '${buttonName}'`);
+    const buttonLocator = await this.basePage.getUiButtonLocator(buttonName);
+    await this.page.evaluate((xpath) => {
+      const result = document.evaluate(
+        xpath,
+        document,
+        null,
+        XPathResult.FIRST_ORDERED_NODE_TYPE,
+        null
+      );
+      const element = result.singleNodeValue as HTMLElement;
+      if (element) {
+        element.click();
+      } else {
+        throw new Error(`Button with name '${buttonName}' was not visible`);
+      }
+    }, buttonLocator);
+  }
+
+  async clickOnUIButton(buttonName: string, newPage = this.page) {
     Logger.log(`Clicking on UI button '${buttonName}'`);
     const timeout = config.defaultActionTimeout;
     const delay = 500; // 0.5 seconds
     const buttonLocator = await this.basePage.getUiButtonLocator(buttonName);
 
     for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
-      if (await this.page.isVisible(buttonLocator)) {
-        await this.page.hover(buttonLocator);
-        await this.page.click(buttonLocator);
+      if (await newPage.isVisible(buttonLocator)) {
+        await newPage.hover(buttonLocator);
+        await newPage.click(buttonLocator);
         return;
       }
       await new Promise((resolve) => setTimeout(resolve, delay));
@@ -49,7 +71,7 @@ export class BaseSteps {
     await BaseSteps.waitForMiliseconds(500);
     await this.page.click(this.basePage.userMenuButton);
     await BaseSteps.waitForMiliseconds(500);
-    await this.page.click(this.basePage.userMenuSignOutButton);
+    await this.page.click(this.basePage.userMenuSignOutButton, { force: true });
     await BaseSteps.waitForMiliseconds(2000);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.animatePulse, false);
@@ -130,7 +152,59 @@ export class BaseSteps {
     }
   }
 
+  async checkCheckbox(checkboxLocator: string, shouldCheck = true) {
+    if (shouldCheck) {
+      Logger.log(`Checking checkbox with locator '${checkboxLocator}'`);
+    } else {
+      Logger.log(`Unchecking checkbox with locator '${checkboxLocator}'`);
+    }
+    const timeout = config.defaultActionTimeout;
+    const delay = 500; // 0.5 seconds
+
+    for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
+      if (await this.page.isVisible(checkboxLocator)) {
+        if (shouldCheck) {
+          if (!(await this.page.isChecked(checkboxLocator))) {
+            await this.page.click(checkboxLocator, { force: true });
+          }
+          return;
+        } else {
+          if (await this.page.isChecked(checkboxLocator)) {
+            await this.page.click(checkboxLocator, { force: true });
+          }
+          return;
+        }
+      }
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+
+    throw new Error(
+      `Checkbox with locator '${checkboxLocator}' was not visible within ${timeout / 1000} seconds`
+    );
+  }
+
   // verifications
+
+  async verifyCheckboxChecked(checkboxLocator: string, shouldBeChecked = true) {
+    Logger.log(
+      `Verifying checkbox with locator '${checkboxLocator}' should be checked: ${shouldBeChecked}`
+    );
+    const timeout = config.defaultActionTimeout;
+    const delay = 500; // 0.5 seconds
+
+    for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
+      const isChecked = await this.page.isChecked(checkboxLocator);
+
+      if (isChecked === shouldBeChecked) {
+        return;
+      }
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+
+    throw new Error(
+      `Expected checkbox with locator '${checkboxLocator}' to be ${shouldBeChecked ? 'checked' : 'unchecked'} within ${timeout / 1000} seconds`
+    );
+  }
 
   async verifyUIButtonState(buttonName: string, expectedState: string) {
     Logger.log(`Verifying that UI button '${buttonName}' is ${expectedState}`);
@@ -173,11 +247,11 @@ export class BaseSteps {
     );
   }
 
-  async shouldHaveH1Label(label: string) {
+  async shouldHaveLabel(label: string) {
     Logger.log(`Verifying page should have H1 label '${label}'`);
     const timeout = config.defaultActionTimeout;
     const delay = 500;
-    const locator = this.basePage.h1labelLocator;
+    const locator = this.basePage.labelLocator;
 
     await this.page.isVisible(locator, { timeout });
     for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
@@ -190,26 +264,6 @@ export class BaseSteps {
     }
     throw new Error(
       `Expected H1 label '${label}' to be displayed within ${timeout / 1000} seconds`
-    );
-  }
-
-  async shouldHaveH2Label(label: string) {
-    Logger.log(`Verifying page should have H2 label '${label}'`);
-    const timeout = config.defaultActionTimeout;
-    const delay = 500;
-    const locator = this.basePage.h2labelLocator;
-
-    await this.page.isVisible(locator, { timeout });
-    for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
-      const actualLabel = await this.page.textContent(locator);
-      if (actualLabel === label) {
-        expect(actualLabel).toEqual(label);
-        return;
-      }
-      await new Promise((resolve) => setTimeout(resolve, delay));
-    }
-    throw new Error(
-      `Expected H2 label '${label}' to be displayed within ${timeout / 1000} seconds`
     );
   }
 
@@ -373,13 +427,16 @@ export class BaseSteps {
 
   //Common functionality
 
+  async refreshPage() {
+    Logger.log(`Refreshing page`);
+    await this.page.reload();
+  }
+
   async enhancedClick(locator: Locator | string): Promise<void> {
     let stringLocator: string;
-    const timeout = config.defaultActionTimeout;
-    const delay = 500; // 0.5 seconds
 
     if (typeof locator === 'string') {
-      stringLocator = this.getLocatorFromCssSelector(locator);
+      stringLocator = await this.getLocatorFromCssSelector(locator);
     } else {
       // Convert Locator to string (XPath or CSS)
       stringLocator = await locator.evaluate((node) => {
@@ -391,7 +448,7 @@ export class BaseSteps {
         }
         return ''; // Fallback if not an HTMLElement
       });
-      stringLocator = this.getLocatorFromCssSelector(stringLocator);
+      stringLocator = await this.getLocatorFromCssSelector(stringLocator);
     }
 
     if (stringLocator.startsWith('//') || stringLocator.startsWith('(')) {
@@ -425,45 +482,24 @@ export class BaseSteps {
     return;
   }
 
-  private extractIdFromCssSelector(selector: string): string | null {
+  private async extractIdFromCssSelector(selector: string): Promise<string> {
     const match = selector.match(/#([\w-]+(:[\w-]+)*)/);
-    return match ? match[1] + ':' : null;
+    return match ? match[1] + ':' : '';
   }
 
-  private generateLocatorFromId(id: string): string {
+  private async generateLocatorFromId(id: string) {
     return `[id="${id}"]`;
   }
 
-  public getLocatorFromCssSelector(selector: string): string {
-    console.log(selector);
-    const extractedId = this.extractIdFromCssSelector(selector);
+  public async getLocatorFromCssSelector(selector: string) {
+    const extractedId = await this.extractIdFromCssSelector(selector);
     if (extractedId) {
-      return this.generateLocatorFromId(extractedId);
+      return await this.generateLocatorFromId(extractedId);
     }
-    throw new Error('Invalid selector format: unable to extract ID');
+    throw new Error(`Invalid selector format: unable to extract ID. Selector: ${selector}`);
   }
 
   // static methods
-
-  static async disableAnalytics(newPage: Page) {
-    // Disable analytics requests
-    await newPage.route('**/*', (route) => {
-      const request = route.request();
-      const url = request.url();
-      if (
-        url.includes('analytics') ||
-        url.includes('tracking') ||
-        url.includes('google-analytics.com/g/collect') ||
-        url.includes('api.segment.io/v1/t') ||
-        url.includes('api-iam.intercom.io/messenger/web/events')
-      ) {
-        Logger.log(`Blocking analytics request: ${url}`);
-        route.abort();
-      } else {
-        route.continue();
-      }
-    });
-  }
 
   static async waitForMiliseconds(duration: number) {
     await new Promise((resolve) => setTimeout(resolve, duration));

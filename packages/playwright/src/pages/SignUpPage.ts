@@ -8,8 +8,8 @@ export class SignUpPage extends BasePage {
 
   // locators
 
-  public firstAndLastNameField = '#name';
-  public enterCodeField = '#code';
+  public firstAndLastNameFieldLocator = '#name';
+  public enterCodeFieldLocator = '#code';
 
   // dynamic locators
 }

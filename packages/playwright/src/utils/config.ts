@@ -3,6 +3,7 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 export const config = {
+  prodUrl: 'https://app.superads.ai/',
   previewURL: process.env.PREVIEW_URL
     ? process.env.PREVIEW_URL.endsWith('/')
       ? process.env.PREVIEW_URL
@@ -14,6 +15,8 @@ export const config = {
   devLastName: 'Marianchenko',
   devPassword: 'Superads123',
   devWebsite: `Dima's Workspace`,
+  facebookTestAccEmail: `superads_ggvzdts_testuser@tfbnw.net`,
+  facebookTestAccPass: `Superads123`,
 
   mailgunAPIKey: `${process.env.MAILGUN_API_KEY}`,
   mailgunDomain: 'email.superads.ai',
@@ -23,5 +26,5 @@ export const config = {
   defaultTestTime: 360000,
   headless: true,
   parallelExecutions: 10,
-  rerunTimes: 0,
+  rerunTimes: 0
 };

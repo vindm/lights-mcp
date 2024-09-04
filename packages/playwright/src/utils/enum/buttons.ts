@@ -4,6 +4,9 @@ export const buttons = {
   AcceptInvite: 'Accept invite',
   AddFilter: 'Add filter',
   AddWorkspace: 'Add workspace',
+  AddAccount: 'Add',
+  AllowAllCookies: 'Allow all cookies',
+  AddMoreAdAccounts: 'Add more ad accounts',
   // B
   Back: 'Back',
   // C
@@ -12,11 +15,18 @@ export const buttons = {
   CreateAccount: 'Create account',
   CreateWorkspace: 'Create workspace',
   CopyLink: 'Copy link',
+  ContinueAsSuperadsTestUser: 'Continue as Superads TestUser',
+  Connect: 'Connect',
+  ConnectYourAdAccounts: 'Connect your Ad Accounts',
   // D
+  DataSources: 'Data sources',
   Delete: 'Delete',
+  DeclineOptionalCookies: 'Decline optional cookies',
   // E
+  ExploreSuperAds: 'Explore SuperAds',
   // F
   // G
+  GotIt: 'Got it!',
   // H
   // I
   InviteMember: 'Invite member',
@@ -29,7 +39,9 @@ export const buttons = {
   // M
   // N
   NewReport: 'New report',
+  Next: 'Next',
   // O
+  OK: 'OK',
   // P
   Published: 'Published',
   Publish: 'Publish',
@@ -49,7 +61,7 @@ export const buttons = {
   Unpublish: 'Unpublish',
   // V
   // W
-  Workspaces: 'Workspaces',
+  Workspaces: 'Workspaces'
   // X
   // Y
   // Z

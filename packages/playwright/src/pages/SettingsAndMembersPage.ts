@@ -9,6 +9,11 @@ export class SettingsAndMembersPage extends BasePage {
   // locators
   public actionButtonLocator = '[data-test-id="action-btn"], [data-test-id="workspace-action-btn"]';
 
+  // facebook login modal
+  public facebookLoginEmailLocator = 'input#email';
+  public facebookLoginPasswordLocator = 'input#pass';
+  public facebookLoginButtonLocator = `//label[@id="loginbutton"]`;
+
   // dynamic locators
   async getMemberItemLocatorByEmail(memberEmail: string) {
     return `[data-email="${memberEmail}"]`;
@@ -20,5 +25,12 @@ export class SettingsAndMembersPage extends BasePage {
 
   async getStatusBarByValue(status: string) {
     return `//*[text()="${status}"]`;
+  }
+
+  async getAdDataSourseRowLocatorByType(type: string) {
+    return `//*[@itemid="${type}"]`;
+  }  
+  async getAdAccountCheckboxLocatorByName(name: string) {
+    return `[data-ad-account-name="${name}"] [type="checkbox"]`;
   }
 }

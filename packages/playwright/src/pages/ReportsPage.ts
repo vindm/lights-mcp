@@ -20,18 +20,18 @@ export class ReportsPage extends BasePage {
   public reachPipeLocator = '[data-group-key="reach"]';
   public clicksPipeLocator = '[data-group-key="clicks"]';
   public spendPipeLocator = '[data-group-key="spend"]';
-  public changeReportPrivacyButton = '[data-test-id="share-button"]';
-  public switchReportToPrivateButton = '[data-test-id="share-option-private"]';
-  public switchReportToPublicButton = '[data-test-id="share-option-public"]';
+  public changeReportPrivacyButtonLocator = '[data-test-id="share-button"]';
+  public switchReportToPrivateButtonLocator = '[data-test-id="share-option-private"]';
+  public switchReportToPublicButtonLocator = '[data-test-id="share-option-public"]';
 
   // dynamic locators
 
   async getReportPipeLocatorNyName(reportPipeName: string) {
-    if (reportPipeName===reportPipes.reach) {
+    if (reportPipeName === reportPipes.reach) {
       return '[data-group-key="reach"]';
-    } else if (reportPipeName===reportPipes.clicks) {
+    } else if (reportPipeName === reportPipes.clicks) {
       return '[data-group-key="clicks"]';
-    } else if (reportPipeName===reportPipes.spend) {
+    } else if (reportPipeName === reportPipes.spend) {
       return '[data-group-key="spend"]';
     } else {
       return '';
@@ -50,11 +50,15 @@ export class ReportsPage extends BasePage {
     return `(${this.pageSidebarLocator}//li/div//*[contains(text(),"${reportName}")]/../../button)[last()]`;
   }
 
-  async getFilterLocatorByValue(filterType: string, filterCondition: string, filterValue: string, ) {
+  async getFilterLocatorByValue(filterType: string, filterCondition: string, filterValue: string) {
     return `(//span[contains(., "${filterType}") and contains(., "${filterCondition}") and contains(., "${filterValue}")])[last()]`;
   }
 
-  async getDeleteFilterButtonLocatorByValue(filterType: string, filterCondition: string, filterValue: string, ) {
+  async getDeleteFilterButtonLocatorByValue(
+    filterType: string,
+    filterCondition: string,
+    filterValue: string
+  ) {
     return `(//span[contains(., "${filterType}") and contains(., "${filterCondition}") and contains(., "${filterValue}")]/../../../button)[last()]`;
   }
 }
