@@ -1,9 +1,11 @@
 'use client';
-import React, { useCallback } from 'react';
+
+import React, { useCallback, useMemo } from 'react';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { LineChartWrapper } from '#/src/components/visualizations/LineChart/LineChartWrapper';
 import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { AxisAssignment, TimeBucket } from '#/src/types/AdBreakdownModel';
+import { createPeriodFromRangeType } from '#/src/utils/date/createPeriodFromRangeType';
 import { getRangeTypeByTimeBucket } from '#/src/utils/date/getTimeBucketByRangeType';
 import { useVisualizationData } from '../useVisualizationData';
 
@@ -49,7 +51,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     adsAccountId
   } = useVisualizationData({
     model,
-    publicMode,
+    publicMode: Boolean(publicMode),
     data: initialData,
     isDataLoading: isDataLoading,
     disabled: !isDataLoading && (isDataEmpty || isDataError),
@@ -59,11 +61,20 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
   const selectedVisualization = model.modelData.config.selectedVisualization;
   const { setChartType } = model;
 
-  const xColumn = visualization.columns.find(
+  const xColumn = visualization?.columns.find(
     (column) => column.propertyName === xAxisColumns?.[0]
   ) as AdBreakdownSpecsColumn;
 
   const timeBucket = xColumn?.timeBucket;
+
+  const datePeriod = useMemo(() => {
+    const config = model.modelData.config;
+
+    const { period, timeRangeType } = config;
+    const finalPeriod = period || createPeriodFromRangeType(timeRangeType);
+
+    return finalPeriod;
+  }, [model.modelData.config]);
 
   const handleTimeBucketChange = useCallback(
     (timeBucket: TimeBucket | null) => {
@@ -130,6 +141,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
       openData={openData}
       onTimeBucketChange={handleTimeBucketChange}
       disableUI={disableUI}
+      datePeriod={datePeriod}
     />
   );
 };

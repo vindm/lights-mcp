@@ -26,21 +26,26 @@ export const LineChartTooltip = (props) => {
     timeBucket,
     colorScale,
     xColorScale,
-    includeThumbnail
+    includeThumbnail,
+    datePeriod
   } = props;
 
   const { adsAccountId, currency } = useContext(ChartContext);
   const { modelFieldsMap } = useModelFields(adsAccountId);
 
-  const prevData = series.find((s) => s.key === tooltipData?.key)?.[tooltipData?.index - 1];
+  const nextData = series.find((s) => s.key === tooltipData?.key)?.[tooltipData?.index + 1];
 
   const dateLabel =
     tooltipData?.[xKey] &&
-    (timeBucket !== TimeBucket.DAILY && prevData?.[xKey] && prevData?.[xKey] !== tooltipData?.[xKey]
-      ? formatDateRange(new Date(prevData?.[xKey]), new Date(tooltipData?.[xKey]), {
-          month: 'long',
-          day: 'numeric'
-        })
+    (timeBucket !== TimeBucket.DAILY && nextData?.[xKey] !== tooltipData?.[xKey]
+      ? formatDateRange(
+          new Date(tooltipData?.[xKey]),
+          new Date(nextData?.[xKey] || datePeriod.end),
+          {
+            month: 'long',
+            day: 'numeric'
+          }
+        )
       : format(tooltipData?.[xKey], 'EEE MMM dd, yyyy'));
 
   const items = useMemo(

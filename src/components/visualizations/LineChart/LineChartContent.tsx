@@ -20,7 +20,7 @@ import {
   XAxisConfig,
   YAxisConfig
 } from '#/src/types/AdBreakdownChartSettingsModel';
-import { AxisAssignment, TimeBucket } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownSpecsPeriod, AxisAssignment, TimeBucket } from '#/src/types/AdBreakdownModel';
 
 export const LineChartContent = memo(
   React.forwardRef(
@@ -64,6 +64,7 @@ export const LineChartContent = memo(
           sidebarWidth: number | null;
           isSidebarResizing: boolean;
           onSidebarHandlerMouseDown(e: React.SyntheticEvent): void;
+          datePeriod: AdBreakdownSpecsPeriod | null;
         },
       sidebarRef
     ) => {
@@ -107,7 +108,8 @@ export const LineChartContent = memo(
         tickValues,
         sidebarWidth,
         isSidebarResizing,
-        onSidebarHandlerMouseDown
+        onSidebarHandlerMouseDown,
+        datePeriod
       } = props;
 
       const leftAxisSettings = settingsModel.modelValue[AxisAssignment.Y][leftAxisKeyGroupIndex];
@@ -271,12 +273,12 @@ export const LineChartContent = memo(
               breakdown={loadedBreakdown}
               xKey={xKey}
               yKey={yKey}
-              xScale={xScale}
               series={series}
               label={firstMeasurementLabel}
               colorScale={colorScale}
               xColorScale={xColorScale}
               includeThumbnail={includeThumbnail}
+              datePeriod={datePeriod}
             />
           )}
         </div>

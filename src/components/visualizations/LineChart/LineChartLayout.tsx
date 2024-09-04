@@ -16,7 +16,7 @@ import { IVisualizationData } from '#/src/components/visualizations/useVisualiza
 import { ColorScale } from '#/src/components/visualizations/utils';
 import { useModelFields } from '#/src/hooks/useModelFields';
 import { AxisScaleType } from '#/src/types/AdBreakdownChartSettingsModel';
-import { AxisAssignment, TimeBucket } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownSpecsPeriod, AxisAssignment, TimeBucket } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ModelField, ModelFieldType } from '#/src/types/ModelField';
 
@@ -41,6 +41,7 @@ export const LineChartLayout = React.memo(
         timeBucket?: TimeBucket;
         colorScale: ColorScale;
         xColorScale: ColorScale;
+        datePeriod: AdBreakdownSpecsPeriod | null;
       }
   ) => {
     const {
@@ -64,7 +65,8 @@ export const LineChartLayout = React.memo(
       selectedColumns,
       colorScale,
       xColorScale,
-      timeBucket
+      timeBucket,
+      datePeriod
     } = props;
 
     const { adsAccountId, setDisableToolTip } = useContext(ChartContext);
@@ -274,6 +276,7 @@ export const LineChartLayout = React.memo(
         sidebarWidth={sidebarWidth}
         isSidebarResizing={isResizing}
         onSidebarHandlerMouseDown={handleHandlerMouseDown}
+        datePeriod={datePeriod}
       />
     );
   }

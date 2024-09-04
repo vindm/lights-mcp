@@ -9,7 +9,7 @@ import { TimeBucketSelect } from '#/src/components/visualizations/LineChart/Time
 import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
 import { useModelFields } from '#/src/hooks/useModelFields';
-import { AdBreakdownModel, TimeBucket } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownModel, AdBreakdownSpecsPeriod, TimeBucket } from '#/src/types/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import { ChartType } from '#/src/types/ChartType';
 
@@ -23,6 +23,8 @@ export const LineChartWrapper = React.memo(
         setChartType: AdBreakdownModel['setChartType'];
         timeBucket?: TimeBucket | null;
         onTimeBucketChange: (timeBucket: TimeBucket | null) => void;
+        datePeriod: AdBreakdownSpecsPeriod | null;
+        disableUI?: boolean;
       }
   ) => {
     const {
@@ -59,7 +61,8 @@ export const LineChartWrapper = React.memo(
       timeBucket,
       setSelectedColumns,
       onTimeBucketChange,
-      disableUI
+      disableUI,
+      datePeriod
     } = props;
 
     const { modelFields, modelFieldsMap } = useModelFields(adsAccountId);
@@ -132,6 +135,7 @@ export const LineChartWrapper = React.memo(
           timeBucket={timeBucket || undefined}
           openData={openData}
           openMedia={openMedia}
+          datePeriod={datePeriod}
         />
       </ChartLayout>
     );
