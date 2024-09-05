@@ -31,7 +31,7 @@ export const SupersidePromo: React.FC = () => {
   useChiliPiper();
 
   const closeModal = () => {
-    analytics.track('supersidePromo.modal.open');
+    analytics.track('supersidePromo.modal.close');
     setOpen(false);
   };
 
