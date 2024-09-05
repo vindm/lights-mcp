@@ -228,22 +228,23 @@ export class BaseSteps {
     );
   }
 
-  async userMenuShouldHaveText(workspaceName: string) {
-    Logger.log(`Verifying user menu should have text '${workspaceName}'`);
+  async userMenuShouldHaveText(expectedWorkspaceName: string) {
+    Logger.log(`Verifying user menu should have text '${expectedWorkspaceName}'`);
     const timeout = config.defaultActionTimeout;
     const delay = 500;
     const userMenu = this.page.locator(this.basePage.userMenuButton);
-
+    let actualWorkspaceName;
+    await this.switchToPreviewUrl();
     for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
-      const actualText = await userMenu.locator('.truncate').textContent();
-      if (actualText === workspaceName) {
-        expect(actualText).toEqual(workspaceName);
+      actualWorkspaceName = await userMenu.locator('span.truncate').textContent();
+      if (actualWorkspaceName === expectedWorkspaceName) {
+        expect(actualWorkspaceName).toEqual(expectedWorkspaceName);
         return;
       }
       await new Promise((resolve) => setTimeout(resolve, delay));
     }
     throw new Error(
-      `Expected user menu text '${workspaceName}' to be displayed within ${timeout / 1000} seconds`
+      `Expected user menu text '${expectedWorkspaceName}' to be displayed within ${timeout / 1000} seconds \n but was ${actualWorkspaceName}`
     );
   }
 
@@ -349,7 +350,21 @@ export class BaseSteps {
 
   async openAcceptInviteLink(url: string) {
     Logger.log(`Opening accept invite link '${url}'`);
-    this.page.goto(url);
+    await this.page.goto(url);
+  }
+
+  async switchToPreviewUrl() {
+    Logger.log(`Switch to preview url`);
+    const currentUrl = this.page.url();
+    Logger.log(`\tCurrent URL: ${currentUrl}`);
+    if (currentUrl.startsWith(config.prodUrl)) {
+      const newUrl = currentUrl.replace(config.prodUrl, config.previewURL);
+      Logger.log(`\tReplacing URL '${config.prodUrl}' with '${config.previewURL}'`);
+      Logger.log(`\tNew url is '${newUrl}'`);
+      await this.page.goto(newUrl);
+    } else {
+      Logger.log(`\tCurrent URL is correct`);
+    }
   }
 
   async waitForTextChange(locator: string, expectedText: string): Promise<boolean> {
