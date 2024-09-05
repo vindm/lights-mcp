@@ -9,6 +9,9 @@ export const SidebarMenu = (props) => {
   return (
     <div className={'flex flex-1 flex-col overflow-hidden'}>
       <nav className='flex flex-1 flex-col overflow-hidden'>
+        <div className={'mx-6 mb-4 sm:mt-8'}>
+          <WorkspaceDropdown />
+        </div>
         <ul role='list' className='space-y-1 flex flex-col gap-2 mx-6'>
           <MenuItem name='Home' href='/' icon={HomeIcon} />
           <MenuItem
@@ -25,9 +28,6 @@ export const SidebarMenu = (props) => {
           </div>
         </div>
       </nav>
-      <div className={'m-6'}>
-        <WorkspaceDropdown />
-      </div>
     </div>
   );
 };

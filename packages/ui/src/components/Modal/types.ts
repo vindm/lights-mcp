@@ -21,4 +21,5 @@ export interface ModalProps {
   absoluteHeader?: boolean;
   onClose: () => void;
   children: ReactNode | ReactNode[] | ((opts: { close: () => void }) => ReactNode);
+  dialogClassName?: string;
 }

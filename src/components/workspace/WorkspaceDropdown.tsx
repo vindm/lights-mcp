@@ -1,5 +1,5 @@
 'use client';
-import { ArrowRightOnRectangleIcon, PlusIcon } from '@heroicons/react/24/outline';
+import { ArrowRightOnRectangleIcon, ChevronDownIcon, PlusIcon } from '@heroicons/react/24/outline';
 import { useRouter } from 'next/navigation';
 import React, { useContext, useMemo, useState } from 'react';
 import {
@@ -8,7 +8,8 @@ import {
   DropdownMenu,
   DropdownMenuProps,
   DropdownProps,
-  IMenuItemsGroup
+  IMenuItemsGroup,
+  classNames
 } from '#/packages/ui';
 import { LayoutContext } from '#/src/components/Page/PageLayout/PageLayout';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
@@ -22,6 +23,7 @@ type WorkspaceDropdownProps = Omit<DropdownProps, 'button' | 'children'> & {
 export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
   const { disableOptions, ...rest } = props;
   const navigate = useRouter();
+  const [open, setOpen] = useState(false);
 
   const [createWorkspaceModalOpen, setCreateWorkspaceModalOpen] = useState(false);
   const { data } = useWorkspacesQuery({});
@@ -81,8 +83,13 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
       <CreateWorkspaceModal show={createWorkspaceModalOpen} setOpen={setCreateWorkspaceModalOpen} />
       <Dropdown
         {...rest}
-        buttonProps={{ 'data-test-id': 'user-menu-btn' }}
-        withChevron
+        size={'lg'}
+        buttonProps={{
+          'data-test-id': 'user-menu-btn',
+          noBorder: true,
+          className: 'gap-2 py-1.5 px-1.5 pl-2.5',
+          truncate: true
+        }}
         type={'menu'}
         color={'tertiary'}
         width={'212px'}
@@ -93,10 +100,22 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
             id={hashToId(workspace?.id)}
             name={workspace?.name}
             picture={workspace?.logo}
+            className='rounded-sm'
           />
         }
-        iconProps={{ className: 'rounded-full' }}
-        label={workspace?.name || 'Select Workspace'}
+        label={
+          <div className={'flex w-full items-center gap-2 justify-between truncate'}>
+            <span className={'truncate'}>{workspace?.name || 'Select Workspace'}</span>
+            <ChevronDownIcon
+              className={classNames(
+                'w-4 h-4 text-gray-500 transition-all',
+                open && 'text-white rotate-180'
+              )}
+            />
+          </div>
+        }
+        open={open}
+        onOpenChange={setOpen}
       >
         <DropdownMenu groups={menuItems} />
       </Dropdown>

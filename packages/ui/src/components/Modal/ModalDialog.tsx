@@ -10,7 +10,7 @@ export interface ModalDialogProps extends DialogProps {
 }
 
 export const ModalDialog: React.FC<ModalDialogProps> = (props) => {
-  const { position, overflowHidden, role = 'alertdialog' } = props;
+  const { position, overflowHidden, role = 'alertdialog', className } = props;
 
   return (
     <Dialog
@@ -21,7 +21,8 @@ export const ModalDialog: React.FC<ModalDialogProps> = (props) => {
         'overflow-y-auto',
         overflowHidden ? 'sm:overflow-hidden' : '',
         'max-h-[100vh] max-w-[100vw]',
-        'sm:m-4 sm:max-h-[calc(100vh-2rem)] sm:max-w-[calc(100vw-2rem)]'
+        'sm:m-4 sm:max-h-[calc(100vh-2rem)] sm:max-w-[calc(100vw-2rem)]',
+        className
       )}
     >
       {props.children}
