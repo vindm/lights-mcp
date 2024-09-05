@@ -3,7 +3,7 @@ import environmentConfig from '../config/environmentConfig';
 
 type ChiliPiperSubmissionOptions = {
   lead: Record<string, string>;
-  analytics: any;
+  trackSegmentWithUnleash: (event: string, options?: object) => void;
 };
 
 const CHILI_PIPER_CONFIG = {
@@ -46,7 +46,7 @@ export function useChiliPiper() {
 
 export async function submitChiliPiperFormAndScheduleCall({
   lead,
-  analytics
+  trackSegmentWithUnleash
 }: ChiliPiperSubmissionOptions) {
   const eventId = `${new Date().getTime()}_${Math.random().toString().split('.')[1]}`;
   const routerName = CHILI_PIPER_CONFIG.router;
@@ -63,7 +63,7 @@ export async function submitChiliPiperFormAndScheduleCall({
       onSuccess: (e: unknown) => {
         submitSuccess = true;
 
-        analytics.track('supersidePromo.schedule.success');
+        trackSegmentWithUnleash('schedule.success');
 
         window.removeEventListener('message', availabilityLoadedHandler, false);
 
@@ -74,7 +74,7 @@ export async function submitChiliPiperFormAndScheduleCall({
       onError: (e: { message: string }) => {
         const eventName = e.message?.toLowerCase().replace(/\s/g, '-') || 'error';
 
-        analytics.track('supersidePromo.schedule.error', { error: eventName });
+        trackSegmentWithUnleash('schedule.error', { error: eventName });
         window.removeEventListener('message', availabilityLoadedHandler, false);
 
         reject(e);
@@ -83,7 +83,7 @@ export async function submitChiliPiperFormAndScheduleCall({
         if (submitSuccess) {
           resolve(e);
         } else {
-          analytics.track('supersidePromo.schedule.close');
+          trackSegmentWithUnleash('schedule.close');
           window.removeEventListener('message', availabilityLoadedHandler, false);
 
           reject(e);
@@ -99,11 +99,11 @@ export async function submitChiliPiperFormAndScheduleCall({
       const action = event?.data?.action;
 
       if (action === 'SetIframeSize') {
-        analytics.track('supersidePromo.schedule.start');
+        trackSegmentWithUnleash('schedule.start');
       }
 
       if (action === 'no-free-slots') {
-        analytics.track('supersidePromo.schedule.noFreeSlots');
+        trackSegmentWithUnleash('schedule.noFreeSlots');
 
         window.ChiliPiper.submit(CHILI_PIPER_CONFIG.domain, routerName, {
           ...payloadObject,
