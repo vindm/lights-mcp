@@ -2,7 +2,7 @@ default:
   image: node:21-alpine3.18
 
 variables:
-  RELEASE_COMMIT_TITLE_RX: '/^chore: releasing.+/'
+  HIGH_PRIORITY_CI_COMMIT_REGEX: /^(hotfix|revert|noci)[-\/].+/
 
 stages:
   - unit_tests

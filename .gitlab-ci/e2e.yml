@@ -40,6 +40,8 @@ E2E Test:
       echo "Playwright report is available at: $REPORT_URL"
 
   rules:
+    - if: $CI_COMMIT_REF_SLUG =~ $HIGH_PRIORITY_CI_COMMIT_REGEX
+      when: never
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_COMMIT_REF_SLUG !~ /^(main)$/'
       changes:
         - src/**/*

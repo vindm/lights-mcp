@@ -36,6 +36,8 @@ Chromatic review:
     - superads
 
   rules:
+    - if: $CI_COMMIT_REF_SLUG =~ $HIGH_PRIORITY_CI_COMMIT_REGEX
+      when: never
     - if: $CI_COMMIT_REF_NAME =~ $TEST_BRANCH_NAME_RX
       when: never
     - if: $CI_COMMIT_REF_NAME != $CI_DEFAULT_BRANCH
@@ -51,8 +53,6 @@ chromatic-prod:
   stage: deploy
 
   rules:
-    - if: '$CI_COMMIT_REF_SLUG =~ /^(hotfix|revert)[-\/].+/'
-      when: never
     - if: '$CI_COMMIT_REF_SLUG == "main"'
       changes:
         - src/**/*
