@@ -3,7 +3,7 @@ Unit tests:
   allow_failure: false
 
   rules:
-    - if: '$CI_COMMIT_REF_SLUG =~ /^(hotfix|revert)[-\/].+/'
+    - if: $CI_COMMIT_REF_SLUG =~ $HIGH_PRIORITY_CI_COMMIT_REGEX
       when: never
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       when: always
