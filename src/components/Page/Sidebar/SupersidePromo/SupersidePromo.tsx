@@ -1,20 +1,30 @@
 'use client';
 
-import { useFlag } from '@unleash/nextjs';
+import { useVariant } from '@unleash/nextjs';
 import Image from 'next/image';
-import React, { useState } from 'react';
-import { Button, Modal, ModalCloseButton } from '#/packages/ui';
+import React, { useCallback, useState } from 'react';
+import { Button, Modal, ModalCloseButton, classNames } from '#/packages/ui';
 import { useAnalytics } from '#/src/app/analytics';
+import supersidePromoSpotifyPng from '#/src/assets/superside-promo-spotify.png';
 import supersidePromoPng from '#/src/assets/superside-promo.png';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { submitChiliPiperFormAndScheduleCall, useChiliPiper } from '#/src/hooks/useChilipiper';
 import { useUserQuery } from '#/src/queries/useUserQuery';
-import { SupersideFullLogo } from './SupersideFullLogo';
 import { SupersideLogo } from './SupersideLogo';
+import { Spotify } from './Variants/Spotify';
+import { Warhol } from './Variants/Warhol';
+
+const variants = {
+  spotify: { text: <Spotify />, image: supersidePromoSpotifyPng },
+  warhol: { text: <Warhol />, image: supersidePromoPng }
+};
 
 export const SupersidePromo: React.FC = () => {
   const analytics = useAnalytics();
-  const isSupersidePromo = useFlag('superads.superside.promo');
+  const isSupersidePromo = useVariant('superads.superside.promo');
+  const variantName = isSupersidePromo.name as keyof typeof variants;
+  // const variantName = 'warhol';
+
   const [open, setOpen] = useState(false);
   const { data: userInfo } = useUserQuery();
   const [workspace] = useWorkspace();
@@ -28,14 +38,21 @@ export const SupersidePromo: React.FC = () => {
     chili_piper_latest_form__c: 'superads'
   };
 
+  const trackSegmentWithUnleash = useCallback(
+    (event: string, options?: object) => {
+      analytics.track(`supersidePromo.${event}`, { variantName, ...options });
+    },
+    [analytics, variantName]
+  );
+
   useChiliPiper();
 
   const closeModal = () => {
-    analytics.track('supersidePromo.modal.close');
+    trackSegmentWithUnleash('modal.close');
     setOpen(false);
   };
 
-  if (!isSupersidePromo || !lead.firstname || !lead.email) {
+  if (!isSupersidePromo.enabled || !lead.firstname || !lead.email) {
     return null;
   }
 
@@ -50,32 +67,48 @@ export const SupersidePromo: React.FC = () => {
         overflowHidden={false}
         dialogClassName={'overflow-y-visible'}
       >
-        <div className='flex sm:flex-row flex-col bg-[#EAE4DF] relative rounded-lg'>
+        <div
+          className={classNames(
+            'flex md:flex-row flex-col relative rounded-lg bg-neutral-1',
+            variantName === 'warhol' && 'bg-[#EAE4DF]'
+          )}
+        >
           <div className='absolute right-4 top-4'>
-            <ModalCloseButton onPress={() => closeModal()} className={'bg-transparent'} />
-          </div>
-
-          <div className='w-1/2 md:min-w-[420px] min-h-[200px] relative'>
-            <Image
-              {...supersidePromoPng}
-              alt={'Superside Promo'}
-              className='object-contain object-top sm:-mt-4 sm:-ml-4'
-              placeholder='blur'
+            <ModalCloseButton
+              onPress={() => closeModal()}
+              className={classNames(
+                'bg-transparent',
+                variantName === 'spotify' && 'max-md:text-white'
+              )}
             />
           </div>
 
-          <div className='w-full min-h-full flex flex-col my-0 sm:px-10 sm:pt-8 sm:pb-10 p-6'>
-            <SupersideFullLogo className='w-32 mb-5' />
-            <h1 className={'text-3xl mb-8 font-semibold'}>
-              Supercharge your ads with creative that performs
-            </h1>
-            <p>
-              Marketers at the world’s top companies trust Superside for AI-powered creative
-              services—from strategy and concepting to video production, animation and ad design.
-              <br />
-              <br />
-              Forget traditional agencies, get high-performance creative that drive results.
-            </p>
+          <div
+            className={classNames(
+              'rounded-tl-lg rounded-tr-lg md:rounded-tl-lg md:rounded-bl-lg',
+              variantName === 'spotify' && 'bg-[#004C3F]'
+            )}
+          >
+            <div
+              className={classNames(
+                'w-1/2 md:min-w-[420px] min-h-[200px] relative',
+                variantName === 'spotify' && 'mx-auto'
+              )}
+            >
+              <Image
+                {...variants[variantName].image}
+                alt={'Superside Promo'}
+                className={classNames(
+                  'object-contain object-top md:rounded-tl-lg md:rounded-bl-lg',
+                  variantName === 'warhol' && 'md:-mt-4 md:-ml-4'
+                )}
+                placeholder='blur'
+              />
+            </div>
+          </div>
+
+          <div className='w-full min-h-full flex flex-col justify-center my-0 md:px-10 md:pt-8 md:pb-10 p-6'>
+            {variantName ? variants[variantName].text : null}
 
             <div className='mt-8 gap-4 flex flex-row items-center '>
               <Button
@@ -84,7 +117,7 @@ export const SupersidePromo: React.FC = () => {
                 onClick={() => {
                   submitChiliPiperFormAndScheduleCall({
                     lead,
-                    analytics
+                    trackSegmentWithUnleash
                   });
                 }}
                 target={'_blank'}
@@ -110,7 +143,7 @@ export const SupersidePromo: React.FC = () => {
         </div>
         <Button
           onClick={() => {
-            analytics.track('supersidePromo.modal.open');
+            trackSegmentWithUnleash('modal.open');
             setOpen(true);
           }}
           size={'xs'}
