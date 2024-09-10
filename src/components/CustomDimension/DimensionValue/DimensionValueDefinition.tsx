@@ -95,6 +95,7 @@ export function DimensionValueDefinition(props) {
               >
                 <DimensionValueRule
                   name={`expressions.${index}.rules.${ruleIndex}`}
+                  required={true}
                   index={ruleIndex}
                   watch={watch}
                   control={control}

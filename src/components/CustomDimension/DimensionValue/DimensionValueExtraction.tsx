@@ -65,6 +65,7 @@ export function DimensionValueExtraction(props) {
         <DimensionValueRule
           key={`expressions.${index}.rule`}
           name={`expressions.${index}.rule`}
+          required={false}
           index={0}
           watch={watch}
           control={control}
