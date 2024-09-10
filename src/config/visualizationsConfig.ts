@@ -55,7 +55,7 @@ export const visualizationsConfig: Partial<Record<ChartType, VisualizationConfig
           gridlines: true
         },
         min: 0,
-        max: 8,
+        max: Infinity,
         sides: [0, 1],
         sideLabels: ['(left side)', '(right side)'],
         defaultColumns: ['spend', 'clicks', 'reach']
@@ -91,7 +91,7 @@ export const visualizationsConfig: Partial<Record<ChartType, VisualizationConfig
           relative: true
         },
         min: 0,
-        max: 8,
+        max: Infinity,
         sides: [0, 1],
         sideLabels: ['(left side)', '(right side)'],
         defaultColumns: ['spend', 'clicks', 'reach']
