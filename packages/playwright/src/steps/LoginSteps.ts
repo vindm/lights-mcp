@@ -17,8 +17,37 @@ export class LoginSteps extends BaseSteps {
 
   async fillLoginForm(userName: string, userPassword: string) {
     Logger.log(`Filling login form with username: '${userName}' and password: '${userPassword}'`);
+    await BaseSteps.waitForMiliseconds(300);
     await this.page.fill(this.loginPage.emailInputField, userName);
+    await BaseSteps.waitForMiliseconds(300);
     await this.page.fill(this.loginPage.passwordInputField, userPassword);
+    await BaseSteps.waitForMiliseconds(300);
+  }
+
+  async fillFacebookLoginForm() {
+    Logger.log(`Filling Facebook login form with username: '${config.facebookTestAccEmail}' and password: '${config.facebookTestAccPass}'`);
+    await BaseSteps.waitForMiliseconds(300);
+    await this.page.fill(this.loginPage.facebookLoginEmailLocator, config.facebookTestAccEmail);
+    await BaseSteps.waitForMiliseconds(300);
+    await this.page.fill(this.loginPage.facebookLoginPasswordLocator, config.facebookTestAccPass);
+    await BaseSteps.waitForMiliseconds(300);
+    await this.page.click(this.loginPage.facebookLoginButtonLocator);
+  }
+
+  async fillEmailFieldForResetPasswordFlow(userEmail: string) {
+    Logger.log(`Filling email field for reset password flow with value: '${userEmail}'`);
+    await BaseSteps.waitForMiliseconds(300);
+    await this.page.fill(this.loginPage.emailInputField, userEmail);
+    await BaseSteps.waitForMiliseconds(300);
+  }
+
+  async fillCodeAndNewPasswordForResetPasswordFlow(code: string, userPassword: string) {
+    Logger.log(`Filling login form with username: '${code}' and password: '${userPassword}'`);
+    await BaseSteps.waitForMiliseconds(300);
+    await this.page.fill(this.loginPage.enterCodeFieldLocator, code);
+    await BaseSteps.waitForMiliseconds(300);
+    await this.page.fill(this.loginPage.passwordInputField, userPassword);
+    await BaseSteps.waitForMiliseconds(300);
   }
 
   // verifications

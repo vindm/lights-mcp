@@ -9,11 +9,6 @@ export class SettingsAndMembersPage extends BasePage {
   // locators
   public actionButtonLocator = '[data-test-id="action-btn"], [data-test-id="workspace-action-btn"]';
 
-  // facebook login modal
-  public facebookLoginEmailLocator = 'input#email';
-  public facebookLoginPasswordLocator = 'input#pass';
-  public facebookLoginButtonLocator = `//label[@id="loginbutton"]`;
-
   // dynamic locators
   async getMemberItemLocatorByEmail(memberEmail: string) {
     return `[data-email="${memberEmail}"]`;

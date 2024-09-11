@@ -15,14 +15,19 @@ export class SignUpSteps extends BaseSteps {
     Logger.log(
       `Filling sign up form with email: '${signUpEmail}', name: '${firstAndLastName}', and password: '${password}'`
     );
+    await BaseSteps.waitForMiliseconds(300);
     await this.page.fill(this.signUpPage.emailInputField, signUpEmail);
+    await BaseSteps.waitForMiliseconds(300);
     await this.page.fill(this.signUpPage.firstAndLastNameFieldLocator, firstAndLastName);
+    await BaseSteps.waitForMiliseconds(300);
     await this.page.fill(this.signUpPage.passwordInputField, password);
   }
 
   async fillEmailVerificationCodeField(code: string) {
     Logger.log(`Filling email verification code field with code: '${code}'`);
+    await BaseSteps.waitForMiliseconds(300);
     await this.page.fill(this.signUpPage.enterCodeFieldLocator, code);
+    await BaseSteps.waitForMiliseconds(300);
   }
 
   // verifications
