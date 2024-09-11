@@ -40,6 +40,7 @@ export const useTableData = (props: {
     }
   );
 
+  // Sets selectedRows when selectedRows is undefined
   useEffect(() => {
     if (isLoading || isWaiting || (!data && !isError) || pageNumber > 0) {
       return;
@@ -88,15 +89,19 @@ export const getSelectedRows = (
   count: number,
   lastResponseItems: MutableRefObject<string>
 ) => {
-  const visualizedItems = data.filter((item) => {
-    return lastResponseItems.current.split(' | ').includes(item[breakdown]);
-  });
+  const visualizedItems = breakdown
+    ? data.filter((item) => {
+        return lastResponseItems.current.split(' | ').includes(item[breakdown]);
+      })
+    : [];
   let left = count - visualizedItems.length;
 
-  const items = data
-    .filter((item) => visualizedItems.includes(item) || left-- > 0)
-    .map((it) => it[breakdown])
-    .filter(Boolean);
+  const items = breakdown
+    ? data
+        .filter((item) => visualizedItems.includes(item) || left-- > 0)
+        .map((it) => it[breakdown])
+        .filter(Boolean)
+    : [];
 
   return items.length ? items : EMPTY_ROWS;
 };
