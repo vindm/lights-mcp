@@ -22,11 +22,11 @@ export class ReportsSteps extends BaseSteps {
   async editReportNameAndDescription(newName: string, newDescription: string) {
     Logger.log(`Editing report name to '${newName}' and description to '${newDescription}'`);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
-    await BaseSteps.waitForMiliseconds(1000);
+    await BaseSteps.waitForMiliseconds(300);
     await this.page.fill(this.reportsPage.reportNameInputFieldLocator, newName);
-    await BaseSteps.waitForMiliseconds(1000);
+    await BaseSteps.waitForMiliseconds(300);
     await this.page.fill(this.reportsPage.reportDescriptionInputFieldLocator, newDescription);
-    await BaseSteps.waitForMiliseconds(1000);
+    await BaseSteps.waitForMiliseconds(300);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
   }
 
@@ -67,16 +67,16 @@ export class ReportsSteps extends BaseSteps {
   async addFilter(filterType: string, filterCondition: string, filterValue: string) {
     Logger.log(`Adding filter with type '${filterType}', condition '${filterCondition}', and value '${filterValue}'`);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
-    await BaseSteps.waitForMiliseconds(500);
+    await BaseSteps.waitForMiliseconds(300);
     await this.clickOnUIButton(buttons.AddFilter);
-    await BaseSteps.waitForMiliseconds(500);
+    await BaseSteps.waitForMiliseconds(300);
     if (filterType !== addFilterType.Default) {
       const filterTypeLocator = await this.reportsPage.getDropdownItemLocatorNyName(filterType);
       await this.page.locator(this.reportsPage.selectFilterTypeLocator)
         .hover();
       await this.page.locator(this.reportsPage.selectFilterTypeLocator)
         .click();
-      await BaseSteps.waitForMiliseconds(500);
+      await BaseSteps.waitForMiliseconds(300);
       // await this.page.click(filterTypeLocator, { force: true });
       // todo: replace this
       await this.page.evaluate((xpath) => {
@@ -90,7 +90,7 @@ export class ReportsSteps extends BaseSteps {
       }, filterTypeLocator);
       // todo: with this
       // await this.enhancedClick(filterTypeLocator);
-      await BaseSteps.waitForMiliseconds(500);
+      await BaseSteps.waitForMiliseconds(300);
     }
     if (filterCondition !== addFilterConditions.Default) {
       const filterConditionLocator = await this.reportsPage.getDropdownItemLocatorNyName(filterCondition);
@@ -98,7 +98,7 @@ export class ReportsSteps extends BaseSteps {
         .hover();
       await this.page.locator(this.reportsPage.selectFilterConditionDroprownLocator)
         .click();
-      await BaseSteps.waitForMiliseconds(500);
+      await BaseSteps.waitForMiliseconds(300);
       // await this.page.click(filterConditionLocator, { force: true });
       // todo: replace this
       await this.page.evaluate((xpath) => {
@@ -112,20 +112,20 @@ export class ReportsSteps extends BaseSteps {
       }, filterConditionLocator);
       // todo: with this
       // await this.enhancedClick(filterConditionLocator);
-      await BaseSteps.waitForMiliseconds(500);
+      await BaseSteps.waitForMiliseconds(300);
     }
-    await BaseSteps.waitForMiliseconds(500);
+    await BaseSteps.waitForMiliseconds(300);
     await this.page.fill(this.reportsPage.filterValueInputFieldLocator, filterValue);
-    await BaseSteps.waitForMiliseconds(500);
+    await BaseSteps.waitForMiliseconds(300);
     await this.clickOnUIButton(buttons.Apply);
-    await BaseSteps.waitForMiliseconds(500);
+    await BaseSteps.waitForMiliseconds(300);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
   }
 
   async deleteFilter(filterType: string, filterCondition: string, filterValue: string) {
     Logger.log(`Deleting filter with type '${filterType}', condition '${filterCondition}', and value '${filterValue}'`);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
-    await BaseSteps.waitForMiliseconds(500);  
+    await BaseSteps.waitForMiliseconds(300);
     const deleteButtonLocator = await this.reportsPage.getDeleteFilterButtonLocatorByValue(filterType, filterCondition, filterValue);
     // await this.page.click(deleteButtonLocator, { force: true });
     // todo: replace this
@@ -140,7 +140,7 @@ export class ReportsSteps extends BaseSteps {
     }, deleteButtonLocator);
     // todo: with this
     // await this.enhancedClick(deleteButtonLocator);
-    await BaseSteps.waitForMiliseconds(500);  
+    await BaseSteps.waitForMiliseconds(300);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
   }
 
@@ -149,10 +149,10 @@ export class ReportsSteps extends BaseSteps {
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
     const dropdownLocator = this.reportsPage.selectAdAccountDropdownLocator;
     const accountItemLocator = await this.reportsPage.getDropdownItemLocatorNyName(accountName);
-    await BaseSteps.waitForMiliseconds(500);
+    await BaseSteps.waitForMiliseconds(300);
     await this.page.locator(dropdownLocator).hover();
     await this.page.locator(dropdownLocator).click();
-    await BaseSteps.waitForMiliseconds(500);
+    await BaseSteps.waitForMiliseconds(300);
     // await this.page.click(accountItemLocator, { force: true });
     // todo: replace this
     await this.page.evaluate((xpath) => {
@@ -166,7 +166,7 @@ export class ReportsSteps extends BaseSteps {
     }, accountItemLocator);
     // todo: with this
     // await this.enhancedClick(accountItemLocator);
-    await BaseSteps.waitForMiliseconds(1000);
+    await BaseSteps.waitForMiliseconds(300);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
   }
 
@@ -180,7 +180,7 @@ export class ReportsSteps extends BaseSteps {
         await this.page.click(this.reportsPage.switchReportToPublicButtonLocator);
     }
     await this.UIElementShouldBeDisplayed(buttons.CopyLink);
-    await BaseSteps.waitForMiliseconds(1000);
+    await BaseSteps.waitForMiliseconds(300);
     if (!(await this.page.isVisible(await this.basePage.getUiButtonLocator(buttons.CopyLink)))){
       await this.clickOnUIButton(buttons.ShareReport);
     }
@@ -201,7 +201,7 @@ export class ReportsSteps extends BaseSteps {
         await this.page.click(this.reportsPage.switchReportToPrivateButtonLocator);
     }
     await this.UIElementShouldBeDisplayed(buttons.CopyLink);
-    await BaseSteps.waitForMiliseconds(1000);
+    await BaseSteps.waitForMiliseconds(300);
     if (!(await this.page.isVisible(await this.basePage.getUiButtonLocator(buttons.CopyLink)))){
       await this.clickOnUIButton(buttons.ShareReport);
     }

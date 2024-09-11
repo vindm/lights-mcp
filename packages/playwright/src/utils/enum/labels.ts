@@ -4,5 +4,8 @@ export const labels = {
   Members: 'Members',
   SignUp: 'Sign up',
   Untitled: 'Untitled',
-  DataSources: 'Data sources'
+  ResetPassword: 'Reset password',
+  DataSources: 'Data sources',
+  Test: 'test',
+  Facebook: 'Facebook'
 };

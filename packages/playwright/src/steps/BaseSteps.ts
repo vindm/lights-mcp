@@ -68,9 +68,9 @@ export class BaseSteps {
 
   async signOut() {
     Logger.log('Signing out');
-    await BaseSteps.waitForMiliseconds(500);
+    await BaseSteps.waitForMiliseconds(300);
     await this.page.click(this.basePage.userMenuButton);
-    await BaseSteps.waitForMiliseconds(500);
+    await BaseSteps.waitForMiliseconds(300);
     await this.page.click(this.basePage.userMenuSignOutButton, { force: true });
     await BaseSteps.waitForMiliseconds(2000);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
@@ -249,7 +249,7 @@ export class BaseSteps {
   }
 
   async shouldHaveLabel(label: string) {
-    Logger.log(`Verifying page should have H1 label '${label}'`);
+    Logger.log(`Verifying page should have label '${label}'`);
     const timeout = config.defaultActionTimeout;
     const delay = 500;
     const locator = this.basePage.labelLocator;

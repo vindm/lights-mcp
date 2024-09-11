@@ -16,6 +16,8 @@ export const buttons = {
   CreateWorkspace: 'Create workspace',
   CopyLink: 'Copy link',
   ContinueAsSuperadsTestUser: 'Continue as Superads TestUser',
+  ContinueAsSuperads: 'Continue as Superads',
+  ContinueWithFacebook: 'Continue with Facebook',
   Connect: 'Connect',
   ConnectYourAdAccounts: 'Connect your Ad Accounts',
   // D
@@ -25,6 +27,7 @@ export const buttons = {
   // E
   ExploreSuperAds: 'Explore SuperAds',
   // F
+  ForgotPassword: 'Forgot password?',
   // G
   GotIt: 'Got it!',
   // H
@@ -48,7 +51,9 @@ export const buttons = {
   // Q
   // R
   RemoveUser: 'Remove user',
+  ResetPassword: 'Reset password',
   // S
+  SetNewPassword: 'Set new password',
   SignIn: 'Sign in',
   StartAFreeAccountHere: 'Start a free account here',
   Submit: 'Submit',

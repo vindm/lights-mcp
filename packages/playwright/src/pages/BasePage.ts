@@ -32,6 +32,13 @@ export class BasePage {
   public workspaceNameField = '#name';
   public websiteField = '#website';
   public userFlowPBubbleIframe = 'iframe.userflowjs-bubble__frame';
+  public enterCodeFieldLocator = '#code';
+
+
+  // facebook login modal
+  public facebookLoginEmailLocator = 'input#email';
+  public facebookLoginPasswordLocator = 'input#pass';
+  public facebookLoginButtonLocator = `//*[@id="loginbutton"]`;
 
   // dynamic locators
   async getUiButtonLocator(buttonName: string) {
