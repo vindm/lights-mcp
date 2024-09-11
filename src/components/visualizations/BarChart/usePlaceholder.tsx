@@ -22,6 +22,9 @@ export const usePlaceholder = (props: {
 };
 
 const getPlaceholderData = (count: number, breakdown: Breakdown, keys: string[]) => {
+  if (!Number.isFinite(count)) {
+    count = 10;
+  }
   return new Array(count).fill('').map((_, i) => ({
     [breakdown]: 'placeholder' + i,
     ...keys.reduce((acc, key, j) => {

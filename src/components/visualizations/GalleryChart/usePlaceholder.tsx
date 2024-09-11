@@ -42,6 +42,9 @@ const getPlaceholderData = (
   keys: string[],
   visualizedItems?: string[]
 ) => {
+  if (!Number.isFinite(count)) {
+    count = 10;
+  }
   return new Array(count).fill('').map((_, i) => ({
     [breakdown]: visualizedItems?.[i] || `placeholder-${i}`,
     ...keys.reduce(
