@@ -166,9 +166,9 @@ test.describe('Reports Tests', () => {
       reportFilterValues.arm
     );
     await reportsSteps.verifyPipesCount({
-      [reportPipes.reach]: 3,
-      [reportPipes.clicks]: 3,
-      [reportPipes.spend]: 3
+      [reportPipes.reach]: 2,
+      [reportPipes.clicks]: 2,
+      [reportPipes.spend]: 2
     });
     const reportUrl = await reportsSteps.SwitchReportToPublicAndReturnLink();
     await reportsSteps.goToUrl(reportUrl);
@@ -180,9 +180,9 @@ test.describe('Reports Tests', () => {
       reportFilterValues.arm
     );
     await reportsSteps.verifyPipesCount({
-      [reportPipes.reach]: 3,
-      [reportPipes.clicks]: 3,
-      [reportPipes.spend]: 3
+      [reportPipes.reach]: 2,
+      [reportPipes.clicks]: 2,
+      [reportPipes.spend]: 2
     });
     await reportsSteps.goToUrl(config.previewURL);
     await reportsSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
@@ -235,9 +235,9 @@ test.describe('Reports Tests', () => {
       reportFilterValues.arm
     );
     await reportsSteps.verifyPipesCount({
-      [reportPipes.reach]: 3,
-      [reportPipes.clicks]: 3,
-      [reportPipes.spend]: 3
+      [reportPipes.reach]: 2,
+      [reportPipes.clicks]: 2,
+      [reportPipes.spend]: 2
     });
     await reportsSteps.deleteFilter(
       addFilterType.AdName,
