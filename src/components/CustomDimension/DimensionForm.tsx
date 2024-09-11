@@ -2,6 +2,7 @@ import { ExclamationCircleIcon, PlusIcon } from '@heroicons/react/20/solid';
 import React from 'react';
 import { Controller, FieldValues, useFieldArray, useForm } from 'react-hook-form';
 import { Button, FormField, Select, TextInput } from '#/packages/ui';
+import { LOGICAL_OPERATOR } from '#/src/components/filters/AdBreakdownFilter/enums';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import {
   CustomDimension,
@@ -33,7 +34,11 @@ export const DimensionForm: React.FC<DimensionFormProps> = (props) => {
 
   const defaultSqlExpression = {
     expression: '',
-    rule: {}
+    rule: {
+      conditions: [],
+      operator: LOGICAL_OPERATOR.OR,
+      adAccountId: workspace?.adsAccount?.[0]?.id
+    }
   } as DimensionSqlExpression;
 
   const defaultFilterExpression = {

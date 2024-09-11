@@ -7,7 +7,7 @@ import { DimensionValueRuleFilters } from './DimensionValueRuleFilters';
 import { RemoveFieldButton } from '../RemoveFieldButton';
 
 export const DimensionValueRule = (props) => {
-  const { name, index, control, watch, remove, setValue, resetField } = props;
+  const { name, index, control, watch, remove, setValue, required, resetField } = props;
 
   const watchAdAccount = watch(`${name}.adAccountId`);
 
@@ -45,9 +45,18 @@ export const DimensionValueRule = (props) => {
           <Controller
             name={`${name}`}
             control={control}
-            rules={{
-              required: false
-            }}
+            rules={
+              required
+                ? {
+                    required: true,
+                    validate: (value) => {
+                      if (!value?.conditions?.length) {
+                        return false;
+                      }
+                    }
+                  }
+                : { required: false }
+            }
             render={({ field }) => (
               <DimensionValueRuleFilters
                 size={'sm'}
