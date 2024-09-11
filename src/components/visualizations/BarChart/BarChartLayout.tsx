@@ -56,10 +56,7 @@ export const BarChartLayout = React.memo(
     const placeholder = usePlaceholder({
       count:
         selectedRows?.length ||
-        Math.min(
-          countAdId || Infinity,
-          settingsModel.config?.axes[AxisAssignment.Y].max ?? Infinity
-        ),
+        Math.min(countAdId || Infinity, settingsModel.config?.axes[AxisAssignment.Y].max ?? 8),
       breakdown: xKey,
       yAxisColumns: selectedColumns
     });
