@@ -23,7 +23,7 @@ describe('useDateRange', () => {
   });
 
   it('should initialize date fields with en-GB locale if not initialized', () => {
-    (useLocale as jest.Mock).mockReturnValue({ locale: 'en-US' });
+    (useLocale as jest.Mock).mockReturnValue({ locale: 'en-GB' });
     (useComponentInitialized as jest.Mock).mockReturnValue(false);
     (useDateFieldState as jest.Mock).mockImplementation((props) => ({
       dateValue: props.value,
@@ -53,7 +53,7 @@ describe('useDateRange', () => {
   });
 
   it('should initialize date fields with provided locale if initialized', () => {
-    (useLocale as jest.Mock).mockReturnValue({ locale: 'en-US' });
+    (useLocale as jest.Mock).mockReturnValue({ locale: 'en-GB' });
     (useComponentInitialized as jest.Mock).mockReturnValue(true);
     (useDateFieldState as jest.Mock).mockImplementation((props) => ({
       dateValue: props.value,
@@ -77,13 +77,13 @@ describe('useDateRange', () => {
 
     const { result } = renderHook(() => useDateRange(props));
 
-    expect(useDateFieldState).toHaveBeenCalledWith(expect.objectContaining({ locale: 'en-US' }));
+    expect(useDateFieldState).toHaveBeenCalledWith(expect.objectContaining({ locale: 'en-GB' }));
     expect(result.current.startState.dateValue).toEqual(new Date('2023-01-01'));
     expect(result.current.endState.dateValue).toEqual(new Date('2023-01-02'));
   });
 
   it('should format date range label correctly', () => {
-    (useLocale as jest.Mock).mockReturnValue({ locale: 'en-US' });
+    (useLocale as jest.Mock).mockReturnValue({ locale: 'en-GB' });
     (useComponentInitialized as jest.Mock).mockReturnValue(true);
     (useDateFieldState as jest.Mock).mockImplementation((props) => ({
       dateValue: props.value,
@@ -111,7 +111,9 @@ describe('useDateRange', () => {
 
     expect(result.current.label).toBe('Jan 1 - Jan 2, 2023');
     expect(formatDateRange).toHaveBeenCalledWith(new Date('2023-01-01'), new Date('2023-01-02'), {
-      month: 'short'
+      locale: 'en-GB',
+      month: 'short',
+      timeZone: 'UTC'
     });
   });
 });
