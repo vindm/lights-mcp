@@ -10,6 +10,7 @@ import {
   PropertyControl,
   ValueController
 } from './controls';
+import { validateValueController } from './validateValueController';
 
 export const AdBreakdownFilterCondition: React.FC<{
   adsAccountId?: AdsAccount['id'];
@@ -99,7 +100,12 @@ export const AdBreakdownFilterCondition: React.FC<{
       <ValueController
         name={`conditions.${index}.value`}
         control={control}
-        rules={{ required: true }}
+        // required, and check if condition is IN, value should be an array or string. if condition is not IN, value should be a string and not array
+        rules={{
+          required: 'Value is required',
+          validate: (value: AdBreakdownSpecsFilterCondition['value']) =>
+            validateValueController(value, conditions[index], propertyName)
+        }}
         propertyName={propertyName}
         adsAccountId={adsAccountId}
         data-testid={`select-filter-value-dropdown`}
