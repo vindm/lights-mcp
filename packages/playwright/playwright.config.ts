@@ -18,8 +18,8 @@ export default defineConfig({
     baseURL: config.previewURL
   },
   reporter: [['list'], ['html', { open: 'never' }]],
-  globalSetup: './src/utils/globalSetup.ts',
-  globalTeardown: './src/utils/globalTeardown.ts',
+  globalSetup: 'src/utils/globalSetup.ts',
+  globalTeardown: 'src/utils/globalTeardown.ts',
   projects: [
     {
       name: 'Chrome',

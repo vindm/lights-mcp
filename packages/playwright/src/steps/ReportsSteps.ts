@@ -232,6 +232,30 @@ export class ReportsSteps extends BaseSteps {
     await reportLocator.waitFor({ state: 'detached', timeout: config.defaultActionTimeout });
   }
 
+  async selectDateRange(startDate: string, endDate: string) {
+    Logger.log(`Selecting date range from '${startDate}' to '${startDate}'endDate`);
+    let shouldScroll = true;
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
+    const dropdownLocator = this.reportsPage.datepickerDropdownLocator;
+    await BaseSteps.waitForMiliseconds(300);
+    await this.page.locator(dropdownLocator).hover();
+    await this.page.locator(dropdownLocator).click();
+    await BaseSteps.waitForMiliseconds(300);
+
+    while (shouldScroll){
+      if (await this.page.locator(await this.reportsPage.getDayOnDatepickerByDate(startDate)).isHidden()){
+        await this.page.click(this.reportsPage.datepickerPreviousButtonLocator);
+        await BaseSteps.waitForMiliseconds(300);
+      } else {
+        shouldScroll = false;
+      }
+    }
+    await this.page.click(await this.reportsPage.getDayOnDatepickerByDate(startDate));
+    await BaseSteps.waitForMiliseconds(300);
+    await this.page.click(await this.reportsPage.getDayOnDatepickerByDate(endDate));
+    await BaseSteps.waitForMiliseconds(300);
+  }
+
   // verifications
 
   async reportNameInputFieldShouldBeDisplayed(displayed = true) {

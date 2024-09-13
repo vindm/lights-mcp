@@ -1,5 +1,7 @@
+import { Logger } from "./logger";
+
 async function globalTeardown() {
-  console.log('Global teardown');
+  Logger.log('Global teardown');
   // Add any teardown tasks here, like clearing a database
 }
 

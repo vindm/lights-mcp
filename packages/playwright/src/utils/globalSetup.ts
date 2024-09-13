@@ -1,6 +1,7 @@
+import { Logger } from './logger';
+
 async function globalSetup() {
-  console.log('Global setup');
-  // Add any setup tasks here, like seeding a database
+  Logger.log('Global setup');
 }
 
 export default globalSetup;
