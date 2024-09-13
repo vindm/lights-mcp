@@ -367,6 +367,17 @@ export class BaseSteps {
     }
   }
 
+  async checkIfTestingUrl(): Promise<boolean> {
+    Logger.log(`Checking if current url is testing url`);
+    const currentUrl = this.page.url();
+    Logger.log(`\tCurrent URL: ${currentUrl}`);
+    if (currentUrl.startsWith(config.testUrl)) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+
   async waitForTextChange(locator: string, expectedText: string): Promise<boolean> {
     Logger.log(
       `Waiting for text change on locator '${locator}' to expected text '${expectedText}'`

@@ -27,6 +27,7 @@ let loginSteps: LoginSteps;
 let signUpSteps: SignUpSteps;
 let settingsAndMembersSteps: SettingsAndMembersSteps;
 let userFlowSteps: UserFlowSteps;
+let isTestingUrl: boolean;
 
 test.describe(`${specName}`, () => {
   test.beforeAll(async () => {
@@ -43,6 +44,7 @@ test.describe(`${specName}`, () => {
     settingsAndMembersSteps = new SettingsAndMembersSteps(page);
     userFlowSteps = new UserFlowSteps(page);
     await page.goto(config.previewURL);
+    isTestingUrl = await loginSteps.checkIfTestingUrl();
   });
 
   test.afterEach(async () => {

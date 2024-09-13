@@ -12,7 +12,7 @@ export class ReportsPage extends BasePage {
   public reportDescriptionInputFieldLocator = 'div[placeholder="Add description..."]';
   public publishedReportURLLocator = '[data-tooltip-id="copy-report-link"] input';
   public selectAdAccountDropdownLocator = '[data-testid="select-ad-account-dropdown"]';
-  public datapickerDropdownLocator = '[data-testid="data-picker-dropdown"]';
+  public datepickerDropdownLocator = '[data-testid="date-picker-dropdown"]';
   public groupByDropdownLocator = '[data-testid="select-breakdown-dropdown"]';
   public selectFilterTypeLocator = '[data-testid="select-filter-type-dropdown"]';
   public selectFilterConditionDroprownLocator = '[data-testid="select-filter-condition-dropdown"]';
@@ -23,6 +23,8 @@ export class ReportsPage extends BasePage {
   public changeReportPrivacyButtonLocator = '[data-test-id="share-button"]';
   public switchReportToPrivateButtonLocator = '[data-test-id="share-option-private"]';
   public switchReportToPublicButtonLocator = '[data-test-id="share-option-public"]';
+  public datepickerPreviousButtonLocator = '[aria-label="Previous"]';
+  public datepickerNextButtonLocator = '[aria-label="Next"]';
 
   // dynamic locators
 
@@ -36,6 +38,10 @@ export class ReportsPage extends BasePage {
     } else {
       return '';
     }
+  }
+
+  async getDayOnDatepickerByDate(date: string) {
+    return `[aria-label="${date}"]`;
   }
 
   async getReportInTableLocatorNyName(reportName: string) {

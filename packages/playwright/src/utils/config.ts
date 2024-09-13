@@ -1,14 +1,16 @@
 import dotenv from 'dotenv';
+import path from 'path';
 
-dotenv.config();
+dotenv.config({path: path.resolve(__dirname, '../../.env')});
 
 export const config = {
-  prodUrl: 'https://app.superads.ai/',
+  prodUrl: `https://app.superads.ai/`,
+  testUrl: `https://testing.superads.ai/`,
   previewURL: process.env.PREVIEW_URL
     ? process.env.PREVIEW_URL.endsWith('/')
       ? process.env.PREVIEW_URL
       : `${process.env.PREVIEW_URL}/`
-    : 'https://app.superads.ai/',
+    : `https://app.superads.ai/`,
 
   devEmail: 'oleksii.marianchenko+superads@devico.io',
   devFirstName: 'Oleksii',
@@ -17,6 +19,7 @@ export const config = {
   devWebsite: `Dima's Workspace`,
   facebookTestAccEmail: `superads_ggvzdts_testuser@tfbnw.net`,
   facebookTestAccPass: `Superads123`,
+  nextUserId: `${process.env.NEXTUSERID}`,
 
   mailgunAPIKey: `${process.env.MAILGUN_API_KEY}`,
   mailgunDomain: 'email.superads.ai',
