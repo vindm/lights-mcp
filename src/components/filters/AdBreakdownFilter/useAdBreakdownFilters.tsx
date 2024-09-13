@@ -94,8 +94,6 @@ export const useAdBreakdownFilters = (props: {
 }) => {
   const { value, adsAccountId, onChange } = props;
 
-  console.log('useAdBreakdownFilters', props);
-
   const { modelFields, isLoading } = useModelFields(adsAccountId);
 
   const adBreakdownFiltersDefaultValue = getAdBreakdownFiltersDefaultValue(modelFields);
@@ -129,8 +127,6 @@ export const useAdBreakdownFilters = (props: {
   });
 
   const fields: AdBreakdownSpecsFilterCondition[] = watch('conditions');
-
-  console.log('fields', fields);
 
   const { append, remove } = useFieldArray({
     control,
