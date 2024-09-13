@@ -35,7 +35,13 @@ const parsersByRenderFormat: Partial<
 const formattersByRenderFormat: Partial<
   Record<FieldRenderFormat, (value: AdBreakdownSpecsFilterCondition['value']) => any>
 > = {
-  [FieldRenderFormat.PERCENTAGE]: formatPercentageValue
+  [FieldRenderFormat.PERCENTAGE]: formatPercentageValue,
+  // Value can be returned as an array also, however, that can be implemented with
+  // autocomplete better.
+  [FieldRenderFormat.STRING]: (value) =>
+    typeof value === 'string' && value.includes(',')
+      ? value.split(',').map((item: string) => item.trim())
+      : value
 };
 const parseValue = (props: {
   value?: AdBreakdownSpecsFilter;
@@ -88,6 +94,8 @@ export const useAdBreakdownFilters = (props: {
 }) => {
   const { value, adsAccountId, onChange } = props;
 
+  console.log('useAdBreakdownFilters', props);
+
   const { modelFields, isLoading } = useModelFields(adsAccountId);
 
   const adBreakdownFiltersDefaultValue = getAdBreakdownFiltersDefaultValue(modelFields);
@@ -121,6 +129,8 @@ export const useAdBreakdownFilters = (props: {
   });
 
   const fields: AdBreakdownSpecsFilterCondition[] = watch('conditions');
+
+  console.log('fields', fields);
 
   const { append, remove } = useFieldArray({
     control,

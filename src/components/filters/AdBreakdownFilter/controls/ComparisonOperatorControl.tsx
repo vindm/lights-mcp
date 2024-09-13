@@ -17,10 +17,12 @@ const BASE_STRING_COMPARISON_OPERATORS_OPTIONS: SelectProps['options'] = [
 
 const STRING_COMPARISON_OPERATORS_OPTIONS: SelectProps['options'] = [
   ...BASE_STRING_COMPARISON_OPERATORS_OPTIONS,
-  ...[STRING_COMPARISON.CONTAINS, STRING_COMPARISON.NOT_CONTAINS].map((operator) => ({
-    label: STRING_OPERATOR_LABELS[operator],
-    value: operator
-  }))
+  ...[STRING_COMPARISON.CONTAINS, STRING_COMPARISON.NOT_CONTAINS, STRING_COMPARISON.IN].map(
+    (operator) => ({
+      label: STRING_OPERATOR_LABELS[operator],
+      value: operator
+    })
+  )
 ];
 
 const NUMBER_COMPARISON_OPERATORS_OPTIONS: SelectProps['options'] = [
