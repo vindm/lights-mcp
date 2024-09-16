@@ -156,7 +156,7 @@ export const toTreeItem = (
     index: item.id,
     canMove: true,
     canRename: true,
-    isFolder: item.isFolder,
+    isFolder: item.isFolder || item.isRoot,
     isRoot: item.isRoot,
     children: item.children,
     data: {
