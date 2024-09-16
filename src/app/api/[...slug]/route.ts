@@ -1,7 +1,7 @@
 import { serverFetch } from '#/src/api/serverFetch';
 
 export const dynamic = 'force-dynamic'; // no caching
-export const runtime = 'edge';
+export const runtime = 'nodejs';
 
 async function handler(request: Request): Promise<Response> {
   // Forward the request and return the response
