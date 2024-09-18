@@ -1,21 +1,24 @@
 import { format } from 'date-fns';
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Select,
   SelectOption,
   SelectProps,
   TextInput,
   TextInputProps,
-  objectHash
+  objectHash,
+  useDebouncedAsync
 } from '#/packages/ui';
 import { getAdBreakdownResultQueryKey } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKey';
 import { getAdBreakdownResultQueryKeyByPublicKey } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKeyByPublicKey';
 import { useContentItemAnswerQuery } from '#/src/queries/useContentItemAnswerQuery';
 import {
   AdBreakdownSpecs,
+  AdBreakdownSpecsFilter,
   AdBreakdownSpecsFilterCondition,
   DynamicAdBreakdownSpecs
 } from '#/src/types/AdBreakdownModel';
+import { LOGICAL_OPERATOR, STRING_COMPARISON } from '../enums';
 
 export type StringValueControlProps = TextInputProps;
 
@@ -45,6 +48,21 @@ export const AutoCompleteStringValueControl: React.FC<
     ...rest
   } = props;
 
+  const [filterAsync, setFilterAsync] = useState<AdBreakdownSpecsFilter>();
+
+  const debounceFilterOnChange = useDebouncedAsync(async (value: string) => {
+    setFilterAsync({
+      operator: LOGICAL_OPERATOR.AND,
+      conditions: [
+        {
+          propertyName,
+          operator: STRING_COMPARISON.CONTAINS,
+          value
+        }
+      ]
+    });
+  }, 500);
+
   // for search, use dynamic filters contain
   // infinite scrolling
   const requestData = useMemo<DynamicAdBreakdownSpecs | null>(() => {
@@ -59,7 +77,7 @@ export const AutoCompleteStringValueControl: React.FC<
       ],
       config: {
         adsAccountId: specs.config.adsAccountId,
-        filters: [],
+        filters: filterAsync ? [filterAsync] : [],
         sort: [
           {
             propertyName,
@@ -73,7 +91,7 @@ export const AutoCompleteStringValueControl: React.FC<
         currentDate: format(Date.now(), 'yyyy-MM-dd')
       }
     };
-  }, [specs, propertyName]);
+  }, [specs, propertyName, filterAsync]);
 
   const queryKey = useMemo(() => {
     const configHash = String(objectHash(requestData?.config.filters));
@@ -116,6 +134,8 @@ export const AutoCompleteStringValueControl: React.FC<
         onChange?.([...value]);
       }}
       value={value}
+      onFilterChange={debounceFilterOnChange}
+      emptyList={isLoading ? 'Loading values...' : 'No results found'}
       {...rest}
     />
   );

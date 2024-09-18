@@ -1,5 +1,5 @@
 'use client';
-import React, { forwardRef, useMemo, useState } from 'react';
+import React, { ChangeEvent, forwardRef, useMemo, useState } from 'react';
 import { SelectLabel } from './SelectLabel';
 import type { SelectOption } from './types';
 import { useSelectItems } from './useSelectItems';
@@ -13,6 +13,7 @@ import {
 import type { MenuKey } from '../Menu';
 import { IMenuItem } from '../Menu';
 import { useMenuSearch } from '../Menu/MenuSearch/useMenuSearch';
+import { TextInputProps } from '../TextInput';
 
 export interface SelectProps extends Omit<DropdownProps, 'children' | 'label'> {
   multiple?: boolean;
@@ -21,7 +22,7 @@ export interface SelectProps extends Omit<DropdownProps, 'children' | 'label'> {
     | React.ReactNode
     | ((selectedProperties: IMenuItem[], state: { open: boolean }) => React.ReactNode);
   placeholder?: React.ReactNode;
-  searchPlaceholder?: React.ReactNode;
+  searchPlaceholder?: TextInputProps['placeholder'];
   value?: MenuKey | MenuKey[];
   options: SelectOption[];
   disabledKeys?: MenuKey[];
@@ -29,6 +30,7 @@ export interface SelectProps extends Omit<DropdownProps, 'children' | 'label'> {
   matchOptions?: (option: SelectOption[], filter: string) => MenuKey[];
   onChange?: DropdownMenuProps['onAction'];
   onSelectionChange?: DropdownMenuProps['onSelectionChange'];
+  onFilterChange?: (value: string) => void;
   MenuSectionHeaderComponent?: DropdownMenuProps['MenuSectionHeaderComponent'];
 }
 
@@ -52,11 +54,12 @@ export const Select: React.FC<
     emptyList,
     searchPlaceholder,
     onOpenChange,
+    onFilterChange: onFilterChangeProp,
     ...rest
   } = props;
 
   const items = useSelectItems({ options });
-  const [open, setOpen] = useState(props.open);
+  const [open, setOpen] = useState(Boolean(props.open));
 
   const { filter, filteredKeys, onFilterChange } = useMenuSearch<SelectOption>(options, {
     hiddenKeys,
@@ -69,6 +72,11 @@ export const Select: React.FC<
     if (!isOpen) {
       onFilterChange('');
     }
+  };
+
+  const handleFilterChange = (e: ChangeEvent<HTMLInputElement>) => {
+    onFilterChange(e.target.value);
+    onFilterChangeProp?.(e.target.value);
   };
 
   const selectedKeys = useMemo<MenuKey[]>(
@@ -114,7 +122,7 @@ export const Select: React.FC<
           autoFocus={open}
           value={filter}
           placeholder={searchPlaceholder}
-          onChange={(e) => onFilterChange(e.target.value)}
+          onChange={handleFilterChange}
         />
       ) : null}
       <DropdownMenu
