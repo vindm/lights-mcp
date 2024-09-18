@@ -85,6 +85,7 @@ export const ReportFilters: React.FC<{
             }
             onChange={handleValuedFiltersChange}
             buttonProps={{ 'data-testid': `valued-filter-${index}-dropdown` }}
+            specs={model.modelData}
           />
         </Skeleton>
       ))}
@@ -94,6 +95,8 @@ export const ReportFilters: React.FC<{
             size={'sm'}
             disabled={disabled}
             adsAccount={model.adsAccount}
+            specs={model.modelData}
+            contentItemId={model.id}
             onChange={handleFiltersChange}
             buttonProps={{ 'data-testid': 'add-filter-dropdown' }}
           />

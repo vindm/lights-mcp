@@ -51,6 +51,7 @@ export const Select: React.FC<
     MenuSectionHeaderComponent,
     emptyList,
     searchPlaceholder,
+    onOpenChange,
     ...rest
   } = props;
 
@@ -64,6 +65,7 @@ export const Select: React.FC<
 
   const handleOpenChange = (isOpen: boolean) => {
     setOpen(isOpen);
+    onOpenChange?.(isOpen);
     if (!isOpen) {
       onFilterChange('');
     }

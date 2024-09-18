@@ -8,6 +8,7 @@ const UNITS = {
 
 export type NumericValueControlProps = TextInputProps & {
   format: FieldRenderFormat;
+  currency?: string;
 };
 
 export const NumericValueControl: React.FC<NumericValueControlProps> = forwardRef((props, ref) => {
@@ -15,7 +16,7 @@ export const NumericValueControl: React.FC<NumericValueControlProps> = forwardRe
 
   return (
     <TextInput
-      size={'xs'}
+      size={'small'}
       type='number'
       placeholder={'0'}
       pattern='[0-9]+([\.,][0-9]+)?'

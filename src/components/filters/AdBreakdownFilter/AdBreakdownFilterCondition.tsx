@@ -2,7 +2,10 @@ import { TrashIcon } from '@heroicons/react/24/outline';
 import React from 'react';
 import { Controller } from 'react-hook-form';
 import { Button, DropdownButtonProps, classNames } from '#/packages/ui';
-import type { AdBreakdownSpecsFilterCondition } from '#/src/types/AdBreakdownModel';
+import type {
+  AdBreakdownSpecs,
+  AdBreakdownSpecsFilterCondition
+} from '#/src/types/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import {
   ComparisonOperatorControl,
@@ -16,6 +19,8 @@ export const AdBreakdownFilterCondition: React.FC<{
   adsAccountId?: AdsAccount['id'];
   value: string;
   index: number;
+  specs: AdBreakdownSpecs;
+  contentItemId: string;
   control: any;
   watch: any;
   removeCondition: (index: number) => void;
@@ -28,7 +33,9 @@ export const AdBreakdownFilterCondition: React.FC<{
     watch,
     adsAccountId,
     removeCondition,
-    onSubOpenChange
+    onSubOpenChange,
+    specs,
+    contentItemId
   } = props;
 
   const conditions = watch('conditions') as AdBreakdownSpecsFilterCondition[];
@@ -104,11 +111,15 @@ export const AdBreakdownFilterCondition: React.FC<{
         rules={{
           required: 'Value is required',
           validate: (value: AdBreakdownSpecsFilterCondition['value']) =>
-            validateValueController(value, conditions[index], propertyName)
+            validateValueController(value, conditions[index])
         }}
         propertyName={propertyName}
         adsAccountId={adsAccountId}
+        contentItemId={contentItemId}
         data-testid={`select-filter-value-dropdown`}
+        specs={specs}
+        onOpenChange={onSubOpenChange}
+        operator={conditions[index].operator}
       />
 
       {conditions.length > 1 ? (

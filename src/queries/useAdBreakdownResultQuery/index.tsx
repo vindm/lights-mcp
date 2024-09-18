@@ -78,6 +78,7 @@ export function useAdBreakdownResultQuery(
       : getAdBreakdownResultQueryKey(id, requestData, reportFiltersHash);
   }, [opts?.public, id, requestData, report?.specs?.config?.filters]);
 
+  // TODO: use useContentItemAnswerQuery before pushing to production
   const query = useQuery<
     AdBreakdownResult,
     AxiosError,

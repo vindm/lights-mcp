@@ -73,7 +73,7 @@ export const useFilterConditionsLabels = (props: {
 
 export const AdBreakdownFilterLabel: React.FC<{
   value?: AdBreakdownSpecsFilter;
-  adsAccount: AdsAccount;
+  adsAccount?: AdsAccount;
 }> = (props) => {
   const { value, adsAccount } = props;
 

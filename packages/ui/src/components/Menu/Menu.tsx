@@ -20,7 +20,7 @@ export interface MenuProps
   className?: string;
   emptyList?: React.ReactNode;
   children?: React.ReactNode;
-  onAction?: (key: MenuKey) => void;
+  onAction?: (key: MenuKey | MenuKey[]) => void;
   onSelectionChange?: (keys: Selection) => void;
   sectionClassName?: string;
   'aria-label'?: string;
