@@ -1,3 +1,4 @@
+import { format } from 'date-fns';
 import React, { useMemo } from 'react';
 import {
   Select,
@@ -7,7 +8,6 @@ import {
   TextInputProps,
   objectHash
 } from '#/packages/ui';
-import { compileRequestParams } from '#/src/hooks/AdBreakdownModel/utils/compileRequestParams';
 import { getAdBreakdownResultQueryKey } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKey';
 import { getAdBreakdownResultQueryKeyByPublicKey } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKeyByPublicKey';
 import { useContentItemAnswerQuery } from '#/src/queries/useContentItemAnswerQuery';
@@ -16,8 +16,6 @@ import {
   AdBreakdownSpecsFilterCondition,
   DynamicAdBreakdownSpecs
 } from '#/src/types/AdBreakdownModel';
-import { Breakdown } from '#/src/types/Breakdown';
-import { ChartType } from '#/src/types/ChartType';
 
 export type StringValueControlProps = TextInputProps;
 
@@ -47,25 +45,38 @@ export const AutoCompleteStringValueControl: React.FC<
     ...rest
   } = props;
 
+  // for search, use dynamic filters contain
+  // infinite scrolling
   const requestData = useMemo<DynamicAdBreakdownSpecs | null>(() => {
-    const payload: AdBreakdownSpecs = {
-      ...specs,
+    return {
+      fields: [
+        {
+          propertyName,
+          name: null,
+          timeBucket: null,
+          aggregationType: null
+        }
+      ],
       config: {
-        ...specs.config,
-        breakdown: propertyName as Breakdown
-      },
-      pagination: {
+        adsAccountId: specs.config.adsAccountId,
+        filters: [],
+        sort: [
+          {
+            propertyName,
+            direction: 'ASC'
+          }
+        ],
+        dateRange: specs.config.period,
+        timeRangeType: specs.config.timeRangeType,
         pageNumber: 0,
-        pageSize: 9999
+        pageSize: 20,
+        currentDate: format(Date.now(), 'yyyy-MM-dd')
       }
     };
-
-    return compileRequestParams(payload, ChartType.TABLE);
   }, [specs, propertyName]);
 
   const queryKey = useMemo(() => {
-    // TODO: change this before pushing
-    const configHash = String(objectHash(Math.random() * 100));
+    const configHash = String(objectHash(requestData?.config.filters));
 
     return publicMode
       ? getAdBreakdownResultQueryKeyByPublicKey(reportId, requestData, configHash)
@@ -91,12 +102,12 @@ export const AutoCompleteStringValueControl: React.FC<
   return (
     <Select
       buttonProps={{
-        ['data-testid']: rest['data-testid']
+        ['data-testid']: 'select-filter-value-dropdown'
       }}
       isLoading={isLoading}
       multiple={isMultiple}
       withSearch
-      searchPlaceholder={`Search placeholder`}
+      searchPlaceholder={`Search value`}
       options={options}
       placeholder={'Select value'}
       onOpenChange={onOpenChange}
