@@ -32,6 +32,7 @@ export interface SelectProps extends Omit<DropdownProps, 'children' | 'label'> {
   onSelectionChange?: DropdownMenuProps['onSelectionChange'];
   onFilterChange?: (value: string) => void;
   MenuSectionHeaderComponent?: DropdownMenuProps['MenuSectionHeaderComponent'];
+  innerMenuEndRef?: React.RefObject<HTMLDivElement>;
 }
 
 export const Select: React.FC<
@@ -55,6 +56,7 @@ export const Select: React.FC<
     searchPlaceholder,
     onOpenChange,
     onFilterChange: onFilterChangeProp,
+    innerMenuEndRef,
     ...rest
   } = props;
 
@@ -125,6 +127,7 @@ export const Select: React.FC<
           onChange={handleFilterChange}
         />
       ) : null}
+
       <DropdownMenu
         className={'max-h-[auto]'}
         emptyList={emptyList}
@@ -138,6 +141,7 @@ export const Select: React.FC<
         onAction={onChange}
         onSelectionChange={onSelectionChange}
       />
+      <div ref={innerMenuEndRef} style={{ height: '1px', width: '100%' }} />
       {optionsFooter}
     </Dropdown>
   );

@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import httpClient from '#/src/api/backendHttpClient';
 import { compileRequestParams } from '#/src/hooks/AdBreakdownModel/utils/compileRequestParams';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownModel, DynamicAdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 
 export type PaginationMeta = {
@@ -10,20 +10,43 @@ export type PaginationMeta = {
   count: number;
 };
 
-export const usePaginationMetaQuery = (props: {
-  model: AdBreakdownModel;
+type PaginationMetaQueryPropsBase = {
   isPublic?: boolean;
   enabled?: boolean;
-}) => {
-  const { model, isPublic, enabled = true } = props;
+  requestData?: DynamicAdBreakdownSpecs;
+};
+
+export type PaginationMetaQueryProps =
+  | (PaginationMetaQueryPropsBase & {
+      model: AdBreakdownModel;
+      reportId?: never; // Explicitly stating that reportId should not be provided
+    })
+  | (PaginationMetaQueryPropsBase & {
+      model?: never; // When model is absent
+      reportId: string; // reportId is required
+    });
+
+export const usePaginationMetaQuery = (props: PaginationMetaQueryProps) => {
+  const {
+    model,
+    isPublic,
+    enabled = true,
+    requestData: overrideRequestData,
+    reportId = model?.id
+  } = props;
 
   const requestData = useMemo(
-    () => compileRequestParams(model.modelData, ChartType.TABLE),
-    [model.tableConfigHashWithoutPageNumber]
+    () =>
+      overrideRequestData
+        ? overrideRequestData
+        : model
+          ? compileRequestParams(model.modelData, ChartType.TABLE)
+          : undefined,
+    [model?.tableConfigHashWithoutPageNumber, overrideRequestData]
   );
 
   return useQuery<PaginationMeta>({
-    queryKey: ['pagination-meta', model.id, requestData, isPublic],
+    queryKey: ['pagination-meta', reportId, requestData, isPublic],
     queryFn: ({ queryKey }) => {
       return httpClient.post(
         queryKey[3]
@@ -32,7 +55,7 @@ export const usePaginationMetaQuery = (props: {
         queryKey[2]
       );
     },
-    enabled: Boolean(model.id) && enabled,
+    enabled: Boolean(reportId) && enabled,
     placeholderData: keepPreviousData
   });
 };

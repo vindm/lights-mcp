@@ -38,6 +38,7 @@ export const Menu: React.FC<MenuProps> = (props) => {
     sectionClassName,
     MenuSectionComponent = MenuSection,
     MenuSectionHeaderComponent,
+
     ...rest
   } = props;
 

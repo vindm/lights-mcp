@@ -1,17 +1,20 @@
 import { format } from 'date-fns';
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
+  Loader,
   Select,
-  SelectOption,
   SelectProps,
   TextInput,
   TextInputProps,
   objectHash,
   useDebouncedAsync
 } from '#/packages/ui';
+import httpClient from '#/src/api/backendHttpClient';
+import { useInfiniteScroll } from '#/src/hooks/useInfiniteScroll';
 import { getAdBreakdownResultQueryKey } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKey';
 import { getAdBreakdownResultQueryKeyByPublicKey } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKeyByPublicKey';
-import { useContentItemAnswerQuery } from '#/src/queries/useContentItemAnswerQuery';
+import { getAdBreakdownResultQueryUrl } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryUrl';
+import { getAdBreakdownResultQueryUrlByPublicKey } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryUrlByPublicKey';
 import {
   AdBreakdownSpecs,
   AdBreakdownSpecsFilter,
@@ -49,6 +52,8 @@ export const AutoCompleteStringValueControl: React.FC<
   } = props;
 
   const [filterAsync, setFilterAsync] = useState<AdBreakdownSpecsFilter>();
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const endOfDropdownRef = useRef<HTMLDivElement>(null);
 
   const debounceFilterOnChange = useDebouncedAsync(async (value: string) => {
     setFilterAsync({
@@ -63,9 +68,7 @@ export const AutoCompleteStringValueControl: React.FC<
     });
   }, 500);
 
-  // for search, use dynamic filters contain
-  // infinite scrolling
-  const requestData = useMemo<DynamicAdBreakdownSpecs | null>(() => {
+  const requestData = useMemo<DynamicAdBreakdownSpecs>(() => {
     return {
       fields: [
         {
@@ -101,41 +104,83 @@ export const AutoCompleteStringValueControl: React.FC<
       : getAdBreakdownResultQueryKey(reportId, requestData, configHash);
   }, [reportId, publicMode, requestData]);
 
-  const { data, isLoading } = useContentItemAnswerQuery({
-    enabled: Boolean(specs),
-    queryKey
+  const { data, isFetching } = useInfiniteScroll({
+    queryKey,
+    queryFn: async ({ queryKey, signal, pageParam }) => {
+      console.log('pageParam', pageParam);
+      const payload = {
+        ...queryKey[2],
+        config: {
+          ...queryKey[2]?.config,
+          pageNumber: pageParam
+        }
+      };
+
+      const res = await httpClient.post(
+        queryKey[3]
+          ? getAdBreakdownResultQueryUrlByPublicKey(queryKey[1])
+          : getAdBreakdownResultQueryUrl(queryKey[1]),
+        payload,
+        { signal }
+      );
+      if (res?.status === 'NOT_SET') {
+        throw new Error('Report is not ready');
+      }
+      return res;
+    },
+    requestData,
+    isPublic: publicMode,
+    enabled: Boolean(specs) && isDropdownOpen,
+    targetRef: endOfDropdownRef
   });
 
   const isMultiple = operator === 'IN';
 
   const options = useMemo(() => {
     return (
-      (data?.result.map((item) => ({
-        label: item[propertyName],
-        value: item[propertyName]
-      })) as SelectOption[]) || []
+      data?.pages
+        .map((group) =>
+          group.result.map((item) => {
+            return {
+              label: item[propertyName],
+              value: item[propertyName]
+            };
+          })
+        )
+        .flat() || []
     );
-  }, [data?.result, propertyName]);
+  }, [data, propertyName]);
 
   return (
     <Select
       buttonProps={{
         ['data-testid']: 'select-filter-value-dropdown'
       }}
-      isLoading={isLoading}
+      isLoading={isFetching}
       multiple={isMultiple}
       withSearch
       searchPlaceholder={`Search value`}
       options={options}
       placeholder={'Select value'}
-      onOpenChange={onOpenChange}
+      onOpenChange={(open) => {
+        onOpenChange?.(open);
+        setIsDropdownOpen(open);
+      }}
       onChange={!isMultiple ? onChange : undefined}
       onSelectionChange={(value) => {
         onChange?.([...value]);
       }}
       value={value}
       onFilterChange={debounceFilterOnChange}
-      emptyList={isLoading ? 'Loading values...' : 'No results found'}
+      emptyList={isFetching ? 'Loading values...' : 'No results found'}
+      innerMenuEndRef={endOfDropdownRef}
+      optionsFooter={
+        isFetching ? (
+          <div>
+            <Loader />
+          </div>
+        ) : undefined
+      }
       {...rest}
     />
   );
