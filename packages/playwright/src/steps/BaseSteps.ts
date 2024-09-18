@@ -22,7 +22,7 @@ export class BaseSteps {
   // interractions
 
   async forceClickOnUIButton(buttonName: string) {
-    await BaseSteps.waitForMiliseconds(5000);
+    await BaseSteps.waitForMiliseconds(500);
     Logger.log(`Force clicking on UI button '${buttonName}'`);
     const buttonLocator = await this.basePage.getUiButtonLocator(buttonName);
     await this.page.evaluate((xpath) => {
@@ -40,6 +40,7 @@ export class BaseSteps {
         throw new Error(`Button with name '${buttonName}' was not visible`);
       }
     }, buttonLocator);
+    await BaseSteps.waitForMiliseconds(500);
   }
 
   async clickOnUIButton(buttonName: string, newPage = this.page) {
@@ -52,6 +53,7 @@ export class BaseSteps {
       if (await newPage.isVisible(buttonLocator)) {
         await newPage.hover(buttonLocator);
         await newPage.click(buttonLocator);
+        await BaseSteps.waitForMiliseconds(500);
         return;
       }
       await new Promise((resolve) => setTimeout(resolve, delay));

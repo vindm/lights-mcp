@@ -14,8 +14,8 @@ import { Logger } from '../utils/logger';
 
 const specName = 'Workspace Tests';
 const CreateTestUsers = 'Create test users';
-const UserShouldBeAbleToInviteANewUserToWorkspaceAndRemoveIt =
-  'User should be able to invite a new user to workspace and remove it';
+const UserShouldBeAbleToInviteANewUserToWorkspaceResendInvitationAndRemoveUserFromIt =
+  'User should be able to invite a new user to workspace resend an invitation and remove a user from it';
 const UserWithoutWorkspaceShouldBeAbleToAcceptInvitationToANewWorkspaceByEmailAndLeaveIt =
   'User without workspace should be able to accept invitation to a new workspace by email and leave it';
 const UserWithWorkspaceShouldBeAbleToAcceptInvitationToANewWorkspaceByEmailAndLeaveIt =
@@ -121,8 +121,8 @@ test.describe(`${specName}`, () => {
     Logger.log(`End test: ${CreateTestUsers}`);
   });
 
-  test(`${UserShouldBeAbleToInviteANewUserToWorkspaceAndRemoveIt}`, async () => {
-    Logger.log(`Start test: ${UserShouldBeAbleToInviteANewUserToWorkspaceAndRemoveIt}`);
+  test(`${UserShouldBeAbleToInviteANewUserToWorkspaceResendInvitationAndRemoveUserFromIt}`, async () => {
+    Logger.log(`Start test: ${UserShouldBeAbleToInviteANewUserToWorkspaceResendInvitationAndRemoveUserFromIt}`);
     const newInviteUser = await BaseSteps.createUser('newInviteuser');
     await loginSteps.fillLoginForm(mainInviteUser.userEmail, mainInviteUser.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
@@ -138,7 +138,19 @@ test.describe(`${specName}`, () => {
       newInviteUser.userEmail,
       statuses.Pendind
     );
-    const invitationURL = await settingsAndMembersSteps.getAcceptInviteLinkFromEmail(
+    let invitationURL = await settingsAndMembersSteps.getAcceptInviteLinkFromEmail(
+      newInviteUser.userEmail
+    );
+    await settingsAndMembersSteps.clickOnActionButtonForMember(newInviteUser.userEmail);
+    await settingsAndMembersSteps.clickOnUIButton(buttons.ResendInvite);
+    await settingsAndMembersSteps.memberItemShouldHaveStatus(
+      newInviteUser.userEmail,
+      statuses.Pendind
+    );
+    // when email is opened it is also deleted by script
+    // so if resend invitation works fine, 'invitationURL' will be rewritten with correct url
+    // but if not, 'invitationURL' will be just an empty string 
+    invitationURL = await settingsAndMembersSteps.getAcceptInviteLinkFromEmail(
       newInviteUser.userEmail
     );
     await settingsAndMembersSteps.openAcceptInviteLink(invitationURL);
@@ -179,7 +191,7 @@ test.describe(`${specName}`, () => {
     await settingsAndMembersSteps.clickOnUIButton(buttons.RemoveUser);
     await settingsAndMembersSteps.clickOnUIButton(buttons.Delete);
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(newInviteUser.userEmail, false);
-    Logger.log(`End test: ${UserShouldBeAbleToInviteANewUserToWorkspaceAndRemoveIt}`);
+    Logger.log(`End test: ${UserShouldBeAbleToInviteANewUserToWorkspaceResendInvitationAndRemoveUserFromIt}`);
   });
 
   test(`${UserWithoutWorkspaceShouldBeAbleToAcceptInvitationToANewWorkspaceByEmailAndLeaveIt}`, async () => {

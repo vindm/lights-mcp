@@ -28,7 +28,7 @@ export class ReportsPage extends BasePage {
 
   // dynamic locators
 
-  async getReportPipeLocatorNyName(reportPipeName: string) {
+  async getReportPipeLocatorByName(reportPipeName: string) {
     if (reportPipeName === reportPipes.reach) {
       return '[data-group-key="reach"]';
     } else if (reportPipeName === reportPipes.clicks) {
@@ -44,15 +44,19 @@ export class ReportsPage extends BasePage {
     return `[aria-label="${date}"]`;
   }
 
-  async getReportInTableLocatorNyName(reportName: string) {
+  async getReportInTableLocatorByName(reportName: string) {
     return `(${this.pageSidebarLocator}//li/div//*[contains(text(),"${reportName}")])[last()]`;
   }
 
-  async getDropdownItemLocatorNyName(itemName: string) {
+  async getReportInTableLocator() {
+    return `${this.pageSidebarLocator}//li/div`;
+  }
+
+  async getDropdownItemLocatorByName(itemName: string) {
     return `//span[text()="${itemName}"]/ancestor::div[@role="menuitemradio"]`;
   }
 
-  async getReportActionButtonItTableLocatorNyName(reportName: string) {
+  async getReportActionButtonItTableLocatorByName(reportName: string) {
     return `(${this.pageSidebarLocator}//li/div//*[contains(text(),"${reportName}")]/../../button)[last()]`;
   }
 
