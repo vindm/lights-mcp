@@ -18,6 +18,7 @@ export type ValueControllerProps = Omit<ControllerProps, 'render'> & {
   onOpenChange?: (isOpen: boolean) => void;
   specs: AdBreakdownSpecs;
   operator: string;
+  'data-testid'?: string;
 };
 
 export const ValueController = (props: ValueControllerProps) => {
@@ -42,7 +43,6 @@ export const ValueController = (props: ValueControllerProps) => {
         ) : NUMERIC_FORMATS.includes(format) ? (
           <NumericValueControl format={format} currency={currency} {...rest} {...field} />
         ) : (
-          // <StringValueControl data-testid={rest['data-testid']} {...field} />
           <AutoCompleteStringValueControl
             data-testid={rest['data-testid']}
             reportId={contentItemId}

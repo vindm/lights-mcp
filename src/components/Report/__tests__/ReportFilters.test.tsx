@@ -2,6 +2,7 @@ import { userEvent } from '@storybook/test';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React, { act } from 'react';
 import { useDimensionsOptions } from '#/src/hooks/ModelField/useDimensionsOptions';
+import { useInfiniteScroll } from '#/src/hooks/useInfiniteScroll';
 import { mockUseDimensionsOptionsReturnValue } from '#/src/utils/test-utils/mocks/mockUseDimensionsOptionsReturnValue';
 import { mockUseModelFieldsReturnValue } from '#/src/utils/test-utils/mocks/mockUseModelFieldsReturnValue';
 import { mockWorkspaceData } from '#/src/utils/test-utils/mocks/mockWorkspaceData';
@@ -24,6 +25,7 @@ jest.setTimeout(30000);
 jest.mock('../../../context/session/hooks/useWorkspace');
 jest.mock('../../../hooks/useModelFields');
 jest.mock('../../../hooks/ModelField/useDimensionsOptions');
+jest.mock('../../../hooks/useInfiniteScroll');
 
 const renderFormatMatchers = {
   string: ['equals', 'not equals', 'contains', 'not contains'],
@@ -34,6 +36,7 @@ const renderFormatMatchers = {
 const mockUseWorkspace = useWorkspace as jest.Mock;
 const mockUseModelFields = useModelFields as jest.Mock;
 const mockUseDimensionsOptions = useDimensionsOptions as jest.Mock;
+const mockUseInfiniteScroll = useInfiniteScroll as jest.Mock;
 
 const TestComponent = (props: any) => withMockedProviders(<ReportFilters {...props} />);
 
@@ -165,8 +168,25 @@ describe('ReportFilters', () => {
     expect(screen.queryByTestId('add-filter-dropdown')).not.toBeInTheDocument();
   });
 
-  // TODO: Fix test after autocomplete done
-  it.skip('should call setFilters on ValuedAdBreakdownFilter change', async () => {
+  it('should call setFilters on ValuedAdBreakdownFilter change', async () => {
+    mockUseInfiniteScroll.mockReturnValue({
+      data: {
+        pages: [
+          {
+            result: [
+              {
+                campaignName: 'Superads'
+              },
+              {
+                campaignName: 'Superside'
+              }
+            ]
+          }
+        ]
+      },
+      isFetching: false
+    });
+
     render(<TestComponent model={mockModel} />);
 
     expect(screen.getByTestId('valued-filter-0-dropdown')).toHaveTextContent(
@@ -178,7 +198,7 @@ describe('ReportFilters', () => {
     await waitFor(() => {
       expect(screen.getByTestId('select-filter-type-dropdown')).toHaveTextContent('Campaign name');
       expect(screen.getByTestId('select-filter-condition-dropdown')).toHaveTextContent('contains');
-      expect(screen.getByTestId('select-filter-value-dropdown')).toHaveValue('Superads');
+      expect(screen.getByTestId('select-filter-value-dropdown')).toHaveTextContent('Superads');
     });
 
     // Filter type
@@ -190,6 +210,24 @@ describe('ReportFilters', () => {
     });
 
     await userEvent.click(screen.getByRole('menuitemradio', { name: 'Ad name' }));
+
+    mockUseInfiniteScroll.mockReturnValue({
+      data: {
+        pages: [
+          {
+            result: [
+              {
+                adName: 'Superads'
+              },
+              {
+                adName: 'Superside'
+              }
+            ]
+          }
+        ]
+      },
+      isFetching: false
+    });
 
     // Filter condition
 
@@ -203,13 +241,16 @@ describe('ReportFilters', () => {
 
     // Filter value
 
-    // Userevent does not properly trigger change event on input for this scenario
-    fireEvent.change(screen.getByTestId('select-filter-value-dropdown'), {
-      target: { value: 'Superside' }
-    });
+    await userEvent.click(screen.getByTestId('select-filter-value-dropdown'));
 
     await waitFor(() => {
-      expect(screen.getByTestId('select-filter-value-dropdown')).toHaveValue('Superside');
+      expect(screen.getByRole('menuitemradio', { name: 'Superside' })).toBeInTheDocument();
+    });
+
+    await userEvent.click(screen.getByRole('menuitemradio', { name: 'Superside' }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('select-filter-value-dropdown')).toHaveTextContent('Superside');
     });
 
     await userEvent.click(screen.getByText('Apply'));
@@ -238,8 +279,25 @@ describe('ReportFilters', () => {
     });
   });
 
-  // TODO: Fix test after autocomplete done
-  it.skip('should call setFilters on new AdBreakdownFilter change', async () => {
+  it('should call setFilters on new AdBreakdownFilter change', async () => {
+    mockUseInfiniteScroll.mockReturnValue({
+      data: {
+        pages: [
+          {
+            result: [
+              {
+                adName: 'Superads'
+              },
+              {
+                adName: 'Superside'
+              }
+            ]
+          }
+        ]
+      },
+      isFetching: false
+    });
+
     render(<TestComponent model={mockModel} />);
 
     expect(screen.getByTestId('valued-filter-0-dropdown')).toHaveTextContent(
@@ -248,7 +306,9 @@ describe('ReportFilters', () => {
 
     expect(screen.queryByTestId('valued-filter-1-dropdown')).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByText('Add filter'));
+    await act(async () => {
+      await userEvent.click(screen.getByText('Add filter'));
+    });
 
     await waitFor(() => {
       expect(screen.getByTestId('select-filter-type-dropdown')).toHaveTextContent('Ad name');
@@ -261,10 +321,10 @@ describe('ReportFilters', () => {
     await userEvent.click(screen.getByTestId('select-filter-type-dropdown'));
 
     await waitFor(() => {
-      expect(screen.getByRole('menuitemradio', { name: 'Copy' })).toBeInTheDocument();
+      expect(screen.getByRole('menuitemradio', { name: 'Ad name' })).toBeInTheDocument();
     });
 
-    await userEvent.click(screen.getByRole('menuitemradio', { name: 'Copy' }));
+    await userEvent.click(screen.getByRole('menuitemradio', { name: 'Ad name' }));
 
     // Filter condition
 
@@ -278,16 +338,17 @@ describe('ReportFilters', () => {
 
     // Filter value
 
-    // Userevent does not properly trigger change event on input for this scenario
-    fireEvent.change(screen.getByTestId('select-filter-value-dropdown'), {
-      target: { value: 'Superside' }
-    });
+    await userEvent.click(screen.getByTestId('select-filter-value-dropdown'));
 
     await waitFor(() => {
-      expect(screen.getByTestId('select-filter-value-dropdown')).toHaveValue('Superside');
+      expect(screen.getByRole('menuitemradio', { name: 'Superside' })).toBeInTheDocument();
     });
 
-    await userEvent.click(screen.getByText('Apply'));
+    await userEvent.click(screen.getByRole('menuitemradio', { name: 'Superside' }));
+
+    await act(async () => {
+      await userEvent.click(screen.getByText('Apply'));
+    });
 
     await waitFor(() => {
       expect(mockModel.setFilters).toHaveBeenCalledWith([
@@ -296,7 +357,7 @@ describe('ReportFilters', () => {
           operator: 'AND'
         },
         {
-          conditions: [{ operator: 'CONTAINS', propertyName: 'body', value: 'Superside' }],
+          conditions: [{ operator: 'CONTAINS', propertyName: 'adName', value: 'Superside' }],
           operator: 'AND'
         }
       ]);

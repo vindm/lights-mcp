@@ -86,6 +86,7 @@ export const ReportFilters: React.FC<{
             onChange={handleValuedFiltersChange}
             buttonProps={{ 'data-testid': `valued-filter-${index}-dropdown` }}
             specs={model.modelData}
+            contentItemId={model.id}
           />
         </Skeleton>
       ))}

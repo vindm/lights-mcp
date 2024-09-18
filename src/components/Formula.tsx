@@ -6,7 +6,7 @@ export const Formula: React.FC<React.ComponentProps<'div'>> = (props) => (
     {...props}
     className={classNames(
       props.className,
-      'block bg-accent-8/[.05] rounded border border-accent-7/20 px-1.5 py-1 mt-1 max-w-full'
+      'block bg-accent-8/[.05] rounded border border-accent-7/20 px-1.5 py-1 mt-1 max-w-full break-words'
     )}
   >
     <FormulaText>{props.children}</FormulaText>

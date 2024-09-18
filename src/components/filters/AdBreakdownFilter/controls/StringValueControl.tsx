@@ -113,7 +113,6 @@ export const AutoCompleteStringValueControl: React.FC<
   const { data, isFetching } = useInfiniteScroll({
     queryKey,
     queryFn: async ({ queryKey, signal, pageParam }) => {
-      console.log('pageParam', pageParam);
       const payload = {
         ...queryKey[2],
         config: {
