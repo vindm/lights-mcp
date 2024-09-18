@@ -15,6 +15,16 @@ export type useInfiniteScrollProps = {
   targetRef: React.MutableRefObject<HTMLElement | null>;
 };
 
+/**
+ * A hook that fetches data in an infinite scroll fashion.
+ * @param queryKey - The query key.
+ * @param queryFn - The query function.
+ * @param initialPageParam - The initial page parameter.
+ * @param isPublic - Whether the query is public.
+ * @param enabled - Whether the query is enabled.
+ * @param requestData - The request data.
+ * @param targetRef - The target element to observe.
+ */
 export const useInfiniteScroll = (props: useInfiniteScrollProps) => {
   const {
     queryKey,

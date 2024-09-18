@@ -6,6 +6,12 @@ export type useObserverProps = {
   onIntersect?: (d?: any) => void;
 };
 
+/**
+ * Creates an IntersectionObserver and observes the target element.
+ * @param enabled - Whether the observer should be enabled.
+ * @param ref - The target element to observe.
+ * @param onIntersect - The callback to call when the target element intersects.
+ */
 export const useObserver = (props: useObserverProps) => {
   const { ref, onIntersect, enabled = false } = props;
 

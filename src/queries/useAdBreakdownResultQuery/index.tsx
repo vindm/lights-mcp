@@ -19,6 +19,7 @@ import { getAdBreakdownResultQueryKeyByPublicKey } from './getAdBreakdownResultQ
 import { getAdBreakdownResultQueryUrl } from './getAdBreakdownResultQueryUrl';
 import { getAdBreakdownResultQueryUrlByPublicKey } from './getAdBreakdownResultQueryUrlByPublicKey';
 import { useQueryResultPusher } from './useQueryResultPusher';
+import { useContentItemAnswerQuery } from '../useContentItemAnswerQuery';
 
 export function useAdBreakdownResultQuery(
   model: AdBreakdownModel,
@@ -78,34 +79,10 @@ export function useAdBreakdownResultQuery(
       : getAdBreakdownResultQueryKey(id, requestData, reportFiltersHash);
   }, [opts?.public, id, requestData, report?.specs?.config?.filters]);
 
-  // TODO: use useContentItemAnswerQuery before pushing to production
-  const query = useQuery<
-    AdBreakdownResult,
-    AxiosError,
-    AdBreakdownResult,
-    AdBreakdownResultQueryKey
-  >({
+  const query = useContentItemAnswerQuery({
     enabled,
     queryKey,
-    queryFn: ({ queryKey, signal }) => {
-      return httpClient
-        .post(
-          queryKey[3]
-            ? getAdBreakdownResultQueryUrlByPublicKey(queryKey[1])
-            : getAdBreakdownResultQueryUrl(queryKey[1]),
-          queryKey[2],
-          { signal }
-        )
-        .then((res) => {
-          if (res?.status === 'NOT_SET') {
-            throw new Error('Report is not ready');
-          }
-
-          return res;
-        });
-    },
-    retry: 5,
-    refetchInterval: opts?.refetchInterval || 300000,
+    refetchInterval: opts?.refetchInterval,
     refetchOnWindowFocus: opts?.refetchOnWindowFocus
   });
 

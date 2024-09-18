@@ -1,5 +1,5 @@
 import { format } from 'date-fns';
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   Loader,
   Select,
@@ -55,18 +55,24 @@ export const AutoCompleteStringValueControl: React.FC<
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const endOfDropdownRef = useRef<HTMLDivElement>(null);
 
-  const debounceFilterOnChange = useDebouncedAsync(async (value: string) => {
-    setFilterAsync({
-      operator: LOGICAL_OPERATOR.AND,
-      conditions: [
-        {
-          propertyName,
-          operator: STRING_COMPARISON.CONTAINS,
-          value
-        }
-      ]
-    });
-  }, 500);
+  const debounceFilterOnChange = useDebouncedAsync(
+    useCallback(
+      async (value: string) => {
+        setFilterAsync({
+          operator: LOGICAL_OPERATOR.AND,
+          conditions: [
+            {
+              propertyName,
+              operator: STRING_COMPARISON.CONTAINS,
+              value
+            }
+          ]
+        });
+      },
+      [propertyName]
+    ),
+    500
+  );
 
   const requestData = useMemo<DynamicAdBreakdownSpecs>(() => {
     return {
@@ -172,15 +178,9 @@ export const AutoCompleteStringValueControl: React.FC<
       }}
       value={value}
       onFilterChange={debounceFilterOnChange}
-      emptyList={isFetching ? 'Loading values...' : 'No results found'}
+      emptyList={isFetching ? '' : 'No results found'}
       innerMenuEndRef={endOfDropdownRef}
-      optionsFooter={
-        isFetching ? (
-          <div>
-            <Loader />
-          </div>
-        ) : undefined
-      }
+      optionsFooter={isFetching ? <Loader /> : undefined}
       {...rest}
     />
   );
