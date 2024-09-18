@@ -28,6 +28,7 @@ export const config = {
   defaultNavigationTimeout: 40000,
   defaultTestTime: 360000,
   headless: true,
+  cleanUpAllReports: false,
   parallelExecutions: 10,
   rerunTimes: 0
 };
