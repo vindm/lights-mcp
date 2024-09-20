@@ -148,7 +148,7 @@ export const AutoCompleteStringValueControl: React.FC<
         .map((group) =>
           group.result.map((item) => {
             return {
-              label: truncateText(item[propertyName], 50),
+              label: item[propertyName] ? truncateText(item[propertyName], 50) : 'No value',
               value: item[propertyName],
               tooltip: item[propertyName]
             };

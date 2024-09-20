@@ -185,8 +185,7 @@ describe('ReportFilters', () => {
     expect(screen.queryByTestId('add-filter-dropdown')).not.toBeInTheDocument();
   });
 
-  // TODO: fix test
-  it.skip('should call setFilters on ValuedAdBreakdownFilter change', async () => {
+  it('should call setFilters on ValuedAdBreakdownFilter change', async () => {
     mockUseAdBreakdownResultInfiniteScroll.mockReturnValue({
       data: {
         pages: [
@@ -411,7 +410,7 @@ describe('ReportFilters', () => {
       });
     });
   });
-  it.skip('should be able to see all filters for format URL', async () => {
+  it('should be able to see all filters for format URL', async () => {
     render(<TestComponent model={mockModel} />);
 
     await userEvent.click(screen.getByText('Add filter'));
@@ -440,7 +439,7 @@ describe('ReportFilters', () => {
       });
     });
   });
-  it.skip('should be able to see all filters for format FACEBOOK_PAGE', async () => {
+  it('should be able to see all filters for format FACEBOOK_PAGE', async () => {
     render(<TestComponent model={mockModel} />);
 
     await userEvent.click(screen.getByText('Add filter'));
