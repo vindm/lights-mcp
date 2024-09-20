@@ -5,7 +5,7 @@ import { AdBreakdownResultQueryKey } from '../queries/useAdBreakdownResultQuery/
 import { DynamicAdBreakdownSpecs } from '../types/AdBreakdownModel';
 import { AdBreakdownResult } from '../types/AdBreakdownResult';
 
-export type useInfiniteScrollProps = {
+export type useAdBreakdownResultInfiniteScrollProps = {
   queryKey: AdBreakdownResultQueryKey;
   queryFn: QueryFunction<AdBreakdownResult, AdBreakdownResultQueryKey, never>;
   initialPageParam?: number;
@@ -25,7 +25,9 @@ export type useInfiniteScrollProps = {
  * @param requestData - The request data.
  * @param targetRef - The target element to observe.
  */
-export const useInfiniteScroll = (props: useInfiniteScrollProps) => {
+export const useAdBreakdownResultInfiniteScroll = (
+  props: useAdBreakdownResultInfiniteScrollProps
+) => {
   const {
     queryKey,
     queryFn,

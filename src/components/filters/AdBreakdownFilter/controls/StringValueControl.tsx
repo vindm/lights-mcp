@@ -1,16 +1,17 @@
 import { format } from 'date-fns';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
-  Loader,
   Select,
   SelectProps,
+  Spinner,
   TextInput,
   TextInputProps,
   objectHash,
+  truncateText,
   useDebouncedAsync
 } from '#/packages/ui';
 import httpClient from '#/src/api/backendHttpClient';
-import { useInfiniteScroll } from '#/src/hooks/useInfiniteScroll';
+import { useAdBreakdownResultInfiniteScroll } from '#/src/hooks/useAdBreakdownResultInfiniteScroll';
 import { getAdBreakdownResultQueryKey } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKey';
 import { getAdBreakdownResultQueryKeyByPublicKey } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKeyByPublicKey';
 import { getAdBreakdownResultQueryUrl } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryUrl';
@@ -110,7 +111,7 @@ export const AutoCompleteStringValueControl: React.FC<
       : getAdBreakdownResultQueryKey(reportId, requestData, configHash);
   }, [reportId, publicMode, requestData]);
 
-  const { data, isFetching } = useInfiniteScroll({
+  const { data, isFetching } = useAdBreakdownResultInfiniteScroll({
     queryKey,
     queryFn: async ({ queryKey, signal, pageParam }) => {
       const payload = {
@@ -139,7 +140,7 @@ export const AutoCompleteStringValueControl: React.FC<
     targetRef: endOfDropdownRef
   });
 
-  const isMultiple = operator === 'IN';
+  const isMultiple = operator === STRING_COMPARISON.IN;
 
   const options = useMemo(() => {
     return (
@@ -147,8 +148,9 @@ export const AutoCompleteStringValueControl: React.FC<
         .map((group) =>
           group.result.map((item) => {
             return {
-              label: item[propertyName],
-              value: item[propertyName]
+              label: truncateText(item[propertyName], 50),
+              value: item[propertyName],
+              tooltip: item[propertyName]
             };
           })
         )
@@ -179,7 +181,13 @@ export const AutoCompleteStringValueControl: React.FC<
       onFilterChange={debounceFilterOnChange}
       emptyList={isFetching ? '' : 'No results found'}
       innerMenuEndRef={endOfDropdownRef}
-      optionsFooter={isFetching ? <Loader /> : undefined}
+      optionsFooter={
+        isFetching ? (
+          <div className='pb-4'>
+            <Spinner />
+          </div>
+        ) : undefined
+      }
       {...rest}
     />
   );
