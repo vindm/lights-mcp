@@ -10,7 +10,6 @@ import { AdBreakdownSpecsFilterCondition } from '#/src/types/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import { FieldRenderFormat, ModelField } from '#/src/types/ModelField';
 import { getDimensionFields } from '#/src/utils/model-fields';
-import { parseStringValue } from './controls/StringValueControl';
 import { STRING_COMPARISON } from './enums';
 
 export const getAdBreakdownFiltersDefaultValue = (
@@ -36,8 +35,7 @@ const parsersByRenderFormat: Partial<
 const formattersByRenderFormat: Partial<
   Record<FieldRenderFormat, (value: AdBreakdownSpecsFilterCondition['value']) => any>
 > = {
-  [FieldRenderFormat.PERCENTAGE]: formatPercentageValue,
-  [FieldRenderFormat.STRING]: parseStringValue
+  [FieldRenderFormat.PERCENTAGE]: formatPercentageValue
 };
 const parseValue = (props: {
   value?: AdBreakdownSpecsFilter;

@@ -107,7 +107,6 @@ export const AdBreakdownFilterCondition: React.FC<{
       <ValueController
         name={`conditions.${index}.value`}
         control={control}
-        // required, and check if condition is IN, value should be an array or string. if condition is not IN, value should be a string and not array
         rules={{
           required: 'Value is required',
           validate: (value: AdBreakdownSpecsFilterCondition['value']) =>

@@ -192,10 +192,3 @@ export const AutoCompleteStringValueControl: React.FC<
     />
   );
 };
-
-// Value can be returned as an array also, however, that can be implemented with
-// autocomplete better.
-export const parseStringValue = (value: AdBreakdownSpecsFilterCondition['value']) =>
-  typeof value === 'string' && value.includes(',')
-    ? value.split(',').map((item: string) => item.trim())
-    : value;
