@@ -1,14 +1,17 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { renderHook } from '@testing-library/react';
 import { usePaginationMetaQuery } from '#/src/components/visualizations/AdBreakdownTable/pagination/usePaginationMetaQuery';
-import { useInfiniteScroll, useInfiniteScrollProps } from '../useInfiniteScroll';
+import {
+  useAdBreakdownResultInfiniteScroll,
+  useAdBreakdownResultInfiniteScrollProps
+} from '../useAdBreakdownResultInfiniteScroll';
 import { useObserver } from '../useObserver';
 
 jest.mock('../useObserver');
 jest.mock('../../components/visualizations/AdBreakdownTable/pagination/usePaginationMetaQuery');
 jest.mock('@tanstack/react-query');
 
-describe('useInfiniteScroll', () => {
+describe('useAdBreakdownResultInfiniteScroll', () => {
   let mockFetchNextPage: jest.Mock;
   let mockUseObserver: jest.Mock;
   let mockUsePaginationMetaQuery: jest.Mock;
@@ -39,14 +42,14 @@ describe('useInfiniteScroll', () => {
 
   it('should initialize correctly', () => {
     const targetRef = { current: document.createElement('div') };
-    const props: useInfiniteScrollProps = {
+    const props: useAdBreakdownResultInfiniteScrollProps = {
       // @ts-expect-error - testing purposes
       queryKey: ['key1', 'key2'],
       queryFn: jest.fn(),
       targetRef
     };
 
-    renderHook(() => useInfiniteScroll(props));
+    renderHook(() => useAdBreakdownResultInfiniteScroll(props));
 
     expect(mockUseObserver).toHaveBeenCalledWith({
       ref: targetRef,
@@ -57,7 +60,7 @@ describe('useInfiniteScroll', () => {
 
   it('should call fetchNextPage when onIntersect is triggered', () => {
     const targetRef = { current: document.createElement('div') };
-    const props: useInfiniteScrollProps = {
+    const props: useAdBreakdownResultInfiniteScrollProps = {
       // @ts-expect-error - testing purposes
       queryKey: ['key1', 'key2'],
       queryFn: jest.fn(),
@@ -65,7 +68,7 @@ describe('useInfiniteScroll', () => {
       enabled: true
     };
 
-    renderHook(() => useInfiniteScroll(props));
+    renderHook(() => useAdBreakdownResultInfiniteScroll(props));
 
     const onIntersect = mockUseObserver.mock.calls[0][0].onIntersect;
     onIntersect();
@@ -85,7 +88,7 @@ describe('useInfiniteScroll', () => {
     });
 
     const targetRef = { current: document.createElement('div') };
-    const props: useInfiniteScrollProps = {
+    const props: useAdBreakdownResultInfiniteScrollProps = {
       // @ts-expect-error - testing purposes
       queryKey: ['key1', 'key2'],
       queryFn: jest.fn(),
@@ -94,7 +97,7 @@ describe('useInfiniteScroll', () => {
       onIntersect: jest.fn()
     };
 
-    renderHook(() => useInfiniteScroll(props));
+    renderHook(() => useAdBreakdownResultInfiniteScroll(props));
 
     const onIntersect = mockUseObserver.mock.calls[0][0].onIntersect;
 
@@ -104,7 +107,7 @@ describe('useInfiniteScroll', () => {
 
   it('should handle getNextPageParam correctly', () => {
     const targetRef = { current: document.createElement('div') };
-    const props: useInfiniteScrollProps = {
+    const props: useAdBreakdownResultInfiniteScrollProps = {
       // @ts-expect-error - testing purposes
       queryKey: ['key1', 'key2'],
       queryFn: jest.fn(),
@@ -112,7 +115,7 @@ describe('useInfiniteScroll', () => {
       enabled: true
     };
 
-    const { result } = renderHook(() => useInfiniteScroll(props));
+    const { result } = renderHook(() => useAdBreakdownResultInfiniteScroll(props));
 
     const nextPageParam = result.current.handleGetNextPageParam({}, [1, 2, 3, 4]);
     expect(nextPageParam).toBe(4);
@@ -121,9 +124,9 @@ describe('useInfiniteScroll', () => {
     expect(noNextPageParam).toBeUndefined();
   });
 
-  it('should return correct values from useInfiniteScroll', () => {
+  it('should return correct values from useAdBreakdownResultInfiniteScroll', () => {
     const targetRef = { current: document.createElement('div') };
-    const props: useInfiniteScrollProps = {
+    const props: useAdBreakdownResultInfiniteScrollProps = {
       // @ts-expect-error - testing purposes
       queryKey: ['key1', 'key2'],
       queryFn: jest.fn(),
@@ -131,7 +134,7 @@ describe('useInfiniteScroll', () => {
       enabled: true
     };
 
-    const { result } = renderHook(() => useInfiniteScroll(props));
+    const { result } = renderHook(() => useAdBreakdownResultInfiniteScroll(props));
 
     expect(result.current.data).toEqual([]);
     expect(result.current.error).toBeNull();

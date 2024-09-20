@@ -5,7 +5,6 @@ export const validateValueController = (
   value: AdBreakdownSpecsFilterCondition['value'],
   condition: AdBreakdownSpecsFilterCondition
 ) => {
-  console.log('value', value);
   // If condition is not IN, and as long value is not an array, return normally
   if (condition.operator !== STRING_COMPARISON.IN) {
     return !Array.isArray(value) || 'Invalid value format. Use IN operator for multiple values';

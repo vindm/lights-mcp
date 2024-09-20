@@ -25,8 +25,8 @@ describe('validateValueController', () => {
     const condition: AdBreakdownSpecsFilterCondition = {
       operator: 'IN'
     };
-    const result = validateValueController('test', condition);
-    expect(result).toBe('Invalid value format. Operator IN is only for multiple values');
+    const result = validateValueController(['test'], condition);
+    expect(result).toBe('Multiple values are required. Use EQUALS operator for single value');
   });
 
   it('should return true for array value with IN operator', () => {
@@ -43,8 +43,8 @@ describe('validateValueController', () => {
     const condition: AdBreakdownSpecsFilterCondition = {
       operator: 'IN'
     };
-    const result = validateValueController('', condition);
-    expect(result).toBe('Invalid value format. Operator IN is only for multiple values');
+    const result = validateValueController([], condition);
+    expect(result).toBe('Multiple values are required. Use EQUALS operator for single value');
   });
 
   it('should return true for numeric value with non-IN operator', () => {
