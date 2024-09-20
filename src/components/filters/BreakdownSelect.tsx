@@ -1,8 +1,7 @@
 import { Cog6ToothIcon, CubeIcon, PencilIcon } from '@heroicons/react/24/outline';
-import { CogIcon } from '@heroicons/react/24/solid';
 import { usePathname } from 'next/navigation';
 import React from 'react';
-import { Button, Select, SelectProps } from '#/packages/ui';
+import { Select, SelectProps } from '#/packages/ui';
 import { MenuSectionHeader } from '#/packages/ui/src/components/Menu/MenuSection';
 import { NavButton } from '#/src/components/NavButton';
 import { useDimensionsOptions } from '#/src/hooks/useDimensionsOptions';
@@ -11,14 +10,23 @@ import { AdsAccount } from '#/src/types/AdsAccount';
 import { ModelFieldType } from '#/src/types/ModelField';
 
 export const BreakdownSelect = (
-  props: Omit<SelectProps, 'options'> & { adsAccount: AdsAccount }
+  props: Omit<SelectProps, 'options'> & {
+    adsAccount: AdsAccount;
+    withAdId: boolean;
+    exclude: string[];
+  }
 ) => {
-  const { adsAccount, ...rest } = props;
+  const { adsAccount, withAdId, exclude, ...rest } = props;
 
   const pathName = usePathname();
   const platforms = usePlatforms();
   const adsAccountPlatform = adsAccount?.type;
-  const dimensionOptions = useDimensionsOptions({ adsAccountId: adsAccount?.id });
+  const dimensionOptions = useDimensionsOptions({
+    adsAccountId: adsAccount?.id,
+    adsAccountType: adsAccount?.type,
+    withAdId,
+    exclude
+  });
 
   return (
     <Select

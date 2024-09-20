@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { useAdCreativeModel } from '#/src/hooks/useAdCreativeModel';
+import { useAdCreativeModel } from '#/src/components/AdCreative/useAdCreativeModel';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import {
   AdBreakdownModel,

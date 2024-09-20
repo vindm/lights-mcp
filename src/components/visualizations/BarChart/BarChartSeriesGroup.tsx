@@ -84,7 +84,7 @@ export const BarChartSeriesGroup: React.FC<
         <AnimatePresence>
           {barGroup.barStacks.map((stack) => (
             <StackedBars
-              key={`${normalizeKey(barGroup.xKey)}-${stack.index}-stack`}
+              key={`${id}-${normalizeKey(barGroup.xKey)}-${stack.index}-stack`}
               id={`${id}-${barGroup.index}-${stack.index}`}
               index={barGroup.index * barGroup.barStacks.length + (stack.index + 1)}
               bars={stack.bars}
@@ -121,7 +121,7 @@ export const BarChartSeriesGroup: React.FC<
 
             return (
               <ChartLabel
-                key={`${normalizeKey(barGroup.xKey)}-${normalizeKey(stack.key)}-label`}
+                key={`${id}-${normalizeKey(barGroup.xKey)}-${normalizeKey(stack.key)}-label`}
                 className={classNames('delay-300', selected ? 'font-semibold delay-10' : '')}
                 x={stack.x}
                 y={height - top - stack.height}

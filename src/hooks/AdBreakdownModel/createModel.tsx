@@ -25,6 +25,7 @@ import {
 } from '#/src/types/AdBreakdownModel';
 import type { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
+import { ModelFieldType } from '#/src/types/ModelField';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { getTimeBucketByRangeType } from '#/src/utils/date/getTimeBucketByRangeType';
 import { createColumn } from './utils/columns';
@@ -119,15 +120,27 @@ export function createModel(
       });
     },
 
-    setBreakdown(breakdown: Breakdown) {
+    setBreakdown(
+      breakdown: Breakdown,
+      opts: { allowedColumns: AdBreakdownSpecsColumn['propertyName'][] }
+    ) {
+      const { allowedColumns } = opts || {};
+
       setValue((modelData) => {
         const nextColumns = updateSpecsColumnsByBreakdown(
           breakdown,
-          modelData.columns.filter(
-            (column) =>
-              column.propertyName !== breakdown &&
-              column.propertyName !== modelData.config.breakdown
-          ),
+          modelData.columns
+            .filter(
+              (column) =>
+                column.propertyName !== breakdown &&
+                column.propertyName !== modelData.config.breakdown
+            )
+            .filter(
+              (column) =>
+                !allowedColumns ||
+                modelFieldsMap?.get(column.propertyName)?.fieldType !== ModelFieldType.DIMENSION ||
+                allowedColumns.includes(column.propertyName)
+            ),
           modelFieldsMap
         );
 

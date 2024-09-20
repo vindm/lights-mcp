@@ -27,7 +27,7 @@ export const useIsWaitingForReportUpdate = (props: UseIsWaitingForReportUpdatePr
   const isWaitingForReportUpdate =
     !isPublic && isFiltersChanged && lastUpdatedAt.current === report?.updatedAt;
 
-  const needToWaitForReportUpdate = modelData.config.breakdown !== Breakdown.AD_ID;
+  const needToWaitForReportUpdate = !modelData.config.dynamicFilters;
 
   useEffect(() => {
     lastUpdatedAt.current = report?.updatedAt;
