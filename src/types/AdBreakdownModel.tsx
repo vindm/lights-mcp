@@ -122,7 +122,10 @@ export interface AdBreakdownModelSetters {
     timeBucket?: TimeBucket | null
   ): void;
 
-  setBreakdown(breakdown: string): void;
+  setBreakdown(
+    breakdown: string,
+    opts?: { allowedColumns: AdBreakdownSpecsColumn['propertyName'][] }
+  ): void;
 
   setSorting(sort: AdBreakdownSpecsSort[]): void;
 

@@ -1,5 +1,9 @@
 import { useMemo } from 'react';
 import {
+  LOGICAL_OPERATOR,
+  STRING_COMPARISON
+} from '#/src/components/filters/AdBreakdownFilter/enums';
+import {
   getDimensionFields,
   getMeasurementFields
 } from '#/src/components/filters/AdBreakdownFilter/useAdBreakdownFilters';
@@ -18,8 +22,8 @@ import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 import type { ContentItem } from '#/src/types/ContentItem';
 import type { ModelField } from '#/src/types/ModelField';
-import { useAdBreakdownModel } from './AdBreakdownModel/useAdBreakdownModel';
-import { createBaseColumn } from './AdBreakdownModel/utils/columns';
+import { useAdBreakdownModel } from '../../hooks/AdBreakdownModel/useAdBreakdownModel';
+import { createBaseColumn } from '../../hooks/AdBreakdownModel/utils/columns';
 
 const createAdCreativeModelSpecs = (
   adsAccount: AdsAccount,
@@ -30,17 +34,21 @@ const createAdCreativeModelSpecs = (
 ): AdBreakdownSpecs =>
   structuredClone({
     ...modelData,
+    pagination: {
+      pageNumber: 0,
+      pageSize: 1
+    },
     config: {
       ...modelData.config,
       breakdown: AD_ID_BY_PLATFORM[adsAccount?.type] || Breakdown.AD_ID,
       selectedVisualization: ChartType.TABLE,
       dynamicFilters: [
         breakdown && {
-          operator: 'AND',
+          operator: LOGICAL_OPERATOR.AND,
           conditions: [
             {
               propertyName: modelData.config.breakdown,
-              operator: 'EQUALS',
+              operator: STRING_COMPARISON.EQUALS,
               value: breakdown
             }
           ]

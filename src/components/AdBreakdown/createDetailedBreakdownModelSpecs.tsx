@@ -15,7 +15,7 @@ import {
   AdBreakdownSpecsColumn
 } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
-import { ModelField } from '#/src/types/ModelField';
+import { ModelField, ModelFieldType } from '#/src/types/ModelField';
 
 export const createDetailedBreakdownModelSpecs = (
   props: {
@@ -31,35 +31,50 @@ export const createDetailedBreakdownModelSpecs = (
 
   const currentSelectedVisualization = modelData.config.selectedVisualization;
   const currentBreakdown = modelData.config.breakdown;
-  const nextBreakdown = AD_ID_BY_PLATFORM[adsAccount.type] || Breakdown.AD_ID;
+  const nextBreakdown = (adsAccount && AD_ID_BY_PLATFORM[adsAccount?.type]) || Breakdown.AD_ID;
   const visualizationConfig = visualizationsConfig[currentSelectedVisualization];
+
+  const dimensionColumns = [
+    createBaseColumn(nextBreakdown) as AdBreakdownSpecsColumn,
+    ...dimensionFields.map((field) =>
+      field.propertyName === nextBreakdown ? null : createBaseColumn(field.propertyName)
+    )
+  ].filter(Boolean);
+
+  const measurementColumns = modelData.columns.filter((col) => {
+    const field = modelFieldsMap?.get(col.propertyName);
+
+    return (
+      col.propertyName !== currentBreakdown &&
+      field?.visible &&
+      [ModelFieldType.MEASUREMENT, ModelFieldType.CALCULATED].includes(field?.fieldType)
+    );
+  });
 
   modelData.config = {
     ...modelData.config,
     selectedRows: undefined,
     breakdown: nextBreakdown,
     dynamicFilters: [
-      {
-        operator: LOGICAL_OPERATOR.AND,
-        conditions: [
-          {
-            propertyName: modelData.config.breakdown,
-            operator: STRING_COMPARISON.EQUALS,
-            value: data[currentBreakdown]
+      currentBreakdown
+        ? {
+            operator: LOGICAL_OPERATOR.AND,
+            conditions: [
+              {
+                propertyName: modelData.config.breakdown as string,
+                operator: STRING_COMPARISON.EQUALS,
+                value: data[currentBreakdown]
+              }
+            ]
           }
-        ]
-      }
-    ]
+        : null
+    ].filter(Boolean)
   };
 
-  modelData.columns = [
-    createBaseColumn(nextBreakdown) as AdBreakdownSpecsColumn,
-    ...dimensionFields.map((field) => createBaseColumn(field.propertyName)),
-    ...modelData.columns.filter((col) => col.propertyName !== currentBreakdown)
-  ] as AdBreakdownSpecsColumn[];
+  modelData.columns = [...dimensionColumns, ...measurementColumns] as AdBreakdownSpecsColumn[];
 
   modelData.visualization = updateVisualizationColumns({
-    modelData: modelData,
+    modelData,
     modelFieldsMap,
     visualizationType: currentSelectedVisualization,
     axis: visualizationConfig.breakdownAxis,

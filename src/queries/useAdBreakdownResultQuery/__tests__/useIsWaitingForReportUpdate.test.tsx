@@ -50,25 +50,25 @@ describe('useIsWaitingForReportUpdate', () => {
     expect(result.current.isWaitingForReportUpdate).toBe(false);
   });
 
-  it('should return needToWaitForReportUpdate as true when breakdown is not AD_ID', () => {
-    const props = {
-      ...defaultProps,
-      modelData: {
-        ...defaultProps.modelData,
-        config: {
-          ...defaultProps.modelData.config,
-          breakdown: 'OTHER_BREAKDOWN'
-        }
-      }
-    };
-
-    const { result } = renderHook(() => useIsWaitingForReportUpdate(props));
+  it('should return needToWaitForReportUpdate as true when no dynamicFilters', () => {
+    const { result } = renderHook(() => useIsWaitingForReportUpdate(defaultProps));
 
     expect(result.current.needToWaitForReportUpdate).toBe(true);
   });
 
-  it('should return needToWaitForReportUpdate as false when breakdown is AD_ID', () => {
-    const { result } = renderHook(() => useIsWaitingForReportUpdate(defaultProps));
+  it('should return needToWaitForReportUpdate as false when dynamicFilters is set', () => {
+    const { result } = renderHook(() =>
+      useIsWaitingForReportUpdate({
+        ...defaultProps,
+        modelData: {
+          ...defaultProps.modelData,
+          config: {
+            ...defaultProps.modelData.config,
+            dynamicFilters: []
+          }
+        }
+      })
+    );
 
     expect(result.current.needToWaitForReportUpdate).toBe(false);
   });

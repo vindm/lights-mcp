@@ -46,7 +46,7 @@ export const BarChartSeries: React.FC<{
         <AnimatePresence>
           {barGroups.map((barGroup) => (
             <BarChartSeriesGroup
-              key={normalizeKey(barGroup.xKey)}
+              key={normalizeKey([id, barGroup.xKey].join('-'))}
               id={id}
               barGroup={barGroup}
               top={top}

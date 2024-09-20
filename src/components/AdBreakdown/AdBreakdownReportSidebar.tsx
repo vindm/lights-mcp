@@ -9,10 +9,13 @@ import {
   SidebarHeading,
   SidebarOverlay,
   SidebarResizeHandler,
+  Skeleton,
   useResizableElement
 } from '#/packages/ui';
 import { createDetailedBreakdownModelSpecs } from '#/src/components/AdBreakdown/createDetailedBreakdownModelSpecs';
+import { BreakdownSelect } from '#/src/components/filters/BreakdownSelect';
 import DateRangeFilter from '#/src/components/filters/DataRangeFilter/DateRangeFilter';
+import { AD_ID_BY_PLATFORM } from '#/src/constants/Platform';
 import { useAdDetailedBreakdownModel } from '#/src/hooks/useAdDetailedBreakdownModel';
 import { useModelFields } from '#/src/hooks/useModelFields';
 import {
@@ -20,6 +23,7 @@ import {
   AdBreakdownSpecs,
   AdBreakdownSpecsPeriod
 } from '#/src/types/AdBreakdownModel';
+import { Breakdown } from '#/src/types/Breakdown';
 import { ContentItem } from '#/src/types/ContentItem';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { createPeriod } from '#/src/utils/date/createPeriod';
@@ -122,7 +126,7 @@ const AdBreakdownReportSidebarBody = (props: {
       </SidebarHeader>
 
       <SidebarBody>
-        <div className='mt-4 flex items-start p-2m'>
+        <div className='mt-4 flex items-start gap-2'>
           <DateRangeFilter
             size={'xs'}
             value={{
@@ -140,6 +144,27 @@ const AdBreakdownReportSidebarBody = (props: {
                 timeRangeType
               )
             }
+          />
+          <BreakdownSelect
+            size={'sm'}
+            label='Group by'
+            withAdId
+            exclude={[modelData?.config.breakdown]}
+            value={subModel.modelData.config.breakdown}
+            adsAccount={model.adsAccount}
+            onChange={(breakdown) => {
+              subModel.setBreakdown(breakdown as Breakdown, {
+                allowedColumns:
+                  breakdown ===
+                  ((adsAccount && AD_ID_BY_PLATFORM[adsAccount?.type]) || Breakdown.AD_ID)
+                    ? undefined
+                    : [breakdown]
+              });
+            }}
+            buttonProps={{
+              'data-userflow-id': 'group-by',
+              'data-testid': 'select-breakdown-dropdown'
+            }}
           />
         </div>
         <AdBreakdownReport model={subModel} disabled={disabled} countAdId={data?.countAdId} />

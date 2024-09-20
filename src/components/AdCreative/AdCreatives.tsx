@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Skeleton } from '#/packages/ui';
+import { useAdCreativeModel } from '#/src/components/AdCreative/useAdCreativeModel';
 import { AdCreativeInsights } from '#/src/components/AdCreativeInsights/AdCreativeInsights';
 import { AdCreativePreview } from '#/src/components/AdCreativePreview/AdCreativePreview';
 import { AdCreativeSuggestions } from '#/src/components/AdCreativeSuggestions/AdCreativeSuggestions';
 import { ErrorMessage } from '#/src/components/ErrorMessage';
 import { DateRangeFilter } from '#/src/components/filters/DataRangeFilter/DateRangeFilter';
 import { AD_ID_BY_PLATFORM } from '#/src/constants/Platform';
-import { useAdCreativeModel } from '#/src/hooks/useAdCreativeModel';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import { useMetaAssetsQuery } from '#/src/queries/useMetaAssetsQuery';
 import { AdBreakdownSpecs, AdBreakdownSpecsPeriod } from '#/src/types/AdBreakdownModel';
