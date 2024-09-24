@@ -11,7 +11,7 @@ export const withMockedProviders = (children: React.ReactElement) => {
   return (
     <FlagProvider unleashClient={mockUnleashClient({}, true)}>
       <QueryClientProvider client={queryClient}>
-        <AnalyticsProvider writeKey=''>
+        <AnalyticsProvider writeKey='NO_KEY'>
           <ToastProvider>{children}</ToastProvider>
         </AnalyticsProvider>
       </QueryClientProvider>

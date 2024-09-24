@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { forwardRef } from 'react';
 import { Select, SelectProps } from '#/packages/ui';
 import { useModelFields } from '#/src/hooks/useModelFields';
 import { AdsAccount } from '#/src/types/AdsAccount';
@@ -34,9 +34,9 @@ const NUMBER_COMPARISON_OPERATORS_OPTIONS: SelectProps['options'] = [
 export const ComparisonOperatorControl: React.FC<
   Omit<SelectProps, 'options'> & {
     propertyName: string;
-    adsAccountId: AdsAccount['id'];
+    adsAccountId?: AdsAccount['id'];
   }
-> = (props) => {
+> = forwardRef((props, ref) => {
   const { propertyName, adsAccountId, ...rest } = props;
 
   const { modelFieldsMap } = useModelFields(adsAccountId);
@@ -52,5 +52,7 @@ export const ComparisonOperatorControl: React.FC<
         ? NUMBER_COMPARISON_OPERATORS_OPTIONS
         : STRING_COMPARISON_OPERATORS_OPTIONS;
 
-  return <Select wFull size={'xs'} color={'tertiary'} options={operatorOptions} {...rest} />;
-};
+  return (
+    <Select wFull size={'xs'} color={'tertiary'} options={operatorOptions} ref={ref} {...rest} />
+  );
+});

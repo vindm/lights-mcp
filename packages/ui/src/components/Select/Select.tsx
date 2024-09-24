@@ -1,5 +1,5 @@
 'use client';
-import React, { useMemo, useState } from 'react';
+import React, { forwardRef, useMemo, useState } from 'react';
 import { SelectLabel } from './SelectLabel';
 import type { SelectOption } from './types';
 import { useSelectItems } from './useSelectItems';
@@ -34,7 +34,7 @@ export interface SelectProps extends Omit<DropdownProps, 'children' | 'label'> {
 
 export const Select: React.FC<
   SelectProps & Pick<DropdownMenuProps, 'emptyList'> & { hiddenKeys?: MenuKey[] }
-> = (props) => {
+> = forwardRef((props, ref) => {
   const {
     label,
     value,
@@ -102,6 +102,7 @@ export const Select: React.FC<
           />
         )
       }
+      ref={ref}
       {...rest}
       onOpenChange={handleOpenChange}
       open={open}
@@ -131,4 +132,4 @@ export const Select: React.FC<
       {optionsFooter}
     </Dropdown>
   );
-};
+});

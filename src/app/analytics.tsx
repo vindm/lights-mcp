@@ -1,5 +1,6 @@
 'use client';
 
+import { AssertionError } from 'assert';
 import { datadogRum } from '@datadog/browser-rum';
 import { AnalyticsBrowser, EventProperties } from '@segment/analytics-next';
 import { useFlag } from '@unleash/nextjs';
@@ -8,6 +9,8 @@ import cookie from 'js-cookie';
 import { usePathname, useSearchParams } from 'next/navigation';
 import React, { createContext, useCallback, useEffect, useMemo } from 'react';
 import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
+
+const NO_KEY = 'NO_KEY';
 
 interface AnalyticsClient extends AnalyticsBrowser {
   trackExperiment: (experimentName: string, enabled: boolean) => Promise<any>;
@@ -26,7 +29,7 @@ export const AnalyticsProvider = ({ children, writeKey }: Props) => {
   const workspaceId = useSessionWorkspaceId();
 
   const client = useMemo<AnalyticsBrowser>(() => {
-    return AnalyticsBrowser.load({ writeKey: writeKey || 'NO_KEY' });
+    return AnalyticsBrowser.load({ writeKey: writeKey || NO_KEY });
   }, [writeKey]);
 
   const track = useCallback(
@@ -79,7 +82,11 @@ export const AnalyticsProvider = ({ children, writeKey }: Props) => {
 
         await analytics.identifyUser(userAttributes);
       } catch (e) {
-        console.log(e);
+        if (e.message === 'Auth UserPool not configured.' && writeKey === NO_KEY) {
+          return;
+        } else {
+          console.log(e);
+        }
       }
     })();
   }, []);
