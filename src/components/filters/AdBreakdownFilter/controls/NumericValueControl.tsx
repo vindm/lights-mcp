@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { forwardRef } from 'react';
 import { TextInput, TextInputProps } from '#/packages/ui';
 import { FieldRenderFormat } from '#/src/types/ModelField';
 
@@ -10,7 +10,7 @@ export type NumericValueControlProps = TextInputProps & {
   format: FieldRenderFormat;
 };
 
-export const NumericValueControl: React.FC<NumericValueControlProps> = (props) => {
+export const NumericValueControl: React.FC<NumericValueControlProps> = forwardRef((props, ref) => {
   const { format, unit = UNITS[format as FieldRenderFormat.USD], ...rest } = props;
 
   return (
@@ -22,7 +22,8 @@ export const NumericValueControl: React.FC<NumericValueControlProps> = (props) =
       step='0.01'
       unit={unit}
       className={'min-w-20'}
+      ref={ref}
       {...rest}
     />
   );
-};
+});

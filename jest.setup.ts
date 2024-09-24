@@ -3,6 +3,16 @@ import '@testing-library/jest-dom';
 // Mock pusher context.
 jest.mock('./src/context/pusher');
 
+// Mock analytics segment
+jest.mock('@segment/analytics-next', () => ({
+  AnalyticsBrowser: {
+    load: jest.fn(() => ({
+      page: jest.fn()
+    })),
+    track: jest.fn()
+  }
+}));
+
 beforeEach(() => {
   const storageMock = function () {
     let store: { [key: string]: string } = {};

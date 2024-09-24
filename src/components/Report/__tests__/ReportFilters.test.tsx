@@ -1,6 +1,6 @@
 import { userEvent } from '@storybook/test';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import React from 'react';
+import React, { act } from 'react';
 import { useDimensionsOptions } from '#/src/hooks/useDimensionsOptions';
 import { mockUseDimensionsOptionsReturnValue } from '#/src/utils/test-utils/mocks/mockUseDimensionsOptionsReturnValue';
 import { mockUseModelFieldsReturnValue } from '#/src/utils/test-utils/mocks/mockUseModelFieldsReturnValue';

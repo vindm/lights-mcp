@@ -120,6 +120,7 @@ export const Button = React.forwardRef(
       children,
       component,
       className,
+      onClick,
       ...rest
     } = props;
 
@@ -167,6 +168,8 @@ export const Button = React.forwardRef(
             className
           )}
           {...{ [Component === AriaButton ? 'isDisabled' : 'disabled']: isDisabled || isStatic }}
+          // onClick is deprecated. Use onPress instead
+          {...{ [Component === AriaButton ? 'onPress' : 'onClick']: onClick }}
           {...rest}
         >
           {icon}
@@ -184,4 +187,3 @@ export const Button = React.forwardRef(
 );
 
 export default Button;
- 

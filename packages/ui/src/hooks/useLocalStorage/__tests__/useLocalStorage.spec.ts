@@ -11,6 +11,12 @@ beforeEach(() => {
 });
 
 describe('useLocalStorage hook', () => {
+  const consoleErrorMock = jest.spyOn(console, 'error').mockImplementation();
+
+  afterAll(() => {
+    consoleErrorMock.mockRestore();
+  });
+
   it('returns initial value when there is no stored value', () => {
     const { result } = renderHook(() => useLocalStorage(key, initialValue));
 
@@ -90,6 +96,7 @@ describe('useLocalStorage hook', () => {
     const { result } = renderHook(() => useLocalStorage(key, initialValue));
 
     expect(result.current[0]).toBe(initialValue);
+    expect(consoleErrorMock).toHaveBeenCalledWith(new Error('localStorage error'));
     const [, setValue] = result.current;
 
     try {

@@ -1,7 +1,8 @@
 'use client';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
 import type { PopoverProps } from 'react-aria-components';
 import { DialogTrigger, MenuTrigger, Popover } from 'react-aria-components';
+import { mergeRefs } from 'react-merge-refs';
 import { DropdownButton, DropdownButtonProps } from './DropdownButton';
 import { classNames } from '../../utils/classNames';
 
@@ -37,7 +38,7 @@ export type DropdownProps = Pick<
     'data-userflow-id'?: string;
   };
 
-export const Dropdown = (props: DropdownProps) => {
+export const Dropdown = forwardRef((props: DropdownProps, ref) => {
   const {
     className,
     type = 'dialog',
@@ -96,7 +97,7 @@ export const Dropdown = (props: DropdownProps) => {
     <TriggerComponent isOpen={isOpen && !disabled} onOpenChange={handleOpenChange}>
       {/* @ts-expect-error  JSX element type 'Button' does not have any construct or call signatures. */}
       <Button
-        ref={buttonRef}
+        ref={mergeRefs([buttonRef, ref])}
         size={size}
         color={color}
         weight={weight}
@@ -134,4 +135,4 @@ export const Dropdown = (props: DropdownProps) => {
       </Popover>
     </TriggerComponent>
   );
-};
+});

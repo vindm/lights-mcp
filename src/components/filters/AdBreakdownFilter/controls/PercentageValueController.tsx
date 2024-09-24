@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { forwardRef } from 'react';
 import { Controller } from 'react-hook-form';
 import { NumericValueControl } from '#/src/components/filters/AdBreakdownFilter/controls/NumericValueControl';
 
@@ -15,7 +15,7 @@ export const PercentageValueController = (props) => {
   );
 };
 
-export const PercentageValueControl = (props) => {
+export const PercentageValueControl = forwardRef((props, ref) => {
   return (
     <NumericValueControl
       {...props}
@@ -25,9 +25,10 @@ export const PercentageValueControl = (props) => {
       max={100}
       step={1}
       pattern={null}
+      ref={ref}
     />
   );
-};
+});
 
 export const parsePercentageValue = (value) =>
   value === '' ? '' : isNaN(Number(value)) ? '' : value * 100;

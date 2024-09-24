@@ -37,9 +37,10 @@ export const GallerySnippet = (props) => {
             lowSrc={item.thumbnailUrl}
             src={item.largeThumbnailUrl}
             loading={showPlaceholder}
+            alt={item.thumbnailUrl}
             className={'rounded-t w-full h-full'}
             Loader={null}
-            objectFit='cover'
+            style={{ objectFit: 'cover' }}
             fill
             onClick={() => openMedia?.(item)}
           />

@@ -126,21 +126,23 @@ export const GalleryChart = (
         }}
       >
         {xKey &&
-          data?.map((item) => (
-            <GallerySnippet
-              key={item[xKey]}
-              item={item}
-              keys={keys}
-              xKey={xKey}
-              selectedColumns={selectedColumns}
-              adsAccountId={adsAccountId}
-              includeThumbnail={includeThumbnail}
-              showPlaceholder={showPlaceholder}
-              colorScale={columnColorScale}
-              openMedia={openMedia}
-              openData={openData}
-            />
-          ))}
+          data?.map((item, idx) => {
+            return (
+              <GallerySnippet
+                key={item[xKey] + `-${idx}`}
+                item={item}
+                keys={keys}
+                xKey={xKey}
+                selectedColumns={selectedColumns}
+                adsAccountId={adsAccountId}
+                includeThumbnail={includeThumbnail}
+                showPlaceholder={showPlaceholder}
+                colorScale={columnColorScale}
+                openMedia={openMedia}
+                openData={openData}
+              />
+            );
+          })}
       </div>
     </ChartLayout>
   );

@@ -87,16 +87,16 @@ describe('ReportVisualizations', () => {
     expect(screen.getByTestId('ad-breakdown-table')).toBeInTheDocument();
   });
 
-  test('renders correct visualization component based on ChartType', () => {
-    const chartTypes: Partial<Record<ChartType, string>> = {
-      [ChartType.BAR]: 'chart-bar-chart',
-      [ChartType.BAR_STACKED]: 'chart-stacked-bar-chart',
-      [ChartType.LINE]: 'chart-line-chart',
-      [ChartType.LINE_STACKED]: 'chart-stacked-line-chart',
-      [ChartType.GALLERY]: 'chart-gallery-chart'
-    };
+  const chartTypes: Partial<Record<ChartType, string>> = {
+    [ChartType.BAR]: 'chart-bar-chart',
+    [ChartType.BAR_STACKED]: 'chart-stacked-bar-chart',
+    [ChartType.LINE]: 'chart-line-chart',
+    [ChartType.LINE_STACKED]: 'chart-stacked-line-chart',
+    [ChartType.GALLERY]: 'chart-gallery-chart'
+  };
 
-    Object.keys(chartTypes).forEach((type) => {
+  Object.keys(chartTypes).forEach((type) => {
+    test(`renders ${type} correctly`, () => {
       const modelWithType = {
         ...(mock.adBreakdownModel(true) as AdBreakdownModel),
         modelData: {

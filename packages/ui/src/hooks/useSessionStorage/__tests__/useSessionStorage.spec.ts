@@ -7,8 +7,14 @@ const newValue = 'newValue';
 const generation = 1;
 
 describe('useSessionStorage hook', () => {
+  const consoleErrorMock = jest.spyOn(console, 'error').mockImplementation();
+
   beforeEach(() => {
     sessionStorage.clear();
+  });
+
+  afterAll(() => {
+    consoleErrorMock.mockRestore();
   });
 
   it('returns initial value when there is no window object', () => {
@@ -83,6 +89,8 @@ describe('useSessionStorage hook', () => {
     const { result } = renderHook(() => useSessionStorage(key, initialValue));
 
     expect(result.current[0]).toBe(initialValue);
+    expect(consoleErrorMock).toHaveBeenCalledWith(new Error('sessionStorage error'));
+
     const [, setValue] = result.current;
 
     try {

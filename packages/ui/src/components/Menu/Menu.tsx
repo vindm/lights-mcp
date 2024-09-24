@@ -23,6 +23,7 @@ export interface MenuProps
   onAction?: (key: MenuKey) => void;
   onSelectionChange?: (keys: Selection) => void;
   sectionClassName?: string;
+  'aria-label'?: string;
 }
 
 export const Menu: React.FC<MenuProps> = (props) => {
@@ -80,7 +81,7 @@ export const Menu: React.FC<MenuProps> = (props) => {
           emptyList
         )
       ) : null}
-      <BaseMenu {...rest}>
+      <BaseMenu aria-label='menu' {...rest}>
         {children || (
           <>
             {groups.map((group, i) => {
