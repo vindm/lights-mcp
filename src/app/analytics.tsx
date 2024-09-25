@@ -29,7 +29,10 @@ export const AnalyticsProvider = ({ children, writeKey }: Props) => {
   const workspaceId = useSessionWorkspaceId();
 
   const client = useMemo<AnalyticsBrowser>(() => {
-    return AnalyticsBrowser.load({ writeKey: writeKey || NO_KEY });
+    return AnalyticsBrowser.load(
+      { writeKey: writeKey || NO_KEY },
+      { disable: writeKey === NO_KEY }
+    );
   }, [writeKey]);
 
   const track = useCallback(
