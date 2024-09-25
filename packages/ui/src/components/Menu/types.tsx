@@ -24,9 +24,10 @@ export type MenuItems = (IMenuItem | typeof MenuSeparatorPlaceholder)[];
 export type IMenuItemsGroup =
   | typeof MenuSeparatorPlaceholder
   | {
+      header?: React.ReactNode;
       items: MenuItems;
       hidden?: boolean;
-      header?: React.ReactNode;
+      collapsible?: boolean;
     };
 
 export type MenuSelectionMode = 'single' | 'multiple';

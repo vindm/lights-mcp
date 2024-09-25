@@ -82,7 +82,9 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
       {Icon ? (
         <Icon
           className={classNames('absolute z-10 top-1/2 -translate-y-1/2', {
-            'w-4 h-4 left-2 mx-px text-gray-500': size === 'small'
+            'w-4 h-4 left-2 mx-px text-gray-500': size === 'medium',
+            'w-4 h-4 left-2 mx-px text-gray-500': size === 'small',
+            'w-4 h-4 left-2 mx-px text-gray-500': size === 'xs'
           })}
         />
       ) : null}

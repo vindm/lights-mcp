@@ -1,13 +1,13 @@
-import { Cog6ToothIcon, CubeIcon, PencilIcon } from '@heroicons/react/24/outline';
+import { Cog6ToothIcon } from '@heroicons/react/24/outline';
 import { usePathname } from 'next/navigation';
 import React from 'react';
 import { Select, SelectProps } from '#/packages/ui';
 import { MenuSectionHeader } from '#/packages/ui/src/components/Menu/MenuSection';
 import { NavButton } from '#/src/components/NavButton';
-import { useDimensionsOptions } from '#/src/hooks/useDimensionsOptions';
+import { useDimensionsOptions } from '#/src/hooks/ModelField/useDimensionsOptions';
 import { usePlatforms } from '#/src/hooks/usePlatforms';
 import { AdsAccount } from '#/src/types/AdsAccount';
-import { ModelFieldType } from '#/src/types/ModelField';
+import { ModelFieldGroupName } from '#/src/types/ModelField';
 
 export const BreakdownSelect = (
   props: Omit<SelectProps, 'options'> & {
@@ -38,28 +38,31 @@ export const BreakdownSelect = (
       MenuSectionHeaderComponent={(menuSectionHeaderComponentProps) => {
         const platform = platforms.get(adsAccountPlatform);
 
-        return menuSectionHeaderComponentProps.group === ModelFieldType.DIMENSION ? (
+        return menuSectionHeaderComponentProps.group === ModelFieldGroupName.CHANNEL_DIMENSION ||
+          menuSectionHeaderComponentProps.group === 'Default dimensions' ? (
           <MenuSectionHeader
+            {...menuSectionHeaderComponentProps}
             group={
-              <div className={'flex items-center gap-x-2'}>
+              <div className={'flex items-center gap-x-2 sticky top-0'}>
                 <img src={platform?.logo} className={'w-3.5 h-3.5'} />
                 <span>{platform?.name} dimensions</span>
               </div>
             }
           />
-        ) : menuSectionHeaderComponentProps.group === ModelFieldType.CUSTOM_DIMENSION ? (
+        ) : menuSectionHeaderComponentProps.group === ModelFieldGroupName.CUSTOM_DIMENSION ||
+          menuSectionHeaderComponentProps.group === 'Custom' ? (
           <MenuSectionHeader
+            {...menuSectionHeaderComponentProps}
             group={
               <div className={'flex flex-1 items-center gap-x-2 w-full'}>
-                <div className={'flex flex-1 items-center gap-x-2 '}>
-                  <CubeIcon className={'w-3.5 h-3.5'} />
-                  <span>Custom dimensions</span>
+                <div className={'flex-1'}>
+                  <span>{menuSectionHeaderComponentProps.group}</span>
                 </div>
                 <NavButton
                   size={'xs'}
                   color={'neutral'}
                   weight={'inline'}
-                  className={'p-0 '}
+                  className={'p-0'}
                   noBorder
                   tip={{
                     content: 'Manage custom dimensions',
@@ -74,8 +77,14 @@ export const BreakdownSelect = (
               </div>
             }
           />
+        ) : menuSectionHeaderComponentProps.group ===
+          `${ModelFieldGroupName.AI_DIMENSION} dimensions` ? (
+          <MenuSectionHeader
+            {...menuSectionHeaderComponentProps}
+            group={'AI-generated dimensions'}
+          />
         ) : (
-          <MenuSectionHeader group={menuSectionHeaderComponentProps.group} />
+          <MenuSectionHeader {...menuSectionHeaderComponentProps} />
         );
       }}
       {...rest}

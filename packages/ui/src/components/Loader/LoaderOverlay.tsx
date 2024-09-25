@@ -21,7 +21,8 @@ export const LoaderOverlay: React.FC<LoaderOverlayProps> = React.memo((props) =>
     delay = 0.35,
     className,
     isLoading,
-    isInitialLoading
+    isInitialLoading,
+    message
   } = props;
 
   const finalDelay = isInitialLoading ? 0 : delay;
@@ -39,7 +40,7 @@ export const LoaderOverlay: React.FC<LoaderOverlayProps> = React.memo((props) =>
     >
       <div className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'>
         <Loader size={size} />
-        {/*<div className='text-sm text-center mt-2 '>{statusText} </div>*/}
+        {message ? <div className='text-sm text-center mt-2 text-gray-500'>{message}</div> : null}
         {/*<div className='text-xs text-center'>{statusPercentage}</div>*/}
       </div>
     </motion.div>

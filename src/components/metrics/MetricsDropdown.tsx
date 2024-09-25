@@ -84,7 +84,8 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
 
     return Object.keys(grouped).map((header) => ({
       header,
-      items: grouped[header].items
+      items: grouped[header].items,
+      collapsible: true
     }));
   }, [items]);
 

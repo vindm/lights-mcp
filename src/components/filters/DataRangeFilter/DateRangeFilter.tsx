@@ -15,7 +15,7 @@ type DateRangeFilterProps = Pick<
 > & {
   value: { period: DateRange | null; timeRangeType?: TIME_RANGE_TYPE };
   className?: string;
-  onChange: (period: any, timeRangeType?: TIME_RANGE_TYPE) => void;
+  onChange: (period: DateRange | null, timeRangeType?: TIME_RANGE_TYPE) => void;
 };
 
 export const DateRangeFilter = React.memo((props: DateRangeFilterProps) => {

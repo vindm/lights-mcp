@@ -8,4 +8,4 @@ and generate detailed recommendations for improvements in each element of the cu
 drawing inspiration from the successful elements identified in the benchmark ads.
 
 Do not try to generate completely NEW ads. Offer ideas of how you could create small variations of the current ad.
-Do not mention benchmark ads. User shouldn't know anything abouth using them.`;
+Do not mention benchmark ads id or name.`;

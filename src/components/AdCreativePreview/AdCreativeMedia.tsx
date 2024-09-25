@@ -19,7 +19,7 @@ export function AdCreativeMedia(props: AdCreativeMediaProps) {
     if (asset.source) {
       // if source is downloaded, render that
       return (
-        <div key={asset.id} className={'flex overflow-hidden w-full min-h-[300px]'}>
+        <div className={'flex overflow-hidden w-full min-h-[300px]'}>
           <VideoPlayer src={asset.source} onLoad={onLoad} options={options} />
         </div>
       );
@@ -37,7 +37,7 @@ export function AdCreativeMedia(props: AdCreativeMediaProps) {
         const height = (width * parseInt(iframeHeight)) / parseInt(iframeWidth);
 
         return (
-          <div key={asset.id} style={{ width: `${width}px`, height: `${height}px` }}>
+          <div style={{ width: `${width}px`, height: `${height}px` }}>
             <iframe
               allow={iframe.getAttribute('allow') || undefined}
               onLoad={onLoad}
@@ -59,7 +59,7 @@ export function AdCreativeMedia(props: AdCreativeMediaProps) {
     const height = width * ratio;
 
     return (
-      <div key={asset.id} style={{ width: `${width}px`, height: `${height}px` }}>
+      <div style={{ width: `${width}px`, height: `${height}px` }}>
         <Image onLoad={onLoad} src={asset.source} width={width} height={height} Loader={null} />
       </div>
     );

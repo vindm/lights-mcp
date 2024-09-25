@@ -15,10 +15,20 @@ export enum FieldGoalDirection {
   LOWER = 'LOWER'
 }
 
+export enum ModelFieldGroupName {
+  Video = 'Video',
+  Conversion = 'Conversion',
+  Traffic = 'Traffic',
+  Performance = 'Performance',
+  AI_DIMENSION = 'AI Dimension',
+  CHANNEL_DIMENSION = 'Channel Dimension',
+  CUSTOM_DIMENSION = 'Custom Dimension'
+}
+
 export interface ModelField {
   propertyName: string;
   name: string;
-  groupName?: 'Video' | 'Conversion' | 'Traffic' | 'Performance';
+  groupName?: ModelFieldGroupName;
   description?: string;
   fieldType: ModelFieldType;
   aggregationType?: 'SUM';
@@ -33,6 +43,7 @@ export interface ModelField {
 export enum ModelFieldType {
   MEASUREMENT = 'MEASUREMENT',
   DIMENSION = 'DIMENSION',
+  AI_DIMENSION = 'AI_DIMENSION',
   CUSTOM_DIMENSION = 'CUSTOM_DIMENSION',
   CALCULATED = 'CALCULATED'
 }

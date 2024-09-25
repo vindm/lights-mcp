@@ -3,11 +3,11 @@ import { usePathname } from 'next/navigation';
 import React, { act } from 'react';
 import { mockAdAccountsData } from '#/src/utils/test-utils/mocks/mockAdAccountsData';
 import { withMockedProviders } from '#/src/utils/test-utils/withMockedProviders';
-import { useDimensionsOptions } from '../../../hooks/useDimensionsOptions';
+import { useDimensionsOptions } from '../../../hooks/ModelField/useDimensionsOptions';
 import { BreakdownSelect as ActualBreakdownSelect } from '../BreakdownSelect';
 
 jest.mock('next/navigation');
-jest.mock('../../../hooks/useDimensionsOptions');
+jest.mock('../../../hooks/ModelField/useDimensionsOptions');
 
 describe('BreakdownSelect', () => {
   const mockUseDimensionsOptions = useDimensionsOptions as jest.Mock;

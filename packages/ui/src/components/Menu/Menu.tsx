@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import type { Selection } from 'react-aria-components';
 import { Menu as BaseMenu } from 'react-aria-components';
 import { MenuSection, MenuSectionProps } from './MenuSection';
@@ -32,7 +32,7 @@ export const Menu: React.FC<MenuProps> = (props) => {
     items = [],
     groups: initialGroups,
     children,
-    hiddenKeys = [],
+    hiddenKeys,
     emptyList = 'No items',
     withCheckMark,
     sectionClassName,
@@ -56,7 +56,7 @@ export const Menu: React.FC<MenuProps> = (props) => {
           group.items.every(
             (item) =>
               item !== MenuSeparatorPlaceholder &&
-              Array.from(hiddenKeys).includes(item.id as MenuKey)
+              Array.from(hiddenKeys || []).includes(item.id as MenuKey)
           )
       };
     });
@@ -68,6 +68,10 @@ export const Menu: React.FC<MenuProps> = (props) => {
   );
   const lastNonHiddenGroupIndex = groups.findLastIndex(
     (group) => group !== MenuSeparatorPlaceholder && !group.hidden
+  );
+
+  const [expanded, setExpanded] = useState<number>(
+    groups.findIndex((group) => group !== MenuSeparatorPlaceholder)
   );
 
   return (
@@ -97,12 +101,16 @@ export const Menu: React.FC<MenuProps> = (props) => {
                   )}
                   <MenuSectionComponent
                     size={size}
+                    index={i}
                     items={group.items}
                     header={group.header}
+                    collapsible={group.collapsible}
                     hiddenKeys={hiddenKeys}
                     selectionMode={rest.selectionMode}
                     withCheckMark={withCheckMark}
                     MenuSectionHeaderComponent={MenuSectionHeaderComponent}
+                    expanded={expanded === i || [...(hiddenKeys || [])].length}
+                    setExpanded={setExpanded}
                     className={classNames(
                       sectionClassName,
                       group.className,

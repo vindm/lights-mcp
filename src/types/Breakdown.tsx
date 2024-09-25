@@ -1,12 +1,16 @@
 export enum Breakdown {
   AD_ID = 'adId',
+  CREATIVE = 'creative',
   CREATIVE_ID = 'creativeId',
+  CALL_TO_ACTION_TYPE = 'callToActionType',
 
   AD_NAME = 'adName',
   ADSET_NAME = 'adsetName',
   CAMPAIGN_NAME = 'campaignName',
   VIDEO_ASSET = 'videoAsset',
+  DYNAMIC_VIDEO_ASSET = 'dynamicVideoAsset',
   IMAGE_ASSET = 'imageAsset',
+  DYNAMIC_IMAGE_ASSET = 'dynamicImageAsset',
   COPY = 'body',
   HEADLINE = 'title',
   LANDING_PAGE = 'landingPage',

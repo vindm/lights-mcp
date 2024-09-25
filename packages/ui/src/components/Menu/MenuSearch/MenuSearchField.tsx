@@ -18,7 +18,7 @@ export const MenuSearchField: React.FC<MenuSearchFieldProps> = (props) => {
         ref={ref}
         withClose
         placeholder={'Search...'}
-        size={'small'}
+        size={'xs'}
         color={'default'}
         icon={MagnifyingGlassIcon}
         {...rest}

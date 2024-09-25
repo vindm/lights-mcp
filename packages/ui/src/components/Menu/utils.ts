@@ -16,4 +16,8 @@ export const buildMenuItemGroups = (options: MenuItems): IMenuItemsGroup[] =>
       },
       {} as Record<string, MenuItems>
     )
-  ).map(([header, items]) => ({ items, header: header || null }));
+  ).map(([header, items]) => ({
+    items,
+    header: header || null,
+    collapsible: items[0].collapsible
+  }));

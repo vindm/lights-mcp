@@ -28,6 +28,7 @@ export type DropdownProps = Pick<
     controlled?: boolean;
     withChevron?: boolean;
     width?: string;
+    height?: string;
     useButtonWidth?: boolean;
     Button?: React.ReactNode | React.FC<DropdownButtonProps>;
     popoverRef?: React.RefObject<HTMLElement>;
@@ -59,6 +60,7 @@ export const Dropdown = forwardRef((props: DropdownProps, ref) => {
     label,
     withChevron,
     width,
+    height,
     useButtonWidth,
     Button = DropdownButton,
     ToggleIcon,
@@ -123,7 +125,11 @@ export const Dropdown = forwardRef((props: DropdownProps, ref) => {
         placement={placement}
         offset={offset}
         crossOffset={crossOffset}
-        style={{ width: width, minWidth: useButtonWidth ? buttonRef.current?.clientWidth : 'auto' }}
+        style={{
+          width,
+          height,
+          minWidth: useButtonWidth ? buttonRef.current?.clientWidth : 'auto'
+        }}
         className={classNames(
           className,
           'overflow-y-auto bg-white rounded shadow-lg ring-1 ring-black ring-opacity-5 max-w-[calc(100vw-2rem)]',

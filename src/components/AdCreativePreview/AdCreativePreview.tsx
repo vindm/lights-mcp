@@ -1,6 +1,6 @@
 'use client';
 import { ParentSize } from '@visx/responsive';
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { LoaderOverlay, Skeleton } from '#/packages/ui';
 import { Platform } from '#/src/constants/Platform';
 import type { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
@@ -9,15 +9,13 @@ import { AdCreativeFormatSelector } from './AdCreativeFormatSelector';
 import { Creative } from './formats/Creative';
 import { FacebookFeed } from './formats/FacebookFeed';
 import { TikTokFeed } from './formats/TikTokFeed';
-import { useAdCreativePreview } from './useAdCreativePreview';
 
 interface AdCreativeProps {
   ad?: AdCreative;
-  assets: AdCreativeAsset[];
-  isLoading: boolean;
-  onAssetChange: (asset: AdCreativeAsset) => void;
+  asset?: AdCreativeAsset;
   adsAccount: AdsAccount;
   isError?: boolean;
+  isLoading: boolean;
 }
 
 export enum AdCreativeFormat {
@@ -34,57 +32,64 @@ const AdCreativePreviewComponents = {
 };
 
 export const AdCreativePreview: React.FC<AdCreativeProps> = (props) => {
-  const { ad, assets, isLoading, isError, onAssetChange, adsAccount } = props;
+  const { ad, asset, adsAccount, isLoading, isError, isMediaLoading, setIsMediaLoading } = props;
 
   const [format, setFormat] = useState<Platform | AdCreativeFormat>(
     AdCreativePreviewComponents[adsAccount?.type] ? adsAccount?.type : AdCreativeFormat.CREATIVE
   );
 
-  const { asset, isMediaLoading, setIsMediaLoading } = useAdCreativePreview({
-    assets,
-    isLoading,
-    onAssetChange
-  });
-
   const AdCreativePreviewComponent = AdCreativePreviewComponents[format] || Creative;
+
+  const handleAssetLoad = useCallback(() => {
+    setIsMediaLoading(false);
+  }, []);
 
   return (
     <ParentSize
-      className={'flex flex-col items-center justify-center max-w-[420px] gap-y-6 p-6 relative'}
+      className={
+        'flex flex-col items-center justify-center max-w-[420px] gap-y-6 relative pt-4 pb-8'
+      }
     >
-      {(parent) => (
-        <>
-          <div className={'w-full relative flex flex-1 rounded-lg'}>
-            <LoaderOverlay
-              size={'medium'}
-              isInitialLoading={isLoading}
-              isLoading={(isLoading || (Boolean(assets?.length) && isMediaLoading)) && !isError}
-              className={'rounded-lg'}
-            />
-
-            <AdCreativePreviewComponent
-              ad={ad}
-              asset={isLoading ? undefined : asset}
-              width={parent.width}
-              isLoading={isLoading || (Boolean(assets?.length) && isMediaLoading)}
-              onLoad={() => setIsMediaLoading(false)}
-              adsAccount={adsAccount}
-            />
+      {(parent) =>
+        isError ? (
+          <div className={'flex flex-col items-center justify-center p-8'}>
+            Something went wrong...
           </div>
+        ) : (
+          <>
+            <div className={'w-full relative flex flex-1 rounded-lg'}>
+              <LoaderOverlay
+                size={'medium'}
+                isInitialLoading={isLoading}
+                isLoading={(isLoading || isMediaLoading) && !isError}
+                className={'rounded-lg'}
+                message={asset ? undefined : 'Loading asset...'}
+              />
 
-          {AdCreativePreviewComponents[adsAccount?.type] ? (
-            <div className={'flex gap-x-2 max-w-full truncate'}>
-              <Skeleton active={isLoading}>
-                <AdCreativeFormatSelector
-                  format={format}
-                  setFormat={setFormat}
-                  platform={adsAccount?.type}
-                />
-              </Skeleton>
+              <AdCreativePreviewComponent
+                ad={ad}
+                asset={asset}
+                width={parent.width}
+                isLoading={isLoading || isMediaLoading}
+                onLoad={handleAssetLoad}
+                adsAccount={adsAccount}
+              />
             </div>
-          ) : null}
-        </>
-      )}
+
+            {AdCreativePreviewComponents[adsAccount?.type] ? (
+              <div className={'flex gap-x-2 max-w-full truncate'}>
+                <Skeleton active={isLoading}>
+                  <AdCreativeFormatSelector
+                    format={format}
+                    setFormat={setFormat}
+                    platform={adsAccount?.type}
+                  />
+                </Skeleton>
+              </div>
+            ) : null}
+          </>
+        )
+      }
     </ParentSize>
   );
 };

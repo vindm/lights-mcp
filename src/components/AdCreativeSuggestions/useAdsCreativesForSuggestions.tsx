@@ -1,13 +1,21 @@
-import { useEffect, useMemo } from 'react';
-import { useAdCreativeModel } from '#/src/components/AdCreative/useAdCreativeModel';
-import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
+import { useMemo } from 'react';
+import {
+  LOGICAL_OPERATOR,
+  STRING_COMPARISON
+} from '#/src/components/filters/AdBreakdownFilter/enums';
+import { getMeasurementFields } from '#/src/components/filters/AdBreakdownFilter/useAdBreakdownFilters';
+import { createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
+import { useModelFields } from '#/src/hooks/useModelFields';
+import { useSimpleAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import {
   AdBreakdownModel,
   AdBreakdownSpecs,
+  AdBreakdownSpecsColumn,
   AdBreakdownSpecsSort
 } from '#/src/types/AdBreakdownModel';
 import { AdCreative } from '#/src/types/AdCreative';
 import { ChartType } from '#/src/types/ChartType';
+import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 
 export const useAdsCreativesForSuggestions = (props: {
   model: AdBreakdownModel;
@@ -18,38 +26,57 @@ export const useAdsCreativesForSuggestions = (props: {
   const { model: baseModel, currentAd, disabled, sort } = props;
   const modelData = baseModel.modelData;
 
+  const { modelFields, modelFieldsMap } = useModelFields(modelData.config.adsAccountId);
+
   const finalModelData = useMemo<AdBreakdownSpecs | undefined>(
     () =>
       sort && modelData
         ? {
             ...modelData,
-            config: { ...modelData.config, sort, filters: [] }
+            pagination: {
+              pageNumber: 0,
+              pageSize: 3
+            },
+            config: {
+              ...modelData.config,
+              timeRangeType: TIME_RANGE_TYPE.LAST_30_DAYS,
+              period: null,
+              sort,
+              dynamicFilters: [
+                {
+                  operator: LOGICAL_OPERATOR.AND,
+                  conditions: [
+                    {
+                      propertyName: 'adId',
+                      operator: STRING_COMPARISON.NOT_EQUALS,
+                      value: currentAd?.adId as string
+                    }
+                  ]
+                }
+              ]
+            },
+            columns: [
+              ...modelData.columns,
+              createBaseColumn('largeThumbnailUrl'),
+              ...getMeasurementFields(modelFields).map((field) =>
+                createBaseColumn(field.propertyName)
+              )
+            ] as AdBreakdownSpecsColumn[]
           }
         : undefined,
     [sort, modelData]
   );
-
-  const model = useAdCreativeModel({
-    id: baseModel.id,
-    adsAccount: baseModel.adsAccount,
-    modelData: finalModelData
-  });
 
   const {
     data: loadedData,
     isFetching,
     isLoading,
     isStale
-  } = useAdBreakdownResultQuery(model, ChartType.TABLE, {
+  } = useSimpleAdBreakdownResultQuery(baseModel.id, finalModelData, ChartType.PREVIEW, {
+    keepPreviousData: true,
     refetchOnWindowFocus: false,
     public: disabled
   });
-
-  useEffect(() => {
-    if (sort && model) {
-      model?.setSorting?.(sort);
-    }
-  }, [sort]);
 
   const topAds = useMemo(() => {
     const ads = loadedData?.result;
@@ -72,7 +99,6 @@ export const useAdsCreativesForSuggestions = (props: {
 
   return {
     ads: topAds as AdCreative[],
-    model,
     isLoading: isLoading && !isStale,
     isFetching
   };
