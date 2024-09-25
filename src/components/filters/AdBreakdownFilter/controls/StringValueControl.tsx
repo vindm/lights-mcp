@@ -1,5 +1,5 @@
 import { format } from 'date-fns';
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { forwardRef, useCallback, useMemo, useRef, useState } from 'react';
 import {
   Select,
   SelectProps,
@@ -19,7 +19,6 @@ import { getAdBreakdownResultQueryUrlByPublicKey } from '#/src/queries/useAdBrea
 import {
   AdBreakdownSpecs,
   AdBreakdownSpecsFilter,
-  AdBreakdownSpecsFilterCondition,
   DynamicAdBreakdownSpecs
 } from '#/src/types/AdBreakdownModel';
 import { LOGICAL_OPERATOR, STRING_COMPARISON } from '../enums';
