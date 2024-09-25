@@ -1,7 +1,7 @@
 import { userEvent } from '@storybook/test';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React, { act } from 'react';
-import { useDimensionsOptions } from '#/src/hooks/useDimensionsOptions';
+import { useDimensionsOptions } from '#/src/hooks/ModelField/useDimensionsOptions';
 import { mockUseDimensionsOptionsReturnValue } from '#/src/utils/test-utils/mocks/mockUseDimensionsOptionsReturnValue';
 import { mockUseModelFieldsReturnValue } from '#/src/utils/test-utils/mocks/mockUseModelFieldsReturnValue';
 import { mockWorkspaceData } from '#/src/utils/test-utils/mocks/mockWorkspaceData';
@@ -23,7 +23,7 @@ jest.setTimeout(30000);
 // Mock hooks
 jest.mock('../../../context/session/hooks/useWorkspace');
 jest.mock('../../../hooks/useModelFields');
-jest.mock('../../../hooks/useDimensionsOptions');
+jest.mock('../../../hooks/ModelField/useDimensionsOptions');
 
 const renderFormatMatchers = {
   string: ['equals', 'not equals', 'contains', 'not contains'],

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { getMeasurementFields } from '#/src/components/filters/AdBreakdownFilter/useAdBreakdownFilters';
 import { getMeasurementOptions } from '#/src/components/metrics/utils';
 import { useModelFields } from '#/src/hooks/useModelFields';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
@@ -13,7 +14,7 @@ export const useOptimizationMetrics = (props: {
 
   const { modelFields, modelFieldsMap } = useModelFields(modelData.config.adsAccountId);
 
-  const optimizableFields = modelFields?.filter(
+  const optimizableFields = getMeasurementFields(modelFields)?.filter(
     (field) =>
       field.renderFormat !== FieldRenderFormat.USD &&
       field.renderFormat !== FieldRenderFormat.MONEY &&

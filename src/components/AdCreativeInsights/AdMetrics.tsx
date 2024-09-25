@@ -1,66 +1,146 @@
 import React, { useMemo } from 'react';
-import { generatePlaceholderItems } from '#/src/components/AdCreativeInsights/generatePlaceholderItems';
+import { buildItem } from '#/src/components/AdCreativeInsights/AdDetails';
+import { generatePlaceholderItemsGroup } from '#/src/components/AdCreativeInsights/generatePlaceholderItemsGroup';
 import { InsightsMetricsList } from '#/src/components/AdCreativeInsights/InsightsMetricsList';
 import { InsightsSection } from '#/src/components/AdCreativeInsights/InsightsSection';
+import { ErrorMessage } from '#/src/components/ErrorMessage';
+import {
+  LOGICAL_OPERATOR,
+  STRING_COMPARISON
+} from '#/src/components/filters/AdBreakdownFilter/enums';
+import { createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
+import { useGroupedMeasurementModelFields } from '#/src/hooks/ModelField/useGroupedMeasurementModelFields';
 import { useModelFields } from '#/src/hooks/useModelFields';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import { AdCreative, AdCreativeAssetType } from '#/src/types/AdCreative';
-import { ModelFieldType } from '#/src/types/ModelField';
+import { useSimpleAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
+import { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import { AdCreative } from '#/src/types/AdCreative';
+import { Breakdown } from '#/src/types/Breakdown';
+import { ChartType } from '#/src/types/ChartType';
+import { ModelField, ModelFieldGroupName } from '#/src/types/ModelField';
+import { customSort } from '#/src/utils/custom-sort';
 
 export const AdMetrics: React.FC<{
   ad?: AdCreative;
   model: AdBreakdownModel;
-  isLoading?: boolean;
+  disabled?: boolean;
+  expanded;
+  setExpanded;
 }> = (props) => {
-  const { ad, model, isLoading } = props;
+  const { ad, model, disabled, expanded, setExpanded } = props;
 
-  const { adsAccount, modelData } = model;
-  const { modelFields } = useModelFields(modelData.config.adsAccountId);
-  const currency = adsAccount?.currency;
-
-  const metricsKeys = useMemo(
-    () =>
-      modelData.columns
-        .map((column) => {
-          const field = modelFields?.find((field) => field.propertyName === column.propertyName);
-
-          if (
-            !field ||
-            !field.groupName ||
-            [ModelFieldType.DIMENSION, ModelFieldType.CUSTOM_DIMENSION].includes(field.fieldType) ||
-            (ad?.assetType !== AdCreativeAssetType.VIDEO && field.groupName === 'Video')
-          ) {
-            return null;
-          }
-
-          return {
-            key: field.propertyName,
-            name: field.name,
-            group: field.groupName,
-            value: ad?.[field.propertyName]
-          };
-        })
-        .filter(Boolean),
-    [ad, modelData.columns, modelFields]
+  const { modelData } = model;
+  const { modelFields, modelFieldsMap } = useModelFields(modelData.config.adsAccountId);
+  const measurementsByGroups = useGroupedMeasurementModelFields(
+    model.modelData.config.adsAccountId
   );
 
-  const loading = !(modelFields && ad) || isLoading;
+  const isLoading = !(modelFieldsMap && ad);
 
-  const items = loading ? generatePlaceholderItems(12) : metricsKeys;
+  const finalGroups = (Object.keys(measurementsByGroups) as ModelFieldGroupName[]).map(
+    (groupName) => ({
+      id: groupName,
+      title: groupName,
+      items: customSort(
+        measurementsByGroups[groupName] as ModelField['groupName'][],
+        null,
+        (a, b) =>
+          modelFields?.indexOf(modelFieldsMap?.get(a)) -
+            modelFields?.indexOf(modelFieldsMap?.get(b)) >
+          0
+            ? 1
+            : -1
+      )
+    })
+  );
 
-  const groups = items.reduce((acc, item) => {
-    acc[item.group] = [...(acc[item.group] || []), item];
-    return acc;
-  }, {});
-
-  return Object.keys(groups).map((group) => (
-    <InsightsSection key={group} title={`${group} metrics`}>
-      <InsightsMetricsList
-        items={groups[group]}
-        modelFields={modelFields}
-        loading={loading}
-        currency={currency}
+  return finalGroups.map((config) =>
+    config.items?.length ? (
+      <MetricsSection
+        key={config.id}
+        adId={ad?.[model.modelData.config.breakdown || Breakdown.AD_ID]}
+        model={model}
+        disabled={disabled}
+        isLoading={isLoading}
+        config={config}
+        expanded={expanded}
+        setExpanded={setExpanded}
       />
+    ) : null
+  );
+};
+
+const MetricsSection = (props) => {
+  const { adId, model, disabled, config, expanded, setExpanded } = props;
+  const { modelFieldsMap } = useModelFields(model.adsAccount.id);
+
+  const requestSpecs = useMemo<AdBreakdownSpecs>(
+    () => ({
+      ...model.modelData,
+      columns: config.items.map((key) => createBaseColumn(key)),
+      config: {
+        ...model.modelData.config,
+        sort: [{ propertyName: config.items[0], direction: 'ASC' }],
+        dynamicFilters: [
+          {
+            operator: LOGICAL_OPERATOR.AND,
+            conditions: [
+              {
+                propertyName: model.modelData.config.breakdown,
+                operator: STRING_COMPARISON.EQUALS,
+                value: adId
+              }
+            ]
+          }
+        ]
+      },
+      pagination: { pageNumber: 0, pageSize: 1 }
+    }),
+    [model.modelData, adId, config.items]
+  );
+
+  const { data, isLoading, isError } = useSimpleAdBreakdownResultQuery(
+    model.id,
+    requestSpecs,
+    ChartType.PREVIEW,
+    {
+      enabled: Boolean(adId && expanded === config.id),
+      public: disabled,
+      keepPreviousData: true,
+      refetchOnWindowFocus: false
+    }
+  );
+
+  const ad = data?.result[0] || {};
+
+  const items = useMemo(
+    () =>
+      isLoading
+        ? generatePlaceholderItemsGroup(Math.min(5, config.items.length))
+        : (config.items || [])
+            .map((key) => buildItem(modelFieldsMap?.get(key), ad))
+            .filter(Boolean),
+    [isLoading, config, ad, modelFieldsMap]
+  );
+
+  return (
+    <InsightsSection
+      id={config.id}
+      title={config.title}
+      icon={config.icon}
+      expanded={expanded === config.id}
+      setExpanded={setExpanded}
+    >
+      {isError ? (
+        <ErrorMessage />
+      ) : (
+        <InsightsMetricsList
+          items={items}
+          modelFieldsMap={modelFieldsMap}
+          currency={model.adsAccount.currency}
+          loading={isLoading}
+          layout={'equal'}
+        />
+      )}
     </InsightsSection>
-  ));
+  );
 };

@@ -1,4 +1,4 @@
-import { columnsDeclaration } from '#/src/hooks/AdBreakdownModel/columns/columnsDeclaration';
+import { tablesConfig, visualizationsConfig } from '#/src/config/visualizationsConfig';
 import { InitModelContext } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
 import {
   getVisualizationColumns,
@@ -12,6 +12,7 @@ import {
   AxisAssignment
 } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
+import { ChartType } from '#/src/types/ChartType';
 
 const clearColumns = ['thumbnailUrl', 'largeThumbnailUrl'];
 
@@ -19,7 +20,8 @@ export const initColumns = (specs: Partial<AdBreakdownSpecs>, context: InitModel
   const { modelFieldsMap } = context;
   const breakdown = specs.config?.breakdown;
   const selectedVisualization = specs.config?.selectedVisualization;
-  const decl = columnsDeclaration;
+  const decl =
+    tablesConfig[selectedVisualization || ChartType.TABLE] || tablesConfig[ChartType.TABLE];
 
   let columns = (specs.columns || decl.defaultColumns)
     .map((field) => createBaseColumn(field || ''))
@@ -27,14 +29,14 @@ export const initColumns = (specs: Partial<AdBreakdownSpecs>, context: InitModel
       (column) => column && (!modelFieldsMap || modelFieldsMap.has(column.propertyName))
     ) as AdBreakdownSpecsColumn[];
 
+  columns = updateSpecsColumnsByBreakdown(breakdown, columns, modelFieldsMap);
+
   decl.requiredColumns
     ?.map((column) => createBaseColumn(column))
     .filter((column) => column && (!modelFieldsMap || modelFieldsMap.has(column.propertyName)))
     .forEach((column) => appendColumn(columns, column));
 
-  columns = updateSpecsColumnsByBreakdown(breakdown, columns, modelFieldsMap);
-
-  if (selectedVisualization) {
+  if (selectedVisualization && visualizationsConfig[selectedVisualization]) {
     getVisualizationColumns(specs as AdBreakdownSpecs)
       .filter((column) => column.axisAssignment === AxisAssignment.Y)
       .forEach((field) => {
@@ -48,7 +50,8 @@ export const initColumns = (specs: Partial<AdBreakdownSpecs>, context: InitModel
 export const updateSpecsColumnsByBreakdown = (
   breakdown: Breakdown,
   columns: AdBreakdownSpecsColumn[],
-  modelFieldsMap?: ModelFieldsMap
+  modelFieldsMap?: ModelFieldsMap,
+  withThumbnail = true
 ) => {
   if (!modelFieldsMap) {
     return columns;
@@ -59,7 +62,7 @@ export const updateSpecsColumnsByBreakdown = (
   if (breakdown) {
     appendColumn(columns, createBaseColumn(breakdown));
 
-    if (shouldIncludeThumbnail(breakdown, modelFieldsMap)) {
+    if (withThumbnail && shouldIncludeThumbnail(breakdown, modelFieldsMap)) {
       appendColumn(columns, createBaseColumn('thumbnailUrl'));
     }
   }

@@ -4,5 +4,6 @@ export enum ChartType {
   LINE = 'LINE',
   LINE_STACKED = 'LINE_STACKED',
   TABLE = 'TABLE',
-  GALLERY = 'GALLERY'
+  GALLERY = 'GALLERY',
+  PREVIEW = 'PREVIEW'
 }

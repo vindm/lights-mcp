@@ -22,7 +22,7 @@ export const useMenuSearch = <Option extends IMenuItem>(
   const filteredKeys = useMemo<MenuKey[]>(() => {
     return [
       ...(hiddenKeys || []),
-      ...(defFilter ? matchOptions(options, defFilter) : options)
+      ...(defFilter?.trim().length ? matchOptions(options, defFilter) : [])
     ] as MenuKey[];
   }, [hiddenKeys, defFilter, options]);
 

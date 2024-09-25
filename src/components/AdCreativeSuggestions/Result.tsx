@@ -31,8 +31,8 @@ export const Result: React.FC<{
 
   return isLoading || (isResultLoading && !suggestion) ? (
     <div className={'flex flex-col h-full flex-1 items-center justify-center gap-y-2 pb-[70px]'}>
-      <span>Generating recommendations...</span>
       <Loader size={'large'} />
+      <span className={'text-gray-600'}>Generating recommendations...</span>
     </div>
   ) : error ? (
     <div className={'flex flex-col h-full flex-1 items-center justify-center gap-y-2'}>

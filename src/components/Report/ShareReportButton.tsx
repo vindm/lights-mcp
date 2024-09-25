@@ -32,8 +32,8 @@ export const ShareReportButton: React.FC<ShareReportButtonProps> = ({ report }) 
   const finalUrl = report?.published ? url : currentUrl;
   const copyText = finalUrl.startsWith('https://') ? finalUrl : `https://${finalUrl}`;
 
-  const [copied, setCopied] = useState(false);
   const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (copied) {

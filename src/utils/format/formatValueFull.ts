@@ -6,7 +6,7 @@ export function formatValueFull(
   value: string | number | null,
   format?: FieldRenderFormat,
   currency?: string
-) {
+): string {
   const numeral = getNumberFormatter(currency);
 
   if (value === null || value === '') {
@@ -14,7 +14,7 @@ export function formatValueFull(
   }
 
   if (format === FieldRenderFormat.STRING || format === FieldRenderFormat.FACEBOOK_PAGE) {
-    return value;
+    return value.toString();
   }
 
   if (format == FieldRenderFormat.URL) {
@@ -39,5 +39,5 @@ export function formatValueFull(
     return numericValue < 10 ? numeral(',.5~f')(numericValue) : numeral(',.2~f')(numericValue);
   }
 
-  return value;
+  return value.toString();
 }

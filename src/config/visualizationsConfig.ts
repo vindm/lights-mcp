@@ -215,3 +215,14 @@ export const visualizationsConfig: Partial<Record<ChartType, VisualizationConfig
     }
   }
 };
+
+export const tablesConfig = {
+  [ChartType.TABLE]: {
+    defaultColumns: ['spend', 'clicks', 'reach'],
+    requiredColumns: ['countAdId']
+  },
+  [ChartType.PREVIEW]: {
+    defaultColumns: [],
+    requiredColumns: []
+  }
+};

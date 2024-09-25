@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useAdMetrics } from '#/src/components/AdCreativeInsights/useAdMetrics';
 import { NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
 import { useModelFields } from '#/src/hooks/useModelFields';
 import useStreamQueryFn from '#/src/hooks/useStreamQuery';

@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import httpClient from '#/src/api/backendHttpClient';
 import { ContentItem } from '#/src/types/ContentItem';
 
@@ -14,6 +14,7 @@ export function useMetaAssetsQuery(props: {
       queryKey[4]
         ? httpClient.get(`/content-item/public-key/${queryKey[3]}/assets-by-ad-id/${queryKey[1]}`)
         : httpClient.get(`/content-item/${queryKey[3]}/assets-by-ad-id/${queryKey[1]}`),
+    placeholderData: keepPreviousData,
     enabled: Boolean(props.adId && props.accountId),
     refetchOnWindowFocus: false,
     refetchOnMount: false

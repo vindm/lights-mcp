@@ -88,7 +88,7 @@ export const Select: React.FC<
       type={'menu'}
       size={'xs'}
       color={'tertiary'}
-      className={'!max-h-[50vh]'}
+      className={'!max-h-[55vh]'}
       label={
         typeof label === 'function' ? (
           label(selectedProperties, { open })
@@ -116,7 +116,6 @@ export const Select: React.FC<
         />
       ) : null}
       <DropdownMenu
-        collapsible
         className={'max-h-[auto]'}
         emptyList={emptyList}
         selectionMode={multiple ? 'multiple' : 'single'}

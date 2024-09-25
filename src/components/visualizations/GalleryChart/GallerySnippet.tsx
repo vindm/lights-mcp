@@ -1,13 +1,11 @@
-import { QueueListIcon } from '@heroicons/react/24/outline';
 import React, { useContext } from 'react';
 import { Skeleton, truncateText } from '#/packages/ui';
+import { AssetTypeBadge } from '#/src/components/AdBreakdown/AssetTypeBadge';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
 import { MetricsList } from '#/src/components/metrics/MetricsList';
 import { Thumbnail } from '#/src/components/Thumbnail';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
-import { AssetTypeOptions } from '#/src/constants/AssetTypeOptions';
 import { useModelFields } from '#/src/hooks/useModelFields';
-import { AdCreativeAssetType } from '#/src/types/AdCreative';
 
 export const GallerySnippet = (props) => {
   const {
@@ -23,11 +21,6 @@ export const GallerySnippet = (props) => {
 
   const { currency, adsAccountId } = useContext(ChartContext);
   const { modelFieldsMap } = useModelFields(adsAccountId);
-
-  const assetTypeConfig = AssetTypeOptions[item?.assetType as AdCreativeAssetType] || {
-    label: 'Image',
-    icon: QueueListIcon
-  };
 
   return (
     <div className={'rounded border border-neutral-2 hover:bg-gray-100'}>
@@ -46,10 +39,7 @@ export const GallerySnippet = (props) => {
           />
           <div className={'absolute bottom-3 left-3'}>
             <Skeleton active={showPlaceholder}>
-              <div className={'flex items-center p-2 gap-x-2 bg-black/50 rounded'}>
-                <assetTypeConfig.icon className={'w-6 h-6 text-white'} />
-                <span className={'text-sm text-white'}>{assetTypeConfig.label}</span>
-              </div>
+              <AssetTypeBadge assetType={item?.assetType} />
             </Skeleton>
           </div>
         </div>

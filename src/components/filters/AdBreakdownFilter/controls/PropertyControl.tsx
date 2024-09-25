@@ -14,7 +14,7 @@ import {
 import { useMenuSearch } from '#/packages/ui/src/components/Menu/MenuSearch/useMenuSearch';
 import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { getMeasurementOptions } from '#/src/components/metrics/utils';
-import { useDimensionsOptions } from '#/src/hooks/useDimensionsOptions';
+import { useDimensionsOptions } from '#/src/hooks/ModelField/useDimensionsOptions';
 import { useModelFields } from '#/src/hooks/useModelFields';
 import { AdsAccount } from '#/src/types/AdsAccount';
 
@@ -31,6 +31,7 @@ export const PropertyControl: React.FC<
     () =>
       (getMeasurementOptions(modelFields) || []).map(({ description, ...opt }) => ({
         ...opt,
+        collapsible: true,
         tooltip: description
       })),
     [modelFields]

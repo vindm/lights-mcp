@@ -1,9 +1,13 @@
 import React, { useMemo, useRef } from 'react';
 import { MenuKey, classNames } from '#/packages/ui';
+import { useCreativeAssetQuery } from '#/src/components/AdCreative/useCreativeAssetQuery';
+import { useAdMetrics } from '#/src/components/AdCreativeInsights/useAdMetrics';
 import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
+import { AD_ID_BY_PLATFORM } from '#/src/constants/Platform';
 import type { AdBreakdownModel, AdBreakdownSpecsSort } from '#/src/types/AdBreakdownModel';
-import type { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
+import type { AdCreative } from '#/src/types/AdCreative';
 import { AdCreativeAssetType } from '#/src/types/AdCreative';
+import { Breakdown } from '#/src/types/Breakdown';
 import type { ModelField } from '#/src/types/ModelField';
 import { Result } from './Result';
 import { useAdsCreativesForSuggestions } from './useAdsCreativesForSuggestions';
@@ -11,12 +15,20 @@ import { useOptimizationMetrics } from './useOptimizationMetrics';
 
 export const AdCreativeSuggestions: React.FC<{
   ad?: AdCreative;
-  disabled?: boolean;
-  asset?: AdCreativeAsset;
   model: AdBreakdownModel;
-  isAssetsLoading?: boolean;
+  disabled?: boolean;
+  isLoading?: boolean;
 }> = (props) => {
-  const { ad, asset, disabled, isAssetsLoading, model } = props;
+  const { ad, model, disabled, isLoading } = props;
+
+  const adId = ad?.[AD_ID_BY_PLATFORM[model.adsAccount?.type] || Breakdown.AD_ID];
+
+  const { data: asset, isLoading: isAssetsLoading } = useCreativeAssetQuery({
+    id: model.id,
+    adId,
+    disabled,
+    adsAccount: model.adsAccount
+  });
 
   const barRef = useRef<HTMLDivElement>(null);
 
@@ -30,12 +42,19 @@ export const AdCreativeSuggestions: React.FC<{
     [metric]
   );
 
+  const { metrics: adMetrics, isLoading: isAdMetricsLoading } = useAdMetrics({
+    adId,
+    model,
+    disabled
+  });
   const { ads, isFetching: isAdsFetching } = useAdsCreativesForSuggestions({
     model,
     sort,
     disabled,
     currentAd: ad
   });
+
+  const targetAd = useMemo(() => ({ ...adMetrics, ...ad }), [ad, adMetrics]);
 
   return (
     <div className={'flex flex-col flex-1 h-full'}>
@@ -68,19 +87,22 @@ export const AdCreativeSuggestions: React.FC<{
         />
       </div>
 
-      {isAssetsLoading || !ad ? null : (
+      {isLoading || isAssetsLoading || !targetAd ? null : (
         <Result
-          isLoading={isAdsFetching}
+          isLoading={isAdsFetching || isAdMetricsLoading}
           metric={metric}
           modelData={model.modelData}
           adsAccount={model.adsAccount}
           ad={{
-            ...ad,
-            imageUrl: asset?.type === AdCreativeAssetType.IMAGE ? asset?.source : ad.thumbnailUrl
+            ...targetAd,
+            imageUrl:
+              asset?.type === AdCreativeAssetType.IMAGE
+                ? asset?.source
+                : targetAd.largeThumbnailUrl || ad.thumbnailUrl
           }}
           refAds={ads.map((ad) => ({
             ...ad,
-            imageUrl: ad.thumbnailUrl
+            imageUrl: ad.largeThumbnailUrl || ad.thumbnailUrl
           }))}
         />
       )}

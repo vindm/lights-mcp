@@ -4,6 +4,7 @@ import {
   STRING_COMPARISON
 } from '#/src/components/filters/AdBreakdownFilter/enums';
 import {
+  getCustomDimensionFields,
   getDimensionFields,
   getMeasurementFields
 } from '#/src/components/filters/AdBreakdownFilter/useAdBreakdownFilters';
@@ -25,6 +26,7 @@ import type { ModelField } from '#/src/types/ModelField';
 import { useAdBreakdownModel } from '../../hooks/AdBreakdownModel/useAdBreakdownModel';
 import { createBaseColumn } from '../../hooks/AdBreakdownModel/utils/columns';
 
+const EXCLUDED_COLUMNS = ['accountId', 'breakdown', 'videoAsset', 'imageAsset', 'assetType'];
 const createAdCreativeModelSpecs = (
   adsAccount: AdsAccount,
   breakdown: Breakdown | undefined,
@@ -34,14 +36,13 @@ const createAdCreativeModelSpecs = (
 ): AdBreakdownSpecs =>
   structuredClone({
     ...modelData,
-    pagination: {
-      pageNumber: 0,
-      pageSize: 1
-    },
     config: {
       ...modelData.config,
+      sort: [
+        { propertyName: AD_ID_BY_PLATFORM[adsAccount?.type] || Breakdown.AD_ID, direction: 'DESC' }
+      ],
       breakdown: AD_ID_BY_PLATFORM[adsAccount?.type] || Breakdown.AD_ID,
-      selectedVisualization: ChartType.TABLE,
+      selectedVisualization: ChartType.PREVIEW,
       dynamicFilters: [
         breakdown && {
           operator: LOGICAL_OPERATOR.AND,
@@ -56,12 +57,14 @@ const createAdCreativeModelSpecs = (
       ].filter(Boolean) as AdBreakdownSpecsFilter[]
     },
     columns: [
-      ...getMeasurementFields(modelFields)
-        .filter((field) => assetType !== AdCreativeAssetType.VIDEO || field.groupName !== 'Video')
-        .map((field) => createBaseColumn(field.propertyName)),
-      ...getDimensionFields(modelFields, {
-        includeDynamic: assetType === AdCreativeAssetType.DYNAMIC_CREATIVE
-      }).map((field) => createBaseColumn(field.propertyName))
+      createBaseColumn(AD_ID_BY_PLATFORM[adsAccount?.type] || Breakdown.AD_ID),
+      createBaseColumn(Breakdown.AD_NAME),
+      createBaseColumn(Breakdown.CALL_TO_ACTION_TYPE),
+      createBaseColumn(Breakdown.HEADLINE),
+      createBaseColumn(Breakdown.COPY),
+      createBaseColumn(Breakdown.ASSET_TYPE),
+      createBaseColumn(Breakdown.LANDING_PAGE),
+      createBaseColumn('thumbnailUrl')
     ] as AdBreakdownSpecsColumn[]
   });
 

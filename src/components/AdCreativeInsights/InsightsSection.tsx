@@ -1,11 +1,69 @@
+import { ChevronDownIcon } from '@heroicons/react/20/solid';
+import { AnimatePresence, MotionProps, motion } from 'framer-motion';
 import React from 'react';
+import { Skeleton, classNames } from '#/packages/ui';
 
-export const InsightsSection = (props) => (
-  <div className={'flex flex-col gap-y-2 py-6'}>
-    <div className={'flex flex-wrap items-center justify-between gap-x-2'}>
-      <h3 className={'font-medium text-gray-900 text-sm'}>{props.title}</h3>
-      {props.actions}
+export const InsightsSection = (props) => {
+  const {
+    id,
+    title,
+    loading = false,
+    icon: Icon,
+    actions,
+    expanded,
+    setExpanded,
+    children,
+    ...rest
+  } = props;
+
+  return (
+    <div className={'flex flex-col'}>
+      <header
+        className={
+          'group relative z-10 sticky top-0 py-3 bg-white flex flex-1 w-full flex-wrap items-center justify-between gap-x-2 cursor-pointer'
+        }
+        onClick={() => setExpanded((prev) => (prev === id ? null : id))}
+      >
+        <Skeleton active={loading}>
+          <div className={'flex gap-2 items-center '}>
+            {Icon && <Icon className={'w-4 h-4 text-gray-500'} />}
+            <h3
+              className={classNames(
+                'font-semibold text-sm',
+                expanded ? 'text-gray-800' : 'text-gray-600 group-hover:text-gray-900'
+              )}
+            >
+              {title}
+            </h3>
+            <ChevronDownIcon
+              className={classNames(
+                'w-4 h-4 transition-all ease-in text-gray-400',
+                expanded ? 'text-gray-700 -rotate-180' : 'group-hover:text-gray-700'
+              )}
+            />
+          </div>
+        </Skeleton>
+        <div className={'flex items-center'}>{actions}</div>
+      </header>
+      <AnimatePresence initial={false}>
+        {expanded ? (
+          <motion.section
+            key={id}
+            layout
+            className={'overflow-hidden'}
+            animate='open'
+            exit='collapsed'
+            variants={{
+              open: { opacity: 1, height: 'auto', padding: '0px 0 20px' },
+              collapsed: { opacity: 0, height: 0, padding: 0 }
+            }}
+            transition={{ duration: 0.3, ease: [0.04, 0.62, 0.23, 0.98] }}
+            {...(rest as MotionProps)}
+          >
+            {children}
+          </motion.section>
+        ) : null}
+      </AnimatePresence>
     </div>
-    <div>{props.children}</div>
-  </div>
-);
+  );
+};
