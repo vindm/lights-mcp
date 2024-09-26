@@ -4,8 +4,8 @@ import { AdBreakdownSpecs, DynamicAdBreakdownSpecs } from '#/src/types/AdBreakdo
 import { ChartType } from '#/src/types/ChartType';
 
 export const compileRequestParams = (
-  modelData: AdBreakdownSpecs,
-  selectedChart: ChartType = modelData.config.selectedVisualization
+  modelData: Partial<AdBreakdownSpecs>,
+  selectedChart: ChartType = modelData.config?.selectedVisualization || ChartType.PREVIEW
 ): DynamicAdBreakdownSpecs => {
   return selectedChart === ChartType.TABLE || selectedChart === ChartType.PREVIEW
     ? compileColumnsRequestParams(modelData)

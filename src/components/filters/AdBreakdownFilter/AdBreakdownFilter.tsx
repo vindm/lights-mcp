@@ -13,14 +13,12 @@ export interface AdBreakdownFilterProps extends Omit<DropdownProps, 'children'> 
   disabled?: boolean;
   adsAccount?: AdsAccount;
   value?: AdBreakdownSpecsFilter;
-  specs: AdBreakdownSpecs;
   contentItemId: string;
   onChange: (value?: AdBreakdownSpecsFilter) => void;
 }
 
 export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = (props) => {
-  const { adsAccount, disabled, value, onChange, buttonClassName, specs, contentItemId, ...rest } =
-    props;
+  const { adsAccount, disabled, value, onChange, buttonClassName, contentItemId, ...rest } = props;
   const appliedFilters = value?.conditions?.length || 0;
 
   const [isOpen, setIsOpen] = useState(false);
@@ -69,7 +67,6 @@ export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = (props) => {
           setIsOpen={setIsOpen}
           setIsSubOpen={setIsSubOpen}
           onChange={onChange}
-          specs={specs}
           contentItemId={contentItemId}
         />
       </Dropdown>

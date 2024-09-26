@@ -3,23 +3,23 @@ import { getTableColumns } from '#/src/hooks/AdBreakdownModel/utils';
 import { AdBreakdownSpecs, DynamicAdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 
 export const compileColumnsRequestParams = (
-  modelData: AdBreakdownSpecs
+  modelData: Partial<AdBreakdownSpecs>
 ): DynamicAdBreakdownSpecs => {
   const currentDate = format(Date.now(), 'yyyy-MM-dd');
 
   const columns = getTableColumns(modelData);
 
   return {
-    fields: columns,
+    fields: columns || [],
     config: {
-      breakdown: modelData.config.breakdown,
-      adsAccountId: modelData.config.adsAccountId,
-      filters: modelData.config.dynamicFilters || [],
-      sort: modelData.config.sort,
-      dateRange: modelData.config.period,
-      timeRangeType: modelData.config.timeRangeType,
-      pageNumber: modelData.pagination.pageNumber || 0,
-      pageSize: modelData.pagination.pageSize || 20,
+      breakdown: modelData.config?.breakdown,
+      adsAccountId: modelData.config?.adsAccountId,
+      filters: modelData.config?.dynamicFilters || [],
+      sort: modelData.config?.sort || [],
+      dateRange: modelData.config?.period || null,
+      timeRangeType: modelData.config?.timeRangeType,
+      pageNumber: modelData.pagination?.pageNumber || 0,
+      pageSize: modelData.pagination?.pageSize || 20,
       currentDate
     }
   };

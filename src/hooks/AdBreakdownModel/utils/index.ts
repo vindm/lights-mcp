@@ -3,7 +3,6 @@ import { modelDefaultSort } from '#/src/hooks/AdBreakdownModel/utils/modelDefaul
 import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
-import { ChartType } from '#/src/types/ChartType';
 
 export const getSpecsHash = (specs: Partial<AdBreakdownSpecs>) =>
   objectHash({
@@ -34,13 +33,13 @@ export const resetPagination = (
   pagination: AdBreakdownSpecs['pagination']
 ): AdBreakdownSpecs['pagination'] => ({
   pageNumber: undefined,
-  pageSize: pagination.pageSize | 20
+  pageSize: pagination?.pageSize || 20
 });
 
-export const getTableColumns = (modelData: AdBreakdownSpecs) => {
+export const getTableColumns = (modelData: Partial<AdBreakdownSpecs>) => {
   return modelData.columns;
 };
 
-export const getVisualizationColumns = (modelData: AdBreakdownSpecs) => {
+export const getVisualizationColumns = (modelData: Partial<AdBreakdownSpecs>) => {
   return modelData.visualization?.columns;
 };

@@ -1,4 +1,3 @@
-import { format } from 'date-fns';
 import React, { forwardRef, useCallback, useMemo, useRef, useState } from 'react';
 import {
   Select,
@@ -11,16 +10,16 @@ import {
   useDebouncedAsync
 } from '#/packages/ui';
 import httpClient from '#/src/api/backendHttpClient';
+import { useAdBreakdownSpecsContext } from '#/src/context/adBreakdownSpecs';
+import { createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
+import { compileRequestParams } from '#/src/hooks/AdBreakdownModel/utils/compileRequestParams';
 import { useAdBreakdownResultInfiniteScroll } from '#/src/hooks/useAdBreakdownResultInfiniteScroll';
 import { getAdBreakdownResultQueryKey } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKey';
 import { getAdBreakdownResultQueryKeyByPublicKey } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKeyByPublicKey';
 import { getAdBreakdownResultQueryUrl } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryUrl';
 import { getAdBreakdownResultQueryUrlByPublicKey } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryUrlByPublicKey';
-import {
-  AdBreakdownSpecs,
-  AdBreakdownSpecsFilter,
-  DynamicAdBreakdownSpecs
-} from '#/src/types/AdBreakdownModel';
+import { AdBreakdownSpecsColumn, AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
+import { ChartType } from '#/src/types/ChartType';
 import { LOGICAL_OPERATOR, STRING_COMPARISON } from '../enums';
 
 export type StringValueControlProps = TextInputProps;
@@ -34,22 +33,14 @@ export const AutoCompleteStringValueControl: React.FC<
     propertyName: string;
     publicMode?: boolean;
     reportId: string;
-    specs: AdBreakdownSpecs;
     operator: string;
     onOpenChange?: (isOpen: boolean) => void;
   }
 > = (props) => {
-  const {
-    propertyName,
-    publicMode,
-    reportId,
-    specs,
-    onOpenChange,
-    operator,
-    value,
-    onChange,
-    ...rest
-  } = props;
+  const specs = useAdBreakdownSpecsContext();
+
+  const { propertyName, publicMode, reportId, onOpenChange, operator, value, onChange, ...rest } =
+    props;
 
   const [filterAsync, setFilterAsync] = useState<AdBreakdownSpecsFilter>();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -74,33 +65,27 @@ export const AutoCompleteStringValueControl: React.FC<
     500
   );
 
-  const requestData = useMemo<DynamicAdBreakdownSpecs>(() => {
-    return {
-      fields: [
+  const requestData = compileRequestParams({
+    columns: [createBaseColumn(propertyName) as AdBreakdownSpecsColumn].filter(Boolean),
+    config: {
+      breakdown: specs?.config.breakdown,
+      selectedVisualization: ChartType.PREVIEW,
+      adsAccountId: specs?.config.adsAccountId,
+      filters: filterAsync ? [filterAsync] : [],
+      sort: [
         {
           propertyName,
-          name: null,
-          timeBucket: null,
-          aggregationType: null
+          direction: 'ASC'
         }
       ],
-      config: {
-        adsAccountId: specs.config.adsAccountId,
-        filters: filterAsync ? [filterAsync] : [],
-        sort: [
-          {
-            propertyName,
-            direction: 'ASC'
-          }
-        ],
-        dateRange: specs.config.period,
-        timeRangeType: specs.config.timeRangeType,
-        pageNumber: 0,
-        pageSize: 20,
-        currentDate: format(Date.now(), 'yyyy-MM-dd')
-      }
-    };
-  }, [specs, propertyName, filterAsync]);
+      period: specs?.config.period,
+      timeRangeType: specs?.config.timeRangeType
+    },
+    pagination: {
+      pageNumber: 0,
+      pageSize: 20
+    }
+  });
 
   const queryKey = useMemo(() => {
     const configHash = String(objectHash(requestData?.config.filters));

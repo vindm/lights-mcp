@@ -10,15 +10,13 @@ import { useAdBreakdownFilters } from './useAdBreakdownFilters';
 export const AdBreakdownFilterForm: React.FC<{
   value?: AdBreakdownSpecsFilter;
   adsAccountId?: AdsAccount['adsAccountId'];
-  specs: AdBreakdownSpecs;
   isOpen: boolean;
   contentItemId: string;
   setIsOpen: (isOpen: boolean) => void;
   setIsSubOpen: (isOpen: boolean) => void;
   onChange: (value: AdBreakdownSpecsFilter) => void;
 }> = (props) => {
-  const { value, adsAccountId, isOpen, setIsOpen, setIsSubOpen, onChange, specs, contentItemId } =
-    props;
+  const { value, adsAccountId, isOpen, setIsOpen, setIsSubOpen, onChange, contentItemId } = props;
 
   const {
     isValid,
@@ -65,7 +63,6 @@ export const AdBreakdownFilterForm: React.FC<{
               watch={watch}
               control={control}
               adsAccountId={adsAccountId}
-              specs={specs}
               contentItemId={contentItemId}
               removeCondition={removeCondition}
               onSubOpenChange={setIsSubOpen}

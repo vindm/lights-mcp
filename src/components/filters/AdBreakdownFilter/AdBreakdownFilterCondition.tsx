@@ -2,10 +2,7 @@ import { TrashIcon } from '@heroicons/react/24/outline';
 import React from 'react';
 import { Controller } from 'react-hook-form';
 import { Button, DropdownButtonProps, classNames } from '#/packages/ui';
-import type {
-  AdBreakdownSpecs,
-  AdBreakdownSpecsFilterCondition
-} from '#/src/types/AdBreakdownModel';
+import type { AdBreakdownSpecsFilterCondition } from '#/src/types/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import {
   ComparisonOperatorControl,
@@ -19,7 +16,6 @@ export const AdBreakdownFilterCondition: React.FC<{
   adsAccountId?: AdsAccount['id'];
   value: string;
   index: number;
-  specs: AdBreakdownSpecs;
   contentItemId: string;
   control: any;
   watch: any;
@@ -34,7 +30,6 @@ export const AdBreakdownFilterCondition: React.FC<{
     adsAccountId,
     removeCondition,
     onSubOpenChange,
-    specs,
     contentItemId
   } = props;
 
@@ -116,7 +111,6 @@ export const AdBreakdownFilterCondition: React.FC<{
         adsAccountId={adsAccountId}
         contentItemId={contentItemId}
         data-testid={`select-filter-value-dropdown`}
-        specs={specs}
         onOpenChange={onSubOpenChange}
         operator={conditions[index].operator}
       />
