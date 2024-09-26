@@ -16,34 +16,12 @@ type PaginationMetaQueryPropsBase = {
   requestData?: DynamicAdBreakdownSpecs;
 };
 
-export type PaginationMetaQueryProps =
-  | (PaginationMetaQueryPropsBase & {
-      model: AdBreakdownModel;
-      reportId?: never; // Explicitly stating that reportId should not be provided
-    })
-  | (PaginationMetaQueryPropsBase & {
-      model?: never; // When model is absent
-      reportId: string; // reportId is required
-    });
+export type PaginationMetaQueryProps = PaginationMetaQueryPropsBase & {
+  reportId: AdBreakdownModel['id']; // Explicitly stating that reportId should not be provided
+};
 
 export const usePaginationMetaQuery = (props: PaginationMetaQueryProps) => {
-  const {
-    model,
-    isPublic,
-    enabled = true,
-    requestData: overrideRequestData,
-    reportId = model?.id
-  } = props;
-
-  const requestData = useMemo(
-    () =>
-      overrideRequestData
-        ? overrideRequestData
-        : model
-          ? compileRequestParams(model.modelData, ChartType.TABLE)
-          : undefined,
-    [model?.tableConfigHashWithoutPageNumber, overrideRequestData]
-  );
+  const { isPublic, enabled = true, requestData, reportId } = props;
 
   return useQuery<PaginationMeta>({
     queryKey: ['pagination-meta', reportId, requestData, isPublic],

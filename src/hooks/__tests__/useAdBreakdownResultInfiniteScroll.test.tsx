@@ -5,6 +5,7 @@ import {
   useAdBreakdownResultInfiniteScroll,
   useAdBreakdownResultInfiniteScrollProps
 } from '../useAdBreakdownResultInfiniteScroll';
+import { useObserver } from '../useObserver';
 
 jest.mock('../useObserver');
 jest.mock('../../components/visualizations/AdBreakdownTable/pagination/usePaginationMetaQuery');
@@ -20,6 +21,7 @@ describe('useAdBreakdownResultInfiniteScroll', () => {
     mockFetchNextPage = jest.fn();
     mockUsePaginationMetaQuery = usePaginationMetaQuery as jest.Mock;
     mockUseInfiniteQuery = useInfiniteQuery as jest.Mock;
+    mockUseObserver = useObserver as jest.Mock;
 
     mockUseObserver.mockReturnValue({});
     mockUsePaginationMetaQuery.mockReturnValue({ data: { maxPage: 5 } });
