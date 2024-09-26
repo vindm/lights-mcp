@@ -264,7 +264,7 @@ const SeriesTick = React.memo(
               style={{
                 transformBox: 'fill-box'
               }}
-              title={formattedText}
+              title={formattedText.slice(0, 100)}
               loading={loading}
               updating={updating}
               pointerEvents={'none'}

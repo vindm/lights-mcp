@@ -23,6 +23,7 @@ export default function AdminWorkspaces() {
   const [userSub, setUserSub] = useState<string>();
   const [redirecting, setRedirecting] = useState(Boolean(workspace));
   const [filter, setFilter] = useState<string | null>(null);
+  const [displayedItemsCount, setDisplayedItemsCount] = useState(100);
 
   useEffect(() => {
     fetchAuthSession().then((session) => {
@@ -30,16 +31,33 @@ export default function AdminWorkspaces() {
     });
   }, []);
 
-  const menuItems = useMemo(
-    () =>
-      [
-        ...(data?.map((it) => ({
+  useEffect(() => {
+    setDisplayedItemsCount(100);
+  }, [data, filter]);
+
+  const filteredItems = useMemo(() => {
+    const uniqueItems = new Map();
+
+    data?.forEach((it) => {
+      if (!uniqueItems.has(it.id)) {
+        uniqueItems.set(it.id, {
           id: it.id,
           label: it.name,
           icon: <AvatarInitials name={it?.name} picture={it.logo} className='bg-gray-400' />
-        })) || [])
-      ].filter((item) => item && (!filter || matchMenuItem(`${item.id} ${item.label}`, filter))),
-    [data, filter]
+        });
+      }
+    });
+
+    return [...uniqueItems.values()].filter(
+      (item) => !filter || matchMenuItem(`${item.id} ${item.label}`, filter)
+    );
+  }, [data, filter]);
+
+  const totalItemsCount = filteredItems.length;
+
+  const menuItems = useMemo(
+    () => filteredItems.slice(0, displayedItemsCount),
+    [filteredItems, displayedItemsCount]
   );
 
   function onSelectChange(selection: Set<string>) {
@@ -52,6 +70,13 @@ export default function AdminWorkspaces() {
     }
   }
 
+  function handleScroll(event: React.UIEvent<HTMLDivElement>) {
+    const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
+    if (scrollTop + clientHeight >= scrollHeight - 5 && displayedItemsCount < totalItemsCount) {
+      setDisplayedItemsCount((prevCount) => Math.min(prevCount + 100, totalItemsCount));
+    }
+  }
+
   if (redirecting) {
     return <Navigate to='/' />;
   }
@@ -61,14 +86,14 @@ export default function AdminWorkspaces() {
       <div className={'flex flex-col gap-2 mb-2'}>
         User id: {userSub}
         <TextInput
-          size={'small'}
+          size={'xs'}
           icon={MagnifyingGlassIcon}
           placeholder={'search by name or ID'}
           value={filter || ''}
           onChange={(e) => setFilter(e.target.value)}
         />
       </div>
-      <div className={'relative'}>
+      <div className={'relative min-h-20'}>
         <LoaderOverlay isLoading={isLoading || redirecting} />
         {!isLoading && (
           <ListBox
@@ -80,14 +105,17 @@ export default function AdminWorkspaces() {
             )}
             selectionMode='single'
             onSelectionChange={onSelectChange}
+            onScroll={handleScroll}
           >
-            {menuItems.map((item, index) => (
+            {menuItems.map((item) => (
               <Button
                 component={ListBoxItem}
                 id={item.id}
                 key={item.id}
-                className={'hover:bg-neutral-5 w-full block px-2 py-2 text-sm flex gap-x-3 rounded'}
+                className={'hover:bg-neutral-5 w-full px-2 py-2 text-sm flex gap-x-3 rounded'}
                 icon={item.icon}
+                textValue={item.label}
+                aria-label={item.label}
               >
                 {item.label}
               </Button>

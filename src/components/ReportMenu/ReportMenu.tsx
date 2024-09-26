@@ -19,7 +19,7 @@ import { ContentItemTreeItem } from '../../types/ContentItemTreeItem';
 
 export default function ReportMenu(props) {
   const [workspace] = useWorkspace();
-  const { adAccountsCount = workspace?.adsAccount.length } = props;
+  const { adAccountsCount = workspace?.adsAccount?.length } = props;
 
   const navigate = useRouter();
   const pathname = usePathname();
