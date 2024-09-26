@@ -8,13 +8,13 @@ import { addAccounts } from '../utils/enum/addAccounts';
 import { addFilterConditions } from '../utils/enum/addFilterConditions';
 import { addFilterType } from '../utils/enum/addFilterType';
 import { buttons } from '../utils/enum/buttons';
+import { dateRange } from '../utils/enum/dateRange';
 import { errors } from '../utils/enum/errors';
 import { labels } from '../utils/enum/labels';
 import { loadingSpinnerValues } from '../utils/enum/loadingSpinnerValues';
 import { reportFilterValues } from '../utils/enum/reportFilterValues';
 import { reportPipes } from '../utils/enum/reportPipes';
 import { Logger } from '../utils/logger';
-import { dateRange } from '../utils/enum/dateRange';
 
 const specName = 'Reports Tests';
 const UserShouldBeAbleToCreatePublishAndDeleteReport =
@@ -51,18 +51,17 @@ test.describe('Reports Tests', () => {
   test.afterEach(async ({ page }) => {
     Logger.log(`Starting cleanup process in afterEach hook`);
     await page.goto(config.previewURL);
-    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     for (const reportName of reportsArray) {
-      if (await reportsSteps.checkIfRepostIsDisplayedInTable(reportName)){
+      if (await reportsSteps.checkIfRepostIsDisplayedInTable(reportName)) {
         await reportsSteps.deleteReport(reportName);
-        await reportsSteps.checkIfRepostIsDisplayedInTable(reportName, false)
+        await reportsSteps.checkIfRepostIsDisplayedInTable(reportName, false);
       }
       reportsArray.splice(reportsArray.indexOf(reportName));
-    };
+    }
     await reportsSteps.deleteUntitledReports();
-    if (config.cleanUpAllReports){
+    if (config.cleanUpAllReports) {
       await reportsSteps.deleteReportsCreatedByScenarios();
     }
     Logger.log(`Cleanup process completed in afterEach hook`);
@@ -95,8 +94,7 @@ test.describe('Reports Tests', () => {
     await reportsSteps.reportNameInputFieldShouldBeDisplayed();
     await reportsSteps.editReportNameAndDescription(
       devReportsPublishUser.reportName,
-      devReportsPublishUser.reportDescription,
-      reportsArray
+      devReportsPublishUser.reportDescription
     );
     const reportUrl = await reportsSteps.SwitchReportToPublicAndReturnLink();
     await reportsSteps.goToUrl(reportUrl);
@@ -166,7 +164,10 @@ test.describe('Reports Tests', () => {
     );
     await reportsSteps.selectAdAccount(addAccounts.SupersideBySuperside);
     await reportsSteps.selectAddAccountDropdownShouldHaveValue(addAccounts.SupersideBySuperside);
-    await reportsSteps.selectDateRange(dateRange.Sunday_July_14_2024, dateRange.Saturday_July_20_2024);
+    await reportsSteps.selectDateRange(
+      dateRange.Sunday_July_14_2024,
+      dateRange.Saturday_July_20_2024
+    );
     await reportsSteps.verifyPipesCount({
       [reportPipes.reach]: 10,
       [reportPipes.clicks]: 10,
@@ -230,7 +231,10 @@ test.describe('Reports Tests', () => {
     );
     await reportsSteps.selectAdAccount(addAccounts.SupersideBySuperside);
     await reportsSteps.selectAddAccountDropdownShouldHaveValue(addAccounts.SupersideBySuperside);
-    await reportsSteps.selectDateRange(dateRange.Sunday_July_14_2024, dateRange.Saturday_July_20_2024);
+    await reportsSteps.selectDateRange(
+      dateRange.Sunday_July_14_2024,
+      dateRange.Saturday_July_20_2024
+    );
     await reportsSteps.verifyPipesCount({
       [reportPipes.reach]: 10,
       [reportPipes.clicks]: 10,
