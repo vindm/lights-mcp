@@ -37,6 +37,7 @@ export const useAdBreakdownResultInfiniteScroll = (
     requestData,
     targetRef
   } = props;
+  // const isInView = useInView(targetRef);
 
   const { data: paginationMeta } = usePaginationMetaQuery({
     isPublic,
@@ -67,6 +68,14 @@ export const useAdBreakdownResultInfiniteScroll = (
     onIntersect: !isFetching ? fetchNextPage : undefined,
     enabled
   });
+
+  // TODO: Not working using useInView hook, temporarily using useObserver hook
+  // useEffect(() => {
+  //   console.log('isInView', isInView);
+  //   if (isInView && !isFetching && hasNextPage) {
+  //     fetchNextPage();
+  //   }
+  // }, [isInView]);
 
   return {
     data,

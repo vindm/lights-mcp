@@ -2,7 +2,6 @@
 
 import { datadogRum } from '@datadog/browser-rum';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { FlagProvider, type IMutableContext, type IToggle } from '@unleash/nextjs';
 import { Amplify } from 'aws-amplify';
 import React from 'react';
@@ -63,7 +62,6 @@ export default function Providers(props: {
             </UserflowProvider>
           </AnalyticsProvider>
         </SessionProvider>
-        <ReactQueryDevtools initialIsOpen={process.env.NODE_ENV === 'development'} />
       </QueryClientProvider>
     </FlagProvider>
   );

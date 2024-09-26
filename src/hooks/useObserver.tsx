@@ -17,15 +17,11 @@ export const useObserver = (props: useObserverProps) => {
 
   useEffect(() => {
     if (enabled && ref.current) {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          if (entries[0].isIntersecting) {
-            console.log('Called');
-            onIntersect?.();
-          }
+      const observer = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting) {
+          onIntersect?.();
         }
-        // { threshold: 1 }
-      );
+      });
 
       if (ref.current) {
         observer.observe(ref.current);
