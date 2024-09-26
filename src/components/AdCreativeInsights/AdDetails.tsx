@@ -1,4 +1,3 @@
-import { CubeIcon, SparklesIcon } from '@heroicons/react/24/outline';
 import React, { useMemo } from 'react';
 import { classNames } from '#/packages/ui';
 import { AssetTypeBadge } from '#/src/components/AdBreakdown/AssetTypeBadge';
@@ -11,6 +10,7 @@ import {
 import { CREATIVE_MODEL_FIELDS } from '#/src/constants/modelFields';
 import { PLATFORM_DECL } from '#/src/constants/Platform';
 import { createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
+import { getDimensionGroupName } from '#/src/hooks/ModelField/useDimensionsOptions';
 import { useGroupedDimensionModelFields } from '#/src/hooks/ModelField/useGroupedDimensionModelFields';
 import { useModelFields } from '#/src/hooks/useModelFields';
 import { useSimpleAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
@@ -47,11 +47,9 @@ export const AdDetails: React.FC<{
     (groupName) => ({
       id: groupName,
       title:
-        {
-          [ModelFieldGroupName.CHANNEL_DIMENSION]: PLATFORM_DECL[model.adsAccount?.type].name,
-          [ModelFieldGroupName.AI_DIMENSION]: 'AI-generated',
-          [ModelFieldGroupName.CUSTOM_DIMENSION]: 'Custom dimensions'
-        }[groupName] || groupName,
+        groupName === ModelFieldGroupName.CUSTOM_DIMENSION
+          ? `${ModelFieldGroupName.CUSTOM_DIMENSION} dimensions`
+          : getDimensionGroupName(groupName, model.adsAccount?.type),
       icon: getIconByGroupName(groupName, model.adsAccount?.type),
       items: customSort(
         dimensionsByGroups[groupName] as ModelField['groupName'][],

@@ -1,12 +1,22 @@
 import { useMemo } from 'react';
 import type { SelectProps } from '#/packages/ui';
-import { AD_ID_BY_PLATFORM } from '#/src/constants/Platform';
+import { AD_ID_BY_PLATFORM, PLATFORM_DECL } from '#/src/constants/Platform';
 import { useGroupedDimensionModelFields } from '#/src/hooks/ModelField/useGroupedDimensionModelFields';
 import { useModelFields } from '#/src/hooks/useModelFields';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import { Breakdown } from '#/src/types/Breakdown';
-import { ModelField } from '#/src/types/ModelField';
+import { ModelField, ModelFieldGroupName } from '#/src/types/ModelField';
 import { isAIDimension } from '#/src/utils/model-fields';
+
+export const getDimensionGroupName = (groupName, adsAccountType) => {
+  return (
+    {
+      [ModelFieldGroupName.CHANNEL_DIMENSION]: PLATFORM_DECL[adsAccountType]?.name,
+      [ModelFieldGroupName.AI_DIMENSION]: 'AI-generated',
+      [ModelFieldGroupName.CUSTOM_DIMENSION]: 'Custom'
+    }[groupName] || groupName
+  );
+};
 
 export const useDimensionsOptions = (props: {
   withAdId?: boolean;
@@ -32,8 +42,8 @@ export const useDimensionsOptions = (props: {
         .map((field) => ({
           value: field.propertyName,
           label: isAIDimension(field) ? field.name.replace('[AI] ', '') : field.name,
+          group: getDimensionGroupName(field.groupName, adsAccountType),
           tooltip: field.description,
-          group: `${field.groupName} dimensions`,
           collapsible: true
         })),
     [modelFieldsMap, dimensionsByGroups]

@@ -39,7 +39,7 @@ export const AdMetrics: React.FC<{
   const finalGroups = (Object.keys(measurementsByGroups) as ModelFieldGroupName[]).map(
     (groupName) => ({
       id: groupName,
-      title: groupName,
+      title: groupName?.replace(' metrics', ''),
       items: customSort(
         measurementsByGroups[groupName] as ModelField['groupName'][],
         null,
