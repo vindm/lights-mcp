@@ -3,6 +3,7 @@ import React, { ChangeEvent, forwardRef, useMemo, useState } from 'react';
 import { SelectLabel } from './SelectLabel';
 import type { SelectOption } from './types';
 import { useSelectItems } from './useSelectItems';
+import { classNames } from '../../utils';
 import {
   Dropdown,
   DropdownMenu,
@@ -33,6 +34,7 @@ export interface SelectProps extends Omit<DropdownProps, 'children' | 'label'> {
   onFilterChange?: (value: string) => void;
   MenuSectionHeaderComponent?: DropdownMenuProps['MenuSectionHeaderComponent'];
   innerMenuEndRef?: React.RefObject<HTMLDivElement>;
+  dropdownMenuClassName?: string;
 }
 
 export const Select: React.FC<
@@ -57,6 +59,7 @@ export const Select: React.FC<
     onOpenChange,
     onFilterChange: onFilterChangeProp,
     innerMenuEndRef,
+    dropdownMenuClassName,
     ...rest
   } = props;
 
@@ -129,7 +132,7 @@ export const Select: React.FC<
       ) : null}
 
       <DropdownMenu
-        className={'max-h-[auto]'}
+        className={classNames('max-h-[auto]', dropdownMenuClassName)}
         emptyList={emptyList}
         selectionMode={multiple ? 'multiple' : 'single'}
         selectedKeys={selectedKeys}

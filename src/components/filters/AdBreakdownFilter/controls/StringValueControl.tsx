@@ -18,7 +18,11 @@ import { getAdBreakdownResultQueryKey } from '#/src/queries/useAdBreakdownResult
 import { getAdBreakdownResultQueryKeyByPublicKey } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKeyByPublicKey';
 import { getAdBreakdownResultQueryUrl } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryUrl';
 import { getAdBreakdownResultQueryUrlByPublicKey } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryUrlByPublicKey';
-import { AdBreakdownSpecsColumn, AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
+import {
+  AdBreakdownModel,
+  AdBreakdownSpecsColumn,
+  AdBreakdownSpecsFilter
+} from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 import { LOGICAL_OPERATOR, STRING_COMPARISON } from '../enums';
 
@@ -30,10 +34,10 @@ export const StringValueControl: React.FC<StringValueControlProps> = forwardRef(
 
 export const AutoCompleteStringValueControl: React.FC<
   Omit<SelectProps, 'options'> & {
-    propertyName: string;
+    propertyName: AdBreakdownSpecsColumn['propertyName'];
     publicMode?: boolean;
-    reportId: string;
-    operator: string;
+    reportId: AdBreakdownModel['id'];
+    operator: AdBreakdownSpecsFilter['operator'];
     onOpenChange?: (isOpen: boolean) => void;
   }
 > = (props) => {
@@ -132,7 +136,7 @@ export const AutoCompleteStringValueControl: React.FC<
         .map((group) =>
           group.result.map((item) => {
             return {
-              label: item[propertyName] ? truncateText(item[propertyName], 50) : 'No value',
+              label: item[propertyName],
               value: item[propertyName],
               tooltip: item[propertyName]
             };
@@ -147,6 +151,7 @@ export const AutoCompleteStringValueControl: React.FC<
       buttonProps={{
         ['data-testid']: 'select-filter-value-dropdown'
       }}
+      dropdownMenuClassName='max-w-[300px]'
       isLoading={isFetching}
       multiple={isMultiple}
       withSearch
