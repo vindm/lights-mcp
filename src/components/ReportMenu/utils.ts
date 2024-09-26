@@ -117,10 +117,17 @@ export const mapToTree = (
   pathname: string,
   contentItems: ContentItem[]
 ): NodeModel<ContentItemTreeItem>[] => {
+  const childrenPassed = new Set();
   const processNode = (
     parentId: string | null,
     node: ContentItem
   ): NodeModel<ContentItemTreeItem>[] => {
+    if (childrenPassed.has(node.id)) {
+      return [];
+    }
+
+    childrenPassed.add(node.id);
+
     const treeItem = toTreeItem(props, pathname, node);
     const { index, isFolder, children, data } = treeItem;
 

@@ -9,7 +9,11 @@ const nextConfig = {
     ignoreDuringBuilds: true
   },
   images: {
-    domains: ['storage.superads.ai', 'superads-etl-prod.s3-accelerate.amazonaws.com']
+    domains: [
+      'storage.superads.ai',
+      'superads-etl-prod.s3-accelerate.amazonaws.com',
+      'files.superads.ai'
+    ]
   },
   logging: {
     fetches: {
