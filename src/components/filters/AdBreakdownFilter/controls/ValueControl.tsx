@@ -8,12 +8,12 @@ import { Breakdown } from '#/src/types/Breakdown';
 import { FieldRenderFormat } from '#/src/types/ModelField';
 import { NUMERIC_FORMATS } from '#/src/utils/format/types';
 import { FacebookPageControl } from './FacebookPageControl';
-import { AutoCompleteStringValueControl } from './StringValueControl';
+import { AutoCompleteStringValueControl, StringValueControl } from './StringValueControl';
 
 export type ValueControllerProps = Omit<ControllerProps, 'render'> & {
   propertyName: string;
   adsAccountId?: string;
-  contentItemId: string;
+  contentItemId?: string;
   onOpenChange?: (isOpen: boolean) => void;
   operator: string;
   'data-testid'?: string;
@@ -39,7 +39,7 @@ export const ValueController = (props: ValueControllerProps) => {
           <FacebookPageControl adsAccountId={adsAccountId} {...rest} {...field} />
         ) : NUMERIC_FORMATS.includes(format) ? (
           <NumericValueControl format={format} currency={currency} {...rest} {...field} />
-        ) : (
+        ) : contentItemId ? (
           <AutoCompleteStringValueControl
             data-testid={rest['data-testid']}
             reportId={contentItemId}
@@ -48,6 +48,8 @@ export const ValueController = (props: ValueControllerProps) => {
             operator={operator}
             {...field}
           />
+        ) : (
+          <StringValueControl data-testid={rest['data-testid']} {...field} />
         )
       }
     />

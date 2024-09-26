@@ -16,7 +16,7 @@ export const AdBreakdownFilterCondition: React.FC<{
   adsAccountId?: AdsAccount['id'];
   value: string;
   index: number;
-  contentItemId: string;
+  contentItemId?: string;
   control: any;
   watch: any;
   removeCondition: (index: number) => void;
