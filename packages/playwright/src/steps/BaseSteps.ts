@@ -6,6 +6,7 @@ import { EmailHelper } from '../utils/emailHelper';
 import { buttons } from '../utils/enum/buttons';
 import { loadingSpinnerValues } from '../utils/enum/loadingSpinnerValues';
 import { statuses } from '../utils/enum/statuses';
+import { forceWaitFor } from '../utils/forceWaitFor';
 import { Logger } from '../utils/logger';
 
 export class BaseSteps {
@@ -362,7 +363,6 @@ export class BaseSteps {
     if (currentUrl.startsWith(config.prodUrl)) {
       const newUrl = currentUrl.replace(config.prodUrl, config.previewURL);
       Logger.log(`\tReplacing URL '${config.prodUrl}' with '${config.previewURL}'`);
-      Logger.log(`\tNew url is '${newUrl}'`);
       await this.page.goto(newUrl);
     } else {
       Logger.log(`\tCurrent URL is correct`);
@@ -401,7 +401,7 @@ export class BaseSteps {
   async goToUrl(url: string) {
     if (url.includes('https://localhost:3000/')) {
       url = url.replace('https://localhost:3000/', `${config.previewURL}`);
-      Logger.log(`Update url to ${url}`);
+      Logger.log(`\tUpdate url to ${url}`);
     }
     Logger.log(`Navigating to URL '${url}'`);
     await this.page.goto(url);
@@ -426,28 +426,22 @@ export class BaseSteps {
     Logger.log(
       `Waiting for the number of elements found by locator '${locator}' to be equal to ${expectedCount}`
     );
-
     const interval = 500;
     let timeWaited = 0;
     let count = 0;
-
     while (timeWaited < config.defaultNavigationTimeout) {
       const elements = this.page.locator(locator);
-
       count = await elements.count();
-
       if (count === expectedCount) {
         Logger.log(`Found ${count} elements as expected.`);
         return;
       }
-
       Logger.log(
         `Found ${count} elements, expected ${expectedCount}. Waiting for ${interval}ms before retrying...`
       );
       await new Promise((resolve) => setTimeout(resolve, interval));
       timeWaited += interval;
     }
-
     throw new Error(
       `Expected ${expectedCount} elements but found ${count} within ${config.defaultNavigationTimeout / 1000} seconds.`
     );
@@ -462,7 +456,6 @@ export class BaseSteps {
 
   async enhancedClick(locator: Locator | string): Promise<void> {
     let stringLocator: string;
-
     if (typeof locator === 'string') {
       stringLocator = await this.getLocatorFromCssSelector(locator);
     } else {
@@ -528,6 +521,13 @@ export class BaseSteps {
   }
 
   // static methods
+
+  static async forceWaitFor(
+    callback: { (): Promise<boolean>; (): Promise<boolean> },
+    opts?: undefined
+  ) {
+    return forceWaitFor(callback, opts || {});
+  }
 
   static async waitForMiliseconds(duration: number) {
     await new Promise((resolve) => setTimeout(resolve, duration));

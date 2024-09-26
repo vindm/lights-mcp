@@ -1,13 +1,13 @@
-import { ElementHandle, expect, Page } from '@playwright/test';
+import { ElementHandle, Page } from '@playwright/test';
 import { BaseSteps } from './BaseSteps';
 import { ReportsPage } from '../pages/ReportsPage';
 import { config } from '../utils/config';
-import { buttons } from '../utils/enum/buttons';
 import { addFilterConditions } from '../utils/enum/addFilterConditions';
 import { addFilterType } from '../utils/enum/addFilterType';
-import { Logger } from '../utils/logger';
+import { buttons } from '../utils/enum/buttons';
 import { loadingSpinnerValues } from '../utils/enum/loadingSpinnerValues';
 import { messages } from '../utils/enum/messages';
+import { Logger } from '../utils/logger';
 
 export class ReportsSteps extends BaseSteps {
   private reportsPage: ReportsPage;
@@ -19,7 +19,11 @@ export class ReportsSteps extends BaseSteps {
 
   // interractions
 
-  async editReportNameAndDescription(newName: string, newDescription: string, reportsArray: string[]) {
+  async editReportNameAndDescription(
+    newName: string,
+    newDescription: string,
+    reportsArray?: string[]
+  ) {
     Logger.log(`Editing report name to '${newName}' and description to '${newDescription}'`);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await BaseSteps.waitForMiliseconds(300);
@@ -28,11 +32,11 @@ export class ReportsSteps extends BaseSteps {
     await this.page.fill(this.reportsPage.reportDescriptionInputFieldLocator, newDescription);
     await BaseSteps.waitForMiliseconds(300);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
-    return reportsArray.push(newName);
+    return reportsArray ? reportsArray.push(newName) : null;
   }
 
   async getPublishedReportUrl(): Promise<string> {
-    Logger.log("Getting the published report URL");
+    Logger.log('Getting the published report URL');
     const attributeValue = await this.page
       .locator(this.reportsPage.publishedReportURLLocator)
       .getAttribute('value');
@@ -60,10 +64,12 @@ export class ReportsSteps extends BaseSteps {
       .click();
     await this.clickOnUIButton(buttons.Delete);
     await this.clickOnUIButton(buttons.Delete);
-    if (reportName.includes('Untitled')){
+    if (reportName.includes('Untitled')) {
       await BaseSteps.waitForMiliseconds(3000);
     } else {
-      const locator = this.page.locator(await this.reportsPage.getReportInTableLocatorByName(reportName));
+      const locator = this.page.locator(
+        await this.reportsPage.getReportInTableLocatorByName(reportName)
+      );
       await locator.waitFor({ state: 'hidden', timeout: config.defaultActionTimeout });
     }
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
@@ -71,9 +77,13 @@ export class ReportsSteps extends BaseSteps {
 
   async getArraytOfReportsInTable(): Promise<ElementHandle[]> {
     Logger.log(`Fetching reports from the table`);
-    Logger.log(`\nFound ${await this.page.locator(await this.reportsPage.getReportInTableLocator()).count()} reports`);
+    Logger.log(
+      `\nFound ${await this.page.locator(await this.reportsPage.getReportInTableLocator()).count()} reports`
+    );
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
-    return await this.page.locator(await this.reportsPage.getReportInTableLocator()).elementHandles();
+    return await this.page
+      .locator(await this.reportsPage.getReportInTableLocator())
+      .elementHandles();
   }
 
   async deleteReportsCreatedByScenarios(): Promise<void> {
@@ -87,7 +97,7 @@ export class ReportsSteps extends BaseSteps {
         Logger.log(`\nDeleting report with with matching name '${reportText}'`);
         try {
           await this.deleteReport(reportText);
-        } catch(error){
+        } catch (error) {
           Logger.log(`\n\nUnable to delete ${reportText}`);
         }
       }
@@ -105,7 +115,7 @@ export class ReportsSteps extends BaseSteps {
         Logger.log(`\nDeleting report with with matching name '${reportText}'`);
         try {
           await this.deleteReport(reportText);
-        } catch(error){
+        } catch (error) {
           Logger.log(`\n\nUnable to delete ${reportText}`);
         }
       }
@@ -113,22 +123,28 @@ export class ReportsSteps extends BaseSteps {
   }
 
   async addFilter(filterType: string, filterCondition: string, filterValue: string) {
-    Logger.log(`Adding filter with type '${filterType}', condition '${filterCondition}', and value '${filterValue}'`);
+    Logger.log(
+      `Adding filter with type '${filterType}', condition '${filterCondition}', and value '${filterValue}'`
+    );
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
     await BaseSteps.waitForMiliseconds(300);
     await this.clickOnUIButton(buttons.AddFilter);
     await BaseSteps.waitForMiliseconds(300);
     if (filterType !== addFilterType.Default) {
       const filterTypeLocator = await this.reportsPage.getDropdownItemLocatorByName(filterType);
-      await this.page.locator(this.reportsPage.selectFilterTypeLocator)
-        .hover();
-      await this.page.locator(this.reportsPage.selectFilterTypeLocator)
-        .click();
+      await this.page.locator(this.reportsPage.selectFilterTypeLocator).hover();
+      await this.page.locator(this.reportsPage.selectFilterTypeLocator).click();
       await BaseSteps.waitForMiliseconds(300);
       // await this.page.click(filterTypeLocator, { force: true });
       // todo: replace this
       await this.page.evaluate((xpath) => {
-        const result = document.evaluate(xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
+        const result = document.evaluate(
+          xpath,
+          document,
+          null,
+          XPathResult.FIRST_ORDERED_NODE_TYPE,
+          null
+        );
         const element = result.singleNodeValue as HTMLElement;
         if (element) {
           element.click();
@@ -141,16 +157,21 @@ export class ReportsSteps extends BaseSteps {
       await BaseSteps.waitForMiliseconds(300);
     }
     if (filterCondition !== addFilterConditions.Default) {
-      const filterConditionLocator = await this.reportsPage.getDropdownItemLocatorByName(filterCondition);
-      await this.page.locator(this.reportsPage.selectFilterConditionDroprownLocator)
-        .hover();
-      await this.page.locator(this.reportsPage.selectFilterConditionDroprownLocator)
-        .click();
+      const filterConditionLocator =
+        await this.reportsPage.getDropdownItemLocatorByName(filterCondition);
+      await this.page.locator(this.reportsPage.selectFilterConditionDroprownLocator).hover();
+      await this.page.locator(this.reportsPage.selectFilterConditionDroprownLocator).click();
       await BaseSteps.waitForMiliseconds(300);
       // await this.page.click(filterConditionLocator, { force: true });
       // todo: replace this
       await this.page.evaluate((xpath) => {
-        const result = document.evaluate(xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
+        const result = document.evaluate(
+          xpath,
+          document,
+          null,
+          XPathResult.FIRST_ORDERED_NODE_TYPE,
+          null
+        );
         const element = result.singleNodeValue as HTMLElement;
         if (element) {
           element.click();
@@ -171,14 +192,26 @@ export class ReportsSteps extends BaseSteps {
   }
 
   async deleteFilter(filterType: string, filterCondition: string, filterValue: string) {
-    Logger.log(`Deleting filter with type '${filterType}', condition '${filterCondition}', and value '${filterValue}'`);
+    Logger.log(
+      `Deleting filter with type '${filterType}', condition '${filterCondition}', and value '${filterValue}'`
+    );
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
     await BaseSteps.waitForMiliseconds(300);
-    const deleteButtonLocator = await this.reportsPage.getDeleteFilterButtonLocatorByValue(filterType, filterCondition, filterValue);
+    const deleteButtonLocator = await this.reportsPage.getDeleteFilterButtonLocatorByValue(
+      filterType,
+      filterCondition,
+      filterValue
+    );
     // await this.page.click(deleteButtonLocator, { force: true });
     // todo: replace this
     await this.page.evaluate((xpath) => {
-      const result = document.evaluate(xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
+      const result = document.evaluate(
+        xpath,
+        document,
+        null,
+        XPathResult.FIRST_ORDERED_NODE_TYPE,
+        null
+      );
       const element = result.singleNodeValue as HTMLElement;
       if (element) {
         element.click();
@@ -204,7 +237,13 @@ export class ReportsSteps extends BaseSteps {
     // await this.page.click(accountItemLocator, { force: true });
     // todo: replace this
     await this.page.evaluate((xpath) => {
-      const result = document.evaluate(xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
+      const result = document.evaluate(
+        xpath,
+        document,
+        null,
+        XPathResult.FIRST_ORDERED_NODE_TYPE,
+        null
+      );
       const element = result.singleNodeValue as HTMLElement;
       if (element) {
         element.click();
@@ -222,14 +261,16 @@ export class ReportsSteps extends BaseSteps {
     Logger.log(`Switch active report to public`);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
     await this.clickOnUIButton(buttons.ShareReport);
-    const currentPrivacySetting = await this.page.textContent(this.reportsPage.changeReportPrivacyButtonLocator);
+    const currentPrivacySetting = await this.page.textContent(
+      this.reportsPage.changeReportPrivacyButtonLocator
+    );
     if (currentPrivacySetting !== `${messages.Public}`) {
-        await this.page.click(this.reportsPage.changeReportPrivacyButtonLocator);
-        await this.page.click(this.reportsPage.switchReportToPublicButtonLocator);
+      await this.page.click(this.reportsPage.changeReportPrivacyButtonLocator);
+      await this.page.click(this.reportsPage.switchReportToPublicButtonLocator);
     }
     await this.UIElementShouldBeDisplayed(buttons.CopyLink);
     await BaseSteps.waitForMiliseconds(1000);
-    if (!(await this.page.isVisible(await this.basePage.getUiButtonLocator(buttons.CopyLink)))){
+    if (!(await this.page.isVisible(await this.basePage.getUiButtonLocator(buttons.CopyLink)))) {
       await this.clickOnUIButton(buttons.ShareReport);
     }
     await this.UIElementShouldBeDisplayed(messages.Public);
@@ -245,14 +286,16 @@ export class ReportsSteps extends BaseSteps {
     Logger.log(`Switch active report to public`);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
     await this.clickOnUIButton(buttons.ShareReport);
-    const currentPrivacySetting = await this.page.textContent(this.reportsPage.changeReportPrivacyButtonLocator);
+    const currentPrivacySetting = await this.page.textContent(
+      this.reportsPage.changeReportPrivacyButtonLocator
+    );
     if (currentPrivacySetting !== `${messages.Private}`) {
-        await this.page.click(this.reportsPage.changeReportPrivacyButtonLocator);
-        await this.page.click(this.reportsPage.switchReportToPrivateButtonLocator);
+      await this.page.click(this.reportsPage.changeReportPrivacyButtonLocator);
+      await this.page.click(this.reportsPage.switchReportToPrivateButtonLocator);
     }
     await this.UIElementShouldBeDisplayed(buttons.CopyLink);
     await BaseSteps.waitForMiliseconds(300);
-    if (!(await this.page.isVisible(await this.basePage.getUiButtonLocator(buttons.CopyLink)))){
+    if (!(await this.page.isVisible(await this.basePage.getUiButtonLocator(buttons.CopyLink)))) {
       await this.clickOnUIButton(buttons.ShareReport);
     }
     await this.UIElementShouldBeDisplayed(messages.Private);
@@ -262,12 +305,13 @@ export class ReportsSteps extends BaseSteps {
     return copiedLink;
   }
 
-
   async deleteReportsWithNamePattern(patterns: string[]) {
     for (const pattern of patterns) {
-      const reportLocators = this.page.locator(await this.reportsPage.getReportInTableLocatorByName(pattern));
+      const reportLocators = this.page.locator(
+        await this.reportsPage.getReportInTableLocatorByName(pattern)
+      );
       const reportCount = await reportLocators.count();
-      
+
       for (let i = 0; i < reportCount; i++) {
         const reportName = await reportLocators.nth(i).textContent();
         if (reportName) {
@@ -278,7 +322,9 @@ export class ReportsSteps extends BaseSteps {
   }
 
   async waitForReportToDisappear(reportName: string) {
-    const reportLocator = this.page.locator(await this.reportsPage.getReportInTableLocatorByName(reportName));
+    const reportLocator = this.page.locator(
+      await this.reportsPage.getReportInTableLocatorByName(reportName)
+    );
     await reportLocator.waitFor({ state: 'detached', timeout: config.defaultActionTimeout });
   }
 
@@ -292,8 +338,12 @@ export class ReportsSteps extends BaseSteps {
     await this.page.locator(dropdownLocator).click();
     await BaseSteps.waitForMiliseconds(300);
 
-    while (shouldScroll){
-      if (await this.page.locator(await this.reportsPage.getDayOnDatepickerByDate(startDate)).isHidden()){
+    while (shouldScroll) {
+      if (
+        await this.page
+          .locator(await this.reportsPage.getDayOnDatepickerByDate(startDate))
+          .isHidden()
+      ) {
         await this.page.click(this.reportsPage.datepickerPreviousButtonLocator);
         await BaseSteps.waitForMiliseconds(300);
       } else {
@@ -306,102 +356,106 @@ export class ReportsSteps extends BaseSteps {
     await BaseSteps.waitForMiliseconds(300);
   }
 
-  // verifications
-
   async reportNameInputFieldShouldBeDisplayed(displayed = true) {
     Logger.log(`Checking if report name input field should be displayed: ${displayed}`);
-    const timeout = config.defaultActionTimeout;
-    const delay = 500; // 0.5 seconds
-    const locator = this.reportsPage.reportNameInputFieldLocator;
-    for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
-      const isVisible = await this.page.isVisible(locator);
-      if (isVisible === displayed) {
-        return;
-      }
-      await new Promise(resolve => setTimeout(resolve, delay));
+    try {
+      await BaseSteps.forceWaitFor(
+        async () =>
+          (await this.page.isVisible(this.reportsPage.reportNameInputFieldLocator)) === displayed
+      );
+    } catch (error) {
+      throw new Error(
+        `${error}\n\tExpected report name input field to be ${displayed ? 'visible' : 'hidden'}`
+      );
     }
-    throw new Error(`Expected report name input field to be ${displayed ? 'visible' : 'hidden'} within ${timeout / 1000} seconds`);
   }
 
   async reportShouldBeDisplayedInTable(reportName: string, displayed = true) {
-    Logger.log(`Checking if report with name '${reportName}' should be displayed in table: ${displayed}`);
+    Logger.log(
+      `Checking if report with name '${reportName}' should be displayed in table: ${displayed}`
+    );
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
-    const timeout = config.defaultActionTimeout;
-    const delay = 500; // 0.5 seconds
-    const locator = await this.reportsPage.getReportInTableLocatorByName(reportName);
-
-    for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
-      const isVisible = await this.page.isVisible(locator);
-
-      if (isVisible === displayed) {
-        return;
-      }
-      await new Promise(resolve => setTimeout(resolve, delay));
+    try {
+      await BaseSteps.forceWaitFor(
+        async () =>
+          (await this.page.isVisible(
+            await this.reportsPage.getReportInTableLocatorByName(reportName)
+          )) === displayed
+      );
+    } catch (error) {
+      throw new Error(
+        `${error}\n\tExpected report with name '${reportName}' to be ${displayed ? 'visible' : 'hidden'}`
+      );
     }
-
-    throw new Error(`Expected report with name '${reportName}' to be ${displayed ? 'visible' : 'hidden'} within ${timeout / 1000} seconds`);
   }
 
   async checkIfRepostIsDisplayedInTable(reportName: string, displayed = true) {
-    Logger.log(`Checking if report with name '${reportName}' should be displayed in table: ${displayed}`);
+    Logger.log(
+      `Checking if report with name '${reportName}' should be displayed in table: ${displayed}`
+    );
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
-    const timeout = config.defaultActionTimeout / 3;
-    const delay = 500; // 0.5 seconds
-    const locator = await this.reportsPage.getReportInTableLocatorByName(reportName);
-
-    for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
-      const isVisible = await this.page.locator(locator).isVisible();
-
-      if (isVisible === displayed) {
-        return true;
-      }
-      await new Promise(resolve => setTimeout(resolve, delay));
+    let isVisible = false;
+    try {
+      await BaseSteps.forceWaitFor(async () => {
+        isVisible =
+          (await this.page.isVisible(
+            await this.reportsPage.getReportInTableLocatorByName(reportName)
+          )) === displayed;
+        return isVisible;
+      });
+    } catch (error) {
+      Logger.log(`${error}`);
     }
-
-    return false;
+    return isVisible;
   }
 
   async selectAddAccountDropdownShouldHaveValue(accountName: string) {
     Logger.log(`Checking if add account dropdown should have value '${accountName}'`);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
-    const timeout = config.defaultNavigationTimeout;
-    const delay = 500;
-    for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
-      const actualAddAccount = await this.page.textContent(this.reportsPage.selectAdAccountDropdownLocator);
-
-      if (actualAddAccount === accountName) {
-        expect(actualAddAccount).toEqual(accountName);
-        return;
-      }
-      await new Promise(resolve => setTimeout(resolve, delay));
+    const locator = this.reportsPage.selectAdAccountDropdownLocator;
+    try {
+      await BaseSteps.forceWaitFor(
+        async () => (await this.page.textContent(locator)) === accountName
+      );
+    } catch (error) {
+      throw new Error(`${error}\n\tExpected account name '${accountName}' not found in dropdown`);
     }
-    throw new Error(`Expected account name '${accountName}' not found in dropdown within ${timeout / 1000} seconds`);
   }
 
-  async filterShouldBeDisplayed(filterType: string, filterCondition: string, filterValue: string, displayed = true) {
-    Logger.log(`Verifying filter with text '${filterType} ${filterCondition} ${filterValue}' should be displayed: ${displayed}`);
+  async filterShouldBeDisplayed(
+    filterType: string,
+    filterCondition: string,
+    filterValue: string,
+    displayed = true
+  ) {
+    Logger.log(
+      `Verifying filter with text '${filterType} ${filterCondition} ${filterValue}' should be displayed: ${displayed}`
+    );
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
-    const timeout = config.defaultActionTimeout;
-    const delay = 500;
-    const locator = await this.reportsPage.getFilterLocatorByValue(filterType, filterCondition, filterValue);
-
-    for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
-      const isVisible = await this.page.isVisible(locator);
-
-      if (isVisible === displayed) {
-        return;
-      }
-      await new Promise(resolve => setTimeout(resolve, delay));
+    const locator = await this.reportsPage.getFilterLocatorByValue(
+      filterType,
+      filterCondition,
+      filterValue
+    );
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
+    try {
+      await BaseSteps.forceWaitFor(async () => (await this.page.isVisible(locator)) === displayed);
+    } catch (error) {
+      throw new Error(
+        `${error}\n\tExpected filter with text '${filterType} ${filterCondition} ${filterValue}' to be ${displayed ? 'visible' : 'hidden'}`
+      );
     }
-    throw new Error(`Expected filter with text '${filterType} ${filterCondition} ${filterValue}' to be ${displayed ? 'visible' : 'hidden'} within ${timeout / 1000} seconds`);
   }
 
-  async verifyPipesCount(elements: Object) {   
+  async verifyPipesCount(elements: object) {
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
     for (const [pipeName, expectedCount] of Object.entries(elements)) {
       Logger.log(`Verifying count for pipes '${pipeName}' with expected count: ${expectedCount}`);
       try {
-        await this.waitForElementCount(await this.reportsPage.getReportPipeLocatorByName(pipeName), expectedCount);
+        await this.waitForElementCount(
+          await this.reportsPage.getReportPipeLocatorByName(pipeName),
+          expectedCount
+        );
       } catch (error) {
         Logger.log(`Verification failed for pipe '${pipeName}': ${error}`);
         throw error;

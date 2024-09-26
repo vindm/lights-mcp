@@ -14,26 +14,21 @@ export class UserFlowSteps extends BaseSteps {
   // interractions
   async clickOnUserflowButton(buttonName: string) {
     Logger.log(`Clicking on Iframe UI button '${buttonName}'`);
-    const timeout = config.defaultActionTimeout;
-    const delay = 500; // 0.5 seconds
     await BaseSteps.waitForMiliseconds(2000);
-    for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
-      const iframeLocator = this.page.frameLocator(this.basePage.userFlowPBubbleIframe);
-      const buttonLocator = await this.basePage.getUiButtonLocator(buttonName);
-      const locatorInIframe = iframeLocator.locator(buttonLocator);
-      if (await locatorInIframe.isVisible()) {
-        await locatorInIframe.click();
-        return;
-      }
-      Logger.log(
-        `Button with name '${buttonName}' was not visible on Iframe within ${timeout / 1000} seconds`
-      );
-      Logger.log(`'${buttonLocator}'`);
-      await new Promise((resolve) => setTimeout(resolve, delay));
+    try {
+      await BaseSteps.forceWaitFor(async () => {
+        const iframeLocator = this.page.frameLocator(this.basePage.userFlowPBubbleIframe);
+        const buttonLocator = await this.basePage.getUiButtonLocator(buttonName);
+        const locatorInIframe = iframeLocator.locator(buttonLocator);
+        const isVisible = await locatorInIframe.isVisible();
+        if (isVisible) {
+          await locatorInIframe.click();
+        }
+        return isVisible;
+      });
+    } catch (error) {
+      throw new Error(`${error}\n\tButton with name '${buttonName}' was not visible on Iframe`);
     }
-    throw new Error(
-      `Button with name '${buttonName}' was not visible within ${timeout / 1000} seconds`
-    );
   }
 
   // verifications
