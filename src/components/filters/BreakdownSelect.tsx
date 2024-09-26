@@ -39,7 +39,7 @@ export const BreakdownSelect = (
         const platform = platforms.get(adsAccountPlatform);
 
         return menuSectionHeaderComponentProps.group === ModelFieldGroupName.CHANNEL_DIMENSION ||
-          menuSectionHeaderComponentProps.group === 'Default dimensions' ? (
+          menuSectionHeaderComponentProps.group === platform?.name ? (
           <MenuSectionHeader
             {...menuSectionHeaderComponentProps}
             group={
@@ -56,7 +56,7 @@ export const BreakdownSelect = (
             group={
               <div className={'flex flex-1 items-center gap-x-2 w-full'}>
                 <div className={'flex-1'}>
-                  <span>{menuSectionHeaderComponentProps.group}</span>
+                  <span>{menuSectionHeaderComponentProps.group} dimensions</span>
                 </div>
                 <NavButton
                   size={'xs'}
@@ -77,14 +77,11 @@ export const BreakdownSelect = (
               </div>
             }
           />
-        ) : menuSectionHeaderComponentProps.group ===
-          `${ModelFieldGroupName.AI_DIMENSION} dimensions` ? (
+        ) : (
           <MenuSectionHeader
             {...menuSectionHeaderComponentProps}
-            group={'AI-generated dimensions'}
+            group={`${menuSectionHeaderComponentProps.group} dimensions`}
           />
-        ) : (
-          <MenuSectionHeader {...menuSectionHeaderComponentProps} />
         );
       }}
       {...rest}

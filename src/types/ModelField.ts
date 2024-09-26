@@ -20,9 +20,9 @@ export enum ModelFieldGroupName {
   Conversion = 'Conversion',
   Traffic = 'Traffic',
   Performance = 'Performance',
-  AI_DIMENSION = 'AI Dimension',
-  CHANNEL_DIMENSION = 'Channel Dimension',
-  CUSTOM_DIMENSION = 'Custom Dimension'
+  AI_DIMENSION = 'AI breakdown',
+  CHANNEL_DIMENSION = 'Default',
+  CUSTOM_DIMENSION = 'Custom'
 }
 
 export interface ModelField {

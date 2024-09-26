@@ -25,16 +25,18 @@ export const InsightsSection = (props) => {
         onClick={() => setExpanded((prev) => (prev === id ? null : id))}
       >
         <Skeleton active={loading}>
-          <div className={'flex gap-2 items-center '}>
-            {Icon && <Icon className={'w-4 h-4 text-gray-500'} />}
-            <h3
-              className={classNames(
-                'font-semibold text-sm',
-                expanded ? 'text-gray-800' : 'text-gray-600 group-hover:text-gray-900'
-              )}
-            >
-              {title}
-            </h3>
+          <div className={'flex flex-1 gap-2 items-center justify-between'}>
+            <div className={'flex flex-1 gap-2 items-center'}>
+              {Icon && <Icon className={'w-4 h-4 text-gray-500'} />}
+              <h3
+                className={classNames(
+                  'font-semibold text-sm',
+                  expanded ? 'text-gray-800' : 'text-gray-600 group-hover:text-gray-900'
+                )}
+              >
+                {title}
+              </h3>
+            </div>
             <ChevronDownIcon
               className={classNames(
                 'w-4 h-4 transition-all ease-in text-gray-400',
