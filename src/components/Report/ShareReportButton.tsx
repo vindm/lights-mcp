@@ -2,9 +2,9 @@
 import { GlobeAltIcon, LinkIcon, LockClosedIcon } from '@heroicons/react/24/outline';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
+import { useAnalytics } from '#/packages/analytics';
 import { Button, Dropdown, DropdownMenu } from '#/packages/ui';
 import { ButtonLoader } from '#/packages/ui/src/components/Button/ButtonLoader';
-import { useAnalytics } from '#/src/app/analytics';
 import environmentConfig from '#/src/config/environmentConfig';
 import {
   usePublishReportMutation,

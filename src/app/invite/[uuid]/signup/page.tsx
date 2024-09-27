@@ -1,7 +1,6 @@
 'use client';
 import React from 'react';
 import { useGetInvite } from '#/src/api/invite';
-import { AuthSource } from '#/src/app/analytics';
 import { getInviteUrl } from '#/src/app/invite/[uuid]/getInviteUrl';
 import AuthenticationFlow from '#/src/components/auth/AuthenticationFlow';
 import { AuthenticationFlowType } from '#/src/components/auth/AuthenticationFlowType';

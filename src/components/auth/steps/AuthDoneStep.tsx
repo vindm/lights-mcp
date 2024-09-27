@@ -3,11 +3,10 @@ import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import {
   AuthProvider,
-  AuthSource,
   useAnalytics,
   useIdentifyUser,
   useTrackUserAuth
-} from '#/src/app/analytics';
+} from '#/packages/analytics';
 import { AuthenticationFlowType } from '#/src/components/auth/AuthenticationFlowType';
 import { AuthRedirectingMessage } from '#/src/components/auth/AuthRedirecting';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';

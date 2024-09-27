@@ -9,10 +9,9 @@ const nextConfig = {
     ignoreDuringBuilds: true
   },
   images: {
-    domains: [
-      'storage.superads.ai',
-      'superads-etl-prod.s3-accelerate.amazonaws.com',
-      'files.superads.ai'
+    remotePatterns: [
+      { protocol: 'https', hostname: '**.superads.ai', port: '' },
+      { protocol: 'https', hostname: 'superads-etl-prod.s3-accelerate.amazonaws.com', port: '' }
     ]
   },
   logging: {

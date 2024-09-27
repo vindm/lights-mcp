@@ -5,7 +5,7 @@ import { runWithAmplifyServerContext } from '#/src/utils/amplifyServerUtils';
 
 const API_URL = process.env.BACKEND_BASE_URL || '';
 
-const defaultOnFetchError = (error: any) => {
+const defaultOnFetchError = (response?: any) => {
   return null;
 };
 const defaultOnFetchSuccess = (data: any) => {
@@ -17,7 +17,7 @@ export async function serverFetch(
   opts?: {
     pure?: boolean;
     init?: RequestInit;
-    onError?: (err: any) => any;
+    onError?: (response: any) => any;
     onSuccess?: (data: any) => any;
   }
 ) {
@@ -82,7 +82,7 @@ export async function serverFetch(
         }
       });
 
-      return null;
+      return onError(response);
     });
 }
 

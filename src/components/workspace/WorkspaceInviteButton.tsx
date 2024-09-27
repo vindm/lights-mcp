@@ -1,7 +1,7 @@
 import React from 'react';
+import { useAnalytics } from '#/packages/analytics';
 import { Button } from '#/packages/ui';
 import { useAcceptInvite } from '#/src/api/invite';
-import { useAnalytics } from '#/src/app/analytics';
 
 export const WorkspaceInviteButton = (props) => {
   const { invite } = props;

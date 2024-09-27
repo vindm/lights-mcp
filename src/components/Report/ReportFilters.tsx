@@ -1,7 +1,7 @@
 'use client';
 import React, { useCallback, useMemo } from 'react';
+import { useAnalytics } from '#/packages/analytics';
 import { MenuKey, Skeleton } from '#/packages/ui';
-import { useAnalytics } from '#/src/app/analytics';
 import { AdAccountSelect } from '#/src/components/filters/AdAccountSelect';
 import {
   AdBreakdownFilter,

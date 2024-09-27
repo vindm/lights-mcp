@@ -2,8 +2,8 @@
 import { useQueryClient } from '@tanstack/react-query';
 import React, { ChangeEventHandler, useCallback, useEffect } from 'react';
 import ContentEditable, { ContentEditableEvent } from 'react-contenteditable';
+import { useAnalytics } from '#/packages/analytics';
 import { RelativeTimeStamp, Skeleton, Spinner, Tooltip, useDebouncedAsync } from '#/packages/ui';
-import { useAnalytics } from '#/src/app/analytics';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { Report } from '#/src/components/Report/Report';
 import { ShareReportButton } from '#/src/components/Report/ShareReportButton';

@@ -3,8 +3,8 @@
 import { useVariant } from '@unleash/nextjs';
 import Image from 'next/image';
 import React, { useCallback, useState } from 'react';
+import { useAnalytics } from '#/packages/analytics';
 import { Button, Modal, ModalCloseButton, classNames } from '#/packages/ui';
-import { useAnalytics } from '#/src/app/analytics';
 import supersidePromoSpotifyPng from '#/src/assets/superside-promo-spotify.png';
 import supersidePromoPng from '#/src/assets/superside-promo.png';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
