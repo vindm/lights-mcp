@@ -21,3 +21,5 @@ _What are the steps to test this?_
 /assign me
 
 /reviewer @dima.vinokurov @daniel.zagidullin @amin.roslan
+
+/unassign_reviewer me
