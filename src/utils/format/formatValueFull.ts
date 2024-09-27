@@ -39,5 +39,5 @@ export function formatValueFull(
     return numericValue < 10 ? numeral(',.5~f')(numericValue) : numeral(',.2~f')(numericValue);
   }
 
-  return value.toString();
+  return value?.toString();
 }
