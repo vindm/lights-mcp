@@ -22,4 +22,6 @@ _What are the steps to test this?_
 
 /reviewer @dima.vinokurov @daniel.zagidullin @amin.roslan
 
+/unassign_reviewer me
+
 /labels ~bug
