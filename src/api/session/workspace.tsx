@@ -22,6 +22,7 @@ export async function getSessionWorkspaceId(): Promise<string | undefined> {
 export async function getSessionWorkspace(queryClient: QueryClient) {
   const workspaceId = await getSessionWorkspaceId();
 
+  let unauthorized;
   let res: any[];
 
   try {
@@ -36,11 +37,18 @@ export async function getSessionWorkspace(queryClient: QueryClient) {
       // workspaces data
       queryClient.fetchQuery<Workspace[], DefaultError, Workspace[], WorkspacesQueryKey>({
         queryKey: getWorkspacesQueryKey(),
-        queryFn: () => serverFetch(getWorkspacesQueryUrl())
+        queryFn: () =>
+          serverFetch(getWorkspacesQueryUrl(), {
+            onError: (response?: any) => {
+              unauthorized = response.status === 401;
+
+              return null;
+            }
+          })
       })
     ]);
   } catch (e) {
-    console.error('[ERROR] Failed to fetch server session data');
+    console.error('[ERROR] Failed to fetch server session data', e);
     res = [];
   }
 
@@ -51,6 +59,7 @@ export async function getSessionWorkspace(queryClient: QueryClient) {
 
   return {
     workspace,
-    workspaces
+    workspaces,
+    unauthorized
   };
 }

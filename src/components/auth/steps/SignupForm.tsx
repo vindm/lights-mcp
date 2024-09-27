@@ -2,8 +2,8 @@
 import { SignUpOutput, signInWithRedirect, signOut, signUp } from 'aws-amplify/auth';
 import React, { ReactNode, useCallback } from 'react';
 import { FieldValues, useForm } from 'react-hook-form';
+import { AuthProvider, useAnalytics } from '#/packages/analytics';
 import { Alert, FormField, TextInput } from '#/packages/ui';
-import { AuthProvider, useAnalytics } from '#/src/app/analytics';
 import { FacebookButton } from '#/src/components/auth/FacebookButton';
 import { GoogleButton } from '#/src/components/auth/GoogleButton';
 import { Separator } from '#/src/components/auth/Separator';

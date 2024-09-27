@@ -1,8 +1,8 @@
 'use client';
 import React, { useEffect, useMemo, useState } from 'react';
+import { useAnalytics } from '#/packages/analytics';
 import { AvatarInitials, LoaderOverlay, Menu, classNames } from '#/packages/ui';
 import { useAcceptInvite } from '#/src/api/invite';
-import { useAnalytics } from '#/src/app/analytics';
 import { AuthRedirecting } from '#/src/components/auth/AuthRedirecting';
 import { WorkspaceMembersStack } from '#/src/components/workspace/WorkspaceMembersStack';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';

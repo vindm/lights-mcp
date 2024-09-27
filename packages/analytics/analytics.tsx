@@ -1,31 +1,19 @@
 'use client';
 
-import { AssertionError } from 'assert';
 import { datadogRum } from '@datadog/browser-rum';
 import { AnalyticsBrowser, EventProperties } from '@segment/analytics-next';
-import { useFlag } from '@unleash/nextjs';
 import { FetchUserAttributesOutput, fetchUserAttributes } from 'aws-amplify/auth';
 import cookie from 'js-cookie';
 import { usePathname, useSearchParams } from 'next/navigation';
 import React, { createContext, useCallback, useEffect, useMemo } from 'react';
 import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
+import { AnalyticsClient, AnalyticsProviderProps, AuthEvent, AuthProvider } from './types';
 
 const NO_KEY = 'NO_KEY';
 
-interface AnalyticsClient extends AnalyticsBrowser {
-  trackExperiment: (experimentName: string, enabled: boolean) => Promise<any>;
-  trackAuth: (event: AuthEvent, params: { provider: AuthProvider }) => Promise<any>;
-  identifyUser: (userAttributes: FetchUserAttributesOutput) => Promise<any>;
-}
+export const AnalyticsContext = createContext<AnalyticsClient | undefined>(undefined);
 
-const AnalyticsContext = createContext<AnalyticsClient | undefined>(undefined);
-
-type Props = {
-  writeKey: string | undefined;
-  children: React.ReactNode;
-};
-
-export const AnalyticsProvider = ({ children, writeKey }: Props) => {
+export const AnalyticsProvider = ({ children, writeKey }: AnalyticsProviderProps) => {
   const workspaceId = useSessionWorkspaceId();
 
   const client = useMemo<AnalyticsBrowser>(() => {
@@ -69,7 +57,7 @@ export const AnalyticsProvider = ({ children, writeKey }: Props) => {
           email: userAttributes.email
         });
 
-        await datadogRum.setUser({
+        datadogRum.setUser({
           id: userAttributes.email,
           name: `${userAttributes.given_name} ${userAttributes.family_name}`,
           email: userAttributes.email
@@ -84,14 +72,16 @@ export const AnalyticsProvider = ({ children, writeKey }: Props) => {
         const userAttributes = await fetchUserAttributes();
 
         await analytics.identifyUser(userAttributes);
-      } catch (e) {
-        if (e.message === 'Auth UserPool not configured.' && writeKey === NO_KEY) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      } catch (e: any) {
+        if (e?.message === 'Auth UserPool not configured.' && writeKey === NO_KEY) {
           return;
         } else {
           console.log(e);
         }
       }
     })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -111,72 +101,8 @@ function AnalyticsPageListener(props: { analytics: AnalyticsClient; workspaceId:
     analytics?.page('Superads app', 'Page', {
       $groupId: props.workspaceId
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [analytics, pathname, searchParams]);
 
   return null;
 }
-
-// Create an analytics hook that we can use with other components.
-export const useAnalytics = () => {
-  const result = React.useContext(AnalyticsContext);
-  if (!result) {
-    throw new Error('Context used outside of its Provider!');
-  }
-  return result;
-};
-
-export enum AuthEvent {
-  SIGNUP = 'signup',
-  LOGIN = 'login'
-}
-
-export enum AuthProvider {
-  EMAIL = 'email',
-  GOOGLE = 'google',
-  FACEBOOK = 'facebook'
-}
-
-export const useIdentifyUser = () => {
-  const analytics = useAnalytics();
-
-  return async () => {
-    try {
-      const userAttributes = await fetchUserAttributes();
-
-      await analytics.identifyUser(userAttributes);
-    } catch (e) {
-      console.error('User identification failed', e);
-      throw e;
-    }
-  };
-};
-
-export const useTrackUserAuth = () => {
-  const analytics = useAnalytics();
-
-  return async (params: Record<string, any>) => {
-    try {
-      const resp = await fetch('/api/user/me', { method: 'PUT' });
-
-      const authData = await resp.json();
-      const authEvent = authData.isNewUser ? AuthEvent.SIGNUP : AuthEvent.LOGIN;
-
-      await analytics.trackAuth(authEvent, params);
-    } catch (e) {
-      console.error('User authentication failed', e);
-      throw e;
-    }
-  };
-};
-
-export const useFlagWithAnalytics = (flagName: string) => {
-  const analytics = useAnalytics();
-
-  const flag = useFlag(flagName);
-
-  useEffect(() => {
-    analytics.trackExperiment(flagName, flag);
-  }, [flag]);
-
-  return flag;
-};

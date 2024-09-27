@@ -2,8 +2,8 @@
 import { AnimatePresence } from 'framer-motion';
 import React, { useCallback, useState } from 'react';
 import userflow from 'userflow.js';
+import { useAnalytics } from '#/packages/analytics';
 import { ConnectAdAccountRequest, useCreateAdAccounts } from '#/src/api/workspace';
-import { useAnalytics } from '#/src/app/analytics';
 import { AdModals } from '#/src/components/adAccount/AdModals';
 import { DeleteDataSourceModal } from '#/src/components/DataSources/DeleteDataSourceModal';
 import { WE_STARTED_SYNCING_YOUR_DATA } from '#/src/config/userflowConfig';

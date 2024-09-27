@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react';
 import { FieldValues } from 'react-hook-form';
-import { useAnalytics } from '#/src/app/analytics';
+import { useAnalytics } from '#/packages/analytics';
 import { useCreateCustomBreakdownMutation } from '#/src/queries/useCustomDimensionsQuery';
 import { DimensionForm, DimensionFormProps } from './DimensionForm';
 

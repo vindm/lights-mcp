@@ -4,8 +4,8 @@ import { MultiBackend, NodeModel, Tree, getBackendOptions } from '@minoru/react-
 import { usePathname, useRouter } from 'next/navigation';
 import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { DndProvider } from 'react-dnd';
+import { useAnalytics } from '#/packages/analytics';
 import { Dropdown, DropdownMenu, Skeleton } from '#/packages/ui';
-import { useAnalytics } from '#/src/app/analytics';
 import { LayoutContext } from '#/src/components/Page/PageLayout/PageLayout';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useContentItems } from '#/src/hooks/useContentItems';

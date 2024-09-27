@@ -4,7 +4,7 @@ import { getCurrentUser } from '@aws-amplify/auth';
 import { Hub } from 'aws-amplify/utils';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { AuthProvider, useIdentifyUser, useTrackUserAuth } from '#/src/app/analytics';
+import { AuthProvider, useIdentifyUser, useTrackUserAuth } from '#/packages/analytics';
 import { AuthRedirecting } from '#/src/components/auth/AuthRedirecting';
 
 export default function Page() {

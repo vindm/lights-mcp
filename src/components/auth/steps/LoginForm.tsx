@@ -1,11 +1,10 @@
 'use client';
-import { useFlag } from '@unleash/nextjs';
+
 import { SignInOutput, signIn, signInWithRedirect, signOut } from 'aws-amplify/auth';
 import React, { ReactNode, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
+import { AuthProvider, useAnalytics } from '#/packages/analytics';
 import { Alert, FormField, TextInput } from '#/packages/ui';
-import { AuthProvider, useAnalytics } from '#/src/app/analytics';
-import { AuthRedirecting } from '#/src/components/auth/AuthRedirecting';
 import { FacebookButton } from '#/src/components/auth/FacebookButton';
 import { GoogleButton } from '#/src/components/auth/GoogleButton';
 import { Separator } from '#/src/components/auth/Separator';

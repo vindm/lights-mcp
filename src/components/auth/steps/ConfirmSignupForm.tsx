@@ -3,8 +3,8 @@ import { confirmSignUp, resendSignUpCode } from '@aws-amplify/auth';
 import { SignUpOutput } from 'aws-amplify/auth';
 import React, { useCallback, useEffect, useState } from 'react';
 import { FieldValues, useForm } from 'react-hook-form';
+import { useAnalytics } from '#/packages/analytics';
 import { Alert, Button, FormField, TextInput } from '#/packages/ui';
-import { useAnalytics } from '#/src/app/analytics';
 import { SubmitButton } from '#/src/components/auth/SubmitButton';
 import { Anchor, NavAnchor } from '#/src/components/NavAnchor';
 

@@ -1,7 +1,7 @@
 import React, { useCallback } from 'react';
+import { useAnalytics } from '#/packages/analytics';
 import { Button, Modal } from '#/packages/ui';
 import { useDeleteAdAccounts } from '#/src/api/workspace';
-import { useAnalytics } from '#/src/app/analytics';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { AdsAccount } from '#/src/types/AdsAccount';
 

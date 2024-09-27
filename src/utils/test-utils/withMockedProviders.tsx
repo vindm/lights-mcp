@@ -1,8 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { FlagProvider } from '@unleash/nextjs';
 import React from 'react';
+import { AnalyticsProvider } from '#/packages/analytics/analytics';
 import { ToastProvider } from '#/packages/ui';
-import { AnalyticsProvider } from '#/src/app/analytics';
 import { mockUnleashClient } from './mockUnleashClient';
 
 export const withMockedProviders = (children: React.ReactElement) => {

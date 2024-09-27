@@ -4,6 +4,7 @@ import React from 'react';
 import { WithUserAuthRequired } from '#/src/api/session/user';
 import { getSessionWorkspace } from '#/src/api/session/workspace';
 import SelectWorkspaceScreen from '#/src/components/auth/steps/SelectWorkspaceScreen';
+import { ErrorPage } from '#/src/components/ErrorPage';
 import PageLayout from '#/src/components/Page/PageLayout';
 import { SidebarMenu } from '#/src/components/Page/PageLayout/DashboardSidebar/menu';
 import { getQueryClient } from '#/src/utils/getQueryClient';
@@ -19,7 +20,19 @@ const DashboardLayout = WithUserAuthRequired(async (props: LayoutProps) => {
 
   const from = cookies().get('utm_from')?.value;
 
-  const { workspace } = await getSessionWorkspace(queryClient);
+  const { workspace, unauthorized } = await getSessionWorkspace(queryClient);
+
+  if (unauthorized) {
+    return (
+      <ErrorPage
+        title={'Session expired'}
+        subtitle={`Please try to reauthenticate.`}
+        fallbackURL={`/logout`}
+        buttonText={`Sign In`}
+        status={401}
+      />
+    );
+  }
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>

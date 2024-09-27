@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useAnalytics } from '#/src/app/analytics';
+import { useAnalytics } from '#/packages/analytics';
 import { AuthRedirecting } from '#/src/components/auth/AuthRedirecting';
 
 export default function LogoutPage() {

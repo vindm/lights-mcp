@@ -1,6 +1,6 @@
 'use client';
 import { useEffect } from 'react';
-import { useAnalytics } from '#/src/app/analytics';
+import { useAnalytics } from '#/packages/analytics';
 import { CreateWorkspaceForm } from '../../workspace/CreateWorkspaceForm';
 import AuthenticationLayout from '../AuthenticationLayout';
 

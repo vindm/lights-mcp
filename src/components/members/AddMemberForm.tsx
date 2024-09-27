@@ -2,9 +2,9 @@
 import { ExclamationCircleIcon, PaperAirplaneIcon } from '@heroicons/react/20/solid';
 import React from 'react';
 import { useForm } from 'react-hook-form';
+import { useAnalytics } from '#/packages/analytics';
 import { Button, FormField, TextInput } from '#/packages/ui';
 import { useInviteMember } from '#/src/api/invite';
-import { useAnalytics } from '#/src/app/analytics';
 
 export function AddMemberForm(props) {
   const { onAdded, onClose } = props;
