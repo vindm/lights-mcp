@@ -148,8 +148,34 @@ export class ReportsSteps extends BaseSteps {
       await BaseSteps.waitForMiliseconds(300);
     }
     await BaseSteps.waitForMiliseconds(300);
-    await this.page.fill(this.reportsPage.filterValueInputFieldLocator, filterValue);
-    await BaseSteps.waitForMiliseconds(300);
+    await this.clickOnUIButton(buttons.SelectValue);
+    await BaseSteps.waitForMiliseconds(2000);
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.statusSpinner, false);
+    await this.page.fill(this.reportsPage.addFilterSearchInputLocator, filterValue);
+    await BaseSteps.waitForMiliseconds(2000);
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.statusSpinner, false);
+    const filterValueLocator =
+      await this.reportsPage.getAddFilterValueDropdownOptionLocator(filterValue);
+
+    // await this.page.click(await this.reportsPage.getAddFilterValueDropdownOptionLocator(filterValue));
+
+    await this.page.evaluate((xpath) => {
+      const result = document.evaluate(
+        xpath,
+        document,
+        null,
+        XPathResult.FIRST_ORDERED_NODE_TYPE,
+        null
+      );
+      const element = result.singleNodeValue as HTMLElement;
+      if (element) {
+        element.click();
+      } else {
+        throw new Error(`Element with XPath ${xpath} not found`);
+      }
+    }, filterValueLocator);
+
+    await BaseSteps.waitForMiliseconds(1000);
     await this.clickOnUIButton(buttons.Apply);
     await BaseSteps.waitForMiliseconds(300);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);

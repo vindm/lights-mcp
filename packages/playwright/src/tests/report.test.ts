@@ -184,9 +184,9 @@ test.describe('Reports Tests', () => {
       reportFilterValues.arm
     );
     await reportsSteps.verifyPipesCount({
-      [reportPipes.reach]: 3,
-      [reportPipes.clicks]: 3,
-      [reportPipes.spend]: 3
+      [reportPipes.reach]: 1,
+      [reportPipes.clicks]: 1,
+      [reportPipes.spend]: 1
     });
     const reportUrl = await reportsSteps.SwitchReportToPublicAndReturnLink();
     await reportsSteps.goToUrl(reportUrl);
@@ -198,9 +198,9 @@ test.describe('Reports Tests', () => {
       reportFilterValues.arm
     );
     await reportsSteps.verifyPipesCount({
-      [reportPipes.reach]: 3,
-      [reportPipes.clicks]: 3,
-      [reportPipes.spend]: 3
+      [reportPipes.reach]: 1,
+      [reportPipes.clicks]: 1,
+      [reportPipes.spend]: 1
     });
     Logger.log(`End test: ${UserShouldBeAbleToApplyFilterOnAReportAndSeeItOnThePublishedReport}`);
   });
@@ -251,9 +251,9 @@ test.describe('Reports Tests', () => {
       reportFilterValues.arm
     );
     await reportsSteps.verifyPipesCount({
-      [reportPipes.reach]: 3,
-      [reportPipes.clicks]: 3,
-      [reportPipes.spend]: 3
+      [reportPipes.reach]: 1,
+      [reportPipes.clicks]: 1,
+      [reportPipes.spend]: 1
     });
     await reportsSteps.deleteFilter(
       addFilterType.AdName,

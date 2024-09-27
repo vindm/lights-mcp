@@ -21,6 +21,7 @@ export class ReportsPage extends BasePage {
   public switchReportToPublicButtonLocator = '[data-test-id="share-option-public"]';
   public datepickerPreviousButtonLocator = '[aria-label="Previous"]';
   public datepickerNextButtonLocator = '[aria-label="Next"]';
+  public addFilterSearchInputLocator = 'input[placeholder="Search value"]';
 
   // dynamic locators
 
@@ -34,6 +35,9 @@ export class ReportsPage extends BasePage {
     } else {
       return '';
     }
+  }
+  async getAddFilterValueDropdownOptionLocator(buttonName: string) {
+    return `//button[contains(@id, "${buttonName}")]//span`;
   }
 
   async getDayOnDatepickerByDate(date: string) {
