@@ -81,11 +81,14 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
       />
       {Icon ? (
         <Icon
-          className={classNames('absolute z-10 top-1/2 -translate-y-1/2', {
-            'w-4 h-4 left-2 mx-px text-gray-500': size === 'medium',
-            'w-4 h-4 left-2 mx-px text-gray-500': size === 'small',
-            'w-4 h-4 left-2 mx-px text-gray-500': size === 'xs'
-          })}
+          className={classNames(
+            'absolute z-10 top-1/2 -translate-y-1/2 w-4 h-4 left-2 mx-px text-gray-500',
+            {
+              // 'w-4 h-4 left-2 mx-px text-gray-500': size === 'md' || size === 'medium'
+              // 'w-4 h-4 left-2 mx-px text-gray-500': size === 'sm' || size === 'small',
+              // 'w-4 h-4 left-2 mx-px text-gray-500': size === 'xs' || size === 'xsmall'
+            }
+          )}
         />
       ) : null}
 
@@ -105,8 +108,10 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
           })}
         >
           <XMarkIcon
-            className={classNames('text-gray-500 hover:text-gray-900', {
-              'w-4 h-4': size === 'small'
+            className={classNames('text-gray-500 hover:text-gray-900 ', {
+              'w-4 h-4': size === 'md' || size === 'medium',
+              'w-4 h-4': size === 'sm' || size === 'small',
+              'w-4 h-4': size === 'xs' || size === 'xsmall'
             })}
           />
         </Button>
