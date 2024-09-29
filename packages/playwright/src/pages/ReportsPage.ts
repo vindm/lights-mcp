@@ -37,7 +37,7 @@ export class ReportsPage extends BasePage {
     }
   }
   async getAddFilterValueDropdownOptionLocator(buttonName: string) {
-    return `//button[contains(@id, "${buttonName}")]//span`;
+    return `//div[contains(@data-key, "${buttonName}")]`;
   }
 
   async getDayOnDatepickerByDate(date: string) {

@@ -156,9 +156,6 @@ export class ReportsSteps extends BaseSteps {
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.statusSpinner, false);
     const filterValueLocator =
       await this.reportsPage.getAddFilterValueDropdownOptionLocator(filterValue);
-
-    // await this.page.click(await this.reportsPage.getAddFilterValueDropdownOptionLocator(filterValue));
-
     await this.page.evaluate((xpath) => {
       const result = document.evaluate(
         xpath,
