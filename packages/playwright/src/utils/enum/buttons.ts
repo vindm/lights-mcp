@@ -2,6 +2,7 @@ export const buttons = {
   // A
   Apply: 'Apply',
   AcceptInvite: 'Accept invite',
+  AddDimension: 'Add dimension',
   AddFilter: 'Add filter',
   AddWorkspace: 'Add workspace',
   AddAccount: 'Add',
@@ -20,10 +21,13 @@ export const buttons = {
   ContinueWithFacebook: 'Continue with Facebook',
   Connect: 'Connect',
   ConnectYourAdAccounts: 'Connect your Ad Accounts',
+  CustomDimensions: 'Custom dimensions',
+  CreateDimension: 'Create dimension',
   // D
   DataSources: 'Data sources',
   Delete: 'Delete',
   DeclineOptionalCookies: 'Decline optional cookies',
+  DefineDimensionValues: 'Define dimension values',
   // E
   ExploreSuperAds: 'Explore SuperAds',
   // F
@@ -50,6 +54,7 @@ export const buttons = {
   Publish: 'Publish',
   // Q
   // R
+  Remove: 'Remove',
   RemoveUser: 'Remove user',
   ResetPassword: 'Reset password',
   ResendInvite: 'Resend invite',
@@ -61,6 +66,7 @@ export const buttons = {
   SignOut: 'Sign out',
   Select: 'Select',
   ShareReport: 'Share report',
+  SelectFilters: 'Select filters',
   // T
   // U
   Unpublished: 'Unpublished',

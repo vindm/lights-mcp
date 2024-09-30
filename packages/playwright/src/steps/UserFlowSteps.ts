@@ -1,7 +1,6 @@
 import { Page } from '@playwright/test';
 import { BaseSteps } from './BaseSteps';
 import { BasePage } from '../pages/BasePage';
-import { config } from '../utils/config';
 import { Logger } from '../utils/logger';
 
 export class UserFlowSteps extends BaseSteps {
@@ -40,28 +39,27 @@ export class UserFlowSteps extends BaseSteps {
   ) {
     Logger.log(`Tooltip '${tooltipTitle}' should be displayed: ${displayed}`);
     await BaseSteps.waitForMiliseconds(200);
-    const timeout = config.defaultActionTimeout;
-    const delay = 500;
+    try {
+      await BaseSteps.forceWaitFor(async () => {
+        const iframeLocator = this.page.frameLocator(this.basePage.userFlowPBubbleIframe);
+        const tooltipTitleLocator = iframeLocator.locator(
+          await this.basePage.getUiButtonLocator(tooltipTitle)
+        );
+        const tooltipContentLocator = iframeLocator.locator(
+          await this.basePage.getUiButtonLocator(tooltipContent)
+        );
+        const isVisible =
+          (await tooltipTitleLocator.isVisible()) && (await tooltipContentLocator.isVisible());
 
-    for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
-      const iframeLocator = this.page.frameLocator(this.basePage.userFlowPBubbleIframe);
-      const tooltipTitleLocator = iframeLocator.locator(
-        await this.basePage.getUiButtonLocator(tooltipTitle)
+        if (isVisible === displayed) {
+          await BaseSteps.waitForMiliseconds(200);
+        }
+        return isVisible === displayed;
+      });
+    } catch (error) {
+      throw new Error(
+        `${error}\n\tTooltip with title '${tooltipTitle}' \n\tand with content: \n\t${tooltipContent} \n\tshould be ${displayed ? 'visible' : 'hidden'}`
       );
-      const tooltipContentLocator = iframeLocator.locator(
-        await this.basePage.getUiButtonLocator(tooltipContent)
-      );
-      const isVisible =
-        (await tooltipTitleLocator.isVisible()) && (await tooltipContentLocator.isVisible());
-
-      if (isVisible === displayed) {
-        await BaseSteps.waitForMiliseconds(200);
-        return;
-      }
-      await new Promise((resolve) => setTimeout(resolve, delay));
     }
-    throw new Error(
-      `Tooltip with title '${tooltipTitle}' \n\tand with content: \n\t${tooltipContent} \n\tshouldBe${displayed ? 'visible' : 'hidden'} within ${timeout / 1000} seconds`
-    );
   }
 }

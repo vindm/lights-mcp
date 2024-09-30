@@ -9,6 +9,9 @@ export class BasePage {
   }
   // locators
 
+  public actionButtonLocator =
+    '[data-test-id="action-btn"], [data-test-id="workspace-action-btn"], [data-testid="cd-action-btn"]';
+
   public pageSidebarLocator = '//*[@data-test-id="page-sidebar"]';
 
   public loadingSpinner = `//*[text()="${loadingSpinnerValues.Loading}"
@@ -18,6 +21,7 @@ export class BasePage {
   ]`;
 
   public labelLocator = 'h1, h2';
+  public labelOnModalLocator = 'section h2';
   public emailInputField = '#email';
   public passwordInputField = '#password';
   public errorMessage = 'p';
@@ -34,6 +38,10 @@ export class BasePage {
   public userFlowPBubbleIframe = 'iframe.userflowjs-bubble__frame';
   public enterCodeFieldLocator = '#code';
 
+  public selectAdAccountDropdownLocator = '[data-testid="select-ad-account-dropdown"]';
+  public selectFilterTypeLocator = '[data-testid="select-filter-type-dropdown"]';
+  public selectFilterConditionDroprownLocator = '[data-testid="select-filter-condition-dropdown"]';
+  public filterValueInputFieldLocator = '[data-testid="select-filter-value-dropdown"]';
 
   // facebook login modal
   public facebookLoginEmailLocator = 'input#email';
@@ -43,5 +51,9 @@ export class BasePage {
   // dynamic locators
   async getUiButtonLocator(buttonName: string) {
     return `(//div//*[contains(text(),"${buttonName}")])[last()]`;
+  }
+
+  async getDropdownItemLocatorByName(itemName: string) {
+    return `//span[text()="${itemName}"]/ancestor::div[@role="menuitemradio"]`;
   }
 }

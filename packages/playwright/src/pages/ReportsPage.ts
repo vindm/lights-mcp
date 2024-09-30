@@ -11,12 +11,8 @@ export class ReportsPage extends BasePage {
   public reportNameInputFieldLocator = 'input[placeholder="Untitled"]';
   public reportDescriptionInputFieldLocator = 'div[placeholder="Add description..."]';
   public publishedReportURLLocator = '[data-tooltip-id="copy-report-link"] input';
-  public selectAdAccountDropdownLocator = '[data-testid="select-ad-account-dropdown"]';
   public datepickerDropdownLocator = '[data-testid="date-picker-dropdown"]';
   public groupByDropdownLocator = '[data-testid="select-breakdown-dropdown"]';
-  public selectFilterTypeLocator = '[data-testid="select-filter-type-dropdown"]';
-  public selectFilterConditionDroprownLocator = '[data-testid="select-filter-condition-dropdown"]';
-  public filterValueInputFieldLocator = '[data-testid="select-filter-value-dropdown"]';
   public reachPipeLocator = '[data-group-key="reach"]';
   public clicksPipeLocator = '[data-group-key="clicks"]';
   public spendPipeLocator = '[data-group-key="spend"]';
@@ -50,10 +46,6 @@ export class ReportsPage extends BasePage {
 
   async getReportInTableLocator() {
     return `${this.pageSidebarLocator}//li/div`;
-  }
-
-  async getDropdownItemLocatorByName(itemName: string) {
-    return `//span[text()="${itemName}"]/ancestor::div[@role="menuitemradio"]`;
   }
 
   async getReportActionButtonItTableLocatorByName(reportName: string) {

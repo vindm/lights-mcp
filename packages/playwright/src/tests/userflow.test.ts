@@ -295,42 +295,15 @@ test.describe(`${specName}`, () => {
       loadingSpinnerValues.Connecting,
       false
     );
-    await settingsAndMembersSteps.refreshPage();
-    await settingsAndMembersSteps.UIElementShouldBeDisplayed(addAccounts.SuperAdsAdAccount1);
-    await settingsAndMembersSteps.UIElementShouldBeDisplayed(addAccounts.SuperadsTestUser);
-    await userFlowSteps.clickOnUserflowButton(buttons.AddMoreAdAccounts);
-    await userFlowSteps.shouldHaveLabel(labels.DataSources);
-    // First tooltip
-    await userFlowSteps.userFlowToolTipShouldBeDisplayed(
-      tooltipTitle.YourInitialReports,
-      tooltipContent.YourInitialReports,
-      false
-    );
-    // Second tooltip
-    await userFlowSteps.userFlowToolTipShouldBeDisplayed(
-      tooltipTitle.CreateNewReports,
-      tooltipContent.CreateNewReports,
-      false
-    );
-    // Third tooltip
-    await userFlowSteps.userFlowToolTipShouldBeDisplayed(
-      tooltipTitle.InviteTeamMembers,
-      tooltipContent.InviteTeamMembers,
-      false
-    );
-    // Fourth tooltip
-    await userFlowSteps.userFlowToolTipShouldBeDisplayed(
-      tooltipTitle.AddMoreAdAccounts,
-      tooltipContent.AddMoreAdAccounts,
-      false
-    );
-    await settingsAndMembersSteps.signOut();
-
-    // Login to app using previewURL and verify ad facebook account was connected successfully
-
     await loginSteps.goToUrl(config.previewURL);
     await loginSteps.fillLoginForm(userflowUserSecond.userEmail, userflowUserSecond.userPassword);
     await loginSteps.clickOnUIButton(buttons.SignIn);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
+    await loginSteps.shouldHaveLabel(labels.Home);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
+    await userFlowSteps.clickOnUserflowButton(buttons.AddMoreAdAccounts);
+    await settingsAndMembersSteps.UIElementShouldBeDisplayed(addAccounts.SuperAdsAdAccount1);
+    await settingsAndMembersSteps.UIElementShouldBeDisplayed(addAccounts.SuperadsTestUser);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);

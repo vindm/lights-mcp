@@ -7,7 +7,6 @@ export class SettingsAndMembersPage extends BasePage {
   }
 
   // locators
-  public actionButtonLocator = '[data-test-id="action-btn"], [data-test-id="workspace-action-btn"]';
 
   // dynamic locators
   async getMemberItemLocatorByEmail(memberEmail: string) {
@@ -24,7 +23,7 @@ export class SettingsAndMembersPage extends BasePage {
 
   async getAdDataSourseRowLocatorByType(type: string) {
     return `//*[@itemid="${type}"]`;
-  }  
+  }
   async getAdAccountCheckboxLocatorByName(name: string) {
     return `[data-ad-account-name="${name}"] [type="checkbox"]`;
   }
