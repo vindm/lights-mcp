@@ -117,7 +117,7 @@ export const CustomDimensionsListItem: React.FC<{
                   color={'neutral'}
                   weight={'ghost'}
                   placement={'bottom end'}
-                  buttonProps={{ noBorder: true }}
+                  buttonProps={{ noBorder: true, 'data-testid': 'cd-action-btn' }}
                   icon={EllipsisHorizontalIcon}
                 >
                   <DropdownMenu items={dropdown} />

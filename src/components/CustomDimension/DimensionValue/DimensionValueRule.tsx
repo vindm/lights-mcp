@@ -31,7 +31,8 @@ export const DimensionValueRule = (props) => {
                 weight={'ghost'}
                 placeholder={'Select channel'}
                 buttonProps={{
-                  className: 'flex sm:w-1/3 py-[7px] font-medium [&>*]:leading-[14px]'
+                  className: 'flex sm:w-1/3 py-[7px] font-medium [&>*]:leading-[14px]',
+                  'data-testid': 'select-ad-account-dropdown'
                 }}
                 withChevron={false}
                 {...field}
