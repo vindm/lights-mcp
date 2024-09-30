@@ -33,13 +33,13 @@ export const BreakdownSelect = (
       buttonProps={{ 'data-testid': 'select-breakdown-dropdown', ...props.buttonProps }}
       data-userflow-id={'group-by-popover'}
       withSearch
+      width={'350px'}
       searchPlaceholder={'Search dimension'}
       options={dimensionOptions}
       MenuSectionHeaderComponent={(menuSectionHeaderComponentProps) => {
         const platform = platforms.get(adsAccountPlatform);
 
-        return menuSectionHeaderComponentProps.group === ModelFieldGroupName.CHANNEL_DIMENSION ||
-          menuSectionHeaderComponentProps.group === platform?.name ? (
+        return menuSectionHeaderComponentProps.group === ModelFieldGroupName.CHANNEL_DIMENSION ? (
           <MenuSectionHeader
             {...menuSectionHeaderComponentProps}
             group={
@@ -49,8 +49,7 @@ export const BreakdownSelect = (
               </div>
             }
           />
-        ) : menuSectionHeaderComponentProps.group === ModelFieldGroupName.CUSTOM_DIMENSION ||
-          menuSectionHeaderComponentProps.group === 'Custom' ? (
+        ) : menuSectionHeaderComponentProps.group === ModelFieldGroupName.CUSTOM_DIMENSION ? (
           <MenuSectionHeader
             {...menuSectionHeaderComponentProps}
             group={
@@ -62,12 +61,12 @@ export const BreakdownSelect = (
                   size={'xs'}
                   color={'neutral'}
                   weight={'inline'}
-                  className={'p-0'}
+                  className={'p-0 text-gray-500 hover:text-gray-800'}
                   noBorder
                   tip={{
                     content: 'Manage custom dimensions',
                     positionStrategy: 'fixed',
-                    place: 'right'
+                    place: 'bottom'
                   }}
                   justify={'between'}
                   target={'_blank'}

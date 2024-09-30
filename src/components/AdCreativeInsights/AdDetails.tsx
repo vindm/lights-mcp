@@ -8,7 +8,7 @@ import {
   STRING_COMPARISON
 } from '#/src/components/filters/AdBreakdownFilter/enums';
 import { CREATIVE_MODEL_FIELDS } from '#/src/constants/modelFields';
-import { PLATFORM_DECL } from '#/src/constants/Platform';
+import { PLATFORM_DECL, Platform } from '#/src/constants/Platform';
 import { createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
 import { getDimensionGroupName } from '#/src/hooks/ModelField/useDimensionsOptions';
 import { useGroupedDimensionModelFields } from '#/src/hooks/ModelField/useGroupedDimensionModelFields';
@@ -16,7 +16,7 @@ import { useModelFields } from '#/src/hooks/useModelFields';
 import { useSimpleAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import type { AdCreative } from '#/src/types/AdCreative';
+import type { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
 import { AdCreativeAssetType } from '#/src/types/AdCreative';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import { Breakdown } from '#/src/types/Breakdown';
@@ -29,59 +29,72 @@ import { InsightsSection } from './InsightsSection';
 
 export const AdDetails: React.FC<{
   ad?: AdCreative;
+  asset?: AdCreativeAsset;
   model: AdBreakdownModel;
   disabled: boolean;
   expanded: string;
   setExpanded;
 }> = (props) => {
-  const { ad, model, disabled, expanded, setExpanded } = props;
+  const { ad, asset, model, disabled, expanded, setExpanded } = props;
   const { modelFields, modelFieldsMap } = useModelFields(model.modelData.config.adsAccountId);
   const dimensionsByGroups = useGroupedDimensionModelFields(model.modelData.config.adsAccountId, {
-    include: [model.modelData.config.breakdown || Breakdown.AD_ID, Breakdown.FACEBOOK_PAGE_ID],
-    includeDynamic: ad?.assetType === AdCreativeAssetType.DYNAMIC_CREATIVE
+    include: [
+      Breakdown.CAMPAIGN_ID,
+      Breakdown.ADSET_ID,
+      model.modelData.config.breakdown || Breakdown.AD_ID,
+      Breakdown.FACEBOOK_PAGE_ID
+    ],
+    includeDynamic: ad?.assetType === AdCreativeAssetType.DYNAMIC_CREATIVE,
+    exclude: [Breakdown.VIDEO_ASSET, Breakdown.IMAGE_ASSET]
   });
+
+  const sortMap = useMemo(
+    () => new Map(modelFields?.map((field, i) => [field.propertyName, i])),
+    [modelFields]
+  );
 
   const isLoading = !(modelFieldsMap && ad);
 
-  const finalGroups = (Object.keys(dimensionsByGroups) as ModelFieldGroupName[]).map(
-    (groupName) => ({
-      id: groupName,
-      title:
-        groupName === ModelFieldGroupName.CUSTOM_DIMENSION
-          ? `${ModelFieldGroupName.CUSTOM_DIMENSION} dimensions`
-          : getDimensionGroupName(groupName, model.adsAccount?.type),
-      icon: getIconByGroupName(groupName, model.adsAccount?.type),
-      items: customSort(
-        dimensionsByGroups[groupName] as ModelField['groupName'][],
-        getSortByGroupName(groupName),
-        (a, b) =>
-          modelFields?.indexOf(modelFieldsMap?.get(a)) -
-            modelFields?.indexOf(modelFieldsMap?.get(b)) >
-          0
-            ? 1
-            : -1
-      )
-    })
+  const finalGroups = useMemo(
+    () =>
+      (Object.keys(dimensionsByGroups) as ModelFieldGroupName[]).map((groupName) => ({
+        id: groupName,
+        title:
+          groupName === ModelFieldGroupName.CUSTOM_DIMENSION
+            ? `${ModelFieldGroupName.CUSTOM_DIMENSION} Dimensions`
+            : getDimensionGroupName(groupName, model.adsAccount?.type),
+        icon: getIconByGroupName(groupName, model.adsAccount?.type),
+        items: customSort(
+          dimensionsByGroups[groupName] as ModelField['groupName'][],
+          getSortByGroupName(groupName),
+          (a, b) => (sortMap.get(a) - sortMap.get(b) > 0 ? 1 : -1)
+        )
+      })),
+    [model.adsAccount?.type, dimensionsByGroups, modelFields, sortMap]
   );
 
-  return finalGroups.map((config) =>
-    config.items?.length ? (
+  const selctedIndex = finalGroups.findIndex((item) => item.id === expanded);
+
+  return finalGroups.map((config, index) => {
+    return config.items?.length ? (
       <DimensionsSection
         key={config.id}
         adId={ad?.[model.modelData.config.breakdown || Breakdown.AD_ID]}
+        asset={asset}
         model={model}
         disabled={disabled}
         isLoading={isLoading}
         config={config}
         expanded={expanded}
         setExpanded={setExpanded}
+        enabled={config.id === expanded || Math.abs(selctedIndex - index) < 2}
       />
-    ) : null
-  );
+    ) : null;
+  });
 };
 
 const DimensionsSection = (props) => {
-  const { adId, model, disabled, config, expanded, setExpanded } = props;
+  const { adId, model, disabled, config, enabled, expanded, setExpanded } = props;
   const { modelFieldsMap } = useModelFields(model.adsAccount.id);
 
   const requestSpecs = useMemo<AdBreakdownSpecs>(
@@ -119,7 +132,7 @@ const DimensionsSection = (props) => {
     requestSpecs,
     ChartType.PREVIEW,
     {
-      enabled: Boolean(adId && expanded === config.id),
+      enabled: Boolean(adId && enabled),
       public: disabled,
       keepPreviousData: true,
       refetchOnWindowFocus: false
@@ -146,18 +159,70 @@ const DimensionsSection = (props) => {
                   name: modelFieldsMap?.get(it.key).name.replace('[AI] ', '')
                 };
               }
-              if (it.key === Breakdown.FACEBOOK_PAGE_NAME) {
-                return ad?.[Breakdown.FACEBOOK_PAGE_ID]
-                  ? {
-                      ...it,
-                      label: ad[Breakdown.FACEBOOK_PAGE_NAME],
-                      value: `https://facebook.com/${ad[Breakdown.FACEBOOK_PAGE_ID]}`,
-                      renderFormat: FieldRenderFormat.URL
-                    }
-                  : it;
-              } else if (it.key === Breakdown.FACEBOOK_PAGE_ID) {
-                return null;
-              } else if (it.key === Breakdown.ASSET_TYPE) {
+
+              if (model.adsAccount.type === Platform.META) {
+                if (it.key === Breakdown.CAMPAIGN_NAME) {
+                  return ad?.[Breakdown.CAMPAIGN_ID]
+                    ? {
+                        ...it,
+                        name: 'Campaign',
+                        label: ad[Breakdown.CAMPAIGN_NAME],
+                        value: `https://adsmanager.facebook.com/adsmanager/manage/campaigns/edit?act=${model.adsAccount.adsAccountId}&selected_campaign_ids=${ad[Breakdown.CAMPAIGN_ID]}`,
+                        renderFormat: FieldRenderFormat.URL
+                        // sublabel: `ID ${ad?.[Breakdown.CAMPAIGN_ID]}`
+                      }
+                    : it;
+                }
+                if (it.key === Breakdown.CAMPAIGN_ID) {
+                  return null;
+                }
+
+                if (it.key === Breakdown.ADSET_NAME) {
+                  return ad?.[Breakdown.ADSET_ID]
+                    ? {
+                        ...it,
+                        name: 'Adset',
+                        label: ad[Breakdown.ADSET_NAME],
+                        value: `https://adsmanager.facebook.com/adsmanager/manage/adsets/edit?act=${model.adsAccount.adsAccountId}&selected_campaign_ids=${ad[Breakdown.CAMPAIGN_ID]}&selected_adset_ids=${ad[Breakdown.ADSET_ID]}`,
+                        renderFormat: FieldRenderFormat.URL
+                        // sublabel: `ID ${ad?.[Breakdown.ADSET_ID]}`
+                      }
+                    : it;
+                }
+                if (it.key === Breakdown.ADSET_ID) {
+                  return null;
+                }
+
+                if (it.key === Breakdown.AD_ID) {
+                  return {
+                    ...it,
+                    name: 'Ad',
+                    label: ad[Breakdown.AD_NAME],
+                    value: `https://adsmanager.facebook.com/adsmanager/manage/ads/edit?act=${model.adsAccount.adsAccountId}&selected_campaign_ids=${ad[Breakdown.CAMPAIGN_ID]}&selected_adset_ids=${ad[Breakdown.ADSET_ID]}&selected_ad_ids=${ad[Breakdown.AD_ID]}`,
+                    renderFormat: FieldRenderFormat.URL,
+                    sublabel: `ID ${ad?.[Breakdown.AD_ID]}`
+                  };
+                }
+                if (it.key === Breakdown.AD_NAME) {
+                  return null;
+                }
+
+                if (it.key === Breakdown.FACEBOOK_PAGE_NAME) {
+                  return ad?.[Breakdown.FACEBOOK_PAGE_ID]
+                    ? {
+                        ...it,
+                        label: ad[Breakdown.FACEBOOK_PAGE_NAME],
+                        value: `https://facebook.com/${ad[Breakdown.FACEBOOK_PAGE_ID]}`,
+                        renderFormat: FieldRenderFormat.URL
+                      }
+                    : it;
+                }
+                if (it.key === Breakdown.FACEBOOK_PAGE_ID) {
+                  return null;
+                }
+              }
+
+              if (it.key === Breakdown.ASSET_TYPE) {
                 return ad[Breakdown.ASSET_TYPE]
                   ? {
                       ...it,
@@ -166,7 +231,9 @@ const DimensionsSection = (props) => {
                       )
                     }
                   : null;
-              } else if (it.key === Breakdown.CALL_TO_ACTION_TYPE) {
+              }
+
+              if (it.key === Breakdown.CALL_TO_ACTION_TYPE) {
                 return ad[Breakdown.CALL_TO_ACTION_TYPE]
                   ? {
                       ...it,
@@ -179,7 +246,7 @@ const DimensionsSection = (props) => {
               return it;
             })
             .filter(Boolean),
-    [loading, config, ad, modelFieldsMap]
+    [loading, config, ad, modelFieldsMap, model.adsAccount]
   );
 
   return (
@@ -191,7 +258,7 @@ const DimensionsSection = (props) => {
       setExpanded={setExpanded}
     >
       {isError ? (
-        <ErrorMessage />
+        <ErrorMessage className={'m-4'} />
       ) : (
         <InsightsMetricsList
           items={items}

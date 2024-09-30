@@ -5,7 +5,9 @@ export enum Breakdown {
   CALL_TO_ACTION_TYPE = 'callToActionType',
 
   AD_NAME = 'adName',
+  ADSET_ID = 'adsetId',
   ADSET_NAME = 'adsetName',
+  CAMPAIGN_ID = 'campaignId',
   CAMPAIGN_NAME = 'campaignName',
   VIDEO_ASSET = 'videoAsset',
   DYNAMIC_VIDEO_ASSET = 'dynamicVideoAsset',

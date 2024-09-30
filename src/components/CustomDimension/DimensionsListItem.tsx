@@ -52,20 +52,19 @@ export const CustomDimensionsListItem: React.FC<{
       <div className={'flex-1 overflow-hidden'}>
         <div
           className={classNames(
-            'flex flex-1 items-center py-2 relative',
+            'flex flex-1 items-center py-2 relative cursor-pointer select-none',
             expanded ? 'bg-gray-50' : 'hover:bg-gray-50'
           )}
+          onClick={() => {
+            setExpanded((prev) => !prev);
+          }}
         >
           <div className={'flex basis-1/3 items-center justify-between truncate'}>
-            <Button
-              color={'neutral'}
-              weight={'inline'}
-              className={'text-gray-600 hover:text-black p-2 px-4'}
-              noBorder
-              clickArea
-              icon={ChevronDownIcon}
-              iconProps={{ className: expanded ? '' : '-rotate-90' }}
-              onClick={() => setExpanded((prev) => !prev)}
+            <ChevronDownIcon
+              className={classNames(
+                'w-4 h-4 text-gray-600 hover:text-black m-2 mx-4',
+                expanded ? '' : '-rotate-90'
+              )}
             />
             <div className={'flex flex-1 items-center justify-between truncate gap-x-4'}>
               <span className={'text-sm font-semibold truncate'}>{item.name}</span>

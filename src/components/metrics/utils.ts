@@ -10,7 +10,7 @@ export function getMeasurementOptions(
   return modelFields?.filter(measurementFilter).map((it) => ({
     label: it.name,
     value: it.propertyName,
-    group: it.groupName,
+    group: it.groupName.endsWith(' metrics') ? it.groupName : `${it.groupName} metrics`,
     description: it.description
   }));
 }

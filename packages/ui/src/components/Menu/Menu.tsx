@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Selection } from 'react-aria-components';
 import { Menu as BaseMenu } from 'react-aria-components';
 import { MenuSection, MenuSectionProps } from './MenuSection';
@@ -74,6 +74,29 @@ export const Menu: React.FC<MenuProps> = (props) => {
     groups.findIndex((group) => group !== MenuSeparatorPlaceholder)
   );
 
+  const ref = useRef<HTMLDivElement>();
+  useLayoutEffect(() => {
+    if (expanded !== null) {
+      setTimeout(() => {
+        const top = new Array(expanded)
+          .fill('')
+          .reduce(
+            (acc, val, i) =>
+              acc +
+                (ref.current?.querySelector(`section:nth-child(${i + 1})`)?.clientHeight +
+                  8 +
+                  (i > 0 ? -2 : 1)) || 0,
+            0
+          );
+
+        ref.current?.parentNode?.scrollTo?.({
+          top,
+          left: 0
+        });
+      }, 10);
+    }
+  }, [expanded, ref.current]);
+
   return (
     <>
       {allHidden ? (
@@ -85,7 +108,7 @@ export const Menu: React.FC<MenuProps> = (props) => {
           emptyList
         )
       ) : null}
-      <BaseMenu aria-label='menu' {...rest}>
+      <BaseMenu ref={ref} aria-label='menu' {...rest}>
         {children || (
           <>
             {groups.map((group, i) => {

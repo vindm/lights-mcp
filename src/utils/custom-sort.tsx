@@ -3,7 +3,7 @@ export function customSort<T>(
   orderArr: T[] | null | undefined,
   sortingFunc: (a: T, b: T) => number
 ): T[] {
-  return arr.sort((a, b) => {
+  const res = [...arr].sort((a, b) => {
     if (orderArr) {
       // Check if a and b are in the orderArr
       const indexA = orderArr.indexOf(a);
@@ -28,4 +28,6 @@ export function customSort<T>(
     // If neither a nor b are in the orderArr, use the custom sorting function
     return sortingFunc(a, b);
   });
+
+  return res;
 }

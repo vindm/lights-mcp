@@ -3,11 +3,6 @@ import {
   LOGICAL_OPERATOR,
   STRING_COMPARISON
 } from '#/src/components/filters/AdBreakdownFilter/enums';
-import {
-  getCustomDimensionFields,
-  getDimensionFields,
-  getMeasurementFields
-} from '#/src/components/filters/AdBreakdownFilter/useAdBreakdownFilters';
 import { AD_ID_BY_PLATFORM } from '#/src/constants/Platform';
 import { useModelFields } from '#/src/hooks/useModelFields';
 import type {
@@ -23,6 +18,11 @@ import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 import type { ContentItem } from '#/src/types/ContentItem';
 import type { ModelField } from '#/src/types/ModelField';
+import {
+  getCustomDimensionFields,
+  getDimensionFields,
+  getMeasurementFields
+} from '#/src/utils/model-fields';
 import { useAdBreakdownModel } from '../../hooks/AdBreakdownModel/useAdBreakdownModel';
 import { createBaseColumn } from '../../hooks/AdBreakdownModel/utils/columns';
 

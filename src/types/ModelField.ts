@@ -20,7 +20,7 @@ export enum ModelFieldGroupName {
   Conversion = 'Conversion',
   Traffic = 'Traffic',
   Performance = 'Performance',
-  AI_DIMENSION = 'AI breakdown',
+  AI_DIMENSION = 'AI Analyzed',
   CHANNEL_DIMENSION = 'Default',
   CUSTOM_DIMENSION = 'Custom'
 }

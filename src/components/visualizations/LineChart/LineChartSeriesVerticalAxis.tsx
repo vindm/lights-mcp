@@ -67,7 +67,9 @@ export const LineChartSeriesVerticalAxis: React.FC<
       const infoGroupId = e.target.closest('[data-info-group-id]')?.dataset.infoGroupId;
       const pictureGroupId = e.target.closest('[data-picture-group-id]')?.dataset.pictureGroupId;
 
-      const datum = data.find((datum) => datum.key === groupId || infoGroupId || pictureGroupId);
+      const datum = data.find(
+        (datum) => datum[breakdown] === (groupId || infoGroupId || pictureGroupId)
+      );
 
       if (!datum) {
         return;
