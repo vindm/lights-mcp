@@ -5,15 +5,12 @@ import {
   useAdBreakdownResultInfiniteScroll,
   useAdBreakdownResultInfiniteScrollProps
 } from '../useAdBreakdownResultInfiniteScroll';
-import { useObserver } from '../useObserver';
 
-jest.mock('../useObserver');
 jest.mock('../../components/visualizations/AdBreakdownTable/pagination/usePaginationMetaQuery');
 jest.mock('@tanstack/react-query');
 
 describe('useAdBreakdownResultInfiniteScroll', () => {
   let mockFetchNextPage: jest.Mock;
-  let mockUseObserver: jest.Mock;
   let mockUsePaginationMetaQuery: jest.Mock;
   let mockUseInfiniteQuery: jest.Mock;
 
@@ -21,9 +18,7 @@ describe('useAdBreakdownResultInfiniteScroll', () => {
     mockFetchNextPage = jest.fn();
     mockUsePaginationMetaQuery = usePaginationMetaQuery as jest.Mock;
     mockUseInfiniteQuery = useInfiniteQuery as jest.Mock;
-    mockUseObserver = useObserver as jest.Mock;
 
-    mockUseObserver.mockReturnValue({});
     mockUsePaginationMetaQuery.mockReturnValue({ data: { maxPage: 5 } });
     mockUseInfiniteQuery.mockReturnValue({
       data: [],
@@ -50,30 +45,6 @@ describe('useAdBreakdownResultInfiniteScroll', () => {
     };
 
     renderHook(() => useAdBreakdownResultInfiniteScroll(props));
-
-    expect(mockUseObserver).toHaveBeenCalledWith({
-      ref: targetRef,
-      onIntersect: expect.any(Function),
-      enabled: undefined
-    });
-  });
-
-  it('should call fetchNextPage when onIntersect is triggered', () => {
-    const targetRef = { current: document.createElement('div') };
-    const props: useAdBreakdownResultInfiniteScrollProps = {
-      // @ts-expect-error - testing purposes
-      queryKey: ['key1', 'key2'],
-      queryFn: jest.fn(),
-      targetRef,
-      enabled: true
-    };
-
-    renderHook(() => useAdBreakdownResultInfiniteScroll(props));
-
-    const onIntersect = mockUseObserver.mock.calls[0][0].onIntersect;
-    onIntersect();
-
-    expect(mockFetchNextPage).toHaveBeenCalled();
   });
 
   it('should not call fetchNextPage when isFetching is true', () => {
@@ -99,9 +70,6 @@ describe('useAdBreakdownResultInfiniteScroll', () => {
 
     renderHook(() => useAdBreakdownResultInfiniteScroll(props));
 
-    const onIntersect = mockUseObserver.mock.calls[0][0].onIntersect;
-
-    expect(onIntersect).toBeUndefined();
     expect(mockFetchNextPage).not.toHaveBeenCalled();
   });
 

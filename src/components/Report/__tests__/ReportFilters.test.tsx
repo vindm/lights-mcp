@@ -1,5 +1,5 @@
 import { userEvent } from '@storybook/test';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import React, { act } from 'react';
 import { useDimensionsOptions } from '#/src/hooks/ModelField/useDimensionsOptions';
 import { useAdBreakdownResultInfiniteScroll } from '#/src/hooks/useAdBreakdownResultInfiniteScroll';
@@ -26,6 +26,15 @@ jest.mock('../../../context/session/hooks/useWorkspace');
 jest.mock('../../../hooks/useModelFields');
 jest.mock('../../../hooks/ModelField/useDimensionsOptions');
 jest.mock('../../../hooks/useAdBreakdownResultInfiniteScroll');
+jest.mock('framer-motion', () => ({
+  useInView: jest.fn(() => ({
+    ref: jest.fn(),
+    inView: true,
+    entry: {
+      target: null
+    }
+  }))
+}));
 
 const renderFormatMatchers = {
   string: ['equals', 'not equals', 'contains', 'not contains'],

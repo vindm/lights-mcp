@@ -1,5 +1,6 @@
 'use client';
-import React, { ChangeEvent, forwardRef, useMemo, useState } from 'react';
+import { useInView } from 'framer-motion';
+import React, { ChangeEvent, forwardRef, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { SelectLabel } from './SelectLabel';
 import type { SelectOption } from './types';
 import { useSelectItems } from './useSelectItems';
@@ -33,8 +34,8 @@ export interface SelectProps extends Omit<DropdownProps, 'children' | 'label'> {
   onSelectionChange?: DropdownMenuProps['onSelectionChange'];
   onFilterChange?: (value: string) => void;
   MenuSectionHeaderComponent?: DropdownMenuProps['MenuSectionHeaderComponent'];
-  innerMenuEndRef?: React.RefObject<HTMLDivElement>;
   dropdownMenuClassName?: string;
+  loadMore?: () => void;
 }
 
 export const Select: React.FC<
@@ -58,13 +59,17 @@ export const Select: React.FC<
     searchPlaceholder,
     onOpenChange,
     onFilterChange: onFilterChangeProp,
-    innerMenuEndRef,
+    loadMore,
     dropdownMenuClassName,
     ...rest
   } = props;
 
   const items = useSelectItems({ options });
   const [open, setOpen] = useState(Boolean(props.open));
+  const popoverRef = useRef<HTMLDivElement>(null);
+  const endRef = useRef<HTMLDivElement>(null);
+
+  const endOfList = useInView(endRef, { margin: '0px', once: false, root: popoverRef.current });
 
   const { filter, filteredKeys, onFilterChange } = useMenuSearch<SelectOption>(options, {
     hiddenKeys,
@@ -97,6 +102,12 @@ export const Select: React.FC<
     [items, selectedKeys]
   );
 
+  useLayoutEffect(() => {
+    if (loadMore && endRef.current && popoverRef.current && endOfList && open) {
+      loadMore();
+    }
+  }, [endOfList, open, endRef.current, popoverRef.current, loadMore]);
+
   return (
     <Dropdown
       withChevron
@@ -118,6 +129,7 @@ export const Select: React.FC<
         )
       }
       ref={ref}
+      popoverRef={popoverRef}
       {...rest}
       onOpenChange={handleOpenChange}
       open={open}
@@ -144,7 +156,7 @@ export const Select: React.FC<
         onAction={onChange}
         onSelectionChange={onSelectionChange}
       />
-      <div ref={innerMenuEndRef} style={{ height: '1px', width: '100%' }} />
+      <div ref={endRef} style={{ height: '10px' }} />
       {optionsFooter}
     </Dropdown>
   );

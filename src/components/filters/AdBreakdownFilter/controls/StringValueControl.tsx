@@ -6,7 +6,6 @@ import {
   TextInput,
   TextInputProps,
   objectHash,
-  truncateText,
   useDebouncedAsync
 } from '#/packages/ui';
 import httpClient from '#/src/api/backendHttpClient';
@@ -99,7 +98,7 @@ export const AutoCompleteStringValueControl: React.FC<
       : getAdBreakdownResultQueryKey(reportId, requestData, configHash);
   }, [reportId, publicMode, requestData]);
 
-  const { data, isFetching } = useAdBreakdownResultInfiniteScroll({
+  const { data, isFetching, fetchNextPage } = useAdBreakdownResultInfiniteScroll({
     queryKey,
     queryFn: async ({ queryKey, signal, pageParam }) => {
       const payload = {
@@ -124,8 +123,7 @@ export const AutoCompleteStringValueControl: React.FC<
     },
     requestData,
     isPublic: publicMode,
-    enabled: Boolean(specs) && isDropdownOpen,
-    targetRef: endOfDropdownRef
+    enabled: Boolean(specs) && isDropdownOpen
   });
 
   const isMultiple = operator === STRING_COMPARISON.IN;
@@ -169,7 +167,7 @@ export const AutoCompleteStringValueControl: React.FC<
       value={value}
       onFilterChange={debounceFilterOnChange}
       emptyList={isFetching ? '' : 'No results found'}
-      innerMenuEndRef={endOfDropdownRef}
+      loadMore={fetchNextPage}
       optionsFooter={
         isFetching ? (
           <div className='pb-4'>

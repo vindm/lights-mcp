@@ -1,5 +1,4 @@
 import { QueryFunction, useInfiniteQuery } from '@tanstack/react-query';
-import { useObserver } from './useObserver';
 import { usePaginationMetaQuery } from '../components/visualizations/AdBreakdownTable/pagination/usePaginationMetaQuery';
 import { AdBreakdownResultQueryKey } from '../queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKey';
 import { DynamicAdBreakdownSpecs } from '../types/AdBreakdownModel';
@@ -12,7 +11,6 @@ export type useAdBreakdownResultInfiniteScrollProps = {
   isPublic?: boolean;
   enabled?: boolean;
   requestData?: DynamicAdBreakdownSpecs;
-  targetRef: React.MutableRefObject<HTMLElement | null>;
 };
 
 /**
@@ -23,20 +21,11 @@ export type useAdBreakdownResultInfiniteScrollProps = {
  * @param isPublic - Whether the query is public.
  * @param enabled - Whether the query is enabled.
  * @param requestData - The request data.
- * @param targetRef - The target element to observe.
  */
 export const useAdBreakdownResultInfiniteScroll = (
   props: useAdBreakdownResultInfiniteScrollProps
 ) => {
-  const {
-    queryKey,
-    queryFn,
-    initialPageParam = 0,
-    isPublic,
-    enabled,
-    requestData,
-    targetRef
-  } = props;
+  const { queryKey, queryFn, initialPageParam = 0, isPublic, enabled, requestData } = props;
   // const isInView = useInView(targetRef);
 
   const { data: paginationMeta } = usePaginationMetaQuery({
@@ -62,20 +51,6 @@ export const useAdBreakdownResultInfiniteScroll = (
       initialPageParam,
       getNextPageParam: handleGetNextPageParam
     });
-
-  useObserver({
-    ref: targetRef,
-    onIntersect: !isFetching ? fetchNextPage : undefined,
-    enabled
-  });
-
-  // TODO: Not working using useInView hook, temporarily using useObserver hook
-  // useEffect(() => {
-  //   console.log('isInView', isInView);
-  //   if (isInView && !isFetching && hasNextPage) {
-  //     fetchNextPage();
-  //   }
-  // }, [isInView]);
 
   return {
     data,
