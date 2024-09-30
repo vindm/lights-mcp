@@ -22,10 +22,9 @@ export class BaseSteps {
 
   // interractions
 
-  async forceClickOnUIButton(buttonName: string) {
+  async forceClickOnXPATHLocator(stringLocator: string) {
     await BaseSteps.waitForMiliseconds(500);
-    Logger.log(`Force clicking on UI button '${buttonName}'`);
-    const buttonLocator = await this.basePage.getUiButtonLocator(buttonName);
+    Logger.log(`Force clicking on locator '${stringLocator}'`);
     await this.page.evaluate((xpath) => {
       const result = document.evaluate(
         xpath,
@@ -38,9 +37,23 @@ export class BaseSteps {
       if (element) {
         element.click();
       } else {
-        throw new Error(`Button with name '${buttonName}' was not visible`);
+        throw new Error(`Element with XPath ${xpath} not found`);
       }
-    }, buttonLocator);
+    }, stringLocator);
+    await BaseSteps.waitForMiliseconds(500);
+  }
+
+  async forceClickOnCssLocator(cssLocator: string) {
+    await BaseSteps.waitForMiliseconds(500);
+    Logger.log(`Force clicking on locator '${cssLocator}'`);
+    await this.page.evaluate((selector) => {
+      const element = document.querySelector(selector) as HTMLElement;
+      if (element) {
+        element.click();
+      } else {
+        throw new Error(`Element with CSS selector ${selector} not found`);
+      }
+    }, cssLocator);
     await BaseSteps.waitForMiliseconds(500);
   }
 
@@ -49,6 +62,7 @@ export class BaseSteps {
     const timeout = config.defaultActionTimeout;
     const delay = 500; // 0.5 seconds
     const buttonLocator = await this.basePage.getUiButtonLocator(buttonName);
+    await BaseSteps.waitForMiliseconds(300);
 
     for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
       if (await newPage.isVisible(buttonLocator)) {
@@ -256,6 +270,26 @@ export class BaseSteps {
     const timeout = config.defaultActionTimeout;
     const delay = 500;
     const locator = this.basePage.labelLocator;
+
+    await this.page.isVisible(locator, { timeout });
+    for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
+      const actualLabel = await this.page.textContent(locator);
+      if (actualLabel === label) {
+        expect(actualLabel).toEqual(label);
+        return;
+      }
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+    throw new Error(
+      `Expected H1 label '${label}' to be displayed within ${timeout / 1000} seconds`
+    );
+  }
+
+  async shouldHaveLabelOnModal(label: string) {
+    Logger.log(`Verifying modal should have label '${label}'`);
+    const timeout = config.defaultActionTimeout;
+    const delay = 500;
+    const locator = this.basePage.labelOnModalLocator;
 
     await this.page.isVisible(locator, { timeout });
     for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
@@ -544,6 +578,8 @@ export class BaseSteps {
     let userWebsite = `www.website+${userFirstName}.com`;
     const reportName = `report+${randomValue}`;
     const reportDescription = `report description ${randomValue}`;
+    const customDimensionName = `customDimension+${randomValue}`;
+    const customDimensionDescription = `custom dimension description ${randomValue}`;
     if (name.includes('dev')) {
       userFirstName = `${config.devFirstName}`;
       userLastName = `${config.devLastName}`;
@@ -569,7 +605,9 @@ export class BaseSteps {
       userWorkspace,
       userWebsite,
       reportName,
-      reportDescription
+      reportDescription,
+      customDimensionName,
+      customDimensionDescription
     );
   }
 }

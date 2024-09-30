@@ -13,8 +13,10 @@ export class SettingsAndMembersSteps extends BaseSteps {
     this.settingsAndMembersPage = new SettingsAndMembersPage(page);
   }
 
-  async getSettingsAndMembersPage(){return this.settingsAndMembersPage};
-  
+  async getSettingsAndMembersPage() {
+    return this.settingsAndMembersPage;
+  }
+
   // interractions
   async fillEmailField(userEmail: string) {
     Logger.log(`Filling email field with '${userEmail}'`);
@@ -37,7 +39,7 @@ export class SettingsAndMembersSteps extends BaseSteps {
     );
     const actionButton = memberItem.locator(this.settingsAndMembersPage.actionButtonLocator);
     if (enhanced) {
-      await this.enhancedClick(actionButton);
+      await actionButton.click({ force: true });
     } else {
       await actionButton.click();
     }
@@ -52,7 +54,7 @@ export class SettingsAndMembersSteps extends BaseSteps {
       await this.settingsAndMembersPage.getUiButtonLocator(buttonName)
     );
     if (enhanced) {
-      await this.enhancedClick(button);
+      await button.click({ force: true });
     } else {
       await button.click();
     }
@@ -144,7 +146,7 @@ export class SettingsAndMembersSteps extends BaseSteps {
     if (!shouldAddAccount) {
       // this if statement we need for debugging purposes
       // (when test is running locally and previewURL===prodUrl, AllowAllCookies button is not displayed)
-      if (config.previewURL !== config.prodUrl) {
+      if (process.env.CI) {
         await this.clickOnUIButton(buttons.AllowAllCookies, newPage);
       }
     } else {
@@ -176,21 +178,7 @@ export class SettingsAndMembersSteps extends BaseSteps {
     const buttonLocator = `${await this.settingsAndMembersPage.getAdDataSourseRowLocatorByType(adDataSource)}//div//*[contains(text(),"${button}")]`;
     const [newPage] = await Promise.all([
       this.page.context().waitForEvent('page'),
-      await this.page.evaluate((xpath) => {
-        const result = document.evaluate(
-          xpath,
-          document,
-          null,
-          XPathResult.FIRST_ORDERED_NODE_TYPE,
-          null
-        );
-        const element = result.singleNodeValue as HTMLElement;
-        if (element) {
-          element.click();
-        } else {
-          throw new Error(`Element with XPath ${xpath} not found`);
-        }
-      }, buttonLocator)
+      await this.forceClickOnXPATHLocator(buttonLocator)
     ]);
     await newPage.waitForLoadState();
     // Allow all cookies for the new page

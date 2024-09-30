@@ -1,5 +1,6 @@
 export const labels = {
   CreateYourWorkspace: 'Create your workspace',
+  CreateCustomDimension: 'Create custom dimension',
   Home: 'Home',
   Members: 'Members',
   SignUp: 'Sign up',
