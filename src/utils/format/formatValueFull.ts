@@ -14,7 +14,7 @@ export function formatValueFull(
   }
 
   if (format === FieldRenderFormat.STRING || format === FieldRenderFormat.FACEBOOK_PAGE) {
-    return value.toString();
+    return value?.toString();
   }
 
   if (format == FieldRenderFormat.URL) {
