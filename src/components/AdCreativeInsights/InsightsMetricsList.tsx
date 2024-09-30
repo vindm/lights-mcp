@@ -34,10 +34,8 @@ export const InsightsMetricsList: React.FC<{
             truncate={truncate}
             key={item.key}
             label={item.label}
-            name={
-              breakdownLabels[item.key] ||
-              ((item.name || field?.name || field?.propertyName) as React.ReactNode)
-            }
+            sublabel={item.sublabel}
+            name={(item.name || field?.name || field?.propertyName) as React.ReactNode}
             renderFormat={item.renderFormat || field?.renderFormat}
             render={item.render}
             value={item.value}
@@ -71,6 +69,7 @@ export const InsightsMetricsListItem: React.FC<{
     name,
     label,
     value,
+    sublabel,
     renderFormat,
     render,
     currency,
@@ -89,7 +88,7 @@ export const InsightsMetricsListItem: React.FC<{
       </div>
       <div
         className={classNames(
-          'flex',
+          'flex flex-col gap-y-0.5 items-start',
           layout === 'equal' ? 'w-6/12' : 'w-8/12',
           truncate ? 'truncate' : 'shrink-0'
         )}
@@ -104,6 +103,9 @@ export const InsightsMetricsListItem: React.FC<{
             render={render}
           />
         </Skeleton>
+        {sublabel ? (
+          <span className={'text-gray-500 text-[11px] tracking-wide'}>{sublabel}</span>
+        ) : null}
       </div>
     </div>
   );
@@ -155,13 +157,17 @@ const ItemValue: React.FC<{
         target={'_blank'}
         href={value}
         className={classNames(
-          'text-sm font-medium text-primary-7 hover:text-primary-6 after:absolute after:inset-0 leading-6',
+          'text-sm font-medium text-primary-7 group-hover:text-primary-7 after:absolute after:inset-0 leading-5 mt-0.5',
           truncate ? 'truncate' : ''
         )}
       >
         {label}
       </Link>
-      <ArrowTopRightOnSquareIcon className={'text-gray-500 w-3 h-3 my-1.5'} />
+      <ArrowTopRightOnSquareIcon
+        className={
+          'shrink-0 text-gray-500 w-3 h-3 my-1.5 opacity-0 group-hover:opacity-100 transition-opacity'
+        }
+      />
     </div>
   );
 

@@ -34,7 +34,7 @@ export const ErrorMessage: React.FC<ErrorMessageProps> = (props) => {
       />
       <div className={'flex flex-col gap-y-1 justify-center items-center'}>
         <span className={'font-medium text-center'}>{title}</span>
-        <span className={'text-sm text-gray-500 text-center'}>{message}</span>
+        <p className={'text-sm text-gray-500 text-center max-w-full truncate'}>{message}</p>
       </div>
     </motion.div>
   );

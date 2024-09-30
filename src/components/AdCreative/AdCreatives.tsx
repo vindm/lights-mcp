@@ -107,6 +107,7 @@ export const AdCreatives: React.FC<{
                 {view === AdCreativeInsightType.INSIGHTS ? (
                   <AdCreativeInsights
                     ad={ad}
+                    asset={asset}
                     model={model}
                     disabled={disabled}
                     isLoading={isAdsLoading}
@@ -115,6 +116,7 @@ export const AdCreatives: React.FC<{
                 {view === AdCreativeInsightType.SUGGESTIONS ? (
                   <AdCreativeSuggestions
                     ad={ad}
+                    asset={asset}
                     model={model}
                     disabled={disabled}
                     isLoading={isAdsLoading}

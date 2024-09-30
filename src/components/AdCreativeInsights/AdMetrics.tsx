@@ -34,6 +34,11 @@ export const AdMetrics: React.FC<{
     model.modelData.config.adsAccountId
   );
 
+  const sortMap = useMemo(
+    () => new Map(modelFields?.map((field, i) => [field.propertyName, i])),
+    [modelFields]
+  );
+
   const isLoading = !(modelFieldsMap && ad);
 
   const finalGroups = (Object.keys(measurementsByGroups) as ModelFieldGroupName[]).map(
@@ -43,17 +48,14 @@ export const AdMetrics: React.FC<{
       items: customSort(
         measurementsByGroups[groupName] as ModelField['groupName'][],
         null,
-        (a, b) =>
-          modelFields?.indexOf(modelFieldsMap?.get(a)) -
-            modelFields?.indexOf(modelFieldsMap?.get(b)) >
-          0
-            ? 1
-            : -1
+        (a, b) => (sortMap.get(a) - sortMap.get(b) > 0 ? 1 : -1)
       )
     })
   );
 
-  return finalGroups.map((config) =>
+  const selctedIndex = finalGroups.findIndex((item) => item.id === expanded);
+
+  return finalGroups.map((config, index) =>
     config.items?.length ? (
       <MetricsSection
         key={config.id}
@@ -64,13 +66,14 @@ export const AdMetrics: React.FC<{
         config={config}
         expanded={expanded}
         setExpanded={setExpanded}
+        enabled={config.id === expanded || Math.abs(selctedIndex - index) < 2}
       />
     ) : null
   );
 };
 
 const MetricsSection = (props) => {
-  const { adId, model, disabled, config, expanded, setExpanded } = props;
+  const { adId, model, disabled, config, expanded, setExpanded, enabled } = props;
   const { modelFieldsMap } = useModelFields(model.adsAccount.id);
 
   const requestSpecs = useMemo<AdBreakdownSpecs>(
@@ -103,7 +106,7 @@ const MetricsSection = (props) => {
     requestSpecs,
     ChartType.PREVIEW,
     {
-      enabled: Boolean(adId && expanded === config.id),
+      enabled: Boolean(adId && enabled),
       public: disabled,
       keepPreviousData: true,
       refetchOnWindowFocus: false

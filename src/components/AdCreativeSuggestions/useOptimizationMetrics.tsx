@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { getMeasurementFields } from '#/src/components/filters/AdBreakdownFilter/useAdBreakdownFilters';
 import { getMeasurementOptions } from '#/src/components/metrics/utils';
 import { useModelFields } from '#/src/hooks/useModelFields';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { AdCreativeAsset, AdCreativeAssetType } from '#/src/types/AdCreative';
 import { FieldRenderFormat, ModelField } from '#/src/types/ModelField';
+import { getMeasurementFields } from '#/src/utils/model-fields';
 
 export const useOptimizationMetrics = (props: {
   modelData: AdBreakdownSpecs;

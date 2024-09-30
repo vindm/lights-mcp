@@ -110,6 +110,7 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
       size={'sm'}
       type={'menu'}
       color={'tertiary'}
+      width={'350px'}
       buttonProps={{
         flex: true,
         toggleIconProps: display === 'edit' ? { className: 'w-3 h-3 mr-0 ml-2' } : {}
@@ -125,6 +126,7 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
       <DropdownMenuSearchField
         autoFocus={open}
         value={filter}
+        placeholder={'Search metric...'}
         aria-label={'Search metric'}
         onChange={(e) => onFilterChange(e.target.value)}
       />

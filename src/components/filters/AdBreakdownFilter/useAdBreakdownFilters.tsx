@@ -8,7 +8,8 @@ import { useModelFields } from '#/src/hooks/useModelFields';
 import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownSpecsFilterCondition } from '#/src/types/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/AdsAccount';
-import { FieldRenderFormat, ModelField, ModelFieldType } from '#/src/types/ModelField';
+import { FieldRenderFormat, ModelField } from '#/src/types/ModelField';
+import { getDimensionFields } from '#/src/utils/model-fields';
 import { STRING_COMPARISON } from './enums';
 
 export const getAdBreakdownFiltersDefaultValue = (
@@ -24,39 +25,6 @@ export const getAdBreakdownFiltersDefaultValue = (
       }
     ]
   };
-};
-
-export const getDimensionFields = (
-  modelFields?: ModelField[],
-  opts: { includeNotVisible?: boolean; includeDynamic?: boolean } = {}
-) => {
-  const { includeNotVisible = false, includeDynamic = false } = opts;
-
-  return (
-    modelFields?.filter(
-      (field) =>
-        field.fieldType === ModelFieldType.DIMENSION &&
-        (includeNotVisible || field.visible) &&
-        (includeDynamic || !field.propertyName.startsWith('dynamic'))
-    ) || []
-  );
-};
-export const getCustomDimensionFields = (modelFields?: ModelField[]) => {
-  return (
-    modelFields?.filter(
-      (field) => field.visible && field.fieldType === ModelFieldType.CUSTOM_DIMENSION
-    ) || []
-  );
-};
-export const getMeasurementFields = (modelFields?: ModelField[]) => {
-  return (
-    modelFields?.filter(
-      (field) =>
-        field.visible &&
-        field.fieldType !== ModelFieldType.CUSTOM_DIMENSION &&
-        field.fieldType !== ModelFieldType.DIMENSION
-    ) || []
-  );
 };
 
 const parsersByRenderFormat: Partial<

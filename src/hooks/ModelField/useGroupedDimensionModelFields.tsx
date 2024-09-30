@@ -1,7 +1,6 @@
 import { useModelFields } from '#/src/hooks/useModelFields';
 import { AdsAccount } from '#/src/types/AdsAccount';
-import { ModelField, ModelFieldGroupName } from '#/src/types/ModelField';
-import { isChannelDimension, isCustomDimension, isDimension } from '#/src/utils/model-fields';
+import { ModelField, ModelFieldType } from '#/src/types/ModelField';
 
 export const useGroupedDimensionModelFields = (
   adsAccountId?: AdsAccount['id'],
@@ -17,26 +16,19 @@ export const useGroupedDimensionModelFields = (
   const dimensionsByGroups: Partial<Record<string, ModelField['groupName'][]>> = (modelFields || [])
     .filter(
       (field) =>
-        isDimension(field) &&
+        field.fieldType === ModelFieldType.DIMENSION &&
         !opts.exclude?.includes(field.propertyName) &&
         (opts.include?.includes(field.propertyName) ||
           ((opts.includeDynamic || !field.propertyName.startsWith('dynamic')) &&
             (opts.includeNonVisible || field.visible)))
     )
-    .reduce((acc, field) => {
-      let groupName = field.groupName as string;
-
-      if (isChannelDimension(field) && groupName === 'Default') {
-        groupName = ModelFieldGroupName.CHANNEL_DIMENSION;
-      } else if (isCustomDimension(field) && groupName === 'Custom') {
-        groupName = ModelFieldGroupName.CUSTOM_DIMENSION;
-      }
-
-      return {
+    .reduce(
+      (acc, field) => ({
         ...acc,
-        [groupName]: [...(acc[groupName] || []), field.propertyName]
-      };
-    }, {});
+        [field.groupName]: [...(acc[field.groupName] || []), field.propertyName]
+      }),
+      {}
+    );
 
   return dimensionsByGroups;
 };

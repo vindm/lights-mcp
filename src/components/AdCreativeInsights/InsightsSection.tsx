@@ -45,7 +45,7 @@ export const InsightsSection = (props) => {
             />
           </div>
         </Skeleton>
-        <div className={'flex items-center'}>{actions}</div>
+        {actions ? <div className={'flex items-center'}>{actions}</div> : null}
       </header>
       <AnimatePresence initial={false}>
         {expanded ? (

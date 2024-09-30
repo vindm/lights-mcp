@@ -2,16 +2,17 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AdDetails } from '#/src/components/AdCreativeInsights/AdDetails';
 import { AdMetrics } from '#/src/components/AdCreativeInsights/AdMetrics';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import type { AdCreative } from '#/src/types/AdCreative';
+import type { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
 import { ModelFieldGroupName } from '#/src/types/ModelField';
 
 export const AdCreativeInsights: React.FC<{
   ad?: AdCreative;
+  asset?: AdCreativeAsset;
   model: AdBreakdownModel;
   disabled?: boolean;
   isLoading?: boolean;
 }> = (props) => {
-  const { ad, model, disabled } = props;
+  const { ad, asset, model, disabled } = props;
 
   const ref = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(ModelFieldGroupName.CHANNEL_DIMENSION);
@@ -25,6 +26,7 @@ export const AdCreativeInsights: React.FC<{
       <Section title={'Dimensions'}>
         <AdDetails
           ad={ad}
+          asset={asset}
           model={model}
           disabled={disabled}
           expanded={expanded}

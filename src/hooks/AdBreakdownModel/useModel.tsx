@@ -1,9 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Dispatch, SetStateAction, useEffect, useMemo } from 'react';
-import {
-  getCustomDimensionFields,
-  getDimensionFields
-} from '#/src/components/filters/AdBreakdownFilter/useAdBreakdownFilters';
 import { useModelHashes } from '#/src/hooks/AdBreakdownModel/useModelHashes';
 import { useModelFields } from '#/src/hooks/useModelFields';
 import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
@@ -15,6 +11,7 @@ import {
 } from '#/src/types/AdBreakdownModel';
 import type { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
 import { ContentItemByPublicKey } from '#/src/types/ContentItem';
+import { getCustomDimensionFields, getDimensionFields } from '#/src/utils/model-fields';
 import { createModel } from './createModel';
 import { shouldIncludeThumbnail } from './utils/index';
 

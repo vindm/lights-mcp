@@ -1,8 +1,7 @@
 import { ModelField, ModelFieldGroupName, ModelFieldType } from '#/src/types/ModelField';
 
 export const isChannelDimension = (field: ModelField) =>
-  field.fieldType === ModelFieldType.DIMENSION &&
-  (field.groupName === 'Channel Dimension' || field.groupName === 'Default');
+  field.fieldType === ModelFieldType.DIMENSION && field.groupName === 'Default';
 
 export const isCustomDimension = (field: ModelField) =>
   field.fieldType === ModelFieldType.CUSTOM_DIMENSION ||
@@ -16,3 +15,36 @@ export const isAIDimension = (field: ModelField) =>
 export const isDimension = (field: ModelField) =>
   field.fieldType === ModelFieldType.DIMENSION ||
   field.fieldType === ModelFieldType.CUSTOM_DIMENSION;
+
+export const getDimensionFields = (
+  modelFields?: ModelField[],
+  opts: { includeNotVisible?: boolean; includeDynamic?: boolean } = {}
+) => {
+  const { includeNotVisible = false, includeDynamic = false } = opts;
+
+  return (
+    modelFields?.filter(
+      (field) =>
+        field.fieldType === ModelFieldType.DIMENSION &&
+        (includeNotVisible || field.visible) &&
+        (includeDynamic || !field.propertyName.startsWith('dynamic'))
+    ) || []
+  );
+};
+export const getCustomDimensionFields = (modelFields?: ModelField[]) => {
+  return (
+    modelFields?.filter(
+      (field) => field.visible && field.fieldType === ModelFieldType.CUSTOM_DIMENSION
+    ) || []
+  );
+};
+export const getMeasurementFields = (modelFields?: ModelField[]) => {
+  return (
+    modelFields?.filter(
+      (field) =>
+        field.visible &&
+        field.fieldType !== ModelFieldType.CUSTOM_DIMENSION &&
+        field.fieldType !== ModelFieldType.DIMENSION
+    ) || []
+  );
+};

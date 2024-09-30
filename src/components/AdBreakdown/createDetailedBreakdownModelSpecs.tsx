@@ -2,7 +2,6 @@ import {
   LOGICAL_OPERATOR,
   STRING_COMPARISON
 } from '#/src/components/filters/AdBreakdownFilter/enums';
-import { getDimensionFields } from '#/src/components/filters/AdBreakdownFilter/useAdBreakdownFilters';
 import { visualizationsConfig } from '#/src/config/visualizationsConfig';
 import { AD_ID_BY_PLATFORM } from '#/src/constants/Platform';
 import { createBaseColumn, createColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
@@ -16,6 +15,7 @@ import {
 } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ModelField, ModelFieldType } from '#/src/types/ModelField';
+import { getDimensionFields } from '#/src/utils/model-fields';
 
 export const createDetailedBreakdownModelSpecs = (
   props: {

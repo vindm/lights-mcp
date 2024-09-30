@@ -1,3 +1,5 @@
+import { Cog6ToothIcon } from '@heroicons/react/24/outline';
+import { usePathname } from 'next/navigation';
 import React, { useCallback, useMemo, useState } from 'react';
 import {
   Dropdown,
@@ -12,11 +14,16 @@ import {
   useSelectItems
 } from '#/packages/ui';
 import { useMenuSearch } from '#/packages/ui/src/components/Menu/MenuSearch/useMenuSearch';
+import { MenuSectionHeader } from '#/packages/ui/src/components/Menu/MenuSection';
 import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { getMeasurementOptions } from '#/src/components/metrics/utils';
+import { NavButton } from '#/src/components/NavButton';
 import { useDimensionsOptions } from '#/src/hooks/ModelField/useDimensionsOptions';
 import { useModelFields } from '#/src/hooks/useModelFields';
+import { usePlatforms } from '#/src/hooks/usePlatforms';
+import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import { AdsAccount } from '#/src/types/AdsAccount';
+import { ModelFieldGroupName } from '#/src/types/ModelField';
 
 export const PropertyControl: React.FC<
   Pick<SelectProps, 'label' | 'value' | 'onChange'> &
@@ -26,6 +33,8 @@ export const PropertyControl: React.FC<
 > = (props) => {
   const { label, value, adsAccountId, onChange, onOpenChange, ...rest } = props;
 
+  const pathName = usePathname();
+  const platforms = usePlatforms();
   const { modelFields } = useModelFields(adsAccountId);
   const metricItems = useMemo<SelectOption[]>(
     () =>
@@ -36,7 +45,11 @@ export const PropertyControl: React.FC<
       })),
     [modelFields]
   );
-  const fieldItems = useDimensionsOptions({ adsAccountId });
+  const adsAccount = useWorkspaceAdsAccount(adsAccountId);
+  const adsAccountType = adsAccount?.type;
+  const fieldItems = useDimensionsOptions({
+    adsAccountId
+  });
 
   const allItems = useMemo(() => [...fieldItems, ...metricItems], [fieldItems, metricItems]);
 
@@ -79,6 +92,7 @@ export const PropertyControl: React.FC<
       withChevron
       size={'xs'}
       color={'tertiary'}
+      width={'350px'}
       wFull
       label={dropLabel}
       open={open}
@@ -94,6 +108,60 @@ export const PropertyControl: React.FC<
         withCheckMark={false}
         onAction={handleChange}
         emptyList={'No matched items'}
+        MenuSectionHeaderComponent={(menuSectionHeaderComponentProps) => {
+          const platform = platforms.get(adsAccountType);
+
+          console.log(menuSectionHeaderComponentProps.group, platform?.name, adsAccountType);
+
+          return menuSectionHeaderComponentProps.group === ModelFieldGroupName.CHANNEL_DIMENSION ||
+            menuSectionHeaderComponentProps.group === platform?.name ? (
+            <MenuSectionHeader
+              {...menuSectionHeaderComponentProps}
+              group={
+                <div className={'flex items-center gap-x-2 sticky top-0'}>
+                  <img src={platform?.logo} className={'w-3.5 h-3.5'} />
+                  <span>{platform?.name} dimensions</span>
+                </div>
+              }
+            />
+          ) : menuSectionHeaderComponentProps.group === ModelFieldGroupName.CUSTOM_DIMENSION ? (
+            <MenuSectionHeader
+              {...menuSectionHeaderComponentProps}
+              group={
+                <div className={'flex flex-1 items-center gap-x-2 w-full'}>
+                  <div className={'flex-1'}>
+                    <span>{menuSectionHeaderComponentProps.group} dimensions</span>
+                  </div>
+                  <NavButton
+                    size={'xs'}
+                    color={'neutral'}
+                    weight={'inline'}
+                    className={'p-0 text-gray-500 hover:text-gray-800'}
+                    noBorder
+                    tip={{
+                      content: 'Manage custom dimensions',
+                      positionStrategy: 'fixed',
+                      place: 'bottom'
+                    }}
+                    justify={'between'}
+                    target={'_blank'}
+                    to={`/settings/custom-dimensions?from=${pathName}`}
+                    icon={Cog6ToothIcon}
+                  />
+                </div>
+              }
+            />
+          ) : (
+            <MenuSectionHeader
+              {...menuSectionHeaderComponentProps}
+              group={
+                menuSectionHeaderComponentProps.group === ModelFieldGroupName.AI_DIMENSION
+                  ? `${menuSectionHeaderComponentProps.group} dimensions`
+                  : menuSectionHeaderComponentProps.group
+              }
+            />
+          );
+        }}
       />
     </Dropdown>
   );
