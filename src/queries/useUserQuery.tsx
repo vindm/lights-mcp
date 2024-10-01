@@ -25,5 +25,6 @@ export const useUserQuery = () =>
 export const useUpdateUserMutation = () =>
   useMutation({
     mutationKey: ['current-user'],
-    mutationFn: (userInfo: IUserInfo['user']) => httpClient.put<IUserInfo>('/user/me', userInfo)
+    mutationFn: (userInfo: IUserInfo['user']) =>
+      httpClient.put<IUserInfo>('/user/profile', userInfo)
   });
