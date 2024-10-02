@@ -196,49 +196,33 @@ export class ReportsSteps extends BaseSteps {
   async SwitchReportToPublicAndReturnLink(): Promise<string> {
     Logger.log(`Switch active report to public`);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
-    await this.clickOnUIButton(buttons.ShareReport);
-    const currentPrivacySetting = await this.page.textContent(
-      this.reportsPage.changeReportPrivacyButtonLocator
-    );
-    if (currentPrivacySetting !== `${messages.Public}`) {
-      await this.page.click(this.reportsPage.changeReportPrivacyButtonLocator);
-      await this.page.click(this.reportsPage.switchReportToPublicButtonLocator);
-    }
-    await this.UIElementShouldBeDisplayed(buttons.CopyLink);
+    await this.UIElementShouldBeDisplayed(buttons.Unpublished);
+    await this.clickOnUIButton(buttons.Unpublished);
+    await this.clickOnUIButton(buttons.PublishReport);
     await BaseSteps.waitForMiliseconds(1000);
-    if (!(await this.page.isVisible(await this.basePage.getUiButtonLocator(buttons.CopyLink)))) {
-      await this.clickOnUIButton(buttons.ShareReport);
-    }
-    await this.UIElementShouldBeDisplayed(messages.Public);
+    await this.UIElementShouldBeDisplayed(buttons.Published);
+    await this.UIElementShouldBeDisplayed(buttons.UnpublishReport);
+    const urlLocator = this.page.locator(this.reportsPage.publishedReportURLLocator);
+    await this.UIElementByLocatorShouldBeDisplayed(urlLocator);
     await BaseSteps.waitForMiliseconds(1000);
-    await this.clickOnUIButton(buttons.CopyLink);
+    await urlLocator.click();
     await BaseSteps.waitForMiliseconds(300);
+    await this.forceClickOnXPATHLocator(
+      await this.reportsPage.getUiButtonLocator(buttons.Published)
+    );
     const copiedLink = await this.page.evaluate(() => navigator.clipboard.readText());
     Logger.log(`Copied link: ${copiedLink}`);
     return copiedLink;
   }
 
-  async SwitchReportToPrivateAndReturnLink(): Promise<string> {
-    Logger.log(`Switch active report to public`);
+  async SwitchReportToPrivateAndReturnLink() {
+    Logger.log(`Switch active report to private`);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
-    await this.clickOnUIButton(buttons.ShareReport);
-    const currentPrivacySetting = await this.page.textContent(
-      this.reportsPage.changeReportPrivacyButtonLocator
-    );
-    if (currentPrivacySetting !== `${messages.Private}`) {
-      await this.page.click(this.reportsPage.changeReportPrivacyButtonLocator);
-      await this.page.click(this.reportsPage.switchReportToPrivateButtonLocator);
-    }
-    await this.UIElementShouldBeDisplayed(buttons.CopyLink);
-    await BaseSteps.waitForMiliseconds(300);
-    if (!(await this.page.isVisible(await this.basePage.getUiButtonLocator(buttons.CopyLink)))) {
-      await this.clickOnUIButton(buttons.ShareReport);
-    }
-    await this.UIElementShouldBeDisplayed(messages.Private);
-    await this.clickOnUIButton(buttons.CopyLink);
-    const copiedLink = await this.page.evaluate(() => navigator.clipboard.readText());
-    Logger.log(`Copied link: ${copiedLink}`);
-    return copiedLink;
+    await this.UIElementShouldBeDisplayed(buttons.Published);
+    await this.clickOnUIButton(buttons.Published);
+    await this.clickOnUIButton(buttons.UnpublishReport);
+    await this.UIElementShouldBeDisplayed(buttons.Unpublished);
+    await this.UIElementShouldBeDisplayed(buttons.PublishReport);
   }
 
   async deleteReportsWithNamePattern(patterns: string[]) {

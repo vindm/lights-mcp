@@ -10,7 +10,7 @@ export class ReportsPage extends BasePage {
   // locators
   public reportNameInputFieldLocator = 'input[placeholder="Untitled"]';
   public reportDescriptionInputFieldLocator = 'div[placeholder="Add description..."]';
-  public publishedReportURLLocator = '[data-tooltip-id="copy-report-link"] input';
+  public publishedReportURLLocator = '//h4[text()="This report is live"]/../button/span/..';
   public datepickerDropdownLocator = '[data-testid="date-picker-dropdown"]';
   public groupByDropdownLocator = '[data-testid="select-breakdown-dropdown"]';
   public reachPipeLocator = '[data-group-key="reach"]';
