@@ -10,11 +10,13 @@ import {
   PropertyControl,
   ValueController
 } from './controls';
+import { validateValueController } from './validateValueController';
 
 export const AdBreakdownFilterCondition: React.FC<{
   adsAccountId?: AdsAccount['id'];
   value: string;
   index: number;
+  contentItemId?: string;
   control: any;
   watch: any;
   removeCondition: (index: number) => void;
@@ -27,7 +29,8 @@ export const AdBreakdownFilterCondition: React.FC<{
     watch,
     adsAccountId,
     removeCondition,
-    onSubOpenChange
+    onSubOpenChange,
+    contentItemId
   } = props;
 
   const conditions = watch('conditions') as AdBreakdownSpecsFilterCondition[];
@@ -99,10 +102,17 @@ export const AdBreakdownFilterCondition: React.FC<{
       <ValueController
         name={`conditions.${index}.value`}
         control={control}
-        rules={{ required: true }}
+        rules={{
+          required: 'Value is required',
+          validate: (value: AdBreakdownSpecsFilterCondition['value']) =>
+            validateValueController(value, conditions[index])
+        }}
         propertyName={propertyName}
         adsAccountId={adsAccountId}
+        contentItemId={contentItemId}
         data-testid={`select-filter-value-dropdown`}
+        onOpenChange={onSubOpenChange}
+        operator={conditions[index].operator}
       />
 
       {conditions.length > 1 ? (

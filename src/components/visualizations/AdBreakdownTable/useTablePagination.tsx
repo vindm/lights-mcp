@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { usePaginationMetaQuery } from '#/src/components/visualizations/AdBreakdownTable/pagination/usePaginationMetaQuery';
+import { compileRequestParams } from '#/src/hooks/AdBreakdownModel/utils/compileRequestParams';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import { ChartType } from '#/src/types/ChartType';
 
 export type TablePaginationState = {
   pageIndex: number;
@@ -18,7 +20,17 @@ export const useTablePagination = (props: {
   const prevPagination = useRef(modelPagination);
   const scrollToRef = useRef<HTMLDivElement>(null);
 
-  const { data: paginationMeta } = usePaginationMetaQuery({ model, isPublic, enabled });
+  const requestData = useMemo(
+    () => compileRequestParams(model.modelData, ChartType.TABLE),
+    [model.tableConfigHashWithoutPageNumber]
+  );
+
+  const { data: paginationMeta } = usePaginationMetaQuery({
+    requestData,
+    isPublic,
+    enabled,
+    reportId: model.id
+  });
 
   const handlePaginationChange = useCallback(
     (
@@ -29,30 +41,30 @@ export const useTablePagination = (props: {
       const newPagination =
         typeof pagination === 'function'
           ? pagination({
-              pageIndex: modelPagination.pageNumber || 0,
-              pageSize: modelPagination.pageSize || 20
+              pageIndex: modelPagination?.pageNumber || 0,
+              pageSize: modelPagination?.pageSize || 20
             })
           : pagination;
 
       model.setPagination({
         pageNumber:
-          (newPagination.pageSize === modelPagination.pageSize && newPagination.pageIndex) || 0,
+          (newPagination.pageSize === modelPagination?.pageSize && newPagination.pageIndex) || 0,
         pageSize: newPagination.pageSize
       });
     },
-    [model.setPagination, modelPagination.pageNumber, modelPagination.pageSize]
+    [model.setPagination, modelPagination?.pageNumber, modelPagination?.pageSize]
   );
 
   useEffect(() => {
     if (
-      typeof modelPagination.pageNumber !== 'undefined' &&
-      (modelPagination.pageNumber !== prevPagination.current.pageNumber ||
-        modelPagination.pageSize !== prevPagination.current.pageSize)
+      typeof modelPagination?.pageNumber !== 'undefined' &&
+      (modelPagination?.pageNumber !== prevPagination.current?.pageNumber ||
+        modelPagination?.pageSize !== prevPagination.current.pageSize)
     ) {
       scrollToRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       prevPagination.current = modelPagination;
     }
-  }, [modelPagination.pageNumber, modelPagination.pageSize]);
+  }, [modelPagination?.pageNumber, modelPagination?.pageSize]);
 
   return {
     scrollToRef: scrollToRef,

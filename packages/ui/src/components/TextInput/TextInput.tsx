@@ -63,7 +63,7 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
           { 'leading-4 h-7 px-2 text-xs': size === 'xs' },
           { 'leading-4 py-[5px] px-2 text-sm': size === 'small' },
           { 'leading-4 py-[7px] px-3 text-md sm:text-sm sm:leading-6': size === 'medium' },
-          { 'pr-6': withClose && size === 'small' },
+          { 'pr-6': withClose && (size === 'small' || size === 'xs') },
           { 'pl-8': Icon && (size === 'small' || size === 'xs') },
           {
             'bg-neutral-3 hover:bg-neutral-4 focus:bg-neutral-3 border border-neutral-3 dark:bg-gray-100 dark:border-gray-100 text-gray-750 placeholder:text-gray-600':
@@ -103,7 +103,7 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
             });
             localRef.current?.focus();
           }}
-          className={classNames('absolute top-1/2 -translate-y-1/2', {
+          className={classNames('absolute top-1/2 right-1.5 -translate-y-1/2', {
             'right-2': size === 'small'
           })}
         >

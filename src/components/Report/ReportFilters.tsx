@@ -10,6 +10,7 @@ import {
 import { BreakdownSelect } from '#/src/components/filters/BreakdownSelect';
 import { DateRangeFilter } from '#/src/components/filters/DataRangeFilter/DateRangeFilter';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
+import { AdBreakdownSpecsProvider } from '#/src/context/adBreakdownSpecs';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useModelFields } from '#/src/hooks/useModelFields';
 import type { AdBreakdownModel, AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
@@ -72,33 +73,37 @@ export const ReportFilters: React.FC<{
         />
       </Skeleton>
 
-      {state.filters?.map((filter, index) => (
-        <Skeleton active={loading || isModelFieldsLoading} key={index}>
-          <ValuedAdBreakdownFilter
-            size={'sm'}
-            index={index}
-            disabled={disabled}
-            adsAccount={model.adsAccount}
-            value={filter}
-            buttonClassName={
-              modelValue.config.filters?.length === 1 ? 'max-w-[360px]' : 'max-w-[240px]'
-            }
-            onChange={handleValuedFiltersChange}
-            buttonProps={{ 'data-testid': `valued-filter-${index}-dropdown` }}
-          />
-        </Skeleton>
-      ))}
-      {disabled ? null : (
-        <Skeleton active={loading || isModelFieldsLoading} width={'90px'}>
-          <AdBreakdownFilter
-            size={'sm'}
-            disabled={disabled}
-            adsAccount={model.adsAccount}
-            onChange={handleFiltersChange}
-            buttonProps={{ 'data-testid': 'add-filter-dropdown' }}
-          />
-        </Skeleton>
-      )}
+      <AdBreakdownSpecsProvider value={modelValue}>
+        {state.filters?.map((filter, index) => (
+          <Skeleton active={loading || isModelFieldsLoading} key={index}>
+            <ValuedAdBreakdownFilter
+              size={'sm'}
+              index={index}
+              disabled={disabled}
+              adsAccount={model.adsAccount}
+              value={filter}
+              buttonClassName={
+                modelValue.config.filters?.length === 1 ? 'max-w-[360px]' : 'max-w-[240px]'
+              }
+              onChange={handleValuedFiltersChange}
+              buttonProps={{ 'data-testid': `valued-filter-${index}-dropdown` }}
+              contentItemId={model.id}
+            />
+          </Skeleton>
+        ))}
+        {disabled ? null : (
+          <Skeleton active={loading || isModelFieldsLoading} width={'90px'}>
+            <AdBreakdownFilter
+              size={'sm'}
+              disabled={disabled}
+              adsAccount={model.adsAccount}
+              contentItemId={model.id}
+              onChange={handleFiltersChange}
+              buttonProps={{ 'data-testid': 'add-filter-dropdown' }}
+            />
+          </Skeleton>
+        )}
+      </AdBreakdownSpecsProvider>
     </div>
   );
 };

@@ -148,8 +148,16 @@ export class ReportsSteps extends BaseSteps {
       await BaseSteps.waitForMiliseconds(300);
     }
     await BaseSteps.waitForMiliseconds(300);
-    await this.page.fill(this.reportsPage.filterValueInputFieldLocator, filterValue);
-    await BaseSteps.waitForMiliseconds(300);
+    await this.clickOnUIButton(buttons.SelectValue);
+    await BaseSteps.waitForMiliseconds(2000);
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.statusSpinner, false);
+    await this.page.fill(this.reportsPage.addFilterSearchInputLocator, filterValue);
+    await BaseSteps.waitForMiliseconds(2000);
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.statusSpinner, false);
+    const filterValueLocator =
+      await this.reportsPage.getAddFilterValueDropdownOptionLocator(filterValue);
+    await this.forceClickOnXPATHLocator(filterValueLocator);
+    await BaseSteps.waitForMiliseconds(1000);
     await this.clickOnUIButton(buttons.Apply);
     await BaseSteps.waitForMiliseconds(300);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);

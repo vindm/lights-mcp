@@ -33,6 +33,7 @@ export interface AdBreakdownSpecs {
 export interface DynamicAdBreakdownSpecs {
   fields: AdBreakdownSpecsColumn[];
   config: {
+    breakdown?: Breakdown | null;
     adsAccountId?: string;
     pageNumber?: number;
     pageSize?: number;

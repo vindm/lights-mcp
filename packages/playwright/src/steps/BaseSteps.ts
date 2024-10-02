@@ -63,7 +63,6 @@ export class BaseSteps {
     const delay = 500; // 0.5 seconds
     const buttonLocator = await this.basePage.getUiButtonLocator(buttonName);
     await BaseSteps.waitForMiliseconds(300);
-
     for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
       if (await newPage.isVisible(buttonLocator)) {
         await newPage.hover(buttonLocator);
@@ -150,7 +149,6 @@ export class BaseSteps {
               break;
             }
           }
-
           if (!anyVisible) {
             return;
           }

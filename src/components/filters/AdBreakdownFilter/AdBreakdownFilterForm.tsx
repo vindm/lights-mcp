@@ -1,7 +1,8 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
 import React, { useCallback, useEffect } from 'react';
+import { FieldErrors } from 'react-hook-form';
 import { Button } from '#/packages/ui';
-import { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownSpecs, AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import { AdBreakdownFilterCondition } from './AdBreakdownFilterCondition';
 import { useAdBreakdownFilters } from './useAdBreakdownFilters';
@@ -10,11 +11,12 @@ export const AdBreakdownFilterForm: React.FC<{
   value?: AdBreakdownSpecsFilter;
   adsAccountId?: AdsAccount['adsAccountId'];
   isOpen: boolean;
+  contentItemId: string;
   setIsOpen: (isOpen: boolean) => void;
   setIsSubOpen: (isOpen: boolean) => void;
   onChange: (value: AdBreakdownSpecsFilter) => void;
 }> = (props) => {
-  const { value, adsAccountId, isOpen, setIsOpen, setIsSubOpen, onChange } = props;
+  const { value, adsAccountId, isOpen, setIsOpen, setIsSubOpen, onChange, contentItemId } = props;
 
   const {
     isValid,
@@ -25,7 +27,8 @@ export const AdBreakdownFilterForm: React.FC<{
     addCondition,
     removeCondition,
     cancelChanges,
-    applyChanges
+    applyChanges,
+    errors
   } = useAdBreakdownFilters({
     adsAccountId,
     value,
@@ -45,7 +48,11 @@ export const AdBreakdownFilterForm: React.FC<{
   }, [isOpen]);
 
   return (
-    <form className='flex flex-col p-4 gap-y-4' onSubmit={applyChanges}>
+    <form
+      className='flex flex-col p-4 gap-y-4'
+      onSubmit={applyChanges}
+      data-testid='adbreakdown-filter-form'
+    >
       <div className={'flex flex-col gap-y-3'}>
         {watch('conditions').map((it, index: number) => {
           return (
@@ -56,6 +63,7 @@ export const AdBreakdownFilterForm: React.FC<{
               watch={watch}
               control={control}
               adsAccountId={adsAccountId}
+              contentItemId={contentItemId}
               removeCondition={removeCondition}
               onSubOpenChange={setIsSubOpen}
             />
@@ -72,12 +80,38 @@ export const AdBreakdownFilterForm: React.FC<{
             <Button color='secondary' type='submit' isLoading={isSubmitting}>
               Apply
             </Button>
-            {!isValid && isSubmitted ? (
-              <div className='text-sm text-red-500'>Some fields are not filled out</div>
-            ) : null}
+            {!isValid && isSubmitted ? <ErrorMessages errors={errors} /> : null}
           </div>
         </div>
       </div>
     </form>
+  );
+};
+
+// This can be extended for other errors.
+const ErrorMessages: React.FC<{ errors: FieldErrors<AdBreakdownSpecsFilter> }> = ({ errors }) => {
+  // If errors is an empty object, return null
+  if (!Object.keys(errors).length) {
+    return null;
+  }
+
+  return (
+    <ul className={'flex flex-col gap-y-2'}>
+      {errors.conditions
+        ? // @ts-expect-error - TS doesn't know that errors is a FieldErrors object
+          errors.conditions?.map((condition: any, idx) => {
+            if (!condition) {
+              return null;
+            }
+
+            return (
+              <li key={idx} className='text-xs text-red-500'>
+                {`Condition ${idx + 1}: `}
+                {condition.value?.message}
+              </li>
+            );
+          })
+        : null}
+    </ul>
   );
 };
