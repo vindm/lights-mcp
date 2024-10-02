@@ -66,7 +66,9 @@ export const Image: React.FC<ImageProps> = (props) => {
                 }}
                 src={lowSrc}
                 alt={`${rest.alt} low quality version`}
-                unoptimized={lowSrc?.includes(`storage.superads.ai`)}
+                unoptimized={
+                  lowSrc?.includes(`storage.superads.ai`) || lowSrc?.includes(`files.superads.ai`)
+                }
               />
               <div className={'absolute inset-0 backdrop-blur-md'} />
             </div>
@@ -89,7 +91,9 @@ export const Image: React.FC<ImageProps> = (props) => {
               }}
               {...rest}
               unoptimized={
-                typeof rest.src === 'string' && rest.src?.includes(`storage.superads.ai`)
+                typeof rest.src === 'string' &&
+                (rest.src?.includes(`storage.superads.ai`) ||
+                  rest.src?.includes(`files.superads.ai`))
               }
             />
           ) : null}
