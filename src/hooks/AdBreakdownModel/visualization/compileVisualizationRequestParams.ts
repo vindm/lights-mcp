@@ -3,19 +3,20 @@ import { getVisualizationColumns } from '#/src/hooks/AdBreakdownModel/utils';
 import { AdBreakdownSpecs, DynamicAdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 
 export const compileVisualizationRequestParams = (
-  modelData: AdBreakdownSpecs
+  modelData: Partial<AdBreakdownSpecs>
 ): DynamicAdBreakdownSpecs => {
   const config = modelData.config;
-  const columns = getVisualizationColumns(modelData);
+  const columns = getVisualizationColumns(modelData) || [];
   const currentDate = format(Date.now(), 'yyyy-MM-dd');
 
   return {
     fields: [...columns].sort((a, b) => (a.propertyName > b.propertyName ? 1 : -1)),
     config: {
-      adsAccountId: config.adsAccountId,
+      adsAccountId: config?.adsAccountId,
+      // @ts-expect-error - TS doesn't know that selectedVisualization is a valid property
       filters: [
-        ...(config.dynamicFilters || []),
-        config.selectedRows
+        ...(config?.dynamicFilters || []),
+        config?.selectedRows
           ? {
               operator: 'AND',
               conditions: [
@@ -28,9 +29,9 @@ export const compileVisualizationRequestParams = (
             }
           : null
       ].filter(Boolean),
-      sort: config.sort,
-      dateRange: config.period,
-      timeRangeType: config.timeRangeType,
+      sort: config?.sort || [],
+      dateRange: config?.period || null,
+      timeRangeType: config?.timeRangeType,
       currentDate
     }
   };

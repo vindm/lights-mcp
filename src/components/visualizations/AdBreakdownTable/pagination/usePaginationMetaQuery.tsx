@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import httpClient from '#/src/api/backendHttpClient';
 import { compileRequestParams } from '#/src/hooks/AdBreakdownModel/utils/compileRequestParams';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownModel, DynamicAdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 
 export type PaginationMeta = {
@@ -10,20 +10,21 @@ export type PaginationMeta = {
   count: number;
 };
 
-export const usePaginationMetaQuery = (props: {
-  model: AdBreakdownModel;
+type PaginationMetaQueryPropsBase = {
   isPublic?: boolean;
   enabled?: boolean;
-}) => {
-  const { model, isPublic, enabled = true } = props;
+  requestData?: DynamicAdBreakdownSpecs;
+};
 
-  const requestData = useMemo(
-    () => compileRequestParams(model.modelData, ChartType.TABLE),
-    [model.tableConfigHashWithoutPageNumber]
-  );
+export type PaginationMetaQueryProps = PaginationMetaQueryPropsBase & {
+  reportId: AdBreakdownModel['id']; // Explicitly stating that reportId should not be provided
+};
+
+export const usePaginationMetaQuery = (props: PaginationMetaQueryProps) => {
+  const { isPublic, enabled = true, requestData, reportId } = props;
 
   return useQuery<PaginationMeta>({
-    queryKey: ['pagination-meta', model.id, requestData, isPublic],
+    queryKey: ['pagination-meta', reportId, requestData, isPublic],
     queryFn: ({ queryKey }) => {
       return httpClient.post(
         queryKey[3]
@@ -32,7 +33,7 @@ export const usePaginationMetaQuery = (props: {
         queryKey[2]
       );
     },
-    enabled: Boolean(model.id) && enabled,
+    enabled: Boolean(reportId) && enabled,
     placeholderData: keepPreviousData
   });
 };

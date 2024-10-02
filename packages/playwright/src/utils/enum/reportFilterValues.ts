@@ -1,3 +1,3 @@
 export const reportFilterValues = {
-  arm: 'arm',
+  arm: 'Arm_Video_BoFu_Commercial_Pitch_AIC_V1'
 };

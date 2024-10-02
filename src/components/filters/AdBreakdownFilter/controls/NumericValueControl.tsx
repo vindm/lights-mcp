@@ -1,5 +1,7 @@
 import React, { forwardRef } from 'react';
 import { TextInput, TextInputProps } from '#/packages/ui';
+import { AdAccount } from '#/src/components/adAccount/AdAccountsTable';
+import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { FieldRenderFormat } from '#/src/types/ModelField';
 
 const UNITS = {
@@ -8,6 +10,7 @@ const UNITS = {
 
 export type NumericValueControlProps = TextInputProps & {
   format: FieldRenderFormat;
+  currency?: AdAccount['currency'];
 };
 
 export const NumericValueControl: React.FC<NumericValueControlProps> = forwardRef((props, ref) => {
@@ -15,7 +18,7 @@ export const NumericValueControl: React.FC<NumericValueControlProps> = forwardRe
 
   return (
     <TextInput
-      size={'xs'}
+      size={'small'}
       type='number'
       placeholder={'0'}
       pattern='[0-9]+([\.,][0-9]+)?'

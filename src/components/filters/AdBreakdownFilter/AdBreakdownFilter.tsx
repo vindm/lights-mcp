@@ -4,21 +4,21 @@ import { FunnelIcon } from '@heroicons/react/24/outline';
 import React, { useMemo, useState } from 'react';
 import { Button, Dropdown, DropdownProps, classNames } from '#/packages/ui';
 import { Formula } from '#/src/components/Formula';
-import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
+import type { AdBreakdownSpecs, AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import { AdBreakdownFilterForm } from './AdBreakdownFilterForm';
 import { AdBreakdownFilterLabel } from './AdBreakdownFilterLabel';
 
 export interface AdBreakdownFilterProps extends Omit<DropdownProps, 'children'> {
   disabled?: boolean;
-  adsAccount: AdsAccount;
-  adsAccountId?: AdsAccount['id'];
+  adsAccount?: AdsAccount;
   value?: AdBreakdownSpecsFilter;
+  contentItemId: string;
   onChange: (value?: AdBreakdownSpecsFilter) => void;
 }
 
 export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = (props) => {
-  const { adsAccount, disabled, value, onChange, buttonClassName, ...rest } = props;
+  const { adsAccount, disabled, value, onChange, buttonClassName, contentItemId, ...rest } = props;
   const appliedFilters = value?.conditions?.length || 0;
 
   const [isOpen, setIsOpen] = useState(false);
@@ -67,6 +67,7 @@ export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = (props) => {
           setIsOpen={setIsOpen}
           setIsSubOpen={setIsSubOpen}
           onChange={onChange}
+          contentItemId={contentItemId}
         />
       </Dropdown>
       {withResetBtn ? (
