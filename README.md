@@ -25,16 +25,10 @@ $ vercel link
 3. Download Development Environment Variables from the cloud by executing the following command:
 
 ```shell
-$ vercel pull
+$ vercel env pull .env.development.local
 ```
 
-4. Move `.env.development.local` to the root directory:
-
-```shell
-$ mv .vercel/.env.development.local ./.env.development.local
-```
-
-5. Install necessary dependencies:
+4. Install necessary dependencies:
 
 ```shell
 $ yarn install
