@@ -156,22 +156,7 @@ export class ReportsSteps extends BaseSteps {
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.statusSpinner, false);
     const filterValueLocator =
       await this.reportsPage.getAddFilterValueDropdownOptionLocator(filterValue);
-    await this.page.evaluate((xpath) => {
-      const result = document.evaluate(
-        xpath,
-        document,
-        null,
-        XPathResult.FIRST_ORDERED_NODE_TYPE,
-        null
-      );
-      const element = result.singleNodeValue as HTMLElement;
-      if (element) {
-        element.click();
-      } else {
-        throw new Error(`Element with XPath ${xpath} not found`);
-      }
-    }, filterValueLocator);
-
+    await this.forceClickOnXPATHLocator(filterValueLocator);
     await BaseSteps.waitForMiliseconds(1000);
     await this.clickOnUIButton(buttons.Apply);
     await BaseSteps.waitForMiliseconds(300);

@@ -67,6 +67,7 @@ export const buttons = {
   Select: 'Select',
   ShareReport: 'Share report',
   SelectFilters: 'Select filters',
+  SelectValue: 'Select value',
   // T
   // U
   Unpublished: 'Unpublished',
