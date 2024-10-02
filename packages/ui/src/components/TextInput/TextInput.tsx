@@ -16,6 +16,7 @@ export type TextInputProps = Omit<InputProps, 'size'> & {
   autoFocusDelay?: number;
   unit?: React.ReactNode;
   icon?: React.FC<{ className?: string }>;
+  inputClassName?: string;
 };
 
 export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((props, ref) => {
@@ -32,6 +33,7 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
     disabled,
     autoFocusDelay,
     className,
+    inputClassName,
     ...rest
   } = props;
 
@@ -76,7 +78,8 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
           {
             'bg-neutral-400 opacity-50': Boolean(disabled)
           },
-          { truncate }
+          { truncate },
+          inputClassName
         )}
       />
       {Icon ? (

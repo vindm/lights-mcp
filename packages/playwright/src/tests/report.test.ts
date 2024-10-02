@@ -60,9 +60,9 @@ test.describe('Reports Tests', () => {
       }
       reportsArray.splice(reportsArray.indexOf(reportName));
     }
-    await reportsSteps.deleteUntitledReports();
     if (config.cleanUpAllReports) {
       await reportsSteps.deleteReportsCreatedByScenarios();
+      await reportsSteps.deleteUntitledReports();
     }
     Logger.log(`Cleanup process completed in afterEach hook`);
     Logger.log('++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++');
@@ -105,6 +105,7 @@ test.describe('Reports Tests', () => {
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.userMenuShouldHaveText(devReportsPublishUser.userWebsite);
+    await BaseSteps.waitForMiliseconds(3000);
     await reportsSteps.reportShouldBeDisplayedInTable(devReportsPublishUser.reportName);
     await reportsSteps.deleteReport(devReportsPublishUser.reportName);
     await reportsSteps.reportShouldBeDisplayedInTable(devReportsPublishUser.reportName, false);

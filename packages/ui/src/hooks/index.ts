@@ -9,3 +9,4 @@ export * from './useScrollSync';
 export * from './useScrollDirection';
 export * from './useTimeStamp';
 export * from './useWhyDidYouUpdate';
+export * from './useCopyToClipboard';

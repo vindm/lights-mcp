@@ -1,16 +1,18 @@
-/* eslint-disable no-irregular-whitespace */
-import { GlobeAltIcon, LinkIcon, LockClosedIcon } from '@heroicons/react/24/outline';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { CopyToClipboard } from 'react-copy-to-clipboard';
+import {
+  ClipboardDocumentCheckIcon,
+  ClipboardDocumentIcon,
+  EyeIcon
+} from '@heroicons/react/24/outline';
+import React, { useCallback } from 'react';
 import { useAnalytics } from '#/packages/analytics';
-import { Button, Dropdown, DropdownMenu } from '#/packages/ui';
-import { ButtonLoader } from '#/packages/ui/src/components/Button/ButtonLoader';
+import { Button, Dropdown, useCopyToClipboard } from '#/packages/ui';
 import environmentConfig from '#/src/config/environmentConfig';
 import {
   usePublishReportMutation,
   useUnpublishReportMutation
 } from '#/src/queries/usePublishReportMutation';
 import { ContentItem } from '#/src/types/ContentItem';
+import { EyeClosedIcon } from '../icons/EyeClosed';
 
 interface ShareReportButtonProps {
   report?: ContentItem;
@@ -22,140 +24,126 @@ enum ShareActions {
   UNPUBLISH = 'unpublish'
 }
 
+const copyTextFn = (published?: boolean, publicKey?: string | null) => {
+  if (!published || !publicKey) {
+    return undefined;
+  }
+
+  const url = `${environmentConfig.domain}/${publicKey}`;
+  const copyText = url.startsWith('https://') ? url : `https://${url}`;
+
+  return copyText;
+};
+
 export const ShareReportButton: React.FC<ShareReportButtonProps> = ({ report }) => {
   const analytics = useAnalytics();
   const publishReport = usePublishReportMutation(report?.id);
   const unpublishReport = useUnpublishReportMutation(report?.id);
 
   const url = `${environmentConfig.domain}/${report?.publicKey}`;
-  const currentUrl = `${environmentConfig.domain}/report/${report?.id}`;
-  const finalUrl = report?.published ? url : currentUrl;
-  const copyText = finalUrl.startsWith('https://') ? finalUrl : `https://${finalUrl}`;
-
-  const [open, setOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (copied) {
-      // set it back to default state after a while
-      const timeout = setTimeout(() => {
-        setCopied(false);
-      }, 3000);
-
-      return () => {
-        clearTimeout(timeout);
-      };
-    }
-  }, [copied]);
-
-  const handleMenuClick = useCallback(
-    (action: ShareActions) => {
-      setOpen(false);
-
-      if (action === ShareActions.PUBLISH && !report?.published) {
-        publishReport.mutateAsync().then(({ publicKey, updatedAt }) => {
-          fetch(`/api/og/${publicKey}/${updatedAt}`);
-          analytics.track('contentItem.publish');
-        });
-      } else if (action === ShareActions.UNPUBLISH && report?.published) {
-        setCopied(false);
-
-        unpublishReport.mutateAsync().then(() => {
-          analytics.track('contentItem.unpublish');
-        });
-      }
-    },
-    [analytics, publishReport, report?.published, unpublishReport]
-  );
 
   const handleCopy = useCallback(() => {
     if (report?.published) {
       fetch(`/api/og/${report?.publicKey}/${report?.updatedAt}`);
     }
 
-    setCopied(true);
     analytics.track('contentItem.copyLink');
-  }, [analytics, report?.publicKey, report?.published, report?.updatedAt]);
+  }, [analytics, report]);
 
-  const menuOptions = useMemo(
-    () => ({
-      private: {
-        id: 'private',
-        'data-test-id': 'share-option-private',
-        label: 'Restricted (only people in your workspace can view)',
-        icon: LockClosedIcon,
-        onClick: () => handleMenuClick(ShareActions.UNPUBLISH)
-      },
-      public: {
-        id: 'public',
-        'data-test-id': 'share-option-public',
-        label: 'Anyone with the link can view (no login needed)',
-        icon: GlobeAltIcon,
-        onClick: () => handleMenuClick(ShareActions.PUBLISH)
+  const { copy, isCopied, tip } = useCopyToClipboard({
+    text: copyTextFn(report?.published, report?.publicKey),
+    onCopy: () => handleCopy()
+  });
+
+  const handleMenuClick = useCallback(
+    (action: ShareActions) => {
+      if (action === ShareActions.PUBLISH && !report?.published) {
+        publishReport.mutateAsync().then(({ publicKey, updatedAt, published }) => {
+          fetch(`/api/og/${publicKey}/${updatedAt}`);
+          analytics.track('contentItem.publish');
+          const copyText = copyTextFn(published, publicKey);
+
+          if (copyText) {
+            copy(copyText);
+          }
+        });
+      } else if (action === ShareActions.UNPUBLISH && report?.published) {
+        unpublishReport.mutateAsync().then(() => {
+          analytics.track('contentItem.unpublish');
+        });
       }
-    }),
-    [handleMenuClick]
+    },
+    [analytics, copy, publishReport, report?.published, unpublishReport]
   );
-
-  const loader = <ButtonLoader className='text-black' />;
-
-  const isPublishing = publishReport.isPending || unpublishReport.isPending;
-  const currentMenuOption = report?.published ? menuOptions.public : menuOptions.private;
 
   return (
     <Dropdown
       size={'md'}
-      color={'secondary'}
-      weight={'outline'}
-      width={'467px'}
+      color={report?.published ? 'secondary' : 'secondary'}
+      weight={report?.published ? 'outline' : 'outline'}
+      width={'400px'}
       placement={'bottom end'}
-      icon={report?.published ? GlobeAltIcon : LockClosedIcon}
-      label={'Share report'}
+      label={report?.published ? 'Published' : 'Unpublished'}
       buttonProps={{ 'data-userflow-id': 'share-report' }}
+      icon={report?.published ? EyeIcon : EyeClosedIcon}
+      withChevron={false}
       tip={
         report?.published
           ? 'Anyone with the link can view this report (no login needed)'
-          : 'Only people in your workspace can view this report.'
+          : 'This report is not published to the web (only people in your workspace can view)'
       }
-      onOpenChange={(isOpen) => {
-        if (!isOpen) {
-          setCopied(false);
-        }
-      }}
     >
-      <div className='p-4 flex flex-col justify-start items-start'>
-        <h4 className={'font-semibold'}>Share report</h4>
-        <span className='text-sm mt-2 mb-4'>
-          Share this report with members of your workspace, or create a private link that your team
-          or clients can access without login.
-        </span>
-        <div className='flex gap-2 flex-col w-full'>
-          <span className='text-xs font-semibold'>Who can view this report?</span>
-          <Dropdown
-            icon={isPublishing ? loader : currentMenuOption.icon}
-            label={currentMenuOption.label}
-            buttonClassName='font-normal text-xs bg-gray-100'
-            wFull
-            open={open}
-            onOpenChange={setOpen}
-            buttonProps={{ 'data-test-id': 'share-button' }}
+      {!report?.published && (
+        <div className='p-4 flex flex-col justify-start items-start'>
+          <h4 className={'font-semibold'}>Publish to web</h4>
+          <span className='text-xs mt-2 mb-4'>
+            Generate a link that allows people to access it without logging in.
+          </span>
+          <Button
+            onClick={() => handleMenuClick(ShareActions.PUBLISH)}
+            size='md'
+            color='secondary'
+            isLoading={publishReport.isPending}
+            className='ml-auto'
           >
-            <DropdownMenu items={Object.values(menuOptions)} className='w-full' />
-          </Dropdown>
-          {report?.published ? (
-            <span className='text-[11px] text-gray-500'>
-              Any updates made will be reflected in the live version accessible via the shared URL.
-            </span>
-          ) : null}
+            {publishReport.isPending ? 'Publishing...' : 'Publish report'}
+          </Button>
         </div>
-        <div className='flex flex-row gap-2 ml-auto mt-6'>
-          <CopyToClipboard text={copyText} onCopy={handleCopy}>
-            <Button size='md' color='secondary' icon={LinkIcon}>
-              {copied ? 'Copied!' : 'Copy link'}
-            </Button>
-          </CopyToClipboard>
+      )}
+      {report?.published && (
+        <div className='p-4 flex flex-col justify-start items-start'>
+          <h4 className={'font-semibold'}>This report is live</h4>
+          <span className='text-xs mt-2 mb-4'>
+            Anyone with the link can view this report, no login needed. Any updates made will be
+            instantly reflected in the live version.
+          </span>
+
+          <Button
+            className={'flex flex-row-reverse'}
+            icon={isCopied ? ClipboardDocumentCheckIcon : ClipboardDocumentIcon}
+            size={'md'}
+            color={'neutral'}
+            wFull
+            tip={tip.title}
+            tipProps={{ place: 'bottom' }}
+            onClick={() => {
+              copy();
+            }}
+          >
+            <span className='truncate font-normal'>{url}</span>
+          </Button>
+
+          <Button
+            className={'mt-3 ml-auto'}
+            onClick={() => handleMenuClick(ShareActions.UNPUBLISH)}
+            size='md'
+            color='default'
+            isLoading={unpublishReport.isPending}
+          >
+            {unpublishReport.isPending ? 'Unpublishing...' : 'Unpublish report'}
+          </Button>
         </div>
-      </div>
+      )}
     </Dropdown>
   );
 };

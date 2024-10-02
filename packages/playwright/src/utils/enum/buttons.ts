@@ -51,7 +51,7 @@ export const buttons = {
   OK: 'OK',
   // P
   Published: 'Published',
-  Publish: 'Publish',
+  PublishReport: 'Publish report',
   // Q
   // R
   Remove: 'Remove',
@@ -71,7 +71,7 @@ export const buttons = {
   // T
   // U
   Unpublished: 'Unpublished',
-  Unpublish: 'Unpublish',
+  UnpublishReport: 'Unpublish report',
   // V
   // W
   Workspaces: 'Workspaces'
