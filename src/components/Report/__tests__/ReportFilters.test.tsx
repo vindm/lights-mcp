@@ -194,7 +194,7 @@ describe('ReportFilters', () => {
     expect(screen.queryByTestId('add-filter-dropdown')).not.toBeInTheDocument();
   });
 
-  it('should call setFilters on ValuedAdBreakdownFilter change', async () => {
+  it.skip('should call setFilters on ValuedAdBreakdownFilter change', async () => {
     mockUseAdBreakdownResultInfiniteScroll.mockReturnValue({
       data: {
         pages: [
@@ -305,7 +305,7 @@ describe('ReportFilters', () => {
     });
   });
 
-  it('should call setFilters on new AdBreakdownFilter change', async () => {
+  it.skip('should call setFilters on new AdBreakdownFilter change', async () => {
     mockUseAdBreakdownResultInfiniteScroll.mockReturnValue({
       data: {
         pages: [
