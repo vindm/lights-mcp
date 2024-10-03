@@ -9,13 +9,14 @@ import { FieldRenderFormat } from '#/src/types/ModelField';
 import { NUMERIC_FORMATS } from '#/src/utils/format/types';
 import { FacebookPageControl } from './FacebookPageControl';
 import { AutoCompleteStringValueControl, StringValueControl } from './StringValueControl';
+import { STRING_COMPARISON } from '../enums';
 
 export type ValueControllerProps = Omit<ControllerProps, 'render'> & {
   propertyName: string;
   adsAccountId?: string;
   contentItemId?: string;
   onOpenChange?: (isOpen: boolean) => void;
-  operator: string;
+  operator: STRING_COMPARISON;
   'data-testid'?: string;
 };
 
@@ -31,6 +32,11 @@ export const ValueController = (props: ValueControllerProps) => {
     return <PercentageValueController format={format} currency={currency} {...rest} />;
   }
 
+  const isAutoComplete =
+    [STRING_COMPARISON.IN, STRING_COMPARISON.EQUALS, STRING_COMPARISON.NOT_EQUALS].includes(
+      operator
+    ) && contentItemId;
+
   return (
     <Controller
       {...rest}
@@ -39,7 +45,7 @@ export const ValueController = (props: ValueControllerProps) => {
           <FacebookPageControl adsAccountId={adsAccountId} {...rest} {...field} />
         ) : NUMERIC_FORMATS.includes(format) ? (
           <NumericValueControl format={format} currency={currency} {...rest} {...field} />
-        ) : contentItemId ? (
+        ) : isAutoComplete ? (
           <AutoCompleteStringValueControl
             data-testid={rest['data-testid']}
             reportId={contentItemId}

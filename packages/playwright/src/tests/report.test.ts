@@ -176,12 +176,12 @@ test.describe('Reports Tests', () => {
     });
     await reportsSteps.addFilter(
       addFilterType.Default,
-      addFilterConditions.Contains,
+      addFilterConditions.Default,
       reportFilterValues.arm
     );
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
-      addFilterConditions.Contains,
+      addFilterConditions.Equals,
       reportFilterValues.arm
     );
     await reportsSteps.verifyPipesCount({
@@ -195,7 +195,7 @@ test.describe('Reports Tests', () => {
     await reportsSteps.UIElementShouldBeDisplayed(devReportsFilterUser.reportDescription);
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
-      addFilterConditions.Contains,
+      addFilterConditions.Equals,
       reportFilterValues.arm
     );
     await reportsSteps.verifyPipesCount({
@@ -243,12 +243,12 @@ test.describe('Reports Tests', () => {
     });
     await reportsSteps.addFilter(
       addFilterType.Default,
-      addFilterConditions.Contains,
+      addFilterConditions.Default,
       reportFilterValues.arm
     );
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
-      addFilterConditions.Contains,
+      addFilterConditions.Equals,
       reportFilterValues.arm
     );
     await reportsSteps.verifyPipesCount({
@@ -258,12 +258,12 @@ test.describe('Reports Tests', () => {
     });
     await reportsSteps.deleteFilter(
       addFilterType.AdName,
-      addFilterConditions.Contains,
+      addFilterConditions.Equals,
       reportFilterValues.arm
     );
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
-      addFilterConditions.Contains,
+      addFilterConditions.Equals,
       reportFilterValues.arm,
       false
     );
@@ -278,7 +278,7 @@ test.describe('Reports Tests', () => {
     await reportsSteps.UIElementShouldBeDisplayed(devReportsFilterUser.reportDescription);
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
-      addFilterConditions.Contains,
+      addFilterConditions.Equals,
       reportFilterValues.arm,
       false
     );
