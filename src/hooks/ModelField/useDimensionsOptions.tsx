@@ -28,6 +28,7 @@ export const useDimensionsOptions = (props: {
   const adsAccountType = adsAccount?.type;
 
   const dimensionsByGroups = useGroupedDimensionModelFields(adsAccountId, {
+    includeDynamic: true,
     include:
       withAdId && adsAccountType
         ? [AD_ID_BY_PLATFORM[adsAccountType] || Breakdown.AD_ID]
