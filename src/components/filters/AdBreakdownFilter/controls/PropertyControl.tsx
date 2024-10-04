@@ -111,8 +111,6 @@ export const PropertyControl: React.FC<
         MenuSectionHeaderComponent={(menuSectionHeaderComponentProps) => {
           const platform = platforms.get(adsAccountType);
 
-          console.log(menuSectionHeaderComponentProps.group, platform?.name, adsAccountType);
-
           return menuSectionHeaderComponentProps.group === ModelFieldGroupName.CHANNEL_DIMENSION ||
             menuSectionHeaderComponentProps.group === platform?.name ? (
             <MenuSectionHeader

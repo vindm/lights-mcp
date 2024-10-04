@@ -15,8 +15,6 @@ import { compileRequestParams } from '#/src/hooks/AdBreakdownModel/utils/compile
 import { useAdBreakdownResultInfiniteScroll } from '#/src/hooks/useAdBreakdownResultInfiniteScroll';
 import { getAdBreakdownResultQueryKey } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKey';
 import { getAdBreakdownResultQueryKeyByPublicKey } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKeyByPublicKey';
-import { getAdBreakdownResultQueryUrl } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryUrl';
-import { getAdBreakdownResultQueryUrlByPublicKey } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryUrlByPublicKey';
 import {
   AdBreakdownModel,
   AdBreakdownSpecsColumn,
@@ -47,7 +45,6 @@ export const AutoCompleteStringValueControl: React.FC<
 
   const [filterAsync, setFilterAsync] = useState<AdBreakdownSpecsFilter>();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const endOfDropdownRef = useRef<HTMLDivElement>(null);
 
   const debounceFilterOnChange = useDebouncedAsync(
     useCallback(
@@ -109,13 +106,7 @@ export const AutoCompleteStringValueControl: React.FC<
         }
       };
 
-      const res = await httpClient.post(
-        queryKey[3]
-          ? getAdBreakdownResultQueryUrlByPublicKey(queryKey[1])
-          : getAdBreakdownResultQueryUrl(queryKey[1]),
-        payload,
-        { signal }
-      );
+      const res = await httpClient.post('/content-item/answer', payload, { signal });
       if (res?.status === 'NOT_SET') {
         throw new Error('Report is not ready');
       }
