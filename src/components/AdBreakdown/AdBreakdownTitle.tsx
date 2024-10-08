@@ -1,6 +1,6 @@
 import React from 'react';
+import { ModelField } from '#/packages/model-fields/types/ModelField';
 import { Breakdown } from '#/src/types/Breakdown';
-import { ModelField } from '#/src/types/ModelField';
 import { getAdBreakdownItemsCountLabel } from './getAdBreakdownItemsCountLabel';
 
 export const AdBreakdownTitle: React.FC<{

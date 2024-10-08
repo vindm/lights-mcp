@@ -71,7 +71,7 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
               });
             } catch (e) {
               setRedirecting(false);
-              console.log(e);
+              console.error(e);
             }
           }
         })) || []),

@@ -3,6 +3,7 @@ import { AxisBottom, TickRendererProps } from '@visx/axis';
 import { Group } from '@visx/group';
 import { AnyScaleBand } from '@visx/shape/lib/types';
 import React, { useRef, useState } from 'react';
+import { ModelField } from '#/packages/model-fields/types/ModelField';
 import { classNames } from '#/packages/ui';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
 import {
@@ -25,7 +26,6 @@ import {
 } from '#/src/components/visualizations/utils';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { Breakdown } from '#/src/types/Breakdown';
-import { ModelField } from '#/src/types/ModelField';
 
 const tickLabelClassname = 'series-tick-label';
 
@@ -72,7 +72,7 @@ export const BarChartSeriesAxisBottom: React.FC<
   const ref = useRef<SVGElement>(null);
 
   useLayoutEffect(() => {
-    setUpdating(true);
+    updating || setUpdating(true);
 
     if (showPlaceholder || !xBandwidth || !ref.current) {
       return;
@@ -184,11 +184,15 @@ const SeriesTick = React.memo(
 
     return (
       <Group
-        className={classNames('group/info cursor-pointer', isVertical ? '' : 'bars-group-trigger')}
+        className={classNames(
+          'group/info',
+          isVertical ? '' : 'bars-group-trigger',
+          openData ? 'cursor-pointer' : ''
+        )}
         pointerEvents={isVertical ? undefined : 'all'}
         data-group-index={isVertical ? undefined : index}
         data-group-key={isVertical ? undefined : item?.[breakdown]}
-        top={-19}
+        top={-18}
         left={props.x}
       >
         {isVertical ? null : (
@@ -218,10 +222,14 @@ const SeriesTick = React.memo(
             href={item?.['thumbnailUrl']}
             clipPath='inset(0% round 2px)'
             xBandwidth={xBandwidth}
-            onClick={(e) => {
-              e.stopPropagation();
-              openMedia?.(item);
-            }}
+            onClick={
+              openMedia
+                ? (e) => {
+                    e.stopPropagation();
+                    openMedia?.(item);
+                  }
+                : undefined
+            }
           />
         ) : null}
 
@@ -232,7 +240,7 @@ const SeriesTick = React.memo(
             width={xBandwidth}
             height={30}
             fill={'none'}
-            className={'bars-group-trigger cursor-pointer'}
+            className={classNames('bars-group-trigger', openData ? 'cursor-pointer' : '')}
             pointerEvents={'all'}
             data-group-index={index}
             data-group-key={item?.[breakdown]}
@@ -242,7 +250,8 @@ const SeriesTick = React.memo(
         <g
           transformOrigin={isVertical ? `${0} ${labelY}` : ''}
           className={classNames(
-            isVertical ? '-rotate-[45deg] bars-group-trigger cursor-pointer' : ''
+            isVertical ? '-rotate-[45deg] bars-group-trigger' : '',
+            openData ? 'cursor-pointer' : ''
           )}
           pointerEvents={isVertical ? 'all' : undefined}
           data-group-index={isVertical ? index : undefined}
@@ -252,8 +261,8 @@ const SeriesTick = React.memo(
             <SVGLabel
               className={classNames(
                 tickLabelClassname,
-                'font-medium',
-                isBreakdownAxisFocused ? 'fill-black' : 'fill-gray-600',
+                'font-sans font-medium',
+                isBreakdownAxisFocused ? 'fill-black' : 'fill-gray-700',
                 isVertical ? '-translate-x-1/2' : ''
               )}
               key={normalizeKey([props.x, labelY, isVertical, xBandwidth, formattedText].join(''))}
@@ -268,10 +277,14 @@ const SeriesTick = React.memo(
               loading={loading}
               updating={updating}
               pointerEvents={'none'}
-              onClick={(e) => {
-                e.stopPropagation();
-                openData?.(item);
-              }}
+              onClick={
+                openData
+                  ? (e) => {
+                      e.stopPropagation();
+                      openData?.(item);
+                    }
+                  : undefined
+              }
             />
           ) : null}
           {withSubTitle ? (
@@ -287,13 +300,7 @@ const SeriesTick = React.memo(
             />
           ) : null}
           {isVertical ? (
-            <rect
-              x={-100}
-              y={labelY - 4}
-              width={104}
-              height={xBandwidth * Math.cos((Math.PI / 180) * 45)}
-              fill={'none'}
-            />
+            <rect x={-100} y={labelY / 2} width={104} height={xBandwidth} fill={'none'} />
           ) : null}
         </g>
       </Group>

@@ -1,17 +1,17 @@
 'use client';
-import { PlusIcon, UsersIcon } from '@heroicons/react/24/outline';
-import { SignalIcon } from '@heroicons/react/24/solid';
+import { PlusIcon, SignalIcon, UsersIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React, { useEffect } from 'react';
 import { useAnalytics } from '#/packages/analytics';
+import { useCreateContentItems } from '#/packages/content-items/hooks/useCreateContentItems';
 import { Skeleton, classNames } from '#/packages/ui';
 import { ActionButton, ActionButtonProps } from '#/src/components/ActionButton';
 import { OldAdAccountEmptyList } from '#/src/components/AdAccountList/AdAccountEmptyList';
 import { AdAccountList } from '#/src/components/AdAccountList/AdAccountList';
+import { LatestContentItems } from '#/src/components/LatestBoards/LatestContentItems';
 import { PageSection } from '#/src/components/Page/PageSection';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { useContentItems } from '#/src/hooks/useContentItems';
 
 export default function DashboardHome() {
   const [workspace, , isLoading] = useWorkspace();
@@ -25,55 +25,15 @@ export default function DashboardHome() {
       )}
     >
       {isLoading || data?.length ? (
-        <div
-          className={
-            'flex flex-col md:flex-row gap-2 md:gap-4 max-md:items-start max-md:items-stretch'
-          }
-        >
-          <Skeleton active={isLoading}>
-            <NewReportActionButton
-              icon={PlusIcon}
-              isDisabled={isLoading || !data?.length}
-              color={'primary'}
-              iconColor={'primary-5'}
-              tip={
-                isLoading || !data?.length
-                  ? {
-                      content: 'You need to connect your ad accounts first',
-                      place: 'bottom'
-                    }
-                  : null
-              }
-              iconProps={{ className: 'w-5 h-5 m-1.5' }}
-              label={'Create new report'}
-              message={'Build a report and grab insights into your creative performance'}
-            />
-          </Skeleton>
-          <Skeleton active={isLoading}>
-            <ActionButton
-              label={'Manage team members'}
-              message={'Collaborate with your team members and build reports together'}
-              icon={UsersIcon}
-              iconColor={'accent-3'}
-              component={Link}
-              href={'/settings/members'}
-              prefetch
-            />
-          </Skeleton>
-          <Skeleton active={isLoading} className={'w-fit'}>
-            <ActionButton
-              label={'Manage ad accounts'}
-              message={'Connect your accounts to perform queries in less than a second'}
-              icon={SignalIcon}
-              iconColor={'accent-7'}
-              iconProps={{ className: 'w-5 h-5 m-1.5' }}
-              component={Link}
-              href={'/settings/datasources'}
-              prefetch
-            />
-          </Skeleton>
-        </div>
+        <>
+          <PageSection title={'Quick actions'}>
+            <QuickActions hasAccounts={Boolean(data?.length)} isLoading={isLoading} />
+          </PageSection>
+
+          <LatestContentItems />
+        </>
       ) : null}
+
       {data?.length ? (
         <PageSection title={'Connected ad accounts'}>
           <AdAccountList />
@@ -84,6 +44,60 @@ export default function DashboardHome() {
     </div>
   );
 }
+
+const QuickActions = (props) => {
+  const { isLoading, hasAccounts } = props;
+
+  return (
+    <div
+      className={'flex flex-col md:flex-row gap-2 md:gap-4 max-md:items-start max-md:items-stretch'}
+    >
+      <Skeleton active={isLoading}>
+        <NewReportActionButton
+          icon={PlusIcon}
+          isDisabled={isLoading || !hasAccounts}
+          // color={'primary'}
+          iconColor={'primary-5'}
+          tip={
+            isLoading || !hasAccounts
+              ? {
+                  content: 'You need to connect ad accounts first',
+                  place: 'bottom'
+                }
+              : null
+          }
+          iconProps={{ className: 'w-5 h-5 m-1.5' }}
+          label={'Create new board'}
+          message={'Build reports and grab insights into your creative performance'}
+          data-userflow-id={'new-report-button'}
+        />
+      </Skeleton>
+      <Skeleton active={isLoading}>
+        <ActionButton
+          label={'Manage team members'}
+          message={'Collaborate with your team members and build reports together'}
+          icon={UsersIcon}
+          iconColor={'accent-3'}
+          component={Link}
+          href={'/settings/members'}
+          prefetch
+        />
+      </Skeleton>
+      <Skeleton active={isLoading} className={'w-fit'}>
+        <ActionButton
+          label={'Manage ad accounts'}
+          message={'Connect your accounts to perform queries in less than a second'}
+          icon={SignalIcon}
+          iconColor={'accent-7'}
+          iconProps={{ className: 'w-5 h-5 m-1.5' }}
+          component={Link}
+          href={'/settings/datasources'}
+          prefetch
+        />
+      </Skeleton>
+    </div>
+  );
+};
 
 const EmptyScreen = () => {
   const analytics = useAnalytics();
@@ -97,15 +111,15 @@ const EmptyScreen = () => {
 
 const NewReportActionButton: React.FC<ActionButtonProps> = (props) => {
   const navigate = useRouter();
-  const { createContentItem, isContentItemCreating } = useContentItems({
-    onCreated: (data) => navigate.push('/report/' + data.id)
+  const { createContentItem, isContentItemCreating } = useCreateContentItems({
+    onCreated: (data) => navigate.push('/board/' + data.id)
   });
 
   return (
     <ActionButton
       {...props}
       isLoading={isContentItemCreating}
-      onClick={() => createContentItem()}
+      onClick={() => createContentItem({ isFolder: true })}
     />
   );
 };

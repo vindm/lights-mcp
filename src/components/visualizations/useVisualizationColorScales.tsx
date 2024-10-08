@@ -1,22 +1,24 @@
 import { useMemo } from 'react';
+import { ModelFieldsMap } from '#/packages/model-fields/hooks/useModelFields';
+import { ModelFieldType } from '#/packages/model-fields/types/ModelField';
 import {
   useColumnsColorScale,
   useRowsColorScale
 } from '#/src/components/visualizations/Chart/scale/useColorScale';
 import { placeholderColorScale } from '#/src/components/visualizations/utils';
 import { visualizationsConfig } from '#/src/config/visualizationsConfig';
-import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { ChartType } from '#/src/types/ChartType';
-import { ModelFieldType } from '#/src/types/ModelField';
 
 export const useVisualizationColorScales = (props: {
   rows?: string[];
   columns: string[];
   selectedVisualization: ChartType;
   showPlaceholder?: boolean;
+  disableScales?: boolean;
   modelFieldsMap?: ModelFieldsMap;
 }) => {
-  const { rows, columns, showPlaceholder, selectedVisualization, modelFieldsMap } = props;
+  const { rows, columns, showPlaceholder, disableScales, selectedVisualization, modelFieldsMap } =
+    props;
 
   const config = visualizationsConfig[selectedVisualization];
 
@@ -34,18 +36,20 @@ export const useVisualizationColorScales = (props: {
           }
         })
         .filter(Boolean) as string[],
-    [columns, modelFieldsMap]
+    [columns, modelFieldsMap, disableScales]
   );
 
   const rowColorScale = useRowsColorScale({
     rows,
     showPlaceholder,
+    disableScales,
     useBaseColor: !config?.useColumnsBaseColor
   });
 
   const columnColorScale = useColumnsColorScale({
     columns: finalColumns,
     showPlaceholder,
+    disableScales,
     useBaseColor: Boolean(config?.useColumnsBaseColor)
   });
 

@@ -1,3 +1,5 @@
+import { ModelFieldsMap } from '#/packages/model-fields/hooks/useModelFields';
+import { ModelFieldType } from '#/packages/model-fields/types/ModelField';
 import { visualizationsConfig } from '#/src/config/visualizationsConfig';
 import { shouldIncludeThumbnail } from '#/src/hooks/AdBreakdownModel/utils';
 import {
@@ -5,11 +7,9 @@ import {
   createColumn,
   createSeriesAxisColumn
 } from '#/src/hooks/AdBreakdownModel/utils/columns';
-import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
-import { ModelFieldType } from '#/src/types/ModelField';
 
 export const updateVisualizationColumnsByBreakdown = (
   visualizationType: ChartType,

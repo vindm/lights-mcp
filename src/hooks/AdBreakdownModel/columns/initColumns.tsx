@@ -1,3 +1,4 @@
+import { ModelFieldsMap } from '#/packages/model-fields/hooks/useModelFields';
 import { tablesConfig, visualizationsConfig } from '#/src/config/visualizationsConfig';
 import { InitModelContext } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
 import {
@@ -5,7 +6,6 @@ import {
   shouldIncludeThumbnail
 } from '#/src/hooks/AdBreakdownModel/utils';
 import { appendColumn, createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
-import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import {
   AdBreakdownSpecs,
   AdBreakdownSpecsColumn,

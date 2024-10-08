@@ -15,39 +15,42 @@ export interface ModalContainerProps {
   children: ReactNode;
 }
 
-export const ModalContainer: React.FC<ModalContainerProps> = (props) => {
-  const {
-    size,
-    position = 'center',
-    animate = 'fade',
-    width,
-    wFull,
-    hFull,
-    className,
-    ...rest
-  } = props;
+export const ModalContainer = React.forwardRef<HTMLDivElement, ModalContainerProps>(
+  (props, ref) => {
+    const {
+      size,
+      position = 'center',
+      animate = 'fade',
+      width,
+      wFull,
+      hFull,
+      className,
+      ...rest
+    } = props;
 
-  return (
-    <BaseModal
-      {...rest}
-      style={{ width }}
-      className={({ isEntering, isExiting }) =>
-        classNames(
-          modalContainerClassNames({
-            size,
-            wFull,
-            hFull,
-            position,
-            animate,
-            isEntering: Boolean(animate) && isEntering,
-            isExiting: Boolean(animate) && isExiting
-          }),
-          className
-        )
-      }
-    />
-  );
-};
+    return (
+      <BaseModal
+        {...rest}
+        ref={ref}
+        style={{ width }}
+        className={({ isEntering, isExiting }) =>
+          classNames(
+            modalContainerClassNames({
+              size,
+              wFull,
+              hFull,
+              position,
+              animate,
+              isEntering: Boolean(animate) && isEntering,
+              isExiting: Boolean(animate) && isExiting
+            }),
+            className
+          )
+        }
+      />
+    );
+  }
+);
 
 const slideAnimation: Record<ModalPosition, ComposeAnimationVariantConfig | null> = {
   left: ['slide-in-from-left', 'slide-out-to-left'],

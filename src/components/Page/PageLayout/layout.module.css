@@ -1,0 +1,7 @@
+.pageLayout__resizer {
+  left: auto;
+  right: 0;
+  transform: translateX(50%);
+  width: theme(spacing.1);
+  margin-right: -2px;
+}

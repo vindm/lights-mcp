@@ -1,8 +1,8 @@
 import React, { useCallback } from 'react';
+import { ModelField } from '#/packages/model-fields/types/ModelField';
 import { Checkbox, CheckboxProps, Skeleton, Spinner, pluralize } from '#/packages/ui';
 import { getFieldLabel } from '#/src/components/visualizations/useBreakdownLabel';
 import { useImmediateItemState } from '#/src/hooks/useImmediateItemState';
-import { ModelField } from '#/src/types/ModelField';
 import { ColoredCheckbox, ColoredCheckboxProps } from './ColoredCheckbox';
 
 export const ItemSelectionCheckbox: React.FC<

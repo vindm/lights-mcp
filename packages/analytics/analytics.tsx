@@ -77,7 +77,7 @@ export const AnalyticsProvider = ({ children, writeKey }: AnalyticsProviderProps
         if (e?.message === 'Auth UserPool not configured.' && writeKey === NO_KEY) {
           return;
         } else {
-          console.log(e);
+          console.error(e);
         }
       }
     })();

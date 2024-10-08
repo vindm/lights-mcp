@@ -1,9 +1,9 @@
 import { LayoutGroup } from 'framer-motion';
 import React from 'react';
+import { ModelFieldsMap } from '#/packages/model-fields/hooks/useModelFields';
+import { FieldRenderFormat, ModelField } from '#/packages/model-fields/types/ModelField';
 import { Skeleton, classNames } from '#/packages/ui';
-import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { AdsAccount } from '#/src/types/AdsAccount';
-import { FieldRenderFormat, ModelField } from '#/src/types/ModelField';
 import { formatValueFull } from '#/src/utils/format/formatValueFull';
 
 export const MetricsList: React.FC<{
@@ -11,10 +11,10 @@ export const MetricsList: React.FC<{
   currency?: AdsAccount['currency'];
   modelFieldsMap?: ModelFieldsMap;
   colorScale?: (key: string, index?: number) => string;
-  size?: MetricsListItem['size'];
+  size?: MetricsListItemProps['size'];
   loading?: boolean;
   className?: string;
-  ListItem?: React.FC<MetricsListItem>;
+  ListItem?: React.FC<MetricsListItemProps>;
 }> = React.memo((props) => {
   const {
     items,
@@ -34,7 +34,10 @@ export const MetricsList: React.FC<{
   return (
     <LayoutGroup>
       <div className={classNames(className, 'flex flex-col')}>
-        {items.map((item, i) => {
+        {(loading && !items?.length
+          ? [{ key: 'placeholder-1' }, { key: 'placeholder-2' }]
+          : items
+        ).map((item, i) => {
           return (
             <Component
               key={item.key}
@@ -56,7 +59,7 @@ export const MetricsList: React.FC<{
   );
 });
 
-interface MetricsListItem {
+export interface MetricsListItemProps {
   size?: 'xs' | 'sm' | 'md';
   visible?: boolean;
   active?: boolean;
@@ -70,65 +73,78 @@ interface MetricsListItem {
   className?: string;
 }
 
-export const MetricsListItem: React.FC<MetricsListItem> = React.memo<MetricsListItem>((props) => {
-  const {
-    item,
-    size = 'md',
-    field,
-    focused,
-    active,
-    colorScale,
-    loading = false,
-    currency,
-    className
-  } = props;
+export const MetricsListItem: React.FC<MetricsListItemProps> = React.memo<MetricsListItemProps>(
+  (props) => {
+    const {
+      item,
+      size = 'md',
+      field,
+      focused,
+      active,
+      colorScale,
+      loading = false,
+      currency,
+      className
+    } = props;
 
-  if (!field) {
-    return null;
-  }
+    if (!field && !loading) {
+      return null;
+    }
 
-  return (
-    <div
-      className={classNames(
-        'flex flex-col px-3 -mx-3 transition-all border border-l-0 border-r-0 border-transparent',
-        focused || active ? 'opacity-100' : 'opacity-60',
-        className
-      )}
-    >
+    return (
       <div
         className={classNames(
-          'flex items-center gap-x-4 justify-between truncate transition-opacity text-gray-900'
+          'metricsList__item flex flex-col px-3 -mx-3 transition-all border border-l-0 border-r-0 border-transparent',
+          focused || active ? 'opacity-100' : 'opacity-60',
+          className
         )}
       >
-        <MetricLabel
-          size={size}
+        <div
           className={classNames(
-            'grow whitespace-nowrap truncate transition-all delay-50 duration-200',
-            focused ? 'font-semibold' : 'font-medium'
+            'metricsList__item-inner flex items-center gap-x-4 justify-between truncate transition-opacity text-gray-900',
+            {
+              'text-md': size === 'md',
+              'text-sm': size === 'sm',
+              'text-xs': size === 'xs'
+            }
           )}
-          withBorder={focused}
-          propertyName={field.propertyName}
-          name={field.name}
-          colorScale={colorScale}
-        />
-        <Skeleton active={loading} className={'shrink-0'}>
-          <span className={classNames('ml-3 shrink-0', focused ? 'font-semibold' : 'font-medium')}>
-            {formatValueFull(
-              item.value,
-              loading ? FieldRenderFormat.STRING : (field?.renderFormat as FieldRenderFormat),
-              currency
+        >
+          <MetricLabel
+            size={size}
+            className={classNames(
+              'metricsList__item-label',
+              'grow whitespace-nowrap truncate transition-all delay-50 duration-200',
+              focused ? 'font-semibold' : 'font-medium'
             )}
-          </span>
-        </Skeleton>
-      </div>
+            withBorder={focused}
+            propertyName={field?.propertyName || item.key}
+            name={field?.name}
+            colorScale={colorScale}
+          />
+          <Skeleton active={loading} className={'shrink-0'}>
+            <span
+              className={classNames(
+                'metricsList__item-value ml-3 shrink-0',
+                focused ? 'font-semibold' : 'font-medium'
+              )}
+            >
+              {formatValueFull(
+                item.value,
+                loading ? FieldRenderFormat.STRING : (field?.renderFormat as FieldRenderFormat),
+                currency
+              )}
+            </span>
+          </Skeleton>
+        </div>
 
-      {item.children || props.children}
-    </div>
-  );
-});
+        {item.children || props.children}
+      </div>
+    );
+  }
+);
 
 export const MetricLabel: React.FC<{
-  size?: MetricsListItem['size'];
+  size?: MetricsListItemProps['size'];
   name?: ModelField['name'];
   withBorder?: boolean;
   propertyName?: ModelField['propertyName'];
@@ -147,9 +163,9 @@ export const MetricLabel: React.FC<{
           withBorder={withBorder}
         />
       ) : null}
-      <div className={'grow truncate'}>
+      <div className={'flex flex-1 grow truncate'}>
         <Skeleton active={!name}>
-          <span className={'truncate'}>{name as React.ReactNode}</span>
+          <span className={'truncate'}>{(name as React.ReactNode) || 'placehodler'}</span>
         </Skeleton>
       </div>
     </div>
@@ -157,7 +173,7 @@ export const MetricLabel: React.FC<{
 });
 
 export const MetricLabelIcon: React.FC<{
-  size?: MetricsListItem['size'];
+  size?: MetricsListItemProps['size'];
   propertyName: ModelField['propertyName'];
   colorScale?: (key: string) => string;
   withBorder?: boolean;
@@ -172,8 +188,7 @@ export const MetricLabelIcon: React.FC<{
         `bg-${colorScale(propertyName)}`,
         withBorder ? `border border-black/50` : '',
         {
-          'w-2 h-2': size === 'xs',
-          'w-3 h-3': size === 'sm',
+          'w-2 h-2': size === 'xs' || size === 'sm',
           'w-4 h-4': size === 'md'
         },
         className

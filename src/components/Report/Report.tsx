@@ -1,6 +1,7 @@
 'use client';
 import React, { useCallback, useMemo, useState } from 'react';
 import { useIsSSR } from 'react-aria';
+import type { ContentItem, ContentItemPublicKey } from '#/packages/content-items/types/ContentItem';
 import { AdCreativesModal } from '#/src/components/AdCreative/AdCreativesModal';
 import { usePageMainSize } from '#/src/components/Page/PageLayout/usePageMainSize';
 import { ReportAccountInfo } from '#/src/components/Report/ReportAccountInfo';
@@ -8,7 +9,6 @@ import { ChartLayout } from '#/src/components/visualizations/Chart/ChartLayout';
 import { useAdBreakdownModel } from '#/src/hooks/AdBreakdownModel/useAdBreakdownModel';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/AdsAccount';
-import type { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
 import { ReportFilters } from './ReportFilters';
 import { ReportVisualizations, ReportVisualizationsProps } from './ReportVisualizations';
 import AdBreakdownReportSidebar from '../AdBreakdown/AdBreakdownReportSidebar';
@@ -27,11 +27,8 @@ const NOOP = () => null;
 
 const chartLayoutStyle = { width: '100%' };
 
-export const Report: React.FC<ReportProps> = React.memo((props) => {
-  const { id, block, loading, disabled, adAccounts, updateFunction = NOOP, disableUI } = props;
-
-  const isSSR = useIsSSR();
-  const { width } = usePageMainSize();
+export const useReportModel = (props) => {
+  const { id, report, block = report?.specs, updateFunction = NOOP } = props;
 
   // TODO: This should be its own hook to be testable.
   const finalBlock = useMemo(() => {
@@ -44,11 +41,19 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
     );
   }, [block]);
 
-  const model = useAdBreakdownModel(id, finalBlock, updateFunction);
+  return useAdBreakdownModel(id, finalBlock, updateFunction);
+};
+
+export const Report: React.FC<ReportProps> = React.memo((props) => {
+  const { id, block, loading, disabled, adAccounts, updateFunction = NOOP, disableUI } = props;
+
+  const isSSR = useIsSSR();
+  const { width } = usePageMainSize();
+
+  const model = useReportModel({ id, block, updateFunction });
 
   const { modelData } = model;
-  const breakdown = modelData.config.breakdown;
-  const adsAccountId = modelData.config.adsAccountId;
+  const { breakdown, adsAccountId } = modelData.config || {};
 
   const [breakdownModalData, setBreakdownModalData] = useState<any | null>(null);
 
@@ -84,7 +89,7 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
   return (
     <div>
       <ReportAccountInfo adsAccountId={adsAccountId} />
-      <div className='mt-6 sm:mt-8 flex items-start p-2m'>
+      <div className='mt-6 flex items-start'>
         <ReportFilters
           adAccounts={adAccounts}
           model={model}

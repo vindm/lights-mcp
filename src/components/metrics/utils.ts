@@ -1,5 +1,5 @@
+import { ModelField, ModelFieldType } from '#/packages/model-fields/types/ModelField';
 import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
-import { ModelField, ModelFieldType } from '#/src/types/ModelField';
 
 export function getMeasurementOptions(
   modelFields?: ModelField[]

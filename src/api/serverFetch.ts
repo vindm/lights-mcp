@@ -36,16 +36,14 @@ export async function serverFetch(
 
   const url = new URL(request.url);
   const apiUrl = url.pathname.replace(/^\/api/, API_URL) + url.search;
-
   const method = request.method;
 
   let headers;
-
   try {
     headers = await getApiRequestHeaders();
   } catch (e) {
     if (e !== 'No current user') {
-      console.log(e);
+      console.error(e);
     }
   }
 
@@ -88,8 +86,10 @@ export async function serverFetch(
 
 const getApiRequestHeaders = async () => {
   const headers = new Headers();
+
   headers.set('Content-Type', 'application/json');
   headers.set('Accept', 'application/json');
+
   if (API_URL.includes('localhost') || API_URL.includes('127.0.0.1')) {
     const user = await runWithAmplifyServerContext({
       nextServerContext: { cookies },
@@ -105,5 +105,6 @@ const getApiRequestHeaders = async () => {
 
     headers.set('cognito-id-token', session.tokens?.idToken!.toString() || '');
   }
+
   return headers;
 };

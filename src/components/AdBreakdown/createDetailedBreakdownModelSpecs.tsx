@@ -1,3 +1,6 @@
+import { ModelFieldsMap } from '#/packages/model-fields/hooks/useModelFields';
+import { ModelField, ModelFieldType } from '#/packages/model-fields/types/ModelField';
+import { getDimensionFields } from '#/packages/model-fields/utils';
 import {
   LOGICAL_OPERATOR,
   STRING_COMPARISON
@@ -7,15 +10,12 @@ import { AD_ID_BY_PLATFORM } from '#/src/constants/Platform';
 import { createBaseColumn, createColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
 import { getVisualizationAxisColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/getVisualizationAxisColumns';
 import { updateVisualizationColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/updateVisualizationColumns';
-import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import {
   AdBreakdownModel,
   AdBreakdownSpecs,
   AdBreakdownSpecsColumn
 } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
-import { ModelField, ModelFieldType } from '#/src/types/ModelField';
-import { getDimensionFields } from '#/src/utils/model-fields';
 
 export const createDetailedBreakdownModelSpecs = (
   props: {

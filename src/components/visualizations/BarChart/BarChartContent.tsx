@@ -1,20 +1,24 @@
 import { ScaleBand } from 'd3-scale';
 import React, { useCallback, useContext, useDeferredValue, useMemo } from 'react';
+import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
 import { BarChartBody } from '#/src/components/visualizations/BarChart/BarChartBody';
 import { BarChartTooltip } from '#/src/components/visualizations/BarChart/BarChartTooltip';
 import { useBarGroups } from '#/src/components/visualizations/BarChart/series/useBarGroups';
 import { useBarsTooltip } from '#/src/components/visualizations/BarChart/useBarsTooltip';
 import { getKeysBySide } from '#/src/components/visualizations/BarChart/utils';
 import { ChartAxisGuidelines } from '#/src/components/visualizations/Chart/ChartAxisGuidelines';
+import { ChartAxisHeader } from '#/src/components/visualizations/Chart/ChartAxisHeader';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartYAxis } from '#/src/components/visualizations/Chart/ChartYAxis';
 import { useAxisScale } from '#/src/components/visualizations/Chart/scale/useAxisScale';
-import { AnyYScale, ChartProps } from '#/src/components/visualizations/Chart/types';
-import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
+import { AnyYScale, ChartProps, OffsetConfig } from '#/src/components/visualizations/Chart/types';
+import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData/useVisualizationData';
 import { useVisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
-import { useModelFields } from '#/src/hooks/useModelFields';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
+
+const headerHeight = 46;
+const yAxisOffset = 6;
 
 export const BarChartContent = React.memo(
   (
@@ -35,9 +39,8 @@ export const BarChartContent = React.memo(
         xSeriesScale: ScaleBand<any>;
         xBandwidth: number;
         xBottomNumTicks: any[];
-        offset: { left: number; right: number };
-        margin: { left: number; right: number; top: number; bottom: number };
-        scrollBarSize: number;
+        offset: OffsetConfig;
+        margin: OffsetConfig;
         colorScale: (key: string, index?: number) => string;
         xColorScale: (key: string, index?: number) => string;
         xAxisOrientation: 'vertical' | 'horizontal';
@@ -72,7 +75,7 @@ export const BarChartContent = React.memo(
       openMedia
     } = props;
 
-    const { disableToolTip, adsAccountId } = useContext(ChartContext);
+    const { disableScales, disableToolTip, adsAccountId } = useContext(ChartContext);
     const { modelFieldsMap } = useModelFields(adsAccountId);
 
     const breakdownField = loadedBreakdown ? modelFieldsMap?.get(loadedBreakdown) : undefined;
@@ -153,7 +156,8 @@ export const BarChartContent = React.memo(
       key: !showPlaceholder && leftAxisKeyGroup?.keys?.[0],
       scale: yScale[leftAxisKeyGroup?.keys?.[0]],
       scaleType: leftAxisKeyGroup?.scale,
-      relative: stacked && leftAxisKeyGroup?.relative
+      relative: stacked && leftAxisKeyGroup?.relative,
+      height
     });
 
     const {
@@ -164,7 +168,8 @@ export const BarChartContent = React.memo(
       key: !showPlaceholder && rightAxisKeyGroup?.keys?.[0],
       scale: yScale[rightAxisKeyGroup?.keys?.[0]],
       scaleType: leftAxisKeyGroup?.scale,
-      relative: stacked && leftAxisKeyGroup?.relative
+      relative: stacked && leftAxisKeyGroup?.relative,
+      height
     });
 
     const handlePointerClick = useCallback(
@@ -183,118 +188,163 @@ export const BarChartContent = React.memo(
 
     return (
       <div
-        className={'flex relative z-30 overflow-hidden transition-all'}
+        className={'flex flex-col z-30 overflow-hidden'}
         data-testid={stacked ? 'chart-stacked-bar-chart' : 'chart-bar-chart'}
-        style={{
-          paddingLeft: `${margin.left}px`,
-          paddingRight: `${margin.right}px`
-        }}
       >
-        <ChartYAxis
-          className={'absolute left-0'}
-          top={margin.top}
-          left={margin.left}
-          width={margin.left}
-          height={height}
-          bottom={margin.bottom}
-          parentWidth={width}
-          cover={xAxisOrientation !== 'vertical'}
-          type={0}
-          axisKeys={leftAxisKeyGroup?.keys}
-          focusedXAxisKey={focusedXAxisKey}
-          columnColorScale={colorScale}
-          rowColorScale={xColorScale}
-          settingsModel={settingsModel}
-          scale={leftAxisScale}
-          tickValues={leftAxisTickValues}
-          tickFormat={leftAxisTickFormat}
-        />
-        <div
-          ref={containerRef}
-          className={'overflow-x-auto overflow-y-hidden relative transition-all touch-auto'}
-          style={{
-            marginLeft: `-${offset.left}px`,
-            marginRight: `-${offset.right}px`
-          }}
-          onPointerMove={showPlaceholder || disableToolTip ? undefined : handleBarsPointerMove}
-          onPointerOut={handlePointerLeave}
-          onClick={handlePointerClick}
-        >
-          <ChartAxisGuidelines
-            left={offset.left}
-            top={margin.top}
-            width={xMax}
-            height={height - margin.bottom}
-            yLeftScaleOpacity={!focusedXAxisKey || focusedLeftAxisKeyGroup ? 1 : 0}
-            yLeftScale={leftAxisConfigs[0]?.guidelines ? leftAxisScale : undefined}
-            yLeftScaleTicks={leftAxisTickValues}
-            yRightScaleOpacity={!focusedXAxisKey || focusedRightAxisKeyGroup ? 1 : 0}
-            yRightScale={rightAxisConfigs[0]?.guidelines ? rightAxisScale : undefined}
-            yRightScaleTicks={rightAxisTickValues}
-            xBottomScale={xAxisSettings?.guidelines ? xScale : undefined}
-            xBottomLeft={-xBandwidth / 2}
-            xBottomNumTicks={xBottomNumTicks}
-          />
-
-          <BarChartBody
-            id={id}
-            left={offset.left}
-            top={margin.top}
-            width={xMax}
-            height={height - margin.bottom}
-            seriesAxisHeight={margin.bottom}
-            data={data}
-            yMax={yMax}
-            xBandwidth={xBandwidth}
-            xScale={xScale}
-            xColorScale={xColorScale}
-            focusedSeriesAxisKey={focusedAxes.focusedSeriesAxisKey}
-            setFocusedSeriesAxisKey={setFocusedSeriesAxisKey}
-            focusedXAxisKey={focusedXAxisKey}
-            showPlaceholder={showPlaceholder}
-            includeThumbnail={includeThumbnail}
-            breakdownField={breakdownField}
-            barGroups={barGroups}
-            openData={openData}
-            openMedia={openMedia}
-          />
-        </div>
-        <ChartYAxis
-          className={'absolute right-0'}
-          type={1}
-          top={margin.top}
-          bottom={margin.bottom}
-          left={0}
-          width={margin.right}
-          cover
-          height={height}
-          parentWidth={width}
-          axisKeys={rightAxisKeyGroup?.keys}
-          focusedXAxisKey={focusedXAxisKey}
-          columnColorScale={colorScale}
-          rowColorScale={xColorScale}
-          settingsModel={settingsModel}
-          scale={rightAxisScale}
-          tickValues={rightAxisTickValues}
-          tickFormat={rightAxisTickFormat}
-        />
-        {showPlaceholder ? null : (
-          <BarChartTooltip
-            xKey={xKey}
-            data={data}
-            stacked={stacked}
-            colorScale={colorScale}
-            xColorScale={xColorScale}
-            isOpen={tooltipOpen}
-            includeThumbnail={includeThumbnail}
-            shouldIncludeThumbnail={shouldIncludeThumbnail || false}
-            barGroup={tooltipData}
-            tooltipLeft={tooltipLeft}
-            tooltipTop={tooltipTop}
-            focusedKey={focusedXAxisKey}
-            focusedSeriesAxisKey={focusedSeriesAxisKey}
-          />
+        {disableScales ? null : (
+          <div
+            style={{ height: `${headerHeight}px` }}
+            className={'flex items-center gap-2 px-2 pb-1 justify-between'}
+          >
+            <ChartAxisHeader
+              type={0}
+              axisKeys={leftAxisKeyGroup?.keys}
+              columnColorScale={colorScale}
+              rowColorScale={xColorScale}
+              settingsModel={settingsModel}
+              width={width}
+              focusedXAxisKey={focusedXAxisKey}
+              showPlaceholder={showPlaceholder}
+              isStatic={!openData}
+            />
+            <ChartAxisHeader
+              type={1}
+              axisKeys={rightAxisKeyGroup?.keys}
+              columnColorScale={colorScale}
+              rowColorScale={xColorScale}
+              settingsModel={settingsModel}
+              width={width}
+              focusedXAxisKey={focusedXAxisKey}
+              showPlaceholder={showPlaceholder}
+              isStatic={!openData}
+            />
+          </div>
         )}
+        <div
+          className={'flex relative'}
+          style={{
+            paddingLeft: `${margin.left}px`,
+            paddingRight: `${margin.right}px`
+          }}
+        >
+          {disableScales ? null : (
+            <ChartYAxis
+              className={`absolute left-0 -mt-[${yAxisOffset}px]`}
+              top={yAxisOffset - offset.top}
+              type={0}
+              left={margin.left}
+              width={margin.left}
+              height={height - margin.top + yAxisOffset * 2}
+              bottom={margin.bottom}
+              cover={xAxisOrientation !== 'vertical'}
+              axisKeys={leftAxisKeyGroup?.keys}
+              focusedXAxisKey={focusedXAxisKey}
+              scale={leftAxisScale}
+              tickValues={leftAxisTickValues}
+              tickFormat={leftAxisTickFormat}
+              isStatic={!openData}
+            />
+          )}
+          <div
+            ref={containerRef}
+            className={
+              disableScales
+                ? 'overflow-hidden'
+                : 'overflow-x-auto overflow-y-hidden relative touch-auto scrollbar'
+            }
+            style={{
+              height: height - margin.top + offset.top + offset.bottom,
+              marginTop: `-${offset.top}px`,
+              marginLeft: `-${offset.left}px`,
+              marginRight: `-${offset.right}px`,
+              marginBottom: `-${offset.bottom}px`
+            }}
+            onPointerMove={
+              showPlaceholder || disableToolTip || disableScales ? undefined : handleBarsPointerMove
+            }
+            onPointerOut={handlePointerLeave}
+            onClick={
+              showPlaceholder || disableToolTip || disableScales || !openData
+                ? undefined
+                : handlePointerClick
+            }
+          >
+            {disableScales ? null : (
+              <ChartAxisGuidelines
+                left={offset.left}
+                offset={offset}
+                width={xMax}
+                height={yMax}
+                yLeftScaleOpacity={!focusedXAxisKey || focusedLeftAxisKeyGroup ? 1 : 0}
+                yLeftScale={leftAxisConfigs[0]?.guidelines ? leftAxisScale : undefined}
+                yLeftScaleTicks={leftAxisTickValues}
+                yRightScaleOpacity={!focusedXAxisKey || focusedRightAxisKeyGroup ? 1 : 0}
+                yRightScale={rightAxisConfigs[0]?.guidelines ? rightAxisScale : undefined}
+                yRightScaleTicks={rightAxisTickValues}
+                xBottomScale={xAxisSettings?.guidelines ? xScale : undefined}
+                xBottomLeft={offset.left - xBandwidth / 2}
+                xBottomNumTicks={xBottomNumTicks}
+              />
+            )}
+
+            <BarChartBody
+              id={id}
+              left={offset.left}
+              top={0}
+              width={xMax}
+              height={yMax}
+              seriesAxisHeight={margin.bottom}
+              data={data}
+              yMax={yMax}
+              xBandwidth={xBandwidth}
+              xScale={xScale}
+              xColorScale={xColorScale}
+              focusedSeriesAxisKey={focusedAxes.focusedSeriesAxisKey}
+              setFocusedSeriesAxisKey={setFocusedSeriesAxisKey}
+              focusedXAxisKey={focusedXAxisKey}
+              showPlaceholder={showPlaceholder}
+              includeThumbnail={includeThumbnail}
+              breakdownField={breakdownField}
+              barGroups={barGroups}
+              openData={openData}
+              openMedia={openMedia}
+            />
+          </div>
+          {disableScales ? null : (
+            <ChartYAxis
+              className={`absolute right-0 -mt-[${yAxisOffset}px]`}
+              top={yAxisOffset - offset.top}
+              type={1}
+              bottom={margin.bottom}
+              width={margin.right}
+              cover
+              height={height - margin.top + yAxisOffset * 2}
+              axisKeys={rightAxisKeyGroup?.keys}
+              focusedXAxisKey={focusedXAxisKey}
+              scale={rightAxisScale}
+              tickValues={rightAxisTickValues}
+              tickFormat={rightAxisTickFormat}
+              isStatic={!openData}
+            />
+          )}
+          {disableScales || showPlaceholder ? null : (
+            <BarChartTooltip
+              xKey={xKey}
+              data={data}
+              stacked={stacked}
+              colorScale={colorScale}
+              xColorScale={xColorScale}
+              isOpen={tooltipOpen}
+              includeThumbnail={includeThumbnail}
+              shouldIncludeThumbnail={shouldIncludeThumbnail || false}
+              barGroup={tooltipData}
+              tooltipLeft={tooltipLeft}
+              tooltipTop={tooltipTop}
+              focusedKey={focusedXAxisKey}
+              focusedSeriesAxisKey={focusedSeriesAxisKey}
+            />
+          )}
+        </div>
       </div>
     );
   }

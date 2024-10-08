@@ -75,7 +75,7 @@ export const AdAccountList: React.FC<{ isLoading?: boolean }> = (props) => {
         </SearchField>
       ) : null}
 
-      <div className={'flex flex-col gap-y-2'}>
+      <div className={'flex flex-col gap-y-4'}>
         {dataByPage[page]?.map((adAccount, index) => (
           <AdAccountListItem
             index={index}

@@ -3,7 +3,7 @@ const textSpaceSize = 1;
 
 export const TEXT_SIZE = 14.5;
 export const SCROLL_BAR_SIZE = 20;
-export const VERTICAL_TEXT_SIZE = 90;
+export const VERTICAL_TEXT_SIZE = 85;
 export const VERTICAL_TEXT_WIDTH = 78.84702970297029;
 
 export const isBottomBarVertical = (xBandwidth: number, width?: number) => xBandwidth < 60;
@@ -23,13 +23,12 @@ export const useBottomBarLayout = (props: {
     hasImage,
     hasTitle,
     hasSubTitle,
-    hasScroll,
     isVertical = isBottomBarVertical(xBandwidth)
   } = props;
 
   const withImage: boolean = hasImage && !isVertical;
   const withTitle: boolean = hasTitle;
-  const withSubTitle: boolean = hasSubTitle && (!isVertical || xBandwidth > 50);
+  const withSubTitle: boolean = hasSubTitle && !isVertical;
 
   const imageWidth: number = Math.min(36, xBandwidth * 0.75);
   const imageSize: number = withImage ? imageWidth : 0;
@@ -43,10 +42,12 @@ export const useBottomBarLayout = (props: {
   const barSize: number =
     (isVertical
       ? titleSize
-      : titleY +
-        (isVertical ? titleSize : titleSize / 2) +
-        (!isVertical && subTitleSize ? subTitleSize + textSpaceSize : 0)) +
-    (hasScroll ? SCROLL_BAR_SIZE : 0);
+      : 7 +
+        (withImage ? imageSize + 4 + 7 : 0) +
+        (isVertical ? titleSize : titleSize) +
+        (!isVertical ? textSpaceSize + subTitleSize : 0)) +
+    8 +
+    12;
 
   return {
     padSize,

@@ -1,6 +1,6 @@
 import { IconProps } from '#/packages/ui/src/components/Icon';
 
-export const YouTubeLogo = (props: IconProps) => (
+export const YouTubeLogo = (props: IconProps['iconProps']) => (
   <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28.57 20' {...props}>
     <g>
       <path

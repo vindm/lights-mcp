@@ -108,8 +108,11 @@ export const FirstTD: React.FC<
             />
           ) : null}
           <div
-            className='truncate cursor-pointer flex-1 flex flex-col justify-center mr-3 py-3'
-            onClick={() => openData?.(data)}
+            className={classNames(
+              'truncate flex-1 flex flex-col justify-center mr-3 py-3',
+              openData ? 'cursor-pointer' : ''
+            )}
+            onClick={openData ? () => openData(data) : undefined}
           >
             <span className={'truncate font-medium'}>{props.children}</span>
             {breakdown !== Breakdown.AD_ID && data.countAdId && (

@@ -1,8 +1,8 @@
 'use client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { getContentItemsQueryKey } from '#/packages/content-items/queries/useContentItemsQuery';
 import { useListenForAdAccountImportStatus } from '#/src/hooks/useListenForAdAccountImportStatus';
 import { getAdAccountsQueryKey } from '#/src/queries/useAdAccountsQuery';
-import { getContentItemsQueryKey } from '#/src/queries/useContentItemsQuery';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import httpClient from './backendHttpClient';
 import { useSessionWorkspaceId } from '../context/session/hooks/useWorkspace';

@@ -1,0 +1,107 @@
+import { useCallback, useState } from 'react';
+import { filterVisualizationDataBySelectedRows } from '#/src/components/visualizations/useVisualizationData/filterVisualizationDataBySelectedRows';
+import { getLimitedVisualizationConfigColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/getVisualizationAxisColumns';
+import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
+import {
+  AdBreakdownModel,
+  AdBreakdownSpecsColumn,
+  AdBreakdownSpecsVisualization,
+  AxisAssignment
+} from '#/src/types/AdBreakdownModel';
+import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
+import { AdsAccount } from '#/src/types/AdsAccount';
+import { Breakdown } from '#/src/types/Breakdown';
+import { ChartType } from '#/src/types/ChartType';
+
+export type VisualizationState = {
+  data: AdBreakdownResult['result'];
+  keys: string[];
+  measurements: string[];
+  loadedBreakdown: Breakdown | null;
+  includeThumbnail: boolean;
+  selectedRows?: string[];
+  visualization?: AdBreakdownSpecsVisualization;
+  selectedColumns?: AdBreakdownSpecsColumn['propertyName'][];
+  xAxisColumns?: AdBreakdownSpecsColumn['propertyName'][];
+  yAxisColumns?: AdBreakdownSpecsColumn['propertyName'][];
+  seriesAxisColumns?: AdBreakdownSpecsColumn['propertyName'][];
+  settingsModel: AdBreakdownChartSettingsModel;
+  adsAccount?: AdsAccount;
+  adsAccountId?: string;
+  isDataSyncCompleted: boolean;
+  dataSyncPercentage: number;
+};
+
+export const EMPTY_DATA: AdBreakdownResult['result'] = [];
+
+export const useDataHandler = (props) => {
+  const { type, model, disabled, isLoading, onDataChange, onSelectedDataChange, onStateChange } =
+    props;
+
+  const [isProcessing, setIsProcessing] = useState<boolean>(!disabled);
+
+  const handleDataChange = useCallback(
+    (data: AdBreakdownResult) => {
+      setIsProcessing(!disabled);
+
+      if (data?.result && !isLoading) {
+        const state = getState(model, type);
+        const selectedData = filterVisualizationDataBySelectedRows(data, state);
+
+        if (!state.selectedRows && state.loadedBreakdown) {
+          state.selectedRows = Array.from(
+            new Set(selectedData.map((item) => item[state.loadedBreakdown]))
+          );
+        }
+
+        onDataChange?.(data);
+        onStateChange(state);
+        onSelectedDataChange(selectedData);
+
+        setIsProcessing(false);
+      }
+    },
+    [model, type, disabled, isLoading, onSelectedDataChange, onDataChange, onStateChange]
+  );
+
+  return {
+    handleDataChange,
+    isProcessing
+  };
+};
+
+// intermediate state
+export const getState = (model: AdBreakdownModel, type: ChartType) => {
+  const state = {} as VisualizationState;
+
+  const { includeThumbnail, modelData } = model;
+
+  state.includeThumbnail = includeThumbnail;
+
+  state.adsAccountId = modelData.config.adsAccountId;
+  state.selectedRows = modelData.config.selectedRows || undefined;
+  state.loadedBreakdown = modelData.config.breakdown;
+  state.visualization = modelData.visualization;
+
+  const tableColumns = modelData.columns.map((column) => column.propertyName);
+
+  const xAxisColumns = getLimitedVisualizationConfigColumns(modelData, AxisAssignment.X, type).map(
+    (column) => column.propertyName
+  );
+
+  const yAxisColumns = getLimitedVisualizationConfigColumns(modelData, AxisAssignment.Y, type).map(
+    (column) => column.propertyName
+  );
+
+  const seriesAxisColumns = getLimitedVisualizationConfigColumns(
+    modelData,
+    AxisAssignment.SERIES,
+    type
+  ).map((column) => column.propertyName);
+
+  state.xAxisColumns = xAxisColumns;
+  state.yAxisColumns = tableColumns.filter((c) => yAxisColumns.includes(c));
+  state.seriesAxisColumns = seriesAxisColumns;
+
+  return state;
+};

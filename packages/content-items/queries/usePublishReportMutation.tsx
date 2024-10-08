@@ -1,0 +1,31 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import httpClient from '#/src/api/backendHttpClient';
+import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
+import { getContentItemQueryKey } from './useContentItemQuery';
+import { getContentItemsQueryKey } from './useContentItemsQuery';
+
+export function usePublishReportMutation(id: string | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => {
+      return httpClient.post(`/content-item/${id}/publish`, {});
+    },
+    onSuccess: (v) => {
+      queryClient.setQueryData(getContentItemQueryKey(id!), v);
+    }
+  });
+}
+
+export function useUnpublishReportMutation(id: string | undefined) {
+  const queryClient = useQueryClient();
+  const workspaceId = useSessionWorkspaceId();
+  return useMutation({
+    mutationFn: () => {
+      return httpClient.post(`/content-item/${id}/unpublish`, {});
+    },
+    onSuccess: (v) => {
+      queryClient.setQueryData(getContentItemQueryKey(id!), v);
+      queryClient.invalidateQueries({ queryKey: getContentItemsQueryKey(workspaceId) });
+    }
+  });
+}

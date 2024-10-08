@@ -1,6 +1,7 @@
 'use client';
 import React, { useCallback, useMemo } from 'react';
 import { useAnalytics } from '#/packages/analytics';
+import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
 import { MenuKey, Skeleton } from '#/packages/ui';
 import { AdAccountSelect } from '#/src/components/filters/AdAccountSelect';
 import {
@@ -12,7 +13,6 @@ import { DateRangeFilter } from '#/src/components/filters/DataRangeFilter/DateRa
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { AdBreakdownSpecsProvider } from '#/src/context/adBreakdownSpecs';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { useModelFields } from '#/src/hooks/useModelFields';
 import type { AdBreakdownModel, AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownSpecsPeriod } from '#/src/types/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/AdsAccount';
@@ -54,6 +54,7 @@ export const ReportFilters: React.FC<{
           onChange={handleAdAccountChange}
         />
       </Skeleton>
+
       <Skeleton active={loading} width={'155px'}>
         <DateRangeFilter size={'sm'} value={dateRange} onChange={handleDateRangeChange} />
       </Skeleton>
@@ -91,6 +92,7 @@ export const ReportFilters: React.FC<{
             />
           </Skeleton>
         ))}
+
         {disabled ? null : (
           <Skeleton active={loading || isModelFieldsLoading} width={'90px'}>
             <AdBreakdownFilter
@@ -114,7 +116,7 @@ const useReportFilters = (props: { model: AdBreakdownModel }) => {
   const analytics = useAnalytics();
 
   const state = {
-    adsAccountId: config.adsAccountId,
+    adsAccountId: config.adsAccountId || model.adsAccount?.id,
     breakdown: config.breakdown,
     filters: config.filters,
     period: createPeriod(config.period as AdBreakdownSpecsPeriod, config.timeRangeType),

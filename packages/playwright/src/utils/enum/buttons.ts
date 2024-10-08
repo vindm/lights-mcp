@@ -14,6 +14,7 @@ export const buttons = {
   Create: 'Create',
   Cancel: 'Cancel',
   CreateAccount: 'Create account',
+  CreateReport: 'Create report',
   CreateWorkspace: 'Create workspace',
   CopyLink: 'Copy link',
   ContinueAsSuperadsTestUser: 'Continue as Superads TestUser',
@@ -45,12 +46,14 @@ export const buttons = {
   Leave: 'Leave',
   // M
   // N
+  NewBoard: 'New board',
   NewReport: 'New report',
   Next: 'Next',
   // O
   OK: 'OK',
   // P
   Published: 'Published',
+  PublishedLocator: '//*[text()="Published"]/ancestor::button',
   PublishReport: 'Publish report',
   // Q
   // R
@@ -71,6 +74,7 @@ export const buttons = {
   // T
   // U
   Unpublished: 'Unpublished',
+  UnpublishedLocator: '//*[text()="Unpublished"]',
   UnpublishReport: 'Unpublish report',
   // V
   // W

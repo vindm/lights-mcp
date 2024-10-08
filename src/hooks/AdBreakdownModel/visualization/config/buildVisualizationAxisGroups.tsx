@@ -1,6 +1,6 @@
+import { ModelFieldsMap } from '#/packages/model-fields/hooks/useModelFields';
 import { getVisualizationAxisColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/getVisualizationAxisColumns';
 import { groupVisualizationColumnKeysByFormat } from '#/src/hooks/AdBreakdownModel/visualization/columns/groupVisualizationColumnKeysByFormat';
-import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { AdBreakdownSpecsColumn, AxisAssignment } from '#/src/types/AdBreakdownModel';
 
 export const buildVisualizationAxisGroups = (props: {

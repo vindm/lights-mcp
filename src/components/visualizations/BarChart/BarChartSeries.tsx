@@ -3,7 +3,7 @@ import { AnimatePresence } from 'framer-motion';
 import React from 'react';
 import { BarChartLine } from '#/src/components/visualizations/BarChart/BarChartLine';
 import { BarChartSeriesGroup } from '#/src/components/visualizations/BarChart/BarChartSeriesGroup';
-import { Bar, BarGroup } from '#/src/components/visualizations/BarChart/series/types';
+import { BarGroup } from '#/src/components/visualizations/BarChart/series/types';
 import { useFocusedItems } from '#/src/components/visualizations/BarChart/useFocusedItems';
 import { normalizeKey } from '#/src/components/visualizations/utils';
 
@@ -18,8 +18,9 @@ export const BarChartSeries: React.FC<{
   barGroups: BarGroup[];
   focusedXAxisKey?: string;
   focusedSeriesAxisKey?: string;
+  isStatic?: boolean;
   showPlaceholder?: boolean;
-}> = React.memo((props) => {
+}> = (props) => {
   const {
     id,
     left,
@@ -31,7 +32,8 @@ export const BarChartSeries: React.FC<{
     barGroups,
     focusedXAxisKey,
     focusedSeriesAxisKey,
-    showPlaceholder
+    showPlaceholder,
+    isStatic
   } = props;
 
   const { focusedBar, focusedBarStack, focusedBarGroup } = useFocusedItems({
@@ -60,6 +62,7 @@ export const BarChartSeries: React.FC<{
               showPlaceholder={showPlaceholder}
               selected={barGroup === focusedBarGroup}
               focusedBarStack={focusedBarStack}
+              isStatic={isStatic}
             />
           ))}
         </AnimatePresence>
@@ -76,4 +79,4 @@ export const BarChartSeries: React.FC<{
       </AnimatePresence>
     </svg>
   );
-});
+};

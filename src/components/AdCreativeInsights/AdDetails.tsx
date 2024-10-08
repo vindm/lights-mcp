@@ -1,4 +1,14 @@
 import React, { useMemo } from 'react';
+import { CREATIVE_MODEL_FIELDS } from '#/packages/model-fields/constants/modelFields';
+import { getDimensionGroupName } from '#/packages/model-fields/hooks/useDimensionsOptions';
+import { useGroupedDimensionModelFields } from '#/packages/model-fields/hooks/useGroupedDimensionModelFields';
+import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
+import {
+  FieldRenderFormat,
+  ModelField,
+  ModelFieldGroupName
+} from '#/packages/model-fields/types/ModelField';
+import { isAIDimension, isChannelDimension } from '#/packages/model-fields/utils';
 import { classNames } from '#/packages/ui';
 import { AssetTypeBadge } from '#/src/components/AdBreakdown/AssetTypeBadge';
 import { generatePlaceholderItemsGroup } from '#/src/components/AdCreativeInsights/generatePlaceholderItemsGroup';
@@ -7,12 +17,8 @@ import {
   LOGICAL_OPERATOR,
   STRING_COMPARISON
 } from '#/src/components/filters/AdBreakdownFilter/enums';
-import { CREATIVE_MODEL_FIELDS } from '#/src/constants/modelFields';
 import { PLATFORM_DECL, Platform } from '#/src/constants/Platform';
 import { createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
-import { getDimensionGroupName } from '#/src/hooks/ModelField/useDimensionsOptions';
-import { useGroupedDimensionModelFields } from '#/src/hooks/ModelField/useGroupedDimensionModelFields';
-import { useModelFields } from '#/src/hooks/useModelFields';
 import { useSimpleAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
@@ -21,9 +27,7 @@ import { AdCreativeAssetType } from '#/src/types/AdCreative';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
-import { FieldRenderFormat, ModelField, ModelFieldGroupName } from '#/src/types/ModelField';
 import { customSort } from '#/src/utils/custom-sort';
-import { isAIDimension, isChannelDimension } from '#/src/utils/model-fields';
 import { InsightsMetricsList } from './InsightsMetricsList';
 import { InsightsSection } from './InsightsSection';
 

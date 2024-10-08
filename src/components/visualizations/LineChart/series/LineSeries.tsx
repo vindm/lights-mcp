@@ -19,7 +19,7 @@ export const LineSeries: React.FC<
       {series.map((s, i) => {
         const focused = s.key === focusedKey;
 
-        return (
+        return s.length ? (
           <g key={i} id={`${id}-${normalizeKey(s.key)}`}>
             <MotionLinePath
               curve={curveCatmullRom}
@@ -36,7 +36,7 @@ export const LineSeries: React.FC<
               y={scales.y}
             />
           </g>
-        );
+        ) : null;
       })}
     </AnimatePresence>
   );

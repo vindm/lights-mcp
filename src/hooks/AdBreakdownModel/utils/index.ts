@@ -1,6 +1,6 @@
+import { ModelFieldsMap } from '#/packages/model-fields/hooks/useModelFields';
 import { objectHash } from '#/packages/ui/src/utils/objectHash';
 import { modelDefaultSort } from '#/src/hooks/AdBreakdownModel/utils/modelDefaultSort';
-import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
 

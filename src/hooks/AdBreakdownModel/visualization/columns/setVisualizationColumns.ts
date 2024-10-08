@@ -1,6 +1,6 @@
+import { ModelFieldsMap } from '#/packages/model-fields/hooks/useModelFields';
 import { populateColumnsWithVisualizationColumns } from '#/src/hooks/AdBreakdownModel/columns/populateColumnsWithVisualizationColumns';
 import { updateVisualizationColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/updateVisualizationColumns';
-import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import {
   AdBreakdownSpecs,
   AdBreakdownSpecsColumn,

@@ -1,12 +1,13 @@
 import { TickFormatter } from '@visx/axis';
 import { scaleLinear, scaleLog } from '@visx/scale';
 import { useCallback, useContext, useMemo } from 'react';
+import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
+import { FieldRenderFormat } from '#/packages/model-fields/types/ModelField';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
+import { generateLogTickValues } from '#/src/components/visualizations/Chart/scale/generateLogTickValues';
 import { AnyYScale } from '#/src/components/visualizations/Chart/types';
 import { axisTickFormat } from '#/src/components/visualizations/LineChart/utils';
-import { useModelFields } from '#/src/hooks/useModelFields';
 import { AxisScaleType } from '#/src/types/AdBreakdownChartSettingsModel';
-import { FieldRenderFormat } from '#/src/types/ModelField';
 import { formatValueShort } from '#/src/utils/format/formatValueShort';
 
 export const useAxisScale = (props: {
@@ -14,8 +15,9 @@ export const useAxisScale = (props: {
   relative: boolean;
   scale: AnyYScale;
   scaleType: AxisScaleType;
+  height: number;
 }) => {
-  const { relative, scale: initialScale, scaleType, key } = props;
+  const { relative, height, scale: initialScale, scaleType, key } = props;
   const { adsAccountId, currency } = useContext(ChartContext);
   const { modelFieldsMap } = useModelFields(adsAccountId);
 
@@ -49,7 +51,12 @@ export const useAxisScale = (props: {
     [key, modelFieldsMap, currency, relative]
   );
 
-  const tickValues = relative && scaleType === 'log' ? relativeLogTickValues : undefined;
+  const tickValues =
+    scaleType === 'log'
+      ? relative
+        ? relativeLogTickValues
+        : generateLogTickValues(scale, Math.max(Math.round(height / 80), 2))
+      : undefined;
 
   return {
     scale,

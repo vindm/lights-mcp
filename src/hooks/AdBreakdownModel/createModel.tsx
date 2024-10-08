@@ -1,4 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
+import { ModelFieldsMap } from '#/packages/model-fields/hooks/useModelFields';
+import { ModelFieldType } from '#/packages/model-fields/types/ModelField';
 import { VisualizationConfig, visualizationsConfig } from '#/src/config/visualizationsConfig';
 import { updateSpecsColumnsByBreakdown } from '#/src/hooks/AdBreakdownModel/columns/initColumns';
 import {
@@ -10,7 +12,6 @@ import { buildVisualization } from '#/src/hooks/AdBreakdownModel/visualization/b
 import { setVisualizationColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/setVisualizationColumns';
 import { updateVisualizationColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/updateVisualizationColumns';
 import { updateVisualizationColumnsByBreakdown } from '#/src/hooks/AdBreakdownModel/visualization/columns/updateVisualizationColumnsByBreakdown';
-import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import {
   AdBreakdownModelSetters,
   AdBreakdownSpecs,
@@ -25,7 +26,6 @@ import {
 } from '#/src/types/AdBreakdownModel';
 import type { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
-import { ModelFieldType } from '#/src/types/ModelField';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { getTimeBucketByRangeType } from '#/src/utils/date/getTimeBucketByRangeType';
 import { createColumn } from './utils/columns';

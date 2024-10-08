@@ -22,7 +22,7 @@ export type SessionProviderProps = {
 
 const SessionProvider: React.FC<{
   children: ReactNode | ReactNode[];
-  session?: { workspaceId: Workspace['id'] };
+  session?: { workspaceId?: Workspace['id'] };
 }> = (props) => {
   const { children, session } = props;
 

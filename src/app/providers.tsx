@@ -6,11 +6,12 @@ import { FlagProvider, type IMutableContext, type IToggle } from '@unleash/nextj
 import { Amplify } from 'aws-amplify';
 import React from 'react';
 import { AnalyticsProvider } from '#/packages/analytics';
-import { ToastProvider } from '#/packages/ui';
 import amplifyConfig from '#/src/config/amplifyConfig';
 import { SessionProvider, SessionProviderProps } from '#/src/context/session/SessionContext';
 import { UserflowProvider } from '#/src/context/userflow';
 import { getQueryClient } from '#/src/utils/getQueryClient';
+import { ReportMenuProvider } from '../components/ReportMenu/ReportMenuProvider';
+import { ToastifyProvider } from '../context/toastify';
 
 Amplify.configure(amplifyConfig, { ssr: true });
 
@@ -19,7 +20,9 @@ Amplify.configure(amplifyConfig, { ssr: true });
 // import cookieStorageConfig from '#/src/config/cookieStorageConfig';
 // cognitoUserPoolsTokenProvider.setKeyValueStorage(new CookieStorage(cookieStorageConfig));
 
-if (['production', 'preview'].includes(process.env.NEXT_PUBLIC_VERCEL_ENV)) {
+const NEXT_PUBLIC_VERCEL_ENV = process.env.NEXT_PUBLIC_VERCEL_ENV || '';
+
+if (['production', 'preview'].includes(NEXT_PUBLIC_VERCEL_ENV)) {
   datadogRum.init({
     applicationId: '60e4af23-0265-4ccd-8b0b-eb44b8f0df01',
     clientToken: 'pube678e01f142f71e0bf16802cede0a9aa',
@@ -58,7 +61,9 @@ export default function Providers(props: {
         <SessionProvider session={session}>
           <AnalyticsProvider writeKey={process.env.NEXT_PUBLIC_SEGMENT_WRITE_KEY}>
             <UserflowProvider>
-              <ToastProvider>{children}</ToastProvider>
+              <ToastifyProvider>
+                <ReportMenuProvider>{children}</ReportMenuProvider>
+              </ToastifyProvider>
             </UserflowProvider>
           </AnalyticsProvider>
         </SessionProvider>

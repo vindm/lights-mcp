@@ -1,21 +1,22 @@
 import React from 'react';
-import { classNames } from '../../utils/classNames';
+import styles from './sidebar.module.css';
+import { ResizeHandler } from '../ResizeHandler';
 
 export interface SidebarResizeHandlerProps {
-  onResize: () => void;
-  isResizing?: boolean;
+  isResizing: boolean;
 }
-export const SidebarResizeHandler: React.FC<SidebarResizeHandlerProps> = (props) => {
-  const { isResizing, onResize, ...rest } = props;
+export const SidebarResizeHandler = React.forwardRef<HTMLDivElement, SidebarResizeHandlerProps>(
+  (props, ref) => {
+    const { isResizing, ...rest } = props;
 
-  return (
-    <div
-      className={classNames(
-        'absolute top-0 left-0 bottom-0 w-1 cursor-col-resize select-none touch-none hover:bg-primary-5 transition',
-        isResizing ? 'bg-primary-5' : 'bg-transparent'
-      )}
-      onPointerDown={onResize}
-      {...rest}
-    />
-  );
-};
+    return (
+      <ResizeHandler
+        ref={ref}
+        className={styles.sidebar__resizer}
+        isResizing={isResizing}
+        orientation={'horizontal'}
+        {...rest}
+      />
+    );
+  }
+);

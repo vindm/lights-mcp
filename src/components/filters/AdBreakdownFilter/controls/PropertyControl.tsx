@@ -1,6 +1,9 @@
 import { Cog6ToothIcon } from '@heroicons/react/24/outline';
 import { usePathname } from 'next/navigation';
 import React, { useCallback, useMemo, useState } from 'react';
+import { useDimensionsOptions } from '#/packages/model-fields/hooks/useDimensionsOptions';
+import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
+import { ModelFieldGroupName } from '#/packages/model-fields/types/ModelField';
 import {
   Dropdown,
   DropdownMenu,
@@ -18,12 +21,9 @@ import { MenuSectionHeader } from '#/packages/ui/src/components/Menu/MenuSection
 import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { getMeasurementOptions } from '#/src/components/metrics/utils';
 import { NavButton } from '#/src/components/NavButton';
-import { useDimensionsOptions } from '#/src/hooks/ModelField/useDimensionsOptions';
-import { useModelFields } from '#/src/hooks/useModelFields';
 import { usePlatforms } from '#/src/hooks/usePlatforms';
 import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import { AdsAccount } from '#/src/types/AdsAccount';
-import { ModelFieldGroupName } from '#/src/types/ModelField';
 
 export const PropertyControl: React.FC<
   Pick<SelectProps, 'label' | 'value' | 'onChange'> &

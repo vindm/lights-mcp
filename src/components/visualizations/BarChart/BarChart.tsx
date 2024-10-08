@@ -2,7 +2,7 @@ import React from 'react';
 import { BarChartWrapper } from '#/src/components/visualizations/BarChart/BarChartWrapper';
 import type { ChartProps } from '#/src/components/visualizations/Chart/types';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import { useVisualizationData } from '../useVisualizationData';
+import { useVisualizationData } from '../useVisualizationData/useVisualizationData';
 
 export const BarChart = (
   props: ChartProps & {
@@ -17,8 +17,6 @@ export const BarChart = (
     isDataEmpty,
     isDataError,
     isDataLoading,
-    isDataSyncCompleted,
-    dataSyncPercentage,
     countAdId,
     width,
     height,
@@ -28,17 +26,22 @@ export const BarChart = (
     setSelectedColumns,
     openData,
     openMedia,
-    disableUI
+    isStatic,
+    disabled,
+    disableUI,
+    disableScales
   } = props;
 
   const {
     data,
+    loadedBreakdown,
     isLoading,
     isError,
     isEmpty,
     isEmptyFiltered,
     isProcessing,
-    loadedBreakdown,
+    isDataSyncCompleted,
+    dataSyncPercentage,
     showPlaceholder,
     includeThumbnail,
     xAxisColumns,
@@ -52,6 +55,7 @@ export const BarChart = (
     publicMode,
     data: initialData,
     isDataLoading,
+    enabled: !disabled,
     disabled: isDataEmpty || isDataError,
     selectedColumns: initialSelectedColumns
   });
@@ -91,7 +95,9 @@ export const BarChart = (
       selectedVisualization={selectedVisualization}
       openData={openData}
       openMedia={openMedia}
+      isStatic={isStatic}
       disableUI={disableUI}
+      disableScales={disableScales}
     />
   );
 };

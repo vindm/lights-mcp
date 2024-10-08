@@ -47,7 +47,7 @@ export const ChartLabel = React.memo(
         y={finalY}
         width={width}
         className={classNames(
-          'fill-gray-800 group-hover/bars:fill-black stroke-white stroke-2',
+          'fill-gray-600 group-hover/bars:fill-black stroke-white stroke-2',
           'text-xs font-sans font-medium [text-shadow:0_0_4px_white] transition-all duration-300',
           opacity === 0 ? 'translate-y-1 opacity-0' : 'translate-y-0 opacity-100',
           className

@@ -1,0 +1,142 @@
+import { ChevronRightIcon } from '@heroicons/react/20/solid';
+import Link from 'next/link';
+import React, { useState } from 'react';
+import { GridListItem } from 'react-aria-components';
+import { ContentItem } from '#/packages/content-items/types/ContentItem';
+import { Button, Spinner, classNames } from '#/packages/ui';
+import { ChartType } from '#/src/types/ChartType';
+import { useScrollToContentItem } from './hooks/useScrollToContentItem';
+import { ReportMenuDropdown } from './ReportMenuDropdown';
+import styles from './styles.module.css';
+import { VIEWS_DECL } from '../visualizations/Chart/ChartSwitcher';
+
+export const ReportItem: React.FC<
+  ContentItem & {
+    selectedVisualization: ContentItem['specs']['config']['selectedVisualization'];
+    openFolder: (id: string) => void;
+    hideChild: boolean;
+    marginLeft: number;
+    open: boolean;
+    minHeightFolderBackground?: number;
+  }
+> = ({
+  id,
+  isFolder,
+  temp,
+  selectedVisualization,
+  name,
+  openFolder,
+  children,
+  hideChild,
+  marginLeft,
+  open,
+  minHeightFolderBackground,
+  ...rest
+}) => {
+  const value = name || 'Untitled';
+  const url = `/${isFolder ? `board` : `report`}/${id}`;
+  const { isActive, gridListItemRef } = useScrollToContentItem({ id });
+  const [dropOpened, setDropOpened] = useState(false);
+
+  const icon = temp ? (
+    <Spinner size={'xsmall'} className={'mx-0.5'} />
+  ) : isFolder ? (
+    <ChevronRightIcon
+      className={classNames('shrink-0 h-4 w-4 transition-all', open && 'rotate-90')}
+    />
+  ) : selectedVisualization ? (
+    VIEWS_DECL[selectedVisualization].Icon
+  ) : (
+    VIEWS_DECL[ChartType.LINE].Icon
+  );
+
+  if (hideChild) {
+    return null;
+  }
+
+  return (
+    <GridListItem
+      ref={gridListItemRef}
+      id={id}
+      className={classNames(styles.listBoxItem, 'relative my-1')}
+      textValue={value}
+      {...rest}
+    >
+      <div className={'group relative flex'} style={{ marginLeft }}>
+        {minHeightFolderBackground && (
+          <div
+            className='absolute w-full bg-indigo-600/20 rounded'
+            style={{ height: minHeightFolderBackground * 36 }}
+          />
+        )}
+
+        <Button
+          component={'div'}
+          size={'sm'}
+          weight={'inline'}
+          color={'neutral'}
+          noBorder
+          isActive={isActive}
+          className={classNames(
+            'text-left text-sm truncate flex flex-1 pl-1.5 pr-16 sm:pr-0 py-1.5 font-medium',
+            !isActive && 'hover:bg-black/5',
+            dropOpened ? 'pr-14 sm:pr-7' : '',
+            dropOpened && isFolder ? 'pr-14 sm:pr-14' : '',
+            isFolder ? 'sm:group-hover:pr-14' : 'sm:group-hover:pr-7',
+            (Boolean(minHeightFolderBackground) && isFolder) || temp ? 'opacity-50' : ''
+          )}
+        >
+          <div className='flex w-full gap-2 h-full'>
+            <Button
+              size={'sm'}
+              color={'neutral'}
+              weight={'ghost'}
+              className={classNames('p-0.5 relative z-10', isFolder && 'hover:bg-black/10')}
+              flex
+              noBorder
+              style={{ pointerEvents: isFolder ? 'auto' : 'none' }}
+              icon={icon}
+              data-testid={isFolder ? `expand-board-button` : undefined}
+              onClick={
+                isFolder
+                  ? () => {
+                      openFolder(id);
+                    }
+                  : undefined
+              }
+            />
+
+            <div className='w-full flex items-center truncate'>
+              <div className={'opacity-0 absolute pointer-events-none'}>
+                <Button size={'xs'} slot='drag' onClick={(e) => e.stopPropagation()} />
+              </div>
+
+              <Link href={url}>
+                <span className='absolute inset-0'></span>
+              </Link>
+
+              <span className='truncate'>{value}</span>
+            </div>
+
+            <ReportMenuDropdown
+              isFolder={isFolder}
+              id={id}
+              name={name}
+              dropOpened={dropOpened}
+              setDropOpened={setDropOpened}
+            />
+          </div>
+        </Button>
+      </div>
+
+      {open && isFolder && children?.length === 0 ? (
+        <span
+          className='text-black/50 text-xs mt-2 mb-3 block'
+          style={{ marginLeft: marginLeft + 34 }}
+        >
+          No reports inside
+        </span>
+      ) : null}
+    </GridListItem>
+  );
+};

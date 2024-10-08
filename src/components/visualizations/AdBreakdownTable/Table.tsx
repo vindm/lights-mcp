@@ -5,12 +5,12 @@ import {
   useReactTable
 } from '@tanstack/react-table';
 import React, { useMemo, useRef } from 'react';
+import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
 import { LoaderOverlay, useScrollSync } from '#/packages/ui';
 import { TableBody } from '#/src/components/visualizations/AdBreakdownTable/TableBody';
 import { TableHeader } from '#/src/components/visualizations/AdBreakdownTable/TableHeader';
 import { TableProps } from '#/src/components/visualizations/AdBreakdownTable/types';
 import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
-import { useModelFields } from '#/src/hooks/useModelFields';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { Breakdown } from '#/src/types/Breakdown';
 import { AdBreakdownTableBar } from './AdBreakdownTableBar';
@@ -151,7 +151,7 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
           <TableBody
             id={id}
             ref={secondRef}
-            className={'block overflow-x-auto pr-4 lg:pr-10'}
+            className={'block overflow-x-auto scrollbar pr-4 lg:pr-10'}
             rows={rowModel.rows}
             summary={summary}
             width={width}

@@ -1,16 +1,16 @@
+import { ModelField, ModelFieldType } from '#/packages/model-fields/types/ModelField';
 import { InitModelContext } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
 import { modelDefaultSort } from '#/src/hooks/AdBreakdownModel/utils/modelDefaultSort';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
-import { ModelField, ModelFieldType } from '#/src/types/ModelField';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 
 export const initConfig = (
   value: Partial<AdBreakdownSpecs>,
   context: InitModelContext | undefined
 ) => {
-  const { workspace, modelFieldsMap } = context || {};
+  const { adsAccount, modelFieldsMap } = context || {};
   const config = value.config || (value.config = {} as AdBreakdownSpecs['config']);
 
   config.breakdown =
@@ -43,13 +43,5 @@ export const initConfig = (
     config.period = config.timeRangeType === TIME_RANGE_TYPE.CUSTOM ? config.period : null;
   }
 
-  const adsAccountId = config.adsAccountId;
-
-  config.adsAccountId =
-    adsAccountId ||
-    (workspace?.adsAccount.length
-      ? [...workspace.adsAccount].sort((a, b) => {
-          return a.adsAccountName > b.adsAccountName ? 1 : -1;
-        })[0].id
-      : undefined);
+  config.adsAccountId = adsAccount?.id;
 };

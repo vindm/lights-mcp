@@ -3,7 +3,7 @@ import React from 'react';
 import DashboardHome from '#/src/app/(dashboard)/content';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 
-export default async function DashboardHomePage() {
+export default function DashboardHomePage() {
   return (
     <div id={'home-page'}>
       <PageHeader
@@ -12,6 +12,9 @@ export default async function DashboardHomePage() {
           'Welcome to SuperAds, simple and powerful ad analytics that helps everyone make better decisions.'
         }
       />
+
+      <DashboardHome />
+
       <Script
         async
         defer
@@ -21,7 +24,6 @@ export default async function DashboardHomePage() {
         }&autoLogAppEvents=1`}
         nonce='XrwMQcwR'
       ></Script>
-      <DashboardHome />
     </div>
   );
 }

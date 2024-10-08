@@ -29,7 +29,7 @@ Unit tests:
   cache:
     key: ${CI_COMMIT_REF_SLUG}
     paths:
-      - .yarn/
+      - .jest-cache/
 
   artifacts:
     paths:

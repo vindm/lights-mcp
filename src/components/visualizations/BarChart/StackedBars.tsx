@@ -1,7 +1,8 @@
 import { AnimatePresence, SVGMotionProps, motion } from 'framer-motion';
-import React from 'react';
+import React, { useContext } from 'react';
 import { Bar } from '#/src/components/visualizations/BarChart/series/types';
 import { drawBar } from '#/src/components/visualizations/BarChart/utils';
+import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { STACK_BAR_SEPARATOR } from '#/src/components/visualizations/Chart/scale/scaleSeries';
 
 interface StackedBarsProps extends React.ComponentProps<'g'> {
@@ -37,6 +38,8 @@ export const StackedBars: React.FC<StackedBarsProps> = React.memo((props) => {
     ...rest
   } = props;
 
+  const { disableScales } = useContext(ChartContext);
+
   return (
     <motion.g
       {...rest}
@@ -67,7 +70,7 @@ export const StackedBars: React.FC<StackedBarsProps> = React.memo((props) => {
             : 'transition-[stroke] duration-100 group-hover/stacked-bar-group:stroke-black/50'
         }
       />
-      <StackedBarsTriggers id={id} bars={bars} top={y} />
+      {disableScales ? null : <StackedBarsTriggers id={id} bars={bars} top={y} />}
     </motion.g>
   );
 });

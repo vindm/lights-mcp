@@ -8,9 +8,9 @@ export class ReportsPage extends BasePage {
   }
 
   // locators
-  public reportNameInputFieldLocator = 'input[placeholder="Untitled"]';
-  public reportDescriptionInputFieldLocator = 'div[placeholder="Add description..."]';
-  public publishedReportURLLocator = '//h4[text()="This report is live"]/../button/span/..';
+  public report_board_NameInputFieldLocator = 'input[placeholder="Untitled"]';
+  public report_board_DescriptionInputFieldLocator = 'div[placeholder="Add description..."]';
+  public publishedReportURLLocator = '//h4/../button/span/..';
   public datepickerDropdownLocator = '[data-testid="date-picker-dropdown"]';
   public groupByDropdownLocator = '[data-testid="select-breakdown-dropdown"]';
   public reachPipeLocator = '[data-group-key="reach"]';
@@ -22,6 +22,13 @@ export class ReportsPage extends BasePage {
   public datepickerPreviousButtonLocator = '[aria-label="Previous"]';
   public datepickerNextButtonLocator = '[aria-label="Next"]';
   public addFilterSearchInputLocator = 'input[placeholder="Search value"]';
+  public createBoardButtonLocator = '[data-testid="create-board-button"]';
+  public expandBoardButtonLocator = '[data-testid="expand-board-button"]';
+  public boardActionButtonLocator = '[data-testid="board-action-button"]';
+  public createBoardReportbuttonLocator = '[data-testid="create-board-report-button"]';
+  public createReportbuttonLocator = '[data-testid="create-report-in-board"]';
+  public createSubboardbuttonLocator = '[data-testid="create-subboard-in-board"]';
+  public createBoardGlobally = '[data-testid="create-board-global"]';
 
   // dynamic locators
 
@@ -44,16 +51,8 @@ export class ReportsPage extends BasePage {
     return `[aria-label="${date}"]`;
   }
 
-  async getReportInTableLocatorByName(reportName: string) {
-    return `(${this.pageSidebarLocator}//li/div//*[contains(text(),"${reportName}")])[last()]`;
-  }
-
-  async getReportInTableLocator() {
-    return `${this.pageSidebarLocator}//li/div`;
-  }
-
-  async getReportActionButtonItTableLocatorByName(reportName: string) {
-    return `(${this.pageSidebarLocator}//li/div//*[contains(text(),"${reportName}")]/../../button)[last()]`;
+  async getReport_Board_InTableLocatorByName(name: string) {
+    return `${this.pageSidebarLocator} [role="row"][aria-label="${name}"]`;
   }
 
   async getFilterLocatorByValue(filterType: string, filterCondition: string, filterValue: string) {

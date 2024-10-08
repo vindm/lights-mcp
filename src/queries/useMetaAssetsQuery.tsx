@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { ContentItem } from '#/packages/content-items/types/ContentItem';
 import httpClient from '#/src/api/backendHttpClient';
-import { ContentItem } from '#/src/types/ContentItem';
 
 export function useMetaAssetsQuery(props: {
   id: ContentItem['id'];

@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useCallback, useContext, useMemo } from 'react';
+import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
 import { classNames } from '#/packages/ui';
 import { BarGroupOverlay } from '#/src/components/visualizations/BarChart/BarGroupOverlay';
 import { BarGroup, BarStack } from '#/src/components/visualizations/BarChart/series/types';
@@ -8,7 +9,6 @@ import { getFieldLabel } from '#/src/components/visualizations/BarChart/utils';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartLabel } from '#/src/components/visualizations/Chart/ChartLabel';
 import { normalizeKey } from '#/src/components/visualizations/utils';
-import { useModelFields } from '#/src/hooks/useModelFields';
 
 const minBarWidthForLabel = 28;
 
@@ -22,11 +22,12 @@ export const BarChartSeriesGroup: React.FC<
     xBandwidth: number;
     showPlaceholder?: boolean;
     selected: boolean;
+    isStatic: boolean;
     hasSelected: boolean;
     focusedXAxisKey?: string;
     focusedBarStack?: BarStack;
   }
-> = (props) => {
+> = React.memo((props) => {
   const {
     id,
     barGroup,
@@ -37,13 +38,14 @@ export const BarChartSeriesGroup: React.FC<
     yMax,
     selected,
     hasSelected,
+    isStatic,
     focusedXAxisKey,
     focusedBarStack,
     showPlaceholder,
     ...rest
   } = props;
 
-  const { adsAccountId, currency } = useContext(ChartContext);
+  const { adsAccountId, currency, disableToolTip, disableScales } = useContext(ChartContext);
   const { modelFieldsMap } = useModelFields(adsAccountId);
   const getStackLabel = useCallback(
     (stack: BarStack) => getFieldLabel(stack.key, stack.value, modelFieldsMap, currency),
@@ -64,7 +66,10 @@ export const BarChartSeriesGroup: React.FC<
       data-group-key={barGroup.xKey}
       data-group-index={barGroup.index}
       pointerEvents={'all'}
-      className={'bar-group bars-group-trigger cursor-pointer'}
+      className={classNames(
+        disableScales ? '' : 'bar-group bars-group-trigger',
+        isStatic ? '' : 'cursor-pointer'
+      )}
     >
       <motion.g
         exit={'hidden'}
@@ -72,15 +77,17 @@ export const BarChartSeriesGroup: React.FC<
         animate={'visible'}
         variants={variants}
         transition={{ duration: 0.5 }}
-        className={'group/bars'}
+        className={disableScales ? '' : 'group/bars'}
       >
-        <BarGroupOverlay
-          left={barGroup.x0}
-          top={0}
-          width={xBandwidth}
-          height={height - top + 2}
-          focused={selected}
-        />
+        {disableToolTip ? null : (
+          <BarGroupOverlay
+            left={barGroup.x0}
+            top={40}
+            width={xBandwidth}
+            height={height - top + 2}
+            focused={selected}
+          />
+        )}
         <AnimatePresence>
           {barGroup.barStacks.map((stack) => (
             <StackedBars
@@ -95,12 +102,12 @@ export const BarChartSeriesGroup: React.FC<
               selected={selected}
               hasSelected={hasSelected}
               focused={focusedBarStack === stack}
-              focusedBarKey={focusedXAxisKey}
+              focusedBarKey={focusedBarStack === stack ? focusedXAxisKey : null}
             />
           ))}
         </AnimatePresence>
       </motion.g>
-      {showPlaceholder
+      {showPlaceholder || disableToolTip || disableScales
         ? null
         : barGroup.barStacks.map((stack) => {
             const focusedStack = stack.bars.some((bar) => focusedXAxisKey === bar.key);
@@ -137,4 +144,4 @@ export const BarChartSeriesGroup: React.FC<
           })}
     </g>
   );
-};
+});

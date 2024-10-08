@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
+import { FieldRenderFormat } from '#/packages/model-fields/types/ModelField';
 import { Button, Checkbox, RelativeTimeStamp, classNames } from '#/packages/ui';
 import { ConnectAdAccountRequest } from '#/src/api/workspace';
 import { Platform } from '#/src/constants/Platform';
 import { META_ACCOUNT_STATUSES } from '#/src/types/metaAccountStatuses';
-import { FieldRenderFormat } from '#/src/types/ModelField';
 import { formatValueFull } from '#/src/utils/format/formatValueFull';
 
 export interface AdAccount {

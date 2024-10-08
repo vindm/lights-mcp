@@ -1,20 +1,18 @@
 'use client';
-import { useQueryClient } from '@tanstack/react-query';
-import React, { ChangeEventHandler, useCallback, useEffect } from 'react';
-import ContentEditable, { ContentEditableEvent } from 'react-contenteditable';
+
+import React, { useCallback, useEffect } from 'react';
 import { useAnalytics } from '#/packages/analytics';
-import { RelativeTimeStamp, Skeleton, Spinner, Tooltip, useDebouncedAsync } from '#/packages/ui';
+import { ContentItemBreadcrumbs } from '#/packages/content-items/components/ContentItemBreadcrumbs';
+import { ContentItemDescriptionInput } from '#/packages/content-items/components/ContentItemDescriptionInput';
+import { ContentItemNameInput } from '#/packages/content-items/components/ContentItemNameInput';
+import { ContentItemTopBar } from '#/packages/content-items/components/ContentItemTopBar';
+import { useUpdateContentItemSpecsMutation } from '#/packages/content-items/queries/useContentItemMutation';
+import { useContentItemQuery } from '#/packages/content-items/queries/useContentItemQuery';
+import type { ContentItem } from '#/packages/content-items/types/ContentItem';
+import { Skeleton } from '#/packages/ui';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { Report } from '#/src/components/Report/Report';
-import { ShareReportButton } from '#/src/components/Report/ShareReportButton';
-import {
-  useUpdateContentItemDescriptionMutation,
-  useUpdateContentItemNameMutation,
-  useUpdateContentItemSpecsMutation
-} from '#/src/queries/useContentItemMutation';
-import { getContentItemQueryKey, useContentItemQuery } from '#/src/queries/useContentItemQuery';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import type { ContentItem } from '#/src/types/ContentItem';
 
 type PageProps = {
   params?: {
@@ -23,14 +21,10 @@ type PageProps = {
 };
 
 export function DashboardReport(props: PageProps) {
-  const nameInputRef = React.useRef<HTMLInputElement>(null);
-
   const uuid = props.params?.uuid;
 
   const { data: report, isError, error } = useContentItemQuery(uuid);
 
-  const updateReportInfo = useUpdateContentItemNameMutation(uuid);
-  const updateDescription = useUpdateContentItemDescriptionMutation(uuid);
   const updateData = useUpdateContentItemSpecsMutation(uuid);
   const analytics = useAnalytics();
 
@@ -40,47 +34,17 @@ export function DashboardReport(props: PageProps) {
   ) as AdBreakdownSpecs;
 
   useEffect(() => {
-    if (report?.id && document.activeElement != nameInputRef.current && report?.name == '') {
-      nameInputRef.current?.focus();
-    }
-  }, [report?.id]);
-
-  useEffect(() => {
-    if (report?.name && nameInputRef.current) {
-      nameInputRef.current.value = report.name;
-    }
-  }, [report?.name]);
-
-  useEffect(() => {
     if (report) {
       document.title = [report?.name || 'Untitled', 'SuperAds'].filter(Boolean).join(' | ');
     }
-  }, [report?.name]);
+  }, [report]);
 
-  const debouncedNameOnChange = useDebouncedAsync(
-    useCallback(
-      async (e: ContentEditableEvent) => {
-        analytics.track('contentItem.updateName');
-        updateReportInfo.mutate({ name: e.target.value });
-      },
-      [updateReportInfo.mutate]
-    )
-  );
-  const debouncedUpdateDescription = useDebouncedAsync(
-    useCallback(
-      async (e: ContentEditableEvent) => {
-        analytics.track('contentItem.updateDescription');
-        updateDescription.mutate(e.target.value);
-      },
-      [updateDescription.mutate]
-    )
-  );
   const updateDataWithAnalytics = useCallback(
     (data: AdBreakdownSpecs) =>
       updateData.mutateAsync(data).then(() => {
-        analytics.track('contentItem.updateData');
+        analytics.track('contentItem.updateData', report);
       }),
-    [updateData.mutateAsync]
+    [analytics, updateData]
   );
 
   if (isError || error) {
@@ -97,9 +61,6 @@ export function DashboardReport(props: PageProps) {
     <DashboardReportContent
       isLoading={isLoading}
       report={report}
-      nameInputRef={nameInputRef}
-      onNameChange={debouncedNameOnChange}
-      onDescriptionChange={debouncedUpdateDescription}
       data={data}
       updateFunction={updateDataWithAnalytics}
     />
@@ -109,77 +70,32 @@ export function DashboardReport(props: PageProps) {
 export function DashboardReportContent(props: {
   isLoading: boolean;
   report?: ContentItem;
-  nameInputRef?: React.RefObject<HTMLInputElement>;
-  onNameChange?: ChangeEventHandler<HTMLInputElement>;
-  onDescriptionChange?: (event: ContentEditableEvent) => void;
   data?: AdBreakdownSpecs;
   updateFunction?: (data: AdBreakdownSpecs) => void;
 }) {
-  const {
-    isLoading,
-    report,
-    nameInputRef,
-    onNameChange,
-    onDescriptionChange,
-    data,
-    updateFunction
-  } = props;
-
-  const queryClient = useQueryClient();
-  const isSaving = queryClient.isMutating({ mutationKey: getContentItemQueryKey(report?.id) });
-
+  const { isLoading, report, data, updateFunction } = props;
   const updatedAt = report?.updatedAt ? Number(`${report?.updatedAt}000`) : null;
 
   return (
     <div className='relative' data-updated-at={updatedAt}>
       <PageHeader
+        breadcrumbs={
+          <div className={'flex items-center justify-between h-8'}>
+            <ContentItemBreadcrumbs id={report?.id} />
+            <ContentItemTopBar contentItem={report} isLoading={isLoading} />
+          </div>
+        }
         title={
           <Skeleton active={isLoading} width={'250px'}>
             <div className={'flex-1 max-w-full'}>
-              <input
-                className='flex-1 w-full bg-transparent text-2xl md:text-3xl lg:text-4xl border-0 p-0 font-bold leading-none tracking-tight text-gray-900 outline-none focus:ring-0 truncate'
-                ref={nameInputRef}
-                placeholder={report?.name == '' ? 'Untitled' : undefined}
-                onChange={onNameChange}
-                defaultValue={report?.name}
-              />
+              <ContentItemNameInput contentItem={report} />
             </div>
           </Skeleton>
         }
         subtitle={
           <Skeleton active={isLoading} width={'400px'}>
-            <ContentEditable
-              html={report?.description || ''}
-              placeholder={'Add description...'}
-              onChange={onDescriptionChange}
-              className='outline-none [&>span]:!font-sans [&>span]:!text-sm [&>span]:!text-gray-500 cursor-text leading-6'
-            />
+            <ContentItemDescriptionInput contentItem={report} />
           </Skeleton>
-        }
-        actions={
-          <div
-            className={'flex gap-x-4 items-center'}
-            data-tooltip-id={report?.published ? 'live-report-badge' : ''}
-          >
-            {report?.published ? (
-              <span className='text-xs text-gray-500 font-medium cursor-default hidden sm:inline'>
-                {isSaving ? (
-                  <div className={'flex items-center gap-x-1'}>
-                    <Spinner size={'xsmall'} /> Saving...
-                  </div>
-                ) : updatedAt ? (
-                  <>
-                    Edited{' '}
-                    <RelativeTimeStamp time={updatedAt} format={'helpers'} live suffix={'ago'} />
-                  </>
-                ) : null}
-              </span>
-            ) : null}
-
-            <Skeleton active={isLoading}>
-              <ShareReportButton report={report} />
-            </Skeleton>
-          </div>
         }
       />
 

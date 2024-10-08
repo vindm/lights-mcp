@@ -103,9 +103,9 @@ export const createYScale = (props: {
     scale.ticks = () => ticks;
   } else {
     scale = scaleLinear<number>({
-      nice: true,
-      // round: true,
-      clamp: true,
+      // nice: true,
+      round: true,
+      // clamp: true,
       domain: [0, Math.max(...totals, 0.01)],
       range: [yMax, yMin]
     });

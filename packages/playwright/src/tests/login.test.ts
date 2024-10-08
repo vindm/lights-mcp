@@ -99,7 +99,7 @@ test.describe(`${specName}`, () => {
     Logger.log(`Start test: ${UserShouldBeAbleToSignUpANewUserWithValidCredentials}`);
     const signUpUser = await BaseSteps.createUser('signupuser');
     await loginSteps.fillLoginForm(signUpUser.userEmail, signUpUser.userPassword);
-    await loginSteps.clickOnUIButton(buttons.SignIn);
+    await loginSteps.clickOnSignInButton();
     await BaseSteps.waitForMiliseconds(2000);
     await loginSteps.errorShouldBeDisplayed(errors.incorrectUsernameOrPassword);
     await loginSteps.clickOnUIButton(buttons.StartAFreeAccountHere);
@@ -126,7 +126,7 @@ test.describe(`${specName}`, () => {
     await signUpSteps.userMenuShouldHaveText(signUpUser.userWebsite);
     await signUpSteps.signOut();
     await loginSteps.fillLoginForm(signUpUser.userEmail, signUpUser.userPassword);
-    await loginSteps.clickOnUIButton(buttons.SignIn);
+    await loginSteps.clickOnSignInButton();
     await signUpSteps.shouldHaveLabel(labels.Home);
     Logger.log(`End test: ${UserShouldBeAbleToSignUpANewUserWithValidCredentials}`);
   });
@@ -152,7 +152,7 @@ test.describe(`${specName}`, () => {
     // Should not be able to login with old password
 
     await loginSteps.fillLoginForm(resetPasswordUser.userEmail, resetPasswordUser.userPassword);
-    await loginSteps.clickOnUIButton(buttons.SignIn);
+    await loginSteps.clickOnSignInButton();
     await BaseSteps.waitForMiliseconds(2000);
     await loginSteps.errorShouldBeDisplayed(errors.incorrectUsernameOrPassword);
 

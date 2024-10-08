@@ -1,24 +1,29 @@
 'use client';
-import { LockClosedIcon } from '@heroicons/react/24/outline';
 import { useSearchParams } from 'next/navigation';
 import React from 'react';
-import { Button, RelativeTimeStamp } from '#/packages/ui';
+import { ContentItemPublicBreadcrumbs } from '#/packages/content-items/components/ContentItemBreadcrumbs';
+import { ContentItemPublicTopBar } from '#/packages/content-items/components/ContentItemPublicTopBar';
+import { useContentItemByPublicKeyQuery } from '#/packages/content-items/queries/useContentItemByPublicKeyQuery';
+import type {
+  ContentItem,
+  ContentItemByPublicKey
+} from '#/packages/content-items/types/ContentItem';
 import { AuthLoading } from '#/src/components/auth/AuthLoading';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { PageMain } from '#/src/components/Page/PageLayout/PageMain';
 import { Report, ReportProps } from '#/src/components/Report/Report';
-import { useContentItemByPublicKeyQuery } from '#/src/queries/useContentItemByPublicKeyQuery';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import type { ContentItem, ContentItemByPublicKey } from '#/src/types/ContentItem';
 
 export const PublicReport = (props: { params: { key: ContentItem['publicKey'] } }) => {
   const publicKey = props.params.key as string;
 
   const searchParams = useSearchParams();
+  const publicBoardKey = searchParams.get('pid');
   const noui = searchParams.get('noui');
   const disableUI = noui === '1';
 
   const { data, isLoading, isError, error } = useContentItemByPublicKeyQuery(publicKey);
+  const { data: parentData } = useContentItemByPublicKeyQuery(publicBoardKey);
 
   if (isLoading) {
     return <AuthLoading />;
@@ -59,45 +64,32 @@ export const PublicReport = (props: { params: { key: ContentItem['publicKey'] } 
   }
 
   return (
-    <PageMain key={publicKey} className='mx-auto max-w-7xl' data-updated-at={updatedAt}>
+    <PageMain
+      key={publicKey}
+      data-updated-at={updatedAt}
+      className='mx-auto max-w-7xl min-h-screen flex pb-12'
+    >
       <PageHeader
-        title={report?.name}
-        subtitle={
-          <div
-            dangerouslySetInnerHTML={{ __html: report?.description || '' }}
-            className='outline-none text-sm text-gray-500'
-          />
-        }
-        actions={
-          <div className={'flex gap-x-4 items-center whitespace-nowrap'}>
-            <span className='text-xs text-gray-500 font-medium cursor-default'>
-              {updatedAt ? (
-                <>
-                  Edited{' '}
-                  <RelativeTimeStamp format={'helpers'} live time={updatedAt} suffix={'ago'} />
-                </>
-              ) : null}
-            </span>
-            <Button
-              isStatic
-              color={'primary'}
-              icon={LockClosedIcon}
-              tip={
-                <div className={'flex flex-col gap-y-1'}>
-                  <span className={'font-semibold'}>Read-only mode</span>
-                  <p className={'max-w-full whitespace-break-spaces text-start'}>
-                    This is the published version of the report, and it is in read-only mode.
-                    <br />
-                    Any updates made here will not be saved.
-                  </p>
-                </div>
-              }
-            >
-              Read only
-            </Button>
+        breadcrumbs={
+          <div className={'flex items-center justify-between h-8'}>
+            <ContentItemPublicBreadcrumbs
+              contentItem={report}
+              parentContentItem={parentData?.item}
+            />
+            <ContentItemPublicTopBar contentItem={report} />
           </div>
         }
+        title={report?.name}
+        subtitle={
+          report?.description ? (
+            <div
+              dangerouslySetInnerHTML={{ __html: report?.description || '' }}
+              className='outline-none text-sm text-gray-500'
+            />
+          ) : null
+        }
       />
+
       {reportComponent()}
     </PageMain>
   );

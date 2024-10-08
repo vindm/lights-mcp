@@ -1,37 +1,83 @@
-import React from 'react';
-import { classNames, firstLetterUp } from '#/packages/ui';
-import { AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
+import { AnimatePresence, motion } from 'framer-motion';
+import React, { useContext, useState } from 'react';
+import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
+import { ModelField } from '#/packages/model-fields/types/ModelField';
+import { classNames } from '#/packages/ui';
+import { ChartAxisHeaderLabel } from '#/src/components/visualizations/Chart/ChartAxisHeaderLabel';
+import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
+import { ChartYAxisLabel } from '#/src/components/visualizations/Chart/ChartYAxisLabel';
+import { ChartYAxisSettingsDropdown } from '#/src/components/visualizations/Chart/settings/ChartYAxisSettingsDropdown';
 
-export const ChartAxisHeader: React.FC<{
-  type?: AxisAssignmentGroup;
-  top: number;
-  label: React.ReactNode;
-  align?: 'center' | 'side';
-}> = (props) => {
-  const { type = 0, top, label, align, style = {}, className } = props;
+export const ChartAxisHeader = (props) => {
+  const {
+    type,
+    axisKeys,
+    rowColorScale,
+    columnColorScale,
+    settingsModel,
+    focusedXAxisKey,
+    width,
+    isStatic,
+    showPlaceholder,
+    className
+  } = props;
+
+  const { setDisableToolTip, adsAccountId } = useContext(ChartContext);
+  const { modelFieldsMap } = useModelFields(adsAccountId);
+
+  const [open, setOpen] = useState(false);
+
+  const fields = axisKeys?.map((key) => modelFieldsMap?.get(key)).filter(Boolean) as ModelField[];
 
   return (
-    <div
-      className={classNames(
-        'absolute z-10 top-0 flex items-center pb-1.5 pl-2',
-        align === 'side'
-          ? type === 0
-            ? 'left-1'
-            : 'right-1'
-          : type === 0
-            ? 'right-0 translate-x-1/2'
-            : 'left-0 -translate-x-1/2',
-        className
-      )}
-      style={{ height: `${top}px`, ...style }}
-    >
-      {typeof label === 'string' ? (
-        <span className={'text-gray-600 text-[10px] font-medium whitespace-nowrap'}>
-          {label.split(' ').map(firstLetterUp).join(' ')}
-        </span>
-      ) : (
-        label
-      )}
-    </div>
+    <AnimatePresence>
+      {axisKeys?.length || open ? (
+        <motion.div
+          className={classNames(
+            'flex flex-col flex-1 relative z-30 overflow-hidden',
+            type === 0 ? 'items-start' : 'items-end',
+            className
+          )}
+          transition={{ duration: 0.3, delay: 0.3 }}
+          initial={{ opacity: 0, transition: { delay: 0 } }}
+          animate={{
+            opacity: showPlaceholder
+              ? 0.3
+              : focusedXAxisKey && !axisKeys?.includes(focusedXAxisKey)
+                ? 0
+                : 1
+          }}
+          exit={{ opacity: 0 }}
+        >
+          <ChartAxisHeaderLabel
+            top={0}
+            type={type}
+            align={'side'}
+            label={
+              <ChartYAxisSettingsDropdown
+                buttonProps={{ className: 'group/header' }}
+                type={type}
+                columnColorScale={columnColorScale}
+                rowColorScale={rowColorScale}
+                settingsModel={settingsModel}
+                setDisableToolTip={setDisableToolTip}
+                open={open}
+                onOpenChange={setOpen}
+                isStatic={isStatic}
+                label={
+                  <ChartYAxisLabel
+                    type={type}
+                    fields={fields}
+                    parentWidth={width}
+                    focusedXAxisKey={focusedXAxisKey}
+                    columnColorScale={columnColorScale}
+                  />
+                }
+              />
+            }
+          />
+        </motion.div>
+      ) : null}
+    </AnimatePresence>
   );
 };

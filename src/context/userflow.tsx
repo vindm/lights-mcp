@@ -27,7 +27,7 @@ export const UserflowProvider: React.FC<{ children: ReactNode }> = ({ children }
           signed_up_at
         });
       } catch (e) {
-        console.log(e);
+        console.error(e);
       }
     }
   }, [userInfo]);

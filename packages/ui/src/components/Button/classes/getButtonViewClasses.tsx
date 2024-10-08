@@ -85,6 +85,26 @@ export function getButtonViewClasses(props: {
     );
   }
 
+  if (color === 'destructive') {
+    return classNames(
+      baseClasses,
+      isActive
+        ? {
+            'bg-red-500/80 border-red-500/80 text-white': weight === 'solid',
+            'bg-red-500/5 border-red-500 text-red-500': weight !== 'solid' && weight !== 'inline'
+          }
+        : {
+            'bg-red-500 text-white': weight === 'solid',
+            'bg-white/20 text-red-500': weight !== 'solid',
+            'border-red-500': weight === 'solid' || weight === 'outline',
+            'hover:bg-red-500/80 hover:border-red-500/80 hover:text-white':
+              weight === 'solid' && !isDisabled,
+            'hover:bg-red-500/5 hover:border-red-500 hover:text-red-500':
+              weight !== 'solid' && weight !== 'inline' && !isDisabled
+          }
+    );
+  }
+
   if (color == 'default') {
     if (isDisabled) {
       return 'bg-gray-100 text-gray-900 ring-1 ring-inset ring-gray-300';

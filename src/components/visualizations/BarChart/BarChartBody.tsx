@@ -1,10 +1,11 @@
 import { AnyScaleBand } from '@visx/shape/lib/types';
-import React from 'react';
+import React, { useContext } from 'react';
+import { ModelField } from '#/packages/model-fields/types/ModelField';
 import { BarChartSeries } from '#/src/components/visualizations/BarChart/BarChartSeries';
 import { BarChartSeriesAxisBottom } from '#/src/components/visualizations/BarChart/BarChartSeriesAxisBottom';
-import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
+import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
+import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData/useVisualizationData';
 import { ColorScale } from '#/src/components/visualizations/utils';
-import { ModelField } from '#/src/types/ModelField';
 
 export const BarChartBody: React.FC<
   {
@@ -50,6 +51,8 @@ export const BarChartBody: React.FC<
     openMedia
   } = props;
 
+  const { disableScales } = useContext(ChartContext);
+
   return (
     <div className={'relative z-10 h-full select-none'}>
       <BarChartSeries
@@ -64,24 +67,27 @@ export const BarChartBody: React.FC<
         showPlaceholder={showPlaceholder}
         focusedXAxisKey={focusedXAxisKey}
         focusedSeriesAxisKey={focusedSeriesAxisKey}
+        isStatic={!openData}
       />
-      <BarChartSeriesAxisBottom
-        data={data}
-        width={width}
-        left={left}
-        height={seriesAxisHeight}
-        numTicks={data.length}
-        xScale={xScale}
-        xBandwidth={xBandwidth}
-        xColorScale={xColorScale}
-        breakdownField={breakdownField}
-        includeThumbnail={includeThumbnail}
-        showPlaceholder={showPlaceholder}
-        focusedKey={focusedSeriesAxisKey}
-        setFocusedKey={setFocusedSeriesAxisKey}
-        openData={openData}
-        openMedia={openMedia}
-      />
+      {disableScales ? null : (
+        <BarChartSeriesAxisBottom
+          data={data}
+          width={width}
+          left={left}
+          height={seriesAxisHeight}
+          numTicks={data.length}
+          xScale={xScale}
+          xBandwidth={xBandwidth}
+          xColorScale={xColorScale}
+          breakdownField={breakdownField}
+          includeThumbnail={includeThumbnail}
+          showPlaceholder={showPlaceholder}
+          focusedKey={focusedSeriesAxisKey}
+          setFocusedKey={setFocusedSeriesAxisKey}
+          openData={openData}
+          openMedia={openMedia}
+        />
+      )}
     </div>
   );
 };

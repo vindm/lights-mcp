@@ -1,5 +1,5 @@
+import type { ContentItemPublicKey } from '#/packages/content-items/types/ContentItem';
 import type { DynamicAdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import type { ContentItemPublicKey } from '#/src/types/ContentItem';
 import type { AdBreakdownResultQueryKey } from './getAdBreakdownResultQueryKey';
 
 export const getAdBreakdownResultQueryKeyByPublicKey = (

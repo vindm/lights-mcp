@@ -1,0 +1,55 @@
+'use client';
+import React from 'react';
+import { ContentItemBreadcrumbs } from '#/packages/content-items/components/ContentItemBreadcrumbs';
+import { ContentItemDescriptionInput } from '#/packages/content-items/components/ContentItemDescriptionInput';
+import { ContentItemNameInput } from '#/packages/content-items/components/ContentItemNameInput';
+import { ContentItemTopBar } from '#/packages/content-items/components/ContentItemTopBar';
+import { useContentItemQuery } from '#/packages/content-items/queries/useContentItemQuery';
+import { Skeleton } from '#/packages/ui';
+import { BoardEmpty } from '#/src/app/(dashboard)/board/[uuid]/BoardEmpty';
+import { Collection } from '#/src/components/Collection/Collection';
+import { PageHeader } from '#/src/components/Page/PageHeader';
+
+type PageProps = {
+  params?: {
+    uuid: string;
+  };
+};
+
+export function DashboardCollection(props: PageProps) {
+  const uuid = props.params?.uuid;
+
+  const { data: contentItem, isLoading } = useContentItemQuery(uuid);
+  const updatedAt = contentItem?.updatedAt ? Number(`${contentItem?.updatedAt}000`) : null;
+
+  return (
+    <div className='relative' data-updated-at={updatedAt}>
+      <PageHeader
+        breadcrumbs={
+          <div className={'flex items-center justify-between bg-white h-8'}>
+            <ContentItemBreadcrumbs id={uuid} />
+            <ContentItemTopBar contentItem={contentItem} isLoading={isLoading} />
+          </div>
+        }
+        title={
+          <Skeleton active={isLoading} width={'250px'}>
+            <div className={'flex-1 max-w-full'}>
+              <ContentItemNameInput contentItem={contentItem} />
+            </div>
+          </Skeleton>
+        }
+        subtitle={
+          <Skeleton active={isLoading} width={'400px'}>
+            <ContentItemDescriptionInput contentItem={contentItem} />
+          </Skeleton>
+        }
+      />
+
+      {contentItem?.children.length ? (
+        <Collection key={contentItem?.id} id={contentItem?.id} />
+      ) : (
+        <BoardEmpty id={contentItem?.id} />
+      )}
+    </div>
+  );
+}

@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useContext, useEffect, useRef } from 'react';
 import { Skeleton, classNames } from '#/packages/ui';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
 import { Thumbnail } from '#/src/components/Thumbnail';
+import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { formatBreakdownLabel, placeholderColorScale } from '#/src/components/visualizations/utils';
 
 export const LineChartSeriesHorizontalAxis = (props) => {
@@ -9,7 +10,6 @@ export const LineChartSeriesHorizontalAxis = (props) => {
     data,
     keys,
     margin,
-    width,
     showPlaceholder,
     colorScale,
     focusedKey,
@@ -20,15 +20,63 @@ export const LineChartSeriesHorizontalAxis = (props) => {
     breakdown
   } = props;
 
+  const { disableToolTip } = useContext(ChartContext);
+
+  const handlePointerMove = (e) => {
+    const groupId = e.target.closest('[data-group-id]')?.dataset.groupId;
+    setFocusedKey(groupId || null);
+  };
+
+  const handleClick = (e) => {
+    const groupId = e.target.closest('[data-group-id]')?.dataset.groupId;
+    const infoGroupId = e.target.closest('[data-info-group-id]')?.dataset.infoGroupId;
+    const pictureGroupId = e.target.closest('[data-picture-group-id]')?.dataset.pictureGroupId;
+
+    const datum = data.find((datum) => datum.key === groupId || infoGroupId || pictureGroupId);
+
+    if (!datum) {
+      return;
+    }
+
+    const method = pictureGroupId ? openMedia : openData;
+
+    method?.(datum);
+  };
+
+  const contentRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (focusedKey && !showPlaceholder && !disableToolTip) {
+      const elements = contentRef.current?.querySelectorAll('[data-group-id]');
+      elements?.forEach((element) => {
+        if (element.getAttribute('data-group-id') === focusedKey) {
+          element.scrollIntoView({
+            block: 'nearest',
+            inline: 'nearest',
+            behavior: 'smooth'
+          });
+        }
+      });
+    }
+  }, [focusedKey]);
+
   return (
     <div
-      className='w-full flex flex-1 justify-evenly'
+      ref={contentRef}
+      className='max-w-full flex flex-1 justify-evenly overflow-x-auto scrollbar'
       style={{
-        width,
         paddingLeft: 0,
-        paddingRight: margin.right
+        paddingRight: margin.right,
+        paddingBottom: 0
       }}
+      onPointerMove={showPlaceholder || disableToolTip ? undefined : handlePointerMove}
+      onPointerOut={() => setFocusedKey(null)}
+      onClick={showPlaceholder || disableToolTip ? undefined : handleClick}
     >
+      <div
+        className={
+          'sticky z-10 top-0 left-0 w-4 shrink-0 from-white via-white to-transparent from-0% via-10% to-100% bg-gradient-to-r'
+        }
+      />
       {keys.map((k) => {
         const firstValue = data.find((d) => d[breakdown] === k);
         const focused = focusedKey === k;
@@ -37,16 +85,22 @@ export const LineChartSeriesHorizontalAxis = (props) => {
         return (
           <div
             key={k}
-            style={{
-              width: (width - margin.right - 24 * (keys.length - 1)) / keys.length
-            }}
+            data-group-id={k}
             className={classNames(
-              'flex flex-col flex-1 justify-center items-center truncate cursor-pointer pt-2 px-2 rounded transition-all',
-              focused ? 'bg-gray-100' : 'hover:bg-gray-100'
+              'flex flex-col flex-1 shrink-0 justify-center items-center truncate pt-2 px-2 rounded transition-all',
+              focused ? 'bg-gray-100' : 'hover:bg-gray-100',
+              openData ? 'cursor-pointer' : '',
+              'min-w-20'
             )}
-            onClick={() => openData?.(firstValue)}
-            onMouseEnter={() => setFocusedKey(k)}
-            onMouseLeave={() => setFocusedKey((prev) => (prev === k ? null : prev))}
+            onClick={
+              showPlaceholder || disableToolTip
+                ? undefined
+                : openData
+                  ? () => openData?.(firstValue)
+                  : undefined
+            }
+            onMouseEnter={showPlaceholder || disableToolTip ? undefined : () => setFocusedKey(k)}
+            onMouseLeave={showPlaceholder || disableToolTip ? undefined : () => setFocusedKey(null)}
           >
             <div
               className={classNames(
@@ -59,47 +113,62 @@ export const LineChartSeriesHorizontalAxis = (props) => {
             >
               {includeThumbnail && (
                 <Thumbnail
-                  width={32}
-                  height={32}
+                  alt={`${k} thumbnail`}
+                  width={36}
+                  height={36}
                   key={`${k}_thumb`}
                   loading={showPlaceholder}
-                  className={classNames('m-px w-8 h-8 rounded')}
+                  className={classNames('m-px w-9 h-9 rounded')}
                   src={firstValue?.thumbnailUrl}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    openMedia?.(firstValue);
-                  }}
+                  onClick={
+                    showPlaceholder || disableToolTip
+                      ? undefined
+                      : (e) => {
+                          e.stopPropagation();
+                          openMedia?.(firstValue);
+                        }
+                  }
                 />
               )}
             </div>
             {firstValue && (
               <div
-                className={
-                  'flex flex-col truncate max-w-full cursor-pointer pt-2 pb-2 gap-y-1 items-center'
+                className={classNames(
+                  'flex flex-col truncate max-w-full pt-1.5 pb-2 gap-y-0.5 items-center',
+                  includeThumbnail && openData ? 'cursor-pointer' : ''
+                )}
+                onClick={
+                  showPlaceholder || disableToolTip
+                    ? undefined
+                    : includeThumbnail && openData
+                      ? () => openData?.(firstValue)
+                      : undefined
                 }
-                onClick={includeThumbnail ? () => openData?.(firstValue) : undefined}
               >
                 <Skeleton active={showPlaceholder}>
-                  <span className='text-xs truncate text-center font-sans font-medium max-w-full leading-[13.5px]'>
+                  <span className='text-gray-700 text-xs truncate text-center font-sans font-medium max-w-full leading-[13.5px]'>
                     {includeThumbnail
                       ? firstValue[breakdown]
                       : formatBreakdownLabel(breakdown, firstValue[breakdown])}
                   </span>
                 </Skeleton>
-                {includeThumbnail ? null : (
-                  <Skeleton active={showPlaceholder}>
-                    <span className='text-xs truncate text-center font-sans font-medium text-gray-500 max-w-full leading-[13.5px]'>
-                      {showPlaceholder
-                        ? '10 ads'
-                        : getAdBreakdownItemsCountLabel(firstValue as { countAdId: number })}
-                    </span>
-                  </Skeleton>
-                )}
+                <Skeleton active={showPlaceholder}>
+                  <span className='text-xs truncate text-center font-sans text-gray-500 max-w-full leading-[13.5px]'>
+                    {showPlaceholder
+                      ? '10 ads'
+                      : getAdBreakdownItemsCountLabel(firstValue as { countAdId: number })}
+                  </span>
+                </Skeleton>
               </div>
             )}
           </div>
         );
       })}
+      <div
+        className={
+          'sticky z-10 top-0 right-0 w-4 shrink-0 from-white via-white to-transparent from-0% via-10% to-100% bg-gradient-to-l'
+        }
+      />
     </div>
   );
 };

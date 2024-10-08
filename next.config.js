@@ -1,5 +1,5 @@
 /** @type {import('next').NextConfig} */
-const nextConfig = {
+module.exports = {
   reactStrictMode: true, // Recommended for the `pages` directory, default in `app`.
   productionBrowserSourceMaps: true,
   typescript: {
@@ -19,7 +19,5 @@ const nextConfig = {
       fullUrl: true
     }
   },
-  transpilePackages: ['nanoid', 'react-merge-refs', 'd3-format']
+  transpilePackages: ['nanoid', 'uuid', 'react-merge-refs', 'd3-format']
 };
-
-module.exports = nextConfig;

@@ -1,6 +1,6 @@
+import { FieldRenderFormat } from '#/packages/model-fields/types/ModelField';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
-import { FieldRenderFormat } from '#/src/types/ModelField';
 import { buildVisualizationConfig } from '../buildVisualizationConfig';
 
 describe('buildVisualizationConfig', () => {

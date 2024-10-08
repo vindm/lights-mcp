@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import React from 'react';
-import { Anchor } from '#/src/components/NavAnchor';
+import { classNames } from '#/packages/ui';
+import { Anchor, AnchorProps } from '#/src/components/NavAnchor';
 import { BetaLabel } from '#/src/components/Page/Logo/BetaLabel';
 import { LogoImg } from '#/src/components/Page/Logo/LogoImg';
 
@@ -9,14 +10,27 @@ export const Logo = (props: {
   width?: number;
   disableBy?: boolean;
   withLink?: boolean;
+  withBeta?: boolean;
+  linkProps?: Partial<AnchorProps>;
+  className?: string;
+  logoClassName?: string;
 }) => {
-  const { isDark, width, disableBy, withLink } = props;
+  const {
+    isDark,
+    width,
+    linkProps,
+    disableBy,
+    withLink = Boolean(linkProps),
+    withBeta = true,
+    className,
+    logoClassName
+  } = props;
 
   const logoElement = (
-    <div className={'text-center relative'}>
+    <div className={classNames('text-center relative', className)}>
       <div className='flex justify-center items-center gap-2 h-12'>
-        <LogoImg isDark={isDark} width={width || 48} />
-        <BetaLabel />
+        <LogoImg isDark={isDark} width={width || 48} className={logoClassName} />
+        {withBeta ? <BetaLabel /> : null}
       </div>
       {!disableBy && (
         <Anchor
@@ -34,7 +48,11 @@ export const Logo = (props: {
   );
 
   if (withLink) {
-    return <Link href={'/'}>{logoElement}</Link>;
+    return (
+      <Link href={'/'} {...linkProps}>
+        {logoElement}
+      </Link>
+    );
   }
 
   return logoElement;

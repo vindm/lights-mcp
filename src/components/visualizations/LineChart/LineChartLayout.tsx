@@ -1,5 +1,7 @@
 import { scaleTime } from '@visx/scale';
-import React, { useContext, useDeferredValue, useMemo } from 'react';
+import React, { useCallback, useContext, useMemo } from 'react';
+import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
+import { ModelField, ModelFieldType } from '#/packages/model-fields/types/ModelField';
 import { useResizableElement } from '#/packages/ui';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { createYScale } from '#/src/components/visualizations/Chart/scale/createYScale';
@@ -12,17 +14,15 @@ import { Data } from '#/src/components/visualizations/LineChart/types';
 import { hoveredCircleWidth } from '#/src/components/visualizations/LineChart/useLineChartTooltip';
 import { usePlaceholder } from '#/src/components/visualizations/LineChart/usePlaceholder';
 import { normalizeData } from '#/src/components/visualizations/LineChart/utils';
-import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
+import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData/useVisualizationData';
 import { ColorScale } from '#/src/components/visualizations/utils';
-import { useModelFields } from '#/src/hooks/useModelFields';
 import { AxisScaleType } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AdBreakdownSpecsPeriod, AxisAssignment, TimeBucket } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
-import { ModelField, ModelFieldType } from '#/src/types/ModelField';
 
 export const LineChartLayout = React.memo(
   (
-    props: Omit<ChartProps, 'data' | 'setSelectedColumns' | 'selectedColumns'> &
+    props: Omit<ChartProps, 'data' | 'setSelectedColumns' | 'selectedColumns' | 'disableUI'> &
       Pick<
         IVisualizationData,
         | 'data'
@@ -69,11 +69,11 @@ export const LineChartLayout = React.memo(
       datePeriod
     } = props;
 
-    const { adsAccountId, setDisableToolTip } = useContext(ChartContext);
+    const { disableScales, adsAccountId, setDisableToolTip } = useContext(ChartContext);
     const { modelFieldsMap } = useModelFields(adsAccountId);
 
     const xKey = xAxisColumns?.[0];
-    const yKey = selectedColumns[0];
+    const yKey = selectedColumns?.[0];
 
     const yAxesSettings = settingsModel.modelValue[AxisAssignment.Y];
 
@@ -88,14 +88,15 @@ export const LineChartLayout = React.memo(
     const { breakdownAxisOrientation = width < 640 ? 'horizontal' : 'vertical' } =
       seriesAxisSettings;
 
-    const seriesKey = seriesAxisColumns?.find(
-      (key) =>
-        !modelFieldsMap ||
-        (modelFieldsMap.has(key) &&
-          [ModelFieldType.DIMENSION, ModelFieldType.CUSTOM_DIMENSION].includes(
-            (modelFieldsMap.get(key) as ModelField).fieldType
-          ))
-    );
+    const seriesKey = modelFieldsMap
+      ? seriesAxisColumns?.find(
+          (key) =>
+            modelFieldsMap.has(key) &&
+            [ModelFieldType.DIMENSION, ModelFieldType.CUSTOM_DIMENSION].includes(
+              (modelFieldsMap.get(key) as ModelField).fieldType
+            )
+        )
+      : loadedBreakdown;
 
     const placeholder = usePlaceholder({
       count: countAdId || selectedRows?.length || 8,
@@ -116,29 +117,33 @@ export const LineChartLayout = React.memo(
 
     const {
       ref,
-      width: sidebarWidth,
-      staticWidth: staticSidebarWidth,
+      value: sidebarWidth,
+      staticValue: staticSidebarWidth,
       isResizing,
-      handleHandlerMouseDown
+      handleHandlerPointerDown
     } = useResizableElement({
-      generation: 1,
-      minWidth: 81,
-      defaultWidth: breakdownAxisOrientation === 'vertical' ? Math.max(width / 6, 180) : 0,
-      maxWidth: width / 2,
+      generation: 2,
+      minValue: 81,
+      defaultValue: breakdownAxisOrientation === 'vertical' ? Math.max(width / 6, 180) : 0,
+      maxValue: width / 2,
       storageKey:
         width > 600 && breakdownAxisOrientation === 'vertical' ? 'line-chart-sidebar-width' : '',
-      onStart: () => setDisableToolTip(true),
-      onEnd: () => setDisableToolTip(false)
+      parseStorage: useCallback((val: number) => (val ? width * val : val), [width]),
+      formatStorage: useCallback((val: number) => (val ? val / width : val), [width]),
+      onStart: useCallback(() => setDisableToolTip(true), []),
+      onEnd: useCallback(() => setDisableToolTip(false), [])
     });
 
     const margin = useMemo(
       () => ({
-        top: 54,
-        bottom: 30,
-        left: 45,
-        right: staticSidebarWidth || 0
+        top: disableScales ? 0 : 46,
+        bottom: disableScales ? 0 : 30,
+        left: disableScales ? 0 : 45,
+        right: disableScales
+          ? 0
+          : (breakdownAxisOrientation === 'vertical' && staticSidebarWidth) || 0
       }),
-      [staticSidebarWidth]
+      [staticSidebarWidth, breakdownAxisOrientation]
     );
 
     const offset = useMemo(
@@ -158,12 +163,17 @@ export const LineChartLayout = React.memo(
       keys.length * 100 + (keys.length - 1) * 24
     );
 
-    const dynamicWidth = breakdownAxisOrientation === 'vertical' ? bodyWidth : seriesAxisWidth;
-
-    const footerHeight = breakdownAxisOrientation === 'vertical' ? 0 : includeThumbnail ? 102 : 65;
+    const footerHeight =
+      disableScales || breakdownAxisOrientation === 'vertical'
+        ? 0
+        : includeThumbnail
+          ? seriesAxisWidth > bodyWidth
+            ? 101
+            : 93
+          : 65;
     const dynamicHeight = height - footerHeight;
 
-    const xMax = dynamicWidth;
+    const xMax = bodyWidth;
     const yMax = dynamicHeight - margin.top - margin.bottom + offset.top + offset.bottom;
 
     const xDomain = useMemo(
@@ -212,7 +222,8 @@ export const LineChartLayout = React.memo(
       key: !showPlaceholder ? yKey : '',
       scale: yScaleBySeries[xDomain[0]],
       scaleType,
-      relative
+      relative,
+      height
     });
 
     const buildSeries = stacked ? buildAreaStackedSeries : buildLineSeries;
@@ -250,7 +261,7 @@ export const LineChartLayout = React.memo(
         width={width}
         height={height}
         tickWidth={tickWidth}
-        dynamicWidth={dynamicWidth}
+        dynamicWidth={bodyWidth}
         dynamicHeight={dynamicHeight}
         settingsModel={settingsModel}
         leftAxisSettings={leftAxisSettings}
@@ -275,7 +286,7 @@ export const LineChartLayout = React.memo(
         tickValues={tickValues}
         sidebarWidth={sidebarWidth}
         isSidebarResizing={isResizing}
-        onSidebarHandlerMouseDown={handleHandlerMouseDown}
+        onSidebarHandlerMouseDown={handleHandlerPointerDown}
         datePeriod={datePeriod}
       />
     );

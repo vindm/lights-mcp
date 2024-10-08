@@ -35,7 +35,7 @@ export const useIsWaitingForReportUpdate = (props: UseIsWaitingForReportUpdatePr
       setLastFilters(report?.specs?.config?.filters);
       onFiltersChange?.(lastFilters);
     }
-  }, [report?.updatedAt, onFiltersChange]);
+  }, [enabled, report?.updatedAt, onFiltersChange]);
 
   return {
     isWaitingForReportUpdate,

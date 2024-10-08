@@ -8,10 +8,11 @@ export interface ModalBodyProps {
   children: ReactNode;
 }
 
-export const ModalBody: React.FC<ModalBodyProps> = (props) => {
+export const ModalBody = React.forwardRef<HTMLDivElement, ModalBodyProps>((props, ref) => {
   const { noPadding, overflowHidden, ...rest } = props;
   return (
     <div
+      ref={ref}
       className={classNames(
         'flex flex-col flex-1 w-full',
         noPadding ? '' : 'px-4 pb-4 pt-5 sm:pt-4 sm:pb-6 sm:px-6',
@@ -20,4 +21,4 @@ export const ModalBody: React.FC<ModalBodyProps> = (props) => {
       {...rest}
     />
   );
-};
+});

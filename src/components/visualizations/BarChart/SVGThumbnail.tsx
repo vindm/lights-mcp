@@ -22,9 +22,13 @@ export function SVGThumbnail(
 
   return (
     <g
-      className={classNames('cursor-zoom-in text-gray-500 truncate max-w-full transition', {
-        'opacity-80': hoverState
-      })}
+      className={classNames(
+        ' text-gray-500 truncate max-w-full transition',
+        {
+          'opacity-80': hoverState
+        },
+        onClick ? 'cursor-zoom-in' : ''
+      )}
       onMouseEnter={() => setHoverState(true)}
       onMouseLeave={() => setHoverState(false)}
       pointerEvents={'all'}
@@ -101,8 +105,9 @@ export const SVGLabel = (props) => {
     <text
       data-title={title}
       className={classNames(
-        'text-xs leading-4 font-sans  cursor-pointer',
+        'text-xs leading-4 font-sans',
         className,
+        rest.onClick ? 'cursor-pointer' : '',
         updating ? 'opacity-0' : ''
       )}
       textAnchor={textAnchor}

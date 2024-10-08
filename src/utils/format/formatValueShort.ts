@@ -1,4 +1,4 @@
-import { FieldRenderFormat } from '#/src/types/ModelField';
+import { FieldRenderFormat } from '#/packages/model-fields/types/ModelField';
 import { formatURLLabel } from '#/src/utils/format/formatURLLabel';
 import { getNumberFormatter } from '#/src/utils/format/getNumberFormatter';
 

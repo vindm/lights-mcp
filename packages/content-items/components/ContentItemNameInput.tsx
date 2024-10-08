@@ -1,0 +1,74 @@
+'use client';
+
+import { debounce } from 'lodash';
+import React, { ChangeEvent, useCallback, useEffect, useRef, useState, useTransition } from 'react';
+import { useAnalytics } from '#/packages/analytics';
+import { useUpdateContentItemNameMutation } from '#/packages/content-items/queries/useContentItemMutation';
+import { ContentItem } from '#/packages/content-items/types/ContentItem';
+
+export const ContentItemNameInput: React.FC<{
+  contentItem?: ContentItem;
+}> = ({ contentItem }) => {
+  const analytics = useAnalytics();
+  const updateReportInfo = useUpdateContentItemNameMutation(contentItem?.id);
+
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const [value, setValue] = useState(contentItem?.name);
+  const [_, startTransition] = useTransition();
+
+  const debouncedUpdateName = useRef(
+    debounce((newValue) => {
+      analytics.track('contentItem.updateName', contentItem);
+      startTransition(() => {
+        updateReportInfo.mutate({ name: newValue });
+      });
+    }, 500)
+  ).current;
+
+  const handleChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
+    setValue(e.target.value);
+  }, []);
+
+  useEffect(() => {
+    if (value === contentItem?.name) {
+      return;
+    }
+
+    debouncedUpdateName(value);
+
+    return () => {
+      debouncedUpdateName.cancel();
+    };
+  }, [contentItem?.name, value, debouncedUpdateName]);
+
+  useEffect(() => {
+    if (
+      contentItem?.id &&
+      document.activeElement !== inputRef.current &&
+      contentItem?.name === ''
+    ) {
+      inputRef.current?.focus();
+    }
+  }, [contentItem?.id]);
+
+  useEffect(() => {
+    if (contentItem?.name && inputRef.current && document.activeElement !== inputRef.current) {
+      inputRef.current.value = contentItem.name;
+    }
+  }, [contentItem?.name]);
+
+  useEffect(() => {
+    document.title = [contentItem?.name || 'Untitled', 'SuperAds'].filter(Boolean).join(' | ');
+  }, [contentItem?.name]);
+
+  return (
+    <input
+      className='flex-1 w-full bg-transparent text-2xl md:text-3xl border-0 p-0 font-bold leading-none tracking-tight text-gray-900 outline-none focus:ring-0 truncate'
+      value={value}
+      ref={inputRef}
+      placeholder={contentItem?.name == '' ? 'Untitled' : undefined}
+      onChange={handleChange}
+    />
+  );
+};

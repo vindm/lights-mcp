@@ -1,12 +1,12 @@
 import { Header } from '@tanstack/react-table';
 import React from 'react';
+import { NOT_MEASURABLE_MODEL_FIELDS } from '#/packages/model-fields/constants/modelFields';
 import { Skeleton, classNames } from '#/packages/ui';
 import { MeasurementSelectionCheckbox } from '#/src/components/visualizations/AdBreakdownTable/MeasurementSelectionCheckbox';
 import { TH, THProps } from '#/src/components/visualizations/AdBreakdownTable/th/TH';
 import { TableProps } from '#/src/components/visualizations/AdBreakdownTable/types';
 import { ColumnMeta } from '#/src/components/visualizations/AdBreakdownTable/utils';
 import { ColorScale } from '#/src/components/visualizations/utils';
-import { NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
 export const SecondTH = React.memo<

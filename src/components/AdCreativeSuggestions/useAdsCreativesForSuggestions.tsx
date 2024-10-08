@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
+import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
+import { getMeasurementFields } from '#/packages/model-fields/utils';
 import {
   LOGICAL_OPERATOR,
   STRING_COMPARISON
 } from '#/src/components/filters/AdBreakdownFilter/enums';
 import { createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
-import { useModelFields } from '#/src/hooks/useModelFields';
 import { useSimpleAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import {
   AdBreakdownModel,
@@ -15,7 +16,6 @@ import {
 import { AdCreative } from '#/src/types/AdCreative';
 import { ChartType } from '#/src/types/ChartType';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
-import { getMeasurementFields } from '#/src/utils/model-fields';
 
 export const useAdsCreativesForSuggestions = (props: {
   model: AdBreakdownModel;

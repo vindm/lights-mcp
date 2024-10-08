@@ -1,13 +1,14 @@
 'use client';
 
+import NextImage, { ImageProps as NextImageProps } from 'next/image';
 import React, { useState } from 'react';
+import { checkImgSrcLoaded } from '#/packages/ui/src/utils/';
 import { classNames } from '../../utils/classNames';
 import { Spinner } from '../Spinner';
 
 const ImageLoader = () => (
   <Spinner className={'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'} />
 );
-import NextImage, { ImageProps as NextImageProps } from 'next/image';
 
 export interface ImageProps extends Omit<NextImageProps, 'loading'> {
   lowSrc?: string;
@@ -18,6 +19,7 @@ export interface ImageProps extends Omit<NextImageProps, 'loading'> {
   onLoad?: (e: React.SyntheticEvent) => void;
   onError?: (e: React.SyntheticEvent) => void;
 }
+
 export const Image: React.FC<ImageProps> = (props) => {
   const {
     className,
@@ -33,8 +35,8 @@ export const Image: React.FC<ImageProps> = (props) => {
 
   const [failed, setFailed] = useState(!props.src && !initialLoading);
   const [lowFailed, setLowFailed] = useState(!lowSrc && !initialLoading);
-  const [loading, setLoading] = useState(Boolean(props.src) || initialLoading);
-  const [lowLoading, setLowLoading] = useState(Boolean(lowSrc));
+  const [loading, setLoading] = useState(() => !checkImgSrcLoaded(props.src) || initialLoading);
+  const [lowLoading, setLowLoading] = useState(!checkImgSrcLoaded(lowSrc));
 
   return (
     <div
