@@ -22,7 +22,8 @@ const config: Config = {
   testEnvironment: './jsdom-env.ts',
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
   testPathIgnorePatterns: ['<rootDir>/packages/playwright/'],
-  transformIgnorePatterns: [`/node_modules/(?!(${esModules.join('|')})/)`]
+  transformIgnorePatterns: [`/node_modules/(?!(${esModules.join('|')})/)`],
+  cacheDirectory: '<rootDir>/.jest-cache'
 };
 
 export default async () => ({

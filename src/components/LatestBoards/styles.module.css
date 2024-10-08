@@ -1,0 +1,35 @@
+.contentItem {
+  --width-value: calc(max(var(--main-width) / 3 - 2/3 * 16px, 210px));
+  min-width: var(--width-value);
+  max-width: var(--width-value);
+}
+
+@media screen and (min-width: 1024px) {
+  .contentItem {
+    --width-value: calc(max(var(--main-width) / 6 - 5/6 * 16px, 210px));
+    min-width: var(--width-value);
+    max-width: var(--width-value);
+  }
+}
+
+.contentItem__preview {
+  transition:
+    filter 0ms,
+    opacity 300ms ease-in;
+  opacity: 0.75;
+  filter: grayscale(100%) brightness(90%) sepia(50%) hue-rotate(205deg) saturate(500%) contrast(1);
+}
+
+.contentItem__preview_chart_GALLERY {
+  filter: grayscale(100%) brightness(80%) sepia(50%) hue-rotate(205deg) saturate(500%) contrast(1);
+}
+
+.contentItem:hover .contentItem__preview {
+  filter: none;
+  opacity: 1;
+}
+
+.contentItem_transition .contentItem__preview {
+  filter: none;
+  opacity: 1;
+}

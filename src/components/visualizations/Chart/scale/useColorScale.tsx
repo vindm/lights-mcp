@@ -1,11 +1,8 @@
 import { scaleOrdinal } from '@visx/scale';
 import { useMemo } from 'react';
-import { placeholderColorScale } from '#/src/components/visualizations/utils';
+import { accentColorsRange, placeholderColorScale } from '#/src/components/visualizations/utils';
 
 const baseColorRange = ['primary-5'];
-export const accentColorsRange = Array(8)
-  .fill('')
-  .map((_, i) => `accent-${i + 1}`);
 
 export const useRowsColorScale = (props: {
   rows?: string[];

@@ -15,6 +15,10 @@ export class LoginSteps extends BaseSteps {
 
   // interractions
 
+  async clickOnSignInButton() {
+    await this.page.click(this.loginPage.signInButtonLocator);
+  }
+
   async fillLoginForm(userName: string, userPassword: string) {
     Logger.log(`Filling login form with username: '${userName}' and password: '${userPassword}'`);
     await BaseSteps.waitForMiliseconds(300);

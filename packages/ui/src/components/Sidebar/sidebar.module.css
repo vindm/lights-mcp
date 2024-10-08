@@ -1,0 +1,7 @@
+.sidebar__resizer {
+    left: -11px
+}
+
+.sidebar__resizer::after {
+    width: 5px;
+}

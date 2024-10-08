@@ -1,0 +1,66 @@
+import React, { useContext } from 'react';
+import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
+import { Skeleton, classNames } from '#/packages/ui';
+import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
+import {
+  MetricsList,
+  MetricsListItem,
+  MetricsListItemProps
+} from '#/src/components/metrics/MetricsList';
+import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
+
+export const GallerySnippetInfo = (props) => {
+  const { size, item, openData, showPlaceholder, xKey, selectedColumns, colorScale } = props;
+  const { currency, adsAccountId } = useContext(ChartContext);
+  const { modelFieldsMap } = useModelFields(adsAccountId);
+
+  return (
+    <div
+      className={classNames(
+        'flex flex-col p-4 pb-0 gap-y-2 text-sm shrink-0 border border-gray-100 border-t-0 border-b-0',
+        openData ? 'cursor-pointer' : '',
+        size === 'md' ? 'pb-4' : ''
+      )}
+      onClick={openData ? () => openData?.(item) : undefined}
+    >
+      <div className={'flex items-center justify-between truncate'}>
+        <Skeleton active={showPlaceholder} width={'75%'}>
+          <h3
+            className={classNames('truncate', {
+              'font-medium text-gray-700 text-xs': size === 'xs' || size === 'sm',
+              'font-medium text-gray-900 text-sm': size === 'md'
+            })}
+          >
+            {item[xKey]}
+          </h3>
+        </Skeleton>
+        <Skeleton active={showPlaceholder}>
+          <span className='text-xs text-center font-sans  text-gray-500 max-w-full'>
+            {showPlaceholder ? (
+              '10 ads'
+            ) : item.countAdId > 1 ? (
+              <span className={'ml-2'}>{getAdBreakdownItemsCountLabel(item)}</span>
+            ) : (
+              ''
+            )}
+          </span>
+        </Skeleton>
+      </div>
+      <MetricsList
+        size={size === 'xs' || size === 'sm' ? 'xs' : 'sm'}
+        loading={showPlaceholder}
+        items={selectedColumns.map((key: string) => ({ key, value: item[key] }))}
+        currency={currency}
+        modelFieldsMap={modelFieldsMap}
+        colorScale={colorScale}
+        ListItem={ListItem}
+      />
+    </div>
+  );
+};
+const ListItem = (props: MetricsListItemProps) => (
+  <MetricsListItem
+    {...props}
+    className={classNames(props.className, '[&>div>div]:text-gray-600 [&>div]:gap-1')}
+  />
+);

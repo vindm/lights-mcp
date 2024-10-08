@@ -1,14 +1,14 @@
 'use client';
 import React from 'react';
-import { ModalProps } from '../Modal/types';
-import { SidebarResizeHandler } from './SidebarResizeHandler';
-import { SidebarOverlay } from './SidebarOverlay';
-import { SidebarDialog } from './SidebarDialog';
+import { SidebarBody } from './SidebarBody';
+import { SidebarCloseButton } from './SidebarCloseButton';
 import { SidebarContainer } from './SidebarContainer';
+import { SidebarDialog } from './SidebarDialog';
 import { SidebarHeader } from './SidebarHeader';
 import { SidebarHeading } from './SidebarHeading';
-import { SidebarCloseButton } from './SidebarCloseButton';
-import { SidebarBody } from './SidebarBody';
+import { SidebarOverlay } from './SidebarOverlay';
+import { SidebarResizeHandler } from './SidebarResizeHandler';
+import { ModalProps } from '../Modal/types';
 
 export interface SidebarProps extends ModalProps {
   resizeStateStorageKey?: string;
@@ -52,7 +52,7 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
               <SidebarBody>{children}</SidebarBody>
 
               {onResize ? (
-                <SidebarResizeHandler isResizing={isResizing} onResize={onResize} />
+                <SidebarResizeHandler isResizing={isResizing} onPointrDown={onResize} />
               ) : null}
             </>
           )}

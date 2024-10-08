@@ -68,8 +68,39 @@
     -ms-overflow-style: none; /* IE and Edge */
     scrollbar-width: none; /* Firefox */
   }
+
+  .scrollbar::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .scrollbar::-webkit-scrollbar-track {
+    border-radius: 100vh;
+    background: transparent;
+  }
+
+  .scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 100vh;
+  }
+
+  .scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.15);
+  }
 }
 
 .userflowjs-modal-backdrop {
   backdrop-filter: blur(4px);
+}
+
+.Toastify__toast-container {
+  z-index: 9999999999 !important;
+}
+
+.Toastify__toast {
+  min-height: 42px !important;
+}
+
+.Toastify__toast-body {
+  padding: 6px 6px 8px !important;
 }

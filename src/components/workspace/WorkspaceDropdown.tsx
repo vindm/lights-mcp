@@ -1,5 +1,5 @@
 'use client';
-import { ArrowRightOnRectangleIcon, ChevronDownIcon, PlusIcon } from '@heroicons/react/24/outline';
+import { ArrowRightOnRectangleIcon, ChevronDownIcon, PlusIcon } from '@heroicons/react/20/solid';
 import { useRouter } from 'next/navigation';
 import React, { useContext, useMemo, useState } from 'react';
 import {
@@ -12,6 +12,7 @@ import {
   classNames
 } from '#/packages/ui';
 import { LayoutContext } from '#/src/components/Page/PageLayout/PageLayout';
+import { PageMainSizeContext } from '#/src/components/Page/PageLayout/PageMain';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useWorkspacesQuery } from '#/src/queries/useWorkspacesQuery';
 import { hashToId } from '#/src/utils/hashToId';
@@ -24,6 +25,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
   const { disableOptions, ...rest } = props;
   const navigate = useRouter();
   const [open, setOpen] = useState(false);
+  const { sidebarWidth } = useContext(LayoutContext);
 
   const [createWorkspaceModalOpen, setCreateWorkspaceModalOpen] = useState(false);
   const { data } = useWorkspacesQuery({});
@@ -87,12 +89,11 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
         buttonProps={{
           'data-test-id': 'user-menu-btn',
           noBorder: true,
-          className: 'gap-2 py-1.5 px-1.5 pl-2.5',
-          truncate: true
+          className: classNames('gap-2 py-1.5 px-1.5 pl-2.5', props.buttonClassName)
         }}
         type={'menu'}
         color={'tertiary'}
-        width={'212px'}
+        width={`${sidebarWidth - 24}px`}
         wFull
         icon={
           <AvatarInitials
@@ -100,11 +101,10 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
             id={hashToId(workspace?.id)}
             name={workspace?.name}
             picture={workspace?.logo}
-            className='rounded-sm'
           />
         }
         label={
-          <div className={'flex w-full items-center gap-2 justify-between truncate'}>
+          <div className={classNames('flex w-full items-center gap-2 truncate', props.className)}>
             <span className={'truncate'}>{workspace?.name || 'Select Workspace'}</span>
             <ChevronDownIcon
               className={classNames(
@@ -116,6 +116,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
         }
         open={open}
         onOpenChange={setOpen}
+        iconProps={{ className: 'rounded-sm' }}
       >
         <DropdownMenu groups={menuItems} />
       </Dropdown>

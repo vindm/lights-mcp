@@ -1,6 +1,6 @@
 import { IconProps } from '#/packages/ui/src/components/Icon';
 
-export const MetaLogo = (props: IconProps) => (
+export const MetaLogo = (props: IconProps['iconProps']) => (
   <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' {...props}>
     <path
       fill='#0081fb'

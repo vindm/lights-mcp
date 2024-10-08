@@ -1,6 +1,6 @@
 import { setHours, setMinutes, setSeconds } from 'date-fns';
+import { ModelFieldsMap } from '#/packages/model-fields/hooks/useModelFields';
 import { Data, Datum } from '#/src/components/visualizations/LineChart/types';
-import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { formatValueFull } from '#/src/utils/format/formatValueFull';
 import { formatValueShort } from '#/src/utils/format/formatValueShort';
 

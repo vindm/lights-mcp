@@ -1,10 +1,11 @@
 'use client';
 import { useSearchParams } from 'next/navigation';
 import React, { useEffect, useMemo, useState } from 'react';
-import { classNames, useResizableElement } from '#/packages/ui';
+import { ResizeHandler, useResizableElement } from '#/packages/ui';
 import { MobileHeader } from '#/src/components/Page/PageLayout/MobileHeader';
 import { PageMain } from '#/src/components/Page/PageLayout/PageMain';
 import { useWorkspaceListener } from '#/src/hooks/useWorkspaceListener';
+import layoutStyles from './layout.module.css';
 import { DesktopSidebar } from '../Sidebar/DesktopSidebar';
 
 interface PageLayoutProps {
@@ -46,10 +47,15 @@ export default function PageLayout(props: PageLayoutProps) {
     mobileSidebar = desktopSidebar
   } = props;
 
-  const { width, isResizing, handleHandlerMouseDown } = useResizableElement({
-    minWidth: 180,
-    defaultWidth: sidebarWidth || 260,
-    maxWidth: 550,
+  const {
+    handlerRef,
+    value: width,
+    isResizing,
+    handleHandlerPointerDown
+  } = useResizableElement({
+    minValue: 180,
+    defaultValue: (sidebarWidth && Number(sidebarWidth)) || 260,
+    maxValue: 550,
     direction: 'right',
     cookieKey: 'nav-sidebar-width'
   });
@@ -80,12 +86,12 @@ export default function PageLayout(props: PageLayoutProps) {
             style={{ width: `${width}px` }}
           >
             <DesktopSidebar from={from}>{desktopSidebar}</DesktopSidebar>
-            <div
-              className={classNames(
-                'absolute top-0 right-0 bottom-0 w-1 cursor-col-resize select-none touch-none hover:bg-primary-5 transition',
-                isResizing ? 'bg-primary-5' : 'bg-transparent'
-              )}
-              onMouseDown={handleHandlerMouseDown}
+            <ResizeHandler
+              ref={handlerRef}
+              className={layoutStyles.pageLayout__resizer}
+              isResizing={isResizing}
+              orientation={'horizontal'}
+              onPointerDown={handleHandlerPointerDown}
             />
           </aside>
         ) : null}

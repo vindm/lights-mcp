@@ -1,17 +1,17 @@
 'use client';
 import { createColumnHelper } from '@tanstack/react-table';
 import React, { useMemo } from 'react';
+import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
+import type { ModelField } from '#/packages/model-fields/types/ModelField';
 import { getMetricCardDataFromField } from '#/src/components/metrics/MetricCard';
 import { getMeasurementOptions } from '#/src/components/metrics/utils';
 import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
 import { useTablePagination } from '#/src/components/visualizations/AdBreakdownTable/useTablePagination';
 import { UseSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
-import { useModelFields } from '#/src/hooks/useModelFields';
 import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { Breakdown } from '#/src/types/Breakdown';
-import type { ModelField } from '#/src/types/ModelField';
 import { formatValueFull } from '#/src/utils/format/formatValueFull';
 import { Table } from './Table';
 import { useTableSort } from './useTableSort';
@@ -63,7 +63,7 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
     setSelectedColumns
   } = props;
 
-  const { modelData } = model;
+  const { modelData, adsAccount } = model;
   const modelColumns = modelData.columns;
   const selectedRows = modelData.config.selectedRows;
   const selectedVisualization = modelData.config.selectedVisualization;
@@ -72,8 +72,7 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
   const breakdown = modelData.config.breakdown;
   const includeThumbnail = model.includeThumbnail;
 
-  const { modelFields, modelFieldsMap } = useModelFields(adsAccountId);
-  const adsAccount = useWorkspaceAdsAccount(adsAccountId) || model.adsAccount;
+  const { modelFields, modelFieldsMap } = useModelFields(adsAccount?.id);
   const currency = adsAccount?.currency;
   const measurementOptions = useMemo(() => getMeasurementOptions(modelFields), [modelFields]);
 

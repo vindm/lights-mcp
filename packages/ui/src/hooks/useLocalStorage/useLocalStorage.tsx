@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 declare let window: Window;
 
@@ -10,12 +10,16 @@ export const useLocalStorage = <T,>(
 ) => {
   const generation = opts?.generation;
 
-  const [storedValue, setStoredValue] = useState<T>(() =>
-    getInitialState(initialValue, key, generation)
+  const [storedValue, setStoredValue] = useState<T | undefined>(() =>
+    key ? getInitialState(initialValue, key, generation) : undefined
   );
 
   const setValue = useCallback(
     (value: T | ((val: T) => T)) => {
+      if (!key) {
+        return;
+      }
+
       try {
         return setStoredValue((storedValue) => {
           const nextValue = value instanceof Function ? value(storedValue) : value;
@@ -40,10 +44,36 @@ export const useLocalStorage = <T,>(
   );
 
   const sync = useCallback(() => {
+    if (!key) {
+      return;
+    }
     const initialState = getInitialState(initialValue, key, generation);
 
     setStoredValue(initialState);
   }, [generation, initialValue, key]);
+
+  const prevKey = useRef(key);
+  const prevGeneration = useRef(generation);
+
+  useEffect(() => {
+    if (!key) {
+      return;
+    }
+
+    if (prevKey.current === key && prevGeneration.current === generation) {
+      return;
+    }
+
+    try {
+      const initialState = getInitialState(initialValue, key, generation);
+
+      setValue(initialState);
+      prevKey.current = key;
+      prevGeneration.current = generation;
+    } catch (e) {
+      console.error(e);
+    }
+  }, [key, generation]);
 
   return [storedValue, setValue, sync] as const;
 };
@@ -56,7 +86,7 @@ const getInitialState = <T,>(initialValue: T, key: string, generation?: number):
       return initialValue;
     }
 
-    let item = window && window.localStorage.getItem(key);
+    let item = key && window && window.localStorage.getItem(key);
 
     if (item) {
       item = JSON.parse(item);
@@ -68,8 +98,6 @@ const getInitialState = <T,>(initialValue: T, key: string, generation?: number):
 
     return initialValue;
   } catch (error) {
-    console.error(error);
-
     return initialValue;
   }
 };

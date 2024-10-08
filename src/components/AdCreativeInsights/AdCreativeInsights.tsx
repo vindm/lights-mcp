@@ -1,9 +1,9 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ModelFieldGroupName } from '#/packages/model-fields/types/ModelField';
 import { AdDetails } from '#/src/components/AdCreativeInsights/AdDetails';
 import { AdMetrics } from '#/src/components/AdCreativeInsights/AdMetrics';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import type { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
-import { ModelFieldGroupName } from '#/src/types/ModelField';
 
 export const AdCreativeInsights: React.FC<{
   ad?: AdCreative;

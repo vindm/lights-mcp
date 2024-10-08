@@ -130,7 +130,7 @@ export const SupersidePromo: React.FC = () => {
         </div>
       </Modal>
 
-      <div className='flex flex-col text-[11px] gap-3'>
+      <div className='flex flex-col text-[11px] gap-3 relative'>
         <div className={'rounded-full w-6 h-6 bg-black p-1'}>
           <SupersideLogo className={'w-4 h-4 text-[#5cff85]'} />
         </div>
@@ -149,6 +149,7 @@ export const SupersidePromo: React.FC = () => {
           size={'xs'}
           color={'neutral'}
           flex
+          clickArea
           className='w-fit text-[11px]'
         >
           Request access

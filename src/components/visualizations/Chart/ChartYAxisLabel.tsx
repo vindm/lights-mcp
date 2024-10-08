@@ -1,9 +1,9 @@
 import React from 'react';
+import { ModelField } from '#/packages/model-fields/types/ModelField';
 import { classNames } from '#/packages/ui';
 import { MetricLabelIcon } from '#/src/components/metrics/MetricsList';
 import { ColorScale } from '#/src/components/visualizations/utils';
 import { AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
-import { ModelField } from '#/src/types/ModelField';
 
 export const ChartYAxisLabel: React.FC<{
   type: AxisAssignmentGroup;
@@ -13,6 +13,10 @@ export const ChartYAxisLabel: React.FC<{
   columnColorScale?: ColorScale;
 }> = (props) => {
   const { type, fields, parentWidth = 0, focusedXAxisKey, columnColorScale } = props;
+
+  if (!fields?.length) {
+    return 'No fields';
+  }
 
   const focusedField = fields.find((field) => field.propertyName === focusedXAxisKey);
 
@@ -67,10 +71,10 @@ export const ChartYAxisLabel: React.FC<{
       {labelItems?.length ? (
         <div
           className={classNames(
-            `truncate group-hover/header:w-fit group-hover/header:${type === 0 ? 'ml-2' : 'mr-2'} group-hover/header:opacity-100`
+            `w-full truncate group-hover/header:w-fit group-hover/header:${type === 0 ? 'ml-2' : 'mr-2'} group-hover/header:opacity-100`
           )}
         >
-          <span>
+          <span className={'truncate w-full'}>
             {[
               ...shownItems.reduce<string[]>((acc, field) => [...acc, field.name], []),
               hiddenItems.length ? `and ${hiddenItems.length} more` : ''

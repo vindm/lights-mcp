@@ -8,8 +8,17 @@ import { calculateDynamicWidth } from '#/src/components/visualizations/BarChart/
 
 const Y_AXIS_WIDTH = 55;
 export const useXAxis = (props) => {
-  const { xKey, data, barKeyGroups, width, withLeftYAxis, withRightYAxis, includeThumbnail } =
-    props;
+  const {
+    xKey,
+    data,
+    barKeyGroups,
+    width,
+    withLeftYAxis,
+    withRightYAxis,
+    withBottomAxis,
+    withoutOuterPadding,
+    includeThumbnail
+  } = props;
 
   const firstKey = data?.[0]?.[xKey];
 
@@ -40,10 +49,10 @@ export const useXAxis = (props) => {
     () =>
       scaleBand<string>({
         domain: (data || []).map((d) => (xKey && d[xKey]) || 'None'),
-        paddingOuter: paddingScale(data.length * barKeyGroups.length),
+        paddingOuter: withoutOuterPadding ? 0 : paddingScale(data.length * barKeyGroups.length),
         range: [0, xMax]
       }),
-    [data, xKey, xMax, barKeyGroups.length, paddingScale]
+    [data, xKey, xMax, barKeyGroups.length, paddingScale, withoutOuterPadding]
   );
 
   const xBandwidth = xScale.bandwidth();
@@ -54,7 +63,10 @@ export const useXAxis = (props) => {
       return xScale;
     }
 
-    const xMin = Math.max(0, VERTICAL_TEXT_WIDTH - xScale(firstKey) - xBandwidth / 2 - marginLeft);
+    const xMin = Math.max(
+      0,
+      withBottomAxis ? VERTICAL_TEXT_WIDTH - xScale(firstKey) - xBandwidth / 2 - marginLeft : 0
+    );
     const xMax = calculateDynamicWidth(
       data?.length,
       barKeyGroups.length,

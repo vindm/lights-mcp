@@ -1,0 +1,51 @@
+import { ParentSize } from '@visx/responsive';
+import React from 'react';
+import { ContentItem } from '#/packages/content-items/types/ContentItem';
+import { classNames } from '#/packages/ui';
+import { AdBreakdownChart } from '#/src/components/visualizations/AdBreakdownChart';
+import { useSelectedColumns } from '#/src/components/visualizations/useSelectedColumnsState';
+import { normalizeKey } from '#/src/components/visualizations/utils';
+import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import { ChartType } from '#/src/types/ChartType';
+
+export const ReportPreview: React.FC<{
+  id: ContentItem['id'];
+  height?: number;
+  model: AdBreakdownModel;
+  selectedVisualization?: ChartType;
+}> = (props) => {
+  const { id, model, height = 76.636, selectedVisualization, size } = props;
+  const [selectedColumns] = useSelectedColumns({ model });
+
+  return (
+    <div
+      className={classNames(
+        'flex-0 w-full h-full relative rounded-t overflow-hidden',
+        selectedVisualization === ChartType.GALLERY
+          ? 'p-2 pb-0'
+          : [ChartType.BAR, ChartType.BAR_STACKED].includes(selectedVisualization)
+            ? 'px-1 pt-4'
+            : 'pt-2'
+      )}
+    >
+      <ParentSize>
+        {({ width }) => (
+          <AdBreakdownChart
+            id={`${id}-${normalizeKey(model.modelData.config.breakdown)}`}
+            model={model}
+            width={width}
+            height={height}
+            size={size}
+            disableUI
+            disableScales
+            // isDataEmpty={isEmpty}
+            // disabled={disabled}
+            // isStatic={isStatic}
+            // publicMode={publicMode}
+            selectedColumns={selectedColumns}
+          />
+        )}
+      </ParentSize>
+    </div>
+  );
+};

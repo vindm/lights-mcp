@@ -2,11 +2,12 @@
 
 import { motion } from 'framer-motion';
 import React from 'react';
+import { LoaderProps, normalizeSize } from '#/packages/ui';
 import { Loader } from './Loader';
 import { classNames } from '../../utils/classNames';
 
 export interface LoaderOverlayProps {
-  size?: 'small' | 'medium' | 'large';
+  size?: LoaderProps['size'];
   isLoading?: boolean;
   isInitialLoading?: boolean;
   duration?: number;
@@ -15,15 +16,8 @@ export interface LoaderOverlayProps {
 }
 
 export const LoaderOverlay: React.FC<LoaderOverlayProps> = React.memo((props) => {
-  const {
-    size = 'large',
-    duration = 0.35,
-    delay = 0.35,
-    className,
-    isLoading,
-    isInitialLoading,
-    message
-  } = props;
+  const { duration = 0.35, delay = 0.35, className, isLoading, isInitialLoading, message } = props;
+  const size = normalizeSize(props.size);
 
   const finalDelay = isInitialLoading ? 0 : delay;
 

@@ -1,7 +1,6 @@
 import React from 'react';
 import { SidebarContainer, SidebarDialog, SidebarOverlay } from '#/packages/ui';
 import { NavBackButton } from '#/src/components/Page/Sidebar/BackButton';
-import { SupersidePromo } from './SupersidePromo/SupersidePromo';
 
 export const MobileSidebar: React.FC<{
   from?: string;
@@ -10,7 +9,7 @@ export const MobileSidebar: React.FC<{
   const { from } = props;
 
   return (
-    <SidebarOverlay isDismissable className={'top-16'}>
+    <SidebarOverlay isDismissable className={'top-12'}>
       <SidebarContainer
         wFull
         position={'top'}
@@ -24,10 +23,6 @@ export const MobileSidebar: React.FC<{
               </div>
             ) : null}
             {props.children}
-          </div>
-
-          <div className='mx-6 mb-4 min-h-fit'>
-            <SupersidePromo />
           </div>
         </SidebarDialog>
       </SidebarContainer>

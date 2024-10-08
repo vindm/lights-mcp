@@ -151,6 +151,7 @@ export const Button = React.forwardRef(
           data-tooltip-id={tooltip?.id}
           aria-selected={isActive || false}
           className={classNames(
+            'group/button',
             getButtonBaseClasses({ isDisabled, isStatic, clickArea }),
             getButtonLayoutClasses({ wFull, flex, justify }),
             getButtonSizeClasses({

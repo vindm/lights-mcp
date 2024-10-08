@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
+import { ModelField } from '#/packages/model-fields/types/ModelField';
 import { useSummaryQuery } from '#/src/components/visualizations/AdBreakdownTable/summary/useSummaryQuery';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import { ModelField } from '#/src/types/ModelField';
 import { TableSummary, calcSummary } from './summary/calcSummary';
 
 export const useTableSummary = (props: {

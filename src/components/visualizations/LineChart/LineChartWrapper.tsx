@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useContext } from 'react';
+import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
 import { getMeasurementOptions } from '#/src/components/metrics/utils';
+import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartLayout } from '#/src/components/visualizations/Chart/ChartLayout';
 import { AxesSettings } from '#/src/components/visualizations/Chart/settings/AxisSettings';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
@@ -7,8 +9,7 @@ import { LineChartLayout } from '#/src/components/visualizations/LineChart/LineC
 import { LineChartMeasurementSelect } from '#/src/components/visualizations/LineChart/LineChartMeasurementSelect';
 import { TimeBucketSelect } from '#/src/components/visualizations/LineChart/TimeBucketSelect';
 import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
-import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
-import { useModelFields } from '#/src/hooks/useModelFields';
+import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData/useVisualizationData';
 import { AdBreakdownModel, AdBreakdownSpecsPeriod, TimeBucket } from '#/src/types/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/AdsAccount';
 import { ChartType } from '#/src/types/ChartType';
@@ -24,7 +25,6 @@ export const LineChartWrapper = React.memo(
         timeBucket?: TimeBucket | null;
         onTimeBucketChange: (timeBucket: TimeBucket | null) => void;
         datePeriod: AdBreakdownSpecsPeriod | null;
-        disableUI?: boolean;
       }
   ) => {
     const {
@@ -62,7 +62,9 @@ export const LineChartWrapper = React.memo(
       setSelectedColumns,
       onTimeBucketChange,
       disableUI,
-      datePeriod
+      disableScales,
+      datePeriod,
+      isStatic
     } = props;
 
     const { modelFields, modelFieldsMap } = useModelFields(adsAccountId);
@@ -72,6 +74,7 @@ export const LineChartWrapper = React.memo(
       rows: selectedRows,
       columns: selectedColumns,
       showPlaceholder,
+      disableScales,
       selectedVisualization,
       modelFieldsMap
     });
@@ -80,10 +83,10 @@ export const LineChartWrapper = React.memo(
       <ChartLayout
         width={width}
         height={height}
-        className='overflow-x-auto'
+        className='overflow-x-auto scrollbar'
         selectedChartType={selectedVisualization}
         isLoading={isLoading}
-        isProcessing={isProcessing}
+        isProcessing={isProcessing || showPlaceholder}
         isError={isError}
         isEmpty={isEmpty}
         isEmptyFiltered={isEmptyFiltered}
@@ -111,6 +114,8 @@ export const LineChartWrapper = React.memo(
           </div>
         }
         disableUI={disableUI}
+        disableScales={disableScales}
+        isStatic={isStatic}
       >
         <LineChartLayout
           id={id}

@@ -1,4 +1,4 @@
-import { FieldRenderFormat } from '#/src/types/ModelField';
+import { FieldRenderFormat } from '#/packages/model-fields/types/ModelField';
 import { formatValueShort } from '../formatValueShort';
 
 describe('formatValueShort', () => {

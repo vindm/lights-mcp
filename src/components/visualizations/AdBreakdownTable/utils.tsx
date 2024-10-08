@@ -1,6 +1,6 @@
 import React from 'react';
+import { ModelField } from '#/packages/model-fields/types/ModelField';
 import { MetricCardProps } from '#/src/components/metrics/MetricCard';
-import { ModelField } from '#/src/types/ModelField';
 
 const checkboxSize = 30;
 const defaultCellSize = 150;

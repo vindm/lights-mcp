@@ -1,15 +1,15 @@
 import { scaleOrdinal } from '@visx/scale';
 import React from 'react';
-import { accentColorsRange } from '#/src/components/visualizations/Chart/scale/useColorScale';
-import { useModelFields } from '#/src/hooks/useModelFields';
+import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
+import { FieldRenderFormat } from '#/packages/model-fields/types/ModelField';
+import { getDimensionFields } from '#/packages/model-fields/utils';
 import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/AdsAccount';
-import { FieldRenderFormat } from '#/src/types/ModelField';
 import { formatValueFull } from '#/src/utils/format/formatValueFull';
 import { NUMERIC_FORMATS } from '#/src/utils/format/types';
-import { getDimensionFields } from '#/src/utils/model-fields';
 import { NUMERIC_OPERATOR_MATH_LABELS, STRING_OPERATOR_LABELS } from './constants';
 import { NUMERIC_COMPARISON, STRING_COMPARISON } from './enums';
+import { accentColorsRange } from '../../visualizations/utils';
 
 export const useFilterConditionsLabels = (props: {
   value?: AdBreakdownSpecsFilter;

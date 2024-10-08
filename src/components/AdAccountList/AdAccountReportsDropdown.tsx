@@ -1,16 +1,17 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
+import { useContentItems } from '#/packages/content-items/hooks/useContentItems';
+import { useCreateContentItems } from '#/packages/content-items/hooks/useCreateContentItems';
+import { ContentItem, ContentItemType } from '#/packages/content-items/types/ContentItem';
+import { isFolderContentItem, isRootContentItem } from '#/packages/content-items/utils/type';
+import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
 import { Dropdown, DropdownMenu, IMenuItemsGroup, Skeleton, pluralize } from '#/packages/ui';
 import { LineChartIcon } from '#/src/components/icons/LineChartIcon';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { initModelSpecs } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
-import { useContentItems } from '#/src/hooks/useContentItems';
-import { useModelFields } from '#/src/hooks/useModelFields';
-import { useContentItemsQuery } from '#/src/queries/useContentItemsQuery';
 import { InitialAdBreakdownSpecsConfig } from '#/src/types/AdBreakdownModel';
 import { AdsAccount } from '#/src/types/AdsAccount';
-import { ContentItem } from '#/src/types/ContentItem';
 
 export const AdAccountReportsDropdownSkeleton = () => (
   <Skeleton active size={'2xs'} wFull className={'max-w-[150px] ml-3'} />
@@ -23,7 +24,7 @@ const AdAccountReportsDropdownMenu: React.FC<{
   const [workspace] = useWorkspace();
   const { modelFieldsMap } = useModelFields(adAccount?.id);
   const navigate = useRouter();
-  const { createContentItem, isContentItemCreating } = useContentItems({
+  const { createContentItem, isContentItemCreating } = useCreateContentItems({
     onCreated: (data) => navigate.push('/report/' + data.id)
   });
 
@@ -81,17 +82,17 @@ export const AdAccountReportsDropdown: React.FC<{ adAccount: AdsAccount; isLoadi
   adAccount,
   isLoading
 }) => {
-  const { data: reports, isLoading: isReportsLoading } = useContentItemsQuery(
-    adAccount?.workspaceId
-  );
-
-  const accountReports = reports?.filter(
-    (report) => !report.deletedAt && report.specs?.config?.adsAccountId === adAccount?.id
+  const { contentItems, isContentItemsLoading } = useContentItems();
+  const accountReports = contentItems.filter(
+    (item) =>
+      (item.type === ContentItemType.BREAKDOWN_REPORT ||
+        (!isRootContentItem(item) && !isFolderContentItem(item))) &&
+      item.specs?.config?.adsAccountId === adAccount?.id
   );
 
   const [isDropdownOpened, setDropdownOpened] = useState(false);
 
-  return isLoading || isReportsLoading ? (
+  return isLoading || isContentItemsLoading ? (
     <AdAccountReportsDropdownSkeleton />
   ) : (
     <Dropdown
@@ -104,7 +105,7 @@ export const AdAccountReportsDropdown: React.FC<{ adAccount: AdsAccount; isLoadi
         <span className={'flex gap-x-3 text-xs text-gray-900 font-medium truncate items-center'}>
           <LineChartIcon className='w-4 h-4 text-gray-600 opacity-90' />
           <span className={'truncate'}>
-            {accountReports?.length || 0} {pluralize(accountReports?.length || 0, 'report')}
+            Used in {accountReports?.length || 0} {pluralize(accountReports?.length || 0, 'report')}
           </span>
         </span>
       }

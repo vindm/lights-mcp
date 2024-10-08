@@ -12,7 +12,7 @@ export class BasePage {
   public actionButtonLocator =
     '[data-test-id="action-btn"], [data-test-id="workspace-action-btn"], [data-testid="cd-action-btn"]';
 
-  public pageSidebarLocator = '//*[@data-test-id="page-sidebar"]';
+  public pageSidebarLocator = '[data-test-id="page-sidebar"]';
 
   public loadingSpinner = `//*[text()="${loadingSpinnerValues.Loading}"
     or text()="${loadingSpinnerValues.Creating}"
@@ -30,7 +30,7 @@ export class BasePage {
   public homeButton = '//span[text()="Home"]';
   public settingsAndMembersButton = '//span[text()="Settings & members"]';
   public newReportButton = '//div[text()="New report"]';
-  public userMenuButton = '[data-test-id="user-menu-btn"]';
+  public userMenuButton = this.pageSidebarLocator + ' ' + '[data-test-id="user-menu-btn"]';
   public userMenuSignOutButton = '#check-sign-out';
   public userMenuCreateWorkspaceButton = '#check-create-workspace';
   public workspaceNameField = '#name';
@@ -48,9 +48,18 @@ export class BasePage {
   public facebookLoginPasswordLocator = 'input#pass';
   public facebookLoginButtonLocator = `//*[@id="loginbutton"]`;
 
+  public notificationLocator = `div.Toastify__toast-container`;
+  public closeNotificationButtonLocator = `button.Toastify__close-button`;
+
   // dynamic locators
   async getUiButtonLocator(buttonName: string) {
     return `(//div//*[contains(text(),"${buttonName}")])[last()]`;
+    // todo: replace with something like this
+    return `(//div//*[contains(text(),"${buttonName}")]/ancestor::button)[last()]`;
+  }
+
+  async getUiElementLocator(elementText: string) {
+    return `(//div//*[contains(text(),"${elementText}")])[last()]`;
   }
 
   async getDropdownItemLocatorByName(itemName: string) {

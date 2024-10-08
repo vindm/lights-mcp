@@ -1,8 +1,8 @@
 import React from 'react';
+import { ModelFieldsMap } from '#/packages/model-fields/hooks/useModelFields';
+import { FieldRenderFormat } from '#/packages/model-fields/types/ModelField';
 import { MetricLabel } from '#/src/components/metrics/MetricsList';
-import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
-import { FieldRenderFormat } from '#/src/types/ModelField';
 
 export type IAxisKeyOption = {
   value: string;

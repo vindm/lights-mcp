@@ -1,6 +1,7 @@
 'use client';
 import { usePathname } from 'next/navigation';
 import React, { useContext } from 'react';
+import { classNames } from '#/packages/ui';
 import { NavButton } from '#/src/components/NavButton';
 import { LayoutContext } from '#/src/components/Page/PageLayout/PageLayout';
 
@@ -51,15 +52,19 @@ export default function MenuItem(props: {
       <NavButton
         size={'sm'}
         color={'neutral'}
-        weight={'ghost'}
+        weight={'inline'}
         isActive={current}
         noBorder
         wFull
         to={withFrom ? `${href}?from=${pathname}` : href}
         icon={icon}
         onClick={() => setSidebarOpen(false)}
+        className={classNames(
+          'text-left flex flex-1 pl-2 group-hover:pr-16 py-1.5',
+          !current && 'hover:bg-black/5'
+        )}
       >
-        <div className={'flex flex-1 justify-between items-center truncate gap-2'}>
+        <div className={'flex flex-1 justify-between items-center truncate gap-2 pr-2'}>
           <span className={'truncate text-sm font-medium'}>{name}</span>
           {badge}
         </div>

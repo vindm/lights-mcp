@@ -1,4 +1,5 @@
 import React from 'react';
+import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
 import { getMeasurementOptions } from '#/src/components/metrics/utils';
 import { BarChartLayout } from '#/src/components/visualizations/BarChart/BarChartLayout';
 import { MeasurementsSelect } from '#/src/components/visualizations/BarChart/MeasurementsSelect';
@@ -6,8 +7,7 @@ import { ChartLayout } from '#/src/components/visualizations/Chart/ChartLayout';
 import { AxesSettings } from '#/src/components/visualizations/Chart/settings/AxisSettings';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
-import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
-import { useModelFields } from '#/src/hooks/useModelFields';
+import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData/useVisualizationData';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 
@@ -50,7 +50,9 @@ export const BarChartWrapper = React.memo(
       selectedVisualization,
       openData,
       openMedia,
-      disableUI
+      isStatic,
+      disableUI,
+      disableScales
     } = props;
 
     const { modelFields, modelFieldsMap } = useModelFields(adsAccountId);
@@ -61,6 +63,7 @@ export const BarChartWrapper = React.memo(
       rows: selectedRows,
       columns: selectedColumns,
       showPlaceholder,
+      disableScales,
       selectedVisualization,
       modelFieldsMap
     });
@@ -72,7 +75,7 @@ export const BarChartWrapper = React.memo(
         className='flex overflow-x-hidden overflow-y-hidden'
         selectedChartType={selectedVisualization}
         isLoading={isLoading}
-        isProcessing={isProcessing}
+        isProcessing={isProcessing || showPlaceholder}
         isError={isError}
         isEmpty={isEmpty}
         isEmptyFiltered={isEmptyFiltered}
@@ -97,7 +100,9 @@ export const BarChartWrapper = React.memo(
             onChange={setSelectedColumns}
           />
         }
+        isStatic={isStatic}
         disableUI={disableUI}
+        disableScales={disableScales}
       >
         <BarChartLayout
           id={id}

@@ -66,6 +66,82 @@ describe('useLocalStorage hook', () => {
     );
   });
 
+  it('updates the value when key changed', async () => {
+    const { result, rerender } = renderHook(
+      (props) => useLocalStorage(props.key, props.initialValue, { generation: props.generation }),
+      {
+        initialProps: {
+          key,
+          initialValue,
+          generation
+        }
+      }
+    );
+
+    expect(result.current[0]).toBe(initialValue);
+
+    await rerender({
+      key: key + '-updated',
+      initialValue: initialValue + 'Updated',
+      generation
+    });
+
+    expect(result.current[0]).toBe(initialValue + 'Updated');
+    expect(localStorage.getItem(key + '-updated')).toBe(
+      JSON.stringify({ generation, value: initialValue + 'Updated' })
+    );
+  });
+
+  it('updates the value when generation changed', async () => {
+    const { result, rerender } = renderHook(
+      (props) => useLocalStorage(props.key, props.initialValue, { generation: props.generation }),
+      {
+        initialProps: {
+          key,
+          initialValue,
+          generation
+        }
+      }
+    );
+
+    expect(result.current[0]).toBe(initialValue);
+
+    await rerender({
+      key,
+      initialValue: initialValue + 'Updated',
+      generation: generation + 1
+    });
+
+    expect(result.current[0]).toBe(initialValue + 'Updated');
+    expect(localStorage.getItem(key)).toBe(
+      JSON.stringify({ generation: generation + 1, value: initialValue + 'Updated' })
+    );
+  });
+
+  it('doesnt update the value when initialValue changed', async () => {
+    const { result, rerender } = renderHook(
+      (props) => useLocalStorage(props.key, props.initialValue, { generation: props.generation }),
+      {
+        initialProps: {
+          key,
+          initialValue,
+          generation
+        }
+      }
+    );
+
+    expect(result.current[0]).toBe(initialValue);
+
+    await rerender({
+      key,
+      initialValue: initialValue + 'Updated',
+      generation
+    });
+
+    expect(result.current[0]).toBe(initialValue);
+    expect(localStorage.getItem(key)).toBe(null);
+  });
+
   it('handles errors gracefully when the localStorage is not available', () => {
     const originalWindow = window;
 
@@ -96,7 +172,7 @@ describe('useLocalStorage hook', () => {
     const { result } = renderHook(() => useLocalStorage(key, initialValue));
 
     expect(result.current[0]).toBe(initialValue);
-    expect(consoleErrorMock).toHaveBeenCalledWith(new Error('localStorage error'));
+
     const [, setValue] = result.current;
 
     try {

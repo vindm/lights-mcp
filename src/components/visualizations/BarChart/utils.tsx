@@ -1,4 +1,4 @@
-import { ModelFieldsMap } from '#/src/hooks/useModelFields';
+import { ModelFieldsMap } from '#/packages/model-fields/hooks/useModelFields';
 import { AxisConfig, YAxisConfig } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { formatValueShort } from '#/src/utils/format/formatValueShort';

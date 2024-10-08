@@ -122,10 +122,12 @@ test.describe(`${specName}`, () => {
   });
 
   test(`${UserShouldBeAbleToInviteANewUserToWorkspaceResendInvitationAndRemoveUserFromIt}`, async () => {
-    Logger.log(`Start test: ${UserShouldBeAbleToInviteANewUserToWorkspaceResendInvitationAndRemoveUserFromIt}`);
+    Logger.log(
+      `Start test: ${UserShouldBeAbleToInviteANewUserToWorkspaceResendInvitationAndRemoveUserFromIt}`
+    );
     const newInviteUser = await BaseSteps.createUser('newInviteuser');
     await loginSteps.fillLoginForm(mainInviteUser.userEmail, mainInviteUser.userPassword);
-    await loginSteps.clickOnUIButton(buttons.SignIn);
+    await loginSteps.clickOnSignInButton();
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
@@ -149,7 +151,7 @@ test.describe(`${specName}`, () => {
     );
     // when email is opened it is also deleted by script
     // so if resend invitation works fine, 'invitationURL' will be rewritten with correct url
-    // but if not, 'invitationURL' will be just an empty string 
+    // but if not, 'invitationURL' will be just an empty string
     invitationURL = await settingsAndMembersSteps.getAcceptInviteLinkFromEmail(
       newInviteUser.userEmail
     );
@@ -170,14 +172,14 @@ test.describe(`${specName}`, () => {
     await signUpSteps.userMenuShouldHaveText(mainInviteUser.userWebsite);
     await signUpSteps.signOut();
     await loginSteps.fillLoginForm(newInviteUser.userEmail, newInviteUser.userPassword);
-    await loginSteps.clickOnUIButton(buttons.SignIn);
+    await loginSteps.clickOnSignInButton();
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await signUpSteps.userMenuShouldHaveText(mainInviteUser.userWebsite);
     await signUpSteps.signOut();
     await loginSteps.fillLoginForm(mainInviteUser.userEmail, mainInviteUser.userPassword);
-    await loginSteps.clickOnUIButton(buttons.SignIn);
+    await loginSteps.clickOnSignInButton();
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
@@ -191,7 +193,9 @@ test.describe(`${specName}`, () => {
     await settingsAndMembersSteps.clickOnUIButton(buttons.RemoveUser);
     await settingsAndMembersSteps.clickOnUIButton(buttons.Delete);
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(newInviteUser.userEmail, false);
-    Logger.log(`End test: ${UserShouldBeAbleToInviteANewUserToWorkspaceResendInvitationAndRemoveUserFromIt}`);
+    Logger.log(
+      `End test: ${UserShouldBeAbleToInviteANewUserToWorkspaceResendInvitationAndRemoveUserFromIt}`
+    );
   });
 
   test(`${UserWithoutWorkspaceShouldBeAbleToAcceptInvitationToANewWorkspaceByEmailAndLeaveIt}`, async () => {
@@ -199,7 +203,7 @@ test.describe(`${specName}`, () => {
       `Start test: ${UserWithoutWorkspaceShouldBeAbleToAcceptInvitationToANewWorkspaceByEmailAndLeaveIt}`
     );
     await loginSteps.fillLoginForm(mainInviteUser.userEmail, mainInviteUser.userPassword);
-    await loginSteps.clickOnUIButton(buttons.SignIn);
+    await loginSteps.clickOnSignInButton();
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
@@ -221,7 +225,7 @@ test.describe(`${specName}`, () => {
       inviteUserWithoutWorkspace.userEmail,
       inviteUserWithoutWorkspace.userPassword
     );
-    await loginSteps.clickOnUIButton(buttons.SignIn);
+    await loginSteps.clickOnSignInButton();
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
@@ -290,7 +294,7 @@ test.describe(`${specName}`, () => {
       `Start test: ${UserWithWorkspaceShouldBeAbleToAcceptInvitationToANewWorkspaceByEmailAndLeaveIt}`
     );
     await loginSteps.fillLoginForm(mainInviteUser.userEmail, mainInviteUser.userPassword);
-    await loginSteps.clickOnUIButton(buttons.SignIn);
+    await loginSteps.clickOnSignInButton();
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
@@ -312,7 +316,7 @@ test.describe(`${specName}`, () => {
       inviteUserWithWorkspace.userEmail,
       inviteUserWithWorkspace.userPassword
     );
-    await loginSteps.clickOnUIButton(buttons.SignIn);
+    await loginSteps.clickOnSignInButton();
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
@@ -388,7 +392,7 @@ test.describe(`${specName}`, () => {
       `Start test: ${UserWithWorkspaceShouldBeAbleToAcceptInvitationToANewWorkspaceFromWorkspacesSelectorAndLeaveIt}`
     );
     await loginSteps.fillLoginForm(mainInviteUser.userEmail, mainInviteUser.userPassword);
-    await loginSteps.clickOnUIButton(buttons.SignIn);
+    await loginSteps.clickOnSignInButton();
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
@@ -407,7 +411,7 @@ test.describe(`${specName}`, () => {
       inviteUserWithWorkspace.userEmail,
       inviteUserWithWorkspace.userPassword
     );
-    await loginSteps.clickOnUIButton(buttons.SignIn);
+    await loginSteps.clickOnSignInButton();
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.invitationMessageShouldBeDisplayed(
       messages.inviteFrom,
@@ -489,7 +493,7 @@ test.describe(`${specName}`, () => {
       `Start test: ${UserWithWorkspaceShouldBeAbleToAcceptInvitationToANewWorkspaceFromWorkspacesPageAndLeaveIt}`
     );
     await loginSteps.fillLoginForm(mainInviteUser.userEmail, mainInviteUser.userPassword);
-    await loginSteps.clickOnUIButton(buttons.SignIn);
+    await loginSteps.clickOnSignInButton();
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
@@ -508,7 +512,7 @@ test.describe(`${specName}`, () => {
       inviteUserWithWorkspace.userEmail,
       inviteUserWithWorkspace.userPassword
     );
-    await loginSteps.clickOnUIButton(buttons.SignIn);
+    await loginSteps.clickOnSignInButton();
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.invitationMessageShouldBeDisplayed(
       messages.inviteFrom,

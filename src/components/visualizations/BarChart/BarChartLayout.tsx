@@ -1,13 +1,14 @@
 import { scaleBand } from '@visx/scale';
-import React, { useMemo } from 'react';
+import React, { useContext, useMemo } from 'react';
 import { BarChartContent } from '#/src/components/visualizations/BarChart/BarChartContent';
 import { useBottomBarLayout } from '#/src/components/visualizations/BarChart/useBottomBarLayout';
 import { usePlaceholder } from '#/src/components/visualizations/BarChart/usePlaceholder';
 import { getKeyGroups, getKeysBySide } from '#/src/components/visualizations/BarChart/utils';
+import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { createYScale } from '#/src/components/visualizations/Chart/scale/createYScale';
 import { useXAxis } from '#/src/components/visualizations/Chart/scale/useXAxis';
 import { AnyYScale, ChartProps } from '#/src/components/visualizations/Chart/types';
-import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData';
+import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData/useVisualizationData';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { Breakdown } from '#/src/types/Breakdown';
@@ -51,6 +52,8 @@ export const BarChartLayout = React.memo(
       openMedia
     } = props;
 
+    const { disableScales } = useContext(ChartContext);
+
     const xKey = (xAxisColumns?.[0] || loadedBreakdown) as Breakdown;
 
     const placeholder = usePlaceholder({
@@ -82,14 +85,13 @@ export const BarChartLayout = React.memo(
       [yAxesSettings]
     );
 
-    const withLeftYAxis = Boolean(leftAxisConfigs[0]?.keys?.length);
-    const withRightYAxis = Boolean(rightAxisConfigs[0]?.keys?.length);
+    const withLeftYAxis = Boolean(!disableScales && leftAxisConfigs[0]?.keys?.length);
+    const withRightYAxis = Boolean(!disableScales && rightAxisConfigs[0]?.keys?.length);
 
     const {
       xMax,
-      hasScroll,
       xBandwidth,
-      offset,
+      offset: xAxisOffset,
       margin: xAxisMargin,
       xScale,
       isVertical
@@ -100,10 +102,11 @@ export const BarChartLayout = React.memo(
       width,
       withLeftYAxis,
       withRightYAxis,
-      includeThumbnail
+      includeThumbnail,
+      withoutOuterPadding: Boolean(disableScales)
     });
 
-    const { barSize, scrollBarSize } = useBottomBarLayout({
+    const { barSize } = useBottomBarLayout({
       xBandwidth,
       isVertical,
       hasImage: showPlaceholder || includeThumbnail,
@@ -111,18 +114,25 @@ export const BarChartLayout = React.memo(
       hasSubTitle:
         showPlaceholder ||
         (loadedBreakdown !== null &&
-          ![Breakdown.AD_ID, Breakdown.CREATIVE_ID].includes(loadedBreakdown)),
-      hasScroll
+          ![Breakdown.AD_ID, Breakdown.CREATIVE_ID].includes(loadedBreakdown))
     });
 
     const margin = useMemo(
       () => ({
-        top: withLeftYAxis || withRightYAxis ? 54 : 42,
-        left: xAxisMargin.left,
-        right: xAxisMargin.right,
-        bottom: barSize
+        ...xAxisMargin,
+        top: disableScales ? 0 : 46,
+        bottom: disableScales ? 0 : barSize
       }),
-      [withLeftYAxis, withRightYAxis, xAxisMargin, xAxisMargin, barSize]
+      [xAxisMargin, barSize]
+    );
+
+    const offset = useMemo(
+      () => ({
+        ...xAxisOffset,
+        top: 40,
+        bottom: 0
+      }),
+      [xAxisOffset]
     );
 
     const xSeriesScale = useMemo(
@@ -144,7 +154,8 @@ export const BarChartLayout = React.memo(
       [data, xKey, withLeftYAxis]
     );
 
-    const yMax = height - margin.top - margin.bottom;
+    const yMin = offset.top;
+    const yMax = height - margin.top - margin.bottom + offset.top + offset.bottom;
 
     const yScale = useMemo<Record<string, AnyYScale>>(
       () =>
@@ -160,6 +171,7 @@ export const BarChartLayout = React.memo(
             keys,
             data,
             yMax,
+            yMin,
             seriesKey: k,
             calcTotal: stacked
           });
@@ -169,7 +181,7 @@ export const BarChartLayout = React.memo(
             [k]: scale
           };
         }, {}),
-      [keys, stacked, data, yMax, yAxesSettings]
+      [keys, data, yMin, yMax, stacked, yAxesSettings]
     );
 
     return (
@@ -196,7 +208,6 @@ export const BarChartLayout = React.memo(
         keys={keys}
         xSeriesScale={xSeriesScale}
         xBottomNumTicks={xBottomNumTicks}
-        scrollBarSize={scrollBarSize}
         colorScale={colorScale}
         xColorScale={xColorScale}
         openData={openData}

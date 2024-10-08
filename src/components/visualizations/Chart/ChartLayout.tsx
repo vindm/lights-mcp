@@ -1,5 +1,5 @@
 'use client';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { LoaderOverlay, Skeleton, classNames } from '#/packages/ui';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartLayoutSettingButtons } from '#/src/components/visualizations/Chart/ChartLayoutSettingButtons';
@@ -16,6 +16,7 @@ import { Failed, FilteredOut, NoColumnsSelected, NoRowsSelected } from './EmptyC
 export interface ChartLayoutProps extends React.ComponentProps<'div'> {
   width?: number;
   height?: number;
+  size?: 'sm' | 'md' | 'lg';
   noRows: boolean;
   noColumns: boolean;
   chartOptions?: React.ReactNode | React.ReactNode[];
@@ -39,6 +40,9 @@ export interface ChartLayoutProps extends React.ComponentProps<'div'> {
   settingsModel?: AdBreakdownChartSettingsModel;
   settingsComponent?: React.FC<{ settingsModel: AdBreakdownChartSettingsModel }>;
   disableUI?: boolean;
+  disableScales?: boolean;
+  isStatic?: boolean;
+  isWidget?: boolean;
 }
 
 export const ChartLayout: React.FC<ChartLayoutProps> = (props) => {
@@ -66,8 +70,12 @@ export const ChartLayout: React.FC<ChartLayoutProps> = (props) => {
     isDataEmpty,
     isDataSyncCompleted,
     dataSyncPercentage,
-    isInitialLoading = !width,
-    disableUI,
+    isInitialLoading = !(width > 0),
+    disableScales,
+    disableUI = disableScales,
+    isWidget = false,
+    isStatic = isWidget,
+    size = disableScales ? 'xs' : isWidget ? 'sm' : 'md',
     className,
     children,
     ...rest
@@ -100,17 +108,35 @@ export const ChartLayout: React.FC<ChartLayoutProps> = (props) => {
     (isLoading || isProcessing) && !isImporting && !(isEmpty || isEmptyFiltered || showStatusMsg);
   const showInitialLoader = isInitialLoading || (isImporting && !isImportAnimationReady);
 
-  const [disableToolTip, setDisableToolTip] = useState(false);
+  const [disableToolTip, setDisableToolTip] = useState(isStatic);
   const contextValue = useMemo(
     () => ({
+      size,
+      isStatic,
+      isWidget,
       adsAccountId,
+      disableScales,
       currency: adsAccount?.currency,
       selectedChartType,
       disableToolTip,
       setDisableToolTip
     }),
-    [adsAccountId, adsAccount?.currency, selectedChartType, disableToolTip, setDisableToolTip]
+    [
+      size,
+      isStatic,
+      isWidget,
+      disableScales,
+      adsAccountId,
+      adsAccount?.currency,
+      selectedChartType,
+      disableToolTip,
+      setDisableToolTip
+    ]
   );
+
+  useEffect(() => {
+    setDisableToolTip(isStatic);
+  }, [isStatic]);
 
   return (
     <ChartContext.Provider value={contextValue}>
@@ -132,37 +158,48 @@ export const ChartLayout: React.FC<ChartLayoutProps> = (props) => {
             className={classNames('relative', className)}
             style={{
               height: height ? `${height}px` : 'auto',
-              width: width ? `${width}px` : 'auto',
+              width: width > 0 ? `${width}px` : '100%',
               ...style
             }}
           >
             {isImporting && !isDataLoading ? (
-              <ChartNotReady percentage={dataSyncPercentage} onReady={setIsImportAnimationReady} />
+              <ChartNotReady
+                size={size}
+                percentage={dataSyncPercentage}
+                onReady={setIsImportAnimationReady}
+              />
             ) : isDataError ? (
-              <Failed />
+              <Failed size={size} />
             ) : noResults ? (
-              <FilteredOut />
+              <FilteredOut size={size} />
             ) : noColumns ? (
-              <NoColumnsSelected />
+              <NoColumnsSelected size={size} />
             ) : noRows ? (
-              <NoRowsSelected />
+              <NoRowsSelected size={size} />
             ) : showInitialLoader ? null : (
               children
             )}
 
-            <LoaderOverlay isLoading={showLoader} isInitialLoading={showInitialLoader} />
+            <LoaderOverlay
+              size={'xs'}
+              isLoading={showLoader}
+              isInitialLoading={showInitialLoader}
+              className={disableScales ? '!bg-transparent' : ''}
+            />
           </div>
 
-          <ChartLayoutSettings
-            view={view}
-            setView={setView}
-            columnColorScale={columnColorScale}
-            rowColorScale={rowColorScale}
-            settingsModel={settingsModel}
-            settingsComponent={settingsComponent}
-            selectedChartType={selectedChartType}
-            setChartType={setChartType}
-          />
+          {isWidget || disableScales ? null : (
+            <ChartLayoutSettings
+              view={view}
+              setView={setView}
+              columnColorScale={columnColorScale}
+              rowColorScale={rowColorScale}
+              settingsModel={settingsModel}
+              settingsComponent={settingsComponent}
+              selectedChartType={selectedChartType}
+              setChartType={setChartType}
+            />
+          )}
         </div>
       </div>
     </ChartContext.Provider>

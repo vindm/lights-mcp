@@ -1,5 +1,7 @@
 'use client';
 import React, { useMemo } from 'react';
+import { ContentItem } from '#/packages/content-items/types/ContentItem';
+import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
 import {
   SidebarBody,
   SidebarCloseButton,
@@ -17,14 +19,12 @@ import { BreakdownSelect } from '#/src/components/filters/BreakdownSelect';
 import DateRangeFilter from '#/src/components/filters/DataRangeFilter/DateRangeFilter';
 import { AD_ID_BY_PLATFORM } from '#/src/constants/Platform';
 import { useAdDetailedBreakdownModel } from '#/src/hooks/useAdDetailedBreakdownModel';
-import { useModelFields } from '#/src/hooks/useModelFields';
 import {
   AdBreakdownModel,
   AdBreakdownSpecs,
   AdBreakdownSpecsPeriod
 } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
-import { ContentItem } from '#/src/types/ContentItem';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { createPeriod } from '#/src/utils/date/createPeriod';
 import { AdBreakdownReport } from './AdBreakdownReport';
@@ -57,16 +57,23 @@ export default function AdBreakdownReportSidebar(props: AdBreakdownSidbarProps) 
 export const AdBreakdownReportSidebarContainer = (props: AdBreakdownSidbarProps) => {
   const { id, data, model, closeModal, disabled, maxWidth } = props;
 
-  const { width, isResizing, handleHandlerMouseDown } = useResizableElement({
+  const {
+    ref,
+    handlerRef,
+    value: width,
+    isResizing,
+    handleHandlerPointerDown
+  } = useResizableElement({
+    direction: 'left',
     generation: 2,
-    minWidth: 300,
-    defaultWidth: maxWidth * 0.9,
-    maxWidth,
+    minValue: 300,
+    defaultValue: maxWidth * 0.9,
+    maxValue: maxWidth,
     storageKey: maxWidth > 600 ? 'breakdown-sidebar-width' : ''
   });
 
   return (
-    <SidebarContainer width={`${width}px`} position={'right'}>
+    <SidebarContainer ref={ref} width={`${width}px`} position={'right'}>
       <SidebarDialog>
         {data ? (
           <>
@@ -76,24 +83,30 @@ export const AdBreakdownReportSidebarContainer = (props: AdBreakdownSidbarProps)
               disabled={disabled}
               model={model}
               isResizing={isResizing}
-              width={width}
               onClose={closeModal}
             />
-            <SidebarResizeHandler isResizing={isResizing} onResize={handleHandlerMouseDown} />
+            <SidebarResizeHandler
+              ref={handlerRef}
+              isResizing={isResizing}
+              onPointerDown={handleHandlerPointerDown}
+            />
           </>
         ) : null}
       </SidebarDialog>
     </SidebarContainer>
   );
 };
-const AdBreakdownReportSidebarBody = (props: {
-  id: ContentItem['id'];
-  data: any[];
-  model: AdBreakdownModel;
-  disabled?: boolean;
-  width: number;
-  onClose?(): void;
-}) => {
+const AdBreakdownReportSidebarBody = React.forwardRef<
+  HTMLDivElement,
+  {
+    id: ContentItem['id'];
+    data: any[];
+    model: AdBreakdownModel;
+    disabled?: boolean;
+    width: number;
+    onClose?(): void;
+  }
+>((props, ref) => {
   const { id, disabled, data, model, onClose } = props;
 
   const { adsAccount, modelData } = model;
@@ -125,7 +138,7 @@ const AdBreakdownReportSidebarBody = (props: {
         <SidebarCloseButton onPress={onClose} />
       </SidebarHeader>
 
-      <SidebarBody>
+      <SidebarBody ref={ref}>
         <div className='mt-4 flex items-start gap-2'>
           <DateRangeFilter
             size={'xs'}
@@ -171,4 +184,4 @@ const AdBreakdownReportSidebarBody = (props: {
       </SidebarBody>
     </>
   );
-};
+});

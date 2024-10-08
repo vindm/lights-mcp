@@ -85,7 +85,7 @@ test.describe('Reports Tests', () => {
       devDefineDimensionUser.userEmail,
       devDefineDimensionUser.userPassword
     );
-    await loginSteps.clickOnUIButton(buttons.SignIn);
+    await loginSteps.clickOnSignInButton();
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
@@ -120,7 +120,7 @@ test.describe('Reports Tests', () => {
       devExtractDimensionUser.userEmail,
       devExtractDimensionUser.userPassword
     );
-    await loginSteps.clickOnUIButton(buttons.SignIn);
+    await loginSteps.clickOnSignInButton();
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);

@@ -1,4 +1,7 @@
 import React, { useMemo } from 'react';
+import { useGroupedMeasurementModelFields } from '#/packages/model-fields/hooks/useGroupedMeasurementModelFields';
+import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
+import { ModelField, ModelFieldGroupName } from '#/packages/model-fields/types/ModelField';
 import { buildItem } from '#/src/components/AdCreativeInsights/AdDetails';
 import { generatePlaceholderItemsGroup } from '#/src/components/AdCreativeInsights/generatePlaceholderItemsGroup';
 import { InsightsMetricsList } from '#/src/components/AdCreativeInsights/InsightsMetricsList';
@@ -9,14 +12,11 @@ import {
   STRING_COMPARISON
 } from '#/src/components/filters/AdBreakdownFilter/enums';
 import { createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
-import { useGroupedMeasurementModelFields } from '#/src/hooks/ModelField/useGroupedMeasurementModelFields';
-import { useModelFields } from '#/src/hooks/useModelFields';
 import { useSimpleAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { AdCreative } from '#/src/types/AdCreative';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
-import { ModelField, ModelFieldGroupName } from '#/src/types/ModelField';
 import { customSort } from '#/src/utils/custom-sort';
 
 export const AdMetrics: React.FC<{

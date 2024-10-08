@@ -7,7 +7,7 @@ import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBre
 import { AxisAssignment, TimeBucket } from '#/src/types/AdBreakdownModel';
 import { createPeriodFromRangeType } from '#/src/utils/date/createPeriodFromRangeType';
 import { getRangeTypeByTimeBucket } from '#/src/utils/date/getTimeBucketByRangeType';
-import { useVisualizationData } from '../useVisualizationData';
+import { useVisualizationData } from '../useVisualizationData/useVisualizationData';
 
 export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked?: boolean }) => {
   const {
@@ -24,11 +24,12 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     isDataEmpty,
     isDataError,
     isDataLoading,
-    isDataSyncCompleted,
-    dataSyncPercentage,
     selectedColumns: initialSelectedColumns,
     setSelectedColumns,
-    disableUI
+    disableUI,
+    disableScales,
+    disabled,
+    isStatic
   } = props;
 
   const {
@@ -38,6 +39,8 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     isError,
     isEmpty,
     isEmptyFiltered,
+    isDataSyncCompleted,
+    dataSyncPercentage,
     showPlaceholder,
     loadedBreakdown,
     includeThumbnail,
@@ -54,6 +57,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     publicMode: Boolean(publicMode),
     data: initialData,
     isDataLoading: isDataLoading,
+    enabled: !disabled,
     disabled: !isDataLoading && (isDataEmpty || isDataError),
     selectedColumns: initialSelectedColumns
   });
@@ -141,7 +145,9 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
       openData={openData}
       onTimeBucketChange={handleTimeBucketChange}
       disableUI={disableUI}
+      disableScales={disableScales}
       datePeriod={datePeriod}
+      isStatic={isStatic}
     />
   );
 };

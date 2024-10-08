@@ -1,10 +1,10 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
+import { ModelField } from '#/packages/model-fields/types/ModelField';
 import httpClient from '#/src/api/backendHttpClient';
 import { compileRequestParams } from '#/src/hooks/AdBreakdownModel/utils/compileRequestParams';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
-import { ModelField } from '#/src/types/ModelField';
 
 export interface FieldSummary {
   avg: number;

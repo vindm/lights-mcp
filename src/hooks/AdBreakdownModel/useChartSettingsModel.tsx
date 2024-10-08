@@ -1,9 +1,9 @@
 import { useCallback, useMemo } from 'react';
+import { ModelFieldsMap } from '#/packages/model-fields/hooks/useModelFields';
 import { VisualizationConfig, visualizationsConfig } from '#/src/config/visualizationsConfig';
 import { getVisualizationAxisColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/getVisualizationAxisColumns';
 import { buildVisualizationConfig } from '#/src/hooks/AdBreakdownModel/visualization/config/buildVisualizationConfig';
 import { createAxisKeyOptions } from '#/src/hooks/AdBreakdownModel/visualization/config/createAxisKeyOptions';
-import { ModelFieldsMap } from '#/src/hooks/useModelFields';
 import {
   AdBreakdownChartSettingsModel,
   AxisConfig

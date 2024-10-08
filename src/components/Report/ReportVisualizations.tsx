@@ -1,16 +1,12 @@
 import React from 'react';
+import { AdBreakdownChart } from '#/src/components/visualizations/AdBreakdownChart';
 import { AdBreakdownTable } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTable';
-import { BarChart } from '#/src/components/visualizations/BarChart/BarChart';
-import { BarChartStacked } from '#/src/components/visualizations/BarChart/BarChartStacked';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
-import { GalleryChart } from '#/src/components/visualizations/GalleryChart/GalleryChart';
-import { LineChart } from '#/src/components/visualizations/LineChart/LineChart';
-import { LineChartStacked } from '#/src/components/visualizations/LineChart/LineChartStacked';
 import { useSelectedColumns } from '#/src/components/visualizations/useSelectedColumnsState';
 import { useTableData } from '#/src/components/visualizations/useTableData';
 import { normalizeKey } from '#/src/components/visualizations/utils';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
+
 export interface ReportVisualizationsProps {
   id: string;
   model: AdBreakdownModel;
@@ -24,9 +20,11 @@ export interface ReportVisualizationsProps {
   disableUI?: boolean;
 }
 
-export interface AdBreakdownVisualizationProps extends ChartProps {
+export interface AdBreakdownVisualizationProps extends Omit<ChartProps, 'disableUI'> {
   model: AdBreakdownModel;
   disableUI?: boolean;
+  disabled?: boolean;
+  isWidget?: boolean;
 }
 
 export const ReportVisualizations: React.FC<ReportVisualizationsProps> = (props) => {
@@ -50,10 +48,10 @@ export const ReportVisualizations: React.FC<ReportVisualizationsProps> = (props)
 
   const [selectedColumns, setSelectedColumns] = useSelectedColumns({ model });
 
-  const isEmpty = !data?.result?.length;
+  const isEmpty = !data?.result?.length && !disabled;
 
   const adBreakdownVisualizationComponent = (props?: Partial<AdBreakdownVisualizationProps>) => (
-    <AdBreakdownVisualization
+    <AdBreakdownChart
       id={`${id}-${normalizeKey(model.modelData.config.breakdown)}`}
       model={model}
       data={data}
@@ -62,8 +60,6 @@ export const ReportVisualizations: React.FC<ReportVisualizationsProps> = (props)
       isDataEmpty={isEmpty}
       isDataError={isError}
       isDataLoading={isLoading}
-      isDataSyncCompleted={data?.completed}
-      dataSyncPercentage={data?.percentage}
       selectedColumns={selectedColumns}
       setSelectedColumns={setSelectedColumns}
       publicMode={disabled}
@@ -102,26 +98,4 @@ export const ReportVisualizations: React.FC<ReportVisualizationsProps> = (props)
       </div>
     </div>
   );
-};
-
-const visualizationByType: Record<ChartType, any> = {
-  [ChartType.BAR]: BarChart,
-  [ChartType.BAR_STACKED]: BarChartStacked,
-  [ChartType.LINE]: LineChart,
-  [ChartType.LINE_STACKED]: LineChartStacked,
-  [ChartType.GALLERY]: GalleryChart,
-  [ChartType.TABLE]: undefined
-};
-
-const AdBreakdownVisualization: React.FC<AdBreakdownVisualizationProps> = (props) => {
-  const modelValue = props.model.modelData;
-  const selectedVisualization = modelValue.config?.selectedVisualization;
-
-  const Component = visualizationByType[selectedVisualization];
-
-  if (!Component) {
-    return null;
-  }
-
-  return <Component {...props} />;
 };

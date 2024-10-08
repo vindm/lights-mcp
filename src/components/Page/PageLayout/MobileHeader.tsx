@@ -3,7 +3,7 @@ import React from 'react';
 import { DialogTrigger } from 'react-aria-components';
 import { Button, classNames, useScrollDirection } from '#/packages/ui';
 import { MobileSidebar } from '#/src/components/Page/Sidebar/MobileSidebar';
-import { Logo } from '../Logo/Logo';
+import WorkspaceDropdown from '../../workspace/WorkspaceDropdown';
 
 export const MobileHeader = (props) => {
   const { mobileSidebar, sidebarOpen, setSidebarOpen, from } = props;
@@ -14,12 +14,12 @@ export const MobileHeader = (props) => {
       className={classNames(
         'lg:hidden sticky z-40 transition-all',
         scrollDirection === 'down' ? '-top-24' : 'top-0',
-        'flex h-16 mb-1 px-4 gap-x-4 shrink-0 items-center',
+        'flex h-12 mb-1 px-2 gap-x-4 shrink-0 items-center',
         'bg-neutral-1'
       )}
     >
-      <div className='relative flex flex-1'>
-        <Logo width={32} disableBy withLink />
+      <div className='relative flex flex-1 w-fit'>
+        <WorkspaceDropdown className='w-fit' buttonClassName='w-fit' />
       </div>
 
       <div className={'flex justify-end'}>
@@ -33,7 +33,7 @@ export const MobileHeader = (props) => {
             type='button'
             className='p-1 text-gray-700 lg:hidden'
           >
-            <span className='sr-only'>Open sidebar </span>
+            <span className='sr-only'>Open sidebar</span>
             <Bars3Icon className='h-6 w-6' aria-hidden='true' />
           </Button>
 

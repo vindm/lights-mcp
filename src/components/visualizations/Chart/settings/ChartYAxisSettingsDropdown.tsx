@@ -33,6 +33,10 @@ export const ChartYAxisSettingsDropdown = React.memo(
       []
     );
 
+    if (!settingsModel) {
+      return props.label;
+    }
+
     return (
       <Dropdown
         size={'xs'}
@@ -41,11 +45,15 @@ export const ChartYAxisSettingsDropdown = React.memo(
         weight={'ghost'}
         width={'250px'}
         placement={type === 1 ? 'left top' : 'right top'}
-        tip={{
-          content: 'Axis settings',
-          positionStrategy: 'fixed',
-          place: type === 0 ? 'right' : 'left'
-        }}
+        tip={
+          rest.isStatic
+            ? undefined
+            : {
+                content: 'Axis settings',
+                positionStrategy: 'fixed',
+                place: type === 0 ? 'right' : 'left'
+              }
+        }
         {...rest}
         onOpenChange={(isOpen) => {
           setDisableToolTip(isOpen);
@@ -56,7 +64,7 @@ export const ChartYAxisSettingsDropdown = React.memo(
         label={
           <span
             className={classNames(
-              'text-[10px] font-medium whitespace-nowrap',
+              'text-[10px] font-medium whitespace-nowrap truncate',
               disabledToolTip.current ? '' : 'text-gray-500'
             )}
           >

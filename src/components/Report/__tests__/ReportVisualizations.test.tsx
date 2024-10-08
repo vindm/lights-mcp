@@ -6,11 +6,11 @@ import { mock } from '#/src/utils/test-utils/mocks/mockFactory';
 import { withMockedProviders } from '#/src/utils/test-utils/withMockedProviders';
 import { useBarGroups } from '../../visualizations/BarChart/series/useBarGroups';
 import { useTableData } from '../../visualizations/useTableData';
-import { useVisualizationData } from '../../visualizations/useVisualizationData';
+import { useVisualizationData } from '../../visualizations/useVisualizationData/useVisualizationData';
 import { ReportVisualizations, ReportVisualizationsProps } from '../ReportVisualizations';
 
 jest.mock('../../visualizations/useTableData');
-jest.mock('../../visualizations/useVisualizationData');
+jest.mock('../../visualizations/useVisualizationData/useVisualizationData');
 jest.mock('../../visualizations/BarChart/series/useBarGroups.tsx');
 
 beforeAll(() => {

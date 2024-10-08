@@ -111,7 +111,7 @@ test.describe(`${specName}`, () => {
     // Login to app using priveiwURL and just verify the facebook login page is possible to open
 
     await loginSteps.fillLoginForm(userflowUserFirst.userEmail, userflowUserFirst.userPassword);
-    await loginSteps.clickOnUIButton(buttons.SignIn);
+    await loginSteps.clickOnSignInButton();
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
@@ -129,7 +129,7 @@ test.describe(`${specName}`, () => {
 
     await loginSteps.goToUrl(config.prodUrl);
     await loginSteps.fillLoginForm(userflowUserFirst.userEmail, userflowUserFirst.userPassword);
-    await loginSteps.clickOnUIButton(buttons.SignIn);
+    await loginSteps.clickOnSignInButton();
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
@@ -176,7 +176,7 @@ test.describe(`${specName}`, () => {
 
     await loginSteps.goToUrl(config.previewURL);
     await loginSteps.fillLoginForm(userflowUserFirst.userEmail, userflowUserFirst.userPassword);
-    await loginSteps.clickOnUIButton(buttons.SignIn);
+    await loginSteps.clickOnSignInButton();
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
@@ -245,7 +245,7 @@ test.describe(`${specName}`, () => {
     // Login to app using priveiwURL and just verify the facebook login page is possible to open
 
     await loginSteps.fillLoginForm(userflowUserSecond.userEmail, userflowUserSecond.userPassword);
-    await loginSteps.clickOnUIButton(buttons.SignIn);
+    await loginSteps.clickOnSignInButton();
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
@@ -263,7 +263,7 @@ test.describe(`${specName}`, () => {
 
     await loginSteps.goToUrl(config.prodUrl);
     await loginSteps.fillLoginForm(userflowUserSecond.userEmail, userflowUserSecond.userPassword);
-    await loginSteps.clickOnUIButton(buttons.SignIn);
+    await loginSteps.clickOnSignInButton();
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
@@ -297,7 +297,7 @@ test.describe(`${specName}`, () => {
     );
     await loginSteps.goToUrl(config.previewURL);
     await loginSteps.fillLoginForm(userflowUserSecond.userEmail, userflowUserSecond.userPassword);
-    await loginSteps.clickOnUIButton(buttons.SignIn);
+    await loginSteps.clickOnSignInButton();
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);

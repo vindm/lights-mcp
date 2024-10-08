@@ -1,13 +1,13 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useContext, useMemo } from 'react';
+import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
+import { FieldRenderFormat } from '#/packages/model-fields/types/ModelField';
 import { classNames } from '#/packages/ui';
 import { MetricsList } from '#/src/components/metrics/MetricsList';
 import { BarGroup } from '#/src/components/visualizations/BarChart/series/types';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ColorScale } from '#/src/components/visualizations/utils';
-import { useModelFields } from '#/src/hooks/useModelFields';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
-import { FieldRenderFormat } from '#/src/types/ModelField';
 import { ChartTooltip, SummaryItem, SummaryItemDiff } from '../Chart/ChartTooltip';
 
 export const BarChartTooltip: React.FC<{
@@ -97,7 +97,7 @@ export const BarChartTooltip: React.FC<{
           !collapsible ? 'gap-y-2.5' : 'gap-y-1'
         )}
         items={items}
-        size={'xs'}
+        size={'sm'}
         currency={currency}
         modelFieldsMap={modelFieldsMap}
         focusedKey={focusedKey}

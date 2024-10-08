@@ -1,0 +1,34 @@
+'use client';
+import { PlusIcon } from '@heroicons/react/20/solid';
+import { useRouter } from 'next/navigation';
+import React from 'react';
+import { useCreateContentItems } from '#/packages/content-items/hooks/useCreateContentItems';
+import { Button } from '#/packages/ui';
+
+export const BoardEmpty: React.FC<{ id?: string }> = ({ id }) => {
+  const navigate = useRouter();
+
+  const { createContentItem, isContentItemCreating } = useCreateContentItems({
+    onCreated: (data) => {
+      navigate.push(`/report/${data.id}`);
+    }
+  });
+
+  return (
+    <div className='flex flex-col items-center justify-center gap-2 h-[50vh]'>
+      <span className='text-sm text-gray-600'>There's nothing. Yet.</span>
+      <Button
+        icon={PlusIcon}
+        color={'secondary'}
+        isLoading={isContentItemCreating}
+        isStatic={isContentItemCreating}
+        size={'xl'}
+        onClick={() => {
+          createContentItem({ isFolder: false, parentId: id });
+        }}
+      >
+        Create report
+      </Button>
+    </div>
+  );
+};

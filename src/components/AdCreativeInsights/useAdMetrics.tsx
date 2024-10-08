@@ -1,12 +1,12 @@
 import { useMemo } from 'react';
+import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
+import { getMeasurementFields } from '#/packages/model-fields/utils';
 import { AD_ID_BY_PLATFORM } from '#/src/constants/Platform';
 import { createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
-import { useModelFields } from '#/src/hooks/useModelFields';
 import { useSimpleAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
-import { getMeasurementFields } from '#/src/utils/model-fields';
 
 export const useAdMetrics = (props: { model: AdBreakdownModel; disabled?: boolean }) => {
   const { adId, model, disabled } = props;

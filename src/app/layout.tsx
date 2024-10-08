@@ -22,7 +22,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   try {
     frontendFlags = await getFrontendFlags({ context: unleashContext });
   } catch (e) {
-    console.log('catched', e);
+    console.error('catched', e);
   }
 
   const flagsConfig = {
@@ -31,7 +31,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   };
 
   return (
-    <html lang='en'>
+    <html lang='en' className={'scrollbar'}>
       <body>
         <link rel='apple-touch-icon' sizes='180x180' href='/apple-touch-icon.png' />
         <link rel='icon' type='image/png' sizes='32x32' href='/favicon-32x32.png' />
@@ -50,7 +50,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <meta name='application-name' content='SuperAds' />
         <meta name='msapplication-TileColor' content='#fcf9ef' />
         <meta name='theme-color' content='#fcf9ef' />
-        <meta name='apple-mobile-web-app-capable' content='yes' />
+        <meta name='mobile-web-app-capable' content='yes' />
         <meta name='apple-mobile-web-app-status-bar-style' content='black' />
 
         <Providers session={session} flagsConfig={flagsConfig}>

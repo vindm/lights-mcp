@@ -1,7 +1,7 @@
 import React from 'react';
+import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
 import { Modal } from '#/packages/ui';
 import { AdBreakdownTitle } from '#/src/components/AdBreakdown/AdBreakdownTitle';
-import { useModelFields } from '#/src/hooks/useModelFields';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { AdCreatives } from './AdCreatives';
 

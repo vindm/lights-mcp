@@ -1,11 +1,11 @@
 import React from 'react';
+import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
 import { classNames } from '#/packages/ui';
 import { getMeasurementOptions } from '#/src/components/metrics/utils';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { GallerySnippet } from '#/src/components/visualizations/GalleryChart/GallerySnippet';
 import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
-import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData';
-import { useModelFields } from '#/src/hooks/useModelFields';
+import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData/useVisualizationData';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import type { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
@@ -28,13 +28,15 @@ export const GalleryChart = (
     isDataError,
     isDataEmpty,
     isDataLoading,
-    isDataSyncCompleted,
-    dataSyncPercentage,
     selectedColumns: initialSelectedColumns,
     setSelectedColumns,
     openData,
     openMedia,
-    disableUI
+    disableUI,
+    disableScales,
+    disabled,
+    isStatic,
+    isWidget
   } = props;
 
   const {
@@ -44,6 +46,8 @@ export const GalleryChart = (
     isError,
     isEmpty,
     isEmptyFiltered,
+    isDataSyncCompleted,
+    dataSyncPercentage,
     showPlaceholder,
     loadedBreakdown,
     includeThumbnail,
@@ -58,10 +62,10 @@ export const GalleryChart = (
     isDataLoading: isDataLoading,
     model,
     publicMode,
+    enabled: !disabled,
     disabled: isDataEmpty || isDataError,
     selectedColumns: initialSelectedColumns
   });
-
   const { modelFields, modelFieldsMap } = useModelFields(adsAccountId);
   const measurementOptions = getMeasurementOptions(modelFields);
   const selectedVisualization = model.modelData.config.selectedVisualization;
@@ -69,10 +73,14 @@ export const GalleryChart = (
   const xKey = xAxisColumns?.[0] || loadedBreakdown;
   const yKeys = yAxisColumns || [];
 
-  const itemsPerRow = Math.floor(width / 250);
+  const itemWidth = disableScales
+    ? Math.max(width / 5, 24)
+    : Math.min(Math.max(height - 61 - 32 - 24 - 48, 100), 250);
+
+  const itemsPerRow = Math.max(1, Math.floor(width / itemWidth));
 
   const placeholder = usePlaceholder({
-    count: countAdId || selectedRows?.length || itemsPerRow,
+    count: disableScales ? itemsPerRow * 2 : countAdId || selectedRows?.length || itemsPerRow,
     breakdown: (xKey || loadedBreakdown) as Breakdown,
     model
   });
@@ -88,15 +96,22 @@ export const GalleryChart = (
     modelFieldsMap
   });
 
+  const size = disableScales ? 'xs' : isWidget ? 'sm' : 'md';
+  const GalleryLayout = size === 'sm' ? GallerySlider : GalleryGrid;
+
   return (
     <ChartLayout
       width={width}
       height={height}
-      style={data?.length ? { height: 'auto', minHeight: height } : undefined}
+      style={
+        data?.length
+          ? { height: disableScales || isWidget ? height : 'auto', minHeight: height }
+          : undefined
+      }
       setChartType={model.setChartType}
       selectedChartType={ChartType.GALLERY}
       isLoading={Boolean(isLoading)}
-      isProcessing={isProcessing}
+      isProcessing={isProcessing || showPlaceholder}
       isError={isError}
       isEmpty={isEmpty}
       isEmptyFiltered={isEmptyFiltered}
@@ -116,23 +131,26 @@ export const GalleryChart = (
           options={measurementOptions}
         />
       }
+      disableScales={disableScales}
       disableUI={disableUI}
+      isStatic={isStatic}
+      isWidget={isWidget}
     >
-      <div
-        className={classNames('grid gap-4 py-4')}
+      <GalleryLayout
         data-testid='chart-gallery-chart'
-        style={{
-          gridTemplateColumns: `repeat(${itemsPerRow}, minmax(0, 1fr))`
-        }}
+        disableScales={disableScales}
+        itemsPerRow={itemsPerRow}
       >
         {xKey &&
-          data?.map((item, idx) => {
-            return (
+          data?.map((item) =>
+            item[xKey] ? (
               <GallerySnippet
-                key={item[xKey] + `-${idx}`}
+                key={item[xKey]}
                 item={item}
                 keys={keys}
                 xKey={xKey}
+                parentHeight={height}
+                size={size}
                 selectedColumns={selectedColumns}
                 adsAccountId={adsAccountId}
                 includeThumbnail={includeThumbnail}
@@ -141,9 +159,41 @@ export const GalleryChart = (
                 openMedia={openMedia}
                 openData={openData}
               />
-            );
-          })}
-      </div>
+            ) : null
+          )}
+      </GalleryLayout>
     </ChartLayout>
+  );
+};
+
+const GalleryGrid = (props) => {
+  const { disableScales, itemsPerRow, ...rest } = props;
+
+  return (
+    <div
+      {...rest}
+      className={classNames(
+        rest.className,
+        'max-w-full grid',
+        disableScales ? 'max-h-full overflow-hidden gap-1' : 'gap-4 py-4'
+      )}
+      style={{
+        gridTemplateColumns: `repeat(${itemsPerRow}, minmax(0, 1fr))`
+      }}
+    >
+      {props.children}
+    </div>
+  );
+};
+
+const GallerySlider = (props) => {
+  const { disableScales, itemsPerRow, ...rest } = props;
+
+  return (
+    <div {...rest} className={classNames(rest.className, 'max-w-full h-full')}>
+      <div className='h-full max-w-full overflow-auto snap-x scrollbar scroll-px-4 flex gap-2 md:gap-4 [&>div]:shrink-0 [&>div]:snap-always [&>div]:snap-start '>
+        {props.children}
+      </div>
+    </div>
   );
 };

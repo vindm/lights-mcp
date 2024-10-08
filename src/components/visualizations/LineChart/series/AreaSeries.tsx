@@ -21,8 +21,8 @@ export const AreaSeries: React.FC<
         const focused = s.key === focusedKey;
         const color = colorScale(s.key);
 
-        return (
-          <g key={i} id={`${id}-${normalizeKey(s.key)}`}>
+        return s.length ? (
+          <g key={i}>
             <MotionAreaPath
               data={s}
               key={`${id}-${normalizeKey(s.key)}-${s.x}_area`}
@@ -37,12 +37,12 @@ export const AreaSeries: React.FC<
                 duration: focused ? 0.1 : focusedKey ? 1 : 0.3
               }}
               className={classNames(
-                `fill-${color}`,
+                `fill-${color} transition-all ease-in`,
                 focused ? `stroke-1 stroke-black/80` : 'stroke-1 stroke-white'
               )}
             />
           </g>
-        );
+        ) : null;
       })}
     </AnimatePresence>
   );

@@ -1,12 +1,12 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { NOT_MEASURABLE_MODEL_FIELDS } from '#/packages/model-fields/constants/modelFields';
+import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
+import { ModelField } from '#/packages/model-fields/types/ModelField';
 import { useAdMetrics } from '#/src/components/AdCreativeInsights/useAdMetrics';
-import { NOT_MEASURABLE_MODEL_FIELDS } from '#/src/constants/modelFields';
-import { useModelFields } from '#/src/hooks/useModelFields';
 import useStreamQueryFn from '#/src/hooks/useStreamQuery';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import type { AdCreative } from '#/src/types/AdCreative';
 import { AdsAccount } from '#/src/types/AdsAccount';
-import { ModelField } from '#/src/types/ModelField';
 import { formatValueFull } from '#/src/utils/format/formatValueFull';
 
 const normalizeAdData = (

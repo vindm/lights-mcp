@@ -1,10 +1,15 @@
-import React, { ComponentType, SyntheticEvent } from 'react';
-import { ButtonProps as AriaButtonProps } from 'react-aria-components';
-import { ForwardRef } from 'react-is';
+import React from 'react';
 import { TooltipProps } from '../Tooltip';
 
 export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
-export type ButtonColor = 'primary' | 'secondary' | 'tertiary' | 'callout' | 'neutral' | 'default';
+export type ButtonColor =
+  | 'primary'
+  | 'secondary'
+  | 'tertiary'
+  | 'callout'
+  | 'neutral'
+  | 'destructive'
+  | 'default';
 export type ButtonWeight = 'solid' | 'outline' | 'ghost' | 'inline';
 export type ButtonSide = 'left' | 'middle' | 'right';
 export type ButtonJustify = 'start' | 'center' | 'end' | 'between';

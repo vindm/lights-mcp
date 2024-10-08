@@ -1,28 +1,26 @@
-import { useQueryClient } from '@tanstack/react-query';
 import { Dispatch, SetStateAction, useEffect, useMemo } from 'react';
+import type { ContentItem, ContentItemPublicKey } from '#/packages/content-items/types/ContentItem';
+import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
+import { getCustomDimensionFields, getDimensionFields } from '#/packages/model-fields/utils';
 import { useModelHashes } from '#/src/hooks/AdBreakdownModel/useModelHashes';
-import { useModelFields } from '#/src/hooks/useModelFields';
-import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
-import { getContentItemByPublicKeyQueryKey } from '#/src/queries/useContentItemByPublicKeyQuery';
 import {
   AdBreakdownModel,
   AdBreakdownModelSetters,
   AdBreakdownSpecs
 } from '#/src/types/AdBreakdownModel';
-import type { ContentItem, ContentItemPublicKey } from '#/src/types/ContentItem';
-import { ContentItemByPublicKey } from '#/src/types/ContentItem';
-import { getCustomDimensionFields, getDimensionFields } from '#/src/utils/model-fields';
+import { AdsAccount } from '#/src/types/AdsAccount';
 import { createModel } from './createModel';
-import { shouldIncludeThumbnail } from './utils/index';
+import { shouldIncludeThumbnail } from './utils';
 
 export const useModel = (props: {
   id: ContentItem['id'] | ContentItemPublicKey;
+  adsAccount: AdsAccount | undefined;
   value: AdBreakdownSpecs;
   setValue: Dispatch<SetStateAction<AdBreakdownSpecs>>;
 }): AdBreakdownModel => {
-  const { id, value, setValue } = props;
+  const { id, adsAccount, value, setValue } = props;
 
-  const { modelFields, modelFieldsMap } = useModelFields(value.config?.adsAccountId);
+  const { modelFields, modelFieldsMap } = useModelFields(adsAccount?.id);
 
   const model = useMemo<AdBreakdownModelSetters>(() => {
     return createModel(setValue, modelFieldsMap);
@@ -33,14 +31,6 @@ export const useModel = (props: {
   const includeThumbnail = Boolean(
     value.config.breakdown && shouldIncludeThumbnail(value.config.breakdown, modelFieldsMap)
   );
-
-  const queryClient = useQueryClient();
-  const publicReport = queryClient.getQueryData<ContentItemByPublicKey>(
-    getContentItemByPublicKeyQueryKey(id)
-  );
-
-  const workspaceAdsAccount = useWorkspaceAdsAccount(value.config.adsAccountId);
-  const adsAccount = publicReport?.adAccount || workspaceAdsAccount;
 
   // Updates breakdown if it's empty once ads account model fields are ready
   useEffect(() => {

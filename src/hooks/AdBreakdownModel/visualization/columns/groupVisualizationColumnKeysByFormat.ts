@@ -1,5 +1,5 @@
-import { ModelFieldsMap } from '#/src/hooks/useModelFields';
-import { FieldRenderFormat } from '#/src/types/ModelField';
+import { ModelFieldsMap } from '#/packages/model-fields/hooks/useModelFields';
+import { FieldRenderFormat } from '#/packages/model-fields/types/ModelField';
 
 export const groupVisualizationColumnKeysByFormat = (props: {
   keys?: string[];

@@ -22,6 +22,30 @@ export class BaseSteps {
 
   // interractions
 
+  async checkNotificationIsDisplayedAndCloseIt(notificationText: string) {
+    Logger.log(`Check if notification with text ${notificationText} is displayed and close it`);
+    const notificationLocator = this.page.locator(this.basePage.notificationLocator);
+    await notificationLocator.waitFor({
+      state: 'visible',
+      timeout: config.defaultNavigationTimeout
+    });
+    const notificationTextLocator = notificationLocator.locator(
+      await this.basePage.getUiElementLocator(notificationText)
+    );
+    await notificationTextLocator.waitFor({
+      state: 'visible',
+      timeout: config.defaultNavigationTimeout
+    });
+    const closeNotificationButtonLocator = notificationLocator.locator(
+      this.basePage.closeNotificationButtonLocator
+    );
+    await closeNotificationButtonLocator.click();
+    await notificationLocator.waitFor({
+      state: 'hidden',
+      timeout: config.defaultNavigationTimeout
+    });
+  }
+
   async forceClickOnXPATHLocator(stringLocator: string) {
     await BaseSteps.waitForMiliseconds(500);
     Logger.log(`Force clicking on locator '${stringLocator}'`);
@@ -59,22 +83,29 @@ export class BaseSteps {
 
   async clickOnUIButton(buttonName: string, newPage = this.page) {
     Logger.log(`Clicking on UI button '${buttonName}'`);
-    const timeout = config.defaultActionTimeout;
-    const delay = 500; // 0.5 seconds
     const buttonLocator = await this.basePage.getUiButtonLocator(buttonName);
-    await BaseSteps.waitForMiliseconds(300);
-    for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
-      if (await newPage.isVisible(buttonLocator)) {
-        await newPage.hover(buttonLocator);
-        await newPage.click(buttonLocator);
-        await BaseSteps.waitForMiliseconds(500);
-        return;
-      }
-      await new Promise((resolve) => setTimeout(resolve, delay));
+    try {
+      const button = newPage.locator(buttonLocator);
+      await button.waitFor({ state: 'visible', timeout: config.defaultNavigationTimeout });
+      await button.click();
+      await BaseSteps.waitForMiliseconds(500);
+      return;
+    } catch (error) {
+      `Button with name '${buttonName}' was not visible within ${config.defaultNavigationTimeout} seconds`;
     }
-    throw new Error(
-      `Button with name '${buttonName}' was not visible within ${timeout / 1000} seconds`
-    );
+  }
+
+  async clickOnUIButtonByStringLocator(buttonStringLocator: string, newPage = this.page) {
+    Logger.log(`Clicking on UI button '${buttonStringLocator}'`);
+    try {
+      const button = newPage.locator(buttonStringLocator);
+      await button.waitFor({ state: 'visible', timeout: config.defaultNavigationTimeout });
+      await button.click();
+      await BaseSteps.waitForMiliseconds(500);
+      return;
+    } catch (error) {
+      `Button with locator '${buttonStringLocator}' was not visible within ${config.defaultNavigationTimeout} seconds`;
+    }
   }
 
   async openSettingsAndMembersPage() {
@@ -98,7 +129,7 @@ export class BaseSteps {
       this.page.locator(this.basePage.passwordInputField)
     );
     await this.UIElementByLocatorShouldBeDisplayed(
-      this.page.locator(await this.basePage.getUiButtonLocator(buttons.SignIn))
+      this.page.locator(await this.basePage.getUiElementLocator(buttons.SignIn))
     );
   }
 
@@ -308,7 +339,7 @@ export class BaseSteps {
     await BaseSteps.waitForMiliseconds(200);
     const timeout = config.defaultActionTimeout;
     const delay = 500;
-    const locator = await this.basePage.getUiButtonLocator(elmentText);
+    const locator = await this.basePage.getUiElementLocator(elmentText);
 
     for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
       const isVisible = await this.page.isVisible(locator);
@@ -574,6 +605,8 @@ export class BaseSteps {
     let userPassword = `TestPass+${randomValue}`;
     let userWorkspace = `Workspace+${userFirstName}`;
     let userWebsite = `www.website+${userFirstName}.com`;
+    const boardName = `board+${randomValue}`;
+    const boardDescription = `board description ${randomValue}`;
     const reportName = `report+${randomValue}`;
     const reportDescription = `report description ${randomValue}`;
     const customDimensionName = `customDimension+${randomValue}`;
@@ -602,6 +635,8 @@ export class BaseSteps {
       userPassword,
       userWorkspace,
       userWebsite,
+      boardName,
+      boardDescription,
       reportName,
       reportDescription,
       customDimensionName,

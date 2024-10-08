@@ -122,7 +122,12 @@ export const MetricsTags = memo((props: MeasurementTagsProps) => {
         {...rest}
       >
         {(item) => (
-          <ListBoxItem key={item.value} id={item.value as string} className={styles.listBoxItem}>
+          <ListBoxItem
+            key={item.value}
+            id={item.value as string}
+            textValue={item.label}
+            className={styles.listBoxItem}
+          >
             <Button size={'sm'} color='tertiary' component={'div'} className={'cursor-grab m-1'}>
               <MetricLabel
                 className={'text-black'}

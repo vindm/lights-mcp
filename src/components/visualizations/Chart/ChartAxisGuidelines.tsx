@@ -20,6 +20,7 @@ export const ChartAxisGuidelines: React.FC<{
   rowsWidth?: number;
   rowsLeft?: number;
   offset?: OffsetConfig;
+  margin?: OffsetConfig;
 }> = React.memo((props) => {
   const {
     width,
@@ -27,6 +28,7 @@ export const ChartAxisGuidelines: React.FC<{
     left = 0,
     top = 0,
     offset = {},
+    margin = {},
     yLeftScaleTicks,
     yRightScaleTicks,
     yLeftScaleOpacity = 1,
@@ -56,7 +58,7 @@ export const ChartAxisGuidelines: React.FC<{
     >
       {xBottomScale ? (
         <GridColumns
-          left={left + xBottomLeft}
+          left={xBottomLeft}
           top={top + (offset?.top || 0)}
           scale={xBottomScale}
           width={width}
@@ -70,10 +72,9 @@ export const ChartAxisGuidelines: React.FC<{
             left={offset?.left || left}
             top={top}
             scale={yLeftScale}
-            tickValues={yLeftTicks}
-            strokeDasharray={'4,4'}
             width={width - (offset?.left || 0) - (offset?.right || 0)}
             height={height}
+            numTicks={Math.max(Math.round(height / 80), 2)}
           />
         </g>
       ) : null}
@@ -83,9 +84,10 @@ export const ChartAxisGuidelines: React.FC<{
             left={offset?.left || left}
             top={top}
             scale={yRightScale}
-            tickValues={yRightTicks}
+            strokeDasharray={'8,8'}
             width={width + (offset?.left || 0) + (offset?.right || 0)}
             height={height}
+            numTicks={Math.max(Math.round(height / 80), 2)}
           />
         </g>
       ) : null}

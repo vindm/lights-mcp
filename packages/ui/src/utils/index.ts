@@ -4,5 +4,7 @@ export * from './classNames';
 export * from './objectHash';
 export * from './truncateText';
 export * from './date';
+export * from './size';
 export * from './composeTailwindRenderProps';
 export * from './firstLetterUp';
+export * from './checkImgSrcLoaded';

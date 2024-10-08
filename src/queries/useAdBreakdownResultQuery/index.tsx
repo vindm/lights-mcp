@@ -1,12 +1,12 @@
 import { UseQueryResult, useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useContentItemByPublicKeyQuery } from '#/packages/content-items/queries/useContentItemByPublicKeyQuery';
+import { useContentItemQuery } from '#/packages/content-items/queries/useContentItemQuery';
 import { objectHash } from '#/packages/ui';
 import httpClient from '#/src/api/backendHttpClient';
 import { compileRequestParams } from '#/src/hooks/AdBreakdownModel/utils/compileRequestParams';
 import { useIsWaitingForReportUpdate } from '#/src/queries/useAdBreakdownResultQuery/useIsWaitingForReportUpdate';
-import { useContentItemByPublicKeyQuery } from '#/src/queries/useContentItemByPublicKeyQuery';
-import { useContentItemQuery } from '#/src/queries/useContentItemQuery';
 import type { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { DynamicAdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
@@ -35,6 +35,7 @@ export function useAdBreakdownResultQuery(
   isNew: boolean;
 } {
   const { id, modelData } = model;
+
   const { selectedVisualization } = modelData.config;
 
   if (!selectedChart) {

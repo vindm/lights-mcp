@@ -1,9 +1,9 @@
 import React from 'react';
+import { ModelField } from '#/packages/model-fields/types/ModelField';
 import { Skeleton, classNames } from '#/packages/ui';
 import { formatItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
 import { Thumbnail } from '#/src/components/Thumbnail';
 import { formatBreakdownLabel } from '#/src/components/visualizations/utils';
-import { ModelField } from '#/src/types/ModelField';
 
 export const ChartSeriesSnippet = React.memo(
   React.forwardRef<
@@ -99,7 +99,10 @@ export const ChartSeriesSnippetThumbnail = React.memo((props) => {
           width={36}
           height={36}
           loading={showPlaceholder}
-          className={'m-px w-9 h-9 rounded hover:opacity-80 cursor-zoom-in transition'}
+          className={classNames(
+            rest.onClick ? 'cursor-zoom-in' : '',
+            'm-px w-9 h-9 rounded hover:opacity-80 transition'
+          )}
           {...rest}
         />
       )}
@@ -124,9 +127,10 @@ export const ChartSeriesSnippetInfo = React.memo(
       <div
         className={classNames(
           className,
-          'flex flex-1 w-full cursor-pointer gap-y-0.5 max-w-full',
+          'flex flex-1 w-full gap-y-0.5 max-w-full',
           'break-words overflow-hidden',
-          truncate ? 'truncate' : ''
+          truncate ? 'truncate' : '',
+          props.onClick ? 'cursor-pointer' : ''
         )}
         {...rest}
       >
@@ -134,7 +138,7 @@ export const ChartSeriesSnippetInfo = React.memo(
           <Skeleton active={showPlaceholder} wFull className={'max-w-72'}>
             <span
               className={classNames(
-                'text-xs font-sans font-medium w-full leading-[14px] min-w-full ',
+                'text-xs text-gray-700 font-sans font-medium w-full leading-[14px] min-w-full ',
                 truncate ? 'truncate' : 'text-wrap inline-block'
               )}
             >
@@ -145,10 +149,10 @@ export const ChartSeriesSnippetInfo = React.memo(
                   : label}
             </span>
           </Skeleton>
-          <div className={'flex flex-wrap text-gray-500 text-xs font-medium gap-1'}>
+          <div className={'flex flex-wrap gap-1'}>
             <Skeleton active={showPlaceholder} width={'33%'}>
-              <span className='truncate font-sans max-w-full leading-[14px]'>
-                {showPlaceholder ? '10 ads' : formatItemsCountLabel(countAdId)}
+              <span className='truncate text-xs text-gray-500 font-sans max-w-full leading-[14px]'>
+                {showPlaceholder ? '10 ads' : countAdId ? formatItemsCountLabel(countAdId) : ''}
               </span>
             </Skeleton>
           </div>

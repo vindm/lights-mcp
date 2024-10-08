@@ -1,7 +1,6 @@
 import { getCurrentUser } from '@aws-amplify/auth/server';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import React from 'react';
 import { runWithAmplifyServerContext } from '#/src/utils/amplifyServerUtils';
 
 export const userSidCookieName = 'connect.sid';
@@ -38,7 +37,7 @@ export async function checkUserAuth(opts?: { onError: (err: any) => any }) {
   }
 }
 
-export const WithUserAuthRequired = (Component: React.FC<any>) => async (props: any) => {
+export const WithUserAuthRequired = (Component: any) => async (props: any) => {
   try {
     await checkUserAuth();
   } catch (error) {

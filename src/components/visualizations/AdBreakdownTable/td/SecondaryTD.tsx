@@ -1,4 +1,5 @@
 import React from 'react';
+import { FieldGoalDirection, ModelField } from '#/packages/model-fields/types/ModelField';
 import { classNames } from '#/packages/ui';
 import { CellSkeleton } from '#/src/components/visualizations/AdBreakdownTable/CellSkeleton';
 import { TableSummary } from '#/src/components/visualizations/AdBreakdownTable/summary/calcSummary';
@@ -9,7 +10,6 @@ import {
   TableCellProps
 } from '#/src/components/visualizations/AdBreakdownTable/TableCell';
 import { TableProps } from '#/src/components/visualizations/AdBreakdownTable/types';
-import { FieldGoalDirection, ModelField } from '#/src/types/ModelField';
 
 export const SecondaryTD: React.FC<
   TableCellProps &

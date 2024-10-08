@@ -41,6 +41,10 @@ export const VIEWS_DECL = {
   [ChartType.GALLERY]: {
     title: 'Gallery',
     Icon: Squares2X2Icon
+  },
+  [ChartType.PREVIEW]: {
+    title: undefined,
+    Icon: undefined
   }
 };
 

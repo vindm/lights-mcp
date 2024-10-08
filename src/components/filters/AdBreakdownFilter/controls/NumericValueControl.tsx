@@ -1,8 +1,8 @@
 import React, { forwardRef } from 'react';
+import { FieldRenderFormat } from '#/packages/model-fields/types/ModelField';
 import { TextInput, TextInputProps } from '#/packages/ui';
 import { AdAccount } from '#/src/components/adAccount/AdAccountsTable';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import { FieldRenderFormat } from '#/src/types/ModelField';
 
 const UNITS = {
   [FieldRenderFormat.USD]: '$'

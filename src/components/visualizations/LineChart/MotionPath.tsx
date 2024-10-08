@@ -51,7 +51,7 @@ export const MotionPath = React.memo((props: any) => {
     strokeWidth,
     className,
     opacity = 1,
-    initial = { ...defaultInitial, opacity: 0, strokeWith: 1 },
+    initial = { ...defaultInitial, opacity: 0, strokeWidth: 1 },
     animate = { ...defaultAnimate, opacity, strokeWidth },
     exit = initial,
     ...restProps
@@ -59,7 +59,6 @@ export const MotionPath = React.memo((props: any) => {
 
   return (
     <motion.path
-      d={d}
       initial={{ ...initial, d }}
       animate={{ ...animate, d }}
       exit={{ ...exit, d }}

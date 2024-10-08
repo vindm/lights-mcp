@@ -7,11 +7,10 @@ export class LoginPage extends BasePage {
   }
 
   // locators
-
+  public signInButtonLocator = '[id="signin-btn"]';
   // dynamic locators
 
   async getInvitationMessageLocatorByValue(message: string, whoInvitedName: string) {
     return `(//span[contains(., "${message}") and contains(., "${whoInvitedName}")])[last()]`;
   }
 }
-

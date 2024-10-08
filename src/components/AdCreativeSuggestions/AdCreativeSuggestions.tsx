@@ -1,4 +1,5 @@
 import React, { useMemo, useRef } from 'react';
+import type { ModelField } from '#/packages/model-fields/types/ModelField';
 import { MenuKey, classNames } from '#/packages/ui';
 import { useCreativeAssetQuery } from '#/src/components/AdCreative/useCreativeAssetQuery';
 import { useAdMetrics } from '#/src/components/AdCreativeInsights/useAdMetrics';
@@ -8,7 +9,6 @@ import type { AdBreakdownModel, AdBreakdownSpecsSort } from '#/src/types/AdBreak
 import type { AdCreative } from '#/src/types/AdCreative';
 import { AdCreativeAssetType } from '#/src/types/AdCreative';
 import { Breakdown } from '#/src/types/Breakdown';
-import type { ModelField } from '#/src/types/ModelField';
 import { Result } from './Result';
 import { useAdsCreativesForSuggestions } from './useAdsCreativesForSuggestions';
 import { useOptimizationMetrics } from './useOptimizationMetrics';

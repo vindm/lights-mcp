@@ -14,8 +14,6 @@ export const FacebookFeed: React.FC<{
   const { ad, asset, width, isLoading, onLoad } = props;
   const { title, body, landingPage, cta, ctaUrl = landingPage } = (ad || {}) as AdCreative;
 
-  console.log();
-
   return (
     <div key={asset?.id} className={'w-full overflow-hidden rounded-lg shadow-xl bg-white'}>
       {body ? (
