@@ -1,5 +1,5 @@
+import { WorkspaceMember } from '#/packages/workspace/types/WorkspaceMember';
 import { IUserInfo } from '#/src/queries/useUserQuery';
-import { WorkspaceMember } from '#/src/types/WorkspaceMember';
 import { findUserInMembers } from '../findUserInMembers';
 
 describe('findUserInMembers', () => {

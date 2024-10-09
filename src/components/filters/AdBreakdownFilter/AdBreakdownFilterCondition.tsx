@@ -1,9 +1,9 @@
 import { TrashIcon } from '@heroicons/react/24/outline';
 import React from 'react';
 import { Controller } from 'react-hook-form';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { Button, DropdownButtonProps, classNames } from '#/packages/ui';
 import type { AdBreakdownSpecsFilterCondition } from '#/src/types/AdBreakdownModel';
-import { AdsAccount } from '#/src/types/AdsAccount';
 import {
   ComparisonOperatorControl,
   ConjunctionOperatorControl,

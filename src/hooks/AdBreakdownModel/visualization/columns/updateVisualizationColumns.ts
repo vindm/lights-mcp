@@ -1,4 +1,4 @@
-import { ModelFieldsMap } from '#/packages/model-fields/hooks/useModelFields';
+import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFields';
 import { addVisualizationColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/addVisualizationColumns';
 import { updateVisualizationConfig } from '#/src/hooks/AdBreakdownModel/visualization/config/updateVisualizationConfig';
 import {

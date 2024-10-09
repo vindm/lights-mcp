@@ -3,11 +3,11 @@
 import { InformationCircleIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import React, { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { SearchField } from 'react-aria-components';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { Alert, MenuKey, Pagination, Select, TextInput, matchMenuItem } from '#/packages/ui';
-import { useGetAdAccountsImportStatus } from '#/src/api/workspace';
+import { useAdAccountsImportStatusQuery } from '#/packages/workspace/queries/useAdAccountsImportStatusQuery';
 import { AdAccountListLoader } from '#/src/components/AdAccountList/AdAccountListLoader';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { AdsAccount } from '#/src/types/AdsAccount';
 import { AdAccountListItem } from './AdAccountListItem';
 
 const PAGE_SIZE = 20;
@@ -18,7 +18,7 @@ export const AdAccountList: React.FC<{ isLoading?: boolean }> = (props) => {
   const workspace = useWorkspace()[0];
   const data = workspace?.adsAccount;
 
-  const workAdAccountImportQuery = useGetAdAccountsImportStatus();
+  const workAdAccountImportQuery = useAdAccountsImportStatusQuery();
 
   const withPaging = data?.length > PAGE_SIZE;
 

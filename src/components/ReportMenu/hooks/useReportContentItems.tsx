@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
-import { useContentItems } from '#/packages/content-items/hooks/useContentItems';
-import { findParentPath } from '#/packages/content-items/utils/orderContentItems';
-import { isFolderContentItem } from '#/packages/content-items/utils/type';
+import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
+import { findParentPath } from '#/packages/content-item/utils/orderContentItems';
+import { isFolderContentItem } from '#/packages/content-item/utils/type';
 import { minHeightFolderBackgroundFn } from '../minHeightFolderBackgroundFn';
 
 export const useReportContentItems = ({

@@ -1,5 +1,5 @@
+import { formatURLLabel } from '#/packages/ui/src/utils/format/formatURLLabel';
 import { Breakdown } from '#/src/types/Breakdown';
-import { formatURLLabel } from '#/src/utils/format/formatURLLabel';
 
 export const DEFAULT_SELECTED_ITEMS_COUNT = 10;
 

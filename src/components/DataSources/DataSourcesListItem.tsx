@@ -1,15 +1,15 @@
 import { EllipsisHorizontalIcon, SignalIcon } from '@heroicons/react/20/solid';
 import { useFlag } from '@unleash/nextjs';
 import React from 'react';
+import { usePlatformOptions } from '#/packages/ads-account/hooks/usePlatformOptions';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { Dropdown, DropdownMenu, Skeleton, classNames } from '#/packages/ui';
-import { useTriggerAdAccountsJob } from '#/src/api/workspace';
+import { useTriggerAdAccountsJobMutation } from '#/packages/workspace/queries/useTriggerAdAccountsJobMutation';
 import { DataSourceConnectedAt } from '#/src/components/DataSources/DataSourceConnectedAt';
 import { DataSourceExpired } from '#/src/components/DataSources/DataSourceExpired';
 import { DataSourceSynced } from '#/src/components/DataSources/DataSourceSynced';
 import { DataSourceSyncing } from '#/src/components/DataSources/DataSourceSyncing';
 import { Snippet } from '#/src/components/List/Snippet';
-import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
-import { AdsAccount } from '#/src/types/AdsAccount';
 
 export const DataSourcesListItem: React.FC<{
   adAccount?: AdsAccount;
@@ -20,7 +20,7 @@ export const DataSourcesListItem: React.FC<{
 
   const isAdmin = useFlag('superads.is-admin');
 
-  const triggerJob = useTriggerAdAccountsJob();
+  const triggerJob = useTriggerAdAccountsJobMutation();
   const platformOptions = usePlatformOptions();
   const platform = platformOptions.find((it) => it.value == adAccount?.type);
 

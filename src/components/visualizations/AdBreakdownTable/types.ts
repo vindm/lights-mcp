@@ -1,5 +1,6 @@
 import { OnChangeFn, SortingState } from '@tanstack/table-core';
 import { RefObject } from 'react';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { PaginationMeta } from '#/src/components/visualizations/AdBreakdownTable/pagination/usePaginationMetaQuery';
 import { TableSummary } from '#/src/components/visualizations/AdBreakdownTable/summary/calcSummary';
@@ -8,7 +9,6 @@ import { UseSelectedColumnsState } from '#/src/components/visualizations/useSele
 import { VisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
 import { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
-import { AdsAccount } from '#/src/types/AdsAccount';
 
 export interface TableProps {
   id: string;

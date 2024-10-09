@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { useContentItemByPublicKeyQuery } from '#/packages/content-items/queries/useContentItemByPublicKeyQuery';
-import { useContentItemQuery } from '#/packages/content-items/queries/useContentItemQuery';
+import { useContentItemByPublicKeyQuery } from '#/packages/content-item/queries/useContentItemByPublicKeyQuery';
+import { useContentItemQuery } from '#/packages/content-item/queries/useContentItemQuery';
 import { renderHook } from '#/src/utils/test-utils/renderHook';
 import { useAdBreakdownResultQuery } from '..';
 import { useIsWaitingForReportUpdate } from '../useIsWaitingForReportUpdate';
@@ -13,8 +13,8 @@ jest.mock('axios', () => ({
   post: jest.fn(),
   create: jest.fn()
 }));
-jest.mock('../../../../packages/content-items/queries/useContentItemQuery');
-jest.mock('../../../../packages/content-items/queries/useContentItemByPublicKeyQuery');
+jest.mock('../../../../packages/content-item/queries/useContentItemQuery');
+jest.mock('../../../../packages/content-item/queries/useContentItemByPublicKeyQuery');
 jest.mock('../useIsWaitingForReportUpdate');
 
 const mockUseQueryMock = useQuery as jest.Mock;

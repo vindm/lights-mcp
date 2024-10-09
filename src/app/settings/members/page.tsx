@@ -1,6 +1,6 @@
 import React from 'react';
+import { AddMemberForm } from '#/packages/workspace-member/components/AddMemberForm';
 import { AddMemberModalTriggerButton } from '#/src/app/settings/members/AddMemberModalTriggerButton';
-import { AddMemberForm } from '#/src/components/members/AddMemberForm';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { Content } from './content';
 

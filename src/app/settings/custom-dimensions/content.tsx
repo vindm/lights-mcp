@@ -7,9 +7,9 @@ import {
   CustomDimensionsEmptyList,
   CustomDimensionsList
 } from '#/src/components/CustomDimension/DimensionsList';
+import { useCustomBreakdownQuery } from '#/src/components/CustomDimension/useCustomDimensionsQuery';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { PageSection } from '#/src/components/Page/PageSection';
-import { useCustomBreakdownQuery } from '#/src/queries/useCustomDimensionsQuery';
 
 export function PageContent() {
   const { data, isLoading, isSuccess } = useCustomBreakdownQuery();

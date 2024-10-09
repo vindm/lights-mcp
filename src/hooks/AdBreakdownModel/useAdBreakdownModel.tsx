@@ -1,4 +1,4 @@
-import type { ContentItem, ContentItemPublicKey } from '#/packages/content-items/types/ContentItem';
+import type { ContentItem, ContentItemPublicKey } from '#/packages/content-item/types/ContentItem';
 import { useModelAdsAccount } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
 import type { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { initModelSpecs } from './initModelSpecs';

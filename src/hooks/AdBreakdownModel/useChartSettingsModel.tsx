@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import { ModelFieldsMap } from '#/packages/model-fields/hooks/useModelFields';
+import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFields';
 import { VisualizationConfig, visualizationsConfig } from '#/src/config/visualizationsConfig';
 import { getVisualizationAxisColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/getVisualizationAxisColumns';
 import { buildVisualizationConfig } from '#/src/hooks/AdBreakdownModel/visualization/config/buildVisualizationConfig';

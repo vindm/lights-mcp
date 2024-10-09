@@ -2,15 +2,15 @@
 import { EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
 import { useFlag } from '@unleash/nextjs';
 import React from 'react';
+import { usePlatformOptions } from '#/packages/ads-account/hooks/usePlatformOptions';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { Dropdown, DropdownMenu, Skeleton, classNames, getIcon } from '#/packages/ui';
-import { useTriggerAdAccountsJob } from '#/src/api/workspace';
+import { useTriggerAdAccountsJobMutation } from '#/packages/workspace/queries/useTriggerAdAccountsJobMutation';
 import { AdAccountReportsDropdown } from '#/src/components/AdAccountList/AdAccountReportsDropdown';
 import { DataSourceExpired } from '#/src/components/DataSources/DataSourceExpired';
 import { DataSourceSynced } from '#/src/components/DataSources/DataSourceSynced';
 import { DataSourceSyncing } from '#/src/components/DataSources/DataSourceSyncing';
 import { Snippet } from '#/src/components/List/Snippet';
-import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
-import { AdsAccount } from '#/src/types/AdsAccount';
 
 export const AdAccountListItem: React.FC<{
   index?: number;
@@ -18,7 +18,7 @@ export const AdAccountListItem: React.FC<{
   importResult?: AdsAccount['importResult'];
 }> = (props) => {
   const { adAccount } = props;
-  const triggerJob = useTriggerAdAccountsJob();
+  const triggerJob = useTriggerAdAccountsJobMutation();
   const platformOptions = usePlatformOptions();
   const platform = platformOptions.find((it) => it.value == adAccount?.type);
 

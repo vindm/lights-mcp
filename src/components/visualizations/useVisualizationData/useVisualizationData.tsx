@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
+import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
 import { UseSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
 import {
   EMPTY_DATA,

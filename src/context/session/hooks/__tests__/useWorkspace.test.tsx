@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { act, useContext } from 'react';
-import { useWorkspaceQuery } from '#/src/queries/useWorkspaceQuery';
+import { useWorkspaceQuery } from '#/packages/workspace/queries/useWorkspaceQuery';
 import { catchHookError } from '#/src/utils/test-utils/catchHookError';
 import { renderHook } from '#/src/utils/test-utils/renderHook';
 import { useWorkspace } from '../useWorkspace';
@@ -13,7 +13,7 @@ jest.mock('react', () => ({
   ...jest.requireActual('react'),
   useContext: jest.fn()
 }));
-jest.mock('../../../../queries/useWorkspaceQuery', () => ({
+jest.mock('../../../../../packages/workspace/queries/useWorkspaceQuery', () => ({
   useWorkspaceQuery: jest.fn(),
   getWorkspaceQueryKey: (id: string) => `workspace-${id}`
 }));

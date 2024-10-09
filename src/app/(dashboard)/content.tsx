@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React, { useEffect } from 'react';
 import { useAnalytics } from '#/packages/analytics';
-import { useCreateContentItems } from '#/packages/content-items/hooks/useCreateContentItems';
+import { useCreateContentItems } from '#/packages/content-item/hooks/useCreateContentItems';
 import { Skeleton, classNames } from '#/packages/ui';
 import { ActionButton, ActionButtonProps } from '#/src/components/ActionButton';
 import { OldAdAccountEmptyList } from '#/src/components/AdAccountList/AdAccountEmptyList';

@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { redirect } from 'next/navigation';
 import { NextRequest } from 'next/server';
-import tiktokLoginConfig from '#/src/config/tiktokLoginConfig';
+import tiktokLoginConfig from '#/packages/ads-account/config/tiktokLoginConfig';
 
 export async function GET(req: NextRequest) {
   let accessToken = '';

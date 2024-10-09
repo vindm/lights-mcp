@@ -1,8 +1,8 @@
 'use client';
 import React from 'react';
 import { useAnalytics } from '#/packages/analytics';
-import { ContentItem } from '#/packages/content-items/types/ContentItem';
-import { isFolderContentItem } from '#/packages/content-items/utils/type';
+import { ContentItem } from '#/packages/content-item/types/ContentItem';
+import { isFolderContentItem } from '#/packages/content-item/utils/type';
 import { LatestBoard } from '#/src/components/LatestBoards/LatestBoard';
 import { PageSection } from '#/src/components/Page/PageSection';
 

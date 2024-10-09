@@ -1,6 +1,6 @@
 import React from 'react';
 import { Button, Modal } from '#/packages/ui';
-import { useDeleteCustomBreakdownMutation } from '#/src/queries/useCustomDimensionsQuery';
+import { useDeleteCustomBreakdownMutation } from '#/src/components/CustomDimension/useCustomDimensionsQuery';
 
 export function DeleteDimensionModal(props) {
   const deleteHandler = useDeleteCustomBreakdownMutation(props.item);

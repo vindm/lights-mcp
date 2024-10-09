@@ -1,5 +1,5 @@
-import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
-import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
+import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useWorkspaceAdsAccount } from '#/packages/workspace/hooks/useWorkspaceAdsAccount';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
@@ -14,8 +14,8 @@ import {
   useVisualizationData
 } from '../useVisualizationData';
 
-jest.mock('../../../../hooks/useWorkspaceAdsAccount');
-jest.mock('../../../../../packages/model-fields/hooks/useModelFields');
+jest.mock('../../../../../packages/workspace/hooks/useWorkspaceAdsAccount');
+jest.mock('../../../../../packages/model-field/hooks/useModelFields');
 jest.mock('../../../../queries/useAdBreakdownResultQuery', () => ({
   useAdBreakdownResultQuery: jest.fn()
 }));

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ContentItemDescription } from '#/packages/content-items/components/ContentItemDescription';
+import { ContentItemDescription } from '#/packages/content-item/components/ContentItemDescription';
 import { useAmountOfFoldersAndReports } from '#/src/components/LatestBoards/useAmountOfFoldersAndReports';
 
 export const CollectionDescription = (props) => {

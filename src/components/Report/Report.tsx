@@ -1,14 +1,14 @@
 'use client';
 import React, { useCallback, useMemo, useState } from 'react';
 import { useIsSSR } from 'react-aria';
-import type { ContentItem, ContentItemPublicKey } from '#/packages/content-items/types/ContentItem';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import type { ContentItem, ContentItemPublicKey } from '#/packages/content-item/types/ContentItem';
 import { AdCreativesModal } from '#/src/components/AdCreative/AdCreativesModal';
 import { usePageMainSize } from '#/src/components/Page/PageLayout/usePageMainSize';
 import { ReportAccountInfo } from '#/src/components/Report/ReportAccountInfo';
 import { ChartLayout } from '#/src/components/visualizations/Chart/ChartLayout';
 import { useAdBreakdownModel } from '#/src/hooks/AdBreakdownModel/useAdBreakdownModel';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import { AdsAccount } from '#/src/types/AdsAccount';
 import { ReportFilters } from './ReportFilters';
 import { ReportVisualizations, ReportVisualizationsProps } from './ReportVisualizations';
 import AdBreakdownReportSidebar from '../AdBreakdown/AdBreakdownReportSidebar';

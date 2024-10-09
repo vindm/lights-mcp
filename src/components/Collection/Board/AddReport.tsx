@@ -1,6 +1,6 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
 import React, { useContext } from 'react';
-import { ContentItem } from '#/packages/content-items/types/ContentItem';
+import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { Button } from '#/packages/ui';
 import { BoardContext } from '#/src/components/Collection/Board/BoardContext/BoardContext';
 

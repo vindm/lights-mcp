@@ -1,7 +1,7 @@
 import { ViewColumnsIcon } from '@heroicons/react/24/outline';
 import React from 'react';
-import { ContentItem, ContentItemType } from '#/packages/content-items/types/ContentItem';
-import { isReportContentItem } from '#/packages/content-items/utils/type';
+import { ContentItem, ContentItemType } from '#/packages/content-item/types/ContentItem';
+import { isReportContentItem } from '#/packages/content-item/utils/type';
 import { classNames } from '#/packages/ui';
 import { useCollectionItems } from '#/src/components/Collection/useCollectionItems';
 import styles from '#/src/components/LatestBoards/styles.module.css';

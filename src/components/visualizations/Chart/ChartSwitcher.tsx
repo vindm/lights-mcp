@@ -2,11 +2,11 @@ import { Squares2X2Icon, TableCellsIcon } from '@heroicons/react/24/outline';
 import React from 'react';
 import { ListBox, ListBoxItem, Text } from 'react-aria-components';
 import { Button } from '#/packages/ui';
-import { AreaChartIcon } from '#/src/components/icons/AreaChartIcon';
-import { BarChartIcon } from '#/src/components/icons/BarChartIcon';
-import { LineChartIcon } from '#/src/components/icons/LineChartIcon';
-import { StackedBarChartIcon } from '#/src/components/icons/StackedBarChartIcon';
-import { useImmediateItemState } from '#/src/hooks/useImmediateItemState';
+import { useImmediateItemState } from '#/packages/ui/src/hooks/useImmediateItemState';
+import { AreaChartIcon } from '#/packages/ui/src/icons/AreaChartIcon';
+import { BarChartIcon } from '#/packages/ui/src/icons/BarChartIcon';
+import { LineChartIcon } from '#/packages/ui/src/icons/LineChartIcon';
+import { StackedBarChartIcon } from '#/packages/ui/src/icons/StackedBarChartIcon';
 import { ChartType } from '#/src/types/ChartType';
 
 const VIEWS = [

@@ -1,12 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import React, { act } from 'react';
+import { usePlatformOptions } from '#/packages/ads-account/hooks/usePlatformOptions';
+import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { withMockedProviders } from '#/src/utils/test-utils/withMockedProviders';
-import { useWorkspace } from '../../../context/session/hooks/useWorkspace';
-import { usePlatformOptions } from '../../../hooks/usePlatformOptions';
 import { AdAccountSelect as ActualAdAccountSelect } from '../AdAccountSelect';
 
 jest.mock('../../../context/session/hooks/useWorkspace');
-jest.mock('../../../hooks/usePlatformOptions');
+jest.mock('../../../../packages/ads-account/hooks/usePlatformOptions');
 
 describe('AdAccountSelect', () => {
   const mockUseWorkspace = useWorkspace as jest.Mock;

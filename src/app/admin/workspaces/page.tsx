@@ -4,6 +4,7 @@ import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { fetchAuthSession } from 'aws-amplify/auth';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ListBox, ListBoxItem } from 'react-aria-components';
+import AuthenticationLayout from '#/packages/authentication/components/AuthenticationLayout';
 import {
   AvatarInitials,
   Button,
@@ -12,10 +13,9 @@ import {
   classNames,
   matchMenuItem
 } from '#/packages/ui';
-import AuthenticationLayout from '#/src/components/auth/AuthenticationLayout';
+import { useAllWorkspacesQuery } from '#/packages/workspace/queries/useWorkspacesQuery';
 import Navigate from '#/src/components/Navigate';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { useAllWorkspacesQuery } from '#/src/queries/useWorkspacesQuery';
 
 export default function AdminWorkspaces() {
   const { data, isLoading } = useAllWorkspacesQuery();

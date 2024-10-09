@@ -2,10 +2,10 @@ import { EllipsisHorizontalIcon, PlusIcon } from '@heroicons/react/20/solid';
 import classNames from 'classnames';
 import { useRouter } from 'next/navigation';
 import { Dispatch, SetStateAction } from 'react';
-import { useCreateContentItems } from '#/packages/content-items/hooks/useCreateContentItems';
-import { isFolderContentItem } from '#/packages/content-items/utils/type';
+import { useContentItemDropMenu } from '#/packages/content-item/hooks/useContentItemDropMenu';
+import { useCreateContentItems } from '#/packages/content-item/hooks/useCreateContentItems';
+import { isFolderContentItem } from '#/packages/content-item/utils/type';
 import { Dropdown, DropdownMenu } from '#/packages/ui';
-import { useContentItemDropMenu } from '../../../packages/content-items/hooks/useContentItemDropMenu';
 
 export const ReportMenuDropdown: React.FC<{
   isFolder: boolean;

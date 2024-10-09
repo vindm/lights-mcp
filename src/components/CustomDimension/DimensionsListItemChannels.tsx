@@ -1,8 +1,8 @@
 import Image from 'next/image';
 import React from 'react';
+import { usePlatformOptions } from '#/packages/ads-account/hooks/usePlatformOptions';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
-import { AdsAccount } from '#/src/types/AdsAccount';
 
 export const DimensionsListItemChannels: React.FC<{
   adAccountIds: AdsAccount['id'][];

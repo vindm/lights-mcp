@@ -2,6 +2,9 @@
 import { ChevronDownIcon, PlusIcon } from '@heroicons/react/20/solid';
 import { AnimatePresence } from 'framer-motion';
 import React, { useRef, useState } from 'react';
+import { Platform } from '#/packages/ads-account/constants/Platform';
+import { usePlatformOptions } from '#/packages/ads-account/hooks/usePlatformOptions';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import {
   Badge,
   Button,
@@ -11,11 +14,8 @@ import {
   classNames,
   pluralize
 } from '#/packages/ui';
-import { useGetAdAccountsImportStatus } from '#/src/api/workspace';
+import { useAdAccountsImportStatusQuery } from '#/packages/workspace/queries/useAdAccountsImportStatusQuery';
 import { Snippet } from '#/src/components/List/Snippet';
-import { Platform } from '#/src/constants/Platform';
-import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
-import { AdsAccount } from '#/src/types/AdsAccount';
 import { DataSourcesListItem } from './DataSourcesListItem';
 
 type DataSourcesGroupProps = {
@@ -31,7 +31,7 @@ export const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
   const { index, type, group, onConnect, onDisconnect, isLoading } = props;
 
   const [expanded, setExpanded] = useState(true);
-  const workAdAccountImportQuery = useGetAdAccountsImportStatus();
+  const workAdAccountImportQuery = useAdAccountsImportStatusQuery();
   const platformOptions = usePlatformOptions();
 
   const platform = platformOptions.find((platformOption) => platformOption?.value === type);

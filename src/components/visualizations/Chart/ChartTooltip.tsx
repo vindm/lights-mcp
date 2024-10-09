@@ -1,10 +1,10 @@
 import React from 'react';
-import { ModelField } from '#/packages/model-fields/types/ModelField';
+import { ModelField } from '#/packages/model-field/types/ModelField';
+import { formatValueShort } from '#/packages/model-field/utils/format/formatValueShort';
 import { Tooltip, TooltipProps, classNames } from '#/packages/ui';
 import { MetricLabel } from '#/src/components/metrics/MetricsList';
 import { ChartSeriesSnippet } from '#/src/components/visualizations/Chart/ChartSeriesSnippet';
 import { ColorScale } from '#/src/components/visualizations/utils';
-import { formatValueShort } from '#/src/utils/format/formatValueShort';
 
 export type ChartTooltipProps = TooltipProps & {
   breakdownField?: ModelField;

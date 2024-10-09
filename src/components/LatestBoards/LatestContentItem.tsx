@@ -1,6 +1,6 @@
 import React from 'react';
-import { ContentItem } from '#/packages/content-items/types/ContentItem';
-import { isFolderContentItem } from '#/packages/content-items/utils/type';
+import { ContentItem } from '#/packages/content-item/types/ContentItem';
+import { isFolderContentItem } from '#/packages/content-item/utils/type';
 import { LatestBoard } from '#/src/components/LatestBoards/LatestBoard';
 import { LatestReport } from '#/src/components/LatestBoards/LatestReport';
 

@@ -1,10 +1,10 @@
 'use client';
 import { ParentSize } from '@visx/responsive';
 import React, { useCallback, useState } from 'react';
+import { Platform } from '#/packages/ads-account/constants/Platform';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { LoaderOverlay, Skeleton } from '#/packages/ui';
-import { Platform } from '#/src/constants/Platform';
 import type { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
-import { AdsAccount } from '#/src/types/AdsAccount';
 import { AdCreativeFormatSelector } from './AdCreativeFormatSelector';
 import { Creative } from './formats/Creative';
 import { FacebookFeed } from './formats/FacebookFeed';

@@ -1,4 +1,4 @@
-import { ContentItem } from '#/packages/content-items/types/ContentItem';
+import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { mockAdBreakdownSpecs } from './mockAdBreakdownSpecs';
 
 export const mockContentItem: ContentItem = {

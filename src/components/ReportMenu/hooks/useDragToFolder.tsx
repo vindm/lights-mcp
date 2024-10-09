@@ -1,10 +1,10 @@
 import { Dispatch, SetStateAction, useState } from 'react';
-import { useContentItems } from '#/packages/content-items/hooks/useContentItems';
-import { useUpdateContentItemChildren } from '#/packages/content-items/queries/useContentItemMutation';
-import { useContentItemsQuery } from '#/packages/content-items/queries/useContentItemsQuery';
-import { useUpdateContentItemsChildren } from '#/packages/content-items/queries/useUpdateContentItemsChildren';
-import { SidebarContentItem } from '#/packages/content-items/types/ContentItem';
-import { findParentPath } from '#/packages/content-items/utils/orderContentItems';
+import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
+import { useUpdateContentItemChildren } from '#/packages/content-item/queries/useContentItemMutation';
+import { useContentItemsQuery } from '#/packages/content-item/queries/useContentItemsQuery';
+import { useUpdateContentItemsChildren } from '#/packages/content-item/queries/useUpdateContentItemsChildren';
+import { SidebarContentItem } from '#/packages/content-item/types/ContentItem';
+import { findParentPath } from '#/packages/content-item/utils/orderContentItems';
 import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
 
 export const useDragToFolder = () => {

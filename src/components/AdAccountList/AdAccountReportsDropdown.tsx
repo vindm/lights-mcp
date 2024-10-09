@@ -1,17 +1,17 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
-import { useContentItems } from '#/packages/content-items/hooks/useContentItems';
-import { useCreateContentItems } from '#/packages/content-items/hooks/useCreateContentItems';
-import { ContentItem, ContentItemType } from '#/packages/content-items/types/ContentItem';
-import { isFolderContentItem, isRootContentItem } from '#/packages/content-items/utils/type';
-import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
+import { useCreateContentItems } from '#/packages/content-item/hooks/useCreateContentItems';
+import { ContentItem, ContentItemType } from '#/packages/content-item/types/ContentItem';
+import { isFolderContentItem, isRootContentItem } from '#/packages/content-item/utils/type';
+import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
 import { Dropdown, DropdownMenu, IMenuItemsGroup, Skeleton, pluralize } from '#/packages/ui';
-import { LineChartIcon } from '#/src/components/icons/LineChartIcon';
+import { LineChartIcon } from '#/packages/ui/src/icons/LineChartIcon';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { initModelSpecs } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
 import { InitialAdBreakdownSpecsConfig } from '#/src/types/AdBreakdownModel';
-import { AdsAccount } from '#/src/types/AdsAccount';
 
 export const AdAccountReportsDropdownSkeleton = () => (
   <Skeleton active size={'2xs'} wFull className={'max-w-[150px] ml-3'} />

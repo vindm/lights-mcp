@@ -1,9 +1,9 @@
 import React, { useCallback } from 'react';
 import { DropdownLabel, MenuKey } from '#/packages/ui';
+import { useImmediateItemState } from '#/packages/ui/src/hooks/useImmediateItemState';
 import { MetricsDropdown, MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTagsPlaceholder';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
-import { useImmediateItemState } from '#/src/hooks/useImmediateItemState';
 import type { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 
 export const LineChartMeasurementSelect: React.FC<{

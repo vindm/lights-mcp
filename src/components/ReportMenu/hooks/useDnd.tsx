@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useDragAndDrop } from 'react-aria-components';
-import { ContentItem } from '#/packages/content-items';
-import { useContentItems } from '#/packages/content-items/hooks/useContentItems';
-import { isFolderContentItem } from '#/packages/content-items/utils/type';
+import { ContentItem } from '#/packages/content-item';
+import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
+import { isFolderContentItem } from '#/packages/content-item/utils/type';
 import { ChartType } from '#/src/types/ChartType';
 import { useDragToFolder } from './useDragToFolder';
 import { useOnReorder } from './useOnReorder';

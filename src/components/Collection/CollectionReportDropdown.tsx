@@ -1,9 +1,9 @@
 'use client';
 import { EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
 import React from 'react';
-import { useContentItemDropMenu } from '#/packages/content-items/hooks/useContentItemDropMenu';
-import { ContentItem } from '#/packages/content-items/types/ContentItem';
-import { isFolderContentItem } from '#/packages/content-items/utils/type';
+import { useContentItemDropMenu } from '#/packages/content-item/hooks/useContentItemDropMenu';
+import { ContentItem } from '#/packages/content-item/types/ContentItem';
+import { isFolderContentItem } from '#/packages/content-item/utils/type';
 import { Dropdown, DropdownMenu, classNames } from '#/packages/ui';
 
 export const CollectionReportDropdown = (props) => {

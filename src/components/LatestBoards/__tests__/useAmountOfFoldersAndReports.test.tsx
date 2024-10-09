@@ -1,8 +1,8 @@
 import { renderHook } from '@testing-library/react';
-import { useContentItems } from '#/packages/content-items/hooks/useContentItems';
+import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { useAmountOfFoldersAndReports } from '../useAmountOfFoldersAndReports';
 
-jest.mock('../../../../packages/content-items/hooks/useContentItems');
+jest.mock('../../../../packages/content-item/hooks/useContentItems');
 
 describe('useAmountOfFoldersAndReports', () => {
   const mockUseContentItems = useContentItems as jest.Mock;

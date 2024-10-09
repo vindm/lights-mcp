@@ -1,10 +1,10 @@
 import { useCallback, useMemo } from 'react';
 import { Key } from 'react-aria-components';
-import { useContentItems } from '#/packages/content-items/hooks/useContentItems';
-import { usePublicContentItems } from '#/packages/content-items/hooks/usePublicContentItems';
-import { useContentItemByPublicKeyQuery } from '#/packages/content-items/queries/useContentItemByPublicKeyQuery';
-import { ContentItem } from '#/packages/content-items/types/ContentItem';
-import { isTempContentItem } from '#/packages/content-items/utils/type';
+import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
+import { usePublicContentItems } from '#/packages/content-item/hooks/usePublicContentItems';
+import { useContentItemByPublicKeyQuery } from '#/packages/content-item/queries/useContentItemByPublicKeyQuery';
+import { ContentItem } from '#/packages/content-item/types/ContentItem';
+import { isTempContentItem } from '#/packages/content-item/utils/type';
 
 export const useCollectionItems = (props: {
   id: ContentItem['id'];

@@ -2,14 +2,14 @@
 
 import { useSearchParams } from 'next/navigation';
 import React from 'react';
-import { ContentItemPublicBreadcrumbs } from '#/packages/content-items/components/ContentItemBreadcrumbs';
-import { ContentItemPublicTopBar } from '#/packages/content-items/components/ContentItemPublicTopBar';
-import { useContentItemByPublicKeyQuery } from '#/packages/content-items/queries/useContentItemByPublicKeyQuery';
+import { AuthLoading } from '#/packages/authentication/components/AuthLoading';
+import { ContentItemPublicBreadcrumbs } from '#/packages/content-item/components/ContentItemBreadcrumbs';
+import { ContentItemPublicTopBar } from '#/packages/content-item/components/ContentItemPublicTopBar';
+import { useContentItemByPublicKeyQuery } from '#/packages/content-item/queries/useContentItemByPublicKeyQuery';
 import type {
   ContentItem,
   ContentItemByPublicKey
-} from '#/packages/content-items/types/ContentItem';
-import { AuthLoading } from '#/src/components/auth/AuthLoading';
+} from '#/packages/content-item/types/ContentItem';
 import { Collection } from '#/src/components/Collection/Collection';
 import { CollectionDescription } from '#/src/components/Collection/CollectionDescription';
 import { PageHeader } from '#/src/components/Page/PageHeader';

@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { NextRequest } from 'next/server';
-import tiktokLoginConfig from '#/src/config/tiktokLoginConfig';
+import tiktokLoginConfig from '#/packages/ads-account/config/tiktokLoginConfig';
 
 async function getHandler(req: NextRequest) {
   const accessToken = req.headers.get('Authorization') || '';

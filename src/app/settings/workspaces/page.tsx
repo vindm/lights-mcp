@@ -3,10 +3,10 @@ import { AnimatePresence } from 'framer-motion';
 import React, { useState } from 'react';
 import { DialogTrigger } from 'react-aria-components';
 import { Button } from '#/packages/ui';
+import CreateWorkspaceModal from '#/packages/workspace/components/CreateWorkspaceModal';
+import { WorkspaceSnippet } from '#/packages/workspace/components/WorkspaceSnippet';
+import { useUserWorkspaces } from '#/packages/workspace/hooks/useUserWorkspaces';
 import { PageHeader } from '#/src/components/Page/PageHeader';
-import CreateWorkspaceModal from '#/src/components/workspace/CreateWorkspaceModal';
-import { WorkspaceSnippet } from '#/src/components/workspace/WorkspaceSnippet';
-import { useUserWorkspaces } from '#/src/hooks/useUserWorkspaces';
 
 export default function Page() {
   const { workspaces, isLoading } = useUserWorkspaces();

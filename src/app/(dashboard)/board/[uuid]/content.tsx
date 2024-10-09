@@ -1,10 +1,10 @@
 'use client';
 import React from 'react';
-import { ContentItemBreadcrumbs } from '#/packages/content-items/components/ContentItemBreadcrumbs';
-import { ContentItemDescriptionInput } from '#/packages/content-items/components/ContentItemDescriptionInput';
-import { ContentItemNameInput } from '#/packages/content-items/components/ContentItemNameInput';
-import { ContentItemTopBar } from '#/packages/content-items/components/ContentItemTopBar';
-import { useContentItemQuery } from '#/packages/content-items/queries/useContentItemQuery';
+import { ContentItemBreadcrumbs } from '#/packages/content-item/components/ContentItemBreadcrumbs';
+import { ContentItemDescriptionInput } from '#/packages/content-item/components/ContentItemDescriptionInput';
+import { ContentItemNameInput } from '#/packages/content-item/components/ContentItemNameInput';
+import { ContentItemTopBar } from '#/packages/content-item/components/ContentItemTopBar';
+import { useContentItemQuery } from '#/packages/content-item/queries/useContentItemQuery';
 import { Skeleton } from '#/packages/ui';
 import { BoardEmpty } from '#/src/app/(dashboard)/board/[uuid]/BoardEmpty';
 import { Collection } from '#/src/components/Collection/Collection';

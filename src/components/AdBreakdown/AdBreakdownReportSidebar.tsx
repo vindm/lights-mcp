@@ -1,7 +1,8 @@
 'use client';
 import React, { useMemo } from 'react';
-import { ContentItem } from '#/packages/content-items/types/ContentItem';
-import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
+import { AD_ID_BY_PLATFORM } from '#/packages/ads-account/constants/Platform';
+import { ContentItem } from '#/packages/content-item/types/ContentItem';
+import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
 import {
   SidebarBody,
   SidebarCloseButton,
@@ -17,7 +18,6 @@ import {
 import { createDetailedBreakdownModelSpecs } from '#/src/components/AdBreakdown/createDetailedBreakdownModelSpecs';
 import { BreakdownSelect } from '#/src/components/filters/BreakdownSelect';
 import DateRangeFilter from '#/src/components/filters/DataRangeFilter/DateRangeFilter';
-import { AD_ID_BY_PLATFORM } from '#/src/constants/Platform';
 import { useAdDetailedBreakdownModel } from '#/src/hooks/useAdDetailedBreakdownModel';
 import {
   AdBreakdownModel,

@@ -1,6 +1,6 @@
 import { ScaleBand } from 'd3-scale';
 import React, { useCallback, useContext, useDeferredValue, useMemo } from 'react';
-import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
+import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
 import { BarChartBody } from '#/src/components/visualizations/BarChart/BarChartBody';
 import { BarChartTooltip } from '#/src/components/visualizations/BarChart/BarChartTooltip';
 import { useBarGroups } from '#/src/components/visualizations/BarChart/series/useBarGroups';

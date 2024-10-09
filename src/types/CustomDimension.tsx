@@ -1,7 +1,7 @@
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { Workspace } from '#/packages/workspace/types/Workspace';
 import { LOGICAL_OPERATOR } from '#/src/components/filters/AdBreakdownFilter/enums';
 import { AdBreakdownSpecsFilterCondition } from '#/src/types/AdBreakdownModel';
-import { AdsAccount } from '#/src/types/AdsAccount';
-import { Workspace } from '#/src/types/Workspace';
 
 export enum CustomDimensionType {
   EXTRACT_EXPRESSION = 'EXTRACT_EXPRESSION',

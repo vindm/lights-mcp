@@ -1,10 +1,10 @@
 import { Dispatch, SetStateAction, useEffect, useRef, useState } from 'react';
-import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import type { Workspace } from '#/packages/workspace/types/Workspace';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { InitModelContext } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import { AdsAccount } from '#/src/types/AdsAccount';
-import type { Workspace } from '#/src/types/Workspace';
 
 export const useModelValue = (props: {
   adsAccount: AdsAccount | undefined;

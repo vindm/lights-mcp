@@ -1,8 +1,8 @@
 'use client';
 import { AnimatePresence, LayoutGroup } from 'framer-motion';
 import React from 'react';
-import { MemberSnippet } from '#/src/components/members/MemberSnippet';
-import { useMembersQuery } from '#/src/queries/useMembersQuery';
+import { MemberSnippet } from '#/packages/workspace-member/components/MemberSnippet';
+import { useMembersQuery } from '#/packages/workspace-member/queries/useMembersQuery';
 import { useUserQuery } from '#/src/queries/useUserQuery';
 
 export function Content() {

@@ -1,14 +1,14 @@
 import { Dispatch, SetStateAction, useEffect, useMemo } from 'react';
-import type { ContentItem, ContentItemPublicKey } from '#/packages/content-items/types/ContentItem';
-import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
-import { getCustomDimensionFields, getDimensionFields } from '#/packages/model-fields/utils';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import type { ContentItem, ContentItemPublicKey } from '#/packages/content-item/types/ContentItem';
+import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { getCustomDimensionFields, getDimensionFields } from '#/packages/model-field/utils';
 import { useModelHashes } from '#/src/hooks/AdBreakdownModel/useModelHashes';
 import {
   AdBreakdownModel,
   AdBreakdownModelSetters,
   AdBreakdownSpecs
 } from '#/src/types/AdBreakdownModel';
-import { AdsAccount } from '#/src/types/AdsAccount';
 import { createModel } from './createModel';
 import { shouldIncludeThumbnail } from './utils';
 

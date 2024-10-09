@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { ModelField } from '#/packages/model-fields/types/ModelField';
+import { ModelField } from '#/packages/model-field/types/ModelField';
 import { useSummaryQuery } from '#/src/components/visualizations/AdBreakdownTable/summary/useSummaryQuery';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { TableSummary, calcSummary } from './summary/calcSummary';

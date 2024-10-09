@@ -1,5 +1,5 @@
 import React from 'react';
-import { FieldGoalDirection, ModelField } from '#/packages/model-fields/types/ModelField';
+import { FieldGoalDirection, ModelField } from '#/packages/model-field/types/ModelField';
 import { classNames } from '#/packages/ui';
 import { CellSkeleton } from '#/src/components/visualizations/AdBreakdownTable/CellSkeleton';
 import { TableSummary } from '#/src/components/visualizations/AdBreakdownTable/summary/calcSummary';

@@ -1,7 +1,7 @@
 'use client';
 import React from 'react';
+import WorkspaceDropdown from '#/packages/workspace/components/WorkspaceDropdown';
 import { NavBackButton } from '#/src/components/Page/Sidebar/BackButton';
-import WorkspaceDropdown from '#/src/components/workspace/WorkspaceDropdown';
 
 export const DesktopSidebar: React.FC<{ from?: string; children?: React.ReactNode }> = (props) => {
   const { from, children } = props;

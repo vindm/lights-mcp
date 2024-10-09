@@ -1,8 +1,8 @@
 import debounce from 'lodash/debounce';
 import { useMemo } from 'react';
 import { useAnalytics } from '#/packages/analytics';
-import { useUpdateContentItemChildren } from '#/packages/content-items/queries/useContentItemMutation';
-import { ContentItem, ContentItemType } from '#/packages/content-items/types/ContentItem';
+import { useUpdateContentItemChildren } from '#/packages/content-item/queries/useContentItemMutation';
+import { ContentItem, ContentItemType } from '#/packages/content-item/types/ContentItem';
 import { IBoardRow } from '#/src/components/Collection/Board/types';
 
 export const useCollectionLayout = (id: string, specs: ContentItem['specs']) => {

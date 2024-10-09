@@ -1,9 +1,9 @@
 import React from 'react';
 import Markdown from 'react-markdown';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { Loader } from '#/packages/ui';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import type { AdCreative } from '#/src/types/AdCreative';
-import { AdsAccount } from '#/src/types/AdsAccount';
 import { useAdCreativeSuggestionStreamQuery } from './useAdCreativeSuggestionsStreamQuery';
 
 export const Result: React.FC<{

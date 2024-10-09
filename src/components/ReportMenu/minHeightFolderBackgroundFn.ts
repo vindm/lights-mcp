@@ -1,6 +1,6 @@
 import { Key } from 'react';
-import { ContentItem } from '#/packages/content-items/types/ContentItem';
-import { isFolderContentItem, isReportContentItem } from '#/packages/content-items/utils/type';
+import { ContentItem } from '#/packages/content-item/types/ContentItem';
+import { isFolderContentItem, isReportContentItem } from '#/packages/content-item/utils/type';
 
 export const minHeightFolderBackgroundFn = ({
   contentItem,

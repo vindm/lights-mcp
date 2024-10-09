@@ -1,13 +1,13 @@
 import { Cog6ToothIcon } from '@heroicons/react/24/outline';
 import { usePathname } from 'next/navigation';
 import React from 'react';
-import { useDimensionsOptions } from '#/packages/model-fields/hooks/useDimensionsOptions';
-import { ModelFieldGroupName } from '#/packages/model-fields/types/ModelField';
+import { usePlatforms } from '#/packages/ads-account/hooks/usePlatforms';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { useDimensionsOptions } from '#/packages/model-field/hooks/useDimensionsOptions';
+import { ModelFieldGroupName } from '#/packages/model-field/types/ModelField';
 import { Select, SelectProps } from '#/packages/ui';
 import { MenuSectionHeader } from '#/packages/ui/src/components/Menu/MenuSection';
 import { NavButton } from '#/src/components/NavButton';
-import { usePlatforms } from '#/src/hooks/usePlatforms';
-import { AdsAccount } from '#/src/types/AdsAccount';
 
 export const BreakdownSelect = (
   props: Omit<SelectProps, 'options'> & {

@@ -1,5 +1,5 @@
 import React, { createContext } from 'react';
-import { AdsAccount } from '#/src/types/AdsAccount';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { ChartType } from '#/src/types/ChartType';
 
 export const ChartContext = createContext<{

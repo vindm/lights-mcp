@@ -1,5 +1,5 @@
 import React from 'react';
-import { ModelField } from '#/packages/model-fields/types/ModelField';
+import { ModelField } from '#/packages/model-field/types/ModelField';
 import { Skeleton, classNames } from '#/packages/ui';
 import { formatItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
 import { Thumbnail } from '#/src/components/Thumbnail';

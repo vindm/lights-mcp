@@ -1,11 +1,11 @@
 import React, { useId } from 'react';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import {
   RelativeTimeStamp,
   Skeleton,
   Tooltip,
   useRelativeTimeTooltipTimeStamp
 } from '#/packages/ui';
-import { AdsAccount } from '#/src/types/AdsAccount';
 
 export const DataSourceConnectedAt: React.FC<{
   adAccount?: AdsAccount;

@@ -1,6 +1,6 @@
 import { AnyScaleBand } from '@visx/shape/lib/types';
 import React, { useContext } from 'react';
-import { ModelField } from '#/packages/model-fields/types/ModelField';
+import { ModelField } from '#/packages/model-field/types/ModelField';
 import { BarChartSeries } from '#/src/components/visualizations/BarChart/BarChartSeries';
 import { BarChartSeriesAxisBottom } from '#/src/components/visualizations/BarChart/BarChartSeriesAxisBottom';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';

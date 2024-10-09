@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ModelFieldGroupName } from '#/packages/model-fields/types/ModelField';
+import { ModelFieldGroupName } from '#/packages/model-field/types/ModelField';
 import { AdDetails } from '#/src/components/AdCreativeInsights/AdDetails';
 import { AdMetrics } from '#/src/components/AdCreativeInsights/AdMetrics';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';

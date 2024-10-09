@@ -1,0 +1,44 @@
+import { useMemo } from 'react';
+import {
+  usePendingWorkspacesQuery,
+  useWorkspacesQuery
+} from '#/packages/workspace/queries/useWorkspacesQuery';
+import { WorkspaceWithMembers } from '#/packages/workspace/types/Workspace';
+import { WorkspaceInvite } from '#/packages/workspace/types/WorkspaceInvite';
+
+export const useUserWorkspaces = () => {
+  const workspacesQuery = useWorkspacesQuery({});
+  const pendingWorkspacesQuery = usePendingWorkspacesQuery({});
+
+  const workspaces = useMemo<
+    Array<{ workspace: WorkspaceWithMembers; workspaceInvite?: WorkspaceInvite }>
+  >(() => {
+    return workspacesQuery.isSuccess && pendingWorkspacesQuery.data
+      ? [
+          ...(pendingWorkspacesQuery.data?.map((workspaceInvite: WorkspaceInvite) => ({
+            workspace: workspaceInvite.workspace,
+            workspaceInvite
+          })) || []),
+          ...(workspacesQuery.data?.map((workspace) =>
+            pendingWorkspacesQuery.data?.find(
+              (workspaceInvite: WorkspaceInvite) => workspaceInvite.workspace.id === workspace.id
+            )
+              ? null
+              : { workspace }
+          ) || [])
+        ].filter(Boolean)
+      : [];
+  }, [
+    workspacesQuery.data,
+    workspacesQuery.isSuccess,
+    pendingWorkspacesQuery.isLoading,
+    pendingWorkspacesQuery.data
+  ]);
+
+  return {
+    workspaces,
+    isLoading: workspacesQuery.isLoading || pendingWorkspacesQuery.isLoading,
+    workspacesQuery,
+    pendingWorkspacesQuery
+  };
+};

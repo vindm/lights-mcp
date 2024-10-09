@@ -1,4 +1,4 @@
-import { hashToId } from '../hashToId';
+import { hashToId } from '#/packages/ui';
 
 describe('hashToId', () => {
   it('should return 0 if hash is undefined', () => {

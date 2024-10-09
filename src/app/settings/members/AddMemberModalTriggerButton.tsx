@@ -2,7 +2,7 @@
 import React from 'react';
 import { DialogTrigger } from 'react-aria-components';
 import { Button } from '#/packages/ui';
-import { AddMemberModal } from '#/src/components/members/AddMemberModal';
+import { AddMemberModal } from '#/packages/workspace-member/components/AddMemberModal';
 
 export const AddMemberModalTriggerButton = (props) => {
   return (

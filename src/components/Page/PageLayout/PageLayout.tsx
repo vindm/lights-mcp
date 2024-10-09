@@ -2,9 +2,9 @@
 import { useSearchParams } from 'next/navigation';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ResizeHandler, useResizableElement } from '#/packages/ui';
+import { useWorkspaceListener } from '#/packages/workspace/hooks/useWorkspaceListener';
 import { MobileHeader } from '#/src/components/Page/PageLayout/MobileHeader';
 import { PageMain } from '#/src/components/Page/PageLayout/PageMain';
-import { useWorkspaceListener } from '#/src/hooks/useWorkspaceListener';
 import layoutStyles from './layout.module.css';
 import { DesktopSidebar } from '../Sidebar/DesktopSidebar';
 

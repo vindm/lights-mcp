@@ -1,12 +1,12 @@
 import { CheckCircleIcon } from '@heroicons/react/24/outline';
 import React, { useId } from 'react';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import {
   RelativeTimeStamp,
   Skeleton,
   Tooltip,
   useRelativeTimeTooltipTimeStamp
 } from '#/packages/ui';
-import { AdsAccount } from '#/src/types/AdsAccount';
 
 export const DataSourceSynced: React.FC<{
   adAccount?: AdsAccount;

@@ -1,5 +1,5 @@
-import { Platform } from '#/src/constants/Platform';
-import { AdsAccount } from '#/src/types/AdsAccount';
+import { Platform } from '#/packages/ads-account/constants/Platform';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 
 export const mockAdAccountsData: AdsAccount[] = [
   {

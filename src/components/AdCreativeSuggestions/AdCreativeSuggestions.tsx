@@ -1,10 +1,10 @@
 import React, { useMemo, useRef } from 'react';
-import type { ModelField } from '#/packages/model-fields/types/ModelField';
+import { AD_ID_BY_PLATFORM } from '#/packages/ads-account/constants/Platform';
+import type { ModelField } from '#/packages/model-field/types/ModelField';
 import { MenuKey, classNames } from '#/packages/ui';
 import { useCreativeAssetQuery } from '#/src/components/AdCreative/useCreativeAssetQuery';
 import { useAdMetrics } from '#/src/components/AdCreativeInsights/useAdMetrics';
 import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
-import { AD_ID_BY_PLATFORM } from '#/src/constants/Platform';
 import type { AdBreakdownModel, AdBreakdownSpecsSort } from '#/src/types/AdBreakdownModel';
 import type { AdCreative } from '#/src/types/AdCreative';
 import { AdCreativeAssetType } from '#/src/types/AdCreative';

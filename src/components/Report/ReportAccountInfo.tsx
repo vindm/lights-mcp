@@ -1,9 +1,9 @@
 import { ExclamationCircleIcon } from '@heroicons/react/24/outline';
 import React from 'react';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { Alert, AlertProps } from '#/packages/ui';
 import { ReauthenticateButton } from '#/src/components/DataSources/DataSourceExpired';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { AdsAccount } from '#/src/types/AdsAccount';
 
 export const ReportAccountSessionExpiredAlert: React.FC<
   Omit<AlertProps, 'children'> & {

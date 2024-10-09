@@ -5,7 +5,7 @@ import {
   useReactTable
 } from '@tanstack/react-table';
 import React, { useMemo, useRef } from 'react';
-import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
+import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
 import { LoaderOverlay, useScrollSync } from '#/packages/ui';
 import { TableBody } from '#/src/components/visualizations/AdBreakdownTable/TableBody';
 import { TableHeader } from '#/src/components/visualizations/AdBreakdownTable/TableHeader';

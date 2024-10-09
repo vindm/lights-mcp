@@ -3,8 +3,8 @@
 import React, { useEffect } from 'react';
 import { Heading } from 'react-aria-components';
 import { useAnalytics } from '#/packages/analytics';
+import AuthenticationLayout from '#/packages/authentication/components/AuthenticationLayout';
 import { Button } from '#/packages/ui';
-import AuthenticationLayout from '../components/auth/AuthenticationLayout';
 
 export const ErrorPage: React.FC<{
   title?: string;

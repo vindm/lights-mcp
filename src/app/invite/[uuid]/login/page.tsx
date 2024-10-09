@@ -1,11 +1,11 @@
 'use client';
 import React from 'react';
-import { useGetInvite } from '#/src/api/invite';
+import AuthenticationFlow from '#/packages/authentication/components/AuthenticationFlow';
+import { AuthenticationFlowType } from '#/packages/authentication/components/AuthenticationFlowType';
+import AuthenticationLayout from '#/packages/authentication/components/AuthenticationLayout';
+import { AuthLoading } from '#/packages/authentication/components/AuthLoading';
+import { useInviteMemberQuery } from '#/packages/workspace-member/queries/useInviteMemberQuery';
 import { getInviteUrl } from '#/src/app/invite/[uuid]/getInviteUrl';
-import AuthenticationFlow from '#/src/components/auth/AuthenticationFlow';
-import { AuthenticationFlowType } from '#/src/components/auth/AuthenticationFlowType';
-import { AuthLoading } from '#/src/components/auth/AuthLoading';
-import AuthenticationLayout from '../../../../components/auth/AuthenticationLayout';
 
 interface PageProps {
   params: { uuid: string };
@@ -13,7 +13,7 @@ interface PageProps {
 
 function Page(props: PageProps) {
   const uuid = props.params.uuid;
-  const { data, isLoading } = useGetInvite(uuid);
+  const { data, isLoading } = useInviteMemberQuery(uuid);
   const nextUrl = getInviteUrl(uuid);
   const header = <>Join workspace {data?.workspace.name}</>;
 

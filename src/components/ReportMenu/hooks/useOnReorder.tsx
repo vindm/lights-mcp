@@ -1,9 +1,9 @@
 import { DroppableCollectionReorderEvent } from 'react-aria';
 import { toast } from 'react-toastify';
-import { useContentItems } from '#/packages/content-items/hooks/useContentItems';
-import { useUpdateContentItemsChildren } from '#/packages/content-items/queries/useUpdateContentItemsChildren';
-import { ContentItem } from '#/packages/content-items/types/ContentItem';
-import { isFolderContentItem } from '#/packages/content-items/utils/type';
+import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
+import { useUpdateContentItemsChildren } from '#/packages/content-item/queries/useUpdateContentItemsChildren';
+import { ContentItem } from '#/packages/content-item/types/ContentItem';
+import { isFolderContentItem } from '#/packages/content-item/utils/type';
 
 export const useOnReorder = ({ openedFolders }: { openedFolders: { [key: string]: boolean } }) => {
   const { contentItems, contentItemsRootId, contentItemsMap } = useContentItems({});

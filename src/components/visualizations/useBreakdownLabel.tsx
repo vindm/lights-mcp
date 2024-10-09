@@ -1,4 +1,4 @@
-import { ModelField, ModelFieldType } from '#/packages/model-fields/types/ModelField';
+import { ModelField, ModelFieldType } from '#/packages/model-field/types/ModelField';
 import { Breakdown } from '#/src/types/Breakdown';
 
 export const getFieldLabel = (field?: ModelField) =>

@@ -2,10 +2,10 @@ import { renderHook, waitFor } from '@testing-library/react';
 
 import { act } from 'react';
 import { useFormContext } from 'react-hook-form';
-import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
+import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
 import { useAdBreakdownFilters } from '../useAdBreakdownFilters';
 
-jest.mock('../../../../../packages/model-fields/hooks/useModelFields');
+jest.mock('../../../../../packages/model-field/hooks/useModelFields');
 jest.mock('react-hook-form', () => ({
   ...jest.requireActual('react-hook-form'),
   useFormContext: jest.fn()

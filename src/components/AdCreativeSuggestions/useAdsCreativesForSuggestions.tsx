@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
-import { getMeasurementFields } from '#/packages/model-fields/utils';
+import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { getMeasurementFields } from '#/packages/model-field/utils';
 import {
   LOGICAL_OPERATOR,
   STRING_COMPARISON

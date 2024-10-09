@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import type { ContentItem } from '#/packages/content-items/types/ContentItem';
+import { AD_ID_BY_PLATFORM } from '#/packages/ads-account/constants/Platform';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import type { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { AdCreativesFilters } from '#/src/components/AdCreative/AdCreativesFilters';
 import { AdCreativesGallery } from '#/src/components/AdCreative/AdCreativesGallery';
 import { useAdCreativeModel } from '#/src/components/AdCreative/useAdCreativeModel';
@@ -8,9 +10,7 @@ import { usePreviewAds } from '#/src/components/AdCreative/usePreviewAds';
 import { AdCreativeInsights } from '#/src/components/AdCreativeInsights/AdCreativeInsights';
 import { AdCreativeSuggestions } from '#/src/components/AdCreativeSuggestions/AdCreativeSuggestions';
 import { ErrorMessage } from '#/src/components/ErrorMessage';
-import { AD_ID_BY_PLATFORM } from '#/src/constants/Platform';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import { AdsAccount } from '#/src/types/AdsAccount';
 import { Breakdown } from '#/src/types/Breakdown';
 import { AdCreativeInsightsSwitcher } from './AdCreativeInsightsSwitcher';
 import { AdCreativeInsightType } from './enums';

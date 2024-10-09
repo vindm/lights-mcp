@@ -2,8 +2,8 @@ import { Bars3Icon } from '@heroicons/react/24/outline';
 import React from 'react';
 import { DialogTrigger } from 'react-aria-components';
 import { Button, classNames, useScrollDirection } from '#/packages/ui';
+import WorkspaceDropdown from '#/packages/workspace/components/WorkspaceDropdown';
 import { MobileSidebar } from '#/src/components/Page/Sidebar/MobileSidebar';
-import WorkspaceDropdown from '../../workspace/WorkspaceDropdown';
 
 export const MobileHeader = (props) => {
   const { mobileSidebar, sidebarOpen, setSidebarOpen, from } = props;

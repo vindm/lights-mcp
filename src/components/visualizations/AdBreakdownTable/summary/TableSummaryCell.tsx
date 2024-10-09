@@ -1,12 +1,12 @@
 import React from 'react';
-import { ModelField } from '#/packages/model-fields/types/ModelField';
+import { ModelField } from '#/packages/model-field/types/ModelField';
+import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
 import { classNames } from '#/packages/ui';
 import type { FieldSummary } from '#/src/components/visualizations/AdBreakdownTable/summary/useSummaryQuery';
 import {
   TableCell,
   TableCellProps
 } from '#/src/components/visualizations/AdBreakdownTable/TableCell';
-import { formatValueFull } from '#/src/utils/format/formatValueFull';
 
 export const TableSummaryCell: React.FC<
   TableCellProps & {
