@@ -1,7 +1,7 @@
 import { getLocalTimeZone } from '@internationalized/date';
 import { useEffect } from 'react';
+import { useWorkspaceMutation } from '#/packages/workspace/queries/useWorkspaceMutation';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { useWorkspaceMutation } from '#/src/queries/useWorkspaceQuery';
 
 export const useWorkspaceTimezone = () => {
   const mutation = useWorkspaceMutation();

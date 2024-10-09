@@ -1,4 +1,4 @@
-import { ModelField, ModelFieldType } from '#/packages/model-fields/types/ModelField';
+import { ModelField, ModelFieldType } from '#/packages/model-field/types/ModelField';
 import { InitModelContext } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
 import { modelDefaultSort } from '#/src/hooks/AdBreakdownModel/utils/modelDefaultSort';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';

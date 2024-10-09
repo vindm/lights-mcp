@@ -1,6 +1,6 @@
 import { ViewColumnsIcon } from '@heroicons/react/24/outline';
 import React from 'react';
-import { ContentItem } from '#/packages/content-items/types/ContentItem';
+import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { classNames } from '#/packages/ui';
 import { LatestContentListItem } from '#/src/components/LatestBoards/LatestContentListItem';
 import styles from '#/src/components/LatestBoards/styles.module.css';

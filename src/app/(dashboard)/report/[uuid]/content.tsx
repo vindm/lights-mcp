@@ -2,13 +2,13 @@
 
 import React, { useCallback, useEffect } from 'react';
 import { useAnalytics } from '#/packages/analytics';
-import { ContentItemBreadcrumbs } from '#/packages/content-items/components/ContentItemBreadcrumbs';
-import { ContentItemDescriptionInput } from '#/packages/content-items/components/ContentItemDescriptionInput';
-import { ContentItemNameInput } from '#/packages/content-items/components/ContentItemNameInput';
-import { ContentItemTopBar } from '#/packages/content-items/components/ContentItemTopBar';
-import { useUpdateContentItemSpecsMutation } from '#/packages/content-items/queries/useContentItemMutation';
-import { useContentItemQuery } from '#/packages/content-items/queries/useContentItemQuery';
-import type { ContentItem } from '#/packages/content-items/types/ContentItem';
+import { ContentItemBreadcrumbs } from '#/packages/content-item/components/ContentItemBreadcrumbs';
+import { ContentItemDescriptionInput } from '#/packages/content-item/components/ContentItemDescriptionInput';
+import { ContentItemNameInput } from '#/packages/content-item/components/ContentItemNameInput';
+import { ContentItemTopBar } from '#/packages/content-item/components/ContentItemTopBar';
+import { useUpdateContentItemSpecsMutation } from '#/packages/content-item/queries/useContentItemMutation';
+import { useContentItemQuery } from '#/packages/content-item/queries/useContentItemQuery';
+import type { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { Skeleton } from '#/packages/ui';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { Report } from '#/src/components/Report/Report';

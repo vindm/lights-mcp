@@ -1,10 +1,10 @@
 import { LayoutGroup } from 'framer-motion';
 import React from 'react';
-import { ModelFieldsMap } from '#/packages/model-fields/hooks/useModelFields';
-import { FieldRenderFormat, ModelField } from '#/packages/model-fields/types/ModelField';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFields';
+import { FieldRenderFormat, ModelField } from '#/packages/model-field/types/ModelField';
+import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
 import { Skeleton, classNames } from '#/packages/ui';
-import { AdsAccount } from '#/src/types/AdsAccount';
-import { formatValueFull } from '#/src/utils/format/formatValueFull';
 
 export const MetricsList: React.FC<{
   items: { key: string; value: any }[];

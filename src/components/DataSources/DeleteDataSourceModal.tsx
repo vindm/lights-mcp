@@ -1,9 +1,9 @@
 import React, { useCallback } from 'react';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useAnalytics } from '#/packages/analytics';
 import { Button, Modal } from '#/packages/ui';
-import { useDeleteAdAccounts } from '#/src/api/workspace';
+import { useDeleteAdAccountsMutation } from '#/packages/workspace/queries/useDeleteAdAccountsMutation';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { AdsAccount } from '#/src/types/AdsAccount';
 
 export const DeleteDataSourceModal: React.FC<{
   adsAccount: AdsAccount;
@@ -12,7 +12,7 @@ export const DeleteDataSourceModal: React.FC<{
   const { adsAccount, onClose } = props;
 
   const connectedAccounts = useWorkspace()[0]?.adsAccount;
-  const syncAdAccount = useDeleteAdAccounts();
+  const syncAdAccount = useDeleteAdAccountsMutation();
   const analytics = useAnalytics();
 
   const handleDisconnect = useCallback(async () => {

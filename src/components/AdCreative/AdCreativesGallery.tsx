@@ -1,8 +1,8 @@
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/solid';
 import React, { useEffect, useState } from 'react';
+import { AD_ID_BY_PLATFORM } from '#/packages/ads-account/constants/Platform';
 import { Button, classNames } from '#/packages/ui';
 import { AdCreativePreview } from '#/src/components/AdCreativePreview/AdCreativePreview';
-import { AD_ID_BY_PLATFORM } from '#/src/constants/Platform';
 import { Breakdown } from '#/src/types/Breakdown';
 
 export const AdCreativesGallery = (props) => {

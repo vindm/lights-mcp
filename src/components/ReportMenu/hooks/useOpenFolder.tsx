@@ -1,9 +1,9 @@
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
-import { useContentItems } from '#/packages/content-items/hooks/useContentItems';
-import { ContentItem } from '#/packages/content-items/types/ContentItem';
-import { findParentPath } from '#/packages/content-items/utils/orderContentItems';
-import { isFolderContentItem } from '#/packages/content-items/utils/type';
+import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
+import { ContentItem } from '#/packages/content-item/types/ContentItem';
+import { findParentPath } from '#/packages/content-item/utils/orderContentItems';
+import { isFolderContentItem } from '#/packages/content-item/utils/type';
 
 export const useOpenFolder = () => {
   const { contentItems, sidebarContentItems } = useContentItems({});

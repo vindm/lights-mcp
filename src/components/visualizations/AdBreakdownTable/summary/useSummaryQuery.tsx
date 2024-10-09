@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { ModelField } from '#/packages/model-fields/types/ModelField';
+import { ModelField } from '#/packages/model-field/types/ModelField';
 import httpClient from '#/src/api/backendHttpClient';
 import { compileRequestParams } from '#/src/hooks/AdBreakdownModel/utils/compileRequestParams';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';

@@ -1,4 +1,4 @@
-import { FieldGoalDirection, ModelField } from '#/packages/model-fields/types/ModelField';
+import { FieldGoalDirection, ModelField } from '#/packages/model-field/types/ModelField';
 import { Summary } from '#/src/components/visualizations/AdBreakdownTable/summary/useSummaryQuery';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { Breakdown } from '#/src/types/Breakdown';

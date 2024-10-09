@@ -5,11 +5,12 @@ import { ExclamationCircleIcon } from '@heroicons/react/20/solid';
 import { useRouter } from 'next/navigation';
 import React, { useEffect } from 'react';
 import { useAnalytics } from '#/packages/analytics';
+import AuthenticationLayout from '#/packages/authentication/components/AuthenticationLayout';
+import { AuthLoading } from '#/packages/authentication/components/AuthLoading';
 import { Alert } from '#/packages/ui';
-import { useAcceptInvite, useGetInvite } from '#/src/api/invite';
+import { useAcceptInviteMutation } from '#/packages/workspace-member/queries/useAcceptInviteMutation';
+import { useInviteMemberQuery } from '#/packages/workspace-member/queries/useInviteMemberQuery';
 import { getInviteUrl } from '#/src/app/invite/[uuid]/getInviteUrl';
-import AuthenticationLayout from '#/src/components/auth/AuthenticationLayout';
-import { AuthLoading } from '#/src/components/auth/AuthLoading';
 
 interface PageProps {
   params: { uuid: string };
@@ -18,9 +19,9 @@ interface PageProps {
 export default function Page(props: PageProps) {
   const uuid = props.params.uuid;
 
-  const { data, isSuccess, error: fetchingError } = useGetInvite(uuid);
+  const { data, isSuccess, error: fetchingError } = useInviteMemberQuery(uuid);
   const router = useRouter();
-  const acceptInvite = useAcceptInvite();
+  const acceptInvite = useAcceptInviteMutation();
   const analytics = useAnalytics();
 
   const successFunction = async () => {

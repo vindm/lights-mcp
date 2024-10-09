@@ -2,9 +2,9 @@
 import { useRouter } from 'next/navigation';
 import React, { useCallback } from 'react';
 import { Key } from 'react-aria-components';
-import { useCreateContentItems } from '#/packages/content-items/hooks/useCreateContentItems';
-import { ContentItem } from '#/packages/content-items/types/ContentItem';
-import { isFolderContentItem } from '#/packages/content-items/utils/type';
+import { useCreateContentItems } from '#/packages/content-item/hooks/useCreateContentItems';
+import { ContentItem } from '#/packages/content-item/types/ContentItem';
+import { isFolderContentItem } from '#/packages/content-item/utils/type';
 import { Board } from '#/src/components/Collection/Board/Board/Board';
 import { BoardContextProvider } from '#/src/components/Collection/Board/BoardContext/BoardContext';
 import { IBoardItem, IBoardRow } from '#/src/components/Collection/Board/types';

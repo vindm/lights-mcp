@@ -1,6 +1,6 @@
-import { ContentItem, ContentItemPublicKey } from '#/packages/content-items/types/ContentItem';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { ContentItem, ContentItemPublicKey } from '#/packages/content-item/types/ContentItem';
 import { AxisConfig } from '#/src/types/AdBreakdownChartSettingsModel';
-import { AdsAccount } from '#/src/types/AdsAccount';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import type { Breakdown } from './Breakdown';
 import { ChartType } from './ChartType';

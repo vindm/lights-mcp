@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import { ModelFieldsMap } from '#/packages/model-fields/hooks/useModelFields';
-import { ModelFieldType } from '#/packages/model-fields/types/ModelField';
+import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFields';
+import { ModelFieldType } from '#/packages/model-field/types/ModelField';
 import {
   useColumnsColorScale,
   useRowsColorScale

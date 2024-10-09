@@ -1,4 +1,4 @@
-import { ModelFieldsMap } from '#/packages/model-fields/hooks/useModelFields';
+import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFields';
 import { visualizationsConfig } from '#/src/config/visualizationsConfig';
 import { buildVisualizationAxisGroups } from '#/src/hooks/AdBreakdownModel/visualization/config/buildVisualizationAxisGroups';
 import { AxisConfig, AxisScaleType } from '#/src/types/AdBreakdownChartSettingsModel';

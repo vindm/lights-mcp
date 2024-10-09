@@ -1,9 +1,9 @@
 'use client';
 
 import React, { ReactNode, createContext, useContext, useState } from 'react';
-import { ContentItemDeleteModal } from '#/packages/content-items/components/ContentItemDeleteModal';
-import { ContentItemMoveModal } from '#/packages/content-items/components/ContentItemMoveModal';
-import { ContentItemUpdateModal } from '#/packages/content-items/components/ContentItemUpdateModal';
+import { ContentItemDeleteModal } from '#/packages/content-item/components/ContentItemDeleteModal';
+import { ContentItemMoveModal } from '#/packages/content-item/components/ContentItemMoveModal';
+import { ContentItemUpdateModal } from '#/packages/content-item/components/ContentItemUpdateModal';
 
 type ActionAndContentItemType = {
   name: string;

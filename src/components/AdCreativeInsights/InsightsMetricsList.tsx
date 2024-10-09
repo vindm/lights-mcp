@@ -2,11 +2,11 @@ import { ArrowTopRightOnSquareIcon } from '@heroicons/react/24/outline';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-aria-components';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
-import { ModelFieldsMap } from '#/packages/model-fields/hooks/useModelFields';
-import { FieldRenderFormat, ModelField } from '#/packages/model-fields/types/ModelField';
+import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFields';
+import { FieldRenderFormat, ModelField } from '#/packages/model-field/types/ModelField';
+import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
 import { Button, Skeleton, classNames } from '#/packages/ui';
 import { Breakdown } from '#/src/types/Breakdown';
-import { formatValueFull } from '#/src/utils/format/formatValueFull';
 
 export const InsightsMetricsList: React.FC<{
   items: {

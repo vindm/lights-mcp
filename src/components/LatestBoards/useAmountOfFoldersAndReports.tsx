@@ -1,6 +1,6 @@
-import { useContentItems } from '#/packages/content-items/hooks/useContentItems';
-import { ContentItem } from '#/packages/content-items/types/ContentItem';
-import { isFolderContentItem } from '#/packages/content-items/utils/type';
+import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
+import { ContentItem } from '#/packages/content-item/types/ContentItem';
+import { isFolderContentItem } from '#/packages/content-item/utils/type';
 import { pluralize } from '#/packages/ui';
 
 export const useAmountOfFoldersAndReports = ({

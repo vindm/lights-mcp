@@ -1,8 +1,8 @@
 import { setHours, setMinutes, setSeconds } from 'date-fns';
-import { ModelFieldsMap } from '#/packages/model-fields/hooks/useModelFields';
+import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFields';
+import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
+import { formatValueShort } from '#/packages/model-field/utils/format/formatValueShort';
 import { Data, Datum } from '#/src/components/visualizations/LineChart/types';
-import { formatValueFull } from '#/src/utils/format/formatValueFull';
-import { formatValueShort } from '#/src/utils/format/formatValueShort';
 
 export const axisTickFormat = (
   propertyName: string,

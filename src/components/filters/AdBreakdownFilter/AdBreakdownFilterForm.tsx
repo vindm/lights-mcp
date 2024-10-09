@@ -1,9 +1,9 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
 import React, { useCallback, useEffect } from 'react';
 import { FieldErrors } from 'react-hook-form';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { Button } from '#/packages/ui';
 import { AdBreakdownSpecs, AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
-import { AdsAccount } from '#/src/types/AdsAccount';
 import { AdBreakdownFilterCondition } from './AdBreakdownFilterCondition';
 import { useAdBreakdownFilters } from './useAdBreakdownFilters';
 

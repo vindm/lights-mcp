@@ -1,7 +1,7 @@
 import { scaleTime } from '@visx/scale';
 import React, { useCallback, useContext, useMemo } from 'react';
-import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
-import { ModelField, ModelFieldType } from '#/packages/model-fields/types/ModelField';
+import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { ModelField, ModelFieldType } from '#/packages/model-field/types/ModelField';
 import { useResizableElement } from '#/packages/ui';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { createYScale } from '#/src/components/visualizations/Chart/scale/createYScale';

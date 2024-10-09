@@ -1,17 +1,17 @@
 import type { DefaultError, QueryClient } from '@tanstack/react-query';
 import { cookies } from 'next/headers';
-import { serverFetch } from '#/src/api/serverFetch';
 import {
   WorkspaceQueryKey,
   getWorkspaceQueryKey,
   getWorkspaceQueryUrl
-} from '#/src/queries/useWorkspaceQuery';
+} from '#/packages/workspace/queries/useWorkspaceQuery';
 import {
   WorkspacesQueryKey,
   getWorkspacesQueryKey,
   getWorkspacesQueryUrl
-} from '#/src/queries/useWorkspacesQuery';
-import type { Workspace } from '#/src/types/Workspace';
+} from '#/packages/workspace/queries/useWorkspacesQuery';
+import type { Workspace } from '#/packages/workspace/types/Workspace';
+import { serverFetch } from '#/src/api/serverFetch';
 
 const workspaceIdCookieName = 'workspaceId';
 

@@ -2,7 +2,7 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
 import { useRouter } from 'next/navigation';
 import React from 'react';
-import { useCreateContentItems } from '#/packages/content-items/hooks/useCreateContentItems';
+import { useCreateContentItems } from '#/packages/content-item/hooks/useCreateContentItems';
 import { Button } from '#/packages/ui';
 
 export const BoardEmpty: React.FC<{ id?: string }> = ({ id }) => {

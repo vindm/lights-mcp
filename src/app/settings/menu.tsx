@@ -3,10 +3,10 @@
 import { SignalIcon } from '@heroicons/react/20/solid';
 import { CubeIcon, UserCircleIcon, UserGroupIcon, UsersIcon } from '@heroicons/react/24/outline';
 import React from 'react';
+import { usePendingWorkspacesQuery } from '#/packages/workspace/queries/useWorkspacesQuery';
+import { useMembersQuery } from '#/packages/workspace-member/queries/useMembersQuery';
 import MenuItem, { MenuItemCounterBadge } from '#/src/components/Page/MenuItem';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { useMembersQuery } from '#/src/queries/useMembersQuery';
-import { usePendingWorkspacesQuery } from '#/src/queries/useWorkspacesQuery';
 
 export const SettingsSidebarMenu = () => {
   const [workspace] = useWorkspace();

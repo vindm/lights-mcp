@@ -1,5 +1,5 @@
 import React from 'react';
-import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
+import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
 import { classNames } from '#/packages/ui';
 import { GallerySnippetInfo } from '#/src/components/visualizations/GalleryChart/GallerySnippetInfo';
 import { GallerySnippetMediaPreview } from '#/src/components/visualizations/GalleryChart/GallerySnippetMediaPreview';

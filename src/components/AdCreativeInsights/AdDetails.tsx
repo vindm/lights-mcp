@@ -1,14 +1,16 @@
 import React, { useMemo } from 'react';
-import { CREATIVE_MODEL_FIELDS } from '#/packages/model-fields/constants/modelFields';
-import { getDimensionGroupName } from '#/packages/model-fields/hooks/useDimensionsOptions';
-import { useGroupedDimensionModelFields } from '#/packages/model-fields/hooks/useGroupedDimensionModelFields';
-import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
+import { PLATFORM_DECL, Platform } from '#/packages/ads-account/constants/Platform';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { CREATIVE_MODEL_FIELDS } from '#/packages/model-field/constants/modelFields';
+import { getDimensionGroupName } from '#/packages/model-field/hooks/useDimensionsOptions';
+import { useGroupedDimensionModelFields } from '#/packages/model-field/hooks/useGroupedDimensionModelFields';
+import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
 import {
   FieldRenderFormat,
   ModelField,
   ModelFieldGroupName
-} from '#/packages/model-fields/types/ModelField';
-import { isAIDimension, isChannelDimension } from '#/packages/model-fields/utils';
+} from '#/packages/model-field/types/ModelField';
+import { isAIDimension, isChannelDimension } from '#/packages/model-field/utils';
 import { classNames } from '#/packages/ui';
 import { AssetTypeBadge } from '#/src/components/AdBreakdown/AssetTypeBadge';
 import { generatePlaceholderItemsGroup } from '#/src/components/AdCreativeInsights/generatePlaceholderItemsGroup';
@@ -17,14 +19,12 @@ import {
   LOGICAL_OPERATOR,
   STRING_COMPARISON
 } from '#/src/components/filters/AdBreakdownFilter/enums';
-import { PLATFORM_DECL, Platform } from '#/src/constants/Platform';
 import { createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
 import { useSimpleAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import type { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
 import { AdCreativeAssetType } from '#/src/types/AdCreative';
-import { AdsAccount } from '#/src/types/AdsAccount';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 import { customSort } from '#/src/utils/custom-sort';

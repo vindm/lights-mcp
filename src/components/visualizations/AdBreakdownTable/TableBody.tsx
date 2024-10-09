@@ -1,5 +1,6 @@
 import { Row } from '@tanstack/react-table';
 import React, { useContext } from 'react';
+import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
 import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
 import { TableSummaryCell } from '#/src/components/visualizations/AdBreakdownTable/summary/TableSummaryCell';
 import { TableCellProps } from '#/src/components/visualizations/AdBreakdownTable/TableCell';
@@ -9,7 +10,6 @@ import { TableProps } from '#/src/components/visualizations/AdBreakdownTable/typ
 import { ColumnMeta, getCellSize } from '#/src/components/visualizations/AdBreakdownTable/utils';
 import { ColorScale } from '#/src/components/visualizations/utils';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
-import { formatValueFull } from '#/src/utils/format/formatValueFull';
 
 export const TableBody: React.FC<
   React.ComponentProps<'tbody'> &

@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
-import { useGroupedMeasurementModelFields } from '#/packages/model-fields/hooks/useGroupedMeasurementModelFields';
-import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
-import { ModelField, ModelFieldGroupName } from '#/packages/model-fields/types/ModelField';
+import { useGroupedMeasurementModelFields } from '#/packages/model-field/hooks/useGroupedMeasurementModelFields';
+import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { ModelField, ModelFieldGroupName } from '#/packages/model-field/types/ModelField';
 import { buildItem } from '#/src/components/AdCreativeInsights/AdDetails';
 import { generatePlaceholderItemsGroup } from '#/src/components/AdCreativeInsights/generatePlaceholderItemsGroup';
 import { InsightsMetricsList } from '#/src/components/AdCreativeInsights/InsightsMetricsList';

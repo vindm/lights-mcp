@@ -2,10 +2,10 @@
 import { PlusIcon, XMarkIcon } from '@heroicons/react/20/solid';
 import { FunnelIcon } from '@heroicons/react/24/outline';
 import React, { useMemo, useState } from 'react';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { Button, Dropdown, DropdownProps, classNames } from '#/packages/ui';
 import { Formula } from '#/src/components/Formula';
 import type { AdBreakdownSpecs, AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
-import { AdsAccount } from '#/src/types/AdsAccount';
 import { AdBreakdownFilterForm } from './AdBreakdownFilterForm';
 import { AdBreakdownFilterLabel } from './AdBreakdownFilterLabel';
 

@@ -1,7 +1,7 @@
 'use client';
 import { useEffect } from 'react';
+import { Platform } from '#/packages/ads-account/constants/Platform';
 import { Loader } from '#/packages/ui';
-import { Platform } from '#/src/constants/Platform';
 
 const ConnectCallbackPage = ({ searchParams }: any) => {
   useEffect(() => {

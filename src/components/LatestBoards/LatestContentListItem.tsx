@@ -1,7 +1,7 @@
 import { useInView } from 'framer-motion';
 import React, { CSSProperties, useRef, useState } from 'react';
-import { ContentItemDescription } from '#/packages/content-items/components/ContentItemDescription';
-import { ContentItem } from '#/packages/content-items/types/ContentItem';
+import { ContentItemDescription } from '#/packages/content-item/components/ContentItemDescription';
+import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { RelativeTimeStamp, classNames } from '#/packages/ui';
 import styles from '#/src/components/LatestBoards/styles.module.css';
 import { NavButton, NavButtonProps } from '#/src/components/NavButton';

@@ -2,15 +2,16 @@
 import { AnimatePresence } from 'framer-motion';
 import React, { useCallback, useState } from 'react';
 import userflow from 'userflow.js';
+import { AdsAccountConnectModals } from '#/packages/ads-account/components/AdsAccountConnectModals';
+import { Platform } from '#/packages/ads-account/constants/Platform';
+import { useAdAccountConnect } from '#/packages/ads-account/hooks/useAdAccountConnect';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useAnalytics } from '#/packages/analytics';
-import { ConnectAdAccountRequest, useCreateAdAccounts } from '#/src/api/workspace';
-import { AdModals } from '#/src/components/adAccount/AdModals';
+import { useCreateAdAccountsMutation } from '#/packages/workspace/queries/useCreateAdAccountsMutation';
+import { WorkspaceAdAccountRequest } from '#/packages/workspace/types/WorkspaceAdAccountRequest';
 import { DeleteDataSourceModal } from '#/src/components/DataSources/DeleteDataSourceModal';
 import { WE_STARTED_SYNCING_YOUR_DATA } from '#/src/config/userflowConfig';
-import { Platform } from '#/src/constants/Platform';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { useAdAccountConnect } from '#/src/hooks/useAdAccountConnect';
-import { AdsAccount } from '#/src/types/AdsAccount';
 import { DataSourcesGroup } from './DataSourcesGroup';
 
 type GroupedAccounts = {
@@ -36,9 +37,9 @@ export const DataSourcesList = () => {
     source: 'data-sources'
   });
 
-  const syncAdAccount = useCreateAdAccounts();
+  const syncAdAccount = useCreateAdAccountsMutation();
   const analytics = useAnalytics();
-  const handleSubmit = useCallback(async (adAccounts: ConnectAdAccountRequest[]) => {
+  const handleSubmit = useCallback(async (adAccounts: WorkspaceAdAccountRequest[]) => {
     if (adAccounts?.length) {
       await syncAdAccount.mutateAsync(adAccounts);
       adAccounts.forEach((adAccount) => {
@@ -59,7 +60,7 @@ export const DataSourcesList = () => {
         <DeleteDataSourceModal adsAccount={deleteModal} onClose={() => setDeleteModal(null)} />
       ) : null}
 
-      <AdModals
+      <AdsAccountConnectModals
         adModals={adModals}
         adCredsMap={adCredsMap}
         setAdModal={setAdModal}

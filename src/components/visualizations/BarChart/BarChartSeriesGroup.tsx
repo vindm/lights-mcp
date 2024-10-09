@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useCallback, useContext, useMemo } from 'react';
-import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
+import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
 import { classNames } from '#/packages/ui';
 import { BarGroupOverlay } from '#/src/components/visualizations/BarChart/BarGroupOverlay';
 import { BarGroup, BarStack } from '#/src/components/visualizations/BarChart/series/types';

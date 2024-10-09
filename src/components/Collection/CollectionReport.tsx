@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import { Key } from 'react-aria-components';
-import { ContentItem } from '#/packages/content-items/types/ContentItem';
+import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { BoardContext } from '#/src/components/Collection/Board/BoardContext/BoardContext';
 import { CollectionReportBody } from '#/src/components/Collection/CollectionReportBody';
 import {

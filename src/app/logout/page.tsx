@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { useAnalytics } from '#/packages/analytics';
-import { AuthRedirecting } from '#/src/components/auth/AuthRedirecting';
+import { AuthRedirecting } from '#/packages/authentication/components/AuthRedirecting';
 
 export default function LogoutPage() {
   const analytics = useAnalytics();

@@ -2,12 +2,12 @@
 import Link from 'next/link';
 import React, { useContext, useState } from 'react';
 import { useAnalytics } from '#/packages/analytics';
-import { ContentItemShareButton } from '#/packages/content-items/components/ContentItemShareButton';
-import { ContentItem } from '#/packages/content-items/types/ContentItem';
+import { ContentItemShareButton } from '#/packages/content-item/components/ContentItemShareButton';
+import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { classNames } from '#/packages/ui';
+import { DragButton } from '#/packages/ui/src/components/Button/DragButton';
 import { BoardContext } from '#/src/components/Collection/Board/BoardContext/BoardContext';
 import { CollectionReportDropdown } from '#/src/components/Collection/CollectionReportDropdown';
-import { DragButton } from '#/src/components/Collection/DragButton';
 import { ReportDescription } from '#/src/components/Report/ReportDescription';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 

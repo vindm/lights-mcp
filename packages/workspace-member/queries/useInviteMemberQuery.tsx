@@ -1,0 +1,12 @@
+import { useQuery } from '@tanstack/react-query';
+import { WorkspaceInvite } from '#/packages/workspace/types/WorkspaceInvite';
+import httpClient from '#/src/api/backendHttpClient';
+import { defaultAxiosRetry } from '#/src/utils/defaultAxiosRetry';
+
+export function useInviteMemberQuery(uuid: string) {
+  return useQuery({
+    queryFn: () => httpClient.get<WorkspaceInvite>(`/invite/${uuid}`),
+    queryKey: ['invite', uuid],
+    retry: defaultAxiosRetry
+  });
+}

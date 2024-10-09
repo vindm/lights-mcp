@@ -1,9 +1,12 @@
 'use client';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useContext } from 'react';
+import {
+  getWorkspaceQueryKey,
+  useWorkspaceQuery
+} from '#/packages/workspace/queries/useWorkspaceQuery';
+import type { Workspace } from '#/packages/workspace/types/Workspace';
 import { SessionContext } from '#/src/context/session/SessionContext';
-import { getWorkspaceQueryKey, useWorkspaceQuery } from '#/src/queries/useWorkspaceQuery';
-import type { Workspace } from '#/src/types/Workspace';
 
 const useWorkspace = (): [
   Workspace | null | undefined,

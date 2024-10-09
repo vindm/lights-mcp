@@ -1,14 +1,14 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { getContentItemByPublicKeyQueryKey } from '#/packages/content-items/queries/useContentItemByPublicKeyQuery';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { getContentItemByPublicKeyQueryKey } from '#/packages/content-item/queries/useContentItemByPublicKeyQuery';
 import {
   ContentItem,
   ContentItemByPublicKey,
   ContentItemPublicKey
-} from '#/packages/content-items/types/ContentItem';
+} from '#/packages/content-item/types/ContentItem';
+import { useWorkspaceAdsAccount } from '#/packages/workspace/hooks/useWorkspaceAdsAccount';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import { AdsAccount } from '#/src/types/AdsAccount';
 
 export const useModelAdsAccount = (
   id: ContentItem['id'] | ContentItemPublicKey,

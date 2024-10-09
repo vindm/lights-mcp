@@ -3,8 +3,8 @@ import {
   ContentItemsQueryKey,
   getContentItemsQueryKey,
   getContentItemsQueryUrl
-} from '#/packages/content-items/queries/useContentItemsQuery';
-import { ContentItem } from '#/packages/content-items/types/ContentItem';
+} from '#/packages/content-item/queries/useContentItemsQuery';
+import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { getQueryClient } from '#/src/utils/getQueryClient';
 import { getSessionWorkspaceId } from './workspace';
 import { serverFetch } from '../serverFetch';
@@ -17,11 +17,11 @@ export async function getContentItems(
 ) {
   queryClient || (queryClient = getQueryClient());
   const workspaceId = await getSessionWorkspaceId();
-  const method = opts?.prefetch ? 'prefetch' : 'fetch';
+  const method = opts?.prefetch ? 'prefetchQuery' : 'fetchQuery';
 
   try {
     await Promise.all([
-      queryClient.fetchQuery<ContentItem[], DefaultError, ContentItem[], ContentItemsQueryKey>({
+      queryClient.prefetchQuery<ContentItem[], DefaultError, ContentItem[], ContentItemsQueryKey>({
         queryKey: getContentItemsQueryKey(workspaceId),
         queryFn: ({ queryKey }) => serverFetch(getContentItemsQueryUrl(queryKey[1]))
       })

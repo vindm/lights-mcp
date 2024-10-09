@@ -1,9 +1,8 @@
 'use client';
 import React, { useMemo } from 'react';
 import { useForm } from 'react-hook-form';
-import { AvatarInitials, Button, FormField, TextInput } from '#/packages/ui';
+import { AvatarInitials, Button, FormField, TextInput, hashToId } from '#/packages/ui';
 import { IUserInfo } from '#/src/queries/useUserQuery';
-import { hashToId } from '#/src/utils/hashToId';
 
 export const ProfileForm = (props: {
   userInfo: IUserInfo['user'];

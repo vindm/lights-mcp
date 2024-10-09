@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
-import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
-import { getMeasurementFields } from '#/packages/model-fields/utils';
-import { AD_ID_BY_PLATFORM } from '#/src/constants/Platform';
+import { AD_ID_BY_PLATFORM } from '#/packages/ads-account/constants/Platform';
+import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { getMeasurementFields } from '#/packages/model-field/utils';
 import { createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
 import { useSimpleAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
 import { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';

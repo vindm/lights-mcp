@@ -1,14 +1,14 @@
 import { TickFormatter } from '@visx/axis';
 import { scaleLinear, scaleLog } from '@visx/scale';
 import { useCallback, useContext, useMemo } from 'react';
-import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
-import { FieldRenderFormat } from '#/packages/model-fields/types/ModelField';
+import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { FieldRenderFormat } from '#/packages/model-field/types/ModelField';
+import { formatValueShort } from '#/packages/model-field/utils/format/formatValueShort';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { generateLogTickValues } from '#/src/components/visualizations/Chart/scale/generateLogTickValues';
 import { AnyYScale } from '#/src/components/visualizations/Chart/types';
 import { axisTickFormat } from '#/src/components/visualizations/LineChart/utils';
 import { AxisScaleType } from '#/src/types/AdBreakdownChartSettingsModel';
-import { formatValueShort } from '#/src/utils/format/formatValueShort';
 
 export const useAxisScale = (props: {
   key: string;

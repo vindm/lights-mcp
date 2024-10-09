@@ -1,4 +1,4 @@
-import { ContentItem } from '#/packages/content-items/types/ContentItem';
+import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { mockAdBreakdownModelWithoutSetters, mockAdBreakdownSetters } from './mockAdBreakdownModel';
 import { mockAdBreakdownSpecs, mockInitiatedAdBreakdownSpecs } from './mockAdBreakdownSpecs';

@@ -1,7 +1,7 @@
 import { PhotoIcon } from '@heroicons/react/24/outline';
 import React from 'react';
+import { PLATFORM_DECL, Platform } from '#/packages/ads-account/constants/Platform';
 import { Select, SelectOption, SelectProps, classNames } from '#/packages/ui';
-import { PLATFORM_DECL, Platform } from '#/src/constants/Platform';
 import { AdCreativeFormat } from './AdCreativePreview';
 
 export const AdCreativeFormatSelector: React.FC<{

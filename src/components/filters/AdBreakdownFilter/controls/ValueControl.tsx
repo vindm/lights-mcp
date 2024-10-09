@@ -1,12 +1,12 @@
 import React from 'react';
 import { Controller, ControllerProps } from 'react-hook-form';
-import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
-import { FieldRenderFormat } from '#/packages/model-fields/types/ModelField';
+import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { FieldRenderFormat } from '#/packages/model-field/types/ModelField';
+import { NUMERIC_FORMATS } from '#/packages/model-field/utils/format/types';
+import { useWorkspaceAdsAccount } from '#/packages/workspace/hooks/useWorkspaceAdsAccount';
 import { NumericValueControl } from '#/src/components/filters/AdBreakdownFilter/controls/NumericValueControl';
 import { PercentageValueController } from '#/src/components/filters/AdBreakdownFilter/controls/PercentageValueController';
-import { useWorkspaceAdsAccount } from '#/src/hooks/useWorkspaceAdsAccount';
 import { Breakdown } from '#/src/types/Breakdown';
-import { NUMERIC_FORMATS } from '#/src/utils/format/types';
 import { FacebookPageControl } from './FacebookPageControl';
 import { AutoCompleteStringValueControl, StringValueControl } from './StringValueControl';
 import { STRING_COMPARISON } from '../enums';

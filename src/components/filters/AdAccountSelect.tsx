@@ -1,9 +1,9 @@
 import React, { useMemo } from 'react';
 
+import { usePlatformOptions } from '#/packages/ads-account/hooks/usePlatformOptions';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { Select, SelectProps } from '#/packages/ui';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { usePlatformOptions } from '#/src/hooks/usePlatformOptions';
-import { AdsAccount } from '#/src/types/AdsAccount';
 
 export const AdAccountSelect: React.FC<
   { adAccounts?: AdsAccount[] } & Omit<SelectProps, 'options'>

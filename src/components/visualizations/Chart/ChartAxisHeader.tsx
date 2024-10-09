@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useContext, useState } from 'react';
-import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
-import { ModelField } from '#/packages/model-fields/types/ModelField';
+import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { ModelField } from '#/packages/model-field/types/ModelField';
 import { classNames } from '#/packages/ui';
 import { ChartAxisHeaderLabel } from '#/src/components/visualizations/Chart/ChartAxisHeaderLabel';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';

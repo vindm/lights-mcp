@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useMemo } from 'react';
-import { useContentItems } from '#/packages/content-items/hooks/useContentItems';
-import { ContentItem } from '#/packages/content-items/types/ContentItem';
-import { isRootContentItem } from '#/packages/content-items/utils/type';
+import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
+import { ContentItem } from '#/packages/content-item/types/ContentItem';
+import { isRootContentItem } from '#/packages/content-item/utils/type';
 import { Skeleton } from '#/packages/ui';
 import { PageSection } from '#/src/components/Page/PageSection';
 import { LatestContentItem } from './LatestContentItem';

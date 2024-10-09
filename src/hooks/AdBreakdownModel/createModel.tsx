@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
-import { ModelFieldsMap } from '#/packages/model-fields/hooks/useModelFields';
-import { ModelFieldType } from '#/packages/model-fields/types/ModelField';
+import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFields';
+import { ModelFieldType } from '#/packages/model-field/types/ModelField';
 import { VisualizationConfig, visualizationsConfig } from '#/src/config/visualizationsConfig';
 import { updateSpecsColumnsByBreakdown } from '#/src/hooks/AdBreakdownModel/columns/initColumns';
 import {

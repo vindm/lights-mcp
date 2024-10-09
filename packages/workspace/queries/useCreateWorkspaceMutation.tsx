@@ -1,0 +1,35 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useAnalytics } from '#/packages/analytics';
+import { getWorkspacesQueryKey } from '#/packages/workspace/queries/useWorkspacesQuery';
+import { Workspace } from '#/packages/workspace/types/Workspace';
+import httpClient from '#/src/api/backendHttpClient';
+
+export function createWorkspace(data: Partial<Workspace>): Promise<Workspace> {
+  return httpClient.post('/workspace', data);
+}
+
+export const useCreateWorkspaceMutation = (props: {
+  onSuccess?: (workspace: Workspace) => void | Promise<void>;
+}) => {
+  const analytics = useAnalytics();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: createWorkspace,
+    onSuccess: async (workspace: Workspace) => {
+      await queryClient.invalidateQueries({ queryKey: getWorkspacesQueryKey() });
+
+      analytics.track('workspace.create', { name: workspace.name });
+
+      if (workspace.adsAccount?.length) {
+        workspace.adsAccount.forEach((adAccount) => {
+          analytics.track('adAccount.create', {
+            type: adAccount.type
+          });
+        });
+      }
+
+      return props.onSuccess?.(workspace);
+    }
+  });
+};

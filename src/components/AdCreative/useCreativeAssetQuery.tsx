@@ -1,4 +1,4 @@
-import { useMetaAssetsQuery } from '#/src/queries/useMetaAssetsQuery';
+import { useMetaAssetsQuery } from './useMetaAssetsQuery';
 
 export const useCreativeAssetQuery = (props) => {
   const { id, disabled, adId, adsAccount } = props;

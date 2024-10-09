@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useRef } from 'react';
-import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
-import { ModelField } from '#/packages/model-fields/types/ModelField';
+import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { ModelField } from '#/packages/model-field/types/ModelField';
 import { ResizeHandler, classNames } from '#/packages/ui';
 import { ChartAxisHeaderLabel } from '#/src/components/visualizations/Chart/ChartAxisHeaderLabel';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';

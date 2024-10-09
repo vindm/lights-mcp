@@ -1,4 +1,4 @@
-import { FieldRenderFormat } from '#/packages/model-fields/types/ModelField';
+import { FieldRenderFormat } from '#/packages/model-field/types/ModelField';
 import { createAxisKeyOptions } from '../createAxisKeyOptions';
 
 describe('createAxisKeyOptions', () => {

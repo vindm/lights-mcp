@@ -1,6 +1,6 @@
 import React from 'react';
-import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
-import { getMeasurementOptions } from '#/src/components/metrics/utils';
+import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { getMeasurementOptions } from '#/packages/model-field/utils/getMeasurementOptions';
 import { BarChartLayout } from '#/src/components/visualizations/BarChart/BarChartLayout';
 import { MeasurementsSelect } from '#/src/components/visualizations/BarChart/MeasurementsSelect';
 import { ChartLayout } from '#/src/components/visualizations/Chart/ChartLayout';

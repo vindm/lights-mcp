@@ -3,9 +3,9 @@ import { ChevronLeftIcon, PlusIcon } from '@heroicons/react/20/solid';
 import { ChartBarIcon, ViewColumnsIcon } from '@heroicons/react/24/outline';
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
-import { useContentItems } from '#/packages/content-items/hooks/useContentItems';
-import { useCreateContentItems } from '#/packages/content-items/hooks/useCreateContentItems';
-import { isFolderContentItem } from '#/packages/content-items/utils/type';
+import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
+import { useCreateContentItems } from '#/packages/content-item/hooks/useCreateContentItems';
+import { isFolderContentItem } from '#/packages/content-item/utils/type';
 import { Button, Dropdown, DropdownMenu, IMenuItemsGroup } from '#/packages/ui';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 

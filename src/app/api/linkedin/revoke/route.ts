@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { NextRequest } from 'next/server';
-import linkedinLoginConfig from '#/src/config/linkedinLoginConfig';
+import linkedinLoginConfig from '#/packages/ads-account/config/linkedinLoginConfig';
 
 async function handler(req: NextRequest) {
   try {

@@ -1,8 +1,8 @@
 import { userEvent } from '@storybook/test';
 import { render, screen, waitFor } from '@testing-library/react';
 import React, { act } from 'react';
-import { useDimensionsOptions } from '#/packages/model-fields/hooks/useDimensionsOptions';
-import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
+import { useDimensionsOptions } from '#/packages/model-field/hooks/useDimensionsOptions';
+import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useAdBreakdownResultInfiniteScroll } from '#/src/hooks/useAdBreakdownResultInfiniteScroll';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
@@ -23,8 +23,8 @@ jest.setTimeout(30000);
 
 // Mock hooks
 jest.mock('../../../context/session/hooks/useWorkspace');
-jest.mock('../../../../packages/model-fields/hooks/useModelFields');
-jest.mock('../../../../packages/model-fields/hooks/useDimensionsOptions');
+jest.mock('../../../../packages/model-field/hooks/useModelFields');
+jest.mock('../../../../packages/model-field/hooks/useDimensionsOptions');
 jest.mock('../../../hooks/useAdBreakdownResultInfiniteScroll');
 jest.mock('framer-motion', () => ({
   useInView: jest.fn(() => ({

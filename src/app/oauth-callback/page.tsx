@@ -5,7 +5,7 @@ import { Hub } from 'aws-amplify/utils';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { AuthProvider, useIdentifyUser, useTrackUserAuth } from '#/packages/analytics';
-import { AuthRedirecting } from '#/src/components/auth/AuthRedirecting';
+import { AuthRedirecting } from '#/packages/authentication/components/AuthRedirecting';
 
 export default function Page() {
   const navigate = useRouter();

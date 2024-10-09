@@ -1,6 +1,6 @@
 import React from 'react';
-import { ContentItem } from '#/packages/content-items/types/ContentItem';
-import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
+import { ContentItem } from '#/packages/content-item/types/ContentItem';
+import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
 import { formatDateRange } from '#/packages/ui';
 import { TIME_RANGE_LABELS } from '#/src/components/filters/DataRangeFilter/consts';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';

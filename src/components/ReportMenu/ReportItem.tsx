@@ -2,7 +2,7 @@ import { ChevronRightIcon } from '@heroicons/react/20/solid';
 import Link from 'next/link';
 import React, { useState } from 'react';
 import { GridListItem } from 'react-aria-components';
-import { ContentItem } from '#/packages/content-items/types/ContentItem';
+import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { Button, Spinner, classNames } from '#/packages/ui';
 import { ChartType } from '#/src/types/ChartType';
 import { useScrollToContentItem } from './hooks/useScrollToContentItem';

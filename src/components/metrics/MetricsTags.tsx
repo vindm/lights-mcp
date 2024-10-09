@@ -12,10 +12,10 @@ import {
   useDragAndDrop
 } from 'react-aria-components';
 import { Button, DropdownMenuProps, MenuKey, Tooltip, classNames } from '#/packages/ui';
+import { useImmediateItemState } from '#/packages/ui/src/hooks/useImmediateItemState';
 import { MetricCard, getMetricCardDataFromField } from '#/src/components/metrics/MetricCard';
 import { MetricsDropdown, MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { MetricLabel } from '#/src/components/metrics/MetricsList';
-import { useImmediateItemState } from '#/src/hooks/useImmediateItemState';
 
 import styles from './styles.module.css';
 

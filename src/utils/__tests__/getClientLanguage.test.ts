@@ -1,5 +1,5 @@
 import { waitFor } from '@testing-library/react';
-import { getClientLanguage } from '../getClientLanguage';
+import { getClientLanguage } from '../../../packages/ui/src/utils/getClientLanguage';
 
 describe('getClientLanguage', () => {
   beforeEach(() => {

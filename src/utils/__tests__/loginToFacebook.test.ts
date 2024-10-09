@@ -1,5 +1,5 @@
-import fbLoginConfig from '#/src/config/fbLoginConfig';
-import { fbLogin } from '../loginToFacebook';
+import fbLoginConfig from '#/packages/ads-account/config/fbLoginConfig';
+import { fbLogin } from '#/packages/ads-account/utils/loginToFacebook';
 
 declare const global: any;
 

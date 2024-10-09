@@ -1,9 +1,9 @@
 import { ChatBubbleOvalLeftEllipsisIcon, HeartIcon } from '@heroicons/react/24/solid';
 import React from 'react';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { Badge, Button, Skeleton } from '#/packages/ui';
-import { TikTokShareIconSvg } from '#/src/components/icons/TikTokShareIcon';
+import { TikTokShareIconSvg } from '#/packages/ui/src/icons/TikTokShareIcon';
 import type { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
-import { AdsAccount } from '#/src/types/AdsAccount';
 import { AdCreativeMedia } from '../AdCreativeMedia';
 
 const ReactionIcon: React.FC<{ indicator?: number; Icon: any }> = ({ indicator, Icon }) =>

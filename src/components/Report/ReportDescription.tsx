@@ -1,10 +1,10 @@
 import React from 'react';
-import { ContentItemDescription } from '#/packages/content-items/components/ContentItemDescription';
-import { ContentItem } from '#/packages/content-items/types/ContentItem';
-import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
+import { PLATFORM_DECL } from '#/packages/ads-account/constants/Platform';
+import { ContentItemDescription } from '#/packages/content-item/components/ContentItemDescription';
+import { ContentItem } from '#/packages/content-item/types/ContentItem';
+import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
 import { Skeleton, classNames, formatDateRange, useComponentInitialized } from '#/packages/ui';
 import { TIME_RANGE_LABELS } from '#/src/components/filters/DataRangeFilter/consts';
-import { PLATFORM_DECL } from '#/src/constants/Platform';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 
 export const ReportDescription: React.FC<{

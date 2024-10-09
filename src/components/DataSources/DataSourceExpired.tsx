@@ -1,8 +1,8 @@
 import { ExclamationTriangleIcon } from '@heroicons/react/24/outline';
 import React from 'react';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { Button, ButtonProps } from '#/packages/ui';
-import { useAdsAccountReAuthMutation } from '#/src/queries/useAdAccountsQuery';
-import { AdsAccount } from '#/src/types/AdsAccount';
+import { useAdsAccountReAuthMutation } from '#/packages/workspace/queries/useAdsAccountReAuthMutation';
 
 export const DataSourceExpired: React.FC<{
   adAccount?: AdsAccount;

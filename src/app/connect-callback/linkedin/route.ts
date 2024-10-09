@@ -2,7 +2,7 @@ import axios from 'axios';
 import { redirect } from 'next/navigation';
 import { NextRequest } from 'next/server';
 
-import linkedinLoginConfig from '#/src/config/linkedinLoginConfig';
+import linkedinLoginConfig from '#/packages/ads-account/config/linkedinLoginConfig';
 
 export async function GET(req: NextRequest) {
   let accessToken = '';

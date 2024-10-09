@@ -1,12 +1,12 @@
-import { ModelFieldsMap } from '#/packages/model-fields/hooks/useModelFields';
-import { ModelField, ModelFieldType } from '#/packages/model-fields/types/ModelField';
-import { getDimensionFields } from '#/packages/model-fields/utils';
+import { AD_ID_BY_PLATFORM } from '#/packages/ads-account/constants/Platform';
+import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFields';
+import { ModelField, ModelFieldType } from '#/packages/model-field/types/ModelField';
+import { getDimensionFields } from '#/packages/model-field/utils';
 import {
   LOGICAL_OPERATOR,
   STRING_COMPARISON
 } from '#/src/components/filters/AdBreakdownFilter/enums';
 import { visualizationsConfig } from '#/src/config/visualizationsConfig';
-import { AD_ID_BY_PLATFORM } from '#/src/constants/Platform';
 import { createBaseColumn, createColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
 import { getVisualizationAxisColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/getVisualizationAxisColumns';
 import { updateVisualizationColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/updateVisualizationColumns';

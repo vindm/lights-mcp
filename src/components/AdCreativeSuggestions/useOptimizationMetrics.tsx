@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
-import { FieldRenderFormat, ModelField } from '#/packages/model-fields/types/ModelField';
-import { getMeasurementFields } from '#/packages/model-fields/utils';
-import { getMeasurementOptions } from '#/src/components/metrics/utils';
+import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { FieldRenderFormat, ModelField } from '#/packages/model-field/types/ModelField';
+import { getMeasurementFields } from '#/packages/model-field/utils';
+import { getMeasurementOptions } from '#/packages/model-field/utils/getMeasurementOptions';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { AdCreativeAsset, AdCreativeAssetType } from '#/src/types/AdCreative';
 

@@ -1,12 +1,12 @@
 import { scaleOrdinal } from '@visx/scale';
 import React from 'react';
-import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
-import { FieldRenderFormat } from '#/packages/model-fields/types/ModelField';
-import { getDimensionFields } from '#/packages/model-fields/utils';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { FieldRenderFormat } from '#/packages/model-field/types/ModelField';
+import { getDimensionFields } from '#/packages/model-field/utils';
+import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
+import { NUMERIC_FORMATS } from '#/packages/model-field/utils/format/types';
 import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
-import { AdsAccount } from '#/src/types/AdsAccount';
-import { formatValueFull } from '#/src/utils/format/formatValueFull';
-import { NUMERIC_FORMATS } from '#/src/utils/format/types';
 import { NUMERIC_OPERATOR_MATH_LABELS, STRING_OPERATOR_LABELS } from './constants';
 import { NUMERIC_COMPARISON, STRING_COMPARISON } from './enums';
 import { accentColorsRange } from '../../visualizations/utils';

@@ -1,3 +1,4 @@
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import {
   AdBreakdownModel,
@@ -5,7 +6,6 @@ import {
   AdBreakdownSpecsVisualization
 } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
-import { AdsAccount } from '#/src/types/AdsAccount';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 import { UseSelectedColumnsState } from './useSelectedColumnsState';

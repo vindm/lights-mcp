@@ -2,12 +2,12 @@
 
 import { useQueries } from '@tanstack/react-query';
 import React from 'react';
-import { getContentItemByPublicKeyQueryKey } from '#/packages/content-items/queries/useContentItemByPublicKeyQuery';
+import { getContentItemByPublicKeyQueryKey } from '#/packages/content-item/queries/useContentItemByPublicKeyQuery';
 import {
   ContentItemQueryKey,
   getContentItemQueryUrl
-} from '#/packages/content-items/queries/useContentItemQuery';
-import { ContentItem } from '#/packages/content-items/types/ContentItem';
+} from '#/packages/content-item/queries/useContentItemQuery';
+import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import httpClient from '#/src/api/backendHttpClient';
 import { CollectionFolders } from '#/src/components/Collection/CollectionFolders';
 import { CollectionReports } from '#/src/components/Collection/CollectionReports';

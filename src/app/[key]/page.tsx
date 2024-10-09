@@ -6,9 +6,9 @@ import {
   ContentItemByPublicKeyQueryKey,
   getContentItemByPublicKeyQueryKey,
   getContentItemByPublicKeyQueryUrl
-} from '#/packages/content-items/queries/useContentItemByPublicKeyQuery';
-import type { ContentItemByPublicKey } from '#/packages/content-items/types/ContentItem';
-import { isFolderContentItem } from '#/packages/content-items/utils/type';
+} from '#/packages/content-item/queries/useContentItemByPublicKeyQuery';
+import type { ContentItemByPublicKey } from '#/packages/content-item/types/ContentItem';
+import { isFolderContentItem } from '#/packages/content-item/utils/type';
 import { serverFetch } from '#/src/api/serverFetch';
 import { CreatedWithSuperAds } from '#/src/components/Page/PageLayout/CreatedWithSuperAds';
 import { getQueryClient } from '#/src/utils/getQueryClient';

@@ -1,13 +1,13 @@
 import { render, screen } from '@testing-library/react';
 import { usePathname } from 'next/navigation';
 import React, { act } from 'react';
-import { useDimensionsOptions } from '#/packages/model-fields/hooks/useDimensionsOptions';
+import { useDimensionsOptions } from '#/packages/model-field/hooks/useDimensionsOptions';
 import { mockAdAccountsData } from '#/src/utils/test-utils/mocks/mockAdAccountsData';
 import { withMockedProviders } from '#/src/utils/test-utils/withMockedProviders';
 import { BreakdownSelect as ActualBreakdownSelect } from '../BreakdownSelect';
 
 jest.mock('next/navigation');
-jest.mock('../../../../packages/model-fields/hooks/useDimensionsOptions');
+jest.mock('../../../../packages/model-field/hooks/useDimensionsOptions');
 
 describe('BreakdownSelect', () => {
   const mockUseDimensionsOptions = useDimensionsOptions as jest.Mock;
