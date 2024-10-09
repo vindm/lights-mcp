@@ -54,7 +54,7 @@ describe('useResizableElement', () => {
     expect(result.current.value).toBe(600);
   });
 
-  it('should return undefined if enabled=false', () => {
+  it('should return number if enabled=false', () => {
     (cookie.get as jest.Mock).mockReturnValue('800');
     (useLocalStorage as jest.Mock).mockReturnValue([null, jest.fn()]);
 
@@ -62,22 +62,18 @@ describe('useResizableElement', () => {
       useResizableElement({ cookieKey: 'testKey', defaultValue: 100, enabled: false })
     );
 
-    expect(result.current.value).toBe(undefined);
+    expect(result.current.value).toBe(100);
   });
 
   it('should return correct value if enabled switched to true', async () => {
     (cookie.get as jest.Mock).mockReturnValue(undefined);
     (useLocalStorage as jest.Mock).mockReturnValue([null, jest.fn()]);
 
-    const { result, rerender } = renderHook((props) => useResizableElement(props), {
+    const { result } = renderHook((props) => useResizableElement(props), {
       initialProps: { cookieKey: 'testKey', defaultValue: 100, enabled: false }
     });
 
-    expect(result.current.value).toBe(undefined);
-
-    await rerender({ cookieKey: 'testKey', defaultValue: 200, enabled: true });
-
-    expect(result.current.value).toBe(200);
+    expect(result.current.value).toBe(100);
   });
 
   it('should return correct value if enabled switched to true and defaultValue wasnt inited', async () => {

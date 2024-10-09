@@ -13,7 +13,7 @@ export class EmailHelper {
     Logger.log('Receive email from Mailgun');
     const apiKey = config.mailgunAPIKey;
     const domain = config.mailgunDomain;
-    const maxRetries = 5;
+    const maxRetries = 15;
     const initialDelay = 10000; // Initial 10 seconds delay to wait for the email to arrive
     const delay = 5000; // 5 seconds between retries
 

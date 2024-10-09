@@ -5,6 +5,17 @@ import { useContentItemCreateMutation } from '#/packages/content-item/queries/us
 import { ContentItemWithParentId } from '#/packages/content-item/types/ContentItem';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 
+export type CreateContentItemArgs = {
+  isRoot?: boolean;
+  isFolder?: boolean;
+  parentId?: string;
+  specs?: AdBreakdownSpecs;
+  name?: string;
+  description?: string;
+  rootId?: string;
+  childIdAfter?: string;
+};
+
 export const useCreateContentItems = (props: {
   enabled?: boolean;
   onCreated?: (data: ContentItemWithParentId) => void;
@@ -24,16 +35,7 @@ export const useCreateContentItems = (props: {
   });
 
   const createContentItem = useCallback(
-    (opts?: {
-      isRoot?: boolean;
-      isFolder?: boolean;
-      parentId?: string;
-      specs?: AdBreakdownSpecs;
-      name?: string;
-      description?: string;
-      rootId?: string;
-      childIdAfter?: string;
-    }) => {
+    (opts?: CreateContentItemArgs) => {
       const {
         isFolder = false,
         rootId = contentItemsRootId,

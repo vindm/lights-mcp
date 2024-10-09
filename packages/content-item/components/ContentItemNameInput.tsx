@@ -64,7 +64,10 @@ export const ContentItemNameInput: React.FC<{
 
   return (
     <input
-      className='flex-1 w-full bg-transparent text-2xl md:text-3xl border-0 p-0 font-bold leading-none tracking-tight text-gray-900 outline-none focus:ring-0 truncate'
+      className={
+        'flex-1 w-full bg-transparent text-2xl md:text-3xl p-0 font-bold leading-none tracking-tight text-gray-900 truncate !outline-none focus:ring-0 shadow-none border-0 !outline-[0]'
+      }
+      style={{ outline: 'none', boxShadow: 'none' }}
       value={value}
       ref={inputRef}
       placeholder={contentItem?.name == '' ? 'Untitled' : undefined}

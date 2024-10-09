@@ -18,10 +18,10 @@ export const useOpenFolder = () => {
 
   const pathname = usePathname();
 
-  const openFolder = useCallback((id?: string) => {
+  const openFolder = useCallback((id?: string, forceOpen?: boolean) => {
     if (id) {
       setOpenedFolders((value) => {
-        return { ...value, [id]: !value[id] };
+        return { ...value, [id]: forceOpen ?? !value[id] };
       });
     }
   }, []);

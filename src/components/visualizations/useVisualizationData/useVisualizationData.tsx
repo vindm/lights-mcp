@@ -33,6 +33,7 @@ export interface IUseVisualizationDataProps {
   type?: ChartType;
   disabled?: boolean;
   publicMode?: boolean;
+  disableLoaderWithoutTable?: boolean;
 }
 
 export const useVisualizationData = (props: IUseVisualizationDataProps) => {
@@ -44,7 +45,8 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
     disabled = false,
     data: initialData,
     isDataLoading: isInitialLoading = !enabled && !initialData,
-    selectedColumns: initialSelectedColumns
+    selectedColumns: initialSelectedColumns,
+    disableLoaderWithoutTable
   } = props;
 
   const [state, setState] = useState<VisualizationState>(() => getState(model, type));
@@ -142,7 +144,10 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
     isEmptyFiltered,
     showPlaceholder,
     isProcessing: isProcessing,
-    isLoading: isFinalLoading || isWaiting || !model.modelData.config.selectedRows,
+    isLoading:
+      isFinalLoading || isWaiting || disableLoaderWithoutTable
+        ? false
+        : !model.modelData.config.selectedRows,
     settingsModel,
     isDataSyncCompleted,
     dataSyncPercentage
