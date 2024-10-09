@@ -90,7 +90,9 @@ export const useResizableElement = (props: UseResizableElementProps) => {
   const handlerRef = useComposedRefs(resizerRef, initialHandlerRef);
 
   const [value, setValue] = useState<number | undefined>(() =>
-    enabled ? Math.min(Math.max(storedValue ?? defaultValue, minValue), maxValue) : undefined
+    enabled
+      ? Math.min(Math.max(storedValue ?? defaultValue ?? 0, minValue), maxValue)
+      : defaultValue || undefined
   );
 
   const [isResizing, setIsResizing] = useState(false);

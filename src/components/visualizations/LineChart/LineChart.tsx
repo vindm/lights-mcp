@@ -29,7 +29,8 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     disableUI,
     disableScales,
     disabled,
-    isStatic
+    isStatic,
+    isWidget
   } = props;
 
   const {
@@ -59,7 +60,8 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     isDataLoading: isDataLoading,
     enabled: !disabled,
     disabled: !isDataLoading && (isDataEmpty || isDataError),
-    selectedColumns: initialSelectedColumns
+    selectedColumns: initialSelectedColumns,
+    disableLoaderWithoutTable: disableScales || isWidget
   });
 
   const selectedVisualization = model.modelData.config.selectedVisualization;

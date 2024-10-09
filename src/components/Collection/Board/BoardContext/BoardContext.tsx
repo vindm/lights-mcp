@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { createContext } from 'react';
 import { Key } from 'react-aria-components';
 import { TreeData } from 'react-stately';
+import { CreateContentItemArgs } from '#/packages/content-items/hooks/useCreateContentItems';
 import { IBoardRow } from '#/src/components/Collection/Board/types';
 
 export type IBoardContext = {
@@ -17,10 +18,18 @@ export type IBoardContext = {
 
   publicMode?: boolean;
   disabled?: boolean;
+
+  boardId?: string;
+  createItem: (args: CreateContentItemArgs) => Promise<any>;
+  isItemCreating?: boolean;
+  forceShowPublicStatus?: boolean;
 };
 
-export const BoardContext = React.createContext<IBoardContext>(null);
+export const BoardContext = createContext<IBoardContext>(null);
 
-export const BoardContextProvider = ({ children, ...props }) => {
+export const BoardContextProvider: React.FC<IBoardContext & { children: React.ReactNode }> = ({
+  children,
+  ...props
+}) => {
   return <BoardContext.Provider value={props}>{children}</BoardContext.Provider>;
 };

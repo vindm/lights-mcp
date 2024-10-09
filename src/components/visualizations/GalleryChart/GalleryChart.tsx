@@ -64,7 +64,8 @@ export const GalleryChart = (
     publicMode,
     enabled: !disabled,
     disabled: isDataEmpty || isDataError,
-    selectedColumns: initialSelectedColumns
+    selectedColumns: initialSelectedColumns,
+    disableLoaderWithoutTable: disableScales || isWidget
   });
   const { modelFields, modelFieldsMap } = useModelFields(adsAccountId);
   const measurementOptions = getMeasurementOptions(modelFields);

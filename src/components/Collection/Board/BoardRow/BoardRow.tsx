@@ -23,7 +23,7 @@ export const BoardRow = React.forwardRef<
     'aria-label': string;
     getItemData?: (cellId: Key) => any;
     renderItem?: IBoardCellRender;
-    boardId: string | null;
+    boardId?: string;
   }
 >((props, ref) => {
   const { id, width, height, staticHeight, getItemData, renderItem, boardId } = props;

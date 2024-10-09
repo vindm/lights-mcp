@@ -43,16 +43,18 @@ export const ReportDescription: React.FC<{
     <div className={classNames('flex items-center gap-1.5', className)}>
       <Skeleton active={!isInit}>{Icon && <Icon className={'w-3 h-3 shrink-0'} />}</Skeleton>
       <Skeleton active={!isInit}>
-        <ContentItemDescription className={'truncate inline'}>
-          {report?.description ? (
-            <span
-              className={'inline-block'}
-              dangerouslySetInnerHTML={{ __html: report?.description || '' }}
-            />
-          ) : null}
-          {report?.description && serializedConfig ? ' — ' : ''}
-          {serializedConfig}
-        </ContentItemDescription>
+        {isInit && (
+          <ContentItemDescription className={'truncate inline'}>
+            {report?.description ? (
+              <span
+                className={'inline-block'}
+                dangerouslySetInnerHTML={{ __html: report?.description || '' }}
+              />
+            ) : null}
+            {report?.description && serializedConfig ? ' — ' : ''}
+            {serializedConfig}
+          </ContentItemDescription>
+        )}
       </Skeleton>
     </div>
   );

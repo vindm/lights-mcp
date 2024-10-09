@@ -74,19 +74,33 @@ export function useContentItemCreateMutation(props: {
       });
     },
     onMutate: async (data) => {
-      // TODO: Utilize childIdAfter to put content-item in the proper place of layout
       const { childIdAfter, ...item } = data;
 
       const tempId = uuid();
 
       await queryClient.cancelQueries({ queryKey: getContentItemsQueryKey(workspaceId!) });
 
+      let updatedChildren: string[] = [];
+
       queryClient.setQueryData<ContentItem[]>(getContentItemsQueryKey(workspaceId!), (input) => {
         if (input) {
           return [
             ...input.map((it) => {
               if (item.parentId === it.id) {
-                return { ...it, children: [...it.children, tempId] };
+                updatedChildren = [...it.children];
+
+                if (childIdAfter) {
+                  const index = updatedChildren.indexOf(childIdAfter);
+                  if (index !== -1) {
+                    updatedChildren.splice(index, 0, tempId);
+                  } else {
+                    updatedChildren.push(tempId);
+                  }
+                } else {
+                  updatedChildren.push(tempId);
+                }
+
+                return { ...it, children: updatedChildren };
               } else {
                 return it;
               }
@@ -102,7 +116,7 @@ export function useContentItemCreateMutation(props: {
           it
             ? {
                 ...it,
-                children: [...it.children, tempId]
+                children: updatedChildren.length > 0 ? updatedChildren : [...it.children, tempId]
               }
             : it
       );
@@ -144,9 +158,7 @@ export function useContentItemCreateMutation(props: {
 
                   return {
                     ...it,
-                    children: children.includes(createdItem.id)
-                      ? children
-                      : [...children, createdItem.id]
+                    children: children.includes(createdItem.id) ? children : updatedParent.children
                   };
                 }
 

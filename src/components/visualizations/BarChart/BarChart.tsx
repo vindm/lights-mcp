@@ -29,7 +29,8 @@ export const BarChart = (
     isStatic,
     disabled,
     disableUI,
-    disableScales
+    disableScales,
+    isWidget
   } = props;
 
   const {
@@ -57,7 +58,8 @@ export const BarChart = (
     isDataLoading,
     enabled: !disabled,
     disabled: isDataEmpty || isDataError,
-    selectedColumns: initialSelectedColumns
+    selectedColumns: initialSelectedColumns,
+    disableLoaderWithoutTable: disableScales || isWidget
   });
 
   const { modelData, setChartType } = model;
