@@ -24,27 +24,51 @@ export const useContentItems = (props?: { enabled?: boolean }) => {
   });
 
   const loadedItems = useMemo<ContentItem[]>(() => {
-    const childrenAssigned = new Set();
+    const itemsMap = new Map(contentItemsResult?.map((item) => [item.id, item]));
+    const rootNode = contentItemsResult?.find(isRootContentItem);
 
-    return contentItemsResult.map((item) => {
-      return {
-        ...item,
-        children:
-          isFolderContentItem(item) || isRootContentItem(item)
-            ? (item.children
-                .map((childId) => {
-                  if (childrenAssigned.has(childId)) {
-                    return null;
-                  }
+    if (!rootNode) {
+      return [];
+    }
 
-                  childrenAssigned.add(childId);
+    const usedIds = new Set();
+    const result: ContentItem[] = [];
 
-                  return childId;
-                })
-                .filter(Boolean) as string[])
-            : []
-      };
-    });
+    function processNode(node?: ContentItem) {
+      if (!node || usedIds.has(node?.id)) {
+        return;
+      }
+
+      usedIds.add(node.id);
+      const newNode = { ...node };
+      result.push(newNode);
+
+      if (
+        !node.children ||
+        node.children.length === 0 ||
+        (!isFolderContentItem(node) && !isRootContentItem(node))
+      ) {
+        newNode.children = [];
+        return;
+      }
+
+      const validChildren = [];
+
+      for (const childId of node.children) {
+        if (!itemsMap.has(childId) || usedIds.has(childId)) {
+          continue;
+        }
+
+        const childNode = itemsMap.get(childId);
+        validChildren.push(childId);
+        processNode(childNode);
+      }
+      newNode.children = validChildren;
+    }
+
+    processNode(rootNode);
+
+    return result;
   }, [contentItemsResult]);
 
   const itemsParentMap = useMemo(
@@ -91,8 +115,8 @@ export const useContentItems = (props?: { enabled?: boolean }) => {
   );
 
   const sidebarContentItems = useMemo(
-    () => sortItemsByRoot(contentItemsRoot?.children, contentItems),
-    [contentItems, contentItemsRoot?.children]
+    () => sortItemsByRoot(contentItemsRoot?.children, contentItemsMap),
+    [contentItemsMap, contentItemsRoot?.children]
   );
 
   return {

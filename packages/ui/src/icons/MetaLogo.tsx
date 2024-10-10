@@ -27,8 +27,8 @@ export const MetaLogo = (props: IconProps['iconProps']) => (
         y2='19.1314'
         gradientUnits='userSpaceOnUse'
       >
-        <stop stop-color='#0C64DD' />
-        <stop offset='1' stop-color='#1080F8' />
+        <stop stopColor='#0C64DD' />
+        <stop offset='1' stopColor='#1080F8' />
       </linearGradient>
       <linearGradient
         id='paint1_linear_365_3008'
@@ -38,8 +38,8 @@ export const MetaLogo = (props: IconProps['iconProps']) => (
         y2='26.6349'
         gradientUnits='userSpaceOnUse'
       >
-        <stop stop-color='#0C64DD' />
-        <stop offset='1' stop-color='#1076EE' />
+        <stop stopColor='#0C64DD' />
+        <stop offset='1' stopColor='#1076EE' />
       </linearGradient>
       <linearGradient
         id='paint2_linear_365_3008'
@@ -49,8 +49,8 @@ export const MetaLogo = (props: IconProps['iconProps']) => (
         y2='19.5352'
         gradientUnits='userSpaceOnUse'
       >
-        <stop stop-color='#1077EF' />
-        <stop offset='1' stop-color='#1080F8' stop-opacity='0' />
+        <stop stopColor='#1077EF' />
+        <stop offset='1' stopColor='#1080F8' stopOpacity='0' />
       </linearGradient>
     </defs>
   </svg>

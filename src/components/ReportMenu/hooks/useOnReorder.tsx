@@ -58,7 +58,7 @@ export const useOnReorder = ({ openedFolders }: { openedFolders: { [key: string]
       !isFolderContentItem(dragItem) &&
       updatedParentId === contentItemsRootId
     ) {
-      toast.warning(`Please, move the report to a board.`);
+      toast.warning(`Please move the report to a board.`);
 
       return;
     }
