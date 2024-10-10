@@ -46,9 +46,9 @@ export const ReportGridList: React.FC<{
   }
 
   if (
-    reportContentItems.length === 0 &&
-    workspace?.adsAccount.length &&
-    workspace?.adsAccount.length > 0
+    reportContentItems?.length === 0 &&
+    workspace?.adsAccount?.length &&
+    workspace?.adsAccount?.length > 0
   ) {
     return (
       <Button
