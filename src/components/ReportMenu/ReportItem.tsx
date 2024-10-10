@@ -49,6 +49,9 @@ export const ReportItem: React.FC<
   ) : (
     VIEWS_DECL[ChartType.LINE].Icon
   );
+  const dropBackgroundHeight = minHeightFolderBackground
+    ? 36 * minHeightFolderBackground - 4
+    : undefined;
 
   if (hideChild) {
     return null;
@@ -63,10 +66,12 @@ export const ReportItem: React.FC<
       {...rest}
     >
       <div className={'group relative flex'} style={{ marginLeft }}>
-        {minHeightFolderBackground && (
+        {dropBackgroundHeight && (
           <div
             className='absolute w-full bg-indigo-600/20 rounded'
-            style={{ height: minHeightFolderBackground * 36 }}
+            style={{
+              height: dropBackgroundHeight
+            }}
           />
         )}
 

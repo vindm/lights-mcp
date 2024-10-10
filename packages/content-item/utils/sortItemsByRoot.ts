@@ -1,18 +1,17 @@
+import { Key } from 'react';
 import { ContentItem } from '../types/ContentItem';
 
-export const sortItemsByRoot = (root?: string[], items?: ContentItem[]) => {
-  if (!root || !items) {
+export const sortItemsByRoot = (root?: string[], contentItemsMap?: Map<Key, ContentItem>) => {
+  if (!root || !contentItemsMap) {
     return [];
   }
-
-  const itemsMap = new Map<ContentItem['id'], ContentItem>(items.map((item) => [item.id, item]));
 
   const sidebarItems: ContentItem[] = [];
   const addedIds = new Set();
 
   const digChildren = (children: string[]) => {
     children.forEach((childId) => {
-      const childItem = itemsMap.get(childId);
+      const childItem = contentItemsMap.get(childId);
 
       if (childItem && !addedIds.has(childId)) {
         sidebarItems.push(childItem);
@@ -24,7 +23,7 @@ export const sortItemsByRoot = (root?: string[], items?: ContentItem[]) => {
   };
 
   root.forEach((id) => {
-    const item = itemsMap.get(id);
+    const item = contentItemsMap.get(id);
 
     if (item && !addedIds.has(id)) {
       sidebarItems.push(item);
