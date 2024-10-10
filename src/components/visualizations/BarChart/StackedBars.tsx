@@ -64,11 +64,7 @@ export const StackedBars: React.FC<StackedBarsProps> = React.memo((props) => {
         bars={bars}
         offset={offset}
         fill={`url(#${id}-stack-gradient)`}
-        className={
-          loading
-            ? 'animate-pulse'
-            : 'transition-[stroke] duration-100 group-hover/stacked-bar-group:stroke-black/50'
-        }
+        className={loading ? 'animate-pulse' : ''}
       />
       {disableScales ? null : <StackedBarsTriggers id={id} bars={bars} top={y} />}
     </motion.g>
@@ -83,7 +79,7 @@ export const StackedBarsPath: React.FC<
     offset?: number;
   }
 > = React.memo((props) => {
-  const { x, y, offset = 0, bars, ...rest } = props;
+  const { x, y, offset = 0, bars, fill, ...rest } = props;
 
   const width = bars[0].width;
   const height = bars.reduce((acc, bar) => acc + bar.height, 0);
@@ -105,11 +101,12 @@ export const StackedBarsPath: React.FC<
   });
 
   const variants = {
-    hidden: { d: initialDraw, stroke: 'transparent', strokeWidth: 1 },
-    visible: { d: finalDraw, stroke: 'transparent', strokeWidth: 1 },
+    hidden: { d: initialDraw, stroke: 'transparent', strokeWidth: '1px', fill },
+    visible: { d: finalDraw, stroke: 'transparent', strokeWidth: '1px', fill },
     hover: {
+      fill,
       d: finalDraw,
-      strokeWidth: 1,
+      strokeWidth: '1px',
       stroke: 'rgba(0,0,0,.5)'
     }
   };
@@ -120,6 +117,7 @@ export const StackedBarsPath: React.FC<
       animate={'visible'}
       exit={'hidden'}
       variants={variants}
+      whileHover={'hover'}
       transition={{ duration: 0.3 }}
       {...rest}
     />
@@ -165,6 +163,18 @@ const StackedBarsGradient: React.FC<
       withSeparator
     };
   });
+
+  const colors = [
+    '#FB523D',
+    '#78DDE4',
+    '#FB73BB',
+    '#89CE75',
+    '#FED700',
+    '#FF9494',
+    '#367323',
+    '#FF7900',
+    '#76C5E7'
+  ];
 
   return (
     <motion.linearGradient id={`${id}-stack-gradient`} {...rest} {...gradientProps}>
