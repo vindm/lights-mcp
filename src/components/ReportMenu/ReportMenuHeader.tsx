@@ -26,15 +26,15 @@ export const ReportMenuHeader: React.FC<{
   const dropdownItemGroups = [
     {
       items: [
-        {
-          id: 'create-report',
-          'data-testid': 'create-report-in-board-global',
-          icon: ChartBarIcon,
-          label: 'Create report',
-          onClick: () => {
-            setCreatingReport(true);
-          }
-        },
+        // {
+        //   id: 'create-report',
+        //   'data-testid': 'create-report-in-board-global',
+        //   icon: ChartBarIcon,
+        //   label: 'Create report',
+        //   onClick: () => {
+        //     setCreatingReport(true);
+        //   }
+        // },
         {
           id: 'create-board',
           'data-testid': 'create-board-global',
