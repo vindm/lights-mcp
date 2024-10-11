@@ -25,7 +25,7 @@ export const ReportPreview: React.FC<{
           ? 'p-2 pb-0'
           : [ChartType.BAR, ChartType.BAR_STACKED].includes(selectedVisualization)
             ? 'px-1 pt-4'
-            : 'pt-2'
+            : 'px-0 pt-4'
       )}
     >
       <ParentSize>
