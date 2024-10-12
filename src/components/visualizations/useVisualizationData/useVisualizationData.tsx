@@ -145,9 +145,9 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
     showPlaceholder,
     isProcessing: isProcessing,
     isLoading:
-      isFinalLoading || isWaiting || disableLoaderWithoutTable
-        ? false
-        : !model.modelData.config.selectedRows,
+      isFinalLoading ||
+      isWaiting ||
+      (disableLoaderWithoutTable ? false : !model.modelData.config.selectedRows),
     settingsModel,
     isDataSyncCompleted,
     dataSyncPercentage
