@@ -394,20 +394,19 @@ describe('ReportFilters', () => {
     });
   });
 
-  it('should display correct filter options for different formats', async () => {
-    const { user } = render(<ReportFilters model={mockModel} />);
+  it.each([
+    ['Ad name', 'STRING', renderFormatMatchers.string],
+    ['Landing page', 'URL', renderFormatMatchers.string],
+    ['Facebook page', 'FACEBOOK_PAGE', renderFormatMatchers.string],
+    ['Thumbstop', 'PERCENTAGE', renderFormatMatchers.metric],
+    ['Cost per Video 25 watched', 'MONEY', renderFormatMatchers.metric],
+    ['Reach', 'NUMBER', renderFormatMatchers.metric],
+    ['Frequency', 'FLOAT', renderFormatMatchers.metric]
+  ])(
+    'should display correct filter options for %s (%s)',
+    async (name, format, expectedMatchers) => {
+      const { user } = render(<ReportFilters model={mockModel} />);
 
-    const filterFormats = [
-      { name: 'Ad name', format: 'STRING', matchers: renderFormatMatchers.string },
-      { name: 'Landing page', format: 'URL', matchers: renderFormatMatchers.string },
-      { name: 'Facebook page', format: 'FACEBOOK_PAGE', matchers: renderFormatMatchers.string },
-      { name: 'Thumbstop', format: 'PERCENTAGE', matchers: renderFormatMatchers.metric },
-      { name: 'Cost per Video 25 watched', format: 'MONEY', matchers: renderFormatMatchers.metric },
-      { name: 'Reach', format: 'NUMBER', matchers: renderFormatMatchers.metric },
-      { name: 'Frequency', format: 'FLOAT', matchers: renderFormatMatchers.metric }
-    ];
-
-    for (const { name, matchers } of filterFormats) {
       // Open the filter dropdown
       await act(async () => {
         await user.click(screen.getByText('Add filter'));
@@ -428,9 +427,9 @@ describe('ReportFilters', () => {
       });
 
       // Verify that all expected matchers are present
-      for (const matcher of matchers) {
+      for (const matcher of expectedMatchers) {
         expect(screen.getByRole('menuitemradio', { name: matcher })).toBeInTheDocument();
       }
     }
-  }, 100000);
+  );
 });
