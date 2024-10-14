@@ -37,7 +37,7 @@ export const AutoCompleteStringValueControl: React.FC<
     operator: AdBreakdownSpecsFilter['operator'];
     onOpenChange?: (isOpen: boolean) => void;
   }
-> = (props) => {
+> = forwardRef((props, ref) => {
   const specs = useAdBreakdownSpecsContext();
 
   const { propertyName, publicMode, reportId, onOpenChange, operator, value, onChange, ...rest } =
@@ -166,7 +166,8 @@ export const AutoCompleteStringValueControl: React.FC<
           </div>
         ) : undefined
       }
+      ref={ref}
       {...rest}
     />
   );
-};
+});

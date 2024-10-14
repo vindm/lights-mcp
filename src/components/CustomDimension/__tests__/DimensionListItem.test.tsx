@@ -68,8 +68,11 @@ describe('CustomDimensionsListItem', () => {
 
   it('should call onEdit when Edit button is clicked', async () => {
     const { user } = renderComponent();
-    // Click edit button before expanding
-    await user.click(screen.getByRole('button', { name: /edit/i }));
+
+    await act(async () => {
+      await user.click(screen.getByRole('button', { name: /edit/i }));
+    });
+
     expect(mockOnEdit).toHaveBeenCalledTimes(1);
 
     // Reset mock for the next test

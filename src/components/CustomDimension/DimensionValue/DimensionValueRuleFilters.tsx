@@ -1,5 +1,5 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
-import React, { useCallback, useState } from 'react';
+import React, { forwardRef, useCallback, useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { Button, Dropdown, DropdownProps, classNames } from '#/packages/ui';
 import { useWorkspaceAdsAccount } from '#/packages/workspace/hooks/useWorkspaceAdsAccount';
@@ -16,7 +16,7 @@ export const DimensionValueRuleFilters: React.FC<
     value?: AdBreakdownSpecsFilter;
     onChange: (value?: AdBreakdownSpecsFilter & { adAccountId?: AdsAccount['id'] }) => void;
   }
-> = (props) => {
+> = forwardRef((props, ref) => {
   const { adsAccountId, disabled, value, onChange, ...rest } = props;
   const appliedFilters = value?.conditions?.length || 0;
 
@@ -89,6 +89,7 @@ export const DimensionValueRuleFilters: React.FC<
         truncate: false,
         isStatic: disabled
       }}
+      ref={ref}
     >
       <form
         className='flex flex-col p-4 gap-y-4'
@@ -127,4 +128,6 @@ export const DimensionValueRuleFilters: React.FC<
       </form>
     </Dropdown>
   );
-};
+});
+
+DimensionValueRuleFilters.displayName = 'DimensionValueRuleFilters';
