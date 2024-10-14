@@ -17,14 +17,14 @@ jest.mock('../../../../packages/content-items/queries/useContentItemQuery');
 jest.mock('../../../../packages/content-items/queries/useContentItemByPublicKeyQuery');
 jest.mock('../useIsWaitingForReportUpdate');
 
-const mockUseQueryMock = useQuery as jest.Mock;
-const mockUseContentItemQueryMock = useContentItemQuery as jest.Mock;
-const mockUseContentItemByPublicKeyQueryMock = useContentItemByPublicKeyQuery as jest.Mock;
-const mockUseIsWaitingForReportUpdateMock = useIsWaitingForReportUpdate as jest.Mock;
-
 describe('useAdBreakdownResultQuery', () => {
+  const mockUseQueryMock = useQuery as jest.Mock;
+  const mockUseContentItemQueryMock = useContentItemQuery as jest.Mock;
+  const mockUseContentItemByPublicKeyQueryMock = useContentItemByPublicKeyQuery as jest.Mock;
+  const mockUseIsWaitingForReportUpdateMock = useIsWaitingForReportUpdate as jest.Mock;
+
   afterEach(() => {
-    jest.resetAllMocks();
+    jest.restoreAllMocks();
   });
 
   const model = {

@@ -30,7 +30,7 @@ let customDimensionsSteps: CustomDimensionsSteps;
 let isTestingUrl: boolean;
 let customDimensionsArray: string[];
 
-test.describe('Reports Tests', () => {
+test.describe('Custom Dimensions Tests', () => {
   test.beforeAll(async () => {
     Logger.log('================================================================');
     Logger.log(`Starting test file: ${specName}`);

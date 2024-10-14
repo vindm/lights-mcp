@@ -1,0 +1,341 @@
+import { ByRoleMatcher, ByRoleOptions, screen, waitFor } from '@testing-library/react';
+import React, { act } from 'react';
+
+import { useAnalytics } from '#/packages/analytics';
+import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
+import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { useCreateCustomBreakdownMutation } from '#/src/queries/useCustomDimensionsQuery';
+import { mockUseModelFieldsReturnValue } from '#/src/utils/test-utils/mocks/mockUseModelFieldsReturnValue';
+import { render } from '#/src/utils/test-utils/render';
+import { CreateDimensionForm } from '../CreateDimensionForm';
+
+jest.mock('../../../queries/useCustomDimensionsQuery');
+jest.mock('../../../../packages/analytics', () => {
+  return {
+    ...jest.requireActual('../../../../packages/analytics'),
+    useAnalytics: jest.fn()
+  };
+});
+jest.mock('../../../context/session/hooks/useWorkspace');
+jest.mock('../../../../packages/model-fields/hooks/useModelFields');
+
+type roleIdentifier = [ByRoleMatcher, ByRoleOptions];
+
+const dimensionValueDefinitionTestId = 'dimension-value-definition';
+const dimensionValueExtractionTestId = 'dimension-value-extraction';
+const nameLabelText = /^name$/i;
+const descriptionLabelText = /description/i;
+const defineDimensionValuesRole: roleIdentifier = ['button', { name: /define dimension values/i }];
+const addValueRole: roleIdentifier = ['button', { name: /add value/i }];
+const createDimensionButtonRole: roleIdentifier = ['button', { name: /create dimension/i }];
+
+describe('CreateDimensionForm', () => {
+  const mockCreateCustomBreakdown = jest.fn();
+  const mockTrack = jest.fn();
+  const mockOnSuccess = jest.fn();
+
+  beforeEach(() => {
+    (useCreateCustomBreakdownMutation as jest.Mock).mockReturnValue({
+      mutateAsync: mockCreateCustomBreakdown
+    });
+
+    (useWorkspace as jest.Mock).mockReturnValue([
+      {
+        adsAccount: [
+          {
+            id: '76f447be-fa93-499e-adfe-7d7760fe708a',
+            adsAccountName: 'Superside by Superside'
+          }
+        ]
+      }
+    ]);
+
+    (useAnalytics as jest.Mock).mockReturnValue({ track: mockTrack });
+
+    (useModelFields as jest.Mock).mockReturnValue(mockUseModelFieldsReturnValue);
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('should render the form with default values', () => {
+    render(<CreateDimensionForm dimensions={[]} />);
+    expect(screen.getByLabelText(nameLabelText)).toBeInTheDocument();
+    expect(screen.getByLabelText(descriptionLabelText)).toBeInTheDocument();
+    expect(
+      screen.getByRole(defineDimensionValuesRole[0], defineDimensionValuesRole[1])
+    ).toBeInTheDocument();
+    expect(screen.getByRole(addValueRole[0], addValueRole[1])).toBeInTheDocument();
+    expect(
+      screen.getByRole(createDimensionButtonRole[0], createDimensionButtonRole[1])
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByRole(createDimensionButtonRole[0], createDimensionButtonRole[1])
+    ).toBeDisabled();
+
+    // Default value should be set to 'definition mode'
+    expect(screen.getAllByTestId(dimensionValueDefinitionTestId).length).toBe(1);
+    expect(screen.queryAllByTestId(dimensionValueExtractionTestId).length).toBe(0);
+  });
+
+  it('should show dimension values modes when the user click Define dimension values', async () => {
+    const { user } = render(<CreateDimensionForm dimensions={[]} />);
+
+    await user.click(screen.getByRole(defineDimensionValuesRole[0], defineDimensionValuesRole[1]));
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('menuitemradio', { name: /define dimension values/i })
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('menuitemradio', { name: /extract dimension values/i })
+      ).toBeInTheDocument();
+    });
+  });
+
+  it('should change from define dimension values to extract dimension values when user choose option', async () => {
+    const { user } = render(<CreateDimensionForm dimensions={[]} />);
+
+    await user.click(screen.getByRole(defineDimensionValuesRole[0], defineDimensionValuesRole[1]));
+
+    await waitFor(() => {
+      expect(screen.getByRole('menuitemradio', { name: /define dimension values/i })).toBeChecked();
+      expect(
+        screen.getByRole('menuitemradio', { name: /extract dimension values/i })
+      ).not.toBeChecked();
+    });
+
+    expect(screen.getAllByTestId(dimensionValueDefinitionTestId).length).toBe(1);
+    expect(screen.queryAllByTestId(dimensionValueExtractionTestId).length).toBe(0);
+
+    await user.click(screen.getByRole('menuitemradio', { name: /extract dimension values/i }));
+
+    await waitFor(() => {
+      expect(screen.queryAllByTestId(dimensionValueDefinitionTestId).length).toBe(0);
+      expect(screen.getAllByTestId(dimensionValueExtractionTestId).length).toBe(1);
+    });
+  });
+
+  it('should be able to add value - Define dimension values', async () => {
+    const { user } = render(<CreateDimensionForm dimensions={[]} />);
+
+    await user.click(screen.getByRole(addValueRole[0], addValueRole[1]));
+
+    expect(screen.getAllByTestId(dimensionValueDefinitionTestId).length).toBe(2);
+  });
+
+  it('should be able to add value - Extract dimension values', async () => {
+    const { user } = render(<CreateDimensionForm dimensions={[]} />);
+
+    await user.click(screen.getByRole(defineDimensionValuesRole[0], defineDimensionValuesRole[1]));
+
+    await user.click(screen.getByRole('menuitemradio', { name: /extract dimension values/i }));
+
+    await user.click(screen.getByRole(addValueRole[0], addValueRole[1]));
+
+    expect(screen.getAllByTestId(dimensionValueExtractionTestId).length).toBe(2);
+  });
+
+  it('should be able to remove value - Define dimension values', async () => {
+    const { user } = render(<CreateDimensionForm dimensions={[]} />);
+
+    await user.click(screen.getByRole(addValueRole[0], addValueRole[1]));
+
+    expect(screen.getAllByTestId(dimensionValueDefinitionTestId).length).toBe(2);
+
+    await user.click(screen.getByRole('button', { name: /^remove value 0$/i }));
+
+    expect(screen.getAllByTestId(dimensionValueDefinitionTestId).length).toBe(1);
+  });
+
+  it('should be able to remove value - Extract dimension values', async () => {
+    const { user } = render(<CreateDimensionForm dimensions={[]} />);
+
+    await user.click(screen.getByRole(defineDimensionValuesRole[0], defineDimensionValuesRole[1]));
+
+    await user.click(screen.getByRole('menuitemradio', { name: /extract dimension values/i }));
+
+    await user.click(screen.getByRole(addValueRole[0], addValueRole[1]));
+
+    expect(screen.getAllByTestId(dimensionValueExtractionTestId).length).toBe(2);
+
+    await user.click(screen.getByRole('button', { name: /^remove value 0$/i }));
+
+    expect(screen.getAllByTestId(dimensionValueExtractionTestId).length).toBe(1);
+  });
+
+  it('should be able to add rule - Define dimension values', async () => {
+    const { user } = render(<CreateDimensionForm dimensions={[]} />);
+
+    await user.click(screen.getByRole('button', { name: /add rule/i }));
+
+    expect(screen.getAllByTestId('dimension-value-rule').length).toBe(2);
+  });
+
+  it('should be able to remove rule - Define dimension values', async () => {
+    const { user } = render(<CreateDimensionForm dimensions={[]} />);
+
+    await user.click(screen.getByRole('button', { name: /add rule/i }));
+
+    expect(screen.getAllByTestId('dimension-value-rule').length).toBe(2);
+
+    await user.click(screen.getByRole('button', { name: /^remove rule 0$/i }));
+
+    expect(screen.getAllByTestId('dimension-value-rule').length).toBe(1);
+  });
+
+  it('should show all input errors - Define dimension values', async () => {
+    const { user } = render(<CreateDimensionForm dimensions={[]} />);
+
+    await user.click(screen.getByRole(addValueRole[0], addValueRole[1]));
+
+    expect(screen.getAllByTestId(dimensionValueDefinitionTestId).length).toBe(2);
+
+    await user.type(screen.getByRole('textbox', { name: 'expressions.0.groupName' }), 'Test');
+
+    await user.click(screen.getByRole(createDimensionButtonRole[0], createDimensionButtonRole[1]));
+
+    await user.clear(screen.getByRole('textbox', { name: 'expressions.0.groupName' }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/please type in a name/i)).toBeInTheDocument();
+      expect(screen.getAllByText(/please type in a value/i).length).toBe(2);
+      expect(screen.getAllByText(/please choose channel and filters/i).length).toBe(2);
+    });
+  });
+
+  it('should show all input errors - Extract dimension values', async () => {
+    const { user } = render(<CreateDimensionForm dimensions={[]} />);
+
+    await user.click(screen.getByRole(defineDimensionValuesRole[0], defineDimensionValuesRole[1]));
+
+    await user.click(screen.getByRole('menuitemradio', { name: /extract dimension values/i }));
+
+    await user.click(screen.getByRole(addValueRole[0], addValueRole[1]));
+
+    await user.type(screen.getByRole('textbox', { name: 'expressions.0.expression' }), 'Test');
+
+    await user.click(screen.getByRole(createDimensionButtonRole[0], createDimensionButtonRole[1]));
+
+    await user.clear(screen.getByRole('textbox', { name: 'expressions.0.expression' }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/please type in a name/i)).toBeInTheDocument();
+      expect(screen.getAllByText(/please type in an extractor expression/i).length).toBe(2);
+    });
+  });
+
+  it('should call the onSubmit and onSuccess functions when the user submits the form - Define dimension values', async () => {
+    const { user } = render(<CreateDimensionForm dimensions={[]} onSuccess={mockOnSuccess} />);
+
+    await user.type(screen.getByLabelText(nameLabelText), 'Test');
+
+    await user.type(screen.getByLabelText(descriptionLabelText), 'Test description');
+
+    await user.type(
+      screen.getByRole('textbox', { name: 'expressions.0.groupName' }),
+      'Test group name'
+    );
+
+    await user.click(screen.getByRole('button', { name: /select filters/i }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('adbreakdown-filter-form')).toBeInTheDocument();
+    });
+
+    await user.type(screen.getByTestId('select-filter-value-dropdown'), 'Test filter');
+
+    act(() => {
+      user.click(screen.getByRole('button', { name: /^apply$/i }));
+    });
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /create dimension/i })).not.toBeDisabled();
+    });
+
+    await user.click(screen.getByRole(createDimensionButtonRole[0], createDimensionButtonRole[1]));
+
+    await waitFor(() => {
+      expect(mockCreateCustomBreakdown).toHaveBeenCalledWith({
+        breakdownType: 'GROUP_EXPRESSION',
+        description: 'Test description',
+        expressions: [
+          {
+            groupName: 'Test group name',
+            rules: [
+              {
+                adAccountId: '76f447be-fa93-499e-adfe-7d7760fe708a',
+                conditions: [{ operator: 'EQUALS', propertyName: 'adName', value: 'Test filter' }],
+                operator: 'AND'
+              }
+            ]
+          }
+        ],
+        name: 'Test'
+      });
+    });
+
+    await waitFor(() => expect(mockOnSuccess).toHaveBeenCalled());
+
+    await waitFor(() => expect(mockTrack).toHaveBeenCalledWith('customMetric.create'));
+  });
+
+  it('should call the onSubmit and onSuccess functions when the user submits the form - Extract dimension values', async () => {
+    const { user } = render(<CreateDimensionForm dimensions={[]} onSuccess={mockOnSuccess} />);
+
+    await user.type(screen.getByLabelText(nameLabelText), 'Test');
+
+    await user.type(screen.getByLabelText(descriptionLabelText), 'Test description');
+
+    await user.click(screen.getByRole(defineDimensionValuesRole[0], defineDimensionValuesRole[1]));
+
+    await user.click(screen.getByRole('menuitemradio', { name: /extract dimension values/i }));
+
+    await user.type(
+      screen.getByRole('textbox', { name: 'expressions.0.expression' }),
+      "SPLIT_PART(#adName,'-',4)"
+    );
+
+    await user.click(screen.getByRole('button', { name: /select filters/i }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('adbreakdown-filter-form')).toBeInTheDocument();
+    });
+
+    await user.type(screen.getByTestId('select-filter-value-dropdown'), 'Test filter');
+
+    act(() => {
+      user.click(screen.getByRole('button', { name: /^apply$/i }));
+    });
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /create dimension/i })).not.toBeDisabled();
+    });
+
+    await user.click(screen.getByRole(createDimensionButtonRole[0], createDimensionButtonRole[1]));
+
+    await waitFor(() => {
+      expect(mockCreateCustomBreakdown).toHaveBeenCalledWith({
+        breakdownType: 'EXTRACT_EXPRESSION',
+        description: 'Test description',
+        expressions: [
+          {
+            expression: "SPLIT_PART(#adName,'-',4)",
+            rule: {
+              adAccountId: '76f447be-fa93-499e-adfe-7d7760fe708a',
+              conditions: [{ operator: 'EQUALS', propertyName: 'adName', value: 'Test filter' }],
+              operator: 'AND'
+            }
+          }
+        ],
+        name: 'Test'
+      });
+    });
+
+    await waitFor(() => expect(mockOnSuccess).toHaveBeenCalled());
+
+    await waitFor(() => expect(mockTrack).toHaveBeenCalledWith('customMetric.create'));
+  });
+});

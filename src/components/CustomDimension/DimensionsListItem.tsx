@@ -55,6 +55,8 @@ export const CustomDimensionsListItem: React.FC<{
             'flex flex-1 items-center py-2 relative cursor-pointer select-none',
             expanded ? 'bg-gray-50' : 'hover:bg-gray-50'
           )}
+          role={'button'}
+          aria-label={expanded ? 'Collapse' : 'Expand'}
           onClick={() => {
             setExpanded((prev) => !prev);
           }}

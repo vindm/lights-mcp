@@ -2,7 +2,6 @@ import { ExclamationCircleIcon, PlusIcon } from '@heroicons/react/20/solid';
 import React from 'react';
 import { Controller, FieldValues, useFieldArray, useForm } from 'react-hook-form';
 import { Button, FormField, Select, TextInput } from '#/packages/ui';
-import { LOGICAL_OPERATOR } from '#/src/components/filters/AdBreakdownFilter/enums';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import {
   CustomDimension,
@@ -35,8 +34,6 @@ export const DimensionForm: React.FC<DimensionFormProps> = (props) => {
   const defaultSqlExpression = {
     expression: '',
     rule: {
-      conditions: [],
-      operator: LOGICAL_OPERATOR.OR,
       adAccountId: workspace?.adsAccount?.[0]?.id
     }
   } as DimensionSqlExpression;
@@ -64,9 +61,7 @@ export const DimensionForm: React.FC<DimensionFormProps> = (props) => {
       name: '',
       description: '',
       breakdownType: CustomDimensionType.GROUP_EXPRESSION,
-      expressions: value?.expressions?.length
-        ? value.expressions
-        : [defaultFilterExpression, defaultFilterExpression]
+      expressions: value?.expressions?.length ? value.expressions : [defaultFilterExpression]
     }
   });
 
@@ -89,7 +84,11 @@ export const DimensionForm: React.FC<DimensionFormProps> = (props) => {
       className={'flex flex-col gap-y-4 mt-2'}
       onSubmit={handleSubmit(onSubmit)}
     >
-      <FormField label={'Name'} id={'name'} errors={[valueErrors[errors.name?.type]]}>
+      <FormField
+        label={'Name'}
+        id={'name'}
+        errors={errors.name ? [valueErrors[errors.name?.type as keyof typeof valueErrors]] : []}
+      >
         <div className={'relative'}>
           <TextInput
             id='name'
@@ -136,7 +135,9 @@ export const DimensionForm: React.FC<DimensionFormProps> = (props) => {
               value={field.value}
               onChange={(value) => {
                 field.onChange(value);
-                setValue('expressions', [getDefaultExpression(value)]);
+                setValue('expressions', [
+                  getDefaultExpression(value as CustomDimensionType) as DimensionFilterExpression
+                ]);
               }}
             />
           )}

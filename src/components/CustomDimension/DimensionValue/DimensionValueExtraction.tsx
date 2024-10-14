@@ -27,13 +27,18 @@ export function DimensionValueExtraction(props) {
   const watchedName = watch(`expressions.${index}.expression`);
 
   return (
-    <DimensionValueContainer id={watchedName} referenceValue={referenceValue}>
+    <DimensionValueContainer
+      id={watchedName}
+      referenceValue={referenceValue}
+      data-testid='dimension-value-extraction'
+    >
       <FormField
         id={'expressions'}
         label={'Value Extractor'}
         helpText={<ExtractionValueTip />}
         action={
           <RemoveFieldButton
+            aria-label={`Remove value ${index}`}
             onClick={() => remove(index)}
             className={'sm:opacity-0 group-hover:opacity-100'}
             tip={{ content: 'Remove value', place: 'left' }}
@@ -43,7 +48,8 @@ export function DimensionValueExtraction(props) {
       >
         <TextInput
           size='small'
-          id='name'
+          aria-label={`expressions.${index}.expression`}
+          id={`expressions.${index}.expression`}
           placeholder={`E.g. SPLIT_PART(#adName, '-', 4 )`}
           invalid={Boolean(errors.expressions?.[index]?.expression)}
           autoFocus={referenceValue && referenceValue === watchedName}

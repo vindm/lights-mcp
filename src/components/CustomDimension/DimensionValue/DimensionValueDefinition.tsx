@@ -40,13 +40,18 @@ export function DimensionValueDefinition(props) {
   const rules = watch(`expressions.${index}.rules`);
 
   return (
-    <DimensionValueContainer id={watchedName} referenceValue={referenceValue}>
+    <DimensionValueContainer
+      id={watchedName}
+      referenceValue={referenceValue}
+      data-testid='dimension-value-definition'
+    >
       <FormField
         id={'groupName'}
         label={'Value'}
         helpText={<DefinitionValueTip />}
         action={
           <RemoveFieldButton
+            aria-label={`Remove value ${index}`}
             onClick={() => remove()}
             className={'sm:opacity-0 group-hover:opacity-100'}
             tip={{ content: 'Remove value', place: 'left' }}
@@ -56,8 +61,9 @@ export function DimensionValueDefinition(props) {
       >
         <TextInput
           size='small'
-          id='name'
+          id={`expressions.${index}.groupName`}
           placeholder='E.g. Iteration 1'
+          aria-label={`expressions.${index}.groupName`}
           invalid={Boolean(errors.expressions?.[index]?.groupName)}
           autoFocus={referenceValue && referenceValue === watchedName}
           {...register(`expressions.${index}.groupName`, {
