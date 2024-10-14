@@ -169,8 +169,9 @@ test.describe(`${specName}`, () => {
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
-    await signUpSteps.userMenuShouldHaveText(mainInviteUser.userWebsite);
+    await signUpSteps.userMenuShouldHaveText(mainInviteUser.userWebsite, false);
     await signUpSteps.signOut();
+    await loginSteps.switchToPreviewUrl();
     await loginSteps.fillLoginForm(newInviteUser.userEmail, newInviteUser.userPassword);
     await loginSteps.clickOnSignInButton();
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
@@ -289,7 +290,7 @@ test.describe(`${specName}`, () => {
     );
   });
 
-  test.skip(`${UserWithWorkspaceShouldBeAbleToAcceptInvitationToANewWorkspaceByEmailAndLeaveIt}`, async () => {
+  test(`${UserWithWorkspaceShouldBeAbleToAcceptInvitationToANewWorkspaceByEmailAndLeaveIt}`, async () => {
     Logger.log(
       `Start test: ${UserWithWorkspaceShouldBeAbleToAcceptInvitationToANewWorkspaceByEmailAndLeaveIt}`
     );
@@ -387,7 +388,7 @@ test.describe(`${specName}`, () => {
     );
   });
 
-  test.skip(`${UserWithWorkspaceShouldBeAbleToAcceptInvitationToANewWorkspaceFromWorkspacesSelectorAndLeaveIt}`, async () => {
+  test(`${UserWithWorkspaceShouldBeAbleToAcceptInvitationToANewWorkspaceFromWorkspacesSelectorAndLeaveIt}`, async () => {
     Logger.log(
       `Start test: ${UserWithWorkspaceShouldBeAbleToAcceptInvitationToANewWorkspaceFromWorkspacesSelectorAndLeaveIt}`
     );
@@ -488,7 +489,7 @@ test.describe(`${specName}`, () => {
     );
   });
 
-  test.skip(`${UserWithWorkspaceShouldBeAbleToAcceptInvitationToANewWorkspaceFromWorkspacesPageAndLeaveIt}`, async () => {
+  test(`${UserWithWorkspaceShouldBeAbleToAcceptInvitationToANewWorkspaceFromWorkspacesPageAndLeaveIt}`, async () => {
     Logger.log(
       `Start test: ${UserWithWorkspaceShouldBeAbleToAcceptInvitationToANewWorkspaceFromWorkspacesPageAndLeaveIt}`
     );

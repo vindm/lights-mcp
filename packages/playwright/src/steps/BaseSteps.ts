@@ -274,13 +274,15 @@ export class BaseSteps {
     );
   }
 
-  async userMenuShouldHaveText(expectedWorkspaceName: string) {
+  async userMenuShouldHaveText(expectedWorkspaceName: string, shouldSwitchToPreview = true) {
     Logger.log(`Verifying user menu should have text '${expectedWorkspaceName}'`);
     const timeout = config.defaultActionTimeout;
     const delay = 500;
     const userMenu = this.page.locator(this.basePage.userMenuButton);
     let actualWorkspaceName;
-    await this.switchToPreviewUrl();
+    if (shouldSwitchToPreview) {
+      await this.switchToPreviewUrl();
+    }
     for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
       actualWorkspaceName = await userMenu.locator('span.truncate').textContent();
       if (actualWorkspaceName === expectedWorkspaceName) {
@@ -416,6 +418,12 @@ export class BaseSteps {
 
   async openAcceptInviteLink(url: string) {
     Logger.log(`Opening accept invite link '${url}'`);
+    const context = this.page.context();
+    await context.clearCookies();
+    await this.page.evaluate(() => {
+      localStorage.clear();
+      sessionStorage.clear();
+    });
     await this.page.goto(url);
   }
 
