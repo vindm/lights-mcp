@@ -2,14 +2,14 @@ import { ByRoleMatcher, ByRoleOptions, screen, waitFor } from '@testing-library/
 import React, { act } from 'react';
 
 import { useAnalytics } from '#/packages/analytics';
-import { useModelFields } from '#/packages/model-fields/hooks/useModelFields';
+import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useCreateCustomBreakdownMutation } from '#/src/components/CustomDimension/useCustomDimensionsQuery';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { useCreateCustomBreakdownMutation } from '#/src/queries/useCustomDimensionsQuery';
 import { mockUseModelFieldsReturnValue } from '#/src/utils/test-utils/mocks/mockUseModelFieldsReturnValue';
 import { render } from '#/src/utils/test-utils/render';
 import { CreateDimensionForm } from '../CreateDimensionForm';
 
-jest.mock('../../../queries/useCustomDimensionsQuery');
+jest.mock('../../../components/CustomDimension/useCustomDimensionsQuery');
 jest.mock('../../../../packages/analytics', () => {
   return {
     ...jest.requireActual('../../../../packages/analytics'),
@@ -17,7 +17,7 @@ jest.mock('../../../../packages/analytics', () => {
   };
 });
 jest.mock('../../../context/session/hooks/useWorkspace');
-jest.mock('../../../../packages/model-fields/hooks/useModelFields');
+jest.mock('../../../../packages/model-field/hooks/useModelFields');
 
 type roleIdentifier = [ByRoleMatcher, ByRoleOptions];
 
