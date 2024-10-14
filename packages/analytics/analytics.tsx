@@ -7,13 +7,18 @@ import cookie from 'js-cookie';
 import { usePathname, useSearchParams } from 'next/navigation';
 import React, { createContext, useCallback, useEffect, useMemo } from 'react';
 import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
-import { AnalyticsClient, AnalyticsProviderProps, AuthEvent, AuthProvider } from './types';
+import { AnalyticsClient, AuthEvent, AuthProvider } from './types';
 
 const NO_KEY = 'NO_KEY';
 
 export const AnalyticsContext = createContext<AnalyticsClient | undefined>(undefined);
 
-export const AnalyticsProvider = ({ children, writeKey }: AnalyticsProviderProps) => {
+type Props = {
+  writeKey?: string;
+  children: React.ReactNode;
+};
+
+export const AnalyticsProvider = ({ children, writeKey }: Props) => {
   const workspaceId = useSessionWorkspaceId();
 
   const client = useMemo<AnalyticsBrowser>(() => {

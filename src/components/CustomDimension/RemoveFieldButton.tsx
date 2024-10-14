@@ -1,5 +1,5 @@
-import React from 'react';
 import { XMarkIcon } from '@heroicons/react/20/solid';
+import React from 'react';
 import { Button, ButtonProps, classNames } from '#/packages/ui';
 
 export const RemoveFieldButton = (props: ButtonProps) => (

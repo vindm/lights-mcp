@@ -4,7 +4,7 @@ import {
   renderHook as rtlRenderHook
 } from '@testing-library/react';
 import { FC, PropsWithChildren } from 'react';
-import { withMockedProviders } from './mockProvider';
+import { withMockedProviders } from './withMockedProviders';
 
 export const renderHook = <R, P>(
   hook: (RroPs: R) => P,

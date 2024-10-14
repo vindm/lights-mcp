@@ -5,13 +5,24 @@ jest.mock('./src/context/pusher');
 
 // Mock analytics segment
 jest.mock('@segment/analytics-next', () => ({
+  ...jest.requireActual('@segment/analytics-next'),
   AnalyticsBrowser: {
     load: jest.fn(() => ({
-      page: jest.fn()
+      page: jest.fn(),
+      track: jest.fn()
     })),
     track: jest.fn()
   }
 }));
+
+const mockIntersectionObserver = jest.fn();
+
+mockIntersectionObserver.mockReturnValue({
+  observe: () => null,
+  unobserve: () => null,
+  disconnect: () => null
+});
+window.IntersectionObserver = mockIntersectionObserver;
 
 beforeEach(() => {
   const storageMock = function () {

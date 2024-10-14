@@ -35,8 +35,6 @@ export const DimensionForm: React.FC<DimensionFormProps> = (props) => {
   const defaultSqlExpression = {
     expression: '',
     rule: {
-      conditions: [],
-      operator: LOGICAL_OPERATOR.OR,
       adAccountId: workspace?.adsAccount?.[0]?.id
     }
   } as DimensionSqlExpression;
@@ -64,9 +62,7 @@ export const DimensionForm: React.FC<DimensionFormProps> = (props) => {
       name: '',
       description: '',
       breakdownType: CustomDimensionType.GROUP_EXPRESSION,
-      expressions: value?.expressions?.length
-        ? value.expressions
-        : [defaultFilterExpression, defaultFilterExpression]
+      expressions: value?.expressions?.length ? value.expressions : [defaultFilterExpression]
     }
   });
 

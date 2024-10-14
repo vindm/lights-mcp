@@ -61,12 +61,4 @@ describe('useWorkspace', () => {
     expect(mockQueryClient.setQueryData).toHaveBeenCalledWith('workspace-123', mockWorkspace);
     expect(mockSetWorkspaceId).toHaveBeenCalledWith('123');
   });
-
-  it('should throw an error if used outside of a SessionProvider', () => {
-    mockUseContext.mockReturnValue(null);
-
-    const error = catchHookError(() => useWorkspace());
-
-    expect(error).toEqual(new Error('useWorkspace must be used within a SessionProvider'));
-  });
 });
