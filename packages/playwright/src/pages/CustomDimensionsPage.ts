@@ -10,7 +10,7 @@ export class CustomDimensionsPage extends BasePage {
   public customDimensionNameInputField = 'form [name="name"]';
   public customDimensionDescriptionInputField = 'form [name="description"]';
   public customDimensionValueInputField =
-    '//label[text()="Value" or text()="Value Extractor"]/../../..//input[@id="name"]';
+    '[id="expressions.0.groupName"], [id="expressions.0.expression"]';
 
   public selectDimensionWithTypeDefine = '[data-key="GROUP_EXPRESSION"]';
   public selectDimensionWithTypeExtract = '[data-key="EXTRACT_EXPRESSION"]';

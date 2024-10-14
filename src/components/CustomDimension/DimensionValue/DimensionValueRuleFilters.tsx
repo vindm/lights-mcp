@@ -90,7 +90,11 @@ export const DimensionValueRuleFilters: React.FC<
         isStatic: disabled
       }}
     >
-      <form className='flex flex-col p-4 gap-y-4' onSubmit={applyChanges}>
+      <form
+        className='flex flex-col p-4 gap-y-4'
+        onSubmit={applyChanges}
+        data-testid='adbreakdown-filter-form'
+      >
         <div className={'flex flex-col gap-y-3'}>
           {watch('conditions').map((it, index: number) => (
             <AdBreakdownFilterCondition

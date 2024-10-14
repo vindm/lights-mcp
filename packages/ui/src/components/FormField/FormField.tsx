@@ -52,6 +52,7 @@ const FormFieldHeading: React.FC<FormFieldHeaderProps> = (props) => (
 type FormFieldErrorProps = TextProps;
 const FormFieldError: React.FC<FormFieldErrorProps> = (props) => (
   <Text
+    role='alert'
     slot='errorMessage'
     {...props}
     className={classNames(props.className, 'text-sm text-red-600')}

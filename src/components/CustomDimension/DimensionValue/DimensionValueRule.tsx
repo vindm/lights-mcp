@@ -13,6 +13,7 @@ export const DimensionValueRule = (props) => {
 
   return (
     <div
+      data-testid='dimension-value-rule'
       className={classNames(
         'flex group/rule relative items-start',
         'border-b border-gray-100 py-0.5',
@@ -75,6 +76,7 @@ export const DimensionValueRule = (props) => {
         </div>
         {remove ? (
           <RemoveFieldButton
+            aria-label={`Remove rule ${index}`}
             className={'sm:opacity-0 group-hover/rule:opacity-100 py-2 pl-2'}
             tip={{ content: 'Remove rule', place: 'left' }}
             onClick={() => remove(index)}

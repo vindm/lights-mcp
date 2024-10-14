@@ -101,6 +101,7 @@ export const AdBreakdownFilterCondition: React.FC<{
 
       <ValueController
         name={`conditions.${index}.value`}
+        aria-label={`conditions.${index}.value`}
         control={control}
         rules={{
           required: 'Value is required',
