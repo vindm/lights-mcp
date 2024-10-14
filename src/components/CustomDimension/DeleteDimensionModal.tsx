@@ -1,9 +1,10 @@
 import React from 'react';
 import { Button, Modal } from '#/packages/ui';
 import { useDeleteCustomBreakdownMutation } from '#/src/components/CustomDimension/useCustomDimensionsQuery';
+import type { CustomDimension } from '#/src/types/CustomDimension';
 
-export function DeleteDimensionModal(props) {
-  const deleteHandler = useDeleteCustomBreakdownMutation(props.item);
+export function DeleteDimensionModal(props: { item: CustomDimension; onClose: () => void }) {
+  const deleteHandler = useDeleteCustomBreakdownMutation();
 
   return (
     <Modal show onClose={props.onClose} title={'Delete custom dimension'}>
