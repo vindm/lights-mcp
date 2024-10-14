@@ -36,6 +36,11 @@ describe('formatValueFull', () => {
     expect(result).toBe('None');
   });
 
+  it('should return "None" for NaN numeric value', () => {
+    const result = formatValueFull(NaN, FieldRenderFormat.NUMBER);
+    expect(result).toBe('None');
+  });
+
   it('should return value for STRING format', () => {
     const result = formatValueFull('example', FieldRenderFormat.STRING);
     expect(result).toBe('example');

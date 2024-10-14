@@ -7,8 +7,6 @@ export function formatValueFull(
   format?: FieldRenderFormat,
   currency?: string
 ): string {
-  const numeral = getNumberFormatter(currency);
-
   if (value === null || value === '') {
     return 'None';
   }
@@ -24,18 +22,28 @@ export function formatValueFull(
   if (format === FieldRenderFormat.BOOLEAN) {
     return value ? 'Yes' : 'No';
   }
-
   const numericValue = value as number;
 
+  const numeral = getNumberFormatter(currency);
+
   if (format == FieldRenderFormat.PERCENTAGE) {
+    if (isNaN(numericValue)) {
+      return 'None';
+    }
     return numeral(numericValue < 0.01 ? '.3~%' : '.2~%')(numericValue);
   }
 
   if (format === FieldRenderFormat.USD || format === FieldRenderFormat.MONEY) {
+    if (isNaN(numericValue)) {
+      return 'None';
+    }
     return numeral(numericValue < 1 ? '$.5~f' : '$,.2~f')(numericValue);
   }
 
   if (format === FieldRenderFormat.NUMBER || format === FieldRenderFormat.FLOAT) {
+    if (isNaN(numericValue)) {
+      return 'None';
+    }
     return numericValue < 10 ? numeral(',.5~f')(numericValue) : numeral(',.2~f')(numericValue);
   }
 
