@@ -169,7 +169,7 @@ export const CustomDimensionsListItem: React.FC<{
                   <div className={'flex flex-1 text-sm truncate pr-4 shrink-[4]'}>
                     <div className={'pl-3 py-3 truncate'}>
                       {filters.map((filter, i) => (
-                        <span>
+                        <span key={i}>
                           {i === 0 ? '' : ' or '}
                           <DimensionsListItemFilters
                             key={i}

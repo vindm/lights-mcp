@@ -1,5 +1,5 @@
 import { screen } from '@testing-library/react';
-import React from 'react';
+import React, { act } from 'react';
 import { CustomDimension } from '../../../types/CustomDimension';
 import { render } from '../../../utils/test-utils/render';
 import { CustomDimensionsList } from '../DimensionsList';
@@ -61,7 +61,9 @@ describe('CustomDimensionsList', () => {
   it('should show DeleteDimensionModal when deleteModal state is true', async () => {
     const { user } = render(<CustomDimensionsList data={mockDimensions} />);
 
-    await user.click(screen.getAllByText('Remove')[0]);
+    await act(async () => {
+      await user.click(screen.getAllByText('Remove')[0]);
+    });
     expect(screen.getByTestId('delete-modal')).toBeInTheDocument();
     expect(screen.getByText('Delete Dimension 1')).toBeInTheDocument();
   });
@@ -69,7 +71,9 @@ describe('CustomDimensionsList', () => {
   it('should show EditDimensionForm modal when editModal state is true', async () => {
     const { user } = render(<CustomDimensionsList data={mockDimensions} />);
 
-    await user.click(screen.getAllByText('Edit')[0]);
+    await act(async () => {
+      await user.click(screen.getAllByText('Edit')[0]);
+    });
     expect(screen.getByTestId('edit-form')).toBeInTheDocument();
     expect(screen.getByText('Edit Dimension 1')).toBeInTheDocument();
   });
@@ -77,7 +81,9 @@ describe('CustomDimensionsList', () => {
   it('should show CreateDimensionForm modal when duplicateModal state is true', async () => {
     const { user } = render(<CustomDimensionsList data={mockDimensions} />);
 
-    await user.click(screen.getAllByText('Duplicate')[0]);
+    await act(async () => {
+      await user.click(screen.getAllByText('Duplicate')[0]);
+    });
     expect(screen.getByTestId('create-form')).toBeInTheDocument();
     expect(screen.getByText('Create custom dimension')).toBeInTheDocument();
   });
