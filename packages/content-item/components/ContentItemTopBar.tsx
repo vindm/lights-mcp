@@ -4,7 +4,7 @@ import { ActionsMenu } from '#/packages/content-item/components/ActionsMenu';
 import { ContentItemShareButton } from '#/packages/content-item/components/ContentItemShareButton';
 import { getContentItemQueryKey } from '#/packages/content-item/queries/useContentItemQuery';
 import { isFolderContentItem } from '#/packages/content-item/utils/type';
-import { RelativeTimeStamp, Skeleton, Spinner } from '#/packages/ui';
+import { RelativeTimeStamp, Skeleton, Spinner, useComponentInitialized } from '#/packages/ui';
 
 export const ContentItemTopBar = (props) => {
   const { contentItem, isLoading } = props;
@@ -13,7 +13,9 @@ export const ContentItemTopBar = (props) => {
   const isSaving = queryClient.isMutating({ mutationKey: getContentItemQueryKey(contentItem?.id) });
   const updatedAt = contentItem?.updatedAt ? Number(`${contentItem?.updatedAt}000`) : null;
 
-  return (
+  const inited = useComponentInitialized();
+
+  return inited ? (
     <div className={'flex gap-x-3 items-center'}>
       {contentItem?.published ? (
         <span className='text-xs text-gray-500 font-medium cursor-default hidden sm:inline'>
@@ -43,5 +45,5 @@ export const ContentItemTopBar = (props) => {
         ) : null}
       </div>
     </div>
-  );
+  ) : null;
 };
