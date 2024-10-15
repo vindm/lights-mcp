@@ -18,8 +18,9 @@ export const Collection: React.FC<{
   id: ContentItem['id'];
   publicMode?: boolean;
   publicChildren?: string[];
+  disableUI?: boolean;
 }> = (props) => {
-  const { id, publicMode, publicChildren } = props;
+  const { id, publicMode, publicChildren, disableUI } = props;
 
   const { item, items, getItemData } = useCollectionItems({ id, publicMode, publicChildren });
   const { layout, handleLayoutChange } = useCollectionLayout(item?.id, item?.specs);
@@ -43,8 +44,10 @@ export const Collection: React.FC<{
       {items?.length || isLoading ? (
         <CollectionReports
           boardId={id}
-          items={items as ContentItem['id'][]}
-          layout={layout}
+          items={
+            (disableUI ? [...layout[0].cells.map((cell) => cell.id)] : items) as ContentItem['id'][]
+          }
+          layout={disableUI ? [layout[0], layout[1]] : layout}
           publicMode={publicMode}
           isLoading={isLoading}
           isTemp={isTemp}
@@ -53,11 +56,13 @@ export const Collection: React.FC<{
           onLayoutChange={handleLayoutChange}
         />
       ) : null}
-      <CollectionFolders
-        items={items as ContentItem['id'][]}
-        getItemData={getItemData}
-        forceShowPublicStatus={forceShowPublicStatus}
-      />
+      {!disableUI && (
+        <CollectionFolders
+          items={items as ContentItem['id'][]}
+          getItemData={getItemData}
+          forceShowPublicStatus={forceShowPublicStatus}
+        />
+      )}
     </div>
   );
 };

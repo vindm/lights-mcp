@@ -10,6 +10,7 @@ import type {
   ContentItem,
   ContentItemByPublicKey
 } from '#/packages/content-item/types/ContentItem';
+import { classNames } from '#/packages/ui';
 import { Collection } from '#/src/components/Collection/Collection';
 import { CollectionDescription } from '#/src/components/Collection/CollectionDescription';
 import { PageHeader } from '#/src/components/Page/PageHeader';
@@ -55,7 +56,10 @@ export const PublicBoard = (props: {
 
   if (disableUI) {
     return (
-      <PageMain key={publicKey} className='mx-auto max-w-7xl !px-2 !py-0'>
+      <PageMain
+        key={publicKey}
+        className={classNames('mx-auto max-w-7xl !px-2 !py-0', disableUI ? '!py-4' : '!py-0')}
+      >
         <style global jsx>{`
           .intercom-lightweight-app {
             display: none;
