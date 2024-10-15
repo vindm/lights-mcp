@@ -27,12 +27,21 @@ export function useDuplicateContentItemMutation({
         .then((data) => ({ ...data, originId: id }));
     },
     onMutate: async (id: string) => {
-      const tempId = uuid();
+      await queryClient.cancelQueries({ queryKey: getContentItemsQueryKey(workspaceId) });
 
+      const tempId = uuid();
       const parent = contentItems?.find((i) => i.children.includes(id));
       const item = contentItemsMap.get(id);
-
-      await queryClient.cancelQueries({ queryKey: getContentItemsQueryKey(workspaceId) });
+      const originalItemIndex = parent?.children.findIndex((child) => child === item?.id);
+      console.log(parent?.children && originalItemIndex, parent?.children, originalItemIndex);
+      const parentChildren =
+        parent?.children && originalItemIndex !== undefined && originalItemIndex !== -1
+          ? [
+              ...parent.children.slice(0, originalItemIndex + 1),
+              tempId,
+              ...parent.children.slice(originalItemIndex + 1)
+            ]
+          : parent?.children;
 
       queryClient.setQueryData<ContentItem[]>(getContentItemsQueryKey(workspaceId), (input) => {
         if (input) {
@@ -43,7 +52,10 @@ export function useDuplicateContentItemMutation({
           return [
             ...input.map((it) => {
               if (parent.id === it.id) {
-                return { ...it, children: [...it.children, tempId] };
+                return {
+                  ...it,
+                  children: parentChildren ?? [...(parentChildren || []), tempId]
+                };
               } else {
                 return it;
               }
@@ -59,7 +71,7 @@ export function useDuplicateContentItemMutation({
           it
             ? {
                 ...it,
-                children: [...it.children, tempId]
+                children: parentChildren ?? [...(parentChildren || []), tempId]
               }
             : it
       );
@@ -71,7 +83,7 @@ export function useDuplicateContentItemMutation({
       analytics.track('contentItem.duplicate', data);
 
       const parent = contentItems.find((i) => i.children.includes(originId));
-      const updatedParent = parent;
+      const updatedParent = { ...parent } as ContentItem;
 
       if (parent?.id) {
         updateChildrens([
