@@ -20,7 +20,7 @@ export const GallerySnippetMediaPreview = (props) => {
       <Thumbnail
         alt={`${xKey} thumbnail`}
         lowSrc={item.thumbnailUrl}
-        src={item.largeThumbnailUrl}
+        src={size === 'xs' ? item.thumbnailUrl : item.largeThumbnailUrl}
         loading={showPlaceholder}
         className={'rounded-t w-full h-full'}
         Loader={null}
