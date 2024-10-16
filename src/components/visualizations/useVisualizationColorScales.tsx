@@ -14,11 +14,9 @@ export const useVisualizationColorScales = (props: {
   columns: string[];
   selectedVisualization: ChartType;
   showPlaceholder?: boolean;
-  disableScales?: boolean;
   modelFieldsMap?: ModelFieldsMap;
 }) => {
-  const { rows, columns, showPlaceholder, disableScales, selectedVisualization, modelFieldsMap } =
-    props;
+  const { rows, columns, showPlaceholder, selectedVisualization, modelFieldsMap } = props;
 
   const config = visualizationsConfig[selectedVisualization];
 
@@ -36,20 +34,18 @@ export const useVisualizationColorScales = (props: {
           }
         })
         .filter(Boolean) as string[],
-    [columns, modelFieldsMap, disableScales]
+    [columns, modelFieldsMap]
   );
 
   const rowColorScale = useRowsColorScale({
     rows,
     showPlaceholder,
-    disableScales,
     useBaseColor: !config?.useColumnsBaseColor
   });
 
   const columnColorScale = useColumnsColorScale({
     columns: finalColumns,
     showPlaceholder,
-    disableScales,
     useBaseColor: Boolean(config?.useColumnsBaseColor)
   });
 

@@ -74,7 +74,6 @@ export const LineChartWrapper = React.memo(
       rows: selectedRows,
       columns: selectedColumns,
       showPlaceholder,
-      disableScales,
       selectedVisualization,
       modelFieldsMap
     });

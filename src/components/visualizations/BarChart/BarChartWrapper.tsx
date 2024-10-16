@@ -63,7 +63,6 @@ export const BarChartWrapper = React.memo(
       rows: selectedRows,
       columns: selectedColumns,
       showPlaceholder,
-      disableScales,
       selectedVisualization,
       modelFieldsMap
     });
