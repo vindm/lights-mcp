@@ -47,7 +47,7 @@ export const ReportItem: React.FC<
   ) : selectedVisualization ? (
     VIEWS_DECL[selectedVisualization].Icon
   ) : (
-    VIEWS_DECL[ChartType.LINE].Icon
+    VIEWS_DECL[ChartType.BAR].Icon
   );
   const dropBackgroundHeight = minHeightFolderBackground
     ? 36 * minHeightFolderBackground - 4

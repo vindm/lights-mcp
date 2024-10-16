@@ -1,8 +1,9 @@
 import { useInView } from 'framer-motion';
 import React, { CSSProperties, useRef, useState } from 'react';
+import { useIsSSR } from 'react-aria';
 import { ContentItemDescription } from '#/packages/content-item/components/ContentItemDescription';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
-import { RelativeTimeStamp, classNames } from '#/packages/ui';
+import { RelativeTimeStamp, Skeleton, classNames } from '#/packages/ui';
 import styles from '#/src/components/LatestBoards/styles.module.css';
 import { NavButton, NavButtonProps } from '#/src/components/NavButton';
 import { usePageMainSize } from '../Page/PageLayout/usePageMainSize';
@@ -29,6 +30,7 @@ export const LatestContentListItem: React.FC<LatestContentListItemProps> = (prop
     className,
     onClick
   } = props;
+  const isSSR = useIsSSR();
   const { width } = usePageMainSize();
   const latestContentItemRef = useRef<HTMLDivElement>(null);
   const inView = useInView(latestContentItemRef);
@@ -91,15 +93,19 @@ export const LatestContentListItem: React.FC<LatestContentListItemProps> = (prop
           )}
         </div>
 
-        <p className={'font-normal text-xs text-gray-450 mt-auto'}>
-          {createdAt === updatedAt ? 'Created' : 'Updated'}{' '}
-          <RelativeTimeStamp
-            time={createdAt === updatedAt ? createdAt * 1000 : updatedAt * 1000}
-            format={'helpers'}
-            live
-            suffix={'ago'}
-          />
-        </p>
+        {isSSR ? (
+          <Skeleton width='50%' size='2xs' />
+        ) : (
+          <p className={'font-normal text-xs text-gray-450 mt-auto'}>
+            {createdAt === updatedAt ? 'Created' : 'Updated'}{' '}
+            <RelativeTimeStamp
+              time={createdAt === updatedAt ? createdAt * 1000 : updatedAt * 1000}
+              format={'helpers'}
+              live
+              suffix={'ago'}
+            />
+          </p>
+        )}
       </div>
     </NavButton>
   );
