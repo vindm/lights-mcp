@@ -149,11 +149,11 @@ export const LineChartContent = memo(
           data-testid={stacked ? 'chart-stacked-line-chart' : 'chart-line-chart'}
         >
           <div className={'flex w-max h-full flex-col overflow-hidden'}>
-            {disableScales ? null : (
-              <div
-                style={{ height: `${margin.top}px` }}
-                className={'flex items-center gap-2 justify-between px-2 pb-1 shrink-0'}
-              >
+            <div
+              style={{ height: `${margin.top}px` }}
+              className={'flex items-center gap-2 justify-between px-2 pb-1 shrink-0'}
+            >
+              {disableScales ? null : (
                 <ChartAxisHeader
                   type={0}
                   axisKeys={[yKey]}
@@ -166,8 +166,8 @@ export const LineChartContent = memo(
                   focusedXAxisKey={focusedSeriesAxisKey ? yKey : undefined}
                   showPlaceholder={showPlaceholder}
                 />
-              </div>
-            )}
+              )}
+            </div>
             <div className={'relative flex w-full h-full items-start'}>
               {disableScales ? null : (
                 <ChartYAxis

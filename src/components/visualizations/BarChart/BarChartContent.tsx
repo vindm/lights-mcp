@@ -191,11 +191,11 @@ export const BarChartContent = React.memo(
         className={'flex flex-col z-30 overflow-hidden'}
         data-testid={stacked ? 'chart-stacked-bar-chart' : 'chart-bar-chart'}
       >
-        {disableScales ? null : (
-          <div
-            style={{ height: `${headerHeight}px` }}
-            className={'flex items-center gap-2 px-2 pb-1 justify-between'}
-          >
+        <div
+          style={{ height: `${headerHeight}px` }}
+          className={'flex items-center gap-2 px-2 pb-1 justify-between'}
+        >
+          {disableScales ? null : (
             <ChartAxisHeader
               type={0}
               axisKeys={leftAxisKeyGroup?.keys}
@@ -207,6 +207,8 @@ export const BarChartContent = React.memo(
               showPlaceholder={showPlaceholder}
               isStatic={!openData}
             />
+          )}
+          {disableScales ? null : (
             <ChartAxisHeader
               type={1}
               axisKeys={rightAxisKeyGroup?.keys}
@@ -218,8 +220,8 @@ export const BarChartContent = React.memo(
               showPlaceholder={showPlaceholder}
               isStatic={!openData}
             />
-          </div>
-        )}
+          )}
+        </div>
         <div
           className={'flex relative'}
           style={{

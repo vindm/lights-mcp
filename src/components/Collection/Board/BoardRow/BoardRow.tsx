@@ -17,6 +17,7 @@ export const BoardRow = React.forwardRef<
   HTMLDivElement | null,
   {
     id: Key;
+    index: number;
     width: number;
     height?: number;
     staticHeight?: number;
@@ -26,7 +27,7 @@ export const BoardRow = React.forwardRef<
     boardId?: string;
   }
 >((props, ref) => {
-  const { id, width, height, staticHeight, getItemData, renderItem, boardId } = props;
+  const { id, index, width, height, staticHeight, getItemData, renderItem, boardId } = props;
 
   const { resizingCellKey, resizingRowKey, disabled } = useContext(BoardContext);
 
@@ -70,7 +71,7 @@ export const BoardRow = React.forwardRef<
           layout={'grid'}
           aria-label={props['aria-label'] || 'Reports list'}
           dragAndDropHooks={disabled ? undefined : dragAndDropHooks}
-          items={inView ? items : placeholderItems}
+          items={inView || index < 3 ? items : placeholderItems}
           dependencies={[disabled]}
         >
           {(cell) => <BoardCell cell={cell} disabled={disabled} />}

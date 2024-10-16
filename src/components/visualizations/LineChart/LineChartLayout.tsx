@@ -136,7 +136,7 @@ export const LineChartLayout = React.memo(
 
     const margin = useMemo(
       () => ({
-        top: disableScales ? 0 : 46,
+        top: disableScales ? 16 : 46,
         bottom: disableScales ? 0 : 30,
         left: disableScales ? 0 : 45,
         right: disableScales
