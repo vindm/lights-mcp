@@ -21,7 +21,8 @@ export const useReportDescription: React.FC<{ model: AdBreakdownModel; report: C
     adsAccounts?.map((acc) => acc.adsAccountName).join(', '),
     config.period?.start
       ? formatDateRange(new Date(config.period.start), new Date(config.period.end), {
-          month: 'short'
+          month: 'short',
+          locale: 'en-GB'
         })
       : TIME_RANGE_LABELS[config.timeRangeType]?.toLowerCase(),
     groupedBy ? `grouped by ${groupedBy}` : null

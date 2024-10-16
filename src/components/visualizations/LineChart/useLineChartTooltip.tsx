@@ -51,8 +51,8 @@ export const useLineChartTooltip = (props: {
     (event: React.PointerEvent<SVGElement>) => {
       const rect = bounds.current as DOMRect;
 
-      const x = 'clientX' in event ? event.clientX - rect.left : 0;
-      const y = 'clientY' in event ? event.clientY - rect.top : 0;
+      const x = 'clientX' in event && rect ? event.clientX - rect.left : 0;
+      const y = 'clientY' in event && rect ? event.clientY - rect.top : 0;
 
       if (x < offset.left || width + offset.left - x < 0) {
         return;
