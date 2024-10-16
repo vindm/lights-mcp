@@ -1,66 +1,70 @@
-.fourPointStarMove {
-  animation: fourPointStarMove__to 2400ms cubic-bezier(0.16, 1, 0.3, 1) infinite;
-}
-@keyframes fourPointStarMove__to {
-  0% {
-    offset-distance: 0;
-  }
-  5% {
-    offset-distance: 0;
-  }
-  66% {
-    offset-distance: 100%;
-  }
-  100% {
-    offset-distance: 100%;
-  }
+.loader {}
+
+.loader > g:first-child {
+    animation: fourPointStarMove__to 2400ms cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
-.fourPointStarScale {
+.loader > g:first-child > g:first-child {
   animation: fourPointStarScale__to 2400ms ease-in infinite;
   transform: scale(1, 1);
 }
-@keyframes fourPointStarScale__to {
-  0% {
-    rotate: 0deg;
-    transform: scale(1, 1);
-  }
-  5% {
-    rotate: 40deg;
-    transform: scale(1, 1);
-  }
-  12% {
-    rotate: 60deg;
-    transform: scale(0,0);
-  }
-  30% {
-    rotate: 300deg;
-    transform: scale(0,0);
-  }
-  40% {
-    rotate: 360deg;
-    transform: scale(1, 1);
-  }
-  100% {
-    rotate: 360deg;
-    transform: scale(1, 1);
-  }
-}
 
-.circleMove {
+.loader > g:last-child {
   animation: circleMove__to 2400ms cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
+
+@keyframes fourPointStarMove__to {
+    0% {
+        offset-distance: 0;
+    }
+    5% {
+        offset-distance: 0;
+    }
+    66% {
+        offset-distance: 100%;
+    }
+    100% {
+        offset-distance: 100%;
+    }
+}
+
+@keyframes fourPointStarScale__to {
+    0% {
+        rotate: 0deg;
+        transform: scale(1, 1);
+    }
+    5% {
+        rotate: 40deg;
+        transform: scale(1, 1);
+    }
+    12% {
+        rotate: 60deg;
+        transform: scale(0,0);
+    }
+    30% {
+        rotate: 300deg;
+        transform: scale(0,0);
+    }
+    40% {
+        rotate: 360deg;
+        transform: scale(1, 1);
+    }
+    100% {
+        rotate: 360deg;
+        transform: scale(1, 1);
+    }
+}
 @keyframes circleMove__to {
-  0% {
-    offset-distance: 0;
-  }
-  5% {
-    offset-distance: 0;
-  }
-  66% {
-    offset-distance: 100%;
-  }
-  100% {
-    offset-distance: 100%;
-  }
+    0% {
+        offset-distance: 0;
+    }
+    5% {
+        offset-distance: 0;
+    }
+    66% {
+        offset-distance: 100%;
+    }
+    100% {
+        offset-distance: 100%;
+    }
 }
