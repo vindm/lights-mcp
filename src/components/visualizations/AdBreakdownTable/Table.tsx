@@ -5,7 +5,7 @@ import {
   useReactTable
 } from '@tanstack/react-table';
 import React, { useMemo, useRef } from 'react';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { LoaderOverlay, useScrollSync } from '#/packages/ui';
 import { TableBody } from '#/src/components/visualizations/AdBreakdownTable/TableBody';
 import { TableHeader } from '#/src/components/visualizations/AdBreakdownTable/TableHeader';
@@ -22,7 +22,7 @@ const EMPTY_DATA: AdBreakdownResult['result'] = [];
 export const Table: React.FC<TableProps> = React.memo((props) => {
   const {
     id,
-    adsAccountId,
+    adsAccountIds,
     scrollToRef,
     modelColumns,
     data = EMPTY_DATA,
@@ -55,7 +55,7 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
     setSelectedColumns
   } = props;
 
-  const { modelFieldsMap } = useModelFields(adsAccountId);
+  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
   const table = useReactTable({
     data,

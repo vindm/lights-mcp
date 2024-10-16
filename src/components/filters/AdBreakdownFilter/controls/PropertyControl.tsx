@@ -4,38 +4,36 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { usePlatforms } from '#/packages/ads-account/hooks/usePlatforms';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useDimensionsOptions } from '#/packages/model-field/hooks/useDimensionsOptions';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { ModelFieldGroupName } from '#/packages/model-field/types/ModelField';
 import { getMeasurementOptions } from '#/packages/model-field/utils/getMeasurementOptions';
 import {
   Dropdown,
   DropdownMenu,
+  DropdownMenuLabel,
   DropdownMenuSearchField,
   DropdownProps,
   MenuKey,
-  SelectLabel,
   SelectOption,
   SelectProps,
-  matchMenuItem,
   useSelectItems
 } from '#/packages/ui';
 import { useMenuSearch } from '#/packages/ui/src/components/Menu/MenuSearch/useMenuSearch';
 import { MenuSectionHeader } from '#/packages/ui/src/components/Menu/MenuSection';
 import { useWorkspaceAdsAccount } from '#/packages/workspace/hooks/useWorkspaceAdsAccount';
-import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { NavButton } from '#/src/components/NavButton';
 
 export const PropertyControl: React.FC<
   Pick<SelectProps, 'label' | 'value' | 'onChange'> &
     Omit<DropdownProps, 'children'> & {
-      adsAccountId?: AdsAccount['id'];
+      adsAccountIds?: AdsAccount['id'][];
     }
 > = (props) => {
-  const { label, value, adsAccountId, onChange, onOpenChange, ...rest } = props;
+  const { label, value, adsAccountIds, onChange, onOpenChange, ...rest } = props;
 
   const pathName = usePathname();
   const platforms = usePlatforms();
-  const { modelFields } = useModelFields(adsAccountId);
+  const { modelFields } = useModelFieldsByAdsAccountIds(adsAccountIds);
   const metricItems = useMemo<SelectOption[]>(
     () =>
       (getMeasurementOptions(modelFields) || []).map(({ description, ...opt }) => ({
@@ -45,25 +43,31 @@ export const PropertyControl: React.FC<
       })),
     [modelFields]
   );
-  const adsAccount = useWorkspaceAdsAccount(adsAccountId);
-  const adsAccountType = adsAccount?.type;
+  const adsAccounts = useWorkspaceAdsAccount(adsAccountIds);
+  const adsAccountType = adsAccounts?.[0]?.type;
   const fieldItems = useDimensionsOptions({
-    adsAccountId
+    adsAccounts
   });
 
   const allItems = useMemo(() => [...fieldItems, ...metricItems], [fieldItems, metricItems]);
 
-  const fieldOptions = useSelectItems({ options: allItems });
+  const options = useSelectItems({ options: allItems });
 
   const [open, setOpen] = useState(false);
 
-  const selectedKeys: MenuKey[] = (Array.isArray(value) ? value : [value]).filter(Boolean);
+  const selectedKeys: MenuKey[] = useMemo(
+    () => (Array.isArray(value) ? value : [value]).filter(Boolean),
+    [value]
+  );
 
-  const selected = fieldOptions?.find((it) => it.id === value);
+  const selected = useMemo(
+    () => options?.filter((it) => selectedKeys.includes(it.id)),
+    [options, selectedKeys]
+  );
 
-  const { filter, filteredKeys: hiddenFieldKeys, onFilterChange } = useMenuSearch(fieldOptions);
+  const { filter, filteredKeys: hiddenFieldKeys, onFilterChange } = useMenuSearch(options);
 
-  const handleFilterChange = useCallback((e) => onFilterChange(e.target.value), []);
+  const handleFilterChange = useCallback((e) => onFilterChange(e.target.value), [onFilterChange]);
 
   const handleOpenChange = useCallback(
     (isOpen: boolean) => {
@@ -83,7 +87,7 @@ export const PropertyControl: React.FC<
   );
 
   const dropLabel = useMemo(
-    () => <SelectLabel prefix={label} selectedProperties={selected ? [selected] : []} />,
+    () => <DropdownMenuLabel prefix={label} selectedProperties={selected} />,
     [label, selected]
   );
 
@@ -104,7 +108,7 @@ export const PropertyControl: React.FC<
         selectionMode={'single'}
         selectedKeys={selectedKeys}
         hiddenKeys={hiddenFieldKeys}
-        items={fieldOptions}
+        items={options}
         withCheckMark={false}
         onAction={handleChange}
         emptyList={'No matched items'}

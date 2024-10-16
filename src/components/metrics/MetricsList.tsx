@@ -1,7 +1,7 @@
 import { LayoutGroup } from 'framer-motion';
 import React from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
-import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFields';
+import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { FieldRenderFormat, ModelField } from '#/packages/model-field/types/ModelField';
 import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
 import { Skeleton, classNames } from '#/packages/ui';
@@ -121,7 +121,11 @@ export const MetricsListItem: React.FC<MetricsListItemProps> = React.memo<Metric
             name={field?.name}
             colorScale={colorScale}
           />
-          <Skeleton active={loading} className={'shrink-0'}>
+          <Skeleton
+            active={loading}
+            height={['xs', 'sm'].includes(size) ? '12px' : undefined}
+            className={classNames('shrink-0', ['xs', 'sm'].includes(size) ? 'my-0.5' : '')}
+          >
             <span
               className={classNames(
                 'metricsList__item-value ml-3 shrink-0',
@@ -164,7 +168,11 @@ export const MetricLabel: React.FC<{
         />
       ) : null}
       <div className={'flex flex-1 grow truncate'}>
-        <Skeleton active={!name}>
+        <Skeleton
+          active={!name}
+          height={['xs', 'sm'].includes(size) ? '12px' : undefined}
+          className={'my-0.5'}
+        >
           <span className={'truncate'}>{(name as React.ReactNode) || 'placehodler'}</span>
         </Skeleton>
       </div>

@@ -7,7 +7,7 @@ export type { MenuProps } from './Menu';
 export { MenuItem, MenuButtonItem } from './MenuItem';
 export type { MenuItemProps } from './MenuItem';
 
-export { MenuSection } from './MenuSection';
+export { MenuSection, MenuSectionHeader } from './MenuSection';
 export type { MenuSectionProps } from './MenuSection';
 
 export { MenuSeparator, MenuSeparatorPlaceholder } from './MenuSeparator';

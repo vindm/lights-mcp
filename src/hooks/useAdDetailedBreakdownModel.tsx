@@ -1,4 +1,4 @@
-import { useModelAdsAccount } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
+import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
 import { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import {
   InitModelContext,
@@ -27,17 +27,20 @@ const initModelSpecs = (
   };
 };
 
-export function useAdDetailedBreakdownModel(id, modelData: any): AdBreakdownModel {
-  const adsAccount = useModelAdsAccount(id, modelData);
+export function useAdDetailedBreakdownModel(
+  id: string,
+  modelData: AdBreakdownSpecs
+): AdBreakdownModel {
+  const adsAccounts = useModelAdsAccounts(id, modelData.config.adsAccountIds);
   const [modelValue, setModelValue] = useModelValue({
     modelData,
-    adsAccount,
+    adsAccounts,
     initSpecs: initModelSpecs
   });
 
   return useModel({
     id,
-    adsAccount,
+    adsAccounts,
     value: modelValue,
     setValue: setModelValue
   });

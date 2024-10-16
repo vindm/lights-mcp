@@ -52,7 +52,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     selectedRows,
     selectedColumns,
     settingsModel,
-    adsAccountId
+    adsAccountIds
   } = useVisualizationData({
     model,
     publicMode: Boolean(publicMode),
@@ -140,7 +140,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
       setSelectedColumns={setSelectedColumns}
       selectedVisualization={selectedVisualization}
       settingsModel={settingsModel}
-      adsAccountId={adsAccountId}
+      adsAccountIds={adsAccountIds}
       timeBucket={timeBucket}
       setChartType={setChartType}
       openMedia={openMedia}

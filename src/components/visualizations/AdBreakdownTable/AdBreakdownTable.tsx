@@ -1,11 +1,13 @@
 'use client';
 import { createColumnHelper } from '@tanstack/react-table';
 import React, { useMemo } from 'react';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import {
+  useModelFieldsByAdsAccountIds,
+  useModelFieldsByAdsAccounts
+} from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import type { ModelField } from '#/packages/model-field/types/ModelField';
 import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
 import { getMeasurementOptions } from '#/packages/model-field/utils/getMeasurementOptions';
-import { useWorkspaceAdsAccount } from '#/packages/workspace/hooks/useWorkspaceAdsAccount';
 import { getMetricCardDataFromField } from '#/src/components/metrics/MetricCard';
 import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
 import { useTablePagination } from '#/src/components/visualizations/AdBreakdownTable/useTablePagination';
@@ -63,17 +65,21 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
     setSelectedColumns
   } = props;
 
-  const { modelData, adsAccount } = model;
+  const { modelData, adsAccounts } = model;
   const modelColumns = modelData.columns;
   const selectedRows = modelData.config.selectedRows;
   const selectedVisualization = modelData.config.selectedVisualization;
   const pagination = modelData.pagination;
-  const adsAccountId = modelData.config.adsAccountId;
+  const adsAccountIds = modelData.config.adsAccountIds;
   const breakdown = modelData.config.breakdown;
   const includeThumbnail = model.includeThumbnail;
 
-  const { modelFields, modelFieldsMap } = useModelFields(adsAccount?.id);
-  const currency = adsAccount?.currency;
+  const {
+    modelFields,
+    modelFieldsMap,
+    isLoading: isModelFieldsLoading
+  } = useModelFieldsByAdsAccounts(adsAccounts);
+  const currency = adsAccounts?.[0]?.currency;
   const measurementOptions = useMemo(() => getMeasurementOptions(modelFields), [modelFields]);
 
   const setModelColumns = model.setColumns;
@@ -141,11 +147,12 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
   const { scrollToRef, paginationMeta, handlePaginationChange } = useTablePagination({
     model,
     isPublic: disabled,
-    enabled: Boolean(data?.result?.length)
+    enabled: Boolean(data?.result?.length && !model.isProcessing)
   });
 
   const summary = useTableSummary({
     model,
+    enabled: Boolean(data?.result?.length && !model.isProcessing),
     dataFields: dataFields,
     queryResult: data?.result,
     isPublic: disabled
@@ -160,7 +167,7 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
   return (
     <AdBreakdownTableContext.Provider
       value={{
-        currency: adsAccount?.currency
+        currency: adsAccounts?.[0]?.currency
       }}
     >
       <Table
@@ -168,7 +175,7 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
         key={model.id}
         scrollToRef={scrollToRef}
         breakdown={breakdown}
-        adsAccountId={adsAccountId}
+        adsAccountIds={adsAccountIds}
         modelColumns={modelColumns}
         data={finalData}
         sortConfig={sortConfig}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { getMeasurementOptions } from '#/packages/model-field/utils/getMeasurementOptions';
 import { classNames } from '#/packages/ui';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
@@ -19,6 +19,7 @@ export const GalleryChart = (
   }
 ) => {
   const {
+    id,
     model,
     countAdId,
     width,
@@ -55,7 +56,7 @@ export const GalleryChart = (
     yAxisColumns,
     selectedRows,
     selectedColumns,
-    adsAccountId,
+    adsAccountIds,
     settingsModel
   } = useVisualizationData({
     data: initialData,
@@ -67,7 +68,7 @@ export const GalleryChart = (
     selectedColumns: initialSelectedColumns,
     disableLoaderWithoutTable: disableScales || isWidget
   });
-  const { modelFields, modelFieldsMap } = useModelFields(adsAccountId);
+  const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
   const measurementOptions = getMeasurementOptions(modelFields);
   const selectedVisualization = model.modelData.config.selectedVisualization;
 
@@ -102,6 +103,7 @@ export const GalleryChart = (
 
   return (
     <ChartLayout
+      id={id}
       width={width}
       height={height}
       style={
@@ -118,7 +120,7 @@ export const GalleryChart = (
       isEmptyFiltered={isEmptyFiltered}
       noColumns={selectedColumns?.length === 0}
       noRows={selectedRows?.length === 0}
-      adsAccountId={adsAccountId}
+      adsAccountIds={adsAccountIds}
       isDataEmpty={isDataEmpty}
       isDataError={isDataError}
       isDataLoading={isDataLoading}
@@ -153,7 +155,7 @@ export const GalleryChart = (
                 parentHeight={height}
                 size={size}
                 selectedColumns={selectedColumns}
-                adsAccountId={adsAccountId}
+                adsAccountIds={adsAccountIds}
                 includeThumbnail={includeThumbnail}
                 showPlaceholder={showPlaceholder}
                 colorScale={columnColorScale}

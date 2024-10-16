@@ -20,7 +20,7 @@ export interface MenuItemProps {
 }
 
 export const MenuItem: React.FC<MenuItemProps> = (props) => {
-  const { item, hidden, selectionMode, size, className } = props;
+  const { item, hidden, selectionMode, size, className, withCheckMark } = props;
   const { id, disabled, icon, buttonProps, ...rest } = item;
 
   return (
@@ -34,21 +34,28 @@ export const MenuItem: React.FC<MenuItemProps> = (props) => {
         <MenuItemButton
           {...rest}
           {...buttonProps}
+          noBorder
           size={size}
           id={`check-${id}`}
           selected={isSelected}
           disabled={isDisabled || disabled}
           selectionMode={selectionMode}
           className={
-            selectionMode === 'multiple'
+            selectionMode === 'multiple' || selectionMode === 'group-multiple'
               ? classNames(buttonProps?.className, 'group/checkbox')
               : buttonProps?.className
           }
           icon={
-            selectionMode !== 'multiple' ? (
-              icon
+            withCheckMark || selectionMode === 'multiple' ? (
+              <Checkbox
+                className={'fade-in'}
+                color={'tertiary'}
+                id={`check-${id}`}
+                isSelected={isSelected}
+                size={'sm'}
+              />
             ) : (
-              <Checkbox color={'tertiary'} id={`check-${id}`} isSelected={isSelected} />
+              icon
             )
           }
         >
@@ -106,13 +113,20 @@ const MenuItemButton: React.FC<
       size={size}
       wFull
       flex
+      // isActive={selected}
       isStatic={selected && selectionMode !== 'multiple'}
       isDisabled={disabled}
       className={classNames(
         'group relative flex items-center hover:bg-transparent hover:border-transparent outline-none text-sm px-2 transition-none',
         { 'py-4 px-4': size === 'lg' },
-        { 'hover:bg-black/5': !selected || selectionMode === 'multiple' },
-        selected ? 'font-medium' : 'font-normal',
+        { 'py-1.5': true },
+        {
+          'hover:bg-gray-100':
+            !selected || selectionMode === 'multiple' || selectionMode === 'group-multiple'
+        },
+        selected
+          ? 'font-medium text-gray-900 bg-gray-200/70'
+          : 'font-medium text-gray-800 hover:text-black hover:bg-gray-100',
         disabled && 'text-gray-400',
         className
       )}
@@ -129,7 +143,7 @@ export const MenuItemContainer: React.FC<MenuItemProps & BaseMenuItemProps> = (p
       id={item.id}
       className={({ isDisabled, isSelected }) =>
         classNames(
-          'outline-none',
+          'relative outline-none',
           { hidden: hidden },
           (isSelected && selectionMode === 'single') || isDisabled
             ? 'cursor-default'

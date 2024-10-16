@@ -1,4 +1,4 @@
-import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFields';
+import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { visualizationsConfig } from '#/src/config/visualizationsConfig';
 import { buildVisualizationAxisGroups } from '#/src/hooks/AdBreakdownModel/visualization/config/buildVisualizationAxisGroups';
 import { AxisConfig, AxisScaleType } from '#/src/types/AdBreakdownChartSettingsModel';
@@ -42,14 +42,16 @@ export const buildVisualizationConfig = <T extends AxisConfig[AxisAssignment]>(p
 
   const selectedAxes = axes
     // it's undefined when we can filter it out and just reuse its settings
-    .filter((group) => typeof group.keys !== 'undefined')
-    .map((group) => ({
-      ...group,
-      keys:
-        group.keys?.filter((key) =>
-          columns.some((c) => c.propertyName === key && c.axisAssignment === axis)
-        ) || []
-    }));
+    .filter((group) => Array.isArray(group.keys))
+    .map((group) => {
+      return {
+        ...group,
+        keys:
+          group.keys?.filter((key) =>
+            columns.some((c) => c.propertyName === key && c.axisAssignment === axis)
+          ) || []
+      };
+    });
 
   const notSelectedAxes = buildVisualizationAxisGroups({
     axis,

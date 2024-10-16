@@ -2,7 +2,7 @@ import React from 'react';
 import { PLATFORM_DECL } from '#/packages/ads-account/constants/Platform';
 import { ContentItemDescription } from '#/packages/content-item/components/ContentItemDescription';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccounts } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Skeleton, classNames, formatDateRange, useComponentInitialized } from '#/packages/ui';
 import { TIME_RANGE_LABELS } from '#/src/components/filters/DataRangeFilter/consts';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
@@ -16,15 +16,15 @@ export const ReportDescription: React.FC<{
 
   const isInit = useComponentInitialized();
 
-  const adsAccount = model.adsAccount;
-  const { modelFieldsMap } = useModelFields(adsAccount?.id);
+  const adsAccounts = model.adsAccounts;
+  const { modelFieldsMap } = useModelFieldsByAdsAccounts(adsAccounts);
 
   const config = model.modelData.config;
   const groupedBy =
     config.breakdown && modelFieldsMap && modelFieldsMap.get(config.breakdown)?.name;
 
   const serializedConfig = [
-    adsAccount?.adsAccountName,
+    adsAccounts?.map((adsAccount) => adsAccount?.adsAccountName).join(', '),
     !isInit
       ? ''
       : config.period?.start
@@ -37,7 +37,7 @@ export const ReportDescription: React.FC<{
     .filter(Boolean)
     .join(', ');
 
-  const Icon = adsAccount?.type ? PLATFORM_DECL[adsAccount.type]?.element : null;
+  const Icon = adsAccounts?.[0]?.type ? PLATFORM_DECL[adsAccounts[0].type]?.element : null;
 
   return (
     <div className={classNames('flex items-center gap-1.5', className)}>

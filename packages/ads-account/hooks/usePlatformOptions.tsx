@@ -15,8 +15,9 @@ export const usePlatformOptions = () => {
             item && {
               value: item.id,
               label: item.name,
-              imgSrc: item.logo,
+              imgSrc: item.element,
               alpha: item.alpha,
+              Icon: item.element,
               disabled: !item.enabled
             }
           );

@@ -16,7 +16,7 @@ export const mockAdBreakdownModelData = {
       timeRangeType: TIME_RANGE_TYPE.LAST_90_DAYS,
       period: null,
       breakdown: Breakdown.AD_NAME,
-      adsAccountId: '76f447be-fa93-499e-adfe-7d7760fe708a',
+      adsAccountIds: ['76f447be-fa93-499e-adfe-7d7760fe708a'],
       filters: [
         {
           operator: 'AND',

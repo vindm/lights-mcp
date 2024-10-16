@@ -1,5 +1,5 @@
 import { act } from 'react';
-import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFields';
+import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 import { renderHook } from '#/src/utils/test-utils/renderHook';

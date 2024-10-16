@@ -1,6 +1,6 @@
 import React, { forwardRef } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { FieldRenderFormat } from '#/packages/model-field/types/ModelField';
 import { Select, SelectProps } from '#/packages/ui';
 import { Breakdown } from '#/src/types/Breakdown';
@@ -36,12 +36,12 @@ const NUMBER_COMPARISON_OPERATORS_OPTIONS: SelectProps['options'] = [
 export const ComparisonOperatorControl: React.FC<
   Omit<SelectProps, 'options'> & {
     propertyName: string;
-    adsAccountId?: AdsAccount['id'];
+    adsAccountIds?: AdsAccount['id'][];
   }
 > = forwardRef((props, ref) => {
-  const { propertyName, adsAccountId, ...rest } = props;
+  const { propertyName, adsAccountIds, ...rest } = props;
 
-  const { modelFieldsMap } = useModelFields(adsAccountId);
+  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
   const isMetricField =
     modelFieldsMap?.get(propertyName)?.renderFormat != FieldRenderFormat.STRING &&
     modelFieldsMap?.get(propertyName)?.renderFormat != FieldRenderFormat.URL &&

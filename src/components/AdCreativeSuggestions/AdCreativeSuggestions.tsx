@@ -1,12 +1,12 @@
 import React, { useMemo, useRef } from 'react';
 import { AD_ID_BY_PLATFORM } from '#/packages/ads-account/constants/Platform';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import type { ModelField } from '#/packages/model-field/types/ModelField';
 import { MenuKey, classNames } from '#/packages/ui';
-import { useCreativeAssetQuery } from '#/src/components/AdCreative/useCreativeAssetQuery';
 import { useAdMetrics } from '#/src/components/AdCreativeInsights/useAdMetrics';
 import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
 import type { AdBreakdownModel, AdBreakdownSpecsSort } from '#/src/types/AdBreakdownModel';
-import type { AdCreative } from '#/src/types/AdCreative';
+import type { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
 import { AdCreativeAssetType } from '#/src/types/AdCreative';
 import { Breakdown } from '#/src/types/Breakdown';
 import { Result } from './Result';
@@ -15,20 +15,15 @@ import { useOptimizationMetrics } from './useOptimizationMetrics';
 
 export const AdCreativeSuggestions: React.FC<{
   ad?: AdCreative;
+  asset?: AdCreativeAsset;
   model: AdBreakdownModel;
+  adsAccount: AdsAccount;
   disabled?: boolean;
   isLoading?: boolean;
 }> = (props) => {
-  const { ad, model, disabled, isLoading } = props;
+  const { ad, asset, model, adsAccount, disabled, isLoading } = props;
 
-  const adId = ad?.[AD_ID_BY_PLATFORM[model.adsAccount?.type] || Breakdown.AD_ID];
-
-  const { data: asset, isLoading: isAssetsLoading } = useCreativeAssetQuery({
-    id: model.id,
-    adId,
-    disabled,
-    adsAccount: model.adsAccount
-  });
+  const adId = ad?.[AD_ID_BY_PLATFORM[adsAccount?.type] || Breakdown.AD_ID];
 
   const barRef = useRef<HTMLDivElement>(null);
 
@@ -87,12 +82,12 @@ export const AdCreativeSuggestions: React.FC<{
         />
       </div>
 
-      {isLoading || isAssetsLoading || !targetAd ? null : (
+      {isLoading || !targetAd ? null : (
         <Result
           isLoading={isAdsFetching || isAdMetricsLoading}
           metric={metric}
           modelData={model.modelData}
-          adsAccount={model.adsAccount}
+          currency={adsAccount?.currency}
           ad={{
             ...targetAd,
             imageUrl:

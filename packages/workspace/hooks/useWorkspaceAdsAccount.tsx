@@ -1,14 +1,18 @@
+import { useMemo } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 
 export const useWorkspaceAdsAccount = (
-  adsAccountId?: AdsAccount['adsAccountId']
-): AdsAccount | undefined => {
+  adsAccountIds?: AdsAccount['id'] | AdsAccount['id'][]
+): AdsAccount[] | undefined => {
   const [workspace] = useWorkspace();
 
-  if (!adsAccountId) {
-    return undefined;
-  }
+  return useMemo(() => {
+    const ids = (
+      Array.isArray(adsAccountIds) ? adsAccountIds : [adsAccountIds].filter(Boolean)
+    ) as AdsAccount['id'][];
+    const accs = adsAccountIds && workspace?.adsAccount?.filter((acc) => ids.includes(acc.id));
 
-  return workspace?.adsAccount?.find((acc) => acc.id === adsAccountId);
+    return accs?.length ? accs : undefined;
+  }, [workspace?.adsAccount, adsAccountIds]);
 };

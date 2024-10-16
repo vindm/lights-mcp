@@ -1,8 +1,8 @@
 export { Select } from './Select';
 export type { SelectProps } from './Select';
 
-export { SelectLabel } from './SelectLabel';
-export type { SelectLabelProps } from './SelectLabel';
+export { DropdownMenuLabel } from '../Dropdown/DropdownMenuLabel';
+export type { SelectLabelProps } from '../Dropdown/DropdownMenuLabel';
 
 export { useSelectItems } from './useSelectItems';
 

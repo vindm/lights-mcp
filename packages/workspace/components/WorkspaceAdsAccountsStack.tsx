@@ -1,8 +1,7 @@
-import Image from 'next/image';
 import React from 'react';
 import { usePlatformOptions } from '#/packages/ads-account/hooks/usePlatformOptions';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
-import { Skeleton, classNames } from '#/packages/ui';
+import { Icon, Skeleton } from '#/packages/ui';
 import { Avatar } from '#/packages/ui/src/components/Avatar/AvatarInitials';
 import { AvatarStack } from '#/packages/ui/src/components/Avatar/AvatarStack';
 import { Workspace } from '#/packages/workspace/types/Workspace';
@@ -34,12 +33,10 @@ export const WorkspaceAdsAccountsStack: React.FC<{ workspace?: Workspace; isLoad
     return (
       <div className={'flex gap-2 sm:gap-1.5 items-center truncate'}>
         <Avatar size={'lg'} defaultColor={'bg-neutral-1'}>
-          <Image
+          <Icon
             key={adsAccount.id}
-            src={adsAccount.platform.imgSrc}
-            height={20}
-            width={20}
-            alt={'Platform logo'}
+            icon={adsAccount.platform.imgSrc}
+            iconProps={{ className: 'w-5 h-5' }}
           />
         </Avatar>
         <span className={'text-sm font-medium truncate text-gray-900'}>
@@ -73,12 +70,10 @@ export const WorkspaceAdsAccountsStack: React.FC<{ workspace?: Workspace; isLoad
               />
             ))
         : firstPlatformAdsAccounts.map((adsAccount) => (
-            <Image
+            <Icon
               key={adsAccount.id}
-              src={adsAccount.platform.imgSrc}
-              height={20}
-              width={20}
-              alt={'Platform logo'}
+              icon={adsAccount.platform.imgSrc}
+              iconProps={{ className: 'w-5 h-5' }}
             />
           ))}
     </AvatarStack>

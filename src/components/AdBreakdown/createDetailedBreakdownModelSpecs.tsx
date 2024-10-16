@@ -1,5 +1,5 @@
 import { AD_ID_BY_PLATFORM } from '#/packages/ads-account/constants/Platform';
-import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFields';
+import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { ModelField, ModelFieldType } from '#/packages/model-field/types/ModelField';
 import { getDimensionFields } from '#/packages/model-field/utils';
 import {

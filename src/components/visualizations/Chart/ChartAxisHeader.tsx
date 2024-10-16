@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useContext, useState } from 'react';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { ModelField } from '#/packages/model-field/types/ModelField';
 import { classNames } from '#/packages/ui';
 import { ChartAxisHeaderLabel } from '#/src/components/visualizations/Chart/ChartAxisHeaderLabel';
@@ -22,8 +22,8 @@ export const ChartAxisHeader = (props) => {
     className
   } = props;
 
-  const { setDisableToolTip, adsAccountId } = useContext(ChartContext);
-  const { modelFieldsMap } = useModelFields(adsAccountId);
+  const { setDisableToolTip, adsAccountIds } = useContext(ChartContext);
+  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
   const [open, setOpen] = useState(false);
 

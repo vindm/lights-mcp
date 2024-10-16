@@ -1,20 +1,23 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useAdCreativeModel } from '#/src/components/AdCreative/useAdCreativeModel';
 import { createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
+import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
+import { useSimpleAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery/useSimpleAdBreakdownResultQuery';
 import {
-  useAdBreakdownResultQuery,
-  useSimpleAdBreakdownResultQuery
-} from '#/src/queries/useAdBreakdownResultQuery';
-import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+  AdBreakdownModel,
+  AdBreakdownSpecs,
+  AdBreakdownSpecsColumn
+} from '#/src/types/AdBreakdownModel';
 import { AdCreative } from '#/src/types/AdCreative';
+import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 
-export const usePreviewAds = (props) => {
-  const { id, idAttr, disabled, adsAccount, adBreakdownData, modelData } = props;
+export const useFirstAds = (props) => {
+  const { id, idAttr, disabled, adsAccounts, adBreakdownData, modelData } = props;
 
   const model = useAdCreativeModel({
     id,
-    adsAccount,
+    adsAccounts,
     breakdown: modelData?.config.breakdown && adBreakdownData[modelData.config.breakdown],
     modelData,
     assetType: adBreakdownData?.assetType
@@ -27,7 +30,9 @@ export const usePreviewAds = (props) => {
       () => ({
         ...model.modelData,
         pagination: { pageNumber: 0, pageSize: 1 },
-        columns: [createBaseColumn(idAttr)]
+        columns: [createBaseColumn(idAttr), createBaseColumn(Breakdown.AD_ACCOUNT_ID)].filter(
+          Boolean
+        ) as AdBreakdownSpecsColumn[]
       }),
       [model.modelData]
     ),
@@ -40,40 +45,37 @@ export const usePreviewAds = (props) => {
     }
   );
 
-  // fetch main data of all ads in the group
+  const firstAd = firstAds?.result?.[0] || adBreakdownData;
+
+  return {
+    model,
+    firstAd,
+    isFirstAdsLoading
+  };
+};
+export const usePreviewAds = (props: {
+  enabled?: boolean;
+  publicMode?: boolean;
+  model: AdBreakdownModel;
+}) => {
+  const { model, publicMode, enabled } = props;
+
   const {
     data: loadedAds,
     isError: isAdsError,
     isLoading: isAdsLoading
   } = useAdBreakdownResultQuery(model, ChartType.PREVIEW, {
-    public: disabled,
-    enabled: Boolean(adBreakdownData?.[idAttr] || firstAds),
+    public: publicMode,
+    enabled: Boolean(enabled),
     keepPreviousData: true,
     refetchOnWindowFocus: false
   });
 
   const ads = loadedAds?.result as AdCreative[];
-  const firstAdId = firstAds?.result?.[0]?.[idAttr] || loadedAds?.result?.[0]?.[idAttr];
-
-  const [adId, setAdId] = useState<string | undefined>(
-    firstAdId || adBreakdownData?.[idAttr] || undefined
-  );
-
-  useEffect(() => {
-    if (!adId && firstAdId) {
-      setAdId(firstAdId);
-    }
-  }, [firstAdId]);
-
-  const adIndex = ads?.findIndex((item) => item[idAttr] === adId);
-  const ad = ads?.[adIndex];
 
   return {
-    ad,
     ads,
     isAdsError,
-    isAdsLoading: isAdsLoading || isFirstAdsLoading,
-    adId,
-    setAdId
+    isAdsLoading
   };
 };

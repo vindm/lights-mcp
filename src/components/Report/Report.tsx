@@ -3,6 +3,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { useIsSSR } from 'react-aria';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import type { ContentItem, ContentItemPublicKey } from '#/packages/content-item/types/ContentItem';
+import { useWhyDidYouUpdate } from '#/packages/ui';
 import { AdCreativesModal } from '#/src/components/AdCreative/AdCreativesModal';
 import { usePageMainSize } from '#/src/components/Page/PageLayout/usePageMainSize';
 import { ReportAccountInfo } from '#/src/components/Report/ReportAccountInfo';
@@ -27,19 +28,19 @@ const NOOP = () => null;
 
 const chartLayoutStyle = { width: '100%' };
 
+export const normalizeReportSpecs = (specs?: AdBreakdownSpecs) => {
+  return (
+    specs && {
+      ...specs,
+      visualizations: undefined,
+      visualization: specs?.visualizations?.common || specs?.visualization
+    }
+  );
+};
+
 export const useReportModel = (props) => {
   const { id, report, block = report?.specs, updateFunction = NOOP } = props;
-
-  // TODO: This should be its own hook to be testable.
-  const finalBlock = useMemo(() => {
-    return (
-      block && {
-        ...block,
-        visualizations: undefined,
-        visualization: block?.visualizations?.common || block?.visualization
-      }
-    );
-  }, [block]);
+  const finalBlock = useMemo(() => normalizeReportSpecs(block), [block]);
 
   return useAdBreakdownModel(id, finalBlock, updateFunction);
 };
@@ -53,7 +54,7 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
   const model = useReportModel({ id, block, updateFunction });
 
   const { modelData } = model;
-  const { breakdown, adsAccountId } = modelData.config || {};
+  const { breakdown, adsAccountIds } = modelData.config || {};
 
   const [breakdownModalData, setBreakdownModalData] = useState<any | null>(null);
 
@@ -88,14 +89,9 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
 
   return (
     <div>
-      <ReportAccountInfo adsAccountId={adsAccountId} />
+      <ReportAccountInfo adsAccountIds={adsAccountIds} />
       <div className='mt-6 flex items-start'>
-        <ReportFilters
-          adAccounts={adAccounts}
-          model={model}
-          loading={loading}
-          disabled={disabled}
-        />
+        <ReportFilters model={model} loading={loading} disabled={disabled} />
       </div>
 
       {!width || loading ? (
@@ -105,7 +101,7 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
           width={width}
           height={450}
           style={chartLayoutStyle}
-          adsAccountId={adsAccountId}
+          adsAccountIds={adsAccountIds}
         />
       ) : null}
 
@@ -124,7 +120,7 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
         <AdCreativesModal
           key={mediaModalData?.[breakdown]}
           model={model}
-          show={Boolean(isMediaModalShown && adsAccountId)}
+          show={Boolean(isMediaModalShown && adsAccountIds?.length)}
           disabled={disabled}
           adBreakdownData={mediaModalData}
           onClose={hideCreativeModal}

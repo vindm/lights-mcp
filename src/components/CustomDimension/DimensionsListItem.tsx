@@ -174,7 +174,7 @@ export const CustomDimensionsListItem: React.FC<{
                           <DimensionsListItemFilters
                             key={i}
                             filters={filter}
-                            adsAccountId={filter.adAccountId}
+                            adsAccountIds={filter.adAccountIds}
                           />
                         </span>
                       ))}

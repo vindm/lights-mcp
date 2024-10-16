@@ -2,7 +2,7 @@ import isEqual from 'lodash.isequal';
 import { MutableRefObject, useEffect, useRef } from 'react';
 import { useIsSSR } from 'react-aria';
 import { visualizationsConfig } from '#/src/config/visualizationsConfig';
-import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
+import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
 import type { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
@@ -33,7 +33,7 @@ export const useTableData = (props: {
     model,
     ChartType.TABLE,
     {
-      enabled: Boolean(selectedVisualization),
+      enabled: Boolean(!model.isProcessing && selectedVisualization),
       public: disabled,
       refetchInterval: !prevData.current || prevData.current.completed ? undefined : 10000,
       keepPreviousData: true

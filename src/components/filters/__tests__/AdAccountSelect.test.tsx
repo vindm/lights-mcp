@@ -19,14 +19,14 @@ describe('AdAccountSelect', () => {
     mockUsePlatformOptions.mockReturnValue([]);
   });
 
-  it('should render with no value by default', () => {
-    render(<AdAccountSelect adAccounts={[]} />);
+  it('should render with no value by default', async () => {
+    render(<AdAccountSelect adsAccounts={[]} />);
 
-    act(() => {
+    await act(() => {
       screen.getByRole('button').click();
     });
 
-    expect(screen.getByText('No value')).toBeInTheDocument();
+    expect(screen.getByText('Select ad account')).toBeInTheDocument();
     expect(screen.getByText('No ad accounts found')).toBeInTheDocument();
   });
 
@@ -36,13 +36,13 @@ describe('AdAccountSelect', () => {
       { id: '2', adsAccountName: 'Account B', type: 'google' }
     ];
     const platformOptions = [
-      { value: 'facebook', label: 'Facebook', imgSrc: 'facebook.png' },
-      { value: 'google', label: 'Google', imgSrc: 'google.png' }
+      { id: 'facebook', value: 'facebook', label: 'Facebook', imgSrc: 'facebook.png' },
+      { id: 'google', value: 'google', label: 'Google', imgSrc: 'google.png' }
     ];
 
     mockUsePlatformOptions.mockReturnValue(platformOptions);
 
-    render(<AdAccountSelect adAccounts={adAccounts} value={'1'} />);
+    render(<AdAccountSelect adsAccounts={adAccounts} value={['1']} />);
 
     expect(screen.getByText('Account A')).toBeInTheDocument();
   });
@@ -53,13 +53,13 @@ describe('AdAccountSelect', () => {
       { id: '2', adsAccountName: 'Account B', type: 'google' }
     ];
     const platformOptions = [
-      { value: 'facebook', label: 'Facebook', imgSrc: 'facebook.png' },
-      { value: 'google', label: 'Google', imgSrc: 'google.png' }
+      { id: 'facebook', value: 'facebook', label: 'Facebook', imgSrc: 'facebook.png' },
+      { id: 'google', value: 'google', label: 'Google', imgSrc: 'google.png' }
     ];
 
     mockUsePlatformOptions.mockReturnValue(platformOptions);
 
-    render(<AdAccountSelect adAccounts={adAccounts} />);
+    render(<AdAccountSelect adsAccounts={adAccounts} />);
 
     act(() => {
       screen.getByRole('button').click();
@@ -91,13 +91,13 @@ describe('AdAccountSelect', () => {
       { id: '2', adsAccountName: 'A Account', type: 'google' }
     ];
     const platformOptions = [
-      { value: 'facebook', label: 'Facebook', imgSrc: 'facebook.png' },
-      { value: 'google', label: 'Google', imgSrc: 'google.png' }
+      { id: 'facebook', value: 'facebook', label: 'Facebook', imgSrc: 'facebook.png' },
+      { id: 'google', value: 'google', label: 'Google', imgSrc: 'google.png' }
     ];
 
     mockUsePlatformOptions.mockReturnValue(platformOptions);
 
-    render(<AdAccountSelect adAccounts={adAccounts} />);
+    render(<AdAccountSelect adsAccounts={adAccounts} />);
 
     act(() => {
       screen.getByRole('button').click();

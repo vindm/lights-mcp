@@ -15,7 +15,8 @@ export const LatestContentItems: React.FC = () => {
   const latestContentItems = useMemo<ContentItem[]>(() => {
     return contentItems
       .filter((item) => !isRootContentItem(item))
-      .sort((a, b) => (b.updatedAt > a.updatedAt ? 1 : -1));
+      .sort((a, b) => (b.updatedAt > a.updatedAt ? 1 : -1))
+      .slice(0, 20);
   }, [contentItems]);
 
   if (isContentItemsLoading) {

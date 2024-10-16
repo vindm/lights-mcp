@@ -5,7 +5,7 @@ import SelectWorkspaceScreen from '#/packages/authentication/components/steps/Se
 import { getContentItems } from '#/src/api/session/contentItems';
 import { WithUserAuthRequired } from '#/src/api/session/user';
 import { getSessionWorkspace } from '#/src/api/session/workspace';
-import { SidebarMenu } from '#/src/app/(dashboard)/menu';
+import { SidebarMenu } from '#/src/app/(dashboard)/SidebarMenu';
 import { ErrorPage } from '#/src/components/ErrorPage';
 import PageLayout from '#/src/components/Page/PageLayout';
 import { getQueryClient } from '#/src/utils/getQueryClient';
@@ -36,7 +36,7 @@ const DashboardLayout = WithUserAuthRequired(async (props: LayoutProps) => {
   }
 
   if (workspace) {
-    await getContentItems(queryClient);
+    await getContentItems(queryClient, { prefetch: true });
   }
 
   return (

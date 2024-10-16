@@ -12,6 +12,7 @@ export interface LoaderOverlayProps {
   isInitialLoading?: boolean;
   duration?: number;
   delay?: number;
+  message?: React.ReactNode;
   className?: string;
 }
 

@@ -15,7 +15,7 @@ import { Breakdown } from '#/src/types/Breakdown';
 
 export const BarChartLayout = React.memo(
   (
-    props: Omit<ChartProps, 'data' | 'selectedColumns' | 'setSelectedColumns'> &
+    props: Omit<ChartProps, 'id', 'data' | 'selectedColumns' | 'setSelectedColumns'> &
       Pick<
         IVisualizationData,
         | 'data'
@@ -33,7 +33,6 @@ export const BarChartLayout = React.memo(
       }
   ) => {
     const {
-      id,
       data: loadedData,
       settingsModel,
       showPlaceholder,
@@ -52,7 +51,7 @@ export const BarChartLayout = React.memo(
       openMedia
     } = props;
 
-    const { disableScales } = useContext(ChartContext);
+    const { id, disableScales } = useContext(ChartContext);
 
     const xKey = (xAxisColumns?.[0] || loadedBreakdown) as Breakdown;
 

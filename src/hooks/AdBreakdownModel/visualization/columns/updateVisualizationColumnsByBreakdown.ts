@@ -1,4 +1,4 @@
-import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFields';
+import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { ModelFieldType } from '#/packages/model-field/types/ModelField';
 import { visualizationsConfig } from '#/src/config/visualizationsConfig';
 import { shouldIncludeThumbnail } from '#/src/hooks/AdBreakdownModel/utils';

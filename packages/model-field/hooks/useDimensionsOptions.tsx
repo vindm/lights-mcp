@@ -6,10 +6,10 @@ import {
 } from '#/packages/ads-account/constants/Platform';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useGroupedDimensionModelFields } from '#/packages/model-field/hooks/useGroupedDimensionModelFields';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { ModelField, ModelFieldGroupName } from '#/packages/model-field/types/ModelField';
 import type { SelectProps } from '#/packages/ui';
-import { useWorkspaceAdsAccount } from '#/packages/workspace/hooks/useWorkspaceAdsAccount';
+import { IMenuItem, IMenuItemsGroup } from '#/packages/ui';
 import { Breakdown } from '#/src/types/Breakdown';
 
 export const getDimensionGroupName = (groupName: string, adsAccountType: Platform) => {
@@ -22,16 +22,16 @@ export const getDimensionGroupName = (groupName: string, adsAccountType: Platfor
 
 export const useDimensionsOptions = (props: {
   withAdId?: boolean;
-  adsAccountId?: AdsAccount['id'];
+  adsAccounts?: AdsAccount[];
   exclude?: string[];
 }) => {
-  const { adsAccountId, withAdId, exclude } = props;
-  const { modelFieldsMap } = useModelFields(adsAccountId);
+  const { adsAccounts, withAdId, exclude } = props;
+  const adsAccountIds = useMemo(() => adsAccounts?.map((acc) => acc.id), [adsAccounts]);
+  const adsAccountType = adsAccounts?.[0]?.type;
 
-  const adsAccount = useWorkspaceAdsAccount(adsAccountId);
-  const adsAccountType = adsAccount?.type;
+  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
-  const dimensionsByGroups = useGroupedDimensionModelFields(adsAccountId, {
+  const dimensionsByGroups = useGroupedDimensionModelFields(adsAccountIds, {
     includeDynamic: true,
     include:
       withAdId && adsAccountType
@@ -47,6 +47,7 @@ export const useDimensionsOptions = (props: {
         .filter(Boolean)
         .map((field) => {
           return {
+            id: field.propertyName,
             value: field.propertyName,
             label: field.name,
             group: field.groupName,

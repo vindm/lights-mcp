@@ -13,7 +13,7 @@ import {
 import { validateValueController } from './validateValueController';
 
 export const AdBreakdownFilterCondition: React.FC<{
-  adsAccountId?: AdsAccount['id'];
+  adsAccountIds?: AdsAccount['id'][];
   value: string;
   index: number;
   contentItemId?: string;
@@ -27,7 +27,7 @@ export const AdBreakdownFilterCondition: React.FC<{
     index,
     control,
     watch,
-    adsAccountId,
+    adsAccountIds,
     removeCondition,
     onSubOpenChange,
     contentItemId
@@ -72,7 +72,7 @@ export const AdBreakdownFilterCondition: React.FC<{
                 'data-testid': `select-filter-type-dropdown`,
                 ...propertyControlButtonProps
               }}
-              adsAccountId={adsAccountId}
+              adsAccountIds={adsAccountIds}
               value={field.value}
               onChange={field.onChange}
               onOpenChange={onSubOpenChange}
@@ -86,7 +86,7 @@ export const AdBreakdownFilterCondition: React.FC<{
           render={({ field }) => (
             <ComparisonOperatorControl
               propertyName={propertyName}
-              adsAccountId={adsAccountId}
+              adsAccountIds={adsAccountIds}
               buttonProps={{
                 'data-testid': `select-filter-condition-dropdown`,
                 flex: true,
@@ -109,7 +109,7 @@ export const AdBreakdownFilterCondition: React.FC<{
             validateValueController(value, conditions[index])
         }}
         propertyName={propertyName}
-        adsAccountId={adsAccountId}
+        adsAccountIds={adsAccountIds}
         contentItemId={contentItemId}
         data-testid={`select-filter-value-dropdown`}
         onOpenChange={onSubOpenChange}

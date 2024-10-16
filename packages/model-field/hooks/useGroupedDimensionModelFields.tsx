@@ -1,9 +1,9 @@
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { ModelField, ModelFieldType } from '#/packages/model-field/types/ModelField';
 
 export const useGroupedDimensionModelFields = (
-  adsAccountId?: AdsAccount['id'],
+  adsAccountIds?: AdsAccount['id'][],
   opts: {
     exclude?: string[];
     include?: string[];
@@ -11,7 +11,7 @@ export const useGroupedDimensionModelFields = (
     includeNonVisible?: boolean;
   } = {}
 ): Partial<Record<string, ModelField['groupName'][]>> => {
-  const { modelFields } = useModelFields(adsAccountId);
+  const { modelFields } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
   const dimensionsByGroups: Partial<Record<string, ModelField['groupName'][]>> = (modelFields || [])
     .filter(

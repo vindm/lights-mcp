@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useContext, useMemo } from 'react';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { FieldRenderFormat } from '#/packages/model-field/types/ModelField';
 import { classNames } from '#/packages/ui';
 import { MetricsList } from '#/src/components/metrics/MetricsList';
@@ -39,8 +39,8 @@ export const BarChartTooltip: React.FC<{
     focusedKey
   } = props;
 
-  const { adsAccountId, currency } = useContext(ChartContext);
-  const { modelFieldsMap } = useModelFields(adsAccountId);
+  const { adsAccountIds, currency } = useContext(ChartContext);
+  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
   const { countAdId, thumbnailUrl } = data?.[barGroup?.index] || {};
 

@@ -26,29 +26,49 @@ export interface MenuSectionProps {
 }
 
 export const MenuSectionHeader = (props) => {
-  const { group, headers, expanded, onExpanded } = props;
+  const { group, headers, itemsCount, actions, expanded, onExpanded, className } = props;
 
-  const finalHeader = headers ? headers[group] : group;
+  const finalHeader = headers ? (
+    headers[group]
+  ) : (
+    <div className={'flex items-center gap-x-2'}>
+      {group}
+      {expanded ? null : (
+        <span className={'text-gray-400 text-[10px] font-normal'}>{itemsCount}</span>
+      )}
+    </div>
+  );
 
   return finalHeader ? (
     <Header
       className={classNames(
-        'group relative font-medium mb-1 mt-2 mx-2 text-xs text-gray-500 border border-transparent',
-        onExpanded ? 'flex gap-2 justify-between hover:text-gray-700 cursor-pointer' : ''
+        'group font-medium py-1 px-2 text-xs text-gray-500 border border-none tracking-wide sticky top-0 z-10 bg-gradient-to-t from-transparent via-white to-white via-[10%]',
+        onExpanded || actions ? 'flex gap-2 justify-between' : '',
+        onExpanded ? 'hover:text-gray-700 cursor-pointer' : '',
+        expanded ? 'pb-1' : onExpanded ? 'pb-1' : '',
+        className,
+        'leading-6'
       )}
-      onClick={() => {
-        onExpanded(!expanded);
-      }}
+      onClick={
+        onExpanded
+          ? () => {
+              onExpanded(!expanded);
+            }
+          : undefined
+      }
     >
       {finalHeader}
-      {onExpanded ? (
-        <ChevronDownIcon
-          className={classNames(
-            'transition-all ease-in text-gray-400 w-4 h-4',
-            expanded ? 'text-gray-600 -rotate-180' : 'group-hover:text-gray-600'
-          )}
-        />
-      ) : null}
+      <div className={'flex items-center gap-x-3'}>
+        {onExpanded ? (
+          <ChevronDownIcon
+            className={classNames(
+              'transition-all ease-in text-gray-400 group-hover:text-gray-500 w-4 h-4',
+              expanded ? 'text-gray-400 -rotate-180' : ''
+            )}
+          />
+        ) : null}
+        {actions}
+      </div>
     </Header>
   ) : null;
 };
@@ -60,9 +80,10 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
     items,
     hiddenKeys = [],
     selectionMode,
-    withCheckMark,
+    withCheckMark = false,
     size,
     className,
+    multiple = false,
     collapsible,
     expanded,
     setExpanded,
@@ -75,14 +96,20 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
   );
 
   return (
-    <Section className={classNames('flex flex-col', isHidden ? 'hidden' : 'mx-2 my-1', className)}>
+    <Section
+      className={classNames(
+        'flex flex-col',
+        isHidden ? 'hidden' : 'mx-2 space-y-px',
+        expanded ? 'pb-2' : '',
+        className
+      )}
+    >
       {header ? (
         <MenuSectionHeaderComponent
           group={header}
+          // itemsCount={items.filter((item) => item !== MenuSeparatorPlaceholder).length}
           expanded={expanded}
-          onExpanded={
-            collapsible ? () => setExpanded((prev) => (prev === index ? null : index)) : undefined
-          }
+          onExpanded={collapsible ? () => setExpanded(index) : undefined}
         />
       ) : null}
       {items.map((item, i) =>
@@ -106,7 +133,7 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
               (collapsible && !expanded) || Array.from(hiddenKeys).includes(item.id as MenuKey)
             }
             selectionMode={selectionMode}
-            withCheckMark={withCheckMark}
+            withCheckMark={withCheckMark || multiple}
           />
         )
       )}

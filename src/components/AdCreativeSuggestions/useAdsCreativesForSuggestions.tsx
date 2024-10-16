@@ -1,12 +1,12 @@
 import { useMemo } from 'react';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { getMeasurementFields } from '#/packages/model-field/utils';
 import {
   LOGICAL_OPERATOR,
   STRING_COMPARISON
 } from '#/src/components/filters/AdBreakdownFilter/enums';
 import { createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
-import { useSimpleAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
+import { useSimpleAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery/useSimpleAdBreakdownResultQuery';
 import {
   AdBreakdownModel,
   AdBreakdownSpecs,
@@ -26,7 +26,7 @@ export const useAdsCreativesForSuggestions = (props: {
   const { model: baseModel, currentAd, disabled, sort } = props;
   const modelData = baseModel.modelData;
 
-  const { modelFields, modelFieldsMap } = useModelFields(modelData.config.adsAccountId);
+  const { modelFields } = useModelFieldsByAdsAccountIds(modelData.config.adsAccountIds);
 
   const finalModelData = useMemo<AdBreakdownSpecs | undefined>(
     () =>

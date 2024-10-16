@@ -7,14 +7,14 @@ import { DimensionValueRuleFilterConditionLabel } from './DimensionValue/Dimensi
 
 export const DimensionsListItemFilters: React.FC<{
   filters: AdBreakdownSpecsFilter;
-  adsAccountId: AdsAccount['id'];
+  adsAccountIds: AdsAccount['id'][];
 }> = (props) => {
-  const { filters, adsAccountId } = props;
+  const { filters, adsAccountIds } = props;
 
-  const adsAccount = useWorkspaceAdsAccount(adsAccountId) as AdsAccount;
+  const adsAccounts = useWorkspaceAdsAccount(adsAccountIds) as AdsAccount[];
   const { rules, colorScale } = useFilterConditionsLabels({
     value: filters,
-    adsAccount
+    adsAccounts
   });
 
   return (

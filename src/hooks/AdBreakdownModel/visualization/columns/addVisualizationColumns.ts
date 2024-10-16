@@ -14,7 +14,7 @@ export const addVisualizationColumns = (
   const visualizationColumns = getVisualizationColumns(modelData);
 
   const updatedColumns = [
-    ...visualizationColumns.filter((column) => column.axisAssignment !== axis),
+    ...(visualizationColumns?.filter((column) => column.axisAssignment !== axis) || []),
     ...(newAxisColumns.map((field) => createColumn(field, axis)) as AdBreakdownSpecsColumn[])
   ].filter(Boolean);
 

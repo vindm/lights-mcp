@@ -1,6 +1,6 @@
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { useWorkspaceAdsAccount } from '#/packages/workspace/hooks/useWorkspaceAdsAccount';
-import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
+import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
@@ -15,13 +15,13 @@ import {
 } from '../useVisualizationData';
 
 jest.mock('../../../../../packages/workspace/hooks/useWorkspaceAdsAccount');
-jest.mock('../../../../../packages/model-field/hooks/useModelFields');
-jest.mock('../../../../queries/useAdBreakdownResultQuery', () => ({
+jest.mock('../../../../../packages/model-field/hooks/useModelFieldsByAdsAccountIds');
+jest.mock('../../../../queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery', () => ({
   useAdBreakdownResultQuery: jest.fn()
 }));
 
 const mockUseWorkspaceAdsAccount = useWorkspaceAdsAccount as jest.Mock;
-const mockUseModelFields = useModelFields as jest.Mock;
+const mockUseModelFields = useModelFieldsByAdsAccountIds as jest.Mock;
 const mockUseAdBreakdownResultQuery = useAdBreakdownResultQuery as jest.Mock;
 
 describe('useVisualizationData', () => {
@@ -54,7 +54,7 @@ describe('useVisualizationData', () => {
     expect(result.current).toEqual(
       expect.objectContaining({
         includeThumbnail: expect.any(Boolean),
-        adsAccountId: mockInitiatedAdBreakdownSpecs.config.adsAccountId,
+        adsAccountIds: mockInitiatedAdBreakdownSpecs.config.adsAccountIds,
         selectedRows: expect.any(Array),
         breakdown: expect.any(String),
         loadedBreakdown: expect.any(String),

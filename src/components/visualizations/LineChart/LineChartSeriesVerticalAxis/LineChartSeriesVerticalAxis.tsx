@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useRef } from 'react';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { ModelField } from '#/packages/model-field/types/ModelField';
 import { ResizeHandler, classNames } from '#/packages/ui';
 import { ChartAxisHeaderLabel } from '#/src/components/visualizations/Chart/ChartAxisHeaderLabel';
@@ -51,7 +51,7 @@ export const LineChartSeriesVerticalAxis: React.FC<
     } = props;
 
     const { adsAccountId, disableToolTip } = useContext(ChartContext);
-    const { modelFieldsMap } = useModelFields(adsAccountId);
+    const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountId);
 
     const breakdownField = breakdown && modelFieldsMap?.get(breakdown);
     const label = breakdownField && getFieldLabel(breakdownField);

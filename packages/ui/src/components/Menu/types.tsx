@@ -11,6 +11,7 @@ export interface IMenuItem {
   extra?: React.ReactNode;
   searchKey?: string;
   icon?: React.ReactNode | React.FC<{ className?: string }>;
+  selectedIcon?: React.ReactNode | React.FC<{ className?: string }>;
   tooltip?: React.ReactNode;
   current?: boolean;
   disabled?: boolean;
@@ -30,4 +31,4 @@ export type IMenuItemsGroup =
       collapsible?: boolean;
     };
 
-export type MenuSelectionMode = 'single' | 'multiple';
+export type MenuSelectionMode = 'single' | 'multiple' | 'group-multiple';

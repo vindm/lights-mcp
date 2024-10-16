@@ -1,6 +1,6 @@
 import { ScaleBand } from 'd3-scale';
 import React, { useCallback, useContext, useDeferredValue, useMemo } from 'react';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { BarChartBody } from '#/src/components/visualizations/BarChart/BarChartBody';
 import { BarChartTooltip } from '#/src/components/visualizations/BarChart/BarChartTooltip';
 import { useBarGroups } from '#/src/components/visualizations/BarChart/series/useBarGroups';
@@ -75,8 +75,8 @@ export const BarChartContent = React.memo(
       openMedia
     } = props;
 
-    const { disableScales, disableToolTip, adsAccountId } = useContext(ChartContext);
-    const { modelFieldsMap } = useModelFields(adsAccountId);
+    const { disableScales, disableToolTip, adsAccountIds } = useContext(ChartContext);
+    const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
     const breakdownField = loadedBreakdown ? modelFieldsMap?.get(loadedBreakdown) : undefined;
     const shouldIncludeThumbnail = breakdownField?.includeThumbnail;

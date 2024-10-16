@@ -1,19 +1,19 @@
 import { useMemo } from 'react';
 import { AD_ID_BY_PLATFORM } from '#/packages/ads-account/constants/Platform';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { getMeasurementFields } from '#/packages/model-field/utils';
 import { createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
-import { useSimpleAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
+import { useSimpleAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery/useSimpleAdBreakdownResultQuery';
 import { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 
 export const useAdMetrics = (props: { model: AdBreakdownModel; disabled?: boolean }) => {
   const { adId, model, disabled } = props;
-  const { modelData } = model;
-  const { modelFields } = useModelFields(modelData.config.adsAccountId);
+  const { modelData, adsAccounts } = model;
+  const { modelFields } = useModelFieldsByAdsAccountIds(modelData.config.adsAccountId);
 
-  const breakdown = AD_ID_BY_PLATFORM[model.adsAccount?.type] || Breakdown.AD_ID;
+  const breakdown = AD_ID_BY_PLATFORM[adsAccounts?.[0]?.type] || Breakdown.AD_ID;
 
   const measurementColumns = useMemo(
     () => [

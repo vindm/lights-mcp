@@ -1,7 +1,6 @@
 'use client';
 import { useInView } from 'framer-motion';
 import React, { ChangeEvent, forwardRef, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { SelectLabel } from './SelectLabel';
 import type { SelectOption } from './types';
 import { useSelectItems } from './useSelectItems';
 import { classNames } from '../../utils';
@@ -12,6 +11,7 @@ import {
   DropdownMenuSearchField,
   DropdownProps
 } from '../Dropdown';
+import { DropdownMenuLabel } from '../Dropdown/DropdownMenuLabel';
 import type { MenuKey } from '../Menu';
 import { IMenuItem } from '../Menu';
 import { useMenuSearch } from '../Menu/MenuSearch/useMenuSearch';
@@ -119,7 +119,7 @@ export const Select: React.FC<
         typeof label === 'function' ? (
           label(selectedProperties, { open })
         ) : (
-          <SelectLabel
+          <DropdownMenuLabel
             open={open}
             prefix={label}
             selectedProperties={selectedProperties}

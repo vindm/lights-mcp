@@ -16,6 +16,8 @@ interface AdCreativeProps {
   adsAccount: AdsAccount;
   isError?: boolean;
   isLoading: boolean;
+  isMediaLoading: boolean;
+  setIsMediaLoading: (isLoading: boolean) => void;
 }
 
 export enum AdCreativeFormat {
@@ -59,7 +61,7 @@ export const AdCreativePreview: React.FC<AdCreativeProps> = (props) => {
           <>
             <div className={'w-full relative flex flex-1 rounded-lg'}>
               <LoaderOverlay
-                size={'medium'}
+                size={'md'}
                 isInitialLoading={isLoading}
                 isLoading={(isLoading || isMediaLoading) && !isError}
                 className={'rounded-lg'}

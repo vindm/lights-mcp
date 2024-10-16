@@ -1,5 +1,5 @@
 import React from 'react';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Modal } from '#/packages/ui';
 import { AdBreakdownTitle } from '#/src/components/AdBreakdown/AdBreakdownTitle';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
@@ -15,7 +15,7 @@ export const AdCreativesModal: React.FC<{
   const { disabled, show, model, adBreakdownData, onClose } = props;
   const { modelData } = model;
 
-  const { modelFieldsMap } = useModelFields(modelData.config.adsAccountId);
+  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(modelData.config.adsAccountIds);
 
   return (
     <Modal
@@ -37,7 +37,7 @@ export const AdCreativesModal: React.FC<{
         <AdCreatives
           id={model.id}
           disabled={disabled}
-          adsAccount={model.adsAccount}
+          adsAccounts={model.adsAccounts}
           modelData={modelData}
           adBreakdownData={adBreakdownData}
           countAdId={adBreakdownData?.countAdId || 0}

@@ -12,7 +12,7 @@ export const useCollectionItems = (props: {
   publicChildren?: string[];
 }): {
   item: ContentItem;
-  items: Key[];
+  items: [Key, boolean][];
   getItemData: (id: Key) => ContentItem | undefined;
 } => {
   const { id, publicMode, publicChildren: initialPublicChildren } = props;
@@ -55,14 +55,17 @@ export const useCollectionItems = (props: {
 
   const items = useMemo(
     () =>
-      Array.from(new Set(children)).filter((key) => {
-        if (!publicContentItems?.length) {
-          return true;
-        }
+      Array.from(new Set(children))
+        .map((key) => {
+          const data = getData(key);
 
-        const data = getData(key);
-        return data && !isTempContentItem(data);
-      }),
+          if (!data) {
+            return null;
+          }
+
+          return [key, isTempContentItem(data)];
+        })
+        .filter(Boolean) as [Key, boolean][],
     [children, getData]
   );
 

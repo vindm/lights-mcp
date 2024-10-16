@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { getMeasurementOptions } from '#/packages/model-field/utils/getMeasurementOptions';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartLayout } from '#/src/components/visualizations/Chart/ChartLayout';
@@ -57,7 +57,7 @@ export const LineChartWrapper = React.memo(
       selectedVisualization,
       setChartType,
       settingsModel,
-      adsAccountId,
+      adsAccountIds,
       timeBucket,
       setSelectedColumns,
       onTimeBucketChange,
@@ -67,7 +67,7 @@ export const LineChartWrapper = React.memo(
       isStatic
     } = props;
 
-    const { modelFields, modelFieldsMap } = useModelFields(adsAccountId);
+    const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
     const measurementOptions = getMeasurementOptions(modelFields);
 
     const { rowColorScale, columnColorScale } = useVisualizationColorScales({
@@ -80,6 +80,7 @@ export const LineChartWrapper = React.memo(
 
     return (
       <ChartLayout
+        id={id}
         width={width}
         height={height}
         className='overflow-x-auto scrollbar'
@@ -93,7 +94,7 @@ export const LineChartWrapper = React.memo(
         noRows={selectedRows?.length === 0}
         rowColorScale={rowColorScale}
         columnColorScale={columnColorScale}
-        adsAccountId={adsAccountId}
+        adsAccountIds={adsAccountIds}
         isDataEmpty={isDataEmpty}
         isDataError={isDataError}
         isDataLoading={isDataLoading}

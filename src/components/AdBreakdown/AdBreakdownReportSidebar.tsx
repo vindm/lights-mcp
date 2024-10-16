@@ -2,7 +2,10 @@
 import React, { useMemo } from 'react';
 import { AD_ID_BY_PLATFORM } from '#/packages/ads-account/constants/Platform';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import {
+  useModelFieldsByAdsAccountIds,
+  useModelFieldsByAdsAccounts
+} from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import {
   SidebarBody,
   SidebarCloseButton,
@@ -109,20 +112,20 @@ const AdBreakdownReportSidebarBody = React.forwardRef<
 >((props, ref) => {
   const { id, disabled, data, model, onClose } = props;
 
-  const { adsAccount, modelData } = model;
-  const { modelFields, modelFieldsMap } = useModelFields(adsAccount?.id);
+  const { adsAccounts, modelData } = model;
+  const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccounts(adsAccounts);
 
   const input = useMemo<AdBreakdownSpecs | null>(() => {
     return data && modelData
       ? createDetailedBreakdownModelSpecs({
           data,
-          adsAccount,
+          adsAccounts,
           modelData,
           modelFields,
           modelFieldsMap
         })
       : null;
-  }, [data, modelData, adsAccount, modelFields, modelFieldsMap]);
+  }, [data, modelData, adsAccounts, modelFields, modelFieldsMap]);
 
   const subModel = useAdDetailedBreakdownModel(id, input);
 
@@ -160,16 +163,15 @@ const AdBreakdownReportSidebarBody = React.forwardRef<
           />
           <BreakdownSelect
             size={'sm'}
-            label='Group by'
             withAdId
             exclude={[modelData?.config.breakdown]}
             value={subModel.modelData.config.breakdown}
-            adsAccount={model.adsAccount}
+            adsAccounts={model.adsAccounts}
             onChange={(breakdown) => {
               subModel.setBreakdown(breakdown as Breakdown, {
                 allowedColumns:
                   breakdown ===
-                  ((adsAccount && AD_ID_BY_PLATFORM[adsAccount?.type]) || Breakdown.AD_ID)
+                  ((adsAccounts && AD_ID_BY_PLATFORM[adsAccounts?.[0]?.type]) || Breakdown.AD_ID)
                     ? undefined
                     : [breakdown]
               });

@@ -1,0 +1,35 @@
+import { useMemo } from 'react';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { useModelFieldsQuery } from '#/packages/model-field/queries/useModelFieldsQuery';
+import { ModelField } from '#/packages/model-field/types/ModelField';
+
+export type ModelFieldsMap = Map<ModelField['propertyName'], ModelField>;
+export const useModelFieldsByAdsAccountIds = (
+  adsAccountIds?: AdsAccount['id'][]
+): {
+  isLoading: boolean;
+  modelFields?: ModelField[];
+  modelFieldsMap?: ModelFieldsMap;
+} => {
+  const { data, isLoading } = useModelFieldsQuery(adsAccountIds);
+
+  return {
+    isLoading,
+    modelFields: data?.list,
+    modelFieldsMap: data?.map
+  };
+};
+export const useModelFieldsByAdsAccounts = (
+  adsAccounts?: AdsAccount[]
+): {
+  isLoading: boolean;
+  modelFields?: ModelField[];
+  modelFieldsMap?: ModelFieldsMap;
+} => {
+  const ids = useMemo(() => adsAccounts?.map((acc) => acc.id), [adsAccounts]);
+
+  return useModelFieldsByAdsAccountIds(ids);
+};
+
+const emptyArr = [];
+const emptyMap = new Map([]);

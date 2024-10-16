@@ -72,6 +72,10 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
               color === 'neutral'
           },
           {
+            'bg-gray-100 hover:bg-gray-200 focus:bg-gray-100 border border-gray-100 dark:bg-gray-100 dark:border-gray-100 text-gray-750 placeholder:text-gray-700':
+              color === 'gray'
+          },
+          {
             'border border-neutral-3 hover:border-neutral-4 text-gray-750 placeholder:text-gray-500':
               color === 'default'
           },

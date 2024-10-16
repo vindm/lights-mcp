@@ -5,5 +5,3 @@ export { MenuSearchEmptyResult } from './MenuSearchEmptyResult';
 export type { MenuSearchEmptyResultProps } from './MenuSearchEmptyResult';
 
 export { useMenuAutoFocusSearchField } from './useMenuAutoFocusSearchField';
-
-export { matchMenuItem } from '../utils';

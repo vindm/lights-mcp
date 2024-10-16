@@ -9,7 +9,7 @@ import { RemoveFieldButton } from '../RemoveFieldButton';
 export const DimensionValueRule = (props) => {
   const { name, index, control, watch, remove, setValue, required, resetField } = props;
 
-  const watchAdAccount = watch(`${name}.adAccountId`);
+  const watchAdAccounts = watch(`${name}.adsAccountIds`);
 
   return (
     <div
@@ -23,16 +23,18 @@ export const DimensionValueRule = (props) => {
       <div className={'flex flex-1 group/rule relative items-start -my-[3px]'}>
         <div className={'flex flex-1 flex-col sm:flex-row items-start'}>
           <Controller
-            name={`${name}.adAccountId`}
+            name={`${name}.adsAccountIds`}
             control={control}
             rules={{ required: true }}
             render={({ field }) => (
               <AdAccountSelect
-                size={'sm'}
+                size={'md'}
                 weight={'ghost'}
+                color={'neutral'}
                 placeholder={'Select channel'}
                 buttonProps={{
-                  className: 'flex sm:w-1/3 py-[7px] font-medium [&>*]:leading-[14px]',
+                  noBorder: true,
+                  className: 'flex sm:w-1/3 font-medium',
                   'data-testid': 'select-ad-account-dropdown'
                 }}
                 withChevron={false}
@@ -61,14 +63,16 @@ export const DimensionValueRule = (props) => {
             }
             render={({ field }) => (
               <DimensionValueRuleFilters
-                size={'sm'}
+                size={'md'}
                 weight={'ghost'}
-                disabled={!watchAdAccount}
-                tip={!watchAdAccount && 'Please select a channel'}
+                color={'neutral'}
+                disabled={!watchAdAccounts?.length}
+                tip={!watchAdAccounts?.length && 'Please select a channel'}
                 buttonProps={{
-                  className: 'flex flex-1 py-2 -ml-px font-medium'
+                  noBorder: true,
+                  className: 'flex flex-1 -ml-px font-medium'
                 }}
-                adsAccountId={watchAdAccount}
+                adsAccountsIds={watchAdAccounts}
                 {...field}
               />
             )}
@@ -77,7 +81,7 @@ export const DimensionValueRule = (props) => {
         {remove ? (
           <RemoveFieldButton
             aria-label={`Remove rule ${index}`}
-            className={'sm:opacity-0 group-hover/rule:opacity-100 py-2 pl-2'}
+            className={'sm:opacity-0 group-hover/rule:opacity-100 py-[7px] pl-2'}
             tip={{ content: 'Remove rule', place: 'left' }}
             onClick={() => remove(index)}
           />

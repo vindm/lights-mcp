@@ -19,24 +19,28 @@ describe('BreakdownSelect', () => {
   beforeEach(() => {
     mockUseDimensionsOptions.mockReturnValue([
       {
+        id: 'adName',
         value: 'adName',
         label: 'Ad name',
         tooltip: 'Group together ads with identical ad names',
         group: 'Channel dimensions'
       },
       {
+        id: 'adsetName',
         value: 'adsetName',
         label: 'Adset name',
         tooltip: 'Group together ads with identical adset names',
         group: 'Channel dimensions'
       },
       {
+        id: 'campaignName',
         value: 'campaignName',
         label: 'Campaign name',
         tooltip: 'Grouped together ads by campaign',
         group: 'Channel dimensions'
       },
       {
+        id: 'facebookPageName',
         value: 'facebookPageName',
         label: 'Facebook page',
         tooltip: 'Group together ads by Facebook Page',
@@ -49,11 +53,11 @@ describe('BreakdownSelect', () => {
   it('should render correctly with default props', () => {
     render(<BreakdownSelect />);
 
-    expect(screen.getByText('No value')).toBeInTheDocument();
+    expect(screen.getByText('Group by')).toBeInTheDocument();
   });
 
   it('should render with supplied value', () => {
-    render(<BreakdownSelect value='adName' />);
+    render(<BreakdownSelect value={'adName'} />);
 
     expect(screen.getByText('Ad name')).toBeInTheDocument();
   });

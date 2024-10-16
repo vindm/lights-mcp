@@ -16,7 +16,23 @@ export const GallerySnippetTextPreview = (props) => {
       }}
       onClick={openData ? () => openData?.(item) : undefined}
     >
-      <Skeleton active={showPlaceholder} width={'75%'}>
+      {showPlaceholder ? (
+        <>
+          <Skeleton
+            active={showPlaceholder}
+            width={'50%'}
+            height={['xs', 'sm'].includes(size) ? '12px' : undefined}
+            className={['xs', 'sm'].includes(size) ? 'my-0.5' : ''}
+          />
+
+          <Skeleton
+            active={showPlaceholder}
+            width={'75%'}
+            height={['xs', 'sm'].includes(size) ? '12px' : undefined}
+            className={['xs', 'sm'].includes(size) ? 'my-0.5' : ''}
+          />
+        </>
+      ) : (
         <p
           className={classNames('font-medium text-gray-900 text-center break-words max-w-full', {
             'text-[8px] leading-[10px] text-gray-800': size === 'xs',
@@ -26,7 +42,7 @@ export const GallerySnippetTextPreview = (props) => {
         >
           {showPlaceholder ? 'placeholder' : truncateText(item[xKey] || 'None', 144)}
         </p>
-      </Skeleton>
+      )}
     </div>
   );
 };
