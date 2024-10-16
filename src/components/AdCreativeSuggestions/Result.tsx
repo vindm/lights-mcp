@@ -8,13 +8,13 @@ import { useAdCreativeSuggestionStreamQuery } from './useAdCreativeSuggestionsSt
 
 export const Result: React.FC<{
   modelData: AdBreakdownSpecs;
-  adsAccount: AdsAccount;
+  adsAccounts: AdsAccount[];
   metric?: string;
   ad: AdCreative & { imageUrl?: string };
   refAds: (AdCreative & { imageUrl?: string })[];
   isLoading?: boolean;
 }> = (props) => {
-  const { adsAccount, modelData, metric, ad, refAds, isLoading } = props;
+  const { currency, modelData, metric, ad, refAds, isLoading } = props;
 
   const {
     data: suggestion,
@@ -22,7 +22,7 @@ export const Result: React.FC<{
     isLoading: isResultLoading
   } = useAdCreativeSuggestionStreamQuery({
     modelData,
-    adsAccount,
+    currency,
     metric,
     ad,
     refAds,

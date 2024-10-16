@@ -44,7 +44,6 @@ export default function DashboardHome() {
     </div>
   );
 }
-
 const QuickActions = (props) => {
   const { isLoading, hasAccounts } = props;
 

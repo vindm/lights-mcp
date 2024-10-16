@@ -1,8 +1,12 @@
-import { Dispatch, SetStateAction, useEffect, useMemo } from 'react';
+import { Dispatch, SetStateAction, useEffect, useMemo, useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import type { ContentItem, ContentItemPublicKey } from '#/packages/content-item/types/ContentItem';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import {
+  useModelFieldsByAdsAccountIds,
+  useModelFieldsByAdsAccounts
+} from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { getCustomDimensionFields, getDimensionFields } from '#/packages/model-field/utils';
+import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
 import { useModelHashes } from '#/src/hooks/AdBreakdownModel/useModelHashes';
 import {
   AdBreakdownModel,
@@ -14,16 +18,28 @@ import { shouldIncludeThumbnail } from './utils';
 
 export const useModel = (props: {
   id: ContentItem['id'] | ContentItemPublicKey;
-  adsAccount: AdsAccount | undefined;
   value: AdBreakdownSpecs;
   setValue: Dispatch<SetStateAction<AdBreakdownSpecs>>;
 }): AdBreakdownModel => {
-  const { id, adsAccount, value, setValue } = props;
+  const { id, value, setValue } = props;
 
-  const { modelFields, modelFieldsMap } = useModelFields(adsAccount?.id);
+  const adsAccounts = useModelAdsAccounts(id, value.config.adsAccountIds);
+
+  const {
+    modelFields,
+    modelFieldsMap,
+    isLoading: isModelFieldsLoading
+  } = useModelFieldsByAdsAccountIds(value.config.adsAccountIds);
+
+  const [isProcessingAdsAccountUpdate, setIsProcessingAdsAccountUpdate] =
+    useState(isModelFieldsLoading);
 
   const model = useMemo<AdBreakdownModelSetters>(() => {
-    return createModel(setValue, modelFieldsMap);
+    return createModel(setValue, modelFieldsMap, {
+      onAccountChange: () => {
+        setIsProcessingAdsAccountUpdate(true);
+      }
+    });
   }, [setValue, modelFieldsMap]);
 
   const hashes = useModelHashes(value);
@@ -34,33 +50,36 @@ export const useModel = (props: {
 
   // Updates breakdown if it's empty once ads account model fields are ready
   useEffect(() => {
-    if (!modelFields) {
-      return;
+    if (modelFields) {
+      const dimensionFields = getDimensionFields(modelFields, { includeNotVisible: true });
+
+      if (
+        !value.config.breakdown ||
+        (!dimensionFields.some((field) => field.propertyName === value.config.breakdown) &&
+          !getCustomDimensionFields(modelFields).some(
+            (field) => field.propertyName === value.config.breakdown
+          ))
+      ) {
+        const breakdown =
+          dimensionFields.filter((field) => field.visible)[0]?.propertyName ||
+          dimensionFields[0]?.propertyName;
+
+        model.setBreakdown(breakdown || null);
+      }
     }
 
-    const dimensionFields = getDimensionFields(modelFields, { includeNotVisible: true });
-
-    if (
-      !dimensionFields.some((field) => field.propertyName === value.config.breakdown) &&
-      !getCustomDimensionFields(modelFields).some(
-        (field) => field.propertyName === value.config.breakdown
-      )
-    ) {
-      model.setBreakdown(
-        dimensionFields.filter((field) => field.visible)[0]?.propertyName ||
-          dimensionFields[0].propertyName
-      );
-    }
-  }, [modelFields]);
+    setIsProcessingAdsAccountUpdate(false);
+  }, [modelFields, isModelFieldsLoading]);
 
   return useMemo<AdBreakdownModel>(() => {
     return {
       id,
       ...model,
       ...hashes,
-      adsAccount,
+      adsAccounts,
       modelData: value,
-      includeThumbnail
+      includeThumbnail,
+      isProcessing: isProcessingAdsAccountUpdate
     };
-  }, [id, model, value, adsAccount]);
+  }, [id, model, value, adsAccounts, isProcessingAdsAccountUpdate]);
 };

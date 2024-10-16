@@ -6,7 +6,7 @@ import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { useCreateContentItems } from '#/packages/content-item/hooks/useCreateContentItems';
 import { ContentItem, ContentItemType } from '#/packages/content-item/types/ContentItem';
 import { isFolderContentItem, isRootContentItem } from '#/packages/content-item/utils/type';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Dropdown, DropdownMenu, IMenuItemsGroup, Skeleton, pluralize } from '#/packages/ui';
 import { LineChartIcon } from '#/packages/ui/src/icons/LineChartIcon';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
@@ -22,7 +22,7 @@ const AdAccountReportsDropdownMenu: React.FC<{
   accountReports?: ContentItem[];
 }> = ({ adAccount, accountReports }) => {
   const [workspace] = useWorkspace();
-  const { modelFieldsMap } = useModelFields(adAccount?.id);
+  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adAccount?.id);
   const navigate = useRouter();
   const { createContentItem, isContentItemCreating } = useCreateContentItems({
     onCreated: (data) => navigate.push('/report/' + data.id)
@@ -59,7 +59,7 @@ const AdAccountReportsDropdownMenu: React.FC<{
                         specs: initModelSpecs(
                           {
                             config: {
-                              adsAccountId: adAccount?.id
+                              adsAccountIds: [adAccount?.id].filter(Boolean)
                             } as InitialAdBreakdownSpecsConfig
                           },
                           {
@@ -87,7 +87,7 @@ export const AdAccountReportsDropdown: React.FC<{ adAccount: AdsAccount; isLoadi
     (item) =>
       (item.type === ContentItemType.BREAKDOWN_REPORT ||
         (!isRootContentItem(item) && !isFolderContentItem(item))) &&
-      item.specs?.config?.adsAccountId === adAccount?.id
+      item.specs?.config?.adsAccountIds?.includes(adAccount?.id)
   );
 
   const [isDropdownOpened, setDropdownOpened] = useState(false);

@@ -1,5 +1,4 @@
-import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
-import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFields';
+import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import type { Workspace } from '#/packages/workspace/types/Workspace';
 import { initColumns } from '#/src/hooks/AdBreakdownModel/columns/initColumns';
 import { initConfig } from '#/src/hooks/AdBreakdownModel/config/initConfig';
@@ -8,7 +7,6 @@ import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 
 export type InitModelContext = {
   workspace: Workspace;
-  adsAccount: AdsAccount | undefined;
   modelFieldsMap?: ModelFieldsMap;
 };
 

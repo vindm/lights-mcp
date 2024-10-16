@@ -13,7 +13,7 @@ export const compileColumnsRequestParams = (
     fields: columns || [],
     config: {
       breakdown: modelData.config?.breakdown,
-      adsAccountId: modelData.config?.adsAccountId,
+      adsAccountIds: modelData.config?.adsAccountIds,
       filters: modelData.config?.dynamicFilters || [],
       sort: modelData.config?.sort || [],
       dateRange: modelData.config?.period || null,

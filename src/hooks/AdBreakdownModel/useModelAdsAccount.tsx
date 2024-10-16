@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { useMemo } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { getContentItemByPublicKeyQueryKey } from '#/packages/content-item/queries/useContentItemByPublicKeyQuery';
 import {
@@ -8,31 +9,27 @@ import {
 } from '#/packages/content-item/types/ContentItem';
 import { useWorkspaceAdsAccount } from '#/packages/workspace/hooks/useWorkspaceAdsAccount';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 
-export const useModelAdsAccount = (
+export const useModelAdsAccounts = (
   id: ContentItem['id'] | ContentItemPublicKey,
-  modelData: Partial<AdBreakdownSpecs> | undefined
-): AdsAccount | undefined => {
+  adsAccountIds?: AdsAccount['id'][]
+): AdsAccount[] | undefined => {
   const queryClient = useQueryClient();
   const publicReport = queryClient.getQueryData<ContentItemByPublicKey>(
     getContentItemByPublicKeyQueryKey(id)
   );
 
   const [workspace] = useWorkspace();
-  const workspaceAdsAccount = useWorkspaceAdsAccount(modelData?.config?.adsAccountId);
+  const workspaceAdsAccounts = useWorkspaceAdsAccount(adsAccountIds);
 
-  if (publicReport?.item?.published) {
-    return publicReport.adAccounts?.[0] || publicReport.adAccount;
-  }
-
-  if (workspaceAdsAccount) {
-    return workspaceAdsAccount;
-  }
-
-  return (
-    [...(workspace?.adsAccount || [])].sort((a, b) =>
-      a.adsAccountName > b.adsAccountName ? 1 : -1
-    )[0] || undefined
+  return useMemo(
+    () =>
+      publicReport?.item?.published
+        ? publicReport.adAccounts
+        : workspaceAdsAccounts ||
+          [...(workspace?.adsAccount || [])].sort((a, b) =>
+            a.adsAccountName > b.adsAccountName ? 1 : -1
+          ),
+    [publicReport, workspaceAdsAccounts, workspace?.adsAccount]
   );
 };

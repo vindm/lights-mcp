@@ -9,11 +9,11 @@ export interface MenuSearchEmptyResultProps {
 export const MenuSearchEmptyResult: React.FC<MenuSearchEmptyResultProps> = (props) => (
   <div
     className={classNames(
-      'flex gap-x-2 px-4 pt-2 pb-4 items-center text-sm text-gray-500',
+      'flex gap-x-2 px-4 py-4 items-center text-xs text-gray-500',
       props.className
     )}
   >
     <ExclamationCircleIcon className={'w-4 h-4 text-gray-500'} />
-    No results found
+    <span>No results found</span>
   </div>
 );

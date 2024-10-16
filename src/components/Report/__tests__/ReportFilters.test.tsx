@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import React, { act } from 'react';
 import { useDimensionsOptions } from '#/packages/model-field/hooks/useDimensionsOptions';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useAdBreakdownResultInfiniteScroll } from '#/src/hooks/useAdBreakdownResultInfiniteScroll';
 import { mockUseDimensionsOptionsReturnValue } from '#/src/utils/test-utils/mocks/mockUseDimensionsOptionsReturnValue';
@@ -22,7 +22,7 @@ jest.setTimeout(30000);
 
 // Mock hooks
 jest.mock('../../../context/session/hooks/useWorkspace');
-jest.mock('../../../../packages/model-field/hooks/useModelFields');
+jest.mock('../../../../packages/model-field/hooks/useModelFieldsByAdsAccountIds');
 jest.mock('../../../../packages/model-field/hooks/useDimensionsOptions');
 jest.mock('../../../hooks/useAdBreakdownResultInfiniteScroll');
 jest.mock('framer-motion', () => ({
@@ -42,7 +42,7 @@ const renderFormatMatchers = {
 };
 
 const mockUseWorkspace = useWorkspace as jest.Mock;
-const mockUseModelFields = useModelFields as jest.Mock;
+const mockUseModelFields = useModelFieldsByAdsAccountIds as jest.Mock;
 const mockUseDimensionsOptions = useDimensionsOptions as jest.Mock;
 const mockUseAdBreakdownResultInfiniteScroll = useAdBreakdownResultInfiniteScroll as jest.Mock;
 
@@ -95,7 +95,7 @@ describe('ReportFilters', () => {
             updatedAt: 1723048780,
             deletedAt: null,
             type: 'META',
-            adsAccountId: '356222349028771',
+            adsAccountIds: ['356222349028771'],
             lastSync: 1723048780,
             adsAccountName: 'SuperAds by Superside',
             workspaceId: 'a095f8d4-d4a7-425a-9c74-70577e6adac3',
@@ -116,19 +116,19 @@ describe('ReportFilters', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getAllByRole('menuitemradio').length).toBe(2);
+      expect(screen.getAllByRole('menuitemcheckbox').length).toBe(2);
     });
 
-    const options = screen.getAllByRole('menuitemradio');
+    const options = screen.getAllByRole('menuitemcheckbox');
     expect(options[0]).toHaveTextContent('SuperAds by Superside');
     expect(options[1]).toHaveTextContent('Superside by Superside');
 
     await act(async () => {
-      await user.click(screen.getByRole('menuitemradio', { name: 'SuperAds by Superside' }));
+      await user.click(screen.getByRole('menuitemcheckbox', { name: 'SuperAds by Superside' }));
     });
 
     await waitFor(() => {
-      expect(mockModel.setAdsAccountId).toHaveBeenCalledWith('Abc123');
+      expect(mockModel.setAdsAccountId).toHaveBeenCalledWith(['Abc123']);
     });
   });
 
@@ -158,9 +158,10 @@ describe('ReportFilters', () => {
     await act(async () => {
       await user.click(screen.getByTestId('select-breakdown-dropdown'));
     });
+    expect(mockModel.setBreakdown).toBeCalledTimes(0);
 
     await waitFor(() => {
-      expect(screen.getByRole('menuitemradio', { name: 'Creative' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Creative' })).toBeInTheDocument();
     });
 
     await act(async () => {

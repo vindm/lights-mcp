@@ -1,11 +1,11 @@
 import { renderHook } from '@testing-library/react';
 
 import { useIsSSR } from 'react-aria';
-import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
+import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { getSelectedRows, useTableData } from '../../useTableData';
 
-jest.mock('../../../../queries/useAdBreakdownResultQuery');
+jest.mock('../../../../queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery');
 jest.mock('react-aria', () => ({
   useIsSSR: jest.fn()
 }));

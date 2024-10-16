@@ -1,6 +1,6 @@
 import { scaleTime } from '@visx/scale';
 import React, { useCallback, useContext, useMemo } from 'react';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { ModelField, ModelFieldType } from '#/packages/model-field/types/ModelField';
 import { useResizableElement } from '#/packages/ui';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
@@ -70,7 +70,7 @@ export const LineChartLayout = React.memo(
     } = props;
 
     const { disableScales, adsAccountId, setDisableToolTip } = useContext(ChartContext);
-    const { modelFieldsMap } = useModelFields(adsAccountId);
+    const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountId);
 
     const xKey = xAxisColumns?.[0];
     const yKey = selectedColumns?.[0];

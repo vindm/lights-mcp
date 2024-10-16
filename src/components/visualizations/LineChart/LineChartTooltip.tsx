@@ -1,7 +1,7 @@
 import { CalendarIcon } from '@heroicons/react/24/outline';
 import { format } from 'date-fns';
 import React, { useContext, useMemo } from 'react';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { FieldRenderFormat, ModelField } from '#/packages/model-field/types/ModelField';
 import { formatDateRange } from '#/packages/ui';
 import { MetricsList } from '#/src/components/metrics/MetricsList';
@@ -30,8 +30,8 @@ export const LineChartTooltip = (props) => {
     datePeriod
   } = props;
 
-  const { adsAccountId, currency } = useContext(ChartContext);
-  const { modelFieldsMap } = useModelFields(adsAccountId);
+  const { adsAccountIds, currency } = useContext(ChartContext);
+  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
   const nextData = series.find((s) => s.key === tooltipData?.key)?.[tooltipData?.index + 1];
 

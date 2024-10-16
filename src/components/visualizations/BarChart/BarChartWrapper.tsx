@@ -1,5 +1,5 @@
 import React from 'react';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { getMeasurementOptions } from '#/packages/model-field/utils/getMeasurementOptions';
 import { BarChartLayout } from '#/src/components/visualizations/BarChart/BarChartLayout';
 import { MeasurementsSelect } from '#/src/components/visualizations/BarChart/MeasurementsSelect';
@@ -26,7 +26,7 @@ export const BarChartWrapper = React.memo(
       height,
       countAdId,
       stacked,
-      adsAccountId,
+      adsAccountIds,
       settingsModel,
       data,
       isError,
@@ -55,7 +55,7 @@ export const BarChartWrapper = React.memo(
       disableScales
     } = props;
 
-    const { modelFields, modelFieldsMap } = useModelFields(adsAccountId);
+    const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
     const measurementOptions = getMeasurementOptions(modelFields);
 
@@ -69,6 +69,7 @@ export const BarChartWrapper = React.memo(
 
     return (
       <ChartLayout
+        id={id}
         width={width}
         height={height}
         className='flex overflow-x-hidden overflow-y-hidden'
@@ -80,7 +81,7 @@ export const BarChartWrapper = React.memo(
         isEmptyFiltered={isEmptyFiltered}
         noColumns={selectedColumns?.length === 0}
         noRows={selectedRows?.length === 0}
-        adsAccountId={adsAccountId}
+        adsAccountIds={adsAccountIds}
         isDataEmpty={isDataEmpty}
         isDataError={isDataError}
         isDataLoading={isDataLoading}
@@ -104,7 +105,6 @@ export const BarChartWrapper = React.memo(
         disableScales={disableScales}
       >
         <BarChartLayout
-          id={id}
           data={data}
           stacked={stacked}
           settingsModel={settingsModel}

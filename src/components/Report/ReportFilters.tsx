@@ -1,8 +1,7 @@
 'use client';
 import React, { useCallback, useMemo } from 'react';
-import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useAnalytics } from '#/packages/analytics';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { MenuKey, Skeleton } from '#/packages/ui';
 import { AdAccountSelect } from '#/src/components/filters/AdAccountSelect';
 import {
@@ -23,15 +22,16 @@ import { createPeriod } from '#/src/utils/date/createPeriod';
 export const ReportFilters: React.FC<{
   model: AdBreakdownModel;
   measurementOptions?: MetricsDropdownOption[];
-  adAccounts?: AdsAccount[];
   loading?: boolean;
   disabled?: boolean;
 }> = (props) => {
-  const { model, disabled, adAccounts, loading = false } = props;
+  const { model, disabled, loading = false } = props;
 
   const modelValue = model.modelData;
   const [workspace] = useWorkspace();
-  const { isLoading: isModelFieldsLoading } = useModelFields(model.modelData.config.adsAccountId);
+  const { isLoading: isModelFieldsLoading } = useModelFieldsByAdsAccountIds(
+    model.modelData.config.adsAccountIds
+  );
 
   const {
     state,
@@ -45,12 +45,15 @@ export const ReportFilters: React.FC<{
 
   return (
     <div className='flex grow flex-wrap items-start gap-2'>
-      <Skeleton active={loading || !(adAccounts || workspace?.adsAccount)} width={'196px'}>
+      <Skeleton
+        active={loading || !(model.adsAccounts?.length || workspace?.adsAccount?.length)}
+        width={'196px'}
+      >
         <AdAccountSelect
           size={'sm'}
           isStatic={Boolean(disabled)}
-          adAccounts={adAccounts || workspace?.adsAccount}
-          value={state.adsAccountId}
+          adsAccounts={workspace?.adsAccount}
+          value={state.adsAccountIds}
           onChange={handleAdAccountChange}
         />
       </Skeleton>
@@ -62,10 +65,9 @@ export const ReportFilters: React.FC<{
       <Skeleton active={loading || isModelFieldsLoading} width={'162px'}>
         <BreakdownSelect
           size={'sm'}
-          label='Group by'
           isStatic={Boolean(disabled)}
           value={state.breakdown}
-          adsAccount={model.adsAccount}
+          adsAccounts={model.adsAccounts}
           onChange={handleBreakdownChange}
           buttonProps={{
             'data-userflow-id': 'group-by',
@@ -81,7 +83,7 @@ export const ReportFilters: React.FC<{
               size={'sm'}
               index={index}
               disabled={disabled}
-              adsAccount={model.adsAccount}
+              adsAccounts={model.adsAccounts}
               value={filter}
               buttonClassName={
                 modelValue.config.filters?.length === 1 ? 'max-w-[360px]' : 'max-w-[240px]'
@@ -98,7 +100,7 @@ export const ReportFilters: React.FC<{
             <AdBreakdownFilter
               size={'sm'}
               disabled={disabled}
-              adsAccount={model.adsAccount}
+              adsAccounts={model.adsAccounts}
               contentItemId={model.id}
               onChange={handleFiltersChange}
               buttonProps={{ 'data-testid': 'add-filter-dropdown' }}
@@ -116,7 +118,7 @@ const useReportFilters = (props: { model: AdBreakdownModel }) => {
   const analytics = useAnalytics();
 
   const state = {
-    adsAccountId: config.adsAccountId || model.adsAccount?.id,
+    adsAccountIds: config.adsAccountIds || model.adsAccounts?.map((acc) => acc.id),
     breakdown: config.breakdown,
     filters: config.filters,
     period: createPeriod(config.period as AdBreakdownSpecsPeriod, config.timeRangeType),
@@ -132,8 +134,8 @@ const useReportFilters = (props: { model: AdBreakdownModel }) => {
   );
 
   const handleAdAccountChange = useCallback(
-    (adsAccountId: MenuKey) => {
-      model.setAdsAccountId(adsAccountId as string);
+    (adsAccountIds: Selection) => {
+      model.setAdsAccountId(Array.from(adsAccountIds) as string[]);
     },
     [model.setAdsAccountId]
   );
@@ -149,7 +151,9 @@ const useReportFilters = (props: { model: AdBreakdownModel }) => {
   );
 
   const handleBreakdownChange = useCallback(
-    (breakdown: MenuKey) => model.setBreakdown(breakdown as Breakdown),
+    (breakdown: MenuKey) => {
+      model.setBreakdown(breakdown as Breakdown);
+    },
     [model.setBreakdown]
   );
 

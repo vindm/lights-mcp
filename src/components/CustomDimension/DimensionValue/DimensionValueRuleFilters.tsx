@@ -9,15 +9,16 @@ import { useAdBreakdownFilters } from '#/src/components/filters/AdBreakdownFilte
 import { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { DimensionValueRuleFilterConditionLabel } from './DimensionValueRuleFiltersLabel';
 
-export const DimensionValueRuleFilters: React.FC<
+export const DimensionValueRuleFilters = forwardRef<
+  HTMLButtonElement,
   Omit<DropdownProps, 'children'> & {
     disabled?: boolean;
-    adsAccountId?: AdsAccount['id'];
+    adsAccountsIds?: AdsAccount['id'][];
     value?: AdBreakdownSpecsFilter;
     onChange: (value?: AdBreakdownSpecsFilter & { adAccountId?: AdsAccount['id'] }) => void;
   }
-> = forwardRef((props, ref) => {
-  const { adsAccountId, disabled, value, onChange, ...rest } = props;
+>((props, ref) => {
+  const { adsAccountsIds, disabled, value, onChange, ...rest } = props;
   const appliedFilters = value?.conditions?.length || 0;
 
   const [isOpen, setIsOpen] = useState(false);
@@ -34,19 +35,19 @@ export const DimensionValueRuleFilters: React.FC<
     applyChanges,
     cancelChanges
   } = useAdBreakdownFilters({
-    adsAccountId,
+    adsAccountsIds,
     value,
     onChange: useCallback(
       async (filter) => {
-        await onChange({ ...filter, adAccountId: adsAccountId });
+        await onChange({ ...filter, adsAccountIds: adsAccountsIds });
         setIsOpen(false);
       },
-      [onChange, adsAccountId]
+      [onChange, adsAccountsIds]
     )
   });
 
-  const adsAccount = useWorkspaceAdsAccount(adsAccountId) as AdsAccount;
-  const { operator, rules, colorScale } = useFilterConditionsLabels({ value, adsAccount });
+  const adsAccounts = useWorkspaceAdsAccount(adsAccountsIds) as AdsAccount[];
+  const { operator, rules, colorScale } = useFilterConditionsLabels({ value, adsAccounts });
 
   return (
     <Dropdown
@@ -67,7 +68,7 @@ export const DimensionValueRuleFilters: React.FC<
       }}
       label={
         appliedFilters === 0 ? (
-          <span className={isOpen ? 'text-white' : 'text-gray-500'}>Select filters</span>
+          <span className={isOpen ? 'text-black' : 'text-gray-500'}>Select filters</span>
         ) : (
           <div className={classNames('space-y-1.5 text-start leading-[14px]')}>
             {rules.map((rule, i) => (
@@ -104,7 +105,7 @@ export const DimensionValueRuleFilters: React.FC<
               value={it.propertyName}
               watch={watch}
               control={control}
-              adsAccountId={adsAccountId}
+              adsAccountIds={adsAccountsIds}
               removeCondition={removeCondition}
             />
           ))}

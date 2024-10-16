@@ -1,8 +1,11 @@
 export enum Breakdown {
   AD_ID = 'adId',
+  AD_ACCOUNT_ID = 'accountId',
+  AD_ACCOUNT_NAME = 'accountName',
   CREATIVE = 'creative',
   CREATIVE_ID = 'creativeId',
   CALL_TO_ACTION_TYPE = 'callToActionType',
+  THUMBNAIL_URL = 'thumbnailUrl',
 
   AD_NAME = 'adName',
   ADSET_ID = 'adsetId',

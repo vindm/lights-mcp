@@ -58,6 +58,10 @@ export class BasePage {
     return `(//div//*[contains(text(),"${buttonName}")]/ancestor::button)[last()]`;
   }
 
+  async selectAdAccountCheckboxLocator(adAccount: string) {
+    return `//span[text()='${adAccount}']/ancestor::div[@role="menuitemcheckbox"]`;
+  }
+
   async getUiElementLocator(elementText: string) {
     return `(//div//*[contains(text(),"${elementText}")])[last()]`;
   }

@@ -70,7 +70,7 @@ export const AutoCompleteStringValueControl: React.FC<
     config: {
       breakdown: specs?.config.breakdown,
       selectedVisualization: ChartType.PREVIEW,
-      adsAccountId: specs?.config.adsAccountId,
+      adsAccountIds: specs?.config.adsAccountIds,
       dynamicFilters: filterAsync ? [filterAsync] : [],
       sort: [
         {

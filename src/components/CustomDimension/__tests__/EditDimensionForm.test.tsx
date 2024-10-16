@@ -2,7 +2,7 @@ import { ByRoleMatcher, ByRoleOptions, screen, waitFor } from '@testing-library/
 import React, { act } from 'react';
 
 import { useAnalytics } from '#/packages/analytics';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { useUpdateCustomBreakdownMutation } from '#/src/components/CustomDimension/useCustomDimensionsQuery';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import {
@@ -21,7 +21,7 @@ jest.mock('../../../../packages/analytics', () => ({
   useAnalytics: jest.fn()
 }));
 jest.mock('../../../context/session/hooks/useWorkspace');
-jest.mock('../../../../packages/model-field/hooks/useModelFields');
+jest.mock('../../../../packages/model-field/hooks/useModelFieldsByAdsAccountIds');
 
 type roleIdentifier = [ByRoleMatcher, ByRoleOptions];
 
@@ -42,7 +42,7 @@ const mockDimension: CustomDimension = {
       groupName: 'Group 1',
       rules: [
         {
-          adAccountId: '76f447be-fa93-499e-adfe-7d7760fe708a',
+          adsAccountIds: ['76f447be-fa93-499e-adfe-7d7760fe708a'],
           conditions: [{ operator: 'EQUALS', propertyName: 'adName', value: 'Test filter' }],
           operator: LOGICAL_OPERATOR.AND
         }
@@ -81,7 +81,7 @@ describe('EditDimensionForm', () => {
 
     (useAnalytics as jest.Mock).mockReturnValue({ track: mockTrack });
 
-    (useModelFields as jest.Mock).mockReturnValue(mockUseModelFieldsReturnValue);
+    (useModelFieldsByAdsAccountIds as jest.Mock).mockReturnValue(mockUseModelFieldsReturnValue);
   });
 
   afterEach(() => {

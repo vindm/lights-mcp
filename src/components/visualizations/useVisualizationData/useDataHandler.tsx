@@ -26,8 +26,7 @@ export type VisualizationState = {
   yAxisColumns?: AdBreakdownSpecsColumn['propertyName'][];
   seriesAxisColumns?: AdBreakdownSpecsColumn['propertyName'][];
   settingsModel: AdBreakdownChartSettingsModel;
-  adsAccount?: AdsAccount;
-  adsAccountId?: string;
+  adsAccountIds?: AdsAccount['id'][];
   isDataSyncCompleted: boolean;
   dataSyncPercentage: number;
 };
@@ -35,8 +34,16 @@ export type VisualizationState = {
 export const EMPTY_DATA: AdBreakdownResult['result'] = [];
 
 export const useDataHandler = (props) => {
-  const { type, model, disabled, isLoading, onDataChange, onSelectedDataChange, onStateChange } =
-    props;
+  const {
+    type,
+    model,
+    disabled,
+    isLoading,
+    needToLoadData,
+    onDataChange,
+    onSelectedDataChange,
+    onStateChange
+  } = props;
 
   const [isProcessing, setIsProcessing] = useState<boolean>(!disabled);
 
@@ -61,7 +68,16 @@ export const useDataHandler = (props) => {
         setIsProcessing(false);
       }
     },
-    [model, type, disabled, isLoading, onSelectedDataChange, onDataChange, onStateChange]
+    [
+      model,
+      type,
+      disabled,
+      isLoading,
+      needToLoadData,
+      onSelectedDataChange,
+      onDataChange,
+      onStateChange
+    ]
   );
 
   return {
@@ -78,7 +94,7 @@ export const getState = (model: AdBreakdownModel, type: ChartType) => {
 
   state.includeThumbnail = includeThumbnail;
 
-  state.adsAccountId = modelData.config.adsAccountId;
+  state.adsAccountIds = modelData.config.adsAccountIds;
   state.selectedRows = modelData.config.selectedRows || undefined;
   state.loadedBreakdown = modelData.config.breakdown;
   state.visualization = modelData.visualization;

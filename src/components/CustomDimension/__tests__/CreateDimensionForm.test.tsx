@@ -2,7 +2,7 @@ import { ByRoleMatcher, ByRoleOptions, screen, waitFor } from '@testing-library/
 import React, { act } from 'react';
 
 import { useAnalytics } from '#/packages/analytics';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { useCreateCustomBreakdownMutation } from '#/src/components/CustomDimension/useCustomDimensionsQuery';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { mockUseModelFieldsReturnValue } from '#/src/utils/test-utils/mocks/mockUseModelFieldsReturnValue';
@@ -17,7 +17,7 @@ jest.mock('../../../../packages/analytics', () => {
   };
 });
 jest.mock('../../../context/session/hooks/useWorkspace');
-jest.mock('../../../../packages/model-field/hooks/useModelFields');
+jest.mock('../../../../packages/model-field/hooks/useModelFieldsByAdsAccountIds');
 
 type roleIdentifier = [ByRoleMatcher, ByRoleOptions];
 
@@ -52,7 +52,7 @@ describe('CreateDimensionForm', () => {
 
     (useAnalytics as jest.Mock).mockReturnValue({ track: mockTrack });
 
-    (useModelFields as jest.Mock).mockReturnValue(mockUseModelFieldsReturnValue);
+    (useModelFieldsByAdsAccountIds as jest.Mock).mockReturnValue(mockUseModelFieldsReturnValue);
   });
 
   afterEach(() => {
@@ -347,7 +347,7 @@ describe('CreateDimensionForm', () => {
             groupName: 'Test group name',
             rules: [
               {
-                adAccountId: '76f447be-fa93-499e-adfe-7d7760fe708a',
+                adsAccountIds: ['76f447be-fa93-499e-adfe-7d7760fe708a'],
                 conditions: [{ operator: 'EQUALS', propertyName: 'adName', value: 'Test filter' }],
                 operator: 'AND'
               }
@@ -425,7 +425,7 @@ describe('CreateDimensionForm', () => {
           {
             expression: "SPLIT_PART(#adName,'-',4)",
             rule: {
-              adAccountId: '76f447be-fa93-499e-adfe-7d7760fe708a',
+              adsAccountIds: ['76f447be-fa93-499e-adfe-7d7760fe708a'],
               conditions: [{ operator: 'EQUALS', propertyName: 'adName', value: 'Test filter' }],
               operator: 'AND'
             }

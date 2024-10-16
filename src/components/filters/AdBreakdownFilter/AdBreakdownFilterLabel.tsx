@@ -1,7 +1,7 @@
 import { scaleOrdinal } from '@visx/scale';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { FieldRenderFormat } from '#/packages/model-field/types/ModelField';
 import { getDimensionFields } from '#/packages/model-field/utils';
 import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
@@ -13,12 +13,13 @@ import { accentColorsRange } from '../../visualizations/utils';
 
 export const useFilterConditionsLabels = (props: {
   value?: AdBreakdownSpecsFilter;
-  adsAccount: AdsAccount;
+  adsAccounts?: AdsAccount[];
 }) => {
-  const { value, adsAccount } = props;
+  const { value, adsAccounts } = props;
 
-  const { modelFields } = useModelFields(adsAccount?.id);
-  const currency = adsAccount?.currency;
+  const adsAccountIds = useMemo(() => adsAccounts?.map((acc) => acc.id), [adsAccounts]);
+  const { modelFields } = useModelFieldsByAdsAccountIds(adsAccountIds);
+  const currency = adsAccounts?.[0]?.currency;
 
   const data = value?.conditions?.reduce(
     (acc, condition) => ({
@@ -73,11 +74,11 @@ export const useFilterConditionsLabels = (props: {
 
 export const AdBreakdownFilterLabel: React.FC<{
   value?: AdBreakdownSpecsFilter;
-  adsAccount?: AdsAccount;
+  adsAccounts?: AdsAccount[];
 }> = (props) => {
-  const { value, adsAccount } = props;
+  const { value, adsAccounts } = props;
 
-  const { operator, rules } = useFilterConditionsLabels({ value, adsAccount });
+  const { operator, rules } = useFilterConditionsLabels({ value, adsAccounts });
 
   const label = (
     <span>

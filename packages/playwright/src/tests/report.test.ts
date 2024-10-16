@@ -97,7 +97,7 @@ test.describe('Reports Tests', () => {
       devReportsPublishUser.reportName,
       devReportsPublishUser.reportDescription
     );
-    await reportsSteps.selectAdAccount(addAccounts.SupersideBySuperside);
+    await reportsSteps.selectAdAccountForReport(addAccounts.SupersideBySuperside);
     await reportsSteps.selectAddAccountDropdownShouldHaveValue(addAccounts.SupersideBySuperside);
     const reportUrl = await reportsSteps.SwitchReportToPublicAndReturnLink();
     await reportsSteps.goToUrl(reportUrl);
@@ -143,7 +143,7 @@ test.describe('Reports Tests', () => {
       devReportsUnpublishUser.reportName,
       devReportsUnpublishUser.reportDescription
     );
-    await reportsSteps.selectAdAccount(addAccounts.SupersideBySuperside);
+    await reportsSteps.selectAdAccountForReport(addAccounts.SupersideBySuperside);
     await reportsSteps.selectAddAccountDropdownShouldHaveValue(addAccounts.SupersideBySuperside);
     const reportUrl = await reportsSteps.SwitchReportToPublicAndReturnLink();
     await reportsSteps.SwitchReportToPrivateAndReturnLink();
@@ -178,7 +178,7 @@ test.describe('Reports Tests', () => {
       devReportsFilterUser.reportName,
       devReportsFilterUser.reportDescription
     );
-    await reportsSteps.selectAdAccount(addAccounts.SupersideBySuperside);
+    await reportsSteps.selectAdAccountForReport(addAccounts.SupersideBySuperside);
     await reportsSteps.selectAddAccountDropdownShouldHaveValue(addAccounts.SupersideBySuperside);
     await reportsSteps.selectDateRange(
       dateRange.Sunday_July_14_2024,
@@ -249,7 +249,7 @@ test.describe('Reports Tests', () => {
       devReportsRemoveFilterUser.reportName,
       devReportsRemoveFilterUser.reportDescription
     );
-    await reportsSteps.selectAdAccount(addAccounts.SupersideBySuperside);
+    await reportsSteps.selectAdAccountForReport(addAccounts.SupersideBySuperside);
     await reportsSteps.selectAddAccountDropdownShouldHaveValue(addAccounts.SupersideBySuperside);
     await reportsSteps.selectDateRange(
       dateRange.Sunday_July_14_2024,

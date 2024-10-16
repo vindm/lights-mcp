@@ -10,7 +10,7 @@ export const initConfig = (
   value: Partial<AdBreakdownSpecs>,
   context: InitModelContext | undefined
 ) => {
-  const { adsAccount, modelFieldsMap } = context || {};
+  const { modelFieldsMap } = context || {};
   const config = value.config || (value.config = {} as AdBreakdownSpecs['config']);
 
   config.breakdown =
@@ -42,6 +42,4 @@ export const initConfig = (
     config.timeRangeType = config.timeRangeType || TIME_RANGE_TYPE.CUSTOM;
     config.period = config.timeRangeType === TIME_RANGE_TYPE.CUSTOM ? config.period : null;
   }
-
-  config.adsAccountId = adsAccount?.id;
 };

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { FieldRenderFormat, ModelField } from '#/packages/model-field/types/ModelField';
 import { getDimensionFields } from '#/packages/model-field/utils';
 import {
@@ -14,18 +14,16 @@ import { STRING_COMPARISON } from './enums';
 
 export const getAdBreakdownFiltersDefaultValue = (
   modelFields?: ModelField[]
-): AdBreakdownSpecsFilter => {
-  return {
-    operator: 'AND',
-    conditions: [
-      {
-        propertyName: getDimensionFields(modelFields)[0]?.propertyName || '',
-        operator: STRING_COMPARISON.EQUALS,
-        value: ''
-      }
-    ]
-  };
-};
+): AdBreakdownSpecsFilter => ({
+  operator: 'AND',
+  conditions: [
+    {
+      propertyName: getDimensionFields(modelFields)[0]?.propertyName || '',
+      operator: STRING_COMPARISON.EQUALS,
+      value: ''
+    }
+  ]
+});
 
 const parsersByRenderFormat: Partial<
   Record<FieldRenderFormat, (value: AdBreakdownSpecsFilterCondition['value']) => any>
@@ -84,11 +82,11 @@ const formatValue = (props: { value: AdBreakdownSpecsFilter; modelFields?: Model
 export const useAdBreakdownFilters = (props: {
   value?: AdBreakdownSpecsFilter;
   onChange: (value: AdBreakdownSpecsFilter) => void;
-  adsAccountId?: AdsAccount['id'];
+  adsAccountsIds?: AdsAccount['id'][];
 }) => {
-  const { value, adsAccountId, onChange } = props;
+  const { value, adsAccountsIds, onChange } = props;
 
-  const { modelFields, isLoading } = useModelFields(adsAccountId);
+  const { modelFields, isLoading } = useModelFieldsByAdsAccountIds(adsAccountsIds);
 
   const adBreakdownFiltersDefaultValue = getAdBreakdownFiltersDefaultValue(modelFields);
 

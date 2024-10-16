@@ -4,12 +4,12 @@ import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { Select, SelectProps } from '#/packages/ui';
 
 export interface FacebookPageControlProps extends Omit<SelectProps, 'options'> {
-  adsAccountId?: AdsAccount['id'];
+  adsAccountIds?: AdsAccount['id'][];
 }
 
 export const FacebookPageControl: React.FC<FacebookPageControlProps> = forwardRef((props, ref) => {
-  const { adsAccountId, ...rest } = props;
-  const findPromotedPages = usePromotedPagesQuery(adsAccountId);
+  const { adsAccountIds, ...rest } = props;
+  const findPromotedPages = usePromotedPagesQuery(adsAccountIds?.[0]);
 
   const options = (findPromotedPages.data || []).map((it) => ({
     label: it.pageName,

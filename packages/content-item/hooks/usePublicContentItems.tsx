@@ -44,7 +44,8 @@ export const usePublicContentItems = (
             id: 'temp' + idx,
             publicKey: 'temp' + idx,
             ...result.data?.item,
-            isLoading: result.isLoading
+            isLoading: result.isLoading,
+            temp: !result?.data?.item.publicKey
           };
         })
         .sort((a, b) =>

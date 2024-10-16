@@ -1,5 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react';
-import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFields';
+import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { ModelFieldType } from '#/packages/model-field/types/ModelField';
 import { VisualizationConfig, visualizationsConfig } from '#/src/config/visualizationsConfig';
 import { updateSpecsColumnsByBreakdown } from '#/src/hooks/AdBreakdownModel/columns/initColumns';
@@ -33,7 +33,10 @@ import { getVisualizationAxisColumns } from './visualization/columns/getVisualiz
 
 export function createModel(
   setValue: Dispatch<SetStateAction<AdBreakdownSpecs>>,
-  modelFieldsMap?: ModelFieldsMap
+  modelFieldsMap?: ModelFieldsMap,
+  opts: {
+    onAccountChange: () => void;
+  }
 ): AdBreakdownModelSetters {
   return {
     setChartType(chartType: ChartType) {
@@ -63,18 +66,21 @@ export function createModel(
       });
     },
 
-    setAdsAccountId(adsAccountId: string) {
-      setValue((modelData) => ({
-        ...modelData,
-        pagination: resetPagination(modelData.pagination),
-        config: {
-          ...modelData.config,
-          adsAccountId,
-          selectedRows: undefined,
-          sort: clearSort(modelData.config),
-          filters: []
-        }
-      }));
+    setAdsAccountId(adsAccountIds: string[]) {
+      opts?.onAccountChange?.();
+      setValue((modelData) => {
+        return {
+          ...modelData,
+          pagination: resetPagination(modelData.pagination),
+          config: {
+            ...modelData.config,
+            adsAccountIds,
+            selectedRows: undefined,
+            sort: clearSort(modelData.config),
+            filters: []
+          }
+        };
+      });
     },
 
     setDateRange(
@@ -94,7 +100,7 @@ export function createModel(
           }
         };
 
-        const dateColumn = getVisualizationColumns(modelData).find(
+        const dateColumn = getVisualizationColumns(modelData)?.find(
           (c) => c.propertyName === 'dateStart'
         );
 
@@ -156,7 +162,7 @@ export function createModel(
           axisColumns: [
             createColumn(breakdown, visualizationConfig?.breakdownAxis) as AdBreakdownSpecsColumn,
             ...(getVisualizationAxisColumns(
-              modelData.visualization.columns,
+              modelData.visualization?.columns || [],
               visualizationConfig?.breakdownAxis
             ).filter(
               (column) =>

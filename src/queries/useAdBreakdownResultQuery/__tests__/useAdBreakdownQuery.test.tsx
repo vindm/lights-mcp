@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useContentItemByPublicKeyQuery } from '#/packages/content-item/queries/useContentItemByPublicKeyQuery';
 import { useContentItemQuery } from '#/packages/content-item/queries/useContentItemQuery';
+import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
 import { renderHook } from '#/src/utils/test-utils/renderHook';
-import { useAdBreakdownResultQuery } from '..';
 import { useIsWaitingForReportUpdate } from '../useIsWaitingForReportUpdate';
 
 jest.mock('@tanstack/react-query', () => ({

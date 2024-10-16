@@ -9,6 +9,7 @@ import {
   Badge,
   Button,
   Collapsible,
+  Icon,
   Skeleton,
   Tooltip,
   classNames,
@@ -73,7 +74,7 @@ export const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
                 {expandedGroup ? (
                   <ChevronDownIcon className={'w-4 h-4'} />
                 ) : (
-                  <img src={platform?.imgSrc} className={'w-6 h-6'} />
+                  <Icon icon={platform?.imgSrc} iconProps={{ className: 'w-6 h-6' }} />
                 )}
               </div>
               <div className='flex flex-col justify-start items-start'>

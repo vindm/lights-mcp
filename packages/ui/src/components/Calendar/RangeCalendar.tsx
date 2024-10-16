@@ -143,7 +143,7 @@ function CalendarCell({ state, date }) {
         hidden={isOutsideVisibleRange}
         className={`w-9 h-9 text-sm outline-none group ${isRoundedLeft ? 'rounded-l-full' : ''} ${
           isRoundedRight ? 'rounded-r-full' : ''
-        } ${isSelected ? (isInvalid ? 'bg-red-300' : 'bg-black/20') : ''} ${
+        } ${isSelected ? (isInvalid ? 'bg-red-300' : 'bg-gray-200') : ''} ${
           isDisabled ? 'disabled' : ''
         }`}
       >

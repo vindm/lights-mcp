@@ -11,9 +11,11 @@ export const DataRangePresets: React.FC<{
   const { value, onChange } = props;
 
   return (
-    <div className={'flex flex-col gap-4 pl-4 ml-4 py-2 border-l border-l-gray-200'}>
+    <div className={'flex flex-col gap-4 pl-4 ml-4 py-1.5 border-l border-l-gray-200'}>
       <div data-tooltip-id={'presets-tooltip'} className={'flex items-center gap-x-2'}>
-        <h3 className={'text-sm text-gray-500'}>Dynamic date range</h3>
+        <h3 className={'text-[10px] leading-6 text-gray-700 uppercase tracking-widest'}>
+          Dynamic date range
+        </h3>
         <QuestionMarkCircleIcon className={'w-4 h-4 text-gray-500'} />
       </div>
       <Tooltip
@@ -35,7 +37,9 @@ export const DataRangePresets: React.FC<{
           <Button
             key={timeRangeType}
             size={'xs'}
-            color='tertiary'
+            color='neutral'
+            noBorder={timeRangeType === value}
+            className={timeRangeType === value ? 'bg-gray-200 text-black' : 'bg-gray-50'}
             isActive={timeRangeType === value}
             isStatic={timeRangeType === value}
             onClick={() => onChange(timeRangeType)}

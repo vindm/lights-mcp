@@ -12,7 +12,7 @@ export const compileVisualizationRequestParams = (
   return {
     fields: [...columns].sort((a, b) => (a.propertyName > b.propertyName ? 1 : -1)),
     config: {
-      adsAccountId: config?.adsAccountId,
+      adsAccountIds: config?.adsAccountIds,
       // @ts-expect-error - TS doesn't know that selectedVisualization is a valid property
       filters: [
         ...(config?.dynamicFilters || []),

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Controller, ControllerProps } from 'react-hook-form';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { FieldRenderFormat } from '#/packages/model-field/types/ModelField';
 import { NUMERIC_FORMATS } from '#/packages/model-field/utils/format/types';
 import { useWorkspaceAdsAccount } from '#/packages/workspace/hooks/useWorkspaceAdsAccount';
@@ -13,7 +13,7 @@ import { STRING_COMPARISON } from '../enums';
 
 export type ValueControllerProps = Omit<ControllerProps, 'render'> & {
   propertyName: string;
-  adsAccountId?: string;
+  adsAccountIds?: string[];
   contentItemId?: string;
   onOpenChange?: (isOpen: boolean) => void;
   operator: STRING_COMPARISON;
@@ -21,10 +21,10 @@ export type ValueControllerProps = Omit<ControllerProps, 'render'> & {
 };
 
 export const ValueController = (props: ValueControllerProps) => {
-  const { propertyName, adsAccountId, contentItemId, onOpenChange, operator, ...rest } = props;
+  const { propertyName, adsAccountIds, contentItemId, onOpenChange, operator, ...rest } = props;
 
-  const { modelFieldsMap } = useModelFields(adsAccountId);
-  const currency = useWorkspaceAdsAccount(adsAccountId)?.currency;
+  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
+  const currency = useWorkspaceAdsAccount(adsAccountIds)?.[0]?.currency;
   const field = modelFieldsMap?.get(propertyName);
   const format = field?.renderFormat as FieldRenderFormat;
 
@@ -42,7 +42,7 @@ export const ValueController = (props: ValueControllerProps) => {
       {...rest}
       render={({ field }) =>
         propertyName === Breakdown.FACEBOOK_PAGE_ID ? (
-          <FacebookPageControl adsAccountId={adsAccountId} {...rest} {...field} />
+          <FacebookPageControl adsAccountIds={adsAccountIds} {...rest} {...field} />
         ) : NUMERIC_FORMATS.includes(format) ? (
           <NumericValueControl format={format} currency={currency} {...rest} {...field} />
         ) : isAutoComplete ? (

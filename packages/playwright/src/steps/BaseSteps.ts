@@ -22,6 +22,21 @@ export class BaseSteps {
 
   // interractions
 
+  async selectAdAccount(accountName: string) {
+    const dropdownLocator = this.basePage.selectAdAccountDropdownLocator;
+    if ((await this.page.locator(dropdownLocator).textContent()) !== accountName) {
+      await BaseSteps.waitForMiliseconds(300);
+      await this.page.locator(dropdownLocator).hover();
+      await this.page.locator(dropdownLocator).click();
+      await BaseSteps.waitForMiliseconds(300);
+      await this.forceClickOnXPATHLocator(
+        await this.basePage.selectAdAccountCheckboxLocator(accountName)
+      );
+      await BaseSteps.waitForMiliseconds(300);
+      await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
+    }
+  }
+
   async checkNotificationIsDisplayedAndCloseIt(notificationText: string) {
     Logger.log(`Check if notification with text ${notificationText} is displayed and close it`);
     const notificationLocator = this.page.locator(this.basePage.notificationLocator);
@@ -110,7 +125,9 @@ export class BaseSteps {
 
   async openSettingsAndMembersPage() {
     Logger.log('Opening settings and members page');
+    await BaseSteps.waitForMiliseconds(300);
     await this.page.click(this.basePage.settingsAndMembersButton);
+    await BaseSteps.waitForMiliseconds(300);
   }
 
   async signOut() {

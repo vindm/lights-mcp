@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Skeleton, classNames } from '#/packages/ui';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
 import {
@@ -11,8 +11,8 @@ import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext
 
 export const GallerySnippetInfo = (props) => {
   const { size, item, openData, showPlaceholder, xKey, selectedColumns, colorScale } = props;
-  const { currency, adsAccountId } = useContext(ChartContext);
-  const { modelFieldsMap } = useModelFields(adsAccountId);
+  const { currency, adsAccountIds } = useContext(ChartContext);
+  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
   return (
     <div
@@ -23,8 +23,13 @@ export const GallerySnippetInfo = (props) => {
       )}
       onClick={openData ? () => openData?.(item) : undefined}
     >
-      <div className={'flex items-center justify-between truncate'}>
-        <Skeleton active={showPlaceholder} width={'75%'}>
+      <div className={'flex items-center justify-between truncate gap-x-1'}>
+        <Skeleton
+          active={showPlaceholder}
+          width={'75%'}
+          height={['xs', 'sm'].includes(size) ? '12px' : undefined}
+          className={['xs', 'sm'].includes(size) ? 'my-0.5' : ''}
+        >
           <h3
             className={classNames('truncate', {
               'font-medium text-gray-700 text-xs': size === 'xs' || size === 'sm',
@@ -34,7 +39,11 @@ export const GallerySnippetInfo = (props) => {
             {item[xKey]}
           </h3>
         </Skeleton>
-        <Skeleton active={showPlaceholder}>
+        <Skeleton
+          active={showPlaceholder}
+          height={['xs', 'sm'].includes(size) ? '12px' : undefined}
+          className={['xs', 'sm'].includes(size) ? 'my-0.5' : ''}
+        >
           <span className='text-xs text-center font-sans  text-gray-500 max-w-full'>
             {showPlaceholder ? (
               '10 ads'

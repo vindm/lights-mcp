@@ -192,17 +192,9 @@ export class ReportsSteps extends BaseSteps {
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
   }
 
-  async selectAdAccount(accountName: string) {
+  async selectAdAccountForReport(accountName: string) {
     Logger.log(`Selecting ad account '${accountName}'`);
-    const dropdownLocator = this.reportsPage.selectAdAccountDropdownLocator;
-    const accountItemLocator = await this.reportsPage.getDropdownItemLocatorByName(accountName);
-    await BaseSteps.waitForMiliseconds(300);
-    await this.page.locator(dropdownLocator).hover();
-    await this.page.locator(dropdownLocator).click();
-    await BaseSteps.waitForMiliseconds(300);
-    await this.forceClickOnXPATHLocator(accountItemLocator);
-    await BaseSteps.waitForMiliseconds(300);
-    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
+    await this.selectAdAccount(accountName);
   }
 
   async SwitchReportToPublicAndReturnLink(): Promise<string> {

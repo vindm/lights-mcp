@@ -1,7 +1,7 @@
 import { useMetaAssetsQuery } from './useMetaAssetsQuery';
 
 export const useCreativeAssetQuery = (props) => {
-  const { id, disabled, adId, adsAccount } = props;
+  const { id, disabled, adId, adsAccountId } = props;
 
   const {
     data: assets,
@@ -11,7 +11,7 @@ export const useCreativeAssetQuery = (props) => {
     id,
     public: disabled,
     adId,
-    accountId: adsAccount?.id || ''
+    accountId: adsAccountId || ''
   });
 
   return {

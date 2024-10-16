@@ -23,8 +23,8 @@ export type VisualizationState = {
   yAxisColumns?: AdBreakdownSpecsColumn['propertyName'][];
   seriesAxisColumns?: AdBreakdownSpecsColumn['propertyName'][];
   settingsModel: AdBreakdownChartSettingsModel;
-  adsAccount?: AdsAccount;
-  adsAccountId?: string;
+  adsAccounts?: AdsAccount[];
+  adsAccountIds?: AdsAccount['id'][];
 };
 
 export const EMPTY_DATA: AdBreakdownResult['result'] = [];

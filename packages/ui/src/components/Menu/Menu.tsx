@@ -12,7 +12,8 @@ export interface MenuProps
   size?: 'sm' | 'md' | 'lg';
   items?: MenuItems;
   groups?: IMenuItemsGroup[];
-  selectionMode?: MenuSelectionMode;
+  selectionMode?: MenuSelectionMode | 'group-multiple';
+  collapseMode?: 'single' | 'multiple';
   selectedKeys?: MenuKey[] | Set<MenuKey>;
   disabledKeys?: MenuKey[] | Set<MenuKey>;
   hiddenKeys?: MenuKey[] | Set<MenuKey>;
@@ -34,11 +35,11 @@ export const Menu: React.FC<MenuProps> = (props) => {
     children,
     hiddenKeys,
     emptyList = 'No items',
-    withCheckMark,
+    withCheckMark = false,
     sectionClassName,
     MenuSectionComponent = MenuSection,
     MenuSectionHeaderComponent,
-
+    collapseMode = 'single',
     ...rest
   } = props;
 
@@ -71,25 +72,22 @@ export const Menu: React.FC<MenuProps> = (props) => {
     (group) => group !== MenuSeparatorPlaceholder && !group.hidden
   );
 
-  const [expanded, setExpanded] = useState<number>(
-    groups.findIndex((group) => group !== MenuSeparatorPlaceholder)
+  const [expanded, setExpanded] = useState<number[]>(() =>
+    collapseMode === 'single'
+      ? [groups.findIndex((group) => group !== MenuSeparatorPlaceholder)]
+      : groups.map((group, i) => (group.expanded ? i : -1))
   );
 
   const ref = useRef<HTMLDivElement>();
+  const expandedRef = useRef(-1);
   useLayoutEffect(() => {
-    if (expanded !== null) {
+    if (expanded !== null && expandedRef.current >= 0) {
       setTimeout(() => {
-        const top = new Array(expanded)
-          .fill('')
-          .reduce(
-            (acc, val, i) =>
-              acc +
-                (ref.current?.querySelector(`section:nth-child(${i + 1})`)?.clientHeight +
-                  8 +
-                  (i > 0 ? -2 : 1)) || 0,
-            0
-          );
+        const top = new Array(expandedRef.current).fill('').reduce((acc, val, i) => {
+          return acc + ref.current?.querySelector(`section:nth-child(${i + 1})`)?.clientHeight || 0;
+        }, 36);
 
+        expandedRef.current = -1;
         ref.current?.parentNode?.scrollTo?.({
           top,
           left: 0
@@ -109,7 +107,12 @@ export const Menu: React.FC<MenuProps> = (props) => {
           emptyList
         )
       ) : null}
-      <BaseMenu ref={ref} aria-label='menu' {...rest}>
+      <BaseMenu
+        ref={ref}
+        aria-label='menu'
+        {...rest}
+        selectionMode={rest.selectionMode === 'group-multiple' ? 'multiple' : rest.selectionMode}
+      >
         {children || (
           <>
             {groups.map((group, i) => {
@@ -128,18 +131,28 @@ export const Menu: React.FC<MenuProps> = (props) => {
                     index={i}
                     items={group.items}
                     header={group.header}
+                    multiple={group.multiple}
                     collapsible={group.collapsible}
                     hiddenKeys={hiddenKeys}
                     selectionMode={rest.selectionMode}
                     withCheckMark={withCheckMark}
                     MenuSectionHeaderComponent={MenuSectionHeaderComponent}
-                    expanded={expanded === i || [...(hiddenKeys || [])].length}
-                    setExpanded={setExpanded}
+                    expanded={expanded.includes(i) || [...(hiddenKeys || [])].length}
+                    setExpanded={(index) => {
+                      expandedRef.current = index;
+                      setExpanded((prev) =>
+                        collapseMode === 'single'
+                          ? [index]
+                          : index > -1 && !prev.includes(index)
+                            ? [...prev, index]
+                            : prev.filter((p) => p !== index)
+                      );
+                    }}
                     className={classNames(
                       sectionClassName,
                       group.className,
-                      i === firstNonHiddenGroupIndex ? 'pt-2 [&>header]:mt-0' : '',
-                      i === lastNonHiddenGroupIndex ? 'pb-2' : ''
+                      i === firstNonHiddenGroupIndex ? 'pt-2' : '',
+                      i === lastNonHiddenGroupIndex ? (group.collapsible ? 'pb-3' : 'pb-2') : ''
                     )}
                   />
                 </React.Fragment>

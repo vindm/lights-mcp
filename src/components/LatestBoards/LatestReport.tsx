@@ -1,5 +1,5 @@
 import { ViewColumnsIcon } from '@heroicons/react/24/outline';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { classNames } from '#/packages/ui';
 import { LatestContentListItem } from '#/src/components/LatestBoards/LatestContentListItem';
@@ -16,9 +16,10 @@ export const LatestReport: React.FC<
   }
 > = ({ name, description, id, updatedAt, createdAt, specs, className }) => {
   const selectedVisualization = specs?.config?.selectedVisualization;
+
   const model = useReportModel({
     id,
-    report: { specs }
+    report: useMemo(() => ({ specs }), [specs])
   });
 
   const Icon = selectedVisualization
@@ -27,7 +28,7 @@ export const LatestReport: React.FC<
 
   const finalDescription = useReportDescription({
     model,
-    report: { description } as ContentItem
+    report: useMemo(() => ({ description }), [description]) as ContentItem
   });
 
   return (

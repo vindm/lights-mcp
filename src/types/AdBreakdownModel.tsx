@@ -6,7 +6,7 @@ import type { Breakdown } from './Breakdown';
 import { ChartType } from './ChartType';
 
 export interface InitialAdBreakdownSpecsConfig {
-  adsAccountId: string;
+  adsAccountIds: string;
 }
 
 interface AdBreakdownSpecsConfig {
@@ -17,7 +17,7 @@ interface AdBreakdownSpecsConfig {
   sort: AdBreakdownSpecsSort[];
   filters: AdBreakdownSpecsFilter[];
   selectedVisualization: ChartType;
-  adsAccountId?: string;
+  adsAccountIds?: string[];
   dynamicFilters?: AdBreakdownSpecsFilter[];
   selectedRows?: AdBreakdownSpecsColumn['propertyName'][];
 }
@@ -34,7 +34,7 @@ export interface DynamicAdBreakdownSpecs {
   fields: AdBreakdownSpecsColumn[];
   config: {
     breakdown?: Breakdown | null;
-    adsAccountId?: string;
+    adsAccountIds?: AdsAccount['id'] | AdsAccount['id'][];
     pageNumber?: number;
     pageSize?: number;
     dateRange: AdBreakdownSpecsPeriod | null;
@@ -101,7 +101,7 @@ export interface AdBreakdownSpecsVisualization {
 
 export interface AdBreakdownModel extends AdBreakdownModelSetters {
   id: ContentItem['id'] | ContentItemPublicKey;
-  adsAccount?: AdsAccount;
+  adsAccounts?: AdsAccount[];
   modelData: AdBreakdownSpecs;
   includeThumbnail: boolean;
   // getAxisColumns(axis: AxisAssignment, viz?: ChartType): AdBreakdownSpecsColumn[];

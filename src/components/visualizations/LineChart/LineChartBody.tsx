@@ -1,5 +1,5 @@
 import React, { useCallback, useContext } from 'react';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { classNames } from '#/packages/ui';
 import { getFieldLabel } from '#/src/components/visualizations/BarChart/utils';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
@@ -51,7 +51,7 @@ export const LineChartBody = React.memo(
     const finalFocusedKey = (seriesKey && tooltipData?.[seriesKey]) || focusedKey;
 
     const { adsAccountId, currency, disableScales } = useContext(ChartContext);
-    const { modelFieldsMap } = useModelFields(adsAccountId);
+    const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountId);
 
     const getPointLabel = useCallback(
       (datum: Datum) =>

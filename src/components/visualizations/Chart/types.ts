@@ -1,5 +1,5 @@
 import { ScaleLinear, ScaleLogarithmic } from 'd3-scale';
-import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFields';
+import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { UseSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';

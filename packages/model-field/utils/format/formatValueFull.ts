@@ -22,8 +22,8 @@ export function formatValueFull(
   if (format === FieldRenderFormat.BOOLEAN) {
     return value ? 'Yes' : 'No';
   }
-  const numericValue = value as number;
 
+  const numericValue = value as number;
   const numeral = getNumberFormatter(currency);
 
   if (format == FieldRenderFormat.PERCENTAGE) {

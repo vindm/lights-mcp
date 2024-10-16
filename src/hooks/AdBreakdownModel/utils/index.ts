@@ -1,16 +1,7 @@
-import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFields';
-import { objectHash } from '#/packages/ui/src/utils/objectHash';
+import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { modelDefaultSort } from '#/src/hooks/AdBreakdownModel/utils/modelDefaultSort';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { Breakdown } from '#/src/types/Breakdown';
-
-export const getSpecsHash = (specs: Partial<AdBreakdownSpecs>) =>
-  objectHash({
-    config: specs.config,
-    columns: specs.columns,
-    visualization: specs.visualization
-    // visualizations: specs.visualizations
-  });
 
 export const shouldIncludeThumbnail = (breakdown: Breakdown, modelFieldsMap?: ModelFieldsMap) =>
   modelFieldsMap?.get(breakdown)?.includeThumbnail || false;

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { FieldRenderFormat, ModelField } from '#/packages/model-field/types/ModelField';
 import { getMeasurementFields } from '#/packages/model-field/utils';
 import { getMeasurementOptions } from '#/packages/model-field/utils/getMeasurementOptions';
@@ -12,7 +12,9 @@ export const useOptimizationMetrics = (props: {
 }) => {
   const { modelData, asset } = props;
 
-  const { modelFields, modelFieldsMap } = useModelFields(modelData.config.adsAccountId);
+  const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(
+    modelData.config.adsAccountIds
+  );
 
   const optimizableFields = getMeasurementFields(modelFields)?.filter(
     (field) =>

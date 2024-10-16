@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { useGroupedMeasurementModelFields } from '#/packages/model-field/hooks/useGroupedMeasurementModelFields';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { ModelField, ModelFieldGroupName } from '#/packages/model-field/types/ModelField';
 import { buildItem } from '#/src/components/AdCreativeInsights/AdDetails';
 import { generatePlaceholderItemsGroup } from '#/src/components/AdCreativeInsights/generatePlaceholderItemsGroup';
@@ -12,7 +12,7 @@ import {
   STRING_COMPARISON
 } from '#/src/components/filters/AdBreakdownFilter/enums';
 import { createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
-import { useSimpleAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery';
+import { useSimpleAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery/useSimpleAdBreakdownResultQuery';
 import { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { AdCreative } from '#/src/types/AdCreative';
 import { Breakdown } from '#/src/types/Breakdown';
@@ -29,10 +29,10 @@ export const AdMetrics: React.FC<{
   const { ad, model, disabled, expanded, setExpanded } = props;
 
   const { modelData } = model;
-  const { modelFields, modelFieldsMap } = useModelFields(modelData.config.adsAccountId);
-  const measurementsByGroups = useGroupedMeasurementModelFields(
-    model.modelData.config.adsAccountId
+  const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(
+    modelData.config.adsAccountIds
   );
+  const measurementsByGroups = useGroupedMeasurementModelFields(modelData.config.adsAccountIds);
 
   const sortMap = useMemo(
     () => new Map(modelFields?.map((field, i) => [field.propertyName, i])),
@@ -74,7 +74,7 @@ export const AdMetrics: React.FC<{
 
 const MetricsSection = (props) => {
   const { adId, model, disabled, config, expanded, setExpanded, enabled } = props;
-  const { modelFieldsMap } = useModelFields(model.adsAccount.id);
+  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(model.modelData.config.adsAccountIds);
 
   const requestSpecs = useMemo<AdBreakdownSpecs>(
     () => ({
@@ -139,7 +139,7 @@ const MetricsSection = (props) => {
         <InsightsMetricsList
           items={items}
           modelFieldsMap={modelFieldsMap}
-          currency={model.adsAccount.currency}
+          currency={model.adsAccounts[0].currency}
           loading={isLoading}
           layout={'equal'}
         />

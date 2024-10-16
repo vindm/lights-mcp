@@ -2,17 +2,17 @@ import { renderHook, waitFor } from '@testing-library/react';
 
 import { act } from 'react';
 import { useFormContext } from 'react-hook-form';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { useAdBreakdownFilters } from '../useAdBreakdownFilters';
 
-jest.mock('../../../../../packages/model-field/hooks/useModelFields');
+jest.mock('../../../../../packages/model-field/hooks/useModelFieldsByAdsAccountIds');
 jest.mock('react-hook-form', () => ({
   ...jest.requireActual('react-hook-form'),
   useFormContext: jest.fn()
 }));
 
 describe('useAdBreakdownFilters', () => {
-  const mockUseModelFields = useModelFields as jest.Mock;
+  const mockUseModelFields = useModelFieldsByAdsAccountIds as jest.Mock;
   const mockUseFormContext = useFormContext as jest.Mock;
 
   const modelFields = [
@@ -34,7 +34,7 @@ describe('useAdBreakdownFilters', () => {
 
   it('should initialize with default values', () => {
     const { result } = renderHook(() =>
-      useAdBreakdownFilters({ value: undefined, onChange: jest.fn(), adsAccountId: '1' })
+      useAdBreakdownFilters({ value: undefined, onChange: jest.fn(), adsAccountsIds: ['1'] })
     );
 
     expect(result.current.isValid).toBe(false);
@@ -50,7 +50,7 @@ describe('useAdBreakdownFilters', () => {
 
   it('should add a new condition', () => {
     const { result } = renderHook(() =>
-      useAdBreakdownFilters({ value: undefined, onChange: jest.fn(), adsAccountId: '1' })
+      useAdBreakdownFilters({ value: undefined, onChange: jest.fn(), adsAccountsIds: ['1'] })
     );
 
     act(() => {
@@ -74,7 +74,7 @@ describe('useAdBreakdownFilters', () => {
 
   it('should remove a condition', () => {
     const { result } = renderHook(() =>
-      useAdBreakdownFilters({ value: undefined, onChange: jest.fn(), adsAccountId: '1' })
+      useAdBreakdownFilters({ value: undefined, onChange: jest.fn(), adsAccountsIds: ['1'] })
     );
 
     act(() => {
@@ -88,7 +88,7 @@ describe('useAdBreakdownFilters', () => {
   it('should apply changes and call onChange with formatted values', () => {
     const onChangeMock = jest.fn();
     const { result } = renderHook(() =>
-      useAdBreakdownFilters({ value: undefined, onChange: onChangeMock, adsAccountId: '1' })
+      useAdBreakdownFilters({ value: undefined, onChange: onChangeMock, adsAccountsIds: ['1'] })
     );
 
     act(() => {
@@ -102,7 +102,7 @@ describe('useAdBreakdownFilters', () => {
 
   it('should cancel changes and reset form values', () => {
     const { result } = renderHook(() =>
-      useAdBreakdownFilters({ value: undefined, onChange: jest.fn(), adsAccountId: '1' })
+      useAdBreakdownFilters({ value: undefined, onChange: jest.fn(), adsAccountsIds: ['1'] })
     );
 
     act(() => {

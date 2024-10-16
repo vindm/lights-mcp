@@ -50,7 +50,7 @@ export const BarChart = (
     selectedRows,
     selectedColumns,
     settingsModel,
-    adsAccountId
+    adsAccountIds
   } = useVisualizationData({
     model,
     publicMode,
@@ -59,7 +59,7 @@ export const BarChart = (
     enabled: !disabled,
     disabled: isDataEmpty || isDataError,
     selectedColumns: initialSelectedColumns,
-    disableLoaderWithoutTable: disableScales || isWidget
+    disableLoaderWithoutTable: Boolean(disableScales || isWidget)
   });
 
   const { modelData, setChartType } = model;
@@ -72,7 +72,7 @@ export const BarChart = (
       height={height}
       countAdId={countAdId}
       stacked={stacked}
-      adsAccountId={adsAccountId}
+      adsAccountIds={adsAccountIds}
       settingsModel={settingsModel}
       data={data}
       isError={isError}

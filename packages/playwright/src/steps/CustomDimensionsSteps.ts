@@ -63,17 +63,8 @@ export class CustomDimensionsSteps extends BaseSteps {
     await BaseSteps.waitForMiliseconds(300);
 
     // Select ad account
-    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
-    const dropdownLocator = this.customDimensionsPage.selectAdAccountDropdownLocator;
-    const accountItemLocator =
-      await this.customDimensionsPage.getDropdownItemLocatorByName(adAccount);
-    await BaseSteps.waitForMiliseconds(300);
-    await this.page.locator(dropdownLocator).hover();
-    await this.page.locator(dropdownLocator).click();
-    await BaseSteps.waitForMiliseconds(300);
-    await this.forceClickOnXPATHLocator(accountItemLocator);
-    await BaseSteps.waitForMiliseconds(300);
-    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
+
+    await this.selectAdAccount(adAccount);
 
     // Select filter
 
@@ -154,17 +145,8 @@ export class CustomDimensionsSteps extends BaseSteps {
     await BaseSteps.waitForMiliseconds(300);
 
     // Select ad account
-    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
-    const dropdownLocator = this.customDimensionsPage.selectAdAccountDropdownLocator;
-    const accountItemLocator =
-      await this.customDimensionsPage.getDropdownItemLocatorByName(adAccount);
-    await BaseSteps.waitForMiliseconds(300);
-    await this.page.locator(dropdownLocator).hover();
-    await this.page.locator(dropdownLocator).click();
-    await BaseSteps.waitForMiliseconds(300);
-    await this.forceClickOnXPATHLocator(accountItemLocator);
-    await BaseSteps.waitForMiliseconds(300);
-    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
+
+    await this.selectAdAccount(adAccount);
 
     // Select filter
 

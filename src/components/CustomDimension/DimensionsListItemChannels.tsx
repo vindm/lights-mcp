@@ -2,6 +2,7 @@ import Image from 'next/image';
 import React from 'react';
 import { usePlatformOptions } from '#/packages/ads-account/hooks/usePlatformOptions';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { Icon } from '#/packages/ui';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 
 export const DimensionsListItemChannels: React.FC<{
@@ -23,7 +24,7 @@ export const DimensionsListItemChannels: React.FC<{
 
         return config ? (
           <div key={adAccount.id} className={'flex items-center gap-x-2 truncate'}>
-            <Image key={platform} src={config.imgSrc} alt={'platform'} width={16} height={16} />
+            <Icon key={platform} icon={config.imgSrc} iconProps={{ className: 'w-4 h-4' }} />
             <span className={'text-sm truncate hidden sm:block'}>{adAccount.adsAccountName}</span>
           </div>
         ) : null;

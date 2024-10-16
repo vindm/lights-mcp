@@ -3,7 +3,7 @@ import { useFlag } from '@unleash/nextjs';
 import React from 'react';
 import { usePlatformOptions } from '#/packages/ads-account/hooks/usePlatformOptions';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
-import { Dropdown, DropdownMenu, Skeleton, classNames } from '#/packages/ui';
+import { Dropdown, DropdownMenu, Icon, Skeleton, classNames } from '#/packages/ui';
 import { useTriggerAdAccountsJobMutation } from '#/packages/workspace/queries/useTriggerAdAccountsJobMutation';
 import { DataSourceConnectedAt } from '#/src/components/DataSources/DataSourceConnectedAt';
 import { DataSourceExpired } from '#/src/components/DataSources/DataSourceExpired';
@@ -55,7 +55,7 @@ export const DataSourcesListItem: React.FC<{
     >
       <div className='flex flex-1 items-center gap-x-3 md:gap-x-4 p-4 pb-2 sm:pb-4 w-full truncate  min-w-48'>
         <Skeleton active={!adAccount}>
-          <img className='w-6 h-6' src={platform?.imgSrc} />
+          <Icon icon={platform?.imgSrc} iconProps={{ className: 'w-6 h-6' }} />
         </Skeleton>
         <div className={'flex flex-col flex-1 gap-1 items-start w-full truncate'}>
           <Skeleton active={!adAccount}>

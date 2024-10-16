@@ -1,16 +1,16 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AD_ID_BY_PLATFORM } from '#/packages/ads-account/constants/Platform';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import type { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { AdCreativesFilters } from '#/src/components/AdCreative/AdCreativesFilters';
 import { AdCreativesGallery } from '#/src/components/AdCreative/AdCreativesGallery';
-import { useAdCreativeModel } from '#/src/components/AdCreative/useAdCreativeModel';
 import { useCreativeAssetQuery } from '#/src/components/AdCreative/useCreativeAssetQuery';
-import { usePreviewAds } from '#/src/components/AdCreative/usePreviewAds';
+import { useFirstAds, usePreviewAds } from '#/src/components/AdCreative/usePreviewAds';
 import { AdCreativeInsights } from '#/src/components/AdCreativeInsights/AdCreativeInsights';
 import { AdCreativeSuggestions } from '#/src/components/AdCreativeSuggestions/AdCreativeSuggestions';
 import { ErrorMessage } from '#/src/components/ErrorMessage';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import { AdCreative } from '#/src/types/AdCreative';
 import { Breakdown } from '#/src/types/Breakdown';
 import { AdCreativeInsightsSwitcher } from './AdCreativeInsightsSwitcher';
 import { AdCreativeInsightType } from './enums';
@@ -19,31 +19,41 @@ export const AdCreatives: React.FC<{
   id: ContentItem['id'];
   disabled?: boolean;
   adBreakdownData: any;
-  adsAccount: AdsAccount;
+  adsAccounts: AdsAccount[];
   modelData: AdBreakdownSpecs;
   countAdId: number;
 }> = (props) => {
-  const { id, disabled, adsAccount, adBreakdownData, modelData, countAdId } = props;
-  const idAttr = AD_ID_BY_PLATFORM[adsAccount?.type] || Breakdown.AD_ID;
+  const { id, disabled, adsAccounts, adBreakdownData, modelData, countAdId } = props;
+  const idAttr = AD_ID_BY_PLATFORM[adsAccounts?.[0]?.type] || Breakdown.AD_ID;
 
   const [view, setView] = useState(AdCreativeInsightType.INSIGHTS);
 
-  const model = useAdCreativeModel({
-    id,
-    adsAccount,
-    breakdown: modelData?.config.breakdown && adBreakdownData[modelData.config.breakdown],
-    modelData,
-    assetType: adBreakdownData?.assetType
-  });
-
-  const { ad, ads, adId, setAdId, isAdsError, isAdsLoading } = usePreviewAds({
+  const { model, firstAd, isFirstAdsLoading } = useFirstAds({
     id,
     idAttr,
     disabled,
-    adsAccount,
+    adsAccounts,
     adBreakdownData,
     modelData
   });
+
+  const firstAdId = firstAd?.[idAttr];
+
+  const [adId, setAdId] = useState<string | undefined>(
+    firstAdId || adBreakdownData?.[idAttr] || undefined
+  );
+
+  const { ads, isAdsError, isAdsLoading } = usePreviewAds({
+    model,
+    enabled: Boolean(adId),
+    publicMode: disabled
+  });
+
+  const adIndex = ads?.findIndex((item) => item[idAttr as keyof AdCreative] === adId);
+  const ad = ads?.[adIndex];
+
+  const adsAccountId = ad?.[Breakdown.AD_ACCOUNT_ID] || firstAd?.[Breakdown.AD_ACCOUNT_ID];
+  const adsAccount = adsAccounts.find((acc) => acc.adsAccountId === adsAccountId);
 
   const {
     data: asset,
@@ -53,8 +63,14 @@ export const AdCreatives: React.FC<{
     id,
     disabled,
     adId,
-    adsAccount
+    adsAccountId
   });
+
+  useEffect(() => {
+    if (!adId && firstAdId) {
+      setAdId(firstAdId);
+    }
+  }, [firstAdId]);
 
   if (isAdsError) {
     return <ErrorMessage className={'sm:min-h-[720px]'} />;
@@ -87,13 +103,14 @@ export const AdCreatives: React.FC<{
         }
       >
         <AdCreativesGallery
+          idAttr={idAttr}
           adId={adId}
           ads={ads}
-          adsAccount={adsAccount}
+          adsAccounts={adsAccounts}
           asset={asset}
           isAssetLoading={isAssetLoading}
           isAssetError={isAssetError}
-          isAdsLoading={isAdsLoading}
+          isAdsLoading={isAdsLoading || isFirstAdsLoading}
           setAdId={setAdId}
         />
 
@@ -107,10 +124,11 @@ export const AdCreatives: React.FC<{
                 {view === AdCreativeInsightType.INSIGHTS ? (
                   <AdCreativeInsights
                     ad={ad}
+                    adsAccount={adsAccount}
                     asset={asset}
                     model={model}
                     disabled={disabled}
-                    isLoading={isAdsLoading}
+                    isLoading={isAdsLoading || isFirstAdsLoading}
                   />
                 ) : null}
                 {view === AdCreativeInsightType.SUGGESTIONS ? (
@@ -119,7 +137,7 @@ export const AdCreatives: React.FC<{
                     asset={asset}
                     model={model}
                     disabled={disabled}
-                    isLoading={isAdsLoading}
+                    isLoading={isAdsLoading || isFirstAdsLoading || isAssetLoading}
                   />
                 ) : null}
               </div>

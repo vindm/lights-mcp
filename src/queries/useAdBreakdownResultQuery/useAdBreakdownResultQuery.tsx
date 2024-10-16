@@ -6,19 +6,17 @@ import { useContentItemQuery } from '#/packages/content-item/queries/useContentI
 import { objectHash } from '#/packages/ui';
 import httpClient from '#/src/api/backendHttpClient';
 import { compileRequestParams } from '#/src/hooks/AdBreakdownModel/utils/compileRequestParams';
-import { useIsWaitingForReportUpdate } from '#/src/queries/useAdBreakdownResultQuery/useIsWaitingForReportUpdate';
-import type { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import { DynamicAdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
-import { ChartType } from '#/src/types/ChartType';
 import {
   AdBreakdownResultQueryKey,
   getAdBreakdownResultQueryKey
-} from './getAdBreakdownResultQueryKey';
-import { getAdBreakdownResultQueryKeyByPublicKey } from './getAdBreakdownResultQueryKeyByPublicKey';
-import { getAdBreakdownResultQueryUrl } from './getAdBreakdownResultQueryUrl';
-import { getAdBreakdownResultQueryUrlByPublicKey } from './getAdBreakdownResultQueryUrlByPublicKey';
-import { useQueryResultPusher } from './useQueryResultPusher';
+} from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKey';
+import { getAdBreakdownResultQueryKeyByPublicKey } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKeyByPublicKey';
+import { getAdBreakdownResultQueryUrl } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryUrl';
+import { getAdBreakdownResultQueryUrlByPublicKey } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryUrlByPublicKey';
+import { useIsWaitingForReportUpdate } from '#/src/queries/useAdBreakdownResultQuery/useIsWaitingForReportUpdate';
+import { AdBreakdownModel, DynamicAdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
+import { ChartType } from '#/src/types/ChartType';
 
 export function useAdBreakdownResultQuery(
   model: AdBreakdownModel,
@@ -35,13 +33,7 @@ export function useAdBreakdownResultQuery(
   isNew: boolean;
 } {
   const { id, modelData } = model;
-
-  const { selectedVisualization } = modelData.config;
-
-  if (!selectedChart) {
-    selectedChart = selectedVisualization;
-  }
-
+  const { selectedVisualization } = modelData?.config || {};
   const hasModalData = Boolean(modelData);
 
   const { data: internalReport } = useContentItemQuery(opts?.public ? undefined : id);
@@ -67,8 +59,9 @@ export function useAdBreakdownResultQuery(
     !(needToWaitForReportUpdate && isWaitingForReportUpdate);
 
   const requestData = useMemo<DynamicAdBreakdownSpecs | null>(
-    () => (enabled ? compileRequestParams(modelData, selectedChart) : null),
-    [enabled, modelData, selectedChart]
+    () =>
+      enabled ? compileRequestParams(modelData, selectedChart || selectedVisualization) : null,
+    [enabled, modelData, selectedChart, selectedVisualization]
   );
 
   const queryKey = useMemo(() => {
@@ -118,80 +111,11 @@ export function useAdBreakdownResultQuery(
     }
   }, [query.data]);
 
-  useQueryResultPusher(query.data?.workflowId, enabled ? queryKey : undefined);
-
   // @ts-expect-error - isLoadingError type mismatch
   return {
     ...query,
     data: query.data || (opts?.keepPreviousData ? lastData.current : undefined),
     isNew: !report?.specs,
     isWaiting: Boolean(needToWaitForReportUpdate && (isWaitingForReportUpdate || isFiltersApplying))
-  };
-}
-
-export function useSimpleAdBreakdownResultQuery(
-  id: AdBreakdownModel['id'],
-  modelData: AdBreakdownSpecs,
-  selectedChart: ChartType = modelData.config.selectedVisualization,
-  opts?: {
-    enabled?: boolean;
-    public?: boolean;
-    keepPreviousData?: boolean;
-    refetchInterval?: number;
-    refetchOnWindowFocus?: boolean;
-  }
-): UseQueryResult<AdBreakdownResult | undefined, AxiosError<unknown, any>> & {
-  isWaiting: boolean;
-  isNew: boolean;
-} {
-  const requestData = useMemo<DynamicAdBreakdownSpecs | null>(
-    () => compileRequestParams(modelData, selectedChart),
-    [modelData, selectedChart]
-  );
-
-  const query = useQuery<
-    AdBreakdownResult,
-    AxiosError,
-    AdBreakdownResult,
-    AdBreakdownResultQueryKey
-  >({
-    enabled: Boolean(modelData) && opts?.enabled !== false,
-    queryKey: opts?.public
-      ? getAdBreakdownResultQueryKeyByPublicKey(id, requestData)
-      : getAdBreakdownResultQueryKey(id, requestData),
-    queryFn: ({ queryKey, signal }) => {
-      return httpClient
-        .post(
-          queryKey[3]
-            ? getAdBreakdownResultQueryUrlByPublicKey(queryKey[1])
-            : getAdBreakdownResultQueryUrl(queryKey[1]),
-          queryKey[2],
-          { signal }
-        )
-        .then((res) => {
-          if (res?.status === 'NOT_SET') {
-            throw new Error('Report is not ready');
-          }
-
-          return res;
-        });
-    },
-    retry: 5,
-    refetchInterval: opts?.refetchInterval || 300000,
-    refetchOnWindowFocus: opts?.refetchOnWindowFocus
-  });
-
-  const lastData = useRef(query.data);
-
-  useEffect(() => {
-    if (query.data) {
-      lastData.current = query.data;
-    }
-  }, [query.data]);
-
-  // @ts-expect-error - isLoadingError type mismatch
-  return {
-    ...query,
-    data: query.data || (opts?.keepPreviousData ? lastData.current : undefined)
   };
 }

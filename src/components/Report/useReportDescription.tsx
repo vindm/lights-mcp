@@ -1,6 +1,6 @@
 import React from 'react';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccounts } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { formatDateRange } from '#/packages/ui';
 import { TIME_RANGE_LABELS } from '#/src/components/filters/DataRangeFilter/consts';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
@@ -11,14 +11,14 @@ export const useReportDescription: React.FC<{ model: AdBreakdownModel; report: C
   const { model, report } = props;
   const { description } = report;
 
-  const adsAccount = model.adsAccount;
-  const { modelFieldsMap } = useModelFields(adsAccount?.id);
+  const adsAccounts = model.adsAccounts;
+  const { modelFieldsMap } = useModelFieldsByAdsAccounts(adsAccounts);
 
   const config = model.modelData.config;
   const groupedBy = config.breakdown && modelFieldsMap?.get(config.breakdown)?.name;
 
   const serializedConfig = [
-    adsAccount?.adsAccountName,
+    adsAccounts?.map((acc) => acc.adsAccountName).join(', '),
     config.period?.start
       ? formatDateRange(new Date(config.period.start), new Date(config.period.end), {
           month: 'short'

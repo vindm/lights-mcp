@@ -1,20 +1,29 @@
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/solid';
 import React, { useEffect, useState } from 'react';
-import { AD_ID_BY_PLATFORM } from '#/packages/ads-account/constants/Platform';
 import { Button, classNames } from '#/packages/ui';
 import { AdCreativePreview } from '#/src/components/AdCreativePreview/AdCreativePreview';
 import { Breakdown } from '#/src/types/Breakdown';
 
 export const AdCreativesGallery = (props) => {
-  const { ads, isAdsLoading, adsAccount, adId, setAdId, asset, isAssetLoading, isAssetError } =
-    props;
-  const idAttr = AD_ID_BY_PLATFORM[adsAccount?.type] || Breakdown.AD_ID;
+  const {
+    ads,
+    idAttr,
+    isAdsLoading,
+    adsAccounts,
+    adId,
+    setAdId,
+    asset,
+    isAssetLoading,
+    isAssetError
+  } = props;
 
   const [isMediaLoading, setIsMediaLoading] = useState<boolean>(true);
   const [isTransition, setIsTransition] = useState<boolean>(true);
 
   const adIndex = ads?.findIndex((item) => item[idAttr] === adId);
   const ad = ads?.[adIndex];
+  const adsAccount = adsAccounts.find((acc) => acc.adsAccountId === ad?.[Breakdown.AD_ACCOUNT_ID]);
+
   const prevAd = ads?.[adIndex - 1];
   const nextAd = ads?.[adIndex + 1];
 

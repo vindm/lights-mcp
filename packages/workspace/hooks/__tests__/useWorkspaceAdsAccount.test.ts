@@ -26,7 +26,7 @@ describe('useWorkspaceAdsAccount', () => {
 
     const { result } = renderHook(() => useWorkspaceAdsAccount('ads-123'));
 
-    expect(result.current).toEqual(mockAdsAccount);
+    expect(result.current).toEqual([mockAdsAccount]);
   });
 
   it('should return undefined if the ads account is not found', () => {

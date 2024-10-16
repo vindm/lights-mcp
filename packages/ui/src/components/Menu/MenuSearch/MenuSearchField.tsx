@@ -19,7 +19,7 @@ export const MenuSearchField: React.FC<MenuSearchFieldProps> = (props) => {
         withClose
         placeholder={'Search...'}
         size={'xs'}
-        color={'default'}
+        color={'gray'}
         icon={MagnifyingGlassIcon}
         {...rest}
       />

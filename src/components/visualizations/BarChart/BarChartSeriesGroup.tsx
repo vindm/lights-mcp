@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useCallback, useContext, useMemo } from 'react';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { classNames } from '#/packages/ui';
 import { BarGroupOverlay } from '#/src/components/visualizations/BarChart/BarGroupOverlay';
 import { BarGroup, BarStack } from '#/src/components/visualizations/BarChart/series/types';
@@ -45,8 +45,8 @@ export const BarChartSeriesGroup: React.FC<
     ...rest
   } = props;
 
-  const { adsAccountId, currency, disableToolTip, disableScales } = useContext(ChartContext);
-  const { modelFieldsMap } = useModelFields(adsAccountId);
+  const { adsAccountIds, currency, disableToolTip, disableScales } = useContext(ChartContext);
+  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
   const getStackLabel = useCallback(
     (stack: BarStack) => getFieldLabel(stack.key, stack.value, modelFieldsMap, currency),
     [currency, modelFieldsMap]

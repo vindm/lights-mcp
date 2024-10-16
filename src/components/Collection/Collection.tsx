@@ -22,17 +22,28 @@ export const Collection: React.FC<{
 }> = (props) => {
   const { id, publicMode, publicChildren, disableUI } = props;
 
-  const { item, items, getItemData } = useCollectionItems({ id, publicMode, publicChildren });
+  const {
+    item,
+    items: preItems,
+    getItemData
+  } = useCollectionItems({ id, publicMode, publicChildren });
   const { layout, handleLayoutChange } = useCollectionLayout(item?.id, item?.specs);
 
   const queries = useQueries({
-    queries: items.map((key) => ({
+    queries: preItems.map(([key, temp]) => ({
       queryKey: getContentItemByPublicKeyQueryKey(key.toString()),
-      queryFn: ({ queryKey }: { queryKey: ContentItemQueryKey }) =>
-        httpClient.get(getContentItemQueryUrl(queryKey[1])),
+      queryFn: ({ queryKey }: { queryKey: ContentItemQueryKey }) => {
+        if (temp) {
+          return null;
+        }
+
+        return httpClient.get(getContentItemQueryUrl(queryKey[1]));
+      },
       enabled: publicMode
     }))
   });
+
+  const items = preItems.map((i) => i[0]);
 
   const forceShowPublicStatus = items.some((id) => getItemData(id)?.published !== item?.published);
   const isTemp = items.some((id) => getItemData(id)?.temp);

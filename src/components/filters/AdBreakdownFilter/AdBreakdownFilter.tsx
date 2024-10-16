@@ -5,28 +5,30 @@ import React, { useMemo, useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { Button, Dropdown, DropdownProps, classNames } from '#/packages/ui';
 import { Formula } from '#/src/components/Formula';
-import type { AdBreakdownSpecs, AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
+import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownFilterForm } from './AdBreakdownFilterForm';
 import { AdBreakdownFilterLabel } from './AdBreakdownFilterLabel';
 
 export interface AdBreakdownFilterProps extends Omit<DropdownProps, 'children'> {
   disabled?: boolean;
-  adsAccount?: AdsAccount;
+  adsAccounts?: AdsAccount[];
   value?: AdBreakdownSpecsFilter;
   contentItemId: string;
   onChange: (value?: AdBreakdownSpecsFilter) => void;
 }
 
 export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = (props) => {
-  const { adsAccount, disabled, value, onChange, buttonClassName, contentItemId, ...rest } = props;
+  const { adsAccounts, disabled, value, onChange, buttonClassName, contentItemId, ...rest } = props;
   const appliedFilters = value?.conditions?.length || 0;
+
+  const adsAccountIds = useMemo(() => adsAccounts?.map((acc) => acc.id), [adsAccounts]);
 
   const [isOpen, setIsOpen] = useState(false);
   const [isSubOpen, setIsSubOpen] = useState(false);
 
   const selectedLabel = useMemo(
-    () => <AdBreakdownFilterLabel adsAccount={adsAccount} value={value} />,
-    [adsAccount, value]
+    () => <AdBreakdownFilterLabel adsAccounts={adsAccounts} value={value} />,
+    [adsAccounts, value]
   );
   const withResetBtn = appliedFilters > 0 && !disabled;
 
@@ -62,7 +64,7 @@ export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = (props) => {
       >
         <AdBreakdownFilterForm
           value={value}
-          adsAccountId={adsAccount?.id}
+          adsAccountsIds={adsAccountIds}
           isOpen={isOpen}
           setIsOpen={setIsOpen}
           setIsSubOpen={setIsSubOpen}

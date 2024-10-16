@@ -10,6 +10,7 @@ module.exports = {
   },
   images: {
     remotePatterns: [
+      { protocol: 'https', hostname: '**.googleusercontent.com', port: '' },
       { protocol: 'https', hostname: '**.superads.ai', port: '' },
       { protocol: 'https', hostname: 'superads-etl-prod.s3-accelerate.amazonaws.com', port: '' }
     ]

@@ -2,7 +2,7 @@ import { ArrowTopRightOnSquareIcon } from '@heroicons/react/24/outline';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-aria-components';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
-import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFields';
+import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { FieldRenderFormat, ModelField } from '#/packages/model-field/types/ModelField';
 import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
 import { Button, Skeleton, classNames } from '#/packages/ui';
@@ -157,7 +157,7 @@ const ItemValue: React.FC<{
         target={'_blank'}
         href={value}
         className={classNames(
-          'text-sm font-medium text-primary-7 group-hover:text-primary-7 after:absolute after:inset-0 leading-5 mt-0.5',
+          'text-sm font-medium text-gray-800 group-hover:text-primary-9 after:absolute after:inset-0 leading-5 mt-0.5',
           truncate ? 'truncate' : ''
         )}
       >

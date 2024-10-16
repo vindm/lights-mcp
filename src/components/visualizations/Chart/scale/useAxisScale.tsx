@@ -1,7 +1,7 @@
 import { TickFormatter } from '@visx/axis';
 import { scaleLinear, scaleLog } from '@visx/scale';
 import { useCallback, useContext, useMemo } from 'react';
-import { useModelFields } from '#/packages/model-field/hooks/useModelFields';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { FieldRenderFormat } from '#/packages/model-field/types/ModelField';
 import { formatValueShort } from '#/packages/model-field/utils/format/formatValueShort';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
@@ -18,8 +18,8 @@ export const useAxisScale = (props: {
   height: number;
 }) => {
   const { relative, height, scale: initialScale, scaleType, key } = props;
-  const { adsAccountId, currency } = useContext(ChartContext);
-  const { modelFieldsMap } = useModelFields(adsAccountId);
+  const { adsAccountIds, currency } = useContext(ChartContext);
+  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
   const scale: AnyYScale = useMemo(
     () =>

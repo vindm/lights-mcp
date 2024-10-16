@@ -13,15 +13,17 @@ export const InsightsSection = (props) => {
     expanded,
     setExpanded,
     children,
+    counter,
     ...rest
   } = props;
 
   return (
     <div className={'flex flex-col'}>
       <header
-        className={
-          'group relative z-10 sticky top-0 py-3 bg-white flex flex-1 w-full flex-wrap items-center justify-between gap-x-2 cursor-pointer'
-        }
+        className={classNames(
+          'group relative z-10 sticky top-0 pt-3 bg-white flex flex-1 w-full flex-wrap items-center justify-between gap-x-2 cursor-pointer',
+          expanded ? 'pb-2' : 'pb-3'
+        )}
         onClick={() => setExpanded((prev) => (prev === id ? null : id))}
       >
         <Skeleton active={loading}>

@@ -83,7 +83,9 @@ export function DimensionValueDefinition(props) {
           <AddRuleButton
             onClick={() => {
               append({
-                adAccountId: rules[rules.length - 1]?.adAccountId || workspace?.adsAccount?.[0]?.id
+                adsAccountIds: rules[rules.length - 1]?.adsAccountIds || [
+                  workspace?.adsAccount?.[0]?.id
+                ]
               });
             }}
           />

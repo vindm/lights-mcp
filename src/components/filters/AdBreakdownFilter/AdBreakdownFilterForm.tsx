@@ -1,5 +1,5 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import { FieldErrors } from 'react-hook-form';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { Button } from '#/packages/ui';
@@ -9,14 +9,14 @@ import { useAdBreakdownFilters } from './useAdBreakdownFilters';
 
 export const AdBreakdownFilterForm: React.FC<{
   value?: AdBreakdownSpecsFilter;
-  adsAccountId?: AdsAccount['adsAccountId'];
+  adsAccountsIds?: AdsAccount['id'][];
   isOpen: boolean;
   contentItemId: string;
   setIsOpen: (isOpen: boolean) => void;
   setIsSubOpen: (isOpen: boolean) => void;
   onChange: (value: AdBreakdownSpecsFilter) => void;
 }> = (props) => {
-  const { value, adsAccountId, isOpen, setIsOpen, setIsSubOpen, onChange, contentItemId } = props;
+  const { value, adsAccountsIds, isOpen, setIsOpen, setIsSubOpen, onChange, contentItemId } = props;
 
   const {
     isValid,
@@ -30,7 +30,7 @@ export const AdBreakdownFilterForm: React.FC<{
     applyChanges,
     errors
   } = useAdBreakdownFilters({
-    adsAccountId,
+    adsAccountsIds,
     value,
     onChange: useCallback(
       (value) => {
@@ -62,7 +62,7 @@ export const AdBreakdownFilterForm: React.FC<{
               value={it.propertyName}
               watch={watch}
               control={control}
-              adsAccountId={adsAccountId}
+              adsAccountIds={adsAccountsIds}
               contentItemId={contentItemId}
               removeCondition={removeCondition}
               onSubOpenChange={setIsSubOpen}

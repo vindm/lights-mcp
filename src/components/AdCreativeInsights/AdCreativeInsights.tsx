@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { ModelFieldGroupName } from '#/packages/model-field/types/ModelField';
 import { AdDetails } from '#/src/components/AdCreativeInsights/AdDetails';
 import { AdMetrics } from '#/src/components/AdCreativeInsights/AdMetrics';
@@ -7,12 +8,13 @@ import type { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
 
 export const AdCreativeInsights: React.FC<{
   ad?: AdCreative;
+  adsAccount?: AdsAccount;
   asset?: AdCreativeAsset;
   model: AdBreakdownModel;
   disabled?: boolean;
   isLoading?: boolean;
 }> = (props) => {
-  const { ad, asset, model, disabled } = props;
+  const { ad, adsAccount, asset, model, disabled } = props;
 
   const ref = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(ModelFieldGroupName.CHANNEL_DIMENSION);
@@ -26,6 +28,7 @@ export const AdCreativeInsights: React.FC<{
       <Section title={'Dimensions'}>
         <AdDetails
           ad={ad}
+          adsAccount={adsAccount}
           asset={asset}
           model={model}
           disabled={disabled}

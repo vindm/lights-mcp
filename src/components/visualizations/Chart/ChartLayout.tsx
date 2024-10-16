@@ -1,19 +1,21 @@
 'use client';
 import React, { useEffect, useMemo, useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { ContentItem, ContentItemPublicKey } from '#/packages/content-item';
 import { LoaderOverlay, Skeleton, classNames } from '#/packages/ui';
-import { useWorkspaceAdsAccount } from '#/packages/workspace/hooks/useWorkspaceAdsAccount';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartLayoutSettingButtons } from '#/src/components/visualizations/Chart/ChartLayoutSettingButtons';
 import { ChartLayoutSettings } from '#/src/components/visualizations/Chart/ChartLayoutSettings';
 import { ChartNotReady } from '#/src/components/visualizations/Chart/ChartNotReady';
 import { SideScreen } from '#/src/components/visualizations/Chart/types';
 import { ColorScale } from '#/src/components/visualizations/utils';
+import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import type { ChartType } from '#/src/types/ChartType';
 import { Failed, FilteredOut, NoColumnsSelected, NoRowsSelected } from './EmptyChart';
 
 export interface ChartLayoutProps extends React.ComponentProps<'div'> {
+  id: ContentItem['id'] | ContentItemPublicKey;
   width?: number;
   height?: number;
   size?: 'sm' | 'md' | 'lg';
@@ -32,7 +34,7 @@ export interface ChartLayoutProps extends React.ComponentProps<'div'> {
   isDataSyncCompleted?: boolean;
   dataSyncPercentage?: number;
   isInitialLoading?: boolean;
-  adsAccountId?: AdsAccount['id'];
+  adsAccountIds?: AdsAccount['id'][];
   columnColorScale?: ColorScale;
   rowColorScale?: ColorScale;
   setChartType?: (chart: ChartType) => void;
@@ -47,7 +49,8 @@ export interface ChartLayoutProps extends React.ComponentProps<'div'> {
 
 export const ChartLayout: React.FC<ChartLayoutProps> = (props) => {
   const {
-    adsAccountId,
+    id,
+    adsAccountIds,
     settingsModel,
     settingsComponent,
     chartOptions,
@@ -70,7 +73,7 @@ export const ChartLayout: React.FC<ChartLayoutProps> = (props) => {
     isDataEmpty,
     isDataSyncCompleted,
     dataSyncPercentage,
-    isInitialLoading = !(width > 0),
+    isInitialLoading = !(width && width > 0),
     disableScales,
     disableUI = disableScales,
     isWidget = false,
@@ -83,7 +86,7 @@ export const ChartLayout: React.FC<ChartLayoutProps> = (props) => {
 
   const [view, setView] = useState<SideScreen | null>(null);
 
-  const adsAccount = useWorkspaceAdsAccount(adsAccountId);
+  const adsAccounts = useModelAdsAccounts(id, adsAccountIds);
 
   const noRows =
     selectedChartType &&
@@ -111,23 +114,25 @@ export const ChartLayout: React.FC<ChartLayoutProps> = (props) => {
   const [disableToolTip, setDisableToolTip] = useState(isStatic);
   const contextValue = useMemo(
     () => ({
+      id,
       size,
       isStatic,
       isWidget,
-      adsAccountId,
+      adsAccountIds,
       disableScales,
-      currency: adsAccount?.currency,
+      currency: adsAccounts?.[0]?.currency,
       selectedChartType,
       disableToolTip,
       setDisableToolTip
     }),
     [
+      id,
       size,
       isStatic,
       isWidget,
       disableScales,
-      adsAccountId,
-      adsAccount?.currency,
+      adsAccountIds,
+      adsAccounts,
       selectedChartType,
       disableToolTip,
       setDisableToolTip
@@ -158,7 +163,7 @@ export const ChartLayout: React.FC<ChartLayoutProps> = (props) => {
             className={classNames('relative', className)}
             style={{
               height: height ? `${height}px` : 'auto',
-              width: width > 0 ? `${width}px` : '100%',
+              width: width && width > 0 ? `${width}px` : '100%',
               ...style
             }}
           >
