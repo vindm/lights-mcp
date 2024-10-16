@@ -14,7 +14,7 @@ export const ReportPreview: React.FC<{
   model: AdBreakdownModel;
   selectedVisualization?: ChartType;
 }> = (props) => {
-  const { id, model, height = 76.636, selectedVisualization, size } = props;
+  const { id, model, height = 68.636, selectedVisualization, size } = props;
   const [selectedColumns] = useSelectedColumns({ model });
 
   return (
@@ -24,8 +24,8 @@ export const ReportPreview: React.FC<{
         selectedVisualization === ChartType.GALLERY
           ? 'p-2 pb-0'
           : [ChartType.BAR, ChartType.BAR_STACKED].includes(selectedVisualization)
-            ? 'px-1 pt-4'
-            : 'px-0 pt-4'
+            ? 'px-1'
+            : ''
       )}
     >
       <ParentSize>
@@ -34,7 +34,7 @@ export const ReportPreview: React.FC<{
             id={`${id}-${normalizeKey(model.modelData.config.breakdown)}`}
             model={model}
             width={width}
-            height={height}
+            height={height - (selectedVisualization === ChartType.GALLERY ? -16 : -24)}
             size={size}
             disableUI
             disableScales

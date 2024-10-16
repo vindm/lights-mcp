@@ -120,7 +120,7 @@ export const LineChartWrapper = React.memo(
         <LineChartLayout
           id={id}
           data={data}
-          keys={selectedRows || []}
+          keys={selectedRows || EMPTY_ARR}
           stacked={stacked}
           settingsModel={settingsModel}
           measurementOptions={measurementOptions}
@@ -146,3 +146,5 @@ export const LineChartWrapper = React.memo(
     );
   }
 );
+
+const EMPTY_ARR = [];

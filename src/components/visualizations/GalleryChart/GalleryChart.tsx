@@ -143,10 +143,10 @@ export const GalleryChart = (
         itemsPerRow={itemsPerRow}
       >
         {xKey &&
-          data?.map((item) =>
+          data?.map((item, i) =>
             item[xKey] ? (
               <GallerySnippet
-                key={item[xKey]}
+                key={`${item[xKey]}_${i}`}
                 item={item}
                 keys={keys}
                 xKey={xKey}

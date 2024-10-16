@@ -101,7 +101,6 @@ export const BarChartSeriesGroup: React.FC<
               loading={showPlaceholder}
               selected={selected}
               hasSelected={hasSelected}
-              focused={focusedBarStack === stack}
               focusedBarKey={focusedBarStack === stack ? focusedXAxisKey : null}
             />
           ))}

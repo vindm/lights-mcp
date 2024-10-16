@@ -49,7 +49,7 @@ export const CollectionPreview: React.FC<
                 className={classNames(styles.contentItem__preview, 'flex w-full overflow-hidden')}
               >
                 {item?.specs ? (
-                  <CollectionPreviewReport height={76.636 - 16} item={item} />
+                  <CollectionPreviewReport height={68.636 - 16} item={item} />
                 ) : (
                   <ViewColumnsIcon className={classNames('text-primary-2 h-8 m-auto')} />
                 )}

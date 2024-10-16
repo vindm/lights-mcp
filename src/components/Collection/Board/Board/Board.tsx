@@ -98,6 +98,7 @@ const BoardChunk: React.FC<{
             ref={ref}
             width={width || 0}
             height={height}
+            index={index}
             staticHeight={staticHeight}
             aria-label={props['aria-label'] || 'Grid list'}
             getItemData={getItemData}
