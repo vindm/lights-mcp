@@ -8,6 +8,7 @@ import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { findParentPath } from '#/packages/content-item/utils/orderContentItems';
 import { isFolderContentItem } from '#/packages/content-item/utils/type';
 import { Breadcrumb, BreadcrumbProps, Breadcrumbs, Dropdown, DropdownMenu } from '#/packages/ui';
+import { SuperAdsIcon, SuperAdsIconSvg } from '#/packages/ui/src/icons/SuperAdsIcon';
 import { Logo } from '#/src/components/Page/Logo/Logo';
 
 type ContentItemBreadcrumbType = Pick<ContentItem, 'id' | 'name' | 'isFolder'>;
@@ -138,14 +139,10 @@ export const ContentItemPublicBreadcrumbs: React.FC<{
   return (
     <Breadcrumbs>
       <Breadcrumb href={'/'}>
-        <Logo
-          className={'transition-all opacity-75 hover:opacity-100 -mt-1'}
-          logoClassName={'-translate-y-px'}
-          width={20}
-          withBeta={false}
-          withLink={false}
-          disableBy
-        />
+        <div className={'flex items-center gap-x-1'}>
+          <SuperAdsIcon size={'md'} />
+          <span>SuperAds</span>
+        </div>
       </Breadcrumb>
       {parentContentItem && parentContentItem.publicKey ? (
         <ContentItemBreadcrumb
