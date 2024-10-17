@@ -1,30 +1,26 @@
 import { usePathname } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect } from 'react';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { findParentPath } from '#/packages/content-item/utils/orderContentItems';
-import { isFolderContentItem } from '#/packages/content-item/utils/type';
+import { LayoutContext } from '../../Page/PageLayout/PageLayout';
 
 export const useOpenFolder = () => {
-  const { contentItems, sidebarContentItems } = useContentItems({});
-  const firstFolderId = sidebarContentItems?.find((it) => isFolderContentItem(it))?.id;
-  const [openedFolders, setOpenedFolders] = useState<Record<string, boolean>>(
-    firstFolderId
-      ? {
-          [firstFolderId]: true
-        }
-      : {}
-  );
+  const { openedFolders, setOpenedFolders } = useContext(LayoutContext);
+  const { contentItems } = useContentItems({});
 
   const pathname = usePathname();
 
-  const openFolder = useCallback((id?: string, forceOpen?: boolean) => {
-    if (id) {
-      setOpenedFolders((value) => {
-        return { ...value, [id]: forceOpen ?? !value[id] };
-      });
-    }
-  }, []);
+  const openFolder = useCallback(
+    (id?: string, forceOpen?: boolean) => {
+      if (id) {
+        setOpenedFolders((value) => {
+          return { ...value, [id]: forceOpen ?? !value[id] };
+        });
+      }
+    },
+    [setOpenedFolders]
+  );
 
   useEffect(() => {
     const match = pathname.match(/\/(report|board)\/([^/]+)/);

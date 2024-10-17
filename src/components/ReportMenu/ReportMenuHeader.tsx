@@ -1,85 +1,66 @@
 'use client';
-import { ChevronLeftIcon, PlusIcon } from '@heroicons/react/20/solid';
+
+import { PlusIcon } from '@heroicons/react/20/solid';
 import { ChartBarIcon, ViewColumnsIcon } from '@heroicons/react/24/outline';
 import { useRouter } from 'next/navigation';
-import React, { useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
+import { useBoardParentsDropMenu } from '#/packages/content-item/hooks/useBoardParentsDropMenu';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { useCreateContentItems } from '#/packages/content-item/hooks/useCreateContentItems';
 import { isFolderContentItem } from '#/packages/content-item/utils/type';
-import { Button, Dropdown, DropdownMenu } from '#/packages/ui';
+import { Dropdown, DropdownMenu } from '#/packages/ui';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 
-export const ReportMenuHeader: React.FC<{
-  openFolder: (id: string, forceOpen?: boolean) => void;
-}> = ({ openFolder }) => {
+enum DropdownItemGroupsId {
+  CREATE_REPORT = 'create-report',
+  CREATE_BOARD = 'create-board'
+}
+
+export const ReportMenuHeader: React.FC = () => {
   const [workspace] = useWorkspace();
-  const { contentItemsRootId, contentItems } = useContentItems({});
+  const { contentItemsRootId } = useContentItems({});
   const navigate = useRouter();
   const [dropOpened, setDropOpened] = useState(false);
-  const [creatingReport, setCreatingReport] = useState(false);
+  const currentKey = useRef<string>('');
+  const { setCreatingReport, creatingReport, boardParents, hiddenKeys } = useBoardParentsDropMenu({
+    defaultHiddenKeys: Object.values(DropdownItemGroupsId)
+  });
+
   const { createContentItem, isContentItemCreating } = useCreateContentItems({
     onCreated: (data) => {
       navigate.push(`/${isFolderContentItem(data) ? 'board' : 'report'}/${data.id}`);
+      setDropOpened(false);
     }
   });
 
-  const dropdownItemGroups = [
-    {
-      items: [
-        // {
-        //   id: 'create-report',
-        //   'data-testid': 'create-report-in-board-global',
-        //   icon: ChartBarIcon,
-        //   label: 'Create report',
-        //   onClick: () => {
-        //     setCreatingReport(true);
-        //   }
-        // },
-        {
-          id: 'create-board',
-          'data-testid': 'create-board-global',
-          icon: ViewColumnsIcon,
-          label: 'Create board',
-          onClick: () => {
-            createContentItem({ isFolder: true, parentId: contentItemsRootId });
-          }
-        }
-      ],
-      className: creatingReport ? 'hidden' : ''
-    },
-    {
-      header: (
-        <div className='flex items-center gap-1 -ml-2'>
-          <Button
-            size={'xs'}
-            color={'neutral'}
-            weight={'ghost'}
-            icon={ChevronLeftIcon}
-            className={'p-0 text-gray-500'}
-            noBorder
-            onClick={() => {
-              setCreatingReport(false);
-            }}
-          />
-          <span>Parent board</span>
-        </div>
-      ),
-      items: contentItems
-        .filter((it) => isFolderContentItem(it))
-        .sort((a, b) => (a?.updatedAt > b?.updatedAt ? -1 : 1))
-        .map((it) => {
-          return {
-            id: it.id,
-            label: <span className='max-w-40 truncate px-3'>{it.name || 'Untitled'}</span>,
+  const dropdownItemGroups = useMemo(
+    () => [
+      {
+        items: [
+          {
+            id: DropdownItemGroupsId.CREATE_REPORT,
+            'data-testid': 'create-report-in-board-global',
+            icon: ChartBarIcon,
+            label: 'Create report',
             onClick: () => {
-              openFolder(it.id, true);
-              createContentItem({ isFolder: false, parentId: it.id });
+              setCreatingReport(true);
             }
-          };
-        }),
-      className: !creatingReport ? 'hidden' : ''
-    }
-  ];
+          },
+          {
+            id: DropdownItemGroupsId.CREATE_BOARD,
+            'data-testid': 'create-board-global',
+            icon: ViewColumnsIcon,
+            label: 'Create board',
+            onClick: () => {
+              createContentItem({ isFolder: true, parentId: contentItemsRootId });
+            }
+          }
+        ]
+      },
+      boardParents
+    ],
+    [boardParents]
+  );
 
   return (
     <div className='flex items-center justify-between sticky top-0 left-0 bg-neutral-1 z-20 group'>
@@ -89,7 +70,6 @@ export const ReportMenuHeader: React.FC<{
         type={'menu'}
         color={'neutral'}
         weight={'ghost'}
-        open={dropOpened}
         isLoading={isContentItemCreating}
         disabled={!(workspace?.adsAccount?.length && workspace?.adsAccount?.length > 0)}
         icon={PlusIcon}
@@ -102,15 +82,29 @@ export const ReportMenuHeader: React.FC<{
           !(workspace?.adsAccount?.length && workspace?.adsAccount?.length > 0) &&
           `Connect your ad accounts first`
         }
+        open={dropOpened}
         onOpenChange={(open) => {
-          if (!open) {
+          if (open && creatingReport) {
             setCreatingReport(false);
           }
 
-          setDropOpened(open);
+          if (currentKey.current === DropdownItemGroupsId.CREATE_REPORT) {
+            setDropOpened(true);
+            currentKey.current = '';
+          } else {
+            setDropOpened(open);
+          }
         }}
+        controlled
       >
-        <DropdownMenu groups={dropdownItemGroups} />
+        <DropdownMenu
+          selectedKeys={[]}
+          hiddenKeys={hiddenKeys}
+          groups={dropdownItemGroups}
+          onAction={(key) => {
+            currentKey.current = key.toString();
+          }}
+        />
       </Dropdown>
     </div>
   );
