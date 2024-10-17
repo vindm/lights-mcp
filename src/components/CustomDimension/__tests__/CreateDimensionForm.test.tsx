@@ -59,8 +59,10 @@ describe('CreateDimensionForm', () => {
     jest.clearAllMocks();
   });
 
-  it('should render the form with default values', () => {
-    render(<CreateDimensionForm dimensions={[]} />);
+  it('should render the form with default values', async () => {
+    await act(async () => {
+      render(<CreateDimensionForm dimensions={[]} />);
+    });
 
     expect(screen.getByLabelText(nameLabelText)).toBeInTheDocument();
     expect(screen.getByLabelText(descriptionLabelText)).toBeInTheDocument();

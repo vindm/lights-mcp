@@ -248,7 +248,7 @@ const SeriesTick = React.memo(
         ) : null}
 
         <g
-          transformOrigin={isVertical ? `${0} ${labelY}` : ''}
+          transform-origin={isVertical ? `${0} ${labelY}` : ''}
           className={classNames(
             isVertical ? '-rotate-[45deg] bars-group-trigger' : '',
             openData ? 'cursor-pointer' : ''

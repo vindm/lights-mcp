@@ -15,7 +15,6 @@ interface StackedBarsProps extends React.ComponentProps<'g'> {
   loading?: boolean;
   bars: Bar[];
   className?: string;
-  focused?: boolean;
   selected?: boolean;
   hasSelected?: boolean;
   focusedBarKey?: string;

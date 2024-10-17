@@ -87,29 +87,27 @@ describe('ReportVisualizations', () => {
     expect(screen.getByTestId('ad-breakdown-table')).toBeInTheDocument();
   });
 
-  const chartTypes: Partial<Record<ChartType, string>> = {
-    [ChartType.BAR]: 'chart-bar-chart',
-    [ChartType.BAR_STACKED]: 'chart-stacked-bar-chart',
-    [ChartType.LINE]: 'chart-line-chart',
-    [ChartType.LINE_STACKED]: 'chart-stacked-line-chart',
-    [ChartType.GALLERY]: 'chart-gallery-chart'
-  };
+  const chartTypes: [ChartType, string][] = [
+    [ChartType.BAR, 'chart-bar-chart'],
+    [ChartType.BAR_STACKED, 'chart-stacked-bar-chart'],
+    [ChartType.LINE, 'chart-line-chart'],
+    [ChartType.LINE_STACKED, 'chart-stacked-line-chart'],
+    [ChartType.GALLERY, 'chart-gallery-chart']
+  ];
 
-  Object.keys(chartTypes).forEach((type) => {
-    test(`renders ${type} correctly`, () => {
-      const modelWithType = {
-        ...(mock.adBreakdownModel(true) as AdBreakdownModel),
-        modelData: {
-          ...(mock.adBreakdownModel(true) as AdBreakdownModel).modelData,
-          config: {
-            ...(mock.adBreakdownModel(true) as AdBreakdownModel).modelData.config,
-            selectedVisualization: type as ChartType
-          }
+  test.each(chartTypes)('renders %s correctly', (chartType, testId) => {
+    const modelWithType = {
+      ...(mock.adBreakdownModel(true) as AdBreakdownModel),
+      modelData: {
+        ...(mock.adBreakdownModel(true) as AdBreakdownModel).modelData,
+        config: {
+          ...(mock.adBreakdownModel(true) as AdBreakdownModel).modelData.config,
+          selectedVisualization: chartType
         }
-      };
+      }
+    };
 
-      render(<TestComponent model={modelWithType} />);
-      expect(screen.getByTestId((chartTypes as unknown as any)[type])).toBeInTheDocument();
-    });
+    render(<TestComponent model={modelWithType} />);
+    expect(screen.getByTestId(testId)).toBeInTheDocument();
   });
 });
