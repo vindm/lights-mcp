@@ -45,12 +45,9 @@ export const ReportDescription: React.FC<{
       <Skeleton active={!isInit}>
         {isInit && (
           <ContentItemDescription className={'truncate inline'}>
-            {report?.description ? (
-              <span
-                className={'inline-block'}
-                dangerouslySetInnerHTML={{ __html: report?.description || '' }}
-              />
-            ) : null}
+            {report?.description
+              ? report?.description.replace(/<\/?[^>]+(>|$)/g, '').replace(/\n/g, '') || ''
+              : null}
             {report?.description && serializedConfig ? ' — ' : ''}
             {serializedConfig}
           </ContentItemDescription>

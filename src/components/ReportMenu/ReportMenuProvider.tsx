@@ -10,6 +10,7 @@ type ActionAndContentItemType = {
   id: string;
   isFolder: boolean;
   action: 'rename' | 'delete' | 'duplicate' | 'move';
+  description?: string;
 };
 
 type ReportsMenuContextType = {

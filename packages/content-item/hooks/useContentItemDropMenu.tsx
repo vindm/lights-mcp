@@ -13,23 +13,16 @@ import { useDuplicateContentItemMutation } from '#/packages/content-item/queries
 import { isFolderContentItem } from '#/packages/content-item/utils/type';
 import { IMenuItemsGroup } from '#/packages/ui';
 import { useReportsMenuContext } from '#/src/components/ReportMenu/ReportMenuProvider';
+import { useCreateContentItems } from './useCreateContentItems';
 
 export const useContentItemDropMenu = ({
   isFolder,
   id,
-  name,
-  createContentItem
+  name
 }: {
   isFolder: boolean;
   id: string;
   name: string;
-  createContentItem: ({
-    isFolder,
-    parentId
-  }: {
-    isFolder: boolean;
-    parentId: string;
-  }) => Promise<void>;
 }) => {
   const isAdmin = useFlag('superads.is-admin');
   const navigate = useRouter();
@@ -42,6 +35,12 @@ export const useContentItemDropMenu = ({
         );
       }
     });
+
+  const { createContentItem, isContentItemCreating } = useCreateContentItems({
+    onCreated: (data) => {
+      navigate.push(`/${isFolderContentItem(data) ? 'board' : 'report'}/${data.id}`);
+    }
+  });
 
   const items = useMemo(() => {
     return [
@@ -126,6 +125,7 @@ export const useContentItemDropMenu = ({
 
   return {
     items,
-    isDuplicating
+    isDuplicating,
+    isContentItemCreating
   };
 };

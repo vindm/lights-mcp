@@ -1,8 +1,5 @@
 import { EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { useCreateContentItems } from '#/packages/content-item/hooks/useCreateContentItems';
-import { isFolderContentItem } from '#/packages/content-item/utils/type';
 import { Dropdown, DropdownMenu } from '#/packages/ui';
 import { useContentItemDropMenu } from '../hooks/useContentItemDropMenu';
 
@@ -11,19 +8,16 @@ export const ActionsMenu: React.FC<{
   id: string;
   name: string;
 }> = ({ id, name, isFolder }) => {
-  const navigate = useRouter();
   const [dropOpened, setDropOpened] = useState(false);
-  const { createContentItem, isContentItemCreating } = useCreateContentItems({
-    onCreated: (data) => {
-      navigate.push(`/${isFolderContentItem(data) ? 'board' : 'report'}/${data.id}`);
-    }
-  });
 
-  const { items: dropdownItemGroups, isDuplicating } = useContentItemDropMenu({
+  const {
+    items: dropdownItemGroups,
+    isDuplicating,
+    isContentItemCreating
+  } = useContentItemDropMenu({
     id,
     name,
-    isFolder,
-    createContentItem
+    isFolder
   });
 
   return (

@@ -15,27 +15,38 @@ export const ContentItemNameInput: React.FC<{
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [value, setValue] = useState(contentItem?.name);
-  const [_, startTransition] = useTransition();
+  const isEditing = useRef(false);
 
   const debouncedUpdateName = useRef(
     debounce((newValue) => {
       analytics.track('contentItem.updateName', contentItem);
-      startTransition(() => {
-        updateReportInfo.mutate({ name: newValue });
-      });
+
+      updateReportInfo.mutate(
+        { name: newValue },
+        {
+          onSettled: () => {
+            isEditing.current = false;
+          }
+        }
+      );
     }, 500)
   ).current;
 
   const handleChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
+    isEditing.current = true;
     setValue(e.target.value);
   }, []);
 
   useEffect(() => {
-    if (value === contentItem?.name) {
-      return;
+    if (!isEditing.current && value !== contentItem?.name) {
+      setValue(contentItem?.name || '');
     }
+  }, [contentItem?.name]);
 
-    debouncedUpdateName(value);
+  useEffect(() => {
+    if (isEditing.current) {
+      debouncedUpdateName(value);
+    }
 
     return () => {
       debouncedUpdateName.cancel();

@@ -23,9 +23,7 @@ export const ContentItemMoveModal: React.FC<{ onClose: () => void }> = ({ onClos
   });
 
   const updateName = useUpdateContentItemNameAndIconMutation(id);
-  const contentType = isFolderContentItem(actionAndContentItem as ContentItem)
-    ? 'folder'
-    : 'report';
+  const contentType = isFolderContentItem(actionAndContentItem as ContentItem) ? 'board' : 'report';
 
   const formHandler = useCallback((form: FieldValues) => {
     return Promise.all([updateName.mutateAsync({ name: form.name })]).then(() => {

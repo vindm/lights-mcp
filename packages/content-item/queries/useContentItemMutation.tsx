@@ -29,23 +29,6 @@ export function useUpdateContentItemNameMutation(id: string | undefined) {
   });
 }
 
-export function useUpdateContentItemNameAndIconMutation(id: string | undefined) {
-  const queryClient = useQueryClient();
-  const workspaceId = useSessionWorkspaceId();
-
-  return useMutation<ContentItem, AxiosError, { name: string }, ItemMutateContext | null>({
-    mutationFn: (data) =>
-      id == null
-        ? Promise.reject('No report uuid')
-        : httpClient.post(`/content-item/${id}/name_icon`, data),
-    onMutate: (data) => onItemOptimisticMutate(id, data, { workspaceId, queryClient }),
-    onError: (_err, _newData, context) =>
-      onItemOptimisticMutateError(context, { workspaceId, queryClient }),
-    onSuccess: (contentItem) =>
-      onItemOptimisticMutateSuccess(id, contentItem, { workspaceId, queryClient })
-  });
-}
-
 export function useUpdateContentItemDescriptionMutation(id: string | undefined) {
   const queryClient = useQueryClient();
   const workspaceId = useSessionWorkspaceId();
@@ -74,7 +57,7 @@ export function useUpdateContentItemChildren() {
     {
       contentItemId: string | null;
       children: string[];
-      specs: any;
+      specs: AdBreakdownSpecs;
     },
     ItemMutateContext | null
   >({
@@ -116,7 +99,7 @@ export function useUpdateContentItemSpecsMutation(id: string | undefined) {
   const queryClient = useQueryClient();
   const workspaceId = useSessionWorkspaceId();
 
-  return useMutation<ContentItem, AxiosError, Pick<AdBreakdownSpecs, 'rows'>>({
+  return useMutation<ContentItem, AxiosError, AdBreakdownSpecs>({
     mutationKey: getUpdateContentItemSpecsMutationQueryKey(id),
     mutationFn: (specs) =>
       id == null

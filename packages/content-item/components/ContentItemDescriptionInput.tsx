@@ -1,7 +1,5 @@
-'use client';
-
 import debounce from 'lodash/debounce';
-import React, { useCallback, useEffect, useRef, useState, useTransition } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import ContentEditable, { ContentEditableEvent } from 'react-contenteditable';
 import { useAnalytics } from '#/packages/analytics';
 import { useUpdateContentItemDescriptionMutation } from '#/packages/content-item/queries/useContentItemMutation';
@@ -14,32 +12,39 @@ export const ContentItemDescriptionInput: React.FC<{ contentItem?: ContentItem }
   const updateDescription = useUpdateContentItemDescriptionMutation(contentItem?.id);
 
   const [value, setValue] = useState(contentItem?.description || '');
-  const [_, startTransition] = useTransition();
+  const isEditing = useRef(false);
 
   const debouncedUpdateDescription = useRef(
     debounce((newValue) => {
       analytics.track('contentItem.updateDescription', contentItem);
-      startTransition(() => {
-        updateDescription.mutate(newValue);
+      updateDescription.mutate(newValue, {
+        onSettled: () => {
+          isEditing.current = false;
+        }
       });
     }, 500)
   ).current;
 
   const handleChange = useCallback((e: ContentEditableEvent) => {
+    isEditing.current = true;
     setValue(e.target.value);
   }, []);
 
   useEffect(() => {
-    if (value === contentItem?.description) {
-      return;
+    if (!isEditing.current && value !== contentItem?.description) {
+      setValue(contentItem?.description || '');
     }
+  }, [contentItem?.description]);
 
-    debouncedUpdateDescription(value);
+  useEffect(() => {
+    if (isEditing.current) {
+      debouncedUpdateDescription(value);
+    }
 
     return () => {
       debouncedUpdateDescription.cancel();
     };
-  }, [contentItem?.description, value, debouncedUpdateDescription]);
+  }, [value, debouncedUpdateDescription]);
 
   return (
     <ContentEditable
