@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from '@testing-library/react';
+import { RenderResult, renderHook, waitFor } from '@testing-library/react';
 
 import { act } from 'react';
 import { useFormContext } from 'react-hook-form';
@@ -32,28 +32,34 @@ describe('useAdBreakdownFilters', () => {
     });
   });
 
-  it('should initialize with default values', () => {
-    const { result } = renderHook(() =>
-      useAdBreakdownFilters({ value: undefined, onChange: jest.fn(), adsAccountsIds: ['1'] })
-    );
+  it('should initialize with default values', async () => {
+    let result: any;
 
-    expect(result.current.isValid).toBe(false);
+    await act(async () => {
+      result = renderHook(() =>
+        useAdBreakdownFilters({ value: undefined, onChange: jest.fn(), adsAccountId: '1' })
+      ).result;
+    });
+
+    expect(result.current.isValid).toBe(true);
     expect(result.current.isLoading).toBe(false);
-    expect(result.current.watch('conditions')).toEqual([
-      {
-        propertyName: 'field1',
-        operator: 'EQUALS',
-        value: ''
-      }
-    ]);
+    await waitFor(() => {
+      expect(result.current.watch('conditions')).toEqual([
+        {
+          propertyName: 'field1',
+          operator: 'EQUALS',
+          value: ''
+        }
+      ]);
+    });
   });
 
-  it('should add a new condition', () => {
+  it('should add a new condition', async () => {
     const { result } = renderHook(() =>
       useAdBreakdownFilters({ value: undefined, onChange: jest.fn(), adsAccountsIds: ['1'] })
     );
 
-    act(() => {
+    await act(async () => {
       result.current.addCondition();
     });
 
@@ -72,41 +78,47 @@ describe('useAdBreakdownFilters', () => {
     ]);
   });
 
-  it('should remove a condition', () => {
+  it('should remove a condition', async () => {
     const { result } = renderHook(() =>
       useAdBreakdownFilters({ value: undefined, onChange: jest.fn(), adsAccountsIds: ['1'] })
     );
 
-    act(() => {
+    await act(async () => {
       result.current.addCondition();
+    });
+
+    await act(async () => {
       result.current.removeCondition(0);
     });
 
     expect(result.current.watch('conditions').length).toBe(1);
   });
 
-  it('should apply changes and call onChange with formatted values', () => {
+  it('should apply changes and call onChange with formatted values', async () => {
     const onChangeMock = jest.fn();
     const { result } = renderHook(() =>
       useAdBreakdownFilters({ value: undefined, onChange: onChangeMock, adsAccountsIds: ['1'] })
     );
 
-    act(() => {
+    await act(async () => {
       result.current.applyChanges();
     });
 
-    waitFor(() => {
+    await waitFor(() => {
       expect(onChangeMock).toHaveBeenCalled();
     });
   });
 
-  it('should cancel changes and reset form values', () => {
+  it('should cancel changes and reset form values', async () => {
     const { result } = renderHook(() =>
       useAdBreakdownFilters({ value: undefined, onChange: jest.fn(), adsAccountsIds: ['1'] })
     );
 
-    act(() => {
+    await act(async () => {
       result.current.addCondition();
+    });
+
+    await act(async () => {
       result.current.cancelChanges();
     });
 

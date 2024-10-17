@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from '@testing-library/react';
+import { renderHook } from '@testing-library/react';
 import { act } from 'react';
 import { useCopyToClipboard, useCopyToClipboardProps } from '../useCopyToClipboard';
 
@@ -26,19 +26,23 @@ describe('useCopyToClipboard', () => {
     success: false
   };
 
-  it('calls copyToClipboard with text provided on creation when copy is called without a parameter', () => {
+  it('calls copyToClipboard with text provided on creation when copy is called without a parameter', async () => {
     const { result } = renderHook(() => useCopyToClipboard(props));
 
-    result.current.copy();
+    await act(async () => {
+      await result.current.copy();
+    });
     expect(mock).toHaveBeenCalledWith(props.text);
   });
 
-  it('calls copyToClipboard with a text provided as a copy parameter', () => {
+  it('calls copyToClipboard with a text provided as a copy parameter', async () => {
     const { result } = renderHook(() => useCopyToClipboard(props));
 
     const textToBeCopied = 'new one!';
 
-    result.current.copy(textToBeCopied);
+    await act(async () => {
+      await result.current.copy(textToBeCopied);
+    });
     expect(mock).toHaveBeenCalledWith(textToBeCopied);
   });
 
