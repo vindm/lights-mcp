@@ -64,6 +64,8 @@ export class BaseSteps {
   async forceClickOnXPATHLocator(stringLocator: string) {
     await BaseSteps.waitForMiliseconds(500);
     Logger.log(`Force clicking on locator '${stringLocator}'`);
+    await this.page.waitForSelector(stringLocator);
+    await BaseSteps.waitForMiliseconds(1000);
     await this.page.evaluate((xpath) => {
       const result = document.evaluate(
         xpath,

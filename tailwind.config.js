@@ -22,81 +22,80 @@ module.exports = {
       serif: [...defaultTheme.fontFamily.serif],
       mono: [...defaultTheme.fontFamily.mono]
     },
-    colors: {
-      ...colors,
-      transparent: 'transparent',
-      loader: '#e5e5e5',
-      gray: {
-        ...colors.gray,
-        50: 'rgb(252, 252, 252)',
-        450: '#848688',
-        550: '#646464',
-        750: '#333333',
-        770: '#323232'
-      },
-
-      primary: {
-        1: '#f1f0fe',
-        2: '#d3d3f1',
-        3: '#bbbbec',
-        4: '#4f4fc8',
-        5: '#766AF0',
-        6: '#282880',
-        7: '#1b1b55',
-        8: '#161644'
-      },
-      'primary-light': {
-        1: '#deffe7',
-        2: '#beffce',
-        3: '#9dffb6',
-        4: '#5cff85',
-        5: '#05ff44',
-        6: '#00ae2c',
-        7: '#005716'
-      },
-      secondary: {
-        1: '#e8ecf0',
-        2: '#d9dde1',
-        3: '#a5adb6',
-        4: '#818b95',
-        5: '#6c7883',
-        6: '#374757',
-        7: '#0f2133'
-      },
-
-      neutral: {
-        1: '#FCF9EF',
-        2: '#EFECE3',
-        3: '#E3E0D7',
-        4: '#D7D5CC',
-        5: '#CCCAC2',
-        6: '#D9D9D9'
-      },
-
-      callout: {
-        1: '#FFFCF1',
-        2: '#E9DDB2',
-        3: '#CBC19B',
-        4: '#ffc71f',
-        5: '#d6ae25',
-        6: '#99882e',
-        7: '#594f1b',
-        8: '#c85f00'
-      },
-
-      accent: {
-        1: '#FB523D',
-        2: '#78DDE4',
-        3: '#FB73BB',
-        4: '#89CE75',
-        5: '#FED700',
-        6: '#FF9494',
-        7: '#367323',
-        8: '#FF7900',
-        9: '#76C5E7'
-      }
-    },
     extend: {
+      colors: {
+        transparent: 'transparent',
+        loader: '#e5e5e5',
+        gray: {
+          ...colors.gray,
+          50: 'rgb(252, 252, 252)',
+          450: '#848688',
+          550: '#646464',
+          750: '#333333',
+          770: '#323232'
+        },
+
+        primary: {
+          1: '#f1f0fe',
+          2: '#d3d3f1',
+          3: '#bbbbec',
+          4: '#4f4fc8',
+          5: '#766AF0',
+          6: '#282880',
+          7: '#1b1b55',
+          8: '#161644'
+        },
+        'primary-light': {
+          1: '#deffe7',
+          2: '#beffce',
+          3: '#9dffb6',
+          4: '#5cff85',
+          5: '#05ff44',
+          6: '#00ae2c',
+          7: '#005716'
+        },
+        secondary: {
+          1: '#e8ecf0',
+          2: '#d9dde1',
+          3: '#a5adb6',
+          4: '#818b95',
+          5: '#6c7883',
+          6: '#374757',
+          7: '#0f2133'
+        },
+
+        neutral: {
+          1: '#FCF9EF',
+          2: '#EFECE3',
+          3: '#E3E0D7',
+          4: '#D7D5CC',
+          5: '#CCCAC2',
+          6: '#D9D9D9'
+        },
+
+        callout: {
+          1: '#FFFCF1',
+          2: '#E9DDB2',
+          3: '#CBC19B',
+          4: '#ffc71f',
+          5: '#d6ae25',
+          6: '#99882e',
+          7: '#594f1b',
+          8: '#c85f00'
+        },
+
+        accent: {
+          1: '#FB523D',
+          2: '#78DDE4',
+          3: '#FB73BB',
+          4: '#89CE75',
+          5: '#FED700',
+          6: '#FF9494',
+          7: '#367323',
+          8: '#FF7900',
+          9: '#76C5E7'
+        }
+      },
       keyframes: {
         float: {
           '0%': { transform: 'translateY(4px) rotate(1deg)' },
@@ -135,7 +134,6 @@ module.exports = {
     require('tailwindcss-react-aria-components'),
     require('tailwindcss-animate'),
     require('@thoughtbot/tailwindcss-aria-attributes'),
-    require('@tailwindcss/line-clamp'),
     plugin(({ matchUtilities, theme }) => {
       matchUtilities(
         {
