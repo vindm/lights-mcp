@@ -95,7 +95,7 @@ export const AutoCompleteStringValueControl: React.FC<
       : getAdBreakdownResultQueryKey(reportId, requestData, configHash);
   }, [reportId, publicMode, requestData]);
 
-  const { data, isFetching, fetchNextPage } = useAdBreakdownResultInfiniteScroll({
+  const { data, isLoading, isFetching, fetchNextPage } = useAdBreakdownResultInfiniteScroll({
     queryKey,
     queryFn: async ({ queryKey, signal, pageParam }) => {
       const payload = {
@@ -140,8 +140,7 @@ export const AutoCompleteStringValueControl: React.FC<
       buttonProps={{
         ['data-testid']: 'select-filter-value-dropdown'
       }}
-      dropdownMenuClassName='max-w-[300px]'
-      isLoading={isFetching}
+      dropdownMenuClassName='w-[300px]'
       multiple={isMultiple}
       withSearch
       searchPlaceholder={`Search value`}
@@ -157,11 +156,11 @@ export const AutoCompleteStringValueControl: React.FC<
       }}
       value={value}
       onFilterChange={debounceFilterOnChange}
-      emptyList={isFetching ? '' : 'No results found'}
+      emptyList={isLoading ? '' : 'No results found'}
       loadMore={fetchNextPage}
       optionsFooter={
         isFetching ? (
-          <div className='pb-4'>
+          <div className='pb-4 w-[300px]'>
             <Spinner />
           </div>
         ) : undefined
