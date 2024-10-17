@@ -35,7 +35,7 @@ export const MenuContentItems: React.FC = () => {
       data-userflow-id='sidebar-reports'
     >
       <div className={'flex flex-col'}>
-        <ReportMenuHeader openFolder={openFolder} />
+        <ReportMenuHeader />
         <ReportGridList
           displayTopShadow={displayTopShadow}
           openedFolders={openedFolders}

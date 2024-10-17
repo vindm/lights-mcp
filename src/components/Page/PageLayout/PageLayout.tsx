@@ -1,6 +1,8 @@
 'use client';
 import { useSearchParams } from 'next/navigation';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Dispatch, createContext, useEffect, useMemo, useState } from 'react';
+import { isFolderContentItem } from '#/packages/content-item';
+import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { ResizeHandler, useResizableElement } from '#/packages/ui';
 import { useWorkspaceListener } from '#/packages/workspace/hooks/useWorkspaceListener';
 import { MobileHeader } from '#/src/components/Page/PageLayout/MobileHeader';
@@ -17,11 +19,13 @@ interface PageLayoutProps {
   mobileSidebar?: React.ReactNode;
 }
 
-export const LayoutContext = React.createContext<{
-  sidebarWidth: number;
+export const LayoutContext = createContext<{
+  sidebarWidth?: number;
   sidebarOpen?: boolean;
   setSidebarOpen(sidebarOpen: boolean): void;
   toggleScroll(enabled: boolean): void;
+  openedFolders: Record<string, boolean>;
+  setOpenedFolders: Dispatch<React.SetStateAction<Record<string, boolean>>>;
 }>(null);
 
 const toggleScroll = (enabled: boolean) => {
@@ -34,6 +38,15 @@ const toggleScroll = (enabled: boolean) => {
 
 export default function PageLayout(props: PageLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { sidebarContentItems } = useContentItems({});
+  const firstFolderId = sidebarContentItems?.find((it) => isFolderContentItem(it))?.id;
+  const [openedFolders, setOpenedFolders] = useState<Record<string, boolean>>(
+    firstFolderId
+      ? {
+          [firstFolderId]: true
+        }
+      : {}
+  );
 
   const searchParams = useSearchParams();
   const fromParam = searchParams.get('from') || '/';
@@ -65,9 +78,11 @@ export default function PageLayout(props: PageLayoutProps) {
       toggleScroll,
       sidebarWidth: width,
       sidebarOpen,
-      setSidebarOpen
+      setSidebarOpen,
+      openedFolders,
+      setOpenedFolders
     }),
-    [width, sidebarOpen, setSidebarOpen]
+    [width, sidebarOpen, openedFolders]
   );
 
   useEffect(() => {
