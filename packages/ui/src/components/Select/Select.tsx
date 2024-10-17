@@ -114,7 +114,7 @@ export const Select: React.FC<
       type={'menu'}
       size={'xs'}
       color={'tertiary'}
-      className={'!max-h-[55vh]'}
+      className={'!max-h-[55vh] overflow-x-hidden'}
       label={
         typeof label === 'function' ? (
           label(selectedProperties, { open })

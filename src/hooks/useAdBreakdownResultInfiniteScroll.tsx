@@ -43,14 +43,22 @@ export const useAdBreakdownResultInfiniteScroll = (
       : undefined;
   };
 
-  const { data, error, fetchNextPage, hasNextPage, isFetching, isFetchingNextPage, status } =
-    useInfiniteQuery({
-      queryKey,
-      queryFn,
-      // @ts-expect-error number is not never
-      initialPageParam,
-      getNextPageParam: handleGetNextPageParam
-    });
+  const {
+    data,
+    error,
+    fetchNextPage,
+    hasNextPage,
+    isFetching,
+    isLoading,
+    isFetchingNextPage,
+    status
+  } = useInfiniteQuery({
+    queryKey,
+    queryFn,
+    // @ts-expect-error number is not never
+    initialPageParam,
+    getNextPageParam: handleGetNextPageParam
+  });
 
   return {
     data,
@@ -58,6 +66,7 @@ export const useAdBreakdownResultInfiniteScroll = (
     fetchNextPage,
     hasNextPage,
     isFetching,
+    isLoading,
     isFetchingNextPage,
     status,
     paginationMeta,
