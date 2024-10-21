@@ -24,7 +24,7 @@ describe('ReportAccountInfo', () => {
   });
 
   it('should not render when account session is active', () => {
-    render(<ReportAccountInfo adsAccountId={mockAdAccountsData[0].id} />);
+    render(<ReportAccountInfo adsAccountIds={[mockAdAccountsData[0].id]} />);
     expect(screen.queryByTestId('session-expired-alert')).not.toBeInTheDocument();
   });
 
@@ -36,7 +36,7 @@ describe('ReportAccountInfo', () => {
       }
     ]);
 
-    render(<ReportAccountInfo adsAccountId={mockAdAccountsData[0].id} />);
+    render(<ReportAccountInfo adsAccountIds={[mockAdAccountsData[0].id]} />);
     expect(screen.getByTestId('session-expired-alert')).toBeInTheDocument();
   });
 });

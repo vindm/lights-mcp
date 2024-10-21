@@ -32,15 +32,17 @@ export const ReportAccountSessionExpiredAlert: React.FC<
   );
 };
 export const ReportAccountInfo: React.FC<{
-  adsAccountId?: AdsAccount['id'];
+  adsAccountIds?: AdsAccount['id'][];
 }> = (props) => {
-  const { adsAccountId } = props;
+  const { adsAccountIds } = props;
 
   const accounts = useWorkspace()[0]?.adsAccount;
-  const adAccount = accounts?.find((acc) => acc.id === adsAccountId);
+  const expiredAdAccount = accounts?.find(
+    (acc) => adsAccountIds?.includes(acc.id) && acc.expiredSession
+  );
 
-  if (adAccount?.expiredSession) {
-    return <ReportAccountSessionExpiredAlert adAccount={adAccount} />;
+  if (expiredAdAccount) {
+    return <ReportAccountSessionExpiredAlert adAccount={expiredAdAccount} />;
   }
 
   return null;

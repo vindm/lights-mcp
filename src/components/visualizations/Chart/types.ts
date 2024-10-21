@@ -35,6 +35,7 @@ export interface ChartProps {
   width: number;
   height: number;
   disableUI?: boolean;
+  isWidget?: boolean;
   disableScales?: boolean;
 }
 

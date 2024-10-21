@@ -1,4 +1,4 @@
-import { Breakdown } from '#/src/types/Breakdown';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 
 export const CREATIVE_MODEL_FIELDS = [
   Breakdown.CREATIVE_ID,

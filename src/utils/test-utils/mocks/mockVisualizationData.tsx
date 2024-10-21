@@ -342,7 +342,7 @@ export const mockVisualizationData = {
       handleVisualizationConfigChange: () => null
     }
   },
-  adsAccountId: '76f447be-fa93-499e-adfe-7d7760fe708a',
+  adsAccountIds: ['76f447be-fa93-499e-adfe-7d7760fe708a'],
   data: [
     {
       adName: 'Review',

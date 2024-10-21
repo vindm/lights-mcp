@@ -1,9 +1,9 @@
 import React, { forwardRef } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { FieldRenderFormat } from '#/packages/model-field/types/ModelField';
 import { Select, SelectProps } from '#/packages/ui';
-import { Breakdown } from '#/src/types/Breakdown';
 import { NUMERIC_OPERATOR_MATH_LABELS, STRING_OPERATOR_LABELS } from '../constants';
 import { NUMERIC_COMPARISON, STRING_COMPARISON } from '../enums';
 

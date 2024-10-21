@@ -1,9 +1,13 @@
-import React from 'react';
+import React, { useContext } from 'react';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { ModelField } from '#/packages/model-field/types/ModelField';
+import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
 import { Skeleton, classNames } from '#/packages/ui';
 import { formatItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
-import { Thumbnail } from '#/src/components/Thumbnail';
+import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
+import { ChartThumbnail } from '#/src/components/visualizations/Chart/ChartThumbnail';
 import { formatBreakdownLabel } from '#/src/components/visualizations/utils';
+import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
 
 export const ChartSeriesSnippet = React.memo(
   React.forwardRef<
@@ -39,6 +43,9 @@ export const ChartSeriesSnippet = React.memo(
       ...rest
     } = props;
 
+    const { id, adsAccountIds } = useContext(ChartContext);
+    const adsAccounts = useModelAdsAccounts(id, adsAccountIds);
+
     if (!label) {
       return null;
     }
@@ -56,6 +63,7 @@ export const ChartSeriesSnippet = React.memo(
         <ChartSeriesSnippetThumbnail
           data-picture-group-id={props['data-group-id']}
           alt={`${label} thumbnail`}
+          breakdownField={breakdownField}
           focused={focused}
           src={thumbnailUrl}
           color={color}
@@ -69,6 +77,7 @@ export const ChartSeriesSnippet = React.memo(
           label={label}
           truncate={truncate}
           countAdId={countAdId}
+          adsAccounts={adsAccounts}
           breakdownField={breakdownField}
           showPlaceholder={showPlaceholder}
           onClick={includeThumbnail ? onInfoClick : undefined}
@@ -79,8 +88,16 @@ export const ChartSeriesSnippet = React.memo(
 );
 
 export const ChartSeriesSnippetThumbnail = React.memo((props) => {
-  const { color, colorOpacity, includeThumbnail, showPlaceholder, className, focused, ...rest } =
-    props;
+  const {
+    breakdownField,
+    color,
+    colorOpacity,
+    includeThumbnail,
+    showPlaceholder,
+    className,
+    focused,
+    ...rest
+  } = props;
 
   return (
     <div
@@ -94,11 +111,12 @@ export const ChartSeriesSnippetThumbnail = React.memo((props) => {
       )}
     >
       {(showPlaceholder || includeThumbnail) && (
-        <Thumbnail
+        <ChartThumbnail
+          breakdown={breakdownField?.propertyName}
           key={rest.src}
           width={36}
           height={36}
-          loading={showPlaceholder}
+          loading={Boolean(showPlaceholder)}
           className={classNames(
             rest.onClick ? 'cursor-zoom-in' : '',
             'm-px w-9 h-9 rounded hover:opacity-80 transition'
@@ -116,12 +134,21 @@ export const ChartSeriesSnippetInfo = React.memo(
       label: string;
       truncate?: boolean;
       countAdId?: number;
+      adsAccounts?: AdsAccount[];
       breakdownField?: ModelField;
       showPlaceholder?: boolean;
     }
   ) => {
-    const { label, truncate, countAdId, breakdownField, showPlaceholder, className, ...rest } =
-      props;
+    const {
+      label,
+      truncate,
+      countAdId,
+      breakdownField,
+      adsAccounts,
+      showPlaceholder,
+      className,
+      ...rest
+    } = props;
 
     return (
       <div
@@ -135,7 +162,7 @@ export const ChartSeriesSnippetInfo = React.memo(
         {...rest}
       >
         <div className={truncate ? 'truncate flex flex-1 flex-col gap-0.5' : 'grid gap-0.5'}>
-          <Skeleton active={showPlaceholder} wFull className={'max-w-72'}>
+          <Skeleton active={showPlaceholder} wFull className={'max-w-72'} size={'3xs'}>
             <span
               className={classNames(
                 'text-xs text-gray-700 font-sans font-medium w-full leading-[14px] min-w-full ',
@@ -144,13 +171,20 @@ export const ChartSeriesSnippetInfo = React.memo(
             >
               {showPlaceholder
                 ? 'Some long title'
-                : breakdownField
-                  ? formatBreakdownLabel(breakdownField.propertyName, label)
-                  : label}
+                : normalizeBreakdownTitle({
+                    adsAccounts,
+                    propertyName: breakdownField?.propertyName,
+                    data: {
+                      [breakdownField?.propertyName]: label
+                    },
+                    title: breakdownField
+                      ? formatBreakdownLabel(breakdownField.propertyName, label)
+                      : label
+                  })}
             </span>
           </Skeleton>
           <div className={'flex flex-wrap gap-1'}>
-            <Skeleton active={showPlaceholder} width={'33%'}>
+            <Skeleton active={showPlaceholder} width={'33%'} size={'3xs'}>
               <span className='truncate text-xs text-gray-500 font-sans max-w-full leading-[14px]'>
                 {showPlaceholder ? '10 ads' : countAdId ? formatItemsCountLabel(countAdId) : ''}
               </span>

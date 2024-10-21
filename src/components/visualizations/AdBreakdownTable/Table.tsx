@@ -6,13 +6,13 @@ import {
 } from '@tanstack/react-table';
 import React, { useMemo, useRef } from 'react';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { LoaderOverlay, useScrollSync } from '#/packages/ui';
 import { TableBody } from '#/src/components/visualizations/AdBreakdownTable/TableBody';
 import { TableHeader } from '#/src/components/visualizations/AdBreakdownTable/TableHeader';
 import { TableProps } from '#/src/components/visualizations/AdBreakdownTable/types';
 import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
-import { Breakdown } from '#/src/types/Breakdown';
 import { AdBreakdownTableBar } from './AdBreakdownTableBar';
 import { TablePagination } from './pagination/TablePagination';
 import { useTableRowsSelection } from './useTableRowsSelection';
@@ -21,7 +21,6 @@ const EMPTY_DATA: AdBreakdownResult['result'] = [];
 
 export const Table: React.FC<TableProps> = React.memo((props) => {
   const {
-    id,
     adsAccountIds,
     scrollToRef,
     modelColumns,
@@ -132,7 +131,6 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
         />
         <table className='block relative w-full border-spacing-0'>
           <TableHeader
-            id={id}
             ref={firstRef}
             width={width}
             dataLength={data?.length || 0}
@@ -149,7 +147,6 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
             className={'block sticky top-0 w-full z-20 overflow-x-auto no-scrollbar pr-4 lg:pr-10'}
           />
           <TableBody
-            id={id}
             ref={secondRef}
             className={'block overflow-x-auto scrollbar pr-4 lg:pr-10'}
             rows={rowModel.rows}

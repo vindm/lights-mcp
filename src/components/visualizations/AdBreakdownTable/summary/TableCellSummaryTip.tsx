@@ -1,6 +1,6 @@
 import { format as numeral } from 'd3-format';
 import React from 'react';
-import { Breakdown } from '#/src/types/Breakdown';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 
 export const TableCellSummaryTip: React.FC<{
   value: number;

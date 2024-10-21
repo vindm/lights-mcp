@@ -1,10 +1,8 @@
 'use client';
 import { createColumnHelper } from '@tanstack/react-table';
 import React, { useMemo } from 'react';
-import {
-  useModelFieldsByAdsAccountIds,
-  useModelFieldsByAdsAccounts
-} from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { useModelFieldsByAdsAccounts } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import type { ModelField } from '#/packages/model-field/types/ModelField';
 import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
 import { getMeasurementOptions } from '#/packages/model-field/utils/getMeasurementOptions';
@@ -14,7 +12,6 @@ import { useTablePagination } from '#/src/components/visualizations/AdBreakdownT
 import { UseSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
 import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
-import { Breakdown } from '#/src/types/Breakdown';
 import { Table } from './Table';
 import { useTableSort } from './useTableSort';
 import { useTableSummary } from './useTableSummary';
@@ -74,11 +71,7 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
   const breakdown = modelData.config.breakdown;
   const includeThumbnail = model.includeThumbnail;
 
-  const {
-    modelFields,
-    modelFieldsMap,
-    isLoading: isModelFieldsLoading
-  } = useModelFieldsByAdsAccounts(adsAccounts);
+  const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccounts(adsAccounts);
   const currency = adsAccounts?.[0]?.currency;
   const measurementOptions = useMemo(() => getMeasurementOptions(modelFields), [modelFields]);
 
@@ -167,6 +160,8 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
   return (
     <AdBreakdownTableContext.Provider
       value={{
+        id: model.id,
+        adsAccountIds: model.modelData.config.adsAccountIds,
         currency: adsAccounts?.[0]?.currency
       }}
     >

@@ -6,12 +6,13 @@ export function SVGThumbnail(
     x: number;
     y: number;
     size: number;
+    imageSize: number;
     color: string;
-    xBandwidth: number;
+    width: number;
     loading?: boolean;
   }
 ) {
-  const { size, color, xBandwidth, onClick, loading: initialLoading, ...rest } = props;
+  const { size, imageSize = size, color, width, onClick, loading: initialLoading, ...rest } = props;
 
   const [failed, setFailed] = useState(!props.href && !initialLoading);
   const [loading, setLoading] = useState(Boolean(props.href) || initialLoading);
@@ -19,6 +20,9 @@ export function SVGThumbnail(
 
   const x = (props.x || 0) - size / 2;
   const y = props.y || 0;
+
+  const imageX = x + (size - imageSize) / 2;
+  const imageY = y + (size - imageSize) / 2;
 
   return (
     <g
@@ -33,7 +37,7 @@ export function SVGThumbnail(
       onMouseLeave={() => setHoverState(false)}
       pointerEvents={'all'}
       onClick={onClick}
-      width={xBandwidth}
+      width={width}
     >
       <rect
         x={x - 2}
@@ -71,10 +75,10 @@ export function SVGThumbnail(
       ) : (
         <image
           {...rest}
-          x={x}
-          y={y}
-          width={size}
-          height={size}
+          x={imageX}
+          y={imageY}
+          width={imageSize}
+          height={imageSize}
           onLoad={() => {
             setLoading(false);
           }}

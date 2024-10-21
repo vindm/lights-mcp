@@ -2,6 +2,7 @@ import { UseQueryResult, useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelField } from '#/packages/model-field/types/ModelField';
 import httpClient from '#/src/api/backendHttpClient';
 
@@ -17,10 +18,21 @@ export const getModelFieldsQueryUrl = (accountIds?: AdsAccount['id'][]) => {
 
 export const getModelFieldsQueryResult = (
   res: ModelField[]
-): { list: ModelField[]; map: ModelFieldsMap } => ({
-  list: res,
-  map: res && new Map(res?.map((field) => [field.propertyName, field]))
-});
+): { list: ModelField[]; map: ModelFieldsMap } => {
+  const list = res?.map((field) =>
+    [Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME].includes(field.propertyName)
+      ? {
+          ...field,
+          includeThumbnail: true
+        }
+      : field
+  );
+
+  return {
+    list,
+    map: list && new Map(list.map((field) => [field.propertyName, field]))
+  };
+};
 
 export const useModelFieldsQuery = (
   accountIds?: AdsAccount['id'][]

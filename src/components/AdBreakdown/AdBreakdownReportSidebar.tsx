@@ -6,6 +6,7 @@ import {
   useModelFieldsByAdsAccountIds,
   useModelFieldsByAdsAccounts
 } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import {
   SidebarBody,
   SidebarCloseButton,
@@ -27,7 +28,6 @@ import {
   AdBreakdownSpecs,
   AdBreakdownSpecsPeriod
 } from '#/src/types/AdBreakdownModel';
-import { Breakdown } from '#/src/types/Breakdown';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { createPeriod } from '#/src/utils/date/createPeriod';
 import { AdBreakdownReport } from './AdBreakdownReport';
@@ -135,6 +135,7 @@ const AdBreakdownReportSidebarBody = React.forwardRef<
         <SidebarHeading>
           <AdBreakdownTitle
             breakDownField={modelFieldsMap?.get(modelData?.config.breakdown)}
+            adsAccounts={model.adsAccounts}
             data={data}
           />
         </SidebarHeading>

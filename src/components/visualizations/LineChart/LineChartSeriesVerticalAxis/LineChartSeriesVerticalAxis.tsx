@@ -1,15 +1,15 @@
 import React, { useContext, useEffect, useRef } from 'react';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelField } from '#/packages/model-field/types/ModelField';
+import { getGroupingLabel } from '#/packages/model-field/utils/getGroupingLabel';
 import { ResizeHandler, classNames } from '#/packages/ui';
 import { ChartAxisHeaderLabel } from '#/src/components/visualizations/Chart/ChartAxisHeaderLabel';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartSeriesSnippet } from '#/src/components/visualizations/Chart/ChartSeriesSnippet';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
-import { getFieldLabel } from '#/src/components/visualizations/useBreakdownLabel';
 import { ColorScale } from '#/src/components/visualizations/utils';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
-import { Breakdown } from '#/src/types/Breakdown';
 import verticalAxisStyles from './vertcal-axis.module.css';
 
 export const LineChartSeriesVerticalAxis: React.FC<
@@ -50,11 +50,11 @@ export const LineChartSeriesVerticalAxis: React.FC<
       onHandlerMouseDown
     } = props;
 
-    const { adsAccountId, disableToolTip } = useContext(ChartContext);
-    const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountId);
+    const { adsAccountIds, disableToolTip } = useContext(ChartContext);
+    const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
     const breakdownField = breakdown && modelFieldsMap?.get(breakdown);
-    const label = breakdownField && getFieldLabel(breakdownField);
+    const label = breakdownField && getGroupingLabel(breakdownField);
 
     const contentRef = useRef<HTMLDivElement>(null);
 

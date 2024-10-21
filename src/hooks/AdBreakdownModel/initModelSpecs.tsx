@@ -4,6 +4,7 @@ import { initColumns } from '#/src/hooks/AdBreakdownModel/columns/initColumns';
 import { initConfig } from '#/src/hooks/AdBreakdownModel/config/initConfig';
 import { initVisualization } from '#/src/hooks/AdBreakdownModel/visualization/initVisualization';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 
 export type InitModelContext = {
   workspace: Workspace;
@@ -20,6 +21,24 @@ export function initModelSpecs(
   initConfig(value, context);
   initVisualization(value, context);
   initColumns(value, context);
+
+  if (
+    value.config.sort === null ||
+    value.columns?.every((col) => col.propertyName !== value.config?.sort[0]?.propertyName)
+  ) {
+    const firstColName = value.visualization?.columns.find(
+      (col) => col.axisAssignment === AxisAssignment.Y
+    )?.propertyName;
+
+    if (firstColName) {
+      value.config.sort = [
+        {
+          propertyName: firstColName,
+          direction: 'DESC'
+        }
+      ];
+    }
+  }
 
   return value as AdBreakdownSpecs;
 }

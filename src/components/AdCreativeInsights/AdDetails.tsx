@@ -11,6 +11,7 @@ import {
   useModelFieldsByAdsAccountIds,
   useModelFieldsByAdsAccounts
 } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import {
   FieldRenderFormat,
   ModelField,
@@ -31,7 +32,6 @@ import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import type { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
 import { AdCreativeAssetType } from '#/src/types/AdCreative';
-import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 import { customSort } from '#/src/utils/custom-sort';
 import { InsightsMetricsList } from './InsightsMetricsList';
@@ -59,7 +59,7 @@ export const AdDetails: React.FC<{
       Breakdown.AD_ACCOUNT_ID
     ],
     includeDynamic: ad?.assetType === AdCreativeAssetType.DYNAMIC_CREATIVE,
-    exclude: [Breakdown.VIDEO_ASSET, Breakdown.IMAGE_ASSET]
+    exclude: [Breakdown.VIDEO_ASSET, Breakdown.IMAGE_ASSET, Breakdown.PLATFORM]
   });
 
   const sortMap = useMemo(
@@ -94,6 +94,7 @@ export const AdDetails: React.FC<{
       <DimensionsSection
         key={config.id}
         adId={ad?.[model.modelData.config.breakdown || Breakdown.AD_ID]}
+        adsAccount={adsAccount}
         asset={asset}
         model={model}
         disabled={disabled}
@@ -108,7 +109,7 @@ export const AdDetails: React.FC<{
 };
 
 const DimensionsSection = (props) => {
-  const { adId, model, disabled, config, enabled, expanded, setExpanded } = props;
+  const { adId, adsAccount, model, disabled, config, enabled, expanded, setExpanded } = props;
   const { modelFieldsMap } = useModelFieldsByAdsAccounts(model.adsAccounts);
 
   const requestSpecs = useMemo<AdBreakdownSpecs>(
@@ -180,7 +181,7 @@ const DimensionsSection = (props) => {
                 };
               }
 
-              if (model.adsAccounts[0].type === Platform.META) {
+              if (adsAccount.type === Platform.META) {
                 if (it.key === Breakdown.CAMPAIGN_NAME) {
                   return ad?.[Breakdown.CAMPAIGN_ID]
                     ? {
@@ -229,7 +230,7 @@ const DimensionsSection = (props) => {
                   return {
                     ...it,
                     name: 'Account',
-                    label: ad[Breakdown.AD_ACCOUNT_NAME],
+                    label: adsAccount.adsAccountName,
                     value: `https://adsmanager.facebook.com/adsmanager/manage/accounts?act=${ad[Breakdown.AD_ACCOUNT_ID]}`,
                     renderFormat: FieldRenderFormat.URL
                   };

@@ -9,7 +9,6 @@ import { ColorScale } from '#/src/components/visualizations/utils';
 
 export const BarChartBody: React.FC<
   {
-    id: string;
     barGroups?: any;
     breakdownField?: ModelField;
     top?: number;
@@ -29,7 +28,6 @@ export const BarChartBody: React.FC<
   } & Pick<IVisualizationData, 'data' | 'showPlaceholder' | 'includeThumbnail'>
 > = (props) => {
   const {
-    id,
     width,
     height,
     seriesAxisHeight,
@@ -56,7 +54,6 @@ export const BarChartBody: React.FC<
   return (
     <div className={'relative z-10 h-full select-none'}>
       <BarChartSeries
-        id={id}
         top={top}
         left={left}
         width={width}
@@ -67,7 +64,6 @@ export const BarChartBody: React.FC<
         showPlaceholder={showPlaceholder}
         focusedXAxisKey={focusedXAxisKey}
         focusedSeriesAxisKey={focusedSeriesAxisKey}
-        isStatic={!openData}
       />
       {disableScales ? null : (
         <BarChartSeriesAxisBottom

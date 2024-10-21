@@ -1,6 +1,6 @@
-import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { LegacyRef, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Selection } from 'react-aria-components';
-import { Menu as BaseMenu } from 'react-aria-components';
+import { Menu as BaseMenu, MenuProps as BaseMenuProps } from 'react-aria-components';
 import { MenuSection, MenuSectionProps } from './MenuSection';
 import { MenuSeparator, MenuSeparatorPlaceholder } from './MenuSeparator';
 import { IMenuItemsGroup, MenuItems, MenuKey, MenuSelectionMode } from './types';
@@ -24,6 +24,8 @@ export interface MenuProps
   onAction?: (key: MenuKey | MenuKey[]) => void;
   onSelectionChange?: (keys: Selection) => void;
   sectionClassName?: string;
+  dependencies?: BaseMenuProps<any>['dependencies'];
+  MenuSectionComponent?: React.FC<MenuSectionProps>;
   'aria-label'?: string;
 }
 
@@ -40,6 +42,7 @@ export const Menu: React.FC<MenuProps> = (props) => {
     MenuSectionComponent = MenuSection,
     MenuSectionHeaderComponent,
     collapseMode = 'single',
+    dependencies,
     ...rest
   } = props;
 
@@ -75,7 +78,7 @@ export const Menu: React.FC<MenuProps> = (props) => {
   const [expanded, setExpanded] = useState<number[]>(() =>
     collapseMode === 'single'
       ? [groups.findIndex((group) => group !== MenuSeparatorPlaceholder)]
-      : groups.map((group, i) => (group.expanded ? i : -1))
+      : groups.map((group, i) => (group !== MenuSeparatorPlaceholder && group.expanded ? i : -1))
   );
 
   const ref = useRef<HTMLDivElement>();
@@ -88,7 +91,7 @@ export const Menu: React.FC<MenuProps> = (props) => {
         }, 36);
 
         expandedRef.current = -1;
-        ref.current?.parentNode?.scrollTo?.({
+        (ref.current?.parentNode as HTMLDivElement)?.scrollTo?.({
           top,
           left: 0
         });
@@ -108,9 +111,10 @@ export const Menu: React.FC<MenuProps> = (props) => {
         )
       ) : null}
       <BaseMenu
-        ref={ref}
+        ref={ref as LegacyRef<HTMLDivElement> | undefined}
         aria-label='menu'
         {...rest}
+        dependencies={dependencies}
         selectionMode={rest.selectionMode === 'group-multiple' ? 'multiple' : rest.selectionMode}
       >
         {children || (
@@ -137,7 +141,7 @@ export const Menu: React.FC<MenuProps> = (props) => {
                     selectionMode={rest.selectionMode}
                     withCheckMark={withCheckMark}
                     MenuSectionHeaderComponent={MenuSectionHeaderComponent}
-                    expanded={expanded.includes(i) || [...(hiddenKeys || [])].length}
+                    expanded={Boolean(expanded.includes(i) || [...(hiddenKeys || [])].length)}
                     setExpanded={(index) => {
                       expandedRef.current = index;
                       setExpanded((prev) =>

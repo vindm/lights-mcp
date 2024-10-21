@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { filterVisualizationDataBySelectedRows } from '#/src/components/visualizations/useVisualizationData/filterVisualizationDataBySelectedRows';
 import { getLimitedVisualizationConfigColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/getVisualizationAxisColumns';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
@@ -10,7 +11,6 @@ import {
   AxisAssignment
 } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
-import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 
 export type VisualizationState = {

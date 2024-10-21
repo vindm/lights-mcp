@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import {
   Dropdown,
   DropdownLabel,
@@ -9,7 +10,6 @@ import {
 import { useMenuSearch } from '#/packages/ui/src/components/Menu/MenuSearch/useMenuSearch';
 import { Thumbnail } from '#/src/components/Thumbnail';
 import { AdCreative } from '#/src/types/AdCreative';
-import { Breakdown } from '#/src/types/Breakdown';
 
 export const AdsSelector: React.FC<{
   idAttr: string;

@@ -6,7 +6,7 @@ export interface MenuSearchEmptyResultProps {
   className?: string;
 }
 
-export const MenuSearchEmptyResult: React.FC<MenuSearchEmptyResultProps> = (props) => (
+export const MenuSearchEmptyResult: React.FC<MenuSearchEmptyResultProps> = React.memo((props) => (
   <div
     className={classNames(
       'flex gap-x-2 px-4 py-4 items-center text-xs text-gray-500',
@@ -16,4 +16,4 @@ export const MenuSearchEmptyResult: React.FC<MenuSearchEmptyResultProps> = (prop
     <ExclamationCircleIcon className={'w-4 h-4 text-gray-500'} />
     <span>No results found</span>
   </div>
-);
+));

@@ -21,15 +21,12 @@ export const BarChartSeriesGroup: React.FC<
     yMax: number;
     xBandwidth: number;
     showPlaceholder?: boolean;
-    selected: boolean;
-    isStatic: boolean;
-    hasSelected: boolean;
+    selected?: boolean;
+    hasSelected?: boolean;
     focusedXAxisKey?: string;
-    focusedBarStack?: BarStack;
   }
 > = React.memo((props) => {
   const {
-    id,
     barGroup,
     top = 0,
     height,
@@ -38,14 +35,13 @@ export const BarChartSeriesGroup: React.FC<
     yMax,
     selected,
     hasSelected,
-    isStatic,
     focusedXAxisKey,
-    focusedBarStack,
     showPlaceholder,
     ...rest
   } = props;
 
-  const { adsAccountIds, currency, disableToolTip, disableScales } = useContext(ChartContext);
+  const { id, adsAccountIds, currency, disableToolTip, disableScales, isStatic } =
+    useContext(ChartContext);
   const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
   const getStackLabel = useCallback(
     (stack: BarStack) => getFieldLabel(stack.key, stack.value, modelFieldsMap, currency),
@@ -100,8 +96,6 @@ export const BarChartSeriesGroup: React.FC<
               offset={Math.max(0.5, stack.width / 10)}
               loading={showPlaceholder}
               selected={selected}
-              hasSelected={hasSelected}
-              focusedBarKey={focusedBarStack === stack ? focusedXAxisKey : null}
             />
           ))}
         </AnimatePresence>

@@ -5,7 +5,7 @@ import { composeTailwindRenderProps, focusRing } from '../../utils';
 import { Tooltip, TooltipConfigProps, useToolTip } from '../Tooltip';
 
 export interface SwitchProps extends Omit<AriaSwitchProps, 'children'> {
-  children: React.ReactNode;
+  children?: React.ReactNode;
   tip?: TooltipConfigProps;
 }
 

@@ -13,9 +13,12 @@ export const useGroupedDimensionModelFields = (
 ): Partial<Record<string, ModelField['groupName'][]>> => {
   const { modelFields } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
+  const used = {};
+
   const dimensionsByGroups: Partial<Record<string, ModelField['groupName'][]>> = (modelFields || [])
     .filter(
       (field) =>
+        (!used[field.propertyName] || (used[field.propertyName] = true)) &&
         field.fieldType === ModelFieldType.DIMENSION &&
         !opts.exclude?.includes(field.propertyName) &&
         (opts.include?.includes(field.propertyName) ||

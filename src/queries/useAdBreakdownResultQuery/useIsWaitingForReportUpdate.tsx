@@ -1,7 +1,7 @@
 import isEqual from 'lodash.isequal';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
-import { Breakdown } from '#/src/types/Breakdown';
 
 type UseIsWaitingForReportUpdateProps = {
   report: any;

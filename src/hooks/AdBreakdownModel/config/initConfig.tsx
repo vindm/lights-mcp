@@ -1,8 +1,7 @@
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelField, ModelFieldType } from '#/packages/model-field/types/ModelField';
 import { InitModelContext } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
-import { modelDefaultSort } from '#/src/hooks/AdBreakdownModel/utils/modelDefaultSort';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 
@@ -33,7 +32,7 @@ export const initConfig = (
     (field) => !modelFieldsMap || modelFieldsMap.has(field.propertyName)
   );
 
-  config.sort = sort?.length ? sort : modelDefaultSort;
+  config.sort = sort?.length ? sort : null;
 
   if (!config.period && !config.timeRangeType) {
     config.timeRangeType = TIME_RANGE_TYPE.LAST_14_DAYS;

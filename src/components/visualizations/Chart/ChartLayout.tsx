@@ -132,7 +132,6 @@ export const ChartLayout: React.FC<ChartLayoutProps> = (props) => {
       isWidget,
       disableScales,
       adsAccountIds,
-      adsAccounts,
       selectedChartType,
       disableToolTip,
       setDisableToolTip

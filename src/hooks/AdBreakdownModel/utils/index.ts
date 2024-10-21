@@ -1,7 +1,7 @@
 import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { modelDefaultSort } from '#/src/hooks/AdBreakdownModel/utils/modelDefaultSort';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import { Breakdown } from '#/src/types/Breakdown';
 
 export const shouldIncludeThumbnail = (breakdown: Breakdown, modelFieldsMap?: ModelFieldsMap) =>
   modelFieldsMap?.get(breakdown)?.includeThumbnail || false;

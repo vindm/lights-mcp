@@ -3,6 +3,7 @@ import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { ChartType } from '#/src/types/ChartType';
 
 export const ChartContext = createContext<{
+  id: string;
   disableScales?: boolean;
   isWidget?: boolean;
   isStatic?: boolean;
@@ -12,6 +13,7 @@ export const ChartContext = createContext<{
   adsAccountIds?: AdsAccount['id'][];
   currency?: string;
 }>({
+  id: '',
   disableScales: false,
   isWidget: false,
   isStatic: false,

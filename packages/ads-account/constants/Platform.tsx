@@ -2,11 +2,11 @@ import linkedinIcon from '#/packages/ads-account/assets/linkedin.svg';
 import metaLogo from '#/packages/ads-account/assets/meta.svg';
 import tiktokLogo from '#/packages/ads-account/assets/tiktok.svg';
 import youtubeIcon from '#/packages/ads-account/assets/youtube.svg';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { LinkedInLogo } from '#/packages/ui/src/icons/LinkedInLogo';
 import { MetaLogo } from '#/packages/ui/src/icons/MetaLogo';
 import { TikTokLogo } from '#/packages/ui/src/icons/TikTokLogo';
 import { YouTubeLogo } from '#/packages/ui/src/icons/YouTubeLogo';
-import { Breakdown } from '#/src/types/Breakdown';
 
 export enum Platform {
   ALL = 'ALL',

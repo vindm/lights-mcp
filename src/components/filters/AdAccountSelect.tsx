@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 
 import { Key } from 'react-aria-components';
 import { Platform } from '#/packages/ads-account/constants/Platform';
@@ -15,11 +15,10 @@ import {
   Icon,
   MenuSearchEmptyResult,
   MenuSectionHeader,
-  MenuSelectionMode,
   Switch,
-  useDropdownMenu,
-  useImmediateItemState
+  useDropdownMenu
 } from '#/packages/ui';
+import { MenuSectionHeaderProps } from '#/packages/ui/src/components/Menu/MenuSection';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 
 export const AdAccountSelect = React.forwardRef<
@@ -30,53 +29,57 @@ export const AdAccountSelect = React.forwardRef<
     onChange: (value: Key[]) => void;
   } & Omit<DropdownProps, 'options'>
 >((props, ref) => {
-  const { adsAccounts, onChange, ...rest } = props;
+  const [workspace] = useWorkspace();
+  const { adsAccounts = workspace?.adsAccount, onChange, ...rest } = props;
 
   const withGroupMultipleSelection = useFlagWithAnalytics('superads.adaccounts.multiple-group');
   const withMultipleSelection = useFlagWithAnalytics('superads.adaccounts.multiple');
 
-  const [workspace] = useWorkspace();
   const platformOptions = usePlatformOptions();
 
   const accountOptions = useMemo<IMenuItem[]>(() => {
     return (
-      (adsAccounts || workspace?.adsAccount || [])
+      (adsAccounts || [])
         .filter(Boolean)
         .sort((a, b) => (a.adsAccountName > b.adsAccountName ? 1 : -1))
         .map((a) => {
-          const platform = platformOptions.find((v) => v.value == a.type);
+          const platform = platformOptions.find((v) => v?.value == a.type);
 
           return {
             id: a.id,
             label: `${a.adsAccountName}`,
             selectedIcon: platform?.Icon,
-            group: platform?.label
+            group: platform?.label,
+            buttonProps: {
+              className: 'cursor-pointer'
+            }
           } as IMenuItem;
         }) || []
     );
-  }, [adsAccounts, platformOptions, workspace?.adsAccount]);
+  }, [adsAccounts, platformOptions]);
 
   const {
     open,
-    filter,
     groups,
+    value,
+    setValue,
+    filter,
     hiddenKeys,
     selectedKeys,
     disabledKeys,
     selectedProperties,
+    multiple,
+    setMultiple,
     onOpenChange,
     onFilterChange
   } = useDropdownMenu({
     options: accountOptions,
-    value: rest.value
+    value: rest.value,
+    onChange
   });
 
-  const [value, setValue] = useImmediateItemState<Key[]>(selectedKeys, onChange);
-
-  const [multiple, setMultiple] = useState<boolean>(selectedProperties?.length > 1);
-
   const [multipleGroup, setMultipleGroup] = useState<Platform | null>(() =>
-    selectedProperties?.length > 1
+    selectedProperties?.length > 1 && withGroupMultipleSelection
       ? (platformOptions.find((opt) => opt?.label === selectedProperties[0].group)
           ?.value as Platform)
       : null
@@ -86,40 +89,102 @@ export const AdAccountSelect = React.forwardRef<
     () =>
       groups.map((group) => ({
         ...group,
-        multiple: multipleGroup === platformOptions.find((opt) => opt.label === group.header)?.value
+        multiple:
+          multipleGroup === platformOptions.find((opt) => opt?.label === group.header)?.value
       })),
     [multipleGroup, groups, platformOptions]
   );
 
-  const onAction = (accountId: Key | Key[]) => {
-    Array.isArray(accountId) && (accountId = accountId[0]);
-    const account = adsAccounts?.find((acc) => acc.id === accountId);
+  const onAction = useCallback(
+    (accountId: Key | Key[]) => {
+      Array.isArray(accountId) && (accountId = accountId[0]);
+      const account = adsAccounts?.find((acc) => acc.id === accountId);
 
-    let selection;
+      let selection;
 
-    if (multiple || multipleGroup === account?.type) {
-      if (selectedKeys.includes(accountId)) {
-        selection = selectedKeys.length > 1 && selectedKeys?.filter((key) => key !== accountId);
+      if (multiple || multipleGroup === account?.type) {
+        if (selectedKeys.includes(accountId)) {
+          selection = selectedKeys.length > 1 && selectedKeys?.filter((key) => key !== accountId);
+        } else {
+          selection = [...selectedKeys, accountId];
+        }
+
+        if (selection) {
+          const value =
+            !multiple && multipleGroup
+              ? selection.filter(
+                  (accountId) =>
+                    adsAccounts?.find((acc) => acc.id === accountId)?.type === multipleGroup
+                )
+              : selection;
+
+          setValue?.(value);
+        }
       } else {
-        selection = [...selectedKeys, accountId];
+        setMultipleGroup(null);
+        setValue?.([accountId]);
+        onOpenChange(false);
       }
+    },
+    [onOpenChange, adsAccounts, multipleGroup, selectedKeys, multiple]
+  );
 
-      if (selection) {
-        setValue?.(
-          multipleGroup
-            ? selection.filter(
-                (accountId) =>
-                  adsAccounts?.find((acc) => acc.id === accountId)?.type === multipleGroup
-              )
-            : selection
-        );
-      }
-    } else {
-      setMultipleGroup(null);
-      setValue?.([accountId]);
-      onOpenChange(false);
-    }
-  };
+  const MenuSectionHeaderComponent = useCallback(
+    (menuSectionHeaderComponentProps: MenuSectionHeaderProps) => {
+      const platform = platformOptions.find(
+        (v) => v?.label == menuSectionHeaderComponentProps.group
+      );
+      const isMultiple = multipleGroup === platform?.value;
+      const adsAccountsForPlatformLength =
+        adsAccounts?.filter((acc) => acc.type === platform?.value)?.length || 0;
+
+      return (
+        <MenuSectionHeader
+          {...menuSectionHeaderComponentProps}
+          className={adsAccountsForPlatformLength > 5 ? 'sticky top-8' : ''}
+          actions={
+            withGroupMultipleSelection && adsAccountsForPlatformLength > 1 ? (
+              <Switch
+                tip={{
+                  content: isMultiple ? 'Select single' : 'Select multiple',
+                  place: 'bottom-start',
+                  positionStrategy: 'fixed'
+                }}
+                className={'mr-0'}
+                isSelected={isMultiple}
+                onChange={(isSelected) =>
+                  setMultipleGroup(isSelected && platform?.value ? platform?.value : null)
+                }
+              />
+            ) : null
+          }
+          group={
+            platform ? (
+              <div className={'inline-flex items-center gap-x-2'}>
+                <Icon
+                  icon={platform.Icon || platform?.imgSrc}
+                  iconProps={{ className: 'w-4 h-4 shrink-0' }}
+                />
+                <span>{platform?.label}</span>
+              </div>
+            ) : (
+              menuSectionHeaderComponentProps.group
+            )
+          }
+        />
+      );
+    },
+    [platformOptions, multipleGroup, adsAccounts, withGroupMultipleSelection]
+  );
+
+  const label = (
+    <DropdownMenuLabel
+      selectedProperties={selectedProperties}
+      placeholder={'Select ad account'}
+      multiple
+      open={open}
+    />
+  );
 
   return (
     <Dropdown
@@ -129,20 +194,8 @@ export const AdAccountSelect = React.forwardRef<
       width={'350px'}
       ref={ref}
       withChevron
-      buttonProps={{
-        flex: true,
-        'data-testid': 'select-ad-account-dropdown',
-        'data-userflow-id': 'ad-accounts-select'
-      }}
-      label={
-        <DropdownMenuLabel
-          selectedProperties={selectedProperties}
-          placeholder={'Select ad account'}
-          multiple
-          // prefix={'Account:'}
-          open={open}
-        />
-      }
+      buttonProps={buttonProps}
+      label={label}
       {...rest}
       open={open}
       controlled={true}
@@ -174,55 +227,10 @@ export const AdAccountSelect = React.forwardRef<
         emptyList={filter ? <MenuSearchEmptyResult /> : 'No ad accounts found'}
         onAction={onAction}
         className={'py-1'}
-        MenuSectionHeaderComponent={(menuSectionHeaderComponentProps) => {
-          const platform = platformOptions.find(
-            (v) => v?.label == menuSectionHeaderComponentProps.group
-          );
-          const isMultiple = multipleGroup === platform?.value;
-
-          return (
-            <MenuSectionHeader
-              {...menuSectionHeaderComponentProps}
-              className={
-                adsAccounts?.filter((acc) => acc.type === platform.value)?.length > 5
-                  ? 'sticky top-8'
-                  : ''
-              }
-              actions={
-                withGroupMultipleSelection &&
-                adsAccounts?.filter((acc) => acc.type === platform.value)?.length > 1 ? (
-                  <Switch
-                    tip={{
-                      content: isMultiple ? 'Select single' : 'Select multiple',
-                      place: 'bottom-start',
-                      positionStrategy: 'fixed'
-                    }}
-                    className={'mr-0'}
-                    isSelected={isMultiple}
-                    onChange={(isSelected) =>
-                      setMultipleGroup(isSelected && platform?.value ? platform?.value : null)
-                    }
-                  />
-                ) : null
-              }
-              group={
-                platform ? (
-                  <div className={'inline-flex items-center gap-x-2'}>
-                    <Icon
-                      icon={platform.Icon || platform?.imgSrc}
-                      iconProps={{ className: 'w-4 h-4 shrink-0' }}
-                    />
-                    <span>{platform?.label}</span>
-                  </div>
-                ) : (
-                  menuSectionHeaderComponentProps.group
-                )
-              }
-            />
-          );
-        }}
+        dependencies={[adsAccounts, onAction, MenuSectionHeaderComponent]}
+        MenuSectionHeaderComponent={MenuSectionHeaderComponent}
       />
-      {withMultipleSelection && adsAccounts?.length > 1 ? (
+      {withMultipleSelection && Boolean(adsAccounts?.length) ? (
         <div className={'px-4 py-3 border-t'}>
           <Switch
             className={'cursor-pointer'}
@@ -230,9 +238,20 @@ export const AdAccountSelect = React.forwardRef<
             onChange={(isSelected) => setMultiple(isSelected)}
           >
             <span className={'text-xs font-medium'}>Multiple selection</span>
+            {value && value?.length > 1 && !multiple ? (
+              <span className={'text-[11px] font-normal text-gray-400 -ml-1 mt-0.5'}>
+                Select one ad account
+              </span>
+            ) : null}
           </Switch>
         </div>
       ) : null}
     </Dropdown>
   );
 });
+
+const buttonProps = {
+  flex: true,
+  'data-testid': 'select-ad-account-dropdown',
+  'data-userflow-id': 'ad-accounts-select'
+};

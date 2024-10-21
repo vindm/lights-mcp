@@ -28,18 +28,20 @@ export const updateVisualizationColumns = (props: {
   const nextVisualizationConfig = updateVisualizationConfig(
     {
       ...modelData,
-      visualization: {
-        ...modelData.visualization,
-        config: {
-          ...modelData.visualization.config,
-          [axis]: {
-            [0]: {
-              ...modelData.visualization.config[axis][0],
-              keys: undefined
+      visualization: modelData.visualization.config?.[axis]?.[0]
+        ? {
+            ...modelData.visualization,
+            config: {
+              ...modelData.visualization.config,
+              [axis]: {
+                [0]: {
+                  ...modelData.visualization.config[axis][0],
+                  keys: undefined
+                }
+              }
             }
           }
-        }
-      }
+        : modelData.visualization
     },
     nextVisualizationColumns,
     axis,

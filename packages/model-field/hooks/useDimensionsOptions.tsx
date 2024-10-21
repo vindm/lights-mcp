@@ -7,10 +7,9 @@ import {
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useGroupedDimensionModelFields } from '#/packages/model-field/hooks/useGroupedDimensionModelFields';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelField, ModelFieldGroupName } from '#/packages/model-field/types/ModelField';
-import type { SelectProps } from '#/packages/ui';
-import { IMenuItem, IMenuItemsGroup } from '#/packages/ui';
-import { Breakdown } from '#/src/types/Breakdown';
+import type { IMenuItem } from '#/packages/ui';
 
 export const getDimensionGroupName = (groupName: string, adsAccountType: Platform) => {
   return (
@@ -33,27 +32,41 @@ export const useDimensionsOptions = (props: {
 
   const dimensionsByGroups = useGroupedDimensionModelFields(adsAccountIds, {
     includeDynamic: true,
-    include:
-      withAdId && adsAccountType
-        ? [AD_ID_BY_PLATFORM[adsAccountType] || Breakdown.AD_ID]
-        : undefined
+    exclude: [Breakdown.AD_ACCOUNT_NAME],
+    include: [
+      modelFieldsMap?.has(Breakdown.AD_ACCOUNT_NAME) && adsAccounts?.length > 1
+        ? Breakdown.AD_ACCOUNT_ID
+        : null,
+      withAdId && adsAccountType ? AD_ID_BY_PLATFORM[adsAccountType] || Breakdown.AD_ID : null
+    ].filter(Boolean)
   });
 
-  const dimensionOptions = useMemo<SelectProps['options']>(
+  const dimensionOptions = useMemo<IMenuItem[]>(
     () =>
       Object.values(dimensionsByGroups || {})
         .flat()
         .map((key) => modelFieldsMap?.get(key as string) as ModelField)
         .filter(Boolean)
         .map((field) => {
-          return {
-            id: field.propertyName,
-            value: field.propertyName,
-            label: field.name,
-            group: field.groupName,
-            tooltip: field.description,
-            collapsible: true
-          };
+          return [Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME].includes(
+            field.propertyName as Breakdown
+          )
+            ? {
+                id: field.propertyName,
+                value: field.propertyName,
+                label: 'Account name',
+                group: field.groupName,
+                tooltip: field.description,
+                collapsible: true
+              }
+            : {
+                id: field.propertyName,
+                value: field.propertyName,
+                label: field.name,
+                group: field.groupName,
+                tooltip: field.description,
+                collapsible: true
+              };
         }),
     [modelFieldsMap, dimensionsByGroups, adsAccountType]
   );

@@ -3,10 +3,10 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-aria-components';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { FieldRenderFormat, ModelField } from '#/packages/model-field/types/ModelField';
 import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
 import { Button, Skeleton, classNames } from '#/packages/ui';
-import { Breakdown } from '#/src/types/Breakdown';
 
 export const InsightsMetricsList: React.FC<{
   items: {

@@ -1,8 +1,8 @@
 import React, { useCallback } from 'react';
 import { ModelField } from '#/packages/model-field/types/ModelField';
+import { getGroupingLabel } from '#/packages/model-field/utils/getGroupingLabel';
 import { Checkbox, CheckboxProps, Skeleton, Spinner, pluralize } from '#/packages/ui';
 import { useImmediateItemState } from '#/packages/ui/src/hooks/useImmediateItemState';
-import { getFieldLabel } from '#/src/components/visualizations/useBreakdownLabel';
 import { ColoredCheckbox, ColoredCheckboxProps } from './ColoredCheckbox';
 
 export const ItemSelectionCheckbox: React.FC<
@@ -61,7 +61,7 @@ export const AllItemsSelectionCheckbox: React.FC<
   }
 > = React.memo((props) => {
   const { field, itemsCount, isLoading, onChange, ...rest } = props;
-  const label = getFieldLabel(field);
+  const label = getGroupingLabel(field);
 
   return (
     <div className={'flex gap-x-3 items-center'}>

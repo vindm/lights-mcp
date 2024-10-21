@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { AD_ID_BY_PLATFORM } from '#/packages/ads-account/constants/Platform';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import type { ContentItem } from '#/packages/content-item/types/ContentItem';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { AdCreativesFilters } from '#/src/components/AdCreative/AdCreativesFilters';
 import { AdCreativesGallery } from '#/src/components/AdCreative/AdCreativesGallery';
 import { useCreativeAssetQuery } from '#/src/components/AdCreative/useCreativeAssetQuery';
@@ -11,7 +12,6 @@ import { AdCreativeSuggestions } from '#/src/components/AdCreativeSuggestions/Ad
 import { ErrorMessage } from '#/src/components/ErrorMessage';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { AdCreative } from '#/src/types/AdCreative';
-import { Breakdown } from '#/src/types/Breakdown';
 import { AdCreativeInsightsSwitcher } from './AdCreativeInsightsSwitcher';
 import { AdCreativeInsightType } from './enums';
 

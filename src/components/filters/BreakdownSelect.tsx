@@ -1,11 +1,12 @@
 import { Cog6ToothIcon } from '@heroicons/react/24/outline';
 import { usePathname } from 'next/navigation';
-import React from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { usePlatforms } from '#/packages/ads-account/hooks/usePlatforms';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useDimensionsOptions } from '#/packages/model-field/hooks/useDimensionsOptions';
 import { ModelFieldGroupName } from '#/packages/model-field/types/ModelField';
 import {
+  AvatarStack,
   Dropdown,
   DropdownMenu,
   DropdownMenuLabel,
@@ -15,7 +16,7 @@ import {
   Icon,
   MenuSearchEmptyResult,
   MenuSectionHeader,
-  Switch,
+  classNames,
   useDropdownMenu
 } from '#/packages/ui';
 import { NavButton } from '#/src/components/NavButton';
@@ -33,7 +34,9 @@ export const BreakdownSelect = (
 
   const pathName = usePathname();
   const platforms = usePlatforms();
+
   const adsAccountPlatform = adsAccounts?.[0]?.type;
+  const platform = adsAccountPlatform && platforms.get(adsAccountPlatform);
 
   const dimensionOptions = useDimensionsOptions({
     adsAccounts,
@@ -55,6 +58,89 @@ export const BreakdownSelect = (
     options: dimensionOptions,
     value: rest.value
   });
+
+  const usedPlatforms = useMemo(
+    () => Array.from(new Set(adsAccounts?.map((acc) => acc.type) || [])).filter(Boolean),
+    [adsAccounts]
+  );
+
+  const isMultiple = usedPlatforms.length > 1;
+
+  const MenuSectionHeaderComponent = useCallback(
+    (menuSectionHeaderComponentProps) => {
+      return menuSectionHeaderComponentProps.group === ModelFieldGroupName.CHANNEL_DIMENSION ? (
+        <MenuSectionHeader
+          {...menuSectionHeaderComponentProps}
+          group={
+            isMultiple ? (
+              <div className={'flex items-center gap-x-2 sticky top-0'}>
+                <AvatarStack
+                  size={'sm'}
+                  total={usedPlatforms?.length}
+                  limit={5}
+                  direction={'ltr'}
+                  defaultColor={'bg-white'}
+                  avatarClassName={classNames(
+                    'outline-0 rounded-xs transition-all',
+                    usedPlatforms.length > 1 ? 'shadow-[0_0_1px_1px_white]' : 'shadow-none'
+                  )}
+                >
+                  {usedPlatforms
+                    .slice(0, 5)
+                    .reverse()
+                    .map((id) => (
+                      <Icon
+                        icon={platforms.get(id)?.element}
+                        iconProps={{ className: 'w-3.5 h-3.5' }}
+                      />
+                    ))}
+                </AvatarStack>
+                <span>Channel dimensions</span>
+              </div>
+            ) : (
+              <div className={'flex items-center gap-x-2 sticky top-0'}>
+                <Icon icon={platform?.element} iconProps={{ className: 'w-3.5 h-3.5' }} />
+                <span>{platform?.name} dimensions</span>
+              </div>
+            )
+          }
+        />
+      ) : menuSectionHeaderComponentProps.group === ModelFieldGroupName.CUSTOM_DIMENSION ? (
+        <MenuSectionHeader
+          {...menuSectionHeaderComponentProps}
+          group={
+            <div className={'flex flex-1 items-center gap-x-2 w-full'}>
+              <div className={'flex-1'}>
+                <span>{menuSectionHeaderComponentProps.group} dimensions</span>
+              </div>
+              <NavButton
+                size={'xs'}
+                color={'neutral'}
+                weight={'inline'}
+                className={'p-0 text-gray-500 hover:text-gray-800'}
+                noBorder
+                tip={{
+                  content: 'Manage custom dimensions',
+                  positionStrategy: 'fixed',
+                  place: 'bottom'
+                }}
+                justify={'between'}
+                target={'_blank'}
+                to={`/settings/custom-dimensions?from=${pathName}`}
+                icon={Cog6ToothIcon}
+              />
+            </div>
+          }
+        />
+      ) : (
+        <MenuSectionHeader
+          {...menuSectionHeaderComponentProps}
+          group={`${menuSectionHeaderComponentProps.group} dimensions`}
+        />
+      );
+    },
+    [pathName, platform, usedPlatforms]
+  );
 
   return (
     <Dropdown
@@ -95,56 +181,7 @@ export const BreakdownSelect = (
         selectionMode={'single'}
         onAction={onChange}
         emptyList={filter ? <MenuSearchEmptyResult /> : 'No dimensions found'}
-        MenuSectionHeaderComponent={(menuSectionHeaderComponentProps) => {
-          const platform = platforms.get(adsAccountPlatform);
-
-          return menuSectionHeaderComponentProps.group === ModelFieldGroupName.CHANNEL_DIMENSION ? (
-            <MenuSectionHeader
-              {...menuSectionHeaderComponentProps}
-              group={
-                <div className={'flex items-center gap-x-2 sticky top-0'}>
-                  <Icon
-                    icon={platform?.element || platform?.imgSrc}
-                    iconProps={{ className: 'w-3.5 h-3.5' }}
-                  />
-                  <span>{platform?.name} dimensions</span>
-                </div>
-              }
-            />
-          ) : menuSectionHeaderComponentProps.group === ModelFieldGroupName.CUSTOM_DIMENSION ? (
-            <MenuSectionHeader
-              {...menuSectionHeaderComponentProps}
-              group={
-                <div className={'flex flex-1 items-center gap-x-2 w-full'}>
-                  <div className={'flex-1'}>
-                    <span>{menuSectionHeaderComponentProps.group} dimensions</span>
-                  </div>
-                  <NavButton
-                    size={'xs'}
-                    color={'neutral'}
-                    weight={'inline'}
-                    className={'p-0 text-gray-500 hover:text-gray-800'}
-                    noBorder
-                    tip={{
-                      content: 'Manage custom dimensions',
-                      positionStrategy: 'fixed',
-                      place: 'bottom'
-                    }}
-                    justify={'between'}
-                    target={'_blank'}
-                    to={`/settings/custom-dimensions?from=${pathName}`}
-                    icon={Cog6ToothIcon}
-                  />
-                </div>
-              }
-            />
-          ) : (
-            <MenuSectionHeader
-              {...menuSectionHeaderComponentProps}
-              group={`${menuSectionHeaderComponentProps.group} dimensions`}
-            />
-          );
-        }}
+        MenuSectionHeaderComponent={MenuSectionHeaderComponent}
       />
     </Dropdown>
   );

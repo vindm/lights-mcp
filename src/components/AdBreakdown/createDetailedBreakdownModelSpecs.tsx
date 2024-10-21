@@ -1,5 +1,6 @@
 import { AD_ID_BY_PLATFORM } from '#/packages/ads-account/constants/Platform';
 import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelField, ModelFieldType } from '#/packages/model-field/types/ModelField';
 import { getDimensionFields } from '#/packages/model-field/utils';
 import {
@@ -15,7 +16,6 @@ import {
   AdBreakdownSpecs,
   AdBreakdownSpecsColumn
 } from '#/src/types/AdBreakdownModel';
-import { Breakdown } from '#/src/types/Breakdown';
 
 export const createDetailedBreakdownModelSpecs = (
   props: {

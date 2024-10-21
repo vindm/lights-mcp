@@ -170,7 +170,7 @@ export const MetricLabel: React.FC<{
       <div className={'flex flex-1 grow truncate'}>
         <Skeleton
           active={!name}
-          height={['xs', 'sm'].includes(size) ? '12px' : undefined}
+          size={['xs', 'sm'].includes(size) ? '3xs' : undefined}
           className={'my-0.5'}
         >
           <span className={'truncate'}>{(name as React.ReactNode) || 'placehodler'}</span>

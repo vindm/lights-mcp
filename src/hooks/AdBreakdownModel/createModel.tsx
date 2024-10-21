@@ -1,5 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import type { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelFieldType } from '#/packages/model-field/types/ModelField';
 import { VisualizationConfig, visualizationsConfig } from '#/src/config/visualizationsConfig';
 import { updateSpecsColumnsByBreakdown } from '#/src/hooks/AdBreakdownModel/columns/initColumns';
@@ -24,7 +25,6 @@ import {
   Pagination,
   TimeBucket
 } from '#/src/types/AdBreakdownModel';
-import type { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { getTimeBucketByRangeType } from '#/src/utils/date/getTimeBucketByRangeType';

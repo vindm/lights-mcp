@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
-import { IMenuItem, IMenuItemsGroup, MenuKey } from '#/packages/ui';
+import { Key } from 'react-aria-components';
+import { IMenuItem, IMenuItemsGroup, MenuKey, useImmediateItemState } from '#/packages/ui';
 import { useMenuSearch } from '#/packages/ui/src/components/Menu/MenuSearch/useMenuSearch';
 
 export const useDropdownMenu = (props: {
@@ -7,8 +8,15 @@ export const useDropdownMenu = (props: {
   open?: boolean;
   options: IMenuItem[];
   groups?: IMenuItemsGroup[];
+  onChange: (value: Key[]) => void;
 }) => {
-  const { value, options, groups: initialGroups, open: initialOpen = false } = props;
+  const {
+    value: initialValue,
+    options,
+    groups: initialGroups,
+    open: initialOpen = false,
+    onChange
+  } = props;
 
   const [open, setOpen] = useState(initialOpen);
 
@@ -34,8 +42,9 @@ export const useDropdownMenu = (props: {
   const { filter, filteredKeys: hiddenKeys, onFilterChange } = useMenuSearch<IMenuItem>(options);
 
   const selectedKeys = useMemo<MenuKey[]>(
-    () => (Array.isArray(value) ? value : [value]).filter(Boolean) as MenuKey[],
-    [value]
+    () =>
+      (Array.isArray(initialValue) ? initialValue : [initialValue]).filter(Boolean) as MenuKey[],
+    [initialValue]
   );
   const disabledKeys = useMemo<MenuKey[]>(
     () => options.filter((it) => it.disabled).map((it) => it.id as MenuKey),
@@ -46,24 +55,34 @@ export const useDropdownMenu = (props: {
     [options, selectedKeys]
   );
 
+  const [value, setValue] = useImmediateItemState<Key[]>(selectedKeys, onChange);
+  const [multiple, setMultiple] = useState<boolean>(selectedProperties?.length > 1);
+
   const onOpenChange = useCallback(
     (isOpen: boolean) => {
       onFilterChange('');
       setOpen(isOpen);
+      if (isOpen) {
+        setMultiple(selectedProperties?.length > 1);
+      }
     },
-    [onFilterChange]
+    [onFilterChange, selectedProperties?.length]
   );
 
   return {
+    groups,
+    value,
+    setValue,
     open,
     setOpen,
-    groups,
+    multiple,
+    setMultiple,
+    filter,
+    onFilterChange,
     hiddenKeys,
     disabledKeys,
     selectedKeys,
     selectedProperties,
-    filter,
-    onFilterChange,
     onOpenChange
   };
 };

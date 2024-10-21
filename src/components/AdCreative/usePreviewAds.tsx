@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { useAdCreativeModel } from '#/src/components/AdCreative/useAdCreativeModel';
 import { createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
@@ -9,7 +10,6 @@ import {
   AdBreakdownSpecsColumn
 } from '#/src/types/AdBreakdownModel';
 import { AdCreative } from '#/src/types/AdCreative';
-import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 
 export const useFirstAds = (props) => {

@@ -1,5 +1,6 @@
 import React from 'react';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import type { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { getMeasurementOptions } from '#/packages/model-field/utils/getMeasurementOptions';
 import { classNames } from '#/packages/ui';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
@@ -7,7 +8,6 @@ import { GallerySnippet } from '#/src/components/visualizations/GalleryChart/Gal
 import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
 import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData/useVisualizationData';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import type { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 import { MeasurementsSelect } from './MeasurementsSelect';
 import { usePlaceholder } from './usePlaceholder';

@@ -20,6 +20,7 @@ export const LineChartTooltip = (props) => {
     tooltipData,
     tooltipLeft,
     tooltipTop,
+    breakdown,
     xKey,
     yKey,
     series,
@@ -71,7 +72,6 @@ export const LineChartTooltip = (props) => {
   return (
     <ChartTooltip
       noArrow
-      dataKey={`${tooltipData?.key}-${tooltipData?.xKey}-tooltip`}
       isOpen={tooltipOpen}
       place={'bottom'}
       positionStrategy={'fixed'}
@@ -80,8 +80,10 @@ export const LineChartTooltip = (props) => {
         y: (tooltipTop || 0) + 10
       }}
       breakDown={tooltipData?.key}
+      breakdownField={modelFieldsMap?.get(breakdown)}
       adsCount={tooltipData?.countAdId}
       thumbnailUrl={tooltipData?.thumbnailUrl}
+      data={tooltipData}
       includeThumbnail={includeThumbnail}
       colorScale={colorScale}
     >
