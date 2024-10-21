@@ -67,7 +67,7 @@ const BoardChunk: React.FC<{
     offset: -columnsGap / 2,
     enabled: !disabled,
     minValue: 300,
-    defaultValue: row.value.height || 400,
+    defaultValue: row?.value.height || 400,
     maxValue: 600,
     orientation: 'vertical',
     direction: 'bottom',

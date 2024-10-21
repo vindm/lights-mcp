@@ -19,7 +19,6 @@ export const CollectionReportHeader: React.FC<{
   allowsDragging: boolean;
 }> = ({ model, data, allowsDragging = true }) => {
   const analytics = useAnalytics();
-  const [dropOpened, setDropOpened] = useState(false);
 
   const { boardId, publicMode, disabled, forceShowPublicStatus } = useContext(BoardContext);
 
@@ -47,19 +46,7 @@ export const CollectionReportHeader: React.FC<{
         <ReportDescription model={model} report={data} className={'flex items-center gap-1.5'} />
       </div>
       <div className={classNames('flex items-center gap-0.5 min-h-7 relative z-10')}>
-        {disabled ? null : (
-          <CollectionReportDropdown
-            data={data}
-            open={dropOpened}
-            onOpenChange={setDropOpened}
-            className={classNames(
-              'text-black',
-              dropOpened
-                ? 'opacity-100'
-                : 'opacity-0 group-hover/report:opacity-75 hover:!opacity-100'
-            )}
-          />
-        )}
+        {disabled ? null : <CollectionReportDropdown data={data} />}
 
         {data && !disabled ? (
           <ContentItemShareButton

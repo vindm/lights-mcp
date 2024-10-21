@@ -1,7 +1,7 @@
 import { EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Dropdown, DropdownMenu } from '#/packages/ui';
-import { useContentItemDropMenu } from '../hooks/useContentItemDropMenu';
+import { ContentItemDropMenuItems, useContentItemDropMenu } from '../hooks/useContentItemDropMenu';
 
 export const ActionsMenu: React.FC<{
   isFolder: boolean;
@@ -9,15 +9,19 @@ export const ActionsMenu: React.FC<{
   name: string;
 }> = ({ id, name, isFolder }) => {
   const [dropOpened, setDropOpened] = useState(false);
-
+  const currentKey = useRef<string>('');
   const {
     items: dropdownItemGroups,
     isDuplicating,
-    isContentItemCreating
+    isContentItemCreating,
+    hiddenKeys,
+    isBoardParents,
+    setBoardParents
   } = useContentItemDropMenu({
     id,
     name,
-    isFolder
+    isFolder,
+    setDropOpened
   });
 
   return (
@@ -28,13 +32,31 @@ export const ActionsMenu: React.FC<{
       width={'155px'}
       icon={EllipsisHorizontalIcon}
       isLoading={isDuplicating || isContentItemCreating}
-      onOpenChange={setDropOpened}
       open={dropOpened}
+      onOpenChange={(open) => {
+        if (open && isBoardParents) {
+          setBoardParents(false);
+        }
+
+        if (currentKey.current === ContentItemDropMenuItems.MOVE_TO) {
+          setDropOpened(true);
+          currentKey.current = '';
+        } else {
+          setDropOpened(open);
+        }
+      }}
+      controlled
     >
       <DropdownMenu
+        selectedKeys={[]}
+        hiddenKeys={hiddenKeys}
         groups={dropdownItemGroups}
-        onAction={() => {
-          setDropOpened(false);
+        onAction={(key) => {
+          currentKey.current = key.toString();
+
+          if (key.toString() !== ContentItemDropMenuItems.MOVE_TO) {
+            setDropOpened(false);
+          }
         }}
       />
     </Dropdown>

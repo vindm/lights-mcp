@@ -1,11 +1,7 @@
-import { Dispatch, SetStateAction, useState } from 'react';
+import { useState } from 'react';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
-import { useUpdateContentItemChildren } from '#/packages/content-item/queries/useContentItemMutation';
-import { useContentItemsQuery } from '#/packages/content-item/queries/useContentItemsQuery';
 import { useUpdateContentItemsChildren } from '#/packages/content-item/queries/useUpdateContentItemsChildren';
-import { SidebarContentItem } from '#/packages/content-item/types/ContentItem';
-import { findParentPath } from '#/packages/content-item/utils/orderContentItems';
-import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
+import { findParentPath } from '#/packages/content-item/utils';
 
 export const useDragToFolder = () => {
   const { contentItems, contentItemsMap, contentItemsRootId } = useContentItems({});
@@ -13,10 +9,16 @@ export const useDragToFolder = () => {
 
   const [dropFolderId, setDropFolderId] = useState<string>();
 
-  const root = contentItemsMap.get(contentItemsRootId);
+  const root = contentItemsRootId ? contentItemsMap.get(contentItemsRootId) : undefined;
 
   const dragToFolder = (dragId: string) => {
-    if (dragId === dropFolderId || !dragId || !dropFolderId || !contentItems) {
+    if (dragId === dropFolderId || !dragId || !dropFolderId || !contentItems || !root) {
+      return;
+    }
+
+    const dropFolderParents = findParentPath(dropFolderId, contentItems);
+
+    if (dropFolderParents.includes(dragId)) {
       return;
     }
 
@@ -32,15 +34,22 @@ export const useDragToFolder = () => {
     if (nextPrevParentChildren || updatedParentChildren) {
       updateChildrens(
         [
-          nextPrevParentChildren && {
-            contentItemId: prevParentId,
-            children: nextPrevParentChildren
-          },
-          updatedParentChildren && {
-            contentItemId: updatedParentId,
-            children: updatedParentChildren
-          }
-        ].filter(Boolean)
+          nextPrevParentChildren && prevParentId
+            ? {
+                contentItemId: prevParentId,
+                children: nextPrevParentChildren
+              }
+            : undefined,
+          updatedParentChildren && updatedParentId
+            ? {
+                contentItemId: updatedParentId,
+                children: updatedParentChildren
+              }
+            : undefined
+        ].filter(Boolean) as {
+          contentItemId: string;
+          children: string[];
+        }[]
       );
     }
   };

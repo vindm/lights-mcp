@@ -22,7 +22,7 @@ export const ReportMenuHeader: React.FC = () => {
   const navigate = useRouter();
   const [dropOpened, setDropOpened] = useState(false);
   const currentKey = useRef<string>('');
-  const { setCreatingReport, creatingReport, boardParents, hiddenKeys } = useBoardParentsDropMenu({
+  const { setBoardParents, isBoardParents, boardParents, hiddenKeys } = useBoardParentsDropMenu({
     defaultHiddenKeys: Object.values(DropdownItemGroupsId)
   });
 
@@ -43,7 +43,7 @@ export const ReportMenuHeader: React.FC = () => {
             icon: ChartBarIcon,
             label: 'Create report',
             onClick: () => {
-              setCreatingReport(true);
+              setBoardParents(true);
             }
           },
           {
@@ -84,8 +84,8 @@ export const ReportMenuHeader: React.FC = () => {
         }
         open={dropOpened}
         onOpenChange={(open) => {
-          if (open && creatingReport) {
-            setCreatingReport(false);
+          if (open && isBoardParents) {
+            setBoardParents(false);
           }
 
           if (currentKey.current === DropdownItemGroupsId.CREATE_REPORT) {
