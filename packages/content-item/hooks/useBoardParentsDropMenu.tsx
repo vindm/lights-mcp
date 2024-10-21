@@ -4,7 +4,7 @@ import { Dispatch, SetStateAction, useMemo, useState } from 'react';
 import { Button } from '#/packages/ui';
 import { useOpenFolder } from '#/src/components/ReportMenu/hooks/useOpenFolder';
 import { useContentItems } from './useContentItems';
-import { isFolderContentItem } from '../utils';
+import { findParentPath, isFolderContentItem } from '../utils';
 import { useCreateContentItems } from './useCreateContentItems';
 import { useUpdateContentItemsChildren } from '../queries/useUpdateContentItemsChildren';
 
@@ -36,10 +36,20 @@ export const useBoardParentsDropMenu = ({
         .filter((it) => isFolderContentItem(it))
         .sort((a, b) => (a?.updatedAt > b?.updatedAt ? -1 : 1))
         .map((it) => {
-          const prevParentId = id ? itemsParentMap.get(id) : undefined;
-          const contentItem = id ? contentItemsMap.get(id) : undefined;
+          if (!id) {
+            return null;
+          }
 
-          if (it.id === prevParentId || it.id === id || contentItem?.children.includes(it.id)) {
+          const prevParentId = itemsParentMap.get(id);
+          const contentItem = contentItemsMap.get(id);
+          const parentPath = findParentPath(it.id, contentItems);
+
+          if (
+            parentPath.includes(id) ||
+            it.id === prevParentId ||
+            it.id === id ||
+            contentItem?.children.includes(it.id)
+          ) {
             return null;
           }
 

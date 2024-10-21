@@ -1,20 +1,21 @@
 import { ChevronRightIcon } from '@heroicons/react/20/solid';
 import Link from 'next/link';
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { GridListItem } from 'react-aria-components';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { Button, Spinner, classNames } from '#/packages/ui';
 import { ChartType } from '#/src/types/ChartType';
+import { useOpenFolder } from './hooks/useOpenFolder';
 import { useScrollToContentItem } from './hooks/useScrollToContentItem';
 import { ReportMenuDropdown } from './ReportMenuDropdown';
 import { ReportMenuDropdownCreateIn } from './ReportMenuDropdownCreateIn';
 import styles from './styles.module.css';
+import { LayoutContext } from '../Page/PageLayout/PageLayout';
 import { VIEWS_DECL } from '../visualizations/Chart/ChartSwitcher';
 
 export const ReportItem: React.FC<
   ContentItem & {
     selectedVisualization: ContentItem['specs']['config']['selectedVisualization'];
-    openFolder: (id: string) => void;
     hideChild: boolean;
     marginLeft: number;
     open: boolean;
@@ -26,7 +27,6 @@ export const ReportItem: React.FC<
   temp,
   selectedVisualization,
   name,
-  openFolder,
   children,
   hideChild,
   marginLeft,
@@ -37,6 +37,8 @@ export const ReportItem: React.FC<
   const value = name || 'Untitled';
   const url = `/${isFolder ? `board` : `report`}/${id}`;
   const { isActive, gridListItemRef } = useScrollToContentItem({ id });
+  const { setSidebarOpen } = useContext(LayoutContext);
+  const { openFolder } = useOpenFolder();
   const [dropOpened, setDropOpened] = useState(false);
   const [createDropOpened, setCreateDropOpened] = useState(false);
 
@@ -118,7 +120,7 @@ export const ReportItem: React.FC<
                 <Button size={'xs'} slot='drag' onClick={(e) => e.stopPropagation()} />
               </div>
 
-              <Link href={url}>
+              <Link href={url} onClick={() => setSidebarOpen(false)}>
                 <span className='absolute inset-0'></span>
               </Link>
 
