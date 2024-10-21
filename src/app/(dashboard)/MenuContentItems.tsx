@@ -8,7 +8,7 @@ import { ReportMenuHeader } from '#/src/components/ReportMenu/ReportMenuHeader';
 export const MenuContentItems: React.FC = () => {
   const menuContentItemsRef = useRef<HTMLDivElement>(null);
   const [displayTopShadow, setDisplayTopShadow] = useState(false);
-  const { openedFolders, openFolder } = useOpenFolder();
+  const { openedFolders } = useOpenFolder();
 
   useEffect(() => {
     const menuContentItemsElement = menuContentItemsRef.current;
@@ -36,11 +36,7 @@ export const MenuContentItems: React.FC = () => {
     >
       <div className={'flex flex-col'}>
         <ReportMenuHeader />
-        <ReportGridList
-          displayTopShadow={displayTopShadow}
-          openedFolders={openedFolders}
-          openFolder={openFolder}
-        />
+        <ReportGridList displayTopShadow={displayTopShadow} openedFolders={openedFolders} />
       </div>
     </div>
   );

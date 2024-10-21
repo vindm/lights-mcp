@@ -6,7 +6,6 @@ import {
   TrashIcon,
   ViewColumnsIcon
 } from '@heroicons/react/24/outline';
-import { useFlag } from '@unleash/nextjs';
 import { useRouter } from 'next/navigation';
 import { Dispatch, SetStateAction, useMemo } from 'react';
 import { useDuplicateContentItemMutation } from '#/packages/content-item/queries/useDuplicateContentItemMutation';
@@ -37,7 +36,6 @@ export const useContentItemDropMenu = ({
   name: string;
   setDropOpened?: Dispatch<SetStateAction<boolean>>;
 }) => {
-  const isAdmin = useFlag('superads.is-admin');
   const navigate = useRouter();
   const { openFolder } = useOpenFolder();
   const { setActionAndContentItem } = useReportsMenuContext();
@@ -67,16 +65,15 @@ export const useContentItemDropMenu = ({
     return [
       {
         items: [
-          isAdmin &&
-            boardParents?.items?.length > 0 && {
-              id: ContentItemDropMenuItems.MOVE_TO,
-              'data-testid': 'move-content-item',
-              icon: InboxArrowDownIcon,
-              label: 'Move to...',
-              onClick: () => {
-                setBoardParents(true);
-              }
-            },
+          boardParents?.items?.length > 0 && {
+            id: ContentItemDropMenuItems.MOVE_TO,
+            'data-testid': 'move-content-item',
+            icon: InboxArrowDownIcon,
+            label: 'Move to...',
+            onClick: () => {
+              setBoardParents(true);
+            }
+          },
           {
             id: ContentItemDropMenuItems.RENAME,
             'data-testid': 'rename-content-item',
@@ -121,7 +118,6 @@ export const useContentItemDropMenu = ({
     boardParents,
     duplicateContentItemMutate,
     id,
-    isAdmin,
     isFolder,
     name,
     setActionAndContentItem,
@@ -158,7 +154,7 @@ export const useContentItemDropMenu = ({
         ]
       }
     ].filter(Boolean);
-  }, [createContentItem, id, setDropOpened]) as IMenuItemsGroup[];
+  }, [createContentItem, id, openFolder, setDropOpened]) as IMenuItemsGroup[];
 
   return {
     items,

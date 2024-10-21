@@ -15,9 +15,8 @@ import styles from './styles.module.css';
 
 export const ReportGridList: React.FC<{
   displayTopShadow: boolean;
-  openFolder: (id: string) => void;
   openedFolders: Record<string, boolean>;
-}> = ({ displayTopShadow, openFolder, openedFolders }) => {
+}> = ({ displayTopShadow, openedFolders }) => {
   const [workspace] = useWorkspace();
   const navigate = useRouter();
 
@@ -86,7 +85,7 @@ export const ReportGridList: React.FC<{
         dragAndDropHooks={dragAndDropHooks}
       >
         {(item) => {
-          return <ReportItem openFolder={openFolder} {...item} />;
+          return <ReportItem {...item} />;
         }}
       </GridList>
     </div>
