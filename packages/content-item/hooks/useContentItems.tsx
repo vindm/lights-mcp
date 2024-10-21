@@ -126,6 +126,7 @@ export const useContentItems = (props?: { enabled?: boolean }) => {
     contentItemsRootId,
     contentItemsRoot,
     isContentItemsLoading,
-    isContentItemsLoaded
+    isContentItemsLoaded,
+    itemsParentMap
   };
 };

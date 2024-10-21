@@ -7,6 +7,7 @@ import { Button, Spinner, classNames } from '#/packages/ui';
 import { ChartType } from '#/src/types/ChartType';
 import { useScrollToContentItem } from './hooks/useScrollToContentItem';
 import { ReportMenuDropdown } from './ReportMenuDropdown';
+import { ReportMenuDropdownCreateIn } from './ReportMenuDropdownCreateIn';
 import styles from './styles.module.css';
 import { VIEWS_DECL } from '../visualizations/Chart/ChartSwitcher';
 
@@ -37,6 +38,7 @@ export const ReportItem: React.FC<
   const url = `/${isFolder ? `board` : `report`}/${id}`;
   const { isActive, gridListItemRef } = useScrollToContentItem({ id });
   const [dropOpened, setDropOpened] = useState(false);
+  const [createDropOpened, setCreateDropOpened] = useState(false);
 
   const icon = temp ? (
     <Spinner size={'xsmall'} className={'mx-0.5'} />
@@ -85,8 +87,8 @@ export const ReportItem: React.FC<
           className={classNames(
             'text-left text-sm truncate flex flex-1 pl-1.5 pr-16 sm:pr-0 py-1.5 font-medium',
             !isActive && 'hover:bg-black/5',
-            dropOpened ? 'pr-14 sm:pr-7' : '',
-            dropOpened && isFolder ? 'pr-14 sm:pr-14' : '',
+            dropOpened || createDropOpened ? 'pr-14 sm:pr-7' : '',
+            (dropOpened || createDropOpened) && isFolder ? 'pr-14 sm:pr-14' : '',
             isFolder ? 'sm:group-hover:pr-14' : 'sm:group-hover:pr-7',
             (Boolean(minHeightFolderBackground) && isFolder) || temp ? 'opacity-50' : ''
           )}
@@ -123,13 +125,24 @@ export const ReportItem: React.FC<
               <span className='truncate'>{value}</span>
             </div>
 
-            <ReportMenuDropdown
-              isFolder={isFolder}
-              id={id}
-              name={name}
-              dropOpened={dropOpened}
-              setDropOpened={setDropOpened}
-            />
+            <div className='flex ml-auto pr-1 absolute right-0 gap-0.5'>
+              <ReportMenuDropdown
+                isFolder={isFolder}
+                id={id}
+                name={name}
+                dropOpened={dropOpened}
+                setDropOpened={setDropOpened}
+              />
+
+              {isFolder && (
+                <ReportMenuDropdownCreateIn
+                  id={id}
+                  name={name}
+                  dropOpened={createDropOpened}
+                  setDropOpened={setCreateDropOpened}
+                />
+              )}
+            </div>
           </div>
         </Button>
       </div>

@@ -1,44 +1,94 @@
 import { ChevronLeftIcon } from '@heroicons/react/20/solid';
 import { useRouter } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import { Dispatch, SetStateAction, useMemo, useState } from 'react';
 import { Button } from '#/packages/ui';
 import { useOpenFolder } from '#/src/components/ReportMenu/hooks/useOpenFolder';
 import { useContentItems } from './useContentItems';
 import { isFolderContentItem } from '../utils';
 import { useCreateContentItems } from './useCreateContentItems';
+import { useUpdateContentItemsChildren } from '../queries/useUpdateContentItemsChildren';
 
-export const useBoardParentsDropMenu = ({ defaultHiddenKeys }: { defaultHiddenKeys: string[] }) => {
+export const useBoardParentsDropMenu = ({
+  defaultHiddenKeys,
+  moveTo,
+  id,
+  setDropOpened
+}: {
+  defaultHiddenKeys: string[];
+  moveTo?: boolean;
+  id?: string;
+  setDropOpened?: Dispatch<SetStateAction<boolean>>;
+}) => {
   const navigate = useRouter();
-  const { contentItems } = useContentItems({});
+  const { contentItems, itemsParentMap, contentItemsMap } = useContentItems({});
   const { openFolder } = useOpenFolder();
   const { createContentItem } = useCreateContentItems({
     onCreated: (data) => {
       navigate.push(`/${isFolderContentItem(data) ? 'board' : 'report'}/${data.id}`);
     }
   });
+  const { mutate: updateChildrens } = useUpdateContentItemsChildren();
 
-  const [creatingReport, setCreatingReport] = useState(false);
+  const [isBoardParents, setBoardParents] = useState(false);
   const boardOptions = useMemo(
     () =>
       contentItems
         .filter((it) => isFolderContentItem(it))
         .sort((a, b) => (a?.updatedAt > b?.updatedAt ? -1 : 1))
         .map((it) => {
+          const prevParentId = id ? itemsParentMap.get(id) : undefined;
+          const contentItem = id ? contentItemsMap.get(id) : undefined;
+
+          if (it.id === prevParentId || it.id === id || contentItem?.children.includes(it.id)) {
+            return null;
+          }
+
           return {
             id: it.id,
             label: <span className='max-w-40 truncate px-3'>{it.name || 'Untitled'}</span>,
             onClick: () => {
               openFolder(it.id, true);
-              createContentItem({ isFolder: false, parentId: it.id });
+
+              if (moveTo && id) {
+                if (!prevParentId) {
+                  return;
+                }
+
+                const prevParent = contentItemsMap.get(prevParentId);
+                const newParent = contentItemsMap.get(it.id);
+
+                const prevParentChildren = prevParent?.children.filter((childId) => childId !== id);
+                const newParentChildren = [...(newParent?.children || []), id];
+
+                if (!prevParentChildren || !newParentChildren) {
+                  return;
+                }
+
+                updateChildrens([
+                  {
+                    contentItemId: prevParentId,
+                    children: prevParentChildren
+                  },
+                  { contentItemId: it.id, children: newParentChildren }
+                ]);
+
+                setDropOpened?.(false);
+              } else {
+                createContentItem({ isFolder: false, parentId: it.id });
+              }
             }
           };
-        }),
-    [contentItems]
+        })
+        .filter(Boolean),
+    [contentItems, id, itemsParentMap, moveTo, contentItemsMap]
   );
 
   const hiddenKeys = useMemo(
-    () => (creatingReport ? defaultHiddenKeys : boardOptions.map((it) => it.id)),
-    [boardOptions, creatingReport, defaultHiddenKeys]
+    () =>
+      isBoardParents
+        ? defaultHiddenKeys
+        : (boardOptions.map((it) => it?.id).filter(Boolean) as string[]),
+    [boardOptions, isBoardParents, defaultHiddenKeys]
   );
 
   const boardParents = useMemo(
@@ -53,7 +103,7 @@ export const useBoardParentsDropMenu = ({ defaultHiddenKeys }: { defaultHiddenKe
             className={'p-0 text-gray-500 -mt-0.5'}
             noBorder
             onClick={() => {
-              setCreatingReport(false);
+              setBoardParents(false);
             }}
           />
           <span>Select board</span>
@@ -64,5 +114,5 @@ export const useBoardParentsDropMenu = ({ defaultHiddenKeys }: { defaultHiddenKe
     [boardOptions]
   );
 
-  return { boardParents, hiddenKeys, setCreatingReport, creatingReport };
+  return { boardParents, hiddenKeys, setBoardParents, isBoardParents };
 };
