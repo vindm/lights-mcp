@@ -3,6 +3,7 @@ import { AD_ID_BY_PLATFORM } from '#/packages/ads-account/constants/Platform';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import type { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import {
   LOGICAL_OPERATOR,
   STRING_COMPARISON
@@ -14,7 +15,6 @@ import type {
   AdBreakdownSpecsFilter
 } from '#/src/types/AdBreakdownModel';
 import type { AdCreative } from '#/src/types/AdCreative';
-import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 import { useAdBreakdownModel } from '../../hooks/AdBreakdownModel/useAdBreakdownModel';
 import { createBaseColumn } from '../../hooks/AdBreakdownModel/utils/columns';
@@ -69,16 +69,16 @@ export const useAdCreativeModel = (props: {
   modelData?: AdBreakdownSpecs;
   assetType?: AdCreative['assetType'];
 }): AdBreakdownModel => {
-  const { id, adsAccounts, breakdown, modelData, assetType } = props;
+  const { id, adsAccounts, breakdown, modelData } = props;
 
   const { modelFields } = useModelFieldsByAdsAccountIds(modelData?.config.adsAccountIds);
 
   const input = useMemo<AdBreakdownSpecs | undefined>(
     () =>
       modelData && modelFields?.length && adsAccounts?.length
-        ? createAdCreativeModelSpecs(adsAccounts, breakdown, modelData, modelFields, assetType)
+        ? createAdCreativeModelSpecs(adsAccounts, breakdown, modelData)
         : undefined,
-    [breakdown, modelData, modelFields, adsAccounts, assetType]
+    [breakdown, modelData, adsAccounts]
   );
 
   return useAdBreakdownModel(id, input);

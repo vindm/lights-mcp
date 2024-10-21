@@ -1,8 +1,8 @@
 import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { buildVisualizationConfig } from '#/src/hooks/AdBreakdownModel/visualization/config/buildVisualizationConfig';
 import { AxisConfig } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AdBreakdownSpecsColumn, AxisAssignment } from '#/src/types/AdBreakdownModel';
-import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 
 export type AxisSettingsModelValue = AxisConfig;

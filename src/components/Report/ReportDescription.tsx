@@ -1,9 +1,17 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { PLATFORM_DECL } from '#/packages/ads-account/constants/Platform';
+import { usePlatforms } from '#/packages/ads-account/hooks/usePlatforms';
 import { ContentItemDescription } from '#/packages/content-item/components/ContentItemDescription';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { useModelFieldsByAdsAccounts } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
-import { Skeleton, classNames, formatDateRange, useComponentInitialized } from '#/packages/ui';
+import {
+  AvatarStack,
+  Icon,
+  Skeleton,
+  classNames,
+  formatDateRange,
+  useComponentInitialized
+} from '#/packages/ui';
 import { TIME_RANGE_LABELS } from '#/src/components/filters/DataRangeFilter/consts';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 
@@ -15,6 +23,7 @@ export const ReportDescription: React.FC<{
   const { model, report, className } = props;
 
   const isInit = useComponentInitialized();
+  const platforms = usePlatforms();
 
   const adsAccounts = model.adsAccounts;
   const { modelFieldsMap } = useModelFieldsByAdsAccounts(adsAccounts);
@@ -37,11 +46,40 @@ export const ReportDescription: React.FC<{
     .filter(Boolean)
     .join(', ');
 
-  const Icon = adsAccounts?.[0]?.type ? PLATFORM_DECL[adsAccounts[0].type]?.element : null;
+  const usedPlatforms = useMemo(
+    () => Array.from(new Set(adsAccounts?.map((acc) => acc.type) || [])).filter(Boolean),
+    [adsAccounts]
+  );
+  const isMultiple = usedPlatforms.length > 1;
+
+  const PlatformIcon = adsAccounts?.[0]?.type ? PLATFORM_DECL[adsAccounts[0].type]?.element : null;
 
   return (
     <div className={classNames('flex items-center gap-1.5', className)}>
-      <Skeleton active={!isInit}>{Icon && <Icon className={'w-3 h-3 shrink-0'} />}</Skeleton>
+      <Skeleton active={!isInit}>
+        {isMultiple ? (
+          <AvatarStack
+            size={'sm'}
+            total={usedPlatforms?.length}
+            limit={5}
+            direction={'ltr'}
+            defaultColor={'bg-white'}
+            avatarClassName={classNames(
+              'outline-0 rounded-xs transition-all',
+              usedPlatforms.length > 1 ? 'shadow-[0_0_1px_1px_white]' : 'shadow-none'
+            )}
+          >
+            {usedPlatforms
+              .slice(0, 5)
+              .reverse()
+              .map((id) => (
+                <Icon icon={platforms.get(id)?.element} iconProps={{ className: 'w-3.5 h-3.5' }} />
+              ))}
+          </AvatarStack>
+        ) : (
+          PlatformIcon && <PlatformIcon className={'w-3 h-3 shrink-0'} />
+        )}
+      </Skeleton>
       <Skeleton active={!isInit}>
         {isInit && (
           <ContentItemDescription className={'truncate inline'}>

@@ -1,7 +1,9 @@
 'use client';
 import React, { useCallback, useMemo } from 'react';
 import { useAnalytics } from '#/packages/analytics';
+import { isAIDimension, isChannelDimension, isCustomDimension } from '#/packages/model-field';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { MenuKey, Skeleton } from '#/packages/ui';
 import { AdAccountSelect } from '#/src/components/filters/AdAccountSelect';
 import {
@@ -15,7 +17,6 @@ import { AdBreakdownSpecsProvider } from '#/src/context/adBreakdownSpecs';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import type { AdBreakdownModel, AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownSpecsPeriod } from '#/src/types/AdBreakdownModel';
-import { Breakdown } from '#/src/types/Breakdown';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { createPeriod } from '#/src/utils/date/createPeriod';
 
@@ -52,7 +53,11 @@ export const ReportFilters: React.FC<{
         <AdAccountSelect
           size={'sm'}
           isStatic={Boolean(disabled)}
-          adsAccounts={workspace?.adsAccount}
+          tip={
+            Boolean(disabled) && state?.adsAccountIds && state?.adsAccountIds?.length > 1
+              ? 'This report has multiple selected ad accounts'
+              : undefined
+          }
           value={state.adsAccountIds}
           onChange={handleAdAccountChange}
         />
@@ -116,6 +121,7 @@ const useReportFilters = (props: { model: AdBreakdownModel }) => {
   const { model } = props;
   const config = model.modelData.config;
   const analytics = useAnalytics();
+  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(config.adsAccountIds);
 
   const state = {
     adsAccountIds: config.adsAccountIds || model.adsAccounts?.map((acc) => acc.id),
@@ -152,6 +158,21 @@ const useReportFilters = (props: { model: AdBreakdownModel }) => {
 
   const handleBreakdownChange = useCallback(
     (breakdown: MenuKey) => {
+      const modelField = modelFieldsMap?.get(breakdown as string);
+
+      if (modelField) {
+        analytics.track('dimension.use', {
+          source: 'breakdown',
+          type: isCustomDimension(modelField)
+            ? 'custom'
+            : isAIDimension(modelField)
+              ? 'ai'
+              : isChannelDimension(modelField)
+                ? 'channel'
+                : ''
+        });
+      }
+
       model.setBreakdown(breakdown as Breakdown);
     },
     [model.setBreakdown]
@@ -173,7 +194,7 @@ const useReportFilters = (props: { model: AdBreakdownModel }) => {
         ?.some(Boolean);
 
       if (filtersUsage) {
-        analytics.track('customMetric.use');
+        analytics.track('dimension.use', { source: 'filters', type: 'custom' });
       }
 
       model.setFilters(

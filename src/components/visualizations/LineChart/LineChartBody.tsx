@@ -50,8 +50,8 @@ export const LineChartBody = React.memo(
 
     const finalFocusedKey = (seriesKey && tooltipData?.[seriesKey]) || focusedKey;
 
-    const { adsAccountId, currency, disableScales } = useContext(ChartContext);
-    const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountId);
+    const { adsAccountIds, currency, disableScales } = useContext(ChartContext);
+    const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
     const getPointLabel = useCallback(
       (datum: Datum) =>

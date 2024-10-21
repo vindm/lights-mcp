@@ -16,14 +16,12 @@ interface StackedBarsProps extends React.ComponentProps<'g'> {
   bars: Bar[];
   className?: string;
   selected?: boolean;
-  hasSelected?: boolean;
-  focusedBarKey?: string;
 }
 
 const parse = (x) => Number(x.toFixed(2));
 
 export const StackedBars: React.FC<StackedBarsProps> = React.memo((props) => {
-  const { id, x, y, offset, bars, loading, selected, hasSelected, focusedBarKey, ...rest } = props;
+  const { id, x, y, offset, bars, loading, selected, ...rest } = props;
 
   const { disableScales } = useContext(ChartContext);
 
@@ -36,13 +34,7 @@ export const StackedBars: React.FC<StackedBarsProps> = React.memo((props) => {
       className={'group/stacked-bar-group'}
     >
       <defs>
-        <StackedBarsGradient
-          id={id}
-          bars={bars}
-          selected={selected}
-          hasSelected={hasSelected}
-          focusedBarKey={focusedBarKey}
-        />
+        <StackedBarsGradient id={id} bars={bars} selected={selected} />
       </defs>
       <StackedBarsPath
         id={id}
@@ -128,11 +120,9 @@ const StackedBarsGradient: React.FC<
     id: string;
     bars: Bar[];
     selected?: boolean;
-    hasSelected?: boolean;
-    focusedBarKey?: string;
   }
 > = (props) => {
-  const { id, bars, selected, hasSelected, focusedBarKey, ...rest } = props;
+  const { id, bars, selected, ...rest } = props;
   const height = bars.reduce((acc, bar) => acc + bar.height, 0);
 
   const offsets = bars.map((bar) => {

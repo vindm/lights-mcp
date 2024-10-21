@@ -1,6 +1,7 @@
 import { scaleTime } from '@visx/scale';
 import React, { useCallback, useContext, useMemo } from 'react';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelField, ModelFieldType } from '#/packages/model-field/types/ModelField';
 import { useResizableElement } from '#/packages/ui';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
@@ -18,7 +19,6 @@ import { IVisualizationData } from '#/src/components/visualizations/useVisualiza
 import { ColorScale } from '#/src/components/visualizations/utils';
 import { AxisScaleType } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AdBreakdownSpecsPeriod, AxisAssignment, TimeBucket } from '#/src/types/AdBreakdownModel';
-import { Breakdown } from '#/src/types/Breakdown';
 
 export const LineChartLayout = React.memo(
   (
@@ -69,8 +69,8 @@ export const LineChartLayout = React.memo(
       datePeriod
     } = props;
 
-    const { disableScales, adsAccountId, setDisableToolTip } = useContext(ChartContext);
-    const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountId);
+    const { disableScales, adsAccountIds, setDisableToolTip } = useContext(ChartContext);
+    const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
     const xKey = xAxisColumns?.[0];
     const yKey = selectedColumns?.[0];

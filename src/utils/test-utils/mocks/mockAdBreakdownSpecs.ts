@@ -1,6 +1,6 @@
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { AxisScaleType } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AdBreakdownSpecs, AxisAssignment } from '#/src/types/AdBreakdownModel';
-import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 
@@ -15,7 +15,7 @@ export const mockAdBreakdownSpecs: AdBreakdownSpecs = {
     timeRangeType: TIME_RANGE_TYPE.LAST_30_DAYS,
     period: null,
     breakdown: Breakdown.AD_NAME,
-    adsAccountId: '76f447be-fa93-499e-adfe-7d7760fe708a',
+    adsAccountIds: ['76f447be-fa93-499e-adfe-7d7760fe708a'],
     filters: [
       {
         operator: 'AND',
@@ -200,7 +200,7 @@ export const mockInitiatedAdBreakdownSpecs: AdBreakdownSpecs = {
     timeRangeType: TIME_RANGE_TYPE.LAST_30_DAYS,
     period: null,
     breakdown: Breakdown.AD_NAME,
-    adsAccountId: '76f447be-fa93-499e-adfe-7d7760fe708a',
+    adsAccountIds: ['76f447be-fa93-499e-adfe-7d7760fe708a'],
     filters: [
       {
         operator: 'AND',

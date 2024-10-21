@@ -9,6 +9,7 @@ import { SecondaryTD } from '#/src/components/visualizations/AdBreakdownTable/td
 import { TableProps } from '#/src/components/visualizations/AdBreakdownTable/types';
 import { ColumnMeta, getCellSize } from '#/src/components/visualizations/AdBreakdownTable/utils';
 import { ColorScale } from '#/src/components/visualizations/utils';
+import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 
 export const TableBody: React.FC<
@@ -34,7 +35,6 @@ export const TableBody: React.FC<
     }
 > = React.forwardRef((props, ref) => {
   const {
-    id,
     width,
     rows,
     summary,
@@ -52,7 +52,7 @@ export const TableBody: React.FC<
     ...rest
   } = props;
 
-  const { currency } = useContext(AdBreakdownTableContext);
+  const { id, currency } = useContext(AdBreakdownTableContext);
 
   return (
     <tbody {...rest} ref={ref}>

@@ -33,7 +33,7 @@ export function useDuplicateContentItemMutation({
       const parent = contentItems?.find((i) => i.children.includes(id));
       const item = contentItemsMap.get(id);
       const originalItemIndex = parent?.children.findIndex((child) => child === item?.id);
-      console.log(parent?.children && originalItemIndex, parent?.children, originalItemIndex);
+
       const parentChildren =
         parent?.children && originalItemIndex !== undefined && originalItemIndex !== -1
           ? [

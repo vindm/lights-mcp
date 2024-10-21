@@ -1,10 +1,7 @@
 import { Dispatch, SetStateAction, useEffect, useMemo, useState } from 'react';
-import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import type { ContentItem, ContentItemPublicKey } from '#/packages/content-item/types/ContentItem';
-import {
-  useModelFieldsByAdsAccountIds,
-  useModelFieldsByAdsAccounts
-} from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { getCustomDimensionFields, getDimensionFields } from '#/packages/model-field/utils';
 import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
 import { useModelHashes } from '#/src/hooks/AdBreakdownModel/useModelHashes';
@@ -55,7 +52,13 @@ export const useModel = (props: {
 
       if (
         !value.config.breakdown ||
-        (!dimensionFields.some((field) => field.propertyName === value.config.breakdown) &&
+        (!dimensionFields.some(
+          (field) =>
+            field.propertyName === value.config.breakdown &&
+            (field.visible ||
+              field.propertyName === Breakdown.AD_ID ||
+              field.propertyName === Breakdown.CREATIVE_ID)
+        ) &&
           !getCustomDimensionFields(modelFields).some(
             (field) => field.propertyName === value.config.breakdown
           ))

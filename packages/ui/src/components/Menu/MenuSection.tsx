@@ -1,7 +1,6 @@
 import { ChevronDownIcon } from '@heroicons/react/20/solid';
 import React from 'react';
 import { Header, Section } from 'react-aria-components';
-import { Button } from '#/packages/ui';
 import { MenuButtonItem, MenuItem } from './MenuItem';
 import { MenuSeparator, MenuSeparatorPlaceholder } from './MenuSeparator';
 import { MenuItems, MenuKey, MenuSelectionMode } from './types';
@@ -15,29 +14,39 @@ export interface MenuSectionProps {
   hiddenKeys?: MenuKey[] | Set<MenuKey>;
   header?: React.ReactNode;
   collapsible?: boolean;
+  multiple?: boolean;
   expanded?: boolean;
   setExpanded: (ind: number) => void;
   selectionMode?: MenuSelectionMode;
   withCheckMark?: boolean;
-  MenuSectionHeaderComponent?: React.FC<{
-    group: React.ReactNode;
-  }>;
+  MenuSectionHeaderComponent?: React.FC<MenuSectionHeaderProps>;
   className?: string;
 }
 
-export const MenuSectionHeader = (props) => {
+export type MenuSectionHeaderProps = {
+  group: React.ReactNode | string;
+  headers?: Record<string, React.ReactNode>;
+  actions?: React.ReactNode;
+  expanded?: boolean;
+  onExpanded?: (expanded: boolean) => void;
+  itemsCount?: number;
+  className?: string;
+};
+
+export const MenuSectionHeader: React.FC<MenuSectionHeaderProps> = (props) => {
   const { group, headers, itemsCount, actions, expanded, onExpanded, className } = props;
 
-  const finalHeader = headers ? (
-    headers[group]
-  ) : (
-    <div className={'flex items-center gap-x-2'}>
-      {group}
-      {expanded ? null : (
-        <span className={'text-gray-400 text-[10px] font-normal'}>{itemsCount}</span>
-      )}
-    </div>
-  );
+  const finalHeader =
+    headers && typeof group === 'string' ? (
+      headers[group]
+    ) : (
+      <div className={'flex items-center gap-x-2'}>
+        {group}
+        {expanded ? null : (
+          <span className={'text-gray-400 text-[10px] font-normal'}>{itemsCount}</span>
+        )}
+      </div>
+    );
 
   return finalHeader ? (
     <Header

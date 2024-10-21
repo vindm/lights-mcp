@@ -1,7 +1,7 @@
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { FieldGoalDirection, ModelField } from '#/packages/model-field/types/ModelField';
 import { Summary } from '#/src/components/visualizations/AdBreakdownTable/summary/useSummaryQuery';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
-import { Breakdown } from '#/src/types/Breakdown';
 import { kMeans } from './kMeans';
 
 export type TableSummaryTop = Record<string, any> & {

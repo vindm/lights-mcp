@@ -1,4 +1,5 @@
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import {
   AdBreakdownModel,
@@ -6,7 +7,6 @@ import {
   AdBreakdownSpecsVisualization
 } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
-import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 import { UseSelectedColumnsState } from './useSelectedColumnsState';
 
@@ -23,7 +23,6 @@ export type VisualizationState = {
   yAxisColumns?: AdBreakdownSpecsColumn['propertyName'][];
   seriesAxisColumns?: AdBreakdownSpecsColumn['propertyName'][];
   settingsModel: AdBreakdownChartSettingsModel;
-  adsAccounts?: AdsAccount[];
   adsAccountIds?: AdsAccount['id'][];
 };
 

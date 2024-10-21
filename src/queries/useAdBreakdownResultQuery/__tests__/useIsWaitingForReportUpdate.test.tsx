@@ -1,5 +1,5 @@
 import isEqual from 'lodash.isequal';
-import { Breakdown } from '#/src/types/Breakdown';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { renderHook } from '#/src/utils/test-utils/renderHook';
 import { useIsWaitingForReportUpdate } from '../useIsWaitingForReportUpdate';
 

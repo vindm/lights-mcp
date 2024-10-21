@@ -1,14 +1,14 @@
 import { Group } from '@visx/group';
 import { AnimatePresence } from 'framer-motion';
-import React from 'react';
+import React, { useContext } from 'react';
 import { BarChartLine } from '#/src/components/visualizations/BarChart/BarChartLine';
 import { BarChartSeriesGroup } from '#/src/components/visualizations/BarChart/BarChartSeriesGroup';
 import { BarGroup } from '#/src/components/visualizations/BarChart/series/types';
 import { useFocusedItems } from '#/src/components/visualizations/BarChart/useFocusedItems';
+import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { normalizeKey } from '#/src/components/visualizations/utils';
 
 export const BarChartSeries: React.FC<{
-  id: string;
   top?: number;
   left?: number;
   width: number;
@@ -18,11 +18,9 @@ export const BarChartSeries: React.FC<{
   barGroups: BarGroup[];
   focusedXAxisKey?: string;
   focusedSeriesAxisKey?: string;
-  isStatic?: boolean;
   showPlaceholder?: boolean;
 }> = (props) => {
   const {
-    id,
     left,
     top = 0,
     width,
@@ -32,9 +30,10 @@ export const BarChartSeries: React.FC<{
     barGroups,
     focusedXAxisKey,
     focusedSeriesAxisKey,
-    showPlaceholder,
-    isStatic
+    showPlaceholder
   } = props;
+
+  const { id } = useContext(ChartContext);
 
   const { focusedBar, focusedBarStack, focusedBarGroup } = useFocusedItems({
     barGroups,
@@ -49,7 +48,6 @@ export const BarChartSeries: React.FC<{
           {barGroups.map((barGroup) => (
             <BarChartSeriesGroup
               key={normalizeKey([id, barGroup.xKey].join('-'))}
-              id={id}
               barGroup={barGroup}
               top={top}
               height={height}
@@ -61,8 +59,6 @@ export const BarChartSeries: React.FC<{
               hasSelected={Boolean(focusedSeriesAxisKey)}
               showPlaceholder={showPlaceholder}
               selected={barGroup === focusedBarGroup}
-              focusedBarStack={focusedBarStack}
-              isStatic={isStatic}
             />
           ))}
         </AnimatePresence>

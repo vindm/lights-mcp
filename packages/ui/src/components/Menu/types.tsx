@@ -27,8 +27,12 @@ export type IMenuItemsGroup =
   | {
       header?: React.ReactNode;
       items: MenuItems;
+      separator?: null;
       hidden?: boolean;
+      multiple?: boolean;
+      expanded?: boolean;
       collapsible?: boolean;
+      className?: string;
     };
 
 export type MenuSelectionMode = 'single' | 'multiple' | 'group-multiple';

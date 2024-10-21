@@ -1,7 +1,7 @@
 import type { Table } from '@tanstack/table-core';
 import { useCallback } from 'react';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import { Breakdown } from '#/src/types/Breakdown';
 import { DEFAULT_SELECTED_ITEMS_COUNT } from '../utils';
 
 export const useTableRowsSelection = function <TData>(props: {

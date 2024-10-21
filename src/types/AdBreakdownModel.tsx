@@ -2,8 +2,8 @@ import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { ContentItem, ContentItemPublicKey } from '#/packages/content-item/types/ContentItem';
 import { AxisConfig } from '#/src/types/AdBreakdownChartSettingsModel';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
-import type { Breakdown } from './Breakdown';
 import { ChartType } from './ChartType';
+import type { Breakdown } from '../../packages/model-field/types/Breakdown';
 
 export interface InitialAdBreakdownSpecsConfig {
   adsAccountIds: string;
@@ -115,7 +115,7 @@ export interface AdBreakdownModel extends AdBreakdownModelSetters {
 export interface AdBreakdownModelSetters {
   setChartType(chartType: ChartType): void;
 
-  setAdsAccountId(accountId: string): void;
+  setAdsAccountId(accountIds: string[]): void;
 
   setDateRange(
     period?: AdBreakdownSpecsPeriod | null,

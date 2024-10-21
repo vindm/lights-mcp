@@ -1,4 +1,4 @@
-import { Breakdown } from '#/src/types/Breakdown';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 
 export type AdCreative = {
   adId: Breakdown.AD_ID;

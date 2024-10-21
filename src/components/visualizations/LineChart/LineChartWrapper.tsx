@@ -18,7 +18,6 @@ export const LineChartWrapper = React.memo(
   (
     props: Omit<ChartProps, 'data'> &
       Omit<IVisualizationData, 'visualization' | 'keys' | 'measurements'> & {
-        adsAccountId?: AdsAccount['id'];
         stacked?: boolean;
         selectedVisualization: ChartType;
         setChartType: AdBreakdownModel['setChartType'];

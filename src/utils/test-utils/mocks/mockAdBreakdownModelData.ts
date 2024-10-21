@@ -1,4 +1,4 @@
-import { Breakdown } from '#/src/types/Breakdown';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { mockAdAccountsData } from './mockAdAccountsData';

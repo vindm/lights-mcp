@@ -1,5 +1,6 @@
 import { scaleBand } from '@visx/scale';
 import React, { useContext, useMemo } from 'react';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { BarChartContent } from '#/src/components/visualizations/BarChart/BarChartContent';
 import { useBottomBarLayout } from '#/src/components/visualizations/BarChart/useBottomBarLayout';
 import { usePlaceholder } from '#/src/components/visualizations/BarChart/usePlaceholder';
@@ -11,11 +12,10 @@ import { AnyYScale, ChartProps } from '#/src/components/visualizations/Chart/typ
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData/useVisualizationData';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
-import { Breakdown } from '#/src/types/Breakdown';
 
 export const BarChartLayout = React.memo(
   (
-    props: Omit<ChartProps, 'id', 'data' | 'selectedColumns' | 'setSelectedColumns'> &
+    props: Omit<ChartProps, 'id' | 'data' | 'selectedColumns' | 'setSelectedColumns'> &
       Pick<
         IVisualizationData,
         | 'data'
@@ -51,14 +51,20 @@ export const BarChartLayout = React.memo(
       openMedia
     } = props;
 
-    const { id, disableScales } = useContext(ChartContext);
+    const { disableScales } = useContext(ChartContext);
 
     const xKey = (xAxisColumns?.[0] || loadedBreakdown) as Breakdown;
 
     const placeholder = usePlaceholder({
       count:
         selectedRows?.length ||
-        Math.min(countAdId || Infinity, settingsModel.config?.axes[AxisAssignment.Y].max ?? 8),
+        Math.min(
+          Math.min(
+            countAdId || Infinity,
+            settingsModel.config?.axes[AxisAssignment.Y].max || Infinity
+          ),
+          8
+        ),
       breakdown: xKey,
       yAxisColumns: selectedColumns
     });
@@ -185,7 +191,6 @@ export const BarChartLayout = React.memo(
 
     return (
       <BarChartContent
-        id={id}
         settingsModel={settingsModel}
         showPlaceholder={showPlaceholder}
         width={width}

@@ -1,4 +1,5 @@
 import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { tablesConfig, visualizationsConfig } from '#/src/config/visualizationsConfig';
 import { InitModelContext } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
 import {
@@ -11,7 +12,6 @@ import {
   AdBreakdownSpecsColumn,
   AxisAssignment
 } from '#/src/types/AdBreakdownModel';
-import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 
 const clearColumns = ['thumbnailUrl', 'largeThumbnailUrl'];

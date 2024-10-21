@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import type { Breakdown } from '#/src/types/Breakdown';
+import type { Breakdown } from '#/packages/model-field/types/Breakdown';
 
 export const usePlaceholder = (props: {
   count: number;

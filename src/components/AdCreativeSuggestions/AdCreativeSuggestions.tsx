@@ -1,6 +1,7 @@
 import React, { useMemo, useRef } from 'react';
 import { AD_ID_BY_PLATFORM } from '#/packages/ads-account/constants/Platform';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import type { ModelField } from '#/packages/model-field/types/ModelField';
 import { MenuKey, classNames } from '#/packages/ui';
 import { useAdMetrics } from '#/src/components/AdCreativeInsights/useAdMetrics';
@@ -8,7 +9,6 @@ import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
 import type { AdBreakdownModel, AdBreakdownSpecsSort } from '#/src/types/AdBreakdownModel';
 import type { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
 import { AdCreativeAssetType } from '#/src/types/AdCreative';
-import { Breakdown } from '#/src/types/Breakdown';
 import { Result } from './Result';
 import { useAdsCreativesForSuggestions } from './useAdsCreativesForSuggestions';
 import { useOptimizationMetrics } from './useOptimizationMetrics';

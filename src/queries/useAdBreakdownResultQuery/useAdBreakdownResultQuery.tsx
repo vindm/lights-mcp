@@ -3,6 +3,7 @@ import { AxiosError } from 'axios';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useContentItemByPublicKeyQuery } from '#/packages/content-item/queries/useContentItemByPublicKeyQuery';
 import { useContentItemQuery } from '#/packages/content-item/queries/useContentItemQuery';
+import { normalizeResponse } from '#/packages/model-field/utils/normalizeResponse';
 import { objectHash } from '#/packages/ui';
 import httpClient from '#/src/api/backendHttpClient';
 import { compileRequestParams } from '#/src/hooks/AdBreakdownModel/utils/compileRequestParams';
@@ -32,7 +33,7 @@ export function useAdBreakdownResultQuery(
   isWaiting: boolean;
   isNew: boolean;
 } {
-  const { id, modelData } = model;
+  const { id, modelData, adsAccounts } = model;
   const { selectedVisualization } = modelData?.config || {};
   const hasModalData = Boolean(modelData);
 
@@ -94,7 +95,10 @@ export function useAdBreakdownResultQuery(
             throw new Error('Report is not ready');
           }
 
-          return res;
+          return normalizeResponse(res, {
+            adsAccounts,
+            breakdown: modelData.config.breakdown
+          });
         });
     },
     retry: 5,

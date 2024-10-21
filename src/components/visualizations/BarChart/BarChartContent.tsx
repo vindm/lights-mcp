@@ -22,7 +22,7 @@ const yAxisOffset = 6;
 
 export const BarChartContent = React.memo(
   (
-    props: Pick<ChartProps, 'id' | 'width' | 'height' | 'openMedia' | 'openData'> &
+    props: Pick<ChartProps, 'width' | 'height' | 'openMedia' | 'openData'> &
       Pick<
         IVisualizationData,
         'loadedBreakdown' | 'showPlaceholder' | 'includeThumbnail' | 'settingsModel'
@@ -47,7 +47,6 @@ export const BarChartContent = React.memo(
       }
   ) => {
     const {
-      id,
       settingsModel,
       showPlaceholder,
       width,
@@ -290,7 +289,6 @@ export const BarChartContent = React.memo(
             )}
 
             <BarChartBody
-              id={id}
               left={offset.left}
               top={0}
               width={xMax}

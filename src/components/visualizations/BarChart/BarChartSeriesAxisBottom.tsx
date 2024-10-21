@@ -2,8 +2,10 @@ import { useLayoutEffect } from '@react-aria/utils';
 import { AxisBottom, TickRendererProps } from '@visx/axis';
 import { Group } from '@visx/group';
 import { AnyScaleBand } from '@visx/shape/lib/types';
-import React, { useRef, useState } from 'react';
+import React, { useContext, useRef, useState } from 'react';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelField } from '#/packages/model-field/types/ModelField';
+import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
 import { classNames } from '#/packages/ui';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
 import {
@@ -15,6 +17,7 @@ import {
   VERTICAL_TEXT_SIZE,
   useBottomBarLayout
 } from '#/src/components/visualizations/BarChart/useBottomBarLayout';
+import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import {
   ColorScale,
@@ -24,8 +27,8 @@ import {
   tickLabelClassName,
   tickLineClassName
 } from '#/src/components/visualizations/utils';
+import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
-import { Breakdown } from '#/src/types/Breakdown';
 
 const tickLabelClassname = 'series-tick-label';
 
@@ -71,6 +74,9 @@ export const BarChartSeriesAxisBottom: React.FC<
 
   const ref = useRef<SVGElement>(null);
 
+  const { id, adsAccountIds } = useContext(ChartContext);
+  const adsAccounts = useModelAdsAccounts(id, adsAccountIds);
+
   useLayoutEffect(() => {
     updating || setUpdating(true);
 
@@ -103,9 +109,17 @@ export const BarChartSeriesAxisBottom: React.FC<
             (it) => it[breakdownField?.propertyName] === props.formattedValue
           );
 
+          const title = normalizeBreakdownTitle({
+            adsAccounts,
+            data: item,
+            propertyName: breakdownField?.propertyName,
+            title: props.formattedValue
+          });
+
           return (
             <SeriesTick
               {...props}
+              formattedValue={title}
               index={data?.indexOf(item)}
               loading={Boolean(showPlaceholder || props.formattedValue?.startsWith('placeholder'))}
               updating={updating}
@@ -217,11 +231,12 @@ const SeriesTick = React.memo(
           <SVGThumbnail
             y={imageY}
             size={imageSize}
+            imageSize={breakdown === Breakdown.AD_ACCOUNT_ID ? 24 : 36}
+            width={xBandwidth}
             loading={loading}
             color={breakdown && xColorScale?.(item?.[breakdown])}
             href={item?.['thumbnailUrl']}
             clipPath='inset(0% round 2px)'
-            xBandwidth={xBandwidth}
             onClick={
               openMedia
                 ? (e) => {

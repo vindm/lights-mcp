@@ -33,7 +33,7 @@ export interface AvatarInitialsProps {
   /**
    * Size of the avatar
    * @default 'md'
-   * @type 'sm' | 'md' | 'lg'
+   * @type 'xs' | 'sm' | 'md' | 'lg'
    * @optional
    */
   size?: AvatarInitialsSize;

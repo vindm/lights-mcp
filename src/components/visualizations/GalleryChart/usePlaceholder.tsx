@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
+import type { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { getLimitedVisualizationConfigColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/getVisualizationAxisColumns';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
-import type { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 
 export const usePlaceholder = (props: {

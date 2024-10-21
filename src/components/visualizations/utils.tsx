@@ -1,5 +1,5 @@
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { formatURLLabel } from '#/packages/ui/src/utils/format/formatURLLabel';
-import { Breakdown } from '#/src/types/Breakdown';
 
 export const DEFAULT_SELECTED_ITEMS_COUNT = 10;
 

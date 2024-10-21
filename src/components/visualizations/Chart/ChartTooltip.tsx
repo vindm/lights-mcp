@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useContext } from 'react';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { ModelField } from '#/packages/model-field/types/ModelField';
 import { formatValueShort } from '#/packages/model-field/utils/format/formatValueShort';
 import { Tooltip, TooltipProps, classNames } from '#/packages/ui';
 import { MetricLabel } from '#/src/components/metrics/MetricsList';
+import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartSeriesSnippet } from '#/src/components/visualizations/Chart/ChartSeriesSnippet';
 import { ColorScale } from '#/src/components/visualizations/utils';
 
@@ -19,7 +21,6 @@ export type ChartTooltipProps = TooltipProps & {
 
 export const ChartTooltip: React.FC<ChartTooltipProps> = (props) => {
   const {
-    dataKey,
     isOpen,
     breakDown,
     breakdownField,
@@ -29,6 +30,7 @@ export const ChartTooltip: React.FC<ChartTooltipProps> = (props) => {
     children,
     colorScale,
     colorOpacity,
+    data,
     ...rest
   } = props;
 
