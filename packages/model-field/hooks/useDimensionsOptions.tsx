@@ -34,7 +34,7 @@ export const useDimensionsOptions = (props: {
     includeDynamic: true,
     exclude: [Breakdown.AD_ACCOUNT_NAME],
     include: [
-      modelFieldsMap?.has(Breakdown.AD_ACCOUNT_NAME) && adsAccounts?.length > 1
+      modelFieldsMap?.has(Breakdown.AD_ACCOUNT_ID) && adsAccounts?.length > 1
         ? Breakdown.AD_ACCOUNT_ID
         : null,
       withAdId && adsAccountType ? AD_ID_BY_PLATFORM[adsAccountType] || Breakdown.AD_ID : null
