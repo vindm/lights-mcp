@@ -27,7 +27,7 @@ export const AdAccountSelect = React.forwardRef<
     adsAccounts?: AdsAccount[];
     value?: AdsAccount['id'][];
     onChange: (value: Key[]) => void;
-  } & Omit<DropdownProps, 'options'>
+  } & Omit<DropdownProps, 'options' | 'children'>
 >((props, ref) => {
   const [workspace] = useWorkspace();
   const { adsAccounts = workspace?.adsAccount, onChange, ...rest } = props;
@@ -150,6 +150,7 @@ export const AdAccountSelect = React.forwardRef<
                   place: 'bottom-start',
                   positionStrategy: 'fixed'
                 }}
+                aria-label={isMultiple ? 'Select single' : 'Select multiple'}
                 className={'mr-0'}
                 isSelected={isMultiple}
                 onChange={(isSelected) =>

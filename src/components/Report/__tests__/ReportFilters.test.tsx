@@ -116,15 +116,15 @@ describe('ReportFilters', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getAllByRole('menuitemcheckbox').length).toBe(2);
+      expect(screen.getAllByRole('menuitemradio').length).toBe(2);
     });
 
-    const options = screen.getAllByRole('menuitemcheckbox');
+    const options = screen.getAllByRole('menuitemradio');
     expect(options[0]).toHaveTextContent('SuperAds by Superside');
     expect(options[1]).toHaveTextContent('Superside by Superside');
 
     await act(async () => {
-      await user.click(screen.getByRole('menuitemcheckbox', { name: 'SuperAds by Superside' }));
+      await user.click(screen.getByRole('menuitemradio', { name: 'SuperAds by Superside' }));
     });
 
     await waitFor(() => {

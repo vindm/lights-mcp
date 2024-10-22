@@ -6,11 +6,17 @@ import { SessionProvider } from '#/src/context/session/SessionContext';
 import { ToastifyProvider } from '#/src/context/toastify';
 import { mockUnleashClient } from './mockUnleashClient';
 
-export const withMockedProviders = (children: ReactNode) => {
+export type WithMockedProvidersOpts = {
+  flags?: { [name: string]: boolean };
+  unleashDefaultValue?: boolean;
+};
+
+export const withMockedProviders = (children: ReactNode, opts?: WithMockedProvidersOpts) => {
+  const { flags = {}, unleashDefaultValue = false } = opts || {};
   const queryClient = new QueryClient();
 
   return (
-    <FlagProvider unleashClient={mockUnleashClient({}, true)}>
+    <FlagProvider unleashClient={mockUnleashClient(flags, unleashDefaultValue)}>
       <QueryClientProvider client={queryClient}>
         <SessionProvider>
           <AnalyticsProvider writeKey='NO_KEY'>
