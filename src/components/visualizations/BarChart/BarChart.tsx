@@ -98,6 +98,7 @@ export const BarChart = (
       openData={openData}
       openMedia={openMedia}
       isStatic={isStatic}
+      isWidget={isWidget}
       disableUI={disableUI}
       disableScales={disableScales}
     />

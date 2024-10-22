@@ -150,6 +150,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
       disableScales={disableScales}
       datePeriod={datePeriod}
       isStatic={isStatic}
+      isWidget={isWidget}
     />
   );
 };

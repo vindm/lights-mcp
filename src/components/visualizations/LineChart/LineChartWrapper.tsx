@@ -63,7 +63,8 @@ export const LineChartWrapper = React.memo(
       disableUI,
       disableScales,
       datePeriod,
-      isStatic
+      isStatic,
+      isWidget
     } = props;
 
     const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
@@ -115,6 +116,7 @@ export const LineChartWrapper = React.memo(
         disableUI={disableUI}
         disableScales={disableScales}
         isStatic={isStatic}
+        isWidget={isWidget}
       >
         <LineChartLayout
           id={id}

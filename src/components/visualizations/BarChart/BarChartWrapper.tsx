@@ -51,6 +51,7 @@ export const BarChartWrapper = React.memo(
       openData,
       openMedia,
       isStatic,
+      isWidget,
       disableUI,
       disableScales
     } = props;
@@ -101,6 +102,7 @@ export const BarChartWrapper = React.memo(
           />
         }
         isStatic={isStatic}
+        isWidget={isWidget}
         disableUI={disableUI}
         disableScales={disableScales}
       >

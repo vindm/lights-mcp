@@ -33,9 +33,9 @@ export const GalleryChart = (
     setSelectedColumns,
     openData,
     openMedia,
+    disabled,
     disableUI,
     disableScales,
-    disabled,
     isStatic,
     isWidget
   } = props;

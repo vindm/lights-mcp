@@ -21,7 +21,6 @@ export const CollectionReportBody = (props) => {
       <AdBreakdownChart
         id={`${model.id}-${normalizeKey(model.modelData.config.breakdown)}`}
         model={model}
-        disableUI
         width={width}
         height={finalHeight}
         disabled={disabled}
@@ -29,7 +28,8 @@ export const CollectionReportBody = (props) => {
         publicMode={publicMode}
         selectedColumns={selectedColumns}
         setSelectedColumns={setSelectedColumns}
-        isWidget
+        isWidget={true}
+        disableUI={true}
       />
       {model.modelData.config.selectedVisualization === ChartType.GALLERY ? (
         <div

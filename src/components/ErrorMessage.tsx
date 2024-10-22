@@ -2,11 +2,13 @@ import { ExclamationTriangleIcon } from '@heroicons/react/24/outline';
 import { MotionProps, motion } from 'framer-motion';
 import React from 'react';
 import { classNames } from '#/packages/ui';
+import { UiSize } from '#/packages/ui/src/types';
 
 export interface ErrorMessageProps extends MotionProps {
   title?: string;
   message?: string;
   className?: string;
+  size: UiSize;
 }
 
 export const ErrorMessage: React.FC<ErrorMessageProps> = (props) => {
