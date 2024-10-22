@@ -111,6 +111,7 @@ const EmptyScreen = () => {
 const NewReportActionButton: React.FC<ActionButtonProps> = (props) => {
   const navigate = useRouter();
   const { createContentItem, isContentItemCreating } = useCreateContentItems({
+    source: 'home-quick-action',
     onCreated: (data) => navigate.push('/board/' + data.id)
   });
 

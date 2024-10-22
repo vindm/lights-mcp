@@ -2,6 +2,7 @@ import { PlusIcon } from '@heroicons/react/20/solid';
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { useAnalytics } from '#/packages/analytics';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { useCreateContentItems } from '#/packages/content-item/hooks/useCreateContentItems';
 import { ContentItem, ContentItemType } from '#/packages/content-item/types/ContentItem';
@@ -21,10 +22,12 @@ const AdAccountReportsDropdownMenu: React.FC<{
   adAccount: AdsAccount;
   accountReports?: ContentItem[];
 }> = ({ adAccount, accountReports }) => {
+  const analytics = useAnalytics();
   const [workspace] = useWorkspace();
-  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adAccount?.id);
+  const { modelFieldsMap } = useModelFieldsByAdsAccountIds([adAccount?.id]);
   const navigate = useRouter();
   const { createContentItem, isContentItemCreating } = useCreateContentItems({
+    source: 'account-snippet',
     onCreated: (data) => navigate.push('/report/' + data.id)
   });
 
@@ -41,37 +44,41 @@ const AdAccountReportsDropdownMenu: React.FC<{
                   buttonProps: { size: 'md' },
                   icon: <LineChartIcon className='w-3' />,
                   onClick: () => {
+                    analytics.track('contentItem.navigate', {
+                      source: 'account-snippet',
+                      type: ContentItemType.BREAKDOWN_REPORT
+                    });
                     navigate.push('/report/' + rep.id);
                   }
                 }))
               }
-            : null,
-          {
-            header: '',
-            items: [
-              {
-                buttonProps: { size: 'md', isLoading: isContentItemCreating },
-                label: 'Create report',
-                icon: PlusIcon,
-                onClick: workspace
-                  ? () =>
-                      createContentItem({
-                        specs: initModelSpecs(
-                          {
-                            config: {
-                              adsAccountIds: [adAccount?.id].filter(Boolean)
-                            } as InitialAdBreakdownSpecsConfig
-                          },
-                          {
-                            workspace,
-                            modelFieldsMap
-                          }
-                        )
-                      })
-                  : undefined
-              }
-            ]
-          }
+            : null
+          // {
+          //   header: '',
+          //   items: [
+          //     {
+          //       buttonProps: { size: 'md', isLoading: isContentItemCreating },
+          //       label: 'Create report',
+          //       icon: PlusIcon,
+          //       onClick: workspace
+          //         ? () =>
+          //             createContentItem({
+          //               specs: initModelSpecs(
+          //                 {
+          //                   config: {
+          //                     adsAccountIds: [adAccount?.id].filter(Boolean)
+          //                   } as InitialAdBreakdownSpecsConfig
+          //                 },
+          //                 {
+          //                   workspace,
+          //                   modelFieldsMap
+          //                 }
+          //               )
+          //             })
+          //         : undefined
+          //     }
+          //   ]
+          // }
         ].filter(Boolean) as IMenuItemsGroup[]
       }
     />

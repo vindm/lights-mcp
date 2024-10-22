@@ -1,8 +1,9 @@
 import { useInView } from 'framer-motion';
 import React, { CSSProperties, useRef, useState } from 'react';
 import { useIsSSR } from 'react-aria';
+import { useAnalytics } from '#/packages/analytics';
 import { ContentItemDescription } from '#/packages/content-item/components/ContentItemDescription';
-import { ContentItem } from '#/packages/content-item/types/ContentItem';
+import { ContentItem, ContentItemType } from '#/packages/content-item/types/ContentItem';
 import { RelativeTimeStamp, Skeleton, classNames } from '#/packages/ui';
 import styles from '#/src/components/LatestBoards/styles.module.css';
 import { NavButton, NavButtonProps } from '#/src/components/NavButton';
@@ -30,6 +31,7 @@ export const LatestContentListItem: React.FC<LatestContentListItemProps> = (prop
     className,
     onClick
   } = props;
+
   const isSSR = useIsSSR();
   const { width } = usePageMainSize();
   const latestContentItemRef = useRef<HTMLDivElement>(null);

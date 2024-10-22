@@ -1,6 +1,7 @@
 import { ViewColumnsIcon } from '@heroicons/react/24/outline';
 import React, { useMemo } from 'react';
-import { ContentItem } from '#/packages/content-item/types/ContentItem';
+import { useAnalytics } from '#/packages/analytics';
+import { ContentItem, ContentItemType } from '#/packages/content-item/types/ContentItem';
 import { classNames } from '#/packages/ui';
 import { LatestContentListItem } from '#/src/components/LatestBoards/LatestContentListItem';
 import styles from '#/src/components/LatestBoards/styles.module.css';
@@ -17,6 +18,7 @@ export const LatestReport: React.FC<
 > = ({ name, description, id, updatedAt, createdAt, specs, className }) => {
   const selectedVisualization = specs?.config?.selectedVisualization;
 
+  const analytics = useAnalytics();
   const model = useReportModel({
     id,
     report: useMemo(() => ({ specs }), [specs])
@@ -42,6 +44,12 @@ export const LatestReport: React.FC<
       to={`/report/${id}`}
       icon={Icon}
       className={className}
+      onClick={() => {
+        analytics.track('contentItem.navigate', {
+          source: 'workspace-latest-activity',
+          type: ContentItemType.BREAKDOWN_REPORT
+        });
+      }}
     >
       <div className={'flex-0 h-full w-full relative bg-primary-1 rounded-t'}>
         <div

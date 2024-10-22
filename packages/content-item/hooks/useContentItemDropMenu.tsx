@@ -49,6 +49,7 @@ export const useContentItemDropMenu = ({
     });
 
   const { createContentItem, isContentItemCreating } = useCreateContentItems({
+    source: 'board-actions-menu',
     onCreated: (data) => {
       navigate.push(`/${isFolderContentItem(data) ? 'board' : 'report'}/${data.id}`);
     }

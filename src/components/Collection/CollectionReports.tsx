@@ -43,6 +43,7 @@ export const CollectionReports: React.FC<{
   const boardState = useBoardLayoutState();
 
   const { createContentItem, isContentItemCreating } = useCreateContentItems({
+    source: 'board-layout',
     onCreated: (data) => {
       return navigate.push(isFolderContentItem(data) ? `/board/${data.id}` : `/report/${data.id}`);
     }

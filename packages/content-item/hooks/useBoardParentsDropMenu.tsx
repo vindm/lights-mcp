@@ -23,6 +23,7 @@ export const useBoardParentsDropMenu = ({
   const { contentItems, itemsParentMap, contentItemsMap } = useContentItems({});
   const { openFolder } = useOpenFolder();
   const { createContentItem } = useCreateContentItems({
+    source: 'boards-dropmenu',
     onCreated: (data) => {
       navigate.push(`/${isFolderContentItem(data) ? 'board' : 'report'}/${data.id}`);
     }
