@@ -12,7 +12,7 @@ const DataSourceSyncingillustration = dynamic(
 export const ChartNotReady = React.memo<{
   percentage?: number;
   onReady: (isReady: boolean) => void;
-  size: 'xs' | 'sm' | 'md';
+  size: 'xs' | 'sm' | 'md' | 'lg';
 }>((props) => {
   const { percentage, size, onReady } = props;
 
@@ -26,8 +26,8 @@ export const ChartNotReady = React.memo<{
       exit={{ opacity: 0, y: 30 }}
       data-userflow-id={'chart-not-ready'}
     >
-      {size === 'md' ? (
-        <ChartNotReadyAnimation key={'not-ready-animation'} onReady={onReady} />
+      {size === 'md' || size === 'sm' ? (
+        <ChartNotReadyAnimation key={'not-ready-animation'} onReady={onReady} size={size} />
       ) : null}
       <ChartNotReadyBody percentage={percentage} size={size} />
     </motion.div>
@@ -43,21 +43,39 @@ export const ChartNotReadyBody = React.memo<{
     <div
       className={classNames(
         'relative w-full flex flex-col justify-center items-center gap-8',
-        size === 'xs' ? 'gap-2' : '',
+        size === 'sm' ? 'gap-4' : size === 'xs' ? 'gap-2' : '',
         props.className
       )}
     >
-      {size === 'md' ? (
+      {size === 'md' || size === 'sm' ? (
         <div className={'flex flex-col items-center justify-center gap-1 text-center'}>
-          <h1 className={'text-gray-750 text-lg font-medium text-center'}>
-            Hang Tight — Magic in Progress!
-          </h1>
-          <p className={size === 'xs' ? 'text-[8px] leading-[10px] font-medium' : ''}>
-            We’re syncing your ad account. We'll email you when it's all set!
+          {size === 'md' ? (
+            <h1
+              className={classNames(
+                'text-gray-750 font-medium text-center',
+                size === 'sm' ? 'text-sm' : 'text-md'
+              )}
+            >
+              Hang Tight — Magic in Progress!
+            </h1>
+          ) : null}
+          <p
+            className={classNames(
+              'leading-[10px] font-medium',
+              size === 'sm' ? 'text-xs' : 'text-md'
+            )}
+          >
+            We’re syncing your ad account.{' '}
+            {size === 'md' ? `We'll email you when it's all set!` : null}
           </p>
         </div>
       ) : null}
-      <div className={classNames('flex items-center', size === 'xs' ? 'flex-col gap-1' : 'gap-2')}>
+      <div
+        className={classNames(
+          'flex items-center flex-wrap',
+          size === 'xs' || size === 'sm' ? 'flex-col gap-1' : 'gap-2'
+        )}
+      >
         <span
           className={classNames(
             'text-gray-700',
@@ -76,6 +94,7 @@ export const ChartNotReadyBody = React.memo<{
 });
 
 export const ChartNotReadyAnimation: React.FC<{
+  size;
   onReady: (isReady: boolean) => void;
 }> = (props) => (
   <DataSourceSyncingillustration
@@ -88,7 +107,7 @@ export const ChartNotReadyAnimation: React.FC<{
       }
     }}
     style={{
-      width: 150
+      width: { xs: 75, sm: 100, md: 150 }[props.size]
     }}
   />
 );
