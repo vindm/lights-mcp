@@ -15,7 +15,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const session = { workspaceId: await getSessionWorkspaceId() };
   const unleashContext = {
     sessionId: await getUserSid(),
-    userId: await getUserId()
+    userId: await getUserId(),
+    ...session
   };
 
   let frontendFlags;
