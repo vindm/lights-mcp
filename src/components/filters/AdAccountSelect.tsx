@@ -202,37 +202,39 @@ export const AdAccountSelect = React.forwardRef<
       controlled={true}
       onOpenChange={onOpenChange}
     >
-      {accountOptions?.length > 5 ? (
-        <DropdownMenuSearchField
-          autoFocus={open}
-          value={filter}
-          placeholder={'Search ad account...'}
-          aria-label={'Search ad account'}
-          onChange={(e) => onFilterChange(e.target.value)}
+      <div className={'overflow-y-auto'}>
+        {accountOptions?.length > 5 ? (
+          <DropdownMenuSearchField
+            autoFocus={open}
+            value={filter}
+            placeholder={'Search ad account...'}
+            aria-label={'Search ad account'}
+            onChange={(e) => onFilterChange(e.target.value)}
+          />
+        ) : null}
+        <DropdownMenu
+          groups={groupsWithMultiple}
+          autoFocus={false}
+          selectedKeys={value}
+          disabledKeys={disabledKeys}
+          hiddenKeys={hiddenKeys}
+          collapseMode={'multiple'}
+          selectionMode={
+            multiple && withMultipleSelection
+              ? 'multiple'
+              : withGroupMultipleSelection
+                ? 'group-multiple'
+                : 'single'
+          }
+          emptyList={filter ? <MenuSearchEmptyResult /> : 'No ad accounts found'}
+          onAction={onAction}
+          className={'py-1'}
+          dependencies={[adsAccounts, onAction, MenuSectionHeaderComponent]}
+          MenuSectionHeaderComponent={MenuSectionHeaderComponent}
         />
-      ) : null}
-      <DropdownMenu
-        groups={groupsWithMultiple}
-        autoFocus={false}
-        selectedKeys={value}
-        disabledKeys={disabledKeys}
-        hiddenKeys={hiddenKeys}
-        collapseMode={'multiple'}
-        selectionMode={
-          multiple && withMultipleSelection
-            ? 'multiple'
-            : withGroupMultipleSelection
-              ? 'group-multiple'
-              : 'single'
-        }
-        emptyList={filter ? <MenuSearchEmptyResult /> : 'No ad accounts found'}
-        onAction={onAction}
-        className={'py-1'}
-        dependencies={[adsAccounts, onAction, MenuSectionHeaderComponent]}
-        MenuSectionHeaderComponent={MenuSectionHeaderComponent}
-      />
+      </div>
       {withMultipleSelection && Boolean(adsAccounts?.length) ? (
-        <div className={'px-4 py-3 border-t'}>
+        <div className={'px-4 py-3 border-t sticky bottom-0 z-50'}>
           <Switch
             className={'cursor-pointer'}
             isSelected={multiple}
