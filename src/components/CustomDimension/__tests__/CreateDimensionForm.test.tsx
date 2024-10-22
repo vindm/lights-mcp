@@ -5,6 +5,7 @@ import { useAnalytics } from '#/packages/analytics';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { useCreateCustomBreakdownMutation } from '#/src/components/CustomDimension/useCustomDimensionsQuery';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { useAdBreakdownResultInfiniteScroll } from '#/src/hooks/useAdBreakdownResultInfiniteScroll';
 import { mockUseModelFieldsReturnValue } from '#/src/utils/test-utils/mocks/mockUseModelFieldsReturnValue';
 import { render } from '#/src/utils/test-utils/render';
 import { CreateDimensionForm } from '../CreateDimensionForm';
@@ -18,6 +19,7 @@ jest.mock('../../../../packages/analytics', () => {
 });
 jest.mock('../../../context/session/hooks/useWorkspace');
 jest.mock('../../../../packages/model-field/hooks/useModelFieldsByAdsAccountIds');
+jest.mock('../../../hooks/useAdBreakdownResultInfiniteScroll');
 
 type roleIdentifier = [ByRoleMatcher, ByRoleOptions];
 
@@ -33,6 +35,29 @@ describe('CreateDimensionForm', () => {
   const mockCreateCustomBreakdown = jest.fn();
   const mockTrack = jest.fn();
   const mockOnSuccess = jest.fn();
+  const mockUseAdBreakdownResultInfiniteScroll = useAdBreakdownResultInfiniteScroll as jest.Mock;
+
+  beforeAll(() => {
+    mockUseAdBreakdownResultInfiniteScroll.mockReturnValue({
+      data: {
+        pages: [
+          {
+            queryResult: {
+              result: [
+                {
+                  adName: 'Test filter 1'
+                },
+                {
+                  adName: 'Test filter 2'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      isFetching: false
+    });
+  });
 
   beforeEach(() => {
     (useCreateCustomBreakdownMutation as jest.Mock).mockReturnValue({
@@ -323,7 +348,15 @@ describe('CreateDimensionForm', () => {
     });
 
     await act(async () => {
-      await user.type(screen.getByTestId('select-filter-value-dropdown'), 'Test filter');
+      await user.click(screen.getByTestId('select-filter-value-dropdown'));
+    });
+
+    await waitFor(() => {
+      expect(screen.getByRole('group')).toBeInTheDocument();
+    });
+
+    await act(async () => {
+      await user.click(screen.getByRole('menuitemradio', { name: 'Test filter 1' }));
     });
 
     await act(async () => {
@@ -350,7 +383,9 @@ describe('CreateDimensionForm', () => {
             rules: [
               {
                 adsAccountIds: ['76f447be-fa93-499e-adfe-7d7760fe708a'],
-                conditions: [{ operator: 'EQUALS', propertyName: 'adName', value: 'Test filter' }],
+                conditions: [
+                  { operator: 'EQUALS', propertyName: 'adName', value: 'Test filter 1' }
+                ],
                 operator: 'AND'
               }
             ]
@@ -402,7 +437,15 @@ describe('CreateDimensionForm', () => {
     });
 
     await act(async () => {
-      await user.type(screen.getByTestId('select-filter-value-dropdown'), 'Test filter');
+      await user.click(screen.getByTestId('select-filter-value-dropdown'));
+    });
+
+    await waitFor(() => {
+      expect(screen.getByRole('group')).toBeInTheDocument();
+    });
+
+    await act(async () => {
+      await user.click(screen.getByRole('menuitemradio', { name: 'Test filter 1' }));
     });
 
     await act(async () => {
@@ -428,7 +471,7 @@ describe('CreateDimensionForm', () => {
             expression: "SPLIT_PART(#adName,'-',4)",
             rule: {
               adsAccountIds: ['76f447be-fa93-499e-adfe-7d7760fe708a'],
-              conditions: [{ operator: 'EQUALS', propertyName: 'adName', value: 'Test filter' }],
+              conditions: [{ operator: 'EQUALS', propertyName: 'adName', value: 'Test filter 1' }],
               operator: 'AND'
             }
           }

@@ -64,14 +64,16 @@ describe('ReportFilters', () => {
       data: {
         pages: [
           {
-            result: [
-              {
-                adName: 'Superads'
-              },
-              {
-                adName: 'Superside'
-              }
-            ]
+            queryResult: {
+              result: [
+                {
+                  adName: 'Superads'
+                },
+                {
+                  adName: 'Superside'
+                }
+              ]
+            }
           }
         ]
       },
@@ -179,20 +181,21 @@ describe('ReportFilters', () => {
     expect(screen.queryByTestId('add-filter-dropdown')).not.toBeInTheDocument();
   });
 
-  // TODO: need to update this test with autocomplete input for value filter
-  it.skip('should call setFilters on ValuedAdBreakdownFilter change', async () => {
+  it('should call setFilters on ValuedAdBreakdownFilter change', async () => {
     mockUseAdBreakdownResultInfiniteScroll.mockReturnValue({
       data: {
         pages: [
           {
-            result: [
-              {
-                campaignName: 'Superads'
-              },
-              {
-                campaignName: 'Superside'
-              }
-            ]
+            queryResult: {
+              result: [
+                {
+                  campaignName: 'Superads'
+                },
+                {
+                  campaignName: 'Superside'
+                }
+              ]
+            }
           }
         ]
       },
@@ -212,7 +215,7 @@ describe('ReportFilters', () => {
     await waitFor(() => {
       expect(screen.getByTestId('select-filter-type-dropdown')).toHaveTextContent('Campaign name');
       expect(screen.getByTestId('select-filter-condition-dropdown')).toHaveTextContent('contains');
-      expect(screen.getByTestId('select-filter-value-dropdown')).toHaveTextContent('Superads');
+      expect(screen.getByTestId('select-filter-value-dropdown')).toHaveValue('Superads');
     });
 
     // Filter type
@@ -233,14 +236,16 @@ describe('ReportFilters', () => {
       data: {
         pages: [
           {
-            result: [
-              {
-                adName: 'Superads'
-              },
-              {
-                adName: 'Superside'
-              }
-            ]
+            queryResult: {
+              result: [
+                {
+                  adName: 'Superads'
+                },
+                {
+                  adName: 'Superside'
+                }
+              ]
+            }
           }
         ]
       },
@@ -309,20 +314,21 @@ describe('ReportFilters', () => {
     });
   });
 
-  // TODO: need to update this test with autocomplete input for value filter
-  it.skip('should call setFilters on new AdBreakdownFilter change', async () => {
+  it('should call setFilters on new AdBreakdownFilter change', async () => {
     mockUseAdBreakdownResultInfiniteScroll.mockReturnValue({
       data: {
         pages: [
           {
-            result: [
-              {
-                adName: 'Superads'
-              },
-              {
-                adName: 'Superside'
-              }
-            ]
+            queryResult: {
+              result: [
+                {
+                  adName: 'Superads'
+                },
+                {
+                  adName: 'Superside'
+                }
+              ]
+            }
           }
         ]
       },
@@ -349,33 +355,45 @@ describe('ReportFilters', () => {
 
     // Filter type
 
-    await user.click(screen.getByTestId('select-filter-type-dropdown'));
+    await act(async () => {
+      await user.click(screen.getByTestId('select-filter-type-dropdown'));
+    });
 
     await waitFor(() => {
       expect(screen.getByRole('menuitemradio', { name: 'Ad name' })).toBeInTheDocument();
     });
 
-    await user.click(screen.getByRole('menuitemradio', { name: 'Ad name' }));
+    await act(async () => {
+      await user.click(screen.getByRole('menuitemradio', { name: 'Ad name' }));
+    });
 
     // Filter condition
 
-    await user.click(screen.getByTestId('select-filter-condition-dropdown'));
-
-    await waitFor(() => {
-      expect(screen.getByRole('menuitemradio', { name: 'contains' })).toBeInTheDocument();
+    await act(async () => {
+      await user.click(screen.getByTestId('select-filter-condition-dropdown'));
     });
 
-    await user.click(screen.getByRole('menuitemradio', { name: 'contains' }));
+    await waitFor(() => {
+      expect(screen.getByRole('menuitemradio', { name: 'equals' })).toBeInTheDocument();
+    });
+
+    await act(async () => {
+      await user.click(screen.getByRole('menuitemradio', { name: 'equals' }));
+    });
 
     // Filter value
 
-    await user.click(screen.getByTestId('select-filter-value-dropdown'));
+    await act(async () => {
+      await user.click(screen.getByTestId('select-filter-value-dropdown'));
+    });
 
     await waitFor(() => {
       expect(screen.getByRole('menuitemradio', { name: 'Superside' })).toBeInTheDocument();
     });
 
-    await user.click(screen.getByRole('menuitemradio', { name: 'Superside' }));
+    await act(async () => {
+      await user.click(screen.getByRole('menuitemradio', { name: 'Superside' }));
+    });
 
     await act(async () => {
       await user.click(screen.getByText('Apply'));
@@ -388,10 +406,52 @@ describe('ReportFilters', () => {
           operator: 'AND'
         },
         {
-          conditions: [{ operator: 'CONTAINS', propertyName: 'adName', value: 'Superside' }],
+          conditions: [{ operator: 'EQUALS', propertyName: 'adName', value: 'Superside' }],
           operator: 'AND'
         }
       ]);
+    });
+  });
+
+  // Test that when condition is CONTAINS, select-filter-value-dropdown is text input,
+  // and when condition is EQUALS, select-filter-value-dropdown is dropdown
+  it('should display correct input', async () => {
+    const { user } = render(<ReportFilters model={mockModel} />);
+
+    await act(async () => {
+      await user.click(screen.getByText('Add filter'));
+    });
+
+    await act(async () => {
+      await user.click(screen.getByTestId('select-filter-condition-dropdown'));
+    });
+
+    await waitFor(() => {
+      expect(screen.getByRole('menuitemradio', { name: 'equals' })).toBeInTheDocument();
+    });
+
+    await act(async () => {
+      await user.click(screen.getByRole('menuitemradio', { name: 'equals' }));
+    });
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Select value' })).toBeInTheDocument();
+    });
+
+    await act(async () => {
+      await user.click(screen.getByTestId('select-filter-condition-dropdown'));
+    });
+
+    await waitFor(() => {
+      expect(screen.getByRole('menuitemradio', { name: 'contains' })).toBeInTheDocument();
+    });
+
+    await act(async () => {
+      await user.click(screen.getByRole('menuitemradio', { name: 'contains' }));
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('select-filter-value-dropdown')).toHaveAttribute('role', 'textbox');
     });
   });
 
