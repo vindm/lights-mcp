@@ -13,9 +13,14 @@ export const useModelDataWithAdsAccount = (props) => {
           allAdsAccounts?.some((acc) => acc.id === id)
         )
       };
-      if (!finalData.config.adsAccountIds.length) {
-        finalData.config.adsAccountIds = allAdsAccounts?.[0]?.id ? [allAdsAccounts?.[0]?.id] : [];
-      }
+    }
+
+    finalData.config.adsAccountIds = finalData.config.adsAccountIds.filter((id) =>
+      allAdsAccounts?.some((acc) => acc.id === id)
+    );
+
+    if (!finalData.config.adsAccountIds.length) {
+      finalData.config.adsAccountIds = allAdsAccounts?.[0]?.id ? [allAdsAccounts?.[0]?.id] : [];
     }
 
     if (finalData.config?.adsAccountId) {

@@ -16,9 +16,9 @@ export const clearSort = (
     }
   }
 
-  const nextSort = config.sort.filter((sort) => sort.propertyName !== config.breakdown);
+  const nextSort = config.sort?.filter((sort) => sort.propertyName !== config.breakdown);
 
-  return nextSort.length ? nextSort : modelDefaultSort;
+  return nextSort?.length ? nextSort : modelDefaultSort;
 };
 export const resetPagination = (
   pagination: AdBreakdownSpecs['pagination']
