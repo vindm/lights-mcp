@@ -141,7 +141,7 @@ export const AdAccountSelect = React.forwardRef<
       return (
         <MenuSectionHeader
           {...menuSectionHeaderComponentProps}
-          className={adsAccountsForPlatformLength > 5 ? 'sticky top-8' : ''}
+          className={adsAccountsForPlatformLength > 5 ? 'sticky top-0' : ''}
           actions={
             withGroupMultipleSelection && adsAccountsForPlatformLength > 1 ? (
               <Switch
