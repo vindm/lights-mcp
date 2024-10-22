@@ -60,7 +60,7 @@ export const GalleryChart = (
     settingsModel
   } = useVisualizationData({
     data: initialData,
-    isDataLoading: isDataLoading,
+    isDataLoading,
     model,
     publicMode,
     enabled: !disabled,
@@ -114,7 +114,7 @@ export const GalleryChart = (
       setChartType={model.setChartType}
       selectedChartType={ChartType.GALLERY}
       isLoading={Boolean(isLoading)}
-      isProcessing={isProcessing || showPlaceholder}
+      isProcessing={isProcessing}
       isError={isError}
       isEmpty={isEmpty}
       isEmptyFiltered={isEmptyFiltered}

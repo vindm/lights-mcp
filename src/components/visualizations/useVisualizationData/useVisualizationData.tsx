@@ -147,7 +147,7 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
     isEmpty,
     isEmptyFiltered,
     showPlaceholder,
-    isProcessing: isProcessing,
+    isProcessing,
     isLoading:
       isFinalLoading ||
       isWaiting ||
