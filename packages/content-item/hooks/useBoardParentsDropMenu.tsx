@@ -37,16 +37,12 @@ export const useBoardParentsDropMenu = ({
         .filter((it) => isFolderContentItem(it))
         .sort((a, b) => (a?.updatedAt > b?.updatedAt ? -1 : 1))
         .map((it) => {
-          if (!id) {
-            return null;
-          }
-
-          const prevParentId = itemsParentMap.get(id);
-          const contentItem = contentItemsMap.get(id);
+          const prevParentId = id ? itemsParentMap.get(id) : undefined;
+          const contentItem = id ? contentItemsMap.get(id) : undefined;
           const parentPath = findParentPath(it.id, contentItems);
 
           if (
-            parentPath.includes(id) ||
+            (id && parentPath.includes(id)) ||
             it.id === prevParentId ||
             it.id === id ||
             contentItem?.children.includes(it.id)
@@ -91,7 +87,17 @@ export const useBoardParentsDropMenu = ({
           };
         })
         .filter(Boolean),
-    [contentItems, id, itemsParentMap, moveTo, contentItemsMap]
+    [
+      contentItems,
+      id,
+      itemsParentMap,
+      contentItemsMap,
+      openFolder,
+      moveTo,
+      updateChildrens,
+      setDropOpened,
+      createContentItem
+    ]
   );
 
   const hiddenKeys = useMemo(
