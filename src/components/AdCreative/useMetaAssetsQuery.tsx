@@ -13,10 +13,10 @@ export function useMetaAssetsQuery(props: {
     queryFn: ({ queryKey }) =>
       queryKey[4]
         ? httpClient.get(
-            `/content-item/public-key/${queryKey[3]}/assets-by-ad-id/${queryKey[1]}?accountid=${queryKey[2]}`
+            `/content-item/public-key/${queryKey[3]}/assets-by-ad-id/${queryKey[1]}?accountId=${queryKey[2]}`
           )
         : httpClient.get(
-            `/content-item/${queryKey[3]}/assets-by-ad-id/${queryKey[1]}?accountid=${queryKey[2]}`
+            `/content-item/${queryKey[3]}/assets-by-ad-id/${queryKey[1]}?accountId=${queryKey[2]}`
           ),
     placeholderData: keepPreviousData,
     enabled: Boolean(props.adId && props.accountId),
