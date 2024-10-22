@@ -1,5 +1,5 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
-import React, { forwardRef, useCallback, useState } from 'react';
+import React, { forwardRef, useCallback, useEffect, useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { Button, Dropdown, DropdownProps, classNames } from '#/packages/ui';
 import { useWorkspaceAdsAccount } from '#/packages/workspace/hooks/useWorkspaceAdsAccount';
@@ -22,6 +22,7 @@ export const DimensionValueRuleFilters = forwardRef<
   const appliedFilters = value?.conditions?.length || 0;
 
   const [isOpen, setIsOpen] = useState(false);
+  const [isSubOpen, setIsSubOpen] = useState(false);
 
   const {
     isValid,
@@ -49,6 +50,12 @@ export const DimensionValueRuleFilters = forwardRef<
   const adsAccounts = useWorkspaceAdsAccount(adsAccountsIds) as AdsAccount[];
   const { operator, rules, colorScale } = useFilterConditionsLabels({ value, adsAccounts });
 
+  useEffect(() => {
+    if (!isOpen) {
+      cancelChanges();
+    }
+  }, [isOpen]);
+
   return (
     <Dropdown
       size={'sm'}
@@ -58,13 +65,14 @@ export const DimensionValueRuleFilters = forwardRef<
       placement={'bottom start'}
       withChevron={false}
       open={isOpen}
+      controlled
       isLoading={isLoading}
       disabled={disabled || isLoading}
-      onOpenChange={(isOpen) => {
-        if (!isOpen) {
-          cancelChanges();
+      onOpenChange={(open) => {
+        // prevent closing if internal dropdown is open
+        if (!isSubOpen) {
+          setIsOpen(open);
         }
-        setIsOpen(isOpen);
       }}
       label={
         appliedFilters === 0 ? (
@@ -105,6 +113,7 @@ export const DimensionValueRuleFilters = forwardRef<
               value={it.propertyName}
               watch={watch}
               control={control}
+              onSubOpenChange={setIsSubOpen}
               adsAccountIds={adsAccountsIds}
               removeCondition={removeCondition}
             />

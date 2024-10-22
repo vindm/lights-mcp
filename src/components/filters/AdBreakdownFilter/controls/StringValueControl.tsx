@@ -1,4 +1,5 @@
-import React, { forwardRef, useCallback, useMemo, useRef, useState } from 'react';
+import React, { forwardRef, useCallback, useMemo, useState } from 'react';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import {
   Select,
   SelectProps,
@@ -8,8 +9,6 @@ import {
   objectHash,
   useDebouncedAsync
 } from '#/packages/ui';
-import httpClient from '#/src/api/backendHttpClient';
-import { useAdBreakdownSpecsContext } from '#/src/context/adBreakdownSpecs';
 import { createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
 import { compileRequestParams } from '#/src/hooks/AdBreakdownModel/utils/compileRequestParams';
 import { useAdBreakdownResultInfiniteScroll } from '#/src/hooks/useAdBreakdownResultInfiniteScroll';
@@ -20,28 +19,38 @@ import {
   AdBreakdownSpecsColumn,
   AdBreakdownSpecsFilter
 } from '#/src/types/AdBreakdownModel';
+import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
+import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { LOGICAL_OPERATOR, STRING_COMPARISON } from '../enums';
 
 export type StringValueControlProps = TextInputProps;
 
 export const StringValueControl: React.FC<StringValueControlProps> = forwardRef((props, ref) => {
-  return <TextInput size={'xs'} placeholder={''} ref={ref} {...props} />;
+  return <TextInput role='textbox' size={'xs'} placeholder={''} ref={ref} {...props} />;
 });
 
 export const AutoCompleteStringValueControl: React.FC<
   Omit<SelectProps, 'options'> & {
     propertyName: AdBreakdownSpecsColumn['propertyName'];
     publicMode?: boolean;
-    reportId: AdBreakdownModel['id'];
+    reportId?: AdBreakdownModel['id'];
+    adsAccountIds?: AdsAccount['id'][];
     operator: AdBreakdownSpecsFilter['operator'];
     onOpenChange?: (isOpen: boolean) => void;
   }
 > = forwardRef((props, ref) => {
-  const specs = useAdBreakdownSpecsContext();
-
-  const { propertyName, publicMode, reportId, onOpenChange, operator, value, onChange, ...rest } =
-    props;
+  const {
+    propertyName,
+    publicMode,
+    reportId,
+    onOpenChange,
+    operator,
+    value,
+    onChange,
+    adsAccountIds,
+    ...rest
+  } = props;
 
   const [filterAsync, setFilterAsync] = useState<AdBreakdownSpecsFilter>();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -68,9 +77,9 @@ export const AutoCompleteStringValueControl: React.FC<
   const requestData = compileRequestParams({
     columns: [createBaseColumn(propertyName) as AdBreakdownSpecsColumn].filter(Boolean),
     config: {
-      breakdown: specs?.config.breakdown,
+      breakdown: propertyName as Breakdown,
       selectedVisualization: ChartType.PREVIEW,
-      adsAccountIds: specs?.config.adsAccountIds,
+      adsAccountIds,
       dynamicFilters: filterAsync ? [filterAsync] : [],
       sort: [
         {
@@ -78,8 +87,8 @@ export const AutoCompleteStringValueControl: React.FC<
           direction: 'ASC'
         }
       ],
-      period: specs?.config.period,
-      timeRangeType: specs?.config.timeRangeType
+      period: null,
+      timeRangeType: TIME_RANGE_TYPE.LAST_90_DAYS
     },
     pagination: {
       pageNumber: 0,
@@ -90,31 +99,20 @@ export const AutoCompleteStringValueControl: React.FC<
   const queryKey = useMemo(() => {
     const configHash = String(objectHash(requestData?.config.filters));
 
-    return publicMode
-      ? getAdBreakdownResultQueryKeyByPublicKey(reportId, requestData, configHash)
-      : getAdBreakdownResultQueryKey(reportId, requestData, configHash);
+    return reportId
+      ? publicMode
+        ? getAdBreakdownResultQueryKeyByPublicKey(reportId, requestData, configHash)
+        : getAdBreakdownResultQueryKey(reportId, requestData, configHash)
+      : // Only applies to calls that are called without reportId, usually happening
+        // inside custom dimension form
+        getAdBreakdownResultQueryKey('ANSWER', requestData, configHash);
   }, [reportId, publicMode, requestData]);
 
   const { data, isLoading, isFetching, fetchNextPage } = useAdBreakdownResultInfiniteScroll({
     queryKey,
-    queryFn: async ({ queryKey, signal, pageParam }) => {
-      const payload = {
-        ...queryKey[2],
-        config: {
-          ...queryKey[2]?.config,
-          pageNumber: pageParam
-        }
-      };
-
-      const res = await httpClient.post('/content-item/answer', payload, { signal });
-      if (res?.status === 'NOT_SET') {
-        throw new Error('Report is not ready');
-      }
-      return res;
-    },
     requestData,
     isPublic: publicMode,
-    enabled: Boolean(specs) && isDropdownOpen
+    enabled: isDropdownOpen
   });
 
   const isMultiple = operator === STRING_COMPARISON.IN;
@@ -123,7 +121,7 @@ export const AutoCompleteStringValueControl: React.FC<
     return (
       data?.pages
         .map((group) =>
-          group.result.map((item) => {
+          group.queryResult.result.map((item) => {
             return {
               label: item[propertyName],
               value: item[propertyName],
@@ -147,8 +145,8 @@ export const AutoCompleteStringValueControl: React.FC<
       options={options}
       placeholder={'Select value'}
       onOpenChange={(open) => {
-        onOpenChange?.(open);
         setIsDropdownOpen(open);
+        onOpenChange?.(open);
       }}
       onChange={!isMultiple ? onChange : undefined}
       onSelectionChange={(value) => {

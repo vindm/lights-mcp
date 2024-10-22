@@ -73,25 +73,6 @@ describe('useAdBreakdownResultInfiniteScroll', () => {
     expect(mockFetchNextPage).not.toHaveBeenCalled();
   });
 
-  it('should handle getNextPageParam correctly', () => {
-    const targetRef = { current: document.createElement('div') };
-    const props: useAdBreakdownResultInfiniteScrollProps = {
-      // @ts-expect-error - testing purposes
-      queryKey: ['key1', 'key2'],
-      queryFn: jest.fn(),
-      targetRef,
-      enabled: true
-    };
-
-    const { result } = renderHook(() => useAdBreakdownResultInfiniteScroll(props));
-
-    const nextPageParam = result.current.handleGetNextPageParam({}, [1, 2, 3, 4]);
-    expect(nextPageParam).toBe(4);
-
-    const noNextPageParam = result.current.handleGetNextPageParam({}, [1, 2, 3, 4, 5]);
-    expect(noNextPageParam).toBeUndefined();
-  });
-
   it('should return correct values from useAdBreakdownResultInfiniteScroll', () => {
     const targetRef = { current: document.createElement('div') };
     const props: useAdBreakdownResultInfiniteScrollProps = {
@@ -111,6 +92,5 @@ describe('useAdBreakdownResultInfiniteScroll', () => {
     expect(result.current.isFetching).toBe(false);
     expect(result.current.isFetchingNextPage).toBe(false);
     expect(result.current.status).toBe('idle');
-    expect(result.current.paginationMeta).toEqual({ maxPage: 5 });
   });
 });

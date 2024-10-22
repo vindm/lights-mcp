@@ -32,10 +32,11 @@ export const ValueController = (props: ValueControllerProps) => {
     return <PercentageValueController format={format} currency={currency} {...rest} />;
   }
 
-  const isAutoComplete =
-    [STRING_COMPARISON.IN, STRING_COMPARISON.EQUALS, STRING_COMPARISON.NOT_EQUALS].includes(
-      operator
-    ) && contentItemId;
+  const isAutoComplete = [
+    STRING_COMPARISON.IN,
+    STRING_COMPARISON.EQUALS,
+    STRING_COMPARISON.NOT_EQUALS
+  ].includes(operator);
 
   return (
     <Controller
@@ -49,6 +50,7 @@ export const ValueController = (props: ValueControllerProps) => {
           <AutoCompleteStringValueControl
             data-testid={rest['data-testid']}
             reportId={contentItemId}
+            adsAccountIds={adsAccountIds}
             propertyName={propertyName}
             onOpenChange={onOpenChange}
             operator={operator}

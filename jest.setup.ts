@@ -24,6 +24,9 @@ mockIntersectionObserver.mockReturnValue({
 });
 window.IntersectionObserver = mockIntersectionObserver;
 
+// eslint-disable-next-line @typescript-eslint/no-empty-function
+window.HTMLElement.prototype.scrollIntoView = function () {};
+
 beforeEach(() => {
   const storageMock = function () {
     let store: { [key: string]: string } = {};

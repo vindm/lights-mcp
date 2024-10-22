@@ -1,12 +1,13 @@
-import { QueryFunction, useInfiniteQuery } from '@tanstack/react-query';
-import { usePaginationMetaQuery } from '../components/visualizations/AdBreakdownTable/pagination/usePaginationMetaQuery';
+import { InfiniteData, useInfiniteQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import httpClient from '../api/backendHttpClient';
+import { PaginationMeta } from '../components/visualizations/AdBreakdownTable/pagination/usePaginationMetaQuery';
 import { AdBreakdownResultQueryKey } from '../queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKey';
 import { DynamicAdBreakdownSpecs } from '../types/AdBreakdownModel';
-import { AdBreakdownResult } from '../types/AdBreakdownResult';
+import { DataAnswer } from '../types/DataAnswer';
 
 export type useAdBreakdownResultInfiniteScrollProps = {
   queryKey: AdBreakdownResultQueryKey;
-  queryFn: QueryFunction<AdBreakdownResult, AdBreakdownResultQueryKey, never>;
   initialPageParam?: number;
   isPublic?: boolean;
   enabled?: boolean;
@@ -16,7 +17,6 @@ export type useAdBreakdownResultInfiniteScrollProps = {
 /**
  * A hook that fetches data in an infinite scroll fashion.
  * @param queryKey - The query key.
- * @param queryFn - The query function.
  * @param initialPageParam - The initial page parameter.
  * @param isPublic - Whether the query is public.
  * @param enabled - Whether the query is enabled.
@@ -25,15 +25,8 @@ export type useAdBreakdownResultInfiniteScrollProps = {
 export const useAdBreakdownResultInfiniteScroll = (
   props: useAdBreakdownResultInfiniteScrollProps
 ) => {
-  const { queryKey, queryFn, initialPageParam = 0, isPublic, enabled, requestData } = props;
-  // const isInView = useInView(targetRef);
-
-  const { data: paginationMeta } = usePaginationMetaQuery({
-    isPublic,
-    enabled,
-    requestData,
-    reportId: queryKey[1] as string
-  });
+  const { queryKey, initialPageParam = 0 } = props;
+  const [paginationMeta, setPaginationMeta] = useState<PaginationMeta>();
 
   const handleGetNextPageParam = (lastPage: any, pages: any) => {
     return paginationMeta
@@ -52,10 +45,27 @@ export const useAdBreakdownResultInfiniteScroll = (
     isLoading,
     isFetchingNextPage,
     status
-  } = useInfiniteQuery({
+  } = useInfiniteQuery<any, Error, InfiniteData<DataAnswer>, AdBreakdownResultQueryKey>({
     queryKey,
-    queryFn,
-    // @ts-expect-error number is not never
+    queryFn: async ({ queryKey, signal, pageParam }) => {
+      const payload = {
+        ...queryKey[2],
+        config: {
+          ...queryKey[2]?.config,
+          pageNumber: pageParam
+        }
+      };
+
+      const res = await httpClient.post('/data/answer', payload, { signal });
+      if (res?.status === 'NOT_SET') {
+        throw new Error('Report is not ready');
+      }
+
+      setPaginationMeta(res.paginationMeta);
+
+      return res;
+    },
+
     initialPageParam,
     getNextPageParam: handleGetNextPageParam
   });
@@ -69,7 +79,6 @@ export const useAdBreakdownResultInfiniteScroll = (
     isLoading,
     isFetchingNextPage,
     status,
-    paginationMeta,
     handleGetNextPageParam
   };
 };
