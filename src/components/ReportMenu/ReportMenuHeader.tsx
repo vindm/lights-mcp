@@ -60,7 +60,7 @@ export const ReportMenuHeader: React.FC = () => {
       },
       boardParents
     ],
-    [boardParents]
+    [boardParents, contentItemsRootId, createContentItem, setBoardParents]
   );
 
   return (
