@@ -27,6 +27,7 @@ export const ReportMenuHeader: React.FC = () => {
   });
 
   const { createContentItem, isContentItemCreating } = useCreateContentItems({
+    source: 'report-menu-root',
     onCreated: (data) => {
       navigate.push(`/${isFolderContentItem(data) ? 'board' : 'report'}/${data.id}`);
       setDropOpened(false);

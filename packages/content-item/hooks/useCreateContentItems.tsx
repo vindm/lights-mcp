@@ -18,9 +18,11 @@ export type CreateContentItemArgs = {
 
 export const useCreateContentItems = (props: {
   enabled?: boolean;
+  source?: string;
   onCreated?: (data: ContentItemWithParentId) => void;
 }) => {
   const { mutateAsync, isPending, isSuccess } = useContentItemCreateMutation({
+    source: props.source,
     onCreated: props.onCreated
   });
 

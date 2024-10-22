@@ -9,6 +9,7 @@ export const BoardEmpty: React.FC<{ id?: string }> = ({ id }) => {
   const navigate = useRouter();
 
   const { createContentItem, isContentItemCreating } = useCreateContentItems({
+    source: 'empty-board',
     onCreated: (data) => {
       navigate.push(`/report/${data.id}`);
     }

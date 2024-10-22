@@ -21,6 +21,7 @@ export const ReportGridList: React.FC<{
   const navigate = useRouter();
 
   const { createContentItem, isContentItemCreating } = useCreateContentItems({
+    source: 'report-menu',
     onCreated: (data) => {
       navigate.push(`/${isFolderContentItem(data) ? 'board' : 'report'}/${data.id}`);
     }

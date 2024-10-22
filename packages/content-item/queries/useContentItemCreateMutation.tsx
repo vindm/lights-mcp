@@ -17,8 +17,9 @@ export function createContentItemApi(data: Partial<ContentItem>): Promise<Conten
 export function useContentItemCreateMutation(props: {
   onCreated?: (data: ContentItemWithParentId) => void;
   onSuccess?: (data: ContentItemWithParentId) => void;
+  source?: string;
 }) {
-  const { onCreated, onSuccess } = props;
+  const { onCreated, onSuccess, source } = props;
   const analytics = useAnalytics();
 
   const workspaceId = useSessionWorkspaceId() || '';
@@ -169,7 +170,10 @@ export function useContentItemCreateMutation(props: {
         })
       ]);
 
-      analytics.track('contentItem.create', createdItem);
+      analytics.track('contentItem.create', {
+        type: createdItem.type,
+        source
+      });
 
       if (onSuccess) {
         return onSuccess(createdItem, updatedParent);
