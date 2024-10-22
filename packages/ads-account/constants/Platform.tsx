@@ -24,7 +24,15 @@ export const AD_ID_BY_PLATFORM = {
   [Platform.YOUTUBE]: undefined
 };
 
-export const PLATFORM_DECL = {
+export type PlatformDeclaration = {
+  id: Platform;
+  name: string;
+  alternativeName?: string;
+  logo: string;
+  element: React.ComponentType;
+};
+
+export const PLATFORM_DECL: Record<Platform, PlatformDeclaration | undefined> = {
   [Platform.META]: {
     id: Platform.META,
     name: 'Meta',
@@ -35,21 +43,18 @@ export const PLATFORM_DECL = {
   [Platform.TIKTOK]: {
     id: Platform.TIKTOK,
     name: 'TikTok',
-    alternativeName: undefined,
     logo: tiktokLogo.src,
     element: TikTokLogo
   },
   [Platform.LINKEDIN]: {
     id: Platform.LINKEDIN,
     name: 'LinkedIn',
-    alternativeName: undefined,
     logo: linkedinIcon.src,
     element: LinkedInLogo
   },
   [Platform.YOUTUBE]: {
     id: Platform.YOUTUBE,
     name: 'YouTube',
-    alternativeName: undefined,
     logo: youtubeIcon.src,
     element: YouTubeLogo
   },

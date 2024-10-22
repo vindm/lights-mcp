@@ -1,11 +1,14 @@
 import { RenderOptions, render as rtlRender } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FC, PropsWithChildren, ReactNode } from 'react';
-import { withMockedProviders } from './withMockedProviders';
+import { WithMockedProvidersOpts, withMockedProviders } from './withMockedProviders';
 
-export const render = (ui: ReactNode, options?: RenderOptions) => {
+export const render = (ui: ReactNode, options?: RenderOptions & WithMockedProvidersOpts) => {
   const user = userEvent.setup();
-  const wrapper: FC<PropsWithChildren> = ({ children }) => withMockedProviders(children);
+  const { flags, unleashDefaultValue, ...restOptions } = options || {};
 
-  return { user, ...rtlRender(ui, { wrapper, ...options }) };
+  const wrapper: FC<PropsWithChildren> = ({ children }) =>
+    withMockedProviders(children, { flags, unleashDefaultValue });
+
+  return { user, ...rtlRender(ui, { wrapper, ...restOptions }) };
 };
