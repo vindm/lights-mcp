@@ -1,3 +1,4 @@
+import { PLATFORM_DECL, Platform } from '#/packages/ads-account/constants/Platform';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { ModelField } from '#/packages/model-field';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
@@ -10,10 +11,17 @@ export const normalizeBreakdownTitle = (props: {
 }) => {
   const { propertyName, data, title = data[propertyName], adsAccounts } = props;
 
-  return (
-    ([Breakdown.AD_ACCOUNT_NAME, Breakdown.AD_ACCOUNT_ID].includes(propertyName) &&
+  if ([Breakdown.AD_ACCOUNT_NAME, Breakdown.AD_ACCOUNT_ID].includes(propertyName)) {
+    return (
       adsAccounts?.find((acc) => acc.adsAccountId === data[Breakdown.AD_ACCOUNT_ID])
-        ?.adsAccountName) ||
-    title
-  );
+        ?.adsAccountName || title
+    );
+  }
+
+  if ([Breakdown.PLATFORM].includes(propertyName)) {
+    const platform = Platform[data[Breakdown.PLATFORM]];
+    return PLATFORM_DECL[platform]?.name || title;
+  }
+
+  return title;
 };

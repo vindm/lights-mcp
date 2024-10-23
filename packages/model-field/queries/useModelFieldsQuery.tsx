@@ -20,7 +20,7 @@ export const getModelFieldsQueryResult = (
   res: ModelField[]
 ): { list: ModelField[]; map: ModelFieldsMap } => {
   const list = res?.map((field) =>
-    [Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME].includes(field.propertyName)
+    [Breakdown.AD_ACCOUNT_ID, Breakdown.PLATFORM].includes(field.propertyName)
       ? {
           ...field,
           includeThumbnail: true
