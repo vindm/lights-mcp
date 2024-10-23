@@ -32,14 +32,14 @@ let customDimensionsArray: string[];
 
 test.describe('Custom Dimensions Tests', () => {
   test.beforeAll(async () => {
-    Logger.log('================================================================');
+    Logger.log('\n\n================================================================');
     Logger.log(`Starting test file: ${specName}`);
     customDimensionsArray = [];
     devCustomDimensionsUser = await BaseSteps.createUser('devCustomDimensionstsUser');
   });
 
   test.beforeEach(async ({ page }) => {
-    Logger.log('++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++');
+    Logger.log('\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++');
     loginSteps = new LoginSteps(page);
     reportsSteps = new ReportsSteps(page);
     settingsAndMembersSteps = new SettingsAndMembersSteps(page);
@@ -68,12 +68,12 @@ test.describe('Custom Dimensions Tests', () => {
       customDimensionsArray.splice(customDimensionsArray.indexOf(customDimension));
     }
     Logger.log(`Cleanup process completed in afterEach hook`);
-    Logger.log('++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++');
+    Logger.log('++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n');
   });
 
   test.afterAll(async () => {
     Logger.log(`Ending test file: ${specName}`);
-    Logger.log('================================================================');
+    Logger.log('================================================================\n\n');
     Logger.printLogs();
     Logger.clearLogs();
   });
