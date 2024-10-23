@@ -427,13 +427,14 @@ export class ReportsSteps extends BaseSteps {
     const totalPixels = width * height;
     const similarity = 1 - numDiffPixels / totalPixels;
 
-    console.log(`Image similarity: ${(similarity * 100).toFixed(2)}%`);
+    Logger.log(`\tImage similarity: ${(similarity * 100).toFixed(2)}%`);
 
     expect(similarity).toBeGreaterThanOrEqual(threshold);
   }
 
   // Main function to verify that a screenshot matches the og:image
   async verifyOGImage() {
+    Logger.log(`Verifying og:image`);
     const screenshotPath = 'packages/playwright/comparison/screenshot.png';
     const downloadedImagePath = 'packages/playwright/comparison/downloaded-image.png';
     const resizedImagePath = 'packages/playwright/comparison/resized-downloaded-image.png';
@@ -448,7 +449,7 @@ export class ReportsSteps extends BaseSteps {
 
     // Dynamically extract the og:image URL from the meta tag
     const ogImageUrl = await this.extractOgImageUrl();
-    console.log(`Extracted og:image URL: ${ogImageUrl}`);
+    Logger.log(`\tExtracted og:image URL: ${ogImageUrl}`);
 
     // Download the og:image to a file
     await this.downloadImageFromUrl(ogImageUrl, downloadedImagePath);
