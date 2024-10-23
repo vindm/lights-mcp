@@ -1,5 +1,8 @@
-import { strict } from 'assert';
-import { ElementHandle, Page } from '@playwright/test';
+import fs from 'fs';
+import { ElementHandle, Page, expect } from '@playwright/test';
+import axios from 'axios';
+import { PNG } from 'pngjs';
+import sharp from 'sharp';
 import { BaseSteps } from './BaseSteps';
 import { ReportsPage } from '../pages/ReportsPage';
 import { config } from '../utils/config';
@@ -8,8 +11,8 @@ import { addFilterType } from '../utils/enum/addFilterType';
 import { buttons } from '../utils/enum/buttons';
 import { labels } from '../utils/enum/labels';
 import { loadingSpinnerValues } from '../utils/enum/loadingSpinnerValues';
-import { messages } from '../utils/enum/messages';
 import { Logger } from '../utils/logger';
+const pixelmatch = (await import('pixelmatch')).default;
 
 export class ReportsSteps extends BaseSteps {
   private reportsPage: ReportsPage;
@@ -374,5 +377,102 @@ export class ReportsSteps extends BaseSteps {
         throw error;
       }
     }
+  }
+
+  // Function to download an image from a URL
+  async downloadImageFromUrl(url: string, outputPath: string) {
+    const response = await axios({
+      url,
+      responseType: 'arraybuffer'
+    });
+    fs.writeFileSync(outputPath, response.data);
+  }
+
+  // Function to extract the og:image content from the meta tag
+  async extractOgImageUrl(): Promise<string> {
+    const ogImageLocator = this.page.locator('meta[property="og:image"]');
+    const ogImageUrl = await ogImageLocator.getAttribute('content');
+
+    if (!ogImageUrl) {
+      throw new Error('og:image meta tag not found or does not contain a content attribute');
+    }
+
+    return ogImageUrl;
+  }
+
+  // Function to resize an image to a specific size
+  async resizeImage(imagePath: string, width: number, height: number, resizedImagePath: string) {
+    await sharp(imagePath).resize(width, height).toFile(resizedImagePath); // Save the resized image to a new path
+  }
+
+  // Function to compare two images with a similarity threshold
+  async compareImages(image1Path: string, image2Path: string, threshold = 0.8) {
+    const img1 = PNG.sync.read(fs.readFileSync(image1Path));
+
+    // Read the resized second image after resizing
+    const img2 = PNG.sync.read(fs.readFileSync(image2Path));
+
+    const { width, height } = img1;
+    const diff = new PNG({ width, height });
+
+    const numDiffPixels = pixelmatch(
+      img1.data,
+      img2.data,
+      diff.data,
+      width,
+      height,
+      { threshold: 0.1 } // Sensitivity for matching
+    );
+
+    const totalPixels = width * height;
+    const similarity = 1 - numDiffPixels / totalPixels;
+
+    Logger.log(`\tImage similarity: ${(similarity * 100).toFixed(2)}%`);
+
+    expect(similarity).toBeGreaterThanOrEqual(threshold);
+  }
+
+  async switchToNoUiVersionOfPage() {
+    Logger.log(`Enable noui`);
+    const currentUrl = this.page.url();
+    Logger.log(`\tCurrent URL: ${currentUrl}`);
+    const updatedUrl = `${currentUrl}?noui=1`;
+    Logger.log(`\tNavigating to updated URL: ${updatedUrl}`);
+    await this.page.goto(updatedUrl);
+  }
+
+  // Main function to verify that a screenshot matches the og:image
+  async verifyOGImage() {
+    Logger.log(`Verifying og:image`);
+    const screenshotPath = 'packages/playwright/comparison/screenshot.png';
+    const downloadedImagePath = 'packages/playwright/comparison/downloaded-image.png';
+    const resizedImagePath = 'packages/playwright/comparison/resized-downloaded-image.png';
+
+    // Ensure the comparison folder exists
+    if (!fs.existsSync('packages/playwright/comparison')) {
+      fs.mkdirSync('packages/playwright/comparison', { recursive: true });
+    }
+
+    // Capture a screenshot of the page and save it
+    await this.page.screenshot({ path: screenshotPath });
+
+    // Dynamically extract the og:image URL from the meta tag
+    const ogImageUrl = await this.extractOgImageUrl();
+    Logger.log(`\tExtracted og:image URL: ${ogImageUrl}`);
+
+    // Download the og:image to a file
+    await this.downloadImageFromUrl(ogImageUrl, downloadedImagePath);
+
+    // Resize the downloaded image to match the screenshot dimensions
+    const screenshotImage = PNG.sync.read(fs.readFileSync(screenshotPath));
+    await this.resizeImage(
+      downloadedImagePath,
+      screenshotImage.width,
+      screenshotImage.height,
+      resizedImagePath
+    );
+
+    // Compare the screenshot with the resized downloaded image (80% threshold)
+    await this.compareImages(screenshotPath, resizedImagePath, 0.8);
   }
 }

@@ -40,8 +40,7 @@ export class CustomDimensionsSteps extends BaseSteps {
       \tadAccount '${adAccount}'
       \tfilter type '${dimensionFilterType}'
       \tfilter condition '${dimensionFilterCondition}'
-      \tfilter value '${dimensionFilterValue}'
-      `);
+      \tfilter value '${dimensionFilterValue}'`);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await BaseSteps.waitForMiliseconds(300);
     await this.clickOnUIButton(buttons.AddDimension);
@@ -122,8 +121,7 @@ export class CustomDimensionsSteps extends BaseSteps {
       \tadAccount '${adAccount}'
       \tfilter type '${dimensionFilterType}'
       \tfilter condition '${dimensionFilterCondition}'
-      \tfilter value '${dimensionFilterValue}'
-      `);
+      \tfilter value '${dimensionFilterValue}'`);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await BaseSteps.waitForMiliseconds(300);
     await this.clickOnUIButton(buttons.AddDimension);

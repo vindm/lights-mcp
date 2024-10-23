@@ -35,14 +35,17 @@ let boardsArray: string[];
 
 test.describe('Reports Tests', () => {
   test.beforeAll(async () => {
-    Logger.log('================================================================');
+    Logger.log(`
+      
+      \n================================================================`);
     Logger.log(`Starting test file: ${specName}`);
     devReportsUser = await BaseSteps.createUser('devReportUser');
     boardsArray = [];
   });
 
   test.beforeEach(async ({ page }) => {
-    Logger.log('++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++');
+    Logger.log(`
+      \n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++`);
     loginSteps = new LoginSteps(page);
     reportsSteps = new ReportsSteps(page);
     await page.goto(config.previewURL);
@@ -62,12 +65,15 @@ test.describe('Reports Tests', () => {
       boardsArray.splice(boardsArray.indexOf(boardName));
     }
     Logger.log(`Cleanup process completed in afterEach hook`);
-    Logger.log('++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++');
+    Logger.log(`\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      `);
   });
 
   test.afterAll(async () => {
     Logger.log(`Ending test file: ${specName}`);
-    Logger.log('================================================================');
+    Logger.log(`\n================================================================
+      
+      `);
     Logger.printLogs();
     Logger.clearLogs();
   });
@@ -218,6 +224,13 @@ test.describe('Reports Tests', () => {
       [reportPipes.clicks]: 1,
       [reportPipes.spend]: 1
     });
+    await reportsSteps.switchToNoUiVersionOfPage();
+    await reportsSteps.verifyPipesCount({
+      [reportPipes.reach]: 1,
+      [reportPipes.clicks]: 1,
+      [reportPipes.spend]: 1
+    });
+    await reportsSteps.verifyOGImage();
     Logger.log(`End test: ${UserShouldBeAbleToApplyFilterOnAReportAndSeeItOnThePublishedReport}`);
   });
 

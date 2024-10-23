@@ -27,14 +27,17 @@ let isTestingUrl: boolean;
 
 test.describe(`${specName}`, () => {
   test.beforeAll(async () => {
-    Logger.log('================================================================');
+    Logger.log(`
+      
+      \n================================================================`);
     Logger.log(`Starting test file: ${specName}`);
     loginUser = await BaseSteps.createUser('loginuser');
     resetPasswordUser = await BaseSteps.createUser('resetpassuser');
   });
 
   test.beforeEach(async ({ page }) => {
-    Logger.log('++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++');
+    Logger.log(`
+      \n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++`);
     loginSteps = new LoginSteps(page);
     signUpSteps = new SignUpSteps(page);
     await page.goto(config.previewURL);
@@ -42,12 +45,15 @@ test.describe(`${specName}`, () => {
   });
 
   test.afterEach(async () => {
-    Logger.log('++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++');
+    Logger.log(`\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      `);
   });
 
   test.afterAll(async () => {
     Logger.log(`Ending test file: ${specName}`);
-    Logger.log('================================================================');
+    Logger.log(`\n================================================================
+      
+      `);
     Logger.printLogs();
     Logger.clearLogs();
   });
