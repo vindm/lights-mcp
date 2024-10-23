@@ -146,7 +146,9 @@ export const Menu: React.FC<MenuProps> = (props) => {
                       expandedRef.current = index;
                       setExpanded((prev) =>
                         collapseMode === 'single'
-                          ? [index]
+                          ? prev.includes(index)
+                            ? prev.filter((p) => p !== index)
+                            : [index]
                           : index > -1 && !prev.includes(index)
                             ? [...prev, index]
                             : prev.filter((p) => p !== index)
