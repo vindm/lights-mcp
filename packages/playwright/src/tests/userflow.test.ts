@@ -33,7 +33,7 @@ test.describe(`${specName}`, () => {
   test.beforeAll(async () => {
     Logger.log(`
       
-      ================================================================`);
+      \n================================================================`);
     Logger.log(`Starting test file: ${specName}`);
     userflowUserFirst = await BaseSteps.createUser('userflowUserFirst');
     userflowUserSecond = await BaseSteps.createUser('userflowUserSecond');
@@ -41,7 +41,7 @@ test.describe(`${specName}`, () => {
 
   test.beforeEach(async ({ page }) => {
     Logger.log(`
-      ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++`);
+      \n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++`);
     loginSteps = new LoginSteps(page);
     signUpSteps = new SignUpSteps(page);
     settingsAndMembersSteps = new SettingsAndMembersSteps(page);
@@ -51,13 +51,13 @@ test.describe(`${specName}`, () => {
   });
 
   test.afterEach(async () => {
-    Logger.log(`++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    Logger.log(`\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
       `);
   });
 
   test.afterAll(async () => {
     Logger.log(`Ending test file: ${specName}`);
-    Logger.log(`================================================================
+    Logger.log(`\n================================================================
       
       `);
     Logger.printLogs();
