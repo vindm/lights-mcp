@@ -432,6 +432,15 @@ export class ReportsSteps extends BaseSteps {
     expect(similarity).toBeGreaterThanOrEqual(threshold);
   }
 
+  async switchToNoUiVersionOfPage() {
+    Logger.log(`Enable noui`);
+    const currentUrl = this.page.url();
+    Logger.log(`\tCurrent URL: ${currentUrl}`);
+    const updatedUrl = `${currentUrl}?noui=1`;
+    Logger.log(`\tNavigating to updated URL: ${updatedUrl}`);
+    await this.page.goto(updatedUrl);
+  }
+
   // Main function to verify that a screenshot matches the og:image
   async verifyOGImage() {
     Logger.log(`Verifying og:image`);
@@ -440,8 +449,8 @@ export class ReportsSteps extends BaseSteps {
     const resizedImagePath = 'packages/playwright/comparison/resized-downloaded-image.png';
 
     // Ensure the comparison folder exists
-    if (!fs.existsSync('comparison')) {
-      fs.mkdirSync('comparison');
+    if (!fs.existsSync('packages/playwright/comparison')) {
+      fs.mkdirSync('packages/playwright/comparison', { recursive: true });
     }
 
     // Capture a screenshot of the page and save it

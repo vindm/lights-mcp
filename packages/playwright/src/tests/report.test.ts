@@ -224,6 +224,12 @@ test.describe('Reports Tests', () => {
       [reportPipes.clicks]: 1,
       [reportPipes.spend]: 1
     });
+    await reportsSteps.switchToNoUiVersionOfPage();
+    await reportsSteps.verifyPipesCount({
+      [reportPipes.reach]: 1,
+      [reportPipes.clicks]: 1,
+      [reportPipes.spend]: 1
+    });
     await reportsSteps.verifyOGImage();
     Logger.log(`End test: ${UserShouldBeAbleToApplyFilterOnAReportAndSeeItOnThePublishedReport}`);
   });
