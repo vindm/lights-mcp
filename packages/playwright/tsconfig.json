@@ -2,7 +2,8 @@
   "compilerOptions": {
     "allowImportingTsExtensions": true,
     "noEmit": true, // Prevent emitting files
-    "module": "es2015", // Use 'es2015' or 'preserve' for module resolution
+    "module": "es2022", // Use 'es2015' or 'preserve' for module resolution
+    "target": "es2022",       
     "moduleResolution": "bundler", // Required for allowImportingTsExtensions
     "jsx": "react", // Enable JSX support for .tsx files
     "esModuleInterop": true,
