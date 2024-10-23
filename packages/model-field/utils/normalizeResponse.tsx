@@ -1,4 +1,4 @@
-import { PLATFORM_DECL } from '#/packages/ads-account/constants/Platform';
+import { PLATFORM_DECL, Platform } from '#/packages/ads-account/constants/Platform';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
@@ -19,6 +19,21 @@ export const normalizeResponse = (
           ? {
               ...item,
               [Breakdown.THUMBNAIL_URL]: PLATFORM_DECL[acc?.type].logo
+            }
+          : item;
+      })
+    };
+  } else if (breakdown && [Breakdown.PLATFORM].includes(breakdown)) {
+    return {
+      ...res,
+      result: res.result.map((item) => {
+        const platform = Platform[item[Breakdown.PLATFORM]];
+        const logo = PLATFORM_DECL[platform]?.logo;
+
+        return logo
+          ? {
+              ...item,
+              [Breakdown.THUMBNAIL_URL]: logo
             }
           : item;
       })

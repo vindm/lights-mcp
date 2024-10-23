@@ -105,7 +105,9 @@ export const FirstTD: React.FC<
               key={data[breakdown]}
               breakdown={breakdown}
               onClick={() =>
-                [Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME].includes(breakdown)
+                [Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME, Breakdown.PLATFORM].includes(
+                  breakdown
+                )
                   ? openData?.(data)
                   : openMedia?.(data)
               }

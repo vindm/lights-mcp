@@ -231,7 +231,7 @@ const SeriesTick = React.memo(
           <SVGThumbnail
             y={imageY}
             size={imageSize}
-            imageSize={breakdown === Breakdown.AD_ACCOUNT_ID ? 24 : 36}
+            imageSize={[Breakdown.AD_ACCOUNT_ID, Breakdown.PLATFORM].includes(breakdown) ? 24 : 36}
             width={xBandwidth}
             loading={loading}
             color={breakdown && xColorScale?.(item?.[breakdown])}

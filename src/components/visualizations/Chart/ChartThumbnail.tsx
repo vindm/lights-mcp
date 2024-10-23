@@ -6,7 +6,9 @@ import { Thumbnail } from '#/src/components/Thumbnail';
 export const ChartThumbnail = (props) => {
   const { breakdown, loading, size, ...rest } = props;
 
-  return [Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME].includes(breakdown) ? (
+  return [Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME, Breakdown.PLATFORM].includes(
+    breakdown
+  ) ? (
     <AdAccountThumbnail {...rest} size={size} />
   ) : (
     <Thumbnail {...rest} loading={loading} />
