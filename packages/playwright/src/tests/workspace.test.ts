@@ -35,7 +35,9 @@ let isTestingUrl: boolean;
 
 test.describe(`${specName}`, () => {
   test.beforeAll(async () => {
-    Logger.log('\n\n================================================================');
+    Logger.log(`
+      
+      ================================================================`);
     Logger.log(`Starting test file: ${specName}`);
     mainInviteUser = await BaseSteps.createUser('mainInviteUser');
     inviteUserWithWorkspace = await BaseSteps.createUser('inviteuserWorkSpace');
@@ -43,7 +45,8 @@ test.describe(`${specName}`, () => {
   });
 
   test.beforeEach(async ({ page }) => {
-    Logger.log('\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++');
+    Logger.log(`
+      ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++`);
     loginSteps = new LoginSteps(page);
     signUpSteps = new SignUpSteps(page);
     settingsAndMembersSteps = new SettingsAndMembersSteps(page);
@@ -52,12 +55,15 @@ test.describe(`${specName}`, () => {
   });
 
   test.afterEach(async () => {
-    Logger.log('++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n');
+    Logger.log(`++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+      `);
   });
 
   test.afterAll(async () => {
     Logger.log(`Ending test file: ${specName}`);
-    Logger.log('================================================================\n\n');
+    Logger.log(`================================================================
+      
+      `);
     Logger.printLogs();
     Logger.clearLogs();
   });
