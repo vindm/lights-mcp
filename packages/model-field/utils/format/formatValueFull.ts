@@ -3,16 +3,16 @@ import { formatURLLabel } from '#/packages/ui/src/utils/format/formatURLLabel';
 import { getNumberFormatter } from '#/packages/ui/src/utils/format/getNumberFormatter';
 
 export function formatValueFull(
-  value: string | number | null,
+  value: string | number | null | undefined,
   format?: FieldRenderFormat,
   currency?: string
 ): string {
-  if (value === null || value === '') {
+  if (value === null || value === '' || value === undefined) {
     return 'None';
   }
 
   if (format === FieldRenderFormat.STRING || format === FieldRenderFormat.FACEBOOK_PAGE) {
-    return value?.toString();
+    return value.toString();
   }
 
   if (format == FieldRenderFormat.URL) {
@@ -30,13 +30,14 @@ export function formatValueFull(
     if (isNaN(numericValue)) {
       return 'None';
     }
-    return numeral(numericValue < 0.01 ? '.3~%' : '.2~%')(numericValue);
+    return numeral('.2~%')(numericValue);
   }
 
   if (format === FieldRenderFormat.USD || format === FieldRenderFormat.MONEY) {
     if (isNaN(numericValue)) {
       return 'None';
     }
+
     return numeral(numericValue < 1 ? '$.5~f' : '$,.2~f')(numericValue);
   }
 

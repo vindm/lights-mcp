@@ -1,43 +1,14 @@
 import { FieldRenderFormat } from '#/packages/model-field/types/ModelField';
-import { formatURLLabel } from '#/packages/ui/src/utils/format/formatURLLabel';
-import { getNumberFormatter } from '#/packages/ui/src/utils/format/getNumberFormatter';
 import { formatValueFull } from '../formatValueFull';
 
-jest.mock('../../../../ui/src/utils/format/formatURLLabel', () => ({
-  formatURLLabel: jest.fn()
-}));
-
-jest.mock('../../../../ui/src/utils/format/getNumberFormatter', () => ({
-  getNumberFormatter: jest.fn()
-}));
-
 describe('formatValueFull', () => {
-  let numeralMock: jest.Mock;
-
-  beforeEach(() => {
-    numeralMock = jest.fn().mockImplementation((format) => {
-      return (value: any) => `${format}(${value})`;
-    });
-    (getNumberFormatter as jest.Mock).mockReturnValue(numeralMock);
-  });
-
-  afterEach(() => {
-    jest.clearAllMocks();
-  });
-
-  it('should return "None" for null value', () => {
-    // @ts-expect-error Testing invalid input
-    const result = formatValueFull(null);
-    expect(result).toBe('None');
-  });
-
-  it('should return "None" for empty string value', () => {
-    const result = formatValueFull('');
-    expect(result).toBe('None');
-  });
-
-  it('should return "None" for NaN numeric value', () => {
-    const result = formatValueFull(NaN, FieldRenderFormat.NUMBER);
+  test.each([
+    [null, undefined],
+    ['', undefined],
+    [undefined, undefined],
+    [NaN, FieldRenderFormat.NUMBER]
+  ])('should return "None" for %s value', (input, format) => {
+    const result = formatValueFull(input, format);
     expect(result).toBe('None');
   });
 
@@ -51,17 +22,25 @@ describe('formatValueFull', () => {
     expect(result).toBe('example');
   });
 
-  it('should format URL for URL format', () => {
-    (formatURLLabel as jest.Mock).mockReturnValue('formatted-url');
-    const result = formatValueFull('http://example.com', FieldRenderFormat.URL);
-    expect(result).toBe('formatted-url');
-    expect(formatURLLabel).toHaveBeenCalledWith('http://example.com');
+  test.each([
+    ['example.com', 'example.com'],
+    ['http://example.com/', 'example.com'],
+    ['https://example.com/', 'example.com'],
+    ['https://example.com/test?foo=bar', 'example.com/test'],
+    ['http://example.com/test', 'example.com/test'],
+    ['https://example.com/test/', 'example.com/test']
+  ])('should format URL for URL format: %s', (input, expected) => {
+    const result = formatValueFull(input, FieldRenderFormat.URL);
+    expect(result).toBe(expected);
   });
 
-  it('should return "Yes" for BOOLEAN true value', () => {
+  test.each([
+    [true, 'Yes'],
+    ['foo', 'Yes']
+  ])('should return "Yes" for BOOLEAN true value: %s', (input, expected) => {
     // @ts-expect-error Testing invalid input
-    const result = formatValueFull(true, FieldRenderFormat.BOOLEAN);
-    expect(result).toBe('Yes');
+    const result = formatValueFull(input, FieldRenderFormat.BOOLEAN);
+    expect(result).toBe(expected);
   });
 
   it('should return "No" for BOOLEAN false value', () => {
@@ -70,44 +49,54 @@ describe('formatValueFull', () => {
     expect(result).toBe('No');
   });
 
-  it('should format percentage for PERCENTAGE format', () => {
-    const result = formatValueFull(0.123, FieldRenderFormat.PERCENTAGE);
-    expect(result).toBe('.2~%(0.123)');
+  test.each([
+    [0.123, '12.3%'],
+    [0.0123, '1.23%'],
+    [0.0126, '1.26%'],
+    [0.00129, '0.13%']
+  ])('should format percentage for PERCENTAGE format > 0.001: %s', (input, expected) => {
+    const result = formatValueFull(input, FieldRenderFormat.PERCENTAGE);
+    expect(result).toBe(expected);
   });
 
-  it('should format small percentage for PERCENTAGE format', () => {
-    const result = formatValueFull(0.009, FieldRenderFormat.PERCENTAGE);
-    expect(result).toBe('.3~%(0.009)');
+  test.each([
+    [0.0009, '0.09%'],
+    [0.00009, '0.01%'],
+    [0.00001232, '0%'],
+    [0.000009, '0%']
+  ])('should format small percentage for PERCENTAGE format < 0.001: %s', (input, expected) => {
+    const result = formatValueFull(input, FieldRenderFormat.PERCENTAGE);
+    expect(result).toBe(expected);
   });
 
-  it('should format currency for USD format', () => {
-    const result = formatValueFull(123.45, FieldRenderFormat.USD, 'USD');
-    expect(result).toBe('$,.2~f(123.45)');
+  test.each([
+    [123.45, '$123.45'],
+    [0.45, '$0.45'],
+    [1000000, '$1,000,000'],
+    [0.00123, '$0.00123'],
+    [9.99, '$9.99'],
+    [9.123, '$9.12']
+  ])('should format currency for USD format: %s', (input, expected) => {
+    const result = formatValueFull(input, FieldRenderFormat.USD, 'USD');
+    expect(result).toBe(expected);
   });
 
-  it('should format small currency for USD format', () => {
-    const result = formatValueFull(0.45, FieldRenderFormat.USD, 'USD');
-    expect(result).toBe('$.5~f(0.45)');
+  test.each([
+    [12345.678, '12,345.68'],
+    [9.876, '9.876']
+  ])('should format number for NUMBER format: %s', (input, expected) => {
+    const result = formatValueFull(input, FieldRenderFormat.NUMBER);
+    expect(result).toBe(expected);
   });
 
-  it('should format number for NUMBER format', () => {
-    const result = formatValueFull(12345.678, FieldRenderFormat.NUMBER);
-    expect(result).toBe(',.2~f(12345.678)');
-  });
-
-  it('should format small number for NUMBER format', () => {
-    const result = formatValueFull(9.876, FieldRenderFormat.NUMBER);
-    expect(result).toBe(',.5~f(9.876)');
-  });
-
-  it('should format float for FLOAT format', () => {
-    const result = formatValueFull(12345.678, FieldRenderFormat.FLOAT);
-    expect(result).toBe(',.2~f(12345.678)');
-  });
-
-  it('should format small float for FLOAT format', () => {
-    const result = formatValueFull(9.876, FieldRenderFormat.FLOAT);
-    expect(result).toBe(',.5~f(9.876)');
+  test.each([
+    [12345.678, '12,345.68'],
+    [9.876, '9.876'],
+    [0.123, '0.123'],
+    [1000000.5, '1,000,000.5']
+  ])('should format float for FLOAT format: %s', (input, expected) => {
+    const result = formatValueFull(input, FieldRenderFormat.FLOAT);
+    expect(result).toBe(expected);
   });
 
   it('should return value for unrecognized format', () => {
