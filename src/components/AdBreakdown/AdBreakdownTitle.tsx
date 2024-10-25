@@ -14,7 +14,7 @@ export const AdBreakdownTitle: React.FC<{
 
   return (
     <div className={'flex flex-col flex-1 truncate gap-y-0.5'}>
-      <span className={'truncate'}>
+      <span className={'truncate'} data-testid='label'>
         {breakDownField?.propertyName
           ? normalizeBreakdownTitle({
               data,

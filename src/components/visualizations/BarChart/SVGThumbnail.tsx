@@ -33,6 +33,7 @@ export function SVGThumbnail(
         },
         onClick ? 'cursor-zoom-in' : ''
       )}
+      data-testid='svg-thumbnail'
       onMouseEnter={() => setHoverState(true)}
       onMouseLeave={() => setHoverState(false)}
       pointerEvents={'all'}

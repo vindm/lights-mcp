@@ -29,6 +29,7 @@ export class ReportsPage extends BasePage {
   public createReportbuttonLocator = '[data-testid="create-report-in-board"]';
   public createSubboardbuttonLocator = '[data-testid="create-subboard-in-board"]';
   public createBoardGlobally = '[data-testid="create-board-global"]';
+  public modalLabelName = '[data-testid="label"]';
 
   // dynamic locators
 
@@ -43,6 +44,10 @@ export class ReportsPage extends BasePage {
       return '';
     }
   }
+  async getOpenAdBreakdownModalButtonLocator(addName: string) {
+    return `[data-group-key="${addName}"] [data-testid="svg-thumbnail"]`;
+  }
+
   async getAddFilterValueDropdownOptionLocator(buttonName: string) {
     return `//div[contains(@data-key, "${buttonName}")]`;
   }

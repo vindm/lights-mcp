@@ -13,6 +13,7 @@ export const buttons = {
   // C
   Create: 'Create',
   Cancel: 'Cancel',
+  Close: 'Close',
   CreateAccount: 'Create account',
   CreateReport: 'Create report',
   CreateWorkspace: 'Create workspace',
@@ -29,7 +30,9 @@ export const buttons = {
   Delete: 'Delete',
   DeclineOptionalCookies: 'Decline optional cookies',
   DefineDimensionValues: 'Define dimension values',
+  Duplicate: 'Duplicate',
   // E
+  Edit: 'Edit',
   ExploreSuperAds: 'Explore SuperAds',
   // F
   ForgotPassword: 'Forgot password?',

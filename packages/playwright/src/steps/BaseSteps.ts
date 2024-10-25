@@ -539,6 +539,13 @@ export class BaseSteps {
 
   //Common functionality
 
+  async takeScreenshotAndStore(screenshotPath: string) {
+    Logger.log(`Take screenshot and store it in ${screenshotPath}`);
+    await BaseSteps.waitForMiliseconds(300);
+    await this.page.screenshot({ path: screenshotPath });
+    await BaseSteps.waitForMiliseconds(300);
+  }
+
   async refreshPage() {
     Logger.log(`Refreshing page`);
     await this.page.reload();
