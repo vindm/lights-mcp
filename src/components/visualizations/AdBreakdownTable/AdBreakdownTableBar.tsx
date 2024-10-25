@@ -1,7 +1,17 @@
 import type { Table } from '@tanstack/table-core';
-import React, { UIEventHandler, forwardRef } from 'react';
+import React, { UIEventHandler, forwardRef, useCallback, useContext, useMemo } from 'react';
+import { isDimension } from '#/packages/model-field';
+import { useDimensionsOptions } from '#/packages/model-field/hooks/useDimensionsOptions';
+import {
+  useModelFieldsByAdsAccountIds,
+  useModelFieldsByAdsAccounts
+} from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { getMeasurementOptions } from '#/packages/model-field/utils/getMeasurementOptions';
 import { Skeleton } from '#/packages/ui';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
+import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
+import { DimensionsSelect } from '#/src/components/visualizations/AdBreakdownTable/DimensionsSelect';
+import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
 import type { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { MeasurementsSelect } from './MeasurementsSelect';
 import { getHeaderSize } from './utils';
@@ -13,13 +23,46 @@ export const AdBreakdownTableBar = forwardRef<
     setColumns: AdBreakdownModel['setColumns'];
     table: Table<any>;
     width: number;
-    measurementOptions: MetricsDropdownOption[];
     onScroll: UIEventHandler<HTMLDivElement>;
     loading?: boolean;
   }
 >((props, ref) => {
-  const { table, columns, setColumns, measurementOptions, width, onScroll, loading } = props;
+  const { table, columns, setColumns, width, onScroll, loading } = props;
   const headerGroups = table.getHeaderGroups();
+
+  const { id, tableId, adsAccountIds } = useContext(AdBreakdownTableContext);
+  const adsAccounts = useModelAdsAccounts(id, adsAccountIds);
+  const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
+  const measurementOptions = useMemo(() => getMeasurementOptions(modelFields) || [], [modelFields]);
+  const dimensionOptions = useDimensionsOptions({
+    adsAccounts
+  });
+
+  const metricColumns = useMemo(
+    () =>
+      columns.filter((c) => !modelFieldsMap || !isDimension(modelFieldsMap?.get(c.propertyName))),
+    [columns, modelFieldsMap]
+  );
+
+  const dimensionColumns = useMemo(
+    () =>
+      columns.filter((c) => !modelFieldsMap || isDimension(modelFieldsMap?.get(c.propertyName))),
+    [columns, modelFieldsMap]
+  );
+
+  const handleMetricsChanged = useCallback(
+    (nextColumns) => {
+      setColumns([...dimensionColumns, ...nextColumns]);
+    },
+    [dimensionColumns]
+  );
+
+  const handleDimensionsChanged = useCallback(
+    (nextColumns) => {
+      setColumns([...nextColumns, ...metricColumns]);
+    },
+    [metricColumns]
+  );
 
   return (
     <div ref={ref} onScroll={onScroll} className={'overflow-x-auto no-scrollbar pr-4 lg:pr-10'}>
@@ -38,11 +81,21 @@ export const AdBreakdownTableBar = forwardRef<
             ) || '100%'
         }}
       >
-        <div className={'sticky left-0 z-20 p-2 border-l rounded-t'}>
+        <div className={'sticky left-0 z-20 p-2 border-l rounded-t space-x-2'}>
+          {tableId?.startsWith('breakdown-report') ? (
+            <Skeleton active={loading}>
+              <DimensionsSelect
+                columns={dimensionColumns}
+                setColumns={handleDimensionsChanged}
+                options={dimensionOptions}
+                adsAccounts={adsAccounts}
+              />
+            </Skeleton>
+          ) : null}
           <Skeleton active={loading}>
             <MeasurementsSelect
-              columns={columns}
-              setColumns={setColumns}
+              columns={metricColumns}
+              setColumns={handleMetricsChanged}
               options={measurementOptions}
             />
           </Skeleton>

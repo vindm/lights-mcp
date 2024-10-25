@@ -72,16 +72,8 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
   const breakdown = modelData.config.breakdown;
   const includeThumbnail = model.includeThumbnail;
 
-  const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccounts(adsAccounts);
+  const { modelFieldsMap } = useModelFieldsByAdsAccounts(adsAccounts);
   const currency = adsAccounts?.[0]?.currency;
-  const fieldItems = useDimensionsOptions({
-    adsAccounts
-  });
-
-  const measurementOptions = useMemo(
-    () => [...(getMeasurementOptions(modelFields) || []), ...(fieldItems || [])],
-    [modelFields, fieldItems]
-  );
 
   const setModelColumns = model.setColumns;
   const setSelectedRows = model.setSelectedRows;
@@ -168,10 +160,10 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
   return (
     <AdBreakdownTableContext.Provider
       value={{
+        tableId: id,
         id: model.id,
         adsAccountIds: model.modelData.config.adsAccountIds,
-        currency: adsAccounts?.[0]?.currency,
-        adsAccounts
+        currency: adsAccounts?.[0]?.currency
       }}
     >
       <Table
@@ -192,7 +184,6 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
         isLoading={isLoading}
         showPlaceholder={showPlaceholder}
         showHeaderPlaceholder={showHeaderPlaceholder}
-        measurementOptions={measurementOptions}
         selectedRows={selectedRows}
         selectedRowsLimit={selectedRowsLimit}
         selectedColumns={selectedColumns}

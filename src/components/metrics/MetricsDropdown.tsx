@@ -99,7 +99,7 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
   const icon = useMemo(() => {
     if (display == 'edit') {
       return PencilIcon;
-    } else if (selectionMode == 'multiple') {
+    } else if (selectionMode == 'multiple' || display === 'add') {
       return PlusIcon;
     } else {
       return undefined;

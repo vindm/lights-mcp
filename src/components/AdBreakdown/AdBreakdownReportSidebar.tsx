@@ -129,11 +129,6 @@ const AdBreakdownReportSidebarBody = React.forwardRef<
 
   const subModel = useAdDetailedBreakdownModel(id, input);
 
-  console.log({
-    input,
-    subModel
-  });
-
   return (
     <>
       <SidebarHeader>
