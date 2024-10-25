@@ -109,7 +109,7 @@ export const BreakdownSelect = (
         <MenuSectionHeader
           {...menuSectionHeaderComponentProps}
           group={
-            <div className={'flex flex-1 items-center gap-x-2 w-full'}>
+            <div className={'flex flex-1 items-center gap-x-2 w-full justify-between'}>
               <div className={'flex-1'}>
                 <span>{menuSectionHeaderComponentProps.group} dimensions</span>
               </div>
@@ -178,7 +178,6 @@ export const BreakdownSelect = (
         selectedKeys={selectedKeys}
         disabledKeys={disabledKeys}
         hiddenKeys={hiddenKeys}
-        selectionMode={'single'}
         onAction={onChange}
         emptyList={filter ? <MenuSearchEmptyResult /> : 'No dimensions found'}
         MenuSectionHeaderComponent={MenuSectionHeaderComponent}

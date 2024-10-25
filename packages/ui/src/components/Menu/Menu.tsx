@@ -1,6 +1,6 @@
 import React, { LegacyRef, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Selection } from 'react-aria-components';
-import { Menu as BaseMenu, MenuProps as BaseMenuProps } from 'react-aria-components';
+import { Menu as BaseMenu, MenuProps as BaseMenuProps, Separator } from 'react-aria-components';
 import { MenuSection, MenuSectionProps } from './MenuSection';
 import { MenuSeparator, MenuSeparatorPlaceholder } from './MenuSeparator';
 import { IMenuItemsGroup, MenuItems, MenuKey, MenuSelectionMode } from './types';
@@ -33,6 +33,7 @@ export const Menu: React.FC<MenuProps> = (props) => {
   const {
     size,
     items = [],
+    truncate = 5,
     groups: initialGroups,
     children,
     hiddenKeys,
@@ -86,6 +87,9 @@ export const Menu: React.FC<MenuProps> = (props) => {
   useLayoutEffect(() => {
     if (expanded !== null && expandedRef.current >= 0) {
       setTimeout(() => {
+        if (expandedRef.current === 0) {
+          return;
+        }
         const top = new Array(expandedRef.current).fill('').reduce((acc, val, i) => {
           return acc + ref.current?.querySelector(`section:nth-child(${i + 1})`)?.clientHeight || 0;
         }, 36);
@@ -120,19 +124,41 @@ export const Menu: React.FC<MenuProps> = (props) => {
         {children || (
           <>
             {groups.map((group, i) => {
+              const sectionExpanded = Boolean(
+                expanded.includes(i) || [...(hiddenKeys || [])].length
+              );
+              const setSectionExpanded = (index: number) => {
+                expandedRef.current = index;
+                setExpanded((prev) =>
+                  collapseMode === 'single'
+                    ? prev.includes(index)
+                      ? prev.filter((p) => p !== index)
+                      : [index]
+                    : index > -1 && !prev.includes(index)
+                      ? [...prev, index]
+                      : prev.filter((p) => p !== index)
+                );
+              };
+
+              const nextGroup = groups[i + 1];
+              const nextWithSeparator = nextGroup
+                ? nextGroup === MenuSeparatorPlaceholder ||
+                  shouldGroupHasSeparator(nextGroup, i + 1) ||
+                  nextGroup.className?.includes('border-t')
+                : false;
+
               return group === MenuSeparatorPlaceholder ? (
                 <MenuSeparator key={i} />
               ) : (
                 <React.Fragment key={i}>
-                  {i === 0 ||
-                  Boolean(group.header) ||
-                  group.hidden ||
-                  group.separator === null ? null : (
-                    <MenuSeparator />
-                  )}
+                  {shouldGroupHasSeparator(group, i) ? <MenuSeparator /> : null}
                   <MenuSectionComponent
                     size={size}
                     index={i}
+                    first={i === firstNonHiddenGroupIndex}
+                    last={i === lastNonHiddenGroupIndex}
+                    truncate={truncate}
+                    nextWithSeparator={nextWithSeparator}
                     items={group.items}
                     header={group.header}
                     multiple={group.multiple}
@@ -141,19 +167,8 @@ export const Menu: React.FC<MenuProps> = (props) => {
                     selectionMode={rest.selectionMode}
                     withCheckMark={withCheckMark}
                     MenuSectionHeaderComponent={MenuSectionHeaderComponent}
-                    expanded={Boolean(expanded.includes(i) || [...(hiddenKeys || [])].length)}
-                    setExpanded={(index) => {
-                      expandedRef.current = index;
-                      setExpanded((prev) =>
-                        collapseMode === 'single'
-                          ? prev.includes(index)
-                            ? prev.filter((p) => p !== index)
-                            : [index]
-                          : index > -1 && !prev.includes(index)
-                            ? [...prev, index]
-                            : prev.filter((p) => p !== index)
-                      );
-                    }}
+                    expanded={sectionExpanded}
+                    setExpanded={setSectionExpanded}
                     className={classNames(
                       sectionClassName,
                       group.className,
@@ -170,3 +185,6 @@ export const Menu: React.FC<MenuProps> = (props) => {
     </>
   );
 };
+
+const shouldGroupHasSeparator = (group, i) =>
+  i !== 0 && !group.header && !group.hidden && group.separator !== null;
