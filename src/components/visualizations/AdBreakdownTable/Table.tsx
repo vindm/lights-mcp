@@ -42,7 +42,6 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
     queryResult,
     showPlaceholder,
     showHeaderPlaceholder,
-    measurementOptions,
     setModelColumns,
     setSelectedRows,
     includeThumbnail,
@@ -110,18 +109,15 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
 
   return (
     <div className='inline-block w-full align-middle rounded' ref={scrollToRef}>
-      {measurementOptions && (
-        <AdBreakdownTableBar
-          ref={thirdRef}
-          onScroll={handleScroll}
-          width={width}
-          columns={modelColumns}
-          setColumns={setModelColumns}
-          table={table}
-          measurementOptions={measurementOptions}
-          loading={showHeaderPlaceholder}
-        />
-      )}
+      <AdBreakdownTableBar
+        ref={thirdRef}
+        onScroll={handleScroll}
+        width={width}
+        columns={modelColumns}
+        setColumns={setModelColumns}
+        table={table}
+        loading={showHeaderPlaceholder}
+      />
       <div className='relative'>
         <LoaderOverlay isLoading={isLoading && !showPlaceholder} />
         <div

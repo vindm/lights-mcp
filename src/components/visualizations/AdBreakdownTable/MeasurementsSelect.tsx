@@ -1,10 +1,6 @@
-import React, { useContext, useMemo } from 'react';
+import React from 'react';
 import { Selection } from 'react-aria-components';
-import { usePlatforms } from '#/packages/ads-account/hooks/usePlatforms';
-import { ModelFieldGroupName } from '#/packages/model-field';
-import { AvatarStack, Icon, MenuSectionHeader, classNames } from '#/packages/ui';
 import { MetricsDropdown, MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
-import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
 import { createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
@@ -21,82 +17,13 @@ export const MeasurementsSelect: React.FC<{
     setColumns([...Array.from(keys).map((key) => createBaseColumn(key as string))]);
   };
 
-  const platforms = usePlatforms();
-  const { adsAccounts } = useContext(AdBreakdownTableContext);
-  const platform = platforms.get(adsAccounts?.[0]?.type);
-
-  const usedPlatforms = useMemo(
-    () => Array.from(new Set(adsAccounts?.map((acc) => acc.type) || [])).filter(Boolean),
-    [adsAccounts]
-  );
-
-  const isMultiple = usedPlatforms.length > 1;
-
   return (
     <MetricsDropdown
-      display={'edit'}
+      display={'add'}
       selectionMode={'multiple'}
       options={options}
       selectedKeys={selectedKeys}
       onSelectionChange={handleMeasurementsChange}
-      label={'Change columns'}
-      placeholder={'Search...'}
-      menuProps={{
-        MenuSectionHeaderComponent: (menuSectionHeaderComponentProps) => {
-          return menuSectionHeaderComponentProps.group === ModelFieldGroupName.CHANNEL_DIMENSION ? (
-            <MenuSectionHeader
-              {...menuSectionHeaderComponentProps}
-              group={
-                isMultiple ? (
-                  <div className={'flex items-center gap-x-2 sticky top-0'}>
-                    <AvatarStack
-                      size={'sm'}
-                      total={usedPlatforms?.length}
-                      limit={5}
-                      direction={'ltr'}
-                      defaultColor={'bg-white'}
-                      avatarClassName={classNames(
-                        'outline-0 rounded-xs transition-all',
-                        usedPlatforms.length > 1 ? 'shadow-[0_0_1px_1px_white]' : 'shadow-none'
-                      )}
-                    >
-                      {usedPlatforms
-                        .slice(0, 5)
-                        .reverse()
-                        .map((id) => (
-                          <Icon
-                            icon={platforms.get(id)?.element}
-                            iconProps={{ className: 'w-3.5 h-3.5' }}
-                          />
-                        ))}
-                    </AvatarStack>
-                    <span>Channel dimensions</span>
-                  </div>
-                ) : (
-                  <div className={'flex items-center gap-x-2 sticky top-0'}>
-                    <Icon icon={platform?.element} iconProps={{ className: 'w-3.5 h-3.5' }} />
-                    <span>{platform?.name} dimensions</span>
-                  </div>
-                )
-              }
-            />
-          ) : menuSectionHeaderComponentProps.group === ModelFieldGroupName.CUSTOM_DIMENSION ? (
-            <MenuSectionHeader
-              {...menuSectionHeaderComponentProps}
-              group={`${menuSectionHeaderComponentProps.group} dimensions`}
-            />
-          ) : (
-            <MenuSectionHeader
-              {...menuSectionHeaderComponentProps}
-              group={
-                menuSectionHeaderComponentProps.group === ModelFieldGroupName.AI_DIMENSION
-                  ? `${menuSectionHeaderComponentProps.group} dimensions`
-                  : menuSectionHeaderComponentProps.group
-              }
-            />
-          );
-        }
-      }}
     />
   );
 };
