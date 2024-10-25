@@ -31,16 +31,15 @@ export function useAdDetailedBreakdownModel(
   id: string,
   modelData: AdBreakdownSpecs
 ): AdBreakdownModel {
-  const adsAccounts = useModelAdsAccounts(id, modelData.config.adsAccountIds);
+  const allAdsAccounts = useModelAdsAccounts(id);
   const [modelValue, setModelValue] = useModelValue({
     modelData,
-    adsAccounts,
+    allAdsAccounts,
     initSpecs: initModelSpecs
   });
 
   return useModel({
     id,
-    adsAccounts,
     value: modelValue,
     setValue: setModelValue
   });

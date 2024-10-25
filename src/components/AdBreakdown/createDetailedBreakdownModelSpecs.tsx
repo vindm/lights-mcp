@@ -2,7 +2,11 @@ import { AD_ID_BY_PLATFORM } from '#/packages/ads-account/constants/Platform';
 import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelField, ModelFieldType } from '#/packages/model-field/types/ModelField';
-import { getDimensionFields, isCustomDimension } from '#/packages/model-field/utils';
+import {
+  getDimensionFields,
+  isChannelDimension,
+  isCustomDimension
+} from '#/packages/model-field/utils';
 import {
   LOGICAL_OPERATOR,
   STRING_COMPARISON
@@ -22,27 +26,33 @@ export const createDetailedBreakdownModelSpecs = (
     data: any;
     modelFields?: ModelField[];
     modelFieldsMap?: ModelFieldsMap;
-  } & Pick<AdBreakdownModel, 'adsAccount' | 'modelData'>
+  } & Pick<AdBreakdownModel, 'adsAccounts' | 'modelData'>
 ): AdBreakdownSpecs => {
-  const { data, adsAccount, modelData: initialModelData, modelFields, modelFieldsMap } = props;
+  const { data, adsAccounts, modelData: initialModelData, modelFields, modelFieldsMap } = props;
 
   const modelData = structuredClone(initialModelData);
   const dimensionFields = getDimensionFields(modelFields);
 
   const currentSelectedVisualization = modelData.config.selectedVisualization;
   const currentBreakdown = modelData.config.breakdown;
-  const nextBreakdown = (adsAccount && AD_ID_BY_PLATFORM[adsAccount?.type]) || Breakdown.AD_ID;
+  const nextBreakdown = (adsAccounts && AD_ID_BY_PLATFORM[adsAccounts[0]?.type]) || Breakdown.AD_ID;
   const visualizationConfig = visualizationsConfig[currentSelectedVisualization];
 
   const dimensionColumns = [
     createBaseColumn(nextBreakdown) as AdBreakdownSpecsColumn,
     ...dimensionFields
       .filter((field) => field.propertyName !== nextBreakdown)
-      .filter((field) => !isCustomDimension(field))
+      // .filter((field) => isChannelDimension(field))
+      .filter((field) =>
+        [
+          Breakdown.AD_NAME,
+          Breakdown.ADSET_NAME,
+          Breakdown.CAMPAIGN_NAME,
+          Breakdown.THUMBNAIL_URL
+        ].includes(field.propertyName)
+      )
       .map((field) => createBaseColumn(field.propertyName))
   ].filter(Boolean);
-
-  console.log(dimensionColumns);
 
   const measurementColumns = modelData.columns.filter((col) => {
     const field = modelFieldsMap?.get(col.propertyName);

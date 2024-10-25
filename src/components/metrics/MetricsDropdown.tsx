@@ -42,6 +42,7 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
     menuProps,
     selectedKeys,
     selectionMode = 'multiple',
+    placeholder = 'Search metric...',
     onAction,
     onSelectionChange,
     ...rest
@@ -126,8 +127,8 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
       <DropdownMenuSearchField
         autoFocus={open}
         value={filter}
-        placeholder={'Search metric...'}
-        aria-label={'Search metric'}
+        placeholder={placeholder}
+        aria-label={placeholder}
         onChange={(e) => onFilterChange(e.target.value)}
       />
       <DropdownMenu

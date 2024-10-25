@@ -33,7 +33,7 @@ export const Menu: React.FC<MenuProps> = (props) => {
   const {
     size,
     items = [],
-    truncate = 5,
+    truncate = 7,
     groups: initialGroups,
     children,
     hiddenKeys,

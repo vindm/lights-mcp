@@ -1,6 +1,7 @@
 'use client';
 import { createColumnHelper } from '@tanstack/react-table';
 import React, { useMemo } from 'react';
+import { useDimensionsOptions } from '#/packages/model-field/hooks/useDimensionsOptions';
 import { useModelFieldsByAdsAccounts } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import type { ModelField } from '#/packages/model-field/types/ModelField';
@@ -73,7 +74,14 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
 
   const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccounts(adsAccounts);
   const currency = adsAccounts?.[0]?.currency;
-  const measurementOptions = useMemo(() => getMeasurementOptions(modelFields), [modelFields]);
+  const fieldItems = useDimensionsOptions({
+    adsAccounts
+  });
+
+  const measurementOptions = useMemo(
+    () => [...(getMeasurementOptions(modelFields) || []), ...(fieldItems || [])],
+    [modelFields, fieldItems]
+  );
 
   const setModelColumns = model.setColumns;
   const setSelectedRows = model.setSelectedRows;
@@ -162,7 +170,8 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
       value={{
         id: model.id,
         adsAccountIds: model.modelData.config.adsAccountIds,
-        currency: adsAccounts?.[0]?.currency
+        currency: adsAccounts?.[0]?.currency,
+        adsAccounts
       }}
     >
       <Table

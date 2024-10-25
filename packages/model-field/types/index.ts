@@ -1,1 +1,1 @@
-export type * from './ModelField';
+export * from './ModelField';
