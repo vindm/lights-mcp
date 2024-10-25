@@ -36,7 +36,7 @@ export const CreatedWithSuperAds = ({ showIfScroll = false, ...props }) => {
   return (
     <div
       className={classNames(
-        'group relative flex flex-col text-center justify-center items-center mb-3',
+        'group relative flex flex-col text-center justify-center items-center mb-6',
         props.className
       )}
     >
@@ -49,7 +49,7 @@ export const CreatedWithSuperAds = ({ showIfScroll = false, ...props }) => {
         disableBy
         linkProps={{
           target: '_blank',
-          href: '/signup',
+          href: 'https://superads.ai',
           className:
             'after:absolute after:inset-0 opacity-40 group-hover:opacity-100 transition-all '
         }}

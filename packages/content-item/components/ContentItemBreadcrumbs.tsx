@@ -138,7 +138,7 @@ export const ContentItemPublicBreadcrumbs: React.FC<{
 
   return (
     <Breadcrumbs>
-      <Breadcrumb href={'/'}>
+      <Breadcrumb href={'https://superads.ai'} target={'_blank'}>
         <div className={'flex items-center gap-x-1'}>
           <SuperAdsIcon size={'md'} />
           <span>SuperAds</span>
