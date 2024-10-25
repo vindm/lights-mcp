@@ -179,6 +179,7 @@ export const BreakdownSelect = (
         disabledKeys={disabledKeys}
         hiddenKeys={hiddenKeys}
         onAction={onChange}
+        selectionMode={'single'}
         emptyList={filter ? <MenuSearchEmptyResult /> : 'No dimensions found'}
         MenuSectionHeaderComponent={MenuSectionHeaderComponent}
       />
