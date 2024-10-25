@@ -2,8 +2,9 @@
 
 import { PlusIcon } from '@heroicons/react/20/solid';
 import { ChartBarIcon, ViewColumnsIcon } from '@heroicons/react/24/outline';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import React, { useMemo, useRef, useState } from 'react';
+import React, { CSSProperties, useMemo, useRef, useState } from 'react';
 import { useBoardParentsDropMenu } from '#/packages/content-item/hooks/useBoardParentsDropMenu';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { useCreateContentItems } from '#/packages/content-item/hooks/useCreateContentItems';
@@ -63,50 +64,64 @@ export const ReportMenuHeader: React.FC = () => {
     [boardParents, contentItemsRootId, createContentItem, setBoardParents]
   );
 
-  return (
-    <div className='flex items-center justify-between sticky top-0 left-0 bg-neutral-1 z-20 group'>
-      <h3 className={'text-sm font-semibold text-gray-500 mx-2'}>Boards</h3>
-      <Dropdown
-        size={'sm'}
-        type={'menu'}
-        color={'neutral'}
-        weight={'ghost'}
-        isLoading={isContentItemCreating}
-        disabled={!(workspace?.adsAccount?.length && workspace?.adsAccount?.length > 0)}
-        icon={PlusIcon}
-        buttonProps={{
-          noBorder: true,
-          className: 'flex items-center text-gray-500 mr-0.5',
-          'data-testid': 'create-board-button'
-        }}
-        tip={
-          !(workspace?.adsAccount?.length && workspace?.adsAccount?.length > 0) &&
-          `Connect your ad accounts first`
-        }
-        open={dropOpened}
-        onOpenChange={(open) => {
-          if (open && isBoardParents) {
-            setBoardParents(false);
-          }
+  const noAdAccounts = workspace?.adsAccount?.length && workspace?.adsAccount?.length > 0;
 
-          if (currentKey.current === DropdownItemGroupsId.CREATE_REPORT) {
-            setDropOpened(true);
-            currentKey.current = '';
-          } else {
-            setDropOpened(open);
-          }
-        }}
-        controlled
-      >
-        <DropdownMenu
-          selectedKeys={[]}
-          hiddenKeys={hiddenKeys}
-          groups={dropdownItemGroups}
-          onAction={(key) => {
-            currentKey.current = key.toString();
-          }}
-        />
-      </Dropdown>
-    </div>
+  return (
+    <>
+      <div className='flex items-center justify-between sticky top-0 left-0 bg-neutral-1 z-20 group'>
+        <h3 className={'text-sm font-semibold text-gray-500 mx-2'}>Boards</h3>
+        {noAdAccounts ? (
+          <Dropdown
+            size={'sm'}
+            type={'menu'}
+            color={'neutral'}
+            weight={'ghost'}
+            isLoading={isContentItemCreating}
+            icon={PlusIcon}
+            buttonProps={{
+              noBorder: true,
+              className: 'flex items-center text-gray-500 mr-0.5',
+              'data-testid': 'create-board-button'
+            }}
+            open={dropOpened}
+            onOpenChange={(open) => {
+              if (open && isBoardParents) {
+                setBoardParents(false);
+              }
+
+              if (currentKey.current === DropdownItemGroupsId.CREATE_REPORT) {
+                setDropOpened(true);
+                currentKey.current = '';
+              } else {
+                setDropOpened(open);
+              }
+            }}
+            controlled
+          >
+            <DropdownMenu
+              selectedKeys={[]}
+              hiddenKeys={hiddenKeys}
+              groups={dropdownItemGroups}
+              onAction={(key) => {
+                currentKey.current = key.toString();
+              }}
+            />
+          </Dropdown>
+        ) : null}
+      </div>
+      {noAdAccounts ? null : (
+        <div className='mx-2 my-2 text-gray-500 text-xs leading-normal'>
+          You don't have any board yet.
+          <br />
+          <Link
+            href={`/settings/datasources`}
+            className='font-medium hover:text-gray-600 transition-colors after:w-full after:h-full after:block after:absolute relative after:top-0 after:bg-[linear-gradient(currentColor,currentColor)] after:opacity-40 after:bg-[length:100%_1.3px] after:bg-bottom after:bg-no-repeat after:transition-[background] after:duration-300 hover:after:bg-[length:0%_1.3px] group-hover:after:bg-[length:0%_1.3px]'
+          >
+            Connect an ad account first
+          </Link>
+          .
+        </div>
+      )}
+    </>
   );
 };
