@@ -9,6 +9,7 @@ import { config } from '../utils/config';
 import { addFilterConditions } from '../utils/enum/addFilterConditions';
 import { addFilterType } from '../utils/enum/addFilterType';
 import { buttons } from '../utils/enum/buttons';
+import { customDimensionNames } from '../utils/enum/customDimensionsNames';
 import { labels } from '../utils/enum/labels';
 import { loadingSpinnerValues } from '../utils/enum/loadingSpinnerValues';
 import { screenshotsPath } from '../utils/enum/screenshotsPath';
@@ -137,6 +138,31 @@ export class ReportsSteps extends BaseSteps {
     await this.clickOnUIButton(buttons.Delete);
     await itemInTable.waitFor({ state: 'hidden', timeout: config.defaultActionTimeout });
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
+  }
+
+  async addGroupByDimensionFilter(dimensionName: string) {
+    Logger.log(`Adding group by filter with name '${dimensionName}'`);
+
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
+    await BaseSteps.waitForMiliseconds(300);
+    await this.clickOnUIButtonByStringLocator(this.reportsPage.groupByDropdownLocator);
+    await BaseSteps.waitForMiliseconds(300);
+
+    const groupByDimensionLocator = await this.reportsPage.getGroupByDimensionOptionLocator(
+      customDimensionNames.Custom
+    );
+    await this.forceClickOnXPATHLocator(groupByDimensionLocator);
+    await BaseSteps.waitForMiliseconds(300);
+
+    await this.UIElementShouldBeDisplayed(dimensionName, false);
+    await BaseSteps.waitForMiliseconds(300);
+
+    const showMoreLocator = await this.reportsPage.getOptionLocator('Show more');
+    await this.forceClickOnXPATHLocator(showMoreLocator);
+    await BaseSteps.waitForMiliseconds(300);
+    const customDimensionFilterLocator = await this.reportsPage.getOptionLocator(dimensionName);
+    await this.forceClickOnXPATHLocator(customDimensionFilterLocator);
+    await BaseSteps.waitForMiliseconds(300);
   }
 
   async addFilter(filterType: string, filterCondition: string, filterValue: string) {
@@ -336,6 +362,22 @@ export class ReportsSteps extends BaseSteps {
       );
     } catch (error) {
       throw new Error(`${error}\n\tExpected account name '${accountName}' not found in dropdown`);
+    }
+  }
+
+  async groupByFilterShouldBeDisplayed(dimensionName: string, displayed = true) {
+    Logger.log(
+      `Verifying group by filter with text '${dimensionName}' should be displayed: ${displayed}`
+    );
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
+    const locator = await this.reportsPage.getGroupByFilterLocatorByValue(dimensionName);
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
+    try {
+      await BaseSteps.forceWaitFor(async () => (await this.page.isVisible(locator)) === displayed);
+    } catch (error) {
+      throw new Error(
+        `${error}\n\tExpected group by filter with text 'Group by ${dimensionName}' to be ${displayed ? 'visible' : 'hidden'}`
+      );
     }
   }
 

@@ -52,12 +52,24 @@ export class ReportsPage extends BasePage {
     return `//div[contains(@data-key, "${buttonName}")]`;
   }
 
+  async getGroupByDimensionOptionLocator(dimensionName: string) {
+    return `//section/header//*[contains(text(), "${dimensionName}")]`;
+  }
+
+  async getOptionLocator(optionName: string) {
+    return `//div[@role="menuitemradio"]//span[contains(text(), "${optionName}")]`;
+  }
+
   async getDayOnDatepickerByDate(date: string) {
     return `[aria-label="${date}"]`;
   }
 
   async getReport_Board_InTableLocatorByName(name: string) {
     return `${this.pageSidebarLocator} [role="row"][aria-label="${name}"]`;
+  }
+
+  async getGroupByFilterLocatorByValue(dimensionName: string) {
+    return `(//div[contains(., "Group by") and contains(., "${dimensionName}")])[last()]`;
   }
 
   async getFilterLocatorByValue(filterType: string, filterCondition: string, filterValue: string) {
