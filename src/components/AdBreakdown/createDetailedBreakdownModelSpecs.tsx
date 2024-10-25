@@ -2,7 +2,7 @@ import { AD_ID_BY_PLATFORM } from '#/packages/ads-account/constants/Platform';
 import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelField, ModelFieldType } from '#/packages/model-field/types/ModelField';
-import { getDimensionFields } from '#/packages/model-field/utils';
+import { getDimensionFields, isCustomDimension } from '#/packages/model-field/utils';
 import {
   LOGICAL_OPERATOR,
   STRING_COMPARISON
@@ -36,10 +36,13 @@ export const createDetailedBreakdownModelSpecs = (
 
   const dimensionColumns = [
     createBaseColumn(nextBreakdown) as AdBreakdownSpecsColumn,
-    ...dimensionFields.map((field) =>
-      field.propertyName === nextBreakdown ? null : createBaseColumn(field.propertyName)
-    )
+    ...dimensionFields
+      .filter((field) => field.propertyName !== nextBreakdown)
+      .filter((field) => !isCustomDimension(field))
+      .map((field) => createBaseColumn(field.propertyName))
   ].filter(Boolean);
+
+  console.log(dimensionColumns);
 
   const measurementColumns = modelData.columns.filter((col) => {
     const field = modelFieldsMap?.get(col.propertyName);
