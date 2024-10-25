@@ -97,7 +97,7 @@ export const MenuButtonItem: React.FC<MenuItemProps> = (props) => {
   );
 };
 
-const MenuItemButton: React.FC<
+export const MenuItemButton: React.FC<
   ButtonProps & {
     selected?: boolean;
     disabled?: boolean;
@@ -140,11 +140,11 @@ export const MenuItemContainer: React.FC<MenuItemProps & BaseMenuItemProps> = (p
 
   return (
     <BaseMenuItem
-      id={item.id}
+      id={item?.id}
       className={({ isDisabled, isSelected }) =>
         classNames(
           'relative outline-none',
-          { hidden: hidden },
+          { hidden },
           (isSelected && selectionMode === 'single') || isDisabled
             ? 'cursor-default'
             : 'cursor-pointer',

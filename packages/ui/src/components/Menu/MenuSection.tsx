@@ -1,6 +1,7 @@
 import { ChevronDownIcon } from '@heroicons/react/20/solid';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Header, Section } from 'react-aria-components';
+import { ShowMoreMenuItem } from '#/packages/ui/src/components/Menu/ShowMoreMenuItem';
 import { MenuButtonItem, MenuItem } from './MenuItem';
 import { MenuSeparator, MenuSeparatorPlaceholder } from './MenuSeparator';
 import { MenuItems, MenuKey, MenuSelectionMode } from './types';
@@ -13,6 +14,10 @@ export interface MenuSectionProps {
   hidden?: boolean;
   hiddenKeys?: MenuKey[] | Set<MenuKey>;
   header?: React.ReactNode;
+  first?: boolean;
+  last?: boolean;
+  truncate?: number;
+  nextWithSeparator?: number;
   collapsible?: boolean;
   multiple?: boolean;
   expanded?: boolean;
@@ -51,10 +56,14 @@ export const MenuSectionHeader: React.FC<MenuSectionHeaderProps> = (props) => {
   return finalHeader ? (
     <Header
       className={classNames(
-        'group font-medium py-1 px-2 text-xs text-gray-500 border border-none tracking-wide sticky top-0 z-10 bg-gradient-to-t from-transparent via-white to-white via-[10%]',
+        'group font-medium py-1 px-2 text-xs text-gray-500 tracking-wide sticky top-0 z-10 bg-gradient-to-t from-transparent via-white to-white via-[10%]',
         onExpanded || actions ? 'flex gap-2 justify-between' : '',
         onExpanded ? 'hover:text-gray-700 cursor-pointer' : '',
-        expanded ? 'pb-1' : onExpanded ? 'pb-1' : '',
+        expanded
+          ? 'pb-1 text-gray-700 border-b border-px border-gray-100'
+          : onExpanded
+            ? 'pb-1 border-b border-px border-gray-100'
+            : '',
         className,
         'leading-6'
       )}
@@ -71,8 +80,8 @@ export const MenuSectionHeader: React.FC<MenuSectionHeaderProps> = (props) => {
         {onExpanded ? (
           <ChevronDownIcon
             className={classNames(
-              'transition-all ease-in text-gray-400 group-hover:text-gray-500 w-4 h-4',
-              expanded ? 'text-gray-400 -rotate-180' : ''
+              'transition-all ease-in text-gray-400 group-hover:text-gray-500 bg-gray-100 bg-opacity-0 group-hover:bg-opacity-75 rounded w-4 h-4',
+              expanded ? 'text-gray-700 -rotate-180' : ''
             )}
           />
         ) : null}
@@ -91,6 +100,10 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
     selectionMode,
     withCheckMark = false,
     size,
+    first,
+    last,
+    truncate,
+    nextWithSeparator,
     className,
     multiple = false,
     collapsible,
@@ -104,15 +117,30 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
       item !== MenuSeparatorPlaceholder && Array.from(hiddenKeys).includes(item.id as MenuKey)
   );
 
+  const [limit, setLimit] = useState(truncate);
+  const totalLength = items.length;
+
+  const hidden = totalLength - limit;
+  const limitable = !hiddenKeys?.length && hidden > 1 && collapsible;
+  const limited = limit > -1 && limitable;
+
+  useEffect(() => {
+    if (collapsible && !expanded) {
+      setLimit(truncate);
+    }
+  }, [collapsible, expanded]);
+
   return (
     <Section
       className={classNames(
         'flex flex-col',
-        isHidden ? 'hidden' : 'mx-2 space-y-px',
-        expanded ? 'pb-2' : '',
+        isHidden ? 'hidden' : 'mx-2',
+        expanded ? (limitable ? 'pb-1' : 'pb-2') : '',
         className
       )}
+      dependencies={[limit, hiddenKeys, items, limited]}
     >
+      {limitable && !hiddenKeys?.length && !first && expanded ? <MenuSeparator /> : null}
       {header ? (
         <MenuSectionHeaderComponent
           group={header}
@@ -121,31 +149,46 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
           onExpanded={collapsible ? () => setExpanded(index) : undefined}
         />
       ) : null}
-      {items.map((item, i) =>
-        item === MenuSeparatorPlaceholder ? (
-          <MenuSeparator key={i} />
-        ) : item.onClick || item.to ? (
-          <MenuButtonItem
-            size={size}
-            key={item.id}
-            item={item}
-            hidden={
-              (collapsible && !expanded) || Array.from(hiddenKeys).includes(item.id as MenuKey)
-            }
-          />
-        ) : (
-          <MenuItem
-            key={item.id}
-            item={item}
-            size={size}
-            hidden={
-              (collapsible && !expanded) || Array.from(hiddenKeys).includes(item.id as MenuKey)
-            }
-            selectionMode={selectionMode}
-            withCheckMark={withCheckMark || multiple}
-          />
-        )
-      )}
+      {items
+        .slice(0, limited ? limit : Infinity)
+        .map((item, i) =>
+          item === MenuSeparatorPlaceholder ? (
+            <MenuSeparator key={i} />
+          ) : item.onClick || item.to ? (
+            <MenuButtonItem
+              size={size}
+              key={item.id}
+              item={item}
+              className={'mb-px'}
+              hidden={
+                (collapsible && !expanded) || Array.from(hiddenKeys).includes(item.id as MenuKey)
+              }
+            />
+          ) : (
+            <MenuItem
+              key={item.id}
+              item={item}
+              size={size}
+              className={'mb-px'}
+              hidden={
+                (collapsible && !expanded) || Array.from(hiddenKeys).includes(item.id as MenuKey)
+              }
+              selectionMode={selectionMode}
+              withCheckMark={withCheckMark || multiple}
+            />
+          )
+        )}
+      {limitable && truncate > -1 && (!collapsible || expanded) ? (
+        <ShowMoreMenuItem
+          key={`${header}-more`}
+          limit={limit}
+          total={items.length}
+          onClick={() => setLimit((prev) => (prev === truncate ? -1 : truncate))}
+        />
+      ) : null}
+      {limitable && !nextWithSeparator && !last && expanded ? (
+        <MenuSeparator className={'mt-1'} />
+      ) : null}
     </Section>
   );
 };

@@ -1,4 +1,4 @@
-import React, { useDeferredValue, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { IMenuItem, MenuKey, matchMenuItem } from '#/packages/ui';
 
 const defaultMatchOptions = (options: IMenuItem[], filter: string): MenuKey[] =>
@@ -17,14 +17,16 @@ export const useMenuSearch = <Option extends IMenuItem>(
 
   const [filter, setFilter] = useState<string | undefined>(undefined);
 
-  const defFilter = useDeferredValue(filter);
-
   const filteredKeys = useMemo<MenuKey[]>(() => {
-    return [
-      ...(hiddenKeys || []),
-      ...(defFilter?.trim().length ? matchOptions(options, defFilter) : [])
-    ] as MenuKey[];
-  }, [hiddenKeys, defFilter, options]);
+    let filtered;
+    try {
+      filtered = filter?.trim().length ? matchOptions(options, filter) : [];
+    } catch (e) {
+      console.error(e);
+    }
+
+    return [...(hiddenKeys || []), ...(filtered || [])] as MenuKey[];
+  }, [hiddenKeys, filter, options]);
 
   return {
     filter,

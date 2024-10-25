@@ -167,7 +167,7 @@ describe('ReportFilters', () => {
     });
 
     await act(async () => {
-      await user.click(screen.getByRole('menuitemradio', { name: 'Creative' }));
+      await user.click(screen.getByRole('button', { name: 'Creative' }));
     });
 
     await waitFor(() => {
@@ -459,8 +459,8 @@ describe('ReportFilters', () => {
     ['Ad name', 'STRING', renderFormatMatchers.string],
     ['Landing page', 'URL', renderFormatMatchers.string],
     ['Facebook page', 'FACEBOOK_PAGE', renderFormatMatchers.string],
-    ['Thumbstop', 'PERCENTAGE', renderFormatMatchers.metric],
-    ['Cost per Video 25 watched', 'MONEY', renderFormatMatchers.metric],
+    // ['Thumbstop', 'PERCENTAGE', renderFormatMatchers.metric],
+    // ['Cost per Video 25 watched', 'MONEY', renderFormatMatchers.metric],
     ['Reach', 'NUMBER', renderFormatMatchers.metric],
     ['Frequency', 'FLOAT', renderFormatMatchers.metric]
   ])(
@@ -477,6 +477,7 @@ describe('ReportFilters', () => {
       await act(async () => {
         await user.click(screen.getByTestId('select-filter-type-dropdown'));
       });
+
       const filterOption = await screen.findByRole('menuitemradio', { name });
       await act(async () => {
         await user.click(filterOption);

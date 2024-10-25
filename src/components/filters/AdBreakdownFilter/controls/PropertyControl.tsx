@@ -1,4 +1,3 @@
-import { Cog6ToothIcon } from '@heroicons/react/24/outline';
 import { usePathname } from 'next/navigation';
 import React, { useCallback, useMemo, useState } from 'react';
 import { usePlatforms } from '#/packages/ads-account/hooks/usePlatforms';
@@ -21,7 +20,6 @@ import {
 import { useMenuSearch } from '#/packages/ui/src/components/Menu/MenuSearch/useMenuSearch';
 import { MenuSectionHeader } from '#/packages/ui/src/components/Menu/MenuSection';
 import { useWorkspaceAdsAccount } from '#/packages/workspace/hooks/useWorkspaceAdsAccount';
-import { NavButton } from '#/src/components/NavButton';
 
 export const PropertyControl: React.FC<
   Pick<SelectProps, 'label' | 'value' | 'onChange'> &
@@ -129,29 +127,7 @@ export const PropertyControl: React.FC<
           ) : menuSectionHeaderComponentProps.group === ModelFieldGroupName.CUSTOM_DIMENSION ? (
             <MenuSectionHeader
               {...menuSectionHeaderComponentProps}
-              group={
-                <div className={'flex flex-1 items-center gap-x-2 w-full'}>
-                  <div className={'flex-1'}>
-                    <span>{menuSectionHeaderComponentProps.group} dimensions</span>
-                  </div>
-                  <NavButton
-                    size={'xs'}
-                    color={'neutral'}
-                    weight={'inline'}
-                    className={'p-0 text-gray-500 hover:text-gray-800'}
-                    noBorder
-                    tip={{
-                      content: 'Manage custom dimensions',
-                      positionStrategy: 'fixed',
-                      place: 'bottom'
-                    }}
-                    justify={'between'}
-                    target={'_blank'}
-                    to={`/settings/custom-dimensions?from=${pathName}`}
-                    icon={Cog6ToothIcon}
-                  />
-                </div>
-              }
+              group={`${menuSectionHeaderComponentProps.group} dimensions`}
             />
           ) : (
             <MenuSectionHeader
