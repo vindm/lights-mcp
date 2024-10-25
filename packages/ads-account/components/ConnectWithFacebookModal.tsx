@@ -9,8 +9,6 @@ import { Platform } from '#/packages/ads-account/constants/Platform';
 import type { AdAccountCredentials } from '#/packages/ads-account/hooks/useAdAccountConnect';
 import { WorkspaceAdAccountRequest } from '#/packages/workspace/types/WorkspaceAdAccountRequest';
 
-declare let FB: any;
-
 export type ConnectMetaAdAccountRequest = Omit<WorkspaceAdAccountRequest, 'type' | 'accessToken'>;
 
 interface ConnectWithFacebookModalProps extends Omit<ConnectAdAccountsModalProps, 'title'> {
