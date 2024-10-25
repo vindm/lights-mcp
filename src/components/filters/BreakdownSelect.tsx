@@ -90,6 +90,7 @@ export const BreakdownSelect = (
                     .reverse()
                     .map((id) => (
                       <Icon
+                        key={id}
                         icon={platforms.get(id)?.element}
                         iconProps={{ className: 'w-3.5 h-3.5' }}
                       />

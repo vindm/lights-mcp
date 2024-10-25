@@ -1,4 +1,4 @@
-import { UseQueryResult, useQuery } from '@tanstack/react-query';
+import { UseQueryResult, keepPreviousData, useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
@@ -50,6 +50,7 @@ export const useModelFieldsQuery = (
         .then(getModelFieldsQueryResult);
     },
     refetchOnMount: false,
+    placeholderData: keepPreviousData,
     enabled: Boolean(accountIds?.length)
   });
 };

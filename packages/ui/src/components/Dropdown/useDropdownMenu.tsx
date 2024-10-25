@@ -55,7 +55,8 @@ export const useDropdownMenu = (props: {
     [options, selectedKeys]
   );
 
-  const [value, setValue] = useImmediateItemState<Key[]>(selectedKeys, onChange);
+  const value = selectedKeys;
+  const setValue = onChange;
   const [multiple, setMultiple] = useState<boolean>(selectedProperties?.length > 1);
 
   const onOpenChange = useCallback(
