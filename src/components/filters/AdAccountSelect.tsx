@@ -32,8 +32,9 @@ export const AdAccountSelect = React.forwardRef<
   const [workspace] = useWorkspace();
   const { adsAccounts = workspace?.adsAccount, onChange, ...rest } = props;
 
-  const withGroupMultipleSelection = useFlagWithAnalytics('superads.adaccounts.multiple-group');
   const withMultipleSelection = useFlagWithAnalytics('superads.adaccounts.multiple');
+  const withGroupMultipleSelection =
+    useFlagWithAnalytics('superads.adaccounts.multiple-group') && !withMultipleSelection;
 
   const platformOptions = usePlatformOptions();
 
