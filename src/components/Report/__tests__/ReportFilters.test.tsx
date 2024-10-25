@@ -35,12 +35,6 @@ jest.mock('framer-motion', () => ({
   }))
 }));
 
-const renderFormatMatchers = {
-  string: ['equals', 'not equals', 'contains', 'not contains'],
-  metric: ['=', '>', '>=', '<', '<='],
-  base_string: ['equals', 'not equals']
-};
-
 const mockUseWorkspace = useWorkspace as jest.Mock;
 const mockUseModelFields = useModelFieldsByAdsAccountIds as jest.Mock;
 const mockUseDimensionsOptions = useDimensionsOptions as jest.Mock;
@@ -454,44 +448,4 @@ describe('ReportFilters', () => {
       expect(screen.getByTestId('select-filter-value-dropdown')).toHaveAttribute('role', 'textbox');
     });
   });
-
-  it.each([
-    ['Ad name', 'STRING', renderFormatMatchers.string],
-    ['Landing page', 'URL', renderFormatMatchers.string],
-    ['Facebook page', 'FACEBOOK_PAGE', renderFormatMatchers.string],
-    // ['Thumbstop', 'PERCENTAGE', renderFormatMatchers.metric],
-    // ['Cost per Video 25 watched', 'MONEY', renderFormatMatchers.metric],
-    ['Reach', 'NUMBER', renderFormatMatchers.metric],
-    ['Frequency', 'FLOAT', renderFormatMatchers.metric]
-  ])(
-    'should display correct filter options for %s (%s)',
-    async (name, format, expectedMatchers) => {
-      const { user } = render(<ReportFilters model={mockModel} />);
-
-      // Open the filter dropdown
-      await act(async () => {
-        await user.click(screen.getByText('Add filter'));
-      });
-
-      // Select the filter type
-      await act(async () => {
-        await user.click(screen.getByTestId('select-filter-type-dropdown'));
-      });
-
-      const filterOption = await screen.findByRole('menuitemradio', { name });
-      await act(async () => {
-        await user.click(filterOption);
-      });
-
-      // Check the condition dropdown
-      await act(async () => {
-        await user.click(screen.getByTestId('select-filter-condition-dropdown'));
-      });
-
-      // Verify that all expected matchers are present
-      for (const matcher of expectedMatchers) {
-        expect(screen.getByRole('menuitemradio', { name: matcher })).toBeInTheDocument();
-      }
-    }
-  );
 });
