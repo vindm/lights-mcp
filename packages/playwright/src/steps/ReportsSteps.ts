@@ -1,5 +1,5 @@
 import fs from 'fs';
-import { ElementHandle, Page, expect } from '@playwright/test';
+import { Page, expect } from '@playwright/test';
 import axios from 'axios';
 import { PNG } from 'pngjs';
 import sharp from 'sharp';
@@ -11,6 +11,7 @@ import { addFilterType } from '../utils/enum/addFilterType';
 import { buttons } from '../utils/enum/buttons';
 import { labels } from '../utils/enum/labels';
 import { loadingSpinnerValues } from '../utils/enum/loadingSpinnerValues';
+import { screenshotsPath } from '../utils/enum/screenshotsPath';
 import { Logger } from '../utils/logger';
 const pixelmatch = (await import('pixelmatch')).default;
 
@@ -233,7 +234,7 @@ export class ReportsSteps extends BaseSteps {
   }
 
   async selectDateRange(startDate: string, endDate: string) {
-    Logger.log(`Selecting date range from '${startDate}' to '${startDate}'endDate`);
+    Logger.log(`Selecting date range from '${startDate}' to '${endDate}'endDate`);
     let shouldScroll = true;
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
     const dropdownLocator = this.reportsPage.datepickerDropdownLocator;
@@ -406,15 +407,26 @@ export class ReportsSteps extends BaseSteps {
   }
 
   // Function to compare two images with a similarity threshold
-  async compareImages(image1Path: string, image2Path: string, threshold = 0.8) {
-    const img1 = PNG.sync.read(fs.readFileSync(image1Path));
+  async compareImages(image1Path: string, image2Path: string, threshold = 0.9) {
+    Logger.log(`Resolved path for image1: ${image1Path}`);
+    Logger.log(`Resolved path for image2: ${image2Path}`);
 
-    // Read the resized second image after resizing
+    if (!fs.existsSync(image1Path)) {
+      throw new Error(`Image not found: ${image1Path}`);
+    }
+    if (!fs.existsSync(image2Path)) {
+      throw new Error(`Image not found: ${image2Path}`);
+    }
+
+    // Read the images
+    const img1 = PNG.sync.read(fs.readFileSync(image1Path));
     const img2 = PNG.sync.read(fs.readFileSync(image2Path));
 
+    // Prepare a diff image with the same dimensions as img1 (and img2 since they match)
     const { width, height } = img1;
     const diff = new PNG({ width, height });
 
+    // Compare the images
     const numDiffPixels = pixelmatch(
       img1.data,
       img2.data,
@@ -424,11 +436,13 @@ export class ReportsSteps extends BaseSteps {
       { threshold: 0.1 } // Sensitivity for matching
     );
 
+    // Calculate similarity
     const totalPixels = width * height;
     const similarity = 1 - numDiffPixels / totalPixels;
 
     Logger.log(`\tImage similarity: ${(similarity * 100).toFixed(2)}%`);
 
+    // Assert that the similarity is greater than or equal to the threshold
     expect(similarity).toBeGreaterThanOrEqual(threshold);
   }
 
@@ -441,20 +455,40 @@ export class ReportsSteps extends BaseSteps {
     await this.page.goto(updatedUrl);
   }
 
+  async openAdBreakdownModalByName(adName: string) {
+    await this.page.click(await this.reportsPage.getOpenAdBreakdownModalButtonLocator(adName));
+    await this.UIElementByLocatorShouldBeDisplayed(
+      this.page.locator(this.reportsPage.modalLabelName)
+    );
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.modalWindow, false);
+  }
+
+  // Function to verify that test-screenshot mathes the etalon
+  async verifyIfReportPageMatchEtalonImage(
+    etalonScreenshotPath: string,
+    testScreenshotPath: string
+  ) {
+    Logger.log('Verify for reports if:');
+    Logger.log(`\t${testScreenshotPath}`);
+    Logger.log(`\tmatches`);
+    Logger.log(`\t${etalonScreenshotPath}`);
+    await this.compareImages(etalonScreenshotPath, testScreenshotPath, 0.9);
+  }
+
   // Main function to verify that a screenshot matches the og:image
   async verifyOGImage() {
     Logger.log(`Verifying og:image`);
-    const screenshotPath = 'packages/playwright/comparison/screenshot.png';
-    const downloadedImagePath = 'packages/playwright/comparison/downloaded-image.png';
-    const resizedImagePath = 'packages/playwright/comparison/resized-downloaded-image.png';
+    const screenshotPath = screenshotsPath.OGImageScreenshot;
+    const downloadedImagePath = screenshotsPath.OGImageDownloaded;
+    const resizedImagePath = screenshotsPath.OGImageDownloadedAndResized;
 
     // Ensure the comparison folder exists
-    if (!fs.existsSync('packages/playwright/comparison')) {
-      fs.mkdirSync('packages/playwright/comparison', { recursive: true });
+    if (!fs.existsSync(screenshotsPath.FolderForOGImageScreenshots)) {
+      fs.mkdirSync(screenshotsPath.FolderForOGImageScreenshots, { recursive: true });
     }
 
     // Capture a screenshot of the page and save it
-    await this.page.screenshot({ path: screenshotPath });
+    await this.takeScreenshotAndStore(screenshotPath);
 
     // Dynamically extract the og:image URL from the meta tag
     const ogImageUrl = await this.extractOgImageUrl();
@@ -472,7 +506,7 @@ export class ReportsSteps extends BaseSteps {
       resizedImagePath
     );
 
-    // Compare the screenshot with the resized downloaded image (80% threshold)
-    await this.compareImages(screenshotPath, resizedImagePath, 0.8);
+    // Compare the screenshot with the resized downloaded image (85% threshold)
+    await this.compareImages(screenshotPath, resizedImagePath, 0.85);
   }
 }

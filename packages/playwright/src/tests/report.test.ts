@@ -15,6 +15,7 @@ import { loadingSpinnerValues } from '../utils/enum/loadingSpinnerValues';
 import { messages } from '../utils/enum/messages';
 import { reportFilterValues } from '../utils/enum/reportFilterValues';
 import { reportPipes } from '../utils/enum/reportPipes';
+import { screenshotsPath } from '../utils/enum/screenshotsPath';
 import { Logger } from '../utils/logger';
 
 const specName = 'Reports Tests';
@@ -210,6 +211,17 @@ test.describe('Reports Tests', () => {
       [reportPipes.clicks]: 1,
       [reportPipes.spend]: 1
     });
+    await reportsSteps.openAdBreakdownModalByName(reportFilterValues.arm);
+
+    // uncomment when you need to update screenshot and run scenario locally, then push new screenshots to remote repo
+    // await reportsSteps.takeScreenshotAndStore(screenshotsPath.ReportPage);
+
+    await reportsSteps.takeScreenshotAndStore(screenshotsPath.TestReportPage);
+    await reportsSteps.clickOnUIButton(buttons.Close);
+    await reportsSteps.verifyIfReportPageMatchEtalonImage(
+      screenshotsPath.ReportPage,
+      screenshotsPath.TestReportPage
+    );
     const reportUrl = await reportsSteps.SwitchReportToPublicAndReturnLink();
     await reportsSteps.goToUrl(reportUrl);
     await reportsSteps.shouldHaveLabel(devReportsFilterUser.reportName);
@@ -224,6 +236,17 @@ test.describe('Reports Tests', () => {
       [reportPipes.clicks]: 1,
       [reportPipes.spend]: 1
     });
+    await reportsSteps.openAdBreakdownModalByName(reportFilterValues.arm);
+
+    // uncomment when you need to update screenshot and run scenario locally, then push new screenshots to remote repo
+    // await reportsSteps.takeScreenshotAndStore(screenshotsPath.PublishedReportPage);
+
+    await reportsSteps.takeScreenshotAndStore(screenshotsPath.TestPublishedReportPage);
+    await reportsSteps.clickOnUIButton(buttons.Close);
+    await reportsSteps.verifyIfReportPageMatchEtalonImage(
+      screenshotsPath.PublishedReportPage,
+      screenshotsPath.TestPublishedReportPage
+    );
     await reportsSteps.switchToNoUiVersionOfPage();
     await reportsSteps.verifyPipesCount({
       [reportPipes.reach]: 1,

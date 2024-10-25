@@ -17,6 +17,10 @@ export class CustomDimensionsPage extends BasePage {
 
   // dynamic locators
   async getCustomDimensionRowByName(customDimensionName: string) {
-    return `//span[contains(text(), "${customDimensionName}")]/ancestor::li`;
+    return `//span[text()="${customDimensionName}"]/ancestor::li`;
+  }
+
+  async getCustomDimensionDescriptionByName(customDimensionDescription: string) {
+    return `//p[text()="${customDimensionDescription}"]`;
   }
 }

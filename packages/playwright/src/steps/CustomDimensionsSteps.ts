@@ -1,4 +1,4 @@
-import { ElementHandle, Page } from '@playwright/test';
+import { Page } from '@playwright/test';
 import { BaseSteps } from './BaseSteps';
 import { CustomDimensionsPage } from '../pages/CustomDimensionsPage';
 import { ReportsPage } from '../pages/ReportsPage';
@@ -30,23 +30,27 @@ export class CustomDimensionsSteps extends BaseSteps {
     dimensionFilterType: string,
     dimensionFilterCondition: string,
     dimensionFilterValue: string,
-    customDimensionsArray?: string[]
+    customDimensionsArray?: [string, string][]
   ) {
-    Logger.log(`Add custom dimension with
-      \tname '${dimensionName}'
-      \tdescription '${dimensionDescription}'
-      \tdimension type 'Define'
-      \tvalue '${dimensionValue}'
-      \tadAccount '${adAccount}'
-      \tfilter type '${dimensionFilterType}'
-      \tfilter condition '${dimensionFilterCondition}'
-      \tfilter value '${dimensionFilterValue}'`);
+    if (!dimensionName.startsWith('Dup')) {
+      Logger.log(`Add custom dimension with
+        \tname '${dimensionName}'
+        \tdescription '${dimensionDescription}'
+        \tdimension type 'Define'
+        \tvalue '${dimensionValue}'
+        \tadAccount '${adAccount}'
+        \tfilter type '${dimensionFilterType}'
+        \tfilter condition '${dimensionFilterCondition}'
+        \tfilter value '${dimensionFilterValue}'`);
+    }
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await BaseSteps.waitForMiliseconds(300);
-    await this.clickOnUIButton(buttons.AddDimension);
-    await BaseSteps.waitForMiliseconds(300);
-    await this.shouldHaveLabelOnModal(labels.CreateCustomDimension);
-    await BaseSteps.waitForMiliseconds(300);
+    if (!dimensionName.startsWith('Dup')) {
+      await this.clickOnUIButton(buttons.AddDimension);
+      await BaseSteps.waitForMiliseconds(300);
+      await this.shouldHaveLabelOnModal(labels.CreateCustomDimension);
+      await BaseSteps.waitForMiliseconds(300);
+    }
     await this.page.fill(this.customDimensionsPage.customDimensionNameInputField, dimensionName);
     await BaseSteps.waitForMiliseconds(300);
     await this.page.fill(
@@ -58,7 +62,12 @@ export class CustomDimensionsSteps extends BaseSteps {
     await BaseSteps.waitForMiliseconds(300);
     await this.forceClickOnCssLocator(this.customDimensionsPage.selectDimensionWithTypeDefine);
     await BaseSteps.waitForMiliseconds(300);
-    await this.page.fill(this.customDimensionsPage.customDimensionValueInputField, dimensionValue);
+    if (dimensionValue) {
+      await this.page.fill(
+        this.customDimensionsPage.customDimensionValueInputField,
+        dimensionValue
+      );
+    }
     await BaseSteps.waitForMiliseconds(300);
 
     // Select ad account
@@ -100,7 +109,9 @@ export class CustomDimensionsSteps extends BaseSteps {
     await BaseSteps.waitForMiliseconds(300);
     await this.clickOnUIButton(buttons.CreateDimension);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
-    return customDimensionsArray ? customDimensionsArray.push(dimensionName) : null;
+    return customDimensionsArray
+      ? customDimensionsArray.push([dimensionName, dimensionDescription])
+      : null;
   }
 
   async addCustomDimensionWithExtractType(
@@ -187,10 +198,10 @@ export class CustomDimensionsSteps extends BaseSteps {
   async deleteCustomDimension(customDimensionName: string) {
     Logger.log(`Deleting custom dimension with name '${customDimensionName}'`);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
+
     const customDimensionRow = this.page.locator(
       await this.customDimensionsPage.getCustomDimensionRowByName(customDimensionName)
     );
-    await customDimensionRow.hover();
     const customDimensionRowActionButton = customDimensionRow.locator(
       this.customDimensionsPage.actionButtonLocator
     );
@@ -229,23 +240,79 @@ export class CustomDimensionsSteps extends BaseSteps {
     }
   }
 
-  async checkIfCustomDimensionIsDisplayedInTable(customDimensionName: string, displayed = true) {
+  async checkIfCustomDimensionIsDisplayedInTable(
+    customDimensionName: string,
+    customDimentionDescription: string,
+    displayed = true
+  ) {
     Logger.log(
-      `Checking if custom dimension with name '${customDimensionName}' should be displayed in table: ${displayed}`
+      `Checking if custom dimension with name '${customDimensionName}' is displayed in table: ${displayed}`
     );
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
     let isVisible = false;
     try {
       await BaseSteps.forceWaitFor(async () => {
-        isVisible =
-          (await this.page.isVisible(
-            await this.customDimensionsPage.getCustomDimensionRowByName(customDimensionName)
-          )) === displayed;
+        const isRowVisible = await this.page.isVisible(
+          await this.customDimensionsPage.getCustomDimensionRowByName(customDimensionName)
+        );
+        const isDescriptionVisible = await this.page.isVisible(
+          await this.customDimensionsPage.getCustomDimensionDescriptionByName(
+            customDimentionDescription
+          )
+        );
+
+        isVisible = isRowVisible === displayed && isDescriptionVisible === displayed;
         return isVisible;
       });
     } catch (error) {
       Logger.log(`${error}`);
     }
     return isVisible;
+  }
+
+  async duplicateCustomDimension(
+    dimensionName: string,
+    duolicatedDimensionName: string,
+    dimensionDescription: string,
+    dimensionValue: string,
+    adAccount: string,
+    dimensionFilterType: string,
+    dimensionFilterCondition: string,
+    dimensionFilterValue: string,
+    customDimensionsArray?: [string, string][]
+  ) {
+    Logger.log(`Duplicate custom dimension with
+      \tname '${dimensionName}'
+      \twith new data:
+      \tname '${duolicatedDimensionName}'
+      \tdescription '${dimensionDescription}'
+      \tdimension type 'Define'
+      \tvalue '${dimensionValue}'
+      \tadAccount '${adAccount}'
+      \tfilter type '${dimensionFilterType}'
+      \tfilter condition '${dimensionFilterCondition}'
+      \tfilter value '${dimensionFilterValue}'`);
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
+
+    const customDimensionRow = this.page.locator(
+      await this.customDimensionsPage.getCustomDimensionRowByName(dimensionName)
+    );
+    const customDimensionRowActionButton = customDimensionRow.locator(
+      this.customDimensionsPage.actionButtonLocator
+    );
+    await customDimensionRowActionButton.click();
+
+    await this.clickOnUIButton(buttons.Duplicate);
+    await BaseSteps.waitForMiliseconds(300);
+    this.addCustomDimensionWithDefineType(
+      duolicatedDimensionName,
+      dimensionDescription,
+      dimensionValue,
+      adAccount,
+      dimensionFilterType,
+      dimensionFilterCondition,
+      dimensionFilterValue,
+      customDimensionsArray
+    );
   }
 }

@@ -5,6 +5,7 @@ export const loadingSpinnerValues = {
   reportsPage: '.visx-group .animate-pulse',
   animatePulse: '.animate-pulse',
   sideBar: '[data-test-id="page-sidebar"] .animate-pulse',
+  modalWindow: 'section[role="alertdialog"] .animate-pulse',
   statusSpinner: '[role="status"]',
 
   // text values

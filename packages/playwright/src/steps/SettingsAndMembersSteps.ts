@@ -1,7 +1,6 @@
 import { Page } from '@playwright/test';
 import { BaseSteps } from './BaseSteps';
 import { SettingsAndMembersPage } from '../pages/SettingsAndMembersPage';
-import { config } from '../utils/config';
 import { adDataSources } from '../utils/enum/adDataSources';
 import { buttons } from '../utils/enum/buttons';
 import { Logger } from '../utils/logger';
