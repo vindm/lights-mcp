@@ -103,7 +103,9 @@ export const ChartLayout: React.FC<ChartLayoutProps> = (props) => {
     (isDataEmpty || isEmpty) && !isProcessing && !isDataLoading && isEmpty && !isLoading;
 
   const isImporting = isDataSyncCompleted === false && ((isDataEmpty ?? true) || isDataError);
-  const [isImportAnimationReady, setIsImportAnimationReady] = useState(false);
+  const [isImportAnimationReady, setIsImportAnimationReady] = useState(
+    size === 'md' || size === 'sm' ? false : true
+  );
 
   const showStatusMsg = noRows || noColumns || isDataError || isError;
   const showLoader =

@@ -145,7 +145,9 @@ export const LineChartContent = memo(
 
       return (
         <div
-          className={'relative flex w-full h-full items-start justify-between overflow-hidden'}
+          className={
+            'chart__content relative flex w-full h-full items-start justify-between overflow-hidden'
+          }
           data-testid={stacked ? 'chart-stacked-line-chart' : 'chart-line-chart'}
         >
           <div className={'flex w-max h-full flex-col overflow-hidden'}>

@@ -140,6 +140,7 @@ export const GalleryChart = (
       isWidget={isWidget}
     >
       <GalleryLayout
+        className={'chart-content'}
         data-testid='chart-gallery-chart'
         disableScales={disableScales}
         itemsPerRow={itemsPerRow}

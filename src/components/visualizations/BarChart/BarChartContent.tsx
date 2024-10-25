@@ -187,7 +187,7 @@ export const BarChartContent = React.memo(
 
     return (
       <div
-        className={'flex flex-col z-30 overflow-hidden'}
+        className={'chart-content flex flex-col z-30 overflow-hidden'}
         data-testid={stacked ? 'chart-stacked-bar-chart' : 'chart-bar-chart'}
       >
         <div

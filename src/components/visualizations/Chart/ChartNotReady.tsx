@@ -19,7 +19,7 @@ export const ChartNotReady = React.memo<{
   return (
     <motion.div
       className={
-        'relative w-full h-full flex flex-col justify-center items-center gap-8 min-h-[inherit]'
+        'relative w-full h-full flex flex-col justify-center items-center gap-8 min-h-[inherit] p-2'
       }
       initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
@@ -78,7 +78,7 @@ export const ChartNotReadyBody = React.memo<{
       >
         <span
           className={classNames(
-            'text-gray-700',
+            'text-gray-700 text-center',
             size === 'xs' ? 'text-[10px] font-normal' : 'text-xs'
           )}
         >
