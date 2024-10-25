@@ -1,5 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
+import { PUBLIC_CONTENT_SOURCE } from '#/packages/content-item/utils/utm';
 import { classNames } from '#/packages/ui';
 import { Logo } from '#/src/components/Page/Logo/Logo';
 
@@ -49,7 +50,7 @@ export const CreatedWithSuperAds = ({ showIfScroll = false, ...props }) => {
         disableBy
         linkProps={{
           target: '_blank',
-          href: 'https://superads.ai',
+          href: `https://superads.ai?utm_from=${PUBLIC_CONTENT_SOURCE}`,
           className:
             'after:absolute after:inset-0 opacity-40 group-hover:opacity-100 transition-all '
         }}

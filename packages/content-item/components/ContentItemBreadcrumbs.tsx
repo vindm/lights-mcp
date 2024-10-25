@@ -7,6 +7,7 @@ import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { findParentPath } from '#/packages/content-item/utils/orderContentItems';
 import { isFolderContentItem } from '#/packages/content-item/utils/type';
+import { PUBLIC_CONTENT_SOURCE } from '#/packages/content-item/utils/utm';
 import { Breadcrumb, BreadcrumbProps, Breadcrumbs, Dropdown, DropdownMenu } from '#/packages/ui';
 import { SuperAdsIcon, SuperAdsIconSvg } from '#/packages/ui/src/icons/SuperAdsIcon';
 import { Logo } from '#/src/components/Page/Logo/Logo';
@@ -138,7 +139,7 @@ export const ContentItemPublicBreadcrumbs: React.FC<{
 
   return (
     <Breadcrumbs>
-      <Breadcrumb href={'https://superads.ai'} target={'_blank'}>
+      <Breadcrumb href={`https://superads.ai?utm_from=${PUBLIC_CONTENT_SOURCE}`} target={'_blank'}>
         <div className={'flex items-center gap-x-1'}>
           <SuperAdsIcon size={'md'} />
           <span>SuperAds</span>
