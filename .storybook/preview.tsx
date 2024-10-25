@@ -5,6 +5,8 @@ import type { Preview } from '@storybook/react';
 import '../src/styles/globals.css';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { initialize, mswLoader } from 'msw-storybook-addon';
+import { mockUnleashClient } from '#/src/utils/test-utils/mockUnleashClient';
+import { FlagProvider } from '@unleash/nextjs';
 
 initialize();
 
@@ -26,9 +28,11 @@ const queryClient = new QueryClient();
 
 const decorators = [
   (Story) => (
-    <QueryClientProvider client={queryClient}>
-      <Story />
-    </QueryClientProvider>
+    <FlagProvider unleashClient={mockUnleashClient({}, false)}>
+      <QueryClientProvider client={queryClient}>
+        <Story />
+      </QueryClientProvider>
+    </FlagProvider>
   )
 ];
 
