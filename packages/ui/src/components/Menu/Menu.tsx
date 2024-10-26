@@ -147,6 +147,10 @@ export const Menu: React.FC<MenuProps> = (props) => {
                   nextGroup.className?.includes('border-t')
                 : false;
 
+              const sectionSelectedKeys = Array.from(rest.selectedKeys || [])?.filter((key) =>
+                group.items.some((item) => item.id === key)
+              );
+
               return group === MenuSeparatorPlaceholder ? (
                 <MenuSeparator key={i} />
               ) : (
@@ -164,6 +168,7 @@ export const Menu: React.FC<MenuProps> = (props) => {
                     multiple={group.multiple}
                     collapsible={group.collapsible}
                     hiddenKeys={hiddenKeys}
+                    selectedKeys={sectionSelectedKeys}
                     selectionMode={rest.selectionMode}
                     withCheckMark={withCheckMark}
                     MenuSectionHeaderComponent={MenuSectionHeaderComponent}
