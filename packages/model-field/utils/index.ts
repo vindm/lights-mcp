@@ -16,9 +16,10 @@ export const isAIDimension = (field: ModelField) =>
   field.fieldType === ModelFieldType.DIMENSION &&
   field.groupName === ModelFieldGroupName.AI_DIMENSION;
 
-export const isDimension = (field: ModelField) =>
-  field.fieldType === ModelFieldType.DIMENSION ||
-  field.fieldType === ModelFieldType.CUSTOM_DIMENSION;
+export const isDimension = (field?: ModelField) =>
+  field &&
+  (field.fieldType === ModelFieldType.DIMENSION ||
+    field.fieldType === ModelFieldType.CUSTOM_DIMENSION);
 
 export const getDimensionFields = (
   modelFields?: ModelField[],
