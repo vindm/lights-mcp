@@ -6,7 +6,8 @@ export const useCreativeAssetQuery = (props) => {
   const {
     data: assets,
     isLoading,
-    isError
+    isError,
+    isSuccess
   } = useMetaAssetsQuery({
     id,
     public: disabled,
@@ -17,6 +18,6 @@ export const useCreativeAssetQuery = (props) => {
   return {
     data: assets?.[0],
     isLoading,
-    isError
+    isError: isError || (isSuccess && !assets.length)
   };
 };
