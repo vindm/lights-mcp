@@ -4,7 +4,7 @@ import { Dispatch, SetStateAction, useMemo, useState } from 'react';
 import { Button } from '#/packages/ui';
 import { useOpenFolder } from '#/src/components/ReportMenu/hooks/useOpenFolder';
 import { useContentItems } from './useContentItems';
-import { findParentPath, isFolderContentItem } from '../utils';
+import { contentItemName, findParentPath, isFolderContentItem } from '../utils';
 import { useCreateContentItems } from './useCreateContentItems';
 import { useUpdateContentItemsChildren } from '../queries/useUpdateContentItemsChildren';
 
@@ -52,7 +52,7 @@ export const useBoardParentsDropMenu = ({
 
           return {
             id: it.id,
-            label: <span className='max-w-40 truncate px-3'>{it.name || 'Untitled'}</span>,
+            label: <span className='max-w-40 truncate px-3'>{contentItemName(it)}</span>,
             onClick: () => {
               openFolder(it.id, true);
 

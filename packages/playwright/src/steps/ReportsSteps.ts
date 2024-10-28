@@ -33,7 +33,7 @@ export class ReportsSteps extends BaseSteps {
     await BaseSteps.waitForMiliseconds(300);
     await this.page.click(this.reportsPage.createBoardGlobally);
     await BaseSteps.waitForMiliseconds(300);
-    await this.itemShouldBeDisplayedInTable(labels.Untitled);
+    await this.itemShouldBeDisplayedInTable(labels.UntitledBoard);
     await BaseSteps.waitForMiliseconds(300);
     await this.page.fill(this.reportsPage.report_board_NameInputFieldLocator, boardName);
     await BaseSteps.waitForMiliseconds(300);
@@ -80,7 +80,7 @@ export class ReportsSteps extends BaseSteps {
     await this.page.click(this.reportsPage.createReportbuttonLocator);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await BaseSteps.waitForMiliseconds(300);
-    await this.page.fill(this.reportsPage.report_board_NameInputFieldLocator, reportName);
+    await this.page.fill(this.reportsPage.report_report_NameInputFieldLocator, reportName);
     await BaseSteps.waitForMiliseconds(300);
     await this.page.fill(
       this.reportsPage.report_board_DescriptionInputFieldLocator,
@@ -266,7 +266,7 @@ export class ReportsSteps extends BaseSteps {
     try {
       await BaseSteps.forceWaitFor(
         async () =>
-          (await this.page.isVisible(this.reportsPage.report_board_NameInputFieldLocator)) ===
+          (await this.page.isVisible(this.reportsPage.report_report_NameInputFieldLocator)) ===
           displayed
       );
     } catch (error) {
