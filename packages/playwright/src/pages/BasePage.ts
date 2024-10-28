@@ -66,8 +66,10 @@ export class BasePage {
       ]);
 
       if (await this.page.isVisible(firstLocator)) {
+        Logger.log(`Button locator is resolved to ${firstLocator}`);
         return firstLocator;
       } else if (await this.page.isVisible(secondLocator)) {
+        Logger.log(`Button locator is resolved to ${secondLocator}`);
         return secondLocator;
       }
     } catch (error) {
