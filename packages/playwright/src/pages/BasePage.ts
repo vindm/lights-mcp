@@ -1,5 +1,7 @@
 import { Page } from '@playwright/test';
+import { config } from '../utils/config';
 import { loadingSpinnerValues } from '../utils/enum/loadingSpinnerValues';
+import { Logger } from '../utils/logger';
 
 export class BasePage {
   protected page: Page;
@@ -52,10 +54,26 @@ export class BasePage {
   public closeNotificationButtonLocator = `button.Toastify__close-button`;
 
   // dynamic locators
-  async getUiButtonLocator(buttonName: string) {
-    return `(//div//*[contains(text(),"${buttonName}")])[last()]`;
-    // todo: replace with something like this
-    return `(//div//*[contains(text(),"${buttonName}")]/ancestor::button)[last()]`;
+  async getUiButtonLocator(buttonName: string): Promise<string> {
+    // Define both locators
+    const firstLocator = `(//div//*[contains(text(),"${buttonName}")]/ancestor::button)[last()]`;
+    const secondLocator = `(//button[contains(text(),"${buttonName}")])[last()]`;
+
+    try {
+      await Promise.race([
+        this.page.waitForSelector(firstLocator, { timeout: config.defaultNavigationTimeout }),
+        this.page.waitForSelector(secondLocator, { timeout: config.defaultNavigationTimeout })
+      ]);
+
+      if (await this.page.isVisible(firstLocator)) {
+        return firstLocator;
+      } else if (await this.page.isVisible(secondLocator)) {
+        return secondLocator;
+      }
+    } catch (error) {
+      Logger.log(`Unable to find button with locator "${buttonName}"`);
+    }
+    throw new Error(`Neither button locator for "${buttonName}" became visible within timeout`);
   }
 
   async selectAdAccountCheckboxLocator(adAccount: string) {

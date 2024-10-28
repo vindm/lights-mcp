@@ -60,15 +60,14 @@ test.describe('Custom Dimensions Tests', () => {
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.openSettingsAndMembersPage();
     await settingsAndMembersSteps.shouldHaveLabel(labels.Members);
-    await settingsAndMembersSteps.clickOnUIButton(buttons.CustomDimensions);
+    await settingsAndMembersSteps.clickOnUIElement(buttons.CustomDimensions);
+    Logger.log(`\tItems stored in array:`);
+    customDimensionsArray.forEach(([name, desc]) => {
+      Logger.log(`\t\t${name} ${desc}`);
+    });
+    Logger.log(`-\t-\t-\t-\t-\t-\t-\t-\t`);
     for (let i = customDimensionsArray.length - 1; i >= 0; i--) {
       const [customDimensionName, customDimensionDesc] = customDimensionsArray[i];
-
-      Logger.log(`\tItems stored in array:`);
-      customDimensionsArray.forEach(([name, desc]) => {
-        Logger.log(`\t\t${name} ${desc}`);
-      });
-      Logger.log(`-\t-\t-\t-\t-\t-\t-\t-\t`);
       if (
         await customDimensionsSteps.checkIfCustomDimensionIsDisplayedInTable(
           customDimensionName,
@@ -113,7 +112,7 @@ test.describe('Custom Dimensions Tests', () => {
     await loginSteps.userMenuShouldHaveText(devDefineDimensionUser.userWebsite);
     await BaseSteps.waitForMiliseconds(3000);
     await loginSteps.openSettingsAndMembersPage();
-    await settingsAndMembersSteps.clickOnUIButton(buttons.CustomDimensions);
+    await settingsAndMembersSteps.clickOnUIElement(buttons.CustomDimensions);
     await customDimensionsSteps.addCustomDimensionWithDefineType(
       devDefineDimensionUser.customDimensionName,
       devDefineDimensionUser.customDimensionDescription,
@@ -150,7 +149,7 @@ test.describe('Custom Dimensions Tests', () => {
     await loginSteps.userMenuShouldHaveText(devExtractDimensionUser.userWebsite);
     await BaseSteps.waitForMiliseconds(3000);
     await loginSteps.openSettingsAndMembersPage();
-    await settingsAndMembersSteps.clickOnUIButton(buttons.CustomDimensions);
+    await settingsAndMembersSteps.clickOnUIElement(buttons.CustomDimensions);
     await customDimensionsSteps.addCustomDimensionWithExtractType(
       devExtractDimensionUser.customDimensionName,
       devExtractDimensionUser.customDimensionDescription,
@@ -187,7 +186,7 @@ test.describe('Custom Dimensions Tests', () => {
     await loginSteps.userMenuShouldHaveText(devDefineDimensionUser.userWebsite);
     await BaseSteps.waitForMiliseconds(3000);
     await loginSteps.openSettingsAndMembersPage();
-    await settingsAndMembersSteps.clickOnUIButton(buttons.CustomDimensions);
+    await settingsAndMembersSteps.clickOnUIElement(buttons.CustomDimensions);
 
     await customDimensionsSteps.addCustomDimensionWithDefineType(
       devDefineDimensionUser.customDimensionName,

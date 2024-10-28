@@ -53,11 +53,13 @@ export class ReportsPage extends BasePage {
   }
 
   async getGroupByDimensionOptionLocator(dimensionName: string) {
-    return `//section/header//*[contains(text(), "${dimensionName}")]`;
+    return `//*[text()="${dimensionName}"]/ancestor::section`;
   }
 
-  async getOptionLocator(optionName: string) {
-    return `//div[@role="menuitemradio"]//span[contains(text(), "${optionName}")]`;
+  async getOptionLocator(optionName: string): Promise<string> {
+    // Capitalize the first letter and make all other letters lowercase
+    const formattedOptionName = `custom${optionName.charAt(0).toUpperCase()}${optionName.slice(1).toLowerCase()}`;
+    return `//div[@role="menuitemradio" and contains(@data-key, "${formattedOptionName}")]`;
   }
 
   async getDayOnDatepickerByDate(date: string) {

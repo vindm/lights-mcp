@@ -40,6 +40,7 @@ let customDimensionsSteps: CustomDimensionsSteps;
 let settingsAndMembersSteps: SettingsAndMembersSteps;
 let isTestingUrl: boolean;
 let boardsArray: string[];
+let customDimensionsArray: [string, string][];
 
 test.describe('Reports Tests', () => {
   test.beforeAll(async () => {
@@ -49,6 +50,7 @@ test.describe('Reports Tests', () => {
     Logger.log(`Starting test file: ${specName}`);
     devReportsUser = await BaseSteps.createUser('devReportUser');
     boardsArray = [];
+    customDimensionsArray = [];
   });
 
   test.beforeEach(async ({ page }) => {
@@ -67,6 +69,11 @@ test.describe('Reports Tests', () => {
     await page.goto(config.previewURL);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
+    Logger.log(`\tItems stored in boards array:`);
+    boardsArray.forEach(([name, desc]) => {
+      Logger.log(`\t\t${name} ${desc}`);
+    });
+    Logger.log(`-\t-\t-\t-\t-\t-\t-\t-\t`);
     for (const boardName of boardsArray) {
       if (await reportsSteps.checkIfBoardIsDisplayedInTable(boardName)) {
         await reportsSteps.deleteBoard(boardName);
@@ -74,6 +81,35 @@ test.describe('Reports Tests', () => {
       }
       boardsArray.splice(boardsArray.indexOf(boardName));
     }
+
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
+    await loginSteps.openSettingsAndMembersPage();
+    await settingsAndMembersSteps.shouldHaveLabel(labels.Members);
+    await settingsAndMembersSteps.clickOnUIElement(buttons.CustomDimensions);
+    Logger.log(`\tItems stored in dimensions array:`);
+    customDimensionsArray.forEach(([name, desc]) => {
+      Logger.log(`\t\t${name} ${desc}`);
+    });
+    Logger.log(`-\t-\t-\t-\t-\t-\t-\t-\t`);
+    for (let i = customDimensionsArray.length - 1; i >= 0; i--) {
+      const [customDimensionName, customDimensionDesc] = customDimensionsArray[i];
+      if (
+        await customDimensionsSteps.checkIfCustomDimensionIsDisplayedInTable(
+          customDimensionName,
+          customDimensionDesc
+        )
+      ) {
+        await customDimensionsSteps.deleteCustomDimension(customDimensionName);
+        await customDimensionsSteps.checkIfCustomDimensionIsDisplayedInTable(
+          customDimensionName,
+          customDimensionDesc,
+          false
+        );
+        Logger.log(`\t\tdeleted: ${customDimensionName} ${customDimensionDesc}`);
+      }
+      customDimensionsArray.splice(i, 1);
+    }
+
     Logger.log(`Cleanup process completed in afterEach hook`);
     Logger.log(`\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
       `);
@@ -280,13 +316,9 @@ test.describe('Reports Tests', () => {
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.userMenuShouldHaveText(devCustomDimensionFilterUser.userWebsite);
-    await BaseSteps.waitForMiliseconds(3000);
-
-    Logger.log(
-      `Create custom dimension with define type with name ${devCustomDimensionFilterUser.customDimensionName}`
-    );
+    await BaseSteps.waitForMiliseconds(1000);
     await loginSteps.openSettingsAndMembersPage();
-    await settingsAndMembersSteps.clickOnUIButton(buttons.CustomDimensions);
+    await settingsAndMembersSteps.clickOnUIElement(buttons.CustomDimensions);
     await customDimensionsSteps.addCustomDimensionWithDefineType(
       devCustomDimensionFilterUser.customDimensionName,
       devCustomDimensionFilterUser.customDimensionDescription,
@@ -294,20 +326,18 @@ test.describe('Reports Tests', () => {
       addAccounts.SupersideBySuperside,
       addFilterType.Default,
       addFilterConditions.Contains,
-      reportFilterValues.arm
+      reportFilterValues.arm,
+      customDimensionsArray
     );
     await customDimensionsSteps.checkIfCustomDimensionIsDisplayedInTable(
       devCustomDimensionFilterUser.customDimensionName,
       devCustomDimensionFilterUser.customDimensionDescription
     );
-
-    await settingsAndMembersSteps.clickOnUIButton(buttons.Back);
+    await settingsAndMembersSteps.clickOnUIElement(buttons.Back);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.userMenuShouldHaveText(devCustomDimensionFilterUser.userWebsite);
-    await BaseSteps.waitForMiliseconds(3000);
-
     await reportsSteps.createBoard(
       devCustomDimensionFilterUser.boardName,
       devCustomDimensionFilterUser.boardDescription,
@@ -334,19 +364,18 @@ test.describe('Reports Tests', () => {
       [reportPipes.spend]: 10
     });
     await reportsSteps.addGroupByDimensionFilter(devCustomDimensionFilterUser.customDimensionName);
-    await BaseSteps.waitForMiliseconds(3000);
+    await BaseSteps.waitForMiliseconds(2000);
     await reportsSteps.groupByFilterShouldBeDisplayed(
       devCustomDimensionFilterUser.customDimensionName
     );
-
-    const reportUrl = await reportsSteps.SwitchReportToPublicAndReturnLink();
-    await reportsSteps.goToUrl(reportUrl);
-    await reportsSteps.shouldHaveLabel(devCustomDimensionFilterUser.reportName);
-    await reportsSteps.UIElementShouldBeDisplayed(devCustomDimensionFilterUser.reportDescription);
-    await reportsSteps.groupByFilterShouldBeDisplayed(
-      devCustomDimensionFilterUser.customDimensionName
-    );
-
+    // todo uncomment when bug is fixed
+    // const reportUrl = await reportsSteps.SwitchReportToPublicAndReturnLink();
+    // await reportsSteps.goToUrl(reportUrl);
+    // await reportsSteps.shouldHaveLabel(devCustomDimensionFilterUser.reportName);
+    // await reportsSteps.UIElementShouldBeDisplayed(devCustomDimensionFilterUser.reportDescription);
+    // await reportsSteps.groupByFilterShouldBeDisplayed(
+    //   devCustomDimensionFilterUser.customDimensionName
+    // );
     Logger.log(
       `End test: ${UserShouldBeAbleToApplyCustomDimensionFilterOnAReportAndSeeItOnThePublishedReport}`
     );

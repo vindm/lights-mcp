@@ -1,5 +1,5 @@
 export const customDimensionNames = {
   Meta: 'Meta',
-  AiAnalyzed: 'AI Analyzed',
+  AiAnalyzedDimensions: 'AI Analyzed dimensions',
   Custom: 'Custom'
 };

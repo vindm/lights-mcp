@@ -142,23 +142,21 @@ export class ReportsSteps extends BaseSteps {
 
   async addGroupByDimensionFilter(dimensionName: string) {
     Logger.log(`Adding group by filter with name '${dimensionName}'`);
-
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
     await BaseSteps.waitForMiliseconds(300);
     await this.clickOnUIButtonByStringLocator(this.reportsPage.groupByDropdownLocator);
     await BaseSteps.waitForMiliseconds(300);
 
-    const groupByDimensionLocator = await this.reportsPage.getGroupByDimensionOptionLocator(
-      customDimensionNames.Custom
+    await this.page.click(
+      await this.reportsPage.getGroupByDimensionOptionLocator(customDimensionNames.Custom)
     );
-    await this.forceClickOnXPATHLocator(groupByDimensionLocator);
+
     await BaseSteps.waitForMiliseconds(300);
 
     await this.UIElementShouldBeDisplayed(dimensionName, false);
     await BaseSteps.waitForMiliseconds(300);
 
-    const showMoreLocator = await this.reportsPage.getOptionLocator('Show more');
-    await this.forceClickOnXPATHLocator(showMoreLocator);
+    await this.forceClickOnXPATHLocator(await this.basePage.getUiButtonLocator(buttons.ShowMore));
     await BaseSteps.waitForMiliseconds(300);
     const customDimensionFilterLocator = await this.reportsPage.getOptionLocator(dimensionName);
     await this.forceClickOnXPATHLocator(customDimensionFilterLocator);

@@ -72,6 +72,7 @@ export const buttons = {
   SignOut: 'Sign out',
   Select: 'Select',
   ShareReport: 'Share report',
+  ShowMore: 'Show more',
   SelectFilters: 'Select filters',
   SelectValue: 'Select value',
   // T

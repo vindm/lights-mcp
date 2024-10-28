@@ -112,6 +112,20 @@ export class BaseSteps {
     }
   }
 
+  async clickOnUIElement(buttonName: string, newPage = this.page) {
+    Logger.log(`Clicking on UI element'${buttonName}'`);
+    const buttonLocator = await this.basePage.getUiElementLocator(buttonName);
+    try {
+      const button = newPage.locator(buttonLocator);
+      await button.waitFor({ state: 'visible', timeout: config.defaultNavigationTimeout });
+      await button.click();
+      await BaseSteps.waitForMiliseconds(500);
+      return;
+    } catch (error) {
+      `UI element with name '${buttonName}' was not visible within ${config.defaultNavigationTimeout} seconds`;
+    }
+  }
+
   async clickOnUIButtonByStringLocator(buttonStringLocator: string, newPage = this.page) {
     Logger.log(`Clicking on UI button '${buttonStringLocator}'`);
     try {

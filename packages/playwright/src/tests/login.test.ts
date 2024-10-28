@@ -61,7 +61,7 @@ test.describe(`${specName}`, () => {
   test(`${CreateTestUsers}`, async () => {
     Logger.log(`Start test: ${CreateTestUsers}`);
     loginSteps.printPreviewURL();
-    await loginSteps.clickOnUIButton(buttons.StartAFreeAccountHere);
+    await loginSteps.clickOnUIElement(buttons.StartAFreeAccountHere);
     await signUpSteps.shouldHaveLabel(labels.SignUp);
     await signUpSteps.fillSignUpForm(
       loginUser.userEmail,
@@ -79,7 +79,7 @@ test.describe(`${specName}`, () => {
     await signUpSteps.clickOnUIButton(buttons.Create);
     await signUpSteps.signOut();
 
-    await loginSteps.clickOnUIButton(buttons.StartAFreeAccountHere);
+    await loginSteps.clickOnUIElement(buttons.StartAFreeAccountHere);
     await signUpSteps.shouldHaveLabel(labels.SignUp);
     await signUpSteps.fillSignUpForm(
       resetPasswordUser.userEmail,
@@ -108,7 +108,7 @@ test.describe(`${specName}`, () => {
     await loginSteps.clickOnSignInButton();
     await BaseSteps.waitForMiliseconds(2000);
     await loginSteps.errorShouldBeDisplayed(errors.incorrectUsernameOrPassword);
-    await loginSteps.clickOnUIButton(buttons.StartAFreeAccountHere);
+    await loginSteps.clickOnUIElement(buttons.StartAFreeAccountHere);
     await signUpSteps.shouldHaveLabel(labels.SignUp);
     await signUpSteps.fillSignUpForm(
       signUpUser.userEmail,
@@ -139,7 +139,7 @@ test.describe(`${specName}`, () => {
 
   test(`${UserShouldBeAbleToCompleteForgotPasswordFlow}`, async () => {
     Logger.log(`Start test: ${UserShouldBeAbleToCompleteForgotPasswordFlow}`);
-    await loginSteps.clickOnUIButton(buttons.ForgotPassword);
+    await loginSteps.clickOnUIElement(buttons.ForgotPassword);
     await loginSteps.shouldHaveLabel(labels.ResetPassword);
     await loginSteps.fillEmailFieldForResetPasswordFlow(resetPasswordUser.userEmail);
     await loginSteps.clickOnUIButton(buttons.ResetPassword);
@@ -164,7 +164,7 @@ test.describe(`${specName}`, () => {
 
     // Should not be able to reset password using wrong code or old password
 
-    await loginSteps.clickOnUIButton(buttons.ForgotPassword);
+    await loginSteps.clickOnUIElement(buttons.ForgotPassword);
     await loginSteps.fillEmailFieldForResetPasswordFlow(resetPasswordUser.userEmail);
     await loginSteps.clickOnUIButton(buttons.ResetPassword);
     verificationCodeForResetUser = await loginSteps.getVerificationCode(loginUser.userEmail);
