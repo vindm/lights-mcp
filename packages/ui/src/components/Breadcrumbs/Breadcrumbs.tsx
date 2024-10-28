@@ -12,7 +12,9 @@ import { classNames } from '#/packages/ui';
 
 export type BreadcrumbProps = AriaBreadcrumbProps &
   (
-    | ({ href?: LinkProps['href'] } & Omit<LinkProps, 'className' | 'id' | 'href' | 'ref'>)
+    | ({ href?: LinkProps['href'] } & Omit<LinkProps, 'className' | 'id' | 'href' | 'ref'> & {
+          target?: string;
+        })
     | ({ href?: never } & Omit<React.ComponentProps<'span'>, 'className' | 'id'>)
   ) & { chevronRight?: boolean };
 

@@ -1,6 +1,7 @@
 import { ViewColumnsIcon } from '@heroicons/react/24/outline';
 import React, { useMemo } from 'react';
 import { useAnalytics } from '#/packages/analytics';
+import { UNTITLED_REPORT } from '#/packages/content-item';
 import { ContentItem, ContentItemType } from '#/packages/content-item/types/ContentItem';
 import { classNames } from '#/packages/ui';
 import { LatestContentListItem } from '#/src/components/LatestBoards/LatestContentListItem';
@@ -37,7 +38,7 @@ export const LatestReport: React.FC<
     <LatestContentListItem
       key={id}
       id={id}
-      name={name}
+      name={name || UNTITLED_REPORT}
       description={finalDescription}
       updatedAt={updatedAt}
       createdAt={createdAt}

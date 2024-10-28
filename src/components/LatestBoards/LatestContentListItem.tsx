@@ -1,9 +1,9 @@
 import { useInView } from 'framer-motion';
 import React, { CSSProperties, useRef, useState } from 'react';
 import { useIsSSR } from 'react-aria';
-import { useAnalytics } from '#/packages/analytics';
+import { contentItemName } from '#/packages/content-item';
 import { ContentItemDescription } from '#/packages/content-item/components/ContentItemDescription';
-import { ContentItem, ContentItemType } from '#/packages/content-item/types/ContentItem';
+import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { RelativeTimeStamp, Skeleton, classNames } from '#/packages/ui';
 import styles from '#/src/components/LatestBoards/styles.module.css';
 import { NavButton, NavButtonProps } from '#/src/components/NavButton';
@@ -84,7 +84,7 @@ export const LatestContentListItem: React.FC<LatestContentListItemProps> = (prop
         }
       >
         <div className={'flex max-w-full items-center gap-2.5'}>
-          <span className={'text-sm text-black truncate'}>{name || 'Untitled'}</span>
+          <span className={'text-sm text-black truncate'}>{name}</span>
         </div>
 
         <div className='max-w-full'>

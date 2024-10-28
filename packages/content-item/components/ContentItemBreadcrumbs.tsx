@@ -6,17 +6,17 @@ import React, { useMemo } from 'react';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { findParentPath } from '#/packages/content-item/utils/orderContentItems';
-import { isFolderContentItem } from '#/packages/content-item/utils/type';
+import { contentItemName, isFolderContentItem } from '#/packages/content-item/utils/type';
 import { PUBLIC_CONTENT_SOURCE } from '#/packages/content-item/utils/utm';
 import { Breadcrumb, BreadcrumbProps, Breadcrumbs, Dropdown, DropdownMenu } from '#/packages/ui';
-import { SuperAdsIcon, SuperAdsIconSvg } from '#/packages/ui/src/icons/SuperAdsIcon';
+import { SuperAdsIcon } from '#/packages/ui/src/icons/SuperAdsIcon';
 import { Logo } from '#/src/components/Page/Logo/Logo';
 
-type ContentItemBreadcrumbType = Pick<ContentItem, 'id' | 'name' | 'isFolder'>;
+type ContentItemBreadcrumbType = Pick<ContentItem, 'id' | 'name' | 'isFolder' | 'type'>;
 
 const ContentItemBreadcrumb: React.FC<
   BreadcrumbProps & ContentItemBreadcrumbType & { disableURL?: boolean; href?: string }
-> = ({ id, name, isFolder, disableURL, href, ...rest }) => {
+> = ({ id, name, isFolder, type, disableURL, href, ...rest }) => {
   const finalHref = href || `/${isFolder ? 'board' : 'report'}/${id}`;
 
   return (
@@ -25,7 +25,7 @@ const ContentItemBreadcrumb: React.FC<
       className={disableURL ? '[&>*]:text-gray-700' : ''}
       {...rest}
     >
-      {name || 'Untitled'}
+      {contentItemName({ name, isFolder, type })}
     </Breadcrumb>
   );
 };
@@ -43,10 +43,9 @@ export const ContentItemBreadcrumbs: React.FC<{ id?: string; withLogo?: boolean 
       return path
         .map((id) => {
           const item = contentItems.find((i) => i.id === id);
+          const isFolder = isFolderContentItem(item);
 
-          return id
-            ? { id, isFolder: isFolderContentItem(item), name: item?.name || 'Untitled' }
-            : null;
+          return id ? { id, isFolder, name: item?.name } : null;
         })
         .filter((item): item is ContentItemBreadcrumbType => item !== null);
     }
@@ -109,6 +108,7 @@ export const ContentItemBreadcrumbs: React.FC<{ id?: string; withLogo?: boolean 
           {lastItem && (
             <ContentItemBreadcrumb
               key={lastItem.id}
+              type={lastItem.type}
               id={lastItem.id}
               name={lastItem.name}
               isFolder={lastItem.isFolder}
@@ -117,11 +117,12 @@ export const ContentItemBreadcrumbs: React.FC<{ id?: string; withLogo?: boolean 
           )}
         </>
       ) : (
-        foundPath?.map(({ id, name, isFolder }, idx) => (
+        foundPath?.map(({ id, name, isFolder, type }, idx) => (
           <ContentItemBreadcrumb
             key={id}
             id={id}
             name={name}
+            type={type}
             isFolder={isFolder}
             disableURL={idx === foundPath.length - 1}
           />
@@ -151,6 +152,7 @@ export const ContentItemPublicBreadcrumbs: React.FC<{
           id={parentContentItem.publicKey}
           href={parentContentItem.publicKey}
           name={parentContentItem.name}
+          type={parentContentItem.type}
           isFolder={isFolderContentItem(parentContentItem)}
         />
       ) : null}
@@ -160,6 +162,7 @@ export const ContentItemPublicBreadcrumbs: React.FC<{
           key={contentItem.publicKey}
           id={contentItem.publicKey}
           name={contentItem.name}
+          type={contentItem.type}
           isFolder={isFolderContentItem(contentItem)}
           disableURL
         />

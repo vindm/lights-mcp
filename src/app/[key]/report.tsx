@@ -79,7 +79,7 @@ export const PublicReport = (props: { params: { key: ContentItem['publicKey'] } 
             <ContentItemPublicTopBar contentItem={report} />
           </div>
         }
-        title={report?.name}
+        title={report?.name || 'Untitled report'}
         subtitle={
           report?.description ? (
             <div

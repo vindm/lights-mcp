@@ -1,6 +1,7 @@
 import { ViewColumnsIcon } from '@heroicons/react/24/outline';
 import React from 'react';
 import { useAnalytics } from '#/packages/analytics';
+import { UNTITLED_BOARD } from '#/packages/content-item';
 import { ContentItem, ContentItemType } from '#/packages/content-item/types/ContentItem';
 import { CollectionDescription } from '#/src/components/Collection/CollectionDescription';
 import { CollectionPreview } from '#/src/components/Collection/CollectionPreview';
@@ -18,7 +19,7 @@ export const LatestBoard: React.FC<
     <LatestContentListItem
       key={id}
       id={id}
-      name={name}
+      name={name || UNTITLED_BOARD}
       description={<CollectionDescription description={description} children={children} />}
       updatedAt={updatedAt}
       createdAt={createdAt}

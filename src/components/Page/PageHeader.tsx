@@ -20,7 +20,7 @@ export const PageHeader: React.FC<{
         )}
       >
         {typeof props.title === 'string' ? (
-          <PageHeaderTitle>{props.title || 'Untitled'}</PageHeaderTitle>
+          <PageHeaderTitle>{props.title}</PageHeaderTitle>
         ) : (
           props.title
         )}

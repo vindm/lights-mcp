@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import React, { useContext, useState } from 'react';
 import { useAnalytics } from '#/packages/analytics';
+import { contentItemName, isFolderContentItem } from '#/packages/content-item';
 import { ContentItemShareButton } from '#/packages/content-item/components/ContentItemShareButton';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { classNames } from '#/packages/ui';
@@ -40,7 +41,7 @@ export const CollectionReportHeader: React.FC<{
           }}
           href={publicMode ? `/${data?.publicKey}?pid=${boardId}` : `/report/${data?.id}`}
         >
-          <h3 className={'text-sm font-semibold truncate'}>{data?.name || 'Untitled'}</h3>
+          <h3 className={'text-sm font-semibold truncate'}>{contentItemName(data)}</h3>
           <span className={'absolute inset-0'} />
         </Link>
         <ReportDescription model={model} report={data} className={'flex items-center gap-1.5'} />
