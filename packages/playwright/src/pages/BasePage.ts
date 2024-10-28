@@ -78,8 +78,8 @@ export class BasePage {
     throw new Error(`Neither button locator for "${buttonName}" became visible within timeout`);
   }
 
-  async selectAdAccountCheckboxLocator(adAccount: string) {
-    return `//span[text()='${adAccount}']/ancestor::div[@role="menuitemcheckbox"]`;
+  async selectAdAccountCheckboxLocator(categoryName: string, adAccount: string) {
+    return `//span[text()="${categoryName}"]/ancestor::section[@role="group"]//span[text()="${adAccount}"]/ancestor::div[@role="menuitemradio"]`;
   }
 
   async getUiElementLocator(elementText: string) {

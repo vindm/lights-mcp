@@ -220,9 +220,9 @@ export class ReportsSteps extends BaseSteps {
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
   }
 
-  async selectAdAccountForReport(accountName: string) {
+  async selectAdAccountForReport(categoryName: string, accountName: string) {
     Logger.log(`Selecting ad account '${accountName}'`);
-    await this.selectAdAccount(accountName);
+    await this.selectAdAccount(categoryName, accountName);
   }
 
   async SwitchReportToPublicAndReturnLink(): Promise<string> {
