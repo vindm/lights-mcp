@@ -16,6 +16,12 @@ export const DimensionsListItemChannels: React.FC<{
     new Set(adAccountIds.map((id) => adAccounts?.find((acc) => acc.id === id)).filter(Boolean))
   ) as AdsAccount[];
 
+  console.log({
+    adAccountIds,
+    adAccounts,
+    selectedAdAccounts
+  });
+
   return (
     <div className={'flex gap-2'}>
       {selectedAdAccounts.map((adAccount) => {

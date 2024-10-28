@@ -40,7 +40,7 @@ export const DimensionValueRuleFilters = forwardRef<
     value,
     onChange: useCallback(
       async (filter) => {
-        await onChange({ ...filter, adsAccountIds: adsAccountsIds });
+        await onChange({ ...filter, adAccountIds: adsAccountsIds });
         setIsOpen(false);
       },
       [onChange, adsAccountsIds]

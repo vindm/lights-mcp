@@ -9,7 +9,7 @@ import { RemoveFieldButton } from '../RemoveFieldButton';
 export const DimensionValueRule = (props) => {
   const { name, index, control, watch, remove, setValue, required, resetField } = props;
 
-  const watchAdAccounts = watch(`${name}.adsAccountIds`);
+  const watchAdAccounts = watch(`${name}.adAccountIds`);
 
   return (
     <div
@@ -23,7 +23,7 @@ export const DimensionValueRule = (props) => {
       <div className={'flex flex-1 group/rule relative items-start -my-[3px]'}>
         <div className={'flex flex-1 flex-col sm:flex-row items-start'}>
           <Controller
-            name={`${name}.adsAccountIds`}
+            name={`${name}.adAccountIds`}
             control={control}
             rules={{ required: true }}
             render={({ field }) => (
