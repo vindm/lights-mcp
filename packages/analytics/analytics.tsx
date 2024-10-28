@@ -81,6 +81,10 @@ export const AnalyticsProvider = ({ children, writeKey }: Props) => {
       } catch (e: any) {
         if (e?.message === 'Auth UserPool not configured.' && writeKey === NO_KEY) {
           return;
+        } else if (e?.message === 'User needs to be authenticated to call this API.') {
+          console.log('Not authenticated');
+
+          return;
         } else {
           console.error(e);
         }
