@@ -1,5 +1,5 @@
 import fs from 'fs';
-import { Page, expect } from '@playwright/test';
+import { Locator, Page, expect } from '@playwright/test';
 import axios from 'axios';
 import { PNG } from 'pngjs';
 import sharp from 'sharp';
@@ -111,33 +111,44 @@ export class ReportsSteps extends BaseSteps {
 
   async deleteBoard(reportName: string) {
     Logger.log(`Deleting board with name '${reportName}'`);
-    await this.deleteItemInSidebar(reportName);
+    await this.deleteItemInSidebarByName(reportName);
   }
 
   async deleteReport(reportName: string) {
     Logger.log(`Deleting report with name '${reportName}'`);
-    await this.deleteItemInSidebar(reportName);
+    await this.deleteItemInSidebarByName(reportName);
   }
 
-  async deleteItemInSidebar(itemName: string) {
+  async deleteItemInSidebarByName(itemName: string) {
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     const itemInTable = this.page.locator(
       await this.reportsPage.getReport_Board_InTableLocatorByName(itemName)
     );
-    await itemInTable.hover();
+    await this.deleteItemInSidebarByLocator(itemInTable);
+    await itemInTable.waitFor({ state: 'hidden', timeout: config.defaultActionTimeout });
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
+  }
+
+  async deleteItemInSidebarByLocator(locator: Locator) {
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
+    await locator.hover();
     await BaseSteps.waitForMiliseconds(2000);
-    await itemInTable.click();
+    await locator.click();
     await BaseSteps.waitForMiliseconds(2000);
-    const actionButtonForItemInTable = itemInTable.locator(
-      this.reportsPage.boardActionButtonLocator
-    );
+    const actionButtonForItemInTable = locator.locator(this.reportsPage.boardActionButtonLocator);
     await actionButtonForItemInTable.click();
     await BaseSteps.waitForMiliseconds(2000);
     await this.clickOnUIButton(buttons.Delete);
     await BaseSteps.waitForMiliseconds(2000);
     await this.clickOnUIButton(buttons.Delete);
-    await itemInTable.waitFor({ state: 'hidden', timeout: config.defaultActionTimeout });
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
+  }
+
+  async getArrayOfUntitledBoards(): Promise<Locator[]> {
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
+    const locatorString = this.reportsPage.untitledBoardLocator;
+    const elements = await this.page.locator(locatorString).all();
+    return elements;
   }
 
   async addGroupByDimensionFilter(dimensionName: string) {

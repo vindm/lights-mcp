@@ -31,6 +31,7 @@ export class ReportsPage extends BasePage {
   public createSubboardbuttonLocator = '[data-testid="create-subboard-in-board"]';
   public createBoardGlobally = '[data-testid="create-board-global"]';
   public modalLabelName = '[data-testid="label"]';
+  public untitledBoardLocator = '[aria-label="Untitled board"]';
 
   // dynamic locators
 
@@ -69,7 +70,6 @@ export class ReportsPage extends BasePage {
 
   async getReport_Board_InTableLocatorByName(name: string) {
     return `${this.pageSidebarLocator} [role="row"][aria-label="${name}"]`;
-    //return `(//span[text()="${name}"]/ancestor::div[@aria-label="${name}"])[last()]`;
   }
 
   async getGroupByFilterLocatorByValue(dimensionName: string) {

@@ -26,6 +26,7 @@ export class CustomDimensionsSteps extends BaseSteps {
     dimensionName: string,
     dimensionDescription: string,
     dimensionValue: string,
+    adAccountCategory: string,
     adAccount: string,
     dimensionFilterType: string,
     dimensionFilterCondition: string,
@@ -38,6 +39,7 @@ export class CustomDimensionsSteps extends BaseSteps {
         \tdescription '${dimensionDescription}'
         \tdimension type 'Define'
         \tvalue '${dimensionValue}'
+        \tad account category '${adAccountCategory}'
         \tadAccount '${adAccount}'
         \tfilter type '${dimensionFilterType}'
         \tfilter condition '${dimensionFilterCondition}'
@@ -72,7 +74,7 @@ export class CustomDimensionsSteps extends BaseSteps {
 
     // Select ad account
 
-    await this.selectAdAccount(adAccount);
+    await this.selectAdAccount(adAccountCategory, adAccount);
 
     // Select filter
 
@@ -118,6 +120,7 @@ export class CustomDimensionsSteps extends BaseSteps {
     dimensionName: string,
     dimensionDescription: string,
     dimensionValue: string,
+    adAccountCategory: string,
     adAccount: string,
     dimensionFilterType: string,
     dimensionFilterCondition: string,
@@ -129,6 +132,7 @@ export class CustomDimensionsSteps extends BaseSteps {
       \tdescription '${dimensionDescription}'
       \tdimension type 'Extract'
       \tExtractor value '${dimensionValue}'
+      \tad account category '${adAccountCategory}'
       \tadAccount '${adAccount}'
       \tfilter type '${dimensionFilterType}'
       \tfilter condition '${dimensionFilterCondition}'
@@ -155,7 +159,7 @@ export class CustomDimensionsSteps extends BaseSteps {
 
     // Select ad account
 
-    await this.selectAdAccount(adAccount);
+    await this.selectAdAccount(adAccountCategory, adAccount);
 
     // Select filter
 
@@ -275,6 +279,7 @@ export class CustomDimensionsSteps extends BaseSteps {
     duolicatedDimensionName: string,
     dimensionDescription: string,
     dimensionValue: string,
+    adAccountCategory: string,
     adAccount: string,
     dimensionFilterType: string,
     dimensionFilterCondition: string,
@@ -288,6 +293,7 @@ export class CustomDimensionsSteps extends BaseSteps {
       \tdescription '${dimensionDescription}'
       \tdimension type 'Define'
       \tvalue '${dimensionValue}'
+      \tad account category '${adAccountCategory}'
       \tadAccount '${adAccount}'
       \tfilter type '${dimensionFilterType}'
       \tfilter condition '${dimensionFilterCondition}'
@@ -308,6 +314,7 @@ export class CustomDimensionsSteps extends BaseSteps {
       duolicatedDimensionName,
       dimensionDescription,
       dimensionValue,
+      adAccountCategory,
       adAccount,
       dimensionFilterType,
       dimensionFilterCondition,

@@ -79,12 +79,31 @@ test.describe('Reports Tests', () => {
       Logger.log(`\t\t${name} ${desc}`);
     });
     Logger.log(`-\t-\t-\t-\t-\t-\t-\t-\t`);
+    for (let i = boardsArray.length - 1; i >= 0; i--) {
+      const boardName = boardsArray[i];
+      if (await reportsSteps.checkIfBoardIsDisplayedInTable(boardName)) {
+        await reportsSteps.deleteBoard(boardName);
+        await reportsSteps.checkNotificationIsDisplayedAndCloseIt(`Board ${boardName} deleted`);
+        customDimensionsArray.splice(i, 1);
+      }
+    }
+
     for (const boardName of boardsArray) {
       if (await reportsSteps.checkIfBoardIsDisplayedInTable(boardName)) {
         await reportsSteps.deleteBoard(boardName);
         await reportsSteps.checkNotificationIsDisplayedAndCloseIt(`Board ${boardName} deleted`);
       }
       boardsArray.splice(boardsArray.indexOf(boardName));
+    }
+
+    const untitledBoardsArray = await reportsSteps.getArrayOfUntitledBoards();
+    Logger.log(`\tItems stored in untitled array: ${untitledBoardsArray.length}`);
+    Logger.log(`-\t-\t-\t-\t-\t-\t-\t-\t`);
+    for (let i = untitledBoardsArray.length - 1; i >= 0; i--) {
+      const untitledBoard = untitledBoardsArray[i];
+      await reportsSteps.deleteItemInSidebarByLocator(untitledBoard);
+      await reportsSteps.checkNotificationIsDisplayedAndCloseIt(`Board  deleted`);
+      customDimensionsArray.splice(i, 1);
     }
 
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
@@ -222,9 +241,6 @@ test.describe('Reports Tests', () => {
       devReportsPublishUser.userEmail,
       devReportsPublishUser.userPassword
     );
-
-    //TODO: modify the board creation so it will be added to the boardsArray
-    // even if it doesn't have boardName
     await loginSteps.clickOnSignInButton();
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
@@ -235,16 +251,12 @@ test.describe('Reports Tests', () => {
     await BaseSteps.waitForMiliseconds(300);
     await reportsSteps.clickOnUIButtonByStringLocator(reportsPage.createBoardGlobally);
     await BaseSteps.waitForMiliseconds(300);
-    await reportsSteps.itemShouldBeDisplayedInTable(labels.Untitled);
+    await reportsSteps.itemShouldBeDisplayedInTable(labels.UntitledBoard);
     await BaseSteps.waitForMiliseconds(300);
-    Logger.log(`${labels.Untitled} board successfully created`);
-
     await reportsSteps.UIElementShouldBeDisplayed(messages.ThereNothingYet);
     await reportsSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await reportsSteps.clickOnUIButton(buttons.CreateReport);
     await BaseSteps.waitForMiliseconds(300);
-    Logger.log(`${labels.Untitled} report successfully created`);
-
     await reportsSteps.selectAdAccountForReport(
       addAccounts.CategoryTikTok,
       addAccounts.SupersideCom
@@ -390,6 +402,7 @@ test.describe('Reports Tests', () => {
       devCustomDimensionFilterUser.customDimensionName,
       devCustomDimensionFilterUser.customDimensionDescription,
       customDimensionValues.defineValue,
+      addAccounts.CategoryMeta,
       addAccounts.SupersideBySuperside,
       addFilterType.Default,
       addFilterConditions.Contains,
