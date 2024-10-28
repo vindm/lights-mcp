@@ -68,6 +68,7 @@ export class ReportsPage extends BasePage {
 
   async getReport_Board_InTableLocatorByName(name: string) {
     return `${this.pageSidebarLocator} [role="row"][aria-label="${name}"]`;
+    //return `(//span[text()="${name}"]/ancestor::div[@aria-label="${name}"])[last()]`;
   }
 
   async getGroupByFilterLocatorByValue(dimensionName: string) {

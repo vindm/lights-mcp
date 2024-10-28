@@ -223,6 +223,8 @@ test.describe('Reports Tests', () => {
       devReportsPublishUser.userPassword
     );
 
+    //TODO: modify the board creation so it will be added to the boardsArray
+    // even if it doesn't have boardName
     await loginSteps.clickOnSignInButton();
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
@@ -248,6 +250,20 @@ test.describe('Reports Tests', () => {
       addAccounts.SupersideCom
     );
     await reportsSteps.selectAddAccountDropdownShouldHaveValue(addAccounts.SupersideCom);
+    await reportsSteps.selectAdAccountForReport(
+      addAccounts.CategoryMeta,
+      addAccounts.SupersideBySuperside
+    );
+    await reportsSteps.selectAddAccountDropdownShouldHaveValue(addAccounts.SupersideBySuperside);
+    await reportsSteps.selectDateRange(
+      dateRange.Sunday_July_14_2024,
+      dateRange.Saturday_July_20_2024
+    );
+    await reportsSteps.verifyPipesCount({
+      [reportPipes.reach]: 10,
+      [reportPipes.clicks]: 10,
+      [reportPipes.spend]: 10
+    });
 
     Logger.log(`End test: ${UserShouldBeAbleToCreateUntitledReportAndChangeAdAccount}`);
   });
