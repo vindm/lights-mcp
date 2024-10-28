@@ -1,6 +1,7 @@
 import { ChevronDownIcon } from '@heroicons/react/20/solid';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Header, Section } from 'react-aria-components';
+import { Tooltip } from '#/packages/ui';
 import { ShowMoreMenuItem } from '#/packages/ui/src/components/Menu/ShowMoreMenuItem';
 import { MenuButtonItem, MenuItem } from './MenuItem';
 import { MenuSeparator, MenuSeparatorPlaceholder } from './MenuSeparator';
@@ -39,7 +40,8 @@ export type MenuSectionHeaderProps = {
 };
 
 export const MenuSectionHeader: React.FC<MenuSectionHeaderProps> = (props) => {
-  const { group, headers, itemsCount, actions, expanded, onExpanded, className } = props;
+  const { group, headers, itemsCount, actions, expanded, onExpanded, className, selectedItems } =
+    props;
 
   const finalHeader =
     headers && typeof group === 'string' ? (
@@ -47,9 +49,26 @@ export const MenuSectionHeader: React.FC<MenuSectionHeaderProps> = (props) => {
     ) : (
       <div className={'flex items-center gap-x-2'}>
         {group}
-        {expanded ? null : (
-          <span className={'text-gray-400 text-[10px] font-normal'}>{itemsCount}</span>
-        )}
+        {!expanded && itemsCount > 0 ? (
+          <div className={'flex justify-center items-center p-2'}>
+            <span className={'text-gray-400 text-[10px] font-normal'}>{itemsCount}</span>
+          </div>
+        ) : null}
+        {!expanded && selectedItems?.length ? (
+          <div
+            data-tooltip-id={`${group}-tooltip`}
+            className={'w-1 h-1 bg-gray-200 flex justify-center items-center p-2 rounded-full'}
+          >
+            <span className={'text-black text-[10px] font-normal'}>{selectedItems.length}</span>
+          </div>
+        ) : null}
+        {!expanded && selectedItems?.length ? (
+          <Tooltip
+            id={`${group}-tooltip`}
+            positionStrategy={'fixed'}
+            content={`${selectedItems.length} selected: ${selectedItems.map((item) => item.label).join(', ')}`}
+          />
+        ) : null}
       </div>
     );
 
@@ -97,6 +116,7 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
     header,
     items,
     hiddenKeys = [],
+    selectedKeys,
     selectionMode,
     withCheckMark = false,
     size,
@@ -124,6 +144,16 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
   const limitable = !hiddenKeys?.length && hidden > 1 && collapsible;
   const limited = limit > -1 && limitable;
 
+  const visibleItems = items.slice(0, limited ? limit : Infinity);
+  const selectedItems = selectedKeys
+    ?.map((key) => items.find((item) => item.id === key))
+    .filter(Boolean);
+
+  const selectedHiddenItems = selectedKeys
+    ?.filter((key) => visibleItems.every((item) => item.id !== key))
+    .map((key) => items.find((item) => item.id === key))
+    .filter(Boolean);
+
   useEffect(() => {
     if (collapsible && !expanded) {
       setLimit(truncate);
@@ -146,43 +176,44 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
           group={header}
           // itemsCount={items.filter((item) => item !== MenuSeparatorPlaceholder).length}
           expanded={expanded}
+          selectedItems={selectedItems}
           onExpanded={collapsible ? () => setExpanded(index) : undefined}
         />
       ) : null}
-      {items
-        .slice(0, limited ? limit : Infinity)
-        .map((item, i) =>
-          item === MenuSeparatorPlaceholder ? (
-            <MenuSeparator key={i} />
-          ) : item.onClick || item.to ? (
-            <MenuButtonItem
-              size={size}
-              key={item.id}
-              item={item}
-              className={'mb-px'}
-              hidden={
-                (collapsible && !expanded) || Array.from(hiddenKeys).includes(item.id as MenuKey)
-              }
-            />
-          ) : (
-            <MenuItem
-              key={item.id}
-              item={item}
-              size={size}
-              className={'mb-px'}
-              hidden={
-                (collapsible && !expanded) || Array.from(hiddenKeys).includes(item.id as MenuKey)
-              }
-              selectionMode={selectionMode}
-              withCheckMark={withCheckMark || multiple}
-            />
-          )
-        )}
+      {visibleItems.map((item, i) =>
+        item === MenuSeparatorPlaceholder ? (
+          <MenuSeparator key={i} />
+        ) : item.onClick || item.to ? (
+          <MenuButtonItem
+            size={size}
+            key={item.id}
+            item={item}
+            className={'mb-px'}
+            hidden={
+              (collapsible && !expanded) || Array.from(hiddenKeys).includes(item.id as MenuKey)
+            }
+          />
+        ) : (
+          <MenuItem
+            key={item.id}
+            item={item}
+            size={size}
+            className={'mb-px'}
+            hidden={
+              (collapsible && !expanded) || Array.from(hiddenKeys).includes(item.id as MenuKey)
+            }
+            selectionMode={selectionMode}
+            withCheckMark={withCheckMark || multiple}
+          />
+        )
+      )}
       {limitable && truncate > -1 && (!collapsible || expanded) ? (
         <ShowMoreMenuItem
           key={`${header}-more`}
+          groupId={header}
           limit={limit}
           total={items.length}
+          selectedItems={selectedHiddenItems}
           onClick={() => setLimit((prev) => (prev === truncate ? -1 : truncate))}
         />
       ) : null}

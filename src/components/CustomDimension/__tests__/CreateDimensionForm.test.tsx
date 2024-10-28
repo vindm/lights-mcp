@@ -382,7 +382,7 @@ describe('CreateDimensionForm', () => {
             groupName: 'Test group name',
             rules: [
               {
-                adsAccountIds: ['76f447be-fa93-499e-adfe-7d7760fe708a'],
+                adAccountIds: ['76f447be-fa93-499e-adfe-7d7760fe708a'],
                 conditions: [
                   { operator: 'EQUALS', propertyName: 'adName', value: 'Test filter 1' }
                 ],
@@ -470,7 +470,7 @@ describe('CreateDimensionForm', () => {
           {
             expression: "SPLIT_PART(#adName,'-',4)",
             rule: {
-              adsAccountIds: ['76f447be-fa93-499e-adfe-7d7760fe708a'],
+              adAccountIds: ['76f447be-fa93-499e-adfe-7d7760fe708a'],
               conditions: [{ operator: 'EQUALS', propertyName: 'adName', value: 'Test filter 1' }],
               operator: 'AND'
             }

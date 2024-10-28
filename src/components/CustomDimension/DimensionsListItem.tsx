@@ -44,8 +44,11 @@ export const CustomDimensionsListItem: React.FC<{
 
   const adAccountIds =
     item.breakdownType === CustomDimensionType.GROUP_EXPRESSION
-      ? item.expressions.map((v) => v.rules.map((rule) => rule.adAccountId)).flat()
-      : item.expressions.map((v) => v.rule.adAccountId);
+      ? item.expressions
+          .map((v) => v.rules.map((rule) => rule.adAccountIds))
+          .flat(2)
+          .filter(Boolean)
+      : item.expressions.map((v) => v.rule.adAccountIds).filter(Boolean);
 
   return (
     <div className={'flex flex-1 border rounded overflow-hidden group'}>
@@ -138,8 +141,10 @@ export const CustomDimensionsListItem: React.FC<{
 
               const adAccountIds =
                 item.breakdownType === CustomDimensionType.GROUP_EXPRESSION
-                  ? (expression as DimensionFilterExpression).rules.map((rule) => rule.adAccountId)
-                  : [(expression as DimensionSqlExpression).rule.adAccountId];
+                  ? (expression as DimensionFilterExpression).rules
+                      .map((rule) => rule.adAccountIds)
+                      .flat()
+                  : [(expression as DimensionSqlExpression).rule.adAccountIds];
 
               const filters: DimensionRuleSpec[] =
                 item.breakdownType === CustomDimensionType.GROUP_EXPRESSION
