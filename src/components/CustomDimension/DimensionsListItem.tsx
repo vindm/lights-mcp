@@ -141,8 +141,10 @@ export const CustomDimensionsListItem: React.FC<{
 
               const adAccountIds =
                 item.breakdownType === CustomDimensionType.GROUP_EXPRESSION
-                  ? (expression as DimensionFilterExpression).rules.map((rule) => rule.adAccountId)
-                  : [(expression as DimensionSqlExpression).rule.adAccountId];
+                  ? (expression as DimensionFilterExpression).rules
+                      .map((rule) => rule.adAccountIds)
+                      .flat()
+                  : [(expression as DimensionSqlExpression).rule.adAccountIds];
 
               const filters: DimensionRuleSpec[] =
                 item.breakdownType === CustomDimensionType.GROUP_EXPRESSION

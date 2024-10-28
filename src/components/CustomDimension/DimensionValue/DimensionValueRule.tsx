@@ -15,13 +15,13 @@ export const DimensionValueRule = (props) => {
     <div
       data-testid='dimension-value-rule'
       className={classNames(
-        'flex group/rule relative items-start',
+        'flex group/rule relative items-start truncate',
         'border-b border-gray-100 py-0.5',
         index === 0 ? 'border-t' : ''
       )}
     >
-      <div className={'flex flex-1 group/rule relative items-start -my-[3px]'}>
-        <div className={'flex flex-1 flex-col sm:flex-row items-start'}>
+      <div className={'flex flex-1 group/rule relative items-start -my-[3px] truncate'}>
+        <div className={'flex flex-1 flex-col sm:flex-row items-start truncate'}>
           <Controller
             name={`${name}.adAccountIds`}
             control={control}
