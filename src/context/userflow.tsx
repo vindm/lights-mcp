@@ -6,8 +6,11 @@ import { useUserQuery } from '#/src/queries/useUserQuery';
 
 const USERFLOW_TOKEN = process.env.NEXT_PUBLIC_USERFLOW_TOKEN;
 
-export const UserflowProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const { data: userInfo } = useUserQuery();
+export const UserflowProvider: React.FC<{
+  children: ReactNode;
+  enabled: boolean;
+}> = ({ children, enabled }) => {
+  const { data: userInfo } = useUserQuery({ enabled });
 
   useEffect(() => {
     if (USERFLOW_TOKEN && userInfo?.user.id) {

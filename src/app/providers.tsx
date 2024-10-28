@@ -60,7 +60,7 @@ export default function Providers(props: {
       <QueryClientProvider client={queryClient}>
         <SessionProvider session={session}>
           <AnalyticsProvider writeKey={process.env.NEXT_PUBLIC_SEGMENT_WRITE_KEY}>
-            <UserflowProvider>
+            <UserflowProvider enabled={Boolean(session?.workspaceId)}>
               <ToastifyProvider>
                 <ReportMenuProvider>{children}</ReportMenuProvider>
               </ToastifyProvider>
