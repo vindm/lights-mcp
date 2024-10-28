@@ -5,6 +5,7 @@ import React, { ChangeEvent, useCallback, useEffect, useRef, useState, useTransi
 import { useAnalytics } from '#/packages/analytics';
 import { useUpdateContentItemNameMutation } from '#/packages/content-item/queries/useContentItemMutation';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
+import { contentItemName, isFolderContentItem } from '../utils';
 
 export const ContentItemNameInput: React.FC<{
   contentItem?: ContentItem;
@@ -70,7 +71,7 @@ export const ContentItemNameInput: React.FC<{
   }, [contentItem?.name]);
 
   useEffect(() => {
-    document.title = [contentItem?.name || 'Untitled', 'SuperAds'].filter(Boolean).join(' | ');
+    document.title = [contentItemName(contentItem), 'SuperAds'].filter(Boolean).join(' | ');
   }, [contentItem?.name]);
 
   return (
@@ -81,7 +82,7 @@ export const ContentItemNameInput: React.FC<{
       style={{ outline: 'none', boxShadow: 'none' }}
       value={value}
       ref={inputRef}
-      placeholder={contentItem?.name == '' ? 'Untitled' : undefined}
+      placeholder={contentItem?.name == '' ? contentItemName(contentItem) : undefined}
       onChange={handleChange}
     />
   );

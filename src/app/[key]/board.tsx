@@ -83,7 +83,7 @@ export const PublicBoard = (props: {
             <ContentItemPublicTopBar contentItem={board} />
           </div>
         }
-        title={board?.name}
+        title={board?.name || 'Untitled board'}
         subtitle={
           <CollectionDescription
             description={board?.description}

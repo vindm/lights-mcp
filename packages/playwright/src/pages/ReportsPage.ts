@@ -8,8 +8,9 @@ export class ReportsPage extends BasePage {
   }
 
   // locators
-  public report_board_NameInputFieldLocator = 'input[placeholder="Untitled"]';
+  public report_board_NameInputFieldLocator = 'input[placeholder="Untitled board"]';
   public report_board_DescriptionInputFieldLocator = 'div[placeholder="Add description..."]';
+  public report_report_NameInputFieldLocator = 'input[placeholder="Untitled report"]';
   public publishedReportURLLocator = '//h4/../button/span/..';
   public datepickerDropdownLocator = '[data-testid="date-picker-dropdown"]';
   public groupByDropdownLocator = '[data-testid="select-breakdown-dropdown"]';

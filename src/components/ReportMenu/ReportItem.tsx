@@ -2,6 +2,7 @@ import { ChevronRightIcon } from '@heroicons/react/20/solid';
 import Link from 'next/link';
 import React, { useContext, useState } from 'react';
 import { GridListItem } from 'react-aria-components';
+import { contentItemName } from '#/packages/content-item';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { Button, Spinner, classNames } from '#/packages/ui';
 import { ChartType } from '#/src/types/ChartType';
@@ -34,7 +35,7 @@ export const ReportItem: React.FC<
   minHeightFolderBackground,
   ...rest
 }) => {
-  const value = name || 'Untitled';
+  const value = contentItemName({ name, isFolder });
   const url = `/${isFolder ? `board` : `report`}/${id}`;
   const { isActive, gridListItemRef } = useScrollToContentItem({ id });
   const { setSidebarOpen } = useContext(LayoutContext);

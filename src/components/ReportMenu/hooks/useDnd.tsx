@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useDragAndDrop } from 'react-aria-components';
 import { ContentItem } from '#/packages/content-item';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
-import { isFolderContentItem } from '#/packages/content-item/utils/type';
+import { contentItemName, isFolderContentItem } from '#/packages/content-item/utils/type';
 import { ChartType } from '#/src/types/ChartType';
 import { useDragToFolder } from './useDragToFolder';
 import { useOnReorder } from './useOnReorder';
@@ -22,7 +22,7 @@ export const useDnd = ({ openedFolders }: { openedFolders: Record<string, boolea
       [...keys].map((key) => {
         const item = contentItemsMap.get(key.toString());
         return {
-          'sidebar/plain': item?.name || 'Untitled',
+          'sidebar/plain': contentItemName(item),
           'sidebar/selectedVisualization': item?.specs?.config?.selectedVisualization || '',
           'sidebar/type': item?.type || '',
           'sidebar/children':

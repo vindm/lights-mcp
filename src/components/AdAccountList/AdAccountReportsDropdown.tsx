@@ -6,7 +6,11 @@ import { useAnalytics } from '#/packages/analytics';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { useCreateContentItems } from '#/packages/content-item/hooks/useCreateContentItems';
 import { ContentItem, ContentItemType } from '#/packages/content-item/types/ContentItem';
-import { isFolderContentItem, isRootContentItem } from '#/packages/content-item/utils/type';
+import {
+  contentItemName,
+  isFolderContentItem,
+  isRootContentItem
+} from '#/packages/content-item/utils/type';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Dropdown, DropdownMenu, IMenuItemsGroup, Skeleton, pluralize } from '#/packages/ui';
 import { LineChartIcon } from '#/packages/ui/src/icons/LineChartIcon';
@@ -40,7 +44,7 @@ const AdAccountReportsDropdownMenu: React.FC<{
                 header: '',
                 items: (accountReports || []).map((rep) => ({
                   value: rep.id,
-                  label: rep.name || 'Untitled',
+                  label: contentItemName(rep),
                   buttonProps: { size: 'md' },
                   icon: <LineChartIcon className='w-3' />,
                   onClick: () => {
