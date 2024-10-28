@@ -34,7 +34,7 @@ export const DimensionForm: React.FC<DimensionFormProps> = (props) => {
   const defaultSqlExpression = {
     expression: '',
     rule: {
-      adsAccountIds: [workspace?.adsAccount?.[0]?.id].filter(Boolean)
+      adAccountIds: [workspace?.adsAccount?.[0]?.id].filter(Boolean)
     }
   } as DimensionSqlExpression;
 
@@ -42,7 +42,7 @@ export const DimensionForm: React.FC<DimensionFormProps> = (props) => {
     groupName: '',
     rules: [
       {
-        adsAccountIds: [workspace?.adsAccount?.[0]?.id].filter(Boolean)
+        adAccountIds: [workspace?.adsAccount?.[0]?.id].filter(Boolean)
       }
     ]
   } as DimensionFilterExpression;

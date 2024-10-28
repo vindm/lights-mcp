@@ -82,6 +82,9 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
           {
             'bg-neutral-400 opacity-50': Boolean(disabled)
           },
+          {
+            'bg-neutral-200 bg-opacity-50 text-black': Boolean(disabled) && color === 'default'
+          },
           { truncate },
           inputClassName
         )}

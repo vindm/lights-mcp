@@ -42,7 +42,7 @@ const mockDimension: CustomDimension = {
       groupName: 'Group 1',
       rules: [
         {
-          adsAccountIds: ['76f447be-fa93-499e-adfe-7d7760fe708a'],
+          adAccountIds: ['76f447be-fa93-499e-adfe-7d7760fe708a'],
           conditions: [{ operator: 'EQUALS', propertyName: 'adName', value: 'Test filter' }],
           operator: LOGICAL_OPERATOR.AND
         }
