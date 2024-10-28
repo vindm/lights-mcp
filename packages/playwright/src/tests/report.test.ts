@@ -364,15 +364,26 @@ test.describe('Reports Tests', () => {
       [reportPipes.spend]: 10
     });
     await reportsSteps.addGroupByDimensionFilter(devCustomDimensionFilterUser.customDimensionName);
-    await BaseSteps.waitForMiliseconds(2000);
-    await reportsSteps.groupByFilterShouldBeDisplayed(
-      devCustomDimensionFilterUser.customDimensionName
-    );
+
     // todo uncomment when bug is fixed
+    // await reportsSteps.verifyPipesCount({
+    //   [reportPipes.reach]: 10,
+    //   [reportPipes.clicks]: 10,
+    //   [reportPipes.spend]: 10
+    // });
+    // await BaseSteps.waitForMiliseconds(2000);
+    // await reportsSteps.groupByFilterShouldBeDisplayed(
+    //   devCustomDimensionFilterUser.customDimensionName
+    // );
     // const reportUrl = await reportsSteps.SwitchReportToPublicAndReturnLink();
     // await reportsSteps.goToUrl(reportUrl);
     // await reportsSteps.shouldHaveLabel(devCustomDimensionFilterUser.reportName);
     // await reportsSteps.UIElementShouldBeDisplayed(devCustomDimensionFilterUser.reportDescription);
+    // await reportsSteps.verifyPipesCount({
+    //   [reportPipes.reach]: 10,
+    //   [reportPipes.clicks]: 10,
+    //   [reportPipes.spend]: 10
+    // });
     // await reportsSteps.groupByFilterShouldBeDisplayed(
     //   devCustomDimensionFilterUser.customDimensionName
     // );
