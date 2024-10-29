@@ -72,6 +72,8 @@ export const Collection: React.FC<{
           items={items as ContentItem['id'][]}
           getItemData={getItemData}
           forceShowPublicStatus={forceShowPublicStatus}
+          publicMode={publicMode}
+          boardId={id}
         />
       )}
     </div>

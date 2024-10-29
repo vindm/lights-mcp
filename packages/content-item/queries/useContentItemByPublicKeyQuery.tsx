@@ -6,17 +6,17 @@ import type {
 } from '#/packages/content-item/types/ContentItem';
 import httpClient from '#/src/api/backendHttpClient';
 
-export type ContentItemByPublicKeyQueryKey = [string, ContentItemPublicKey | undefined];
+export type ContentItemByPublicKeyQueryKey = [string, ContentItemPublicKey | undefined | null];
 
 export const getContentItemByPublicKeyQueryKey = (
-  id?: ContentItemPublicKey
+  id?: ContentItemPublicKey | null
 ): ContentItemByPublicKeyQueryKey => ['contentItemByKey', id];
 
-export const getContentItemByPublicKeyQueryUrl = (id?: ContentItemPublicKey) =>
+export const getContentItemByPublicKeyQueryUrl = (id?: ContentItemPublicKey | null) =>
   `/content-item/public-key/${id}`;
 
 export const useContentItemByPublicKeyQuery = (
-  key?: ContentItemPublicKey,
+  key?: ContentItemPublicKey | null,
   publicMode = true
 ): UseQueryResult<ContentItemByPublicKey> => {
   return useQuery<

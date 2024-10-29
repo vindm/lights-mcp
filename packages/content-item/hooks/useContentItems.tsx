@@ -20,7 +20,7 @@ export const useContentItems = (props?: { enabled?: boolean }) => {
     isLoading: isContentItemsLoading,
     isSuccess: isContentItemsLoaded
   } = useContentItemsQuery(workspaceId || '', {
-    enabled
+    enabled: enabled !== false && Boolean(workspaceId)
   });
 
   const loadedItems = useMemo<ContentItem[]>(() => {

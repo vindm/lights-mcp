@@ -11,10 +11,11 @@ import { ChartType } from '#/src/types/ChartType';
 export const ReportPreview: React.FC<{
   id: ContentItem['id'];
   height?: number;
+  publicMode: boolean;
   model: AdBreakdownModel;
   selectedVisualization?: ChartType;
 }> = (props) => {
-  const { id, model, height = 68.636, selectedVisualization, size } = props;
+  const { id, model, height = 68.636, selectedVisualization, size, publicMode } = props;
   const [selectedColumns] = useSelectedColumns({ model });
 
   return (
@@ -41,7 +42,7 @@ export const ReportPreview: React.FC<{
             // isDataEmpty={isEmpty}
             // disabled={disabled}
             // isStatic={isStatic}
-            // publicMode={publicMode}
+            publicMode={publicMode}
             selectedColumns={selectedColumns}
           />
         )}
