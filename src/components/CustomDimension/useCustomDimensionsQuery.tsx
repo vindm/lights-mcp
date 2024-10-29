@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import type { Workspace } from '#/packages/workspace/types/Workspace';
 import httpClient from '#/src/api/backendHttpClient';
+import { normalizeDimensions } from '#/src/components/CustomDimension/utils/normalizeDimensions';
 import { useWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
 import type { CustomDimension } from '#/src/types/CustomDimension';
 
@@ -24,7 +25,10 @@ export function useCustomBreakdownQuery() {
 
   return useQuery<CustomDimension[], AxiosError, CustomDimension[], CustomBreakdownsQueryKey>({
     queryKey: getCustomBreakdownsQueryKey(workspaceId),
-    queryFn: ({ queryKey }) => httpClient.get(getCustomBreakdownsQueryUrl(queryKey[1])),
+    queryFn: ({ queryKey }) =>
+      httpClient
+        .get<CustomDimension[]>(getCustomBreakdownsQueryUrl(queryKey[1]))
+        .then(normalizeDimensions),
     enabled: Boolean(workspaceId)
   });
 }
