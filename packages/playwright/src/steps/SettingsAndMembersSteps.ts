@@ -146,14 +146,14 @@ export class SettingsAndMembersSteps extends BaseSteps {
       // this if statement we need for debugging purposes
       // (when test is running locally and previewURL===prodUrl, AllowAllCookies button is not displayed)
       if (process.env.CI) {
-        await this.clickOnUIButton(buttons.AllowAllCookies, newPage);
+        await this.clickOnUIElement(buttons.AllowAllCookies, newPage);
       }
     } else {
       const allowCookiesButton = newPage.locator(
-        await this.basePage.getUiButtonLocator(buttons.AllowAllCookies)
+        await this.basePage.getUiElementLocator(buttons.AllowAllCookies)
       );
       if (await allowCookiesButton.isVisible()) {
-        await this.clickOnUIButton(buttons.AllowAllCookies, newPage);
+        await this.clickOnUIElement(buttons.AllowAllCookies, newPage);
       }
       // Fill the form in the new window
       await newPage.fill(this.settingsAndMembersPage.facebookLoginEmailLocator, userName);
