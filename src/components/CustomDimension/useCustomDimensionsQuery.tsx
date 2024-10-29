@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
+import { getModelFieldsQueryKey } from '#/packages/model-field/queries/useModelFieldsQuery';
 import type { Workspace } from '#/packages/workspace/types/Workspace';
 import httpClient from '#/src/api/backendHttpClient';
 import { normalizeDimensions } from '#/src/components/CustomDimension/utils/normalizeDimensions';
@@ -49,6 +50,7 @@ export function useCreateCustomBreakdownMutation() {
     },
     onSettled: async () => {
       await queryClient.invalidateQueries({ queryKey: getCustomBreakdownsQueryKey(workspaceId) });
+      await queryClient.invalidateQueries({ queryKey: getModelFieldsQueryKey() });
     }
   });
 }
@@ -85,6 +87,7 @@ export function useUpdateCustomBreakdownMutation() {
     },
     onSettled: async () => {
       await queryClient.invalidateQueries({ queryKey });
+      await queryClient.invalidateQueries({ queryKey: getModelFieldsQueryKey() });
     }
   });
 }
@@ -99,6 +102,7 @@ export function useDeleteCustomBreakdownMutation() {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: getCustomBreakdownsQueryKey(workspaceId) });
+      await queryClient.invalidateQueries({ queryKey: getModelFieldsQueryKey() });
     }
   });
 }
