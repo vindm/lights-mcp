@@ -66,7 +66,7 @@ export class LoginSteps extends BaseSteps {
     Logger.log(
       `Verifying filter with text '${message} ${whoInvitedName}' should be displayed: ${displayed}`
     );
-    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPagePulse, false);
     const locator = await this.loginPage.getInvitationMessageLocatorByValue(
       message,
       whoInvitedName
