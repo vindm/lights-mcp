@@ -40,6 +40,7 @@ export type DimensionFilterExpression = {
 
 export type DimensionRuleSpec = {
   adAccountId: AdsAccount['id'];
+  adAccountIds: AdsAccount['id'][];
   operator: LOGICAL_OPERATOR;
   conditions: AdBreakdownSpecsFilterCondition[];
 };

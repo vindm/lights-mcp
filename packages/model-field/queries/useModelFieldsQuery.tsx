@@ -9,7 +9,7 @@ import httpClient from '#/src/api/backendHttpClient';
 export type ModelFieldsQueryKey = [string, AdsAccount['id'][] | undefined];
 
 export const getModelFieldsQueryKey = (accountIds?: AdsAccount['id'][]): ModelFieldsQueryKey => {
-  return ['getModelFields', accountIds];
+  return ['getModelFields', accountIds].filter(Boolean);
 };
 
 export const getModelFieldsQueryUrl = (accountIds?: AdsAccount['id'][]) => {
