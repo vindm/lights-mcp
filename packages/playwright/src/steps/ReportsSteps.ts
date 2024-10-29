@@ -132,14 +132,14 @@ export class ReportsSteps extends BaseSteps {
   async deleteItemInSidebarByLocator(locator: Locator) {
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await locator.hover();
-    await BaseSteps.waitForMiliseconds(2000);
+    await BaseSteps.waitForMiliseconds(1000);
     await locator.click();
-    await BaseSteps.waitForMiliseconds(2000);
+    await BaseSteps.waitForMiliseconds(1000);
     const actionButtonForItemInTable = locator.locator(this.reportsPage.boardActionButtonLocator);
     await actionButtonForItemInTable.click();
-    await BaseSteps.waitForMiliseconds(2000);
+    await BaseSteps.waitForMiliseconds(1000);
     await this.clickOnUIButton(buttons.Delete);
-    await BaseSteps.waitForMiliseconds(2000);
+    await BaseSteps.waitForMiliseconds(1000);
     await this.clickOnUIButton(buttons.Delete);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
   }

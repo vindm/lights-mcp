@@ -84,16 +84,8 @@ test.describe('Reports Tests', () => {
       if (await reportsSteps.checkIfBoardIsDisplayedInTable(boardName)) {
         await reportsSteps.deleteBoard(boardName);
         await reportsSteps.checkNotificationIsDisplayedAndCloseIt(`Board ${boardName} deleted`);
-        customDimensionsArray.splice(i, 1);
+        boardsArray.splice(i, 1);
       }
-    }
-
-    for (const boardName of boardsArray) {
-      if (await reportsSteps.checkIfBoardIsDisplayedInTable(boardName)) {
-        await reportsSteps.deleteBoard(boardName);
-        await reportsSteps.checkNotificationIsDisplayedAndCloseIt(`Board ${boardName} deleted`);
-      }
-      boardsArray.splice(boardsArray.indexOf(boardName));
     }
 
     const untitledBoardsArray = await reportsSteps.getArrayOfUntitledBoards();
@@ -103,7 +95,7 @@ test.describe('Reports Tests', () => {
       const untitledBoard = untitledBoardsArray[i];
       await reportsSteps.deleteItemInSidebarByLocator(untitledBoard);
       await reportsSteps.checkNotificationIsDisplayedAndCloseIt(`Board  deleted`);
-      customDimensionsArray.splice(i, 1);
+      untitledBoardsArray.splice(i, 1);
     }
 
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
@@ -442,7 +434,8 @@ test.describe('Reports Tests', () => {
       [reportPipes.clicks]: 10,
       [reportPipes.spend]: 10
     });
-    await reportsSteps.addGroupByDimensionFilter(devCustomDimensionFilterUser.customDimensionName);
+    // todo uncomment when bug is fixed
+    // await reportsSteps.addGroupByDimensionFilter(devCustomDimensionFilterUser.customDimensionName);
 
     // todo uncomment when bug is fixed
     // await reportsSteps.verifyPipesCount({

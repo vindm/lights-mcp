@@ -61,7 +61,7 @@ export class ReportsPage extends BasePage {
   async getOptionLocator(optionName: string): Promise<string> {
     // Capitalize the first letter and make all other letters lowercase
     const formattedOptionName = `custom${optionName.charAt(0).toUpperCase()}${optionName.slice(1).toLowerCase()}`;
-    return `//div[@role="menuitemradio" and contains(@data-key, "${formattedOptionName}")]`;
+    return `//div[(contains(@role, "menuitemradio") or contains(@role, "menuitemcheckbox")) and contains(@data-key, "${formattedOptionName}")]`;
   }
 
   async getDayOnDatepickerByDate(date: string) {
