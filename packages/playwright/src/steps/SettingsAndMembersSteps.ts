@@ -160,12 +160,12 @@ export class SettingsAndMembersSteps extends BaseSteps {
       await newPage.fill(this.settingsAndMembersPage.facebookLoginPasswordLocator, userPassword);
       await BaseSteps.waitForMiliseconds(3000);
       await this.submitFacebookLoginForm(newPage);
-      const OkButton = newPage.locator(await this.basePage.getUiButtonLocator(buttons.OK));
+      const OkButton = newPage.locator(await this.basePage.getUiElementLocator(buttons.OK));
       await BaseSteps.waitForMiliseconds(1000);
       if (await OkButton.isVisible()) {
-        await this.clickOnUIButton(buttons.OK, newPage);
+        await this.clickOnUIElement(buttons.OK, newPage);
       }
-      await this.clickOnUIButton(buttons.ContinueAsSuperadsTestUser, newPage);
+      await this.clickOnUIElement(buttons.ContinueAsSuperadsTestUser, newPage);
     }
     if (newPage) {
       await newPage.close();
