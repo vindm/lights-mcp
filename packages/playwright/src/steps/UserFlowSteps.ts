@@ -17,7 +17,7 @@ export class UserFlowSteps extends BaseSteps {
     try {
       await BaseSteps.forceWaitFor(async () => {
         const iframeLocator = this.page.frameLocator(this.basePage.userFlowPBubbleIframe);
-        const buttonLocator = await this.basePage.getUiButtonLocator(buttonName);
+        const buttonLocator = await this.basePage.getUiElementLocator(buttonName);
         const locatorInIframe = iframeLocator.locator(buttonLocator);
         const isVisible = await locatorInIframe.isVisible();
         if (isVisible) {
@@ -43,10 +43,10 @@ export class UserFlowSteps extends BaseSteps {
       await BaseSteps.forceWaitFor(async () => {
         const iframeLocator = this.page.frameLocator(this.basePage.userFlowPBubbleIframe);
         const tooltipTitleLocator = iframeLocator.locator(
-          await this.basePage.getUiButtonLocator(tooltipTitle)
+          await this.basePage.getUiElementLocator(tooltipTitle)
         );
         const tooltipContentLocator = iframeLocator.locator(
-          await this.basePage.getUiButtonLocator(tooltipContent)
+          await this.basePage.getUiElementLocator(tooltipContent)
         );
         const isVisible =
           (await tooltipTitleLocator.isVisible()) && (await tooltipContentLocator.isVisible());

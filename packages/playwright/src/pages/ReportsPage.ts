@@ -31,6 +31,7 @@ export class ReportsPage extends BasePage {
   public createSubboardbuttonLocator = '[data-testid="create-subboard-in-board"]';
   public createBoardGlobally = '[data-testid="create-board-global"]';
   public modalLabelName = '[data-testid="label"]';
+  public untitledBoardLocator = '[aria-label="Untitled board"]';
 
   // dynamic locators
 
@@ -53,12 +54,26 @@ export class ReportsPage extends BasePage {
     return `//div[contains(@data-key, "${buttonName}")]`;
   }
 
+  async getGroupByDimensionOptionLocator(dimensionName: string) {
+    return `//*[text()="${dimensionName}"]/ancestor::section`;
+  }
+
+  async getOptionLocator(optionName: string): Promise<string> {
+    // Capitalize the first letter and make all other letters lowercase
+    const formattedOptionName = `custom${optionName.charAt(0).toUpperCase()}${optionName.slice(1).toLowerCase()}`;
+    return `//div[(contains(@role, "menuitemradio") or contains(@role, "menuitemcheckbox")) and contains(@data-key, "${formattedOptionName}")]`;
+  }
+
   async getDayOnDatepickerByDate(date: string) {
     return `[aria-label="${date}"]`;
   }
 
   async getReport_Board_InTableLocatorByName(name: string) {
     return `${this.pageSidebarLocator} [role="row"][aria-label="${name}"]`;
+  }
+
+  async getGroupByFilterLocatorByValue(dimensionName: string) {
+    return `(//div[contains(., "Group by") and contains(., "${dimensionName}")])[last()]`;
   }
 
   async getFilterLocatorByValue(filterType: string, filterCondition: string, filterValue: string) {

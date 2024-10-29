@@ -26,6 +26,7 @@ export class CustomDimensionsSteps extends BaseSteps {
     dimensionName: string,
     dimensionDescription: string,
     dimensionValue: string,
+    adAccountCategory: string,
     adAccount: string,
     dimensionFilterType: string,
     dimensionFilterCondition: string,
@@ -38,6 +39,7 @@ export class CustomDimensionsSteps extends BaseSteps {
         \tdescription '${dimensionDescription}'
         \tdimension type 'Define'
         \tvalue '${dimensionValue}'
+        \tad account category '${adAccountCategory}'
         \tadAccount '${adAccount}'
         \tfilter type '${dimensionFilterType}'
         \tfilter condition '${dimensionFilterCondition}'
@@ -72,11 +74,11 @@ export class CustomDimensionsSteps extends BaseSteps {
 
     // Select ad account
 
-    await this.selectAdAccount(adAccount);
+    await this.selectAdAccount(adAccountCategory, adAccount);
 
     // Select filter
 
-    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPagePulse, false);
     await BaseSteps.waitForMiliseconds(300);
     await this.clickOnUIButton(buttons.SelectFilters);
     await BaseSteps.waitForMiliseconds(300);
@@ -108,7 +110,7 @@ export class CustomDimensionsSteps extends BaseSteps {
     await this.clickOnUIButton(buttons.Apply);
     await BaseSteps.waitForMiliseconds(300);
     await this.clickOnUIButton(buttons.CreateDimension);
-    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPagePulse, false);
     return customDimensionsArray
       ? customDimensionsArray.push([dimensionName, dimensionDescription])
       : null;
@@ -118,6 +120,7 @@ export class CustomDimensionsSteps extends BaseSteps {
     dimensionName: string,
     dimensionDescription: string,
     dimensionValue: string,
+    adAccountCategory: string,
     adAccount: string,
     dimensionFilterType: string,
     dimensionFilterCondition: string,
@@ -129,6 +132,7 @@ export class CustomDimensionsSteps extends BaseSteps {
       \tdescription '${dimensionDescription}'
       \tdimension type 'Extract'
       \tExtractor value '${dimensionValue}'
+      \tad account category '${adAccountCategory}'
       \tadAccount '${adAccount}'
       \tfilter type '${dimensionFilterType}'
       \tfilter condition '${dimensionFilterCondition}'
@@ -155,11 +159,11 @@ export class CustomDimensionsSteps extends BaseSteps {
 
     // Select ad account
 
-    await this.selectAdAccount(adAccount);
+    await this.selectAdAccount(adAccountCategory, adAccount);
 
     // Select filter
 
-    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPagePulse, false);
     await BaseSteps.waitForMiliseconds(300);
     await this.clickOnUIButton(buttons.SelectFilters);
     await BaseSteps.waitForMiliseconds(300);
@@ -191,7 +195,7 @@ export class CustomDimensionsSteps extends BaseSteps {
     await this.clickOnUIButton(buttons.Apply);
     await BaseSteps.waitForMiliseconds(300);
     await this.clickOnUIButton(buttons.CreateDimension);
-    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPagePulse, false);
     return customDimensionsArray ? customDimensionsArray.push(dimensionName) : null;
   }
 
@@ -225,7 +229,7 @@ export class CustomDimensionsSteps extends BaseSteps {
     Logger.log(
       `Checking if custom dimension with name '${customDimensionName}' should be displayed in table: ${displayed}`
     );
-    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPagePulse, false);
     try {
       await BaseSteps.forceWaitFor(
         async () =>
@@ -248,7 +252,7 @@ export class CustomDimensionsSteps extends BaseSteps {
     Logger.log(
       `Checking if custom dimension with name '${customDimensionName}' is displayed in table: ${displayed}`
     );
-    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPagePulse, false);
     let isVisible = false;
     try {
       await BaseSteps.forceWaitFor(async () => {
@@ -275,6 +279,7 @@ export class CustomDimensionsSteps extends BaseSteps {
     duolicatedDimensionName: string,
     dimensionDescription: string,
     dimensionValue: string,
+    adAccountCategory: string,
     adAccount: string,
     dimensionFilterType: string,
     dimensionFilterCondition: string,
@@ -288,6 +293,7 @@ export class CustomDimensionsSteps extends BaseSteps {
       \tdescription '${dimensionDescription}'
       \tdimension type 'Define'
       \tvalue '${dimensionValue}'
+      \tad account category '${adAccountCategory}'
       \tadAccount '${adAccount}'
       \tfilter type '${dimensionFilterType}'
       \tfilter condition '${dimensionFilterCondition}'
@@ -308,6 +314,7 @@ export class CustomDimensionsSteps extends BaseSteps {
       duolicatedDimensionName,
       dimensionDescription,
       dimensionValue,
+      adAccountCategory,
       adAccount,
       dimensionFilterType,
       dimensionFilterCondition,

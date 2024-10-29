@@ -22,7 +22,7 @@ export class BaseSteps {
 
   // interractions
 
-  async selectAdAccount(accountName: string) {
+  async selectAdAccount(categoryName: string, accountName: string) {
     const dropdownLocator = this.basePage.selectAdAccountDropdownLocator;
     if ((await this.page.locator(dropdownLocator).textContent()) !== accountName) {
       await BaseSteps.waitForMiliseconds(300);
@@ -30,10 +30,10 @@ export class BaseSteps {
       await this.page.locator(dropdownLocator).click();
       await BaseSteps.waitForMiliseconds(300);
       await this.forceClickOnXPATHLocator(
-        await this.basePage.selectAdAccountCheckboxLocator(accountName)
+        await this.basePage.selectAdAccountCheckboxLocator(categoryName, accountName)
       );
       await BaseSteps.waitForMiliseconds(300);
-      await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
+      await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPagePulse, false);
     }
   }
 
@@ -109,6 +109,20 @@ export class BaseSteps {
       return;
     } catch (error) {
       `Button with name '${buttonName}' was not visible within ${config.defaultNavigationTimeout} seconds`;
+    }
+  }
+
+  async clickOnUIElement(buttonName: string, newPage = this.page) {
+    Logger.log(`Clicking on UI element'${buttonName}'`);
+    const buttonLocator = await this.basePage.getUiElementLocator(buttonName);
+    try {
+      const button = newPage.locator(buttonLocator);
+      await button.waitFor({ state: 'visible', timeout: config.defaultNavigationTimeout });
+      await button.click();
+      await BaseSteps.waitForMiliseconds(500);
+      return;
+    } catch (error) {
+      `UI element with name '${buttonName}' was not visible within ${config.defaultNavigationTimeout} seconds`;
     }
   }
 

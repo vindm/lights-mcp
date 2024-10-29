@@ -1,5 +1,7 @@
 import { Page } from '@playwright/test';
+import { config } from '../utils/config';
 import { loadingSpinnerValues } from '../utils/enum/loadingSpinnerValues';
+import { Logger } from '../utils/logger';
 
 export class BasePage {
   protected page: Page;
@@ -52,14 +54,32 @@ export class BasePage {
   public closeNotificationButtonLocator = `button.Toastify__close-button`;
 
   // dynamic locators
-  async getUiButtonLocator(buttonName: string) {
-    return `(//div//*[contains(text(),"${buttonName}")])[last()]`;
-    // todo: replace with something like this
-    return `(//div//*[contains(text(),"${buttonName}")]/ancestor::button)[last()]`;
+  async getUiButtonLocator(buttonName: string): Promise<string> {
+    // Define both locators
+    const firstLocator = `(//div//*[text()="${buttonName}"]/ancestor::button)[last()]`;
+    const secondLocator = `(//button[text()="${buttonName}"])[last()]`;
+
+    try {
+      await Promise.race([
+        this.page.waitForSelector(firstLocator, { timeout: config.defaultNavigationTimeout }),
+        this.page.waitForSelector(secondLocator, { timeout: config.defaultNavigationTimeout })
+      ]);
+
+      if (await this.page.isVisible(firstLocator)) {
+        Logger.log(`Button locator is resolved to ${firstLocator}`);
+        return firstLocator;
+      } else if (await this.page.isVisible(secondLocator)) {
+        Logger.log(`Button locator is resolved to ${secondLocator}`);
+        return secondLocator;
+      }
+    } catch (error) {
+      Logger.log(`Unable to find button with locator "${buttonName}"`);
+    }
+    throw new Error(`Neither button locator for "${buttonName}" became visible within timeout`);
   }
 
-  async selectAdAccountCheckboxLocator(adAccount: string) {
-    return `//span[text()='${adAccount}']/ancestor::div[@role="menuitemcheckbox"]`;
+  async selectAdAccountCheckboxLocator(categoryName: string, adAccount: string) {
+    return `//span[text()="${categoryName}"]/ancestor::section[@role="group"]//span[text()="${adAccount}"]/ancestor::button/..`;
   }
 
   async getUiElementLocator(elementText: string) {

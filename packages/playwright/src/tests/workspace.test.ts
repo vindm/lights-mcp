@@ -71,7 +71,7 @@ test.describe(`${specName}`, () => {
   test(`${CreateTestUsers}`, async () => {
     Logger.log(`Start test: ${CreateTestUsers}`);
     loginSteps.printPreviewURL();
-    await loginSteps.clickOnUIButton(buttons.StartAFreeAccountHere);
+    await loginSteps.clickOnUIElement(buttons.StartAFreeAccountHere);
     await signUpSteps.shouldHaveLabel(labels.SignUp);
     await signUpSteps.fillSignUpForm(
       mainInviteUser.userEmail,
@@ -91,7 +91,7 @@ test.describe(`${specName}`, () => {
     await signUpSteps.clickOnUIButton(buttons.Create);
     await signUpSteps.signOut();
 
-    await loginSteps.clickOnUIButton(buttons.StartAFreeAccountHere);
+    await loginSteps.clickOnUIElement(buttons.StartAFreeAccountHere);
     await signUpSteps.shouldHaveLabel(labels.SignUp);
     await signUpSteps.fillSignUpForm(
       inviteUserWithWorkspace.userEmail,
@@ -111,7 +111,7 @@ test.describe(`${specName}`, () => {
     await signUpSteps.clickOnUIButton(buttons.Create);
     await signUpSteps.signOut();
 
-    await loginSteps.clickOnUIButton(buttons.StartAFreeAccountHere);
+    await loginSteps.clickOnUIElement(buttons.StartAFreeAccountHere);
     await signUpSteps.shouldHaveLabel(labels.SignUp);
     await signUpSteps.fillSignUpForm(
       inviteUserWithoutWorkspace.userEmail,
@@ -248,7 +248,7 @@ test.describe(`${specName}`, () => {
       inviteUserWithoutWorkspace.userEmail,
       statuses.Active
     );
-    await settingsAndMembersSteps.clickOnUIButton(buttons.Workspaces);
+    await settingsAndMembersSteps.clickOnUIElement(buttons.Workspaces);
     await settingsAndMembersSteps.workspaceItemShouldBeDisplayed(mainInviteUser.userWorkspaceName);
     await settingsAndMembersSteps.workspaceItemShouldHaveStatus(
       mainInviteUser.userWorkspaceName,
@@ -339,7 +339,7 @@ test.describe(`${specName}`, () => {
       inviteUserWithWorkspace.userEmail,
       statuses.Active
     );
-    await settingsAndMembersSteps.clickOnUIButton(buttons.Workspaces);
+    await settingsAndMembersSteps.clickOnUIElement(buttons.Workspaces);
     await settingsAndMembersSteps.workspaceItemShouldBeDisplayed(mainInviteUser.userWorkspaceName);
     await settingsAndMembersSteps.workspaceItemShouldHaveStatus(
       mainInviteUser.userWorkspaceName,
@@ -441,7 +441,7 @@ test.describe(`${specName}`, () => {
       inviteUserWithWorkspace.userEmail,
       statuses.Active
     );
-    await settingsAndMembersSteps.clickOnUIButton(buttons.Workspaces);
+    await settingsAndMembersSteps.clickOnUIElement(buttons.Workspaces);
     await settingsAndMembersSteps.workspaceItemShouldBeDisplayed(mainInviteUser.userWorkspaceName);
     await settingsAndMembersSteps.workspaceItemShouldHaveStatus(
       mainInviteUser.userWorkspaceName,
@@ -538,7 +538,7 @@ test.describe(`${specName}`, () => {
       inviteUserWithWorkspace.userEmail,
       statuses.Active
     );
-    await settingsAndMembersSteps.clickOnUIButton(buttons.Workspaces);
+    await settingsAndMembersSteps.clickOnUIElement(buttons.Workspaces);
     await settingsAndMembersSteps.workspaceItemShouldBeDisplayed(mainInviteUser.userWorkspaceName);
     await settingsAndMembersSteps.workspaceItemShouldHaveStatus(
       mainInviteUser.userWorkspaceName,

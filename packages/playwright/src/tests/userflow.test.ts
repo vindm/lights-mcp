@@ -67,7 +67,7 @@ test.describe(`${specName}`, () => {
   test(`${CreateTestUsers}`, async () => {
     Logger.log(`Start test: ${CreateTestUsers}`);
     loginSteps.printPreviewURL();
-    await loginSteps.clickOnUIButton(buttons.StartAFreeAccountHere);
+    await loginSteps.clickOnUIElement(buttons.StartAFreeAccountHere);
     await signUpSteps.shouldHaveLabel(labels.SignUp);
     await signUpSteps.fillSignUpForm(
       userflowUserFirst.userEmail,
@@ -87,7 +87,7 @@ test.describe(`${specName}`, () => {
     await signUpSteps.clickOnUIButton(buttons.Create);
     await signUpSteps.signOut();
 
-    await loginSteps.clickOnUIButton(buttons.StartAFreeAccountHere);
+    await loginSteps.clickOnUIElement(buttons.StartAFreeAccountHere);
     await signUpSteps.shouldHaveLabel(labels.SignUp);
     await signUpSteps.fillSignUpForm(
       userflowUserSecond.userEmail,
@@ -121,7 +121,7 @@ test.describe(`${specName}`, () => {
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
-    await settingsAndMembersSteps.clickOnUIButton(buttons.ConnectYourAdAccounts);
+    await settingsAndMembersSteps.clickOnUIElement(buttons.ConnectYourAdAccounts);
     await loginSteps.shouldHaveLabel(labels.DataSources);
     await settingsAndMembersSteps.addFacebookAdAccount(
       config.facebookTestAccEmail,
@@ -139,7 +139,7 @@ test.describe(`${specName}`, () => {
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
-    await settingsAndMembersSteps.clickOnUIButton(buttons.ConnectYourAdAccounts);
+    await settingsAndMembersSteps.clickOnUIElement(buttons.ConnectYourAdAccounts);
     await loginSteps.shouldHaveLabel(labels.DataSources);
     await settingsAndMembersSteps.addFacebookAdAccount(
       config.facebookTestAccEmail,
@@ -234,7 +234,7 @@ test.describe(`${specName}`, () => {
 
     await loginSteps.openSettingsAndMembersPage();
     await settingsAndMembersSteps.shouldHaveLabel(labels.Members);
-    await settingsAndMembersSteps.clickOnUIButton(buttons.DataSources);
+    await settingsAndMembersSteps.clickOnUIElement(buttons.DataSources);
     await settingsAndMembersSteps.shouldHaveLabel(labels.DataSources);
     await settingsAndMembersSteps.UIElementShouldBeDisplayed(addAccounts.SuperAdsAdAccount1);
     await settingsAndMembersSteps.UIElementShouldBeDisplayed(addAccounts.SuperadsTestUser);
@@ -255,7 +255,7 @@ test.describe(`${specName}`, () => {
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
-    await settingsAndMembersSteps.clickOnUIButton(buttons.ConnectYourAdAccounts);
+    await settingsAndMembersSteps.clickOnUIElement(buttons.ConnectYourAdAccounts);
     await loginSteps.shouldHaveLabel(labels.DataSources);
     await settingsAndMembersSteps.addFacebookAdAccount(
       config.facebookTestAccEmail,
@@ -273,7 +273,7 @@ test.describe(`${specName}`, () => {
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
-    await settingsAndMembersSteps.clickOnUIButton(buttons.ConnectYourAdAccounts);
+    await settingsAndMembersSteps.clickOnUIElement(buttons.ConnectYourAdAccounts);
     await loginSteps.shouldHaveLabel(labels.DataSources);
     await settingsAndMembersSteps.addFacebookAdAccount(
       config.facebookTestAccEmail,
@@ -361,7 +361,7 @@ test.describe(`${specName}`, () => {
 
     await loginSteps.openSettingsAndMembersPage();
     await settingsAndMembersSteps.shouldHaveLabel(labels.Members);
-    await settingsAndMembersSteps.clickOnUIButton(buttons.DataSources);
+    await settingsAndMembersSteps.clickOnUIElement(buttons.DataSources);
     await settingsAndMembersSteps.shouldHaveLabel(labels.DataSources);
     await settingsAndMembersSteps.UIElementShouldBeDisplayed(addAccounts.SuperAdsAdAccount1);
     await settingsAndMembersSteps.UIElementShouldBeDisplayed(addAccounts.SuperadsTestUser);

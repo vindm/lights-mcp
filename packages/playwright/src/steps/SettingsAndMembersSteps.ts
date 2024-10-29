@@ -146,26 +146,26 @@ export class SettingsAndMembersSteps extends BaseSteps {
       // this if statement we need for debugging purposes
       // (when test is running locally and previewURL===prodUrl, AllowAllCookies button is not displayed)
       if (process.env.CI) {
-        await this.clickOnUIButton(buttons.AllowAllCookies, newPage);
+        await this.clickOnUIElement(buttons.AllowAllCookies, newPage);
       }
     } else {
       const allowCookiesButton = newPage.locator(
-        await this.basePage.getUiButtonLocator(buttons.AllowAllCookies)
+        await this.basePage.getUiElementLocator(buttons.AllowAllCookies)
       );
       if (await allowCookiesButton.isVisible()) {
-        await this.clickOnUIButton(buttons.AllowAllCookies, newPage);
+        await this.clickOnUIElement(buttons.AllowAllCookies, newPage);
       }
       // Fill the form in the new window
       await newPage.fill(this.settingsAndMembersPage.facebookLoginEmailLocator, userName);
       await newPage.fill(this.settingsAndMembersPage.facebookLoginPasswordLocator, userPassword);
       await BaseSteps.waitForMiliseconds(3000);
       await this.submitFacebookLoginForm(newPage);
-      const OkButton = newPage.locator(await this.basePage.getUiButtonLocator(buttons.OK));
+      const OkButton = newPage.locator(await this.basePage.getUiElementLocator(buttons.OK));
       await BaseSteps.waitForMiliseconds(1000);
       if (await OkButton.isVisible()) {
-        await this.clickOnUIButton(buttons.OK, newPage);
+        await this.clickOnUIElement(buttons.OK, newPage);
       }
-      await this.clickOnUIButton(buttons.ContinueAsSuperadsTestUser, newPage);
+      await this.clickOnUIElement(buttons.ContinueAsSuperadsTestUser, newPage);
     }
     if (newPage) {
       await newPage.close();
