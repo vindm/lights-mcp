@@ -78,7 +78,7 @@ export class CustomDimensionsSteps extends BaseSteps {
 
     // Select filter
 
-    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPagePulse, false);
     await BaseSteps.waitForMiliseconds(300);
     await this.clickOnUIButton(buttons.SelectFilters);
     await BaseSteps.waitForMiliseconds(300);
@@ -110,7 +110,7 @@ export class CustomDimensionsSteps extends BaseSteps {
     await this.clickOnUIButton(buttons.Apply);
     await BaseSteps.waitForMiliseconds(300);
     await this.clickOnUIButton(buttons.CreateDimension);
-    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPagePulse, false);
     return customDimensionsArray
       ? customDimensionsArray.push([dimensionName, dimensionDescription])
       : null;
@@ -163,7 +163,7 @@ export class CustomDimensionsSteps extends BaseSteps {
 
     // Select filter
 
-    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPagePulse, false);
     await BaseSteps.waitForMiliseconds(300);
     await this.clickOnUIButton(buttons.SelectFilters);
     await BaseSteps.waitForMiliseconds(300);
@@ -195,7 +195,7 @@ export class CustomDimensionsSteps extends BaseSteps {
     await this.clickOnUIButton(buttons.Apply);
     await BaseSteps.waitForMiliseconds(300);
     await this.clickOnUIButton(buttons.CreateDimension);
-    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPagePulse, false);
     return customDimensionsArray ? customDimensionsArray.push(dimensionName) : null;
   }
 
@@ -229,7 +229,7 @@ export class CustomDimensionsSteps extends BaseSteps {
     Logger.log(
       `Checking if custom dimension with name '${customDimensionName}' should be displayed in table: ${displayed}`
     );
-    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPagePulse, false);
     try {
       await BaseSteps.forceWaitFor(
         async () =>
@@ -252,7 +252,7 @@ export class CustomDimensionsSteps extends BaseSteps {
     Logger.log(
       `Checking if custom dimension with name '${customDimensionName}' is displayed in table: ${displayed}`
     );
-    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPagePulse, false);
     let isVisible = false;
     try {
       await BaseSteps.forceWaitFor(async () => {

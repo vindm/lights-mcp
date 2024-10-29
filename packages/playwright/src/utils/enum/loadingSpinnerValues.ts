@@ -2,7 +2,8 @@ export const loadingSpinnerValues = {
   default: 'default',
 
   // locators
-  reportsPage: '.visx-group .animate-pulse',
+  reportsPagePulse: '[data-testid="chart-bar-chart"] .animate-pulse',
+  reportsPageSpinner: '[data-testid="loader-overlay"]',
   animatePulse: '.animate-pulse',
   sideBar: '[data-test-id="page-sidebar"] .animate-pulse',
   modalWindow: 'section[role="alertdialog"] .animate-pulse',

@@ -33,7 +33,7 @@ export class BaseSteps {
         await this.basePage.selectAdAccountCheckboxLocator(categoryName, accountName)
       );
       await BaseSteps.waitForMiliseconds(300);
-      await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPage, false);
+      await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPagePulse, false);
     }
   }
 
