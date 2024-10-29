@@ -20,7 +20,7 @@ export const useContentItemsQuery = (
   return useQuery<ContentItem[], AxiosError, ContentItem[], ContentItemsQueryKey>({
     queryKey: getContentItemsQueryKey(workspaceId),
     queryFn: ({ queryKey }) => httpClient.get(getContentItemsQueryUrl(queryKey[1])),
-    enabled: Boolean(workspaceId),
-    ...opts
+    ...opts,
+    enabled: opts?.enabled !== false && Boolean(workspaceId)
   });
 };

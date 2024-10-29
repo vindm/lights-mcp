@@ -26,10 +26,12 @@ export const PublicBoard = (props: {
   const publicChildren = props.publicChildren;
 
   const searchParams = useSearchParams();
+  const publicBoardKey = searchParams.get('pid');
   const noui = searchParams.get('noui');
   const disableUI = noui === '1';
 
   const { data, isLoading, isError, error } = useContentItemByPublicKeyQuery(publicKey);
+  const { data: parentData } = useContentItemByPublicKeyQuery(publicBoardKey);
 
   if (isLoading) {
     return <AuthLoading />;
@@ -79,7 +81,10 @@ export const PublicBoard = (props: {
       <PageHeader
         breadcrumbs={
           <div className={'flex items-center justify-between h-8'}>
-            <ContentItemPublicBreadcrumbs contentItem={board} />
+            <ContentItemPublicBreadcrumbs
+              contentItem={board}
+              parentContentItem={parentData?.item}
+            />
             <ContentItemPublicTopBar contentItem={board} />
           </div>
         }

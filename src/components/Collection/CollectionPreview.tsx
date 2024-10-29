@@ -10,9 +10,17 @@ import { ReportPreview } from '#/src/components/Report/ReportPreview';
 import { ChartType } from '#/src/types/ChartType';
 
 export const CollectionPreview: React.FC<
-  Pick<ContentItem, 'children' | 'specs'> & { className?: string }
-> = ({ specs, children, className }) => {
-  const { getItemData } = useCollectionItems({ contentItem: { children } as ContentItem });
+  Pick<ContentItem, 'id' | 'children' | 'specs'> & {
+    className?: string;
+    publicMode: boolean;
+    publicChildren: string[];
+  }
+> = ({ id, specs, children, publicMode, publicChildren, className }) => {
+  const { getItemData } = useCollectionItems({
+    id,
+    publicMode,
+    publicChildren
+  });
 
   const firstRowItems = specs?.rows[0].cells
     .map((cell) => getItemData(cell.id))
@@ -49,7 +57,11 @@ export const CollectionPreview: React.FC<
                 className={classNames(styles.contentItem__preview, 'flex w-full overflow-hidden')}
               >
                 {item?.specs ? (
-                  <CollectionPreviewReport height={68.636 - 16} item={item} />
+                  <CollectionPreviewReport
+                    height={68.636 - 16}
+                    item={item}
+                    publicMode={publicMode}
+                  />
                 ) : (
                   <ViewColumnsIcon className={classNames('text-primary-2 h-8 m-auto')} />
                 )}
@@ -84,11 +96,11 @@ export const CollectionPreview: React.FC<
 };
 
 const CollectionPreviewReport = (props) => {
-  const { item, height } = props;
+  const { item, height, publicMode } = props;
   const { specs } = item;
 
   const model = useReportModel({
-    id: item.id,
+    id: publicMode ? item.publicKey : item.id,
     report: { specs }
   });
 
@@ -97,6 +109,7 @@ const CollectionPreviewReport = (props) => {
       id={item.id}
       model={model}
       height={height}
+      publicMode={publicMode}
       selectedVisualization={specs.config?.selectedVisualization}
     />
   );
