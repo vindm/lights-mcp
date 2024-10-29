@@ -16,10 +16,11 @@ export type IUserInfo = {
   isNewUser?: boolean;
 };
 
-export const useUserQuery = () =>
+export const useUserQuery = (opts?: { enabled?: boolean }) =>
   useQuery<IUserInfo>({
     queryKey: ['current-user'],
-    queryFn: () => httpClient.get<IUserInfo>('/user/me')
+    queryFn: () => httpClient.get<IUserInfo>('/user/me'),
+    ...opts
   });
 
 export const useUpdateUserMutation = () =>
