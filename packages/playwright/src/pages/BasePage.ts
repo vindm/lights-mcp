@@ -56,8 +56,8 @@ export class BasePage {
   // dynamic locators
   async getUiButtonLocator(buttonName: string): Promise<string> {
     // Define both locators
-    const firstLocator = `(//div//*[contains(text(),"${buttonName}")]/ancestor::button)[last()]`;
-    const secondLocator = `(//button[contains(text(),"${buttonName}")])[last()]`;
+    const firstLocator = `(//div//*[text()="${buttonName}"]/ancestor::button)[last()]`;
+    const secondLocator = `(//button[text()="${buttonName}"])[last()]`;
 
     try {
       await Promise.race([

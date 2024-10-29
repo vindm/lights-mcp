@@ -75,8 +75,8 @@ test.describe('Reports Tests', () => {
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     Logger.log(`\tItems stored in boards array:`);
-    boardsArray.forEach(([name, desc]) => {
-      Logger.log(`\t\t${name} ${desc}`);
+    boardsArray.forEach((name) => {
+      Logger.log(`\t\t${name}`);
     });
     Logger.log(`-\t-\t-\t-\t-\t-\t-\t-\t`);
     for (let i = boardsArray.length - 1; i >= 0; i--) {

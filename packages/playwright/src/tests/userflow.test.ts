@@ -121,7 +121,7 @@ test.describe(`${specName}`, () => {
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
-    await settingsAndMembersSteps.clickOnUIButton(buttons.ConnectYourAdAccounts);
+    await settingsAndMembersSteps.clickOnUIElement(buttons.ConnectYourAdAccounts);
     await loginSteps.shouldHaveLabel(labels.DataSources);
     await settingsAndMembersSteps.addFacebookAdAccount(
       config.facebookTestAccEmail,
@@ -139,7 +139,7 @@ test.describe(`${specName}`, () => {
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
-    await settingsAndMembersSteps.clickOnUIButton(buttons.ConnectYourAdAccounts);
+    await settingsAndMembersSteps.clickOnUIElement(buttons.ConnectYourAdAccounts);
     await loginSteps.shouldHaveLabel(labels.DataSources);
     await settingsAndMembersSteps.addFacebookAdAccount(
       config.facebookTestAccEmail,
@@ -255,7 +255,7 @@ test.describe(`${specName}`, () => {
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
-    await settingsAndMembersSteps.clickOnUIButton(buttons.ConnectYourAdAccounts);
+    await settingsAndMembersSteps.clickOnUIElement(buttons.ConnectYourAdAccounts);
     await loginSteps.shouldHaveLabel(labels.DataSources);
     await settingsAndMembersSteps.addFacebookAdAccount(
       config.facebookTestAccEmail,
@@ -273,7 +273,7 @@ test.describe(`${specName}`, () => {
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
-    await settingsAndMembersSteps.clickOnUIButton(buttons.ConnectYourAdAccounts);
+    await settingsAndMembersSteps.clickOnUIElement(buttons.ConnectYourAdAccounts);
     await loginSteps.shouldHaveLabel(labels.DataSources);
     await settingsAndMembersSteps.addFacebookAdAccount(
       config.facebookTestAccEmail,
