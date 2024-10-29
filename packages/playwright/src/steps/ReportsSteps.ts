@@ -167,7 +167,7 @@ export class ReportsSteps extends BaseSteps {
     await this.UIElementShouldBeDisplayed(dimensionName, false);
     await BaseSteps.waitForMiliseconds(300);
 
-    await this.forceClickOnXPATHLocator(await this.basePage.getUiButtonLocator(buttons.ShowMore));
+    await this.forceClickOnXPATHLocator(await this.basePage.getUiElementLocator(buttons.ShowMore));
     await BaseSteps.waitForMiliseconds(300);
     const customDimensionFilterLocator = await this.reportsPage.getOptionLocator(dimensionName);
     await this.forceClickOnXPATHLocator(customDimensionFilterLocator);

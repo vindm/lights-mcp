@@ -248,15 +248,11 @@ test.describe('Reports Tests', () => {
     await loginSteps.userMenuShouldHaveText(devReportsPublishUser.userWebsite);
     await BaseSteps.waitForMiliseconds(3000);
     await reportsSteps.clickOnUIButtonByStringLocator(reportsPage.createBoardButtonLocator);
-    await BaseSteps.waitForMiliseconds(300);
     await reportsSteps.clickOnUIButtonByStringLocator(reportsPage.createBoardGlobally);
-    await BaseSteps.waitForMiliseconds(300);
     await reportsSteps.itemShouldBeDisplayedInTable(labels.UntitledBoard);
-    await BaseSteps.waitForMiliseconds(300);
     await reportsSteps.UIElementShouldBeDisplayed(messages.ThereNothingYet);
     await reportsSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await reportsSteps.clickOnUIButton(buttons.CreateReport);
-    await BaseSteps.waitForMiliseconds(300);
     await reportsSteps.selectAdAccountForReport(
       addAccounts.CategoryTikTok,
       addAccounts.SupersideCom
