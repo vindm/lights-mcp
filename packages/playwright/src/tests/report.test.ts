@@ -434,8 +434,7 @@ test.describe('Reports Tests', () => {
       [reportPipes.clicks]: 10,
       [reportPipes.spend]: 10
     });
-    // todo uncomment when bug is fixed
-    // await reportsSteps.addGroupByDimensionFilter(devCustomDimensionFilterUser.customDimensionName);
+    await reportsSteps.addGroupByDimensionFilter(devCustomDimensionFilterUser.customDimensionName);
 
     // todo uncomment when bug is fixed
     // await reportsSteps.verifyPipesCount({
