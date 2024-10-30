@@ -35,6 +35,7 @@ export function useAdBreakdownResultQuery(
 } {
   const { id, modelData, adsAccounts } = model;
   const { selectedVisualization } = modelData?.config || {};
+  const finalSelectedChart = selectedChart || selectedVisualization;
   const hasModalData = Boolean(modelData);
 
   const { data: internalReport } = useContentItemQuery(opts?.public ? undefined : id);
@@ -60,9 +61,8 @@ export function useAdBreakdownResultQuery(
     !(needToWaitForReportUpdate && isWaitingForReportUpdate);
 
   const requestData = useMemo<DynamicAdBreakdownSpecs | null>(
-    () =>
-      enabled ? compileRequestParams(modelData, selectedChart || selectedVisualization) : null,
-    [enabled, modelData, selectedChart, selectedVisualization]
+    () => (enabled ? compileRequestParams(modelData, finalSelectedChart) : null),
+    [enabled, modelData, finalSelectedChart]
   );
 
   const queryKey = useMemo(() => {
@@ -85,8 +85,8 @@ export function useAdBreakdownResultQuery(
       return httpClient
         .post(
           queryKey[3]
-            ? getAdBreakdownResultQueryUrlByPublicKey(queryKey[1])
-            : getAdBreakdownResultQueryUrl(queryKey[1]),
+            ? getAdBreakdownResultQueryUrlByPublicKey(queryKey[1], finalSelectedChart)
+            : getAdBreakdownResultQueryUrl(queryKey[1], finalSelectedChart),
           queryKey[2],
           { signal }
         )

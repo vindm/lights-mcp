@@ -138,7 +138,7 @@ export const LineChartLayout = React.memo(
       () => ({
         top: disableScales ? 16 : 46,
         bottom: disableScales ? 0 : 30,
-        left: disableScales ? 0 : 45,
+        left: disableScales ? 0 : 55,
         right: disableScales
           ? 0
           : (breakdownAxisOrientation === 'vertical' && staticSidebarWidth) || 0

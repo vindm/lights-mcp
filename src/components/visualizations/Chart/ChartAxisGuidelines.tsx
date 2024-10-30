@@ -74,6 +74,8 @@ export const ChartAxisGuidelines: React.FC<{
             scale={yLeftScale}
             width={width - (offset?.left || 0) - (offset?.right || 0)}
             height={height}
+            tickValues={yLeftTicks}
+            stroke={'rgba(0,0,0,0.05)'}
             numTicks={Math.max(Math.round(height / 80), 2)}
           />
         </g>
@@ -87,6 +89,8 @@ export const ChartAxisGuidelines: React.FC<{
             strokeDasharray={'8,8'}
             width={width + (offset?.left || 0) + (offset?.right || 0)}
             height={height}
+            tickValues={yRightTicks}
+            stroke={'rgba(0,0,0,0.05)'}
             numTicks={Math.max(Math.round(height / 80), 2)}
           />
         </g>
