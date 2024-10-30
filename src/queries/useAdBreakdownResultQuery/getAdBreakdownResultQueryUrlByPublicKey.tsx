@@ -1,4 +1,10 @@
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
+import { ChartType } from '#/src/types/ChartType';
 
-export const getAdBreakdownResultQueryUrlByPublicKey = (contentItemId: ContentItem['publicKey']) =>
-  `/content-item/public-key/${contentItemId}/answer`;
+export const getAdBreakdownResultQueryUrlByPublicKey = (
+  contentItemId: ContentItem['publicKey'],
+  selectedVisualization: ChartType
+) =>
+  [ChartType.LINE, ChartType.LINE_STACKED].includes(selectedVisualization)
+    ? `/content-item/public-key/${contentItemId}/answer/line`
+    : `/content-item/public-key/${contentItemId}/answer`;

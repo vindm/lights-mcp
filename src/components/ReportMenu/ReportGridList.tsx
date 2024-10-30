@@ -35,7 +35,7 @@ export const ReportGridList: React.FC<{
 
   if (isContentItemsLoading) {
     return (
-      <div className='gap-2 flex flex-col'>
+      <div className='gap-2 flex flex-col mx-2 mt-1'>
         {[...Array(4).keys()].map((i) => (
           <Skeleton active key={i}>
             <div className={`w-full h-8`} />

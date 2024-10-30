@@ -38,7 +38,7 @@ export type MetricsDropdownProps = Omit<DropdownProps, 'children'> & {
 export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
   const {
     options,
-    display = 'add',
+    display,
     menuProps,
     selectedKeys,
     selectionMode = 'multiple',

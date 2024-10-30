@@ -52,8 +52,8 @@ export function useSimpleAdBreakdownResultQuery(
       return httpClient
         .post(
           queryKey[3]
-            ? getAdBreakdownResultQueryUrlByPublicKey(queryKey[1])
-            : getAdBreakdownResultQueryUrl(queryKey[1]),
+            ? getAdBreakdownResultQueryUrlByPublicKey(queryKey[1], selectedChart)
+            : getAdBreakdownResultQueryUrl(queryKey[1], selectedChart),
           queryKey[2],
           { signal }
         )
