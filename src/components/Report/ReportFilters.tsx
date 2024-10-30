@@ -14,6 +14,7 @@ import { BreakdownSelect } from '#/src/components/filters/BreakdownSelect';
 import { DateRangeFilter } from '#/src/components/filters/DataRangeFilter/DateRangeFilter';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
 import type { AdBreakdownModel, AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownSpecsPeriod } from '#/src/types/AdBreakdownModel';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
@@ -29,6 +30,7 @@ export const ReportFilters: React.FC<{
 
   const modelValue = model.modelData;
   const [workspace] = useWorkspace();
+  const adsAccounts = useModelAdsAccounts(model.id);
   const { isLoading: isModelFieldsLoading } = useModelFieldsByAdsAccountIds(
     model.modelData.config.adsAccountIds
   );
@@ -52,6 +54,7 @@ export const ReportFilters: React.FC<{
         <AdAccountSelect
           size={'sm'}
           isStatic={Boolean(disabled)}
+          adsAccounts={adsAccounts}
           tip={
             Boolean(disabled) && state?.adsAccountIds && state?.adsAccountIds?.length > 1
               ? 'This report has multiple selected ad accounts'
