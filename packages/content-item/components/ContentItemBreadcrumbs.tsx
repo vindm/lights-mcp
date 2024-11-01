@@ -11,6 +11,7 @@ import { PUBLIC_CONTENT_SOURCE } from '#/packages/content-item/utils/utm';
 import { Breadcrumb, BreadcrumbProps, Breadcrumbs, Dropdown, DropdownMenu } from '#/packages/ui';
 import { SuperAdsIcon } from '#/packages/ui/src/icons/SuperAdsIcon';
 import { Logo } from '#/src/components/Page/Logo/Logo';
+import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 
 type ContentItemBreadcrumbType = Pick<ContentItem, 'id' | 'name' | 'isFolder' | 'type'>;
 
@@ -136,11 +137,15 @@ export const ContentItemPublicBreadcrumbs: React.FC<{
   contentItem?: ContentItem;
   parentContentItem?: ContentItem;
 }> = (props) => {
+  const [workspace] = useWorkspace();
   const { contentItem, parentContentItem } = props;
 
   return (
     <Breadcrumbs>
-      <Breadcrumb href={`https://superads.ai?utm_from=${PUBLIC_CONTENT_SOURCE}`} target={'_blank'}>
+      <Breadcrumb
+        href={workspace ? `/` : `https://superads.ai?utm_from=${PUBLIC_CONTENT_SOURCE}`}
+        target={workspace ? '_self' : '_blank'}
+      >
         <div className={'flex items-center gap-x-1'}>
           <SuperAdsIcon size={'md'} />
           <span>SuperAds</span>

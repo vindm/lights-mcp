@@ -3,8 +3,10 @@ import React, { useEffect, useState } from 'react';
 import { PUBLIC_CONTENT_SOURCE } from '#/packages/content-item/utils/utm';
 import { classNames } from '#/packages/ui';
 import { Logo } from '#/src/components/Page/Logo/Logo';
+import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 
 export const CreatedWithSuperAds = ({ showIfScroll = false, ...props }) => {
+  const [workspace] = useWorkspace();
   const [isLogoDisplayed, setIsLogoDisplayed] = useState(!showIfScroll);
 
   useEffect(() => {
@@ -49,8 +51,8 @@ export const CreatedWithSuperAds = ({ showIfScroll = false, ...props }) => {
         withBeta={false}
         disableBy
         linkProps={{
-          target: '_blank',
-          href: `https://superads.ai?utm_from=${PUBLIC_CONTENT_SOURCE}`,
+          target: workspace ? '_self' : '_blank',
+          href: workspace ? `/` : ` https://superads.ai?utm_from=${PUBLIC_CONTENT_SOURCE}`,
           className:
             'after:absolute after:inset-0 opacity-40 group-hover:opacity-100 transition-all '
         }}
