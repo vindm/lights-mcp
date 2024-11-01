@@ -24,6 +24,7 @@ export const LineChartWrapper = React.memo(
         timeBucket?: TimeBucket | null;
         onTimeBucketChange: (timeBucket: TimeBucket | null) => void;
         datePeriod: AdBreakdownSpecsPeriod | null;
+        countByBreakdown?: Map<string, number>;
       }
   ) => {
     const {
@@ -54,6 +55,7 @@ export const LineChartWrapper = React.memo(
       selectedRows,
       selectedColumns,
       selectedVisualization,
+      countByBreakdown,
       setChartType,
       settingsModel,
       adsAccountIds,
@@ -134,6 +136,7 @@ export const LineChartWrapper = React.memo(
           xAxisColumns={xAxisColumns}
           yAxisColumns={yAxisColumns}
           seriesAxisColumns={seriesAxisColumns}
+          countByBreakdown={countByBreakdown}
           selectedRows={selectedRows}
           selectedColumns={selectedColumns}
           colorScale={rowColorScale}

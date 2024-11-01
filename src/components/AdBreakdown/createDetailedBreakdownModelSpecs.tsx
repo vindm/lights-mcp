@@ -66,6 +66,7 @@ export const createDetailedBreakdownModelSpecs = (
 
   modelData.config = {
     ...modelData.config,
+    sort: [{ propertyName: nextBreakdown, direction: 'ASC' }],
     selectedRows: undefined,
     breakdown: nextBreakdown,
     dynamicFilters: [

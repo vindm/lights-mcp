@@ -23,6 +23,7 @@ export const LineChartSeriesVerticalAxis: React.FC<
     breakdown: Breakdown | null;
     showPlaceholder: boolean;
     includeThumbnail: boolean;
+    countByBreakdown?: Map<string, number>;
     isResizing: boolean;
     colorScale: ColorScale;
     xBandwidth: number;
@@ -41,6 +42,7 @@ export const LineChartSeriesVerticalAxis: React.FC<
       breakdown,
       includeThumbnail,
       showPlaceholder,
+      countByBreakdown,
       colorScale,
       focusedKey,
       setFocusedKey,
@@ -129,6 +131,7 @@ export const LineChartSeriesVerticalAxis: React.FC<
                 showPlaceholder={showPlaceholder}
                 includeThumbnail={includeThumbnail}
                 colorScale={colorScale}
+                countByBreakdown={countByBreakdown}
                 focused={focusedKey === k}
                 colorOpacity={!focusedKey || focusedKey === k ? 1 : 0.75}
                 className={classNames(
@@ -161,6 +164,7 @@ export const LineChartSeriesVerticalAxisTick: React.FC<{
   colorScale: ColorScale;
   showPlaceholder: boolean;
   breakdown: Breakdown | null;
+  countByBreakdown?: Map<string, number>;
   breakdownField?: ModelField | null;
   includeThumbnail: boolean;
   colorOpacity?: number;
@@ -173,6 +177,7 @@ export const LineChartSeriesVerticalAxisTick: React.FC<{
     colorScale,
     showPlaceholder,
     breakdown,
+    countByBreakdown,
     breakdownField,
     includeThumbnail,
     colorOpacity = 1,
@@ -196,7 +201,7 @@ export const LineChartSeriesVerticalAxisTick: React.FC<{
       focused={focused}
       breakdownField={breakdownField}
       label={dataKey}
-      countAdId={firstValue?.countAdId}
+      countAdId={countByBreakdown?.get(firstValue[breakdown]) || firstValue?.countAdId}
       thumbnailUrl={firstValue?.thumbnailUrl}
       includeThumbnail={includeThumbnail}
       showPlaceholder={showPlaceholder}

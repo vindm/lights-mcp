@@ -42,6 +42,7 @@ export const LineChartLayout = React.memo(
         colorScale: ColorScale;
         xColorScale: ColorScale;
         datePeriod: AdBreakdownSpecsPeriod | null;
+        countByBreakdown?: Map<string, number>;
       }
   ) => {
     const {
@@ -56,6 +57,7 @@ export const LineChartLayout = React.memo(
       openMedia,
       openData,
       countAdId,
+      countByBreakdown,
       showPlaceholder,
       loadedBreakdown,
       includeThumbnail,
@@ -272,6 +274,7 @@ export const LineChartLayout = React.memo(
         breakdownAxisOrientation={breakdownAxisOrientation}
         showPlaceholder={showPlaceholder}
         loadedBreakdown={loadedBreakdown}
+        countByBreakdown={countByBreakdown}
         includeThumbnail={includeThumbnail}
         colorScale={colorScale}
         xColorScale={xColorScale}

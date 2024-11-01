@@ -111,6 +111,11 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     [model.setVisualizationColumns]
   );
 
+  const countByBreakdown = useMemo(
+    () => new Map(initialData?.result.map((item) => [item[loadedBreakdown], item.countAdId]) || []),
+    [initialData, loadedBreakdown]
+  );
+
   return (
     <LineChartWrapper
       id={id}
@@ -137,6 +142,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
       seriesAxisColumns={seriesAxisColumns}
       selectedRows={selectedRows}
       selectedColumns={selectedColumns}
+      countByBreakdown={countByBreakdown}
       setSelectedColumns={setSelectedColumns}
       selectedVisualization={selectedVisualization}
       settingsModel={settingsModel}

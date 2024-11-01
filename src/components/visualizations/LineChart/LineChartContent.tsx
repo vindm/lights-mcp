@@ -66,6 +66,7 @@ export const LineChartContent = memo(
           isSidebarResizing: boolean;
           onSidebarHandlerMouseDown(e: React.SyntheticEvent): void;
           datePeriod: AdBreakdownSpecsPeriod | null;
+          countByBreakdown?: Map<string, number>;
         },
       sidebarRef
     ) => {
@@ -98,6 +99,7 @@ export const LineChartContent = memo(
         colorScale,
         xColorScale,
         timeBucket,
+        countByBreakdown,
         breakdownAxisOrientation,
         openMedia,
         openData,
@@ -273,6 +275,7 @@ export const LineChartContent = memo(
                     focusedKey={focusedSeriesAxisKey}
                     setFocusedKey={setFocusedSeriesAxisKey}
                     includeThumbnail={includeThumbnail}
+                    countByBreakdown={countByBreakdown}
                     openMedia={openMedia}
                     openData={openData}
                   />
@@ -315,6 +318,7 @@ export const LineChartContent = memo(
               focusedKey={focusedSeriesAxisKey}
               setFocusedKey={setFocusedSeriesAxisKey}
               breakdown={loadedBreakdown}
+              countByBreakdown={countByBreakdown}
               includeThumbnail={Boolean(includeThumbnail && seriesAxisSettings.thumbnails)}
               openMedia={openMedia}
               openData={openData}

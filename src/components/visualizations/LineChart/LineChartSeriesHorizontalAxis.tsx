@@ -17,7 +17,8 @@ export const LineChartSeriesHorizontalAxis = (props) => {
     openData,
     openMedia,
     includeThumbnail,
-    breakdown
+    breakdown,
+    countByBreakdown
   } = props;
 
   const { disableToolTip } = useContext(ChartContext);
@@ -156,7 +157,10 @@ export const LineChartSeriesHorizontalAxis = (props) => {
                   <span className='text-xs truncate text-center font-sans text-gray-500 max-w-full leading-[13.5px]'>
                     {showPlaceholder
                       ? '10 ads'
-                      : getAdBreakdownItemsCountLabel(firstValue as { countAdId: number })}
+                      : getAdBreakdownItemsCountLabel({
+                          countAdId:
+                            countByBreakdown?.get(firstValue[breakdown]) || firstValue.countAdId
+                        })}
                   </span>
                 </Skeleton>
               </div>
