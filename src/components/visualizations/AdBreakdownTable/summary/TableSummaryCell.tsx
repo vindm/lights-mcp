@@ -20,7 +20,7 @@ export const TableSummaryCell: React.FC<
 
   return (
     <TableCell isLastRow {...rest}>
-      <div className={classNames('flex h-12 items-center truncate', isFirst ? 'my-2 px-4' : '')}>
+      <div className={classNames('flex h-12 items-center truncate', isFirst ? 'my-2 px-3' : '')}>
         {isFirst ? (
           <span className={'font-semibold truncate'}>Net results</span>
         ) : summary && renderFormat ? (

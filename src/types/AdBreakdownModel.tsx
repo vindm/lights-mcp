@@ -102,6 +102,7 @@ export interface AdBreakdownSpecsVisualization {
 export interface AdBreakdownModel extends AdBreakdownModelSetters {
   id: ContentItem['id'] | ContentItemPublicKey;
   adsAccounts?: AdsAccount[];
+  isProcessing?: boolean;
   modelData: AdBreakdownSpecs;
   includeThumbnail: boolean;
   // getAxisColumns(axis: AxisAssignment, viz?: ChartType): AdBreakdownSpecsColumn[];

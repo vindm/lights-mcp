@@ -1,7 +1,8 @@
 import { Header } from '@tanstack/react-table';
-import React from 'react';
+import React, { useContext } from 'react';
 import { NOT_MEASURABLE_MODEL_FIELDS } from '#/packages/model-field/constants/modelFields';
 import { Skeleton, classNames } from '#/packages/ui';
+import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
 import { MeasurementSelectionCheckbox } from '#/src/components/visualizations/AdBreakdownTable/MeasurementSelectionCheckbox';
 import { TH, THProps } from '#/src/components/visualizations/AdBreakdownTable/th/TH';
 import { TableProps } from '#/src/components/visualizations/AdBreakdownTable/types';

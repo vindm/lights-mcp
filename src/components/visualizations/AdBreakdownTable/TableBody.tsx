@@ -8,8 +8,6 @@ import { FirstTD } from '#/src/components/visualizations/AdBreakdownTable/td/Fir
 import { SecondaryTD } from '#/src/components/visualizations/AdBreakdownTable/td/SecondaryTD';
 import { TableProps } from '#/src/components/visualizations/AdBreakdownTable/types';
 import { ColumnMeta, getCellSize } from '#/src/components/visualizations/AdBreakdownTable/utils';
-import { ColorScale } from '#/src/components/visualizations/utils';
-import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 
 export const TableBody: React.FC<
@@ -23,15 +21,10 @@ export const TableBody: React.FC<
       | 'getAxisFocusedKey'
       | 'setAxisFocusedKey'
       | 'includeThumbnail'
-      | 'selectedRows'
-      | 'selectedRowsLimit'
       | 'openMedia'
       | 'openData'
     > & {
-      id: string;
       rows: Row<any>[];
-      rowColorScale: ColorScale;
-      onRowsSelection: (items: string[]) => void;
     }
 > = React.forwardRef((props, ref) => {
   const {
@@ -43,10 +36,6 @@ export const TableBody: React.FC<
     getAxisFocusedKey,
     setAxisFocusedKey,
     includeThumbnail,
-    selectedRows,
-    selectedRowsLimit,
-    rowColorScale,
-    onRowsSelection,
     openMedia,
     openData,
     ...rest
@@ -92,13 +81,9 @@ export const TableBody: React.FC<
                       : ''
                   }
                   data={data}
-                  rowColorScale={rowColorScale}
-                  onRowsSelection={onRowsSelection}
                   breakdown={breakdown}
                   showPlaceholder={showPlaceholder}
                   includeThumbnail={includeThumbnail}
-                  selectedRows={selectedRows}
-                  selectedRowsLimit={selectedRowsLimit}
                   openData={openData}
                   openMedia={openMedia}
                   setAxisFocusedKey={setAxisFocusedKey}

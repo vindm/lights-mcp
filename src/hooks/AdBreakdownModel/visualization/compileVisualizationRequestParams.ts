@@ -1,4 +1,5 @@
 import { format } from 'date-fns';
+import { DEFAULT_SELECTED_ITEMS_COUNT } from '#/src/components/visualizations/utils';
 import { getVisualizationColumns } from '#/src/hooks/AdBreakdownModel/utils';
 import { AdBreakdownSpecs, DynamicAdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 
@@ -13,25 +14,12 @@ export const compileVisualizationRequestParams = (
     fields: [...columns].sort((a, b) => (a.propertyName > b.propertyName ? 1 : -1)),
     config: {
       adsAccountIds: config?.adsAccountIds,
-      // @ts-expect-error - TS doesn't know that selectedVisualization is a valid property
-      filters: [
-        ...(config?.dynamicFilters || []),
-        config?.selectedRows
-          ? {
-              operator: 'AND',
-              conditions: [
-                {
-                  propertyName: config.breakdown,
-                  operator: 'IN',
-                  value: config.selectedRows.length > 0 ? config.selectedRows : ['none']
-                }
-              ]
-            }
-          : null
-      ].filter(Boolean),
+      filters: [...(config?.dynamicFilters || [])].filter(Boolean),
       sort: config?.sort || [],
       dateRange: config?.period || null,
       timeRangeType: config?.timeRangeType,
+      pageNumber: 0,
+      pageSize: DEFAULT_SELECTED_ITEMS_COUNT,
       currentDate
     }
   };

@@ -4,10 +4,10 @@ import {
   getSortedRowModel,
   useReactTable
 } from '@tanstack/react-table';
-import React, { useMemo, useRef } from 'react';
+import React, { useContext, useMemo, useRef } from 'react';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
-import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { LoaderOverlay, useScrollSync } from '#/packages/ui';
+import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
 import { TableBody } from '#/src/components/visualizations/AdBreakdownTable/TableBody';
 import { TableHeader } from '#/src/components/visualizations/AdBreakdownTable/TableHeader';
 import { TableProps } from '#/src/components/visualizations/AdBreakdownTable/types';
@@ -15,20 +15,16 @@ import { useVisualizationColorScales } from '#/src/components/visualizations/use
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { AdBreakdownTableBar } from './AdBreakdownTableBar';
 import { TablePagination } from './pagination/TablePagination';
-import { useTableRowsSelection } from './useTableRowsSelection';
 
 const EMPTY_DATA: AdBreakdownResult['result'] = [];
 
 export const Table: React.FC<TableProps> = React.memo((props) => {
   const {
-    adsAccountIds,
     scrollToRef,
     modelColumns,
     data = EMPTY_DATA,
     pagination,
     breakdown,
-    selectedRows,
-    selectedRowsLimit,
     selectedColumnsLimit,
     selectedVisualization,
     columns,
@@ -43,7 +39,6 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
     showPlaceholder,
     showHeaderPlaceholder,
     setModelColumns,
-    setSelectedRows,
     includeThumbnail,
     openData,
     openMedia,
@@ -53,7 +48,10 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
     setSelectedColumns
   } = props;
 
-  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
+  const { adsAccountIds } = useContext(AdBreakdownTableContext);
+
+  const { modelFieldsMap, isLoading: isModelFieldsLoading } =
+    useModelFieldsByAdsAccountIds(adsAccountIds);
 
   const table = useReactTable({
     data,
@@ -85,14 +83,7 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
   const headerGroups = table.getHeaderGroups();
   const rowModel = table.getRowModel();
 
-  const { handleRowsSelection, handleAllRowsSelection } = useTableRowsSelection({
-    breakdown: breakdown as Breakdown,
-    setSelectedRows,
-    table
-  });
-
-  const { rowColorScale, columnColorScale } = useVisualizationColorScales({
-    rows: selectedRows,
+  const { columnColorScale } = useVisualizationColorScales({
     columns: selectedColumns,
     showPlaceholder,
     selectedVisualization,
@@ -131,15 +122,13 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
             width={width}
             dataLength={data?.length || 0}
             headerGroups={headerGroups}
-            isLoading={isLoading && (!queryResult || !selectedRows?.length)}
+            isLoading={isModelFieldsLoading || (isLoading && !queryResult)}
             showHeaderPlaceholder={showHeaderPlaceholder}
             onScroll={handleScroll}
             selectedColumnsLimit={selectedColumnsLimit}
-            selectedRowsCount={selectedRows?.length || 0}
             selectedColumns={selectedColumns}
             setSelectedColumns={setSelectedColumns}
             columnColorScale={columnColorScale}
-            onAllRowsSelection={handleAllRowsSelection}
             className={'block sticky top-0 w-full z-20 overflow-x-auto no-scrollbar pr-4 lg:pr-10'}
           />
           <TableBody
@@ -153,12 +142,8 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
             getAxisFocusedKey={getAxisFocusedKey}
             setAxisFocusedKey={setAxisFocusedKey}
             includeThumbnail={includeThumbnail}
-            selectedRows={selectedRows}
-            selectedRowsLimit={selectedRowsLimit}
-            rowColorScale={rowColorScale}
             openMedia={openMedia}
             openData={openData}
-            onRowsSelection={handleRowsSelection}
             onScroll={handleScroll}
           />
         </table>

@@ -95,7 +95,6 @@ export const getState = (model: AdBreakdownModel, type: ChartType) => {
   state.includeThumbnail = includeThumbnail;
 
   state.adsAccountIds = modelData.config.adsAccountIds;
-  state.selectedRows = modelData.config.selectedRows || undefined;
   state.loadedBreakdown = modelData.config.breakdown;
   state.visualization = modelData.visualization;
 

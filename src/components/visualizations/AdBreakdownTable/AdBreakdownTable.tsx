@@ -1,12 +1,10 @@
 'use client';
 import { createColumnHelper } from '@tanstack/react-table';
 import React, { useMemo } from 'react';
-import { useDimensionsOptions } from '#/packages/model-field/hooks/useDimensionsOptions';
 import { useModelFieldsByAdsAccounts } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import type { ModelField } from '#/packages/model-field/types/ModelField';
 import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
-import { getMeasurementOptions } from '#/packages/model-field/utils/getMeasurementOptions';
 import { getMetricCardDataFromField } from '#/src/components/metrics/MetricCard';
 import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
 import { useTablePagination } from '#/src/components/visualizations/AdBreakdownTable/useTablePagination';
@@ -52,7 +50,6 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
     data,
     isError,
     isLoading,
-    selectedRowsLimit,
     selectedColumnsLimit,
     countAdId = DEFAULT_SELECTED_ITEMS_COUNT,
     width,
@@ -65,7 +62,6 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
 
   const { modelData, adsAccounts } = model;
   const modelColumns = modelData.columns;
-  const selectedRows = modelData.config.selectedRows;
   const selectedVisualization = modelData.config.selectedVisualization;
   const pagination = modelData.pagination;
   const adsAccountIds = modelData.config.adsAccountIds;
@@ -76,7 +72,6 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
   const currency = adsAccounts?.[0]?.currency;
 
   const setModelColumns = model.setColumns;
-  const setSelectedRows = model.setSelectedRows;
 
   const dataFields = useMemo<ModelField[]>(() => {
     const fields: AdBreakdownSpecsColumn['propertyName'][] = modelColumns
@@ -128,7 +123,7 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
 
   const isImporting = !isLoading && !isError && !data?.completed;
 
-  const showPlaceholder = data?.result?.length ? !selectedRows : isLoading || isImporting;
+  const showPlaceholder = !data?.result?.length || isLoading || isImporting;
   const showHeaderPlaceholder = isImporting || (isLoading && !data?.result);
 
   const placeholderData = useMemo(
@@ -151,7 +146,7 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
     isPublic: disabled
   });
 
-  if (!isLoading && !data?.result && Boolean(selectedRows)) {
+  if (!isLoading && !data?.result) {
     return null;
   }
 
@@ -162,16 +157,13 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
       value={{
         tableId: id,
         id: model.id,
-        adsAccountIds: model.modelData.config.adsAccountIds,
+        adsAccountIds,
         currency: adsAccounts?.[0]?.currency
       }}
     >
       <Table
-        id={id}
-        key={model.id}
         scrollToRef={scrollToRef}
         breakdown={breakdown}
-        adsAccountIds={adsAccountIds}
         modelColumns={modelColumns}
         data={finalData}
         sortConfig={sortConfig}
@@ -184,12 +176,9 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
         isLoading={isLoading}
         showPlaceholder={showPlaceholder}
         showHeaderPlaceholder={showHeaderPlaceholder}
-        selectedRows={selectedRows}
-        selectedRowsLimit={selectedRowsLimit}
         selectedColumns={selectedColumns}
         selectedColumnsLimit={selectedColumnsLimit}
         selectedVisualization={selectedVisualization}
-        setSelectedRows={setSelectedRows}
         setSelectedColumns={setSelectedColumns}
         setModelColumns={setModelColumns}
         includeThumbnail={includeThumbnail}

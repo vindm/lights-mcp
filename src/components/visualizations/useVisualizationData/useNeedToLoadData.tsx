@@ -14,18 +14,7 @@ export const useNeedToLoadData = (props: {
       !initialData ||
       !state.visualization?.columns.every((c) =>
         model.modelData.columns.some((cc) => cc.propertyName === c.propertyName)
-      ) ||
-      !state.selectedRows?.every((key) =>
-        initialData?.result?.some((d) =>
-          state.loadedBreakdown ? d[state.loadedBreakdown] === key : false
-        )
       )
     );
-  }, [
-    initialData,
-    state.visualization?.columns,
-    state.selectedRows,
-    state.loadedBreakdown,
-    model.modelData.columns
-  ]);
+  }, [initialData, state.visualization?.columns, state.loadedBreakdown, model.modelData.columns]);
 };

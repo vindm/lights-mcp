@@ -31,6 +31,7 @@ export const AdBreakdownTableBar = forwardRef<
   const headerGroups = table.getHeaderGroups();
 
   const { id, tableId, adsAccountIds } = useContext(AdBreakdownTableContext);
+  const isSecondBreakdown = tableId?.startsWith('breakdown-report');
   const adsAccounts = useModelAdsAccounts(id, adsAccountIds);
   const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
   const measurementOptions = useMemo(() => getMeasurementOptions(modelFields) || [], [modelFields]);
@@ -82,7 +83,7 @@ export const AdBreakdownTableBar = forwardRef<
         }}
       >
         <div className={'sticky left-0 z-20 p-2 border-l rounded-t space-x-2'}>
-          {tableId?.startsWith('breakdown-report') ? (
+          {isSecondBreakdown ? (
             <Skeleton active={loading}>
               <DimensionsSelect
                 columns={dimensionColumns}
@@ -97,6 +98,8 @@ export const AdBreakdownTableBar = forwardRef<
               columns={metricColumns}
               setColumns={handleMetricsChanged}
               options={measurementOptions}
+              label={isSecondBreakdown ? 'Add metric' : undefined}
+              display={isSecondBreakdown ? 'add' : 'edit'}
             />
           </Skeleton>
         </div>

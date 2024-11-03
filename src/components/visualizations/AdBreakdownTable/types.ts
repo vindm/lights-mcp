@@ -17,7 +17,6 @@ export interface TableProps {
   modelColumns: AdBreakdownSpecs['columns'];
   pagination: AdBreakdownSpecs['pagination'];
   breakdown: AdBreakdownSpecs['config']['breakdown'];
-  selectedRows: AdBreakdownSpecs['config']['selectedRows'];
   selectedVisualization: AdBreakdownSpecs['config']['selectedVisualization'];
   paginationMeta?: PaginationMeta;
   onPaginationChange: OnChangeFn<TablePaginationState>;
@@ -30,12 +29,10 @@ export interface TableProps {
   showPlaceholder: boolean;
   showHeaderPlaceholder: boolean;
   measurementOptions?: MetricsDropdownOption[];
-  selectedRowsLimit: number;
   selectedColumnsLimit: number;
   setModelColumns: AdBreakdownModel['setColumns'];
   selectedColumns: UseSelectedColumnsState[0];
   setSelectedColumns: UseSelectedColumnsState[1];
-  setSelectedRows: AdBreakdownModel['setSelectedRows'];
   getAxisFocusedKey?: VisualizationFocusedAxesState['getAxisFocusedKey'];
   setAxisFocusedKey?: VisualizationFocusedAxesState['setAxisFocusedKey'];
   includeThumbnail: boolean;
