@@ -201,7 +201,7 @@ export const LineChartSeriesVerticalAxisTick: React.FC<{
       focused={focused}
       breakdownField={breakdownField}
       label={dataKey}
-      countAdId={countByBreakdown?.get(firstValue[breakdown]) || firstValue?.countAdId}
+      countAdId={countByBreakdown?.get(firstValue?.[breakdown]) || firstValue?.countAdId}
       thumbnailUrl={firstValue?.thumbnailUrl}
       includeThumbnail={includeThumbnail}
       showPlaceholder={showPlaceholder}

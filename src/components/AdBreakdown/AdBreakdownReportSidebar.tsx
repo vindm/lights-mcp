@@ -68,7 +68,7 @@ export const AdBreakdownReportSidebarContainer = (props: AdBreakdownSidbarProps)
     handleHandlerPointerDown
   } = useResizableElement({
     direction: 'left',
-    generation: 2,
+    generation: 5,
     minValue: 300,
     defaultValue: maxWidth * 0.9,
     maxValue: maxWidth,
@@ -79,23 +79,23 @@ export const AdBreakdownReportSidebarContainer = (props: AdBreakdownSidbarProps)
     <SidebarContainer ref={ref} width={`${width}px`} position={'right'}>
       <SidebarDialog>
         {data ? (
-          <>
-            <AdBreakdownReportSidebarBody
-              id={id}
-              data={data}
-              disabled={disabled}
-              model={model}
-              isResizing={isResizing}
-              onClose={closeModal}
-            />
-            <SidebarResizeHandler
-              ref={handlerRef}
-              isResizing={isResizing}
-              onPointerDown={handleHandlerPointerDown}
-            />
-          </>
+          <AdBreakdownReportSidebarBody
+            id={id}
+            data={data}
+            disabled={disabled}
+            model={model}
+            isResizing={isResizing}
+            onClose={closeModal}
+          />
         ) : null}
       </SidebarDialog>
+      {data ? (
+        <SidebarResizeHandler
+          ref={handlerRef}
+          isResizing={isResizing}
+          onPointerDown={handleHandlerPointerDown}
+        />
+      ) : null}
     </SidebarContainer>
   );
 };

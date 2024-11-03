@@ -91,7 +91,7 @@ export const GalleryChart = (
   const data = (showPlaceholder ? placeholder.data : loadedData) as Record<string, any>[];
 
   const { columnColorScale } = useVisualizationColorScales({
-    rows: selectedRows,
+    rows: data.map((item) => item[xKey || loadedBreakdown]),
     columns: selectedColumns,
     showPlaceholder,
     selectedVisualization,

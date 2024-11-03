@@ -1,26 +1,15 @@
 import React from 'react';
-import { classNames } from '#/packages/ui';
-import { AllItemsSelectionCheckbox } from '#/src/components/visualizations/AdBreakdownTable/ItemSelectionCheckbox';
+import { ModelField } from '#/packages/model-field';
+import { getGroupingLabel } from '#/packages/model-field/utils/getGroupingLabel';
+import { classNames, firstLetterUp } from '#/packages/ui';
 import { TH, THProps } from '#/src/components/visualizations/AdBreakdownTable/th/TH';
-import { ColumnMeta } from '#/src/components/visualizations/AdBreakdownTable/utils';
 
 export const FirstTH = React.memo<
   THProps & {
-    field?: ColumnMeta['field'];
-    dataLength: number;
-    selectedRowsCount: number;
-    onAllRowsSelection: (isSelected: boolean) => void;
+    field?: ModelField;
   }
 >((props) => {
-  const {
-    field,
-    dataLength,
-    selectedRowsCount,
-    onAllRowsSelection,
-    isLoading,
-    showHeaderPlaceholder,
-    ...rest
-  } = props;
+  const { field, isLoading, showHeaderPlaceholder, ...rest } = props;
 
   return (
     <TH
@@ -32,12 +21,7 @@ export const FirstTH = React.memo<
         'sm:sticky left-0 z-20 [&>div]:border-l [&>div]:rounded-bl'
       )}
     >
-      <AllItemsSelectionCheckbox
-        isLoading={isLoading || showHeaderPlaceholder}
-        field={field}
-        itemsCount={Math.min(dataLength, selectedRowsCount || 0)}
-        onChange={onAllRowsSelection}
-      />
+      {getGroupingLabel(field).split(' ').map(firstLetterUp).join(' ')}
     </TH>
   );
 });

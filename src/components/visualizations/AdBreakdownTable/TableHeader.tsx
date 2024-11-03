@@ -1,5 +1,7 @@
 import { HeaderGroup } from '@tanstack/react-table';
-import React, { useCallback } from 'react';
+import React, { useCallback, useContext } from 'react';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
 import { FirstTH } from '#/src/components/visualizations/AdBreakdownTable/th/FirstTH';
 import { SecondTH } from '#/src/components/visualizations/AdBreakdownTable/th/SecondTH';
 import { TableProps } from '#/src/components/visualizations/AdBreakdownTable/types';
@@ -10,21 +12,15 @@ import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
 export const TableHeader: React.FC<
   React.ComponentProps<'thead'> &
-    Pick<
-      TableProps,
-      'id' | 'width' | 'isLoading' | 'selectedColumnsLimit' | 'showHeaderPlaceholder'
-    > & {
+    Pick<TableProps, 'width' | 'isLoading' | 'selectedColumnsLimit' | 'showHeaderPlaceholder'> & {
       selectedColumns: UseSelectedColumnsState[0];
       setSelectedColumns: UseSelectedColumnsState[1];
       headerGroups: HeaderGroup<AdBreakdownResult['result']>[];
-      onAllRowsSelection: (isSelected: boolean) => void;
       columnColorScale: ColorScale;
-      selectedRowsCount: number;
       dataLength: number;
     }
 > = React.forwardRef((props, ref) => {
   const {
-    id,
     width,
     isLoading,
     headerGroups,
@@ -32,12 +28,13 @@ export const TableHeader: React.FC<
     setSelectedColumns,
     selectedColumnsLimit,
     showHeaderPlaceholder,
-    onAllRowsSelection,
     columnColorScale,
-    selectedRowsCount,
     dataLength,
     ...rest
   } = props;
+
+  const { id, adsAccountIds } = useContext(AdBreakdownTableContext);
+  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
   const handleMeasurementSelection = useCallback(
     (id: string, isSelected: boolean) => {
@@ -77,10 +74,8 @@ export const TableHeader: React.FC<
               <FirstTH
                 key={header.id}
                 {...thProps}
-                field={(header.column.columnDef.meta as ColumnMeta)?.field}
-                selectedRowsCount={selectedRowsCount}
                 dataLength={dataLength}
-                onAllRowsSelection={onAllRowsSelection}
+                field={modelFieldsMap?.get(header.id)}
               >
                 {header.column.columnDef.header as string}
               </FirstTH>

@@ -9,6 +9,7 @@ import {
   useDataHandler
 } from '#/src/components/visualizations/useVisualizationData/useDataHandler';
 import { useNeedToLoadData } from '#/src/components/visualizations/useVisualizationData/useNeedToLoadData';
+import { DEFAULT_SELECTED_ITEMS_COUNT } from '#/src/components/visualizations/utils';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
 import { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
@@ -45,8 +46,7 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
     disabled = false,
     data: initialData,
     isDataLoading: isInitialLoading = !enabled && !initialData,
-    selectedColumns: initialSelectedColumns,
-    disableLoaderWithoutTable
+    selectedColumns: initialSelectedColumns
   } = props;
 
   const [state, setState] = useState<VisualizationState>(() => getState(model, type));
@@ -55,7 +55,11 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
 
   const { modelFieldsMap, isLoading } = useModelFieldsByAdsAccountIds(state.adsAccountIds);
 
-  const prevDataRef = useRef<AdBreakdownResult | undefined>(initialData);
+  const prevDataRef = useRef<AdBreakdownResult | undefined>(
+    initialData
+      ? { ...initialData, result: initialData.result.slice(0, DEFAULT_SELECTED_ITEMS_COUNT) }
+      : undefined
+  );
 
   const needToLoadData = useNeedToLoadData({
     initialData,
@@ -79,6 +83,11 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
   });
 
   const finalData = loadedData || initialData;
+
+  const selectedRows = useMemo(
+    () => Array.from(new Set(finalData?.result?.map((item) => item[state.loadedBreakdown]))),
+    [finalData, state.loadedBreakdown]
+  );
 
   const isDataSyncCompleted = finalData?.completed ?? true;
   const dataSyncPercentage = finalData?.percentage ?? (isDataSyncCompleted ? 1 : 0);
@@ -115,8 +124,7 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
 
   const isEmpty = !prevDataRef?.current?.result?.length;
   const isEmptyFiltered = isEmpty && model.modelData.config.filters?.length > 0;
-  const showPlaceholder =
-    (isProcessing || isFinalLoading || (!state.selectedRows?.length && needToLoadData)) && isEmpty;
+  const showPlaceholder = (isProcessing || isFinalLoading) && isEmpty;
 
   useEffect(() => {
     if (loadedData && needToLoadData) {
@@ -125,8 +133,11 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
   }, [loadedData, needToLoadData, type, disabled, isFinalLoading, initialSelectedColumns]);
 
   useEffect(() => {
-    if (initialData && !needToLoadData && model.modelData.config.selectedRows) {
-      handleDataChange(initialData);
+    if (initialData && !needToLoadData) {
+      handleDataChange({
+        ...initialData,
+        result: initialData.result.slice(0, DEFAULT_SELECTED_ITEMS_COUNT)
+      });
     }
   }, [
     initialData,
@@ -140,6 +151,7 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
 
   return {
     ...state,
+    selectedRows,
     breakdown: state.loadedBreakdown,
     selectedColumns,
     data,
@@ -148,10 +160,7 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
     isEmptyFiltered,
     showPlaceholder,
     isProcessing,
-    isLoading:
-      isFinalLoading ||
-      isWaiting ||
-      (disableLoaderWithoutTable ? false : !model.modelData.config.selectedRows),
+    isLoading: isFinalLoading || isWaiting,
     settingsModel,
     isDataSyncCompleted,
     dataSyncPercentage

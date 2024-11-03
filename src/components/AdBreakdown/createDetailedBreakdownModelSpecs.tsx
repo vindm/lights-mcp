@@ -2,11 +2,7 @@ import { AD_ID_BY_PLATFORM } from '#/packages/ads-account/constants/Platform';
 import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelField, ModelFieldType } from '#/packages/model-field/types/ModelField';
-import {
-  getDimensionFields,
-  isChannelDimension,
-  isCustomDimension
-} from '#/packages/model-field/utils';
+import { getDimensionFields } from '#/packages/model-field/utils';
 import {
   LOGICAL_OPERATOR,
   STRING_COMPARISON
@@ -20,6 +16,7 @@ import {
   AdBreakdownSpecs,
   AdBreakdownSpecsColumn
 } from '#/src/types/AdBreakdownModel';
+import { ChartType } from '#/src/types/ChartType';
 
 export const createDetailedBreakdownModelSpecs = (
   props: {
@@ -66,6 +63,7 @@ export const createDetailedBreakdownModelSpecs = (
 
   modelData.config = {
     ...modelData.config,
+    selectedVisualization: ChartType.BAR,
     sort: [{ propertyName: nextBreakdown, direction: 'ASC' }],
     selectedRows: undefined,
     breakdown: nextBreakdown,

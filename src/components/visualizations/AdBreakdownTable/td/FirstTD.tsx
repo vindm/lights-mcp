@@ -4,14 +4,12 @@ import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeB
 import { classNames, pluralize } from '#/packages/ui';
 import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
 import { CellSkeleton } from '#/src/components/visualizations/AdBreakdownTable/CellSkeleton';
-import { ItemSelectionCheckbox } from '#/src/components/visualizations/AdBreakdownTable/ItemSelectionCheckbox';
 import {
   TableCell,
   TableCellProps
 } from '#/src/components/visualizations/AdBreakdownTable/TableCell';
 import { TableProps } from '#/src/components/visualizations/AdBreakdownTable/types';
 import { ChartThumbnail } from '#/src/components/visualizations/Chart/ChartThumbnail';
-import { ColorScale } from '#/src/components/visualizations/utils';
 import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 
@@ -23,14 +21,10 @@ export const FirstTD: React.FC<
       | 'showPlaceholder'
       | 'includeThumbnail'
       | 'setAxisFocusedKey'
-      | 'selectedRows'
-      | 'selectedRowsLimit'
       | 'openMedia'
       | 'openData'
     > & {
       data: any;
-      rowColorScale: ColorScale;
-      onRowsSelection: (items: string[]) => void;
     }
 > = React.memo((props) => {
   const {
@@ -40,14 +34,10 @@ export const FirstTD: React.FC<
     isFirstRow,
     isLastRow,
     data,
-    rowColorScale,
-    onRowsSelection,
     breakdown,
     showPlaceholder,
     setAxisFocusedKey,
     includeThumbnail,
-    selectedRows,
-    selectedRowsLimit,
     openMedia,
     openData,
     ...rest
@@ -89,17 +79,6 @@ export const FirstTD: React.FC<
         <CellSkeleton isFirstCell includeThumbnail={includeThumbnail} />
       ) : (
         <div className={'flex flex-1 truncate items-center'}>
-          <div className={'mx-3 my-2'}>
-            <ItemSelectionCheckbox
-              item={data}
-              // isDisabled={disabled}
-              limit={selectedRowsLimit}
-              color={rowColorScale(data[breakdown])}
-              breakdown={breakdown}
-              visualizedItems={selectedRows}
-              onVisualizedItemsChanged={onRowsSelection}
-            />
-          </div>
           {includeThumbnail ? (
             <ChartThumbnail
               key={data[breakdown]}
@@ -111,7 +90,7 @@ export const FirstTD: React.FC<
                   ? openData?.(data)
                   : openMedia?.(data)
               }
-              className={'w-12 h-12 mr-2 my-2 rounded select-none'}
+              className={'w-12 h-12 ml-3 mr-2 my-2 rounded select-none'}
               src={data.thumbnailUrl}
               alt={`${data[breakdown]} group's thumbnail`}
               width={48}
@@ -122,6 +101,7 @@ export const FirstTD: React.FC<
           <div
             className={classNames(
               'truncate flex-1 flex flex-col justify-center mr-3 py-3',
+              includeThumbnail ? '' : 'ml-3',
               openData ? 'cursor-pointer' : ''
             )}
             onClick={openData ? () => openData(data) : undefined}

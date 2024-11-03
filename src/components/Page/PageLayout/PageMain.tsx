@@ -8,7 +8,7 @@ export const PageMain: React.FC<React.ComponentProps<'main'>> = (props) => (
   <main
     {...props}
     className={classNames(
-      'flex flex-col min-h-full bg-white p-4 lg:px-10 lg:pt-4',
+      'flex flex-col min-h-full bg-white p-4 lg:px-10 lg:pt-4 pb-24',
       props?.className
     )}
   >
