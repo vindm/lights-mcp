@@ -48,7 +48,10 @@ export const useModel = (props: {
   // Updates breakdown if it's empty once ads account model fields are ready
   useEffect(() => {
     if (modelFields) {
-      const dimensionFields = getDimensionFields(modelFields, { includeNotVisible: true });
+      const dimensionFields = getDimensionFields(modelFields, {
+        includeNotVisible: true,
+        includeDynamic: true
+      });
 
       if (
         !value.config.breakdown ||
