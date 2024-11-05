@@ -300,8 +300,8 @@ test.describe('Reports Tests', () => {
     );
     await reportsSteps.selectAddAccountDropdownShouldHaveValue(addAccounts.SupersideBySuperside);
     await reportsSteps.selectDateRange(
-      dateRange.Sunday_July_14_2024,
-      dateRange.Saturday_July_20_2024
+      dateRange.Sunday_October_6_2024,
+      dateRange.Saturday_October_12_2024
     );
     await reportsSteps.verifyPipesCount({
       [reportPipes.reach]: 10,
@@ -311,22 +311,22 @@ test.describe('Reports Tests', () => {
     await reportsSteps.addFilter(
       addFilterType.Default,
       addFilterConditions.Default,
-      reportFilterValues.arm
+      reportFilterValues.affair
     );
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
       addFilterConditions.Equals,
-      reportFilterValues.arm
+      reportFilterValues.affair
     );
     await reportsSteps.verifyPipesCount({
       [reportPipes.reach]: 1,
       [reportPipes.clicks]: 1,
       [reportPipes.spend]: 1
     });
-    await reportsSteps.openAdBreakdownModalByName(reportFilterValues.arm);
+    await reportsSteps.openAdBreakdownModalByName(reportFilterValues.affair);
 
     // uncomment when you need to update screenshot and run scenario locally, then push new screenshots to remote repo
-    // await reportsSteps.takeScreenshotAndStore(screenshotsPath.ReportPage);
+    await reportsSteps.takeScreenshotAndStore(screenshotsPath.ReportPage);
 
     await reportsSteps.takeScreenshotAndStore(screenshotsPath.TestReportPage);
     await reportsSteps.clickOnUIButton(buttons.Close);
@@ -341,17 +341,17 @@ test.describe('Reports Tests', () => {
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
       addFilterConditions.Equals,
-      reportFilterValues.arm
+      reportFilterValues.affair
     );
     await reportsSteps.verifyPipesCount({
       [reportPipes.reach]: 1,
       [reportPipes.clicks]: 1,
       [reportPipes.spend]: 1
     });
-    await reportsSteps.openAdBreakdownModalByName(reportFilterValues.arm);
+    await reportsSteps.openAdBreakdownModalByName(reportFilterValues.affair);
 
     // uncomment when you need to update screenshot and run scenario locally, then push new screenshots to remote repo
-    // await reportsSteps.takeScreenshotAndStore(screenshotsPath.PublishedReportPage);
+    await reportsSteps.takeScreenshotAndStore(screenshotsPath.PublishedReportPage);
 
     await reportsSteps.takeScreenshotAndStore(screenshotsPath.TestPublishedReportPage);
     await reportsSteps.clickOnUIButton(buttons.Close);
