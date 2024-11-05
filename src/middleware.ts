@@ -24,18 +24,23 @@ export async function middleware(request: NextRequest) {
     } catch (e) {
       /* empty */
     }
+    const utmCookies = request.cookies.getAll().filter((cookie) => cookie.name.startsWith('utm_'));
+    const urlWithUtmParams = request.nextUrl.clone();
 
-    // utm_params for auth flow
-    const fromParam = request.nextUrl.searchParams.get('utm_from');
-    const fromCookie = request.cookies.get('utm_from')?.value;
+    for (const { name, value } of utmCookies) {
+      if (!urlWithUtmParams.searchParams.has(name)) {
+        urlWithUtmParams.searchParams.set(name, encodeURIComponent(value));
+      }
+    }
 
-    if (fromParam && !fromCookie) {
-      response.cookies.set('utm_from', fromParam);
-    } else if (!fromParam && fromCookie) {
-      const newUrl = request.nextUrl.clone();
-      newUrl.searchParams.set('utm_from', encodeURIComponent(fromCookie));
+    request.nextUrl.searchParams.forEach((value, key) => {
+      if (key.startsWith('utm_') && !request.cookies.get(key)?.value) {
+        response.cookies.set(key, value);
+      }
+    });
 
-      return NextResponse.rewrite(newUrl);
+    if (urlWithUtmParams.toString() !== request.nextUrl.toString()) {
+      return NextResponse.redirect(urlWithUtmParams);
     }
   }
 
