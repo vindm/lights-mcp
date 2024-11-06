@@ -29,12 +29,12 @@ export const SuperAdsIconSvg = (props: React.ComponentProps<'svg'>) => {
       <path
         d='M42,52.0039c-11.6041,0-20.9961,9.392-20.9961,20.9961c0-11.6041-9.3998-20.9961-21.0039-20.9961c11.6041,0,21.0039-9.3998,21.0039-21.0039c0,11.6041,9.392,21.0039,20.9961,21.0039Z'
         transform='translate(28.419474-.000057)'
-        className='fill-primary-5'
+        className='fill-primary-500'
       />
       <path
         d='M21,73c11.598,0,21-9.402,21-21s-9.402-21-21-21-21,9.402-21,21s9.40202,21,21,21Z'
         transform='translate(28.419474-.000057)'
-        className='fill-primary-5'
+        className='fill-primary-500'
       />
       <g
         style={{

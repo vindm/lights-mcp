@@ -157,7 +157,7 @@ const ItemValue: React.FC<{
         target={'_blank'}
         href={value}
         className={classNames(
-          'text-sm font-medium text-gray-800 group-hover:text-primary-9 after:absolute after:inset-0 leading-5 mt-0.5',
+          'text-sm font-medium text-gray-800 group-hover:text-primary-900 after:absolute after:inset-0 leading-5 mt-0.5',
           truncate ? 'truncate' : ''
         )}
       >

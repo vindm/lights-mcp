@@ -1,5 +1,5 @@
 .listBox div div[data-drop-target] {
-  outline: 1px solid theme(colors.primary.5);
+  outline: 1px solid theme('colors.primary.500');
   margin-top: 0.25rem;
   margin-bottom: 0.25rem;
 }

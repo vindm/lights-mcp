@@ -21,7 +21,7 @@ function MembersPage() {
         <Content />
         <aside
           className={
-            'flex flex-col bg-primary-1 p-4 rounded gap-y-4 w-full sm:w-auto sm:min-w-[280px]'
+            'flex flex-col bg-primary-100 p-4 rounded gap-y-4 w-full sm:w-auto sm:min-w-[280px]'
           }
         >
           <h3 className={'text-md font-medium'}>Invite co-workers to the team</h3>

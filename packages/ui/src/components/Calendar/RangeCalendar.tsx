@@ -152,7 +152,7 @@ function CalendarCell({ state, date }) {
             isDisabled && !isInvalid ? 'text-gray-400' : ''
           } ${
             // Focus ring, visible while the cell has keyboard focus.
-            isFocusVisible ? 'ring-2 group-focus:z-2 ring-primary-4 ring-offset-2' : ''
+            isFocusVisible ? 'ring-2 group-focus:z-2 ring-primary-400 ring-offset-2' : ''
           } ${
             // Darker selection background for the start and end.
             isSelectionStart || isSelectionEnd

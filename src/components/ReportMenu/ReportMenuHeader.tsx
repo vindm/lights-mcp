@@ -73,7 +73,7 @@ export const ReportMenuHeader: React.FC = () => {
 
   return (
     <>
-      <div className='flex items-center justify-between sticky top-0 left-0 bg-neutral-1 z-20 group'>
+      <div className='flex items-center justify-between sticky top-0 left-0 bg-neutral-100 z-20 group'>
         <h3 className={'text-sm font-semibold text-gray-500 mx-2'}>Boards</h3>
         {noAdAccounts ? (
           <Dropdown

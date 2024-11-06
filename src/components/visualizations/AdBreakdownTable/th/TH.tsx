@@ -41,7 +41,7 @@ export const TH: React.FC<THProps> = React.memo((props) => {
       <div
         className={classNames(
           'group flex shrink h-10 items-center',
-          'border-b border-t border-r border-neutral-2',
+          'border-b border-t border-r border-neutral-200',
           isLast ? 'rounded-br' : ''
         )}
       >

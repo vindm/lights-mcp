@@ -18,7 +18,7 @@ export const LineChartCursor: React.FC<{
         x2={x}
         y1={offset.top}
         y2={height}
-        className={'stroke-primary-5/50 pointer-events-none'}
+        className={'stroke-primary-500/50 pointer-events-none'}
         strokeDasharray={'4,4'}
       />
       <Line
@@ -26,7 +26,7 @@ export const LineChartCursor: React.FC<{
         x2={width - offset.right}
         y1={y}
         y2={y}
-        className={'stroke-primary-5/50 pointer-events-none'}
+        className={'stroke-primary-500/50 pointer-events-none'}
         strokeDasharray={'4,4'}
       />
     </>

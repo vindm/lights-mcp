@@ -30,12 +30,12 @@ export const checkStyles = tv({
     {
       color: 'primary',
       isSelected: true,
-      className: 'bg-primary-5 border-primary-5'
+      className: 'bg-primary-500 border-primary-500'
     },
     {
       color: 'primary',
       isSelected: false,
-      className: 'bg-white hover:border-primary-5 group-hover/checkbox:border-primary-5'
+      className: 'bg-white hover:border-primary-500 group-hover/checkbox:border-primary-500'
     },
     {
       color: 'secondary',
@@ -55,7 +55,8 @@ export const checkStyles = tv({
     {
       color: 'tertiary',
       isSelected: false,
-      className: 'bg-neutral-1 border-black/10 hover:bg-neutral-2 group-hover/checkbox:bg-neutral-2'
+      className:
+        'bg-neutral-100 border-black/10 hover:bg-neutral-200 group-hover/checkbox:bg-neutral-200'
     }
   ]
 });

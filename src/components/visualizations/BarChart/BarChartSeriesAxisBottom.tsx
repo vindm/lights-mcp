@@ -217,8 +217,8 @@ const SeriesTick = React.memo(
               'fill-transparent opacity-60 transition-all rounded',
               isBreakdownAxisFocused ? 'fill-gray-100 ' : 'group-hover/info:fill-gray-100',
               isBreakdownAxisFocused
-                ? 'stroke-neutral-2 stroke-1'
-                : 'group-hover/info:stroke-neutral-2 group-hover/info:stroke-1'
+                ? 'stroke-neutral-200 stroke-1'
+                : 'group-hover/info:stroke-neutral-200 group-hover/info:stroke-1'
             )}
             width={xBandwidth}
             height={height}

@@ -52,7 +52,7 @@ export const LatestReport: React.FC<
         });
       }}
     >
-      <div className={'flex-0 h-full w-full relative bg-primary-1 rounded-t'}>
+      <div className={'flex-0 h-full w-full relative bg-primary-100 rounded-t'}>
         <div
           className={classNames(
             styles.contentItem__preview,
@@ -68,24 +68,24 @@ export const LatestReport: React.FC<
         </div>
         <div
           className={
-            'absolute z-30 top-0 left-0 rounded-t w-full h-1 shrink-0 from-primary-1 via-primary-1 to-transparent from-0% via-10% to-100% bg-gradient-to-b'
+            'absolute z-30 top-0 left-0 rounded-t w-full h-1 shrink-0 from-primary-100 via-primary-100 to-transparent from-0% via-10% to-100% bg-gradient-to-b'
           }
         />
         {selectedVisualization === ChartType.GALLERY ? (
           <div
             className={
-              'absolute z-30 bottom-0 left-0 w-full h-1 shrink-0 from-primary-1 via-primary-1 to-transparent from-0% via-10% to-100% bg-gradient-to-t'
+              'absolute z-30 bottom-0 left-0 w-full h-1 shrink-0 from-primary-100 via-primary-100 to-transparent from-0% via-10% to-100% bg-gradient-to-t'
             }
           />
         ) : null}
         <div
           className={
-            'absolute z-30 left-0 top-0 rounded-tl h-full w-1 shrink-0 from-primary-1 via-primary-1 to-transparent from-0% via-10% to-100% bg-gradient-to-r'
+            'absolute z-30 left-0 top-0 rounded-tl h-full w-1 shrink-0 from-primary-100 via-primary-100 to-transparent from-0% via-10% to-100% bg-gradient-to-r'
           }
         />
         <div
           className={
-            'absolute z-30 right-0 top-0 rounded-tr h-full w-1 shrink-0 from-primary-1 via-primary-1 to-transparent from-0% via-10% to-100% bg-gradient-to-l'
+            'absolute z-30 right-0 top-0 rounded-tr h-full w-1 shrink-0 from-primary-100 via-primary-100 to-transparent from-0% via-10% to-100% bg-gradient-to-l'
           }
         />
       </div>

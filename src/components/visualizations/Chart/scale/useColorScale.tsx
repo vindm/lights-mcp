@@ -2,7 +2,7 @@ import { scaleOrdinal } from '@visx/scale';
 import { useMemo } from 'react';
 import { accentColorsRange, placeholderColorScale } from '#/src/components/visualizations/utils';
 
-const baseColorRange = ['primary-5'];
+const baseColorRange = ['primary-500'];
 
 export const useRowsColorScale = (props: {
   rows?: string[];

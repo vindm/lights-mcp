@@ -24,7 +24,7 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
       id={props.id}
       className={classNames(
         'relative flex flex-col min-h-[100vh] sm:pt-10 pb-4',
-        'bg-neutral-1',
+        'bg-neutral-100',
         isModal ? 'h-screen overflow-hidden' : '',
         'text-black dark:text-gray-100'
       )}
@@ -41,7 +41,7 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
             'max-sm:flex max-sm:flex-col max-sm:flex-1 z-20 relative backdrop-blur-lg sm:mx-auto sm:w-full sm:max-w-[480px] sm:rounded-xl',
             'transition-all duration-1000',
             isModal ? 'max-sm:h-full' : '',
-            'bg-neutral-6/[.05]',
+            'bg-neutral-600/[.05]',
             'sm:shadow-[0_0_118px_0_rgba(0,0,0,0.1)]'
           )}
         >

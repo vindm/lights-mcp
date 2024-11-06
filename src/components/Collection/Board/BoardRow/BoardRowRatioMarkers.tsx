@@ -29,7 +29,7 @@ export const BoardRowRatioMarkers: React.FC<{
         <div
           key={ratio}
           className={classNames(
-            'w-2 h-2 rounded-full bg-primary-5 transition-opacity',
+            'w-2 h-2 rounded-full bg-primary-500 transition-opacity',
             resizingItemIndex < 0 || ratio < min || ratio > max
               ? 'opacity-0 delay-250 duration-300'
               : ratio !== resizingCellRatio

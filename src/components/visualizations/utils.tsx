@@ -3,8 +3,8 @@ import { formatURLLabel } from '#/packages/ui/src/utils/format/formatURLLabel';
 
 export const DEFAULT_SELECTED_ITEMS_COUNT = 10;
 
-export const axisLineClassName = 'stroke-neutral-2 pointer-events-none';
-export const tickLineClassName = 'stroke-neutral-2';
+export const axisLineClassName = 'stroke-neutral-200 pointer-events-none';
+export const tickLineClassName = 'stroke-neutral-200';
 export const tickLabelClassName = 'fill-gray-600 text-[10px] font-sans';
 
 export const placeholderColorScale = () => 'loader';

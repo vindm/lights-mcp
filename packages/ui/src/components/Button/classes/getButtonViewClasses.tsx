@@ -24,12 +24,12 @@ export function getButtonViewClasses(props: {
   if (color === 'primary') {
     return classNames(
       baseClasses,
-      '[aria-selected="true"]:bg-primary-3 data-[aria-selected="true"]:border-primary-3 data-[aria-selected="true"]:text-black',
+      '[aria-selected="true"]:bg-primary-300 [aria-selected="true"]:border-primary-300 [aria-selected="true"]:text-black',
       {
-        'bg-primary-2 text-black': weight === 'solid',
-        'border-primary-2': weight === 'solid' || weight === 'outline',
+        'bg-primary-200 text-black': weight === 'solid',
+        'border-primary-200': weight === 'solid' || weight === 'outline',
         'bg-white text-black': weight === 'outline' || weight === 'ghost',
-        'hover:bg-primary-3 hover:border-primary-3 hover:text-black':
+        'hover:bg-primary-300 hover:border-primary-300 hover:text-black':
           weight !== 'inline' && !isDisabled
       }
     );
@@ -62,9 +62,9 @@ export function getButtonViewClasses(props: {
       isActive
         ? 'bg-black/80 border-black/10 text-white'
         : {
-            'bg-neutral-1': weight === 'solid',
+            'bg-neutral-100': weight === 'solid',
             'border-black/10': weight === 'solid' || weight === 'outline',
-            'hover:bg-neutral-2 hover:border-black/10': weight !== 'inline' && !isDisabled
+            'hover:bg-neutral-200 hover:border-black/10': weight !== 'inline' && !isDisabled
           }
     );
   }

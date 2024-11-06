@@ -40,7 +40,7 @@ export const CollectionPreview: React.FC<
       className={classNames(
         `flex w-full max-w-full items-stretch overflow-hidden py-2 justify-evenly min-h-[93px] `,
         className,
-        renderItems.length > 0 ? 'bg-primary-1/10' : 'bg-primary-1'
+        renderItems.length > 0 ? 'bg-primary-100/10' : 'bg-primary-100'
       )}
     >
       {renderItems.length > 0 ? (
@@ -48,7 +48,7 @@ export const CollectionPreview: React.FC<
           item?.specs && item.type === ContentItemType.BREAKDOWN_REPORT ? (
             <div
               key={item.id}
-              className={`relative flex bg-primary-1 rounded`}
+              className={`relative flex bg-primary-100 rounded`}
               style={{
                 width: `calc((100% - 8px * ${renderItems.length + 1}) / ${renderItems.length})`
               }}
@@ -63,25 +63,25 @@ export const CollectionPreview: React.FC<
                     publicMode={publicMode}
                   />
                 ) : (
-                  <ViewColumnsIcon className={classNames('text-primary-2 h-8 m-auto')} />
+                  <ViewColumnsIcon className={classNames('text-primary-200 h-8 m-auto')} />
                 )}
               </div>
 
               <div
                 className={
-                  'absolute z-30 left-0 top-0 rounded-l h-full w-2 shrink-0 from-primary-1 via-primary-1 to-transparent from-0% via-1 to-100% bg-gradient-to-r'
+                  'absolute z-30 left-0 top-0 rounded-l h-full w-2 shrink-0 from-primary-100 via-primary-100 to-transparent from-0% via-10% to-100% bg-gradient-to-r'
                 }
               />
 
               <div
                 className={
-                  'absolute z-30 right-0 top-0 rounded-r h-full w-2 shrink-0 from-primary-1 via-primary-1 to-transparent from-0% via-1 to-100% bg-gradient-to-l'
+                  'absolute z-30 right-0 top-0 rounded-r h-full w-2 shrink-0 from-primary-100 via-primary-100 to-transparent from-0% via-10% to-100% bg-gradient-to-l'
                 }
               />
               {item.specs.config.selectedVisualization === ChartType.GALLERY ? (
                 <div
                   className={
-                    'absolute z-30 bottom-0 left-0 w-full h-1 shrink-0 from-primary-1 via-primary-1 to-transparent from-0% via-10% to-100% bg-gradient-to-t'
+                    'absolute z-30 bottom-0 left-0 w-full h-1 shrink-0 from-primary-100 via-primary-100 to-transparent from-0% via-10% to-100% bg-gradient-to-t'
                   }
                 />
               ) : null}
@@ -89,7 +89,7 @@ export const CollectionPreview: React.FC<
           ) : null
         )
       ) : (
-        <ViewColumnsIcon className={classNames('text-primary-2 h-8 m-auto')} />
+        <ViewColumnsIcon className={classNames('text-primary-200 h-8 m-auto')} />
       )}
     </div>
   );

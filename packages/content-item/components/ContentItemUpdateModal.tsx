@@ -99,7 +99,7 @@ export const ContentItemUpdateModal: React.FC<{ onClose: () => void }> = ({ onCl
                 html={descriptionValue}
                 onChange={handleDescriptionChange}
                 placeholder={'Enter short description'}
-                className='w-full appearance-none min-h-16 max-h-32 overflow-y-scroll focus:outline-[0] focus:ring-1 focus:ring-inset focus:ring-primary-5 transition-all ease-in-out duration-150 rounded py-[7px] px-3 text-md sm:text-sm sm:leading-6 border border-neutral-3 hover:border-neutral-4 text-gray-750 placeholder:text-gray-500'
+                className='w-full appearance-none min-h-16 max-h-32 overflow-y-scroll focus:outline-[0] focus:ring-1 focus:ring-inset focus:ring-primary-500 transition-all ease-in-out duration-150 rounded py-[7px] px-3 text-md sm:text-sm sm:leading-6 border border-neutral-300 hover:border-neutral-400 text-gray-750 placeholder:text-gray-500'
               />
             </div>
 

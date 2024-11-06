@@ -59,7 +59,7 @@ const QuickActions = (props) => {
           icon={PlusIcon}
           isDisabled={isLoading || !hasAccounts}
           // color={'primary'}
-          iconColor={'primary-5'}
+          iconColor={'primary-500'}
           tip={
             isLoading || !hasAccounts
               ? {

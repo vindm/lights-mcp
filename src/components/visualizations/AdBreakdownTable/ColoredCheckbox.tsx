@@ -6,7 +6,7 @@ export interface ColoredCheckboxProps extends Omit<CheckboxProps, 'color'> {
 }
 
 export const ColoredCheckbox: React.FC<ColoredCheckboxProps> = React.memo(
-  ({ color = 'primary-5', isSelected, ...props }) => {
+  ({ color = 'primary-500', isSelected, ...props }) => {
     return (
       <Checkbox
         {...props}

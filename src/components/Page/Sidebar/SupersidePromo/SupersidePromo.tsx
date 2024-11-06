@@ -69,7 +69,7 @@ export const SupersidePromo: React.FC = () => {
       >
         <div
           className={classNames(
-            'flex md:flex-row flex-col relative rounded-lg bg-neutral-1',
+            'flex md:flex-row flex-col relative rounded-lg bg-neutral-100',
             variantName === 'warhol' && 'bg-[#EAE4DF]'
           )}
         >

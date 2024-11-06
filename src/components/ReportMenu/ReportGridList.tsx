@@ -74,7 +74,7 @@ export const ReportGridList: React.FC<{
         <div className={'sticky z-50 top-7 overflow-y-visible h-1'}>
           <div
             className={
-              'h-4 w-full bg-gradient-to-t from-transparent via-neutral-1 to-neutral-1 via-75%'
+              'h-4 w-full bg-gradient-to-t from-transparent via-neutral-100 to-neutral-100 via-75%'
             }
           />
         </div>

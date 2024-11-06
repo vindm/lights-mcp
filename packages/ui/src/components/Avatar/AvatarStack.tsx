@@ -41,7 +41,7 @@ export type AvatarStackProps = {
    * Default color for the avatar
    * @type string
    * @optional
-   * @default 'bg-neutral-1'
+   * @default 'bg-neutral-100'
    */
   defaultColor?: string;
   /**
@@ -75,7 +75,7 @@ export const AvatarStack: React.FC<AvatarStackProps> = (props) => {
     children,
     limit = 5,
     direction = 'rtl',
-    defaultColor = 'bg-neutral-1'
+    defaultColor = 'bg-neutral-100'
   } = props;
 
   const arrayChildren = Children.toArray(children).filter(Boolean);
