@@ -163,12 +163,18 @@ export class ReportsSteps extends BaseSteps {
     );
 
     await BaseSteps.waitForMiliseconds(300);
+    try {
+      await this.UIElementShouldBeDisplayed(dimensionName);
+      await BaseSteps.waitForMiliseconds(300);
+    } catch (error) {
+      await this.UIElementShouldBeDisplayed(dimensionName, false);
+      await BaseSteps.waitForMiliseconds(300);
+      await this.forceClickOnXPATHLocator(
+        await this.basePage.getUiElementLocator(buttons.ShowMore)
+      );
+      await BaseSteps.waitForMiliseconds(300);
+    }
 
-    await this.UIElementShouldBeDisplayed(dimensionName, false);
-    await BaseSteps.waitForMiliseconds(300);
-
-    await this.forceClickOnXPATHLocator(await this.basePage.getUiElementLocator(buttons.ShowMore));
-    await BaseSteps.waitForMiliseconds(300);
     const customDimensionFilterLocator = await this.reportsPage.getOptionLocator(dimensionName);
     await this.forceClickOnXPATHLocator(customDimensionFilterLocator);
     await BaseSteps.waitForMiliseconds(300);

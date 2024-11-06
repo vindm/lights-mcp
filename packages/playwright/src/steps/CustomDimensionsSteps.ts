@@ -276,7 +276,7 @@ export class CustomDimensionsSteps extends BaseSteps {
 
   async duplicateCustomDimension(
     dimensionName: string,
-    duolicatedDimensionName: string,
+    duplicatedDimensionName: string,
     dimensionDescription: string,
     dimensionValue: string,
     adAccountCategory: string,
@@ -289,7 +289,7 @@ export class CustomDimensionsSteps extends BaseSteps {
     Logger.log(`Duplicate custom dimension with
       \tname '${dimensionName}'
       \twith new data:
-      \tname '${duolicatedDimensionName}'
+      \tname '${duplicatedDimensionName}'
       \tdescription '${dimensionDescription}'
       \tdimension type 'Define'
       \tvalue '${dimensionValue}'
@@ -307,11 +307,12 @@ export class CustomDimensionsSteps extends BaseSteps {
       this.customDimensionsPage.actionButtonLocator
     );
     await customDimensionRowActionButton.click();
+    await BaseSteps.waitForMiliseconds(300);
 
     await this.clickOnUIButton(buttons.Duplicate);
     await BaseSteps.waitForMiliseconds(300);
-    this.addCustomDimensionWithDefineType(
-      duolicatedDimensionName,
+    await this.addCustomDimensionWithDefineType(
+      duplicatedDimensionName,
       dimensionDescription,
       dimensionValue,
       adAccountCategory,
