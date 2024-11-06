@@ -19,7 +19,7 @@ export const config = {
   devFirstName: 'Oleksii',
   devLastName: 'Marianchenko',
   devPassword: 'Superads123',
-  devWebsite: `Dima's Workspace`,
+  devWebsite: `test invite`,
   facebookTestAccEmail: `superads_ggvzdts_testuser@tfbnw.net`,
   facebookTestAccPass: `Superads123`,
   nextUserId: `${process.env.NEXTUSERID}`,

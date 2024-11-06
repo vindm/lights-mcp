@@ -21,6 +21,8 @@ export const CustomDimensionsListItem: React.FC<{
   const { item, onEdit, onRemove, onDuplicate } = props;
   const [expanded, setExpanded] = useState(false);
 
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+
   const dropdown = [
     onEdit && {
       id: 'edit',
@@ -126,8 +128,19 @@ export const CustomDimensionsListItem: React.FC<{
                   placement={'bottom end'}
                   buttonProps={{ noBorder: true, 'data-testid': 'cd-action-btn' }}
                   icon={EllipsisHorizontalIcon}
+                  controlled
+                  open={dropdownOpen}
+                  onOpenChange={setDropdownOpen}
                 >
-                  <DropdownMenu items={dropdown} />
+                  <DropdownMenu
+                    items={dropdown.map((v) => ({
+                      ...v,
+                      onClick: (e) => {
+                        v.onClick?.(e);
+                        setDropdownOpen(false);
+                      }
+                    }))}
+                  />
                 </Dropdown>
               </div>
             </div>

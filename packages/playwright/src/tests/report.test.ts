@@ -245,11 +245,13 @@ test.describe('Reports Tests', () => {
     await reportsSteps.UIElementShouldBeDisplayed(messages.ThereNothingYet);
     await reportsSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await reportsSteps.clickOnUIButton(buttons.CreateReport);
-    await reportsSteps.selectAdAccountForReport(
-      addAccounts.CategoryTikTok,
-      addAccounts.SupersideCom
-    );
-    await reportsSteps.selectAddAccountDropdownShouldHaveValue(addAccounts.SupersideCom);
+    // todo: add after TikTok account will be connected
+    // await reportsSteps.selectAdAccountForReport(
+    //   addAccounts.CategoryTikTok,
+    //   addAccounts.SupersideCom
+    // );
+    // await reportsSteps.selectAddAccountDropdownShouldHaveValue(addAccounts.SupersideCom);
+
     await reportsSteps.selectAdAccountForReport(
       addAccounts.CategoryMeta,
       addAccounts.SupersideBySuperside
@@ -326,7 +328,7 @@ test.describe('Reports Tests', () => {
     await reportsSteps.openAdBreakdownModalByName(reportFilterValues.affair);
 
     // uncomment when you need to update screenshot and run scenario locally, then push new screenshots to remote repo
-    await reportsSteps.takeScreenshotAndStore(screenshotsPath.ReportPage);
+    // await reportsSteps.takeScreenshotAndStore(screenshotsPath.ReportPage);
 
     await reportsSteps.takeScreenshotAndStore(screenshotsPath.TestReportPage);
     await reportsSteps.clickOnUIButton(buttons.Close);
@@ -351,7 +353,7 @@ test.describe('Reports Tests', () => {
     await reportsSteps.openAdBreakdownModalByName(reportFilterValues.affair);
 
     // uncomment when you need to update screenshot and run scenario locally, then push new screenshots to remote repo
-    await reportsSteps.takeScreenshotAndStore(screenshotsPath.PublishedReportPage);
+    // await reportsSteps.takeScreenshotAndStore(screenshotsPath.PublishedReportPage);
 
     await reportsSteps.takeScreenshotAndStore(screenshotsPath.TestPublishedReportPage);
     await reportsSteps.clickOnUIButton(buttons.Close);
