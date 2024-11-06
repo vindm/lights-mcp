@@ -60,7 +60,7 @@ export const useFilterConditionsLabels = (props: {
             ? formatValueFull(value, modelField.renderFormat as FieldRenderFormat, currency)
             : value
         )
-        .join(' or ');
+        .join(` ${value?.operator?.toLowerCase()} `);
 
       return { fieldLabel, operatorLabel, valuesLabel };
     });
