@@ -12,8 +12,9 @@ import {
   useUnpublishReportMutation
 } from '#/packages/content-item/queries/usePublishReportMutation';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
-import { isFolderContentItem } from '#/packages/content-item/utils/type';
+import { isFolderContentItem, isReportContentItem } from '#/packages/content-item/utils/type';
 import { Button, Dropdown, DropdownProps, firstLetterUp, useCopyToClipboard } from '#/packages/ui';
+import { useCollectionItems } from '#/src/components/Collection/useCollectionItems';
 import environmentConfig from '#/src/config/environmentConfig';
 import { EyeClosedIcon } from '../../ui/src/icons/EyeClosed';
 
@@ -38,6 +39,11 @@ const copyTextFn = (published?: boolean, publicKey?: string | null) => {
 export const ContentItemShareButton: React.FC<ShareReportButtonProps> = ({ id, ...rest }) => {
   const { data: contentItem, isLoading } = useContentItemQuery(id);
   const { published, publicKey, updatedAt, type, isFolder } = contentItem || {};
+
+  const { items: preItems, getItemData } = useCollectionItems({ id });
+  const items = preItems.map((i) => i[0]).filter((id) => isReportContentItem(getItemData(id)));
+  const publicItemsInPublicBoardAmount = items.filter((id) => getItemData(id)?.published).length;
+  const showPublicStatusDiff = published && publicItemsInPublicBoardAmount !== items.length;
 
   const analytics = useAnalytics();
   const publishReport = usePublishReportMutation(id);
@@ -98,7 +104,7 @@ export const ContentItemShareButton: React.FC<ShareReportButtonProps> = ({ id, .
           ? {
               positionStrategy: 'fixed',
               title: `This ${textType} is published`,
-              content: `Anyone with the link can view this ${textType} (no login needed)`
+              content: `Anyone with the link can view this ${textType} (no login needed)${showPublicStatusDiff ? `.\nCurrently displaying ${publicItemsInPublicBoardAmount} of ${items.length} reports. Publish other reports to make them visible.` : ''}`
             }
           : {
               positionStrategy: 'fixed',

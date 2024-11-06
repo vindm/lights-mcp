@@ -27,7 +27,10 @@ export const Collection: React.FC<{
     items: preItems,
     getItemData
   } = useCollectionItems({ id, publicMode, publicChildren });
-  const { layout, handleLayoutChange } = useCollectionLayout(item?.id, item?.specs);
+  const { layout: collectionLayout, handleLayoutChange } = useCollectionLayout(
+    item?.id,
+    item?.specs
+  );
 
   const queries = useQueries({
     queries: preItems.map(([key, temp]) => ({
@@ -43,7 +46,8 @@ export const Collection: React.FC<{
     }))
   });
 
-  const items = preItems.map((i) => i[0]);
+  const items = disableUI ? [preItems[0][0]] : preItems.map((i) => i[0]);
+  const layout = disableUI ? [collectionLayout[0]] : collectionLayout;
 
   const forceShowPublicStatus = items.some((id) => getItemData(id)?.published !== item?.published);
   const isTemp = items.some((id) => getItemData(id)?.temp);
@@ -55,10 +59,8 @@ export const Collection: React.FC<{
       {items?.length || isLoading ? (
         <CollectionReports
           boardId={id}
-          items={
-            (disableUI ? [...layout[0].cells.map((cell) => cell.id)] : items) as ContentItem['id'][]
-          }
-          layout={disableUI ? [layout[0], layout[1]] : layout}
+          items={items as ContentItem['id'][]}
+          layout={layout}
           publicMode={publicMode}
           isLoading={isLoading}
           isTemp={isTemp}
