@@ -27,7 +27,7 @@
 }
 
 .row > div[data-drop-target] > div {
-  background: theme(colors.primary.5);
+  background: theme('colors.primary.500');
   border-radius: theme(borderRadius.sm);
   width: 2px;
   height: 100%;

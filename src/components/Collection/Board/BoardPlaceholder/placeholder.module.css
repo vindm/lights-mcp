@@ -39,7 +39,7 @@ div.placeholder .placeholder__row > div[data-drop-target] {
 }
 
 .placeholder .placeholder__row > div[data-drop-target] {
-  background: theme(colors.primary.5);
+  background: theme('colors.primary.500');
   border-radius: 0.25rem;
 }
 

@@ -62,9 +62,9 @@ export function getButtonViewClasses(props: {
       isActive
         ? 'bg-black/80 border-black/10 text-white'
         : {
-            'bg-neutral-100': weight === 'solid',
+            'bg-neutral-50': weight === 'solid',
             'border-black/10': weight === 'solid' || weight === 'outline',
-            'hover:bg-neutral-200 hover:border-black/10': weight !== 'inline' && !isDisabled
+            'hover:bg-neutral-100 hover:border-black/10': weight !== 'inline' && !isDisabled
           }
     );
   }

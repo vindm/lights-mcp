@@ -24,7 +24,7 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
       id={props.id}
       className={classNames(
         'relative flex flex-col min-h-[100vh] sm:pt-10 pb-4',
-        'bg-neutral-100',
+        'bg-neutral-50',
         isModal ? 'h-screen overflow-hidden' : '',
         'text-black dark:text-gray-100'
       )}
