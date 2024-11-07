@@ -1,8 +1,4 @@
-import {
-  ClipboardDocumentCheckIcon,
-  ClipboardDocumentIcon,
-  EyeIcon
-} from '@heroicons/react/24/outline';
+import { ClipboardDocumentCheckIcon, ClipboardDocumentIcon } from '@heroicons/react/24/outline';
 import React, { useCallback } from 'react';
 import { toast } from 'react-toastify';
 import { useAnalytics } from '#/packages/analytics';
@@ -13,10 +9,16 @@ import {
 } from '#/packages/content-item/queries/usePublishReportMutation';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { isFolderContentItem, isReportContentItem } from '#/packages/content-item/utils/type';
-import { Button, Dropdown, DropdownProps, firstLetterUp, useCopyToClipboard } from '#/packages/ui';
+import {
+  Button,
+  Dropdown,
+  DropdownProps,
+  classNames,
+  firstLetterUp,
+  useCopyToClipboard
+} from '#/packages/ui';
 import { useCollectionItems } from '#/src/components/Collection/useCollectionItems';
 import environmentConfig from '#/src/config/environmentConfig';
-import { EyeClosedIcon } from '../../ui/src/icons/EyeClosed';
 
 type ShareReportButtonProps = Omit<DropdownProps, 'children'> & { id: string };
 
@@ -96,7 +98,14 @@ export const ContentItemShareButton: React.FC<ShareReportButtonProps> = ({ id, .
       width={'400px'}
       placement={'bottom end'}
       label={published ? 'Published' : 'Unpublished'}
-      icon={published ? EyeIcon : EyeClosedIcon}
+      icon={
+        <div
+          className={classNames(
+            'w-3 h-3 my-0.5 rounded-full',
+            published ? 'bg-accent-7' : 'bg-gray-400'
+          )}
+        />
+      }
       isLoading={isLoading || publishReport.isPending || unpublishReport.isPending}
       withChevron={false}
       tip={
