@@ -8,7 +8,7 @@ export const getButtonBaseClasses = (props: {
   const { isDisabled, isStatic, clickArea } = props;
 
   return classNames(
-    'font-semibold transition',
+    'font-medium transition',
     isDisabled || isStatic ? 'cursor-default' : 'cursor-pointer',
     !isDisabled && !isStatic && clickArea && 'after:absolute after:inset-0',
 

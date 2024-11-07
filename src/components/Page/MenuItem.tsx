@@ -65,7 +65,7 @@ export default function MenuItem(props: {
         )}
       >
         <div className={'flex flex-1 justify-between items-center truncate gap-2 pr-2'}>
-          <span className={'truncate text-sm font-medium'}>{name}</span>
+          <span className={'truncate text-sm font-normal'}>{name}</span>
           {badge}
         </div>
       </NavButton>

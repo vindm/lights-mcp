@@ -27,9 +27,15 @@
 .contentItem:hover .contentItem__preview {
   filter: none;
   opacity: 1;
+  background-color: theme('colors.neutral.50');
 }
 
 .contentItem_transition .contentItem__preview {
   filter: none;
   opacity: 1;
+}
+
+/* Hide shades on hover since bg turns white on hover */
+.contentItem:hover .contentItem__preview ~ * {
+  display: none;
 }

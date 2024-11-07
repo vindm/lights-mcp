@@ -75,7 +75,7 @@ export const AdAccountListItemContent: React.FC<{
         </Skeleton>
         <div className={'flex flex-col flex-1 gap-0.5 sm:gap-1 items-start truncate '}>
           <Skeleton active={!adAccount}>
-            <span className={'text-sm font-semibold truncate max-w-full'}>
+            <span className={'text-sm font-medium truncate max-w-full'}>
               {adAccount?.adsAccountName || 'Ad account name by company'}
             </span>
           </Skeleton>

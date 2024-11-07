@@ -17,14 +17,17 @@
   h1 {
     @apply text-2xl;
     @apply text-black;
+    @apply font-medium;
   }
   h2 {
     @apply text-xl;
     @apply text-black;
+    @apply font-medium;
   }
   h3 {
     @apply text-lg;
     @apply text-black;
+    @apply font-medium;
   }
 
   input[type='number']::-webkit-inner-spin-button,
@@ -101,22 +104,22 @@
 }
 
 ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-    border-radius: 100vh;
-    background: transparent;
+  border-radius: 100vh;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: rgba(0, 0, 0, 0.1);
-    border-radius: 100vh;
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 100vh;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: rgba(0, 0, 0, 0.15);
+  background: rgba(0, 0, 0, 0.15);
 }
 
 .userflowjs-modal-backdrop {
