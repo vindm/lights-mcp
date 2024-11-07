@@ -14,7 +14,7 @@ export const ToastifyProvider: React.FC<{ children: ReactNode }> = ({ children }
         autoClose={5000}
         theme={'dark'}
         toastStyle={{
-          fontFamily: 'Raleway, sans-serif',
+          fontFamily: 'Inter, sans-serif',
           fontSize: 14,
           zIndex: 9999999999,
           fontWeight: 500

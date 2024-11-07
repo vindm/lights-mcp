@@ -26,7 +26,7 @@ module.exports = {
       ...defaultTheme.screens
     },
     fontFamily: {
-      sans: ['Raleway', ...defaultTheme.fontFamily.sans],
+      sans: ['Inter', ...defaultTheme.fontFamily.sans],
       serif: [...defaultTheme.fontFamily.serif],
       mono: [...defaultTheme.fontFamily.mono]
     },

@@ -8,7 +8,7 @@ addons.setConfig({
     brandTitle: 'SuperAds',
     brandImage: logo,
     brandUrl: 'https://superads.ai/',
-    fontBase: '"Raleway", sans-serif',
+    fontBase: '"Inter", sans-serif',
     appBg: '#FCF9EF',
     appBorderColor: '#FCF9EF',
     barBg: '#FCF9EF'
