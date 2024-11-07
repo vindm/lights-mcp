@@ -46,8 +46,8 @@ export const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
       <div
         className={classNames(
           'border relative flex sm:justify-between rounded-t rounded-b',
-          !!accountsCount && 'hover:bg-gray-50',
-          !!expandedGroup && 'bg-gray-50 rounded-b-none border-b-0'
+          !!accountsCount && 'hover:bg-neutral-50',
+          !!expandedGroup && 'bg-neutral-50 rounded-b-none border-b-0'
         )}
       >
         <div
@@ -78,7 +78,7 @@ export const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
                 )}
               </div>
               <div className='flex flex-col justify-start items-start'>
-                <span className={'text-sm text-gray-900 font-semibold text-center tracking-wider'}>
+                <span className={'text-sm text-gray-900 font-medium text-center tracking-wider'}>
                   {platform?.label || 'placeholder'}
                 </span>
                 <span
@@ -164,7 +164,7 @@ export const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
             <div className='flex flex-col items-end justify-end'>
               <Skeleton active={isLoading}>
                 <Button
-                  color={'secondary'}
+                  color={'primary'}
                   icon={PlusIcon}
                   onClick={() => onConnect(type)}
                   isDisabled={platform?.disabled}

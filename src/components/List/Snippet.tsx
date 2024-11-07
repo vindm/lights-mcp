@@ -32,7 +32,7 @@ export const Snippet: React.FC<
       className={classNames('bg-white border rounded  overflow-hidden', props.className, {
         'bg-callout-50 border-callout-200': color === 'callout',
         'bg-primary-100 border-primary-200': color === 'primary',
-        'bg-gray-100 border-gray-200': color === 'neutral'
+        'bg-neutral-50 border-neutral-100': color === 'neutral'
       })}
     />
   );

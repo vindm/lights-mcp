@@ -39,7 +39,7 @@ export function PageContent() {
           title={''}
           actions={
             data?.length > 0 ? (
-              <Button onClick={() => setAddModal(true)} color={'secondary'} icon={PlusIcon}>
+              <Button onClick={() => setAddModal(true)} color={'primary'} icon={PlusIcon}>
                 Add dimension
               </Button>
             ) : null

@@ -23,7 +23,7 @@ export default function Page() {
         actions={
           <DialogTrigger>
             <Button
-              color={'secondary'}
+              color={'primary'}
               size={'md'}
               id={'create-workspace-btn'}
               onClick={() => setCreateWorkspaceModalOpen(true)}

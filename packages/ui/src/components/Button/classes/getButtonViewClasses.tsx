@@ -26,10 +26,10 @@ export function getButtonViewClasses(props: {
       baseClasses,
       '[aria-selected="true"]:bg-primary-300 [aria-selected="true"]:border-primary-300 [aria-selected="true"]:text-black',
       {
-        'bg-primary-200 text-black': weight === 'solid',
-        'border-primary-200': weight === 'solid' || weight === 'outline',
+        'bg-primary-500 text-white': weight === 'solid',
+        'border-primary-500': weight === 'solid' || weight === 'outline',
         'bg-white text-black': weight === 'outline' || weight === 'ghost',
-        'hover:bg-primary-300 hover:border-primary-300 hover:text-black':
+        'hover:bg-primary-400 hover:border-primary-400 hover:text-white':
           weight !== 'inline' && !isDisabled
       }
     );

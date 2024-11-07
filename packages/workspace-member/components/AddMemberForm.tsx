@@ -1,5 +1,6 @@
 'use client';
-import { ExclamationCircleIcon, PaperAirplaneIcon } from '@heroicons/react/20/solid';
+import { ExclamationCircleIcon } from '@heroicons/react/20/solid';
+import { PaperAirplaneIcon } from '@heroicons/react/24/outline';
 import React from 'react';
 import { useForm } from 'react-hook-form';
 import { useAnalytics } from '#/packages/analytics';
@@ -79,12 +80,12 @@ export function AddMemberForm(props) {
         */}
       <div className={'flex justify-end mt-6'}>
         <Button
-          color='secondary'
+          color='primary'
           isLoading={isSubmitting}
           flex={true}
           justify={'center'}
           type='submit'
-          icon={PaperAirplaneIcon}
+          icon={<PaperAirplaneIcon className='-rotate-45 w-4 h-4 mb-1' />}
         >
           {isSubmitting ? 'Inviting...' : 'Invite'}
         </Button>

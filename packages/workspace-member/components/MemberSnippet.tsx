@@ -63,11 +63,6 @@ export const MemberSnippet: React.FC<{
   return (
     <Snippet
       key={user?.userId}
-      color={
-        currentUser &&
-        user &&
-        (currentUser?.sub === user?.userId ? 'neutral' : !user?.accepted ? 'callout' : undefined)
-      }
       data-email={user?.email}
       data-active={currentUser?.sub === user?.userId}
       data-invited={user?.inviteId && !user.accepted}
@@ -217,8 +212,9 @@ const MemberStatus = (props) => {
   return (
     <Badge
       color={
-        user?.userId === currentUser?.sub ? 'primary' : !user?.accepted ? 'callout' : 'neutral'
+        user?.userId === currentUser?.sub ? 'neutral' : !user?.accepted ? 'callout' : 'neutral'
       }
+      className={'rounded-full'}
     >
       {user?.userId === currentUser?.sub ? 'You' : user?.accepted ? 'Active' : 'Pending'}
     </Badge>
