@@ -30,7 +30,7 @@ export const Snippet: React.FC<
       transition={withAnimation ? { ease: 'easeIn', duration, delay } : { duration: 0 }}
       {...rest}
       className={classNames('bg-white border rounded  overflow-hidden', props.className, {
-        'bg-callout-1 border-callout-2': color === 'callout',
+        'bg-callout-50 border-callout-200': color === 'callout',
         'bg-primary-100 border-primary-200': color === 'primary',
         'bg-gray-100 border-gray-200': color === 'neutral'
       })}

@@ -30,7 +30,7 @@ export const Badge: React.FC<BadgeProps> = (props) => {
       className={classNames(
         'flex min-w-fit w-fit rounded py-1 px-2 text-xs whitespace-nowrap shadow-sm border truncate font-medium cursor-default',
         {
-          'bg-callout-1 border-callout-8/30 text-callout-8': color === 'callout',
+          'bg-callout-50 border-callout-800/30 text-callout-800': color === 'callout',
           'bg-primary-200 border-primary-200 text-primary-700': color === 'primary',
           'bg-gray-200 border-gray-200 text-gray-700': color === 'neutral'
         },

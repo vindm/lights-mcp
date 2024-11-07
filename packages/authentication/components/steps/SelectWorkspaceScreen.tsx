@@ -42,10 +42,10 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
                 <div className={'flex flex-col min-w-24 justify-start gap-2'}>
                   <div
                     className={
-                      'flex shrink-0 italic text-xs text-callout-8 font-semibold items-center justify-start gap-1.5'
+                      'flex shrink-0 italic text-xs text-callout-800 font-semibold items-center justify-start gap-1.5'
                     }
                   >
-                    <span className={'truncate font-medium text-xs text-callout-8 italic'}>
+                    <span className={'truncate font-medium text-xs text-callout-800 italic'}>
                       Invite from <span className={'font-semibold'}>{invite?.fromName}</span>
                     </span>
                   </div>

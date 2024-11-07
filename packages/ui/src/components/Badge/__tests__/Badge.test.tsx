@@ -19,7 +19,7 @@ describe('Badge Component', () => {
 
   ['callout', 'primary', 'neutral'].forEach((color) => {
     const classNameByColor: Record<string, string> = {
-      callout: 'bg-callout-1',
+      callout: 'bg-callout-50',
       primary: 'bg-primary-200',
       neutral: 'bg-gray-200'
     };

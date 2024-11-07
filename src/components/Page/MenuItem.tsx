@@ -14,10 +14,10 @@ export const MenuItemCounterBadge: React.FC<
     <>
       <div
         className={
-          'flex items-center justify-center w-5 h-5 bg-callout-1 border border-callout-2 rounded-full'
+          'flex items-center justify-center w-5 h-5 bg-callout-50 border border-callout-200 rounded-full'
         }
       >
-        <span className={'text-[9px] text-callout-8'}>{Math.min(99, props.count)}</span>
+        <span className={'text-[9px] text-callout-800'}>{Math.min(99, props.count)}</span>
       </div>
     </>
   ) : null;

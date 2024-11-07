@@ -26,7 +26,7 @@ export const CollectionReportHeader: React.FC<{
   return (
     <div
       className={
-        'relative group/header flex items-center justify-between gap-4 bg-gray-50 border-b border-gray-100 hover:bg-gray-100 py-2.5 pl-4 pr-2 transition-all rounded-t'
+        'relative group/header flex items-center justify-between gap-4 bg-neutral-50 border-b border-neutral-100 hover:bg-neutral-100 py-2.5 pl-4 pr-2 transition-all rounded-t'
       }
       style={{ height: `${collectionReportHeaderSize}px` }}
     >

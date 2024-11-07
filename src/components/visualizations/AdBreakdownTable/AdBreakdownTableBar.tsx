@@ -68,7 +68,7 @@ export const AdBreakdownTableBar = forwardRef<
   return (
     <div ref={ref} onScroll={onScroll} className={'overflow-x-auto no-scrollbar pr-4 lg:pr-10'}>
       <div
-        className='flex gap-1 bg-gray-50 border border-b-0 border-l-0 border-neutral-200 rounded-t'
+        className='flex gap-1 bg-neutral-50 border border-b-0 border-l-0 border-neutral-200 rounded-t'
         style={{
           width:
             headerGroups.reduce(
