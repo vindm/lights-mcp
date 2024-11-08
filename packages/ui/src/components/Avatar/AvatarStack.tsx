@@ -103,7 +103,7 @@ export const AvatarStack: React.FC<AvatarStackProps> = (props) => {
           )}
           defaultColor={defaultColor}
         >
-          <span className={'text-[10px] font-semibold'} style={{ direction: 'ltr' }}>
+          <span className={'text-[10px] font-medium'} style={{ direction: 'ltr' }}>
             +{Math.min(99, left)}
           </span>
         </Component>

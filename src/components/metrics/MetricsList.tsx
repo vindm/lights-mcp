@@ -114,7 +114,7 @@ export const MetricsListItem: React.FC<MetricsListItemProps> = React.memo<Metric
             className={classNames(
               'metricsList__item-label',
               'grow whitespace-nowrap truncate transition-all delay-50 duration-200',
-              focused ? 'font-semibold' : 'font-medium'
+              focused ? 'font-medium' : 'font-medium'
             )}
             withBorder={focused}
             propertyName={field?.propertyName || item.key}
@@ -129,7 +129,7 @@ export const MetricsListItem: React.FC<MetricsListItemProps> = React.memo<Metric
             <span
               className={classNames(
                 'metricsList__item-value ml-3 shrink-0',
-                focused ? 'font-semibold' : 'font-medium'
+                focused ? 'font-medium' : 'font-medium'
               )}
             >
               {formatValueFull(

@@ -135,7 +135,7 @@ export const SupersidePromo: React.FC = () => {
           <SupersideLogo className={'w-4 h-4 text-[#5cff85]'} />
         </div>
         <div className='flex flex-col gap-1'>
-          <span className='font-semibold'>Need creative support?</span>
+          <span className='font-medium'>Need creative support?</span>
           <span>
             Superside’s AI-driven creative services outperform traditional agencies - better,
             faster, and more affordable.

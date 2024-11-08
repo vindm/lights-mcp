@@ -55,7 +55,7 @@ const AxisSettingsFormField = (props) => {
 
   return (
     <FormField
-      label={<span className={'text-xs font-semibold text-gray-500 tracking-wide'}>{label}</span>}
+      label={<span className={'text-xs font-medium text-gray-500 tracking-wide'}>{label}</span>}
       className={classNames('pt-2.5 gap-y-3', className)}
       {...rest}
     />

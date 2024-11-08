@@ -94,7 +94,7 @@ export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = (props) => {
 const FilterTip: React.FC<{ children: React.ReactNode }> = (props) => {
   return (
     <div className={'flex flex-col gap-y-1 max-w-full'}>
-      <span className={'text-white text-sm font-semibold'}>Filter by</span>
+      <span className={'text-white text-sm font-medium'}>Filter by</span>
       <Formula>{props.children}</Formula>
     </div>
   );

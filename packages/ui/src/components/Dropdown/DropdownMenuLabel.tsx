@@ -24,7 +24,7 @@ export const DropdownMenuLabel: React.FC<SelectLabelProps> = React.memo((props) 
       <div className={'flex items-center truncate gap-x-1.5'}>
         <span className={'truncate'}>{selectedProperties?.[0]?.label}</span>
         {selectedProperties.length > 1 ? (
-          <div className={'flex items-center gap-x-px text-xs font-semibold text-gray-500'}>
+          <div className={'flex items-center gap-x-px text-xs font-medium text-gray-500'}>
             <PlusIcon className={'w-2.5 h-2.5'} />
             <span>{selectedProperties.length - 1} more</span>
           </div>

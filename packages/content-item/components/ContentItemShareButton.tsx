@@ -126,13 +126,13 @@ export const ContentItemShareButton: React.FC<ShareReportButtonProps> = ({ id, .
     >
       {!published && (
         <div className='p-4 flex flex-col justify-start items-start'>
-          <h4 className={'font-semibold'}>Share to web</h4>
+          <h4 className={'font-medium'}>Share to web</h4>
           <span className='text-xs mt-2 mb-4'>
             Create a sharable link to your {textType}. Only those with the link can access it — no
             login required.
             {isBoard ? (
               <div className={'flex flex-col gap-1 mt-3'}>
-                <span className={'font-semibold'}>Please note:</span>
+                <span className={'font-medium'}>Please note:</span>
                 <span>
                   Nested reports and boards existing at publication will become public, while new
                   elements created afterward will stay private.
@@ -153,13 +153,13 @@ export const ContentItemShareButton: React.FC<ShareReportButtonProps> = ({ id, .
       )}
       {published && (
         <div className='p-4 flex flex-col justify-start items-start'>
-          <h4 className={'font-semibold'}>This {textType} is live</h4>
+          <h4 className={'font-medium'}>This {textType} is live</h4>
           <span className='text-xs mt-2 mb-4'>
             Anyone with the link can view this {textType}, no login needed. Any updates made will be
             instantly reflected in the live version.
             {isBoard ? (
               <div className={'flex flex-col gap-1 mt-3'}>
-                <span className={'font-semibold'}>Please note:</span>
+                <span className={'font-medium'}>Please note:</span>
                 <span>
                   Nested reports and boards existing at publication will become public, while new
                   elements created afterward will stay private.

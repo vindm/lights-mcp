@@ -11,7 +11,7 @@ export const DataSourceExpired: React.FC<{
     <div className='w-full flex gap-4 items-center justify-between relative'>
       <div className={'flex gap-2.5 items-center justify-start relative'}>
         <ExclamationTriangleIcon className={'w-5 h-5 text-callout-800 shrink-0'} />
-        <span className={'text-xs text-callout-800 font-semibold'}>Session expired</span>
+        <span className={'text-xs text-callout-800 font-medium'}>Session expired</span>
       </div>
 
       <ReauthenticateButton

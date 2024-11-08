@@ -53,7 +53,7 @@ export function RangeCalendar(props) {
   return (
     <div {...calendarProps} ref={ref} className='inline-block'>
       <div className='flex items-center'>
-        <span className='flex-1 text-gray-750 text-xs font-semibold ml-3 uppercase tracking-wider'>
+        <span className='flex-1 text-gray-750 text-xs font-medium ml-3 uppercase tracking-wider'>
           {title}
         </span>
         <CalendarButton {...prevButtonProps}>
@@ -77,7 +77,7 @@ function CalendarGrid({ state, ...props }) {
 
   return (
     <table {...gridProps} cellPadding='0' className='flex-1'>
-      <thead {...headerProps} className='text-gray-400 text-xs font-semibold'>
+      <thead {...headerProps} className='text-gray-400 text-xs font-medium'>
         <tr>
           {weekDays.map((day, index) => (
             <th className='text-center h-9 w-9 font-normal' key={index}>

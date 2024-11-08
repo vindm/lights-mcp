@@ -125,8 +125,8 @@ export const MenuItemButton: React.FC<
             !selected || selectionMode === 'multiple' || selectionMode === 'group-multiple'
         },
         selected
-          ? 'font-medium text-gray-900 bg-gray-200/70'
-          : 'font-medium text-gray-800 hover:text-black hover:bg-gray-100',
+          ? 'font-normal text-gray-900 bg-gray-200/70'
+          : 'font-normal text-gray-800 hover:text-black hover:bg-gray-100',
         disabled && 'text-gray-400',
         className
       )}

@@ -45,7 +45,7 @@ export const PageHeader: React.FC<{
 export const PageHeaderTitle = (props) => (
   <h1
     {...props}
-    className='w-full bg-transparent font-medium leading-none tracking-tight text-black text-2xl md:text-3xl'
+    className='w-full bg-transparent font-medium leading-10 tracking-wide text-black text-2xl md:text-3xl'
   />
 );
 

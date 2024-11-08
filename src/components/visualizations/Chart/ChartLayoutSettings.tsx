@@ -44,7 +44,7 @@ export const ChartLayoutSettings: React.FC<{
       <div className={'w-64 absolute inset-0 bg-gray-50 overflow-y-auto scrollbar'}>
         <div className={'divide-y pb-4'}>
           <div className={'flex w-full justify-between items-center py-4 px-4'}>
-            <h3 className={'text-sm font-semibold'}>{titles[view]}</h3>
+            <h3 className={'text-sm font-medium'}>{titles[view]}</h3>
           </div>
           <div className={'py-0 px-4'}>
             {view === 'settings' && Settings ? (

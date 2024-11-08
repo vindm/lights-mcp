@@ -41,7 +41,7 @@ export const CollectionReportHeader: React.FC<{
           }}
           href={publicMode ? `/${data?.publicKey}?pid=${boardId}` : `/report/${data?.id}`}
         >
-          <h3 className={'text-sm font-semibold truncate'}>{contentItemName(data)}</h3>
+          <h3 className={'text-sm font-medium truncate'}>{contentItemName(data)}</h3>
           <span className={'absolute inset-0'} />
         </Link>
         <ReportDescription model={model} report={data} className={'flex items-center gap-1.5'} />

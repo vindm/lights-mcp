@@ -61,7 +61,7 @@ export const AdCreativeSuggestions: React.FC<{
         )}
       >
         <div className={'flex flex-col gap-y-0.5'}>
-          <h3 className={'text-sm font-semibold'}>Optimization metric</h3>
+          <h3 className={'text-sm font-medium'}>Optimization metric</h3>
           <p className={'text-xs text-gray-500'}>
             Choose a performance metric you want to optimize
           </p>

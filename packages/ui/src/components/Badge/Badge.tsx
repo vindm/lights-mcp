@@ -14,7 +14,7 @@ export interface BadgeProps extends ComponentProps<'div'> {
    * @default 'neutral'
    * @optional
    */
-  color?: 'callout' | 'primary' | 'neutral';
+  color?: 'callout' | 'primary' | 'neutral' | 'constructive';
   // TODO: Need types
   type?: string;
   // TODO: Need types
@@ -32,7 +32,9 @@ export const Badge: React.FC<BadgeProps> = (props) => {
         {
           'bg-callout-100 border-callout-100/30 text-callout-950': color === 'callout',
           'bg-primary-300 border-primary-300 text-primary-700': color === 'primary',
-          'bg-neutral-200 border-neutral-200 text-neutral-700': color === 'neutral'
+          'bg-neutral-200 border-neutral-200 text-neutral-700': color === 'neutral',
+          'bg-constructive-300 border-constructive-100/30 text-constructive-950':
+            color === 'constructive'
         },
         {
           'rounded-full': type === 'rounded',

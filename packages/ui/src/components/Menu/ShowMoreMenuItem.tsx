@@ -14,7 +14,7 @@ export const ShowMoreMenuItem = (props) => {
         weight={'solid'}
         noBorder
         className={
-          'justify-between bg-gray-100 bg-opacity-25 hover:bg-opacity-50 hover:text-black text-[10px] font-semibold py-1.5 my-0.5 text-black'
+          'justify-between bg-gray-100 bg-opacity-25 hover:bg-opacity-50 hover:text-black text-[10px] font-medium py-1.5 my-0.5 text-black'
         }
       >
         <div className={'flex items-center gap-4'}>

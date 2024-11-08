@@ -86,7 +86,7 @@ export function DimensionValueExtraction(props) {
 const ExtractionValueTip = () => {
   return (
     <div className={'space-y-1'}>
-      <span className={'font-semibold'}>Value Extractor</span>
+      <span className={'font-medium'}>Value Extractor</span>
       <p>
         Define a Snowflake SQL formula to automatically retrieve dimension values from naming
         conventions.
@@ -117,7 +117,7 @@ const ExtractionValueTip = () => {
 
 const ExtractionRuleTip = () => (
   <div className={'space-y-1'}>
-    <span className={'font-semibold'}>Rules</span>
+    <span className={'font-medium'}>Rules</span>
     <p>
       Define grouping rules by selecting the advertisement channel and applying specific filters.
     </p>

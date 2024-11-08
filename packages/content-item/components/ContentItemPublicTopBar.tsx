@@ -24,7 +24,7 @@ export const ContentItemPublicTopBar = (props) => {
           icon={LockClosedIcon}
           tip={
             <div className={'flex flex-col gap-y-1'}>
-              <span className={'font-semibold'}>Read-only mode</span>
+              <span className={'font-medium'}>Read-only mode</span>
               <p className={'max-w-full whitespace-break-spaces text-start'}>
                 This is the published version of the{' '}
                 {isFolderContentItem(contentItem) ? 'board' : 'report'}, and it is in read-only

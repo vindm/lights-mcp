@@ -144,7 +144,7 @@ export const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
                   color={'primary'}
                   type={'rounded'}
                   size={'sm'}
-                  className={'font-semibold shadow-none text-[11px] py-px px-1.5'}
+                  className={'font-medium shadow-none text-[11px] py-px px-1.5'}
                 >
                   Beta
                 </Badge>
@@ -155,7 +155,7 @@ export const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
                   color={'neutral'}
                   type={'rounded'}
                   size={'sm'}
-                  className={'font-semibold shadow-none text-[11px] py-px px-1.5'}
+                  className={'font-medium shadow-none text-[11px] py-px px-1.5'}
                 >
                   Coming soon
                 </Badge>

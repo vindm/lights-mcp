@@ -60,12 +60,12 @@ export default function MenuItem(props: {
         icon={icon}
         onClick={() => setSidebarOpen(false)}
         className={classNames(
-          'text-left flex flex-1 pl-2 group-hover:pr-16 py-1.5',
+          'text-left flex flex-1 pl-2 group-hover:pr-16 py-1.5 font-normal',
           !current && 'hover:bg-black/5'
         )}
       >
         <div className={'flex flex-1 justify-between items-center truncate gap-2 pr-2'}>
-          <span className={'truncate text-sm font-normal'}>{name}</span>
+          <span className={'truncate text-sm'}>{name}</span>
           {badge}
         </div>
       </NavButton>

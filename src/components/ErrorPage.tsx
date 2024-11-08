@@ -25,7 +25,7 @@ export const ErrorPage: React.FC<{
     <AuthenticationLayout>
       <div className='items-center mx-auto flex flex-col text-center max-w-80'>
         <div className='mt-10'>
-          <Heading className='text-2.5xl font-semibold'>{title || `Page not found`}</Heading>
+          <Heading className='text-2.5xl font-medium'>{title || `Page not found`}</Heading>
         </div>
         <div className='my-3 max-w-60 mx-auto'>
           <p className='text-xs text-gray-750 leading-normal font-medium'>
