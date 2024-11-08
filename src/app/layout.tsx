@@ -7,7 +7,7 @@ import Providers from '#/src/app/providers';
 import '../styles/globals.css';
 
 export const metadata: Metadata = {
-  title: 'SuperAds',
+  title: 'Superads',
   description: 'Simple and powerful ad analytics that helps everyone make better decisions.'
 };
 
@@ -47,8 +47,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           rel='stylesheet'
         />
 
-        <meta name='apple-mobile-web-app-title' content='SuperAds' />
-        <meta name='application-name' content='SuperAds' />
+        <meta name='apple-mobile-web-app-title' content='Superads' />
+        <meta name='application-name' content='Superads' />
         <meta name='msapplication-TileColor' content='#fcf9ef' />
         <meta name='theme-color' content='#fcf9ef' />
         <meta name='mobile-web-app-capable' content='yes' />

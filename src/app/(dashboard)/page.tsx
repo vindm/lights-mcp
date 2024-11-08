@@ -9,7 +9,7 @@ export default function DashboardHomePage() {
       <PageHeader
         title={'Home'}
         subtitle={
-          'Welcome to SuperAds, simple and powerful ad analytics that helps everyone make better decisions.'
+          'Welcome to Superads, simple and powerful ad analytics that helps everyone make better decisions.'
         }
       />
 

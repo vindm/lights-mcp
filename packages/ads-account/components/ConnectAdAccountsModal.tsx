@@ -25,7 +25,7 @@ export function ConnectAdAccountsModal(props: ConnectAdAccountsModalProps) {
     submit,
     show,
     title,
-    subtitle = 'Choose accounts you want SuperAds to access.',
+    subtitle = 'Choose accounts you want Superads to access.',
     setOpen,
     reconnect,
     isLoading,

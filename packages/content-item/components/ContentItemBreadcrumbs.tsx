@@ -148,7 +148,7 @@ export const ContentItemPublicBreadcrumbs: React.FC<{
       >
         <div className={'flex items-center gap-x-1'}>
           <SuperAdsIcon size={'md'} />
-          <span>SuperAds</span>
+          <span>Superads</span>
         </div>
       </Breadcrumb>
       {parentContentItem && parentContentItem.publicKey ? (

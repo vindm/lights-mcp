@@ -71,7 +71,7 @@ export const ContentItemNameInput: React.FC<{
   }, [contentItem?.name]);
 
   useEffect(() => {
-    document.title = [contentItemName(contentItem), 'SuperAds'].filter(Boolean).join(' | ');
+    document.title = [contentItemName(contentItem), 'Superads'].filter(Boolean).join(' | ');
   }, [contentItem?.name]);
 
   return (

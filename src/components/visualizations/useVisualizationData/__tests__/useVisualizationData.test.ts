@@ -159,7 +159,7 @@ describe('useVisualizationData', () => {
           clicks: 1142,
           reach: 234387,
           countAdId: 25,
-          campaignName: 'SuperAds'
+          campaignName: 'Superads'
         },
         {
           spend: 5642.51,
@@ -231,7 +231,7 @@ describe('useVisualizationData', () => {
             'BoFu_ASC_ValueBased_MainCountries',
             'BookCall_CreativeTest_ABO',
             'ToFu_Guide',
-            'SuperAds',
+            'Superads',
             'BoFu_ASC_ValueBased_NewMarkets',
             'AIMusicAlbum',
             'ToFu_AIMusicAlbum_ASC'
@@ -361,7 +361,7 @@ describe('useVisualizationData', () => {
             'BoFu_ASC_ValueBased_MainCountries',
             'BookCall_CreativeTest_ABO',
             'ToFu_Guide',
-            'SuperAds',
+            'Superads',
             'BoFu_ASC_ValueBased_NewMarkets',
             'AIMusicAlbum',
             'ToFu_AIMusicAlbum_ASC'

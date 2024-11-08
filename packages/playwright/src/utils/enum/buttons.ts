@@ -33,7 +33,7 @@ export const buttons = {
   Duplicate: 'Duplicate',
   // E
   Edit: 'Edit',
-  ExploreSuperAds: 'Explore SuperAds',
+  ExploreSuperAds: 'Explore Superads',
   // F
   ForgotPassword: 'Forgot password?',
   // G

@@ -93,7 +93,7 @@ describe('ReportFilters', () => {
             type: 'META',
             adsAccountIds: ['356222349028771'],
             lastSync: 1723048780,
-            adsAccountName: 'SuperAds by Superside',
+            adsAccountName: 'Superads by Superside',
             workspaceId: 'a095f8d4-d4a7-425a-9c74-70577e6adac3',
             currency: 'USD',
             failedSync: 0,
@@ -116,11 +116,11 @@ describe('ReportFilters', () => {
     });
 
     const options = screen.getAllByRole('menuitemradio');
-    expect(options[0]).toHaveTextContent('SuperAds by Superside');
+    expect(options[0]).toHaveTextContent('Superads by Superside');
     expect(options[1]).toHaveTextContent('Superside by Superside');
 
     await act(async () => {
-      await user.click(screen.getByRole('menuitemradio', { name: 'SuperAds by Superside' }));
+      await user.click(screen.getByRole('menuitemradio', { name: 'Superads by Superside' }));
     });
 
     await waitFor(() => {

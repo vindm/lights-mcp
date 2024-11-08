@@ -5,7 +5,7 @@ import logo from './public/logo.svg';
 addons.setConfig({
   theme: create({
     base: 'light',
-    brandTitle: 'SuperAds',
+    brandTitle: 'Superads',
     brandImage: logo,
     brandUrl: 'https://superads.ai/',
     fontBase: '"Inter", sans-serif',
