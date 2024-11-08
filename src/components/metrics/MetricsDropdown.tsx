@@ -108,8 +108,6 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
     }
   }, [selectionMode, display]);
 
-  console.log(rest);
-
   return (
     <Dropdown
       size={'sm'}

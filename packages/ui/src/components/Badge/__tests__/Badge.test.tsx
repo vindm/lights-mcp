@@ -19,9 +19,9 @@ describe('Badge Component', () => {
 
   ['callout', 'primary', 'neutral'].forEach((color) => {
     const classNameByColor: Record<string, string> = {
-      callout: 'bg-callout-50',
-      primary: 'bg-primary-200',
-      neutral: 'bg-gray-200'
+      callout: 'bg-callout-100',
+      primary: 'bg-primary-300',
+      neutral: 'bg-neutral-200'
     };
 
     it(`changes color based on 'color' prop (${color})`, () => {
