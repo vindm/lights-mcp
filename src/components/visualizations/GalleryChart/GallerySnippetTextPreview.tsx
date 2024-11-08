@@ -8,7 +8,7 @@ export const GallerySnippetTextPreview = (props) => {
   return (
     <div
       className={classNames(
-        'bg-gray-50 flex flex-col flex-0 shrink-0 aspect-square items-center justify-center  border border-gray-100 rounded-t',
+        'bg-primary-50 flex flex-col flex-0 shrink-0 aspect-square items-center justify-center  border border-primary-100 rounded-t',
         openData ? 'cursor-pointer' : '',
         size === 'xs' ? 'p-1' : 'p-4'
       )}

@@ -15,7 +15,7 @@ export const GallerySnippetMediaPreview = (props) => {
 
   return (
     <div
-      className={'bg-gray-50 relative flex flex-1 flex-grow-0 basis-auto overflow-hidden'}
+      className={'bg-primary-50 relative flex flex-1 flex-grow-0 basis-auto overflow-hidden'}
       style={
         size === 'md' && !isAccBreakdown
           ? undefined

@@ -160,7 +160,7 @@ export const MenuItemLabel: React.FC<MenuItemProps> = (props) => {
   const { item } = props;
 
   return (
-    <div className={'flex flex-1 justify-between items-center overflow-x-hidden '}>
+    <div className={'flex flex-1 justify-between items-center overflow-x-hidden font-normal'}>
       {typeof item.label === 'string' ? (
         <span className={'truncate'}>{item.label}</span>
       ) : (

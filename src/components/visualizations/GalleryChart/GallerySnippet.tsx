@@ -29,7 +29,7 @@ export const GallerySnippet = (props) => {
       className={classNames('rounded transition-all ease-in flex flex-col', 'overflow-hidden', {
         'opacity-80 hover:opacity-100 hover:scale-[1.05]': size === 'xs',
         'h-fit mt-4 first:ml-4 last:mr-4 min-w-[170px]': size === 'sm',
-        'border border-gray-100 hover:bg-gray-100': size === 'md'
+        'border border-neutral-100 hover:bg-neutral-50': size === 'md'
       })}
       style={size === 'sm' ? { width: `${width}px` } : {}}
     >
