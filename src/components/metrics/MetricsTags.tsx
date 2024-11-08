@@ -128,7 +128,13 @@ export const MetricsTags = memo((props: MeasurementTagsProps) => {
             textValue={item.label}
             className={styles.listBoxItem}
           >
-            <Button size={'sm'} color='tertiary' component={'div'} className={'cursor-grab m-1'}>
+            <Button
+              size={'sm'}
+              component={'div'}
+              weight='outline'
+              color='neutral'
+              className={'cursor-grab m-1 bg-white'}
+            >
               <MetricLabel
                 className={'text-black'}
                 data-tooltip-id={`metric-tag-tooltip-${item.value}`}

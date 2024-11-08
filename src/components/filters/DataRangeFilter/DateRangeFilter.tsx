@@ -33,7 +33,8 @@ export const DateRangeFilter = React.memo((props: DateRangeFilterProps) => {
     <Dropdown
       withChevron
       size={props.size}
-      color={'tertiary'}
+      color={'neutral'}
+      weight='outline'
       open={state.isOpen}
       disabled={props.disabled}
       isStatic={props.isStatic}
