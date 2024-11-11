@@ -11,27 +11,51 @@ export function getButtonViewClasses(props: {
 }) {
   const { color, weight = 'solid', isDisabled, isActive, plain, noBorder } = props;
 
+  const isSolid = weight === 'solid';
+  const isOutline = weight === 'outline';
+  const isGhost = weight === 'ghost';
+  const isInline = weight === 'inline';
+
   const baseClasses = classNames(
-    'text-black',
-    { 'opacity-50': isDisabled },
-    { 'border border-transparent': !noBorder }
+    'text-dark-950',
+    { 'border border-transparent': !noBorder },
+    {
+      'bg-dark-100 text-dark-400': isDisabled,
+      'border-dark-100 bg-white': (isOutline || isGhost) && isDisabled,
+      'border-[1.5px]': (isOutline || isGhost) && !noBorder && isDisabled,
+      'border-transparent': isGhost && isDisabled,
+      'bg-transparent': isInline && isDisabled
+    },
+    { 'border-0': plain }
   );
 
   if (plain || !color) {
     return classNames(baseClasses);
   }
 
-  if (color === 'primary') {
+  if (color === 'primary' || color == 'default') {
     return classNames(
       baseClasses,
-      '[aria-selected="true"]:bg-primary-300 [aria-selected="true"]:border-primary-300 [aria-selected="true"]:text-black',
-      {
-        'bg-primary-500 text-white': weight === 'solid',
-        'border-primary-500': weight === 'solid' || weight === 'outline',
-        'bg-white text-black': weight === 'outline' || weight === 'ghost',
-        'hover:bg-primary-400 hover:border-primary-400 hover:text-white':
-          weight !== 'inline' && !isDisabled
-      }
+      '[aria-selected="true"]:bg-primary-600 [aria-selected="true"]:border-primary-600 [aria-selected="true"]:text-light-950',
+      isActive
+        ? {
+            'bg-primary-600 text-light-950': isSolid && !isDisabled,
+            'bg-primary-200 text-primary-800': (isOutline || isGhost) && !isDisabled,
+            'text-primary-950': isInline && !isDisabled
+          }
+        : {
+            'bg-primary-800 text-light-950': isSolid && !isDisabled,
+            'border-primary-800': isSolid && !isDisabled,
+            'border-primary-300': isOutline && !isDisabled,
+            'bg-transparent': (isOutline || isGhost) && !isDisabled,
+            'text-primary-800': (isInline || isGhost || isOutline) && !isDisabled,
+
+            'hover:bg-primary-700 hover:border-primary-700 hover:text-light-950':
+              !isInline && !isDisabled && !isOutline && !isGhost,
+            'hover:bg-primary-100 hover:border-primary-100':
+              !isInline && !isDisabled && (isOutline || isGhost),
+            'hover:text-primary-900': isInline
+          }
     );
   }
 
@@ -40,47 +64,36 @@ export function getButtonViewClasses(props: {
       baseClasses,
       isActive
         ? {
-            'bg-black/80 border-black/80 text-white': weight === 'solid',
-            'bg-black/5 border-black text-black': weight !== 'solid' && weight !== 'inline'
+            'bg-secondary-800 border-secondary-800 text-light-950': isSolid && !isDisabled,
+            'bg-secondary-100 border-secondary-100 text-secondary-950':
+              !isSolid && !isInline && !isDisabled,
+            'text-dark-700': isInline && !isDisabled
           }
         : {
-            'bg-black text-white': weight === 'solid',
-            'bg-white/20 text-black': weight !== 'solid',
-            'border-black': weight === 'solid' || weight === 'outline',
-            'hover:bg-black/80 hover:border-black/80 hover:text-white':
-              weight === 'solid' && !isDisabled,
-            'hover:bg-black/5 hover:border-black hover:text-black':
-              weight !== 'solid' && weight !== 'inline' && !isDisabled
+            'bg-secondary-600 border-secondary-600 text-light-950': isSolid && !isDisabled,
+            'bg-transparent text-dark-950': !isSolid && !isDisabled,
+            'border-dark-200': isOutline && !isDisabled,
+
+            'hover:bg-secondary-700 hover:border-secondary-700 hover:text-light-950':
+              isSolid && !isDisabled,
+            'hover:bg-secondary-50 hover:border-secondary-50 hover:text-dark-950':
+              !isSolid && !isInline && !isDisabled,
+            'hover:text-dark-900': isInline && !isDisabled
           }
     );
   }
 
-  if (color === 'tertiary') {
+  if (color === 'neutral' || color === 'tertiary' || color === 'callout') {
     return classNames(
       baseClasses,
-      'aria-selected:bg-black/80 aria-selected:border-black/10 aria-selected:text-white',
       isActive
-        ? 'bg-black/80 border-black/10 text-white'
+        ? 'bg-neutral-300 border-neutral-300'
         : {
-            'bg-neutral-50': weight === 'solid',
-            'border-black/10': weight === 'solid' || weight === 'outline',
-            'hover:bg-neutral-100 hover:border-black/10': weight !== 'inline' && !isDisabled
-          }
-    );
-  }
+            'bg-neutral-50 text-dark-900': isSolid && !isDisabled,
+            'border-neutral-50': isSolid && !isDisabled,
+            'border-dark-200': isOutline && !isDisabled,
 
-  if (color === 'neutral') {
-    return classNames(
-      baseClasses,
-      isActive
-        ? 'bg-black/10 border-black/10 text-black'
-        : {
-            'bg-black/5 text-black': weight === 'solid',
-            'border-black/5': weight === 'solid',
-            'border-black/10': weight === 'outline',
-            // 'text-gray-600': weight !== 'solid',
-            'hover:bg-black/10 hover:border-black/10 hover:text-black':
-              weight !== 'inline' && !isDisabled
+            'hover:bg-neutral-200 hover:border-neutral-200': weight !== 'inline' && !isDisabled
           }
     );
   }
@@ -90,26 +103,42 @@ export function getButtonViewClasses(props: {
       baseClasses,
       isActive
         ? {
-            'bg-red-500/80 border-red-500/80 text-white': weight === 'solid',
-            'bg-red-500/5 border-red-500 text-red-500': weight !== 'solid' && weight !== 'inline'
+            'bg-destructive-700 border-destructive-700 text-light-950': isSolid && !isDisabled,
+            'bg-destructive-500 border-destructive-500 text-destructive-500':
+              !isSolid && !isInline && !isDisabled
           }
         : {
-            'bg-red-500 text-white': weight === 'solid',
-            'bg-white/20 text-red-500': weight !== 'solid',
-            'border-red-500': weight === 'solid' || weight === 'outline',
-            'hover:bg-red-500/80 hover:border-red-500/80 hover:text-white':
-              weight === 'solid' && !isDisabled,
-            'hover:bg-red-500/5 hover:border-red-500 hover:text-red-500':
-              weight !== 'solid' && weight !== 'inline' && !isDisabled
+            'bg-destructive-500 text-light-950': isSolid && !isDisabled,
+            'bg-transparent text-destructive-500': !isSolid && !isDisabled,
+            'border-destructive-500': (isSolid || isOutline) && !isDisabled,
+
+            'hover:bg-destructive-600 hover:border-destructive-600 hover:text-light-950':
+              isSolid && !isDisabled,
+            'hover:bg-destructive-500/5 hover:border-destructive-500 hover:text-destructive-500':
+              !isSolid && !isInline && !isDisabled
           }
     );
   }
 
-  if (color == 'default') {
-    if (isDisabled) {
-      return 'bg-gray-100 text-gray-900 ring-1 ring-inset ring-gray-300';
-    } else {
-      return 'bg-white text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50';
-    }
+  if (color === 'constructive') {
+    return classNames(
+      baseClasses,
+      isActive
+        ? {
+            'bg-constructive-700 border-constructive-700 text-light-950': isSolid && !isDisabled,
+            'bg-constructive-500 border-constructive-500 text-constructive-500':
+              !isSolid && !isInline && !isDisabled
+          }
+        : {
+            'bg-constructive-500 text-light-950': isSolid && !isDisabled,
+            'bg-transparent text-constructive-500': !isSolid && !isDisabled,
+            'border-constructive-500': (isSolid || isOutline) && !isDisabled,
+
+            'hover:bg-constructive-600 hover:border-constructive-600 hover:text-light-950':
+              isSolid && !isDisabled,
+            'hover:bg-constructive-500/5 hover:border-constructive-500 hover:text-constructive-500':
+              !isSolid && !isInline && !isDisabled
+          }
+    );
   }
 }

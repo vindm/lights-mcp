@@ -9,6 +9,7 @@ export type ButtonColor =
   | 'callout'
   | 'neutral'
   | 'destructive'
+  | 'constructive'
   | 'default';
 export type ButtonWeight = 'solid' | 'outline' | 'ghost' | 'inline';
 export type ButtonSide = 'left' | 'middle' | 'right';
