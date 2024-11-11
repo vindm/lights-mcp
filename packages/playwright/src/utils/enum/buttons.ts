@@ -58,6 +58,7 @@ export const buttons = {
   Published: 'Published',
   PublishedLocator: '//*[text()="Published"]/ancestor::button',
   PublishReport: 'Publish report',
+  PublishBoard: 'Publish board',
   // Q
   // R
   Remove: 'Remove',
@@ -80,6 +81,7 @@ export const buttons = {
   Unpublished: 'Unpublished',
   UnpublishedLocator: '//*[text()="Unpublished"]',
   UnpublishReport: 'Unpublish report',
+  UnpublishBoard: 'Unpublish board',
   // V
   // W
   Workspaces: 'Workspaces'

@@ -449,15 +449,15 @@ export class BaseSteps {
     return typeof code == 'string' ? code : '';
   }
 
-  async openAcceptInviteLink(url: string) {
-    Logger.log(`Opening accept invite link '${url}'`);
+  async clearContextAndOpenLink(url: string) {
+    Logger.log(`Opening link '${url}'`);
     const context = this.page.context();
     await context.clearCookies();
     await this.page.evaluate(() => {
       localStorage.clear();
       sessionStorage.clear();
     });
-    await this.page.goto(url);
+    await this.goToUrl(url);
   }
 
   async switchToPreviewUrl() {

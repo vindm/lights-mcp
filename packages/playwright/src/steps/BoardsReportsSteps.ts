@@ -4,7 +4,7 @@ import axios from 'axios';
 import { PNG } from 'pngjs';
 import sharp from 'sharp';
 import { BaseSteps } from './BaseSteps';
-import { ReportsPage } from '../pages/ReportsPage';
+import { ReportsPage } from '../pages/BoardsReportsPage';
 import { config } from '../utils/config';
 import { addFilterConditions } from '../utils/enum/addFilterConditions';
 import { addFilterType } from '../utils/enum/addFilterType';
@@ -12,6 +12,7 @@ import { buttons } from '../utils/enum/buttons';
 import { customDimensionNames } from '../utils/enum/customDimensionsNames';
 import { labels } from '../utils/enum/labels';
 import { loadingSpinnerValues } from '../utils/enum/loadingSpinnerValues';
+import { messages } from '../utils/enum/messages';
 import { screenshotsPath } from '../utils/enum/screenshotsPath';
 import { Logger } from '../utils/logger';
 const pixelmatch = (await import('pixelmatch')).default;
@@ -50,22 +51,95 @@ export class ReportsSteps extends BaseSteps {
     return boardsArray ? boardsArray : [];
   }
 
+  async createSubboard(parentBoardName: string, subboardName: string, subboardDescription: string) {
+    Logger.log(
+      `Creating subboard with name '${subboardName}' and description '${subboardDescription}'`
+    );
+
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
+    const boardInTable = this.page.locator(
+      await this.reportsPage.getReport_Board_InTableLocatorByName(parentBoardName)
+    );
+    await boardInTable.hover();
+    await boardInTable.click();
+    const actionButtonForItemInTable = boardInTable.locator(
+      this.reportsPage.createBoardReportbuttonLocator
+    );
+    await actionButtonForItemInTable.hover();
+    await actionButtonForItemInTable.click({ force: true });
+    await BaseSteps.waitForMiliseconds(2000);
+    await this.page.click(this.reportsPage.createSubboardbuttonLocator);
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
+    await BaseSteps.waitForMiliseconds(1000);
+    await this.itemShouldBeDisplayedInTable(labels.UntitledBoard);
+    await BaseSteps.waitForMiliseconds(300);
+    await this.page.fill(this.reportsPage.report_board_NameInputFieldLocator, subboardName);
+    await BaseSteps.waitForMiliseconds(300);
+    await this.page.fill(
+      this.reportsPage.report_board_DescriptionInputFieldLocator,
+      subboardDescription
+    );
+    await BaseSteps.waitForMiliseconds(300);
+    await this.expandBoard(subboardName);
+  }
+
   async expandBoard(boardName: string) {
     Logger.log(`Expand board with name '${boardName}'`);
     const boardInTable = this.page.locator(
       await this.reportsPage.getReport_Board_InTableLocatorByName(boardName)
     );
+    await BaseSteps.waitForMiliseconds(1000);
     await boardInTable.click();
-    await BaseSteps.waitForMiliseconds(2000);
-    await boardInTable.locator(this.reportsPage.expandBoardButtonLocator).click();
-    await BaseSteps.waitForMiliseconds(2000);
+    await BaseSteps.waitForMiliseconds(1000);
+    const expandButtonForItemInTable = boardInTable.locator(
+      this.reportsPage.expandBoardButtonLocator
+    );
+    await expandButtonForItemInTable.hover();
+    await BaseSteps.waitForMiliseconds(1000);
+    await expandButtonForItemInTable.click();
+    await BaseSteps.waitForMiliseconds(1000);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
   }
 
-  async createReportInBoard(boardName: string, reportName: string, reportDescription: string) {
-    Logger.log(
-      `Create report with name '${reportName}' and description '${reportDescription}' to the board ${boardName}`
+  async expandReport(reportName: string) {
+    Logger.log(`Expand report with name ${reportName}`);
+    const reportInTable = this.page.locator(
+      await this.reportsPage.getReport_Board_InTableLocatorByName(reportName)
     );
+    await reportInTable.click();
+    await BaseSteps.waitForMiliseconds(1000);
+  }
+
+  async opeenSubboardOnPublishedBoard(subboardName: string) {
+    Logger.log(`Open subboard with name '${subboardName}'`);
+    const reportToShow = this.page.locator(
+      await this.reportsPage.getSubboardLocatorByName(subboardName)
+    );
+    await BaseSteps.waitForMiliseconds(1000);
+    await reportToShow.click();
+    await BaseSteps.waitForMiliseconds(1000);
+  }
+
+  async openReportOnPublishedBoard(reportName: string) {
+    Logger.log(`Open report with name '${reportName}'`);
+    const reportToShow = this.page.locator(
+      await this.reportsPage.getPublishedReportLocatorByName(reportName)
+    );
+    await reportToShow.click();
+    await BaseSteps.waitForMiliseconds(1000);
+  }
+
+  async clickOnBreadcrumbPage(pageName: string) {
+    Logger.log(`Open breadcrumb page with name ${pageName}`);
+    const pageToOpen = this.page.locator(
+      await this.reportsPage.getBreadcrumbLocatorByName(pageName)
+    );
+    await pageToOpen.click();
+    await BaseSteps.waitForMiliseconds(1000);
+  }
+
+  async createReportInBoard(boardName: string, reportName: string, reportDescription: string) {
+    Logger.log(`Create report with name "${reportName}" and description '${reportDescription}'`);
 
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     const boardInTable = this.page.locator(
@@ -78,9 +152,10 @@ export class ReportsSteps extends BaseSteps {
     );
     await actionButtonForItemInTable.hover();
     await actionButtonForItemInTable.click({ force: true });
+    await BaseSteps.waitForMiliseconds(2500);
     await this.page.click(this.reportsPage.createReportbuttonLocator);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
-    await BaseSteps.waitForMiliseconds(300);
+    await BaseSteps.waitForMiliseconds(1500);
     await this.page.fill(this.reportsPage.report_report_NameInputFieldLocator, reportName);
     await BaseSteps.waitForMiliseconds(300);
     await this.page.fill(
@@ -94,7 +169,7 @@ export class ReportsSteps extends BaseSteps {
   async getPublishedReportUrl(): Promise<string> {
     Logger.log('Getting the published report URL');
     const attributeValue = await this.page
-      .locator(this.reportsPage.publishedReportURLLocator)
+      .locator(this.reportsPage.publishedPageURLLocator)
       .getAttribute('value');
 
     if (attributeValue) {
@@ -131,11 +206,11 @@ export class ReportsSteps extends BaseSteps {
 
   async deleteItemInSidebarByLocator(locator: Locator) {
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
-    await locator.hover();
-    await BaseSteps.waitForMiliseconds(1000);
-    await locator.click();
     await BaseSteps.waitForMiliseconds(1000);
     const actionButtonForItemInTable = locator.locator(this.reportsPage.boardActionButtonLocator);
+    await BaseSteps.waitForMiliseconds(1000);
+    await actionButtonForItemInTable.hover();
+    await BaseSteps.waitForMiliseconds(1000);
     await actionButtonForItemInTable.click();
     await BaseSteps.waitForMiliseconds(1000);
     await this.clickOnUIButton(buttons.Delete);
@@ -242,16 +317,21 @@ export class ReportsSteps extends BaseSteps {
     await this.selectAdAccount(categoryName, accountName);
   }
 
-  async SwitchReportToPublicAndReturnLink(): Promise<string> {
-    Logger.log(`Switch active report to public`);
+  async SwitchBoardToPublicAndReturnLink(boardName: string): Promise<string> {
+    Logger.log(`Switch board ${boardName} to public`);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPagePulse, false);
+    const activeBoard = this.page.locator(
+      await this.reportsPage.getReport_Board_InTableLocatorByName(boardName)
+    );
+    await activeBoard.click();
+    await BaseSteps.waitForMiliseconds(2000);
     await this.UIElementShouldBeDisplayed(buttons.Unpublished);
     await this.clickOnUIButtonByStringLocator(buttons.UnpublishedLocator);
-    await this.clickOnUIButton(buttons.PublishReport);
+    await this.clickOnUIButton(buttons.PublishBoard);
     await BaseSteps.waitForMiliseconds(1000);
     await this.UIElementShouldBeDisplayed(buttons.Published);
-    await this.UIElementShouldBeDisplayed(buttons.UnpublishReport);
-    const urlLocator = this.page.locator(this.reportsPage.publishedReportURLLocator);
+    await this.UIElementShouldBeDisplayed(buttons.UnpublishBoard);
+    const urlLocator = this.page.locator(this.reportsPage.publishedPageURLLocator);
     await this.UIElementByLocatorShouldBeDisplayed(urlLocator);
     await BaseSteps.waitForMiliseconds(1000);
     await urlLocator.click();
@@ -262,6 +342,38 @@ export class ReportsSteps extends BaseSteps {
     const copiedLink = await this.page.evaluate(() => navigator.clipboard.readText());
     Logger.log(`Copied link: ${copiedLink}`);
     return copiedLink;
+  }
+
+  async SwitchReportToPublicAndReturnLink(): Promise<string> {
+    Logger.log(`Switch active report to public`);
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPagePulse, false);
+    await this.UIElementShouldBeDisplayed(buttons.Unpublished);
+    await this.clickOnUIButtonByStringLocator(buttons.UnpublishedLocator);
+    await this.clickOnUIButton(buttons.PublishReport);
+    await BaseSteps.waitForMiliseconds(1000);
+    await this.UIElementShouldBeDisplayed(buttons.Published);
+    await this.UIElementShouldBeDisplayed(buttons.UnpublishReport);
+    const urlLocator = this.page.locator(this.reportsPage.publishedPageURLLocator);
+    await this.UIElementByLocatorShouldBeDisplayed(urlLocator);
+    await BaseSteps.waitForMiliseconds(1000);
+    await urlLocator.click();
+    await BaseSteps.waitForMiliseconds(300);
+    await this.forceClickOnXPATHLocator(
+      await this.reportsPage.getUiButtonLocator(buttons.Published)
+    );
+    const copiedLink = await this.page.evaluate(() => navigator.clipboard.readText());
+    Logger.log(`Copied link: ${copiedLink}`);
+    return copiedLink;
+  }
+
+  async SwitchBoardToPrivateAndReturnLink() {
+    Logger.log(`Switch active board to private`);
+    await this.UIElementShouldBeDisplayed(messages.ThereNothingYet);
+    await this.UIElementShouldBeDisplayed(buttons.Published);
+    await this.clickOnUIButtonByStringLocator(buttons.PublishedLocator);
+    await this.clickOnUIButton(buttons.UnpublishBoard);
+    await this.UIElementShouldBeDisplayed(buttons.Unpublished);
+    await this.UIElementShouldBeDisplayed(buttons.PublishBoard);
   }
 
   async SwitchReportToPrivateAndReturnLink() {
@@ -340,7 +452,26 @@ export class ReportsSteps extends BaseSteps {
     Logger.log(
       `Checking if board with name '${boardName}' should be displayed in table: ${displayed}`
     );
-    return this.checkIfItemIsDisplayedInTable(boardName, displayed);
+    return await this.checkIfItemIsDisplayedInTable(boardName, displayed);
+  }
+
+  async checkIfSubboardIsDisplayedInPublishedBoard(subboardName: string, displayed = true) {
+    Logger.log(
+      `Checking if subboard with name '${subboardName}' should be displayed in published board: ${displayed}`
+    );
+    let isVisible = false;
+    try {
+      await BaseSteps.forceWaitFor(async () => {
+        isVisible =
+          (await this.page.isVisible(
+            await this.reportsPage.getSubboardLocatorByName(subboardName)
+          )) === displayed;
+        return isVisible;
+      });
+    } catch (error) {
+      Logger.log(`${error}`);
+    }
+    return isVisible;
   }
 
   async checkIfReportIsDisplayedInTable(reportName: string, displayed = true) {
@@ -348,6 +479,25 @@ export class ReportsSteps extends BaseSteps {
       `Checking if report with name '${reportName}' should be displayed in table: ${displayed}`
     );
     return this.checkIfItemIsDisplayedInTable(reportName, displayed);
+  }
+
+  async checkIfReportIsDisplayedOnPublishedBoard(reportName: string, displayed = true) {
+    Logger.log(
+      `Checking if report with name '${reportName}' should be displayed on published board: ${displayed}`
+    );
+    let isVisible = false;
+    try {
+      await BaseSteps.forceWaitFor(async () => {
+        isVisible =
+          (await this.page.isVisible(
+            await this.reportsPage.getPublishedReportLocatorByName(reportName)
+          )) === displayed;
+        return isVisible;
+      });
+    } catch (error) {
+      Logger.log(`${error}`);
+    }
+    return isVisible;
   }
 
   async checkIfItemIsDisplayedInTable(reportName: string, displayed = true) {
