@@ -33,7 +33,7 @@ export function getButtonViewClasses(props: {
     return classNames(baseClasses);
   }
 
-  if (color === 'primary' || color == 'default') {
+  if (color === 'primary') {
     return classNames(
       baseClasses,
       '[aria-selected="true"]:bg-primary-600 [aria-selected="true"]:border-primary-600 [aria-selected="true"]:text-light-950',
@@ -140,5 +140,13 @@ export function getButtonViewClasses(props: {
               !isSolid && !isInline && !isDisabled
           }
     );
+  }
+
+  if (color == 'default') {
+    if (isDisabled) {
+      return 'bg-gray-100 text-gray-900 ring-1 ring-inset ring-gray-300';
+    } else {
+      return 'bg-white text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50';
+    }
   }
 }

@@ -29,11 +29,15 @@ export const Snippet: React.FC<
       exit={{ opacity: 0, height: 0 }}
       transition={withAnimation ? { ease: 'easeIn', duration, delay } : { duration: 0 }}
       {...rest}
-      className={classNames('bg-white border rounded  overflow-hidden', props.className, {
-        'bg-callout-50 border-callout-200': color === 'callout',
-        'bg-primary-100 border-primary-200': color === 'primary',
-        'bg-neutral-50 border-neutral-100': color === 'neutral'
-      })}
+      className={classNames(
+        'bg-white border border-dark-200 rounded  overflow-hidden',
+        props.className,
+        {
+          'bg-callout-50 border-callout-200': color === 'callout',
+          'bg-primary-100 border-primary-200': color === 'primary',
+          'bg-neutral-50 border-neutral-100': color === 'neutral'
+        }
+      )}
     />
   );
 };
