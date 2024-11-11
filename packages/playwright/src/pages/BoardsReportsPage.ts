@@ -11,7 +11,7 @@ export class ReportsPage extends BasePage {
   public report_board_NameInputFieldLocator = 'input[placeholder="Untitled board"]';
   public report_board_DescriptionInputFieldLocator = 'div[placeholder="Add description..."]';
   public report_report_NameInputFieldLocator = 'input[placeholder="Untitled report"]';
-  public publishedReportURLLocator = '//h4/../button/span/..';
+  public publishedPageURLLocator = '//h4/../button/span/..';
   public datepickerDropdownLocator = '[data-testid="date-picker-dropdown"]';
   public groupByDropdownLocator = '[data-testid="select-breakdown-dropdown"]';
   public reachPipeLocator = '[data-group-key="reach"]';
@@ -86,5 +86,17 @@ export class ReportsPage extends BasePage {
     filterValue: string
   ) {
     return `(//span[contains(., "${filterType}") and contains(., "${filterCondition}") and contains(., "${filterValue}")]/../../../button)[last()]`;
+  }
+
+  async getPublishedReportLocatorByName(reportName: string) {
+    return `//h3[text()="${reportName}"]/ancestor::a`;
+  }
+
+  async getBreadcrumbLocatorByName(pageName: string) {
+    return `//li/a[text()="${pageName}"]`;
+  }
+
+  async getSubboardLocatorByName(subboardName: string) {
+    return `(//div//*[text()="${subboardName}"])[last()]`;
   }
 }

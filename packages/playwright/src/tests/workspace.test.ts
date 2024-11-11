@@ -161,7 +161,7 @@ test.describe(`${specName}`, () => {
     invitationURL = await settingsAndMembersSteps.getAcceptInviteLinkFromEmail(
       newInviteUser.userEmail
     );
-    await settingsAndMembersSteps.openAcceptInviteLink(invitationURL);
+    await settingsAndMembersSteps.clearContextAndOpenLink(invitationURL);
     await BaseSteps.waitForMiliseconds(2000);
     await signUpSteps.fillSignUpForm(
       newInviteUser.userEmail,
@@ -226,7 +226,7 @@ test.describe(`${specName}`, () => {
     const invitationURL = await settingsAndMembersSteps.getAcceptInviteLinkFromEmail(
       inviteUserWithoutWorkspace.userEmail
     );
-    await settingsAndMembersSteps.openAcceptInviteLink(invitationURL);
+    await settingsAndMembersSteps.clearContextAndOpenLink(invitationURL);
     await BaseSteps.waitForMiliseconds(2000);
     await loginSteps.fillLoginForm(
       inviteUserWithoutWorkspace.userEmail,
@@ -317,7 +317,7 @@ test.describe(`${specName}`, () => {
     const invitationURL = await settingsAndMembersSteps.getAcceptInviteLinkFromEmail(
       inviteUserWithWorkspace.userEmail
     );
-    await settingsAndMembersSteps.openAcceptInviteLink(invitationURL);
+    await settingsAndMembersSteps.clearContextAndOpenLink(invitationURL);
     await BaseSteps.waitForMiliseconds(2000);
     await loginSteps.fillLoginForm(
       inviteUserWithWorkspace.userEmail,

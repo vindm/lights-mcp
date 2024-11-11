@@ -1,7 +1,7 @@
 import { Page } from '@playwright/test';
 import { BaseSteps } from './BaseSteps';
+import { ReportsPage } from '../pages/BoardsReportsPage';
 import { CustomDimensionsPage } from '../pages/CustomDimensionsPage';
-import { ReportsPage } from '../pages/ReportsPage';
 import { config } from '../utils/config';
 import { addFilterConditions } from '../utils/enum/addFilterConditions';
 import { addFilterType } from '../utils/enum/addFilterType';
