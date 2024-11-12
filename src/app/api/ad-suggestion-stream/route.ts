@@ -1,5 +1,5 @@
-import { type NextRequest } from 'next/server';
 import { OpenAIStream, StreamingTextResponse } from 'ai';
+import { type NextRequest } from 'next/server';
 import { generateAdSuggestionStream } from '#/src/api/adSuggestion/generateAdSuggestionStream';
 
 export const runtime = 'edge';

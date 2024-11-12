@@ -1,5 +1,4 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { NOT_MEASURABLE_MODEL_FIELDS } from '#/packages/model-field/constants/modelFields';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { ModelField } from '#/packages/model-field/types/ModelField';
@@ -21,7 +20,7 @@ const normalizeAdData = (
     .filter((key) => !NOT_MEASURABLE_MODEL_FIELDS.includes(key))
     .reduce((acc, key) => {
       const field = modelFields?.find((field) => field.propertyName === key);
-      const value = ad[key];
+      const value = ad[key as keyof typeof ad];
 
       if (field) {
         return {
@@ -39,6 +38,7 @@ export const useAdCreativeSuggestionStreamQuery = (props: {
   ad: AdCreative & { imageUrl?: string };
   refAds: (AdCreative & { imageUrl?: string })[];
   isLoading?: boolean;
+  currency?: string;
 }) => {
   const { modelData, metric, ad, currency, refAds, isLoading } = props;
 
@@ -66,7 +66,7 @@ export const useAdCreativeSuggestionStreamQuery = (props: {
     url: '/api/ad-suggestion-stream',
     method: 'POST',
     body: JSON.stringify({
-      metric: selectedField?.name,
+      metric: selectedField ? selectedField?.name : '',
       ad: normalizeAdData(ad, modelFields),
       refAds: refAds.map((ad) => normalizeAdData(ad, modelFields, currency))
     })
@@ -75,7 +75,7 @@ export const useAdCreativeSuggestionStreamQuery = (props: {
   const { data } = useQuery<string>({
     queryKey,
     queryFn: () => queryClient.getQueryData(queryKey) || queryFn(),
-    enabled: Boolean(!isLoading && ad && refAds?.length > 0)
+    enabled: Boolean(!isLoading && ad)
   });
 
   return {

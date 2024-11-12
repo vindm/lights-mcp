@@ -7,6 +7,7 @@ import type { AdCreative } from '#/src/types/AdCreative';
 import { useAdCreativeSuggestionStreamQuery } from './useAdCreativeSuggestionsStreamQuery';
 
 export const Result: React.FC<{
+  currency?: string;
   modelData: AdBreakdownSpecs;
   adsAccounts: AdsAccount[];
   metric?: string;
@@ -31,7 +32,7 @@ export const Result: React.FC<{
 
   return isLoading || (isResultLoading && !suggestion) ? (
     <div className={'flex flex-col h-full flex-1 items-center justify-center gap-y-2 pb-[70px]'}>
-      <Loader size={'large'} />
+      <Loader size={'lg'} />
       <span className={'text-gray-600'}>Generating recommendations...</span>
     </div>
   ) : error ? (

@@ -93,11 +93,11 @@ export const AdCreativeSuggestions: React.FC<{
             imageUrl:
               asset?.type === AdCreativeAssetType.IMAGE
                 ? asset?.source
-                : targetAd.largeThumbnailUrl || ad.thumbnailUrl
+                : targetAd?.largeThumbnailUrl || ad?.thumbnailUrl
           }}
           refAds={ads.map((ad) => ({
             ...ad,
-            imageUrl: ad.largeThumbnailUrl || ad.thumbnailUrl
+            imageUrl: ad?.largeThumbnailUrl || ad?.thumbnailUrl
           }))}
         />
       )}
