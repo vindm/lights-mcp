@@ -1,6 +1,6 @@
 import { EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
 import React, { useState } from 'react';
-import { Dropdown, DropdownMenu, Skeleton } from '#/packages/ui';
+import { Dropdown, DropdownButtonProps, DropdownMenu, IMenuItem, Skeleton } from '#/packages/ui';
 import { DeleteWorkspaceModal } from '#/packages/workspace/components/DeleteWorkspaceModal';
 import { useWorkspaceActions } from '#/packages/workspace/components/useWorkspaceActions';
 import { WorkspaceAdsAccountsStack } from '#/packages/workspace/components/WorkspaceAdsAccountsStack';
@@ -14,6 +14,48 @@ import { WorkspaceWithMembers } from '#/packages/workspace/types/Workspace';
 import { WorkspaceInvite } from '#/packages/workspace/types/WorkspaceInvite';
 import { Snippet } from '#/src/components/List/Snippet';
 import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
+import { RenameWorkspaceModal } from './RenameWorkspaceModal';
+
+const WorkspaceDropdown: React.FC<{
+  buttonProps: Partial<DropdownButtonProps>;
+  setDeleteModal: React.Dispatch<React.SetStateAction<boolean>>;
+  setRenameModal: React.Dispatch<React.SetStateAction<boolean>>;
+  workspace?: WorkspaceWithMembers;
+  workspaceInvite?: WorkspaceInvite;
+}> = ({ buttonProps, setDeleteModal, setRenameModal, workspace, workspaceInvite }) => {
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+
+  const dropdown = useWorkspaceActions({
+    workspace,
+    workspaceInvite,
+    onDelete: () => setDeleteModal(true),
+    onRename: () => setRenameModal(true)
+  });
+
+  return (
+    <Dropdown
+      size={'md'}
+      type={'menu'}
+      color={'neutral'}
+      weight={'ghost'}
+      buttonProps={buttonProps}
+      icon={EllipsisHorizontalIcon}
+      controlled
+      open={dropdownOpen}
+      onOpenChange={setDropdownOpen}
+    >
+      <DropdownMenu
+        items={(dropdown as IMenuItem[]).map((item) => ({
+          ...item,
+          onClick: (e) => {
+            item.onClick?.(e);
+            setDropdownOpen(false);
+          }
+        }))}
+      />
+    </Dropdown>
+  );
+};
 
 export const WorkspaceSnippet: React.FC<{
   index?: number;
@@ -28,17 +70,13 @@ export const WorkspaceSnippet: React.FC<{
     workspaceInvite,
     Component = isLoading ? 'div' : Snippet
   } = props;
+
   const [deleteModal, setDeleteModal] = useState(false);
+  const [renameModal, setRenameModal] = useState(false);
   const workspaceId = useSessionWorkspaceId();
 
   const isActiveWorkspace = workspaceId === workspace?.id;
   const { member } = useWorkspaceUserMember({ workspace });
-
-  const dropdown = useWorkspaceActions({
-    workspace,
-    workspaceInvite,
-    onDelete: () => setDeleteModal(true)
-  });
 
   return (
     <Component
@@ -54,7 +92,7 @@ export const WorkspaceSnippet: React.FC<{
               ? 'neutral'
               : undefined
       }
-      className={'relative flex flex-col md:flex-row md:items-center relative rounded border'}
+      className={'relative flex flex-col md:flex-row md:items-center rounded border'}
     >
       {deleteModal && (
         <DeleteWorkspaceModal
@@ -64,26 +102,27 @@ export const WorkspaceSnippet: React.FC<{
         />
       )}
 
+      {renameModal && (
+        <RenameWorkspaceModal workspace={workspace} onClose={() => setRenameModal(false)} />
+      )}
+
       <div
         className={
           'flex basis-1/3 shrink-1 px-4 md:px-5 items-center truncate min-w-46 min-h-[70px]'
         }
       >
         <WorkspaceInfo workspace={workspace} isLoading={isLoading} />
-        <Dropdown
-          size={'md'}
-          type={'menu'}
-          color={'neutral'}
-          weight={'ghost'}
+        <WorkspaceDropdown
           buttonProps={{
             noBorder: true,
             className: 'md:hidden',
             ['data-test-id']: 'workspace-action-btn-sm'
           }}
-          icon={EllipsisHorizontalIcon}
-        >
-          <DropdownMenu items={dropdown} />
-        </Dropdown>
+          setDeleteModal={setDeleteModal}
+          setRenameModal={setRenameModal}
+          workspace={workspace}
+          workspaceInvite={workspaceInvite}
+        />
       </div>
 
       <div className={'flex sm:flex-1 shrink-[2] px-4 pb-4 md:p-4 items-center min-w-40'}>
@@ -121,16 +160,13 @@ export const WorkspaceSnippet: React.FC<{
 
       <div className={'shrink-0 p-4 max-md:hidden'}>
         <Skeleton active={isLoading}>
-          <Dropdown
-            size={'md'}
-            type={'menu'}
-            color={'neutral'}
-            weight={'ghost'}
+          <WorkspaceDropdown
             buttonProps={{ noBorder: true, ['data-test-id']: 'workspace-action-btn' }}
-            icon={EllipsisHorizontalIcon}
-          >
-            <DropdownMenu items={dropdown} />
-          </Dropdown>
+            setDeleteModal={setDeleteModal}
+            setRenameModal={setRenameModal}
+            workspace={workspace}
+            workspaceInvite={workspaceInvite}
+          />
         </Skeleton>
       </div>
     </Component>

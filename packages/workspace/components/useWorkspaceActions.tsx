@@ -1,4 +1,4 @@
-import { TrashIcon } from '@heroicons/react/24/outline';
+import { PencilSquareIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { MenuItems } from '#/packages/ui';
 import { Workspace } from '#/packages/workspace/types/Workspace';
 import { WorkspaceInvite } from '#/packages/workspace/types/WorkspaceInvite';
@@ -8,11 +8,18 @@ export const useWorkspaceActions = (props: {
   workspace?: Workspace;
   workspaceInvite?: WorkspaceInvite;
   onDelete: () => void;
+  onRename: () => void;
 }): MenuItems => {
-  const { workspace, workspaceInvite, onDelete } = props;
+  const { workspace, workspaceInvite, onDelete, onRename } = props;
   const currentWorkspaceId = useSessionWorkspaceId();
 
   return [
+    {
+      id: 'rename',
+      label: 'Rename',
+      icon: PencilSquareIcon,
+      onClick: () => onRename()
+    },
     workspaceInvite
       ? {
           id: 'leave',
