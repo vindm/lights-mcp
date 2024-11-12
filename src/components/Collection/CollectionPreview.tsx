@@ -40,7 +40,7 @@ export const CollectionPreview: React.FC<
       className={classNames(
         `flex w-full max-w-full items-stretch overflow-hidden py-2 justify-evenly min-h-[93px] `,
         className,
-        renderItems.length > 0 ? 'bg-primary-100/10' : 'bg-primary-100'
+        renderItems.length > 0 ? 'bg-primary-100/10' : 'bg-secondary-100'
       )}
     >
       {renderItems.length > 0 ? (

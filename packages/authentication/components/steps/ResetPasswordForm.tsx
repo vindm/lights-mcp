@@ -38,17 +38,13 @@ export default function ResetPasswordForm(props: ForgotPasswordFormProps) {
 
   return (
     <form className='space-y-6 mt-4' onSubmit={handleSubmit(onSubmit)}>
-      <NavAnchor href='/login'>
-        <ArrowLeftIcon
-          className='h-4 w-4 text-primary-400 hover:text-primary-500'
-          aria-hidden='true'
-        />{' '}
-        Back to login
+      <NavAnchor size={'xs'} color='primary' href='/login'>
+        <ArrowLeftIcon className='h-4 w-4 mr-1' aria-hidden='true' /> Back to login
       </NavAnchor>
       <FormField label={'Email address'} id={'email'}>
         <TextInput
           id='email'
-          color={'neutral'}
+          color={'default'}
           {...register('email', { required: true })}
           type='email'
           autoComplete='email'

@@ -9,7 +9,7 @@ const meta = {
   },
   tags: ['autodocs'],
   args: {
-    color: 'primary',
+    color: 'info',
     children: 'Tag label'
   }
 } satisfies Meta<typeof Badge>;

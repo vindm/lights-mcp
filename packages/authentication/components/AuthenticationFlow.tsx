@@ -22,9 +22,10 @@ interface AuthenicationFlowProps {
   loginBottom?: ReactNode;
   signupBottom?: ReactNode;
   source?: string;
+  currentStep?: CurrentStep;
 }
 
-enum CurrentStep {
+export enum CurrentStep {
   SIGNUP = 'SIGNUP',
   LOGIN = 'LOGIN',
   RESET_PASSWORD = 'RESET_PASSWORD',
@@ -47,7 +48,9 @@ function getFirstStep(type: AuthenticationFlowType): CurrentStep {
 }
 
 export default function AuthenticationFlow(props: AuthenicationFlowProps) {
-  const [currentStep, setCurrentStep] = useState<CurrentStep>(getFirstStep(props.type));
+  const [currentStep, setCurrentStep] = useState<CurrentStep>(
+    props.currentStep || getFirstStep(props.type)
+  );
   const [username, setUsername] = useState<string>(props.initialValues?.email);
   const nextUrl = props.nextUrl || '/';
   const source = props.source;

@@ -97,7 +97,7 @@ export function SignupForm(props: SignupFormProps) {
           <TextInput
             id='email'
             type='email'
-            color={'neutral'}
+            color={'default'}
             placeholder={'Email'}
             {...register('email', {
               required: true,
@@ -109,7 +109,7 @@ export function SignupForm(props: SignupFormProps) {
 
         <FormField id={'name'} errors={[errors.name && 'Require first and last name']}>
           <TextInput
-            color={'neutral'}
+            color={'default'}
             id='name'
             placeholder={'First and last name'}
             {...register('name', {
@@ -129,7 +129,7 @@ export function SignupForm(props: SignupFormProps) {
           ]}
         >
           <TextInput
-            color={'neutral'}
+            color={'default'}
             id='password'
             type='password'
             placeholder={'Password'}

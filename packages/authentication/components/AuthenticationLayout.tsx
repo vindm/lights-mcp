@@ -41,7 +41,7 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
             'max-sm:flex max-sm:flex-col max-sm:flex-1 z-20 relative backdrop-blur-lg sm:mx-auto sm:w-full sm:max-w-[480px] sm:rounded-xl',
             'transition-all duration-1000',
             isModal ? 'max-sm:h-full' : '',
-            'bg-neutral-600/[.05]',
+            'bg-neutral-50',
             'sm:shadow-[0_0_118px_0_rgba(0,0,0,0.1)]'
           )}
         >
@@ -53,7 +53,7 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
             <Logo />
             <div className={'mt-8 mb-4'}>
               {props.header ? (
-                <h2 className='text-center text-gray-700 text-xl font-bold leading-9 tracking-wide text-black dark:text-gray-100'>
+                <h2 className='text-center text-gray-700 text-xl font-normal leading-9 tracking-wide dark:text-gray-100'>
                   {props.header}
                 </h2>
               ) : null}

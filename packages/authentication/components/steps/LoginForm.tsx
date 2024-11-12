@@ -61,7 +61,7 @@ export function LoginForm(props: LoginFormProps) {
           <TextInput
             id='email'
             type='email'
-            color={'neutral'}
+            color={'default'}
             {...register('email', { required: true })}
             autoComplete='email'
             placeholder={'Email'}
@@ -73,7 +73,7 @@ export function LoginForm(props: LoginFormProps) {
           <TextInput
             id='password'
             type='password'
-            color={'neutral'}
+            color={'default'}
             autoComplete={'current-password'}
             placeholder={'Password'}
             {...register('password', {
@@ -81,7 +81,7 @@ export function LoginForm(props: LoginFormProps) {
               minLength: 8
             })}
           />
-          <NavAnchor size={'sm'} href='/forgot-password'>
+          <NavAnchor size={'xs'} href='/forgot-password'>
             Forgot password?
           </NavAnchor>
         </FormField>

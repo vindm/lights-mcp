@@ -93,7 +93,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
             className: classNames('gap-2 py-1.5 px-1.5 pl-2.5', props.buttonClassName)
           }}
           type={'menu'}
-          color={'tertiary'}
+          color={'neutral'}
           width={`${sidebarWidth - 24}px`}
           wFull
           icon={

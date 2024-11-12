@@ -216,7 +216,7 @@ export const DimensionForm: React.FC<DimensionFormProps> = (props) => {
           size='lg'
           flex={true}
           justify={'center'}
-          color='secondary'
+          color='primary'
           isLoading={isSubmitting}
           className={'mt-2'}
           isDisabled={!isDirty}

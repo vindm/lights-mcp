@@ -3,10 +3,8 @@ import React from 'react';
 import isChromatic from 'chromatic/isChromatic';
 import type { Preview } from '@storybook/react';
 import '../src/styles/globals.css';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { initialize, mswLoader } from 'msw-storybook-addon';
-import { mockUnleashClient } from '#/src/utils/test-utils/mockUnleashClient';
-import { FlagProvider } from '@unleash/nextjs';
+import { withMockedProviders } from '../src/utils/test-utils/withMockedProviders';
 
 initialize();
 
@@ -24,17 +22,7 @@ const fontLoader = async () => ({
   fonts: await document.fonts.ready
 });
 
-const queryClient = new QueryClient();
-
-const decorators = [
-  (Story) => (
-    <FlagProvider unleashClient={mockUnleashClient({}, false)}>
-      <QueryClientProvider client={queryClient}>
-        <Story />
-      </QueryClientProvider>
-    </FlagProvider>
-  )
-];
+const decorators = [(Story) => withMockedProviders(<Story />)];
 
 const preview: Preview = {
   parameters: {
