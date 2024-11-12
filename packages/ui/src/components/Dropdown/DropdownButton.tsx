@@ -71,8 +71,6 @@ export const DropdownButton = React.forwardRef<HTMLButtonElement, DropdownButton
                 className={classNames(
                   'shrink-0 ml-1 -mr-1 transition',
                   'h-4 w-4',
-                  { [isOpen ? 'text-white' : 'text-gray-500']: color === 'tertiary' },
-                  { [isOpen ? 'text-black' : 'text-gray-500']: color !== 'tertiary' },
                   toggleIconProps?.className
                 )}
                 aria-hidden='true'
