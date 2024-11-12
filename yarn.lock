@@ -3548,6 +3548,13 @@
   dependencies:
     semver "^7.3.5"
 
+"@number-flow/react@^0.3.0":
+  version "0.3.0"
+  resolved "https://registry.yarnpkg.com/@number-flow/react/-/react-0.3.0.tgz#94ed868241f23ac0d11e31343d715b8c4b38f4e3"
+  integrity sha512-UExgUckxyeR1R36NfoD1An/6ZKe3VuzSxiVZgEYQmnjfeg/BVFjITi5MohnNzNt6RNAEKjDbQBpmSYUA/LO2lw==
+  dependencies:
+    number-flow "0.3.5"
+
 "@open-draft/deferred-promise@^2.2.0":
   version "2.2.0"
   resolved "https://registry.yarnpkg.com/@open-draft/deferred-promise/-/deferred-promise-2.2.0.tgz#4a822d10f6f0e316be4d67b4d4f8c9a124b073bd"
@@ -15367,6 +15374,11 @@ nth-check@^2.0.1:
   integrity sha512-lqjrjmaOoAnWfMmBPL+XNnynZh2+swxiX3WUE0s4yEHI6m+AwrK2UZOimIRl3X/4QctVqS8AiZjFqyOGrMXb/w==
   dependencies:
     boolbase "^1.0.0"
+
+number-flow@0.3.5:
+  version "0.3.5"
+  resolved "https://registry.yarnpkg.com/number-flow/-/number-flow-0.3.5.tgz#5e463101b00fde796db3032af1e7b4511dc0b998"
+  integrity sha512-PJ5SNbPcMmtIRZpV7Qbp2VjJ4ekT54QFo7sheTmAaJfz+t6T+rcNNEzVJaNtb87+AqkZu+SndXJ6AnnJqWnOeQ==
 
 nwsapi@^2.2.2:
   version "2.2.10"

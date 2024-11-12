@@ -9,6 +9,7 @@ import {
   DropdownMenuProps,
   DropdownProps,
   IMenuItemsGroup,
+  Skeleton,
   classNames,
   hashToId
 } from '#/packages/ui';
@@ -29,7 +30,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
   const [createWorkspaceModalOpen, setCreateWorkspaceModalOpen] = useState(false);
   const { data } = useWorkspacesQuery({});
 
-  const [workspace, setWorkspace] = useWorkspace();
+  const [workspace, setWorkspace, isLoading] = useWorkspace();
   const { setSidebarOpen } = useContext(LayoutContext);
 
   const menuItems = useMemo<DropdownMenuProps['groups']>(
@@ -82,43 +83,45 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
   return (
     <>
       <CreateWorkspaceModal show={createWorkspaceModalOpen} setOpen={setCreateWorkspaceModalOpen} />
-      <Dropdown
-        {...rest}
-        size={'lg'}
-        buttonProps={{
-          'data-test-id': 'user-menu-btn',
-          noBorder: true,
-          className: classNames('gap-2 py-1.5 px-1.5 pl-2.5', props.buttonClassName)
-        }}
-        type={'menu'}
-        color={'tertiary'}
-        width={`${sidebarWidth - 24}px`}
-        wFull
-        icon={
-          <AvatarInitials
-            size={'sm'}
-            id={hashToId(workspace?.id)}
-            name={workspace?.name}
-            picture={workspace?.logo}
-          />
-        }
-        label={
-          <div className={classNames('flex w-full items-center gap-2 truncate', props.className)}>
-            <span className={'truncate'}>{workspace?.name || 'Select Workspace'}</span>
-            <ChevronDownIcon
-              className={classNames(
-                'w-4 h-4 text-gray-500 transition-all',
-                open && 'text-white rotate-180'
-              )}
+      <Skeleton active={isLoading}>
+        <Dropdown
+          {...rest}
+          size={'lg'}
+          buttonProps={{
+            'data-test-id': 'user-menu-btn',
+            noBorder: true,
+            className: classNames('gap-2 py-1.5 px-1.5 pl-2.5', props.buttonClassName)
+          }}
+          type={'menu'}
+          color={'tertiary'}
+          width={`${sidebarWidth - 24}px`}
+          wFull
+          icon={
+            <AvatarInitials
+              size={'sm'}
+              id={hashToId(workspace?.id)}
+              name={workspace?.name}
+              picture={workspace?.logo}
             />
-          </div>
-        }
-        open={open}
-        onOpenChange={setOpen}
-        iconProps={{ className: 'rounded-sm' }}
-      >
-        <DropdownMenu groups={menuItems} />
-      </Dropdown>
+          }
+          label={
+            <div className={classNames('flex w-full items-center gap-2 truncate', props.className)}>
+              <span className={'truncate'}>{workspace?.name || 'Select Workspace'}</span>
+              <ChevronDownIcon
+                className={classNames(
+                  'w-4 h-4 text-gray-500 transition-all',
+                  open && 'text-white rotate-180'
+                )}
+              />
+            </div>
+          }
+          open={open}
+          onOpenChange={setOpen}
+          iconProps={{ className: 'rounded-sm' }}
+        >
+          <DropdownMenu groups={menuItems} />
+        </Dropdown>
+      </Skeleton>
     </>
   );
 }

@@ -16,17 +16,25 @@ export const getModelFieldsQueryUrl = (accountIds?: AdsAccount['id'][]) => {
   return `/data/fields?accountIds=${accountIds}`;
 };
 
-export const getModelFieldsQueryResult = (
-  res: ModelField[]
-): { list: ModelField[]; map: ModelFieldsMap } => {
-  const list = res?.map((field) =>
-    [Breakdown.AD_ACCOUNT_ID, Breakdown.PLATFORM].includes(field.propertyName)
-      ? {
-          ...field,
-          includeThumbnail: true
-        }
-      : field
-  );
+export const getModelFieldsQueryResult = ({
+  res,
+  exclude
+}: {
+  res: ModelField[];
+  exclude?: string[];
+}): { list: ModelField[]; map: ModelFieldsMap } => {
+  const list = res
+    ?.map((field) =>
+      [Breakdown.AD_ACCOUNT_ID, Breakdown.PLATFORM].includes(field.propertyName)
+        ? {
+            ...field,
+            includeThumbnail: true
+          }
+        : field
+    )
+    .filter((field) => {
+      return field.groupName && !exclude?.includes(field.groupName);
+    });
 
   return {
     list,
@@ -45,9 +53,15 @@ export const useModelFieldsQuery = (
   >({
     queryKey: getModelFieldsQueryKey(accountIds),
     queryFn: ({ queryKey }) => {
-      return httpClient
-        .get<ModelField[]>(getModelFieldsQueryUrl(queryKey[1]))
-        .then(getModelFieldsQueryResult);
+      return httpClient.get<ModelField[]>(getModelFieldsQueryUrl(queryKey[1])).then((res) =>
+        getModelFieldsQueryResult({
+          res,
+          exclude: [
+            // TODO: Uncomment when we add AI dimension
+            // !subscription?.flags.aiDimension ? ModelFieldGroupName.AI_DIMENSION : null
+          ].filter(Boolean) as string[]
+        })
+      );
     },
     refetchOnMount: false,
     placeholderData: keepPreviousData,

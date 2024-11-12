@@ -26,6 +26,9 @@ export const useBoardParentsDropMenu = ({
     source: 'boards-dropmenu',
     onCreated: (data) => {
       navigate.push(`/${isFolderContentItem(data) ? 'board' : 'report'}/${data.id}`);
+    },
+    onReject: () => {
+      setDropOpened?.(false);
     }
   });
   const { mutate: updateChildrens } = useUpdateContentItemsChildren();

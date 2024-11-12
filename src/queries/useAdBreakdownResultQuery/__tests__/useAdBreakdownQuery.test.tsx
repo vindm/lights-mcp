@@ -16,6 +16,9 @@ jest.mock('axios', () => ({
 jest.mock('../../../../packages/content-item/queries/useContentItemQuery');
 jest.mock('../../../../packages/content-item/queries/useContentItemByPublicKeyQuery');
 jest.mock('../useIsWaitingForReportUpdate');
+jest.mock('../../../../packages/subscription/hooks/useSubscription', () => ({
+  useSubscription: jest.fn()
+}));
 
 describe('useAdBreakdownResultQuery', () => {
   const mockUseQueryMock = useQuery as jest.Mock;

@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { FlagProvider } from '@unleash/nextjs';
 import React, { ReactNode } from 'react';
 import { AnalyticsProvider } from '#/packages/analytics';
+import { ContentItemActionsProvider } from '#/packages/content-item/components/ContentItemActionsProvider';
 import { SessionProvider } from '#/src/context/session/SessionContext';
 import { ToastifyProvider } from '#/src/context/toastify';
 import { mockUnleashClient } from './mockUnleashClient';
@@ -20,7 +21,9 @@ export const withMockedProviders = (children: ReactNode, opts?: WithMockedProvid
       <QueryClientProvider client={queryClient}>
         <SessionProvider>
           <AnalyticsProvider writeKey='NO_KEY'>
-            <ToastifyProvider>{children}</ToastifyProvider>
+            <ToastifyProvider>
+              <ContentItemActionsProvider>{children}</ContentItemActionsProvider>
+            </ToastifyProvider>
           </AnalyticsProvider>
         </SessionProvider>
       </QueryClientProvider>

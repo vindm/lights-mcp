@@ -1,9 +1,13 @@
 'use client';
 import { useCallback } from 'react';
+import { useFlagWithAnalytics } from '#/packages/analytics';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { useContentItemCreateMutation } from '#/packages/content-item/queries/useContentItemCreateMutation';
 import { ContentItemWithParentId } from '#/packages/content-item/types/ContentItem';
+import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
+import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import { useContentItemsActionsContext } from '../components/ContentItemActionsProvider';
 
 export type CreateContentItemArgs = {
   isRoot?: boolean;
@@ -20,11 +24,15 @@ export const useCreateContentItems = (props: {
   enabled?: boolean;
   source?: string;
   onCreated?: (data: ContentItemWithParentId) => void;
+  onReject?: () => void;
 }) => {
+  const { subscription } = useSubscription();
+  const { paywallTrigger } = useContentItemsActionsContext();
   const { mutateAsync, isPending, isSuccess } = useContentItemCreateMutation({
     source: props.source,
     onCreated: props.onCreated
   });
+  const withContentItemLimit = useFlagWithAnalytics('superads.content-item.limit');
 
   const {
     contentItems,
@@ -38,6 +46,12 @@ export const useCreateContentItems = (props: {
 
   const createContentItem = useCallback(
     (opts?: CreateContentItemArgs) => {
+      if (withContentItemLimit && !subscription?.flags.contentItemsCreation) {
+        paywallTrigger(PAYWALL_TYPE.CONTENT_ITEMS_LIMIT);
+        props.onReject?.();
+        return;
+      }
+
       const {
         isFolder = false,
         rootId = contentItemsRootId,
@@ -60,7 +74,14 @@ export const useCreateContentItems = (props: {
         childIdAfter
       });
     },
-    [contentItemsRootId]
+    [
+      contentItemsRootId,
+      mutateAsync,
+      paywallTrigger,
+      props.onReject,
+      subscription?.flags.contentItemsCreation,
+      withContentItemLimit
+    ]
   );
 
   return {

@@ -20,6 +20,7 @@ interface AdBreakdownSpecsConfig {
   adsAccountIds?: string[];
   dynamicFilters?: AdBreakdownSpecsFilter[];
   selectedRows?: AdBreakdownSpecsColumn['propertyName'][];
+  pageSize?: number;
 }
 
 export interface AdBreakdownSpecs {

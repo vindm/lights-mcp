@@ -18,13 +18,15 @@ enum DropdownItemGroupsId {
 }
 
 export const ReportMenuHeader: React.FC = () => {
-  const [workspace] = useWorkspace();
-  const { contentItemsRootId } = useContentItems({});
+  const [workspace, , isLoading] = useWorkspace();
+  const { contentItemsRootId, sidebarContentItems } = useContentItems({});
+
   const navigate = useRouter();
   const [dropOpened, setDropOpened] = useState(false);
   const currentKey = useRef<string>('');
   const { setBoardParents, isBoardParents, boardParents, hiddenKeys } = useBoardParentsDropMenu({
-    defaultHiddenKeys: Object.values(DropdownItemGroupsId)
+    defaultHiddenKeys: Object.values(DropdownItemGroupsId),
+    setDropOpened
   });
 
   const { createContentItem, isContentItemCreating } = useCreateContentItems({
@@ -32,6 +34,9 @@ export const ReportMenuHeader: React.FC = () => {
     onCreated: (data) => {
       navigate.push(`/${isFolderContentItem(data) ? 'board' : 'report'}/${data.id}`);
       setDropOpened(false);
+    },
+    onReject: () => {
+      setDropOpened?.(false);
     }
   });
 
@@ -109,7 +114,7 @@ export const ReportMenuHeader: React.FC = () => {
           </Dropdown>
         ) : null}
       </div>
-      {noAdAccounts ? null : (
+      {noAdAccounts || isLoading || sidebarContentItems.length > 0 ? null : (
         <div className='mx-2 my-2 text-gray-500 text-xs leading-normal'>
           You don't have any board yet.
           <br />

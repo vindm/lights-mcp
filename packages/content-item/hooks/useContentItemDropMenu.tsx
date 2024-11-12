@@ -8,11 +8,11 @@ import {
 } from '@heroicons/react/24/outline';
 import { useRouter } from 'next/navigation';
 import { Dispatch, SetStateAction, useMemo } from 'react';
+import { useContentItemsActionsContext } from '#/packages/content-item/components/ContentItemActionsProvider';
 import { useDuplicateContentItemMutation } from '#/packages/content-item/queries/useDuplicateContentItemMutation';
 import { isFolderContentItem } from '#/packages/content-item/utils/type';
 import { IMenuItemsGroup } from '#/packages/ui';
 import { useOpenFolder } from '#/src/components/ReportMenu/hooks/useOpenFolder';
-import { useReportsMenuContext } from '#/src/components/ReportMenu/ReportMenuProvider';
 import { useBoardParentsDropMenu } from './useBoardParentsDropMenu';
 import { useCreateContentItems } from './useCreateContentItems';
 
@@ -38,7 +38,7 @@ export const useContentItemDropMenu = ({
 }) => {
   const navigate = useRouter();
   const { openFolder } = useOpenFolder();
-  const { setActionAndContentItem } = useReportsMenuContext();
+  const { setActionAndContentItem } = useContentItemsActionsContext();
   const { mutate: duplicateContentItemMutate, isPending: isDuplicating } =
     useDuplicateContentItemMutation({
       onCreated: (data) => {
@@ -137,8 +137,8 @@ export const useContentItemDropMenu = ({
             label: 'Create report',
             onClick: () => {
               openFolder(id, true);
-              createContentItem({ isFolder: false, parentId: id });
               setDropOpened?.(false);
+              createContentItem({ isFolder: false, parentId: id });
             }
           },
           {

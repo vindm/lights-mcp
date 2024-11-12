@@ -37,7 +37,6 @@ export const ReportMenuDropdown: React.FC<{
       weight={'ghost'}
       open={dropOpened}
       onOpenChange={(open) => {
-        console.log({ open });
         if (open && isBoardParents) {
           setBoardParents(false);
         }

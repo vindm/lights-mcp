@@ -10,9 +10,9 @@ export const CollectionDescription = (props) => {
 
   return (
     <ContentItemDescription>
-      {props?.description ? (
-        <span dangerouslySetInnerHTML={{ __html: props?.description || '' }} />
-      ) : null}
+      {props?.description
+        ? props?.description.replace(/<\/?[^>]+(>|$)/g, '').replace(/\n/g, '') || ''
+        : null}
       {amountOfChildrenResult && props.description ? ' — ' : ''}
       {amountOfChildrenResult}
     </ContentItemDescription>

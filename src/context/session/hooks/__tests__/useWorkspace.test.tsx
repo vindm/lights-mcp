@@ -1,7 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { act, useContext } from 'react';
 import { useWorkspaceQuery } from '#/packages/workspace/queries/useWorkspaceQuery';
-import { catchHookError } from '#/src/utils/test-utils/catchHookError';
 import { renderHook } from '#/src/utils/test-utils/renderHook';
 import { useWorkspace } from '../useWorkspace';
 
@@ -16,6 +15,9 @@ jest.mock('react', () => ({
 jest.mock('../../../../../packages/workspace/queries/useWorkspaceQuery', () => ({
   useWorkspaceQuery: jest.fn(),
   getWorkspaceQueryKey: (id: string) => `workspace-${id}`
+}));
+jest.mock('../../../../../packages/subscription/hooks/useSubscription', () => ({
+  useSubscription: jest.fn()
 }));
 
 const mockUseQueryClient = useQueryClient as jest.Mock;

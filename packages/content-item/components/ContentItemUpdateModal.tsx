@@ -9,11 +9,11 @@ import {
 } from '#/packages/content-item/queries/useContentItemMutation';
 import { isFolderContentItem } from '#/packages/content-item/utils/type';
 import { Button, Modal, TextInput, firstLetterUp } from '#/packages/ui';
-import { useReportsMenuContext } from '../../../src/components/ReportMenu/ReportMenuProvider';
+import { useContentItemsActionsContext } from './ContentItemActionsProvider';
 import { useContentItems } from '../hooks/useContentItems';
 
 export const ContentItemUpdateModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
-  const { actionAndContentItem } = useReportsMenuContext();
+  const { actionAndContentItem } = useContentItemsActionsContext();
   const { id } = actionAndContentItem ?? {};
   const { contentItemsMap } = useContentItems({});
   const contentItem = id ? contentItemsMap.get(id) : undefined;

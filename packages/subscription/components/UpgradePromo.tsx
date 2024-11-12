@@ -1,0 +1,58 @@
+'use client';
+
+import { useAnalytics } from '#/packages/analytics';
+import { Skeleton } from '#/packages/ui';
+import { NavButton } from '#/src/components/NavButton';
+import { useSubscription } from '../hooks/useSubscription';
+import { SubscriptionType } from '../types/Checkout';
+
+export const UpgradePromo = () => {
+  const analytics = useAnalytics();
+  const { subscription, isLoading } = useSubscription();
+
+  if (isLoading) {
+    return (
+      <div className={'flex flex-col gap-1.5 text-xs px-4 pb-4 pt-0 relative'}>
+        <Skeleton active width={'70%'} height={'18px'} />
+        <Skeleton active wFull height={'48px'} />
+        <Skeleton active width={'50%'} height={'24px'} />
+      </div>
+    );
+  }
+
+  if (subscription?.paid) {
+    return null;
+  }
+
+  return (
+    <div className={'flex flex-col gap-1 text-xs px-4 pb-4 pt-0 relative'}>
+      <div className={'sticky z-50 top-0 overflow-y-visible h-1'}>
+        <div
+          className={
+            'h-4 w-full bg-gradient-to-t from-transparent via-neutral-1 to-neutral-1 via-75%'
+          }
+        />
+      </div>
+      <b>You're currently on free plan</b>
+      <span>
+        Upgrade to Professional plan for unlimited reports, multi-account insights, AI breakdowns
+        and priority support.
+      </span>
+      <NavButton
+        to={'/settings/upgrade'}
+        color={'secondary'}
+        weight={'solid'}
+        size={'xs'}
+        className={'w-fit mt-2'}
+        data-testid={'upgrade-learn-more'}
+        onClick={() => {
+          analytics.track('upgrade.learn-more.sidebar-promo', {
+            currentSubscription: subscription?.type
+          });
+        }}
+      >
+        Learn more
+      </NavButton>
+    </div>
+  );
+};

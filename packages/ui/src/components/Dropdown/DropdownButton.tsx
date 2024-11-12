@@ -10,7 +10,7 @@ export type DropdownButtonProps = ButtonProps & {
   children: React.ReactNode;
   truncate?: boolean;
   withChevron?: boolean;
-  toggleIconProps: ButtonProps['iconProps'];
+  toggleIconProps?: ButtonProps['iconProps'];
   ToggleIcon?: React.FC<any>;
   onClick?: () => void;
   onOpen?: (isOpen: boolean) => void;
