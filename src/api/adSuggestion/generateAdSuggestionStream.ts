@@ -1,6 +1,4 @@
 import { requestGpt4vChatCompletions } from '#/src/api/openAI/requestGpt4vChatCompletions';
-import { instructionsPrompt } from './prompts/instructionsPrompt';
-import { markdownFormatPrompt } from './prompts/markdownFormatPrompt';
 
 type Ad = {
   title: string;
@@ -12,10 +10,34 @@ type Ad = {
 export const generateAdSuggestionStream = (params: {
   metric: string;
   ad: Ad & { metrics: Record<string, string> };
-  refAds: (Ad & { metrics: Record<string, string> })[];
+  refAds?: (Ad & { metrics: Record<string, string> })[];
   detail?: string;
 }) => {
-  const { metric, ad, refAds, detail = 'high', imageUrl, title, body, cta } = params;
+  const { metric, ad, refAds, detail = 'high' } = params;
+
+  const refAdsMessages =
+    refAds?.map((ad, i) => ({
+      role: 'user',
+      content: [
+        {
+          type: 'text',
+          text: `Here is the top-performing ad #(${i + 1}) within the same campaign:
+          Title: ${ad.title}
+          Body: ${ad.body}
+          CTA: ${ad.cta}
+          Performance metrics: ${JSON.stringify(ad.metrics)}`
+        },
+        ad.imageUrl
+          ? {
+              type: 'image_url',
+              image_url: {
+                url: ad.imageUrl,
+                ...(detail && { detail: detail })
+              }
+            }
+          : null
+      ].filter(Boolean)
+    })) || [];
 
   const messages = [
     {
@@ -64,28 +86,7 @@ Performance metrics: ${JSON.stringify(ad.metrics)}`
           : null
       ].filter(Boolean)
     },
-    ...refAds.map((ad, i) => ({
-      role: 'user',
-      content: [
-        {
-          type: 'text',
-          text: `Here is the top-performing ad #(${i + 1}) within the same campaign:
-            Title: ${ad.title}
-            Body: ${ad.body}
-            CTA: ${ad.cta}
-            Performance metrics: ${JSON.stringify(ad.metrics)}`
-        },
-        ad.imageUrl
-          ? {
-              type: 'image_url',
-              image_url: {
-                url: ad.imageUrl,
-                ...(detail && { detail: detail })
-              }
-            }
-          : null
-      ].filter(Boolean)
-    }))
+    ...refAdsMessages
   ].filter(Boolean);
 
   return requestGpt4vChatCompletions(

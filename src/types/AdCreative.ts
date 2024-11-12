@@ -10,6 +10,7 @@ export type AdCreative = {
   cta: string;
   ctaUrl?: string;
   thumbnailUrl: string;
+  largeThumbnailUrl?: string;
   [Breakdown.CREATIVE_ID]: string;
 
   comments?: number;
