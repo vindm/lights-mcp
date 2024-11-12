@@ -1,8 +1,9 @@
 'use client';
 import React from 'react';
-import { SuperAdsIcon } from '#/packages/ui/src/icons/SuperAdsIcon';
-import { UiSize } from '#/packages/ui/src/types';
+
 import styles from './styles.module.css';
+import { SuperAdsIcon } from '../../icons/SuperAdsIcon';
+import { UiSize } from '../../types';
 import { classNames } from '../../utils/classNames';
 import { normalizeSize } from '../../utils/size';
 

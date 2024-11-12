@@ -1,5 +1,5 @@
 import React from 'react';
-import { Icon, IconProps } from '#/packages/ui';
+import { Icon, IconProps } from '../components/Icon';
 
 export const TikTokShareIconSvg = (props: React.ComponentProps<'svg'>) => (
   <svg viewBox='0 0 33 33' fill='none' xmlns='http://www.w3.org/2000/svg' {...props}>

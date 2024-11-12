@@ -8,7 +8,7 @@ import {
   BreadcrumbsProps
 } from 'react-aria-components';
 import { twMerge } from 'tailwind-merge';
-import { classNames } from '#/packages/ui';
+import { classNames } from '../../utils';
 
 export type BreadcrumbProps = AriaBreadcrumbProps &
   (

@@ -1,6 +1,6 @@
 import React from 'react';
-import { classNames } from '#/packages/ui';
 import styles from './resizer.module.css';
+import { classNames } from '../../utils';
 
 export const ResizeHandler = React.forwardRef<
   HTMLDivElement,

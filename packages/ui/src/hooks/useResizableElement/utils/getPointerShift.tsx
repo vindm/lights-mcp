@@ -1,4 +1,4 @@
-import { getTriggerOffset } from '#/packages/ui';
+import { getTriggerOffset } from './getTriggerOffset';
 
 export const getPointerShift = (
   trigger: HTMLElement | null,

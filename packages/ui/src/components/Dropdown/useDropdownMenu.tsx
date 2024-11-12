@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Key } from 'react-aria-components';
-import { IMenuItem, IMenuItemsGroup, MenuKey, useImmediateItemState } from '#/packages/ui';
-import { useMenuSearch } from '#/packages/ui/src/components/Menu/MenuSearch/useMenuSearch';
+import { IMenuItem, IMenuItemsGroup, MenuKey } from '../Menu';
+import { useMenuSearch } from '../Menu/MenuSearch/useMenuSearch';
 
 export const useDropdownMenu = (props: {
   value: IMenuItem['id'] | IMenuItem['id'][];

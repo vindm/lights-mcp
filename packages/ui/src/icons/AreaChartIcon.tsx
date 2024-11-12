@@ -1,5 +1,5 @@
 import React from 'react';
-import { Icon, IconProps } from '#/packages/ui';
+import { Icon, IconProps } from '../components/Icon';
 
 const AreaChartIconSvg = (props: React.ComponentProps<'svg'>) => (
   <svg data-name='Layer 1' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' {...props}>

@@ -1,5 +1,5 @@
 import { FormatLocaleObject, formatLocale } from 'd3-format';
-import { getCurrencyConfig } from '#/packages/ui/src/utils/format/getCurrencyConfig';
+import { getCurrencyConfig } from './getCurrencyConfig';
 
 export const getNumberFormatter = (
   currency?: Intl.NumberFormatOptions['currency'],

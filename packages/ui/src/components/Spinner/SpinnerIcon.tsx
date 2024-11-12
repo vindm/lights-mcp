@@ -1,5 +1,5 @@
 import React from 'react';
-import { Icon, IconProps } from '#/packages/ui';
+import { Icon, IconProps } from '../Icon';
 
 export const SpinnerIconSVG = (props: React.ComponentProps<'svg'>) => {
   return (

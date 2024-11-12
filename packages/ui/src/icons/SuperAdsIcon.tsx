@@ -1,5 +1,5 @@
 import React from 'react';
-import { Icon, IconProps } from '#/packages/ui';
+import { Icon, IconProps } from '../components/Icon';
 
 export const SuperAdsIconSvg = (props: React.ComponentProps<'svg'>) => {
   return (

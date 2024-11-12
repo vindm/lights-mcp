@@ -1,7 +1,7 @@
 import { createCalendar } from '@internationalized/date';
 import { AriaDatePickerProps, DateValue } from '@react-types/datepicker';
 import { useDateFieldState } from 'react-stately';
-import { DateFormat, formatDateRange } from '#/packages/ui';
+import { DateFormat, formatDateRange } from '../../utils/date';
 
 export interface UseDateRangeProps {
   start: AriaDatePickerProps<DateValue>;

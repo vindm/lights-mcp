@@ -1,12 +1,12 @@
 import { ChevronDownIcon } from '@heroicons/react/20/solid';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Header, Section } from 'react-aria-components';
-import { Tooltip } from '#/packages/ui';
-import { ShowMoreMenuItem } from '#/packages/ui/src/components/Menu/ShowMoreMenuItem';
 import { MenuButtonItem, MenuItem } from './MenuItem';
 import { MenuSeparator, MenuSeparatorPlaceholder } from './MenuSeparator';
 import { MenuItems, MenuKey, MenuSelectionMode } from './types';
 import { classNames } from '../../utils/classNames';
+import { Tooltip } from '../Tooltip';
+import { ShowMoreMenuItem } from './ShowMoreMenuItem';
 
 export interface MenuSectionProps {
   size?: 'sm' | 'md' | 'lg';
