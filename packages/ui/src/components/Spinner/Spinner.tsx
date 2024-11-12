@@ -1,9 +1,9 @@
 'use client';
 import React from 'react';
-import { normalizeSize } from '#/packages/ui';
-import { SpinnerIcon } from '#/packages/ui/src/components/Spinner/SpinnerIcon';
-import { LegacyUiSize, UiSize } from '#/packages/ui/src/types';
+import { SpinnerIcon } from './SpinnerIcon';
+import { LegacyUiSize, UiSize } from '../../types';
 import { classNames } from '../../utils/classNames';
+import { normalizeSize } from '../../utils/size';
 
 export type SpinnerProps = SVGLoaderProps & {
   className?: string;

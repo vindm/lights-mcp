@@ -1,7 +1,8 @@
 import { ChevronDownIcon } from '@heroicons/react/20/solid';
 import React from 'react';
-import { Tooltip, classNames } from '#/packages/ui';
-import { MenuItemButton, MenuItemContainer } from '#/packages/ui/src/components/Menu/MenuItem';
+import { MenuItemButton, MenuItemContainer } from './MenuItem';
+import { classNames } from '../../utils';
+import { Tooltip } from '../Tooltip';
 
 export const ShowMoreMenuItem = (props) => {
   const { groupId, onClick, limit, selectedItems, total } = props;

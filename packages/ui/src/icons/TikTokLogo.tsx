@@ -1,4 +1,4 @@
-import { IconProps } from '#/packages/ui/src/components/Icon';
+import { IconProps } from '../components/Icon';
 
 export const TikTokLogo = (props: IconProps['iconProps']) => (
   <svg viewBox='0 0 32 32' fill='none' xmlns='http://www.w3.org/2000/svg' {...props}>

@@ -1,6 +1,14 @@
 module.exports = {
   env: { browser: true, es2020: true },
-  extends: ['eslint:recommended', 'plugin:@typescript-eslint/recommended', 'plugin:react-hooks/recommended', 'plugin:prettier/recommended', 'plugin:import/recommended', 'plugin:import/typescript', 'plugin:storybook/recommended'],
+  extends: [
+    'eslint:recommended',
+    'plugin:@typescript-eslint/recommended',
+    'plugin:react-hooks/recommended',
+    'plugin:prettier/recommended',
+    'plugin:import/recommended',
+    'plugin:import/typescript',
+    'plugin:storybook/recommended'
+  ],
   parser: '@typescript-eslint/parser',
   parserOptions: { ecmaVersion: 'latest', sourceType: 'module' },
   plugins: ['react-refresh'],
@@ -50,6 +58,23 @@ module.exports = {
     {
       files: ['*.cjs'],
       env: { node: true }
+    },
+    {
+      files: ['packages/ui/**/*'],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            patterns: [
+              {
+                group: ['#/packages/ui*'],
+                message:
+                  'Please use relative imports within the UI package instead of absolute paths starting with #/packages/ui to avoid circular dependencies'
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 };

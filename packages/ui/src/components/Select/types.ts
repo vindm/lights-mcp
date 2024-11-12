@@ -1,6 +1,5 @@
 import React from 'react';
-import { IMenuItem } from '#/packages/ui';
-import type { ButtonProps } from '../Button';
+import { IMenuItem } from '../Menu';
 
 export type SelectOption = IMenuItem & {
   value: string | number;

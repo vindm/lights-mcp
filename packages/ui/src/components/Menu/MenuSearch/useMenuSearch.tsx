@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { IMenuItem, MenuKey, matchMenuItem } from '#/packages/ui';
+import { IMenuItem, MenuKey } from '../types';
+import { matchMenuItem } from '../utils';
 
 const defaultMatchOptions = (options: IMenuItem[], filter: string): MenuKey[] =>
   options

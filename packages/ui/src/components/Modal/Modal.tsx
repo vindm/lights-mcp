@@ -1,6 +1,5 @@
 'use client';
 import React from 'react';
-import { classNames } from '#/packages/ui';
 import { ModalBody } from './ModalBody';
 import { ModalCloseButton } from './ModalCloseButton';
 import { ModalContainer } from './ModalContainer';
@@ -9,6 +8,7 @@ import { ModalHeader } from './ModalHeader';
 import { ModalHeading, ModalSubHeading } from './ModalHeading';
 import { ModalOverlay } from './ModalOverlay';
 import { ModalProps } from './types';
+import { classNames } from '../../utils';
 
 export const Modal: React.FC<ModalProps> = (props) => {
   const {

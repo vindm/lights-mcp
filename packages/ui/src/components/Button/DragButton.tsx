@@ -1,6 +1,7 @@
 import { EllipsisVerticalIcon } from '@heroicons/react/20/solid';
 import React from 'react';
-import { Button, ButtonProps, classNames } from '#/packages/ui';
+import { Button, ButtonProps } from './Button';
+import { classNames } from '../../utils';
 
 export const DragButton = React.forwardRef<HTMLButtonElement, ButtonProps>((props, ref) => (
   <Button

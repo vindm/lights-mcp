@@ -2,9 +2,9 @@
 
 import { motion } from 'framer-motion';
 import React from 'react';
-import { LoaderProps, normalizeSize } from '#/packages/ui';
-import { Loader } from './Loader';
+import { Loader, LoaderProps } from './Loader';
 import { classNames } from '../../utils/classNames';
+import { normalizeSize } from '../../utils/size';
 
 export interface LoaderOverlayProps {
   size?: LoaderProps['size'];

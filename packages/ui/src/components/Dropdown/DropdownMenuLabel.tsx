@@ -1,7 +1,10 @@
 import { PlusIcon } from '@heroicons/react/16/solid';
 import React, { useMemo } from 'react';
-import { AvatarStack, DropdownLabel, Icon, classNames } from '#/packages/ui';
+import { classNames } from '../../utils';
+import { AvatarStack } from '../Avatar';
+import { Icon } from '../Icon';
 import { IMenuItem } from '../Menu';
+import { DropdownLabel } from './DropdownLabel';
 
 export interface SelectLabelProps {
   open?: boolean;

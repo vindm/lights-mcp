@@ -3,10 +3,11 @@ import {
   Checkbox as BasicCheckbox,
   CheckboxProps as BasicCheckboxProps
 } from 'react-aria-components';
-import { Tooltip, useToolTip } from '#/packages/ui';
-import { ControlTooltipProps } from '#/packages/ui/src/components/Button/types';
-import { checkStyles } from '#/packages/ui/src/components/Checkbox/checkStyles';
 import { classNames } from '../../utils';
+import { ControlTooltipProps } from '../Button/types';
+import { useToolTip } from '../Tooltip';
+import { checkStyles } from './checkStyles';
+import { Tooltip } from '../Tooltip/Tooltip';
 
 export type CheckboxProps = BasicCheckboxProps & {
   color?: 'primary' | 'secondary' | 'tertiary';

@@ -1,6 +1,6 @@
 import React from 'react';
 import { ForwardRef, isValidElementType } from 'react-is';
-import { UiSize } from '#/packages/ui/src/types';
+import { UiSize } from '../../types';
 import { classNames } from '../../utils/classNames';
 
 export interface IconProps {

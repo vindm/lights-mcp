@@ -2,7 +2,7 @@
 
 import NextImage, { ImageProps as NextImageProps } from 'next/image';
 import React, { useState } from 'react';
-import { checkImgSrcLoaded } from '#/packages/ui/src/utils/';
+import { checkImgSrcLoaded } from '../../utils';
 import { classNames } from '../../utils/classNames';
 import { Spinner } from '../Spinner';
 
@@ -76,7 +76,6 @@ export const Image: React.FC<ImageProps> = (props) => {
             </div>
           ) : null}
           {rest.src ? (
-            /* @ts-expect-error Types of property 'crossOrigin' are incompatible. */
             <NextImage
               className={classNames(
                 'max-w-none w-full object-cover transition-opacity ',

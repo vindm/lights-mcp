@@ -1,4 +1,4 @@
-import { LegacyUiSize, UiSize } from '#/packages/ui/src/types/UISize';
+import { LegacyUiSize, UiSize } from '../../types';
 
 const normalizedSizes: Record<LegacyUiSize, UiSize> = {
   xsmall: 'xs',

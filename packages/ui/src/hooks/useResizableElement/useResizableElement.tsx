@@ -10,9 +10,9 @@ import React, {
   useRef,
   useState
 } from 'react';
-import { getElemOffset } from '#/packages/ui/src/hooks/useResizableElement/utils/getElemOffset';
-import { getPointerShift } from '#/packages/ui/src/hooks/useResizableElement/utils/getPointerShift';
 import { useLocalStorage } from '../useLocalStorage';
+import { getElemOffset } from './utils/getElemOffset';
+import { getPointerShift } from './utils/getPointerShift';
 
 export type UseResizableElementProps = {
   enabled?: boolean;

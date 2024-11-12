@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import { useMenuSearch } from '#/packages/ui/src/components/Menu/MenuSearch/useMenuSearch';
+import { useMenuSearch } from '../../Menu/MenuSearch/useMenuSearch';
 import { useDropdownMenu } from '../useDropdownMenu';
 
 // Mocking useMenuSearch hook

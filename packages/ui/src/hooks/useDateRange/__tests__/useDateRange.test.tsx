@@ -1,7 +1,8 @@
 import { renderHook } from '@testing-library/react';
 import { AriaDatePickerProps, DateValue, useLocale } from 'react-aria';
 import { useDateFieldState } from 'react-stately';
-import { formatDateRange, useComponentInitialized } from '../../../../index';
+import { formatDateRange } from '../../../utils/date';
+import { useComponentInitialized } from '../../useComponentInitialized';
 import { UseDateRangeProps, useDateRange } from '../useDateRange';
 
 jest.mock('react-aria', () => ({
@@ -12,8 +13,11 @@ jest.mock('react-stately', () => ({
   useDateFieldState: jest.fn()
 }));
 
-jest.mock('../../../../index', () => ({
-  formatDateRange: jest.fn(),
+jest.mock('../../../utils/date', () => ({
+  formatDateRange: jest.fn()
+}));
+
+jest.mock('../../useComponentInitialized', () => ({
   useComponentInitialized: jest.fn()
 }));
 
