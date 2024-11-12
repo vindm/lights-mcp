@@ -6,10 +6,10 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import { useDeleteContentItemMutation } from '#/packages/content-item/queries/useDeleteContentItemMutation';
 import { Button, Modal } from '#/packages/ui';
-import { useReportsMenuContext } from '../../../src/components/ReportMenu/ReportMenuProvider';
+import { useContentItemsActionsContext } from './ContentItemActionsProvider';
 
 export const ContentItemDeleteModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
-  const { actionAndContentItem } = useReportsMenuContext();
+  const { actionAndContentItem } = useContentItemsActionsContext();
   const { id, name, isFolder } = actionAndContentItem ?? {};
 
   const {

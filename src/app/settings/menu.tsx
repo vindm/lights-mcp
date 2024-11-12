@@ -3,6 +3,7 @@
 import { SignalIcon } from '@heroicons/react/20/solid';
 import { CubeIcon, UserCircleIcon, UserGroupIcon, UsersIcon } from '@heroicons/react/24/outline';
 import React from 'react';
+import { SubscriptionMenuItems } from '#/packages/subscription/components/SubscriptionMenuItems';
 import { usePendingWorkspacesQuery } from '#/packages/workspace/queries/useWorkspacesQuery';
 import { useMembersQuery } from '#/packages/workspace-member/queries/useMembersQuery';
 import MenuItem, { MenuItemCounterBadge } from '#/src/components/Page/MenuItem';
@@ -45,6 +46,7 @@ export const SettingsSidebarMenu = () => {
             //   <MenuItemCounterBadge>{customDimensionsQuery.data?.length}</MenuItemCounterBadge>
             // }
           />
+          <SubscriptionMenuItems />
         </ul>
 
         <h6 className='text-xs font-semibold leading-6 text-gray-500 mt-2 mx-2'>Account</h6>

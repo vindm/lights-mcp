@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import React, { useEffect } from 'react';
 import { useAnalytics } from '#/packages/analytics';
 import { useCreateContentItems } from '#/packages/content-item/hooks/useCreateContentItems';
+import { UpgradeAlert } from '#/packages/subscription/components/UpgradeAlert';
 import { Skeleton, classNames } from '#/packages/ui';
 import { ActionButton, ActionButtonProps } from '#/src/components/ActionButton';
 import { OldAdAccountEmptyList } from '#/src/components/AdAccountList/AdAccountEmptyList';
@@ -24,6 +25,8 @@ export default function DashboardHome() {
         data?.length ? '' : 'flex-col-reverse'
       )}
     >
+      <UpgradeAlert />
+
       {isLoading || data?.length ? (
         <>
           <PageSection title={'Quick actions'}>

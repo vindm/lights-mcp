@@ -3,7 +3,14 @@ const colors = require('tailwindcss/colors');
 const defaultTheme = require('tailwindcss/defaultTheme');
 const plugin = require('tailwindcss/plugin');
 
-const packages = ['authentication', 'content-item', 'model-field', 'workspace', 'workspace-member'];
+const packages = [
+  'authentication',
+  'content-item',
+  'model-field',
+  'workspace',
+  'workspace-member',
+  'subscription'
+];
 
 module.exports = {
   darkMode: 'selector',

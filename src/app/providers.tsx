@@ -10,7 +10,7 @@ import amplifyConfig from '#/src/config/amplifyConfig';
 import { SessionProvider, SessionProviderProps } from '#/src/context/session/SessionContext';
 import { UserflowProvider } from '#/src/context/userflow';
 import { getQueryClient } from '#/src/utils/getQueryClient';
-import { ReportMenuProvider } from '../components/ReportMenu/ReportMenuProvider';
+import { ContentItemActionsProvider } from '../../packages/content-item/components/ContentItemActionsProvider';
 import { ToastifyProvider } from '../context/toastify';
 
 Amplify.configure(amplifyConfig, { ssr: true });
@@ -62,7 +62,7 @@ export default function Providers(props: {
           <AnalyticsProvider writeKey={process.env.NEXT_PUBLIC_SEGMENT_WRITE_KEY}>
             <UserflowProvider enabled={Boolean(session?.workspaceId)}>
               <ToastifyProvider>
-                <ReportMenuProvider>{children}</ReportMenuProvider>
+                <ContentItemActionsProvider>{children}</ContentItemActionsProvider>
               </ToastifyProvider>
             </UserflowProvider>
           </AnalyticsProvider>

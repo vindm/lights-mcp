@@ -1,10 +1,13 @@
+import { PlusIcon } from '@heroicons/react/20/solid';
 import React, { useCallback, useMemo, useState } from 'react';
-
 import { Key } from 'react-aria-components';
 import { Platform } from '#/packages/ads-account/constants/Platform';
 import { usePlatformOptions } from '#/packages/ads-account/hooks/usePlatformOptions';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useFlagWithAnalytics } from '#/packages/analytics';
+import { useContentItemsActionsContext } from '#/packages/content-item/components/ContentItemActionsProvider';
+import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
+import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
 import {
   Dropdown,
   DropdownMenu,
@@ -20,6 +23,7 @@ import {
 } from '#/packages/ui';
 import { MenuSectionHeaderProps } from '#/packages/ui/src/components/Menu/MenuSection';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { NavButton } from '../NavButton';
 
 export const AdAccountSelect = React.forwardRef<
   HTMLButtonElement,
@@ -30,9 +34,16 @@ export const AdAccountSelect = React.forwardRef<
   } & Omit<DropdownProps, 'options' | 'children'>
 >((props, ref) => {
   const [workspace] = useWorkspace();
+  const { subscription } = useSubscription();
+  const { paywallTrigger } = useContentItemsActionsContext();
   const { adsAccounts = workspace?.adsAccount, onChange, ...rest } = props;
 
-  const withMultipleSelection = useFlagWithAnalytics('superads.adaccounts.multiple');
+  const withMultipleSelectionSubscriptionFlag = subscription?.flags.multiAccount;
+  const withMultipleSelectionUnleashFlag = useFlagWithAnalytics('superads.adaccounts.multiple');
+
+  const withMultipleSelection =
+    withMultipleSelectionSubscriptionFlag ?? withMultipleSelectionUnleashFlag;
+
   const withGroupMultipleSelection =
     useFlagWithAnalytics('superads.adaccounts.multiple-group') && !withMultipleSelection;
 
@@ -78,6 +89,16 @@ export const AdAccountSelect = React.forwardRef<
     value: rest.value,
     onChange
   });
+
+  const switchMultipleSelection = (isSelected: boolean) => {
+    if (!withMultipleSelection) {
+      paywallTrigger(PAYWALL_TYPE.MULTI_ACCOUNT);
+      onOpenChange(false);
+      return;
+    }
+
+    setMultiple(isSelected);
+  };
 
   const [multipleGroup, setMultipleGroup] = useState<Platform | null>(() =>
     selectedProperties?.length > 1 && withGroupMultipleSelection
@@ -227,19 +248,39 @@ export const AdAccountSelect = React.forwardRef<
                 ? 'group-multiple'
                 : 'single'
           }
-          emptyList={filter ? <MenuSearchEmptyResult /> : 'No ad accounts found'}
+          emptyList={
+            filter ? (
+              <MenuSearchEmptyResult />
+            ) : (
+              <div className='py-2 px-3 flex flex-col gap-2'>
+                <span className='text-xs text-gray-500'>No ad accounts found</span>
+                <NavButton
+                  size={'xs'}
+                  color={'secondary'}
+                  weight={'solid'}
+                  className={'w-fit'}
+                  to={'/settings/ads'}
+                  icon={PlusIcon}
+                >
+                  Add account
+                </NavButton>
+              </div>
+            )
+          }
           onAction={onAction}
           className={'py-1'}
           dependencies={[adsAccounts, onAction, MenuSectionHeaderComponent]}
           MenuSectionHeaderComponent={MenuSectionHeaderComponent}
         />
       </div>
-      {withMultipleSelection && Boolean(adsAccounts?.length) ? (
+      {adsAccounts?.length && adsAccounts?.length > 1 ? (
         <div className={'px-4 py-3 border-t sticky bottom-0 z-50'}>
           <Switch
-            className={'cursor-pointer'}
+            className={'cursor-pointer w-fit'}
             isSelected={multiple}
-            onChange={(isSelected) => setMultiple(isSelected)}
+            onChange={(isSelected) => {
+              switchMultipleSelection(isSelected);
+            }}
           >
             <span className={'text-xs font-medium'}>Multiple selection</span>
             {value && value?.length > 1 && !multiple ? (

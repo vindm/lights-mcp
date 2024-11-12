@@ -1,0 +1,84 @@
+'use client';
+
+import { InformationCircleIcon } from '@heroicons/react/24/outline';
+import { usePathname } from 'next/navigation';
+import React from 'react';
+import { FieldRenderFormat } from '#/packages/model-field';
+import { formatValueShort } from '#/packages/model-field/utils/format/formatValueShort';
+import { Skeleton, Tooltip } from '#/packages/ui';
+import { NavButton } from '#/src/components/NavButton';
+import { useCheckout } from '../hooks/useCheckout';
+import { getScaledValue } from '../utils/getScaledValue';
+
+export const UpgradeSliderButton: React.FC<{ sum: number; isLoading?: boolean }> = ({
+  sum,
+  isLoading: isLoadingSpend
+}) => {
+  const pathname = usePathname();
+  const { checkoutURL, isLoadingCheckoutURL } = useCheckout();
+  const estimatedPrice = getScaledValue(sum).price;
+
+  const isLoading = isLoadingSpend || isLoadingCheckoutURL;
+
+  if (pathname !== '/settings/upgrade') {
+    return null;
+  }
+
+  return (
+    <>
+      <div className='w-full h-px bg-black/10 mb-6 mt-7' />
+
+      <div className='flex justify-between'>
+        <div className='flex flex-col'>
+          <div className='flex gap-1 items-center'>
+            <span className='text-[11px] text-opacity-80'>Last 30 days ad spend</span>
+            <InformationCircleIcon
+              data-tooltip-id={`your-avg-monthly-ad-spend`}
+              className={'w-4 h-4 text-black/80 hover:text-black/100'}
+            />
+            <Tooltip id={`your-avg-monthly-ad-spend`} place={'right'} positionStrategy={'fixed'}>
+              Tooltip
+            </Tooltip>
+          </div>
+
+          <Skeleton active={isLoading} width={'50px'}>
+            <span className='text-lg font-semibold'>
+              {formatValueShort(sum, FieldRenderFormat.USD)}
+            </span>
+          </Skeleton>
+        </div>
+
+        <div className='flex flex-col'>
+          <span className='text-[11px] text-opacity-80'>Estimated subscription</span>
+
+          <Skeleton active={isLoading} width={'90px'}>
+            <span className='text-lg font-semibold'>
+              {formatValueShort(estimatedPrice, FieldRenderFormat.USD)}/month
+            </span>
+          </Skeleton>
+        </div>
+      </div>
+
+      <div className='flex flex-col gap-3 items-center mt-4'>
+        <Skeleton active={isLoading} wFull>
+          <NavButton
+            wFull
+            color={'secondary'}
+            weight={'solid'}
+            size={'lg'}
+            href={checkoutURL}
+            isLoading={isLoading}
+            isDisabled={isLoading}
+            className={'justify-center'}
+          >
+            Upgrade to Professional
+          </NavButton>
+        </Skeleton>
+
+        <Skeleton active={isLoading}>
+          <span className={'text-xs'}>with a free 1-month trial</span>
+        </Skeleton>
+      </div>
+    </>
+  );
+};
