@@ -33,7 +33,7 @@ export function DeleteWorkspaceModal(props: {
 
       <form onSubmit={handleSubmit(formHandler)}>
         <div className='flex justify-end mt-8 gap-2'>
-          <Button size='md' color='secondary' isLoading={isSubmitting} type='submit'>
+          <Button size='md' color='destructive' isLoading={isSubmitting} type='submit'>
             {isSubmitting ? 'Leaving...' : 'Leave'}
           </Button>
           <Button size='md' color='default' type='button' onClick={onClose}>
