@@ -1,9 +1,10 @@
 import React, { LegacyRef, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Selection } from 'react-aria-components';
 import { Menu as BaseMenu, MenuProps as BaseMenuProps, Separator } from 'react-aria-components';
+import { UseMenuSearch } from './MenuSearch/useMenuSearch';
 import { MenuSection, MenuSectionProps } from './MenuSection';
 import { MenuSeparator, MenuSeparatorPlaceholder } from './MenuSeparator';
-import { IMenuItemsGroup, MenuItems, MenuKey, MenuSelectionMode } from './types';
+import { IMenuItem, IMenuItemsGroup, MenuItems, MenuKey, MenuSelectionMode } from './types';
 import { buildMenuItemGroups } from './utils';
 import { classNames } from '../../utils/classNames';
 
@@ -27,6 +28,7 @@ export interface MenuProps
   dependencies?: BaseMenuProps<any>['dependencies'];
   MenuSectionComponent?: React.FC<MenuSectionProps>;
   'aria-label'?: string;
+  sortFn?: UseMenuSearch<any>['sort'];
 }
 
 export const Menu: React.FC<MenuProps> = (props) => {
@@ -44,6 +46,7 @@ export const Menu: React.FC<MenuProps> = (props) => {
     MenuSectionHeaderComponent,
     collapseMode = 'single',
     dependencies,
+    sortFn,
     ...rest
   } = props;
 
@@ -180,6 +183,7 @@ export const Menu: React.FC<MenuProps> = (props) => {
                       i === firstNonHiddenGroupIndex ? 'pt-2' : '',
                       i === lastNonHiddenGroupIndex ? (group.collapsible ? 'pb-3' : 'pb-2') : ''
                     )}
+                    sortFn={sortFn}
                   />
                 </React.Fragment>
               );

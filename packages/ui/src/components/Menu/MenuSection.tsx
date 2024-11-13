@@ -2,8 +2,9 @@ import { ChevronDownIcon } from '@heroicons/react/20/solid';
 import React, { useEffect, useState } from 'react';
 import { Header, Section } from 'react-aria-components';
 import { MenuButtonItem, MenuItem } from './MenuItem';
+import { UseMenuSearch } from './MenuSearch/useMenuSearch';
 import { MenuSeparator, MenuSeparatorPlaceholder } from './MenuSeparator';
-import { MenuItems, MenuKey, MenuSelectionMode } from './types';
+import { IMenuItem, MenuItems, MenuKey, MenuSelectionMode } from './types';
 import { classNames } from '../../utils/classNames';
 import { Tooltip } from '../Tooltip';
 import { ShowMoreMenuItem } from './ShowMoreMenuItem';
@@ -27,6 +28,7 @@ export interface MenuSectionProps {
   withCheckMark?: boolean;
   MenuSectionHeaderComponent?: React.FC<MenuSectionHeaderProps>;
   className?: string;
+  sortFn?: UseMenuSearch<IMenuItem | '-'>['sort'];
 }
 
 export type MenuSectionHeaderProps = {
@@ -129,7 +131,8 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
     collapsible,
     expanded,
     setExpanded,
-    MenuSectionHeaderComponent = MenuSectionHeader
+    MenuSectionHeaderComponent = MenuSectionHeader,
+    sortFn
   } = props;
 
   const isHidden = items.every(
@@ -144,7 +147,8 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
   const limitable = !hiddenKeys?.length && hidden > 1 && collapsible;
   const limited = limit > -1 && limitable;
 
-  const visibleItems = items.slice(0, limited ? limit : Infinity);
+  const visibleItems = items.slice(0, limited ? limit : Infinity).sort(sortFn);
+
   const selectedItems = selectedKeys
     ?.map((key) => items.find((item) => item.id === key))
     .filter(Boolean);

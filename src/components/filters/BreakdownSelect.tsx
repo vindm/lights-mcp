@@ -53,7 +53,8 @@ export const BreakdownSelect = (
     disabledKeys,
     selectedProperties,
     onOpenChange,
-    onFilterChange
+    onFilterChange,
+    sort
   } = useDropdownMenu({
     options: dimensionOptions,
     value: rest.value
@@ -183,6 +184,7 @@ export const BreakdownSelect = (
         selectionMode={'single'}
         emptyList={filter ? <MenuSearchEmptyResult /> : 'No dimensions found'}
         MenuSectionHeaderComponent={MenuSectionHeaderComponent}
+        sortFn={sort}
       />
     </Dropdown>
   );

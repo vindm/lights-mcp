@@ -45,7 +45,11 @@ export const AdsSelector: React.FC<{
     [items]
   );
 
-  const { filter, filteredKeys, onFilterChange } = useMenuSearch(options);
+  const { filter, filteredKeys, onFilterChange, sort } = useMenuSearch<{
+    id: any;
+    searchKey: string;
+    label: React.JSX.Element;
+  }>(options);
 
   const selectedItemIndex = items.findIndex((it) => it[idAttr] === selected);
   const selectedKeys = [selected] as MenuKey[];
@@ -77,6 +81,7 @@ export const AdsSelector: React.FC<{
         selectedKeys={selectedKeys}
         hiddenKeys={filteredKeys}
         onAction={(selected) => setSelected(selected as AdCreative['adId'])}
+        sortFn={sort}
       />
     </Dropdown>
   );

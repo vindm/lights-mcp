@@ -93,7 +93,8 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
   const {
     filter,
     filteredKeys: hiddenKeys,
-    onFilterChange
+    onFilterChange,
+    sort
   } = useMenuSearch<MetricsDropdownOption>(items);
 
   const icon = useMemo(() => {
@@ -141,6 +142,7 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
         onAction={onAction}
         onSelectionChange={onSelectionChange}
         emptyList={filter ? <MenuSearchEmptyResult /> : undefined}
+        sortFn={sort}
         {...menuProps}
       />
     </Dropdown>
