@@ -4,10 +4,11 @@ import React from 'react';
 import { GirlIllurtartion } from '#/packages/authentication/assets/GirlIllurtartion';
 import { VlogIllustration } from '#/packages/authentication/assets/VlogIllustration';
 import { classNames } from '#/packages/ui';
+import wavesSvg from '#/src/assets/illustrations/waves.svg';
 import { Logo } from '#/src/components/Page/Logo/Logo';
-import starsSvg from '../assets/stars.svg';
 
 export interface AuthenticationLayoutProps {
+  id?: string;
   from?: string;
   header?: React.ReactNode;
   isModal?: boolean;
@@ -29,7 +30,7 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
         'text-black dark:text-gray-100'
       )}
     >
-      <StarsBackground />
+      <WavesBackground />
       <div
         className={classNames(
           'relative z-20 flex flex-1 flex-col w-full h-full sm:h-auto sm:justify-center mx-auto max-w-[1500px] sm:px-6 lg:px-8',
@@ -50,7 +51,7 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
               'max-sm:flex max-sm:flex-col max-sm:flex-1 max-sm:h-full px-6 py-12 sm:px-12'
             )}
           >
-            <Logo />
+            <Logo withBeta={false} />
             <div className={'mt-8 mb-4'}>
               {props.header ? (
                 <h2 className='text-center text-gray-700 text-xl font-normal leading-9 tracking-wide dark:text-gray-100'>
@@ -109,11 +110,11 @@ const Terms = () => (
   </p>
 );
 
-const StarsBackground = () => (
+const WavesBackground = () => (
   <div
-    className={`fixed z-10 top-0 left-0 inset-0 max-sm:hidden`}
+    className={`fixed z-10 inset-0 max-sm:hidden`}
     style={{
-      backgroundImage: `url(${starsSvg.src})`,
+      backgroundImage: `url(${wavesSvg.src})`,
       backgroundSize: 'cover',
       backgroundRepeat: 'repeat-y'
     }}

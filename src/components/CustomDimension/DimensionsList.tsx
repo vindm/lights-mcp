@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import React, { useRef, useState } from 'react';
 import { Button, Modal } from '#/packages/ui';
-import connectionPng from '#/src/assets/illustartions/connection.png';
+import connectionPng from '#/src/assets/illustrations/connection.png';
 import type { CustomDimension } from '#/src/types/CustomDimension';
 import { CreateDimensionForm } from './CreateDimensionForm';
 import { DeleteDimensionModal } from './DeleteDimensionModal';
