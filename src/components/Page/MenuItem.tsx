@@ -35,11 +35,21 @@ export default function MenuItem(props: {
   const pathname = usePathname();
   const { setSidebarOpen } = useContext(LayoutContext);
 
+  const sanitizeUrl = (url: string): string => {
+    try {
+      const urlObj = new URL(url, window.location.origin);
+      return urlObj.pathname;
+    } catch {
+      // If URL parsing fails, just return the original string with query params removed
+      return url.split('?')[0];
+    }
+  };
+
   const {
     name,
     href,
     icon,
-    current = pathname === href,
+    current = pathname === sanitizeUrl(href),
     withFrom,
     innerRef,
     notification,
@@ -52,7 +62,7 @@ export default function MenuItem(props: {
       <NavButton
         size={'sm'}
         color={'neutral'}
-        weight={'inline'}
+        weight={'ghost'}
         isActive={current}
         noBorder
         wFull
