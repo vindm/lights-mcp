@@ -1,7 +1,7 @@
-import Image from 'next/image';
+import { PlusIcon } from '@heroicons/react/20/solid';
+import { CogIcon } from '@heroicons/react/24/outline';
 import React, { useRef, useState } from 'react';
 import { Button, Modal } from '#/packages/ui';
-import connectionPng from '#/src/assets/illustrations/connection.png';
 import type { CustomDimension } from '#/src/types/CustomDimension';
 import { CreateDimensionForm } from './CreateDimensionForm';
 import { DeleteDimensionModal } from './DeleteDimensionModal';
@@ -71,16 +71,18 @@ export const CustomDimensionsEmptyList: React.FC<{
 }> = (props) => {
   return (
     <div className={'flex flex-col p-4 rounded p-6 pb-9 justify-center items-center'}>
-      <Image
-        src={connectionPng.src}
-        alt={'dimensions-illustration'}
-        width={250}
-        height={(connectionPng.height / connectionPng.width) * 250}
-      />
+      <div className={'flex items-center justify-center bg-secondary-100 rounded-full p-7'}>
+        <CogIcon className={'w-7 h-7 text-secondary-500'} />
+      </div>
       <h1 className={'text-gray-750 text-lg font-medium text-center my-6'}>
         You haven't created any custom dimension yet
       </h1>
-      <Button size={'lg'} color={'secondary'} onClick={() => props.triggerAddButton()}>
+      <Button
+        size={'md'}
+        color={'primary'}
+        onClick={() => props.triggerAddButton()}
+        icon={PlusIcon}
+      >
         Add custom dimension
       </Button>
     </div>
