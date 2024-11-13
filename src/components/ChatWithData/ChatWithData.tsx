@@ -44,7 +44,8 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
     applyAction,
     selectSuggestion,
     sendMessage,
-    revertAction
+    revertAction,
+    reportBadResponse
   } = useChatMessages({
     chatId
   });
@@ -134,6 +135,7 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
                   isLast={index === messages.length - 1 && isMessageComplete}
                   onActionsApply={applyAction}
                   onActionsRevert={revertAction}
+                  onBadResponseClick={reportBadResponse}
                 />
                 {index === lastReadIndex ? (
                   <div ref={lastReadMessageRef} className={'h-0 opacity-0'} />

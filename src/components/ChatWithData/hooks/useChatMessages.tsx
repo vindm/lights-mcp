@@ -75,8 +75,8 @@ export const useChatMessages = (props) => {
     // Also, if the message is empty (which can sometimes happen), we need to summarize the changes as well.
     const isSummaryRequired = actions.length !== message.actions?.length || message.content === '';
 
-    // Send the actions to the backend to summarize the changes
     if (isSummaryRequired) {
+      // Send the actions to the backend to summarize the changes
       sendAppliedActions({ messageId: message.id, actions });
 
       setMessages((prevMessages) =>
@@ -87,6 +87,8 @@ export const useChatMessages = (props) => {
         )
       );
     } else {
+      // Send the actions to the backend
+      sendHasAppliedActions({ messageId: message.id, hasAppliedActions: true });
       setMessages((prevMessages) =>
         prevMessages.map((msg) =>
           msg.id === message.id ? { ...msg, hasAppliedActions: true } : msg
@@ -114,6 +116,12 @@ export const useChatMessages = (props) => {
         return next;
       });
     }
+
+    sendHasAppliedActions({ messageId: message.id, hasAppliedActions: false });
+  };
+
+  const handleReportBadResponse = (message: IChatMessage, isBadResponse = true) => {
+    sendBadResponseReport({ messageId: message.id, isBadResponse });
   };
 
   const { mutate: sendAppliedActions } = useMutation({
@@ -140,6 +148,31 @@ export const useChatMessages = (props) => {
     },
     onError: (error) => {
       console.error('Error sending applied actions:', error);
+    }
+  });
+
+  const { mutate: sendBadResponseReport } = useMutation({
+    mutationFn: ({ messageId, isBadResponse }: { messageId: string; isBadResponse: boolean }) => {
+      return backendHttpClient.post(`/adgen/chat-with-data/${chatId}/messages/${messageId}`, {
+        is_bad_response: isBadResponse
+      });
+    },
+    onError: (error) => {
+      console.error('Error reporting bad response:', error);
+    }
+  });
+
+  const { mutate: sendHasAppliedActions } = useMutation({
+    mutationFn: ({
+      messageId,
+      hasAppliedActions
+    }: {
+      messageId: string;
+      hasAppliedActions: boolean;
+    }) => {
+      return backendHttpClient.post(`/adgen/chat-with-data/${chatId}/messages/${messageId}`, {
+        has_applied_actions: hasAppliedActions
+      });
     }
   });
 
@@ -198,6 +231,7 @@ export const useChatMessages = (props) => {
     revertAction: handleActionsRevert,
     canRevert: (messageId: string) => modelStateHistory.has(messageId),
     selectSuggestion: handleSuggestionSelect,
-    sendMessage: handleSendMessage
+    sendMessage: handleSendMessage,
+    reportBadResponse: handleReportBadResponse
   };
 };

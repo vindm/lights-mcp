@@ -9,6 +9,7 @@ export type IChatMessage = {
   hasAppliedActions?: boolean;
   isUpdating?: boolean;
   status?: string | null;
+  isBadResponse?: boolean;
 };
 
 export enum IChatMessageRole {
