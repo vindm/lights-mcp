@@ -22,6 +22,13 @@ export const getMetricCardDataFromField = (field: {
 
   const matched = /(.*?)(?:\(\s?(.*?)\s?\))?\s=\s(.*)/.exec(field.description || '');
 
+  // Remove any parentheses and their contents from the name
+  const sanitizeFieldName = (name: string): string => {
+    return name.replace(/\s*\(.*?\)\s*/g, '').trim();
+  };
+
+  res.name = sanitizeFieldName(field.name);
+
   if (matched) {
     const [_, name, description, formula] = matched;
 
@@ -34,15 +41,18 @@ export const getMetricCardDataFromField = (field: {
 };
 
 export const MetricCard: React.FC<MetricCardProps> = (props) => {
-  const { name, description, formula } = props;
+  const { name, fullName, description, formula } = props;
 
   return (
     <div className={'flex flex-col gap-y-1 items-start'}>
-      <TooltipTitle className={'text-white text-sm font-semibold'}>{name}</TooltipTitle>
+      <TooltipTitle className={'text-white text-sm font-medium'}>
+        {name}
+        {fullName ? ` (${fullName})` : null}
+      </TooltipTitle>
       {description ? <TooltipBody className={'text-xs'}>{description}</TooltipBody> : null}
       {formula ? (
         <div className={'mt-1 text-start'}>
-          <span className={'text-xs text-secondary-3'}>Formula</span>
+          <span className={'text-xs text-secondary-300'}>Formula</span>
           <Formula>{formula}</Formula>
         </div>
       ) : null}
