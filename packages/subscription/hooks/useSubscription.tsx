@@ -4,10 +4,9 @@ import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { useSubscriberQuery } from '#/packages/subscription/queries/useSubscriberQuery';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useUserQuery } from '#/src/queries/useUserQuery';
+import { REPORTS_LIMIT } from '../constants/subscription-info';
 import { SubscriptionType } from '../types/Checkout';
 import { getScaledValue } from '../utils/getScaledValue';
-
-const REPORTS_LIMIT = 15;
 
 // TODO: It's a fallback to check if we don't lie to user about amount of actual content-items.
 // Need to fix DB to handle it.

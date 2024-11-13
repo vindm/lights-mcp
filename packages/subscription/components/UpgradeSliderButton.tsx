@@ -37,7 +37,7 @@ export const UpgradeSliderButton: React.FC<{ sum: number; isLoading?: boolean }>
               className={'w-4 h-4 text-black/80 hover:text-black/100'}
             />
             <Tooltip id={`your-avg-monthly-ad-spend`} place={'right'} positionStrategy={'fixed'}>
-              Tooltip
+              Your average monthly ad spend
             </Tooltip>
           </div>
 
@@ -53,7 +53,9 @@ export const UpgradeSliderButton: React.FC<{ sum: number; isLoading?: boolean }>
 
           <Skeleton active={isLoading} width={'90px'}>
             <span className='text-lg font-semibold'>
-              {formatValueShort(estimatedPrice, FieldRenderFormat.USD)}/month
+              {typeof estimatedPrice === 'number'
+                ? `${formatValueShort(estimatedPrice, FieldRenderFormat.USD)}/month`
+                : estimatedPrice}
             </span>
           </Skeleton>
         </div>
@@ -61,22 +63,24 @@ export const UpgradeSliderButton: React.FC<{ sum: number; isLoading?: boolean }>
 
       <div className='flex flex-col gap-3 items-center mt-4'>
         <Skeleton active={isLoading} wFull>
-          <NavButton
-            wFull
-            color={'secondary'}
-            weight={'solid'}
-            size={'lg'}
-            href={checkoutURL}
-            isLoading={isLoading}
-            isDisabled={isLoading}
-            className={'justify-center'}
-          >
-            Upgrade to Professional
-          </NavButton>
+          {checkoutURL ? (
+            <NavButton
+              wFull
+              color={'secondary'}
+              weight={'solid'}
+              size={'lg'}
+              href={checkoutURL}
+              isLoading={isLoading}
+              isDisabled={isLoading}
+              className={'justify-center'}
+            >
+              Upgrade to Professional
+            </NavButton>
+          ) : null}
         </Skeleton>
 
         <Skeleton active={isLoading}>
-          <span className={'text-xs'}>with a free 1-month trial</span>
+          {checkoutURL ? <span className={'text-xs'}>with a free 1-month trial</span> : null}
         </Skeleton>
       </div>
     </>
