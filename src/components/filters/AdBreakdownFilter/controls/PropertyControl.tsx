@@ -63,7 +63,7 @@ export const PropertyControl: React.FC<
     [options, selectedKeys]
   );
 
-  const { filter, filteredKeys: hiddenFieldKeys, onFilterChange } = useMenuSearch(options);
+  const { filter, filteredKeys: hiddenFieldKeys, onFilterChange, sort } = useMenuSearch(options);
 
   const handleFilterChange = useCallback((e) => onFilterChange(e.target.value), [onFilterChange]);
 
@@ -110,6 +110,7 @@ export const PropertyControl: React.FC<
         withCheckMark={false}
         onAction={handleChange}
         emptyList={'No matched items'}
+        sortFn={sort}
         MenuSectionHeaderComponent={(menuSectionHeaderComponentProps) => {
           const platform = platforms.get(adsAccountType);
 

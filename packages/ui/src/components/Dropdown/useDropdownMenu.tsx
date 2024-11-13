@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Key } from 'react-aria-components';
 import { IMenuItem, IMenuItemsGroup, MenuKey } from '../Menu';
-import { useMenuSearch } from '../Menu/MenuSearch/useMenuSearch';
+import { UseMenuSearch, useMenuSearch } from '../Menu/MenuSearch/useMenuSearch';
 
 export const useDropdownMenu = (props: {
   value: IMenuItem['id'] | IMenuItem['id'][];
@@ -9,6 +9,7 @@ export const useDropdownMenu = (props: {
   options: IMenuItem[];
   groups?: IMenuItemsGroup[];
   onChange: (value: Key[]) => void;
+  sort?: UseMenuSearch<IMenuItem>['sort'];
 }) => {
   const {
     value: initialValue,
@@ -19,6 +20,13 @@ export const useDropdownMenu = (props: {
   } = props;
 
   const [open, setOpen] = useState(initialOpen);
+
+  const {
+    filter,
+    filteredKeys: hiddenKeys,
+    onFilterChange,
+    sort
+  } = useMenuSearch<IMenuItem>(options);
 
   const groups = useMemo<IMenuItemsGroup[]>(() => {
     const grouped =
@@ -38,8 +46,6 @@ export const useDropdownMenu = (props: {
       expanded: true
     }));
   }, [options, initialGroups]);
-
-  const { filter, filteredKeys: hiddenKeys, onFilterChange } = useMenuSearch<IMenuItem>(options);
 
   const selectedKeys = useMemo<MenuKey[]>(
     () =>
@@ -84,6 +90,7 @@ export const useDropdownMenu = (props: {
     disabledKeys,
     selectedKeys,
     selectedProperties,
-    onOpenChange
+    onOpenChange,
+    sort
   };
 };

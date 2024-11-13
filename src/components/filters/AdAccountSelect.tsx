@@ -72,7 +72,8 @@ export const AdAccountSelect = React.forwardRef<
     multiple,
     setMultiple,
     onOpenChange,
-    onFilterChange
+    onFilterChange,
+    sort
   } = useDropdownMenu({
     options: accountOptions,
     value: rest.value,
@@ -232,6 +233,7 @@ export const AdAccountSelect = React.forwardRef<
           className={'py-1'}
           dependencies={[adsAccounts, onAction, MenuSectionHeaderComponent]}
           MenuSectionHeaderComponent={MenuSectionHeaderComponent}
+          sortFn={sort}
         />
       </div>
       {withMultipleSelection && Boolean(adsAccounts?.length) ? (

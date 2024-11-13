@@ -71,7 +71,7 @@ export const Select: React.FC<
 
   const endOfList = useInView(endRef, { margin: '0px', once: false, root: popoverRef.current });
 
-  const { filter, filteredKeys, onFilterChange } = useMenuSearch<SelectOption>(options, {
+  const { filter, filteredKeys, onFilterChange, sort } = useMenuSearch<SelectOption>(options, {
     hiddenKeys,
     matchOptions
   });
@@ -155,6 +155,7 @@ export const Select: React.FC<
         MenuSectionHeaderComponent={MenuSectionHeaderComponent}
         onAction={onChange}
         onSelectionChange={onSelectionChange}
+        sortFn={sort}
       />
       <div ref={endRef} style={{ height: '10px' }} />
       {optionsFooter}
