@@ -48,7 +48,7 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
         >
           <div
             className={classNames(
-              'max-sm:flex max-sm:flex-col max-sm:flex-1 max-sm:h-full px-6 py-12 sm:px-12'
+              'max-sm:flex max-sm:flex-col max-sm:flex-1 max-sm:h-full px-6 py-8 sm:px-8'
             )}
           >
             <Logo withBeta={false} />

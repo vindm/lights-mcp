@@ -23,11 +23,11 @@ export const ErrorPage: React.FC<{
 
   return (
     <AuthenticationLayout>
-      <div className='items-center mx-auto flex flex-col text-center max-w-80'>
-        <div className='mt-10'>
+      <div className='items-center container mx-auto flex flex-col text-center '>
+        <div className=''>
           <Heading className='text-2.5xl font-medium'>{title || `Page not found`}</Heading>
         </div>
-        <div className='my-3 max-w-60 mx-auto'>
+        <div className='my-3 mx-auto'>
           <p className='text-xs text-gray-750 leading-normal font-medium'>
             {subtitle || `The page you are looking for has been removed, renamed or unavailable.`}
           </p>
@@ -37,9 +37,9 @@ export const ErrorPage: React.FC<{
           wFull
           justify='center'
           flex
-          color={'secondary'}
+          color={'primary'}
           href={fallbackURL || '/'}
-          className='mt-5 mb-5 max-w-60 mx-auto'
+          className='mt-5 mb-5'
         >
           {buttonText || `Back to Homepage`}
         </Button>
