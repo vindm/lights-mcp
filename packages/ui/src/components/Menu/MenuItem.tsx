@@ -121,12 +121,12 @@ export const MenuItemButton: React.FC<
         { 'py-4 px-4': size === 'lg' },
         { 'py-1.5': true },
         {
-          'hover:bg-gray-100':
+          'hover:bg-neutral-100':
             !selected || selectionMode === 'multiple' || selectionMode === 'group-multiple'
         },
         selected
           ? 'font-normal text-gray-900 bg-gray-200/70'
-          : 'font-normal text-gray-800 hover:text-black hover:bg-gray-100',
+          : 'font-normal text-gray-800 hover:text-black hover:bg-neutral-100',
         disabled && 'text-gray-400',
         className
       )}
@@ -160,7 +160,7 @@ export const MenuItemLabel: React.FC<MenuItemProps> = (props) => {
   const { item } = props;
 
   return (
-    <div className={'flex flex-1 justify-between items-center overflow-x-hidden font-normal'}>
+    <div className={'flex flex-1 justify-between items-center overflow-x-hidden '}>
       {typeof item.label === 'string' ? (
         <span className={'truncate'}>{item.label}</span>
       ) : (
