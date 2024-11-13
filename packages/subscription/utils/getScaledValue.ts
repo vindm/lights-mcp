@@ -13,8 +13,10 @@ export const getScaledValue = (linearValue: number) => {
   const { value: endValue, percentage: endPercentage } = currentScale;
 
   const percentageInRange =
-    ((linearValue - startValue) / (endValue - startValue)) * (endPercentage - startPercentage) +
-    startPercentage;
+    endPercentage === 100
+      ? 90
+      : ((linearValue - startValue) / (endValue - startValue)) * (endPercentage - startPercentage) +
+        startPercentage;
 
   return { percentage: percentageInRange, price: currentScale.price, value: currentScale.value };
 };

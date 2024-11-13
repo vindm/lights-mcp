@@ -27,5 +27,7 @@ export const PROFESSIONAL_PRICE_SCALE: {
   { percentage: 38, value: 250000, price: 249 },
   { percentage: 60, value: 500000, price: 499 },
   { percentage: 80, value: 1000000, price: 799 },
-  { percentage: 100, value: 3000000, price: 'Custom price' }
+  { percentage: 100, value: Infinity, price: 'Custom price' }
 ];
+
+export const REPORTS_LIMIT = 10;

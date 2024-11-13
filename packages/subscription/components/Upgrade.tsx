@@ -7,6 +7,7 @@ import { Button } from '#/packages/ui';
 import { Plan } from './Plan';
 import { UpgradeSlider } from './UpgradeSlider';
 import { PaymentParams } from '../constants/stripe';
+import { REPORTS_LIMIT } from '../constants/subscription-info';
 import { useSubscription } from '../hooks/useSubscription';
 import { useUpgradeToAgency } from '../hooks/useUpgradeToAgency';
 import { SubscriptionType } from '../types/Checkout';
@@ -36,7 +37,7 @@ export const Upgrade = () => {
           'Connect your Facebook, TikTok, and LinkedIn data',
           'AI Copilot (chat with your data)',
           'Create custom dimensions',
-          'Create up to 15 reports',
+          `Create up to ${REPORTS_LIMIT} reports`,
           'Unlimited team members'
         ]}
         actionsHeader={'Free, forever'}

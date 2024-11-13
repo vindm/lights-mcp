@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useCheckoutMutation } from '../queries/useCheckoutMutation';
+import { CheckoutResponse } from '../types/Checkout';
 
 export const useCheckout = () => {
-  const [checkoutURL, setCheckoutURL] = useState<string>();
+  const [checkoutResponse, setCheckoutResponse] = useState<CheckoutResponse>();
   const { mutate: checkoutMutate, isPending } = useCheckoutMutation({
     onSuccess: (checkout) => {
-      setCheckoutURL(checkout?.url);
+      setCheckoutResponse(checkout);
     }
   });
 
@@ -13,7 +14,7 @@ export const useCheckout = () => {
     checkoutMutate();
   }, []);
 
-  const isLoadingCheckoutURL = !checkoutURL || isPending;
+  const isLoadingCheckoutURL = checkoutResponse?.success === undefined || isPending;
 
-  return { checkoutURL, isLoadingCheckoutURL };
+  return { checkoutURL: checkoutResponse?.url, isLoadingCheckoutURL };
 };

@@ -46,6 +46,7 @@ export class SettingsAndMembersSteps extends BaseSteps {
 
   async clickOnButtonForWorkspace(workspaceName: string, buttonName: string, enhanced = false) {
     Logger.log(`Clicking on action button for workspace with name '${workspaceName}'`);
+    await BaseSteps.waitForMiliseconds(500);
     const memberItem = this.page.locator(
       await this.settingsAndMembersPage.getWorkspaceItemLocatorByName(workspaceName)
     );
