@@ -23,8 +23,8 @@ export const getMetricCardDataFromField = (field: {
   const matched = /(.*?)(?:\(\s?(.*?)\s?\))?\s=\s(.*)/.exec(field.description || '');
 
   // Remove any parentheses and their contents from the name
-  const sanitizeFieldName = (name: string): string => {
-    return name.replace(/\s*\(.*?\)\s*/g, '').trim();
+  const sanitizeFieldName = (name?: string): string => {
+    return name?.replace(/\s*\(.*?\)\s*/g, '').trim() || '';
   };
 
   res.name = sanitizeFieldName(field.name);
