@@ -33,7 +33,6 @@ export const initColumns = (specs: Partial<AdBreakdownSpecs>, context: InitModel
 
   decl.requiredColumns
     ?.map((column) => createBaseColumn(column))
-    .filter((column) => column && (!modelFieldsMap || modelFieldsMap.has(column.propertyName)))
     .forEach((column) => appendColumn(columns, column));
 
   if (selectedVisualization && visualizationsConfig[selectedVisualization]) {
