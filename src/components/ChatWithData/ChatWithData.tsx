@@ -1,8 +1,10 @@
-import { WrenchIcon } from '@heroicons/react/24/outline';
+import { AdjustmentsHorizontalIcon } from '@heroicons/react/24/outline';
+import { useFlag } from '@unleash/nextjs';
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useState } from 'react';
 import { uuidv7 } from 'uuidv7';
 import {
+  Badge,
   Button,
   SidebarCloseButton,
   SidebarHeader,
@@ -49,6 +51,8 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
 
   const { templates } = useChatWithDataContext();
 
+  const isAdmin = useFlag('superads.is-admin');
+
   const { lastReadIndex, containerRef, lastReadMessageRef } = useScrollToLastReadMessage({
     messages
   });
@@ -75,21 +79,36 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
         onClose={() => setShowPromptTemplates(false)}
       />
       <SidebarHeader>
-        <SidebarHeading>AI Copilot</SidebarHeading>
-        <div className='relative'>
-          <Button
-            icon={WrenchIcon}
-            color='primary'
-            size='xs'
-            onClick={() => setShowPromptTemplates(true)}
+        <div className={'flex items-center gap-2'}>
+          <SidebarHeading>AI Copilot</SidebarHeading>
+          <Badge
+            color={'neutral'}
+            type={'rounded'}
+            size={'sm'}
+            className={'font-semibold shadow-none text-[11px] py-px px-1.5'}
           >
-            Prompts
-          </Button>
-          {templates && (
-            <span className='absolute -top-0.5 -right-0.5 h-2 w-2 bg-yellow-500 rounded-full ring ring-neutral-1'></span>
-          )}
+            Beta
+          </Badge>
         </div>
-        <SidebarCloseButton onPress={onClose} className={bgClass} />
+        <div className={'flex items-center gap-2'}>
+          {isAdmin ? (
+            <div className='relative'>
+              <Button
+                icon={AdjustmentsHorizontalIcon}
+                color='neutral'
+                weight={'ghost'}
+                noBorder
+                size='xs'
+                onClick={() => setShowPromptTemplates(true)}
+              />
+              {templates && (
+                <span className='absolute top-0 right-0 h-2 w-2 bg-yellow-500 rounded-full ring ring-neutral-1'></span>
+              )}
+            </div>
+          ) : null}
+
+          <SidebarCloseButton onPress={onClose} className={classNames(bgClass, 'text-gray-600')} />
+        </div>
       </SidebarHeader>
       <div
         ref={containerRef}
