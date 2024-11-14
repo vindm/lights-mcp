@@ -40,7 +40,7 @@ export const UpgradePromo = () => {
       </span>
       <NavButton
         to={'/settings/upgrade'}
-        color={'secondary'}
+        color={'primary'}
         weight={'solid'}
         size={'xs'}
         className={'w-fit mt-2'}

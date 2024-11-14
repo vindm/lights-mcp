@@ -114,7 +114,7 @@ const alertOuter = tv({
     {
       color: 'callout',
       weight: 'solid',
-      className: 'bg-callout-50 border border-callout-200'
+      className: 'bg-callout-50 border border-callout-50'
     }
   ],
   defaultVariants: {

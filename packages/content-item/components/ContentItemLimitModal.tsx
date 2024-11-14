@@ -44,7 +44,7 @@ export const ContentItemLimitModal: React.FC<{
           <NavButton
             weight={'solid'}
             size={'xl'}
-            color={'secondary'}
+            color={'primary'}
             to={`/settings/upgrade`}
             className={'justify-center w-fit'}
             onClick={onClose}

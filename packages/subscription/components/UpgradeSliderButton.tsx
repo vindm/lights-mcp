@@ -31,7 +31,7 @@ export const UpgradeSliderButton: React.FC<{ sum: number; isLoading?: boolean }>
       <div className='flex justify-between'>
         <div className='flex flex-col'>
           <div className='flex gap-1 items-center'>
-            <span className='text-[11px] text-opacity-80'>Last 30 days ad spend</span>
+            <span className='text-[11px] text-dark-900'>Last 30 days ad spend</span>
             <InformationCircleIcon
               data-tooltip-id={`your-avg-monthly-ad-spend`}
               className={'w-4 h-4 text-black/80 hover:text-black/100'}
@@ -42,17 +42,17 @@ export const UpgradeSliderButton: React.FC<{ sum: number; isLoading?: boolean }>
           </div>
 
           <Skeleton active={isLoading} width={'50px'}>
-            <span className='text-lg font-semibold'>
+            <span className='text-lg font-normal'>
               {formatValueShort(sum, FieldRenderFormat.USD)}
             </span>
           </Skeleton>
         </div>
 
         <div className='flex flex-col'>
-          <span className='text-[11px] text-opacity-80'>Estimated subscription</span>
+          <span className='text-[11px] text-dark-900'>Estimated subscription</span>
 
           <Skeleton active={isLoading} width={'90px'}>
-            <span className='text-lg font-semibold'>
+            <span className='text-lg font-normal'>
               {typeof estimatedPrice === 'number'
                 ? `${formatValueShort(estimatedPrice, FieldRenderFormat.USD)}/month`
                 : estimatedPrice}
@@ -66,7 +66,7 @@ export const UpgradeSliderButton: React.FC<{ sum: number; isLoading?: boolean }>
           {checkoutURL ? (
             <NavButton
               wFull
-              color={'secondary'}
+              color={'primary'}
               weight={'solid'}
               size={'lg'}
               href={checkoutURL}
@@ -80,7 +80,9 @@ export const UpgradeSliderButton: React.FC<{ sum: number; isLoading?: boolean }>
         </Skeleton>
 
         <Skeleton active={isLoading}>
-          {checkoutURL ? <span className={'text-xs'}>with a free 1-month trial</span> : null}
+          {checkoutURL ? (
+            <span className={'text-xs text-dark-900'}>with a free 1-month trial</span>
+          ) : null}
         </Skeleton>
       </div>
     </>

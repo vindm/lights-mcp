@@ -18,7 +18,7 @@ export const UpgradeSlider: React.FC = () => {
 
   return (
     <div>
-      <div className='mt-4'>
+      <div className='mt-4 text-dark-900'>
         <Skeleton active={isLoading} wFull height='16px'>
           <div className='relative'>
             <input
@@ -30,7 +30,7 @@ export const UpgradeSlider: React.FC = () => {
               type='range'
               className={classNames(
                 styles.price__range,
-                'h-[9px] appearance-none outline-none border-none w-full  rounded-full bg-gradient-to-r from-primary-3 to-primary-2'
+                'h-[9px] appearance-none outline-none border-none w-full  rounded-full bg-gradient-to-r from-secondary-500 to-neutral-300'
               )}
               style={
                 {
@@ -41,7 +41,7 @@ export const UpgradeSlider: React.FC = () => {
             />
 
             <div
-              className='h-[9px] bg-primary-5/50 absolute bottom-0 top-0 m-auto left-0 translate-y-px rounded-l-full'
+              className='h-[9px] absolute bottom-0 top-0 m-auto left-0 translate-y-px rounded-l-full'
               style={{ width: `${scaledSum}%` }}
               data-tooltip-id={'price-range-tooltip'}
             />

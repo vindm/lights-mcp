@@ -55,7 +55,7 @@ export const ContentItemTopBar = (props) => {
               color='primary'
               size='md'
               onClick={() => toggleChat((prev) => !prev)}
-              className={'text-primary-6 hidden sm:flex border-primary-4 bg-opacity-50'}
+              className={'hidden sm:inline'}
               icon={SparklesIcon}
             >
               AI Copilot

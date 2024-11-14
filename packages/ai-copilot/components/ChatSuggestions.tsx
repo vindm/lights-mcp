@@ -98,7 +98,7 @@ export const Suggestion = (props: {
       <Button
         size={'md'}
         className={classNames(
-          'text-sm font-medium rounded-3xl px-4 py-1.5 text-black/80 whitespace-normal bg-primary-1 hover:bg-primary-2 border border-primary-2/30 hover:border-primary-2 break-words',
+          'text-sm font-medium rounded-3xl px-4 py-1.5 text-black/80 whitespace-normal bg-neutral-200 hover:bg-neutral-300 border border-neutral-200 hover:border-neutral-300 break-words',
           icon ? 'px-3.5 pr-5 py-3' : '',
           buttonClassName
         )}
