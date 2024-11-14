@@ -5,7 +5,7 @@ import {
   PresentationChartBarIcon
 } from '@heroicons/react/24/outline';
 import { useMutation } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { uuidv7 } from 'uuidv7';
 import backendHttpClient from '#/src/api/backendHttpClient';
 import { ISuggestion } from '#/src/components/ChatWithData/ChatSuggestions';
@@ -19,14 +19,18 @@ import {
 } from '#/src/components/ChatWithData/types';
 import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
 
-export const useChatMessages = (props) => {
-  const { chatId } = props;
+export const useChatMessages = (props: { chatId: string; initialMessages?: IChatMessage[] }) => {
+  const { chatId, initialMessages = [] } = props;
+  const [messages, setMessages] = useState<IChatMessage[]>([]);
+
+  useEffect(() => {
+    setMessages(initialMessages);
+  }, [initialMessages]);
 
   const { visualizationData, tableData, model, modelFields, templates } = useChatWithDataContext();
 
   const allAdsAccounts = useModelAdsAccounts(model?.id);
 
-  const [messages, setMessages] = useState<IChatMessage[]>([]);
   const [inputMessage, setInputMessage] = useState('');
   const [isMessageComplete, setIsMessageComplete] = useState(true);
   const [suggestions, setSuggestions] = useState<ISuggestion[]>([
@@ -122,6 +126,13 @@ export const useChatMessages = (props) => {
 
   const handleReportBadResponse = (message: IChatMessage, isBadResponse = true) => {
     sendBadResponseReport({ messageId: message.id, isBadResponse });
+  };
+
+  const resetChat = () => {
+    setMessages([]);
+    setModelStateHistory(new Map());
+    setInputMessage('');
+    setIsMessageComplete(true);
   };
 
   const { mutate: sendAppliedActions } = useMutation({
@@ -232,6 +243,7 @@ export const useChatMessages = (props) => {
     canRevert: (messageId: string) => modelStateHistory.has(messageId),
     selectSuggestion: handleSuggestionSelect,
     sendMessage: handleSendMessage,
-    reportBadResponse: handleReportBadResponse
+    reportBadResponse: handleReportBadResponse,
+    resetChat
   };
 };

@@ -9,10 +9,8 @@ import { ContentItemTopBar } from '#/packages/content-item/components/ContentIte
 import { useUpdateContentItemSpecsMutation } from '#/packages/content-item/queries/useContentItemMutation';
 import { useContentItemQuery } from '#/packages/content-item/queries/useContentItemQuery';
 import type { ContentItem } from '#/packages/content-item/types/ContentItem';
-import { Button, Skeleton } from '#/packages/ui';
-import { ChatWithDataWidget } from '#/src/components/ChatWithData/ChatWithData';
+import { Skeleton } from '#/packages/ui';
 import { PageHeader } from '#/src/components/Page/PageHeader';
-import { AICopilotContext } from '#/src/components/Page/PageLayout/PageLayout';
 import { Report } from '#/src/components/Report/Report';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 

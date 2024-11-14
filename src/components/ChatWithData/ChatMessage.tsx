@@ -94,7 +94,7 @@ export const ChatMessage: React.FC<MessageProps> = ({
                       : 'Changes not applied'}
               </ReactMarkdown>
 
-              {message.hasAppliedActions && onRevert && (
+              {message.hasAppliedActions && !message.hasAppliedInPast && onRevert && (
                 <Button
                   size='sm'
                   color='neutral'

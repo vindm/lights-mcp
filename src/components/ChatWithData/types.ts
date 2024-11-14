@@ -12,6 +12,14 @@ export type IChatMessage = {
   isBadResponse?: boolean;
 };
 
+export type IChat = {
+  id: string;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
+  messages: IChatMessage[];
+};
+
 export enum IChatMessageRole {
   USER = 'user',
   ASSISTANT = 'assistant'

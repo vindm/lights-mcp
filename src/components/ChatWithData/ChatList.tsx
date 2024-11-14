@@ -1,0 +1,44 @@
+import { PlusIcon } from '@heroicons/react/24/outline';
+import React from 'react';
+import { Button, Select, classNames } from '#/packages/ui';
+import { useReportChats } from '#/src/components/ChatWithData/hooks/useReportChats';
+
+interface Chat {
+  id: string;
+  created_at: string;
+  title: string;
+}
+
+interface ChatListProps {
+  reportId: string;
+  selectedChatId: string | null;
+  onChatSelect: (chatId: string) => void;
+  onNewChat: () => void;
+}
+
+export const ChatList: React.FC<ChatListProps> = ({
+  reportId,
+  selectedChatId,
+  onChatSelect,
+  onNewChat
+}) => {
+  const { data: chats = [], isLoading } = useReportChats(reportId);
+  const options = chats.map((chat) => ({
+    value: chat.id,
+    label: chat.title || 'Untitled Chat'
+  }));
+
+  return (
+    <div className='flex flex-row gap-2 justify-between'>
+      <Button onClick={onNewChat} icon={PlusIcon} size='sm'>
+        New Chat
+      </Button>
+      <Select
+        options={options}
+        value={selectedChatId || undefined}
+        onChange={(value) => onChatSelect(value as string)}
+        placeholder={isLoading ? 'Loading...' : 'Select a chat'}
+      />
+    </div>
+  );
+};

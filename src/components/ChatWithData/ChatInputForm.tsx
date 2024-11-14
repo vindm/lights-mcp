@@ -3,7 +3,7 @@ import React from 'react';
 import { Button, TextArea, classNames } from '#/packages/ui';
 
 export const ChatInputForm = (props) => {
-  const { message, setMessage, isMessageComplete, onSendMessage, className } = props;
+  const { message, setMessage, isMessageComplete, onSendMessage, className, disabled } = props;
 
   const handleSendMessage = () => {
     if (isMessageComplete) {
@@ -48,7 +48,7 @@ export const ChatInputForm = (props) => {
             weight='ghost'
             noBorder
             isLoading={!isMessageComplete}
-            isDisabled={!isMessageComplete || !message?.length}
+            isDisabled={!isMessageComplete || !message?.length || disabled}
             icon={PaperAirplaneIcon}
           />
         </div>
