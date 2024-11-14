@@ -48,7 +48,7 @@ export const CollectionPreview: React.FC<
           item?.specs && item.type === ContentItemType.BREAKDOWN_REPORT ? (
             <div
               key={item.id}
-              className={`relative flex bg-primary-100 rounded`}
+              className={`relative flex bg-neutral-50 rounded`}
               style={{
                 width: `calc((100% - 8px * ${renderItems.length + 1}) / ${renderItems.length})`
               }}
@@ -69,19 +69,19 @@ export const CollectionPreview: React.FC<
 
               <div
                 className={
-                  'absolute z-30 left-0 top-0 rounded-l h-full w-2 shrink-0 from-primary-100 via-primary-100 to-transparent from-0% via-10% to-100% bg-gradient-to-r'
+                  'absolute z-30 left-0 top-0 rounded-l h-full w-2 shrink-0 from-neutral-50 via-neutral-50 to-transparent from-0% via-10% to-100% bg-gradient-to-r'
                 }
               />
 
               <div
                 className={
-                  'absolute z-30 right-0 top-0 rounded-r h-full w-2 shrink-0 from-primary-100 via-primary-100 to-transparent from-0% via-10% to-100% bg-gradient-to-l'
+                  'absolute z-30 right-0 top-0 rounded-r h-full w-2 shrink-0 from-neutral-50 via-neutral-50 to-transparent from-0% via-10% to-100% bg-gradient-to-l'
                 }
               />
               {item.specs.config.selectedVisualization === ChartType.GALLERY ? (
                 <div
                   className={
-                    'absolute z-30 bottom-0 left-0 w-full h-1 shrink-0 from-primary-100 via-primary-100 to-transparent from-0% via-10% to-100% bg-gradient-to-t'
+                    'absolute z-30 bottom-0 left-0 w-full h-1 shrink-0 from-neutral-50 via-neutral-50 to-transparent from-0% via-10% to-100% bg-gradient-to-t'
                   }
                 />
               ) : null}

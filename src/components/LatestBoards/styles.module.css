@@ -12,7 +12,7 @@
   }
 }
 
-.contentItem__preview {
+/* .contentItem__preview {
   transition:
     filter 0ms,
     opacity 300ms ease-in;
@@ -22,12 +22,12 @@
 
 .contentItem__preview_chart_GALLERY {
   filter: grayscale(100%) brightness(60%) sepia(50%) hue-rotate(160deg) saturate(400%) contrast(1);
-}
+} */
 
 .contentItem:hover .contentItem__preview {
   filter: none;
   opacity: 1;
-  background-color: theme('colors.neutral.50');
+  background-color: theme('colors.neutral.200');
 }
 
 .contentItem_transition .contentItem__preview {

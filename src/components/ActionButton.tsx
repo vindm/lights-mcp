@@ -12,10 +12,11 @@ export const ActionButton: React.FC<ActionButtonProps> = (props) => {
 
   return (
     <Button
-      color={'tertiary'}
+      color={'neutral'}
       size={'lg'}
       className={classNames(
         'flex flex-1 md:flex-col md:items-start md:max-w-[500px] lg:flex-row lg:items-center p-3 pr-4 sm:p-4 sm:pr-6 w-full md:w-auto h-auto whitespace-normal gap-4',
+        'border border-[rgba(0,0,0,0.1)]',
         props.color === 'primary' ? 'bg-primary-100' : ''
       )}
       {...rest}

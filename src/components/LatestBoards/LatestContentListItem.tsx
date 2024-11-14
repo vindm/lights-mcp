@@ -67,7 +67,7 @@ export const LatestContentListItem: React.FC<LatestContentListItemProps> = (prop
         )}
         ref={latestContentItemRef}
       >
-        {inView ? children : <div className='min-h-[93px] bg-primary-100 animate-pulse' />}
+        {inView ? children : <div className='min-h-[93px] bg-neutral-100 animate-pulse' />}
         {Icon ? (
           <div
             className={
