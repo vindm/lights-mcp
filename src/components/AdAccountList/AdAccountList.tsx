@@ -60,7 +60,7 @@ export const AdAccountList: React.FC<{ isLoading?: boolean }> = (props) => {
   return isLoading ? (
     <AdAccountListLoader />
   ) : (
-    <div className={'gap-y-4 flex flex-col justify-start'}>
+    <div className={'gap-y-4 flex flex-col justify-start'} data-userflow-id={'ads-accounts-list'}>
       {withPaging ? (
         <SearchField className={'w-1/3 pr-2 self-start mb-.5'}>
           <TextInput
