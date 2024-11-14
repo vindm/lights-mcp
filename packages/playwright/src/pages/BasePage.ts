@@ -89,4 +89,8 @@ export class BasePage {
   async getDropdownItemLocatorByName(itemName: string) {
     return `//span[text()="${itemName}"]/ancestor::div[@role="menuitemradio"]`;
   }
+
+  async getToggleElementLocatorByName(itemName: string) {
+    return `//span[text()="${itemName}"]/ancestor::label`;
+  }
 }

@@ -48,6 +48,7 @@ export const buttons = {
   LeaveWorkspace: 'Leave workspace',
   Leave: 'Leave',
   // M
+  MultipleSelection: 'Multiple selection',
   // N
   NewBoard: 'New board',
   NewReport: 'New report',
@@ -76,12 +77,15 @@ export const buttons = {
   ShowMore: 'Show more',
   SelectFilters: 'Select filters',
   SelectValue: 'Select value',
+  Subscription: 'Subscription',
   // T
   // U
   Unpublished: 'Unpublished',
   UnpublishedLocator: '//*[text()="Unpublished"]',
   UnpublishReport: 'Unpublish report',
   UnpublishBoard: 'Unpublish board',
+  Upgrade: 'Upgrade',
+  UpgradeToProfessional: `Upgrade to Professional`,
   // V
   // W
   Workspaces: 'Workspaces'

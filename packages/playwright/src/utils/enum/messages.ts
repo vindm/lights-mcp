@@ -3,5 +3,7 @@ export const messages = {
   Public: 'Anyone with the link can view (no login needed)',
   Private: 'Restricted (only people in your workspace can view)',
   NoReportsInside: 'No reports inside',
-  ThereNothingYet: `There's nothing. Yet.`
+  ThereNothingYet: `There's nothing. Yet.`,
+  FreePlan: `You're currently on free plan`,
+  FreeTrial: 'with a free 1-month trial'
 };

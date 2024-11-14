@@ -667,6 +667,22 @@ export class BaseSteps {
       userWorkspace = `Workspace+${randomValue}`;
       userWebsite = `${config.devWebsite}`;
     }
+    if (name.startsWith('subUnpaid')) {
+      userFirstName = `${config.subFirstName}`;
+      userLastName = `${config.subLastName}`;
+      useremail = `${config.subEmail}`;
+      userPassword = `${config.subPassword}`;
+      userWorkspace = `Workspace+${randomValue}`;
+      userWebsite = `${config.subUnpaidWebsite}`;
+    }
+    if (name.startsWith('subPaid')) {
+      userFirstName = `${config.subFirstName}`;
+      userLastName = `${config.subLastName}`;
+      useremail = `${config.subEmail}`;
+      userPassword = `${config.subPassword}`;
+      userWorkspace = `Workspace+${randomValue}`;
+      userWebsite = `${config.subPaidWebsite}`;
+    }
     Logger.log('Create user:');
     Logger.log(`User first name: ${userFirstName}`);
     Logger.log(`User last name: ${userLastName}`);

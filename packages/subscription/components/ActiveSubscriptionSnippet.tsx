@@ -57,7 +57,7 @@ export const ActiveSubscriptionSnippet = () => {
     : undefined;
 
   return (
-    <Snippet className='p-4'>
+    <Snippet className='p-4' data-testid={'active-subscription-snippet'}>
       <div className='flex items-center gap-2'>
         {subscription?.status && subscription?.type ? (
           <ActiveSubscriptionHeader status={subscription.status} type={subscription.type} />
