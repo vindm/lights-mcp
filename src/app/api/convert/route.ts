@@ -16,28 +16,17 @@ export interface ExchangeRatesResponse {
   conversion_rates: { [key: string]: number };
 }
 
-let exchangeRates: ExchangeRatesResponse['conversion_rates'] | null = null;
-let lastFetched = 0;
-
 async function getExchangeRates() {
-  const now = Date.now();
-
-  if (!exchangeRates || now - lastFetched > CACHE_DURATION * 1000) {
-    try {
-      const response = await fetch(EXCHANGE_RATE_API_URL, {
-        next: { revalidate: CACHE_DURATION }
-      });
-      const data: ExchangeRatesResponse = await response.json();
-
-      exchangeRates = data.conversion_rates;
-      lastFetched = now;
-    } catch (error) {
-      console.error('Error fetching exchange rates:', error);
-      throw new Error('Failed to fetch exchange rates');
-    }
+  try {
+    const response = await fetch(EXCHANGE_RATE_API_URL, {
+      next: { revalidate: CACHE_DURATION }
+    });
+    const data: ExchangeRatesResponse = await response.json();
+    return data.conversion_rates;
+  } catch (error) {
+    console.error('Error fetching exchange rates:', error);
+    throw new Error('Failed to fetch exchange rates');
   }
-
-  return exchangeRates;
 }
 
 export async function POST(request: NextRequest) {
@@ -69,7 +58,7 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      const currencyCode = currency.toUpperCase() as string;
+      const currencyCode = currency.toUpperCase();
       const rate = exchangeRates[currencyCode];
 
       if (!rate) {

@@ -90,6 +90,14 @@ export const Dropdown = forwardRef((props: DropdownProps, ref) => {
   );
 
   useEffect(() => {
+    window.closeDropdown = () => handleOpenChange(false);
+
+    return () => {
+      window.closeDropdown = undefined;
+    };
+  }, [handleOpenChange]);
+
+  useEffect(() => {
     if (isOpen !== open) {
       setIsOpen(open);
     }

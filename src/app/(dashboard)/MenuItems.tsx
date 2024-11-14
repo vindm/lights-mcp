@@ -13,6 +13,7 @@ export const MenuItems = () => {
         href={`/settings/members`}
         withFrom
         icon={Cog8ToothIcon}
+        data-userflow-id='settings-members'
       />
     </ul>
   );

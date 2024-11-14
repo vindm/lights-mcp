@@ -1,6 +1,7 @@
 'use client';
 
 import React, { CSSProperties } from 'react';
+import { useIsSSR } from 'react-aria';
 import { Skeleton, Tooltip, classNames } from '#/packages/ui';
 import styles from './upgrade.module.css';
 import { UpgradeNumberFlow } from './UpgradeNumberFlow';
@@ -9,6 +10,11 @@ import { usePriceRange } from '../hooks/usePriceRange';
 
 export const UpgradeSlider: React.FC = () => {
   const { value, setValue, price, monthlyAdSpend, isLoading, sum, scaledSum } = usePriceRange();
+  const isSSR = useIsSSR();
+
+  if (isSSR) {
+    return null;
+  }
 
   return (
     <div>
@@ -24,7 +30,7 @@ export const UpgradeSlider: React.FC = () => {
               type='range'
               className={classNames(
                 styles.price__range,
-                'h-[10px] appearance-none outline-none border-none w-full  rounded-full bg-gradient-to-r from-primary-5 to-primary-2'
+                'h-[9px] appearance-none outline-none border-none w-full  rounded-full bg-gradient-to-r from-primary-3 to-primary-2'
               )}
               style={
                 {
@@ -35,7 +41,7 @@ export const UpgradeSlider: React.FC = () => {
             />
 
             <div
-              className='h-[10px] bg-primary-6/50 absolute bottom-0 top-0 m-auto left-0 rounded-l-full'
+              className='h-[9px] bg-primary-5/50 absolute bottom-0 top-0 m-auto left-0 translate-y-px rounded-l-full'
               style={{ width: `${scaledSum}%` }}
               data-tooltip-id={'price-range-tooltip'}
             />

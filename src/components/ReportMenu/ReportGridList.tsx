@@ -84,6 +84,7 @@ export const ReportGridList: React.FC<{
         selectionMode='single'
         items={reportContentItems}
         dragAndDropHooks={dragAndDropHooks}
+        data-userflow-id='sidebar-reports-list'
       >
         {(item) => {
           return <ReportItem {...item} />;

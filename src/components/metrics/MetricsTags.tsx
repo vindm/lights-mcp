@@ -180,14 +180,15 @@ export const MetricsTags = memo((props: MeasurementTagsProps) => {
           <MetricsDropdown
             size={'sm'}
             buttonClassName='m-1'
-            buttonProps={
-              tooltipMsg
+            buttonProps={{
+              'data-userflow-id': 'metrics-dropdown-button',
+              ...(tooltipMsg
                 ? {
                     'data-tooltip-id': 'metrics-menu',
                     'data-tooltip-content': tooltipMsg
                   }
-                : undefined
-            }
+                : undefined)
+            }}
             disabled={disabled}
             selectedKeys={valueAsSet}
             onSelectionChange={setValue as DropdownMenuProps['onSelectionChange']}

@@ -38,14 +38,12 @@ export const Plan: React.FC<PlanProps> = ({
           <h2 className='font-medium text-lg'>{title}</h2>
           {active && subscription?.status ? (
             <SubscriptionBadge status={subscription?.status} />
-          ) : highlighted ? (
-            <SubscriptionBadge label={'Recommended'} />
           ) : null}
         </div>
 
-        <ul className='list-disc pl-0 ml-6 mt-2 h-fit md:min-h-[280px] lg:min-h-[190px]'>
+        <ul className='list-disc pl-0 ml-6 mt-4 h-fit md:min-h-[280px] lg:min-h-[180px]'>
           {advantages.map((advantage) => (
-            <li className='mt-2' key={`${advantage.toLowerCase().replace(' ', '-')}`}>
+            <li className='mt-3 text-sm' key={`${advantage.toLowerCase().replace(' ', '-')}`}>
               {advantage}
             </li>
           ))}

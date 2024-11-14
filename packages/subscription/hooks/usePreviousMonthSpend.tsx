@@ -1,5 +1,5 @@
 import { format, subDays } from 'date-fns';
-import { useAnswerQuery } from '#/packages/workspace/queries/useAnswerQuery';
+import { useWorkspaceAdSpend } from '#/packages/workspace/queries/useWorkspaceAdSpend';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 
@@ -13,7 +13,7 @@ export const usePreviousMonthSpend = ({ invoiceDateStart }: { invoiceDateStart?:
     ? format(subDays(new Date(Number(invoiceDateStart) * 1000), 30), 'yyyy-MM-dd')
     : undefined;
 
-  const { data: lastMonthSpend, isLoading } = useAnswerQuery({
+  const { data: lastMonthSpend, isLoading } = useWorkspaceAdSpend({
     adsAccountIds,
     enabled: Boolean(adsAccountIds?.length && end && start),
     timeRangeType: TIME_RANGE_TYPE.CUSTOM,

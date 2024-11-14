@@ -15,8 +15,8 @@ export const UpgradeAlert: React.FC = () => {
     <Alert symbol={ExclamationCircleIcon}>
       <div className='w-full flex flex-col md:flex-row md:items-center gap-2'>
         <span className='leading-relaxed'>
-          You've reached the {REPORTS_LIMIT} reports limit in Superads Community plan. Upgrade to
-          create unlimited reports and unlock additional features for your workspace.
+          You've reached the {REPORTS_LIMIT} reports limit in Superads Free plan. Upgrade to create
+          unlimited reports and unlock additional features for your workspace.
         </span>
 
         <NavButton
