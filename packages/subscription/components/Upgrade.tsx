@@ -48,18 +48,14 @@ export const Upgrade = () => {
       <Plan
         type={SubscriptionType.PROFESSIONAL}
         advantages={[
-          'Includes all Community features',
+          'Includes all Free features',
           'Create unlimited reports',
           'Multi-account analysis',
-          'AI-analyzed breakdown (including fine-tuning)',
+          'AI-analyzed breakdown',
           'Attribution model integration (soon)',
           'Priority support and onboarding'
         ]}
-        actionsHeader={
-          <span>
-            <b>Starting at $49/month</b>, based on ad spend:
-          </span>
-        }
+        actionsHeader={<span>Based on ad spend:</span>}
         actions={<UpgradeSlider />}
         highlighted
       />

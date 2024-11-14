@@ -12,7 +12,7 @@ export const SUBSCRIPTION_BADGES: Record<
 };
 
 export const SUBSCRIPTION_TYPE_TITLE = {
-  [SubscriptionType.COMMUNITY]: 'Community',
+  [SubscriptionType.COMMUNITY]: 'Free',
   [SubscriptionType.PROFESSIONAL]: 'Professional',
   [SubscriptionType.AGENCY]: 'Agency Partner'
 };

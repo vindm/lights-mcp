@@ -43,7 +43,7 @@ export const AdAccountSelect = React.forwardRef<
   const withMultipleSelectionUnleashFlag = useFlagWithAnalytics('superads.adaccounts.multiple');
 
   const withMultipleSelection =
-    withMultipleSelectionSubscriptionFlag ?? withMultipleSelectionUnleashFlag;
+    withMultipleSelectionSubscriptionFlag || withMultipleSelectionUnleashFlag;
 
   const withGroupMultipleSelection =
     useFlagWithAnalytics('superads.adaccounts.multiple-group') && !withMultipleSelection;

@@ -185,6 +185,7 @@ export const BreakdownSelect = (
         emptyList={filter ? <MenuSearchEmptyResult /> : 'No dimensions found'}
         MenuSectionHeaderComponent={MenuSectionHeaderComponent}
         sortFn={sort}
+        data-userflow-id={'group-by-dropdown'}
       />
     </Dropdown>
   );

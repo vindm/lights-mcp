@@ -1,18 +1,16 @@
-import { useAnswerQuery } from '#/packages/workspace/queries/useAnswerQuery';
+import { useWorkspaceAdSpend } from '#/packages/workspace/queries/useWorkspaceAdSpend';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 
 export const useLastMonthSpend = () => {
   const [workspace] = useWorkspace();
-  const adsAccountIds = workspace?.adsAccount.map((adsAccount) => adsAccount.id);
-  const { data: lastMonthSpend, isLoading } = useAnswerQuery({
-    adsAccountIds,
-    enabled: Boolean(adsAccountIds?.length),
+
+  const { data: lastMonthSpend, isLoading } = useWorkspaceAdSpend({
+    adsAccounts: workspace?.adsAccount,
+    enabled: Boolean(workspace?.adsAccount?.length),
     timeRangeType: TIME_RANGE_TYPE.LAST_30_DAYS,
     period: null
   });
 
-  const sum = lastMonthSpend?.result?.[0]?.spend || 0;
-
-  return { sum, isLoading };
+  return { sum: lastMonthSpend || 0, isLoading };
 };

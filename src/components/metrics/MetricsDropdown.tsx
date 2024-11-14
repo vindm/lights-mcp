@@ -143,6 +143,7 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
         onSelectionChange={onSelectionChange}
         emptyList={filter ? <MenuSearchEmptyResult /> : undefined}
         sortFn={sort}
+        data-userflow-id={`metrics-dropdown-menu`}
         {...menuProps}
       />
     </Dropdown>
