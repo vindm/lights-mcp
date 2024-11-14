@@ -14,7 +14,7 @@ export default function Page(props: PageProps) {
       header='Sign up'
       from={props.searchParams.utm_from}
       withTerms
-      withIllustrations
+      withIllustrations={false}
     >
       <AuthenticationFlow
         type={AuthenticationFlowType.SIGNUP}
@@ -22,8 +22,10 @@ export default function Page(props: PageProps) {
         nextUrl={props.searchParams.next}
         signupBottom={
           <div className='text-center mt-11 space-x-2'>
-            <span className={'font-medium dark:text-gray-100'}>Already a member?</span>
-            <NavAnchor href='/login'>Sign in here</NavAnchor>
+            <span className={'font-medium text-xs dark:text-gray-100'}>Already a member?</span>
+            <NavAnchor size='xs' href='/login'>
+              Sign in here
+            </NavAnchor>
           </div>
         }
       />

@@ -4,14 +4,21 @@ import { GoogleLoginIcon } from '#/packages/ui/src/icons/GoogleLoginIcon';
 
 export const GoogleButton = (props: ButtonProps) => (
   <Button
-    color={'neutral'}
+    color={'secondary'}
     weight={'outline'}
     size='xl'
     wFull
     flex
-    icon={GoogleLoginIcon}
+    justify='center'
+    className='items-center'
     {...props}
   >
-    {props.children || <div className={'w-full text-center -ml-8'}>Continue with Google</div>}
+    {props.children || (
+      <div className={'text-center'}>
+        <span className='flex items-center gap-x-2'>
+          <GoogleLoginIcon className='w-4 h-4' /> Continue with Google
+        </span>
+      </div>
+    )}
   </Button>
 );

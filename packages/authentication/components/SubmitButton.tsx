@@ -9,7 +9,7 @@ export const SubmitButton = (props: ButtonProps) => (
     wFull
     justify='center'
     flex={true}
-    className={'mt-2'}
+    className={'mt-2 rounded-full'}
     {...props}
   />
 );
