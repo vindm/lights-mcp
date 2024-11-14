@@ -23,6 +23,12 @@ export const config = {
   facebookTestAccEmail: `test_zspkczi_customer@tfbnw.net`,
   facebookTestAccPass: `Superads123`,
   nextUserId: `${process.env.NEXTUSERID}`,
+  subEmail: 'oleksii.marianchenko+sub001@devico.io',
+  subFirstName: 'Oleksii',
+  subLastName: 'Marianchenko',
+  subPassword: 'Great123',
+  subPaidWebsite: `Paid Workspace`,
+  subUnpaidWebsite: `Unpaid Workspace`,
 
   mailgunAPIKey: `${process.env.MAILGUN_API_KEY}`,
   mailgunDomain: 'email.superads.ai',

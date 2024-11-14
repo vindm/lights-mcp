@@ -1,5 +1,6 @@
 import { Page } from '@playwright/test';
 import { BasePage } from './BasePage';
+import { labels } from '../utils/enum/labels';
 import { reportPipes } from '../utils/enum/reportPipes';
 
 export class ReportsPage extends BasePage {
@@ -69,6 +70,9 @@ export class ReportsPage extends BasePage {
   }
 
   async getReport_Board_InTableLocatorByName(name: string) {
+    if (name === labels.UntitledBoard) {
+      return `${this.pageSidebarLocator} [role="row"][aria-label="${name}"]:last-of-type`;
+    }
     return `${this.pageSidebarLocator} [role="row"][aria-label="${name}"]`;
   }
 

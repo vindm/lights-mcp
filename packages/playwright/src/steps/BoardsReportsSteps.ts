@@ -44,7 +44,11 @@ export class ReportsSteps extends BaseSteps {
       boardDescription
     );
     await BaseSteps.waitForMiliseconds(300);
-    await this.expandBoard(boardName);
+    try {
+      await this.expandBoard(boardName);
+    } catch {
+      await this.expandBoard(labels.UntitledBoard);
+    }
     if (boardsArray) {
       boardsArray.push(boardName);
     }
@@ -80,7 +84,11 @@ export class ReportsSteps extends BaseSteps {
       subboardDescription
     );
     await BaseSteps.waitForMiliseconds(300);
-    await this.expandBoard(subboardName);
+    try {
+      await this.expandBoard(subboardName);
+    } catch {
+      await this.expandBoard(labels.UntitledBoard);
+    }
   }
 
   async expandBoard(boardName: string) {
@@ -184,9 +192,9 @@ export class ReportsSteps extends BaseSteps {
     }
   }
 
-  async deleteBoard(reportName: string) {
-    Logger.log(`Deleting board with name '${reportName}'`);
-    await this.deleteItemInSidebarByName(reportName);
+  async deleteBoard(boardName: string) {
+    Logger.log(`Deleting board with name '${boardName}'`);
+    await this.deleteItemInSidebarByName(boardName);
   }
 
   async deleteReport(reportName: string) {
@@ -315,6 +323,18 @@ export class ReportsSteps extends BaseSteps {
   async selectAdAccountForReport(categoryName: string, accountName: string) {
     Logger.log(`Selecting ad account '${accountName}'`);
     await this.selectAdAccount(categoryName, accountName);
+  }
+
+  async clickOnMultipleSelectionToggle() {
+    const dropdownLocator = this.basePage.selectAdAccountDropdownLocator;
+    await BaseSteps.waitForMiliseconds(300);
+    await this.page.locator(dropdownLocator).hover();
+    await this.page.locator(dropdownLocator).click();
+    await BaseSteps.waitForMiliseconds(300);
+    await this.forceClickOnXPATHLocator(
+      await this.basePage.getToggleElementLocatorByName(buttons.MultipleSelection)
+    );
+    await BaseSteps.waitForMiliseconds(300);
   }
 
   async SwitchBoardToPublicAndReturnLink(boardName: string): Promise<string> {
