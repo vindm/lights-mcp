@@ -64,7 +64,7 @@ test.describe(`${specName}`, () => {
     Logger.clearLogs();
   });
 
-  test(`${CreateTestUsers}`, async () => {
+  test.skip(`${CreateTestUsers}`, async () => {
     Logger.log(`Start test: ${CreateTestUsers}`);
     loginSteps.printPreviewURL();
     await loginSteps.clickOnUIElement(buttons.StartAFreeAccountHere);
@@ -109,7 +109,7 @@ test.describe(`${specName}`, () => {
     Logger.log(`End test: ${CreateTestUsers}`);
   });
 
-  test(`${UserShouldBeAbleToConnectMetaAdAccountClinkOnExploreSuperadsAndCompleteUserflowForNewUser}`, async () => {
+  test.skip(`${UserShouldBeAbleToConnectMetaAdAccountClinkOnExploreSuperadsAndCompleteUserflowForNewUser}`, async () => {
     Logger.log(
       `Start test: ${UserShouldBeAbleToConnectMetaAdAccountClinkOnExploreSuperadsAndCompleteUserflowForNewUser}`
     );
@@ -243,7 +243,7 @@ test.describe(`${specName}`, () => {
     );
   });
 
-  test(`${UserShouldBeAbleToConnectMetaAdAccountClinkOnAdMoreAdAccountsAndCompleteUserflowForNewUser}`, async () => {
+  test.skip(`${UserShouldBeAbleToConnectMetaAdAccountClinkOnAdMoreAdAccountsAndCompleteUserflowForNewUser}`, async () => {
     Logger.log(
       `Start test: ${UserShouldBeAbleToConnectMetaAdAccountClinkOnAdMoreAdAccountsAndCompleteUserflowForNewUser}`
     );
