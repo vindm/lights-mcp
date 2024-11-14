@@ -4,7 +4,7 @@ import { PlusIcon } from '@heroicons/react/20/solid';
 import { ChartBarIcon, ViewColumnsIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import React, { CSSProperties, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { useBoardParentsDropMenu } from '#/packages/content-item/hooks/useBoardParentsDropMenu';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { useCreateContentItems } from '#/packages/content-item/hooks/useCreateContentItems';

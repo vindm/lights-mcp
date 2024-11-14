@@ -4,7 +4,7 @@ import { Key } from 'react-aria-components';
 import { Platform } from '#/packages/ads-account/constants/Platform';
 import { usePlatformOptions } from '#/packages/ads-account/hooks/usePlatformOptions';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
-import { useFlagWithAnalytics } from '#/packages/analytics';
+import { useAnalytics, useFlagWithAnalytics } from '#/packages/analytics';
 import { useContentItemsActionsContext } from '#/packages/content-item/components/ContentItemActionsProvider';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
@@ -33,6 +33,7 @@ export const AdAccountSelect = React.forwardRef<
     onChange: (value: Key[]) => void;
   } & Omit<DropdownProps, 'options' | 'children'>
 >((props, ref) => {
+  const analytics = useAnalytics();
   const [workspace] = useWorkspace();
   const { subscription } = useSubscription();
   const { paywallTrigger } = useContentItemsActionsContext();
@@ -94,6 +95,10 @@ export const AdAccountSelect = React.forwardRef<
   const switchMultipleSelection = (isSelected: boolean) => {
     if (!withMultipleSelection) {
       paywallTrigger(PAYWALL_TYPE.MULTI_ACCOUNT);
+      analytics.track('upgrade.paywall', {
+        currentSubscription: subscription?.type,
+        paywallType: PAYWALL_TYPE.MULTI_ACCOUNT
+      });
       onOpenChange(false);
       return;
     }

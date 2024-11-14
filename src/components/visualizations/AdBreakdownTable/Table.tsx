@@ -120,7 +120,6 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
           <TableHeader
             ref={firstRef}
             width={width}
-            dataLength={data?.length || 0}
             headerGroups={headerGroups}
             isLoading={isModelFieldsLoading || (isLoading && !queryResult)}
             showHeaderPlaceholder={showHeaderPlaceholder}
