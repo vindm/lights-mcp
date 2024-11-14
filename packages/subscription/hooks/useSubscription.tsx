@@ -1,8 +1,11 @@
-import { useMemo } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useContext, useMemo } from 'react';
 import { isReportContentItem } from '#/packages/content-item';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { useSubscriberQuery } from '#/packages/subscription/queries/useSubscriberQuery';
+import { getWorkspaceQueryKey } from '#/packages/workspace/queries/useWorkspaceQuery';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { SessionContext } from '#/src/context/session/SessionContext';
 import { useUserQuery } from '#/src/queries/useUserQuery';
 import { REPORTS_LIMIT } from '../constants/subscription-info';
 import { SubscriptionType } from '../types/Checkout';
@@ -19,7 +22,14 @@ const calculateContentItemReportsLeft = (
     : REPORTS_LIMIT - createdReports;
 
 export const useSubscription = () => {
-  const [workspace] = useWorkspace();
+  const context = useContext(SessionContext);
+  const queryClient = useQueryClient();
+
+  if (context === null) {
+    throw new Error('useSubscription must be used within a SessionProvider');
+  }
+
+  const workspace = queryClient.getQueryData(getWorkspaceQueryKey(context.workspaceId));
   const { data: userInfo } = useUserQuery();
   const { data: subscriptionData, isLoading } = useSubscriberQuery(workspace?.id);
   const { sidebarContentItems } = useContentItems();

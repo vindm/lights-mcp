@@ -22,7 +22,7 @@ const useWorkspace = (): [
   }
 
   const { workspaceId, setWorkspaceId } = context;
-  const { data: workspace, isLoading } = useWorkspaceQuery(workspaceId);
+  const workspace = queryClient.getQueryData(getWorkspaceQueryKey(workspaceId));
 
   const setWorkspace = useCallback((workspace: Workspace | null) => {
     if (workspace) {
@@ -32,7 +32,7 @@ const useWorkspace = (): [
     setWorkspaceId(workspace?.id || null);
   }, []);
 
-  return [workspace, setWorkspace, isLoading];
+  return [workspace, setWorkspace, false];
 };
 
 export const useWorkspaceId = (): Workspace['id'] | null => {
