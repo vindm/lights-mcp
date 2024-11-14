@@ -26,7 +26,7 @@ export const getMetricCardDataFromField = (field: {
     const [_, name, description, formula] = matched;
 
     res.description = description;
-    res.fullName = field.name === name ? '' : name;
+    res.fullName = field.name === name || field.name?.includes(name.trim()) ? '' : name;
     res.formula = formula;
   }
 
@@ -38,14 +38,14 @@ export const MetricCard: React.FC<MetricCardProps> = (props) => {
 
   return (
     <div className={'flex flex-col gap-y-1 items-start'}>
-      <TooltipTitle className={'text-white text-sm font-semibold'}>
+      <TooltipTitle className={'text-white text-sm font-medium'}>
         {name}
         {fullName ? ` (${fullName})` : null}
       </TooltipTitle>
       {description ? <TooltipBody className={'text-xs'}>{description}</TooltipBody> : null}
       {formula ? (
         <div className={'mt-1 text-start'}>
-          <span className={'text-xs text-secondary-3'}>Formula</span>
+          <span className={'text-xs text-secondary-300'}>Formula</span>
           <Formula>{formula}</Formula>
         </div>
       ) : null}
