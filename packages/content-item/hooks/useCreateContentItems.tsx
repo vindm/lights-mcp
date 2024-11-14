@@ -1,6 +1,7 @@
 'use client';
+import { useFlag } from '@unleash/nextjs';
 import { useCallback } from 'react';
-import { useFlagWithAnalytics } from '#/packages/analytics';
+import { useAnalytics } from '#/packages/analytics';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { useContentItemCreateMutation } from '#/packages/content-item/queries/useContentItemCreateMutation';
 import { ContentItemWithParentId } from '#/packages/content-item/types/ContentItem';
@@ -26,13 +27,15 @@ export const useCreateContentItems = (props: {
   onCreated?: (data: ContentItemWithParentId) => void;
   onReject?: () => void;
 }) => {
+  const analytics = useAnalytics();
   const { subscription } = useSubscription();
   const { paywallTrigger } = useContentItemsActionsContext();
   const { mutateAsync, isPending, isSuccess } = useContentItemCreateMutation({
     source: props.source,
     onCreated: props.onCreated
   });
-  const withContentItemLimit = useFlagWithAnalytics('superads.content-item.limit');
+
+  const withContentItemLimit = useFlag('superads.content-item.limit');
 
   const {
     contentItems,
@@ -48,6 +51,10 @@ export const useCreateContentItems = (props: {
     (opts?: CreateContentItemArgs) => {
       if (withContentItemLimit && !subscription?.flags.contentItemsCreation) {
         paywallTrigger(PAYWALL_TYPE.CONTENT_ITEMS_LIMIT);
+        analytics.track('upgrade.paywall', {
+          currentSubscription: subscription?.type,
+          paywallType: PAYWALL_TYPE.CONTENT_ITEMS_LIMIT
+        });
         props.onReject?.();
         return;
       }

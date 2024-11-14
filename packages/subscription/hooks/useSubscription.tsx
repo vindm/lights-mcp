@@ -4,7 +4,6 @@ import { isReportContentItem } from '#/packages/content-item';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { useSubscriberQuery } from '#/packages/subscription/queries/useSubscriberQuery';
 import { getWorkspaceQueryKey } from '#/packages/workspace/queries/useWorkspaceQuery';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { SessionContext } from '#/src/context/session/SessionContext';
 import { useUserQuery } from '#/src/queries/useUserQuery';
 import { REPORTS_LIMIT } from '../constants/subscription-info';

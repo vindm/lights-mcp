@@ -17,7 +17,6 @@ export const TableHeader: React.FC<
       setSelectedColumns: UseSelectedColumnsState[1];
       headerGroups: HeaderGroup<AdBreakdownResult['result']>[];
       columnColorScale: ColorScale;
-      dataLength: number;
     }
 > = React.forwardRef((props, ref) => {
   const {
@@ -29,7 +28,6 @@ export const TableHeader: React.FC<
     selectedColumnsLimit,
     showHeaderPlaceholder,
     columnColorScale,
-    dataLength,
     ...rest
   } = props;
 
@@ -71,12 +69,7 @@ export const TableHeader: React.FC<
             };
 
             return i === 0 ? (
-              <FirstTH
-                key={header.id}
-                {...thProps}
-                dataLength={dataLength}
-                field={modelFieldsMap?.get(header.id)}
-              >
+              <FirstTH key={header.id} {...thProps} field={modelFieldsMap?.get(header.id)}>
                 {header.column.columnDef.header as string}
               </FirstTH>
             ) : (

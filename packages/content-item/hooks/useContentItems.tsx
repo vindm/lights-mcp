@@ -1,10 +1,6 @@
-import { useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { Key } from 'react-aria-components';
-import {
-  getContentItemsQueryKey,
-  useContentItemsQuery
-} from '#/packages/content-item/queries/useContentItemsQuery';
+import { useContentItemsQuery } from '#/packages/content-item/queries/useContentItemsQuery';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import {
   isFolderContentItem,
@@ -14,14 +10,18 @@ import {
 import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
 import { sortItemsByRoot } from '../utils/sortItemsByRoot';
 
-export const useContentItems = () => {
+export const useContentItems = (props?: { enabled?: boolean }) => {
+  const { enabled } = props || {};
+
   const workspaceId = useSessionWorkspaceId();
 
-  const queryClient = useQueryClient();
-
-  const contentItemsResult = queryClient.getQueryData(getContentItemsQueryKey(workspaceId));
-  const isContentItemsLoading = false;
-  const isContentItemsLoaded = true;
+  const {
+    data: contentItemsResult = [],
+    isLoading: isContentItemsLoading,
+    isSuccess: isContentItemsLoaded
+  } = useContentItemsQuery(workspaceId || '', {
+    enabled: enabled !== false && Boolean(workspaceId)
+  });
 
   const loadedItems = useMemo<ContentItem[]>(() => {
     const itemsMap = new Map(contentItemsResult?.map((item) => [item.id, item]));

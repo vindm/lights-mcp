@@ -1,10 +1,8 @@
 'use client';
 
 import React, { ReactNode, createContext, useContext, useState } from 'react';
-import { useAnalytics } from '#/packages/analytics';
 import { ContentItemDeleteModal } from '#/packages/content-item/components/ContentItemDeleteModal';
 import { ContentItemUpdateModal } from '#/packages/content-item/components/ContentItemUpdateModal';
-import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
 import { ContentItemLimitModal } from './ContentItemLimitModal';
 
@@ -31,17 +29,10 @@ const ContentItemActionsContext = createContext<ContentItemActionsContextType | 
 export const ContentItemActionsProvider: React.FC<{
   children: ReactNode;
 }> = ({ children }) => {
-  const { subscription } = useSubscription() || {};
-  const analytics = useAnalytics();
   const [actionAndContentItem, setActionAndContentItem] = useState<ActionAndContentItemType>();
   const [paywallType, setPaywallType] = useState<PAYWALL_TYPE | undefined>(undefined);
 
   const paywallTrigger = (type?: PAYWALL_TYPE) => {
-    analytics.track('upgrade.paywall', {
-      currentSubscription: subscription?.type,
-      paywallType: type
-    });
-
     setPaywallType(type);
   };
 
