@@ -1,9 +1,12 @@
 import React, { useContext, useEffect, useRef } from 'react';
+import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
 import { Skeleton, classNames } from '#/packages/ui';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
 import { Thumbnail } from '#/src/components/Thumbnail';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
+import { ChartThumbnail } from '#/src/components/visualizations/Chart/ChartThumbnail';
 import { formatBreakdownLabel, placeholderColorScale } from '#/src/components/visualizations/utils';
+import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
 
 export const LineChartSeriesHorizontalAxis = (props) => {
   const {
@@ -21,7 +24,8 @@ export const LineChartSeriesHorizontalAxis = (props) => {
     countByBreakdown
   } = props;
 
-  const { disableToolTip } = useContext(ChartContext);
+  const { disableToolTip, id, adsAccountIds } = useContext(ChartContext);
+  const adsAccounts = useModelAdsAccounts(id, adsAccountIds);
 
   const handlePointerMove = (e) => {
     const groupId = e.target.closest('[data-group-id]')?.dataset.groupId;
@@ -113,13 +117,14 @@ export const LineChartSeriesHorizontalAxis = (props) => {
               )}
             >
               {includeThumbnail && (
-                <Thumbnail
+                <ChartThumbnail
                   alt={`${k} thumbnail`}
                   width={36}
                   height={36}
                   key={`${k}_thumb`}
                   loading={showPlaceholder}
-                  className={classNames('m-px w-9 h-9 rounded')}
+                  className={classNames('m-px rounded w-9 h-9')}
+                  breakdown={breakdown}
                   src={firstValue?.thumbnailUrl}
                   onClick={
                     showPlaceholder || disableToolTip
@@ -148,9 +153,12 @@ export const LineChartSeriesHorizontalAxis = (props) => {
               >
                 <Skeleton active={showPlaceholder}>
                   <span className='text-gray-700 text-xs truncate text-center font-sans font-medium max-w-full leading-[13.5px]'>
-                    {includeThumbnail
-                      ? firstValue[breakdown]
-                      : formatBreakdownLabel(breakdown, firstValue[breakdown])}
+                    {normalizeBreakdownTitle({
+                      adsAccounts,
+                      propertyName: breakdown,
+                      data: firstValue,
+                      title: breakdown ? formatBreakdownLabel(breakdown, firstValue[breakdown]) : ''
+                    })}
                   </span>
                 </Skeleton>
                 <Skeleton active={showPlaceholder}>
