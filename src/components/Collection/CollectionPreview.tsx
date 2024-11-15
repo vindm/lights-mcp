@@ -39,6 +39,7 @@ export const CollectionPreview: React.FC<
     <div
       className={classNames(
         `flex w-full max-w-full items-stretch overflow-hidden py-2 justify-evenly min-h-[93px] `,
+        styles.contentItem__preview,
         className,
         'bg-neutral-50'
       )}
