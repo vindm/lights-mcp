@@ -91,7 +91,6 @@ export const ChatHeader: React.FC<ChatListProps> = ({
               icon={AdjustmentsHorizontalIcon}
               color={'primary'}
               weight={'outline'}
-              noBorder
               size='sm'
               tip={'Edit prompts - Admin only'}
               onClick={() => setShowPromptTemplates(true)}

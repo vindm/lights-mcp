@@ -134,32 +134,34 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
               />
             ) : null}
 
-            <div className='flex flex-col justify-end gap-2'>
-              <AnimatePresence initial={false} animate={false} key={chatId}>
-                {messages.map((message, index) => (
-                  <motion.div
-                    key={message.id}
-                    data-message-id={message.id}
-                    data-message-index={index}
-                    className='overflow-hidden'
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 100, height: 'auto' }}
-                  >
-                    <MessageDisplay
-                      message={message}
-                      isLast={index === messages.length - 1 && isMessageComplete}
-                      onActionsApply={applyAction}
-                      onActionsRevert={revertAction}
-                      onResponseRegenerate={regenerateResponse}
-                      onBadResponseClick={reportBadResponse}
-                    />
-                    {index === lastReadIndex ? (
-                      <div ref={lastReadMessageRef} className={'h-0 opacity-0'} />
-                    ) : null}
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-            </div>
+            {messages.length ? (
+              <div className='flex flex-col justify-end gap-2'>
+                <AnimatePresence initial={false} animate={false} key={chatId}>
+                  {messages.map((message, index) => (
+                    <motion.div
+                      key={message.id}
+                      data-message-id={message.id}
+                      data-message-index={index}
+                      className='overflow-hidden'
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 100, height: 'auto' }}
+                    >
+                      <MessageDisplay
+                        message={message}
+                        isLast={index === messages.length - 1 && isMessageComplete}
+                        onActionsApply={applyAction}
+                        onActionsRevert={revertAction}
+                        onResponseRegenerate={regenerateResponse}
+                        onBadResponseClick={reportBadResponse}
+                      />
+                      {index === lastReadIndex ? (
+                        <div ref={lastReadMessageRef} className={'h-0 opacity-0'} />
+                      ) : null}
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </div>
+            ) : null}
 
             <AnimatePresence>
               {isMessageComplete || lastMessage?.role === 'assistant' ? null : (
