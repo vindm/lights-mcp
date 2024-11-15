@@ -1,8 +1,7 @@
 import { AdjustmentsHorizontalIcon } from '@heroicons/react/24/outline';
 import { useFlag } from '@unleash/nextjs';
 import { AnimatePresence, motion } from 'framer-motion';
-import React, { useMemo, useState } from 'react';
-import { uuidv7 } from 'uuidv7';
+import React, { useState } from 'react';
 import {
   Badge,
   Button,
@@ -22,8 +21,6 @@ import { MessageDisplay } from '#/src/components/ChatWithData/MessageDisplay';
 import { PromptTemplatesModal } from '#/src/components/ChatWithData/PromptTemplatesModal';
 import { IChatMessageRole } from '#/src/components/ChatWithData/types';
 import { ChatList } from './ChatList';
-import { useChatHistory } from './hooks/useChatHistory';
-import { useReportChats } from './hooks/useReportChats';
 
 interface ChatWithDataWidgetProps {
   onClose: () => void;
@@ -35,14 +32,10 @@ export const bgClass = 'bg-primary-50';
 export const borderClass = 'border-primary-1';
 
 export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
-  const [chatId, setChatId] = useState<string>(() => uuidv7());
   const [showPromptTemplates, setShowPromptTemplates] = useState(false);
-  const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
   const { templates, model } = useChatWithDataContext();
   const reportId = model?.id;
-  const { data: selectedChat, isLoading: isLoadingChat } = useChatHistory(selectedChatId);
 
-  const initialMessages = useMemo(() => selectedChat?.messages || [], [selectedChat]);
   const {
     messages,
     suggestions,
@@ -55,11 +48,12 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
     sendMessage,
     revertAction,
     reportBadResponse,
-    resetChat
-  } = useChatMessages({
-    chatId: selectedChatId || chatId,
-    initialMessages
-  });
+    chatId,
+    isNewChat,
+    startNewChat,
+    selectChat,
+    isLoadingChat
+  } = useChatMessages();
 
   const isAdmin = useFlag('superads.is-admin');
 
@@ -74,12 +68,6 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
     const hasActions = (lastMessage?.actions?.length ?? 0) > 0;
     const hasAppliedActions = lastMessage?.hasAppliedActions;
     return hasHints && (!hasActions || hasAppliedActions);
-  };
-
-  const handleNewChat = () => {
-    const newChatId = uuidv7();
-    setSelectedChatId(null);
-    setChatId(newChatId);
   };
 
   return (
@@ -133,9 +121,9 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
           </div>
           <ChatList
             reportId={reportId}
-            selectedChatId={selectedChatId}
-            onChatSelect={setSelectedChatId}
-            onNewChat={handleNewChat}
+            selectedChatId={chatId}
+            onChatSelect={selectChat}
+            onNewChat={startNewChat}
           />
         </div>
       </SidebarHeader>

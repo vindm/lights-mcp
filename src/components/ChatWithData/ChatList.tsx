@@ -3,14 +3,8 @@ import React from 'react';
 import { Button, Select, classNames } from '#/packages/ui';
 import { useReportChats } from '#/src/components/ChatWithData/hooks/useReportChats';
 
-interface Chat {
-  id: string;
-  created_at: string;
-  title: string;
-}
-
 interface ChatListProps {
-  reportId: string;
+  reportId: string | undefined;
   selectedChatId: string | null;
   onChatSelect: (chatId: string) => void;
   onNewChat: () => void;
@@ -25,7 +19,7 @@ export const ChatList: React.FC<ChatListProps> = ({
   const { data: chats = [], isLoading } = useReportChats(reportId);
   const options = chats.map((chat) => ({
     value: chat.id,
-    label: chat.title || 'Untitled Chat'
+    label: `${chat.title || 'Untitled Chat'} - ${new Date(chat.createdAt).toLocaleDateString()}`
   }));
 
   return (
@@ -38,6 +32,7 @@ export const ChatList: React.FC<ChatListProps> = ({
         value={selectedChatId || undefined}
         onChange={(value) => onChatSelect(value as string)}
         placeholder={isLoading ? 'Loading...' : 'Select a chat'}
+        disabled={isLoading}
       />
     </div>
   );

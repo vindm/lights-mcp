@@ -5,10 +5,11 @@ import {
   PresentationChartBarIcon
 } from '@heroicons/react/24/outline';
 import { useMutation } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { uuidv7 } from 'uuidv7';
 import backendHttpClient from '#/src/api/backendHttpClient';
 import { ISuggestion } from '#/src/components/ChatWithData/ChatSuggestions';
+import { useChatHistory } from '#/src/components/ChatWithData/hooks/useChatHistory';
 import { useChatWithDataContext } from '#/src/components/ChatWithData/hooks/useChatWithDataContext';
 import { usePusherChatMessages } from '#/src/components/ChatWithData/hooks/usePusherChatMessages';
 import {
@@ -19,13 +20,29 @@ import {
 } from '#/src/components/ChatWithData/types';
 import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
 
-export const useChatMessages = (props: { chatId: string; initialMessages?: IChatMessage[] }) => {
-  const { chatId, initialMessages = [] } = props;
+export const useChatMessages = () => {
   const [messages, setMessages] = useState<IChatMessage[]>([]);
+  const [chatId, setChatId] = useState<string>(() => uuidv7());
+  const [isNewChat, setIsNewChat] = useState(true);
+
+  const { data: selectedChat, isLoading: isLoadingChat } = useChatHistory(chatId, !isNewChat);
+  const initialMessages = useMemo(() => selectedChat?.messages || [], [selectedChat]);
 
   useEffect(() => {
     setMessages(initialMessages);
   }, [initialMessages]);
+
+  const handleNewChat = () => {
+    const newChatId = uuidv7();
+    setChatId(newChatId);
+    setIsNewChat(true);
+    resetChat();
+  };
+
+  const handleChatSelect = (chatId: string) => {
+    setChatId(chatId);
+    setIsNewChat(false);
+  };
 
   const { visualizationData, tableData, model, modelFields, templates } = useChatWithDataContext();
 
@@ -49,7 +66,6 @@ export const useChatMessages = (props: { chatId: string; initialMessages?: IChat
       ...messages,
       { id: uuidv7(), role: IChatMessageRole.USER, content: inputMessage }
     ];
-    console.log('New messages:', newMessages);
     setMessages(newMessages);
     setInputMessage('');
     sendChatMessage(newMessages);
@@ -60,7 +76,6 @@ export const useChatMessages = (props: { chatId: string; initialMessages?: IChat
       ...messages,
       { id: uuidv7(), role: IChatMessageRole.USER, content: suggestion }
     ];
-    console.log('New messages:', newMessages);
     setMessages(newMessages);
     setInputMessage('');
     sendChatMessage(newMessages);
@@ -244,6 +259,11 @@ export const useChatMessages = (props: { chatId: string; initialMessages?: IChat
     selectSuggestion: handleSuggestionSelect,
     sendMessage: handleSendMessage,
     reportBadResponse: handleReportBadResponse,
-    resetChat
+    resetChat,
+    chatId,
+    isNewChat,
+    isLoadingChat,
+    startNewChat: handleNewChat,
+    selectChat: handleChatSelect
   };
 };
