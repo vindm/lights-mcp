@@ -86,7 +86,7 @@ export const ChatHeader: React.FC<ChatListProps> = ({
       />
       <div className={'flex items-center gap-2'}>
         {isAdmin ? (
-          <div className='relative'>
+          <div className={classNames('relative', onNewChat ? '' : 'pr-1')}>
             <Button
               icon={AdjustmentsHorizontalIcon}
               color={'primary'}
