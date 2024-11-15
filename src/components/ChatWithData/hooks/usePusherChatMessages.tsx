@@ -9,6 +9,7 @@ export const usePusherChatMessages = (props: {
   setIsMessageComplete: Dispatch<SetStateAction<boolean>>;
   setSuggestions: Dispatch<SetStateAction<ISuggestion[]>>;
   setChatState: Dispatch<SetStateAction<IChatState>>;
+  onChatTitleUpdate: (chatId: string, title: string) => void;
   onActionsApply: (message: IChatMessage, actions: IChatAction[]) => void;
 }) => {
   const {
@@ -17,6 +18,7 @@ export const usePusherChatMessages = (props: {
     setIsMessageComplete,
     setSuggestions,
     setChatState,
+    onChatTitleUpdate,
     onActionsApply
   } = props;
 
@@ -77,6 +79,10 @@ export const usePusherChatMessages = (props: {
     });
   };
 
+  const handleChatTitleUpdate = (chatId: string, title: string) => {
+    onChatTitleUpdate(chatId, title);
+  };
+
   useEffect(() => {
     if (!chatId) {
       return;
@@ -91,6 +97,9 @@ export const usePusherChatMessages = (props: {
     channel.bind('chatwdata_state', handleChatStateUpdated);
     channel.bind('chatwdata_hints', handleSuggestions);
     channel.bind('chatwdata_message_update', handleMessageUpdate);
+    channel.bind('chatwdata_title_update', (data: any) =>
+      handleChatTitleUpdate(chatId, data.title)
+    );
 
     return () => {
       channel.unbind('chatwdata_message', handleMessageReceived);
@@ -98,6 +107,7 @@ export const usePusherChatMessages = (props: {
       channel.unbind('chatwdata_hints', handleSuggestions);
       channel.unbind('chatwdata_state', handleChatStateUpdated);
       channel.unbind('chatwdata_message_update', handleMessageUpdate);
+      channel.unbind('chatwdata_title_update', handleChatTitleUpdate);
       pusher.unsubscribe(channelName);
     };
   }, [chatId]);

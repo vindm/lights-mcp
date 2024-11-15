@@ -82,6 +82,8 @@ export const useChatMessages = () => {
     sendChatMessage(newMessages);
   };
 
+  const { addChatOptimistically, isChatInList, updateChatTitle } = useReportChats(model?.id);
+
   const handleActionsApply = (message: IChatMessage, actions: IChatAction[]) => {
     setModelStateHistory((prev) => new Map(prev).set(message.id, structuredClone(model.modelData)));
 
@@ -144,6 +146,10 @@ export const useChatMessages = () => {
     sendBadResponseReport({ messageId: message.id, isBadResponse });
   };
 
+  const handleChatTitleUpdate = (chatId: string, title: string) => {
+    updateChatTitle(chatId, title);
+  };
+
   const resetChat = () => {
     setMessages([]);
     setModelStateHistory(new Map());
@@ -203,8 +209,6 @@ export const useChatMessages = () => {
     }
   });
 
-  const { addChatOptimistically, isChatInList } = useReportChats(model?.id);
-
   const { mutate: sendChatMessage } = useMutation({
     onMutate: (newMessages: typeof messages) => {
       setIsMessageComplete(false);
@@ -253,7 +257,8 @@ export const useChatMessages = () => {
     setIsMessageComplete,
     setSuggestions,
     setChatState,
-    onActionsApply: handleActionsApply
+    onActionsApply: handleActionsApply,
+    onChatTitleUpdate: handleChatTitleUpdate
   });
 
   return {

@@ -29,9 +29,16 @@ export const useReportChats = (reportId: string | undefined) => {
       ?.some((chat) => chat.id === chatId);
   };
 
+  const updateChatTitle = (chatId: string, title: string) => {
+    queryClient.setQueryData(['report-chats', reportId], (old: IChat[] = []) => {
+      return old.map((chat) => (chat.id === chatId ? { ...chat, title } : chat));
+    });
+  };
+
   return {
     ...query,
     addChatOptimistically,
-    isChatInList
+    isChatInList,
+    updateChatTitle
   };
 };
