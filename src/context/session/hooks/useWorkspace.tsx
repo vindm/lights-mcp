@@ -16,13 +16,8 @@ const useWorkspace = (): [
   const context = useContext(SessionContext);
   const queryClient = useQueryClient();
 
-  if (context === null) {
-    console.error('useWorkspace must be used within a SessionProvider');
-    throw new Error('useWorkspace must be used within a SessionProvider');
-  }
-
   const { workspaceId, setWorkspaceId } = context;
-  const workspace = queryClient.getQueryData(getWorkspaceQueryKey(workspaceId));
+  const { data: workspace, isLoading } = useWorkspaceQuery(workspaceId);
 
   const setWorkspace = useCallback((workspace: Workspace | null) => {
     if (workspace) {
@@ -32,7 +27,7 @@ const useWorkspace = (): [
     setWorkspaceId(workspace?.id || null);
   }, []);
 
-  return [workspace, setWorkspace, false];
+  return [workspace, setWorkspace, isLoading];
 };
 
 export const useWorkspaceId = (): Workspace['id'] | null => {
