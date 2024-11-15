@@ -33,6 +33,7 @@ module.exports = {
       colors: {
         transparent: 'transparent',
         loader: '#e5e5e5',
+        placeholder: '#6b7280',
         gray: {
           ...colors.gray,
           50: 'rgb(252, 252, 252)',

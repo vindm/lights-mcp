@@ -1,21 +1,13 @@
 'use client';
 import { ChevronDownIcon } from '@heroicons/react/20/solid';
-import { AdjustmentsHorizontalIcon, PencilSquareIcon, PlusIcon } from '@heroicons/react/24/outline';
+import { AdjustmentsHorizontalIcon, PencilSquareIcon } from '@heroicons/react/24/outline';
 import { useFlag } from '@unleash/nextjs';
-import { differenceInCalendarDays, format } from 'date-fns';
 import React, { useState } from 'react';
-import { Button, Select, classNames } from '#/packages/ui';
-import { TimeStamp } from '#/packages/ui/src/components/TimeStamp';
+import { Button, Select, Spinner, classNames } from '#/packages/ui';
+import { useChatsGroupedByDate } from '#/src/components/ChatWithData/hooks/useChatsGroupedByDate';
 import { useChatWithDataContext } from '#/src/components/ChatWithData/hooks/useChatWithDataContext';
 import { useReportChats } from '#/src/components/ChatWithData/hooks/useReportChats';
 import { PromptTemplatesModal } from '#/src/components/ChatWithData/PromptTemplatesModal';
-import { IChat, IChatMessage } from '#/src/components/ChatWithData/types';
-
-interface Chat {
-  id: string;
-  created_at: string;
-  title: string;
-}
 
 interface ChatListProps {
   reportId: string;
@@ -24,39 +16,6 @@ interface ChatListProps {
   onNewChat?: () => void;
   className?: string;
 }
-
-const groupChatsByDate = (chats: IChat[]) => {
-  const now = new Date();
-  const groupedByData: Record<string, IChatMessage[]> = chats.map((chat) => {
-    let label;
-
-    const dayDiff = differenceInCalendarDays(now, new Date(chat.updatedAt));
-
-    if (dayDiff === 0) {
-      label = 'Today';
-    } else if (dayDiff === 1) {
-      label = 'Yesterday';
-    } else if (dayDiff < 8) {
-      label = 'Previous 7 Days';
-    } else if (dayDiff < 31) {
-      label = 'Previous 30 Days';
-    } else {
-      label = format(new Date(chat.updatedAt), 'MMM');
-    }
-
-    return {
-      value: chat.id,
-      label: (
-        <div className={'flex flex-col justify-start items-start'}>
-          <p>{chat.title || 'Untitled Chat'}</p>
-        </div>
-      ),
-      group: label
-    };
-  });
-
-  return groupedByData;
-};
 
 export const ChatHeader: React.FC<ChatListProps> = ({
   reportId,
@@ -70,8 +29,7 @@ export const ChatHeader: React.FC<ChatListProps> = ({
   const [showPromptTemplates, setShowPromptTemplates] = useState(false);
 
   const { data: chats = [], isLoading } = useReportChats(reportId);
-
-  const options = groupChatsByDate(chats);
+  const options = useChatsGroupedByDate(chats);
 
   return (
     <div className={classNames('flex flex-row gap-2 justify-between', className)}>
@@ -83,28 +41,45 @@ export const ChatHeader: React.FC<ChatListProps> = ({
         size={'md'}
         weight={'ghost'}
         color={'neutral'}
-        width={'250px'}
+        dropdownMenuClassName={'min-w-[250px] max-w-[350px] truncate'}
         placeholder={isLoading ? 'Loading history...' : 'Untitled chat'}
-        buttonProps={{ noBorder: true, className: 'pl-2 pr-1' }}
+        buttonProps={{ noBorder: true, className: 'pl-2 pr-1 truncate' }}
         withSearch={chats.length > 5}
         searchPlaceholder={'Search chat...'}
+        emptyList={'Empty chats history'}
         useButtonWidth
         withChevron={false}
         options={options}
         value={selectedChatId || undefined}
         onChange={(value) => onChatSelect(value as string)}
         label={(selectedProperties, { open }) => {
-          return isLoading ? (
-            'Loading history...'
-          ) : (
-            <div className={classNames('flex w-full items-center gap-2 truncate')}>
-              <span className={'truncate'}>{selectedProperties[0]?.label || 'Untitled chat'}</span>
-              <ChevronDownIcon
-                className={classNames(
-                  'w-4 h-4 text-gray-500 transition-all',
-                  open && 'text-black rotate-180'
-                )}
-              />
+          return (
+            <div
+              className={classNames(
+                'flex w-full items-center gap-2 truncate',
+                open
+                  ? 'text-gray-800'
+                  : isLoading || !selectedProperties[0]
+                    ? 'text-placeholder'
+                    : 'text-gray-800',
+                isLoading ? 'font-medium' : 'font-bold'
+              )}
+            >
+              <span className={'truncate'}>
+                {isLoading
+                  ? 'Loading chat history...'
+                  : selectedProperties[0]?.label || 'Untitled chat'}
+              </span>
+              {isLoading ? (
+                <Spinner size={'sm'} className={'mr-2 shrink-0'} />
+              ) : (
+                <ChevronDownIcon
+                  className={classNames(
+                    'w-4 h-4 text-gray-500 transition-all',
+                    open && 'text-black rotate-180'
+                  )}
+                />
+              )}
             </div>
           );
         }}

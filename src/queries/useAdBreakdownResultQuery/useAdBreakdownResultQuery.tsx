@@ -25,15 +25,15 @@ import { ChartType } from '#/src/types/ChartType';
 
 export const useAdBreakdownQueryKey = (props: {
   id: string;
-  specs: AdBreakdownSpecs;
+  specs?: AdBreakdownSpecs;
   enabled?: boolean;
   isPublic?: boolean;
   selectedChart?: ChartType;
 }) => {
-  const { id, specs, selectedChart = specs.config.selectedVisualization, isPublic } = props;
+  const { id, specs, selectedChart = specs?.config.selectedVisualization, isPublic } = props;
 
   const requestData = useMemo<DynamicAdBreakdownSpecs | null>(
-    () => compileRequestParams(specs, selectedChart),
+    () => compileRequestParams(specs || {}, selectedChart),
     [specs, selectedChart]
   );
 

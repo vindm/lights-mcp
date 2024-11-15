@@ -12,7 +12,7 @@ export const useReportAICopilotContext = (props: { model: AdBreakdownModel }) =>
 
   const queryClient = useQueryClient();
 
-  const { modelFields } = useModelFieldsByAdsAccountIds(specs.config.adsAccountIds);
+  const { modelFields } = useModelFieldsByAdsAccountIds(specs?.config.adsAccountIds);
 
   const adsAccounts = useModelAdsAccounts(id);
 
@@ -22,6 +22,7 @@ export const useReportAICopilotContext = (props: { model: AdBreakdownModel }) =>
     isPublic: false,
     enabled: true
   });
+
   const tableQueryKey = useAdBreakdownQueryKey({
     id,
     specs,
@@ -32,9 +33,6 @@ export const useReportAICopilotContext = (props: { model: AdBreakdownModel }) =>
 
   const visualizationData = queryClient.getQueryData<AdBreakdownResult>(visQueryKey)?.result;
   const tableData = queryClient.getQueryData<AdBreakdownResult>(tableQueryKey)?.result;
-
-  console.log(tableQueryKey, tableData);
-  console.log(visQueryKey, visualizationData);
 
   return {
     adsAccounts,

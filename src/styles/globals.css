@@ -53,7 +53,7 @@
 
   [contenteditable='true']:empty:before {
     content: attr(placeholder);
-    color: #999;
+    color: #6b7280;
   }
 }
 
