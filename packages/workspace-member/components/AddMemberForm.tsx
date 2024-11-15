@@ -85,7 +85,8 @@ export function AddMemberForm(props) {
           flex={true}
           justify={'center'}
           type='submit'
-          icon={<PaperAirplaneIcon className='-rotate-45 w-4 h-4 mb-1' />}
+          icon={PaperAirplaneIcon}
+          iconProps={{ className: '-rotate-45 pb-1' }}
         >
           {isSubmitting ? 'Inviting...' : 'Invite'}
         </Button>

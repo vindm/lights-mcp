@@ -93,8 +93,8 @@ export const ContentItemShareButton: React.FC<ShareReportButtonProps> = ({ id, .
   return (
     <Dropdown
       size={'md'}
-      color={published ? 'secondary' : 'secondary'}
-      weight={published ? 'outline' : 'outline'}
+      color={published ? 'primary' : 'neutral'}
+      weight={'ghost'}
       width={'400px'}
       placement={'bottom end'}
       label={published ? 'Published' : 'Unpublished'}
@@ -102,7 +102,7 @@ export const ContentItemShareButton: React.FC<ShareReportButtonProps> = ({ id, .
         <div
           className={classNames(
             'w-3 h-3 my-0.5 rounded-full',
-            published ? 'bg-accent-7' : 'bg-gray-400'
+            published ? 'bg-constructive-500' : 'bg-gray-400'
           )}
         />
       }
@@ -122,7 +122,11 @@ export const ContentItemShareButton: React.FC<ShareReportButtonProps> = ({ id, .
             }
       }
       {...rest}
-      buttonProps={{ ...(rest.buttonProps || {}), 'data-userflow-id': 'share-report' }}
+      buttonProps={{
+        ...(rest.buttonProps || {}),
+        'data-userflow-id': 'share-report',
+        'data-state': 'hovered'
+      }}
     >
       {!published && (
         <div className='p-4 flex flex-col justify-start items-start'>

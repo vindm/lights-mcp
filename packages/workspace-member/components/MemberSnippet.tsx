@@ -1,5 +1,5 @@
-import { EllipsisHorizontalIcon, PaperAirplaneIcon } from '@heroicons/react/20/solid';
-import { TrashIcon } from '@heroicons/react/24/outline';
+import { EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
+import { PaperAirplaneIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { FetchUserAttributesOutput } from 'aws-amplify/src/auth';
 import React, { useState } from 'react';
 import {
@@ -38,6 +38,7 @@ export const MemberSnippet: React.FC<{
           id: 'reinvite',
           label: 'Resend invite',
           icon: PaperAirplaneIcon,
+          iconProps: { className: '-rotate-45' },
           onClick: () => {
             resendInvite.mutate();
           }

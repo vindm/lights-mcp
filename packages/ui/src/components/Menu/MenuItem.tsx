@@ -86,9 +86,10 @@ export const MenuButtonItem: React.FC<MenuItemProps> = (props) => {
           selected={isSelected || current}
           disabled={isDisabled || disabled}
           iconProps={{
-            className: 'text-gray-500'
+            className: 'text-gray-500',
+            ...rest.iconProps
           }}
-          className={classNames(buttonProps?.className, 'font-medium')}
+          className={classNames('font-medium', buttonProps?.className)}
         >
           <MenuItemLabel item={item} />
         </MenuItemButton>

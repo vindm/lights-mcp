@@ -40,7 +40,7 @@ export const CollectionPreview: React.FC<
       className={classNames(
         `flex w-full max-w-full items-stretch overflow-hidden py-2 justify-evenly min-h-[93px] `,
         className,
-        renderItems.length > 0 ? 'bg-primary-100/10' : 'bg-secondary-100'
+        'bg-neutral-50'
       )}
     >
       {renderItems.length > 0 ? (
@@ -89,7 +89,7 @@ export const CollectionPreview: React.FC<
           ) : null
         )
       ) : (
-        <ViewColumnsIcon className={classNames('text-primary-200 h-8 m-auto')} />
+        <ViewColumnsIcon className={classNames('text-neutral-300 h-8 m-auto')} />
       )}
     </div>
   );

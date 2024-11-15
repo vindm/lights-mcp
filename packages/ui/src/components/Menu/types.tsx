@@ -11,6 +11,7 @@ export interface IMenuItem {
   extra?: React.ReactNode;
   searchKey?: string;
   icon?: React.ReactNode | React.FC<{ className?: string }>;
+  iconProps?: ButtonProps['iconProps'];
   selectedIcon?: React.ReactNode | React.FC<{ className?: string }>;
   tooltip?: React.ReactNode;
   current?: boolean;

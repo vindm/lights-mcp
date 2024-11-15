@@ -26,8 +26,8 @@ export const ActionsMenu: React.FC<{
 
   return (
     <Dropdown
-      color={'secondary'}
-      weight={'outline'}
+      color={'primary'}
+      weight={'ghost'}
       placement={'bottom end'}
       width={'155px'}
       icon={EllipsisHorizontalIcon}

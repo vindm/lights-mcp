@@ -20,7 +20,7 @@ export const BoardEmpty: React.FC<{ id?: string }> = ({ id }) => {
       <span className='text-sm text-gray-600'>There's nothing. Yet.</span>
       <Button
         icon={PlusIcon}
-        color={'secondary'}
+        color={'primary'}
         isLoading={isContentItemCreating}
         isStatic={isContentItemCreating}
         size={'xl'}
