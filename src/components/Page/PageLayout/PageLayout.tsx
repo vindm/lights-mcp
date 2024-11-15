@@ -1,5 +1,5 @@
 'use client';
-import { useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import React, { Dispatch, createContext, useEffect, useMemo, useState } from 'react';
 import { isFolderContentItem } from '#/packages/content-item';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
@@ -128,6 +128,13 @@ export default function PageLayout(props: PageLayoutProps) {
   useEffect(() => {
     toggleScroll(!sidebarOpen);
   }, [sidebarOpen]);
+
+  const pathname = usePathname();
+  useEffect(() => {
+    if (!pathname.startsWith('/report')) {
+      setChatOpen(false);
+    }
+  }, [pathname]);
 
   useWorkspaceListener();
 

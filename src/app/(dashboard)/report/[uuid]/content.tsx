@@ -11,6 +11,7 @@ import { useContentItemQuery } from '#/packages/content-item/queries/useContentI
 import type { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { Skeleton } from '#/packages/ui';
 import { PageHeader } from '#/src/components/Page/PageHeader';
+import { AICopilotContext } from '#/src/components/Page/PageLayout/PageLayout';
 import { Report } from '#/src/components/Report/Report';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 
