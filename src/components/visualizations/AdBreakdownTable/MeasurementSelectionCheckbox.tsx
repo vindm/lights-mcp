@@ -33,6 +33,7 @@ export const MeasurementSelectionCheckbox: React.FC<
   return (
     <Skeleton active={isLoading}>
       <ColoredCheckbox
+        // @ts-expect-error TODO: fix type issue on MetricCardProps and tip spread
         tip={typeof tip === 'string' ? tip : <MetricCard {...tip} />}
         tipProps={tipProps}
         {...rest}

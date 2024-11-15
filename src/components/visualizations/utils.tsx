@@ -15,7 +15,7 @@ export const formatBreakdownLabel = (breakdown: string, label: string) =>
 export const normalizeKey = (key?: string | null): string => {
   return String(key || '')?.replace(/[^a-zA-Z0-9]+/g, '') || '';
 };
-export const accentColorsRange = Array(8)
+export const accentColorsRange = Array(10)
   .fill('')
   .map((_, i) => `accent-${i + 1}`);
 export const neutralColorsRange = Array(4)
