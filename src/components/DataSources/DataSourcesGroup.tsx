@@ -42,7 +42,15 @@ export const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
   const soonTooltipRef = useRef(null);
 
   return (
-    <Snippet itemID={type} index={index} className={classNames('border-none overflow-hidden')}>
+    <Snippet
+      itemID={type}
+      index={index}
+      className={classNames(
+        'border-none overflow-hidden',
+        accountsCount ? 'cursor-pointer hover:bg-neutral-50' : ''
+      )}
+      onClick={() => setExpanded((prev) => !prev)}
+    >
       <div
         className={classNames(
           'border relative flex sm:justify-between rounded-t rounded-b',
@@ -60,7 +68,6 @@ export const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
             color={'neutral'}
             weight={'inline'}
             noBorder
-            clickArea
             isStatic={!accountsCount}
             onClick={() => setExpanded((prev) => !prev)}
           >
