@@ -61,7 +61,14 @@ export const ReportFilters: React.FC<{
       </Skeleton>
 
       <Skeleton active={loading} width={'155px'}>
-        <DateRangeFilter size={'sm'} value={dateRange} onChange={handleDateRangeChange} />
+        <DateRangeFilter
+          size={'sm'}
+          value={dateRange}
+          onChange={handleDateRangeChange}
+          buttonProps={{
+            className: 'bg-neutral-50'
+          }}
+        />
       </Skeleton>
 
       <Skeleton active={loading || isModelFieldsLoading} width={'162px'}>
@@ -73,7 +80,8 @@ export const ReportFilters: React.FC<{
           onChange={handleBreakdownChange}
           buttonProps={{
             'data-userflow-id': 'group-by',
-            'data-testid': 'select-breakdown-dropdown'
+            'data-testid': 'select-breakdown-dropdown',
+            className: 'bg-neutral-50'
           }}
         />
       </Skeleton>
@@ -90,7 +98,10 @@ export const ReportFilters: React.FC<{
               modelValue.config.filters?.length === 1 ? 'max-w-[360px]' : 'max-w-[240px]'
             }
             onChange={handleValuedFiltersChange}
-            buttonProps={{ 'data-testid': `valued-filter-${index}-dropdown` }}
+            buttonProps={{
+              'data-testid': `valued-filter-${index}-dropdown`,
+              className: 'bg-neutral-50'
+            }}
             contentItemId={model.id}
           />
         </Skeleton>

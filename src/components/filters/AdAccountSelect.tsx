@@ -306,5 +306,6 @@ export const AdAccountSelect = React.forwardRef<
 const buttonProps = {
   flex: true,
   'data-testid': 'select-ad-account-dropdown',
-  'data-userflow-id': 'ad-accounts-select'
+  'data-userflow-id': 'ad-accounts-select',
+  className: 'bg-neutral-50'
 };

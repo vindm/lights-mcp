@@ -46,7 +46,12 @@ export const ContentItemTopBar = (props) => {
 
       <div className='flex gap-x-2'>
         <Skeleton active={isLoading}>
-          {contentItem ? <ContentItemShareButton id={contentItem?.id} /> : null}
+          {contentItem ? (
+            <ContentItemShareButton
+              id={contentItem?.id}
+              buttonProps={{ 'data-state': 'hovered' }}
+            />
+          ) : null}
         </Skeleton>
 
         <Skeleton active={isLoading}>

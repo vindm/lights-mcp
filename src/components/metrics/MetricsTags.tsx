@@ -133,7 +133,7 @@ export const MetricsTags = memo((props: MeasurementTagsProps) => {
               component={'div'}
               weight='outline'
               color='neutral'
-              className={'cursor-grab m-1 bg-white'}
+              className={'cursor-grab m-1 bg-neutral-50'}
             >
               <MetricLabel
                 className={'text-black'}

@@ -124,8 +124,7 @@ export const ContentItemShareButton: React.FC<ShareReportButtonProps> = ({ id, .
       {...rest}
       buttonProps={{
         ...(rest.buttonProps || {}),
-        'data-userflow-id': 'share-report',
-        'data-state': 'hovered'
+        'data-userflow-id': 'share-report'
       }}
     >
       {!published && (
