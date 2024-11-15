@@ -144,7 +144,6 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
                     className='overflow-hidden'
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 100, height: 'auto' }}
-                    // transition={{ duration: 100 }}
                   >
                     <MessageDisplay
                       message={message}

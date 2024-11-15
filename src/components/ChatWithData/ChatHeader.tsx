@@ -32,7 +32,7 @@ export const ChatHeader: React.FC<ChatListProps> = ({
   const options = useChatsGroupedByDate(chats);
 
   return (
-    <div className={classNames('flex flex-row gap-2 justify-between', className)}>
+    <div className={classNames('flex flex-row gap-4 justify-between', className)}>
       <PromptTemplatesModal
         show={showPromptTemplates}
         onClose={() => setShowPromptTemplates(false)}
@@ -65,7 +65,7 @@ export const ChatHeader: React.FC<ChatListProps> = ({
                 isLoading ? 'font-medium' : 'font-bold'
               )}
             >
-              <span className={'truncate'}>
+              <span className={'truncate tracking-wide'}>
                 {isLoading
                   ? 'Loading chat history...'
                   : selectedProperties[0]?.label || 'Untitled chat'}
@@ -75,7 +75,7 @@ export const ChatHeader: React.FC<ChatListProps> = ({
               ) : (
                 <ChevronDownIcon
                   className={classNames(
-                    'w-4 h-4 text-gray-500 transition-all',
+                    'w-4 h-4 text-gray-500 transition-all shrink-0',
                     open && 'text-black rotate-180'
                   )}
                 />
@@ -84,15 +84,16 @@ export const ChatHeader: React.FC<ChatListProps> = ({
           );
         }}
       />
-      <div className={'flex items-center gap-0.5'}>
+      <div className={'flex items-center gap-2'}>
         {isAdmin ? (
           <div className='relative'>
             <Button
               icon={AdjustmentsHorizontalIcon}
-              color='neutral'
-              weight={'ghost'}
+              color={'primary'}
+              weight={'outline'}
               noBorder
-              size='lg'
+              size='sm'
+              tip={'Edit prompts - Admin only'}
               onClick={() => setShowPromptTemplates(true)}
             />
             {templates && (
@@ -102,13 +103,15 @@ export const ChatHeader: React.FC<ChatListProps> = ({
         ) : null}
         {onNewChat ? (
           <Button
-            color={'neutral'}
-            noBorder
-            weight={'ghost'}
+            color={'primary'}
+            weight={'outline'}
             onClick={onNewChat}
             icon={PencilSquareIcon}
-            size='lg'
-          />
+            tip={'Create new chat'}
+            size='sm'
+          >
+            New chat
+          </Button>
         ) : null}
       </div>
     </div>
