@@ -144,12 +144,13 @@ export const useChatMessages = () => {
     sendHasAppliedActions({ messageId: message.id, hasAppliedActions: false });
   };
 
-  const handleRegenrateResponse = (message: IChatMessage) => {
+  const handleRegenerateResponse = (message: IChatMessage) => {
     const index = messages.indexOf(message);
     const messagesToRemove = messages.slice(index);
 
-    // Update message state to remove hasAppliedActions
-    setMessages((prevMessages) => prevMessages.slice(index));
+    const newMessages = messages.slice(0, index);
+    setMessages(newMessages);
+    sendChatMessage(newMessages);
 
     // Remove the stored state
     setModelStateHistory((prev) => {
@@ -162,6 +163,9 @@ export const useChatMessages = () => {
   };
 
   const handleReportBadResponse = (message: IChatMessage, isBadResponse = true) => {
+    setMessages((prevMessages) =>
+      prevMessages.map((msg) => (msg.id === message.id ? { ...msg, isBadResponse } : msg))
+    );
     sendBadResponseReport({ messageId: message.id, isBadResponse });
   };
 
@@ -303,6 +307,6 @@ export const useChatMessages = () => {
     isLoadingChat,
     startNewChat: handleNewChat,
     selectChat: handleChatSelect,
-    regenerateResponse: handleRegenrateResponse
+    regenerateResponse: handleRegenerateResponse
   };
 };

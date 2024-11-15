@@ -30,11 +30,6 @@ interface MessageProps {
   chatStatus?: string | null;
 }
 
-enum EvaluationMark {
-  GOOD = 'good',
-  BAD = 'bad'
-}
-
 export const ChatMessage: React.FC<MessageProps> = ({
   loading,
   message,
@@ -50,8 +45,6 @@ export const ChatMessage: React.FC<MessageProps> = ({
   const hasActions = Boolean(message.actions?.length);
   const hasAppliedActions = Boolean(message.hasAppliedActions);
   const isShowingActions = isLast && !hasAppliedActions && hasActions;
-
-  const [evaluation, setEvaluation] = useState<EvaluationMark>(null);
 
   const {
     copy,
@@ -126,29 +119,27 @@ export const ChatMessage: React.FC<MessageProps> = ({
                         onClick={() => copy()}
                       />
                     )}
-                    {!loading && evaluation !== EvaluationMark.BAD && (
+                    {!loading && (
                       <ChatActionButton
                         id='report-good'
                         title='Report good response'
-                        active={evaluation === EvaluationMark.GOOD}
+                        isActive={message.isBadResponse === false}
                         icon={HandThumbUpIcon}
                         tip={{ content: 'Good response' }}
                         onClick={() => {
-                          onBadResponseClick?.(message, true);
-                          setEvaluation(EvaluationMark.GOOD);
+                          onBadResponseClick?.(message, false);
                         }}
                       />
                     )}
-                    {!loading && evaluation !== EvaluationMark.GOOD && (
+                    {!loading && (
                       <ChatActionButton
                         id='report-bad'
                         title='Report bad response'
                         icon={HandThumbDownIcon}
-                        isActive={evaluation === EvaluationMark.BAD}
+                        isActive={message.isBadResponse === true}
                         tip={{ content: 'Bad response' }}
                         onClick={() => {
-                          onBadResponseClick?.(message, false);
-                          setEvaluation(EvaluationMark.BAD);
+                          onBadResponseClick?.(message, true);
                         }}
                       />
                     )}
@@ -158,7 +149,7 @@ export const ChatMessage: React.FC<MessageProps> = ({
                         title='Try again'
                         icon={ArrowPathIcon}
                         tip={{ content: 'Try again' }}
-                        onClick={() => onResponseRegenerate(message)}
+                        onClick={() => onResponseRegenerate?.(message)}
                       />
                     )}
                   </div>

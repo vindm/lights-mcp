@@ -11,7 +11,8 @@ export const useChatHistory = (chatId: string, enabled: boolean) => {
       chat.messages = chat.messages.map((message) => ({
         ...message,
         hasAppliedActions: message.has_applied_actions,
-        hasAppliedInPast: message.has_applied_actions
+        hasAppliedInPast: message.has_applied_actions,
+        isBadResponse: message.is_bad_response
       }));
       return chat;
     }
