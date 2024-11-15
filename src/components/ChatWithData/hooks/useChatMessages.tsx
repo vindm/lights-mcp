@@ -12,6 +12,7 @@ import { ISuggestion } from '#/src/components/ChatWithData/ChatSuggestions';
 import { useChatHistory } from '#/src/components/ChatWithData/hooks/useChatHistory';
 import { useChatWithDataContext } from '#/src/components/ChatWithData/hooks/useChatWithDataContext';
 import { usePusherChatMessages } from '#/src/components/ChatWithData/hooks/usePusherChatMessages';
+import { useReportChats } from '#/src/components/ChatWithData/hooks/useReportChats';
 import {
   IChatAction,
   IChatMessage,
@@ -202,9 +203,22 @@ export const useChatMessages = () => {
     }
   });
 
+  const { addChatOptimistically, isChatInList } = useReportChats(model?.id);
+
   const { mutate: sendChatMessage } = useMutation({
-    onMutate: () => {
+    onMutate: (newMessages: typeof messages) => {
       setIsMessageComplete(false);
+
+      // If this is the first message in a new chat, add it to the chat list
+      if (isNewChat && !isChatInList(chatId)) {
+        addChatOptimistically({
+          id: chatId,
+          title: 'Untitled Chat',
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+          messages: []
+        });
+      }
     },
     mutationFn: (newMessages: typeof messages) => {
       return backendHttpClient.post('/adgen/chat-with-data', {

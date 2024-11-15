@@ -1,9 +1,11 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import backendHttpClient from '#/src/api/backendHttpClient';
 import { IChat } from '#/src/components/ChatWithData/types';
 
 export const useReportChats = (reportId: string | undefined) => {
-  return useQuery<IChat[]>({
+  const queryClient = useQueryClient();
+
+  const query = useQuery<IChat[]>({
     queryKey: ['report-chats', reportId],
     queryFn: () => backendHttpClient.get(`/adgen/chat-with-data/chats/report/${reportId}`),
     enabled: Boolean(reportId),
@@ -14,4 +16,22 @@ export const useReportChats = (reportId: string | undefined) => {
         updatedAt: chat.updated_at
       }))
   });
+
+  const addChatOptimistically = (chat: IChat) => {
+    queryClient.setQueryData(['report-chats', reportId], (old: IChat[] = []) => {
+      return [chat, ...old];
+    });
+  };
+
+  const isChatInList = (chatId: string) => {
+    return queryClient
+      .getQueryData<IChat[]>(['report-chats', reportId])
+      ?.some((chat) => chat.id === chatId);
+  };
+
+  return {
+    ...query,
+    addChatOptimistically,
+    isChatInList
+  };
 };
