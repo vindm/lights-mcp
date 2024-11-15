@@ -130,7 +130,7 @@ export function LoginForm(props: LoginFormProps) {
         ) : null}
 
         <div className={'mt-1'}>
-          <SubmitButton isLoading={isSubmitting} id={'signin-btn'}>
+          <SubmitButton isLoading={isSubmitting} id={'signin-btn'} rounded>
             {isSubmitting ? 'Logging in...' : 'Log in'}
           </SubmitButton>
         </div>

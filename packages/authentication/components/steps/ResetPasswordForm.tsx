@@ -53,7 +53,7 @@ export default function ResetPasswordForm(props: ForgotPasswordFormProps) {
         />
       </FormField>
       {errors.root?.apiError && <Alert>{errors?.root?.apiError?.message?.toString()}</Alert>}
-      <SubmitButton isLoading={isSubmitting}>
+      <SubmitButton isLoading={isSubmitting} rounded>
         {isSubmitting ? 'Submitting...' : 'Reset password'}
       </SubmitButton>
     </form>

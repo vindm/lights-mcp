@@ -74,7 +74,7 @@ export default function ConfirmSignupForm(props: ConfirmSignupFormProps) {
       )}
       {errors.root?.cognitoError && <Alert>{errors?.root?.cognitoError?.message}</Alert>}
       {errors.root?.apiError && <Alert>{errors?.root?.apiError?.message}</Alert>}
-      <SubmitButton isLoading={isSubmitting} id={'confirm-code-btn'}>
+      <SubmitButton isLoading={isSubmitting} id={'confirm-code-btn'} rounded>
         {isSubmitting ? 'Submitting...' : 'Submit'}
       </SubmitButton>
     </form>

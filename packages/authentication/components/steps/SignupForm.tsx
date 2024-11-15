@@ -144,7 +144,7 @@ export function SignupForm(props: SignupFormProps) {
           <Alert>{errors?.root?.apiError?.message?.toString()}</Alert>
         ) : null}
 
-        <SubmitButton isLoading={isSubmitting} id={'signup-btn'}>
+        <SubmitButton isLoading={isSubmitting} id={'signup-btn'} rounded>
           {isSubmitting ? 'Creating...' : 'Create account'}
         </SubmitButton>
       </form>

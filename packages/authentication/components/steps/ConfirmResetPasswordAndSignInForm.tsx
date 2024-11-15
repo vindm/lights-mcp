@@ -67,7 +67,7 @@ export default function ConfirmResetPasswordAndSignInForm(props: ConfirmPassword
 
       {errors.root?.apiError && <Alert>{errors?.root?.apiError?.message?.toString()}</Alert>}
 
-      <SubmitButton isLoading={isSubmitting}>
+      <SubmitButton isLoading={isSubmitting} rounded>
         {isSubmitting ? 'Submitting...' : 'Set new password'}
       </SubmitButton>
     </form>
