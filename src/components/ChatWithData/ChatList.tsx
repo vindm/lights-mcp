@@ -19,7 +19,12 @@ export const ChatList: React.FC<ChatListProps> = ({
   const { data: chats = [], isLoading } = useReportChats(reportId);
   const options = chats.map((chat) => ({
     value: chat.id,
-    label: `${chat.title || 'Untitled Chat'} - ${new Date(chat.createdAt).toLocaleDateString()}`
+    label: (
+      <div>
+        <p>{chat.title || 'Untitled Chat'}</p>
+        <p>{new Date(chat.createdAt).toLocaleDateString()}</p>
+      </div>
+    )
   }));
 
   return (

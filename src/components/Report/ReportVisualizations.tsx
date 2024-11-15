@@ -1,5 +1,4 @@
-import React, { useEffect } from 'react';
-import { useChatWithDataContext } from '#/src/components/ChatWithData/hooks/useChatWithDataContext';
+import React from 'react';
 import { AdBreakdownChart } from '#/src/components/visualizations/AdBreakdownChart';
 import { AdBreakdownTable } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTable';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
@@ -46,14 +45,6 @@ export const ReportVisualizations: React.FC<ReportVisualizationsProps> = (props)
     model,
     disabled
   });
-
-  const { setTableData } = useChatWithDataContext();
-
-  useEffect(() => {
-    if (data && !isLoading) {
-      setTableData(data);
-    }
-  }, [data, isLoading, setTableData]);
 
   const [selectedColumns, setSelectedColumns] = useSelectedColumns({ model });
 

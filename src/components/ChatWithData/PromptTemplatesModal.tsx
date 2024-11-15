@@ -2,16 +2,7 @@
 import { useQuery } from '@tanstack/react-query';
 import classNames from 'classnames';
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-  Button,
-  Modal,
-  ModalBody,
-  ModalContainer,
-  ModalDialog,
-  ModalHeader,
-  ModalHeading,
-  ModalOverlay
-} from '#/packages/ui';
+import { Button, Modal, ModalBody } from '#/packages/ui';
 import httpClient from '#/src/api/backendHttpClient';
 import { useChatWithDataContext } from '#/src/components/ChatWithData/hooks/useChatWithDataContext';
 

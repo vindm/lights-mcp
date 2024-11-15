@@ -12,6 +12,7 @@ import { ISuggestion } from '#/src/components/ChatWithData/ChatSuggestions';
 import { useChatHistory } from '#/src/components/ChatWithData/hooks/useChatHistory';
 import { useChatWithDataContext } from '#/src/components/ChatWithData/hooks/useChatWithDataContext';
 import { usePusherChatMessages } from '#/src/components/ChatWithData/hooks/usePusherChatMessages';
+import { useReportAICopilotContext } from '#/src/components/ChatWithData/hooks/useReportAICopilotContext';
 import { useReportChats } from '#/src/components/ChatWithData/hooks/useReportChats';
 import {
   IChatAction,
@@ -19,7 +20,6 @@ import {
   IChatMessageRole,
   IChatState
 } from '#/src/components/ChatWithData/types';
-import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
 
 export const useChatMessages = () => {
   const [messages, setMessages] = useState<IChatMessage[]>([]);
@@ -45,9 +45,11 @@ export const useChatMessages = () => {
     setIsNewChat(false);
   };
 
-  const { visualizationData, tableData, model, modelFields, templates } = useChatWithDataContext();
+  const { model, templates } = useChatWithDataContext();
 
-  const allAdsAccounts = useModelAdsAccounts(model?.id);
+  const { adsAccounts, modelFields, tableData, visualizationData } = useReportAICopilotContext({
+    model
+  });
 
   const [inputMessage, setInputMessage] = useState('');
   const [isMessageComplete, setIsMessageComplete] = useState(true);
@@ -85,7 +87,7 @@ export const useChatMessages = () => {
   const { addChatOptimistically, isChatInList, updateChatTitle } = useReportChats(model?.id);
 
   const handleActionsApply = (message: IChatMessage, actions: IChatAction[]) => {
-    setModelStateHistory((prev) => new Map(prev).set(message.id, structuredClone(model.modelData)));
+    setModelStateHistory((prev) => new Map(prev).set(message.id, structuredClone(report)));
 
     console.log('Applying actions:', actions);
     actions.forEach((action) => {
@@ -142,6 +144,23 @@ export const useChatMessages = () => {
     sendHasAppliedActions({ messageId: message.id, hasAppliedActions: false });
   };
 
+  const handleRegenrateResponse = (message: IChatMessage) => {
+    const index = messages.indexOf(message);
+    const messagesToRemove = messages.slice(index);
+
+    // Update message state to remove hasAppliedActions
+    setMessages((prevMessages) => prevMessages.slice(index));
+
+    // Remove the stored state
+    setModelStateHistory((prev) => {
+      const next = new Map(prev);
+      messagesToRemove.forEach((message) => {
+        next.delete(message.id);
+      });
+      return next;
+    });
+  };
+
   const handleReportBadResponse = (message: IChatMessage, isBadResponse = true) => {
     sendBadResponseReport({ messageId: message.id, isBadResponse });
   };
@@ -164,7 +183,7 @@ export const useChatMessages = () => {
           name: action.name,
           args: action.args
         })),
-        ads_accounts: allAdsAccounts
+        ads_accounts: adsAccounts
           ?.filter((acc) => !acc.deletedAt)
           .map((acc) => ({
             id: acc.id,
@@ -172,7 +191,7 @@ export const useChatMessages = () => {
             type: acc.type,
             currency: acc.currency
           })),
-        model,
+        model: { id: model.id, adsAccounts: model?.adsAccounts, modelData: model?.modelData },
         fields: modelFields,
         messages: messages.map((message) => {
           return { id: message.id, role: message.role, content: message.content };
@@ -228,8 +247,8 @@ export const useChatMessages = () => {
       return backendHttpClient.post('/adgen/chat-with-data', {
         chat_id: chatId,
         vis_data: visualizationData,
-        table_data: tableData?.result,
-        ads_accounts: allAdsAccounts
+        table_data: tableData,
+        ads_accounts: adsAccounts
           ?.filter((acc) => !acc.deletedAt)
           .map((acc) => ({
             id: acc.id,
@@ -237,7 +256,7 @@ export const useChatMessages = () => {
             type: acc.type,
             currency: acc.currency
           })),
-        model,
+        model: { id: model.id, adsAccounts: model?.adsAccounts, modelData: model?.modelData },
         fields: modelFields,
         templates,
         messages: newMessages.map((message) => {
@@ -283,6 +302,7 @@ export const useChatMessages = () => {
     isNewChat,
     isLoadingChat,
     startNewChat: handleNewChat,
-    selectChat: handleChatSelect
+    selectChat: handleChatSelect,
+    regenerateResponse: handleRegenrateResponse
   };
 };

@@ -54,10 +54,10 @@ export const ChatSuggestions: React.FC<SuggestionsProps> = ({
               key={suggestion.command || suggestion.name}
               hint={suggestion.command || suggestion.name}
               icon={suggestion.icon}
-              onSelect={onSelect}
-              initial={{ translateY: '10%', opacity: 0 }}
               className={'max-w-[90%]'}
               buttonClassName={'min-w-[330px]'}
+              onSelect={onSelect}
+              initial={{ translateY: '10%', opacity: 0 }}
               animate={{
                 translateY: '0%',
                 opacity: 1,

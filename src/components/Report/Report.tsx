@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useIsSSR } from 'react-aria';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import type { ContentItem, ContentItemPublicKey } from '#/packages/content-item/types/ContentItem';
+import { useModelFieldsByAdsAccounts } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { useWhyDidYouUpdate } from '#/packages/ui';
 import { AdCreativesModal } from '#/src/components/AdCreative/AdCreativesModal';
 import { useChatWithDataContext } from '#/src/components/ChatWithData/hooks/useChatWithDataContext';
@@ -54,11 +55,14 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
 
   const model = useReportModel({ id, block, updateFunction });
 
+  const { modelFields } = useModelFieldsByAdsAccounts(model.adsAccounts);
   const { setModel } = useChatWithDataContext();
 
   useEffect(() => {
-    setModel(model);
-  }, [model, setModel]);
+    if (modelFields) {
+      setModel(model);
+    }
+  }, [model, modelFields, setModel]);
 
   const { modelData } = model;
   const { breakdown, adsAccountIds } = modelData.config || {};

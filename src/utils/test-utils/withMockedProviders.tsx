@@ -22,11 +22,9 @@ export const withMockedProviders = (children: ReactNode, opts?: WithMockedProvid
       <QueryClientProvider client={queryClient}>
         <SessionProvider>
           <AnalyticsProvider writeKey='NO_KEY'>
-            <ChatWithDataProvider>
-              <ToastifyProvider>
-                <ContentItemActionsProvider>{children}</ContentItemActionsProvider>
-              </ToastifyProvider>
-            </ChatWithDataProvider>
+            <ToastifyProvider>
+              <ContentItemActionsProvider>{children}</ContentItemActionsProvider>
+            </ToastifyProvider>
           </AnalyticsProvider>
         </SessionProvider>
       </QueryClientProvider>

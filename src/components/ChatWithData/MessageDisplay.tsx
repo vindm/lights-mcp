@@ -8,6 +8,7 @@ interface MessageDisplayProps {
   onActionsApply: (message: IChatMessage, actions: IChatAction[]) => void;
   onActionsRevert?: (message: IChatMessage) => void;
   onBadResponseClick?: (message: IChatMessage, isBadResponse: boolean) => void;
+  onResponseRegenerate?: (message: IChatMessage) => void;
 }
 
 export function MessageDisplay({
@@ -15,7 +16,8 @@ export function MessageDisplay({
   isLast,
   onActionsApply,
   onActionsRevert,
-  onBadResponseClick
+  onBadResponseClick,
+  onResponseRegenerate
 }: MessageDisplayProps) {
   const [selectedActions, setSelectedActions] = useState<number[]>(
     message.actions?.map((_, index) => index) || []
@@ -49,6 +51,7 @@ export function MessageDisplay({
       selectedActions={selectedActions}
       onActionClick={handleApplyActions}
       onActionChange={handleActionChange}
+      onResponseRegenerate={onResponseRegenerate}
       onRevert={handleRevert}
       onBadResponseClick={onBadResponseClick}
     />

@@ -15,9 +15,40 @@ import { getAdBreakdownResultQueryKeyByPublicKey } from '#/src/queries/useAdBrea
 import { getAdBreakdownResultQueryUrl } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryUrl';
 import { getAdBreakdownResultQueryUrlByPublicKey } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryUrlByPublicKey';
 import { useIsWaitingForReportUpdate } from '#/src/queries/useAdBreakdownResultQuery/useIsWaitingForReportUpdate';
-import { AdBreakdownModel, DynamicAdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import {
+  AdBreakdownModel,
+  AdBreakdownSpecs,
+  DynamicAdBreakdownSpecs
+} from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { ChartType } from '#/src/types/ChartType';
+
+export const useAdBreakdownQueryKey = (props: {
+  id: string;
+  specs: AdBreakdownSpecs;
+  enabled?: boolean;
+  isPublic?: boolean;
+  selectedChart?: ChartType;
+}) => {
+  const { id, specs, selectedChart = specs.config.selectedVisualization, isPublic } = props;
+
+  const requestData = useMemo<DynamicAdBreakdownSpecs | null>(
+    () => compileRequestParams(specs, selectedChart),
+    [specs, selectedChart]
+  );
+
+  const { data: report } = useContentItemQuery(isPublic ? undefined : id);
+
+  const queryKey = useMemo(() => {
+    const reportFiltersHash = String(objectHash(report?.specs?.config?.filters));
+
+    return isPublic
+      ? getAdBreakdownResultQueryKeyByPublicKey(id, requestData, reportFiltersHash)
+      : getAdBreakdownResultQueryKey(id, requestData, reportFiltersHash);
+  }, [id, isPublic, requestData, report?.specs?.config?.filters]);
+
+  return queryKey;
+};
 
 export function useAdBreakdownResultQuery(
   model: AdBreakdownModel,
@@ -60,18 +91,13 @@ export function useAdBreakdownResultQuery(
     Boolean(report?.specs) &&
     !(needToWaitForReportUpdate && isWaitingForReportUpdate);
 
-  const requestData = useMemo<DynamicAdBreakdownSpecs | null>(
-    () => (enabled ? compileRequestParams(modelData, finalSelectedChart) : null),
-    [enabled, modelData, finalSelectedChart]
-  );
-
-  const queryKey = useMemo(() => {
-    const reportFiltersHash = String(objectHash(report?.specs?.config?.filters));
-
-    return opts?.public
-      ? getAdBreakdownResultQueryKeyByPublicKey(id, requestData, reportFiltersHash)
-      : getAdBreakdownResultQueryKey(id, requestData, reportFiltersHash);
-  }, [opts?.public, id, requestData, report?.specs?.config?.filters]);
+  const queryKey = useAdBreakdownQueryKey({
+    id,
+    specs: model.modelData,
+    enabled,
+    selectedChart: finalSelectedChart,
+    isPublic: opts?.public
+  });
 
   const query = useQuery<
     AdBreakdownResult,

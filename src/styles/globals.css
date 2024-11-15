@@ -88,12 +88,14 @@
     background: rgba(0, 0, 0, 0.15);
   }
 
-  .has-sidebar .intercom-app > div + div {
+  .has-sidebar .intercom-app > div + div,
+  .has-sidebar .intercom-launcher {
     right: 424px;
       display: none;
   }
 
-  .has-sidebar .intercom-app:not(:hover) > div + div {
+  .has-sidebar .intercom-app:not(:hover) > div + div,
+  .has-sidebar .intercom-lightweight-app:not(:hover) .intercom-launcher {
     filter: grayscale(1);
   }
 }

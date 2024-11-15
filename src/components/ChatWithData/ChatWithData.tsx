@@ -1,10 +1,7 @@
-import { AdjustmentsHorizontalIcon } from '@heroicons/react/24/outline';
-import { useFlag } from '@unleash/nextjs';
 import { AnimatePresence, motion } from 'framer-motion';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Badge,
-  Button,
   SidebarCloseButton,
   SidebarHeader,
   SidebarHeading,
@@ -18,9 +15,8 @@ import { useChatMessages } from '#/src/components/ChatWithData/hooks/useChatMess
 import { useChatWithDataContext } from '#/src/components/ChatWithData/hooks/useChatWithDataContext';
 import { useScrollToLastReadMessage } from '#/src/components/ChatWithData/hooks/useScrollToLastReadMessage';
 import { MessageDisplay } from '#/src/components/ChatWithData/MessageDisplay';
-import { PromptTemplatesModal } from '#/src/components/ChatWithData/PromptTemplatesModal';
 import { IChatMessageRole } from '#/src/components/ChatWithData/types';
-import { ChatList } from './ChatList';
+import { ChatHeader } from './ChatHeader';
 
 interface ChatWithDataWidgetProps {
   onClose: () => void;
@@ -32,8 +28,7 @@ export const bgClass = 'bg-primary-50';
 export const borderClass = 'border-primary-1';
 
 export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
-  const [showPromptTemplates, setShowPromptTemplates] = useState(false);
-  const { templates, model } = useChatWithDataContext();
+  const { model } = useChatWithDataContext();
   const reportId = model?.id;
 
   const {
@@ -52,14 +47,25 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
     isNewChat,
     startNewChat,
     selectChat,
-    isLoadingChat
+    isLoadingChat,
+    regenerateResponse,
+    resetChat
   } = useChatMessages();
 
-  const isAdmin = useFlag('superads.is-admin');
+  useEffect(() => {
+    // When a new report is selected, start a new chat
+    if (reportId) {
+      startNewChat();
+    }
+  }, [reportId]);
 
-  const { lastReadIndex, containerRef, lastReadMessageRef } = useScrollToLastReadMessage({
-    messages
-  });
+  const { lastReadIndex, bottomRef, containerRef, lastReadMessageRef } = useScrollToLastReadMessage(
+    {
+      chatId: chatId,
+      messages,
+      isLoadingChat
+    }
+  );
 
   const lastMessage = messages[messages.length - 1];
 
@@ -72,16 +78,8 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
 
   return (
     <div
-      className={classNames(
-        'flex flex-col flex-grow h-full border-l gap-4 w-full',
-        bgClass,
-        borderClass
-      )}
+      className={classNames('flex flex-col flex-grow h-full border-l w-full', bgClass, borderClass)}
     >
-      <PromptTemplatesModal
-        show={showPromptTemplates}
-        onClose={() => setShowPromptTemplates(false)}
-      />
       <SidebarHeader>
         <div className='flex flex-col flex-grow gap-4'>
           <div className='flex flex-row flex-grow justify-between'>
@@ -97,36 +95,23 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
               </Badge>
             </div>
             <div className={'flex items-center gap-2'}>
-              {isAdmin ? (
-                <div className='relative'>
-                  <Button
-                    icon={AdjustmentsHorizontalIcon}
-                    color='neutral'
-                    weight={'ghost'}
-                    noBorder
-                    size='xs'
-                    onClick={() => setShowPromptTemplates(true)}
-                  />
-                  {templates && (
-                    <span className='absolute top-0 right-0 h-2 w-2 bg-yellow-500 rounded-full ring ring-neutral-1'></span>
-                  )}
-                </div>
-              ) : null}
-
               <SidebarCloseButton
                 onPress={onClose}
-                className={classNames(bgClass, 'text-gray-600')}
+                className={classNames(bgClass, 'text-gray-500')}
               />
             </div>
           </div>
-          <ChatList
-            reportId={reportId}
-            selectedChatId={chatId}
-            onChatSelect={selectChat}
-            onNewChat={startNewChat}
-          />
         </div>
       </SidebarHeader>
+
+      <ChatHeader
+        className={'px-3 pr-4 mt-4 mb-2'}
+        reportId={reportId}
+        resetChat={resetChat}
+        selectedChatId={chatId}
+        onChatSelect={selectChat}
+        onNewChat={messages.length ? startNewChat : null}
+      />
       <div
         ref={containerRef}
         className={classNames(
@@ -140,29 +125,44 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
             <div className='animate-pulse text-gray-500'>Loading chat...</div>
           </div>
         ) : (
-          <div className='flex flex-1 flex-col justify-end gap-6 pt-4 px-3'>
+          <div className='flex flex-1 flex-col justify-end gap-3 pt-4 px-3'>
+            {messages.length === 0 ? (
+              <ChatEmpty
+                key={'empty-state'}
+                onSuggestionSelect={selectSuggestion}
+                suggestions={suggestions}
+              />
+            ) : null}
+
+            <div className='flex flex-col justify-end gap-2'>
+              <AnimatePresence initial={false} animate={false} key={chatId}>
+                {messages.map((message, index) => (
+                  <motion.div
+                    key={message.id}
+                    data-message-id={message.id}
+                    data-message-index={index}
+                    className='overflow-hidden'
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 100, height: 'auto' }}
+                    // transition={{ duration: 100 }}
+                  >
+                    <MessageDisplay
+                      message={message}
+                      isLast={index === messages.length - 1 && isMessageComplete}
+                      onActionsApply={applyAction}
+                      onActionsRevert={revertAction}
+                      onResponseRegenerate={regenerateResponse}
+                      onBadResponseClick={reportBadResponse}
+                    />
+                    {index === lastReadIndex ? (
+                      <div ref={lastReadMessageRef} className={'h-0 opacity-0'} />
+                    ) : null}
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </div>
+
             <AnimatePresence>
-              {messages.map((message, index) => (
-                <motion.div
-                  key={index}
-                  data-message-id={message.id}
-                  data-message-index={index}
-                  className='overflow-hidden'
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 100, height: 'auto' }}
-                >
-                  <MessageDisplay
-                    message={message}
-                    isLast={index === messages.length - 1 && isMessageComplete}
-                    onActionsApply={applyAction}
-                    onActionsRevert={revertAction}
-                    onBadResponseClick={reportBadResponse}
-                  />
-                  {index === lastReadIndex ? (
-                    <div ref={lastReadMessageRef} className={'h-0 opacity-0'} />
-                  ) : null}
-                </motion.div>
-              ))}
               {isMessageComplete || lastMessage?.role === 'assistant' ? null : (
                 <ChatMessage
                   key={(messages?.length || 0) + 1}
@@ -172,36 +172,43 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
                   chatStatus={chatState.status}
                 />
               )}
-              {messages.length === 0 ? (
-                <ChatEmpty
-                  key={'empty-state'}
-                  onSuggestionSelect={selectSuggestion}
-                  suggestions={suggestions}
-                />
-              ) : null}
+
               {canShowSuggestions() ? (
                 <div className={'flex flex-row flex-wrap justify-center items-center gap-2'}>
-                  {lastMessage?.hints?.map((hint: string, i: number) => (
-                    <Suggestion
-                      key={`${hint}_${i}`}
-                      hint={hint}
-                      onSelect={selectSuggestion}
-                      className={'max-w-[90%]'}
-                    />
-                  ))}
+                  <AnimatePresence>
+                    {lastMessage?.hints?.map((hint: string, i: number) => (
+                      <Suggestion
+                        key={`${hint}_${i}`}
+                        hint={hint}
+                        onSelect={selectSuggestion}
+                        className={'max-w-[90%]'}
+                        initial={{ translateY: '10%', opacity: 0 }}
+                        animate={{
+                          translateY: '0%',
+                          opacity: 1,
+                          transition: {
+                            ease: 'easeIn',
+                            delay: 0.65 + i * 0.2,
+                            duration: 0.35
+                          }
+                        }}
+                      />
+                    ))}
+                  </AnimatePresence>
                 </div>
               ) : null}
             </AnimatePresence>
           </div>
         )}
-        <ChatInputForm
-          message={inputMessage}
-          setMessage={setInputMessage}
-          onSendMessage={sendMessage}
-          isMessageComplete={isMessageComplete}
-          className={classNames('sticky bottom-0', bgClass)}
-          disabled={isLoadingChat}
-        />
+        <div className={classNames('sticky bottom-0', bgClass)} ref={bottomRef}>
+          <ChatInputForm
+            message={inputMessage}
+            setMessage={setInputMessage}
+            onSendMessage={sendMessage}
+            isMessageComplete={isMessageComplete}
+            disabled={isLoadingChat}
+          />
+        </div>
       </div>
     </div>
   );

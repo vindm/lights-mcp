@@ -1,7 +1,6 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { getMeasurementOptions } from '#/packages/model-field/utils/getMeasurementOptions';
-import { useChatWithDataContext } from '#/src/components/ChatWithData/hooks/useChatWithDataContext';
 import { BarChartLayout } from '#/src/components/visualizations/BarChart/BarChartLayout';
 import { MeasurementsSelect } from '#/src/components/visualizations/BarChart/MeasurementsSelect';
 import { ChartLayout } from '#/src/components/visualizations/Chart/ChartLayout';
@@ -58,12 +57,7 @@ export const BarChartWrapper = React.memo(
     } = props;
 
     const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
-    const { setModelFields } = useChatWithDataContext();
     const measurementOptions = getMeasurementOptions(modelFields);
-
-    useEffect(() => {
-      setModelFields(modelFields);
-    }, [modelFields, setModelFields]);
 
     const { rowColorScale, columnColorScale } = useVisualizationColorScales({
       rows: selectedRows,
