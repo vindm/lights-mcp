@@ -13,7 +13,6 @@ import {
 import { BreakdownSelect } from '#/src/components/filters/BreakdownSelect';
 import { DateRangeFilter } from '#/src/components/filters/DataRangeFilter/DateRangeFilter';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
 import type { AdBreakdownModel, AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownSpecsPeriod } from '#/src/types/AdBreakdownModel';
@@ -29,7 +28,6 @@ export const ReportFilters: React.FC<{
   const { model, disabled, loading = false } = props;
 
   const modelValue = model.modelData;
-  const [workspace] = useWorkspace();
   const adsAccounts = useModelAdsAccounts(model.id);
   const { isLoading: isModelFieldsLoading } = useModelFieldsByAdsAccountIds(
     model.modelData.config.adsAccountIds
@@ -66,7 +64,7 @@ export const ReportFilters: React.FC<{
         <DateRangeFilter size={'sm'} value={dateRange} onChange={handleDateRangeChange} />
       </Skeleton>
 
-      <Skeleton active={loading} width={'162px'}>
+      <Skeleton active={loading || isModelFieldsLoading} width={'162px'}>
         <BreakdownSelect
           size={'sm'}
           isStatic={Boolean(disabled)}
