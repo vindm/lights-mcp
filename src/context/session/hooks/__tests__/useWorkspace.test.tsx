@@ -22,8 +22,8 @@ jest.mock('../../../../../packages/subscription/hooks/useSubscription', () => ({
 
 const mockUseQueryClient = useQueryClient as jest.Mock;
 const mockUseContext = useContext as jest.Mock;
-const mockGetQueryData = jest.fn();
-const mockQueryClient = { setQueryData: jest.fn(), getQueryData: mockGetQueryData };
+const mockQueryClient = { setQueryData: jest.fn() };
+const mockUseWorkspaceQuery = useWorkspaceQuery as jest.Mock;
 const mockSetWorkspaceId = jest.fn();
 const mockContext = { workspaceId: '123', setWorkspaceId: mockSetWorkspaceId };
 
@@ -39,7 +39,7 @@ describe('useWorkspace', () => {
 
   it('should initialize correctly with context and query client', () => {
     const mockWorkspace = { id: '123', name: 'Test Workspace' };
-    mockGetQueryData.mockReturnValue(mockWorkspace);
+    mockUseWorkspaceQuery.mockReturnValue({ data: mockWorkspace, isLoading: false });
 
     const { result } = renderHook(() => useWorkspace());
 
@@ -50,7 +50,7 @@ describe('useWorkspace', () => {
   it('should update query data and context when setWorkspace is called', () => {
     const mockWorkspace = { id: '123', name: 'Test Workspace' };
 
-    mockGetQueryData.mockReturnValue(mockWorkspace);
+    mockUseWorkspaceQuery.mockReturnValue({ data: mockWorkspace, isLoading: false });
 
     const { result } = renderHook(() => useWorkspace());
     const setWorkspace = result.current[1];
