@@ -2,7 +2,7 @@ import { usePathname } from 'next/navigation';
 import { useCallback, useContext, useEffect } from 'react';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
-import { findParentPath } from '#/packages/content-item/utils/orderContentItems';
+import { findParentPath } from '#/packages/content-item/utils';
 import { LayoutContext } from '../../Page/PageLayout/PageLayout';
 
 export const useOpenFolder = () => {

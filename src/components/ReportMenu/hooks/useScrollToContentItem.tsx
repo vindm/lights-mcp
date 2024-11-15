@@ -1,7 +1,5 @@
 import { usePathname } from 'next/navigation';
-import { Dispatch, SetStateAction, useCallback, useEffect, useRef, useState } from 'react';
-import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
-import { findParentPath } from '#/packages/content-item/utils/orderContentItems';
+import { useEffect, useRef, useState } from 'react';
 
 export const useScrollToContentItem = ({ id }: { id: string }) => {
   const [isActive, setActive] = useState(false);

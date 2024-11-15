@@ -1,12 +1,6 @@
 import { ContentItem, SidebarContentItem } from '../types/ContentItem';
 import { isRootContentItem } from './';
 
-export const findParentPath = (id: string, contentItems: ContentItem[]) => {
-  const findPath = getFindPath(contentItems);
-
-  return findPath(id);
-};
-
 export const getFindPath = (contentItems: ContentItem[]): ((id: string) => string[]) => {
   const cache = new Map<string, string[]>();
   const childrenAssigned = new Set();
