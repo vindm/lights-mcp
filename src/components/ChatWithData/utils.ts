@@ -31,10 +31,8 @@ export function getLabel(action: IChatAction): string {
       return `Add columns to table: ${(action.args[0] as string[]).join(', ')}`;
     case 'removeColumns':
       return `Remove columns from table: ${(action.args[0] as string[]).join(', ')}`;
-    case 'addVisualizationYColumns':
-      return `Add columns to visualization: ${(action.args[0] as string[]).join(', ')}`;
-    case 'removeVisualizationYColumns':
-      return `Remove columns from visualization: ${(action.args[0] as string[]).join(', ')}`;
+    case 'setVisualizationYColumns':
+      return `Set visualization metrics: ${(action.args[0] as string[]).join(', ')}`;
     case 'setAdsAccountId':
       return `Change selected ad accounts: ${(action.args[0] as string[]).join(', ')}`;
     default:

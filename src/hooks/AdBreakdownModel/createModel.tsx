@@ -317,35 +317,9 @@ export function createModel(
       );
     },
 
-    addVisualizationYColumns(propertyNames: string[]) {
+    setVisualizationYColumns(propertyNames: string[]) {
       setValue((modelData) => {
-        const axis = AxisAssignment.Y;
-        const currentAxisColumns = getVisualizationAxisColumns(
-          modelData.visualization.columns,
-          axis
-        );
-        const currentAxisColumnNames = currentAxisColumns.map((c) => c.propertyName);
-        const uniqueNewColumnNames = propertyNames.filter(
-          (propertyName) => !currentAxisColumnNames.includes(propertyName)
-        );
-        const combinedColumns = [...currentAxisColumns, ...uniqueNewColumnNames];
-
-        return setVisualizationColumns(modelData, combinedColumns, axis, modelFieldsMap);
-      });
-    },
-
-    removeVisualizationYColumns(propertyNames: string[]) {
-      setValue((modelData) => {
-        const axis = AxisAssignment.Y;
-        const currentAxisColumns = getVisualizationAxisColumns(
-          modelData.visualization.columns,
-          axis
-        );
-        const nextAxisColumns = currentAxisColumns.filter(
-          (column) => !propertyNames.includes(column.propertyName)
-        );
-
-        return setVisualizationColumns(modelData, nextAxisColumns, axis, modelFieldsMap);
+        return setVisualizationColumns(modelData, propertyNames, AxisAssignment.Y, modelFieldsMap);
       });
     },
 

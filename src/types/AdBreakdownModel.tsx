@@ -161,9 +161,7 @@ export interface AdBreakdownModelSetters {
     viz?: ChartType
   ): void;
 
-  addVisualizationYColumns(propertyNames: string[]): void;
-
-  removeVisualizationYColumns(propertyNames: string[]): void;
+  setVisualizationYColumns(propertyNames: string[]): void;
 
   revertToState(previousState: AdBreakdownSpecs): void;
 }
