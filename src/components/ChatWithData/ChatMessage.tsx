@@ -103,6 +103,34 @@ export const ChatMessage: React.FC<MessageProps> = ({
                       : 'Changes not applied'}
               </ReactMarkdown>
 
+              {isShowingActions ? (
+                <div className='mt-2 space-y-2'>
+                  {message.actions!.map((action, actionIdx) => (
+                    <div
+                      key={actionIdx}
+                      className='flex items-center mb-2 text-sm bg-gray-100 p-2 rounded'
+                    >
+                      <Checkbox
+                        size={'sm'}
+                        id={`action-${actionIdx}`}
+                        isSelected={selectedActions?.includes(actionIdx)}
+                        onChange={() => onActionChange?.(actionIdx)}
+                        className='mr-2'
+                      />
+                      <label htmlFor={`action-${actionIdx}`}>{getLabel(action)}</label>
+                    </div>
+                  ))}
+
+                  <Button
+                    color='primary'
+                    onClick={onActionClick}
+                    isDisabled={selectedActions?.length === 0}
+                  >
+                    Apply changes
+                  </Button>
+                </div>
+              ) : null}
+
               {message.role === IChatMessageRole.ASSISTANT ? (
                 <div
                   className={
@@ -168,34 +196,6 @@ export const ChatMessage: React.FC<MessageProps> = ({
                   </div>
                 </div>
               ) : null}
-
-              {isShowingActions ? (
-                <div className='mt-2 space-y-2'>
-                  {message.actions!.map((action, actionIdx) => (
-                    <div
-                      key={actionIdx}
-                      className='flex items-center mb-2 text-sm bg-gray-100 p-2 rounded'
-                    >
-                      <Checkbox
-                        size={'sm'}
-                        id={`action-${actionIdx}`}
-                        isSelected={selectedActions?.includes(actionIdx)}
-                        onChange={() => onActionChange?.(actionIdx)}
-                        className='mr-2'
-                      />
-                      <label htmlFor={`action-${actionIdx}`}>{getLabel(action)}</label>
-                    </div>
-                  ))}
-
-                  <Button
-                    color='primary'
-                    onClick={onActionClick}
-                    isDisabled={selectedActions?.length === 0}
-                  >
-                    Apply changes
-                  </Button>
-                </div>
-              ) : null}
             </>
           )}
         </div>
@@ -213,7 +213,7 @@ const ChatActionButton = ({ id, title, icon, tip, onClick, ...rest }) => {
       weight='ghost'
       noBorder
       icon={icon}
-      className='text-black/30 w-fit'
+      className='text-black/40 w-fit'
       aria-label={title}
       tip={!tip || typeof tip === 'string' ? { content: title } : tip}
       onClick={onClick}
