@@ -1,4 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { ContentItem } from '#/packages/content-item';
+import { getContentItemQueryKey } from '#/packages/content-item/queries/useContentItemQuery';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
 import { useAdBreakdownQueryKey } from '#/src/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
@@ -31,12 +33,14 @@ export const useReportAICopilotContext = (props: { model: AdBreakdownModel }) =>
     selectedChart: ChartType.TABLE
   });
 
+  const report = queryClient.getQueryData<ContentItem>(getContentItemQueryKey(model?.id));
   const visualizationData = queryClient.getQueryData<AdBreakdownResult>(visQueryKey)?.result;
   const tableData = queryClient.getQueryData<AdBreakdownResult>(tableQueryKey)?.result;
 
   return {
     adsAccounts,
     modelFields,
+    report,
     tableData,
     visualizationData
   };

@@ -3,7 +3,7 @@ import { ChevronDownIcon } from '@heroicons/react/20/solid';
 import { AdjustmentsHorizontalIcon, PencilSquareIcon } from '@heroicons/react/24/outline';
 import { useFlag } from '@unleash/nextjs';
 import React, { useState } from 'react';
-import { Button, Select, Spinner, classNames } from '#/packages/ui';
+import { Button, Select, classNames } from '#/packages/ui';
 import { useChatsGroupedByDate } from '#/src/components/ChatWithData/hooks/useChatsGroupedByDate';
 import { useChatWithDataContext } from '#/src/components/ChatWithData/hooks/useChatWithDataContext';
 import { useReportChats } from '#/src/components/ChatWithData/hooks/useReportChats';
@@ -38,7 +38,7 @@ export const ChatHeader: React.FC<ChatListProps> = ({
         onClose={() => setShowPromptTemplates(false)}
       />
       <Select
-        size={'md'}
+        size={'sm'}
         weight={'ghost'}
         color={'neutral'}
         dropdownMenuClassName={'min-w-[250px] max-w-[350px] truncate'}
@@ -61,8 +61,8 @@ export const ChatHeader: React.FC<ChatListProps> = ({
                   ? 'text-gray-800'
                   : isLoading || !selectedProperties[0]
                     ? 'text-placeholder'
-                    : 'text-gray-800',
-                isLoading ? 'font-medium' : 'font-bold'
+                    : 'text-gray-700',
+                isLoading ? 'font-medium' : 'font-semibold'
               )}
             >
               <span className={'truncate tracking-wide'}>
@@ -70,16 +70,12 @@ export const ChatHeader: React.FC<ChatListProps> = ({
                   ? 'Loading chat history...'
                   : selectedProperties[0]?.label || 'Untitled chat'}
               </span>
-              {isLoading ? (
-                <Spinner size={'sm'} className={'mr-2 shrink-0'} />
-              ) : (
-                <ChevronDownIcon
-                  className={classNames(
-                    'w-4 h-4 text-gray-500 transition-all shrink-0',
-                    open && 'text-black rotate-180'
-                  )}
-                />
-              )}
+              <ChevronDownIcon
+                className={classNames(
+                  'w-4 h-4 text-gray-500 transition-all shrink-0',
+                  open && 'text-black rotate-180'
+                )}
+              />
             </div>
           );
         }}
@@ -91,6 +87,7 @@ export const ChatHeader: React.FC<ChatListProps> = ({
               icon={AdjustmentsHorizontalIcon}
               color={'primary'}
               weight={'outline'}
+              className={'bg-transparent border-primary-2'}
               size='sm'
               tip={'Edit prompts - Admin only'}
               onClick={() => setShowPromptTemplates(true)}
@@ -102,8 +99,9 @@ export const ChatHeader: React.FC<ChatListProps> = ({
         ) : null}
         {onNewChat ? (
           <Button
-            color={'primary'}
-            weight={'outline'}
+            color={'neutral'}
+            weight={'ghost'}
+            noBorder
             onClick={onNewChat}
             icon={PencilSquareIcon}
             tip={'Create new chat'}

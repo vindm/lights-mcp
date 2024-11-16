@@ -59,13 +59,12 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
     }
   }, [reportId]);
 
-  const { lastReadIndex, bottomRef, containerRef, lastReadMessageRef } = useScrollToLastReadMessage(
-    {
+  const { lastReadIndex, listRef, bottomRef, containerRef, lastReadMessageRef } =
+    useScrollToLastReadMessage({
       chatId: chatId,
       messages,
       isLoadingChat
-    }
-  );
+    });
 
   const lastMessage = messages[messages.length - 1];
 
@@ -125,7 +124,7 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
             <div className='animate-pulse text-gray-500'>Loading chat...</div>
           </div>
         ) : (
-          <div className='flex flex-1 flex-col justify-end gap-3 pt-4 px-3'>
+          <div ref={listRef} className='flex flex-1 flex-col justify-end gap-3 pt-8 px-3'>
             {messages.length === 0 ? (
               <ChatEmpty
                 key={'empty-state'}

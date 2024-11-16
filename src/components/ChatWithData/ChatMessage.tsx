@@ -60,7 +60,7 @@ export const ChatMessage: React.FC<MessageProps> = ({
     <div
       className={classNames(
         'flex flex-col gap-2 group',
-        message.role !== IChatMessageRole.ASSISTANT ? 'mb-6' : ''
+        message.role !== IChatMessageRole.ASSISTANT ? 'mb-6' : loading ? 'mb-2' : ''
       )}
     >
       <div
@@ -70,12 +70,12 @@ export const ChatMessage: React.FC<MessageProps> = ({
       >
         {message?.role === IChatMessageRole.ASSISTANT ? (
           <SparklesIcon
-            className={classNames('size-6 shrink-0', loading ? 'text-primary-3' : 'text-primary-2')}
+            className={classNames('size-5 shrink-0', loading ? 'text-primary-3' : 'text-primary-2')}
           />
         ) : null}
         <div
           className={classNames(
-            'border px-2 w-fit max-w-full break-words text-sm text-black',
+            'border pl-2.5 w-fit max-w-full break-words text-sm text-black',
             {
               'border-none bg-black/5 px-5 py-2.5 max-w-[80%] rounded-3xl rounded-br-none':
                 message.role === IChatMessageRole.USER,
@@ -213,7 +213,7 @@ const ChatActionButton = ({ id, title, icon, tip, onClick, ...rest }) => {
       weight='ghost'
       noBorder
       icon={icon}
-      className='text-black/70 w-fit'
+      className='text-black/30 w-fit'
       aria-label={title}
       tip={!tip || typeof tip === 'string' ? { content: title } : tip}
       onClick={onClick}

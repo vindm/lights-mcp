@@ -87,7 +87,9 @@ export const useChatMessages = () => {
   const { addChatOptimistically, isChatInList, updateChatTitle } = useReportChats(model?.id);
 
   const handleActionsApply = (message: IChatMessage, actions: IChatAction[]) => {
-    setModelStateHistory((prev) => new Map(prev).set(message.id, structuredClone(report)));
+    setModelStateHistory((prev) =>
+      new Map(prev).set(message.id, structuredClone(model?.modelData))
+    );
 
     console.log('Applying actions:', actions);
     actions.forEach((action) => {
