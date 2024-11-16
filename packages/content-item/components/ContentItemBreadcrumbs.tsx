@@ -61,7 +61,7 @@ export const ContentItemBreadcrumbs: React.FC<{ id?: string; withLogo?: boolean 
   const lastItem = foundPath?.[foundPath?.length - 1];
 
   return (
-    <Breadcrumbs>
+    <Breadcrumbs className={'h-8'}>
       <Breadcrumb href={'/'}>
         {withLogo ? (
           <Logo

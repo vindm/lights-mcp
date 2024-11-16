@@ -1,5 +1,6 @@
+import { useFlag } from '@unleash/nextjs';
 import { AnimatePresence, motion } from 'framer-motion';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import {
   Badge,
   SidebarCloseButton,
@@ -10,6 +11,7 @@ import {
 import { ChatEmpty } from '#/src/components/ChatWithData/ChatEmpty';
 import { ChatInputForm } from '#/src/components/ChatWithData/ChatInputForm';
 import { ChatMessage } from '#/src/components/ChatWithData/ChatMessage';
+import { ChatPromptsButton } from '#/src/components/ChatWithData/ChatPromptsButton';
 import { Suggestion } from '#/src/components/ChatWithData/ChatSuggestions';
 import { useChatMessages } from '#/src/components/ChatWithData/hooks/useChatMessages';
 import { useChatWithDataContext } from '#/src/components/ChatWithData/hooks/useChatWithDataContext';
@@ -30,6 +32,7 @@ export const borderClass = 'border-primary-1';
 export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
   const { model } = useChatWithDataContext();
   const reportId = model?.id;
+  const isAdmin = useFlag('superads.is-admin');
 
   const {
     messages,
@@ -92,6 +95,7 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
               >
                 Beta
               </Badge>
+              {isAdmin ? <ChatPromptsButton /> : null}
             </div>
             <div className={'flex items-center gap-2'}>
               <SidebarCloseButton

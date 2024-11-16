@@ -81,7 +81,7 @@ export function DashboardReportContent(props: {
     <div className='relative' data-updated-at={updatedAt}>
       <PageHeader
         breadcrumbs={
-          <div className={'flex items-center justify-between h-8'}>
+          <div className={'flex items-center justify-between min-h-8 gap-4'}>
             <ContentItemBreadcrumbs id={report?.id} />
             <ContentItemTopBar contentItem={report} isLoading={isLoading} />
           </div>

@@ -8,7 +8,7 @@ export const useScrollToLastReadMessage = (props) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const lastReadMessageRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
-  const [lastReadIndex, setLastReadIndex] = useState(messages.length - 1);
+  const [lastReadIndex, setLastReadIndex] = useState(-1);
 
   const scrollToLastReadMessage = () => {
     lastReadMessageRef.current?.scrollIntoView({ behavior: 'smooth', inline: 'start' });
@@ -29,27 +29,25 @@ export const useScrollToLastReadMessage = (props) => {
 
       observer.observe(listRef.current);
 
-      // Cleanup function
       return () => {
         observer.disconnect();
       };
     }
   }, []);
 
-  console.log({ height: dimensions.height });
-
+  const prevChatId = useRef(chatId);
   useLayoutEffect(() => {
     let timer: TimeoutId;
-
-    if (
+    const inView =
       containerRef.current &&
       lastReadMessageRef.current &&
-      checkInView(containerRef.current, lastReadMessageRef.current)
-    ) {
+      checkInView(containerRef.current, lastReadMessageRef.current);
+
+    if (inView) {
       timer = setTimeout(() => {
         scrollToLastReadMessage();
         setLastReadIndex(messages.length - 1);
-      }, 1);
+      }, 250);
     } else if (!lastReadMessageRef.current) {
       timer = setTimeout(() => {
         bottomRef.current?.scrollIntoView({ behavior: 'smooth', inline: 'start' });
@@ -57,10 +55,12 @@ export const useScrollToLastReadMessage = (props) => {
       setLastReadIndex(messages.length - 1);
     }
 
-    return () => {
-      timer && clearTimeout(timer);
-    };
+    return () => timer && clearTimeout(timer);
   }, [dimensions.height]);
+
+  useEffect(() => {
+    setLastReadIndex(-1);
+  }, [isLoadingChat, chatId]);
 
   return {
     lastReadIndex,

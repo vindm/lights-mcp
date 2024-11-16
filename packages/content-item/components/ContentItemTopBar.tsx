@@ -29,7 +29,7 @@ export const ContentItemTopBar = (props) => {
     useFlagWithAnalytics('superads.aicopilot.enabled') && !isFolderContentItem(contentItem);
 
   return inited ? (
-    <div className={'flex gap-x-3 items-center'}>
+    <div className={'flex gap-x-3 gap-y-2 items-center flex-wrap-reverse'}>
       {contentItem?.published ? (
         <span className='text-xs text-gray-500 font-medium cursor-default hidden sm:inline'>
           {isSaving ? (

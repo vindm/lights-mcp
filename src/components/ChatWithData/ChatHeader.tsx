@@ -1,6 +1,6 @@
 'use client';
 import { ChevronDownIcon } from '@heroicons/react/20/solid';
-import { AdjustmentsHorizontalIcon, PencilSquareIcon } from '@heroicons/react/24/outline';
+import { PencilSquareIcon } from '@heroicons/react/24/outline';
 import { useFlag } from '@unleash/nextjs';
 import React, { useState } from 'react';
 import { Button, Select, classNames } from '#/packages/ui';
@@ -24,8 +24,6 @@ export const ChatHeader: React.FC<ChatListProps> = ({
   onNewChat,
   className
 }) => {
-  const isAdmin = useFlag('superads.is-admin');
-  const { templates } = useChatWithDataContext();
   const [showPromptTemplates, setShowPromptTemplates] = useState(false);
 
   const { data: chats = [], isLoading } = useReportChats(reportId);
@@ -33,10 +31,6 @@ export const ChatHeader: React.FC<ChatListProps> = ({
 
   return (
     <div className={classNames('flex flex-row gap-4 justify-between', className)}>
-      <PromptTemplatesModal
-        show={showPromptTemplates}
-        onClose={() => setShowPromptTemplates(false)}
-      />
       <Select
         size={'sm'}
         weight={'ghost'}
@@ -70,47 +64,31 @@ export const ChatHeader: React.FC<ChatListProps> = ({
                   ? 'Loading chat history...'
                   : selectedProperties[0]?.label || 'Untitled chat'}
               </span>
-              <ChevronDownIcon
-                className={classNames(
-                  'w-4 h-4 text-gray-500 transition-all shrink-0',
-                  open && 'text-black rotate-180'
-                )}
-              />
+              {isLoading ? null : (
+                <ChevronDownIcon
+                  className={classNames(
+                    'w-4 h-4 text-gray-500 transition-all shrink-0',
+                    open && 'text-black rotate-180'
+                  )}
+                />
+              )}
             </div>
           );
         }}
       />
-      <div className={'flex items-center gap-2'}>
-        {isAdmin ? (
-          <div className={classNames('relative', onNewChat ? '' : 'pr-1')}>
-            <Button
-              icon={AdjustmentsHorizontalIcon}
-              color={'primary'}
-              weight={'outline'}
-              className={'bg-transparent border-primary-2'}
-              size='sm'
-              tip={'Edit prompts - Admin only'}
-              onClick={() => setShowPromptTemplates(true)}
-            />
-            {templates && (
-              <span className='absolute top-0 right-0 h-2 w-2 bg-yellow-500 rounded-full ring ring-neutral-1'></span>
-            )}
-          </div>
-        ) : null}
-        {onNewChat ? (
-          <Button
-            color={'neutral'}
-            weight={'ghost'}
-            noBorder
-            onClick={onNewChat}
-            icon={PencilSquareIcon}
-            tip={'Create new chat'}
-            size='sm'
-          >
-            New chat
-          </Button>
-        ) : null}
-      </div>
+      {onNewChat ? (
+        <Button
+          size='sm'
+          color={'neutral'}
+          weight={'ghost'}
+          noBorder
+          onClick={onNewChat}
+          icon={PencilSquareIcon}
+          tip={'Create new chat'}
+        >
+          New chat
+        </Button>
+      ) : null}
     </div>
   );
 };
