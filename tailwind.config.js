@@ -9,7 +9,8 @@ const packages = [
   'model-field',
   'workspace',
   'workspace-member',
-  'subscription'
+  'subscription',
+  'ai-copilot'
 ];
 
 module.exports = {

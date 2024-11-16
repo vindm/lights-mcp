@@ -1,6 +1,16 @@
 import { useFlag } from '@unleash/nextjs';
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useEffect } from 'react';
+import { ChatEmpty } from '#/packages/ai-copilot/components/ChatEmpty';
+import { ChatInputForm } from '#/packages/ai-copilot/components/ChatInputForm';
+import { ChatMessage } from '#/packages/ai-copilot/components/ChatMessage';
+import { ChatPromptsButton } from '#/packages/ai-copilot/components/ChatPromptsButton';
+import { Suggestion } from '#/packages/ai-copilot/components/ChatSuggestions';
+import { MessageDisplay } from '#/packages/ai-copilot/components/MessageDisplay';
+import { useChatMessages } from '#/packages/ai-copilot/hooks/useChatMessages';
+import { useChatWithDataContext } from '#/packages/ai-copilot/hooks/useChatWithDataContext';
+import { useScrollToLastReadMessage } from '#/packages/ai-copilot/hooks/useScrollToLastReadMessage';
+import { IChatMessageRole } from '#/packages/ai-copilot/types';
 import {
   Badge,
   SidebarCloseButton,
@@ -8,16 +18,6 @@ import {
   SidebarHeading,
   classNames
 } from '#/packages/ui';
-import { ChatEmpty } from '#/src/components/ChatWithData/ChatEmpty';
-import { ChatInputForm } from '#/src/components/ChatWithData/ChatInputForm';
-import { ChatMessage } from '#/src/components/ChatWithData/ChatMessage';
-import { ChatPromptsButton } from '#/src/components/ChatWithData/ChatPromptsButton';
-import { Suggestion } from '#/src/components/ChatWithData/ChatSuggestions';
-import { useChatMessages } from '#/src/components/ChatWithData/hooks/useChatMessages';
-import { useChatWithDataContext } from '#/src/components/ChatWithData/hooks/useChatWithDataContext';
-import { useScrollToLastReadMessage } from '#/src/components/ChatWithData/hooks/useScrollToLastReadMessage';
-import { MessageDisplay } from '#/src/components/ChatWithData/MessageDisplay';
-import { IChatMessageRole } from '#/src/components/ChatWithData/types';
 import { ChatHeader } from './ChatHeader';
 
 interface ChatWithDataWidgetProps {

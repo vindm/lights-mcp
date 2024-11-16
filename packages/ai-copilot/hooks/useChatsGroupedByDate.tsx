@@ -1,6 +1,6 @@
 import { differenceInCalendarDays, format } from 'date-fns';
 import React from 'react';
-import { IChat, IChatMessage } from '#/src/components/ChatWithData/types';
+import { IChat, IChatMessage } from '#/packages/ai-copilot/types';
 
 export const useChatsGroupedByDate = (chats: IChat[]) => {
   const now = new Date();

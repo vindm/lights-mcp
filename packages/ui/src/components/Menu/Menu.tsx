@@ -20,6 +20,7 @@ export interface MenuProps
   hiddenKeys?: MenuKey[] | Set<MenuKey>;
   autoFocus?: boolean;
   className?: string;
+  truncate?: number;
   emptyList?: React.ReactNode;
   children?: React.ReactNode;
   onAction?: (key: MenuKey | MenuKey[]) => void;

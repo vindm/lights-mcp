@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { ChatWithDataContext } from '#/src/components/ChatWithData/ChatWithDataContext';
+import { ChatWithDataContext } from '#/packages/ai-copilot/components/ChatWithDataContext';
 
 export const useChatWithDataContext = () => {
   const context = useContext(ChatWithDataContext);

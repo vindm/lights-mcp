@@ -7,19 +7,19 @@ import {
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { uuidv7 } from 'uuidv7';
-import backendHttpClient from '#/src/api/backendHttpClient';
-import { ISuggestion } from '#/src/components/ChatWithData/ChatSuggestions';
-import { useChatHistory } from '#/src/components/ChatWithData/hooks/useChatHistory';
-import { useChatWithDataContext } from '#/src/components/ChatWithData/hooks/useChatWithDataContext';
-import { usePusherChatMessages } from '#/src/components/ChatWithData/hooks/usePusherChatMessages';
-import { useReportAICopilotContext } from '#/src/components/ChatWithData/hooks/useReportAICopilotContext';
-import { useReportChats } from '#/src/components/ChatWithData/hooks/useReportChats';
+import { ISuggestion } from '#/packages/ai-copilot/components/ChatSuggestions';
+import { useChatHistory } from '#/packages/ai-copilot/hooks/useChatHistory';
+import { useChatWithDataContext } from '#/packages/ai-copilot/hooks/useChatWithDataContext';
+import { usePusherChatMessages } from '#/packages/ai-copilot/hooks/usePusherChatMessages';
+import { useReportAICopilotContext } from '#/packages/ai-copilot/hooks/useReportAICopilotContext';
+import { useReportChats } from '#/packages/ai-copilot/hooks/useReportChats';
 import {
   IChatAction,
   IChatMessage,
   IChatMessageRole,
   IChatState
-} from '#/src/components/ChatWithData/types';
+} from '#/packages/ai-copilot/types';
+import backendHttpClient from '#/src/api/backendHttpClient';
 
 export const useChatMessages = () => {
   const [messages, setMessages] = useState<IChatMessage[]>([]);

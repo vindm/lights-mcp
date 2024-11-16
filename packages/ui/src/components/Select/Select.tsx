@@ -60,6 +60,7 @@ export const Select: React.FC<
     onOpenChange,
     onFilterChange: onFilterChangeProp,
     loadMore,
+    truncate = 7,
     dropdownMenuClassName,
     ...rest
   } = props;
@@ -144,6 +145,7 @@ export const Select: React.FC<
       ) : null}
 
       <DropdownMenu
+        truncate={truncate}
         className={classNames('max-h-[auto]', dropdownMenuClassName)}
         emptyList={emptyList}
         selectionMode={multiple ? 'multiple' : 'single'}

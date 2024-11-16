@@ -1,4 +1,4 @@
-import { IChatAction } from '#/src/components/ChatWithData/types';
+import { IChatAction } from '#/packages/ai-copilot/types';
 import { AdBreakdownSpecsPeriod, TimeBucket } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';

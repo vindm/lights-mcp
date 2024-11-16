@@ -2,9 +2,9 @@ import { AnimatePresence, motion } from 'framer-motion';
 import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import gfm from 'remark-gfm';
+import { mdComponents } from '#/packages/ai-copilot/components/MessageMarkdown';
 import { Button, Skeleton, classNames } from '#/packages/ui';
 import { UiSize } from '#/packages/ui/src/types';
-import { mdComponents } from '#/src/components/ChatWithData/MessageMarkdown';
 
 export type ISuggestion = {
   name: string;

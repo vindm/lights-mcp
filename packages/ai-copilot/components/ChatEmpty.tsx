@@ -1,7 +1,7 @@
 import { SparklesIcon } from '@heroicons/react/24/solid';
 import { AnimatePresence, motion } from 'framer-motion';
 import React from 'react';
-import { ChatSuggestions, ISuggestion } from '#/src/components/ChatWithData/ChatSuggestions';
+import { ChatSuggestions, ISuggestion } from '#/packages/ai-copilot/components/ChatSuggestions';
 
 export const ChatEmpty = (props: {
   onSuggestionSelect: (command: string) => void;

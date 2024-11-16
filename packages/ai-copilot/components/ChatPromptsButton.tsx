@@ -1,8 +1,8 @@
 import { AdjustmentsHorizontalIcon } from '@heroicons/react/24/outline';
 import React, { useState } from 'react';
+import { PromptTemplatesModal } from '#/packages/ai-copilot/components/PromptTemplatesModal';
+import { useChatWithDataContext } from '#/packages/ai-copilot/hooks/useChatWithDataContext';
 import { Button } from '#/packages/ui';
-import { useChatWithDataContext } from '#/src/components/ChatWithData/hooks/useChatWithDataContext';
-import { PromptTemplatesModal } from '#/src/components/ChatWithData/PromptTemplatesModal';
 
 export const ChatPromptsButton = (props) => {
   const { templates } = useChatWithDataContext();

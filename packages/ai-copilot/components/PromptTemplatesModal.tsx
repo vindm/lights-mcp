@@ -2,9 +2,9 @@
 import { useQuery } from '@tanstack/react-query';
 import classNames from 'classnames';
 import React, { useEffect, useMemo, useState } from 'react';
+import { useChatWithDataContext } from '#/packages/ai-copilot/hooks/useChatWithDataContext';
 import { Button, Modal, ModalBody } from '#/packages/ui';
 import httpClient from '#/src/api/backendHttpClient';
-import { useChatWithDataContext } from '#/src/components/ChatWithData/hooks/useChatWithDataContext';
 
 interface PromptTemplatesModalProps {
   show: boolean;

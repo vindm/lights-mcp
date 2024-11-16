@@ -2,11 +2,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useIsSSR } from 'react-aria';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { useChatWithDataContext } from '#/packages/ai-copilot/hooks/useChatWithDataContext';
 import type { ContentItem, ContentItemPublicKey } from '#/packages/content-item/types/ContentItem';
 import { useModelFieldsByAdsAccounts } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { useWhyDidYouUpdate } from '#/packages/ui';
 import { AdCreativesModal } from '#/src/components/AdCreative/AdCreativesModal';
-import { useChatWithDataContext } from '#/src/components/ChatWithData/hooks/useChatWithDataContext';
 import { usePageMainSize } from '#/src/components/Page/PageLayout/usePageMainSize';
 import { ReportAccountInfo } from '#/src/components/Report/ReportAccountInfo';
 import { ChartLayout } from '#/src/components/visualizations/Chart/ChartLayout';

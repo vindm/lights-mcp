@@ -1,11 +1,11 @@
 'use client';
 import { usePathname, useSearchParams } from 'next/navigation';
 import React, { Dispatch, createContext, useEffect, useMemo, useState } from 'react';
+import { ChatWithDataWidget } from '#/packages/ai-copilot/components/ChatWithData';
 import { isFolderContentItem } from '#/packages/content-item';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { ResizeHandler, useResizableElement } from '#/packages/ui';
 import { useWorkspaceListener } from '#/packages/workspace/hooks/useWorkspaceListener';
-import { ChatWithDataWidget } from '#/src/components/ChatWithData/ChatWithData';
 import { MobileHeader } from '#/src/components/Page/PageLayout/MobileHeader';
 import { PageMain } from '#/src/components/Page/PageLayout/PageMain';
 import layoutStyles from './layout.module.css';

@@ -12,10 +12,10 @@ import { CopyIcon } from '@storybook/icons';
 import React, { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import gfm from 'remark-gfm';
+import { mdComponents } from '#/packages/ai-copilot/components/MessageMarkdown';
+import { IChatAction, IChatMessage, IChatMessageRole } from '#/packages/ai-copilot/types';
+import { getLabel } from '#/packages/ai-copilot/utils';
 import { Button, Checkbox, Spinner, classNames, useCopyToClipboard } from '#/packages/ui';
-import { mdComponents } from '#/src/components/ChatWithData/MessageMarkdown';
-import { IChatAction, IChatMessage, IChatMessageRole } from '#/src/components/ChatWithData/types';
-import { getLabel } from '#/src/components/ChatWithData/utils';
 
 interface MessageProps {
   message: IChatMessage;

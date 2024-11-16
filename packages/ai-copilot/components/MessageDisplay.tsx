@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { ChatMessage } from '#/src/components/ChatWithData/ChatMessage';
-import { IChatAction, IChatMessage } from '#/src/components/ChatWithData/types';
+import { ChatMessage } from '#/packages/ai-copilot/components/ChatMessage';
+import { IChatAction, IChatMessage } from '#/packages/ai-copilot/types';
 
 interface MessageDisplayProps {
   message: IChatMessage;

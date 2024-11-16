@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { IChat } from '#/packages/ai-copilot/types';
 import backendHttpClient from '#/src/api/backendHttpClient';
-import { IChat } from '#/src/components/ChatWithData/types';
 
 export const useReportChats = (reportId: string | undefined) => {
   const queryClient = useQueryClient();

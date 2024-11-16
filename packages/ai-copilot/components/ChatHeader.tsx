@@ -1,13 +1,10 @@
 'use client';
 import { ChevronDownIcon } from '@heroicons/react/20/solid';
 import { PencilSquareIcon } from '@heroicons/react/24/outline';
-import { useFlag } from '@unleash/nextjs';
-import React, { useState } from 'react';
+import React from 'react';
+import { useChatsGroupedByDate } from '#/packages/ai-copilot/hooks/useChatsGroupedByDate';
+import { useReportChats } from '#/packages/ai-copilot/hooks/useReportChats';
 import { Button, Select, classNames } from '#/packages/ui';
-import { useChatsGroupedByDate } from '#/src/components/ChatWithData/hooks/useChatsGroupedByDate';
-import { useChatWithDataContext } from '#/src/components/ChatWithData/hooks/useChatWithDataContext';
-import { useReportChats } from '#/src/components/ChatWithData/hooks/useReportChats';
-import { PromptTemplatesModal } from '#/src/components/ChatWithData/PromptTemplatesModal';
 
 interface ChatListProps {
   reportId: string;
@@ -24,8 +21,6 @@ export const ChatHeader: React.FC<ChatListProps> = ({
   onNewChat,
   className
 }) => {
-  const [showPromptTemplates, setShowPromptTemplates] = useState(false);
-
   const { data: chats = [], isLoading } = useReportChats(reportId);
   const options = useChatsGroupedByDate(chats);
 
