@@ -28,5 +28,6 @@ pages:
 
   tags:
     - cicd
-    - staging
+    - prod
     - superads
+    - superci

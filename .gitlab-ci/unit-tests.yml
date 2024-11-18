@@ -47,5 +47,6 @@ Unit tests:
 
   tags:
     - cicd
-    - staging
+    - prod
     - superads
+    - superci

@@ -55,8 +55,9 @@ deploy_production:
   stage: deploy
   tags:
     - cicd
-    - staging
+    - prod
     - superads
+    - superci
 
   rules:
     - if: '$CI_COMMIT_REF_SLUG == "main"'
