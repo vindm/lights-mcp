@@ -1,8 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useMemo } from 'react';
 import { ModelField } from '#/packages/model-field/types/ModelField';
 import httpClient from '#/src/api/backendHttpClient';
-import { compileRequestParams } from '#/src/hooks/AdBreakdownModel/utils/compileRequestParams';
+import { useAdBreakdownQueryKey } from '#/src/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 
@@ -13,17 +12,19 @@ export interface FieldSummary {
 }
 
 export type Summary = Record<string, FieldSummary>;
-export const useSummaryQuery = (props: {
-  model: AdBreakdownModel;
-  enabled?: boolean;
-  isPublic?: boolean;
-}) => {
-  const { model, enabled = true, isPublic } = props;
+export const useSummaryQuery = (props: { model: AdBreakdownModel; enabled?: boolean }) => {
+  const { model, enabled = true } = props;
 
-  const requestData = useMemo(
-    () => compileRequestParams(model.modelData, ChartType.TABLE),
-    [model.tableConfigHashWithoutPageNumber]
-  );
+  const tableQueryKey = useAdBreakdownQueryKey({
+    id: model.id,
+    specs: model.modelData,
+    isPublic: false,
+    enabled: true,
+    selectedChart: ChartType.TABLE
+  });
+
+  const requestData = tableQueryKey[2];
+  const isPublic = tableQueryKey[3];
 
   return useQuery<Summary>({
     queryKey: ['summary', model.id, requestData, isPublic],

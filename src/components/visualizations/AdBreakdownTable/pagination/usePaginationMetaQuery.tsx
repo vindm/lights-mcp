@@ -1,9 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useMemo } from 'react';
 import httpClient from '#/src/api/backendHttpClient';
-import { compileRequestParams } from '#/src/hooks/AdBreakdownModel/utils/compileRequestParams';
 import { AdBreakdownModel, DynamicAdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
 
 export type PaginationMeta = {
   maxPage: number;

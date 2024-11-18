@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { usePaginationMetaQuery } from '#/src/components/visualizations/AdBreakdownTable/pagination/usePaginationMetaQuery';
-import { compileRequestParams } from '#/src/hooks/AdBreakdownModel/utils/compileRequestParams';
+import { useAdBreakdownQueryKey } from '#/src/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 
@@ -14,22 +14,25 @@ export const useTablePagination = (props: {
   isPublic?: boolean;
   enabled?: boolean;
 }) => {
-  const { model, isPublic, enabled } = props;
+  const { model, enabled } = props;
   const modelPagination = model.modelData.pagination;
+
+  const tableQueryKey = useAdBreakdownQueryKey({
+    id: model.id,
+    specs: model.modelData,
+    isPublic: false,
+    enabled: true,
+    selectedChart: ChartType.TABLE
+  });
 
   const prevPagination = useRef(modelPagination);
   const scrollToRef = useRef<HTMLDivElement>(null);
 
-  const requestData = useMemo(
-    () => compileRequestParams(model.modelData, ChartType.TABLE),
-    [model.tableConfigHashWithoutPageNumber]
-  );
-
   const { data: paginationMeta } = usePaginationMetaQuery({
-    requestData,
-    isPublic,
-    enabled,
-    reportId: model.id
+    requestData: tableQueryKey[2],
+    isPublic: tableQueryKey[3],
+    reportId: model.id,
+    enabled
   });
 
   const handlePaginationChange = useCallback(

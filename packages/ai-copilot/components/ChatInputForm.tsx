@@ -48,7 +48,8 @@ export const ChatInputForm = (props) => {
             weight='ghost'
             noBorder
             isLoading={!isMessageComplete}
-            isDisabled={!isMessageComplete || !message?.length || disabled}
+            isStatic={!isMessageComplete}
+            isDisabled={isMessageComplete && (!message?.length || disabled)}
             icon={PaperAirplaneIcon}
           />
         </div>

@@ -47,9 +47,10 @@ export const useChatMessages = () => {
 
   const { model, templates } = useChatWithDataContext();
 
-  const { adsAccounts, modelFields, tableData, visualizationData } = useReportAICopilotContext({
-    model
-  });
+  const { adsAccounts, modelFields, tableData, tablePagination, tableSummary, visualizationData } =
+    useReportAICopilotContext({
+      model
+    });
 
   const [inputMessage, setInputMessage] = useState('');
   const [isMessageComplete, setIsMessageComplete] = useState(true);
@@ -254,6 +255,8 @@ export const useChatMessages = () => {
         chat_id: chatId,
         vis_data: visualizationData,
         table_data: tableData,
+        table_summary: tableSummary,
+        table_pagination: tablePagination,
         ads_accounts: adsAccounts
           ?.filter((acc) => !acc.deletedAt)
           .map((acc) => ({

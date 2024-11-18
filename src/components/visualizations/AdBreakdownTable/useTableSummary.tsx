@@ -11,17 +11,16 @@ export const useTableSummary = (props: {
   enabled?: boolean;
   isPublic?: boolean;
 }): TableSummary | null => {
-  const { model, enabled, dataFields, queryResult, isPublic } = props;
+  const { model, enabled, dataFields, queryResult } = props;
   const breakdown = model.modelData.config.breakdown;
 
   const { data: summary } = useSummaryQuery({
     model,
-    isPublic,
     enabled: Boolean(enabled !== false && queryResult?.length > 0)
   });
 
   return useMemo<TableSummary | null>(() => {
-    return summary && dataFields?.length && queryResult?.length
+    return summary && breakdown && dataFields?.length && queryResult?.length
       ? calcSummary(breakdown, queryResult, summary)
       : null;
   }, [breakdown, queryResult, summary]);
