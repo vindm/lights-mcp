@@ -32,8 +32,9 @@ Chromatic review:
 
   tags:
     - cicd
-    - staging
+    - prod
     - superads
+    - superci
 
   rules:
     - if: $CI_COMMIT_REF_SLUG =~ $HIGH_PRIORITY_CI_COMMIT_REGEX
@@ -61,8 +62,9 @@ chromatic-prod:
 
   tags:
     - cicd
-    - staging
+    - prod
     - superads
+    - superci
 
   script:
     - yarn chromatic --auto-accept-changes --only-changed

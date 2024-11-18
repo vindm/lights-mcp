@@ -22,8 +22,9 @@ E2E Test:
 
   tags:
     - cicd
-    - staging
+    - prod
     - superads
+    - superci
 
   variables:
     MAILGUN_API_KEY: $MAILGUN_API_KEY
