@@ -36,8 +36,8 @@ export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = (props) => {
     <div className={'relative w-fit'}>
       <Dropdown
         size={'sm'}
-        color={'primary'}
-        weight='ghost'
+        color={'neutral'}
+        weight={appliedFilters > 0 ? 'outline' : 'ghost'}
         withChevron={false}
         open={isOpen}
         placement={'bottom'}

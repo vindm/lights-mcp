@@ -20,7 +20,7 @@ export const ChartLayoutSettingButtons: React.FC<{
         <Skeleton active={!selectedChartType}>
           <Button
             size={'sm'}
-            color={'primary'}
+            color={'neutral'}
             weight={view === 'settings' ? 'solid' : 'outline'}
             isActive={view === 'settings'}
             icon={AdjustmentsHorizontalIcon}
@@ -34,7 +34,7 @@ export const ChartLayoutSettingButtons: React.FC<{
       <Skeleton active={!selectedChartType}>
         <Button
           size={'sm'}
-          color={'primary'}
+          color={'neutral'}
           weight={view === 'chart' ? 'solid' : 'outline'}
           isActive={view === 'chart'}
           tip={'Chart style'}
