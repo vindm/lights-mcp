@@ -27,7 +27,7 @@ export const ChartAxisHeaderLabel: React.FC<{
       style={style}
     >
       {typeof label === 'string' ? (
-        <span className={'text-gray-600 text-[10px] font-medium whitespace-nowrap'}>
+        <span className={'text-gray-600 text-[10px] font-normal whitespace-nowrap'}>
           {label.split(' ').map(firstLetterUp).join(' ')}
         </span>
       ) : (

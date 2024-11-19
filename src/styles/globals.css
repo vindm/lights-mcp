@@ -6,6 +6,7 @@
 
 @layer base {
   body {
+    @apply antialiased;
     font-feature-settings:
       'pnum' on,
       'lnum' on;
@@ -94,7 +95,7 @@
   .has-sidebar .intercom-app > div + div,
   .has-sidebar .intercom-launcher {
     right: 424px;
-      display: none;
+    display: none;
   }
 
   .has-sidebar .intercom-app:not(:hover) > div + div,
