@@ -30,7 +30,7 @@ export const Plan: React.FC<PlanProps> = ({
     <div
       className={classNames(
         'flex flex-col items-stretch h-full py-4 md:col-span-3',
-        highlighted && 'bg-neutral-50 px-5 rounded-lg md:col-span-4'
+        highlighted && 'bg-[#F3F9F1] px-5 rounded-lg md:col-span-4'
       )}
     >
       <div>
