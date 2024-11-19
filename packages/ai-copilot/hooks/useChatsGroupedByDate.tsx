@@ -23,7 +23,7 @@ export const useChatsGroupedByDate = (chats: IChat[]) => {
 
     return {
       value: chat.id,
-      label: chat.title || 'Untitled Chat',
+      label: chat.title || 'Untitled chat',
       group: label
     };
   });

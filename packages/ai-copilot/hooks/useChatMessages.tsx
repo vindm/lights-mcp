@@ -243,7 +243,7 @@ export const useChatMessages = () => {
       if (isNewChat && !isChatInList(chatId)) {
         addChatOptimistically({
           id: chatId,
-          title: 'Untitled Chat',
+          title: 'Untitled chat',
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
           messages: []
