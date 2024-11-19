@@ -28,14 +28,13 @@ export const ButtonGroup: React.FC<ButtonGroupProps> = (props) => {
             key={id}
             tip={title}
             size={size}
-            color={'secondary'}
+            color={'neutral'}
             weight={'outline'}
             isActive={id === value}
             className={classNames(
               'relative -ml-px inline-flex rounded-none focus-visible:ring-offset-0',
-              i === 0 ? 'rounded-l' : '',
-              i === options.length - 1 ? 'rounded-r' : '',
-              id === value ? 'bg-black text-white pointer-events-none' : ''
+              i === 0 ? 'rounded-l border-r-0' : '',
+              i === options.length - 1 ? 'rounded-r border-l-0' : ''
             )}
             onClick={() => onChange(id)}
             icon={Icon}

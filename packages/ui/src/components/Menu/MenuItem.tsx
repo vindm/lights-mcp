@@ -49,7 +49,7 @@ export const MenuItem: React.FC<MenuItemProps> = (props) => {
             withCheckMark || selectionMode === 'multiple' ? (
               <Checkbox
                 className={'fade-in'}
-                color={'tertiary'}
+                color={'primary'}
                 id={`check-${id}`}
                 isSelected={isSelected}
                 size={'sm'}

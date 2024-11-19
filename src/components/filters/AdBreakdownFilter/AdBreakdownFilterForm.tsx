@@ -77,7 +77,7 @@ export const AdBreakdownFilterForm: React.FC<{
         </Button>
         <div className={'flex gap-x-2 items-center'}>
           <div className={'flex flex-col items-end gap-y-2'}>
-            <Button color='secondary' type='submit' isLoading={isSubmitting}>
+            <Button color='primary' type='submit' isLoading={isSubmitting}>
               Apply
             </Button>
             {!isValid && isSubmitted ? <ErrorMessages errors={errors} /> : null}
