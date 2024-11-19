@@ -104,11 +104,11 @@ export const ChatMessage: React.FC<MessageProps> = ({
               </ReactMarkdown>
 
               {isShowingActions ? (
-                <div className='mt-2 space-y-2'>
+                <div className='mt-2 '>
                   {message.actions!.map((action, actionIdx) => (
                     <div
                       key={actionIdx}
-                      className='flex items-center mb-2 text-sm bg-gray-100 p-2 rounded'
+                      className='flex items-center text-sm bg-gray-100 p-2 rounded mt-1'
                     >
                       <Checkbox
                         size={'sm'}
@@ -122,6 +122,7 @@ export const ChatMessage: React.FC<MessageProps> = ({
                   ))}
 
                   <Button
+                    className='mt-2'
                     color='primary'
                     onClick={onActionClick}
                     isDisabled={selectedActions?.length === 0}

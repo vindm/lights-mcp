@@ -1,4 +1,7 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import { getContentItemByPublicKeyQueryKey } from '#/packages/content-item/queries/useContentItemByPublicKeyQuery';
+import { getUpdateContentItemSpecsMutationQueryKey } from '#/packages/content-item/queries/useContentItemMutation';
+import { getContentItemQueryKey } from '#/packages/content-item/queries/useContentItemQuery';
 import httpClient from '#/src/api/backendHttpClient';
 import { AdBreakdownModel, DynamicAdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 
@@ -20,8 +23,13 @@ export type PaginationMetaQueryProps = PaginationMetaQueryPropsBase & {
 export const usePaginationMetaQuery = (props: PaginationMetaQueryProps) => {
   const { isPublic, enabled = true, requestData, reportId } = props;
 
+  const q = useQueryClient();
+  const report = q.getQueryData(
+    isPublic ? getContentItemByPublicKeyQueryKey(reportId) : getContentItemQueryKey(reportId)
+  );
+
   return useQuery<PaginationMeta>({
-    queryKey: ['pagination-meta', reportId, requestData, isPublic],
+    queryKey: ['pagination-meta', reportId, requestData, isPublic, report?.specs.config.filters],
     queryFn: ({ queryKey }) => {
       return httpClient.post(
         queryKey[3]

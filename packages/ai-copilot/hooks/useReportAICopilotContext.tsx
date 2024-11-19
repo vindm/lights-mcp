@@ -57,14 +57,16 @@ export const useReportAICopilotContext = (props: {
     'summary',
     model?.id,
     tableQueryKey[2],
-    tableQueryKey[3]
+    tableQueryKey[3],
+    report?.specs.config.filters
   ]);
 
   const tablePagination = queryClient.getQueryData<PaginationMeta>([
     'pagination-meta',
     model?.id,
     tableQueryKey[2],
-    tableQueryKey[3]
+    tableQueryKey[3],
+    report?.specs.config.filters
   ]);
 
   return {

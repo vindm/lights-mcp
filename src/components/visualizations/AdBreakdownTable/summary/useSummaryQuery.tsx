@@ -1,4 +1,6 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import { getContentItemByPublicKeyQueryKey } from '#/packages/content-item/queries/useContentItemByPublicKeyQuery';
+import { getContentItemQueryKey } from '#/packages/content-item/queries/useContentItemQuery';
 import { ModelField } from '#/packages/model-field/types/ModelField';
 import httpClient from '#/src/api/backendHttpClient';
 import { useAdBreakdownQueryKey } from '#/src/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
@@ -26,8 +28,13 @@ export const useSummaryQuery = (props: { model: AdBreakdownModel; enabled?: bool
   const requestData = tableQueryKey[2];
   const isPublic = tableQueryKey[3];
 
+  const q = useQueryClient();
+  const report = q.getQueryData(
+    isPublic ? getContentItemByPublicKeyQueryKey(model.id) : getContentItemQueryKey(model.id)
+  );
+
   return useQuery<Summary>({
-    queryKey: ['summary', model.id, requestData, isPublic],
+    queryKey: ['summary', model.id, requestData, isPublic, report?.specs.config.filters],
     queryFn: ({ queryKey }) => {
       return httpClient.post(
         queryKey[3]
