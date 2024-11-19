@@ -3,8 +3,9 @@ deploy_preview:
   needs: ['Unit tests']
   tags:
     - cicd
-    - staging
+    - prod
     - superads
+    - superci
 
   rules:
     - if: $CI_COMMIT_REF_SLUG =~ $HIGH_PRIORITY_CI_COMMIT_REGEX
