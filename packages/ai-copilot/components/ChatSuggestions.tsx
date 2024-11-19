@@ -3,6 +3,7 @@ import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import gfm from 'remark-gfm';
 import { mdComponents } from '#/packages/ai-copilot/components/MessageMarkdown';
+import { useAnalytics } from '#/packages/analytics';
 import { Button, Skeleton, classNames } from '#/packages/ui';
 import { UiSize } from '#/packages/ui/src/types';
 
@@ -26,6 +27,8 @@ export const ChatSuggestions: React.FC<SuggestionsProps> = ({
   onSelect,
   suggestions
 }) => {
+  const analytics = useAnalytics();
+
   return (
     <motion.div
       className={classNames('flex flex-col gap-4', {
@@ -56,7 +59,12 @@ export const ChatSuggestions: React.FC<SuggestionsProps> = ({
               icon={suggestion.icon}
               className={'max-w-[90%]'}
               buttonClassName={'min-w-[330px]'}
-              onSelect={onSelect}
+              onSelect={(value) => {
+                onSelect(value);
+                analytics.track('ai-copilot.chat.initial-hint.selected', {
+                  name: suggestion.name
+                });
+              }}
               initial={{ translateY: '10%', opacity: 0 }}
               animate={{
                 translateY: '0%',

@@ -19,12 +19,14 @@ import {
   IChatMessageRole,
   IChatState
 } from '#/packages/ai-copilot/types';
+import { useAnalytics } from '#/packages/analytics';
 import backendHttpClient from '#/src/api/backendHttpClient';
 
 export const useChatMessages = () => {
   const [messages, setMessages] = useState<IChatMessage[]>([]);
   const [chatId, setChatId] = useState<string>(() => uuidv7());
   const [isNewChat, setIsNewChat] = useState(true);
+  const analytics = useAnalytics();
 
   const { data: selectedChat, isLoading: isLoadingChat } = useChatHistory(chatId, !isNewChat);
   const initialMessages = useMemo(() => selectedChat?.messages || [], [selectedChat]);
@@ -38,11 +40,13 @@ export const useChatMessages = () => {
     setChatId(newChatId);
     setIsNewChat(true);
     resetChat();
+    analytics.track('ai-copilot.chat.created');
   };
 
   const handleChatSelect = (chatId: string) => {
     setChatId(chatId);
     setIsNewChat(false);
+    analytics.track('ai-copilot.chat.selected');
   };
 
   const { model, templates } = useChatWithDataContext();
@@ -66,6 +70,8 @@ export const useChatMessages = () => {
   const handleSendMessage = () => {
     if (!inputMessage.trim()) return;
 
+    analytics.track('ai-copilot.chat.message.sent');
+
     const newMessages = [
       ...messages,
       { id: uuidv7(), role: IChatMessageRole.USER, content: inputMessage }
@@ -75,11 +81,14 @@ export const useChatMessages = () => {
     sendChatMessage(newMessages);
   };
 
-  const handleSuggestionSelect = (suggestion: string) => {
+  const handleSuggestionSelect = (suggestion: string, isStatic) => {
     const newMessages = [
       ...messages,
       { id: uuidv7(), role: IChatMessageRole.USER, content: suggestion }
     ];
+
+    analytics.track('ai-copilot.chat.hint.selected');
+
     setMessages(newMessages);
     setInputMessage('');
     sendChatMessage(newMessages);
@@ -92,7 +101,8 @@ export const useChatMessages = () => {
       new Map(prev).set(message.id, structuredClone(model?.modelData))
     );
 
-    console.log('Applying actions:', actions);
+    analytics.track('ai-copilot.chat.action.applied');
+
     actions.forEach((action) => {
       model[action.name](...action.args);
     });
@@ -129,6 +139,8 @@ export const useChatMessages = () => {
     if (previousState) {
       model.revertToState(previousState);
 
+      analytics.track('ai-copilot.chat.action.reverted');
+
       // Update message state to remove hasAppliedActions
       setMessages((prevMessages) =>
         prevMessages.map((msg) =>
@@ -151,6 +163,8 @@ export const useChatMessages = () => {
     const index = messages.indexOf(message);
     const messagesToRemove = messages.slice(index);
 
+    analytics.track('ai-copilot.chat.response.regenerated');
+
     const newMessages = messages.slice(0, index);
     setMessages(newMessages);
     sendChatMessage(newMessages);
@@ -166,6 +180,8 @@ export const useChatMessages = () => {
   };
 
   const handleReportBadResponse = (message: IChatMessage, isBadResponse = true) => {
+    analytics.track('ai-copilot.chat.response.reported', { mark: isBadResponse ? 'bad' : 'good' });
+
     setMessages((prevMessages) =>
       prevMessages.map((msg) => (msg.id === message.id ? { ...msg, isBadResponse } : msg))
     );
@@ -306,7 +322,6 @@ export const useChatMessages = () => {
     selectSuggestion: handleSuggestionSelect,
     sendMessage: handleSendMessage,
     reportBadResponse: handleReportBadResponse,
-    resetChat,
     chatId,
     isNewChat,
     isLoadingChat,

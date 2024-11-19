@@ -7,7 +7,7 @@ import { useReportChats } from '#/packages/ai-copilot/hooks/useReportChats';
 import { Button, Select, classNames } from '#/packages/ui';
 
 interface ChatListProps {
-  reportId: string;
+  reportId?: string;
   selectedChatId: string | null;
   onChatSelect: (chatId: string) => void;
   onNewChat?: () => void;

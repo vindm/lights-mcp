@@ -2,6 +2,7 @@
 import { usePathname, useSearchParams } from 'next/navigation';
 import React, { Dispatch, createContext, useEffect, useMemo, useState } from 'react';
 import { ChatWithDataWidget } from '#/packages/ai-copilot/components/ChatWithData';
+import { useAnalytics } from '#/packages/analytics';
 import { isFolderContentItem } from '#/packages/content-item';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { ResizeHandler, useResizableElement } from '#/packages/ui';
@@ -117,10 +118,13 @@ export default function PageLayout(props: PageLayoutProps) {
     }),
     [chatOpen, setChatOpen]
   );
+  const analytivs = useAnalytics();
   useEffect(() => {
     if (chatOpen) {
+      analytivs.track('ai-copilot.opened');
       document.body.classList.add('has-sidebar');
     } else {
+      analytivs.track('ai-copilot.closed');
       document.body.classList.remove('has-sidebar');
     }
   }, [chatOpen]);

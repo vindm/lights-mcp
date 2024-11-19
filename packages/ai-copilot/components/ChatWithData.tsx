@@ -1,6 +1,6 @@
 import { useFlag } from '@unleash/nextjs';
 import { AnimatePresence, motion } from 'framer-motion';
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ChatEmpty } from '#/packages/ai-copilot/components/ChatEmpty';
 import { ChatInputForm } from '#/packages/ai-copilot/components/ChatInputForm';
 import { ChatMessage } from '#/packages/ai-copilot/components/ChatMessage';
@@ -47,19 +47,19 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
     revertAction,
     reportBadResponse,
     chatId,
-    isNewChat,
     startNewChat,
     selectChat,
     isLoadingChat,
-    regenerateResponse,
-    resetChat
+    regenerateResponse
   } = useChatMessages();
 
+  const reportIdRef = useRef(reportId);
   useEffect(() => {
     // When a new report is selected, start a new chat
-    if (reportId) {
+    if (reportId && reportIdRef.current !== reportId) {
       startNewChat();
     }
+    reportIdRef.current = reportId;
   }, [reportId]);
 
   const { lastReadIndex, listRef, bottomRef, containerRef, lastReadMessageRef } =
@@ -110,10 +110,9 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
       <ChatHeader
         className={'px-3 pr-4 mt-4 mb-2'}
         reportId={reportId}
-        resetChat={resetChat}
         selectedChatId={chatId}
         onChatSelect={selectChat}
-        onNewChat={messages.length ? startNewChat : null}
+        onNewChat={messages.length ? startNewChat : undefined}
       />
       <div
         ref={containerRef}
@@ -155,7 +154,7 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
                         onActionsApply={applyAction}
                         onActionsRevert={revertAction}
                         onResponseRegenerate={regenerateResponse}
-                        onBadResponseClick={reportBadResponse}
+                        onResponseClick={reportBadResponse}
                       />
                       {index === lastReadIndex ? (
                         <div ref={lastReadMessageRef} className={'h-0 opacity-0'} />

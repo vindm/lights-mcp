@@ -2,20 +2,18 @@ import {
   ArrowPathIcon,
   ArrowUturnLeftIcon,
   CheckCircleIcon,
-  ClipboardDocumentListIcon,
   HandThumbDownIcon,
   HandThumbUpIcon,
   Square2StackIcon
 } from '@heroicons/react/24/outline';
 import { SparklesIcon } from '@heroicons/react/24/solid';
-import { CopyIcon } from '@storybook/icons';
-import React, { useState } from 'react';
+import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import gfm from 'remark-gfm';
 import { mdComponents } from '#/packages/ai-copilot/components/MessageMarkdown';
-import { IChatAction, IChatMessage, IChatMessageRole } from '#/packages/ai-copilot/types';
+import { IChatMessage, IChatMessageRole } from '#/packages/ai-copilot/types';
 import { getLabel } from '#/packages/ai-copilot/utils';
-import { Button, Checkbox, Spinner, classNames, useCopyToClipboard } from '#/packages/ui';
+import { Button, Checkbox, classNames, useCopyToClipboard } from '#/packages/ui';
 
 interface MessageProps {
   message: IChatMessage;
@@ -25,7 +23,7 @@ interface MessageProps {
   onActionClick?: () => void;
   onActionChange?: (actionIdx: number) => void;
   onRevert?: () => void;
-  onBadResponseClick?: (message: IChatMessage, isBadResponse: boolean) => void;
+  onResponseClick?: (message: IChatMessage, isBadResponse: boolean) => void;
   onResponseRegenerate?: (message: IChatMessage) => void;
   chatStatus?: string | null;
 }
@@ -38,7 +36,7 @@ export const ChatMessage: React.FC<MessageProps> = ({
   onActionClick,
   onActionChange,
   onRevert,
-  onBadResponseClick,
+  onResponseClick,
   onResponseRegenerate,
   chatStatus
 }) => {
@@ -156,7 +154,7 @@ export const ChatMessage: React.FC<MessageProps> = ({
                         icon={HandThumbUpIcon}
                         tip={{ content: 'Good response' }}
                         onClick={() => {
-                          onBadResponseClick?.(message, false);
+                          onResponseClick?.(message, false);
                         }}
                       />
                     )}
@@ -168,7 +166,7 @@ export const ChatMessage: React.FC<MessageProps> = ({
                         isActive={message.isBadResponse === true}
                         tip={{ content: 'Bad response' }}
                         onClick={() => {
-                          onBadResponseClick?.(message, true);
+                          onResponseClick?.(message, true);
                         }}
                       />
                     )}
