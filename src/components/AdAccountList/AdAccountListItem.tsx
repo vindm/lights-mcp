@@ -80,8 +80,8 @@ export const AdAccountListItemContent: React.FC<{
             </span>
           </Skeleton>
           <Skeleton active={!adAccount}>
-            <span className={'text-xs text-gray-500 font-medium truncate max-w-full'}>
-              ID {adAccount?.adsAccountId || '356222349028771'}
+            <span className={'text-xs text-gray-500 font-normal truncate max-w-full'}>
+              {adAccount?.adsAccountId || '356222349028771'}
             </span>
           </Skeleton>
         </div>
