@@ -40,7 +40,7 @@ export const TableCell: React.FC<TableCellProps> = (props) => {
       {...rest}
     >
       {isFirst ? (
-        <div className='flex shrink content-center border-r border-r-neutral-200 items-center'>
+        <div className='flex shrink content-center border-r border-r-dark-100 items-center'>
           {props.children}
         </div>
       ) : tooltipId ? (

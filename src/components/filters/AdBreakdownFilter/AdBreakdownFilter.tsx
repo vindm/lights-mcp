@@ -37,7 +37,7 @@ export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = (props) => {
       <Dropdown
         size={'sm'}
         color={'neutral'}
-        weight={appliedFilters > 0 ? 'outline' : 'ghost'}
+        weight={'outline'}
         withChevron={false}
         open={isOpen}
         placement={'bottom'}
@@ -48,8 +48,7 @@ export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = (props) => {
           }
         }}
         tip={appliedFilters === 0 ? null : <FilterTip>{selectedLabel}</FilterTip>}
-        ToggleIcon={appliedFilters == 0 ? PlusIcon : undefined}
-        icon={appliedFilters > 0 ? FunnelIcon : null}
+        icon={appliedFilters > 0 ? FunnelIcon : appliedFilters == 0 ? PlusIcon : undefined}
         iconProps={{ className: 'text-gray-400' }}
         label={
           appliedFilters === 0 ? 'Add filter' : <span className={'truncate'}>{selectedLabel}</span>
@@ -58,7 +57,8 @@ export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = (props) => {
         buttonClassName={classNames(
           rest.buttonProps?.className,
           buttonClassName,
-          withResetBtn ? 'pr-[26px]' : ''
+          withResetBtn ? 'pr-[26px]' : '',
+          'bg-neutral-50'
         )}
         controlled
         {...rest}

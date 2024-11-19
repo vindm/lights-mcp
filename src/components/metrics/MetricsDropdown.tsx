@@ -113,18 +113,19 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
       size={'sm'}
       type={'menu'}
       color={'neutral'}
-      weight='ghost'
+      weight='outline'
       width={'350px'}
       buttonProps={{
         flex: true,
         toggleIconProps: display === 'edit' ? { className: 'w-3 h-3 mr-0 ml-2' } : {},
+        className: 'bg-neutral-50',
         ...buttonProps
       }}
       onOpenChange={(isOpen) => {
         onFilterChange('');
         setOpen(isOpen);
       }}
-      ToggleIcon={icon}
+      icon={icon}
       label={display == 'edit' ? 'Change metrics' : 'Add metric'}
       {...rest}
     >
