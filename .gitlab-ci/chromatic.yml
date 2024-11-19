@@ -43,6 +43,10 @@ Chromatic review:
       when: never
     - if: $CI_COMMIT_REF_NAME != $CI_DEFAULT_BRANCH
       when: manual
+      changes:
+        - src/**/*
+        - packages/**/*
+        - yarn.lock
       allow_failure: false
 
   script:
