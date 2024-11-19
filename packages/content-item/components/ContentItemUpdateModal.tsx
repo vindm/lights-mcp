@@ -111,7 +111,7 @@ export const ContentItemUpdateModal: React.FC<{ onClose: () => void }> = ({ onCl
           </div>
         </div>
         <div className='mt-5 sm:mt-6 sm:flex sm:flex-row-reverse'>
-          <Button size={'md'} color='secondary' type='submit' isLoading={isSubmitting}>
+          <Button size={'md'} color='primary' type='submit' isLoading={isSubmitting}>
             {isSubmitting ? 'Saving...' : 'Save'}
           </Button>
         </div>

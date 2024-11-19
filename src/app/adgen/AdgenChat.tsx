@@ -392,7 +392,7 @@ export function AdgenChat({
                 <>
                   <Button
                     size='sm'
-                    color='secondary'
+                    color='primary'
                     onClick={() => document.getElementById('imageUpload')?.click()}
                     isDisabled={isPending}
                   >
@@ -504,7 +504,7 @@ function ActiveAdModal({
         <div className='w-1/2 flex flex-col gap-8'>
           <Button
             size='xl'
-            color='secondary'
+            color='primary'
             onClick={() => onVariationsFromPrompt({ ...ad, txt2img_prompt: prompt })}
           >
             Create variations from prompt
@@ -512,7 +512,7 @@ function ActiveAdModal({
           <Button
             className='hidden'
             size='lg'
-            color='secondary'
+            color='primary'
             onClick={onVariationsFromComposition}
           >
             Create variations from composition

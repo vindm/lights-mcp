@@ -32,7 +32,7 @@ export const DeleteDataSourceModal: React.FC<{
       <div className='flex justify-end mt-8 gap-2'>
         <Button
           size='md'
-          color='secondary'
+          color='destructive'
           isLoading={syncAdAccount.isPending}
           onClick={() => handleDisconnect()}
         >

@@ -58,7 +58,7 @@ export function RenameWorkspaceModal(props: { workspace?: Workspace; onClose: ()
         </div>
 
         <div className='flex justify-end mt-8 gap-2'>
-          <Button size='md' color='secondary' isLoading={isSubmitting || isPending} type='submit'>
+          <Button size='md' color='primary' isLoading={isSubmitting || isPending} type='submit'>
             {isSubmitting || isPending ? 'Saving...' : 'Save'}
           </Button>
           <Button size='md' color='default' type='button' onClick={onClose}>

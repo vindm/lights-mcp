@@ -158,7 +158,7 @@ export const AdsAccountsTable: React.FC<AdsAccountsTableProps> = ({
         </div>
         <Button
           type='button'
-          color='secondary'
+          color='primary'
           isDisabled={!selected.length}
           onClick={handleSubmit}
           isLoading={isSubmitting}

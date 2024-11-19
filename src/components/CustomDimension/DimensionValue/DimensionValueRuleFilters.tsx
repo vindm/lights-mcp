@@ -126,7 +126,7 @@ export const DimensionValueRuleFilters = forwardRef<
           </Button>
           <div className={'flex gap-x-2 items-center'}>
             <div className={'flex flex-col items-end gap-y-2'}>
-              <Button color='secondary' onClick={() => applyChanges()} isLoading={isSubmitting}>
+              <Button color='primary' onClick={() => applyChanges()} isLoading={isSubmitting}>
                 Apply
               </Button>
               {!isValid && isSubmitted ? (

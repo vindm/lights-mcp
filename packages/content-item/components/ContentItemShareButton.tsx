@@ -146,7 +146,7 @@ export const ContentItemShareButton: React.FC<ShareReportButtonProps> = ({ id, .
           <Button
             onClick={() => handleMenuClick(ShareActions.PUBLISH)}
             size='md'
-            color='secondary'
+            color='primary'
             isLoading={publishReport.isPending}
             className='ml-auto'
           >
