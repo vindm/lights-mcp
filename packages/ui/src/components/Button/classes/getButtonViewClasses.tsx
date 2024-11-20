@@ -89,7 +89,10 @@ export function getButtonViewClasses(props: {
     return classNames(
       baseClasses,
       isActive
-        ? { 'bg-neutral-300 border-neutral-300': !isInline && !isDisabled }
+        ? {
+            'bg-neutral-300 border-neutral-300': !isInline && !isDisabled,
+            'bg-secondary-400': isInline && !isDisabled
+          }
         : {
             'bg-neutral-50 text-dark-900': isSolid && !isDisabled,
             'border-neutral-50': isSolid && !isDisabled,

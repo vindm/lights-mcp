@@ -54,7 +54,7 @@ export const PaymentStautsModal = () => {
           <NavButton
             weight={'solid'}
             size={'xl'}
-            color={'secondary'}
+            color={'primary'}
             to={`/`}
             className={'justify-center'}
           >
