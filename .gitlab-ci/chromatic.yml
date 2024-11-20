@@ -1,5 +1,5 @@
 .chromatic:
-  image: node:latest
+  image: registry.gitlab.com/superside/konsus-frontend/frontend-build-image:node-18
 
   cache:
     - key:

@@ -3,8 +3,13 @@ import { usePathname } from 'next/navigation';
 import React, { useCallback, useMemo } from 'react';
 import { usePlatforms } from '#/packages/ads-account/hooks/usePlatforms';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { useAnalytics } from '#/packages/analytics';
+import { useContentItemsActionsContext } from '#/packages/content-item/components/ContentItemActionsProvider';
+import { AI_PLACEHOLDER_VALUES } from '#/packages/model-field/constants/aiPlaceholderFields';
 import { useDimensionsOptions } from '#/packages/model-field/hooks/useDimensionsOptions';
 import { ModelFieldGroupName } from '#/packages/model-field/types/ModelField';
+import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
+import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
 import {
   AvatarStack,
   Dropdown,
@@ -13,6 +18,7 @@ import {
   DropdownMenuProps,
   DropdownMenuSearchField,
   DropdownProps,
+  IMenuItem,
   Icon,
   MenuSearchEmptyResult,
   MenuSectionHeader,
@@ -31,6 +37,9 @@ export const BreakdownSelect = (
   }
 ) => {
   const { adsAccounts, withAdId, exclude, onChange, ...rest } = props;
+  const analytics = useAnalytics();
+  const { subscription } = useSubscription();
+  const { paywallTrigger } = useContentItemsActionsContext();
 
   const pathName = usePathname();
   const platforms = usePlatforms();
@@ -38,11 +47,33 @@ export const BreakdownSelect = (
   const adsAccountPlatform = adsAccounts?.[0]?.type;
   const platform = adsAccountPlatform && platforms.get(adsAccountPlatform);
 
-  const dimensionOptions = useDimensionsOptions({
+  const initialDimensionOptions = useDimensionsOptions({
     adsAccounts,
     withAdId,
     exclude
   });
+
+  const aiDimensionsAvailable =
+    subscription?.paid ||
+    initialDimensionOptions.some((option) => option?.group === ModelFieldGroupName.AI_DIMENSION);
+
+  const dimensionOptions = [
+    ...initialDimensionOptions,
+    ...(!aiDimensionsAvailable
+      ? AI_PLACEHOLDER_VALUES.map((item) => ({
+          ...item,
+          onPress: () => {
+            paywallTrigger(PAYWALL_TYPE.AI_DIMENSION);
+            analytics.track('upgrade.paywall', {
+              currentSubscription: subscription?.type,
+              paywallType: PAYWALL_TYPE.AI_DIMENSION
+            });
+          }
+        }))
+      : [])
+  ] as IMenuItem[];
+
+  console.log({ dimensionOptions, initialDimensionOptions });
 
   const {
     open,
@@ -157,6 +188,7 @@ export const BreakdownSelect = (
         'data-userflow-id': 'group-by-popover',
         flex: true
       }}
+      open={open}
       onOpenChange={onOpenChange}
       label={
         <DropdownMenuLabel

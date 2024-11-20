@@ -2,6 +2,7 @@
 import React, { useCallback, useMemo } from 'react';
 import { useAnalytics } from '#/packages/analytics';
 import { isAIDimension, isChannelDimension, isCustomDimension } from '#/packages/model-field';
+import { PLACEHOLDER_ID_PREFIX } from '#/packages/model-field/constants/aiPlaceholderFields';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { MenuKey, Skeleton } from '#/packages/ui';
@@ -155,6 +156,10 @@ const useReportFilters = (props: { model: AdBreakdownModel }) => {
 
   const handleBreakdownChange = useCallback(
     (breakdown: MenuKey) => {
+      if (breakdown.toString().startsWith(PLACEHOLDER_ID_PREFIX)) {
+        return;
+      }
+
       const modelField = modelFieldsMap?.get(breakdown as string);
 
       if (modelField) {
