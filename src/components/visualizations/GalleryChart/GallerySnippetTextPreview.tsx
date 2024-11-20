@@ -19,7 +19,7 @@ export const GallerySnippetTextPreview = (props) => {
       onClick={openData ? () => openData?.(item) : undefined}
     >
       <div
-        className={`absolute inset-0 max-sm:hidden bg-neutral-100`}
+        className={`absolute inset-0 max-sm:hidden bg-neutral-10`}
         style={{
           WebkitMaskImage: `url(${wavesSvg.src})`,
           maskImage: `url(${wavesSvg.src})`,

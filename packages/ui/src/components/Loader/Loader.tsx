@@ -24,7 +24,7 @@ export const Loader: React.FC<LoaderProps> = (props) => {
         className
       )}
     >
-      <Spinner size={size} />
+      <Spinner />
     </div>
   );
 };

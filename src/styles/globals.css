@@ -36,6 +36,14 @@
     outline: var(--webkit-focus-ring-color) auto 1px;
   }
 
+  input:focus {
+    --tw-ring-color: var(--webkit-focus-ring-color) !important;
+    border-color: var(--webkit-focus-ring-color) !important;
+  }
+
+  input:-internal-autofill-selected {
+    @apply bg-secondary-100 !important;
+  }
   input[type='number']::-webkit-inner-spin-button,
   input[type='number']::-webkit-outer-spin-button {
     -webkit-appearance: none;
