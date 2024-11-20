@@ -25,7 +25,7 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
       id={props.id}
       className={classNames(
         'relative flex flex-col min-h-[100vh] sm:pt-10 pb-4',
-        'bg-neutral-50',
+        'bg-secondary-100',
         isModal ? 'h-screen overflow-hidden' : '',
         'text-black dark:text-gray-100'
       )}
@@ -112,11 +112,16 @@ const Terms = () => (
 
 const WavesBackground = () => (
   <div
-    className={`fixed z-10 inset-0 max-sm:hidden`}
+    className={`absolute inset-0 max-sm:hidden bg-secondary-200`}
     style={{
-      backgroundImage: `url(${wavesSvg.src})`,
-      backgroundSize: 'cover',
-      backgroundRepeat: 'repeat-y'
+      WebkitMaskImage: `url(${wavesSvg.src})`,
+      maskImage: `url(${wavesSvg.src})`,
+      WebkitMaskSize: 'cover',
+      maskSize: 'cover',
+      WebkitMaskPosition: 'center',
+      maskPosition: 'center',
+      WebkitMaskRepeat: 'repeat-y',
+      maskRepeat: 'repeat-y'
     }}
   />
 );

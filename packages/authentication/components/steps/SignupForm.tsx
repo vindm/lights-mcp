@@ -81,76 +81,6 @@ export function SignupForm(props: SignupFormProps) {
 
   return (
     <div>
-      <form
-        data-source={props.source}
-        className='flex flex-col gap-y-4 mt-2'
-        onSubmit={handleSubmit(onSubmit)}
-      >
-        <FormField
-          id={'email'}
-          errors={[
-            errors.email?.type === 'required' && 'Email is required',
-            errors.email?.type === 'pattern' && 'Not an email',
-            errors.email?.type === 'notWorkEmail' && 'Please use your work email'
-          ]}
-        >
-          <TextInput
-            id='email'
-            type='email'
-            color={'default'}
-            placeholder={'Email'}
-            {...register('email', {
-              required: true,
-              pattern: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
-            })}
-            autoComplete='email'
-          />
-        </FormField>
-
-        <FormField id={'name'} errors={[errors.name && 'Require first and last name']}>
-          <TextInput
-            color={'default'}
-            id='name'
-            placeholder={'First and last name'}
-            {...register('name', {
-              required: true,
-              pattern: /^[^\s]+(\s[^\s]+){1,}$/
-            })}
-            type='text'
-            autoComplete='name'
-          />
-        </FormField>
-
-        <FormField
-          id={'password'}
-          errors={[
-            errors.password?.type === 'required' && 'Password is required',
-            errors.password?.type === 'minLength' && 'Min length is 8'
-          ]}
-        >
-          <TextInput
-            color={'default'}
-            id='password'
-            type='password'
-            placeholder={'Password'}
-            {...register('password', {
-              required: true,
-              minLength: 8
-            })}
-          />
-        </FormField>
-
-        {errors?.root?.apiError ? (
-          <Alert>{errors?.root?.apiError?.message?.toString()}</Alert>
-        ) : null}
-
-        <SubmitButton isLoading={isSubmitting} id={'signup-btn'} rounded>
-          {isSubmitting ? 'Creating...' : 'Create account'}
-        </SubmitButton>
-      </form>
-
-      <Separator />
-
       <div className={'space-y-4'}>
         <GoogleButton
           onClick={() => {
@@ -166,22 +96,97 @@ export function SignupForm(props: SignupFormProps) {
               })
             });
           }}
+          className='rounded-full'
         />
-        <FacebookButton
-          onClick={() => {
-            track('auth.signup.provider', {
-              provider: AuthProvider.FACEBOOK
-            });
-            signInWithRedirect({
-              provider: 'Facebook',
-              customState: JSON.stringify({
-                nextUrl: props.nextUrl,
-                source: props.source,
-                provider: AuthProvider.FACEBOOK
-              })
-            });
-          }}
-        />
+        {/* <FacebookButton
+    onClick={() => {
+      track('auth.signup.provider', {
+        provider: AuthProvider.FACEBOOK
+      });
+      signInWithRedirect({
+        provider: 'Facebook',
+        customState: JSON.stringify({
+          nextUrl: props.nextUrl,
+          source: props.source,
+          provider: AuthProvider.FACEBOOK
+        })
+      });
+    }}
+  /> */}
+        <Separator noLine />
+        <form
+          data-source={props.source}
+          className='flex flex-col gap-y-4 mt-2'
+          onSubmit={handleSubmit(onSubmit)}
+        >
+          <FormField
+            id={'email'}
+            label={'Email'}
+            errors={[
+              errors.email?.type === 'required' && 'Email is required',
+              errors.email?.type === 'pattern' && 'Not an email',
+              errors.email?.type === 'notWorkEmail' && 'Please use your work email'
+            ]}
+          >
+            <TextInput
+              id='email'
+              type='email'
+              color={'default'}
+              placeholder={'Enter your email address'}
+              {...register('email', {
+                required: true,
+                pattern: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
+              })}
+              autoComplete='email'
+            />
+          </FormField>
+
+          <FormField
+            id={'name'}
+            label={'Name'}
+            errors={[errors.name && 'Require first and last name']}
+          >
+            <TextInput
+              color={'default'}
+              id='name'
+              placeholder={'Enter your first and last name'}
+              {...register('name', {
+                required: true,
+                pattern: /^[^\s]+(\s[^\s]+){1,}$/
+              })}
+              type='text'
+              autoComplete='name'
+            />
+          </FormField>
+
+          <FormField
+            id={'password'}
+            label={'Password'}
+            errors={[
+              errors.password?.type === 'required' && 'Password is required',
+              errors.password?.type === 'minLength' && 'Min length is 8'
+            ]}
+          >
+            <TextInput
+              color={'default'}
+              id='password'
+              type='password'
+              placeholder={'Enter your password'}
+              {...register('password', {
+                required: true,
+                minLength: 8
+              })}
+            />
+          </FormField>
+
+          {errors?.root?.apiError ? (
+            <Alert>{errors?.root?.apiError?.message?.toString()}</Alert>
+          ) : null}
+
+          <SubmitButton isLoading={isSubmitting} id={'signup-btn'} rounded>
+            {isSubmitting ? 'Creating...' : 'Create account'}
+          </SubmitButton>
+        </form>
       </div>
 
       {props.bottom}

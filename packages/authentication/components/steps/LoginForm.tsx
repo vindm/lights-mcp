@@ -52,7 +52,7 @@ export function LoginForm(props: LoginFormProps) {
 
   return (
     <>
-      <h3 className='text-center text-2xl font-normal text-primary-800 mb-4'>Sign up</h3>
+      {/* <h3 className='text-center text-2xl font-normal text-primary-800 mb-4'>Sign up</h3> */}
       <div className={'space-y-4'}>
         <GoogleButton
           onClick={() => {
