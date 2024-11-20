@@ -32,7 +32,7 @@ export const WorkspaceAdsAccountsStack: React.FC<{ workspace?: Workspace; isLoad
     const adsAccount = firstPlatformAdsAccounts[0];
     return (
       <div className={'flex gap-2 sm:gap-1.5 items-center truncate'}>
-        <Avatar size={'lg'} defaultColor={'bg-neutral-1'}>
+        <Avatar size={'lg'} defaultColor={'bg-neutral-100'}>
           <Icon
             key={adsAccount.id}
             icon={adsAccount.platform.imgSrc}

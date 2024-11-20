@@ -93,8 +93,8 @@ export const ContentItemShareButton: React.FC<ShareReportButtonProps> = ({ id, .
   return (
     <Dropdown
       size={'md'}
-      color={published ? 'secondary' : 'secondary'}
-      weight={published ? 'outline' : 'outline'}
+      color={published ? 'primary' : 'neutral'}
+      weight={'ghost'}
       width={'400px'}
       placement={'bottom end'}
       label={published ? 'Published' : 'Unpublished'}
@@ -102,7 +102,7 @@ export const ContentItemShareButton: React.FC<ShareReportButtonProps> = ({ id, .
         <div
           className={classNames(
             'w-3 h-3 my-0.5 rounded-full',
-            published ? 'bg-accent-7' : 'bg-gray-400'
+            published ? 'bg-constructive-600' : 'bg-gray-400'
           )}
         />
       }
@@ -122,17 +122,20 @@ export const ContentItemShareButton: React.FC<ShareReportButtonProps> = ({ id, .
             }
       }
       {...rest}
-      buttonProps={{ ...(rest.buttonProps || {}), 'data-userflow-id': 'share-report' }}
+      buttonProps={{
+        ...(rest.buttonProps || {}),
+        'data-userflow-id': 'share-report'
+      }}
     >
       {!published && (
         <div className='p-4 flex flex-col justify-start items-start'>
-          <h4 className={'font-semibold'}>Share to web</h4>
+          <h4 className={'font-medium'}>Share to web</h4>
           <span className='text-xs mt-2 mb-4'>
             Create a sharable link to your {textType}. Only those with the link can access it — no
             login required.
             {isBoard ? (
               <div className={'flex flex-col gap-1 mt-3'}>
-                <span className={'font-semibold'}>Please note:</span>
+                <span className={'font-medium'}>Please note:</span>
                 <span>
                   Nested reports and boards existing at publication will become public, while new
                   elements created afterward will stay private.
@@ -143,7 +146,7 @@ export const ContentItemShareButton: React.FC<ShareReportButtonProps> = ({ id, .
           <Button
             onClick={() => handleMenuClick(ShareActions.PUBLISH)}
             size='md'
-            color='secondary'
+            color='primary'
             isLoading={publishReport.isPending}
             className='ml-auto'
           >
@@ -153,13 +156,13 @@ export const ContentItemShareButton: React.FC<ShareReportButtonProps> = ({ id, .
       )}
       {published && (
         <div className='p-4 flex flex-col justify-start items-start'>
-          <h4 className={'font-semibold'}>This {textType} is live</h4>
+          <h4 className={'font-medium'}>This {textType} is live</h4>
           <span className='text-xs mt-2 mb-4'>
             Anyone with the link can view this {textType}, no login needed. Any updates made will be
             instantly reflected in the live version.
             {isBoard ? (
               <div className={'flex flex-col gap-1 mt-3'}>
-                <span className={'font-semibold'}>Please note:</span>
+                <span className={'font-medium'}>Please note:</span>
                 <span>
                   Nested reports and boards existing at publication will become public, while new
                   elements created afterward will stay private.

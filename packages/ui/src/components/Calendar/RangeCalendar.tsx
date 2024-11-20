@@ -27,8 +27,8 @@ function CalendarButton(props: CalendarButtonProps) {
       {...mergeProps(buttonProps, focusProps)}
       ref={ref}
       className={`p-1.5 rounded-full ${props.isDisabled ? 'text-gray-400' : ''} ${
-        !props.isDisabled ? 'hover:bg-violet-100 active:bg-violet-200' : ''
-      } outline-none ${isFocusVisible ? 'ring-2 ring-offset-2 ring-purple-600' : ''}`}
+        !props.isDisabled ? 'hover:bg-secondary-300 active:bg-secondary-400' : ''
+      } outline-none ${isFocusVisible ? 'ring-2 ring-offset-2 ring-primary-600' : ''}`}
     >
       {props.children}
     </button>
@@ -53,7 +53,7 @@ export function RangeCalendar(props) {
   return (
     <div {...calendarProps} ref={ref} className='inline-block'>
       <div className='flex items-center'>
-        <span className='flex-1 text-gray-750 text-xs font-semibold ml-3 uppercase tracking-wider'>
+        <span className='flex-1 text-gray-750 text-xs font-medium ml-3 uppercase tracking-wider'>
           {title}
         </span>
         <CalendarButton {...prevButtonProps}>
@@ -77,7 +77,7 @@ function CalendarGrid({ state, ...props }) {
 
   return (
     <table {...gridProps} cellPadding='0' className='flex-1'>
-      <thead {...headerProps} className='text-gray-400 text-xs font-semibold'>
+      <thead {...headerProps} className='text-gray-400 text-xs font-medium'>
         <tr>
           {weekDays.map((day, index) => (
             <th className='text-center h-9 w-9 font-normal' key={index}>
@@ -143,7 +143,7 @@ function CalendarCell({ state, date }) {
         hidden={isOutsideVisibleRange}
         className={`w-9 h-9 text-sm outline-none group ${isRoundedLeft ? 'rounded-l-full' : ''} ${
           isRoundedRight ? 'rounded-r-full' : ''
-        } ${isSelected ? (isInvalid ? 'bg-red-300' : 'bg-gray-200') : ''} ${
+        } ${isSelected ? (isInvalid ? 'bg-destructive-600' : 'bg-secondary-200') : ''} ${
           isDisabled ? 'disabled' : ''
         }`}
       >
@@ -152,24 +152,24 @@ function CalendarCell({ state, date }) {
             isDisabled && !isInvalid ? 'text-gray-400' : ''
           } ${
             // Focus ring, visible while the cell has keyboard focus.
-            isFocusVisible ? 'ring-2 group-focus:z-2 ring-primary-4 ring-offset-2' : ''
+            isFocusVisible ? 'ring-2 group-focus:z-2 ring-primary-400 ring-offset-2' : ''
           } ${
             // Darker selection background for the start and end.
             isSelectionStart || isSelectionEnd
               ? isInvalid
                 ? 'bg-red-600 text-white hover:bg-red-700'
-                : 'bg-black/80 text-white hover:bg-black/90'
+                : 'bg-primary-900 text-white hover:bg-primary-800'
               : ''
           } ${
             // Hover state for cells in the middle of the range.
             isSelected && !isDisabled && !(isSelectionStart || isSelectionEnd)
               ? isInvalid
                 ? 'hover:bg-red-400'
-                : 'hover:bg-black/5'
+                : 'hover:bg-secondary-300'
               : ''
           } ${
             // Hover state for non-selected cells.
-            !isSelected && !isDisabled ? 'hover:bg-black/5' : ''
+            !isSelected && !isDisabled ? 'hover:bg-secondary-300' : ''
           } cursor-default`}
         >
           {formattedDate}

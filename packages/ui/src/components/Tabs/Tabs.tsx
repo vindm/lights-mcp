@@ -75,11 +75,11 @@ const tabProps = tv({
         'border-transparent cursor-pointer',
         'text-gray-600 dark:text-gray-600',
         'hover:text-gray-700 dark:hover:text-gray-700',
-        'hover:border-primary-2',
+        'hover:border-primary-200',
         'pressed:text-gray-700 dark:pressed:text-gray-700',
         'pressed:bg-white/10 dark:pressed:bg-white/10'
       ),
-      true: 'border-primary-5'
+      true: 'border-primary-500'
     },
     isDisabled: {
       true: 'opacity-50'

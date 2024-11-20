@@ -44,13 +44,13 @@ export default function ConfirmResetPasswordAndSignInForm(props: ConfirmPassword
 
       <FormField label={'Code'} id={'code'}>
         <TextInput
-          color={'neutral'}
+          color={'default'}
           placeholder={'Enter code'}
           id='code'
           {...register('code', { required: true })}
           type='text'
         />
-        <Anchor size={'sm'} onClick={() => resetPassword({ username: props.username })}>
+        <Anchor size={'xs'} onClick={() => resetPassword({ username: props.username })}>
           Request new code
         </Anchor>
       </FormField>
@@ -58,7 +58,7 @@ export default function ConfirmResetPasswordAndSignInForm(props: ConfirmPassword
       <FormField label={'New password'} id={'password'}>
         <TextInput
           id='password'
-          color={'neutral'}
+          color={'default'}
           placeholder={'Enter new password'}
           {...register('password', { required: true })}
           type='password'
@@ -67,7 +67,7 @@ export default function ConfirmResetPasswordAndSignInForm(props: ConfirmPassword
 
       {errors.root?.apiError && <Alert>{errors?.root?.apiError?.message?.toString()}</Alert>}
 
-      <SubmitButton isLoading={isSubmitting}>
+      <SubmitButton isLoading={isSubmitting} rounded>
         {isSubmitting ? 'Submitting...' : 'Set new password'}
       </SubmitButton>
     </form>

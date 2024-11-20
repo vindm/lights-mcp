@@ -28,11 +28,12 @@ export const MeasurementSelectionCheckbox: React.FC<
   const isNotAllowed = !selected && selectedColumns.length >= selectionLimit;
   const isDisabled = props.isDisabled || isNotAllowed;
 
-  const measurementColor = selected ? rest.color : 'primary-5';
+  const measurementColor = selected ? rest.color : 'primary-500';
 
   return (
     <Skeleton active={isLoading}>
       <ColoredCheckbox
+        // @ts-expect-error TODO: fix type issue on MetricCardProps and tip spread
         tip={typeof tip === 'string' ? tip : <MetricCard {...tip} />}
         tipProps={tipProps}
         {...rest}

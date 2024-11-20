@@ -5,13 +5,13 @@ import Link from 'next/link';
 import React, { useMemo } from 'react';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
-import { findParentPath } from '#/packages/content-item/utils/orderContentItems';
 import { contentItemName, isFolderContentItem } from '#/packages/content-item/utils/type';
 import { PUBLIC_CONTENT_SOURCE } from '#/packages/content-item/utils/utm';
 import { Breadcrumb, BreadcrumbProps, Breadcrumbs, Dropdown, DropdownMenu } from '#/packages/ui';
 import { SuperAdsIcon } from '#/packages/ui/src/icons/SuperAdsIcon';
 import { Logo } from '#/src/components/Page/Logo/Logo';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { findParentPath } from '../utils';
 
 type ContentItemBreadcrumbType = Pick<ContentItem, 'id' | 'name' | 'isFolder' | 'type'>;
 
@@ -146,9 +146,9 @@ export const ContentItemPublicBreadcrumbs: React.FC<{
         href={workspace ? `/` : `https://superads.ai?utm_from=${PUBLIC_CONTENT_SOURCE}`}
         target={workspace ? '_self' : '_blank'}
       >
-        <div className={'flex items-center gap-x-1'}>
-          <SuperAdsIcon size={'md'} />
-          <span>SuperAds</span>
+        <div className={'flex items-center gap-x-1.5'}>
+          <SuperAdsIcon size={'md'} className='mb-0.5' withBg />
+          <span>Superads</span>
         </div>
       </Breadcrumb>
       {parentContentItem && parentContentItem.publicKey ? (

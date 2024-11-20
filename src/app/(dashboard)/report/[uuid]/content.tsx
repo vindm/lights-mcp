@@ -36,7 +36,7 @@ export function DashboardReport(props: PageProps) {
 
   useEffect(() => {
     if (report) {
-      document.title = [report?.name || 'Untitled report', 'SuperAds'].filter(Boolean).join(' | ');
+      document.title = [report?.name || 'Untitled report', 'Superads'].filter(Boolean).join(' | ');
     }
   }, [report]);
 

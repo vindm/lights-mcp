@@ -26,8 +26,8 @@ interface ChatWithDataWidgetProps {
   reportId: string;
 }
 
-export const bgClass = 'bg-primary-50';
-export const borderClass = 'border-primary-1';
+export const bgClass = 'bg-neutral-50';
+export const borderClass = 'border-neutral-100';
 
 export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
   const { model } = useChatWithDataContext();

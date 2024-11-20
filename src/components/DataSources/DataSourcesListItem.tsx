@@ -59,7 +59,7 @@ export const DataSourcesListItem: React.FC<{
         </Skeleton>
         <div className={'flex flex-col flex-1 gap-1 items-start w-full truncate'}>
           <Skeleton active={!adAccount}>
-            <span className={'text-sm font-semibold truncate w-full'}>
+            <span className={'text-sm font-medium truncate w-full'}>
               {adAccount?.adsAccountName || 'Ad account name by company'}
             </span>
           </Skeleton>

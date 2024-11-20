@@ -61,11 +61,11 @@ export const useDnd = ({ openedFolders }: { openedFolders: Record<string, boolea
         : null;
 
       return (
-        <div className='bg-neutral-2 p-2 text-xs tracking-wide flex gap-2 items-center min-w-36 rounded-md'>
+        <div className='bg-neutral-200 p-2 text-xs tracking-wide flex gap-2 items-center min-w-36 rounded-md'>
           {Icon && <Icon />}
 
           {childrenLength && (
-            <div className='bg-neutral-4 rounded-md p-1 font-medium text-xs w-6 h-6 items-center justify-center text-center flex'>
+            <div className='bg-neutral-400 rounded-md p-1 font-medium text-xs w-6 h-6 items-center justify-center text-center flex'>
               {childrenLength}
             </div>
           )}

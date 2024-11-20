@@ -45,6 +45,7 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
     placeholder = 'Search metric...',
     onAction,
     onSelectionChange,
+    buttonProps,
     ...rest
   } = props;
 
@@ -111,17 +112,21 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
     <Dropdown
       size={'sm'}
       type={'menu'}
-      color={'tertiary'}
+      color={'white'}
+      weight='outline'
       width={'350px'}
       buttonProps={{
         flex: true,
-        toggleIconProps: display === 'edit' ? { className: 'w-3 h-3 mr-0 ml-2' } : {}
+        toggleIconProps: display === 'edit' ? { className: 'w-3 h-3 mr-0 ml-2' } : {},
+        className: !open ? 'bg-white' : '',
+        isActive: open,
+        ...buttonProps
       }}
       onOpenChange={(isOpen) => {
         onFilterChange('');
         setOpen(isOpen);
       }}
-      ToggleIcon={icon}
+      icon={icon}
       label={display == 'edit' ? 'Change metrics' : 'Add metric'}
       {...rest}
     >

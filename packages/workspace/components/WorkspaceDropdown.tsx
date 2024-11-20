@@ -62,7 +62,10 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
               id: 'create-workspace',
               icon: <PlusIcon className='h-4 w-4 text-gray-400 group-hover:text-gray-500' />,
               label: 'Create workspace',
-              onClick: () => setCreateWorkspaceModalOpen(true)
+              onClick: () => setCreateWorkspaceModalOpen(true),
+              buttonProps: {
+                className: 'font-normal'
+              }
             },
             {
               id: 'sign-out',
@@ -72,6 +75,9 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
               label: 'Sign out',
               onClick: () => {
                 navigate.push('/logout');
+              },
+              buttonProps: {
+                className: 'font-normal'
               }
             }
           ]
@@ -93,9 +99,11 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
             className: classNames('gap-2 py-1.5 px-1.5 pl-2.5', props.buttonClassName)
           }}
           type={'menu'}
-          color={'tertiary'}
+          color={'secondary'}
+          weight={'ghost'}
           width={`${sidebarWidth - 24}px`}
           wFull
+          withChevron
           icon={
             <AvatarInitials
               size={'sm'}
@@ -104,17 +112,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
               picture={workspace?.logo}
             />
           }
-          label={
-            <div className={classNames('flex w-full items-center gap-2 truncate', props.className)}>
-              <span className={'truncate'}>{workspace?.name || 'Select Workspace'}</span>
-              <ChevronDownIcon
-                className={classNames(
-                  'w-4 h-4 text-gray-500 transition-all',
-                  open && 'text-white rotate-180'
-                )}
-              />
-            </div>
-          }
+          label={<span className={'truncate'}>{workspace?.name || 'Select Workspace'}</span>}
           open={open}
           onOpenChange={setOpen}
           iconProps={{ className: 'rounded-sm' }}

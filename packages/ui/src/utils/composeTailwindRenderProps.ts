@@ -3,7 +3,7 @@ import { tv } from 'tailwind-variants';
 import { classNames } from './classNames';
 
 export const focusRing = tv({
-  base: 'outline outline-primary-5 dark:outline-primary-5 forced-colors:outline-[Highlight] outline-offset-2',
+  base: 'outline outline-primary-500 dark:outline-primary-500 forced-colors:outline-[Highlight] outline-offset-2',
   variants: {
     isFocusVisible: {
       false: 'outline-0',

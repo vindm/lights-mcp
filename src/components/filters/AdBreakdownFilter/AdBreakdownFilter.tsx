@@ -36,7 +36,8 @@ export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = (props) => {
     <div className={'relative w-fit'}>
       <Dropdown
         size={'sm'}
-        color={'tertiary'}
+        color={'white'}
+        weight={'outline'}
         withChevron={false}
         open={isOpen}
         placement={'bottom'}
@@ -47,9 +48,7 @@ export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = (props) => {
           }
         }}
         tip={appliedFilters === 0 ? null : <FilterTip>{selectedLabel}</FilterTip>}
-        ToggleIcon={appliedFilters == 0 ? PlusIcon : undefined}
-        icon={appliedFilters > 0 ? FunnelIcon : null}
-        iconProps={{ className: 'text-gray-400' }}
+        icon={appliedFilters > 0 ? FunnelIcon : appliedFilters == 0 ? PlusIcon : undefined}
         label={
           appliedFilters === 0 ? 'Add filter' : <span className={'truncate'}>{selectedLabel}</span>
         }
@@ -94,7 +93,7 @@ export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = (props) => {
 const FilterTip: React.FC<{ children: React.ReactNode }> = (props) => {
   return (
     <div className={'flex flex-col gap-y-1 max-w-full'}>
-      <span className={'text-white text-sm font-semibold'}>Filter by</span>
+      <span className={'text-white text-sm font-medium'}>Filter by</span>
       <Formula>{props.children}</Formula>
     </div>
   );

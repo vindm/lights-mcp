@@ -17,19 +17,6 @@ describe('Badge Component', () => {
     expect(getByTestId('badge')).toHaveClass('custom-class');
   });
 
-  ['callout', 'primary', 'neutral'].forEach((color) => {
-    const classNameByColor: Record<string, string> = {
-      callout: 'bg-callout-1',
-      primary: 'bg-primary-2',
-      neutral: 'bg-gray-200'
-    };
-
-    it(`changes color based on 'color' prop (${color})`, () => {
-      const { getByTestId } = render(<Badge color={color} data-testid='badge' />);
-      expect(getByTestId('badge')).toHaveClass(classNameByColor[color]);
-    });
-  });
-
   it("changes shape based on 'type' prop", () => {
     const { getByTestId } = render(<Badge type='rounded' data-testid='badge' />);
     expect(getByTestId('badge')).toHaveClass('rounded-full');

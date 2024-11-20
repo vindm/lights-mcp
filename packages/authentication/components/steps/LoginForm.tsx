@@ -52,53 +52,6 @@ export function LoginForm(props: LoginFormProps) {
 
   return (
     <>
-      <form
-        data-source={props.source}
-        className='flex flex-col gap-y-4 mt-12'
-        onSubmit={handleSubmit(onSubmit)}
-      >
-        <FormField id={'email'}>
-          <TextInput
-            id='email'
-            type='email'
-            color={'neutral'}
-            {...register('email', { required: true })}
-            autoComplete='email'
-            placeholder={'Email'}
-            required
-          />
-        </FormField>
-
-        <FormField id={'password'}>
-          <TextInput
-            id='password'
-            type='password'
-            color={'neutral'}
-            autoComplete={'current-password'}
-            placeholder={'Password'}
-            {...register('password', {
-              required: true,
-              minLength: 8
-            })}
-          />
-          <NavAnchor size={'sm'} href='/forgot-password'>
-            Forgot password?
-          </NavAnchor>
-        </FormField>
-
-        {errors?.root?.apiError ? (
-          <Alert>{errors?.root?.apiError?.message?.toString()}</Alert>
-        ) : null}
-
-        <div className={'mt-1'}>
-          <SubmitButton isLoading={isSubmitting} id={'signin-btn'}>
-            {isSubmitting ? 'Signing in...' : 'Sign in'}
-          </SubmitButton>
-        </div>
-      </form>
-
-      <Separator />
-
       <div className={'space-y-4'}>
         <GoogleButton
           onClick={() => {
@@ -114,6 +67,7 @@ export function LoginForm(props: LoginFormProps) {
               })
             });
           }}
+          className='rounded-full'
         />
         <FacebookButton
           onClick={() => {
@@ -129,8 +83,58 @@ export function LoginForm(props: LoginFormProps) {
               })
             });
           }}
+          className='rounded-full'
         />
       </div>
+
+      <Separator noLine />
+
+      <form
+        data-source={props.source}
+        className='flex flex-col gap-y-4 '
+        onSubmit={handleSubmit(onSubmit)}
+      >
+        <FormField id={'email'} label={'Email'}>
+          <TextInput
+            id='email'
+            type='email'
+            color={'default'}
+            {...register('email', { required: true })}
+            autoComplete='email'
+            placeholder={'Enter your email address'}
+            required
+          />
+        </FormField>
+
+        <FormField id={'password'} label={'Password'}>
+          <TextInput
+            id='password'
+            type='password'
+            color={'default'}
+            autoComplete={'current-password'}
+            placeholder={'Enter your password'}
+            {...register('password', {
+              required: true,
+              minLength: 8
+            })}
+          />
+          <div className='flex justify-center'>
+            <NavAnchor size={'xs'} href='/forgot-password'>
+              Forgot password?
+            </NavAnchor>
+          </div>
+        </FormField>
+
+        {errors?.root?.apiError ? (
+          <Alert>{errors?.root?.apiError?.message?.toString()}</Alert>
+        ) : null}
+
+        <div className={'mt-1'}>
+          <SubmitButton isLoading={isSubmitting} id={'signin-btn'} rounded>
+            {isSubmitting ? 'Logging in...' : 'Log in'}
+          </SubmitButton>
+        </div>
+      </form>
 
       {props.bottom}
     </>

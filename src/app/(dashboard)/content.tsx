@@ -58,8 +58,7 @@ const QuickActions = (props) => {
         <NewReportActionButton
           icon={PlusIcon}
           isDisabled={isLoading || !hasAccounts}
-          // color={'primary'}
-          iconColor={'primary-5'}
+          iconColor={'primary-800'}
           tip={
             isLoading || !hasAccounts
               ? {
@@ -68,7 +67,7 @@ const QuickActions = (props) => {
                 }
               : null
           }
-          iconProps={{ className: 'w-5 h-5 m-1.5' }}
+          iconProps={{ className: 'w-5 h-5 m-2' }}
           label={'Create new board'}
           message={'Build reports and grab insights into your creative performance'}
           data-userflow-id={'new-report-button'}
@@ -79,7 +78,7 @@ const QuickActions = (props) => {
           label={'Manage team members'}
           message={'Collaborate with your team members and build reports together'}
           icon={UsersIcon}
-          iconColor={'accent-3'}
+          iconColor={'primary-800'}
           component={Link}
           href={'/settings/members'}
           prefetch
@@ -90,8 +89,8 @@ const QuickActions = (props) => {
           label={'Manage ad accounts'}
           message={'Connect your accounts to perform queries in less than a second'}
           icon={SignalIcon}
-          iconColor={'accent-7'}
-          iconProps={{ className: 'w-5 h-5 m-1.5' }}
+          iconColor={'primary-800'}
+          iconProps={{ className: 'w-5 h-5 m-2' }}
           component={Link}
           href={'/settings/datasources'}
           prefetch

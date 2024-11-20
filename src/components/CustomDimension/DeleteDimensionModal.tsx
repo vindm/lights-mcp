@@ -13,7 +13,7 @@ export function DeleteDimensionModal(props: { item: CustomDimension; onClose: ()
       <div className='flex justify-end mt-8 gap-2'>
         <Button
           size='md'
-          color='secondary'
+          color='destructive'
           isLoading={deleteHandler.isPending}
           onClick={() => deleteHandler.mutateAsync(props.item).then(props.onClose)}
         >

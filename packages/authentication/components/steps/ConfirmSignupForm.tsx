@@ -52,7 +52,7 @@ export default function ConfirmSignupForm(props: ConfirmSignupFormProps) {
 
   return (
     <form className='flex flex-col gap-y-4 mt-4' onSubmit={handleSubmit(onSubmit)}>
-      <div className={'flex flex-col gap-y-1'}>
+      <div className={'flex flex-col gap-y-1 text-sm text-gray-900'}>
         <span>
           You just received a code on email: <span className={'font-medium'}>{props.username}</span>
         </span>
@@ -60,7 +60,7 @@ export default function ConfirmSignupForm(props: ConfirmSignupFormProps) {
       </div>
       <FormField id={'code'} errors={[errors.code && 'Required']}>
         <TextInput
-          color={'neutral'}
+          color={'default'}
           id='code'
           placeholder={'Enter code'}
           {...register('code', { required: true })}
@@ -68,13 +68,13 @@ export default function ConfirmSignupForm(props: ConfirmSignupFormProps) {
         />
       </FormField>
       {canResend && (
-        <Anchor size={'sm'} onClick={resendConfirm}>
+        <Anchor size={'xs'} onClick={resendConfirm}>
           Resend code
         </Anchor>
       )}
       {errors.root?.cognitoError && <Alert>{errors?.root?.cognitoError?.message}</Alert>}
       {errors.root?.apiError && <Alert>{errors?.root?.apiError?.message}</Alert>}
-      <SubmitButton isLoading={isSubmitting} id={'confirm-code-btn'}>
+      <SubmitButton isLoading={isSubmitting} id={'confirm-code-btn'} rounded>
         {isSubmitting ? 'Submitting...' : 'Submit'}
       </SubmitButton>
     </form>

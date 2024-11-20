@@ -1,6 +1,7 @@
 import React from 'react';
 import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
 import { Skeleton, classNames, truncateText } from '#/packages/ui';
+import waves2Svg from '#/src/assets/illustrations/waves2.svg';
 
 export const GallerySnippetTextPreview = (props) => {
   const { size, adsAccounts, item, xKey, width, showPlaceholder, openData } = props;
@@ -8,7 +9,7 @@ export const GallerySnippetTextPreview = (props) => {
   return (
     <div
       className={classNames(
-        'bg-gray-50 flex flex-col flex-0 shrink-0 aspect-square items-center justify-center  border border-gray-100 rounded-t',
+        'relative bg-neutral-10 flex flex-col flex-0 shrink-0 aspect-square items-center justify-center  border border-neutral-100 rounded-t',
         openData ? 'cursor-pointer' : '',
         size === 'xs' ? 'p-1' : 'p-4'
       )}
@@ -17,9 +18,25 @@ export const GallerySnippetTextPreview = (props) => {
       }}
       onClick={openData ? () => openData?.(item) : undefined}
     >
+      <div
+        className={classNames(
+          `absolute inset-0 max-sm:hidden bg-neutral-50`,
+          showPlaceholder && 'animate-pulse'
+        )}
+        style={{
+          WebkitMaskImage: `url(${waves2Svg.src})`,
+          maskImage: `url(${waves2Svg.src})`,
+          WebkitMaskSize: 'cover',
+          maskSize: 'cover',
+          WebkitMaskPosition: 'center',
+          maskPosition: 'center',
+          WebkitMaskRepeat: 'repeat-y',
+          maskRepeat: 'repeat-y'
+        }}
+      />
       {showPlaceholder ? (
         <div className={'flex flex-col flex-1 gap-1 w-full items-center justify-center'}>
-          <Skeleton
+          {/* <Skeleton
             active={showPlaceholder}
             width={'50%'}
             height={'12px'}
@@ -31,15 +48,18 @@ export const GallerySnippetTextPreview = (props) => {
             width={'75%'}
             height={'12px'}
             className={['xs', 'sm'].includes(size) ? 'my-0.5' : ''}
-          />
+          /> */}
         </div>
       ) : (
         <p
-          className={classNames('font-medium text-gray-900 text-center break-words max-w-full', {
-            'text-[8px] leading-[10px] text-gray-800': size === 'xs',
-            'text-xs': size === 'sm',
-            'text-sm': size === 'md'
-          })}
+          className={classNames(
+            'font-medium text-gray-900 text-center break-words max-w-full relative z-10',
+            {
+              'text-[8px] leading-[10px] text-gray-800': size === 'xs',
+              'text-xs': size === 'sm',
+              'text-sm': size === 'md'
+            }
+          )}
         >
           {showPlaceholder
             ? 'placeholder'

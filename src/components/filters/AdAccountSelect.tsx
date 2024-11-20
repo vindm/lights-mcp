@@ -219,7 +219,8 @@ export const AdAccountSelect = React.forwardRef<
     <Dropdown
       size={'sm'}
       type={'menu'}
-      color={'tertiary'}
+      color={'white'}
+      weight='outline'
       width={'350px'}
       ref={ref}
       withChevron

@@ -19,7 +19,7 @@ export const Logo = (props: {
     isDark,
     width,
     linkProps,
-    disableBy,
+    disableBy = true,
     withLink = Boolean(linkProps),
     withBeta = true,
     className,

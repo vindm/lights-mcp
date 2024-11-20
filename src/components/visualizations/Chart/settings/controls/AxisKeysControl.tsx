@@ -67,7 +67,6 @@ export const AxisKeysControl: React.FC<{
       wFull
       multiple
       color={'neutral'}
-      buttonProps={{ noBorder: true }}
       tip={{
         place: 'left',
         positionStrategy: 'fixed',

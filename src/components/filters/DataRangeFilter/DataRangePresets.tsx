@@ -37,9 +37,8 @@ export const DataRangePresets: React.FC<{
           <Button
             key={timeRangeType}
             size={'xs'}
-            color='neutral'
+            color='white'
             noBorder={timeRangeType === value}
-            className={timeRangeType === value ? 'bg-gray-200 text-black' : 'bg-gray-50'}
             isActive={timeRangeType === value}
             isStatic={timeRangeType === value}
             onClick={() => onChange(timeRangeType)}

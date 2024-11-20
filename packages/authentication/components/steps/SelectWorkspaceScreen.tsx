@@ -31,6 +31,7 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
         ...(pendingData?.map((invite) => ({
           id: invite.workspace.id,
           buttonProps: { className: 'px-2 py-2.5' },
+
           label: (
             <div
               className={
@@ -42,11 +43,11 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
                 <div className={'flex flex-col min-w-24 justify-start gap-2'}>
                   <div
                     className={
-                      'flex shrink-0 italic text-xs text-callout-8 font-semibold items-center justify-start gap-1.5'
+                      'flex shrink-0 italic text-xs text-callout-800 font-medium items-center justify-start gap-1.5'
                     }
                   >
-                    <span className={'truncate font-medium text-xs text-callout-8 italic'}>
-                      Invite from <span className={'font-semibold'}>{invite?.fromName}</span>
+                    <span className={'truncate font-medium text-xs text-callout-800 italic'}>
+                      Invite from <span className={'font-medium'}>{invite?.fromName}</span>
                     </span>
                   </div>
                 </div>

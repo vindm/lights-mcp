@@ -56,7 +56,7 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
         disabled={disabled}
         {...rest}
         className={classNames(
-          'w-full appearance-none focus:outline-[0] focus:ring-1 focus:ring-inset focus:ring-primary-5 transition-all ease-in-out duration-150',
+          'w-full appearance-none focus:outline-[0] focus:ring-1 focus:ring-inset focus:ring-primary-500 focus:border-primary-500 transition-all ease-in-out duration-150',
           {
             rounded: !side,
             'rounded-l': side === 'left',
@@ -68,7 +68,7 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
           { 'pr-6': withClose && (size === 'small' || size === 'xs') },
           { 'pl-8': Icon && (size === 'small' || size === 'xs') },
           {
-            'bg-neutral-3 hover:bg-neutral-4 focus:bg-neutral-3 border border-neutral-3 dark:bg-gray-100 dark:border-gray-100 text-gray-750 placeholder:text-gray-600':
+            'bg-neutral-300 hover:bg-neutral-400 focus:bg-neutral-300 border border-neutral-300 dark:bg-gray-100 dark:border-gray-100 text-gray-750 placeholder:text-gray-600':
               color === 'neutral'
           },
           {
@@ -76,7 +76,7 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
               color === 'gray'
           },
           {
-            'border border-neutral-3 hover:border-neutral-4 text-gray-750 placeholder:text-gray-500':
+            'border border-neutral-300 hover:border-neutral-400 text-gray-750 placeholder:text-gray-500':
               color === 'default'
           },
           {

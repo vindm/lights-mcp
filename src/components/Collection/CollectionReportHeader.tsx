@@ -26,7 +26,7 @@ export const CollectionReportHeader: React.FC<{
   return (
     <div
       className={
-        'relative group/header flex items-center justify-between gap-4 bg-gray-50 border-b border-gray-100 hover:bg-gray-100 py-2.5 pl-4 pr-2 transition-all rounded-t'
+        'relative group/header flex items-center justify-between gap-4 bg-neutral-50 border-b border-dark-100 hover:bg-dark-100 py-2.5 pl-4 pr-2 transition-all rounded-t'
       }
       style={{ height: `${collectionReportHeaderSize}px` }}
     >
@@ -41,7 +41,7 @@ export const CollectionReportHeader: React.FC<{
           }}
           href={publicMode ? `/${data?.publicKey}?pid=${boardId}` : `/report/${data?.id}`}
         >
-          <h3 className={'text-sm font-semibold truncate'}>{contentItemName(data)}</h3>
+          <h3 className={'text-sm font-medium truncate'}>{contentItemName(data)}</h3>
           <span className={'absolute inset-0'} />
         </Link>
         <ReportDescription model={model} report={data} className={'flex items-center gap-1.5'} />

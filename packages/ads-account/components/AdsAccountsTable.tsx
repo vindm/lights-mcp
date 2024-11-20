@@ -114,7 +114,7 @@ export const AdsAccountsTable: React.FC<AdsAccountsTableProps> = ({
               <div
                 key={adAccount.accountId}
                 className={
-                  'flex items-center gap-x-4 p-2 my-px hover:bg-neutral-3 rounded cursor-pointer select-none'
+                  'flex items-center gap-x-4 p-2 my-px hover:bg-neutral-300 rounded cursor-pointer select-none'
                 }
                 data-ad-account-name={adAccount.name}
                 onClick={() => handleCheckboxChange(index, !selected[index])}
@@ -158,7 +158,7 @@ export const AdsAccountsTable: React.FC<AdsAccountsTableProps> = ({
         </div>
         <Button
           type='button'
-          color='secondary'
+          color='primary'
           isDisabled={!selected.length}
           onClick={handleSubmit}
           isLoading={isSubmitting}

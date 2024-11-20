@@ -13,7 +13,7 @@ export const WorkspaceInfo = (props) => {
       </Skeleton>
       <div className={'flex flex-col gap-y-0.5 truncate items-start'}>
         <Skeleton active={isLoading}>
-          <span className={'font-semibold truncate max-w-full text-sm'}>
+          <span className={'font-medium truncate max-w-full text-sm'}>
             {name || 'placeholder placeholder'}
           </span>
         </Skeleton>

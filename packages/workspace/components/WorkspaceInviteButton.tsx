@@ -12,8 +12,7 @@ export const WorkspaceInviteButton = (props) => {
     <div className={'flex items-center'}>
       <Button
         data-test-id={'accept-invite-btn'}
-        color={'secondary'}
-        weight={'outline'}
+        color={'primary'}
         isLoading={acceptInvite.isPending}
         onClick={async () => {
           await acceptInvite.mutateAsync(invite.id);

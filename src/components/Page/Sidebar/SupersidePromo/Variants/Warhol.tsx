@@ -5,7 +5,7 @@ export const Warhol: React.FC = () => {
   return (
     <>
       <SupersideFullLogo className='w-32 mb-5' />
-      <h1 className={'text-3xl mb-8 font-semibold'}>
+      <h1 className={'text-3xl mb-8 font-medium'}>
         Supercharge your ads with creative that performs
       </h1>
       <p>

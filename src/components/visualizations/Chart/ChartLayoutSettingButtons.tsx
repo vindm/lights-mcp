@@ -20,7 +20,7 @@ export const ChartLayoutSettingButtons: React.FC<{
         <Skeleton active={!selectedChartType}>
           <Button
             size={'sm'}
-            color={'secondary'}
+            color={'white'}
             weight={view === 'settings' ? 'solid' : 'outline'}
             isActive={view === 'settings'}
             icon={AdjustmentsHorizontalIcon}
@@ -28,18 +28,20 @@ export const ChartLayoutSettingButtons: React.FC<{
             onClick={() =>
               setView((prev) => (prev === SideScreen.SETTINGS ? null : SideScreen.SETTINGS))
             }
+            className={view !== 'settings' ? 'bg-white' : ''}
           />
         </Skeleton>
       ) : null}
       <Skeleton active={!selectedChartType}>
         <Button
           size={'sm'}
-          color={'secondary'}
+          color={'white'}
           weight={view === 'chart' ? 'solid' : 'outline'}
           isActive={view === 'chart'}
           tip={'Chart style'}
           icon={selectedChartType && VIEWS_DECL[selectedChartType]?.Icon}
           onClick={() => setView((prev) => (prev === SideScreen.CHART ? null : SideScreen.CHART))}
+          className={view !== 'chart' ? 'bg-white' : ''}
         >
           {selectedChartType ? VIEWS_DECL[selectedChartType]?.title : 'placeholder'}
 

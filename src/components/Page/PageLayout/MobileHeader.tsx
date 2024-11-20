@@ -15,7 +15,7 @@ export const MobileHeader = (props) => {
         'lg:hidden sticky z-40 transition-all',
         scrollDirection === 'down' ? '-top-24' : 'top-0',
         'flex h-12 mb-1 px-2 gap-x-4 shrink-0 items-center',
-        'bg-neutral-1'
+        'bg-neutral-50'
       )}
     >
       <div className='relative flex flex-1 w-fit'>

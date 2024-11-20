@@ -72,7 +72,7 @@ export const LineChartLabels: React.FC<
             yMax={height}
             opacity={label && yFocused ? 1 : 0}
             className={classNames(
-              xFocused ? 'font-semibold' : '',
+              xFocused ? 'font-medium' : '',
               xFocused ? 'delay-0' : !yFocused ? 'delay-50' : 'delay-500',
               !(label && yFocused) && side === 'bottom' ? '-translate-y-1' : ''
             )}
@@ -113,7 +113,7 @@ const Circle: React.FC<{
         cx={x}
         cy={y}
         className={classNames(
-          `fill-primary-5 stroke-black/50 transition-all duration-300`,
+          `fill-primary-500 stroke-black/50 transition-all duration-300`,
           xFocused ? 'delay-0' : !yFocused ? 'delay-50' : 'delay-300'
         )}
         r={yFocused && xFocused ? 3 : 0}

@@ -1,8 +1,8 @@
 <img height="36" src="./public/logo.svg" />
 
-# SuperAds Front
+# Superads Front
 
-Welcome to SuperAds Front, the front-end repository for the Superads project.
+Welcome to Superads Front, the front-end repository for the Superads project.
 
 ## Getting Started
 
@@ -78,4 +78,4 @@ $ yarn storybook
 
 To view production Storybook, [go here](https://ui.superads.ai)
 
-Now you're all set to contribute to SuperAds Front! 🚀
+Now you're all set to contribute to Superads Front! 🚀

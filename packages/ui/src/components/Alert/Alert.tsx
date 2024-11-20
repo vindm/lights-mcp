@@ -109,12 +109,12 @@ const alertOuter = tv({
     {
       color: 'callout',
       weight: 'outline',
-      className: 'bg-none border border-callout-2'
+      className: 'bg-none border border-callout-200'
     },
     {
       color: 'callout',
       weight: 'solid',
-      className: 'bg-callout-1 border border-callout-2'
+      className: 'bg-[#F4EED5] border-[#F4EED5]'
     }
   ],
   defaultVariants: {
@@ -160,7 +160,7 @@ const alertSymbol = tv({
   base: 'shrink-0',
   variants: {
     color: {
-      callout: 'text-callout-8',
+      callout: 'text-callout-800',
       neutral: 'text-gray-500'
     },
     size: {

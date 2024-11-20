@@ -17,7 +17,7 @@ export const ChatEmpty = (props: {
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
         >
-          <SparklesIcon className={'w-12 h-12 text-primary-2'} />
+          <SparklesIcon className={'w-12 h-12 text-neutral-300'} />
           <h2 className={'text-center text-[16px] font-medium text-gray-500'}>
             Chat with your data and ask for more insights
           </h2>

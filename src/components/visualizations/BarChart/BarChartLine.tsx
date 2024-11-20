@@ -17,7 +17,7 @@ export const BarChartLine = React.memo(
         x1={0}
         x2={width}
         pointerEvents={'none'}
-        className={'stroke-primary-5/50 pointer-events-none'}
+        className={'stroke-primary-500/50 pointer-events-none'}
         strokeDasharray={'4,4'}
         transition={{
           duration: 0.5,

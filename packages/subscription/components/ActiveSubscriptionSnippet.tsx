@@ -195,7 +195,7 @@ export const ActiveSubscriptionSnippet = () => {
                 target={'_blank'}
                 weight={'solid'}
                 size={'xl'}
-                color={'secondary'}
+                color={'primary'}
                 wFull
                 data-testid={'manage-payment-method'}
                 className='justify-center'

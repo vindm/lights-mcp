@@ -13,10 +13,10 @@ export const DataSourceSyncing: React.FC<{
   return (
     <>
       <div data-tooltip-id={id} className='w-full flex gap-3 items-center justify-start'>
-        <ArrowPathIcon className={'w-4 h-4 text-gray-800 ml-0.5 animate-spin'} />
+        <ArrowPathIcon className={'w-4 h-4 text-dark-950 ml-0.5 animate-spin'} />
 
         <Skeleton active={!importResult}>
-          <span className='text-xs font-medium'>Syncing</span>
+          <span className='text-xs font-normal text-dark-950'>Syncing</span>
         </Skeleton>
         <Skeleton className='flex-1' active={!importResult}>
           <Progressbar className='flex-1' percentage={percentage} />

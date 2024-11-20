@@ -1,10 +1,11 @@
 import React from 'react';
-import { UseDateRangeProps, useDateRange } from '#/packages/ui';
+import { UseDateRangeProps, classNames, useDateRange } from '#/packages/ui';
 import { TIME_RANGE_LABELS } from '#/src/components/filters/DataRangeFilter/consts';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 
 export const DateRangeLabel: React.FC<
   UseDateRangeProps & {
+    isActive: boolean;
     timeRangeType: TIME_RANGE_TYPE;
   }
 > = (props) => {
@@ -19,7 +20,11 @@ export const DateRangeLabel: React.FC<
 
   return label ? (
     <div className={'flex items-center truncate gap-x-1'}>
-      {timeRangeLabel ? <span className={'text-gray-500'}>{timeRangeLabel}:</span> : null}
+      {timeRangeLabel ? (
+        <span className={classNames('text-gray-200', !props.isActive && 'text-gray-500')}>
+          {timeRangeLabel}:
+        </span>
+      ) : null}
       <span>{label}</span>
     </div>
   ) : null;

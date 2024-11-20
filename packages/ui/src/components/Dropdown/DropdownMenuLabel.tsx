@@ -24,7 +24,7 @@ export const DropdownMenuLabel: React.FC<SelectLabelProps> = React.memo((props) 
       <div className={'flex items-center truncate gap-x-1.5'}>
         <span className={'truncate'}>{selectedProperties?.[0]?.label}</span>
         {selectedProperties.length > 1 ? (
-          <div className={'flex items-center gap-x-px text-xs font-semibold text-gray-500'}>
+          <div className={'flex items-center gap-x-px text-xs font-medium text-gray-500'}>
             <PlusIcon className={'w-2.5 h-2.5'} />
             <span>{selectedProperties.length - 1} more</span>
           </div>
@@ -53,15 +53,14 @@ export const DropdownMenuLabel: React.FC<SelectLabelProps> = React.memo((props) 
           limit={5}
           direction={'ltr'}
           className={'mr-[7px]'}
-          defaultColor={usedIcons.length > 1 ? (open ? 'bg-[#333333]' : 'bg-[#fbf9ef]') : ''}
-          avatarClassName={classNames(
-            'outline-0 rounded-xs transition-all',
+          defaultColor={
             usedIcons.length > 1
               ? open
-                ? 'shadow-[0_0_1px_1px_#333333]'
-                : 'shadow-[0_0_1px_1px_#fbf9ef]'
-              : 'shadow-none'
-          )}
+                ? 'bg-primary-900'
+                : 'group-hover/button:bg-neutral-200 bg-white'
+              : ''
+          }
+          avatarClassName={classNames('outline-0 rounded-xs transition-all shadow-none')}
         >
           {usedIcons
             .slice(0, 5)
@@ -71,7 +70,7 @@ export const DropdownMenuLabel: React.FC<SelectLabelProps> = React.memo((props) 
             ))}
         </AvatarStack>
       ) : null}
-      <DropdownLabel prefix={prefix} label={label} />
+      <DropdownLabel prefix={prefix} label={label} isActive={open} />
     </div>
   );
 });

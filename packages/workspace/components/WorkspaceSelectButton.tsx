@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button } from '#/packages/ui';
+import { Badge, Button } from '#/packages/ui';
 import { Workspace } from '#/packages/workspace/types/Workspace';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 
@@ -18,8 +18,8 @@ export const WorkspaceSelectButton: React.FC<{ workspace?: Workspace }> = (props
       Select
     </Button>
   ) : (
-    <Button color={'primary'} isStatic>
+    <Badge color={'constructive'} className='rounded-full'>
       Active
-    </Button>
+    </Badge>
   );
 };

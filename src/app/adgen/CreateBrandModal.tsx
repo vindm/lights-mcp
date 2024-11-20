@@ -70,7 +70,7 @@ export function CreateBrandModal({
           <FormField label='Lora Link'>
             <TextInput {...register('lora_link')} />
           </FormField>
-          <Button type='submit' size='lg' color='secondary'>
+          <Button type='submit' size='lg' color='primary'>
             {brand ? 'Update' : 'Create'}
           </Button>
           {brand && (

@@ -18,15 +18,20 @@ export function DeleteMemberModal(props) {
   };
 
   return (
-    <Modal show={true} onClose={props.onClose} title={'Delete member'}>
-      <p>
-        Are you sure you want to delete <span className={'font-medium'}> {props.member.email}</span>
-        ?
-      </p>
-
+    <Modal
+      show={true}
+      onClose={props.onClose}
+      title={'Delete member'}
+      subtitle={
+        <p>
+          Are you sure you want to delete{' '}
+          <span className={'font-medium'}> {props.member.email}</span>?
+        </p>
+      }
+    >
       <form onSubmit={handleSubmit(formHandler)}>
         <div className='flex justify-end mt-8 gap-2'>
-          <Button size='md' color='secondary' isLoading={isSubmitting} type='submit'>
+          <Button size='md' color='destructive' isLoading={isSubmitting} type='submit'>
             {isSubmitting ? 'Deleting...' : 'Delete'}
           </Button>
           <Button size='md' color='default' type='button' onClick={props.onClose}>

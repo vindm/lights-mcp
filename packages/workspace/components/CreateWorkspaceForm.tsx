@@ -108,7 +108,7 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
                 }))
               ]}
               size={'xl'}
-              buttonClassName='px-3 py-[10px] font-normal ring-neutral-3'
+              buttonClassName='px-3 py-[10px] font-normal ring-neutral-300'
               {...field}
             />
           )}

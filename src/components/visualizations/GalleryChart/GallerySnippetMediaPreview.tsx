@@ -1,6 +1,7 @@
 import React from 'react';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
-import { Skeleton } from '#/packages/ui';
+import { Skeleton, classNames } from '#/packages/ui';
+import waves2Svg from '#/src/assets/illustrations/waves2.svg';
 import { AssetTypeBadge } from '#/src/components/AdBreakdown/AssetTypeBadge';
 import { Thumbnail } from '#/src/components/Thumbnail';
 import { ChartThumbnail } from '#/src/components/visualizations/Chart/ChartThumbnail';
@@ -15,7 +16,7 @@ export const GallerySnippetMediaPreview = (props) => {
 
   return (
     <div
-      className={'bg-gray-50 relative flex flex-1 flex-grow-0 basis-auto overflow-hidden'}
+      className={'bg-neutral-10 relative flex flex-1 flex-grow-0 basis-auto overflow-hidden'}
       style={
         size === 'md' && !isAccBreakdown
           ? undefined
@@ -24,6 +25,22 @@ export const GallerySnippetMediaPreview = (props) => {
             }
       }
     >
+      <div
+        className={classNames(
+          `absolute inset-0 max-sm:hidden bg-neutral-50`,
+          showPlaceholder && 'animate-pulse'
+        )}
+        style={{
+          WebkitMaskImage: `url(${waves2Svg.src})`,
+          maskImage: `url(${waves2Svg.src})`,
+          WebkitMaskSize: 'cover',
+          maskSize: 'cover',
+          WebkitMaskPosition: 'center',
+          maskPosition: 'center',
+          WebkitMaskRepeat: 'repeat-y',
+          maskRepeat: 'repeat-y'
+        }}
+      />
       <ChartThumbnail
         alt={`${xKey} thumbnail`}
         breakdown={xKey}
@@ -31,7 +48,7 @@ export const GallerySnippetMediaPreview = (props) => {
         src={isAccBreakdown || size === 'xs' ? item.thumbnailUrl : item.largeThumbnailUrl}
         size={'xl'}
         loading={showPlaceholder}
-        className={'rounded-t w-full h-full'}
+        className={'rounded-t w-full h-full z-10'}
         Loader={null}
         fill
         onClick={openMedia ? () => openMedia?.(item) : undefined}

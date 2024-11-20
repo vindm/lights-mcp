@@ -114,7 +114,8 @@ export const Select: React.FC<
       withChevron
       type={'menu'}
       size={'xs'}
-      color={'tertiary'}
+      color={'neutral'}
+      weight='outline'
       className={'!max-h-[55vh] overflow-x-hidden'}
       label={
         typeof label === 'function' ? (

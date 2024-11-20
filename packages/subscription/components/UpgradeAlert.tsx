@@ -21,7 +21,7 @@ export const UpgradeAlert: React.FC = () => {
 
         <NavButton
           to={'/settings/upgrade'}
-          color={'secondary'}
+          color={'primary'}
           weight={'solid'}
           size={'xs'}
           className={'w-fit h-fit my-0 md:mr-0 md:ml-auto'}

@@ -1,5 +1,6 @@
 import type { Meta, StoryFn, StoryObj } from '@storybook/react';
 import React from 'react';
+import { ButtonColor, ButtonWeight } from '../../Button/types';
 import { Dropdown } from '../Dropdown';
 import { DropdownMenu } from '../DropdownMenu';
 import { DropdownMenuSearchField } from '../DropdownMenuSearchField';
@@ -67,4 +68,66 @@ const Template: StoryFn<typeof Dropdown> = (props) => {
 
 export const Default: Story = {
   render: Template
+};
+
+export const AllStates: Story = {
+  parameters: {
+    pseudo: {
+      hover: '[data-state="hovered"] button' // This will apply hover to buttons where the parent has data-state="hovered"
+    }
+  },
+  render: () => {
+    const states = {
+      default: {},
+      hover: { 'data-state': 'hovered' },
+      active: { isActive: true },
+      disabled: { isDisabled: true }
+    };
+
+    const weights = ['solid', 'outline', 'ghost', 'inline'];
+
+    const colors = ['primary', 'secondary', 'neutral', 'destructive', 'constructive'];
+
+    return (
+      <div className='flex flex-col gap-4'>
+        {colors.map((color) => (
+          <div>
+            <h3 className='text-lg font-semibold mb-2'>{color}</h3>
+            <table className='table-auto'>
+              <thead>
+                <tr className='text-left '>
+                  <th></th>
+                  <th className='text-sm font-normal'>Solid</th>
+                  <th className='text-sm font-normal'>Outlined</th>
+                  <th className='text-sm font-normal'>Ghost</th>
+                  <th className='text-sm font-normal'>Inline</th>
+                </tr>
+              </thead>
+              <tbody>
+                {Object.entries(states).map(([stateName, stateProps]) => (
+                  <tr>
+                    <th className='p-2 text-right font-normal text-sm'>{stateName}</th>
+                    {weights.map((weight) => (
+                      <td className='p-2'>
+                        <Template
+                          color={color as ButtonColor}
+                          weight={weight as ButtonWeight}
+                          label={`Dropdown`}
+                          // @ts-expect-error  JSX element type 'Button' does not have any construct or call signatures.
+                          buttonProps={{
+                            ...stateProps
+                          }}
+                          withChevron
+                        />
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ))}
+      </div>
+    );
+  }
 };

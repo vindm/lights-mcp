@@ -113,8 +113,8 @@ export const AdAccountReportsDropdown: React.FC<{ adAccount: AdsAccount; isLoadi
       type={'menu'}
       buttonProps={{ noBorder: true, className: 'truncate' }}
       label={
-        <span className={'flex gap-x-3 text-xs text-gray-900 font-medium truncate items-center'}>
-          <LineChartIcon className='w-4 h-4 text-gray-600 opacity-90' />
+        <span className={'flex gap-x-3 text-xs text-dark-950 font-normal truncate items-center'}>
+          <LineChartIcon className='w-4 h-4 text-dark-950 opacity-90' />
           <span className={'truncate'}>
             Used in {accountReports?.length || 0} {pluralize(accountReports?.length || 0, 'report')}
           </span>

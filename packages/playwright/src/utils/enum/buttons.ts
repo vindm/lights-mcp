@@ -11,20 +11,21 @@ export const buttons = {
   // B
   Back: 'Back',
   // C
-  Create: 'Create',
   Cancel: 'Cancel',
   Close: 'Close',
-  CreateAccount: 'Create account',
-  CreateReport: 'Create report',
-  CreateWorkspace: 'Create workspace',
-  CopyLink: 'Copy link',
-  ContinueAsSuperadsTestUser: 'Continue as Superads TestUser',
-  ContinueAsSuperads: 'Continue as Superads',
-  ContinueWithFacebook: 'Continue with Facebook',
   Connect: 'Connect',
   ConnectYourAdAccounts: 'Connect your Ad Accounts',
-  CustomDimensions: 'Custom dimensions',
+  ContinueAsSuperads: 'Continue as Superads',
+  ContinueAsSuperadsTestUser: 'Continue as Superads TestUser',
+  ContinueWithFacebook: 'Continue with Facebook',
+  CopyLink: 'Copy link',
+  Create: 'Create',
+  CreateAccount: 'Create account',
   CreateDimension: 'Create dimension',
+  CreateOne: 'Create one',
+  CreateReport: 'Create report',
+  CreateWorkspace: 'Create workspace',
+  CustomDimensions: 'Custom dimensions',
   // D
   DataSources: 'Data sources',
   Delete: 'Delete',
@@ -33,7 +34,7 @@ export const buttons = {
   Duplicate: 'Duplicate',
   // E
   Edit: 'Edit',
-  ExploreSuperAds: 'Explore SuperAds',
+  ExploreSuperAds: 'Explore Superads',
   // F
   ForgotPassword: 'Forgot password?',
   // G

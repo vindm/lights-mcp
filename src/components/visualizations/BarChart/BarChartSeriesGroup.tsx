@@ -122,7 +122,7 @@ export const BarChartSeriesGroup: React.FC<
             return (
               <ChartLabel
                 key={`${id}-${normalizeKey(barGroup.xKey)}-${normalizeKey(stack.key)}-label`}
-                className={classNames('delay-300', selected ? 'font-semibold delay-10' : '')}
+                className={classNames('delay-300', selected ? 'font-medium delay-10' : '')}
                 x={stack.x}
                 y={height - top - stack.height}
                 xMax={xMax}

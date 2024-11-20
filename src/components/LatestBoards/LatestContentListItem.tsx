@@ -47,7 +47,7 @@ export const LatestContentListItem: React.FC<LatestContentListItemProps> = (prop
       className={classNames(
         styles.contentItem,
         transition ? styles.contentItem_transition : '',
-        'group p-px snap-start flex mt-2 flex-1 flex-col items-start w-full h-auto whitespace-normal gap-2 ring-gray-200',
+        'group p-px snap-start flex mt-2 flex-1 flex-col items-start w-full h-auto whitespace-normal gap-2 ring-dark-200',
         className
       )}
       onClick={() => {
@@ -63,18 +63,22 @@ export const LatestContentListItem: React.FC<LatestContentListItemProps> = (prop
       <div
         className={classNames(
           styles.contentItem__header,
-          'flex-0 w-full relative rounded-t border-b border-black/10 min-h-[93px]'
+          'flex-0 w-full relative rounded-t-lg border-b border-dark-200 min-h-[93px]'
         )}
         ref={latestContentItemRef}
       >
-        {inView ? children : <div className='min-h-[93px] bg-primary-1 animate-pulse' />}
+        {inView ? (
+          <div>{children}</div>
+        ) : (
+          <div className='min-h-[93px] bg-neutral-100 animate-pulse' />
+        )}
         {Icon ? (
           <div
             className={
-              'shrink-0 rounded-full bg-white border border-black/10 absolute z-40 -bottom-4 left-4'
+              'shrink-0 rounded-full bg-white border border-dark-200 absolute z-40 -bottom-4 left-4'
             }
           >
-            <Icon className={'w-4 h-4 m-2 stroke-2 text-primary-5'} />
+            <Icon className={'w-4 h-4 m-2 stroke-2 text-primary-800'} />
           </div>
         ) : null}
       </div>

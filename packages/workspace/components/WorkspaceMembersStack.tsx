@@ -109,7 +109,7 @@ const UserSnippet = (props: { user: WorkspaceMember }) => {
         className={'border border-white'}
       />
       <div className={'flex flex-col gap-y-0.5 truncate items-start'}>
-        <span className={'font-semibold truncate max-w-full text-sm '}>{name || email}</span>
+        <span className={'font-medium truncate max-w-full text-sm '}>{name || email}</span>
         {name && email ? (
           <span className={'text-xs text-gray-300 truncate max-w-full'}>{email}</span>
         ) : null}

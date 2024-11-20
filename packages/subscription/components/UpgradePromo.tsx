@@ -29,7 +29,7 @@ export const UpgradePromo = () => {
       <div className={'sticky z-50 top-0 overflow-y-visible h-1'}>
         <div
           className={
-            'h-4 w-full bg-gradient-to-t from-transparent via-neutral-1 to-neutral-1 via-75%'
+            'h-4 w-full bg-gradient-to-t from-transparent via-secondary-100 to-secondary-100 via-75%'
           }
         />
       </div>
@@ -40,7 +40,7 @@ export const UpgradePromo = () => {
       </span>
       <NavButton
         to={'/settings/upgrade'}
-        color={'secondary'}
+        color={'primary'}
         weight={'solid'}
         size={'xs'}
         className={'w-fit mt-2'}

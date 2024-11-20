@@ -1,5 +1,5 @@
-import { EllipsisHorizontalIcon, PaperAirplaneIcon } from '@heroicons/react/20/solid';
-import { TrashIcon } from '@heroicons/react/24/outline';
+import { EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
+import { PaperAirplaneIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { FetchUserAttributesOutput } from 'aws-amplify/src/auth';
 import React, { useState } from 'react';
 import {
@@ -38,6 +38,7 @@ export const MemberSnippet: React.FC<{
           id: 'reinvite',
           label: 'Resend invite',
           icon: PaperAirplaneIcon,
+          iconProps: { className: '-rotate-45' },
           onClick: () => {
             resendInvite.mutate();
           }
@@ -63,11 +64,6 @@ export const MemberSnippet: React.FC<{
   return (
     <Snippet
       key={user?.userId}
-      color={
-        currentUser &&
-        user &&
-        (currentUser?.sub === user?.userId ? 'neutral' : !user?.accepted ? 'callout' : undefined)
-      }
       data-email={user?.email}
       data-active={currentUser?.sub === user?.userId}
       data-invited={user?.inviteId && !user.accepted}
@@ -162,7 +158,7 @@ export const User = (props: { user: IUserInfo['user'] }) => {
       </Skeleton>
       <div className={'flex flex-col gap-y-0.5 truncate items-start'}>
         <Skeleton active={isLoading}>
-          <span className={'font-semibold truncate max-w-full text-sm '}>
+          <span className={'font-medium truncate max-w-full text-sm '}>
             {name || email || 'placeholder placeholder'}
           </span>
         </Skeleton>
@@ -179,7 +175,7 @@ const MemberRole = (props) => {
   const { user } = props;
 
   return (
-    <span className={'text-xs font-semibold'}>
+    <span className={'text-xs font-medium'}>
       {
         {
           ADMIN: 'Admin'
@@ -217,8 +213,13 @@ const MemberStatus = (props) => {
   return (
     <Badge
       color={
-        user?.userId === currentUser?.sub ? 'primary' : !user?.accepted ? 'callout' : 'neutral'
+        user?.userId === currentUser?.sub
+          ? 'constructive'
+          : !user?.accepted
+            ? 'callout'
+            : 'constructive'
       }
+      className={'rounded-full'}
     >
       {user?.userId === currentUser?.sub ? 'You' : user?.accepted ? 'Active' : 'Pending'}
     </Badge>

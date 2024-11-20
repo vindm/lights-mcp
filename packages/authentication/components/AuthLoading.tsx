@@ -3,7 +3,7 @@ import React from 'react';
 import AuthenticationLayout, {
   AuthenticationLayoutProps
 } from '#/packages/authentication/components/AuthenticationLayout';
-import { Spinner } from '#/packages/ui';
+import { Loader, Spinner } from '#/packages/ui';
 
 export interface AuthLoadingProps extends Omit<AuthenticationLayoutProps, 'children'> {
   msg?: AuthLoadingMessageProps['msg'];
@@ -21,7 +21,7 @@ export interface AuthLoadingMessageProps {
 
 export const AuthLoadingMessage: React.FC<AuthLoadingMessageProps> = ({ msg = 'Loading...' }) => (
   <div className={'flex flex-col flex-1 justify-center items-center gap-y-2 p-2 max-sm:pb-24'}>
-    <Spinner size={'medium'} />
+    <Loader />
     <span className={'text-md font-medium text-gray-500'}>{msg}</span>
   </div>
 );

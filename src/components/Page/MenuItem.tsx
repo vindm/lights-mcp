@@ -14,10 +14,10 @@ export const MenuItemCounterBadge: React.FC<
     <>
       <div
         className={
-          'flex items-center justify-center w-5 h-5 bg-callout-1 border border-callout-2 rounded-full'
+          'flex items-center justify-center w-5 h-5 bg-destructive-500 border border-destructive-500 rounded-full'
         }
       >
-        <span className={'text-[9px] text-callout-8'}>{Math.min(99, props.count)}</span>
+        <span className={'text-[9px] text-white'}>{Math.min(99, props.count)}</span>
       </div>
     </>
   ) : null;
@@ -35,11 +35,21 @@ export default function MenuItem(props: {
   const pathname = usePathname();
   const { setSidebarOpen } = useContext(LayoutContext);
 
+  const sanitizeUrl = (url: string): string => {
+    try {
+      const urlObj = new URL(url, window.location.origin);
+      return urlObj.pathname;
+    } catch {
+      // If URL parsing fails, just return the original string with query params removed
+      return url.split('?')[0];
+    }
+  };
+
   const {
     name,
     href,
     icon,
-    current = pathname === href,
+    current = pathname === sanitizeUrl(href),
     withFrom,
     innerRef,
     notification,
@@ -51,8 +61,8 @@ export default function MenuItem(props: {
     <li key={name} {...rest} ref={innerRef} style={{ margin: 0 }}>
       <NavButton
         size={'sm'}
-        color={'neutral'}
-        weight={'inline'}
+        color={'secondary'}
+        weight={'ghost'}
         isActive={current}
         noBorder
         wFull
@@ -60,12 +70,12 @@ export default function MenuItem(props: {
         icon={icon}
         onClick={() => setSidebarOpen(false)}
         className={classNames(
-          'text-left flex flex-1 pl-2 group-hover:pr-16 py-1.5',
+          'text-left flex flex-1 pl-2 group-hover:pr-16 py-1.5 font-normal',
           !current && 'hover:bg-black/5'
         )}
       >
         <div className={'flex flex-1 justify-between items-center truncate gap-2 pr-2'}>
-          <span className={'truncate text-sm font-medium'}>{name}</span>
+          <span className={'truncate text-sm'}>{name}</span>
           {badge}
         </div>
       </NavButton>

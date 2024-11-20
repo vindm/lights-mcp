@@ -100,7 +100,7 @@ export default function AdminWorkspaces() {
             role='list'
             className={classNames(
               'w-full flex flex-col max-h-[250px] overflow-y-auto',
-              'rounded-lg bg-neutral-3 p-2 mb-10 gap-1',
+              'rounded-lg bg-neutral-300 p-2 mb-10 gap-1',
               'entering:animate-in entering:fade-in entering:zoom-in-95 exiting:animate-out exiting:fade-out exiting:zoom-out-95 fill-mode-forwards'
             )}
             selectionMode='single'
@@ -112,7 +112,7 @@ export default function AdminWorkspaces() {
                 component={ListBoxItem}
                 id={item.id}
                 key={item.id}
-                className={'hover:bg-neutral-5 w-full px-2 py-2 text-sm flex gap-x-3 rounded'}
+                className={'hover:bg-neutral-500 w-full px-2 py-2 text-sm flex gap-x-3 rounded'}
                 icon={item.icon}
                 textValue={item.label}
                 aria-label={item.label}

@@ -1,13 +1,12 @@
 'use client';
+import Image from 'next/image';
 import Link from 'next/link';
 import React from 'react';
-import { GirlIllurtartion } from '#/packages/authentication/assets/GirlIllurtartion';
-import { VlogIllustration } from '#/packages/authentication/assets/VlogIllustration';
 import { classNames } from '#/packages/ui';
-import { Logo } from '#/src/components/Page/Logo/Logo';
-import starsSvg from '../assets/stars.svg';
-
+import wavesSvg from '#/src/assets/illustrations/waves.svg';
+import { LogoImg } from '#/src/components/Page/Logo/LogoImg';
 export interface AuthenticationLayoutProps {
+  id?: string;
   from?: string;
   header?: React.ReactNode;
   isModal?: boolean;
@@ -17,71 +16,61 @@ export interface AuthenticationLayoutProps {
 }
 
 export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
-  const { isModal, withTerms, withIllustrations } = props;
+  const { isModal, withTerms, withIllustrations = false } = props;
 
   return (
     <div
       id={props.id}
       className={classNames(
         'relative flex flex-col min-h-[100vh] sm:pt-10 pb-4',
-        'bg-neutral-1',
+        'bg-secondary-100',
         isModal ? 'h-screen overflow-hidden' : '',
         'text-black dark:text-gray-100'
       )}
     >
-      <StarsBackground />
+      <WavesBackground />
       <div
         className={classNames(
-          'relative z-20 flex flex-1 flex-col w-full h-full sm:h-auto sm:justify-center mx-auto max-w-[1500px] sm:px-6 lg:px-8',
+          'relative z-20 flex flex-1 flex-col w-full h-full lg:flex-row sm:h-auto sm:justify-center sm:items-center mx-auto max-w-[1500px] sm:px-6 lg:px-8',
           'min-h-full'
         )}
       >
-        <div
-          className={classNames(
-            'max-sm:flex max-sm:flex-col max-sm:flex-1 z-20 relative backdrop-blur-lg sm:mx-auto sm:w-full sm:max-w-[480px] sm:rounded-xl',
-            'transition-all duration-1000',
-            isModal ? 'max-sm:h-full' : '',
-            'bg-neutral-6/[.05]',
-            'sm:shadow-[0_0_118px_0_rgba(0,0,0,0.1)]'
-          )}
-        >
+        {withIllustrations && (
+          <div className='relative hidden lg:flex sm:w-1/2 items-center justify-center'>
+            <div className='flex-col justify-center items-start space-y-8 m-12'>
+              <LogoImg width={40} />
+              <Image src={'/cta-quote.png'} alt='Superads' width={489} height={292} />
+            </div>
+          </div>
+        )}
+        <div className='w-full sm:w-1/2'>
           <div
             className={classNames(
-              'max-sm:flex max-sm:flex-col max-sm:flex-1 max-sm:h-full px-6 py-12 sm:px-12'
+              'max-sm:flex max-sm:flex-col max-sm:flex-1 z-20 relative backdrop-blur-lg sm:mx-auto sm:w-full sm:max-w-[480px] sm:rounded-xl',
+              'transition-all duration-1000',
+              isModal ? 'max-sm:h-full' : '',
+              'bg-white',
+              'sm:shadow-[0_0_118px_0_rgba(0,0,0,0.1)]'
             )}
           >
-            <Logo />
-            <div className={'mt-8 mb-4'}>
-              {props.header ? (
-                <h2 className='text-center text-gray-700 text-xl font-bold leading-9 tracking-wide text-black dark:text-gray-100'>
-                  {props.header}
-                </h2>
-              ) : null}
+            <div
+              className={classNames(
+                'max-sm:flex max-sm:flex-col max-sm:flex-1 max-sm:h-full px-6 py-8 sm:px-8'
+              )}
+            >
+              <div className={'mb-4'}>
+                {props.header ? (
+                  <h2 className='text-center text-gray-700 text-xl font-normal leading-9 tracking-wide dark:text-gray-100'>
+                    {props.header}
+                  </h2>
+                ) : null}
+              </div>
+              {props.children}
             </div>
-            {props.children}
           </div>
+
+          {withTerms ? <Terms /> : null}
         </div>
-
-        {withTerms ? <Terms /> : null}
-
-        {withIllustrations ? (
-          <div
-            className={
-              'absolute z-10 top-1/2 -translate-y-1/2 right-0 w-1/3 max-w-[400px] max-sm:hidden'
-            }
-          >
-            <GirlIllurtartion />
-          </div>
-        ) : null}
-        {withIllustrations ? (
-          <div
-            className={
-              'absolute z-10 top-1/2 -translate-y-1/2 left-0 w-1/3 max-w-[400px] max-sm:hidden'
-            }
-          >
-            <VlogIllustration />
-          </div>
-        ) : null}
       </div>
     </div>
   );
@@ -109,13 +98,18 @@ const Terms = () => (
   </p>
 );
 
-const StarsBackground = () => (
+const WavesBackground = () => (
   <div
-    className={`fixed z-10 top-0 left-0 inset-0 max-sm:hidden`}
+    className={`absolute inset-0 max-sm:hidden bg-secondary-200`}
     style={{
-      backgroundImage: `url(${starsSvg.src})`,
-      backgroundSize: 'cover',
-      backgroundRepeat: 'repeat-y'
+      WebkitMaskImage: `url(${wavesSvg.src})`,
+      maskImage: `url(${wavesSvg.src})`,
+      WebkitMaskSize: 'contain',
+      maskSize: 'contain',
+      WebkitMaskPosition: 'start',
+      maskPosition: 'start',
+      WebkitMaskRepeat: 'no-repeat',
+      maskRepeat: 'no-repeat'
     }}
   />
 );

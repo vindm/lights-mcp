@@ -6,6 +6,8 @@
 
 @layer base {
   body {
+    @apply antialiased;
+    @apply text-dark-950;
     font-feature-settings:
       'pnum' on,
       'lnum' on;
@@ -17,16 +19,31 @@
   h1 {
     @apply text-2xl;
     @apply text-black;
+    @apply font-medium;
   }
   h2 {
     @apply text-xl;
     @apply text-black;
+    @apply font-medium;
   }
   h3 {
     @apply text-lg;
     @apply text-black;
+    @apply font-medium;
   }
 
+  :focus-visible {
+    outline: var(--webkit-focus-ring-color) auto 1px;
+  }
+
+  input:focus {
+    --tw-ring-color: var(--webkit-focus-ring-color) !important;
+    border-color: var(--webkit-focus-ring-color) !important;
+  }
+
+  input:-internal-autofill-selected {
+    @apply bg-secondary-100 !important;
+  }
   input[type='number']::-webkit-inner-spin-button,
   input[type='number']::-webkit-outer-spin-button {
     -webkit-appearance: none;
@@ -91,7 +108,7 @@
   .has-sidebar .intercom-app > div + div,
   .has-sidebar .intercom-launcher {
     right: 424px;
-      display: none;
+    display: none;
   }
 
   .has-sidebar .intercom-app:not(:hover) > div + div,
@@ -101,22 +118,22 @@
 }
 
 ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-    border-radius: 100vh;
-    background: transparent;
+  border-radius: 100vh;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: rgba(0, 0, 0, 0.1);
-    border-radius: 100vh;
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 100vh;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: rgba(0, 0, 0, 0.15);
+  background: rgba(0, 0, 0, 0.15);
 }
 
 .userflowjs-modal-backdrop {

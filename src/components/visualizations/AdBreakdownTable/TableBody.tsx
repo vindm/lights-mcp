@@ -47,7 +47,7 @@ export const TableBody: React.FC<
     <tbody {...rest} ref={ref}>
       {rows.map((row, rowIndex) => {
         return (
-          <tr key={row.id} className={'flex w-fit border-b border-neutral-2'}>
+          <tr key={row.id} className={'flex w-fit border-b border-neutral-200'}>
             {row.getVisibleCells().map((cell, cellIndex, cells) => {
               const value = cell.getValue() as string | number;
               const data = cell.row.original;
@@ -108,7 +108,7 @@ export const TableBody: React.FC<
         );
       })}
       {summary ? (
-        <tr className={'flex w-fit border-b border-neutral-2'}>
+        <tr className={'flex w-fit border-b border-neutral-200'}>
           {rows[0]?.getVisibleCells().map((cell, cellIndex, cells) => {
             return (
               <TableSummaryCell

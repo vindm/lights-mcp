@@ -60,11 +60,7 @@ export const AdAccountListItemContent: React.FC<{
   const { index, adAccount, importResult, triggerJob, dropdown, icon } = props;
 
   return (
-    <Snippet
-      index={index}
-      color={adAccount?.expiredSession ? 'callout' : undefined}
-      className='flex flex-col sm:flex-row sm:items-center relative rounded'
-    >
+    <Snippet index={index} className='flex flex-col sm:flex-row sm:items-center relative rounded'>
       <div
         className={
           'flex basis-1/3 min-w-[33%] gap-2 sm:gap-x-4 p-2 pt-4 sm:p-4 items-center truncate'
@@ -75,13 +71,13 @@ export const AdAccountListItemContent: React.FC<{
         </Skeleton>
         <div className={'flex flex-col flex-1 gap-0.5 sm:gap-1 items-start truncate '}>
           <Skeleton active={!adAccount}>
-            <span className={'text-sm font-semibold truncate max-w-full'}>
+            <span className={'text-sm font-medium truncate max-w-full'}>
               {adAccount?.adsAccountName || 'Ad account name by company'}
             </span>
           </Skeleton>
           <Skeleton active={!adAccount}>
-            <span className={'text-xs text-gray-500 font-medium truncate max-w-full'}>
-              ID {adAccount?.adsAccountId || '356222349028771'}
+            <span className={'text-xs text-gray-500 font-normal truncate max-w-full'}>
+              {adAccount?.adsAccountId || '356222349028771'}
             </span>
           </Skeleton>
         </div>
@@ -112,7 +108,7 @@ export const AdAccountListItemContent: React.FC<{
         )}
       >
         {adAccount?.expiredSession ? (
-          <DataSourceExpired adAccount={adAccount} weight={'solid'} />
+          <DataSourceExpired adAccount={adAccount} />
         ) : triggerJob?.isPending || (importResult && !importResult?.completed) ? (
           <DataSourceSyncing importResult={importResult} />
         ) : importResult ? (

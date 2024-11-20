@@ -23,7 +23,7 @@ export const Anchor = (props: AnchorProps) => {
           'text-md': size === 'md',
           'text-lg': size === 'lg'
         },
-        'text-primary-6 hover:text-primary-8',
+        'text-primary-600 hover:text-primary-800',
         'dark:text-[rgb(126,152,253)] dark:hover:text-[rgb(159,178,255)]',
         props.className
       )}

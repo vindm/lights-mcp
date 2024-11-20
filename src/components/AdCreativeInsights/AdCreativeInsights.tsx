@@ -51,7 +51,7 @@ export const AdCreativeInsights: React.FC<{
 const Section = (props) => (
   <section>
     <header
-      className={'text-[10px] font-semibold text-gray-400 mt-2 leading-6 uppercase tracking-widest'}
+      className={'text-[10px] font-medium text-gray-400 mt-2 leading-6 uppercase tracking-widest'}
     >
       {props.title}
     </header>

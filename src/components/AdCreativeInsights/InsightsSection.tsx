@@ -32,7 +32,7 @@ export const InsightsSection = (props) => {
               {Icon && <Icon className={'w-4 h-4 text-gray-500'} />}
               <h3
                 className={classNames(
-                  'font-semibold text-sm',
+                  'font-medium text-sm',
                   expanded ? 'text-gray-800' : 'text-gray-600 group-hover:text-gray-900'
                 )}
               >

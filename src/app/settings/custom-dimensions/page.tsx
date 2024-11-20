@@ -1,6 +1,7 @@
 import React from 'react';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { PageContent } from './content';
+import { CreateCustomDimensionButton } from './CreateCustomDimensionButton';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,6 +11,7 @@ async function DimensionsPage() {
       <PageHeader
         title={'Custom dimensions'}
         subtitle={'Break down your naming conventions into attributes'}
+        actions={CreateCustomDimensionButton}
       />
 
       <PageContent />

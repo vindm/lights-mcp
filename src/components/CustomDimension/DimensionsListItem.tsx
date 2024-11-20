@@ -77,7 +77,7 @@ export const CustomDimensionsListItem: React.FC<{
               )}
             />
             <div className={'flex flex-1 items-center justify-between truncate gap-x-4'}>
-              <span className={'text-sm font-semibold truncate'}>{item.name}</span>
+              <span className={'text-sm font-medium truncate'}>{item.name}</span>
             </div>
           </div>
 

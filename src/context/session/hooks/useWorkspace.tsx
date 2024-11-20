@@ -14,6 +14,7 @@ const useWorkspace = (): [
   boolean
 ] => {
   const context = useContext(SessionContext);
+
   const queryClient = useQueryClient();
 
   const { workspaceId, setWorkspaceId } = context;

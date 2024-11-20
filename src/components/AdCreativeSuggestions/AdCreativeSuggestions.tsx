@@ -57,11 +57,11 @@ export const AdCreativeSuggestions: React.FC<{
         ref={barRef}
         className={classNames(
           'relative w-full flex gap-x-2 items-center justify-between',
-          'py-4 px-6 bg-gray-50 border-b border-neutral-2'
+          'py-4 px-6 bg-gray-50 border-b border-neutral-200'
         )}
       >
         <div className={'flex flex-col gap-y-0.5'}>
-          <h3 className={'text-sm font-semibold'}>Optimization metric</h3>
+          <h3 className={'text-sm font-medium'}>Optimization metric</h3>
           <p className={'text-xs text-gray-500'}>
             Choose a performance metric you want to optimize
           </p>

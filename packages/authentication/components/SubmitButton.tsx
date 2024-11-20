@@ -1,17 +1,19 @@
 import React from 'react';
-import { Button, ButtonProps } from '#/packages/ui';
+import { Button, ButtonProps, classNames } from '#/packages/ui';
 
-export const SubmitButton = (props: ButtonProps) => (
-  <Button
-    size='xl'
-    color='secondary'
-    type='submit'
-    wFull
-    justify='center'
-    flex={true}
-    className={
-      'mt-0 dark:bg-[rgb(79,79,200)] dark:border-[rgb(79,79,200)] dark:text-white dark:hover:bg-[rgb(53,53,170)] dark:hover:border-[rgb(53,53,170)]'
-    }
-    {...props}
-  />
-);
+export const SubmitButton = (props: ButtonProps & { rounded?: boolean }) => {
+  const { rounded = false, ...rest } = props;
+
+  return (
+    <Button
+      size='lg'
+      color='primary'
+      type='submit'
+      wFull
+      justify='center'
+      flex={true}
+      {...rest}
+      className={classNames('mt-2', { 'rounded-full': rounded }, rest.className)}
+    />
+  );
+};

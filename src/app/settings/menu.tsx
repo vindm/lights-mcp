@@ -21,8 +21,8 @@ export const SettingsSidebarMenu = () => {
 
   return (
     <nav className='flex flex-1 flex-col overflow-hidden'>
-      <ul className='space-y-1 flex grow flex-col gap-2 mx-2'>
-        <h6 className='text-xs font-semibold leading-6 text-gray-500 mx-2'>Workspace</h6>
+      <ul className='space-y-1 flex grow flex-col gap-2 mx-2.5'>
+        <h6 className='text-xs font-medium leading-6 text-gray-500 mx-2'>Workspace</h6>
         <ul role='list' className='space-y-1 flex flex-col gap-2'>
           <MenuItem
             icon={UsersIcon}
@@ -49,7 +49,7 @@ export const SettingsSidebarMenu = () => {
           <SubscriptionMenuItems />
         </ul>
 
-        <h6 className='text-xs font-semibold leading-6 text-gray-500 mt-2 mx-2'>Account</h6>
+        <h6 className='text-xs font-medium leading-6 text-gray-500 mt-2 mx-2'>Account</h6>
         <ul role='list' className='space-y-1 flex flex-col gap-2'>
           <MenuItem icon={UserCircleIcon} name='Profile' href='/settings/profile' />
           <MenuItem

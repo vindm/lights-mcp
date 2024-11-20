@@ -45,10 +45,10 @@ export const PageHeader: React.FC<{
 export const PageHeaderTitle = (props) => (
   <h1
     {...props}
-    className='w-full bg-transparent font-bold leading-none tracking-tight text-black text-2xl md:text-3xl'
+    className='w-full bg-transparent font-medium leading-10 tracking-wide text-dark-950 text-2xl md:text-3xl'
   />
 );
 
 export const PageHeaderSubtitle = (props) => (
-  <p {...props} className='text-sm font-medium text-gray-500 leading-6' />
+  <p {...props} className='text-sm text-dark-900 leading-6' />
 );

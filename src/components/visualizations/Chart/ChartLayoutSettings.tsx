@@ -35,7 +35,7 @@ export const ChartLayoutSettings: React.FC<{
   return (
     <div
       className={classNames(
-        'relative shrink-0 overflow-hidden transition-all bg-white border-neutral-2 rounded-b',
+        'relative shrink-0 overflow-hidden transition-all bg-white border-neutral-200 rounded-b',
         view ? 'w-64 border-l border-b border-r shadow-[-4px_0_8px_0_rgba(0,0,0,0.05)]' : 'w-0',
         'entering:animate-in entering:fade-in entering:slide-in-from-right',
         'exiting:animate-out exiting:fade-out exiting:slide-out-to-right'
@@ -44,7 +44,7 @@ export const ChartLayoutSettings: React.FC<{
       <div className={'w-64 absolute inset-0 bg-gray-50 overflow-y-auto scrollbar'}>
         <div className={'divide-y pb-4'}>
           <div className={'flex w-full justify-between items-center py-4 px-4'}>
-            <h3 className={'text-sm font-semibold'}>{titles[view]}</h3>
+            <h3 className={'text-sm font-medium'}>{titles[view]}</h3>
           </div>
           <div className={'py-0 px-4'}>
             {view === 'settings' && Settings ? (

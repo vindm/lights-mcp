@@ -7,7 +7,7 @@ import Providers from '#/src/app/providers';
 import '../styles/globals.css';
 
 export const metadata: Metadata = {
-  title: 'SuperAds',
+  title: 'Superads',
   description: 'Simple and powerful ad analytics that helps everyone make better decisions.'
 };
 
@@ -41,14 +41,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link rel='manifest' href='/site.webmanifest' />
         <link rel='mask-icon' href='/safari-pinned-tab.svg' color='#766af0' />
         <link rel='preconnect' href='https://fonts.googleapis.com' />
-        <link rel='preconnect' href='https://fonts.gstatic.com' />
+        <link rel='preconnect' href='https://fonts.gstatic.com' crossOrigin />
         <link
-          href='https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap'
+          href='https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap'
           rel='stylesheet'
         />
 
-        <meta name='apple-mobile-web-app-title' content='SuperAds' />
-        <meta name='application-name' content='SuperAds' />
+        <meta name='apple-mobile-web-app-title' content='Superads' />
+        <meta name='application-name' content='Superads' />
         <meta name='msapplication-TileColor' content='#fcf9ef' />
         <meta name='theme-color' content='#fcf9ef' />
         <meta name='mobile-web-app-capable' content='yes' />

@@ -41,7 +41,7 @@ export const ChartYAxisSettingsDropdown = React.memo(
       <Dropdown
         size={'xs'}
         type={'menu'}
-        color={'secondary'}
+        color={'neutral'}
         weight={'ghost'}
         width={'250px'}
         placement={type === 1 ? 'left top' : 'right top'}

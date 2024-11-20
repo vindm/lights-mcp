@@ -1,0 +1,95 @@
+/* eslint-disable @typescript-eslint/no-empty-function */
+import { Meta, StoryObj } from '@storybook/react';
+import { HttpResponse, http } from 'msw';
+import SelectWorkspaceScreen from '../SelectWorkspaceScreen';
+
+const meta: Meta<typeof SelectWorkspaceScreen> = {
+  title: 'Pages/Workspaces',
+  component: SelectWorkspaceScreen,
+  parameters: {
+    msw: {
+      handlers: [
+        http.get('/api/workspace?include_members=true', () => {
+          return HttpResponse.json([
+            {
+              id: '1',
+              name: 'Workspace 1',
+              logo: null,
+              members: [
+                { id: '1', name: 'User 1', picture: null },
+                { id: '2', name: 'User 2', picture: null }
+              ]
+            },
+            {
+              id: '2',
+              name: 'Workspace 2',
+              logo: null,
+              members: [
+                { id: '3', name: 'User 3', picture: null },
+                { id: '4', name: 'User 4', picture: null }
+              ]
+            }
+          ]);
+        }),
+        http.get('/api/invite/pending?include_members=true', () => {
+          return HttpResponse.json([
+            {
+              id: '123',
+              workspace: {
+                id: '3',
+                name: 'Pending Workspace',
+                logo: null,
+                members: [{ id: '5', name: 'User 5', picture: null }]
+              },
+              fromName: 'John Doe'
+            }
+          ]);
+        }),
+        http.post('/api/workspace-members/accept/:inviteId', () => {
+          return HttpResponse.json({ success: true });
+        })
+      ]
+    }
+  }
+};
+
+export default meta;
+type Story = StoryObj<typeof SelectWorkspaceScreen>;
+
+export const Default: Story = {
+  args: {
+    from: '/dashboard'
+  }
+};
+
+export const Empty: Story = {
+  parameters: {
+    msw: {
+      handlers: [
+        http.get('/api/workspaces', () => {
+          return HttpResponse.json([]);
+        }),
+        http.get('/api/workspaces/pending', () => {
+          return HttpResponse.json([]);
+        })
+      ]
+    }
+  }
+};
+
+export const Loading: Story = {
+  parameters: {
+    msw: {
+      handlers: [
+        http.get('/api/workspaces', async () => {
+          await new Promise(() => {}); // infinite delay
+          return HttpResponse.json([]);
+        }),
+        http.get('/api/workspaces/pending', async () => {
+          await new Promise(() => {}); // infinite delay
+          return HttpResponse.json([]);
+        })
+      ]
+    }
+  }
+};

@@ -83,7 +83,7 @@ export const ChartSwitcher: React.FC<{
           <option.Icon className={'w-5 h-5'} />
           <Text
             slot='label'
-            className='font-semibold overflow-hidden text-ellipsis whitespace-nowrap max-w-full block mt-1'
+            className='font-medium overflow-hidden text-ellipsis whitespace-nowrap max-w-full block mt-1'
           >
             {option.title}
           </Text>

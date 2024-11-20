@@ -30,7 +30,7 @@ export const ProfileForm = (props: {
   return (
     <form
       className={
-        'flex flex-0 w-full flex-col gap-y-4 mt-4 max-w-[500px] max-sm:max-w-full bg-primary-1 rounded p-4'
+        'flex flex-0 w-full flex-col gap-y-4 mt-4 max-w-[500px] max-sm:max-w-full bg-neutral-50 rounded p-4'
       }
       onSubmit={handleSubmit(onSubmit)}
     >
@@ -72,7 +72,7 @@ export const ProfileForm = (props: {
 
       <div className={'flex w-full mt-4 justify-end'}>
         <Button
-          color={'secondary'}
+          color={'primary'}
           size={'md'}
           type={'submit'}
           isLoading={isSubmitting}

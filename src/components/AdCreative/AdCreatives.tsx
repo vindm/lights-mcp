@@ -80,7 +80,7 @@ export const AdCreatives: React.FC<{
     <div className={'flex flex-col flex-1 sm:overflow-hidden'}>
       <div
         className={
-          'flex flex-wrap items-center justify-between px-6 py-3 mt-6 gap-3 border border-neutral-2 bg-gray-50'
+          'flex flex-wrap items-center justify-between px-6 py-3 mt-6 gap-3 border border-neutral-200 bg-gray-50'
         }
       >
         <AdCreativesFilters

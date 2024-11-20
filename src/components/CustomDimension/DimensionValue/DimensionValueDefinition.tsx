@@ -122,7 +122,7 @@ export function DimensionValueDefinition(props) {
 
 const DefinitionValueTip = () => (
   <div className={'space-y-1'}>
-    <span className={'font-semibold'}>Dimension Value</span>
+    <span className={'font-medium'}>Dimension Value</span>
     <p>Enter a unique value for this dimension.</p>
     <p>All ads matching any of the defined rules will be grouped under this value.</p>
   </div>
@@ -130,7 +130,7 @@ const DefinitionValueTip = () => (
 
 const DefinitionRulesTip = () => (
   <div className={'space-y-1'}>
-    <span className={'font-semibold'}>Rules</span>
+    <span className={'font-medium'}>Rules</span>
     <p>
       Define grouping rules by selecting the advertisement channel and applying specific filters.
     </p>

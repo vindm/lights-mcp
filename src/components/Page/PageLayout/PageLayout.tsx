@@ -57,7 +57,7 @@ export default function PageLayout(props: PageLayoutProps) {
   );
 
   const searchParams = useSearchParams();
-  const fromParam = searchParams.get('from') || '/';
+  const fromParam = searchParams?.get('from') || '/';
 
   const {
     children,

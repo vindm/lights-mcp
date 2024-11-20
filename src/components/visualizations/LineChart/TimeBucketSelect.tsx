@@ -43,5 +43,14 @@ export const TimeBucketSelect: React.FC<{
     startTransition(() => onChange(timeBucket as TimeBucket));
   };
 
-  return <Select value={timeBucket} options={timeBucketOptions} onChange={handleChange} />;
+  return (
+    <Select
+      value={timeBucket}
+      options={timeBucketOptions}
+      onChange={handleChange}
+      buttonProps={{
+        className: 'bg-white'
+      }}
+    />
+  );
 };

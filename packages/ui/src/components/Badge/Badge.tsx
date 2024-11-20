@@ -1,6 +1,19 @@
 import React, { ComponentProps } from 'react';
 import { classNames } from '../../utils';
 
+export type BadgeColor =
+  | 'info'
+  | 'constructive'
+  | 'callout'
+  | 'destructive'
+  | 'neutral'
+  | 'light'
+  | 'dark';
+
+export type BadgeType = 'default' | 'rounded';
+
+export type BadgeSize = 'sm' | 'base';
+
 export interface BadgeProps extends ComponentProps<'div'> {
   /**
    * Classname for the badge
@@ -14,11 +27,9 @@ export interface BadgeProps extends ComponentProps<'div'> {
    * @default 'neutral'
    * @optional
    */
-  color?: 'callout' | 'primary' | 'neutral';
-  // TODO: Need types
-  type?: string;
-  // TODO: Need types
-  size?: 'sm' | 'base' | string;
+  color?: BadgeColor;
+  type?: BadgeType;
+  size?: BadgeSize;
 }
 
 export const Badge: React.FC<BadgeProps> = (props) => {
@@ -28,11 +39,15 @@ export const Badge: React.FC<BadgeProps> = (props) => {
     <div
       {...rest}
       className={classNames(
-        'flex min-w-fit w-fit rounded py-1 px-2 text-xs whitespace-nowrap shadow-sm border truncate font-medium cursor-default',
+        'flex min-w-fit w-fit rounded py-1 px-2 text-xs whitespace-nowrap border truncate font-medium text-dark-950 cursor-default',
         {
-          'bg-callout-1 border-callout-8/30 text-callout-8': color === 'callout',
-          'bg-primary-2 border-primary-2 text-primary-7': color === 'primary',
-          'bg-gray-200 border-gray-200 text-gray-700': color === 'neutral'
+          'bg-info-200 border-info-200 ': color === 'info',
+          'bg-[#F4EED5] border-[#F4EED5] ': color === 'callout',
+          'bg-neutral-200 border-neutral-200 ': color === 'neutral',
+          'bg-[#C6EBD3] border-[#C6EBD3] ': color === 'constructive',
+          'bg-destructive-200 border-destructive-200 ': color === 'destructive',
+          'bg-transparent border-dark-400 ': color === 'light',
+          'bg-dark-700 border-dark-100 text-light-950': color === 'dark'
         },
         {
           'rounded-full': type === 'rounded',
