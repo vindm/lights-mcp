@@ -96,7 +96,10 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
           buttonProps={{
             'data-test-id': 'user-menu-btn',
             noBorder: true,
-            className: classNames('gap-2 py-1.5 px-1.5 pl-2.5', props.buttonClassName)
+            className: classNames(
+              'gap-2 py-1.5 px-1.5 pl-2.5 [&>div+div]:justify-start [&>div+div]:gap-2',
+              props.buttonClassName
+            )
           }}
           type={'menu'}
           color={'secondary'}

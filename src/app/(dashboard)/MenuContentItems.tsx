@@ -33,6 +33,7 @@ export const MenuContentItems: React.FC = () => {
       className='flex flex-1 flex-col overflow-y-auto scrollbar px-2.5 pb-6'
       ref={menuContentItemsRef}
       data-userflow-id='sidebar-reports'
+      style={{ scrollbarGutter: 'stable' }}
     >
       <div className={'flex flex-col'}>
         <ReportMenuHeader />

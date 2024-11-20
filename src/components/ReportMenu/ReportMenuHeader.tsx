@@ -79,13 +79,13 @@ export const ReportMenuHeader: React.FC = () => {
           <Dropdown
             size={'sm'}
             type={'menu'}
-            color={'secondary'}
+            color={'neutral'}
             weight={'ghost'}
             isLoading={isContentItemCreating}
             icon={PlusIcon}
             buttonProps={{
               noBorder: true,
-              className: 'flex items-center text-gray-500 mr-0.5',
+              className: 'flex items-center text-primary-800 mr-0.5',
               'data-testid': 'create-board-button'
             }}
             open={dropOpened}
