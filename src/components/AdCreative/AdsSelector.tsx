@@ -64,7 +64,8 @@ export const AdsSelector: React.FC<{
     <Dropdown
       type={'menu'}
       size={'sm'}
-      color={'tertiary'}
+      color={'white'}
+      weight='outline'
       open={open}
       withChevron
       label={<DropdownLabel prefix={'Ad id'} label={items?.[selectedItemIndex]?.[idAttr]} />}
