@@ -148,7 +148,7 @@ export const BreakdownSelect = (
     <Dropdown
       size={'sm'}
       type={'menu'}
-      color={'neutral'}
+      color={'white'}
       weight='outline'
       width={'350px'}
       withChevron

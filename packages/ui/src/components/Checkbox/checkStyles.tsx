@@ -30,12 +30,12 @@ export const checkStyles = tv({
     {
       color: 'primary',
       isSelected: true,
-      className: 'bg-primary-500 border-primary-500'
+      className: 'bg-primary-800 border-primary-800'
     },
     {
       color: 'primary',
       isSelected: false,
-      className: 'bg-white hover:border-primary-500 group-hover/checkbox:border-primary-500'
+      className: 'bg-white hover:border-primary-800 group-hover/checkbox:border-primary-800'
     },
     {
       color: 'secondary',

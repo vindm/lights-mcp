@@ -10,6 +10,7 @@ export type ButtonColor =
   | 'neutral'
   | 'destructive'
   | 'constructive'
+  | 'white'
   | 'default';
 export type ButtonWeight = 'solid' | 'outline' | 'ghost' | 'inline';
 export type ButtonSide = 'left' | 'middle' | 'right';

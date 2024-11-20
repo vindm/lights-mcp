@@ -72,7 +72,7 @@ export const ProfileForm = (props: {
 
       <div className={'flex w-full mt-4 justify-end'}>
         <Button
-          color={'secondary'}
+          color={'primary'}
           size={'md'}
           type={'submit'}
           isLoading={isSubmitting}

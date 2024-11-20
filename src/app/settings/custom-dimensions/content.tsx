@@ -10,6 +10,7 @@ import {
 import { useCustomBreakdownQuery } from '#/src/components/CustomDimension/useCustomDimensionsQuery';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { PageSection } from '#/src/components/Page/PageSection';
+import { CreateCustomDimensionButton } from './CreateCustomDimensionButton';
 
 export function PageContent() {
   const { data, isLoading, isSuccess } = useCustomBreakdownQuery();
@@ -17,38 +18,11 @@ export function PageContent() {
 
   return (
     <div>
-      {addModal && (
-        <Modal
-          show
-          size={'2xl'}
-          onClose={() => setAddModal(false)}
-          title={'Create custom dimension'}
-        >
-          <CreateDimensionForm
-            dimensions={data}
-            onSuccess={() => {
-              setAddModal(false);
-            }}
-          />
-        </Modal>
-      )}
-
       {isLoading && <Loader />}
       {isSuccess && (
-        <PageSection
-          title={''}
-          actions={
-            data?.length > 0 ? (
-              <Button onClick={() => setAddModal(true)} color={'primary'} icon={PlusIcon}>
-                Add dimension
-              </Button>
-            ) : null
-          }
-        >
+        <PageSection title={''}>
           {data?.length > 0 && <CustomDimensionsList data={data} />}
-          {data?.length == 0 && (
-            <CustomDimensionsEmptyList triggerAddButton={() => setAddModal(true)} />
-          )}
+          {data?.length == 0 && <CustomDimensionsEmptyList />}
         </PageSection>
       )}
     </div>

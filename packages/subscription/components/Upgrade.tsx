@@ -75,8 +75,8 @@ export const Upgrade = () => {
           subscription?.type === SubscriptionType.AGENCY ? null : (
             <Button
               weight={'outline'}
-              size={'xl'}
-              color={'secondary'}
+              size={'lg'}
+              color={'neutral'}
               className={'w-fit mt-4'}
               onClick={() => upgradeToAgency()}
               data-testid={'upgrade-contact-us-intercom'}

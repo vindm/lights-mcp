@@ -71,7 +71,7 @@ export const DropdownMenuLabel: React.FC<SelectLabelProps> = React.memo((props) 
             ))}
         </AvatarStack>
       ) : null}
-      <DropdownLabel prefix={prefix} label={label} />
+      <DropdownLabel prefix={prefix} label={label} isActive={open} />
     </div>
   );
 });

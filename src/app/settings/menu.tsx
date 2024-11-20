@@ -21,7 +21,7 @@ export const SettingsSidebarMenu = () => {
 
   return (
     <nav className='flex flex-1 flex-col overflow-hidden'>
-      <ul className='space-y-1 flex grow flex-col gap-2 mx-2'>
+      <ul className='space-y-1 flex grow flex-col gap-2 mx-2.5'>
         <h6 className='text-xs font-medium leading-6 text-gray-500 mx-2'>Workspace</h6>
         <ul role='list' className='space-y-1 flex flex-col gap-2'>
           <MenuItem

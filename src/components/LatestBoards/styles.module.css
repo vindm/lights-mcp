@@ -27,7 +27,7 @@
 .contentItem:hover .contentItem__preview {
   filter: none;
   opacity: 1;
-  background-color: theme('colors.neutral.200');
+  background-color: theme('colors.white');
 }
 
 .contentItem_transition .contentItem__preview {

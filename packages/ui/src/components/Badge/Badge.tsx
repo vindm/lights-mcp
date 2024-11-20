@@ -42,9 +42,9 @@ export const Badge: React.FC<BadgeProps> = (props) => {
         'flex min-w-fit w-fit rounded py-1 px-2 text-xs whitespace-nowrap border truncate font-medium text-dark-950 cursor-default',
         {
           'bg-info-200 border-info-200 ': color === 'info',
-          'bg-callout-100 border-callout-100/30 ': color === 'callout',
+          'bg-[#F4EED5] border-[#F4EED5] ': color === 'callout',
           'bg-neutral-200 border-neutral-200 ': color === 'neutral',
-          'bg-constructive-200 border-constructive-200 ': color === 'constructive',
+          'bg-[#C6EBD3] border-[#C6EBD3] ': color === 'constructive',
           'bg-destructive-200 border-destructive-200 ': color === 'destructive',
           'bg-transparent border-dark-400 ': color === 'light',
           'bg-dark-700 border-dark-100 text-light-950': color === 'dark'

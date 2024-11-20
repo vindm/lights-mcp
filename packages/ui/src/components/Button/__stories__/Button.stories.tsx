@@ -52,7 +52,15 @@ export const AllStates: Story = {
 
     const weights = ['solid', 'outline', 'ghost', 'inline'];
 
-    const colors = ['primary', 'secondary', 'neutral', 'destructive', 'constructive'];
+    const colors = [
+      'default',
+      'white',
+      'primary',
+      'secondary',
+      'neutral',
+      'destructive',
+      'constructive'
+    ];
 
     return (
       <div className='flex flex-col gap-4'>

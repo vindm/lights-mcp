@@ -126,8 +126,8 @@ export const MenuItemButton: React.FC<
             !selected || selectionMode === 'multiple' || selectionMode === 'group-multiple'
         },
         selected
-          ? 'font-normal text-gray-900 bg-gray-200/70'
-          : 'font-normal text-gray-800 hover:text-black hover:bg-neutral-100',
+          ? 'font-normal text-gray-900 bg-neutral-100 hover:bg-neutral-50'
+          : 'font-normal text-gray-800 hover:text-black hover:bg-neutral-50',
         disabled && 'text-gray-400',
         className
       )}
@@ -174,7 +174,7 @@ export const MenuItemLabel: React.FC<MenuItemProps> = (props) => {
             <>
               <InformationCircleIcon
                 data-tooltip-id={`menu-item-tooltip-${item.id}`}
-                className={'w-4 h-4 ml-6 text-gray-400 hover:text-gray-900'}
+                className={'w-4 h-4 ml-6 text-dark-600 hover:text-dark-950'}
               />
               <Tooltip
                 id={`menu-item-tooltip-${item.id}`}

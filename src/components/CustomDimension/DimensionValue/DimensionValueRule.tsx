@@ -70,7 +70,7 @@ export const DimensionValueRule = (props) => {
                 tip={!watchAdAccounts?.length && 'Please select a channel'}
                 buttonProps={{
                   noBorder: true,
-                  className: 'flex flex-1 -ml-px font-medium'
+                  className: 'flex flex-1 -ml-px font-medium truncate'
                 }}
                 adsAccountsIds={watchAdAccounts}
                 {...field}

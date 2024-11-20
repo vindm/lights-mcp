@@ -147,6 +147,22 @@ export function getButtonViewClasses(props: {
     );
   }
 
+  if (color == 'white') {
+    return classNames(
+      baseClasses,
+      isActive
+        ? { 'bg-primary-900 border-primary-900 text-white': !isInline && !isDisabled }
+        : {
+            'bg-white text-dark-900': isSolid && !isDisabled,
+            'border-neutral-50': isSolid && !isDisabled,
+            'border-primary-800/20': isOutline && !isDisabled,
+
+            'data-[state="hovered"]:bg-neutral-200 data-[state="hovered"]:border-neutral-200 hover:bg-neutral-200 hover:border-neutral-200':
+              weight !== 'inline' && !isDisabled
+          }
+    );
+  }
+
   if (color == 'default') {
     if (isDisabled) {
       return 'bg-gray-100 text-gray-900 ring-1 ring-inset ring-gray-300';

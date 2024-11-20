@@ -74,13 +74,14 @@ export const DimensionValueRuleFilters = forwardRef<
           setIsOpen(open);
         }
       }}
+      wFull
       label={
         appliedFilters === 0 ? (
           <span className={isOpen ? 'text-black' : 'text-gray-500'}>Select filters</span>
         ) : (
           <div className={classNames('space-y-1.5 text-start leading-[14px] truncate')}>
             {rules.map((rule, i) => (
-              <div key={i} className={'flex space-x-1'}>
+              <div key={i} className={'flex space-x-1 truncate'}>
                 <span className={'w-10 shrink-0 text-end'}>{i === 0 ? 'Where' : operator}</span>
                 <DimensionValueRuleFilterConditionLabel
                   rule={rule}

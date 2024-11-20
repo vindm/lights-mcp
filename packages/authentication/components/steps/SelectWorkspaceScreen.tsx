@@ -31,6 +31,7 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
         ...(pendingData?.map((invite) => ({
           id: invite.workspace.id,
           buttonProps: { className: 'px-2 py-2.5' },
+
           label: (
             <div
               className={
@@ -84,7 +85,7 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
             label: (
               <div
                 className={
-                  'flex w-full items-center justify-between gap-2 truncate max-w-full h-10'
+                  'flex w-full items-center justify-between gap-2 truncate max-w-full h-10 '
                 }
               >
                 <span className={'truncate max-w-full font-medium'}>{it.name}</span>

@@ -7,7 +7,7 @@ import { AddMemberModal } from '#/packages/workspace-member/components/AddMember
 export const AddMemberModalTriggerButton = (props) => {
   return (
     <DialogTrigger>
-      <Button color={'secondary'} weight={'solid'} className={'xl:hidden'} size={'md'} {...props}>
+      <Button color={'primary'} weight={'solid'} className={'xl:hidden'} size={'md'} {...props}>
         Invite member
       </Button>
       <AddMemberModal />

@@ -52,7 +52,6 @@ export function LoginForm(props: LoginFormProps) {
 
   return (
     <>
-      {/* <h3 className='text-center text-2xl font-normal text-primary-800 mb-4'>Sign up</h3> */}
       <div className={'space-y-4'}>
         <GoogleButton
           onClick={() => {
@@ -70,7 +69,7 @@ export function LoginForm(props: LoginFormProps) {
           }}
           className='rounded-full'
         />
-        {/* <FacebookButton
+        <FacebookButton
           onClick={() => {
             track('auth.login.provider', {
               provider: AuthProvider.FACEBOOK
@@ -84,7 +83,8 @@ export function LoginForm(props: LoginFormProps) {
               })
             });
           }}
-        /> */}
+          className='rounded-full'
+        />
       </div>
 
       <Separator noLine />
