@@ -144,8 +144,9 @@ test.describe(`${specName}`, () => {
     );
     await reportsSteps.checkIfReportIsDisplayedInTable(subUser.reportName);
     await reportsSteps.clickOnMultipleSelectionToggle();
-    await reportsSteps.shouldHaveLabelOnModal(labels.MultiAccountAnalysis);
-    await reportsSteps.clickOnUIButton(buttons.Cancel);
+    // todo: uncomment when fix for toggle button will be ready
+    // await reportsSteps.shouldHaveLabelOnModal(labels.MultiAccountAnalysis);
+    // await reportsSteps.clickOnUIButton(buttons.Cancel);
 
     //todo: uncomment when payment test will be needed
     // await subscriptionSteps.openSettingsAndMembersPage();

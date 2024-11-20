@@ -91,7 +91,7 @@ test.describe(`${specName}`, () => {
     await signUpSteps.clickOnUIButton(buttons.Create);
     await signUpSteps.signOut();
 
-    await loginSteps.clickOnUIElement(buttons.StartAFreeAccountHere);
+    await loginSteps.clickOnUIElement(buttons.CreateOne);
     await signUpSteps.shouldHaveLabel(labels.SignUp);
     await signUpSteps.fillSignUpForm(
       inviteUserWithWorkspace.userEmail,
@@ -111,7 +111,7 @@ test.describe(`${specName}`, () => {
     await signUpSteps.clickOnUIButton(buttons.Create);
     await signUpSteps.signOut();
 
-    await loginSteps.clickOnUIElement(buttons.StartAFreeAccountHere);
+    await loginSteps.clickOnUIElement(buttons.CreateOne);
     await signUpSteps.shouldHaveLabel(labels.SignUp);
     await signUpSteps.fillSignUpForm(
       inviteUserWithoutWorkspace.userEmail,
