@@ -1,10 +1,11 @@
 'use client';
-import Image from 'next/image';
+
 import Link from 'next/link';
 import React from 'react';
 import { classNames } from '#/packages/ui';
 import wavesSvg from '#/src/assets/illustrations/waves.svg';
 import { LogoImg } from '#/src/components/Page/Logo/LogoImg';
+import { LoginPageQuote } from '../assets/LoginPageQuote';
 export interface AuthenticationLayoutProps {
   id?: string;
   from?: string;
@@ -39,7 +40,7 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
           <div className='relative hidden lg:flex sm:w-1/2 items-center justify-center'>
             <div className='flex-col justify-center items-start space-y-8 m-12'>
               <LogoImg width={40} />
-              <Image src={'/cta-quote.png'} alt='Superads' width={489} height={292} />
+              <LoginPageQuote className='w-[489px]' />
             </div>
           </div>
         )}
