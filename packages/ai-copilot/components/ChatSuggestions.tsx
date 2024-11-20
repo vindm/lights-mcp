@@ -98,13 +98,13 @@ export const Suggestion = (props: {
       <Button
         size={'md'}
         className={classNames(
-          'text-sm font-medium rounded-3xl px-4 py-1.5 text-black/80 whitespace-normal bg-neutral-200 hover:bg-neutral-300 border border-neutral-200 hover:border-neutral-300 break-words',
+          'text-sm font-normal rounded-3xl px-4 py-1.5 text-dark-950 whitespace-normal bg-primary-100/10 hover:bg-primary-300/30 border border-primary-800/30 hover:border-primary-400 break-words',
           icon ? 'px-3.5 pr-5 py-3' : '',
           buttonClassName
         )}
         onClick={() => onSelect(hint)}
         icon={icon}
-        iconProps={{ className: 'text-primary-6/60 group-hover/button:text-primary-6' }}
+        iconProps={{ className: 'text-primary-600 group-hover/button:text-primary-800' }}
       >
         <ReactMarkdown remarkPlugins={[gfm]} components={mdComponents}>
           {hint}

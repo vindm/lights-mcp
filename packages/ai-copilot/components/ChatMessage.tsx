@@ -70,7 +70,7 @@ export const ChatMessage: React.FC<MessageProps> = ({
           <SparklesIcon
             className={classNames(
               'size-5 shrink-0',
-              loading ? 'text-primary-300' : 'text-primary-200'
+              loading ? 'text-primary-600 animate-pulse' : 'text-neutral-400'
             )}
           />
         ) : null}

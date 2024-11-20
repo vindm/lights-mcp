@@ -21,7 +21,7 @@ export const ChatInputForm = (props) => {
     >
       <div
         className={
-          'flex flex-row items-end gap-2 pl-1 py-1 px-2 rounded-[36px] bg-white border border-primary-2/50 hover:border-primary-2 focus-within:!border-primary-3'
+          'flex flex-row items-end gap-2 pl-1 py-1 px-2 rounded-[36px] bg-white border border-primary-800/30 hover:border-primary-400 focus-within:!border-primary-600'
         }
       >
         <TextArea
@@ -40,12 +40,12 @@ export const ChatInputForm = (props) => {
         <div className='flex flex-col'>
           <Button
             type={'submit'}
-            className='p-2.5 rounded-full text-primary-6 hover:bg-primary-2'
+            className='p-2.5 rounded-full hover:bg-primary-800 hover:text-white'
             tipProps={{
               content: ''
             }}
             color='primary'
-            weight='ghost'
+            weight={!message?.length || disabled ? 'ghost' : 'solid'}
             noBorder
             isLoading={!isMessageComplete}
             isStatic={!isMessageComplete}
