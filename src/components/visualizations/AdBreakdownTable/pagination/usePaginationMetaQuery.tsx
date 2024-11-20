@@ -29,7 +29,7 @@ export const usePaginationMetaQuery = (props: PaginationMetaQueryProps) => {
   );
 
   return useQuery<PaginationMeta>({
-    queryKey: ['pagination-meta', reportId, requestData, isPublic, report?.specs.config.filters],
+    queryKey: ['pagination-meta', reportId, requestData, isPublic, report?.specs?.config?.filters],
     queryFn: ({ queryKey }) => {
       return httpClient.post(
         queryKey[3]

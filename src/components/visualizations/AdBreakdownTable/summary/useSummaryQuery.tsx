@@ -34,7 +34,7 @@ export const useSummaryQuery = (props: { model: AdBreakdownModel; enabled?: bool
   );
 
   return useQuery<Summary>({
-    queryKey: ['summary', model.id, requestData, isPublic, report?.specs.config.filters],
+    queryKey: ['summary', model.id, requestData, isPublic, report?.specs?.config?.filters],
     queryFn: ({ queryKey }) => {
       return httpClient.post(
         queryKey[3]
