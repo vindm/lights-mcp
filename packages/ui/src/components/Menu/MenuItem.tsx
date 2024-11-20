@@ -109,7 +109,7 @@ export const MenuItemButton: React.FC<
 
   return (
     <Button
-      color={'neutral'}
+      color={'secondary'}
       weight={'ghost'}
       size={size}
       wFull

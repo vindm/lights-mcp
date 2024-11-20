@@ -49,7 +49,7 @@ export const TimeBucketSelect: React.FC<{
       options={timeBucketOptions}
       onChange={handleChange}
       buttonProps={{
-        className: 'bg-neutral-50'
+        className: 'bg-white'
       }}
     />
   );

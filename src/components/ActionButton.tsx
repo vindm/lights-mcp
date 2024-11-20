@@ -12,16 +12,23 @@ export const ActionButton: React.FC<ActionButtonProps> = (props) => {
 
   return (
     <Button
-      color={'neutral'}
+      color={'secondary'}
+      weight={'solid'}
       size={'lg'}
       className={classNames(
         'flex flex-1 md:flex-col md:items-start md:max-w-[500px] lg:flex-row lg:items-center p-3 pr-4 sm:p-4 sm:pr-6 w-full md:w-auto h-auto whitespace-normal gap-4',
-        'border border-[rgba(0,0,0,0.1)]',
-        props.color === 'primary' ? 'bg-primary-100' : ''
+        'border border-dark-100]',
+
+        props.color === 'primary' ? 'bg-primary-100' : '',
+        'bg-secondary-100 text-dark-950 hover:bg-secondary-300 hover:border-dark-100] hover:text-dark-950'
       )}
       {...rest}
       icon={(props) => (
-        <div className={'shrink-0 rounded-full bg-white border border-black/15 max-lg:hidden'}>
+        <div
+          className={
+            'shrink-0 rounded-full bg-white  border border-2 border-neutral-300 max-lg:hidden'
+          }
+        >
           <Icon
             {...props}
             className={classNames(

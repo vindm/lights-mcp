@@ -57,8 +57,7 @@ export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = (props) => {
         buttonClassName={classNames(
           rest.buttonProps?.className,
           buttonClassName,
-          withResetBtn ? 'pr-[26px]' : '',
-          'bg-neutral-50'
+          withResetBtn ? 'pr-[26px]' : ''
         )}
         controlled
         {...rest}

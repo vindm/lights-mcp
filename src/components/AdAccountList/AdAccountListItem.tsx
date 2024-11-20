@@ -60,11 +60,7 @@ export const AdAccountListItemContent: React.FC<{
   const { index, adAccount, importResult, triggerJob, dropdown, icon } = props;
 
   return (
-    <Snippet
-      index={index}
-      color={adAccount?.expiredSession ? 'callout' : undefined}
-      className='flex flex-col sm:flex-row sm:items-center relative rounded'
-    >
+    <Snippet index={index} className='flex flex-col sm:flex-row sm:items-center relative rounded'>
       <div
         className={
           'flex basis-1/3 min-w-[33%] gap-2 sm:gap-x-4 p-2 pt-4 sm:p-4 items-center truncate'
@@ -112,7 +108,7 @@ export const AdAccountListItemContent: React.FC<{
         )}
       >
         {adAccount?.expiredSession ? (
-          <DataSourceExpired adAccount={adAccount} weight={'solid'} />
+          <DataSourceExpired adAccount={adAccount} />
         ) : triggerJob?.isPending || (importResult && !importResult?.completed) ? (
           <DataSourceSyncing importResult={importResult} />
         ) : importResult ? (

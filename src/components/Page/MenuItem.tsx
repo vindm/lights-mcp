@@ -61,7 +61,7 @@ export default function MenuItem(props: {
     <li key={name} {...rest} ref={innerRef} style={{ margin: 0 }}>
       <NavButton
         size={'sm'}
-        color={'neutral'}
+        color={'secondary'}
         weight={'ghost'}
         isActive={current}
         noBorder

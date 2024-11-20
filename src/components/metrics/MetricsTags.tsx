@@ -133,7 +133,7 @@ export const MetricsTags = memo((props: MeasurementTagsProps) => {
               component={'div'}
               weight='outline'
               color='neutral'
-              className={'cursor-grab m-1 bg-neutral-50'}
+              className={'cursor-grab m-1 bg-white'}
             >
               <MetricLabel
                 className={'text-black'}
@@ -149,9 +149,9 @@ export const MetricsTags = memo((props: MeasurementTagsProps) => {
                   color={'neutral'}
                   plain
                   noBorder
-                  weight={'inline'}
+                  weight={'outline'}
                   tip={{ content: 'Remove metric', place: 'bottom' }}
-                  className={'-ml-1 -mr-2.5 pr-[5px] text-gray-500 hover:text-black'}
+                  className={'-ml-1 -mr-2.5 pr-[5px] text-gray-500 hover:text-black '}
                   icon={XMarkIcon}
                   onClick={() => onRemove(item.value)}
                 />

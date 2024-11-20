@@ -67,7 +67,7 @@ export function getButtonViewClasses(props: {
       isActive
         ? {
             'bg-secondary-800 border-secondary-800 text-light-950': isSolid && !isDisabled,
-            'bg-secondary-100 border-secondary-100 text-secondary-950':
+            'bg-secondary-400 border-secondary-400 text-secondary-950':
               !isSolid && !isInline && !isDisabled,
             'text-dark-700': isInline && !isDisabled
           }
@@ -78,7 +78,7 @@ export function getButtonViewClasses(props: {
 
             'data-[state="hovered"]:bg-secondary-700 data-[state="hovered"]:border-secondary-700 data-[state="hovered"]:text-light-950 hover:bg-secondary-700 hover:border-secondary-700 hover:text-light-950':
               isSolid && !isDisabled,
-            'data-[state="hovered"]:bg-secondary-50 data-[state="hovered"]:border-secondary-50 data-[state="hovered"]:text-dark-950 hover:bg-secondary-50 hover:border-secondary-50 hover:text-dark-950':
+            'data-[state="hovered"]:bg-secondary-300 data-[state="hovered"]:border-secondary-300 data-[state="hovered"]:text-dark-950 hover:bg-secondary-300 hover:border-secondary-300 hover:text-dark-950':
               !isSolid && !isInline && !isDisabled,
             'hover:text-dark-900 data-[state="hovered"]:text-dark-900': isInline && !isDisabled
           }

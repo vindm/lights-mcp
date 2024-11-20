@@ -25,6 +25,8 @@ export const GallerySnippetTextPreview = (props) => {
           maskImage: `url(${wavesSvg.src})`,
           WebkitMaskSize: 'cover',
           maskSize: 'cover',
+          WebkitMaskPosition: 'center',
+          maskPosition: 'center',
           WebkitMaskRepeat: 'repeat-y',
           maskRepeat: 'repeat-y'
         }}

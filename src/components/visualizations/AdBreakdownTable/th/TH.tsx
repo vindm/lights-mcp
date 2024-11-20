@@ -35,7 +35,7 @@ export const TH: React.FC<THProps> = React.memo((props) => {
       style={{ width }}
       className={classNames(
         rest.className,
-        'bg-dark-10 text-gray-700 text-left p-0 text-xs font-medium'
+        'bg-neutral-10 text-gray-700 text-left p-0 text-xs font-medium'
       )}
     >
       <div
