@@ -19,7 +19,10 @@ export const GallerySnippetTextPreview = (props) => {
       onClick={openData ? () => openData?.(item) : undefined}
     >
       <div
-        className={`absolute inset-0 max-sm:hidden bg-neutral-50`}
+        className={classNames(
+          `absolute inset-0 max-sm:hidden bg-neutral-50`,
+          showPlaceholder && 'animate-pulse'
+        )}
         style={{
           WebkitMaskImage: `url(${waves2Svg.src})`,
           maskImage: `url(${waves2Svg.src})`,
@@ -33,7 +36,7 @@ export const GallerySnippetTextPreview = (props) => {
       />
       {showPlaceholder ? (
         <div className={'flex flex-col flex-1 gap-1 w-full items-center justify-center'}>
-          <Skeleton
+          {/* <Skeleton
             active={showPlaceholder}
             width={'50%'}
             height={'12px'}
@@ -45,7 +48,7 @@ export const GallerySnippetTextPreview = (props) => {
             width={'75%'}
             height={'12px'}
             className={['xs', 'sm'].includes(size) ? 'my-0.5' : ''}
-          />
+          /> */}
         </div>
       ) : (
         <p
