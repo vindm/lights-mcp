@@ -146,7 +146,7 @@ export const ContentItemPublicBreadcrumbs: React.FC<{
         href={workspace ? `/` : `https://superads.ai?utm_from=${PUBLIC_CONTENT_SOURCE}`}
         target={workspace ? '_self' : '_blank'}
       >
-        <div className={'flex items-center gap-x-1'}>
+        <div className={'flex items-center gap-x-1.5'}>
           <SuperAdsIcon size={'md'} className='mb-0.5' withBg />
           <span>Superads</span>
         </div>
