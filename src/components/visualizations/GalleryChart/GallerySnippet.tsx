@@ -1,5 +1,6 @@
 import React from 'react';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { classNames } from '#/packages/ui';
 import { GallerySnippetInfo } from '#/src/components/visualizations/GalleryChart/GallerySnippetInfo';
 import { GallerySnippetMediaPreview } from '#/src/components/visualizations/GalleryChart/GallerySnippetMediaPreview';
@@ -15,6 +16,7 @@ export const GallerySnippet = (props) => {
     selectedColumns,
     colorScale,
     parentHeight,
+    adsAccounts,
     openMedia,
     openData
   } = props;
@@ -46,6 +48,7 @@ export const GallerySnippet = (props) => {
           item={item}
           xKey={xKey}
           width={width}
+          adsAccounts={adsAccounts}
           showPlaceholder={showPlaceholder}
           openData={openData}
         />
@@ -53,6 +56,7 @@ export const GallerySnippet = (props) => {
 
       {size === 'xs' ? null : (
         <GallerySnippetInfo
+          adsAccounts={adsAccounts}
           size={size}
           item={item}
           openData={openData}

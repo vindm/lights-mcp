@@ -1,8 +1,9 @@
 import React from 'react';
+import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
 import { Skeleton, classNames, truncateText } from '#/packages/ui';
 
 export const GallerySnippetTextPreview = (props) => {
-  const { size, item, xKey, width, showPlaceholder, openData } = props;
+  const { size, adsAccounts, item, xKey, width, showPlaceholder, openData } = props;
 
   return (
     <div
@@ -17,21 +18,21 @@ export const GallerySnippetTextPreview = (props) => {
       onClick={openData ? () => openData?.(item) : undefined}
     >
       {showPlaceholder ? (
-        <>
+        <div className={'flex flex-col flex-1 gap-1 w-full items-center justify-center'}>
           <Skeleton
             active={showPlaceholder}
             width={'50%'}
-            height={['xs', 'sm'].includes(size) ? '12px' : undefined}
+            height={'12px'}
             className={['xs', 'sm'].includes(size) ? 'my-0.5' : ''}
           />
 
           <Skeleton
             active={showPlaceholder}
             width={'75%'}
-            height={['xs', 'sm'].includes(size) ? '12px' : undefined}
+            height={'12px'}
             className={['xs', 'sm'].includes(size) ? 'my-0.5' : ''}
           />
-        </>
+        </div>
       ) : (
         <p
           className={classNames('font-medium text-gray-900 text-center break-words max-w-full', {
@@ -40,7 +41,16 @@ export const GallerySnippetTextPreview = (props) => {
             'text-sm': size === 'md'
           })}
         >
-          {showPlaceholder ? 'placeholder' : truncateText(item[xKey] || 'None', 144)}
+          {showPlaceholder
+            ? 'placeholder'
+            : truncateText(
+                normalizeBreakdownTitle({
+                  data: item,
+                  adsAccounts,
+                  propertyName: xKey
+                }) || 'None',
+                144
+              )}
         </p>
       )}
     </div>

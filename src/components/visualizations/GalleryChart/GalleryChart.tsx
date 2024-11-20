@@ -157,6 +157,7 @@ export const GalleryChart = (
                 parentHeight={height}
                 size={size}
                 selectedColumns={selectedColumns}
+                adsAccounts={model.adsAccounts}
                 adsAccountIds={adsAccountIds}
                 includeThumbnail={includeThumbnail}
                 showPlaceholder={showPlaceholder}

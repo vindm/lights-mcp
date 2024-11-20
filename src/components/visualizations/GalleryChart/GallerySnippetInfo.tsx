@@ -1,5 +1,6 @@
 import React, { useContext } from 'react';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
 import { Skeleton, classNames } from '#/packages/ui';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
 import {
@@ -10,7 +11,8 @@ import {
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 
 export const GallerySnippetInfo = (props) => {
-  const { size, item, openData, showPlaceholder, xKey, selectedColumns, colorScale } = props;
+  const { size, item, adsAccounts, openData, showPlaceholder, xKey, selectedColumns, colorScale } =
+    props;
   const { currency, adsAccountIds } = useContext(ChartContext);
   const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
@@ -36,7 +38,11 @@ export const GallerySnippetInfo = (props) => {
               'font-medium text-gray-900 text-sm': size === 'md'
             })}
           >
-            {item[xKey]}
+            {normalizeBreakdownTitle({
+              data: item,
+              adsAccounts,
+              propertyName: xKey
+            })}
           </h3>
         </Skeleton>
         <Skeleton
