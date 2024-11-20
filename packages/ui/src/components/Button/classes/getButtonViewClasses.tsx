@@ -47,7 +47,7 @@ export function getButtonViewClasses(props: {
         : {
             'bg-primary-800 text-light-950': isSolid && !isDisabled,
             'border-primary-800': isSolid && !isDisabled,
-            'border-primary-300': isOutline && !isDisabled,
+            'border-primary-600': isOutline && !isDisabled,
             'bg-transparent': (isOutline || isGhost) && !isDisabled,
             'text-primary-800': (isInline || isGhost || isOutline) && !isDisabled,
 

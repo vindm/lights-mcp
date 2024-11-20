@@ -44,23 +44,19 @@ export const ContentItemTopBar = (props) => {
         </span>
       ) : null}
 
-      <div className='flex gap-x-2'>
+      <div className='flex gap-x-4'>
         <Skeleton active={isLoading}>
-          {contentItem ? (
-            <ContentItemShareButton
-              id={contentItem?.id}
-              buttonProps={{ 'data-state': 'hovered' }}
-            />
-          ) : null}
+          {contentItem ? <ContentItemShareButton id={contentItem?.id} /> : null}
         </Skeleton>
 
         <Skeleton active={isLoading}>
           {!isChatOpen && withAICopilot && (
             <Button
               color='primary'
+              weight={'outline'}
               size='md'
               onClick={() => toggleChat((prev) => !prev)}
-              className={'hidden sm:flex'}
+              className={'hidden sm:flex bg-primary-10'}
               icon={SparklesIcon}
             >
               AI Copilot

@@ -68,7 +68,10 @@ export const ChatMessage: React.FC<MessageProps> = ({
       >
         {message?.role === IChatMessageRole.ASSISTANT ? (
           <SparklesIcon
-            className={classNames('size-5 shrink-0', loading ? 'text-primary-3' : 'text-primary-2')}
+            className={classNames(
+              'size-5 shrink-0',
+              loading ? 'text-primary-300' : 'text-primary-200'
+            )}
           />
         ) : null}
         <div

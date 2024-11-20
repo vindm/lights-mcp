@@ -51,7 +51,7 @@ export const ChatHeader: React.FC<ChatListProps> = ({
                   : isLoading || !selectedProperties[0]
                     ? 'text-placeholder'
                     : 'text-gray-700',
-                isLoading ? 'font-medium' : 'font-semibold'
+                isLoading ? 'font-medium' : 'font-medium'
               )}
             >
               <span className={'truncate tracking-wide'}>

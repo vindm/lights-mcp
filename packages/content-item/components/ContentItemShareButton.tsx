@@ -93,8 +93,8 @@ export const ContentItemShareButton: React.FC<ShareReportButtonProps> = ({ id, .
   return (
     <Dropdown
       size={'md'}
-      color={published ? 'primary' : 'neutral'}
-      weight={'ghost'}
+      color={'white'}
+      weight={'outline'}
       width={'400px'}
       placement={'bottom end'}
       label={published ? 'Published' : 'Unpublished'}
