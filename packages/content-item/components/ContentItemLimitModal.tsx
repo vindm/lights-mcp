@@ -12,6 +12,11 @@ const PAYWALL_DATA = {
     title: 'Get multi-account analysis',
     description:
       'Upgrade to Superads Professional to analyze multiple accounts at the same time and unlock additional features for your workspace.'
+  },
+  [PAYWALL_TYPE.AI_DIMENSION]: {
+    title: 'Get access to AI-analyzed dimensions',
+    description:
+      'Upgrade to Superads Professional to get AI-analyzed dimensions and unlock additional features for your workspace.'
   }
 };
 

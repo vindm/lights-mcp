@@ -6,6 +6,7 @@ import {
   usePlatformOptions
 } from '#/packages/ads-account/hooks/usePlatformOptions';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { MetaLogo } from '#/packages/ui/src/icons/MetaLogo';
 import { TikTokLogo } from '#/packages/ui/src/icons/TikTokLogo';
 import { YouTubeLogo } from '#/packages/ui/src/icons/YouTubeLogo';
@@ -15,10 +16,12 @@ import { AdAccountSelect } from '../AdAccountSelect';
 
 jest.mock('../../../context/session/hooks/useWorkspace');
 jest.mock('../../../../packages/ads-account/hooks/usePlatformOptions');
+jest.mock('../../../../packages/subscription/hooks/useSubscription');
 
 describe('AdAccountSelect', () => {
   const mockUseWorkspace = useWorkspace as jest.Mock;
   const mockUsePlatformOptions = usePlatformOptions as jest.Mock;
+  const mockUseSubscription = useSubscription as jest.Mock;
 
   const defaultAdAccounts = [
     { id: '1', adsAccountName: 'Account A', type: Platform.META },
@@ -51,6 +54,7 @@ describe('AdAccountSelect', () => {
   beforeEach(() => {
     mockUseWorkspace.mockReturnValue([{ adsAccount: [] }]);
     mockUsePlatformOptions.mockReturnValue(defaultPlatformOptions);
+    mockUseSubscription.mockReturnValue({ subscription: { flags: { multiAccount: true } } });
   });
 
   it('should render with no value by default', async () => {
