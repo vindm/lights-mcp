@@ -63,11 +63,8 @@ export const ReportDescription: React.FC<{
             total={usedPlatforms?.length}
             limit={5}
             direction={'ltr'}
-            defaultColor={'bg-white'}
-            avatarClassName={classNames(
-              'outline-0 rounded-xs transition-all',
-              usedPlatforms.length > 1 ? 'shadow-[0_0_1px_1px_white]' : 'shadow-none'
-            )}
+            defaultColor={'group-hover/header:bg-dark-100 bg-neutral-50'}
+            avatarClassName={classNames('outline-0 rounded-xs transition-all', 'shadow-none')}
           >
             {usedPlatforms
               .slice(0, 5)
