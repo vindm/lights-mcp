@@ -43,7 +43,9 @@ export const CreatedWithSuperAds = ({ showIfScroll = false, ...props }) => {
         props.className
       )}
     >
-      <span className={'text-[9px] tracking-widest text-black/40 font-medium -mb-2.5 uppercase'}>
+      <span
+        className={'text-[9px] tracking-widest text-black/40 font-medium -mb-1.5 -mr-1 uppercase'}
+      >
         Created with
       </span>
       <Logo

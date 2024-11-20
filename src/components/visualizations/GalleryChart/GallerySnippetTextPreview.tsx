@@ -1,7 +1,7 @@
 import React from 'react';
 import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
 import { Skeleton, classNames, truncateText } from '#/packages/ui';
-import wavesSvg from '#/src/assets/illustrations/waves.svg';
+import waves2Svg from '#/src/assets/illustrations/waves2.svg';
 
 export const GallerySnippetTextPreview = (props) => {
   const { size, adsAccounts, item, xKey, width, showPlaceholder, openData } = props;
@@ -9,7 +9,7 @@ export const GallerySnippetTextPreview = (props) => {
   return (
     <div
       className={classNames(
-        'relative bg-neutral-50 flex flex-col flex-0 shrink-0 aspect-square items-center justify-center  border border-neutral-100 rounded-t',
+        'relative bg-neutral-10 flex flex-col flex-0 shrink-0 aspect-square items-center justify-center  border border-neutral-100 rounded-t',
         openData ? 'cursor-pointer' : '',
         size === 'xs' ? 'p-1' : 'p-4'
       )}
@@ -19,10 +19,10 @@ export const GallerySnippetTextPreview = (props) => {
       onClick={openData ? () => openData?.(item) : undefined}
     >
       <div
-        className={`absolute inset-0 max-sm:hidden bg-neutral-10`}
+        className={`absolute inset-0 max-sm:hidden bg-neutral-50`}
         style={{
-          WebkitMaskImage: `url(${wavesSvg.src})`,
-          maskImage: `url(${wavesSvg.src})`,
+          WebkitMaskImage: `url(${waves2Svg.src})`,
+          maskImage: `url(${waves2Svg.src})`,
           WebkitMaskSize: 'cover',
           maskSize: 'cover',
           WebkitMaskPosition: 'center',

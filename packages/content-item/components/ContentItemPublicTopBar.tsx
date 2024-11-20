@@ -19,8 +19,10 @@ export const ContentItemPublicTopBar = (props) => {
       <div className='flex flex-row gap-2'>
         <Button
           isStatic
+          isActive
           size={'md'}
-          color={'primary'}
+          color={'neutral'}
+          weight={'ghost'}
           icon={LockClosedIcon}
           tip={
             <div className={'flex flex-col gap-y-1'}>

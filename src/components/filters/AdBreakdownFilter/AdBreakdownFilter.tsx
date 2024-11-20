@@ -49,7 +49,6 @@ export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = (props) => {
         }}
         tip={appliedFilters === 0 ? null : <FilterTip>{selectedLabel}</FilterTip>}
         icon={appliedFilters > 0 ? FunnelIcon : appliedFilters == 0 ? PlusIcon : undefined}
-        iconProps={{ className: 'text-gray-400' }}
         label={
           appliedFilters === 0 ? 'Add filter' : <span className={'truncate'}>{selectedLabel}</span>
         }

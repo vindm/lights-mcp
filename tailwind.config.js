@@ -237,7 +237,7 @@ module.exports = {
     'stroke-loader',
     {
       pattern:
-        /(bg|border|text|stroke|fill|outline)-(accent|primary|gray|black|loader|dark-solid)((-(\d{1,3}))|(\/\d{1-3}))/
+        /(bg|border|text|stroke|fill|outline)-(accent|primary|neutral|secondary|gray|black|loader|dark-solid)((-(\d{1,3}))|(\/\d{1-3}))/
     }
   ],
   plugins: [
