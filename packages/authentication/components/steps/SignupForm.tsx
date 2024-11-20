@@ -98,21 +98,22 @@ export function SignupForm(props: SignupFormProps) {
           }}
           className='rounded-full'
         />
-        {/* <FacebookButton
-    onClick={() => {
-      track('auth.signup.provider', {
-        provider: AuthProvider.FACEBOOK
-      });
-      signInWithRedirect({
-        provider: 'Facebook',
-        customState: JSON.stringify({
-          nextUrl: props.nextUrl,
-          source: props.source,
-          provider: AuthProvider.FACEBOOK
-        })
-      });
-    }}
-  /> */}
+        <FacebookButton
+          onClick={() => {
+            track('auth.signup.provider', {
+              provider: AuthProvider.FACEBOOK
+            });
+            signInWithRedirect({
+              provider: 'Facebook',
+              customState: JSON.stringify({
+                nextUrl: props.nextUrl,
+                source: props.source,
+                provider: AuthProvider.FACEBOOK
+              })
+            });
+          }}
+          className='rounded-full'
+        />
         <Separator noLine />
         <form
           data-source={props.source}
