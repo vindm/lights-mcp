@@ -6,6 +6,7 @@ import { SuperAdsIcon } from '../../icons/SuperAdsIcon';
 import { UiSize } from '../../types';
 import { classNames } from '../../utils/classNames';
 import { normalizeSize } from '../../utils/size';
+import { Spinner } from '../Spinner/Spinner';
 
 export type LoaderProps = {
   size?: UiSize;
@@ -23,22 +24,7 @@ export const Loader: React.FC<LoaderProps> = (props) => {
         className
       )}
     >
-      <SuperAdsIcon
-        className={classNames('inline text-white animate-ping absolute', {
-          'w-6 h-6': size === 'xs',
-          'w-8 h-8': size === 'sm',
-          'w-10 h-10': size === 'md',
-          'w-12 h-12': size === 'lg'
-        })}
-      />
-      <SuperAdsIcon
-        className={classNames('inline text-white', {
-          'w-6 h-6': size === 'xs',
-          'w-8 h-8': size === 'sm',
-          'w-10 h-10': size === 'md',
-          'w-12 h-12': size === 'lg'
-        })}
-      />
+      <Spinner size={size} />
     </div>
   );
 };
