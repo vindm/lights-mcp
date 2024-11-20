@@ -61,7 +61,7 @@ test.describe(`${specName}`, () => {
   test(`${CreateTestUsers}`, async () => {
     Logger.log(`Start test: ${CreateTestUsers}`);
     loginSteps.printPreviewURL();
-    await loginSteps.clickOnUIElement(buttons.StartAFreeAccountHere);
+    await loginSteps.clickOnUIElement(buttons.CreateOne);
     await signUpSteps.shouldHaveLabel(labels.SignUp);
     await signUpSteps.fillSignUpForm(
       loginUser.userEmail,
