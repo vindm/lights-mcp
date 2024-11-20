@@ -147,7 +147,7 @@ export const ContentItemPublicBreadcrumbs: React.FC<{
         target={workspace ? '_self' : '_blank'}
       >
         <div className={'flex items-center gap-x-1'}>
-          <SuperAdsIcon size={'md'} className='mb-0.5' />
+          <SuperAdsIcon size={'md'} className='mb-0.5' withBg />
           <span>Superads</span>
         </div>
       </Breadcrumb>

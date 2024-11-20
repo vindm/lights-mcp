@@ -21,7 +21,7 @@ function Page(props: PageProps) {
       header='Sign in'
       from={props.searchParams.utm_from}
       withTerms
-      withIllustrations={false}
+      withIllustrations
     >
       <AuthenticationFlow
         type={authenticationFlowType}

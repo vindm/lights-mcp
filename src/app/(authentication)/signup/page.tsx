@@ -14,7 +14,7 @@ export default function Page(props: PageProps) {
       header='Sign up'
       from={props.searchParams.utm_from}
       withTerms
-      withIllustrations={false}
+      withIllustrations
     >
       <AuthenticationFlow
         type={AuthenticationFlowType.SIGNUP}
