@@ -53,15 +53,14 @@ export const DropdownMenuLabel: React.FC<SelectLabelProps> = React.memo((props) 
           limit={5}
           direction={'ltr'}
           className={'mr-[7px]'}
-          defaultColor={usedIcons.length > 1 ? (open ? 'bg-[#333333]' : 'bg-[#fbf9ef]') : ''}
-          avatarClassName={classNames(
-            'outline-0 rounded-xs transition-all',
+          defaultColor={
             usedIcons.length > 1
               ? open
-                ? 'shadow-[0_0_1px_1px_#333333]'
-                : 'shadow-[0_0_1px_1px_#fbf9ef]'
-              : 'shadow-none'
-          )}
+                ? 'bg-primary-900'
+                : 'group-hover/button:bg-neutral-200 bg-white'
+              : ''
+          }
+          avatarClassName={classNames('outline-0 rounded-xs transition-all shadow-none')}
         >
           {usedIcons
             .slice(0, 5)
