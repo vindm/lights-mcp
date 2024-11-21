@@ -70,7 +70,7 @@ describe('BreakdownSelect', () => {
     });
 
     const options = screen.getAllByRole('button');
-    expect(options).toHaveLength(6);
+    expect(options).toHaveLength(7);
     expect(options[1]).toHaveTextContent('Ad name');
     expect(options[2]).toHaveTextContent('Adset name');
     expect(options[3]).toHaveTextContent('Campaign name');

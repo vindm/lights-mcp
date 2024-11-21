@@ -90,14 +90,6 @@ export const Dropdown = forwardRef((props: DropdownProps, ref) => {
   );
 
   useEffect(() => {
-    window.closeDropdown = () => handleOpenChange(false);
-
-    return () => {
-      window.closeDropdown = undefined;
-    };
-  }, [handleOpenChange]);
-
-  useEffect(() => {
     if (isOpen !== open) {
       setIsOpen(open);
     }
@@ -146,6 +138,12 @@ export const Dropdown = forwardRef((props: DropdownProps, ref) => {
         data-userflow-id={props['data-userflow-id']}
       >
         {children}
+        <button
+          type='button'
+          data-userflow-id={'dropdown-close'}
+          onClick={() => handleOpenChange(false)}
+          className='hidden'
+        />
       </Popover>
     </TriggerComponent>
   );
