@@ -59,8 +59,8 @@ export const CollectionReportHeader: React.FC<{
             buttonProps={{
               noBorder: true,
               className: forceShowPublicStatus
-                ? 'opacity-75 hover:opacity-100'
-                : 'opacity-0 group-hover/report:opacity-75 hover:!opacity-100'
+                ? 'opacity-100 hover:opacity-100'
+                : 'opacity-0 group-hover/report:opacity-100 hover:!opacity-100'
             }}
           />
         ) : null}

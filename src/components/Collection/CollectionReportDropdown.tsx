@@ -30,7 +30,7 @@ export const CollectionReportDropdown: React.FC<{ data?: ContentItem }> = ({ dat
 
   return (
     <Dropdown
-      size={'xs'}
+      size={'sm'}
       type={'menu'}
       color={'neutral'}
       weight={'ghost'}

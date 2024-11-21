@@ -14,10 +14,10 @@ export const MenuItemCounterBadge: React.FC<
     <>
       <div
         className={
-          'flex items-center justify-center w-5 h-5 bg-destructive-500 border border-destructive-500 rounded-full'
+          'flex items-center justify-center w-5 h-5 border bg-[#EEE2CA] border-[#E6D3B0] rounded-full'
         }
       >
-        <span className={'text-[9px] text-white'}>{Math.min(99, props.count)}</span>
+        <span className={'text-[10px] text-black font-medium'}>{Math.min(99, props.count)}</span>
       </div>
     </>
   ) : null;
@@ -94,7 +94,7 @@ export default function MenuItem(props: {
         )}
       >
         <div className={'flex flex-1 justify-between items-center truncate gap-2 pr-2'}>
-          <span className={'truncate text-sm'}>{name}</span>
+          <span className={'truncate text-sm text-black'}>{name}</span>
           {badge}
         </div>
       </NavButton>

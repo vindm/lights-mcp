@@ -88,7 +88,7 @@ export const ReportItem: React.FC<
           noBorder
           isActive={isActive}
           className={classNames(
-            'text-left text-sm truncate flex flex-1 pl-1.5 pr-16 sm:pr-0 py-1.5 font-normal',
+            'text-left text-sm truncate flex flex-1 pl-1.5 pr-16 sm:pr-0 py-1.5 font-normal text-black',
             !isActive && 'hover:bg-black/5',
             dropOpened || createDropOpened ? 'pr-14 sm:pr-7' : '',
             (dropOpened || createDropOpened) && isFolder ? 'pr-14 sm:pr-14' : '',

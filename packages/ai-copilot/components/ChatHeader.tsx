@@ -1,10 +1,11 @@
 'use client';
 import { ChevronDownIcon } from '@heroicons/react/20/solid';
 import { PencilSquareIcon } from '@heroicons/react/24/outline';
-import React from 'react';
+import React, { useContext } from 'react';
 import { useChatsGroupedByDate } from '#/packages/ai-copilot/hooks/useChatsGroupedByDate';
 import { useReportChats } from '#/packages/ai-copilot/hooks/useReportChats';
 import { Button, Select, classNames } from '#/packages/ui';
+import { LayoutContext } from '#/src/components/Page/PageLayout/PageLayout';
 
 interface ChatListProps {
   reportId?: string;
@@ -23,14 +24,15 @@ export const ChatHeader: React.FC<ChatListProps> = ({
 }) => {
   const { data: chats = [], isLoading } = useReportChats(reportId);
   const options = useChatsGroupedByDate(chats);
+  const { rightSidebarWidth } = useContext(LayoutContext);
 
   return (
     <div className={classNames('flex flex-row gap-4 justify-between', className)}>
       <Select
         size={'sm'}
         weight={'ghost'}
-        color={'neutral'}
-        dropdownMenuClassName={'min-w-[250px] max-w-[350px] truncate'}
+        color={'white'}
+        dropdownMenuClassName={`min-w-[380px] max-w-[${rightSidebarWidth}px] truncate`}
         placeholder={isLoading ? 'Loading history...' : 'Untitled chat'}
         buttonProps={{ noBorder: true, className: 'pl-2 pr-1 truncate' }}
         withSearch={chats.length > 5}
@@ -46,12 +48,7 @@ export const ChatHeader: React.FC<ChatListProps> = ({
             <div
               className={classNames(
                 'flex w-full items-center gap-2 truncate',
-                open
-                  ? 'text-gray-800'
-                  : isLoading || !selectedProperties[0]
-                    ? 'text-placeholder'
-                    : 'text-gray-700',
-                isLoading ? 'font-medium' : 'font-medium'
+                (isLoading || !selectedProperties[0]) && !open ? 'text-placeholder' : ''
               )}
             >
               <span className={'truncate tracking-wide'}>
@@ -63,7 +60,7 @@ export const ChatHeader: React.FC<ChatListProps> = ({
                 <ChevronDownIcon
                   className={classNames(
                     'w-4 h-4 text-gray-500 transition-all shrink-0',
-                    open && 'text-black rotate-180'
+                    open && 'text-white rotate-180'
                   )}
                 />
               )}

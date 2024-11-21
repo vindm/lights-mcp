@@ -11,13 +11,11 @@ export const mdComponents = {
   p: ({ node, ...props }) => <p className={''} {...props} />,
   img: ({ node, ...props }) => <Image width={'100%'} src={props.src} alt={props.alt} />,
   span: ({ node, ...props }) => <span className={''} {...props} />,
-  strong: ({ node, ...props }) => <strong className={'font-semibold'} {...props} />,
-  b: ({ node, ...props }) => <b className={'text-gray-800'} {...props} />,
-  ul: ({ node, ...props }) => (
-    <ul className={'list-disc pl-4 m-[initial] space-y-1.5'} {...props} />
-  ),
+  strong: ({ node, ...props }) => <strong className={'font-semibold text-dark-950'} {...props} />,
+  b: ({ node, ...props }) => <b className={'text-dark-950'} {...props} />,
+  ul: ({ node, ...props }) => <ul className={'list-disc pl-4 space-y-1 mt-1 !mb-1.5'} {...props} />,
   ol: ({ node, ...props }) => (
-    <ol className={'list-decimal pl-4 m-[initial] space-y-1.5'} {...props} />
+    <ol className={'list-decimal pl-4 space-y-1 mt-1 !mb-1.5'} {...props} />
   ),
   li: ({ node, ...props }) => <li className={''} {...props} />,
   td: ({ node, ...props }) => <td className={''} {...props} />,

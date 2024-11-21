@@ -26,7 +26,6 @@ interface ChatWithDataWidgetProps {
   reportId: string;
 }
 
-export const bgClass = 'bg-neutral-50';
 export const borderClass = 'border-neutral-100';
 
 export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
@@ -80,40 +79,45 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
 
   return (
     <div
-      className={classNames('flex flex-col flex-grow h-full border-l w-full', bgClass, borderClass)}
+      className={classNames(
+        'flex flex-col flex-grow h-full border-l w-full bg-gradient-to-b to-neutral-10 from-secondary-50',
+        borderClass
+      )}
     >
-      <SidebarHeader>
-        <div className='flex flex-col flex-grow gap-4'>
-          <div className='flex flex-row flex-grow justify-between'>
-            <div className={'flex items-center gap-2'}>
-              <SidebarHeading>AI Copilot</SidebarHeading>
-              <Badge
-                color={'neutral'}
-                type={'rounded'}
-                size={'sm'}
-                className={'font-semibold shadow-none text-[11px] py-px px-1.5'}
-              >
-                Beta
-              </Badge>
-              {isAdmin ? <ChatPromptsButton /> : null}
-            </div>
-            <div className={'flex items-center gap-2'}>
-              <SidebarCloseButton
-                onPress={onClose}
-                className={classNames(bgClass, 'text-gray-500')}
-              />
+      <div className={'bg-neutral-50'}>
+        <SidebarHeader>
+          <div className='flex flex-col flex-grow gap-4'>
+            <div className='flex flex-row flex-grow justify-between'>
+              <div className={'flex items-center gap-2'}>
+                <SidebarHeading>AI Copilot</SidebarHeading>
+                <Badge
+                  color={'neutral'}
+                  type={'rounded'}
+                  size={'sm'}
+                  className={'font-semibold shadow-none text-[11px] py-px px-1.5'}
+                >
+                  Beta
+                </Badge>
+                {isAdmin ? <ChatPromptsButton /> : null}
+              </div>
+              <div className={'flex items-center gap-2'}>
+                <SidebarCloseButton
+                  onPress={onClose}
+                  className={classNames('bg-secondary-200', 'text-gray-400 size-5')}
+                />
+              </div>
             </div>
           </div>
-        </div>
-      </SidebarHeader>
+        </SidebarHeader>
 
-      <ChatHeader
-        className={'px-3 pr-4 mt-4 mb-2'}
-        reportId={reportId}
-        selectedChatId={chatId}
-        onChatSelect={selectChat}
-        onNewChat={messages.length ? startNewChat : undefined}
-      />
+        <ChatHeader
+          className={'px-3 pr-4 mt-4 mb-2'}
+          reportId={reportId}
+          selectedChatId={chatId}
+          onChatSelect={selectChat}
+          onNewChat={messages.length ? startNewChat : undefined}
+        />
+      </div>
       <div
         ref={containerRef}
         className={classNames(
@@ -127,7 +131,7 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
             <div className='animate-pulse text-gray-500'>Loading chat...</div>
           </div>
         ) : (
-          <div ref={listRef} className='flex flex-1 flex-col justify-end gap-3 pt-8 px-3'>
+          <div ref={listRef} className='flex flex-1 flex-col justify-end gap-3 relative'>
             {messages.length === 0 ? (
               <ChatEmpty
                 key={'empty-state'}
@@ -137,16 +141,16 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
             ) : null}
 
             {messages.length ? (
-              <div className='flex flex-col justify-end gap-2'>
-                <AnimatePresence initial={false} animate={false} key={chatId}>
+              <div className='flex flex-col justify-end gap-2 px-3 pt-8'>
+                <AnimatePresence key={chatId}>
                   {messages.map((message, index) => (
                     <motion.div
                       key={message.id}
                       data-message-id={message.id}
                       data-message-index={index}
                       className='overflow-hidden'
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 100, height: 'auto' }}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 100 }}
                     >
                       <MessageDisplay
                         message={message}
@@ -173,11 +177,14 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
                   isLast
                   message={{ role: IChatMessageRole.ASSISTANT }}
                   chatStatus={chatState.status}
+                  className={'px-3 pb-1'}
                 />
               )}
 
               {canShowSuggestions() ? (
-                <div className={'flex flex-row flex-wrap justify-center items-center gap-2'}>
+                <div
+                  className={'flex flex-row flex-wrap justify-center items-center gap-2 mt-4 mx-3'}
+                >
                   <AnimatePresence>
                     {lastMessage?.hints?.map((hint: string, i: number) => (
                       <Suggestion
@@ -203,7 +210,7 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
             </AnimatePresence>
           </div>
         )}
-        <div className={classNames('sticky bottom-0', bgClass)} ref={bottomRef}>
+        <div className={classNames('sticky bottom-0 bg-neutral-10')} ref={bottomRef}>
           <ChatInputForm
             message={inputMessage}
             setMessage={setInputMessage}

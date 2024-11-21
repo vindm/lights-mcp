@@ -23,6 +23,7 @@ interface PageLayoutProps {
 
 export const LayoutContext = createContext<{
   sidebarWidth?: number;
+  rightSidebarWidth?: number;
   sidebarOpen?: boolean;
   setSidebarOpen?(sidebarOpen: boolean): void;
   toggleScroll?(enabled: boolean): void;
@@ -99,6 +100,7 @@ export default function PageLayout(props: PageLayoutProps) {
     () => ({
       toggleScroll,
       sidebarWidth,
+      rightSidebarWidth,
       sidebarOpen,
       setSidebarOpen,
       openedFolders,

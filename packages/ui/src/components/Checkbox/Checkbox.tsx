@@ -42,7 +42,7 @@ export const Checkbox: React.FC<CheckboxProps> = (props) => {
             <div
               data-tooltip-id={tooltip?.id}
               className={classNames(
-                ' flex items-center gap-x-1.5',
+                'flex items-center gap-x-1.5',
                 props.isDisabled ? 'opacity-50' : 'cursor-pointer',
                 groupHover ? 'group/checkbox' : '',
                 wrapperClassName

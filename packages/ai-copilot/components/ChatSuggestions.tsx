@@ -37,10 +37,10 @@ export const ChatSuggestions: React.FC<SuggestionsProps> = ({
       })}
       initial={{ translateY: '10%', opacity: 0 }}
       animate={{ translateY: 0, opacity: 1, transition: { delay: 0.5, duration: 0.15 } }}
-      exit={{ translateY: '20%', opacity: 0, transition: { delay: 0 } }}
+      exit={{ translateY: '20%', opacity: 0, transition: { delay: 0, duration: 1 } }}
     >
       {typeof title === 'string' ? (
-        <h3 className={'text-center text-gray-500 text-sm'}>{title}</h3>
+        <h3 className={'text-center text-dark-800 text-sm font-normal'}>{title}</h3>
       ) : (
         title
       )}
@@ -66,6 +66,7 @@ export const ChatSuggestions: React.FC<SuggestionsProps> = ({
                 });
               }}
               initial={{ translateY: '10%', opacity: 0 }}
+              exit={{ translateY: '-10%', opacity: 0 }}
               animate={{
                 translateY: '0%',
                 opacity: 1,
@@ -96,15 +97,19 @@ export const Suggestion = (props: {
   return (
     <motion.div key={hint} {...rest}>
       <Button
-        size={'md'}
+        size={'lg'}
+        color={'primary'}
+        weight={'outline'}
         className={classNames(
-          'text-sm font-normal rounded-3xl px-4 py-1.5 text-dark-950 whitespace-normal bg-primary-100/10 hover:bg-primary-300/30 border border-primary-800/30 hover:border-primary-400 break-words',
-          icon ? 'px-3.5 pr-5 py-3' : '',
+          'text-sm font-normal rounded-3xl px-4 py-1.5 whitespace-normal break-words',
+          'text-dark-950 hover:text-white hover:bg-primary-800 border-primary-500 bg-white/30 ease-out',
+          // 'text-dark-950 bg-white/50 hover:bg-primary-300/30 border border-dark-900/40 hover:border-primary-400',
+          icon ? 'px-3.5 pr-5 py-2' : '',
           buttonClassName
         )}
         onClick={() => onSelect(hint)}
         icon={icon}
-        iconProps={{ className: 'text-primary-600 group-hover/button:text-primary-800' }}
+        iconProps={{ className: 'text-primary-600 group-hover/button:text-white' }}
       >
         <ReactMarkdown remarkPlugins={[gfm]} components={mdComponents}>
           {hint}

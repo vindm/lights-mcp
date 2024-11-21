@@ -30,7 +30,7 @@ export const checkStyles = tv({
     {
       color: 'primary',
       isSelected: true,
-      className: 'bg-primary-800 border-primary-800'
+      className: 'bg-primary-900 border-primary-900'
     },
     {
       color: 'primary',

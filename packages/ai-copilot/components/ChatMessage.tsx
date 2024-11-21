@@ -38,7 +38,8 @@ export const ChatMessage: React.FC<MessageProps> = ({
   onRevert,
   onResponseClick,
   onResponseRegenerate,
-  chatStatus
+  chatStatus,
+  className
 }) => {
   const hasActions = Boolean(message.actions?.length);
   const hasAppliedActions = Boolean(message.hasAppliedActions);
@@ -58,7 +59,8 @@ export const ChatMessage: React.FC<MessageProps> = ({
     <div
       className={classNames(
         'flex flex-col gap-2 group',
-        message.role !== IChatMessageRole.ASSISTANT ? 'mb-6' : loading ? 'mb-2' : ''
+        message.role !== IChatMessageRole.ASSISTANT ? 'mb-6' : loading ? 'mb-2' : '',
+        className
       )}
     >
       <div
@@ -70,7 +72,7 @@ export const ChatMessage: React.FC<MessageProps> = ({
           <SparklesIcon
             className={classNames(
               'size-5 shrink-0',
-              loading ? 'text-primary-600 animate-pulse' : 'text-neutral-400'
+              loading ? 'text-primary-600 animate-pulse' : 'text-dark-600'
             )}
           />
         ) : null}
@@ -78,9 +80,9 @@ export const ChatMessage: React.FC<MessageProps> = ({
           className={classNames(
             'border pl-2.5 w-fit max-w-full break-words text-sm text-black',
             {
-              'border-none bg-black/5 px-5 py-2.5 max-w-[80%] rounded-3xl rounded-br-none':
+              'border-none bg-secondary-300 px-5 py-2.5 max-w-[80%] rounded-3xl rounded-br-none':
                 message.role === IChatMessageRole.USER,
-              'border-none bg-none w-full overflow-hidden':
+              'border-none bg-none w-full overflow-hidden pr-1.5':
                 message.role === IChatMessageRole.ASSISTANT,
               'mb-2': loading || message.hasAppliedActions
             },
@@ -105,14 +107,15 @@ export const ChatMessage: React.FC<MessageProps> = ({
               </ReactMarkdown>
 
               {isShowingActions ? (
-                <div className='mt-2 '>
+                <div className='mt-4 -ml-2'>
                   {message.actions!.map((action, actionIdx) => (
                     <div
                       key={actionIdx}
-                      className='flex items-center text-sm bg-gray-100 p-2 rounded mt-1'
+                      className='flex items-center text-sm bg-black/5 p-2 rounded mt-1'
                     >
                       <Checkbox
                         size={'sm'}
+                        color={'primary'}
                         id={`action-${actionIdx}`}
                         isSelected={selectedActions?.includes(actionIdx)}
                         onChange={() => onActionChange?.(actionIdx)}
@@ -123,7 +126,7 @@ export const ChatMessage: React.FC<MessageProps> = ({
                   ))}
 
                   <Button
-                    className='mt-2'
+                    className='mt-3'
                     color='primary'
                     onClick={onActionClick}
                     isDisabled={selectedActions?.length === 0}
