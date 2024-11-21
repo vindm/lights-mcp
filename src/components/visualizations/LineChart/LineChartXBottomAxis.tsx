@@ -1,6 +1,7 @@
 import { AxisBottom } from '@visx/axis';
 import { format } from 'date-fns';
 import React from 'react';
+import { classNames } from '#/packages/ui';
 import {
   axisLineClassName,
   tickLabelClassName,
@@ -32,7 +33,10 @@ export const LineChartXBottomAxis = (props) => {
         axisLineClassName={axisLineClassName}
         tickLineProps={{ className: tickLineClassName }}
         tickLabelProps={(v, i) => ({
-          className: tickLabelClassName,
+          className: classNames(
+            tickLabelClassName,
+            i === 0 ? 'translate-x-1' : i === xDomain.length - 1 ? '-translate-x-2' : ''
+          ),
           textAnchor: i === 0 ? 'start' : i === xDomain.length - 1 ? 'end' : 'middle',
           visibility: showPlaceholder ? 'hidden' : undefined
         })}

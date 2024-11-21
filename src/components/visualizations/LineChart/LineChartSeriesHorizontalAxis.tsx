@@ -71,7 +71,8 @@ export const LineChartSeriesHorizontalAxis = (props) => {
       style={{
         paddingLeft: 0,
         paddingRight: margin.right,
-        paddingBottom: 0
+        paddingBottom: 0,
+        scrollbarGutter: 'stable'
       }}
       onPointerMove={showPlaceholder || disableToolTip ? undefined : handlePointerMove}
       onPointerOut={() => setFocusedKey(null)}

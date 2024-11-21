@@ -102,7 +102,7 @@ export const Suggestion = (props: {
         weight={'outline'}
         className={classNames(
           'text-sm font-normal rounded-3xl px-4 py-1.5 whitespace-normal break-words',
-          'text-dark-950 hover:text-white hover:bg-primary-800 border-primary-600/30 bg-white/10 ease-out',
+          'text-dark-950 hover:text-white hover:bg-primary-800 border-primary-600/30 bg-white/15 ease-out',
           icon ? 'px-3.5 pr-5 py-2.5' : '',
           buttonClassName
         )}

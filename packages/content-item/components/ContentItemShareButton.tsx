@@ -102,7 +102,7 @@ export const ContentItemShareButton: React.FC<ShareReportButtonProps> = ({ id, .
         <div
           className={classNames(
             'w-3 h-3 my-0.5 rounded-full',
-            published ? 'border bg-constructive-600 border-constructive-800 ' : 'bg-gray-400'
+            published ? 'border bg-constructive-600 border-constructive-700 ' : 'bg-gray-400'
           )}
         />
       }
