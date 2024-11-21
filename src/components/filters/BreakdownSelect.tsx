@@ -1,3 +1,4 @@
+import { PlusIcon } from '@heroicons/react/20/solid';
 import { Cog6ToothIcon } from '@heroicons/react/24/outline';
 import { usePathname } from 'next/navigation';
 import React, { useCallback, useMemo } from 'react';
@@ -111,26 +112,8 @@ export const BreakdownSelect = (
         <MenuSectionHeader
           {...menuSectionHeaderComponentProps}
           group={
-            <div className={'flex flex-1 items-center gap-x-2 w-full justify-between'}>
-              <div className={'flex-1'}>
-                <span>{menuSectionHeaderComponentProps.group} dimensions</span>
-              </div>
-              <NavButton
-                size={'xs'}
-                color={'neutral'}
-                weight={'inline'}
-                className={'p-0 text-gray-500 hover:text-gray-800'}
-                noBorder
-                tip={{
-                  content: 'Manage custom dimensions',
-                  positionStrategy: 'fixed',
-                  place: 'bottom'
-                }}
-                justify={'between'}
-                target={'_blank'}
-                to={`/settings/custom-dimensions?from=${pathName}`}
-                icon={Cog6ToothIcon}
-              />
+            <div className={'flex-1'}>
+              <span>{menuSectionHeaderComponentProps.group} dimensions</span>
             </div>
           }
         />
@@ -175,6 +158,28 @@ export const BreakdownSelect = (
         placeholder={'Search dimension...'}
         aria-label={'Search dimension'}
         onChange={(e) => onFilterChange(e.target.value)}
+        suffix={
+          <NavButton
+            size={'xs'}
+            color={'primary'}
+            weight={'ghost'}
+            tip={{
+              content: 'Create custom dimensions',
+              positionStrategy: 'fixed',
+              place: 'bottom'
+            }}
+            justify={'between'}
+            to={`/settings/custom-dimensions?from=${pathName}`}
+            onClick={() => {
+              onOpenChange(false);
+            }}
+            icon={PlusIcon}
+            disableExtraIconPadding
+            className={
+              'bg-primary-50 hover:bg-primary-800 border-primary-50 hover:border-primary-800 text-dark-950 hover:text-white'
+            }
+          />
+        }
       />
       <DropdownMenu
         groups={groups}

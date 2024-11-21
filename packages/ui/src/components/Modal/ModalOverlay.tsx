@@ -15,7 +15,8 @@ export const ModalOverlay: React.FC<ModalOverlayProps> = ({ position, ...props }
     {...props}
     className={({ isEntering, isExiting, state }) =>
       classNames(
-        'fixed inset-0 z-40 overflow-y-auto min-h-full',
+        // To avoid z-index issues with dropdown menus
+        'fixed inset-0 z-[100000] overflow-y-auto min-h-full',
         'flex text-center bg-gray-500/75 backdrop-blur-sm transition-opacity',
         // {
         //   'animate-in fade-in duration-150 ease-in-out': isEntering,

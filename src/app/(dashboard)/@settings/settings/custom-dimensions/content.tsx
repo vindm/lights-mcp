@@ -1,14 +1,13 @@
 'use client';
 import { PlusIcon } from '@heroicons/react/20/solid';
 import React, { useState } from 'react';
-import { Button, Loader, Modal, Spinner } from '#/packages/ui';
+import { Button, Loader, Modal } from '#/packages/ui';
 import { CreateDimensionForm } from '#/src/components/CustomDimension/CreateDimensionForm';
 import {
   CustomDimensionsEmptyList,
   CustomDimensionsList
 } from '#/src/components/CustomDimension/DimensionsList';
 import { useCustomBreakdownQuery } from '#/src/components/CustomDimension/useCustomDimensionsQuery';
-import { PageHeader } from '#/src/components/Page/PageHeader';
 import { PageSection } from '#/src/components/Page/PageSection';
 import { CreateCustomDimensionButton } from './CreateCustomDimensionButton';
 

@@ -138,7 +138,7 @@ test.describe(`${specName}`, () => {
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.openSettingsAndMembersPage();
-    await settingsAndMembersSteps.shouldHaveLabel(labels.Members);
+    await settingsAndMembersSteps.shouldHaveLabelOnModal(labels.Members);
     await settingsAndMembersSteps.fillEmailField(newInviteUser.userEmail);
     await settingsAndMembersSteps.clickOnUIButton(buttons.Invite);
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(newInviteUser.userEmail);
@@ -191,6 +191,7 @@ test.describe(`${specName}`, () => {
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.openSettingsAndMembersPage();
+    await settingsAndMembersSteps.shouldHaveLabelOnModal(labels.Members);
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(newInviteUser.userEmail);
     await settingsAndMembersSteps.memberItemShouldHaveStatus(
       newInviteUser.userEmail,
@@ -215,7 +216,7 @@ test.describe(`${specName}`, () => {
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.openSettingsAndMembersPage();
-    await settingsAndMembersSteps.shouldHaveLabel(labels.Members);
+    await settingsAndMembersSteps.shouldHaveLabelOnModal(labels.Members);
     await settingsAndMembersSteps.fillEmailField(inviteUserWithoutWorkspace.userEmail);
     await settingsAndMembersSteps.clickOnUIButton(buttons.Invite);
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(inviteUserWithoutWorkspace.userEmail);
@@ -234,10 +235,20 @@ test.describe(`${specName}`, () => {
     );
     await loginSteps.clickOnSignInButton();
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
+
+    await loginSteps.signOut();
+    await loginSteps.switchToPreviewUrl();
+    await loginSteps.fillLoginForm(
+      inviteUserWithoutWorkspace.userEmail,
+      inviteUserWithoutWorkspace.userPassword
+    );
+    await loginSteps.clickOnSignInButton();
+
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.openSettingsAndMembersPage();
-    await settingsAndMembersSteps.shouldHaveLabel(labels.Members);
+    await settingsAndMembersSteps.shouldHaveLabelOnModal(labels.Members);
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(mainInviteUser.userEmail);
     await settingsAndMembersSteps.memberItemShouldHaveStatus(
       mainInviteUser.userEmail,
@@ -249,6 +260,7 @@ test.describe(`${specName}`, () => {
       statuses.Active
     );
     await settingsAndMembersSteps.clickOnUIElement(buttons.Workspaces);
+    await settingsAndMembersSteps.shouldHaveLabelOnModal(labels.Workspaces);
     await settingsAndMembersSteps.workspaceItemShouldBeDisplayed(mainInviteUser.userWorkspaceName);
     await settingsAndMembersSteps.workspaceItemShouldHaveStatus(
       mainInviteUser.userWorkspaceName,
@@ -306,7 +318,7 @@ test.describe(`${specName}`, () => {
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.openSettingsAndMembersPage();
-    await settingsAndMembersSteps.shouldHaveLabel(labels.Members);
+    await settingsAndMembersSteps.shouldHaveLabelOnModal(labels.Members);
     await settingsAndMembersSteps.fillEmailField(inviteUserWithWorkspace.userEmail);
     await settingsAndMembersSteps.clickOnUIButton(buttons.Invite);
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(inviteUserWithWorkspace.userEmail);
@@ -325,10 +337,20 @@ test.describe(`${specName}`, () => {
     );
     await loginSteps.clickOnSignInButton();
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
+
+    await loginSteps.signOut();
+    await loginSteps.switchToPreviewUrl();
+    await loginSteps.fillLoginForm(
+      inviteUserWithWorkspace.userEmail,
+      inviteUserWithWorkspace.userPassword
+    );
+    await loginSteps.clickOnSignInButton();
+    await loginSteps.clickOnUIButton(mainInviteUser.userWebsite);
+    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.openSettingsAndMembersPage();
-    await settingsAndMembersSteps.shouldHaveLabel(labels.Members);
+    await settingsAndMembersSteps.shouldHaveLabelOnModal(labels.Members);
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(mainInviteUser.userEmail);
     await settingsAndMembersSteps.memberItemShouldHaveStatus(
       mainInviteUser.userEmail,
@@ -340,6 +362,7 @@ test.describe(`${specName}`, () => {
       statuses.Active
     );
     await settingsAndMembersSteps.clickOnUIElement(buttons.Workspaces);
+    await settingsAndMembersSteps.shouldHaveLabelOnModal(labels.Workspaces);
     await settingsAndMembersSteps.workspaceItemShouldBeDisplayed(mainInviteUser.userWorkspaceName);
     await settingsAndMembersSteps.workspaceItemShouldHaveStatus(
       mainInviteUser.userWorkspaceName,
@@ -358,11 +381,14 @@ test.describe(`${specName}`, () => {
       mainInviteUser.userWorkspaceName,
       true
     );
-    await settingsAndMembersSteps.clickOnButtonForWorkspace(
-      inviteUserWithWorkspace.userWorkspaceName,
-      buttons.Select,
-      true
-    );
+    await BaseSteps.waitForMiliseconds(500);
+    await settingsAndMembersSteps.clickOnSelectButton(inviteUserWithWorkspace.userWorkspaceName);
+    // await settingsAndMembersSteps.clickOnButtonForWorkspace(
+    //   inviteUserWithWorkspace.userWorkspaceName,
+    //   buttons.Select,
+    //   true
+    // );
+    await BaseSteps.waitForMiliseconds(3000);
     await settingsAndMembersSteps.workspaceItemShouldBeDisplayed(mainInviteUser.userWorkspaceName);
     await settingsAndMembersSteps.workspaceItemShouldHaveStatus(
       mainInviteUser.userWorkspaceName,
@@ -404,7 +430,7 @@ test.describe(`${specName}`, () => {
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.openSettingsAndMembersPage();
-    await settingsAndMembersSteps.shouldHaveLabel(labels.Members);
+    await settingsAndMembersSteps.shouldHaveLabelOnModal(labels.Members);
     await settingsAndMembersSteps.fillEmailField(inviteUserWithWorkspace.userEmail);
     await settingsAndMembersSteps.clickOnUIButton(buttons.Invite);
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(inviteUserWithWorkspace.userEmail);
@@ -412,6 +438,7 @@ test.describe(`${specName}`, () => {
       inviteUserWithWorkspace.userEmail,
       statuses.Pendind
     );
+    await loginSteps.goToUrl(config.previewURL);
     await settingsAndMembersSteps.signOut();
     await BaseSteps.waitForMiliseconds(2000);
     await loginSteps.fillLoginForm(
@@ -430,7 +457,7 @@ test.describe(`${specName}`, () => {
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.openSettingsAndMembersPage();
-    await settingsAndMembersSteps.shouldHaveLabel(labels.Members);
+    await settingsAndMembersSteps.shouldHaveLabelOnModal(labels.Members);
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(mainInviteUser.userEmail);
     await settingsAndMembersSteps.memberItemShouldHaveStatus(
       mainInviteUser.userEmail,
@@ -442,6 +469,7 @@ test.describe(`${specName}`, () => {
       statuses.Active
     );
     await settingsAndMembersSteps.clickOnUIElement(buttons.Workspaces);
+    await settingsAndMembersSteps.shouldHaveLabelOnModal(labels.Workspaces);
     await settingsAndMembersSteps.workspaceItemShouldBeDisplayed(mainInviteUser.userWorkspaceName);
     await settingsAndMembersSteps.workspaceItemShouldHaveStatus(
       mainInviteUser.userWorkspaceName,
@@ -460,10 +488,12 @@ test.describe(`${specName}`, () => {
       mainInviteUser.userWorkspaceName,
       true
     );
-    await settingsAndMembersSteps.clickOnButtonForWorkspace(
-      inviteUserWithWorkspace.userWorkspaceName,
-      buttons.Select
-    );
+    await settingsAndMembersSteps.clickOnSelectButton(inviteUserWithWorkspace.userWorkspaceName);
+    await BaseSteps.waitForMiliseconds(3000);
+    // await settingsAndMembersSteps.clickOnButtonForWorkspace(
+    //   inviteUserWithWorkspace.userWorkspaceName,
+    //   buttons.Select
+    // );
     await settingsAndMembersSteps.workspaceItemShouldBeDisplayed(mainInviteUser.userWorkspaceName);
     await settingsAndMembersSteps.workspaceItemShouldHaveStatus(
       mainInviteUser.userWorkspaceName,
@@ -505,7 +535,7 @@ test.describe(`${specName}`, () => {
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.openSettingsAndMembersPage();
-    await settingsAndMembersSteps.shouldHaveLabel(labels.Members);
+    await settingsAndMembersSteps.shouldHaveLabelOnModal(labels.Members);
     await settingsAndMembersSteps.fillEmailField(inviteUserWithWorkspace.userEmail);
     await settingsAndMembersSteps.clickOnUIButton(buttons.Invite);
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(inviteUserWithWorkspace.userEmail);
@@ -513,6 +543,7 @@ test.describe(`${specName}`, () => {
       inviteUserWithWorkspace.userEmail,
       statuses.Pendind
     );
+    await loginSteps.goToUrl(config.previewURL);
     await settingsAndMembersSteps.signOut();
     await BaseSteps.waitForMiliseconds(2000);
     await loginSteps.fillLoginForm(
@@ -531,7 +562,7 @@ test.describe(`${specName}`, () => {
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.openSettingsAndMembersPage();
-    await settingsAndMembersSteps.shouldHaveLabel(labels.Members);
+    await settingsAndMembersSteps.shouldHaveLabelOnModal(labels.Members);
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(mainInviteUser.userEmail, false);
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(inviteUserWithWorkspace.userEmail);
     await settingsAndMembersSteps.memberItemShouldHaveStatus(
@@ -539,6 +570,7 @@ test.describe(`${specName}`, () => {
       statuses.Active
     );
     await settingsAndMembersSteps.clickOnUIElement(buttons.Workspaces);
+    await settingsAndMembersSteps.shouldHaveLabelOnModal(labels.Workspaces);
     await settingsAndMembersSteps.workspaceItemShouldBeDisplayed(mainInviteUser.userWorkspaceName);
     await settingsAndMembersSteps.workspaceItemShouldHaveStatus(
       mainInviteUser.userWorkspaceName,
@@ -573,10 +605,12 @@ test.describe(`${specName}`, () => {
       mainInviteUser.userWorkspaceName,
       true
     );
-    await settingsAndMembersSteps.clickOnButtonForWorkspace(
-      inviteUserWithWorkspace.userWorkspaceName,
-      buttons.Select
-    );
+    await settingsAndMembersSteps.clickOnSelectButton(inviteUserWithWorkspace.userWorkspaceName);
+    await BaseSteps.waitForMiliseconds(3000);
+    // await settingsAndMembersSteps.clickOnButtonForWorkspace(
+    //   inviteUserWithWorkspace.userWorkspaceName,
+    //   buttons.Select
+    // );
     await settingsAndMembersSteps.workspaceItemShouldBeDisplayed(mainInviteUser.userWorkspaceName);
     await settingsAndMembersSteps.workspaceItemShouldHaveStatus(
       mainInviteUser.userWorkspaceName,

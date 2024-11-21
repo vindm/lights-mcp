@@ -72,7 +72,8 @@ const modalContainerClassNames = tv({
       '3xl': 'sm:max-w-3xl',
       '4xl': 'sm:max-w-4xl',
       '5xl': 'sm:max-w-5xl',
-      '6xl': 'sm:max-w-6xl'
+      '6xl': 'sm:max-w-6xl',
+      '10/12': 'sm:max-w-10/12'
     },
     wFull: {
       true: 'w-full'

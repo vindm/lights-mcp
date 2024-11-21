@@ -4,7 +4,7 @@ import { PageHeader } from '#/src/components/Page/PageHeader';
 
 export default function SubscriptionPage() {
   return (
-    <div>
+    <div data-testid='subscription-page'>
       <PageHeader title={'Subscription'} />
       <ActiveSubscription />
       <PaymentStautsModal />

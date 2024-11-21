@@ -122,12 +122,13 @@ test.describe(`${specName}`, () => {
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await settingsAndMembersSteps.clickOnUIElement(buttons.ConnectYourAdAccounts);
-    await loginSteps.shouldHaveLabel(labels.DataSources);
+    await settingsAndMembersSteps.shouldHaveLabelOnModal(labels.DataSources);
     await settingsAndMembersSteps.addFacebookAdAccount(
       config.facebookTestAccEmail,
       config.facebookTestAccPass,
       false
     );
+    await settingsAndMembersSteps.clickOnUIButton(buttons.Close);
     await settingsAndMembersSteps.signOut();
 
     // Login to app using prodURL and connect ad facebook account because we can't do it from previewURL
@@ -233,9 +234,9 @@ test.describe(`${specName}`, () => {
     );
 
     await loginSteps.openSettingsAndMembersPage();
-    await settingsAndMembersSteps.shouldHaveLabel(labels.Members);
+    await settingsAndMembersSteps.shouldHaveLabelOnModal(labels.Members);
     await settingsAndMembersSteps.clickOnUIElement(buttons.DataSources);
-    await settingsAndMembersSteps.shouldHaveLabel(labels.DataSources);
+    await settingsAndMembersSteps.shouldHaveLabelOnModal(labels.DataSources);
     await settingsAndMembersSteps.UIElementShouldBeDisplayed(addAccounts.SuperAdsAdAccount1);
     await settingsAndMembersSteps.UIElementShouldBeDisplayed(addAccounts.SuperadsTestUser);
     Logger.log(
@@ -256,12 +257,13 @@ test.describe(`${specName}`, () => {
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await settingsAndMembersSteps.clickOnUIElement(buttons.ConnectYourAdAccounts);
-    await loginSteps.shouldHaveLabel(labels.DataSources);
+    await settingsAndMembersSteps.shouldHaveLabelOnModal(labels.DataSources);
     await settingsAndMembersSteps.addFacebookAdAccount(
       config.facebookTestAccEmail,
       config.facebookTestAccPass,
       false
     );
+    await settingsAndMembersSteps.clickOnUIButton(buttons.Close);
     await settingsAndMembersSteps.signOut();
 
     // Login to app using prodURL and connect ad facebook account because we can't do it from previewURL
@@ -360,9 +362,9 @@ test.describe(`${specName}`, () => {
     );
 
     await loginSteps.openSettingsAndMembersPage();
-    await settingsAndMembersSteps.shouldHaveLabel(labels.Members);
+    await settingsAndMembersSteps.shouldHaveLabelOnModal(labels.Members);
     await settingsAndMembersSteps.clickOnUIElement(buttons.DataSources);
-    await settingsAndMembersSteps.shouldHaveLabel(labels.DataSources);
+    await settingsAndMembersSteps.shouldHaveLabelOnModal(labels.DataSources);
     await settingsAndMembersSteps.UIElementShouldBeDisplayed(addAccounts.SuperAdsAdAccount1);
     await settingsAndMembersSteps.UIElementShouldBeDisplayed(addAccounts.SuperadsTestUser);
     Logger.log(

@@ -18,7 +18,7 @@ export default function UpgradePage() {
   }, [subscription]);
 
   return (
-    <div>
+    <div data-testid='upgrade-page'>
       <PageHeader title={'SuperAds plans'} />
       <Upgrade />
     </div>

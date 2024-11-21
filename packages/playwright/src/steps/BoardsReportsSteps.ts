@@ -27,6 +27,10 @@ export class ReportsSteps extends BaseSteps {
 
   // interractions
 
+  async getReportPage() {
+    return this.reportsPage;
+  }
+
   async createBoard(boardName: string, boardDescription: string, boardsArray?: string[]) {
     Logger.log(`Creating board with name '${boardName}' and description '${boardDescription}'`);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);

@@ -1,10 +1,10 @@
 import React from 'react';
-import { Profile } from '#/src/app/settings/profile/Profile';
 import { PageHeader } from '#/src/components/Page/PageHeader';
+import { Profile } from './Profile';
 
-export default async function Page() {
+export default function ProfilePage() {
   return (
-    <div>
+    <div data-testid='profile-page'>
       <PageHeader title={'Profile'} />
       <Profile />
     </div>

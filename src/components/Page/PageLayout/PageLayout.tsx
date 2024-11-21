@@ -24,11 +24,11 @@ interface PageLayoutProps {
 export const LayoutContext = createContext<{
   sidebarWidth?: number;
   sidebarOpen?: boolean;
-  setSidebarOpen(sidebarOpen: boolean): void;
-  toggleScroll(enabled: boolean): void;
-  openedFolders: Record<string, boolean>;
-  setOpenedFolders: Dispatch<React.SetStateAction<Record<string, boolean>>>;
-}>(null);
+  setSidebarOpen?(sidebarOpen: boolean): void;
+  toggleScroll?(enabled: boolean): void;
+  openedFolders?: Record<string, boolean>;
+  setOpenedFolders?: Dispatch<React.SetStateAction<Record<string, boolean>>>;
+} | null>(null);
 
 export const AICopilotContext = createContext<{
   isChatOpen?: boolean;

@@ -102,8 +102,9 @@ test.describe(`${specName}`, () => {
 
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.openSettingsAndMembersPage();
-    await settingsAndMembersSteps.shouldHaveLabel(labels.Members);
+    await settingsAndMembersSteps.shouldHaveLabelOnModal(labels.Members);
     await settingsAndMembersSteps.clickOnUIElement(buttons.CustomDimensions);
+    await settingsAndMembersSteps.shouldHaveLabelOnModal(labels.CustomDimensions);
     Logger.log(`\tItems stored in dimensions array:`);
     customDimensionsArray.forEach(([name, desc]) => {
       Logger.log(`\t\t${name} ${desc}`);
@@ -393,6 +394,7 @@ test.describe(`${specName}`, () => {
     await BaseSteps.waitForMiliseconds(1000);
     await loginSteps.openSettingsAndMembersPage();
     await settingsAndMembersSteps.clickOnUIElement(buttons.CustomDimensions);
+    await settingsAndMembersSteps.shouldHaveLabelOnModal(labels.CustomDimensions);
     await customDimensionsSteps.addCustomDimensionWithDefineType(
       devCustomDimensionFilterUser.customDimensionName,
       devCustomDimensionFilterUser.customDimensionDescription,
@@ -408,7 +410,8 @@ test.describe(`${specName}`, () => {
       devCustomDimensionFilterUser.customDimensionName,
       devCustomDimensionFilterUser.customDimensionDescription
     );
-    await settingsAndMembersSteps.clickOnUIElement(buttons.Back);
+    await BaseSteps.waitForMiliseconds(1000);
+    await loginSteps.goToUrl(config.previewURL);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);

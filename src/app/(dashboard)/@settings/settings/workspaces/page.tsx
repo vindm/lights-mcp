@@ -8,13 +8,13 @@ import { WorkspaceSnippet } from '#/packages/workspace/components/WorkspaceSnipp
 import { useUserWorkspaces } from '#/packages/workspace/hooks/useUserWorkspaces';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 
-export default function Page() {
+export default function WorkspacesPage() {
   const { workspaces, isLoading } = useUserWorkspaces();
 
   const [createWorkspaceModalOpen, setCreateWorkspaceModalOpen] = useState(false);
 
   return (
-    <div>
+    <div data-testid='workspaces-page'>
       <PageHeader
         title={'Workspaces'}
         subtitle={

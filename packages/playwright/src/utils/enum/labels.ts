@@ -3,6 +3,7 @@ export const labels = {
   CardholderName: 'Cardholder name',
   CreateCustomDimension: 'Create custom dimension',
   CreateYourWorkspace: 'Create your workspace',
+  CustomDimensions: 'Custom dimensions',
   DataSources: 'Data sources',
   Facebook: 'Facebook',
   Home: 'Home',
@@ -10,6 +11,7 @@ export const labels = {
   Members: 'Members',
   MultiAccountAnalysis: 'Get multi-account analysis',
   Professional: 'Professional',
+  Profile: 'Profile',
   ResetPassword: 'Reset password',
   SeeInvoices: 'See invoices',
   SignUp: 'Sign up',
@@ -17,5 +19,6 @@ export const labels = {
   SuperAdsPlans: 'SuperAds plans',
   Test: 'test',
   UntitledBoard: 'Untitled board',
-  UntitledReport: 'Untitled report'
+  UntitledReport: 'Untitled report',
+  Workspaces: 'Workspaces'
 };

@@ -23,11 +23,13 @@ export const Tooltip: React.FC<TooltipProps> = forwardRef((props, ref) => {
       ref={ref as LegacyRef<TooltipRefProps>}
       delayShow={300}
       opacity={0.96}
+      noArrow
       closeEvents={closeEvents}
       className={classNames(
         'rounded !p-3 !z-[100] !text-sm !font-normal max-w-[80vw] sm:max-w-lg',
         {
-          '!bg-white !shadow-2xl !text-black': variant === 'light'
+          '!bg-white !shadow-2xl !text-black': variant === 'light',
+          '!bg-dark-950 !shadow-2xl !text-white': variant === 'dark'
         },
         className
       )}

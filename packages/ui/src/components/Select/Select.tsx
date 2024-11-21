@@ -66,7 +66,9 @@ export const Select: React.FC<
   } = props;
 
   const items = useSelectItems({ options });
-  const [open, setOpen] = useState(Boolean(props.open));
+  const [internalOpen, setInternalOpen] = useState(Boolean(props.open));
+  const open = props.open !== undefined ? props.open : internalOpen;
+
   const popoverRef = useRef<HTMLDivElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -78,7 +80,7 @@ export const Select: React.FC<
   });
 
   const handleOpenChange = (isOpen: boolean) => {
-    setOpen(isOpen);
+    setInternalOpen(isOpen);
     onOpenChange?.(isOpen);
     if (!isOpen) {
       onFilterChange('');

@@ -1,4 +1,4 @@
-import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
+import { MagnifyingGlassIcon } from '@heroicons/react/20/solid';
 import React from 'react';
 import { Label, SearchField } from 'react-aria-components';
 import { useMenuAutoFocusSearchField } from './useMenuAutoFocusSearchField';
@@ -21,6 +21,9 @@ export const MenuSearchField: React.FC<MenuSearchFieldProps> = (props) => {
         size={'xs'}
         color={'gray'}
         icon={MagnifyingGlassIcon}
+        iconProps={{
+          className: 'text-dark-950'
+        }}
         {...rest}
       />
     </SearchField>
