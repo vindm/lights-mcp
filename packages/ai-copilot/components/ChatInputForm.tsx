@@ -21,7 +21,7 @@ export const ChatInputForm = (props) => {
     >
       <div
         className={
-          'flex flex-row items-end gap-2 pl-1 py-1 px-2 rounded-[36px] bg-white border border-dark-300 hover:border-primary-500 focus-within:!border-primary-700'
+          'flex flex-row items-end gap-2 pl-1 py-1 px-2 rounded-[36px] bg-white border border-dark-300 hover:border-primary-400 focus-within:!border-primary-500 transition-all'
         }
       >
         <TextArea

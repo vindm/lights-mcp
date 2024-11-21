@@ -76,6 +76,6 @@ export const useReportAICopilotContext = (props: {
     tableData,
     tableSummary,
     tablePagination,
-    visualizationData
+    visualizationData: visualizationData || [{}]
   };
 };

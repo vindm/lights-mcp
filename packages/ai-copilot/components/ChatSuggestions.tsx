@@ -102,14 +102,13 @@ export const Suggestion = (props: {
         weight={'outline'}
         className={classNames(
           'text-sm font-normal rounded-3xl px-4 py-1.5 whitespace-normal break-words',
-          'text-dark-950 hover:text-white hover:bg-primary-800 border-primary-500 bg-white/30 ease-out',
-          // 'text-dark-950 bg-white/50 hover:bg-primary-300/30 border border-dark-900/40 hover:border-primary-400',
-          icon ? 'px-3.5 pr-5 py-2' : '',
+          'text-dark-950 hover:text-white hover:bg-primary-800 border-primary-600/30 bg-white/10 ease-out',
+          icon ? 'px-3.5 pr-5 py-2.5' : '',
           buttonClassName
         )}
         onClick={() => onSelect(hint)}
         icon={icon}
-        iconProps={{ className: 'text-primary-600 group-hover/button:text-white' }}
+        iconProps={{ className: 'text-primary-700 group-hover/button:text-white' }}
       >
         <ReactMarkdown remarkPlugins={[gfm]} components={mdComponents}>
           {hint}

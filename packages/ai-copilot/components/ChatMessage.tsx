@@ -72,7 +72,7 @@ export const ChatMessage: React.FC<MessageProps> = ({
           <SparklesIcon
             className={classNames(
               'size-5 shrink-0',
-              loading ? 'text-primary-600 animate-pulse' : 'text-dark-600'
+              loading ? 'text-primary-600 animate-pulse' : 'text-dark-400'
             )}
           />
         ) : null}
@@ -92,7 +92,7 @@ export const ChatMessage: React.FC<MessageProps> = ({
           {loading ? (
             <div className='flex flex-row items-center gap-2'>
               {/*<Spinner size={'lg'} />*/}
-              <span className='text-sm animate-pulse'>{chatStatus || 'Thinking'}...</span>
+              <span className='text-sm text-dark-700'>{chatStatus || 'Thinking'}...</span>
             </div>
           ) : (
             <>
@@ -218,7 +218,7 @@ const ChatActionButton = ({ id, title, icon, tip, onClick, ...rest }) => {
       weight='ghost'
       noBorder
       icon={icon}
-      className='text-black/40 w-fit'
+      className='text-dark-600 w-fit'
       aria-label={title}
       tip={!tip || typeof tip === 'string' ? { content: title } : tip}
       onClick={onClick}
