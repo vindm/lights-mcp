@@ -20,7 +20,7 @@ export const initConfig = (
     Breakdown.AD_NAME;
 
   config.selectedRows = config.selectedRows && config.selectedRows?.filter(Boolean);
-  config.selectedVisualization = config.selectedVisualization || (value ? ChartType.BAR : null);
+  config.selectedVisualization = config.selectedVisualization || (value ? ChartType.GALLERY : null);
 
   config.filters = (config.filters || []).filter((filter) =>
     filter.conditions.every(
