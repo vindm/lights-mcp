@@ -15,6 +15,7 @@ import { buttons } from '../utils/enum/buttons';
 import { customDimensionValues } from '../utils/enum/customDimensionValues';
 import { dateRange } from '../utils/enum/dateRange';
 import { errors } from '../utils/enum/errors';
+import { graphMode } from '../utils/enum/graphMode';
 import { labels } from '../utils/enum/labels';
 import { loadingSpinnerValues } from '../utils/enum/loadingSpinnerValues';
 import { messages } from '../utils/enum/messages';
@@ -165,6 +166,7 @@ test.describe(`${specName}`, () => {
       devReportsPublishUser.reportName,
       devReportsPublishUser.reportDescription
     );
+    await reportsSteps.selectVizualizationModeForReport(graphMode.Bar);
     await reportsSteps.selectAdAccountForReport(
       addAccounts.CategoryMeta,
       addAccounts.SupersideBySuperside
@@ -214,6 +216,7 @@ test.describe(`${specName}`, () => {
       devReportsUnpublishUser.reportName,
       devReportsUnpublishUser.reportDescription
     );
+    await reportsSteps.selectVizualizationModeForReport(graphMode.Bar);
     await reportsSteps.selectAdAccountForReport(
       addAccounts.CategoryMeta,
       addAccounts.SupersideBySuperside
@@ -246,12 +249,13 @@ test.describe(`${specName}`, () => {
     await reportsSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await reportsSteps.clickOnUIButton(buttons.CreateReport);
     // todo: add after TikTok account will be connected
+    // await reportsSteps.selectVizualizationModeForReport(graphMode.Bar);
     // await reportsSteps.selectAdAccountForReport(
     //   addAccounts.CategoryTikTok,
     //   addAccounts.SupersideCom
     // );
     // await reportsSteps.selectAddAccountDropdownShouldHaveValue(addAccounts.SupersideCom);
-
+    await reportsSteps.selectVizualizationModeForReport(graphMode.Bar);
     await reportsSteps.selectAdAccountForReport(
       addAccounts.CategoryMeta,
       addAccounts.SupersideBySuperside
@@ -296,6 +300,7 @@ test.describe(`${specName}`, () => {
       devReportsFilterUser.reportName,
       devReportsFilterUser.reportDescription
     );
+    await reportsSteps.selectVizualizationModeForReport(graphMode.Bar);
     await reportsSteps.selectAdAccountForReport(
       addAccounts.CategoryMeta,
       addAccounts.SupersideBySuperside
@@ -421,7 +426,7 @@ test.describe(`${specName}`, () => {
       devCustomDimensionFilterUser.reportName,
       devCustomDimensionFilterUser.reportDescription
     );
-
+    await reportsSteps.selectVizualizationModeForReport(graphMode.Bar);
     await reportsSteps.selectAdAccountForReport(
       addAccounts.CategoryMeta,
       addAccounts.SupersideBySuperside
@@ -493,6 +498,7 @@ test.describe(`${specName}`, () => {
       devReportsRemoveFilterUser.reportName,
       devReportsRemoveFilterUser.reportDescription
     );
+    await reportsSteps.selectVizualizationModeForReport(graphMode.Bar);
     await reportsSteps.selectAdAccountForReport(
       addAccounts.CategoryMeta,
       addAccounts.SupersideBySuperside

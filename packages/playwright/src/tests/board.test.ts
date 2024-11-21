@@ -12,6 +12,7 @@ import { addFilterConditions } from '../utils/enum/addFilterConditions';
 import { addFilterType } from '../utils/enum/addFilterType';
 import { buttons } from '../utils/enum/buttons';
 import { dateRange } from '../utils/enum/dateRange';
+import { graphMode } from '../utils/enum/graphMode';
 import { labels } from '../utils/enum/labels';
 import { loadingSpinnerValues } from '../utils/enum/loadingSpinnerValues';
 import { messages } from '../utils/enum/messages';
@@ -133,6 +134,7 @@ test.describe(`${specName}`, () => {
       firstReport.reportName,
       firstReport.reportDesc
     );
+    await reportsSteps.selectVizualizationModeForReport(graphMode.Bar);
     await reportsSteps.selectAdAccountForReport(
       addAccounts.CategoryMeta,
       addAccounts.SupersideBySuperside
@@ -169,6 +171,7 @@ test.describe(`${specName}`, () => {
       secondReport.reportName,
       secondReport.reportDesc
     );
+    await reportsSteps.selectVizualizationModeForReport(graphMode.Bar);
     await reportsSteps.selectAdAccountForReport(
       addAccounts.CategoryMeta,
       addAccounts.SupersideBySuperside
@@ -385,6 +388,7 @@ test.describe(`${specName}`, () => {
       firstReport.reportName,
       firstReport.reportDesc
     );
+    await reportsSteps.selectVizualizationModeForReport(graphMode.Bar);
     await reportsSteps.selectAdAccountForReport(
       addAccounts.CategoryMeta,
       addAccounts.SupersideBySuperside
@@ -421,6 +425,7 @@ test.describe(`${specName}`, () => {
       secondReport.reportName,
       secondReport.reportDesc
     );
+    await reportsSteps.selectVizualizationModeForReport(graphMode.Bar);
     await reportsSteps.selectAdAccountForReport(
       addAccounts.CategoryMeta,
       addAccounts.SupersideBySuperside

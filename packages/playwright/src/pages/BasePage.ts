@@ -44,6 +44,7 @@ export class BasePage {
   public selectFilterTypeLocator = '[data-testid="select-filter-type-dropdown"]';
   public selectFilterConditionDroprownLocator = '[data-testid="select-filter-condition-dropdown"]';
   public filterValueInputFieldLocator = '[data-testid="select-filter-value-dropdown"]';
+  public selectVizualizationDropdownLocator = '[data-userflow-id="change-vizualization"]';
 
   // facebook login modal
   public facebookLoginEmailLocator = 'input#email';
@@ -76,6 +77,10 @@ export class BasePage {
       Logger.log(`Unable to find button with locator "${buttonName}"`);
     }
     throw new Error(`Neither button locator for "${buttonName}" became visible within timeout`);
+  }
+
+  async selectVizualizationModeLocator(modeName: string) {
+    return `//span[text()="${modeName}"]/ancestor::div[@data-key="${modeName.toUpperCase()}"]`;
   }
 
   async selectAdAccountCheckboxLocator(categoryName: string, adAccount: string) {

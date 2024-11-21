@@ -34,7 +34,7 @@ export const Upgrade = () => {
       <Plan
         type={SubscriptionType.COMMUNITY}
         advantages={[
-          'Connect your Facebook, TikTok, and LinkedIn data',
+          'Connect your Facebook, TikTok, and LinkedIn accounts',
           'AI Copilot (chat with your data)',
           'Create custom dimensions',
           `Create up to ${REPORTS_LIMIT} reports`,
@@ -50,9 +50,9 @@ export const Upgrade = () => {
         advantages={[
           'Includes all Free features',
           'Create unlimited reports',
-          'Multi-account analysis',
+          'Analyze data across multiple ad accounts',
           'AI-analyzed breakdown',
-          'Attribution model integration (soon)',
+          'Attribution model integration (coming soon)',
           'Priority support and onboarding'
         ]}
         actionsHeader={<span>Based on ad spend:</span>}
@@ -67,8 +67,8 @@ export const Upgrade = () => {
         advantages={[
           'All included',
           'Priority in feature requests',
-          'Exclusive Slack access to the engineering team',
-          'Co-marketing opportunities and website mention'
+          'Slack access to the Superads engineering team',
+          'Co-marketing opportunities and featured on website'
         ]}
         actionsHeader={'Custom price'}
         actions={

@@ -1,10 +1,13 @@
 'use client';
+import { useFlag } from '@unleash/nextjs';
 import React, { useCallback, useMemo } from 'react';
 import { useAnalytics } from '#/packages/analytics';
+import { useContentItemsActionsContext } from '#/packages/content-item/components/ContentItemActionsProvider';
 import { isAIDimension, isChannelDimension, isCustomDimension } from '#/packages/model-field';
-import { PLACEHOLDER_ID_PREFIX } from '#/packages/model-field/constants/aiPlaceholderFields';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
+import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
+import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
 import { MenuKey, Skeleton } from '#/packages/ui';
 import { AdAccountSelect } from '#/src/components/filters/AdAccountSelect';
 import {
@@ -119,6 +122,9 @@ const useReportFilters = (props: { model: AdBreakdownModel }) => {
   const { model } = props;
   const config = model.modelData.config;
   const analytics = useAnalytics();
+  const { subscription } = useSubscription();
+  const { paywallTrigger } = useContentItemsActionsContext();
+  const aiDimensionUnleashFlag = useFlag('ai-dimension');
   const { modelFieldsMap } = useModelFieldsByAdsAccountIds(config.adsAccountIds);
 
   const state = {
@@ -156,7 +162,17 @@ const useReportFilters = (props: { model: AdBreakdownModel }) => {
 
   const handleBreakdownChange = useCallback(
     (breakdown: MenuKey) => {
-      if (breakdown.toString().startsWith(PLACEHOLDER_ID_PREFIX)) {
+      if (
+        breakdown.toString().startsWith('ai') &&
+        !subscription?.flags?.aiDimension &&
+        !aiDimensionUnleashFlag
+      ) {
+        paywallTrigger(PAYWALL_TYPE.AI_DIMENSION);
+        analytics.track('upgrade.paywall', {
+          currentSubscription: subscription?.type,
+          paywallType: PAYWALL_TYPE.AI_DIMENSION
+        });
+
         return;
       }
 

@@ -52,7 +52,8 @@ export const UpgradeSlider: React.FC = () => {
               positionStrategy={'fixed'}
               place={'top'}
             >
-              Last 30 days ad spend
+              Your average ad spend is calculated based on the last 30 days of activity in the
+              accounts connected to this workspace.
             </Tooltip>
           </div>
         </Skeleton>

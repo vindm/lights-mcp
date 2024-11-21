@@ -27,7 +27,11 @@ export const AddReport: React.FC<{
         createItem({ isFolder: false, parentId: boardId, childIdAfter });
       }}
     >
-      {isVerticalButton ? null : `Add report`}
+      {isVerticalButton ? null : (
+        <span data-userflow-id={'board-add-report'} className='pr-2'>
+          Add report
+        </span>
+      )}
     </Button>
   );
 };
