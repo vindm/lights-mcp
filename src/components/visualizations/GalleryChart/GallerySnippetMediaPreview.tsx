@@ -54,7 +54,7 @@ export const GallerySnippetMediaPreview = (props) => {
         onClick={openMedia ? () => openMedia?.(item) : undefined}
       />
       {size === 'xs' || isAccBreakdown ? null : (
-        <div className={'absolute bottom-3 left-3'}>
+        <div className={'absolute z-10 bottom-3 left-3 pointer-events-none'}>
           <Skeleton active={showPlaceholder}>
             <AssetTypeBadge assetType={item?.assetType} size={'md'} />
           </Skeleton>

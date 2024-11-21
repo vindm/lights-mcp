@@ -37,7 +37,8 @@ export const UpgradeSliderButton: React.FC<{ sum: number; isLoading?: boolean }>
               className={'w-4 h-4 text-black/80 hover:text-black/100'}
             />
             <Tooltip id={`your-avg-monthly-ad-spend`} place={'right'} positionStrategy={'fixed'}>
-              Your average monthly ad spend
+              Your average ad spend is calculated based on the last 30 days of activity in the
+              accounts connected to this workspace.
             </Tooltip>
           </div>
 

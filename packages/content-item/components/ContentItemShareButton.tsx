@@ -113,7 +113,7 @@ export const ContentItemShareButton: React.FC<ShareReportButtonProps> = ({ id, .
           ? {
               positionStrategy: 'fixed',
               title: `This ${textType} is published`,
-              content: `Anyone with the link can view this ${textType} (no login needed)${showPublicStatusDiff ? `.\nCurrently displaying ${publicItemsInPublicBoardAmount} of ${items.length} reports. Publish other reports to make them visible.` : ''}`
+              content: `Anyone with the link can view this ${textType} (no login needed)${showPublicStatusDiff ? `.\nCurrently displaying ${publicItemsInPublicBoardAmount} of ${items.length} reports.\nPublish other reports to make them visible.` : ''}`
             }
           : {
               positionStrategy: 'fixed',
@@ -123,8 +123,13 @@ export const ContentItemShareButton: React.FC<ShareReportButtonProps> = ({ id, .
       }
       {...rest}
       buttonProps={{
+        tipProps: {
+          style: { width: '420px' }
+        },
         ...(rest.buttonProps || {}),
-        'data-userflow-id': 'share-report'
+        ...(rest.size !== 'xs' && {
+          'data-userflow-id': 'share-report'
+        })
       }}
     >
       {!published && (

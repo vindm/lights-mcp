@@ -149,11 +149,8 @@ export const ActiveSubscriptionSnippet = () => {
                 <div className='flex items-center text-xs gap-1'>
                   <div className='inline-block w-2 h-2 bg-primary-5 rounded-full' />{' '}
                   <span>
-                    Current month spend{' '}
-                    <span className='text-gray-500'>
-                      ({invoiceDateStart} to {invoiceDateEnd})
-                    </span>
-                    : {formatValueFull(subscription?.currentAdsSpent, FieldRenderFormat.USD)}
+                    Current month spend :{' '}
+                    {formatValueFull(subscription?.currentAdsSpent, FieldRenderFormat.USD)}
                   </span>
                 </div>
 
@@ -161,16 +158,8 @@ export const ActiveSubscriptionSnippet = () => {
                   <div className='flex items-center text-xs gap-1'>
                     <div className='inline-block w-2 h-2 bg-primary-3 rounded-full' />{' '}
                     <span>
-                      Last month spend{' '}
-                      <span className='text-gray-500'>
-                        (
-                        {format(
-                          subDays(new Date(Number(subscription?.invoiceDateStart) * 1000), 30),
-                          'MMM d'
-                        )}{' '}
-                        to {invoiceDateStart})
-                      </span>
-                      : {formatValueFull(previousMonthSpend.sum, FieldRenderFormat.USD)}
+                      Previous month spend :{' '}
+                      {formatValueFull(previousMonthSpend.sum, FieldRenderFormat.USD)}
                     </span>
                   </div>
                 )}
@@ -178,7 +167,7 @@ export const ActiveSubscriptionSnippet = () => {
                 <div className='flex items-center text-xs gap-1'>
                   <div className='inline-block w-2 h-2 bg-neutral-2 rounded-full' />{' '}
                   <span>
-                    Your monthly limit:{' '}
+                    Your monthly quota:{' '}
                     {formatValueFull(subscription.subscriptionCostLimit, FieldRenderFormat.USD)}
                   </span>
                 </div>

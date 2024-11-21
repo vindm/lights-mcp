@@ -325,6 +325,19 @@ export class ReportsSteps extends BaseSteps {
     await this.selectAdAccount(categoryName, accountName);
   }
 
+  async selectVizualizationModeForReport(modeName: string) {
+    const dropdownLocator = this.basePage.selectVizualizationDropdownLocator;
+    await BaseSteps.waitForMiliseconds(300);
+    await this.page.locator(dropdownLocator).hover();
+    await this.page.locator(dropdownLocator).click();
+    await BaseSteps.waitForMiliseconds(300);
+    await this.forceClickOnXPATHLocator(
+      await this.basePage.selectVizualizationModeLocator(modeName)
+    );
+    await BaseSteps.waitForMiliseconds(300);
+    // await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPagePulse, false);
+  }
+
   async clickOnMultipleSelectionToggle() {
     const dropdownLocator = this.basePage.selectAdAccountDropdownLocator;
     await BaseSteps.waitForMiliseconds(300);
@@ -735,7 +748,6 @@ export class ReportsSteps extends BaseSteps {
     );
 
     // Compare the screenshot with the resized downloaded image (85% threshold)
-    // todo: change back to 85% when will be released
-    await this.compareImages(screenshotPath, resizedImagePath, 0.84);
+    await this.compareImages(screenshotPath, resizedImagePath, 0.85);
   }
 }
