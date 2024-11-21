@@ -7,7 +7,7 @@ export const DesktopSidebar: React.FC<{ from?: string; children?: React.ReactNod
   const { from, children } = props;
 
   return (
-    <div className='flex grow flex-col overflow-y-scroll bg-secondary-100 gap-y-3'>
+    <div className='flex grow flex-col overflow-hidden bg-secondary-100 gap-y-3'>
       <div className={'mx-2.5 mt-4 mb-0.5 space-y-2'}>
         <WorkspaceDropdown buttonClassName={'pr-5'} />
         {from ? <NavBackButton to={from} /> : null}
