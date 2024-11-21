@@ -5,9 +5,9 @@ import { CreateCustomDimensionButton } from './CreateCustomDimensionButton';
 
 export const dynamic = 'force-dynamic';
 
-async function DimensionsPage() {
+function DimensionsPage() {
   return (
-    <div>
+    <div data-testid='custom-dimensions-page'>
       <PageHeader
         title={'Custom dimensions'}
         subtitle={'Break down your naming conventions into attributes'}

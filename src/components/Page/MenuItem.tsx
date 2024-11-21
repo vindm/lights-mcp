@@ -38,6 +38,7 @@ export default function MenuItem(props: {
   const sanitizeUrl = (url: string): string => {
     try {
       const urlObj = new URL(url, window.location.origin);
+
       return urlObj.pathname;
     } catch {
       // If URL parsing fails, just return the original string with query params removed
@@ -45,11 +46,29 @@ export default function MenuItem(props: {
     }
   };
 
+  const getCurrent = (url: string): boolean => {
+    const sanitizedUrl = sanitizeUrl(url);
+    const sanitizedPathname = sanitizeUrl(pathname);
+
+    // Special handling for settings routes
+    if (sanitizedUrl.startsWith('/settings')) {
+      // For the main settings MenuItem ('/settings')
+      if (sanitizedUrl === '/settings') {
+        return sanitizedPathname.startsWith('/settings');
+      }
+      // For nested settings MenuItems ('/settings/members', '/settings/data', etc.)
+      return sanitizedPathname === sanitizedUrl;
+    }
+
+    // Default behavior for non-settings routes
+    return sanitizedPathname === sanitizedUrl;
+  };
+
   const {
     name,
     href,
     icon,
-    current = pathname === sanitizeUrl(href),
+    current = getCurrent(href),
     withFrom,
     innerRef,
     notification,

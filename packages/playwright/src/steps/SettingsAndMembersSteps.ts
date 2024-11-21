@@ -61,6 +61,14 @@ export class SettingsAndMembersSteps extends BaseSteps {
     await BaseSteps.waitForMiliseconds(500);
   }
 
+  async clickOnSelectButton(workspaceName: string) {
+    await BaseSteps.waitForMiliseconds(500);
+    await this.forceClickOnXPATHLocator(
+      await this.settingsAndMembersPage.getSelectButtonByWorkspaceName(workspaceName)
+    );
+    await BaseSteps.waitForMiliseconds(500);
+  }
+
   // verifications
   async memberItemShouldBeDisplayed(memberEmail: string, displayed = true) {
     Logger.log(

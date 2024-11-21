@@ -228,6 +228,9 @@ module.exports = {
       },
       fontSize: {
         '2.5xl': '1.75rem'
+      },
+      maxWidth: {
+        '10/12': '83.333333%'
       }
     }
   },

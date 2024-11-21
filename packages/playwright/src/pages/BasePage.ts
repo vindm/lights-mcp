@@ -1,5 +1,6 @@
 import { Page } from '@playwright/test';
 import { config } from '../utils/config';
+import { labels } from '../utils/enum/labels';
 import { loadingSpinnerValues } from '../utils/enum/loadingSpinnerValues';
 import { Logger } from '../utils/logger';
 
@@ -23,7 +24,7 @@ export class BasePage {
   ]`;
 
   public labelLocator = 'h1, h2';
-  public labelOnModalLocator = 'section h2';
+  public labelOnModalLocator = '(//section//h1 | //section//h2)[last()]';
   public emailInputField = '#email';
   public passwordInputField = '#password';
   public errorMessage = 'p';
@@ -97,5 +98,24 @@ export class BasePage {
 
   async getToggleElementLocatorByName(itemName: string) {
     return `//span[text()="${itemName}"]/ancestor::label`;
+  }
+
+  async getModalLocatorByLabelName(labelName: string) {
+    switch (labelName) {
+      case labels.DataSources:
+        return `//div[@data-testid="datasources-page"]`;
+      case labels.CustomDimensions:
+        return `//div[@data-testid="custom-dimensions-page"]`;
+      case labels.SuperAdsPlans:
+        return `//div[@data-testid="upgrade-page"]`;
+      case labels.Subscription:
+        return `//div[@data-testid="subscription-page"]`;
+      case labels.Profile:
+        return `//div[@data-testid="profile-page"]`;
+      case labels.Workspaces:
+        return `//div[@data-testid="workspaces-page"]`;
+      default:
+        return `//div[@data-testid="members-page"]`;
+    }
   }
 }

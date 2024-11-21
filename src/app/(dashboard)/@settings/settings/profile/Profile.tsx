@@ -1,7 +1,7 @@
 'use client';
 import React from 'react';
-import { ProfileForm } from '#/src/app/settings/profile/ProfileForm';
 import { IUserInfo, useUpdateUserMutation, useUserQuery } from '#/src/queries/useUserQuery';
+import { ProfileForm } from './ProfileForm';
 
 export const Profile = React.memo((props) => {
   const { data: userInfo } = useUserQuery();

@@ -59,7 +59,7 @@ test.describe('Custom Dimensions Tests', () => {
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await loginSteps.openSettingsAndMembersPage();
-    await settingsAndMembersSteps.shouldHaveLabel(labels.Members);
+    await settingsAndMembersSteps.shouldHaveLabelOnModal(labels.Members);
     await settingsAndMembersSteps.clickOnUIElement(buttons.CustomDimensions);
     Logger.log(`\tItems stored in array:`);
     customDimensionsArray.forEach(([name, desc]) => {
@@ -113,6 +113,7 @@ test.describe('Custom Dimensions Tests', () => {
     await BaseSteps.waitForMiliseconds(3000);
     await loginSteps.openSettingsAndMembersPage();
     await settingsAndMembersSteps.clickOnUIElement(buttons.CustomDimensions);
+    await settingsAndMembersSteps.shouldHaveLabelOnModal(labels.CustomDimensions);
     await customDimensionsSteps.addCustomDimensionWithDefineType(
       devDefineDimensionUser.customDimensionName,
       devDefineDimensionUser.customDimensionDescription,
@@ -151,6 +152,7 @@ test.describe('Custom Dimensions Tests', () => {
     await BaseSteps.waitForMiliseconds(3000);
     await loginSteps.openSettingsAndMembersPage();
     await settingsAndMembersSteps.clickOnUIElement(buttons.CustomDimensions);
+    await settingsAndMembersSteps.shouldHaveLabelOnModal(labels.CustomDimensions);
     await customDimensionsSteps.addCustomDimensionWithExtractType(
       devExtractDimensionUser.customDimensionName,
       devExtractDimensionUser.customDimensionDescription,
@@ -189,6 +191,7 @@ test.describe('Custom Dimensions Tests', () => {
     await BaseSteps.waitForMiliseconds(3000);
     await loginSteps.openSettingsAndMembersPage();
     await settingsAndMembersSteps.clickOnUIElement(buttons.CustomDimensions);
+    await settingsAndMembersSteps.shouldHaveLabelOnModal(labels.CustomDimensions);
 
     await customDimensionsSteps.addCustomDimensionWithDefineType(
       devDefineDimensionUser.customDimensionName,

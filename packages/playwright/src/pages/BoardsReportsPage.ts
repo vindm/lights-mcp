@@ -103,4 +103,8 @@ export class ReportsPage extends BasePage {
   async getSubboardLocatorByName(subboardName: string) {
     return `(//div//*[text()="${subboardName}"])[last()]`;
   }
+
+  async getAdAccountLocatorByName(adAccount: string) {
+    return `//span[text()="${adAccount}"]/ancestor::div[@role="menuitemcheckbox"]`;
+  }
 }

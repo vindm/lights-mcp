@@ -4,6 +4,7 @@ import React, { useEffect } from 'react';
 import { Button, Input, InputProps } from 'react-aria-components';
 import { mergeRefs } from 'react-merge-refs';
 import { classNames } from '../../utils/classNames';
+import { IconProps } from '../Icon';
 
 export type TextInputProps = Omit<InputProps, 'size'> & {
   className?: string;
@@ -17,6 +18,7 @@ export type TextInputProps = Omit<InputProps, 'size'> & {
   unit?: React.ReactNode;
   icon?: React.FC<{ className?: string }>;
   inputClassName?: string;
+  iconProps?: IconProps['iconProps'];
 };
 
 export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((props, ref) => {
@@ -34,6 +36,7 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
     autoFocusDelay,
     className,
     inputClassName,
+    iconProps,
     ...rest
   } = props;
 
@@ -91,13 +94,10 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
       />
       {Icon ? (
         <Icon
+          {...iconProps}
           className={classNames(
             'absolute z-10 top-1/2 -translate-y-1/2 w-4 h-4 left-2 mx-px text-gray-500',
-            {
-              // 'w-4 h-4 left-2 mx-px text-gray-500': size === 'md' || size === 'medium'
-              // 'w-4 h-4 left-2 mx-px text-gray-500': size === 'sm' || size === 'small',
-              // 'w-4 h-4 left-2 mx-px text-gray-500': size === 'xs' || size === 'xsmall'
-            }
+            ...(iconProps?.className ? [iconProps.className] : [])
           )}
         />
       ) : null}

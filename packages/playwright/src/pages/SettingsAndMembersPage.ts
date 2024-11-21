@@ -27,4 +27,7 @@ export class SettingsAndMembersPage extends BasePage {
   async getAdAccountCheckboxLocatorByName(name: string) {
     return `[data-ad-account-name="${name}"] [type="checkbox"]`;
   }
+  async getSelectButtonByWorkspaceName(workspaceName: string) {
+    return `//span[text()="${workspaceName}"]/ancestor::div[@data-testid="workspaces-page"]//button[@data-test-id="select-workspace-btn"]`;
+  }
 }

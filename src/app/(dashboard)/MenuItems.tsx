@@ -10,7 +10,7 @@ export const MenuItems = () => {
       <MenuItem name='Home' href='/' icon={HomeIcon} />
       <MenuItem
         name='Settings & members'
-        href={`/settings/members`}
+        href={`/settings`}
         withFrom
         icon={Cog8ToothIcon}
         data-userflow-id='settings-members'

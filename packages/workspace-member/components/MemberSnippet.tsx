@@ -101,13 +101,13 @@ export const MemberSnippet: React.FC<{
           </div>
         </Skeleton>
         <Skeleton active={isLoading}>
-          <div className={'flex flex-1 items-center min-w-20'}>
+          <div className={'flex flex-1 items-center min-w-20 lg:min-w-10 '}>
             <MemberRole user={user} />
           </div>
         </Skeleton>
         <div
           className={classNames(
-            'flex flex-1 shrink-2 justify-end gap-x-4 items-center min-w-[100px] sm:min-w-[150px]'
+            'flex flex-1 shrink-2 justify-end gap-x-4 items-center min-w-[100px] lg:min-w-10'
           )}
         >
           <Skeleton active={isLoading}>

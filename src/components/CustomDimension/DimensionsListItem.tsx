@@ -81,7 +81,7 @@ export const CustomDimensionsListItem: React.FC<{
             </div>
           </div>
 
-          <div className={'flex basis-1/4 px-3 truncate'}>
+          <div className={'flex md:basis-1/4 px-3 truncate'}>
             {expanded ? (
               <span className={'text-sm text-gray-500'}>Channels</span>
             ) : (

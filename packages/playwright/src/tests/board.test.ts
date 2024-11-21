@@ -326,8 +326,8 @@ test.describe(`${specName}`, () => {
     await BaseSteps.waitForMiliseconds(3000);
 
     await reportsSteps.checkIfBoardIsDisplayedInTable(devBoardPublishUser.boardName);
-    await BaseSteps.waitForMiliseconds(500);
     await reportsSteps.expandBoard(devBoardPublishUser.boardName);
+    await BaseSteps.waitForMiliseconds(500);
     await reportsSteps.checkIfReportIsDisplayedInTable(fisrtSubboard.boardName);
     await reportsSteps.checkIfReportIsDisplayedInTable(secondSubboard.boardName);
     await BaseSteps.waitForMiliseconds(500);

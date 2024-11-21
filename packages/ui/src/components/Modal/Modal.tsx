@@ -23,6 +23,7 @@ export const Modal: React.FC<ModalProps> = (props) => {
     children,
     onClose,
     dialogClassName,
+    ariaLabel,
     ...rest
   } = props;
 
@@ -36,6 +37,7 @@ export const Modal: React.FC<ModalProps> = (props) => {
     >
       <ModalContainer size={size} wFull={wFull} hFull={hFull} animate={animate} position={position}>
         <ModalDialog
+          aria-label={ariaLabel}
           position={position}
           overflowHidden={overflowHidden}
           className={dialogClassName}
@@ -68,7 +70,8 @@ const ModelContent = (
     overflowHidden,
     noPadding,
     children,
-    close
+    close,
+    headerClassName
   } = props;
 
   if (type === 'announcement') {
@@ -78,7 +81,7 @@ const ModelContent = (
   return (
     <>
       {title || subtitle || withClose ? (
-        <ModalHeader absolute={absoluteHeader}>
+        <ModalHeader absolute={absoluteHeader} className={headerClassName}>
           <div className={classNames('flex flex-col gap-y-1')}>
             {title ? <ModalHeading>{title}</ModalHeading> : null}
             {subtitle ? <ModalSubHeading>{subtitle}</ModalSubHeading> : null}

@@ -12,6 +12,7 @@ import { getQueryClient } from '#/src/utils/getQueryClient';
 
 interface LayoutProps {
   children: React.ReactNode;
+  settings?: React.ReactNode;
 }
 
 export const dynamic = 'force-dynamic';
@@ -42,7 +43,10 @@ const DashboardLayout = WithUserAuthRequired(async (props: LayoutProps) => {
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       {workspace ? (
-        <PageLayout desktopSidebar={<SidebarMenu />}>{props.children}</PageLayout>
+        <PageLayout desktopSidebar={<SidebarMenu />}>
+          {props.children}
+          {props.settings}
+        </PageLayout>
       ) : (
         <SelectWorkspaceScreen from={from} />
       )}
