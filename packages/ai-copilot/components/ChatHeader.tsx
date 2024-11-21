@@ -32,7 +32,10 @@ export const ChatHeader: React.FC<ChatListProps> = ({
         size={'sm'}
         weight={'ghost'}
         color={'white'}
-        dropdownMenuClassName={`min-w-[380px] max-w-[${rightSidebarWidth}px] truncate`}
+        dropdownMenuClassName={`min-w-[360px] truncate`}
+        dropdownMenuStyle={{
+          maxWidth: rightSidebarWidth ? `${parseInt(rightSidebarWidth - 40)}px` : 'auto'
+        }}
         placeholder={isLoading ? 'Loading history...' : 'Untitled chat'}
         buttonProps={{ noBorder: true, className: 'pl-2 pr-1 truncate' }}
         withSearch={chats.length > 5}

@@ -34,6 +34,8 @@ export interface SelectProps extends Omit<DropdownProps, 'children' | 'label'> {
   onSelectionChange?: DropdownMenuProps['onSelectionChange'];
   onFilterChange?: (value: string) => void;
   MenuSectionHeaderComponent?: DropdownMenuProps['MenuSectionHeaderComponent'];
+  dropdownClassName?: string;
+  dropdownMenuStyle?: any;
   dropdownMenuClassName?: string;
   loadMore?: () => void;
 }
@@ -61,6 +63,8 @@ export const Select: React.FC<
     onFilterChange: onFilterChangeProp,
     loadMore,
     truncate = 7,
+    dropdownClassName,
+    dropdownMenuStyle,
     dropdownMenuClassName,
     ...rest
   } = props;
@@ -118,7 +122,8 @@ export const Select: React.FC<
       size={'xs'}
       color={'neutral'}
       weight='outline'
-      className={'!max-h-[55vh] overflow-x-hidden'}
+      style={{ width: '100px' }}
+      className={classNames('!max-h-[55vh] overflow-x-hidden', dropdownClassName)}
       label={
         typeof label === 'function' ? (
           label(selectedProperties, { open })
@@ -149,6 +154,7 @@ export const Select: React.FC<
 
       <DropdownMenu
         truncate={truncate}
+        style={dropdownMenuStyle}
         className={classNames('max-h-[auto]', dropdownMenuClassName)}
         emptyList={emptyList}
         selectionMode={multiple ? 'multiple' : 'single'}
