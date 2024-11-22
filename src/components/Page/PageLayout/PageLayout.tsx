@@ -109,7 +109,18 @@ export default function PageLayout(props: PageLayoutProps) {
     [sidebarWidth, sidebarOpen, openedFolders]
   );
 
-  const [chatOpen, setChatOpen] = useState(false);
+  const [chatOpen, _setChatOpen] = useState(false);
+  const setChatOpen = (isOpen: boolean) => {
+    analytivs.track(isOpen ? 'ai-copilot.opened' : 'ai-copilot.closed');
+
+    _setChatOpen(isOpen);
+
+    if (isOpen) {
+      document.body.classList.add('has-sidebar');
+    } else {
+      document.body.classList.remove('has-sidebar');
+    }
+  };
   const aiCopilotContextValue = useMemo(
     () => ({
       toggleChat: setChatOpen,
@@ -121,15 +132,6 @@ export default function PageLayout(props: PageLayoutProps) {
     [chatOpen, setChatOpen]
   );
   const analytivs = useAnalytics();
-  useEffect(() => {
-    if (chatOpen) {
-      analytivs.track('ai-copilot.opened');
-      document.body.classList.add('has-sidebar');
-    } else {
-      analytivs.track('ai-copilot.closed');
-      document.body.classList.remove('has-sidebar');
-    }
-  }, [chatOpen]);
 
   useEffect(() => {
     toggleScroll(!sidebarOpen);
