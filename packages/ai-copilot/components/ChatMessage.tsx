@@ -139,7 +139,7 @@ export const ChatMessage: React.FC<MessageProps> = ({
               {message.role === IChatMessageRole.ASSISTANT ? (
                 <div
                   className={
-                    'flex items-center justify-between opacity-0 group-hover:opacity-100 transition-all delay-200 group-hover:delay-0 -mx-2'
+                    'flex items-center justify-between opacity-0 group-hover:opacity-100 transition-all delay-200 group-hover:delay-0 -ml-2'
                   }
                 >
                   <div className={'flex items-center flex-1 gap-0.5'}>
