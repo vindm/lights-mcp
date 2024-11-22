@@ -6,6 +6,7 @@ export const useScrollToLastReadMessage = (props) => {
 
   const listRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const lastMessageRef = useRef<HTMLDivElement>(null);
   const lastReadMessageRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const [lastReadIndex, setLastReadIndex] = useState(-1);
@@ -50,7 +51,10 @@ export const useScrollToLastReadMessage = (props) => {
       }, 250);
     } else if (!lastReadMessageRef.current) {
       timer = setTimeout(() => {
-        bottomRef.current?.scrollIntoView({ behavior: 'smooth', inline: 'start' });
+        (lastMessageRef?.current || bottomRef.current)?.scrollIntoView({
+          behavior: 'smooth',
+          inline: 'start'
+        });
       }, 1);
       setLastReadIndex(messages.length - 1);
     }
@@ -62,11 +66,20 @@ export const useScrollToLastReadMessage = (props) => {
     setLastReadIndex(-1);
   }, [isLoadingChat, chatId]);
 
+  useEffect(() => {
+    if (chatId !== prevChatId.current) {
+      lastMessageRef.current = null;
+      lastReadMessageRef.current = null;
+      prevChatId.current = chatId;
+    }
+  }, [chatId]);
+
   return {
     lastReadIndex,
     bottomRef,
     listRef,
     containerRef,
+    lastMessageRef,
     lastReadMessageRef,
     scrollToLastReadMessage
   };

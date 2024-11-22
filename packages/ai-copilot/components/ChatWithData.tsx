@@ -61,7 +61,7 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
     reportIdRef.current = reportId;
   }, [reportId]);
 
-  const { lastReadIndex, listRef, bottomRef, containerRef, lastReadMessageRef } =
+  const { lastReadIndex, listRef, bottomRef, containerRef, lastMessageRef, lastReadMessageRef } =
     useScrollToLastReadMessage({
       chatId: chatId,
       messages,
@@ -141,14 +141,15 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
             ) : null}
 
             {messages.length ? (
-              <div className='flex flex-col justify-end gap-2 px-3 pt-8'>
+              <div className='flex flex-col justify-end px-3 pt-6'>
                 <AnimatePresence key={chatId}>
                   {messages.map((message, index) => (
                     <motion.div
+                      ref={index === messages.length - 1 ? lastMessageRef : null}
                       key={message.id}
                       data-message-id={message.id}
                       data-message-index={index}
-                      className='overflow-hidden'
+                      className='overflow-hidden pt-2'
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 100 }}
                     >
