@@ -51,10 +51,17 @@ export const useChatMessages = () => {
 
   const { model, templates } = useChatWithDataContext();
 
-  const { adsAccounts, modelFields, tableData, tablePagination, tableSummary, visualizationData } =
-    useReportAICopilotContext({
-      model
-    });
+  const {
+    adsAccounts,
+    modelFields,
+    tableData,
+    report,
+    tablePagination,
+    tableSummary,
+    visualizationData
+  } = useReportAICopilotContext({
+    model
+  });
 
   const [inputMessage, setInputMessage] = useState('');
   const [isMessageComplete, setIsMessageComplete] = useState(true);
@@ -206,16 +213,9 @@ export const useChatMessages = () => {
           name: action.name,
           args: action.args
         })),
-        ads_accounts: adsAccounts
-          ?.filter((acc) => !acc.deletedAt)
-          .map((acc) => ({
-            id: acc.id,
-            name: acc.adsAccountName,
-            type: acc.type,
-            currency: acc.currency
-          })),
-        model: { id: model.id, adsAccounts: model?.adsAccounts, modelData: model?.modelData },
+        model: report,
         fields: modelFields,
+        ads_accounts: adsAccounts,
         messages: messages.map((message) => {
           return { id: message.id, role: message.role, content: message.content };
         })
@@ -273,15 +273,8 @@ export const useChatMessages = () => {
         table_data: tableData,
         table_summary: tableSummary,
         table_pagination: tablePagination,
-        ads_accounts: adsAccounts
-          ?.filter((acc) => !acc.deletedAt)
-          .map((acc) => ({
-            id: acc.id,
-            name: acc.adsAccountName,
-            type: acc.type,
-            currency: acc.currency
-          })),
-        model: { id: model.id, adsAccounts: model?.adsAccounts, modelData: model?.modelData },
+        ads_accounts: adsAccounts,
+        model: report,
         fields: modelFields,
         templates,
         messages: newMessages.map((message) => {

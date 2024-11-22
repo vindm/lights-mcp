@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { ContentItem } from '#/packages/content-item';
+import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { getContentItemQueryKey } from '#/packages/content-item/queries/useContentItemQuery';
 import { ModelField } from '#/packages/model-field';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
@@ -13,11 +14,21 @@ import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { ChartType } from '#/src/types/ChartType';
 
 export const useReportAICopilotContext = (props: {
-  model: AdBreakdownModel;
+  model: AdBreakdownModel | null;
 }): {
-  adsAccounts?: AdsAccount[];
+  adsAccounts?: {
+    id: AdsAccount['adsAccountId'];
+    name: AdsAccount['adsAccountName'];
+    type: AdsAccount['type'];
+    currency: AdsAccount['currency'];
+  }[];
   modelFields?: ModelField[];
-  report?: ContentItem;
+  report?: Pick<ContentItem, 'id' | 'name' | 'description'> & {
+    parentName: ContentItem['name'];
+    parentDescription: ContentItem['description'];
+    modelData: AdBreakdownModel['modelData'];
+    adsAccounts: AdBreakdownModel['adsAccounts'];
+  };
   tableData?: AdBreakdownResult['result'];
   tableSummary?: Summary;
   tablePagination?: PaginationMeta;
@@ -30,7 +41,15 @@ export const useReportAICopilotContext = (props: {
 
   const { modelFields } = useModelFieldsByAdsAccountIds(specs?.config.adsAccountIds);
 
-  const adsAccounts = useModelAdsAccounts(id);
+  const adsAccounts =
+    useModelAdsAccounts(id)
+      ?.filter((acc) => !acc.deletedAt)
+      .map((acc) => ({
+        id: acc.id,
+        name: acc.adsAccountName,
+        type: acc.type,
+        currency: acc.currency
+      })) || undefined;
 
   const visQueryKey = useAdBreakdownQueryKey({
     id,
@@ -47,7 +66,10 @@ export const useReportAICopilotContext = (props: {
     selectedChart: ChartType.TABLE
   });
 
-  const report = queryClient.getQueryData<ContentItem>(getContentItemQueryKey(model?.id));
+  const contentItem = queryClient.getQueryData<ContentItem>(getContentItemQueryKey(model?.id));
+
+  const { itemsParentMap, contentItemsMap } = useContentItems({});
+  const parentContentItem = contentItemsMap.get(itemsParentMap.get(model?.id));
 
   const visualizationData = queryClient.getQueryData<AdBreakdownResult>(visQueryKey)?.result;
 
@@ -58,7 +80,7 @@ export const useReportAICopilotContext = (props: {
     model?.id,
     tableQueryKey[2],
     tableQueryKey[3],
-    report?.specs.config.filters
+    contentItem?.specs.config.filters
   ]);
 
   const tablePagination = queryClient.getQueryData<PaginationMeta>([
@@ -66,8 +88,22 @@ export const useReportAICopilotContext = (props: {
     model?.id,
     tableQueryKey[2],
     tableQueryKey[3],
-    report?.specs.config.filters
+    contentItem?.specs.config.filters
   ]);
+
+  const report =
+    (contentItem &&
+      parentContentItem &&
+      model && {
+        id: contentItem?.id,
+        name: contentItem?.name,
+        description: contentItem?.description,
+        parentName: parentContentItem?.name,
+        parentDescription: parentContentItem?.description,
+        modelData: model?.modelData,
+        adsAccounts: model?.adsAccounts
+      }) ||
+    undefined;
 
   return {
     adsAccounts,

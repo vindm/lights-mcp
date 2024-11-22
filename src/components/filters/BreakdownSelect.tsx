@@ -108,15 +108,6 @@ export const BreakdownSelect = (
             )
           }
         />
-      ) : menuSectionHeaderComponentProps.group === ModelFieldGroupName.CUSTOM_DIMENSION ? (
-        <MenuSectionHeader
-          {...menuSectionHeaderComponentProps}
-          group={
-            <div className={'flex-1'}>
-              <span>{menuSectionHeaderComponentProps.group} dimensions</span>
-            </div>
-          }
-        />
       ) : (
         <MenuSectionHeader
           {...menuSectionHeaderComponentProps}
