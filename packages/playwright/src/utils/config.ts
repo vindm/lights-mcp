@@ -15,6 +15,9 @@ export const config = {
       : `${process.env.PREVIEW_URL}/`
     : `https://app.superads.ai/`,
 
+  boardEmail: 'oleksii.marianchenko+boards@devico.io',
+  boardPassword: 'Superads123',
+  boardWebsite: `Boards`,
   devEmail: 'oleksii.marianchenko+superads@devico.io',
   devFirstName: 'Oleksii',
   devLastName: 'Marianchenko',
@@ -23,9 +26,10 @@ export const config = {
   facebookTestAccEmail: `test_zspkczi_customer@tfbnw.net`,
   facebookTestAccPass: `Superads123`,
   nextUserId: `${process.env.NEXTUSERID}`,
+  reportEmail: 'oleksii.marianchenko+reports@devico.io',
+  reportPassword: 'Superads123',
+  reportWebsite: `Reports`,
   subEmail: 'oleksii.marianchenko+sub001@devico.io',
-  subFirstName: 'Oleksii',
-  subLastName: 'Marianchenko',
   subPassword: 'Great123',
   subPaidWebsite: `Paid Workspace`,
   subUnpaidWebsite: `Unpaid Workspace`,

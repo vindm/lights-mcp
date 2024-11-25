@@ -142,9 +142,9 @@ export class BaseSteps {
 
   async openSettingsAndMembersPage() {
     Logger.log('Opening settings and members page');
-    await BaseSteps.waitForMiliseconds(300);
+    await BaseSteps.waitForMiliseconds(500);
     await this.page.click(this.basePage.settingsAndMembersButton);
-    await BaseSteps.waitForMiliseconds(300);
+    await BaseSteps.waitForMiliseconds(500);
   }
 
   async signOut() {
@@ -670,17 +670,33 @@ export class BaseSteps {
       userWorkspace = `Workspace+${randomValue}`;
       userWebsite = `${config.devWebsite}`;
     }
+    if (name.startsWith('reports')) {
+      userFirstName = `${config.devFirstName}`;
+      userLastName = `${config.devLastName}`;
+      useremail = `${config.reportEmail}`;
+      userPassword = `${config.reportPassword}`;
+      userWorkspace = `Workspace+${randomValue}`;
+      userWebsite = `${config.reportWebsite}`;
+    }
+    if (name.startsWith('boards')) {
+      userFirstName = `${config.devFirstName}`;
+      userLastName = `${config.devLastName}`;
+      useremail = `${config.boardEmail}`;
+      userPassword = `${config.boardPassword}`;
+      userWorkspace = `Workspace+${randomValue}`;
+      userWebsite = `${config.boardWebsite}`;
+    }
     if (name.startsWith('subUnpaid')) {
-      userFirstName = `${config.subFirstName}`;
-      userLastName = `${config.subLastName}`;
+      userFirstName = `${config.devFirstName}`;
+      userLastName = `${config.devLastName}`;
       useremail = `${config.subEmail}`;
       userPassword = `${config.subPassword}`;
       userWorkspace = `Workspace+${randomValue}`;
       userWebsite = `${config.subUnpaidWebsite}`;
     }
     if (name.startsWith('subPaid')) {
-      userFirstName = `${config.subFirstName}`;
-      userLastName = `${config.subLastName}`;
+      userFirstName = `${config.devFirstName}`;
+      userLastName = `${config.devLastName}`;
       useremail = `${config.subEmail}`;
       userPassword = `${config.subPassword}`;
       userWorkspace = `Workspace+${randomValue}`;
