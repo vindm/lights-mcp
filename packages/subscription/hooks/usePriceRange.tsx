@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { useLastMonthSpend } from './useLastMonthSpend';
+import { useSubscription } from './useSubscription';
 import { getScaledValue, getValueFromPercentage } from '../utils/getScaledValue';
 
 export const usePriceRange = () => {
-  const { sum, isLoading } = useLastMonthSpend();
-  const scaledSum = getScaledValue(sum);
+  const { subscription, isLoading } = useSubscription();
+  const sum = subscription?.currentAdsSpent;
+  const scaledSum = getScaledValue(sum || 0);
   const [value, setValue] = useState(0);
 
   useEffect(() => {
