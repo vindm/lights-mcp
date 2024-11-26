@@ -10,6 +10,7 @@ import { DataSourceExpired } from '#/src/components/DataSources/DataSourceExpire
 import { DataSourceSynced } from '#/src/components/DataSources/DataSourceSynced';
 import { DataSourceSyncing } from '#/src/components/DataSources/DataSourceSyncing';
 import { Snippet } from '#/src/components/List/Snippet';
+import { DataSourceVolumeSynced } from './DataSourceVolumeSynced';
 
 export const DataSourcesListItem: React.FC<{
   adAccount?: AdsAccount;
@@ -85,10 +86,20 @@ export const DataSourcesListItem: React.FC<{
 
       <div
         className={
-          'hidden md:flex flex-1 items-center gap-x-4 px-4 border-r border-r-gray-50 truncate'
+          'flex mb-2 md:mb-0 flex-1 items-center gap-x-4 px-4 border-r border-r-gray-50 truncate'
         }
       >
-        <DataSourceConnectedAt adAccount={adAccount} />
+        {adAccount?.expiredSession ? (
+          <DataSourceExpired adAccount={adAccount} />
+        ) : triggerJob?.isPending || (importResult && !importResult?.completed) ? (
+          <DataSourceSyncing importResult={importResult} />
+        ) : importResult ? (
+          <DataSourceSynced adAccount={adAccount} />
+        ) : (
+          <div className={'w-full'}>
+            <Skeleton size={'2xs'} width={'75%'} className={'max-w-[250px]'} active />
+          </div>
+        )}
       </div>
 
       <div
@@ -98,16 +109,8 @@ export const DataSourcesListItem: React.FC<{
           adAccount?.expiredSession ? 'md:pl-2' : ''
         )}
       >
-        <div className={'flex flex-1 md:max-w-[340px] min-h-6 max-md:ml-1'}>
-          {adAccount?.expiredSession ? (
-            <DataSourceExpired adAccount={adAccount} />
-          ) : triggerJob.isPending || (importResult && !importResult?.completed) ? (
-            <DataSourceSyncing importResult={importResult} />
-          ) : importResult ? (
-            <DataSourceSynced adAccount={adAccount} />
-          ) : (
-            <Skeleton size={'2xs'} width={'75%'} className={'max-w-[250px]'} active />
-          )}
+        <div className={'flex flex-1 md:max-w-[340px] min-h-6'}>
+          <DataSourceVolumeSynced importResult={importResult} adAccount={adAccount} />
         </div>
         {dropdown.length ? (
           <div className={'shrink-0 items-center gap-x-4 justify-end hidden md:flex'}>

@@ -18,9 +18,6 @@ export const DataSourceSyncing: React.FC<{
         <Skeleton active={!importResult}>
           <span className='text-xs font-normal text-dark-950'>Syncing</span>
         </Skeleton>
-        <Skeleton className='flex-1' active={!importResult}>
-          <Progressbar className='flex-1' percentage={percentage} />
-        </Skeleton>
       </div>
       <Tooltip place={'left'} id={id} content={`Synced ${percentage}%`} />
     </>

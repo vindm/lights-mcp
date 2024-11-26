@@ -14,7 +14,10 @@ type Story = StoryObj<typeof AdAccountListItem>;
 
 const mockImportResult = {
   completed: true,
-  lastSyncAt: new Date().toISOString()
+  lastSyncAt: new Date().toISOString(),
+  currentSyncDate: '2023-05-02',
+  initialStartDate: '2023-05-02',
+  initialEndDate: '2024-05-02'
 };
 
 // Mock data
@@ -45,7 +48,8 @@ export const ExpiredSession: Story = {
     adAccount: {
       ...mockAdAccount,
       expiredSession: true
-    }
+    },
+    importResult: mockImportResult
   }
 };
 

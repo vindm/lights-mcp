@@ -18,6 +18,10 @@ export type AdsAccount = {
   importResult?: {
     percentage: number;
     completed: boolean;
+    currentSyncDate: string;
+    initialEndDate: string;
+    initialStartDate: string;
+    workflowId: string;
   };
   failedSync?: number;
 };
