@@ -21,11 +21,11 @@ export const ReportAccountSessionExpiredAlert: React.FC<
     >
       <div className={'w-full flex flex-wrap gap-2 items-center justify-between'}>
         <p className={'text-sm'}>
-          The <span className={'font-medium'}>{adAccount.adsAccountName}</span> ad account has an
+          The <span className={'font-medium'}>{adAccount?.adsAccountName}</span> ad account has an
           expired session. Please reauthenticate to ensure you access the latest data.
         </p>
         <div className={'flex items-center gap-2'}>
-          <ReauthenticateButton adAccountId={adAccount.id} />
+          <ReauthenticateButton adAccountId={adAccount?.id} />
         </div>
       </div>
     </Alert>

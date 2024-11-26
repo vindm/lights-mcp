@@ -6,21 +6,15 @@ import { useAdsAccountReAuthMutation } from '#/packages/workspace/queries/useAds
 
 export const DataSourceExpired: React.FC<{
   adAccount?: AdsAccount;
-}> = ({ adAccount }) => {
+}> = () => {
   return (
     <div className='w-full flex gap-4 items-center justify-between relative'>
       <div className={'flex gap-2.5 items-center justify-start relative'}>
         <ExclamationTriangleIcon className={'w-5 h-5  shrink-0'} />
-        <span className={'text-xs  font-medium'}>Session expired</span>
+        <span className={'text-xs  font-medium'}>
+          Session has expired. Please reconnect the account.
+        </span>
       </div>
-
-      <ReauthenticateButton
-        adAccountId={adAccount?.id}
-        tip={{
-          content: 'Your ad account have an expired session. Click to reconnect',
-          place: 'bottom'
-        }}
-      />
     </div>
   );
 };
@@ -35,13 +29,13 @@ export const ReauthenticateButton: React.FC<
 
   return (
     <Button
-      color={'secondary'}
+      color={'default'}
       weight={'outline'}
       clickArea
       {...rest}
       onClick={() => reauthenticate.mutate(adAccountId)}
     >
-      Re-authenticate
+      Reconnect account
     </Button>
   );
 };

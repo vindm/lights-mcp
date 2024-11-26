@@ -6,11 +6,11 @@ import { usePlatformOptions } from '#/packages/ads-account/hooks/usePlatformOpti
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { Dropdown, DropdownMenu, Skeleton, classNames, getIcon } from '#/packages/ui';
 import { useTriggerAdAccountsJobMutation } from '#/packages/workspace/queries/useTriggerAdAccountsJobMutation';
-import { AdAccountReportsDropdown } from '#/src/components/AdAccountList/AdAccountReportsDropdown';
 import { DataSourceExpired } from '#/src/components/DataSources/DataSourceExpired';
 import { DataSourceSynced } from '#/src/components/DataSources/DataSourceSynced';
 import { DataSourceSyncing } from '#/src/components/DataSources/DataSourceSyncing';
 import { Snippet } from '#/src/components/List/Snippet';
+import { DataSourceVolumeSynced } from '../DataSources/DataSourceVolumeSynced';
 
 export const AdAccountListItem: React.FC<{
   index?: number;
@@ -60,7 +60,11 @@ export const AdAccountListItemContent: React.FC<{
   const { index, adAccount, importResult, triggerJob, dropdown, icon } = props;
 
   return (
-    <Snippet index={index} className='flex flex-col sm:flex-row sm:items-center relative rounded'>
+    <Snippet
+      index={index}
+      color={adAccount?.expiredSession ? 'callout' : undefined}
+      className='flex flex-col sm:flex-row gap-1 sm:gap-0 sm:items-center relative rounded'
+    >
       <div
         className={
           'flex basis-1/3 min-w-[33%] gap-2 sm:gap-x-4 p-2 pt-4 sm:p-4 items-center truncate'
@@ -98,15 +102,6 @@ export const AdAccountListItemContent: React.FC<{
       </div>
 
       <div className={'flex basis-1/3 flex-1 shrink-1 items-center gap-x-4 pr-4 pl-2 sm:pl-5'}>
-        <AdAccountReportsDropdown adAccount={adAccount} isLoading={!adAccount} />
-      </div>
-
-      <div
-        className={classNames(
-          'flex min-w-[310px] basis-1/3 items-center gap-x-4 p-4 pb-2 sm:pb-4 pt-0 sm:pt-4  min-h-10 max-md:ml-2.5',
-          adAccount?.expiredSession ? 'pl-2 md:pl-6' : 'pl-2 md:pl-9'
-        )}
-      >
         {adAccount?.expiredSession ? (
           <DataSourceExpired adAccount={adAccount} />
         ) : triggerJob?.isPending || (importResult && !importResult?.completed) ? (
@@ -118,6 +113,15 @@ export const AdAccountListItemContent: React.FC<{
             <Skeleton size={'2xs'} width={'75%'} className={'max-w-[250px]'} active />
           </div>
         )}
+      </div>
+
+      <div
+        className={classNames(
+          'flex min-w-[310px] basis-1/3 items-center gap-x-4 p-4 pb-2 sm:pb-4 pt-0 sm:pt-4  min-h-10',
+          adAccount?.expiredSession ? 'pl-2 md:pl-6' : 'pl-2 md:pl-9'
+        )}
+      >
+        <DataSourceVolumeSynced importResult={importResult} adAccount={adAccount} />
 
         {dropdown?.length ? (
           <Dropdown
@@ -125,7 +129,7 @@ export const AdAccountListItemContent: React.FC<{
             type={'menu'}
             color={'neutral'}
             weight={'ghost'}
-            buttonProps={{ noBorder: true, className: 'hidden sm:block' }}
+            buttonProps={{ noBorder: true, className: 'hidden sm:block ml-auto mr-0' }}
             icon={EllipsisHorizontalIcon}
           >
             <DropdownMenu items={dropdown} />
