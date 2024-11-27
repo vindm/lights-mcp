@@ -18,6 +18,7 @@ export interface IMenuItem {
   disabled?: boolean;
   buttonProps?: Partial<ButtonProps>;
   onClick?: (e: React.SyntheticEvent) => void;
+  onPress?: (e: React.SyntheticEvent) => void;
   to?: string;
 }
 
