@@ -1,5 +1,6 @@
 'use client';
 
+import crypto from 'crypto';
 import { datadogRum } from '@datadog/browser-rum';
 import { AnalyticsBrowser, EventProperties } from '@segment/analytics-next';
 import { FetchUserAttributesOutput, fetchUserAttributes } from 'aws-amplify/auth';
@@ -56,11 +57,26 @@ export const AnalyticsProvider = ({ children, writeKey }: Props) => {
           return;
         }
 
-        await client.identify(userAttributes.sub, {
-          lastName: userAttributes.family_name,
-          firstName: userAttributes.given_name,
-          email: userAttributes.email
-        });
+        const user_hash = crypto
+          .createHmac('sha256', 'lrE3iMWHCtWn4-ZHMQWnyT3GnCjK8yt-4CZyGdCl')
+          .update(userAttributes.sub)
+          .digest('hex');
+
+        await client.identify(
+          userAttributes.sub,
+          {
+            lastName: userAttributes.family_name,
+            firstName: userAttributes.given_name,
+            email: userAttributes.email
+          },
+          {
+            integrations: {
+              Intercom: {
+                user_hash
+              }
+            }
+          }
+        );
 
         datadogRum.setUser({
           id: userAttributes.email,
