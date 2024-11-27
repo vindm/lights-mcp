@@ -19,7 +19,7 @@ export const GallerySnippetInfo = (props) => {
   return (
     <div
       className={classNames(
-        'flex flex-col p-4 pb-0 gap-y-2 text-sm shrink-0 border border-gray-100 border-t-0 border-b-0',
+        'flex flex-col p-4 pb-0 gap-y-2 text-sm shrink-0 border border-gray-100 bg-white border-t-0 border-b-0',
         openData ? 'cursor-pointer' : '',
         size === 'md' ? 'pb-4' : ''
       )}

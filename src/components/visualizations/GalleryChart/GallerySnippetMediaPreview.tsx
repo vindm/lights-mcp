@@ -3,11 +3,25 @@ import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { Skeleton, classNames } from '#/packages/ui';
 import waves2Svg from '#/src/assets/illustrations/waves2.svg';
 import { AssetTypeBadge } from '#/src/components/AdBreakdown/AssetTypeBadge';
-import { Thumbnail } from '#/src/components/Thumbnail';
 import { ChartThumbnail } from '#/src/components/visualizations/Chart/ChartThumbnail';
 
-export const GallerySnippetMediaPreview = (props) => {
-  const { item, size, xKey, width, showPlaceholder, openMedia } = props;
+interface GallerySnippetMediaPreviewProps {
+  item: any;
+  size: 'xs' | 'sm' | 'md' | 'lg';
+  xKey: string;
+  width: number;
+  showPlaceholder: boolean;
+  openMedia?: (item: any) => void;
+}
+
+export const GallerySnippetMediaPreview: React.FC<GallerySnippetMediaPreviewProps> = ({
+  item,
+  size,
+  xKey,
+  width,
+  showPlaceholder,
+  openMedia
+}) => {
   const isAccBreakdown = [
     Breakdown.AD_ACCOUNT_ID,
     Breakdown.AD_ACCOUNT_NAME,
@@ -54,7 +68,7 @@ export const GallerySnippetMediaPreview = (props) => {
         onClick={openMedia ? () => openMedia?.(item) : undefined}
       />
       {size === 'xs' || isAccBreakdown ? null : (
-        <div className={'absolute z-10 bottom-3 left-3 pointer-events-none'}>
+        <div className={'absolute z-10 bottom-3 left-3 pointer-events-none flex gap-2'}>
           <Skeleton active={showPlaceholder}>
             <AssetTypeBadge assetType={item?.assetType} size={'md'} />
           </Skeleton>
