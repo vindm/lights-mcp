@@ -1,5 +1,7 @@
+import { useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import { Header } from '@tanstack/react-table';
-import React, { useContext } from 'react';
+import React, { CSSProperties, useContext } from 'react';
 import { NOT_MEASURABLE_MODEL_FIELDS } from '#/packages/model-field/constants/modelFields';
 import { Skeleton, classNames } from '#/packages/ui';
 import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
@@ -34,8 +36,20 @@ export const SecondTH = React.memo<
     ...rest
   } = props;
 
+  const { attributes, isDragging, listeners, setNodeRef, transform } = useSortable({
+    id: header?.column.id || ''
+  });
+
   const id = header?.id;
   const tipId = id && tip && `${tableId}-th-tooltip-${id}`;
+
+  const style: CSSProperties = {
+    opacity: isDragging ? 0.8 : 1,
+    position: 'relative',
+    transform: CSS.Translate.toString(transform), // translate instead of transform to avoid squishing
+    transition: 'width transform 0.2s ease-in-out',
+    zIndex: isDragging ? 1 : 0
+  };
 
   return (
     <TH
@@ -43,6 +57,9 @@ export const SecondTH = React.memo<
       header={header}
       showHeaderPlaceholder={showHeaderPlaceholder}
       className={classNames(rest.className, 'relative')}
+      colSpan={header?.colSpan}
+      ref={setNodeRef}
+      style={style}
     >
       <div
         className={'flex grow shrink truncate items-center gap-x-2 h-full'}
@@ -60,24 +77,30 @@ export const SecondTH = React.memo<
             )}
           </div>
         ) : (
-          <MeasurementSelectionCheckbox
-            tipId={!showHeaderPlaceholder ? tipId : undefined}
-            tip={
-              !isSelectionAllowed && !selectedColumns.includes(id)
-                ? `Only ${selectedColumnsLimit} metrics can be selected`
-                : tip
-            }
-            selectedColumns={selectedColumns}
-            itemId={id}
-            isLoading={showHeaderPlaceholder}
-            limit={selectedColumnsLimit}
-            color={columnColorScale(id)}
-            onChange={onColumnSelection}
-          >
-            <div className={'flex flex-1 h-full items-center truncate'}>
+          <div className='flex items-center gap-x-1.5'>
+            <MeasurementSelectionCheckbox
+              tipId={!showHeaderPlaceholder ? tipId : undefined}
+              tip={
+                !isSelectionAllowed && !selectedColumns.includes(id)
+                  ? `Only ${selectedColumnsLimit} metrics can be selected`
+                  : tip
+              }
+              selectedColumns={selectedColumns}
+              itemId={id}
+              isLoading={showHeaderPlaceholder}
+              limit={selectedColumnsLimit}
+              color={columnColorScale(id)}
+              onChange={onColumnSelection}
+            />
+
+            <div
+              className={'flex flex-1 h-full items-center truncate cursor-grab'}
+              {...attributes}
+              {...listeners}
+            >
               <span className={'truncate'}>{props.children}</span>
             </div>
-          </MeasurementSelectionCheckbox>
+          </div>
         )}
       </div>
     </TH>

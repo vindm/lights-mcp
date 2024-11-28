@@ -34,7 +34,7 @@ export const DataSourceVolumeSynced: React.FC<{
     <Skeleton active={!importResult}>
       <div className={'flex flex-1 gap-2.5 items-center justify-start relative'}>
         {adAccount?.expiredSession ? (
-          <ReauthenticateButton adAccountId={adAccount?.id} className='ml-auto mr-0' />
+          <ReauthenticateButton adAccountId={adAccount?.id} className='md:ml-2' />
         ) : dataSyncStartShown || monthsDifference ? (
           <>
             <CheckCircleIcon className={'w-5 h-5 text-primary-500'} />

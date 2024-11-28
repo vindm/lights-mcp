@@ -1,5 +1,6 @@
+import { SortableContext, horizontalListSortingStrategy } from '@dnd-kit/sortable';
 import { HeaderGroup } from '@tanstack/react-table';
-import React, { useCallback, useContext } from 'react';
+import React, { forwardRef, useCallback, useContext } from 'react';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
 import { FirstTH } from '#/src/components/visualizations/AdBreakdownTable/th/FirstTH';
@@ -17,6 +18,8 @@ export const TableHeader: React.FC<
       setSelectedColumns: UseSelectedColumnsState[1];
       headerGroups: HeaderGroup<AdBreakdownResult['result']>[];
       columnColorScale: ColorScale;
+
+      columnOrder: string[];
     }
 > = React.forwardRef((props, ref) => {
   const {
@@ -28,6 +31,7 @@ export const TableHeader: React.FC<
     selectedColumnsLimit,
     showHeaderPlaceholder,
     columnColorScale,
+    columnOrder,
     ...rest
   } = props;
 
@@ -56,38 +60,40 @@ export const TableHeader: React.FC<
     >
       {headerGroups.map((headerGroup) => (
         <tr key={headerGroup.id} className={'flex w-fit '}>
-          {headerGroup.headers.map((header, i) => {
-            const thProps = {
-              header: showHeaderPlaceholder ? undefined : header,
-              width: getHeaderSize(i, headerGroup.headers, width),
-              isLast: i === headerGroup.headers.length - 1,
-              isLoading,
-              showHeaderPlaceholder,
-              isResizing: header?.column.getIsResizing(),
-              canSort: header?.column.getCanSort(),
-              isSorted: header?.column.getIsSorted()
-            };
+          <SortableContext items={columnOrder} strategy={horizontalListSortingStrategy}>
+            {headerGroup.headers.map((header, i) => {
+              const thProps = {
+                header: showHeaderPlaceholder ? undefined : header,
+                width: getHeaderSize(i, headerGroup.headers, width),
+                isLast: i === headerGroup.headers.length - 1,
+                isLoading,
+                showHeaderPlaceholder,
+                isResizing: header?.column.getIsResizing(),
+                canSort: header?.column.getCanSort(),
+                isSorted: header?.column.getIsSorted()
+              };
 
-            return i === 0 ? (
-              <FirstTH key={header.id} {...thProps} field={modelFieldsMap?.get(header.id)}>
-                {header.column.columnDef.header as string}
-              </FirstTH>
-            ) : (
-              <SecondTH
-                key={header.id}
-                {...thProps}
-                tableId={id}
-                tip={(header.column.columnDef.meta as ColumnMeta)?.tip}
-                isSelectionAllowed={!showHeaderPlaceholder && isSelectionAllowed}
-                selectedColumnsLimit={selectedColumnsLimit}
-                columnColorScale={columnColorScale}
-                selectedColumns={selectedColumns}
-                onColumnSelection={handleMeasurementSelection}
-              >
-                {header.column.columnDef.header as string}
-              </SecondTH>
-            );
-          })}
+              return i === 0 ? (
+                <FirstTH key={header.id} {...thProps} field={modelFieldsMap?.get(header.id)}>
+                  {header.column.columnDef.header as string}
+                </FirstTH>
+              ) : (
+                <SecondTH
+                  key={header.id}
+                  {...thProps}
+                  tableId={id}
+                  tip={(header.column.columnDef.meta as ColumnMeta)?.tip}
+                  isSelectionAllowed={!showHeaderPlaceholder && isSelectionAllowed}
+                  selectedColumnsLimit={selectedColumnsLimit}
+                  columnColorScale={columnColorScale}
+                  selectedColumns={selectedColumns}
+                  onColumnSelection={handleMeasurementSelection}
+                >
+                  {header.column.columnDef.header as string}
+                </SecondTH>
+              );
+            })}
+          </SortableContext>
         </tr>
       ))}
     </thead>
