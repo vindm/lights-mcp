@@ -16,7 +16,7 @@ export type THProps = React.ComponentProps<'th'> &
     width: number;
   };
 
-export const TH: React.FC<THProps> = React.memo((props) => {
+export const TH: React.FC<THProps> = React.forwardRef((props, ref) => {
   const {
     header,
     width,
@@ -26,13 +26,15 @@ export const TH: React.FC<THProps> = React.memo((props) => {
     isResizing,
     canSort,
     isSorted,
+    style,
     ...rest
   } = props;
 
   return (
     <th
       {...rest}
-      style={{ width }}
+      ref={ref}
+      style={{ width, ...style }}
       className={classNames(
         rest.className,
         'bg-neutral-10 text-gray-700 text-left p-0 text-xs font-medium'

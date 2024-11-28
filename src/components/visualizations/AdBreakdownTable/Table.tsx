@@ -1,4 +1,16 @@
 import {
+  DndContext,
+  DragEndEvent,
+  KeyboardSensor,
+  MouseSensor,
+  TouchSensor,
+  closestCenter,
+  useSensor,
+  useSensors
+} from '@dnd-kit/core';
+import { restrictToHorizontalAxis } from '@dnd-kit/modifiers';
+import { arrayMove } from '@dnd-kit/sortable';
+import {
   getCoreRowModel,
   getPaginationRowModel,
   getSortedRowModel,
@@ -53,6 +65,8 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
   const { modelFieldsMap, isLoading: isModelFieldsLoading } =
     useModelFieldsByAdsAccountIds(adsAccountIds);
 
+  const columnOrder = useMemo(() => columns.map((c) => c.accessorKey as string), [columns]);
+
   const table = useReactTable({
     data,
     columns,
@@ -72,7 +86,8 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
       pagination: {
         pageIndex: pagination?.pageNumber || 0,
         pageSize: pagination?.pageSize || 20
-      }
+      },
+      columnOrder
     },
     manualSorting: true,
     manualPagination: true,
@@ -98,59 +113,95 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
     useMemo(() => [firstRef, secondRef, thirdRef], [firstRef, secondRef, thirdRef])
   );
 
-  return (
-    <div className='inline-block w-full align-middle rounded' ref={scrollToRef}>
-      <AdBreakdownTableBar
-        ref={thirdRef}
-        onScroll={handleScroll}
-        width={width}
-        columns={modelColumns}
-        setColumns={setModelColumns}
-        table={table}
-        loading={showHeaderPlaceholder}
-      />
-      <div className='relative'>
-        <LoaderOverlay isLoading={isLoading && !showPlaceholder} />
-        <div
-          className={
-            'absolute z-20 right-0 top-0 bottom-0 w-4 sm:w-10 bg-gradient-to-r from-transparent to-white'
-          }
-        />
-        <table className='block relative w-full border-spacing-0'>
-          <TableHeader
-            ref={firstRef}
-            width={width}
-            headerGroups={headerGroups}
-            isLoading={isModelFieldsLoading || (isLoading && !queryResult)}
-            showHeaderPlaceholder={showHeaderPlaceholder}
-            onScroll={handleScroll}
-            selectedColumnsLimit={selectedColumnsLimit}
-            selectedColumns={selectedColumns}
-            setSelectedColumns={setSelectedColumns}
-            columnColorScale={columnColorScale}
-            className={'block sticky top-0 w-full z-20 overflow-x-auto no-scrollbar pr-4 lg:pr-10'}
-          />
-          <TableBody
-            ref={secondRef}
-            className={'block overflow-x-auto scrollbar pr-4 lg:pr-10'}
-            rows={rowModel.rows}
-            summary={summary}
-            width={width}
-            breakdown={breakdown}
-            showPlaceholder={showPlaceholder}
-            getAxisFocusedKey={getAxisFocusedKey}
-            setAxisFocusedKey={setAxisFocusedKey}
-            includeThumbnail={includeThumbnail}
-            openMedia={openMedia}
-            openData={openData}
-            onScroll={handleScroll}
-          />
-        </table>
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (active && over && active.id !== over.id) {
+      const oldIndex = columnOrder.indexOf(active.id as string);
+      const newIndex = columnOrder.indexOf(over.id as string);
+      const newArray = arrayMove(columnOrder, oldIndex, newIndex);
 
-        {data?.length && paginationMeta ? (
-          <TablePagination table={table} total={paginationMeta.count} />
-        ) : null}
+      const sortedArray = [
+        ...modelColumns.filter((item) => newArray.includes(item.propertyName)), // Те, что есть в columnOrder
+        ...modelColumns.filter((item) => !newArray.includes(item.propertyName)) // Остальные
+      ].sort((a, b) => {
+        const indexA = newArray.indexOf(a.propertyName);
+        const indexB = newArray.indexOf(b.propertyName);
+        return (indexA !== -1 ? indexA : Infinity) - (indexB !== -1 ? indexB : Infinity);
+      });
+
+      setModelColumns(sortedArray);
+    }
+  };
+
+  const sensors = useSensors(
+    useSensor(MouseSensor, {}),
+    useSensor(TouchSensor, {}),
+    useSensor(KeyboardSensor, {})
+  );
+
+  return (
+    <DndContext
+      collisionDetection={closestCenter}
+      modifiers={[restrictToHorizontalAxis]}
+      onDragEnd={handleDragEnd}
+      sensors={sensors}
+    >
+      <div className='inline-block w-full align-middle rounded' ref={scrollToRef}>
+        <AdBreakdownTableBar
+          ref={thirdRef}
+          onScroll={handleScroll}
+          width={width}
+          columns={modelColumns}
+          setColumns={setModelColumns}
+          table={table}
+          loading={showHeaderPlaceholder}
+        />
+        <div className='relative'>
+          <LoaderOverlay isLoading={isLoading && !showPlaceholder} />
+          <div
+            className={
+              'absolute z-20 right-0 top-0 bottom-0 w-4 sm:w-10 bg-gradient-to-r from-transparent to-white'
+            }
+          />
+          <table className='block relative w-full border-spacing-0'>
+            <TableHeader
+              ref={firstRef}
+              width={width}
+              headerGroups={headerGroups}
+              columnOrder={columnOrder}
+              isLoading={isModelFieldsLoading || (isLoading && !queryResult)}
+              showHeaderPlaceholder={showHeaderPlaceholder}
+              onScroll={handleScroll}
+              selectedColumnsLimit={selectedColumnsLimit}
+              selectedColumns={selectedColumns}
+              setSelectedColumns={setSelectedColumns}
+              columnColorScale={columnColorScale}
+              className={
+                'block sticky top-0 w-full z-20 overflow-x-auto no-scrollbar pr-4 lg:pr-10'
+              }
+            />
+            <TableBody
+              ref={secondRef}
+              className={'block overflow-x-auto scrollbar pr-4 lg:pr-10'}
+              rows={rowModel.rows}
+              summary={summary}
+              width={width}
+              breakdown={breakdown}
+              showPlaceholder={showPlaceholder}
+              getAxisFocusedKey={getAxisFocusedKey}
+              setAxisFocusedKey={setAxisFocusedKey}
+              includeThumbnail={includeThumbnail}
+              openMedia={openMedia}
+              openData={openData}
+              onScroll={handleScroll}
+            />
+          </table>
+
+          {data?.length && paginationMeta ? (
+            <TablePagination table={table} total={paginationMeta.count} />
+          ) : null}
+        </div>
       </div>
-    </div>
+    </DndContext>
   );
 });

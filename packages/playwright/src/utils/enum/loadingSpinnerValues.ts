@@ -7,7 +7,7 @@ export const loadingSpinnerValues = {
   animatePulse: '.animate-pulse',
   sideBar: '[data-test-id="page-sidebar"] .animate-pulse',
   modalWindow: 'section[role="alertdialog"] .animate-pulse',
-  statusSpinner: '[role="status"]',
+  statusSpinner: '[class*="animate-spin"]',
 
   // text values
   Loading: 'Loading...',

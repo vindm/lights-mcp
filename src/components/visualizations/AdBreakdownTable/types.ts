@@ -10,6 +10,8 @@ import { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
 export interface TableProps {
+  adsAccountIds?: string[];
+  id: string;
   scrollToRef: RefObject<HTMLDivElement>;
   summary: TableSummary | null;
   width: number;
