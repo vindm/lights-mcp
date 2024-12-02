@@ -24,3 +24,59 @@ export function useMetaAssetsQuery(props: {
     refetchOnMount: false
   });
 }
+
+export function useDynamicImageQuery(props: {
+  id: ContentItem['id'];
+  public?: boolean;
+  adId?: string;
+  hash?: string;
+  accountId: string;
+}) {
+  return useQuery({
+    queryKey: ['dynamic-asset', props.adId, props.hash, props.accountId, props.id, props.public],
+    queryFn: ({ queryKey }) =>
+      queryKey[5]
+        ? httpClient.post(`/content-item/public-key/${queryKey[4]}/dynamic-image`, {
+            adId: queryKey[1],
+            hash: queryKey[2],
+            accountId: queryKey[3]
+          })
+        : httpClient.post(`/content-item/${queryKey[4]}/dynamic-image`, {
+            adId: queryKey[1],
+            hash: queryKey[2],
+            accountId: queryKey[3]
+          }),
+    placeholderData: keepPreviousData,
+    enabled: Boolean(props.adId && props.hash && props.accountId),
+    refetchOnWindowFocus: false,
+    refetchOnMount: false
+  });
+}
+
+export function useDynamicVideoQuery(props: {
+  id: ContentItem['id'];
+  public?: boolean;
+  adId?: string;
+  videoId?: string;
+  accountId: string;
+}) {
+  return useQuery({
+    queryKey: ['dynamic-asset', props.adId, props.videoId, props.accountId, props.id, props.public],
+    queryFn: ({ queryKey }) =>
+      queryKey[5]
+        ? httpClient.post(`/content-item/public-key/${queryKey[4]}/dynamic-video`, {
+            adId: queryKey[1],
+            videoId: queryKey[2],
+            accountId: queryKey[3]
+          })
+        : httpClient.post(`/content-item/${queryKey[4]}/dynamic-video`, {
+            adId: queryKey[1],
+            videoId: queryKey[2],
+            accountId: queryKey[3]
+          }),
+    placeholderData: keepPreviousData,
+    enabled: Boolean(props.adId && props.videoId && props.accountId),
+    refetchOnWindowFocus: false,
+    refetchOnMount: false
+  });
+}

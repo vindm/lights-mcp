@@ -30,11 +30,18 @@ export const useFirstAds = (props) => {
       () => ({
         ...model.modelData,
         pagination: { pageNumber: 0, pageSize: 1 },
-        columns: [createBaseColumn(idAttr), createBaseColumn(Breakdown.AD_ACCOUNT_ID)].filter(
-          Boolean
-        ) as AdBreakdownSpecsColumn[]
+        columns: [
+          createBaseColumn(idAttr),
+          createBaseColumn(Breakdown.AD_ACCOUNT_ID),
+          modelData?.config.breakdown === Breakdown.DYNAMIC_IMAGE_ASSET
+            ? createBaseColumn(Breakdown.DYNAMIC_IMAGE_HASH)
+            : null,
+          modelData?.config.breakdown === Breakdown.DYNAMIC_VIDEO_ASSET
+            ? createBaseColumn(Breakdown.DYNAMIC_VIDEO_ID)
+            : null
+        ].filter(Boolean) as AdBreakdownSpecsColumn[]
       }),
-      [model.modelData]
+      [model.modelData, modelData?.config.breakdown]
     ),
     ChartType.PREVIEW,
     {
@@ -53,6 +60,7 @@ export const useFirstAds = (props) => {
     isFirstAdsLoading
   };
 };
+
 export const usePreviewAds = (props: {
   enabled?: boolean;
   publicMode?: boolean;
