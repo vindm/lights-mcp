@@ -2712,6 +2712,34 @@ const modelFields = [
         ]
       }
     ]
+  },
+  {
+    propertyName: 'dynamicVideoId',
+    name: 'Dynamic video id',
+    fieldType: 'DIMENSION',
+    aggregationType: 'null',
+    sql: 'IFF(ADCREATIVE.IS_DYNAMIC_VIDEO, INSIGHTS.VIDEO_ASSET:id::varchar, NULL)',
+    visible: false,
+    includeThumbnail: false,
+    renderFormat: 'STRING',
+    description: '',
+    groupName: 'Default',
+    fillEmptyValues: false,
+    expressions: null
+  },
+  {
+    propertyName: 'dynamicImageHash',
+    name: 'Dynamic image hash',
+    fieldType: 'DIMENSION',
+    aggregationType: 'null',
+    sql: 'IFF(ADCREATIVE.IS_DYNAMIC_IMAGE, INSIGHTS.IMAGE_ASSET:hash::varchar, NULL)',
+    visible: false,
+    includeThumbnail: false,
+    renderFormat: 'STRING',
+    description: '',
+    groupName: 'Default',
+    fillEmptyValues: false,
+    expressions: null
   }
 ];
 

@@ -1,19 +1,41 @@
-import { useMetaAssetsQuery } from './useMetaAssetsQuery';
+import {
+  useDynamicImageQuery,
+  useDynamicVideoQuery,
+  useMetaAssetsQuery
+} from './useMetaAssetsQuery';
 
 export const useCreativeAssetQuery = (props) => {
-  const { id, disabled, adId, adsAccountId } = props;
+  const { id, disabled, adId, videoId, imageHash, adsAccountId } = props;
+
+  const assetsQuery = useMetaAssetsQuery({
+    id,
+    public: disabled,
+    adId: !imageHash && !videoId ? adId : null,
+    accountId: adsAccountId || ''
+  });
+
+  const dynamicImageAssetsQuery = useDynamicImageQuery({
+    id,
+    public: disabled,
+    adId,
+    hash: imageHash,
+    accountId: adsAccountId || ''
+  });
+
+  const dynamicVideoAssetsQuery = useDynamicVideoQuery({
+    id,
+    public: disabled,
+    adId,
+    videoId,
+    accountId: adsAccountId || ''
+  });
 
   const {
     data: assets,
     isLoading,
     isError,
     isSuccess
-  } = useMetaAssetsQuery({
-    id,
-    public: disabled,
-    adId,
-    accountId: adsAccountId || ''
-  });
+  } = imageHash ? dynamicImageAssetsQuery : videoId ? dynamicVideoAssetsQuery : assetsQuery;
 
   return {
     data: assets?.[0],

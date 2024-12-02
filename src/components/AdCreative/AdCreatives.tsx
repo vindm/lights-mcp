@@ -53,6 +53,8 @@ export const AdCreatives: React.FC<{
   const ad = ads?.[adIndex];
 
   const adsAccountId = ad?.[Breakdown.AD_ACCOUNT_ID] || firstAd?.[Breakdown.AD_ACCOUNT_ID];
+  const imageHash = ad?.[Breakdown.DYNAMIC_IMAGE_HASH] || firstAd?.[Breakdown.DYNAMIC_IMAGE_HASH];
+  const videoId = ad?.[Breakdown.DYNAMIC_VIDEO_ID] || firstAd?.[Breakdown.DYNAMIC_VIDEO_ID];
   const adsAccount = adsAccounts.find((acc) => acc.adsAccountId === adsAccountId);
 
   const {
@@ -63,7 +65,9 @@ export const AdCreatives: React.FC<{
     id,
     disabled,
     adId,
-    adsAccountId
+    adsAccountId,
+    imageHash,
+    videoId
   });
 
   useEffect(() => {
