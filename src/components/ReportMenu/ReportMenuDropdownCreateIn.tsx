@@ -1,20 +1,54 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
-import { Dispatch, SetStateAction } from 'react';
-import { useContentItemDropMenu } from '#/packages/content-item/hooks/useContentItemDropMenu';
+import { ChartBarIcon, ViewColumnsIcon } from '@heroicons/react/24/outline';
+import { useRouter } from 'next/navigation';
+import { Dispatch, SetStateAction, useCallback } from 'react';
+import { ContentItem, isFolderContentItem } from '#/packages/content-item';
+import { ContentItemDropMenuItems } from '#/packages/content-item/hooks/useContentItemDropMenu';
+import { useCreateContentItems } from '#/packages/content-item/hooks/useCreateContentItems';
 import { Dropdown, DropdownMenu, classNames } from '#/packages/ui';
+import { useOpenFolder } from './hooks/useOpenFolder';
 
 export const ReportMenuDropdownCreateIn: React.FC<{
   id: string;
-  name: string;
   dropOpened: boolean;
   setDropOpened: Dispatch<SetStateAction<boolean>>;
-}> = ({ id, name, dropOpened, setDropOpened }) => {
-  const { folderActionItems } = useContentItemDropMenu({
-    isFolder: true,
-    id,
-    name,
-    setDropOpened
+}> = ({ id, dropOpened, setDropOpened }) => {
+  const navigate = useRouter();
+  const { createContentItem } = useCreateContentItems({
+    source: 'board-actions-menu',
+    onCreated: useCallback((data: ContentItem) => {
+      navigate.push(`/${isFolderContentItem(data) ? 'board' : 'report'}/${data.id}`);
+    }, [])
   });
+  const { openFolder } = useOpenFolder();
+  const folderActionItems = [
+    {
+      items: [
+        {
+          id: ContentItemDropMenuItems.CREATE_REPORT,
+          'data-testid': 'create-report-in-board',
+          icon: ChartBarIcon,
+          label: 'Create report',
+          onClick: () => {
+            openFolder(id, true);
+            setDropOpened?.(false);
+            createContentItem({ isFolder: false, parentId: id });
+          }
+        },
+        {
+          id: ContentItemDropMenuItems.CREATE_BOARD,
+          'data-testid': 'create-subboard-in-board',
+          icon: ViewColumnsIcon,
+          label: 'Create board',
+          onClick: () => {
+            openFolder(id, true);
+            createContentItem({ isFolder: true, parentId: id });
+            setDropOpened?.(false);
+          }
+        }
+      ]
+    }
+  ];
 
   return (
     <Dropdown

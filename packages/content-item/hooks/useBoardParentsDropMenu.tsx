@@ -1,6 +1,6 @@
 import { ChevronLeftIcon } from '@heroicons/react/20/solid';
 import { useRouter } from 'next/navigation';
-import { Dispatch, SetStateAction, useMemo, useState } from 'react';
+import { Dispatch, SetStateAction, useCallback, useMemo, useState } from 'react';
 import { Button } from '#/packages/ui';
 import { useOpenFolder } from '#/src/components/ReportMenu/hooks/useOpenFolder';
 import { useContentItems } from './useContentItems';
@@ -24,12 +24,12 @@ export const useBoardParentsDropMenu = ({
   const { openFolder } = useOpenFolder();
   const { createContentItem } = useCreateContentItems({
     source: 'boards-dropmenu',
-    onCreated: (data) => {
+    onCreated: useCallback((data) => {
       navigate.push(`/${isFolderContentItem(data) ? 'board' : 'report'}/${data.id}`);
-    },
-    onReject: () => {
+    }, []),
+    onReject: useCallback(() => {
       setDropOpened?.(false);
-    }
+    }, [])
   });
   const { mutate: updateChildrens } = useUpdateContentItemsChildren();
 

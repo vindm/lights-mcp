@@ -11,7 +11,8 @@ import {
   IMenuItemsGroup,
   Skeleton,
   classNames,
-  hashToId
+  hashToId,
+  useWhyDidYouUpdate
 } from '#/packages/ui';
 import { useWorkspacesQuery } from '#/packages/workspace/queries/useWorkspacesQuery';
 import { LayoutContext } from '#/src/components/Page/PageLayout/PageLayout';
@@ -25,13 +26,12 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
   const { disableOptions, ...rest } = props;
   const navigate = useRouter();
   const [open, setOpen] = useState(false);
-  const { sidebarWidth } = useContext(LayoutContext);
+  const { sidebarWidth, setSidebarOpen } = useContext(LayoutContext);
 
   const [createWorkspaceModalOpen, setCreateWorkspaceModalOpen] = useState(false);
   const { data } = useWorkspacesQuery({});
 
   const [workspace, setWorkspace, isLoading] = useWorkspace();
-  const { setSidebarOpen } = useContext(LayoutContext);
 
   const menuItems = useMemo<DropdownMenuProps['groups']>(
     () =>

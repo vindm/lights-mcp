@@ -140,7 +140,6 @@ export const ReportItem: React.FC<
               {isFolder && (
                 <ReportMenuDropdownCreateIn
                   id={id}
-                  name={name}
                   dropOpened={createDropOpened}
                   setDropOpened={setCreateDropOpened}
                 />

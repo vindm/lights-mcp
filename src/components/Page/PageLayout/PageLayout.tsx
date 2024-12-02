@@ -5,6 +5,7 @@ import { ChatWithDataWidget } from '#/packages/ai-copilot/components/ChatWithDat
 import { useAnalytics } from '#/packages/analytics';
 import { isFolderContentItem } from '#/packages/content-item';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
+import { findParentPath } from '#/packages/content-item/utils';
 import { ResizeHandler, useResizableElement } from '#/packages/ui';
 import { useWorkspaceListener } from '#/packages/workspace/hooks/useWorkspaceListener';
 import { MobileHeader } from '#/src/components/Page/PageLayout/MobileHeader';
@@ -47,7 +48,7 @@ const toggleScroll = (enabled: boolean) => {
 
 export default function PageLayout(props: PageLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { sidebarContentItems } = useContentItems({});
+  const { sidebarContentItems, contentItems } = useContentItems({});
   const firstFolderId = sidebarContentItems?.find((it) => isFolderContentItem(it))?.id;
   const [openedFolders, setOpenedFolders] = useState<Record<string, boolean>>(
     firstFolderId
@@ -145,6 +146,32 @@ export default function PageLayout(props: PageLayoutProps) {
   }, [pathname]);
 
   useWorkspaceListener();
+
+  useEffect(() => {
+    const match = pathname.match(/\/(report|board)\/([^/]+)/);
+
+    if (match) {
+      const id = match[2];
+      const parentPath = findParentPath(id, contentItems);
+
+      const updatedOpenedFolders = {
+        ...openedFolders,
+        ...parentPath.reduce((acc: Record<string, boolean>, key) => {
+          acc[key] = true;
+
+          return acc;
+        }, {})
+      };
+
+      const updatedOpenedFoldersString = JSON.stringify(updatedOpenedFolders);
+      const openedFoldersString = JSON.stringify(openedFolders);
+
+      if (updatedOpenedFoldersString !== openedFoldersString) {
+        setOpenedFolders(updatedOpenedFolders);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname, openedFolders]);
 
   return (
     <LayoutContext.Provider value={layoutContextValue}>

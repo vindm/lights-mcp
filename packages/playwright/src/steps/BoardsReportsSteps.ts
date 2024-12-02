@@ -228,6 +228,12 @@ export class ReportsSteps extends BaseSteps {
     await this.clickOnUIButton(buttons.Delete);
     await BaseSteps.waitForMiliseconds(1000);
     await this.clickOnUIButton(buttons.Delete);
+    await BaseSteps.waitForMiliseconds(1000);
+    if (
+      await this.page.locator(await this.basePage.getUiButtonLocator(buttons.Delete)).isVisible()
+    ) {
+      await this.clickOnUIButton(buttons.Delete);
+    }
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
   }
 

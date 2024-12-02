@@ -1,19 +1,17 @@
 import {
   ChartBarIcon,
   DocumentDuplicateIcon,
-  InboxArrowDownIcon,
   PencilSquareIcon,
   TrashIcon,
   ViewColumnsIcon
 } from '@heroicons/react/24/outline';
 import { useRouter } from 'next/navigation';
-import { Dispatch, SetStateAction, useMemo } from 'react';
+import { Dispatch, SetStateAction, useCallback, useMemo } from 'react';
 import { useContentItemsActionsContext } from '#/packages/content-item/components/ContentItemActionsProvider';
 import { useDuplicateContentItemMutation } from '#/packages/content-item/queries/useDuplicateContentItemMutation';
 import { isFolderContentItem } from '#/packages/content-item/utils/type';
 import { IMenuItemsGroup } from '#/packages/ui';
 import { useOpenFolder } from '#/src/components/ReportMenu/hooks/useOpenFolder';
-import { useBoardParentsDropMenu } from './useBoardParentsDropMenu';
 import { useCreateContentItems } from './useCreateContentItems';
 
 export enum ContentItemDropMenuItems {
@@ -24,6 +22,8 @@ export enum ContentItemDropMenuItems {
   MOVE_TO = 'move-to',
   RENAME = 'rename'
 }
+
+// const defaultHiddenKeys = Object.values(ContentItemDropMenuItems);
 
 export const useContentItemDropMenu = ({
   isFolder,
@@ -50,31 +50,31 @@ export const useContentItemDropMenu = ({
 
   const { createContentItem, isContentItemCreating } = useCreateContentItems({
     source: 'board-actions-menu',
-    onCreated: (data) => {
+    onCreated: useCallback((data) => {
       navigate.push(`/${isFolderContentItem(data) ? 'board' : 'report'}/${data.id}`);
-    }
+    }, [])
   });
 
-  const { setBoardParents, isBoardParents, boardParents, hiddenKeys } = useBoardParentsDropMenu({
-    defaultHiddenKeys: Object.values(ContentItemDropMenuItems),
-    moveTo: true,
-    id,
-    setDropOpened
-  });
+  // const { setBoardParents, isBoardParents, boardParents, hiddenKeys } = useBoardParentsDropMenu({
+  //   defaultHiddenKeys,
+  //   moveTo: true,
+  //   id,
+  //   setDropOpened
+  // });
 
   const items = useMemo(() => {
     return [
       {
         items: [
-          boardParents?.items?.length > 0 && {
-            id: ContentItemDropMenuItems.MOVE_TO,
-            'data-testid': 'move-content-item',
-            icon: InboxArrowDownIcon,
-            label: 'Move to...',
-            onClick: () => {
-              setBoardParents(true);
-            }
-          },
+          // boardParents?.items?.length > 0 && {
+          //   id: ContentItemDropMenuItems.MOVE_TO,
+          //   'data-testid': 'move-content-item',
+          //   icon: InboxArrowDownIcon,
+          //   label: 'Move to...',
+          //   onClick: () => {
+          //     setBoardParents(true);
+          //   }
+          // },
           {
             id: ContentItemDropMenuItems.RENAME,
             'data-testid': 'rename-content-item',
@@ -112,17 +112,14 @@ export const useContentItemDropMenu = ({
             }
           }
         ].filter(Boolean)
-      },
-      boardParents
+      }
     ].filter(Boolean);
   }, [
-    boardParents,
     duplicateContentItemMutate,
     id,
     isFolder,
     name,
     setActionAndContentItem,
-    setBoardParents,
     setDropOpened
   ]) as IMenuItemsGroup[];
 
@@ -162,8 +159,10 @@ export const useContentItemDropMenu = ({
     folderActionItems,
     isDuplicating,
     isContentItemCreating,
-    isBoardParents,
-    setBoardParents,
-    hiddenKeys
+    isBoardParents: false,
+    setBoardParents: () => {
+      console.log('setBoardParents');
+    },
+    hiddenKeys: []
   };
 };

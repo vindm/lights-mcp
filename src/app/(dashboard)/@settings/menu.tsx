@@ -30,6 +30,7 @@ export const SettingsSidebarMenu = () => {
           <MenuItem
             icon={UsersIcon}
             name='Members'
+            replace
             href={`/settings/members?from=${from}`}
             notification={Boolean(pendingMembers?.length)}
             badge={<MenuItemCounterBadge count={pendingMembers?.length} />}
@@ -37,6 +38,7 @@ export const SettingsSidebarMenu = () => {
           <MenuItem
             icon={SignalIcon}
             name='Data sources'
+            replace
             href={`/settings/datasources?from=${from}`}
             notification={Boolean(expiredDataSources?.length)}
             badge={<MenuItemCounterBadge count={expiredDataSources?.length} />}
@@ -44,6 +46,7 @@ export const SettingsSidebarMenu = () => {
           <MenuItem
             icon={CubeIcon}
             name='Custom dimensions'
+            replace
             href={`/settings/custom-dimensions?from=${from}`}
             // badge={
             //   <MenuItemCounterBadge>{customDimensionsQuery.data?.length}</MenuItemCounterBadge>
@@ -54,9 +57,15 @@ export const SettingsSidebarMenu = () => {
 
         <h6 className='text-xs font-medium leading-6 text-gray-500 mt-2 mx-2'>Account</h6>
         <ul role='list' className='space-y-1 flex flex-col gap-2'>
-          <MenuItem icon={UserCircleIcon} name='Profile' href={`/settings/profile?from=${from}`} />
+          <MenuItem
+            replace
+            icon={UserCircleIcon}
+            name='Profile'
+            href={`/settings/profile?from=${from}`}
+          />
           <MenuItem
             icon={UserGroupIcon}
+            replace
             name='Workspaces'
             href={`/settings/workspaces?from=${from}`}
             notification={Boolean(pendingWorkspaces?.length)}

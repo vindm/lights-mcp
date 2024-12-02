@@ -28,12 +28,13 @@ export default function MenuItem(props: {
   icon?: any;
   current?: boolean;
   withFrom?: boolean;
+  replace?: boolean;
   innerRef?: React.Ref<any>;
   badge?: React.ReactNode;
   notification?: boolean;
 }) {
   const pathname = usePathname();
-  const { setSidebarOpen } = useContext(LayoutContext);
+  const { sidebarOpen, setSidebarOpen } = useContext(LayoutContext);
 
   const sanitizeUrl = (url: string): string => {
     try {
@@ -73,6 +74,7 @@ export default function MenuItem(props: {
     innerRef,
     notification,
     badge,
+    replace,
     ...rest
   } = props;
 
@@ -85,9 +87,14 @@ export default function MenuItem(props: {
         isActive={current}
         noBorder
         wFull
+        replace={replace}
         to={withFrom ? `${href}?from=${pathname}` : href}
         icon={icon}
-        onClick={() => setSidebarOpen(false)}
+        onClick={() => {
+          if (sidebarOpen) {
+            setSidebarOpen(false);
+          }
+        }}
         className={classNames(
           'text-left flex flex-1 pl-2 group-hover:pr-16 py-1.5 font-normal',
           !current && 'hover:bg-black/5'
