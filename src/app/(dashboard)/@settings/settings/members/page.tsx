@@ -1,3 +1,4 @@
+'use client';
 import React from 'react';
 import { AddMemberForm } from '#/packages/workspace-member/components/AddMemberForm';
 import { PageHeader } from '#/src/components/Page/PageHeader';

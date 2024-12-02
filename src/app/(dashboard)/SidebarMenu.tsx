@@ -1,3 +1,4 @@
+'use client';
 import React from 'react';
 import { UpgradePromo } from '#/packages/subscription/components/UpgradePromo';
 import { MenuContentItems } from './MenuContentItems';

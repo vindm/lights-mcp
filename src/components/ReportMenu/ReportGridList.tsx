@@ -2,7 +2,7 @@
 
 import { PlusIcon } from '@heroicons/react/20/solid';
 import { useRouter } from 'next/navigation';
-import React from 'react';
+import React, { useCallback } from 'react';
 import { GridList } from 'react-aria-components';
 import { useCreateContentItems } from '#/packages/content-item/hooks/useCreateContentItems';
 import { isFolderContentItem } from '#/packages/content-item/utils/type';
@@ -22,9 +22,9 @@ export const ReportGridList: React.FC<{
 
   const { createContentItem, isContentItemCreating } = useCreateContentItems({
     source: 'report-menu',
-    onCreated: (data) => {
+    onCreated: useCallback((data) => {
       navigate.push(`/${isFolderContentItem(data) ? 'board' : 'report'}/${data.id}`);
-    }
+    }, [])
   });
 
   const { dragAndDropHooks, dropFolderBackgroundId } = useDnd({ openedFolders });
@@ -87,7 +87,7 @@ export const ReportGridList: React.FC<{
         data-userflow-id='sidebar-reports-list'
       >
         {(item) => {
-          return <ReportItem {...item} />;
+          return <ReportItem key={item.id} {...item} />;
         }}
       </GridList>
     </div>

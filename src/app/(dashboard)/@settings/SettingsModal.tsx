@@ -10,7 +10,7 @@ import { MobileSidebar } from '#/src/components/Page/Sidebar/MobileSidebar';
 import { SettingsSidebarMenu } from './menu';
 
 export default function SettingsModal({ children }: { children: React.ReactNode }) {
-  const { push } = useRouter();
+  const { replace } = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
@@ -25,7 +25,7 @@ export default function SettingsModal({ children }: { children: React.ReactNode 
   const handleClose = () => {
     const from = searchParams.get('from');
 
-    push(from || '/');
+    replace(from || '/');
   };
 
   return (

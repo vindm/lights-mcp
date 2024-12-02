@@ -4,7 +4,7 @@ import { PlusIcon } from '@heroicons/react/20/solid';
 import { ChartBarIcon, ViewColumnsIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { useBoardParentsDropMenu } from '#/packages/content-item/hooks/useBoardParentsDropMenu';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { useCreateContentItems } from '#/packages/content-item/hooks/useCreateContentItems';
@@ -31,13 +31,13 @@ export const ReportMenuHeader: React.FC = () => {
 
   const { createContentItem, isContentItemCreating } = useCreateContentItems({
     source: 'report-menu-root',
-    onCreated: (data) => {
+    onCreated: useCallback((data) => {
       navigate.push(`/${isFolderContentItem(data) ? 'board' : 'report'}/${data.id}`);
       setDropOpened(false);
-    },
-    onReject: () => {
+    }, []),
+    onReject: useCallback(() => {
       setDropOpened?.(false);
-    }
+    }, [])
   });
 
   const dropdownItemGroups = useMemo(

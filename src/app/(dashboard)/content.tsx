@@ -2,7 +2,7 @@
 import { PlusIcon, SignalIcon, UsersIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { useAnalytics } from '#/packages/analytics';
 import { useCreateContentItems } from '#/packages/content-item/hooks/useCreateContentItems';
 import { UpgradeAlert } from '#/packages/subscription/components/UpgradeAlert';
@@ -114,7 +114,7 @@ const NewReportActionButton: React.FC<ActionButtonProps> = (props) => {
   const navigate = useRouter();
   const { createContentItem, isContentItemCreating } = useCreateContentItems({
     source: 'home-quick-action',
-    onCreated: (data) => navigate.push('/board/' + data.id)
+    onCreated: useCallback((data) => navigate.push('/board/' + data.id), [])
   });
 
   return (

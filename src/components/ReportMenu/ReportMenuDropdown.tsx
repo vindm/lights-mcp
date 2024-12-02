@@ -1,10 +1,13 @@
+'use client';
 import { EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
+import { DocumentDuplicateIcon, PencilSquareIcon, TrashIcon } from '@heroicons/react/24/outline';
 import classNames from 'classnames';
-import { Dispatch, SetStateAction, useRef } from 'react';
-import {
-  ContentItemDropMenuItems,
-  useContentItemDropMenu
-} from '#/packages/content-item/hooks/useContentItemDropMenu';
+import { useRouter } from 'next/navigation';
+import { Dispatch, SetStateAction } from 'react';
+import { isFolderContentItem } from '#/packages/content-item';
+import { useContentItemsActionsContext } from '#/packages/content-item/components/ContentItemActionsProvider';
+import { ContentItemDropMenuItems } from '#/packages/content-item/hooks/useContentItemDropMenu';
+import { useDuplicateContentItemMutation } from '#/packages/content-item/queries/useDuplicateContentItemMutation';
 import { Dropdown, DropdownMenu } from '#/packages/ui';
 
 export const ReportMenuDropdown: React.FC<{
@@ -14,20 +17,59 @@ export const ReportMenuDropdown: React.FC<{
   dropOpened: boolean;
   setDropOpened: Dispatch<SetStateAction<boolean>>;
 }> = ({ isFolder, id, name, dropOpened, setDropOpened }) => {
-  const {
-    items: dropdownItemGroups,
-    isDuplicating,
-    isContentItemCreating,
-    hiddenKeys,
-    isBoardParents,
-    setBoardParents
-  } = useContentItemDropMenu({
-    isFolder,
-    id,
-    name,
-    setDropOpened
-  });
-  const currentKey = useRef<string>('');
+  const navigate = useRouter();
+  const { setActionAndContentItem } = useContentItemsActionsContext();
+  const { mutate: duplicateContentItemMutate, isPending: isDuplicating } =
+    useDuplicateContentItemMutation({
+      onCreated: (data) => {
+        return navigate.push(
+          isFolderContentItem(data) ? `/board/${data.id}` : `/report/${data.id}`
+        );
+      }
+    });
+
+  const dropdownItemGroups = [
+    {
+      items: [
+        {
+          id: ContentItemDropMenuItems.RENAME,
+          'data-testid': 'rename-content-item',
+          icon: PencilSquareIcon,
+          label: 'Rename',
+          onClick: () => {
+            setActionAndContentItem({ action: 'rename', id, name, isFolder });
+            setDropOpened?.(false);
+          }
+        },
+        {
+          id: ContentItemDropMenuItems.DUPLICATE,
+          'data-testid': 'duplicate-content-item',
+          icon: DocumentDuplicateIcon,
+          label: 'Duplicate',
+          onClick: () => {
+            setActionAndContentItem(undefined);
+            duplicateContentItemMutate(id);
+            setDropOpened?.(false);
+          }
+        },
+        {
+          id: ContentItemDropMenuItems.DELETE,
+          'data-testid': 'delete-content-item',
+          icon: TrashIcon,
+          label: 'Delete',
+          onClick: () => {
+            setActionAndContentItem({
+              action: 'delete',
+              id,
+              name,
+              isFolder
+            });
+            setDropOpened?.(false);
+          }
+        }
+      ].filter(Boolean)
+    }
+  ];
 
   return (
     <Dropdown
@@ -37,18 +79,9 @@ export const ReportMenuDropdown: React.FC<{
       weight={'ghost'}
       open={dropOpened}
       onOpenChange={(open) => {
-        if (open && isBoardParents) {
-          setBoardParents(false);
-        }
-
-        if (currentKey.current === ContentItemDropMenuItems.MOVE_TO) {
-          setDropOpened(true);
-          currentKey.current = '';
-        } else {
-          setDropOpened(open);
-        }
+        setDropOpened(open);
       }}
-      isLoading={isDuplicating || isContentItemCreating}
+      isLoading={isDuplicating}
       buttonProps={{
         flex: true,
         noBorder: true,
@@ -64,14 +97,9 @@ export const ReportMenuDropdown: React.FC<{
     >
       <DropdownMenu
         selectedKeys={[]}
-        hiddenKeys={hiddenKeys}
         groups={dropdownItemGroups}
-        onAction={(key) => {
-          currentKey.current = key.toString();
-
-          if (key.toString() !== ContentItemDropMenuItems.MOVE_TO) {
-            setDropOpened(false);
-          }
+        onAction={() => {
+          setDropOpened(false);
         }}
       />
     </Dropdown>

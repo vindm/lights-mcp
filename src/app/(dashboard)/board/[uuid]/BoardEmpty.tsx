@@ -1,7 +1,7 @@
 'use client';
 import { PlusIcon } from '@heroicons/react/20/solid';
 import { useRouter } from 'next/navigation';
-import React from 'react';
+import React, { useCallback } from 'react';
 import { useCreateContentItems } from '#/packages/content-item/hooks/useCreateContentItems';
 import { Button } from '#/packages/ui';
 
@@ -10,9 +10,9 @@ export const BoardEmpty: React.FC<{ id?: string }> = ({ id }) => {
 
   const { createContentItem, isContentItemCreating } = useCreateContentItems({
     source: 'empty-board',
-    onCreated: (data) => {
+    onCreated: useCallback((data) => {
       navigate.push(`/report/${data.id}`);
-    }
+    }, [])
   });
 
   return (

@@ -8,6 +8,8 @@ import { WorkspaceSnippet } from '#/packages/workspace/components/WorkspaceSnipp
 import { useUserWorkspaces } from '#/packages/workspace/hooks/useUserWorkspaces';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 
+export const dynamic = 'force-dynamic';
+
 export default function WorkspacesPage() {
   const { workspaces, isLoading } = useUserWorkspaces();
 

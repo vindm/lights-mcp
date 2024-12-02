@@ -44,9 +44,9 @@ export const CollectionReports: React.FC<{
 
   const { createContentItem, isContentItemCreating } = useCreateContentItems({
     source: 'board-layout',
-    onCreated: (data) => {
+    onCreated: useCallback((data) => {
       return navigate.push(isFolderContentItem(data) ? `/board/${data.id}` : `/report/${data.id}`);
-    }
+    }, [])
   });
 
   const { tree } = useBoardTreeData<ContentItem>({
