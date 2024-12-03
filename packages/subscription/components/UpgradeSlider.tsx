@@ -60,18 +60,24 @@ export const UpgradeSlider: React.FC = () => {
 
         <div className='flex justify-between w-full text-[11px] text-opacity-50'>
           <div>$0</div>
-          <div>$50K</div>
           <div>$250K</div>
-          <div>$500K</div>
           <div>$1M</div>
-          <div>{`>$1M`}</div>
+          <div>$2M</div>
+          <div>$3M</div>
+          <div>{` `}</div>
         </div>
       </div>
 
       <div className='flex text-[11px] text-opacity-50 justify-between w-full mt-3 mb-1'>
         <span>Monthly ad spend:</span>
         <Skeleton active={isLoading} width={'50px'}>
-          <UpgradeNumberFlow value={monthlyAdSpend} />
+          <UpgradeNumberFlow
+            value={monthlyAdSpend}
+            short
+            fractionDigits={
+              typeof monthlyAdSpend === 'number' ? (monthlyAdSpend > 1000000 ? 1 : 0) : undefined
+            }
+          />
         </Skeleton>
       </div>
 
@@ -82,7 +88,7 @@ export const UpgradeSlider: React.FC = () => {
         </Skeleton>
       </div>
 
-      <UpgradeSliderButton sum={sum} isLoading={isLoading} />
+      {sum ? <UpgradeSliderButton sum={sum} isLoading={isLoading} /> : null}
     </div>
   );
 };

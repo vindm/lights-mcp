@@ -15,14 +15,13 @@ export const usePriceRange = () => {
   }, [scaledSum.percentage]);
 
   const rangeData = getValueFromPercentage(value);
-  const adSpend = rangeData.adSpend;
-  const monthlyAdSpend = Math.round(adSpend / 10000) * 10000;
+  const monthlyAdSpend = rangeData.adSpend;
 
   return {
     value,
     setValue,
     price: rangeData.price,
-    monthlyAdSpend: monthlyAdSpend >= 1000000 ? 'More than $1M' : monthlyAdSpend,
+    monthlyAdSpend: monthlyAdSpend >= 3500000 ? 'More than $3.5M' : monthlyAdSpend,
     isLoading,
     sum,
     scaledSum: scaledSum.percentage
