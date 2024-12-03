@@ -112,13 +112,13 @@ export default function PageLayout(props: PageLayoutProps) {
 
   const [chatOpen, _setChatOpen] = useState(false);
   const setChatOpen = (isOpen: boolean) => {
-    analytivs.track(isOpen ? 'ai-copilot.opened' : 'ai-copilot.closed');
-
     _setChatOpen(isOpen);
 
-    if (isOpen) {
+    if (!chatOpen && isOpen) {
+      analytivs.track('ai-copilot.opened');
       document.body.classList.add('has-sidebar');
-    } else {
+    } else if (chatOpen && !isOpen) {
+      analytivs.track('ai-copilot.closed');
       document.body.classList.remove('has-sidebar');
     }
   };
