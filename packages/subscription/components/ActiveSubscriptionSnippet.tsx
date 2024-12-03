@@ -1,7 +1,7 @@
 'use client';
 
 import { InformationCircleIcon } from '@heroicons/react/24/outline';
-import { format, subDays } from 'date-fns';
+import { format } from 'date-fns';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { FieldRenderFormat } from '#/packages/model-field';
@@ -11,7 +11,6 @@ import { Snippet } from '#/src/components/List/Snippet';
 import { NavButton } from '#/src/components/NavButton';
 import { ActiveSubscriptionHeader } from './ActiveSubscriptionHeader';
 import { STRIPE_MANAGE_SUBSCRIPTION_URL } from '../constants/stripe';
-import { usePreviousMonthSpend } from '../hooks/usePreviousMonthSpend';
 import { useSubscription } from '../hooks/useSubscription';
 import { SubscriberStatus } from '../types/Checkout';
 
@@ -32,10 +31,6 @@ export const ActiveSubscriptionSnippet = () => {
   const trialDateEnd = formatInvoiceDate(subscription?.invoiceDateEnd, 'MMM d y');
 
   const [openUsageDetails, setOpenUsageDetails] = useState(false);
-
-  const previousMonthSpend = usePreviousMonthSpend({
-    invoiceDateStart: subscription?.invoiceDateStart
-  });
 
   useEffect(() => {
     if (!isLoading && !subscription?.paid) {
@@ -147,25 +142,15 @@ export const ActiveSubscriptionSnippet = () => {
             {openUsageDetails ? (
               <div className='mt-2 flex flex-col gap-2'>
                 <div className='flex items-center text-xs gap-1'>
-                  <div className='inline-block w-2 h-2 bg-primary-5 rounded-full' />{' '}
+                  <div className='inline-block w-2 h-2 bg-primary-500 rounded-full' />{' '}
                   <span>
                     Current month spend :{' '}
                     {formatValueFull(subscription?.currentAdsSpent, FieldRenderFormat.USD)}
                   </span>
                 </div>
 
-                {subscription?.invoiceDateStart && (
-                  <div className='flex items-center text-xs gap-1'>
-                    <div className='inline-block w-2 h-2 bg-primary-3 rounded-full' />{' '}
-                    <span>
-                      Previous month spend :{' '}
-                      {formatValueFull(previousMonthSpend.sum, FieldRenderFormat.USD)}
-                    </span>
-                  </div>
-                )}
-
                 <div className='flex items-center text-xs gap-1'>
-                  <div className='inline-block w-2 h-2 bg-neutral-2 rounded-full' />{' '}
+                  <div className='inline-block w-2 h-2 bg-neutral-200 rounded-full' />{' '}
                   <span>
                     Your monthly quota:{' '}
                     {formatValueFull(subscription.subscriptionCostLimit, FieldRenderFormat.USD)}

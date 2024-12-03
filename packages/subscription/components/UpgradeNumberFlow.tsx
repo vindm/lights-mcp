@@ -1,7 +1,11 @@
 import NumberFlow from '@number-flow/react';
 import React from 'react';
 
-export const UpgradeNumberFlow: React.FC<{ value: number | string }> = ({ value }) => {
+export const UpgradeNumberFlow: React.FC<{
+  value: number | string;
+  short?: boolean;
+  fractionDigits?: number;
+}> = ({ value, short = false, fractionDigits = 0 }) => {
   return (
     <span className='h-5'>
       {typeof value === 'number' ? (
@@ -11,10 +15,10 @@ export const UpgradeNumberFlow: React.FC<{ value: number | string }> = ({ value 
           format={{
             style: 'currency',
             currency: 'USD',
-            maximumFractionDigits: 0,
+            maximumFractionDigits: fractionDigits,
             minimumFractionDigits: 0,
-            notation: 'compact',
-            compactDisplay: 'short'
+            notation: short ? 'compact' : 'standard',
+            compactDisplay: short ? 'short' : 'long'
           }}
           locales='en-US'
           isolate
