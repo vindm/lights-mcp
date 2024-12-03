@@ -53,10 +53,9 @@ export const ContentItemTopBar = (props) => {
           {!isChatOpen && withAICopilot && (
             <Button
               color='primary'
-              weight={'outline'}
               size='md'
               onClick={() => toggleChat((prev) => !prev)}
-              className={'hidden sm:flex bg-primary-10 hover:bg-primary-800 hover:text-white'}
+              className={'hidden sm:flex'}
               icon={SparklesIcon}
             >
               AI Copilot

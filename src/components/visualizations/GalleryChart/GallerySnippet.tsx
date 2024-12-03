@@ -43,6 +43,8 @@ export const GallerySnippet: React.FC<GallerySnippetProps> = (props) => {
   const bottomHeight = 16 + 16 + 8 + 18 * selectedColumns.length;
   const width = parentHeight - bottomHeight - 16 - 14;
 
+  console.log(size);
+
   return (
     <div className='relative group'>
       <GallerySnippetDropdown
@@ -59,7 +61,8 @@ export const GallerySnippet: React.FC<GallerySnippetProps> = (props) => {
           {
             'opacity-80 hover:opacity-100 hover:scale-[1.05]': size === 'xs',
             'h-fit mt-4 first:ml-4 last:mr-4 min-w-[170px]': size === 'sm',
-            'border border-neutral-100 hover:bg-neutral-50': size === 'md'
+            'border border-neutral-100 hover:bg-neutral-50': size === 'md' || size === 'sm',
+            'border-b-0': size === 'sm'
           }
         )}
         style={size === 'sm' ? { width: `${width}px` } : {}}

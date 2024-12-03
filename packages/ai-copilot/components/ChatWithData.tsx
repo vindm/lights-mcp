@@ -80,7 +80,7 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
   return (
     <div
       className={classNames(
-        'flex flex-col flex-grow h-full border-l w-full bg-gradient-to-b to-neutral-10 from-secondary-50',
+        'flex flex-col flex-grow h-full border-l w-full bg-neutral-10',
         borderClass
       )}
     >

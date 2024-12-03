@@ -9,9 +9,9 @@ export const GallerySnippetTextPreview = (props) => {
   return (
     <div
       className={classNames(
-        'relative bg-neutral-10 flex flex-col flex-0 shrink-0 aspect-square items-center justify-center  border border-neutral-100 rounded-t',
+        'relative bg-neutral-10 flex flex-col flex-0 shrink-0 aspect-square items-center justify-center border border-neutral-100 rounded-t',
         openData ? 'cursor-pointer' : '',
-        size === 'xs' ? 'p-1' : 'p-4'
+        size === 'xs' ? 'p-1' : 'p-4 border-0 border-b'
       )}
       style={{
         height: `${width}px`
