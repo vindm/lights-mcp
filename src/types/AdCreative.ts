@@ -21,7 +21,9 @@ export type AdCreative = {
 
 export enum AdCreativeAssetType {
   IMAGE = 'IMAGE',
+  DYNAMIC_IMAGE = 'DYNAMIC_IMAGE',
   VIDEO = 'VIDEO',
+  DYNAMIC_VIDEO = 'DYNAMIC_VIDEO',
   CAROUSEL = 'CAROUSEL',
   MIXED = 'MIXED',
   ARTICLE = 'ARTICLE',

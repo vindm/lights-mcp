@@ -28,6 +28,13 @@ export const GallerySnippetMediaPreview: React.FC<GallerySnippetMediaPreviewProp
     Breakdown.PLATFORM
   ].includes(xKey);
 
+  const isAssetBreakdown = [
+    Breakdown.VIDEO_ASSET,
+    Breakdown.DYNAMIC_VIDEO_ASSET,
+    Breakdown.IMAGE_ASSET,
+    Breakdown.DYNAMIC_IMAGE_ASSET
+  ].includes(xKey);
+
   return (
     <div
       className={'bg-neutral-10 relative flex flex-1 flex-grow-0 basis-auto overflow-hidden'}
