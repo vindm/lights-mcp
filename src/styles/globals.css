@@ -68,9 +68,10 @@
     display: none;
   }
 
+  [contenteditable='true']:has(br):before,
   [contenteditable='true']:empty:before {
     content: attr(placeholder);
-    color: #6b7280;
+    @apply text-placeholder;
   }
 }
 
