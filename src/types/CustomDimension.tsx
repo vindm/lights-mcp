@@ -13,6 +13,7 @@ export type CustomDimension = {
   name: string;
   description?: string;
   workspaceId: Workspace['id'];
+  propertyName: string;
 } & (
   | {
       breakdownType: CustomDimensionType.EXTRACT_EXPRESSION;

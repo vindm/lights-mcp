@@ -2,11 +2,12 @@ import React, { useCallback } from 'react';
 import { FieldValues } from 'react-hook-form';
 import { useAnalytics } from '#/packages/analytics';
 import { useCreateCustomBreakdownMutation } from '#/src/components/CustomDimension/useCustomDimensionsQuery';
+import { CustomDimension } from '#/src/types/CustomDimension';
 import { DimensionForm, DimensionFormProps } from './DimensionForm';
 
 export const CreateDimensionForm: React.FC<
   Omit<DimensionFormProps, 'mode' | 'onSubmit'> & {
-    onSuccess?: () => void;
+    onSuccess?: (res: CustomDimension) => void;
   }
 > = (props) => {
   const { onSuccess, ...rest } = props;
@@ -17,7 +18,7 @@ export const CreateDimensionForm: React.FC<
     async (form: FieldValues) => {
       const res = await createCustomBreakdown.mutateAsync(form);
       analytics.track('customMetric.create');
-      await onSuccess?.();
+      await onSuccess?.(res);
       return res;
     },
     [analytics, createCustomBreakdown, onSuccess]

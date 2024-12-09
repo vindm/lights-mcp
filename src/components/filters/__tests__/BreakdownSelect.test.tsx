@@ -70,10 +70,11 @@ describe('BreakdownSelect', () => {
     });
 
     const options = screen.getAllByRole('button');
-    expect(options).toHaveLength(7);
-    expect(options[1]).toHaveTextContent('Ad name');
-    expect(options[2]).toHaveTextContent('Adset name');
-    expect(options[3]).toHaveTextContent('Campaign name');
-    expect(options[4]).toHaveTextContent('Facebook page');
+
+    expect(options).toHaveLength(8);
+    expect(options[2]).toHaveTextContent('Ad name');
+    expect(options[3]).toHaveTextContent('Adset name');
+    expect(options[4]).toHaveTextContent('Campaign name');
+    expect(options[5]).toHaveTextContent('Facebook page');
   });
 });
