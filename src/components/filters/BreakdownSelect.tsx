@@ -1,13 +1,13 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
-import { Cog6ToothIcon } from '@heroicons/react/24/outline';
 import { usePathname } from 'next/navigation';
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { usePlatforms } from '#/packages/ads-account/hooks/usePlatforms';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useDimensionsOptions } from '#/packages/model-field/hooks/useDimensionsOptions';
 import { ModelFieldGroupName } from '#/packages/model-field/types/ModelField';
 import {
   AvatarStack,
+  Button,
   Dropdown,
   DropdownMenu,
   DropdownMenuLabel,
@@ -17,10 +17,11 @@ import {
   Icon,
   MenuSearchEmptyResult,
   MenuSectionHeader,
+  Modal,
   classNames,
   useDropdownMenu
 } from '#/packages/ui';
-import { NavButton } from '#/src/components/NavButton';
+import { CreateDimensionForm } from '../CustomDimension/CreateDimensionForm';
 
 export const BreakdownSelect = (
   props: Omit<DropdownProps, 'options'> & {
@@ -44,6 +45,8 @@ export const BreakdownSelect = (
     withAdId,
     exclude
   });
+
+  const [addModal, setAddModal] = useState(false);
 
   const {
     open,
@@ -119,72 +122,89 @@ export const BreakdownSelect = (
   );
 
   return (
-    <Dropdown
-      size={'sm'}
-      type={'menu'}
-      color={'white'}
-      weight='outline'
-      width={'350px'}
-      withChevron
-      data-test-id={'select-breakdown-dropdown'}
-      buttonProps={{
-        'data-userflow-id': 'group-by-popover',
-        flex: true
-      }}
-      open={open}
-      onOpenChange={onOpenChange}
-      label={
-        <DropdownMenuLabel
-          selectedProperties={selectedProperties}
-          placeholder={'Select dimension'}
-          prefix={'Group by'}
-          open={open}
-        />
-      }
-      {...rest}
-    >
-      <DropdownMenuSearchField
-        autoFocus={open}
-        value={filter}
-        placeholder={'Search dimension...'}
-        aria-label={'Search dimension'}
-        onChange={(e) => onFilterChange(e.target.value)}
-        suffix={
-          <NavButton
-            size={'xs'}
-            color={'primary'}
-            weight={'ghost'}
-            tip={{
-              content: 'Create custom dimensions',
-              positionStrategy: 'fixed',
-              place: 'bottom'
+    <>
+      {addModal && (
+        <Modal
+          show
+          size={'2xl'}
+          onClose={() => setAddModal(false)}
+          title={'Create custom dimension'}
+        >
+          <CreateDimensionForm
+            onSuccess={(res) => {
+              onChange?.(res.propertyName);
+              setAddModal(false);
             }}
-            justify={'between'}
-            to={`/settings/custom-dimensions?from=${pathName}`}
-            onClick={() => {
-              onOpenChange(false);
-            }}
-            icon={PlusIcon}
-            disableExtraIconPadding
-            className={
-              'bg-primary-50 hover:bg-primary-800 border-primary-50 hover:border-primary-800 text-dark-950 hover:text-white'
-            }
+          />
+        </Modal>
+      )}
+      <Dropdown
+        size={'sm'}
+        type={'menu'}
+        color={'white'}
+        weight='outline'
+        width={'350px'}
+        withChevron
+        data-test-id={'select-breakdown-dropdown'}
+        buttonProps={{
+          'data-userflow-id': 'group-by-popover',
+          flex: true
+        }}
+        open={open}
+        onOpenChange={onOpenChange}
+        label={
+          <DropdownMenuLabel
+            selectedProperties={selectedProperties}
+            placeholder={'Select dimension'}
+            prefix={'Group by'}
+            open={open}
           />
         }
-      />
-      <DropdownMenu
-        groups={groups}
-        autoFocus={false}
-        selectedKeys={selectedKeys}
-        disabledKeys={disabledKeys}
-        hiddenKeys={hiddenKeys}
-        onAction={onChange}
-        selectionMode={'single'}
-        emptyList={filter ? <MenuSearchEmptyResult /> : 'No dimensions found'}
-        MenuSectionHeaderComponent={MenuSectionHeaderComponent}
-        sortFn={sort}
-        data-userflow-id={'group-by-dropdown'}
-      />
-    </Dropdown>
+        {...rest}
+      >
+        <DropdownMenuSearchField
+          autoFocus={open}
+          value={filter}
+          placeholder={'Search dimension...'}
+          aria-label={'Search dimension'}
+          onChange={(e) => onFilterChange(e.target.value)}
+          suffix={
+            <Button
+              size={'xs'}
+              color={'primary'}
+              weight={'ghost'}
+              tip={{
+                content: 'Create custom dimensions',
+                positionStrategy: 'fixed',
+                place: 'bottom'
+              }}
+              justify={'between'}
+              onClick={() => {
+                setAddModal(true);
+                onOpenChange(false);
+              }}
+              icon={PlusIcon}
+              disableExtraIconPadding
+              className={
+                'bg-primary-50 hover:bg-primary-800 border-primary-50 hover:border-primary-800 text-dark-950 hover:text-white'
+              }
+            />
+          }
+        />
+        <DropdownMenu
+          groups={groups}
+          autoFocus={false}
+          selectedKeys={selectedKeys}
+          disabledKeys={disabledKeys}
+          hiddenKeys={hiddenKeys}
+          onAction={onChange}
+          selectionMode={'single'}
+          emptyList={filter ? <MenuSearchEmptyResult /> : 'No dimensions found'}
+          MenuSectionHeaderComponent={MenuSectionHeaderComponent}
+          sortFn={sort}
+          data-userflow-id={'group-by-dropdown'}
+        />
+      </Dropdown>
+    </>
   );
 };
