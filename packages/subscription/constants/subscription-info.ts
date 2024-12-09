@@ -23,7 +23,8 @@ export const PROFESSIONAL_PRICE_SCALE: {
   price: number | string;
 }[] = [
   { percentage: 0, value: 0, price: 49 },
-  { percentage: 4, value: 50000, price: 49 },
+  { percentage: 4, value: 25000, price: 49 },
+  { percentage: 8, value: 50000, price: 99 },
   { percentage: 21, value: 250000, price: 249 },
   { percentage: 32.5, value: 500000, price: 499 },
   { percentage: 44, value: 1000000, price: 799 },
