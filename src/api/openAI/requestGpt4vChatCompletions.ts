@@ -13,7 +13,7 @@ export const requestGpt4vChatCompletions = async (
   const { stream, maxTokens = 3000 } = opts;
 
   return openAI.chat.completions.create({
-    model: 'gpt-4-vision-preview',
+    model: 'gpt-4o',
     messages,
     max_tokens: maxTokens,
     stream: stream
