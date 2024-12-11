@@ -33,7 +33,8 @@ export const GallerySnippet: React.FC<GallerySnippetProps> = (props) => {
     parentHeight,
     adsAccounts,
     openMedia,
-    openData
+    openData,
+    galleryCardsOrientation
   } = props;
 
   const { gallerySnippetRef, copyGallerySnippetToClipboard } = useCopyGallerySnippetToClipboard({
@@ -42,8 +43,6 @@ export const GallerySnippet: React.FC<GallerySnippetProps> = (props) => {
 
   const bottomHeight = 16 + 16 + 8 + 18 * selectedColumns.length;
   const width = parentHeight - bottomHeight - 16 - 14;
-
-  console.log(size);
 
   return (
     <div className='relative group'>
@@ -76,6 +75,7 @@ export const GallerySnippet: React.FC<GallerySnippetProps> = (props) => {
             width={width}
             showPlaceholder={showPlaceholder}
             openMedia={openMedia}
+            galleryCardsOrientation={galleryCardsOrientation}
           />
         ) : (
           <GallerySnippetTextPreview

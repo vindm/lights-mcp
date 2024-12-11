@@ -39,6 +39,7 @@ describe('buildVisualizationConfig', () => {
     });
     expect(result).toEqual({
       '0': {
+        galleryCardsOrientation: 'square',
         guidelines: true,
         keys: ['revenue'],
         relative: false,
@@ -46,13 +47,21 @@ describe('buildVisualizationConfig', () => {
         thumbnails: true
       },
       '1': {
+        galleryCardsOrientation: 'square',
         guidelines: true,
         keys: ['clicks'],
         relative: false,
         scale: 'linear',
         thumbnails: true
       },
-      '2': { guidelines: true, keys: ['ctr'], relative: false, scale: 'linear', thumbnails: true }
+      '2': {
+        galleryCardsOrientation: 'square',
+        guidelines: true,
+        keys: ['ctr'],
+        relative: false,
+        scale: 'linear',
+        thumbnails: true
+      }
     });
   });
 

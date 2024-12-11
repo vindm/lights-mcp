@@ -20,7 +20,8 @@ export const GallerySnippetMediaPreview: React.FC<GallerySnippetMediaPreviewProp
   xKey,
   width,
   showPlaceholder,
-  openMedia
+  openMedia,
+  galleryCardsOrientation
 }) => {
   const isAccBreakdown = [
     Breakdown.AD_ACCOUNT_ID,
@@ -73,6 +74,7 @@ export const GallerySnippetMediaPreview: React.FC<GallerySnippetMediaPreviewProp
         Loader={null}
         fill
         onClick={openMedia ? () => openMedia?.(item) : undefined}
+        galleryCardsOrientation={galleryCardsOrientation}
       />
       {size === 'xs' || isAccBreakdown ? null : (
         <div className={'absolute z-10 bottom-3 left-3 pointer-events-none flex gap-2'}>
