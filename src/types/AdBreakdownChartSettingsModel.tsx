@@ -22,12 +22,18 @@ export interface YAxisConfig {
   thumbnails: boolean | undefined;
 }
 
+export enum GALLERY_CARDS_ORIENTATION {
+  SQUARE = 'square',
+  PORTRAIT = 'portrait'
+}
+
 export interface XAxisConfig {
   keys: string[] | undefined;
   scale: AxisScaleType;
   relative: boolean | undefined;
   guidelines: boolean | undefined;
   thumbnails: boolean | undefined;
+  galleryCardsOrientation: GALLERY_CARDS_ORIENTATION;
 }
 
 export interface SeriesAxisConfig {

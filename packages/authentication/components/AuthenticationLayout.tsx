@@ -32,7 +32,7 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
       <WavesBackground />
       <div
         className={classNames(
-          'relative z-20 flex flex-1 flex-col w-full h-full lg:flex-row sm:h-auto sm:justify-center sm:items-center mx-auto max-w-[1500px] sm:px-6 lg:px-8',
+          'relative z-20 flex flex-1 flex-col w-full h-full lg:flex-row sm:h-auto sm:justify-center sm:items-center mx-auto max-w-[1500px] sm:px-6 lg:px-8 lg:gap-4',
           'min-h-full'
         )}
       >

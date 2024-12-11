@@ -7,8 +7,9 @@ import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { GallerySnippet } from '#/src/components/visualizations/GalleryChart/GallerySnippet';
 import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
 import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData/useVisualizationData';
-import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import { type AdBreakdownModel, AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
+import { GalleryChartSettings } from './GalleryChartSettings';
 import { MeasurementsSelect } from './MeasurementsSelect';
 import { usePlaceholder } from './usePlaceholder';
 import { ChartLayout } from '../Chart/ChartLayout';
@@ -101,6 +102,8 @@ export const GalleryChart = (
 
   const size = disableScales ? 'xs' : isWidget ? 'sm' : 'md';
   const GalleryLayout = size === 'sm' ? GallerySlider : GalleryGrid;
+  const galleryCardsOrientation =
+    settingsModel?.modelValue?.[AxisAssignment.X]?.[0]?.galleryCardsOrientation;
 
   return (
     <ChartLayout
@@ -128,6 +131,7 @@ export const GalleryChart = (
       isDataSyncCompleted={isDataSyncCompleted}
       dataSyncPercentage={dataSyncPercentage}
       settingsModel={settingsModel}
+      settingsComponent={GalleryChartSettings}
       chartOptions={
         <MeasurementsSelect
           selectedColumns={selectedColumns}
@@ -164,6 +168,7 @@ export const GalleryChart = (
                 colorScale={columnColorScale}
                 openMedia={openMedia}
                 openData={openData}
+                galleryCardsOrientation={galleryCardsOrientation}
               />
             ) : null
           )}
