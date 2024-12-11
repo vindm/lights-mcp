@@ -77,7 +77,7 @@ export const SecondTH = React.memo<
             )}
           </div>
         ) : (
-          <div className='flex items-center gap-x-1.5'>
+          <div className='flex items-center gap-x-1.5 w-full'>
             <MeasurementSelectionCheckbox
               tipId={!showHeaderPlaceholder ? tipId : undefined}
               tip={
