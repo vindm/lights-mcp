@@ -27,7 +27,7 @@ export const normalizeResponse = (
     return {
       ...res,
       result: res.result.map((item) => {
-        const platform = Platform[item[Breakdown.PLATFORM]];
+        const platform = item[Breakdown.PLATFORM] as Platform;
         const logo = PLATFORM_DECL[platform]?.logo;
 
         return logo

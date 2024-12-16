@@ -19,7 +19,7 @@ export const normalizeBreakdownTitle = (props: {
   }
 
   if ([Breakdown.PLATFORM].includes(propertyName)) {
-    const platform = Platform[data[Breakdown.PLATFORM]];
+    const platform = data[Breakdown.PLATFORM] as Platform;
     return PLATFORM_DECL[platform]?.name || title;
   }
 
