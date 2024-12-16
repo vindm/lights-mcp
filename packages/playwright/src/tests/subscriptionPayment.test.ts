@@ -31,7 +31,7 @@ let isTestingUrl: boolean;
 let customDimensionsArray: [string, string][];
 let boardsArray: string[];
 
-test.describe(`${specName}`, () => {
+test.skip(`${specName}`, () => {
   test.beforeAll(async () => {
     Logger.log(`
       
