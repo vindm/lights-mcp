@@ -1,5 +1,6 @@
-import { LightBulbIcon } from '@heroicons/react/24/outline';
+import { SparklesIcon } from '@heroicons/react/24/outline';
 import React from 'react';
+import { useFlagWithAnalytics } from '#/packages/analytics';
 import { ButtonGroup } from '#/packages/ui';
 import { AdCreativeInsightType } from '#/src/components/AdCreative/enums';
 
@@ -10,8 +11,8 @@ const VIEWS_DECL = {
     label: 'Insights'
   },
   [AdCreativeInsightType.SUGGESTIONS]: {
-    label: 'AI Suggestions',
-    Icon: LightBulbIcon
+    label: 'AI Copilot',
+    Icon: SparklesIcon
   }
 };
 
@@ -20,14 +21,19 @@ export const AdCreativeInsightsSwitcher: React.FC<{
   onChange: (value: AdCreativeInsightType) => void;
 }> = (props) => {
   const { value, onChange } = props;
+  const withAICopilot = useFlagWithAnalytics('superads.aicopilot.enabled');
 
-  const options = VIEWS.map((view) => {
+  let options = VIEWS.map((view) => {
     const typeView = VIEWS_DECL[view];
     const label = typeView.label;
     const Icon = 'Icon' in typeView ? typeView.Icon : undefined;
 
     return { id: view, Icon, label };
   });
+
+  if (!withAICopilot) {
+    options = options.filter((option) => option.id !== AdCreativeInsightType.SUGGESTIONS);
+  }
 
   return (
     <ButtonGroup

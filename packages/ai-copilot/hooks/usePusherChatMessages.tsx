@@ -23,8 +23,6 @@ export const usePusherChatMessages = (props: {
   } = props;
 
   const handleMessageReceived = (data: any) => {
-    console.log('Channel message:', data);
-
     // Process messages and collect any that need immediate action application
     const immediateActionMessages: IChatMessage[] = [];
 
@@ -55,7 +53,6 @@ export const usePusherChatMessages = (props: {
   };
 
   const handleComplete = () => {
-    console.log('Channel message complete');
     setIsMessageComplete(true);
     setChatState((prevState) => ({ ...prevState, status: null }));
   };
@@ -89,7 +86,6 @@ export const usePusherChatMessages = (props: {
     }
 
     const channelName = `chatwdata.${chatId}`;
-    console.log('Subscribing to channel:', channelName);
 
     const channel = pusher.subscribe(channelName);
     channel.bind('chatwdata_message', handleMessageReceived);

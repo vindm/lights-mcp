@@ -5,7 +5,7 @@ import backendHttpClient from '#/src/api/backendHttpClient';
 export const useChatHistory = (chatId: string, enabled: boolean) => {
   return useQuery<IChat>({
     queryKey: ['chat-history', chatId],
-    queryFn: () => backendHttpClient.get(`/adgen/chat-with-data/chats/${chatId}`),
+    queryFn: () => backendHttpClient.get(`/adgen/copilot/chats/${chatId}`),
     enabled,
     select: (chat) => {
       chat.messages = chat.messages.map((message) => ({

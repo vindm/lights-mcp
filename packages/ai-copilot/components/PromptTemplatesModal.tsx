@@ -22,7 +22,7 @@ interface FileTreeNode {
 export const PromptTemplatesModal: React.FC<PromptTemplatesModalProps> = ({ show, onClose }) => {
   const { data: templatesFromBackend, isLoading } = useQuery({
     queryKey: ['promptTemplates'],
-    queryFn: () => httpClient.get('/adgen/chat-with-data/prompts'),
+    queryFn: () => httpClient.get('/adgen/copilot/report/prompts'),
     enabled: show
   });
   const { templates, setTemplates } = useChatWithDataContext();

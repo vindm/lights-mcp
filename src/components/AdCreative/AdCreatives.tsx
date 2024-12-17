@@ -138,6 +138,7 @@ export const AdCreatives: React.FC<{
                 {view === AdCreativeInsightType.SUGGESTIONS ? (
                   <AdCreativeSuggestions
                     ad={ad}
+                    adsAccount={adsAccount}
                     asset={asset}
                     model={model}
                     disabled={disabled}
