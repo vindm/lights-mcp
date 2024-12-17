@@ -1,6 +1,10 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { AD_ID_BY_PLATFORM } from '#/packages/ads-account/constants/Platform';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { ChatWithDataWidget } from '#/packages/ai-copilot/components/ChatWithData';
+import { useChatWithDataContext } from '#/packages/ai-copilot/hooks/useChatWithDataContext';
+import { CopilotTypeProvider } from '#/packages/ai-copilot/hooks/useCopilotTypeContext';
+import { CopilotType } from '#/packages/ai-copilot/types';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import type { ModelField } from '#/packages/model-field/types/ModelField';
 import { MenuKey, classNames } from '#/packages/ui';
@@ -17,90 +21,49 @@ export const AdCreativeSuggestions: React.FC<{
   ad?: AdCreative;
   asset?: AdCreativeAsset;
   model: AdBreakdownModel;
-  adsAccount: AdsAccount;
+  adsAccount?: AdsAccount;
   disabled?: boolean;
   isLoading?: boolean;
 }> = (props) => {
   const { ad, asset, model, adsAccount, disabled, isLoading } = props;
 
   const adId = ad?.[AD_ID_BY_PLATFORM[adsAccount?.type] || Breakdown.AD_ID];
-
-  const barRef = useRef<HTMLDivElement>(null);
-
-  const { metric, setMetric, selectedField, measurementOptions } = useOptimizationMetrics({
-    modelData: model.modelData,
-    asset
-  });
-
-  const sort = useMemo<AdBreakdownSpecsSort[] | undefined>(
-    () => (metric ? [{ propertyName: metric, direction: 'DESC' }] : undefined),
-    [metric]
-  );
+  const { setAd } = useChatWithDataContext();
 
   const { metrics: adMetrics, isLoading: isAdMetricsLoading } = useAdMetrics({
     adId,
     model,
     disabled
   });
-  const { ads, isFetching: isAdsFetching } = useAdsCreativesForSuggestions({
-    model,
-    sort,
-    disabled,
-    currentAd: ad
-  });
 
   const targetAd = useMemo(() => ({ ...adMetrics, ...ad }), [ad, adMetrics]);
 
-  return (
-    <div className={'flex flex-col flex-1 h-full'}>
-      <div
-        ref={barRef}
-        className={classNames(
-          'relative w-full flex gap-x-2 items-center justify-between',
-          'py-4 px-6 bg-gray-50 border-b border-neutral-200'
-        )}
-      >
-        <div className={'flex flex-col gap-y-0.5'}>
-          <h3 className={'text-sm font-medium'}>Optimization metric</h3>
-          <p className={'text-xs text-gray-500'}>
-            Choose a performance metric you want to optimize
-          </p>
-        </div>
-        <MetricsDropdown
-          withChevron
-          triggerRef={barRef}
-          buttonProps={{ clickArea: true }}
-          placement={'bottom'}
-          offset={0}
-          crossOffset={-14}
-          width={`${barRef.current?.clientWidth}px`}
-          label={selectedField?.name || 'Choose metric'}
-          options={measurementOptions || []}
-          selectedKeys={[metric as MenuKey].filter(Boolean)}
-          selectionMode={'single'}
-          onAction={(val) => setMetric(val as ModelField['propertyName'])}
-        />
-      </div>
+  useEffect(() => {
+    if (isAdMetricsLoading) {
+      setAd(null);
+    } else {
+      setAd({
+        ...targetAd,
+        id: adId,
+        assetUrl: asset?.source,
+        imageUrl:
+          asset?.type === AdCreativeAssetType.IMAGE
+            ? asset?.source
+            : targetAd?.largeThumbnailUrl || ad?.thumbnailUrl
+      });
+    }
+  }, [targetAd, adId, setAd, isAdMetricsLoading, asset?.source, asset?.type, ad?.thumbnailUrl]);
 
-      {isLoading || !targetAd ? null : (
-        <Result
-          isLoading={isAdsFetching || isAdMetricsLoading}
-          metric={metric}
-          modelData={model.modelData}
-          currency={adsAccount?.currency}
-          ad={{
-            ...targetAd,
-            imageUrl:
-              asset?.type === AdCreativeAssetType.IMAGE
-                ? asset?.source
-                : targetAd?.largeThumbnailUrl || ad?.thumbnailUrl
-          }}
-          refAds={ads.map((ad) => ({
-            ...ad,
-            imageUrl: ad?.largeThumbnailUrl || ad?.thumbnailUrl
-          }))}
-        />
+  return (
+    <div
+      className={classNames(
+        'flex flex-col flex-1 h-full',
+        isLoading || isAdMetricsLoading || !adId ? 'opacity-50 pointer-events-none' : ''
       )}
+    >
+      <CopilotTypeProvider copilotType={CopilotType.AD}>
+        <ChatWithDataWidget />
+      </CopilotTypeProvider>
     </div>
   );
 };

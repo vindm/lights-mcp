@@ -21,16 +21,16 @@ import {
 import { ChatHeader } from './ChatHeader';
 
 interface ChatWithDataWidgetProps {
-  onClose: () => void;
+  onClose?: () => void;
   className?: string;
-  reportId: string;
 }
 
 export const borderClass = 'border-neutral-100';
 
 export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
-  const { model } = useChatWithDataContext();
+  const { model, ad } = useChatWithDataContext();
   const reportId = model?.id;
+  const adId = ad?.id;
   const isAdmin = useFlag('superads.is-admin');
 
   const {
@@ -59,7 +59,16 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
       startNewChat();
     }
     reportIdRef.current = reportId;
-  }, [reportId]);
+  }, [reportId, startNewChat]);
+
+  const adIdRef = useRef(adId);
+  useEffect(() => {
+    // When a new ad is selected, start a new chat
+    if (adId && adIdRef.current !== adId) {
+      startNewChat();
+    }
+    adIdRef.current = adId;
+  }, [adId, startNewChat]);
 
   const { lastReadIndex, listRef, bottomRef, containerRef, lastMessageRef, lastReadMessageRef } =
     useScrollToLastReadMessage({
@@ -101,10 +110,12 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
                 {isAdmin ? <ChatPromptsButton /> : null}
               </div>
               <div className={'flex items-center gap-2'}>
-                <SidebarCloseButton
-                  onPress={onClose}
-                  className={classNames('bg-secondary-200', 'text-gray-400 size-5')}
-                />
+                {onClose ? (
+                  <SidebarCloseButton
+                    onPress={onClose}
+                    className={classNames('bg-secondary-200', 'text-gray-400 size-5')}
+                  />
+                ) : null}
               </div>
             </div>
           </div>
@@ -113,6 +124,7 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
         <ChatHeader
           className={'px-3 pr-4 mt-4 mb-2'}
           reportId={reportId}
+          adId={adId}
           selectedChatId={chatId}
           onChatSelect={selectChat}
           onNewChat={messages.length ? startNewChat : undefined}

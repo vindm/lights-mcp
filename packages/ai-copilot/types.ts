@@ -18,6 +18,7 @@ export type IChat = {
   createdAt: string;
   updatedAt: string;
   messages: IChatMessage[];
+  state?: IChatState;
 };
 
 export enum IChatMessageRole {
@@ -32,4 +33,11 @@ export interface IChatAction {
 
 export type IChatState = {
   status: string | null;
+  adgen_urls?: string[];
+  selected_adgen_url_index?: number;
 };
+
+export enum CopilotType {
+  REPORT = 'report',
+  AD = 'ad'
+}
