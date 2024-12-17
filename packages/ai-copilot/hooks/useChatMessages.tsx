@@ -19,8 +19,7 @@ import {
   CopilotType,
   IChatAction,
   IChatMessage,
-  IChatMessageRole,
-  IChatState
+  IChatMessageRole
 } from '#/packages/ai-copilot/types';
 import { useAnalytics } from '#/packages/analytics';
 import backendHttpClient from '#/src/api/backendHttpClient';
@@ -38,6 +37,13 @@ export const useChatMessages = () => {
   useEffect(() => {
     setMessages(initialMessages);
   }, [initialMessages]);
+
+  // Reset the chat when the component unmounts, to avoid showing the previous chat state when the component is mounted again
+  useEffect(() => {
+    return () => {
+      resetChat();
+    };
+  }, []);
 
   const handleNewChat = () => {
     const newChatId = uuidv7();
