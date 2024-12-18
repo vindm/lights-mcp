@@ -81,7 +81,7 @@ export function generateLogTickValues(scale: AnyYScale, maxTicks: number): numbe
     return [];
   }
 
-  const domain = scale.domain();
+  const domain = scale?.domain();
 
   // Validate the domain
   if (!Array.isArray(domain) || domain.length !== 2) {
