@@ -34,7 +34,7 @@ export const MeasurementSelectionCheckbox: React.FC<
     <Skeleton active={isLoading}>
       <ColoredCheckbox
         // @ts-expect-error TODO: fix type issue on MetricCardProps and tip spread
-        tip={typeof tip === 'string' ? tip : <MetricCard {...tip} />}
+        tip={typeof tip === 'string' ? tip : tip ? <MetricCard {...tip} /> : null}
         tipProps={tipProps}
         {...rest}
         className={classNames(rest.className, 'truncate gap-2')}
