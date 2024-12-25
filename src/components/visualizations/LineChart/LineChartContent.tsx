@@ -26,7 +26,7 @@ import { AdBreakdownSpecsPeriod, AxisAssignment, TimeBucket } from '#/src/types/
 export const LineChartContent = memo(
   React.forwardRef(
     (
-      props: Pick<ChartProps, 'id' | 'width' | 'height' | 'openMedia' | 'openData'> &
+      props: Pick<ChartProps, 'id' | 'width' | 'height' | 'openMedia' | 'openData' | 'onExclude'> &
         Pick<
           IVisualizationData,
           | 'data'
@@ -103,6 +103,7 @@ export const LineChartContent = memo(
         breakdownAxisOrientation,
         openMedia,
         openData,
+        onExclude,
         series,
         scales,
         ancestors,
@@ -278,6 +279,7 @@ export const LineChartContent = memo(
                     countByBreakdown={countByBreakdown}
                     openMedia={openMedia}
                     openData={openData}
+                    onExclude={onExclude}
                   />
                 ) : null}
               </div>
@@ -320,9 +322,10 @@ export const LineChartContent = memo(
               breakdown={loadedBreakdown}
               countByBreakdown={countByBreakdown}
               includeThumbnail={Boolean(includeThumbnail && seriesAxisSettings.thumbnails)}
+              isResizing={isSidebarResizing}
               openMedia={openMedia}
               openData={openData}
-              isResizing={isSidebarResizing}
+              onExclude={onExclude}
               onHandlerMouseDown={onSidebarHandlerMouseDown}
             />
           ) : null}

@@ -1,9 +1,12 @@
 import React, { useMemo } from 'react';
 import { useGroupedMeasurementModelFields } from '#/packages/model-field/hooks/useGroupedMeasurementModelFields';
-import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import {
+  useModelFieldsByAdsAccountIds,
+  useModelFieldsByAdsAccounts
+} from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelField, ModelFieldGroupName } from '#/packages/model-field/types/ModelField';
-import { buildItem } from '#/src/components/AdCreativeInsights/AdDetails';
+import { buildInsightItem } from '#/src/components/AdCreativeInsights/buildInsightItem';
 import { generatePlaceholderItemsGroup } from '#/src/components/AdCreativeInsights/generatePlaceholderItemsGroup';
 import { InsightsMetricsList } from '#/src/components/AdCreativeInsights/InsightsMetricsList';
 import { InsightsSection } from '#/src/components/AdCreativeInsights/InsightsSection';
@@ -74,7 +77,7 @@ export const AdMetrics: React.FC<{
 
 const MetricsSection = (props) => {
   const { adId, model, disabled, config, expanded, setExpanded, enabled } = props;
-  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(model.modelData.config.adsAccountIds);
+  const { modelFieldsMap } = useModelFieldsByAdsAccounts(model.adsAccounts);
 
   const requestSpecs = useMemo<AdBreakdownSpecs>(
     () => ({
@@ -120,7 +123,7 @@ const MetricsSection = (props) => {
       isLoading
         ? generatePlaceholderItemsGroup(Math.min(5, config.items.length))
         : (config.items || [])
-            .map((key) => buildItem(modelFieldsMap?.get(key), ad))
+            .map((key) => buildInsightItem(modelFieldsMap?.get(key), ad))
             .filter(Boolean),
     [isLoading, config, ad, modelFieldsMap]
   );
@@ -138,8 +141,7 @@ const MetricsSection = (props) => {
       ) : (
         <InsightsMetricsList
           items={items}
-          modelFieldsMap={modelFieldsMap}
-          currency={model.adsAccounts[0].currency}
+          adsAccounts={model.adsAccounts}
           loading={isLoading}
           layout={'equal'}
         />

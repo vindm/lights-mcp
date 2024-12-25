@@ -11,6 +11,7 @@ interface GallerySnippetProps {
   item: any;
   xKey: string;
   size: 'xs' | 'sm' | 'md' | 'lg';
+  adsAccounts?: AdsAccount[];
   includeThumbnail: boolean;
   showPlaceholder: boolean;
   selectedColumns: string[];
@@ -18,7 +19,7 @@ interface GallerySnippetProps {
   parentHeight: number;
   openMedia?: (item: any) => void;
   openData?: (item: any) => void;
-  adsAccounts?: AdsAccount[];
+  onExclude: (key: string, value: any) => void;
 }
 
 export const GallerySnippet: React.FC<GallerySnippetProps> = (props) => {
@@ -34,6 +35,7 @@ export const GallerySnippet: React.FC<GallerySnippetProps> = (props) => {
     adsAccounts,
     openMedia,
     openData,
+    onExclude,
     galleryCardsOrientation
   } = props;
 
@@ -46,14 +48,17 @@ export const GallerySnippet: React.FC<GallerySnippetProps> = (props) => {
 
   return (
     <div className='relative group'>
-      <GallerySnippetDropdown
-        size={size}
-        item={item}
-        includeThumbnail={includeThumbnail}
-        openMedia={openMedia}
-        openData={openData}
-        copyGallerySnippetToClipboard={copyGallerySnippetToClipboard}
-      />
+      {size === 'xs' || size === 'sm' ? null : (
+        <GallerySnippetDropdown
+          size={size}
+          item={item}
+          includeThumbnail={includeThumbnail}
+          openMedia={openMedia}
+          openData={openData}
+          onExclude={() => onExclude(xKey, item[xKey])}
+          copyGallerySnippetToClipboard={copyGallerySnippetToClipboard}
+        />
+      )}
       <div
         className={classNames(
           'rounded transition-all ease-in flex flex-col overflow-hidden group relative top-0 left-0',

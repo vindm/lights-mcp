@@ -1,9 +1,11 @@
-import React, { useContext, useEffect, useRef } from 'react';
+import React, { useCallback, useContext, useEffect, useRef } from 'react';
+import { toast } from 'react-toastify';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelField } from '#/packages/model-field/types/ModelField';
 import { getGroupingLabel } from '#/packages/model-field/utils/getGroupingLabel';
-import { ResizeHandler, classNames } from '#/packages/ui';
+import { ResizeHandler, classNames, useWhyDidYouUpdate } from '#/packages/ui';
+import { useReportItemActions } from '#/src/components/Report/useReportItemActions';
 import { ChartAxisHeaderLabel } from '#/src/components/visualizations/Chart/ChartAxisHeaderLabel';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartSeriesSnippet } from '#/src/components/visualizations/Chart/ChartSeriesSnippet';
@@ -13,7 +15,7 @@ import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import verticalAxisStyles from './vertcal-axis.module.css';
 
 export const LineChartSeriesVerticalAxis: React.FC<
-  Pick<ChartProps, 'openData' | 'openMedia'> & {
+  Pick<ChartProps, 'openData' | 'openMedia' | 'onExclude'> & {
     data: AdBreakdownResult['result'];
     keys: string[];
     left?: number;
@@ -49,6 +51,7 @@ export const LineChartSeriesVerticalAxis: React.FC<
       isResizing,
       openData,
       openMedia,
+      onExclude,
       onHandlerMouseDown
     } = props;
 
@@ -134,6 +137,9 @@ export const LineChartSeriesVerticalAxis: React.FC<
                 countByBreakdown={countByBreakdown}
                 focused={focusedKey === k}
                 colorOpacity={!focusedKey || focusedKey === k ? 1 : 0.75}
+                openData={openData}
+                openMedia={openMedia}
+                onExclude={onExclude}
                 className={classNames(
                   focusedKey === k ? 'bg-gray-100 rounded' : 'hover:bg-gray-100 hover:rounded',
                   openData ? 'cursor-pointer' : ''
@@ -182,11 +188,25 @@ export const LineChartSeriesVerticalAxisTick: React.FC<{
     includeThumbnail,
     colorOpacity = 1,
     focused,
+    openMedia,
+    openData,
+    onExclude,
     className
   } = props;
 
   const firstValue = breakdown && data.find((d) => d[breakdown] === dataKey);
   const color = colorScale(dataKey);
+
+  const {
+    items: actions,
+    isOpen: isActionsOpen,
+    setIsOpen: setIsActionsOpen
+  } = useReportItemActions({
+    item: firstValue,
+    openMedia,
+    openData,
+    onExclude: useCallback(() => onExclude(breakdown, dataKey), [onExclude, breakdown, dataKey])
+  });
 
   return (
     <ChartSeriesSnippet
@@ -205,6 +225,9 @@ export const LineChartSeriesVerticalAxisTick: React.FC<{
       thumbnailUrl={firstValue?.thumbnailUrl}
       includeThumbnail={includeThumbnail}
       showPlaceholder={showPlaceholder}
+      actions={actions}
+      isActionsOpen={isActionsOpen}
+      setIsActionsOpen={setIsActionsOpen}
     />
   );
 });

@@ -52,7 +52,8 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     selectedRows,
     selectedColumns,
     settingsModel,
-    adsAccountIds
+    adsAccountIds,
+    onExclude
   } = useVisualizationData({
     model,
     publicMode: Boolean(publicMode),
@@ -151,6 +152,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
       setChartType={setChartType}
       openMedia={openMedia}
       openData={openData}
+      onExclude={onExclude}
       onTimeBucketChange={handleTimeBucketChange}
       disableUI={disableUI}
       disableScales={disableScales}

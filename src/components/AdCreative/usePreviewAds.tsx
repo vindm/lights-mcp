@@ -33,6 +33,8 @@ export const useFirstAds = (props) => {
         columns: [
           createBaseColumn(idAttr),
           createBaseColumn(Breakdown.AD_ACCOUNT_ID),
+          createBaseColumn(Breakdown.AD_ACCOUNT_NAME),
+          createBaseColumn(Breakdown.PLATFORM),
           modelData?.config.breakdown === Breakdown.DYNAMIC_IMAGE_ASSET
             ? createBaseColumn(Breakdown.DYNAMIC_IMAGE_HASH)
             : null,

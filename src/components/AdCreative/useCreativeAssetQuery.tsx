@@ -38,7 +38,7 @@ export const useCreativeAssetQuery = (props) => {
   } = imageHash ? dynamicImageAssetsQuery : videoId ? dynamicVideoAssetsQuery : assetsQuery;
 
   return {
-    data: assets?.[0],
+    data: assets,
     isLoading,
     isError: isError || (isSuccess && !assets.length)
   };

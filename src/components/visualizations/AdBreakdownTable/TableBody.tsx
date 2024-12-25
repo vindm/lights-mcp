@@ -23,6 +23,7 @@ export const TableBody: React.FC<
       | 'includeThumbnail'
       | 'openMedia'
       | 'openData'
+      | 'excludeData'
     > & {
       rows: Row<any>[];
     }
@@ -38,6 +39,7 @@ export const TableBody: React.FC<
     includeThumbnail,
     openMedia,
     openData,
+    excludeData,
     ...rest
   } = props;
 
@@ -86,6 +88,7 @@ export const TableBody: React.FC<
                   includeThumbnail={includeThumbnail}
                   openData={openData}
                   openMedia={openMedia}
+                  excludeData={excludeData}
                   setAxisFocusedKey={setAxisFocusedKey}
                 >
                   {content}

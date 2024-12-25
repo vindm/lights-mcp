@@ -19,38 +19,43 @@ export const InsightsSection = (props) => {
 
   return (
     <div className={'flex flex-col'}>
-      <header
-        className={classNames(
-          'group relative z-10 sticky top-0 pt-3 bg-white flex flex-1 w-full flex-wrap items-center justify-between gap-x-2 cursor-pointer',
-          expanded ? 'pb-2' : 'pb-3'
-        )}
-        onClick={() => setExpanded((prev) => (prev === id ? null : id))}
-      >
-        <Skeleton active={loading}>
-          <div className={'flex flex-1 gap-2 items-center justify-between'}>
-            <div className={'flex flex-1 gap-2 items-center'}>
-              {Icon && <Icon className={'w-4 h-4 text-gray-500'} />}
-              <h3
-                className={classNames(
-                  'font-medium text-sm',
-                  expanded ? 'text-gray-800' : 'text-gray-600 group-hover:text-gray-900'
-                )}
-              >
-                {title}
-              </h3>
+      {title ? (
+        <header
+          className={classNames(
+            'group relative z-10 sticky top-0 pt-3 bg-white flex flex-1 w-full flex-wrap items-center justify-between gap-x-2',
+            setExpanded ? 'cursor-pointer' : '',
+            expanded ? 'pb-2' : 'pb-3'
+          )}
+          onClick={setExpanded ? () => setExpanded((prev) => (prev === id ? null : id)) : null}
+        >
+          <Skeleton active={loading}>
+            <div className={'flex flex-1 gap-2 items-center justify-between'}>
+              <div className={'flex flex-1 gap-2 items-center'}>
+                {Icon && <Icon className={'w-4 h-4 text-gray-500'} />}
+                <h3
+                  className={classNames(
+                    'font-medium text-sm',
+                    expanded ? 'text-gray-800' : 'text-gray-600 group-hover:text-gray-900'
+                  )}
+                >
+                  {title}
+                </h3>
+              </div>
+              {setExpanded ? (
+                <ChevronDownIcon
+                  className={classNames(
+                    'w-4 h-4 transition-all ease-in text-gray-400',
+                    expanded ? 'text-gray-700 -rotate-180' : 'group-hover:text-gray-700'
+                  )}
+                />
+              ) : null}
             </div>
-            <ChevronDownIcon
-              className={classNames(
-                'w-4 h-4 transition-all ease-in text-gray-400',
-                expanded ? 'text-gray-700 -rotate-180' : 'group-hover:text-gray-700'
-              )}
-            />
-          </div>
-        </Skeleton>
-        {actions ? <div className={'flex items-center'}>{actions}</div> : null}
-      </header>
+          </Skeleton>
+          {actions ? <div className={'flex items-center'}>{actions}</div> : null}
+        </header>
+      ) : null}
       <AnimatePresence initial={false}>
-        {expanded ? (
+        {!setExpanded || expanded ? (
           <motion.section
             key={id}
             layout

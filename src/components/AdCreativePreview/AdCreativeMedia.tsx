@@ -60,7 +60,14 @@ export function AdCreativeMedia(props: AdCreativeMediaProps) {
 
     return (
       <div style={{ width: `${width}px`, height: `${height}px` }}>
-        <Image onLoad={onLoad} src={asset.source} width={width} height={height} Loader={null} />
+        <Image
+          alt={asset.title}
+          onLoad={onLoad}
+          src={asset.source}
+          width={width}
+          height={height}
+          Loader={null}
+        />
       </div>
     );
   }

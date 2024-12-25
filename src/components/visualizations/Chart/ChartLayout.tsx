@@ -3,6 +3,10 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { ContentItem, ContentItemPublicKey } from '#/packages/content-item';
 import { LoaderOverlay, Skeleton, classNames } from '#/packages/ui';
+import {
+  LOGICAL_OPERATOR,
+  STRING_COMPARISON
+} from '#/src/components/filters/AdBreakdownFilter/enums';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartLayoutSettingButtons } from '#/src/components/visualizations/Chart/ChartLayoutSettingButtons';
 import { ChartLayoutSettings } from '#/src/components/visualizations/Chart/ChartLayoutSettings';

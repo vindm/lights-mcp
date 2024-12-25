@@ -53,7 +53,8 @@ export const BarChartWrapper = React.memo(
       isStatic,
       isWidget,
       disableUI,
-      disableScales
+      disableScales,
+      onExclude
     } = props;
 
     const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
@@ -122,6 +123,7 @@ export const BarChartWrapper = React.memo(
           xColorScale={rowColorScale}
           openData={openData}
           openMedia={openMedia}
+          onExclude={onExclude}
         />
       </ChartLayout>
     );

@@ -1,5 +1,4 @@
-import { nanoid } from 'nanoid';
-import React, { Children, useId, useState } from 'react';
+import React, { Children, useId } from 'react';
 import { Avatar, AvatarProps } from './AvatarInitials';
 import { classNames } from '../../utils/classNames';
 import { Tooltip } from '../Tooltip';

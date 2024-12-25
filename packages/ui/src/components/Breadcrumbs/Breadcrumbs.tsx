@@ -47,7 +47,7 @@ export function Breadcrumb(props: BreadcrumbProps) {
       ) : typeof props.children === 'string' ? (
         <span
           className={
-            'text-xs text-gray-500 whitespace-nowrap font-medium hover:text-gray-700 transition-colors max-w-96 truncate'
+            'text-xs text-gray-500 whitespace-nowrap font-medium transition-colors max-w-96 truncate cursor-default'
           }
         >
           {props.children}

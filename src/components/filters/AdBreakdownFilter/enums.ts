@@ -3,7 +3,8 @@ export enum STRING_COMPARISON {
   NOT_EQUALS = 'NOT_EQUALS',
   CONTAINS = 'CONTAINS',
   NOT_CONTAINS = 'NOT_CONTAINS',
-  IN = 'IN'
+  IN = 'IN',
+  NOT_IN = 'NOT_IN'
 }
 
 export enum NUMERIC_COMPARISON {

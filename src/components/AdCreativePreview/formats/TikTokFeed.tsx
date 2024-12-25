@@ -20,9 +20,9 @@ export const TikTokFeed: React.FC<{
   width: number;
   isLoading?: boolean;
   onLoad: () => void;
-  adsAccount: AdsAccount;
+  adsAccountName: AdsAccount['adsAccountName'];
 }> = (props) => {
-  const { ad, asset, width, isLoading, onLoad, adsAccount } = props;
+  const { ad, asset, width, isLoading, onLoad, adsAccountName } = props;
   const { body, callToActionType, likes, comments, shares } = (ad || {}) as AdCreative;
 
   return (
@@ -40,7 +40,7 @@ export const TikTokFeed: React.FC<{
       <div className='absolute bottom-0 pb-7 w-full text-white bg-gradient-to-t from-black/70 from-50% to-transparent flex flex-row'>
         <div className='flex flex-col justify-end'>
           <div className={'p-3 pb-0 text-xs font-medium'}>
-            <span>{adsAccount.adsAccountName}</span>
+            <span>{adsAccountName}</span>
           </div>
           {body ? (
             <div className={'p-3 pt-2 text-xs'}>

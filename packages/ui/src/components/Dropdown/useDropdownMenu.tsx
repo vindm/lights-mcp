@@ -1,3 +1,4 @@
+'use client';
 import { useCallback, useMemo, useState } from 'react';
 import { Key } from 'react-aria-components';
 import { IMenuItem, IMenuItemsGroup, MenuKey } from '../Menu';

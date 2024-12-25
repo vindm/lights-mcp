@@ -11,7 +11,11 @@ export const useWorkspaceAdsAccount = (
     const ids = (
       Array.isArray(adsAccountIds) ? adsAccountIds : [adsAccountIds].filter(Boolean)
     ) as AdsAccount['id'][];
-    const accs = adsAccountIds && workspace?.adsAccount?.filter((acc) => ids.includes(acc.id));
+    const accs =
+      adsAccountIds &&
+      workspace?.adsAccount?.filter(
+        (acc) => ids.includes(acc.id) || ids.includes(acc.adsAccountId)
+      );
 
     return accs?.length ? accs : undefined;
   }, [workspace?.adsAccount, adsAccountIds]);

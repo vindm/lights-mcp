@@ -30,7 +30,8 @@ export const AdCreativeInsights: React.FC<{
           ad={ad}
           adsAccount={adsAccount}
           asset={asset}
-          model={model}
+          id={model.id}
+          modelConfig={model.modelData.config}
           disabled={disabled}
           expanded={expanded}
           setExpanded={setExpanded}

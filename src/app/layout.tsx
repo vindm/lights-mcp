@@ -8,7 +8,8 @@ import '../styles/globals.css';
 
 export const metadata: Metadata = {
   title: 'Superads',
-  description: 'Simple and powerful ad analytics that helps everyone make better decisions.'
+  description: 'Simple and powerful ad analytics that helps everyone make better decisions.',
+  openGraph: { images: `https://app.superads.ai/superads-meta.png` }
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

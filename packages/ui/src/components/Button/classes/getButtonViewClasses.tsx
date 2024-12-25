@@ -154,11 +154,11 @@ export function getButtonViewClasses(props: {
     return classNames(
       baseClasses,
       isActive
-        ? { 'bg-primary-900 border-primary-900 text-white': !isInline && !isDisabled }
+        ? { 'bg-primary-800 border-primary-800 text-light-950': !isInline && !isDisabled }
         : {
             'bg-white text-dark-900': isSolid && !isDisabled,
             'border-neutral-50': isSolid && !isDisabled,
-            'border-primary-800/20': isOutline && !isDisabled,
+            'border-primary-800/20 bg-white': isOutline && !isDisabled,
 
             'data-[state="hovered"]:bg-neutral-200 data-[state="hovered"]:border-neutral-200 hover:bg-neutral-200 hover:border-neutral-200':
               weight !== 'inline' && !isDisabled

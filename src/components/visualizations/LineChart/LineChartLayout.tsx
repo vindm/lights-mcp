@@ -56,6 +56,7 @@ export const LineChartLayout = React.memo(
       measurementOptions,
       openMedia,
       openData,
+      onExclude,
       countAdId,
       countByBreakdown,
       showPlaceholder,
@@ -281,6 +282,7 @@ export const LineChartLayout = React.memo(
         timeBucket={timeBucket}
         openMedia={openMedia}
         openData={openData}
+        onExclude={onExclude}
         series={series}
         scales={scales}
         ancestors={ancestors}

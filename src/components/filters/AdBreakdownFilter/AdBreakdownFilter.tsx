@@ -52,6 +52,9 @@ export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = (props) => {
         label={
           appliedFilters === 0 ? 'Add filter' : <span className={'truncate'}>{selectedLabel}</span>
         }
+        iconProps={{
+          className: classNames('w-4 h-4 group-focus-within:text-primary-700', 'text-gray-400')
+        }}
         isStatic={disabled}
         buttonClassName={classNames(
           rest.buttonProps?.className,

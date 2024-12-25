@@ -1,3 +1,4 @@
+'use client';
 import React, { LegacyRef, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Selection } from 'react-aria-components';
 import { Menu as BaseMenu, MenuProps as BaseMenuProps, Separator } from 'react-aria-components';

@@ -5,6 +5,10 @@ import { useModelFieldsByAdsAccounts } from '#/packages/model-field/hooks/useMod
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import type { ModelField } from '#/packages/model-field/types/ModelField';
 import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
+import {
+  LOGICAL_OPERATOR,
+  STRING_COMPARISON
+} from '#/src/components/filters/AdBreakdownFilter/enums';
 import { getMetricCardDataFromField } from '#/src/components/metrics/MetricCard';
 import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
 import { useTablePagination } from '#/src/components/visualizations/AdBreakdownTable/useTablePagination';
@@ -41,6 +45,7 @@ export interface AdBreakdownTableProps {
   setSelectedColumns: UseSelectedColumnsState[1];
   openData?: (item: any) => void;
   openMedia?: (item: any) => void;
+  excludeData?: (key: string, value: any) => void;
 }
 
 export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
@@ -152,6 +157,22 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
 
   const finalData = showPlaceholder ? placeholderData : data?.result;
 
+  const excludeData = (key, value) => {
+    model.setFilters([
+      ...model.modelData.config.filters,
+      {
+        operator: LOGICAL_OPERATOR.AND,
+        conditions: [
+          {
+            propertyName: key,
+            operator: STRING_COMPARISON.NOT_EQUALS,
+            value
+          }
+        ]
+      }
+    ]);
+  };
+
   return (
     <AdBreakdownTableContext.Provider
       value={{
@@ -184,6 +205,7 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
         includeThumbnail={includeThumbnail}
         openData={openData}
         openMedia={openMedia}
+        excludeData={excludeData}
         onSortChange={handleSortChange}
         onPaginationChange={handlePaginationChange}
       />
