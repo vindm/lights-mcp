@@ -14,7 +14,7 @@ const mockUseModelFieldsByAdsAccountIds = useModelFieldsByAdsAccountIds as jest.
 >;
 
 const renderFormatMatchers = {
-  string: ['equals', 'not equals', 'contains', 'not contains', 'in'],
+  string: ['equals', 'not equals', 'contains', 'not contains', 'in', 'not in'],
   metric: ['=', '>', '>=', '<', '<='],
   base_string: ['equals', 'not equals']
 };

@@ -9,13 +9,10 @@ export const normalizeBreakdownTitle = (props: {
   title?: any;
   adsAccounts?: AdsAccount[];
 }) => {
-  const { propertyName, data, title = data[propertyName], adsAccounts } = props;
+  const { propertyName, data, title = data[propertyName] } = props;
 
   if ([Breakdown.AD_ACCOUNT_NAME, Breakdown.AD_ACCOUNT_ID].includes(propertyName)) {
-    return (
-      adsAccounts?.find((acc) => acc.adsAccountId === data[Breakdown.AD_ACCOUNT_ID])
-        ?.adsAccountName || title
-    );
+    return data?.accountName || title;
   }
 
   if ([Breakdown.PLATFORM].includes(propertyName)) {

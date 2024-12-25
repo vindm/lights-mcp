@@ -60,6 +60,7 @@ export const LineChartWrapper = React.memo(
       timeBucket,
       setSelectedColumns,
       onTimeBucketChange,
+      onExclude,
       disableUI,
       disableScales,
       datePeriod,
@@ -142,6 +143,7 @@ export const LineChartWrapper = React.memo(
           timeBucket={timeBucket || undefined}
           openData={openData}
           openMedia={openMedia}
+          onExclude={onExclude}
           datePeriod={datePeriod}
         />
       </ChartLayout>

@@ -1,3 +1,4 @@
+'use client';
 import {
   ArrowUturnLeftIcon,
   ArrowUturnRightIcon,
@@ -6,8 +7,8 @@ import {
 } from '@heroicons/react/24/solid';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useChatWithDataContext } from '#/packages/ai-copilot/hooks/useChatWithDataContext';
-import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { Button, classNames } from '#/packages/ui';
+import waves2Svg from '#/src/assets/illustrations/waves2.svg';
 import { AdCreativePreview } from '#/src/components/AdCreativePreview/AdCreativePreview';
 import { AdCreativeAsset, AdCreativeAssetType } from '#/src/types/AdCreative';
 
@@ -15,13 +16,15 @@ export const AdCreativesGallery = (props) => {
   const {
     ads,
     idAttr,
-    isAdsLoading,
-    adsAccounts,
+    isAdsLoading = false,
     adId,
     setAdId,
-    asset,
-    isAssetLoading,
-    isAssetError
+    platform,
+    adsAccountName,
+    assets,
+    isAssetLoading = false,
+    isAssetError = false,
+    hideFormatSelector = false
   } = props;
 
   const [isMediaLoading, setIsMediaLoading] = useState<boolean>(true);
@@ -29,7 +32,6 @@ export const AdCreativesGallery = (props) => {
 
   const adIndex = ads?.findIndex((item) => item[idAttr] === adId);
   const ad = ads?.[adIndex];
-  const adsAccount = adsAccounts.find((acc) => acc.adsAccountId === ad?.[Breakdown.AD_ACCOUNT_ID]);
 
   const prevAd = ads?.[adIndex - 1];
   const nextAd = ads?.[adIndex + 1];
@@ -41,7 +43,7 @@ export const AdCreativesGallery = (props) => {
   useEffect(() => {
     const timer = isTransition && setTimeout(() => setIsTransition(false), 1000);
     return () => (timer ? clearTimeout(timer) : undefined);
-  }, [asset]);
+  }, [assets]);
 
   // Select the last image in the history when the history changes
   useEffect(() => {
@@ -51,19 +53,19 @@ export const AdCreativesGallery = (props) => {
     }));
   }, [imageHistory]);
 
-  const currentAsset: AdCreativeAsset | undefined = useMemo(() => {
+  const currentAssets: AdCreativeAsset | undefined = useMemo(() => {
     if (currentHistoryIndex == -1 || !imageHistory[currentHistoryIndex] || !asset) {
-      return asset;
+      return assets;
     }
 
     return {
-      ...asset,
+      ...assets,
       source:
         currentHistoryIndex >= 0 && imageHistory[currentHistoryIndex]
           ? imageHistory[currentHistoryIndex]
-          : asset?.source
+          : assets?.source
     };
-  }, [asset, currentHistoryIndex, imageHistory]);
+  }, [assets, currentHistoryIndex, imageHistory]);
 
   const canUndo = currentHistoryIndex >= 0;
   const canRedo = currentHistoryIndex < imageHistory.length - 1;
@@ -88,9 +90,10 @@ export const AdCreativesGallery = (props) => {
 
   return (
     <div
-      className={
-        'flex sm:flex-1 bg-gray-100 relative justify-center sm:overflow-y-auto overflow-x-hidden scrollbar'
-      }
+      className={classNames(
+        'flex sm:flex-1 bg-gray-100 relative justify-center sm:overflow-y-auto overflow-x-hidden scrollbar',
+        props.className
+      )}
     >
       {/* Previous Ad Button */}
       <div
@@ -103,13 +106,13 @@ export const AdCreativesGallery = (props) => {
           size={'lg'}
           color={'neutral'}
           weight={'ghost'}
-          className={classNames('-translate-y-2.5 p-2', prevAd ? '' : 'hidden')}
+          className={classNames('-translate-y-2.5 p-2', prevAd && setAdId ? '' : 'hidden')}
           noBorder
           icon={ChevronLeftIcon}
           isDisabled={!prevAd}
           onClick={() => {
             setIsTransition(true);
-            setAdId(prevAd?.adId);
+            setAdId?.(prevAd?.adId);
             setAdChatState((prevState) => ({
               ...prevState,
               adgen_urls: [],
@@ -121,6 +124,22 @@ export const AdCreativesGallery = (props) => {
 
       {/* Main Content */}
       <div className={'h-full flex-1'} style={{ maxWidth: `calc(100% - 64px)` }}>
+        <div
+          className={classNames(
+            `absolute inset-0 bg-secondary-50 opacity-50`,
+            (isMediaLoading || isAdsLoading) && 'animate-pulse'
+          )}
+          style={{
+            WebkitMaskImage: `url(${waves2Svg.src})`,
+            maskImage: `url(${waves2Svg.src})`,
+            WebkitMaskSize: 'cover',
+            maskSize: 'cover',
+            WebkitMaskPosition: 'center',
+            maskPosition: 'center',
+            WebkitMaskRepeat: 'repeat-y',
+            maskRepeat: 'repeat-y'
+          }}
+        />
         <div className={'h-full sm:min-h-[720px]'}>
           <div className={'flex flex-1 min-h-full max-w-full justify-center items-center'}>
             <div
@@ -149,12 +168,14 @@ export const AdCreativesGallery = (props) => {
               )}
               <AdCreativePreview
                 ad={ad}
-                asset={currentAsset}
-                adsAccount={adsAccount}
+                assets={currentAssets}
+                platform={platform}
+                adsAccountName={adsAccountName}
                 isError={isAssetError}
                 isLoading={isAssetLoading || isAdsLoading || isTransition}
                 isMediaLoading={isMediaLoading}
                 setIsMediaLoading={setIsMediaLoading}
+                hideFormatSelector={hideFormatSelector}
               />
             </div>
           </div>
@@ -172,7 +193,7 @@ export const AdCreativesGallery = (props) => {
           size={'lg'}
           color={'neutral'}
           weight={'ghost'}
-          className={classNames('-translate-y-2.5 p-2', nextAd ? '' : 'hidden')}
+          className={classNames('-translate-y-2.5 p-2', nextAd && setAdId ? '' : 'hidden')}
           noBorder
           icon={ChevronRightIcon}
           isDisabled={!nextAd}

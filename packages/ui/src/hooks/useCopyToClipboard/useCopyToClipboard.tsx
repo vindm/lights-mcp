@@ -1,3 +1,4 @@
+'use client';
 import { useCallback, useEffect, useState } from 'react';
 
 export type useCopyToClipboardProps = {
@@ -9,7 +10,7 @@ export type useCopyToClipboardProps = {
   onCopy?: () => void;
 };
 
-const copyToClipboard = (text: string) => navigator.clipboard.writeText(text);
+export const copyToClipboard = (text: string) => navigator.clipboard.writeText(text);
 
 export const useCopyToClipboard = (props: useCopyToClipboardProps) => {
   const {

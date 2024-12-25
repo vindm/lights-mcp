@@ -8,8 +8,10 @@ import {
   TableCell,
   TableCellProps
 } from '#/src/components/visualizations/AdBreakdownTable/TableCell';
+import { FirstTDDropdown } from '#/src/components/visualizations/AdBreakdownTable/td/FirstTDDropdown';
 import { TableProps } from '#/src/components/visualizations/AdBreakdownTable/types';
 import { ChartThumbnail } from '#/src/components/visualizations/Chart/ChartThumbnail';
+import { GallerySnippetDropdown } from '#/src/components/visualizations/GalleryChart/GallerySnippetDropdown';
 import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 
@@ -23,6 +25,7 @@ export const FirstTD: React.FC<
       | 'setAxisFocusedKey'
       | 'openMedia'
       | 'openData'
+      | 'excludeData'
     > & {
       data: any;
     }
@@ -40,6 +43,7 @@ export const FirstTD: React.FC<
     includeThumbnail,
     openMedia,
     openData,
+    excludeData,
     ...rest
   } = props;
 
@@ -78,7 +82,7 @@ export const FirstTD: React.FC<
       {showPlaceholder || !breakdown ? (
         <CellSkeleton isFirstCell includeThumbnail={includeThumbnail} />
       ) : (
-        <div className={'flex flex-1 truncate items-center'}>
+        <div className={'group relative flex flex-1 truncate items-center'}>
           {includeThumbnail ? (
             <ChartThumbnail
               key={data[breakdown]}
@@ -100,25 +104,34 @@ export const FirstTD: React.FC<
           ) : null}
           <div
             className={classNames(
-              'truncate flex-1 flex flex-col justify-center mr-3 py-3',
+              'truncate flex-1 flex items-center mr-3 py-3',
               includeThumbnail ? '' : 'ml-3',
               openData ? 'cursor-pointer' : ''
             )}
             onClick={openData ? () => openData(data) : undefined}
           >
-            <span className={'truncate font-medium'}>
-              {normalizeBreakdownTitle({
-                data,
-                adsAccounts,
-                propertyName: breakdown,
-                title: props.children
-              })}
-            </span>
-            {breakdown !== Breakdown.AD_ID && data.countAdId && (
-              <span className='text-gray-500'>
-                {data.countAdId} {pluralize(data.countAdId, 'ad')}
+            <div className={classNames('truncate flex-1 flex flex-col justify-center')}>
+              <span className={'truncate font-medium'}>
+                {normalizeBreakdownTitle({
+                  data,
+                  adsAccounts,
+                  propertyName: breakdown,
+                  title: props.children
+                })}
               </span>
-            )}
+              {breakdown !== Breakdown.AD_ID && data.countAdId && (
+                <span className='text-gray-500'>
+                  {data.countAdId} {pluralize(data.countAdId, 'ad')}
+                </span>
+              )}
+            </div>
+            <FirstTDDropdown
+              item={data}
+              includeThumbnail={includeThumbnail}
+              openMedia={openMedia}
+              openData={openData}
+              onExclude={() => excludeData(breakdown, data[breakdown])}
+            />
           </div>
         </div>
       )}

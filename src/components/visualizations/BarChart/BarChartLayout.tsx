@@ -48,7 +48,8 @@ export const BarChartLayout = React.memo(
       colorScale,
       xColorScale,
       openData,
-      openMedia
+      openMedia,
+      onExclude
     } = props;
 
     const { disableScales } = useContext(ChartContext);
@@ -216,6 +217,7 @@ export const BarChartLayout = React.memo(
         xColorScale={xColorScale}
         openData={openData}
         openMedia={openMedia}
+        onExclude={onExclude}
       />
     );
   }

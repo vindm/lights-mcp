@@ -46,7 +46,9 @@ export const BarChartBody: React.FC<
     showPlaceholder,
     includeThumbnail,
     openData,
-    openMedia
+    openMedia,
+    onExclude,
+    xKey
   } = props;
 
   const { disableScales } = useContext(ChartContext);
@@ -82,6 +84,8 @@ export const BarChartBody: React.FC<
           setFocusedKey={setFocusedSeriesAxisKey}
           openData={openData}
           openMedia={openMedia}
+          onExclude={onExclude}
+          xKey={xKey}
         />
       )}
     </div>

@@ -3,6 +3,7 @@ import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useM
 import type { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { getMeasurementOptions } from '#/packages/model-field/utils/getMeasurementOptions';
 import { classNames } from '#/packages/ui';
+
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { GallerySnippet } from '#/src/components/visualizations/GalleryChart/GallerySnippet';
 import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
@@ -58,7 +59,8 @@ export const GalleryChart = (
     selectedRows,
     selectedColumns,
     adsAccountIds,
-    settingsModel
+    settingsModel,
+    onExclude
   } = useVisualizationData({
     data: initialData,
     isDataLoading,
@@ -169,6 +171,7 @@ export const GalleryChart = (
                 openMedia={openMedia}
                 openData={openData}
                 galleryCardsOrientation={galleryCardsOrientation}
+                onExclude={onExclude}
               />
             ) : null
           )}

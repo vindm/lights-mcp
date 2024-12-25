@@ -1,14 +1,13 @@
-import { ArrowTopRightOnSquareIcon } from '@heroicons/react/24/outline';
-import React, { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-aria-components';
-import { CopyToClipboard } from 'react-copy-to-clipboard';
-import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
-import { Breakdown } from '#/packages/model-field/types/Breakdown';
-import { FieldRenderFormat, ModelField } from '#/packages/model-field/types/ModelField';
-import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
-import { Button, Skeleton, classNames } from '#/packages/ui';
+'use client';
+import React from 'react';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { useModelFieldsByAdsAccounts } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { FieldRenderFormat } from '#/packages/model-field/types/ModelField';
+import { Skeleton, classNames } from '#/packages/ui';
+import { InsightsMetricsListItemValue } from '#/src/components/AdCreativeInsights/InsightsMetricsListItemValue';
 
 export const InsightsMetricsList: React.FC<{
+  size: 'md' | 'lg';
   items: {
     key: string;
     label: string;
@@ -17,11 +16,12 @@ export const InsightsMetricsList: React.FC<{
     renderFormat?: FieldRenderFormat;
     render?: (value: any) => any;
   }[];
-  currency?: string;
-  modelFieldsMap?: ModelFieldsMap;
+  adsAccounts: AdsAccount[];
   loading?: boolean;
 }> = (props) => {
-  const { items, modelFieldsMap, loading, currency, layout, truncate } = props;
+  const { items, adsAccounts, loading = false, layout, truncate, size = 'md' } = props;
+  const { modelFieldsMap } = useModelFieldsByAdsAccounts(adsAccounts);
+  const currency = adsAccounts[0]?.currency;
 
   return (
     <div className={'flex flex-col divide-gray-100 divide-y'}>
@@ -30,7 +30,7 @@ export const InsightsMetricsList: React.FC<{
 
         return field || loading ? (
           <InsightsMetricsListItem
-            className={'py-1.5'}
+            className={size === 'md' ? 'py-1.5' : 'py-3'}
             truncate={truncate}
             key={item.key}
             label={item.label}
@@ -39,6 +39,7 @@ export const InsightsMetricsList: React.FC<{
             renderFormat={item.renderFormat || field?.renderFormat}
             render={item.render}
             value={item.value}
+            labelIcon={item.labelIcon}
             currency={currency}
             loading={loading}
             layout={layout}
@@ -47,10 +48,6 @@ export const InsightsMetricsList: React.FC<{
       })}
     </div>
   );
-};
-
-export const breakdownLabels: Record<string, string> = {
-  [Breakdown.AD_ID]: 'Ad ID'
 };
 
 export const InsightsMetricsListItem: React.FC<{
@@ -68,6 +65,7 @@ export const InsightsMetricsListItem: React.FC<{
   const {
     name,
     label,
+    labelIcon,
     value,
     sublabel,
     renderFormat,
@@ -94,8 +92,9 @@ export const InsightsMetricsListItem: React.FC<{
         )}
       >
         <Skeleton active={Boolean(loading)}>
-          <ItemValue
+          <InsightsMetricsListItemValue
             label={label}
+            icon={labelIcon}
             value={value}
             renderFormat={renderFormat}
             currency={currency}
@@ -109,83 +108,4 @@ export const InsightsMetricsListItem: React.FC<{
       </div>
     </div>
   );
-};
-
-const ItemValue: React.FC<{
-  value: any;
-  label: string;
-  renderFormat?: FieldRenderFormat;
-  currency?: string;
-  truncate?: boolean;
-  render?: (value: any) => any;
-}> = (props) => {
-  const { label, value, render, renderFormat, currency, truncate } = props;
-
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (copied) {
-      // set it back to default state after a while
-      const timeout = setTimeout(() => {
-        setCopied(false);
-      }, 3000);
-
-      return () => {
-        clearTimeout(timeout);
-      };
-    }
-  }, [copied]);
-
-  const handleCopy = useCallback(() => {
-    setCopied(true);
-  }, []);
-
-  const finalLabel = label || formatValueFull(value, renderFormat as FieldRenderFormat, currency);
-
-  if (!finalLabel) {
-    return;
-  }
-
-  const renderURL = (value, label) => (
-    <div
-      className={classNames(
-        'group relative flex items-start gap-x-1.5 leading-6',
-        truncate ? 'truncate' : finalLabel?.includes(' ') ? 'break-words' : 'break-all'
-      )}
-    >
-      <Link
-        target={'_blank'}
-        href={value}
-        className={classNames(
-          'text-sm font-medium text-gray-800 group-hover:text-primary-900 after:absolute after:inset-0 leading-5 mt-0.5',
-          truncate ? 'truncate' : ''
-        )}
-      >
-        {label}
-      </Link>
-      <ArrowTopRightOnSquareIcon
-        className={
-          'shrink-0 text-gray-500 w-3 h-3 my-1.5 opacity-0 group-hover:opacity-100 transition-opacity'
-        }
-      />
-    </div>
-  );
-
-  const renderBasic = (value, label) => (
-    <CopyToClipboard text={value} onCopy={handleCopy}>
-      <span
-        className={classNames(
-          'text-sm leading-6',
-          truncate ? 'truncate' : label?.includes(' ') ? 'break-words' : 'break-all',
-          typeof value === 'undefined' || value === null ? 'text-gray-700' : 'text-black'
-        )}
-      >
-        {label}
-      </span>
-    </CopyToClipboard>
-  );
-
-  const finalRender = renderFormat === FieldRenderFormat.URL ? renderURL : render || renderBasic;
-
-  return finalRender(value, finalLabel);
 };

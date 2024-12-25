@@ -1,7 +1,9 @@
 import { scaleOrdinal } from '@visx/scale';
 import React, { useMemo } from 'react';
+import { PLATFORM_DECL } from '#/packages/ads-account/constants/Platform';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { FieldRenderFormat } from '#/packages/model-field/types/ModelField';
 import { getDimensionFields } from '#/packages/model-field/utils';
 import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
@@ -57,7 +59,8 @@ export const useFilterConditionsLabels = (props: {
       const valuesLabel = values
         ?.map((value: string) =>
           modelField
-            ? formatValueFull(value, modelField.renderFormat as FieldRenderFormat, currency)
+            ? (modelField.propertyName === Breakdown.PLATFORM && PLATFORM_DECL[value]?.name) ||
+              formatValueFull(value, modelField.renderFormat as FieldRenderFormat, currency)
             : value
         )
         .join(` ${value?.operator?.toLowerCase()} `);

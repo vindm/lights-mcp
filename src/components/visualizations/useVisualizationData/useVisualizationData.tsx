@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import {
+  LOGICAL_OPERATOR,
+  STRING_COMPARISON
+} from '#/src/components/filters/AdBreakdownFilter/enums';
 import { UseSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
 import { useSettingsModel } from '#/src/components/visualizations/useSettingsModel';
 import {
@@ -149,6 +153,22 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
     initialSelectedColumns
   ]);
 
+  const onExclude = (key, value) => {
+    model.setFilters([
+      ...model.modelData.config.filters,
+      {
+        operator: LOGICAL_OPERATOR.AND,
+        conditions: [
+          {
+            propertyName: key,
+            operator: STRING_COMPARISON.NOT_EQUALS,
+            value
+          }
+        ]
+      }
+    ]);
+  };
+
   return {
     ...state,
     selectedRows,
@@ -163,6 +183,7 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
     isLoading: isFinalLoading || isWaiting,
     settingsModel,
     isDataSyncCompleted,
-    dataSyncPercentage
+    dataSyncPercentage,
+    onExclude
   };
 };

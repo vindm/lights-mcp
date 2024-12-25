@@ -30,6 +30,9 @@ export const SuperAdsIconWithBgSvg = (props: React.ComponentProps<'svg'>) => {
     </svg>
   );
 };
-export const SuperAdsIcon = (props: IconProps['iconProps'] & { withBg?: boolean }) => (
-  <Icon icon={props.withBg ? SuperAdsIconWithBgSvg : SuperAdsIconSvg} iconProps={props} />
+export const SuperAdsIcon = ({
+  withBg,
+  ...props
+}: IconProps['iconProps'] & { withBg?: boolean }) => (
+  <Icon icon={withBg ? SuperAdsIconWithBgSvg : SuperAdsIconSvg} iconProps={props} />
 );

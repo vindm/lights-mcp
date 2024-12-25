@@ -54,6 +54,7 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
     includeThumbnail,
     openData,
     openMedia,
+    excludeData,
     getAxisFocusedKey,
     setAxisFocusedKey,
     selectedColumns,
@@ -193,6 +194,7 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
               includeThumbnail={includeThumbnail}
               openMedia={openMedia}
               openData={openData}
+              excludeData={excludeData}
               onScroll={handleScroll}
             />
           </table>

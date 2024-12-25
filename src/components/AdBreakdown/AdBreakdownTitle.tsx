@@ -1,5 +1,4 @@
 import React from 'react';
-import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelField } from '#/packages/model-field/types/ModelField';
 import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
@@ -7,10 +6,9 @@ import { getAdBreakdownItemsCountLabel } from './getAdBreakdownItemsCountLabel';
 
 export const AdBreakdownTitle: React.FC<{
   data: any;
-  adsAccounts?: AdsAccount[];
   breakDownField?: ModelField;
 }> = (props) => {
-  const { data, adsAccounts, breakDownField } = props;
+  const { data, breakDownField } = props;
 
   return (
     <div className={'flex flex-col flex-1 truncate gap-y-0.5'}>
@@ -18,7 +16,6 @@ export const AdBreakdownTitle: React.FC<{
         {breakDownField?.propertyName
           ? normalizeBreakdownTitle({
               data,
-              adsAccounts,
               propertyName: breakDownField?.propertyName
             })
           : null}

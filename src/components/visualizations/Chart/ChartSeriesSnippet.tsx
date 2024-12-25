@@ -2,10 +2,12 @@ import React, { useContext } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { ModelField } from '#/packages/model-field/types/ModelField';
 import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
-import { Skeleton, classNames } from '#/packages/ui';
+import { MenuItems, Skeleton, classNames } from '#/packages/ui';
 import { formatItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
+import { ReportItemDropdown } from '#/src/components/Report/ReportItemDropdown';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartThumbnail } from '#/src/components/visualizations/Chart/ChartThumbnail';
+import { LineChartItemDropdown } from '#/src/components/visualizations/LineChart/LineChartItemDropdown';
 import { formatBreakdownLabel } from '#/src/components/visualizations/utils';
 import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
 
@@ -24,6 +26,9 @@ export const ChartSeriesSnippet = React.memo(
       colorOpacity?: number;
       onPictureClick?(e: React.SyntheticEvent): void;
       onInfoClick?(e: React.SyntheticEvent): void;
+      actions?: MenuItems;
+      isActionsOpen?: boolean;
+      setIsActionsOpen?: (isOpen: boolean) => void;
     }
   >((props, ref) => {
     const {
@@ -40,6 +45,9 @@ export const ChartSeriesSnippet = React.memo(
       breakdownField,
       colorOpacity = 1,
       focused,
+      actions,
+      isActionsOpen,
+      setIsActionsOpen,
       ...rest
     } = props;
 
@@ -55,7 +63,7 @@ export const ChartSeriesSnippet = React.memo(
         ref={ref}
         {...rest}
         className={classNames(
-          'flex transition-all duration-250',
+          'group flex transition-all duration-250',
           showPlaceholder || includeThumbnail ? 'items-center gap-2' : 'gap-2 py-1.5 items-stretch',
           className
         )}
@@ -82,6 +90,14 @@ export const ChartSeriesSnippet = React.memo(
           showPlaceholder={showPlaceholder}
           onClick={includeThumbnail ? onInfoClick : undefined}
         />
+        {actions?.length ? (
+          <ReportItemDropdown
+            items={actions}
+            open={isActionsOpen}
+            onOpenChange={setIsActionsOpen}
+            buttonClassName={focused ? 'opacity-100' : ''}
+          />
+        ) : null}
       </div>
     );
   })

@@ -1,3 +1,4 @@
+'use client';
 import { ChevronDownIcon } from '@heroicons/react/20/solid';
 import React, { useEffect, useState } from 'react';
 import { Header, Section } from 'react-aria-components';
