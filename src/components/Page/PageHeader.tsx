@@ -1,6 +1,8 @@
 'use client';
-import React from 'react';
-import { classNames } from '#/packages/ui';
+import { Bars3Icon } from '@heroicons/react/20/solid';
+import React, { useContext } from 'react';
+import { Button, classNames } from '#/packages/ui';
+import { LayoutContext } from './PageLayout/PageLayout';
 
 export const PageHeader: React.FC<{
   title?: React.ReactNode;
@@ -9,10 +11,28 @@ export const PageHeader: React.FC<{
   breadcrumbs?: React.ReactNode;
   children?: React.ReactNode;
   className?: string;
+  disableToggleSidebar?: boolean;
 }> = (props) => {
+  const { hiddenSidebar, toggleSidebar } = useContext(LayoutContext) || {};
+
   return (
     <div>
-      {props.breadcrumbs}
+      {props.breadcrumbs ? (
+        <div className='flex w-full items-center'>
+          {hiddenSidebar && !props.disableToggleSidebar && (
+            <Button
+              onClick={() => toggleSidebar()}
+              className='w-6 h-6 mr-1 -ml-1.5 pl-[3px] max-lg:hidden'
+              iconProps={{ className: 'w-4 h-4' }}
+              icon={Bars3Icon}
+              color={'secondary'}
+              weight={'ghost'}
+            />
+          )}
+          {props.breadcrumbs}
+        </div>
+      ) : null}
+
       {props.title ? (
         <div
           className={classNames(
@@ -20,11 +40,28 @@ export const PageHeader: React.FC<{
             props.className
           )}
         >
-          {typeof props.title === 'string' ? (
-            <PageHeaderTitle>{props.title}</PageHeaderTitle>
-          ) : (
-            props.title
-          )}
+          <div className='flex items-center'>
+            {!props.breadcrumbs
+              ? hiddenSidebar &&
+                !props.disableToggleSidebar && (
+                  <Button
+                    onClick={() => toggleSidebar()}
+                    className='w-6 h-6 mr-2 -ml-8 pl-[3px] max-lg:hidden'
+                    iconProps={{ className: 'w-4 h-4' }}
+                    icon={Bars3Icon}
+                    color={'secondary'}
+                    weight={'ghost'}
+                  />
+                )
+              : null}
+
+            {typeof props.title === 'string' ? (
+              <PageHeaderTitle>{props.title}</PageHeaderTitle>
+            ) : (
+              props.title
+            )}
+          </div>
+
           <div>{typeof props.actions === 'function' ? props.actions() : props.actions}</div>
         </div>
       ) : null}

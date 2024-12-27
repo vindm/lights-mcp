@@ -71,7 +71,7 @@ export const PublicReport = (props: { params: { key: ContentItem['publicKey'] } 
     >
       <PageHeader
         breadcrumbs={
-          <div className={'flex items-center justify-between h-8'}>
+          <div className={'flex items-center justify-between h-8 w-full'}>
             <ContentItemPublicBreadcrumbs
               contentItem={report}
               parentContentItem={parentData?.item}

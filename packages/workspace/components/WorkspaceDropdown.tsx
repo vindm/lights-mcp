@@ -1,9 +1,11 @@
 'use client';
 import { ArrowRightOnRectangleIcon, ChevronDownIcon, PlusIcon } from '@heroicons/react/20/solid';
+import { ChevronDoubleLeftIcon } from '@heroicons/react/24/outline';
 import { useRouter } from 'next/navigation';
 import React, { useContext, useMemo, useState } from 'react';
 import {
   AvatarInitials,
+  Button,
   Dropdown,
   DropdownMenu,
   DropdownMenuProps,
@@ -23,7 +25,7 @@ type WorkspaceDropdownProps = Omit<DropdownProps, 'button' | 'children'> & {
   disableOptions?: boolean;
 };
 export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
-  const { disableOptions, ...rest } = props;
+  const { disableOptions, toggleSidebar, ...rest } = props;
   const navigate = useRouter();
   const [open, setOpen] = useState(false);
   const { sidebarWidth, setSidebarOpen } = useContext(LayoutContext);
@@ -90,38 +92,48 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
     <>
       <CreateWorkspaceModal show={createWorkspaceModalOpen} setOpen={setCreateWorkspaceModalOpen} />
       <Skeleton active={isLoading}>
-        <Dropdown
-          {...rest}
-          size={'lg'}
-          buttonProps={{
-            'data-test-id': 'user-menu-btn',
-            noBorder: true,
-            className: classNames(
-              'gap-2 py-1.5 px-1.5 pl-2.5 [&>div+div]:justify-start [&>div+div]:gap-2',
-              props.buttonClassName
-            )
-          }}
-          type={'menu'}
-          color={'secondary'}
-          weight={'ghost'}
-          width={`${sidebarWidth - 24}px`}
-          wFull
-          withChevron
-          icon={
-            <AvatarInitials
-              size={'sm'}
-              id={hashToId(workspace?.id)}
-              name={workspace?.name}
-              picture={workspace?.logo}
-            />
-          }
-          label={<span className={'truncate'}>{workspace?.name || 'Select Workspace'}</span>}
-          open={open}
-          onOpenChange={setOpen}
-          iconProps={{ className: 'rounded-sm' }}
-        >
-          <DropdownMenu groups={menuItems} />
-        </Dropdown>
+        <div className='relative'>
+          <Button
+            onClick={() => toggleSidebar()}
+            className='opacity-0 w-8 h-8 group:opacity-100 transition-opacity absolute right-0 top-0 bottom-0 m-auto bg-transparent border-transparent'
+            icon={ChevronDoubleLeftIcon}
+            color={'secondary'}
+            weight={'ghost'}
+          />
+
+          <Dropdown
+            {...rest}
+            size={'lg'}
+            buttonProps={{
+              'data-test-id': 'user-menu-btn',
+              noBorder: true,
+              className: classNames(
+                'gap-2 py-1.5 px-1.5 pl-2.5 [&>div+div]:justify-start [&>div+div]:gap-0.5',
+                props.buttonClassName
+              )
+            }}
+            type={'menu'}
+            color={'secondary'}
+            weight={'ghost'}
+            width={`${sidebarWidth - 24}px`}
+            wFull
+            withChevron
+            icon={
+              <AvatarInitials
+                size={'sm'}
+                id={hashToId(workspace?.id)}
+                name={workspace?.name}
+                picture={workspace?.logo}
+              />
+            }
+            label={<span className={'truncate'}>{workspace?.name || 'Select Workspace'}</span>}
+            open={open}
+            onOpenChange={setOpen}
+            iconProps={{ className: 'rounded-sm' }}
+          >
+            <DropdownMenu groups={menuItems} />
+          </Dropdown>
+        </div>
       </Skeleton>
     </>
   );

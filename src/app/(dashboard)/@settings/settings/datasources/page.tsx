@@ -13,6 +13,7 @@ function DataSourcesPage() {
       <PageHeader
         title={'Data sources'}
         subtitle={'Connect and manage your ad data sources to unlock insights into your ads data.'}
+        disableToggleSidebar
       />
       <DataSourcesList />
       <Script

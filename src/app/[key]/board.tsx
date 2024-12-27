@@ -80,7 +80,7 @@ export const PublicBoard = (props: {
     >
       <PageHeader
         breadcrumbs={
-          <div className={'flex items-center justify-between h-8'}>
+          <div className={'flex items-center justify-between h-8 w-full'}>
             <ContentItemPublicBreadcrumbs
               contentItem={board}
               parentContentItem={parentData?.item}

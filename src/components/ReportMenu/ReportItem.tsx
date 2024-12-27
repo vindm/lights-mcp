@@ -73,7 +73,7 @@ export const ReportItem: React.FC<
       <div className={'group relative flex'} style={{ marginLeft }}>
         {dropBackgroundHeight && (
           <div
-            className='absolute w-full bg-indigo-600/20 rounded'
+            className='absolute w-full bg-secondary-600/20 rounded'
             style={{
               height: dropBackgroundHeight
             }}

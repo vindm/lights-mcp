@@ -1,4 +1,5 @@
 'use client';
+
 import { usePathname, useSearchParams } from 'next/navigation';
 import React, { Dispatch, createContext, useCallback, useEffect, useMemo, useState } from 'react';
 import { ChatWithDataWidget } from '#/packages/ai-copilot/components/ChatWithData';
@@ -76,7 +77,9 @@ export default function PageLayout(props: PageLayoutProps) {
     handlerRef,
     value: sidebarWidth,
     isResizing,
-    handleHandlerPointerDown
+    handleHandlerPointerDown,
+    toggleSidebar,
+    hiddenSidebar
   } = useResizableElement({
     minValue: 180,
     defaultValue: (defaultSidebarWidth && Number(defaultSidebarWidth)) || 260,
@@ -107,9 +110,11 @@ export default function PageLayout(props: PageLayoutProps) {
       sidebarOpen,
       setSidebarOpen,
       openedFolders,
-      setOpenedFolders
+      setOpenedFolders,
+      toggleSidebar,
+      hiddenSidebar
     }),
-    [sidebarWidth, sidebarOpen, openedFolders]
+    [sidebarWidth, rightSidebarWidth, sidebarOpen, openedFolders, toggleSidebar, hiddenSidebar]
   );
 
   const analytics = useAnalytics();
@@ -185,22 +190,27 @@ export default function PageLayout(props: PageLayoutProps) {
           {desktopSidebar ? (
             <aside
               data-test-id={'page-sidebar'}
-              className='hidden lg:fixed lg:inset-y-0 lg:z-10 lg:flex lg:flex-col'
+              className='hidden lg:fixed lg:inset-y-0 lg:z-10 lg:flex lg:flex-col transition-all'
               style={{ width: `${sidebarWidth}px` }}
             >
-              <DesktopSidebar from={from}>{desktopSidebar}</DesktopSidebar>
-              <ResizeHandler
-                ref={handlerRef}
-                className={layoutStyles.pageLayout__resizer}
-                isResizing={isResizing}
-                orientation={'horizontal'}
-                onPointerDown={handleHandlerPointerDown}
-              />
+              <DesktopSidebar from={from} toggleSidebar={toggleSidebar}>
+                {desktopSidebar}
+              </DesktopSidebar>
+
+              {!hiddenSidebar && (
+                <ResizeHandler
+                  ref={handlerRef}
+                  className={layoutStyles.pageLayout__resizer}
+                  isResizing={isResizing}
+                  orientation={'horizontal'}
+                  onPointerDown={handleHandlerPointerDown}
+                />
+              )}
             </aside>
           ) : null}
           <div
             data-test-id={'page-main'}
-            className='max-lg:!pl-0 h-screen flex-1 overflow-y-auto'
+            className='max-lg:!pl-0 h-screen flex-1 overflow-y-auto transition-all'
             style={{
               paddingLeft: `${sidebarWidth}px`,
               paddingRight: chatOpen ? `${rightSidebarWidth}px` : '0px'
