@@ -19,7 +19,7 @@ export default function UpgradePage() {
 
   return (
     <div data-testid='upgrade-page'>
-      <PageHeader title={'SuperAds plans'} />
+      <PageHeader title={'SuperAds plans'} disableToggleSidebar />
       <Upgrade />
     </div>
   );

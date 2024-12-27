@@ -26,7 +26,7 @@ export function DashboardCollection(props: PageProps) {
     <div className='relative' data-updated-at={updatedAt}>
       <PageHeader
         breadcrumbs={
-          <div className={'flex items-center justify-between bg-white min-h-8 gap-4'}>
+          <div className={'flex items-center justify-between bg-white min-h-8 gap-4 w-full'}>
             <ContentItemBreadcrumbs id={uuid} />
             <ContentItemTopBar contentItem={contentItem} isLoading={isLoading} />
           </div>

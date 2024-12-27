@@ -38,6 +38,7 @@ export default function WorkspacesPage() {
             />
           </DialogTrigger>
         }
+        disableToggleSidebar
       />
 
       <div className='flex flex-1 flex-col gap-y-2 overflow-hidden sm:min-w-[640px]'>

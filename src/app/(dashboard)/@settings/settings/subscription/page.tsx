@@ -6,7 +6,7 @@ import { PageHeader } from '#/src/components/Page/PageHeader';
 export default function SubscriptionPage() {
   return (
     <div data-testid='subscription-page'>
-      <PageHeader title={'Subscription'} />
+      <PageHeader title={'Subscription'} disableToggleSidebar />
       <ActiveSubscription />
       <PaymentStautsModal />
     </div>

@@ -13,6 +13,7 @@ function DimensionsPage() {
         title={'Custom dimensions'}
         subtitle={'Break down your naming conventions into attributes'}
         actions={CreateCustomDimensionButton}
+        disableToggleSidebar
       />
 
       <PageContent />
