@@ -1,31 +1,70 @@
 'use client';
-import React from 'react';
-import { classNames } from '#/packages/ui';
+import { Bars3Icon } from '@heroicons/react/20/solid';
+import React, { useContext } from 'react';
+import { Button, classNames } from '#/packages/ui';
+import { LayoutContext } from './PageLayout/PageLayout';
 
 export const PageHeader: React.FC<{
-  title: React.ReactNode;
-  actions?: React.ReactNode;
+  title?: React.ReactNode;
+  actions?: any;
   subtitle?: React.ReactNode;
   breadcrumbs?: React.ReactNode;
   children?: React.ReactNode;
   className?: string;
+  disableToggleSidebar?: boolean;
 }> = (props) => {
+  const { hiddenSidebar, toggleSidebar } = useContext(LayoutContext) || {};
+
   return (
     <div>
-      {props.breadcrumbs}
-      <div
-        className={classNames(
-          'flex flex-1 w-full items-end gap-x-6 justify-between mt-2.5 mb-2',
-          props.className
-        )}
-      >
-        {typeof props.title === 'string' ? (
-          <PageHeaderTitle>{props.title}</PageHeaderTitle>
-        ) : (
-          props.title
-        )}
-        <div>{typeof props.actions === 'function' ? props.actions() : props.actions}</div>
-      </div>
+      {props.breadcrumbs ? (
+        <div className='flex w-full items-center'>
+          {hiddenSidebar && !props.disableToggleSidebar && (
+            <Button
+              onClick={() => toggleSidebar()}
+              className='w-6 h-6 mr-1 -ml-1.5 pl-[3px] max-lg:hidden'
+              iconProps={{ className: 'w-4 h-4' }}
+              icon={Bars3Icon}
+              color={'secondary'}
+              weight={'ghost'}
+            />
+          )}
+          {props.breadcrumbs}
+        </div>
+      ) : null}
+
+      {props.title ? (
+        <div
+          className={classNames(
+            'flex flex-1 w-full items-end gap-x-6 justify-between mt-2.5 mb-2',
+            props.className
+          )}
+        >
+          <div className='flex items-center'>
+            {!props.breadcrumbs
+              ? hiddenSidebar &&
+                !props.disableToggleSidebar && (
+                  <Button
+                    onClick={() => toggleSidebar()}
+                    className='w-6 h-6 mr-2 -ml-8 pl-[3px] max-lg:hidden'
+                    iconProps={{ className: 'w-4 h-4' }}
+                    icon={Bars3Icon}
+                    color={'secondary'}
+                    weight={'ghost'}
+                  />
+                )
+              : null}
+
+            {typeof props.title === 'string' ? (
+              <PageHeaderTitle>{props.title}</PageHeaderTitle>
+            ) : (
+              props.title
+            )}
+          </div>
+
+          <div>{typeof props.actions === 'function' ? props.actions() : props.actions}</div>
+        </div>
+      ) : null}
       {props.subtitle ? (
         <div className={'w-full sm:max-w-[75%] mb-6 sm:mb-7'}>
           {!props.subtitle || typeof props.subtitle === 'string' ? (
@@ -34,21 +73,28 @@ export const PageHeader: React.FC<{
             props.subtitle
           )}
         </div>
-      ) : (
+      ) : props.title ? (
         <div className={'w-full sm:max-w-[75%] pb-3'} />
-      )}
+      ) : null}
       {props.children}
     </div>
   );
 };
 
-export const PageHeaderTitle = (props) => (
+export const PageHeaderTitle: React.FC<
+  React.DetailedHTMLProps<React.HTMLAttributes<HTMLHeadingElement>, HTMLHeadingElement>
+> = (props) => (
   <h1
     {...props}
-    className='w-full bg-transparent font-medium leading-10 tracking-wide text-dark-950 text-2xl md:text-3xl'
+    className={classNames(
+      'w-full bg-transparent font-medium leading-10 tracking-wide text-dark-950 text-2xl md:text-3xl',
+      props.className
+    )}
   />
 );
 
-export const PageHeaderSubtitle = (props) => (
-  <p {...props} className='text-sm text-dark-900 leading-6' />
+export const PageHeaderSubtitle: React.FC<
+  React.DetailedHTMLProps<React.HTMLAttributes<HTMLParagraphElement>, HTMLParagraphElement>
+> = (props) => (
+  <p {...props} className={classNames('text-sm text-dark-900 leading-6', props.className)} />
 );

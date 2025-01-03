@@ -3,6 +3,7 @@ import React, { useEffect, useRef } from 'react';
 import videojs, { VideoJsPlayer, VideoJsPlayerOptions } from 'video.js';
 
 import 'video.js/dist/video-js.css';
+import { classNames } from '#/packages/ui';
 import styles from './styles.module.css';
 
 export interface VideoProps {
@@ -49,8 +50,8 @@ export const Video: React.FC<VideoProps> = (props) => {
   }, [playerRef]);
 
   return (
-    <div data-vjs-player className={styles.root}>
-      <div ref={videoRef} />
+    <div data-vjs-player className={classNames(styles.root, 'object-cover')}>
+      <div ref={videoRef} className={'object-cover'} />
     </div>
   );
 };

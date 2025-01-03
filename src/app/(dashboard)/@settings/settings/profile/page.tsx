@@ -6,7 +6,7 @@ import { Profile } from './Profile';
 export default function ProfilePage() {
   return (
     <div data-testid='profile-page'>
-      <PageHeader title={'Profile'} />
+      <PageHeader title={'Profile'} disableToggleSidebar />
       <Profile />
     </div>
   );

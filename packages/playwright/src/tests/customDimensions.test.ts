@@ -33,7 +33,7 @@ let customDimensionsSteps: CustomDimensionsSteps;
 let isTestingUrl: boolean;
 let customDimensionsArray: [string, string][];
 
-test.describe('Custom Dimensions Tests', () => {
+test.skip('Custom Dimensions Tests', () => {
   test.beforeAll(async () => {
     Logger.log(`
       

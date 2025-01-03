@@ -50,7 +50,8 @@ export const BarChart = (
     selectedRows,
     selectedColumns,
     settingsModel,
-    adsAccountIds
+    adsAccountIds,
+    onExclude
   } = useVisualizationData({
     model,
     publicMode,
@@ -101,6 +102,7 @@ export const BarChart = (
       isWidget={isWidget}
       disableUI={disableUI}
       disableScales={disableScales}
+      onExclude={onExclude}
     />
   );
 };

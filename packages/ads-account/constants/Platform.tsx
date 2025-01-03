@@ -46,6 +46,18 @@ export const PLATFORM_DECL: Record<Platform, PlatformDeclaration | undefined> = 
     logo: tiktokLogo.src,
     element: TikTokLogo
   },
+  TIKTOK: {
+    id: Platform.TIKTOK,
+    name: 'TikTok',
+    logo: tiktokLogo.src,
+    element: TikTokLogo
+  },
+  LINKEDIN: {
+    id: Platform.LINKEDIN,
+    name: 'LinkedIn',
+    logo: linkedinIcon.src,
+    element: LinkedInLogo
+  },
   [Platform.LINKEDIN]: {
     id: Platform.LINKEDIN,
     name: 'LinkedIn',

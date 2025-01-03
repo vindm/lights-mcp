@@ -1,8 +1,12 @@
+import { ShareIcon } from '@heroicons/react/24/outline';
 import React, { useEffect, useState } from 'react';
+import { toast } from 'react-toastify';
 import { AD_ID_BY_PLATFORM } from '#/packages/ads-account/constants/Platform';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import type { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
+import { Button, Skeleton } from '#/packages/ui';
+import { copyToClipboard } from '#/packages/ui/src/hooks/useCopyToClipboard/useCopyToClipboard';
 import { AdCreativesFilters } from '#/src/components/AdCreative/AdCreativesFilters';
 import { AdCreativesGallery } from '#/src/components/AdCreative/AdCreativesGallery';
 import { useCreativeAssetQuery } from '#/src/components/AdCreative/useCreativeAssetQuery';
@@ -14,6 +18,7 @@ import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { AdCreative } from '#/src/types/AdCreative';
 import { AdCreativeInsightsSwitcher } from './AdCreativeInsightsSwitcher';
 import { AdCreativeInsightType } from './enums';
+import { useGeneratePublicAdPreviewMutation } from './useAdPreviewCreateMutation';
 
 export const AdCreatives: React.FC<{
   id: ContentItem['id'];
@@ -55,10 +60,12 @@ export const AdCreatives: React.FC<{
   const adsAccountId = ad?.[Breakdown.AD_ACCOUNT_ID] || firstAd?.[Breakdown.AD_ACCOUNT_ID];
   const imageHash = ad?.[Breakdown.DYNAMIC_IMAGE_HASH] || firstAd?.[Breakdown.DYNAMIC_IMAGE_HASH];
   const videoId = ad?.[Breakdown.DYNAMIC_VIDEO_ID] || firstAd?.[Breakdown.DYNAMIC_VIDEO_ID];
+  const platform = ad?.[Breakdown.PLATFORM] || firstAd?.[Breakdown.PLATFORM];
+  const adsAccountName = ad?.[Breakdown.AD_ACCOUNT_NAME] || firstAd?.[Breakdown.AD_ACCOUNT_NAME];
   const adsAccount = adsAccounts.find((acc) => acc.adsAccountId === adsAccountId);
 
   const {
-    data: asset,
+    data: assets,
     isLoading: isAssetLoading,
     isError: isAssetError
   } = useCreativeAssetQuery({
@@ -68,6 +75,17 @@ export const AdCreatives: React.FC<{
     adsAccountId,
     imageHash,
     videoId
+  });
+
+  const { mutate, isPending } = useGeneratePublicAdPreviewMutation({
+    onSuccess: (response) => {
+      copyToClipboard(`${window.location.origin}/ads/${response.value}`);
+      toast.success('Link copied!');
+    },
+    onError: (error) => {
+      console.error(error);
+      toast.error('Something went wrong');
+    }
   });
 
   useEffect(() => {
@@ -96,7 +114,24 @@ export const AdCreatives: React.FC<{
           setAdId={setAdId}
         />
 
-        <div className={'max-sm:hidden'}>
+        <div className={'max-sm:hidden flex gap-4'}>
+          <Skeleton active={!adId || !ads?.length || isAdsLoading}>
+            <Button
+              icon={ShareIcon}
+              color={'primary'}
+              isLoading={isPending}
+              onClick={() => {
+                if (!adsAccountId || !adId) {
+                  return;
+                }
+
+                mutate({ contentItemId: id, accountId: adsAccountId, adId });
+              }}
+            >
+              Share ad
+            </Button>
+          </Skeleton>
+
           <AdCreativeInsightsSwitcher value={view} onChange={setView} />
         </div>
       </div>
@@ -110,8 +145,9 @@ export const AdCreatives: React.FC<{
           idAttr={idAttr}
           adId={adId}
           ads={ads}
-          adsAccounts={adsAccounts}
-          asset={asset}
+          assets={assets}
+          platform={platform}
+          adsAccountName={adsAccountName}
           isAssetLoading={isAssetLoading}
           isAssetError={isAssetError}
           isAdsLoading={isAdsLoading || isFirstAdsLoading}
@@ -129,7 +165,7 @@ export const AdCreatives: React.FC<{
                   <AdCreativeInsights
                     ad={ad}
                     adsAccount={adsAccount}
-                    asset={asset}
+                    asset={assets?.[0]}
                     model={model}
                     disabled={disabled}
                     isLoading={isAdsLoading || isFirstAdsLoading}
@@ -138,7 +174,8 @@ export const AdCreatives: React.FC<{
                 {view === AdCreativeInsightType.SUGGESTIONS ? (
                   <AdCreativeSuggestions
                     ad={ad}
-                    asset={asset}
+                    adsAccount={adsAccount}
+                    asset={assets?.[0]}
                     model={model}
                     disabled={disabled}
                     isLoading={isAdsLoading || isFirstAdsLoading || isAssetLoading}

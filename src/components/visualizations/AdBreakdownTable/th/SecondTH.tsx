@@ -1,10 +1,10 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Header } from '@tanstack/react-table';
-import React, { CSSProperties, useContext } from 'react';
+import React, { CSSProperties } from 'react';
 import { NOT_MEASURABLE_MODEL_FIELDS } from '#/packages/model-field/constants/modelFields';
-import { Skeleton, classNames } from '#/packages/ui';
-import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
+import { Skeleton, Tooltip, classNames, useToolTip } from '#/packages/ui';
+import { MetricCard } from '#/src/components/metrics/MetricCard';
 import { MeasurementSelectionCheckbox } from '#/src/components/visualizations/AdBreakdownTable/MeasurementSelectionCheckbox';
 import { TH, THProps } from '#/src/components/visualizations/AdBreakdownTable/th/TH';
 import { TableProps } from '#/src/components/visualizations/AdBreakdownTable/types';
@@ -42,6 +42,15 @@ export const SecondTH = React.memo<
 
   const id = header?.id;
   const tipId = id && tip && `${tableId}-th-tooltip-${id}`;
+  const tipContent =
+    !isSelectionAllowed && id && !selectedColumns.includes(id) ? (
+      `Only ${selectedColumnsLimit} metrics can be selected`
+    ) : typeof tip === 'string' ? (
+      tip
+    ) : tip ? (
+      <MetricCard {...tip} />
+    ) : null;
+  const tooltip = useToolTip(tipContent);
 
   const style: CSSProperties = {
     opacity: isDragging ? 0.8 : 1,
@@ -52,57 +61,58 @@ export const SecondTH = React.memo<
   };
 
   return (
-    <TH
-      {...rest}
-      header={header}
-      showHeaderPlaceholder={showHeaderPlaceholder}
-      className={classNames(rest.className, 'relative')}
-      colSpan={header?.colSpan}
-      ref={setNodeRef}
-      style={style}
-    >
-      <div
-        className={'flex grow shrink truncate items-center gap-x-2 h-full'}
-        data-tooltip-id={isSelectionAllowed ? tipId : undefined}
+    <>
+      <TH
+        {...rest}
+        header={header}
+        showHeaderPlaceholder={showHeaderPlaceholder}
+        className={classNames(rest.className, 'relative')}
+        colSpan={header?.colSpan}
+        ref={setNodeRef}
+        style={style}
       >
-        {!id || NOT_MEASURABLE_MODEL_FIELDS.includes(id) ? (
-          <div
-            className={'flex flex-1 h-full items-center truncate'}
-            data-tooltip-id={!isSelectionAllowed ? tipId : undefined}
-          >
-            {showHeaderPlaceholder ? (
-              <Skeleton width={'75%'} size={'2xs'} />
-            ) : (
-              <span className={'truncate'}>{props.children}</span>
-            )}
-          </div>
-        ) : (
-          <div className='flex items-center gap-x-1.5'>
-            <MeasurementSelectionCheckbox
-              tipId={!showHeaderPlaceholder ? tipId : undefined}
-              tip={
-                !isSelectionAllowed && !selectedColumns.includes(id)
-                  ? `Only ${selectedColumnsLimit} metrics can be selected`
-                  : tip
-              }
-              selectedColumns={selectedColumns}
-              itemId={id}
-              isLoading={showHeaderPlaceholder}
-              limit={selectedColumnsLimit}
-              color={columnColorScale(id)}
-              onChange={onColumnSelection}
-            />
-
+        <div
+          className={'flex grow shrink truncate items-center gap-x-2 h-full'}
+          data-tooltip-id={isSelectionAllowed ? tipId : undefined}
+        >
+          {!id || NOT_MEASURABLE_MODEL_FIELDS.includes(id) ? (
             <div
-              className={'flex flex-1 h-full items-center truncate cursor-grab'}
-              {...attributes}
-              {...listeners}
+              className={'flex flex-1 h-full items-center truncate'}
+              data-tooltip-id={!isSelectionAllowed ? tipId : undefined}
             >
-              <span className={'truncate'}>{props.children}</span>
+              {showHeaderPlaceholder ? (
+                <Skeleton width={'75%'} size={'2xs'} />
+              ) : (
+                <span className={'truncate'}>{props.children}</span>
+              )}
             </div>
-          </div>
-        )}
-      </div>
-    </TH>
+          ) : (
+            <div className='flex items-center gap-x-1.5 w-full' data-tooltip-id={tooltip?.id}>
+              <MeasurementSelectionCheckbox
+                selectedColumns={selectedColumns}
+                itemId={id}
+                isLoading={showHeaderPlaceholder}
+                limit={selectedColumnsLimit}
+                color={columnColorScale(id)}
+                onChange={onColumnSelection}
+              />
+
+              <div
+                className={'flex flex-1 h-full items-center truncate cursor-grab'}
+                {...attributes}
+                {...listeners}
+              >
+                <span className={'truncate'}>{props.children}</span>
+              </div>
+            </div>
+          )}
+        </div>
+      </TH>
+      {tooltip ? (
+        <Tooltip place={'top'} positionStrategy={'fixed'} {...tooltip}>
+          {tooltip.content}
+        </Tooltip>
+      ) : null}
+    </>
   );
 });

@@ -44,7 +44,12 @@ export const Tooltip: React.FC<TooltipProps> = forwardRef((props, ref) => {
 });
 
 export const TooltipTitle: React.FC<React.ComponentProps<'h3'>> = (props) => (
-  <h3 className={classNames('truncate text-sm font-medium text-white', props.className)}>
+  <h3
+    className={classNames(
+      'w-full text-sm text-left inline whitespace-pre-wrap font-medium text-white',
+      props.className
+    )}
+  >
     {props.children}
   </h3>
 );

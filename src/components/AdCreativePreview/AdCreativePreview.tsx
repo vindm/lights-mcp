@@ -1,6 +1,6 @@
 'use client';
 import { ParentSize } from '@visx/responsive';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Platform } from '#/packages/ads-account/constants/Platform';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { LoaderOverlay, Skeleton } from '#/packages/ui';
@@ -27,6 +27,7 @@ export enum AdCreativeFormat {
 const AdCreativePreviewComponents = {
   [Platform.META]: FacebookFeed,
   [Platform.TIKTOK]: TikTokFeed,
+  TIKTOK: TikTokFeed,
   [Platform.LINKEDIN]: undefined,
   [Platform.YOUTUBE]: undefined,
   [Platform.ALL]: undefined,
@@ -34,17 +35,46 @@ const AdCreativePreviewComponents = {
 };
 
 export const AdCreativePreview: React.FC<AdCreativeProps> = (props) => {
-  const { ad, asset, adsAccount, isLoading, isError, isMediaLoading, setIsMediaLoading } = props;
-
+  const {
+    ad,
+    assets,
+    isLoading,
+    isError,
+    isMediaLoading,
+    setIsMediaLoading,
+    platform,
+    adsAccountName,
+    hideFormatSelector = false
+  } = props;
   const [format, setFormat] = useState<Platform | AdCreativeFormat>(
-    AdCreativePreviewComponents[adsAccount?.type] ? adsAccount?.type : AdCreativeFormat.CREATIVE
+    AdCreativePreviewComponents[platform] ? platform : AdCreativeFormat.CREATIVE
   );
+
+  useEffect(() => {
+    setFormat(AdCreativePreviewComponents[platform] ? platform : AdCreativeFormat.CREATIVE);
+  }, [platform]);
 
   const AdCreativePreviewComponent = AdCreativePreviewComponents[format] || Creative;
 
   const handleAssetLoad = useCallback(() => {
     setIsMediaLoading(false);
   }, []);
+
+  const asset = useMemo(
+    () =>
+      format === Platform.META
+        ? assets?.reduce((minHeight, asset) => {
+            let height = asset.imageHeight;
+            if (!height) {
+              const rx = /height="(.*?)"/im.exec(asset.embedHtml);
+              height = rx?.[1];
+            }
+
+            return !minHeight || minHeight?.[1] > height ? [asset, height] : minHeight;
+          }, null)?.[0] || assets?.[0]
+        : assets?.[0],
+    [format, assets]
+  );
 
   return (
     <ParentSize
@@ -74,17 +104,17 @@ export const AdCreativePreview: React.FC<AdCreativeProps> = (props) => {
                 width={parent.width}
                 isLoading={isLoading || isMediaLoading}
                 onLoad={handleAssetLoad}
-                adsAccount={adsAccount}
+                adsAccountName={adsAccountName}
               />
             </div>
 
-            {AdCreativePreviewComponents[adsAccount?.type] ? (
+            {AdCreativePreviewComponents[platform] && !hideFormatSelector ? (
               <div className={'flex gap-x-2 max-w-full truncate'}>
                 <Skeleton active={isLoading}>
                   <AdCreativeFormatSelector
                     format={format}
                     setFormat={setFormat}
-                    platform={adsAccount?.type}
+                    platform={platform}
                   />
                 </Skeleton>
               </div>

@@ -85,7 +85,7 @@ export const ReportMenuHeader: React.FC = () => {
             icon={PlusIcon}
             buttonProps={{
               noBorder: true,
-              className: 'flex items-center text-primary-800 mr-0.5',
+              className: 'flex items-center text-primary-800 mr-[6px] p-0.5',
               'data-testid': 'create-board-button'
             }}
             open={dropOpened}

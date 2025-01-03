@@ -48,7 +48,7 @@ export async function GET(_: NextRequest, { params }: { params: { key: string; e
         style={{
           fontSize: 40,
           color: 'black',
-          background: '#FCF9EF',
+          background: '#f7f9f2',
           width: '100%',
           height: '100%',
           padding: '50px 200px',
@@ -68,7 +68,7 @@ export async function GET(_: NextRequest, { params }: { params: { key: string; e
             justifyContent: 'flex-start',
             textAlign: 'left',
             height: 32,
-            width: 245,
+            width: 276,
             zIndex: '3'
           }}
         >

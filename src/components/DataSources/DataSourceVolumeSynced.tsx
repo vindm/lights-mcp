@@ -41,7 +41,7 @@ export const DataSourceVolumeSynced: React.FC<{
             <span className='text-xs font-medium text-gray-800'>
               {dataSyncStartShown
                 ? `Data since ${formattedSyncStartDateDate} synced`
-                : `${monthsDifference} of data ready`}
+                : `${monthsDifference} months of data ready`}
             </span>
           </>
         ) : (

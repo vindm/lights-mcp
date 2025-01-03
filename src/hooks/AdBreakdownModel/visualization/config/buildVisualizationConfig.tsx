@@ -1,7 +1,11 @@
 import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { visualizationsConfig } from '#/src/config/visualizationsConfig';
 import { buildVisualizationAxisGroups } from '#/src/hooks/AdBreakdownModel/visualization/config/buildVisualizationAxisGroups';
-import { AxisConfig, AxisScaleType } from '#/src/types/AdBreakdownChartSettingsModel';
+import {
+  AxisConfig,
+  AxisScaleType,
+  GALLERY_CARDS_ORIENTATION
+} from '#/src/types/AdBreakdownChartSettingsModel';
 import {
   AdBreakdownSpecsColumn,
   AxisAssignment,
@@ -91,6 +95,7 @@ export const buildVisualizationConfig = <T extends AxisConfig[AxisAssignment]>(p
       const groupConfig = (i === 0 ? axes[0] : axisGroup) as T[AxisAssignmentGroup] & {
         thumbnails?: boolean;
         relative?: boolean;
+        galleryCardsOrientation?: GALLERY_CARDS_ORIENTATION;
       };
 
       const axisConfig: T[AxisAssignmentGroup] = {
@@ -98,7 +103,9 @@ export const buildVisualizationConfig = <T extends AxisConfig[AxisAssignment]>(p
         scale: groupConfig?.scale ?? AxisScaleType.LINEAR,
         relative: groupConfig?.relative ?? false,
         guidelines: groupConfig?.guidelines ?? true,
-        thumbnails: groupConfig?.thumbnails ?? true
+        thumbnails: groupConfig?.thumbnails ?? true,
+        galleryCardsOrientation:
+          groupConfig?.galleryCardsOrientation ?? GALLERY_CARDS_ORIENTATION.SQUARE
       };
 
       return {

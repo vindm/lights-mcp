@@ -11,6 +11,7 @@ interface GallerySnippetProps {
   item: any;
   xKey: string;
   size: 'xs' | 'sm' | 'md' | 'lg';
+  adsAccounts?: AdsAccount[];
   includeThumbnail: boolean;
   showPlaceholder: boolean;
   selectedColumns: string[];
@@ -18,7 +19,7 @@ interface GallerySnippetProps {
   parentHeight: number;
   openMedia?: (item: any) => void;
   openData?: (item: any) => void;
-  adsAccounts?: AdsAccount[];
+  onExclude: (key: string, value: any) => void;
 }
 
 export const GallerySnippet: React.FC<GallerySnippetProps> = (props) => {
@@ -33,7 +34,9 @@ export const GallerySnippet: React.FC<GallerySnippetProps> = (props) => {
     parentHeight,
     adsAccounts,
     openMedia,
-    openData
+    openData,
+    onExclude,
+    galleryCardsOrientation
   } = props;
 
   const { gallerySnippetRef, copyGallerySnippetToClipboard } = useCopyGallerySnippetToClipboard({
@@ -43,18 +46,19 @@ export const GallerySnippet: React.FC<GallerySnippetProps> = (props) => {
   const bottomHeight = 16 + 16 + 8 + 18 * selectedColumns.length;
   const width = parentHeight - bottomHeight - 16 - 14;
 
-  console.log(size);
-
   return (
     <div className='relative group'>
-      <GallerySnippetDropdown
-        size={size}
-        item={item}
-        includeThumbnail={includeThumbnail}
-        openMedia={openMedia}
-        openData={openData}
-        copyGallerySnippetToClipboard={copyGallerySnippetToClipboard}
-      />
+      {size === 'xs' || size === 'sm' ? null : (
+        <GallerySnippetDropdown
+          size={size}
+          item={item}
+          includeThumbnail={includeThumbnail}
+          openMedia={openMedia}
+          openData={openData}
+          onExclude={() => onExclude(xKey, item[xKey])}
+          copyGallerySnippetToClipboard={copyGallerySnippetToClipboard}
+        />
+      )}
       <div
         className={classNames(
           'rounded transition-all ease-in flex flex-col overflow-hidden group relative top-0 left-0',
@@ -76,6 +80,7 @@ export const GallerySnippet: React.FC<GallerySnippetProps> = (props) => {
             width={width}
             showPlaceholder={showPlaceholder}
             openMedia={openMedia}
+            galleryCardsOrientation={galleryCardsOrientation}
           />
         ) : (
           <GallerySnippetTextPreview

@@ -1,3 +1,4 @@
+import { EllipsisVerticalIcon } from '@heroicons/react/20/solid';
 import { useLayoutEffect } from '@react-aria/utils';
 import { AxisBottom, TickRendererProps } from '@visx/axis';
 import { Group } from '@visx/group';
@@ -29,6 +30,8 @@ import {
 } from '#/src/components/visualizations/utils';
 import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
+import { ReportItemDropdown } from '../../Report/ReportItemDropdown';
+import { useReportItemActions } from '../../Report/useReportItemActions';
 
 const tickLabelClassname = 'series-tick-label';
 
@@ -65,7 +68,9 @@ export const BarChartSeriesAxisBottom: React.FC<
     includeThumbnail,
     focusedKey,
     openData,
-    openMedia
+    openMedia,
+    onExclude,
+    xKey
   } = props;
 
   const [updating, setUpdating] = useState(false);
@@ -133,6 +138,8 @@ export const BarChartSeriesAxisBottom: React.FC<
               isBreakdownAxisFocused={focusedKey === item?.[breakdownField?.propertyName]}
               openData={openData}
               openMedia={openMedia}
+              onExclude={onExclude}
+              xKey={xKey}
             />
           );
         }}
@@ -172,7 +179,9 @@ const SeriesTick = React.memo(
       xColorScale,
       height,
       openData,
-      openMedia
+      openMedia,
+      onExclude,
+      xKey
     } = props;
 
     const breakdown = breakdownField?.propertyName;
@@ -195,6 +204,14 @@ const SeriesTick = React.memo(
       : formattedText && !loading
         ? xBandwidth - (xBandwidth > 100 ? 16 : 8)
         : Math.min(xBandwidth * 0.65, 150);
+
+    const { items, isOpen, setIsOpen } = useReportItemActions({
+      item,
+      openMedia,
+      openData,
+      onExclude: (item) => onExclude(xKey, item?.[xKey])
+      // onExclude: onExclude(xKey, item?.[xKey])
+    });
 
     return (
       <Group
@@ -227,6 +244,26 @@ const SeriesTick = React.memo(
             data-group-key={item?.[breakdown]}
           />
         )}
+
+        {!isVertical && withImage ? (
+          <foreignObject x='16' y='20' width='30' height='40' className='absolute z-[99999]'>
+            <div className='absolute w-full h-full group z-[99999]'>
+              <ReportItemDropdown
+                items={items}
+                open={isOpen}
+                onOpenChange={setIsOpen}
+                color={'neutral'}
+                buttonProps={{ noBorder: true, style: { width: xBandwidth / 7, maxWidth: 24 } }}
+                buttonClassName={classNames(
+                  isOpen && 'bg-opacity-100',
+                  isBreakdownAxisFocused && 'opacity-100'
+                )}
+                icon={EllipsisVerticalIcon}
+              />
+            </div>
+          </foreignObject>
+        ) : null}
+
         {withImage ? (
           <SVGThumbnail
             y={imageY}

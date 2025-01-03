@@ -21,6 +21,7 @@ export interface ChartProps {
   countAdId?: number;
   openData?: (item: any) => void;
   openMedia?: (item: any) => void;
+  onExclude?: (key: string, value: any) => void;
 
   data?: AdBreakdownResult;
   isDataEmpty?: boolean;

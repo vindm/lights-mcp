@@ -1,14 +1,17 @@
 'use client';
 import { ChevronDownIcon } from '@heroicons/react/20/solid';
 import { PencilSquareIcon } from '@heroicons/react/24/outline';
-import React, { useContext } from 'react';
+import React, { useContext, useMemo } from 'react';
+import { useAdChats } from '#/packages/ai-copilot/hooks/useAdChats';
 import { useChatsGroupedByDate } from '#/packages/ai-copilot/hooks/useChatsGroupedByDate';
+import { useCopilotType } from '#/packages/ai-copilot/hooks/useCopilotTypeContext';
 import { useReportChats } from '#/packages/ai-copilot/hooks/useReportChats';
 import { Button, Select, classNames } from '#/packages/ui';
 import { LayoutContext } from '#/src/components/Page/PageLayout/PageLayout';
 
 interface ChatListProps {
   reportId?: string;
+  adId?: string;
   selectedChatId: string | null;
   onChatSelect: (chatId: string) => void;
   onNewChat?: () => void;
@@ -17,12 +20,28 @@ interface ChatListProps {
 
 export const ChatHeader: React.FC<ChatListProps> = ({
   reportId,
+  adId,
   selectedChatId,
   onChatSelect,
   onNewChat,
   className
 }) => {
-  const { data: chats = [], isLoading } = useReportChats(reportId);
+  const { isAdCopilot, isReportCopilot } = useCopilotType();
+  const { data: reportChats = [], isLoading: isReportChatsLoading } = useReportChats(
+    isReportCopilot ? reportId : undefined
+  );
+  const { data: adChats = [], isLoading: isAdChatsLoading } = useAdChats(
+    isAdCopilot ? adId : undefined
+  );
+  const chats = useMemo(() => {
+    if (isReportCopilot) {
+      return reportChats;
+    } else if (isAdCopilot) {
+      return adChats;
+    }
+  }, [isReportCopilot, reportChats, isAdCopilot, adChats]);
+  const isLoading = isReportChatsLoading || isAdChatsLoading;
+
   const options = useChatsGroupedByDate(chats);
   const { rightSidebarWidth } = useContext(LayoutContext);
 

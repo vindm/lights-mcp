@@ -71,7 +71,8 @@ export const BarChartContent = React.memo(
       colorScale,
       xColorScale,
       openData,
-      openMedia
+      openMedia,
+      onExclude
     } = props;
 
     const { disableScales, disableToolTip, adsAccountIds } = useContext(ChartContext);
@@ -308,6 +309,8 @@ export const BarChartContent = React.memo(
               barGroups={barGroups}
               openData={openData}
               openMedia={openMedia}
+              onExclude={onExclude}
+              xKey={xKey}
             />
           </div>
           {disableScales ? null : (

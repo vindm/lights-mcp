@@ -8,16 +8,18 @@ import { useMutation } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { uuidv7 } from 'uuidv7';
 import { ISuggestion } from '#/packages/ai-copilot/components/ChatSuggestions';
+import { useAdChats } from '#/packages/ai-copilot/hooks/useAdChats';
 import { useChatHistory } from '#/packages/ai-copilot/hooks/useChatHistory';
 import { useChatWithDataContext } from '#/packages/ai-copilot/hooks/useChatWithDataContext';
+import { useCopilotType } from '#/packages/ai-copilot/hooks/useCopilotTypeContext';
 import { usePusherChatMessages } from '#/packages/ai-copilot/hooks/usePusherChatMessages';
 import { useReportAICopilotContext } from '#/packages/ai-copilot/hooks/useReportAICopilotContext';
 import { useReportChats } from '#/packages/ai-copilot/hooks/useReportChats';
 import {
+  CopilotType,
   IChatAction,
   IChatMessage,
-  IChatMessageRole,
-  IChatState
+  IChatMessageRole
 } from '#/packages/ai-copilot/types';
 import { useAnalytics } from '#/packages/analytics';
 import backendHttpClient from '#/src/api/backendHttpClient';
@@ -27,6 +29,7 @@ export const useChatMessages = () => {
   const [chatId, setChatId] = useState<string>(() => uuidv7());
   const [isNewChat, setIsNewChat] = useState(true);
   const analytics = useAnalytics();
+  const { copilotApiSlug, copilotType } = useCopilotType();
 
   const { data: selectedChat, isLoading: isLoadingChat } = useChatHistory(chatId, !isNewChat);
   const initialMessages = useMemo(() => selectedChat?.messages || [], [selectedChat]);
@@ -34,6 +37,13 @@ export const useChatMessages = () => {
   useEffect(() => {
     setMessages(initialMessages);
   }, [initialMessages]);
+
+  // Reset the chat when the component unmounts, to avoid showing the previous chat state when the component is mounted again
+  useEffect(() => {
+    return () => {
+      resetChat();
+    };
+  }, []);
 
   const handleNewChat = () => {
     const newChatId = uuidv7();
@@ -49,7 +59,17 @@ export const useChatMessages = () => {
     analytics.track('ai-copilot.chat.selected');
   };
 
-  const { model, templates } = useChatWithDataContext();
+  const { model, templates, ad, adChatState, reportChatState, setAdChatState, setReportChatState } =
+    useChatWithDataContext();
+
+  const chatState = copilotType === CopilotType.AD ? adChatState : reportChatState;
+  const setChatState = copilotType === CopilotType.AD ? setAdChatState : setReportChatState;
+
+  useEffect(() => {
+    if (selectedChat?.state) {
+      setChatState(selectedChat.state);
+    }
+  }, [selectedChat]);
 
   const {
     adsAccounts,
@@ -63,15 +83,29 @@ export const useChatMessages = () => {
     model
   });
 
+  const getInitialSuggestions = (): ISuggestion[] => {
+    if (copilotType === CopilotType.REPORT) {
+      return [
+        { name: 'Analyze performance metrics and trends', icon: LightBulbIcon },
+        { name: 'Refine report settings for better insights', icon: PresentationChartBarIcon },
+        { name: 'Summarize key insights from report data', icon: ListBulletIcon },
+        { name: 'Optimize with tailored recommendations', icon: BeakerIcon }
+      ];
+    } else if (copilotType === CopilotType.AD) {
+      return [
+        { name: 'Analyze ad performance', icon: LightBulbIcon },
+        { name: 'Compare with top performers', icon: BeakerIcon },
+        { name: 'Why is this ad performing well?', icon: PresentationChartBarIcon },
+        { name: 'Why is this ad performing poorly?', icon: ListBulletIcon }
+      ];
+    }
+
+    return [];
+  };
+
   const [inputMessage, setInputMessage] = useState('');
   const [isMessageComplete, setIsMessageComplete] = useState(true);
-  const [suggestions, setSuggestions] = useState<ISuggestion[]>([
-    { name: 'Analyze performance metrics and trends', icon: LightBulbIcon },
-    { name: 'Refine report settings for better insights', icon: PresentationChartBarIcon },
-    { name: 'Summarize key insights from report data', icon: ListBulletIcon },
-    { name: 'Optimize with tailored recommendations', icon: BeakerIcon }
-  ]);
-  const [chatState, setChatState] = useState<IChatState>({ status: null });
+  const [suggestions, setSuggestions] = useState<ISuggestion[]>(getInitialSuggestions());
   const [modelStateHistory, setModelStateHistory] = useState<Map<string, any>>(new Map());
 
   const handleSendMessage = () => {
@@ -88,7 +122,7 @@ export const useChatMessages = () => {
     sendChatMessage(newMessages);
   };
 
-  const handleSuggestionSelect = (suggestion: string, isStatic) => {
+  const handleSuggestionSelect = (suggestion: string) => {
     const newMessages = [
       ...messages,
       { id: uuidv7(), role: IChatMessageRole.USER, content: suggestion }
@@ -101,7 +135,38 @@ export const useChatMessages = () => {
     sendChatMessage(newMessages);
   };
 
-  const { addChatOptimistically, isChatInList, updateChatTitle } = useReportChats(model?.id);
+  const {
+    addChatOptimistically: addReportChatOptimistically,
+    isChatInList: isReportChatInList,
+    updateChatTitle: updateReportChatTitle
+  } = useReportChats(copilotType === CopilotType.REPORT ? model?.id : undefined);
+
+  const {
+    addChatOptimistically: addAdChatOptimistically,
+    isChatInList: isAdChatInList,
+    updateChatTitle: updateAdChatTitle
+  } = useAdChats(copilotType === CopilotType.AD ? ad?.id : undefined);
+
+  const addChatOptimistically =
+    copilotType === CopilotType.REPORT
+      ? addReportChatOptimistically
+      : copilotType === CopilotType.AD
+        ? addAdChatOptimistically
+        : () => undefined;
+
+  const isChatInList =
+    copilotType === CopilotType.REPORT
+      ? isReportChatInList
+      : copilotType === CopilotType.AD
+        ? isAdChatInList
+        : () => false;
+
+  const updateChatTitle =
+    copilotType === CopilotType.REPORT
+      ? updateReportChatTitle
+      : copilotType === CopilotType.AD
+        ? updateAdChatTitle
+        : () => undefined;
 
   const handleActionsApply = (message: IChatMessage, actions: IChatAction[]) => {
     setModelStateHistory((prev) =>
@@ -204,11 +269,12 @@ export const useChatMessages = () => {
     setModelStateHistory(new Map());
     setInputMessage('');
     setIsMessageComplete(true);
+    setChatState({ status: null });
   };
 
   const { mutate: sendAppliedActions } = useMutation({
     mutationFn: ({ messageId, actions }: { messageId: string; actions: IChatAction[] }) => {
-      return backendHttpClient.post(`/adgen/chat-with-data/${chatId}/messages/${messageId}`, {
+      return backendHttpClient.post(`/adgen/copilot/chats/${chatId}/messages/${messageId}`, {
         actions: actions.map((action) => ({
           name: action.name,
           args: action.args
@@ -228,7 +294,7 @@ export const useChatMessages = () => {
 
   const { mutate: sendBadResponseReport } = useMutation({
     mutationFn: ({ messageId, isBadResponse }: { messageId: string; isBadResponse: boolean }) => {
-      return backendHttpClient.post(`/adgen/chat-with-data/${chatId}/messages/${messageId}`, {
+      return backendHttpClient.post(`/adgen/copilot/chats/${chatId}/messages/${messageId}`, {
         is_bad_response: isBadResponse
       });
     },
@@ -245,7 +311,7 @@ export const useChatMessages = () => {
       messageId: string;
       hasAppliedActions: boolean;
     }) => {
-      return backendHttpClient.post(`/adgen/chat-with-data/${chatId}/messages/${messageId}`, {
+      return backendHttpClient.post(`/adgen/copilot/chats/${chatId}/messages/${messageId}`, {
         has_applied_actions: hasAppliedActions
       });
     }
@@ -267,20 +333,37 @@ export const useChatMessages = () => {
       }
     },
     mutationFn: (newMessages: typeof messages) => {
-      return backendHttpClient.post('/adgen/chat-with-data', {
+      let payload = {
         chat_id: chatId,
-        vis_data: visualizationData,
-        table_data: tableData,
-        table_summary: tableSummary,
-        table_pagination: tablePagination,
-        ads_accounts: adsAccounts,
         model: report,
         fields: modelFields,
-        templates,
         messages: newMessages.map((message) => {
           return { id: message.id, role: message.role, content: message.content };
         })
-      });
+      };
+
+      if (copilotType === CopilotType.AD) {
+        payload = {
+          ...payload,
+          ad_info: ad,
+          selected_image_url:
+            adChatState.adgen_urls?.length && adChatState.selected_adgen_url_index >= 0
+              ? adChatState.adgen_urls[adChatState.selected_adgen_url_index]
+              : undefined
+        };
+      } else if (copilotType === CopilotType.REPORT) {
+        payload = {
+          ...payload,
+          visualization_answer: visualizationData,
+          table_answer: tableData,
+          table_summary: tableSummary,
+          table_pagination: tablePagination,
+          ads_accounts: adsAccounts,
+          templates
+        };
+      }
+
+      return backendHttpClient.post(`/adgen/copilot/${copilotApiSlug}`, payload);
     },
     onError: (error) => {
       console.error('Error sending message:', error);

@@ -33,6 +33,7 @@ export const AdCreativeFormatSelector: React.FC<{
 
   return (
     <Select
+      color={'white'}
       value={format}
       options={options}
       onChange={(format) => {

@@ -94,7 +94,7 @@ export const AvatarInitials: React.FC<
   const { id, picture, size = 'md', name, className } = props;
 
   return (
-    <Avatar size={size} id={id} className={className}>
+    <Avatar size={size} id={id} className={classNames('text-white', className)}>
       <Initials size={size} picture={picture} name={name} />
     </Avatar>
   );
@@ -111,6 +111,6 @@ export const Initials: React.FC<
   return picture ? (
     <img src={picture} alt={'Your picture'} />
   ) : (
-    <span className='font-medium leading-none text-white'>{initial}</span>
+    <span className='font-medium leading-none text-inherit'>{initial}</span>
   );
 };

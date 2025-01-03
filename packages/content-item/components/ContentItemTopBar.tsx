@@ -58,7 +58,7 @@ export const ContentItemTopBar = (props) => {
               className={'hidden sm:flex'}
               icon={SparklesIcon}
             >
-              AI Copilot
+              Ask AI
             </Button>
           )}
         </Skeleton>

@@ -7,7 +7,7 @@ export const useReportChats = (reportId: string | undefined) => {
 
   const query = useQuery<IChat[]>({
     queryKey: ['report-chats', reportId],
-    queryFn: () => backendHttpClient.get(`/adgen/chat-with-data/chats/report/${reportId}`),
+    queryFn: () => backendHttpClient.get(`/adgen/copilot/chats/report/${reportId}`),
     enabled: Boolean(reportId),
     select: (chats) =>
       chats.map((chat) => ({

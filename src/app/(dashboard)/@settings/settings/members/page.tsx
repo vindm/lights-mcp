@@ -16,6 +16,7 @@ function MembersPage() {
           'Manage members and grant them access to create and edit analytics reports seamlessly'
         }
         actions={<AddMemberModalTriggerButton />}
+        disableToggleSidebar
       />
 
       <div className={'flex min-w-full gap-x-8 gap-y-8 xl:items-start max-xl:flex-col'}>

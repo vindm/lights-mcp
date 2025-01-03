@@ -63,7 +63,7 @@ export const ReportMenuDropdownCreateIn: React.FC<{
         'data-testid': 'create-board-report-button',
         className: classNames(
           'flex items-center p-0.5 text-gray-500 mr-0.5',
-          'sm:opacity-0  sm:group-hover:opacity-100',
+          'sm:opacity-0  sm:group-hover:opacity-100 sm:hover:bg-black/10 text-black',
           dropOpened ? 'sm:opacity-100' : ''
         )
       }}

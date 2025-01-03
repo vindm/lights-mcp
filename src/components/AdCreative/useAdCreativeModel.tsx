@@ -50,16 +50,19 @@ const createAdCreativeModelSpecs = (
       ].filter(Boolean) as AdBreakdownSpecsFilter[]
     },
     columns: [
-      createBaseColumn(AD_ID_BY_PLATFORM[adsAccounts?.[0]?.type] || Breakdown.AD_ID),
-      createBaseColumn(Breakdown.AD_ACCOUNT_ID),
-      createBaseColumn(Breakdown.AD_NAME),
-      createBaseColumn(Breakdown.CALL_TO_ACTION_TYPE),
-      createBaseColumn(Breakdown.HEADLINE),
-      createBaseColumn(Breakdown.COPY),
-      createBaseColumn(Breakdown.ASSET_TYPE),
-      createBaseColumn(Breakdown.LANDING_PAGE),
-      createBaseColumn(Breakdown.THUMBNAIL_URL)
-    ] as AdBreakdownSpecsColumn[]
+      AD_ID_BY_PLATFORM[adsAccounts?.[0]?.type] || Breakdown.AD_ID,
+      Breakdown.PLATFORM,
+      Breakdown.AD_ACCOUNT_ID,
+      Breakdown.AD_NAME,
+      Breakdown.LANDING_PAGE,
+      Breakdown.FACEBOOK_PAGE_ID,
+      Breakdown.FACEBOOK_PAGE_NAME,
+      Breakdown.CREATIVE,
+      Breakdown.ASSET_TYPE,
+      Breakdown.CALL_TO_ACTION_TYPE,
+      Breakdown.HEADLINE,
+      Breakdown.COPY
+    ].map((key) => createBaseColumn(key)) as AdBreakdownSpecsColumn[]
   });
 
 export const useAdCreativeModel = (props: {

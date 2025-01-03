@@ -202,14 +202,21 @@ export const useResizableElement = (props: UseResizableElementProps) => {
     }
   }, [enabled, isResizing, value]);
 
+  const [hiddenSidebar, setHiddenSidebar] = useLocalStorage<string | null>('hiddenSidebar', '0');
+
+  const toggleSidebar = () => {
+    setHiddenSidebar(hiddenSidebar === '0' ? '1' : '0');
+  };
+
   return {
     ref,
     handlerRef,
-    value,
+    value: hiddenSidebar === '1' ? 0 : value,
     staticValue,
     isResizing,
     handleHandlerPointerDown: handlePointerDown,
-
-    width: value
+    width: hiddenSidebar === '1' ? 0 : value,
+    toggleSidebar,
+    hiddenSidebar: hiddenSidebar === '1'
   };
 };

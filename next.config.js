@@ -13,7 +13,9 @@ module.exports = {
       { protocol: 'https', hostname: '**.googleusercontent.com', port: '' },
       { protocol: 'https', hostname: '**.superads.ai', port: '' },
       { protocol: 'https', hostname: 'superads-etl-prod.s3-accelerate.amazonaws.com', port: '' },
-      { protocol: 'https', hostname: 's3.us-west-2.amazonaws.com', port: '' }
+      { protocol: 'https', hostname: 's3.us-west-2.amazonaws.com', port: '' },
+      { protocol: 'https', hostname: '**.facebook.com', port: '' },
+      { protocol: 'https', hostname: 'replicate.delivery', port: '' }
     ]
   },
   logging: {
