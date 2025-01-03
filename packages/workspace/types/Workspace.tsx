@@ -12,6 +12,7 @@ export type Workspace = {
   airbyteWorkspaceId: string;
   adsAccount: AdsAccount[];
   timezone: string;
+  toltReferral?: string;
 };
 
 export type WorkspaceWithMembers = Workspace & {

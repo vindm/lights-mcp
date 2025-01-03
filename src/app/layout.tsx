@@ -33,6 +33,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang='en'>
+      <head>
+        <script
+          async
+          src='https://cdn.tolt.io/tolt.js'
+          data-tolt='pk_y2pxRyXFjEecqYhBtCjWpzGS'
+        ></script>
+      </head>
       <body>
         <link rel='apple-touch-icon' sizes='180x180' href='/apple-touch-icon.png' />
         <link rel='icon' type='image/png' sizes='32x32' href='/favicon-32x32.png' />

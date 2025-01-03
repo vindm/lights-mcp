@@ -1,3 +1,5 @@
+declare const tolt_referral: string | undefined;
+
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAnalytics } from '#/packages/analytics';
 import { getWorkspacesQueryKey } from '#/packages/workspace/queries/useWorkspacesQuery';
@@ -5,6 +7,9 @@ import { Workspace } from '#/packages/workspace/types/Workspace';
 import httpClient from '#/src/api/backendHttpClient';
 
 export function createWorkspace(data: Partial<Workspace>): Promise<Workspace> {
+  if (typeof tolt_referral === 'string') {
+    data.toltReferral = tolt_referral;
+  }
   return httpClient.post('/workspace', data);
 }
 

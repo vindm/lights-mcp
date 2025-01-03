@@ -1,3 +1,5 @@
+declare const tolt_referral: string | undefined;
+
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { useAnalytics } from '#/packages/analytics';
@@ -24,6 +26,7 @@ export const useCheckoutMutation = (props: {
 
       return httpClient.post<CheckoutResponse>('/stripe/checkout', {
         workspaceUuid: workspace.id,
+        toltReferral: tolt_referral || workspace.toltReferral,
         successUrl: `${baseDomain}/settings/subscription?payment=${PaymentParams.SUCCESS}`,
         cancelUrl: `${baseDomain}/settings/upgrade?payment=${PaymentParams.CANCEL}`
       });
