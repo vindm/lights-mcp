@@ -1,4 +1,5 @@
 'use client';
+
 import 'aws-amplify/auth/enable-oauth-listener';
 import { getCurrentUser } from '@aws-amplify/auth';
 import { Hub } from 'aws-amplify/utils';

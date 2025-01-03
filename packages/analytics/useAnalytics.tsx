@@ -1,5 +1,8 @@
 'use client';
 
+declare const tolt_referral: string | undefined;
+declare const tolt: any | undefined;
+
 import { EventProperties } from '@segment/analytics-next';
 import { useFlag } from '@unleash/nextjs';
 import { fetchUserAttributes } from 'aws-amplify/auth';
@@ -22,7 +25,6 @@ export const useIdentifyUser = () => {
   return async () => {
     try {
       const userAttributes = await fetchUserAttributes();
-
       await analytics.identifyUser(userAttributes);
     } catch (e) {
       console.error('User identification failed', e);
@@ -40,8 +42,10 @@ export const useTrackUserAuth = () => {
 
       const authData = await resp.json();
       const authEvent = authData.isNewUser ? AuthEvent.SIGNUP : AuthEvent.LOGIN;
-
       await analytics.trackAuth(authEvent, params);
+      if (tolt_referral) {
+        tolt.signup(authData.user.email);
+      }
     } catch (e) {
       console.error('User authentication failed', e);
       throw e;
