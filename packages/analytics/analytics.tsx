@@ -45,12 +45,13 @@ export const AnalyticsProvider = ({ children, writeKey }: Props) => {
       trackExperiment: (experimentName: string, enabled: boolean) =>
         track('experiment.play', { experimentName, enabled }),
 
-      trackAuth: (event: AuthEvent, params: { provider: AuthProvider }) =>
+      trackAuth: (event: AuthEvent, params: { provider: AuthProvider }) => {
         track(event, {
           fbp: cookie.get('_fbp'),
           fbc: cookie.get('_fbc'),
           ...params
-        }),
+        });
+      },
 
       identifyUser: async (userAttributes: FetchUserAttributesOutput) => {
         if (!userAttributes.sub) {
