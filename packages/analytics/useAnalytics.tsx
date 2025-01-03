@@ -43,7 +43,7 @@ export const useTrackUserAuth = () => {
       const authData = await resp.json();
       const authEvent = authData.isNewUser ? AuthEvent.SIGNUP : AuthEvent.LOGIN;
       await analytics.trackAuth(authEvent, params);
-      if (tolt_referral) {
+      if (typeof tolt_referral === 'string') {
         tolt.signup(authData.user.email);
       }
     } catch (e) {
