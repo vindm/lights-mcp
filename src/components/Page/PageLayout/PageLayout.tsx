@@ -164,6 +164,10 @@ export default function PageLayout(props: PageLayoutProps) {
       const id = match[2];
       const parentPath = findParentPath(id, contentItems);
 
+      if (!parentPath.some((key) => !openedFolders[key])) {
+        return;
+      }
+
       const updatedOpenedFolders = {
         ...openedFolders,
         ...parentPath.reduce((acc: Record<string, boolean>, key) => {
@@ -173,12 +177,7 @@ export default function PageLayout(props: PageLayoutProps) {
         }, {})
       };
 
-      const updatedOpenedFoldersString = JSON.stringify(updatedOpenedFolders);
-      const openedFoldersString = JSON.stringify(openedFolders);
-
-      if (updatedOpenedFoldersString !== openedFoldersString) {
-        setOpenedFolders(updatedOpenedFolders);
-      }
+      setOpenedFolders(updatedOpenedFolders);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname, openedFolders]);

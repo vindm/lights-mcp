@@ -6,7 +6,7 @@ export const useGroupedDimensionModelFields = (
   adsAccountIds?: AdsAccount['id'][],
   opts: {
     exclude?: string[];
-    include?: string[];
+    include?: (string | null)[];
     includeDynamic?: boolean;
     includeNonVisible?: boolean;
   } = {}
