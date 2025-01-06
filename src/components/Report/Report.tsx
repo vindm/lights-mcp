@@ -80,7 +80,7 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
 
   const reportVisualizationsComponent = (props?: Partial<ReportVisualizationsProps>) => (
     <ReportVisualizations
-      id={'report'}
+      id={model.id}
       key={model.id}
       model={model}
       loading={loading}

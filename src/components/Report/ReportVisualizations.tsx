@@ -52,7 +52,7 @@ export const ReportVisualizations: React.FC<ReportVisualizationsProps> = (props)
 
   const adBreakdownVisualizationComponent = (props?: Partial<AdBreakdownVisualizationProps>) => (
     <AdBreakdownChart
-      id={`${id}-${normalizeKey(model.modelData.config.breakdown)}`}
+      id={id}
       model={model}
       data={data}
       width={width}
