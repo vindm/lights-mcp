@@ -26,7 +26,7 @@ export const SubscriptionMenuItems = () => {
     );
   }
 
-  if (subscription?.paid && subscription?.subscriptionOwnerIsMe) {
+  if (subscription?.paid) {
     return (
       <MenuItem
         icon={CreditCardIcon}

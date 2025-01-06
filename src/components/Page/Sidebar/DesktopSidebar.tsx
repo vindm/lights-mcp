@@ -7,9 +7,9 @@ export const DesktopSidebar: React.FC<{ from?: string; children?: React.ReactNod
   const { from, children, toggleSidebar } = props;
 
   return (
-    <div className='flex grow flex-col overflow-hidden bg-secondary-100 text-black gap-y-3 [&>div>div>button]:hover:opacity-100'>
+    <div className='flex grow flex-col overflow-hidden bg-secondary-100 text-black gap-y-3 [&>div>div>button]:hover:opacity-100 [&>div>div>button:nth-of-type(2)]:hover:pr-10'>
       <div className={'mx-2.5 mt-4 mb-0.5 space-y-2'}>
-        <WorkspaceDropdown buttonClassName={'pr-5'} toggleSidebar={toggleSidebar} />
+        <WorkspaceDropdown buttonClassName={'pr-5 transition-all'} toggleSidebar={toggleSidebar} />
 
         {from ? <NavBackButton to={from} /> : null}
       </div>
