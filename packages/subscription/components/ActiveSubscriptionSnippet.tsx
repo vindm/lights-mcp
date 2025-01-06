@@ -162,7 +162,7 @@ export const ActiveSubscriptionSnippet = () => {
         </div>
 
         <div className='flex flex-col gap-2 items-center justify-start'>
-          {STRIPE_MANAGE_SUBSCRIPTION_URL ? (
+          {STRIPE_MANAGE_SUBSCRIPTION_URL && subscription.subscriptionOwnerIsMe ? (
             <>
               <NavButton
                 to={STRIPE_MANAGE_SUBSCRIPTION_URL}
