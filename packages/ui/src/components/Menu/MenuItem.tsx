@@ -121,13 +121,12 @@ export const MenuItemButton: React.FC<
         'group relative flex items-center hover:bg-transparent hover:border-transparent outline-none text-sm px-2 transition-none',
         { 'py-4 px-4': size === 'lg' },
         { 'py-1.5': true },
-        {
-          'hover:bg-neutral-100':
-            !selected || selectionMode === 'multiple' || selectionMode === 'group-multiple'
-        },
         selected
-          ? 'font-normal text-gray-900 bg-neutral-100 hover:bg-neutral-50'
+          ? 'font-normal text-gray-900 bg-neutral-100 hover:bg-neutral-100'
           : 'font-normal text-gray-800 hover:text-black hover:bg-neutral-50',
+        !selected || selectionMode === 'multiple' || selectionMode === 'group-multiple'
+          ? 'hover:bg-neutral-100'
+          : '',
         disabled && 'text-gray-400',
         className
       )}
@@ -162,29 +161,26 @@ export const MenuItemLabel: React.FC<MenuItemProps> = (props) => {
 
   return (
     <div className={'flex flex-1 justify-between items-center overflow-x-hidden '}>
-      {typeof item.label === 'string' ? (
-        <span className={'truncate'}>{item.label}</span>
-      ) : (
-        item.label
-      )}
-      {item.extra || item.tooltip ? (
+      <div className='w-full flex justify-start'>
+        {typeof item.label === 'string' ? (
+          <span className={'truncate'}>{item.label}</span>
+        ) : (
+          item.label
+        )}
+
+        {item.extra}
+      </div>
+      {item.tooltip ? (
         <div className={'flex items-center gap-x-2'}>
-          {item.extra}
-          {item.tooltip ? (
-            <>
-              <InformationCircleIcon
-                data-tooltip-id={`menu-item-tooltip-${item.id}`}
-                className={'w-4 h-4 ml-6 text-dark-600 hover:text-dark-950'}
-              />
-              <Tooltip
-                id={`menu-item-tooltip-${item.id}`}
-                place={'right'}
-                positionStrategy={'fixed'}
-              >
-                {item.tooltip}
-              </Tooltip>
-            </>
-          ) : null}
+          <InformationCircleIcon
+            data-tooltip-id={`menu-item-tooltip-${item.id}`}
+            className={
+              'w-4 h-4 ml-6 group-hover:opacity-100 opacity-0 transition-opacity text-dark-600 hover:text-dark-950'
+            }
+          />
+          <Tooltip id={`menu-item-tooltip-${item.id}`} place={'right'} positionStrategy={'fixed'}>
+            {item.tooltip}
+          </Tooltip>
         </div>
       ) : null}
     </div>

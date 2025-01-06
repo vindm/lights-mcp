@@ -7,7 +7,7 @@ import { DimensionForm, DimensionFormProps } from './DimensionForm';
 
 export const EditDimensionForm: React.FC<
   Omit<DimensionFormProps, 'mode' | 'onSubmit'> & {
-    onSuccess?: () => void;
+    onSuccess?: (res: CustomDimension) => void;
   }
 > = (props) => {
   const { onSuccess, ...rest } = props;
@@ -18,7 +18,7 @@ export const EditDimensionForm: React.FC<
     async (form: FieldValues) => {
       const res = await updateCustomBreakdown.mutateAsync(form as CustomDimension);
       analytics.track('customMetric.update');
-      await onSuccess?.();
+      await onSuccess?.(res);
 
       return res;
     },

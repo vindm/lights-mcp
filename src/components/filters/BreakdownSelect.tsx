@@ -1,6 +1,6 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
 import { usePathname } from 'next/navigation';
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { usePlatforms } from '#/packages/ads-account/hooks/usePlatforms';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useDimensionsOptions } from '#/packages/model-field/hooks/useDimensionsOptions';
@@ -21,7 +21,10 @@ import {
   classNames,
   useDropdownMenu
 } from '#/packages/ui';
+import { CustomDimension } from '#/src/types/CustomDimension';
 import { CreateDimensionForm } from '../CustomDimension/CreateDimensionForm';
+import { EditDimensionForm } from '../CustomDimension/EditDimensionForm';
+import { useCustomBreakdownQuery } from '../CustomDimension/useCustomDimensionsQuery';
 
 export const BreakdownSelect = (
   props: Omit<DropdownProps, 'options'> & {
@@ -40,10 +43,26 @@ export const BreakdownSelect = (
   const adsAccountPlatform = adsAccounts?.[0]?.type;
   const platform = adsAccountPlatform && platforms.get(adsAccountPlatform);
 
+  const { data } = useCustomBreakdownQuery();
+  const referenceValueRef = useRef<string | undefined>(undefined);
+  const [editModal, setEditModal] = useState<CustomDimension | null>(null);
+
+  const openEditModal = (fieldPropertyName: string) => {
+    const editModalData = data.find((it) => it.propertyName === fieldPropertyName);
+
+    if (!editModalData) {
+      return;
+    }
+
+    setEditModal(editModalData);
+  };
+
   const dimensionOptions = useDimensionsOptions({
     adsAccounts,
     withAdId,
-    exclude
+    exclude,
+    onChange,
+    openEditModal
   });
 
   const [addModal, setAddModal] = useState(false);
@@ -132,8 +151,21 @@ export const BreakdownSelect = (
         >
           <CreateDimensionForm
             onSuccess={(res) => {
-              onChange?.(res.propertyName);
+              onChange?.(res?.propertyName);
               setAddModal(false);
+            }}
+          />
+        </Modal>
+      )}
+      {editModal && (
+        <Modal show size={'2xl'} onClose={() => setEditModal(null)} title={'Edit custom dimension'}>
+          <EditDimensionForm
+            value={editModal}
+            dimensions={data}
+            referenceValue={referenceValueRef.current}
+            onSuccess={(res) => {
+              onChange?.(res?.propertyName);
+              setEditModal(null);
             }}
           />
         </Modal>
@@ -169,26 +201,28 @@ export const BreakdownSelect = (
           aria-label={'Search dimension'}
           onChange={(e) => onFilterChange(e.target.value)}
           suffix={
-            <Button
-              size={'xs'}
-              color={'primary'}
-              weight={'ghost'}
-              tip={{
-                content: 'Create custom dimensions',
-                positionStrategy: 'fixed',
-                place: 'bottom'
-              }}
-              justify={'between'}
-              onClick={() => {
-                setAddModal(true);
-                onOpenChange(false);
-              }}
-              icon={PlusIcon}
-              disableExtraIconPadding
-              className={
-                'bg-primary-50 hover:bg-primary-800 border-primary-50 hover:border-primary-800 text-dark-950 hover:text-white'
-              }
-            />
+            !isMultiple && (
+              <Button
+                size={'xs'}
+                color={'primary'}
+                weight={'ghost'}
+                tip={{
+                  content: 'Create custom dimensions',
+                  positionStrategy: 'fixed',
+                  place: 'bottom'
+                }}
+                justify={'between'}
+                onClick={() => {
+                  setAddModal(true);
+                  onOpenChange(false);
+                }}
+                icon={PlusIcon}
+                disableExtraIconPadding
+                className={
+                  'bg-primary-50 hover:bg-primary-800 border-primary-50 hover:border-primary-800 text-dark-950 hover:text-white'
+                }
+              />
+            )
           }
         />
         <DropdownMenu
@@ -197,7 +231,6 @@ export const BreakdownSelect = (
           selectedKeys={selectedKeys}
           disabledKeys={disabledKeys}
           hiddenKeys={hiddenKeys}
-          onAction={onChange}
           selectionMode={'single'}
           emptyList={filter ? <MenuSearchEmptyResult /> : 'No dimensions found'}
           MenuSectionHeaderComponent={MenuSectionHeaderComponent}

@@ -1,5 +1,5 @@
 import { ChevronDownIcon, EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
-import { DocumentDuplicateIcon, PencilIcon, TrashIcon } from '@heroicons/react/24/outline';
+import { DocumentDuplicateIcon, PencilSquareIcon, TrashIcon } from '@heroicons/react/24/outline';
 import React, { useState } from 'react';
 import { Button, Dropdown, DropdownMenu, IMenuItem, classNames } from '#/packages/ui';
 import type {
@@ -27,7 +27,7 @@ export const CustomDimensionsListItem: React.FC<{
     onEdit && {
       id: 'edit',
       label: 'Edit',
-      icon: PencilIcon,
+      icon: PencilSquareIcon,
       onClick: () => onEdit()
     },
     onDuplicate && {
@@ -102,8 +102,8 @@ export const CustomDimensionsListItem: React.FC<{
                   'relative z-10 transition hidden sm:flex ',
                   expanded ? '' : 'sm:opacity-0 group-hover:opacity-100'
                 )}
-                icon={PencilIcon}
-                iconProps={{ className: 'w-3 h-3' }}
+                icon={PencilSquareIcon}
+                iconProps={{ className: 'w-4 h-4 -mt-0.5' }}
                 onClick={() => onEdit()}
               >
                 Edit
@@ -114,8 +114,8 @@ export const CustomDimensionsListItem: React.FC<{
                   'relative z-10 transition sm:hidden',
                   expanded ? '' : 'sm:opacity-0 group-hover:opacity-100'
                 )}
-                icon={PencilIcon}
-                iconProps={{ className: 'w-3 h-3' }}
+                icon={PencilSquareIcon}
+                iconProps={{ className: 'w-4 h-4' }}
                 onClick={() => onEdit()}
               />
               <div className={'flex items-center gap-x-2 relative z-10'}>
