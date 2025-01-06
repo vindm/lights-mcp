@@ -57,6 +57,7 @@ export const ContentItemTopBar = (props) => {
               onClick={() => toggleChat((prev) => !prev)}
               className={'hidden sm:flex'}
               icon={SparklesIcon}
+              data-userflow-id={'ask-ai'}
             >
               Ask AI
             </Button>
