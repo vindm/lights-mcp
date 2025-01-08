@@ -3,6 +3,8 @@ import { BaseSteps } from './BaseSteps';
 import { SettingsAndMembersPage } from '../pages/SettingsAndMembersPage';
 import { adDataSources } from '../utils/enum/adDataSources';
 import { buttons } from '../utils/enum/buttons';
+import { loadingSpinnerValues } from '../utils/enum/loadingSpinnerValues';
+import { messages } from '../utils/enum/messages';
 import { Logger } from '../utils/logger';
 
 export class SettingsAndMembersSteps extends BaseSteps {
@@ -17,9 +19,17 @@ export class SettingsAndMembersSteps extends BaseSteps {
   }
 
   // interractions
-  async fillEmailField(userEmail: string) {
-    Logger.log(`Filling email field with '${userEmail}'`);
+  async inviteUserByEmail(userEmail: string) {
+    Logger.log(`Inviting user by email '${userEmail}'`);
+    await BaseSteps.waitForMiliseconds(250);
+    await this.waitUntilLoadingSpinnerIsDisplayed(
+      loadingSpinnerValues.settingsMembersSpinner,
+      false
+    );
+    await this.clickOnUIButton(buttons.InviteMember);
     await this.page.fill(this.settingsAndMembersPage.emailInputField, userEmail);
+    await this.clickOnUIButton(buttons.Invite);
+    await this.checkNotificationIsDisplayedAndCloseIt(messages.InviteSent, false);
   }
 
   async clickOnActionButtonForMember(memberEmail: string) {
