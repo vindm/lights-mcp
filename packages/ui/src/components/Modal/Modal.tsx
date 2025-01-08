@@ -1,4 +1,5 @@
 'use client';
+
 import React from 'react';
 import { ModalBody } from './ModalBody';
 import { ModalCloseButton } from './ModalCloseButton';
@@ -59,6 +60,7 @@ const ModelContent = (
     'show' | 'animate' | 'position' | 'wFull' | 'hFull' | 'isDismissable' | 'onClose'
   > & {
     close: () => void;
+    beforeHeader?: React.ReactNode;
   }
 ) => {
   const {
@@ -82,7 +84,7 @@ const ModelContent = (
     <>
       {title || subtitle || withClose ? (
         <ModalHeader absolute={absoluteHeader} className={headerClassName}>
-          <div className={classNames('flex flex-col gap-y-1')}>
+          <div className={classNames('flex flex-col gap-y-4')}>
             {title ? <ModalHeading>{title}</ModalHeading> : null}
             {subtitle ? <ModalSubHeading>{subtitle}</ModalSubHeading> : null}
           </div>
@@ -103,6 +105,7 @@ const AnnouncementModelContent = (
     'show' | 'animate' | 'position' | 'wFull' | 'hFull' | 'isDismissable' | 'onClose'
   > & {
     close: () => void;
+    beforeHeader?: React.ReactNode;
   }
 ) => {
   const {

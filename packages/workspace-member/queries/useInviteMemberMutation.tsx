@@ -6,7 +6,6 @@ import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace'
 
 export interface InviteMemberRequest {
   email: string;
-  role: string;
 }
 
 export function useInviteMemberMutation(onSuccess?: (m: WorkspaceInvite) => void) {

@@ -162,6 +162,7 @@ export const User = (props: { user: IUserInfo['user'] }) => {
             {name || email || 'placeholder placeholder'}
           </span>
         </Skeleton>
+
         <Skeleton active={isLoading}>
           <span className={'text-xs text-gray-500 truncate max-w-full'}>
             {user?.email || 'placeholder'}

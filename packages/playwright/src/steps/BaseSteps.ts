@@ -38,7 +38,7 @@ export class BaseSteps {
     }
   }
 
-  async checkNotificationIsDisplayedAndCloseIt(notificationText: string) {
+  async checkNotificationIsDisplayedAndCloseIt(notificationText: string, shouldClose = true) {
     Logger.log(`Check if notification with text ${notificationText} is displayed and close it`);
     const notificationLocator = this.page.locator(this.basePage.notificationLocator);
     await notificationLocator.waitFor({
@@ -52,14 +52,16 @@ export class BaseSteps {
       state: 'visible',
       timeout: config.defaultNavigationTimeout
     });
-    const closeNotificationButtonLocator = notificationLocator.locator(
-      this.basePage.closeNotificationButtonLocator
-    );
-    await closeNotificationButtonLocator.click();
-    await notificationLocator.waitFor({
-      state: 'hidden',
-      timeout: config.defaultNavigationTimeout
-    });
+    if (shouldClose) {
+      const closeNotificationButtonLocator = notificationLocator.locator(
+        this.basePage.closeNotificationButtonLocator
+      );
+      await closeNotificationButtonLocator.click();
+      await notificationLocator.waitFor({
+        state: 'hidden',
+        timeout: config.defaultNavigationTimeout
+      });
+    }
   }
 
   async forceClickOnXPATHLocator(stringLocator: string) {
