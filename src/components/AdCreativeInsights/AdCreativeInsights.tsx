@@ -24,7 +24,7 @@ export const AdCreativeInsights: React.FC<{
   }, [expanded]);
 
   return (
-    <div className={'px-6 py-2 space-y-4'} ref={ref}>
+    <div className={'px-6 pb-6 py-2 space-y-4'} ref={ref}>
       <Section title={'Dimensions'}>
         <AdDetails
           ad={ad}

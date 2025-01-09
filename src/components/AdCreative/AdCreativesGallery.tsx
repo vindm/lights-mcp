@@ -54,17 +54,17 @@ export const AdCreativesGallery = (props) => {
   }, [imageHistory]);
 
   const currentAssets: AdCreativeAsset | undefined = useMemo(() => {
-    if (currentHistoryIndex == -1 || !imageHistory[currentHistoryIndex] || !asset) {
+    if (currentHistoryIndex == -1 || !imageHistory[currentHistoryIndex] || !assets?.[0]) {
       return assets;
     }
 
-    return {
-      ...assets,
+    return assets.map((asset) => ({
+      ...asset,
       source:
         currentHistoryIndex >= 0 && imageHistory[currentHistoryIndex]
           ? imageHistory[currentHistoryIndex]
-          : assets?.source
-    };
+          : asset.source
+    }));
   }, [assets, currentHistoryIndex, imageHistory]);
 
   const canUndo = currentHistoryIndex >= 0;
@@ -149,7 +149,7 @@ export const AdCreativesGallery = (props) => {
             >
               {/* Undo/Redo Controls */}
               {imageHistory.length > 0 && (
-                <div className='flex gap-2 justify-center py-2'>
+                <div className='flex gap-2 justify-center py-2 relative z-10'>
                   <Button
                     size='sm'
                     isDisabled={!canUndo}

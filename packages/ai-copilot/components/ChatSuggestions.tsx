@@ -3,6 +3,7 @@ import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import gfm from 'remark-gfm';
 import { mdComponents } from '#/packages/ai-copilot/components/MessageMarkdown';
+import { useCopilotType } from '#/packages/ai-copilot/hooks/useCopilotTypeContext';
 import { useAnalytics } from '#/packages/analytics';
 import { Button, Skeleton, classNames } from '#/packages/ui';
 import { UiSize } from '#/packages/ui/src/types';
@@ -28,6 +29,7 @@ export const ChatSuggestions: React.FC<SuggestionsProps> = ({
   suggestions
 }) => {
   const analytics = useAnalytics();
+  const { isAdCopilot } = useCopilotType();
 
   return (
     <motion.div
@@ -58,7 +60,7 @@ export const ChatSuggestions: React.FC<SuggestionsProps> = ({
               hint={suggestion.command || suggestion.name}
               icon={suggestion.icon}
               className={'max-w-[90%]'}
-              buttonClassName={'min-w-[330px]'}
+              buttonClassName={isAdCopilot ? 'min-w-[285px]' : 'min-w-[330px]'}
               onSelect={(value) => {
                 onSelect(value);
                 analytics.track('ai-copilot.chat.initial-hint.selected', {
