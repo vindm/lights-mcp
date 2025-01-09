@@ -37,54 +37,52 @@ export const TikTokFeed: React.FC<{
         </div>
       )}
 
-      <div className='absolute bottom-0 pb-7 w-full text-white bg-gradient-to-t from-black/70 from-50% to-transparent flex flex-row'>
-        <div className='flex flex-col justify-end'>
-          <div className={'p-3 pb-0 text-xs font-medium'}>
-            <span>{adsAccountName}</span>
+      <div className='absolute bottom-0 pb-7 w-full text-white bg-gradient-to-t from-black/70 from-50% to-transparent flex flex-col gap-4'>
+        <div className='flex flex-row'>
+          <div className='flex flex-col justify-end'>
+            <div className={'p-3 pb-0 text-xs font-medium'}>
+              <span>{adsAccountName}</span>
+            </div>
+            {body ? (
+              <div className={'p-3 pt-2 text-xs'}>
+                <p>{body}</p>
+              </div>
+            ) : isLoading ? (
+              <div className={'flex flex-col px-3 py-4 gap-y-2'}>
+                <Skeleton size={'3xs'} wFull />
+                <Skeleton size={'3xs'} width={'75%'} />
+              </div>
+            ) : null}
+            <Badge className='mx-3 mt-0 text-[10px] bg-slate-50/25 border-none tracking-wide font-medium'>
+              Sponsored
+            </Badge>
           </div>
-          {body ? (
-            <div className={'p-3 pt-2 text-xs'}>
-              <p>{body}</p>
-            </div>
-          ) : isLoading ? (
-            <div className={'flex flex-col px-3 py-4 gap-y-2'}>
-              <Skeleton size={'3xs'} wFull />
-              <Skeleton size={'3xs'} width={'75%'} />
-            </div>
-          ) : null}
-          <Badge className='m-3 mt-0 text-[10px] bg-slate-50/25 border-none tracking-wide font-medium'>
-            Sponsored
-          </Badge>
-          {callToActionType ? (
-            <div className={'px-3 pt-1 text-xs flex justify-between w-full'}>
-              <Button
-                size={'md'}
-                color={'secondary'}
-                target={'_blank'}
-                wFull
-                justify='center'
-                className='bg-pink-500 hover:bg-pink-600 border-none py-3'
-              >
-                Learn more
-              </Button>
-            </div>
-          ) : isLoading ? (
-            <div className={'p-3 flex justify-between w-full'}>
-              <Skeleton size={'3xs'} width={'50%'} />
-              <Skeleton width={'80px'} />
+
+          {likes || comments || shares ? (
+            <div
+              className={
+                'w-20 px-2 text-center items-center text-xs font-medium flex gap-2 flex-col'
+              }
+            >
+              <ReactionIcon indicator={likes} Icon={HeartIcon} />
+              <ReactionIcon indicator={comments} Icon={ChatBubbleOvalLeftEllipsisIcon} />
+              <ReactionIcon indicator={shares} Icon={TikTokShareIconSvg} />
             </div>
           ) : null}
         </div>
 
-        {likes || comments || shares ? (
-          <div
-            className={'w-20 px-2 text-center items-center text-xs font-medium flex gap-2 flex-col'}
+        <div className={'px-3 pt-1 text-xs flex justify-between w-full'}>
+          <Button
+            size={'md'}
+            color={'secondary'}
+            wFull
+            isDisabled
+            justify='center'
+            className='bg-pink-500 hover:bg-pink-600 border-none py-3'
           >
-            <ReactionIcon indicator={likes} Icon={HeartIcon} />
-            <ReactionIcon indicator={comments} Icon={ChatBubbleOvalLeftEllipsisIcon} />
-            <ReactionIcon indicator={shares} Icon={TikTokShareIconSvg} />
-          </div>
-        ) : null}
+            Learn more
+          </Button>
+        </div>
       </div>
     </div>
   );

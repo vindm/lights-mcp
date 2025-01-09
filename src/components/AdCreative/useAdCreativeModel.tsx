@@ -61,7 +61,10 @@ const createAdCreativeModelSpecs = (
       Breakdown.ASSET_TYPE,
       Breakdown.CALL_TO_ACTION_TYPE,
       Breakdown.HEADLINE,
-      Breakdown.COPY
+      Breakdown.COPY,
+      Breakdown.LIKES,
+      Breakdown.COMMENTS,
+      Breakdown.SHARES
     ].map((key) => createBaseColumn(key)) as AdBreakdownSpecsColumn[]
   });
 
