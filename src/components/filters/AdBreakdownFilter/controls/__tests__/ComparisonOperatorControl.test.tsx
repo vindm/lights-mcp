@@ -50,6 +50,9 @@ describe('ComparisonOperatorControl', () => {
         case Breakdown.THUMBNAIL_URL:
         case Breakdown.CREATIVE_ID:
         case Breakdown.AD_ACCOUNT_NAME:
+        case Breakdown.LIKES:
+        case Breakdown.SHARES:
+        case Breakdown.COMMENTS:
           assertOptions(renderFormatMatchers.metric);
           break;
         case Breakdown.AD_ACCOUNT_ID:

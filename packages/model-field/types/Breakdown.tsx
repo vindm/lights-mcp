@@ -23,6 +23,9 @@ export enum Breakdown {
   FACEBOOK_PAGE_NAME = 'facebookPageName',
   ASSET_TYPE = 'assetType',
   PLATFORM = 'platform',
+  LIKES = 'likes',
+  SHARES = 'shares',
+  COMMENTS = 'comments',
 
   DYNAMIC_IMAGE_HASH = 'dynamicImageHash',
   DYNAMIC_VIDEO_ID = 'dynamicVideoId'
