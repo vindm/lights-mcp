@@ -5,7 +5,7 @@ import {
   PresentationChartBarIcon
 } from '@heroicons/react/24/outline';
 import { useMutation } from '@tanstack/react-query';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { uuidv7 } from 'uuidv7';
 import { ISuggestion } from '#/packages/ai-copilot/components/ChatSuggestions';
 import { useAdChats } from '#/packages/ai-copilot/hooks/useAdChats';
@@ -93,10 +93,10 @@ export const useChatMessages = () => {
       ];
     } else if (copilotType === CopilotType.AD) {
       return [
-        { name: 'Analyze ad performance', icon: LightBulbIcon },
-        { name: 'Compare with top performers', icon: BeakerIcon },
-        { name: 'Why is this ad performing well?', icon: PresentationChartBarIcon },
-        { name: 'Why is this ad performing poorly?', icon: ListBulletIcon }
+        { name: 'Analyze performance of the ad', icon: LightBulbIcon },
+        { name: 'Why does the ad perform well?', icon: PresentationChartBarIcon },
+        { name: 'Why does the ad perform poorly?', icon: ListBulletIcon },
+        { name: 'Compare with the top performers', icon: BeakerIcon }
       ];
     }
 
@@ -107,6 +107,18 @@ export const useChatMessages = () => {
   const [isMessageComplete, setIsMessageComplete] = useState(true);
   const [suggestions, setSuggestions] = useState<ISuggestion[]>(getInitialSuggestions());
   const [modelStateHistory, setModelStateHistory] = useState<Map<string, any>>(new Map());
+
+  const sendMessage = (newMessages: typeof messages) => {
+    // If metrics are loading for ad copilot, store the message and wait
+    if (copilotType === CopilotType.AD && ad?.isLoading) {
+      setIsMessageComplete(false);
+      pendingMessageRef.current = newMessages;
+      return;
+    }
+
+    // Otherwise, proceed with the mutation
+    sendMessageMutation.mutate(newMessages);
+  };
 
   const handleSendMessage = () => {
     if (!inputMessage.trim()) return;
@@ -119,7 +131,7 @@ export const useChatMessages = () => {
     ];
     setMessages(newMessages);
     setInputMessage('');
-    sendChatMessage(newMessages);
+    sendMessage(newMessages);
   };
 
   const handleSuggestionSelect = (suggestion: string) => {
@@ -132,7 +144,7 @@ export const useChatMessages = () => {
 
     setMessages(newMessages);
     setInputMessage('');
-    sendChatMessage(newMessages);
+    sendMessage(newMessages);
   };
 
   const {
@@ -317,7 +329,9 @@ export const useChatMessages = () => {
     }
   });
 
-  const { mutate: sendChatMessage } = useMutation({
+  const pendingMessageRef = useRef<typeof messages | null>(null);
+
+  const sendMessageMutation = useMutation({
     onMutate: (newMessages: typeof messages) => {
       setIsMessageComplete(false);
 
@@ -368,8 +382,18 @@ export const useChatMessages = () => {
     onError: (error) => {
       console.error('Error sending message:', error);
       setIsMessageComplete(true);
+      pendingMessageRef.current = null; // Clear pending message on error
     }
   });
+
+  // Add this effect to handle delayed message sending
+  useEffect(() => {
+    if (pendingMessageRef.current && !ad?.isLoading) {
+      const messages = pendingMessageRef.current;
+      pendingMessageRef.current = null;
+      sendMessageMutation.mutate(messages);
+    }
+  }, [ad?.isLoading, sendMessageMutation]);
 
   usePusherChatMessages({
     chatId,
@@ -391,7 +415,7 @@ export const useChatMessages = () => {
     setSuggestions,
     setInputMessage,
     setIsMessageComplete,
-    sendChatMessage,
+    sendChatMessage: sendMessage,
     applyAction: handleActionsApply,
     revertAction: handleActionsRevert,
     canRevert: (messageId: string) => modelStateHistory.has(messageId),

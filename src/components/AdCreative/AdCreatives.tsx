@@ -157,7 +157,7 @@ export const AdCreatives: React.FC<{
         <div className={'relative flex-1'}>
           <div className={'flex sm:absolute inset-0'}>
             <div className={'h-full w-full sm:overflow-y-auto scrollbar'}>
-              <div className={'flex flex-col w-full pb-6 min-h-full'}>
+              <div className={'flex flex-col w-full min-h-full'}>
                 <div className={'flex sm:hidden p-4 pb-0 justify-center'}>
                   <AdCreativeInsightsSwitcher value={view} onChange={setView} />
                 </div>

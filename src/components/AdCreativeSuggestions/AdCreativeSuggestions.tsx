@@ -39,28 +39,29 @@ export const AdCreativeSuggestions: React.FC<{
   const targetAd = useMemo(() => ({ ...adMetrics, ...ad }), [ad, adMetrics]);
 
   useEffect(() => {
-    if (isAdMetricsLoading) {
-      setAd(null);
-    } else {
-      setAd({
-        ...targetAd,
-        id: adId,
-        assetUrl: asset?.source,
-        imageUrl:
-          asset?.type === AdCreativeAssetType.IMAGE
-            ? asset?.source
-            : targetAd?.largeThumbnailUrl || ad?.thumbnailUrl
-      });
-    }
-  }, [targetAd, adId, setAd, isAdMetricsLoading, asset?.source, asset?.type, ad?.thumbnailUrl]);
+    setAd({
+      ...targetAd,
+      id: adId,
+      isLoading: isAdMetricsLoading || isLoading || !adId,
+      assetUrl: asset?.source,
+      imageUrl:
+        asset?.type === AdCreativeAssetType.IMAGE
+          ? asset?.source
+          : targetAd?.largeThumbnailUrl || ad?.thumbnailUrl
+    });
+  }, [
+    targetAd,
+    adId,
+    setAd,
+    isLoading,
+    isAdMetricsLoading,
+    asset?.source,
+    asset?.type,
+    ad?.thumbnailUrl
+  ]);
 
   return (
-    <div
-      className={classNames(
-        'flex flex-col flex-1 h-full',
-        isLoading || isAdMetricsLoading || !adId ? 'opacity-50 pointer-events-none' : ''
-      )}
-    >
+    <div className={classNames('flex flex-col flex-1 h-full')}>
       <CopilotTypeProvider copilotType={CopilotType.AD}>
         <ChatWithDataWidget />
       </CopilotTypeProvider>

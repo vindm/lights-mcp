@@ -64,7 +64,7 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
   const adIdRef = useRef(adId);
   useEffect(() => {
     // When a new ad is selected, start a new chat
-    if (adId && adIdRef.current !== adId) {
+    if (adId && adIdRef.current !== adId && adIdRef.current !== undefined) {
       startNewChat();
     }
     adIdRef.current = adId;
@@ -122,7 +122,7 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
         </SidebarHeader>
 
         <ChatHeader
-          className={'px-3 pr-4 mt-4 mb-2'}
+          className={'px-4 pr-4 mt-4 mb-2'}
           reportId={reportId}
           adId={adId}
           selectedChatId={chatId}
