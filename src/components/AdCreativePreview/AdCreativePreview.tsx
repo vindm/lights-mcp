@@ -8,6 +8,7 @@ import type { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
 import { AdCreativeFormatSelector } from './AdCreativeFormatSelector';
 import { Creative } from './formats/Creative';
 import { FacebookFeed } from './formats/FacebookFeed';
+import { LinkedInFeed } from './formats/LinkedInFeed';
 import { TikTokFeed } from './formats/TikTokFeed';
 
 interface AdCreativeProps {
@@ -28,7 +29,7 @@ const AdCreativePreviewComponents = {
   [Platform.META]: FacebookFeed,
   [Platform.TIKTOK]: TikTokFeed,
   TIKTOK: TikTokFeed,
-  [Platform.LINKEDIN]: undefined,
+  [Platform.LINKEDIN]: LinkedInFeed,
   [Platform.YOUTUBE]: undefined,
   [Platform.ALL]: undefined,
   [AdCreativeFormat.CREATIVE]: Creative
