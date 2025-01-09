@@ -33,6 +33,11 @@ export class ReportsPage extends BasePage {
   public createBoardGlobally = '[data-testid="create-board-global"]';
   public modalLabelName = '[data-testid="label"]';
   public untitledBoardLocator = '[aria-label="Untitled board"]';
+  public contentItemActionsMenuButtonLocator = '[data-testid="content-item-actions-menu"]';
+
+  public renameContentItemLocator = '[data-testid="rename-content-item"]';
+  public duplicateContentItemLocator = '[data-testid="duplicate-content-item"]';
+  public deleteContentItemLocator = '[data-testid="delete-content-item"]';
 
   // dynamic locators
 

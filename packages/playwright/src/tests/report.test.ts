@@ -30,8 +30,10 @@ import { screenshotsPath } from '../utils/enum/screenshotsPath';
 import { Logger } from '../utils/logger';
 
 const specName = 'Reports Tests';
-const UserShouldBeAbleToCreatePublishAndDeleteReport =
-  'User should be able to create, publish and delete report';
+const UserShouldBeAbleToCreateReportUsingMainPlusButtonPublishAndDeleteIt =
+  'User should be able to create a report using main plus button, publish and delete it';
+const UserShouldBeAbleToCreateReportUsingMainPlusButtonAndDuplicateIt =
+  'User should be able to create a report using main plus button and duplicate it';
 const UserShouldNotBeAbleToAccessUnpublishedReport =
   'User should not be able to access unpublished report';
 const UserShouldBeAbleToCreateUntitledReportAndChangeAdAccount =
@@ -59,7 +61,6 @@ test.describe(`${specName}`, () => {
       
       \n================================================================`);
     Logger.log(`Starting test file: ${specName}`);
-    reportsTestUser = await BaseSteps.createUser('reportsTestUser');
     boardsArray = [];
     customDimensionsArray = [];
   });
@@ -72,6 +73,7 @@ test.describe(`${specName}`, () => {
     reportsPage = new ReportsPage(page);
     customDimensionsSteps = new CustomDimensionsSteps(page);
     settingsAndMembersSteps = new SettingsAndMembersSteps(page);
+    reportsTestUser = await BaseSteps.createUser('reportsTestUser');
     await page.goto(config.previewURL);
     isTestingUrl = await loginSteps.checkIfTestingUrl();
     await loginSteps.fillLoginForm(reportsTestUser.userEmail, reportsTestUser.userPassword);
@@ -108,13 +110,15 @@ test.describe(`${specName}`, () => {
     Logger.clearLogs();
   });
 
-  test(`${UserShouldBeAbleToCreatePublishAndDeleteReport}`, async () => {
-    Logger.log(`Start test: ${UserShouldBeAbleToCreatePublishAndDeleteReport}`);
+  test(`${UserShouldBeAbleToCreateReportUsingMainPlusButtonPublishAndDeleteIt}`, async () => {
+    Logger.log(
+      `Start test: ${UserShouldBeAbleToCreateReportUsingMainPlusButtonPublishAndDeleteIt}`
+    );
     await reportsSteps.createBoard(reportsTestUser.boardName, reportsTestUser.boardDescription);
     await reportsSteps.itemShouldBeDisplayedInTable(reportsTestUser.boardName);
     await reportsSteps.UIElementShouldBeDisplayed(messages.NoReportsInside);
     await reportsSteps.UIElementShouldBeDisplayed(messages.ThereNothingYet);
-    await reportsSteps.createReportInBoard(
+    await reportsSteps.createReportInBoardUsingMainPlusButton(
       reportsTestUser.boardName,
       reportsTestUser.reportName,
       reportsTestUser.reportDescription
@@ -140,7 +144,36 @@ test.describe(`${specName}`, () => {
     await reportsSteps.checkNotificationIsDisplayedAndCloseIt(
       `Board ${reportsTestUser.boardName} deleted`
     );
-    Logger.log(`End test: ${UserShouldBeAbleToCreatePublishAndDeleteReport}`);
+    Logger.log(`End test: ${UserShouldBeAbleToCreateReportUsingMainPlusButtonPublishAndDeleteIt}`);
+  });
+
+  test(`${UserShouldBeAbleToCreateReportUsingMainPlusButtonAndDuplicateIt}`, async () => {
+    Logger.log(`Start test: ${UserShouldBeAbleToCreateReportUsingMainPlusButtonAndDuplicateIt}`);
+    await reportsSteps.createBoard(
+      reportsTestUser.boardName,
+      reportsTestUser.boardDescription,
+      boardsArray
+    );
+    await reportsSteps.itemShouldBeDisplayedInTable(reportsTestUser.boardName);
+    await reportsSteps.UIElementShouldBeDisplayed(messages.NoReportsInside);
+    await reportsSteps.UIElementShouldBeDisplayed(messages.ThereNothingYet);
+    await reportsSteps.createReportInBoardUsingMainPlusButton(
+      reportsTestUser.boardName,
+      reportsTestUser.reportName,
+      reportsTestUser.reportDescription
+    );
+    await reportsSteps.checkIfReportIsDisplayedInTable(reportsTestUser.reportName);
+    await reportsSteps.duplicateReportInBoardFromSidebar(
+      reportsTestUser.boardName,
+      reportsTestUser.reportName
+    );
+    await reportsSteps.checkIfReportIsDisplayedInTable(`${reportsTestUser.reportName} (1)`);
+    await reportsSteps.duplicateReportInBoardFromMainActionButton(
+      reportsTestUser.boardName,
+      `${reportsTestUser.reportName} (1)`
+    );
+    await reportsSteps.checkIfReportIsDisplayedInTable(`${reportsTestUser.reportName} (2)`);
+    Logger.log(`End test: ${UserShouldBeAbleToCreateReportUsingMainPlusButtonAndDuplicateIt}`);
   });
 
   test(`${UserShouldNotBeAbleToAccessUnpublishedReport}`, async () => {

@@ -46,7 +46,6 @@ test.describe(`${specName}`, () => {
       \n================================================================`);
     Logger.log(`Starting test file: ${specName}`);
     await BaseSteps.waitForMiliseconds(20000);
-    boardsTestUser = await BaseSteps.createUser('boardsTestUser');
     boardsArray = [];
     customDimensionsArray = [];
   });
@@ -59,6 +58,7 @@ test.describe(`${specName}`, () => {
     customDimensionsSteps = new CustomDimensionsSteps(page);
     settingsAndMembersSteps = new SettingsAndMembersSteps(page);
     const devToolsLogger = createDevToolsLogger(page);
+    boardsTestUser = await BaseSteps.createUser('boardsTestUser');
     devToolsLogs = devToolsLogger.getDevToolLogs();
     await page.goto(config.previewURL);
     isTestingUrl = await loginSteps.checkIfTestingUrl();
@@ -268,7 +268,7 @@ test.describe(`${specName}`, () => {
       fisrtSubboard.boardName,
       fisrtSubboard.boardDesc
     );
-    await reportsSteps.itemShouldBeDisplayedInTable(fisrtSubboard.boardName);
+    await reportsSteps.checkIfBoardIsDisplayedInTable(fisrtSubboard.boardName);
     await reportsSteps.UIElementShouldBeDisplayed(messages.NoReportsInside);
     await reportsSteps.UIElementShouldBeDisplayed(messages.ThereNothingYet);
     await BaseSteps.waitForMiliseconds(300);
@@ -277,7 +277,7 @@ test.describe(`${specName}`, () => {
       secondSubboard.boardName,
       secondSubboard.boardDesc
     );
-    await reportsSteps.itemShouldBeDisplayedInTable(secondSubboard.boardName);
+    await reportsSteps.checkIfBoardIsDisplayedInTable(secondSubboard.boardName);
     await reportsSteps.UIElementShouldBeDisplayed(messages.NoReportsInside);
     await reportsSteps.UIElementShouldBeDisplayed(messages.ThereNothingYet);
 
