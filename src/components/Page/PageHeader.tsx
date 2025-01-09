@@ -40,7 +40,7 @@ export const PageHeader: React.FC<{
             props.className
           )}
         >
-          <div className='flex items-center'>
+          <div className='flex items-center w-full'>
             {!props.breadcrumbs
               ? hiddenSidebar &&
                 !props.disableToggleSidebar && (
