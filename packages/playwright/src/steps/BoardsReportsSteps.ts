@@ -152,7 +152,6 @@ export class ReportsSteps extends BaseSteps {
 
   async createReportInBoard(boardName: string, reportName: string, reportDescription: string) {
     Logger.log(`Create report with name "${reportName}" and description '${reportDescription}'`);
-
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     const boardInTable = this.page.locator(
       await this.reportsPage.getReport_Board_InTableLocatorByName(boardName)
@@ -175,6 +174,80 @@ export class ReportsSteps extends BaseSteps {
       reportDescription
     );
     await BaseSteps.waitForMiliseconds(300);
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
+  }
+
+  async createReportInBoardUsingMainPlusButton(
+    boardName: string,
+    reportName: string,
+    reportDescription: string
+  ) {
+    Logger.log(`Create report with name "${reportName}" and description '${reportDescription}'`);
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
+    const boardInTable = this.page.locator(
+      await this.reportsPage.getReport_Board_InTableLocatorByName(boardName)
+    );
+    await boardInTable.hover();
+    await boardInTable.click();
+    await this.clickOnUIButton(buttons.CreateReport);
+    await BaseSteps.waitForMiliseconds(2500);
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
+    await BaseSteps.waitForMiliseconds(1500);
+    await this.page.fill(this.reportsPage.report_report_NameInputFieldLocator, reportName);
+    await BaseSteps.waitForMiliseconds(300);
+    await this.page.fill(
+      this.reportsPage.report_board_DescriptionInputFieldLocator,
+      reportDescription
+    );
+    await BaseSteps.waitForMiliseconds(300);
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
+  }
+
+  async duplicateReportInBoardFromSidebar(boardName: string, reportName: string) {
+    Logger.log(`Duplicate report "${reportName}" from board '${boardName}'`);
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
+    const boardInTable = this.page.locator(
+      await this.reportsPage.getReport_Board_InTableLocatorByName(boardName)
+    );
+    await boardInTable.hover();
+    await boardInTable.click();
+    await BaseSteps.waitForMiliseconds(300);
+    const reportInBoard = this.page.locator(
+      await this.reportsPage.getReport_Board_InTableLocatorByName(reportName)
+    );
+    await reportInBoard.hover();
+    await reportInBoard.click();
+    await BaseSteps.waitForMiliseconds(300);
+    const actionButtonForItemInTable = reportInBoard.locator(
+      this.reportsPage.boardActionButtonLocator
+    );
+    await actionButtonForItemInTable.hover();
+    await actionButtonForItemInTable.click({ force: true });
+    await BaseSteps.waitForMiliseconds(1000);
+    await this.page.click(this.reportsPage.duplicateContentItemLocator);
+    await BaseSteps.waitForMiliseconds(2000);
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
+  }
+
+  async duplicateReportInBoardFromMainActionButton(boardName: string, reportName: string) {
+    Logger.log(`Duplicate report "${reportName}" from board '${boardName}'`);
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
+    const boardInTable = this.page.locator(
+      await this.reportsPage.getReport_Board_InTableLocatorByName(boardName)
+    );
+    await boardInTable.hover();
+    await boardInTable.click();
+    await BaseSteps.waitForMiliseconds(300);
+    const reportInBoard = this.page.locator(
+      await this.reportsPage.getReport_Board_InTableLocatorByName(reportName)
+    );
+    await reportInBoard.hover();
+    await reportInBoard.click();
+    await BaseSteps.waitForMiliseconds(1000);
+    await this.page.click(this.reportsPage.contentItemActionsMenuButtonLocator, { force: true });
+    await BaseSteps.waitForMiliseconds(300);
+    await this.page.click(this.reportsPage.duplicateContentItemLocator);
+    await BaseSteps.waitForMiliseconds(2000);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
   }
 
@@ -225,7 +298,7 @@ export class ReportsSteps extends BaseSteps {
     await BaseSteps.waitForMiliseconds(1000);
     await actionButtonForItemInTable.click();
     await BaseSteps.waitForMiliseconds(1000);
-    await this.clickOnUIButton(buttons.Delete);
+    await this.page.click(this.reportsPage.deleteContentItemLocator);
     await BaseSteps.waitForMiliseconds(1000);
     await this.clickOnUIButton(buttons.Delete);
     await BaseSteps.waitForMiliseconds(1000);

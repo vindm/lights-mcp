@@ -46,6 +46,9 @@ export const ActionsMenu: React.FC<{
         }
       }}
       controlled
+      buttonProps={{
+        'data-testid': 'content-item-actions-menu'
+      }}
     >
       <DropdownMenu
         selectedKeys={[]}
