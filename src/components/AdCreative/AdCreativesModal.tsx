@@ -28,6 +28,7 @@ export const AdCreativesModal: React.FC<{
           <AdBreakdownTitle
             data={adBreakdownData}
             breakDownField={modelFieldsMap?.get(modelData.config.breakdown)}
+            adsAccounts={model.adsAccounts}
           />
         ) : null
       }
