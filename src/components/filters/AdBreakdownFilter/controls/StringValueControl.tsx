@@ -1,5 +1,8 @@
 import React, { forwardRef, useCallback, useMemo, useState } from 'react';
+import { PLATFORM_DECL } from '#/packages/ads-account/constants/Platform';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
+import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
 import {
   Select,
   SelectProps,
@@ -9,6 +12,7 @@ import {
   objectHash,
   useDebouncedAsync
 } from '#/packages/ui';
+import { useWorkspaceAdsAccount } from '#/packages/workspace/hooks/useWorkspaceAdsAccount';
 import { createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
 import { compileRequestParams } from '#/src/hooks/AdBreakdownModel/utils/compileRequestParams';
 import { useAdBreakdownResultInfiniteScroll } from '#/src/hooks/useAdBreakdownResultInfiniteScroll';
@@ -19,7 +23,6 @@ import {
   AdBreakdownSpecsColumn,
   AdBreakdownSpecsFilter
 } from '#/src/types/AdBreakdownModel';
-import { Breakdown } from '#/src/types/Breakdown';
 import { ChartType } from '#/src/types/ChartType';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { LOGICAL_OPERATOR, STRING_COMPARISON } from '../enums';
@@ -53,7 +56,6 @@ export const AutoCompleteStringValueControl: React.FC<
   } = props;
 
   const [filterAsync, setFilterAsync] = useState<AdBreakdownSpecsFilter>();
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   const debounceFilterOnChange = useDebouncedAsync(
     useCallback(
@@ -111,19 +113,36 @@ export const AutoCompleteStringValueControl: React.FC<
   const { data, isLoading, isFetching, fetchNextPage } = useAdBreakdownResultInfiniteScroll({
     queryKey,
     requestData,
-    isPublic: publicMode,
-    enabled: isDropdownOpen
+    isPublic: publicMode
   });
 
   const isMultiple = operator === STRING_COMPARISON.IN;
+  const adsAccounts = useWorkspaceAdsAccount(adsAccountIds);
 
   const options = useMemo(() => {
     return (
       data?.pages
         .map((group) =>
           group.queryResult.result.map((item) => {
+            let icon;
+
+            if (propertyName === Breakdown.AD_ACCOUNT_ID) {
+              icon =
+                PLATFORM_DECL[
+                  adsAccounts?.find((acc) => acc.adsAccountId === item[propertyName]).type
+                ]?.element;
+            } else if (propertyName === Breakdown.PLATFORM) {
+              icon = PLATFORM_DECL[item[propertyName]]?.element;
+            }
+
             return {
-              label: item[propertyName],
+              label: normalizeBreakdownTitle({
+                propertyName,
+                data: item,
+                adsAccounts,
+                title: item[propertyName]
+              }),
+              icon,
               value: item[propertyName],
               tooltip: item[propertyName]
             };
@@ -131,7 +150,7 @@ export const AutoCompleteStringValueControl: React.FC<
         )
         .flat() || []
     );
-  }, [data, propertyName]);
+  }, [data, propertyName, adsAccounts]);
 
   return (
     <Select
@@ -145,7 +164,6 @@ export const AutoCompleteStringValueControl: React.FC<
       options={options}
       placeholder={'Select value'}
       onOpenChange={(open) => {
-        setIsDropdownOpen(open);
         onOpenChange?.(open);
       }}
       onChange={!isMultiple ? onChange : undefined}

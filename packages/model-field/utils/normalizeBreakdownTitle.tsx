@@ -9,16 +9,20 @@ export const normalizeBreakdownTitle = (props: {
   title?: any;
   adsAccounts?: AdsAccount[];
 }) => {
-  const { propertyName, data, title = data[propertyName] } = props;
+  const { propertyName, data, title, adsAccounts } = props;
 
   if ([Breakdown.AD_ACCOUNT_NAME, Breakdown.AD_ACCOUNT_ID].includes(propertyName)) {
-    return data?.accountName || title;
+    return (
+      data?.accountName ||
+      adsAccounts?.find((item) => item.adsAccountId === data[Breakdown.AD_ACCOUNT_ID])
+        ?.adsAccountName
+    );
   }
 
   if ([Breakdown.PLATFORM].includes(propertyName)) {
     const platform = data[Breakdown.PLATFORM] as Platform;
-    return PLATFORM_DECL[platform]?.name || title;
+    return PLATFORM_DECL[platform]?.name || title || data[propertyName];
   }
 
-  return title;
+  return title || data[propertyName];
 };
