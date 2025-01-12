@@ -188,7 +188,7 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
       {visibleItems.map((item, i) =>
         item === MenuSeparatorPlaceholder ? (
           <MenuSeparator key={i} />
-        ) : item.onClick || item.to ? (
+        ) : item.onClick || item.to || item.href ? (
           <MenuButtonItem
             size={size}
             key={item.id}
