@@ -17,25 +17,50 @@ export const AdAccountListItem: React.FC<{
   adAccount?: AdsAccount;
   importResult?: AdsAccount['importResult'];
 }> = (props) => {
-  const { adAccount } = props;
+  const { adAccount, importResult } = props;
   const triggerJob = useTriggerAdAccountsJobMutation();
   const platformOptions = usePlatformOptions();
   const platform = platformOptions.find((it) => it.value == adAccount?.type);
 
   const isAdmin = useFlag('superads.is-admin');
 
-  const dropdown = [
-    isAdmin
-      ? {
-          id: 'sync',
-          label: 'Sync now',
-          disabled: triggerJob.isSuccess || triggerJob.isPending,
-          onClick: () => {
-            adAccount && triggerJob.mutate(adAccount);
-          }
+  const dropdown = isAdmin
+    ? [
+        {
+          items: [
+            {
+              id: 'sync',
+              label: 'Sync now',
+              disabled: triggerJob.isSuccess || triggerJob.isPending,
+              onClick: () => {
+                adAccount && triggerJob.mutate(adAccount);
+              }
+            }
+          ]
+        },
+        {
+          header: 'Temporal',
+          items: [
+            adAccount?.id
+              ? {
+                  id: 'temporal-workflow',
+                  label: 'data-sync',
+                  href: `https://cloud.temporal.io/namespaces/superads-production.kz9wy/workflows?query=\`WorkflowId\`+STARTS_WITH+"data-sync-${adAccount?.id}"`,
+                  target: '_blank'
+                }
+              : null,
+            importResult?.workflowId
+              ? {
+                  id: 'temporal-full-workflow',
+                  label: 'full-data-sync',
+                  href: `https://cloud.temporal.io/namespaces/superads-production.kz9wy/workflows?query=\`WorkflowId\`+STARTS_WITH+"${importResult?.workflowId}"`,
+                  target: '_blank'
+                }
+              : null
+          ].filter(Boolean)
         }
-      : null
-  ].filter(Boolean);
+      ]
+    : [];
 
   const icon = getIcon({
     icon: platform?.element || platform?.imgSrc,
@@ -95,7 +120,7 @@ export const AdAccountListItemContent: React.FC<{
               buttonProps={{ noBorder: true, className: 'sm:hidden' }}
               icon={EllipsisHorizontalIcon}
             >
-              <DropdownMenu items={dropdown} />
+              <DropdownMenu groups={dropdown} />
             </Dropdown>
           </Skeleton>
         ) : null}
@@ -132,7 +157,7 @@ export const AdAccountListItemContent: React.FC<{
             buttonProps={{ noBorder: true, className: 'hidden sm:block ml-auto mr-0' }}
             icon={EllipsisHorizontalIcon}
           >
-            <DropdownMenu items={dropdown} />
+            <DropdownMenu groups={dropdown} />
           </Dropdown>
         ) : null}
       </div>

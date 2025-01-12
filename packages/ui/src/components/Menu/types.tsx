@@ -20,6 +20,7 @@ export interface IMenuItem {
   onClick?: (e: React.SyntheticEvent) => void;
   onPress?: (e: React.SyntheticEvent) => void;
   to?: string;
+  href?: string;
 }
 
 export type MenuItems = (IMenuItem | typeof MenuSeparatorPlaceholder)[];
