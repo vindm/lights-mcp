@@ -11,7 +11,7 @@ const VIEWS_DECL = {
     label: 'Insights'
   },
   [AdCreativeInsightType.SUGGESTIONS]: {
-    label: 'AI Copilot',
+    label: 'Ask AI',
     Icon: SparklesIcon
   }
 };
