@@ -12,12 +12,17 @@ export const initConfig = (
   const { modelFieldsMap } = context || {};
   const config = value.config || (value.config = {} as AdBreakdownSpecs['config']);
 
-  config.breakdown =
-    ((!modelFieldsMap || modelFieldsMap.has(config.breakdown)) && config.breakdown) ||
-    (Array.from(modelFieldsMap || []) as [Breakdown, ModelField][]).find(
+  if (modelFieldsMap && !modelFieldsMap.has(config.breakdown)) {
+    const firstVisibleDimension = (Array.from(modelFieldsMap) as [Breakdown, ModelField][]).find(
       ([propertyName, field]) => field.fieldType === ModelFieldType.DIMENSION && field.visible
-    )?.[0] ||
-    Breakdown.AD_NAME;
+    );
+
+    if (firstVisibleDimension) {
+      config.breakdown = firstVisibleDimension[0];
+    } else {
+      config.breakdown = Breakdown.AD_NAME;
+    }
+  }
 
   config.selectedRows = config.selectedRows && config.selectedRows?.filter(Boolean);
   config.selectedVisualization = config.selectedVisualization || (value ? ChartType.GALLERY : null);
