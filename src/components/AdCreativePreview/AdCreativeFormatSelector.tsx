@@ -34,6 +34,7 @@ export const AdCreativeFormatSelector: React.FC<{
   return (
     <Select
       color={'white'}
+      weight={'ghost'}
       value={format}
       options={options}
       onChange={(format) => {

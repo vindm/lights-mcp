@@ -1,4 +1,5 @@
 'use client';
+import { ShareIcon } from '@heroicons/react/24/outline';
 import {
   ArrowUturnLeftIcon,
   ArrowUturnRightIcon,
@@ -6,20 +7,31 @@ import {
   ChevronRightIcon
 } from '@heroicons/react/24/solid';
 import React, { useEffect, useMemo, useState } from 'react';
+import { toast } from 'react-toastify';
+import { Platform } from '#/packages/ads-account/constants/Platform';
 import { useChatWithDataContext } from '#/packages/ai-copilot/hooks/useChatWithDataContext';
-import { Button, classNames } from '#/packages/ui';
+import { Button, Skeleton, classNames } from '#/packages/ui';
+import { copyToClipboard } from '#/packages/ui/src/hooks/useCopyToClipboard/useCopyToClipboard';
 import waves2Svg from '#/src/assets/illustrations/waves2.svg';
-import { AdCreativePreview } from '#/src/components/AdCreativePreview/AdCreativePreview';
+import { useGeneratePublicAdPreviewMutation } from '#/src/components/AdCreative/useAdPreviewCreateMutation';
+import { AdCreativeFormatSelector } from '#/src/components/AdCreativePreview/AdCreativeFormatSelector';
+import {
+  AdCreativeFormat,
+  AdCreativePreview,
+  AdCreativePreviewComponents
+} from '#/src/components/AdCreativePreview/AdCreativePreview';
 import { AdCreativeAsset, AdCreativeAssetType } from '#/src/types/AdCreative';
 
 export const AdCreativesGallery = (props) => {
   const {
+    id,
     ads,
     idAttr,
     isAdsLoading = false,
     adId,
     setAdId,
     platform,
+    adsAccountId,
     adsAccountName,
     assets,
     isAssetLoading = false,
@@ -88,126 +100,177 @@ export const AdCreativesGallery = (props) => {
     }
   };
 
+  const [format, setFormat] = useState<Platform | AdCreativeFormat>(
+    AdCreativePreviewComponents[platform] ? platform : AdCreativeFormat.CREATIVE
+  );
+
+  const { mutate, isPending } = useGeneratePublicAdPreviewMutation({
+    onSuccess: (response) => {
+      copyToClipboard(`${window.location.origin}/ads/${response.value}`);
+      toast.success('Link copied!');
+    },
+    onError: (error) => {
+      console.error(error);
+      toast.error('Something went wrong');
+    }
+  });
+
   return (
-    <div
-      className={classNames(
-        'flex sm:flex-1 bg-gray-100 relative justify-center sm:overflow-y-auto overflow-x-hidden scrollbar',
-        props.className
-      )}
-    >
-      {/* Previous Ad Button */}
+    <div className={classNames('flex flex-col sm:flex-1 bg-gray-100 relative', props.className)}>
       <div
         className={
-          'sticky z-10 left-0.5 top-0 bottom-0 w-0 sm:h-full min-w-8 flex items-center justify-center'
+          'flex w-full justify-center sm:overflow-y-auto overflow-x-hidden scrollbar relative'
         }
-        style={{ width: `calc(50% - 210px)` }}
       >
-        <Button
-          size={'lg'}
-          color={'neutral'}
-          weight={'ghost'}
-          className={classNames('-translate-y-2.5 p-2', prevAd && setAdId ? '' : 'hidden')}
-          noBorder
-          icon={ChevronLeftIcon}
-          isDisabled={!prevAd}
-          onClick={() => {
-            setIsTransition(true);
-            setAdId?.(prevAd?.adId);
-            setAdChatState((prevState) => ({
-              ...prevState,
-              adgen_urls: [],
-              selected_adgen_url_index: -1
-            }));
-          }}
-        />
-      </div>
-
-      {/* Main Content */}
-      <div className={'h-full flex-1'} style={{ maxWidth: `calc(100% - 64px)` }}>
+        {/* Previous Ad Button */}
         <div
-          className={classNames(
-            `absolute inset-0 bg-secondary-50 opacity-50`,
-            (isMediaLoading || isAdsLoading) && 'animate-pulse'
-          )}
-          style={{
-            WebkitMaskImage: `url(${waves2Svg.src})`,
-            maskImage: `url(${waves2Svg.src})`,
-            WebkitMaskSize: 'cover',
-            maskSize: 'cover',
-            WebkitMaskPosition: 'center',
-            maskPosition: 'center',
-            WebkitMaskRepeat: 'repeat-y',
-            maskRepeat: 'repeat-y'
-          }}
-        />
-        <div className={'h-full sm:min-h-[720px]'}>
-          <div className={'flex flex-1 min-h-full max-w-full justify-center items-center'}>
-            <div
-              className={
-                'flex flex-col flex-1 w-full max-h-full justify-center items-center gap-x-6 rounded-b-lg'
-              }
-            >
-              {/* Undo/Redo Controls */}
-              {imageHistory.length > 0 && (
-                <div className='flex gap-2 justify-center py-2 relative z-10'>
-                  <Button
-                    size='sm'
-                    isDisabled={!canUndo}
-                    color='default'
-                    onClick={handleUndo}
-                    icon={ArrowUturnLeftIcon}
-                  />
-                  <Button
-                    size='sm'
-                    color='default'
-                    isDisabled={!canRedo}
-                    onClick={handleRedo}
-                    icon={ArrowUturnRightIcon}
-                  />
-                </div>
-              )}
-              <AdCreativePreview
-                ad={ad}
-                assets={currentAssets}
-                platform={platform}
-                adsAccountName={adsAccountName}
-                isError={isAssetError}
-                isLoading={isAssetLoading || isAdsLoading || isTransition}
-                isMediaLoading={isMediaLoading}
-                setIsMediaLoading={setIsMediaLoading}
-                hideFormatSelector={hideFormatSelector}
-              />
+          className={
+            'sticky z-10 left-0.5 top-0 bottom-0 w-0 sm:h-full min-w-8 flex items-center justify-center'
+          }
+          style={{ width: `calc(50% - 210px)` }}
+        >
+          <Button
+            size={'lg'}
+            color={'neutral'}
+            weight={'ghost'}
+            className={classNames('-translate-y-2.5 p-2', prevAd && setAdId ? '' : 'hidden')}
+            noBorder
+            icon={ChevronLeftIcon}
+            isDisabled={!prevAd}
+            onClick={() => {
+              setIsTransition(true);
+              setAdId?.(prevAd?.adId);
+              setAdChatState((prevState) => ({
+                ...prevState,
+                adgen_urls: [],
+                selected_adgen_url_index: -1
+              }));
+            }}
+          />
+        </div>
+
+        {/* Main Content */}
+        <div className={'h-full flex-1'} style={{ maxWidth: `calc(100% - 64px)` }}>
+          <div
+            className={classNames(
+              `absolute inset-0 bg-secondary-50 opacity-50`,
+              (isMediaLoading || isAdsLoading) && 'animate-pulse'
+            )}
+            style={{
+              WebkitMaskImage: `url(${waves2Svg.src})`,
+              maskImage: `url(${waves2Svg.src})`,
+              WebkitMaskSize: 'cover',
+              maskSize: 'cover',
+              WebkitMaskPosition: 'center',
+              maskPosition: 'center',
+              WebkitMaskRepeat: 'repeat-y',
+              maskRepeat: 'repeat-y'
+            }}
+          />
+          <div className={'flex h-full sm:min-h-[600px]'}>
+            <div className={'flex flex-1 min-h-full max-w-full justify-center items-center'}>
+              <div
+                className={
+                  'flex flex-col flex-1 w-full max-h-full justify-center items-center gap-x-6 rounded-b-lg'
+                }
+              >
+                {/* Undo/Redo Controls */}
+                {imageHistory.length > 0 && (
+                  <div className='flex gap-2 justify-center py-2 relative z-10'>
+                    <Button
+                      size='sm'
+                      isDisabled={!canUndo}
+                      color='default'
+                      onClick={handleUndo}
+                      icon={ArrowUturnLeftIcon}
+                    />
+                    <Button
+                      size='sm'
+                      color='default'
+                      isDisabled={!canRedo}
+                      onClick={handleRedo}
+                      icon={ArrowUturnRightIcon}
+                    />
+                  </div>
+                )}
+                <AdCreativePreview
+                  ad={ad}
+                  assets={currentAssets}
+                  platform={platform}
+                  format={format}
+                  setFormat={setFormat}
+                  adsAccountName={adsAccountName}
+                  isError={isAssetError}
+                  isLoading={isAssetLoading || isAdsLoading || isTransition}
+                  isMediaLoading={isMediaLoading}
+                  setIsMediaLoading={setIsMediaLoading}
+                  hideFormatSelector={hideFormatSelector}
+                />
+              </div>
             </div>
           </div>
         </div>
+
+        {/* Next Ad Button */}
+        <div
+          className={
+            'sticky z-10 right-0.5 top-0 bottom-0 w-0 sm:h-full min-w-8 flex items-center justify-center'
+          }
+          style={{ width: `calc(50% - 210px)` }}
+        >
+          <Button
+            size={'lg'}
+            color={'neutral'}
+            weight={'ghost'}
+            className={classNames('-translate-y-2.5 p-2', nextAd && setAdId ? '' : 'hidden')}
+            noBorder
+            icon={ChevronRightIcon}
+            isDisabled={!nextAd}
+            onClick={() => {
+              setIsTransition(true);
+              setAdId(nextAd?.adId);
+              setAdChatState((prevState) => ({
+                ...prevState,
+                adgen_urls: [],
+                selected_adgen_url_index: -1
+              }));
+            }}
+          />
+        </div>
       </div>
 
-      {/* Next Ad Button */}
-      <div
-        className={
-          'sticky z-10 right-0.5 top-0 bottom-0 w-0 sm:h-full min-w-8 flex items-center justify-center'
-        }
-        style={{ width: `calc(50% - 210px)` }}
-      >
-        <Button
-          size={'lg'}
-          color={'neutral'}
-          weight={'ghost'}
-          className={classNames('-translate-y-2.5 p-2', nextAd && setAdId ? '' : 'hidden')}
-          noBorder
-          icon={ChevronRightIcon}
-          isDisabled={!nextAd}
-          onClick={() => {
-            setIsTransition(true);
-            setAdId(nextAd?.adId);
-            setAdChatState((prevState) => ({
-              ...prevState,
-              adgen_urls: [],
-              selected_adgen_url_index: -1
-            }));
-          }}
-        />
-      </div>
+      {hideFormatSelector ? null : (
+        <div className={'flex flex-col shrink-0 truncate sticky bottom-0'}>
+          <div className={'flex gap-x-2 w-full bg-gray-100 py-3 px-6 justify-between border-t'}>
+            {AdCreativePreviewComponents[platform] ? (
+              <Skeleton active={isAssetLoading || isAdsLoading || isTransition}>
+                <AdCreativeFormatSelector
+                  format={format}
+                  setFormat={setFormat}
+                  platform={platform}
+                />
+              </Skeleton>
+            ) : null}
+            <Skeleton active={isAssetLoading || isAdsLoading || isTransition}>
+              <Button
+                icon={ShareIcon}
+                color={'white'}
+                weight='ghost'
+                isLoading={isPending}
+                onClick={() => {
+                  if (!adsAccountId || !adId) {
+                    return;
+                  }
+
+                  mutate({ contentItemId: id, accountId: adsAccountId, adId });
+                }}
+              >
+                Share ad
+              </Button>
+            </Skeleton>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

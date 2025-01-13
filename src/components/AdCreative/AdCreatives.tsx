@@ -77,17 +77,6 @@ export const AdCreatives: React.FC<{
     videoId
   });
 
-  const { mutate, isPending } = useGeneratePublicAdPreviewMutation({
-    onSuccess: (response) => {
-      copyToClipboard(`${window.location.origin}/ads/${response.value}`);
-      toast.success('Link copied!');
-    },
-    onError: (error) => {
-      console.error(error);
-      toast.error('Something went wrong');
-    }
-  });
-
   useEffect(() => {
     if (!adId && firstAdId) {
       setAdId(firstAdId);
@@ -115,23 +104,6 @@ export const AdCreatives: React.FC<{
         />
 
         <div className={'max-sm:hidden flex gap-4'}>
-          <Skeleton active={!adId || !ads?.length || isAdsLoading}>
-            <Button
-              icon={ShareIcon}
-              color={'primary'}
-              isLoading={isPending}
-              onClick={() => {
-                if (!adsAccountId || !adId) {
-                  return;
-                }
-
-                mutate({ contentItemId: id, accountId: adsAccountId, adId });
-              }}
-            >
-              Share ad
-            </Button>
-          </Skeleton>
-
           <AdCreativeInsightsSwitcher value={view} onChange={setView} />
         </div>
       </div>
@@ -142,11 +114,13 @@ export const AdCreatives: React.FC<{
         }
       >
         <AdCreativesGallery
+          id={id}
           idAttr={idAttr}
           adId={adId}
           ads={ads}
           assets={assets}
           platform={platform}
+          adsAccountId={adsAccountId}
           adsAccountName={adsAccountName}
           isAssetLoading={isAssetLoading}
           isAssetError={isAssetError}
