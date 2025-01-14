@@ -13,6 +13,10 @@ jest.mock('lodash/debounce', () =>
   })
 );
 jest.mock('../../useLocalStorage');
+jest.mock('../../../../../analytics', () => ({
+  ...jest.requireActual('../../../../../analytics'),
+  useAnalytics: jest.fn()
+}));
 
 const mockEvent = {
   clientX: 100,
