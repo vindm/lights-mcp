@@ -1,32 +1,56 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useFlag } from '@unleash/nextjs';
 import { v4 as uuid } from 'uuid';
 import { useAnalytics } from '#/packages/analytics';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
+import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
+import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
 import httpClient from '#/src/api/backendHttpClient';
 import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
 import { getContentItemQueryKey } from './useContentItemQuery';
 import { getContentItemsQueryKey } from './useContentItemsQuery';
 import { useUpdateContentItemsChildren } from './useUpdateContentItemsChildren';
+import { useContentItemsActionsContext } from '../components/ContentItemActionsProvider';
 
 export function useDuplicateContentItemMutation({
-  onCreated
+  onCreated,
+  onReject
 }: {
   onCreated: (data: ContentItem) => void;
+  onReject?: () => void;
 }) {
   const analytics = useAnalytics();
+  const { subscription } = useSubscription();
+  const { paywallTrigger } = useContentItemsActionsContext();
   const { mutate: updateChildrens } = useUpdateContentItemsChildren();
   const { contentItems, contentItemsMap } = useContentItems({});
   const queryClient = useQueryClient();
   const workspaceId = useSessionWorkspaceId() || '';
 
+  const withContentItemLimit = useFlag('superads.content-item.limit');
+
   return useMutation({
     mutationFn: async (id: string) => {
+      if (withContentItemLimit && !subscription?.flags.contentItemsCreation) {
+        paywallTrigger(PAYWALL_TYPE.CONTENT_ITEMS_LIMIT);
+        analytics.track('upgrade.paywall', {
+          currentSubscription: subscription?.type,
+          paywallType: PAYWALL_TYPE.CONTENT_ITEMS_LIMIT + '-duplicate'
+        });
+        onReject?.();
+        return;
+      }
+
       return await httpClient
         .post(`/content-item/${id}/duplicate`, {})
         .then((data) => ({ ...data, originId: id }));
     },
     onMutate: async (id: string) => {
+      if (withContentItemLimit && !subscription?.flags.contentItemsCreation) {
+        return;
+      }
+
       await queryClient.cancelQueries({ queryKey: getContentItemsQueryKey(workspaceId) });
 
       const tempId = uuid();

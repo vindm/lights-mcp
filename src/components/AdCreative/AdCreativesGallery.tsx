@@ -10,6 +10,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { toast } from 'react-toastify';
 import { Platform } from '#/packages/ads-account/constants/Platform';
 import { useChatWithDataContext } from '#/packages/ai-copilot/hooks/useChatWithDataContext';
+import { useAnalytics } from '#/packages/analytics';
 import { Button, Skeleton, classNames } from '#/packages/ui';
 import { copyToClipboard } from '#/packages/ui/src/hooks/useCopyToClipboard/useCopyToClipboard';
 import waves2Svg from '#/src/assets/illustrations/waves2.svg';
@@ -38,6 +39,8 @@ export const AdCreativesGallery = (props) => {
     isAssetError = false,
     hideFormatSelector = false
   } = props;
+
+  const analytics = useAnalytics();
 
   const [isMediaLoading, setIsMediaLoading] = useState<boolean>(true);
   const [isTransition, setIsTransition] = useState<boolean>(true);
@@ -108,6 +111,7 @@ export const AdCreativesGallery = (props) => {
     onSuccess: (response) => {
       copyToClipboard(`${window.location.origin}/ads/${response.value}`);
       toast.success('Link copied!');
+      analytics.track('ad-asset.share');
     },
     onError: (error) => {
       console.error(error);

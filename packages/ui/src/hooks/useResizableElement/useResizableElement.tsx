@@ -10,6 +10,7 @@ import React, {
   useRef,
   useState
 } from 'react';
+import { useAnalytics } from '#/packages/analytics';
 import { useLocalStorage } from '../useLocalStorage';
 import { getElemOffset } from './utils/getElemOffset';
 import { getPointerShift } from './utils/getPointerShift';
@@ -57,7 +58,7 @@ export const useResizableElement = (props: UseResizableElementProps) => {
 
     isDynamicPosition
   } = props;
-
+  const analytics = useAnalytics();
   const [storageValue, setStorageValue] = useLocalStorage<number | null>(storageKey || '', null, {
     generation
   });
@@ -205,6 +206,7 @@ export const useResizableElement = (props: UseResizableElementProps) => {
   const [hiddenSidebar, setHiddenSidebar] = useLocalStorage<string | null>('hiddenSidebar', '0');
 
   const toggleSidebar = () => {
+    analytics.track(hiddenSidebar === '0' ? 'sidebar.hide' : 'sidebar.open');
     setHiddenSidebar(hiddenSidebar === '0' ? '1' : '0');
   };
 
