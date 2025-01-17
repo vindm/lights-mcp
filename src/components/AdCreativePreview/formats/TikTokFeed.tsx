@@ -16,14 +16,15 @@ const ReactionIcon: React.FC<{ indicator?: number; Icon: any }> = ({ indicator, 
 
 export const TikTokFeed: React.FC<{
   ad?: AdCreative;
-  asset?: AdCreativeAsset;
+  assets?: AdCreativeAsset[];
   width: number;
   isLoading?: boolean;
   onLoad: () => void;
   adsAccountName: AdsAccount['adsAccountName'];
 }> = (props) => {
-  const { ad, asset, width, isLoading, onLoad, adsAccountName } = props;
+  const { ad, assets, width, isLoading, onLoad, adsAccountName } = props;
   const { body, callToActionType, likes, comments, shares } = (ad || {}) as AdCreative;
+  const asset = assets?.[0];
 
   return (
     <div className={'w-full overflow-hidden rounded-lg shadow-xl bg-white relative'}>
