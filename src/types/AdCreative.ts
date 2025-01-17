@@ -23,6 +23,11 @@ export type AdCreative = {
 };
 
 export enum AdCreativeAssetType {
+  TEXT = 'TEXT',
+  DOCUMENT = 'DOCUMENT',
+  EVENT = 'EVENT',
+  FOLLOW = 'FOLLOW',
+  SPOTLIGHT = 'SPOTLIGHT',
   IMAGE = 'IMAGE',
   DYNAMIC_IMAGE = 'DYNAMIC_IMAGE',
   VIDEO = 'VIDEO',

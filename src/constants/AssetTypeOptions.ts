@@ -1,4 +1,6 @@
+import { DocumentTextIcon, UserPlusIcon } from '@heroicons/react/16/solid';
 import {
+  CalendarIcon,
   ChartBarIcon,
   ChatBubbleBottomCenterIcon,
   NewspaperIcon,
@@ -13,8 +15,14 @@ import { AdCreativeAssetType } from '#/src/types/AdCreative';
 
 export const AssetTypeOptions: Record<AdCreativeAssetType, { label: string; icon: React.FC<any> }> =
   {
+    [AdCreativeAssetType.TEXT]: { label: 'Text', icon: NewspaperIcon },
+    [AdCreativeAssetType.DOCUMENT]: { label: 'Document', icon: DocumentTextIcon },
+    [AdCreativeAssetType.EVENT]: { label: 'Event', icon: CalendarIcon },
+    [AdCreativeAssetType.FOLLOW]: { label: 'Follow', icon: UserPlusIcon },
+    [AdCreativeAssetType.SPOTLIGHT]: { label: 'Spotlight', icon: PhotoIcon },
     [AdCreativeAssetType.IMAGE]: { label: 'Image', icon: PhotoIcon },
-    [AdCreativeAssetType.DYNAMIC_IMAGE]: { label: 'Image', icon: VideoCameraIcon },
+    [AdCreativeAssetType.DYNAMIC_IMAGE]: { label: 'Image', icon: PhotoIcon },
+    [AdCreativeAssetType.DYNAMIC_CREATIVE]: { label: 'Image', icon: PhotoIcon },
     [AdCreativeAssetType.VIDEO]: { label: 'Video', icon: VideoCameraIcon },
     [AdCreativeAssetType.DYNAMIC_VIDEO]: { label: 'Video', icon: VideoCameraIcon },
     [AdCreativeAssetType.CAROUSEL]: { label: 'Carousel', icon: ViewColumnsIcon },
