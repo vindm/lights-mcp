@@ -8,14 +8,15 @@ import { AdCreativeMedia } from '../AdCreativeMedia';
 
 export const LinkedInFeed: React.FC<{
   ad?: AdCreative;
-  asset?: AdCreativeAsset;
+  assets?: AdCreativeAsset[];
   width: number;
   isLoading?: boolean;
   onLoad: () => void;
   adsAccountName: AdsAccount['adsAccountName'];
 }> = (props) => {
-  const { ad, asset, width, isLoading, onLoad, adsAccountName } = props;
+  const { ad, assets, width, isLoading, onLoad, adsAccountName } = props;
   const { likes = 0, comments = 0, shares = 0 } = (ad || {}) as AdCreative;
+  const asset = assets?.[0];
 
   return (
     <div key={asset?.id} className={'w-full overflow-hidden rounded-lg shadow-xl bg-white'}>

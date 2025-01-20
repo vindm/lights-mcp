@@ -3,7 +3,6 @@ import { Breakdown } from '#/packages/model-field/types/Breakdown';
 export type AdCreative = {
   adId: Breakdown.AD_ID;
   adName: Breakdown.AD_NAME;
-  landingPage: Breakdown.LANDING_PAGE;
   assetType: AdCreativeAssetType;
   body: string;
   title: string;
@@ -11,12 +10,16 @@ export type AdCreative = {
   ctaUrl?: string;
   thumbnailUrl: string;
   largeThumbnailUrl?: string;
+  [Breakdown.LANDING_PAGE]: string;
   [Breakdown.CREATIVE_ID]: string;
 
   comments?: number;
   shares?: number;
   likes?: number;
   callToActionType?: 'LEARN_MORE';
+
+  [Breakdown.FACEBOOK_PAGE_NAME]?: string;
+  [Breakdown.FACEBOOK_PAGE_ID]?: string;
 };
 
 export enum AdCreativeAssetType {

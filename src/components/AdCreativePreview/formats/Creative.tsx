@@ -3,12 +3,13 @@ import type { AdCreativeAsset } from '#/src/types/AdCreative';
 import { AdCreativeMedia } from '../AdCreativeMedia';
 
 export const Creative: React.FC<{
-  asset?: AdCreativeAsset;
+  assets?: AdCreativeAsset[];
   width: number;
   isLoading?: boolean;
   onLoad: () => void;
 }> = (props) => {
-  const { asset, width, isLoading, onLoad } = props;
+  const { assets, width, isLoading, onLoad } = props;
+  const asset = assets?.[0];
 
   return (
     <div className={'w-full overflow-hidden rounded-lg shadow-xl bg-white'}>
