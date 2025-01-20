@@ -1,6 +1,6 @@
 E2E Test:
   stage: e2e_test
-  image: mcr.microsoft.com/playwright:v1.48.1-jammy
+  image: mcr.microsoft.com/playwright:v1.49.1-jammy
   needs:
     - deploy_preview
   retry: 2

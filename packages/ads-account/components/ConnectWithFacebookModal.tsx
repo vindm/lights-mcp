@@ -8,11 +8,13 @@ import {
 import { Platform } from '#/packages/ads-account/constants/Platform';
 import type { AdAccountCredentials } from '#/packages/ads-account/hooks/useAdAccountConnect';
 import { WorkspaceAdAccountRequest } from '#/packages/workspace/types/WorkspaceAdAccountRequest';
+import { AdsAccount } from '../types/AdsAccount';
 
 export type ConnectMetaAdAccountRequest = Omit<WorkspaceAdAccountRequest, 'type' | 'accessToken'>;
 
 interface ConnectWithFacebookModalProps extends Omit<ConnectAdAccountsModalProps, 'title'> {
   adCreds: AdAccountCredentials;
+  connectedAccounts?: AdsAccount[];
 }
 
 function fetchAdAccounts(): Promise<ConnectMetaAdAccountRequest[]> {
@@ -65,22 +67,29 @@ function fetchAdAccounts(): Promise<ConnectMetaAdAccountRequest[]> {
 }
 
 export function ConnectWithFacebookModal(props: ConnectWithFacebookModalProps) {
-  const { adCreds, ...rest } = props;
+  const { adCreds, connectedAccounts, ...rest } = props;
 
   const { isLoading, data } = useQuery<ConnectMetaAdAccountRequest[]>({
-    queryKey: ['fetchFacebookPages', props.adCreds.accessToken],
+    queryKey: ['fetchFacebookPages', adCreds?.accessToken],
     queryFn: fetchAdAccounts
   });
 
   const adAccounts = useMemo<WorkspaceAdAccountRequest[]>(() => {
     return (
-      data?.map((account) => ({
-        ...account,
-        type: Platform.META,
-        accessToken: props.adCreds.accessToken
-      })) || []
+      data
+        ?.map((account) => ({
+          ...account,
+          type: Platform.META,
+          accessToken: adCreds?.accessToken
+        }))
+        .filter(
+          (account) =>
+            !connectedAccounts?.some(
+              (connectedAccount) => connectedAccount.adsAccountId === account.accountId
+            )
+        ) || []
     );
-  }, [data, props.adCreds]);
+  }, [data, connectedAccounts, adCreds]);
 
   return (
     <ConnectAdAccountsModal

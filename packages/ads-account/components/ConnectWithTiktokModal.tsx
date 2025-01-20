@@ -8,11 +8,13 @@ import {
 import { Platform } from '#/packages/ads-account/constants/Platform';
 import type { AdAccountCredentials } from '#/packages/ads-account/hooks/useAdAccountConnect';
 import { WorkspaceAdAccountRequest } from '#/packages/workspace/types/WorkspaceAdAccountRequest';
+import { AdsAccount } from '../types/AdsAccount';
 
 export type ConnectTiktokAdAccountRequest = Omit<WorkspaceAdAccountRequest, 'type' | 'accessToken'>;
 
 interface ConnectWithTiktokModalProps extends Omit<ConnectAdAccountsModalProps, 'title'> {
   adCreds: AdAccountCredentials;
+  connectedAccounts?: AdsAccount[];
 }
 
 async function fetchTiktokAdAccounts(
@@ -57,7 +59,7 @@ async function fetchTiktokAdAccounts(
 }
 
 export function ConnectWithTiktokModal(props: ConnectWithTiktokModalProps) {
-  const { adCreds, ...rest } = props;
+  const { adCreds, connectedAccounts, ...rest } = props;
 
   const { isLoading, data } = useQuery<ConnectTiktokAdAccountRequest[]>({
     queryKey: ['fetchTiktokAccounts', adCreds.accessToken],
@@ -66,13 +68,20 @@ export function ConnectWithTiktokModal(props: ConnectWithTiktokModalProps) {
 
   const adAccounts = useMemo<WorkspaceAdAccountRequest[]>(() => {
     return (
-      data?.map((account) => ({
-        ...account,
-        accessToken: adCreds.accessToken,
-        type: Platform.TIKTOK
-      })) || []
+      data
+        ?.map((account) => ({
+          ...account,
+          accessToken: adCreds.accessToken,
+          type: Platform.TIKTOK
+        }))
+        .filter(
+          (account) =>
+            !connectedAccounts?.some(
+              (connectedAccount) => connectedAccount.adsAccountId === account.accountId
+            )
+        ) || []
     );
-  }, [data, adCreds]);
+  }, [data, adCreds, connectedAccounts]);
 
   return (
     <ConnectAdAccountsModal
