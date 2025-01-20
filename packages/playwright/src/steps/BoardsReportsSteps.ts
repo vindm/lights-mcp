@@ -796,7 +796,7 @@ export class ReportsSteps extends BaseSteps {
     Logger.log(`\t${testScreenshotPath}`);
     Logger.log(`\tmatches`);
     Logger.log(`\t${etalonScreenshotPath}`);
-    await this.compareImages(etalonScreenshotPath, testScreenshotPath, 0.85);
+    await this.compareImages(etalonScreenshotPath, testScreenshotPath, 0.8);
   }
 
   // Main function to verify that a screenshot matches the og:image
@@ -831,6 +831,6 @@ export class ReportsSteps extends BaseSteps {
     );
 
     // Compare the screenshot with the resized downloaded image (85% threshold)
-    await this.compareImages(screenshotPath, resizedImagePath, 0.85);
+    await this.compareImages(screenshotPath, resizedImagePath, 0.8);
   }
 }

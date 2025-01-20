@@ -8,6 +8,7 @@ import {
 import { Platform } from '#/packages/ads-account/constants/Platform';
 import type { AdAccountCredentials } from '#/packages/ads-account/hooks/useAdAccountConnect';
 import { WorkspaceAdAccountRequest } from '#/packages/workspace/types/WorkspaceAdAccountRequest';
+import { AdsAccount } from '../types/AdsAccount';
 
 export type ConnectLinkedinAdAccountRequest = Omit<
   WorkspaceAdAccountRequest,
@@ -16,6 +17,7 @@ export type ConnectLinkedinAdAccountRequest = Omit<
 
 interface ConnectWithLinkedinModalProps extends Omit<ConnectAdAccountsModalProps, 'title'> {
   adCreds: AdAccountCredentials;
+  connectedAccounts?: AdsAccount[];
 }
 
 async function fetchAdAccounts(accessToken: string): Promise<ConnectLinkedinAdAccountRequest[]> {
@@ -45,7 +47,7 @@ async function fetchAdAccounts(accessToken: string): Promise<ConnectLinkedinAdAc
 }
 
 export function ConnectWithLinkedinModal(props: ConnectWithLinkedinModalProps) {
-  const { adCreds, reconnect, ...rest } = props;
+  const { adCreds, connectedAccounts, reconnect, ...rest } = props;
 
   const { isLoading, data } = useQuery<ConnectLinkedinAdAccountRequest[]>({
     queryKey: ['fetchLinkedinAccounts', adCreds.accessToken],
@@ -54,14 +56,21 @@ export function ConnectWithLinkedinModal(props: ConnectWithLinkedinModalProps) {
 
   const adAccounts = useMemo<WorkspaceAdAccountRequest[]>(() => {
     return (
-      data?.map((account) => ({
-        ...account,
-        accessToken: adCreds.accessToken,
-        refreshToken: adCreds.refreshToken,
-        type: Platform.LINKEDIN
-      })) || []
+      data
+        ?.map((account) => ({
+          ...account,
+          accessToken: adCreds.accessToken,
+          refreshToken: adCreds.refreshToken,
+          type: Platform.LINKEDIN
+        }))
+        .filter(
+          (account) =>
+            !connectedAccounts?.some(
+              (connectedAccount) => connectedAccount.adsAccountId === account.accountId
+            )
+        ) || []
     );
-  }, [data, adCreds]);
+  }, [data, adCreds, connectedAccounts]);
 
   const handleReconnect = async () => {
     // Revoking the token is needed to not auto-connect to the previously connected account.

@@ -22,10 +22,10 @@ export default defineConfig({
   globalTeardown: 'src/utils/globalTeardown.ts',
   projects: [
     {
-      name: 'Chrome',
+      name: 'chromium',
       use: {
-        ...devices['Desktop Chrome'],
-        channel: 'chrome'
+        ...devices['Desktop chromium'],
+        channel: 'chromium'
       }
     }
     // {

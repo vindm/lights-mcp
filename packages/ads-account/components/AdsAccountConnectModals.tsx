@@ -55,6 +55,7 @@ export const AdsAccountConnectModals: React.FC<AdModalProps> = ({
           adCreds={adCredsMap[Platform.META] ?? {}}
           reconnect={() => connect(Platform.META)}
           submit={handleSubmit}
+          connectedAccounts={connectedAccounts}
         />
       )}
 
@@ -65,6 +66,7 @@ export const AdsAccountConnectModals: React.FC<AdModalProps> = ({
           adCreds={adCredsMap[Platform.LINKEDIN] ?? {}}
           reconnect={() => connect(Platform.LINKEDIN)}
           submit={handleSubmit}
+          connectedAccounts={connectedAccounts}
         />
       )}
 
@@ -75,6 +77,7 @@ export const AdsAccountConnectModals: React.FC<AdModalProps> = ({
           adCreds={adCredsMap[Platform.TIKTOK] ?? {}}
           reconnect={() => connect(Platform.TIKTOK)}
           submit={handleSubmit}
+          connectedAccounts={connectedAccounts}
         />
       )}
     </>
