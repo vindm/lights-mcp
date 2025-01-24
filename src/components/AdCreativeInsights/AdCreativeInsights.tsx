@@ -32,9 +32,10 @@ export const AdCreativeInsights: React.FC<{
           asset={asset}
           id={model.id}
           modelConfig={model.modelData.config}
-          disabled={disabled}
+          disabled={Boolean(disabled)}
           expanded={expanded}
           setExpanded={setExpanded}
+          exclude={['creativeAge']}
         />
       </Section>
       <Section title={'Metrics'}>
@@ -44,6 +45,12 @@ export const AdCreativeInsights: React.FC<{
           disabled={disabled}
           expanded={expanded}
           setExpanded={setExpanded}
+          exclude={[
+            'headlineClicks',
+            'headlineClicksRate',
+            'costPerHeadlineClick',
+            'headlineImpressions'
+          ]}
         />
       </Section>
     </div>

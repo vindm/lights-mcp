@@ -28,14 +28,17 @@ export const AdMetrics: React.FC<{
   disabled?: boolean;
   expanded;
   setExpanded;
+  exclude;
 }> = (props) => {
-  const { ad, model, disabled, expanded, setExpanded } = props;
+  const { ad, model, disabled, expanded, setExpanded, exclude } = props;
 
   const { modelData } = model;
   const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(
     modelData.config.adsAccountIds
   );
-  const measurementsByGroups = useGroupedMeasurementModelFields(modelData.config.adsAccountIds);
+  const measurementsByGroups = useGroupedMeasurementModelFields(modelData.config.adsAccountIds, {
+    exclude
+  });
 
   const sortMap = useMemo(
     () => new Map(modelFields?.map((field, i) => [field.propertyName, i])),
