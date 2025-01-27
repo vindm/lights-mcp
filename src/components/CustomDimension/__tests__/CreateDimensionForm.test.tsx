@@ -484,4 +484,64 @@ describe('CreateDimensionForm', () => {
 
     await waitFor(() => expect(mockTrack).toHaveBeenCalledWith('customMetric.create'));
   });
+
+  it('should call the onSubmit and onSuccess functions when the user submits the form withou filters - Extract dimension values', async () => {
+    const { user } = render(<CreateDimensionForm dimensions={[]} onSuccess={mockOnSuccess} />);
+
+    await act(async () => {
+      await user.type(screen.getByLabelText(nameLabelText), 'Test');
+    });
+
+    await act(async () => {
+      await user.type(screen.getByLabelText(descriptionLabelText), 'Test description');
+    });
+
+    await act(async () => {
+      await user.click(
+        screen.getByRole(defineDimensionValuesRole[0], defineDimensionValuesRole[1])
+      );
+    });
+
+    await act(async () => {
+      await user.click(screen.getByRole('menuitemradio', { name: /extract dimension values/i }));
+    });
+
+    await act(async () => {
+      await user.type(
+        screen.getByRole('textbox', { name: 'expressions.0.expression' }),
+        "SPLIT_PART(#adName,'-',4)"
+      );
+    });
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /create dimension/i })).not.toBeDisabled();
+    });
+
+    await act(async () => {
+      await user.click(
+        screen.getByRole(createDimensionButtonRole[0], createDimensionButtonRole[1])
+      );
+    });
+
+    await waitFor(() => {
+      expect(mockCreateCustomBreakdown).toHaveBeenCalledWith({
+        breakdownType: 'EXTRACT_EXPRESSION',
+        description: 'Test description',
+        expressions: [
+          {
+            expression: "SPLIT_PART(#adName,'-',4)",
+            rule: {
+              adAccountIds: ['76f447be-fa93-499e-adfe-7d7760fe708a'],
+              operator: 'AND'
+            }
+          }
+        ],
+        name: 'Test'
+      });
+    });
+
+    await waitFor(() => expect(mockOnSuccess).toHaveBeenCalled());
+
+    await waitFor(() => expect(mockTrack).toHaveBeenCalledWith('customMetric.create'));
+  });
 });
