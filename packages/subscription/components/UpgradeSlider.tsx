@@ -88,7 +88,7 @@ export const UpgradeSlider: React.FC = () => {
         </Skeleton>
       </div>
 
-      {sum ? <UpgradeSliderButton sum={sum} isLoading={isLoading} /> : null}
+      {sum !== undefined ? <UpgradeSliderButton sum={sum} isLoading={isLoading} /> : null}
     </div>
   );
 };
