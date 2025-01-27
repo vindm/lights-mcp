@@ -1,4 +1,5 @@
 'use client';
+import { ExclamationTriangleIcon } from '@heroicons/react/24/outline';
 import { useSearchParams } from 'next/navigation';
 import React from 'react';
 import { AuthLoading } from '#/packages/authentication/components/AuthLoading';
@@ -9,6 +10,7 @@ import type {
   ContentItem,
   ContentItemByPublicKey
 } from '#/packages/content-item/types/ContentItem';
+import { EmptyScreen } from '#/src/components/Page/EmptyScreen';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { PageMain } from '#/src/components/Page/PageLayout/PageMain';
 import { Report, ReportProps } from '#/src/components/Report/Report';
@@ -34,9 +36,13 @@ export const PublicReport = (props: { params: { key: ContentItem['publicKey'] } 
   if (isError || error) {
     return (
       <div className='mx-auto max-w-7xl sm:px-6 lg:px-8 mt-10'>
-        <h1 className='text-2xl font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none'>
-          Report not found
-        </h1>
+        <EmptyScreen
+          title={'Report not found'}
+          subtitle={`Looks like this report doesn't exist or is no longer available.`}
+          Icon={ExclamationTriangleIcon}
+          buttonLabel={'Back to Home'}
+          buttonProps={{ to: '/' }}
+        />
       </div>
     );
   }

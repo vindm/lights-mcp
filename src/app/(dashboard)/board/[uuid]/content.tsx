@@ -1,4 +1,5 @@
 'use client';
+import { ExclamationTriangleIcon } from '@heroicons/react/24/outline';
 import React from 'react';
 import { ContentItemBreadcrumbs } from '#/packages/content-item/components/ContentItemBreadcrumbs';
 import { ContentItemDescriptionInput } from '#/packages/content-item/components/ContentItemDescriptionInput';
@@ -8,6 +9,7 @@ import { useContentItemQuery } from '#/packages/content-item/queries/useContentI
 import { Skeleton } from '#/packages/ui';
 import { BoardEmpty } from '#/src/app/(dashboard)/board/[uuid]/BoardEmpty';
 import { Collection } from '#/src/components/Collection/Collection';
+import { EmptyScreen } from '#/src/components/Page/EmptyScreen';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 
 type PageProps = {
@@ -21,6 +23,18 @@ export function DashboardCollection(props: PageProps) {
 
   const { data: contentItem, isLoading } = useContentItemQuery(uuid);
   const updatedAt = contentItem?.updatedAt ? Number(`${contentItem?.updatedAt}000`) : null;
+
+  if (!isLoading && !contentItem) {
+    return (
+      <EmptyScreen
+        title={'Board not found'}
+        subtitle={`Looks like this board doesn't exist or is no longer available.`}
+        Icon={ExclamationTriangleIcon}
+        buttonLabel={'Back to Home'}
+        buttonProps={{ to: '/' }}
+      />
+    );
+  }
 
   return (
     <div className='relative' data-updated-at={updatedAt}>

@@ -1,5 +1,6 @@
 'use client';
 
+import { ExclamationTriangleIcon } from '@heroicons/react/24/outline';
 import React, { useCallback, useContext, useEffect } from 'react';
 import { useAnalytics } from '#/packages/analytics';
 import { ContentItemBreadcrumbs } from '#/packages/content-item/components/ContentItemBreadcrumbs';
@@ -10,8 +11,8 @@ import { useUpdateContentItemSpecsMutation } from '#/packages/content-item/queri
 import { useContentItemQuery } from '#/packages/content-item/queries/useContentItemQuery';
 import type { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { Skeleton } from '#/packages/ui';
+import { EmptyScreen } from '#/src/components/Page/EmptyScreen';
 import { PageHeader } from '#/src/components/Page/PageHeader';
-import { AICopilotContext } from '#/src/components/Page/PageLayout/PageLayout';
 import { Report } from '#/src/components/Report/Report';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 
@@ -51,9 +52,13 @@ export function DashboardReport(props: PageProps) {
   if (isError || error) {
     return (
       <div className={'flex w-full h-full items-center justify-center'}>
-        <h1 className='text-2xl font-bold leading-none tracking-tight text-gray-900 md:text-3xl lg:text-4xl outline-none'>
-          Report not found
-        </h1>
+        <EmptyScreen
+          title={'Report not found'}
+          subtitle={`Looks like this report doesn't exist or is no longer available.`}
+          Icon={ExclamationTriangleIcon}
+          buttonLabel={'Back to Home'}
+          buttonProps={{ to: '/' }}
+        />
       </div>
     );
   }
