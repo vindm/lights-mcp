@@ -118,6 +118,7 @@ export const LineChartWrapper = React.memo(
         disableScales={disableScales}
         isStatic={isStatic}
         isWidget={isWidget}
+        currency={data?.[0]?.currency}
       >
         <LineChartLayout
           id={id}

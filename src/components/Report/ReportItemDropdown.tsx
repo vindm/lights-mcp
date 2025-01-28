@@ -7,6 +7,10 @@ export const ReportItemDropdown: React.FC<
     items: any[];
   }
 > = ({ items, ...rest }) => {
+  if (!items?.length) {
+    return null;
+  }
+
   return (
     <Dropdown
       icon={EllipsisHorizontalIcon}

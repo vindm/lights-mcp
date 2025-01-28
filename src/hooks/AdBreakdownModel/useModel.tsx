@@ -20,6 +20,7 @@ export const useModel = (props: {
 }): AdBreakdownModel => {
   const { id, value, setValue } = props;
 
+  const allAdsAccounts = useModelAdsAccounts(id);
   const adsAccounts = useModelAdsAccounts(id, value.config.adsAccountIds);
 
   const {
@@ -33,11 +34,35 @@ export const useModel = (props: {
 
   const model = useMemo<AdBreakdownModelSetters>(() => {
     return createModel(setValue, modelFieldsMap, {
-      onAccountChange: () => {
+      onAccountChange: ({ adsAccountIds }) => {
         setIsProcessingAdsAccountUpdate(true);
+        const allAdsAccountsForCurrencies = allAdsAccounts?.filter((acc) =>
+          adsAccountIds?.includes(acc.id)
+        );
+        const uniqueCurrencies = [
+          ...new Set(allAdsAccountsForCurrencies?.map((account) => account.currency))
+        ];
+        const preselectedCurrency = uniqueCurrencies[0];
+        const allCurrenciesEqual = uniqueCurrencies?.every(
+          (currency) => currency === preselectedCurrency
+        );
+
+        if (
+          adsAccountIds.length > 1 &&
+          allCurrenciesEqual &&
+          value.config.convertToCurrency !== preselectedCurrency
+        ) {
+          return {
+            convertToCurrency: preselectedCurrency
+          };
+        }
+
+        return {
+          convertToCurrency: undefined
+        };
       }
     });
-  }, [setValue, modelFieldsMap]);
+  }, [setValue, modelFieldsMap, allAdsAccounts, value.config.convertToCurrency]);
 
   const hashes = useModelHashes(value);
 

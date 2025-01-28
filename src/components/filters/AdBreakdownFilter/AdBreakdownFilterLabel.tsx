@@ -16,12 +16,14 @@ import { accentColorsRange } from '../../visualizations/utils';
 export const useFilterConditionsLabels = (props: {
   value?: AdBreakdownSpecsFilter;
   adsAccounts?: AdsAccount[];
+  currency?: string;
 }) => {
-  const { value, adsAccounts } = props;
+  const { value, adsAccounts, currency: convertToCurrency } = props;
 
   const adsAccountIds = useMemo(() => adsAccounts?.map((acc) => acc.id), [adsAccounts]);
   const { modelFields } = useModelFieldsByAdsAccountIds(adsAccountIds);
-  const currency = adsAccounts?.[0]?.currency;
+
+  const currency = convertToCurrency || adsAccounts?.[0]?.currency;
 
   const data = value?.conditions?.reduce(
     (acc, condition) => ({
@@ -78,10 +80,11 @@ export const useFilterConditionsLabels = (props: {
 export const AdBreakdownFilterLabel: React.FC<{
   value?: AdBreakdownSpecsFilter;
   adsAccounts?: AdsAccount[];
+  currency?: string;
 }> = (props) => {
-  const { value, adsAccounts } = props;
+  const { value, adsAccounts, currency } = props;
 
-  const { operator, rules } = useFilterConditionsLabels({ value, adsAccounts });
+  const { operator, rules } = useFilterConditionsLabels({ value, adsAccounts, currency });
 
   const label = (
     <span>

@@ -20,7 +20,8 @@ export const compileColumnsRequestParams = (
       timeRangeType: modelData.config?.timeRangeType,
       pageNumber: modelData.pagination?.pageNumber || 0,
       pageSize: modelData.pagination?.pageSize || 20,
-      currentDate
+      currentDate,
+      convertToCurrency: modelData.config?.convertToCurrency
     }
   };
 };

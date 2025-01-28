@@ -19,13 +19,14 @@ interface AdBreakdownSpecsConfig {
   period: AdBreakdownSpecsPeriod | null;
   timeRangeType: TIME_RANGE_TYPE;
   breakdown: Breakdown | null;
-  sort: AdBreakdownSpecsSort[];
+  sort: AdBreakdownSpecsSort[] | null;
   filters: AdBreakdownSpecsFilter[];
   selectedVisualization: ChartType;
   adsAccountIds?: string[];
   dynamicFilters?: AdBreakdownSpecsFilter[];
   selectedRows?: AdBreakdownSpecsColumn['propertyName'][];
   pageSize?: number;
+  convertToCurrency?: string;
 }
 
 export interface AdBreakdownSpecs {
@@ -48,6 +49,7 @@ export interface DynamicAdBreakdownSpecs {
     filters: AdBreakdownSpecsFilter[];
     sort: AdBreakdownSpecsSort[];
     currentDate: string;
+    convertToCurrency?: string;
   };
 }
 
@@ -162,6 +164,8 @@ export interface AdBreakdownModelSetters {
   ): void;
 
   setVisualizationYColumns(propertyNames: string[]): void;
+
+  setConvertToCurrency(convertToCurrency: string): void;
 
   revertToState(previousState: AdBreakdownSpecs): void;
 }

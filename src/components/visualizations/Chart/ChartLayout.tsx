@@ -49,6 +49,7 @@ export interface ChartLayoutProps extends React.ComponentProps<'div'> {
   disableScales?: boolean;
   isStatic?: boolean;
   isWidget?: boolean;
+  currency?: string;
 }
 
 export const ChartLayout: React.FC<ChartLayoutProps> = (props) => {
@@ -85,6 +86,7 @@ export const ChartLayout: React.FC<ChartLayoutProps> = (props) => {
     size = disableScales ? 'xs' : isWidget ? 'sm' : 'md',
     className,
     children,
+    currency,
     ...rest
   } = props;
 
@@ -125,7 +127,7 @@ export const ChartLayout: React.FC<ChartLayoutProps> = (props) => {
       isWidget,
       adsAccountIds,
       disableScales,
-      currency: adsAccounts?.[0]?.currency,
+      currency: currency ?? adsAccounts?.[0]?.currency,
       selectedChartType,
       disableToolTip,
       setDisableToolTip
@@ -135,11 +137,12 @@ export const ChartLayout: React.FC<ChartLayoutProps> = (props) => {
       size,
       isStatic,
       isWidget,
-      disableScales,
       adsAccountIds,
+      disableScales,
+      currency,
+      adsAccounts,
       selectedChartType,
-      disableToolTip,
-      setDisableToolTip
+      disableToolTip
     ]
   );
 

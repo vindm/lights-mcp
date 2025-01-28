@@ -20,7 +20,8 @@ export const compileVisualizationRequestParams = (
       timeRangeType: config?.timeRangeType,
       pageNumber: 0,
       pageSize: DEFAULT_SELECTED_ITEMS_COUNT,
-      currentDate
+      currentDate,
+      convertToCurrency: config?.convertToCurrency
     }
   };
 };
