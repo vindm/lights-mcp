@@ -39,6 +39,14 @@ export const initConfig = (
 
   config.sort = sort?.length ? sort : null;
 
+  const uniqueCurrencies = [...new Set(context?.adsAccounts?.map((account) => account.currency))];
+  const preselectedCurrency = uniqueCurrencies[0];
+
+  config.convertToCurrency =
+    value?.config?.adsAccountIds?.length && value?.config?.adsAccountIds?.length > 1
+      ? config.convertToCurrency || preselectedCurrency
+      : undefined;
+
   if (!config.period && !config.timeRangeType) {
     config.timeRangeType = TIME_RANGE_TYPE.LAST_14_DAYS;
     config.period = null;

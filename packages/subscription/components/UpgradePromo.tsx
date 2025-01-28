@@ -33,10 +33,10 @@ export const UpgradePromo = () => {
           }
         />
       </div>
-      <b>You're currently on free plan</b>
+      <b>Upgrade to Professional</b>
       <span>
-        Upgrade to Professional plan for unlimited reports, multi-account insights, AI breakdowns
-        and priority support.
+        Get unlimited reports, multi-account insights, AI breakdowns, and priority support, free for
+        30 days.
       </span>
       <NavButton
         to={'/settings/upgrade'}
@@ -51,7 +51,7 @@ export const UpgradePromo = () => {
           });
         }}
       >
-        Learn more
+        Start free trial
       </NavButton>
     </div>
   );

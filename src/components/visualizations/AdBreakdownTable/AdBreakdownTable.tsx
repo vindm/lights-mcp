@@ -74,7 +74,7 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
   const includeThumbnail = model.includeThumbnail;
 
   const { modelFieldsMap } = useModelFieldsByAdsAccounts(adsAccounts);
-  const currency = adsAccounts?.[0]?.currency;
+  const currency = modelData.config.convertToCurrency ?? adsAccounts?.[0]?.currency;
 
   const setModelColumns = model.setColumns;
 
@@ -179,7 +179,7 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
         tableId: id,
         id: model.id,
         adsAccountIds,
-        currency: adsAccounts?.[0]?.currency
+        currency
       }}
     >
       <Table

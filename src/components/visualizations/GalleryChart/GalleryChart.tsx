@@ -145,6 +145,7 @@ export const GalleryChart = (
       disableUI={disableUI}
       isStatic={isStatic}
       isWidget={isWidget}
+      currency={data?.[0]?.currency}
     >
       <GalleryLayout
         className={'chart-content'}

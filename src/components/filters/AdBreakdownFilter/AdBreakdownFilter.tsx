@@ -1,7 +1,8 @@
 'use client';
+
 import { PlusIcon, XMarkIcon } from '@heroicons/react/20/solid';
 import { FunnelIcon } from '@heroicons/react/24/outline';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { Button, Dropdown, DropdownProps, classNames } from '#/packages/ui';
 import { Formula } from '#/src/components/Formula';
@@ -15,10 +16,20 @@ export interface AdBreakdownFilterProps extends Omit<DropdownProps, 'children'> 
   value?: AdBreakdownSpecsFilter;
   contentItemId: string;
   onChange: (value?: AdBreakdownSpecsFilter) => void;
+  currency?: string;
 }
 
 export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = (props) => {
-  const { adsAccounts, disabled, value, onChange, buttonClassName, contentItemId, ...rest } = props;
+  const {
+    adsAccounts,
+    disabled,
+    value,
+    onChange,
+    buttonClassName,
+    contentItemId,
+    currency,
+    ...rest
+  } = props;
   const appliedFilters = value?.conditions?.length || 0;
 
   const adsAccountIds = useMemo(() => adsAccounts?.map((acc) => acc.id), [adsAccounts]);
@@ -27,9 +38,10 @@ export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = (props) => {
   const [isSubOpen, setIsSubOpen] = useState(false);
 
   const selectedLabel = useMemo(
-    () => <AdBreakdownFilterLabel adsAccounts={adsAccounts} value={value} />,
-    [adsAccounts, value]
+    () => <AdBreakdownFilterLabel adsAccounts={adsAccounts} value={value} currency={currency} />,
+    [adsAccounts, value, currency]
   );
+
   const withResetBtn = appliedFilters > 0 && !disabled;
 
   return (

@@ -168,7 +168,7 @@ export const Select: React.FC<
         onSelectionChange={onSelectionChange}
         sortFn={sort}
       />
-      <div ref={endRef} style={{ height: '10px' }} />
+      {loadMore ? <div ref={endRef} style={{ height: '10px' }} /> : null}
       {optionsFooter}
     </Dropdown>
   );

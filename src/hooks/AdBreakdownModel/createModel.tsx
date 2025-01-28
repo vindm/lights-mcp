@@ -34,8 +34,10 @@ import { getVisualizationAxisColumns } from './visualization/columns/getVisualiz
 export function createModel(
   setValue: Dispatch<SetStateAction<AdBreakdownSpecs>>,
   modelFieldsMap?: ModelFieldsMap,
-  opts: {
-    onAccountChange: () => void;
+  opts?: {
+    onAccountChange: ({ adsAccountIds }: { adsAccountIds: string[] }) => {
+      convertToCurrency?: string;
+    };
   }
 ): AdBreakdownModelSetters {
   return {
@@ -67,7 +69,10 @@ export function createModel(
     },
 
     setAdsAccountId(adsAccountIds: string[]) {
-      opts?.onAccountChange?.();
+      const extend = opts?.onAccountChange?.({
+        adsAccountIds
+      });
+
       setValue((modelData) => {
         return {
           ...modelData,
@@ -77,7 +82,8 @@ export function createModel(
             adsAccountIds,
             selectedRows: undefined,
             sort: clearSort(modelData.config),
-            filters: []
+            filters: [],
+            ...(extend || {})
           }
         };
       });
@@ -321,6 +327,16 @@ export function createModel(
       setValue((modelData) => {
         return setVisualizationColumns(modelData, propertyNames, AxisAssignment.Y, modelFieldsMap);
       });
+    },
+
+    setConvertToCurrency(convertToCurrency: string) {
+      setValue((modelData) => ({
+        ...modelData,
+        config: {
+          ...modelData.config,
+          convertToCurrency
+        }
+      }));
     },
 
     revertToState(previousState: AdBreakdownSpecs) {

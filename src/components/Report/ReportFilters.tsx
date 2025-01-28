@@ -22,6 +22,7 @@ import type { AdBreakdownModel, AdBreakdownSpecsFilter } from '#/src/types/AdBre
 import { AdBreakdownSpecsPeriod } from '#/src/types/AdBreakdownModel';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { createPeriod } from '#/src/utils/date/createPeriod';
+import { AdAccountsCurrencySelect } from '../filters/AdAccountsCurrencySelect';
 
 export const ReportFilters: React.FC<{
   model: AdBreakdownModel;
@@ -44,7 +45,8 @@ export const ReportFilters: React.FC<{
     handleDateRangeChange,
     handleBreakdownChange,
     handleFiltersChange,
-    handleValuedFiltersChange
+    handleValuedFiltersChange,
+    handleConvertToCurrency
   } = useReportFilters({ model });
 
   return (
@@ -61,6 +63,14 @@ export const ReportFilters: React.FC<{
           }
           value={state.adsAccountIds}
           onChange={handleAdAccountChange}
+        />
+      </Skeleton>
+
+      <Skeleton active={loading || !model.adsAccounts?.length} width={'126px'}>
+        <AdAccountsCurrencySelect
+          selectedAdsAccountIds={state.adsAccountIds}
+          value={state.convertToCurrency}
+          onChange={handleConvertToCurrency}
         />
       </Skeleton>
 
@@ -98,6 +108,7 @@ export const ReportFilters: React.FC<{
               'data-testid': `valued-filter-${index}-dropdown`
             }}
             contentItemId={model.id}
+            currency={state.convertToCurrency}
           />
         </Skeleton>
       ))}
@@ -111,6 +122,7 @@ export const ReportFilters: React.FC<{
             contentItemId={model.id}
             onChange={handleFiltersChange}
             buttonProps={{ 'data-testid': 'add-filter-dropdown' }}
+            currency={state.convertToCurrency}
           />
         </Skeleton>
       )}
@@ -132,7 +144,8 @@ const useReportFilters = (props: { model: AdBreakdownModel }) => {
     breakdown: config.breakdown,
     filters: config.filters,
     period: createPeriod(config.period as AdBreakdownSpecsPeriod, config.timeRangeType),
-    timeRangeType: config.timeRangeType
+    timeRangeType: config.timeRangeType,
+    convertToCurrency: config.convertToCurrency || model.adsAccounts?.[0]?.currency
   };
 
   const dateRange = useMemo(
@@ -222,6 +235,13 @@ const useReportFilters = (props: { model: AdBreakdownModel }) => {
     [model.setFilters, config.filters, analytics]
   );
 
+  const handleConvertToCurrency = useCallback(
+    (convertToCurrency: string) => {
+      model.setConvertToCurrency(convertToCurrency);
+    },
+    [model.setConvertToCurrency]
+  );
+
   return {
     state,
     dateRange,
@@ -229,6 +249,7 @@ const useReportFilters = (props: { model: AdBreakdownModel }) => {
     handleDateRangeChange,
     handleBreakdownChange,
     handleFiltersChange,
+    handleConvertToCurrency,
     handleValuedFiltersChange
   };
 };

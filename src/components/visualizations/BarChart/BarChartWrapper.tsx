@@ -105,6 +105,7 @@ export const BarChartWrapper = React.memo(
         isWidget={isWidget}
         disableUI={disableUI}
         disableScales={disableScales}
+        currency={data?.[0]?.currency}
       >
         <BarChartLayout
           data={data}

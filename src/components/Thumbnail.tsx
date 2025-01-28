@@ -3,29 +3,30 @@ import React from 'react';
 import { Image, ImageProps, Skeleton, classNames } from '#/packages/ui';
 import { GALLERY_CARDS_ORIENTATION } from '../types/AdBreakdownChartSettingsModel';
 
-export const Thumbnail = (
-  props: ImageProps & {
-    onClick?: (e: React.SyntheticEvent) => void;
-    galleryCardsOrientation?: GALLERY_CARDS_ORIENTATION;
-  }
-) => {
-  const { galleryCardsOrientation, className, ...rest } = props;
+export interface ThumbnailProps extends ImageProps {
+  galleryCardsOrientation?: GALLERY_CARDS_ORIENTATION;
+}
 
-  return (
-    <Image
-      Loader={() => <Skeleton wFull hFull className={'absolute top-0 left-0'} />}
-      Fallback={() => (
-        <PhotoIcon width={24} height={24} className={'stroke-gray-500'} strokeWidth={1} />
-      )}
-      {...rest}
-      className={classNames(
-        'aspect-square bg-gray-100/50',
-        className,
-        galleryCardsOrientation === GALLERY_CARDS_ORIENTATION.PORTRAIT && 'aspect-[9/16]',
-        {
-          'hover:opacity-80 cursor-zoom-in transition': Boolean(props.onClick)
-        }
-      )}
-    />
-  );
-};
+export const Thumbnail: React.FC<ThumbnailProps> = ({
+  galleryCardsOrientation,
+  className,
+  onClick,
+  ...rest
+}) => (
+  <Image
+    Loader={() => <Skeleton wFull hFull className={'absolute top-0 left-0'} />}
+    Fallback={() => (
+      <PhotoIcon width={24} height={24} className={'stroke-gray-500'} strokeWidth={1} />
+    )}
+    onClick={onClick}
+    className={classNames(
+      'aspect-square bg-gray-100/50',
+      className,
+      galleryCardsOrientation === GALLERY_CARDS_ORIENTATION.PORTRAIT && 'aspect-[9/16]',
+      {
+        'hover:opacity-80 cursor-zoom-in transition': Boolean(onClick)
+      }
+    )}
+    {...rest}
+  />
+);
