@@ -1,16 +1,17 @@
 'use client';
 
 import { useAnalytics } from '#/packages/analytics';
-import { Alert } from '#/packages/ui';
+import { useContentItemsActionsContext } from '#/packages/content-item/components/ContentItemActionsProvider';
+import { Alert, Button } from '#/packages/ui';
 import { ExclamationPhosphorIcon } from '#/packages/ui/src/icons/ExclamationPhosphorIcon';
-import { NavButton } from '#/src/components/NavButton';
 import { REPORTS_LIMIT } from '../constants/subscription-info';
 import { useSubscription } from '../hooks/useSubscription';
-import { SubscriberStatus } from '../types/Checkout';
+import { PAYWALL_TYPE, SubscriberStatus } from '../types/Checkout';
 
 export const UpgradeAlert: React.FC = () => {
   const analytics = useAnalytics();
   const { subscription } = useSubscription();
+  const { paywallTrigger } = useContentItemsActionsContext();
 
   return subscription && !subscription?.flags.contentItemsCreation ? (
     <Alert symbol={ExclamationPhosphorIcon}>
@@ -20,14 +21,14 @@ export const UpgradeAlert: React.FC = () => {
           reports, get multi-account and multi-channel insights, AI breakdowns and priority support.
         </span>
 
-        <NavButton
-          to={'/settings/upgrade'}
+        <Button
           color={'primary'}
           weight={'solid'}
           size={'xs'}
           className={'w-fit h-fit my-0 md:mr-0 md:ml-auto'}
           data-testid={'start-free-trial'}
           onClick={() => {
+            paywallTrigger(PAYWALL_TYPE.GENERAL);
             analytics.track(
               `upgrade.${subscription.status === SubscriberStatus.CANCELLED ? 'upgrade-now' : 'start-free-trial'}.homepage-warning`,
               {
@@ -39,7 +40,7 @@ export const UpgradeAlert: React.FC = () => {
           {subscription.status === SubscriberStatus.CANCELLED
             ? 'Upgrade now'
             : 'Start 30-day free trial'}
-        </NavButton>
+        </Button>
       </div>
     </Alert>
   ) : null;

@@ -1,14 +1,16 @@
 'use client';
 
 import { useAnalytics } from '#/packages/analytics';
-import { Skeleton } from '#/packages/ui';
+import { useContentItemsActionsContext } from '#/packages/content-item/components/ContentItemActionsProvider';
+import { Button, Skeleton } from '#/packages/ui';
 import { NavButton } from '#/src/components/NavButton';
 import { useSubscription } from '../hooks/useSubscription';
-import { SubscriptionType } from '../types/Checkout';
+import { PAYWALL_TYPE, SubscriberStatus, SubscriptionType } from '../types/Checkout';
 
 export const UpgradePromo = () => {
   const analytics = useAnalytics();
   const { subscription, isLoading } = useSubscription();
+  const { paywallTrigger } = useContentItemsActionsContext();
 
   if (isLoading) {
     return (
@@ -35,24 +37,24 @@ export const UpgradePromo = () => {
       </div>
       <b>Upgrade to Professional</b>
       <span>
-        Get unlimited reports, multi-account insights, AI breakdowns, and priority support, free for
-        30 days.
+        Get unlimited reports, multi-account insights, AI breakdowns, and priority support
+        {subscription?.status === SubscriberStatus.CANCELLED ? '.' : ', free for 30 days.'}
       </span>
-      <NavButton
-        to={'/settings/upgrade'}
+      <Button
         color={'primary'}
         weight={'solid'}
         size={'xs'}
         className={'w-fit mt-2'}
         data-testid={'upgrade-learn-more'}
         onClick={() => {
+          paywallTrigger(PAYWALL_TYPE.GENERAL);
           analytics.track('upgrade.learn-more.sidebar-promo', {
             currentSubscription: subscription?.type
           });
         }}
       >
-        Start free trial
-      </NavButton>
+        {subscription?.status === SubscriberStatus.CANCELLED ? 'Upgrade now' : 'Start free trial'}
+      </Button>
     </div>
   );
 };

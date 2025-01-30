@@ -6,9 +6,12 @@ import { usePathname } from 'next/navigation';
 import React from 'react';
 import { FieldRenderFormat } from '#/packages/model-field';
 import { formatValueShort } from '#/packages/model-field/utils/format/formatValueShort';
-import { Skeleton, Tooltip } from '#/packages/ui';
+import { Button, Skeleton, Tooltip } from '#/packages/ui';
 import { NavButton } from '#/src/components/NavButton';
 import { useCheckout } from '../hooks/useCheckout';
+import { useShyCheckout } from '../hooks/useShyCheckout';
+import { useSubscription } from '../hooks/useSubscription';
+import { SubscriberStatus } from '../types/Checkout';
 import { getScaledValue } from '../utils/getScaledValue';
 
 export const UpgradeSliderButton: React.FC<{ sum: number; isLoading?: boolean }> = ({
@@ -17,6 +20,8 @@ export const UpgradeSliderButton: React.FC<{ sum: number; isLoading?: boolean }>
 }) => {
   const pathname = usePathname();
   const { checkoutURL, isLoadingCheckoutURL } = useCheckout();
+  const { subscription } = useSubscription();
+  const { shyLoading, handleClick } = useShyCheckout();
   const estimatedPrice = getScaledValue(sum).price;
 
   const isLoading = isLoadingSpend || isLoadingCheckoutURL;
@@ -66,28 +71,21 @@ export const UpgradeSliderButton: React.FC<{ sum: number; isLoading?: boolean }>
       </div>
 
       <div className='flex flex-col gap-3 items-center mt-4'>
-        <Skeleton active={isLoading} wFull>
-          {checkoutURL ? (
-            <NavButton
-              wFull
-              color={'primary'}
-              weight={'solid'}
-              size={'lg'}
-              href={checkoutURL}
-              isLoading={isLoading}
-              isDisabled={isLoading}
-              className={'justify-center'}
-            >
-              Upgrade to Professional
-            </NavButton>
-          ) : null}
-        </Skeleton>
+        <Button
+          wFull
+          color={'primary'}
+          weight={'solid'}
+          size={'lg'}
+          className={'justify-center'}
+          isLoading={shyLoading}
+          onClick={handleClick}
+        >
+          {subscription?.status === SubscriberStatus.CANCELLED
+            ? 'Upgrade now'
+            : 'Start 30-day free trial'}
+        </Button>
 
-        <Skeleton active={isLoading}>
-          {checkoutURL ? (
-            <span className={'text-xs text-dark-900'}>with a free 1-month trial</span>
-          ) : null}
-        </Skeleton>
+        <span className={'text-xs text-dark-900'}>with a free 1-month trial</span>
       </div>
     </>
   );
