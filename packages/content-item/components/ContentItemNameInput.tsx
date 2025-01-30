@@ -9,7 +9,8 @@ import { contentItemName, isFolderContentItem } from '../utils';
 
 export const ContentItemNameInput: React.FC<{
   contentItem?: ContentItem;
-}> = ({ contentItem }) => {
+  disabled?: boolean;
+}> = ({ contentItem, disabled }) => {
   const analytics = useAnalytics();
   const updateReportInfo = useUpdateContentItemNameMutation(contentItem?.id);
 
@@ -79,6 +80,7 @@ export const ContentItemNameInput: React.FC<{
       className={
         'flex-1 w-full bg-transparent text-2xl md:text-3xl p-0 font-medium leading-none tracking-tight text-gray-900 truncate !outline-none focus:ring-0 shadow-none border-0 !outline-[0]'
       }
+      disabled={disabled}
       style={{ outline: 'none', boxShadow: 'none' }}
       value={value}
       ref={inputRef}

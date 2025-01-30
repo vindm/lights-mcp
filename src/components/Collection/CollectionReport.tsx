@@ -52,7 +52,8 @@ export const CollectionReport: React.FC<{
         width={width}
         height={height}
         publicMode={publicMode}
-        isStatic={Boolean(resizingCellKey || resizingRowKey)}
+        blocked={report?.blocked}
+        isStatic={report?.blocked || Boolean(resizingCellKey || resizingRowKey)}
       />
     </div>
   );

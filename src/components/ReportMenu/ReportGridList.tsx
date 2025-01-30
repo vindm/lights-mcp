@@ -71,7 +71,7 @@ export const ReportGridList: React.FC<{
   return (
     <div className={styles.listBox}>
       {displayTopShadow && (
-        <div className={'sticky z-50 top-7 overflow-y-visible h-1'}>
+        <div className={'sticky z-50 top-5 overflow-y-visible h-1'}>
           <div
             className={
               'h-4 w-full bg-gradient-to-t from-transparent via-secondary-100 to-secondary-100 via-75%'

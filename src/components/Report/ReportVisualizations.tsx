@@ -18,6 +18,7 @@ export interface ReportVisualizationsProps {
   openData?: (data: any) => void;
   openMedia?: (data: any) => void;
   disableUI?: boolean;
+  isStatic?: boolean;
 }
 
 export interface AdBreakdownVisualizationProps extends Omit<ChartProps, 'disableUI'> {
@@ -38,7 +39,8 @@ export const ReportVisualizations: React.FC<ReportVisualizationsProps> = (props)
     countAdId,
     openData,
     openMedia,
-    disableUI
+    disableUI,
+    isStatic
   } = props;
 
   const { data, isError, isLoading, selectedRowsLimit, selectedColumnsLimit } = useTableData({
@@ -66,6 +68,7 @@ export const ReportVisualizations: React.FC<ReportVisualizationsProps> = (props)
       countAdId={countAdId}
       openData={openData || openMedia}
       openMedia={openMedia}
+      isStatic={isStatic}
       {...props}
     />
   );

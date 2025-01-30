@@ -20,6 +20,7 @@ interface GallerySnippetProps {
   openMedia?: (item: any) => void;
   openData?: (item: any) => void;
   onExclude: (key: string, value: any) => void;
+  isStatic?: boolean;
 }
 
 export const GallerySnippet: React.FC<GallerySnippetProps> = (props) => {
@@ -27,6 +28,7 @@ export const GallerySnippet: React.FC<GallerySnippetProps> = (props) => {
     item,
     xKey,
     size = 'lg',
+    isStatic,
     includeThumbnail,
     showPlaceholder,
     selectedColumns,
@@ -48,7 +50,7 @@ export const GallerySnippet: React.FC<GallerySnippetProps> = (props) => {
 
   return (
     <div className='relative group'>
-      {size === 'xs' || size === 'sm' ? null : (
+      {isStatic || size === 'xs' || size === 'sm' ? null : (
         <GallerySnippetDropdown
           size={size}
           item={item}

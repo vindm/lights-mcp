@@ -42,7 +42,18 @@ export const LatestContentItems: React.FC = () => {
       <div className='-mx-10 max-w-[calc(100vw_+_16px)] [mask-image:linear-gradient(90deg,_#0000_0%,_#000_3%_95%,_#0000_100%)]'>
         <div className='max-w-full no-scrollbar overflow-auto snap-x scroll-px-10 scroll-mx-10 flex gap-2 md:gap-4 -mt-2'>
           {latestContentItems?.map(
-            ({ name, id, description, updatedAt, createdAt, children, specs, isFolder, type }) => (
+            ({
+              name,
+              id,
+              description,
+              updatedAt,
+              createdAt,
+              children,
+              specs,
+              isFolder,
+              type,
+              blocked
+            }) => (
               <LatestContentItem
                 key={id}
                 name={name}
@@ -55,6 +66,7 @@ export const LatestContentItems: React.FC = () => {
                 type={type}
                 specs={specs}
                 className={'first:ml-10 last:mr-10'}
+                blocked={blocked}
               />
             )
           )}

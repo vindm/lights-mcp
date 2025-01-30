@@ -48,7 +48,7 @@ export const Upgrade = () => {
           and we will be happy to help you with the upgrade process.
         </p>
       </Modal>
-      <div className='grid grid-cols-1 md:grid-cols-10 gap-4 md:gap-8 max-w-6xl'>
+      <div className='grid grid-cols-1 lg:grid-cols-10 gap-4 lg:gap-8 max-w-6xl'>
         <Plan
           type={SubscriptionType.COMMUNITY}
           advantages={[
@@ -61,7 +61,7 @@ export const Upgrade = () => {
           actionsHeader={'Free, forever'}
         />
 
-        <div className='h-px bg-gray-300 w-full md:hidden mb-4' />
+        <div className='h-px bg-gray-300 w-full lg:hidden mb-4' />
 
         <Plan
           type={SubscriptionType.PROFESSIONAL}
@@ -78,7 +78,7 @@ export const Upgrade = () => {
           highlighted
         />
 
-        <div className='h-px bg-gray-300 w-full md:hidden mt-4' />
+        <div className='h-px bg-gray-300 w-full lg:hidden mt-4' />
 
         <Plan
           type={SubscriptionType.AGENCY}

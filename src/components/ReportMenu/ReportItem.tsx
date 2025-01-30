@@ -1,4 +1,4 @@
-import { ChevronRightIcon } from '@heroicons/react/20/solid';
+import { ChevronRightIcon, LockClosedIcon } from '@heroicons/react/20/solid';
 import Link from 'next/link';
 import React, { useContext, useState } from 'react';
 import { GridListItem } from 'react-aria-components';
@@ -33,6 +33,7 @@ export const ReportItem: React.FC<
   marginLeft,
   open,
   minHeightFolderBackground,
+  blocked,
   ...rest
 }) => {
   const value = contentItemName({ name, isFolder });
@@ -125,7 +126,13 @@ export const ReportItem: React.FC<
                 <span className='absolute inset-0'></span>
               </Link>
 
-              <span className='truncate'>{value}</span>
+              <span className='truncate'>
+                {value}
+
+                {blocked && (
+                  <LockClosedIcon className='inline w-3 h-3 -mt-0.5 ml-1.5 text-black/45' />
+                )}
+              </span>
             </div>
 
             <div className='flex ml-auto pr-1 absolute right-0 gap-0.5'>

@@ -122,8 +122,8 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
       const newArray = arrayMove(columnOrder, oldIndex, newIndex);
 
       const sortedArray = [
-        ...modelColumns.filter((item) => newArray.includes(item.propertyName)), // Те, что есть в columnOrder
-        ...modelColumns.filter((item) => !newArray.includes(item.propertyName)) // Остальные
+        ...modelColumns.filter((item) => newArray.includes(item.propertyName)),
+        ...modelColumns.filter((item) => !newArray.includes(item.propertyName))
       ].sort((a, b) => {
         const indexA = newArray.indexOf(a.propertyName);
         const indexB = newArray.indexOf(b.propertyName);

@@ -4,9 +4,13 @@ import { useContentItemsQuery } from '#/packages/content-item/queries/useContent
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import {
   isFolderContentItem,
+  isReportContentItem,
   isRootContentItem,
   isTempContentItem
 } from '#/packages/content-item/utils/type';
+import { REPORTS_LIMIT } from '#/packages/subscription/constants/subscription-info';
+import { useSubscriberQuery } from '#/packages/subscription/queries/useSubscriberQuery';
+import { SubscriptionType } from '#/packages/subscription/types/Checkout';
 import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
 import { sortItemsByRoot } from '../utils/sortItemsByRoot';
 
@@ -14,6 +18,8 @@ export const useContentItems = (props?: { enabled?: boolean }) => {
   const { enabled } = props || {};
 
   const workspaceId = useSessionWorkspaceId();
+  const { data: subscriptionData, isLoading: isSubscriptionLoading } =
+    useSubscriberQuery(workspaceId);
 
   const {
     data: contentItemsResult = [],
@@ -95,8 +101,21 @@ export const useContentItems = (props?: { enabled?: boolean }) => {
             item.children?.filter(
               (childId) => childId !== item.id && loadedItems.some((i) => i.id === childId)
             ) || []
+        }))
+        .sort((a, b) => {
+          if (isReportContentItem(a) && !isReportContentItem(b)) return -1;
+          if (!isReportContentItem(a) && isReportContentItem(b)) return 1;
+          return a.createdAt - b.createdAt;
+        })
+        .map((item, index) => ({
+          ...item,
+          blocked:
+            !isSubscriptionLoading &&
+            subscriptionData?.type === SubscriptionType.COMMUNITY &&
+            isReportContentItem(item) &&
+            index >= REPORTS_LIMIT
         })),
-    [loadedItems, itemsParentMap]
+    [loadedItems, itemsParentMap, isSubscriptionLoading, subscriptionData?.type]
   );
 
   const contentItemsMap = useMemo(

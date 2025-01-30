@@ -5,9 +5,10 @@ import { useAnalytics } from '#/packages/analytics';
 import { useUpdateContentItemDescriptionMutation } from '#/packages/content-item/queries/useContentItemMutation';
 import { ContentItem } from '../types';
 
-export const ContentItemDescriptionInput: React.FC<{ contentItem?: ContentItem }> = ({
-  contentItem
-}) => {
+export const ContentItemDescriptionInput: React.FC<{
+  contentItem?: ContentItem;
+  disabled?: boolean;
+}> = ({ contentItem, disabled }) => {
   const analytics = useAnalytics();
   const updateDescription = useUpdateContentItemDescriptionMutation(contentItem?.id);
 
@@ -46,8 +47,13 @@ export const ContentItemDescriptionInput: React.FC<{ contentItem?: ContentItem }
     };
   }, [value, debouncedUpdateDescription]);
 
+  if (disabled && !value) {
+    return null;
+  }
+
   return (
     <ContentEditable
+      disabled={disabled}
       html={value}
       placeholder={'Add description...'}
       onChange={handleChange}

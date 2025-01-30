@@ -35,6 +35,7 @@ export interface ContentItem {
 
   temp?: boolean; // fixme
   type: ContentItemType;
+  blocked?: boolean;
 }
 
 export interface SidebarContentItem {
